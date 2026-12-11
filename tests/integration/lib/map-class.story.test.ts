@@ -17,12 +17,24 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
-  return holder.openStory(`parts-mapclass--${id}`, viewport);
-}
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-mapclass--${id}`, viewport });
+};
 
 /** 要素の矩形（ページの座標） */
-function rectOf(page: Page, selector: string): Promise<Box> {
+const rectOf = ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box> => {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -32,10 +44,10 @@ function rectOf(page: Page, selector: string): Promise<Box> {
       bottom: box.bottom,
     };
   });
-}
+};
 
 /** ノードと線の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire])",
@@ -49,10 +61,10 @@ function dimsOf(page: Page) {
         dim: element.classList.contains("map-dim"),
       })),
     );
-}
+};
 
 /** 表示しているノードのうち、どの 2 つも重ならないことを確かめる */
-async function expectNoOverlap(page: Page): Promise<void> {
+const expectNoOverlap = async (page: Page): Promise<void> => {
   const boxes = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
     .evaluateAll((elements) =>
@@ -69,11 +81,11 @@ async function expectNoOverlap(page: Page): Promise<void> {
     );
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
-}
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
+};
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
-async function expectNarrow(page: Page): Promise<void> {
+const expectNarrow = async (page: Page): Promise<void> => {
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
     .evaluate((element) => ({
@@ -82,12 +94,12 @@ async function expectNarrow(page: Page): Promise<void> {
     }));
   expect(viewport.scroll).toBeGreaterThan(viewport.client);
   await expect(pageOverflows(page)).resolves.toBe(false);
-}
+};
 
 // クラスのメンバーの区画・注釈・関係の端の形と多重度・namespace・ノートを描き、ノードが重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   await expectNoOverlap(page);
   await expect(
@@ -105,9 +117,12 @@ test("test_default", async () => {
   await expect(
     page.locator('[data-node="note_1"] .mdmark-diagram-node-kind').innerText(),
   ).resolves.toContain("ノート");
-  const group = await rectOf(page, '.map-group[data-group="形状"]');
+  const group = await rectOf({
+    page,
+    selector: '.map-group[data-group="形状"]',
+  });
   for (const id of ["図形", "基本図形", "円"]) {
-    const box = await rectOf(page, `[data-node="${id}"]`);
+    const box = await rectOf({ page, selector: `[data-node="${id}"]` });
     expect(box.left >= group.left && box.right <= group.right, id).toBe(true);
   }
 });
@@ -115,7 +130,7 @@ test("test_default", async () => {
 // 「基本図形」のメンバーを閉じると、名前と山形だけの開閉のボタンの 1 行になる（MembersCollapsed）
 test("test_members_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("members-collapsed");
+  const page = await openStory({ id: "members-collapsed" });
   // 検証
   const toggle = page.locator('[data-node="基本図形"] button.map-class-toggle');
   await expect(toggle.innerText()).resolves.toBe("");
@@ -128,7 +143,7 @@ test("test_members_collapsed", async () => {
 // namespace「形状」の中へ入ると、外のクラスが薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openStory("entered");
+  const page = await openStory({ id: "entered" });
   // 検証
   const shown = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -143,19 +158,19 @@ test("test_entered", async () => {
 // namespace「形状」を閉じると、名前の行の下に「クラス 3 件」の行を持つ 1 つのノードになる（NamespaceCollapsed）
 test("test_namespace_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("namespace-collapsed");
+  const page = await openStory({ id: "namespace-collapsed" });
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="形状"]',
-    "クラス 3 件",
-  );
+    selector: '.map-closed-group[data-group="形状"]',
+    text: "クラス 3 件",
+  });
 });
 
 // 「図面」と「円」を選ぶと、2 本の最短の経路のクラスと関係のほかが薄い（PathSelected）
 test("test_path_selected", async () => {
   // 準備・実行
-  const page = await openStory("path-selected");
+  const page = await openStory({ id: "path-selected" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["図面", "円", "基本図形", "一覧", "r2", "r3", "r4", "r7"])
@@ -167,7 +182,7 @@ test("test_path_selected", async () => {
 // ヒントをオフにすると、説明のマーカーとメンバーの説明のボタンが無い（HintsOff）
 test("test_hints_off", async () => {
   // 準備・実行
-  const page = await openStory("hints-off");
+  const page = await openStory({ id: "hints-off" });
   // 検証
   await expect(page.locator("button.map-class-note").count()).resolves.toBe(0);
   await expect(
@@ -181,7 +196,10 @@ test("test_hints_off", async () => {
 // 幅 390px の置き場所（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   await expectNarrow(page);
 });
@@ -189,7 +207,7 @@ test("test_narrow", async () => {
 // クラスのノード・メンバーの区画・開閉のボタンは、スクリーンリーダー向けの名前と役割を持つ（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const hit = page.locator(
     '.mdmark-diagram-node[data-node="基本図形"] > .mdmark-diagram-node-hit',
@@ -225,7 +243,7 @@ test("test_accessibility", async () => {
 // click・link の行のクラスは、クラスの全体が本文のリンクになる（LinkedClass）
 test("test_linked_class", async () => {
   // 準備・実行
-  const page = await openStory("linked-class");
+  const page = await openStory({ id: "linked-class" });
   // 検証
   await expect(
     page
@@ -238,7 +256,13 @@ test("test_linked_class", async () => {
 });
 
 /** セレクタに当たる全ての要素の矩形（ページの座標） */
-function rectsOf(page: Page, selector: string): Promise<Box[]> {
+const rectsOf = ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box[]> => {
   return page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -250,11 +274,20 @@ function rectsOf(page: Page, selector: string): Promise<Box[]> {
       };
     }),
   );
-}
+};
 
 /** クラスのメンバーの文字が、行とクラスのノードの中に収まる */
-async function expectMembersInside(page: Page, id: string): Promise<void> {
-  const node = await rectOf(page, `.mdmark-diagram-node[data-node="${id}"]`);
+const expectMembersInside = async ({
+  page,
+  id,
+}: {
+  page: Page;
+  id: string;
+}): Promise<void> => {
+  const node = await rectOf({
+    page,
+    selector: `.mdmark-diagram-node[data-node="${id}"]`,
+  });
   const rows = await page
     .locator(`[data-node="${id}"] .map-class-member`)
     .evaluateAll((elements) =>
@@ -272,30 +305,37 @@ async function expectMembersInside(page: Page, id: string): Promise<void> {
     expect(row.text).toBeLessThanOrEqual(node.bottom + 0.5);
     expect(row.right).toBeLessThanOrEqual(node.right + 0.5);
   }
-}
+};
 
 // 長いメンバー・型の引数・補足の幅・長いラベルを、クラス・ノート・namespace のタイトルと重ねずに描く（LongMembers）
 test("test_long_members", async () => {
   // 準備・実行
-  const page = await openStory("long-members");
+  const page = await openStory({ id: "long-members" });
   // 検証
   await expectNoOverlap(page);
   for (const id of ["検索", "時間範囲", "設定"])
-    await expectMembersInside(page, id);
+    await expectMembersInside({ page, id });
   const texts = await page.locator(".map-class-text").allTextContents();
   expect(texts).toContain("時間範囲(期間) tuple<int, int>");
   expect(texts).toContain("対応: dict<str, list<int>>");
-  const setting = await rectOf(page, '.mdmark-diagram-node[data-node="設定"]');
+  const setting = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="設定"]',
+  });
   expect(setting.right - setting.left).toBeCloseTo(320, 0);
   const avoid = [
-    ...(await rectsOf(page, ".mdmark-diagram-node[data-node]")),
-    ...(await rectsOf(page, '[data-group="変換"] .map-group-head')),
+    ...(await rectsOf({ page, selector: ".mdmark-diagram-node[data-node]" })),
+    ...(await rectsOf({
+      page,
+      selector: '[data-group="変換"] .map-group-head',
+    })),
   ];
-  const labels = await rectsOf(page, "text.map-class-label");
+  const labels = await rectsOf({ page, selector: "text.map-class-label" });
   expect(labels).toHaveLength(3);
   for (const [i, label] of labels.entries()) {
-    for (const other of avoid) expect(overlaps(label, other)).toBe(false);
+    for (const other of avoid)
+      expect(overlaps({ a: label, b: other })).toBe(false);
     for (const other of labels.slice(i + 1))
-      expect(overlaps(label, other)).toBe(false);
+      expect(overlaps({ a: label, b: other })).toBe(false);
   }
 });

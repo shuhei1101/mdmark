@@ -32,7 +32,7 @@ test("test_split_inline_marks", async () => {
     "kbd",
   ]);
   const starts = segments.map((segment) => segment.start);
-  expect(starts).toEqual([...starts].sort((a, b) => a - b));
+  expect(starts).toEqual([...starts].sort((...[a, b]) => a - b));
 });
 
 // 知らない色の名前は色を付けない（正常系）

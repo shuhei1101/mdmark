@@ -24,19 +24,21 @@ type MigrateDocumentMarks = (options: {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateDocumentMarks = async (): Promise<MigrateDocumentMarks> => {
-  const module = (await import(
-    /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href
-  )) as { migrateDocumentMarks: MigrateDocumentMarks };
+  const module: { migrateDocumentMarks: MigrateDocumentMarks } = await import(
+    /* @vite-ignore */ pathToFileURL(
+      join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+    ).href
+  );
   return module.migrateDocumentMarks;
 };
 
 /** スクリプトと同じフォルダにまとめた書き換えの処理を読み込む */
 const loadRewriteLegacyMarks = async (): Promise<RewriteLegacyMarks> => {
-  const module = (await import(
+  const module: { rewriteLegacyMarks: RewriteLegacyMarks } = await import(
     /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf(SCRIPT), "legacy-marks.js"),
+      join(migrationsDirOf({ script: SCRIPT }), "legacy-marks.js"),
     ).href
-  )) as { rewriteLegacyMarks: RewriteLegacyMarks };
+  );
   return module.rewriteLegacyMarks;
 };
 
@@ -93,16 +95,22 @@ const INDEX_DOCUMENT = [
 ].join("\n");
 
 /** 移行の前の文書を持つ一時フォルダを作り、読み込んだ設定と一緒に返却する */
-async function createFolder(): Promise<{ config: unknown; configDir: string }> {
+const createFolder = async (): Promise<{
+  config: unknown;
+  configDir: string;
+}> => {
   const configDir = await createTempDir();
-  await writeFiles(configDir, {
-    "mdmark.config.yaml": CONFIG,
-    "index.yaml": INDEX,
-    "docs/stock.md": BUILD_DOCUMENT,
-    "notes/extra.md": INDEX_DOCUMENT,
+  await writeFiles({
+    root: configDir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "index.yaml": INDEX,
+      "docs/stock.md": BUILD_DOCUMENT,
+      "notes/extra.md": INDEX_DOCUMENT,
+    },
   });
   return { config: parse(CONFIG), configDir };
-}
+};
 
 // build の対象と索引の文書を書き換えて報告の行を出す（正常系）
 test("test_migrate_document_marks", async () => {

@@ -31,7 +31,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -75,7 +75,9 @@ const items = (): MdmarkViewItem[] => [
 /** 正常系と同じ指定を代入した <mdmark-view> を描く */
 const drawView = async (): Promise<ViewElement> => {
   await loadBuilt();
-  const element = place(document.createElement("mdmark-view") as ViewElement);
+  const element = place(
+    document.createElement("mdmark-view") satisfies ViewElement,
+  );
   element.columns = ["タイトル", "状態", "担当"];
   element.items = items();
   element.group = "状態";
@@ -106,7 +108,13 @@ const showTable = (element: HTMLElement): void => {
 };
 
 /** 担当の絞り込みで 1 人を選ぶ */
-const filterOwner = (element: HTMLElement, name: string): void => {
+const filterOwner = ({
+  element,
+  name,
+}: {
+  element: HTMLElement;
+  name: string;
+}): void => {
   element.querySelector<HTMLButtonElement>(".mdmark-filter")?.click();
   const checkbox = [
     ...element.querySelectorAll<HTMLInputElement>(
@@ -130,7 +138,7 @@ test("test_normal", async () => {
   // 実行: 表形式に切り替えて担当で絞り込む
   showTable(element);
   expect(shownKeys(element)).toEqual(["T1", "T2", "T3", "T4", "T5"]);
-  filterOwner(element, "佐藤");
+  filterOwner({ element, name: "佐藤" });
   // 検証
   expect(shownKeys(element)).toEqual(["T1", "T4"]);
   // 実行: 項目を指定し直す
@@ -204,7 +212,9 @@ test("test_error_when_data_invalid", async () => {
       },
     ];
   for (const { assign, name } of cases) {
-    const element = place(document.createElement("mdmark-view") as ViewElement);
+    const element = place(
+      document.createElement("mdmark-view") satisfies ViewElement,
+    );
     element.columns = ["タイトル", "状態", "担当"];
     // 実行
     expect(() => assign(element)).not.toThrow();
@@ -235,7 +245,7 @@ test("test_normal_when_card_rendered", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       renderCard?: (item: MdmarkViewItem) => Node | string;
       selected?: string;
     },
@@ -330,7 +340,7 @@ test("test_normal_when_columns_ordered", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       order?: string[];
       columnEmptyText?: Record<string, string>;
     },
@@ -366,7 +376,7 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       viewSwitch?: boolean;
       filterDrawer?: boolean;
       stackMaxWidth?: number;
@@ -415,7 +425,7 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
     expect(board().classList.contains("is-stacked")).toBe(true),
   );
   const tops = columnTops();
-  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(tops).toEqual([...tops].sort((...[a, b]) => a - b));
   expect(new Set(tops).size).toBe(tops.length);
   expect(board().scrollWidth).toBeLessThanOrEqual(board().clientWidth);
   expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
@@ -430,11 +440,11 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
 });
 
 /** `target` の中心から左へ `dx` だけポインターを動かして離す */
-const dragLeft = (target: Element, dx: number): void => {
+const dragLeft = ({ target, dx }: { target: Element; dx: number }): void => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + Math.min(rect.height / 2, 10);
-  const fire = (type: string, at: number): void => {
+  const fire = ({ type, at }: { type: string; at: number }): void => {
     target.dispatchEvent(
       new PointerEvent(type, {
         bubbles: true,
@@ -449,10 +459,10 @@ const dragLeft = (target: Element, dx: number): void => {
       }),
     );
   };
-  fire("pointerdown", x);
-  fire("pointermove", x - dx / 2);
-  fire("pointermove", x - dx);
-  fire("pointerup", x - dx);
+  fire({ type: "pointerdown", at: x });
+  fire({ type: "pointermove", at: x - dx / 2 });
+  fire({ type: "pointermove", at: x - dx });
+  fire({ type: "pointerup", at: x - dx });
 };
 
 // ボードの背景のドラッグで横にスクロールし、ドラッグでは項目の押下を送信しない（正常系（背景のドラッグで横にスクロールする））
@@ -470,7 +480,7 @@ test("test_normal_when_board_dragged", async () => {
     "中止",
   ];
   const wide = (): MdmarkViewItem[] =>
-    states.map((state, index) => ({
+    states.map((...[state, index]) => ({
       key: `T${index + 1}`,
       values: { タイトル: `項目 ${index + 1}`, 状態: state, 担当: "佐藤" },
     }));
@@ -478,7 +488,7 @@ test("test_normal_when_board_dragged", async () => {
     dragScroll: boolean | undefined,
   ): Promise<{ element: ViewElement; board: HTMLElement; keys: string[] }> => {
     const element = place(
-      document.createElement("mdmark-view") as ViewElement & {
+      document.createElement("mdmark-view") satisfies ViewElement & {
         dragScroll?: boolean;
       },
     );
@@ -510,11 +520,11 @@ test("test_normal_when_board_dragged", async () => {
   }
   expect(board.scrollWidth).toBeGreaterThan(board.clientWidth + 200);
   // 実行: 列の背景を左へ 200px 動かす
-  dragLeft(background, 200);
+  dragLeft({ target: background, dx: 200 });
   // 検証
   expect(board.scrollLeft).toBe(200);
   // 実行: 3px だけ動かして離す
-  dragLeft(background, 3);
+  dragLeft({ target: background, dx: 3 });
   // 検証: スクロールしない
   expect(board.scrollLeft).toBe(200);
   // 実行: カードを押して 200px 動かして離す（押下はボードへ届く）
@@ -524,7 +534,7 @@ test("test_normal_when_board_dragged", async () => {
   if (!card) {
     throw new Error("カードが無い");
   }
-  dragLeft(card, 200);
+  dragLeft({ target: card, dx: 200 });
   board.click();
   // 検証: スクロールせず、項目の押下は届かない
   expect(board.scrollLeft).toBe(200);
@@ -539,7 +549,7 @@ test("test_normal_when_board_dragged", async () => {
   if (!plainBackground) {
     throw new Error("列が無い");
   }
-  dragLeft(plainBackground, 200);
+  dragLeft({ target: plainBackground, dx: 200 });
   // 検証: スクロールしない
   expect(plain.board.scrollLeft).toBe(0);
 });
@@ -547,7 +557,7 @@ test("test_normal_when_board_dragged", async () => {
 /** 名前・状態の 2 列と 6 件。状態は上から 完了・保留・未着手・進行中・停止中・未着手 */
 const sortOrderItems = (): MdmarkViewItem[] =>
   ["完了", "保留", "未着手", "進行中", "停止中", "未着手"].map(
-    (state, index) => ({
+    (...[state, index]) => ({
       key: `R${index + 1}`,
       values: { 名前: `R${index + 1}`, 状態: state },
     }),
@@ -557,10 +567,13 @@ const sortOrderItems = (): MdmarkViewItem[] =>
 const SORT_ORDER = { 状態: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 } };
 
 /** 表形式の見出しのうち、位置の列の並べ替えのボタンと見出しを返却する */
-const sortHead = (
-  element: HTMLElement,
-  index: number,
-): { head: HTMLElement; button: HTMLButtonElement } => {
+const sortHead = ({
+  element,
+  index,
+}: {
+  element: HTMLElement;
+  index: number;
+}): { head: HTMLElement; button: HTMLButtonElement } => {
   const head = element.querySelectorAll<HTMLElement>(
     ".mdmark-view-table thead th",
   )[index];
@@ -575,7 +588,9 @@ const sortHead = (
 test("test_normal_when_sort_order_specified", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-view") as ViewElement);
+  const element = place(
+    document.createElement("mdmark-view") satisfies ViewElement,
+  );
   Object.assign(element, {
     columns: ["名前", "状態"],
     items: sortOrderItems(),
@@ -585,7 +600,7 @@ test("test_normal_when_sort_order_specified", async () => {
   await vi.waitFor(() =>
     expect(element.querySelector(".mdmark-view-table")).not.toBeNull(),
   );
-  const state = sortHead(element, 1);
+  const state = sortHead({ element, index: 1 });
   // 実行・検証: 状態の列の見出しを 2 回押す
   state.button.click();
   expect(state.head.getAttribute("aria-sort")).toBe("descending");
@@ -594,7 +609,7 @@ test("test_normal_when_sort_order_specified", async () => {
   expect(state.head.getAttribute("aria-sort")).toBe("ascending");
   expect(shownKeys(element)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
   // 実行・検証: sortOrder を指定しない名前の列は、指定しないときと同じく並べる
-  const name = sortHead(element, 0);
+  const name = sortHead({ element, index: 0 });
   name.button.click();
   expect(name.head.getAttribute("aria-sort")).toBe("descending");
   expect(shownKeys(element)).toEqual(["R6", "R5", "R4", "R3", "R2", "R1"]);
@@ -604,12 +619,14 @@ test("test_normal_when_sort_order_specified", async () => {
 test("test_error_when_sort_order_invalid", async () => {
   // 準備
   await loadBuilt();
-  const cases = [
+  const cases: unknown[] = [
     { 状態: { 未着手: 1, 完了: "4" } },
     { 優先度: { 高: 1 } },
-  ] as unknown[];
+  ];
   for (const sortOrder of cases) {
-    const element = place(document.createElement("mdmark-view") as ViewElement);
+    const element = place(
+      document.createElement("mdmark-view") satisfies ViewElement,
+    );
     // 実行
     expect(() =>
       Object.assign(element, {

@@ -28,14 +28,17 @@ const RECORDS_YAML = [
 ].join("\n");
 
 /** 設定ファイルを配置したフォルダを作る */
-async function createConfigDir(extra: Record<string, string> = {}) {
+const createConfigDir = async (extra: Record<string, string> = {}) => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "index: docs/index.yaml\n",
-    ...extra,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "index: docs/index.yaml\n",
+      ...extra,
+    },
   });
   return dir;
-}
+};
 
 // 警告・知らないマーカーを行の順に返却し、廃止した図の範囲を 1 件にする（正常系）
 test("test_check_markdown_source", async () => {
@@ -81,16 +84,19 @@ test("test_check_markdown_source_when_extension", async () => {
   // 準備
   const { checkMarkdownSource } = await loadMarkdownCheck();
   const cwd = await createTempDir();
-  await writeFiles(cwd, {
-    "mdmark.config.yaml": "extensions:\n  - extensions/note-card.js\n",
-    "extensions/note-card.js": [
-      "export default {",
-      '  name: "note-card",',
-      '  directive: "note-card",',
-      "  load: async () => ({ draw() {} }),",
-      "};",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: cwd,
+    files: {
+      "mdmark.config.yaml": "extensions:\n  - extensions/note-card.js\n",
+      "extensions/note-card.js": [
+        "export default {",
+        '  name: "note-card",',
+        '  directive: "note-card",',
+        "  load: async () => ({ draw() {} }),",
+        "};",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
   const issues = await checkMarkdownSource({
@@ -142,7 +148,7 @@ test("test_read_yaml_key", async () => {
   // 準備
   const { readYamlKey } = await loadMarkdownCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, { "records.yaml": RECORDS_YAML });
+  await writeFiles({ root: dir, files: { "records.yaml": RECORDS_YAML } });
   // 実行
   const { value, lineOf } = await readYamlKey({
     path: `${dir}/records.yaml`,
@@ -158,8 +164,11 @@ test("test_read_yaml_key_when_plain", async () => {
   // 準備
   const { readYamlKey } = await loadMarkdownCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "plain.yaml": 'id: a\ntitle: "<!-- tabz -->"\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "plain.yaml": 'id: a\ntitle: "<!-- tabz -->"\n',
+    },
   });
   // 実行
   const { value, lineOf } = await readYamlKey({
@@ -178,7 +187,7 @@ test("test_read_yaml_key_when_missing", async () => {
   const { readYamlKey } = await loadMarkdownCheck();
   const { CliError } = await import("../../../../src/cli/errors.ts");
   const dir = await createTempDir();
-  await writeFiles(dir, { "records.yaml": RECORDS_YAML });
+  await writeFiles({ root: dir, files: { "records.yaml": RECORDS_YAML } });
   const path = `${dir}/records.yaml`;
   // 実行・検証
   const missing = readYamlKey({ path, key: "items[5].body" });

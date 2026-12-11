@@ -80,6 +80,7 @@ test("test_parse_class_diagram_when_unclosed", async () => {
 
 // ノード・グループ・線（正常系）
 test("test_class_to_flowchart", async () => {
+  const node = (id: string) => chart.nodes.find((item) => item.id === id);
   // 準備
   const { parseClassDiagram, classToFlowchart } = await loadClass();
   // 実行
@@ -89,7 +90,6 @@ test("test_class_to_flowchart", async () => {
   expect(chart.groups.map((item) => item.id)).toEqual(["形状"]);
   expect(chart.nodes.filter((node) => node.parent === "形状")).toHaveLength(3);
   expect(chart.edges).toHaveLength(8);
-  const node = (id: string) => chart.nodes.find((item) => item.id === id);
   expect(node("一覧")?.label).toBe("一覧<T>");
   const edge = (id: string) => chart.edges.find((item) => item.id === id);
   expect(edge("r1")?.from).toBe("基本図形");
@@ -105,21 +105,29 @@ test("test_class_part_inputs", async () => {
   const diagram = parseClassDiagram(CLASS);
   // 実行
   const view = { widths: {}, maxWidth: 220, measureText: await estimate() };
-  const open = classPartInputs(diagram, { ...view, collapsed: new Set() });
-  const closed = classPartInputs(diagram, {
-    ...view,
-    collapsed: new Set(["基本図形"]),
+  const open = classPartInputs({
+    diagram,
+    view: { ...view, collapsed: new Set() },
+  });
+  const closed = classPartInputs({
+    diagram,
+    view: {
+      ...view,
+      collapsed: new Set(["基本図形"]),
+    },
   });
   // 検証
   expect(closed.ends.filter((end) => end.shape !== undefined)).toHaveLength(6);
   expect(closed.ends.filter((end) => end.card !== undefined)).toHaveLength(2);
   expect(closed.ends.some((end) => end.wire === "r7" && end.shape)).toBe(false);
-  const heightOf = (inputs: typeof open, id: string) =>
+  const heightOf = ({ inputs, id }: { inputs: typeof open; id: string }) =>
     inputs.overrides[id]?.size?.h ?? Number.NaN;
-  expect(heightOf(closed, "基本図形")).toBeLessThan(heightOf(open, "基本図形"));
+  expect(heightOf({ inputs: closed, id: "基本図形" })).toBeLessThan(
+    heightOf({ inputs: open, id: "基本図形" }),
+  );
   // 描画器はメンバー 2 行（属性 1・メソッド 1）と区切り線 2 本の分だけ、閉じたクラスより高い
-  expect(heightOf(open, "描画器")).toBeGreaterThan(
-    heightOf(closed, "基本図形"),
+  expect(heightOf({ inputs: open, id: "描画器" })).toBeGreaterThan(
+    heightOf({ inputs: closed, id: "基本図形" }),
   );
   expect(open.classes.find((item) => item.id === "図形")?.annotation).toBe(
     "interface",
@@ -218,11 +226,14 @@ test("test_class_part_inputs_when_long_members", async () => {
   const { MAP_CLASS } = await loadSizes();
   const diagram = parseClassDiagram(LONG_CLASS);
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   const lines = inputs.classes[0]?.members[0]?.lines ?? 0;
@@ -240,17 +251,23 @@ test("test_class_part_inputs_when_width", async () => {
   const { parseClassDiagram, classPartInputs } = await loadClass();
   const diagram = parseClassDiagram(LONG_CLASS);
   // 実行
-  const given = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: { 検索: 480 },
-    maxWidth: 220,
-    measureText: await estimate(),
+  const given = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: { 検索: 480 },
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
-  const wide = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 360,
-    measureText: await estimate(),
+  const wide = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 360,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(given.overrides.検索?.size?.w).toBe(480);
@@ -289,8 +306,8 @@ test("test_class_part_inputs_when_labels", async () => {
     ].join("\n"),
   );
   // 実行
-  const top = classPartInputs(outside, view).overrides;
-  const nested = classPartInputs(inside, view).overrides;
+  const top = classPartInputs({ diagram: outside, view }).overrides;
+  const nested = classPartInputs({ diagram: inside, view }).overrides;
   // 検証
   const need = (label: string) =>
     label.length * MAP_ER.labelChar + MAP_CLASS.labelGap * 2;
@@ -314,11 +331,14 @@ test("test_class_part_inputs_when_long_note", async () => {
   const { leafHeight } = await import("../../../../src/map/layout.ts");
   const diagram = parseClassDiagram(MAP_LONG_CLASS);
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(inputs.overrides.note_1?.size).toEqual({ w: 220, h: leafHeight(2) });
@@ -334,11 +354,14 @@ test("test_class_part_inputs_when_short_note", async () => {
     ["classDiagram", "  class 検索", '  note for 検索 "短い"'].join("\n"),
   );
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(inputs.overrides.note_1?.size).toEqual({
@@ -360,11 +383,14 @@ test("test_class_part_inputs_when_measured_name", async () => {
     ].join("\n"),
   );
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 360,
-    measureText: (text: string) => [...text].length * 10,
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 360,
+      measureText: (text: string) => [...text].length * 10,
+    },
   });
   // 検証
   expect(inputs.overrides.MarkdownDocumentRenderer?.size?.w).toBe(281);

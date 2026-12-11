@@ -8,11 +8,11 @@ test("test_resolve_link", async () => {
   // 準備
   const { resolveLink } = await loadPaths();
   // 実行
-  const encoded = resolveLink(
-    "使い方/guide.md",
-    "../%E8%A8%AD%E8%A8%88/arch.md?v=1#top",
-  );
-  const sibling = resolveLink("使い方/guide.md", "./x.md");
+  const encoded = resolveLink({
+    fromPath: "使い方/guide.md",
+    href: "../%E8%A8%AD%E8%A8%88/arch.md?v=1#top",
+  });
+  const sibling = resolveLink({ fromPath: "使い方/guide.md", href: "./x.md" });
   // 検証
   expect(encoded).toBe("設計/arch.md");
   expect(sibling).toBe("使い方/x.md");
@@ -25,7 +25,7 @@ test("test_resolve_link_when_outside", async () => {
   const hrefs = ["../../a.md", "https://example.com/a.md", "#top", "/a.md"];
   // 実行・検証
   for (const href of hrefs) {
-    expect(resolveLink("使い方/guide.md", href)).toBeUndefined();
+    expect(resolveLink({ fromPath: "使い方/guide.md", href })).toBeUndefined();
   }
 });
 
@@ -35,10 +35,10 @@ test("test_relative_href", async () => {
   const { relativeHref } = await loadPaths();
   // 実行
   const cases = [
-    relativeHref("設計/arch.md", "api.md"),
-    relativeHref("設計/arch.md", "使い方/guide.md"),
-    relativeHref("設計/arch.md", "設計/b.md"),
-    relativeHref(undefined, "api.md"),
+    relativeHref({ fromPath: "設計/arch.md", toPath: "api.md" }),
+    relativeHref({ fromPath: "設計/arch.md", toPath: "使い方/guide.md" }),
+    relativeHref({ fromPath: "設計/arch.md", toPath: "設計/b.md" }),
+    relativeHref({ fromPath: undefined, toPath: "api.md" }),
   ];
   // 検証
   expect(cases).toEqual(["../api.md", "../使い方/guide.md", "b.md", "api.md"]);

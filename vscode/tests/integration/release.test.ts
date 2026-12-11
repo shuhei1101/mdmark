@@ -4,6 +4,7 @@ import { readFile, rm } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
+import { unchecked } from "../unchecked.ts";
 import { REPO_ROOT } from "./helpers.ts";
 
 const execFileAsync = promisify(execFile);
@@ -14,10 +15,13 @@ const EXTENSION_DIR = join(REPO_ROOT, "vscode");
 const PACKAGE_TIMEOUT_MS = 180000;
 
 /** `npm --prefix vscode run {script}` を実行し、終了コードと出力を返却する */
-async function runScript(
-  script: string,
-  args: string[] = [],
-): Promise<{ code: number; stdout: string; stderr: string }> {
+const runScript = async ({
+  script,
+  args = [],
+}: {
+  script: string;
+  args?: string[];
+}): Promise<{ code: number; stdout: string; stderr: string }> => {
   try {
     const { stdout, stderr } = await execFileAsync(
       "npm",
@@ -40,29 +44,39 @@ async function runScript(
     );
     return { code: 0, stdout, stderr };
   } catch (error) {
-    const failed = error as { code?: number; stdout?: string; stderr?: string };
+    const failed = unchecked<{
+      code?: number;
+      stdout?: string;
+      stderr?: string;
+    }>(error);
     return {
       code: failed.code ?? -1,
       stdout: failed.stdout ?? "",
       stderr: failed.stderr ?? "",
     };
   }
-}
+};
 
 /** .vsix の中のファイルの一覧 */
-async function listVsix(path: string): Promise<string[]> {
+const listVsix = async (path: string): Promise<string[]> => {
   const { stdout } = await execFileAsync("unzip", ["-Z1", path]);
   return stdout.split("\n").filter((line) => line !== "");
-}
+};
 
 /** .vsix の中のファイルを読み込む */
-async function readVsix(path: string, name: string): Promise<string> {
+const readVsix = async ({
+  path,
+  name,
+}: {
+  path: string;
+  name: string;
+}): Promise<string> => {
   const { stdout } = await execFileAsync("unzip", ["-p", path, name]);
   return stdout;
-}
+};
 
 suite("拡張機能の配布物を作る", () => {
-  const vsix = join(EXTENSION_DIR, "mdmark-0.3.2.vsix");
+  const vsix = join(EXTENSION_DIR, "mdmark-0.3.3.vsix");
 
   teardown(async () => {
     await rm(vsix, { force: true });
@@ -72,24 +86,30 @@ suite("拡張機能の配布物を作る", () => {
   test("test_normal", async function () {
     this.timeout(PACKAGE_TIMEOUT_MS + 10000);
     // 準備
-    const manifest = JSON.parse(
+    const manifest: { version: string } = JSON.parse(
       await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
-    ) as { version: string };
-    assert.strictEqual(manifest.version, "0.3.2");
+    );
+    assert.strictEqual(manifest.version, "0.3.3");
     // 実行
-    const check = await runScript("release:check", ["vscode-v0.3.2"]);
-    const packaged = await runScript("package");
+    const check = await runScript({
+      script: "release:check",
+      args: ["vscode-v0.3.3"],
+    });
+    const packaged = await runScript({ script: "package" });
     // 検証
     assert.strictEqual(check.code, 0);
     assert.strictEqual(packaged.code, 0, packaged.stderr);
     const files = await listVsix(vsix);
-    const packageJson = JSON.parse(
-      await readVsix(vsix, "extension/package.json"),
-    ) as { version: string; icon: string };
-    assert.strictEqual(packageJson.version, "0.3.2");
+    const packageJson: { version: string; icon: string } = JSON.parse(
+      await readVsix({ path: vsix, name: "extension/package.json" }),
+    );
+    assert.strictEqual(packageJson.version, "0.3.3");
     assert.ok(files.includes(`extension/${packageJson.icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
-    const vsixManifest = await readVsix(vsix, "extension.vsixmanifest");
+    const vsixManifest = await readVsix({
+      path: vsix,
+      name: "extension.vsixmanifest",
+    });
     assert.ok(
       vsixManifest.includes(
         `Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${packageJson.icon}"`,
@@ -102,11 +122,11 @@ suite("拡張機能の配布物を作る", () => {
       join(REPO_ROOT, ".github", "workflows", "vscode-release.yml"),
       "utf8",
     );
-    const workflow = parse(workflowText) as {
+    const workflow: {
       on: { push: { tags: string[] } };
       permissions: { contents: string; "id-token": string };
       jobs: { release: { steps: { name?: string; run?: string }[] } };
-    };
+    } = parse(workflowText);
     assert.deepStrictEqual(workflow.on.push.tags, ["vscode-v*"]);
     assert.strictEqual(workflow.permissions.contents, "write");
     assert.strictEqual(workflow.permissions["id-token"], "write");
@@ -136,12 +156,18 @@ suite("拡張機能の配布物を作る", () => {
   // タグと package.json のバージョンが違うとき、バージョンの比較で止める
   test("test_error_when_version_mismatch", async () => {
     // 実行
-    const mismatch = await runScript("release:check", ["vscode-v0.4.0"]);
-    const malformed = await runScript("release:check", ["vscode-0.3.2"]);
+    const mismatch = await runScript({
+      script: "release:check",
+      args: ["vscode-v0.4.0"],
+    });
+    const malformed = await runScript({
+      script: "release:check",
+      args: ["vscode-0.3.3"],
+    });
     // 検証
     assert.strictEqual(mismatch.code, 1);
     assert.ok(mismatch.stderr.includes("0.4.0"));
-    assert.ok(mismatch.stderr.includes("0.3.2"));
+    assert.ok(mismatch.stderr.includes("0.3.3"));
     assert.strictEqual(malformed.code, 1);
   });
 });

@@ -14,7 +14,7 @@ args:
     type: array
     required: false
     default: なし（中が空の要素）
-    description: アイコンの IconNode（`[要素名, 属性][]`）。配布物にまとめた名前と `opts.icons` にある名前で指定し、`svg` の中身にする
+    description: アイコンの IconNode（`[要素名, 属性][]`）。配布物にまとめた名前と `icons` にある名前で指定し、`svg` の中身にする
 states:
   - name: Bundled
     description: まとめた名前のアイコンを段落の文字の間に配置した

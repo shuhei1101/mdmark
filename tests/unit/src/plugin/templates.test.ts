@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type * as PromisesModule from "node:fs/promises";
 import * as fsPromises from "node:fs/promises";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,7 +8,7 @@ import { parse, stringify } from "yaml";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
-  const original = await importOriginal<typeof import("node:fs/promises")>();
+  const original = await importOriginal<typeof PromisesModule>();
   return { ...original, rename: vi.fn(original.rename) };
 });
 
@@ -23,21 +24,28 @@ const createTempDir = useTempDirs();
 type Row = { name: string; file: string; description: string; tags?: string[] };
 
 /** テンプレートのフォルダに CSS と索引を書き込む */
-async function writeTemplates(
-  dir: string,
-  rows: Row[],
-  css: Record<string, string> = {},
-): Promise<void> {
-  await writeFiles(dir, {
-    "templates.yaml": stringify({ schema: 1, templates: rows }),
-    ...css,
+const writeTemplates = async ({
+  dir,
+  rows,
+  css = {},
+}: {
+  dir: string;
+  rows: Row[];
+  css?: Record<string, string>;
+}): Promise<void> => {
+  await writeFiles({
+    root: dir,
+    files: {
+      "templates.yaml": stringify({ schema: 1, templates: rows }),
+      ...css,
+    },
   });
-}
+};
 
 /** テンプレートのフォルダの索引を読み込む */
-async function readIndex(dir: string): Promise<{ templates: Row[] }> {
+const readIndex = async (dir: string): Promise<{ templates: Row[] }> => {
   return parse(await readFile(join(dir, "templates.yaml"), "utf8"));
-}
+};
 
 /** 見出しの色を変える CSS */
 const BRAND_CSS = "h1 { color: #c00; }\n";
@@ -138,9 +146,10 @@ test("test_read_templates_index", async () => {
   // 準備
   const { readTemplatesIndex } = await loadTemplates();
   const dir = await createTempDir();
-  await writeTemplates(dir, [
-    { name: "brand", file: "brand.css", description: "x" },
-  ]);
+  await writeTemplates({
+    dir,
+    rows: [{ name: "brand", file: "brand.css", description: "x" }],
+  });
   // 実行
   const index = await readTemplatesIndex(dir);
   // 検証
@@ -165,8 +174,11 @@ test("test_read_templates_index_when_unreadable", async () => {
   const { readTemplatesIndex } = await loadTemplates();
   const { CliError } = await loadErrors();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "templates.yaml": "schema: 1\ntemplates:\ntags: [a, b}\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "templates.yaml": "schema: 1\ntemplates:\ntags: [a, b}\n",
+    },
   });
   // 実行
   const reading = readTemplatesIndex(dir);
@@ -181,10 +193,13 @@ test("test_list_templates", async () => {
   // 準備
   const { listTemplates } = await loadTemplates();
   const dir = await createTempDir();
-  await writeTemplates(dir, [
-    { name: "brand", file: "brand.css", description: "社の色", tags: ["色"] },
-    { name: "paper", file: "paper.css", description: "紙", tags: [] },
-  ]);
+  await writeTemplates({
+    dir,
+    rows: [
+      { name: "brand", file: "brand.css", description: "社の色", tags: ["色"] },
+      { name: "paper", file: "paper.css", description: "紙", tags: [] },
+    ],
+  });
   // 実行
   const templates = await listTemplates(dir);
   // 検証
@@ -210,7 +225,7 @@ test("test_write_templates_index", async () => {
   const { addTemplate, readTemplatesIndex } = await loadTemplates();
   const work = await createTempDir();
   const dir = join(await createTempDir(), "css");
-  await writeFiles(work, { "brand.css": BRAND_CSS });
+  await writeFiles({ root: work, files: { "brand.css": BRAND_CSS } });
   // 実行
   await addTemplate({
     dir,
@@ -236,7 +251,7 @@ test("test_add_template", async () => {
   const { addTemplate } = await loadTemplates();
   const work = await createTempDir();
   const dir = join(await createTempDir(), "templates", "css");
-  await writeFiles(work, { "brand.css": BRAND_CSS });
+  await writeFiles({ root: work, files: { "brand.css": BRAND_CSS } });
   // 実行
   const result = await addTemplate({
     dir,
@@ -264,15 +279,15 @@ test("test_add_template_when_overwrite", async () => {
   const { addTemplate } = await loadTemplates();
   const work = await createTempDir();
   const dir = await createTempDir();
-  await writeTemplates(
+  await writeTemplates({
     dir,
-    [
+    rows: [
       { name: "brand", file: "brand.css", description: "古い", tags: [] },
       { name: "paper", file: "paper.css", description: "紙", tags: [] },
     ],
-    { "brand.css": BRAND_CSS, "paper.css": "p {}" },
-  );
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+    css: { "brand.css": BRAND_CSS, "paper.css": "p {}" },
+  });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
   const result = await addTemplate({
     dir,
@@ -296,7 +311,10 @@ test("test_add_template_when_concurrent", async () => {
   const { addTemplate } = await loadTemplates();
   const work = await createTempDir();
   const dir = join(await createTempDir(), "css");
-  await writeFiles(work, { "brand.css": BRAND_CSS, "paper.css": "p {}" });
+  await writeFiles({
+    root: work,
+    files: { "brand.css": BRAND_CSS, "paper.css": "p {}" },
+  });
   const add = (name: string) =>
     addTemplate({
       dir,
@@ -322,13 +340,13 @@ test("test_add_template_when_name_exists", async () => {
   const { CliError } = await loadErrors();
   const work = await createTempDir();
   const dir = await createTempDir();
-  await writeTemplates(
+  await writeTemplates({
     dir,
-    [{ name: "brand", file: "brand.css", description: "古い", tags: [] }],
-    { "brand.css": BRAND_CSS },
-  );
+    rows: [{ name: "brand", file: "brand.css", description: "古い", tags: [] }],
+    css: { "brand.css": BRAND_CSS },
+  });
   const before = await readFile(join(dir, "templates.yaml"), "utf8");
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
   const adding = addTemplate({
     dir,
@@ -353,7 +371,7 @@ test("test_add_template_when_name_invalid", async () => {
   const { CliError } = await loadErrors();
   const work = await createTempDir();
   const dir = join(await createTempDir(), "css");
-  await writeFiles(work, { "brand.css": BRAND_CSS });
+  await writeFiles({ root: work, files: { "brand.css": BRAND_CSS } });
   // 実行
   const adding = addTemplate({
     dir,
@@ -378,7 +396,7 @@ test("test_add_template_when_tags_empty", async () => {
   const { CliError } = await loadErrors();
   const work = await createTempDir();
   const dir = join(await createTempDir(), "css");
-  await writeFiles(work, { "brand.css": BRAND_CSS });
+  await writeFiles({ root: work, files: { "brand.css": BRAND_CSS } });
   // 実行
   const adding = addTemplate({
     dir,
@@ -423,13 +441,13 @@ test("test_add_template_when_index_write_fails", async () => {
   const { addTemplate } = await loadTemplates();
   const work = await createTempDir();
   const dir = await createTempDir();
-  await writeTemplates(
+  await writeTemplates({
     dir,
-    [{ name: "brand", file: "brand.css", description: "古い", tags: [] }],
-    { "brand.css": BRAND_CSS },
-  );
+    rows: [{ name: "brand", file: "brand.css", description: "古い", tags: [] }],
+    css: { "brand.css": BRAND_CSS },
+  });
   const before = await readFile(join(dir, "templates.yaml"), "utf8");
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   vi.mocked(fsPromises.rename).mockRejectedValueOnce(new Error("EIO"));
   // 実行
   const adding = addTemplate({
@@ -447,21 +465,26 @@ test("test_add_template_when_index_write_fails", async () => {
 });
 
 /** 登録済みのテンプレートのフォルダと、`mdmark.config.yaml` を直下に持つ作業のフォルダを作る */
-async function createApplyFixture(): Promise<{ dir: string; work: string }> {
+const createApplyFixture = async (): Promise<{ dir: string; work: string }> => {
   const dir = await createTempDir();
-  await writeTemplates(
+  await writeTemplates({
     dir,
-    [{ name: "brand", file: "brand.css", description: "社の色", tags: [] }],
-    { "brand.css": BRAND_CSS },
-  );
+    rows: [
+      { name: "brand", file: "brand.css", description: "社の色", tags: [] },
+    ],
+    css: { "brand.css": BRAND_CSS },
+  });
   const work = await createTempDir();
-  await writeFiles(work, {
-    "mdmark.config.yaml": "features: {}\n",
-    "docs/guide.md": "# 見出し\n",
-    "styles/.keep": "",
+  await writeFiles({
+    root: work,
+    files: {
+      "mdmark.config.yaml": "features: {}\n",
+      "docs/guide.md": "# 見出し\n",
+      "styles/.keep": "",
+    },
   });
   return { dir, work };
-}
+};
 
 // 最も近い設定ファイルのフォルダへ配置する（正常系）
 test("test_apply_template", async () => {
@@ -528,7 +551,7 @@ test("test_apply_template_when_same_content", async () => {
   // 準備
   const { applyTemplate } = await loadTemplates();
   const { dir, work } = await createApplyFixture();
-  await writeFiles(work, { "brand.css": BRAND_CSS });
+  await writeFiles({ root: work, files: { "brand.css": BRAND_CSS } });
   const before = (await stat(join(work, "brand.css"))).mtimeMs;
   // 実行
   const result = await applyTemplate({
@@ -549,11 +572,11 @@ test("test_apply_template_when_file_differs_from_name", async () => {
   const { applyTemplate } = await loadTemplates();
   const { work } = await createApplyFixture();
   const dir = await createTempDir();
-  await writeTemplates(
+  await writeTemplates({
     dir,
-    [{ name: "brand", file: "corporate.css", description: "社の色" }],
-    { "corporate.css": CHANGED_CSS },
-  );
+    rows: [{ name: "brand", file: "corporate.css", description: "社の色" }],
+    css: { "corporate.css": CHANGED_CSS },
+  });
   // 実行
   const result = await applyTemplate({
     dir,
@@ -572,7 +595,7 @@ test("test_apply_template_when_overwrite", async () => {
   // 準備
   const { applyTemplate } = await loadTemplates();
   const { dir, work } = await createApplyFixture();
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
   const result = await applyTemplate({
     dir,
@@ -592,7 +615,7 @@ test("test_apply_template_when_css_exists", async () => {
   const { applyTemplate } = await loadTemplates();
   const { CliError } = await loadErrors();
   const { dir, work } = await createApplyFixture();
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
   const applying = applyTemplate({
     dir,
@@ -658,9 +681,10 @@ test("test_apply_template_when_css_missing", async () => {
   const { CliError } = await loadErrors();
   const { work } = await createApplyFixture();
   const dir = await createTempDir();
-  await writeTemplates(dir, [
-    { name: "brand", file: "gone.css", description: "社の色" },
-  ]);
+  await writeTemplates({
+    dir,
+    rows: [{ name: "brand", file: "gone.css", description: "社の色" }],
+  });
   // 実行
   const applying = applyTemplate({
     dir,

@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** sessionStorage のキーの頭。キーは `{頭}{履歴の項目の ID}` */
 export const VIEW_STATE_KEY_PREFIX = "mdmark-bundle-view:";
 
@@ -32,18 +33,12 @@ const createEntryId = (): string =>
 /** 今の履歴の項目の ID を返却する。無ければ新しい ID を振って今の `history.state` に加え、URL を変えずに `replaceState` する */
 export const ensureEntryId = (win: Window): string => {
   const state: unknown = win.history.state;
-  const current =
-    typeof state === "object" && state !== null
-      ? (state as Record<string, unknown>)[HISTORY_ENTRY_FIELD]
-      : undefined;
+  const current = isRecord(state) ? state[HISTORY_ENTRY_FIELD] : undefined;
   if (typeof current === "string" && current !== "") {
     return current;
   }
   const id = createEntryId();
-  const base =
-    typeof state === "object" && state !== null
-      ? (state as Record<string, unknown>)
-      : {};
+  const base = isRecord(state) ? state : {};
   win.history.replaceState({ ...base, [HISTORY_ENTRY_FIELD]: id }, "");
   return id;
 };
@@ -93,10 +88,10 @@ const sessionStorageOf = (win: Window): Storage | null => {
 
 /** 値が `ViewState` の構造か */
 const isViewState = (value: unknown): value is ViewState => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   return (
     typeof record.path === "string" &&
     typeof record.x === "number" &&

@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 図のマーカーの外部ライブラリを読み込めない通知ブロックは、タイトルが「この図を表示できません」になる（Figure）
 test("test_figure", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--figure");
+  const page = await holder.openStory({ id: "parts-notice--figure" });
   // 検証
   const notice = page.locator(".mdmark-notice");
   await expect(notice.getAttribute("role")).resolves.toBe("status");
@@ -25,7 +25,7 @@ test("test_figure", async () => {
 // 図でないマーカーの通知ブロックは、タイトルが「この箇所を表示できません」になる（Block）
 test("test_block", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--block");
+  const page = await holder.openStory({ id: "parts-notice--block" });
   // 検証
   await expect(page.locator(".mdmark-notice-title").innerText()).resolves.toBe(
     "この箇所を表示できません",
@@ -38,7 +38,7 @@ test("test_block", async () => {
 // マーカーの名前が枠の幅を超えても、名前が枠の中で折り返し、横スクロールが出ない（LongName）
 test("test_long_name", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--long-name");
+  const page = await holder.openStory({ id: "parts-notice--long-name" });
   // 検証
   const layout = await page.evaluate(() => {
     const notice = document.querySelector(".mdmark-notice");
@@ -66,7 +66,7 @@ test("test_long_name", async () => {
 // 拡張のモジュールを読み込めない通知ブロックは、本文が「表示に使用する拡張（greet）」で始まる（Extension）
 test("test_extension", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--extension");
+  const page = await holder.openStory({ id: "parts-notice--extension" });
   // 検証
   await expect(page.locator(".mdmark-notice-title").innerText()).resolves.toBe(
     "この図を表示できません",
@@ -82,7 +82,7 @@ test("test_extension", async () => {
 // 差分の取り出し元がリビジョンの一覧を返却できない通知ブロックは、タイトルが「変更の履歴を表示できません」になる（DiffRevisions）
 test("test_diff_revisions", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--diff-revisions");
+  const page = await holder.openStory({ id: "parts-notice--diff-revisions" });
   // 検証
   await expect(page.locator(".mdmark-notice-title").innerText()).resolves.toBe(
     "変更の履歴を表示できません",
@@ -96,7 +96,7 @@ test("test_diff_revisions", async () => {
 // 1 つのリビジョンの本文を返却できない通知ブロックは、タイトルが「このリビジョンの本文を表示できません」になる（DiffContent）
 test("test_diff_content", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--diff-content");
+  const page = await holder.openStory({ id: "parts-notice--diff-content" });
   // 検証
   await expect(page.locator(".mdmark-notice-title").innerText()).resolves.toBe(
     "このリビジョンの本文を表示できません",
@@ -109,7 +109,7 @@ test("test_diff_content", async () => {
 // 描いた文書のブロックを色分けできない通知ブロックは、タイトルが「変更を表示できません」になる（DiffBlocks）
 test("test_diff_blocks", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--diff-blocks");
+  const page = await holder.openStory({ id: "parts-notice--diff-blocks" });
   // 検証
   const notice = page.locator(".mdmark-notice");
   await expect(notice.getAttribute("role")).resolves.toBe("status");
@@ -125,7 +125,7 @@ test("test_diff_blocks", async () => {
 // まとめていないアイコンを読み込めない通知ブロックは、タイトルが「アイコンを表示できません」になる（Icons）
 test("test_icons", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--icons");
+  const page = await holder.openStory({ id: "parts-notice--icons" });
   // 検証
   await expect(
     page.locator(".mdmark-notice").getAttribute("role"),
@@ -141,7 +141,9 @@ test("test_icons", async () => {
 // <mdmark-comments> の selectionActions の誤りの通知ブロックは、タイトルが「選んだ箇所のボタンを表示できません」で、誤りの名前を code で持つ（SelectionActions）
 test("test_selection_actions", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-notice--selection-actions");
+  const page = await holder.openStory({
+    id: "parts-notice--selection-actions",
+  });
   // 検証
   await expect(
     page.locator(".mdmark-notice").getAttribute("role"),

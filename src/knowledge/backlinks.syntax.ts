@@ -8,10 +8,14 @@ import { fileTitle, relativeHref } from "./paths.ts";
 const TITLE_ID = "mdmark-backlinks-title";
 
 /** `backlinks` がオンで描く文書を参照している文書があれば、本文の末尾に関連文書の一覧を追加する */
-export function backlinksRule(state: StateCore): void {
+export const backlinksRule = (state: StateCore): void => {
   const env = envOf(state);
   const { index, docId } = env;
-  if (!featureOn(state, "backlinks") || !index || docId === undefined) {
+  if (
+    !featureOn({ state, name: "backlinks" }) ||
+    !index ||
+    docId === undefined
+  ) {
     return;
   }
   // 参照の表があればその被参照、無ければ索引の `related` の相手に描く文書を持つ文書
@@ -28,10 +32,10 @@ export function backlinksRule(state: StateCore): void {
     .flatMap((id) => index.docs.filter((doc) => doc.id === id))
     .map((doc) => ({
       title: doc.title ?? fileTitle(doc.path),
-      href: relativeHref(ownPath, doc.path),
+      href: relativeHref({ fromPath: ownPath, toPath: doc.path }),
     }));
   const html = renderBacklinks({ id: TITLE_ID, docs });
   if (html !== "") {
-    state.tokens.push(ownBlock(state, html));
+    state.tokens.push(ownBlock({ state, html }));
   }
-}
+};

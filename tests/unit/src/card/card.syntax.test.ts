@@ -10,13 +10,21 @@ test("test_card_of", async () => {
   // 準備
   const { cardOf } = await loadCards();
   // 実行
-  const bare = cardOf(
-    "https://example.com/docs/guide",
-    "https://example.com/docs/guide",
-    true,
-  );
-  const link = cardOf("https://example.com/design", "設計の資料", false);
-  const file = cardOf("files/spec.pdf?v=1", "仕様書", false);
+  const bare = cardOf({
+    href: "https://example.com/docs/guide",
+    text: "https://example.com/docs/guide",
+    autolinked: true,
+  });
+  const link = cardOf({
+    href: "https://example.com/design",
+    text: "設計の資料",
+    autolinked: false,
+  });
+  const file = cardOf({
+    href: "files/spec.pdf?v=1",
+    text: "仕様書",
+    autolinked: false,
+  });
   // 検証
   expect(bare).toMatchObject({ kind: "link", title: "example.com/docs/guide" });
   expect(link).toMatchObject({ kind: "link", title: "設計の資料" });
@@ -38,7 +46,9 @@ test("test_card_of_when_not_card", async () => {
     "ftp://example.com/a",
   ];
   // 実行
-  const results = hrefs.map((href) => cardOf(href, "文字", false));
+  const results = hrefs.map((href) =>
+    cardOf({ href, text: "文字", autolinked: false }),
+  );
   // 検証
   expect(results).toEqual([undefined, undefined, undefined, undefined]);
 });
@@ -53,7 +63,7 @@ test("test_build_cards", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<a class="mdmark-card" data-card="link" href="https://example.com/docs/guide">',
@@ -68,7 +78,7 @@ test("test_build_cards_when_inline", () => {
   // 準備
   const markdown = "詳しくは https://example.com/docs を確認する。\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-card");
 });
@@ -78,8 +88,8 @@ test("test_build_cards_when_feature_off", () => {
   // 準備
   const markdown = "https://example.com/docs/guide\n";
   // 実行
-  const { html } = renderDoc(markdown, { cards: false });
+  const { html } = renderDoc({ markdown, features: { cards: false } });
   // 検証
   expect(html).not.toContain("mdmark-card");
-  expect(findTags(html, "<a ")).toHaveLength(1);
+  expect(findTags({ html, needle: "<a " })).toHaveLength(1);
 });

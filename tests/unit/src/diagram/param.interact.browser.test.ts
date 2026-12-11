@@ -25,26 +25,34 @@ afterEach(() => {
 });
 
 /** 見本の操作できる部品を描いた要素と、その定義 */
-function createParamRoot(): {
+const createParamRoot = (): {
   root: HTMLElement;
   definitions: MdmarkParamDefinition[];
-} {
-  const { root } = createRoot(wrapDirective("param", STRENGTH_TEXT));
+} => {
+  const { root } = createRoot(
+    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  );
   return { root, definitions: [parsed<MdmarkParamDefinition>(STRENGTH_TEXT)] };
-}
+};
 
 /** スライダーを値にして `input` を送信する */
-function setSlider(root: HTMLElement, value: number): void {
+const setSlider = ({
+  root,
+  value,
+}: {
+  root: HTMLElement;
+  value: number;
+}): void => {
   const slider = root.querySelector<HTMLInputElement>('input[type="range"]');
   if (!slider) {
     throw new Error("スライダーが無い");
   }
   slider.value = String(value);
   slider.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** 今の値を写すボタンを押す */
-async function copy(root: HTMLElement): Promise<void> {
+const copy = async (root: HTMLElement): Promise<void> => {
   const copyButton = [...root.querySelectorAll("button")].find(
     (candidate) =>
       candidate.getAttribute("aria-label")?.includes("コピーする") ||
@@ -55,7 +63,7 @@ async function copy(root: HTMLElement): Promise<void> {
   }
   copyButton.click();
   await Promise.resolve();
-}
+};
 
 // 値を変えて写す（正常系）
 test("test_attach_params", async () => {
@@ -68,9 +76,9 @@ test("test_attach_params", async () => {
       written.push(text);
     },
   );
-  detachers.push(attachParams(root, definitions));
+  detachers.push(attachParams({ root, definitions }));
   // 実行
-  setSlider(root, 8);
+  setSlider({ root, value: 8 });
   await copy(root);
   // 検証
   await vi.waitFor(() => {
@@ -88,8 +96,8 @@ test("test_attach_params_when_clipboard_denied", async () => {
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new DOMException("denied", "NotAllowedError"),
   );
-  detachers.push(attachParams(root, definitions));
-  setSlider(root, 8);
+  detachers.push(attachParams({ root, definitions }));
+  setSlider({ root, value: 8 });
   // 実行
   await copy(root);
   // 検証

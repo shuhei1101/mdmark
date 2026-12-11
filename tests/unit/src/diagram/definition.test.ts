@@ -29,7 +29,7 @@ test("test_parse_definition_json", async () => {
 test("test_parse_definition_json_when_unclosed", async () => {
   // 準備
   const { parseDefinitionJson } = await loadDefinition();
-  const keys = Array.from({ length: 9 }, (_, i) => `  "k${i}": ${i},`);
+  const keys = Array.from({ length: 9 }, (...[_, i]) => `  "k${i}": ${i},`);
   const text = ["{", '  "title": "a",', ...keys, '  "label": "本文",'].join(
     "\n",
   );
@@ -51,8 +51,8 @@ test("test_read_definition", async () => {
   const { readDefinition } = await loadDefinition();
   // 実行
   const results = [
-    readDefinition("chart", [REPLY_TIME_TEXT]),
-    readDefinition("param", [STRENGTH_TEXT]),
+    readDefinition({ directive: "chart", blocks: [REPLY_TIME_TEXT] }),
+    readDefinition({ directive: "param", blocks: [STRENGTH_TEXT] }),
   ];
   // 検証
   for (const result of results) {
@@ -70,7 +70,10 @@ test("test_read_definition_when_kind_unknown", async () => {
     type: "robot",
   };
   // 実行
-  const result = readDefinition("chart", [JSON.stringify(definition)]);
+  const result = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(definition)],
+  });
   // 検証
   expect(result.ok).toBe(false);
   expect(result.problems[0]).toContain("robot");
@@ -90,7 +93,10 @@ test("test_read_definition_when_points_mismatch", async () => {
   }
   staff.points = staff.points.slice(0, 4);
   // 実行
-  const result = readDefinition("chart", [JSON.stringify(definition)]);
+  const result = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(definition)],
+  });
   // 検証
   expect(result.ok).toBe(false);
   expect(result.problems[0]).toBe(
@@ -103,8 +109,11 @@ test("test_read_definition_when_blocks_count", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
   // 実行
-  const none = readDefinition("chart", []);
-  const two = readDefinition("chart", [REPLY_TIME_TEXT, REPLY_TIME_TEXT]);
+  const none = readDefinition({ directive: "chart", blocks: [] });
+  const two = readDefinition({
+    directive: "chart",
+    blocks: [REPLY_TIME_TEXT, REPLY_TIME_TEXT],
+  });
   // 検証
   for (const result of [none, two]) {
     expect(result.ok).toBe(false);
@@ -120,9 +129,9 @@ test("test_read_definition_when_chart_types", async () => {
   const { readDefinition } = await loadDefinition();
   // 実行
   const results = [
-    readDefinition("chart", [INQUIRY_COUNT_TEXT]),
-    readDefinition("chart", [REPLY_KIND_TEXT]),
-    readDefinition("chart", [LENGTH_TIME_TEXT]),
+    readDefinition({ directive: "chart", blocks: [INQUIRY_COUNT_TEXT] }),
+    readDefinition({ directive: "chart", blocks: [REPLY_KIND_TEXT] }),
+    readDefinition({ directive: "chart", blocks: [LENGTH_TIME_TEXT] }),
   ];
   // 検証
   for (const result of results) {
@@ -151,9 +160,18 @@ test("test_read_definition_when_chart_shape_mismatch", async () => {
     series: [{ name: "系列", points: [1, 2] }],
   };
   // 実行
-  const pie = readDefinition("chart", [JSON.stringify(pieWithoutItems)]);
-  const scatter = readDefinition("chart", [JSON.stringify(scatterWithNumbers)]);
-  const axis = readDefinition("chart", [JSON.stringify(yWithMinOnly)]);
+  const pie = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(pieWithoutItems)],
+  });
+  const scatter = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(scatterWithNumbers)],
+  });
+  const axis = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(yWithMinOnly)],
+  });
   // 検証
   for (const result of [pie, scatter, axis]) {
     expect(result.ok).toBe(false);
@@ -171,7 +189,10 @@ test("test_read_definition_when_chart_types_added", async () => {
   const { readDefinition } = await loadDefinition();
   // 実行
   const results = ADDED_CHART_DEFINITIONS.map((definition) =>
-    readDefinition("chart", [JSON.stringify(definition)]),
+    readDefinition({
+      directive: "chart",
+      blocks: [JSON.stringify(definition)],
+    }),
   );
   // 検証
   expect(results).toHaveLength(9);
@@ -202,8 +223,14 @@ test("test_read_definition_when_chart_series_too_many", async () => {
     items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `項目${n}`, value: n })),
   };
   // 実行
-  const line = readDefinition("chart", [JSON.stringify(sevenSeries)]);
-  const donut = readDefinition("chart", [JSON.stringify(sevenItems)]);
+  const line = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(sevenSeries)],
+  });
+  const donut = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(sevenItems)],
+  });
   // 検証
   for (const [result, word] of [
     [line, "系列"],
@@ -231,7 +258,10 @@ test("test_read_definition_when_bubble_point", async () => {
     series: [{ name: "系列", points: [[1, 2]] }],
   };
   // 実行
-  const result = readDefinition("chart", [JSON.stringify(bubble)]);
+  const result = readDefinition({
+    directive: "chart",
+    blocks: [JSON.stringify(bubble)],
+  });
   // 検証
   expect(result.ok).toBe(false);
   expect(result.problems[0]).toContain("[x, y, size]");

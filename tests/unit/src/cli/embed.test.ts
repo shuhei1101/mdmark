@@ -33,18 +33,25 @@ test("test_bundle_module", async () => {
   const { bundleModule } = await loadBundleModule();
   const { build } = await import("esbuild");
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "lib.ts": [
-      'import { label } from "./dep.ts";',
-      "export function draw(slot: HTMLElement): void {",
-      "  slot.textContent = label;",
-      "}",
-      "",
-    ].join("\n"),
-    "dep.ts": 'export const label: string = "ラベル";\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "lib.ts": [
+        'import { label } from "./dep.ts";',
+        "export function draw({ slot }: { slot: HTMLElement }): void {",
+        "  slot.textContent = label;",
+        "}",
+        "",
+      ].join("\n"),
+      "dep.ts": 'export const label: string = "ラベル";\n',
+    },
   });
   // 実行
-  const result = await bundleModule("lib.ts", dir, { build });
+  const result = await bundleModule({
+    entry: "lib.ts",
+    baseDir: dir,
+    deps: { build },
+  });
   // 検証
   if (!("code" in result)) {
     throw new Error(`まとめられなかった: ${result.error}`);
@@ -73,9 +80,13 @@ test("test_bundle_module_when_url", async () => {
     return body;
   });
   // 実行
-  const result = await bundleModule("https://cdn.example/npm/a/+esm", dir, {
-    fetchText,
-    build,
+  const result = await bundleModule({
+    entry: "https://cdn.example/npm/a/+esm",
+    baseDir: dir,
+    deps: {
+      fetchText,
+      build,
+    },
   });
   // 検証
   if (!("code" in result)) {
@@ -93,7 +104,11 @@ test("test_bundle_module_when_unreachable", async () => {
   const { build } = await import("esbuild");
   const dir = await createTempDir();
   // 実行
-  const result = await bundleModule("missing.js", dir, { build });
+  const result = await bundleModule({
+    entry: "missing.js",
+    baseDir: dir,
+    deps: { build },
+  });
   // 検証
   if (!("error" in result)) {
     throw new Error("まとめられてしまった");
@@ -106,11 +121,17 @@ test("test_inline_images", async () => {
   // 準備
   const { inlineImages } = await loadEmbed();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+  await writeFiles({
+    root: dir,
+    files: {
+      "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    },
   });
   // 実行
-  const result = await inlineImages("![図](img/a.png)\n", join(dir, "doc.md"));
+  const result = await inlineImages({
+    markdown: "![図](img/a.png)\n",
+    docFile: join(dir, "doc.md"),
+  });
   // 検証
   expect(result.markdown).toContain("data:image/png;base64,");
   expect(result.warnings).toEqual([]);
@@ -123,7 +144,7 @@ test("test_inline_images_when_missing", async () => {
   const dir = await createTempDir();
   const markdown = "![図](img/missing.png)\n";
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"));
+  const result = await inlineImages({ markdown, docFile: join(dir, "doc.md") });
   // 検証
   expect(result.markdown).toBe(markdown);
   expect(result.warnings.join("\n")).toContain("img/missing.png");
@@ -136,7 +157,7 @@ test("test_inline_images_when_absolute_url", async () => {
   const dir = await createTempDir();
   const markdown = "![図](https://example.com/a.png)\n";
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"));
+  const result = await inlineImages({ markdown, docFile: join(dir, "doc.md") });
   // 検証
   expect(result.markdown).toBe(markdown);
   expect(result.warnings.join("\n")).toContain("https://example.com/a.png");
@@ -154,11 +175,11 @@ test("test_find_outside_links", async () => {
     "",
   ].join("\n");
   // 実行
-  const links = findOutsideLinks(
+  const links = findOutsideLinks({
     markdown,
-    "README.md",
-    new Set(["README.md", "使い方/guide.md"]),
-  );
+    docPath: "README.md",
+    paths: new Set(["README.md", "使い方/guide.md"]),
+  });
   // 検証
   expect(links).toEqual(["下書き/メモ.md"]);
 });
@@ -168,8 +189,11 @@ test("test_inline_images_when_assets_root", async () => {
   // 準備
   const { inlineImages } = await loadEmbed();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "assets/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+  await writeFiles({
+    root: dir,
+    files: {
+      "assets/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    },
   });
   const markdown = [
     "![図](a.png#only-dark)",
@@ -178,8 +202,12 @@ test("test_inline_images_when_assets_root", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"), {
-    assetsRoot: join(dir, "assets"),
+  const result = await inlineImages({
+    markdown,
+    docFile: join(dir, "doc.md"),
+    options: {
+      assetsRoot: join(dir, "assets"),
+    },
   });
   // 検証
   expect(result.markdown).toMatch(
@@ -196,19 +224,26 @@ test("test_inline_images_when_shared", async () => {
   // 準備
   const { inlineImages } = await loadEmbed();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+  await writeFiles({
+    root: dir,
+    files: {
+      "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    },
   });
   const assets = new Map<string, { key: string; url: string }>();
   // 実行
-  const first = await inlineImages("![図](img/a.png)\n", join(dir, "a.md"), {
-    assets,
+  const first = await inlineImages({
+    markdown: "![図](img/a.png)\n",
+    docFile: join(dir, "a.md"),
+    options: {
+      assets,
+    },
   });
-  const second = await inlineImages(
-    "![同じ図](img/a.png)\n",
-    join(dir, "b.md"),
-    { assets },
-  );
+  const second = await inlineImages({
+    markdown: "![同じ図](img/a.png)\n",
+    docFile: join(dir, "b.md"),
+    options: { assets },
+  });
   // 検証
   const keyOf = (markdown: string) =>
     /\]\((mdmark-asset:[^)\s]+)\)/.exec(markdown)?.[1];
@@ -277,7 +312,7 @@ test("test_create_viewer_entry", async () => {
   expect(source).toContain('() => import("/w/ext.js")');
   expect(staticImports).not.toContain("https://cdn.example/chart.js");
   expect(staticImports).not.toContain("/w/ext.js");
-  expect(source.match(/startViewer\(document,/g)).toHaveLength(1);
+  expect(source.match(/startViewer\(\{ doc: document,/g)).toHaveLength(1);
 });
 
 // 埋めるものが無ければ起動の処理だけを取り込む（正常系）
@@ -321,7 +356,7 @@ test("test_create_viewer_entry_when_mermaid", async () => {
         line.includes(JSON.stringify(url)),
     );
   expect(mermaidImports).toHaveLength(1);
-  expect(source).toMatch(/startViewer\(document,[\s\S]*\bmermaid\b/);
+  expect(source).toMatch(/startViewer\(\{ doc: document,[\s\S]*\bmermaid\b/);
 });
 
 // 隠すときは範囲のスクリプトの表の鍵を仮の文字列で記載する（正常系）
@@ -351,35 +386,42 @@ test("test_create_viewer_entry_when_traces_hidden", async () => {
 });
 
 /** startViewer を export する起動の処理と、load の中で ./part.js を動的 import で読み込む拡張を配置する */
-async function writeViewerFixture(
-  dir: string,
-  extension: string,
-): Promise<void> {
-  await writeFiles(dir, {
-    "viewer.js":
-      "export function startViewer(doc, embedded) { globalThis.__embedded = embedded; }\n",
-    "ext.js": extension,
-    "part.js": 'export const partMarker = "part-module-marker";\n',
+const writeViewerFixture = async ({
+  dir,
+  extension,
+}: {
+  dir: string;
+  extension: string;
+}): Promise<void> => {
+  await writeFiles({
+    root: dir,
+    files: {
+      "viewer.js":
+        "export function startViewer({ doc, embedded }) { globalThis.__embedded = embedded; }\n",
+      "ext.js": extension,
+      "part.js": 'export const partMarker = "part-module-marker";\n',
+    },
   });
-}
+};
 
 /** viewer.js を静的に、ext.js を関数で取り込む入口 */
-function fixtureEntry(dir: string): string {
+const fixtureEntry = (dir: string): string => {
   return [
     `import { startViewer } from ${JSON.stringify(join(dir, "viewer.js"))};`,
-    `startViewer(document, { parts: {}, libraries: {}, extensions: [() => import(${JSON.stringify(join(dir, "ext.js"))})] });`,
+    `startViewer({ doc: document, embedded: { parts: {}, libraries: {}, extensions: [() => import(${JSON.stringify(join(dir, "ext.js"))})] } });`,
   ].join("\n");
-}
+};
 
 // 入口と関数で取り込んだモジュールを 1 つにまとめ、動的 import を残さない（正常系）
 test("test_bundle_viewer", async () => {
   // 準備
   const { bundleViewer } = await loadEmbed();
   const dir = await createTempDir();
-  await writeViewerFixture(
+  await writeViewerFixture({
     dir,
-    'export default { name: "ext", load: () => import("./part.js") };\n',
-  );
+    extension:
+      'export default { name: "ext", load: () => import("./part.js") };\n',
+  });
   // 実行
   const script = await bundleViewer({
     entry: fixtureEntry(dir),
@@ -397,10 +439,11 @@ test("test_bundle_viewer_when_script_close", async () => {
   // 準備
   const { bundleViewer } = await loadEmbed();
   const dir = await createTempDir();
-  await writeViewerFixture(
+  await writeViewerFixture({
     dir,
-    '/*! </SCRIPT> */\nexport default { name: "ext", load: async () => ({}) };\n',
-  );
+    extension:
+      '/*! </SCRIPT> */\nexport default { name: "ext", load: async () => ({}) };\n',
+  });
   // 実行
   const script = await bundleViewer({
     entry: fixtureEntry(dir),
@@ -417,8 +460,11 @@ test("test_bundle_viewer_when_html_comment_open", async () => {
   // 準備
   const { bundleViewer } = await loadEmbed();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "ext.js": 'export const value = "<!-- <script>";\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "ext.js": 'export const value = "<!-- <script>";\n',
+    },
   });
   // 実行
   const script = await bundleViewer({
@@ -428,10 +474,10 @@ test("test_bundle_viewer_when_html_comment_open", async () => {
   });
   // 検証
   expect(script).not.toContain("<!--");
-  await writeFiles(dir, { "out.mjs": script });
-  const evaluated = (await import(
+  await writeFiles({ root: dir, files: { "out.mjs": script } });
+  const evaluated: { value: string } = await import(
     /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
-  )) as { value: string };
+  );
   expect(evaluated.value).toBe("<!-- <script>");
 });
 
@@ -453,15 +499,21 @@ test("test_bundle_viewer_when_traces_hidden", async () => {
   // 検証
   expect(script).toContain("__zqHtmlScript");
   expect(script).not.toContain("__mdmarkHtmlScript");
-  await writeFiles(dir, { "out.mjs": script });
-  const evaluated = (await import(
+  await writeFiles({ root: dir, files: { "out.mjs": script } });
+  const evaluated: { table: Map<string, unknown> } = await import(
     /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
-  )) as { table: Map<string, unknown> };
+  );
   expect([...evaluated.table.keys()]).toEqual(["window.__mdmarkOpened = true"]);
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した文書 */
-function rangeScriptDoc(lang: string, code: string): string {
+const rangeScriptDoc = ({
+  lang,
+  code,
+}: {
+  lang: string;
+  code: string;
+}): string => {
   return [
     "<!-- html -->",
     "",
@@ -476,7 +528,7 @@ function rangeScriptDoc(lang: string, code: string): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** 型の注釈を持つ既定のエクスポートの関数の `ts` */
 const TYPED_SCRIPT =
@@ -486,7 +538,7 @@ const TYPED_SCRIPT =
 test("test_compile_html_scripts", async () => {
   // 準備
   const { compileHtmlScripts } = await loadEmbed();
-  const markdown = rangeScriptDoc("ts", TYPED_SCRIPT);
+  const markdown = rangeScriptDoc({ lang: "ts", code: TYPED_SCRIPT });
   // 実行
   const { scripts, warnings } = await compileHtmlScripts({
     documents: [
@@ -510,7 +562,12 @@ test("test_compile_html_scripts_when_off", async () => {
   const { compileHtmlScripts } = await loadEmbed();
   // 実行
   const { scripts } = await compileHtmlScripts({
-    documents: [{ path: "a.md", markdown: rangeScriptDoc("ts", TYPED_SCRIPT) }],
+    documents: [
+      {
+        path: "a.md",
+        markdown: rangeScriptDoc({ lang: "ts", code: TYPED_SCRIPT }),
+      },
+    ],
     config: {},
   });
   // 検証
@@ -521,7 +578,10 @@ test("test_compile_html_scripts_when_off", async () => {
 test("test_compile_html_scripts_when_syntax_error", async () => {
   // 準備
   const { compileHtmlScripts } = await loadEmbed();
-  const markdown = rangeScriptDoc("js", "export default (root) => {");
+  const markdown = rangeScriptDoc({
+    lang: "js",
+    code: "export default (root) => {",
+  });
   // 実行
   const { scripts, warnings } = await compileHtmlScripts({
     documents: [{ path: "docs/broken.md", markdown }],

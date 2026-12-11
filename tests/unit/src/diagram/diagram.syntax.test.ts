@@ -30,20 +30,22 @@ afterEach(async () => {
 // 範囲を図にして、定義の JSON を残さない（正常系）
 test("test_build_diagrams", () => {
   // 準備
-  const markdown = wrapDirective("chart", REPLY_TIME_TEXT);
+  const markdown = wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /<figure[^>]*class="mdmark-diagram"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /<figure[^>]*class="mdmark-diagram"/g }),
+  ).toHaveLength(1);
   expect(html).not.toContain('"series"');
 });
 
 // 機能がオフなら、定義をコードブロックのまま描く（正常系）
 test("test_build_diagrams_when_disabled", () => {
   // 準備
-  const markdown = wrapDirective("chart", REPLY_TIME_TEXT);
+  const markdown = wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT });
   // 実行
-  const { html } = renderDoc(markdown, { diagrams: false });
+  const { html } = renderDoc({ markdown, features: { diagrams: false } });
   // 検証
   expect(html).toContain('class="language-json"');
   expect(html).not.toContain("mdmark-diagram");
@@ -65,7 +67,9 @@ test("test_build_diagrams_when_extension_registered", async () => {
       load: async () => ({ draw: () => {} }),
     });
     // 実行
-    const { html } = renderDoc(wrapDirective(directive, json));
+    const { html } = renderDoc({
+      markdown: wrapDirective({ directive, json }),
+    });
     // 検証
     expect(html).not.toContain("mdmark-diagram");
     expect(html).not.toContain("mdmark-syntax-warning");
@@ -78,13 +82,13 @@ test("test_build_diagrams_when_invalid", () => {
   // 準備
   const unclosed = REPLY_TIME_TEXT.slice(0, REPLY_TIME_TEXT.lastIndexOf("}"));
   const markdown = [
-    wrapDirective("chart", unclosed),
+    wrapDirective({ directive: "chart", json: unclosed }),
     "",
     "後ろの段落",
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("mdmark-syntax-warning");
   expect(html).toContain("グラフの部品の定義を JSON として読み込めません");
@@ -96,21 +100,21 @@ test("test_build_diagrams_when_invalid", () => {
 test("test_build_diagrams_when_retired", () => {
   // 準備
   const markdown = [
-    wrapDirective("flow", INQUIRY_TEXT),
-    wrapDirective("sequence", INQUIRY_SEQ_TEXT),
-    wrapDirective("er", SHOP_ER_TEXT),
+    wrapDirective({ directive: "flow", json: INQUIRY_TEXT }),
+    wrapDirective({ directive: "sequence", json: INQUIRY_SEQ_TEXT }),
+    wrapDirective({ directive: "er", json: SHOP_ER_TEXT }),
   ].join("\n");
   // 実行
   const results = [
-    renderDoc(markdown).html,
-    renderDoc(markdown, { diagrams: false }).html,
+    renderDoc({ markdown }).html,
+    renderDoc({ markdown, features: { diagrams: false } }).html,
   ];
   // 検証
   for (const html of results) {
-    const warnings = matches(
-      html,
-      /<div class="mdmark-syntax-warning"[\s\S]*?<\/div>/g,
-    ).map(plainText);
+    const warnings = matches({
+      text: html,
+      pattern: /<div class="mdmark-syntax-warning"[\s\S]*?<\/div>/g,
+    }).map(plainText);
     expect(warnings).toHaveLength(3);
     expect(warnings[0]).toContain(
       "<!-- flow --> の図の記載方法は廃止しました。",
@@ -132,12 +136,14 @@ test("test_build_diagrams_when_retired", () => {
 test("test_build_diagrams_when_param_copy_label", async () => {
   // 準備
   const { createParser } = await loadParser();
-  const markdown = wrapDirective("param", STRENGTH_TEXT);
+  const markdown = wrapDirective({ directive: "param", json: STRENGTH_TEXT });
   const env = createEnv({ labels: { paramCopy: "コピー" } });
   // 実行
   const html = createParser().render(markdown, env);
   // 検証
-  expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe("コピー");
+  expect(plainText(innerHtml({ html, needle: "mdmark-param-copy" }))).toBe(
+    "コピー",
+  );
 });
 
 /** 図の部品の範囲を探す処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -150,8 +156,8 @@ test("test_find_diagram_blocks", async () => {
   const markdown = [
     "# 図",
     "",
-    wrapDirective("flow", INQUIRY_TEXT),
-    wrapDirective("chart", '{ "type": "bar" }'),
+    wrapDirective({ directive: "flow", json: INQUIRY_TEXT }),
+    wrapDirective({ directive: "chart", json: '{ "type": "bar" }' }),
     "<!-- html -->",
     "",
     "```html",

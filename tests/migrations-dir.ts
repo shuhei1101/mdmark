@@ -8,10 +8,13 @@ const MIGRATIONS_ROOT = resolve(import.meta.dirname, "../migrations");
  * 移行の手順のスクリプト `script` を持つフォルダ（`next/` か `v{バージョン}/`）を `root` の下から探して返却する。
  * 持つフォルダが 1 つでなければ例外を投げる
  */
-export const migrationsDirOf = (
-  script: string,
-  root: string = MIGRATIONS_ROOT,
-): string => {
+export const migrationsDirOf = ({
+  script,
+  root = MIGRATIONS_ROOT,
+}: {
+  script: string;
+  root?: string;
+}): string => {
   const found = readdirSync(root, { withFileTypes: true })
     .filter(
       (entry) =>

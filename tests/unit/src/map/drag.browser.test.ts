@@ -1,4 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** ドラッグを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -59,7 +61,7 @@ const LAYOUT = {
         [200, 140],
         [360, 140],
         [360, 84],
-      ] as Array<[number, number]>,
+      ] satisfies Array<[number, number]>,
     },
   ],
 };
@@ -78,11 +80,15 @@ const STATE = {
 };
 
 /** 要素をドラッグする（pointerdown → move → up） */
-function drag(
-  target: Element,
-  { dx, dy }: { dx: number; dy: number },
+const drag = ({
+  target,
+  delta: { dx, dy },
   start = { x: 50, y: 50 },
-) {
+}: {
+  target: Element;
+  delta: { dx: number; dy: number };
+  start?: { x: number; y: number };
+}) => {
   const base = { bubbles: true, pointerId: 1, button: 0 };
   const down = new PointerEvent("pointerdown", {
     ...base,
@@ -105,10 +111,10 @@ function drag(
     }),
   );
   return down;
-}
+};
 
 /** ノードと線の要素を配置して、押したときにドラッグを始める */
-async function setUp(selector: string) {
+const setUp = async (selector: string) => {
   const { startDrag } = await loadDrag();
   const root = createRootFromHtml(
     '<div data-node="A"></div><div data-node="B"></div><div data-node="C"></div><svg><path class="map-wire-hit" data-wire="A->C" data-segment="2"></path></svg>',
@@ -121,19 +127,19 @@ async function setUp(selector: string) {
       event: event as PointerEvent,
       layout: LAYOUT,
       state: STATE,
-      onMove: (state) => moves.push(state as typeof STATE),
+      onMove: (state) => moves.push(unchecked<typeof STATE>(state)),
       onClick: () => clicks.push(1),
     });
   });
   return { target, moves, clicks };
-}
+};
 
 // 押しただけ（正常系）
 test("test_start_drag_when_click", async () => {
   // 準備
   const { target, moves, clicks } = await setUp('[data-node="A"]');
   // 実行
-  drag(target, { dx: 3, dy: 0 });
+  drag({ target, delta: { dx: 3, dy: 0 } });
   // 検証
   expect(clicks).toHaveLength(1);
   expect(moves).toHaveLength(0);
@@ -144,11 +150,11 @@ test("test_start_drag_when_node", async () => {
   // 準備
   const { target, moves } = await setUp('[data-node="A"]');
   // 実行
-  drag(target, { dx: 0, dy: 40 });
+  drag({ target, delta: { dx: 0, dy: 40 } });
   // 検証: 位置は親の中身の左上（最上位は図の余白の内側 24, 24）からの座標
-  const last = moves.at(-1) as unknown as {
+  const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
-  };
+  }>(moves.at(-1));
   expect(last.positions.A).toEqual({ x: 0, y: 40 });
   expect(last.positions.C).toEqual({ x: 276, y: 0 });
 });
@@ -158,11 +164,11 @@ test("test_start_drag_when_blocked", async () => {
   // 準備
   const { target, moves } = await setUp('[data-node="A"]');
   // 実行: B の上端（160）との間が 10px になる位置（A の下端 150）まで動かす
-  drag(target, { dx: 0, dy: 66 });
+  drag({ target, delta: { dx: 0, dy: 66 } });
   // 検証: 間が 16px の位置（A の図の y が 84。親の中身からは 60）で止まる
-  const last = moves.at(-1) as unknown as {
+  const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
-  };
+  }>(moves.at(-1));
   expect(last.positions.A?.y).toBe(60);
 });
 
@@ -171,12 +177,12 @@ test("test_start_drag_when_reattach", async () => {
   // 準備
   const { target, moves } = await setUp(".map-wire-hit");
   // 実行: C の下を通る真ん中の区間（y が 140）を、C の上（y が 24 より上）まで動かす
-  drag(target, { dx: 0, dy: -150 }, { x: 280, y: 140 });
+  drag({ target, delta: { dx: 0, dy: -150 }, start: { x: 280, y: 140 } });
   // 検証
-  const last = moves.at(-1) as unknown as {
+  const last = unchecked<{
     wireShifts: Record<string, Array<{ segment: number; offset: number }>>;
     attachments?: Record<string, { to: string }>;
-  };
+  }>(moves.at(-1));
   expect(last.wireShifts["A->C"]?.[0]).toMatchObject({
     segment: 2,
     offset: -150,
@@ -271,7 +277,7 @@ test("test_start_drag_when_cancelled", async () => {
 });
 
 /** グループ page の中のノード A の配置（右のノード B を置くかは引数で決める） */
-function groupLayout(right: number | undefined) {
+const groupLayout = (right: number | undefined) => {
   const node = ({
     id,
     x,
@@ -316,10 +322,10 @@ function groupLayout(right: number | undefined) {
     ],
     wires: [],
   };
-}
+};
 
 /** グループの縁の帯・角のボタンを配置して、押したときにドラッグを始める */
-async function setUpGroup(selector: string) {
+const setUpGroup = async (selector: string) => {
   const { startDrag } = await loadDrag();
   const root = createRootFromHtml(
     '<div data-group="page"><div class="map-group-bar is-left"></div><button class="map-group-resize"></button><div data-node="A"></div></div>',
@@ -331,25 +337,24 @@ async function setUpGroup(selector: string) {
       event: event as PointerEvent,
       layout: groupLayout(undefined),
       state: STATE,
-      onMove: (state) =>
-        moves.push(state as unknown as Record<string, unknown>),
+      onMove: (state) => moves.push(unchecked<Record<string, unknown>>(state)),
       onClick: () => undefined,
     });
   });
   return { target, moves };
-}
+};
 
 // グループの角で大きさを変える（正常系）
 test("test_start_drag_when_group_corner", async () => {
   // 準備
   const { target, moves } = await setUpGroup(".map-group-resize");
   // 実行
-  drag(target, { dx: 40, dy: 40 });
+  drag({ target, delta: { dx: 40, dy: 40 } });
   // 検証
-  const last = moves.at(-1) as {
+  const last = unchecked<{
     groupSizes?: Record<string, { w: number; h: number }>;
     positions: Record<string, { x: number; y: number }>;
-  };
+  }>(moves.at(-1));
   expect(last.groupSizes?.page).toEqual({ w: 208, h: 184 });
   expect(last.positions.A ?? { x: 0, y: 0 }).toEqual({ x: 0, y: 0 });
 });
@@ -359,11 +364,11 @@ test("test_start_drag_when_group_edge", async () => {
   // 準備
   const { target, moves } = await setUpGroup(".map-group-bar.is-left");
   // 実行
-  drag(target, { dx: 30, dy: 0 });
+  drag({ target, delta: { dx: 30, dy: 0 } });
   // 検証: 中のノードはグループの中身の左上からの座標のまま、グループが 30 動く
-  const last = moves.at(-1) as {
+  const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
-  };
+  }>(moves.at(-1));
   expect(last.positions.page).toEqual({ x: 30, y: 0 });
   expect(last.positions.A).toEqual({ x: 0, y: 0 });
 });
@@ -436,7 +441,13 @@ test("test_start_drag_when_mouse_captured", async () => {
       onClick: () => undefined,
     });
   });
-  const press = (pointerType: string, pointerId: number) =>
+  const press = ({
+    pointerType,
+    pointerId,
+  }: {
+    pointerType: string;
+    pointerId: number;
+  }) =>
     target.dispatchEvent(
       new PointerEvent("pointerdown", {
         bubbles: true,
@@ -449,11 +460,11 @@ test("test_start_drag_when_mouse_captured", async () => {
       }),
     );
   // 実行: マウスで押してから離し、指で押す
-  press("mouse", 7);
+  press({ pointerType: "mouse", pointerId: 7 });
   window.dispatchEvent(
     new PointerEvent("pointerup", { bubbles: true, pointerId: 7 }),
   );
-  press("touch", 8);
+  press({ pointerType: "touch", pointerId: 8 });
   window.dispatchEvent(
     new PointerEvent("pointercancel", { bubbles: true, pointerId: 8 }),
   );
@@ -512,16 +523,19 @@ const lLayout = (cTop = 24) => ({
         [144, 230],
         [360, 230],
         [360, cTop + 60],
-      ] as Array<[number, number]>,
+      ] satisfies Array<[number, number]>,
     },
   ],
 });
 
 /** 点が矩形のどの辺の上にあるか */
-const sideOn = (
-  rect: { x: number; y: number; w: number; h: number },
-  [x, y]: [number, number],
-): string | undefined => {
+const sideOn = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: { x: number; y: number; w: number; h: number };
+  point: [number, number];
+}): string | undefined => {
   const inX = x >= rect.x && x <= rect.x + rect.w;
   const inY = y >= rect.y && y <= rect.y + rect.h;
   const sides: Array<[string, boolean]> = [
@@ -538,9 +552,9 @@ const orthogonal = (points: Array<[number, number]>): boolean =>
   points
     .slice(1)
     .every(
-      ([x, y], index) =>
-        x === (points[index] as [number, number])[0] ||
-        y === (points[index] as [number, number])[1],
+      (...[[x, y], index]) =>
+        x === (points[index] satisfies [number, number])[0] ||
+        y === (points[index] satisfies [number, number])[1],
     );
 
 // 動かした区間を保つ（正常系）
@@ -549,15 +563,25 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行: 縦の区間（番号 1）を C の左右の端の内側で右へ 20px
-  const { wires } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+  const { wires } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+    },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(points.some(([x, y]) => x === 380 && y < 230)).toBe(true);
-  expect(sideOn(a as never, points[0] as [number, number])).toBe("right");
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBe("bottom");
+  expect(
+    sideOn({
+      rect: unchecked<never>(a),
+      point: points[0] satisfies [number, number],
+    }),
+  ).toBe("right");
+  expect(
+    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
+  ).toBe("bottom");
   expect(orthogonal(points)).toBe(true);
 });
 
@@ -567,13 +591,18 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行: 縦の区間を C の右端（420）より 30px 右（450）へ
-  const { wires, attachments } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 90, count: 3 }] },
+  const { wires, attachments } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 90, count: 3 }] },
+    },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const c = layout.nodes[1];
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBe("right");
+  expect(
+    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
+  ).toBe("right");
   // 回り込んだ端は記録しない（次に描くときも自動配置の経路にずらしを当てる）
   expect(attachments["A->C"]?.to).toBeUndefined();
   expect(points.some(([x, y]) => x === 450 && y < 230)).toBe(true);
@@ -586,14 +615,24 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout(-16);
   // 実行
-  const { wires } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+  const { wires } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+    },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
-  expect(sideOn(a as never, points[0] as [number, number])).toBeDefined();
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBeDefined();
+  expect(
+    sideOn({
+      rect: unchecked<never>(a),
+      point: points[0] satisfies [number, number],
+    }),
+  ).toBeDefined();
+  expect(
+    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
+  ).toBeDefined();
 });
 
 // 点の数が変わった線のずらしは捨てる（正常系）
@@ -602,8 +641,11 @@ test("test_apply_wire_shifts_when_points_changed", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行
-  const { wires, wireShifts } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 5 }] },
+  const { wires, wireShifts } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 5 }] },
+    },
   });
   // 検証
   expect(wires[0]?.points).toEqual(layout.wires[0]?.points);

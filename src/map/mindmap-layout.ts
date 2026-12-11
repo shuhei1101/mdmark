@@ -58,11 +58,13 @@ export type MindmapLayout = {
 type Size = { width: number; height: number };
 
 /** 項目が属する根からの 1 レイヤー目の枝の記載順で、枝の色の名前を返却する */
-export const mindmapBranchColor = (options: {
+export const mindmapBranchColor = ({
+  mindmap,
+  item,
+}: {
   mindmap: Mindmap;
   item: MindmapItem;
 }): string | undefined => {
-  const { mindmap, item } = options;
   const root = mindmap.root;
   if (!root || item.order === root.order) return undefined;
   let branch = item;
@@ -76,10 +78,16 @@ export const mindmapBranchColor = (options: {
 };
 
 /** 子孫の項目の数 */
-const descendantsOf = (mindmap: Mindmap, item: MindmapItem): number =>
-  item.children.reduce((sum, order) => {
+const descendantsOf = ({
+  mindmap,
+  item,
+}: {
+  mindmap: Mindmap;
+  item: MindmapItem;
+}): number =>
+  item.children.reduce((...[sum, order]) => {
     const child = mindmap.items[order];
-    return sum + 1 + (child ? descendantsOf(mindmap, child) : 0);
+    return sum + 1 + (child ? descendantsOf({ mindmap, item: child }) : 0);
   }, 0);
 
 /** 配置の途中で引く値 */
@@ -94,14 +102,26 @@ type Context = {
 };
 
 /** 項目の大きさ（測っていなければ既定の大きさ） */
-const sizeOf = (context: Context, item: MindmapItem): Size =>
+const sizeOf = ({
+  context,
+  item,
+}: {
+  context: Context;
+  item: MindmapItem;
+}): Size =>
   context.sizes.get(item.stateKey) ?? {
     width: MINDMAP_LAYOUT.itemWidth,
     height: MINDMAP_LAYOUT.itemHeight,
   };
 
 /** 描く子（閉じた項目は無い） */
-const shownChildren = (context: Context, item: MindmapItem): MindmapItem[] =>
+const shownChildren = ({
+  context,
+  item,
+}: {
+  context: Context;
+  item: MindmapItem;
+}): MindmapItem[] =>
   context.collapsed.has(item.stateKey)
     ? []
     : item.children.flatMap((order) => {
@@ -110,9 +130,15 @@ const shownChildren = (context: Context, item: MindmapItem): MindmapItem[] =>
       });
 
 /** 子の並びの高さ（子の占める高さと間の `gapY`） */
-const childrenHeight = (context: Context, kids: MindmapItem[]): number =>
+const childrenHeight = ({
+  context,
+  kids,
+}: {
+  context: Context;
+  kids: MindmapItem[];
+}): number =>
   kids.reduce(
-    (sum, kid, at) =>
+    (...[sum, kid, at]) =>
       sum +
       (context.blocks.get(kid.order) ?? 0) +
       (at > 0 ? MINDMAP_LAYOUT.gapY : 0),
@@ -120,12 +146,18 @@ const childrenHeight = (context: Context, kids: MindmapItem[]): number =>
   );
 
 /** 子孫を含めて占める高さを求めて `blocks` に入れる */
-const measureBlock = (context: Context, item: MindmapItem): number => {
-  const kids = shownChildren(context, item);
-  for (const kid of kids) measureBlock(context, kid);
+const measureBlock = ({
+  context,
+  item,
+}: {
+  context: Context;
+  item: MindmapItem;
+}): number => {
+  const kids = shownChildren({ context, item });
+  for (const kid of kids) measureBlock({ context, item: kid });
   const block = Math.max(
-    sizeOf(context, item).height,
-    childrenHeight(context, kids),
+    sizeOf({ context, item }).height,
+    childrenHeight({ context, kids }),
   );
   context.blocks.set(item.order, block);
   return block;
@@ -133,9 +165,12 @@ const measureBlock = (context: Context, item: MindmapItem): number => {
 
 /** 根の子を、`tidy` は全て右の側へ、`radial` は占める高さの合計が小さい側（同じなら右）へ振り分ける */
 const splitSides = (context: Context) => {
-  const sides = { right: [] as MindmapItem[], left: [] as MindmapItem[] };
+  const sides: { right: MindmapItem[]; left: MindmapItem[] } = {
+    right: [],
+    left: [],
+  };
   const totals = { right: 0, left: 0 };
-  for (const kid of shownChildren(context, context.top)) {
+  for (const kid of shownChildren({ context, item: context.top })) {
     const side =
       context.arrange === "tidy" || totals.right <= totals.left
         ? "right"
@@ -149,44 +184,73 @@ const splitSides = (context: Context) => {
 };
 
 /** 子を持つ項目か（根は開閉のボタンを付けない） */
-const hasToggle = (context: Context, item: MindmapItem): boolean =>
-  item.order !== context.top.order && item.children.length > 0;
+const hasToggle = ({
+  context,
+  item,
+}: {
+  context: Context;
+  item: MindmapItem;
+}): boolean => item.order !== context.top.order && item.children.length > 0;
 
 /** 側ごとのレイヤーの幅（項目の幅の最大） */
-const columnWidths = (context: Context, kids: MindmapItem[]): number[] => {
+const columnWidths = ({
+  context,
+  kids,
+}: {
+  context: Context;
+  kids: MindmapItem[];
+}): number[] => {
   const widths: number[] = [];
-  const visit = (item: MindmapItem, depth: number) => {
-    const own = sizeOf(context, item).width;
+  const visit = ({ item, depth }: { item: MindmapItem; depth: number }) => {
+    const own = sizeOf({ context, item }).width;
     widths[depth] = Math.max(widths[depth] ?? 0, own);
-    for (const kid of shownChildren(context, item)) visit(kid, depth + 1);
+    for (const kid of shownChildren({ context, item }))
+      visit({ item: kid, depth: depth + 1 });
   };
-  for (const kid of kids) visit(kid, 0);
+  for (const kid of kids) visit({ item: kid, depth: 0 });
   return widths;
 };
 
 /** 根の中心からレイヤーの内側の端までの横の距離 */
-const columnOffset = (
-  context: Context,
-  widths: number[],
-  depth: number,
-): number => {
-  let offset = sizeOf(context, context.top).width / 2 + MINDMAP_LAYOUT.gapX;
+const columnOffset = ({
+  context,
+  widths,
+  depth,
+}: {
+  context: Context;
+  widths: number[];
+  depth: number;
+}): number => {
+  let offset =
+    sizeOf({ context, item: context.top }).width / 2 + MINDMAP_LAYOUT.gapX;
   for (let at = 0; at < depth; at += 1)
     offset += (widths[at] ?? 0) + MINDMAP_LAYOUT.gapX;
   return offset;
 };
 
 /** 片側の項目を、記載順に上から並べて配置する */
-const placeSide = (
-  context: Context,
-  side: { name: "left" | "right"; kids: MindmapItem[]; start: number },
-  placed: MindmapPlacement[],
-): void => {
-  const widths = columnWidths(context, side.kids);
-  const place = (item: MindmapItem, depth: number, top: number) => {
-    const size = sizeOf(context, item);
+const placeSide = ({
+  context,
+  side,
+  placed,
+}: {
+  context: Context;
+  side: { name: "left" | "right"; kids: MindmapItem[]; start: number };
+  placed: MindmapPlacement[];
+}): void => {
+  const widths = columnWidths({ context, kids: side.kids });
+  const place = ({
+    item,
+    depth,
+    top,
+  }: {
+    item: MindmapItem;
+    depth: number;
+    top: number;
+  }) => {
+    const size = sizeOf({ context, item });
     const block = context.blocks.get(item.order) ?? size.height;
-    const offset = columnOffset(context, widths, depth);
+    const offset = columnOffset({ context, widths, depth });
     placed.push({
       stateKey: item.stateKey,
       x: side.name === "right" ? offset : -offset - size.width,
@@ -195,19 +259,19 @@ const placeSide = (
       height: size.height,
       side: side.name,
       color: mindmapBranchColor({ mindmap: context.mindmap, item }),
-      hasChildren: hasToggle(context, item),
-      descendants: descendantsOf(context.mindmap, item),
+      hasChildren: hasToggle({ context, item }),
+      descendants: descendantsOf({ mindmap: context.mindmap, item }),
     });
-    const kids = shownChildren(context, item);
-    let cursor = top + (block - childrenHeight(context, kids)) / 2;
+    const kids = shownChildren({ context, item });
+    let cursor = top + (block - childrenHeight({ context, kids })) / 2;
     for (const kid of kids) {
-      place(kid, depth + 1, cursor);
+      place({ item: kid, depth: depth + 1, top: cursor });
       cursor += (context.blocks.get(kid.order) ?? 0) + MINDMAP_LAYOUT.gapY;
     }
   };
   let cursor = side.start;
   for (const kid of side.kids) {
-    place(kid, 0, cursor);
+    place({ item: kid, depth: 0, top: cursor });
     cursor += (context.blocks.get(kid.order) ?? 0) + MINDMAP_LAYOUT.gapY;
   }
 };
@@ -228,10 +292,13 @@ const curveOf = (pair: {
 };
 
 /** 描いた項目どうしの親から子への曲線 */
-const curvesOf = (
-  context: Context,
-  placed: MindmapPlacement[],
-): MindmapCurve[] => {
+const curvesOf = ({
+  context,
+  placed,
+}: {
+  context: Context;
+  placed: MindmapPlacement[];
+}): MindmapCurve[] => {
   const byKey = new Map(placed.map((item) => [item.stateKey, item]));
   return context.mindmap.items.flatMap((item) => {
     const child = byKey.get(item.stateKey);
@@ -264,26 +331,30 @@ const shiftInto = (placed: MindmapPlacement[]): number => {
 };
 
 /** `tidy` は根を左端に配置して子を右へ、`radial` は根を中央に配置して根の子を左右に振り分け、深いレイヤーほど外へ並べる */
-export const layoutMindmap = (options: {
+export const layoutMindmap = ({
+  mindmap,
+  arrange,
+  collapsed,
+  sizes,
+}: {
   mindmap: Mindmap;
   arrange: MapMindmapArrange;
   collapsed: ReadonlySet<string>;
   sizes: ReadonlyMap<string, Size>;
 }): MindmapLayout => {
-  const { mindmap } = options;
   const top = mindmap.root;
   if (!top) return { items: [], curves: [], width: 0, height: 0 };
   const context: Context = {
     mindmap,
     top,
-    arrange: options.arrange,
-    collapsed: options.collapsed,
-    sizes: options.sizes,
+    arrange,
+    collapsed,
+    sizes,
     blocks: new Map(),
   };
-  measureBlock(context, top);
+  measureBlock({ context, item: top });
   const { sides, totals } = splitSides(context);
-  const topSize = sizeOf(context, top);
+  const topSize = sizeOf({ context, item: top });
   const height = Math.max(topSize.height, totals.right, totals.left);
   const placed: MindmapPlacement[] = [
     {
@@ -295,20 +366,20 @@ export const layoutMindmap = (options: {
       side: "root",
       color: mindmapBranchColor({ mindmap, item: top }),
       hasChildren: false,
-      descendants: descendantsOf(mindmap, top),
+      descendants: descendantsOf({ mindmap, item: top }),
     },
   ];
   for (const name of ["right", "left"] as const) {
-    placeSide(
+    placeSide({
       context,
-      { name, kids: sides[name], start: (height - totals[name]) / 2 },
+      side: { name, kids: sides[name], start: (height - totals[name]) / 2 },
       placed,
-    );
+    });
   }
   const width = shiftInto(placed);
   return {
     items: placed,
-    curves: curvesOf(context, placed),
+    curves: curvesOf({ context, placed }),
     width,
     height: height + MINDMAP_LAYOUT.margin * 2,
   };

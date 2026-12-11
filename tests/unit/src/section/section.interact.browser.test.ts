@@ -13,16 +13,28 @@ const loadDiffBlocks = () => import("../../../../src/diff/diff-blocks.part.ts");
 const detachers: Array<() => void> = [];
 
 /** セクションの ID の中身の要素を返却する */
-function sectionBody(root: HTMLElement, id: string): HTMLElement {
+const sectionBody = ({
+  root,
+  id,
+}: {
+  root: HTMLElement;
+  id: string;
+}): HTMLElement => {
   const body = root.querySelector<HTMLElement>(`[id="section-${id}"]`);
   if (!body) {
     throw new Error(`セクションの中身が無い: ${id}`);
   }
   return body;
-}
+};
 
 /** セクションの ID の開閉のボタンを返却する */
-function sectionToggle(root: HTMLElement, id: string): HTMLButtonElement {
+const sectionToggle = ({
+  root,
+  id,
+}: {
+  root: HTMLElement;
+  id: string;
+}): HTMLButtonElement => {
   const toggle = root.querySelector<HTMLButtonElement>(
     `[aria-controls="section-${id}"]`,
   );
@@ -30,14 +42,20 @@ function sectionToggle(root: HTMLElement, id: string): HTMLButtonElement {
     throw new Error(`開閉のボタンが無い: ${id}`);
   }
   return toggle;
-}
+};
 
 /** セクションの ID の開閉のボタンの `aria-expanded` を、指定した順に返却する */
-function expandedStates(root: HTMLElement, ids: string[]): string[] {
+const expandedStates = ({
+  root,
+  ids,
+}: {
+  root: HTMLElement;
+  ids: string[];
+}): string[] => {
   return ids.map(
-    (id) => sectionToggle(root, id).getAttribute("aria-expanded") ?? "",
+    (id) => sectionToggle({ root, id }).getAttribute("aria-expanded") ?? "",
   );
-}
+};
 
 // Shift の開閉の確認に使用する入れ子のセクション（A の中に B、B の中に閉じた C、A の外に D）
 const NESTED_MARKDOWN = [
@@ -80,8 +98,8 @@ test("test_attach_sections", async () => {
   // 実行
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
   // 検証
-  const closed = sectionBody(root, "閉じる");
-  expect(sectionBody(root, "開く").hasAttribute("hidden")).toBe(false);
+  const closed = sectionBody({ root, id: "閉じる" });
+  expect(sectionBody({ root, id: "開く" }).hasAttribute("hidden")).toBe(false);
   expect(closed.getAttribute("hidden")).toBe("until-found");
   const toggle = root.querySelector<HTMLButtonElement>(
     '[aria-controls="section-閉じる"]',
@@ -99,7 +117,7 @@ test("test_attach_sections_when_hash", async () => {
     '## 親\n\n<!-- section: {"open": false} -->\n\n### 注意\n\n本文\n',
   );
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
-  const closed = sectionBody(root, "親");
+  const closed = sectionBody({ root, id: "親" });
   // 実行
   location.hash = "#注意";
   // 検証
@@ -116,7 +134,7 @@ test("test_attach_sections_when_bundle_hash", async () => {
     '## 親\n\n<!-- section: {"open": false} -->\n\n### 注意\n\n本文\n',
   );
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
-  const closed = sectionBody(root, "親");
+  const closed = sectionBody({ root, id: "親" });
   // 実行
   location.hash = "#/a.md#%E6%B3%A8%E6%84%8F";
   // 検証
@@ -186,7 +204,7 @@ test("test_attach_sections_when_row_has_term", async () => {
   const root = document.createElement("div");
   document.body.append(root);
   // 実行
-  const handle = mount(root, { markdown });
+  const handle = mount({ el: root, markdown });
   // 検証
   try {
     const toggle = root.querySelector<HTMLButtonElement>(
@@ -230,8 +248,8 @@ test("test_attach_sections_when_hash_in_tab", async () => {
     ].join("\n"),
   );
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
-  detachers.push(attachTabs(root));
-  const closed = sectionBody(root, "補足");
+  detachers.push(attachTabs({ root }));
+  const closed = sectionBody({ root, id: "補足" });
   const windows = [...root.querySelectorAll<HTMLElement>('[role="tab"]')].find(
     (tab) => tab.textContent === "Windows",
   );
@@ -253,12 +271,12 @@ test("test_attach_sections_when_h1", async () => {
   );
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
   // 実行
-  sectionToggle(root, "手引き").click();
+  sectionToggle({ root, id: "手引き" }).click();
   // 検証
-  const body = sectionBody(root, "手引き");
-  expect(sectionToggle(root, "手引き").getAttribute("aria-expanded")).toBe(
-    "false",
-  );
+  const body = sectionBody({ root, id: "手引き" });
+  expect(
+    sectionToggle({ root, id: "手引き" }).getAttribute("aria-expanded"),
+  ).toBe("false");
   expect(body.getAttribute("hidden")).toBe("until-found");
   expect(body.contains(root.querySelector("h2"))).toBe(true);
 });
@@ -288,9 +306,11 @@ test("test_attach_sections_when_diff_block", async () => {
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
   // 検証
   expect(wrapper.querySelector("h2 .mdmark-section-toggle")).not.toBeNull();
-  sectionToggle(root, "新しいセクション").click();
+  sectionToggle({ root, id: "新しいセクション" }).click();
   expect(
-    sectionToggle(root, "新しいセクション").getAttribute("aria-expanded"),
+    sectionToggle({ root, id: "新しいセクション" }).getAttribute(
+      "aria-expanded",
+    ),
   ).toBe("false");
   const body = wrapper.nextElementSibling;
   expect(body?.classList.contains("mdmark-section-body")).toBe(true);
@@ -304,25 +324,25 @@ test("test_attach_sections_when_shift_click", async () => {
   const { root } = createRoot(NESTED_MARKDOWN);
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
   const shiftClick = () =>
-    sectionToggle(root, "a").dispatchEvent(
+    sectionToggle({ root, id: "a" }).dispatchEvent(
       new MouseEvent("click", { shiftKey: true, bubbles: true }),
     );
   // 実行・検証
   shiftClick();
-  expect(expandedStates(root, ["a", "b", "c", "d"])).toEqual([
+  expect(expandedStates({ root, ids: ["a", "b", "c", "d"] })).toEqual([
     "false",
     "false",
     "false",
     "true",
   ]);
   shiftClick();
-  expect(expandedStates(root, ["a", "b", "c", "d"])).toEqual([
+  expect(expandedStates({ root, ids: ["a", "b", "c", "d"] })).toEqual([
     "true",
     "true",
     "true",
     "true",
   ]);
-  expect(sectionBody(root, "c").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "c" }).hasAttribute("hidden")).toBe(false);
 });
 
 // Shift を押しながら Enter・Space を押しても入れ子をまとめて開閉し、click を発生させない（正常系）
@@ -331,7 +351,7 @@ test("test_attach_sections_when_shift_key", async () => {
   const { attachSections } = await loadSections();
   const { root } = createRoot(NESTED_MARKDOWN);
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
-  const toggle = sectionToggle(root, "a");
+  const toggle = sectionToggle({ root, id: "a" });
   let clicks = 0;
   toggle.addEventListener("click", () => {
     clicks += 1;
@@ -348,13 +368,13 @@ test("test_attach_sections_when_shift_key", async () => {
   };
   // 実行・検証
   const enter = press("Enter");
-  expect(expandedStates(root, ["a", "b", "c"])).toEqual([
+  expect(expandedStates({ root, ids: ["a", "b", "c"] })).toEqual([
     "false",
     "false",
     "false",
   ]);
   const space = press(" ");
-  expect(expandedStates(root, ["a", "b", "c"])).toEqual([
+  expect(expandedStates({ root, ids: ["a", "b", "c"] })).toEqual([
     "true",
     "true",
     "true",
@@ -374,7 +394,7 @@ test("test_attach_sections_when_detached", async () => {
   // 実行
   foldAllSections({ root, open: false });
   // 検証
-  expect(sectionBody(root, "導入").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "導入" }).hasAttribute("hidden")).toBe(false);
 });
 
 // 記録した開閉で始める（正常系）
@@ -391,8 +411,8 @@ test("test_attach_sections_when_states", async () => {
     rowDetails: true,
     states,
   });
-  sectionToggle(first, "甲").click();
-  sectionToggle(first, "乙").click();
+  sectionToggle({ root: first, id: "甲" }).click();
+  sectionToggle({ root: first, id: "乙" }).click();
   detachFirst();
   first.remove();
   const { root } = createRoot(markdown);
@@ -401,9 +421,11 @@ test("test_attach_sections_when_states", async () => {
     attachSections({ root, sections: true, rowDetails: true, states }),
   );
   // 検証
-  expect(sectionBody(root, "甲").hasAttribute("hidden")).toBe(false);
-  expect(expandedStates(root, ["甲"])).toEqual(["true"]);
-  expect(sectionBody(root, "乙").getAttribute("hidden")).toBe("until-found");
+  expect(sectionBody({ root, id: "甲" }).hasAttribute("hidden")).toBe(false);
+  expect(expandedStates({ root, ids: ["甲"] })).toEqual(["true"]);
+  expect(sectionBody({ root, id: "乙" }).getAttribute("hidden")).toBe(
+    "until-found",
+  );
   expect(states.get("section-甲")).toEqual({ open: true, marker: "closed" });
 });
 
@@ -422,8 +444,10 @@ test("test_attach_sections_when_marker_changed", async () => {
     attachSections({ root, sections: true, rowDetails: true, states }),
   );
   // 検証
-  expect(sectionBody(root, "甲").getAttribute("hidden")).toBe("until-found");
-  expect(expandedStates(root, ["甲"])).toEqual(["false"]);
+  expect(sectionBody({ root, id: "甲" }).getAttribute("hidden")).toBe(
+    "until-found",
+  );
+  expect(expandedStates({ root, ids: ["甲"] })).toEqual(["false"]);
 });
 
 // ページ内検索で開いたセクションを記録する（正常系）
@@ -438,7 +462,7 @@ test("test_attach_sections_when_beforematch", async () => {
     attachSections({ root, sections: true, rowDetails: true, states }),
   );
   // 実行
-  sectionBody(root, "甲").dispatchEvent(new Event("beforematch"));
+  sectionBody({ root, id: "甲" }).dispatchEvent(new Event("beforematch"));
   // 検証
   expect(states.get("section-甲")).toEqual({ open: true, marker: "closed" });
 });
@@ -461,7 +485,7 @@ test("test_attach_sections_when_reveal_hash_off", async () => {
     }),
   );
   // 検証
-  const closed = sectionBody(root, "親");
+  const closed = sectionBody({ root, id: "親" });
   expect(closed.getAttribute("hidden")).toBe("until-found");
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   await vi.waitFor(() => {
@@ -500,9 +524,9 @@ test("test_reveal_target", async () => {
   // 実行
   revealTarget(target);
   // 検証
-  expect(sectionBody(root, "a").hasAttribute("hidden")).toBe(false);
-  expect(sectionBody(root, "b").hasAttribute("hidden")).toBe(false);
-  expect(expandedStates(root, ["a", "b"])).toEqual(["true", "true"]);
+  expect(sectionBody({ root, id: "a" }).hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "b" }).hasAttribute("hidden")).toBe(false);
+  expect(expandedStates({ root, ids: ["a", "b"] })).toEqual(["true", "true"]);
   expect(scrollIntoView).toHaveBeenCalledTimes(1);
   expect(scrollIntoView.mock.contexts[0]).toBe(target);
 });
@@ -534,7 +558,7 @@ test("test_reveal_target_when_row", async () => {
   // 実行
   revealTarget(row);
   // 検証
-  expect(sectionBody(root, "a").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "a" }).hasAttribute("hidden")).toBe(false);
   expect(scrollIntoView).not.toHaveBeenCalled();
 });
 
@@ -580,14 +604,14 @@ test("test_reveal_target_when_heading", async () => {
   // 実行: 見出しを指定する
   revealTarget(heading);
   // 検証: 囲むセクションと見出し自身のセクションが開く
-  expect(sectionBody(root, "a").hasAttribute("hidden")).toBe(false);
-  expect(sectionBody(root, "b").hasAttribute("hidden")).toBe(false);
-  expect(expandedStates(root, ["a", "b"])).toEqual(["true", "true"]);
+  expect(sectionBody({ root, id: "a" }).hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "b" }).hasAttribute("hidden")).toBe(false);
+  expect(expandedStates({ root, ids: ["a", "b"] })).toEqual(["true", "true"]);
   // 実行: 閉じたセクションの中の段落を指定する
   revealTarget(paragraph);
   // 検証: 段落を囲むセクションだけが開き、後ろの見出しのセクションは開かない
-  expect(sectionBody(root, "e").hasAttribute("hidden")).toBe(false);
-  expect(sectionBody(root, "f").hasAttribute("hidden")).toBe(true);
+  expect(sectionBody({ root, id: "e" }).hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "f" }).hasAttribute("hidden")).toBe(true);
 });
 
 // すべて展開は全てを開き、すべて折りたたむは H1 だけ開く（正常系）
@@ -620,9 +644,14 @@ test("test_fold_all_sections", async () => {
   const ids = ["手引き", "導入", "注意", "付録"];
   // 実行・検証
   foldAllSections({ root, open: true });
-  expect(expandedStates(root, ids)).toEqual(["true", "true", "true", "true"]);
+  expect(expandedStates({ root, ids })).toEqual([
+    "true",
+    "true",
+    "true",
+    "true",
+  ]);
   foldAllSections({ root, open: false });
-  expect(expandedStates(root, ids)).toEqual([
+  expect(expandedStates({ root, ids })).toEqual([
     "true",
     "false",
     "false",
@@ -664,14 +693,14 @@ test("test_open_enclosing", async () => {
   if (!detail || !target || !rowToggle) {
     throw new Error("行の詳細の段落か開閉のボタンが無い");
   }
-  expect(sectionBody(root, "a").hasAttribute("hidden")).toBe(true);
+  expect(sectionBody({ root, id: "a" }).hasAttribute("hidden")).toBe(true);
   expect(detail.hasAttribute("hidden")).toBe(true);
   // 実行
   openEnclosing(target);
   // 検証
-  expect(sectionBody(root, "a").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ root, id: "a" }).hasAttribute("hidden")).toBe(false);
   expect(detail.hasAttribute("hidden")).toBe(false);
-  expect(expandedStates(root, ["a"])).toEqual(["true"]);
+  expect(expandedStates({ root, ids: ["a"] })).toEqual(["true"]);
   expect(rowToggle.getAttribute("aria-expanded")).toBe("true");
   expect(scrollIntoView).not.toHaveBeenCalled();
 });

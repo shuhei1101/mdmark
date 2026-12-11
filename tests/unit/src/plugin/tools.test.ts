@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ToolDefinition } from "../../../../src/plugin/tools.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeDist, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, setUpChangeTogetherRepository } from "../../helpers/git.ts";
 
@@ -15,14 +16,14 @@ const loadErrors = () => import("../../../../src/cli/errors.ts");
 const createTempDir = useTempDirs();
 
 /** ツールの結果のテキストを並べる */
-function textsOf(result: { content: unknown[] }): string[] {
-  return (result.content as { type: string; text: string }[]).map(
+const textsOf = (result: { content: unknown[] }): string[] => {
+  return unchecked<{ type: string; text: string }[]>(result.content).map(
     (item) => item.text,
   );
-}
+};
 
 /** 引数を持たないツールを作る（`run` はテストごとに指定する） */
-function createTool(run: ToolDefinition["run"]): ToolDefinition {
+const createTool = (run: ToolDefinition["run"]): ToolDefinition => {
   return {
     name: "check",
     annotations: { readOnlyHint: true },
@@ -34,25 +35,25 @@ function createTool(run: ToolDefinition["run"]): ToolDefinition {
     },
     run,
   };
-}
+};
 
 /** サーバーの読み込む場所（配布物のフォルダ）を作る。配布物のフォルダの親は `packageDir` */
-async function createRoots(): Promise<{
+const createRoots = async (): Promise<{
   packageDir: string;
   distDir: string;
-}> {
+}> => {
   const packageDir = await createTempDir();
   return { packageDir, distDir: join(packageDir, "dist") };
-}
+};
 
 /** 作業のフォルダと、サーバーの読み込む場所を一時フォルダに作る */
-async function createContext(): Promise<{
+const createContext = async (): Promise<{
   projectDir: string;
   packageDir: string;
   distDir: string;
-}> {
+}> => {
   return { projectDir: await createTempDir(), ...(await createRoots()) };
-}
+};
 
 // json を 1 つのテキストにする（正常系）
 test("test_call_tool", async () => {
@@ -151,7 +152,7 @@ test("test_call_tool_when_unexpected_error", async () => {
 });
 
 /** `config` を受けられるツールを作る */
-function createProjectDirTool(run: ToolDefinition["run"]): ToolDefinition {
+const createProjectDirTool = (run: ToolDefinition["run"]): ToolDefinition => {
   const base = createTool(run);
   return {
     ...base,
@@ -162,7 +163,7 @@ function createProjectDirTool(run: ToolDefinition["run"]): ToolDefinition {
       additionalProperties: false,
     },
   };
-}
+};
 
 // project_dir を前提に入れ、引数から除いて処理を呼ぶ（正常系）
 test("test_call_tool_when_project_dir", async () => {
@@ -182,10 +183,9 @@ test("test_call_tool_when_project_dir", async () => {
   // 検証
   expect(result.isError).toBeFalsy();
   expect(run).toHaveBeenCalledTimes(1);
-  const [args, context] = run.mock.calls[0] as unknown as [
-    Record<string, unknown>,
-    { projectDir: string },
-  ];
+  const [{ args, context }] = unchecked<
+    [{ args: Record<string, unknown>; context: { projectDir: string } }]
+  >(run.mock.calls[0]);
   expect(args).toEqual({ config: "a.yaml" });
   expect(context.projectDir).toBe(projectDir);
 });
@@ -238,13 +238,16 @@ test("test_run_export_html", async () => {
   // 準備
   const { runExportHtml } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+    },
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runExportHtml({ file: "guide.md" }, context);
+  const result = await runExportHtml({ args: { file: "guide.md" }, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/guide.html`);
   expect(result.json?.warnings).toEqual([]);
@@ -255,13 +258,19 @@ test("test_run_export_html_when_keep_traces", async () => {
   // 準備
   const { runExportHtml } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+    },
   });
   await writeDist(context.packageDir);
   // 実行
-  await runExportHtml({ file: "guide.md", keep_traces: true }, context);
+  await runExportHtml({
+    args: { file: "guide.md", keep_traces: true },
+    context,
+  });
   // 検証
   expect(
     await readFile(join(context.projectDir, "guide.html"), "utf8"),
@@ -273,18 +282,25 @@ test("test_run_export_html_when_cwd_differs", async () => {
   // 準備
   const { runExportHtml } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "conf/mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "conf/mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+    },
   });
   await writeDist(context.packageDir);
   const strayOut = join(process.cwd(), "out", "a.html");
   expect(existsSync(strayOut)).toBe(false);
   // 実行
-  const result = await runExportHtml(
-    { file: "guide.md", out: "out/a.html", config: "conf/mdmark.config.yaml" },
+  const result = await runExportHtml({
+    args: {
+      file: "guide.md",
+      out: "out/a.html",
+      config: "conf/mdmark.config.yaml",
+    },
     context,
-  );
+  });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/out/a.html`);
   expect(existsSync(`${context.projectDir}/out/a.html`)).toBe(true);
@@ -296,19 +312,22 @@ test("test_run_build_site", async () => {
   // 準備
   const { runBuildSite } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
-    "b.md": "# B\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+      "b.md": "# B\n",
+    },
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runBuildSite({}, context);
+  const result = await runBuildSite({ args: {}, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/dist/docs.html`);
   expect(result.json?.docs).toBe(2);
@@ -319,19 +338,22 @@ test("test_run_build_site_when_keep_traces", async () => {
   // 準備
   const { runBuildSite } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
-    "b.md": "# B\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+      "b.md": "# B\n",
+    },
   });
   await writeDist(context.packageDir);
   // 実行
-  await runBuildSite({ keep_traces: true }, context);
+  await runBuildSite({ args: { keep_traces: true }, context });
   // 検証
   expect(
     await readFile(join(context.projectDir, "dist", "docs.html"), "utf8"),
@@ -343,20 +365,23 @@ test("test_run_build_site_when_cwd_differs", async () => {
   // 準備
   const { runBuildSite } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["**/*.md"]',
-      "  out: site/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["**/*.md"]',
+        "  out: site/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+    },
   });
   await writeDist(context.packageDir);
   const strayOut = join(process.cwd(), "site", "docs.html");
   expect(existsSync(strayOut)).toBe(false);
   // 実行
-  const result = await runBuildSite({}, context);
+  const result = await runBuildSite({ args: {}, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/site/docs.html`);
   expect(existsSync(`${context.projectDir}/site/docs.html`)).toBe(true);
@@ -368,21 +393,24 @@ test("test_run_check_tool", async () => {
   // 準備
   const { runCheckTool } = await loadTools();
   const context = await createContext();
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "index: index.yaml\n",
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: old",
-      "    path: old.md",
-      "    title: Old",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "index: index.yaml\n",
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: old",
+        "    path: old.md",
+        "    title: Old",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCheckTool({}, context);
+  const result = await runCheckTool({ args: {}, context });
   // 検証
-  const issues = result.json?.issues as { kind: string }[];
+  const issues = unchecked<{ kind: string }[]>(result.json?.issues);
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
     1,
   );
@@ -395,7 +423,7 @@ test("test_run_check_tool_when_base_given", async () => {
   const context = await createContext();
   await setUpChangeTogetherRepository(context.projectDir);
   // 実行
-  const result = await runCheckTool({ base: BASE_TAG }, context);
+  const result = await runCheckTool({ args: { base: BASE_TAG }, context });
   // 検証
   expect(result.json?.issues).toMatchObject([
     { file: "b.md", where: "", kind: "missed_change_together" },
@@ -412,16 +440,17 @@ test("test_run_check_tool_when_base_unknown", async () => {
   const context = await createContext();
   await setUpChangeTogetherRepository(context.projectDir);
   // `mdmark check --base no-such-ref` が標準エラーに出す文
-  const cli = await runCheck(
-    { base: "no-such-ref" },
-    { cwd: context.projectDir, stdout: () => {}, stderr: () => {} },
-  ).catch((caught: unknown) => caught);
+  const cli = await runCheck({
+    options: { base: "no-such-ref" },
+    io: { cwd: context.projectDir, stdout: () => {}, stderr: () => {} },
+  }).catch((caught: unknown) => caught);
   // 実行・検証
-  const error = await runCheckTool({ base: "no-such-ref" }, context).catch(
-    (caught: unknown) => caught,
-  );
+  const error = await runCheckTool({
+    args: { base: "no-such-ref" },
+    context,
+  }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toBe((cli as Error).message);
+  expect(unchecked<Error>(error).message).toBe(unchecked<Error>(cli).message);
 });
 
 // text と file・key で mdmark check と同じずれを返却する（正常系）
@@ -430,35 +459,42 @@ test("test_run_check_tool_when_text_and_key", async () => {
   const { runCheckTool } = await loadTools();
   const context = await createContext();
   const markdown = "# 見出し\n\n<!-- tabz -->\n";
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "index: index.yaml\n",
-    "records.yaml": [
-      "title: 記録",
-      "items:",
-      "  - id: a",
-      "    name: 1 つ目",
-      "    body: |",
-      "      # 見出し",
-      "      本文",
-      "      <!-- tabz -->",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "index: index.yaml\n",
+      "records.yaml": [
+        "title: 記録",
+        "items:",
+        "  - id: a",
+        "    name: 1 つ目",
+        "    body: |",
+        "      # 見出し",
+        "      本文",
+        "      <!-- tabz -->",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const byText = await runCheckTool({ text: markdown }, context);
-  const byKey = await runCheckTool(
-    { file: "records.yaml", key: "items[0].body" },
+  const byText = await runCheckTool({ args: { text: markdown }, context });
+  const byKey = await runCheckTool({
+    args: { file: "records.yaml", key: "items[0].body" },
     context,
-  );
+  });
   // 検証
   const pick = (result: typeof byText) =>
-    (
-      (result.json?.issues ?? []) as {
+    unchecked<
+      {
         file: string;
         where: string;
         kind: string;
       }[]
-    ).map(({ file, where, kind }) => ({ file, where, kind }));
+    >(result.json?.issues ?? []).map(({ file, where, kind }) => ({
+      file,
+      where,
+      kind,
+    }));
   expect(pick(byText)).toEqual([
     { file: "-", where: "3", kind: "unknown_mark" },
   ]);
@@ -468,11 +504,11 @@ test("test_run_check_tool_when_text_and_key", async () => {
 });
 
 /** 一時フォルダを端末の設定のフォルダにし、そのテンプレートのフォルダを返却する */
-async function stubSettingsDir(): Promise<string> {
+const stubSettingsDir = async (): Promise<string> => {
   const settingsDir = await createTempDir();
   vi.stubEnv("MDMARK_CONFIG", join(settingsDir, "settings.yaml"));
   return join(settingsDir, "templates", "css");
-}
+};
 
 // `MDMARK_CONFIG` のフォルダのテンプレートを返却する（正常系）
 test("test_run_list_templates", async () => {
@@ -480,10 +516,13 @@ test("test_run_list_templates", async () => {
   const { runListTemplates } = await loadTools();
   const context = await createContext();
   const templatesDir = await stubSettingsDir();
-  await writeFiles(templatesDir, {
-    "templates.yaml":
-      "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 社の色\n",
-    "brand.css": "h1 {}",
+  await writeFiles({
+    root: templatesDir,
+    files: {
+      "templates.yaml":
+        "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 社の色\n",
+      "brand.css": "h1 {}",
+    },
   });
   // 実行
   const result = await runListTemplates(context);
@@ -505,12 +544,15 @@ test("test_run_add_template", async () => {
   const { runAddTemplate } = await loadTools();
   const context = await createContext();
   const templatesDir = await stubSettingsDir();
-  await writeFiles(context.projectDir, { "brand.css": "h1 {}" });
+  await writeFiles({
+    root: context.projectDir,
+    files: { "brand.css": "h1 {}" },
+  });
   // 実行
-  const result = await runAddTemplate(
-    { file: "brand.css", name: "brand", description: "x" },
+  const result = await runAddTemplate({
+    args: { file: "brand.css", name: "brand", description: "x" },
     context,
-  );
+  });
   // 検証
   expect(result.json.path).toBe(join(templatesDir, "brand.css"));
   expect(result.json.replaced).toBe(false);
@@ -523,20 +565,26 @@ test("test_run_apply_template", async () => {
   const { runApplyTemplate } = await loadTools();
   const context = await createContext();
   const templatesDir = await stubSettingsDir();
-  await writeFiles(templatesDir, {
-    "templates.yaml":
-      "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 社の色\n",
-    "brand.css": "h1 {}",
+  await writeFiles({
+    root: templatesDir,
+    files: {
+      "templates.yaml":
+        "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 社の色\n",
+      "brand.css": "h1 {}",
+    },
   });
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "features: {}\n",
-    "docs/guide.md": "# 見出し\n",
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "features: {}\n",
+      "docs/guide.md": "# 見出し\n",
+    },
   });
   // 実行
-  const result = await runApplyTemplate(
-    { name: "brand" },
-    { ...context, projectDir: join(context.projectDir, "docs") },
-  );
+  const result = await runApplyTemplate({
+    args: { name: "brand" },
+    context: { ...context, projectDir: join(context.projectDir, "docs") },
+  });
   // 検証
   expect(result.json.theme).toBe("./brand.css");
   expect(existsSync(join(context.projectDir, "brand.css"))).toBe(true);
@@ -556,25 +604,31 @@ test("test_run_export_markdown_tool", async () => {
   const document = [
     "# 件数",
     "",
-    wrapDirective("chart", INQUIRY_COUNT_TEXT),
+    wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   ].join("\n");
-  await writeFiles(context.projectDir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.mark.md": document,
-    "cli/mdmark.config.yaml": "features:\n  print: true\n",
-    "cli/guide.mark.md": document,
+  await writeFiles({
+    root: context.projectDir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.mark.md": document,
+      "cli/mdmark.config.yaml": "features:\n  print: true\n",
+      "cli/guide.mark.md": document,
+    },
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runExportMarkdown({ file: "guide.mark.md" }, context);
-  await runCli(
-    { file: "guide.mark.md", distDir: context.distDir },
-    {
+  const result = await runExportMarkdown({
+    args: { file: "guide.mark.md" },
+    context,
+  });
+  await runCli({
+    options: { file: "guide.mark.md", distDir: context.distDir },
+    io: {
       cwd: join(context.projectDir, "cli"),
       stdout: () => {},
       stderr: () => {},
     },
-  );
+  });
   // 検証
   const out = `${context.projectDir}/guide-markdown/guide.md`;
   expect(result.json?.out).toBe(out);

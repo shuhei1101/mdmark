@@ -1,9 +1,14 @@
-import { type MdmarkExtension, registerExtension } from "../extensions.ts";
+import {
+  isMdmarkExtension,
+  type MdmarkExtension,
+  registerExtension,
+} from "../extensions.ts";
 import { type EmbeddedSyntax, setEmbeddedSyntax } from "../highlight.ts";
 import { setEmbeddedHtmlScripts } from "../html-scripts.ts";
 import { type LibraryModule, setEmbeddedLibraries } from "../libraries.ts";
 import { setEmbeddedMermaid } from "../mermaid.ts";
 import { type PartName, setPartModuleLoader } from "../part-modules.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** CLI がまとめる入口のモジュールが `startViewer` に指定する、同じスクリプトにまとめた部品・色分け・外部ライブラリ・拡張のモジュール */
 export type EmbeddedModules = {
@@ -34,17 +39,22 @@ const PART_NAMES: readonly PartName[] = ["view", "comments", "map"];
 const defaultDeps: ModuleDeps = { register: registerExtension };
 
 /** 埋めた部品・色分け・外部ライブラリを読み込みに指定し、拡張を 1 つずつ読み込んで `registerExtension` で登録する。`URL.createObjectURL` と URL を読み込む動的 `import()` を使用しない */
-export async function prepareModules(
-  embedded: EmbeddedModules,
-  deps: ModuleDeps = defaultDeps,
-): Promise<void> {
+export const prepareModules = async ({
+  embedded,
+  deps = defaultDeps,
+}: {
+  embedded: EmbeddedModules;
+  deps?: ModuleDeps;
+}): Promise<void> => {
   for (const name of PART_NAMES) {
     const module = embedded.parts[name];
-    setPartModuleLoader(name, () =>
-      module === undefined
-        ? Promise.reject(new Error(`埋めていない部品: ${name}`))
-        : Promise.resolve(module),
-    );
+    setPartModuleLoader({
+      name,
+      loader: () =>
+        module === undefined
+          ? Promise.reject(new Error(`埋めていない部品: ${name}`))
+          : Promise.resolve(module),
+    });
   }
   // 色分けを埋めていないときは本体を持たない値を入れ、jsDelivr へ要求しない（色分けせずに描く）
   setEmbeddedSyntax(embedded.syntax ?? { languages: {} });
@@ -56,10 +66,14 @@ export async function prepareModules(
   for (const load of embedded.extensions) {
     // 評価で例外を投げる・登録できない拡張は飛ばし、ほかの拡張と描画は続ける（マーカーは知らないマーカーとして取り除かれる）
     try {
-      const module = await load();
-      deps.register(module.default as MdmarkExtension);
+      const module: unknown = await load();
+      const extension = isRecord(module) ? module.default : undefined;
+      if (!isMdmarkExtension(extension)) {
+        throw new TypeError("既定の書き出しが拡張ではありません");
+      }
+      deps.register(extension);
     } catch (error) {
       console.error("拡張を登録できません:", error);
     }
   }
-}
+};

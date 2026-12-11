@@ -15,19 +15,21 @@ test("test_render_footnote_ref", async () => {
   });
   // 検証
   expect(html.startsWith('<sup class="mdmark-fn-ref">')).toBe(true);
-  const link = findTag(html, "mdmark-fn-link");
+  const link = findTag({ html, needle: "mdmark-fn-link" });
   expect(link).toContain('id="mdmark-fnref-1-0"');
   expect(link).toContain('href="#mdmark-fn-1"');
   expect(link).toContain('aria-describedby="mdmark-fn-tip-1-0"');
-  expect(innerHtml(html, "mdmark-fn-link")).toBe(
+  expect(innerHtml({ html, needle: "mdmark-fn-link" })).toBe(
     '<span class="mdmark-visually-hidden">脚注 </span>1',
   );
-  const tip = findTag(html, 'class="mdmark-fn-tip"');
+  const tip = findTag({ html, needle: 'class="mdmark-fn-tip"' });
   expect(tip).toContain('id="mdmark-fn-tip-1-0"');
   expect(tip).toContain('role="tooltip"');
-  expect(plainText(innerHtml(html, "mdmark-fn-tip-title"))).toBe("脚注 1");
-  expect(findTags(html, "mdmark-fn-tip-body")).toHaveLength(1);
-  expect(innerHtml(html, "mdmark-fn-tip-body")).toBe(
+  expect(plainText(innerHtml({ html, needle: "mdmark-fn-tip-title" }))).toBe(
+    "脚注 1",
+  );
+  expect(findTags({ html, needle: "mdmark-fn-tip-body" })).toHaveLength(1);
+  expect(innerHtml({ html, needle: "mdmark-fn-tip-body" })).toBe(
     "CSS 変数と層の外の CSS で上書きする。",
   );
   // タイトルと中身がツールチップの直下の枠（mdmark-fn-tip-frame）の中にある
@@ -49,10 +51,10 @@ test("test_render_footnote_ref_when_link", async () => {
     ],
   });
   // 検証
-  const tip = findTag(html, 'class="mdmark-fn-tip"');
+  const tip = findTag({ html, needle: 'class="mdmark-fn-tip"' });
   expect(tip).toContain('role="group"');
   expect(tip).toContain('aria-label="脚注 1"');
-  const link = findTag(html, "mdmark-fn-link");
+  const link = findTag({ html, needle: "mdmark-fn-link" });
   expect(link).toContain('aria-details="mdmark-fn-tip-1-0"');
   expect(link).not.toContain("aria-describedby");
 });
@@ -69,7 +71,7 @@ test("test_render_footnote_ref_when_below", async () => {
     below: true,
   });
   // 検証
-  expect(findTag(html, "mdmark-fn-ref")).toBe(
+  expect(findTag({ html, needle: "mdmark-fn-ref" })).toBe(
     '<sup class="mdmark-fn-ref is-below">',
   );
   expect(html).toContain('id="mdmark-fnref-12-1"');
@@ -96,16 +98,20 @@ test("test_render_footnotes", async () => {
     ],
   });
   // 検証
-  expect(findTag(html, "<details")).toBe('<details class="mdmark-footnotes">');
-  expect(innerHtml(html, "<summary")).toBe("脚注（2 件）");
-  expect(findTag(html, "<ol")).toBe('<ol class="mdmark-footnotes-list">');
-  const items = findTags(html, "mdmark-fn-item");
+  expect(findTag({ html, needle: "<details" })).toBe(
+    '<details class="mdmark-footnotes">',
+  );
+  expect(innerHtml({ html, needle: "<summary" })).toBe("脚注（2 件）");
+  expect(findTag({ html, needle: "<ol" })).toBe(
+    '<ol class="mdmark-footnotes-list">',
+  );
+  const items = findTags({ html, needle: "mdmark-fn-item" });
   expect(items).toHaveLength(2);
   expect(items[0]).toContain('id="mdmark-fn-1"');
   expect(items[1]).toContain('id="mdmark-fn-2"');
   for (const number of [1, 2]) {
-    const item = innerHtml(html, `id="mdmark-fn-${number}"`);
-    const backs = findTags(item, "mdmark-fn-back");
+    const item = innerHtml({ html, needle: `id="mdmark-fn-${number}"` });
+    const backs = findTags({ html: item, needle: "mdmark-fn-back" });
     expect(backs).toHaveLength(1);
     expect(backs[0]).toContain(`href="#mdmark-fnref-${number}-0"`);
     expect(backs[0]).toContain(`aria-label="本文の脚注 ${number} へ戻る"`);
@@ -130,10 +136,10 @@ test("test_render_footnotes_when_referenced_twice", async () => {
     open: true,
   });
   // 検証
-  expect(findTag(html, "<details")).toBe(
+  expect(findTag({ html, needle: "<details" })).toBe(
     '<details class="mdmark-footnotes" open>',
   );
-  const backs = findTags(html, "mdmark-fn-back");
+  const backs = findTags({ html, needle: "mdmark-fn-back" });
   expect(backs).toHaveLength(2);
   expect(backs[0]).toContain('href="#mdmark-fnref-1-0"');
   expect(backs[0]).toContain('aria-label="本文の脚注 1 の 1 つ目の参照へ戻る"');
@@ -169,20 +175,22 @@ test("test_render_footnote_ref_when_annotation", async () => {
     bodies: ["条件を満たさないときは次の工程へ進む。"],
   });
   // 検証
-  expect(findTag(html, "<sup")).toBe(
+  expect(findTag({ html, needle: "<sup" })).toBe(
     '<sup class="mdmark-fn-ref mdmark-note-ref">',
   );
-  const link = findTag(html, "mdmark-fn-link");
+  const link = findTag({ html, needle: "mdmark-fn-link" });
   expect(link).toContain('id="mdmark-noteref-1-0"');
   expect(link).toContain('href="#mdmark-note-1"');
   expect(link).toContain('aria-describedby="mdmark-note-tip-1-0"');
-  expect(innerHtml(html, "mdmark-fn-link")).toBe(
+  expect(innerHtml({ html, needle: "mdmark-fn-link" })).toBe(
     '<span class="mdmark-visually-hidden">注記 </span>1',
   );
-  expect(findTag(html, 'class="mdmark-fn-tip"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-fn-tip"' })).toContain(
     'id="mdmark-note-tip-1-0"',
   );
-  expect(plainText(innerHtml(html, "mdmark-fn-tip-title"))).toBe("注記 1");
+  expect(plainText(innerHtml({ html, needle: "mdmark-fn-tip-title" }))).toBe(
+    "注記 1",
+  );
 });
 
 // afterRef で is-after-ref を付ける（正常系）
@@ -197,7 +205,7 @@ test("test_render_footnote_ref_when_after_ref", async () => {
     bodies: ["古い記録は 30 日で消える。"],
   });
   // 検証
-  expect(findTag(html, "<sup")).toBe(
+  expect(findTag({ html, needle: "<sup" })).toBe(
     '<sup class="mdmark-fn-ref mdmark-note-ref is-after-ref">',
   );
 });
@@ -232,21 +240,21 @@ test("test_render_footnotes_when_annotation", async () => {
     open: true,
   });
   // 検証
-  expect(findTag(html, "<details")).toBe(
+  expect(findTag({ html, needle: "<details" })).toBe(
     '<details class="mdmark-footnotes mdmark-notes" open>',
   );
-  expect(innerHtml(html, "<summary")).toBe("注記（2 件）");
-  expect(findTags(html, "mdmark-fn-item")).toHaveLength(2);
-  const backs = findTags(
-    innerHtml(html, 'id="mdmark-note-1"'),
-    "mdmark-fn-back",
-  );
+  expect(innerHtml({ html, needle: "<summary" })).toBe("注記（2 件）");
+  expect(findTags({ html, needle: "mdmark-fn-item" })).toHaveLength(2);
+  const backs = findTags({
+    html: innerHtml({ html, needle: 'id="mdmark-note-1"' }),
+    needle: "mdmark-fn-back",
+  });
   expect(backs).toHaveLength(2);
   expect(backs[0]).toContain('href="#mdmark-noteref-1-0"');
   expect(backs[0]).not.toContain("data-note-owner");
   expect(backs[1]).toContain('href="#mdmark-note-owner-1-judge"');
   expect(backs[1]).toContain('data-note-owner="mdmark-note-owner-1-judge"');
-  const texts = innerHtml(html, 'id="mdmark-note-1"')
+  const texts = innerHtml({ html, needle: 'id="mdmark-note-1"' })
     .split('<a class="mdmark-fn-back"')
     .slice(1)
     .map((part) =>

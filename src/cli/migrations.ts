@@ -10,6 +10,7 @@ import {
   parse,
   parseDocument,
 } from "yaml";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { CliError } from "./errors.ts";
 import { compareVersions, VERSION_PATTERN } from "./versions.ts";
 
@@ -135,27 +136,26 @@ const STEP_FILES: string[] = ["config", "index"];
 /** `files` に記載できる値 */
 const CALL_FILES: string[] = ["config", "index", "documents"];
 
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+/** 手順の `op` の名前か */
+const isStepOp = (op: string): op is keyof typeof STEP_KEYS =>
+  Object.hasOwn(STEP_KEYS, op);
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   const message = error instanceof Error ? error.message : String(error);
   return message.split("\n")[0] ?? "";
-}
+};
 
 /** 空でない文字列か */
-function isFilled(value: unknown): value is string {
+const isFilled = (value: unknown): value is string => {
   return typeof value === "string" && value !== "";
-}
+};
 
 /** 手順 1 つを検める間に使う、手順の値と、合わないところを指定する関数 */
 type StepCheck = {
   item: Record<string, unknown>;
   where: string;
-  problem: (where: string, message: string) => void;
+  problem: (args: { where: string; message: string }) => void;
   /** 空でない文字列の必須のプロパティを検める */
   requireString: (key: string) => void;
   /** `file` が設定か索引を指すことを検める */
@@ -163,61 +163,62 @@ type StepCheck = {
 };
 
 /** `set_default` の `value` と `ask` を検める */
-function checkSetDefault(check: StepCheck): void {
+const checkSetDefault = (check: StepCheck): void => {
   const { item, where, problem, requireString, requireStepFile } = check;
   requireStepFile();
   requireString("key");
   const hasValue = "value" in item;
   const hasAsk = item.ask !== undefined;
   if (hasValue === hasAsk) {
-    problem(
-      `${where}.value`,
-      "value か ask のどちらか 1 つだけを記載してください。",
-    );
+    problem({
+      where: `${where}.value`,
+      message: "value か ask のどちらか 1 つだけを記載してください。",
+    });
   }
   if (hasAsk) {
     requireString("ask");
   }
-}
+};
 
 /** `map_values` の `mapping` を検める。新しい値が元の値にあると、もう一度適用するたびに値が変わる */
-function checkMapValues(check: StepCheck): void {
+const checkMapValues = (check: StepCheck): void => {
   const { item, where, problem, requireString, requireStepFile } = check;
   requireStepFile();
   requireString("key");
   const mapping = item.mapping;
   if (!isRecord(mapping)) {
-    problem(
-      `${where}.mapping`,
-      "mapping は元の値と新しい値の表で記載してください。",
-    );
+    problem({
+      where: `${where}.mapping`,
+      message: "mapping は元の値と新しい値の表で記載してください。",
+    });
     return;
   }
   for (const [from, to] of Object.entries(mapping)) {
     if (typeof to === "string" && Object.hasOwn(mapping, to)) {
-      problem(
-        `${where}.mapping`,
-        `${from} の新しい値 ${to} が元の値にもあります。もう一度適用しても変わらないよう、新しい値は元の値にしないでください。`,
-      );
+      problem({
+        where: `${where}.mapping`,
+        message: `${from} の新しい値 ${to} が元の値にもあります。もう一度適用しても変わらないよう、新しい値は元の値にしないでください。`,
+      });
     }
   }
-}
+};
 
 /** `replace_mark` の `from`・`to` を検める */
-function checkReplaceMark(check: StepCheck): void {
+const checkReplaceMark = (check: StepCheck): void => {
   const { item, where, problem, requireString } = check;
   requireString("from");
   requireString("to");
   if (isFilled(item.from) && isFilled(item.to) && item.to.includes(item.from)) {
-    problem(
-      `${where}.to`,
-      "to が from を含みます。もう一度適用しても変わらないよう、to は from を含まないようにしてください。",
-    );
+    problem({
+      where: `${where}.to`,
+      message:
+        "to が from を含みます。もう一度適用しても変わらないよう、to は from を含まないようにしてください。",
+    });
   }
-}
+};
 
 /** `call` の `script`・`files` を検める */
-function checkCall(check: StepCheck): void {
+const checkCall = (check: StepCheck): void => {
   const { item, where, problem, requireString } = check;
   requireString("script");
   const script = item.script;
@@ -225,10 +226,10 @@ function checkCall(check: StepCheck): void {
     isFilled(script) &&
     !SCRIPT_EXTENSIONS.some((extension) => script.endsWith(extension))
   ) {
-    problem(
-      `${where}.script`,
-      `script の拡張子は ${SCRIPT_EXTENSIONS.join(" か ")} で記載してください。TypeScript は JavaScript にしたものを配置します。`,
-    );
+    problem({
+      where: `${where}.script`,
+      message: `script の拡張子は ${SCRIPT_EXTENSIONS.join(" か ")} で記載してください。TypeScript は JavaScript にしたものを配置します。`,
+    });
   }
   const files = item.files;
   const valid =
@@ -238,12 +239,13 @@ function checkCall(check: StepCheck): void {
       (file) => typeof file === "string" && CALL_FILES.includes(file),
     );
   if (!valid) {
-    problem(
-      `${where}.files`,
-      "files は config・index・documents のうち 1 つ以上の並びで記載してください。",
-    );
+    problem({
+      where: `${where}.files`,
+      message:
+        "files は config・index・documents のうち 1 つ以上の並びで記載してください。",
+    });
   }
-}
+};
 
 /** 手順の種類ごとの、種類が持つプロパティの検め方 */
 const STEP_CHECKS: Record<keyof typeof STEP_KEYS, (check: StepCheck) => void> =
@@ -260,121 +262,147 @@ const STEP_CHECKS: Record<keyof typeof STEP_KEYS, (check: StepCheck) => void> =
   };
 
 /** 手順の共通のプロパティと、種類が持たないキーを検める */
-function checkCommonKeys(check: StepCheck, op: keyof typeof STEP_KEYS): void {
+const checkCommonKeys = ({
+  check,
+  op,
+}: {
+  check: StepCheck;
+  op: keyof typeof STEP_KEYS;
+}): void => {
   const { item, where, problem } = check;
   if (!isFilled(item.description)) {
-    problem(
-      `${where}.description`,
-      "description は空でない文字列で記載してください。",
-    );
+    problem({
+      where: `${where}.description`,
+      message: "description は空でない文字列で記載してください。",
+    });
   }
   if (item.destructive !== undefined && typeof item.destructive !== "boolean") {
-    problem(
-      `${where}.destructive`,
-      "destructive は true か false で記載してください。",
-    );
+    problem({
+      where: `${where}.destructive`,
+      message: "destructive は true か false で記載してください。",
+    });
   }
   const allowed: string[] = [...COMMON_KEYS, ...STEP_KEYS[op]];
   for (const key of Object.keys(item)) {
     if (!allowed.includes(key)) {
-      problem(
-        `${where}.${key}`,
-        `${op} が持たないキーです。削除してください。`,
-      );
+      problem({
+        where: `${where}.${key}`,
+        message: `${op} が持たないキーです。削除してください。`,
+      });
     }
   }
-}
+};
 
 /** 手順 1 つの構造を検め、合わないところを `problem` に指定する */
-function validateStep(
-  item: unknown,
-  where: string,
-  problem: (where: string, message: string) => void,
-): void {
+const validateStep = ({
+  item,
+  where,
+  problem,
+}: {
+  item: unknown;
+  where: string;
+  problem: (args: { where: string; message: string }) => void;
+}): void => {
   if (!isRecord(item)) {
-    problem(where, "手順はキーと値で記載してください。");
+    problem({ where, message: "手順はキーと値で記載してください。" });
     return;
   }
   const op = item.op;
-  if (typeof op !== "string" || !(op in STEP_KEYS)) {
-    problem(
-      `${where}.op`,
-      "op は rename_key・set_default・map_values・replace_mark・call のどれかで記載してください。",
-    );
+  if (typeof op !== "string" || !isStepOp(op)) {
+    problem({
+      where: `${where}.op`,
+      message:
+        "op は rename_key・set_default・map_values・replace_mark・call のどれかで記載してください。",
+    });
     return;
   }
-  const kind = op as keyof typeof STEP_KEYS;
+  const kind = op;
   const check: StepCheck = {
     item,
     where,
     problem,
     requireString: (key) => {
       if (!isFilled(item[key])) {
-        problem(
-          `${where}.${key}`,
-          `${key} は空でない文字列で記載してください。`,
-        );
+        problem({
+          where: `${where}.${key}`,
+          message: `${key} は空でない文字列で記載してください。`,
+        });
       }
     },
     requireStepFile: () => {
       if (typeof item.file !== "string" || !STEP_FILES.includes(item.file)) {
-        problem(
-          `${where}.file`,
-          "file は config か index で記載してください。",
-        );
+        problem({
+          where: `${where}.file`,
+          message: "file は config か index で記載してください。",
+        });
       }
     },
   };
-  checkCommonKeys(check, kind);
+  checkCommonKeys({ check, op: kind });
   STEP_CHECKS[kind](check);
-}
+};
 
 /** 読み込んだ `steps.yaml` を `schemas/mdmark.steps.schema.json` と同じ構造で検め、構造の合う手順と、合わないところ 1 つ 1 文を返却する */
-export function validateSteps(
-  raw: unknown,
-  file: string,
-): { steps: MigrationStep[]; problems: string[] } {
+export const validateSteps = ({
+  raw,
+  file,
+}: {
+  raw: unknown;
+  file: string;
+}): {
+  steps: MigrationStep[];
+  problems: string[];
+} => {
   const problems: string[] = [];
-  const problem = (where: string, message: string) => {
+  const problem = ({ where, message }: { where: string; message: string }) => {
     problems.push(`${file}: ${where}: ${message}`);
   };
   if (!isRecord(raw)) {
-    problem("steps", "steps の並びを記載してください。");
+    problem({ where: "steps", message: "steps の並びを記載してください。" });
     return { steps: [], problems };
   }
   for (const key of Object.keys(raw)) {
     if (key !== "steps") {
-      problem(key, "steps 以外のキーは記載できません。削除してください。");
+      problem({
+        where: key,
+        message: "steps 以外のキーは記載できません。削除してください。",
+      });
     }
   }
   const steps = raw.steps;
   if (!Array.isArray(steps)) {
-    problem("steps", "steps は手順の並びで記載してください。");
+    problem({
+      where: "steps",
+      message: "steps は手順の並びで記載してください。",
+    });
     return { steps: [], problems };
   }
   for (const [index, item] of steps.entries()) {
-    validateStep(item, `steps[${index}]`, problem);
+    validateStep({ item, where: `steps[${index}]`, problem });
   }
   return {
-    steps: problems.length === 0 ? (steps as MigrationStep[]) : [],
+    steps: problems.length === 0 ? (steps satisfies MigrationStep[]) : [],
     problems,
   };
-}
+};
 
 /** パスがファイルとして在るか */
-async function isFile(path: string): Promise<boolean> {
+const isFile = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isFile();
   } catch {
     return false;
   }
-}
+};
 
 /** バージョンのフォルダの `steps.yaml` を読み込んで構造を検め、`call` のスクリプトがバージョンのフォルダの中にあることを確認する。`label` は合わないところに出すファイルの名前 */
-export async function readStepsFile(
-  dir: string,
-  label: string,
-): Promise<{ steps: MigrationStep[]; problems: string[] }> {
+export const readStepsFile = async ({
+  dir,
+  label,
+}: {
+  dir: string;
+  label: string;
+}): Promise<{ steps: MigrationStep[]; problems: string[] }> => {
   let raw: unknown;
   try {
     raw = parse(await readFile(join(dir, MIGRATIONS_DIR.steps), "utf8"));
@@ -384,7 +412,7 @@ export async function readStepsFile(
       problems: [`${label}: 読み込めません（${reasonOf(error)}）`],
     };
   }
-  const result = validateSteps(raw, label);
+  const result = validateSteps({ raw, file: label });
   if (result.problems.length > 0) {
     return result;
   }
@@ -405,15 +433,19 @@ export async function readStepsFile(
     }
   }
   return result;
-}
+};
 
 /** パッケージの `migrations/` から手元のバージョンより新しく目標のバージョン以下の `v{バージョン}` をバージョンの昇順に読み込み、構造を検めて返却する */
-export async function loadMigrationVersions(options: {
+export const loadMigrationVersions = async ({
+  packageDir,
+  from,
+  to,
+}: {
   packageDir: string;
   from: string;
   to: string;
-}): Promise<MigrationVersion[]> {
-  const root = join(options.packageDir, MIGRATIONS_DIR.root);
+}): Promise<MigrationVersion[]> => {
+  const root = join(packageDir, MIGRATIONS_DIR.root);
   let names: string[];
   try {
     names = (await readdir(root, { withFileTypes: true }))
@@ -426,18 +458,18 @@ export async function loadMigrationVersions(options: {
     .filter(
       (name) =>
         VERSION_PATTERN.test(name) &&
-        compareVersions(name, options.from) > 0 &&
-        compareVersions(name, options.to) <= 0,
+        compareVersions({ a: name, b: from }) > 0 &&
+        compareVersions({ a: name, b: to }) <= 0,
     )
-    .sort(compareVersions);
+    .sort((...[a, b]) => compareVersions({ a, b }));
   const loaded: MigrationVersion[] = [];
   const problems: string[] = [];
   for (const version of versions) {
     const dir = join(root, version);
-    const result = await readStepsFile(
+    const result = await readStepsFile({
       dir,
-      `${MIGRATIONS_DIR.root}/${version}/${MIGRATIONS_DIR.steps}`,
-    );
+      label: `${MIGRATIONS_DIR.root}/${version}/${MIGRATIONS_DIR.steps}`,
+    });
     problems.push(...result.problems);
     loaded.push({ version, dir, steps: result.steps });
   }
@@ -447,10 +479,18 @@ export async function loadMigrationVersions(options: {
     );
   }
   return loaded;
-}
+};
 
 /** 元のキーがあり新しいキーが無いときだけ、値とコメントを保って新しいキーへ移す */
-export function renameKey(doc: Document, from: string, to: string): boolean {
+export const renameKey = ({
+  doc,
+  from,
+  to,
+}: {
+  doc: Document;
+  from: string;
+  to: string;
+}): boolean => {
   const fromPath = from.split(".");
   const toPath = to.split(".");
   if (!doc.hasIn(fromPath) || doc.hasIn(toPath)) {
@@ -479,24 +519,34 @@ export function renameKey(doc: Document, from: string, to: string): boolean {
   doc.deleteIn(fromPath);
   doc.setIn(toPath, node);
   return true;
-}
+};
 
 /** キーが無いときだけ値を追加する */
-export function setDefault(
-  doc: Document,
-  key: string,
-  value: unknown,
-): boolean {
+export const setDefault = ({
+  doc,
+  key,
+  value,
+}: {
+  doc: Document;
+  key: string;
+  value: unknown;
+}): boolean => {
   const path = key.split(".");
   if (doc.hasIn(path)) {
     return false;
   }
   doc.setIn(path, value);
   return true;
-}
+};
 
 /** スカラーが解釈しの表の元の値なら新しい値に替える */
-function mapScalar(node: unknown, mapping: Record<string, unknown>): boolean {
+const mapScalar = ({
+  node,
+  mapping,
+}: {
+  node: unknown;
+  mapping: Record<string, unknown>;
+}): boolean => {
   if (!isScalar(node)) {
     return false;
   }
@@ -512,35 +562,49 @@ function mapScalar(node: unknown, mapping: Record<string, unknown>): boolean {
   }
   node.value = mapping[key];
   return true;
-}
+};
 
 /** キーの値が解釈しの表の元の値のときだけ新しい値に替える。値が配列のときは要素ごとに替える */
-export function mapValues(
-  doc: Document,
-  key: string,
-  mapping: Record<string, unknown>,
-): boolean {
+export const mapValues = ({
+  doc,
+  key,
+  mapping,
+}: {
+  doc: Document;
+  key: string;
+  mapping: Record<string, unknown>;
+}): boolean => {
   const node = doc.getIn(key.split("."), true);
   if (isSeq(node)) {
     let changed = false;
     for (const item of node.items) {
-      changed = mapScalar(item, mapping) || changed;
+      changed = mapScalar({ node: item, mapping }) || changed;
     }
     return changed;
   }
-  return mapScalar(node, mapping);
-}
+  return mapScalar({ node, mapping });
+};
 
 /** 文書の本文の `from` を全て `to` にする（文字列として一致した箇所を替える） */
-export function replaceMark(text: string, from: string, to: string): string {
+export const replaceMark = ({
+  text,
+  from,
+  to,
+}: {
+  text: string;
+  from: string;
+  to: string;
+}): string => {
   return text.split(from).join(to);
-}
+};
 
 /** 手順が書き換える索引と文書 */
-function stepTouches(step: MigrationStep): {
+const stepTouches = (
+  step: MigrationStep,
+): {
   index: boolean;
   documents: boolean;
-} {
+} => {
   switch (step.op) {
     case "replace_mark":
       return { index: false, documents: true };
@@ -552,13 +616,16 @@ function stepTouches(step: MigrationStep): {
     default:
       return { index: step.file === "index", documents: false };
   }
-}
+};
 
 /** 適用する全ての手順が書き換えうるファイルを、設定ファイルを先頭に重なりなく返却する */
-export function stepFiles(
-  versions: MigrationVersion[],
-  target: MigrationTarget,
-): string[] {
+export const stepFiles = ({
+  versions,
+  target,
+}: {
+  versions: MigrationVersion[];
+  target: MigrationTarget;
+}): string[] => {
   // 設定ファイルはバージョンを書き換えるため、手順に関わらず含める
   const files = new Set<string>([target.configPath]);
   for (const step of versions.flatMap(({ steps }) => steps)) {
@@ -573,13 +640,16 @@ export function stepFiles(
     }
   }
   return [...files];
-}
+};
 
 /** YAML のファイルを Document で読み込み、`edit` が書き換えたときだけ書き込んで戻す */
-async function editYaml(
-  path: string,
-  edit: (doc: Document) => boolean,
-): Promise<void> {
+const editYaml = async ({
+  path,
+  edit,
+}: {
+  path: string;
+  edit: (doc: Document) => boolean;
+}): Promise<void> => {
   const doc = parseDocument(await readFile(path, "utf8"));
   const [first] = doc.errors;
   if (first) {
@@ -590,37 +660,44 @@ async function editYaml(
   if (edit(doc)) {
     await writeFile(path, doc.toString({ flowCollectionPadding: false }));
   }
-}
+};
 
 /** 出力を行に分け、空行を除く */
-function outputLines(output: unknown): string[] {
+const outputLines = (output: unknown): string[] => {
   return typeof output === "string"
     ? output.split(/\r?\n/).filter((line) => line.trim() !== "")
     : [];
-}
+};
 
 /** 文書のマーカーの名前を置き換える */
-async function replaceDocumentMarks(
-  step: Extract<MigrationStep, { op: "replace_mark" }>,
-  documents: string[],
-): Promise<void> {
+const replaceDocumentMarks = async ({
+  step,
+  documents,
+}: {
+  step: Extract<MigrationStep, { op: "replace_mark" }>;
+  documents: string[];
+}): Promise<void> => {
   for (const path of documents) {
     const text = await readFile(path, "utf8");
-    const replaced = replaceMark(text, step.from, step.to);
+    const replaced = replaceMark({ text, from: step.from, to: step.to });
     if (replaced !== text) {
       await writeFile(path, replaced);
     }
   }
-}
+};
 
 /** `call` のスクリプトを動かし、標準出力の行を返却する。失敗したら、標準エラーへ書き込んだ行を `onStderr` に渡して例外を投げる */
-async function runCallStep(options: {
+const runCallStep = async ({
+  step,
+  version,
+  target,
+  onStderr,
+}: {
   step: Extract<MigrationStep, { op: "call" }>;
   version: MigrationVersion;
   target: MigrationTarget;
   onStderr: (lines: string[]) => void;
-}): Promise<string[]> {
-  const { step, version, target, onStderr } = options;
+}): Promise<string[]> => {
   const script = resolve(version.dir, step.script);
   try {
     const { stdout } = await execFileAsync(
@@ -637,50 +714,59 @@ async function runCallStep(options: {
         : reasonOf(error);
     throw new Error(`スクリプト ${step.script} が${code}`);
   }
-}
+};
 
 /** 設定か索引の YAML のキーを書き換える。設定に `index` が無ければ、索引の手順は何もしない */
-async function editStepYaml(
-  step: Exclude<MigrationStep, { op: "replace_mark" | "call" }>,
-  target: MigrationTarget,
-): Promise<void> {
+const editStepYaml = async ({
+  step,
+  target,
+}: {
+  step: Exclude<MigrationStep, { op: "replace_mark" | "call" }>;
+  target: MigrationTarget;
+}): Promise<void> => {
   const path = step.file === "config" ? target.configPath : target.indexPath;
   if (path === undefined) {
     return;
   }
-  await editYaml(path, (doc) => {
-    switch (step.op) {
-      case "rename_key":
-        return renameKey(doc, step.from, step.to);
-      case "map_values":
-        return mapValues(doc, step.key, step.mapping);
-      case "set_default": {
-        if (step.ask === undefined) {
-          return setDefault(doc, step.key, step.value);
+  await editYaml({
+    path,
+    edit: (doc) => {
+      switch (step.op) {
+        case "rename_key":
+          return renameKey({ doc, from: step.from, to: step.to });
+        case "map_values":
+          return mapValues({ doc, key: step.key, mapping: step.mapping });
+        case "set_default": {
+          if (step.ask === undefined) {
+            return setDefault({ doc, key: step.key, value: step.value });
+          }
+          const answer = target.answers.get(step);
+          // 値を聞かなかった（キーが既にあった）ときは追加しない
+          return answer === undefined
+            ? false
+            : setDefault({ doc, key: step.key, value: parse(answer) });
         }
-        const answer = target.answers.get(step);
-        // 値を聞かなかった（キーが既にあった）ときは追加しない
-        return answer === undefined
-          ? false
-          : setDefault(doc, step.key, parse(answer));
       }
-    }
+    },
   });
-}
+};
 
 /** 手順 1 つを当て先へ当て、`call` のスクリプトが標準出力に書き込んだ行を返却する */
-export async function applyStep(options: {
+export const applyStep = async ({
+  step,
+  version,
+  target,
+}: {
   step: MigrationStep;
   version: MigrationVersion;
   target: MigrationTarget;
-}): Promise<string[]> {
-  const { step, version, target } = options;
+}): Promise<string[]> => {
   // `call` のスクリプトが失敗したときに標準エラーへ書き込んだ行
   let stderrLines: string[] = [];
   try {
     switch (step.op) {
       case "replace_mark":
-        await replaceDocumentMarks(step, target.documents);
+        await replaceDocumentMarks({ step, documents: target.documents });
         return [];
       case "call":
         return await runCallStep({
@@ -692,7 +778,7 @@ export async function applyStep(options: {
           },
         });
       default:
-        await editStepYaml(step, target);
+        await editStepYaml({ step, target });
         return [];
     }
   } catch (error) {
@@ -703,4 +789,4 @@ export async function applyStep(options: {
       ].join("\n"),
     );
   }
-}
+};

@@ -8,16 +8,16 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** GIF のストーリーを開き、ボタン・画像・canvas の状態を返却する */
-async function open(id: string) {
-  const page = await holder.openStory(`parts-gif--${id}`);
+const open = async (id: string) => {
+  const page = await holder.openStory({ id: `parts-gif--${id}` });
   await page
     .locator(".mdmark-gif img")
     .evaluate((image) => (image as HTMLImageElement).decode());
   return { page, state: await readState(page) };
-}
+};
 
 /** ボタン・画像・canvas の状態 */
-function readState(page: Page) {
+const readState = (page: Page) => {
   return page.evaluate(() => {
     const wrap = document.querySelector(".mdmark-gif") as HTMLElement;
     const image = wrap.querySelector("img") as HTMLImageElement;
@@ -44,7 +44,7 @@ function readState(page: Page) {
       playIcon: shown(".mdmark-gif-icon-play"),
     };
   });
-}
+};
 
 // 再生している GIF は、画像の右上に停止のボタンを出す（Playing）
 test("test_playing", async () => {
@@ -89,7 +89,9 @@ test("test_paused", async () => {
         const pixels = canvas
           .getContext("2d")
           ?.getImageData(0, 0, canvas.width, canvas.height).data;
-        return pixels?.some((value, index) => index % 4 === 3 && value > 0);
+        return pixels?.some(
+          (...[value, index]) => index % 4 === 3 && value > 0,
+        );
       }),
     )
     .toBe(true);

@@ -21,23 +21,31 @@ const HTML = [
   "</div>",
 ].join("");
 
+/** `selector` に当たる要素が無いときにテストを失敗させる */
+const missing = (selector: string): never => {
+  throw new Error(`要素が無い: ${selector}`);
+};
+
 test("test_owns_element", () => {
   const root = createRootFromHtml(HTML);
-  const outer = root.querySelector(".outer")!;
-  const range = root.querySelector(".mdmark-compare")!;
-  const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
-  const inner = root.querySelector(".inner")!;
+  const outer = root.querySelector(".outer") ?? missing(".outer");
+  const range =
+    root.querySelector(".mdmark-compare") ?? missing(".mdmark-compare");
+  const body =
+    root.querySelector<HTMLElement>(".mdmark-compare-body") ??
+    missing(".mdmark-compare-body");
+  const inner = root.querySelector(".inner") ?? missing(".inner");
 
-  expect(ownsElement(root, outer)).toBe(true);
-  expect(ownsElement(root, range)).toBe(true);
-  expect(ownsElement(root, inner)).toBe(false);
-  expect(ownsElement(body, inner)).toBe(true);
+  expect(ownsElement({ root, element: outer })).toBe(true);
+  expect(ownsElement({ root, element: range })).toBe(true);
+  expect(ownsElement({ root, element: inner })).toBe(false);
+  expect(ownsElement({ root: body, element: inner })).toBe(true);
 });
 
 test("test_owned_elements", () => {
   const root = createRootFromHtml(HTML);
 
-  const codes = ownedElements<HTMLElement>(root, "pre > code");
+  const codes = ownedElements<HTMLElement>({ root, selector: "pre > code" });
 
   expect(codes.map((code) => code.textContent)).toEqual(["outer"]);
 });

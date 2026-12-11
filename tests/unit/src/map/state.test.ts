@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 図の状態の読み書きを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadState = () => import("../../../../src/map/state.ts");
@@ -8,30 +9,31 @@ const KEY = "1";
 
 /** 検索文字列を持つ Location の代わり */
 const at = (search: string) =>
-  ({ pathname: "/a.html", search, hash: "" }) as Location;
+  unchecked<Location>({ pathname: "/a.html", search, hash: "" });
 
 /** 図の状態の記録（鍵は図の番号の文字） */
 type States = Map<string, Record<string, unknown>>;
 
 /** 図の番号 1 に状態を入れた記録 */
-function stored(state: object): States {
+const stored = (state: object): States => {
   return new Map([[KEY, { ...state }]]);
-}
+};
 
 /** 空の記録 */
 const empty = (): States => new Map();
 
 /** replaceState の呼び出しを記録する History の代わり */
-function recordingHistory() {
+const recordingHistory = () => {
   const calls: string[] = [];
-  const history = {
+  const history = unchecked<History>({
     length: 1,
     state: null,
-    replaceState: (_state: unknown, _title: string, url: string) =>
-      calls.push(url),
-  } as unknown as History;
+    replaceState: (
+      ...[_state, _title, url]: [_state: unknown, _title: string, url: string]
+    ) => calls.push(url),
+  });
   return { history, calls };
-}
+};
 
 // クエリ文字列を先に読む（正常系）
 test("test_read_map_state_when_query", async () => {

@@ -5,13 +5,14 @@ import {
   type PacketStyle,
 } from "./map/packet.ts";
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { featureDefaults } from "./syntax-definitions.ts";
 import {
   DEFAULT_LONG_COLUMN_MIN_EM,
   DEFAULT_TABLE_PIN_MODE,
 } from "./table/table.logic.ts";
 
-/** 利用側が `opts.config` に指定する設定。他のキーを持っていても読み込まない */
+/** 利用側が `config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
   /** 機能のオン・オフの既定 */
   features?: Record<string, boolean>;
@@ -75,9 +76,10 @@ const MDMARK_CONFIG_KEY_SET = {
 } as const satisfies Record<keyof MdmarkConfig, true>;
 
 /** `MdmarkConfig` の全てのキーを実行時の値で持つ配列 */
-export const MDMARK_CONFIG_KEYS = Object.keys(
-  MDMARK_CONFIG_KEY_SET,
-) as ReadonlyArray<keyof MdmarkConfig>;
+export const MDMARK_CONFIG_KEYS: ReadonlyArray<keyof MdmarkConfig> =
+  Object.keys(MDMARK_CONFIG_KEY_SET).filter((key): key is keyof MdmarkConfig =>
+    Object.hasOwn(MDMARK_CONFIG_KEY_SET, key),
+  );
 
 /** mermaid の図のテーマの名前。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ、ほかは mermaid のテーマの名前 */
 export type MermaidTheme =
@@ -93,6 +95,9 @@ export type TooltipPlacement = "top" | "bottom";
 
 /** 右側の目次の出し方。`hover` は右端の線を出し、指すかフォーカスで目次を重ねて出す。`fixed` は目次を出すボタンでサイドバーを開閉する */
 export type SideTocMode = "hover" | "fixed";
+
+/** 右側の目次の出し方 */
+export const SIDE_TOC_MODES: readonly SideTocMode[] = ["hover", "fixed"];
 
 /** 表のピン止めの動き。`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める。`through` は押した列までを左端に留める */
 export type TablePinMode = "each" | "through";
@@ -233,7 +238,7 @@ const pickThemeVariables = (given: unknown): Record<string, string> => {
 const resolveMermaid = (
   mermaid: MdmarkConfig["mermaid"],
 ): ResolvedConfig["mermaid"] => ({
-  url: urlOr(mermaid?.url, DEFAULT_MERMAID_URL),
+  url: urlOr({ url: mermaid?.url, fallback: DEFAULT_MERMAID_URL }),
   theme: MERMAID_THEMES.find((name) => name === mermaid?.theme) ?? "mdmark",
   themeVariables: pickThemeVariables(mermaid?.themeVariables),
 });
@@ -245,9 +250,9 @@ export const DEFAULT_LIBRARIES: Record<string, LibraryEntry> = {};
 export const MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 /** 機能は、知っているものだけを真偽値で置き換える */
-function resolveFeatures(
+const resolveFeatures = (
   given: MdmarkConfig["features"],
-): Record<string, boolean> {
+): Record<string, boolean> => {
   const features = { ...DEFAULT_FEATURES };
   for (const name of Object.keys(DEFAULT_FEATURES)) {
     const value = given?.[name];
@@ -256,13 +261,16 @@ function resolveFeatures(
     }
   }
   return features;
-}
+};
 
 /** 対応表は、既定の行をコピーしてから設定の行を重ねる。既定にある名前は URL だけを置き換え、無い名前は図のマーカーとして追加する */
-function resolveLibraries(
-  given: MdmarkConfig["libraries"],
-  defaultLibraries: Record<string, LibraryEntry>,
-): Record<string, LibraryEntry> {
+const resolveLibraries = ({
+  given,
+  defaultLibraries,
+}: {
+  given: MdmarkConfig["libraries"];
+  defaultLibraries: Record<string, LibraryEntry>;
+}): Record<string, LibraryEntry> => {
   const libraries: Record<string, LibraryEntry> = {};
   for (const [name, entry] of Object.entries(defaultLibraries)) {
     libraries[name] = { ...entry };
@@ -277,25 +285,33 @@ function resolveLibraries(
     libraries[name] = existing ? { ...existing, url } : { url, figure: true };
   }
   return libraries;
-}
+};
 
 /** 出す場所は、本文の用語などは bottom だけ、図は top だけを受け、他の値は既定にする */
-function resolveTooltips(
+const resolveTooltips = (
   tooltips: MdmarkConfig["tooltips"],
-): ResolvedConfig["tooltips"] {
+): ResolvedConfig["tooltips"] => {
   return {
     placement: tooltips?.placement === "bottom" ? "bottom" : "top",
     diagramPlacement: tooltips?.diagramPlacement === "top" ? "top" : "bottom",
   };
-}
+};
 
 /** 読み込み先の URL は、文字列のときだけ受け、他の値は既定にする */
-function urlOr(url: unknown, fallback: string): string {
+const urlOr = ({
+  url,
+  fallback,
+}: {
+  url: unknown;
+  fallback: string;
+}): string => {
   return typeof url === "string" ? url : fallback;
-}
+};
 
 /** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを受け、他の値は既定にする */
-function resolveTable(table: MdmarkConfig["table"]): ResolvedConfig["table"] {
+const resolveTable = (
+  table: MdmarkConfig["table"],
+): ResolvedConfig["table"] => {
   const requestedMin = table?.long_column_min;
   const valid =
     typeof requestedMin === "number" &&
@@ -306,12 +322,12 @@ function resolveTable(table: MdmarkConfig["table"]): ResolvedConfig["table"] {
     pinDefault: table?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
   };
-}
+};
 
 /** 部品の文言は、空でない文字列だけを受け、他の値は既定にする */
-function resolveLabels(
+const resolveLabels = (
   labels: MdmarkConfig["labels"],
-): ResolvedConfig["labels"] {
+): ResolvedConfig["labels"] => {
   const paramCopy = labels?.paramCopy;
   return {
     paramCopy:
@@ -319,7 +335,7 @@ function resolveLabels(
         ? paramCopy
         : DEFAULT_LABELS.paramCopy,
   };
-}
+};
 
 /** 設定とページの設定の `media.width`・`media.max-height` が合うべき書式（`1%` 〜 `100%` の整数の %） */
 export const MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
@@ -328,10 +344,13 @@ export const MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 export const DEFAULT_MEDIA_MAX_HEIGHT = "80%";
 
 /** `MEDIA_PERCENT_PATTERN` に合い既定（`fallback`）でない値だけを返却する（既定と同じ値は指定しない） */
-const resolveMediaPercent = (
-  value: unknown,
-  fallback: string,
-): string | undefined =>
+const resolveMediaPercent = ({
+  value,
+  fallback,
+}: {
+  value: unknown;
+  fallback: string;
+}): string | undefined =>
   typeof value === "string" &&
   MEDIA_PERCENT_PATTERN.test(value) &&
   value !== fallback
@@ -342,28 +361,35 @@ const resolveMediaPercent = (
 const resolveMedia = (
   media: MdmarkConfig["media"],
 ): ResolvedConfig["media"] => ({
-  width: resolveMediaPercent(media?.width, "100%"),
-  maxHeight: resolveMediaPercent(
-    media?.["max-height"],
-    DEFAULT_MEDIA_MAX_HEIGHT,
-  ),
+  width: resolveMediaPercent({ value: media?.width, fallback: "100%" }),
+  maxHeight: resolveMediaPercent({
+    value: media?.["max-height"],
+    fallback: DEFAULT_MEDIA_MAX_HEIGHT,
+  }),
 });
 
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
-export function resolveConfig(options: {
+export const resolveConfig = ({
+  config = {},
+  defaultLibraries = DEFAULT_LIBRARIES,
+}: {
   /** 利用側の設定 */
   config?: MdmarkConfig;
   /** 既定の対応表（単体テストで差し替える） */
   defaultLibraries?: Record<string, LibraryEntry>;
-}): ResolvedConfig {
-  const { config = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
+}): ResolvedConfig => {
   return {
     features: resolveFeatures(config.features),
-    libraries: resolveLibraries(config.libraries, defaultLibraries),
+    libraries: resolveLibraries({ given: config.libraries, defaultLibraries }),
     tooltips: resolveTooltips(config.tooltips),
-    syntax: { url: urlOr(config.syntax?.url, DEFAULT_SYNTAX_URL) },
+    syntax: {
+      url: urlOr({ url: config.syntax?.url, fallback: DEFAULT_SYNTAX_URL }),
+    },
     htmlScripts: {
-      url: urlOr(config["html-scripts"]?.url, DEFAULT_HTML_SCRIPTS_URL),
+      url: urlOr({
+        url: config["html-scripts"]?.url,
+        fallback: DEFAULT_HTML_SCRIPTS_URL,
+      }),
     },
     mermaid: resolveMermaid(config.mermaid),
     // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
@@ -372,13 +398,16 @@ export function resolveConfig(options: {
     code: resolveCode(config.code),
     table: resolveTable(config.table),
     // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
-    colorTheme: oneOf(COLOR_THEMES, config.colorTheme) ?? DEFAULT_COLOR_THEME,
+    colorTheme:
+      oneOf({ list: COLOR_THEMES, value: config.colorTheme }) ??
+      DEFAULT_COLOR_THEME,
     colorScheme:
-      oneOf(COLOR_SCHEMES, config.colorScheme) ?? DEFAULT_COLOR_SCHEME,
+      oneOf({ list: COLOR_SCHEMES, value: config.colorScheme }) ??
+      DEFAULT_COLOR_SCHEME,
     labels: resolveLabels(config.labels),
     map: resolveMapConfig(config.map),
   };
-}
+};
 
 /** コードブロックとファイルツリーの設定: `wrap` は `true` のときだけ `true` */
 const resolveCode = (code: MdmarkConfig["code"]): ResolvedConfig["code"] => ({
@@ -400,17 +429,14 @@ export const MAP_WIDTHS = ["thin", "normal", "thick"] as const;
 /** map の図の、線の矢じりに記載できる値 */
 export const MAP_HEADS = ["filled", "open", "none"] as const;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** 値が並びにあればその値、無ければ undefined */
-const oneOf = <T extends string>(
-  list: readonly T[],
-  value: unknown,
-): T | undefined =>
-  typeof value === "string" && (list as readonly string[]).includes(value)
-    ? (value as T)
-    : undefined;
+const oneOf = <T extends string>({
+  list,
+  value,
+}: {
+  list: readonly T[];
+  value: unknown;
+}): T | undefined => list.find((item) => item === value);
 
 /** 値が連想配列ならその行、そうでなければ空の行 */
 const recordEntries = (value: unknown): Array<[string, unknown]> =>
@@ -421,7 +447,7 @@ const resolveMapKind = (kind: Record<string, unknown>): MapKind => {
   const entry: MapKind = {};
   if (typeof kind.label === "string") entry.label = kind.label;
   if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf(MAP_SHAPES, kind.shape);
+  const shape = oneOf({ list: MAP_SHAPES, value: kind.shape });
   if (shape) entry.shape = shape;
   if (typeof kind.color === "string") entry.color = kind.color;
   return entry;
@@ -430,11 +456,11 @@ const resolveMapKind = (kind: Record<string, unknown>): MapKind => {
 /** 線の見た目の行から、知っているキーの値だけを取る */
 const resolveMapLine = (line: Record<string, unknown>): MapLine => {
   const entry: MapLine = {};
-  const dash = oneOf(MAP_DASHES, line.dash);
+  const dash = oneOf({ list: MAP_DASHES, value: line.dash });
   if (dash) entry.dash = dash;
-  const width = oneOf(MAP_WIDTHS, line.width);
+  const width = oneOf({ list: MAP_WIDTHS, value: line.width });
   if (width) entry.width = width;
-  const head = oneOf(MAP_HEADS, line.head);
+  const head = oneOf({ list: MAP_HEADS, value: line.head });
   if (head) entry.head = head;
   if (typeof line.color === "string") entry.color = line.color;
   return entry;
@@ -472,13 +498,15 @@ const resolvePacketStyle = (value: unknown): PacketStyle => {
 };
 
 /** 既定を適用した設定に、文書の page のマーカーの値を重ねた設定を返却する（指定された設定は書き換えない） */
-export const applyPageSettings = (options: {
+export const applyPageSettings = ({
+  config,
+  page,
+}: {
   /** 既定を適用した設定 */
   config: ResolvedConfig;
   /** `renderDocument` が返却したページの設定 */
   page: PageSettings;
 }): ResolvedConfig => {
-  const { config, page } = options;
   return {
     ...config,
     colorScheme: page.scheme ?? config.colorScheme,

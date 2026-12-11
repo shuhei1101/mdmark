@@ -30,7 +30,10 @@ export type MdmarkTableColumn = {
   /** 編集できる列 */
   editable?: boolean;
   /** セルの中身の描き方 */
-  render?: (value: MdmarkTableValue, row: MdmarkTableRow) => Node | string;
+  render?: (args: {
+    value: MdmarkTableValue;
+    row: MdmarkTableRow;
+  }) => Node | string;
   /** 要素の幅がこの値（px）以下のとき、その列の見出しとセルを隠す */
   hideMaxWidth?: number;
   /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
@@ -82,10 +85,10 @@ export const TABLE_ELEMENT_FEATURES = [
 export type MdmarkTableFeatureName = (typeof TABLE_ELEMENT_FEATURES)[number];
 
 /** 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する */
-export type MdmarkTableValidateKey = (
-  key: string,
-  values: Record<string, string>,
-) => string | null;
+export type MdmarkTableValidateKey = (args: {
+  key: string;
+  values: Record<string, string>;
+}) => string | null;
 
 /** 行の追加の指定（`features.add`） */
 export type MdmarkTableAddFeature = {
@@ -181,57 +184,73 @@ const isTextArray = (value: unknown): value is string[] =>
 const isMatch = (value: unknown): boolean => value === "any" || value === "all";
 
 /** 誤りを作る */
-const issueOf = (path: string, reason: string): TableSpecIssue => ({
+const issueOf = ({
+  path,
+  reason,
+}: {
+  path: string;
+  reason: string;
+}): TableSpecIssue => ({
   path,
   reason,
 });
 
 /** 列の幅の指定の誤り */
-const widthIssue = (
-  width: unknown,
-  path: string,
-): TableSpecIssue | undefined => {
+const widthIssue = ({
+  width,
+  path,
+}: {
+  width: unknown;
+  path: string;
+}): TableSpecIssue | undefined => {
   if (width === undefined) {
     return undefined;
   }
   if (!isObject(width)) {
-    return issueOf(
+    return issueOf({
       path,
-      " にオブジェクトでない値が指定されています。`{ min, max }` のオブジェクトで指定してください。",
-    );
+      reason:
+        " にオブジェクトでない値が指定されています。`{ min, max }` のオブジェクトで指定してください。",
+    });
   }
   for (const side of ["min", "max"] as const) {
     const value = width[side];
     if (value !== undefined && !(typeof value === "number" && value > 0)) {
-      return issueOf(
-        `${path}.${side}`,
-        " に正の数でない値が指定されています。em の数を正の数で指定してください。",
-      );
+      return issueOf({
+        path: `${path}.${side}`,
+        reason:
+          " に正の数でない値が指定されています。em の数を正の数で指定してください。",
+      });
     }
   }
   return undefined;
 };
 
 /** 列のキーと列名の誤り（重なりを `seen` に記録する） */
-const identityIssue = (
-  column: Record<string, unknown>,
-  path: string,
-  seen: { keys: Set<string>; titles: Set<string> },
-): TableSpecIssue | undefined => {
+const identityIssue = ({
+  column,
+  path,
+  seen,
+}: {
+  column: Record<string, unknown>;
+  path: string;
+  seen: { keys: Set<string>; titles: Set<string> };
+}): TableSpecIssue | undefined => {
   for (const name of ["key", "title"] as const) {
     const value = column[name];
     const set = name === "key" ? seen.keys : seen.titles;
     if (!isFilledText(value)) {
-      return issueOf(
-        `${path}.${name}`,
-        " に空でない文字列を指定してください。",
-      );
+      return issueOf({
+        path: `${path}.${name}`,
+        reason: " に空でない文字列を指定してください。",
+      });
     }
     if (set.has(value)) {
-      return issueOf(
-        `${path}.${name}`,
-        " がほかの列と重なっています。列の定義の中で重ならない値を指定してください。",
-      );
+      return issueOf({
+        path: `${path}.${name}`,
+        reason:
+          " がほかの列と重なっています。列の定義の中で重ならない値を指定してください。",
+      });
     }
     set.add(value);
   }
@@ -239,113 +258,145 @@ const identityIssue = (
 };
 
 /** 真偽値の指定（ピン止め・最初から隠す・編集できる列）の誤り */
-const flagsIssue = (
-  column: Record<string, unknown>,
-  path: string,
-  index: number,
-): TableSpecIssue | undefined => {
+const flagsIssue = ({
+  column,
+  path,
+  index,
+}: {
+  column: Record<string, unknown>;
+  path: string;
+  index: number;
+}): TableSpecIssue | undefined => {
   const name = (["pinned", "hidden", "editable"] as const).find(
     (flag) => !isOptionalBoolean(column[flag]),
   );
   if (name) {
-    return issueOf(`${path}.${name}`, " に真偽値を指定してください。");
+    return issueOf({
+      path: `${path}.${name}`,
+      reason: " に真偽値を指定してください。",
+    });
   }
   return index === 0 && column.hidden === true
-    ? issueOf(
-        `${path}.hidden`,
-        " は先頭の列に指定できません。先頭の列は隠せません。",
-      )
+    ? issueOf({
+        path: `${path}.hidden`,
+        reason: " は先頭の列に指定できません。先頭の列は隠せません。",
+      })
     : undefined;
 };
 
 /** 狭い幅で隠すしきい値の指定の誤り */
-const hideMaxWidthIssue = (
-  hideMaxWidth: unknown,
-  path: string,
-  index: number,
-): TableSpecIssue | undefined => {
+const hideMaxWidthIssue = ({
+  hideMaxWidth,
+  path,
+  index,
+}: {
+  hideMaxWidth: unknown;
+  path: string;
+  index: number;
+}): TableSpecIssue | undefined => {
   if (hideMaxWidth === undefined) {
     return undefined;
   }
-  if (!(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)) {
-    return issueOf(
-      `${path}.hideMaxWidth`,
-      " に 1 以上の整数（px）を指定してください。",
-    );
+  if (
+    !(
+      typeof hideMaxWidth === "number" &&
+      Number.isInteger(hideMaxWidth) &&
+      hideMaxWidth >= 1
+    )
+  ) {
+    return issueOf({
+      path: `${path}.hideMaxWidth`,
+      reason: " に 1 以上の整数（px）を指定してください。",
+    });
   }
   if (index === 0) {
-    return issueOf(
-      `${path}.hideMaxWidth`,
-      " は先頭の列に指定できません。先頭の列は隠せません。",
-    );
+    return issueOf({
+      path: `${path}.hideMaxWidth`,
+      reason: " は先頭の列に指定できません。先頭の列は隠せません。",
+    });
   }
   return undefined;
 };
 
 /** 狭い幅で隠すしきい値・並べ替え・縦の位置・行の追加の入力欄の指定の誤り */
-const displayIssue = (
-  column: Record<string, unknown>,
-  path: string,
-  index: number,
-): TableSpecIssue | undefined => {
+const displayIssue = ({
+  column,
+  path,
+  index,
+}: {
+  column: Record<string, unknown>;
+  path: string;
+  index: number;
+}): TableSpecIssue | undefined => {
   const { hideMaxWidth, sortable, verticalAlign, addInput, editCaret } = column;
-  const hideIssue = hideMaxWidthIssue(hideMaxWidth, path, index);
+  const hideIssue = hideMaxWidthIssue({ hideMaxWidth, path, index });
   if (hideIssue) {
     return hideIssue;
   }
   if (!isOptionalBoolean(sortable)) {
-    return issueOf(`${path}.sortable`, " に真偽値を指定してください。");
+    return issueOf({
+      path: `${path}.sortable`,
+      reason: " に真偽値を指定してください。",
+    });
   }
   if (column.sortOrder !== undefined && !isSortOrder(column.sortOrder)) {
-    return issueOf(
-      `${path}.sortOrder`,
-      " に、セルの値をキー、整数の番号を値にしたオブジェクトを指定してください。",
-    );
+    return issueOf({
+      path: `${path}.sortOrder`,
+      reason:
+        " に、セルの値をキー、整数の番号を値にしたオブジェクトを指定してください。",
+    });
   }
   if (
     verticalAlign !== undefined &&
     verticalAlign !== "top" &&
     verticalAlign !== "middle"
   ) {
-    return issueOf(
-      `${path}.verticalAlign`,
-      " に `top` か `middle` を指定してください。",
-    );
+    return issueOf({
+      path: `${path}.verticalAlign`,
+      reason: " に `top` か `middle` を指定してください。",
+    });
   }
   if (!isOptionalBoolean(addInput)) {
-    return issueOf(`${path}.addInput`, " に真偽値を指定してください。");
+    return issueOf({
+      path: `${path}.addInput`,
+      reason: " に真偽値を指定してください。",
+    });
   }
   if (!isOptionalEditCaret(editCaret)) {
-    return issueOf(
-      `${path}.editCaret`,
-      " に `select` か `pointer` を指定してください。",
-    );
+    return issueOf({
+      path: `${path}.editCaret`,
+      reason: " に `select` か `pointer` を指定してください。",
+    });
   }
   return undefined;
 };
 
 /** 絞り込みの指定の誤り */
-const filterIssue = (
-  filter: unknown,
-  path: string,
-): TableSpecIssue | undefined => {
+const filterIssue = ({
+  filter,
+  path,
+}: {
+  filter: unknown;
+  path: string;
+}): TableSpecIssue | undefined => {
   if (filter === undefined) {
     return undefined;
   }
   if (!isObject(filter)) {
-    return issueOf(
+    return issueOf({
       path,
-      " にオブジェクトでない値が指定されています。`{}` か `{ type }` で指定してください。",
-    );
+      reason:
+        " にオブジェクトでない値が指定されています。`{}` か `{ type }` で指定してください。",
+    });
   }
   if (
     filter.type !== undefined &&
     !FILTER_KINDS.includes(String(filter.type))
   ) {
-    return issueOf(
-      `${path}.type`,
-      " に `select`・`text`・`date` のどれかを指定してください。",
-    );
+    return issueOf({
+      path: `${path}.type`,
+      reason: " に `select`・`text`・`date` のどれかを指定してください。",
+    });
   }
   if (
     filter.options !== undefined &&
@@ -354,54 +405,65 @@ const filterIssue = (
       filter.options.every((value) => typeof value === "string")
     )
   ) {
-    return issueOf(`${path}.options`, " に文字列の配列を指定してください。");
+    return issueOf({
+      path: `${path}.options`,
+      reason: " に文字列の配列を指定してください。",
+    });
   }
   return filter.match !== undefined && !isMatch(filter.match)
-    ? issueOf(
-        `${path}.match`,
-        " に `any`・`all` のどちらかを指定してください。",
-      )
+    ? issueOf({
+        path: `${path}.match`,
+        reason: " に `any`・`all` のどちらかを指定してください。",
+      })
     : undefined;
 };
 
 /** 列の定義 1 つの誤り */
-const columnIssue = (
-  column: unknown,
-  index: number,
-  seen: { keys: Set<string>; titles: Set<string> },
-): TableSpecIssue | undefined => {
+const columnIssue = ({
+  column,
+  index,
+  seen,
+}: {
+  column: unknown;
+  index: number;
+  seen: { keys: Set<string>; titles: Set<string> };
+}): TableSpecIssue | undefined => {
   const path = `columns[${index}]`;
   if (!isObject(column)) {
-    return issueOf(
+    return issueOf({
       path,
-      " にオブジェクトでない値が指定されています。列の定義をオブジェクトで指定してください。",
-    );
+      reason:
+        " にオブジェクトでない値が指定されています。列の定義をオブジェクトで指定してください。",
+    });
   }
   const renderIssue =
     column.render !== undefined && typeof column.render !== "function"
-      ? issueOf(`${path}.render`, " に関数を指定してください。")
+      ? issueOf({
+          path: `${path}.render`,
+          reason: " に関数を指定してください。",
+        })
       : undefined;
   return (
-    identityIssue(column, path, seen) ??
-    flagsIssue(column, path, index) ??
-    displayIssue(column, path, index) ??
-    filterIssue(column.filter, `${path}.filter`) ??
+    identityIssue({ column, path, seen }) ??
+    flagsIssue({ column, path, index }) ??
+    displayIssue({ column, path, index }) ??
+    filterIssue({ filter: column.filter, path: `${path}.filter` }) ??
     renderIssue ??
-    widthIssue(column.width, `${path}.width`)
+    widthIssue({ width: column.width, path: `${path}.width` })
   );
 };
 
 /** 列の定義の誤り */
 const columnsIssue = (columns: unknown): TableSpecIssue | undefined => {
   if (!Array.isArray(columns) || columns.length === 0) {
-    return issueOf(
-      "columns",
-      " に列の定義の配列（1 つ以上）を指定してください。",
-    );
+    return issueOf({
+      path: "columns",
+      reason: " に列の定義の配列（1 つ以上）を指定してください。",
+    });
   }
   const seen = { keys: new Set<string>(), titles: new Set<string>() };
   for (const [index, column] of columns.entries()) {
-    const issue = columnIssue(column, index, seen);
+    const issue = columnIssue({ column, index, seen });
     if (issue) {
       return issue;
     }
@@ -412,32 +474,39 @@ const columnsIssue = (columns: unknown): TableSpecIssue | undefined => {
 /** 行のデータの誤り */
 const rowsIssue = (rows: unknown): TableSpecIssue | undefined => {
   if (!Array.isArray(rows)) {
-    return issueOf(
-      "rows",
-      " に配列でない値が指定されています。行のデータを、行ごとのオブジェクトの配列で指定してください。",
-    );
+    return issueOf({
+      path: "rows",
+      reason:
+        " に配列でない値が指定されています。行のデータを、行ごとのオブジェクトの配列で指定してください。",
+    });
   }
   const keys = new Set<string>();
   for (const [index, row] of rows.entries()) {
     const path = `rows[${index}]`;
     if (!isObject(row)) {
-      return issueOf(
+      return issueOf({
         path,
-        " にオブジェクトでない値が指定されています。`{ key, values }` で指定してください。",
-      );
+        reason:
+          " にオブジェクトでない値が指定されています。`{ key, values }` で指定してください。",
+      });
     }
     if (typeof row.key !== "string") {
-      return issueOf(`${path}.key`, " に文字列を指定してください。");
+      return issueOf({
+        path: `${path}.key`,
+        reason: " に文字列を指定してください。",
+      });
     }
     if (keys.has(row.key)) {
-      return issueOf(
-        `${path}.key`,
-        " がほかの行と重なっています。行のデータの中で重ならない値を指定してください。",
-      );
+      return issueOf({
+        path: `${path}.key`,
+        reason:
+          " がほかの行と重なっています。行のデータの中で重ならない値を指定してください。",
+      });
     }
     keys.add(row.key);
     const issue =
-      rowValuesIssue(row.values, path) ?? rowOptionsIssue(row, path);
+      rowValuesIssue({ values: row.values, path }) ??
+      rowOptionsIssue({ row, path });
     if (issue) {
       return issue;
     }
@@ -446,37 +515,50 @@ const rowsIssue = (rows: unknown): TableSpecIssue | undefined => {
 };
 
 /** 行の `values` の誤り */
-const rowValuesIssue = (
-  values: unknown,
-  path: string,
-): TableSpecIssue | undefined => {
+const rowValuesIssue = ({
+  values,
+  path,
+}: {
+  values: unknown;
+  path: string;
+}): TableSpecIssue | undefined => {
   if (!isObject(values)) {
-    return issueOf(
-      `${path}.values`,
-      " に列のキーごとの値のオブジェクトを指定してください。",
-    );
+    return issueOf({
+      path: `${path}.values`,
+      reason: " に列のキーごとの値のオブジェクトを指定してください。",
+    });
   }
   const invalid = Object.entries(values).find(
     ([, value]) => !isTableValue(value),
   );
   return invalid === undefined
     ? undefined
-    : issueOf(
-        `${path}.values.${invalid[0]}`,
-        " に文字列・有限の数値・`null`・文字列の配列のどれかを指定してください。",
-      );
+    : issueOf({
+        path: `${path}.values.${invalid[0]}`,
+        reason:
+          " に文字列・有限の数値・`null`・文字列の配列のどれかを指定してください。",
+      });
 };
 
 /** 行ごとの指定（編集の可否・行とセルの class）の誤り */
-const rowOptionsIssue = (
-  row: Record<string, unknown>,
-  path: string,
-): TableSpecIssue | undefined => {
+const rowOptionsIssue = ({
+  row,
+  path,
+}: {
+  row: Record<string, unknown>;
+  path: string;
+}): TableSpecIssue | undefined => {
   if (!isOptionalBoolean(row.editable)) {
-    return issueOf(`${path}.editable`, " に真偽値を指定してください。");
+    return issueOf({
+      path: `${path}.editable`,
+      reason: " に真偽値を指定してください。",
+    });
   }
   if (row.className !== undefined && typeof row.className !== "string") {
-    return issueOf(`${path}.className`, " に文字列を指定してください。");
+    return issueOf({
+      path: `${path}.className`,
+      reason: " に文字列を指定してください。",
+    });
   }
   const cells = row.cellClassNames;
   if (
@@ -486,10 +568,11 @@ const rowOptionsIssue = (
       Object.values(cells).every((value) => typeof value === "string")
     )
   ) {
-    return issueOf(
-      `${path}.cellClassNames`,
-      " に列のキーごとの class の文字列のオブジェクトを指定してください。",
-    );
+    return issueOf({
+      path: `${path}.cellClassNames`,
+      reason:
+        " に列のキーごとの class の文字列のオブジェクトを指定してください。",
+    });
   }
   return undefined;
 };
@@ -499,20 +582,23 @@ const addFeatureIssue = (
   add: Record<string, unknown>,
 ): TableSpecIssue | undefined => {
   if (add.keyTitle !== undefined && !isFilledText(add.keyTitle)) {
-    return issueOf(
-      "features.add.keyTitle",
-      " に空でない文字列を指定してください。",
-    );
+    return issueOf({
+      path: "features.add.keyTitle",
+      reason: " に空でない文字列を指定してください。",
+    });
   }
   if (add.validateKey !== undefined && typeof add.validateKey !== "function") {
-    return issueOf("features.add.validateKey", " に関数を指定してください。");
+    return issueOf({
+      path: "features.add.validateKey",
+      reason: " に関数を指定してください。",
+    });
   }
   for (const name of ["emptyKeyMessage", "duplicateKeyMessage"] as const) {
     if (add[name] !== undefined && !isFilledText(add[name])) {
-      return issueOf(
-        `features.add.${name}`,
-        " に空でない文字列を指定してください。",
-      );
+      return issueOf({
+        path: `features.add.${name}`,
+        reason: " に空でない文字列を指定してください。",
+      });
     }
   }
   return undefined;
@@ -524,30 +610,31 @@ const featuresIssue = (features: unknown): TableSpecIssue | undefined => {
     return undefined;
   }
   if (!isObject(features)) {
-    return issueOf(
-      "features",
-      " にオブジェクトでない値が指定されています。機能の名前をキーにしたオブジェクトで指定してください。",
-    );
+    return issueOf({
+      path: "features",
+      reason:
+        " にオブジェクトでない値が指定されています。機能の名前をキーにしたオブジェクトで指定してください。",
+    });
   }
   const names: readonly string[] = TABLE_ELEMENT_FEATURES;
   for (const [name, value] of Object.entries(features)) {
     if (!names.includes(name)) {
-      return issueOf(
-        `features.${name}`,
-        ` は受け付けない機能です。${TABLE_ELEMENT_FEATURES.join("・")} のどれかを指定してください。`,
-      );
+      return issueOf({
+        path: `features.${name}`,
+        reason: ` は受け付けない機能です。${TABLE_ELEMENT_FEATURES.join("・")} のどれかを指定してください。`,
+      });
     }
     if (!isObject(value)) {
-      return issueOf(
-        `features.${name}`,
-        " に `{}` か `{ enabled }` を指定してください。",
-      );
+      return issueOf({
+        path: `features.${name}`,
+        reason: " に `{}` か `{ enabled }` を指定してください。",
+      });
     }
     if (!isOptionalBoolean(value.enabled)) {
-      return issueOf(
-        `features.${name}.enabled`,
-        " に真偽値を指定してください。",
-      );
+      return issueOf({
+        path: `features.${name}.enabled`,
+        reason: " に真偽値を指定してください。",
+      });
     }
     const addIssue = name === "add" ? addFeatureIssue(value) : undefined;
     if (addIssue) {
@@ -559,10 +646,11 @@ const featuresIssue = (features: unknown): TableSpecIssue | undefined => {
 
 /** 状態の誤り */
 const stateIssue = (path: string): TableSpecIssue =>
-  issueOf(
+  issueOf({
     path,
-    " の指定が表の状態として読み込めません。`state` の書式で指定してください。",
-  );
+    reason:
+      " の指定が表の状態として読み込めません。`state` の書式で指定してください。",
+  });
 
 /** 絞り込みの値 1 つが状態として読み込めるか */
 const isFilterStateValue = (value: unknown): boolean => {
@@ -591,10 +679,10 @@ const sortStateIssue = (sort: unknown): TableSpecIssue | undefined => {
   }
   return sort.direction === "asc" || sort.direction === "desc"
     ? undefined
-    : issueOf(
-        "state.sort.direction",
-        " に `asc`・`desc` のどちらかを指定してください。",
-      );
+    : issueOf({
+        path: "state.sort.direction",
+        reason: " に `asc`・`desc` のどちらかを指定してください。",
+      });
 };
 
 /** 列の幅の状態の誤り */
@@ -610,7 +698,10 @@ const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
       !(typeof width === "number" && Number.isFinite(width) && width > 0),
   );
   return bad
-    ? issueOf(`state.widths.${bad[0]}`, " に正の数（em）を指定してください。")
+    ? issueOf({
+        path: `state.widths.${bad[0]}`,
+        reason: " に正の数（em）を指定してください。",
+      })
     : undefined;
 };
 
@@ -630,7 +721,10 @@ export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
     (name) => state[name] !== undefined && !isTextArray(state[name]),
   );
   if (list) {
-    return issueOf(`state.${list}`, " に列のキーの配列を指定してください。");
+    return issueOf({
+      path: `state.${list}`,
+      reason: " に列のキーの配列を指定してください。",
+    });
   }
   const widthIssue = widthsStateIssue(state.widths);
   if (widthIssue) {
@@ -662,7 +756,10 @@ export const checkTableSpec = (spec: {
   checkTableState(spec.state) ??
   (isOptionalEditCaret(spec.editCaret)
     ? undefined
-    : issueOf("editCaret", " に `select` か `pointer` を指定してください。"));
+    : issueOf({
+        path: "editCaret",
+        reason: " に `select` か `pointer` を指定してください。",
+      }));
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export const cellText = (
@@ -687,7 +784,14 @@ export const cellHtml = (
     : escapeHtml(cellText(value));
 
 /** 入力した行のキーを、空・既にある・`validateKey` の順に検査し、誤りの文言か `null` を返却する（`validateKey` の例外はそのまま投げる） */
-export const checkNewRowKey = (options: {
+export const checkNewRowKey = ({
+  key,
+  values,
+  rows,
+  validateKey,
+  emptyKeyMessage,
+  duplicateKeyMessage,
+}: {
   key: string;
   values: Record<string, string>;
   rows: MdmarkTableRow[];
@@ -695,18 +799,17 @@ export const checkNewRowKey = (options: {
   emptyKeyMessage?: string | undefined;
   duplicateKeyMessage?: string | undefined;
 }): string | null => {
-  const { key, values, rows, validateKey } = options;
   if (key === "") {
-    return options.emptyKeyMessage ?? EMPTY_ROW_KEY_MESSAGE;
+    return emptyKeyMessage ?? EMPTY_ROW_KEY_MESSAGE;
   }
   if (rows.some((row) => row.key === key)) {
     const template =
-      options.duplicateKeyMessage ??
+      duplicateKeyMessage ??
       "行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。";
     // 置換に関数を指定し、キーの `$` を置換の記号として解釈しない
     return template.replaceAll("{key}", () => key);
   }
-  return validateKey ? validateKey(key, values) : null;
+  return validateKey ? validateKey({ key, values }) : null;
 };
 
 /** 公開の絞り込みの値を、操作の状態の絞り込みの値にする */
@@ -729,12 +832,15 @@ const toInternalFilter = (
 };
 
 /** 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く */
-export const toInternalState = (options: {
+export const toInternalState = ({
+  state,
+  columns,
+  emPx,
+}: {
   state: MdmarkTableState;
   columns: MdmarkTableColumn[];
   emPx: number;
 }): TableState => {
-  const { state, columns, emPx } = options;
   const keys = columns.map((column) => column.key);
   const known = (key: string): boolean => keys.includes(key);
   const filterable = new Set(
@@ -794,11 +900,13 @@ const toPublicFilter = (
 };
 
 /** `captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする（幅は小数第 2 位で丸めた em） */
-export const toPublicState = (options: {
+export const toPublicState = ({
+  state,
+  emPx,
+}: {
   state: TableState;
   emPx: number;
 }): Required<MdmarkTableState> => {
-  const { state, emPx } = options;
   return {
     sort: state.sort
       ? {
@@ -822,14 +930,23 @@ export const toPublicState = (options: {
 };
 
 /** 条件に合う列の位置 */
-const positionsOf = (
-  columns: MdmarkTableColumn[],
-  match: (column: MdmarkTableColumn) => boolean,
-): number[] =>
-  columns.flatMap((column, index) => (match(column) ? [index] : []));
+const positionsOf = ({
+  columns,
+  match,
+}: {
+  columns: MdmarkTableColumn[];
+  match: (column: MdmarkTableColumn) => boolean;
+}): number[] =>
+  columns.flatMap((...[column, index]) => (match(column) ? [index] : []));
 
 /** 付ける機能の並び（`pinned` は戻す状態のピン止めする列のキー） */
-const featuresOf = (spec: TableSpec, pinned?: string[]): string[] => {
+const featuresOf = ({
+  spec,
+  pinned,
+}: {
+  spec: TableSpec;
+  pinned?: string[];
+}): string[] => {
   const { columns } = spec;
   const requested = Object.entries(spec.features ?? {});
   const removed = new Set(
@@ -863,14 +980,17 @@ const columnLinesOf = (spec: TableSpec): ColumnLines[] =>
   }));
 
 /** 値ごとの並べ替えの順の引数（`sort` の機能が無い表と、組を持つ列が無い表は持たない） */
-const sortOrderOptionsOf = (
-  columns: MdmarkTableColumn[],
-  features: string[],
-): Pick<TableOptions, "sortOrder"> => {
+const sortOrderOptionsOf = ({
+  columns,
+  features,
+}: {
+  columns: MdmarkTableColumn[];
+  features: string[];
+}): Pick<TableOptions, "sortOrder"> => {
   if (!features.includes("sort")) {
     return {};
   }
-  const entries = columns.flatMap((column, index) =>
+  const entries = columns.flatMap((...[column, index]) =>
     column.sortOrder ? [[index, column.sortOrder] as const] : [],
   );
   return entries.length > 0 ? { sortOrder: Object.fromEntries(entries) } : {};
@@ -880,15 +1000,15 @@ const sortOrderOptionsOf = (
 const narrowOptionsOf = (
   columns: MdmarkTableColumn[],
 ): Pick<TableOptions, "narrowHide" | "valignTop"> => {
-  const narrowHide = columns.flatMap((column, index) =>
+  const narrowHide = columns.flatMap((...[column, index]) =>
     column.hideMaxWidth === undefined
       ? []
       : [{ column: index, maxWidth: column.hideMaxWidth }],
   );
-  const valignTop = positionsOf(
+  const valignTop = positionsOf({
     columns,
-    (column) => column.verticalAlign === "top",
-  );
+    match: (column) => column.verticalAlign === "top",
+  });
   return {
     ...(narrowHide.length > 0 ? { narrowHide } : {}),
     ...(valignTop.length > 0 ? { valignTop } : {}),
@@ -906,18 +1026,22 @@ const arrayValueOf = (value: unknown): string[] => {
 };
 
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export const toTableOptions = (options: {
+export const toTableOptions = ({
+  spec,
+  pinned,
+}: {
   spec: TableSpec;
   pinned?: string[] | undefined;
 }): TableOptions => {
-  const { spec, pinned } = options;
   const { columns, rows } = spec;
-  const features = featuresOf(spec, pinned);
+  const features = featuresOf({ spec, pinned });
   const long = findLongColumns(columnLinesOf(spec));
-  const arrayColumns = positionsOf(columns, (column) =>
-    rows.some((row) => Array.isArray(row.values[column.key])),
-  );
-  const filters: TableFilter[] = columns.flatMap((column, index) => {
+  const arrayColumns = positionsOf({
+    columns,
+    match: (column) =>
+      rows.some((row) => Array.isArray(row.values[column.key])),
+  });
+  const filters: TableFilter[] = columns.flatMap((...[column, index]) => {
     if (!column.filter) {
       return [];
     }
@@ -953,9 +1077,13 @@ export const toTableOptions = (options: {
         ),
       }
     : {};
-  const pin = positionsOf(columns, (column) =>
-    pinned === undefined ? column.pinned === true : pinned.includes(column.key),
-  );
+  const pin = positionsOf({
+    columns,
+    match: (column) =>
+      pinned === undefined
+        ? column.pinned === true
+        : pinned.includes(column.key),
+  });
   const keys = columns.map((column) => column.key);
   return {
     kind: "data",
@@ -973,15 +1101,18 @@ export const toTableOptions = (options: {
       ? [
           ...new Set([
             ...findNoSortColumns({ long, sorts: [] }),
-            ...positionsOf(columns, (column) => column.sortable === false),
+            ...positionsOf({
+              columns,
+              match: (column) => column.sortable === false,
+            }),
           ]),
-        ].sort((a, b) => a - b)
+        ].sort((...[a, b]) => a - b)
       : [],
-    ...sortOrderOptionsOf(columns, features),
+    ...sortOrderOptionsOf({ columns, features }),
     ...narrowOptionsOf(columns),
     ...(pin.length > 0 ? { pin } : {}),
-    hide: positionsOf(columns, (column) => column.hidden === true),
-    widthRanges: columns.flatMap((column, index) =>
+    hide: positionsOf({ columns, match: (column) => column.hidden === true }),
+    widthRanges: columns.flatMap((...[column, index]) =>
       column.width &&
       (column.width.min !== undefined || column.width.max !== undefined)
         ? [
@@ -997,22 +1128,26 @@ export const toTableOptions = (options: {
           ]
         : [],
     ),
-    wide: positionsOf(columns, (column) => column.width?.mode === "nowrap"),
-    editable: positionsOf(columns, (column) => column.editable === true).filter(
-      (index) => !arrayColumns.includes(index),
-    ),
+    wide: positionsOf({
+      columns,
+      match: (column) => column.width?.mode === "nowrap",
+    }),
+    editable: positionsOf({
+      columns,
+      match: (column) => column.editable === true,
+    }).filter((index) => !arrayColumns.includes(index)),
     pressable: true,
     addRow:
       spec.features?.add !== undefined && spec.features.add.enabled !== false,
     ...(arrayColumns.length > 0 ? { arrayColumns } : {}),
     rowClasses: rows.map((row) => row.className ?? ""),
-    cellClasses: rows.flatMap((row, rowIndex) =>
+    cellClasses: rows.flatMap((...[row, rowIndex]) =>
       Object.entries(row.cellClassNames ?? {}).flatMap(([key, className]) => {
         const column = keys.indexOf(key);
         return column < 0 ? [] : [{ row: rowIndex, column, className }];
       }),
     ),
-    lockedRows: rows.flatMap((row, index) =>
+    lockedRows: rows.flatMap((...[row, index]) =>
       row.editable === false ? [index] : [],
     ),
   };

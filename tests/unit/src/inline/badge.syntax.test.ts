@@ -7,7 +7,7 @@ test("test_build_badges", () => {
   // 準備
   const markdown = "`badge:v0.1.0` と `badge\\:v0.1.0`\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<span class="mdmark-badge">v0.1.0</span>');
   expect(html).toContain("<code>badge:v0.1.0</code>");
@@ -18,10 +18,12 @@ test("test_build_badges_when_empty", () => {
   // 準備
   const markdown = "`badge:` と `badge:  `\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-badge");
-  expect(matches(html, /<code>badge:\s*<\/code>/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /<code>badge:\s*<\/code>/g }),
+  ).toHaveLength(2);
 });
 
 /** バッジの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -32,7 +34,7 @@ test("test_build_badges_when_colored", () => {
   // 準備
   const markdown = "`badge:red:要確認` と `badge:v1:beta` と `badge:red:`\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<span class="mdmark-badge" data-color="red">要確認</span>',

@@ -40,11 +40,15 @@ functions:
     summary: 前回の `dist/` を削除してから、バージョンを決めて検査し、移行の手順を点検し、`dist/` を書き込んでサイズを検査し、プラグインをビルドし、終了コードを返却する
     side_effects: 最初に `dist/` を削除してからもう一度書き込み、`migrations/` の中の `marker-json.mjs` を持つフォルダの `legacy-marks.js`・`THIRD_PARTY_LICENSES.txt` を書き換える。失敗したとき（バージョンの書式の誤り・`version.ini` を読み込めない・esbuild の失敗・上限超過・対応ブラウザの下限に無い API）は `dist/` を残さず、標準エラーに理由を出す
     args:
-      - name: argv
+      - name: params
+        type: '{ argv?: string[]; options?: { root: string; maxBytes: number } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.argv
         type: string[]
         required: false
         description: コマンドの引数（`--version v{バージョン}` を持てる）
-      - name: options
+      - name: params.options
         type: '{ root: string; maxBytes: number }'
         required: false
         default: リポジトリの直下と `MAX_DIST_FILE_BYTES`
@@ -131,10 +135,14 @@ functions:
     scope: public
     summary: '`--develop` があれば、決めたバージョンに `git rev-parse --short=7 HEAD` の短縮 SHA を `+develop.{短縮 SHA}` で添える（HEAD を参照できなければ失敗）。バージョンは、`--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する'
     args:
-      - name: argv
+      - name: params
+        type: '{ argv: string[]; root: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.argv
         type: string[]
         description: コマンドの引数
-      - name: root
+      - name: params.root
         type: string
         description: '`version.ini` を配置したフォルダ'
     returns:
@@ -170,7 +178,7 @@ functions:
     kind: 関数
     scope: public
     is_async: true
-    summary: 'esbuild で配布物・書き出しの起動の処理・CLI・移行の手順の書き換えをまとめ、型定義とライセンスを書き込む'
+    summary: esbuild で配布物・書き出しの起動の処理・CLI・移行の手順の書き換えをまとめ、型定義とライセンスを書き込む
     description: |-
       esbuild で `src/index.ts` と `src/index.css` を、バージョンを埋めた `dist/index.js` と `dist/index.css` に、ビューとコメントと map の部品の `src/views/index.ts`・`src/comments/index.ts`・`src/map/index.ts` を `dist/view.js`・`dist/comments.js`・`dist/map.js` にまとめ、`emitDeclarations` で型定義を書き込む。
       続けて、書き出した HTML の起動の処理 `src/viewer/index.ts` と `src/viewer/viewer.css` を `dist/viewer.js` と `dist/viewer.css` に、CLI の `src/cli/main.ts` を `dist/cli.js` ににまとめ、`buildLegacyMarks`・`buildRetiredDiagrams` で移行の手順のスクリプトが読み込む書き換えの処理をまとめ、配布物と CLI にまとめた依存のライセンスを書き込む。
@@ -178,10 +186,14 @@ functions:
       続けて `metafile` を指定してまとめた依存のライセンスを記載する。
     side_effects: '`dist/` と、`migrations/` の中の出していないバージョンのフォルダのうち、`marker-json.mjs` を持つフォルダの `legacy-marks.js`・`retired-diagrams.mjs` か `retired-er.mjs` を持つフォルダの `retired-diagrams.js` と、それぞれの `THIRD_PARTY_LICENSES.txt` を書き換える'
     args:
-      - name: version
+      - name: params
+        type: '{ version: string; root: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.version
         type: string
         description: 埋めるバージョン
-      - name: root
+      - name: params.root
         type: string
         description: 作業ツリーの場所
     returns:
@@ -232,12 +244,16 @@ functions:
     is_async: true
     summary: '`src/render/legacy-marks.ts` を依存を含めて Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `marker-json.mjs` を持つ出していないバージョンのフォルダごとに `legacy-marks.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込む'
     description: '`entryPoints: ["src/render/legacy-marks.ts"]`・`bundle: true`・`minify: true`・`format: esm`・`platform: node`・`target: NODE_TARGET`・`plugins: [postcssStubPlugin]`・`define`・`metafile: true` で、フォルダごとに `outfile` を変えてまとめ、その `metafile` を `writeThirdPartyLicenses` に指定する。`src/render/legacy-marks.ts` か `migrations/` が無ければ何も書き込まない。書き込んだファイルは移行の手順と一緒に commit し、release で `migrations/next/` をバージョンのフォルダへ移すと一緒に移る。今の書き方を読み取る処理（`src/render/legacy-marks.ts`）を削除した後は書き込まず、commit 済みのファイルで、古いバージョンから上げる利用者に移行の手順が動く。配布物ではないため、配布ファイル 1 つの上限を検めない'
-    side_effects: '出していないバージョンの `migrations/{フォルダ}/legacy-marks.js` と `migrations/{フォルダ}/{LICENSES_FILE}` を書き換える'
+    side_effects: 出していないバージョンの `migrations/{フォルダ}/legacy-marks.js` と `migrations/{フォルダ}/{LICENSES_FILE}` を書き換える
     args:
-      - name: version
+      - name: params
+        type: '{ version: string; root: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.version
         type: string
         description: 埋めるバージョン
-      - name: root
+      - name: params.root
         type: string
         description: 作業ツリーの直下
     returns:
@@ -281,12 +297,16 @@ functions:
     is_async: true
     summary: '`src/map/convert.ts` の `convertRetiredDiagrams`・`convertRetiredEr` と、`src/cli/check.ts` の `loadExtensionDirectives`・`src/cli/config.ts` の `loadConfig` を、Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `retired-diagrams.mjs` か `retired-er.mjs` を持つ出していないバージョンのフォルダごとに `retired-diagrams.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込む'
     description: 'esbuild の `stdin`（4 つの関数を re-export する文字）・`bundle: true`・`minify: true`・`format: esm`・`platform: node`・`target: NODE_TARGET`・`plugins: [postcssStubPlugin]`・`define`・`metafile: true`・`external: ["esbuild", "yaml"]`（拡張をまとめる esbuild と YAML の読み取り・書き込みは、`npx` が入れた依存をそのまま import する）で、フォルダごとに `outfile` を変えてまとめ、その `metafile` を `writeThirdPartyLicenses` に指定する（同じフォルダが `marker-json.mjs` も持ち、`src/render/legacy-marks.ts` があるときだけ、`buildLegacyMarks` と同じまとめ方の `metafile` と合わせて書き込む）。`src/map/convert.ts` か `migrations/` が無ければ何も書き込まない。書き込んだファイルは移行の手順と一緒に commit する。配布物ではないため、配布ファイル 1 つの上限を検めない'
-    side_effects: '出していないバージョンの `migrations/{フォルダ}/retired-diagrams.js` と `migrations/{フォルダ}/{LICENSES_FILE}` を書き換える'
+    side_effects: 出していないバージョンの `migrations/{フォルダ}/retired-diagrams.js` と `migrations/{フォルダ}/{LICENSES_FILE}` を書き換える
     args:
-      - name: version
+      - name: params
+        type: '{ version: string; root: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.version
         type: string
         description: 埋めるバージョン
-      - name: root
+      - name: params.root
         type: string
         description: 作業ツリーの直下
     returns:
@@ -370,10 +390,14 @@ functions:
     scope: public
     summary: 出力ファイルのうち `UNSIZED_OUTPUTS` に無く上限を超えたものを返却する
     args:
-      - name: outputs
+      - name: params
+        type: '{ outputs: Record<string, number>; maxBytes: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.outputs
         type: Record<string, number>
         description: 出力ファイルのパスとバイト数
-      - name: maxBytes
+      - name: params.maxBytes
         type: number
         description: 1 ファイルの上限
     returns:
@@ -428,7 +452,6 @@ functions:
         condition: '`src/index.ts` が `export const x: number = "a"` を持つ'
         mock: なし
         expected: メッセージに `tsc` のエラーを含む例外
-
   - name: unreleasedMigrationFolders
     title: 出していないバージョンの移行の手順のフォルダを選ぶ
     container: scripts/build.ts

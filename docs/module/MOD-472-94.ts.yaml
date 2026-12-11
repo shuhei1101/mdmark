@@ -12,11 +12,15 @@ functions:
     summary: 記載したパスからクエリとフラグメントを削除し、Markdown のフォルダ、`assetsRoot` があればその後に `assetsRoot` を基準にした絶対パスを返却する。解決したパスがワークスペースのフォルダのどれの配下にも無い候補は除く。削除したクエリとフラグメントも返却する
     scope: public
     args:
-      - name: path
+      - name: params
+        type: '{ path: string; options: { docDir: string; assetsRoot?: string; workspaceDirs: string[] } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.path
         type: string
         required: true
         description: 記載したパス
-      - name: options
+      - name: params.options
         type: '{ docDir: string; assetsRoot?: string; workspaceDirs: string[] }'
         required: true
         description: Markdown のフォルダ・`assets.root` の絶対パス・ワークスペースのフォルダ

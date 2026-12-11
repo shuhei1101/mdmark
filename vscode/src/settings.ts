@@ -54,27 +54,47 @@ const COLOR_THEMES = [
 ] as const;
 
 /** 文字列の設定を読み込む。文字列でなければ既定 */
-function stringOf(value: unknown, fallback: string): string {
+const stringOf = ({
+  value,
+  fallback,
+}: {
+  value: unknown;
+  fallback: string;
+}): string => {
   return typeof value === "string" ? value : fallback;
-}
+};
 
 /** 真偽値の設定を読み込む。真偽値でなければ既定 */
-function booleanOf(value: unknown, fallback: boolean): boolean {
+const booleanOf = ({
+  value,
+  fallback,
+}: {
+  value: unknown;
+  fallback: boolean;
+}): boolean => {
   return typeof value === "boolean" ? value : fallback;
-}
+};
 
 /** `mdmark` の設定の値を読み込み、型が違う値と範囲の外の値を `SETTING_DEFAULTS` に戻して返却する。`get` は `mdmark.` を除いたキーの値を返却する */
-export function readSettings(get: (key: string) => unknown): PreviewSettings {
+export const readSettings = (
+  get: (key: string) => unknown,
+): PreviewSettings => {
   const delay = get("preview.updateDelayMs");
   const theme = get("preview.theme");
   const colorTheme = get("colorTheme");
   return {
-    version: stringOf(get("version"), SETTING_DEFAULTS.version),
-    configPath: stringOf(get("configPath"), SETTING_DEFAULTS.configPath),
-    liveUpdate: booleanOf(
-      get("preview.liveUpdate"),
-      SETTING_DEFAULTS.liveUpdate,
-    ),
+    version: stringOf({
+      value: get("version"),
+      fallback: SETTING_DEFAULTS.version,
+    }),
+    configPath: stringOf({
+      value: get("configPath"),
+      fallback: SETTING_DEFAULTS.configPath,
+    }),
+    liveUpdate: booleanOf({
+      value: get("preview.liveUpdate"),
+      fallback: SETTING_DEFAULTS.liveUpdate,
+    }),
     updateDelayMs:
       typeof delay === "number" &&
       Number.isInteger(delay) &&
@@ -82,18 +102,21 @@ export function readSettings(get: (key: string) => unknown): PreviewSettings {
       delay <= UPDATE_DELAY_RANGE.max
         ? delay
         : SETTING_DEFAULTS.updateDelayMs,
-    scrollPreviewWithEditor: booleanOf(
-      get("preview.scrollPreviewWithEditor"),
-      SETTING_DEFAULTS.scrollPreviewWithEditor,
-    ),
-    scrollEditorWithPreview: booleanOf(
-      get("preview.scrollEditorWithPreview"),
-      SETTING_DEFAULTS.scrollEditorWithPreview,
-    ),
+    scrollPreviewWithEditor: booleanOf({
+      value: get("preview.scrollPreviewWithEditor"),
+      fallback: SETTING_DEFAULTS.scrollPreviewWithEditor,
+    }),
+    scrollEditorWithPreview: booleanOf({
+      value: get("preview.scrollEditorWithPreview"),
+      fallback: SETTING_DEFAULTS.scrollEditorWithPreview,
+    }),
     theme: THEMES.find((name) => name === theme) ?? SETTING_DEFAULTS.theme,
-    outputDir: stringOf(get("export.outputDir"), SETTING_DEFAULTS.outputDir),
+    outputDir: stringOf({
+      value: get("export.outputDir"),
+      fallback: SETTING_DEFAULTS.outputDir,
+    }),
     colorTheme:
       COLOR_THEMES.find((name) => name === colorTheme) ??
       SETTING_DEFAULTS.colorTheme,
   };
-}
+};

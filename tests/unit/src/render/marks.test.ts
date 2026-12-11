@@ -2,6 +2,7 @@ import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
 import type { ResolvedConfig } from "../../../../src/config.ts";
 import type { RenderEnv } from "../../../../src/render/parser.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { createEnv } from "../../helpers/env.ts";
 import { stripSourceLine } from "../../helpers/source-line.ts";
 
@@ -24,15 +25,18 @@ const loadExtensions = () => import("../../../../src/extensions.ts");
 const loadRenderHelper = () => import("../../helpers/render.ts");
 
 /** マーカーを取得する規則を持つ解析器で Markdown を HTML にし、取得したマーカーを入れた環境と一緒に返却する */
-async function parse(
-  markdown: string,
-  libraries: ResolvedConfig["libraries"] = {},
-): Promise<{ html: string; env: RenderEnv }> {
+const parse = async ({
+  markdown,
+  libraries = {},
+}: {
+  markdown: string;
+  libraries?: ResolvedConfig["libraries"];
+}): Promise<{ html: string; env: RenderEnv }> => {
   const { createParser } = await loadParser();
   const env = createEnv({ libraries });
   const html = stripSourceLine(createParser().render(markdown, env));
   return { html, env };
-}
+};
 
 // 機能のマーカーの JSON のオブジェクトを記載した順に取得し、本文から取り除く（正常系）
 test("test_take_marks", async () => {
@@ -40,7 +44,7 @@ test("test_take_marks", async () => {
   const markdown =
     '<!-- features: {"a": true, "b": false} -->\n\n段落 <!-- features: {"c": true} --> の続き\n';
   // 実行
-  const { html, env } = await parse(markdown);
+  const { html, env } = await parse({ markdown });
   // 検証
   expect(env.featureOptions).toEqual([{ a: true, b: false }, { c: true }]);
   expect(html).not.toContain("<!--");
@@ -56,13 +60,13 @@ test("test_take_marks_when_library_mark", async () => {
     "test-lib": { url: "/fixtures/test-lib.js", figure: true },
   };
   // 実行
-  const { html, env } = await parse(markdown, libraries);
+  const { html, env } = await parse({ markdown, libraries });
   // 検証
   expect(html).toContain(
-    markOwn(
-      renderEmbed({ name: "test-lib", options: { items: ["a", "b"] } }),
-      env.nonce,
-    ),
+    markOwn({
+      html: renderEmbed({ name: "test-lib", options: { items: ["a", "b"] } }),
+      nonce: env.nonce,
+    }),
   );
 });
 
@@ -82,7 +86,7 @@ test("test_take_marks_when_legacy_embed", async () => {
   };
   try {
     // 実行
-    const { html } = await parse(markdown, libraries);
+    const { html } = await parse({ markdown, libraries });
     // 検証
     expect(html).not.toContain("mdmark-embed");
     const warnings = html.match(/mdmark-syntax-warning"/g) ?? [];
@@ -108,7 +112,7 @@ test("test_take_marks_when_unknown_mark", async () => {
     "",
   ].join("\n");
   // 実行
-  const { html, env } = await parse(markdown);
+  const { html, env } = await parse({ markdown });
   // 検証
   expect(html).not.toContain("unknown");
   expect(html).toContain("<!-- ただのコメント -->");
@@ -206,7 +210,7 @@ test("test_take_marks_when_invalid_options", async () => {
   const parser = new MarkdownIt({ html: true });
   parser.core.ruler.push("take_marks", takeMarks);
   // 実行
-  const rendered = renderDoc(markdown);
+  const rendered = renderDoc({ markdown });
   const tokens = parser.parse(markdown, createEnv());
   // 検証
   const shown = rendered.warnings.filter(
@@ -223,9 +227,9 @@ test("test_take_marks_when_invalid_options", async () => {
   const section = tokens.find(
     (token) =>
       token.type === "mdmark_mark" &&
-      (token.meta as { name?: string }).name === "section",
+      unchecked<{ name?: string }>(token.meta).name === "section",
   );
-  const meta = section?.meta as { options?: unknown } | undefined;
+  const meta = unchecked<{ options?: unknown } | undefined>(section?.meta);
   expect(meta?.options).toEqual({});
 });
 
@@ -244,16 +248,16 @@ test("test_take_marks_when_extension_mark", async () => {
   const markdown = '<!-- greet: {"target": "world", "lang": "ja"} -->\n';
   try {
     // 実行
-    const { html, env } = await parse(markdown);
+    const { html, env } = await parse({ markdown });
     // 検証
     expect(html).toContain(
-      markOwn(
-        renderEmbed({
+      markOwn({
+        html: renderEmbed({
           name: "greet",
           options: { target: "world", lang: "ja" },
         }),
-        env.nonce,
-      ),
+        nonce: env.nonce,
+      }),
     );
   } finally {
     resetExtensions();
@@ -303,7 +307,7 @@ test("test_take_marks_when_extension_range", async () => {
   ].join("\n");
   try {
     // 実行
-    const { html } = await parse(markdown);
+    const { html } = await parse({ markdown });
     // 検証
     expect(html).toContain('data-mdmark-slot="greet"');
     expect(html).not.toContain("段取り");
@@ -333,7 +337,7 @@ test("test_take_marks_when_unknown_range_with_json", async () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = await parse(markdown);
+  const { html } = await parse({ markdown });
   // 検証
   expect(html).not.toContain("消える");
   expect(html).not.toContain("language-json");
@@ -352,7 +356,7 @@ test("test_resolve_page_settings", async () => {
     "段落",
   ].join("\n");
   // 実行
-  const rendered = renderDoc(markdown);
+  const rendered = renderDoc({ markdown });
   // 検証
   expect(rendered.page).toEqual({ scheme: "dark" });
   expect(rendered.html).not.toContain("page:");
@@ -368,7 +372,7 @@ test("test_resolve_page_settings_when_not_at_top", async () => {
     "\n",
   );
   // 実行
-  const rendered = renderDoc(markdown);
+  const rendered = renderDoc({ markdown });
   // 検証
   expect(rendered.page).toEqual({});
   expect(rendered.warnings).toHaveLength(1);
@@ -384,7 +388,7 @@ test("test_resolve_page_settings_when_unknown", async () => {
     '<!-- page: {"scheme": "sepia", "size": "wide", "toc": {"mode": "fixed"}} -->';
   const markdown = [mark, "", "段落"].join("\n");
   // 実行
-  const rendered = renderDoc(markdown);
+  const rendered = renderDoc({ markdown });
   // 検証
   expect(rendered.page).toEqual({ toc: "fixed" });
   const shown = rendered.warnings.filter(

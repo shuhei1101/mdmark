@@ -34,7 +34,7 @@ data_models:
         type: boolean | undefined
         description: 編集できる列
       - name: render
-        type: '((value: MdmarkTableValue, row: MdmarkTableRow) => Node | string) | undefined'
+        type: '(({ value, row }: { value: MdmarkTableValue; row: MdmarkTableRow }) => Node | string) | undefined'
         description: セルの中身の描き方
       - name: hideMaxWidth
         type: number | undefined
@@ -550,11 +550,15 @@ function_types:
     usecase: 表をカスタム要素で描く
     summary: 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する。`dist/index.d.ts` から公開する
     args:
-      - name: key
+      - name: params
+        type: '{ key: string; values: Record<string, string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.key
         type: string
         required: true
         description: 入力した行のキー
-      - name: values
+      - name: params.values
         type: Record<string, string>
         required: true
         description: '`columns[].key` をキーにした入力欄の文字'

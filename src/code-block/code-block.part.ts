@@ -36,7 +36,12 @@ export type CodeLine = {
 };
 
 /** 行の開閉のボタンの HTML を返却する */
-export function renderCodeFoldToggle(options: {
+export const renderCodeFoldToggle = ({
+  expanded,
+  from,
+  to,
+  controls,
+}: {
   /** 開いているか */
   expanded: boolean;
   /** 畳む範囲の最初の行番号（1 から） */
@@ -45,33 +50,43 @@ export function renderCodeFoldToggle(options: {
   to: number;
   /** 畳む行の `id` を空白で並べたもの */
   controls: string;
-}): string {
-  const { expanded, from, to, controls } = options;
+}): string => {
   const icon = expanded ? "chevron-down" : "chevron-right";
   return `<button class="mdmark-code-fold" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml(controls)}" aria-label="${from} 行目から ${to} 行目" title="${from} 行目から ${to} 行目"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
-}
+};
 
 /** 畳んだ行の末尾に配置する `⋯` のボタンの HTML を返却する */
-export function renderCodeFoldMore(options: {
+export const renderCodeFoldMore = ({
+  from,
+  to,
+}: {
   /** 畳んだ範囲の最初の行番号（1 から） */
   from: number;
   /** 畳んだ範囲の最後の行番号（1 から） */
   to: number;
-}): string {
-  const { from, to } = options;
+}): string => {
   return `<button class="mdmark-code-fold-more" type="button" aria-label="${from} 行目から ${to} 行目を展開">⋯</button>`;
-}
+};
 
 /** 行の `id`（開閉のボタンの `aria-controls` が指す） */
-export function codeLineId(base: string, index: number): string {
+export const codeLineId = ({
+  base,
+  index,
+}: {
+  base: string;
+  index: number;
+}): string => {
   return `${base}-line-${index + 1}`;
-}
+};
 
 /** 行の印の属性（行番号・差分の種類・字下げ・畳む行の数・畳んだか） */
-function lineMarkAttributes(
-  line: CodeLine,
-  number: number | undefined,
-): string {
+const lineMarkAttributes = ({
+  line,
+  number,
+}: {
+  line: CodeLine;
+  number: number | undefined;
+}): string => {
   return [
     number === undefined ? "" : ` data-line="${number}"`,
     line.kind === undefined ? "" : ` data-kind="${line.kind}"`,
@@ -79,22 +94,25 @@ function lineMarkAttributes(
     line.foldLines === undefined ? "" : ` data-fold-lines="${line.foldLines}"`,
     line.folded ? ' data-folded="true"' : "",
   ].join("");
-}
+};
 
 /** 行を `mdmark-code-line` にする。`data-line` は行番号を出すときだけ、`data-kind` は種類を持つ行だけ、`data-indent`・`data-fold-lines`・`data-folded` は持つ行だけ付ける。`fold` を指定すると開閉のボタンと `⋯` を配置する */
-function renderLine(options: {
+const renderLine = ({
+  line,
+  number,
+  fold,
+}: {
   line: CodeLine;
   number: number | undefined;
   fold?: { id: string; hidden: boolean; toggle: string; more: string };
-}): string {
-  const { line, number, fold } = options;
+}): string => {
   const attributes = [
     fold ? ` id="${escapeHtml(fold.id)}"` : "",
-    lineMarkAttributes(line, number),
+    lineMarkAttributes({ line, number }),
     fold?.hidden ? " hidden" : "",
   ].join("");
   return `<span class="mdmark-code-line"${attributes}>${fold?.toggle ?? ""}<span class="mdmark-code-text">${escapeHtml(line.text)}</span>${fold?.more ?? ""}</span>`;
-}
+};
 
 /** コピーのボタンの状態 */
 export type CodeCopyState = "idle" | "copied" | "failed";
@@ -107,43 +125,51 @@ const COPY_LABELS = {
 } as const;
 
 /** コードブロックの帯の右端に配置する、文言を画面に出さないアイコンだけのコピーのボタン（状態の文言を `aria-label` と `title` に持つ）とスクリーンリーダー向けの要素を返却する。`copied`・`failed` のときはスクリーンリーダー向けの要素に `コードを{文言}` を入れる */
-export function renderCodeCopy(options: { state: CodeCopyState }): string {
-  const { state } = options;
+export const renderCodeCopy = ({ state }: { state: CodeCopyState }): string => {
   const { text, icon } = COPY_LABELS[state];
   const status = state === "idle" ? "" : `コードを${text}`;
   return `<span class="mdmark-code-meta"><button class="mdmark-code-copy" type="button" data-state="${state}" aria-label="${text}" title="${text}">${iconSvg(icon)}</button><span class="mdmark-visually-hidden mdmark-code-status" role="status">${status}</span></span>`;
-}
+};
 
 /** コードブロックとファイルツリーの帯のコピーのボタンの前に配置する、アイコンだけの折り返しのトグルボタン。名前は押した状態でも変えない */
-export function renderCodeWrapToggle(options: { pressed: boolean }): string {
-  return `<button class="mdmark-code-wrap-toggle" type="button" aria-pressed="${options.pressed}" aria-label="${WRAP_TOGGLE_LABEL}" title="${WRAP_TOGGLE_LABEL}">${iconSvg("wrap-text")}</button>`;
-}
+export const renderCodeWrapToggle = ({
+  pressed,
+}: {
+  pressed: boolean;
+}): string => {
+  return `<button class="mdmark-code-wrap-toggle" type="button" aria-pressed="${pressed}" aria-label="${WRAP_TOGGLE_LABEL}" title="${WRAP_TOGGLE_LABEL}">${iconSvg("wrap-text")}</button>`;
+};
 
 /** 折り返しのボタンの名前とツールチップ */
 const WRAP_TOGGLE_LABEL = "画面の端で折り返す";
 
 /** 言語 markdown のコードブロックの帯のコピーのボタンの左に配置する、描いた結果と元の Markdown を切り替える Raw のボタン。押した状態は元の Markdown を出している状態 */
-export function renderCodeRaw(options: { pressed: boolean }): string {
-  return `<button class="mdmark-code-raw" type="button" aria-pressed="${options.pressed}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">（元の Markdown を表示）</span></button>`;
-}
+export const renderCodeRaw = ({ pressed }: { pressed: boolean }): string => {
+  return `<button class="mdmark-code-raw" type="button" aria-pressed="${pressed}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">（元の Markdown を表示）</span></button>`;
+};
 
 /** スクリーンリーダー向けの名前: タイトルがあればタイトル、無ければファイル名、無ければ言語、どれも無ければ `コード` */
-function labelOf(options: {
+const labelOf = ({
+  title,
+  fileName,
+  language,
+}: {
   title: string;
   fileName: string;
   language: string;
-}): string {
-  const { title, fileName, language } = options;
+}): string => {
   const name = title || fileName || language;
   return name ? `コード: ${name}` : "コード";
-}
+};
 
 /** 帯の左端の言語のラベル。言語が無ければ空 */
-function renderLanguageLabel(options: {
+const renderLanguageLabel = ({
+  language,
+  fileName,
+}: {
   language: string;
   fileName: string;
-}): string {
-  const { language, fileName } = options;
+}): string => {
   if (!language) {
     return "";
   }
@@ -151,25 +177,29 @@ function renderLanguageLabel(options: {
     ? `<span class="mdmark-code-file">${escapeHtml(fileName)}</span>`
     : "";
   return `<span class="mdmark-code-lang"><span class="mdmark-code-lang-name" aria-hidden="true">${escapeHtml(language)}</span>${file}</span>`;
-}
+};
 
 /** 差分の種類・字下げ・畳む行の数の印を持つ行か（印を持つ行があれば行に分ける） */
-function isMarkedLine(line: CodeLine): boolean {
+const isMarkedLine = (line: CodeLine): boolean => {
   return (
     line.kind !== undefined ||
     Boolean(line.indent) ||
     line.foldLines !== undefined
   );
-}
+};
 
 /** 行に分けたときの `pre` の class（行番号・差分の記号・強調・開閉のボタンの列・折り返し） */
-function lineClasses(options: {
+const lineClasses = ({
+  lines,
+  lineNumbers,
+  wrap,
+  foldButtons,
+}: {
   lines: CodeLine[];
   lineNumbers: boolean;
   wrap: boolean;
   foldButtons: boolean | undefined;
-}): string[] {
-  const { lines, lineNumbers, wrap, foldButtons } = options;
+}): string[] => {
   const has = (test: (line: CodeLine) => boolean): boolean => lines.some(test);
   return [
     "mdmark-code-lines",
@@ -184,16 +214,20 @@ function lineClasses(options: {
       : []),
     ...(wrap ? ["mdmark-code-wrap"] : []),
   ];
-}
+};
 
 /** `code` の属性（言語の class・色分けの言語・行番号の桁数） */
-function codeAttributesOf(options: {
+const codeAttributesOf = ({
+  language,
+  syntax,
+  lineNumbers,
+  lastNumber,
+}: {
   language: string;
   syntax: string | undefined;
   lineNumbers: boolean;
   lastNumber: number;
-}): string {
-  const { language, syntax, lineNumbers, lastNumber } = options;
+}): string => {
   return [
     language ? `class="language-${escapeHtml(language)}"` : "",
     syntax ? `${SYNTAX_ATTRIBUTE}="${escapeHtml(syntax)}"` : "",
@@ -204,21 +238,25 @@ function codeAttributesOf(options: {
     .filter(Boolean)
     .map((attribute) => ` ${attribute}`)
     .join("");
-}
+};
 
 /** 開閉のボタンを配置するときの、行の `id`・隠すか・ボタン・`⋯` */
-function foldOf(
-  line: CodeLine,
-  index: number,
-  hidden: Set<number>,
-): { id: string; hidden: boolean; toggle: string; more: string } {
+const foldOf = ({
+  line,
+  index,
+  hidden,
+}: {
+  line: CodeLine;
+  index: number;
+  hidden: Set<number>;
+}): { id: string; hidden: boolean; toggle: string; more: string } => {
   const count = line.foldLines ?? 0;
   const range = { from: index + 2, to: index + 1 + count };
-  const controls = Array.from({ length: count }, (_, offset) =>
-    codeLineId("mdmark-code", index + 1 + offset),
+  const controls = Array.from({ length: count }, (...[_, offset]) =>
+    codeLineId({ base: "mdmark-code", index: index + 1 + offset }),
   ).join(" ");
   return {
-    id: codeLineId("mdmark-code", index),
+    id: codeLineId({ base: "mdmark-code", index }),
     hidden: hidden.has(index),
     toggle:
       count > 0
@@ -226,17 +264,22 @@ function foldOf(
         : "",
     more: count > 0 && line.folded ? renderCodeFoldMore(range) : "",
   };
-}
+};
 
 /** `code` の中身。行に分けるときは行ごとの要素、分けないときはコードの文字 */
-function codeBody(options: {
+const codeBody = ({
+  lines,
+  split,
+  lineNumbers,
+  lineStart,
+  foldButtons,
+}: {
   lines: CodeLine[];
   split: boolean;
   lineNumbers: boolean;
   lineStart: number;
   foldButtons: boolean | undefined;
-}): string {
-  const { lines, split, lineNumbers, lineStart, foldButtons } = options;
+}): string => {
   if (!split) {
     return (
       escapeHtml(lines.map((line) => line.text).join("\n")) +
@@ -250,25 +293,30 @@ function codeBody(options: {
       })
     : new Set<number>();
   return lines
-    .map((line, index) =>
+    .map((...[line, index]) =>
       renderLine({
         line,
         number: lineNumbers ? lineStart + index : undefined,
-        fold: foldButtons ? foldOf(line, index, hidden) : undefined,
+        fold: foldButtons ? foldOf({ line, index, hidden }) : undefined,
       }),
     )
     .join("\n");
-}
+};
 
 /** 部品『コードブロック』の帯の中身（言語のラベル・ファイル名・タイトル・コピーのボタン）の HTML を返却する。言語が空ならラベルを出さず、`copyState` を省くとコピーのボタンを出さない。コードブロックと部品『ファイルツリー』が共通で使用する */
-export function renderCodeBar(options: {
+export const renderCodeBar = ({
+  language,
+  fileName,
+  title,
+  copyState,
+  raw,
+}: {
   language: string;
   fileName: string;
   title: string;
   copyState: CodeCopyState | undefined;
   raw: { pressed: boolean } | undefined;
-}): string {
-  const { language, fileName, title, copyState, raw } = options;
+}): string => {
   const meta =
     copyState === undefined
       ? ""
@@ -281,10 +329,18 @@ export function renderCodeBar(options: {
     (title ? escapeHtml(title) : "") +
     meta
   );
-}
+};
 
 /** `pre` を帯で包む。タイトルがあれば `figure` の `figcaption` を帯にする */
-function wrapWithBar(options: {
+const wrapWithBar = ({
+  language,
+  fileName,
+  title,
+  copyState,
+  attributes,
+  preview,
+  pre: preOption,
+}: {
   pre: string;
   language: string;
   fileName: string;
@@ -292,13 +348,12 @@ function wrapWithBar(options: {
   copyState: CodeCopyState | undefined;
   attributes: string;
   preview: CodePreview | undefined;
-}): string {
-  const { language, fileName, title, copyState, attributes, preview } = options;
+}): string => {
   const raw = preview?.view === "raw";
   const pre =
     preview?.view === "rendered"
-      ? options.pre.replace(/^<pre/, "<pre hidden")
-      : options.pre;
+      ? preOption.replace(/^<pre/, "<pre hidden")
+      : preOption;
   const barContent = renderCodeBar({
     language,
     fileName,
@@ -313,13 +368,24 @@ function wrapWithBar(options: {
     return `<figure class="mdmark-code"${attributes}><figcaption class="mdmark-code-title mdmark-code-bar">${barContent}</figcaption>${pre}${previewHtml}</figure>`;
   }
   return `<div class="mdmark-code"${attributes}><div class="mdmark-code-bar">${barContent}</div>${pre}${previewHtml}</div>`;
-}
+};
 
 /** Storybook が指定する、Raw のボタンと描いた結果の外観 */
 type CodePreview = { view: "rendered" | "raw"; html: string };
 
 /** コードブロックの `pre` の HTML を返却する */
-function renderPre(options: {
+const renderPre = ({
+  language,
+  fileName,
+  title,
+  lineNumbers,
+  lines,
+  syntax,
+  foldButtons,
+  wrap: wrapOption,
+  lineStart: lineStartOption,
+  foldColumnHovered,
+}: {
   language: string;
   fileName: string;
   title: string;
@@ -330,11 +396,9 @@ function renderPre(options: {
   syntax?: string | undefined;
   foldButtons?: boolean | undefined;
   foldColumnHovered?: boolean | undefined;
-}): string {
-  const { language, fileName, title, lineNumbers, lines, syntax } = options;
-  const { foldButtons } = options;
-  const wrap = options.wrap === true;
-  const lineStart = options.lineStart ?? 1;
+}): string => {
+  const wrap = wrapOption === true;
+  const lineStart = lineStartOption ?? 1;
   const split = lineNumbers || wrap || lines.some(isMarkedLine);
   const classes = split
     ? lineClasses({ lines, lineNumbers, wrap, foldButtons })
@@ -348,13 +412,30 @@ function renderPre(options: {
     lastNumber: lineStart + lines.length - 1,
   });
   const body = codeBody({ lines, split, lineNumbers, lineStart, foldButtons });
-  const hoverAttribute =
-    options.foldColumnHovered === true ? " data-fold-hover" : "";
+  const hoverAttribute = foldColumnHovered === true ? " data-fold-hover" : "";
   return `<pre${preClass}${hoverAttribute} tabindex="0" aria-label="${label}"><code${codeAttributes}>${body}</code></pre>`;
-}
+};
 
 /** コードブロックの HTML を返却する。行番号か行の種類を持つときは行ごとの `mdmark-code-line` に分ける。`bar` が `true`（既定）のときは、言語のラベル・タイトル・コピーのボタンを持つ帯を `pre` の前に配置して包み、`false` のときは `pre` だけを返却する */
-export function renderCodeBlock(options: {
+export const renderCodeBlock = ({
+  language,
+  fileName = "",
+  title,
+  lineNumbers,
+  lineStart,
+  wrap,
+  lines,
+  syntax,
+  mermaid,
+  bar = true,
+  copyState,
+  foldButtons,
+  foldColumnHovered,
+  markdown: markdownOption,
+  raw,
+  preview,
+  previewHtml,
+}: {
   /** 情報文字列の言語（無ければ空） */
   language: string;
   /** 情報文字列のファイル名（無ければ省く） */
@@ -389,17 +470,25 @@ export function renderCodeBlock(options: {
   preview?: "rendered" | "raw" | undefined;
   /** 描いた結果の中身の HTML（`preview` を指定したときに使用する） */
   previewHtml?: string | undefined;
-}): string {
-  const { language, title } = options;
-  const { fileName = "", bar = true, copyState } = options;
-  const mermaidAttribute =
-    options.mermaid === true ? ` ${MERMAID_ATTRIBUTE}` : "";
-  const pre = renderPre({ ...options, fileName });
+}): string => {
+  const mermaidAttribute = mermaid === true ? ` ${MERMAID_ATTRIBUTE}` : "";
+  const pre = renderPre({
+    language,
+    fileName,
+    title,
+    lineNumbers,
+    lineStart,
+    wrap,
+    lines,
+    syntax,
+    foldButtons,
+    foldColumnHovered,
+  });
   if (!bar) {
     return `<pre${mermaidAttribute}${pre.slice("<pre".length)}`;
   }
-  const markdown = options.markdown === true;
-  const attributes = `${mermaidAttribute}${markdown ? ` ${MARKDOWN_ATTRIBUTE}` : ""}${markdown && options.raw === true ? ` ${RAW_ATTRIBUTE}` : ""}`;
+  const markdown = markdownOption === true;
+  const attributes = `${mermaidAttribute}${markdown ? ` ${MARKDOWN_ATTRIBUTE}` : ""}${markdown && raw === true ? ` ${RAW_ATTRIBUTE}` : ""}`;
   return wrapWithBar({
     pre,
     language,
@@ -408,8 +497,8 @@ export function renderCodeBlock(options: {
     copyState,
     attributes,
     preview:
-      options.preview === undefined
+      preview === undefined
         ? undefined
-        : { view: options.preview, html: options.previewHtml ?? "" },
+        : { view: preview, html: previewHtml ?? "" },
   });
-}
+};

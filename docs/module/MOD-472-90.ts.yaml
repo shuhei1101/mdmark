@@ -7,7 +7,7 @@ classes:
     container: vscode/src/preview/panel.ts
     usecase: 共通
     summary: 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ
-    kind: クラス
+    kind: インタフェース
     properties:
       - name: webviewPanel
         type: WebviewPanel
@@ -117,7 +117,7 @@ classes:
           - MOD-472-22#functions[decideVersion]
           - MOD-472-22#functions[fetchLatestVersion]
           - MOD-472-103#functions[readSettings]
-          - 'MOD-472-92#functions[buildPreviewHtml]'
+          - MOD-472-92#functions[buildPreviewHtml]
           - MOD-472-106#functions[bundleExtensions]
         refs:
           - IF-472-22#
@@ -130,7 +130,7 @@ classes:
         is_async: true
         returns:
           type: Promise<boolean>
-          description: '読み込めない設定ファイルが無いとき true、あるとき・開けないときは false'
+          description: 読み込めない設定ファイルが無いとき true、あるとき・開けないときは false
         callees:
           - MOD-472-104#functions[loadConfig]
           - MOD-472-104#functions[resolveLibraries]
@@ -203,10 +203,10 @@ classes:
                - `[warn]` 配布物を読み込めない（`reason`・バージョン・`index.js` の URL）。`reason` が `diffUnsupported` のときは `[warn]` 差分の色分けに対応しないバージョン（バージョン）
              - `rendered` の場合、`syncEditorOnRendered` が `true` で `uri` が描く Markdown の URI と同じなら `false` に戻し、`mdmark.preview.scrollPreviewWithEditor` が `true` でその Markdown のエディタが見えていれば、`visibleRanges[0].start.line` を `scrollToLine` で送信する。それ以外は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
         callees:
-          - 'MOD-472-91#classes[EditorScrollGuard]'
-          - 'MOD-472-88#functions[resolveLink]'
+          - MOD-472-91#classes[EditorScrollGuard]
+          - MOD-472-88#functions[resolveLink]
           - MOD-472-105#functions[openConfigFile]
-          - 'MOD-472-94#functions[assetCandidates]'
+          - MOD-472-94#functions[assetCandidates]
         refs:
           - IF-472-19#
           - IF-472-17#constraints[プレビューから合わせる]
@@ -226,7 +226,7 @@ classes:
           type: void
           description: '-'
         callees:
-          - 'MOD-472-91#classes[EditorScrollGuard]'
+          - MOD-472-91#classes[EditorScrollGuard]
         refs:
           - IF-472-17#constraints[エディタから合わせる]
       - name: inspect
@@ -235,11 +235,15 @@ classes:
         summary: 新規の `id` で `inspect` を送信し、`inspected` を受けたら解決する（テストのときだけ呼ばれる）
         is_async: true
         args:
-          - name: selector
+          - name: params
+            type: '{ selector: string; play?: boolean }'
+            required: true
+            description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+          - name: params.selector
             type: string
             required: true
             description: CSS セレクタ
-          - name: play
+          - name: params.play
             type: boolean
             required: false
             default: 'false'
@@ -326,9 +330,34 @@ classes:
           description: '-'
         refs:
           - IF-900-1#constraints[Webview とのメッセージ]
+    description: '`type` で定義し、`createPreviewPanel` が作る。プロパティは関数の中に閉じた状態で、外から読み込まない'
+    implementations:
+      - target: '#functions[createPreviewPanel]'
+        notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
 lead: '1 つのパネルの HTML・メッセージ・再描画の待ちを受け持ち、プレビューのパネルの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
   - name: action:描画
+functions:
+  - name: createPreviewPanel
+    title: プレビューのパネルを作る
+    kind: 関数
+    container: vscode/src/preview/panel.ts
+    usecase: 共通
+    summary: Webview のパネル・描く文書・依存を受け、`PreviewPanel` のメソッドを持つオブジェクトを返却する。`PreviewPanel` のプロパティはこの関数の中の変数に持ち、メッセージの受信とパネルの破棄の処理を登録する
+    scope: public
+    args:
+      - name: options
+        type: '{ webviewPanel: WebviewPanel; document: TextDocument; original?: TextDocument; deps: ExtensionDeps; zoom: () => number; onWatchedChange?: () => void }'
+        required: true
+        description: Webview のパネル・描く文書・（差分のとき）変更前の文書・拡張機能の依存・今の倍率を返却する関数・見張るファイルが変わったときに呼ぶ関数
+    returns:
+      type: PreviewPanel
+      description: プレビューのパネル
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createPreviewPanel` | create・PreviewPanel・クロージャ | 同じ処理を持つクラス `PreviewPanel` を関数に置き換える。ほかに `PreviewPanel` を作る関数は無い。作り方は `createDocumentView`（`vscode/src/webview/features/preview/panel/document-view.ts`）に合わせる | 新規作成する |

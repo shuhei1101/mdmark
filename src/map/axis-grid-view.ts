@@ -2,8 +2,10 @@ import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { mermaidKindName } from "../mermaid-source.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
+  AXIS_GRID_KIND_NAMES,
   type AxisGrid,
   type AxisGridItem,
   type AxisGridKind,
@@ -49,7 +51,13 @@ const PLAYBACK_UNITS: Partial<Record<AxisGridKind, MapBandUnit>> = {
 };
 
 /** 補足とマーカーの引数のキーを、項目か section の `stateKey` にする（同じ文字の 2 つ以上・ブランチ・無いキーは undefined） */
-const stateKeyOf = (grid: AxisGrid, key: string): string | undefined => {
+const stateKeyOf = ({
+  grid,
+  key,
+}: {
+  grid: AxisGrid;
+  key: string;
+}): string | undefined => {
   const found = axisGridItemOf({ grid, key });
   if (found.kind === "item") return found.item.stateKey;
   if (found.kind === "section") return found.section.stateKey;
@@ -57,13 +65,16 @@ const stateKeyOf = (grid: AxisGrid, key: string): string | undefined => {
 };
 
 /** キーごとの値を、`stateKey` ごとの値にする（適用しないキーは捨てる） */
-const byStateKey = <T>(
-  grid: AxisGrid,
-  values: Record<string, T>,
-): Record<string, T> =>
+const byStateKey = <T>({
+  grid,
+  values,
+}: {
+  grid: AxisGrid;
+  values: Record<string, T>;
+}): Record<string, T> =>
   Object.fromEntries(
     Object.entries(values).flatMap(([key, value]) => {
-      const stateKey = stateKeyOf(grid, key);
+      const stateKey = stateKeyOf({ grid, key });
       return stateKey === undefined ? [] : [[stateKey, value]];
     }),
   );
@@ -92,8 +103,14 @@ const noteSuffix = (item: AxisGridItem): string => {
 };
 
 /** 項目の説明（説明を持つ項目だけ。種類ごとの値を後ろに足す） */
-const notesOf = (grid: AxisGrid, data: MapData): Record<string, string> => {
-  const texts = noteTexts(byStateKey(grid, data.notes));
+const notesOf = ({
+  grid,
+  data,
+}: {
+  grid: AxisGrid;
+  data: MapData;
+}): Record<string, string> => {
+  const texts = noteTexts(byStateKey({ grid, values: data.notes }));
   return Object.fromEntries(
     Object.entries(texts).map(([key, text]) => {
       const item = grid.items.find((entry) => entry.stateKey === key);
@@ -104,8 +121,8 @@ const notesOf = (grid: AxisGrid, data: MapData): Record<string, string> => {
 };
 
 /** 補足の `layout` のうち、適用する色と閉じた状態 */
-const layoutOf = (grid: AxisGrid, data: MapData) => {
-  const layout = byStateKey(grid, data.layout);
+const layoutOf = ({ grid, data }: { grid: AxisGrid; data: MapData }) => {
+  const layout = byStateKey({ grid, values: data.layout });
   const colors = Object.fromEntries(
     Object.entries(layout).flatMap(([key, entry]) =>
       entry.color === undefined ? [] : [[key, entry.color]],
@@ -121,9 +138,11 @@ const layoutOf = (grid: AxisGrid, data: MapData) => {
 const selectionOf = (state: MapState): AxisGridSelection | undefined => {
   const [first] = state.selected;
   const match = /^(item|branch|actor):(.*)$/s.exec(first ?? "");
-  if (!match) return undefined;
+  const kind = match?.[1];
+  if (!match || !(kind === "item" || kind === "branch" || kind === "actor"))
+    return undefined;
   return {
-    kind: match[1] as AxisGridSelection["kind"],
+    kind,
     key: match[2] ?? "",
   };
 };
@@ -152,7 +171,7 @@ const knownIds = (grid: AxisGrid): Set<string> =>
 /** 再生の手順の並び（ガントチャートは開始日の順、ほかは記載順） */
 const playbackItems = (grid: AxisGrid): AxisGridItem[] => {
   if (grid.kind === "gantt")
-    return [...grid.items].sort((a, b) => {
+    return [...grid.items].sort((...[a, b]) => {
       const start = (item: AxisGridItem) =>
         item.detail.kind === "gantt" ? item.detail.start : "";
       return start(a).localeCompare(start(b)) || a.order - b.order;
@@ -163,10 +182,13 @@ const playbackItems = (grid: AxisGrid): AxisGridItem[] => {
 };
 
 /** 再生の手順 1 つのタイトルと説明の文 */
-const playbackStep = (
-  grid: AxisGrid,
-  item: AxisGridItem,
-): { title: string; text: string } => {
+const playbackStep = ({
+  grid,
+  item,
+}: {
+  grid: AxisGrid;
+  item: AxisGridItem;
+}): { title: string; text: string } => {
   const detail = item.detail;
   if (detail.kind === "gitGraph")
     return { title: `${detail.branch} · ${item.key}`, text: item.label };
@@ -185,11 +207,15 @@ const playbackStep = (
 };
 
 /** 補足の `walkthroughs` があれば案内の手順、無ければ時系列の図の再生の手順 */
-const bandStepsOf = (
-  grid: AxisGrid,
-  data: MapData,
-  notes: Record<string, string>,
-): { mode: "walkthrough" | "playback"; steps: BandStep[] } => {
+const bandStepsOf = ({
+  grid,
+  data,
+  notes,
+}: {
+  grid: AxisGrid;
+  data: MapData;
+  notes: Record<string, string>;
+}): { mode: "walkthrough" | "playback"; steps: BandStep[] } => {
   if (data.walkthroughs.length > 0)
     return {
       mode: "walkthrough",
@@ -197,12 +223,14 @@ const bandStepsOf = (
         title: step.title ?? "",
         text: step.text,
         nodes: step.nodes.flatMap((key) => {
-          const stateKey = stateKeyOf(grid, key);
+          const stateKey = stateKeyOf({ grid, key });
           return stateKey === undefined ? [] : [stateKey];
         }),
         wires: [],
         enter:
-          step.enter === undefined ? undefined : stateKeyOf(grid, step.enter),
+          step.enter === undefined
+            ? undefined
+            : stateKeyOf({ grid, key: step.enter }),
       })),
     };
   if (PLAYBACK_UNITS[grid.kind] === undefined)
@@ -210,7 +238,7 @@ const bandStepsOf = (
   return {
     mode: "playback",
     steps: playbackItems(grid).map((item) => {
-      const step = playbackStep(grid, item);
+      const step = playbackStep({ grid, item });
       const note = notes[item.stateKey];
       const text = [step.text, note]
         .filter((part) => part !== undefined && part !== "")
@@ -227,11 +255,15 @@ const bandStepsOf = (
 };
 
 /** 強調する項目のうち閉じた section の中の項目を、その section にする */
-const focusKeys = (
-  grid: AxisGrid,
-  state: MapState,
-  nodes: string[],
-): string[] =>
+const focusKeys = ({
+  grid,
+  state,
+  nodes,
+}: {
+  grid: AxisGrid;
+  state: MapState;
+  nodes: string[];
+}): string[] =>
   nodes.map((key) => {
     let section = grid.items.find((item) => item.stateKey === key)?.section;
     let target = key;
@@ -268,7 +300,7 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
 };
 
 /** ツールのボタン */
-const toolsOf = (grid: AxisGrid, state: MapState) => [
+const toolsOf = ({ grid, state }: { grid: AxisGrid; state: MapState }) => [
   ...(grid.sections.length === 0
     ? []
     : [
@@ -307,7 +339,13 @@ type ViewSource = {
 };
 
 /** 状態の配置 */
-const placeOf = (source: ViewSource, state: MapState): AxisGridLayout =>
+const placeOf = ({
+  source,
+  state,
+}: {
+  source: ViewSource;
+  state: MapState;
+}): AxisGridLayout =>
   layoutAxisGrid({
     grid: source.grid,
     entered: state.entered,
@@ -317,14 +355,17 @@ const placeOf = (source: ViewSource, state: MapState): AxisGridLayout =>
   });
 
 /** 部品の HTML */
-const renderOf = (
-  source: ViewSource,
+const renderOf = ({
+  source,
+  view,
+}: {
+  source: ViewSource;
   view: {
     state: MapState;
     layout: AxisGridLayout;
     focus: string[] | undefined;
-  },
-) =>
+  };
+}) =>
   renderMapAxisGrid({
     grid: source.grid,
     layout: view.layout,
@@ -343,11 +384,15 @@ const renderOf = (
   });
 
 /** ジャーニーの人の凡例を、図の枠の凡例の行に入れる */
-const fillLegend = (
-  figure: HTMLElement,
-  source: ViewSource,
-  state: MapState,
-): void => {
+const fillLegend = ({
+  figure,
+  source,
+  state,
+}: {
+  figure: HTMLElement;
+  source: ViewSource;
+  state: MapState;
+}): void => {
   const legend = figure.querySelector<HTMLElement>(".mdmark-diagram-legend");
   if (!legend || source.grid.kind !== "journey") return;
   legend.innerHTML = renderMapAxisGridLegend({
@@ -359,7 +404,8 @@ const fillLegend = (
 
 /** 範囲の図の番号・Mermaid・補足を読む */
 const readAxisGridRange = (range: HTMLElement) => {
-  const kind = (range.dataset.mapKind ?? "gantt") as AxisGridKind;
+  const named = range.dataset.mapKind;
+  const kind = oneOf(AXIS_GRID_KIND_NAMES)(named) ? named : "gantt";
   return {
     index: Number(range.dataset.map ?? "1"),
     // 範囲の外の図は front matter を除いた本文のため、範囲の `data-map-main-branch` を最初のブランチの名前にする
@@ -375,32 +421,42 @@ const readAxisGridRange = (range: HTMLElement) => {
 };
 
 /** 1 つ外の入れ子（無ければ全体） */
-const outerOf = (grid: AxisGrid, entered: string): string | undefined =>
+const outerOf = ({
+  grid,
+  entered,
+}: {
+  grid: AxisGrid;
+  entered: string;
+}): string | undefined =>
   grid.sections.find((section) => section.stateKey === entered)?.parent;
 
 /** `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を読み取って軸と格子の配置で描き、開閉・中へ入る・選択・案内と再生と、状態の保存・ツールチップ・拡大と縮小を付ける */
-export const attachMapAxisGrid = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapAxisGrid = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     today?: () => string;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapAxisGridHandle => {
+  };
+}): MapAxisGridHandle => {
   const { args } = options;
   const states = mapStatesOr(options.states);
   const { index, grid, data } = readAxisGridRange(range);
-  const layout = layoutOf(grid, data);
-  const notes = notesOf(grid, data);
+  const layout = layoutOf({ grid, data });
+  const notes = notesOf({ grid, data });
   const source: ViewSource = {
     grid,
     colors: layout.colors,
     notes,
     annotations: readMapAnnotations({
       range,
-      notes: byStateKey(grid, data.notes),
+      notes: byStateKey({ grid, values: data.notes }),
     }),
     frameId: `map-${index}`,
     terms: termsOf(range),
@@ -414,39 +470,44 @@ export const attachMapAxisGrid = (
       ids: knownIds(grid),
       urlState: config.map.url_state,
       focus:
-        args.focus === undefined ? undefined : stateKeyOf(grid, args.focus),
+        args.focus === undefined
+          ? undefined
+          : stateKeyOf({ grid, key: args.focus }),
       collapsed: layout.collapsed,
       states,
       location,
     }),
   };
   let focus: string[] | undefined;
-  let placed = placeOf(source, state);
-  const first = renderOf(source, { state, layout: placed, focus });
-  range.innerHTML = renderDiagramFrame(
-    {
+  let placed = placeOf({ source, state });
+  const first = renderOf({ source, view: { state, layout: placed, focus } });
+  range.innerHTML = renderDiagramFrame({
+    frame: {
       kind: "map",
       title: args.title ?? grid.title ?? mermaidKindName(grid.firstWord),
       legend: [],
       wide: true,
       exportable: true,
       fitMin: 1,
-      tools: toolsOf(grid, state),
+      tools: toolsOf({ grid, state }),
       id: source.frameId,
     },
-    {
+    body: {
       html: first.html,
       width: placed.width,
       height: placed.height,
       tips: first.tips,
     },
-  );
+  });
   linkAnnotationOwners(range);
   const figure = range.querySelector("figure") as HTMLElement;
-  const follower = createFollow(figure, prefersReducedMotion());
+  const follower = createFollow({
+    figure,
+    reducedMotion: prefersReducedMotion(),
+  });
   const stage = figure.querySelector(".mdmark-diagram-stage") as HTMLElement;
   const sizer = figure.querySelector(".mdmark-diagram-sizer") as HTMLElement;
-  fillLegend(figure, source, state);
+  fillLegend({ figure, source, state });
   const detachDiagrams = attachDiagrams({
     root: range,
     placement: config.tooltips.diagramPlacement,
@@ -454,21 +515,27 @@ export const attachMapAxisGrid = (
   });
   /** 今の状態で配置して描き直す */
   const draw = () => {
-    placed = placeOf(source, state);
-    const part = renderOf(source, {
-      state,
-      layout: placed,
-      focus: focus === undefined ? undefined : focusKeys(grid, state, focus),
+    placed = placeOf({ source, state });
+    const part = renderOf({
+      source,
+      view: {
+        state,
+        layout: placed,
+        focus:
+          focus === undefined
+            ? undefined
+            : focusKeys({ grid, state, nodes: focus }),
+      },
     });
     stage.innerHTML = part.html;
     for (const element of [stage, sizer]) {
       element.style.width = `${placed.width}px`;
       element.style.height = `${placed.height}px`;
     }
-    replaceTips(figure, part.tips);
+    replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);
-    fillLegend(figure, source, state);
-    for (const item of toolsOf(grid, state)) {
+    fillLegend({ figure, source, state });
+    for (const item of toolsOf({ grid, state })) {
       const button = figure.querySelector<HTMLButtonElement>(
         `[data-tool="${item.name}"]`,
       );
@@ -527,7 +594,7 @@ export const attachMapAxisGrid = (
   /** 1 つ外へ戻る */
   const escapeEntered = () => {
     if (state.entered !== undefined)
-      change({ ...state, entered: outerOf(grid, state.entered) });
+      change({ ...state, entered: outerOf({ grid, entered: state.entered }) });
   };
   /** Esc: 選んでいれば選択を解除し、選んでいなければ 1 つ外へ戻る */
   const escapeWithKey = () => {
@@ -615,7 +682,7 @@ export const attachMapAxisGrid = (
   figure.addEventListener("keydown", onKeyDown);
 
   let band: BandHandle | undefined;
-  const plan = bandStepsOf(grid, data, notes);
+  const plan = bandStepsOf({ grid, data, notes });
   if (plan.steps.length > 0) {
     /** 案内を始めたときの、中へ入っていた section */
     let before: string | undefined;
@@ -625,7 +692,7 @@ export const attachMapAxisGrid = (
       mode: plan.mode,
       unit: PLAYBACK_UNITS[grid.kind],
       steps: plan.steps,
-      onStep: (step) => {
+      onStep: ({ step }) => {
         follower.resume();
         follower.reveal(step.nodes);
       },

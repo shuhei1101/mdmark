@@ -3,7 +3,7 @@ visibility: internal
 title: "ビューを描く"
 entry:
   kind: operation
-  value: '`mountView(el, opts)`（配布物 `dist/index.js` の公開関数）'
+  value: '`mountView({ el, … })`（配布物 `dist/index.js` の公開関数）'
 flows:
   - name: 正常系
     summary: 列名と項目の値からボード表示を描き、表形式に切り替え、片付ける
@@ -22,7 +22,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, { columns, items, group })
+        P->>M: mountView({ el, columns, items, group })
         M->>M: 引数を確認し、部品のモジュールを読み込む
         M->>P: el の中にボード表示を描く
         M-->>P: { destroy }
@@ -57,7 +57,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, { columns, items, group, default, filter })
+        P->>M: mountView({ el, columns, items, group, default, filter })
         M->>P: 担当の列に絞り込みを持つ表形式のビュー
         P->>M: 担当の絞り込みで佐藤を選ぶ
         M->>P: 2 行の表
@@ -89,7 +89,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, { columns, items, group, icons })
+        P->>M: mountView({ el, columns, items, group, icons })
         M->>P: 列の見出しにアイコンを持つボード表示
       ```
 
@@ -103,7 +103,7 @@ flows:
     summary: 拡張の `draw` から `mountView` を呼び、マーカーの場所に描いて、`mount` の `destroy` で片付く
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。`registerExtension` で `tasks` のマーカーの拡張を登録する。拡張の `draw` は `value.definition` の `columns`・`items` を `mountView(slot, …)` に指定して待つ
+        description: '正常系と同じ。`registerExtension` で `tasks` のマーカーの拡張を登録する。拡張の `draw` は `value.definition` の `columns`・`items` を `mountView({ el: slot, … })` に指定して待つ'
       - name: 拡張のマーカーを持つ Markdown
         description: '`<!-- tasks -->` 〜 `<!-- /tasks -->` の範囲に、列名・絞り込む列・3 件の項目の値の `json` のコードブロックを配置した文書'
       - name: Mock
@@ -116,9 +116,9 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant X as 拡張のモジュール
-        P->>M: mount(el, { markdown })
-        M->>X: draw(slot, value)
-        X->>M: mountView(slot, { columns, items, filter })
+        P->>M: mount({ el, markdown })
+        M->>X: draw({ slot, value })
+        X->>M: mountView({ el: slot, columns, items, filter })
         M->>P: マーカーの場所にビューを描く
         P->>M: destroy()
         M->>P: マーカーの場所のビューも片付ける
@@ -146,7 +146,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, 誤った引数)
+        P->>M: mountView(誤った引数)
         M-->>P: TypeError
       ```
 
@@ -172,7 +172,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, { columns, items, group })
+        P->>M: mountView({ el, columns, items, group })
         M->>M: 部品のモジュールを読み込めない
         M->>P: el に通知ブロックを配置する
         M-->>P: reject
@@ -184,12 +184,12 @@ flows:
       - 戻り値の Promise が読み込みのエラーで reject する
     test: test_error_when_module_unavailable
   - name: 正常系（値ごとの並べ替えの順）
-    summary: '`opts.sortOrder` の列を、表形式のビューで番号の順に並べる'
+    summary: '`sortOrder` の列を、表形式のビューで番号の順に並べる'
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 項目の値
-        description: '正常系の列名と 5 件の項目。`opts.sortOrder` に `{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }`、`opts.default` に `table`'
+        description: '正常系の列名と 5 件の項目。`sortOrder` に `{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }`、`default` に `table`'
         notes: 状態は上から `未着手`・`進行中`・`未着手`・`完了`・`進行中`
       - name: Mock
         description: 正常系と同じ
@@ -200,7 +200,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountView(el, { columns, items, group, default, sortOrder })
+        P->>M: mountView({ el, columns, items, group, default, sortOrder })
         M->>P: 表形式のビュー
         P->>M: 状態の列の見出しを押す
         M->>P: 番号の降順に並べ替える
@@ -224,42 +224,42 @@ request:
     required: true
     location: argument
     description: 描く先の要素。中に class `mdmark` の要素を 1 つ配置して、その中に描く
-  - name: opts.columns
+  - name: columns
     type: string[]
     required: true
     location: argument
     description: 列名。表形式のビューの列の並びと、ボードの項目に出す値の並びになる
     constraints: 1 つ以上。空の文字列と重なりを持たない
     example: '["タイトル", "状態", "担当"]'
-  - name: opts.items
+  - name: items
     type: Record<string, string>[]
     required: true
     location: argument
     description: 項目の値。列名をキーにした文字列の値を持つ。並びは表の行の順
     constraints: 列名に無いキーは使用しない。列名のキーが無い値は空にする
-  - name: opts.group
+  - name: group
     type: string
     required: false
     default: なし（ボード表示を持たず、表形式のビューだけを描く）
     location: argument
     description: ボード表示で列に分ける列名。文書のマーカーの `board.group.column` に該当する
-    constraints: '`opts.columns` のどれか'
-  - name: opts.default
+    constraints: '`columns` のどれか'
+  - name: default
     type: '"board" | "table"'
     required: false
-    default: '`opts.group` があれば `"board"`、無ければ `"table"`'
+    default: '`group` があれば `"board"`、無ければ `"table"`'
     location: argument
     description: 描いた直後に出すビュー。文書のマーカーの `initial` に該当する
-    constraints: '`opts.group` が無いときは `"table"` だけ'
-  - name: opts.filter
+    constraints: '`group` が無いときは `"table"` だけ'
+  - name: filter
     type: Record<string, "select" | "text" | "date">
     required: false
     default: '`{}`（どの列にも絞り込みを付けない）'
     location: argument
     description: 表形式のビューで絞り込みを付ける列と種類。文書のマーカーの `columns.{列名}.filter` に該当する
-    constraints: キーは `opts.columns` のどれか
+    constraints: キーは `columns` のどれか
     example: '{ "担当": "select" }'
-  - name: opts.icons
+  - name: icons
     type: Record<string, string>
     required: false
     default: '`{}`（既定の対応だけを使用する）'
@@ -267,7 +267,7 @@ request:
     description: ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ね、同じ値は上書きする。文書のマーカーの `board.values.{値}.icon` に該当する
     constraints: アイコンの名前はインターフェース定義『文書を描く』の制約の「ボードの列の見出しのアイコン」の使用できるアイコンのどれか
     example: '{ "未着手": "inbox", "完了": "archive" }'
-  - name: opts.sortOrder
+  - name: sortOrder
     type: Record<string, Record<string, number>>
     required: false
     default: なし（どの列も値の並べ方は今のまま）
@@ -297,7 +297,7 @@ exceptions:
   - name: なし（正常終了）
     condition: ビューを描き、`{ destroy }` で解決する
   - name: TypeError
-    condition: '`el` が HTMLElement でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある、`opts.sortOrder` の列名が `opts.columns` に無いか、値がオブジェクトでないか整数でない番号を持つ'
+    condition: '`el` が HTMLElement でない、`columns` が空か文字列の配列でないか重なりを持つ、`items` が配列でないか要素がオブジェクトでない、`group`・`filter` の列名が `columns` に無い、`filter` の種類が `select`・`text`・`date` でない、`default` が `board`・`table` でないか `group` が無いのに `board`、`icons` に使用できないアイコンの名前がある、`sortOrder` の列名が `columns` に無いか、値がオブジェクトでないか整数でない番号を持つ'
     notes: 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める
   - name: なし（通知ブロック・読み込みの失敗）
     condition: ビューの部品のモジュールを読み込めない
@@ -314,7 +314,7 @@ constraints:
     constraint: ビューの部品のモジュールは、初めて `mountView` を呼んだときか、文書にビューのマーカーがあるときに 1 回だけ読み込む
     notes: モジュールは `dist/index.js` の隣の `dist/view.js`（モジュール構成『ビューとコメント』）。インターフェース定義『部品のモジュールを指定する』で指定したときは、その関数で読み込む
   - item: 拡張のモジュールからの呼び出し
-    constraint: 拡張の `draw(slot, value)` の中で `mountView(slot, …)` を呼んで待つと、マーカーの場所に描く。`mount` の `update`・`destroy` でマーカーの場所を片付けるとき、その中のビューの `destroy` も行う
+    constraint: '拡張の `draw({ slot, value })` の中で `mountView({ el: slot, … })` を呼んで待つと、マーカーの場所に描く。`mount` の `update`・`destroy` でマーカーの場所を片付けるとき、その中のビューの `destroy` も行う'
     notes: 拡張の構造はインターフェース定義『拡張を登録する』
   - item: 型の配布
     constraint: '`mountView`・`MdmarkViewOptions`・`MdmarkViewHandle` を `dist/index.d.ts` に書き出す'

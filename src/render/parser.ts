@@ -58,6 +58,7 @@ import {
   type CollectedWarning,
   collectWarningsRule,
 } from "../shared/syntax-warning.syntax.ts";
+import { envOf } from "../shared/tokens.syntax.ts";
 import { buildSteps } from "../steps/steps.syntax.ts";
 import { buildCsvTables } from "../table/csv.syntax.ts";
 import { attachRowDetails } from "../table/row-detail.syntax.ts";
@@ -154,10 +155,13 @@ const EXPLICIT_LINK_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|www\.|[^@]*@)/i;
 const TASK_MARKER_PATTERN = /^\[([ xX])\]\s+/;
 
 /** 項目の最初の段落の行内なら、項目の開始と行内のトークンを返却する */
-function taskItemAt(
-  tokens: Token[],
-  index: number,
-): { item: Token; inline: Token } | undefined {
+const taskItemAt = ({
+  tokens,
+  index,
+}: {
+  tokens: Token[];
+  index: number;
+}): { item: Token; inline: Token } | undefined => {
   const inline = tokens[index];
   const item = tokens[index - 2];
   if (
@@ -168,13 +172,16 @@ function taskItemAt(
     return undefined;
   }
   return { item, inline };
-}
+};
 
 /** 項目の頭の `[ ]`・`[x]` をチェックボックスに置き換える。頭が `[ ]`・`[x]` でなければ何もしない */
-function insertTaskCheckbox(
-  state: StateCore,
-  target: { item: Token; inline: Token },
-): void {
+const insertTaskCheckbox = ({
+  state,
+  target,
+}: {
+  state: StateCore;
+  target: { item: Token; inline: Token };
+}): void => {
   const { item, inline } = target;
   const marker = TASK_MARKER_PATTERN.exec(inline.content);
   const first = inline.children?.[0];
@@ -189,21 +196,21 @@ function insertTaskCheckbox(
       ? '<input type="checkbox" disabled> '
       : '<input type="checkbox" disabled checked> ';
   inline.children?.unshift(checkbox);
-}
+};
 
 /** タスクリストの項目の頭をチェックボックスにする */
-function taskList(state: StateCore): void {
+const taskList = (state: StateCore): void => {
   const tokens = state.tokens;
   for (let index = 2; index < tokens.length; index++) {
-    const target = taskItemAt(tokens, index);
+    const target = taskItemAt({ tokens, index });
     if (target) {
-      insertTaskCheckbox(state, target);
+      insertTaskCheckbox({ state, target });
     }
   }
-}
+};
 
 /** `www.` で始まらず、スキームもメールの `@` も持たない自動リンクを文字に戻す */
-function revertFuzzyLinks(state: StateCore): void {
+const revertFuzzyLinks = (state: StateCore): void => {
   for (const token of state.tokens) {
     const children = token.children;
     if (!children) {
@@ -224,7 +231,7 @@ function revertFuzzyLinks(state: StateCore): void {
       children.splice(index, 3, plain);
     }
   }
-}
+};
 
 /** 元の行番号を付けるブロックの開始のトークンの種類（`fence` は `renderer.rules.fence` が付ける） */
 const SOURCE_LINE_TYPES = new Set([
@@ -244,8 +251,8 @@ const SOURCE_LINE_TYPES = new Set([
 const OWN_START_TAG = /^<([a-zA-Z][a-zA-Z0-9-]*)(?= data-mdmark-own=")/;
 
 /** ブロックの開始のトークンに、Markdown で始まる行の番号（0 始まり）を `data-source-line` で付ける */
-export function markSourceLines(state: StateCore): void {
-  const nonce = (state.env as RenderEnv).nonce;
+export const markSourceLines = (state: StateCore): void => {
+  const nonce = envOf(state).nonce;
   for (const token of state.tokens) {
     if (!token.block || !token.map) {
       continue;
@@ -264,18 +271,24 @@ export function markSourceLines(state: StateCore): void {
       token.attrSet("data-source-line", String(line));
     }
   }
-}
+};
 
 /** 解析器の設定。マーカーを取得する `findMarks` も同じ設定で解析する */
 const PARSER_OPTIONS = { html: true, linkify: true };
 
 /** `s` の中の改行の数 */
-function countNewlines(s: string): number {
+const countNewlines = (s: string): number => {
   return s.split("\n").length - 1;
-}
+};
 
 /** 親の `inline` の開始行（0 から）。表のセルのように `map` が `null` のときは直前の `tr_open` の開始行 */
-function inlineStartLine(tokens: Token[], position: number): number {
+const inlineStartLine = ({
+  tokens,
+  position,
+}: {
+  tokens: Token[];
+  position: number;
+}): number => {
   for (let index = position; index >= 0; index--) {
     const token = tokens[index];
     if (token?.map && (index === position || token.type === "tr_open")) {
@@ -283,7 +296,7 @@ function inlineStartLine(tokens: Token[], position: number): number {
     }
   }
   return 0;
-}
+};
 
 /** 文書から取得したマーカー 1 つ（`findMarks` の結果） */
 export type FoundMark = {
@@ -300,62 +313,79 @@ export type FoundMark = {
 };
 
 /** マーカーの正規表現のマッチから、行を除くマーカーの値を作る */
-function foundOf(match: RegExpMatchArray): Omit<FoundMark, "line"> {
+const foundOf = (match: RegExpMatchArray): Omit<FoundMark, "line"> => {
   return {
     name: match[2] ?? "",
     raw: match[0],
     closing: match[1] === "/",
     args: match[3] ?? "",
   };
-}
+};
 
 /** Markdown の生の HTML のブロックと行内の HTML からマーカーの名前と行の番号（1 から）を、記載した順に返却する。閉じのマーカーも 1 つのマーカーとして返却する */
-export function findMarks(
+export const findMarks = (
   markdown: string,
-): Array<{ name: string; line: number }> {
+): Array<{ name: string; line: number }> => {
   return findMarkTexts(markdown).map(({ name, line }) => ({ name, line }));
-}
+};
 
 /** 生の HTML のブロックのマーカーを、ブロックの開始の行から数えた行と一緒に返却する */
-function htmlBlockMarks(token: Token, start: number): FoundMark[] {
+const htmlBlockMarks = ({
+  token,
+  start,
+}: {
+  token: Token;
+  start: number;
+}): FoundMark[] => {
   return [...token.content.matchAll(MARK_PATTERN)].map((match) => ({
     ...foundOf(match),
     line: start + countNewlines(token.content.slice(0, match.index)),
   }));
-}
+};
 
 /** 行内の HTML のマーカーを、マーカーより前の子が持つ改行の数を足した行と一緒に返却する */
-function inlineMarks(token: Token, startLine: number): FoundMark[] {
+const inlineMarks = ({
+  token,
+  startLine,
+}: {
+  token: Token;
+  startLine: number;
+}): FoundMark[] => {
   const found: FoundMark[] = [];
   let offset = startLine;
   for (const child of token.children ?? []) {
     if (child.type === "softbreak" || child.type === "hardbreak") {
       offset += 1;
     } else if (child.type === "html_inline") {
-      found.push(...htmlBlockMarks(child, offset));
+      found.push(...htmlBlockMarks({ token: child, start: offset }));
       offset += countNewlines(child.content);
     }
   }
   return found;
-}
+};
 
 /** `findMarks` と同じマーカーを、マーカーの文字と引数の文字と一緒に返却する */
-export function findMarkTexts(markdown: string): FoundMark[] {
+export const findMarkTexts = (markdown: string): FoundMark[] => {
   const tokens = new MarkdownIt(PARSER_OPTIONS).parse(markdown, {});
   const found: FoundMark[] = [];
   for (const [position, token] of tokens.entries()) {
     if (token.type === "html_block" && token.map) {
-      found.push(...htmlBlockMarks(token, token.map[0] + 1));
+      found.push(...htmlBlockMarks({ token, start: token.map[0] + 1 }));
     } else if (token.type === "inline") {
-      found.push(...inlineMarks(token, inlineStartLine(tokens, position) + 1));
+      found.push(
+        ...inlineMarks({
+          token,
+          startLine: inlineStartLine({ tokens, position }) + 1,
+        }),
+      );
     }
   }
   return found;
-}
+};
 
 /** コアルール: 本文のリンクの `id:` で始まるリンク先を、利用側の関数が返却した URL に置き換える（返却しなければそのままにし、`sanitize` が落とす） */
-function resolveIdLinks(state: StateCore): void {
-  const env = state.env as RenderEnv;
+const resolveIdLinks = (state: StateCore): void => {
+  const env = envOf(state);
   for (const token of state.tokens) {
     for (const child of token.children ?? []) {
       if (child.type !== "link_open") continue;
@@ -370,10 +400,10 @@ function resolveIdLinks(state: StateCore): void {
       if (url !== undefined) child.attrSet("href", url);
     }
   }
-}
+};
 
 /** `html: true`・`linkify: true` の解析器に、追加するコアルールを登録して返却する */
-export function createParser(): MarkdownItParser {
+export const createParser = (): MarkdownItParser => {
   const parser = new MarkdownIt(PARSER_OPTIONS);
   // スキームを持たないドメインも取得させ、後で文字に戻すものを選ぶ
   parser.linkify.set({ fuzzyLink: true });
@@ -463,4 +493,4 @@ export function createParser(): MarkdownItParser {
     );
   };
   return parser;
-}
+};

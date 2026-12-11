@@ -369,4 +369,4 @@ events:
   - name: フォルダを開閉する
     when: 子を持つフォルダの開閉のボタンを押す（Enter・Space を含む）
     value: ボタンの `aria-expanded`
-    description: '`mount` が入れ子の `ul` の `hidden` を付与・解除する。`opts.documentKey` を指定した `mount` では、フォルダのパスごとの開閉を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が入れ子の `ul` の `hidden` を付与・解除する。`documentKey` を指定した `mount` では、フォルダのパスごとの開閉を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'

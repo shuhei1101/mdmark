@@ -1,3 +1,4 @@
+import type * as PlaywrightModule from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
@@ -7,15 +8,15 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 記載の警告のストーリーを開く */
-async function open(id: string) {
-  const page = await holder.openStory(`parts-syntaxwarning--${id}`);
+const open = async (id: string) => {
+  const page = await holder.openStory({ id: `parts-syntaxwarning--${id}` });
   return { page, warning: page.locator(".mdmark-syntax-warning") };
-}
+};
 
 /** 枠が `role="note"` でタイトルが「記載の警告」、枠が破線であることを確認する */
-async function expectFrame(
-  warning: import("playwright").Locator,
-): Promise<void> {
+const expectFrame = async (
+  warning: PlaywrightModule.Locator,
+): Promise<void> => {
   await expect(warning.getAttribute("role")).resolves.toBe("note");
   await expect(
     warning.locator(".mdmark-syntax-warning-title").innerText(),
@@ -23,7 +24,7 @@ async function expectFrame(
   await expect(
     warning.evaluate((el) => getComputedStyle(el).borderTopStyle),
   ).resolves.toBe("dashed");
-}
+};
 
 // マーカーの値の型が合わないときは、マーカーと本文だけを出す（TypeMismatch）
 test("test_type_mismatch", async () => {

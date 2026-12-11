@@ -37,8 +37,11 @@ const createPrompt = (overrides: Partial<TestPrompt> = {}): TestPrompt => ({
 /** `content/prompts/{id}.yaml` にプロンプトファイルを書き込み、パッケージの直下を返却する */
 const writePrompt = async (prompt: TestPrompt) => {
   const root = await createTempDir();
-  await writeFiles(root, {
-    [`content/prompts/${prompt.id}.yaml`]: stringify(prompt),
+  await writeFiles({
+    root,
+    files: {
+      [`content/prompts/${prompt.id}.yaml`]: stringify(prompt),
+    },
   });
   return root;
 };
@@ -103,7 +106,7 @@ test("test_render_prompt", async () => {
     ],
   });
   // 実行
-  const text = renderPrompt(prompt, { location: "unit x" });
+  const text = renderPrompt({ prompt, vars: { location: "unit x" } });
   // 検証
   expect(text).toBe("unit xで動く");
 });
@@ -131,7 +134,7 @@ test("test_render_prompt_when_part_hidden", async () => {
     ],
   });
   // 実行
-  const text = renderPrompt(prompt, { items: [] });
+  const text = renderPrompt({ prompt, vars: { items: [] } });
   // 検証
   expect(text).toBe("見出し");
 });
@@ -147,7 +150,7 @@ test("test_render_prompt_joins_parts", async () => {
     ],
   });
   // 実行
-  const text = renderPrompt(prompt, {});
+  const text = renderPrompt({ prompt, vars: {} });
   // 検証
   expect(text).toBe("a\nb");
 });
@@ -160,8 +163,8 @@ test("test_render_prompt_when_variable_undefined", async () => {
     parts: [{ id: "body", texts: [{ lang: "ja", text: "{{ nope }}\n" }] }],
   });
   // 実行・検証
-  expect(() => renderPrompt(prompt, {})).toThrow(PromptError);
-  expect(() => renderPrompt(prompt, {})).toThrow("nope");
+  expect(() => renderPrompt({ prompt, vars: {} })).toThrow(PromptError);
+  expect(() => renderPrompt({ prompt, vars: {} })).toThrow("nope");
 });
 
 // 必須の変数が無いと誤りにする（異常系）
@@ -180,8 +183,8 @@ test("test_render_prompt_when_required_missing", async () => {
     parts: [{ id: "body", texts: [{ lang: "ja", text: "{{ location }}\n" }] }],
   });
   // 実行・検証
-  expect(() => renderPrompt(prompt, {})).toThrow(PromptError);
-  expect(() => renderPrompt(prompt, {})).toThrow("location");
+  expect(() => renderPrompt({ prompt, vars: {} })).toThrow(PromptError);
+  expect(() => renderPrompt({ prompt, vars: {} })).toThrow("location");
 });
 
 // 使用しない構文を誤りにする（異常系）
@@ -194,5 +197,5 @@ test("test_render_prompt_when_syntax_unsupported", async () => {
     ],
   });
   // 実行・検証
-  expect(() => renderPrompt(prompt, {})).toThrow(PromptError);
+  expect(() => renderPrompt({ prompt, vars: {} })).toThrow(PromptError);
 });

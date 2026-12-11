@@ -317,7 +317,7 @@ functions:
       | ノード | 種類の行のアイコン |
       | --- | --- |
       | `decision` が `true`（分岐） | `MAP_DECISION_ICON` |
-      | `icon` を持つ | `lucideIconOf(icon).icon` |
+      | `icon` を持つ | `lucideIconOf({ name: icon }).icon` |
       | ほか | 設定の `map.kinds` の種類のアイコン |
 
       `img` を持つノードは `renderFlow` の `img` に指定し、名前の上に描かせる。
@@ -346,7 +346,7 @@ functions:
       - name: test_render_map_flow_when_labeled_wire_tip
         case: 正常
         summary: ラベルと説明を持つ線は、ラベルだけをツールチップの持ち主にする
-        condition: 'ラベル `保存` と `notes` の説明を持つ線 `a->b` と、ラベルを持たず説明を持つ線 `b->c`'
+        condition: ラベル `保存` と `notes` の説明を持つ線 `a->b` と、ラベルを持たず説明を持つ線 `b->c`
         mock: なし
         expected: '`a->b` のラベルの `span` が `data-tip-owner="a->b"` と `aria-describedby` を持ち、`a->b` の `g.map-wire-hit` の帯はどれも `data-tip-owner` を持たない。`b->c` の最も長い区間の帯が `data-tip-owner="b->c"` を持つ'
       - name: test_render_map_flow_when_styles
@@ -406,7 +406,7 @@ functions:
       - name: test_render_map_flow_when_unknown_color
         case: 異常
         summary: 知らない色の名前
-        condition: '印の `color` が `red;x:y`、グループの色が `blue;x`'
+        condition: 印の `color` が `red;x:y`、グループの色が `blue;x`
         mock: なし
         expected: 印が線の色で塗られ、グループが色を持たず、出力に `;x:y` と `;x` が無い
       - name: test_render_map_flow_when_terms
@@ -432,7 +432,7 @@ functions:
         summary: 注記だけを持つ線と、説明と注記を持つノードに持ち主とツールチップの注記の区分を付ける
         condition: '`notes` がノード `judge` の説明だけ、`annotations` がノード `judge` と線 `e1` に注記 1'
         mock: なし
-        expected: 'ノード `judge` のマーカーのボタンと線 `e1` の押せる帯が `id="mdmark-note-owner-{図の通し番号}-judge"`・`…-e1` を持ち、`tips` のどちらのツールチップにも見出し `注記 1` の区分がある'
+        expected: ノード `judge` のマーカーのボタンと線 `e1` の押せる帯が `id="mdmark-note-owner-{図の通し番号}-judge"`・`…-e1` を持ち、`tips` のどちらのツールチップにも見出し `注記 1` の区分がある
       - name: test_render_map_flow_when_merged_notes
         case: 正常
         summary: まとめた線の説明
@@ -454,7 +454,7 @@ functions:
       - name: test_render_map_flow_when_hints_off
         case: 正常
         summary: ヒントがオフなら説明と注記のマーカーとツールチップを作らず、注記の持ち主の id を要素そのものに付ける
-        condition: '部品の HintsOff の引数に、`annotations` でノード `marker` とグループ `lib` と線 `mount->marker` に注記 1 を加える'
+        condition: 部品の HintsOff の引数に、`annotations` でノード `marker` とグループ `lib` と線 `mount->marker` に注記 1 を加える
         mock: なし
         expected: '`button.mdmark-diagram-info`・`button.mdmark-diagram-group-info` が無く、どの `.map-wire-hit` も `data-tip-owner` を持たず、`tips` に `role="tooltip"` が無い。`marker` の `span.mdmark-diagram-node-hit`・`lib` のタイトルのボタン・`mount->marker` の `.map-wire-hit` が `id="mdmark-note-owner-{図の ID}-{要素の ID}"` を持ち、ノードの名前・グループのタイトル・線のラベルは描かれる'
       - name: test_render_map_flow_when_no_kind
@@ -567,7 +567,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く'
+    summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
       `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
@@ -576,7 +576,7 @@ functions:
       - name: args
         type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; fanouts: MapErFanout[] }'
         required: true
-        description: '構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する'
+        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -592,7 +592,7 @@ functions:
         summary: テーブルのノードの列の行とボタンを、押せる要素の中に入れない
         condition: モックの `ER` を配置して `rewireMapEr` で付け替え、「注文」の列 `状態` に説明を指定する
         mock: なし
-        expected: '「注文」のノードの `div` が `tabindex`・`role` を持たず、`span.mdmark-diagram-node-hit` が `role="button"`・`tabindex="0"` を持つ。開閉のボタン・列の行（`.map-er-columns`）・列の説明のボタンは `span.mdmark-diagram-node-hit` の中に無い'
+        expected: 「注文」のノードの `div` が `tabindex`・`role` を持たず、`span.mdmark-diagram-node-hit` が `role="button"`・`tabindex="0"` を持つ。開閉のボタン・列の行（`.map-er-columns`）・列の説明のボタンは `span.mdmark-diagram-node-hit` の中に無い
       - name: test_render_map_er_diagram_when_hints_off
         case: 正常
         summary: ヒントがオフなら、各テーブルの列の説明のボタンとツールチップを作らない
@@ -653,7 +653,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '行が増える関連ごとに「×n」のボタンとツールチップを、ノードと文字に重ならない場所に描く'
+    summary: 行が増える関連ごとに「×n」のボタンとツールチップを、ノードと文字に重ならない場所に描く
     description: |-
       行が増える関連ごとに `button.map-er-fanout`（「×n」）と、その説明のツールチップを描く。
       置き場所は、両端を除いた区間を長い順に、区間の中ほど → 4 分の 1 → 4 分の 3 の位置で、ラベルの反対側 → ラベルの側の順に試し、どのノードの矩形（`MAP_ER.aside` を含む）とも、`renderMapErMarks` と同じ手順で配置する多重度・ラベルの文字の矩形とも重ならない最初の場所
@@ -724,7 +724,7 @@ functions:
       - name: table
         type: '{ name: string; columns: ErColumn[]; notes: Record<string, string>; collapsed: boolean; annotations?: Record<string, Array<{ number: number; html: string }>>; ownerPrefix?: string; hints?: boolean }'
         required: true
-        description: 'テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`'
+        description: テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`
     returns:
       type: '{ toggle: string; columns: string; tips: string }'
       description: 開閉のボタン・列の行・説明のツールチップの HTML
@@ -782,7 +782,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapのクラス図』。クラスのノードに注釈・メンバー・関係の端を入れて描く'
+    summary: 部品設計『mapのクラス図』。クラスのノードに注釈・メンバー・関係の端を入れて描く
     description: |-
       `renderMapFlow` のクラスのノードに、種類の行の注釈（`«…»`）と `renderMapClassMembers` の開閉のボタンとメンバーの区画を入れ、`renderMapClassEnds` の端の形・多重度・ラベルを重ねる。
       関係の線は矢じりを持たず（`..` は破線）、関係のラベルは `layout` の線から取って線の中ほどに描き、ノートのノード（`note_{番号}`）は種類の行「ノート」を持つ。
@@ -795,7 +795,7 @@ functions:
       - name: args
         type: 'MapFlowArgs & { classes: MapClassNode[]; ends: MapClassEnd[]; terms?: Record<string, string> }'
         required: true
-        description: '構成図の部品の引数（`layout` の線は `attachMapFlow` が `spreadWireEnds` で端を並べた線）と、クラスの中身・関係の端。`notes` の `{クラス}.{メンバー}` の説明と `annotations` の注記は、そのクラスの `renderMapClassMembers` にメンバーの名前ごとに指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）'
+        description: 構成図の部品の引数（`layout` の線は `attachMapFlow` が `spreadWireEnds` で端を並べた線）と、クラスの中身・関係の端。`notes` の `{クラス}.{メンバー}` の説明と `annotations` の注記は、そのクラスの `renderMapClassMembers` にメンバーの名前ごとに指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -824,9 +824,8 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapのクラス図』のクラスのノードの中身。属性とメソッドの区画とメンバーの行を描く'
-    description: |-
-      属性とメソッドの区画（`role="list"`。区切り線で分ける）に、可視性・名前と型・説明のボタンの行（`role="listitem"`。静的は下線、抽象は斜体）を、行ごとに `MAP_CLASS.row` と折り返す行の数（`lines`）の残り × `MAP_CLASS.line` の高さで並べ（メソッドの区画の上端は、属性の行の高さの和で決める）、名前の行（`MAP_CLASS.head` の 36px の 1 行。種類の文字を同じ行の右端に置く）にメンバーの開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、メンバーの数を出さない）を描く
+    summary: 部品設計『mapのクラス図』のクラスのノードの中身。属性とメソッドの区画とメンバーの行を描く
+    description: 属性とメソッドの区画（`role="list"`。区切り線で分ける）に、可視性・名前と型・説明のボタンの行（`role="listitem"`。静的は下線、抽象は斜体）を、行ごとに `MAP_CLASS.row` と折り返す行の数（`lines`）の残り × `MAP_CLASS.line` の高さで並べ（メソッドの区画の上端は、属性の行の高さの和で決める）、名前の行（`MAP_CLASS.head` の 36px の 1 行。種類の文字を同じ行の右端に置く）にメンバーの開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、メンバーの数を出さない）を描く
     scope: public
     args:
       - name: item
@@ -855,7 +854,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 'クラス図の関係の端の形・多重度・ラベルの svg を、重ならない位置に描く'
+    summary: クラス図の関係の端の形・多重度・ラベルの svg を、重ならない位置に描く
     description: |-
       関係の端の形（白抜きの三角・黒と白のひし形・開いた矢じり）と、端の近くの多重度と、両端を除いた最も長い区間の中ほどのラベルの `svg.map-class-ends`。
       形と文字は `aria-hidden` で、`data-wire-mark` に関係の ID を持つ。
@@ -884,7 +883,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapのアーキテクチャ図』。group のアイコン・junction の点・線の矢じりを加えて描く'
+    summary: 部品設計『mapのアーキテクチャ図』。group のアイコン・junction の点・線の矢じりを加えて描く
     description: |-
       `renderMapFlow` に、group のタイトル（閉じた group のタイトルを含む）のアイコンと、junction の点（`shapes` の `junction`。`data-shape="junction"`・`role="img"`・`aria-label="分岐点"`。フォーカスを持たない）を加え、線の矢じりを `head` のとおりに描く（`start` は点の並びを逆にして終点の矢じりで描く）。
       アイコンは Lucide の `cloud`・`database`・`hard-drive`・`globe`・`server` を配布物にまとめて描く
@@ -938,7 +937,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapのC4図』。要素の説明・外部の要素・境界の枠を加えて描く'
+    summary: 部品設計『mapのC4図』。要素の説明・外部の要素・境界の枠を加えて描く
     description: |-
       `renderMapFlow` の要素のノードの名前の下に説明（`p.map-c4-description`。中の用語は名前と同じ下線とツールチップ）を入れ、外部の要素のノードに `map-c4-external`（灰色の面）を付け、境界のグループを破線の枠（`.map-c4-boundary`）にしてタイトルの後ろに種類（`［Enterprise］`・`［Software System］`）を付ける。
       `reversed` の線は点の並びを逆にして、矢じりを線の元の側に描く
@@ -1085,7 +1084,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品設計『mapの軸と格子の配置の図』。項目・軸・section・線を描き、開閉と選択のボタンを付ける'
+    summary: 部品設計『mapの軸と格子の配置の図』。項目・軸・section・線を描き、開閉と選択のボタンを付ける
     description: |-
       項目を構成図のノードと同じ `div.mdmark-diagram-node`（`map-axis-item`・`data-node` に `stateKey`・`data-shape`）で描き、押せる要素 `span.mdmark-diagram-node-hit`・名前・説明のマーカーを兄弟に並べる。
       軸の目盛り・section の見出しと枠・ブランチの線とブランチ名のボタン・つながりの線・今日の線を SVG と `div` で重ね、section と入れ子のブロックに開閉の `button[data-map-section-toggle]` と中へ入る `button[data-map-section-enter]` を付け、ブロック図の入れ子のブロックの名前を選ぶ `button[data-map-section-select]`（`aria-pressed`）にする。

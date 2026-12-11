@@ -29,28 +29,34 @@ const INQUIRY = parsed<{ title: string; series: { name: string }[] }>(
 const CHART_DOCUMENT = [
   "# 件数",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
 ].join("\n");
 
 /** フォルダの中のファイルの名前を、下のフォルダも含めて並べる */
-async function listFiles(dir: string): Promise<string[]> {
+const listFiles = async (dir: string): Promise<string[]> => {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
-}
+};
 
 // 既定の出力のフォルダに書き込む（正常系）
 test("test_run_export_markdown", async () => {
   // 準備
   const { runExportMarkdown } = await loadExportMarkdown();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.mark.md": CHART_DOCUMENT,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.mark.md": CHART_DOCUMENT,
+    },
   });
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runExportMarkdown({ file: "guide.mark.md", distDir }, io);
+  const code = await runExportMarkdown({
+    options: { file: "guide.mark.md", distDir },
+    io,
+  });
   // 検証
   expect(code).toBe(0);
   expect(existsSync(join(dir, "guide-markdown", "guide.md"))).toBe(true);
@@ -66,11 +72,17 @@ test("test_run_export_markdown_when_document_missing", async () => {
   const { runExportMarkdown } = await loadExportMarkdown();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "features:\n  print: true\n" });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": "features:\n  print: true\n" },
+  });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExportMarkdown({ file: "missing.md", distDir }, io);
+  const result = runExportMarkdown({
+    options: { file: "missing.md", distDir },
+    io,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   expect(existsSync(join(dir, "missing-markdown"))).toBe(false);
@@ -82,18 +94,21 @@ test("test_run_export_markdown_when_output_unwritable", async () => {
   const { runExportMarkdown } = await loadExportMarkdown();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.mark.md": CHART_DOCUMENT,
-    blocked: "ファイル",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.mark.md": CHART_DOCUMENT,
+      blocked: "ファイル",
+    },
   });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExportMarkdown(
-    { file: "guide.mark.md", out: "blocked", distDir },
+  const result = runExportMarkdown({
+    options: { file: "guide.mark.md", out: "blocked", distDir },
     io,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow(/blocked[\s\S]*--out/);
@@ -124,7 +139,7 @@ test("test_export_markdown_files_figure_lines", async () => {
   // 準備
   const { exportMarkdownFiles } = await loadExportMarkdown();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.mark.md": CHART_DOCUMENT });
+  await writeFiles({ root: dir, files: { "guide.mark.md": CHART_DOCUMENT } });
   const distDir = await writeDist(dir);
   const loaded = { path: join(dir, "mdmark.config.yaml"), dir, config: {} };
   // 実行
@@ -148,7 +163,7 @@ test("test_export_markdown_files_when_extension_unloadable", async () => {
   // 準備
   const { exportMarkdownFiles } = await loadExportMarkdown();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.mark.md": "# 文書\n" });
+  await writeFiles({ root: dir, files: { "guide.mark.md": "# 文書\n" } });
   const distDir = await writeDist(dir);
   const loaded = {
     path: join(dir, "mdmark.config.yaml"),
@@ -173,7 +188,10 @@ test("test_write_markdown_files_replaces_images", async () => {
   // 準備
   const { writeMarkdownFiles } = await loadExportMarkdown();
   const dir = await createTempDir();
-  await writeFiles(dir, { "out/images/figure-2.svg": "<svg></svg>" });
+  await writeFiles({
+    root: dir,
+    files: { "out/images/figure-2.svg": "<svg></svg>" },
+  });
   // 実行
   const written = await writeMarkdownFiles({
     dir: join(dir, "out"),

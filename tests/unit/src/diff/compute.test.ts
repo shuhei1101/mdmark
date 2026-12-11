@@ -16,25 +16,31 @@ type Line = { kind: "same" | "del" | "add"; parts: Part[] };
 type Block = { type: "lines" | "html"; lines: Line[] };
 
 /** 結果の全ての行を、上から順に平らにして返却する */
-function allLines(blocks: Block[]): Line[] {
+const allLines = (blocks: Block[]): Line[] => {
   return blocks.flatMap((block) => block.lines);
-}
+};
 
 /** 行の文字を切れから組み立てる */
-function textOf(line: Line): string {
+const textOf = (line: Line): string => {
   return line.parts.map((part) => part.text).join("");
-}
+};
 
 /** 行の中で変わった切れだけをつないだ文字を返却する */
-function changedOf(line: Line): string {
+const changedOf = (line: Line): string => {
   return line.parts
     .filter((part) => part.changed)
     .map((part) => part.text)
     .join("");
-}
+};
 
 /** 指定した種類の行のうち、変わった切れを持つものを返却する */
-function pairedLine(blocks: Block[], kind: "del" | "add"): Line {
+const pairedLine = ({
+  blocks,
+  kind,
+}: {
+  blocks: Block[];
+  kind: "del" | "add";
+}): Line => {
   const line = allLines(blocks).find(
     (candidate) => candidate.kind === kind && changedOf(candidate) !== "",
   );
@@ -42,7 +48,7 @@ function pairedLine(blocks: Block[], kind: "del" | "add"): Line {
     throw new Error(`変わった切れを持つ ${kind} の行が無い`);
   }
   return line;
-}
+};
 
 // 行の差と対の行の単語の差を出す（正常系）
 test("test_compute_diff", async () => {
@@ -53,8 +59,8 @@ test("test_compute_diff", async () => {
   const result = computeDiff({ before: BEFORE, after: AFTER, segmenter });
   // 検証
   expect(result.counts).toEqual({ del: 2, add: 2 });
-  const del = pairedLine(result.blocks, "del");
-  const add = pairedLine(result.blocks, "add");
+  const del = pairedLine({ blocks: result.blocks, kind: "del" });
+  const add = pairedLine({ blocks: result.blocks, kind: "add" });
   expect(textOf(del)).toBe("差分を色分けして読み込む。");
   expect(changedOf(del)).toBe("差分");
   expect(textOf(add)).toBe("変更を色分けして読み込む。");
@@ -78,8 +84,8 @@ test("test_compute_diff_when_no_segmenter", async () => {
     segmenter: undefined,
   });
   // 検証
-  const del = pairedLine(result.blocks, "del");
-  const add = pairedLine(result.blocks, "add");
+  const del = pairedLine({ blocks: result.blocks, kind: "del" });
+  const add = pairedLine({ blocks: result.blocks, kind: "add" });
   expect(changedOf(del)).toBe("差分");
   expect(changedOf(add)).toBe("変更");
   expect(textOf(del)).toBe("差分を色分けして読み込む。");
@@ -129,13 +135,11 @@ test("test_compute_diff_when_html", async () => {
   // 実行
   const result = computeDiff({ before, after, segmenter: undefined });
   // 検証
-  const htmlBlocks = result.blocks.filter(
-    (block) => block.type === "html",
-  ) as (Block & {
+  const htmlBlocks: (Block & {
     changed: boolean;
     before: string | null;
     after: string | null;
-  })[];
+  })[] = result.blocks.filter((block) => block.type === "html");
   expect(htmlBlocks).toHaveLength(3);
   expect(htmlBlocks.map((block) => block.changed)).toEqual([true, false, true]);
   expect(htmlBlocks[0]?.before).toContain("120");
@@ -174,9 +178,9 @@ test("test_compute_diff_when_engine", async () => {
 });
 
 /** 結果の行を、種類と文字の組にして上から順に返却する */
-function kindsOf(blocks: Block[]): [Line["kind"], string][] {
+const kindsOf = (blocks: Block[]): [Line["kind"], string][] => {
   return allLines(blocks).map((line) => [line.kind, textOf(line)]);
-}
+};
 
 // 1 行の段落だけの文書で、空行の一致を手がかりにせず、変えていない段落を同じ行にする（正常系）
 test("test_compute_diff_when_one_line_paragraphs", async () => {

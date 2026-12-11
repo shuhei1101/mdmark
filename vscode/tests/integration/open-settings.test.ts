@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
+import { unchecked } from "../unchecked.ts";
 import {
   EXTENSION_ID,
   installMessages,
@@ -20,7 +21,7 @@ const OPEN_SETTINGS_COMMAND = "workbench.action.openSettings";
 suite("設定を開く", () => {
   /** 設定画面を開くコマンドに指定された引数 */
   const calls: unknown[][] = [];
-  const target = vscode.commands as unknown as Record<string, unknown>;
+  const target = unchecked<Record<string, unknown>>(vscode.commands);
   let original: typeof vscode.commands.executeCommand;
 
   suiteSetup(() => {
@@ -32,7 +33,9 @@ suite("設定を開く", () => {
     calls.length = 0;
     original = vscode.commands.executeCommand;
     // 設定画面を開くコマンドだけ、引数を記録して解決する代役にする（ほかのコマンドは元のものを呼ぶ）
-    target.executeCommand = (command: string, ...args: unknown[]) => {
+    target.executeCommand = (
+      ...[command, ...args]: [command: string, ...args: unknown[]]
+    ) => {
       if (command === OPEN_SETTINGS_COMMAND) {
         calls.push(args);
         return Promise.resolve(undefined);
@@ -48,11 +51,11 @@ suite("設定を開く", () => {
   // プレビューの歯車のボタンから、mdmark の項目に絞って設定画面を開く
   test("test_normal", async () => {
     // 準備
-    await writeFixture("guide.md", "# 見出し\n");
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const sentBefore = record.sent.length;
     // 実行: 歯車のボタンはコマンド mdmark.openSettings を呼ぶ
     await vscode.commands.executeCommand("mdmark.openSettings");
@@ -66,8 +69,11 @@ suite("設定を開く", () => {
   // プレビューを開いていなくても、コマンドから同じ絞り込みで設定画面を開き、YAML の設定ファイルは開かない
   test("test_normal_when_command_palette", async () => {
     // 準備
-    await writeFixture("mdmark.config.yaml", "features:\n  callout: false\n");
-    await writeFixture("guide.md", "# 見出し\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "features:\n  callout: false\n",
+    });
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openSettings");

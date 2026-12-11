@@ -42,7 +42,7 @@ const RULE_WIDTH = 4;
 const NOTE_SEPARATOR = /\s#/;
 
 /** 行の頭の字下げと罫線から階層を数え、罫線の後ろの文字を取り出す */
-function readLine(line: string): { depth: number; text: string } {
+const readLine = (line: string): { depth: number; text: string } => {
   let depth = 0;
   let position = 0;
   while (INDENT_UNITS.some((unit) => line.startsWith(unit, position))) {
@@ -54,13 +54,16 @@ function readLine(line: string): { depth: number; text: string } {
     depth += 1;
   }
   return { depth, text: line.slice(position) };
-}
+};
 
 /** 罫線の後ろの文字を、前に空白がある最初の `#` で名前と注釈に分ける */
-function splitNote(
-  text: string,
-  renderNote: (markdown: string) => string,
-): { name: string; note?: string } {
+const splitNote = ({
+  text,
+  renderNote,
+}: {
+  text: string;
+  renderNote: (markdown: string) => string;
+}): { name: string; note?: string } => {
   const separator = NOTE_SEPARATOR.exec(text);
   if (!separator) {
     return { name: text.trim() };
@@ -68,13 +71,16 @@ function splitNote(
   const name = text.slice(0, separator.index).trim();
   const note = text.slice(separator.index + separator[0].length).trim();
   return note === "" ? { name } : { name, note: renderNote(note) };
-}
+};
 
 /** 罫線（`├── `・`└── `・`│   ` と ASCII の `|-- `・`` `-- ``・`|   `）と字下げで記載した行を `TreeNode` の入れ子にする。前に空白がある最初の `#` から後ろを注釈にし、`renderNote` で HTML にする。上の行より 2 段以上深い行があれば、その行番号と階層の差を返却する */
-export function parseTree(
-  source: string,
-  renderNote: (markdown: string) => string = escapeHtml,
-): { nodes: TreeNode[] } | { line: number; depth: number } {
+export const parseTree = ({
+  source,
+  renderNote = escapeHtml,
+}: {
+  source: string;
+  renderNote?: (markdown: string) => string;
+}): { nodes: TreeNode[] } | { line: number; depth: number } => {
   const nodes: TreeNode[] = [];
   // 各階層の最後の項目（次の行の親になる）
   const stack: TreeNode[] = [];
@@ -85,7 +91,7 @@ export function parseTree(
     if (depth > previous + 1) {
       return { line: index + 1, depth: depth - previous };
     }
-    const node: TreeNode = splitNote(text, renderNote);
+    const node: TreeNode = splitNote({ text, renderNote });
     stack.length = depth;
     const parent = stack[depth - 1];
     if (parent) {
@@ -97,10 +103,12 @@ export function parseTree(
     previous = depth;
   }
   return { nodes };
-}
+};
 
 /** ファイルツリーのマーカーの設定から `depth` と `wrap` を読み込む。`depth` を省いたときは開く階層を入れない */
-export function readTreeOptions(mark: Mark): { open?: string; wrap: boolean } {
+export const readTreeOptions = (
+  mark: Mark,
+): { open?: string; wrap: boolean } => {
   const { depth, wrap } = mark.options;
   const open =
     depth === "all" || typeof depth === "number" ? String(depth) : undefined;
@@ -108,10 +116,16 @@ export function readTreeOptions(mark: Mark): { open?: string; wrap: boolean } {
     ...(open === undefined ? {} : { open }),
     wrap: typeof wrap === "boolean" ? wrap : markDefaults("tree").wrap,
   };
-}
+};
 
 /** 注釈の Markdown を、行内の要素だけの HTML にする。注釈に記載した生の HTML は文字にする（mdmark が出したバッジなどの要素だけ残す） */
-function renderNoteInline(state: StateCore, markdown: string): string {
+const renderNoteInline = ({
+  state,
+  markdown,
+}: {
+  state: StateCore;
+  markdown: string;
+}): string => {
   const env = state.env;
   const own = `data-mdmark-own="${envOf(state).nonce}"`;
   const children = (state.md.parseInline(markdown, env)[0]?.children ?? []).map(
@@ -123,20 +137,26 @@ function renderNoteInline(state: StateCore, markdown: string): string {
     },
   );
   return state.md.renderer.renderInline(children, state.md.options, env);
-}
+};
 
 /** 読み込めないファイルツリーの記載の警告 */
-const tooDeepWarning = (
-  state: StateCore,
-  result: { line: number; depth: number },
-): Token =>
-  warningBlock(state, {
-    message: `ファイルツリーの ${result.line} 行目が、上の行より ${result.depth} 階層深く記載されていて読み込めません。罫線の階層を 1 階層ずつ深くしてください。コードブロックのまま描いています。`,
+const tooDeepWarning = ({
+  state,
+  result,
+}: {
+  state: StateCore;
+  result: { line: number; depth: number };
+}): Token =>
+  warningBlock({
+    state,
+    warning: {
+      message: `ファイルツリーの ${result.line} 行目が、上の行より ${result.depth} 階層深く記載されていて読み込めません。罫線の階層を 1 階層ずつ深くしてください。コードブロックのまま描いています。`,
+    },
   });
 
 /** `tree` がオンなら、言語 `tree` のコードブロックを読み込んでファイルツリーの部品にする。直前に `tree` のマーカーがあれば `open=` を読み込んで部品へ指定し、読み込めない指定は警告を差し込む。罫線を読み込めなければ警告を差し込み、コードブロックのままにする */
-export function buildFileTrees(state: StateCore): void {
-  if (!featureOn(state, "tree")) {
+export const buildFileTrees = (state: StateCore): void => {
+  if (!featureOn({ state, name: "tree" })) {
     return;
   }
   const out: Token[] = [];
@@ -146,11 +166,12 @@ export function buildFileTrees(state: StateCore): void {
       out.push(token);
       continue;
     }
-    const result = parseTree(token.content, (markdown) =>
-      renderNoteInline(state, markdown),
-    );
+    const result = parseTree({
+      source: token.content,
+      renderNote: (markdown) => renderNoteInline({ state, markdown }),
+    });
     if (!("nodes" in result)) {
-      out.push(tooDeepWarning(state, result), token);
+      out.push(tooDeepWarning({ state, result }), token);
       continue;
     }
     const mark = markOf(state.tokens[index - 1]);
@@ -159,22 +180,28 @@ export function buildFileTrees(state: StateCore): void {
         ? readTreeOptions(mark)
         : { wrap: false };
     out.push(
-      ownBlock(
+      ownBlock({
         state,
-        renderTree({
+        html: renderTree({
           nodes: result.nodes,
           source: token.content.replace(/\n+$/, ""),
           open: options.open,
           wrap: options.wrap,
         }),
-      ),
+      }),
     );
   }
   state.tokens = out;
-}
+};
 
 /** 言語が `tree` でない `fence` をファイルツリーにする対象か（直前の `code` のマーカーは `previous`） */
-const isPlainTree = (token: Token, previous: Mark | undefined): boolean => {
+const isPlainTree = ({
+  token,
+  previous,
+}: {
+  token: Token;
+  previous: Mark | undefined;
+}): boolean => {
   if (token.type !== "fence" || token.meta?.[MAP_SOURCE_META] === true)
     return false;
   const { language } = splitInfoString(token.info);
@@ -190,34 +217,39 @@ const isPlainTree = (token: Token, previous: Mark | undefined): boolean => {
 
 /** `code` と `tree` がオンのとき、罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ言語が `tree` でない `fence` を部品『ファイルツリー』にする。読み込めなければ警告を 1 つ差し込み、`fence` のまま残す */
 export const buildPlainFileTrees = (state: StateCore): void => {
-  if (!featureOn(state, "tree") || !featureOn(state, "code")) return;
+  if (
+    !featureOn({ state, name: "tree" }) ||
+    !featureOn({ state, name: "code" })
+  )
+    return;
   const out: Token[] = [];
   for (const [index, token] of state.tokens.entries()) {
     const mark = markOf(state.tokens[index - 1]);
     const code = mark?.name === "code" && !mark.closing ? mark : undefined;
-    if (!isPlainTree(token, code)) {
+    if (!isPlainTree({ token, previous: code })) {
       out.push(token);
       continue;
     }
-    const result = parseTree(token.content, (markdown) =>
-      renderNoteInline(state, markdown),
-    );
+    const result = parseTree({
+      source: token.content,
+      renderNote: (markdown) => renderNoteInline({ state, markdown }),
+    });
     if (!("nodes" in result)) {
-      out.push(tooDeepWarning(state, result), token);
+      out.push(tooDeepWarning({ state, result }), token);
       continue;
     }
     if (code) out.pop();
     out.push(
-      ownBlock(
+      ownBlock({
         state,
-        renderTree({
+        html: renderTree({
           nodes: result.nodes,
           source: token.content.replace(/\n+$/, ""),
           language: splitInfoString(token.info).language,
           wrap: false,
         }),
-        token,
-      ),
+        source: token,
+      }),
     );
   }
   state.tokens = out;

@@ -18,22 +18,28 @@ const present = <T>(value: T | undefined): T => {
 };
 
 /** 読み取って配置する */
-async function layOut(options: {
+const layOut = async ({
+  kind,
+  source,
+  entered,
+  collapsed,
+  selected,
+}: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   source: string;
   entered?: string;
   collapsed?: string[];
   selected?: { kind: "item" | "branch" | "actor"; key: string };
-}) {
+}) => {
   const { parseAxisGrid } = await loadAxisGrid();
   const { layoutAxisGrid } = await loadLayout();
-  const grid = parseAxisGrid({ kind: options.kind, source: options.source });
+  const grid = parseAxisGrid({ kind, source });
   const layout = layoutAxisGrid({
     grid,
-    entered: options.entered,
-    collapsed: new Set(options.collapsed ?? []),
+    entered,
+    collapsed: new Set(collapsed ?? []),
     today: "2026-11-12",
-    selected: options.selected,
+    selected,
   });
   const keyOf = (label: string) =>
     grid.items.find((item) => item.label === label || item.id === label)
@@ -43,7 +49,7 @@ async function layOut(options: {
       (item) => item.stateKey === keyOf(label) || item.stateKey === label,
     );
   return { grid, layout, placed };
-}
+};
 
 // 日付の軸（正常系）
 test("test_layout_axis_grid_when_gantt", async () => {

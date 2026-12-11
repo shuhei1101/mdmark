@@ -40,7 +40,7 @@ const BUILD_BASE = [
 ];
 
 /** 設定ファイルの中身を作る */
-function createConfig(buildLines: string[]): string {
+const createConfig = (buildLines: string[]): string => {
   return [
     "index: index.yaml",
     "libraries:",
@@ -49,68 +49,74 @@ function createConfig(buildLines: string[]): string {
     ...buildLines,
     "",
   ].join("\n");
-}
+};
 
 /** 見本の文書群を作る: 入口 `README.md`・用語集の表を持つ `用語集.md`・外部ライブラリのマーカーと画像を持つ `使い方/guide.md` と、3 つを記載した索引 */
-async function createSampleDir(options?: {
+const createSampleDir = async ({
+  buildLines,
+  readme,
+}: {
   buildLines?: string[];
   readme?: string;
-}): Promise<string> {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig(options?.buildLines ?? BUILD_BASE),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: top",
-      "    path: README.md",
-      "    title: 入口",
-      "  - id: terms",
-      "    path: 用語集.md",
-      "    title: 用語集",
-      "  - id: guide",
-      "    path: 使い方/guide.md",
-      "    title: 使用方法",
-      "",
-    ].join("\n"),
-    "README.md":
-      options?.readme ??
-      "# 入口\n\n[使用方法](使い方/guide.md) を読み込む。\n\nマーカーを記載する。\n",
-    "用語集.md": [
-      "# 用語集",
-      "",
-      '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
-      "",
-      "| 用語 | 意味 |",
-      "| --- | --- |",
-      "| マーカー | HTML コメントで記載する指定 |",
-      "",
-      "<!-- /glossary -->",
-      "",
-    ].join("\n"),
-    "使い方/guide.md":
-      '# 使用方法\n\n<!-- test-lib: {"items": ["a"]} -->\n\n![図](../img/a.png)\n\n[入口へ](../README.md)\n',
-    "lib/test-lib.js": TEST_LIB_SOURCE,
-    "img/a.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig(buildLines ?? BUILD_BASE),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: top",
+        "    path: README.md",
+        "    title: 入口",
+        "  - id: terms",
+        "    path: 用語集.md",
+        "    title: 用語集",
+        "  - id: guide",
+        "    path: 使い方/guide.md",
+        "    title: 使用方法",
+        "",
+      ].join("\n"),
+      "README.md":
+        readme ??
+        "# 入口\n\n[使用方法](使い方/guide.md) を読み込む。\n\nマーカーを記載する。\n",
+      "用語集.md": [
+        "# 用語集",
+        "",
+        '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
+        "",
+        "| 用語 | 意味 |",
+        "| --- | --- |",
+        "| マーカー | HTML コメントで記載する指定 |",
+        "",
+        "<!-- /glossary -->",
+        "",
+      ].join("\n"),
+      "使い方/guide.md":
+        '# 使用方法\n\n<!-- test-lib: {"items": ["a"]} -->\n\n![図](../img/a.png)\n\n[入口へ](../README.md)\n',
+      "lib/test-lib.js": TEST_LIB_SOURCE,
+      "img/a.png": PNG_BYTES,
+    },
   });
   return dir;
-}
+};
 
 // 3 つの文書を、文書をまたぐ用語と被参照が有効になる 1 枚にまとめる（正常系）
 test("test_normal", async () => {
   // 準備
   const dir = await createSampleDir();
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual([
     "書き出した: dist/docs.html（文書 3 件）",
   ]);
   expect(result.stderr).toBe("");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await expect(page.locator("article.zq h1").textContent()).resolves.toContain(
     "入口",
@@ -153,9 +159,9 @@ test("test_normal_when_link_outside_bundle", async () => {
     ],
     readme: "# 入口\n\n[メモ](下書き/メモ.md)\n",
   });
-  await writeFiles(dir, { "下書き/メモ.md": "# メモ\n" });
+  await writeFiles({ root: dir, files: { "下書き/メモ.md": "# メモ\n" } });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual([
@@ -166,7 +172,9 @@ test("test_normal_when_link_outside_bundle", async () => {
       (line) => line.includes("README.md") && line.includes("下書き/メモ.md"),
     ),
   ).toBe(true);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   const href = await page.locator("article p a").first().getAttribute("href");
   expect(decodeURI(href ?? "")).toBe("下書き/メモ.md");
@@ -181,12 +189,15 @@ test("test_normal_when_link_outside_bundle", async () => {
 test("test_error_when_build_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "README.md": "# 入口\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "README.md": "# 入口\n",
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("build.include");
@@ -201,7 +212,7 @@ test("test_error_when_no_documents", async () => {
     buildLines: ['  include: ["nothing/**/*.md"]', "  out: dist/docs.html"],
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("0 件");
@@ -213,9 +224,9 @@ test("test_error_when_no_documents", async () => {
 test("test_error_when_output_unwritable", async () => {
   // 準備
   const dir = await createSampleDir();
-  await writeFiles(dir, { dist: "ファイル\n" });
+  await writeFiles({ root: dir, files: { dist: "ファイル\n" } });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("dist/docs.html");
@@ -227,46 +238,49 @@ test("test_error_when_output_unwritable", async () => {
 test("test_normal_when_aliases", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "aliases:",
-      "  - id: commands",
-      "    paths: [aliases/commands.yaml]",
-      "    alias_type: command",
-      "  - id: servers",
-      "    paths: [aliases/servers.yaml]",
-      "    alias_type: env",
-      "build:",
-      '  include: ["*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md":
-      "# A\n\nテストを実行する、開発サーバーを使用する。\n\n[B へ](b.md)\n",
-    "b.md": "# B\n\nここでもテストを実行する、開発サーバーを使用する。\n",
-    "aliases/commands.yaml": [
-      "id: run-test",
-      "name: テストを実行する",
-      "command: npm test",
-      "",
-    ].join("\n"),
-    "aliases/servers.yaml": [
-      "id: dev-server",
-      "name: 開発サーバー",
-      "url: http://127.0.0.1:8767/",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "aliases:",
+        "  - id: commands",
+        "    paths: [aliases/commands.yaml]",
+        "    alias_type: command",
+        "  - id: servers",
+        "    paths: [aliases/servers.yaml]",
+        "    alias_type: env",
+        "build:",
+        '  include: ["*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md":
+        "# A\n\nテストを実行する、開発サーバーを使用する。\n\n[B へ](b.md)\n",
+      "b.md": "# B\n\nここでもテストを実行する、開発サーバーを使用する。\n",
+      "aliases/commands.yaml": [
+        "id: run-test",
+        "name: テストを実行する",
+        "command: npm test",
+        "",
+      ].join("\n"),
+      "aliases/servers.yaml": [
+        "id: dev-server",
+        "name: 開発サーバー",
+        "url: http://127.0.0.1:8767/",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const html = await readFile(join(dir, "dist", "docs.html"), "utf8");
   expect(html).not.toContain("http://127.0.0.1:8767/");
   expect(html).not.toContain("dev-server");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   // 1 つ目の文書: コマンドの名前だけに下線が付き、ツールチップに npm test が出る
   await page.waitForSelector("article .zq-term");
   await expect(
@@ -299,22 +313,27 @@ test("test_normal_when_aliases", async () => {
 test("test_normal_when_color_theme", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "colorTheme: theme-slate",
-      "build:",
-      '  include: ["*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n\n[B へ](b.md)\n",
-    "b.md": "# B\n\nもう 1 つの文書。\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "colorTheme: theme-slate",
+        "build:",
+        '  include: ["*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n\n[B へ](b.md)\n",
+      "b.md": "# B\n\nもう 1 つの文書。\n",
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.emulateMedia({ colorScheme: "light" });
   const readBackground = () =>
     page.evaluate(() => {
@@ -339,25 +358,28 @@ test("test_normal_when_color_theme", async () => {
 test("test_normal_when_page_settings_per_document", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md":
-      '<!-- page: {"scheme": "dark", "theme": "theme-slate"} -->\n\n# A\n\n[B へ](b.md)\n',
-    "b.md": "# B\n\nもう 1 つの文書。\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md":
+        '<!-- page: {"scheme": "dark", "theme": "theme-slate"} -->\n\n# A\n\n[B へ](b.md)\n',
+      "b.md": "# B\n\nもう 1 つの文書。\n",
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.emulateMedia({ colorScheme: "light" });
   const readRoot = () =>
     page.evaluate(() => {
@@ -392,49 +414,52 @@ test("test_normal_when_page_settings_per_document", async () => {
 });
 
 /** 2 つの文書が同じ画像と別々の動画・音声を指すフォルダを作る */
-async function createMediaDir(): Promise<string> {
+const createMediaDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const media = await readMediaSamples();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["**/*.md"]',
-      '  exclude: ["dist/**"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": [
-      "# A",
-      "",
-      "![グラフ](images/chart.png)",
-      "",
-      "![操作](media/demo.mp4)",
-      "",
-      "続きは [B](sub/b.md) を読み込む。",
-      "",
-    ].join("\n"),
-    "sub/b.md": [
-      "# B",
-      "",
-      "![グラフ](../images/chart.png)",
-      "",
-      "![スクリーンリーダー](media/voice.mp3)",
-      "",
-    ].join("\n"),
-    "images/chart.png": PNG_BYTES,
-    "media/demo.mp4": media.mp4,
-    "sub/media/voice.mp3": media.mp3,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["**/*.md"]',
+        '  exclude: ["dist/**"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": [
+        "# A",
+        "",
+        "![グラフ](images/chart.png)",
+        "",
+        "![操作](media/demo.mp4)",
+        "",
+        "続きは [B](sub/b.md) を読み込む。",
+        "",
+      ].join("\n"),
+      "sub/b.md": [
+        "# B",
+        "",
+        "![グラフ](../images/chart.png)",
+        "",
+        "![スクリーンリーダー](media/voice.mp3)",
+        "",
+      ].join("\n"),
+      "images/chart.png": PNG_BYTES,
+      "media/demo.mp4": media.mp4,
+      "sub/media/voice.mp3": media.mp3,
+    },
   });
   return dir;
-}
+};
 
 // 2 つの文書が指す同じ画像を 1 回だけ埋め、動画・音声を出力の隣のフォルダへコピーする（正常系（画像・動画・音声を埋める））
 test("test_normal_when_media_embedded", async () => {
   // 準備
   const dir = await createMediaDir();
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual([
@@ -449,10 +474,10 @@ test("test_normal_when_media_embedded", async () => {
   expect(
     existsSync(join(dir, "dist", "docs_files", "sub", "media", "voice.mp3")),
   ).toBe(true);
-  const { page, externalRequests } = await browser.openWithFiles(
-    join(dir, "dist", "docs.html"),
-    join(dir, "dist", "docs_files"),
-  );
+  const { page, externalRequests } = await browser.openWithFiles({
+    htmlFile: join(dir, "dist", "docs.html"),
+    filesDir: join(dir, "dist", "docs_files"),
+  });
   const ready = async (selector: string) => {
     await page.waitForSelector(`article ${selector}`);
     await page.waitForFunction(
@@ -477,9 +502,9 @@ test("test_normal_when_media_embedded", async () => {
 test("test_error_when_media_copy_unwritable", async () => {
   // 準備
   const dir = await createMediaDir();
-  await writeFiles(dir, { "dist/docs_files": "ファイル\n" });
+  await writeFiles({ root: dir, files: { "dist/docs_files": "ファイル\n" } });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("dist/docs_files");
@@ -494,46 +519,49 @@ test("test_error_when_media_copy_unwritable", async () => {
 test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "extensions: [extensions/greet.js]",
-      "libraries:",
-      "  test-lib: lib/test-lib.js",
-      "syntax:",
-      "  url: vendor/highlightjs/es/",
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: README.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "extensions/greet.js": GREET_WITH_IMPORT_SOURCE,
-    "extensions/greet-text.js": 'export const TEXT = "読み込んだ";\n',
-    "lib/test-lib.js": TEST_LIB_SOURCE,
-    "README.md": [
-      "# 入口",
-      "",
-      "[ガイド](guide.md) を読み込む。",
-      "",
-      '<!-- greet: {"target": "世界"} -->',
-      "",
-      "```ts",
-      "const count: number = 1;",
-      "```",
-      "",
-    ].join("\n"),
-    "guide.md": [
-      "# ガイド",
-      "",
-      VIEW_SOURCE,
-      "",
-      '<!-- test-lib: {"items": ["a"]} -->',
-      "",
-    ].join("\n"),
-    ...(await readHighlightVendor()),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "extensions: [extensions/greet.js]",
+        "libraries:",
+        "  test-lib: lib/test-lib.js",
+        "syntax:",
+        "  url: vendor/highlightjs/es/",
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: README.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "extensions/greet.js": GREET_WITH_IMPORT_SOURCE,
+      "extensions/greet-text.js": 'export const TEXT = "読み込んだ";\n',
+      "lib/test-lib.js": TEST_LIB_SOURCE,
+      "README.md": [
+        "# 入口",
+        "",
+        "[ガイド](guide.md) を読み込む。",
+        "",
+        '<!-- greet: {"target": "世界"} -->',
+        "",
+        "```ts",
+        "const count: number = 1;",
+        "```",
+        "",
+      ].join("\n"),
+      "guide.md": [
+        "# ガイド",
+        "",
+        VIEW_SOURCE,
+        "",
+        '<!-- test-lib: {"items": ["a"]} -->',
+        "",
+      ].join("\n"),
+      ...(await readHighlightVendor()),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toBe("");
@@ -562,33 +590,36 @@ test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
 test("test_normal_when_includes_and_icons", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["docs/*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "docs/a.md": [
-      "# A",
-      "",
-      '<!-- include: {"path": "b.md", "heading": "使用方法"} -->',
-      "",
-      '<!-- include: {"path": "../共通/手順.md"} -->',
-      "",
-      "`icon:sailboat` の段落",
-      "",
-    ].join("\n"),
-    "docs/b.md": "# B\n\n## 使用方法\n\n使用方法の段落\n",
-    "共通/手順.md": "手順の段落\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["docs/*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "docs/a.md": [
+        "# A",
+        "",
+        '<!-- include: {"path": "b.md", "heading": "使用方法"} -->',
+        "",
+        '<!-- include: {"path": "../共通/手順.md"} -->',
+        "",
+        "`icon:sailboat` の段落",
+        "",
+      ].join("\n"),
+      "docs/b.md": "# B\n\n## 使用方法\n\n使用方法の段落\n",
+      "共通/手順.md": "手順の段落\n",
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.waitForSelector('.zq-inline-icon[data-icon="sailboat"] svg');
   const includes = await page.locator("article .zq-include").allTextContents();
@@ -605,52 +636,55 @@ test("test_normal_when_includes_and_icons", async () => {
 test("test_normal_when_range_scripts", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "features:",
-      "  html-scripts: true",
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: README.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "README.md": [
-      "# 入口",
-      "",
-      "[ガイド](guide.md) を読み込む。",
-      "",
-      "<!-- html -->",
-      "",
-      "```html",
-      '<div class="box">ノード</div>',
-      "```",
-      "",
-      "```css",
-      ".box { background-color: rgb(255, 0, 0); }",
-      "```",
-      "",
-      "```ts",
-      "export default (root: HTMLElement): (() => void) => {",
-      '  const box = root.querySelector<HTMLElement>(".box");',
-      "  const onClick = (): void => {",
-      '    root.classList.toggle("is-open");',
-      "  };",
-      '  box?.addEventListener("click", onClick);',
-      "  return () => {",
-      "    const w = window as unknown as { __mdmarkDestroyed?: number };",
-      "    w.__mdmarkDestroyed = (w.__mdmarkDestroyed ?? 0) + 1;",
-      "  };",
-      "};",
-      "```",
-      "",
-      "<!-- /html -->",
-      "",
-    ].join("\n"),
-    "guide.md": ["# ガイド", "", "範囲を持たない文書。", ""].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "features:",
+        "  html-scripts: true",
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: README.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "README.md": [
+        "# 入口",
+        "",
+        "[ガイド](guide.md) を読み込む。",
+        "",
+        "<!-- html -->",
+        "",
+        "```html",
+        '<div class="box">ノード</div>',
+        "```",
+        "",
+        "```css",
+        ".box { background-color: rgb(255, 0, 0); }",
+        "```",
+        "",
+        "```ts",
+        "export default (root: HTMLElement): (() => void) => {",
+        '  const box = root.querySelector<HTMLElement>(".box");',
+        "  const onClick = (): void => {",
+        '    root.classList.toggle("is-open");',
+        "  };",
+        '  box?.addEventListener("click", onClick);',
+        "  return () => {",
+        "    const w = window as unknown as { __mdmarkDestroyed?: number };",
+        "    w.__mdmarkDestroyed = (w.__mdmarkDestroyed ?? 0) + 1;",
+        "  };",
+        "};",
+        "```",
+        "",
+        "<!-- /html -->",
+        "",
+      ].join("\n"),
+      "guide.md": ["# ガイド", "", "範囲を持たない文書。", ""].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const opened = await browser.openWithCsp(join(dir, "dist", "docs.html"));
@@ -698,29 +732,32 @@ test("test_normal_when_mermaid_embedded", async () => {
       "  entry: a.md",
       "",
     ].join("\n");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": config('"*.md"'),
-    "a.md": "# A\n\n[B へ](b.md)\n",
-    "b.md": [
-      '<!-- features: {"map": false} -->',
-      "",
-      "# B",
-      "",
-      "```mermaid",
-      "flowchart LR",
-      "  A[受付] --> B[回答]",
-      "```",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": config('"*.md"'),
+      "a.md": "# A\n\n[B へ](b.md)\n",
+      "b.md": [
+        '<!-- features: {"map": false} -->',
+        "",
+        "# B",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        "  A[受付] --> B[回答]",
+        "```",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const html = await readFile(join(dir, "dist", "docs.html"), "utf8");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForSelector(
@@ -732,8 +769,11 @@ test("test_normal_when_mermaid_embedded", async () => {
   expect(externalRequests()).toEqual([]);
   await page.close();
   // mermaid のコードブロックを持たない文書だけをまとめたときは埋めない
-  await writeFiles(dir, { "mdmark.config.yaml": config('"a.md"') });
-  const onlyPlain = await runCli(["build"], dir);
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": config('"a.md"') },
+  });
+  const onlyPlain = await runCli({ args: ["build"], cwd: dir });
   expect(onlyPlain.code).toBe(0);
   const plainHtml = await readFile(join(dir, "dist", "docs.html"), "utf8");
   expect(plainHtml).not.toContain("mermaidModule");
@@ -741,56 +781,71 @@ test("test_normal_when_mermaid_embedded", async () => {
 }, 240_000);
 
 /** 段落 200 個を持ち、100 個目の段落に b.md へのリンクを持つ a.md（entry）と、段落 200 個の末尾に a.md へのリンクを持つ b.md をまとめたフォルダを作る */
-async function createLongDir(): Promise<string> {
+const createLongDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const paragraphs = (link: { at: number; text: string }) =>
-    Array.from({ length: 200 }, (_, index) =>
+    Array.from({ length: 200 }, (...[_, index]) =>
       index === link.at ? `${link.text}\n` : `段落 ${index + 1}\n`,
     ).join("\n");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": `# A\n\n${paragraphs({ at: 99, text: "[B へ](b.md)" })}`,
-    "b.md": `# B\n\n${paragraphs({ at: 199, text: "[A へ](a.md)" })}`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": `# A\n\n${paragraphs({ at: 99, text: "[B へ](b.md)" })}`,
+      "b.md": `# B\n\n${paragraphs({ at: 199, text: "[A へ](a.md)" })}`,
+    },
   });
   return dir;
-}
+};
 
 /** 開いている文書の h1 がその文字を持つまで待つ */
-async function waitForTitle(page: Page, title: string): Promise<void> {
+const waitForTitle = async ({
+  page,
+  title,
+}: {
+  page: Page;
+  title: string;
+}): Promise<void> => {
   await page.waitForFunction(
     (text) =>
       document.querySelector("article.zq h1")?.textContent?.includes(text),
     title,
   );
-}
+};
 
 /** `scrollY` がその値（±1px）になるまで待つ */
-async function waitForScrollY(page: Page, y: number): Promise<void> {
+const waitForScrollY = async ({
+  page,
+  y,
+}: {
+  page: Page;
+  y: number;
+}): Promise<void> => {
   await page.waitForFunction(
     (expected) => Math.abs(window.scrollY - expected) <= 1,
     y,
   );
-}
+};
 
 // 文書間のリンクで移ってから戻る・進むと、その履歴の項目を離れたときのスクロール位置で描く（正常系（戻る・進むで離れたときの位置に戻る））
 test("test_normal_when_back_forward_restore_scroll", async () => {
   // 準備
   const dir = await createLongDir();
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-    { width: 1280, height: 800 },
-  );
-  await waitForTitle(page, "A");
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: { width: 1280, height: 800 },
+  });
+  await waitForTitle({ page, title: "A" });
   await expect(page.evaluate(() => history.scrollRestoration)).resolves.toBe(
     "manual",
   );
@@ -798,20 +853,20 @@ test("test_normal_when_back_forward_restore_scroll", async () => {
   await toB.scrollIntoViewIfNeeded();
   const leftAt = await page.evaluate(() => window.scrollY);
   await toB.click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
   await page.evaluate(() => window.scrollTo(0, 1000));
   await page.goBack();
-  await waitForTitle(page, "A");
-  await waitForScrollY(page, leftAt);
+  await waitForTitle({ page, title: "A" });
+  await waitForScrollY({ page, y: leftAt });
   await expect(toB.isVisible()).resolves.toBe(true);
   await page.goForward();
-  await waitForTitle(page, "B");
-  await waitForScrollY(page, 1000);
+  await waitForTitle({ page, title: "B" });
+  await waitForScrollY({ page, y: 1000 });
   const toA = page.locator('article p a[href="#/a.md"]');
   await toA.scrollIntoViewIfNeeded();
   await toA.click();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
   expect(new URL(page.url()).hash).toMatch(/^#\/a\.md$/);
   expect(externalRequests()).toEqual([]);
@@ -823,18 +878,21 @@ test("test_normal_when_reload_restore_scroll", async () => {
   // 準備
   const dir = await createLongDir();
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await page.evaluate(() => window.scrollTo(0, 3000));
   await page.reload();
-  await waitForTitle(page, "A");
-  await waitForScrollY(page, 3000);
+  await waitForTitle({ page, title: "A" });
+  await waitForScrollY({ page, y: 3000 });
   await page.close();
 });
 
@@ -842,59 +900,68 @@ test("test_normal_when_reload_restore_scroll", async () => {
 test("test_normal_when_back_restore_folds_and_tabs", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": [
-      "# A",
-      "",
-      '<!-- table: {"kind": "data", "collapse": {"open": false}} -->',
-      "",
-      "| 名前 | 値 |",
-      "| --- | --- |",
-      "| りんご | 10 |",
-      "",
-      "<!-- /table -->",
-      "",
-      "```tree",
-      "docs/",
-      "└── a.md",
-      "```",
-      "",
-      "## 導入",
-      "",
-      '<!-- section: {"open": false} -->',
-      "",
-      "<!-- tabs -->",
-      "",
-      "### 一つ目",
-      "",
-      "一つ目の中身",
-      "",
-      "### 二つ目",
-      "",
-      ...Array.from({ length: 100 }, (_, index) => `段落 ${index + 1}\n`),
-      "[B へ](b.md)",
-      "",
-      "<!-- /tabs -->",
-      "",
-    ].join("\n"),
-    "b.md": "# B\n\nもう 1 つの文書。\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": [
+        "# A",
+        "",
+        '<!-- table: {"kind": "data", "collapse": {"open": false}} -->',
+        "",
+        "| 名前 | 値 |",
+        "| --- | --- |",
+        "| りんご | 10 |",
+        "",
+        "<!-- /table -->",
+        "",
+        "```tree",
+        "docs/",
+        "└── a.md",
+        "```",
+        "",
+        "## 導入",
+        "",
+        '<!-- section: {"open": false} -->',
+        "",
+        "<!-- tabs -->",
+        "",
+        "### 一つ目",
+        "",
+        "一つ目の中身",
+        "",
+        "### 二つ目",
+        "",
+        ...Array.from(
+          { length: 100 },
+          (...[_, index]) => `段落 ${index + 1}\n`,
+        ),
+        "[B へ](b.md)",
+        "",
+        "<!-- /tabs -->",
+        "",
+      ].join("\n"),
+      "b.md": "# B\n\nもう 1 つの文書。\n",
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await page.locator("article .zq-section-toggle", { hasText: "導入" }).click();
   await page.locator("article details.zq-table-details > summary").click();
   await page.locator("article .zq-tree-toggle").first().click();
@@ -903,24 +970,43 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
   await toB.scrollIntoViewIfNeeded();
   const leftAt = await page.evaluate(() => window.scrollY);
   await toB.click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   await page.goBack();
-  await waitForTitle(page, "A");
-  await waitForScrollY(page, leftAt);
+  await waitForTitle({ page, title: "A" });
+  await waitForScrollY({ page, y: leftAt });
   await expect(
     page.evaluate(() => {
-      const attributeOf = (selector: string, name: string) =>
-        document.querySelector(selector)?.getAttribute(name) ?? null;
-      const hasAttributeOf = (selector: string, name: string) =>
-        document.querySelector(selector)?.hasAttribute(name) ?? null;
+      const attributeOf = ({
+        selector,
+        name,
+      }: {
+        selector: string;
+        name: string;
+      }) => document.querySelector(selector)?.getAttribute(name) ?? null;
+      const hasAttributeOf = ({
+        selector,
+        name,
+      }: {
+        selector: string;
+        name: string;
+      }) => document.querySelector(selector)?.hasAttribute(name) ?? null;
       return {
-        section: attributeOf(
-          "article .zq-section-toggle[aria-controls='section-導入']",
-          "aria-expanded",
-        ),
-        hidden: hasAttributeOf('[id="section-導入"]', "hidden"),
-        table: hasAttributeOf("article details.zq-table-details", "open"),
-        tree: attributeOf("article .zq-tree-toggle", "aria-expanded"),
+        section: attributeOf({
+          selector: "article .zq-section-toggle[aria-controls='section-導入']",
+          name: "aria-expanded",
+        }),
+        hidden: hasAttributeOf({
+          selector: '[id="section-導入"]',
+          name: "hidden",
+        }),
+        table: hasAttributeOf({
+          selector: "article details.zq-table-details",
+          name: "open",
+        }),
+        tree: attributeOf({
+          selector: "article .zq-tree-toggle",
+          name: "aria-expanded",
+        }),
         tab:
           [...document.querySelectorAll("article .zq-tab")]
             .find((tab) => tab.textContent?.includes("二つ目"))
@@ -947,12 +1033,15 @@ test("test_normal_when_session_storage_unavailable", async () => {
   // 準備
   const dir = await createLongDir();
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
   await page.addInitScript(() => {
     Object.defineProperty(window, "sessionStorage", {
@@ -970,13 +1059,13 @@ test("test_normal_when_session_storage_unavailable", async () => {
     }
   });
   await page.reload();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   const toB = page.locator('article p a[href="#/b.md"]');
   await toB.scrollIntoViewIfNeeded();
   await toB.click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   await page.goBack();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
   expect(errors).toEqual([]);
   expect(warnings.some((text) => text.includes("表示の状態"))).toBe(true);
@@ -984,7 +1073,13 @@ test("test_normal_when_session_storage_unavailable", async () => {
 });
 
 /** グループ place を持つ map の範囲の文書 */
-const mapPlaceDoc = (title: string, links: string): string =>
+const mapPlaceDoc = ({
+  title,
+  links,
+}: {
+  title: string;
+  links: string;
+}): string =>
   [
     `# ${title}`,
     "",
@@ -1012,27 +1107,32 @@ const mapPlaceDoc = (title: string, links: string): string =>
 test("test_normal_when_switch_clears_map_query", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": mapPlaceDoc("A", "[B へ](b.md)"),
-    "b.md": mapPlaceDoc("B", "[A へ](a.md)"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": mapPlaceDoc({ title: "A", links: "[B へ](b.md)" }),
+      "b.md": mapPlaceDoc({ title: "B", links: "[A へ](a.md)" }),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.evaluate(() => sessionStorage.clear());
   const url = new URL(page.url());
   url.search = "?keep=1";
   await page.goto(url.href);
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   const enter = page.locator(
     'article figure[data-diagram="map"] [data-group-enter="place"]',
   );
@@ -1043,7 +1143,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   await expect(params()).resolves.toEqual(["keep=1", "map-1=place"]);
   // 実行: 文書の一覧で b.md へ移る
   await page.locator('.zq-bundle-side .zq-doc-list a[href="#/b.md"]').click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   // 検証: map- のキーが消え、ほかのキーは変わらず、b.md の図を全体から描く
   await page
     .locator('article figure[data-diagram="map"] [data-group-enter="place"]')
@@ -1056,7 +1156,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   ).resolves.toBe(true);
   // 実行・検証: 戻ると a.md の図を「配置」の中から描く
   await page.goBack();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await page.waitForFunction(
     () =>
       document.querySelector(
@@ -1072,25 +1172,30 @@ test("test_normal_when_switch_clears_map_query", async () => {
 test("test_normal_when_map_state_per_document", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": mapPlaceDoc("A", "[B へ](b.md)"),
-    "b.md": mapPlaceDoc("B", "[A へ](a.md)"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": mapPlaceDoc({ title: "A", links: "[B へ](b.md)" }),
+      "b.md": mapPlaceDoc({ title: "B", links: "[A へ](a.md)" }),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   /** 図の「配置」が閉じているか（図を描き終えるまで待つ） */
   const placeClosed = async (): Promise<boolean> => {
     await page
@@ -1111,15 +1216,15 @@ test("test_normal_when_map_state_per_document", async () => {
   await expect.poll(placeClosed).toBe(true);
   // 実行・検証: 文書の一覧で b.md へ移ると、b.md の図の「配置」は開いている
   await page.locator('.zq-bundle-side .zq-doc-list a[href="#/b.md"]').click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   await expect(placeClosed()).resolves.toBe(false);
   // 実行・検証: 戻ると、a.md の図の「配置」が閉じている
   await page.goBack();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await expect.poll(placeClosed).toBe(true);
   // 実行・検証: 再読み込みの後も、a.md の図の「配置」が閉じている
   await page.reload();
-  await waitForTitle(page, "A");
+  await waitForTitle({ page, title: "A" });
   await expect.poll(placeClosed).toBe(true);
   await page.close();
 }, 180_000);
@@ -1128,24 +1233,29 @@ test("test_normal_when_map_state_per_document", async () => {
 test("test_normal_when_map_config", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      MAP_STORE_CONFIG,
-      "build:",
-      '  include: ["*.md"]',
-      "  entry: a.md",
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": mapStoreDoc("A", "[B へ](b.md)"),
-    "b.md": mapStoreDoc("B"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        MAP_STORE_CONFIG,
+        "build:",
+        '  include: ["*.md"]',
+        "  entry: a.md",
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": mapStoreDoc({ title: "A", links: "[B へ](b.md)" }),
+      "b.md": mapStoreDoc({ title: "B" }),
+    },
   });
   // 実行
-  const result = await runCli(["build"], dir);
+  const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
-  await waitForTitle(page, "A");
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
+  await waitForTitle({ page, title: "A" });
   const expected = {
     label: "保存先",
     shape: "rect",
@@ -1154,31 +1264,31 @@ test("test_normal_when_map_config", async () => {
   };
   await expect(readMapStore(page)).resolves.toEqual(expected);
   await page.locator('article p a[href="#/b.md"]').click();
-  await waitForTitle(page, "B");
+  await waitForTitle({ page, title: "B" });
   await expect(readMapStore(page)).resolves.toEqual(expected);
   await page.close();
 }, 180_000);
 
 /** 隠す書き出しの結合テストのフォルダを 2 つ作り、隠したまとめと `--keep-traces` のまとめを書き出す */
-async function buildBothTraces(): Promise<{
+const buildBothTraces = async (): Promise<{
   hiddenDir: string;
   keptDir: string;
   hidden: Awaited<ReturnType<typeof runCli>>;
   kept: Awaited<ReturnType<typeof runCli>>;
-}> {
+}> => {
   const hiddenDir = await createTempDir();
   const keptDir = await createTempDir();
   for (const dir of [hiddenDir, keptDir]) {
     await copyMermaidVendor(dir);
-    await writeFiles(dir, TRACES_FILES);
+    await writeFiles({ root: dir, files: TRACES_FILES });
   }
-  const hidden = await runCli(["build"], hiddenDir);
-  const kept = await runCli(["build", "--keep-traces"], keptDir);
+  const hidden = await runCli({ args: ["build"], cwd: hiddenDir });
+  const kept = await runCli({ args: ["build", "--keep-traces"], cwd: keptDir });
   return { hiddenDir, keptDir, hidden, kept };
-}
+};
 
 /** CSP を付けて開き、入口の文書の mermaid の図と拡張が描かれるまで待つ */
-async function openBundleTraces(file: string) {
+const openBundleTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
@@ -1193,7 +1303,7 @@ async function openBundleTraces(file: string) {
         ?.textContent?.includes("greet:利用者") === true,
   );
   return opened;
-}
+};
 
 // 隠さない書き出しを指定しないとき、文書をHTMLに書き出すと同じく隠し、ファイル名に mdmark を含む文書へも行き来できる（正常系（mdmark を使用していることを隠す））
 test("test_normal_when_traces_hidden", async () => {

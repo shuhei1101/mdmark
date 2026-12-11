@@ -6,10 +6,13 @@ const loadLayout = () => import("../../../../src/map/mindmap-layout.ts");
 const loadMindmap = () => import("../../../../src/map/mindmap.ts");
 
 /** 全ての項目の大きさを 100 × 40 にしてモックのマインドマップを配置する */
-async function layoutMock(options: {
+const layoutMock = async ({
+  arrange,
+  collapsed,
+}: {
   arrange?: "tidy" | "radial";
   collapsed?: string[];
-}) {
+}) => {
   const { layoutMindmap } = await loadLayout();
   const { parseMindmap } = await loadMindmap();
   const mindmap = parseMindmap(MINDMAP);
@@ -18,8 +21,8 @@ async function layoutMock(options: {
   );
   const layout = layoutMindmap({
     mindmap,
-    arrange: options.arrange ?? "tidy",
-    collapsed: new Set(options.collapsed ?? []),
+    arrange: arrange ?? "tidy",
+    collapsed: new Set(collapsed ?? []),
     sizes,
   });
   /** 表示する文字の項目の配置（同じ文字は最初の項目。描いていなければ undefined） */
@@ -41,7 +44,7 @@ async function layoutMock(options: {
     return mindmap.items.find((item) => item.order === order)?.stateKey;
   };
   return { mindmap, layout, find, placed, parentOf };
-}
+};
 
 /** 曲線の始点と終点 */
 const endsOf = (d: string) => {
@@ -57,10 +60,13 @@ const middle = (item: { y: number; height: number }) =>
   item.y + item.height / 2;
 
 /** 2 つの矩形が重なるか */
-const overlaps = (
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number },
-) =>
+const overlaps = ({
+  a,
+  b,
+}: {
+  a: { x: number; y: number; width: number; height: number };
+  b: { x: number; y: number; width: number; height: number };
+}) =>
   a.x < b.x + b.width &&
   b.x < a.x + a.width &&
   a.y < b.y + b.height &&
@@ -91,7 +97,7 @@ test("test_layout_mindmap", async () => {
     placed(label),
   );
   const tops = children.map((item) => item.y);
-  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(tops).toEqual([...tops].sort((...[a, b]) => a - b));
   expect(new Set(tops).size).toBe(tops.length);
   expect(middle(placed("目的"))).toBeCloseTo(
     (middle(placed("利用者を増やす")) +
@@ -104,10 +110,10 @@ test("test_layout_mindmap", async () => {
     "orange",
     "purple",
   ]);
-  const overlapping = layout.items.flatMap((first, index) =>
+  const overlapping = layout.items.flatMap((...[first, index]) =>
     layout.items
       .slice(index + 1)
-      .filter((second) => overlaps(first, second))
+      .filter((second) => overlaps({ a: first, b: second }))
       .map((second) => `${first.stateKey}・${second.stateKey}`),
   );
   expect(overlapping).toEqual([]);
@@ -155,11 +161,15 @@ test("test_layout_mindmap_when_curves", async () => {
   const tidy = await layoutMock({ arrange: "tidy" });
   const radial = await layoutMock({ arrange: "radial" });
   // 検証
-  const curveOf = (
-    layout: { curves: Array<{ from: string; to: string; d: string }> },
-    from: string,
-    to: string,
-  ) =>
+  const curveOf = ({
+    layout,
+    from,
+    to,
+  }: {
+    layout: { curves: Array<{ from: string; to: string; d: string }> };
+    from: string;
+    to: string;
+  }) =>
     endsOf(
       String(
         layout.curves.find((curve) => curve.from === from && curve.to === to)
@@ -169,10 +179,18 @@ test("test_layout_mindmap_when_curves", async () => {
   const root = tidy.placed("企画の論点");
   const purpose = tidy.placed("目的");
   const grow = tidy.placed("利用者を増やす");
-  const first = curveOf(tidy.layout, root.stateKey, purpose.stateKey);
+  const first = curveOf({
+    layout: tidy.layout,
+    from: root.stateKey,
+    to: purpose.stateKey,
+  });
   expect(first.start[0]).toBeCloseTo(root.x + root.width);
   expect(first.start[1]).toBeCloseTo(middle(root));
-  const second = curveOf(tidy.layout, purpose.stateKey, grow.stateKey);
+  const second = curveOf({
+    layout: tidy.layout,
+    from: purpose.stateKey,
+    to: grow.stateKey,
+  });
   expect(second.start[0]).toBeCloseTo(purpose.x + purpose.width);
   expect(second.start[1]).toBeCloseTo(middle(purpose));
   expect(second.end[0]).toBeCloseTo(grow.x);
@@ -184,7 +202,11 @@ test("test_layout_mindmap_when_curves", async () => {
   );
   expect(issue).toBeDefined();
   if (issue === undefined) return;
-  const third = curveOf(radial.layout, team.stateKey, issue.stateKey);
+  const third = curveOf({
+    layout: radial.layout,
+    from: team.stateKey,
+    to: issue.stateKey,
+  });
   expect(third.start[0]).toBeCloseTo(team.x);
   expect(third.start[1]).toBeCloseTo(middle(team));
   expect(third.end[0]).toBeCloseTo(issue.x + issue.width);

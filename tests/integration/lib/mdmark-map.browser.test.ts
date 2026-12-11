@@ -1,6 +1,8 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkNodeClickDetail } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -30,7 +32,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -81,7 +83,13 @@ const press = (target: Element): void => {
 };
 
 /** 値が無ければ、無いものの名前で例外を投げる */
-const must = <T>(value: T | null | undefined, what: string): T => {
+const must = <T>({
+  value,
+  what,
+}: {
+  value: T | null | undefined;
+  what: string;
+}): T => {
   if (value === null || value === undefined) {
     throw new Error(`${what}が無い`);
   }
@@ -92,7 +100,9 @@ const must = <T>(value: T | null | undefined, what: string): T => {
 test("test_normal", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   const ids: string[] = [];
   element.addEventListener("mdmark-node-click", (event) => {
     ids.push((event as CustomEvent<MdmarkNodeClickDetail>).detail.id);
@@ -103,10 +113,10 @@ test("test_normal", async () => {
   // 実行
   await settled(element);
   // 検証: 図の枠とノード・線
-  const figure = must(
-    element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-    "map の図",
-  );
+  const figure = must({
+    value: element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
+    what: "map の図",
+  });
   expect(figure.querySelector(".mdmark-diagram-title")?.textContent).toContain(
     "全体の構成",
   );
@@ -115,10 +125,12 @@ test("test_normal", async () => {
   ).toHaveLength(3);
   expect(figure.querySelectorAll(".map-wire-hit[data-wire]")).toHaveLength(2);
   // 検証: api のノードにポインターを重ねると補足の説明のツールチップが出る
-  const apiNode = must(
-    figure.querySelector<HTMLElement>('.mdmark-diagram-node[data-node="api"]'),
-    "api のノード",
-  );
+  const apiNode = must({
+    value: figure.querySelector<HTMLElement>(
+      '.mdmark-diagram-node[data-node="api"]',
+    ),
+    what: "api のノード",
+  });
   await userEvent.hover(apiNode);
   const info = apiNode.querySelector<HTMLElement>(".mdmark-diagram-info");
   if (info) {
@@ -132,32 +144,37 @@ test("test_normal", async () => {
     ).toBe(true),
   );
   // 実行: api のノードを押す
-  const node = must(
-    figure.querySelector('.mdmark-diagram-node[data-node="api"]'),
-    "api のノード",
-  );
+  const node = must({
+    value: figure.querySelector('.mdmark-diagram-node[data-node="api"]'),
+    what: "api のノード",
+  });
   press(node);
   // 検証
   expect(ids).toEqual(["api"]);
   expect(node.hasAttribute("data-selected")).toBe(true);
   // 実行: フォーカスして Enter を押す
-  must(
-    figure.querySelector<HTMLElement>(
+  must({
+    value: figure.querySelector<HTMLElement>(
       '[data-node="api"] > .mdmark-diagram-node-hit',
     ),
-    "api のノードの押せる要素",
-  ).focus();
+    what: "api のノードの押せる要素",
+  }).focus();
   await userEvent.keyboard("{Enter}");
   // 検証
   expect(ids).toEqual(["api", "api"]);
   // 実行: 拡大・縮小のボタンと線を押す
   for (const tool of ["in", "out"]) {
-    must(
-      figure.querySelector<HTMLButtonElement>(`[data-tool="${tool}"]`),
-      `${tool} のボタン`,
-    ).click();
+    must({
+      value: figure.querySelector<HTMLButtonElement>(`[data-tool="${tool}"]`),
+      what: `${tool} のボタン`,
+    }).click();
   }
-  press(must(figure.querySelector('.map-wire-hit[data-wire="ui->api"]'), "線"));
+  press(
+    must({
+      value: figure.querySelector('.map-wire-hit[data-wire="ui->api"]'),
+      what: "線",
+    }),
+  );
   // 検証: 届かない
   expect(ids).toEqual(["api", "api"]);
 });
@@ -190,7 +207,9 @@ test("test_error_when_data_invalid", async () => {
       },
     ];
   for (const { assign, name } of cases) {
-    const element = place(document.createElement("mdmark-map") as MapElement);
+    const element = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
     // 実行
     expect(() => assign(element)).not.toThrow();
     await settled(element);
@@ -212,7 +231,13 @@ const DIFF_BEFORE =
   "flowchart LR\n  screen[画面] --> api[API]\n  api --> db[(DB)]\n";
 
 /** 図の枠の中で `data-change` が `change` の要素の `data-node`・`data-wire` */
-const changed = (root: Element, change: string): string[] => [
+const changed = ({
+  root,
+  change,
+}: {
+  root: Element;
+  change: string;
+}): string[] => [
   ...new Set(
     [...root.querySelectorAll<HTMLElement>(`[data-change="${change}"]`)]
       .map((item) => item.dataset.node ?? item.dataset.wire ?? "")
@@ -224,36 +249,49 @@ const changed = (root: Element, change: string): string[] => [
 test("test_normal_when_diff_given", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   // 実行
   element.source = DIFF_SOURCE;
   element.options = { title: "全体の構成", before: DIFF_BEFORE };
   await settled(element);
   // 検証
-  const figure = must(
-    element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-    "map の図",
-  );
-  expect(changed(figure, "added").sort()).toEqual(["api->cache", "cache"]);
-  expect(changed(figure, "removed").sort()).toEqual(["api->db", "db"]);
+  const figure = must({
+    value: element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
+    what: "map の図",
+  });
+  expect(changed({ root: figure, change: "added" }).sort()).toEqual([
+    "api->cache",
+    "cache",
+  ]);
+  expect(changed({ root: figure, change: "removed" }).sort()).toEqual([
+    "api->db",
+    "db",
+  ]);
   expect(figure.querySelector('[data-node="db"]')).not.toBeNull();
-  const legend = must(figure.querySelector(".mdmark-diagram-legend"), "凡例");
+  const legend = must({
+    value: figure.querySelector(".mdmark-diagram-legend"),
+    what: "凡例",
+  });
   expect(legend.querySelector('[data-sample="change-added"]')).not.toBeNull();
   expect(legend.querySelector('[data-sample="change-removed"]')).not.toBeNull();
   // 実行: 種類が違う before
-  const other = place(document.createElement("mdmark-map") as MapElement);
+  const other = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   other.source = DIFF_SOURCE;
   other.options = { before: "sequenceDiagram\n  A->>B: 呼ぶ\n" };
   await settled(other);
   // 検証
-  const otherFigure = must(
-    other.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-    "map の図",
-  );
-  const warning = must(
-    other.querySelector(".mdmark-syntax-warning"),
-    "記載の警告",
-  );
+  const otherFigure = must({
+    value: other.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
+    what: "map の図",
+  });
+  const warning = must({
+    value: other.querySelector(".mdmark-syntax-warning"),
+    what: "記載の警告",
+  });
   expect(
     warning.compareDocumentPosition(otherFigure) &
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -280,8 +318,8 @@ const wheelUp = (target: Element): boolean => {
 /** 倍率のボタンの文字の数（%） */
 const zoomPercent = (figure: Element): number =>
   Number.parseFloat(
-    must(figure.querySelector(".mdmark-diagram-zoom"), "倍率").textContent ??
-      "",
+    must({ value: figure.querySelector(".mdmark-diagram-zoom"), what: "倍率" })
+      .textContent ?? "",
   );
 
 // Raw のボタンで図と記法を切り替え、ホイールで拡大・縮小する（正常系（Raw とホイールの拡大））
@@ -290,35 +328,40 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   await loadBuilt();
   const spacer = document.createElement("div");
   spacer.style.height = "2000px";
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   element.after(spacer);
   element.source = SOURCE;
   element.options = { title: "全体の構成", raw: true, wheelZoom: true };
   await settled(element);
-  const figure = must(
-    element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-    "map の図",
-  );
-  const raw = must(
-    figure.querySelector<HTMLButtonElement>(
+  const figure = must({
+    value: element.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
+    what: "map の図",
+  });
+  const raw = must({
+    value: figure.querySelector<HTMLButtonElement>(
       ".mdmark-diagram-tools .mdmark-code-raw",
     ),
-    "Raw のボタン",
-  );
+    what: "Raw のボタン",
+  });
   // 検証: 倍率の前の Raw のボタン
   expect(raw.textContent?.trim()).toMatch(/^Raw/);
   expect(
     raw.compareDocumentPosition(
-      must(figure.querySelector(".mdmark-diagram-zoom"), "倍率"),
+      must({
+        value: figure.querySelector(".mdmark-diagram-zoom"),
+        what: "倍率",
+      }),
     ) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   // 実行・検証: Raw を押す
   raw.click();
   await vi.waitFor(() => expect(raw.getAttribute("aria-pressed")).toBe("true"));
-  const pre = must(
-    figure.querySelector<HTMLElement>("pre.mdmark-diagram-raw"),
-    "記法",
-  );
+  const pre = must({
+    value: figure.querySelector<HTMLElement>("pre.mdmark-diagram-raw"),
+    what: "記法",
+  });
   expect(pre.textContent?.trimEnd()).toBe(SOURCE.trimEnd());
   expect(pre.getBoundingClientRect().height).toBeGreaterThan(0);
   const graphic = figure.querySelector<HTMLElement>(
@@ -337,32 +380,36 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
       ?.getBoundingClientRect().height ?? 0,
   ).toBeGreaterThan(0);
   // 実行・検証: ホイールで拡大する
-  const node = must(
-    figure.querySelector('.mdmark-diagram-node[data-node="api"]'),
-    "api のノード",
-  );
+  const node = must({
+    value: figure.querySelector('.mdmark-diagram-node[data-node="api"]'),
+    what: "api のノード",
+  });
   const scrollY = window.scrollY;
   const prevented = wheelUp(node);
   await vi.waitFor(() => expect(zoomPercent(figure)).toBeGreaterThan(100));
   expect(prevented).toBe(true);
   expect(window.scrollY).toBe(scrollY);
   // 実行・検証: raw・wheelZoom を省いた要素
-  const plain = place(document.createElement("mdmark-map") as MapElement);
+  const plain = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   plain.source = SOURCE;
   plain.options = { title: "全体の構成" };
   await settled(plain);
-  const plainFigure = must(
-    plain.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-    "map の図",
-  );
+  const plainFigure = must({
+    value: plain.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
+    what: "map の図",
+  });
   expect(plainFigure.querySelector(".mdmark-code-raw")).toBeNull();
   const before = zoomPercent(plainFigure);
   expect(
     wheelUp(
-      must(
-        plainFigure.querySelector('.mdmark-diagram-node[data-node="api"]'),
-        "api のノード",
-      ),
+      must({
+        value: plainFigure.querySelector(
+          '.mdmark-diagram-node[data-node="api"]',
+        ),
+        what: "api のノード",
+      }),
     ),
   ).toBe(false);
   await new Promise((resolve) => setTimeout(resolve, 100));
@@ -376,8 +423,8 @@ const MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/";
 
 /** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
 type CdpSession = {
-  send: (method: string, params?: unknown) => Promise<unknown>;
-  on: (event: string, handler: (params: unknown) => void) => void;
+  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
+  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
 };
 
 /** ArrayBuffer を base64 の文字にする */
@@ -393,12 +440,12 @@ const toBase64 = (buffer: ArrayBuffer): string => {
 
 /** jsDelivr の mermaid への要求を、結合テストの開発サーバーが配る同じ版の mermaid に差し替える。返却する関数で差し替えを削除する */
 const serveMermaidLocally = async (): Promise<() => Promise<void>> => {
-  const session = cdp() as unknown as CdpSession;
+  const session = unchecked<CdpSession>(cdp());
   session.on("Fetch.requestPaused", (params: unknown) => {
-    const { requestId, request } = params as {
+    const { requestId, request } = unchecked<{
       requestId: string;
       request: { url: string };
-    };
+    }>(params);
     const rest = request.url.slice(MERMAID_CDN.length);
     void fetch(`/fixtures/mermaid/map/${rest}`)
       .then((response) => response.arrayBuffer())
@@ -430,7 +477,9 @@ test(
     await loadBuilt();
     const restore = await serveMermaidLocally();
     try {
-      const element = place(document.createElement("mdmark-map") as MapElement);
+      const element = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       // 実行
       element.source =
         'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -457,25 +506,27 @@ test(
 /** ノード 20 個を一列につないだ縦長の図 */
 const TALL_SOURCE = `flowchart TB\n${Array.from(
   { length: 19 },
-  (_, index) =>
+  (...[_, index]) =>
     `  n${index}[項目 ${index}] --> n${index + 1}[項目 ${index + 1}]`,
 ).join("\n")}\n`;
 
 /** 図の枠の中の表示する枠 */
 const viewportIn = (element: Element): HTMLElement =>
-  must(
-    element.querySelector<HTMLElement>(
+  must({
+    value: element.querySelector<HTMLElement>(
       '[role="group"][aria-roledescription="図"]',
     ),
-    "表示する枠",
-  );
+    what: "表示する枠",
+  });
 
 /** 倍率の表示 */
 const zoomTextIn = (element: Element): string =>
-  must(
-    element.querySelector<HTMLButtonElement>('button[aria-label^="倍率"]'),
-    "倍率のボタン",
-  ).textContent ?? "";
+  must({
+    value: element.querySelector<HTMLButtonElement>(
+      'button[aria-label^="倍率"]',
+    ),
+    what: "倍率のボタン",
+  }).textContent ?? "";
 
 /** 図の中身に掛かる倍率（`transform` の `scale()`） */
 const stageScaleIn = (element: Element): number =>
@@ -491,20 +542,20 @@ const settledFigure = async (element: HTMLElement): Promise<HTMLElement> => {
   await settled(element);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
-  return must(
-    element.querySelector<HTMLElement>("figure.mdmark-diagram"),
-    "図の枠",
-  );
+  return must({
+    value: element.querySelector<HTMLElement>("figure.mdmark-diagram"),
+    what: "図の枠",
+  });
 };
 
 /** 表示する枠の中に図の全体が収まり、縦にも横にもスクロールできない */
 const expectFits = (element: Element): void => {
   const viewport = viewportIn(element);
   const outer = viewport.getBoundingClientRect();
-  const inner = must(
-    viewport.querySelector<HTMLElement>(".mdmark-diagram-stage"),
-    "図の中身",
-  ).getBoundingClientRect();
+  const inner = must({
+    value: viewport.querySelector<HTMLElement>(".mdmark-diagram-stage"),
+    what: "図の中身",
+  }).getBoundingClientRect();
   expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1);
   expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1);
   expect(inner.left).toBeGreaterThanOrEqual(outer.left - 1);
@@ -530,7 +581,7 @@ test(
     try {
       for (const source of [SOURCE, TALL_SOURCE]) {
         const element = place(
-          document.createElement("mdmark-map") as MapElement,
+          document.createElement("mdmark-map") satisfies MapElement,
         );
         element.style.width = "800px";
         element.style.height = "600px";
@@ -562,7 +613,7 @@ test(
         ).toBeNull();
       }
       // 実行: 縦長の図の要素の高さを 400px に変える
-      const tall = placed.at(-1)?.querySelector("mdmark-map") as MapElement;
+      const tall = defined(placed.at(-1)?.querySelector("mdmark-map"));
       const before = stageScaleIn(tall);
       tall.style.height = "400px";
       // 検証
@@ -570,10 +621,12 @@ test(
       expect(zoomTextIn(tall)).toBe("100%");
       expectFits(tall);
       // 実行: 拡大のボタンを押してから高さを 500px に変える
-      must(
-        tall.querySelector<HTMLButtonElement>('button[aria-label="拡大"]'),
-        "拡大のボタン",
-      ).click();
+      must({
+        value: tall.querySelector<HTMLButtonElement>(
+          'button[aria-label="拡大"]',
+        ),
+        what: "拡大のボタン",
+      }).click();
       const zoomed = stageScaleIn(tall);
       tall.style.height = "500px";
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -582,11 +635,15 @@ test(
       expect(stageScaleIn(tall)).toBeCloseTo(zoomed, 5);
 
       // 実行: 高さを指定しない要素と fill を省いた要素
-      const loose = place(document.createElement("mdmark-map") as MapElement);
+      const loose = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       loose.style.width = "800px";
       loose.source = TALL_SOURCE;
       loose.options = { fill: true };
-      const plain = place(document.createElement("mdmark-map") as MapElement);
+      const plain = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       plain.style.width = "800px";
       plain.source = TALL_SOURCE;
       // 検証
@@ -598,7 +655,9 @@ test(
       expect(stageScaleIn(loose)).toBeCloseTo(stageScaleIn(plain), 5);
 
       // 実行: map が描かない種類
-      const pie = place(document.createElement("mdmark-map") as MapElement);
+      const pie = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       pie.style.width = "800px";
       pie.style.height = "600px";
       pie.source = 'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -612,10 +671,10 @@ test(
         { timeout: MERMAID_WAIT_MS },
       );
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      const pieFigure = must(
-        pie.querySelector<HTMLElement>("figure.mdmark-diagram"),
-        "図の枠",
-      );
+      const pieFigure = must({
+        value: pie.querySelector<HTMLElement>("figure.mdmark-diagram"),
+        what: "図の枠",
+      });
       expect(
         Math.abs(
           pieFigure.getBoundingClientRect().bottom -

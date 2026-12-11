@@ -80,7 +80,13 @@ const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
 };
 
 /** `render` のメッセージ */
-const renderOf = (markdown: string, previous?: string): HostMessage => ({
+const renderOf = ({
+  markdown,
+  previous,
+}: {
+  markdown: string;
+  previous?: string;
+}): HostMessage => ({
   type: "render",
   uri: "file:///guide.md",
   markdown,
@@ -99,7 +105,7 @@ const meta = {
     distJs: LOCAL_DIST_JS,
     version: "v0.7.0",
     load: loadMdmark,
-    messages: [renderOf(SAMPLE_MARKDOWN)],
+    messages: [renderOf({ markdown: SAMPLE_MARKDOWN })],
   },
 } satisfies Meta<PanelStoryArgs>;
 export default meta;
@@ -146,7 +152,7 @@ export const DiffUnsupported: Story = {
       Promise.resolve({
         mount: () => ({ update: () => undefined, destroy: () => undefined }),
       }),
-    messages: [renderOf("A2", "A1")],
+    messages: [renderOf({ markdown: "A2", previous: "A1" })],
   },
 };
 
@@ -154,7 +160,7 @@ export const ConfigError: Story = {
   name: "ConfigError",
   args: {
     messages: [
-      renderOf(SAMPLE_MARKDOWN),
+      renderOf({ markdown: SAMPLE_MARKDOWN }),
       { type: "configError", path: "mdmark.config.yaml", line: 4 },
     ],
   },
@@ -163,6 +169,10 @@ export const ConfigError: Story = {
 export const MediaError: Story = {
   name: "MediaError",
   args: {
-    messages: [renderOf(`${SAMPLE_MARKDOWN}\n![操作の動画](media/demo.mov)\n`)],
+    messages: [
+      renderOf({
+        markdown: `${SAMPLE_MARKDOWN}\n![操作の動画](media/demo.mov)\n`,
+      }),
+    ],
   },
 };

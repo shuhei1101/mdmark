@@ -29,34 +29,44 @@ export type CellMergePlan = {
 };
 
 /** 結合できないセルの警告の項目 */
-function mergeWarning(options: {
+const mergeWarning = ({
+  label,
+  row,
+  column,
+  reason,
+}: {
   label: string;
   row: number;
   column: number;
   reason: string;
-}): WarningItem {
-  const { label, row, column, reason } = options;
+}): WarningItem => {
   return {
     label,
     message: `${row + 1} 行目の ${column + 1} 列目は、${reason}。記載した文字のまま描いています。`,
   };
-}
+};
 
 /** 結合したセルなら始まりのセルの位置、そうでなければ自分の位置を返却する */
-function sourceOf(
-  cells: PlannedCell[][],
-  row: number,
-  column: number,
-): [number, number] {
+const sourceOf = ({
+  cells,
+  row,
+  column,
+}: {
+  cells: PlannedCell[][];
+  row: number;
+  column: number;
+}): [number, number] => {
   return cells[row]?.[column]?.source ?? [row, column];
-}
+};
 
 /** 表のセルの文字の格子から、`^^`・`<<` の結合を決める */
-export function planCellMerges(options: {
+export const planCellMerges = ({
+  cells: texts,
+  headRows,
+}: {
   cells: string[][];
   headRows: number;
-}): CellMergePlan {
-  const { cells: texts, headRows } = options;
+}): CellMergePlan => {
   const cells: PlannedCell[][] = texts.map((row) =>
     row.map(() => ({ rowspan: 1, colspan: 1 })),
   );
@@ -77,38 +87,44 @@ export function planCellMerges(options: {
   }
   return {
     cells,
-    mergeColumns: [...mergeColumns].sort((a, b) => a - b),
+    mergeColumns: [...mergeColumns].sort((...[a, b]) => a - b),
     warnings,
   };
-}
+};
 
 /** `^^` は上へ、`<<` は左へ結合する。結合できないときは理由を返却する */
-function planMerge(options: {
+const planMerge = ({
+  text,
+  ...place
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
   text: string;
-}): string | undefined {
-  const { text, ...place } = options;
+}): string | undefined => {
   return text === MERGE_UP ? planUp(place) : planLeft(place);
-}
+};
 
 /** `^^` のセルを上のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-function planUp(options: {
+const planUp = ({
+  cells,
+  row,
+  column,
+  headRows,
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
-}): string | undefined {
-  const { cells, row, column, headRows } = options;
+}): string | undefined => {
   if (row === 0) {
     return "上に結合するセルがありません";
   }
   if (row === headRows) {
     return "見出しの行と本文の行をまたいで結合できません";
   }
-  const [sourceRow, sourceColumn] = sourceOf(cells, row - 1, column);
+  const [sourceRow, sourceColumn] = sourceOf({ cells, row: row - 1, column });
   const source = cells[sourceRow]?.[sourceColumn];
   // 始まりのセルが 1 列で、すぐ下の行へ伸ばすときだけ矩形のまま結合できる
   if (
@@ -126,19 +142,26 @@ function planUp(options: {
     cell.source = [sourceRow, sourceColumn];
   }
   return undefined;
-}
+};
 
 /** `<<` のセルを左のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-function planLeft(options: {
+const planLeft = ({
+  cells,
+  row,
+  column,
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
-}): string | undefined {
-  const { cells, row, column } = options;
+}): string | undefined => {
   if (column === 0) {
     return "左に結合するセルがありません";
   }
-  const [sourceRow, sourceColumn] = sourceOf(cells, row, column - 1);
+  const [sourceRow, sourceColumn] = sourceOf({
+    cells,
+    row,
+    column: column - 1,
+  });
   const source = cells[sourceRow]?.[sourceColumn];
   // 始まりのセルが 1 行で、すぐ右の列へ伸ばすときだけ矩形のまま結合できる
   if (
@@ -156,19 +179,21 @@ function planLeft(options: {
     cell.source = [sourceRow, sourceColumn];
   }
   return undefined;
-}
+};
 
 /** 見出しの結合の計画から、最下段の列ごとに、その列を覆う上の行の `colspan` を持つ見出しの `{行}:{位置}` を返却する（無ければ `undefined`） */
-export function headerGroupsOf(options: {
+export const headerGroupsOf = ({
+  head,
+  plan,
+}: {
   /** 見出しの行のセルの文字 */
   head: string[][];
   /** `planCellMerges` の結果 */
   plan: CellMergePlan;
-}): Array<string | undefined> {
-  const { head, plan } = options;
+}): Array<string | undefined> => {
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
-  return Array.from({ length: columns }, (_, column) => {
+  return Array.from({ length: columns }, (...[_, column]) => {
     // 複数の行が覆うときは最も下の行を選ぶ
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cells = plan.cells[row] ?? [];
@@ -186,4 +211,4 @@ export function headerGroupsOf(options: {
     }
     return undefined;
   });
-}
+};

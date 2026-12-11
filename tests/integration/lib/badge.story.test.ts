@@ -16,7 +16,7 @@ afterAll(holder.close);
 // 文中の札は、線で囲んだ角丸の札で、文言をそのまま出す（Inline）
 test("test_inline", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--inline");
+  const page = await holder.openStory({ id: "parts-badge--inline" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   await expect(badge.innerText()).resolves.toBe("v0.2.0");
@@ -36,7 +36,7 @@ test("test_inline", async () => {
 // 文言が長く行の幅を超えても、札の中で折り返し、横スクロールが出ない（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--long");
+  const page = await holder.openStory({ id: "parts-badge--long" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   const layout = await badge.evaluate((element) => {
@@ -52,70 +52,70 @@ test("test_long", async () => {
 });
 
 /** 色のバッジの面と文字の色と、色のプリセットの値 */
-async function readColored(page: Page, color: string) {
+const readColored = async ({ page, color }: { page: Page; color: string }) => {
   const badge = await page.locator(".mdmark-badge").evaluate((element) => ({
     dataColor: element.getAttribute("data-color"),
     background: getComputedStyle(element).backgroundColor,
     text: getComputedStyle(element).color,
   }));
   const preset = {
-    bg: await resolveColorIn(
+    bg: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-bg)`,
-    ),
-    text: await resolveColorIn(
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-bg)`,
+    }),
+    text: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-text)`,
-    ),
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-text)`,
+    }),
   };
   return { badge, preset };
-}
+};
 
 // 色のバッジは、面の薄い色と文字の色で描く（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored");
+  const page = await holder.openStory({ id: "parts-badge--colored" });
   // 検証
   await expect(page.locator(".mdmark-badge").innerText()).resolves.toBe(
     "要確認",
   );
-  const { badge, preset } = await readColored(page, "red");
+  const { badge, preset } = await readColored({ page, color: "red" });
   expect(badge.dataColor).toBe("red");
   expect(badge.background).toBe(preset.bg);
   expect(badge.text).toBe(preset.text);
-  expect(contrastRatio(badge.text, badge.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: badge.text, second: badge.background }),
+  ).toBeGreaterThanOrEqual(4.5);
 });
 
 // 暗い配色の色のバッジは、暗い配色の色のプリセットで描く（ColoredDark）
 test("test_colored_dark", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored-dark");
+  const page = await holder.openStory({ id: "parts-badge--colored-dark" });
   // 検証
   await expect(
     page.locator(".mdmark").getAttribute("class"),
   ).resolves.toContain("mdmark-theme-dark");
-  const { badge, preset } = await readColored(page, "green");
+  const { badge, preset } = await readColored({ page, color: "green" });
   expect(badge.background).toBe(preset.bg);
   expect(badge.text).toBe(preset.text);
-  expect(contrastRatio(badge.text, badge.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: badge.text, second: badge.background }),
+  ).toBeGreaterThanOrEqual(4.5);
   // 明るい配色の値と違う
-  const light = await resolveLightColor(
+  const light = await resolveLightColor({
     page,
-    "var(--mdmark-color-accent-green-bg)",
-  );
+    expression: "var(--mdmark-color-accent-green-bg)",
+  });
   expect(badge.background).not.toBe(light);
 });
 
 // 色のバッジの文言が長いときも、札の中で折り返し、横スクロールが出ない（ColoredLong）
 test("test_colored_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored-long");
+  const page = await holder.openStory({ id: "parts-badge--colored-long" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   await expect(badge.getAttribute("data-color")).resolves.toBe("yellow");

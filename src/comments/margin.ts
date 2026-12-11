@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 import { type CommentClosedKind, renderCommentMarker } from "./comment.part.ts";
 
 /** 箇所の行の上端の差がこの値以下なら、同じ行として 1 つのマーカーにまとめる（px） */
@@ -23,16 +24,18 @@ type Anchor = {
 };
 
 /** 行の上端と高さの並びから、同じ行をまとめ、重ならないように下げたマーカーの縦の中ほどを返却する */
-export function layoutMarkers(options: {
+export const layoutMarkers = ({
+  lines,
+  markerSize,
+}: {
   /** 箇所ごとの行の上端と高さ（並びは問わない） */
   lines: Line[];
   /** マーカーの高さ（px） */
   markerSize: number;
-}): Array<{ center: number; indexes: number[] }> {
-  const { lines, markerSize } = options;
+}): Array<{ center: number; indexes: number[] }> => {
   const order = lines
-    .map((line, index) => ({ line, index }))
-    .sort((a, b) => a.line.top - b.line.top);
+    .map((...[line, index]) => ({ line, index }))
+    .sort((...[a, b]) => a.line.top - b.line.top);
   // 上端の近い行を、まとまりの最初の行と比べて 1 つにまとめる
   const groups: Array<{ first: Line; indexes: number[] }> = [];
   for (const { line, index } of order) {
@@ -52,13 +55,16 @@ export function layoutMarkers(options: {
     previous = center;
     return { center, indexes };
   });
-}
+};
 
 /** マーカーを包む `hidden` の祖先のうち、いちばん外側の要素を返却する */
-function outermostHidden(
-  mark: HTMLElement,
-  content: HTMLElement,
-): HTMLElement | undefined {
+const outermostHidden = ({
+  mark,
+  content,
+}: {
+  mark: HTMLElement;
+  content: HTMLElement;
+}): HTMLElement | undefined => {
   let found: HTMLElement | undefined;
   for (
     let el = mark.parentElement;
@@ -70,13 +76,16 @@ function outermostHidden(
     }
   }
   return found;
-}
+};
 
 /** 閉じた要素を `aria-controls` で指す開くボタンを返却する */
-function openerOf(
-  hidden: HTMLElement,
-  content: HTMLElement,
-): HTMLElement | undefined {
+const openerOf = ({
+  hidden,
+  content,
+}: {
+  hidden: HTMLElement;
+  content: HTMLElement;
+}): HTMLElement | undefined => {
   if (hidden.id === "") {
     return undefined;
   }
@@ -85,10 +94,10 @@ function openerOf(
       `[aria-controls="${CSS.escape(hidden.id)}"]`,
     ) ?? undefined
   );
-}
+};
 
 /** 閉じた要素の種類を返却する */
-function closedKindOf(hidden: HTMLElement): CommentClosedKind {
+const closedKindOf = (hidden: HTMLElement): CommentClosedKind => {
   if (hidden.matches('[role="tabpanel"]')) {
     return "tab";
   }
@@ -96,14 +105,15 @@ function closedKindOf(hidden: HTMLElement): CommentClosedKind {
     return "row";
   }
   return "section";
-}
+};
 
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
-export function attachMarginMarkers(options: {
+export const attachMarginMarkers = ({
+  content,
+}: {
   /** 本文の列（`div.mdmark-content`） */
   content: HTMLElement;
-}): () => void {
-  const { content } = options;
+}): (() => void) => {
   const margin = document.createElement("div");
   margin.className = "mdmark-comment-margin";
   content.after(margin);
@@ -115,11 +125,11 @@ export function attachMarginMarkers(options: {
     [
       ...content.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
     ].flatMap((mark): Anchor[] => {
-      const hidden = outermostHidden(mark, content);
+      const hidden = outermostHidden({ mark, content });
       if (!hidden) {
         return [{ mark, target: mark }];
       }
-      const opener = openerOf(hidden, content);
+      const opener = openerOf({ hidden, content });
       return opener
         ? [{ mark, target: opener, closed: closedKindOf(hidden) }]
         : [];
@@ -128,11 +138,11 @@ export function attachMarginMarkers(options: {
   /** 閉じた中を外側から開き、マーカーを画面の中ほどまでスクロールして押す */
   const jump = (mark: HTMLElement): void => {
     for (let depth = 0; depth < MAX_OPEN_DEPTH; depth += 1) {
-      const hidden = outermostHidden(mark, content);
+      const hidden = outermostHidden({ mark, content });
       if (!hidden) {
         break;
       }
-      openerOf(hidden, content)?.click();
+      openerOf({ hidden, content })?.click();
     }
     mark.scrollIntoView({ block: "center" });
     mark.click();
@@ -175,8 +185,8 @@ export function attachMarginMarkers(options: {
     // まとまりを決めてからマーカーを描き、描いたマーカーの高さで重なりを回避する
     const groups = layoutMarkers({ lines, markerSize: 0 });
     const markers = groups.map(({ indexes }) => {
-      const group = indexes.map((index) => anchors[index] as Anchor);
-      const [first] = group as [Anchor, ...Anchor[]];
+      const group = indexes.map((index) => anchors[index] satisfies Anchor);
+      const first = defined(group[0]);
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({
         quote: first.mark.textContent ?? "",
@@ -199,7 +209,7 @@ export function attachMarginMarkers(options: {
       markers[Math.min(focused, markers.length - 1)]?.focus();
     }
     const markerSize = markers[0]?.offsetHeight ?? 0;
-    layoutMarkers({ lines, markerSize }).forEach(({ center }, index) => {
+    layoutMarkers({ lines, markerSize }).forEach((...[{ center }, index]) => {
       const marker = markers[index];
       if (marker) {
         marker.style.top = `${center}px`;
@@ -236,4 +246,4 @@ export function attachMarginMarkers(options: {
     margin.remove();
     content.parentElement?.removeAttribute("data-comment-margin");
   };
-}
+};

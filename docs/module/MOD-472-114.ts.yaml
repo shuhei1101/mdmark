@@ -23,11 +23,15 @@ functions:
     is_async: true
     side_effects: 配置先にフォルダとファイルを書き込む
     args:
-      - name: options
+      - name: params
+        type: '{ options: { dir: string; js: boolean; templatesDir: string; version: string }; io: CliIo }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ dir: string; js: boolean; templatesDir: string; version: string }'
         required: true
         description: 配置先・`--js`・雛形の原本のフォルダ・呼んだ CLI のバージョン
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 出力の先

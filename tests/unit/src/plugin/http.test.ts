@@ -11,6 +11,7 @@ import {
 } from "@modelcontextprotocol/client";
 import type { McpHttpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** HTTP の待ち受けを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadHttp = () => import("../../../../src/plugin/http.ts");
@@ -31,40 +32,40 @@ afterEach(async () => {
 });
 
 /** 127.0.0.1 の空いているポートを 1 つ得る（得た後に閉じるため、すぐ使用する） */
-async function findFreePort(): Promise<number> {
+const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = probe.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(probe.address());
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;
-}
+};
 
 /** 要求を受ける関数で 127.0.0.1 の空いているポートを待ち受けるサーバーを起動し、ポートを返却する */
-async function listen(
-  onRequest: (
-    req: IncomingMessage,
-    res: ServerResponse,
-    port: number,
-  ) => void | Promise<void>,
-): Promise<number> {
+const listen = async (
+  onRequest: (args: {
+    req: IncomingMessage;
+    res: ServerResponse;
+    port: number;
+  }) => void | Promise<void>,
+): Promise<number> => {
   let port = 0;
-  const server = createServer((req, res) => {
-    void onRequest(req, res, port);
+  const server = createServer((...[req, res]) => {
+    void onRequest({ req, res, port });
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  port = (server.address() as AddressInfo).port;
+  port = unchecked<AddressInfo>(server.address()).port;
   return port;
-}
+};
 
 /** 呼ばれたかを記録し、200 を返却する `fetch` を持つハンドラーを作る */
-function createHandler(): {
+const createHandler = (): {
   handler: McpHttpHandler;
   fetch: ReturnType<typeof vi.fn>;
-} {
+} => {
   const fetch = vi.fn(async () => new Response("ok", { status: 200 }));
-  return { handler: { fetch } as unknown as McpHttpHandler, fetch };
-}
+  return { handler: unchecked<McpHttpHandler>({ fetch }), fetch };
+};
 
 // localhost の /mcp はハンドラーへ指定する（正常系）
 test("test_route_request", async () => {
@@ -130,7 +131,7 @@ test("test_route_request_when_origin_not_localhost", async () => {
 test("test_to_request", async () => {
   // 準備
   const { toRequest } = await loadHttp();
-  const port = await listen(async (req, res, listening) => {
+  const port = await listen(async ({ req, res, port: listening }) => {
     const request = toRequest({ req, port: listening });
     res.end(
       JSON.stringify({
@@ -158,7 +159,7 @@ test("test_to_request", async () => {
 test("test_write_response", async () => {
   // 準備
   const { writeResponse } = await loadHttp();
-  const port = await listen(async (_req, res) => {
+  const port = await listen(async ({ res }) => {
     await writeResponse({
       response: new Response("ok", { status: 202, headers: { "x-a": "1" } }),
       res,
@@ -210,7 +211,7 @@ test("test_run_serve_when_port_in_use", async () => {
   // 準備
   const { runServe } = await loadHttp();
   const packageDir = process.cwd();
-  const port = await listen((_req, res) => {
+  const port = await listen(({ res }) => {
     res.end();
   });
   const stderr: string[] = [];

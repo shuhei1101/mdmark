@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as StateModule from "../../../../src/map/state.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { writeMapState } from "../../../../src/map/state.ts";
 import {
@@ -23,8 +24,7 @@ const loadConfig = () => import("../../../../src/config.ts");
 
 // 状態を書く処理は元の処理のまま呼び、渡した引数を記録する
 vi.mock("../../../../src/map/state.ts", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("../../../../src/map/state.ts")>();
+  const actual = await importOriginal<typeof StateModule>();
   return { ...actual, writeMapState: vi.fn(actual.writeMapState) };
 });
 
@@ -49,47 +49,58 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** マインドマップを描いて付ける。`width` を指定すると、その幅の置き場所に描く。`args` はマーカーの引数、`config` は設定 */
-async function setUp(
+const setUp = async ({
   data = MINDMAP_DATA,
-  width?: number,
-  options: { mermaid?: string; args?: string; config?: object } = {},
-) {
+  width,
+  options = {},
+}: {
+  data?: string;
+  width?: number;
+  options?: { mermaid?: string; args?: string; config?: object };
+} = {}) => {
   const { attachMapMindmap } = await loadMindmapView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: options.mermaid ?? MINDMAP, data })).html,
+    renderDoc({
+      markdown: mapRange({ mermaid: options.mermaid ?? MINDMAP, data }),
+    }).html,
   );
   if (width !== undefined) root.style.width = `${width}px`;
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapMindmap(range, resolveConfig({ config: options.config ?? {} }), {
-      args: parseMapArgs(options.args ?? "").args,
-      states,
+    attachMapMindmap({
+      range,
+      config: resolveConfig({ config: options.config ?? {} }),
+      options: {
+        args: parseMapArgs(options.args ?? "").args,
+        states,
+      },
     }),
   );
   return root;
-}
+};
 
 /** 項目の要素 */
-const itemOf = (root: HTMLElement, key: string) =>
+const itemOf = ({ root, key }: { root: HTMLElement; key: string }) =>
   root.querySelector<HTMLElement>(
     `.map-mindmap-item[data-node="${CSS.escape(key)}"]`,
   );
 
 /** 項目の押せる要素 */
-const hitOf = (root: HTMLElement, key: string) =>
-  itemOf(root, key)?.querySelector<HTMLElement>(".mdmark-diagram-node-hit") ??
-  null;
+const hitOf = ({ root, key }: { root: HTMLElement; key: string }) =>
+  itemOf({ root, key })?.querySelector<HTMLElement>(
+    ".mdmark-diagram-node-hit",
+  ) ?? null;
 
 /** 項目の開閉のボタン */
-const toggleOf = (root: HTMLElement, key: string) =>
+const toggleOf = ({ root, key }: { root: HTMLElement; key: string }) =>
   root.querySelector<HTMLButtonElement>(
     `[data-mindmap-toggle="${CSS.escape(key)}"]`,
   );
 
 /** 図の枠の中のキー操作 */
-const pressKey = (target: Element | null, key: string) =>
+const pressKey = ({ target, key }: { target: Element | null; key: string }) =>
   target?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 
 // 木の配置で描く（正常系）
@@ -104,10 +115,12 @@ test("test_attach_map_mindmap", async () => {
   ).toHaveLength(14);
   expect(root.querySelector('[data-arrange="tidy"]')).not.toBeNull();
   expect(
-    itemOf(root, "a1")?.querySelector(".mdmark-diagram-info"),
+    itemOf({ root, key: "a1" })?.querySelector(".mdmark-diagram-info"),
   ).not.toBeNull();
   expect(
-    itemOf(root, "人手が足りない")?.querySelector(".mdmark-diagram-info"),
+    itemOf({ root, key: "人手が足りない" })?.querySelector(
+      ".mdmark-diagram-info",
+    ),
   ).not.toBeNull();
   expect(
     root.querySelector<HTMLButtonElement>('[data-tool="reset"]')?.disabled,
@@ -120,7 +133,10 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   // 準備
   addStyles();
   const key = "人手が足りない";
-  const probe = itemOf(await setUp(MINDMAP_DATA, 1280), key) as HTMLElement;
+  const probe = itemOf({
+    root: await setUp({ data: MINDMAP_DATA, width: 1280 }),
+    key,
+  }) as HTMLElement;
   probe.style.width = "";
   const width = probe.getBoundingClientRect().width;
   const fraction = width - Math.floor(width);
@@ -135,9 +151,9 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   document.head.append(style);
   try {
     // 実行
-    const root = await setUp(MINDMAP_DATA, 1280);
+    const root = await setUp({ data: MINDMAP_DATA, width: 1280 });
     // 検証
-    const item = itemOf(root, key) as HTMLElement;
+    const item = itemOf({ root, key }) as HTMLElement;
     const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
     const placedWidth = item.getBoundingClientRect().width;
     const placedNameHeight = name.getBoundingClientRect().height;
@@ -162,9 +178,9 @@ test("test_attach_map_mindmap_when_scaled", async () => {
   document.head.append(style);
   try {
     // 実行
-    const root = await setUp(MINDMAP_DATA, 1280);
+    const root = await setUp({ data: MINDMAP_DATA, width: 1280 });
     // 検証
-    const item = itemOf(root, "人手が足りない") as HTMLElement;
+    const item = itemOf({ root, key: "人手が足りない" }) as HTMLElement;
     const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
     const placedWidth = item.offsetWidth;
     const placedNameHeight = name.offsetHeight;
@@ -181,12 +197,12 @@ test("test_attach_map_mindmap_when_toggled", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  toggleOf(root, "体制")?.click();
+  toggleOf({ root, key: "体制" })?.click();
   // 検証
   expect(saved().collapsed).toEqual(["体制"]);
-  expect(itemOf(root, "人手が足りない")).toBeNull();
+  expect(itemOf({ root, key: "人手が足りない" })).toBeNull();
   expect(saved().selected ?? []).toEqual([]);
-  expect(document.activeElement).toBe(toggleOf(root, "体制"));
+  expect(document.activeElement).toBe(toggleOf({ root, key: "体制" }));
 });
 
 // 項目を選ぶ（正常系）
@@ -194,14 +210,16 @@ test("test_attach_map_mindmap_when_selected", async () => {
   // 準備
   const root = await setUp();
   // 実行・検証: 押せる要素で選ぶ
-  hitOf(root, "体制")?.click();
+  hitOf({ root, key: "体制" })?.click();
   expect(saved().selected).toEqual(["体制"]);
   expect(
     root.querySelector<HTMLButtonElement>('[data-tool="reset"]')?.disabled,
   ).toBe(false);
   // 実行・検証: 選んだ項目の名前の文字で選択を解除する
   const nameOf = (key: string) =>
-    itemOf(root, key)?.querySelector<HTMLElement>(".mdmark-diagram-node-name");
+    itemOf({ root, key })?.querySelector<HTMLElement>(
+      ".mdmark-diagram-node-name",
+    );
   nameOf("体制")?.click();
   expect(saved().selected).toEqual([]);
   // 実行・検証: 名前の文字で選ぶ
@@ -215,15 +233,15 @@ test("test_attach_map_mindmap_when_selected", async () => {
   expect(saved().selected).toEqual(["予算"]);
   getSelection()?.removeAllRanges();
   // 実行・検証: Enter で選ぶ
-  const hit = hitOf(root, "利用者を増やす");
+  const hit = hitOf({ root, key: "利用者を増やす" });
   hit?.focus();
-  pressKey(hit, "Enter");
+  pressKey({ target: hit, key: "Enter" });
   expect(saved().selected).toEqual(["利用者を増やす"]);
   // 実行・検証: Esc で選択を解除する
-  pressKey(hitOf(root, "利用者を増やす"), "Escape");
+  pressKey({ target: hitOf({ root, key: "利用者を増やす" }), key: "Escape" });
   expect(saved().selected).toEqual([]);
   // 実行・検証: 選んでいない Esc では図を変えない
-  pressKey(root.querySelector("figure"), "Escape");
+  pressKey({ target: root.querySelector("figure"), key: "Escape" });
   expect(root.querySelectorAll(".map-mindmap-item")).toHaveLength(14);
 });
 
@@ -233,22 +251,25 @@ test("test_attach_map_mindmap_when_layout", async () => {
   const data = JSON.parse(MINDMAP_LAYOUT_DATA);
   data.notes.課題 = { text: "どちらの課題か決まらない" };
   // 実行
-  const root = await setUp(JSON.stringify(data));
+  const root = await setUp({ data: JSON.stringify(data) });
   const { parseMindmap } = await loadMindmap();
   const issues = parseMindmap(MINDMAP).items.filter(
     (item) => item.label === "課題",
   );
   // 検証
-  const purpose = itemOf(root, "a1");
+  const purpose = itemOf({ root, key: "a1" });
   expect(purpose?.style.getPropertyValue("--map-mindmap-color")).toContain(
     "purple",
   );
   expect(purpose?.classList.contains("map-mindmap-filled")).toBe(true);
-  expect(toggleOf(root, "予算")?.getAttribute("aria-expanded")).toBe("false");
+  expect(toggleOf({ root, key: "予算" })?.getAttribute("aria-expanded")).toBe(
+    "false",
+  );
   for (const item of issues) {
     expect(
-      itemOf(root, item.stateKey)?.querySelector(".mdmark-diagram-info") ??
-        null,
+      itemOf({ root, key: item.stateKey })?.querySelector(
+        ".mdmark-diagram-info",
+      ) ?? null,
     ).toBeNull();
   }
 });
@@ -262,18 +283,20 @@ test("test_attach_map_mindmap_when_same_label_collapsed", async () => {
     (item) => item.label === "課題",
   );
   // 実行
-  toggleOf(root, first?.stateKey ?? "")?.click();
+  toggleOf({ root, key: first?.stateKey ?? "" })?.click();
   // 検証
   expect(saved().collapsed).toEqual([first?.stateKey]);
   expect(
-    toggleOf(root, second?.stateKey ?? "")?.getAttribute("aria-expanded"),
+    toggleOf({ root, key: second?.stateKey ?? "" })?.getAttribute(
+      "aria-expanded",
+    ),
   ).toBe("true");
 });
 
 // 案内（正常系）
 test("test_attach_map_mindmap_when_walked", async () => {
   // 準備
-  const root = await setUp(MINDMAP_WALK_DATA);
+  const root = await setUp({ data: MINDMAP_WALK_DATA });
   const { parseMindmap } = await loadMindmap();
   const issue = parseMindmap(MINDMAP).items.find(
     (item) => item.label === "課題",
@@ -304,7 +327,7 @@ test("test_attach_map_mindmap_when_initial_scroll", async () => {
     const viewport = root.querySelector(
       ".mdmark-diagram-viewport",
     ) as HTMLElement;
-    const rootItem = itemOf(root, "root") as HTMLElement;
+    const rootItem = itemOf({ root, key: "root" }) as HTMLElement;
     return {
       viewport,
       box: viewport.getBoundingClientRect(),
@@ -312,10 +335,14 @@ test("test_attach_map_mindmap_when_initial_scroll", async () => {
     };
   };
   // 実行
-  const tidy = await setUp(MINDMAP_DATA, 390);
+  const tidy = await setUp({ data: MINDMAP_DATA, width: 390 });
   const tidyMeasured = measure(tidy);
-  const radial = await setUp(MINDMAP_DATA, 390, {
-    args: '{"arrange": "radial"}',
+  const radial = await setUp({
+    data: MINDMAP_DATA,
+    width: 390,
+    options: {
+      args: '{"arrange": "radial"}',
+    },
   });
   const radialMeasured = measure(radial);
   // 検証
@@ -340,14 +367,20 @@ test("test_attach_map_mindmap_when_focused", async () => {
     "    )予算(\n      b2[課題]",
   );
   // 実行
-  const root = await setUp(MINDMAP_LAYOUT_DATA, 390, {
-    mermaid,
-    args: '{"focus": "b2"}',
+  const root = await setUp({
+    data: MINDMAP_LAYOUT_DATA,
+    width: 390,
+    options: {
+      mermaid,
+      args: '{"focus": "b2"}',
+    },
   });
   // 検証
-  expect(toggleOf(root, "予算")?.getAttribute("aria-expanded")).toBe("true");
+  expect(toggleOf({ root, key: "予算" })?.getAttribute("aria-expanded")).toBe(
+    "true",
+  );
   expect(root.querySelectorAll(".map-dim")).toHaveLength(0);
-  const issue = itemOf(root, "b2") as HTMLElement;
+  const issue = itemOf({ root, key: "b2" }) as HTMLElement;
   expect(issue).not.toBeNull();
   const box = (
     root.querySelector(".mdmark-diagram-viewport") as HTMLElement
@@ -378,10 +411,10 @@ test("test_attach_map_mindmap_when_collapse_all", async () => {
   expect(root.querySelectorAll(".map-mindmap-item")).toHaveLength(5);
   expect(saved().collapsed).toContain(issue?.stateKey);
   // 実行・検証: 「体制」を開くと、2 レイヤー目の「課題」は閉じたまま
-  toggleOf(root, "体制")?.click();
-  expect(itemOf(root, issue?.stateKey ?? "")).not.toBeNull();
-  expect(itemOf(root, "担当の割り当て")).not.toBeNull();
-  expect(itemOf(root, "人手が足りない")).toBeNull();
+  toggleOf({ root, key: "体制" })?.click();
+  expect(itemOf({ root, key: issue?.stateKey ?? "" })).not.toBeNull();
+  expect(itemOf({ root, key: "担当の割り当て" })).not.toBeNull();
+  expect(itemOf({ root, key: "人手が足りない" })).toBeNull();
 });
 
 // クエリと記録の中へ入った状態を使用しない（正常系）
@@ -391,11 +424,14 @@ test("test_attach_map_mindmap_when_entered_recorded", async () => {
   states.set("1", { entered: "体制" });
   const replaceState = vi.spyOn(history, "replaceState");
   // 実行
-  const root = await setUp(MINDMAP_DATA, undefined, {
-    config: { map: { url_state: true } },
+  const root = await setUp({
+    data: MINDMAP_DATA,
+    options: {
+      config: { map: { url_state: true } },
+    },
   });
   const drawn = root.querySelectorAll(".map-mindmap-item").length;
-  toggleOf(root, "体制")?.click();
+  toggleOf({ root, key: "体制" })?.click();
   // 検証
   expect(drawn).toBe(14);
   expect(writes().length).toBeGreaterThan(0);

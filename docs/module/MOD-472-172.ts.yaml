@@ -40,11 +40,15 @@ functions:
       `fitMin` を指定したときは `figure` に `data-fit-min` を付ける。
       `id` は `render` の中の通し番号で文書の中で一意にする
     args:
-      - name: frame
+      - name: params
+        type: '{ frame: { kind; title; scope?; updated?; legend; zoom?; fit?; fitMin?: number; modal?; resizable?: boolean; wide?: boolean; panelOpen?: boolean; rawable?: boolean; rawShown?: boolean; rawSource?: string; wheelZoom?: boolean; tools?: Array<{ name: string; label: string; disabled?: boolean }>; exportable?: boolean; exportOpen?: boolean; listable?: boolean; listView?: boolean; id: string }; body: { html: string; width: number; height: number; tips: string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.frame
         type: '{ kind; title; scope?; updated?; legend; zoom?; fit?; fitMin?: number; modal?; resizable?: boolean; wide?: boolean; panelOpen?: boolean; rawable?: boolean; rawShown?: boolean; rawSource?: string; wheelZoom?: boolean; tools?: Array<{ name: string; label: string; disabled?: boolean }>; exportable?: boolean; exportOpen?: boolean; listable?: boolean; listView?: boolean; id: string }'
         required: true
         description: 部品設計の引数（`panelOpen` はパネルを開いた状態で描く。ストーリーの状態が指定する）と、開いたときの倍率の下限（`fitMin`。mermaid の図が指定する。map の図は `1`）と、タイトル・ツールチップに使用する `id` の頭。`wide` は本文の幅との切り替えのボタンを出さず、`tools` はパネルの先頭に並べるボタン（外へ戻るは `data-tool="back"`）。リサイズハンドルは表示する枠の下端（横のスクロールバーの下）の帯にし、中に横棒の `span.mdmark-diagram-resize-bar` を 1 つ持つ（アイコンは持たない）
-      - name: body
+      - name: params.body
         type: '{ html: string; width: number; height: number; tips: string }'
         required: true
         description: 中の図の HTML と大きさ、ツールチップの中身の HTML
@@ -143,38 +147,42 @@ functions:
     container: src/diagram/diagram.part.ts
     kind: 関数
     scope: internal
-    summary: '部品設計『mapの構成図』の自動配置の結果から、ノードと線を描く'
+    summary: 部品設計『mapの構成図』の自動配置の結果から、ノードと線を描く
     description: |-
       部品設計『mapの構成図』が自動配置の結果から作ったノードと線を描く。
       ノードは座標に配置し、`style`（設定の `map.kinds` の値）の種類の行（アイコンと名前）・形・色で描き、`img` を持つノードは名前の上に高さ 28px の `img`（`alt=""`・`loading="lazy"`）を配置して、読み込めない（`error`）ときは `img` を削除して名前だけにし、`hint` を持つノードの右上にマーカーとツールチップの中身（`hints` がオフなら配置しない）、`href` を持つノードに class `has-link` と、名前の後ろ・右上のマーカーの前にノードの全体を覆う `<a class="mdmark-diagram-node-link" href="{href}" aria-label="{name}">` を配置する。
       線は `jumpPaths` のパスで svg に描き、`style`（設定の `map.lines` の値）の模様・太さ・矢じり・色を適用し、線のラベルを配置する。
       ノードの中の名前は `renderText` に経由する
     args:
-      - name: definition
+      - name: params
+        type: '{ definition: MdmarkFlowDefinition; id: string; options: { hints: boolean; lookup?: TermLookup; annotations?: DiagramAnnotations; underNodes?: string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.definition
         type: MdmarkFlowDefinition
         required: true
         description: map の構成図のノードと線
-      - name: id
+      - name: params.id
         type: string
         required: true
         description: ツールチップと矢じりの `id` の頭
-      - name: options
+      - name: params.options
         type: '{ hints: boolean; lookup?: TermLookup; annotations?: DiagramAnnotations; underNodes?: string }'
         required: true
         description: 機能のオン・オフと、名前の中の用語・注記を描く値
-      - name: options.hints
+      - name: params.options.hints
         type: boolean
         required: true
         description: 機能 `hints` がオンか
-      - name: options.lookup
+      - name: params.options.lookup
         type: TermLookup
         required: false
         description: ノードの名前の中の用語の意味を参照する関数。省くと単語だけを出す
-      - name: options.annotations
+      - name: params.options.annotations
         type: '{ items: Record<string, Array<{ number: number; html: string }>>; ownerPrefix: string }'
         required: false
-        description: 'ノード・線の ID ごとの注記と、持ち主の `id` の頭。注記を持つノード・線は、`hint`・`tip` が無くても右上のマーカー・押せる帯を持ち、ツールチップの `annotations` に注記を指定する。マーカーと押せる帯に `id="{ownerPrefix}{要素の ID}"`（要素の ID の空白は `_`）を付ける。マーカーの `aria-label` は、注記だけなら `「{名前}」の注記`、説明と注記なら `「{名前}」の説明と注記`。`hints` がオフなら付けない'
-      - name: options.underNodes
+        description: ノード・線の ID ごとの注記と、持ち主の `id` の頭。注記を持つノード・線は、`hint`・`tip` が無くても右上のマーカー・押せる帯を持ち、ツールチップの `annotations` に注記を指定する。マーカーと押せる帯に `id="{ownerPrefix}{要素の ID}"`（要素の ID の空白は `_`）を付ける。マーカーの `aria-label` は、注記だけなら `「{名前}」の注記`、説明と注記なら `「{名前}」の説明と注記`。`hints` がオフなら付けない
+      - name: params.options.underNodes
         type: string
         required: false
         description: 線の SVG の後、ノードの前に配置する HTML。map の部品がデータの印の層を指定し、重なりを線 → データの印 → ノード → 線のラベルの順にする

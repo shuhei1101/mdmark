@@ -41,7 +41,7 @@ classes:
     kind: クラス
     inherits: HTMLElement
     summary: '`columns`・`items`・`group`・`default`・`filter`・`icons`・`sortOrder` を代入すると、次のマイクロタスクで確認してビューか通知ブロックを描く'
-    description: '`dist/index.js` に入れる。ビューの部品のモジュール（`dist/view.js`）は初めて描くときに `loadPartModule("view")` で読み込み、`src/views/index.ts`・`view.part.ts` を import しない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
+    description: '`dist/index.js` に入れる。ビューの部品のモジュール（`dist/view.js`）は初めて描くときに `loadPartModule({ name: "view" })` で読み込み、`src/views/index.ts`・`view.part.ts` を import しない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
     properties:
       - name: columns
         type: string[] | undefined
@@ -170,9 +170,9 @@ classes:
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`items` のどちらかが `undefined` なら何もしない
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
-          3. `loadPartModule("view")` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
+          3. `loadPartModule({ name: "view" })` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば表示しているビュー・並べ替え・絞り込みを記録し、`detach` を呼ぶ
-          5. `drawView(this, { columns, items: items の values, group, default, filter, icons, sortOrder }, { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
+          5. `drawView({ el: this, opts: { columns, items: items の values, group, default, filter, icons, sortOrder }, hooks: { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll } })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
           6. 記録した状態を、同じ列名について戻す
         unit_tests:
           - name: test_render_now

@@ -7,6 +7,7 @@ import type {
   MigrationTarget,
   MigrationVersion,
 } from "../../../../src/cli/migrations.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** 移行の手順の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -27,28 +28,34 @@ const RENAME_STEP: MigrationStep = {
 };
 
 /** `steps.yaml` の本文を作る（手順は 1 つ） */
-function stepsYaml(lines: string[]): string {
+const stepsYaml = (lines: string[]): string => {
   return ["steps:", ...lines, ""].join("\n");
-}
+};
 
 /** 一時フォルダのパッケージに `migrations/{バージョン}/` のファイルを配置する */
-async function writeMigrations(
-  packageDir: string,
-  files: Record<string, string>,
-): Promise<void> {
+const writeMigrations = async ({
+  packageDir,
+  files,
+}: {
+  packageDir: string;
+  files: Record<string, string>;
+}): Promise<void> => {
   const prefixed = Object.fromEntries(
     Object.entries(files).map(([path, text]) => [`migrations/${path}`, text]),
   );
-  await writeFiles(packageDir, prefixed);
-}
+  await writeFiles({ root: packageDir, files: prefixed });
+};
 
 /** 設定だけを持つ当て先と、設定ファイルの絶対パスを作る */
-async function createTarget(
-  config: string,
-  overrides?: Partial<MigrationTarget>,
-): Promise<{ dir: string; target: MigrationTarget }> {
+const createTarget = async ({
+  config,
+  overrides,
+}: {
+  config: string;
+  overrides?: Partial<MigrationTarget>;
+}): Promise<{ dir: string; target: MigrationTarget }> => {
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": config });
+  await writeFiles({ root: dir, files: { "mdmark.config.yaml": config } });
   return {
     dir,
     target: {
@@ -59,16 +66,20 @@ async function createTarget(
       ...overrides,
     },
   };
-}
+};
 
 /** バージョンと手順だけを持つ適用するバージョンを作る */
-function createVersion(
-  steps: MigrationStep[],
+const createVersion = ({
+  steps,
   version = "v0.5.0",
   dir = "/package/migrations/v0.5.0",
-): MigrationVersion {
+}: {
+  steps: MigrationStep[];
+  version?: string;
+  dir?: string;
+}): MigrationVersion => {
   return { version, dir, steps };
-}
+};
 
 // 5 つの種類の手順をそのまま返却する（正常系）
 test("test_validate_steps", async () => {
@@ -112,10 +123,10 @@ test("test_validate_steps", async () => {
     ],
   };
   // 実行
-  const { steps, problems } = validateSteps(
+  const { steps, problems } = validateSteps({
     raw,
-    "migrations/v0.5.0/steps.yaml",
-  );
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toEqual([]);
   expect(steps).toHaveLength(5);
@@ -136,7 +147,10 @@ test("test_validate_steps_when_required_missing", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("migrations/v0.5.0/steps.yaml");
@@ -165,7 +179,10 @@ test("test_validate_steps_when_not_reapplicable", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(2);
 });
@@ -185,7 +202,10 @@ test("test_validate_steps_when_script_ts", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("steps[0].script");
@@ -203,12 +223,15 @@ test("test_load_migration_versions", async () => {
     "    from: legacy",
     "    to: renamed",
   ]);
-  await writeMigrations(packageDir, {
-    "v0.3.0/steps.yaml": body,
-    "v0.4.0/steps.yaml": body,
-    "v0.10.0/steps.yaml": body,
-    "next/steps.yaml": body,
-    "no-steps.yaml": "entries: []\n",
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.3.0/steps.yaml": body,
+      "v0.4.0/steps.yaml": body,
+      "v0.10.0/steps.yaml": body,
+      "next/steps.yaml": body,
+      "no-steps.yaml": "entries: []\n",
+    },
   });
   // 実行
   const versions = await loadMigrationVersions({
@@ -228,13 +251,16 @@ test("test_load_migration_versions_when_steps_invalid", async () => {
   const { loadMigrationVersions } = await loadModule();
   const { CliError } = await loadMain();
   const packageDir = await createTempDir();
-  await writeMigrations(packageDir, {
-    "v0.4.0/steps.yaml": stepsYaml([
-      "  - description: op が無い",
-      "    file: config",
-      "    from: legacy",
-      "    to: renamed",
-    ]),
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.4.0/steps.yaml": stepsYaml([
+        "  - description: op が無い",
+        "    file: config",
+        "    from: legacy",
+        "    to: renamed",
+      ]),
+    },
   });
   // 実行
   const result = loadMigrationVersions({
@@ -254,14 +280,17 @@ test("test_load_migration_versions_when_script_outside", async () => {
   const { loadMigrationVersions } = await loadModule();
   const { CliError } = await loadMain();
   const packageDir = await createTempDir();
-  await writeMigrations(packageDir, {
-    "v0.4.0/steps.yaml": stepsYaml([
-      "  - op: call",
-      "    description: 外のスクリプトを実行する",
-      "    script: ../x.mjs",
-      "    files: [config]",
-    ]),
-    "x.mjs": "process.exit(0);\n",
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.4.0/steps.yaml": stepsYaml([
+        "  - op: call",
+        "    description: 外のスクリプトを実行する",
+        "    script: ../x.mjs",
+        "    files: [config]",
+      ]),
+      "x.mjs": "process.exit(0);\n",
+    },
   });
   // 実行
   const result = loadMigrationVersions({
@@ -287,7 +316,7 @@ test("test_rename_key", async () => {
     ].join("\n"),
   );
   // 実行
-  const changed = renameKey(doc, "build.out", "build.output");
+  const changed = renameKey({ doc, from: "build.out", to: "build.output" });
   // 検証
   expect(changed).toBe(true);
   expect(String(doc)).toBe(
@@ -308,7 +337,7 @@ test("test_rename_key_when_already_renamed", async () => {
   const text = "build:\n  output: dist/docs.html\n";
   const doc = parseDocument(text);
   // 実行
-  const changed = renameKey(doc, "build.out", "build.output");
+  const changed = renameKey({ doc, from: "build.out", to: "build.output" });
   // 検証
   expect(changed).toBe(false);
   expect(String(doc)).toBe(text);
@@ -320,7 +349,7 @@ test("test_set_default", async () => {
   const { setDefault } = await loadModule();
   const doc = parseDocument("features:\n  print: true\n");
   // 実行
-  const changed = setDefault(doc, "features.diff", true);
+  const changed = setDefault({ doc, key: "features.diff", value: true });
   // 検証
   expect(changed).toBe(true);
   expect(doc.getIn(["features", "diff"])).toBe(true);
@@ -332,7 +361,7 @@ test("test_set_default_when_present", async () => {
   const { setDefault } = await loadModule();
   const doc = parseDocument("features:\n  diff: false\n");
   // 実行
-  const changed = setDefault(doc, "features.diff", true);
+  const changed = setDefault({ doc, key: "features.diff", value: true });
   // 検証
   expect(changed).toBe(false);
   expect(doc.getIn(["features", "diff"])).toBe(false);
@@ -346,8 +375,12 @@ test("test_map_values", async () => {
     ["build:", "  include:", "    - docs/**/*.md", "    - a.md", ""].join("\n"),
   );
   // 実行
-  const changed = mapValues(doc, "build.include", {
-    "docs/**/*.md": "**/*.md",
+  const changed = mapValues({
+    doc,
+    key: "build.include",
+    mapping: {
+      "docs/**/*.md": "**/*.md",
+    },
   });
   // 検証
   expect(changed).toBe(true);
@@ -360,9 +393,9 @@ test("test_map_values_when_no_match", async () => {
   const { mapValues } = await loadModule();
   const mapping = { "docs/**/*.md": "**/*.md" };
   const doc = parseDocument("build:\n  include:\n    - docs/**/*.md\n");
-  mapValues(doc, "build.include", mapping);
+  mapValues({ doc, key: "build.include", mapping });
   // 実行
-  const changed = mapValues(doc, "build.include", mapping);
+  const changed = mapValues({ doc, key: "build.include", mapping });
   // 検証
   expect(changed).toBe(false);
 });
@@ -373,7 +406,11 @@ test("test_replace_mark", async () => {
   const { replaceMark } = await loadModule();
   const text = "前\n<!-- note -->\n中\n<!-- note -->\n後\n";
   // 実行
-  const replaced = replaceMark(text, "<!-- note -->", "<!-- callout -->");
+  const replaced = replaceMark({
+    text,
+    from: "<!-- note -->",
+    to: "<!-- callout -->",
+  });
   // 検証
   expect(replaced).toBe("前\n<!-- callout -->\n中\n<!-- callout -->\n後\n");
 });
@@ -390,30 +427,32 @@ test("test_step_files", async () => {
     answers: new Map(),
   };
   const versions = [
-    createVersion([
-      {
-        op: "rename_key",
-        description: "索引のキーを改める",
-        file: "index",
-        from: "a",
-        to: "b",
-      },
-      {
-        op: "replace_mark",
-        description: "マーカーを書き換える",
-        from: "<!-- note -->",
-        to: "<!-- callout -->",
-      },
-      {
-        op: "call",
-        description: "索引と文書を書き換える",
-        script: "move.mjs",
-        files: ["index", "documents"],
-      },
-    ]),
+    createVersion({
+      steps: [
+        {
+          op: "rename_key",
+          description: "索引のキーを改める",
+          file: "index",
+          from: "a",
+          to: "b",
+        },
+        {
+          op: "replace_mark",
+          description: "マーカーを書き換える",
+          from: "<!-- note -->",
+          to: "<!-- callout -->",
+        },
+        {
+          op: "call",
+          description: "索引と文書を書き換える",
+          script: "move.mjs",
+          files: ["index", "documents"],
+        },
+      ],
+    }),
   ];
   // 実行
-  const files = stepFiles(versions, target);
+  const files = stepFiles({ versions, target });
   // 検証
   expect(files).toHaveLength(4);
   expect(files[0]).toBe(target.configPath);
@@ -433,18 +472,20 @@ test("test_step_files_when_no_index", async () => {
     answers: new Map(),
   };
   const versions = [
-    createVersion([
-      {
-        op: "rename_key",
-        description: "索引のキーを改める",
-        file: "index",
-        from: "a",
-        to: "b",
-      },
-    ]),
+    createVersion({
+      steps: [
+        {
+          op: "rename_key",
+          description: "索引のキーを改める",
+          file: "index",
+          from: "a",
+          to: "b",
+        },
+      ],
+    }),
   ];
   // 実行
-  const files = stepFiles(versions, target);
+  const files = stepFiles({ versions, target });
   // 検証
   expect(files).toEqual(["/work/mdmark.config.yaml"]);
 });
@@ -453,8 +494,10 @@ test("test_step_files_when_no_index", async () => {
 test("test_apply_step", async () => {
   // 準備
   const { applyStep } = await loadModule();
-  const { dir, target } = await createTarget("legacy: 1\ntitle: タイトル\n");
-  const version = createVersion([RENAME_STEP]);
+  const { dir, target } = await createTarget({
+    config: "legacy: 1\ntitle: タイトル\n",
+  });
+  const version = createVersion({ steps: [RENAME_STEP] });
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
   // 検証
@@ -466,10 +509,10 @@ test("test_apply_step", async () => {
 test("test_apply_step_keeps_flow_style", async () => {
   // 準備
   const { applyStep } = await loadModule();
-  const { dir, target } = await createTarget(
-    'legacy: 1\nbuild:\n  include: ["**/*.md"]\n',
-  );
-  const version = createVersion([RENAME_STEP]);
+  const { dir, target } = await createTarget({
+    config: 'legacy: 1\nbuild:\n  include: ["**/*.md"]\n',
+  });
+  const version = createVersion({ steps: [RENAME_STEP] });
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
   // 検証
@@ -489,10 +532,13 @@ test("test_apply_step_when_asked", async () => {
     key: "count",
     ask: "件数を入れてください",
   };
-  const { dir, target } = await createTarget("title: タイトル\n", {
-    answers: new Map([[step, "3"]]),
+  const { dir, target } = await createTarget({
+    config: "title: タイトル\n",
+    overrides: {
+      answers: new Map([[step, "3"]]),
+    },
   });
-  const version = createVersion([step]);
+  const version = createVersion({ steps: [step] });
   // 実行
   await applyStep({ step, version, target });
   // 検証
@@ -511,8 +557,8 @@ test("test_apply_step_when_index_missing", async () => {
     from: "a",
     to: "b",
   };
-  const { dir, target } = await createTarget("title: タイトル\n");
-  const version = createVersion([step]);
+  const { dir, target } = await createTarget({ config: "title: タイトル\n" });
+  const version = createVersion({ steps: [step] });
   // 実行
   const result = applyStep({ step, version, target });
   // 検証
@@ -528,15 +574,22 @@ test("test_apply_step_when_script_fails", async () => {
   const { applyStep } = await loadModule();
   const { CliError } = await loadMain();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, { "fail.mjs": "process.exit(1);\n" });
+  await writeFiles({
+    root: scriptDir,
+    files: { "fail.mjs": "process.exit(1);\n" },
+  });
   const step: MigrationStep = {
     op: "call",
     description: "設定をスクリプトで修正する",
     script: "fail.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const { target } = await createTarget({ config: "title: タイトル\n" });
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const result = applyStep({ step, version, target });
   // 検証
@@ -551,8 +604,11 @@ test("test_apply_step_when_script_prints", async () => {
   // 準備
   const { applyStep } = await loadModule();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, {
-    "print.mjs": 'process.stdout.write("a\\n\\nb\\n");\n',
+  await writeFiles({
+    root: scriptDir,
+    files: {
+      "print.mjs": 'process.stdout.write("a\\n\\nb\\n");\n',
+    },
   });
   const step: MigrationStep = {
     op: "call",
@@ -560,8 +616,12 @@ test("test_apply_step_when_script_prints", async () => {
     script: "print.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const { target } = await createTarget({ config: "title: タイトル\n" });
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const lines = await applyStep({ step, version, target });
   // 検証
@@ -574,9 +634,12 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   const { applyStep } = await loadModule();
   const { CliError } = await loadMain();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, {
-    "fail.mjs":
-      'process.stderr.write("行を分けてください\\n");\nprocess.exit(1);\n',
+  await writeFiles({
+    root: scriptDir,
+    files: {
+      "fail.mjs":
+        'process.stderr.write("行を分けてください\\n");\nprocess.exit(1);\n',
+    },
   });
   const step: MigrationStep = {
     op: "call",
@@ -584,15 +647,19 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
     script: "fail.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const { target } = await createTarget({ config: "title: タイトル\n" });
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const error = await applyStep({ step, version, target }).catch(
     (caught: unknown) => caught,
   );
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect(String((error as Error).message).split("\n")[1]).toBe(
+  expect(String(unchecked<Error>(error).message).split("\n")[1]).toBe(
     "行を分けてください",
   );
 });

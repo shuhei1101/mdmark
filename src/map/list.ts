@@ -18,13 +18,25 @@ type FlowListInput = {
 const GROUP_KIND = "グループ";
 
 /** 構成図の読み取った図から、グループを子を持つ項目、ノードを項目にした入れ子の一覧の項目を Mermaid の記載順で作る */
-export const flowListItems = (input: FlowListInput): MapListItem[] => {
-  const { chart, notes, changes, kindLabel } = input;
+export const flowListItems = ({
+  chart,
+  notes,
+  changes,
+  kindLabel,
+}: FlowListInput): MapListItem[] => {
+  const childrenOf = (parent: string | undefined): MapListItem[] =>
+    [...parentOf.entries()]
+      .filter(([, owner]) => owner === parent)
+      .map(([id]) => id)
+      .sort((...[a, b]) => firstOf(a) - firstOf(b))
+      .map(itemOf);
   const nameOf = new Map<string, string>([
     ...chart.groups.map((group) => [group.id, group.title] as const),
     ...chart.nodes.map((node) => [node.id, node.label] as const),
   ]);
-  const order = new Map(chart.nodes.map((node, index) => [node.id, index]));
+  const order = new Map(
+    chart.nodes.map((...[node, index]) => [node.id, index]),
+  );
   const parentOf = new Map<string, string | undefined>([
     ...chart.groups.map((group) => [group.id, group.parent] as const),
     ...chart.nodes.map((node) => [node.id, node.parent] as const),
@@ -58,12 +70,6 @@ export const flowListItems = (input: FlowListInput): MapListItem[] => {
       children,
     };
   };
-  const childrenOf = (parent: string | undefined): MapListItem[] =>
-    [...parentOf.entries()]
-      .filter(([, owner]) => owner === parent)
-      .map(([id]) => id)
-      .sort((a, b) => firstOf(a) - firstOf(b))
-      .map(itemOf);
   return childrenOf(undefined);
 };
 
@@ -72,7 +78,7 @@ export const sequenceListItems = (sequence: Sequence): MapListItem[] => {
   const labelOf = new Map(
     sequence.participants.map((item) => [item.id, item.label]),
   );
-  return sequence.messages.map((message, index) => ({
+  return sequence.messages.map((...[message, index]) => ({
     id: String(index + 1),
     name: `${labelOf.get(message.from) ?? message.from} → ${labelOf.get(message.to) ?? message.to}: ${message.text}`,
     out: [],
@@ -92,7 +98,13 @@ const visibleItems = (tree: HTMLElement): HTMLElement[] =>
   );
 
 /** フォーカスを持つ項目を移す（`tabindex="0"` は常に 1 つ） */
-const moveFocus = (tree: HTMLElement, target: HTMLElement | undefined) => {
+const moveFocus = ({
+  tree,
+  target,
+}: {
+  tree: HTMLElement;
+  target: HTMLElement | undefined;
+}) => {
   if (target === undefined) return;
   for (const item of tree.querySelectorAll<HTMLElement>('[role="treeitem"]'))
     item.tabIndex = item === target ? 0 : -1;
@@ -100,14 +112,20 @@ const moveFocus = (tree: HTMLElement, target: HTMLElement | undefined) => {
 };
 
 /** 子を持つ項目を開閉する */
-const setOpen = (item: HTMLElement, open: boolean) => {
+const setOpen = ({ item, open }: { item: HTMLElement; open: boolean }) => {
   item.setAttribute("aria-expanded", String(open));
   const group = item.querySelector<HTMLElement>(':scope > [role="group"]');
   if (group !== null) group.hidden = !open;
 };
 
 /** 一覧のキー操作（↑↓・Home・End で移る、→ ← で開閉と親子へ移る） */
-const onTreeKey = (tree: HTMLElement, event: KeyboardEvent) => {
+const onTreeKey = ({
+  tree,
+  event,
+}: {
+  tree: HTMLElement;
+  event: KeyboardEvent;
+}) => {
   const item = (event.target as HTMLElement).closest<HTMLElement>(
     '[role="treeitem"]',
   );
@@ -117,18 +135,18 @@ const onTreeKey = (tree: HTMLElement, event: KeyboardEvent) => {
   const expanded = item.getAttribute("aria-expanded");
   const parent = item.parentElement?.closest<HTMLElement>('[role="treeitem"]');
   const moves: Record<string, () => void> = {
-    ArrowDown: () => moveFocus(tree, items[at + 1]),
-    ArrowUp: () => moveFocus(tree, items[at - 1]),
-    Home: () => moveFocus(tree, items[0]),
-    End: () => moveFocus(tree, items[items.length - 1]),
+    ArrowDown: () => moveFocus({ tree, target: items[at + 1] }),
+    ArrowUp: () => moveFocus({ tree, target: items[at - 1] }),
+    Home: () => moveFocus({ tree, target: items[0] }),
+    End: () => moveFocus({ tree, target: items[items.length - 1] }),
     ArrowRight: () =>
       expanded === "false"
-        ? setOpen(item, true)
-        : moveFocus(tree, items[at + 1]),
+        ? setOpen({ item, open: true })
+        : moveFocus({ tree, target: items[at + 1] }),
     ArrowLeft: () =>
       expanded === "true"
-        ? setOpen(item, false)
-        : moveFocus(tree, parent ?? undefined),
+        ? setOpen({ item, open: false })
+        : moveFocus({ tree, target: parent ?? undefined }),
   };
   const move = moves[event.key];
   if (move === undefined) return;
@@ -138,12 +156,21 @@ const onTreeKey = (tree: HTMLElement, event: KeyboardEvent) => {
 };
 
 /** 図の枠の一覧の表示のボタンで、表示する枠の中を図と一覧で切り替え、一覧のキー操作を付ける。片付ける関数を返却する */
-export const attachMapList = (
-  range: HTMLElement,
-  source: MapListSource,
-): (() => void) => {
+export const attachMapList = ({
+  range,
+  options: source,
+}: {
+  range: HTMLElement;
+  options: MapListSource;
+}): (() => void) => {
   let scroll: { left: number; top: number } | undefined;
-  const close = (viewport: HTMLElement, button: HTMLElement) => {
+  const close = ({
+    viewport,
+    button,
+  }: {
+    viewport: HTMLElement;
+    button: HTMLElement;
+  }) => {
     viewport.querySelector(".mdmark-map-list")?.remove();
     const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
     if (sizer !== null) sizer.hidden = false;
@@ -153,7 +180,13 @@ export const attachMapList = (
     }
     button.setAttribute("aria-pressed", "false");
   };
-  const open = (viewport: HTMLElement, button: HTMLElement) => {
+  const open = ({
+    viewport,
+    button,
+  }: {
+    viewport: HTMLElement;
+    button: HTMLElement;
+  }) => {
     scroll = { left: viewport.scrollLeft, top: viewport.scrollTop };
     const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
     if (sizer !== null) sizer.hidden = true;
@@ -177,19 +210,20 @@ export const attachMapList = (
     );
     if (button !== null && viewport !== null) {
       if (button.getAttribute("aria-pressed") === "true")
-        close(viewport, button);
-      else open(viewport, button);
+        close({ viewport, button });
+      else open({ viewport, button });
       return;
     }
     const toggle = target.closest(".mdmark-map-list-toggle");
     const item = toggle?.closest<HTMLElement>("[aria-expanded]");
-    if (item) setOpen(item, item.getAttribute("aria-expanded") !== "true");
+    if (item)
+      setOpen({ item, open: item.getAttribute("aria-expanded") !== "true" });
   };
   const onKey = (event: KeyboardEvent) => {
     const tree = (event.target as HTMLElement).closest<HTMLElement>(
       ".mdmark-map-list",
     );
-    if (tree !== null) onTreeKey(tree, event);
+    if (tree !== null) onTreeKey({ tree, event });
   };
   range.addEventListener("click", onClick);
   range.addEventListener("keydown", onKey);

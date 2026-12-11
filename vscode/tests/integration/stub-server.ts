@@ -6,6 +6,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { unchecked } from "../unchecked.ts";
 
 /** 配布物の拡張子ごとの `Content-Type` */
 const CONTENT_TYPES: Record<string, string> = {
@@ -43,19 +44,25 @@ type Stub = {
 };
 
 /** 要求の本文を JSON として読み込む */
-async function readJson(request: IncomingMessage): Promise<unknown> {
+const readJson = async (request: IncomingMessage): Promise<unknown> => {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
-    chunks.push(chunk as Buffer);
+    chunks.push(unchecked<Buffer>(chunk));
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-}
+};
 
 /** 応答を JSON で返却する */
-function sendJson(response: ServerResponse, body: unknown): void {
+const sendJson = ({
+  response,
+  body,
+}: {
+  response: ServerResponse;
+  body: unknown;
+}): void => {
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(JSON.stringify(body));
-}
+};
 
 /** 配布物を遅らせて返却するときの遅れ（ミリ秒）。読み込み中の表示を出す 1 秒より長くする */
 const SLOW_DIST_MS = 6000;
@@ -69,11 +76,15 @@ const NO_DIFF_DIST_JS =
   "export function mount() { return { update() {}, destroy() {} }; }\n";
 
 /** 配布物の経路 `/mdmark@{バージョン}/dist/{ファイル}` を、どのバージョンと `develop` でも `distDir` のファイルに参照する。`MISSING_VERSION` だけ 404 を返却し、`NO_DIFF_VERSION` の `index.js` は差分に対応しない配布物を返却する */
-async function serveDist(
-  path: string,
-  distDir: string,
-  response: ServerResponse,
-): Promise<void> {
+const serveDist = async ({
+  path,
+  distDir,
+  response,
+}: {
+  path: string;
+  distDir: string;
+  response: ServerResponse;
+}): Promise<void> => {
   const match = /^\/mdmark@(v[^/]+|develop)\/dist\/([^/]+)$/.exec(path);
   const file = match?.[2];
   if (match === null || file === undefined || match[1] === MISSING_VERSION) {
@@ -103,13 +114,16 @@ async function serveDist(
     response.writeHead(404);
     response.end();
   }
-}
+};
 
 /** タグ一覧の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・タグの一覧） */
-function serveTags(
-  stub: Stub,
-  { request, response }: { request: IncomingMessage; response: ServerResponse },
-): void {
+const serveTags = ({
+  stub,
+  exchange: { request, response },
+}: {
+  stub: Stub;
+  exchange: { request: IncomingMessage; response: ServerResponse };
+}): void => {
   stub.requests.push("/tags");
   const received = performance.now();
   const timing: TagRequestTiming = {
@@ -130,27 +144,22 @@ function serveTags(
     response.end();
     return;
   }
-  sendJson(
-    response,
-    stub.tags.map((name) => ({ name })),
-  );
-}
+  sendJson({ response, body: stub.tags.map((name) => ({ name })) });
+};
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
-async function serveDistRequest(
-  stub: Stub,
-  {
-    request,
-    response,
-    path,
-    distDir,
-  }: {
+const serveDistRequest = async ({
+  stub,
+  exchange: { request, response, path, distDir },
+}: {
+  stub: Stub;
+  exchange: {
     request: IncomingMessage;
     response: ServerResponse;
     path: string;
     distDir: string;
-  },
-): Promise<void> {
+  };
+}): Promise<void> => {
   stub.requests.push(path);
   if (stub.mode.dist === "drop") {
     request.socket.destroy();
@@ -161,12 +170,18 @@ async function serveDistRequest(
   }
   // ブラウザの配布物の読み込みは別のオリジンのため、CORS を許す
   response.setHeader("Access-Control-Allow-Origin", "*");
-  await serveDist(path, distDir, response);
-}
+  await serveDist({ path, distDir, response });
+};
 
 /** 待ち受けを始めていない代役の配信のサーバーを作る。配布物とタグ一覧に加えて、テストが状態を切り替える `PUT /tags`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /tag-requests` を持つ */
-export function createStubServer(stub: Stub, distDir: string): Server {
-  return createServer(async (request, response) => {
+export const createStubServer = ({
+  stub,
+  distDir,
+}: {
+  stub: Stub;
+  distDir: string;
+}): Server => {
+  return createServer(async (...[request, response]) => {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     const path = url.pathname;
     if (path === "/requests") {
@@ -174,27 +189,30 @@ export function createStubServer(stub: Stub, distDir: string): Server {
         stub.requests.length = 0;
         stub.tagRequests.length = 0;
       }
-      sendJson(response, stub.requests);
+      sendJson({ response, body: stub.requests });
       return;
     }
     if (path === "/tag-requests") {
-      sendJson(response, stub.tagRequests);
+      sendJson({ response, body: stub.tagRequests });
       return;
     }
     if (path === "/mode" && request.method === "PUT") {
-      stub.mode = (await readJson(request)) as Mode;
-      sendJson(response, stub.mode);
+      stub.mode = unchecked<Mode>(await readJson(request));
+      sendJson({ response, body: stub.mode });
       return;
     }
     if (path === "/tags" && request.method === "PUT") {
-      stub.tags = (await readJson(request)) as string[];
-      sendJson(response, stub.tags);
+      stub.tags = unchecked<string[]>(await readJson(request));
+      sendJson({ response, body: stub.tags });
       return;
     }
     if (path === "/tags") {
-      serveTags(stub, { request, response });
+      serveTags({ stub, exchange: { request, response } });
       return;
     }
-    await serveDistRequest(stub, { request, response, path, distDir });
+    await serveDistRequest({
+      stub,
+      exchange: { request, response, path, distDir },
+    });
   });
-}
+};

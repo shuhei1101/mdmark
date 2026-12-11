@@ -77,7 +77,13 @@ const EDGE_LABEL_CLOSE: Record<string, string> = {
 };
 
 /** `pos` が線の文のラベルの開き（線の先頭の 2 文字の直後が空白）なら、閉じる 2 文字を返却する */
-const edgeLabelCloseAt = (text: string, pos: number): string | undefined => {
+const edgeLabelCloseAt = ({
+  text,
+  pos,
+}: {
+  text: string;
+  pos: number;
+}): string | undefined => {
   const close = EDGE_LABEL_CLOSE[text.slice(pos, pos + 2)];
   if (close === undefined) return undefined;
   if (pos > 0 && /[-=.]/.test(text[pos - 1] ?? "")) return undefined;
@@ -128,7 +134,7 @@ const readNesting = (state: SplitState): boolean => {
   else if ("])}".includes(char)) state.depth = Math.max(0, state.depth - 1);
   else if (state.depth === 0 && char === "|") state.piped = !state.piped;
   else if (state.depth === 0 && !state.piped) {
-    state.labelClose = edgeLabelCloseAt(state.text, state.pos);
+    state.labelClose = edgeLabelCloseAt({ text: state.text, pos: state.pos });
     if (state.labelClose !== undefined) {
       state.pos += 2;
       return true;
@@ -138,12 +144,16 @@ const readNesting = (state: SplitState): boolean => {
 };
 
 /** Mermaid の 1 行を、文の区切りの `;` で文に分ける */
-export const splitStatements = (options: {
+export const splitStatements = ({
+  text,
+  nesting,
+}: {
   text: string;
   nesting: boolean;
 }): string[] => {
   const state: SplitState = {
-    ...options,
+    text,
+    nesting,
     pos: 0,
     quoted: false,
     depth: 0,
@@ -153,19 +163,19 @@ export const splitStatements = (options: {
   const statements: string[] = [];
   let start = 0;
   const push = (end: number): void => {
-    const statement = options.text.slice(start, end).trim();
+    const statement = text.slice(start, end).trim();
     if (statement !== "") statements.push(statement);
   };
-  while (state.pos < options.text.length) {
+  while (state.pos < text.length) {
     if (skipUnsplittable(state)) continue;
-    if (options.nesting && readNesting(state)) continue;
-    if (options.text[state.pos] === ";" && state.depth === 0 && !state.piped) {
+    if (nesting && readNesting(state)) continue;
+    if (text[state.pos] === ";" && state.depth === 0 && !state.piped) {
       push(state.pos);
       start = state.pos + 1;
     }
     state.pos += 1;
   }
-  push(options.text.length);
+  push(text.length);
   return statements;
 };
 
@@ -196,13 +206,16 @@ const NAMED_ENTITIES: Record<string, string> = {
 
 /** Mermaid の文字の参照（`#quot;` などの名前と `#{10 進の番号};`）を文字に戻す。ほかの `#` はそのまま残す */
 export const decodeEntities = (text: string): string =>
-  text.replace(/#([a-z]+|\d+);/g, (whole, name: string) => {
-    if (/^\d+$/.test(name)) {
-      const code = Number(name);
-      return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-    }
-    return NAMED_ENTITIES[name] ?? whole;
-  });
+  text.replace(
+    /#([a-z]+|\d+);/g,
+    (...[whole, name]: [whole: string, name: string]) => {
+      if (/^\d+$/.test(name)) {
+        const code = Number(name);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      }
+      return NAMED_ENTITIES[name] ?? whole;
+    },
+  );
 
 /** 許さないノードのリンク先の書き方の警告の本文 */
 const LINK_NOT_ALLOWED =
@@ -218,13 +231,16 @@ export type MapIdLinks =
   | { mode: "skip" };
 
 /** ノードのリンク先を確かめ、許可するものの対応と、許可しないリンク先の項目を返却する */
-export const mapLinkProblems = (options: {
+export const mapLinkProblems = ({
+  links,
+  idLinks,
+  lines,
+}: {
   links: Record<string, string>;
   idLinks: MapIdLinks;
   /** `click` の行のノードの ID から、ソースの行（指定すれば項目に行を持たせる） */
   lines?: Record<string, number> | undefined;
 }): { allowed: Record<string, string>; problems: MapProblem[] } => {
-  const { links, idLinks, lines } = options;
   const notAllowed =
     idLinks.mode === "skip" ? LINK_NOT_ALLOWED_CHECK : LINK_NOT_ALLOWED;
   const allowed: Record<string, string> = {};
@@ -404,10 +420,13 @@ const readAttributeShape = (body: string): ShapeRead => {
 };
 
 /** 開きの後ろの名前と、閉じまでの文字数（引用符で囲んだ名前は閉じの記号を含んでよい） */
-const bracketLabel = (
-  body: string,
-  close: string,
-): { label: string; length: number } | undefined => {
+const bracketLabel = ({
+  body,
+  close,
+}: {
+  body: string;
+  close: string;
+}): { label: string; length: number } | undefined => {
   if (body.startsWith('"')) {
     const end = body.indexOf('"', 1);
     if (end < 0 || !body.startsWith(close, end + 1)) return undefined;
@@ -434,7 +453,10 @@ const readShape = (cursor: Cursor): ShapeRead | undefined => {
   }
   const found = SHAPES.find(({ open }) => tail.startsWith(open));
   if (!found) return undefined;
-  const label = bracketLabel(tail.slice(found.open.length), found.close);
+  const label = bracketLabel({
+    body: tail.slice(found.open.length),
+    close: found.close,
+  });
   if (!label) return undefined;
   cursor.pos += found.open.length + label.length;
   return { label: nodeLabel(label.label), shape: found.shape };
@@ -530,20 +552,26 @@ const LABELED_LINK_RE =
 const END_OF: Record<string, FlowEnd> = { o: "circle", x: "cross" };
 
 /** 線の端の丸・× */
-const endsOf = (
-  start: string | undefined,
-  head: string | undefined,
-): { from?: FlowEnd; to?: FlowEnd } => {
+const endsOf = ({
+  start,
+  head,
+}: {
+  start: string | undefined;
+  head: string | undefined;
+}): { from?: FlowEnd; to?: FlowEnd } => {
   const from = start ? END_OF[start] : undefined;
   const to = head ? END_OF[head] : undefined;
   return { ...(from ? { from } : {}), ...(to ? { to } : {}) };
 };
 
 /** 実線と太線の、線の種類と記号の数から数えた長さ */
-const solidLink = (
-  body: string,
-  head: string | undefined,
-): { arrow: FlowArrow; length: number } => {
+const solidLink = ({
+  body,
+  head,
+}: {
+  body: string;
+  head: string | undefined;
+}): { arrow: FlowArrow; length: number } => {
   const headed = head !== undefined;
   const length = Math.max(1, body.length - (headed ? 1 : 2));
   if (body.startsWith("=")) return { arrow: headed ? "==>" : "---", length };
@@ -551,12 +579,15 @@ const solidLink = (
 };
 
 /** 線の記号から、線の種類・長さ・端を求める */
-const linkOf = (options: {
+const linkOf = ({
+  start,
+  body,
+  head,
+}: {
   start: string | undefined;
   body: string;
   head: string | undefined;
 }): Omit<Arrow, "id" | "label"> => {
-  const { start, body, head } = options;
   if (body.startsWith("~"))
     return {
       arrow: "---",
@@ -567,7 +598,7 @@ const linkOf = (options: {
     };
   const common = {
     both: start === "<" && head === ">",
-    ends: endsOf(start, head),
+    ends: endsOf({ start, head }),
     invisible: false,
   };
   if (body.includes("."))
@@ -576,7 +607,7 @@ const linkOf = (options: {
       arrow: "-.->",
       length: Math.max(1, body.split(".").length - 1),
     };
-  return { ...common, ...solidLink(body, head) };
+  return { ...common, ...solidLink({ body, head }) };
 };
 
 /** 線の記号（ラベルを中に記載する書き方を先に試す）を読み、線と線の中のラベルを返却する */
@@ -654,7 +685,13 @@ const toDirection = (value: string): Direction | undefined => {
 };
 
 /** 読めない行の項目。よくある書き間違いには直し方を添える */
-const unreadable = (line: number, raw: string): MapProblem => {
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => {
   const text = raw.trim();
   const hint = /(^|[^-<])->(?!>)/.test(text)
     ? "矢印は `-->` で記載してください。"
@@ -675,7 +712,7 @@ export type ParsedFlowchart = Flowchart & {
 /** `flowchart` の Mermaid を、ノード・グループ・線と、読めない行の項目に読む */
 export const parseFlowchart = (source: string): ParsedFlowchart => {
   const statements = joinMarkdownStrings(source.split("\n")).flatMap(
-    (raw, line) =>
+    (...[raw, line]) =>
       splitStatements({ text: raw.replace(/%%.*$/, ""), nesting: true }).map(
         (text) => ({ line, text }),
       ),
@@ -721,7 +758,15 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
   };
 
   /** ID の無い線は `{from}->{to}`、重なれば末尾に `#{番号}` */
-  const edgeId = (id: string | undefined, from: string, to: string): string => {
+  const edgeId = ({
+    id,
+    from,
+    to,
+  }: {
+    id: string | undefined;
+    from: string;
+    to: string;
+  }): string => {
     if (id !== undefined) return id;
     const base = `${from}->${to}`;
     const count = (edgeIds.get(base) ?? 0) + 1;
@@ -746,7 +791,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     return true;
   };
   /** `end` の行なら、グループを閉じる（開いたグループが無ければ項目を足す） */
-  const readEnd = (text: string, line: number): boolean => {
+  const readEnd = ({ text, line }: { text: string; line: number }): boolean => {
     if (text !== "end") return false;
     if (!stack.pop())
       problems.push({
@@ -757,20 +802,29 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     return true;
   };
   /** `direction` の行なら、開いたグループの向きにする */
-  const readDirection = (
-    text: string,
-    at: { line: number; raw: string },
-  ): boolean => {
+  const readDirection = ({
+    text,
+    at,
+  }: {
+    text: string;
+    at: { line: number; raw: string };
+  }): boolean => {
     const dir = /^direction\s+(\w+)$/.exec(text);
     if (!dir?.[1]) return false;
     const current = stack.at(-1);
     const value = toDirection(dir[1]);
     if (current && value) current.direction = value;
-    else problems.push(unreadable(at.line, at.raw));
+    else problems.push(unreadable({ line: at.line, raw: at.raw }));
     return true;
   };
   /** `class` の行ならノードにクラスを足し、`click` の行ならリンク先にする */
-  const readClassOrClick = (text: string, line: number): boolean => {
+  const readClassOrClick = ({
+    text,
+    line,
+  }: {
+    text: string;
+    line: number;
+  }): boolean => {
     const classLine = /^class\s+([\w,\s]+?)\s+([\w-]+)$/.exec(text);
     if (classLine?.[1] && classLine[2]) {
       for (const id of classLine[1].split(",").map((part) => part.trim()))
@@ -790,11 +844,11 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     statement: NonNullable<ReturnType<typeof readStatement>>,
   ): void => {
     for (const group of statement.groups) group.forEach(touch);
-    statement.arrows.forEach((arrow, at) => {
+    statement.arrows.forEach((...[arrow, at]) => {
       for (const from of statement.groups[at] ?? []) {
         for (const to of statement.groups[at + 1] ?? []) {
           edges.push({
-            id: edgeId(arrow.id, from.id, to.id),
+            id: edgeId({ id: arrow.id, from: from.id, to: to.id }),
             from: from.id,
             to: to.id,
             arrow: arrow.arrow,
@@ -830,15 +884,15 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     if (
       readAttributeLine(text) ||
       readSubgraph(text) ||
-      readEnd(text, line) ||
-      readDirection(text, { line, raw: text }) ||
-      readClassOrClick(text, line) ||
+      readEnd({ text, line }) ||
+      readDirection({ text, at: { line, raw: text } }) ||
+      readClassOrClick({ text, line }) ||
       IGNORED_RE.test(text)
     )
       return;
     const statement = readStatement(text);
     if (!statement) {
-      problems.push(unreadable(line, text));
+      problems.push(unreadable({ line, raw: text }));
       return;
     }
     addStatement(statement);

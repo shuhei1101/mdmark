@@ -5,7 +5,7 @@ import type { IconName } from "../../../../src/shared/icons.part.ts";
 const loadIcons = () => import("../../../../src/shared/icons.part.ts");
 
 /** 外部ライブラリ『lucide』の一覧のうち図と記法で使用するアイコンの名前 */
-const ICON_NAMES = [
+const ICON_NAMES: IconName[] = [
   "plus",
   "minus",
   "rotate-ccw",
@@ -44,10 +44,10 @@ const ICON_NAMES = [
   "file",
   "folder",
   "menu",
-] as IconName[];
+];
 
 /** 開始タグの名前と属性の名前を、現れた順の `タグ:属性,属性` の並びにする */
-function shapeOf(html: string): string[] {
+const shapeOf = (html: string): string[] => {
   return (html.match(/<[a-zA-Z][^>]*>/g) ?? []).map((tag) => {
     const name = /^<([a-zA-Z0-9]+)/.exec(tag)?.[1] ?? "";
     const attributes = [...tag.matchAll(/\s([a-zA-Z:-]+)=/g)]
@@ -56,14 +56,14 @@ function shapeOf(html: string): string[] {
       .sort();
     return `${name}:${attributes.join(",")}`;
   });
-}
+};
 
 // lucide の構造をそのまま出す（正常系）
 test("test_icon_svg", async () => {
   // 準備
   const { iconSvg } = await loadIcons();
   // 実行
-  const svg = iconSvg("plus" as IconName);
+  const svg = iconSvg("plus" satisfies IconName);
   // 検証
   expect(svg).toContain('viewBox="0 0 24 24"');
   expect(svg).toContain('d="M5 12h14"');
@@ -82,14 +82,14 @@ test("test_icon_svg_when_sanitized", async () => {
   const nonce = "test-nonce";
   // 実行・検証
   for (const name of ICON_NAMES) {
-    const owned = markOwn(iconSvg(name), nonce);
-    const sanitized = sanitize(owned, nonce);
+    const owned = markOwn({ html: iconSvg(name), nonce });
+    const sanitized = sanitize({ html: owned, nonce });
     expect(shapeOf(sanitized), name).toEqual(shapeOf(owned));
   }
-  expect(shapeOf(markOwn(iconSvg("database" as IconName), nonce))).toContain(
-    "ellipse:cx,cy,rx,ry",
-  );
-  expect(shapeOf(markOwn(iconSvg("copy" as IconName), nonce))).toContain(
-    "rect:height,rx,ry,width,x,y",
-  );
+  expect(
+    shapeOf(markOwn({ html: iconSvg("database" satisfies IconName), nonce })),
+  ).toContain("ellipse:cx,cy,rx,ry");
+  expect(
+    shapeOf(markOwn({ html: iconSvg("copy" satisfies IconName), nonce })),
+  ).toContain("rect:height,rx,ry,width,x,y");
 });

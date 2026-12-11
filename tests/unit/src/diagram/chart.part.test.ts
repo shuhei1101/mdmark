@@ -13,75 +13,79 @@ import { findTag, matches, plainText } from "../../helpers/html.ts";
 const loadChart = () => import("../../../../src/diagram/chart.part.ts");
 
 /** 塗りの模様 `id` の中身を返却する */
-function patternOf(html: string, id: string): string {
+const patternOf = ({ html, id }: { html: string; id: string }): string => {
   const pattern = new RegExp(
     `<pattern[^>]*id="${id}"[^>]*>([\\s\\S]*?)</pattern>`,
   );
   return pattern.exec(html)?.[1] ?? "";
-}
+};
 
 /** 軸の目盛りの文字のうち数だけを、現れた順に返却する */
-function axisNumbers(html: string): number[] {
-  return matches(
-    html,
-    /<text[^>]*class="mdmark-diagram-axis-text"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
-  ).map((text) => Number(plainText(text)));
-}
+const axisNumbers = (html: string): number[] => {
+  return matches({
+    text: html,
+    pattern:
+      /<text[^>]*class="mdmark-diagram-axis-text"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
+  }).map((text) => Number(plainText(text)));
+};
 
 /** タイトル・範囲・更新日に `rest` を加えたグラフの定義 */
-function chartOf(rest: Partial<MdmarkChartDefinition>): MdmarkChartDefinition {
+const chartOf = (
+  rest: Partial<MdmarkChartDefinition>,
+): MdmarkChartDefinition => {
   return {
     title: "確認のグラフ",
     scope: "10 月",
     updated: "2026-11-03",
     ...rest,
-  } as MdmarkChartDefinition;
-}
+  } satisfies MdmarkChartDefinition;
+};
 
 /** 系列 `n` の `<g data-series>` の中身（無ければ空） */
-function seriesGroup(html: string, n: number): string {
+const seriesGroup = ({ html, n }: { html: string; n: number }): string => {
   return (
     new RegExp(`<g data-series="${n}">([\\s\\S]*?)</g>`).exec(html)?.[1] ?? ""
   );
-}
+};
 
 /** `rect` の開始タグの `y` と `height` と `x` と `width` */
-function rectsOf(
+const rectsOf = (
   html: string,
-): Array<{ x: number; y: number; width: number; height: number }> {
-  return matches(html, /<rect\b[^>]*class="mdmark-diagram-bar"[^>]*>/g).map(
-    (tag) => {
-      const attr = (name: string) =>
-        Number(new RegExp(`\\s${name}="(-?[\\d.]+)"`).exec(tag)?.[1]);
-      return {
-        x: attr("x"),
-        y: attr("y"),
-        width: attr("width"),
-        height: attr("height"),
-      };
-    },
-  );
-}
+): Array<{ x: number; y: number; width: number; height: number }> => {
+  return matches({
+    text: html,
+    pattern: /<rect\b[^>]*class="mdmark-diagram-bar"[^>]*>/g,
+  }).map((tag) => {
+    const attr = (name: string) =>
+      Number(new RegExp(`\\s${name}="(-?[\\d.]+)"`).exec(tag)?.[1]);
+    return {
+      x: attr("x"),
+      y: attr("y"),
+      width: attr("width"),
+      height: attr("height"),
+    };
+  });
+};
 
 /** パスの `d` の座標の組を、現れた順に返却する */
-function pathPoints(d: string): Array<[number, number]> {
+const pathPoints = (d: string): Array<[number, number]> => {
   const numbers = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   const points: Array<[number, number]> = [];
   for (let index = 0; index + 1 < numbers.length; index += 2) {
     points.push([numbers[index] ?? 0, numbers[index + 1] ?? 0]);
   }
   return points;
-}
+};
 
 /** 開始タグの属性 `name` の値 */
-function attrOf(tag: string, name: string): string {
+const attrOf = ({ tag, name }: { tag: string; name: string }): string => {
   return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
-}
+};
 
 /** 値が近いか（小数の丸めの差を許す） */
-function near(a: number, b: number): boolean {
+const near = ({ a, b }: { a: number; b: number }): boolean => {
   return Math.abs(a - b) < 0.6;
-}
+};
 
 // 系列を積み上げ、棒の上に合計を配置する（正常系）
 test("test_render_chart_when_stacked_bar", async () => {
@@ -97,17 +101,18 @@ test("test_render_chart_when_stacked_bar", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  const [first] = rectsOf(seriesGroup(html, 1));
-  const [second] = rectsOf(seriesGroup(html, 2));
+  const [first] = rectsOf(seriesGroup({ html, n: 1 }));
+  const [second] = rectsOf(seriesGroup({ html, n: 2 }));
   expect(first && second).toBeTruthy();
   if (!first || !second) return;
-  expect(near(second.y + second.height, first.y)).toBe(true);
-  expect(near(first.height * 4, second.height * 3)).toBe(true);
-  const texts = matches(html, /<text[^>]*>[^<]*<\/text>/g).map((text) =>
-    plainText(text),
-  );
+  expect(near({ a: second.y + second.height, b: first.y })).toBe(true);
+  expect(near({ a: first.height * 4, b: second.height * 3 })).toBe(true);
+  const texts = matches({
+    text: html,
+    pattern: /<text[^>]*>[^<]*<\/text>/g,
+  }).map((text) => plainText(text));
   expect(texts).toContain("7");
 });
 
@@ -125,14 +130,14 @@ test("test_render_chart_when_stacked_negative", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  const [first] = rectsOf(seriesGroup(html, 1));
-  const [second] = rectsOf(seriesGroup(html, 2));
+  const [first] = rectsOf(seriesGroup({ html, n: 1 }));
+  const [second] = rectsOf(seriesGroup({ html, n: 2 }));
   expect(first && second).toBeTruthy();
   if (!first || !second) return;
   const zero = first.y + first.height;
-  expect(near(second.y, zero)).toBe(true);
+  expect(near({ a: second.y, b: zero })).toBe(true);
 });
 
 // 面と積み上げの面を塗る（正常系）
@@ -148,11 +153,14 @@ test("test_render_chart_when_area", async () => {
     ],
   };
   // 実行
-  const area = renderChart(chartOf({ type: "area", ...base }), "d1").html;
-  const stacked = renderChart(
-    chartOf({ type: "stacked-area", ...base }),
-    "d2",
-  ).html;
+  const area = renderChart({
+    definition: chartOf({ type: "area", ...base }),
+    id: "d1",
+  }).html;
+  const stacked = renderChart({
+    definition: chartOf({ type: "stacked-area", ...base }),
+    id: "d2",
+  }).html;
   // 検証
   for (const [html, id] of [
     [area, "d1"],
@@ -166,12 +174,13 @@ test("test_render_chart_when_area", async () => {
   }
   const fills = (n: number) =>
     pathPoints(
-      attrOf(
-        new RegExp(`<path[^>]*fill="url\\(#d2-fill-${n}\\)"[^>]*>`).exec(
-          stacked,
-        )?.[0] ?? "",
-        "d",
-      ),
+      attrOf({
+        tag:
+          new RegExp(`<path[^>]*fill="url\\(#d2-fill-${n}\\)"[^>]*>`).exec(
+            stacked,
+          )?.[0] ?? "",
+        name: "d",
+      }),
     );
   const lower = fills(1);
   const upper = fills(2);
@@ -182,7 +191,7 @@ test("test_render_chart_when_area", async () => {
     .reverse();
   expect(bottomOfSecond).toHaveLength(3);
   for (const [index, y] of topOfFirst.entries()) {
-    expect(near(y, bottomOfSecond[index] ?? Number.NaN)).toBe(true);
+    expect(near({ a: y, b: bottomOfSecond[index] ?? Number.NaN })).toBe(true);
   }
 });
 
@@ -197,7 +206,7 @@ test("test_render_chart_when_horizontal_bar", async () => {
     series: [{ name: "件数", points: [2, 5] }],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const [small, large] = rectsOf(html);
   expect(small && large).toBeTruthy();
@@ -220,16 +229,22 @@ test("test_render_chart_when_donut", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  const slices = matches(html, /<path[^>]*class="mdmark-diagram-slice"[^>]*>/g);
+  const slices = matches({
+    text: html,
+    pattern: /<path[^>]*class="mdmark-diagram-slice"[^>]*>/g,
+  });
   expect(slices).toHaveLength(3);
   for (const slice of slices) {
-    expect(matches(attrOf(slice, "d"), /A/g)).toHaveLength(2);
+    expect(
+      matches({ text: attrOf({ tag: slice, name: "d" }), pattern: /A/g }),
+    ).toHaveLength(2);
   }
-  const texts = matches(html, /<text[^>]*>[^<]*<\/text>/g).map((text) =>
-    plainText(text),
-  );
+  const texts = matches({
+    text: html,
+    pattern: /<text[^>]*>[^<]*<\/text>/g,
+  }).map((text) => plainText(text));
   expect(texts).toContain("300");
   expect(texts).toContain("合計 件");
 });
@@ -248,17 +263,17 @@ test("test_render_chart_when_radar", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  expect(matches(html, /<line[^>]*class="mdmark-diagram-axis"/g)).toHaveLength(
-    5,
-  );
+  expect(
+    matches({ text: html, pattern: /<line[^>]*class="mdmark-diagram-axis"/g }),
+  ).toHaveLength(5);
   for (const n of [1, 2]) {
     const tag =
       new RegExp(
         `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${n}"[^>]*>`,
       ).exec(html)?.[0] ?? "";
-    const d = attrOf(tag, "d");
+    const d = attrOf({ tag, name: "d" });
     expect(pathPoints(d)).toHaveLength(5);
     expect(d.trim().toLowerCase().endsWith("z")).toBe(true);
   }
@@ -284,13 +299,14 @@ test("test_render_chart_when_bubble", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  const radii = matches(seriesGroup(html, 1), /<circle\b[^>]*>/g).map((tag) =>
-    Number(attrOf(tag, "r")),
-  );
+  const radii = matches({
+    text: seriesGroup({ html, n: 1 }),
+    pattern: /<circle\b[^>]*>/g,
+  }).map((tag) => Number(attrOf({ tag, name: "r" })));
   expect(radii).toHaveLength(2);
-  expect(near(radii[1] ?? 0, (radii[0] ?? 0) * 2)).toBe(true);
+  expect(near({ a: radii[1] ?? 0, b: (radii[0] ?? 0) * 2 })).toBe(true);
 });
 
 // 系列を as の描き方で重ね、y2 の系列を右の軸で描く（正常系）
@@ -308,16 +324,17 @@ test("test_render_chart_when_combo", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  expect(rectsOf(seriesGroup(html, 1))).toHaveLength(3);
+  expect(rectsOf(seriesGroup({ html, n: 1 }))).toHaveLength(3);
   expect(html).toMatch(
     /<path[^>]*class="mdmark-diagram-series"[^>]*data-series="2"/,
   );
-  const numbers = matches(
-    html,
-    /<text[^>]*class="mdmark-diagram-axis-text"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
-  ).map((text) => Number(plainText(text)));
+  const numbers = matches({
+    text: html,
+    pattern:
+      /<text[^>]*class="mdmark-diagram-axis-text"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
+  }).map((text) => Number(plainText(text)));
   for (const tick of [0, 50, 100, 5, 10]) {
     expect(numbers).toContain(tick);
   }
@@ -341,7 +358,7 @@ test("test_render_chart_when_six_series", async () => {
     "utf8",
   );
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   for (const n of [1, 2, 3, 4, 5, 6]) {
     expect(html).toMatch(
@@ -353,24 +370,25 @@ test("test_render_chart_when_six_series", async () => {
   expect(css).toMatch(/\[data-series="5"\][^}]*stroke-dasharray: 9 3 1 3 1 3;/);
   expect(css).toMatch(/\[data-series="6"\][^}]*stroke-dasharray: 3 2;/);
   const fifth =
-    matches(
-      seriesGroup(html, 5),
-      /<path[^>]*class="mdmark-diagram-point"[^>]*>/g,
-    )[0] ?? "";
-  const triangle = pathPoints(attrOf(fifth, "d"));
+    matches({
+      text: seriesGroup({ html, n: 5 }),
+      pattern: /<path[^>]*class="mdmark-diagram-point"[^>]*>/g,
+    })[0] ?? "";
+  const triangle = pathPoints(attrOf({ tag: fifth, name: "d" }));
   expect(triangle).toHaveLength(3);
   const [apex, ...rest] = triangle;
   for (const [, y] of rest) {
     expect(apex?.[1] ?? 0).toBeGreaterThan(y);
   }
   const sixth =
-    matches(
-      seriesGroup(html, 6),
-      /<path[^>]*class="mdmark-diagram-point"[^>]*>/g,
-    )[0] ?? "";
-  const cross = attrOf(sixth, "d");
+    matches({
+      text: seriesGroup({ html, n: 6 }),
+      pattern: /<path[^>]*class="mdmark-diagram-point"[^>]*>/g,
+    })[0] ?? "";
+  const cross = attrOf({ tag: sixth, name: "d" });
   expect(
-    matches(cross, /M/g).length >= 2 || pathPoints(cross).length === 12,
+    matches({ text: cross, pattern: /M/g }).length >= 2 ||
+      pathPoints(cross).length === 12,
   ).toBe(true);
 });
 
@@ -381,21 +399,26 @@ test("test_render_chart_when_item_tips", async () => {
   const line = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
   const pie = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
   // 実行
-  const lineChart = renderChart(line, "d1");
-  const pieChart = renderChart(pie, "d2");
+  const lineChart = renderChart({ definition: line, id: "d1" });
+  const pieChart = renderChart({ definition: pie, id: "d2" });
   // 検証
-  const hits = matches(
-    lineChart.html,
-    /<circle\b[^>]*class="mdmark-diagram-item-hit"[^>]*>/g,
-  );
+  const hits = matches({
+    text: lineChart.html,
+    pattern: /<circle\b[^>]*class="mdmark-diagram-item-hit"[^>]*>/g,
+  });
   expect(hits).toHaveLength(10);
   for (const hit of hits) {
     expect(hit).toContain('r="12"');
     expect(hit).toContain('tabindex="0"');
     expect(hit).toContain("aria-describedby=");
   }
-  expect(matches(lineChart.tips, /role="tooltip"/g)).toHaveLength(10);
-  const slice = findTag(pieChart.html, 'class="mdmark-diagram-slice"');
+  expect(
+    matches({ text: lineChart.tips, pattern: /role="tooltip"/g }),
+  ).toHaveLength(10);
+  const slice = findTag({
+    html: pieChart.html,
+    needle: 'class="mdmark-diagram-slice"',
+  });
   expect(slice).toContain('tabindex="0"');
   expect(plainText(pieChart.tips)).toContain("186 件（62%）");
 });
@@ -408,18 +431,20 @@ test("test_chart_item_text", async () => {
     type: "scatter",
     x: { label: "文字数" },
     y: { label: "分" },
-  } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
   const bubble = chartOf({
     type: "bubble",
     x: { label: "文字数" },
     y: { label: "分" },
     size: { label: "件数" },
-  } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
   const pie = chartOf({
     type: "pie",
     unit: " 件",
-  } as Partial<MdmarkChartDefinition>);
-  const line = chartOf({ type: "line" } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
+  const line = chartOf({
+    type: "line",
+  } satisfies Partial<MdmarkChartDefinition>);
   // 実行
   const texts = [
     chartItemText({ type: "line", tick: "2月", value: 38, definition: line }),
@@ -442,15 +467,21 @@ test("test_render_chart", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
   // 実行
-  const { html, tips } = renderChart(definition, "d1");
+  const { html, tips } = renderChart({ definition, id: "d1" });
   // 検証
-  expect(matches(html, /<path[^>]*data-series="1"/g)).toHaveLength(1);
-  expect(matches(html, /<path[^>]*data-series="2"/g)).toHaveLength(1);
-  expect(matches(html, /class="mdmark-diagram-point"/g)).toHaveLength(10);
+  expect(
+    matches({ text: html, pattern: /<path[^>]*data-series="1"/g }),
+  ).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /<path[^>]*data-series="2"/g }),
+  ).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-diagram-point"/g }),
+  ).toHaveLength(10);
   expect(html).toContain(
     'aria-label="返信までの時間。自動返信: 12・9・14・8・10。担当者: 42・38・51・35・44"',
   );
-  expect(matches(tips, /role="tooltip"/g)).toHaveLength(10);
+  expect(matches({ text: tips, pattern: /role="tooltip"/g })).toHaveLength(10);
 });
 
 // 棒を系列ごとの塗りの模様で描き、縦の軸をデータから切る（正常系）
@@ -459,15 +490,17 @@ test("test_render_chart_when_bar", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(INQUIRY_COUNT_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  expect(matches(html, /<rect[^>]*class="mdmark-diagram-bar"/g)).toHaveLength(
-    8,
-  );
+  expect(
+    matches({ text: html, pattern: /<rect[^>]*class="mdmark-diagram-bar"/g }),
+  ).toHaveLength(8);
   const second = /<g data-series="2">([\s\S]*?)<\/g>/.exec(html)?.[1] ?? "";
-  expect(matches(second, /fill="url\(#d1-fill-2\)"/g)).toHaveLength(4);
-  expect(patternOf(html, "d1-fill-1")).not.toContain("<path");
-  expect(patternOf(html, "d1-fill-2")).toContain("<path");
+  expect(
+    matches({ text: second, pattern: /fill="url\(#d1-fill-2\)"/g }),
+  ).toHaveLength(4);
+  expect(patternOf({ html, id: "d1-fill-1" })).not.toContain("<path");
+  expect(patternOf({ html, id: "d1-fill-2" })).toContain("<path");
   expect(axisNumbers(html)).toEqual([0, 50, 100, 150]);
 });
 
@@ -477,15 +510,15 @@ test("test_render_chart_when_pie", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
-  expect(matches(html, /<path[^>]*class="mdmark-diagram-slice"/g)).toHaveLength(
-    3,
-  );
-  const percents = matches(
-    html,
-    /<text[^>]*class="mdmark-diagram-value-text"[^>]*>[^<]*<\/text>/g,
-  ).map((text) => plainText(text));
+  expect(
+    matches({ text: html, pattern: /<path[^>]*class="mdmark-diagram-slice"/g }),
+  ).toHaveLength(3);
+  const percents = matches({
+    text: html,
+    pattern: /<text[^>]*class="mdmark-diagram-value-text"[^>]*>[^<]*<\/text>/g,
+  }).map((text) => plainText(text));
   expect(percents).toEqual(["62%", "31%", "7%"]);
   expect(html).toContain("よくある質問で回答した: 186 件");
 });
@@ -496,21 +529,28 @@ test("test_render_chart_when_scatter", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(LENGTH_TIME_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const first = /<g data-series="1">([\s\S]*?)<\/g>/.exec(html)?.[1] ?? "";
   const second = /<g data-series="2">([\s\S]*?)<\/g>/.exec(html)?.[1] ?? "";
   expect(
-    matches(first, /<circle[^>]*class="mdmark-diagram-point"/g),
+    matches({
+      text: first,
+      pattern: /<circle[^>]*class="mdmark-diagram-point"/g,
+    }),
   ).toHaveLength(6);
   expect(
-    matches(second, /<rect[^>]*class="mdmark-diagram-point"/g),
+    matches({
+      text: second,
+      pattern: /<rect[^>]*class="mdmark-diagram-point"/g,
+    }),
   ).toHaveLength(6);
   // 縦の軸の目盛りに加え、横の軸（中央揃えの文字）も数値の目盛りを持つ
-  const horizontal = matches(
-    html,
-    /<text[^>]*class="mdmark-diagram-axis-text"[^>]*text-anchor="middle"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
-  );
+  const horizontal = matches({
+    text: html,
+    pattern:
+      /<text[^>]*class="mdmark-diagram-axis-text"[^>]*text-anchor="middle"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
+  });
   expect(horizontal.length).toBeGreaterThanOrEqual(2);
   expect(axisNumbers(html).length).toBeGreaterThan(horizontal.length);
 });

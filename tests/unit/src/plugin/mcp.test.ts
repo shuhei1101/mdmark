@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterEach, expect, test } from "vitest";
 import { stringify } from "yaml";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** MCP サーバーの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -30,7 +31,7 @@ afterEach(async () => {
 });
 
 /** サーバーを作り、`InMemoryTransport` で SDK のクライアントとつなぐ */
-async function connectClient(): Promise<Client> {
+const connectClient = async (): Promise<Client> => {
   const { createMcpServer } = await loadMcp();
   const { TOOLS } = await loadTools();
   const packageDir = await createTempDir();
@@ -50,7 +51,7 @@ async function connectClient(): Promise<Client> {
     () => server.close(),
   );
   return client;
-}
+};
 
 // 7 つのツールと instructions と annotations を出す（正常系）
 test("test_create_mcp_server", async () => {
@@ -94,7 +95,7 @@ test("test_create_mcp_server_when_arguments_invalid", async () => {
   });
   // 検証
   expect(result.isError).toBe(true);
-  const text = (result.content as { type: string; text: string }[])
+  const text = unchecked<{ type: string; text: string }[]>(result.content)
     .map((item) => item.text)
     .join("\n");
   expect(text).not.toContain("Input validation error");
@@ -144,28 +145,31 @@ test("test_load_server_prompts_when_prompt_missing", async () => {
   const { loadServerPrompts } = await loadMcp();
   const { PromptError } = await import("../../../../src/plugin/prompt.ts");
   const root = await createTempDir();
-  await writeFiles(root, {
-    "content/prompts/mcp/mdmark/instructions.yaml": stringify({
-      id: "mcp/mdmark/instructions",
-      name: "mdmark の MCP の instructions",
-      description: "mdmark の MCP サーバーの使用方法を伝える",
-      kind: "instructions",
-      lang: "ja",
-      vars: {
-        location: {
-          type: "string",
-          required: true,
-          description: "常駐サーバーが動いている場所",
-          example: "tmux のセッション s",
+  await writeFiles({
+    root,
+    files: {
+      "content/prompts/mcp/mdmark/instructions.yaml": stringify({
+        id: "mcp/mdmark/instructions",
+        name: "mdmark の MCP の instructions",
+        description: "mdmark の MCP サーバーの使用方法を伝える",
+        kind: "instructions",
+        lang: "ja",
+        vars: {
+          location: {
+            type: "string",
+            required: true,
+            description: "常駐サーバーが動いている場所",
+            example: "tmux のセッション s",
+          },
         },
-      },
-      parts: [
-        {
-          id: "location",
-          texts: [{ lang: "ja", text: "{{ location }}で動く\n" }],
-        },
-      ],
-    }),
+        parts: [
+          {
+            id: "location",
+            texts: [{ lang: "ja", text: "{{ location }}で動く\n" }],
+          },
+        ],
+      }),
+    },
   });
   // 実行・検証
   await expect(

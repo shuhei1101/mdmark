@@ -9,7 +9,7 @@ afterAll(holder.close);
 // h2 と h3 を入れ子にした目次を、見出しへのリンクで並べる（Nested）
 test("test_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-toc--nested");
+  const page = await holder.openStory({ id: "parts-toc--nested" });
   // 検証
   const nav = page.locator("nav.mdmark-toc");
   await expect(nav.getAttribute("aria-label")).resolves.toBe("目次");
@@ -28,7 +28,7 @@ test("test_nested", async () => {
 // h2 だけの目次は、入れ子を持たない（Flat）
 test("test_flat", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-toc--flat");
+  const page = await holder.openStory({ id: "parts-toc--flat" });
   // 検証
   await expect(page.locator("nav.mdmark-toc a").count()).resolves.toBe(2);
   await expect(page.locator("nav.mdmark-toc ul ul").count()).resolves.toBe(0);
@@ -37,7 +37,7 @@ test("test_flat", async () => {
 // 見出しが長く折り返しても、枠の中に収まる（LongHeading）
 test("test_long_heading", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-toc--long-heading");
+  const page = await holder.openStory({ id: "parts-toc--long-heading" });
   // 検証
   const link = page.locator("nav.mdmark-toc a");
   const lines = await link.evaluate(

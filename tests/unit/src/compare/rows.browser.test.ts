@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type * as RowsModule from "../../../../src/compare/rows.ts";
 import { resolveConfig } from "../../../../src/config.ts";
 import { jsdiffEngine } from "../../../../src/diff/compute.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
@@ -7,46 +8,50 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** 2 つの文を向かい合う組にする処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRows = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/compare/rows.ts")>(
-      "../../../../src/compare/rows.ts",
-    ),
+    import.meta.glob<typeof RowsModule>("../../../../src/compare/rows.ts"),
   );
 
 /** 単語の区切り（本番の `mount` と同じ） */
-function createSegmenter(): Intl.Segmenter {
+const createSegmenter = (): Intl.Segmenter => {
   return new Intl.Segmenter("ja", { granularity: "word" });
-}
+};
 
 /** Markdown を既定の設定で描いた中身を、画面に配置する前の断片として返却する（元の行番号を残す） */
-function renderFragment(markdown: string): DocumentFragment {
+const renderFragment = (markdown: string): DocumentFragment => {
   const config = resolveConfig({ config: { features: {} } });
   const template = document.createElement("template");
   template.innerHTML = renderDocument({ markdown, config }).html;
   return template.content;
-}
+};
 
 /** Markdown を描いた中身から、セレクタに該当する最初の要素を返却する */
-function renderElement(markdown: string, selector: string): HTMLElement {
+const renderElement = ({
+  markdown,
+  selector,
+}: {
+  markdown: string;
+  selector: string;
+}): HTMLElement => {
   const element = renderFragment(markdown).querySelector<HTMLElement>(selector);
   if (element === null) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 /** HTML の文字列を要素の並びにする */
-function parse(html: string | undefined): HTMLElement {
+const parse = (html: string | undefined): HTMLElement => {
   const holder = document.createElement("div");
   holder.innerHTML = html ?? "";
   return holder;
-}
+};
 
 /** 読み上げない空きの行を除いた行の `data-kind` の並び */
-function kindsOf(lines: Iterable<Element>): Array<string | null> {
+const kindsOf = (lines: Iterable<Element>): Array<string | null> => {
   return [...lines]
     .filter((line) => line.getAttribute("aria-hidden") !== "true")
     .map((line) => line.getAttribute("data-kind"));
-}
+};
 
 /** 項目の箇条書きの Markdown */
 const list = (items: string[]): string =>
@@ -129,8 +134,8 @@ test("test_pair_list_items", async () => {
   const { pairListItems } = await loadRows();
   // 実行
   const rows = pairListItems({
-    before: renderElement(LIST_BEFORE, "ul"),
-    after: renderElement(LIST_AFTER, "ul"),
+    before: renderElement({ markdown: LIST_BEFORE, selector: "ul" }),
+    after: renderElement({ markdown: LIST_AFTER, selector: "ul" }),
     segmenter: createSegmenter(),
     engine: jsdiffEngine,
   });
@@ -163,8 +168,8 @@ test("test_pair_code_lines", async () => {
   const { pairCodeLines } = await loadRows();
   // 実行
   const row = pairCodeLines({
-    before: renderElement(yamlBlock("3"), "pre"),
-    after: renderElement(yamlBlock("30"), "pre"),
+    before: renderElement({ markdown: yamlBlock("3"), selector: "pre" }),
+    after: renderElement({ markdown: yamlBlock("30"), selector: "pre" }),
     engine: jsdiffEngine,
   });
   // 検証
@@ -201,8 +206,8 @@ test("test_pair_table_rows", async () => {
   const { pairTableRows } = await loadRows();
   // 実行
   const row = pairTableRows({
-    before: renderElement(tableBlock("2"), "table"),
-    after: renderElement(tableBlock("20"), "table"),
+    before: renderElement({ markdown: tableBlock("2"), selector: "table" }),
+    after: renderElement({ markdown: tableBlock("20"), selector: "table" }),
     engine: jsdiffEngine,
   });
   // 検証

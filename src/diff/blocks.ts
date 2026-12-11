@@ -80,35 +80,37 @@ const TABLE = "table, .mdmark-table";
 const HEADING = /^H[1-6]$/;
 
 /** HTML 文字列から要素を作る（`li`・`tr` も作れる） */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 要素か、最初の子孫が持つ `data-source-line`（無ければ `undefined`） */
-function lineOf(element: Element): number | undefined {
+const lineOf = (element: Element): number | undefined => {
   const value = (
     element.hasAttribute("data-source-line")
       ? element
       : element.querySelector("[data-source-line]")
   )?.getAttribute("data-source-line");
   return value === null || value === undefined ? undefined : Number(value);
-}
+};
 
 /** 空白だけの行か */
-function isBlank(text: string | undefined): boolean {
+const isBlank = (text: string | undefined): boolean => {
   return (text ?? "").trim() === "";
-}
+};
 
 /** 取り出し元の一覧を 1 回、前と後の本文を 1 回ずつ呼び、ブロックの色分けに使用する 2 つの Markdown を返却する。取り出せないときは `console.error` に出し、`failed` を返却する */
-export async function loadDiffPair(options: {
+export const loadDiffPair = async ({
+  source,
+  docId,
+}: {
   /** `mount` に指定された取り出し元 */
   source: DiffSource;
   /** 文書の `id` */
   docId: string;
-}): Promise<DiffPair> {
-  const { source, docId } = options;
+}): Promise<DiffPair> => {
   let revisions: DiffRevision[];
   try {
     revisions = checkRevisions(await source.revisions(docId));
@@ -132,8 +134,8 @@ export async function loadDiffPair(options: {
   );
   const texts: string[] = [];
   let failed = false;
-  settled.forEach((item, position) => {
-    const revision = pair[position] as DiffRevision;
+  settled.forEach((...[item, position]) => {
+    const revision: DiffRevision = pair[position];
     if (item.status === "rejected" || typeof item.value !== "string") {
       failed = true;
       console.error(
@@ -151,16 +153,19 @@ export async function loadDiffPair(options: {
   }
   return {
     kind: "pair",
-    before: texts[0] as string,
-    after: texts[1] as string,
+    before: texts[0] satisfies string,
+    after: texts[1] satisfies string,
   };
-}
+};
 
 /** 描いた文書の 1 つの要素を色分けの単位に分ける: リストは項目ごと、表は表と行ごと、それ以外は 1 つのブロック */
-function blockEntries(
-  child: HTMLElement,
-  start: number,
-): Omit<BlockRange, "end">[] {
+const blockEntries = ({
+  child,
+  start,
+}: {
+  child: HTMLElement;
+  start: number;
+}): Omit<BlockRange, "end">[] => {
   if (child.matches("ul, ol")) {
     return [...child.children]
       .filter(
@@ -185,16 +190,18 @@ function blockEntries(
     }
   }
   return entries;
-}
+};
 
 /** 描いた文書の要素を色分けの単位のブロックに分け、元の行の範囲を付けて上から順に返却する */
-export function collectBlockRanges(options: {
+export const collectBlockRanges = ({
+  root,
+  lineCount,
+}: {
   /** 描いた文書の中身 */
   root: ParentNode;
   /** その Markdown の行の数 */
   lineCount: number;
-}): BlockRange[] {
-  const { root, lineCount } = options;
+}): BlockRange[] => {
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
     for (const child of parent.children) {
@@ -207,19 +214,24 @@ export function collectBlockRanges(options: {
       }
       const start = lineOf(child);
       if (start !== undefined) {
-        entries.push(...blockEntries(child, start));
+        entries.push(...blockEntries({ child, start }));
       }
     }
   };
   walk(root);
-  return entries.map((entry, position) => ({
+  return entries.map((...[entry, position]) => ({
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
-}
+};
 
 /** 対の 2 つのブロックの文字を単語ごとに比べ、同じ文字の数が長い方の文字の数の半分以上なら true（書き換え）を返却する。どちらも空なら true */
-export function isRewrite(options: {
+export const isRewrite = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   /** 削除の候補の文字 */
   before: string;
   /** 追加のブロックの文字 */
@@ -228,8 +240,7 @@ export function isRewrite(options: {
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算 */
   engine: DiffEngine;
-}): boolean {
-  const { before, after, segmenter, engine } = options;
+}): boolean => {
   const longer = Math.max(before.length, after.length);
   if (longer === 0) {
     return true;
@@ -237,9 +248,9 @@ export function isRewrite(options: {
   const same = engine
     .words({ before, after, segmenter })
     .filter((change) => !change.added && !change.removed)
-    .reduce((total, change) => total + change.value.length, 0);
+    .reduce((...[total, change]) => total + change.value.length, 0);
   return same * 2 >= longer;
-}
+};
 
 /** Markdown の行。末尾の改行で出る空の行は数えない */
 const splitSourceLines = (markdown: string): string[] => {
@@ -251,13 +262,15 @@ const splitSourceLines = (markdown: string): string[] => {
 };
 
 /** 比べた結果を、前と後の行番号で参照できる構造にする。`same` でない行が続くところを 1 つの変えた塊にする */
-function classifyLines(options: {
+const classifyLines = ({
+  diff,
+  texts,
+}: {
   /** 前と後の比較の結果 */
   diff: DiffResult;
   /** 前と後の行の文字 */
   texts: { before: string[]; after: string[] };
-}): LineMap {
-  const { diff, texts } = options;
+}): LineMap => {
   const map: LineMap = {
     texts,
     deleted: new Set(),
@@ -295,10 +308,16 @@ function classifyLines(options: {
     }
   }
   return map;
-}
+};
 
 /** ブロックの範囲の、空白だけでない行番号 */
-function contentLines(texts: string[], range: BlockRange): number[] {
+const contentLines = ({
+  texts,
+  range,
+}: {
+  texts: string[];
+  range: BlockRange;
+}): number[] => {
   const result: number[] = [];
   const last = Math.min(range.end, texts.length - 1);
   for (let line = range.start; line <= last; line += 1) {
@@ -307,14 +326,18 @@ function contentLines(texts: string[], range: BlockRange): number[] {
     }
   }
   return result;
-}
+};
 
 /** 同じ単位のブロックのうち、行を範囲に含む最も狭いもの */
-function ownerOf(
-  ranges: BlockRange[],
-  unit: BlockUnit,
-  line: number,
-): BlockRange | undefined {
+const ownerOf = ({
+  ranges,
+  unit,
+  line,
+}: {
+  ranges: BlockRange[];
+  unit: BlockUnit;
+  line: number;
+}): BlockRange | undefined => {
   return ranges
     .filter(
       (candidate) =>
@@ -323,22 +346,25 @@ function ownerOf(
         line <= candidate.end,
     )
     .reduce<BlockRange | undefined>(
-      (narrowest, candidate) =>
+      (...[narrowest, candidate]) =>
         narrowest === undefined ||
         candidate.end - candidate.start < narrowest.end - narrowest.start
           ? candidate
           : narrowest,
       undefined,
     );
-}
+};
 
 /** ブロックの開始の行が動いた（空行で分けた・つないだ）後のブロック */
-function regroupedRanges(options: {
+const regroupedRanges = ({
+  lines,
+  beforeRanges,
+  afterRanges,
+}: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
-}): Set<BlockRange> {
-  const { lines, beforeRanges, afterRanges } = options;
+}): Set<BlockRange> => {
   /** `same` の後の行番号から前の行番号 */
   const sameAfter = new Map(
     [...lines.same].map(([beforeLine, afterLine]) => [afterLine, beforeLine]),
@@ -349,7 +375,7 @@ function regroupedRanges(options: {
     const owner =
       beforeLine === undefined
         ? undefined
-        : ownerOf(beforeRanges, range.unit, beforeLine);
+        : ownerOf({ ranges: beforeRanges, unit: range.unit, line: beforeLine });
     if (owner === undefined || owner.start === beforeLine) {
       continue;
     }
@@ -357,7 +383,9 @@ function regroupedRanges(options: {
     regrouped.add(range);
     const head = lines.same.get(owner.start);
     const headRange =
-      head === undefined ? undefined : ownerOf(afterRanges, range.unit, head);
+      head === undefined
+        ? undefined
+        : ownerOf({ ranges: afterRanges, unit: range.unit, line: head });
     if (headRange !== undefined) {
       regrouped.add(headRange);
     }
@@ -366,33 +394,40 @@ function regroupedRanges(options: {
     regrouped.add(owner);
   }
   return regrouped;
-}
+};
 
 /** 前のブロックの開始の行を途中に含む後のブロック */
-function splitOwners(options: {
+const splitOwners = ({
+  lines,
+  beforeRanges,
+  afterRanges,
+}: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
-}): BlockRange[] {
-  const { lines, beforeRanges, afterRanges } = options;
+}): BlockRange[] => {
   return beforeRanges.flatMap((range) => {
     const afterLine = lines.same.get(range.start);
     const owner =
       afterLine === undefined
         ? undefined
-        : ownerOf(afterRanges, range.unit, afterLine);
+        : ownerOf({ ranges: afterRanges, unit: range.unit, line: afterLine });
     return owner !== undefined && owner.start !== afterLine ? [owner] : [];
   });
-}
+};
 
 /** 同じ変えた塊の中で、削除の候補と追加のブロックを前から順に対にし、書き換えの対の削除の候補を返却する */
-function rewrittenRemovals(options: {
+const rewrittenRemovals = ({
+  removals,
+  adds,
+  chunkOf,
+  compare,
+}: {
   removals: Removal[];
   adds: BlockRange[];
   chunkOf: (range: BlockRange) => number;
   compare: { segmenter: Intl.Segmenter | undefined; engine: DiffEngine };
-}): Set<Removal> {
-  const { removals, adds, chunkOf, compare } = options;
+}): Set<Removal> => {
   const chunks = new Map<number, { removals: Removal[]; adds: BlockRange[] }>();
   const chunkEntry = (chunk: number) => {
     const entry = chunks.get(chunk) ?? { removals: [], adds: [] };
@@ -407,7 +442,7 @@ function rewrittenRemovals(options: {
   }
   const dropped = new Set<Removal>();
   for (const entry of chunks.values()) {
-    entry.removals.forEach((removal, position) => {
+    entry.removals.forEach((...[removal, position]) => {
       const range = entry.adds[position];
       if (
         range !== undefined &&
@@ -422,10 +457,10 @@ function rewrittenRemovals(options: {
     });
   }
   return dropped;
-}
+};
 
 /** 追加のブロックに色を適用する。本文のブロックは元の要素を包みの中へ移し（中の項目・行の範囲が指す要素を保つ）、項目と行は要素そのものに色を適用する */
-function colorAddedRanges(ranges: BlockRange[]): void {
+const colorAddedRanges = (ranges: BlockRange[]): void => {
   for (const range of ranges) {
     if (range.unit === "block") {
       const wrapper = parseElement(
@@ -446,10 +481,16 @@ function colorAddedRanges(ranges: BlockRange[]): void {
     range.element.replaceWith(colored);
     range.element = colored;
   }
-}
+};
 
 /** 前と後の Markdown を行で比べ、後の文書を描いた中身に追加の色を当て、前の文書から削除したブロックを前の位置に差し込む。`after.root` を書き換え、`before.root` の要素を `after.root` へ複製する */
-export function colorDiffBlocks(options: {
+export const colorDiffBlocks = ({
+  before,
+  after,
+  frontmatter,
+  segmenter,
+  engine,
+}: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
@@ -458,25 +499,28 @@ export function colorDiffBlocks(options: {
   engine?: DiffEngine;
   /** 元の機能 `frontmatter` のオン・オフ（前と後の中身は機能 `frontmatter` をオンにして描いたもの。既定 `false`） */
   frontmatter?: boolean;
-}): void {
+}): void => {
   const kept = takeFrontmatter({
-    before: options.before,
-    after: options.after,
-    shown: options.frontmatter === true,
+    before,
+    after,
+    shown: frontmatter === true,
   });
-  colorBodyBlocks(options);
+  colorBodyBlocks({ before, after, segmenter, engine });
   if (kept) {
-    options.after.root.prepend(kept);
+    after.root.prepend(kept);
   }
-}
+};
 
 /** 前と後の中身の直下のフロントマターの折りたたみを取り外し、本文の先頭に戻す要素を返却する。中身が違えば後を追加の色、前にだけあれば前を削除の色で包み、同じか両方に無ければ `shown` のときだけ後をそのまま返却する */
-function takeFrontmatter(options: {
+const takeFrontmatter = ({
+  before,
+  after,
+  shown,
+}: {
   before: Side;
   after: Side;
   shown: boolean;
-}): Element | undefined {
-  const { before, after, shown } = options;
+}): Element | undefined => {
   const beforeDetails = frontmatterDetails(before.root);
   const afterDetails = frontmatterDetails(after.root);
   beforeDetails?.remove();
@@ -506,23 +550,27 @@ function takeFrontmatter(options: {
     );
   }
   return shown ? afterDetails : undefined;
-}
+};
 
 /** 中身の直下のフロントマターの折りたたみ（無ければ `undefined`） */
-function frontmatterDetails(root: ParentNode): Element | undefined {
+const frontmatterDetails = (root: ParentNode): Element | undefined => {
   return [...root.children].find((child) =>
     child.matches("details.mdmark-frontmatter"),
   );
-}
+};
 
 /** 前と後の本文のブロックを比べ、追加・変更したブロックと削除したブロックに色を適用する */
-function colorBodyBlocks(options: {
+const colorBodyBlocks = ({
+  before,
+  after,
+  segmenter,
+  engine = jsdiffEngine,
+}: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine?: DiffEngine;
-}): void {
-  const { before, after, segmenter, engine = jsdiffEngine } = options;
+}): void => {
   const texts = {
     before: splitSourceLines(before.markdown),
     after: splitSourceLines(after.markdown),
@@ -548,18 +596,24 @@ function colorBodyBlocks(options: {
   const regrouped = regroupedRanges({ lines, beforeRanges, afterRanges });
   /** 後のブロックの範囲に空白だけでない追加した行があるか、分け直したブロックか */
   const isAdded = (range: BlockRange): boolean =>
-    contentLines(lines.texts.after, range).some((line) =>
+    contentLines({ texts: lines.texts.after, range }).some((line) =>
       lines.added.has(line),
     ) || regrouped.has(range);
   /** 前のブロックの範囲の行が全て削除した行か */
   const isRemoved = (range: BlockRange): boolean => {
-    const content = contentLines(lines.texts.before, range);
+    const content = contentLines({ texts: lines.texts.before, range });
     return content.length > 0 && content.every((l) => lines.deleted.has(l));
   };
   /** ブロックが属する変えた塊の番号 */
-  const chunkOf = (range: BlockRange, side: "before" | "after"): number => {
+  const chunkOf = ({
+    range,
+    side,
+  }: {
+    range: BlockRange;
+    side: "before" | "after";
+  }): number => {
     const chunks = side === "before" ? lines.chunkBefore : lines.chunkAfter;
-    const line = contentLines(lines.texts[side], range).find((l) =>
+    const line = contentLines({ texts: lines.texts[side], range }).find((l) =>
       chunks.has(l),
     );
     return line === undefined ? -1 : (chunks.get(line) ?? -1);
@@ -570,7 +624,7 @@ function colorBodyBlocks(options: {
     ranges: beforeRanges,
     byElement: new Map(beforeRanges.map((range) => [range.element, range])),
     isRemoved,
-    chunkOf: (range) => chunkOf(range, "before"),
+    chunkOf: (range) => chunkOf({ range, side: "before" }),
   });
 
   // 追加のブロック: 外側のブロックが追加なら、その中の項目と行には重ねて色を適用しない
@@ -585,7 +639,7 @@ function colorBodyBlocks(options: {
   const dropped = rewrittenRemovals({
     removals,
     adds: outermostAdded,
-    chunkOf: (range) => chunkOf(range, "after"),
+    chunkOf: (range) => chunkOf({ range, side: "after" }),
     compare: { segmenter, engine },
   });
   colorAddedRanges(outermostAdded);
@@ -595,28 +649,44 @@ function colorBodyBlocks(options: {
     afterRanges,
     same: lines.same,
   });
-}
+};
 
 /** 前の文書から、削除したブロックにする要素を文書の順に集める。セクションごと・リストごと・表ごと消えたときは 1 つにまとめる */
-function collectRemovals(options: {
+const collectRemovals = ({
+  root,
+  ranges,
+  byElement,
+  isRemoved,
+  chunkOf,
+}: {
   root: ParentNode;
   ranges: BlockRange[];
   byElement: Map<Element, BlockRange>;
   isRemoved: (range: BlockRange) => boolean;
   chunkOf: (range: BlockRange) => number;
-}): Removal[] {
-  const { root, ranges, byElement, isRemoved, chunkOf } = options;
+}): Removal[] => {
+  const visit = (parent: ParentNode): void => {
+    for (const child of [...parent.children]) {
+      if (child instanceof HTMLElement && !child.matches(SECTION_BODY)) {
+        visitChild(child);
+      }
+    }
+  };
   const result: Removal[] = [];
   /** 要素の中のブロックが全て消えたか */
   const allRemoved = (container: Element): boolean =>
     ranges
       .filter((range) => container.contains(range.element))
       .every(isRemoved);
-  const push = (
-    elements: HTMLElement[],
-    unit: BlockUnit,
-    range: BlockRange,
-  ): void => {
+  const push = ({
+    elements,
+    unit,
+    range,
+  }: {
+    elements: HTMLElement[];
+    unit: BlockUnit;
+    range: BlockRange;
+  }): void => {
     result.push({
       elements,
       unit,
@@ -625,18 +695,22 @@ function collectRemovals(options: {
     });
   };
   /** 見出しとセクションの中身: 見出しと中身が全て消えたら 1 つにまとめる */
-  const visitSection = (
-    heading: HTMLElement,
-    body: HTMLElement,
-    range: BlockRange | undefined,
-  ): void => {
+  const visitSection = ({
+    heading,
+    body,
+    range,
+  }: {
+    heading: HTMLElement;
+    body: HTMLElement;
+    range: BlockRange | undefined;
+  }): void => {
     const headingRemoved = range !== undefined && isRemoved(range);
     if (headingRemoved && allRemoved(body)) {
-      push([heading, body], "block", range);
+      push({ elements: [heading, body], unit: "block", range });
       return;
     }
     if (headingRemoved) {
-      push([heading], "block", range);
+      push({ elements: [heading], unit: "block", range });
     }
     visit(body);
   };
@@ -647,27 +721,30 @@ function collectRemovals(options: {
       .filter((item): item is BlockRange => item !== undefined);
     const first = items[0];
     if (first !== undefined && items.every(isRemoved)) {
-      push([list], "block", first);
+      push({ elements: [list], unit: "block", range: first });
       return;
     }
     for (const item of items.filter(isRemoved)) {
-      push([item.element], "item", item);
+      push({ elements: [item.element], unit: "item", range: item });
     }
   };
   /** 表: 表と行が全て消えたら 1 つにまとめ、それ以外は消えた行ごと */
-  const visitTable = (
-    table: HTMLElement,
-    range: BlockRange | undefined,
-  ): void => {
+  const visitTable = ({
+    table,
+    range,
+  }: {
+    table: HTMLElement;
+    range: BlockRange | undefined;
+  }): void => {
     const rows = ranges.filter(
       (item) => item.unit === "row" && table.contains(item.element),
     );
     if (range !== undefined && isRemoved(range) && rows.every(isRemoved)) {
-      push([table], "block", range);
+      push({ elements: [table], unit: "block", range });
       return;
     }
     for (const row of rows.filter(isRemoved)) {
-      push([row.element], "row", row);
+      push({ elements: [row.element], unit: "row", range: row });
     }
   };
   /** 要素 1 つを、種類ごとに消えたブロックにする */
@@ -675,41 +752,44 @@ function collectRemovals(options: {
     const range = byElement.get(child);
     const body = child.nextElementSibling;
     if (HEADING.test(child.tagName) && body?.matches(SECTION_BODY)) {
-      visitSection(child, body as HTMLElement, range);
+      visitSection({ heading: child, body: body as HTMLElement, range });
     } else if (child.matches("ul, ol")) {
       visitList(child);
     } else if (child.matches(TABLE)) {
-      visitTable(child, range);
+      visitTable({ table: child, range });
     } else if (range !== undefined && isRemoved(range)) {
-      push([child], "block", range);
-    }
-  };
-  const visit = (parent: ParentNode): void => {
-    for (const child of [...parent.children]) {
-      if (child instanceof HTMLElement && !child.matches(SECTION_BODY)) {
-        visitChild(child);
-      }
+      push({ elements: [child], unit: "block", range });
     }
   };
   visit(root);
   return result;
-}
+};
 
 /** 削除したブロックを、前の文書で直前にあった変えていないブロックの後ろに差し込む */
-function insertRemovals(options: {
+const insertRemovals = ({
+  removals,
+  afterRoot,
+  afterRanges,
+  same,
+}: {
   removals: Removal[];
   afterRoot: ParentNode;
   afterRanges: BlockRange[];
   /** 同じ行の、前の行番号から後の行番号 */
   same: Map<number, number>;
-}): void {
-  const { removals, afterRoot, afterRanges, same } = options;
+}): void => {
   /** 同じ場所へ続けて差し込むときの、最後に差し込んだ要素 */
   const lastAfter = new Map<Element, HTMLElement>();
   const lastFirst = new Map<ParentNode, HTMLElement>();
 
   /** 後の文書で、行を範囲に持つブロックを参照する */
-  const rangeAt = (line: number, unit?: BlockUnit): BlockRange | undefined =>
+  const rangeAt = ({
+    line,
+    unit,
+  }: {
+    line: number;
+    unit?: BlockUnit;
+  }): BlockRange | undefined =>
     afterRanges.find(
       (range) =>
         (unit === undefined || range.unit === unit) &&
@@ -717,13 +797,16 @@ function insertRemovals(options: {
         line <= range.end,
     );
   /** 前のブロックの開始行に対応する後のブロック */
-  const counterpart = (
-    element: Element,
-    unit?: BlockUnit,
-  ): BlockRange | undefined => {
+  const counterpart = ({
+    element,
+    unit,
+  }: {
+    element: Element;
+    unit?: BlockUnit;
+  }): BlockRange | undefined => {
     const line = lineOf(element);
     const mapped = line === undefined ? undefined : same.get(line);
-    return mapped === undefined ? undefined : rangeAt(mapped, unit);
+    return mapped === undefined ? undefined : rangeAt({ line: mapped, unit });
   };
   /** セクションの中身の直下まで、要素の親をたどる */
   const topOf = (element: HTMLElement): HTMLElement => {
@@ -743,11 +826,23 @@ function insertRemovals(options: {
       ? (next as HTMLElement)
       : element;
   };
-  const insertAfter = (anchor: HTMLElement, inserted: HTMLElement): void => {
+  const insertAfter = ({
+    anchor,
+    inserted,
+  }: {
+    anchor: HTMLElement;
+    inserted: HTMLElement;
+  }): void => {
     (lastAfter.get(anchor) ?? anchor).after(inserted);
     lastAfter.set(anchor, inserted);
   };
-  const insertFirst = (parent: ParentNode, inserted: HTMLElement): void => {
+  const insertFirst = ({
+    parent,
+    inserted,
+  }: {
+    parent: ParentNode;
+    inserted: HTMLElement;
+  }): void => {
     const last = lastFirst.get(parent);
     if (last === undefined) {
       parent.prepend(inserted);
@@ -758,19 +853,23 @@ function insertRemovals(options: {
   };
 
   /** 項目と行: 前の文書で直前にあった項目・行の後ろ。無ければ、対応する項目・行を持つリスト・表の先頭 */
-  const insertItem = (
-    first: HTMLElement,
-    inserted: HTMLElement,
-    unit: BlockUnit,
-  ): void => {
+  const insertItem = ({
+    first,
+    inserted,
+    unit,
+  }: {
+    first: HTMLElement;
+    inserted: HTMLElement;
+    unit: BlockUnit;
+  }): void => {
     for (
       let sibling = first.previousElementSibling;
       sibling !== null;
       sibling = sibling.previousElementSibling
     ) {
-      const range = counterpart(sibling, unit);
+      const range = counterpart({ element: sibling, unit });
       if (range !== undefined) {
-        insertAfter(range.element, inserted);
+        insertAfter({ anchor: range.element, inserted });
         return;
       }
     }
@@ -779,9 +878,10 @@ function insertRemovals(options: {
       sibling !== null;
       sibling = sibling.nextElementSibling
     ) {
-      const parent = counterpart(sibling, unit)?.element.parentElement;
+      const parent = counterpart({ element: sibling, unit })?.element
+        .parentElement;
       if (parent !== null && parent !== undefined) {
-        insertFirst(parent, inserted);
+        insertFirst({ parent, inserted });
         return;
       }
     }
@@ -795,7 +895,7 @@ function insertRemovals(options: {
     ) {
       const range = sibling.matches(SECTION_BODY)
         ? undefined
-        : counterpart(sibling);
+        : counterpart({ element: sibling });
       if (range !== undefined) {
         return withSection(topOf(range.element));
       }
@@ -803,27 +903,34 @@ function insertRemovals(options: {
     return undefined;
   };
   /** ブロック: 前の文書で同じ親の直前にあった変えていないブロックの後ろ。直前に無ければ、前の文書で属していたセクションの中身の先頭。セクションに属さなければ本文の先頭 */
-  const insertBlock = (first: HTMLElement, inserted: HTMLElement): void => {
+  const insertBlock = ({
+    first,
+    inserted,
+  }: {
+    first: HTMLElement;
+    inserted: HTMLElement;
+  }): void => {
     const anchor = previousAnchor(first);
     if (anchor !== undefined) {
-      insertAfter(anchor, inserted);
+      insertAfter({ anchor, inserted });
       return;
     }
     const parent = first.parentElement;
     const heading = parent?.matches(SECTION_BODY)
       ? parent.previousElementSibling
       : null;
-    const headingRange = heading === null ? undefined : counterpart(heading);
+    const headingRange =
+      heading === null ? undefined : counterpart({ element: heading });
     if (headingRange === undefined) {
-      insertFirst(afterRoot, inserted);
+      insertFirst({ parent: afterRoot, inserted });
       return;
     }
     const top = topOf(headingRange.element);
     const body = withSection(top);
     if (body === top) {
-      insertAfter(top, inserted);
+      insertAfter({ anchor: top, inserted });
     } else {
-      insertFirst(body, inserted);
+      insertFirst({ parent: body, inserted });
     }
   };
 
@@ -837,15 +944,21 @@ function insertRemovals(options: {
       }),
     );
     if (removal.unit === "block") {
-      insertBlock(first, inserted);
+      insertBlock({ first, inserted });
     } else {
-      insertItem(first, inserted, removal.unit);
+      insertItem({ first, inserted, unit: removal.unit });
     }
   }
-}
+};
 
 /** 左右に並べるブロックを上から順に集める: 本文かセクションの中身の直下の要素を 1 つずつ（リスト・表は全体を 1 つ、見出しは見出しだけ）にし、元の行の範囲を付ける */
-function pairRanges(root: ParentNode, lineCount: number): BlockRange[] {
+const pairRanges = ({
+  root,
+  lineCount,
+}: {
+  root: ParentNode;
+  lineCount: number;
+}): BlockRange[] => {
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
     for (const child of parent.children) {
@@ -863,11 +976,11 @@ function pairRanges(root: ParentNode, lineCount: number): BlockRange[] {
     }
   };
   walk(root);
-  return entries.map((entry, position) => ({
+  return entries.map((...[entry, position]) => ({
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
-}
+};
 
 /** ブロックの HTML（見出しはセクションの中身を含めない） */
 const blockHtml = (range: BlockRange): string => range.element.outerHTML;
@@ -881,19 +994,23 @@ type PairContext = {
   /** 後のブロックの変えていない行を範囲に持つ前のブロック */
   ownersOf: (range: BlockRange) => BlockRange[];
   /** ブロックが属する変えた塊の番号（無ければ -1） */
-  chunkOf: (range: BlockRange, side: "before" | "after") => number;
+  chunkOf: (args: { range: BlockRange; side: "before" | "after" }) => number;
   /** 2 つのブロックの文字が書き換えか */
-  rewritten: (before: BlockRange, after: BlockRange) => boolean;
+  rewritten: (args: { before: BlockRange; after: BlockRange }) => boolean;
 };
 
 /** 前と後の Markdown を行で比べ、左右に並べるブロックと判定の関数を用意する */
-function pairContext(options: {
+const pairContext = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
-}): PairContext {
-  const { before, after, segmenter, engine } = options;
+}): PairContext => {
   const texts = {
     before: splitSourceLines(before.markdown),
     after: splitSourceLines(after.markdown),
@@ -905,17 +1022,25 @@ function pairContext(options: {
     engine,
   });
   const lines = classifyLines({ diff, texts });
-  const beforeRanges = pairRanges(before.root, texts.before.length);
-  const afterRanges = pairRanges(after.root, texts.after.length);
+  const beforeRanges = pairRanges({
+    root: before.root,
+    lineCount: texts.before.length,
+  });
+  const afterRanges = pairRanges({
+    root: after.root,
+    lineCount: texts.after.length,
+  });
   const regrouped = regroupedRanges({ lines, beforeRanges, afterRanges });
   const sameAfter = new Map(
     [...lines.same].map(([beforeLine, afterLine]) => [afterLine, beforeLine]),
   );
   const ownersOf = (range: BlockRange): BlockRange[] => {
-    const owners = contentLines(texts.after, range)
+    const owners = contentLines({ texts: texts.after, range })
       .map((line) => sameAfter.get(line))
       .map((line) =>
-        line === undefined ? undefined : ownerOf(beforeRanges, "block", line),
+        line === undefined
+          ? undefined
+          : ownerOf({ ranges: beforeRanges, unit: "block", line }),
       )
       .filter((owner): owner is BlockRange => owner !== undefined);
     return [...new Set(owners)];
@@ -924,15 +1049,18 @@ function pairContext(options: {
     beforeRanges,
     afterRanges,
     isAdded: (range) =>
-      contentLines(texts.after, range).some((line) => lines.added.has(line)) ||
-      regrouped.has(range),
+      contentLines({ texts: texts.after, range }).some((line) =>
+        lines.added.has(line),
+      ) || regrouped.has(range),
     ownersOf,
-    chunkOf: (range, side) => {
+    chunkOf: ({ range, side }) => {
       const chunks = side === "before" ? lines.chunkBefore : lines.chunkAfter;
-      const line = contentLines(texts[side], range).find((l) => chunks.has(l));
+      const line = contentLines({ texts: texts[side], range }).find((l) =>
+        chunks.has(l),
+      );
       return line === undefined ? -1 : (chunks.get(line) ?? -1);
     },
-    rewritten: (from, to) =>
+    rewritten: ({ before: from, after: to }) =>
       isRewrite({
         before: from.element.textContent ?? "",
         after: to.element.textContent ?? "",
@@ -940,37 +1068,46 @@ function pairContext(options: {
         engine,
       }),
   };
-}
+};
 
 /** 後のブロックと組にする前のブロック。変えていない行を持つ前のブロックか、変えていない行を持たない追加のブロックは同じ変えた塊の残っている前のブロックの先頭のうち書き換えのもの */
-function counterpartOf(
-  context: PairContext,
-  range: BlockRange,
-  used: Set<BlockRange>,
-): BlockRange | undefined {
+const counterpartOf = ({
+  context,
+  range,
+  used,
+}: {
+  context: PairContext;
+  range: BlockRange;
+  used: Set<BlockRange>;
+}): BlockRange | undefined => {
   const owners = context.ownersOf(range);
   const owner = owners.find((candidate) => !used.has(candidate));
   if (owner !== undefined || owners.length > 0 || !context.isAdded(range)) {
     return owner;
   }
-  const chunk = context.chunkOf(range, "after");
+  const chunk = context.chunkOf({ range, side: "after" });
   const candidate = context.beforeRanges.find(
     (item) =>
       !used.has(item) &&
       chunk !== -1 &&
-      context.chunkOf(item, "before") === chunk,
+      context.chunkOf({ range: item, side: "before" }) === chunk,
   );
-  return candidate !== undefined && context.rewritten(candidate, range)
+  return candidate !== undefined &&
+    context.rewritten({ before: candidate, after: range })
     ? candidate
     : undefined;
-}
+};
 
 /** 後のブロック 1 つと、組にした前のブロックの行 */
-function rowOfPair(
-  range: BlockRange,
-  pair: BlockRange | undefined,
-  added: boolean,
-): SideBySideRow {
+const rowOfPair = ({
+  range,
+  pair,
+  added,
+}: {
+  range: BlockRange;
+  pair: BlockRange | undefined;
+  added: boolean;
+}): SideBySideRow => {
   if (pair !== undefined) {
     return {
       kind: added ? "change" : "same",
@@ -981,27 +1118,34 @@ function rowOfPair(
   return added
     ? { kind: "add", after: blockHtml(range) }
     : { kind: "same", before: blockHtml(range), after: blockHtml(range) };
-}
+};
 
 /** 前と後の文書を描いた中身を、`colorDiffBlocks` と同じ比べ方で、向かい合う 1 組のブロックの並びにする（`root` は書き換えない） */
-export function pairSideBySide(options: {
+export const pairSideBySide = ({
+  engine,
+  before,
+  after,
+  segmenter,
+}: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算。既定は `jsdiffEngine` */
   engine?: DiffEngine;
-}): SideBySideRow[] {
+}): SideBySideRow[] => {
   const context = pairContext({
-    ...options,
-    engine: options.engine ?? jsdiffEngine,
+    before,
+    after,
+    segmenter,
+    engine: engine ?? jsdiffEngine,
   });
   const used = new Set<BlockRange>();
   /** 前のブロックごとの、組にした後の行 */
   const rowOf = new Map<BlockRange, SideBySideRow>();
   const rows = context.afterRanges.map((range) => {
-    const pair = counterpartOf(context, range, used);
-    const row = rowOfPair(range, pair, context.isAdded(range));
+    const pair = counterpartOf({ context, range, used });
+    const row = rowOfPair({ range, pair, added: context.isAdded(range) });
     if (pair !== undefined) {
       used.add(pair);
       rowOf.set(pair, row);
@@ -1020,4 +1164,4 @@ export function pairSideBySide(options: {
     }
   }
   return rows;
-}
+};

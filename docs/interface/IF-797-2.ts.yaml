@@ -352,7 +352,7 @@ constraints:
     constraint: '`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
   - item: 選んだ箇所のボタン
     constraint: '`selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す'
-    notes: 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `opts.icons` を受け取らない
+    notes: 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `icons` を受け取らない
 refs:
   - DATA-797-2#
   - IF-472-27#

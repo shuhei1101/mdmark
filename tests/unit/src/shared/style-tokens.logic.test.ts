@@ -30,14 +30,20 @@ const readDefaultTheme = async () => {
     css.slice(darkStart, css.indexOf("}", darkStart)),
   );
   /** `var(--x)` を同じ配色の宣言、無ければ明るい配色の宣言でたどる */
-  const resolve = (scheme: Map<string, string>, name: string): string => {
+  const resolve = ({
+    scheme,
+    name,
+  }: {
+    scheme: Map<string, string>;
+    name: string;
+  }): string => {
     const value = scheme.get(name) ?? light.get(name) ?? "";
     const ref = /^var\((--[\w-]+)\)$/.exec(value);
-    return ref?.[1] === undefined ? value : resolve(scheme, ref[1]);
+    return ref?.[1] === undefined ? value : resolve({ scheme, name: ref[1] });
   };
   return {
-    light: (name: string) => resolve(light, name),
-    dark: (name: string) => resolve(dark, name),
+    light: (name: string) => resolve({ scheme: light, name }),
+    dark: (name: string) => resolve({ scheme: dark, name }),
   };
 };
 

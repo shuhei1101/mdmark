@@ -14,6 +14,7 @@ import { loadMermaidByLoader } from "./part-modules.ts";
 import { isAllowedUrl } from "./render/sanitize.ts";
 import { renderEmbed } from "./shared/embed.part.ts";
 import { bundledIconNode } from "./shared/icons.part.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
@@ -22,7 +23,7 @@ export type MermaidModule = {
   /** ページの中で 1 つの mermaid の設定を置き換える */
   initialize: (config: Record<string, unknown>) => void;
   /** ソースを SVG の文字列にする。解釈できないソースは例外で拒否する */
-  render: (id: string, source: string) => Promise<{ svg: string }>;
+  render: (...args: [id: string, source: string]) => Promise<{ svg: string }>;
 };
 
 /** ガントチャートを描く幅の下限（px）。目盛りの日付が重ならない幅 */
@@ -59,10 +60,9 @@ const importByUrl: SyntaxImport = (url) => import(/* @vite-ignore */ url);
 
 /** 既定のエクスポートが mermaid の構造か */
 const isMermaidModule = (value: unknown): value is MermaidModule =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as MermaidModule).initialize === "function" &&
-  typeof (value as MermaidModule).render === "function";
+  isRecord(value) &&
+  typeof value.initialize === "function" &&
+  typeof value.render === "function";
 
 /** HTML の最初の要素を作る */
 const elementFromHtml = (html: string): HTMLElement => {
@@ -106,11 +106,13 @@ const hex2 = (value: number): string =>
   Math.round(value).toString(16).padStart(2, "0");
 
 /** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する */
-export const cssColorToHex = (options: {
+export const cssColorToHex = ({
+  scope,
+  name,
+}: {
   scope: HTMLElement;
   name: string;
 }): string => {
-  const { scope, name } = options;
   const probe = document.createElement("span");
   probe.style.color = `var(${name})`;
   scope.append(probe);
@@ -130,11 +132,13 @@ export const cssColorToHex = (options: {
 };
 
 /** テーマ `mdmark` なら描く先の CSS 変数から mermaid の `base` テーマの変数を作り、設定の `themeVariables` と固定の変数を重ねる */
-export const mermaidThemeVariables = (options: {
+export const mermaidThemeVariables = ({
+  scope,
+  config,
+}: {
   scope: HTMLElement;
   config: ResolvedConfig["mermaid"];
 }): Record<string, string | boolean> => {
-  const { scope, config } = options;
   const base: Record<string, string | boolean> = {};
   if (config.theme === "mdmark") {
     for (const [key, name] of Object.entries(MERMAID_THEME_COLORS)) {
@@ -165,10 +169,13 @@ const isDark = (scope: HTMLElement): boolean => {
 };
 
 /** 同じタスクの中で描く先の明暗の class を明るい配色にしてテーマの変数を作り、元に戻す */
-const lightThemeVariables = (
-  scope: HTMLElement,
-  config: ResolvedConfig["mermaid"],
-): Record<string, string | boolean> => {
+const lightThemeVariables = ({
+  scope,
+  config,
+}: {
+  scope: HTMLElement;
+  config: ResolvedConfig["mermaid"];
+}): Record<string, string | boolean> => {
   const hadDark = scope.classList.contains(DARK_CLASS);
   const hadLight = scope.classList.contains(LIGHT_CLASS);
   scope.classList.remove(DARK_CLASS);
@@ -193,10 +200,13 @@ const enqueue = <T>(task: () => Promise<T>): Promise<T> => {
 };
 
 /** 属性の数を読み込む（無ければ `undefined`） */
-const numberAttribute = (
-  element: Element,
-  name: string,
-): number | undefined => {
+const numberAttribute = ({
+  element,
+  name,
+}: {
+  element: Element;
+  name: string;
+}): number | undefined => {
   const value = element.getAttribute(name);
   if (value === null) {
     return undefined;
@@ -213,14 +223,14 @@ const actorBox = (
   if (!head) {
     return undefined;
   }
-  const cx = numberAttribute(head, "cx") ?? 0;
-  const cy = numberAttribute(head, "cy") ?? 0;
-  const r = numberAttribute(head, "r") ?? 0;
+  const cx = numberAttribute({ element: head, name: "cx" }) ?? 0;
+  const cy = numberAttribute({ element: head, name: "cy" }) ?? 0;
+  const r = numberAttribute({ element: head, name: "r" }) ?? 0;
   const lines = [...group.querySelectorAll("line")];
   /** 線の座標の属性の値（無い属性を除く） */
   const valuesOf = (names: string[]): number[] =>
     lines.flatMap((line) =>
-      names.flatMap((name) => numberAttribute(line, name) ?? []),
+      names.flatMap((name) => numberAttribute({ element: line, name }) ?? []),
     );
   const xs = [cx - r, cx + r, ...valuesOf(["x1", "x2"])];
   const ys = [cy - r, cy + r, ...valuesOf(["y1", "y2"])];
@@ -297,8 +307,9 @@ const finishSvg = (
   replaceMermaidActors(element);
   finishMermaidNodeLinks(element);
   const box = element.viewBox.baseVal;
-  const width = box?.width || numberAttribute(element, "width") || 0;
-  const height = box?.height || numberAttribute(element, "height") || 0;
+  const width = box?.width || numberAttribute({ element, name: "width" }) || 0;
+  const height =
+    box?.height || numberAttribute({ element, name: "height" }) || 0;
   element.setAttribute("width", String(width));
   element.setAttribute("height", String(height));
   element.removeAttribute("style");
@@ -312,7 +323,16 @@ const firstLine = (error: unknown): string =>
     ?.trim() ?? "";
 
 /** 1 つのソースを、今の配色と（暗い配色なら）明るい配色のテーマで描き、図の枠の HTML を返却する。解釈できなければ例外のメッセージの 1 行目を返却する */
-export const drawMermaidDiagram = async (options: {
+export const drawMermaidDiagram = async ({
+  mermaid,
+  source,
+  root,
+  scope,
+  config,
+  id,
+  frameId,
+  resizable,
+}: {
   mermaid: MermaidModule;
   source: string;
   root: HTMLElement;
@@ -323,17 +343,21 @@ export const drawMermaidDiagram = async (options: {
   /** 表示する枠の右下にリサイズハンドルを配置するか（既定 `true`） */
   resizable?: boolean;
 }): Promise<{ html: string } | { error: string }> => {
-  const { mermaid, source, root, scope, config, id, frameId } = options;
   const { title, body, kind } = splitMermaidTitle(source);
   const heading = title ?? mermaidKindName(kind);
   const variables = mermaidThemeVariables({ scope, config });
-  const light = isDark(scope) ? lightThemeVariables(scope, config) : undefined;
+  const light = isDark(scope)
+    ? lightThemeVariables({ scope, config })
+    : undefined;
   const theme = config.theme === "mdmark" ? "base" : config.theme;
   const useWidth = Math.max(root.clientWidth, MERMAID_GANTT_MIN_WIDTH);
-  const renderWith = async (
-    themeVariables: Record<string, string | boolean>,
-    renderId: string,
-  ): Promise<string> => {
+  const renderWith = async ({
+    themeVariables,
+    renderId,
+  }: {
+    themeVariables: Record<string, string | boolean>;
+    renderId: string;
+  }): Promise<string> => {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: "strict",
@@ -346,8 +370,10 @@ export const drawMermaidDiagram = async (options: {
   };
   try {
     const [screen, print] = await enqueue(async () => [
-      await renderWith(variables, id),
-      light === undefined ? undefined : await renderWith(light, `${id}-print`),
+      await renderWith({ themeVariables: variables, renderId: id }),
+      light === undefined
+        ? undefined
+        : await renderWith({ themeVariables: light, renderId: `${id}-print` }),
     ]);
     const drawn = finishSvg(screen);
     const printed = print === undefined ? undefined : finishSvg(print);
@@ -357,17 +383,17 @@ export const drawMermaidDiagram = async (options: {
       width: drawn.width,
       height: drawn.height,
     });
-    const html = renderDiagramFrame(
-      {
+    const html = renderDiagramFrame({
+      frame: {
         kind: "mermaid",
         title: heading,
         legend: [],
         fitMin: MERMAID_MIN_FIT,
-        resizable: options.resizable ?? true,
+        resizable: resizable ?? true,
         id: frameId,
       },
-      part,
-    );
+      body: part,
+    });
     return { html };
   } catch (error) {
     // mermaid が文書に残すエラーの図を削除する
@@ -385,7 +411,17 @@ type MermaidTarget = {
 };
 
 /** `root` の中の mermaid のコードブロックを読み込み中のブロックに替えて mermaid を読み込み、図の枠に置き換えて図の操作を付ける。配色の明暗が変わったら再描画する */
-export const attachMermaid = (options: {
+export const attachMermaid = ({
+  root,
+  scope,
+  config,
+  mountId,
+  isCurrent,
+  modules,
+  placement,
+  heights,
+  importModule = importByUrl,
+}: {
   root: HTMLElement;
   scope: HTMLElement;
   config: ResolvedConfig;
@@ -397,17 +433,6 @@ export const attachMermaid = (options: {
   heights?: Map<string, number>;
   importModule?: SyntaxImport;
 }): { ready: Promise<void>; detach: () => void } => {
-  const {
-    root,
-    scope,
-    config,
-    mountId,
-    isCurrent,
-    modules,
-    placement,
-    heights,
-    importModule = importByUrl,
-  } = options;
   const blocks = [
     ...root.querySelectorAll<HTMLElement>(`[${MERMAID_ATTRIBUTE}]`),
   ];

@@ -1,3 +1,4 @@
+import { entryOf, isRecord, oneOf } from "../shared/narrow.logic.ts";
 import type { PacketStyle } from "./packet.ts";
 /** map の書き方の誤りの項目の種類（点検のずれの種類と同じ名前） */
 export type MapProblemKind =
@@ -71,13 +72,16 @@ export type MapMindmapArrange = (typeof MAP_MINDMAP_ARRANGES)[number];
 export const RETIRED_MAP_ARG_KEYS = ["play", "interval"] as const;
 
 /** 値の型が合わないときの項目 */
-const invalidArg = (key: string, expected: string): MapProblem => ({
+const invalidArg = ({
+  key,
+  expected,
+}: {
+  key: string;
+  expected: string;
+}): MapProblem => ({
   kind: "map_invalid_value",
   message: `マーカーの引数 \`${key}\` は${expected}で記載してください。既定の値で描いています。`,
 });
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** JSON を読む（読めなければ `undefined`） */
 const parseJson = (text: string): unknown => {
@@ -92,14 +96,14 @@ const parseJson = (text: string): unknown => {
 type MapArgReader = {
   /** 読めないときの項目に出す、記載できる値 */
   expected: string;
-  read: (item: unknown, args: MapArgs) => boolean;
+  read: (args: { item: unknown; args: MapArgs }) => boolean;
   /** 読めないときの項目（無ければ `expected` で作る） */
   invalid?: (item: unknown) => MapProblem;
 };
 
 /** `arrange` に記載できる値か */
 const isMindmapArrange = (item: unknown): item is MapMindmapArrange =>
-  (MAP_MINDMAP_ARRANGES as readonly unknown[]).includes(item);
+  oneOf(MAP_MINDMAP_ARRANGES)(item);
 
 /** 空でない文字か */
 const isNonEmptyText = (item: unknown): item is string =>
@@ -117,7 +121,7 @@ const isCollapseArg = (
 const MAP_ARG_READERS = {
   title: {
     expected: "空でない文字",
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.title = item;
       return true;
@@ -125,7 +129,7 @@ const MAP_ARG_READERS = {
   },
   focus: {
     expected: "空でない文字",
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.focus = item;
       return true;
@@ -133,7 +137,7 @@ const MAP_ARG_READERS = {
   },
   collapse: {
     expected: ' `{"open": false, "title": "見出し"}` の構造',
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isCollapseArg(item)) return false;
       args.collapse = {
         open: item.open === true,
@@ -144,7 +148,7 @@ const MAP_ARG_READERS = {
   },
   arrange: {
     expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("・"),
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isMindmapArrange(item)) return false;
       args.arrange = item;
       return true;
@@ -181,25 +185,28 @@ export const parseMapArgs = (
     });
     return { args, normalized: "{}", problems, unknownKeys };
   }
-  const retired = Object.keys(value).filter((key) =>
-    (RETIRED_MAP_ARG_KEYS as readonly string[]).includes(key),
-  );
+  const retired = Object.keys(value).filter(oneOf(RETIRED_MAP_ARG_KEYS));
   if (retired.length > 0)
     problems.push({
       kind: "map_retired_key",
       message: `<!-- map --> の引数 ${retired.join("・")} は廃止しました。mdmark upgrade を実行すると削除します。この引数を読まずに描いています。`,
     });
   for (const [key, item] of Object.entries(value)) {
-    if (retired.includes(key)) continue;
-    if (!Object.hasOwn(MAP_ARG_READERS, key)) {
+    if (oneOf(retired)(key)) continue;
+    const reader: MapArgReader | undefined = entryOf({
+      table: MAP_ARG_READERS,
+      key,
+    });
+    if (reader === undefined) {
       unknownKeys.push(key);
       continue;
     }
-    const reader: MapArgReader =
-      MAP_ARG_READERS[key as keyof typeof MAP_ARG_READERS];
-    if (reader.read(item, args)) known[key] = item;
+    if (reader.read({ item, args })) known[key] = item;
     else
-      problems.push(reader.invalid?.(item) ?? invalidArg(key, reader.expected));
+      problems.push(
+        reader.invalid?.(item) ??
+          invalidArg({ key, expected: reader.expected }),
+      );
   }
   return { args, normalized: JSON.stringify(known), problems, unknownKeys };
 };

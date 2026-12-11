@@ -16,7 +16,7 @@ flows:
       - name: 拡張のマーカーを持つ Markdown
         description: '段落の間に `<!-- greet: {"target": "world", "lang": "ja"} -->` を 2 つ持つ文書'
       - name: Mock
-        description: 拡張のモジュールの代役として、`draw(slot, value)` で `slot` の文字を `value` の JSON にするモジュールを、手元の開発サーバーが `/fixtures/greet.js` で配る。`load` は呼ばれた回数を数える関数で包む
+        description: 拡張のモジュールの代役として、`draw({ slot, value })` で `slot` の文字を `value` の JSON にするモジュールを、手元の開発サーバーが `/fixtures/greet.js` で配る。`load` は呼ばれた回数を数える関数で包む
     flow: |-
       <!-- map -->
 
@@ -26,11 +26,11 @@ flows:
         participant M as mdmark
         participant X as 拡張のモジュール
         P->>M: registerExtension({ name, directive, load })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>P: マーカーの場所に読み込み中のブロックを描く
         M->>X: load()
         X-->>M: モジュール
-        M->>X: draw(マーカーの場所の要素, { options })
+        M->>X: draw({ slot: マーカーの場所の要素, value: { options } })
         X->>P: マーカーの場所に描く
       ```
 
@@ -60,7 +60,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: registerExtension({ name, directive, load })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>P: el の中に本文を描く
       ```
 
@@ -89,7 +89,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: registerExtension({ name, directive, load, schema })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: schema["~standard"].validate({ options })
         M->>P: マーカーの場所を記載の警告に替える
       ```
@@ -120,7 +120,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: registerExtension({ name, directive, load, schema })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: マーカーの引数が JSON のオブジェクトでない
         M->>P: マーカーの場所を記載の警告に替える
       ```
@@ -153,7 +153,7 @@ flows:
         participant M as mdmark
         participant X as 拡張のモジュール
         P->>M: registerExtension({ name, directive, load })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>X: load()
         X-->>M: 404
         M->>P: マーカーの場所を通知ブロックに替える
@@ -186,7 +186,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: registerExtension({ name, directive, load, schema })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: schema["~standard"].validate({ options })
         M-->>M: 拒否
         M->>P: マーカーの場所を通知ブロックに替える
@@ -266,7 +266,7 @@ flows:
       - name: 部品の定義を持つマーカーの Markdown
         description: '`<!-- greet -->` 〜 `<!-- /greet -->` に `{"title": "段取り", "items": ["a", "b", "c"]}` の `json` のコードブロックを配置した文書'
       - name: Mock
-        description: 拡張のモジュールの代役は、`draw(slot, value)` で `slot` の文字を `value.definition.title` と `value.definition.items` の数にする。ほかは正常系と同じ
+        description: 拡張のモジュールの代役は、`draw({ slot, value })` で `slot` の文字を `value.definition.title` と `value.definition.items` の数にする。ほかは正常系と同じ
     flow: |-
       <!-- map -->
 
@@ -276,10 +276,10 @@ flows:
         participant M as mdmark
         participant X as 拡張のモジュール
         P->>M: registerExtension({ name, directive, load, schema })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: 範囲の json を読み込み、schema で確認する
         M->>X: load()
-        M->>X: draw(マーカーの場所の要素, { options, definition })
+        M->>X: draw({ slot: マーカーの場所の要素, value: { options, definition } })
         X->>P: マーカーの場所に描く
       ```
 
@@ -308,7 +308,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: registerExtension({ name, directive, load })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: 範囲の json を読み込めない
         M->>P: マーカーの場所を記載の警告に替える
       ```
@@ -339,9 +339,9 @@ flows:
         participant M as mdmark
         participant X as 拡張のモジュール
         P->>M: registerExtension({ directive: "chart", ... })
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>X: load()
-        M->>X: draw(マーカーの場所の要素, { options })
+        M->>X: draw({ slot: マーカーの場所の要素, value: { options } })
       ```
 
       <!-- /map -->
@@ -441,7 +441,7 @@ constraints:
 
       `schema` の検査と `draw` は同じ値を受け取る'
   - item: 拡張のモジュールの構造
-    constraint: '`draw(slot: HTMLElement, value: MdmarkMarkArgs): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素'
+    constraint: '`draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素'
   - item: 引数の検査
     constraint: '`schema` を持つ拡張のマーカーは、`mount`・`update` が `load` の前に `schema["~standard"].validate(value)` を呼んで待つ。
 

@@ -53,15 +53,19 @@ functions:
     scope: internal
     summary: リンク先のパス（クエリとフラグメントを除く）の拡張子が `ATTACHMENT_KINDS` にあれば `file`、`http`・`https` の URL なら `link` の `CardSpec` を返却する。`#` で始まるリンク・`mailto:`・拡張子 `md` のリンクと、それ以外は `undefined`
     args:
-      - name: href
+      - name: params
+        type: '{ href: string; text: string; autolinked: boolean }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.href
         type: string
         required: true
         description: リンク先
-      - name: text
+      - name: params.text
         type: string
         required: true
         description: 記載した文字
-      - name: autolinked
+      - name: params.autolinked
         type: boolean
         required: true
         description: URL をそのまま記載したリンクか（タイトルをスキームを除いた URL にする）
@@ -87,7 +91,7 @@ functions:
     container: src/card/card.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。リンクだけの段落を部品『カード』に置き換える'
+    summary: コアルール。リンクだけの段落を部品『カード』に置き換える
     description: |-
       `cards` がオンなら、段落の `inline` の子が前後の空白の `text` を除いて `link_open`・文字・`link_close` だけのものを `cardOf` で見分け、カードになるものは段落を部品『カード』の `html_block` に置き換える。
       脚注の定義の囲み（`mdmark_footnote_def_open`〜`close`）の中の段落は、ツールチップでリンクのまま読み込めるようカードにしない

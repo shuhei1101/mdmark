@@ -13,10 +13,10 @@ import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 /** `import()` で読み込んだモジュールが名前付きで export する構造 */
 export type LibraryModule = {
   /** マーカーの場所の要素と、マーカーの引数の JSON のオブジェクトを受けて描く */
-  draw: (
-    slot: HTMLElement,
-    options: Record<string, unknown>,
-  ) => void | Promise<void>;
+  draw: (args: {
+    slot: HTMLElement;
+    options: Record<string, unknown>;
+  }) => void | Promise<void>;
 };
 
 /** URL のモジュールを読み込む関数 */
@@ -31,17 +31,23 @@ export let embeddedLibraries:
   | undefined;
 
 /** 埋めた外部ライブラリを置き換える。`undefined` で対応表の URL から読み込む構造に戻す */
-export function setEmbeddedLibraries(
+export const setEmbeddedLibraries = (
   loaders: Record<string, () => Promise<LibraryModule>> | undefined,
-): void {
+): void => {
   embeddedLibraries = loaders;
-}
+};
 
 /** 既定のモジュールの読み込み方: 動的 `import()` */
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
 /** 要素の中のマーカーの場所ごとに、登録した拡張なら引数を検査して `load` で、対応表なら URL でモジュールを読み込んで `draw` を呼ぶ。引数が合わない場所は記載の警告に、読み込めない・描けない・検査が失敗する場所は通知ブロックに替える */
-export async function loadLibraries(options: {
+export const loadLibraries = async ({
+  root,
+  libraries,
+  isCurrent,
+  importModule = importByUrl,
+  definitions = [],
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 既定を適用した対応表 */
@@ -52,14 +58,51 @@ export async function loadLibraries(options: {
   importModule?: ImportModule;
   /** 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する */
   definitions?: unknown[];
-}): Promise<void> {
-  const {
-    root,
-    libraries,
-    isCurrent,
-    importModule = importByUrl,
-    definitions = [],
-  } = options;
+}): Promise<void> => {
+  /** 拡張のマーカーの場所 1 つを描かせる: 引数を検査し、合えば `load` で読み込んで `draw` を呼ぶ */
+  const drawExtension = async (target: {
+    slot: HTMLElement;
+    root: HTMLElement;
+    extension: MdmarkExtension;
+    argsText: string;
+    options: Record<string, unknown>;
+  }): Promise<void> => {
+    const { slot, extension, argsText, options } = target;
+    const value: MdmarkMarkArgs = { options };
+    // 範囲で記載したマーカーだけが部品の定義を持つ
+    const definitionIndex = slot.getAttribute("data-mdmark-definition");
+    if (definitionIndex !== null && Number(definitionIndex) in definitions) {
+      value.definition = definitions[Number(definitionIndex)];
+    }
+    try {
+      const warning = await argsWarning({ extension, value, argsText });
+      if (warning !== undefined) {
+        if (isCurrent()) {
+          replaceSlot({ root, slot, html: warning });
+        }
+        return;
+      }
+      const module = await cached({
+        cache: extensionModules,
+        key: extension.directive,
+        load: () => extension.load(),
+      });
+      await callDraw({ module, args: { slot, value } });
+      if (isCurrent()) {
+        markDrawn(slot);
+      }
+    } catch (error) {
+      if (!isCurrent()) {
+        return;
+      }
+      console.error("拡張を読み込めない", extension.name, error);
+      replaceSlot({
+        root,
+        slot,
+        html: renderNotice({ name: extension.name, source: "extension" }),
+      });
+    }
+  };
   // 同じ名前のモジュールは、1 回の呼び出しの中で 1 回だけ読み込む
   const modules = new Map<string, Promise<LibraryModule>>();
   const extensionModules = new Map<string, Promise<MdmarkExtensionModule>>();
@@ -85,10 +128,12 @@ export async function loadLibraries(options: {
       }
       const url = new URL(entry.url, document.baseURI).href;
       try {
-        const module = await cached(modules, name, () =>
-          loadLibraryModule({ name, url, importModule }),
-        );
-        await callDraw(module, slot, options);
+        const module = await cached({
+          cache: modules,
+          key: name,
+          load: () => loadLibraryModule({ name, url, importModule }),
+        });
+        await callDraw({ module, args: { slot, options } });
         // 待っている間に再描画された文書のマーカーの場所には手を付けない
         if (isCurrent()) {
           markDrawn(slot);
@@ -98,121 +143,102 @@ export async function loadLibraries(options: {
           return;
         }
         console.error("外部ライブラリを読み込めない", name, url, error);
-        replaceSlot(root, slot, renderNotice({ name, figure: entry.figure }));
+        replaceSlot({
+          root,
+          slot,
+          html: renderNotice({ name, figure: entry.figure }),
+        });
       }
     }),
   );
-
-  /** 拡張のマーカーの場所 1 つを描かせる: 引数を検査し、合えば `load` で読み込んで `draw` を呼ぶ */
-  async function drawExtension(target: {
-    slot: HTMLElement;
-    root: HTMLElement;
-    extension: MdmarkExtension;
-    argsText: string;
-    options: Record<string, unknown>;
-  }): Promise<void> {
-    const { slot, extension, argsText, options } = target;
-    const value: MdmarkMarkArgs = { options };
-    // 範囲で記載したマーカーだけが部品の定義を持つ
-    const definitionIndex = slot.getAttribute("data-mdmark-definition");
-    if (definitionIndex !== null && Number(definitionIndex) in definitions) {
-      value.definition = definitions[Number(definitionIndex)];
-    }
-    try {
-      const warning = await argsWarning({ extension, value, argsText });
-      if (warning !== undefined) {
-        if (isCurrent()) {
-          replaceSlot(root, slot, warning);
-        }
-        return;
-      }
-      const module = await cached(extensionModules, extension.directive, () =>
-        extension.load(),
-      );
-      await callDraw(module, slot, value);
-      if (isCurrent()) {
-        markDrawn(slot);
-      }
-    } catch (error) {
-      if (!isCurrent()) {
-        return;
-      }
-      console.error("拡張を読み込めない", extension.name, error);
-      replaceSlot(
-        root,
-        slot,
-        renderNotice({ name: extension.name, source: "extension" }),
-      );
-    }
-  }
-}
+};
 
 /** 同じ鍵のモジュールは 1 回だけ読み込む */
-function cached<T>(
-  cache: Map<string, Promise<T>>,
-  key: string,
-  load: () => Promise<T>,
-): Promise<T> {
+const cached = <T>({
+  cache,
+  key,
+  load,
+}: {
+  cache: Map<string, Promise<T>>;
+  key: string;
+  load: () => Promise<T>;
+}): Promise<T> => {
   let loading = cache.get(key);
   if (!loading) {
     loading = load();
     cache.set(key, loading);
   }
   return loading;
-}
+};
 
 /** 外部ライブラリのモジュールを読み込む。埋めた外部ライブラリがあれば URL を読み込まない。表に無い名前は埋めていないものとして失敗にする */
-function loadLibraryModule(options: {
+const loadLibraryModule = ({
+  name,
+  url,
+  importModule,
+}: {
   name: string;
   url: string;
   importModule: ImportModule;
-}): Promise<LibraryModule> {
-  const { name, url, importModule } = options;
+}): Promise<LibraryModule> => {
   const embedded = embeddedLibraries;
   if (!embedded) {
     return importModule(url);
   }
   const loader = Object.hasOwn(embedded, name) ? embedded[name] : undefined;
   return loader ? loader() : Promise.reject(new Error(`埋めていない: ${name}`));
-}
+};
 
 /** モジュールの `draw` を呼ぶ。`draw` が関数でなければ例外を投げる */
-async function callDraw<T>(
-  module: { draw?: unknown },
-  slot: HTMLElement,
-  value: T,
-): Promise<void> {
+const callDraw = async <T extends { slot: HTMLElement }>({
+  module,
+  args,
+}: {
+  module: { draw?: unknown };
+  args: T;
+}): Promise<void> => {
   const { draw } = module;
   if (typeof draw !== "function") {
     throw new Error("モジュールが draw を export していない");
   }
-  await (draw as (slot: HTMLElement, value: T) => unknown)(slot, value);
-}
+  await Reflect.apply(draw, module, [args]);
+};
 
 /** 描き終えたマーカーの場所に印を付ける */
-function markDrawn(slot: HTMLElement): void {
+const markDrawn = (slot: HTMLElement): void => {
   slot.removeAttribute("role");
   slot.setAttribute(DRAWN_ATTRIBUTE, "");
-}
+};
 
 /** マーカーの場所を HTML に替える。`draw` が要素を取り除いていたら、替える先が無い */
-function replaceSlot(root: HTMLElement, slot: HTMLElement, html: string): void {
+const replaceSlot = ({
+  root,
+  slot,
+  html,
+}: {
+  root: HTMLElement;
+  slot: HTMLElement;
+  html: string;
+}): void => {
   if (root.contains(slot)) {
     slot.outerHTML = html;
   }
-}
+};
 
 /** 拡張の決まりに引数が合わなければ、記載の警告の HTML */
-async function argsWarning(options: {
+const argsWarning = async ({
+  extension,
+  value,
+  argsText,
+}: {
   extension: MdmarkExtension;
   value: MdmarkMarkArgs;
   argsText: string;
-}): Promise<string | undefined> {
-  const { extension, value, argsText } = options;
+}): Promise<string | undefined> => {
   if (!extension.schema) {
     return undefined;
   }
-  const items = await validateMarkArgs(extension.schema, value);
+  const items = await validateMarkArgs({ schema: extension.schema, value });
   if (items.length === 0) {
     return undefined;
   }
@@ -222,10 +248,10 @@ async function argsWarning(options: {
     message: `の引数が、拡張 \`${extension.name}\` の決まりに合いません。修正してから再読み込みしてください。`,
     items,
   });
-}
+};
 
 /** マーカーの場所の `data-mdmark-args` の JSON を読み込む。属性が無いか読めなければ `{}` */
-function optionsOf(text: string): Record<string, unknown> {
+const optionsOf = (text: string): Record<string, unknown> => {
   if (text === "") {
     return {};
   }
@@ -236,4 +262,4 @@ function optionsOf(text: string): Record<string, unknown> {
     // `render` が書いた属性は読める JSON で、読めないのは文書に生の HTML で記載した要素だけ
     return {};
   }
-}
+};

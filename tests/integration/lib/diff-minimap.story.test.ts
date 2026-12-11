@@ -7,8 +7,8 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 帯とマーカーと枠の位置 */
-async function readBand(id: string) {
-  const page = await holder.openStory(id);
+const readBand = async (id: string) => {
+  const page = await holder.openStory({ id });
   const info = await page.evaluate(() => {
     const band = document.querySelector(".mdmark-diff-minimap") as HTMLElement;
     const bandRect = band.getBoundingClientRect();
@@ -42,7 +42,7 @@ async function readBand(id: string) {
     };
   });
   return { page, info };
-}
+};
 
 // 長い文書を開いた直後は、枠が帯の上端にあり、前半と後半にマーカーが並ぶ（Top）
 test("test_top", async () => {

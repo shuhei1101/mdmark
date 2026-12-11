@@ -19,19 +19,31 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1100 };
 
 /** map の ER 図のストーリーを開く */
-function openEr(id: string, viewport = WIDE): Promise<Page> {
-  return holder.openStory(`parts-maper--${id}`, viewport);
-}
+const openEr = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-maper--${id}`, viewport });
+};
 
 /** 矩形の並びのどの 2 つも重ならないことを確かめる（失敗のメッセージは `nameOf` の名前の対） */
-const expectApart = <T extends Box>(boxes: T[], nameOf: (box: T) => string) => {
+const expectApart = <T extends Box>({
+  boxes,
+  nameOf,
+}: {
+  boxes: T[];
+  nameOf: (box: T) => string;
+}) => {
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${nameOf(a)} と ${nameOf(b)}`).toBe(false);
+      expect(overlaps({ a, b }), `${nameOf(a)} と ${nameOf(b)}`).toBe(false);
 };
 
 /** 内側の矩形が外側の矩形の中に収まるか（外側が無ければ収まらない） */
-const isInside = (inner: Box, outer: Box | undefined) =>
+const isInside = ({ inner, outer }: { inner: Box; outer: Box | undefined }) =>
   outer !== undefined &&
   inner.left >= outer.left &&
   inner.right <= outer.right &&
@@ -39,13 +51,21 @@ const isInside = (inner: Box, outer: Box | undefined) =>
   inner.bottom <= outer.bottom;
 
 /** セレクターの要素ごとの ID と矩形（ページの座標） */
-function boxesOf(page: Page, selector: string, attribute: string) {
+const boxesOf = ({
+  page,
+  selector,
+  attribute,
+}: {
+  page: Page;
+  selector: string;
+  attribute: string;
+}) => {
   return page.locator(selector).evaluateAll(
-    (elements, name) =>
+    (...[elements, name]) =>
       elements.map((element) => {
         const box = element.getBoundingClientRect();
         return {
-          id: element.getAttribute(name as string) ?? "",
+          id: element.getAttribute(name satisfies string) ?? "",
           left: box.left,
           top: box.top,
           right: box.right,
@@ -54,10 +74,10 @@ function boxesOf(page: Page, selector: string, attribute: string) {
       }),
     attribute,
   );
-}
+};
 
 /** テーブル・関連の線・多重度とラベルの文字の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire], [data-wire-mark])",
@@ -75,10 +95,10 @@ function dimsOf(page: Page) {
         opacity: Number(getComputedStyle(element).opacity),
       })),
     );
-}
+};
 
 /** 関連の線の端の点（ページの座標） */
-function wireEnds(page: Page, wire: string) {
+const wireEnds = ({ page, wire }: { page: Page; wire: string }) => {
   return page
     .locator(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
     .evaluate((element) => {
@@ -95,37 +115,49 @@ function wireEnds(page: Page, wire: string) {
       };
       return { start: at(0), end: at(path.getTotalLength()) };
     });
-}
+};
 
 /** テーブルのノードの中の列の行の矩形 */
-async function rowBox(page: Page, table: string, column: string) {
-  const [box] = await boxesOf(
+const rowBox = async ({
+  page,
+  table,
+  column,
+}: {
+  page: Page;
+  table: string;
+  column: string;
+}) => {
+  const [box] = await boxesOf({
     page,
-    `.mdmark-diagram-node[data-node="${table}"] .map-er-column[data-column="${column}"]`,
-    "data-column",
-  );
+    selector: `.mdmark-diagram-node[data-node="${table}"] .map-er-column[data-column="${column}"]`,
+    attribute: "data-column",
+  });
   if (!box) throw new Error(`${table}.${column} の行が無い`);
   return box;
-}
+};
 
 // テーブル 5 つ・分類「記録」・関連 5 本。列の行・関連の端・両端の多重度・ラベルを描き、ノード・ラベル・多重度が重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証: テーブルと分類
-  const tables = await boxesOf(
+  const tables = await boxesOf({
     page,
-    ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
-    "data-node",
-  );
+    selector: ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
+    attribute: "data-node",
+  });
   expect(tables.map((table) => table.id).sort()).toEqual(
     ["支払い", "明細", "注文", "商品", "顧客"].sort(),
   );
-  expectApart(tables, (table) => table.id);
-  const [group] = await boxesOf(page, ".map-group[data-group]", "data-group");
+  expectApart({ boxes: tables, nameOf: (table) => table.id });
+  const [group] = await boxesOf({
+    page,
+    selector: ".map-group[data-group]",
+    attribute: "data-group",
+  });
   expect(group).toMatchObject({ id: "記録" });
   for (const table of tables) {
-    expect(isInside(table, group), table.id).toBe(
+    expect(isInside({ inner: table, outer: group }), table.id).toBe(
       ["注文", "明細", "支払い"].includes(table.id),
     );
   }
@@ -141,17 +173,17 @@ test("test_default", async () => {
   await expect(
     order.locator('[data-column="状態"] button.map-er-note').count(),
   ).resolves.toBe(1);
-  const [orderBox] = await boxesOf(
+  const [orderBox] = await boxesOf({
     page,
-    '.mdmark-diagram-node[data-node="注文"]',
-    "data-node",
-  );
+    selector: '.mdmark-diagram-node[data-node="注文"]',
+    attribute: "data-node",
+  });
   if (!orderBox) throw new Error("注文のノードが無い");
-  const last = await rowBox(page, "注文", "更新日時");
+  const last = await rowBox({ page, table: "注文", column: "更新日時" });
   expect(last.bottom).toBeLessThanOrEqual(orderBox.bottom + 1);
   // 検証: 「顧客」→「注文」の線の「注文」の側の端が、列 顧客ID の行の高さの左右の辺にある
-  const row = await rowBox(page, "注文", "顧客ID");
-  const { end } = await wireEnds(page, "r1");
+  const row = await rowBox({ page, table: "注文", column: "顧客ID" });
+  const { end } = await wireEnds({ page, wire: "r1" });
   expect(end.y).toBeGreaterThanOrEqual(row.top);
   expect(end.y).toBeLessThanOrEqual(row.bottom);
   expect(
@@ -201,10 +233,10 @@ test("test_default", async () => {
       .map((text) => text.text)
       .sort(),
   ).toEqual(["含む", "指す", "支払う", "最後に見た", "注文する"].sort());
-  expectApart(texts, (text) => `${text.text}(${text.wire})`);
+  expectApart({ boxes: texts, nameOf: (text) => `${text.text}(${text.wire})` });
   // 検証: 同じ辺につながる線どうしの間隔（「注文」の右の辺の 注文する（先の端）と 支払う（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
-  const r1 = await wireEnds(page, "r1");
-  const r4 = await wireEnds(page, "r4");
+  const r1 = await wireEnds({ page, wire: "r1" });
+  const r4 = await wireEnds({ page, wire: "r4" });
   expect(Math.abs(r1.end.x - r4.start.x)).toBeLessThan(1);
   const stubs = await page
     .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r4"])')
@@ -228,7 +260,7 @@ test("test_default", async () => {
 // 「注文」の列を閉じると、テーブル名と山形だけの開閉のボタンの 1 行になり、関連はノードの辺の中ほどにつながる（ColumnsCollapsed）
 test("test_columns_collapsed", async () => {
   // 準備・実行
-  const page = await openEr("columns-collapsed");
+  const page = await openEr({ id: "columns-collapsed" });
   // 検証
   const order = page.locator('.mdmark-diagram-node[data-node="注文"]');
   await expect(order.locator(".map-er-column").count()).resolves.toBe(0);
@@ -239,12 +271,12 @@ test("test_columns_collapsed", async () => {
   await expect(toggle.getAttribute("aria-label")).resolves.toBe(
     "注文の列を開く",
   );
-  const [box] = await boxesOf(
+  const [box] = await boxesOf({
     page,
-    '.mdmark-diagram-node[data-node="注文"]',
-    "data-node",
-  );
-  const { end } = await wireEnds(page, "r1");
+    selector: '.mdmark-diagram-node[data-node="注文"]',
+    attribute: "data-node",
+  });
+  const { end } = await wireEnds({ page, wire: "r1" });
   expect(
     Math.abs(end.y - ((box?.top ?? 0) + (box?.bottom ?? 0)) / 2),
   ).toBeLessThanOrEqual(1);
@@ -258,13 +290,13 @@ test("test_columns_collapsed", async () => {
 // 分類「記録」を閉じると、名前の行の下に「テーブル 3 件」の行を持つ 1 つのノードになり、中への関連が相手ごとに 1 本にまとまる（GroupCollapsed）
 test("test_group_collapsed", async () => {
   // 準備・実行
-  const page = await openEr("group-collapsed");
+  const page = await openEr({ id: "group-collapsed" });
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="記録"]',
-    "テーブル 3 件",
-  );
+    selector: '.map-closed-group[data-group="記録"]',
+    text: "テーブル 3 件",
+  });
   const wires = await page
     .locator("path.mdmark-diagram-wire[data-wire]")
     .evaluateAll((paths) =>
@@ -277,7 +309,7 @@ test("test_group_collapsed", async () => {
 // 分類「記録」の中へ入ると、外のテーブルが薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openEr("entered");
+  const page = await openEr({ id: "entered" });
   // 検証
   const faded = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -299,7 +331,7 @@ test("test_entered", async () => {
 // 「明細」を選ぶと、その関連と相手のテーブルのほかが薄い（TableSelected）
 test("test_table_selected", async () => {
   // 準備・実行
-  const page = await openEr("table-selected");
+  const page = await openEr({ id: "table-selected" });
   // 検証
   const marks = await dimsOf(page);
   const kept = new Set(["明細", "注文", "商品", "r2", "r3"]);
@@ -311,10 +343,11 @@ test("test_table_selected", async () => {
         2,
       );
   }
-  const texts = await textContrastsOf(
+  const texts = await textContrastsOf({
     page,
-    ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label, text[data-wire-mark]).map-dim",
-  );
+    selector:
+      ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label, text[data-wire-mark]).map-dim",
+  });
   expect(texts.some(({ id }) => id.startsWith("r"))).toBe(true);
   for (const { id, ratio } of texts) {
     expect(ratio, id).toBeGreaterThanOrEqual(4.5);
@@ -324,7 +357,7 @@ test("test_table_selected", async () => {
 // 「顧客」と「明細」を選ぶと、最短の経路 2 本のテーブルと関連が残り、行が増える関連 3 本にマーカーがある。マーカーはノード・ラベル・多重度と重ならない（PathSelected）
 test("test_path_selected", async () => {
   // 準備・実行
-  const page = await openEr("path-selected");
+  const page = await openEr({ id: "path-selected" });
   // 検証
   const marks = await dimsOf(page);
   const kept = new Set([
@@ -338,7 +371,11 @@ test("test_path_selected", async () => {
     "r5",
   ]);
   for (const mark of marks) expect(mark.dim, mark.id).toBe(!kept.has(mark.id));
-  const fanouts = await boxesOf(page, "button.map-er-fanout", "aria-label");
+  const fanouts = await boxesOf({
+    page,
+    selector: "button.map-er-fanout",
+    attribute: "aria-label",
+  });
   expect(fanouts.map((fanout) => fanout.id).sort()).toEqual(
     [
       "顧客 から 注文 で行が増える",
@@ -346,17 +383,27 @@ test("test_path_selected", async () => {
       "商品 から 明細 で行が増える",
     ].sort(),
   );
-  const nodes = await boxesOf(
+  const nodes = await boxesOf({
     page,
-    ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
-    "data-node",
-  );
-  const texts = await boxesOf(page, "[data-wire-mark]", "data-wire-mark");
+    selector: ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
+    attribute: "data-node",
+  });
+  const texts = await boxesOf({
+    page,
+    selector: "[data-wire-mark]",
+    attribute: "data-wire-mark",
+  });
   for (const fanout of fanouts) {
     for (const node of nodes)
-      expect(overlaps(fanout, node), `${fanout.id} と ${node.id}`).toBe(false);
+      expect(
+        overlaps({ a: fanout, b: node }),
+        `${fanout.id} と ${node.id}`,
+      ).toBe(false);
     for (const text of texts)
-      expect(overlaps(fanout, text), `${fanout.id} と ${text.id}`).toBe(false);
+      expect(
+        overlaps({ a: fanout, b: text }),
+        `${fanout.id} と ${text.id}`,
+      ).toBe(false);
   }
   await expect(
     page.locator("button.map-er-fanout").first().innerText(),
@@ -366,7 +413,7 @@ test("test_path_selected", async () => {
 // 行が増える関連のマーカーにフォーカスすると、図のツールチップに行が増える旨が出る（FanoutTip）
 test("test_fanout_tip", async () => {
   // 準備（ストーリーが図の操作を付ける）
-  const page = await openEr("fanout-tip");
+  const page = await openEr({ id: "fanout-tip" });
   const marker = page.locator(
     'button.map-er-fanout[aria-label="顧客 から 注文 で行が増える"]',
   );
@@ -404,7 +451,10 @@ test("test_fanout_tip", async () => {
 // 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openEr("narrow", { width: 390, height: 844 });
+  const page = await openEr({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
@@ -423,7 +473,7 @@ test("test_narrow", async () => {
 // 列の開閉と説明のボタン、テーブルのノードは、スクリーンリーダー向けの名前を持ち、列の名前の文字を選べる（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証
   const order = page.locator('.mdmark-diagram-node[data-node="注文"]');
   await expect(order.getAttribute("tabindex")).resolves.toBeNull();
@@ -455,7 +505,7 @@ test("test_accessibility", async () => {
 // 関連の線の押せる範囲は区間ごとの帯で、線から離れたテーブル・ボタンを含まず、axe の target-size の違反が無い（Default）
 test("test_wire_hit_target_size", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
   const bands = await page

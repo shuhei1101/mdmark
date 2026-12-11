@@ -7,7 +7,6 @@ import {
   resolve,
   sep,
 } from "node:path";
-import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import {
   isMarkdownPath,
@@ -18,6 +17,7 @@ import {
 } from "../render/includes.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN } from "../render/marks.ts";
+import { defined } from "../shared/narrow.logic.ts";
 
 /** 取り込めない include のマーカー 1 つ */
 export type IncludeProblem = {
@@ -92,7 +92,13 @@ const includeDisabled = (markdown: string): boolean => {
 };
 
 /** `inner` が `root` の中のパスか */
-const isInside = (root: string, inner: string): boolean => {
+const isInside = ({
+  root,
+  inner,
+}: {
+  root: string;
+  inner: string;
+}): boolean => {
   const path = relative(root, inner);
   return (
     path === "" ||
@@ -101,17 +107,20 @@ const isInside = (root: string, inner: string): boolean => {
 };
 
 /** 取り込む Markdown の、見出しの範囲の行（0 から）を返却する。見出しが無ければ `null` */
-const headingLines = (
-  markdown: string,
-  id: string,
-): { start: number; end: number } | null => {
+const headingLines = ({
+  markdown,
+  id,
+}: {
+  markdown: string;
+  id: string;
+}): { start: number; end: number } | null => {
   const tokens = markParser.parse(markdown, {});
-  const section = selectHeadingSection(tokens, id);
+  const section = selectHeadingSection({ tokens, id });
   if (section === null) {
     return null;
   }
   const start = section[0]?.map?.[0] ?? 0;
-  const next = tokens[tokens.indexOf(section.at(-1) as Token) + 1];
+  const next = tokens[tokens.indexOf(defined(section.at(-1))) + 1];
   const end = next?.map?.[0] ?? markdown.split("\n").length;
   return { start, end };
 };
@@ -120,28 +129,42 @@ const headingLines = (
 type IncludeTarget = ReturnType<typeof resolveIncludePath>["target"];
 
 /** Markdown でないファイルの行の範囲が無いとき、ファイルの行の数（範囲があるか、行の範囲の指定でなければ `undefined`） */
-const missingLineCount = (
-  content: string,
-  target: IncludeTarget,
-): number | undefined => {
+const missingLineCount = ({
+  content,
+  target,
+}: {
+  content: string;
+  target: IncludeTarget;
+}): number | undefined => {
   if (target.kind !== "lines") {
     return undefined;
   }
-  const lines = selectLines(content, target.from, target.to);
+  const lines = selectLines({
+    text: content,
+    from: target.from,
+    to: target.to,
+  });
   return "lineCount" in lines ? lines.lineCount : undefined;
 };
 
 /** 取り込む Markdown の、たどる行の範囲（0 から）。見出しの指定は見出しの範囲で、見出しが無ければ `null` */
-const sectionLines = (
-  content: string,
-  target: IncludeTarget,
-): { start: number; end: number } | null =>
+const sectionLines = ({
+  content,
+  target,
+}: {
+  content: string;
+  target: IncludeTarget;
+}): { start: number; end: number } | null =>
   target.kind === "heading"
-    ? headingLines(content, target.id)
+    ? headingLines({ markdown: content, id: target.id })
     : { start: 0, end: content.split("\n").length };
 
 /** 文書の include のマーカーを解き、根のフォルダの中のファイルだけを読み込んで、キーを文書のフォルダからのパスにした取り込む文書の表を作る。取り込めないマーカーを問題として返却する */
-export const collectIncludes = async (options: {
+export const collectIncludes = async ({
+  docPath,
+  markdown,
+  root,
+}: {
   /** 文書の絶対パス */
   docPath: string;
   /** 文書の本文 */
@@ -152,7 +175,6 @@ export const collectIncludes = async (options: {
   includes: Record<string, string>;
   problems: IncludeProblem[];
 }> => {
-  const { docPath, markdown, root } = options;
   const includes: Record<string, string> = {};
   const problems: IncludeProblem[] = [];
   if (includeDisabled(markdown)) {
@@ -180,18 +202,24 @@ export const collectIncludes = async (options: {
   /** たどっている本文（`from` のファイルの `offset` 行目からの本文）と、そこまでの取り込みの順 */
   type Scope = { text: string; from: string; offset: number; chain: string[] };
   /** マーカー 1 つの取り込み先を読み込んで取り込む文書の表に入れ、Markdown ならたどる本文を返却する。取り込めないマーカーは問題を加える */
-  const follow = async (
-    marker: { written: string; line: number },
-    scope: Scope,
-  ): Promise<Scope | undefined> => {
+  const follow = async ({
+    marker,
+    scope,
+  }: {
+    marker: { written: string; line: number };
+    scope: Scope;
+  }): Promise<Scope | undefined> => {
     const at = {
       file: scope.from,
       line: scope.offset + marker.line,
       target: marker.written,
     };
-    const { key, target } = resolveIncludePath(scope.from, marker.written);
+    const { key, target } = resolveIncludePath({
+      fromPath: scope.from,
+      written: marker.written,
+    });
     const file = resolve(docDir, key);
-    if (!isInside(root, file)) {
+    if (!isInside({ root, inner: file })) {
       add({ ...at, kind: "outside" });
       return undefined;
     }
@@ -212,13 +240,13 @@ export const collectIncludes = async (options: {
     }
     includes[key] = content;
     if (!isMarkdownPath(key)) {
-      const lineCount = missingLineCount(content, target);
+      const lineCount = missingLineCount({ content, target });
       if (lineCount !== undefined) {
         add({ ...at, kind: "lines", lineCount });
       }
       return undefined;
     }
-    const range = sectionLines(content, target);
+    const range = sectionLines({ content, target });
     if (range === null) {
       add({ ...at, kind: "heading" });
       return undefined;
@@ -232,7 +260,7 @@ export const collectIncludes = async (options: {
   };
   const visit = async (scope: Scope): Promise<void> => {
     for (const marker of findIncludeMarkers(scope.text)) {
-      const next = await follow(marker, scope);
+      const next = await follow({ marker, scope });
       if (next) {
         await visit(next);
       }

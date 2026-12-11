@@ -127,7 +127,7 @@ export type TraceReport = {
 };
 
 /** 隠した HTML の中身を、別名の `#zq-payload` から取り出して数える */
-export function reportTraces(html: string): TraceReport {
+export const reportTraces = (html: string): TraceReport => {
   const match =
     /(<script type="application\/json" id="zq-payload">)([\s\S]*?)(<\/script>)/.exec(
       html,
@@ -135,9 +135,9 @@ export function reportTraces(html: string): TraceReport {
   if (!match?.[2]) {
     throw new Error("#zq-payload が無い");
   }
-  const payload = JSON.parse(match[2]) as Record<string, unknown> & {
+  const payload: Record<string, unknown> & {
     docs: Array<{ rendered: { html: string }; pureMarkdown: string }>;
-  };
+  } = JSON.parse(match[2]);
   const {
     index: _index,
     references: _references,
@@ -153,23 +153,23 @@ export function reportTraces(html: string): TraceReport {
     .replace(/<title>[\s\S]*?<\/title>/, "")
     .replace(/"[^"]*__mdmarkOpened[^"]*"/g, "");
   const markdown = docs.map((doc) => doc.rendered.html).join("\n");
-  const count = (text: string, pattern: RegExp) =>
+  const count = ({ text, pattern }: { text: string; pattern: RegExp }) =>
     (text.match(pattern) ?? []).length;
   return {
-    outside: count(outside, /mdmark/gi),
-    generated: count(JSON.stringify(rest), /mdmark/gi),
-    markdownNames: count(
-      markdown,
-      /<\/?mdmark-|--mdmark-|class="[^"]*\bmdmark-/gi,
-    ),
-    comments: count(outside, /<!--/g),
+    outside: count({ text: outside, pattern: /mdmark/gi }),
+    generated: count({ text: JSON.stringify(rest), pattern: /mdmark/gi }),
+    markdownNames: count({
+      text: markdown,
+      pattern: /<\/?mdmark-|--mdmark-|class="[^"]*\bmdmark-/gi,
+    }),
+    comments: count({ text: outside, pattern: /<!--/g }),
     markdown,
     pureMarkdown: docs.map((doc) => doc.pureMarkdown).join("\n"),
   };
-}
+};
 
 /** 開いた文書の要素を、別名を `mdmark` に戻した class と計算後のスタイルで並べる。本文のコードの例（`-chart>{}` を持つ `pre`）の中は除く */
-export async function snapshotDom(page: Page): Promise<string[]> {
+export const snapshotDom = async (page: Page): Promise<string[]> => {
   return page.evaluate(() => {
     const normalize = (text: string) =>
       text.replace(/\bzq/g, "mdmark").replace(/\bZq/g, "Mdmark");
@@ -197,10 +197,10 @@ export async function snapshotDom(page: Page): Promise<string[]> {
     }
     return rows;
   });
-}
+};
 
 /** 開いた文書の DOM のコメントのノードの数 */
-export async function countCommentNodes(page: Page): Promise<number> {
+export const countCommentNodes = async (page: Page): Promise<number> => {
   return page.evaluate(() => {
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
     let count = 0;
@@ -209,4 +209,4 @@ export async function countCommentNodes(page: Page): Promise<number> {
     }
     return count;
   });
-}
+};

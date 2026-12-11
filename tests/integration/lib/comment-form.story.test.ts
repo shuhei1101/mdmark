@@ -13,31 +13,37 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** コメントの入力欄のストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-commentform--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-commentform--${id}` });
+};
 
 /** 入力欄の枠が `role="dialog"` で、タイトルに選んだ文字を出すことを確認する */
-async function expectFrame(page: Page, quote: string): Promise<void> {
+const expectFrame = async ({
+  page,
+  quote,
+}: {
+  page: Page;
+  quote: string;
+}): Promise<void> => {
   const form = page.locator(".mdmark-comment-form");
   await expect(form.getAttribute("role")).resolves.toBe("dialog");
   await expect(form.getAttribute("aria-label")).resolves.toBe("コメント追加");
   await expect(page.locator(".mdmark-comment-quote").innerText()).resolves.toBe(
     `「${quote}」へのコメント`,
   );
-}
+};
 
 /** 通知が見えているか */
-function alertVisible(page: Page): Promise<boolean> {
+const alertVisible = (page: Page): Promise<boolean> => {
   return page.locator(".mdmark-comment-error").isVisible();
-}
+};
 
 // 開いた直後は、本文の欄が空で通知を出さない（Idle）
 test("test_idle", async () => {
   // 準備・実行
   const page = await open("idle");
   // 検証
-  await expectFrame(page, "テーマの変数");
+  await expectFrame({ page, quote: "テーマの変数" });
   await expect(page.locator("textarea").inputValue()).resolves.toBe("");
   await expect(alertVisible(page)).resolves.toBe(false);
   await expect(page.locator("button.is-primary").innerText()).resolves.toBe(
@@ -56,11 +62,14 @@ test("test_idle", async () => {
     color: getComputedStyle(button).color,
   }));
   save.color = toRgb(save.color);
-  const text = await resolveColor(page, "var(--mdmark-color-text)");
+  const text = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-text)",
+  });
   expect(save).toEqual({
     background: text,
     border: text,
-    color: await resolveColor(page, "var(--mdmark-color-bg)"),
+    color: await resolveColor({ page, expression: "var(--mdmark-color-bg)" }),
   });
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -70,7 +79,7 @@ test("test_typed", async () => {
   // 準備・実行
   const page = await open("typed");
   // 検証
-  await expectFrame(page, "テーマの変数");
+  await expectFrame({ page, quote: "テーマの変数" });
   await expect(page.locator("textarea").inputValue()).resolves.toBe(
     "変数の名前を一覧にしてほしい",
   );
@@ -156,9 +165,12 @@ test("test_narrow_viewport", async () => {
     "long-quote",
   ]) {
     // 準備・実行
-    const page = await holder.openStory(`parts-commentform--${id}`, {
-      width: 390,
-      height: 844,
+    const page = await holder.openStory({
+      id: `parts-commentform--${id}`,
+      viewport: {
+        width: 390,
+        height: 844,
+      },
     });
     // 検証
     await expect(pageOverflows(page), id).resolves.toBe(false);

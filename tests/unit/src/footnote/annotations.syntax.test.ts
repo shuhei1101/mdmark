@@ -18,34 +18,35 @@ type AnnotationState = {
 };
 
 /** Markdown を解析し、トークンと解析の環境を返却する */
-async function parse(
+const parse = async (
   markdown: string,
-): Promise<{ tokens: Token[]; env: RenderEnv }> {
+): Promise<{ tokens: Token[]; env: RenderEnv }> => {
   const { createParser } = await loadParser();
   const env = createEnv();
   const tokens = createParser().parse(markdown, env);
   return { tokens, env };
-}
+};
 
 /** 解析の環境の注記の状態 */
-function annotationsOf(env: RenderEnv): AnnotationState {
-  const state = (env as RenderEnv & { mdmarkAnnotations?: AnnotationState })
-    .mdmarkAnnotations;
+const annotationsOf = (env: RenderEnv): AnnotationState => {
+  const state = (
+    env satisfies RenderEnv & { mdmarkAnnotations?: AnnotationState }
+  ).mdmarkAnnotations;
   if (state === undefined) {
     throw new Error("注記の状態が無い");
   }
   return state;
-}
+};
 
 /** 行内のトークンを全て返却する */
-function inlineChildren(tokens: Token[]): Token[] {
+const inlineChildren = (tokens: Token[]): Token[] => {
   return tokens.flatMap((token) => token.children ?? []);
-}
+};
 
 /** `id` の要素の中身を返却する */
-function byId(html: string, id: string): string {
-  return innerHtml(html, `id="${id}"`);
-}
+const byId = ({ html, id }: { html: string; id: string }): string => {
+  return innerHtml({ html, needle: `id="${id}"` });
+};
 
 /** インターフェース定義『文書をHTML文字列にする』の「正常系（注記）」の文書 */
 const ANNOTATIONS_MARKDOWN = [
@@ -69,20 +70,22 @@ const ANNOTATIONS_MARKDOWN = [
 // 定義と参照を、参照の順の番号のマーカーと末尾の一覧にする（正常系）
 test("test_use_annotations", () => {
   // 準備・実行
-  const { html } = renderDoc(ANNOTATIONS_MARKDOWN);
+  const { html } = renderDoc({ markdown: ANNOTATIONS_MARKDOWN });
   // 検証
   for (const id of ["mdmark-noteref-1-0", "mdmark-noteref-1-1"]) {
-    expect(findTag(html, `id="${id}"`)).toContain('href="#mdmark-note-1"');
-    expect(plainText(byId(html, id))).toBe("注記 1");
+    expect(findTag({ html, needle: `id="${id}"` })).toContain(
+      'href="#mdmark-note-1"',
+    );
+    expect(plainText(byId({ html, id }))).toBe("注記 1");
   }
-  expect(findTag(html, 'id="mdmark-noteref-1-0"')).toContain(
+  expect(findTag({ html, needle: 'id="mdmark-noteref-1-0"' })).toContain(
     'aria-describedby="mdmark-note-tip-1-0"',
   );
-  expect(plainText(byId(html, "mdmark-note-tip-1-0"))).toBe(
+  expect(plainText(byId({ html, id: "mdmark-note-tip-1-0" }))).toBe(
     "注記 1条件を満たさないときは次の工程へ進む。",
   );
-  expect(plainText(byId(html, "mdmark-noteref-2-0"))).toBe("注記 2");
-  const refs = findTags(html, "mdmark-note-ref");
+  expect(plainText(byId({ html, id: "mdmark-noteref-2-0" }))).toBe("注記 2");
+  const refs = findTags({ html, needle: "mdmark-note-ref" });
   expect(refs).toHaveLength(3);
   expect(refs[2]).toContain("is-after-ref");
   expect(refs[0]).not.toContain("is-after-ref");
@@ -94,13 +97,16 @@ test("test_use_annotations", () => {
   expect(footnotesAt).toBeGreaterThan(-1);
   expect(notesAt).toBeGreaterThan(footnotesAt);
   const notes = html.slice(notesAt);
-  expect(innerHtml(notes, "<summary")).toBe("注記（2 件）");
+  expect(innerHtml({ html: notes, needle: "<summary" })).toBe("注記（2 件）");
   expect(notes.indexOf('id="mdmark-note-1"')).toBeLessThan(
     notes.indexOf('id="mdmark-note-2"'),
   );
-  expect(findTags(byId(html, "mdmark-note-1"), "mdmark-fn-back")).toHaveLength(
-    2,
-  );
+  expect(
+    findTags({
+      html: byId({ html, id: "mdmark-note-1" }),
+      needle: "mdmark-fn-back",
+    }),
+  ).toHaveLength(2);
   expect(html).not.toContain("※[");
 });
 
@@ -118,9 +124,9 @@ test("test_use_annotations_when_link_reference", () => {
     "",
   ].join("\n");
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, "mdmark-note-ref")).toHaveLength(1);
+  expect(findTags({ html, needle: "mdmark-note-ref" })).toHaveLength(1);
   expect(html).toContain('id="mdmark-noteref-1-0"');
   expect(
     html.split('※<a href="https://example.com/b">site</a>').length - 1,
@@ -137,7 +143,10 @@ test("test_use_annotations_when_disabled", () => {
   // 準備
   const markdown = "判定する※[cond]。\n\n※[cond]: 条件の補足\n";
   // 実行
-  const { html, warnings } = renderDoc(markdown, { annotations: false });
+  const { html, warnings } = renderDoc({
+    markdown,
+    features: { annotations: false },
+  });
   // 検証
   expect(html).toContain("<p>判定する※[cond]。</p>");
   expect(html).toContain("<p>※[cond]: 条件の補足</p>");
@@ -189,7 +198,7 @@ test("test_read_annotation_reference", async () => {
   );
   expect(refs).toHaveLength(1);
   expect(refs[0]?.meta?.id).toBe("cond");
-  const before = children[children.indexOf(refs[0] as Token) - 1];
+  const before = children[children.indexOf(refs[0] satisfies Token) - 1];
   expect(before?.type).toBe("text");
   expect(before?.content).toBe("判定する");
 });
@@ -200,7 +209,7 @@ test("test_read_annotation_reference_when_no_mark", async () => {
   const markdown = "判定する[cond]。\n\n※[cond]: 補足\n";
   // 実行
   const { tokens } = await parse(markdown);
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(
     inlineChildren(tokens).some(
@@ -216,7 +225,7 @@ test("test_read_annotation_reference_when_link_definition", async () => {
   const markdown = "前 ※[Site] 後\n\n[site]: https://example.com\n";
   // 実行
   const { tokens } = await parse(markdown);
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(
     inlineChildren(tokens).some(
@@ -257,7 +266,7 @@ test("test_collect_annotations_when_mismatch", () => {
     "",
   ].join("\n");
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings.map((warning) => [warning.kind, warning.line])).toEqual([
     ["annotation_undefined", 1],
@@ -266,10 +275,12 @@ test("test_collect_annotations_when_mismatch", () => {
   ]);
   expect(warnings[0]?.message).toContain("missing");
   expect(html).toContain("※[missing]");
-  expect(plainText(byId(html, "mdmark-note-tip-1-0"))).toBe("注記 1前の定義");
+  expect(plainText(byId({ html, id: "mdmark-note-tip-1-0" }))).toBe(
+    "注記 1前の定義",
+  );
   expect(html).not.toContain("後の定義");
   expect(html).not.toContain("使用しない");
-  expect(findTags(html, "mdmark-fn-item")).toHaveLength(1);
+  expect(findTags({ html, needle: "mdmark-fn-item" })).toHaveLength(1);
 });
 
 // map の補足の注記の参照を数え、戻り先を持ち主の id にする（正常系）
@@ -297,7 +308,7 @@ test("test_build_annotation_list", () => {
   // 準備
   const markdown = "本文[^1]と注記※[cond]。\n\n[^1]: 脚注\n\n※[cond]: 注記\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const footnotes = '<details class="mdmark-footnotes">';
   const notes = '<details class="mdmark-footnotes mdmark-notes">';
@@ -313,12 +324,12 @@ test("test_take_annotation_definitions", () => {
   // 準備
   const markdown = "本文※[cond]。\n\n※[cond]: 定義の本文\n\n終わり\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("<p>定義の本文</p>");
   expect(html.split("定義の本文").length - 1).toBe(2);
-  expect(byId(html, "mdmark-note-tip-1-0")).toContain("定義の本文");
-  expect(byId(html, "mdmark-note-1")).toContain("定義の本文");
+  expect(byId({ html, id: "mdmark-note-tip-1-0" })).toContain("定義の本文");
+  expect(byId({ html, id: "mdmark-note-1" })).toContain("定義の本文");
   expect(html.indexOf("<p>終わり</p>")).toBeLessThan(
     html.indexOf("mdmark-notes"),
   );

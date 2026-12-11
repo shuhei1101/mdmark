@@ -7,7 +7,7 @@ functions:
   - name: attachFileTrees
     title: ファイルツリーに開閉とコピーを付ける
     container: src/tree/tree.interact.ts
-    summary: '各 `div.mdmark-tree` に、フォルダの開閉とコピーの操作を付ける'
+    summary: 各 `div.mdmark-tree` に、フォルダの開閉とコピーの操作を付ける
     description: |-
       各 `div.mdmark-tree` の `ul` の前に `renderTreeBar`（`language` は `data-tree-language` の値。属性が無ければ `tree`）の帯を配置し、子を持つフォルダの名前を `aria-expanded`・`aria-controls` を持つ `mdmark-tree-toggle` のボタンで包む。
       `data-open` とルートを 0 とした深さを `folderOpenByDefault` に指定し、開かないフォルダの入れ子の `ul` を `hidden="until-found"` にする。
@@ -27,11 +27,15 @@ functions:
     scope: internal
     side_effects: ツリーに帯・ボタン・パネルを配置し、クリップボードへ書き込む
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; states?: PartStates }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: states
+      - name: params.states
         type: PartStates
         required: false
         description: 部品の開閉の記録（省くと記録しない）。ツリーを `partKey` の種類 `tree`、部品の中の鍵をルートからのフォルダのパス（`/` でつないだ名前）で引き、`startOpen` の開閉（マーカーは `data-open` の値、既定の開閉は `folderOpenByDefault`）で始め、読者がボタンを押すたびに `recordOpen` で書き込む（Shift で同じ状態にしたフォルダも書き込む）
@@ -88,7 +92,7 @@ functions:
         mock: なし
         expected: 2 回目に付けた後、`src/` のボタンが `aria-expanded="false"` で入れ子の `ul` が `hidden="until-found"`。`data-open` を変えた後は `src/` がマーカーのとおり閉じ、`app/` は開いている
     callees:
-      - 'MOD-472-232#functions[copyText]'
+      - MOD-472-232#functions[copyText]
       - MOD-472-269#functions[folderOpenByDefault]
       - MOD-472-269#functions[renderTreeBar]
       - MOD-472-315#functions[renderCopyPanel]
@@ -106,11 +110,15 @@ functions:
     scope: internal
     side_effects: ボタンの `aria-expanded` と入れ子の `ul` の `hidden` を書き換える
     args:
-      - name: toggle
+      - name: params
+        type: '{ toggle: Element; open: boolean }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.toggle
         type: Element
         required: true
         description: フォルダの `mdmark-tree-toggle` のボタン
-      - name: open
+      - name: params.open
         type: boolean
         required: true
         description: 開くか

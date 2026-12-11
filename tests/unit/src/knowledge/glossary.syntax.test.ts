@@ -9,7 +9,7 @@ const loadGlossary = () =>
 const loadParser = () => import("../../../../src/render/parser.ts");
 
 /** 用語・別名・意味の列を持つ表のトークンの並び */
-async function tableTokens(rows: string[]) {
+const tableTokens = async (rows: string[]) => {
   const { createParser } = await loadParser();
   const markdown = [
     "| 用語 | 別名 | 意味 |",
@@ -18,13 +18,16 @@ async function tableTokens(rows: string[]) {
     "",
   ].join("\n");
   return createParser().parse(markdown, createEnv());
-}
+};
 
 /** 用語・意味・やめた言い方の列を持つ表のトークンの並び */
-async function avoidTableTokens(
-  columns: [string, string, string],
-  rows: string[],
-) {
+const avoidTableTokens = async ({
+  columns,
+  rows,
+}: {
+  columns: [string, string, string];
+  rows: string[];
+}) => {
   const { createParser } = await loadParser();
   const markdown = [
     `| ${columns.join(" | ")} |`,
@@ -33,7 +36,7 @@ async function avoidTableTokens(
     "",
   ].join("\n");
   return createParser().parse(markdown, createEnv());
-}
+};
 
 /** 用語集の表を含む文書。表の後の段落に別名が出る */
 const GLOSSARY_MARKDOWN = [
@@ -188,10 +191,10 @@ test("test_glossary_rule_keeps_avoid", async () => {
 test("test_read_glossary_rows_with_avoid", async () => {
   // 準備
   const { readGlossaryRows } = await loadGlossary();
-  const tokens = await avoidTableTokens(
-    ["用語", "意味", "やめた言い方"],
-    ["| ワークスペース | 作業の配置場所 | 作業場、ワーク場, |"],
-  );
+  const tokens = await avoidTableTokens({
+    columns: ["用語", "意味", "やめた言い方"],
+    rows: ["| ワークスペース | 作業の配置場所 | 作業場、ワーク場, |"],
+  });
   // 実行
   const { rows, warning } = readGlossaryRows({
     options: {
@@ -305,7 +308,7 @@ const ALIAS_ROW_MARKDOWN = [
 ].join("\n");
 
 /** 文書のパスとエイリアスを持つ env で、`aliasGlossaryTokens` に指定する状態を作る */
-async function aliasRowState() {
+const aliasRowState = async () => {
   const { createParser } = await loadParser();
   const parser = createParser();
   const env = createEnv({
@@ -314,7 +317,7 @@ async function aliasRowState() {
   });
   const state = new parser.core.State("", parser, env);
   return { parser, env, state };
-}
+};
 
 // alias_row のマーカーを、閉じのマーカーを探さず表に置き換え、env.ownGlossary に追加しない。glossary がオフでも表を描く（正常系）
 test("test_glossary_rule_with_alias_row", async () => {

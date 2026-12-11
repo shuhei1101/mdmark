@@ -4,6 +4,7 @@ import { type MdmarkConfig, resolveConfig } from "../config.ts";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
 import { resolveDocumentFeatures, takeMarks } from "../render/marks.ts";
 import type { RenderEnv } from "../render/parser.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   findWords,
   forEachInline,
@@ -34,13 +35,13 @@ export type MdmarkGlossaryEntry = {
   avoid?: string[] | undefined;
 };
 
-/** `collectReferences` が返却し、`mount`・`render` の `opts.references` が受け取る参照の表 */
+/** `collectReferences` が返却し、`mount`・`render` の `references` が受け取る参照の表 */
 export type MdmarkReferences = {
   /** 文書の `id` から、その文書を参照している文書の `id` の並び */
   backlinks: Record<string, string[]>;
   /** 各文書の用語集の表から入れた用語 */
   glossary: MdmarkGlossaryEntry[];
-  /** 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`opts.index` の `docs` を使用する */
+  /** 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`index` の `docs` を使用する */
   docs?: MdmarkIndexDoc[] | undefined;
 };
 
@@ -60,16 +61,18 @@ export type FrontmatterMetadata = {
 const FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"] as const;
 
 /** 空でない文字列か */
-function isFilledString(value: unknown): value is string {
+const isFilledString = (value: unknown): value is string => {
   return typeof value === "string" && value !== "";
-}
+};
 
 /** 呼ぶ側が解析したフロントマターの値から、`title`・`description`・`aliases`・`tags` のうち型の合うキーだけを取り出す */
-export function readFrontmatterMetadata(value: unknown): FrontmatterMetadata {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+export const readFrontmatterMetadata = (
+  value: unknown,
+): FrontmatterMetadata => {
+  if (!isRecord(value)) {
     return {};
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   const metadata: FrontmatterMetadata = {};
   if (isFilledString(record.title)) {
     metadata.title = record.title;
@@ -87,13 +90,13 @@ export function readFrontmatterMetadata(value: unknown): FrontmatterMetadata {
     normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems
       .length === 0
   ) {
-    metadata.tags = tags as (string | MdmarkIndexDocTag)[];
+    metadata.tags = tags satisfies (string | MdmarkIndexDocTag)[];
   }
   return metadata;
-}
+};
 
 /** 本文の最初の h1 の文字（フロントマターとコードブロックの中は読み込まない）。無ければ `undefined` */
-function firstHeading(markdown: string): string | undefined {
+const firstHeading = (markdown: string): string | undefined => {
   let fence: string | undefined;
   for (const line of splitFrontmatter(markdown).body.split("\n")) {
     const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
@@ -112,25 +115,29 @@ function firstHeading(markdown: string): string | undefined {
     }
   }
   return undefined;
-}
+};
 
 /** 文書のタイトルを決める: 索引の `title`、無ければフロントマターの `title`、無ければ本文の最初の h1 の文字、無ければ拡張子を落としたファイル名 */
-export function resolveDocTitle(doc: {
+export const resolveDocTitle = (doc: {
   path: string;
   markdown: string;
   indexTitle?: string | undefined;
   frontmatterTitle?: string | undefined;
-}): string {
+}): string => {
   return (
     doc.indexTitle ??
     doc.frontmatterTitle ??
     firstHeading(doc.markdown) ??
     fileTitle(doc.path)
   );
-}
+};
 
 /** 索引の文書に無いキーをフロントマターの値で補い、索引に無く `title` を持つ文書を加えた文書の並びを返却する。引数を書き換えない */
-export function supplementIndexDocs(input: {
+export const supplementIndexDocs = ({
+  documents,
+  frontmatter,
+  index,
+}: {
   /** `normalizeIndex` で検査した索引 */
   index: MdmarkIndex;
   /** 文書のパスから本文を参照する表 */
@@ -141,20 +148,20 @@ export function supplementIndexDocs(input: {
   docs: MdmarkIndexDoc[];
   added: Set<string>;
   metadata: Map<string, FrontmatterMetadata>;
-} {
+} => {
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath(path),
       body,
     ]),
   );
   const metadata = new Map(
-    Object.entries(input.frontmatter ?? {}).map(([path, value]) => [
+    Object.entries(frontmatter ?? {}).map(([path, value]) => [
       normalizePath(path),
       readFrontmatterMetadata(value),
     ]),
   );
-  const docs = input.index.docs.map((doc) => {
+  const docs = index.docs.map((doc) => {
     const path = normalizePath(doc.path);
     const found = metadata.get(path) ?? {};
     const filled: MdmarkIndexDoc = { ...doc };
@@ -181,7 +188,7 @@ export function supplementIndexDocs(input: {
     added.add(path);
   }
   return { docs, added, metadata };
-}
+};
 
 /** 文書の本文を読み込んだ結果 */
 export type ParsedDocument = {
@@ -200,14 +207,18 @@ export type ParsedDocument = {
 let parser: MarkdownItParser | undefined;
 
 /** 文書の本文を、マーカー・機能・用語集の表を読み込んだトークンにする */
-export function parseDocument(options: {
+export const parseDocument = ({
+  defaults,
+  docId,
+  body,
+}: {
   /** 本文の Markdown */
   body: string;
   /** 文書の `id` */
   docId: string;
   /** 設定の `features` */
   defaults: Record<string, boolean>;
-}): ParsedDocument {
+}): ParsedDocument => {
   if (!parser) {
     parser = new MarkdownIt({ html: true });
     parser.core.ruler.push("mdmark_take_marks", takeMarks);
@@ -216,24 +227,24 @@ export function parseDocument(options: {
   }
   const env: RenderEnv = {
     libraries: {},
-    defaults: options.defaults,
+    defaults,
     featureOptions: [],
     markNotes: [],
     features: {},
     headings: [],
     nonce: "",
-    docId: options.docId,
+    docId,
     ownGlossary: [],
     glossaryLines: [],
   };
   // 本文の先頭のフロントマターは空白にして、リンク・別名・用語の照合に数えない
-  const tokens = parser.parse(splitFrontmatter(options.body).body, env);
-  const glossary = env.ownGlossary.map((entry, position) => ({
+  const tokens = parser.parse(splitFrontmatter(body).body, env);
+  const glossary = env.ownGlossary.map((...[entry, position]) => ({
     entry,
     line: env.glossaryLines?.[position] ?? 0,
   }));
   return { tokens, features: env.features, glossary };
-}
+};
 
 /** 文書の本文を読み込んだ結果と、索引の文書 */
 type ScannedDocument = {
@@ -242,42 +253,59 @@ type ScannedDocument = {
 };
 
 /** 本文のリンクが指す、索引のパスの集まり */
-export function linkedPaths(doc: MdmarkIndexDoc, tokens: Token[]): Set<string> {
+export const linkedPaths = ({
+  doc,
+  tokens,
+}: {
+  doc: MdmarkIndexDoc;
+  tokens: Token[];
+}): Set<string> => {
   const paths = new Set<string>();
   for (const token of tokens) {
     for (const child of token.children ?? []) {
       const href = child.type === "link_open" ? child.attrGet("href") : null;
       const path =
-        typeof href === "string" ? resolveLink(doc.path, href) : undefined;
+        typeof href === "string"
+          ? resolveLink({ fromPath: doc.path, href })
+          : undefined;
       if (path !== undefined) {
         paths.add(path);
       }
     }
   }
   return paths;
-}
+};
 
 /** 本文の中の、文書の別名に該当する単語の集まり（コード・リンク・見出し・用語集の表の中は除く） */
-function matchedAliases(tokens: Token[], aliases: string[]): Set<string> {
+const matchedAliases = ({
+  tokens,
+  aliases,
+}: {
+  tokens: Token[];
+  aliases: string[];
+}): Set<string> => {
   const matched = new Set<string>();
   if (aliases.length === 0) {
     return matched;
   }
-  forEachInline(tokens, (inline) => {
-    for (const position of matchableChildren(inline)) {
-      const content = inline.children?.[position]?.content ?? "";
-      for (const found of findWords(content, aliases)) {
-        matched.add(found.word);
+  forEachInline({
+    tokens,
+    callback: ({ inline }) => {
+      for (const position of matchableChildren(inline)) {
+        const content = inline.children?.[position]?.content ?? "";
+        for (const found of findWords({ text: content, words: aliases })) {
+          matched.add(found.word);
+        }
       }
-    }
+    },
   });
   return matched;
-}
+};
 
 /** 正規化した文書の別名から、その別名を持つ文書を参照する表 */
-function aliasOwnersOf(
+const aliasOwnersOf = (
   scanned: ScannedDocument[],
-): Map<string, MdmarkIndexDoc[]> {
+): Map<string, MdmarkIndexDoc[]> => {
   const aliasOwners = new Map<string, MdmarkIndexDoc[]>();
   for (const { doc } of scanned) {
     for (const alias of doc.aliases ?? []) {
@@ -286,7 +314,7 @@ function aliasOwnersOf(
     }
   }
   return aliasOwners;
-}
+};
 
 /** 文書を探す表: パス・`id`・別名から */
 type DocLookup = {
@@ -296,26 +324,36 @@ type DocLookup = {
 };
 
 /** 文書が参照する文書: `related` の相手・本文のリンクが指す文書・本文に出る別名を持つ文書 */
-function targetsOf(
-  source: ScannedDocument,
-  lookup: DocLookup,
-): Set<MdmarkIndexDoc> {
+const targetsOf = ({
+  source,
+  lookup,
+}: {
+  source: ScannedDocument;
+  lookup: DocLookup;
+}): Set<MdmarkIndexDoc> => {
   const { byPath, byId, aliasOwners } = lookup;
   const tokens = source.parsed?.tokens ?? [];
   const found = [
     ...(source.doc.related ?? []).map((item) => byId.get(readRelated(item).to)),
-    ...[...linkedPaths(source.doc, tokens)].map((path) => byPath.get(path)),
-    ...[...matchedAliases(tokens, [...aliasOwners.keys()])].flatMap(
-      (word) => aliasOwners.get(word) ?? [],
+    ...[...linkedPaths({ doc: source.doc, tokens })].map((path) =>
+      byPath.get(path),
     ),
+    ...[
+      ...matchedAliases({ tokens, aliases: [...aliasOwners.keys()] }),
+    ].flatMap((word) => aliasOwners.get(word) ?? []),
   ];
   return new Set(
     found.filter((target): target is MdmarkIndexDoc => target !== undefined),
   );
-}
+};
 
 /** 索引と全ての文書の本文から、文書ごとの被参照と、各文書の用語集の表から入れた用語を返却する */
-export function collectReferences(input: {
+export const collectReferences = ({
+  index: indexArg,
+  documents,
+  frontmatter,
+  config,
+}: {
   /** 索引 */
   index: MdmarkIndex;
   /** 文書のパスから本文を参照する表 */
@@ -324,17 +362,17 @@ export function collectReferences(input: {
   config?: MdmarkConfig;
   /** 文書のパスから、解析したフロントマターの値を参照する表 */
   frontmatter?: Record<string, unknown> | undefined;
-}): MdmarkReferences {
-  const normalized = normalizeIndex(input.index).index;
+}): MdmarkReferences => {
+  const normalized = normalizeIndex(indexArg).index;
   const { docs } = supplementIndexDocs({
     index: normalized,
-    documents: input.documents,
-    frontmatter: input.frontmatter,
+    documents,
+    frontmatter,
   });
   const index: MdmarkIndex = { ...normalized, docs };
-  const defaults = resolveConfig({ config: input.config }).features;
+  const defaults = resolveConfig({ config }).features;
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath(path),
       body,
     ]),
@@ -350,8 +388,13 @@ export function collectReferences(input: {
     };
   });
   /** 文書の機能がオンか。本文が無い文書は設定のまま */
-  const featureOn = (item: ScannedDocument, name: string): boolean =>
-    (item.parsed?.features ?? defaults)[name] !== false;
+  const featureOn = ({
+    item,
+    name,
+  }: {
+    item: ScannedDocument;
+    name: string;
+  }): boolean => (item.parsed?.features ?? defaults)[name] !== false;
   const lookup: DocLookup = {
     byPath: new Map(index.docs.map((doc) => [normalizePath(doc.path), doc])),
     byId: new Map(index.docs.map((doc) => [doc.id, doc])),
@@ -360,14 +403,19 @@ export function collectReferences(input: {
   /** 被参照を出す文書か（描く文書の被参照の機能がオン） */
   const receives = (target: MdmarkIndexDoc): boolean => {
     const targetItem = scanned.find((item) => item.doc === target);
-    return targetItem !== undefined && featureOn(targetItem, "backlinks");
+    return (
+      targetItem !== undefined &&
+      featureOn({ item: targetItem, name: "backlinks" })
+    );
   };
 
   const referenced = new Map<string, Set<string>>(
     index.docs.map((doc) => [doc.id, new Set()]),
   );
-  for (const source of scanned.filter((item) => featureOn(item, "backlinks"))) {
-    for (const target of targetsOf(source, lookup)) {
+  for (const source of scanned.filter((item) =>
+    featureOn({ item, name: "backlinks" }),
+  )) {
+    for (const target of targetsOf({ source, lookup })) {
       if (target !== source.doc && receives(target)) {
         referenced.get(target.id)?.add(source.doc.id);
       }
@@ -381,4 +429,4 @@ export function collectReferences(input: {
     (item.parsed?.glossary ?? []).map((row) => row.entry),
   );
   return { backlinks, glossary, docs };
-}
+};

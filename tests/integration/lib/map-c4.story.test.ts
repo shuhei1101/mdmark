@@ -16,12 +16,18 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
-  return holder.openStory(`parts-mapc4--${id}`, viewport);
-}
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-mapc4--${id}`, viewport });
+};
 
 /** ノードと線の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire])",
@@ -35,10 +41,10 @@ function dimsOf(page: Page) {
         dim: element.classList.contains("map-dim"),
       })),
     );
-}
+};
 
 /** 表示しているノードのうち、どの 2 つも重ならないことを確かめる */
-async function expectNoOverlap(page: Page): Promise<void> {
+const expectNoOverlap = async (page: Page): Promise<void> => {
   const boxes = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
     .evaluateAll((elements) =>
@@ -55,11 +61,11 @@ async function expectNoOverlap(page: Page): Promise<void> {
     );
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
-}
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
+};
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
-async function expectNarrow(page: Page): Promise<void> {
+const expectNarrow = async (page: Page): Promise<void> => {
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
     .evaluate((element) => ({
@@ -68,12 +74,12 @@ async function expectNarrow(page: Page): Promise<void> {
     }));
   expect(viewport.scroll).toBeGreaterThan(viewport.client);
   await expect(pageOverflows(page)).resolves.toBe(false);
-}
+};
 
 // 要素の種類の行・説明・外部の要素の灰色の面・破線の境界を描き、ノードが重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   await expectNoOverlap(page);
   await expect(
@@ -103,7 +109,7 @@ test("test_default", async () => {
 // コンテナ図は、種類の行に技術を出し、Container_Boundary を「{名前}［Container］」の破線の枠にする（Container）
 test("test_container", async () => {
   // 準備・実行
-  const page = await openStory("container");
+  const page = await openStory({ id: "container" });
   // 検証
   await expectNoOverlap(page);
   await expect(
@@ -124,7 +130,7 @@ test("test_container", async () => {
 // コンポーネント図は、種類の行を [Component: {技術}] にする（Component）
 test("test_component", async () => {
   // 準備・実行
-  const page = await openStory("component");
+  const page = await openStory({ id: "component" });
   // 検証
   await expectNoOverlap(page);
   await expect(
@@ -138,7 +144,7 @@ test("test_component", async () => {
 // 動的図は、関係のラベルの前に記載の順の番号を出し、RelIndex の第 1 引数を番号にしない（Dynamic）
 test("test_dynamic", async () => {
   // 準備・実行
-  const page = await openStory("dynamic");
+  const page = await openStory({ id: "dynamic" });
   // 検証
   const labels = await page
     .locator(".mdmark-diagram-label[data-wire]")
@@ -157,7 +163,7 @@ test("test_dynamic", async () => {
 // 配置図は、配置先のノードを「{名前}［{種類}］」の実線の枠にして入れ子にし、Node_L を Node_R の左に置く（Deployment）
 test("test_deployment", async () => {
   // 準備・実行
-  const page = await openStory("deployment");
+  const page = await openStory({ id: "deployment" });
   // 検証
   await expectNoOverlap(page);
   const cloud = page.locator('.map-group[data-group="cloud"]');
@@ -183,13 +189,13 @@ test("test_deployment", async () => {
 // 配置先のノード「東京のリージョン」を閉じると、名前の行の下に「要素 2 件」の行を持つ 1 つのノードになる（DeploymentCollapsed）
 test("test_deployment_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("deployment-collapsed");
+  const page = await openStory({ id: "deployment-collapsed" });
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="region"]',
-    "要素 2 件",
-  );
+    selector: '.map-closed-group[data-group="region"]',
+    text: "要素 2 件",
+  });
   await expect(
     page.locator('.map-group[data-group="cloud"]').count(),
   ).resolves.toBe(1);
@@ -198,14 +204,14 @@ test("test_deployment_collapsed", async () => {
 // 境界「通販」を閉じると、名前の行の下に「要素 3 件」の行を持つ 1 つのノードになり、タイトルが収まる（BoundaryCollapsed）
 test("test_boundary_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("boundary-collapsed");
+  const page = await openStory({ id: "boundary-collapsed" });
   // 検証
   const closed = page.locator('.map-closed-group[data-group="shop"]');
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="shop"]',
-    "要素 3 件",
-  );
+    selector: '.map-closed-group[data-group="shop"]',
+    text: "要素 3 件",
+  });
   const size = await closed.evaluate((element) => ({
     scroll: element.scrollWidth,
     client: element.clientWidth,
@@ -216,7 +222,7 @@ test("test_boundary_collapsed", async () => {
 // 境界「通販」の中へ入ると、外の要素が薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openStory("entered");
+  const page = await openStory({ id: "entered" });
   // 検証
   const shown = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -231,7 +237,7 @@ test("test_entered", async () => {
 // 「注文のシステム」と「在庫のシステム」を選ぶと、Rel_R の線と両端のほかが薄い（ElementSelected）
 test("test_element_selected", async () => {
   // 準備・実行
-  const page = await openStory("element-selected");
+  const page = await openStory({ id: "element-selected" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["store", "stock", "r3"])
@@ -243,7 +249,10 @@ test("test_element_selected", async () => {
 // 幅 390px の置き場所（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   await expectNarrow(page);
 });
@@ -251,7 +260,7 @@ test("test_narrow", async () => {
 // 要素はフォーカスを受け、外部の要素は種類の行の External でも伝える（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const hit = page.locator(
     '.mdmark-diagram-node[data-node="store"] > .mdmark-diagram-node-hit',
@@ -264,7 +273,7 @@ test("test_accessibility", async () => {
 });
 
 /** データの印を流す線と、両方へ流すか */
-function packetsOf(page: Page) {
+const packetsOf = (page: Page) => {
   return page.locator(".map-packet").evaluateAll((elements) =>
     elements.map((element) => ({
       wire: element.getAttribute("data-wire") ?? "",
@@ -273,12 +282,12 @@ function packetsOf(page: Page) {
         "1;0",
     })),
   );
-}
+};
 
 // C4Dynamic の 2 本目の関係の再生（DynamicPlaying）
 test("test_dynamic_playing", async () => {
   // 準備・実行
-  const page = await openStory("dynamic-playing");
+  const page = await openStory({ id: "dynamic-playing" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["web", "api", "r2"])
@@ -294,7 +303,7 @@ test("test_dynamic_playing", async () => {
 // C4Dynamic の閉じた境界の中の要素への関係の再生（DynamicPlayingBoundary）
 test("test_dynamic_playing_boundary", async () => {
   // 準備・実行
-  const page = await openStory("dynamic-playing-boundary");
+  const page = await openStory({ id: "dynamic-playing-boundary" });
   // 検証
   const store = page.locator('.map-closed-group[data-group="store"]');
   await expect(
@@ -313,7 +322,7 @@ test("test_dynamic_playing_boundary", async () => {
 // C4Dynamic の両向きの関係の再生（DynamicPlayingBiRel）
 test("test_dynamic_playing_bi_rel", async () => {
   // 準備・実行
-  const page = await openStory("dynamic-playing-bi-rel");
+  const page = await openStory({ id: "dynamic-playing-bi-rel" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["web", "customer", "r5"])

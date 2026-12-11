@@ -10,13 +10,23 @@ const KEY_STEPS: Record<string, number> = {
 };
 
 /** 文書の中の同じ順の同じ題名の図だけが同じ高さを読み込む、文書の状態の記録の鍵 */
-export const diagramHeightKey = (options: {
+export const diagramHeightKey = ({
+  index,
+  title,
+}: {
   index: number;
   title: string;
-}): string => `${options.index}:${options.title}`;
+}): string => `${index}:${title}`;
 
 /** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する */
-export const attachDiagramResize = (options: {
+export const attachDiagramResize = ({
+  viewport,
+  handle,
+  key,
+  heights,
+  fit: fitHeight,
+  onResize,
+}: {
   /** 表示する枠 */
   viewport: HTMLElement;
   /** リサイズハンドル */
@@ -30,7 +40,6 @@ export const attachDiagramResize = (options: {
   /** 高さを変えたときに、変えた高さで呼ぶ */
   onResize: (height: number) => void;
 }): { restored: number | null; detach: () => void } => {
-  const { viewport, handle, key, heights, fit: fitHeight, onResize } = options;
   const controller = new AbortController();
   const { signal } = controller;
 

@@ -1,5 +1,5 @@
 /** `location.hash` の最後の `#` の後ろを戻した文字を返却する。戻せないときはそのまま、`#` が無ければ空文字 */
-export function rowIdFromHash(hash: string): string {
+export const rowIdFromHash = (hash: string): string => {
   const position = hash.lastIndexOf("#");
   if (position < 0) {
     return "";
@@ -10,4 +10,4 @@ export function rowIdFromHash(hash: string): string {
   } catch {
     return raw;
   }
-}
+};

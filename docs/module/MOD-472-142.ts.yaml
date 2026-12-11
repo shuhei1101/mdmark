@@ -13,11 +13,15 @@ functions:
     summary: 並び順・閉じたブロック・中だけを描くブロックから、表示する参加者と行（メッセージ・閉じたブロック・区切り・ノート・空き）を返却する
     scope: public
     args:
-      - name: sequence
+      - name: params
+        type: '{ sequence: Sequence; view: { order: string[]; collapsed: number[]; entered: number | undefined } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.sequence
         type: Sequence
         required: true
         description: 読み取ったシーケンス図
-      - name: view
+      - name: params.view
         type: '{ order: string[]; collapsed: number[]; entered: number | undefined }'
         required: true
         description: 見せ方

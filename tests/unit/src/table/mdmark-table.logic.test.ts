@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 表のカスタム要素の指定の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLogic = () => import("../../../../src/table/mdmark-table.logic.ts");
@@ -108,12 +109,12 @@ test("test_check_table_spec_when_value_invalid", async () => {
   const withObject = rows();
   withObject[0] = {
     key: "R1",
-    values: { ...withObject[0].values, owner: {} as unknown as string },
+    values: { ...withObject[0].values, owner: unchecked<string>({}) },
   };
   const withNaN = rows();
   withNaN[0] = {
     key: "R1",
-    values: { ...withNaN[0].values, owner: Number.NaN as unknown as string },
+    values: { ...withNaN[0].values, owner: unchecked<string>(Number.NaN) },
   };
   // 実行
   const objectIssue = checkTableSpec({
@@ -136,7 +137,7 @@ test("test_check_table_spec_when_first_column_hidden", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const hidden = columns();
-  hidden[0] = { ...hidden[0], hidden: true } as (typeof hidden)[0];
+  hidden[0] = unchecked<(typeof hidden)[0]>({ ...hidden[0], hidden: true });
   // 実行
   const issue = checkTableSpec({
     columns: hidden,
@@ -303,11 +304,11 @@ test("test_check_table_spec_when_row_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const editable = rowOptionsSpec();
-  (editable.rows[1] as Record<string, unknown>).editable = "no";
+  unchecked<Record<string, unknown>>(editable.rows[1]).editable = "no";
   const numbers = rowOptionsSpec();
-  (numbers.rows[0].values as Record<string, unknown>).tags = [1, 2];
+  unchecked<Record<string, unknown>>(numbers.rows[0].values).tags = [1, 2];
   const validate = rowOptionsSpec();
-  (validate.features.add as Record<string, unknown>).validateKey = "T-";
+  unchecked<Record<string, unknown>>(validate.features.add).validateKey = "T-";
   // 実行
   const paths = [editable, numbers, validate].map(
     (spec) => checkTableSpec(spec)?.path,
@@ -334,7 +335,7 @@ test("test_to_table_options_when_row_options", async () => {
         editable: true,
       },
     ],
-    rows: [
+    rows: unchecked<MdmarkTableRow[]>([
       { key: "R1", values: { title: "a", tags: ["設計"] } },
       { key: "R2", values: { title: "b", tags: [] }, editable: false },
       { key: "R3", values: { title: "c" }, className: "is-withdrawn" },
@@ -343,7 +344,7 @@ test("test_to_table_options_when_row_options", async () => {
         values: { title: "d" },
         cellClassNames: { owner: "is-dirty", gone: "x" },
       },
-    ] as MdmarkTableRow[],
+    ]),
     features: undefined,
   };
   // 実行
@@ -467,7 +468,7 @@ const keyedRows = () =>
   }));
 
 /** T- で始まらないキーを誤りにする検査 */
-const validateKey = (key: string): string | null =>
+const validateKey = ({ key }: { key: string }): string | null =>
   key.startsWith("T-") ? null : "T- で始めてください。";
 
 // 誤りが無ければ null（正常系）
@@ -545,17 +546,41 @@ test("test_check_table_spec_when_column_display_options", async () => {
 test("test_check_table_spec_when_column_display_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
-  const withColumn = (index: number, extra: Record<string, unknown>) =>
-    columns().map((column, position) =>
+  const withColumn = ({
+    index,
+    extra,
+  }: {
+    index: number;
+    extra: Record<string, unknown>;
+  }) =>
+    columns().map((...[column, position]) =>
       position === index ? { ...column, ...extra } : column,
     );
   const cases: Array<[Record<string, unknown>[], string]> = [
-    [withColumn(1, { hideMaxWidth: 0 }), "columns[1].hideMaxWidth"],
-    [withColumn(1, { hideMaxWidth: 1.5 }), "columns[1].hideMaxWidth"],
-    [withColumn(1, { hideMaxWidth: "767" }), "columns[1].hideMaxWidth"],
-    [withColumn(0, { hideMaxWidth: 767 }), "columns[0].hideMaxWidth"],
-    [withColumn(1, { sortable: "no" }), "columns[1].sortable"],
-    [withColumn(1, { verticalAlign: "bottom" }), "columns[1].verticalAlign"],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: 0 } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: 1.5 } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: "767" } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 0, extra: { hideMaxWidth: 767 } }),
+      "columns[0].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { sortable: "no" } }),
+      "columns[1].sortable",
+    ],
+    [
+      withColumn({ index: 1, extra: { verticalAlign: "bottom" } }),
+      "columns[1].verticalAlign",
+    ],
   ];
   for (const [specColumns, path] of cases) {
     // 実行
@@ -574,13 +599,13 @@ test("test_to_table_options_when_column_display_options", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const specColumns = [
+  const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
     { ...title, verticalAlign: "top" },
     { ...state, hideMaxWidth: 767, verticalAlign: "top" },
     { ...owner, hideMaxWidth: 767, verticalAlign: "middle" },
     updated,
     { key: "actions", title: "操作", sortable: false },
-  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
+  ];
   // 実行
   const options = toTableOptions({
     spec: {
@@ -610,7 +635,7 @@ test("test_to_table_options_when_column_display_options", async () => {
 test("test_check_table_spec_when_add_input_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
-  const specColumns = columns().map((column, position) =>
+  const specColumns = columns().map((...[column, position]) =>
     position === 1 ? { ...column, addInput: "no" } : column,
   );
   // 実行
@@ -639,12 +664,14 @@ test("test_check_table_spec_when_edit_caret", async () => {
     duplicateKeyMessage: "{key} はすでにあります",
   };
   // 実行
-  const valid = checkTableSpec({
-    columns: caretColumns("select"),
-    rows: rows(),
-    features: { add: messages },
-    editCaret: "pointer",
-  } as Spec);
+  const valid = checkTableSpec(
+    unchecked<Spec>({
+      columns: caretColumns("select"),
+      rows: rows(),
+      features: { add: messages },
+      editCaret: "pointer",
+    }),
+  );
   const paths = [
     {
       columns: columns(),
@@ -658,7 +685,7 @@ test("test_check_table_spec_when_edit_caret", async () => {
       rows: rows(),
       features: { add: { ...messages, duplicateKeyMessage: "" } },
     },
-  ].map((spec) => checkTableSpec(spec as Spec)?.path);
+  ].map((spec) => checkTableSpec(unchecked<Spec>(spec))?.path);
   // 検証
   expect(valid).toBeUndefined();
   expect(paths).toEqual([
@@ -679,13 +706,15 @@ test("test_check_new_row_key_when_messages_given", async () => {
   ];
   // 実行
   const messages = ["", "T-3", "$&"].map((key) =>
-    checkNewRowKey({
-      key,
-      values: {},
-      rows: existing,
-      emptyKeyMessage: "ID を入力してください",
-      duplicateKeyMessage: "{key} はすでにあります（{key}）",
-    } as Options),
+    checkNewRowKey(
+      unchecked<Options>({
+        key,
+        values: {},
+        rows: existing,
+        emptyKeyMessage: "ID を入力してください",
+        duplicateKeyMessage: "{key} はすでにあります（{key}）",
+      }),
+    ),
   );
   // 検証
   expect(messages).toEqual([
@@ -729,16 +758,16 @@ test("test_to_table_options_when_filter_options", async () => {
         key: "tags",
         title: "タグ",
         filter: { options: ["表"] },
-        render: (value: unknown) => String(value),
+        render: ({ value }: { value: unknown }) => String(value),
       },
     ],
-    rows: [
+    rows: unchecked<MdmarkTableRow[]>([
       {
         key: "R1",
         values: { state: "未着手", memo: "x", tags: ["設計", "表"] },
       },
       { key: "R2", values: { state: "完了", memo: "y", tags: null } },
-    ] as MdmarkTableRow[],
+    ]),
     features: undefined,
   };
   // 実行
@@ -757,7 +786,7 @@ test("test_check_table_spec_when_sort_order", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const withSortOrder = (sortOrder: unknown) =>
-    columns().map((column, position) =>
+    columns().map((...[column, position]) =>
       position === 1 ? { ...column, sortOrder } : column,
     );
   const values: unknown[] = [
@@ -788,12 +817,12 @@ test("test_to_table_options_when_sort_order", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const specColumns = [
+  const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
     title,
     { ...state, sortOrder: { 未着手: 1, 完了: 4 } },
     owner,
     updated,
-  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
+  ];
   // 実行
   const options = toTableOptions({
     spec: {
@@ -819,11 +848,11 @@ test("test_to_table_options_when_state_pinned", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const spec = {
+  const spec: Parameters<typeof toTableOptions>[0]["spec"] = {
     columns: [{ ...title, pinned: true }, state, owner, updated],
     rows: rows(),
     features: undefined,
-  } as Parameters<typeof toTableOptions>[0]["spec"];
+  };
   // 実行
   const owned = toTableOptions({ spec, pinned: ["owner"] });
   const none = toTableOptions({ spec, pinned: [] });

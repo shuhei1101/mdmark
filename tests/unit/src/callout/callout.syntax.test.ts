@@ -8,21 +8,26 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadCallouts = () => import("../../../../src/callout/callout.syntax.ts");
 
 /** Markdown を解析した状態と、引用の開きのトークンの位置 */
-function quoteStates(markdown: string): { state: StateCore; opens: number[] } {
+const quoteStates = (
+  markdown: string,
+): { state: StateCore; opens: number[] } => {
   let captured: StateCore | undefined;
-  parseWithRules(markdown, [
-    (state) => {
-      captured = state;
-    },
-  ]);
+  parseWithRules({
+    markdown,
+    rules: [
+      (state) => {
+        captured = state;
+      },
+    ],
+  });
   if (captured === undefined) {
     throw new Error("状態を取れない");
   }
-  const opens = captured.tokens.flatMap((token, index) =>
+  const opens = captured.tokens.flatMap((...[token, index]) =>
     token.type === "blockquote_open" ? [index] : [],
   );
   return { state: captured, opens };
-}
+};
 
 // 5 種を種類ごとの枠にする（正常系）
 test("test_build_callouts", () => {
@@ -38,7 +43,7 @@ test("test_build_callouts", () => {
     .map(([kind]) => `> [!${kind}]\n> ${kind} の本文\n`)
     .join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   for (const [, lower, title] of kinds) {
     expect(html).toContain(`markdown-alert-${lower}`);
@@ -52,7 +57,7 @@ test("test_build_callouts_when_collapsed_or_unknown", () => {
   // 準備
   const markdown = "> [!WARNING]-\n> 折り畳み\n\n> [!FAQ]\n> 知らない種類\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="markdown-alert markdown-alert-warning">',
@@ -79,7 +84,7 @@ test("test_build_callouts_when_titled_and_nested", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p>',
@@ -87,10 +92,10 @@ test("test_build_callouts_when_titled_and_nested", () => {
   expect(html).toContain(
     '<details class="markdown-alert markdown-alert-note" open>',
   );
-  expect(innerHtml(html, "markdown-alert-note")).toMatch(
+  expect(innerHtml({ html, needle: "markdown-alert-note" })).toMatch(
     /<summary[^>]*>.*詳細.*<\/summary>/,
   );
-  const warning = innerHtml(html, "markdown-alert-warning");
+  const warning = innerHtml({ html, needle: "markdown-alert-warning" });
   expect(warning).toContain("警告の本文");
   expect(warning).toContain("markdown-alert-tip");
   expect(warning).toContain("中のヒントの本文");

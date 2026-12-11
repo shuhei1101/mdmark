@@ -9,7 +9,7 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadTabs = () => import("../../../../src/tabs/tabs.syntax.ts");
 
 /** マーカーの開きを `open` にして `### macOS`・`### Windows` を囲んだ Markdown */
-function tabsMarkdown(open: string): string {
+const tabsMarkdown = (open: string): string => {
   return [
     open,
     "",
@@ -24,7 +24,7 @@ function tabsMarkdown(open: string): string {
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 // 見出しごとの中身に区切る（正常系）
 test("test_build_tabs", () => {
@@ -44,12 +44,12 @@ test("test_build_tabs", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<div class="mdmark-tabs">');
   expect(html).toContain('<p class="mdmark-tab-title">macOS</p>');
   expect(html).toContain('<p class="mdmark-tab-title">Windows</p>');
-  expect(matches(html, /mdmark-tab-title/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /mdmark-tab-title/g })).toHaveLength(2);
   expect(html).toContain("macOS の手順");
   expect(html).toContain("Windows の手順");
   expect(html).not.toContain("<h3");
@@ -60,7 +60,7 @@ test("test_build_tabs_when_no_heading", () => {
   // 準備
   const markdown = "<!-- tabs -->\n\n段落だけ\n\n<!-- /tabs -->\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("mdmark-syntax-warning");
   expect(html).toContain("<p>段落だけ</p>");
@@ -72,10 +72,10 @@ test("test_build_tabs_when_group", () => {
   // 準備
   const markdown = tabsMarkdown('<!-- tabs: {"group": "os"} -->');
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<div class="mdmark-tabs" data-group="os">');
-  expect(matches(html, /mdmark-tab-title/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /mdmark-tab-title/g })).toHaveLength(2);
   expect(html).not.toContain("mdmark-syntax-warning");
 });
 
@@ -84,9 +84,11 @@ test("test_build_tabs_when_unreadable_options", () => {
   // 準備
   const markdown = tabsMarkdown('<!-- tabs: {"group": "", "grop": "os"} -->');
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   expect(html).toContain("group");
   const unknown = warnings
     .filter((warning) => warning.kind === "unknown_mark_arg")
@@ -98,7 +100,7 @@ test("test_build_tabs_when_unreadable_options", () => {
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf("mdmark-tabs"),
   );
-  expect(matches(html, /mdmark-tab-title/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /mdmark-tab-title/g })).toHaveLength(2);
 });
 
 // group を読み込む（正常系）
@@ -106,7 +108,9 @@ test("test_read_tabs_options", async () => {
   // 準備
   const { readTabsOptions } = await loadTabs();
   // 実行
-  const options = readTabsOptions(jsonMark("tabs", { group: "os" }));
+  const options = readTabsOptions(
+    jsonMark({ name: "tabs", options: { group: "os" } }),
+  );
   // 検証
   expect(options.group).toBe("os");
   expect(options.collapse).toBe("none");
@@ -117,7 +121,7 @@ test("test_read_tabs_options_when_none", async () => {
   // 準備
   const { readTabsOptions } = await loadTabs();
   // 実行
-  const options = readTabsOptions(jsonMark("tabs"));
+  const options = readTabsOptions(jsonMark({ name: "tabs" }));
   // 検証
   expect(options.group).toBeUndefined();
   expect(options.collapse).toBe("none");
@@ -141,7 +145,7 @@ test("test_build_tabs_when_collapsed", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary><div class="mdmark-tabs"',
@@ -155,9 +159,12 @@ test("test_read_tabs_options_when_collapse", async () => {
   const { readTabsOptions } = await loadTabs();
   // 実行
   const options = readTabsOptions(
-    jsonMark("tabs", {
-      group: "os",
-      collapse: { open: true, title: "入れ方" },
+    jsonMark({
+      name: "tabs",
+      options: {
+        group: "os",
+        collapse: { open: true, title: "入れ方" },
+      },
     }),
   );
   // 検証
@@ -174,8 +181,10 @@ test("test_read_tabs_options_when_wrap", async () => {
   // 準備
   const { readTabsOptions } = await loadTabs();
   // 実行
-  const wrapped = readTabsOptions(jsonMark("tabs", { wrap: true }));
-  const none = readTabsOptions(jsonMark("tabs"));
+  const wrapped = readTabsOptions(
+    jsonMark({ name: "tabs", options: { wrap: true } }),
+  );
+  const none = readTabsOptions(jsonMark({ name: "tabs" }));
   // 検証
   expect(wrapped.wrap).toBe(true);
   expect(none.wrap).toBe(false);
@@ -189,24 +198,26 @@ test("test_build_tabs_when_wrap", () => {
     tabsMarkdown('<!-- tabs: {"wrap": "yes"} -->'),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const tabs = findTags(html, 'class="mdmark-tabs"');
+  const tabs = findTags({ html, needle: 'class="mdmark-tabs"' });
   expect(tabs).toHaveLength(2);
   expect(tabs[0]).toMatch(/\sdata-wrap\b/);
   expect(tabs[1]).not.toMatch(/\sdata-wrap\b/);
-  expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   const warningAt = html.indexOf("mdmark-syntax-warning");
   expect(warningAt).toBeGreaterThan(html.indexOf(tabs[0] ?? ""));
   expect(warningAt).toBeLessThan(html.lastIndexOf(tabs[1] ?? ""));
   expect(html.slice(warningAt, html.lastIndexOf(tabs[1] ?? ""))).toContain(
     "wrap",
   );
-  expect(matches(html, /mdmark-tab-title/g)).toHaveLength(4);
+  expect(matches({ text: html, pattern: /mdmark-tab-title/g })).toHaveLength(4);
 });
 
 /** 外側のタブで `### macOS`・`### **Windows**` を囲み、`macOS` の中に `#### zsh`・`#### bash` の内側のタブを配置した Markdown（`innerClose` が偽なら内側の閉じを記載しない） */
-function nestedTabsMarkdown(innerClose: boolean): string {
+const nestedTabsMarkdown = (innerClose: boolean): string => {
   return [
     "<!-- tabs -->",
     "",
@@ -230,26 +241,30 @@ function nestedTabsMarkdown(innerClose: boolean): string {
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 /** Markdown の中のタブのマーカーのトークンの位置 */
-function tabsMarkIndexes(markdown: string): number[] {
-  const tokens = parseWithRules(markdown, []);
-  return tokens.flatMap((token, index) =>
+const tabsMarkIndexes = (markdown: string): number[] => {
+  const tokens = parseWithRules({ markdown, rules: [] });
+  return tokens.flatMap((...[token, index]) =>
     markOf(token)?.name === "tabs" ? [index] : [],
   );
-}
+};
 
 // 入れ子のタブを外側の中身の中のタブにする（正常系）
 test("test_build_tabs_when_nested", () => {
   // 準備
   const markdown = nestedTabsMarkdown(true);
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /class="mdmark-tabs"/g)).toHaveLength(2);
-  expect(matches(html, /class="mdmark-tab-panel"/g)).toHaveLength(4);
-  const macos = innerHtml(html, "mdmark-tab-panel");
+  expect(matches({ text: html, pattern: /class="mdmark-tabs"/g })).toHaveLength(
+    2,
+  );
+  expect(
+    matches({ text: html, pattern: /class="mdmark-tab-panel"/g }),
+  ).toHaveLength(4);
+  const macos = innerHtml({ html, needle: "mdmark-tab-panel" });
   expect(macos).toContain('<p class="mdmark-tab-title">macOS</p>');
   expect(macos).toContain('class="mdmark-tabs"');
   expect(macos).toContain('<p class="mdmark-tab-title">zsh</p>');
@@ -278,7 +293,7 @@ test("test_build_tabs_when_strong_title", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<p class="mdmark-tab-title"><strong>Windows</strong></p>',
@@ -291,22 +306,24 @@ test("test_build_tabs_when_nested_unclosed", () => {
   // 準備
   const markdown = nestedTabsMarkdown(false);
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(1);
+  expect(
+    findTags({ html, needle: 'class="mdmark-syntax-warning"' }),
+  ).toHaveLength(1);
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf("<h3"),
   );
   expect(html).not.toContain("mdmark-tabs");
   for (const title of ["macOS", "Windows"]) {
-    expect(matches(html, new RegExp(`<h3[^>]*>.*${title}`, "g"))).toHaveLength(
-      1,
-    );
+    expect(
+      matches({ text: html, pattern: new RegExp(`<h3[^>]*>.*${title}`, "g") }),
+    ).toHaveLength(1);
   }
   for (const title of ["zsh", "bash"]) {
-    expect(matches(html, new RegExp(`<h4[^>]*>.*${title}`, "g"))).toHaveLength(
-      1,
-    );
+    expect(
+      matches({ text: html, pattern: new RegExp(`<h4[^>]*>.*${title}`, "g") }),
+    ).toHaveLength(1);
   }
   for (const text of ["zsh の手順", "bash の手順", "Windows の手順"]) {
     expect(html).toContain(text);
@@ -318,10 +335,10 @@ test("test_find_tabs_close", async () => {
   // 準備
   const { findTabsClose } = await loadTabs();
   const markdown = nestedTabsMarkdown(true);
-  const tokens = parseWithRules(markdown, []);
+  const tokens = parseWithRules({ markdown, rules: [] });
   const marks = tabsMarkIndexes(markdown);
   // 実行
-  const found = findTabsClose(tokens, marks[0] ?? -1);
+  const found = findTabsClose({ tokens, openIndex: marks[0] ?? -1 });
   // 検証
   expect(marks).toHaveLength(4);
   expect(found).toEqual({ close: marks[3], nested: true });
@@ -332,10 +349,10 @@ test("test_find_tabs_close_when_unclosed", async () => {
   // 準備
   const { findTabsClose } = await loadTabs();
   const markdown = nestedTabsMarkdown(false);
-  const tokens = parseWithRules(markdown, []);
+  const tokens = parseWithRules({ markdown, rules: [] });
   const marks = tabsMarkIndexes(markdown);
   // 実行
-  const found = findTabsClose(tokens, marks[0] ?? -1);
+  const found = findTabsClose({ tokens, openIndex: marks[0] ?? -1 });
   // 検証
   expect(marks).toHaveLength(3);
   expect(found).toEqual({ close: -1, nested: true });

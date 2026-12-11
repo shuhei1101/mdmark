@@ -17,19 +17,21 @@ export type TreeRowPlan = {
 };
 
 /** `aliases[].metadata.type` の構造のパスを `.` で分け、名前の並びと根からの親の全体のパスの並びを返却する */
-export function splitKeyPath(path: string): {
+export const splitKeyPath = (
+  path: string,
+): {
   names: string[];
   parents: string[];
-} {
+} => {
   const names = path.split(".").filter((name) => name !== "");
   const parents = names
     .slice(0, -1)
-    .map((_, index) => names.slice(0, index + 1).join("."));
+    .map((...[_, index]) => names.slice(0, index + 1).join("."));
   return { names, parents };
-}
+};
 
 /** 空でないキーのパスごとの、最初に記載した行の位置 */
-function firstPositions(keys: string[]): Map<string, number> {
+const firstPositions = (keys: string[]): Map<string, number> => {
   const positions = new Map<string, number>();
   for (const [index, key] of keys.entries()) {
     const path = key.trim();
@@ -38,14 +40,20 @@ function firstPositions(keys: string[]): Map<string, number> {
     }
   }
   return positions;
-}
+};
 
 /** 表の行のキーの並びから、表に無い親を子の最初の行の前に補った行の並びを返却する */
-export function planTreeRows(keys: string[]): TreeRowPlan[] {
+export const planTreeRows = (keys: string[]): TreeRowPlan[] => {
   const positions = firstPositions(keys);
   const rows: TreeRowPlan[] = [];
   const placed = new Set<string>();
-  const place = (path: string, source: number | undefined): void => {
+  const place = ({
+    path,
+    source,
+  }: {
+    path: string;
+    source: number | undefined;
+  }): void => {
     const { names, parents } = splitKeyPath(path);
     rows.push({
       path,
@@ -62,7 +70,7 @@ export function planTreeRows(keys: string[]): TreeRowPlan[] {
     const path = key.trim();
     if (path === "") {
       // 空のキーの行は深さ 0 の行としてそのまま残す
-      place("", index);
+      place({ path: "", source: index });
       continue;
     }
     if (placed.has(path)) {
@@ -71,17 +79,17 @@ export function planTreeRows(keys: string[]): TreeRowPlan[] {
     for (const parent of splitKeyPath(path).parents) {
       if (!placed.has(parent)) {
         // 後ろに記載した親の行は、その子の前の場所で親にする
-        place(parent, positions.get(parent));
+        place({ path: parent, source: positions.get(parent) });
       }
     }
-    place(path, index);
+    place({ path, source: index });
   }
   const parents = new Set(rows.map((row) => row.parent));
   for (const row of rows) {
     row.hasChildren = row.path !== "" && parents.has(row.path);
   }
   return rows;
-}
+};
 
 /** YAML のキーの行の頭（キーと `:`）に合う構造 */
 const YAML_KEY =
@@ -91,12 +99,12 @@ const YAML_KEY =
 const BLOCK_SCALAR = /^[|>][+-]?\d*\s*(?:#.*)?$/;
 
 /** 行の先頭の空白の数 */
-function indentOf(line: string): number {
+const indentOf = (line: string): number => {
   return line.length - line.trimStart().length;
-}
+};
 
 /** キーの文字の引用符を削除する */
-function unquote(key: string): string {
+const unquote = (key: string): string => {
   if (
     (key.startsWith('"') && key.endsWith('"')) ||
     (key.startsWith("'") && key.endsWith("'"))
@@ -104,35 +112,44 @@ function unquote(key: string): string {
     return key.slice(1, -1);
   }
   return key.trim();
-}
+};
 
 /** コメントでも空でもない行か */
-function isContent(line: string): boolean {
+const isContent = (line: string): boolean => {
   const trimmed = line.trim();
   return trimmed !== "" && !trimmed.startsWith("#");
-}
+};
 
 /** キーのパスを求める間の、親のキーのインデントとパスの並び */
 type PathStack = Array<{ indent: number; path: string }>;
 
 /** インデントより浅い親のキーのパス（無ければ `""`）。深い・同じインデントの行は並びから取り除く */
-function parentPath(stack: PathStack, indent: number): string {
+const parentPath = ({
+  stack,
+  indent,
+}: {
+  stack: PathStack;
+  indent: number;
+}): string => {
   while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) {
     stack.pop();
   }
   return stack.at(-1)?.path ?? "";
-}
+};
 
 /** 行の中身が `- ` の配列の要素なら、親のキーのパス（`[]` 付き）の下に配置し、`- ` の後ろの列と中身を返却する */
-function enterItem(
-  stack: PathStack,
-  at: { column: number; rest: string },
-): { column: number; rest: string } {
+const enterItem = ({
+  stack,
+  at,
+}: {
+  stack: PathStack;
+  at: { column: number; rest: string };
+}): { column: number; rest: string } => {
   const { column, rest } = at;
   if (rest !== "-" && !rest.startsWith("- ")) {
     return at;
   }
-  const parent = parentPath(stack, column);
+  const parent = parentPath({ stack, indent: column });
   stack.push({
     indent: column,
     path: parent.endsWith("[]") ? parent : `${parent}[]`,
@@ -142,10 +159,16 @@ function enterItem(
     column: column + 1 + (after.length - after.trimStart().length),
     rest: after.trimStart(),
   };
-}
+};
 
 /** 値の無いキーの次の中身の行が、キーを持つ `- ` の要素か（このキーの値はキーを持つ要素の配列） */
-function opensKeyedItems(next: string | undefined, column: number): boolean {
+const opensKeyedItems = ({
+  next,
+  column,
+}: {
+  next: string | undefined;
+  column: number;
+}): boolean => {
   const nextRest = next?.trimStart() ?? "";
   return (
     next !== undefined &&
@@ -153,33 +176,36 @@ function opensKeyedItems(next: string | undefined, column: number): boolean {
     nextRest.startsWith("- ") &&
     YAML_KEY.test(nextRest.slice(2).trimStart())
   );
-}
+};
 
 /** キーの行のパスと、値が複数行の文字列を始めるか。キーを持たない行は `undefined` */
-function keyLine(options: {
+const keyLine = ({
+  stack,
+  at,
+  next,
+}: {
   stack: PathStack;
   at: { column: number; rest: string };
   /** 後ろの最初の中身の行 */
   next: () => string | undefined;
-}): { path: string; block: boolean } | undefined {
-  const { stack, at, next } = options;
+}): { path: string; block: boolean } | undefined => {
   const key = YAML_KEY.exec(at.rest);
   if (key?.[1] === undefined) {
     return undefined;
   }
-  const parent = parentPath(stack, at.column);
+  const parent = parentPath({ stack, indent: at.column });
   const name = unquote(key[1]);
   const value = at.rest.slice(key[0].length).trim();
   const path = parent === "" ? name : `${parent}.${name}`;
   if (value === "" || value.startsWith("#")) {
-    const items = opensKeyedItems(next(), at.column);
+    const items = opensKeyedItems({ next: next(), column: at.column });
     return { path: items ? `${path}[]` : path, block: false };
   }
   return { path, block: BLOCK_SCALAR.test(value) };
-}
+};
 
 /** YAML の行ごとに、インデントと `- ` から求めたキーのパスを返却する（キーを持たない行は `undefined`） */
-export function yamlLinePaths(lines: string[]): Array<string | undefined> {
+export const yamlLinePaths = (lines: string[]): Array<string | undefined> => {
   const stack: PathStack = [];
   const paths: Array<string | undefined> = [];
   let blockIndent: number | undefined;
@@ -192,7 +218,10 @@ export function yamlLinePaths(lines: string[]): Array<string | undefined> {
       continue;
     }
     blockIndent = undefined;
-    const at = enterItem(stack, { column: indent, rest: line.slice(indent) });
+    const at = enterItem({
+      stack,
+      at: { column: indent, rest: line.slice(indent) },
+    });
     const found = keyLine({
       stack,
       at,
@@ -205,17 +234,19 @@ export function yamlLinePaths(lines: string[]): Array<string | undefined> {
     paths.push(found?.path);
   }
   return paths;
-}
+};
 
 /** 末尾の名前に単語を含む行とその祖先の行のパスの集まりと、該当した行のうち補った行でないものの数を返却する */
-export function filterTreeRows(options: {
+export const filterTreeRows = ({
+  rows,
+  word: wordOption,
+}: {
   /** `planTreeRows` の行 */
   rows: TreeRowPlan[];
   /** 絞り込みの単語 */
   word: string;
-}): { keep: Set<string>; hits: Set<string>; count: number } {
-  const { rows } = options;
-  const word = options.word.trim().toLowerCase();
+}): { keep: Set<string>; hits: Set<string>; count: number } => {
+  const word = wordOption.trim().toLowerCase();
   if (word === "") {
     return {
       keep: new Set(rows.map((row) => row.path)),
@@ -236,4 +267,4 @@ export function filterTreeRows(options: {
     hits: new Set(hitRows.map((row) => row.path)),
     count: hitRows.filter((row) => !row.virtual).length,
   };
-}
+};

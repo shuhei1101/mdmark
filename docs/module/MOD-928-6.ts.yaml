@@ -13,11 +13,15 @@ functions:
     summary: 要素の親から外へ最初に出る比べる範囲（`.mdmark-compare`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
     description: 比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする
     args:
-      - name: root
+      - name: params
+        type: '{ root: Element; element: Element }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: Element
         required: true
         description: 操作を付ける要素
-      - name: element
+      - name: params.element
         type: Element
         required: true
         description: 確認する要素
@@ -38,11 +42,15 @@ functions:
     scope: internal
     summary: '`root` の中の `selector` に該当する要素のうち、`ownsElement` が対象にする要素を文書の順に返却する'
     args:
-      - name: root
+      - name: params
+        type: '{ root: Element; selector: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: Element
         required: true
         description: 操作を付ける要素
-      - name: selector
+      - name: params.selector
         type: string
         required: true
         description: 選ぶ要素の CSS セレクタ

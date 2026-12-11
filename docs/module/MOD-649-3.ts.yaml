@@ -35,15 +35,19 @@ functions:
       - MOD-562-2#functions[readMapAnnotations]
       - MOD-562-2#functions[linkAnnotationOwners]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; states?: Map<string, Partial<MapState>> } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`（`data-map-kind="mindmap"`）'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; states?: Map<string, Partial<MapState>> }'
         required: true
         description: '`args` は `parseMapArgs` の結果、`states` は図の状態の記録（`attachMap` が `hooks.states` を指定する。省くと付けるたびに空の `Map`。`readMapState`・`writeMapState` に指定する）'

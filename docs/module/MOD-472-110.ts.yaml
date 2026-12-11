@@ -33,11 +33,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: options
+      - name: params
+        type: '{ options: { config?: string; base?: string; text?: string; file?: string; key?: string }; io: CliIo }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ config?: string; base?: string; text?: string; file?: string; key?: string }'
         required: true
         description: '`--config`・`--base`・`--text`（`-` のときは読み込んだ標準入力）・`--file`・`--key` の値'
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 今のフォルダと出力の先
@@ -105,43 +109,41 @@ functions:
         mock: 一時フォルダ、出力を配列に貯める `CliIo`
         expected: どちらも `CliError` で、1 つ目の文に `--text` と `--base`、2 つ目の文に `--key` がある
     callees:
-      - 'MOD-472-109#functions[requireConfig]'
-      - 'MOD-472-117#functions[collectBuildDocuments]'
-      - 'MOD-472-117#functions[readIndexWithDocuments]'
+      - MOD-472-109#functions[requireConfig]
+      - MOD-472-117#functions[collectBuildDocuments]
+      - MOD-472-117#functions[readIndexWithDocuments]
       - MOD-472-256#functions[checkIndex]
     refs:
       - IF-472-39#
-      - 'MOD-472-122#functions[changedPathsSince]'
+      - MOD-472-122#functions[changedPathsSince]
     status: planned
   - name: collectCheckIssues
     title: 点検のずれを集める
     container: src/cli/check.ts
     usecase: 共通
     summary: '設定を重ねて読み込み（`purpose: export`）、重ねた設定ファイルのそれぞれと端末の設定（`config.applyToExport` によらず）の構造のずれを先に、続けて `mdmark check` と同じ並びのずれを返却する。ずれの `file` は設定ファイルのパスを表示の構造にしたパス（`base` は今のフォルダ）'
-    description: '並びは設定の `schema`（`validateConfig` のずれ、`theme`・`extensions` の無いファイル、`build.glossary`・`build.entry` がまとめる文書に該当しないもの）→ `unknown_color_theme`（設定の `colorTheme` が `COLOR_THEMES` に無いとき 1 件。`where` は `colorTheme`、`message` は `不明なテーマ名 {名前} です。{COLOR_THEMES を「・」で結んだもの} のいずれかに修正してください。`）→ `unknown_color_scheme`（設定の `colorScheme` が `COLOR_SCHEMES` に無いとき 1 件。`where` は `colorScheme`、`message` は `不明な明暗 {値} です。{COLOR_SCHEMES を「・」で結んだもの} のいずれかに修正してください。`）→ `no_documents` → `checkIndex`（`frontmatter` に `readFrontmatterValues` で解析した文書のフロントマターを指定する）の並び → エイリアスのずれ（`loadAliases` の `issues`。設定に `aliases` があるときだけ）→ `missing_file`（`collectCheckDocuments` の文書ごとの `checkMissingFiles`）→ `unknown_mark`（`checkUnknownMarks`）→ マーカーの設定のずれ（`checkMarkOptions`。`unknownMarks` が `false` のときは拡張のマーカーを点検しない）→ 図の点検のずれ（`checkDiagrams` に `loadExtensionDirectives` の `directive` を指定する。`diagram_invalid` は `unknownMarks` によらず点検し、`unknownMarks` が `false` のとき（`runUpgrade`）は拡張を読み込まないため `retired_diagram` を除く。移行の手順が書き換えずに残す廃止した図の範囲は、移行の報告に挙げた読み取れない定義と、拡張のマーカーだけ）→ map のずれ（`checkMaps`）→ 2 つの文を比べる範囲のずれ（`checkCompares`）→ `plain_md_with_marks`（`checkPlainMarkdown`。`unknownMarks` が `false` のときと、設定の `check.suggestMarkExtension` が `false` のときは点検しない）。
-
+    description: |-
+      並びは設定の `schema`（`validateConfig` のずれ、`theme`・`extensions` の無いファイル、`build.glossary`・`build.entry` がまとめる文書に該当しないもの）→ `unknown_color_theme`（設定の `colorTheme` が `COLOR_THEMES` に無いとき 1 件。`where` は `colorTheme`、`message` は `不明なテーマ名 {名前} です。{COLOR_THEMES を「・」で結んだもの} のいずれかに修正してください。`）→ `unknown_color_scheme`（設定の `colorScheme` が `COLOR_SCHEMES` に無いとき 1 件。`where` は `colorScheme`、`message` は `不明な明暗 {値} です。{COLOR_SCHEMES を「・」で結んだもの} のいずれかに修正してください。`）→ `no_documents` → `checkIndex`（`frontmatter` に `readFrontmatterValues` で解析した文書のフロントマターを指定する）の並び → エイリアスのずれ（`loadAliases` の `issues`。設定に `aliases` があるときだけ）→ `missing_file`（`collectCheckDocuments` の文書ごとの `checkMissingFiles`）→ `unknown_mark`（`checkUnknownMarks`）→ マーカーの設定のずれ（`checkMarkOptions`。`unknownMarks` が `false` のときは拡張のマーカーを点検しない）→ 図の点検のずれ（`checkDiagrams` に `loadExtensionDirectives` の `directive` を指定する。`diagram_invalid` は `unknownMarks` によらず点検し、`unknownMarks` が `false` のとき（`runUpgrade`）は拡張を読み込まないため `retired_diagram` を除く。移行の手順が書き換えずに残す廃止した図の範囲は、移行の報告に挙げた読み取れない定義と、拡張のマーカーだけ）→ map のずれ（`checkMaps`）→ 2 つの文を比べる範囲のずれ（`checkCompares`）→ `plain_md_with_marks`（`checkPlainMarkdown`。`unknownMarks` が `false` のときと、設定の `check.suggestMarkExtension` が `false` のときは点検しない）。
       設定の `map` の値のうち `schemas/mdmark.config.schema.json` の記載できる値に無いもの（`node_fit`・`url_state`・`kinds` の `shape`・`lines` の `dash`・`width`・`head`）は、`where` が値のキー（`map.kinds.store.shape` など）で、記載できる値を「・」で結んで並べた `schema` のずれにし、`map_unknown_icon`（`checkMapConfig`）と合わせて設定の `schema` の並びの後ろに配置する。
-
       知らないマーカーの点検では、`collectCheckDocuments` の文書を、`loadExtensionDirectives` の `directive` を知っているマーカーに入れて点検し、`loadExtensionDirectives` の `schema` のずれは設定の `schema` の並びの最後に配置する。
-
       索引のずれの `file` は設定ファイルのフォルダからの相対パスに修正する。
-
       索引を読み込めないときは索引を指す `schema` のずれにする。
-
       `base` があり設定に `index` があるときだけ、ずれを集める前に `changedPathsSince`（`cwd` は設定ファイルのフォルダ、`indexDir` は索引のファイルのフォルダ）で変わったファイルを引き、`checkIndex` の `changedPaths` に指定する。
-
       `runCheck` と `runUpgrade` が呼び、`runUpgrade` は `unknownMarks: false` で呼ぶ（拡張を読み込まず、知らないマーカーを点検しない）。
-
-      設定の `assets.root` のフォルダが無いときは `assets.root` を指す `schema` のずれを設定の `schema` の並びに配置し、`missing_file` は文書のフォルダだけで探す'
+      設定の `assets.root` のフォルダが無いときは `assets.root` を指す `schema` のずれを設定の `schema` の並びに配置し、`missing_file` は文書のフォルダだけで探す
     kind: 関数
     scope: public
     is_async: true
     args:
-      - name: path
+      - name: params
+        type: '{ path: string; options?: { unknownMarks?: boolean; base?: string; cwd?: string; explicit?: boolean } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.path
         type: string
         required: true
         description: 設定ファイルの絶対パス
-      - name: options
+      - name: params.options
         type: '{ unknownMarks?: boolean; base?: string; cwd?: string; explicit?: boolean }'
         required: false
         default: '`{ unknownMarks: true }`'
@@ -215,15 +217,15 @@ functions:
         mock: なし
         expected: 'どちらも `missing_file` の後に `{ file: "docs/a.md", where: "3", kind: "diagram_invalid" }` の 1 件がある'
     refs:
-      - 'MOD-472-116#functions[validateConfig]'
+      - MOD-472-116#functions[validateConfig]
       - MOD-472-256#functions[checkIndex]
       - '#functions[checkUnknownMarks]'
       - '#functions[checkMarkOptions]'
       - '#functions[checkPlainMarkdown]'
-      - 'MOD-472-122#functions[changedPathsSince]'
+      - MOD-472-122#functions[changedPathsSince]
     status: planned
     callees:
-      - 'MOD-472-113#functions[checkMissingFiles]'
+      - MOD-472-113#functions[checkMissingFiles]
       - '#functions[checkDiagrams]'
       - MOD-472-117#functions[readFrontmatterValues]
       - '#functions[checkGlossaryAliasRows]'
@@ -244,15 +246,19 @@ functions:
     is_async: true
     side_effects: 拡張のモジュールを Node で読み込む（モジュールの最上位の処理が動く）
     args:
-      - name: loaded
+      - name: params
+        type: '{ loaded: LoadedConfig; file: string; importCode?: (code: string) => Promise<unknown> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.loaded
         type: LoadedConfig
         required: true
         description: 構造を検めた設定
-      - name: file
+      - name: params.file
         type: string
         required: true
         description: ずれの `file` に出す設定ファイルの名前
-      - name: importCode
+      - name: params.importCode
         type: '(code: string) => Promise<unknown>'
         required: false
         default: コードを `data:text/javascript;base64,` の URL にして `import()` する
@@ -287,7 +293,7 @@ functions:
         mock: 一時フォルダ、呼ばれたら失敗する `importCode`
         expected: '`directives` も `issues` も空'
     refs:
-      - 'MOD-472-119#functions[bundleModule]'
+      - MOD-472-119#functions[bundleModule]
     status: planned
   - name: collectCheckDocuments
     title: 知らないマーカーを点検する文書を集める
@@ -320,8 +326,8 @@ functions:
         mock: 一時フォルダ
         expected: 空の配列
     refs:
-      - 'MOD-472-117#functions[readIndexWithDocuments]'
-      - 'MOD-472-117#functions[collectBuildDocuments]'
+      - MOD-472-117#functions[readIndexWithDocuments]
+      - MOD-472-117#functions[collectBuildDocuments]
     status: planned
   - name: checkUnknownMarks
     title: 知らないマーカーをずれにする
@@ -332,15 +338,19 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; config: CliConfig; directives: Set<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: config
+      - name: params.config
         type: CliConfig
         required: true
         description: 構造を検めた設定（`libraries`・`check.ignore` を読み込む）
-      - name: directives
+      - name: params.directives
         type: Set<string>
         required: true
         description: '`loadExtensionDirectives` の `directive`'
@@ -373,11 +383,15 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; known: Set<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: known
+      - name: params.known
         type: Set<string>
         required: true
         description: '`knownMarkNames` の名前'
@@ -393,7 +407,7 @@ functions:
         expected: '`{ file: "a.md", where: "5", kind: "plain_md_with_marks" }` の 1 件で、`message` に `a.mark.md` と `check.suggestMarkExtension` が入る'
     callees:
       - MOD-472-211#functions[findMarks]
-      - 'MOD-472-262#functions[isMarkMarkdown]'
+      - MOD-472-262#functions[isMarkMarkdown]
     refs:
       - IF-472-39#constraints[拡張子の提案]
     status: planned
@@ -448,18 +462,22 @@ functions:
     usecase: 設定と索引を点検する
     kind: 関数
     scope: internal
-    summary: '文書ごとに図の部品の範囲を点検し、廃止した図と読み込めない定義をずれにする'
+    summary: 文書ごとに図の部品の範囲を点検し、廃止した図と読み込めない定義をずれにする
     description: |-
       文書ごとに `findDiagramBlocks` で図の部品の範囲を読み込み、`directives`（拡張の `directive`）に無い `RETIRED_DIAGRAM_DIRECTIVES` の範囲を 1 件の `retired_diagram`、`readDefinition` で読み込めない定義を 1 件の `diagram_invalid` にする。
       `directives` にある名前の範囲は点検しない（拡張のマーカーは `checkUnknownMarks`・`checkMarkOptions` が点検する）。
       ずれの `file` は文書のパス、`where` は開きのマーカーの行の番号の文字、`message` は記載の警告と同じ文。
       並びは文書の順、同じ文書の中は行の順
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; directives: Set<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: directives
+      - name: params.directives
         type: Set<string>
         required: true
         description: '`loadExtensionDirectives` の `directive`'
@@ -507,7 +525,7 @@ functions:
       type: CheckIssue[]
       description: ずれ
     callees:
-      - 'MOD-472-108#functions[collectIncludes]'
+      - MOD-472-108#functions[collectIncludes]
     unit_tests:
       - name: test_check_includes
         case: 正常
@@ -524,11 +542,15 @@ functions:
     summary: '文書ごとに map の範囲を読み取り、`collectMapProblems`（`includeUnknownKeys: true`、`idLinks` は `skip`）の項目を 1 つにつき 1 件のずれにする。`features: -map` の文書は点検しない'
     description: ずれの `file` は文書のパス、`where` は範囲の開きのマーカーの行に項目の `line` を追加した行の番号の文字（項目が `line` を持たなければ開きのマーカーの行）、`message` は項目の文
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; config: ResolvedConfig }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
@@ -554,16 +576,20 @@ functions:
     title: マーカーの設定をずれにする
     container: src/cli/check.ts
     usecase: 設定と索引を点検する
-    summary: '文書ごとに `findMarks` で取得した記法のマーカー（`map`・`map-data` と閉じのマーカーを除く）と、拡張・`libraries` のマーカーの引数を `readMarkArgs` で読み取り、記法のマーカーは `validateMarkOptions` に通して、`problems` と読み取れない引数を 1 つにつき 1 件の `mark_option_invalid`、`markOptionNotes` の注記を 1 つにつき 1 件のその種類のずれにする'
-    description: 'ずれの `file` は文書のパス、`where` はマーカーの行の番号の文字、`message` は `mark_option_invalid` は描いたときの記載の警告の本文（HTML のタグと `` ` `` を除いた文字）、ほかは注記の文。並びは文書の並び、同じ文書の中は行の順（同じ行は `mark_option_invalid`・注記の順）。文書の `features` のマーカーで記法をオフにしても点検する'
+    summary: 文書ごとに `findMarks` で取得した記法のマーカー（`map`・`map-data` と閉じのマーカーを除く）と、拡張・`libraries` のマーカーの引数を `readMarkArgs` で読み取り、記法のマーカーは `validateMarkOptions` に通して、`problems` と読み取れない引数を 1 つにつき 1 件の `mark_option_invalid`、`markOptionNotes` の注記を 1 つにつき 1 件のその種類のずれにする
+    description: ずれの `file` は文書のパス、`where` はマーカーの行の番号の文字、`message` は `mark_option_invalid` は描いたときの記載の警告の本文（HTML のタグと `` ` `` を除いた文字）、ほかは注記の文。並びは文書の並び、同じ文書の中は行の順（同じ行は `mark_option_invalid`・注記の順）。文書の `features` のマーカーで記法をオフにしても点検する
     kind: 関数
     scope: internal
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; embedNames: Set<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: embedNames
+      - name: params.embedNames
         type: Set<string>
         required: true
         description: '`resolveConfig` が設定の `libraries` に既定を適用した対応表の名前と、`loadExtensionDirectives` の `directive`'
@@ -578,7 +604,7 @@ functions:
       - name: test_check_mark_options
         case: 正常
         summary: 今の書き方・知らないキー・適用しない列の設定・型の誤りを行の順のずれにする
-        condition: 'インターフェース定義『設定と索引を点検する』の「正常系（今の書き方のマーカーがある）」と「正常系（マーカーの設定にずれがある）」の文書'
+        condition: インターフェース定義『設定と索引を点検する』の「正常系（今の書き方のマーカーがある）」と「正常系（マーカーの設定にずれがある）」の文書
         mock: なし
         expected: '`legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied`・`mark_option_invalid` のずれが文書と行を指し、行の順に並ぶ'
       - name: test_check_mark_options_when_embed
@@ -621,11 +647,15 @@ functions:
       文書の機能は `checkMaps` と同じく `renderDocument` で決め、範囲は markdown-it（`html: true`）のトークンの開きと閉じのマーカーで探す。
       ずれの `file` は文書のパス、`where` は開きのマーカーの行の番号の文字、`message` は `2 つの文を比べる範囲の文が {数} つです。見出しで区切った 2 つの文に修正してください。`。
     args:
-      - name: documents
+      - name: params
+        type: '{ documents: { path: string; markdown: string }[]; config: ResolvedConfig }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.documents
         type: '{ path: string; markdown: string }[]'
         required: true
         description: '`collectCheckDocuments` の文書'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定

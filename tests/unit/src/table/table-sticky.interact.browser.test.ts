@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
 import {
   addStyles,
   createRoot,
@@ -7,9 +8,7 @@ import {
 } from "../../helpers/dom.ts";
 
 /** 見出し行と集計の行を留める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadSticky = (): Promise<
-  typeof import("../../../../src/table/table-sticky.interact.ts")
-> =>
+const loadSticky = (): Promise<typeof TableStickyInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/table/table-sticky.interact.ts",
@@ -23,26 +22,32 @@ const loadTables = () => import("../../../../src/table/table.interact.ts");
 const detachers: Array<() => void> = [];
 
 /** 行の数と集計の行を持つ data の表の文書 */
-function longTable(rows: number): string {
+const longTable = (rows: number): string => {
   return [
     '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
     "",
     "| 番号 | 数量 |",
     "| --- | --- |",
-    ...Array.from({ length: rows }, (_, i) => `| ${i + 1} | ${i + 1} |`),
+    ...Array.from({ length: rows }, (...[_, i]) => `| ${i + 1} | ${i + 1} |`),
     "",
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 次の描画の更新を待つ */
-function nextFrame(): Promise<void> {
+const nextFrame = (): Promise<void> => {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-}
+};
 
 /** 表の囲みか表自身に入れた CSS 変数の値を返却する（入れていなければ空） */
-function stickyVar(root: HTMLElement, name: string): string {
+const stickyVar = ({
+  root,
+  name,
+}: {
+  root: HTMLElement;
+  name: string;
+}): string => {
   const elements = root.querySelectorAll<HTMLElement>(
     ".mdmark-table, .mdmark-table table",
   );
@@ -53,10 +58,10 @@ function stickyVar(root: HTMLElement, name: string): string {
     }
   }
   return "";
-}
+};
 
 /** 留め方の属性を、描く先の要素かその中の要素から探して値を返却する */
-function stickyMode(root: HTMLElement): string | null {
+const stickyMode = (root: HTMLElement): string | null => {
   return (
     root.getAttribute("data-mdmark-sticky") ??
     root
@@ -64,34 +69,34 @@ function stickyMode(root: HTMLElement): string | null {
       ?.getAttribute("data-mdmark-sticky") ??
     null
   );
-}
+};
 
 /** 表を包む横のスクロールの要素の留め方の属性を返却する（包む要素が無ければ null） */
-function wrapperMode(root: HTMLElement): string | null {
+const wrapperMode = (root: HTMLElement): string | null => {
   return (
     root
       .querySelector(".mdmark-table-scroll")
       ?.getAttribute("data-mdmark-sticky") ?? null
   );
-}
+};
 
 /** 表の部品で包まない、行の数だけ本文の行を持つ表の HTML */
-function bareTable(rows: number): string {
+const bareTable = (rows: number): string => {
   const body = Array.from(
     { length: rows },
-    (_, i) => `<tr><td>${i + 1}</td><td>${i + 1}</td></tr>`,
+    (...[_, i]) => `<tr><td>${i + 1}</td><td>${i + 1}</td></tr>`,
   ).join("");
   return `<table><thead><tr><th>番号</th><th>数量</th></tr></thead><tbody>${body}</tbody></table>`;
-}
+};
 
 /** 表の見出し行の最初のセルを返却する */
-function headCell(root: HTMLElement): HTMLElement {
+const headCell = (root: HTMLElement): HTMLElement => {
   const cell = root.querySelector<HTMLElement>("thead th");
   if (!cell) {
     throw new Error("見出し行が無い");
   }
   return cell;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -110,23 +115,23 @@ test("test_attach_sticky_rows_when_timeline", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(30));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   // 実行
   const detach = attachStickyRows(root);
   // 検証: 付けた後は表を包む要素が属性を持ち、動く範囲が入る
   expect(wrapperMode(root)).toBe("timeline");
   expect(root.hasAttribute("data-mdmark-sticky")).toBe(false);
   expect(
-    Number.parseFloat(stickyVar(root, "--mdmark-sticky-head-max")),
+    Number.parseFloat(stickyVar({ root, name: "--mdmark-sticky-head-max" })),
   ).toBeGreaterThan(0);
   expect(
-    Number.parseFloat(stickyVar(root, "--mdmark-sticky-foot-max")),
+    Number.parseFloat(stickyVar({ root, name: "--mdmark-sticky-foot-max" })),
   ).toBeGreaterThan(0);
   // 実行・検証: 削除すると属性と CSS 変数が無くなる
   detach();
   expect(stickyMode(root)).toBeNull();
-  expect(stickyVar(root, "--mdmark-sticky-head-max")).toBe("");
-  expect(stickyVar(root, "--mdmark-sticky-foot-max")).toBe("");
+  expect(stickyVar({ root, name: "--mdmark-sticky-head-max" })).toBe("");
+  expect(stickyVar({ root, name: "--mdmark-sticky-foot-max" })).toBe("");
 });
 
 // animation-timeline を持たないブラウザではスクロールに合わせてずらす量を入れる（正常系）
@@ -137,7 +142,7 @@ test("test_attach_sticky_rows_when_script", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(60));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headTop = head.getBoundingClientRect().top + window.scrollY;
   detachers.push(attachStickyRows(root));
@@ -148,9 +153,11 @@ test("test_attach_sticky_rows_when_script", async () => {
   expect(wrapperMode(root)).toBe("script");
   expect(root.hasAttribute("data-mdmark-sticky")).toBe(false);
   await vi.waitFor(() => {
-    expect(stickyVar(root, "--mdmark-sticky-head-shift")).toBe("300px");
+    expect(stickyVar({ root, name: "--mdmark-sticky-head-shift" })).toBe(
+      "300px",
+    );
   });
-  expect(stickyVar(root, "--mdmark-sticky-foot-reach")).toBe("2px");
+  expect(stickyVar({ root, name: "--mdmark-sticky-foot-reach" })).toBe("2px");
   expect(Math.round(head.getBoundingClientRect().top)).toBe(0);
   const foot = root.querySelector<HTMLElement>("tfoot td");
   expect(Math.round(foot?.getBoundingClientRect().bottom ?? 0)).toBe(
@@ -166,7 +173,7 @@ test("test_attach_sticky_rows_when_detached", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(60));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const headTop = headCell(root).getBoundingClientRect().top + window.scrollY;
   const detach = attachStickyRows(root);
   detach();
@@ -176,7 +183,7 @@ test("test_attach_sticky_rows_when_detached", async () => {
   await nextFrame();
   // 検証
   expect(stickyMode(root)).toBeNull();
-  expect(stickyVar(root, "--mdmark-sticky-head-shift")).toBe("");
+  expect(stickyVar({ root, name: "--mdmark-sticky-head-shift" })).toBe("");
 });
 
 // スクロールする区画の中の表は、区画の上端からずれの分だけ下・区画の下端を基準にずらす量を入れる（正常系）
@@ -193,7 +200,7 @@ test("test_attach_sticky_rows_when_in_scroller", async () => {
   document.body.append(scroller);
   scroller.append(root);
   detachers.push(() => scroller.remove());
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headOffset =
     head.getBoundingClientRect().top -
@@ -274,7 +281,7 @@ test("test_attach_sticky_rows_when_in_wide_range", async () => {
   range.style.overflowX = "auto";
   range.append(...root.childNodes);
   root.append(range);
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headTop = head.getBoundingClientRect().top + window.scrollY;
   detachers.push(attachStickyRows(root));
@@ -284,25 +291,31 @@ test("test_attach_sticky_rows_when_in_wide_range", async () => {
   // 検証
   expect(wrapperMode(root)).toBe("script");
   await vi.waitFor(() => {
-    expect(stickyVar(root, "--mdmark-sticky-head-shift")).toBe("300px");
+    expect(stickyVar({ root, name: "--mdmark-sticky-head-shift" })).toBe(
+      "300px",
+    );
   });
   expect(Math.abs(head.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
 });
 
 /** `columns` の機能と集計の行を持ち、本文の行の数だけ行を持つ表の文書 */
-function menuTable(rows: number): string {
+const menuTable = (rows: number): string => {
   return longTable(rows).replace(
     '"kind": "data", ',
     '"kind": "data", "features": {"columns": {}}, ',
   );
-}
+};
 
 /** セレクタの要素の上端がボタンの下端の直下（±4px）にあり、矩形が画面の中に入っていることを確かめる */
-function expectBelowButton(
-  root: HTMLElement,
-  selector: string,
-  button: HTMLElement,
-): void {
+const expectBelowButton = ({
+  root,
+  selector,
+  button,
+}: {
+  root: HTMLElement;
+  selector: string;
+  button: HTMLElement;
+}): void => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
@@ -312,17 +325,17 @@ function expectBelowButton(
     Math.abs(rect.top - button.getBoundingClientRect().bottom),
   ).toBeLessThanOrEqual(4);
   expect(inViewport(rect)).toBe(true);
-}
+};
 
 /** 矩形が画面の中に入っているか */
-function inViewport(rect: DOMRect): boolean {
+const inViewport = (rect: DOMRect): boolean => {
   return (
     rect.top >= 0 &&
     rect.left >= 0 &&
     rect.bottom <= document.documentElement.clientHeight &&
     rect.right <= document.documentElement.clientWidth
   );
-}
+};
 
 // 表のメニューのボタンを見出し行と同じだけ下へずらす（正常系）
 test.each([false, true])(
@@ -334,7 +347,7 @@ test.each([false, true])(
     const { attachStickyRows } = await loadSticky();
     const { attachTables } = await loadTables();
     const { root } = createRoot(menuTable(60));
-    detachers.push(attachTables(root));
+    detachers.push(attachTables({ root }));
     const head = headCell(root);
     const button = root.querySelector<HTMLButtonElement>(
       "button.mdmark-table-menu",
@@ -352,7 +365,9 @@ test.each([false, true])(
     // 検証: ボタンが見出し行と同じだけずれる
     if (!supports) {
       await vi.waitFor(() => {
-        expect(stickyVar(root, "--mdmark-sticky-head-shift")).toBe("300px");
+        expect(stickyVar({ root, name: "--mdmark-sticky-head-shift" })).toBe(
+          "300px",
+        );
       });
     }
     // スクロール連動のアニメーションは数フレーム後に進むため、見出し行が上端に留まるまで待つ
@@ -364,13 +379,13 @@ test.each([false, true])(
     });
     // 実行・検証: 開いた表のメニューがボタンの直下で画面の中にある
     button.click();
-    expectBelowButton(root, ".mdmark-table-menu-panel", button);
+    expectBelowButton({ root, selector: ".mdmark-table-menu-panel", button });
     // 実行・検証: テーブル設定のパネルもボタンの直下で画面の中にある
     root
       .querySelector<HTMLButtonElement>(
         'button.mdmark-table-menu-item[data-action="settings"]',
       )
       ?.click();
-    expectBelowButton(root, ".mdmark-table-settings", button);
+    expectBelowButton({ root, selector: ".mdmark-table-settings", button });
   },
 );

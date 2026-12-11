@@ -40,27 +40,36 @@ const CONFIG_TEMPLATE = "mdmark.config.yaml";
 const VERSION_LINE_PATTERN = /^version: .*$/m;
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /** 書き込めないときの例外 */
-const writeError = (path: string, error: unknown): CliError =>
+const writeError = ({
+  path,
+  error,
+}: {
+  path: string;
+  error: unknown;
+}): CliError =>
   new CliError(
     `${path} に書き込めません（${reasonOf(error)}）。配置先のフォルダを確認してください。`,
   );
 
 /** 雛形 1 つを配置する。既にあるファイルは中身を読み込まずに飛ばし、配置したかを返却する */
-async function placeTemplate(options: {
+const placeTemplate = async ({
+  target,
+  path,
+  content,
+}: {
   target: string;
   path: string;
   content: string;
-}): Promise<boolean> {
-  const { target, path, content } = options;
+}): Promise<boolean> => {
   try {
     await mkdir(dirname(target), { recursive: true });
   } catch (error) {
-    throw writeError(path, error);
+    throw writeError({ path, error });
   }
   try {
     await writeFile(target, content, { flag: "wx" });
@@ -69,12 +78,15 @@ async function placeTemplate(options: {
     if (error instanceof Error && "code" in error && error.code === "EEXIST") {
       return false;
     }
-    throw writeError(path, error);
+    throw writeError({ path, error });
   }
-}
+};
 
 /** `TEMPLATE_FILES` のうち配置先に無いものをコピーし、配置した・配置しなかった行を出す */
-export async function runInit(
+export const runInit = async ({
+  options,
+  io,
+}: {
   options: {
     /** 配置先のフォルダ */
     dir: string;
@@ -84,9 +96,9 @@ export async function runInit(
     templatesDir: string;
     /** 呼んだ CLI のバージョン（配置する設定の `version` に記載する） */
     version: string;
-  },
-  io: CliIo,
-): Promise<0> {
+  };
+  io: CliIo;
+}): Promise<0> => {
   const { dir, js, templatesDir, version } = options;
   const wanted = js ? "js" : "ts";
   const templates = TEMPLATE_FILES.filter(
@@ -114,4 +126,4 @@ export async function runInit(
     );
   }
   return 0;
-}
+};

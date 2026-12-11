@@ -179,7 +179,7 @@ stakeholders:
     interest: 文書の用途に合った配色で読み込める
   - name: mdmark を使用するアプリの開発者
     interest: テーマを選ばなければ今の外観のまま変わらない
-trigger: 文書の作成者が `mdmark.config.yaml` のテーマを選ぶキーにテーマの名前を記載し、利用側のページがその設定を `opts.config` に指定して文書を描く
+trigger: 文書の作成者が `mdmark.config.yaml` のテーマを選ぶキーにテーマの名前を記載し、利用側のページがその設定を `config` に指定して文書を描く
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
 success_guarantee: 選んだテーマの配色の値が描いた文書に該当し、明暗は OS の設定・親の class の決め方のまま選ばれる。

@@ -5,14 +5,20 @@ import type { MdmarkDiagramWire } from "../../../../src/diagram/definition.ts";
 const loadGeometry = () => import("../../../../src/diagram/geometry.ts");
 
 /** 点だけを変えた線 */
-function wire(id: string, points: Array<[number, number]>): MdmarkDiagramWire {
+const wire = ({
+  id,
+  points,
+}: {
+  id: string;
+  points: Array<[number, number]>;
+}): MdmarkDiagramWire => {
   return { id, from: "a", to: "b", points, style: {} };
-}
+};
 
 /** svg のパスの数字を全て取り出す */
-function numbers(path: string): number[] {
+const numbers = (path: string): number[] => {
   return (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-}
+};
 
 // 広い図は幅で収め、小さい図は 1 にする（正常系）
 test("test_fit_scale", async () => {
@@ -20,8 +26,8 @@ test("test_fit_scale", async () => {
   const { fitScale } = await loadGeometry();
   const box = { width: 600, height: 576 };
   // 実行
-  const wide = fitScale({ width: 1100, height: 560 }, box);
-  const small = fitScale({ width: 300, height: 200 }, box);
+  const wide = fitScale({ content: { width: 1100, height: 560 }, box });
+  const small = fitScale({ content: { width: 300, height: 200 }, box });
   // 検証
   expect(wide).toBeCloseTo(600 / 1100);
   expect(small).toBe(1);
@@ -31,14 +37,20 @@ test("test_fit_scale", async () => {
 test("test_jump_paths", async () => {
   // 準備
   const { jumpPaths } = await loadGeometry();
-  const horizontal = wire("h", [
-    [0, 50],
-    [100, 50],
-  ]);
-  const vertical = wire("v", [
-    [50, 0],
-    [50, 100],
-  ]);
+  const horizontal = wire({
+    id: "h",
+    points: [
+      [0, 50],
+      [100, 50],
+    ],
+  });
+  const vertical = wire({
+    id: "v",
+    points: [
+      [50, 0],
+      [50, 100],
+    ],
+  });
   // 実行
   const paths = jumpPaths([horizontal, vertical]);
   // 検証
@@ -53,14 +65,20 @@ test("test_jump_paths", async () => {
 test("test_jump_paths_when_overlap", async () => {
   // 準備
   const { jumpPaths } = await loadGeometry();
-  const first = wire("a", [
-    [0, 50],
-    [100, 50],
-  ]);
-  const second = wire("b", [
-    [20, 50],
-    [80, 50],
-  ]);
+  const first = wire({
+    id: "a",
+    points: [
+      [0, 50],
+      [100, 50],
+    ],
+  });
+  const second = wire({
+    id: "b",
+    points: [
+      [20, 50],
+      [80, 50],
+    ],
+  });
   // 実行
   const paths = jumpPaths([first, second]);
   // 検証

@@ -21,14 +21,22 @@ type OpenItem = {
 let fieldCounter = 0;
 
 /** HTML の文字から要素 1 つを作る */
-function elementFrom(html: string): HTMLElement {
+const elementFrom = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を閉じる関数を返却する */
-export function attachCommentActions(options: {
+export const attachCommentActions = ({
+  bubble,
+  store,
+  docId,
+  isActive,
+  onUpdated,
+  onRemoved,
+  closeOnEvent = false,
+}: {
   /** `renderCommentBubble` で開いた吹き出し */
   bubble: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -38,21 +46,88 @@ export function attachCommentActions(options: {
   /** 付けたコメントがまだ削除されていないか */
   isActive: () => boolean;
   /** 修正できたときに通知する */
-  onUpdated: (id: string, body: string) => void;
+  onUpdated: (args: { id: string; body: string }) => void;
   /** 削除できたときに通知し、同じマーカーにコメントが残るかを受け取る */
   onRemoved: (id: string) => boolean;
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
-}): { cancel: () => boolean } {
-  const {
-    bubble,
-    store,
-    docId,
-    isActive,
-    onUpdated,
-    onRemoved,
-    closeOnEvent = false,
-  } = options;
+}): { cancel: () => boolean } => {
+  /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
+  const waitEdit = async ({
+    current,
+    request,
+  }: {
+    current: OpenItem;
+    request: { draft: string; call: () => Promise<unknown>; body: string };
+  }): Promise<void> => {
+    const edit = editOf({ current, draft: request.draft });
+    busy = true;
+    redraw({
+      id: current.id,
+      props: { body: current.body, edit: edit("saving") },
+    });
+    const saved = await runStore({
+      call: request.call,
+      failure: {
+        message: "コメントを修正できません",
+        action: "update",
+        id: current.id,
+      },
+    });
+    if (!isActive()) {
+      return;
+    }
+    busy = false;
+    if (!saved) {
+      focusField(
+        redraw({
+          id: current.id,
+          props: { body: current.body, edit: edit("failed") },
+        }),
+      );
+      return;
+    }
+    open = undefined;
+    onUpdated({ id: current.id, body: request.body });
+    redraw({ id: current.id, props: { body: request.body } })
+      ?.querySelector<HTMLElement>('[data-action="edit"]')
+      ?.focus();
+  };
+  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す */
+  const removeItem = (id: string): void => {
+    const item = itemOf(id);
+    const next = item?.nextElementSibling ?? item?.previousElementSibling;
+    item?.remove();
+    next?.querySelector<HTMLElement>("button")?.focus();
+  };
+  /** ボタンの `data-action` の操作を、そのコメントに行う */
+  const runAction = ({
+    action,
+    id,
+  }: {
+    action: string | undefined;
+    id: string;
+  }): void => {
+    switch (action) {
+      case "edit":
+        openEdit(id);
+        break;
+      case "remove":
+        openConfirm(id);
+        break;
+      case "cancel-edit":
+        close("edit");
+        break;
+      case "cancel-remove":
+        close("remove");
+        break;
+      case "confirm-remove":
+        if (open?.kind === "confirm" && open.id === id) {
+          void confirmRemove(open);
+        }
+        break;
+    }
+  };
   const canEdit = typeof store.update === "function";
   const canRemove = typeof store.remove === "function";
   let open: OpenItem | undefined;
@@ -65,14 +140,17 @@ export function attachCommentActions(options: {
       `li[data-comment-id="${CSS.escape(id)}"]`,
     );
   /** その `id` の `li` を再描画し、描いた `li` を返却する */
-  const redraw = (
-    id: string,
+  const redraw = ({
+    id,
+    props,
+  }: {
+    id: string;
     props: {
       body: string;
       edit?: { draft: string; state: CommentFormState; fieldId: string };
       confirm?: { state: CommentRemoveState };
-    },
-  ): HTMLElement | undefined => {
+    };
+  }): HTMLElement | undefined => {
     const item = itemOf(id);
     if (!item) {
       return undefined;
@@ -90,7 +168,7 @@ export function attachCommentActions(options: {
     }
     const { id, body } = open;
     open = undefined;
-    const item = redraw(id, { body });
+    const item = redraw({ id, props: { body } });
     if (focusAction) {
       item
         ?.querySelector<HTMLElement>(`[data-action="${focusAction}"]`)
@@ -116,17 +194,23 @@ export function attachCommentActions(options: {
       fieldId: `mdmark-comment-edit-${fieldCounter}`,
     };
     focusField(
-      redraw(id, {
-        body,
-        edit: { draft: body, state: "idle", fieldId: open.fieldId },
+      redraw({
+        id,
+        props: {
+          body,
+          edit: { draft: body, state: "idle", fieldId: open.fieldId },
+        },
       }),
     );
   };
   /** 保存先の処理を呼び、失敗したら（まだ付けたままなら）エラーを出して `false` を返却する */
-  const runStore = async (
-    call: () => Promise<unknown>,
-    failure: { message: string; action: string; id: string },
-  ): Promise<boolean> => {
+  const runStore = async ({
+    call,
+    failure,
+  }: {
+    call: () => Promise<unknown>;
+    failure: { message: string; action: string; id: string };
+  }): Promise<boolean> => {
     try {
       await call();
       return true;
@@ -144,28 +228,35 @@ export function attachCommentActions(options: {
     }
   };
   /** 修正・削除の関数を呼び、戻り値を待たずに編集欄・削除の確認を閉じて、本文の表示とその操作のボタンへ戻す */
-  const sendAndClose = (
-    current: OpenItem,
+  const sendAndClose = ({
+    current,
+    request,
+  }: {
+    current: OpenItem;
     request: {
       call: () => Promise<unknown>;
       message: string;
       action: "update" | "remove";
-    },
-  ): void => {
-    void runStore(request.call, {
-      message: request.message,
-      action: request.action,
-      id: current.id,
+    };
+  }): void => {
+    void runStore({
+      call: request.call,
+      failure: {
+        message: request.message,
+        action: request.action,
+        id: current.id,
+      },
     });
     open = undefined;
     const button = request.action === "update" ? "edit" : "remove";
-    redraw(current.id, { body: current.body })
+    redraw({ id: current.id, props: { body: current.body } })
       ?.querySelector<HTMLElement>(`[data-action="${button}"]`)
       ?.focus();
   };
   /** 編集欄の本文の記載と状態の表示に渡す値 */
   const editOf =
-    (current: OpenItem, draft: string) => (state: CommentFormState) => ({
+    ({ current, draft }: { current: OpenItem; draft: string }) =>
+    (state: CommentFormState) => ({
       draft,
       state,
       fieldId: current.fieldId,
@@ -177,9 +268,12 @@ export function attachCommentActions(options: {
     const body = draft.trim();
     if (body === "") {
       focusField(
-        redraw(current.id, {
-          body: current.body,
-          edit: editOf(current, draft)("empty"),
+        redraw({
+          id: current.id,
+          props: {
+            body: current.body,
+            edit: editOf({ current, draft })("empty"),
+          },
         }),
       );
       return;
@@ -188,47 +282,24 @@ export function attachCommentActions(options: {
       return;
     }
     if (closeOnEvent) {
-      sendAndClose(current, {
-        call: () => update({ docId, id: current.id, body }),
-        message: "コメントを修正できません",
-        action: "update",
+      sendAndClose({
+        current,
+        request: {
+          call: () => update({ docId, id: current.id, body }),
+          message: "コメントを修正できません",
+          action: "update",
+        },
       });
       return;
     }
-    await waitEdit(current, {
-      draft,
-      call: () => update({ docId, id: current.id, body }),
-      body,
+    await waitEdit({
+      current,
+      request: {
+        draft,
+        call: () => update({ docId, id: current.id, body }),
+        body,
+      },
     });
-  };
-  /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
-  const waitEdit = async (
-    current: OpenItem,
-    request: { draft: string; call: () => Promise<unknown>; body: string },
-  ): Promise<void> => {
-    const edit = editOf(current, request.draft);
-    busy = true;
-    redraw(current.id, { body: current.body, edit: edit("saving") });
-    const saved = await runStore(request.call, {
-      message: "コメントを修正できません",
-      action: "update",
-      id: current.id,
-    });
-    if (!isActive()) {
-      return;
-    }
-    busy = false;
-    if (!saved) {
-      focusField(
-        redraw(current.id, { body: current.body, edit: edit("failed") }),
-      );
-      return;
-    }
-    open = undefined;
-    onUpdated(current.id, request.body);
-    redraw(current.id, { body: request.body })
-      ?.querySelector<HTMLElement>('[data-action="edit"]')
-      ?.focus();
   };
 
   // ─── 削除 ───
@@ -238,7 +309,7 @@ export function attachCommentActions(options: {
       itemOf(id)?.querySelector(".mdmark-comment-body")?.textContent ?? "";
     close();
     open = { kind: "confirm", id, body, fieldId: "" };
-    redraw(id, { body, confirm: { state: "idle" } })
+    redraw({ id, props: { body, confirm: { state: "idle" } } })
       ?.querySelector<HTMLElement>('[data-action="cancel-remove"]')
       ?.focus();
   };
@@ -249,26 +320,38 @@ export function attachCommentActions(options: {
       return;
     }
     if (closeOnEvent) {
-      sendAndClose(current, {
-        call: () => remove({ docId, id: current.id }),
-        message: "コメントを削除できません",
-        action: "remove",
+      sendAndClose({
+        current,
+        request: {
+          call: () => remove({ docId, id: current.id }),
+          message: "コメントを削除できません",
+          action: "remove",
+        },
       });
       return;
     }
     busy = true;
-    redraw(current.id, { body: current.body, confirm: { state: "removing" } });
-    const removed = await runStore(() => remove({ docId, id: current.id }), {
-      message: "コメントを削除できません",
-      action: "remove",
+    redraw({
       id: current.id,
+      props: { body: current.body, confirm: { state: "removing" } },
+    });
+    const removed = await runStore({
+      call: () => remove({ docId, id: current.id }),
+      failure: {
+        message: "コメントを削除できません",
+        action: "remove",
+        id: current.id,
+      },
     });
     if (!isActive()) {
       return;
     }
     busy = false;
     if (!removed) {
-      redraw(current.id, { body: current.body, confirm: { state: "failed" } })
+      redraw({
+        id: current.id,
+        props: { body: current.body, confirm: { state: "failed" } },
+      })
         ?.querySelector<HTMLElement>('[data-action="confirm-remove"]')
         ?.focus();
       return;
@@ -277,13 +360,6 @@ export function attachCommentActions(options: {
     if (onRemoved(current.id)) {
       removeItem(current.id);
     }
-  };
-  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す */
-  const removeItem = (id: string): void => {
-    const item = itemOf(id);
-    const next = item?.nextElementSibling ?? item?.previousElementSibling;
-    item?.remove();
-    next?.querySelector<HTMLElement>("button")?.focus();
   };
 
   // ─── 受け取り ───
@@ -299,29 +375,7 @@ export function attachCommentActions(options: {
     if (!button || !id || busy) {
       return;
     }
-    runAction(button.dataset.action, id);
-  };
-  /** ボタンの `data-action` の操作を、そのコメントに行う */
-  const runAction = (action: string | undefined, id: string): void => {
-    switch (action) {
-      case "edit":
-        openEdit(id);
-        break;
-      case "remove":
-        openConfirm(id);
-        break;
-      case "cancel-edit":
-        close("edit");
-        break;
-      case "cancel-remove":
-        close("remove");
-        break;
-      case "confirm-remove":
-        if (open?.kind === "confirm" && open.id === id) {
-          void confirmRemove(open);
-        }
-        break;
-    }
+    runAction({ action: button.dataset.action, id });
   };
   const onSubmit = (event: Event): void => {
     event.preventDefault();
@@ -344,4 +398,4 @@ export function attachCommentActions(options: {
       return true;
     },
   };
-}
+};

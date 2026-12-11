@@ -11,16 +11,16 @@ data_models:
     summary: '`dist/view.js` が export する関数'
     properties:
       - name: drawView
-        type: '(el: HTMLElement, opts: MdmarkViewOptions) => () => void'
+        type: '({ el, opts }: { el: HTMLElement; opts: MdmarkViewOptions }) => () => void'
         description: '`mountView` が呼ぶ'
       - name: attachView
         type: '(view: HTMLElement) => () => void'
         description: '`mount` が描いた `div.mdmark-view` ごとに呼ぶ'
       - name: selectViewItem
-        type: '(el: HTMLElement, key: string | undefined) => void'
+        type: '({ el, key }: { el: HTMLElement; key: string | undefined }) => void'
         description: ビューのカスタム要素が `selected` を代入し直したときに呼ぶ。描き直さずに選択中の表示だけを書き換える
       - name: setViewStacked
-        type: '(el: HTMLElement, stacked: boolean) => void'
+        type: '({ el, stacked }: { el: HTMLElement; stacked: boolean }) => void'
         description: ビューのカスタム要素が要素の幅の変化で縦に並べるかを切り替えるときに呼ぶ。描き直さずにボードの `is-stacked` だけを書き換える
 functions:
   - name: drawView
@@ -31,15 +31,19 @@ functions:
     scope: public
     side_effects: '`el` の中を書き換え、表の絞り込みのドロワーを開いている間 `document` の受け取りを付ける'
     args:
-      - name: el
+      - name: params
+        type: '{ el: HTMLElement; opts: MdmarkViewOptions; hooks?: { keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.el
         type: HTMLElement
         required: true
         description: 描く先
-      - name: opts
+      - name: params.opts
         type: MdmarkViewOptions
         required: true
         description: 検めた指定
-      - name: hooks
+      - name: params.hooks
         type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
         required: false
         description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stacked`・`dragScroll` は `renderView` にそのまま指定する。`mountView` は指定しない
@@ -199,11 +203,15 @@ functions:
     scope: public
     summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
     args:
-      - name: el
+      - name: params
+        type: '{ el: HTMLElement; key: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.el
         type: HTMLElement
         required: true
         description: '`drawView` で描いた先'
-      - name: key
+      - name: params.key
         type: string | undefined
         required: true
         description: 選択中の項目のキー。`undefined` と無いキーは選択中を出さない
@@ -215,7 +223,7 @@ functions:
       - name: test_select_view_item
         case: 正常
         summary: 描き直さずに選択中を移す
-        condition: '`selected` を `T2` で描いて表形式に切り替え、状態で絞り込み、`T3` の行にフォーカスしてから `selectViewItem(el, "T3")` を呼ぶ'
+        condition: '`selected` を `T2` で描いて表形式に切り替え、状態で絞り込み、`T3` の行にフォーカスしてから `selectViewItem({ el, key: "T3" })` を呼ぶ'
         mock: なし（ブラウザ）
         expected: '`T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
     refs:
@@ -257,11 +265,15 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: el
+      - name: params
+        type: '{ el: HTMLElement; stacked: boolean }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.el
         type: HTMLElement
         required: true
         description: '`drawView` で描いた先'
-      - name: stacked
+      - name: params.stacked
         type: boolean
         required: true
         description: 縦に並べるか

@@ -18,11 +18,15 @@ functions:
     summary: 部品の HTML の全ての開始タグに `data-mdmark-own="{nonce}"` を追加する。描画の `sanitize` は、この属性を持つ要素にだけ記法の class・`data-*`・`id` を残し、属性は削除する
     description: 部品の HTML は文字をエスケープ済みで、文書の中身（`SLOT_MARKER` の位置）を含まないため、開始タグを `<{名前}` で見分けられる
     args:
-      - name: html
+      - name: params
+        type: '{ html: string; nonce: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.html
         type: string
         required: true
         description: 部品の HTML
-      - name: nonce
+      - name: params.nonce
         type: string
         required: true
         description: 描くごとに作るマーカーの値

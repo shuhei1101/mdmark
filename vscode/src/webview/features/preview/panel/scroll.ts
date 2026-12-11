@@ -33,7 +33,11 @@ const scrollerTop = (scroller: Element): number =>
     : scroller.getBoundingClientRect().top;
 
 /** 描いた文書の `data-source-line` を持つ要素を、位置の順に `Anchor` にして返却する。同じ行は最初の要素だけ、見えていない要素（高さ 0）・閉じたセクションの中の要素と、行や位置が戻る要素は除き、閉じたセクションの見出しには `collapsed` を付ける */
-export const collectAnchors = (options: {
+export const collectAnchors = ({
+  root,
+  scroller,
+  scale = 1,
+}: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** スクロールする要素 */
@@ -41,7 +45,6 @@ export const collectAnchors = (options: {
   /** `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率（既定 1） */
   scale?: number;
 }): Anchor[] => {
-  const { root, scroller, scale = 1 } = options;
   // 画面がスクロールするときは、文書の先頭からの位置は `getBoundingClientRect().top` に `scrollTop` を加算した値
   const origin = scrollerTop(scroller);
   const anchors: Anchor[] = [];
@@ -69,10 +72,13 @@ export const collectAnchors = (options: {
 };
 
 /** `matches` を満たす最後のマーカーの位置。無ければ `-1` */
-const lastIndexOf = (
-  anchors: Anchor[],
-  matches: (anchor: Anchor) => boolean,
-): number => {
+const lastIndexOf = ({
+  anchors,
+  matches,
+}: {
+  anchors: Anchor[];
+  matches: (anchor: Anchor) => boolean;
+}): number => {
   for (let index = anchors.length - 1; index >= 0; index -= 1) {
     if (matches(anchors[index])) {
       return index;
@@ -82,12 +88,21 @@ const lastIndexOf = (
 };
 
 /** 行以下の最後のマーカーと次のマーカーの間を、行の割合で内分した位置を返却する。行以下の最後のマーカーが閉じたセクションの見出しのときは、そのマーカーの位置。マーカーが無いか最初のマーカーより前は 0、最後のマーカーより後は最後のマーカーの位置 */
-export const topForLine = (anchors: Anchor[], line: number): number => {
+export const topForLine = ({
+  anchors,
+  line,
+}: {
+  anchors: Anchor[];
+  line: number;
+}): number => {
   const first = anchors[0];
   if (first === undefined || line < first.line) {
     return 0;
   }
-  const index = lastIndexOf(anchors, (anchor) => anchor.line <= line);
+  const index = lastIndexOf({
+    anchors,
+    matches: (anchor) => anchor.line <= line,
+  });
   const before = anchors[index];
   const after = anchors[index + 1];
   if (after === undefined || before.collapsed === true) {
@@ -98,15 +113,21 @@ export const topForLine = (anchors: Anchor[], line: number): number => {
 };
 
 /** 位置の前後のマーカーの間で内分した行番号を、切り捨てずに返却する。マーカーが無いか最初のマーカーより前は 0、最後のマーカーより後は最後のマーカーの行 */
-export const fractionalLineForTop = (
-  anchors: Anchor[],
-  top: number,
-): number => {
+export const fractionalLineForTop = ({
+  anchors,
+  top,
+}: {
+  anchors: Anchor[];
+  top: number;
+}): number => {
   const first = anchors[0];
   if (first === undefined || top < first.top) {
     return 0;
   }
-  const index = lastIndexOf(anchors, (anchor) => anchor.top <= top);
+  const index = lastIndexOf({
+    anchors,
+    matches: (anchor) => anchor.top <= top,
+  });
   const before = anchors[index];
   const after = anchors[index + 1];
   if (after === undefined) {
@@ -117,12 +138,22 @@ export const fractionalLineForTop = (
 };
 
 /** 位置の前後のマーカーの間で内分した行番号を、整数に切り捨てて返却する。マーカーが無いか最初のマーカーより前は 0、最後のマーカーより後は最後のマーカーの行 */
-export const lineForTop = (anchors: Anchor[], top: number): number => {
-  return Math.floor(fractionalLineForTop(anchors, top));
+export const lineForTop = ({
+  anchors,
+  top,
+}: {
+  anchors: Anchor[];
+  top: number;
+}): number => {
+  return Math.floor(fractionalLineForTop({ anchors, top }));
 };
 
 /** 狭い幅で右側の目次を文書の上端の帯にしているとき、帯の下端からスクロールする要素の上端までの高さを返却する。帯が無い（右側の目次が無い・広い幅の右の列）ときは 0 */
-export const topInset = (options: {
+export const topInset = ({
+  root,
+  scroller,
+  scale = 1,
+}: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** スクロールする要素 */
@@ -130,7 +161,6 @@ export const topInset = (options: {
   /** `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率（既定 1） */
   scale?: number;
 }): number => {
-  const { root, scroller, scale = 1 } = options;
   const aside = root.querySelector<HTMLElement>(".mdmark-side-toc");
   const content = root.querySelector<HTMLElement>(".mdmark-content");
   // 広い幅の右の列は本文の列より狭く、狭い幅の帯は本文の列と同じ幅を取る

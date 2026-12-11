@@ -58,18 +58,20 @@ test("test_build_csv_tables", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const tables = findTags(html, 'data-source="csv"');
+  const tables = findTags({ html, needle: 'data-source="csv"' });
   expect(tables).toHaveLength(2);
   expect(tables[0]).toContain('data-kind="data"');
   expect(tables[1]).toContain('data-kind="default"');
-  const raws = findTags(html, 'class="mdmark-raw"');
+  const raws = findTags({ html, needle: 'class="mdmark-raw"' });
   expect(raws).toHaveLength(2);
   expect(raws[0]).toContain("hidden");
-  expect(innerHtml(html, 'class="mdmark-raw"')).toContain("名前,値");
+  expect(innerHtml({ html, needle: 'class="mdmark-raw"' })).toContain(
+    "名前,値",
+  );
   expect(html).toContain("language-text");
-  expect(findTags(html, "<pre")).toHaveLength(4);
+  expect(findTags({ html, needle: "<pre" })).toHaveLength(4);
 });
 
 // 列の数を見出しにそろえて警告する（異常系）
@@ -77,15 +79,15 @@ test("test_build_csv_tables_when_columns_mismatch", () => {
   // 準備
   const markdown = ["```csv", "a,b,c", "1,2", "1,2,3,4", "```", ""].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const warning = innerHtml(html, "mdmark-syntax-warning");
+  const warning = innerHtml({ html, needle: "mdmark-syntax-warning" });
   expect(warning).toContain("2");
   expect(warning).toContain("3");
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
-    html.indexOf(findTag(html, 'data-source="csv"')),
+    html.indexOf(findTag({ html, needle: 'data-source="csv"' })),
   );
-  const rows = innerHtml(html, "<tbody").split("<tr").slice(1);
+  const rows = innerHtml({ html, needle: "<tbody" }).split("<tr").slice(1);
   expect(rows).toHaveLength(2);
   for (const row of rows) {
     expect(row.split("<td")).toHaveLength(4);

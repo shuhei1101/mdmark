@@ -15,9 +15,9 @@ functions:
     container: src/inline/inline-icon.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。`icon:` の行内のコードを部品『アイコン』にする'
+    summary: コアルール。`icon:` の行内のコードを部品『アイコン』にする
     description: |-
-      `icon` がオンなら、頭が `icon:` の `code_inline` のうち名前が `ICON_NAME_PATTERN` に合うものを部品『アイコン』にし、まとめた名前と `opts.icons` の名前は IconNode を指定する。
+      `icon` がオンなら、頭が `icon:` の `code_inline` のうち名前が `ICON_NAME_PATTERN` に合うものを部品『アイコン』にし、まとめた名前と `icons` の名前は IconNode を指定する。
       合わない名前はコードのまま残して段落の前に記載の警告を差し込む。
       `icon\:` は `\` を削除したコード、後ろが空か空白だけのものはコードのまま
     args:
@@ -43,7 +43,7 @@ functions:
         summary: 名前の記載方法に合わないと警告する
       - name: test_build_inline_icons_when_icon_nodes
         case: 正常
-        condition: '`` `icon:sailboat` `` と、`opts.icons` に `sailboat` の IconNode'
+        condition: '`` `icon:sailboat` `` と、`icons` に `sailboat` の IconNode'
         expected: '`sailboat` の `span` の中にその構造の `svg` がある'
         mock: なし
         summary: 指定した構造の表を使用する

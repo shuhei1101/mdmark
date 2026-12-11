@@ -8,25 +8,25 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ビューのストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-view--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-view--${id}` });
+};
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(page: Page): Promise<string[]> {
+const columnNames = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-view-column-name")
     .allInnerTexts()
     .then((names) => names.map((name) => name.trim()));
-}
+};
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
-function columnCounts(page: Page): Promise<string[]> {
+const columnCounts = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-view-column-count").allInnerTexts();
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(page: Page): Promise<number> {
+const visibleRows = (page: Page): Promise<number> => {
   return page.evaluate(
     () =>
       [
@@ -35,17 +35,23 @@ function visibleRows(page: Page): Promise<number> {
         ),
       ].filter((row) => !row.hidden).length,
   );
-}
+};
 
 /** 切り替えのボタンの `aria-pressed` を返却する */
-function pressed(page: Page, mode: "board" | "table"): Promise<string | null> {
+const pressed = ({
+  page,
+  mode,
+}: {
+  page: Page;
+  mode: "board" | "table";
+}): Promise<string | null> => {
   return page
     .locator(`.mdmark-view-switch-item[data-mode="${mode}"]`)
     .getAttribute("aria-pressed");
-}
+};
 
 /** ボードと表形式のうち、隠れているほうを返却する */
-function hiddenView(page: Page): Promise<string[]> {
+const hiddenView = (page: Page): Promise<string[]> => {
   return page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
@@ -55,24 +61,24 @@ function hiddenView(page: Page): Promise<string[]> {
       .filter((view) => view.hidden)
       .map((view) => view.className),
   );
-}
+};
 
 /** ボードの列の見出しのアイコンの形状を、並びの順に返却する */
-function columnIcons(page: Page): Promise<string[]> {
+const columnIcons = (page: Page): Promise<string[]> => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-view-column-head svg")].map(
       (icon) => icon.innerHTML,
     ),
   );
-}
+};
 
 // 状態の列の値ごとの列に、タイトルと残りの列を並べたボードで開く（Board）
 test("test_board", async () => {
   // 準備・実行
   const page = await open("board");
   // 検証
-  await expect(pressed(page, "board")).resolves.toBe("true");
-  await expect(pressed(page, "table")).resolves.toBe("false");
+  await expect(pressed({ page, mode: "board" })).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("false");
   await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-table"]);
   await expect(columnNames(page)).resolves.toEqual([
     "進行中",
@@ -94,7 +100,7 @@ test("test_table", async () => {
   // 準備・実行
   const page = await open("table");
   // 検証
-  await expect(pressed(page, "table")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("true");
   await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-board"]);
   await expect(visibleRows(page)).resolves.toBe(5);
   const buttons = page.locator("th button.mdmark-filter");
@@ -120,7 +126,7 @@ test("test_board_after_filter", async () => {
   // 準備・実行
   const page = await open("board-after-filter");
   // 検証
-  await expect(pressed(page, "board")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "board" })).resolves.toBe("true");
   await expect(page.locator(".mdmark-view-card").count()).resolves.toBe(5);
   await expect(columnCounts(page)).resolves.toEqual(["2", "2", "1"]);
   await expect(
@@ -237,7 +243,7 @@ test("test_board_disabled", async () => {
   await expect(board.getAttribute("aria-describedby")).resolves.toBe(
     "story-warning",
   );
-  await expect(pressed(page, "table")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("true");
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 
@@ -318,14 +324,14 @@ test("test_table_selected", async () => {
 });
 
 /** 項目の無い列の空の枠の文言（列の並びの順。空の枠の無い列は `null`） */
-function emptyTexts(page: Page): Promise<Array<string | null>> {
+const emptyTexts = (page: Page): Promise<Array<string | null>> => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-view-column")].map((column) => {
       const empty = column.querySelector(".mdmark-view-column-empty");
       return empty ? (empty.textContent?.trim() ?? "") : null;
     }),
   );
-}
+};
 
 // order と保留の列の空の文言を指定したボードで開く（OrderedWithEmpty）
 test("test_ordered_with_empty", async () => {
@@ -389,7 +395,10 @@ const NARROW_VIEW = { width: 390, height: 844 };
 // stacked のボードを幅 390px で開く（Stacked）
 test("test_stacked", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-view--stacked", NARROW_VIEW);
+  const page = await holder.openStory({
+    id: "parts-view--stacked",
+    viewport: NARROW_VIEW,
+  });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const layout = await page.evaluate(() => {
@@ -420,9 +429,12 @@ test("test_stacked", async () => {
 // dragScroll の、幅からはみ出す 6 列のボードを幅 800px で開く（DragScroll）
 test("test_drag_scroll", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-view--drag-scroll", {
-    width: 800,
-    height: 600,
+  const page = await holder.openStory({
+    id: "parts-view--drag-scroll",
+    viewport: {
+      width: 800,
+      height: 600,
+    },
   });
   // 検証
   const state = await page.evaluate(() => {

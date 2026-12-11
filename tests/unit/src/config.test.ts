@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { MdmarkConfig } from "../../../src/config.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 設定の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadConfig = () => import("../../../src/config.ts");
@@ -105,7 +106,7 @@ test("test_resolve_config", async () => {
 test("test_resolve_config_when_mermaid_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const given = {
+  const given = unchecked<MdmarkConfig>({
     mermaid: {
       url: "/vendor/mermaid.mjs",
       theme: "neutral",
@@ -116,10 +117,10 @@ test("test_resolve_config_when_mermaid_given", async () => {
         fontSize: 14,
       },
     },
-  } as unknown as MdmarkConfig;
-  const invalid = {
+  });
+  const invalid = unchecked<MdmarkConfig>({
     mermaid: { url: 1, theme: "no-such-theme", themeVariables: "x" },
-  } as unknown as MdmarkConfig;
+  });
   // 実行
   const results = [given, invalid, {}].map((config) =>
     resolveConfig({ config }),
@@ -144,9 +145,9 @@ test("test_resolve_config_when_mermaid_given", async () => {
 test("test_resolve_config_when_features_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const config = {
+  const config = unchecked<MdmarkConfig>({
     features: { print: false, unknown: true, other: "yes" },
-  } as unknown as MdmarkConfig;
+  });
   // 実行
   const resolved = resolveConfig({ config });
   // 検証
@@ -157,14 +158,14 @@ test("test_resolve_config_when_features_given", async () => {
 test("test_resolve_config_when_libraries_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const config = {
+  const config = unchecked<MdmarkConfig>({
     libraries: {
       "test-lib": "/fixtures/test-lib.js",
       "Bad Name": "/x.js",
       num: 1,
       constructor: "/c.js",
     },
-  } as unknown as MdmarkConfig;
+  });
   // 実行
   const resolved = resolveConfig({ config });
   // 検証
@@ -191,9 +192,9 @@ test("test_resolve_config_when_tooltip_placement_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
   const bottom: MdmarkConfig = { tooltips: { placement: "bottom" } };
-  const unknown = {
+  const unknown = unchecked<MdmarkConfig>({
     tooltips: { placement: "left" },
-  } as unknown as MdmarkConfig;
+  });
   // 実行
   const resolvedBottom = resolveConfig({ config: bottom });
   const resolvedUnknown = resolveConfig({ config: unknown });
@@ -207,7 +208,7 @@ test("test_resolve_config_when_syntax_url_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
   const given: MdmarkConfig = { syntax: { url: "/vendor/highlightjs/es/" } };
-  const invalid = { syntax: { url: 1 } } as unknown as MdmarkConfig;
+  const invalid = unchecked<MdmarkConfig>({ syntax: { url: 1 } });
   // 実行
   const resolvedGiven = resolveConfig({ config: given });
   const resolvedInvalid = resolveConfig({ config: invalid });
@@ -240,7 +241,7 @@ test("test_resolve_config_when_table_pin_given", async () => {
   const { resolveConfig } = await loadConfig();
   const through: MdmarkConfig = { table: { pin: "through" } };
   const unknown: MdmarkConfig = { table: { pin: "left" } };
-  const notString = { table: { pin: 1 } } as unknown as MdmarkConfig;
+  const notString = unchecked<MdmarkConfig>({ table: { pin: 1 } });
   // 実行
   const resolvedThrough = resolveConfig({ config: through });
   const resolvedUnknown = resolveConfig({ config: unknown });
@@ -257,13 +258,13 @@ test("test_resolve_config_when_table_pin_given", async () => {
 test("test_resolve_config_when_long_column_min_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { table: { long_column_min: 30 } },
     { table: { long_column_min: 0 } },
     { table: { long_column_min: "wide" } },
     { table: { long_column_min: -5 } },
     {},
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const result = configs.map(
     (config) => resolveConfig({ config }).table.longColumnMin,
@@ -276,12 +277,12 @@ test("test_resolve_config_when_long_column_min_given", async () => {
 test("test_resolve_config_when_pin_default_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { table: { pin_default: true } },
     { table: { pin_default: "yes" } },
     { table: { pin_default: false } },
     {},
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const result = configs.map(
     (config) => resolveConfig({ config }).table.pinDefault,
@@ -294,11 +295,11 @@ test("test_resolve_config_when_pin_default_given", async () => {
 test("test_resolve_config_when_code_wrap_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { code: { wrap: true } },
     { code: { wrap: "yes" } },
     {},
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const result = configs.map((config) => resolveConfig({ config }).code.wrap);
   // 検証
@@ -309,12 +310,12 @@ test("test_resolve_config_when_code_wrap_given", async () => {
 test("test_resolve_config_when_color_theme_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { colorTheme: "theme-slate" },
     { colorTheme: "sepia" },
     { colorTheme: 1 },
     {},
-  ] as MdmarkConfig[];
+  ]);
   // 実行
   const themes = configs.map((config) => resolveConfig({ config }).colorTheme);
   // 検証
@@ -330,12 +331,12 @@ test("test_resolve_config_when_color_theme_given", async () => {
 test("test_resolve_config_when_color_scheme_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { colorScheme: "dark" },
     { colorScheme: "sepia" },
     { colorScheme: 1 },
     {},
-  ] as MdmarkConfig[];
+  ]);
   // 実行
   const resolved = configs.map((config) => resolveConfig({ config }));
   // 検証
@@ -351,12 +352,12 @@ test("test_resolve_config_when_color_scheme_given", async () => {
 test("test_resolve_config_when_labels_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { labels: { paramCopy: "コピー" } },
     { labels: { paramCopy: "" } },
     { labels: { paramCopy: 1 } },
     { labels: { other: "x" } },
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const labels = configs.map((config) => resolveConfig({ config }).labels);
   // 検証
@@ -372,11 +373,11 @@ test("test_resolve_config_when_labels_given", async () => {
 test("test_resolve_config_when_html_scripts_url_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { "html-scripts": { url: "/vendor/babel.mjs" } },
     { "html-scripts": { url: 1 } },
     {},
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const resolved = configs.map((config) => resolveConfig({ config }));
   // 検証
@@ -392,10 +393,10 @@ test("test_resolve_config_when_html_scripts_url_given", async () => {
 test("test_resolve_config_when_diagram_placement_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const top = { tooltips: { diagramPlacement: "top" } } as MdmarkConfig;
-  const unknown = {
+  const top: MdmarkConfig = { tooltips: { diagramPlacement: "top" } };
+  const unknown = unchecked<MdmarkConfig>({
     tooltips: { diagramPlacement: "left" },
-  } as unknown as MdmarkConfig;
+  });
   const bodyOnly: MdmarkConfig = { tooltips: { placement: "bottom" } };
   // 実行
   const resolved = [top, unknown, bodyOnly].map((config) =>
@@ -488,12 +489,12 @@ test("test_resolve_map_config_when_packets", async () => {
 test("test_resolve_config_when_media_max_height_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const configs = [
+  const configs = unchecked<MdmarkConfig[]>([
     { media: { "max-height": "60%" } },
     { media: { "max-height": "80%" } },
     { media: { "max-height": "0%" } },
     { media: { "max-height": "60dvh" } },
-  ] as unknown as MdmarkConfig[];
+  ]);
   // 実行
   const result = configs.map(
     (config) => resolveConfig({ config }).media.maxHeight,

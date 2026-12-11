@@ -18,9 +18,9 @@ test("test_build_toc", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const toc = outerHtml(html, "mdmark-toc");
+  const toc = outerHtml({ html, needle: "mdmark-toc" });
   expect(toc).toContain(
     '<li><a href="#導入">導入</a><ul><li><a href="#前提">前提</a></li></ul></li>',
   );

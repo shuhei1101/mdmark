@@ -23,7 +23,7 @@ const RANGE = [
 ].join("\n");
 
 /** パスごとに `export default "{パス}"` を返却し、指定されたパスを記録する `bundle` */
-function recordingBundle(failing: string[] = []) {
+const recordingBundle = (failing: string[] = []) => {
   const calls: string[] = [];
   const bundle = async (paths: string[]) => {
     calls.push(...paths);
@@ -34,7 +34,7 @@ function recordingBundle(failing: string[] = []) {
     );
   };
   return { bundle, calls };
-}
+};
 
 // マーカーがある相対パスのライブラリと変換のライブラリだけを data: の URL に替える（正常系）
 test("test_embed_local_libraries", async () => {

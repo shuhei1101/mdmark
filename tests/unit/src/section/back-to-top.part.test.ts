@@ -15,13 +15,13 @@ test("test_render_back_to_top", async () => {
   // 実行
   const html = renderBackToTop();
   // 検証
-  const button = findTag(html, "<button");
+  const button = findTag({ html, needle: "<button" });
   expect(button).toContain('class="mdmark-back-to-top"');
   expect(button).toContain('type="button"');
   expect(button).toContain('aria-label="先頭へ戻る"');
   expect(button).toContain('title="先頭へ戻る"');
   expect(button).not.toMatch(HIDDEN_ATTRIBUTE);
-  expect(findTag(html, "<svg")).toContain('aria-hidden="true"');
+  expect(findTag({ html, needle: "<svg" })).toContain('aria-hidden="true"');
   expect(html).toContain('d="M5 3h14"');
 });
 
@@ -32,5 +32,5 @@ test("test_render_back_to_top_when_hidden", async () => {
   // 実行
   const html = renderBackToTop({ hidden: true });
   // 検証
-  expect(findTag(html, "<button")).toMatch(HIDDEN_ATTRIBUTE);
+  expect(findTag({ html, needle: "<button" })).toMatch(HIDDEN_ATTRIBUTE);
 });

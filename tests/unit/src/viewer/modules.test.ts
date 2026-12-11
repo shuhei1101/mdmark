@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MermaidModule from "../../../../src/mermaid.ts";
 
 /** 埋めたモジュールを用意する処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModules = () => import("../../../../src/viewer/modules.ts");
@@ -7,7 +8,7 @@ const loadModules = () => import("../../../../src/viewer/modules.ts");
 const loadHighlight = () => import("../../../../src/highlight.ts");
 
 /** mermaid のモジュールの記録を持つ処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadMermaid = (): Promise<typeof import("../../../../src/mermaid.ts")> =>
+const loadMermaid = (): Promise<typeof MermaidModule> =>
   import(
     /* @vite-ignore */ new URL("../../../../src/mermaid.ts", import.meta.url)
       .href
@@ -28,10 +29,10 @@ afterEach(async () => {
   vi.restoreAllMocks();
   const { setEmbeddedSyntax } = await loadHighlight();
   const { setEmbeddedLibraries } = await loadLibraries();
-  const { partModules, partModuleLoaders } = await loadPartModules();
+  const { clearPartModules, partModuleLoaders } = await loadPartModules();
   setEmbeddedSyntax(undefined);
   setEmbeddedLibraries(undefined);
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
 });
 
@@ -40,24 +41,26 @@ test("test_prepare_modules", async () => {
   // 準備
   const { prepareModules } = await loadModules();
   const libraries = await loadLibraries();
-  const { loadPartModule, partModules } = await loadPartModules();
-  partModules.clear();
+  const { loadPartModule, clearPartModules } = await loadPartModules();
+  clearPartModules();
   const chart = async () => ({ draw: () => {} });
   const register = vi.fn();
   const embeddedLibraries = { chart };
   // 実行
-  await prepareModules(
-    {
+  await prepareModules({
+    embedded: {
       parts: { view: VIEW_MODULE },
       libraries: embeddedLibraries,
       extensions: [async () => ({ default: GREET })],
     },
-    { register },
-  );
+    deps: { register },
+  });
   // 検証
-  const view = await loadPartModule("view");
+  const view = await loadPartModule({ name: "view" });
   expect(view.module).toBe(VIEW_MODULE);
-  await expect(loadPartModule("comments")).rejects.toBeInstanceOf(Error);
+  await expect(loadPartModule({ name: "comments" })).rejects.toBeInstanceOf(
+    Error,
+  );
   expect(libraries.embeddedLibraries).toBe(embeddedLibraries);
   expect(register).toHaveBeenCalledTimes(1);
   expect(register).toHaveBeenCalledWith(GREET);
@@ -72,8 +75,8 @@ test("test_prepare_modules_when_extension_fails", async () => {
     .mockImplementation(() => undefined);
   const register = vi.fn();
   // 実行
-  const prepared = prepareModules(
-    {
+  const prepared = prepareModules({
+    embedded: {
       parts: {},
       libraries: {},
       extensions: [
@@ -83,8 +86,8 @@ test("test_prepare_modules_when_extension_fails", async () => {
         async () => ({ default: GREET }),
       ],
     },
-    { register },
-  );
+    deps: { register },
+  });
   // 検証
   await expect(prepared).resolves.toBeUndefined();
   expect(register).toHaveBeenCalledTimes(1);
@@ -103,12 +106,15 @@ test("test_prepare_modules_when_syntax", async () => {
   };
   const deps = { register: vi.fn() };
   // 実行
-  await prepareModules(
-    { parts: {}, syntax, libraries: {}, extensions: [] },
+  await prepareModules({
+    embedded: { parts: {}, syntax, libraries: {}, extensions: [] },
     deps,
-  );
+  });
   const embedded = highlight.embeddedSyntax;
-  await prepareModules({ parts: {}, libraries: {}, extensions: [] }, deps);
+  await prepareModules({
+    embedded: { parts: {}, libraries: {}, extensions: [] },
+    deps,
+  });
   const missing = highlight.embeddedSyntax;
   // 検証
   expect(embedded).toBe(syntax);
@@ -126,12 +132,15 @@ test("test_prepare_modules_when_mermaid", async () => {
   };
   const deps = { register: vi.fn() };
   // 実行
-  await prepareModules(
-    { parts: {}, mermaid, libraries: {}, extensions: [] },
+  await prepareModules({
+    embedded: { parts: {}, mermaid, libraries: {}, extensions: [] },
     deps,
-  );
+  });
   const embedded = mermaidModule.embeddedMermaid;
-  await prepareModules({ parts: {}, libraries: {}, extensions: [] }, deps);
+  await prepareModules({
+    embedded: { parts: {}, libraries: {}, extensions: [] },
+    deps,
+  });
   const missing = mermaidModule.embeddedMermaid;
   // 検証
   expect(embedded).toBe(mermaid);

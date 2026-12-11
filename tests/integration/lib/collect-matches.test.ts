@@ -7,6 +7,7 @@ import type {
   MdmarkMatch,
   MdmarkMatches,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = {
   collectMatches: (input: {
@@ -17,10 +18,10 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 用語 `ワークスペース`（別名 `WS`）と、別名 `公開関数` の文書 `api` を持つ索引 */
 const INDEX: MdmarkIndex = {
@@ -68,12 +69,15 @@ const API_TARGET = {
 };
 
 /** 一致の行・始まり・終わりで本文を切り出した文字 */
-function cut(
-  body: string,
-  match: Pick<MdmarkMatch, "line" | "start" | "end">,
-): string {
+const cut = ({
+  body,
+  match,
+}: {
+  body: string;
+  match: Pick<MdmarkMatch, "line" | "start" | "end">;
+}): string => {
   return (body.split("\n")[match.line - 1] ?? "").slice(match.start, match.end);
-}
+};
 
 // 索引の用語・別名と文書の別名の一致を、参照先と本文の位置つきで返却する（正常系）
 test("test_normal", async () => {
@@ -117,7 +121,7 @@ test("test_normal", async () => {
     end: 23,
   });
   for (const match of inGuide) {
-    expect(cut(guide, match)).toBe(match.text);
+    expect(cut({ body: guide, match })).toBe(match.text);
   }
   // 文書自身の別名 `公開関数` は一致にならない
   expect(matches.byDocument.api?.map((match) => match.id)).toEqual(["ws"]);
@@ -215,7 +219,7 @@ test("test_normal_when_embedded_html_and_diagram", async () => {
   ]);
   expect(inGuide.map((match) => match.line)).toEqual([6, 16]);
   for (const match of inGuide) {
-    expect(cut(guide, match)).toBe(match.text);
+    expect(cut({ body: guide, match })).toBe(match.text);
   }
   expect(matches.targets).toEqual([WS_TARGET]);
 });
@@ -266,10 +270,12 @@ test("test_normal_when_escaped_text", async () => {
   ]);
   // 本文に記載したままの範囲を切り出すと、実体参照を戻したときに `text` と同じになる
   for (const match of inGuide) {
-    expect(cut(guide, match).replaceAll("&amp;", "&")).toBe(match.text);
+    expect(cut({ body: guide, match }).replaceAll("&amp;", "&")).toBe(
+      match.text,
+    );
   }
   const ab = inGuide.find((match) => match.id === "ab");
-  expect(ab && cut(guide, ab)).toBe("A&amp;B");
+  expect(ab && cut({ body: guide, match: ab })).toBe("A&amp;B");
   // 表の 2 つのセルの一致は、同じ行のそれぞれのセルの位置を指す
   const cells = inGuide.filter((match) => match.line === 13);
   expect(cells.map((match) => [match.text, match.start, match.end])).toEqual([
@@ -357,7 +363,7 @@ test("test_normal_when_avoided_term", async () => {
   ]);
   for (const match of avoided) {
     expect(match).toMatchObject({ ...WS_TARGET, text: "作業場" });
-    expect(cut(guide, match)).toBe("作業場");
+    expect(cut({ body: guide, match })).toBe("作業場");
   }
   // byDocument はやめた言い方を一致にしない
   expect(matches.byDocument.guide?.map((match) => match.text)).toEqual([
@@ -387,7 +393,7 @@ test("test_normal_when_notation_differs", async () => {
   });
   // 検証
   const found = matches.byDocument.guide ?? [];
-  expect(found.map((match) => cut(guide, match))).toEqual([
+  expect(found.map((match) => cut({ body: guide, match }))).toEqual([
     "ﾜｰｸｽﾍﾟｰｽ",
     "ＷＳ",
     "ws",
@@ -413,7 +419,9 @@ test("test_normal_when_notation_differs", async () => {
     text: "workplace",
     line: 3,
   });
-  expect(cut(guide, avoided[0] as MdmarkMatch)).toBe("WorkPlace");
+  expect(cut({ body: guide, match: unchecked<MdmarkMatch>(avoided[0]) })).toBe(
+    "WorkPlace",
+  );
   expect(matches.targets).toEqual([WS_TARGET]);
 });
 
@@ -422,14 +430,14 @@ test("test_normal_when_invalid_index", async () => {
   // 準備
   const { collectMatches } = await loadBuilt();
   // `meaning` を持たない用語 `マーカー` と、`path` を持たない文書 `broken` を追加した索引
-  const index = {
+  const index = unchecked<MdmarkIndex>({
     schema: 2,
     docs: [
       ...INDEX.docs,
       { id: "broken", title: "壊れた", aliases: ["壊れた文書"] },
     ],
     terms: [...(INDEX.terms ?? []), { id: "mark", term: "印" }],
-  } as unknown as MdmarkIndex;
+  });
   const documents = {
     "使い方/guide.md": "# 使い方\n\nWS・印・壊れた文書を並べる。\n",
   };
@@ -451,7 +459,7 @@ test("test_normal_when_aliases", async () => {
     schema: 2,
     docs: [{ id: "guide", path: "guide.md", title: "使い方" }],
   };
-  const aliases = [
+  const aliases = unchecked<MdmarkAlias[]>([
     {
       alias_type: "command",
       id: "unit-test",
@@ -474,7 +482,7 @@ test("test_normal_when_aliases", async () => {
       aliases: [],
       url: "http://127.0.0.1:8767/",
     },
-  ] as unknown as MdmarkAlias[];
+  ]);
   const guide =
     "# 使い方\n\n単体テストを流し、単体テストをもう一度流す。作業場と開発サーバーは使わない。\n";
   const documents = { "guide.md": guide };
@@ -493,7 +501,7 @@ test("test_normal_when_aliases", async () => {
       description: "ライブラリ本体の単体テストを流す",
       text: "単体テスト",
     });
-    expect(cut(guide, match)).toBe("単体テスト");
+    expect(cut({ body: guide, match })).toBe("単体テスト");
   }
   expect(matches.targets.map((target) => target.id)).toEqual(["unit-test"]);
   const avoided = matches.avoided.guide ?? [];
@@ -524,7 +532,7 @@ const WORD_COUNT = 676;
 const WORD_CHARS = "かきくけこさしすせそたちつてと漢字表現文書資料用語索引";
 
 /** 表 16 個・本文のセル 480 個の Markdown（6 列 5 行の表を 16 個並べる） */
-function tableHeavyMarkdown(): string {
+const tableHeavyMarkdown = (): string => {
   const table = (index: number): string =>
     [
       `## 表 ${index + 1}`,
@@ -541,24 +549,24 @@ function tableHeavyMarkdown(): string {
       "<!-- /table -->",
       "",
     ].join("\n");
-  return Array.from({ length: 16 }, (_, index) => table(index)).join("\n");
-}
+  return Array.from({ length: 16 }, (...[_, index]) => table(index)).join("\n");
+};
 
 /** `no` 番目の単語（5〜20 文字のかなと漢字の後ろに 3 桁の連番） */
-function word(no: number): string {
+const word = (no: number): string => {
   const length = 5 + (no % 16);
   const head = Array.from(
     { length },
-    (_, at) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
+    (...[_, at]) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
   ).join("");
   return `${head}${String(no).padStart(3, "0")}`;
-}
+};
 
 // 本文の文書 1 件と、1 つの単語だけを本文に持つ文書・用語を 676 件ずつ指定しても、上限の時間の中で一致を返却する（正常系（多くの文書と用語の一致を求める））
 test("test_normal_when_many_documents_and_terms", async () => {
   // 準備
   const { collectMatches } = await loadBuilt();
-  const numbers = Array.from({ length: WORD_COUNT }, (_, at) => at + 1);
+  const numbers = Array.from({ length: WORD_COUNT }, (...[_, at]) => at + 1);
   const index: MdmarkIndex = {
     schema: 2,
     docs: [

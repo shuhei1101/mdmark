@@ -1,13 +1,15 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import type * as MdmarkMapElementModule from "../../../../src/map/mdmark-map.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** map の図のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/map/mdmark-map.element.ts")
-    >("../../../../src/map/mdmark-map.element.ts"),
+    import.meta.glob<typeof MdmarkMapElementModule>(
+      "../../../../src/map/mdmark-map.element.ts",
+    ),
   );
 
 /** 部品のモジュールを読み込む処理を読み込む */
@@ -27,11 +29,11 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
-  setPartModuleLoader("map", loadMap);
+  setPartModuleLoader({ name: "map", loader: loadMap });
 });
 
 afterEach(() => {
@@ -52,25 +54,25 @@ type MapElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-map> */
-function createMap(): MapElement {
-  const element = document.createElement("mdmark-map") as MapElement;
+const createMap = (): MapElement => {
+  const element: MapElement = document.createElement("mdmark-map");
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
-async function settled(element: HTMLElement): Promise<void> {
+const settled = async (element: HTMLElement): Promise<void> => {
   await vi.waitFor(() =>
     expect(
       element.querySelector('figure.mdmark-diagram[data-diagram="map"]') ??
         element.querySelector(".mdmark-notice"),
     ).not.toBeNull(),
   );
-}
+};
 
 /** 要素の中央をポインターで押す */
-function press(target: Element): void {
+const press = (target: Element): void => {
   const box = target.getBoundingClientRect();
   const point = {
     bubbles: true,
@@ -82,16 +84,16 @@ function press(target: Element): void {
   target.dispatchEvent(new PointerEvent("pointerdown", point));
   window.dispatchEvent(new PointerEvent("pointerup", point));
   target.dispatchEvent(new MouseEvent("click", point));
-}
+};
 
 /** 図の外に描かれた本文（図の枠と通知ブロックのほかの段落） */
-function strayParagraphs(element: HTMLElement): Element[] {
+const strayParagraphs = (element: HTMLElement): Element[] => {
   return [...element.querySelectorAll("p")].filter(
     (paragraph) =>
       !paragraph.closest("figure.mdmark-diagram") &&
       !paragraph.closest(".mdmark-notice"),
   );
-}
+};
 
 // Mermaid と補足から構成図を描き、ノードの押下を送信する（正常系）
 test("test_render_now", async () => {
@@ -206,10 +208,10 @@ test("test_define_map_element", async () => {
     undefined,
     class extends HTMLElement {},
   ];
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn(() => registered.shift()),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineMapElement(registry);
   defineMapElement(registry);
@@ -229,16 +231,19 @@ test("test_render_now_when_options_extended", async () => {
   // 準備
   await loadElement();
   const map = await loadMap();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const calls: Array<{ html: string; hooks: unknown }> = [];
-  setPartModuleLoader("map", async () => ({
-    ...map,
-    attachMap: (...args: Parameters<typeof map.attachMap>) => {
-      calls.push({ html: args[0].innerHTML, hooks: args[2] });
-      return map.attachMap(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "map",
+    loader: async () => ({
+      ...map,
+      attachMap: (...args: Parameters<typeof map.attachMap>) => {
+        calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
+        return map.attachMap(...args);
+      },
+    }),
+  });
   const element = createMap();
   // 実行
   element.source = SOURCE;
@@ -265,10 +270,10 @@ test(
     // 準備
     await loadElement();
     const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader(
-      "mermaid",
-      () => import(/* @vite-ignore */ MERMAID_URL),
-    );
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => import(/* @vite-ignore */ MERMAID_URL),
+    });
     const element = createMap();
     // 実行
     element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -319,10 +324,10 @@ test(
     // 準備
     await loadElement();
     const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader(
-      "mermaid",
-      () => import(/* @vite-ignore */ MERMAID_URL),
-    );
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => import(/* @vite-ignore */ MERMAID_URL),
+    });
     const cases = [
       { source: SOURCE, options: { fill: true }, kind: "map" },
       {

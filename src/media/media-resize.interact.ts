@@ -18,19 +18,23 @@ const KEY_STEPS: Record<string, number> = {
 };
 
 /** 幅を下限以上、本文の幅以下の整数にする（本文の幅が下限より狭いときは本文の幅） */
-export const clampMediaWidth = (options: {
+export const clampMediaWidth = ({
+  maxWidth,
+  width,
+}: {
   width: number;
   maxWidth: number;
 }): number =>
-  Math.round(
-    Math.min(options.maxWidth, Math.max(MEDIA_RESIZE.minWidth, options.width)),
-  );
+  Math.round(Math.min(maxWidth, Math.max(MEDIA_RESIZE.minWidth, width)));
 
 /** 文書の中の同じ順の同じ動画だけが同じ幅を読み込む、文書の状態の記録の鍵 */
-export const mediaWidthKey = (options: {
+export const mediaWidthKey = ({
+  index,
+  src,
+}: {
   index: number;
   src: string;
-}): string => `${options.index}:${options.src}`;
+}): string => `${index}:${src}`;
 
 /** 動画の縦横の比（高さ ÷ 幅）。読み込んでいないときは描いた大きさから求める */
 const ratioOf = (video: HTMLVideoElement): number => {
@@ -42,7 +46,14 @@ const ratioOf = (video: HTMLVideoElement): number => {
 };
 
 /** リサイズハンドルで、縦横の比を保って動画の幅を変える操作を付ける。付けたときに保った幅を当て、その幅と操作を削除する関数を返却する */
-export const attachMediaResize = (options: {
+export const attachMediaResize = ({
+  figure,
+  video,
+  handle,
+  key,
+  widths,
+  maxWidth,
+}: {
   /** 動画の図 */
   figure: HTMLElement;
   /** 動画 */
@@ -56,7 +67,6 @@ export const attachMediaResize = (options: {
   /** 本文の幅を返却する */
   maxWidth: () => number;
 }): { restored: number | null; detach: () => void } => {
-  const { figure, video, handle, key, widths, maxWidth } = options;
   const controller = new AbortController();
   const { signal } = controller;
   // render が付けた幅（無ければ空）。戻すときにこの値にする
@@ -209,19 +219,21 @@ export const attachMediaResize = (options: {
 };
 
 /** `root` の中の再生バーを持つ動画ごとに、入れ物とリサイズハンドルを配置して操作を付け、配置した要素と操作を削除する関数を返却する */
-export const attachMediaResizes = (options: {
+export const attachMediaResizes = ({
+  root,
+  widths,
+}: {
   /** 描いた文書の根 */
   root: HTMLElement;
   /** 文書の動画の幅の記録 */
   widths: Map<string, number>;
 }): (() => void) => {
-  const { root, widths } = options;
   const cleanups: Array<() => void> = [];
-  const videos = ownedElements<HTMLVideoElement>(
+  const videos = ownedElements<HTMLVideoElement>({
     root,
-    "figure.mdmark-media > video",
-  );
-  videos.forEach((video, index) => {
+    selector: "figure.mdmark-media > video",
+  });
+  videos.forEach((...[video, index]) => {
     const figure = video.parentElement;
     if (!figure) {
       return;

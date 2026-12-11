@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { parse, stringify } from "yaml";
+import { isRecord } from "../src/shared/narrow.logic.ts";
 
 /** リポジトリの直下からのエージェントフローのフォルダ */
 export const AGENT_FLOW_DIR = "docs/agent-flow";
@@ -32,10 +33,6 @@ type SkillSpec = {
   frontmatter?: Record<string, unknown>;
 };
 
-/** 値がオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** 工程で使用するコマンドを示す行にする。コマンドが無ければ undefined */
 const commandLine = (calls: FlowCall[]): string | undefined => {
   const commands = calls
@@ -47,7 +44,13 @@ const commandLine = (calls: FlowCall[]): string | undefined => {
 };
 
 /** 工程の本文の行に、コマンドを示す行を加える */
-const withCommand = (step: FlowStep, command: string | undefined): string[] => {
+const withCommand = ({
+  step,
+  command,
+}: {
+  step: FlowStep;
+  command: string | undefined;
+}): string[] => {
   const lines = (step.body ?? step.name).split("\n");
   const commands = command === undefined ? [] : [command];
   // 本文が箇条書きで始まるときは、工程の名前とコマンドを箇条書きの前に置く
@@ -58,16 +61,51 @@ const withCommand = (step: FlowStep, command: string | undefined): string[] => {
 };
 
 /** 工程 1 つを番号付きの箇条書きの 1 項目にする */
-const renderStep = (step: FlowStep, index: number): string => {
-  const [first = "", ...rest] = withCommand(
+const renderStep = ({
+  step,
+  index,
+}: {
+  step: FlowStep;
+  index: number;
+}): string => {
+  const [first = "", ...rest] = withCommand({
     step,
-    commandLine(step.calls ?? []),
-  );
+    command: commandLine(step.calls ?? []),
+  });
   const when = step.when === undefined ? "" : `${step.when}: `;
   return [
     `${index + 1}. ${when}${first}`,
     ...rest.map((line) => (line === "" ? "" : `${ITEM_INDENT}${line}`)),
   ].join("\n");
+};
+
+/** 手順の項目の構造か（`name` を持つか） */
+const isFlowStep = (value: unknown): value is FlowStep =>
+  isRecord(value) && typeof value.name === "string";
+
+/** スキルの項目を、型の合うキーだけの `SkillSpec` にする */
+const skillSpecOf = (skill: Record<string, unknown>): SkillSpec => {
+  const { name, frontmatter } = skill;
+  const path = String(skill.path);
+  const args = Array.isArray(skill.arguments)
+    ? skill.arguments.filter(
+        (arg): arg is SkillArgument =>
+          isRecord(arg) &&
+          typeof arg.name === "string" &&
+          typeof arg.hint === "string" &&
+          typeof arg.description === "string",
+      )
+    : undefined;
+  const tools = Array.isArray(skill.allowed_tools)
+    ? skill.allowed_tools.filter((tool) => typeof tool === "string")
+    : undefined;
+  return {
+    path,
+    ...(typeof name === "string" ? { name } : {}),
+    ...(args === undefined ? {} : { arguments: args }),
+    ...(tools === undefined ? {} : { allowed_tools: tools }),
+    ...(isRecord(frontmatter) ? { frontmatter } : {}),
+  };
 };
 
 /** `type: skill` のエージェントフロー 1 枚から SKILL.md の文字列を作る */
@@ -82,7 +120,7 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
       `エージェントフロー ${String(flow.id)} は type: skill と skill.path を持つ必要があります`,
     );
   }
-  const spec = skill as SkillSpec;
+  const spec = skillSpecOf(skill);
   const args = spec.arguments ?? [];
   const frontmatter: Record<string, unknown> = {
     name: spec.name ?? basename(dirname(spec.path)),
@@ -96,7 +134,9 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
     }),
     ...spec.frontmatter,
   };
-  const steps = (flow.steps as FlowStep[]).map(renderStep);
+  const steps = (Array.isArray(flow.steps) ? flow.steps : [])
+    .filter(isFlowStep)
+    .map((...[step, index]) => renderStep({ step, index }));
   const sections = [
     `# ${String(flow.title)}`,
     ...(args.length > 0
@@ -114,11 +154,12 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
 };
 
 /** `docs/agent-flow/` の `type: skill` のエージェントフローごとに、`skill.path` へ SKILL.md を書き出す */
-export const writeSkills = async (options: {
+export const writeSkills = async ({
+  root,
+}: {
   /** 作業ツリーの場所 */
   root: string;
 }): Promise<string[]> => {
-  const { root } = options;
   const dir = join(root, AGENT_FLOW_DIR);
   if (!existsSync(dir)) {
     return [];
@@ -133,7 +174,8 @@ export const writeSkills = async (options: {
       continue;
     }
     const markdown = renderSkillMd(flow);
-    const path = (flow.skill as SkillSpec).path;
+    const { skill } = flow;
+    const path = isRecord(skill) ? String(skill.path) : "";
     await mkdir(dirname(join(root, path)), { recursive: true });
     await writeFile(join(root, path), markdown);
     written.push(path);

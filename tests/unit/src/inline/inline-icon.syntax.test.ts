@@ -8,12 +8,12 @@ test("test_build_inline_icons", () => {
   const markdown =
     "`icon:flag` と `icon:sailboat` と `icon\\:check` と `icon:`\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTag(html, 'data-icon="flag"')).toContain(
+  expect(findTag({ html, needle: 'data-icon="flag"' })).toContain(
     'class="mdmark-inline-icon"',
   );
-  expect(innerHtml(html, 'data-icon="flag"')).toContain("<svg");
+  expect(innerHtml({ html, needle: 'data-icon="flag"' })).toContain("<svg");
   expect(html).toContain(
     '<span class="mdmark-inline-icon" data-icon="sailboat" aria-hidden="true"></span>',
   );
@@ -26,26 +26,33 @@ test("test_build_inline_icons_when_invalid_name", () => {
   // 準備
   const markdown = "`icon:Rocket!`\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("<code>icon:Rocket!</code>");
   expect(html.indexOf("mdmark-syntax-warning")).toBeGreaterThanOrEqual(0);
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf("<code>icon:Rocket!</code>"),
   );
-  expect(innerHtml(html, "mdmark-syntax-warning")).toContain("Rocket!");
+  expect(innerHtml({ html, needle: "mdmark-syntax-warning" })).toContain(
+    "Rocket!",
+  );
 });
 
 // 指定した構造の表を使用する（正常系）
 test("test_build_inline_icons_when_icon_nodes", () => {
   // 準備
   const markdown = "`icon:sailboat`\n";
-  const icons = { sailboat: [["path", { d: "M22 18H2" }]] } as Record<
-    string,
-    Array<[string, Record<string, string>]>
-  >;
+  const icons: Record<string, Array<[string, Record<string, string>]>> = {
+    sailboat: [["path", { d: "M22 18H2" }]],
+  };
   // 実行
-  const { html } = renderDoc(markdown, {}, { icons });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { icons },
+  });
   // 検証
-  expect(innerHtml(html, 'data-icon="sailboat"')).toContain('d="M22 18H2"');
+  expect(innerHtml({ html, needle: 'data-icon="sailboat"' })).toContain(
+    'd="M22 18H2"',
+  );
 });

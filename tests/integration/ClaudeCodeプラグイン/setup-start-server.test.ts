@@ -35,8 +35,17 @@ afterEach(async () => {
 const START_TIMEOUT_MS = 60_000;
 
 /** 端末の設定を書き込む */
-const writeSettings = async (terminal: Terminal, yaml: string) => {
-  await writeFiles(dirname(terminal.settingsPath), { "settings.yaml": yaml });
+const writeSettings = async ({
+  terminal,
+  yaml,
+}: {
+  terminal: Terminal;
+  yaml: string;
+}) => {
+  await writeFiles({
+    root: dirname(terminal.settingsPath),
+    files: { "settings.yaml": yaml },
+  });
 };
 
 /** systemd --user で起動する端末。unit の名前はテスト専用にし、unit のファイルは user のマネージャーが読む場所に作らせる */
@@ -46,7 +55,7 @@ const createSystemdTerminal = async (extra: Record<string, string> = {}) => {
     XDG_CONFIG_HOME: USER_CONFIG_HOME,
     ...extra,
   });
-  await writeSettings(terminal, `serve:\n  systemdUnit: ${unit}\n`);
+  await writeSettings({ terminal, yaml: `serve:\n  systemdUnit: ${unit}\n` });
   return { terminal, unit };
 };
 
@@ -69,7 +78,13 @@ const createTerminalWithoutSystemd = async () => {
 };
 
 /** unit の値を 1 つ取る */
-const showValue = async (unit: string, property: string) =>
+const showValue = async ({
+  unit,
+  property,
+}: {
+  unit: string;
+  property: string;
+}) =>
   (await systemctl(["show", "-p", property, "--value", unit])).stdout.trim();
 
 /** unit の journal の本文 */
@@ -78,15 +93,19 @@ const journal = (unit: string) =>
     execFile(
       "journalctl",
       ["--user", "-u", unit, "--no-pager", "-o", "cat"],
-      (_error, stdout) => resolve(String(stdout)),
+      (...[_error, stdout]) => resolve(String(stdout)),
     );
   });
 
 /** tmux サーバーを別のセッションで先に起動しておく */
 const startOtherSession = async (terminal: Terminal) => {
   expect(
-    (await tmux(terminal, ["new-session", "-d", "-s", "other", "sleep 600"]))
-      .code,
+    (
+      await tmux({
+        terminal,
+        args: ["new-session", "-d", "-s", "other", "sleep 600"],
+      })
+    ).code,
   ).toBe(0);
 };
 
@@ -153,7 +172,7 @@ test.skipIf(!HAS_SYSTEMD)(
       (await runSetupScript({ args: ["start-server"], env: terminal.env }))
         .code,
     ).toBe(0);
-    const pid = await showValue(unit, "MainPID");
+    const pid = await showValue({ unit, property: "MainPID" });
     const file = await readFile(unitPath(unit), "utf8");
     // 実行
     const result = await runSetupScript({
@@ -165,7 +184,7 @@ test.skipIf(!HAS_SYSTEMD)(
     const output = JSON.parse(result.stdout);
     expect(output.result).toBe("already_running");
     expect(output.changes).toEqual([]);
-    expect(await showValue(unit, "MainPID")).toBe(pid);
+    expect(await showValue({ unit, property: "MainPID" })).toBe(pid);
     expect(await readFile(unitPath(unit), "utf8")).toBe(file);
   },
   START_TIMEOUT_MS,
@@ -207,7 +226,7 @@ test.skipIf(!HAS_SYSTEMD)(
       (await runSetupScript({ args: ["start-server"], env: terminal.env }))
         .code,
     ).toBe(0);
-    const pid = await showValue(unit, "MainPID");
+    const pid = await showValue({ unit, property: "MainPID" });
     const command = `exec ${terminal.env.MDMARK_SERVE_COMMAND}`;
     // 実行
     const result = await runSetupScript({
@@ -222,7 +241,7 @@ test.skipIf(!HAS_SYSTEMD)(
     expect(await readFile(unitPath(unit), "utf8")).toContain(
       `ExecStart=/bin/sh -c '${command.replaceAll("'", "'\\''")}'`,
     );
-    expect(await showValue(unit, "MainPID")).not.toBe(pid);
+    expect(await showValue({ unit, property: "MainPID" })).not.toBe(pid);
   },
   START_TIMEOUT_MS,
 );
@@ -235,15 +254,18 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
     const { terminal, unit } = await createSystemdTerminal();
     expect(
       (
-        await tmux(terminal, [
-          "new-session",
-          "-d",
-          "-s",
-          "mdmark-mcp",
-          "-e",
-          `MDMARK_PORT=${terminal.port}`,
-          terminal.env.MDMARK_SERVE_COMMAND,
-        ])
+        await tmux({
+          terminal,
+          args: [
+            "new-session",
+            "-d",
+            "-s",
+            "mdmark-mcp",
+            "-e",
+            `MDMARK_PORT=${terminal.port}`,
+            terminal.env.MDMARK_SERVE_COMMAND,
+          ],
+        })
       ).code,
     ).toBe(0);
     // 実行
@@ -257,7 +279,8 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
     expect(output.result).toBe("started");
     expect(output.changes).toEqual(["tmux_session_closed", "unit_written"]);
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-mcp"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
+        .code,
     ).not.toBe(0);
     expect((await systemctl(["is-active", unit])).stdout.trim()).toBe("active");
   },
@@ -285,7 +308,8 @@ test.skipIf(!HAS_TMUX)(
     expect(output.stop).toBe("tmux kill-session -t =mdmark-mcp");
     expect(output.log).toBe(terminal.logPath);
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-mcp"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
+        .code,
     ).toBe(0);
     expect(await readFile(terminal.logPath, "utf8")).toContain(
       `http://127.0.0.1:${terminal.port}/mcp`,
@@ -305,7 +329,7 @@ test.skipIf(!HAS_TMUX)(
         .code,
     ).toBe(0);
     const panes = ["list-panes", "-t", "=mdmark-mcp", "-F", "#{pane_pid}"];
-    const before = (await tmux(terminal, panes)).stdout;
+    const before = (await tmux({ terminal, args: panes })).stdout;
     // 実行
     const result = await runSetupScript({
       args: ["start-server"],
@@ -314,7 +338,7 @@ test.skipIf(!HAS_TMUX)(
     // 検証
     expect(result.code).toBe(0);
     expect(JSON.parse(result.stdout).result).toBe("already_running");
-    expect((await tmux(terminal, panes)).stdout).toBe(before);
+    expect((await tmux({ terminal, args: panes })).stdout).toBe(before);
   },
   START_TIMEOUT_MS,
 );
@@ -327,13 +351,10 @@ test.skipIf(!HAS_TMUX)(
     const terminal = await createTerminalWithoutSystemd();
     expect(
       (
-        await tmux(terminal, [
-          "new-session",
-          "-d",
-          "-s",
-          "mdmark-mcp",
-          "sleep 600",
-        ])
+        await tmux({
+          terminal,
+          args: ["new-session", "-d", "-s", "mdmark-mcp", "sleep 600"],
+        })
       ).code,
     ).toBe(0);
     // 実行
@@ -362,10 +383,10 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
         .code,
     ).toBe(0);
     await startOtherSession(terminal);
-    await writeSettings(
+    await writeSettings({
       terminal,
-      `serve:\n  launcher: tmux\n  systemdUnit: ${unit}\n`,
-    );
+      yaml: `serve:\n  launcher: tmux\n  systemdUnit: ${unit}\n`,
+    });
     // 実行
     const result = await runSetupScript({
       args: ["start-server"],
@@ -384,7 +405,8 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
       "active",
     );
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-mcp"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
+        .code,
     ).toBe(0);
   },
   START_TIMEOUT_MS,
@@ -400,7 +422,7 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
       (await runSetupScript({ args: ["start-server"], env: terminal.env }))
         .code,
     ).toBe(0);
-    const pid = await showValue(unit, "MainPID");
+    const pid = await showValue({ unit, property: "MainPID" });
     const file = await readFile(unitPath(unit), "utf8");
     await startOtherSession(terminal);
     const port = await findFreePort();
@@ -419,10 +441,11 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
       "enabled",
     );
     expect((await systemctl(["is-active", unit])).stdout.trim()).toBe("active");
-    expect(await showValue(unit, "MainPID")).toBe(pid);
+    expect(await showValue({ unit, property: "MainPID" })).toBe(pid);
     expect(await readFile(unitPath(unit), "utf8")).toBe(file);
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-mcp"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
+        .code,
     ).toBe(0);
   },
   START_TIMEOUT_MS,

@@ -18,7 +18,10 @@ export const PREVIEW_CUT_FEATURES = [
 ] as const;
 
 /** 描いた結果の要素に Markdown を描き、片付ける関数を返却する関数 */
-export type RenderPreview = (el: HTMLElement, markdown: string) => () => void;
+export type RenderPreview = (args: {
+  el: HTMLElement;
+  markdown: string;
+}) => () => void;
 
 /** ID を指す属性（空白で区切った複数の ID を持てる） */
 const ID_REFERENCE_ATTRIBUTES = [
@@ -32,7 +35,13 @@ const ID_REFERENCE_ATTRIBUTES = [
 let serial = 0;
 
 /** 描いた結果の中の `id` と、それを指す `href="#…"`・ID を指す属性の値に、`PREVIEW_ID_PREFIX` と通し番号の頭を付ける。描いた結果の外を指す値は書き換えない */
-export function prefixPreviewIds(el: HTMLElement, n: number): void {
+export const prefixPreviewIds = ({
+  el,
+  n,
+}: {
+  el: HTMLElement;
+  n: number;
+}): void => {
   const prefix = `${PREVIEW_ID_PREFIX}${n}-`;
   const ids = new Set<string>();
   for (const element of el.querySelectorAll<HTMLElement>("[id]")) {
@@ -50,15 +59,15 @@ export function prefixPreviewIds(el: HTMLElement, n: number): void {
       element.setAttribute(name, value.split(/\s+/).map(rename).join(" "));
     }
   }
-}
+};
 
 /** コピーのボタンが書き込む文字と同じ、`code` の文字から末尾の改行を 1 つ除いた元の Markdown */
-function sourceOf(block: Element): string {
+const sourceOf = (block: Element): string => {
   return (block.querySelector("pre > code")?.textContent ?? "").replace(
     /\n$/,
     "",
   );
-}
+};
 
 /** 1 つのコードブロックの描いた結果と Raw のボタン */
 type Preview = {
@@ -70,36 +79,51 @@ type Preview = {
 };
 
 /** 描いた結果と Raw のボタンを取り除き、`pre` を出す */
-function removePreview(item: Preview): void {
+const removePreview = (item: Preview): void => {
   item.cleanup?.();
   item.cleanup = undefined;
   item.preview.remove();
   item.button.remove();
   item.pre.hidden = false;
-}
+};
 
 /** 描いた結果の要素に中身を描き、`id` の頭を付ける。描けなければ描いた結果と Raw のボタンを取り除いて `false` を返却する */
-function renderInto(item: Preview, renderPreview: RenderPreview): boolean {
+const renderInto = ({
+  item,
+  renderPreview,
+}: {
+  item: Preview;
+  renderPreview: RenderPreview;
+}): boolean => {
   try {
-    item.cleanup = renderPreview(item.preview, sourceOf(item.block));
+    item.cleanup = renderPreview({
+      el: item.preview,
+      markdown: sourceOf(item.block),
+    });
   } catch {
     removePreview(item);
     return false;
   }
   serial += 1;
-  prefixPreviewIds(item.preview, serial);
+  prefixPreviewIds({ el: item.preview, n: serial });
   return true;
-}
+};
 
 /** 描いた結果と `pre` の表示をそろえ、`aria-pressed` を元の Markdown を出しているかに合わせる */
-function show(item: Preview, raw: boolean): void {
+const show = ({ item, raw }: { item: Preview; raw: boolean }): void => {
   item.pre.hidden = !raw;
   item.preview.hidden = raw;
   item.button.setAttribute("aria-pressed", String(raw));
-}
+};
 
 /** コードブロックの `pre` の後ろに描いた結果の要素を、帯の右の塊の先頭に Raw のボタンを配置する */
-function placePreview(block: HTMLElement, raw: boolean): Preview | undefined {
+const placePreview = ({
+  block,
+  raw,
+}: {
+  block: HTMLElement;
+  raw: boolean;
+}): Preview | undefined => {
   const pre = block.querySelector<HTMLElement>(":scope > pre");
   const bar = block.querySelector<HTMLElement>(":scope > .mdmark-code-bar");
   if (!pre || !bar) {
@@ -116,13 +140,16 @@ function placePreview(block: HTMLElement, raw: boolean): Preview | undefined {
     return undefined;
   }
   return { block, pre, preview, button, cleanup: undefined };
-}
+};
 
 /** `data-mdmark-markdown` を持つコードブロックに描いた結果と Raw のボタンを付け、押すたびに描いた結果と元の Markdown を切り替える。描いた結果とボタンを取り除く関数を返却する */
-export function attachCodePreviews(
-  root: HTMLElement,
-  renderPreview: RenderPreview,
-): () => void {
+export const attachCodePreviews = ({
+  root,
+  renderPreview,
+}: {
+  root: HTMLElement;
+  renderPreview: RenderPreview;
+}): (() => void) => {
   const blocks = [
     ...root.querySelectorAll<HTMLElement>(
       `.mdmark-code[${MARKDOWN_ATTRIBUTE}]`,
@@ -134,14 +161,14 @@ export function attachCodePreviews(
   const items: Preview[] = [];
   for (const block of blocks) {
     const raw = block.hasAttribute(RAW_ATTRIBUTE);
-    const item = placePreview(block, raw);
+    const item = placePreview({ block, raw });
     if (!item) {
       continue;
     }
-    if (!raw && !renderInto(item, renderPreview)) {
+    if (!raw && !renderInto({ item, renderPreview })) {
       continue;
     }
-    show(item, raw);
+    show({ item, raw });
     items.push(item);
   }
   const onClick = (event: Event): void => {
@@ -157,11 +184,11 @@ export function attachCodePreviews(
     if (
       !raw &&
       item.cleanup === undefined &&
-      !renderInto(item, renderPreview)
+      !renderInto({ item, renderPreview })
     ) {
       return;
     }
-    show(item, raw);
+    show({ item, raw });
   };
   root.addEventListener("click", onClick);
   return () => {
@@ -170,4 +197,4 @@ export function attachCodePreviews(
       removePreview(item);
     }
   };
-}
+};

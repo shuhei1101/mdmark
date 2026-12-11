@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 /** 書き出す図の形式 */
 export type MapExportFormat = "svg" | "png";
 
@@ -72,12 +73,15 @@ const isInherited = (name: string): boolean =>
   name.startsWith("fill");
 
 /** 図の枠のタイトル（無ければ `図 {番号}`）に拡張子を付け、使用できない文字を `_` にしたファイル名を返却する */
-export const mapExportFileName = (options: {
+export const mapExportFileName = ({
+  title,
+  index,
+  format,
+}: {
   title: string | undefined;
   index: number;
   format: MapExportFormat;
 }): string => {
-  const { title, index, format } = options;
   const base =
     title === undefined || title.trim() === "" ? `図 ${index}` : title;
   return `${base.replace(FORBIDDEN_CHARS_RE, "_")}.${format}`;
@@ -98,7 +102,7 @@ const createDefaultStyles = (): DefaultStyles => {
     "position:fixed;left:-10000px;top:0;width:10px;height:10px;border:0;visibility:hidden";
   document.body.append(frame);
   const doc = frame.contentDocument as Document;
-  const view = frame.contentWindow as Window;
+  const view = defined(frame.contentWindow);
   const svgRoot = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
   doc.body.append(svgRoot);
   const cache = new Map<string, CSSStyleDeclaration>();
@@ -123,7 +127,9 @@ const localUrls = (value: string): string | undefined => {
   let external = false;
   const out = value.replace(
     /url\(\s*(["']?)([^"')]*)\1\s*\)/g,
-    (_all, _quote, target: string) => {
+    (
+      ...[_all, _quote, target]: [_all: string, _quote: string, target: string]
+    ) => {
       const hash = target.indexOf("#");
       if (target.startsWith("data:")) return `url('${target}')`;
       if (hash < 0) {
@@ -137,10 +143,13 @@ const localUrls = (value: string): string | undefined => {
 };
 
 /** 元の計算したスタイルのうち、比べる値と異なるものを `style` 属性の文字にする（外を指す `url()` を持つプロパティは書き写さない） */
-const differingStyle = (
-  style: CSSStyleDeclaration,
-  compare: (name: string) => string,
-): string => {
+const differingStyle = ({
+  style,
+  compare,
+}: {
+  style: CSSStyleDeclaration;
+  compare: (name: string) => string;
+}): string => {
   const out: string[] = [];
   for (let i = 0; i < style.length; i += 1) {
     const name = style.item(i);
@@ -154,11 +163,15 @@ const differingStyle = (
 };
 
 /** 疑似要素の計算したスタイルを書き写した `span`（`content` が無ければ undefined） */
-const pseudoSpan = (
-  original: Element,
-  pseudo: "::before" | "::after",
-  context: { parent: CSSStyleDeclaration; defaults: DefaultStyles },
-): HTMLSpanElement | undefined => {
+const pseudoSpan = ({
+  original,
+  pseudo,
+  context,
+}: {
+  original: Element;
+  pseudo: "::before" | "::after";
+  context: { parent: CSSStyleDeclaration; defaults: DefaultStyles };
+}): HTMLSpanElement | undefined => {
   const style = getComputedStyle(original, pseudo);
   const content = style.getPropertyValue("content");
   if (content === "none" || content === "normal" || content === "") {
@@ -170,22 +183,27 @@ const pseudoSpan = (
   const base = context.defaults.of(span);
   span.setAttribute(
     "style",
-    differingStyle(style, (name) =>
-      name === "content"
-        ? content
-        : isInherited(name)
-          ? context.parent.getPropertyValue(name)
-          : base.getPropertyValue(name),
-    ),
+    differingStyle({
+      style,
+      compare: (name) =>
+        name === "content"
+          ? content
+          : isInherited(name)
+            ? context.parent.getPropertyValue(name)
+            : base.getPropertyValue(name),
+    }),
   );
   return span;
 };
 
 /** 元の要素と複製の要素の組を、親から順に計算したスタイルで書き写す */
-const copyStyles = (
-  pair: { original: Element; copy: Element; root: boolean },
-  defaults: DefaultStyles,
-): void => {
+const copyStyles = ({
+  pair,
+  defaults,
+}: {
+  pair: { original: Element; copy: Element; root: boolean };
+  defaults: DefaultStyles;
+}): void => {
   const { original, copy, root } = pair;
   const style = getComputedStyle(original);
   const base = defaults.of(original);
@@ -195,21 +213,26 @@ const copyStyles = (
       : getComputedStyle(original.parentElement);
   copy.setAttribute(
     "style",
-    differingStyle(style, (name) =>
-      isInherited(name) && !root
-        ? parent.getPropertyValue(name)
-        : base.getPropertyValue(name),
-    ),
+    differingStyle({
+      style,
+      compare: (name) =>
+        isInherited(name) && !root
+          ? parent.getPropertyValue(name)
+          : base.getPropertyValue(name),
+    }),
   );
   const context = { parent: style, defaults };
-  const before = pseudoSpan(original, "::before", context);
-  const after = pseudoSpan(original, "::after", context);
+  const before = pseudoSpan({ original, pseudo: "::before", context });
+  const after = pseudoSpan({ original, pseudo: "::after", context });
   const originals = [...original.children];
   const copies = [...copy.children];
-  originals.forEach((child, index) => {
+  originals.forEach((...[child, index]) => {
     const target = copies[index];
     if (target !== undefined)
-      copyStyles({ original: child, copy: target, root: false }, defaults);
+      copyStyles({
+        pair: { original: child, copy: target, root: false },
+        defaults,
+      });
   });
   if (before !== undefined) copy.prepend(before);
   if (after !== undefined) copy.append(after);
@@ -223,17 +246,23 @@ const isExcluded = (element: Element): boolean =>
 /** 除く要素に除外の目印を付けた複製を作る（元の要素は触らない） */
 const prunedClone = (stage: HTMLElement): { copy: HTMLElement } => {
   const copy = stage.cloneNode(true) as HTMLElement;
-  const walk = (original: Element, target: Element) => {
+  const walk = ({
+    original,
+    target,
+  }: {
+    original: Element;
+    target: Element;
+  }) => {
     const originals = [...original.children];
     const copies = [...target.children];
-    originals.forEach((child, index) => {
+    originals.forEach((...[child, index]) => {
       const twin = copies[index];
       if (twin === undefined) return;
       if (isExcluded(child)) twin.setAttribute("data-mdmark-export-drop", "");
-      else walk(child, twin);
+      else walk({ original: child, target: twin });
     });
   };
-  walk(stage, copy);
+  walk({ original: stage, target: copy });
   return { copy };
 };
 
@@ -304,7 +333,7 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
   let copy: HTMLElement;
   try {
     copy = prunedClone(stage).copy;
-    copyStyles({ original: stage, copy, root: true }, defaults);
+    copyStyles({ pair: { original: stage, copy, root: true }, defaults });
   } finally {
     defaults.dispose();
     restore();
@@ -322,7 +351,7 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
 
 /** SVG の文字を画像として読み込む */
 const loadImage = (svg: string): Promise<HTMLImageElement> =>
-  new Promise((resolve, reject) => {
+  new Promise((...[resolve, reject]) => {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error("SVG を画像として読み込めません"));
@@ -355,7 +384,7 @@ export const exportMapPng = async (
 };
 
 /** Blob をファイル名でブラウザに保存させる */
-const save = (blob: Blob, name: string): void => {
+const save = ({ blob, name }: { blob: Blob; name: string }): void => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -366,10 +395,13 @@ const save = (blob: Blob, name: string): void => {
 };
 
 /** 範囲の図の枠の書き出すボタンに、「SVG」「PNG」の要素の開閉と保存を付け、片付ける関数を返却する */
-export const attachMapExport = (
-  range: HTMLElement,
-  options: { index: number; title: () => string | undefined },
-): (() => void) => {
+export const attachMapExport = ({
+  range,
+  options,
+}: {
+  range: HTMLElement;
+  options: { index: number; title: () => string | undefined };
+}): (() => void) => {
   const button = () =>
     range.querySelector<HTMLButtonElement>('[data-tool="export"]');
   const panel = () =>
@@ -395,7 +427,10 @@ export const attachMapExport = (
     if (element === null) return;
     const image = exportMapSvg(element);
     if (format === "svg") {
-      save(new Blob([image.svg], { type: "image/svg+xml" }), fileName("svg"));
+      save({
+        blob: new Blob([image.svg], { type: "image/svg+xml" }),
+        name: fileName("svg"),
+      });
       setOpen(false);
       return;
     }
@@ -405,7 +440,7 @@ export const attachMapExport = (
       if (message !== null) message.textContent = PNG_UNAVAILABLE_MESSAGE;
       return;
     }
-    save(blob, fileName("png"));
+    save({ blob, name: fileName("png") });
     setOpen(false);
   };
   const onClick = (event: MouseEvent) => {

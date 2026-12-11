@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -25,25 +26,29 @@ afterEach(() => {
 });
 
 /** 構成図を描いて付ける */
-async function setUp() {
+const setUp = async () => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: FLOW, data: DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+      },
     }),
   );
   return range;
-}
+};
 
 /** キーを押す */
-const press = (target: Element, key: string) =>
+const press = ({ target, key }: { target: Element; key: string }) =>
   target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 
 /** 隠れていない項目 */
@@ -99,21 +104,21 @@ test("test_attach_map_list_when_keyboard", async () => {
     range.querySelectorAll('[role="treeitem"][tabindex="0"]').length;
   // 実行・検証
   const first = visibleItems(range)[0] as HTMLElement;
-  press(first, "ArrowDown");
+  press({ target: first, key: "ArrowDown" });
   expect(document.activeElement).toBe(visibleItems(range)[1]);
   expect(tabbable()).toBe(1);
   const group = range.querySelector<HTMLElement>(
     '[role="treeitem"][data-id="lib"]',
   ) as HTMLElement;
   group.focus();
-  press(group, "ArrowLeft");
+  press({ target: group, key: "ArrowLeft" });
   expect(group.getAttribute("aria-expanded")).toBe("false");
   expect(visibleItems(range).some((item) => item.dataset.id === "mount")).toBe(
     false,
   );
-  press(group, "ArrowRight");
+  press({ target: group, key: "ArrowRight" });
   expect(group.getAttribute("aria-expanded")).toBe("true");
-  press(group, "End");
+  press({ target: group, key: "End" });
   const items = visibleItems(range);
   expect(document.activeElement).toBe(items[items.length - 1]);
   expect(tabbable()).toBe(1);
@@ -134,19 +139,29 @@ test("test_flow_list_items", async () => {
       const kind = chart.nodes.find((item) => item.id === node)?.classes[0];
       return kind === undefined
         ? undefined
-        : (CONFIG.kinds as Record<string, { label: string }>)[kind]?.label;
+        : unchecked<Record<string, { label: string }>>(CONFIG.kinds)[kind]
+            ?.label;
     },
   });
   // 検証
   type Item = (typeof items)[number];
-  const pick = (list: Item[] | undefined, id: string): Item | undefined =>
-    (list ?? []).find((item) => item.id === id);
-  const lib = pick(items, "lib");
-  const read = pick(lib?.children, "read");
+  const pick = ({
+    list,
+    id,
+  }: {
+    list: Item[] | undefined;
+    id: string;
+  }): Item | undefined => (list ?? []).find((item) => item.id === id);
+  const lib = pick({ list: items, id: "lib" });
+  const read = pick({ list: lib?.children, id: "read" });
   expect(read).toBeDefined();
-  expect(pick(items, "user")?.out).toEqual(["→ mount（設定と Markdown）"]);
-  expect(pick(lib?.children, "mount")?.change).toBe("changed");
-  expect(pick(read?.children, "data")?.note).toBe("補足のキーと値を点検する");
+  expect(pick({ list: items, id: "user" })?.out).toEqual([
+    "→ mount（設定と Markdown）",
+  ]);
+  expect(pick({ list: lib?.children, id: "mount" })?.change).toBe("changed");
+  expect(pick({ list: read?.children, id: "data" })?.note).toBe(
+    "補足のキーと値を点検する",
+  );
 });
 
 // 記載順のメッセージ（正常系）

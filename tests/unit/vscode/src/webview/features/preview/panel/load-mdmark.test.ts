@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { unchecked } from "../../../../../../../unchecked.ts";
 
 /** 配布物の読み込みを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLoadMdmark = () =>
@@ -11,13 +12,13 @@ test("test_classify_load_failure", async () => {
   // 準備
   const { classifyLoadFailure } = await loadLoadMdmark();
   const fetchMock = vi.fn(
-    async (_url: string, _init?: RequestInit) =>
+    async (...[_url, _init]: [_url: string, _init?: RequestInit]) =>
       new Response(null, { status: 404 }),
   );
   // 実行
   const reason = await classifyLoadFailure({
     url: "https://cdn.jsdelivr.net/gh/x/mdmark@v9.9.9/dist/index.js",
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
   });
   // 検証
   expect(reason).toBe("versionMissing");
@@ -37,11 +38,11 @@ test("test_classify_load_failure_when_network_error", async () => {
   const reasons = [
     await classifyLoadFailure({
       url,
-      fetch: networkError as unknown as typeof fetch,
+      fetch: unchecked<typeof fetch>(networkError),
     }),
     await classifyLoadFailure({
       url,
-      fetch: unavailable as unknown as typeof fetch,
+      fetch: unchecked<typeof fetch>(unavailable),
     }),
   ];
   // 検証

@@ -5,7 +5,7 @@ const loadSanitize = async () => {
   const { sanitize } = await import("../../../../src/render/sanitize.ts");
   return {
     /** この描画のマーカーの値を決めて落とす */
-    sanitize: (html: string) => sanitize(html, "test-nonce"),
+    sanitize: (html: string) => sanitize({ html, nonce: "test-nonce" }),
   };
 };
 
@@ -326,7 +326,7 @@ const loadEmbedded = async () => {
   return {
     /** 文字をそのまま返却する `onText` で落とす */
     sanitizeEmbedded: (html: string) =>
-      sanitizeEmbedded(html, (text: string) => text),
+      sanitizeEmbedded({ html, onText: (text: string) => text }),
     sanitizeEmbeddedWith: sanitizeEmbedded,
     filterEmbeddedStyle,
   };
@@ -373,7 +373,7 @@ test("test_sanitize_embedded_when_text", async () => {
   const onText = (text: string) =>
     text.replaceAll("索引", '<span class="t">索引</span>');
   // 実行
-  const sanitized = sanitizeEmbeddedWith(html, onText);
+  const sanitized = sanitizeEmbeddedWith({ html, onText });
   // 検証
   expect(sanitized).toContain('<p><span class="t">索引</span></p>');
   expect(sanitized).toContain('<a href="#">索引</a>');
@@ -388,8 +388,12 @@ test("test_sanitize_embedded_when_keep_classes", async () => {
     '<div class="box mdmark-table has-tip" data-mdmark-keep-class="x">ノード</div>';
   const keepText = (text: string) => text;
   // 実行
-  const kept = sanitizeEmbeddedWith(html, keepText, true);
-  const dropped = sanitizeEmbeddedWith(html, keepText);
+  const kept = sanitizeEmbeddedWith({
+    html,
+    onText: keepText,
+    keepClasses: true,
+  });
+  const dropped = sanitizeEmbeddedWith({ html, onText: keepText });
   // 検証
   expect(kept).toBe('<div class="box" data-mdmark-keep-class>ノード</div>');
   expect(dropped).toBe("<div>ノード</div>");

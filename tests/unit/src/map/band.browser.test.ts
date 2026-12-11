@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 案内と再生の帯を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -12,7 +13,7 @@ afterEach(() => {
 
 /** 手順の数だけの帯の手順 */
 const stepsOf = (count: number) =>
-  Array.from({ length: count }, (_, index) => ({
+  Array.from({ length: count }, (...[_, index]) => ({
     title: `手順 ${index + 1}`,
     text: "",
     nodes: [`n${index}`],
@@ -21,11 +22,17 @@ const stepsOf = (count: number) =>
   }));
 
 /** 図の枠を配置して帯を付ける */
-async function setUp(options: { count?: number; width?: number } = {}) {
+const setUp = async ({
+  count,
+  width,
+}: {
+  count?: number;
+  width?: number;
+} = {}) => {
   const { attachBand } = await loadBand();
-  const steps = stepsOf(options.count ?? 4);
+  const steps = stepsOf(count ?? 4);
   const root = createRootFromHtml(
-    `<figure class="mdmark-diagram" style="width: ${options.width ?? 1280}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
+    `<figure class="mdmark-diagram" style="width: ${width ?? 1280}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
   );
   const figure = root.querySelector("figure") as HTMLElement;
   const stage = root.querySelector(".stage") as HTMLElement;
@@ -39,9 +46,9 @@ async function setUp(options: { count?: number; width?: number } = {}) {
       applied.push(
         step === undefined
           ? undefined
-          : steps.indexOf(step as (typeof steps)[number]),
+          : steps.indexOf(unchecked<(typeof steps)[number]>(step)),
       ),
-    onStep: (_step, index) => stepped.push(index),
+    onStep: ({ index }) => stepped.push(index),
   });
   const segment = (index: number) =>
     root.querySelectorAll<HTMLElement>(".map-band-seg")[index] as HTMLElement;
@@ -67,10 +74,10 @@ async function setUp(options: { count?: number; width?: number } = {}) {
     bar,
     fill,
   };
-}
+};
 
 /** 押して離す（離す位置は押した位置から `dx` だけ右） */
-function press(target: Element, dx = 0) {
+const press = ({ target, dx = 0 }: { target: Element; dx?: number }) => {
   target.dispatchEvent(
     new PointerEvent("pointerdown", {
       bubbles: true,
@@ -86,14 +93,14 @@ function press(target: Element, dx = 0) {
     }),
   );
   (target as HTMLElement).click();
-}
+};
 
 /** バーにキーを送る */
-function key(target: Element, name: string) {
+const key = ({ target, name }: { target: Element; name: string }) => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key: name, bubbles: true }),
   );
-}
+};
 
 // 区切りで手順へ移る（正常系）
 test("test_attach_band_when_segment", async () => {
@@ -164,10 +171,10 @@ test("test_attach_band_when_keys", async () => {
   const { applied, bar } = await setUp();
   bar().focus();
   // 実行
-  key(bar(), "ArrowRight");
-  key(bar(), "ArrowRight");
-  key(bar(), "Home");
-  key(bar(), "Escape");
+  key({ target: bar(), name: "ArrowRight" });
+  key({ target: bar(), name: "ArrowRight" });
+  key({ target: bar(), name: "Home" });
+  key({ target: bar(), name: "Escape" });
   // 検証
   expect(applied).toEqual([0, 1, 0, undefined]);
   expect(document.activeElement).toBe(bar());
@@ -181,17 +188,17 @@ test("test_attach_band_when_stopped_outside", async () => {
   const stops = () => applied.filter((value) => value === undefined).length;
   // 実行・検証: 帯のタイトルを押す
   segment(1).click();
-  press(root.querySelector(".map-band-title") as HTMLElement);
+  press({ target: root.querySelector(".map-band-title") as HTMLElement });
   expect(stops()).toBe(1);
   // 実行・検証: 図の枠の空いた場所で 2px 動かして離す
   segment(1).click();
-  press(stage, 2);
+  press({ target: stage, dx: 2 });
   expect(stops()).toBe(2);
   // 実行・検証: 4px・10px 動かして離す、ノードの上で押して離す
   segment(1).click();
-  press(stage, 4);
-  press(stage, 10);
-  press(node);
+  press({ target: stage, dx: 4 });
+  press({ target: stage, dx: 10 });
+  press({ target: node });
   expect(stops()).toBe(2);
 });
 
@@ -223,7 +230,7 @@ test("test_attach_band_when_dense", async () => {
 });
 
 /** 図の枠とノード 2 つを配置して拡大・縮小を付け、矩形へ移す処理を見張る */
-async function setUpFollow(reducedMotion: boolean) {
+const setUpFollow = async (reducedMotion: boolean) => {
   const { createFollow } = await loadBand();
   const { attachZoom } = await import(
     "../../../../src/shared/zoom.interact.ts"
@@ -243,7 +250,7 @@ async function setUpFollow(reducedMotion: boolean) {
   });
   const focusRect = vi.spyOn(zoom, "focusRect").mockImplementation(() => {});
   const centerRect = vi.spyOn(zoom, "centerRect").mockImplementation(() => {});
-  const follow = createFollow(figure, reducedMotion);
+  const follow = createFollow({ figure, reducedMotion });
   return {
     follow,
     viewport,
@@ -251,7 +258,7 @@ async function setUpFollow(reducedMotion: boolean) {
     centerRect,
     detach: () => zoom.detach(),
   };
-}
+};
 
 // 読者が触る（正常系）
 test("test_create_follow_when_touched", async () => {
@@ -279,8 +286,8 @@ test("test_create_follow_when_reduced_motion", async () => {
   follow.reveal(["n1", "n2"]);
   detach();
   // 検証
-  expect(centerRect).toHaveBeenCalledWith(
-    { x: 100, y: 50, width: 260, height: 130 },
-    { duration: 0 },
-  );
+  expect(centerRect).toHaveBeenCalledWith({
+    rect: { x: 100, y: 50, width: 260, height: 130 },
+    options: { duration: 0 },
+  });
 });

@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CodeBlockInteractModule from "../../../../src/code-block/code-block.interact.ts";
+import type * as CodeFoldInteractModule from "../../../../src/code-block/code-fold.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** コードブロックの操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadCodeBlocks = (): Promise<
-  typeof import("../../../../src/code-block/code-block.interact.ts")
-> =>
+const loadCodeBlocks = (): Promise<typeof CodeBlockInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-block.interact.ts",
@@ -17,12 +17,12 @@ const loadCodeBlocks = (): Promise<
 const detachers: Array<() => void> = [];
 
 /** 言語 `ts` のコードブロック 1 つの文書 */
-function tsBlock(lines: string[]): string {
+const tsBlock = (lines: string[]): string => {
   return ["```ts", ...lines, "```", ""].join("\n");
-}
+};
 
 /** コードブロックのコピーのボタンを返却する（無ければ例外） */
-function copyButton(root: HTMLElement): HTMLButtonElement {
+const copyButton = (root: HTMLElement): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     ".mdmark-code-bar button.mdmark-code-copy",
   );
@@ -30,7 +30,7 @@ function copyButton(root: HTMLElement): HTMLButtonElement {
     throw new Error("コピーのボタンが無い");
   }
   return button;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -145,9 +145,7 @@ test("test_attach_code_copy_when_detached", async () => {
 });
 
 /** コードの行の畳みの操作を読み込む（ファイルが無い間は URL を組んで読み込む） */
-const loadCodeFolds = (): Promise<
-  typeof import("../../../../src/code-block/code-fold.interact.ts")
-> =>
+const loadCodeFolds = (): Promise<typeof CodeFoldInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-fold.interact.ts",
@@ -184,7 +182,7 @@ test("test_attach_code_copy_when_folded", async () => {
       "",
     ].join("\n"),
   );
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   detachers.push(attachCodeCopy(root));
   // 実行
   copyButton(root).click();
@@ -215,7 +213,7 @@ test("test_attach_code_copy_when_file_tree", async () => {
       import.meta.url,
     ).href
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   // 実行
   detachers.push(attachCodeCopy(root));
   // 検証
@@ -247,16 +245,16 @@ const WRAP_DOC = [
 ].join("\n");
 
 /** 帯の折り返しのボタンを文書の順に返却する */
-function wrapToggles(root: HTMLElement): HTMLButtonElement[] {
+const wrapToggles = (root: HTMLElement): HTMLButtonElement[] => {
   return [
     ...root.querySelectorAll<HTMLButtonElement>(
       ".mdmark-code-bar button.mdmark-code-wrap-toggle",
     ),
   ];
-}
+};
 
 /** コードブロックの pre とファイルツリーが折り返しているかを文書の順に返却する */
-function wrapStates(root: HTMLElement): boolean[] {
+const wrapStates = (root: HTMLElement): boolean[] => {
   return [
     ...root.querySelectorAll<HTMLElement>(".mdmark-code pre, div.mdmark-tree"),
   ].map((element) =>
@@ -264,18 +262,18 @@ function wrapStates(root: HTMLElement): boolean[] {
       element.matches("pre") ? "mdmark-code-wrap" : "mdmark-tree-wrap",
     ),
   );
-}
+};
 
 /** ファイルツリーに帯と操作を付ける（折り返しのボタンを配置する帯は attachFileTrees が付ける） */
-async function attachTrees(root: HTMLElement): Promise<void> {
+const attachTrees = async (root: HTMLElement): Promise<void> => {
   const { attachFileTrees } = await import(
     /* @vite-ignore */ new URL(
       "../../../../src/tree/tree.interact.ts",
       import.meta.url,
     ).href
   );
-  detachers.push(attachFileTrees(root));
-}
+  detachers.push(attachFileTrees({ root }));
+};
 
 // 押したブロックだけを切り替える（正常系）
 test("test_attach_code_wraps", async () => {
@@ -283,7 +281,7 @@ test("test_attach_code_wraps", async () => {
   const { attachCodeWraps } = await loadCodeBlocks();
   const { root } = createRoot(WRAP_DOC);
   await attachTrees(root);
-  detachers.push(attachCodeWraps(root, { defaultWrap: false }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: false } }));
   const toggles = wrapToggles(root);
   const before = toggles.map((toggle) => toggle.getAttribute("aria-pressed"));
   // 実行
@@ -317,7 +315,7 @@ test("test_attach_code_wraps_when_default_wrap", async () => {
   );
   await attachTrees(root);
   // 実行
-  detachers.push(attachCodeWraps(root, { defaultWrap: true }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: true } }));
   // 検証
   expect(wrapStates(root)).toEqual([true, true]);
   expect(
@@ -332,9 +330,12 @@ test("test_attach_code_wraps_when_updated", async () => {
   const partStates: PartStates = new Map();
   const first = createRoot(WRAP_DOC);
   await attachTrees(first.root);
-  const detach = attachCodeWraps(first.root, {
-    defaultWrap: false,
-    partStates,
+  const detach = attachCodeWraps({
+    root: first.root,
+    options: {
+      defaultWrap: false,
+      partStates,
+    },
   });
   wrapToggles(first.root)[0]?.click();
   detach();
@@ -343,7 +344,10 @@ test("test_attach_code_wraps_when_updated", async () => {
   const second = createRoot(WRAP_DOC);
   await attachTrees(second.root);
   detachers.push(
-    attachCodeWraps(second.root, { defaultWrap: false, partStates }),
+    attachCodeWraps({
+      root: second.root,
+      options: { defaultWrap: false, partStates },
+    }),
   );
   // 検証: 1 つ目は押した後の状態、ほかは描いた直後の状態
   expect(wrapStates(second.root)).toEqual([false, false, false]);
@@ -361,7 +365,7 @@ test("test_attach_code_wraps_when_order", async () => {
   const { root } = createRoot(tsBlock(["const a = 1;"]));
   detachers.push(attachCodeCopy(root));
   // 実行
-  detachers.push(attachCodeWraps(root, { defaultWrap: false }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: false } }));
   // 検証
   const meta = root.querySelector(".mdmark-code-bar .mdmark-code-meta");
   const buttons = [...(meta?.querySelectorAll("button") ?? [])].map(

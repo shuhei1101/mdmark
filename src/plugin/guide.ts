@@ -1,4 +1,5 @@
 import type { IndexProblem } from "../knowledge/index-shape.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 
 /** ガイドの索引の 1 行 */
 export type GuideEntry = {
@@ -21,19 +22,17 @@ const PAGE_PREFIX = "docs/";
 /** 本文のページの拡張子 */
 const PAGE_SUFFIX = ".md";
 
-/** 値がオブジェクト（配列でない）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /** 行のキーと値の型の合わない場所 */
-function entryShapeProblems(
-  item: Record<string, unknown>,
-  where: string,
-): IndexProblem[] {
+const entryShapeProblems = ({
+  item,
+  where,
+}: {
+  item: Record<string, unknown>;
+  where: string;
+}): IndexProblem[] => {
   const problems: IndexProblem[] = [];
   for (const key of Object.keys(item)) {
-    if (!(ENTRY_KEYS as readonly string[]).includes(key)) {
+    if (!oneOf(ENTRY_KEYS)(key)) {
       problems.push({
         where: `${where}.${key}`,
         message: `\`${key}\` は記載できません`,
@@ -50,15 +49,19 @@ function entryShapeProblems(
     }
   }
   return problems;
-}
+};
 
 /** 行の合わない場所。名前は `names` に記録し、前の行と重なれば合わない場所にする */
-function entryProblems(
-  item: Record<string, unknown>,
-  where: string,
-  names: Set<string>,
-): IndexProblem[] {
-  const problems = entryShapeProblems(item, where);
+const entryProblems = ({
+  item,
+  where,
+  names,
+}: {
+  item: Record<string, unknown>;
+  where: string;
+  names: Set<string>;
+}): IndexProblem[] => {
+  const problems = entryShapeProblems({ item, where });
   const { name, page } = item;
   if (typeof name === "string" && name !== "") {
     if (names.has(name)) {
@@ -80,13 +83,15 @@ function entryProblems(
     });
   }
   return problems;
-}
+};
 
 /** 値をガイドの索引の構造で検査し、合う行と合わない場所の一覧を返却する */
-export function parseGuideIndex(value: unknown): {
+export const parseGuideIndex = (
+  value: unknown,
+): {
   entries: GuideEntry[];
   problems: IndexProblem[];
-} {
+} => {
   const entries: GuideEntry[] = [];
   const problems: IndexProblem[] = [];
   if (!isRecord(value)) {
@@ -112,17 +117,26 @@ export function parseGuideIndex(value: unknown): {
     return { entries, problems };
   }
   const names = new Set<string>();
-  value.guides.forEach((item: unknown, position) => {
-    const where = `guides[${position}]`;
-    if (!isRecord(item)) {
-      problems.push({ where, message: "行はオブジェクトにします" });
-      return;
-    }
-    const found = entryProblems(item, where, names);
-    problems.push(...found);
-    if (found.length === 0) {
-      entries.push(item as GuideEntry);
-    }
-  });
+  value.guides.forEach(
+    (...[item, position]: [item: unknown, position: number]) => {
+      const where = `guides[${position}]`;
+      if (!isRecord(item)) {
+        problems.push({ where, message: "行はオブジェクトにします" });
+        return;
+      }
+      const found = entryProblems({ item, where, names });
+      problems.push(...found);
+      const { name, when, summary, page } = item;
+      if (
+        found.length === 0 &&
+        typeof name === "string" &&
+        typeof when === "string" &&
+        typeof summary === "string" &&
+        typeof page === "string"
+      ) {
+        entries.push({ name, when, summary, page });
+      }
+    },
+  );
   return { entries, problems };
-}
+};

@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 閉じた状態は、タイトルだけを出して中身を隠す（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-detailsrange--closed");
+  const page = await holder.openStory({ id: "parts-detailsrange--closed" });
   // 検証
   const details = page.locator("details.mdmark-collapsible");
   await expect(
@@ -28,7 +28,7 @@ test("test_closed", async () => {
 // open を指定した状態は、中身を出す（Open）
 test("test_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-detailsrange--open");
+  const page = await holder.openStory({ id: "parts-detailsrange--open" });
   // 検証
   await expect(page.locator("summary").innerText()).resolves.toContain(
     "実行の例",

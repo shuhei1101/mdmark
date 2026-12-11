@@ -74,7 +74,10 @@ export type DocumentView = {
   /** 描く先を包む要素の倍率を替え、見えている先頭の行を保つ */
   setZoom: (level: number) => void;
   /** `selector` に該当する要素ごとの様子を返却する（テストのときだけ） */
-  inspect: (selector: string, play?: boolean) => Promise<InspectedElement[]>;
+  inspect: (args: {
+    selector: string;
+    play?: boolean | undefined;
+  }) => Promise<InspectedElement[]>;
   /** パネルの部品を axe で検査する（テストのときだけ） */
   audit: () => Promise<AxeViolation[]>;
 };
@@ -84,7 +87,13 @@ const scroller = (): Element =>
   document.scrollingElement ?? document.documentElement;
 
 /** `light`・`dark` のときだけ包む要素に配色の class を付け、`auto` のときは両方を削除する */
-const applyTheme = (root: HTMLElement, theme: PreviewTheme): void => {
+const applyTheme = ({
+  root,
+  theme,
+}: {
+  root: HTMLElement;
+  theme: PreviewTheme;
+}): void => {
   root.classList.toggle("mdmark-theme-light", theme === "light");
   root.classList.toggle("mdmark-theme-dark", theme === "dark");
 };
@@ -132,6 +141,12 @@ const playMedia = async (selector: string): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, INSPECT_PLAY_MS));
 };
 
+/** `window.axe` が axe-core の `run` を持つか */
+const isAxe = (value: unknown): value is NonNullable<AxeGlobal["axe"]> =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof Reflect.get(value, "run") === "function";
+
 /** `preview.js` と同じ場所の `test/axe.js` を読み込み、`window.axe` を返却する */
 const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
   const script = document.querySelector<HTMLScriptElement>(
@@ -143,15 +158,19 @@ const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
   await import(
     /* @vite-ignore */ script.src.replace(/preview\.js$/, "test/axe.js")
   );
-  const { axe } = window as unknown as AxeGlobal;
-  if (axe === undefined) {
+  const axe: unknown = Reflect.get(window, "axe");
+  if (!isAxe(axe)) {
     throw new Error("axe を読み込めなかった");
   }
   return axe;
 };
 
 /** 描く先を包む要素と保存した状態を受け、`DocumentView` を作る */
-export const createDocumentView = (options: {
+export const createDocumentView = ({
+  root,
+  mdmark: mdmarkOption,
+  saved: savedOption,
+}: {
   /** 描く先を包む要素（`#mdmark-preview`） */
   root: HTMLElement;
   /** 再作成した Webview が `getState` で読み込んだ状態 */
@@ -159,14 +178,13 @@ export const createDocumentView = (options: {
   /** 読み込んだ配布物（単体テストが指定する） */
   mdmark?: Mdmark;
 }): DocumentView => {
-  const { root } = options;
   let element: HTMLElement | undefined;
-  let mdmark = options.mdmark;
+  let mdmark = mdmarkOption;
   let handle: MountHandle | undefined;
   let configKey: string | undefined;
   let pendingScrollTop: number | undefined;
   let diffTexts: DiffTexts | undefined;
-  let saved = options.saved;
+  let saved = savedOption;
   let uri: string | undefined;
 
   /** 描いた文書の要素の `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率。CSS の `zoom` の中の要素の `getBoundingClientRect` が倍率をかける前の値を返すブラウザ（VS Code の Webview）では `zoom` の値、かけた後の値を返すブラウザでは 1 */
@@ -208,7 +226,7 @@ export const createDocumentView = (options: {
     // 狭い幅で右側の目次が上端の帯のときは、帯の下端に配置する。帯は動かした後に上端へ留まって下端が変わるため、留まった帯の下端でもう一度配置する
     for (let pass = 0; pass < 2; pass += 1) {
       scrolling.scrollTop =
-        topForLine(anchors, line) -
+        topForLine({ anchors, line }) -
         topInset({ root: element, scroller: scrolling, scale });
     }
     if (scrolling.scrollTop !== before) {
@@ -218,36 +236,39 @@ export const createDocumentView = (options: {
 
   const currentLine = (): number | undefined => {
     const top = visibleTop();
-    return top === undefined ? undefined : lineForTop(top.anchors, top.top);
+    return top === undefined
+      ? undefined
+      : lineForTop({ anchors: top.anchors, top: top.top });
   };
 
   const currentPosition = (): number | undefined => {
     const top = visibleTop();
     return top === undefined
       ? undefined
-      : fractionalLineForTop(top.anchors, top.top);
+      : fractionalLineForTop({ anchors: top.anchors, top: top.top });
   };
 
   /** 初回と `uri`・`config`・`aliases` のどれかが変わったときは `mount`（前の描画は `destroy`）、それ以外は `update` */
-  const draw = (
-    loaded: Mdmark,
-    target: HTMLElement,
-    message: RenderMessage,
-  ): void => {
+  const draw = ({
+    loaded,
+    target,
+    message,
+  }: {
+    loaded: Mdmark;
+    target: HTMLElement;
+    message: RenderMessage;
+  }): void => {
     const key = JSON.stringify([message.uri, message.config, message.aliases]);
-    const includes =
+    const includes: { includes?: Record<string, string> } =
       message.includes === undefined ? {} : { includes: message.includes };
     if (handle !== undefined && key === configKey) {
       // 取り込む文書の表を持たないメッセージ（前のバージョンの拡張機能）は、前の表のまま再描画する
-      if (message.includes === undefined) {
-        handle.update(message.markdown);
-      } else {
-        handle.update(message.markdown, includes);
-      }
+      handle.update({ markdown: message.markdown, ...includes });
       return;
     }
     handle?.destroy();
-    handle = loaded.mount(target, {
+    handle = loaded.mount({
+      el: target,
       markdown: message.markdown,
       config: message.config,
       ...includes,
@@ -294,7 +315,7 @@ export const createDocumentView = (options: {
       if (mdmark === undefined || element === undefined) {
         throw new Error("mdmark の配布物を読み込む前に render を受けた");
       }
-      applyTheme(root, message.theme);
+      applyTheme({ root, theme: message.theme });
       // 再描画でスクロールの位置が動かないよう、描く前の位置と Markdown を記録する
       const scrollTop = scroller().scrollTop;
       const previousUri = uri;
@@ -304,7 +325,7 @@ export const createDocumentView = (options: {
         diffTexts.modified = message.markdown;
         diffTexts.original = message.previous;
       }
-      draw(mdmark, element, message);
+      draw({ loaded: mdmark, target: element, message });
       const restoring = saved;
       saved = undefined;
       if (restoring !== undefined && restoring.uri === message.uri) {
@@ -337,7 +358,7 @@ export const createDocumentView = (options: {
         scrollToLine(line);
       }
     },
-    inspect: async (selector, play = false) => {
+    inspect: async ({ selector, play = false }) => {
       if (play) {
         await playMedia(selector);
       }

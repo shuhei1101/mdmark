@@ -4,6 +4,7 @@ import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
 import type { PartName } from "../../../src/part-modules.ts";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
@@ -47,37 +48,40 @@ const elements: HTMLElement[] = [];
 const handles: MountHandle[] = [];
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 要素に文書を描き、後始末のために戻り値を記録する */
-async function mountTracked(
-  el: HTMLElement,
-  opts: MountOptions,
-): Promise<MountHandle> {
+const mountTracked = async ({
+  el,
+  opts,
+}: {
+  el: HTMLElement;
+  opts: MountOptions;
+}): Promise<MountHandle> => {
   const { mount } = await loadMount();
-  const handle = mount(el, opts);
+  const handle = mount({ el, ...opts });
   handles.push(handle);
   return handle;
-}
+};
 
 /** 要素の中の折り畳みを返却する */
-function findDetails(el: HTMLElement): HTMLDetailsElement {
+const findDetails = (el: HTMLElement): HTMLDetailsElement => {
   const details = el.querySelector("details");
   if (!details) {
     throw new Error("details が描かれていない");
   }
   return details;
-}
+};
 
 /** 印刷の前のイベントを送信する */
-function sendBeforePrint(): void {
+const sendBeforePrint = (): void => {
   window.dispatchEvent(new Event("beforeprint"));
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -95,7 +99,7 @@ test("test_mount", async () => {
   // 準備
   const el = createElement();
   // 実行
-  const handle = await mountTracked(el, { markdown: "# 見出し" });
+  const handle = await mountTracked({ el, opts: { markdown: "# 見出し" } });
   // 検証
   expect(el.classList.contains("mdmark")).toBe(true);
   expect(el.querySelector("h1")?.textContent).toBe("見出し");
@@ -107,9 +111,9 @@ test("test_mount", async () => {
 test("test_mount_when_updated", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: "# A" });
+  const handle = await mountTracked({ el, opts: { markdown: "# A" } });
   // 実行
-  handle.update("# B");
+  handle.update({ markdown: "# B" });
   // 検証
   const headings = el.querySelectorAll(".mdmark-content h1");
   expect(headings).toHaveLength(1);
@@ -131,12 +135,15 @@ test("test_mount_when_aliases_updated", async () => {
       command: "npm run test:unit",
     },
   ];
-  const handle = await mountTracked(el, {
-    markdown: "単体テストを実行する。",
-    aliases,
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "単体テストを実行する。",
+      aliases,
+    },
   });
   // 実行
-  handle.update("もう一度単体テストを実行する。");
+  handle.update({ markdown: "もう一度単体テストを実行する。" });
   // 検証
   expect(el.querySelectorAll(".mdmark-term-wrap")).toHaveLength(1);
   expect(el.querySelector(".mdmark-term-tip code")?.textContent).toBe(
@@ -149,13 +156,16 @@ test("test_mount_when_aliases_updated", async () => {
 test("test_mount_when_color_theme", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, {
-    markdown: "# A",
-    config: { colorTheme: "theme-slate" },
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "# A",
+      config: { colorTheme: "theme-slate" },
+    },
   });
   const afterMount = el.getAttribute("data-mdmark-color-theme");
   // 実行
-  handle.update("# B");
+  handle.update({ markdown: "# B" });
   const afterUpdate = el.getAttribute("data-mdmark-color-theme");
   handle.destroy();
   // 検証
@@ -170,11 +180,14 @@ test("test_mount_when_color_theme_unknown", async () => {
   const unknownEl = createElement();
   const omittedEl = createElement();
   // 実行
-  await mountTracked(unknownEl, {
-    markdown: "# A",
-    config: { colorTheme: "sepia" },
+  await mountTracked({
+    el: unknownEl,
+    opts: {
+      markdown: "# A",
+      config: { colorTheme: "sepia" },
+    },
   });
-  await mountTracked(omittedEl, { markdown: "# A" });
+  await mountTracked({ el: omittedEl, opts: { markdown: "# A" } });
   // 検証
   expect(unknownEl.getAttribute("data-mdmark-color-theme")).toBe("dev-swiss");
   expect(omittedEl.getAttribute("data-mdmark-color-theme")).toBe("dev-swiss");
@@ -184,12 +197,12 @@ test("test_mount_when_color_theme_unknown", async () => {
 test("test_mount_when_destroyed", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: "# A" });
+  const handle = await mountTracked({ el, opts: { markdown: "# A" } });
   // 実行
   handle.destroy();
   // 検証
   expect(() => {
-    handle.update("# B");
+    handle.update({ markdown: "# B" });
     handle.destroy();
   }).not.toThrow();
   expect(el.innerHTML).toBe("");
@@ -200,10 +213,10 @@ test("test_mount_when_destroyed", async () => {
 test("test_mount_when_remounted", async () => {
   // 準備
   const el = createElement();
-  const first = await mountTracked(el, { markdown: "# A" });
-  await mountTracked(el, { markdown: "# B" });
+  const first = await mountTracked({ el, opts: { markdown: "# A" } });
+  await mountTracked({ el, opts: { markdown: "# B" } });
   // 実行
-  first.update("# C");
+  first.update({ markdown: "# C" });
   // 検証
   expect(el.querySelectorAll(":scope > .mdmark-content")).toHaveLength(1);
   expect(el.querySelector(".mdmark-content h1")?.textContent).toBe("B");
@@ -231,14 +244,14 @@ test("test_mount_when_page_marker", async () => {
     "",
   ].join("\n");
   // 実行
-  const handle = await mountTracked(el, { markdown, config });
+  const handle = await mountTracked({ el, opts: { markdown, config } });
   const marked = {
     light: el.classList.contains("mdmark-theme-light"),
     dark: el.classList.contains("mdmark-theme-dark"),
     theme: el.getAttribute("data-mdmark-color-theme"),
     tocMode: el.querySelector(".mdmark-side-toc")?.getAttribute("data-mode"),
   };
-  handle.update("## 導入\n\n段落\n\n## 使用方法\n\n段落\n");
+  handle.update({ markdown: "## 導入\n\n段落\n\n## 使用方法\n\n段落\n" });
   // 検証
   expect(marked).toEqual({
     light: true,
@@ -258,9 +271,12 @@ test("test_mount_when_page_marker", async () => {
 test("test_mount_when_color_scheme_destroyed", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, {
-    markdown: "段落\n",
-    config: { colorScheme: "dark" },
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "段落\n",
+      config: { colorScheme: "dark" },
+    },
   });
   // 実行
   handle.destroy();
@@ -273,8 +289,11 @@ test("test_mount_when_color_scheme_destroyed", async () => {
 test("test_mount_when_print_disabled_by_mark", async () => {
   // 準備
   const el = createElement();
-  await mountTracked(el, {
-    markdown: `<!-- features: {"print": false} -->\n\n${DETAILS_MARKDOWN}`,
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `<!-- features: {"print": false} -->\n\n${DETAILS_MARKDOWN}`,
+    },
   });
   // 実行
   sendBeforePrint();
@@ -286,8 +305,10 @@ test("test_mount_when_print_disabled_by_mark", async () => {
 test("test_mount_when_updated_with_print_mark", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: "段落\n" });
-  handle.update(`<!-- features: {"print": false} -->\n\n${DETAILS_MARKDOWN}`);
+  const handle = await mountTracked({ el, opts: { markdown: "段落\n" } });
+  handle.update({
+    markdown: `<!-- features: {"print": false} -->\n\n${DETAILS_MARKDOWN}`,
+  });
   // 実行
   sendBeforePrint();
   // 検証
@@ -298,11 +319,11 @@ test("test_mount_when_updated_with_print_mark", async () => {
 test("test_mount_when_updated_with_syntax", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: TABLE_MARKDOWN });
+  const handle = await mountTracked({ el, opts: { markdown: TABLE_MARKDOWN } });
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const removeSpy = vi.spyOn(document, "removeEventListener");
   // 実行
-  handle.update(TABS_MARKDOWN);
+  handle.update({ markdown: TABS_MARKDOWN });
   // 検証
   const types = removeSpy.mock.calls.map(([type]) => type);
   expect(types).toContain("pointerdown");
@@ -311,7 +332,7 @@ test("test_mount_when_updated_with_syntax", async () => {
 });
 
 /** 範囲で記載した拡張のマーカーを持つ文書 */
-function definitionMarkdown(json: string): string {
+const definitionMarkdown = (json: string): string => {
   return [
     "前の段落",
     "",
@@ -326,7 +347,7 @@ function definitionMarkdown(json: string): string {
     "後ろの段落",
     "",
   ].join("\n");
-}
+};
 
 // 範囲の部品の定義を schema と draw に指定し、定義の JSON を文書に残さない（正常系）
 test("test_mount_when_extension_definition", async () => {
@@ -337,10 +358,12 @@ test("test_mount_when_extension_definition", async () => {
   resetExtensions();
   const received: unknown[] = [];
   const load = vi.fn(async () => ({
-    draw(slot: HTMLElement, value: MdmarkMarkArgs) {
-      const { definition } = value as { definition?: unknown };
+    draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
+      const { definition } = value satisfies { definition?: unknown };
       received.push(definition);
-      const { title, items } = definition as { title: string; items: string[] };
+      const { title, items } = unchecked<{ title: string; items: string[] }>(
+        definition,
+      );
       slot.textContent = `${title} ${items.length}`;
     },
   }));
@@ -348,10 +371,13 @@ test("test_mount_when_extension_definition", async () => {
   const el = createElement();
   try {
     // 実行
-    await mountTracked(el, {
-      markdown: definitionMarkdown(
-        '{"title": "段取り", "items": ["a", "b", "c"]}',
-      ),
+    await mountTracked({
+      el,
+      opts: {
+        markdown: definitionMarkdown(
+          '{"title": "段取り", "items": ["a", "b", "c"]}',
+        ),
+      },
     });
     // 検証
     await vi.waitFor(() => {
@@ -383,8 +409,11 @@ test("test_mount_when_extension_definition_invalid", async () => {
   const el = createElement();
   try {
     // 実行
-    await mountTracked(el, {
-      markdown: definitionMarkdown('{"title": "段取り",'),
+    await mountTracked({
+      el,
+      opts: {
+        markdown: definitionMarkdown('{"title": "段取り",'),
+      },
     });
     // 検証
     await vi.waitFor(() => {
@@ -427,9 +456,12 @@ test(
     const el = createElement();
     const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
     const config = { mermaid: { url: MERMAID_URL } };
-    const handle = await mountTracked(el, {
-      markdown: MERMAID_MARKDOWN,
-      config,
+    const handle = await mountTracked({
+      el,
+      opts: {
+        markdown: MERMAID_MARKDOWN,
+        config,
+      },
     });
     await vi.waitFor(
       () => {
@@ -441,7 +473,7 @@ test(
     );
     const beforeUpdate = disconnect.mock.calls.length;
     // 実行
-    handle.update(MERMAID_MARKDOWN);
+    handle.update({ markdown: MERMAID_MARKDOWN });
     const afterUpdate = disconnect.mock.calls.length;
     handle.destroy();
     // 検証
@@ -461,7 +493,7 @@ test("test_mount_when_mermaid_disabled", async () => {
     mermaid: { url: `${MERMAID_URL}?disabled` },
   };
   // 実行
-  await mountTracked(el, { markdown: MERMAID_MARKDOWN, config });
+  await mountTracked({ el, opts: { markdown: MERMAID_MARKDOWN, config } });
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   const requested = performance
@@ -484,10 +516,13 @@ test("test_mount_when_diff_source", async () => {
     content: async () => "",
   };
   // 実行
-  const handle = await mountTracked(el, {
-    markdown: "# 見出し\n\n本文",
-    docId: "guide",
-    diffSource,
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "# 見出し\n\n本文",
+      docId: "guide",
+      diffSource,
+    },
   });
   // 検証
   const content = el.querySelector(".mdmark-content");
@@ -521,7 +556,7 @@ test("test_mount_when_diff_source_without_doc_id", async () => {
   };
   const { mount } = await loadMount();
   // 実行・検証
-  expect(() => mount(el, { markdown: "# 見出し", diffSource })).toThrow(
+  expect(() => mount({ el, markdown: "# 見出し", diffSource })).toThrow(
     TypeError,
   );
   expect(el.innerHTML).toBe("<p>前の中身</p>");
@@ -544,7 +579,7 @@ test("test_mount_when_comment_store_without_doc_id", async () => {
   };
   const { mount } = await loadMount();
   // 実行・検証
-  expect(() => mount(el, { markdown: "# 見出し", commentStore })).toThrow(
+  expect(() => mount({ el, markdown: "# 見出し", commentStore })).toThrow(
     TypeError,
   );
   expect(el.innerHTML).toBe("<p>前の中身</p>");
@@ -555,7 +590,7 @@ test("test_mount_when_diff_html_has_chart", async () => {
   // 準備
   const el = createElement();
   const chart = (text: string) =>
-    `# 見出し\n\n${wrapHtml(`<mdmark-chart>\n${text}\n</mdmark-chart>`)}\n`;
+    `# 見出し\n\n${wrapHtml({ html: `<mdmark-chart>\n${text}\n</mdmark-chart>` })}\n`;
   const contents: Record<string, string> = {
     r1: chart(INQUIRY_COUNT_TEXT),
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
@@ -568,7 +603,10 @@ test("test_mount_when_diff_html_has_chart", async () => {
     content: async ({ revisionId }: { revisionId: string }) =>
       contents[revisionId] ?? "",
   };
-  await mountTracked(el, { markdown: "# 見出し", docId: "guide", diffSource });
+  await mountTracked({
+    el,
+    opts: { markdown: "# 見出し", docId: "guide", diffSource },
+  });
   // 実行: 差分を開き、「プレビュー」を押す
   el.querySelector<HTMLButtonElement>(".mdmark-diff-toggle")?.click();
   await vi.waitFor(() => {
@@ -591,7 +629,7 @@ test("test_mount_when_diff_preview_zoomed", async () => {
   const el = createElement();
   el.style.width = "600px";
   const chart = (text: string) =>
-    `# 見出し\n\n${wrapHtml(`<mdmark-chart>\n${text}\n</mdmark-chart>`)}\n`;
+    `# 見出し\n\n${wrapHtml({ html: `<mdmark-chart>\n${text}\n</mdmark-chart>` })}\n`;
   const contents: Record<string, string> = {
     r1: chart(INQUIRY_COUNT_TEXT),
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
@@ -604,7 +642,10 @@ test("test_mount_when_diff_preview_zoomed", async () => {
     content: async ({ revisionId }: { revisionId: string }) =>
       contents[revisionId] ?? "",
   };
-  await mountTracked(el, { markdown: "# 見出し", docId: "guide", diffSource });
+  await mountTracked({
+    el,
+    opts: { markdown: "# 見出し", docId: "guide", diffSource },
+  });
   el.querySelector<HTMLButtonElement>(".mdmark-diff-toggle")?.click();
   await vi.waitFor(() => {
     expect(el.querySelector('[data-view="rendered"]')).not.toBeNull();
@@ -636,8 +677,11 @@ test("test_mount_when_side_toc", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountTracked(el, {
-    markdown: `# 手引き\n\n## 導入\n\n${TABLE_MARKDOWN}`,
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `# 手引き\n\n## 導入\n\n${TABLE_MARKDOWN}`,
+    },
   });
   // 検証
   expect(el.children).toHaveLength(3);
@@ -655,13 +699,16 @@ test("test_mount_when_side_toc", async () => {
 test("test_mount_when_side_toc_kept_on_update", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, {
-    markdown: "# A\n\n## X",
-    config: { "side-toc": { mode: "hover" } },
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "# A\n\n## X",
+      config: { "side-toc": { mode: "hover" } },
+    },
   });
   el.querySelector<HTMLButtonElement>(".mdmark-side-toc-pin")?.click();
   // 実行
-  handle.update("# B\n\n## C");
+  handle.update({ markdown: "# B\n\n## C" });
   // 検証
   const asides = el.querySelectorAll("aside.mdmark-side-toc");
   expect(asides).toHaveLength(1);
@@ -673,13 +720,19 @@ test("test_mount_when_side_toc_kept_on_update", async () => {
 });
 
 /** セクションの ID の中身の要素を返却する */
-function sectionBody(el: HTMLElement, id: string): HTMLElement {
+const sectionBody = ({
+  el,
+  id,
+}: {
+  el: HTMLElement;
+  id: string;
+}): HTMLElement => {
   const body = el.querySelector<HTMLElement>(`[id="section-${id}"]`);
   if (!body) {
     throw new Error(`セクションの中身が無い: ${id}`);
   }
   return body;
-}
+};
 
 // 閉じた補足の中に注意を持つ文書
 const SECTIONS_MARKDOWN = [
@@ -704,7 +757,10 @@ test("test_mount_when_sections_kept_on_update", async () => {
   // 準備
   history.replaceState(null, "", "#注意");
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: SECTIONS_MARKDOWN });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: SECTIONS_MARKDOWN },
+  });
   for (const id of ["概要", "補足"]) {
     el.querySelector<HTMLButtonElement>(
       `[aria-controls="section-${id}"]`,
@@ -712,16 +768,20 @@ test("test_mount_when_sections_kept_on_update", async () => {
   }
   const updated = `${SECTIONS_MARKDOWN.replace("概要の段落", "書き換えた概要の段落")}\n## 付録\n\n付録の段落\n`;
   // 実行
-  handle.update(updated);
+  handle.update({ markdown: updated });
   // 検証: 読者が閉じた概要と補足は閉じたまま、追加した付録は開く
-  expect(sectionBody(el, "概要").getAttribute("hidden")).toBe("until-found");
-  expect(sectionBody(el, "補足").getAttribute("hidden")).toBe("until-found");
-  expect(sectionBody(el, "付録").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ el, id: "概要" }).getAttribute("hidden")).toBe(
+    "until-found",
+  );
+  expect(sectionBody({ el, id: "補足" }).getAttribute("hidden")).toBe(
+    "until-found",
+  );
+  expect(sectionBody({ el, id: "付録" }).hasAttribute("hidden")).toBe(false);
   // 検証: もう一度 mount すると覚えた開閉を捨て、#注意 で補足を開く
   handle.destroy();
-  await mountTracked(el, { markdown: updated });
-  expect(sectionBody(el, "概要").hasAttribute("hidden")).toBe(false);
-  expect(sectionBody(el, "補足").hasAttribute("hidden")).toBe(false);
+  await mountTracked({ el, opts: { markdown: updated } });
+  expect(sectionBody({ el, id: "概要" }).hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ el, id: "補足" }).hasAttribute("hidden")).toBe(false);
 });
 
 // update で描き直しても読者が開閉した部品の開閉を保ち、もう一度 mount すると捨てる（正常系）
@@ -747,7 +807,7 @@ test("test_mount_when_parts_kept_on_update", async () => {
     "",
   ].join("\n");
   const el = createElement();
-  const handle = await mountTracked(el, { markdown });
+  const handle = await mountTracked({ el, opts: { markdown } });
   el.querySelector<HTMLButtonElement>("button.mdmark-row-toggle")?.click();
   const details = el.querySelector<HTMLDetailsElement>(
     "details.mdmark-collapsible",
@@ -760,7 +820,7 @@ test("test_mount_when_parts_kept_on_update", async () => {
     .replace("詳細の段落", "書き換えた詳細の段落")
     .replace("手順の段落", "書き換えた手順の段落");
   // 実行
-  handle.update(updated);
+  handle.update({ markdown: updated });
   // 検証: 読者が開いた行の詳細と details は開いたまま
   expect(
     el
@@ -772,7 +832,7 @@ test("test_mount_when_parts_kept_on_update", async () => {
   ).toBe(true);
   // 検証: もう一度 mount すると覚えた開閉を捨てる
   handle.destroy();
-  await mountTracked(el, { markdown: updated });
+  await mountTracked({ el, opts: { markdown: updated } });
   expect(
     el
       .querySelector<HTMLElement>("tr.mdmark-row-detail")
@@ -788,8 +848,12 @@ test("test_mount_when_side_toc_off", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountTracked(el, {
-    markdown: '<!-- features: {"side-toc": false} -->\n\n# 手引き\n\n## 導入\n',
+  await mountTracked({
+    el,
+    opts: {
+      markdown:
+        '<!-- features: {"side-toc": false} -->\n\n# 手引き\n\n## 導入\n',
+    },
   });
   // 検証
   expect(el.querySelector("aside.mdmark-side-toc")).toBeNull();
@@ -801,10 +865,13 @@ test("test_mount_when_side_toc_off", async () => {
 test("test_mount_when_back_to_top", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, { markdown: "# 手引き\n\n## 導入\n" });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: "# 手引き\n\n## 導入\n" },
+  });
   const afterMount = el.lastElementChild;
   // 実行
-  handle.update("# B");
+  handle.update({ markdown: "# B" });
   const afterUpdate = el.lastElementChild;
   const countAfterUpdate = el.querySelectorAll(".mdmark-back-to-top").length;
   handle.destroy();
@@ -820,8 +887,11 @@ test("test_mount_when_back_to_top_off", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountTracked(el, {
-    markdown: '<!-- features: {"back-to-top": false} -->\n\n# 手引き\n',
+  await mountTracked({
+    el,
+    opts: {
+      markdown: '<!-- features: {"back-to-top": false} -->\n\n# 手引き\n',
+    },
   });
   // 検証
   expect(el.querySelector("button.mdmark-back-to-top")).toBeNull();
@@ -837,11 +907,11 @@ const DIFF_REVISIONS = [
 ];
 
 /** 追加の色で包まれたブロックの最初の段落の文字を、上から順に返却する */
-function addedParagraphs(el: HTMLElement): (string | undefined)[] {
+const addedParagraphs = (el: HTMLElement): (string | undefined)[] => {
   return [...el.querySelectorAll('div.mdmark-diff-block[data-kind="add"]')].map(
     (block) => block.querySelector("p")?.textContent ?? undefined,
   );
-}
+};
 
 // open では描いた時点で差分を開き、update の後も開いたままにする（正常系）
 test("test_mount_when_diff_mode_open", async () => {
@@ -858,11 +928,14 @@ test("test_mount_when_diff_mode_open", async () => {
   const expanded = () =>
     el.querySelector(".mdmark-diff-toggle")?.getAttribute("aria-expanded");
   // 実行
-  const handle = await mountTracked(el, {
-    markdown: "# 見出し",
-    docId: "guide",
-    diffSource,
-    diffMode: "open",
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "# 見出し",
+      docId: "guide",
+      diffSource,
+      diffMode: "open",
+    },
   });
   // 検証: 押さずに取り出し元が呼ばれ、開いている
   await vi.waitFor(() => {
@@ -870,7 +943,7 @@ test("test_mount_when_diff_mode_open", async () => {
   });
   expect(expanded()).toBe("true");
   // 実行
-  handle.update("# 次");
+  handle.update({ markdown: "# 次" });
   // 検証: 再描画しても開いたままで、取り出し元をもう一度呼ぶ
   await vi.waitFor(() => {
     expect(revisionsCalls).toEqual(["guide", "guide"]);
@@ -908,17 +981,23 @@ test("test_mount_when_diff_controls_hidden", async () => {
   const hiddenEl = createElement();
   const invalidEl = createElement();
   // 実行
-  await mountTracked(hiddenEl, {
-    markdown: "# 見出し",
-    docId: "guide",
-    diffSource: hidden.source,
-    diffControls: false,
+  await mountTracked({
+    el: hiddenEl,
+    opts: {
+      markdown: "# 見出し",
+      docId: "guide",
+      diffSource: hidden.source,
+      diffControls: false,
+    },
   });
-  await mountTracked(invalidEl, {
-    markdown: "# 見出し",
-    docId: "guide",
-    diffSource: invalid.source,
-    diffControls: "no" as unknown as boolean,
+  await mountTracked({
+    el: invalidEl,
+    opts: {
+      markdown: "# 見出し",
+      docId: "guide",
+      diffSource: invalid.source,
+      diffControls: unchecked<boolean>("no"),
+    },
   });
   // 検証
   await vi.waitFor(() => {
@@ -951,11 +1030,14 @@ test("test_mount_when_diff_blocks", async () => {
     },
   };
   // 実行
-  await mountTracked(el, {
-    markdown: after,
-    docId: "guide",
-    diffSource,
-    diffMode: "blocks",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: after,
+      docId: "guide",
+      diffSource,
+      diffMode: "blocks",
+    },
   });
   // 検証: 取り出しを終えた後に、追加した段落が追加の色で包まれる
   await vi.waitFor(() => {
@@ -993,17 +1075,20 @@ test("test_mount_when_diff_blocks_with_hash", async () => {
       contents[target.revisionId] ?? "",
   };
   // 実行
-  await mountTracked(el, {
-    markdown: after,
-    docId: "guide",
-    diffSource,
-    diffMode: "blocks",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: after,
+      docId: "guide",
+      diffSource,
+      diffMode: "blocks",
+    },
   });
   // 検証: 2 回目の描画の後も補足が開き、その描画の注意へ移る
   await vi.waitFor(() => {
     expect(addedParagraphs(el)).toEqual(["追加した段落"]);
   });
-  expect(sectionBody(el, "補足").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ el, id: "補足" }).hasAttribute("hidden")).toBe(false);
   expect(scrolled.at(-1)).toBe(el.querySelector('[id="注意"]'));
 });
 
@@ -1023,30 +1108,39 @@ test("test_mount_when_diff_blocks_stale", async () => {
   const first = `${base}\n一回目の追加\n`;
   const second = `${base}\n二回目の追加\n`;
   /** 記録した呼び出しに、前は共通の本文、後は指定した本文を返却する */
-  const answer = (calls: typeof pending, afterText: string) => {
+  const answer = ({
+    calls,
+    afterText,
+  }: {
+    calls: typeof pending;
+    afterText: string;
+  }) => {
     for (const call of calls) {
       call.resolve(call.revisionId === "r1" ? base : afterText);
     }
   };
-  const handle = await mountTracked(el, {
-    markdown: first,
-    docId: "guide",
-    diffSource,
-    diffMode: "blocks",
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: first,
+      docId: "guide",
+      diffSource,
+      diffMode: "blocks",
+    },
   });
   await vi.waitFor(() => {
     expect(pending).toHaveLength(2);
   });
   // 実行: 1 回目の本文を待たせたまま update し、2 回目を先に返却してから 1 回目を返却する
-  handle.update(second);
+  handle.update({ markdown: second });
   await vi.waitFor(() => {
     expect(pending).toHaveLength(4);
   });
-  answer(pending.slice(2), second);
+  answer({ calls: pending.slice(2), afterText: second });
   await vi.waitFor(() => {
     expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
   });
-  answer(pending.slice(0, 2), first);
+  answer({ calls: pending.slice(0, 2), afterText: first });
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
   expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
@@ -1066,11 +1160,14 @@ test("test_mount_when_diff_blocks_failed", async () => {
     },
   };
   // 実行: 例外を投げない
-  await mountTracked(el, {
-    markdown: "# 見出し\n\n本文",
-    docId: "guide",
-    diffSource,
-    diffMode: "blocks",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: "# 見出し\n\n本文",
+      docId: "guide",
+      diffSource,
+      diffMode: "blocks",
+    },
   });
   // 検証
   await vi.waitFor(() => {
@@ -1087,27 +1184,33 @@ test("test_mount_when_diff_blocks_failed", async () => {
 });
 
 /** 差分のブロックの種類ごとに、包んだ段落の文字を上から順に返却する */
-function blockParagraphs(
-  el: HTMLElement,
-  kind: "add" | "del",
-): (string | undefined)[] {
+const blockParagraphs = ({
+  el,
+  kind,
+}: {
+  el: HTMLElement;
+  kind: "add" | "del";
+}): (string | undefined)[] => {
   return [
     ...el.querySelectorAll(`div.mdmark-diff-block[data-kind="${kind}"]`),
   ].map((block) => block.querySelector("p")?.textContent ?? undefined);
-}
+};
 
 // 比較元を指定すると、取り出し元なしで変えたブロックを色分けして描く（正常系）
 test("test_mount_when_base_markdown", async () => {
   // 準備
   const el = createElement();
   // 実行: 空行どうしで合わないよう、共通の段落 C を 2 行にする
-  await mountTracked(el, {
-    markdown: "A\n\nB\n\nC1\nC2\n",
-    baseMarkdown: "A\n\nC1\nC2\n\nD\n",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: "A\n\nB\n\nC1\nC2\n",
+      baseMarkdown: "A\n\nC1\nC2\n\nD\n",
+    },
   });
   // 検証
-  expect(blockParagraphs(el, "add")).toEqual(["B"]);
-  expect(blockParagraphs(el, "del")).toEqual(["D"]);
+  expect(blockParagraphs({ el, kind: "add" })).toEqual(["B"]);
+  expect(blockParagraphs({ el, kind: "del" })).toEqual(["D"]);
   expect(el.querySelector(".mdmark-diff-toggle")).toBeNull();
 });
 
@@ -1116,7 +1219,10 @@ test("test_mount_when_base_markdown_same", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountTracked(el, { markdown: "# A\n", baseMarkdown: "# A\n" });
+  await mountTracked({
+    el,
+    opts: { markdown: "# A\n", baseMarkdown: "# A\n" },
+  });
   // 検証
   expect(el.querySelector(".mdmark-diff-block")).toBeNull();
 });
@@ -1125,18 +1231,21 @@ test("test_mount_when_base_markdown_same", async () => {
 test("test_mount_when_base_replaced", async () => {
   // 準備
   const el = createElement();
-  const handle = await mountTracked(el, {
-    markdown: "A\n",
-    baseMarkdown: "A\n\nB\n",
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: "A\n",
+      baseMarkdown: "A\n\nB\n",
+    },
   });
   // 実行・検証: 比較元を差し替える
-  handle.update("A\n\nC\n", { baseMarkdown: "A\n" });
-  expect(blockParagraphs(el, "add")).toEqual(["C"]);
+  handle.update({ markdown: "A\n\nC\n", baseMarkdown: "A\n" });
+  expect(blockParagraphs({ el, kind: "add" })).toEqual(["C"]);
   // 実行・検証: 省くと前の比較元のまま
-  handle.update("A\n\nD\n");
-  expect(blockParagraphs(el, "add")).toEqual(["D"]);
+  handle.update({ markdown: "A\n\nD\n" });
+  expect(blockParagraphs({ el, kind: "add" })).toEqual(["D"]);
   // 実行・検証: null で削除する
-  handle.update("A\n\nD\n", { baseMarkdown: null });
+  handle.update({ markdown: "A\n\nD\n", baseMarkdown: null });
   expect(el.querySelector(".mdmark-diff-block")).toBeNull();
 });
 
@@ -1163,12 +1272,18 @@ test("test_mount_when_base_with_diff_source", async () => {
     diffSource,
   };
   // 実行
-  await mountTracked(blocksEl, { ...options, diffMode: "blocks" });
-  await mountTracked(buttonEl, { ...options, diffMode: "button" });
+  await mountTracked({
+    el: blocksEl,
+    opts: { ...options, diffMode: "blocks" },
+  });
+  await mountTracked({
+    el: buttonEl,
+    opts: { ...options, diffMode: "button" },
+  });
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
-  expect(blockParagraphs(blocksEl, "add")).toEqual(["B"]);
-  expect(blockParagraphs(buttonEl, "add")).toEqual(["B"]);
+  expect(blockParagraphs({ el: blocksEl, kind: "add" })).toEqual(["B"]);
+  expect(blockParagraphs({ el: buttonEl, kind: "add" })).toEqual(["B"]);
   expect(buttonEl.querySelector(".mdmark-diff-toggle")).not.toBeNull();
   expect(calls).toEqual([]);
 });
@@ -1180,21 +1295,21 @@ test("test_mount_when_base_not_string", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const updated = createElement();
-  const handle = await mountTracked(updated, { markdown: "# A" });
+  const handle = await mountTracked({ el: updated, opts: { markdown: "# A" } });
   // 実行・検証: mount
   expect(() =>
-    mount(el, { markdown: "# A", baseMarkdown: 1 as unknown as string }),
+    mount({ el, markdown: "# A", baseMarkdown: unchecked<string>(1) }),
   ).toThrow(TypeError);
   expect(() =>
-    mount(el, { markdown: "# A", baseMarkdown: 1 as unknown as string }),
+    mount({ el, markdown: "# A", baseMarkdown: unchecked<string>(1) }),
   ).toThrow("baseMarkdown");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
   // 実行・検証: update
   expect(() =>
-    handle.update("# B", { baseMarkdown: 1 as unknown as string }),
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
   ).toThrow(TypeError);
   expect(() =>
-    handle.update("# B", { baseMarkdown: 1 as unknown as string }),
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
   ).toThrow("baseMarkdown");
   expect(updated.querySelector("h1")?.textContent).toBe("A");
 });
@@ -1207,11 +1322,11 @@ test("test_mount_when_columns_callback_not_function", async () => {
   el.innerHTML = "<p>前の中身</p>";
   const opts = {
     markdown: "# A",
-    onColumnsChange: "x" as unknown as MountOptions["onColumnsChange"],
+    onColumnsChange: unchecked<MountOptions["onColumnsChange"]>("x"),
   };
   // 実行・検証
-  expect(() => mount(el, opts)).toThrow(TypeError);
-  expect(() => mount(el, opts)).toThrow("onColumnsChange");
+  expect(() => mount({ el, ...opts })).toThrow(TypeError);
+  expect(() => mount({ el, ...opts })).toThrow("onColumnsChange");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
 });
 
@@ -1230,9 +1345,12 @@ test("test_mount_when_columns_changed", async () => {
     "",
   ].join("\n");
   const onColumnsChange = vi.fn();
-  const handle = await mountTracked(el, { markdown, onColumnsChange });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown, onColumnsChange },
+  });
   // 実行・検証: 描いたときと update では呼ばない
-  handle.update(markdown);
+  handle.update({ markdown });
   expect(onColumnsChange).not.toHaveBeenCalled();
   // 実行: テーブル設定で `状態` を目のアイコンで隠す
   el.querySelector<HTMLButtonElement>(
@@ -1257,11 +1375,11 @@ test("test_mount_when_media_autoplay_not_function", async () => {
   el.innerHTML = "<p>前の中身</p>";
   const opts = {
     markdown: "# A",
-    mediaAutoplay: false as unknown as MountOptions["mediaAutoplay"],
+    mediaAutoplay: unchecked<MountOptions["mediaAutoplay"]>(false),
   };
   // 実行・検証
-  expect(() => mount(el, opts)).toThrow(TypeError);
-  expect(() => mount(el, opts)).toThrow("mediaAutoplay");
+  expect(() => mount({ el, ...opts })).toThrow(TypeError);
+  expect(() => mount({ el, ...opts })).toThrow("mediaAutoplay");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
 });
 
@@ -1281,9 +1399,9 @@ test("test_mount_when_media_autoplay", async () => {
     return Promise.resolve();
   });
   const mediaAutoplay = vi.fn(() => false);
-  const handle = await mountTracked(el, { markdown, mediaAutoplay });
+  const handle = await mountTracked({ el, opts: { markdown, mediaAutoplay } });
   // 実行・検証: 描いたときと update では呼ばない
-  handle.update(markdown);
+  handle.update({ markdown });
   expect(mediaAutoplay).not.toHaveBeenCalled();
   // 実行
   el.querySelector<HTMLButtonElement>("button.mdmark-media-open")?.click();
@@ -1301,7 +1419,7 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
   const { mount } = await loadMount();
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
-  const commentStore = {
+  const commentStore = unchecked<MountOptions["commentStore"]>({
     load: async () => [],
     save: async () => ({
       id: "c1",
@@ -1311,13 +1429,13 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
       body: "b",
     }),
     update: 1,
-  } as unknown as MountOptions["commentStore"];
+  });
   // 実行・検証
   expect(() =>
-    mount(el, { markdown: "# A", docId: "guide", commentStore }),
+    mount({ el, markdown: "# A", docId: "guide", commentStore }),
   ).toThrow(TypeError);
   expect(() =>
-    mount(el, { markdown: "# A", docId: "guide", commentStore }),
+    mount({ el, markdown: "# A", docId: "guide", commentStore }),
   ).toThrow("commentStore");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
 });
@@ -1335,11 +1453,11 @@ declare global {
 // reloadComments・focusComment を今の描画の部品に任せ、destroy の後は呼ばない（正常系）
 test("test_mount_when_comments_delegated", async () => {
   // 準備
-  const recorder = { reload: 0, focus: [] as string[] };
+  const recorder = { reload: 0, focus: [] satisfies string[] };
   globalThis.__mdmarkMountCommentsTest = recorder;
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   const url = URL.createObjectURL(
     new Blob(
       [
@@ -1355,14 +1473,20 @@ export async function attachComments() {
       { type: "text/javascript" },
     ),
   );
-  setPartModuleLoader("comments", () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({
+    name: "comments",
+    loader: () => import(/* @vite-ignore */ url),
+  });
   try {
     const el = createElement();
-    const handle = await mountTracked(el, {
-      markdown: "本文",
-      config: { features: { comments: true } },
-      docId: "guide",
-      commentStore: { load: async () => [], save: vi.fn() },
+    const handle = await mountTracked({
+      el,
+      opts: {
+        markdown: "本文",
+        config: { features: { comments: true } },
+        docId: "guide",
+        commentStore: { load: async () => [], save: vi.fn() },
+      },
     });
     // 実行
     await handle.reloadComments();
@@ -1374,7 +1498,7 @@ export async function attachComments() {
     expect(recorder.reload).toBe(1);
     expect(recorder.focus).toEqual(["c1"]);
   } finally {
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
     URL.revokeObjectURL(url);
     globalThis.__mdmarkMountCommentsTest = undefined;
@@ -1443,9 +1567,12 @@ test("test_mount_when_range_scripts", async () => {
   ].join("\n");
   try {
     // 実行・検証: 描いた後に動く
-    const handle = await mountTracked(el, {
-      markdown,
-      config: { features: { "html-scripts": true } },
+    const handle = await mountTracked({
+      el,
+      opts: {
+        markdown,
+        config: { features: { "html-scripts": true } },
+      },
     });
     await vi.waitFor(() => {
       expect(
@@ -1453,7 +1580,7 @@ test("test_mount_when_range_scripts", async () => {
       ).toBe("1");
     });
     // 実行・検証: 再描画する前に呼ぶ
-    handle.update(markdown);
+    handle.update({ markdown });
     expect(destroyed).toBe(1);
     await vi.waitFor(() => {
       expect(
@@ -1474,14 +1601,20 @@ test(
   async () => {
     // 準備: map の部品のモジュールはソースから読み込み、mermaid のモジュールの読み込みを記録する
     addStyles();
-    const { partModules, partModuleLoaders, setPartModuleLoader } =
+    const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
       await import("../../../src/part-modules.ts");
-    partModules.clear();
-    setPartModuleLoader("map", () => import("../../../src/map/index.ts"));
+    clearPartModules();
+    setPartModuleLoader({
+      name: "map",
+      loader: () => import("../../../src/map/index.ts"),
+    });
     const mermaidLoads: string[] = [];
-    setPartModuleLoader("mermaid", () => {
-      mermaidLoads.push("mermaid");
-      return import(/* @vite-ignore */ MERMAID_URL);
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => {
+        mermaidLoads.push("mermaid");
+        return import(/* @vite-ignore */ MERMAID_URL);
+      },
     });
     const el = createElement();
     const markdown = [
@@ -1504,11 +1637,11 @@ test(
       el.querySelectorAll('figure.mdmark-diagram[data-diagram="map"]').length,
     ];
     // 実行
-    const handle = await mountTracked(el, { markdown, config });
+    const handle = await mountTracked({ el, opts: { markdown, config } });
     await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
       timeout: MERMAID_WAIT_MS,
     });
-    handle.update(markdown);
+    handle.update({ markdown });
     await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
       timeout: MERMAID_WAIT_MS,
     });
@@ -1517,7 +1650,7 @@ test(
     expect(mermaidLoads).toEqual([]);
     handle.destroy();
     expect(counts()).toEqual([0, 0]);
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
   },
   MERMAID_WAIT_MS * 2 + 30_000,
@@ -1567,71 +1700,83 @@ export async function attachComments({ root }) {
 `;
 
 /** 部品の代役のモジュールを登録して `run` を実行し、後始末をする */
-async function withStubPart(
-  part: { name: PartName; code: string },
-  run: (record: Recorder) => Promise<void>,
-): Promise<void> {
+const withStubPart = async ({
+  part,
+  run,
+}: {
+  part: { name: PartName; code: string };
+  run: (record: Recorder) => Promise<void>;
+}): Promise<void> => {
   const record: Recorder = { attached: [], detached: 0 };
   globalThis.__mdmarkMountTest = record;
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
   const url = URL.createObjectURL(
     new Blob([part.code], { type: "text/javascript" }),
   );
-  setPartModuleLoader(part.name, () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({
+    name: part.name,
+    loader: () => import(/* @vite-ignore */ url),
+  });
   try {
     await run(record);
   } finally {
     for (const handle of handles.splice(0)) {
       handle.destroy();
     }
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
     URL.revokeObjectURL(url);
     globalThis.__mdmarkMountTest = undefined;
   }
-}
+};
 
 // ビューのマーカーがあると部品を付け、再描画すると前の部品を削除する（正常系）
 test("test_mount_when_view_marked", async () => {
-  await withStubPart(
-    { name: "view", code: VIEW_MODULE_CODE },
-    async (record) => {
+  await withStubPart({
+    part: { name: "view", code: VIEW_MODULE_CODE },
+    run: async (record) => {
       // 準備
       const el = createElement();
       // 実行
-      const handle = await mountTracked(el, { markdown: VIEW_MARKDOWN });
+      const handle = await mountTracked({
+        el,
+        opts: { markdown: VIEW_MARKDOWN },
+      });
       await vi.waitFor(() => expect(record.attached).toHaveLength(1));
       // 検証
       expect(record.attached[0]).toBe(el.querySelector("div.mdmark-view"));
       expect(record.detached).toBe(0);
       // 実行
-      handle.update("マーカーの無い文書\n");
+      handle.update({ markdown: "マーカーの無い文書\n" });
       // 検証
       await vi.waitFor(() => expect(record.detached).toBe(1));
     },
-  );
+  });
 });
 
 // 右側の目次が無くても、コメントの機能では本文を列に包む（正常系）
 test("test_mount_when_comments_without_side_toc", async () => {
-  await withStubPart(
-    { name: "comments", code: COMMENTS_MODULE_CODE },
-    async (record) => {
+  await withStubPart({
+    part: { name: "comments", code: COMMENTS_MODULE_CODE },
+    run: async (record) => {
       // 準備
       addStyles();
       const el = createElement();
       // 実行
-      const handle = await mountTracked(el, {
-        markdown: "見出しの無い段落\n",
-        config: { features: { comments: true } },
-        commentStore: {
-          load: async () => [],
-          save: async ({ comment }) => ({ ...comment, id: "c1" }),
+      const handle = await mountTracked({
+        el,
+        opts: {
+          markdown: "見出しの無い段落\n",
+          config: { features: { comments: true } },
+          commentStore: {
+            load: async () => [],
+            save: async ({ comment }) => ({ ...comment, id: "c1" }),
+          },
+          docId: "doc",
         },
-        docId: "doc",
       });
       await vi.waitFor(() => expect(record.attached).toHaveLength(1));
       // 検証
@@ -1653,7 +1798,7 @@ test("test_mount_when_comments_without_side_toc", async () => {
       // 検証
       expect(el.childNodes).toHaveLength(0);
     },
-  );
+  });
 });
 
 // 描いた結果の中に外の文書の操作を二重に付けない（正常系）
@@ -1674,7 +1819,7 @@ test("test_mount_when_markdown_preview", async () => {
     "",
   ].join("\n");
   const el = createElement();
-  const handle = await mountTracked(el, { markdown });
+  const handle = await mountTracked({ el, opts: { markdown } });
   /** 描いた結果の中の開閉のボタンを 1 回押し、押す前と後の状態を返却する */
   const pressFold = () => {
     const preview = el.querySelector(".mdmark-code-preview") as HTMLElement;
@@ -1693,7 +1838,7 @@ test("test_mount_when_markdown_preview", async () => {
   };
   // 実行
   const first = pressFold();
-  handle.update(markdown);
+  handle.update({ markdown });
   const second = pressFold();
   handle.destroy();
   // 検証: どちらの時点でも 1 回だけ切り替わり、ボタンは 1 つずつ
@@ -1735,7 +1880,7 @@ test("test_mount_when_markdown_preview_hash", async () => {
   });
   const el = createElement();
   // 実行
-  await mountTracked(el, { markdown });
+  await mountTracked({ el, opts: { markdown } });
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   // 検証: 描いた結果はあり、移った要素は全て描いた結果の外
   const preview = el.querySelector(".mdmark-code-preview") as HTMLElement;
@@ -1744,10 +1889,13 @@ test("test_mount_when_markdown_preview_hash", async () => {
 });
 
 /** 書き出しと同じ処理で、Markdown を描いた結果と純粋な Markdown を作る */
-async function renderedOf(
-  markdown: string,
-  config: MountOptions["config"] = {},
-) {
+const renderedOf = async ({
+  markdown,
+  config = {},
+}: {
+  markdown: string;
+  config?: MountOptions["config"];
+}) => {
   const { renderDocument } = await import("../../../src/render/index.ts");
   const { resolveConfig } = await import("../../../src/config.ts");
   const { toPureMarkdown } = await import(
@@ -1764,9 +1912,9 @@ async function renderedOf(
     paramDefinitions: result.paramDefinitions,
     extensionDefinitions: result.extensionDefinitions,
   };
-  const pure = await toPureMarkdown(markdown, { config });
+  const pure = await toPureMarkdown({ markdown, config });
   return { rendered, pureMarkdown: pure.markdown };
-}
+};
 
 // 描いた結果から描くページの設定・表・タブを持つ文書
 const RENDERED_MARKDOWN = [
@@ -1787,11 +1935,16 @@ test("test_mount_with_rendered", async () => {
   stubClipboard(writeText);
   const fromMarkdown = createElement();
   const fromRendered = createElement();
-  const { rendered, pureMarkdown } = await renderedOf(RENDERED_MARKDOWN);
+  const { rendered, pureMarkdown } = await renderedOf({
+    markdown: RENDERED_MARKDOWN,
+  });
   try {
     // 実行
-    await mountTracked(fromMarkdown, { markdown: RENDERED_MARKDOWN });
-    await mountTracked(fromRendered, { rendered, pureMarkdown });
+    await mountTracked({
+      el: fromMarkdown,
+      opts: { markdown: RENDERED_MARKDOWN },
+    });
+    await mountTracked({ el: fromRendered, opts: { rendered, pureMarkdown } });
     // 検証
     // 表とタブの要素の id はページの中の通し番号を持つため、番号を除いて比べる
     const content = (el: HTMLElement) =>
@@ -1819,11 +1972,11 @@ test("test_mount_with_rendered", async () => {
 test("test_mount_with_rendered_param", async () => {
   // 準備
   const el = createElement();
-  const { rendered, pureMarkdown } = await renderedOf(
-    wrapDirective("param", STRENGTH_TEXT),
-  );
+  const { rendered, pureMarkdown } = await renderedOf({
+    markdown: wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  });
   // 実行
-  await mountTracked(el, { rendered, pureMarkdown });
+  await mountTracked({ el, opts: { rendered, pureMarkdown } });
   const slider = el.querySelector<HTMLInputElement>('input[type="range"]');
   const before = el.querySelector("output")?.textContent;
   if (!slider) {
@@ -1841,9 +1994,12 @@ test("test_mount_when_rendered_without_pure_markdown", async () => {
   // 準備
   const el = createElement();
   const config = { features: { "markdown-buttons": true } };
-  const { rendered } = await renderedOf("# 手引き\n\n## 導入\n", config);
+  const { rendered } = await renderedOf({
+    markdown: "# 手引き\n\n## 導入\n",
+    config,
+  });
   // 実行
-  await mountTracked(el, { rendered, config });
+  await mountTracked({ el, opts: { rendered, config } });
   // 検証
   expect(el.querySelector(".mdmark-side-toc")).not.toBeNull();
   expect(el.querySelector('button[data-markdown="copy"]')).toBeNull();
@@ -1855,7 +2011,7 @@ test("test_mount_when_rendered_invalid", async () => {
   const { mount } = await loadMount();
   const empty = createElement();
   const mixed = createElement();
-  const { rendered } = await renderedOf("# 手引き\n");
+  const { rendered } = await renderedOf({ markdown: "# 手引き\n" });
   // 実行・検証
   const errorOf = (run: () => unknown): unknown => {
     try {
@@ -1865,16 +2021,21 @@ test("test_mount_when_rendered_invalid", async () => {
     }
     return undefined;
   };
-  const emptyError = errorOf(() => mount(empty, {} as MountOptions));
+  const emptyError = errorOf(() =>
+    mount({ el: empty, ...({} satisfies MountOptions) }),
+  );
   const mixedError = errorOf(() =>
-    mount(mixed, { rendered, baseMarkdown: "# 前\n" } as MountOptions),
+    mount({
+      el: mixed,
+      ...({ rendered, baseMarkdown: "# 前\n" } satisfies MountOptions),
+    }),
   );
   expect(emptyError).toBeInstanceOf(TypeError);
-  expect((emptyError as Error).message).toMatch(/markdown/);
-  expect((emptyError as Error).message).toMatch(/rendered/);
+  expect(unchecked<Error>(emptyError).message).toMatch(/markdown/);
+  expect(unchecked<Error>(emptyError).message).toMatch(/rendered/);
   expect(mixedError).toBeInstanceOf(TypeError);
-  expect((mixedError as Error).message).toMatch(/rendered/);
-  expect((mixedError as Error).message).toMatch(/baseMarkdown/);
+  expect(unchecked<Error>(mixedError).message).toMatch(/rendered/);
+  expect(unchecked<Error>(mixedError).message).toMatch(/baseMarkdown/);
   expect(empty.innerHTML).toBe("");
   expect(mixed.innerHTML).toBe("");
 });
@@ -1898,11 +2059,11 @@ test("test_render_for_mount", async () => {
     "",
     "<!-- /table -->",
     "",
-    wrapDirective("param", STRENGTH_TEXT),
+    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
     "",
   ].join("\n");
   // 実行
-  const { rendered, pureMarkdown } = await renderForMount(markdown);
+  const { rendered, pureMarkdown } = await renderForMount({ markdown });
   // 検証
   expect(Object.keys(rendered).sort()).toEqual([
     "extensionDefinitions",
@@ -1925,7 +2086,7 @@ test("test_render_for_mount_when_not_string", async () => {
   const { renderForMount } = await loadMount();
   // 実行・検証
   await expect(
-    renderForMount(null as unknown as string),
+    renderForMount({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });
 
@@ -1934,9 +2095,12 @@ test("test_mount_when_code_wrap_given", async () => {
   // 準備
   const el = createElement();
   const markdown = ["```ts", "const a = 1;", "```", ""].join("\n");
-  const handle = await mountTracked(el, {
-    markdown,
-    config: { code: { wrap: true } } as MountOptions["config"],
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown,
+      config: { code: { wrap: true } } satisfies MountOptions["config"],
+    },
   });
   const states = (): [boolean, string | null] => {
     const pre = el.querySelector(".mdmark-code pre");
@@ -1948,7 +2112,7 @@ test("test_mount_when_code_wrap_given", async () => {
   };
   const first = states();
   // 実行
-  handle.update(markdown);
+  handle.update({ markdown });
   // 検証
   expect(first).toEqual([true, "true"]);
   expect(states()).toEqual([true, "true"]);
@@ -1993,7 +2157,7 @@ const DOCUMENT_STATE_MARKDOWN = [
 ].join("\n");
 
 /** セクションと details を開き、2 つ目のタブを押し、表を値の降順に並べる */
-async function operateDocumentState(el: HTMLElement): Promise<void> {
+const operateDocumentState = async (el: HTMLElement): Promise<void> => {
   el.querySelector<HTMLButtonElement>(
     '[aria-controls="section-概要"]',
   )?.click();
@@ -2010,40 +2174,46 @@ async function operateDocumentState(el: HTMLElement): Promise<void> {
   el.querySelectorAll("thead th")[1]
     ?.querySelector<HTMLButtonElement>(".mdmark-sort")
     ?.click();
-}
+};
 
 /** 表の値の列の文字 */
-function valueTexts(el: HTMLElement): string[] {
+const valueTexts = (el: HTMLElement): string[] => {
   return [...el.querySelectorAll("tbody tr")].map(
     (row) => row.querySelectorAll("td")[1]?.textContent ?? "",
   );
-}
+};
 
 /** sessionStorage の文書の状態のキー */
-function documentStateKeys(): string[] {
+const documentStateKeys = (): string[] => {
   return Object.keys(sessionStorage).filter((key) =>
     key.startsWith("mdmark-document-state:"),
   );
-}
+};
 
 // 文書のキーで、読者が変えた状態を描き直した mount で戻す（正常系）
 test("test_mount_when_document_key", async () => {
   // 準備
   sessionStorage.clear();
   const el = createElement();
-  const handle = await mountTracked(el, {
-    markdown: DOCUMENT_STATE_MARKDOWN,
-    documentKey: "guide.md",
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: DOCUMENT_STATE_MARKDOWN,
+      documentKey: "guide.md",
+    },
   });
   await operateDocumentState(el);
   handle.destroy();
   // 実行
-  await mountTracked(el, {
-    markdown: DOCUMENT_STATE_MARKDOWN,
-    documentKey: "guide.md",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: DOCUMENT_STATE_MARKDOWN,
+      documentKey: "guide.md",
+    },
   });
   // 検証
-  expect(sectionBody(el, "概要").hasAttribute("hidden")).toBe(false);
+  expect(sectionBody({ el, id: "概要" }).hasAttribute("hidden")).toBe(false);
   expect(
     el.querySelector<HTMLDetailsElement>("details.mdmark-collapsible")?.open,
   ).toBe(true);
@@ -2065,13 +2235,15 @@ test("test_mount_when_document_key_omitted", async () => {
       markdown: DOCUMENT_STATE_MARKDOWN,
       ...(documentKey === undefined ? {} : { documentKey }),
     };
-    const handle = await mountTracked(el, options);
+    const handle = await mountTracked({ el, opts: options });
     await operateDocumentState(el);
     handle.destroy();
     // 実行
-    await mountTracked(el, options);
+    await mountTracked({ el, opts: options });
     // 検証
-    expect(sectionBody(el, "概要").getAttribute("hidden")).toBe("until-found");
+    expect(sectionBody({ el, id: "概要" }).getAttribute("hidden")).toBe(
+      "until-found",
+    );
     expect(
       el.querySelector<HTMLDetailsElement>("details.mdmark-collapsible")?.open,
     ).toBe(false);
@@ -2107,18 +2279,24 @@ const MAP_STATE_MARKDOWN = [
 ].join("\n");
 
 /** map の部品をソースから読み込み、mermaid は手元のモジュールから読み込む */
-async function useLocalParts(): Promise<void> {
+const useLocalParts = async (): Promise<void> => {
   addStyles();
-  const { partModules, setPartModuleLoader } = await import(
+  const { clearPartModules, setPartModuleLoader } = await import(
     "../../../src/part-modules.ts"
   );
-  partModules.clear();
-  setPartModuleLoader("map", () => import("../../../src/map/index.ts"));
-  setPartModuleLoader("mermaid", () => import(/* @vite-ignore */ MERMAID_URL));
-}
+  clearPartModules();
+  setPartModuleLoader({
+    name: "map",
+    loader: () => import("../../../src/map/index.ts"),
+  });
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => import(/* @vite-ignore */ MERMAID_URL),
+  });
+};
 
 /** map の図・mermaid の図・動画を描き終えるまで待つ */
-async function waitParts(el: HTMLElement): Promise<void> {
+const waitParts = async (el: HTMLElement): Promise<void> => {
   await vi.waitFor(
     () => {
       expect(el.querySelector('[data-group-toggle="lib"]')).not.toBeNull();
@@ -2131,12 +2309,12 @@ async function waitParts(el: HTMLElement): Promise<void> {
     },
     { timeout: MERMAID_WAIT_MS },
   );
-}
+};
 
 /** map の図の lib を閉じ、mermaid の図の高さと動画の幅をキーで変えて、変えた後の値を返す */
-async function operateMapState(
+const operateMapState = async (
   el: HTMLElement,
-): Promise<{ height: string; width: string }> {
+): Promise<{ height: string; width: string }> => {
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
@@ -2163,7 +2341,7 @@ async function operateMapState(
         .querySelector<HTMLElement>("figure.mdmark-media")
         ?.style.getPropertyValue("--mdmark-image-width") ?? "",
   };
-}
+};
 
 // 文書のキーで map の図・図の高さ・動画の幅を戻す（正常系）
 test(
@@ -2179,12 +2357,12 @@ test(
       documentKey: "guide.md",
     };
     const el = createElement();
-    const first = await mountTracked(el, keyed);
+    const first = await mountTracked({ el, opts: keyed });
     await waitParts(el);
     const changed = await operateMapState(el);
     first.destroy();
     // 実行
-    await mountTracked(el, keyed);
+    await mountTracked({ el, opts: keyed });
     await waitParts(el);
     // 検証
     expect(
@@ -2212,12 +2390,12 @@ test(
     sessionStorage.clear();
     const plain = { markdown: MAP_STATE_MARKDOWN, config };
     const other = createElement();
-    const second = await mountTracked(other, plain);
+    const second = await mountTracked({ el: other, opts: plain });
     await waitParts(other);
     await operateMapState(other);
     second.destroy();
     // 実行
-    await mountTracked(other, plain);
+    await mountTracked({ el: other, opts: plain });
     await waitParts(other);
     // 検証
     expect(
@@ -2235,7 +2413,7 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
   await useLocalParts();
   const markdown = MAP_STATE_MARKDOWN.split("```mermaid\npie")[0] ?? "";
   const el = createElement();
-  const handle = await mountTracked(el, { markdown });
+  const handle = await mountTracked({ el, opts: { markdown } });
   await vi.waitFor(() =>
     expect(
       el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),
@@ -2250,7 +2428,7 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
     ).not.toBeNull(),
   );
   // 実行
-  handle.update(markdown);
+  handle.update({ markdown });
   // 検証
   await vi.waitFor(() =>
     expect(
@@ -2269,9 +2447,12 @@ test("test_mount_when_document_key_storage_unavailable", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const el = createElement();
   // 実行
-  await mountTracked(el, {
-    markdown: DOCUMENT_STATE_MARKDOWN,
-    documentKey: "guide.md",
+  await mountTracked({
+    el,
+    opts: {
+      markdown: DOCUMENT_STATE_MARKDOWN,
+      documentKey: "guide.md",
+    },
   });
   // 検証
   expect(el.querySelector("h2")?.textContent).toContain("概要");

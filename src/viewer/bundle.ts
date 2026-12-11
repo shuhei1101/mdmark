@@ -24,32 +24,46 @@ const CURRENT_ATTRIBUTE = "aria-current";
 const ASSET_PATTERN = new RegExp(`${ASSET_SCHEME}([A-Za-z0-9_-]+)`, "g");
 
 /** 文書の Markdown の `mdmark-asset:{キー}` を `assets` の `data:` URL に替える。後ろのフラグメントは残し、`assets` に無いキーは替えない */
-export function restoreAssets(
-  markdown: string,
-  assets: Record<string, string> | undefined,
-): string {
+export const restoreAssets = ({
+  markdown,
+  assets,
+}: {
+  markdown: string;
+  assets: Record<string, string> | undefined;
+}): string => {
   if (assets === undefined) {
     return markdown;
   }
-  return markdown.replace(ASSET_PATTERN, (found, key: string) =>
-    Object.hasOwn(assets, key) ? (assets[key] as string) : found,
+  return markdown.replace(
+    ASSET_PATTERN,
+    (...[found, key]: [found: string, key: string]) =>
+      Object.hasOwn(assets, key) ? (assets[key] satisfies string) : found,
   );
-}
+};
 
 /** 画面の骨組みの要素を参照する。無ければ例外を投げる */
-function requireElement<T extends Element>(
-  parent: ParentNode,
-  selector: string,
-): T {
+const requireElement = <T extends Element>({
+  parent,
+  selector,
+}: {
+  parent: ParentNode;
+  selector: string;
+}): T => {
   const element = parent.querySelector<T>(selector);
   if (!element) {
     throw new Error(`画面の要素がありません: ${selector}`);
   }
   return element;
-}
+};
 
 /** 横とパネルの両方の一覧で、開いている文書の行だけに `aria-current` を付ける */
-function markCurrentDoc(doc: Document, path: string): void {
+const markCurrentDoc = ({
+  doc,
+  path,
+}: {
+  doc: Document;
+  path: string;
+}): void => {
   for (const link of doc.querySelectorAll<HTMLAnchorElement>(
     ".mdmark-doc-list a",
   )) {
@@ -59,10 +73,10 @@ function markCurrentDoc(doc: Document, path: string): void {
       link.removeAttribute(CURRENT_ATTRIBUTE);
     }
   }
-}
+};
 
 /** 修飾キーの無い主ボタンの押下で、既定の動きを止めていないか */
-function isPlainClick(event: MouseEvent): boolean {
+const isPlainClick = (event: MouseEvent): boolean => {
   return (
     event.button === 0 &&
     !event.metaKey &&
@@ -71,28 +85,68 @@ function isPlainClick(event: MouseEvent): boolean {
     !event.altKey &&
     !event.defaultPrevented
   );
-}
+};
 
 /** まとめた HTML を起動する: 横の一覧とパネルに文書の一覧を配置し、URL の `#` が指す文書を `mount` で描き、`hashchange` で文書を行き来する */
-export function startBundle(
-  doc: Document,
-  payload: ExportPayload,
-  config: MdmarkConfig,
-): void {
+export const startBundle = ({
+  doc,
+  payload,
+  config,
+}: {
+  doc: Document;
+  payload: ExportPayload;
+  config: MdmarkConfig;
+}): void => {
+  /** 見出しを指していればそこへ、文書だけが替わったときは頭へ移し、文書を移ったらタイトルへフォーカスを移す（開いた直後は移さない） */
+  const moveToHeading = ({
+    heading,
+    switched,
+    initial,
+  }: {
+    heading: string | null | undefined;
+    switched: boolean;
+    initial: boolean;
+  }): void => {
+    const target = heading ? doc.getElementById(heading) : null;
+    if (target) {
+      target.scrollIntoView();
+    } else if (switched) {
+      win.scrollTo(0, 0);
+    }
+    // 文書を移ったら、スクリーンリーダーとキーボードの位置を文書のタイトルへ移す（開いた直後は移さない）
+    if (switched && !initial) {
+      focusTitle(target !== null);
+    }
+  };
   const win = doc.defaultView ?? window;
-  const side = requireElement<HTMLElement>(doc, ".mdmark-bundle-side");
-  const panel = requireElement<HTMLDialogElement>(doc, ".mdmark-bundle-panel");
-  const panelBody = requireElement<HTMLElement>(panel, "[data-panel-body]");
-  const openButton = requireElement<HTMLButtonElement>(
-    doc,
-    "[data-panel-open]",
-  );
-  const closeButton = requireElement<HTMLButtonElement>(
-    panel,
-    "[data-panel-close]",
-  );
-  const barTitle = requireElement<HTMLElement>(doc, "[data-bar-title]");
-  const view = requireElement<HTMLElement>(doc, "[data-doc-view]");
+  const side = requireElement<HTMLElement>({
+    parent: doc,
+    selector: ".mdmark-bundle-side",
+  });
+  const panel = requireElement<HTMLDialogElement>({
+    parent: doc,
+    selector: ".mdmark-bundle-panel",
+  });
+  const panelBody = requireElement<HTMLElement>({
+    parent: panel,
+    selector: "[data-panel-body]",
+  });
+  const openButton = requireElement<HTMLButtonElement>({
+    parent: doc,
+    selector: "[data-panel-open]",
+  });
+  const closeButton = requireElement<HTMLButtonElement>({
+    parent: panel,
+    selector: "[data-panel-close]",
+  });
+  const barTitle = requireElement<HTMLElement>({
+    parent: doc,
+    selector: "[data-bar-title]",
+  });
+  const view = requireElement<HTMLElement>({
+    parent: doc,
+    selector: "[data-doc-view]",
+  });
 
   const paths = new Set(payload.docs.map((item) => item.path));
   const list = renderDocList({
@@ -130,16 +184,17 @@ export function startBundle(
     stopRestore?.();
     stopRestore = undefined;
     handle?.destroy();
-    handle = mount(view, {
+    handle = mount({
+      el: view,
       ...renderedOptions({ payload, doc: item }),
       config,
-      ...knowledgeOptions(payload, item.docId),
+      ...knowledgeOptions({ payload, docId: item.docId }),
       ...(payload.icons ? { icons: payload.icons } : {}),
       documentKey: item.path,
     });
-    rewriteLinks(view, path, paths);
+    rewriteLinks({ root: view, docPath: path, paths });
     currentPath = path;
-    markCurrentDoc(doc, path);
+    markCurrentDoc({ doc, path });
     barTitle.textContent = item.title;
     doc.title = item.title;
   };
@@ -174,11 +229,11 @@ export function startBundle(
   /** リンクで別の文書へ移るところか（移った先で map のクエリ文字列を消す） */
   let clearOnSwitch = false;
   const route = (initial: boolean): void => {
-    const { path, heading, missing } = resolveRoute(
-      win.location.hash,
+    const { path, heading, missing } = resolveRoute({
+      hash: win.location.hash,
       paths,
-      payload.entry,
-    );
+      entry: payload.entry,
+    });
     // 1 枚に無い文書を指す URL: entry の文書を出し、URL も entry に合わせる（履歴に追加しない）
     if (missing) {
       win.history.replaceState(
@@ -208,25 +263,6 @@ export function startBundle(
     moveToHeading({ heading, switched, initial });
   };
 
-  /** 見出しを指していればそこへ、文書だけが替わったときは頭へ移し、文書を移ったらタイトルへフォーカスを移す（開いた直後は移さない） */
-  const moveToHeading = (options: {
-    heading: string | null | undefined;
-    switched: boolean;
-    initial: boolean;
-  }): void => {
-    const { heading, switched, initial } = options;
-    const target = heading ? doc.getElementById(heading) : null;
-    if (target) {
-      target.scrollIntoView();
-    } else if (switched) {
-      win.scrollTo(0, 0);
-    }
-    // 文書を移ったら、スクリーンリーダーとキーボードの位置を文書のタイトルへ移す（開いた直後は移さない）
-    if (switched && !initial) {
-      focusTitle(target !== null);
-    }
-  };
-
   // 文書を離れる前に、今の項目へ表示の状態を保存する（戻る・進むでは `popstate` の時点で、移り先の項目はまだ描いていない）
   win.addEventListener("popstate", saveViewState);
   win.addEventListener("pagehide", saveViewState);
@@ -240,7 +276,8 @@ export function startBundle(
         saveViewState();
         // 別の文書へ移るリンク: 移った先の項目のクエリ文字列から map の状態を消す（戻る・進む・再読み込みでは消さない）
         clearOnSwitch =
-          resolveRoute(href, paths, payload.entry).path !== currentPath;
+          resolveRoute({ hash: href, paths, entry: payload.entry }).path !==
+          currentPath;
       }
     },
     true,
@@ -324,4 +361,4 @@ export function startBundle(
       panel.close();
     }
   });
-}
+};

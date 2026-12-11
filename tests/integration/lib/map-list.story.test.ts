@@ -8,12 +8,18 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 部品『mapの一覧』のストーリーを開く */
-function openList(id: string, viewport?: { width: number; height: number }) {
-  return holder.openStory(`parts-maplist--${id}`, viewport);
-}
+const openList = ({
+  id,
+  viewport,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}) => {
+  return holder.openStory({ id: `parts-maplist--${id}`, viewport });
+};
 
 /** 一覧の項目の ID・階層・開閉・名前（DOM の順） */
-function itemsOf(page: Page) {
+const itemsOf = (page: Page) => {
   return page.locator('[role="treeitem"]').evaluateAll((items) =>
     items.map((item) => ({
       id: item.getAttribute("data-id"),
@@ -23,12 +29,12 @@ function itemsOf(page: Page) {
       label: item.getAttribute("aria-label") ?? "",
     })),
   );
-}
+};
 
 // 構成図の一覧は、グループを入れ子の項目にし、ノードの項目が名前・種類・説明・出る線を持つ（Flow）
 test("test_flow", async () => {
   // 準備・実行
-  const page = await openList("flow");
+  const page = await openList({ id: "flow" });
   // 検証
   await expect(
     page.locator('[role="tree"]').getAttribute("aria-label"),
@@ -52,7 +58,7 @@ test("test_flow", async () => {
 // 計画した変更を持つ構成図の一覧は、変更の名前のバッジを持ち、削除の項目の名前に取り消し線を引く（WithChanges）
 test("test_with_changes", async () => {
   // 準備・実行
-  const page = await openList("with-changes");
+  const page = await openList({ id: "with-changes" });
   // 検証
   const badge = (id: string) =>
     page
@@ -78,7 +84,7 @@ test("test_with_changes", async () => {
 // シーケンス図の一覧は、メッセージを記載順に並べ、子を持つ項目が無い（Sequence）
 test("test_sequence", async () => {
   // 準備・実行
-  const page = await openList("sequence");
+  const page = await openList({ id: "sequence" });
   // 検証
   const items = await itemsOf(page);
   expect(items.map((item) => item.id)).toEqual([
@@ -97,7 +103,7 @@ test("test_sequence", async () => {
 // 閉じた項目は aria-expanded="false" で、中の項目が隠れる（GroupCollapsed）
 test("test_group_collapsed", async () => {
   // 準備・実行
-  const page = await openList("group-collapsed");
+  const page = await openList({ id: "group-collapsed" });
   // 検証
   const items = await itemsOf(page);
   expect(items.find((item) => item.id === "read")?.expanded).toBe("false");
@@ -112,7 +118,10 @@ test("test_group_collapsed", async () => {
 test("test_narrow", async () => {
   // 準備・実行
   // 幅 390px の置き場所（ストーリーの枠）とページの余白が収まる画面で開く
-  const page = await openList("narrow", { width: 480, height: 844 });
+  const page = await openList({
+    id: "narrow",
+    viewport: { width: 480, height: 844 },
+  });
   // 検証
   const fits = await page
     .locator('[role="tree"]')

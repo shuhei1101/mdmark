@@ -27,7 +27,9 @@ const MERMAID_FENCE_PATTERN = /^```mermaid[^\n]*\n([\s\S]*?)^```/gm;
 /** flowchart の `@{ icon }` と分岐のノードに描く Lucide のアイコンの名前 */
 const flowchartIconNames = (mermaid: string): string[] =>
   parseFlowchart(mermaid).nodes.flatMap((node) => [
-    ...(node.icon === undefined ? [] : [lucideIconOf(node.icon).icon]),
+    ...(node.icon === undefined
+      ? []
+      : [lucideIconOf({ name: node.icon }).icon]),
     ...(node.shape === "rhombus" ? [MAP_DECISION_ICON] : []),
   ]);
 
@@ -35,7 +37,7 @@ const flowchartIconNames = (mermaid: string): string[] =>
 const architectureIconNames = (mermaid: string): string[] => {
   const diagram = parseArchitecture(mermaid);
   return [...diagram.services, ...diagram.groups].flatMap((item) =>
-    item.icon === undefined ? [] : [lucideIconOf(item.icon).icon],
+    item.icon === undefined ? [] : [lucideIconOf({ name: item.icon }).icon],
   );
 };
 
@@ -61,7 +63,7 @@ type IconCollector = {
 const createIconCollector = (): IconCollector => {
   const icons: Record<string, MdmarkIconNode> = {};
   const missing = new Set<string>();
-  const table = lucideIcons as unknown as Record<string, MdmarkIconNode>;
+  const table: Record<string, MdmarkIconNode> = lucideIcons;
   const take = (name: string): boolean => {
     if (
       !ICON_NAME_PATTERN.test(name) ||
@@ -83,10 +85,13 @@ const createIconCollector = (): IconCollector => {
 };
 
 /** 文書と取り込む文書の `icon:` と map の図のアイコン・設定の `map.kinds` のアイコンのうち、配布物にまとめていない名前の IconNode を依存の lucide から取り出す。lucide に無い名前は別に返却する */
-export const collectIconNodes = (
-  markdowns: string[],
-  mapKinds?: Record<string, MapKind>,
-): { icons: Record<string, MdmarkIconNode>; missing: string[] } => {
+export const collectIconNodes = ({
+  markdowns,
+  mapKinds,
+}: {
+  markdowns: string[];
+  mapKinds?: Record<string, MapKind>;
+}): { icons: Record<string, MdmarkIconNode>; missing: string[] } => {
   const { icons, missing, take } = createIconCollector();
   const inline = markdowns.flatMap((markdown) =>
     [...markdown.matchAll(ICON_CODE_PATTERN)].map((match) => match[1] ?? ""),

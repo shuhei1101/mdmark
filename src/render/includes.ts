@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
 import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   type SyntaxWarning,
   warningBlock,
@@ -49,10 +50,13 @@ const normalizePath = (path: string): string => {
 };
 
 /** マーカーを記載した文書のフォルダを基準に、記載した取り込み先を描く文書のフォルダからのパスと取り込む範囲にする */
-export const resolveIncludePath = (
-  fromPath: string,
-  written: string,
-): { key: string; target: IncludeTarget } => {
+export const resolveIncludePath = ({
+  fromPath,
+  written,
+}: {
+  fromPath: string;
+  written: string;
+}): { key: string; target: IncludeTarget } => {
   const hash = written.indexOf("#");
   const path = hash < 0 ? written : written.slice(0, hash);
   const fragment = hash < 0 ? "" : written.slice(hash + 1);
@@ -77,7 +81,7 @@ export const writtenOf = (options: Record<string, unknown>): string => {
   if (typeof options.heading === "string") {
     return `${path}#${options.heading}`;
   }
-  const lines = options.lines as { from?: unknown; to?: unknown } | undefined;
+  const lines = isRecord(options.lines) ? options.lines : undefined;
   if (typeof lines?.from === "number") {
     const to = typeof lines.to === "number" ? lines.to : lines.from;
     return `${path}#L${lines.from}-L${to}`;
@@ -86,23 +90,26 @@ export const writtenOf = (options: Record<string, unknown>): string => {
 };
 
 /** 見出しの名前が `id` と一致する最初の見出し（無ければ名前を除いた文字の ID が一致する最初の見出し）から、次の同じか上の階層の見出しの前までを返却する。無ければ `null` */
-export const selectHeadingSection = (
-  tokens: Token[],
-  id: string,
-): Token[] | null => {
+export const selectHeadingSection = ({
+  tokens,
+  id,
+}: {
+  tokens: Token[];
+  id: string;
+}): Token[] | null => {
   /** 見出しの開きのトークンの位置で、見出しの文字を名前と文字に分ける */
-  const headingAt = (token: Token, index: number) =>
+  const headingAt = ({ token, index }: { token: Token; index: number }) =>
     token.type === "heading_open"
       ? splitHeadingName(tokens[index + 1]?.content ?? "")
       : undefined;
   const byName = tokens.findIndex(
-    (token, index) => headingAt(token, index)?.name === id,
+    (...[token, index]) => headingAt({ token, index })?.name === id,
   );
   const start =
     byName >= 0
       ? byName
-      : tokens.findIndex((token, index) => {
-          const heading = headingAt(token, index);
+      : tokens.findIndex((...[token, index]) => {
+          const heading = headingAt({ token, index });
           return heading !== undefined && slugBase(heading.text) === id;
         });
   if (start < 0) {
@@ -110,7 +117,7 @@ export const selectHeadingSection = (
   }
   const depth = Number(tokens[start]?.tag.slice(1));
   const end = tokens.findIndex(
-    (token, index) =>
+    (...[token, index]) =>
       index > start &&
       token.type === "heading_open" &&
       Number(token.tag.slice(1)) <= depth,
@@ -119,11 +126,15 @@ export const selectHeadingSection = (
 };
 
 /** 本文の `from`〜`to` 行目（1 から）を返却する。範囲が行の数を越えるときは行の数を返却する */
-export const selectLines = (
-  text: string,
-  from: number,
-  to: number,
-): { text: string } | { lineCount: number } => {
+export const selectLines = ({
+  text,
+  from,
+  to,
+}: {
+  text: string;
+  from: number;
+  to: number;
+}): { text: string } | { lineCount: number } => {
   const lines = text.replace(/\r?\n$/, "").split(/\r?\n/);
   if (from < 1 || to < from || to > lines.length) {
     return { lineCount: lines.length };
@@ -132,7 +143,13 @@ export const selectLines = (
 };
 
 /** 取り込む Markdown を、同じパーサの block と inline のルールでトークンにし、マーカーを取得する（`features` のマーカーは使用しない） */
-const tokenize = (state: StateCore, text: string): Token[] => {
+const tokenize = ({
+  state,
+  text,
+}: {
+  state: StateCore;
+  text: string;
+}): Token[] => {
   const env = envOf(state);
   const subEnv: RenderEnv = { ...env, featureOptions: [], markNotes: [] };
   const tokens: Token[] = [];
@@ -186,7 +203,13 @@ const problemMessage = (problem: {
 };
 
 /** トークンの深さと元の行番号を、マーカーの場所に合わせる */
-const placeAt = (tokens: Token[], marker: Token): Token[] => {
+const placeAt = ({
+  tokens,
+  marker,
+}: {
+  tokens: Token[];
+  marker: Token;
+}): Token[] => {
   for (const token of tokens) {
     token.level += marker.level;
     if (token.map && marker.map) {
@@ -200,11 +223,15 @@ const placeAt = (tokens: Token[], marker: Token): Token[] => {
 type Included = { tokens: Token[] } | { message: string };
 
 /** 取り込む前に分かる誤り（`heading` と `lines` の同時の記載・Markdown への `lines`・循環）の警告の本文。誤りが無ければ `undefined` */
-const specProblem = (
-  spec: MarkOptions,
-  key: string,
-  chain: string[],
-): string | undefined => {
+const specProblem = ({
+  spec,
+  key,
+  chain,
+}: {
+  spec: MarkOptions;
+  key: string;
+  chain: string[];
+}): string | undefined => {
   if (spec.lines !== undefined && spec.heading !== undefined) {
     return "の `heading` と `lines` は同時に記載できません。どちらか 1 つにしてください。この場所では取り込んでいません。";
   }
@@ -218,16 +245,20 @@ const specProblem = (
 };
 
 /** Markdown のファイルを解析し、`heading` の見出しの節を選んで、中の include のマーカーも取り込む */
-const includeMarkdown = (
-  state: StateCore,
-  file: { key: string; text: string; target: IncludeTarget },
-  chain: string[],
-): Included => {
+const includeMarkdown = ({
+  state,
+  file,
+  chain,
+}: {
+  state: StateCore;
+  file: { key: string; text: string; target: IncludeTarget };
+  chain: string[];
+}): Included => {
   const { key, text, target } = file;
-  const tokens = tokenize(state, text);
+  const tokens = tokenize({ state, text });
   const selected =
     target.kind === "heading"
-      ? selectHeadingSection(tokens, target.id)
+      ? selectHeadingSection({ tokens, id: target.id })
       : tokens;
   if (selected === null) {
     return {
@@ -249,14 +280,17 @@ const includeMarkdown = (
 };
 
 /** Markdown 以外のファイルの、`lines` の行の範囲を、拡張子を言語にしたコードブロックにする */
-const includeFile = (
-  state: StateCore,
-  file: { key: string; text: string; target: IncludeTarget },
-): Included => {
+const includeFile = ({
+  state,
+  file,
+}: {
+  state: StateCore;
+  file: { key: string; text: string; target: IncludeTarget };
+}): Included => {
   const { key, text, target } = file;
   let content = text;
   if (target.kind === "lines") {
-    const lines = selectLines(text, target.from, target.to);
+    const lines = selectLines({ text, from: target.from, to: target.to });
     if ("lineCount" in lines) {
       return {
         message: problemMessage({
@@ -280,42 +314,52 @@ const includeFile = (
 };
 
 /** 1 つの include のマーカーを、取り込んだ中身か記載の警告のトークンにする */
-const expandMarker = (options: {
+const expandMarker = ({
+  state,
+  marker,
+  fromPath,
+  chain,
+}: {
   state: StateCore;
   marker: Token;
   fromPath: string;
   chain: string[];
 }): Token[] => {
-  const { state, marker, fromPath, chain } = options;
   const mark = markOf(marker);
   const spec = mark?.options ?? {};
   const written = writtenOf(spec);
-  const { key, target } = resolveIncludePath(fromPath, written);
+  const { key, target } = resolveIncludePath({ fromPath, written });
   /** 取り込み先が無い警告（循環を除く）は `includeTarget` を付け、記法の点検が除けるようにする */
-  const warn = (message: string, includeTarget = true): Token[] => {
+  const warn = ({
+    message,
+    includeTarget = true,
+  }: {
+    message: string;
+    includeTarget?: boolean;
+  }): Token[] => {
     const warning: SyntaxWarning = {
       mark: mark?.raw ?? "",
       message,
       ...(includeTarget ? { includeTarget } : {}),
     };
-    const block = warningBlock(state, warning);
+    const block = warningBlock({ state, warning });
     block.map = marker.map ? [...marker.map] : null;
     return [block];
   };
-  const problem = specProblem(spec, key, chain);
+  const problem = specProblem({ spec, key, chain });
   if (problem !== undefined) {
-    return warn(problem, false);
+    return warn({ message: problem, includeTarget: false });
   }
   const includes = envOf(state).includes ?? {};
   const text = Object.hasOwn(includes, key) ? includes[key] : undefined;
   if (text === undefined) {
-    return warn(problemMessage({ kind: "missing", key }));
+    return warn({ message: problemMessage({ kind: "missing", key }) });
   }
   const included = isMarkdownPath(key)
-    ? includeMarkdown(state, { key, text, target }, chain)
-    : includeFile(state, { key, text, target });
+    ? includeMarkdown({ state, file: { key, text, target }, chain })
+    : includeFile({ state, file: { key, text, target } });
   if ("message" in included) {
-    return warn(included.message);
+    return warn({ message: included.message });
   }
   return [
     tabBoundaryBlock({
@@ -324,7 +368,7 @@ const expandMarker = (options: {
       boundary: "start",
       source: marker,
     }),
-    ...placeAt(included.tokens, marker),
+    ...placeAt({ tokens: included.tokens, marker }),
     tabBoundaryBlock({
       state,
       html: "</div>",
@@ -335,13 +379,17 @@ const expandMarker = (options: {
 };
 
 /** トークンの並びの include のマーカーを、取り込んだ中身にする */
-const expandTokens = (options: {
+const expandTokens = ({
+  state,
+  tokens,
+  fromPath,
+  chain,
+}: {
   state: StateCore;
   tokens: Token[];
   fromPath: string;
   chain: string[];
 }): Token[] => {
-  const { state, tokens, fromPath, chain } = options;
   return tokens.flatMap((token) => {
     const mark = markOf(token);
     if (mark?.name !== "include" || mark.closing) {
@@ -351,9 +399,9 @@ const expandTokens = (options: {
   });
 };
 
-/** `include` がオンなら、include のマーカーを `opts.includes` の中身に置き換える（オフのマーカーは `dropMarks` が取り除く） */
+/** `include` がオンなら、include のマーカーを `includes` の中身に置き換える（オフのマーカーは `dropMarks` が取り除く） */
 export const expandIncludes = (state: StateCore): void => {
-  if (!featureOn(state, "include")) {
+  if (!featureOn({ state, name: "include" })) {
     return;
   }
   state.tokens = expandTokens({

@@ -1,7 +1,12 @@
 import { renderCollapsible } from "../shared/collapsible.part.ts";
 
 /** ステップの HTML を返却する。`start` が 1 のときは属性を省く。`collapse` が `closed`・`open` なら、折り畳みに入れる */
-export function renderSteps(options: {
+export const renderSteps = ({
+  items,
+  start = 1,
+  collapse = "none",
+  title,
+}: {
   /** 項目の HTML */
   items: string[];
   /** 最初の番号（既定 1） */
@@ -10,8 +15,7 @@ export function renderSteps(options: {
   collapse?: "none" | "closed" | "open";
   /** 折り畳みの見出し（既定は `手順（{項目の数} ステップ）`） */
   title?: string;
-}): string {
-  const { items, start = 1, collapse = "none", title } = options;
+}): string => {
   const attribute = start === 1 ? "" : ` start="${start}"`;
   const list = `<ol class="mdmark-steps"${attribute}>${items.map((item) => `<li>${item}</li>`).join("")}</ol>`;
   if (collapse === "none") {
@@ -22,4 +26,4 @@ export function renderSteps(options: {
     open: collapse === "open",
     body: list,
   });
-}
+};

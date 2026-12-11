@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** map のマーカーの廃止した引数を削除する移行のスクリプトのファイル名 */
@@ -24,9 +25,13 @@ type RetiredMapOptions = {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadScript = async (): Promise<RetiredMapOptions> =>
-  (await import(
-    /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href
-  )) as RetiredMapOptions;
+  unchecked<RetiredMapOptions>(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+      ).href
+    ),
+  );
 
 const createTempDir = useTempDirs();
 
@@ -83,11 +88,14 @@ const INDEX = [
 /** 移行の前の文書を持つ一時フォルダを作り、手順の関数に指定する引数を返却する */
 const createFolder = async () => {
   const configDir = await createTempDir();
-  await writeFiles(configDir, {
-    "mdmark.config.yaml": CONFIG,
-    "index.yaml": INDEX,
-    "docs/first.md": FIRST,
-    "notes/extra.md": SECOND,
+  await writeFiles({
+    root: configDir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "index.yaml": INDEX,
+      "docs/first.md": FIRST,
+      "notes/extra.md": SECOND,
+    },
   });
   return {
     config: parse(CONFIG),

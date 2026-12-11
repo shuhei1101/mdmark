@@ -25,7 +25,7 @@ import {
 } from "./spec.ts";
 
 /** 2 つの範囲が同じ始まりと終わりを持つか */
-const sameRange = (a: Range, b: Range): boolean =>
+const sameRange = ({ a, b }: { a: Range; b: Range }): boolean =>
   a.startContainer === b.startContainer &&
   a.startOffset === b.startOffset &&
   a.endContainer === b.endContainer &&
@@ -96,20 +96,22 @@ let hintUsers = 0;
 let popoverCounter = 0;
 
 /** HTML の文字から要素 1 つを作る */
-function elementFrom(html: string): HTMLElement {
+const elementFrom = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
-export function placePopover(options: {
+export const placePopover = ({
+  element,
+  rect,
+}: {
   /** 配置する枠 */
   element: HTMLElement;
   /** 箇所の矩形 */
   rect: DOMRect;
-}): void {
-  const { element, rect } = options;
+}): void => {
   const left = Math.min(
     Math.max(rect.left, POPOVER_GUTTER_PX),
     window.innerWidth - element.offsetWidth - POPOVER_GUTTER_PX,
@@ -124,7 +126,7 @@ export function placePopover(options: {
       : below;
   element.style.left = `${left}px`;
   element.style.top = `${top}px`;
-}
+};
 
 /** 開いている入力欄か吹き出し */
 type OpenPopover = {
@@ -139,10 +141,12 @@ type OpenPopover = {
 };
 
 /** 今の選びの範囲と、その範囲にコメントを付けられるブロック。選びが無い・空・付けられないときは無い */
-function selectedBlock(root: HTMLElement): {
+const selectedBlock = (
+  root: HTMLElement,
+): {
   range?: Range;
   block?: HTMLElement;
-} {
+} => {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
     return {};
@@ -151,23 +155,34 @@ function selectedBlock(root: HTMLElement): {
   if (range.toString().trim() === "") {
     return { range };
   }
-  return { range, block: blockOf(root, range) };
-}
+  return { range, block: blockOf({ root, range }) };
+};
 
 /** 真なら属性に `true` を入れ、偽なら属性を削除する */
-function setFlag(element: Element | null, name: string, on: boolean): void {
+const setFlag = ({
+  element,
+  name,
+  on,
+}: {
+  element: Element | null;
+  name: string;
+  on: boolean;
+}): void => {
   if (on) {
     element?.setAttribute(name, "true");
   } else {
     element?.removeAttribute(name);
   }
-}
+};
 
 /** 入力欄の状態を DOM に記載する */
-function setFormState(
-  form: HTMLElement,
-  state: "idle" | "saving" | "empty" | "failed",
-): void {
+const setFormState = ({
+  form,
+  state,
+}: {
+  form: HTMLElement;
+  state: "idle" | "saving" | "empty" | "failed";
+}): void => {
   const error = form.querySelector<HTMLElement>(".mdmark-comment-error");
   const submit = form.querySelector<HTMLButtonElement>(".is-primary");
   const message = state === "empty" || state === "failed" ? state : undefined;
@@ -178,21 +193,27 @@ function setFormState(
       text.textContent = message ? COMMENT_MESSAGES[message] : "";
     }
   }
-  setFlag(
-    form.querySelector("textarea"),
-    "aria-invalid",
-    message !== undefined,
-  );
+  setFlag({
+    element: form.querySelector("textarea"),
+    name: "aria-invalid",
+    on: message !== undefined,
+  });
   if (submit) {
     submit.disabled = state === "saving";
     submit.textContent =
       state === "saving" ? "保存しています…" : "コメントを保存";
   }
-  setFlag(form, "aria-busy", state === "saving");
-}
+  setFlag({ element: form, name: "aria-busy", on: state === "saving" });
+};
 
 /** 範囲の端の要素から、同じ 1 つのコメントを付けられるブロックを返却する。付けられなければ `undefined` */
-function blockOf(root: HTMLElement, range: Range): HTMLElement | undefined {
+const blockOf = ({
+  root,
+  range,
+}: {
+  root: HTMLElement;
+  range: Range;
+}): HTMLElement | undefined => {
   const closest = (node: Node): HTMLElement | null =>
     (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(
       COMMENT_BLOCKS,
@@ -212,7 +233,7 @@ function blockOf(root: HTMLElement, range: Range): HTMLElement | undefined {
     return undefined;
   }
   return start;
-}
+};
 
 /** 選んだ箇所のボタンの並びの操作。指定が無いときの操作は何もしない */
 type SelectionActionRow = {
@@ -244,17 +265,23 @@ const NO_SELECTION_ACTION_ROW: SelectionActionRow = {
 };
 
 /** 選んだ箇所のボタンの並びの 1 行の幅（ボタンの幅とボタンどうしの間の合計） */
-function actionLineWidth(row: HTMLElement): number {
+const actionLineWidth = (row: HTMLElement): number => {
   const buttons = [...row.children] as HTMLElement[];
   const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
   return (
-    buttons.reduce((sum, button) => sum + button.offsetWidth, 0) +
+    buttons.reduce((...[sum, button]) => sum + button.offsetWidth, 0) +
     gap * Math.max(buttons.length - 1, 0)
   );
-}
+};
 
 /** 並びを、1 行に収まればコメントのボタンの右（右端を超える分はボタンとまとめて左へずらす）、収まらなければボタンの下に折り返して配置する */
-function placeSelectionActions(row: HTMLElement, button: HTMLElement): void {
+const placeSelectionActions = ({
+  row,
+  button,
+}: {
+  row: HTMLElement;
+  button: HTMLElement;
+}): void => {
   const lineWidth = actionLineWidth(row);
   const buttonWidth = button.offsetWidth;
   const top = Number.parseFloat(button.style.top) || 0;
@@ -282,12 +309,12 @@ function placeSelectionActions(row: HTMLElement, button: HTMLElement): void {
   button.style.left = `${left}px`;
   row.style.left = `${left + buttonWidth + SELECTION_ACTIONS_GAP_PX}px`;
   row.style.top = `${top}px`;
-}
+};
 
 /** 選んだ箇所のボタンの並びを作り、その操作を返却する。指定が無いか空なら何もしない操作を返却する */
-function createSelectionActionRow(
+const createSelectionActionRow = (
   actions: Array<MdmarkSelectionAction & { svg?: string }> | undefined,
-): SelectionActionRow {
+): SelectionActionRow => {
   if (actions === undefined || actions.length === 0) {
     return NO_SELECTION_ACTION_ROW;
   }
@@ -299,7 +326,7 @@ function createSelectionActionRow(
     },
     focused: () => row.contains(document.activeElement),
     insertAfter: (button) => button.after(row),
-    place: (button) => placeSelectionActions(row, button),
+    place: (button) => placeSelectionActions({ row, button }),
     listen: ({ onAction, onFocusOut }) => {
       row.addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target : null;
@@ -314,10 +341,21 @@ function createSelectionActionRow(
     },
     remove: () => row.remove(),
   };
-}
+};
 
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
-export async function attachComments(options: {
+export const attachComments = async ({
+  root,
+  store,
+  docId,
+  reveal,
+  margin = false,
+  closeOnEvent = false,
+  onQuote,
+  matchIgnore,
+  selectionActions,
+  onSelectionAction,
+}: {
   /** 範囲の要素 */
   root: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -338,19 +376,95 @@ export async function attachComments(options: {
   selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>;
   /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
   onSelectionAction?: SelectionActionHandler;
-}): Promise<CommentsController> {
-  const {
-    root,
-    store,
-    docId,
-    reveal,
-    margin = false,
-    closeOnEvent = false,
-    onQuote,
-    matchIgnore,
-    selectionActions,
-    onSelectionAction,
-  } = options;
+}): Promise<CommentsController> => {
+  /** 保存の関数を呼び、保存できたコメントを返却する。保存できなければエラーを出して `undefined` */
+  const saveComment = async ({
+    range,
+    body,
+  }: {
+    range: Range;
+    body: string;
+  }): Promise<MdmarkComment | undefined> => {
+    try {
+      const saved: unknown = await store.save({
+        docId,
+        comment: draftFromRange({ root, range, body }),
+      });
+      if (!isComment(saved)) {
+        throw new Error("save が返却した値がコメントの構造に合いません");
+      }
+      return saved;
+    } catch (error) {
+      console.error("[mdmark] コメントを保存できません", "save", docId, error);
+      return undefined;
+    }
+  };
+  /** キャンセルか Esc で入力欄を閉じ、ボタンへフォーカスを戻す。捨てないと回答したときは残す */
+  const cancelForm = (): void => {
+    if (!closeForm(false)) {
+      return;
+    }
+    setButtonsHidden(false);
+    if (pending) {
+      placeButton(pending.getBoundingClientRect());
+    }
+    addButton.focus();
+  };
+
+  // ─── 修正と削除の反映 ───
+  /** 修正できたコメントの本文を、記録したコメントとマーカーに付いたコメントで書き換える */
+  const onUpdated = ({ id, body }: { id: string; body: string }): void => {
+    const replace = (comment: MdmarkComment): MdmarkComment =>
+      comment.id === id ? { ...comment, body } : comment;
+    comments = comments.map(replace);
+    for (const [mark, list] of marked) {
+      marked.set(mark, list.map(replace));
+    }
+  };
+  /** 削除できたコメントを除き、コメントが残らないマーカーは削除する。同じマーカーにコメントが残るかを返却する */
+  const onRemoved = (id: string): boolean => {
+    comments = comments.filter((comment) => comment.id !== id);
+    let remains = true;
+    for (const [mark, list] of [...marked]) {
+      if (!list.some((comment) => comment.id === id)) {
+        continue;
+      }
+      const rest = list.filter((comment) => comment.id !== id);
+      if (rest.length > 0) {
+        marked.set(mark, rest);
+        continue;
+      }
+      // 開いている吹き出しのマーカーなら閉じ、フォーカスを移す先のブロックを記録してからマーカーを削除する
+      remains = false;
+      const wasOpen = open?.kind === "bubble" && open.returnTo === mark;
+      if (wasOpen) {
+        closeBubble(false);
+      }
+      const block = mark.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS);
+      marked.delete(mark);
+      mark.replaceWith(...mark.childNodes);
+      if (wasOpen && block) {
+        block.setAttribute("tabindex", "-1");
+        block.focus({ preventScroll: true });
+      }
+    }
+    root.normalize();
+    return remains;
+  };
+  /** ボタンと並びを隠し、選んだ範囲を `quoted` に記録して箇所を返却する。隠した後の続けた押下では `undefined` */
+  const takeQuote = (): Omit<MdmarkCommentDraft, "body"> | undefined => {
+    if (!pending || addButton.hidden) {
+      return undefined;
+    }
+    setButtonsHidden(true);
+    quoted = pending;
+    const { quote, prefix, suffix } = draftFromRange({
+      root,
+      range: pending,
+      body: "",
+    });
+    return { quote, prefix, suffix };
+  };
   let destroyed = false;
   let comments: MdmarkComment[] = [];
   // マーカー → そのマーカーに付いたコメント
@@ -398,7 +512,15 @@ export async function attachComments(options: {
     root.normalize();
   };
   /** 文字のセクションの `start`〜`end` をマーカーで包む */
-  const wrap = (node: Text, start: number, end: number): HTMLElement => {
+  const wrap = ({
+    node,
+    start,
+    end,
+  }: {
+    node: Text;
+    start: number;
+    end: number;
+  }): HTMLElement => {
     let target = node;
     if (end < target.length) {
       target.splitText(end);
@@ -427,7 +549,7 @@ export async function attachComments(options: {
         const from = Math.max(anchor.start, start) - start;
         const to = Math.min(anchor.end, start + node.length) - start;
         if (from < to) {
-          marked.set(wrap(node, from, to), anchor.comments);
+          marked.set(wrap({ node, start: from, end: to }), anchor.comments);
         }
       }
     }
@@ -471,10 +593,12 @@ export async function attachComments(options: {
   };
   /** 選びが変わらないまま、ボタンか選んだ箇所のボタンにフォーカスがあるか（付け直すとフォーカスが外れる） */
   const focusedOnSameRange = (range: Range): boolean =>
-    pending !== undefined && sameRange(pending, range) && buttonsFocused();
+    pending !== undefined &&
+    sameRange({ a: pending, b: range }) &&
+    buttonsFocused();
   /** ボタンを付け直さずに済む選びか（選んだ箇所を送信した後の同じ選び・フォーカスを持つ同じ選び） */
   const keepsButtons = (range: Range): boolean =>
-    (quoted !== undefined && sameRange(quoted, range)) ||
+    (quoted !== undefined && sameRange({ a: quoted, b: range })) ||
     focusedOnSameRange(range);
   /** 選びに合わせてボタンを出し入れする。ボタンは選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、Tab で届くようにする */
   const syncButton = (): void => {
@@ -544,19 +668,25 @@ export async function attachComments(options: {
 
   // ─── 入力欄 ───
   /** 入力欄の本文を返却する。空なら空の通知を出して本文の欄へフォーカスを移し、`undefined` を返却する */
-  const filledBody = (form: HTMLElement, range: Range): string | undefined => {
+  const filledBody = ({
+    form,
+    range,
+  }: {
+    form: HTMLElement;
+    range: Range;
+  }): string | undefined => {
     const field = form.querySelector("textarea");
     const body = field?.value.trim() ?? "";
     if (body !== "") {
       return body;
     }
-    setFormState(form, "empty");
+    setFormState({ form, state: "empty" });
     placePopover({ element: form, rect: range.getBoundingClientRect() });
     field?.focus();
     return undefined;
   };
   /** 保存の関数を呼び、戻り値を待たずに入力欄を閉じる（表示はアプリが指定し直したコメントで変える） */
-  const sendDraft = (range: Range, body: string): void => {
+  const sendDraft = ({ range, body }: { range: Range; body: string }): void => {
     void store
       .save({ docId, comment: draftFromRange({ root, range, body }) })
       .catch((error: unknown) => {
@@ -572,23 +702,29 @@ export async function attachComments(options: {
     setButtonsHidden(true);
   };
   /** 保存の関数を呼び、保存できたら入力欄を閉じて選んだ箇所にマーカーを付ける */
-  const save = async (form: HTMLElement, range: Range): Promise<void> => {
+  const save = async ({
+    form,
+    range,
+  }: {
+    form: HTMLElement;
+    range: Range;
+  }): Promise<void> => {
     const field = form.querySelector("textarea");
-    const body = filledBody(form, range);
+    const body = filledBody({ form, range });
     if (body === undefined) {
       return;
     }
     if (closeOnEvent) {
-      sendDraft(range, body);
+      sendDraft({ range, body });
       return;
     }
-    setFormState(form, "saving");
-    const saved = await saveComment(range, body);
+    setFormState({ form, state: "saving" });
+    const saved = await saveComment({ range, body });
     if (destroyed) {
       return;
     }
     if (saved === undefined) {
-      setFormState(form, "failed");
+      setFormState({ form, state: "failed" });
       placePopover({ element: form, rect: range.getBoundingClientRect() });
       field?.focus();
       return;
@@ -602,25 +738,6 @@ export async function attachComments(options: {
       list.some((comment) => comment.id === saved.id),
     );
     mark?.[0].focus();
-  };
-  /** 保存の関数を呼び、保存できたコメントを返却する。保存できなければエラーを出して `undefined` */
-  const saveComment = async (
-    range: Range,
-    body: string,
-  ): Promise<MdmarkComment | undefined> => {
-    try {
-      const saved: unknown = await store.save({
-        docId,
-        comment: draftFromRange({ root, range, body }),
-      });
-      if (!isComment(saved)) {
-        throw new Error("save が返却した値がコメントの構造に合いません");
-      }
-      return saved;
-    } catch (error) {
-      console.error("[mdmark] コメントを保存できません", "save", docId, error);
-      return undefined;
-    }
   };
   /** 選んだ範囲の下に入力欄を開く */
   const openForm = (range: Range): void => {
@@ -657,27 +774,19 @@ export async function attachComments(options: {
       ?.addEventListener("click", () => cancelForm());
     form.querySelector("form")?.addEventListener("submit", (event) => {
       event.preventDefault();
-      void save(form, range);
+      void save({ form, range });
     });
-  };
-  /** キャンセルか Esc で入力欄を閉じ、ボタンへフォーカスを戻す。捨てないと回答したときは残す */
-  const cancelForm = (): void => {
-    if (!closeForm(false)) {
-      return;
-    }
-    setButtonsHidden(false);
-    if (pending) {
-      placeButton(pending.getBoundingClientRect());
-    }
-    addButton.focus();
   };
 
   // ─── 吹き出し ───
   /** マーカーに付いたコメントの吹き出しの要素を作る */
-  const renderBubble = (
-    mark: HTMLElement,
-    can: { canEdit: boolean; canRemove: boolean },
-  ): HTMLElement => {
+  const renderBubble = ({
+    mark,
+    can,
+  }: {
+    mark: HTMLElement;
+    can: { canEdit: boolean; canRemove: boolean };
+  }): HTMLElement => {
     const list = marked.get(mark) ?? [];
     return elementFrom(
       renderCommentBubble({
@@ -696,7 +805,7 @@ export async function attachComments(options: {
     closeBubble(false);
     const canEdit = typeof store.update === "function";
     const canRemove = typeof store.remove === "function";
-    const bubble = renderBubble(mark, { canEdit, canRemove });
+    const bubble = renderBubble({ mark, can: { canEdit, canRemove } });
     document.body.append(bubble);
     open = {
       element: bubble,
@@ -721,47 +830,6 @@ export async function attachComments(options: {
       });
     }
     bubble.focus();
-  };
-
-  // ─── 修正と削除の反映 ───
-  /** 修正できたコメントの本文を、記録したコメントとマーカーに付いたコメントで書き換える */
-  const onUpdated = (id: string, body: string): void => {
-    const replace = (comment: MdmarkComment): MdmarkComment =>
-      comment.id === id ? { ...comment, body } : comment;
-    comments = comments.map(replace);
-    for (const [mark, list] of marked) {
-      marked.set(mark, list.map(replace));
-    }
-  };
-  /** 削除できたコメントを除き、コメントが残らないマーカーは削除する。同じマーカーにコメントが残るかを返却する */
-  const onRemoved = (id: string): boolean => {
-    comments = comments.filter((comment) => comment.id !== id);
-    let remains = true;
-    for (const [mark, list] of [...marked]) {
-      if (!list.some((comment) => comment.id === id)) {
-        continue;
-      }
-      const rest = list.filter((comment) => comment.id !== id);
-      if (rest.length > 0) {
-        marked.set(mark, rest);
-        continue;
-      }
-      // 開いている吹き出しのマーカーなら閉じ、フォーカスを移す先のブロックを記録してからマーカーを削除する
-      remains = false;
-      const wasOpen = open?.kind === "bubble" && open.returnTo === mark;
-      if (wasOpen) {
-        closeBubble(false);
-      }
-      const block = mark.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS);
-      marked.delete(mark);
-      mark.replaceWith(...mark.childNodes);
-      if (wasOpen && block) {
-        block.setAttribute("tabindex", "-1");
-        block.focus({ preventScroll: true });
-      }
-    }
-    root.normalize();
-    return remains;
   };
 
   // ─── 受け取り ───
@@ -827,20 +895,6 @@ export async function attachComments(options: {
       return;
     }
     openForm(pending);
-  };
-  /** ボタンと並びを隠し、選んだ範囲を `quoted` に記録して箇所を返却する。隠した後の続けた押下では `undefined` */
-  const takeQuote = (): Omit<MdmarkCommentDraft, "body"> | undefined => {
-    if (!pending || addButton.hidden) {
-      return undefined;
-    }
-    setButtonsHidden(true);
-    quoted = pending;
-    const { quote, prefix, suffix } = draftFromRange({
-      root,
-      range: pending,
-      body: "",
-    });
-    return { quote, prefix, suffix };
   };
   /** 選んだ箇所のボタンの押下（Enter・Space を含む）で、押したボタンの `id` と選んだ箇所を 1 回だけ通知する */
   const onAction = (id: string): void => {
@@ -947,4 +1001,4 @@ export async function attachComments(options: {
   // 付け終える前に選んだ文字にも、selectionchange を待たずにボタンを出す
   syncButton();
   return { detach, reload, focus };
-}
+};

@@ -68,11 +68,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: $
+      - name: params
+        type: '{ $: GlossaryEngine; options: { configPath: string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.$
         type: GlossaryEngine
         required: true
         description: Claude Code のエンジンのインターフェース（`$.fs` を使用する）
-      - name: options
+      - name: params.options
         type: '{ configPath: string }'
         required: true
         description: '`glossary` のパス'

@@ -42,7 +42,7 @@ const entryScript = [
 const createdRoots: string[] = [];
 
 /** 一時フォルダに src/ と version.ini を配置し、そのパスを返却する */
-async function createRoot(versionIni: string): Promise<string> {
+const createRoot = async (versionIni: string): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-build-"));
   createdRoots.push(root);
   await mkdir(join(root, "src"));
@@ -50,13 +50,16 @@ async function createRoot(versionIni: string): Promise<string> {
   await writeFile(join(root, "src", "index.css"), "/* entry */\n");
   await writeFile(join(root, "version.ini"), versionIni);
   return root;
-}
+};
 
 /** 作業ツリーの node_modules へのリンクと tsconfig を一時フォルダに配置する（型定義を記載する tsc を実行できるようにする）。`entriesOnly` なら、中身を 1 つずつリンクした node_modules を配置し、一時フォルダにだけパッケージを追加できるようにする */
-async function linkTooling(
-  root: string,
-  options: { entriesOnly?: boolean } = {},
-): Promise<void> {
+const linkTooling = async ({
+  root,
+  options = {},
+}: {
+  root: string;
+  options?: { entriesOnly?: boolean };
+}): Promise<void> => {
   const source = join(process.cwd(), "node_modules");
   if (options.entriesOnly) {
     await mkdir(join(root, "node_modules"));
@@ -71,29 +74,33 @@ async function linkTooling(
       await copyFile(join(process.cwd(), name), join(root, name));
     }
   }
-}
+};
 
 /** 型定義まで記載できるビルドの一時フォルダを作る（src/ と version.ini に加えて tsc の道具を配置する） */
-async function createBuildRoot(versionIni: string): Promise<string> {
+const createBuildRoot = async (versionIni: string): Promise<string> => {
   const root = await createRoot(versionIni);
-  await linkTooling(root);
+  await linkTooling({ root });
   return root;
-}
+};
 
 /** src/ を持たず tsc の道具だけを配置した一時フォルダを作る */
-async function createToolingRoot(): Promise<string> {
+const createToolingRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-tooling-"));
   createdRoots.push(root);
-  await linkTooling(root);
+  await linkTooling({ root });
   return root;
-}
+};
 
 /** 一時フォルダの node_modules にパッケージを配置する（licenseText があれば直下の LICENSE に記載する） */
-async function createPackage(
-  root: string,
-  name: string,
-  options: { version: string; license: string; licenseText?: string },
-): Promise<void> {
+const createPackage = async ({
+  root,
+  name,
+  options,
+}: {
+  root: string;
+  name: string;
+  options: { version: string; license: string; licenseText?: string };
+}): Promise<void> => {
   const dir = join(root, "node_modules", name);
   await mkdir(dir, { recursive: true });
   await writeFile(
@@ -107,26 +114,26 @@ async function createPackage(
   if (options.licenseText !== undefined) {
     await writeFile(join(dir, "LICENSE"), options.licenseText);
   }
-}
+};
 
 /** 入力のパスだけを持つ esbuild の metafile を作る */
-function createMetafile(inputPaths: string[]): Metafile {
+const createMetafile = (inputPaths: string[]): Metafile => {
   return {
     inputs: Object.fromEntries(
       inputPaths.map((path) => [path, { bytes: 1, imports: [] }]),
     ),
     outputs: {},
   };
-}
+};
 
 /** 前回のビルドの dist/index.js を配置する */
-async function createPreviousDist(root: string): Promise<void> {
+const createPreviousDist = async (root: string): Promise<void> => {
   await mkdir(join(root, "dist"));
   await writeFile(join(root, "dist", "index.js"), "// 前回のビルド\n");
-}
+};
 
 /** 標準エラーへの出力を集め、集めた文字列を返却する関数を返却する */
-function captureStderr(): () => string {
+const captureStderr = (): (() => string) => {
   const chunks: string[] = [];
   vi.spyOn(process.stderr, "write").mockImplementation((chunk: unknown) => {
     chunks.push(String(chunk));
@@ -136,7 +143,7 @@ function captureStderr(): () => string {
     chunks.push(args.join(" "));
   });
   return () => chunks.join("\n");
-}
+};
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -153,7 +160,7 @@ test("test_main", { timeout: MAIN_BUILD_TIMEOUT_MS }, async () => {
   const { main } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(0);
   expect(await readFile(join(root, "dist", "index.js"), "utf8")).toContain(
@@ -169,9 +176,12 @@ test("test_main_when_version_given", {
   const { main } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const code = await main(["--version", "v0.0.1"], {
-    root,
-    maxBytes: MAX_BYTES,
+  const code = await main({
+    argv: ["--version", "v0.0.1"],
+    options: {
+      root,
+      maxBytes: MAX_BYTES,
+    },
   });
   // 検証
   expect(code).toBe(0);
@@ -188,7 +198,10 @@ test("test_main_when_version_format_invalid", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main(["--version", "1.2"], { root, maxBytes: MAX_BYTES });
+  const code = await main({
+    argv: ["--version", "1.2"],
+    options: { root, maxBytes: MAX_BYTES },
+  });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -204,7 +217,7 @@ test("test_main_when_version_ini_missing", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -220,7 +233,7 @@ test("test_main_when_build_fails", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -236,7 +249,7 @@ test("test_main_when_dist_file_too_large", {
   const root = await createBuildRoot("v0.0.0\n");
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: 1 });
+  const code = await main({ argv: [], options: { root, maxBytes: 1 } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -264,7 +277,7 @@ test("test_main_when_migrations_invalid", {
   );
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -297,7 +310,7 @@ test("test_main_when_guide_index_invalid", {
   }
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -318,7 +331,7 @@ test("test_main_when_api_missing_in_baseline_browser", {
   );
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -333,7 +346,7 @@ test("test_resolve_version", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion([], root);
+  const version = resolveVersion({ argv: [], root });
   // 検証
   expect(version).toBe("v0.0.0");
 });
@@ -344,7 +357,7 @@ test("test_resolve_version_when_version_given", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion(["--version", "v0.0.1"], root);
+  const version = resolveVersion({ argv: ["--version", "v0.0.1"], root });
   // 検証
   expect(version).toBe("v0.0.1");
 });
@@ -354,9 +367,9 @@ test("test_resolve_version_when_format_invalid", async () => {
   // 準備
   const { resolveVersion, VersionFormatError } = await loadBuild();
   // 実行・検証
-  expect(() => resolveVersion(["--version", "1.2"], tmpdir())).toThrow(
-    VersionFormatError,
-  );
+  expect(() =>
+    resolveVersion({ argv: ["--version", "1.2"], root: tmpdir() }),
+  ).toThrow(VersionFormatError);
 });
 
 // バージョンを埋めた JS と CSS とライセンスのファイルを 1 つずつ記載する（正常系）
@@ -365,7 +378,7 @@ test("test_build_dist", async () => {
   const { buildDist } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const outputs = await buildDist("v0.0.1", root);
+  const outputs = await buildDist({ version: "v0.0.1", root });
   // 検証
   const paths = Object.keys(outputs).sort();
   expect(paths).toHaveLength(3);
@@ -386,7 +399,7 @@ test("test_build_dist_when_nested_css", async () => {
   const root = await createBuildRoot("v0.0.0\n");
   await writeFile(join(root, "src", "index.css"), ".a { .b { color: red } }\n");
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const css = await readFile(join(root, "dist", "index.css"), "utf8");
   expect(css).toContain(".a .b{color:red}");
@@ -403,7 +416,7 @@ test("test_build_dist_when_postcss_imported", async () => {
     'import { parse } from "postcss";\nexport { parse };\n',
   );
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const js = await readFile(join(root, "dist", "index.js"), "utf8");
   expect(js).not.toContain("CssSyntaxError");
@@ -436,7 +449,7 @@ test("test_build_dist_when_cli_and_viewer", async () => {
     ".a { color: red }\n",
   );
   // 実行
-  const outputs = await buildDist("v0.0.1", root);
+  const outputs = await buildDist({ version: "v0.0.1", root });
   // 検証
   const paths = Object.keys(outputs);
   for (const name of ["dist/cli.js", "dist/viewer.js", "dist/viewer.css"]) {
@@ -468,14 +481,15 @@ test("test_build_legacy_marks", async () => {
     "steps: []\n",
   );
   // 実行
-  const written = await buildLegacyMarks("v0.0.1", root);
+  const written = await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
-  const module = (await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(root, "migrations", "next", "legacy-marks.js"),
-    ).href
-  )) as { rewriteLegacyMarks: (markdown: string) => string };
+  const module: { rewriteLegacyMarks: (markdown: string) => string } =
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(root, "migrations", "next", "legacy-marks.js"),
+      ).href
+    );
   expect(module.rewriteLegacyMarks("a")).toBe("a!");
   expect(
     existsSync(join(root, "migrations", "v0.1.0", "legacy-marks.js")),
@@ -490,10 +504,14 @@ test("test_build_legacy_marks_when_package_bundled", async () => {
   // 準備
   const { buildLegacyMarks } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
-  await createPackage(root, "legacy-only-pkg", {
-    version: "3.0.0",
-    license: "MIT",
-    licenseText: "Copyright LEGACY holder",
+  await createPackage({
+    root,
+    name: "legacy-only-pkg",
+    options: {
+      version: "3.0.0",
+      license: "MIT",
+      licenseText: "Copyright LEGACY holder",
+    },
   });
   await writeFile(
     join(root, "node_modules", "legacy-only-pkg", "index.js"),
@@ -513,7 +531,7 @@ test("test_build_legacy_marks_when_package_bundled", async () => {
   await mkdir(join(root, "migrations", "next"), { recursive: true });
   await writeFile(join(root, "migrations", "next", "marker-json.mjs"), "\n");
   // 実行
-  await buildLegacyMarks("v0.0.1", root);
+  await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   const text = await readFile(
     join(root, "migrations", "next", "THIRD_PARTY_LICENSES.txt"),
@@ -539,7 +557,7 @@ test("test_build_legacy_marks_when_source_removed", async () => {
     "書き込み済みのライセンス\n",
   );
   // 実行
-  const written = await buildLegacyMarks("v0.0.1", root);
+  const written = await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual([]);
   expect(
@@ -557,7 +575,13 @@ test("test_build_legacy_marks_when_source_removed", async () => {
 });
 
 /** 一時フォルダを git のリポジトリにして全てのファイルを commit し、`tags` のタグを打つ */
-async function commitAndTag(root: string, tags: string[]): Promise<void> {
+const commitAndTag = async ({
+  root,
+  tags,
+}: {
+  root: string;
+  tags: string[];
+}): Promise<void> => {
   const git = (args: string[]) =>
     execFileAsync(
       "git",
@@ -578,35 +602,41 @@ async function commitAndTag(root: string, tags: string[]): Promise<void> {
   for (const tag of tags) {
     await git(["tag", tag]);
   }
-}
+};
 
 /** 一時フォルダに相対パスと本文の組のファイルを書き込む */
-async function writeTree(
-  root: string,
-  files: Record<string, string>,
-): Promise<void> {
+const writeTree = async ({
+  root,
+  files,
+}: {
+  root: string;
+  files: Record<string, string>;
+}): Promise<void> => {
   for (const [path, text] of Object.entries(files)) {
     await mkdir(join(root, path, ".."), { recursive: true });
     await writeFile(join(root, path), text);
   }
-}
+};
 
 // 出したバージョンのフォルダは書き換えない（正常系）
 test("test_build_legacy_marks_when_released", async () => {
   // 準備
   const { buildLegacyMarks } = await loadBuild();
   const root = await createRoot("v0.3.0\n");
-  await writeTree(root, {
-    "src/render/legacy-marks.ts":
-      'export const rewriteLegacyMarks = (markdown: string): string => markdown + "!";\n',
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/v0.3.0/legacy-marks.js": "// 出したときの内容\n",
-    "migrations/v0.3.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
-    "migrations/next/marker-json.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      "src/render/legacy-marks.ts":
+        'export const rewriteLegacyMarks = (markdown: string): string => markdown + "!";\n',
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/v0.3.0/legacy-marks.js": "// 出したときの内容\n",
+      "migrations/v0.3.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
+      "migrations/next/marker-json.mjs": "\n",
+    },
   });
-  await commitAndTag(root, ["v0.3.0"]);
+  await commitAndTag({ root, tags: ["v0.3.0"] });
   // 実行
-  const written = await buildLegacyMarks("v0.3.0", root);
+  const written = await buildLegacyMarks({ version: "v0.3.0", root });
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
   expect(
@@ -628,13 +658,16 @@ test("test_unreleased_migration_folders", async () => {
   // 準備
   const { unreleasedMigrationFolders } = await loadBuild();
   const root = await createRoot("v0.4.0\n");
-  await writeTree(root, {
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/v0.4.0/marker-json.mjs": "\n",
-    "migrations/next/marker-json.mjs": "\n",
-    "migrations/v0.1.0/steps.yaml": "steps: []\n",
+  await writeTree({
+    root,
+    files: {
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/v0.4.0/marker-json.mjs": "\n",
+      "migrations/next/marker-json.mjs": "\n",
+      "migrations/v0.1.0/steps.yaml": "steps: []\n",
+    },
   });
-  await commitAndTag(root, ["v0.3.0"]);
+  await commitAndTag({ root, tags: ["v0.3.0"] });
   // 実行
   const folders = await unreleasedMigrationFolders({
     root,
@@ -649,9 +682,12 @@ test("test_unreleased_migration_folders_when_not_git", async () => {
   // 準備
   const { unreleasedMigrationFolders } = await loadBuild();
   const root = await createRoot("v0.3.0\n");
-  await writeTree(root, {
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/next/marker-json.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/next/marker-json.mjs": "\n",
+    },
   });
   // 実行
   const folders = await unreleasedMigrationFolders({
@@ -665,8 +701,8 @@ test("test_unreleased_migration_folders_when_not_git", async () => {
 /** 廃止した図の書き換えの処理と、拡張・設定の読み込みのソース（`convertRetiredDiagrams` は `!`、`convertRetiredEr` は `?` を付ける） */
 const retiredSources = (): Record<string, string> => ({
   "src/map/convert.ts": [
-    'export const convertRetiredDiagrams = (options: { markdown: string }) => ({ markdown: options.markdown + "!" });',
-    'export const convertRetiredEr = (options: { markdown: string }) => ({ markdown: options.markdown + "?" });',
+    'export const convertRetiredDiagrams = ({ markdown }: { markdown: string }) => ({ markdown: markdown + "!" });',
+    'export const convertRetiredEr = ({ markdown }: { markdown: string }) => ({ markdown: markdown + "?" });',
     "",
   ].join("\n"),
   "src/cli/check.ts":
@@ -690,21 +726,21 @@ test("test_build_retired_diagrams", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual(["migrations/next/retired-diagrams.js"]);
-  const module = (await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(root, "migrations", "next", "retired-diagrams.js"),
-    ).href
-  )) as {
+  const module: {
     convertRetiredDiagrams: (options: { markdown: string }) => {
       markdown: string;
     };
     convertRetiredEr: (options: { markdown: string }) => { markdown: string };
     loadExtensionDirectives: () => Promise<{ directives: Set<string> }>;
     loadConfig: (file: string) => Promise<{ file: string }>;
-  };
+  } = await import(
+    /* @vite-ignore */ pathToFileURL(
+      join(root, "migrations", "next", "retired-diagrams.js"),
+    ).href
+  );
   expect(module.convertRetiredDiagrams({ markdown: "a" }).markdown).toBe("a!");
   expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
   expect([...(await module.loadExtensionDirectives()).directives]).toEqual([
@@ -731,20 +767,20 @@ test("test_build_retired_diagrams_when_er", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual([
     "migrations/next/retired-diagrams.js",
     "migrations/v0.13.0/retired-diagrams.js",
   ]);
   for (const folder of ["next", "v0.13.0"]) {
-    const module = (await import(
+    const module: {
+      convertRetiredEr: (options: { markdown: string }) => { markdown: string };
+    } = await import(
       /* @vite-ignore */ pathToFileURL(
         join(root, "migrations", folder, "retired-diagrams.js"),
       ).href
-    )) as {
-      convertRetiredEr: (options: { markdown: string }) => { markdown: string };
-    };
+    );
     expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
   }
 });
@@ -754,16 +790,19 @@ test("test_build_retired_diagrams_when_released", async () => {
   // 準備
   const { buildRetiredDiagrams } = await loadBuild();
   const root = await createRoot("v0.13.0\n");
-  await writeTree(root, {
-    ...retiredSources(),
-    "migrations/v0.13.0/retired-diagrams.mjs": "\n",
-    "migrations/v0.13.0/retired-diagrams.js": "// 出したときの内容\n",
-    "migrations/v0.13.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
-    "migrations/next/retired-diagrams.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      ...retiredSources(),
+      "migrations/v0.13.0/retired-diagrams.mjs": "\n",
+      "migrations/v0.13.0/retired-diagrams.js": "// 出したときの内容\n",
+      "migrations/v0.13.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
+      "migrations/next/retired-diagrams.mjs": "\n",
+    },
   });
-  await commitAndTag(root, ["v0.13.0"]);
+  await commitAndTag({ root, tags: ["v0.13.0"] });
   // 実行
-  const written = await buildRetiredDiagrams("v0.13.0", root);
+  const written = await buildRetiredDiagrams({ version: "v0.13.0", root });
   // 検証
   expect(written).toEqual(["migrations/next/retired-diagrams.js"]);
   expect(
@@ -785,11 +824,15 @@ test("test_build_dist_when_cli_bundles_package", async () => {
   // 準備
   const { buildDist } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
-  await linkTooling(root, { entriesOnly: true });
-  await createPackage(root, "cli-only-pkg", {
-    version: "2.0.0",
-    license: "MIT",
-    licenseText: "Copyright CLI holder",
+  await linkTooling({ root, options: { entriesOnly: true } });
+  await createPackage({
+    root,
+    name: "cli-only-pkg",
+    options: {
+      version: "2.0.0",
+      license: "MIT",
+      licenseText: "Copyright CLI holder",
+    },
   });
   await writeFile(
     join(root, "node_modules", "cli-only-pkg", "index.js"),
@@ -809,7 +852,7 @@ test("test_build_dist_when_cli_bundles_package", async () => {
     ].join("\n"),
   );
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const text = await readFile(
     join(root, "dist", "THIRD_PARTY_LICENSES.txt"),
@@ -825,15 +868,23 @@ test("test_write_third_party_licenses", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", {
-    version: "4.5.6",
-    license: "ISC",
-    licenseText: "Copyright B holder",
+  await createPackage({
+    root,
+    name: "b",
+    options: {
+      version: "4.5.6",
+      license: "ISC",
+      licenseText: "Copyright B holder",
+    },
   });
-  await createPackage(root, "@s/a", {
-    version: "1.2.3",
-    license: "MIT",
-    licenseText: "Copyright A holder",
+  await createPackage({
+    root,
+    name: "@s/a",
+    options: {
+      version: "1.2.3",
+      license: "MIT",
+      licenseText: "Copyright A holder",
+    },
   });
   const metafile = createMetafile([
     "node_modules/b/index.js",
@@ -868,7 +919,11 @@ test("test_write_third_party_licenses_when_license_missing", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", { version: "4.5.6", license: "ISC" });
+  await createPackage({
+    root,
+    name: "b",
+    options: { version: "4.5.6", license: "ISC" },
+  });
   const metafile = createMetafile(["node_modules/b/index.js"]);
   // 実行・検証
   await expect(
@@ -886,15 +941,23 @@ test("test_write_third_party_licenses_when_embedded", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", {
-    version: "4.5.6",
-    license: "ISC",
-    licenseText: "Copyright B holder",
+  await createPackage({
+    root,
+    name: "b",
+    options: {
+      version: "4.5.6",
+      license: "ISC",
+      licenseText: "Copyright B holder",
+    },
   });
-  await createPackage(root, "pkg", {
-    version: "1.0.0",
-    license: "MIT",
-    licenseText: "Copyright PKG holder",
+  await createPackage({
+    root,
+    name: "pkg",
+    options: {
+      version: "1.0.0",
+      license: "MIT",
+      licenseText: "Copyright PKG holder",
+    },
   });
   await mkdir(join(root, "node_modules", "pkg", "dist"), { recursive: true });
   await writeFile(
@@ -945,10 +1008,10 @@ test("test_find_too_large_outputs", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/index.js": 100, "dist/index.css": 200 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/index.js": 100, "dist/index.css": 200 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([]);
 });
@@ -958,10 +1021,10 @@ test("test_find_too_large_outputs_when_over_limit", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/index.js": 100, "dist/index.css": 201 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/index.js": 100, "dist/index.css": 201 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([{ path: "dist/index.css", bytes: 201 }]);
 });
@@ -971,10 +1034,10 @@ test("test_find_too_large_outputs_when_unsized", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/cli.js": 300, "dist/index.js": 100 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/cli.js": 300, "dist/index.js": 100 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([]);
 });
@@ -990,17 +1053,17 @@ const CONSUMER = [
   '  name: "greet",',
   '  directive: "greet",',
   "  load: async () => ({",
-  "    draw: (slot: HTMLElement, value: MdmarkMarkArgs) => {",
+  "    draw: ({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) => {",
   '      slot.textContent = String(value.options.target ?? "");',
   "    },",
   "  }),",
   "};",
   "registerExtension(extension);",
   "",
-  'const handle = mount(document.body, { markdown: "# 見出し" });',
-  'handle.update("# 次の見出し");',
+  'const handle = mount({ el: document.body, markdown: "# 見出し" });',
+  'handle.update({ markdown: "# 次の見出し" });',
   "handle.destroy();",
-  "export const html: string = render(version());",
+  "export const html: string = render({ markdown: version() });",
   "export type Schema = StandardSchemaV1<MdmarkMarkArgs>;",
   "",
 ].join("\n");
@@ -1088,7 +1151,7 @@ test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(existsSync(join(root, "src", "render", "legacy-marks.ts"))).toBe(
     false,
@@ -1103,7 +1166,7 @@ test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
 });
 
 /** 一時フォルダに features.properties に print だけを持つ設定の JSON Schema を配置し、そのパスを返却する */
-async function createConfigSchemaRoot(): Promise<string> {
+const createConfigSchemaRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-config-schema-"));
   createdRoots.push(root);
   await mkdir(join(root, "schemas"));
@@ -1124,7 +1187,7 @@ async function createConfigSchemaRoot(): Promise<string> {
     `${JSON.stringify(schema, null, 2)}\n`,
   );
   return root;
-}
+};
 
 // 機能の定義の全ての機能を設定の JSON Schema に書き込む（正常系）
 test("test_write_config_features", async () => {

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -25,25 +26,35 @@ afterEach(() => {
 });
 
 /** 構成図を描いて付け、範囲と stage を返す */
-async function setUp(data = DATA, args = '{"title": "全体の構成"}') {
+const setUp = async ({
+  data = DATA,
+  args = '{"title": "全体の構成"}',
+}: {
+  data?: string;
+  args?: string;
+} = {}) => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ args, mermaid: FLOW, data })).html,
+    renderDoc({ markdown: mapRange({ args, mermaid: FLOW, data }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs(args).args,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs(args).args,
+      },
     }),
   );
   const stage = range.querySelector<HTMLElement>(
     ".mdmark-diagram-stage",
   ) as HTMLElement;
   return { root, range, stage };
-}
+};
 
 /** 保存の `a` の `click` を受け取り、押された `download` を記録する */
 const captureDownloads = (): string[] => {
@@ -191,7 +202,7 @@ test("test_export_map_png", async () => {
   const blob = await exportMapPng({ svg, width: 300, height: 200 });
   // 検証
   expect(blob?.type).toBe("image/png");
-  const bitmap = await createImageBitmap(blob as Blob);
+  const bitmap = await createImageBitmap(defined(blob));
   expect([bitmap.width, bitmap.height]).toEqual([600, 400]);
 });
 
@@ -217,7 +228,10 @@ test("test_attach_map_export", async () => {
   const { range } = await setUp();
   const downloads = captureDownloads();
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   const button = range.querySelector<HTMLButtonElement>(
     '[data-tool="export"]',
@@ -241,7 +255,10 @@ test("test_attach_map_export_when_escape", async () => {
   const { attachMapExport } = await loadExport();
   const { range } = await setUp();
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   range.querySelector<HTMLButtonElement>('[data-tool="more"]')?.click();
   const button = range.querySelector<HTMLButtonElement>(
@@ -273,7 +290,10 @@ test("test_attach_map_export_when_png_unavailable", async () => {
     (callback: BlobCallback) => callback(null),
   );
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   range.querySelector<HTMLButtonElement>('[data-tool="export"]')?.click();
   const status = () =>

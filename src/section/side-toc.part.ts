@@ -28,7 +28,7 @@ type SideTocItem = {
 const DEFAULT_PANEL_ID = "mdmark-side-toc-panel";
 
 /** 見出しの並びを、深いレベルが直前の浅いレベルの入れ子になる木にする */
-function nestHeadings(headings: SideTocHeading[]): SideTocItem[] {
+const nestHeadings = (headings: SideTocHeading[]): SideTocItem[] => {
   const roots: SideTocItem[] = [];
   // 今の見出しまでの祖先の項目（浅いレベルから順）
   const ancestors: SideTocItem[] = [];
@@ -44,13 +44,16 @@ function nestHeadings(headings: SideTocHeading[]): SideTocItem[] {
     ancestors.push(item);
   }
   return roots;
-}
+};
 
 /** 項目の並びを `li` の並びにする */
-function renderItems(
-  items: SideTocItem[],
-  current: string | undefined,
-): string {
+const renderItems = ({
+  items,
+  current,
+}: {
+  items: SideTocItem[];
+  current: string | undefined;
+}): string => {
   return items
     .map(({ heading, children }) => {
       const mark = heading.id === current ? ' aria-current="location"' : "";
@@ -66,35 +69,44 @@ function renderItems(
           : "";
       const link = `<a href="#${escapeHtml(heading.id)}" data-heading-id="${escapeHtml(heading.id)}"${mark}${changed}>${text}${marker}</a>`;
       const nested = children.length
-        ? `<ul>${renderItems(children, current)}</ul>`
+        ? `<ul>${renderItems({ items: children, current })}</ul>`
         : "";
       return `<li>${link}${nested}</li>`;
     })
     .join("");
-}
+};
 
 /** すべて展開・すべて折りたたむのボタンの HTML を返却する。文字を持たず、スクリーンリーダー向けの名前とツールチップで操作を伝える */
-function renderFoldAll(): string {
-  return [
+const renderFoldAll = (): string => {
+  const buttons: Array<
+    [name: string, label: string, icon: "chevrons-up-down" | "chevrons-down-up"]
+  > = [
     ["open", "すべて展開", "chevrons-up-down"],
     ["close", "すべて折りたたむ", "chevrons-down-up"],
-  ]
+  ];
+  return buttons
     .map(
       ([name, label, icon]) =>
-        `<button class="mdmark-fold-all" type="button" data-fold-all="${name}" aria-label="${label}" title="${label}">${iconSvg(icon as "chevrons-up-down" | "chevrons-down-up")}</button>`,
+        `<button class="mdmark-fold-all" type="button" data-fold-all="${name}" aria-label="${label}" title="${label}">${iconSvg(icon)}</button>`,
     )
     .join("");
-}
+};
 
 /** 右端の線を見出しの数だけ並べた HTML を返却する */
-function renderBars(headings: SideTocHeading[], current: string | undefined) {
+const renderBars = ({
+  headings,
+  current,
+}: {
+  headings: SideTocHeading[];
+  current: string | undefined;
+}) => {
   return headings
     .map(
       ({ level, id, changed }) =>
         `<span class="mdmark-side-toc-bar" data-level="${level}"${id === current ? " data-current" : ""}${changed === true ? " data-changed" : ""}></span>`,
     )
     .join("");
-}
+};
 
 /** Markdown でコピーの状態 */
 export type MarkdownCopyState = "idle" | "copied" | "failed";
@@ -107,20 +119,32 @@ const MARKDOWN_COPY_ICONS = {
 } as const satisfies Record<MarkdownCopyState, string>;
 
 /** Markdown でコピー・Markdown でエクスポートのボタンと、読み上げの文を入れる要素の HTML を返却する */
-function renderMarkdownButtons(copy: MarkdownCopyState): string {
-  const button = (name: string, label: string, icon: string): string =>
+const renderMarkdownButtons = (copy: MarkdownCopyState): string => {
+  const button = ({
+    name,
+    label,
+    icon,
+  }: {
+    name: string;
+    label: string;
+    icon: string;
+  }): string =>
     `<button class="mdmark-markdown-button" type="button" data-markdown="${name}" aria-label="${label}" title="${label}">${icon}</button>`;
-  return `<div class="mdmark-side-toc-markdown" role="group" aria-label="Markdown">${button("copy", "Markdown でコピー", iconSvg(MARKDOWN_COPY_ICONS[copy]))}${button("export", "Markdown でエクスポート", iconSvg("download"))}<span class="mdmark-visually-hidden" role="status"></span></div>`;
-}
+  return `<div class="mdmark-side-toc-markdown" role="group" aria-label="Markdown">${button({ name: "copy", label: "Markdown でコピー", icon: iconSvg(MARKDOWN_COPY_ICONS[copy]) })}${button({ name: "export", label: "Markdown でエクスポート", icon: iconSvg("download") })}<span class="mdmark-visually-hidden" role="status"></span></div>`;
+};
 
 /** パネルの頭（すべて展開・すべて折りたたむのボタン、Markdown のボタン、ピン止めのボタン）の HTML を返却する */
-function renderHead(options: {
+const renderHead = ({
+  sections,
+  pinned,
+  markdownButtons,
+  markdownCopy,
+}: {
   sections: boolean;
   pinned: boolean;
   markdownButtons: boolean;
   markdownCopy: MarkdownCopyState;
-}): string {
-  const { sections, pinned, markdownButtons, markdownCopy } = options;
+}): string => {
   const actions = sections
     ? `<div class="mdmark-side-toc-actions">${renderFoldAll()}</div>`
     : "";
@@ -128,10 +152,15 @@ function renderHead(options: {
   // ピン止めのボタン: 押す前と押した後のアイコンを両方置き、CSS が aria-pressed で片方を出す
   const pin = `<button class="mdmark-side-toc-pin" type="button" aria-pressed="${pinned}" aria-label="目次をピン止め" title="目次をピン止め"><span class="mdmark-side-toc-pin-off">${iconSvg("panel-right-dashed")}</span><span class="mdmark-side-toc-pin-on">${iconSvg("panel-right")}</span></button>`;
   return `<div class="mdmark-side-toc-head">${actions}${markdown}${pin}</div>`;
-}
+};
 
 /** Markdown のボタンの指定に既定を適用する */
-function markdownOptionsOf(options: {
+const markdownOptionsOf = ({
+  markdownButtons,
+  markdownCopy,
+  markdownCopyReason,
+  markdownText,
+}: {
   markdownButtons?: boolean;
   markdownCopy?: MarkdownCopyState;
   markdownCopyReason?: string;
@@ -141,36 +170,54 @@ function markdownOptionsOf(options: {
   markdownCopy: MarkdownCopyState;
   markdownCopyReason: string | undefined;
   markdownText: string;
-} {
+} => {
   return {
-    markdownButtons: options.markdownButtons ?? true,
-    markdownCopy: options.markdownCopy ?? "idle",
-    markdownCopyReason: options.markdownCopyReason,
-    markdownText: options.markdownText ?? "",
+    markdownButtons: markdownButtons ?? true,
+    markdownCopy: markdownCopy ?? "idle",
+    markdownCopyReason,
+    markdownText: markdownText ?? "",
   };
-}
+};
 
 /** コピーできなかったときに頭の後ろへ配置する、手でコピーさせるパネルの HTML。コピーできなかったとき以外は空 */
-function renderMarkdownPanel(options: {
+const renderMarkdownPanel = ({
+  markdownButtons,
+  markdownCopy,
+  panelId,
+  markdownText,
+  markdownCopyReason,
+}: {
   markdownButtons: boolean;
   markdownCopy: MarkdownCopyState;
   markdownCopyReason: string | undefined;
   markdownText: string;
   panelId: string;
-}): string {
-  if (!options.markdownButtons || options.markdownCopy !== "failed") {
+}): string => {
+  if (!markdownButtons || markdownCopy !== "failed") {
     return "";
   }
   return renderCopyPanel({
-    id: `${options.panelId}-markdown`,
+    id: `${panelId}-markdown`,
     format: "document",
-    text: options.markdownText,
-    reason: options.markdownCopyReason,
+    text: markdownText,
+    reason: markdownCopyReason,
   });
-}
+};
 
 /** 右側の目次の HTML を返却する。深いレベルの見出しは直前の浅いレベルの入れ子にし、右端の線を見出しの数だけ並べる */
-export function renderSideToc(options: {
+export const renderSideToc = ({
+  headings,
+  mode = "hover",
+  sections = true,
+  markdownButtons,
+  markdownCopy,
+  markdownCopyReason,
+  markdownText,
+  open = false,
+  pinned = false,
+  current,
+  panelId = DEFAULT_PANEL_ID,
+}: {
   /** 文書の頭からの h1・h2・h3 */
   headings: SideTocHeading[];
   /** 出し方（既定 `hover`） */
@@ -193,21 +240,17 @@ export function renderSideToc(options: {
   current?: string;
   /** パネルの ID */
   panelId?: string;
-}): string {
-  const {
-    headings,
-    mode = "hover",
-    sections = true,
-    open = false,
-    pinned = false,
-    current,
-    panelId = DEFAULT_PANEL_ID,
-  } = options;
+}): string => {
   const escapedPanelId = escapeHtml(panelId);
-  const bars = renderBars(headings, current);
-  const markdown = markdownOptionsOf(options);
+  const bars = renderBars({ headings, current });
+  const markdown = markdownOptionsOf({
+    markdownButtons,
+    markdownCopy,
+    markdownCopyReason,
+    markdownText,
+  });
   const head = renderHead({ sections, pinned, ...markdown });
   const panel = renderMarkdownPanel({ ...markdown, panelId });
   const flags = `${open ? " data-open" : ""}${pinned ? " data-pinned" : ""}`;
-  return `<aside class="mdmark-side-toc" data-mode="${mode}"${flags}><button class="mdmark-side-toc-toggle" type="button" aria-expanded="${open}" aria-controls="${escapedPanelId}" aria-label="目次を表示" title="目次を表示"><span class="mdmark-side-toc-toggle-wide">${iconSvg("ellipsis")}</span><span class="mdmark-side-toc-toggle-narrow">${iconSvg("panel-right")}</span></button><div class="mdmark-side-toc-rail" aria-hidden="true">${bars}</div><nav class="mdmark-side-toc-panel" id="${escapedPanelId}" aria-label="右側の目次">${head}${panel}<ul class="mdmark-side-toc-list">${renderItems(nestHeadings(headings), current)}</ul></nav></aside>`;
-}
+  return `<aside class="mdmark-side-toc" data-mode="${mode}"${flags}><button class="mdmark-side-toc-toggle" type="button" aria-expanded="${open}" aria-controls="${escapedPanelId}" aria-label="目次を表示" title="目次を表示"><span class="mdmark-side-toc-toggle-wide">${iconSvg("ellipsis")}</span><span class="mdmark-side-toc-toggle-narrow">${iconSvg("panel-right")}</span></button><div class="mdmark-side-toc-rail" aria-hidden="true">${bars}</div><nav class="mdmark-side-toc-panel" id="${escapedPanelId}" aria-label="右側の目次">${head}${panel}<ul class="mdmark-side-toc-list">${renderItems({ items: nestHeadings(headings), current })}</ul></nav></aside>`;
+};

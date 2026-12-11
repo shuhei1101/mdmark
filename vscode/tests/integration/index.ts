@@ -3,7 +3,7 @@ import { join } from "node:path";
 import Mocha from "mocha";
 
 /** 拡張機能ホストの中で `out/test/` の `*.test.mjs` を mocha で走らせ、落ちた数が 1 以上なら reject する */
-export async function run(): Promise<void> {
+export const run = async (): Promise<void> => {
   const mocha = new Mocha({ ui: "tdd", timeout: 20000 });
   const directory = import.meta.dirname;
   // 読み込む順を決める（`00-` で始まるファイルは、前回のバージョンが空の状態で実行する）
@@ -19,4 +19,4 @@ export async function run(): Promise<void> {
   if (failures > 0) {
     throw new Error(`${failures} tests failed`);
   }
-}
+};

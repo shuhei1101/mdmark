@@ -72,7 +72,7 @@ const COPIED_STATUS = "Markdown をコピーしました";
 const MARKDOWN_TYPE = "text/markdown;charset=utf-8";
 
 /** 最初の h1 の文字から、エクスポートのファイルの名前を作る */
-export function markdownFileName(heading: string | undefined): string {
+export const markdownFileName = (heading: string | undefined): string => {
   const name = [...(heading ?? "").replace(UNSAFE_FILE_NAME_PATTERN, "_")]
     .map((char) => {
       const code = char.codePointAt(0) ?? 0;
@@ -83,10 +83,10 @@ export function markdownFileName(heading: string | undefined): string {
     .replace(/\.+$/, "")
     .trim();
   return name === "" ? DEFAULT_FILE_NAME : `${name}.md`;
-}
+};
 
 /** クリップボードへ書き込み、書き込めなければ理由を返却する */
-async function writeMarkdown(text: string): Promise<string | undefined> {
+const writeMarkdown = async (text: string): Promise<string | undefined> => {
   if (navigator.clipboard === undefined) {
     return "クリップボードを使用できません";
   }
@@ -99,10 +99,10 @@ async function writeMarkdown(text: string): Promise<string | undefined> {
     }
     return error instanceof Error ? error.message : String(error);
   }
-}
+};
 
 /** 変換した Markdown を、ファイルとして保存させる */
-function saveMarkdown(text: string, name: string): void {
+const saveMarkdown = ({ text, name }: { text: string; name: string }): void => {
   const url = URL.createObjectURL(new Blob([text], { type: MARKDOWN_TYPE }));
   const link = document.createElement("a");
   link.href = url;
@@ -110,17 +110,17 @@ function saveMarkdown(text: string, name: string): void {
   link.click();
   // 保存が始まる前に無効にしないよう、次のタスクで無効にする
   setTimeout(() => URL.revokeObjectURL(url), 0);
-}
+};
 
 /** パネルの ID に続ける通し番号 */
 let serial = 0;
 
 /** 本文の中の h1〜h3 の見出しの要素を文書の順に返却する。埋め込んだ HTML の中の見出しは除く */
-function headingElements(content: HTMLElement): HTMLElement[] {
+const headingElements = (content: HTMLElement): HTMLElement[] => {
   return [
     ...content.querySelectorAll<HTMLElement>(SIDE_TOC_HEADING_SELECTOR),
   ].filter((heading) => heading.closest(EMBEDDED_HTML_SELECTOR) === null);
-}
+};
 
 /** 本文の中で色分けしたブロック */
 const DIFF_BLOCK_SELECTOR = ".mdmark-diff-block";
@@ -129,7 +129,7 @@ const DIFF_BLOCK_SELECTOR = ".mdmark-diff-block";
 const ALL_HEADING_SELECTOR = "h1, h2, h3";
 
 /** 本文の中の色分けしたブロックごとに、そのブロックが含む見出しか前にある最後の見出しと、その祖先の見出しを集め、`id` を持つ見出しの ID を返却する */
-export function findChangedHeadings(content: HTMLElement): Set<string> {
+export const findChangedHeadings = (content: HTMLElement): Set<string> => {
   const changed = new Set<string>();
   if (content.querySelector(DIFF_BLOCK_SELECTOR) === null) {
     return changed;
@@ -176,46 +176,62 @@ export function findChangedHeadings(content: HTMLElement): Set<string> {
     }
   }
   return changed;
-}
+};
 
 /** 本文の中の右側の目次に並べる見出しを文書の順に集め、変わったセクションの見出しに `changed` を付ける */
-export function collectSideTocHeadings(content: HTMLElement): SideTocHeading[] {
+export const collectSideTocHeadings = (
+  content: HTMLElement,
+): SideTocHeading[] => {
   const changed = findChangedHeadings(content);
-  return headingElements(content).map((heading) => ({
-    level: Number(heading.tagName[1]) as SideTocHeading["level"],
-    id: heading.id,
-    text: visibleText(heading),
-    ...(changed.has(heading.id) ? { changed: true } : {}),
-  }));
-}
+  return headingElements(content).flatMap((heading): SideTocHeading[] => {
+    const level = Number(heading.tagName[1]);
+    if (level !== 1 && level !== 2 && level !== 3) {
+      return [];
+    }
+    return [
+      {
+        level,
+        id: heading.id,
+        text: visibleText(heading),
+        ...(changed.has(heading.id) ? { changed: true } : {}),
+      },
+    ];
+  });
+};
 
 /** 画面に出ている見出しの位置から今いるセクションの見出しの ID を決める。上端が線以下の見出しのうち最後のものを返却し、無ければ画面の中にある最初の見出しを返却する */
-export function pickCurrentHeading(options: {
+export const pickCurrentHeading = ({
+  headings,
+  line,
+  viewportHeight,
+}: {
   /** 閉じたセクションと選ばれていないタブの中に無い見出しの ID と、画面の上端からの位置（文書の順） */
   headings: { id: string; top: number }[];
   /** 線の位置 */
   line: number;
   /** 画面の高さ */
   viewportHeight: number;
-}): string | undefined {
-  const { headings, line, viewportHeight } = options;
+}): string | undefined => {
   const above = headings.filter((heading) => heading.top <= line);
   const picked =
     above[above.length - 1] ??
     headings.find((heading) => heading.top < viewportHeight);
   return picked?.id;
-}
+};
 
 /** 右端の線と目次の枠の右端の、画面の右端（スクロールバーを除く）からの距離（px）を返却する。スクロールする場所の右端から 1rem 離し、横の範囲が重なる差分のミニマップの帯があればその左へずらす */
-function edgeEnd(options: {
+const edgeEnd = ({
+  scroll,
+  panelWidth,
+  rem,
+}: {
   /** スクロールする場所 */
   scroll: ScrollContainer;
   /** 目次の枠の幅（px） */
   panelWidth: number;
   /** ルートの文字の大きさ（px） */
   rem: number;
-}): number {
-  const { scroll, panelWidth, rem } = options;
+}): number => {
   const { clientWidth } = document.documentElement;
   const { target } = scroll;
   // スクロールする場所の右端: スクロールバーを除き、画面からはみ出す分は画面の端
@@ -243,10 +259,16 @@ function edgeEnd(options: {
     right = rect.left - SIDE_TOC_AVOID_GAP_PX;
   }
   return clientWidth - right;
-}
+};
 
 /** hover で開く目次の枠と右端の線の位置を、スクロールする場所の上端・下端・右端と、aside・描く先の要素・差分のミニマップの帯から決めて aside の CSS 変数に入れる。削除する関数は受け取りを解除する */
-function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
+const followPanelPosition = ({
+  el,
+  aside,
+}: {
+  el: HTMLElement;
+  aside: HTMLElement;
+}): (() => void) => {
   const scroll = findScrollContainer(el);
   const panel = aside.querySelector(".mdmark-side-toc-panel") as HTMLElement;
   // CSS の長さ（rem・px など）を px にするための、見えない要素
@@ -339,10 +361,17 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
     content?.style.removeProperty("--mdmark-side-toc-pinned-space");
     probe.remove();
   };
-}
+};
 
 /** 描く先の要素の子を本文の列に包み、その後ろに右側の目次を配置して操作を付ける。見出しが無ければ何も配置しない。削除する関数は包む前の子の並びへ戻す */
-export function attachSideToc(options: {
+export const attachSideToc = ({
+  el,
+  mode,
+  sections,
+  state,
+  pureMarkdown,
+  markdownButtons: markdownButtonsOption,
+}: {
   /** 描く先の要素 */
   el: HTMLElement;
   /** 出し方 */
@@ -355,10 +384,9 @@ export function attachSideToc(options: {
   pureMarkdown?: () => Promise<PureMarkdownResult>;
   /** `mount` が保つ状態 */
   state: SideTocState;
-}): { content: HTMLElement; aside?: HTMLElement; detach: () => void } {
-  const { el, mode, sections, state, pureMarkdown } = options;
+}): { content: HTMLElement; aside?: HTMLElement; detach: () => void } => {
   const markdownButtons =
-    options.markdownButtons === true && pureMarkdown !== undefined;
+    markdownButtonsOption === true && pureMarkdown !== undefined;
   const headings = collectSideTocHeadings(el);
   if (headings.length === 0) {
     return { content: el, detach: () => {} };
@@ -409,7 +437,7 @@ export function attachSideToc(options: {
   /** 閉じたセクションと選ばれていないタブの中に無い見出しから今いるセクションを決め、項目・線・狭い幅の帯の文字に写す */
   const updateCurrent = (): void => {
     const visible = targets
-      .map((heading, index) => ({ heading, index }))
+      .map((...[heading, index]) => ({ heading, index }))
       .filter(({ heading }) => heading.closest("[hidden]") === null);
     const id = pickCurrentHeading({
       headings: visible.map(({ heading }) => ({
@@ -420,7 +448,7 @@ export function attachSideToc(options: {
       viewportHeight: window.innerHeight,
     });
     const current = visible.find(({ heading }) => heading.id === id)?.index;
-    links.forEach((link, index) => {
+    links.forEach((...[link, index]) => {
       if (index === current) {
         link.setAttribute("aria-current", "location");
       } else {
@@ -509,7 +537,8 @@ export function attachSideToc(options: {
   }
   requestUpdate();
   // hover の出し方だけ、開く目次の枠を見えている枠の上端に合わせる
-  const unfollow = mode === "hover" ? followPanelPosition(el, aside) : () => {};
+  const unfollow =
+    mode === "hover" ? followPanelPosition({ el, aside }) : () => {};
 
   return {
     content,
@@ -530,10 +559,15 @@ export function attachSideToc(options: {
       aside.remove();
     },
   };
-}
+};
 
 /** Markdown でコピー・Markdown でエクスポートのボタンに操作を付ける。削除する関数はタイマーと操作を外す */
-function attachMarkdownButtons(options: {
+const attachMarkdownButtons = ({
+  aside,
+  convert,
+  fileName,
+  panelId,
+}: {
   /** 右側の目次 */
   aside: HTMLElement;
   /** 描いている Markdown を純粋な Markdown に変換する関数 */
@@ -542,8 +576,7 @@ function attachMarkdownButtons(options: {
   fileName: () => string | undefined;
   /** 手でコピーさせるパネルの id の頭 */
   panelId: string;
-}): { detach: () => void } {
-  const { aside, convert, fileName, panelId } = options;
+}): { detach: () => void } => {
   const copy = aside.querySelector<HTMLButtonElement>(
     'button[data-markdown="copy"]',
   ) as HTMLButtonElement;
@@ -563,7 +596,13 @@ function attachMarkdownButtons(options: {
   };
 
   /** 書き込めなかった理由つきのパネルを頭の後ろに配置し、入力欄を全て選択する */
-  const showPanel = (text: string, reason: string): void => {
+  const showPanel = ({
+    text,
+    reason,
+  }: {
+    text: string;
+    reason: string;
+  }): void => {
     copy.innerHTML = iconSvg("circle-alert");
     const template = document.createElement("template");
     template.innerHTML = renderCopyPanel({
@@ -584,7 +623,7 @@ function attachMarkdownButtons(options: {
     const { markdown } = await convert();
     const reason = await writeMarkdown(markdown);
     if (reason !== undefined) {
-      showPanel(markdown, reason);
+      showPanel({ text: markdown, reason });
       return;
     }
     copy.innerHTML = iconSvg("check");
@@ -594,7 +633,7 @@ function attachMarkdownButtons(options: {
 
   const onExport = async (): Promise<void> => {
     const { markdown } = await convert();
-    saveMarkdown(markdown, markdownFileName(fileName()));
+    saveMarkdown({ text: markdown, name: markdownFileName(fileName()) });
   };
 
   const onClick = (event: MouseEvent): void => {
@@ -623,4 +662,4 @@ function attachMarkdownButtons(options: {
       aside.removeEventListener("click", onClick);
     },
   };
-}
+};

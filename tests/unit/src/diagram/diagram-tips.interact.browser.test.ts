@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 /** `tip` を持つ線のラベル（ツールチップの持ち主）を返却する */
-function tipOwner(figure: ParentNode): HTMLElement {
+const tipOwner = (figure: ParentNode): HTMLElement => {
   const owner = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-label.has-tip",
   );
@@ -42,10 +42,10 @@ function tipOwner(figure: ParentNode): HTMLElement {
     throw new Error("ツールチップを持つ線のラベルが無い");
   }
   return owner;
-}
+};
 
 /** 持ち主が指すツールチップ */
-function tipOf(owner: HTMLElement): HTMLElement {
+const tipOf = (owner: HTMLElement): HTMLElement => {
   const tip = document.getElementById(
     owner.getAttribute("aria-describedby") ?? "",
   );
@@ -53,7 +53,7 @@ function tipOf(owner: HTMLElement): HTMLElement {
     throw new Error("ツールチップが無い");
   }
   return tip;
-}
+};
 
 /** 説明を持つノード 1 つ・説明を持たないノード 1 つと、説明を持つラベルの線の map の構成図のノードと線 */
 const TIP_FLOW: MdmarkFlowDefinition = {
@@ -98,19 +98,23 @@ const TIP_FLOW: MdmarkFlowDefinition = {
 };
 
 /** map の構成図のノードと線を図の枠に描いた `figure` */
-function createFigure(): HTMLElement {
+const createFigure = (): HTMLElement => {
   const root = createRootFromHtml(
-    renderDiagramFrame(
-      { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
-      renderFlow(TIP_FLOW, "tips", { hints: true }),
-    ),
+    renderDiagramFrame({
+      frame: { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
+      body: renderFlow({
+        definition: TIP_FLOW,
+        id: "tips",
+        options: { hints: true },
+      }),
+    }),
   );
   const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");
   if (!figure) {
     throw new Error("図が描かれていない");
   }
   return figure;
-}
+};
 
 // フォーカスで開き、Esc で閉じてフォーカスを持ち主に残す（正常系）
 test("test_attach_diagram_tips", async () => {
@@ -181,21 +185,21 @@ const HINT_BODY = [
 ].join("\n");
 
 /** ヒントを持つ埋め込んだ HTML を描いた `div.mdmark-html` */
-function createEmbedded(): HTMLElement {
-  const { root } = createRoot(wrapHtml(HINT_BODY));
+const createEmbedded = (): HTMLElement => {
+  const { root } = createRoot(wrapHtml({ html: HINT_BODY }));
   const embedded = root.querySelector<HTMLElement>("div.mdmark-html");
   if (!embedded) {
     throw new Error("埋め込んだ HTML が描かれていない");
   }
   return embedded;
-}
+};
 
 /** 開いている（`hidden` でない）ツールチップの数 */
-function openCount(scope: ParentNode): number {
+const openCount = (scope: ParentNode): number => {
   return [...scope.querySelectorAll<HTMLElement>('[role="tooltip"]')].filter(
     (tip) => !tip.hidden,
   ).length;
-}
+};
 
 // 埋め込んだ HTML のヒントを開く（正常系）
 test("test_attach_diagram_tips_when_embedded_hint", async () => {
@@ -233,7 +237,7 @@ test("test_attach_diagram_tips_when_embedded_hint", async () => {
 test("test_attach_diagram_tips_when_embedded_unique_ids", async () => {
   // 準備
   const { attachDiagramTips } = await loadTips();
-  const { html } = renderDoc(wrapHtml(HINT_BODY));
+  const { html } = renderDoc({ markdown: wrapHtml({ html: HINT_BODY }) });
   const roots = [createRootFromHtml(html), createRootFromHtml(html)];
   // 実行
   for (const root of roots) {
@@ -314,46 +318,52 @@ test("test_attach_diagram_tips_when_placed", async () => {
 });
 
 /** 入力・処理・出力を持つノードの右上のマーカー */
-function infoMark(figure: ParentNode): HTMLElement {
+const infoMark = (figure: ParentNode): HTMLElement => {
   const info = figure.querySelector<HTMLElement>(".mdmark-diagram-info");
   if (!info) {
     throw new Error("入力・処理・出力を持つノードのマーカーが無い");
   }
   return info;
-}
+};
 
 /** ブロックのヒントのマーカー */
-function hintMark(embedded: ParentNode): HTMLElement {
+const hintMark = (embedded: ParentNode): HTMLElement => {
   const mark = embedded.querySelector<HTMLElement>(".mdmark-hint-mark");
   if (!mark) {
     throw new Error("ヒントのマーカーが描かれていない");
   }
   return mark;
-}
+};
 
 /** ポインターの種類を指定したポインターのイベント */
-function pointer(type: string, pointerType: string): PointerEvent {
+const pointer = ({
+  type,
+  pointerType,
+}: {
+  type: string;
+  pointerType: string;
+}): PointerEvent => {
   return new PointerEvent(type, {
     pointerType,
     bubbles: type === "pointerdown" || type === "pointerup",
   });
-}
+};
 
 /**
  * タッチのタップを、実際の順序（`pointerenter`・`pointerdown`・`pointerup`・`pointerleave` の後にフォーカス）で発生させる。
  * `focus()` は既にフォーカスを持つ持ち主では `focus` を発火しない
  */
-function tap(owner: HTMLElement): void {
+const tap = (owner: HTMLElement): void => {
   for (const type of [
     "pointerenter",
     "pointerdown",
     "pointerup",
     "pointerleave",
   ]) {
-    owner.dispatchEvent(pointer(type, "touch"));
+    owner.dispatchEvent(pointer({ type, pointerType: "touch" }));
   }
   owner.focus();
-}
+};
 
 // タッチの 1 回のタップで開き、もう一度のタップで閉じる（正常系）
 test("test_attach_diagram_tips_when_touch_tapped", async () => {
@@ -391,11 +401,11 @@ test("test_attach_diagram_tips_when_touch_outside", async () => {
   detachers.push(() => outside.remove());
   tap(mark);
   // 実行: ツールチップの中
-  tip.dispatchEvent(pointer("pointerdown", "touch"));
+  tip.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(false);
   // 実行: 図の外（pointerleave・blur は送信しない）
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(true);
 });
@@ -425,7 +435,7 @@ test("test_attach_diagram_tips_when_touch_embedded_hint", async () => {
   expect(tip.hidden).toBe(true);
   // 実行
   tap(mark);
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(true);
 });
@@ -439,9 +449,9 @@ test("test_attach_diagram_tips_when_mouse_pressed", async () => {
   detachers.push(detach);
   const mark = infoMark(figure);
   const tip = tipOf(mark);
-  mark.dispatchEvent(pointer("pointerenter", "mouse"));
+  mark.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
   // 実行
-  mark.dispatchEvent(pointer("pointerdown", "mouse"));
+  mark.dispatchEvent(pointer({ type: "pointerdown", pointerType: "mouse" }));
   // 検証
   expect(tip.hidden).toBe(false);
 });
@@ -459,7 +469,7 @@ test("test_attach_diagram_tips_when_touch_tip_tapped", async () => {
   tap(mark);
   // 実行: ツールチップの中のタップ（フォーカスできない所なので、持ち主のフォーカスが離れる）
   for (const type of ["pointerdown", "pointerup", "pointerleave"]) {
-    tip.dispatchEvent(pointer(type, "touch"));
+    tip.dispatchEvent(pointer({ type, pointerType: "touch" }));
   }
   mark.blur();
   vi.advanceTimersByTime(1000);
@@ -471,7 +481,9 @@ test("test_attach_diagram_tips_when_touch_tip_tapped", async () => {
 test("test_attach_diagram_tips_when_chart_item", async () => {
   // 準備
   const { attachDiagramTips } = await loadTips();
-  const { root } = createRoot(wrapDirective("chart", REPLY_TIME_TEXT));
+  const { root } = createRoot(
+    wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
+  );
   const chart = root.querySelector<HTMLElement>("figure.mdmark-diagram");
   const map = createFigure();
   if (!chart) {

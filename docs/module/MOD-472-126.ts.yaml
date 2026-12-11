@@ -22,11 +22,15 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: markdowns
+      - name: params
+        type: '{ markdowns: string[]; mapKinds?: Record<string, MapKind> | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.markdowns
         type: string[]
         required: true
         description: 文書と取り込む文書の本文
-      - name: mapKinds
+      - name: params.mapKinds
         type: Record<string, MapKind> | undefined
         required: false
         description: 設定の `map.kinds`（無ければ種類のアイコンを集めない）

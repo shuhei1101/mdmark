@@ -64,16 +64,23 @@ const PROPERTIES = [
 ] as const;
 
 /** 編集した値の上書きのキー */
-const editKey = (row: string, column: string): string =>
+const editKey = ({ row, column }: { row: string; column: string }): string =>
   `${row}\u0000${column}`;
 
 /** 入力行の誤りの文言の要素の id を重ならせないための通し番号 */
 let addInputCounter = 0;
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function emptyBase() {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */
@@ -150,7 +157,7 @@ export class MdmarkTableElement extends BaseElement {
   focusRow(key: string): void {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
     if (wrapper) {
-      focusRowByKey(wrapper, key);
+      focusRowByKey({ wrapper, key });
     }
   }
 
@@ -158,9 +165,9 @@ export class MdmarkTableElement extends BaseElement {
   connectedCallback(): void {
     for (const name of PROPERTIES) {
       if (Object.hasOwn(this, name)) {
-        const value: unknown = (this as Record<string, unknown>)[name];
-        delete (this as Record<string, unknown>)[name];
-        (this as Record<string, unknown>)[name] = value;
+        const value: unknown = Reflect.get(this, name);
+        Reflect.deleteProperty(this, name);
+        Reflect.set(this, name, value);
       }
     }
     this.scheduleRender();
@@ -182,10 +189,13 @@ export class MdmarkTableElement extends BaseElement {
   }
 
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する */
-  #stateToApply(
-    columns: MdmarkTableColumn[],
-    valid: boolean,
-  ): TableState | undefined {
+  #stateToApply({
+    columns,
+    valid,
+  }: {
+    columns: MdmarkTableColumn[];
+    valid: boolean;
+  }): TableState | undefined {
     const previous = this.querySelector<HTMLElement>(".mdmark-table");
     if (this.#assignedState && valid) {
       return toInternalState({
@@ -214,7 +224,10 @@ export class MdmarkTableElement extends BaseElement {
       state: this.#assignedState,
       editCaret: this.#editCaret,
     });
-    const state = this.#stateToApply(this.#columns, issue === undefined);
+    const state = this.#stateToApply({
+      columns: this.#columns,
+      valid: issue === undefined,
+    });
     this.#detach?.();
     this.#detach = undefined;
     if (issue) {
@@ -234,10 +247,10 @@ export class MdmarkTableElement extends BaseElement {
       rows: this.#editedRows(this.#rows),
       features: this.#features,
     };
-    const options = withColumnsFeature(
-      toTableOptions({ spec, pinned: state?.pinned }),
+    const options = withColumnsFeature({
+      options: toTableOptions({ spec, pinned: state?.pinned }),
       state,
-    );
+    });
     const root = this.#container(
       renderTable({ ...options, body: renderPlainTable(options) }),
     );
@@ -246,18 +259,21 @@ export class MdmarkTableElement extends BaseElement {
     if (!wrapper) {
       return;
     }
-    applyCellRenderers(wrapper, spec);
+    applyCellRenderers({ wrapper, spec });
     const detachers = [
-      attachTables(root, {
-        pinMode: DEFAULT_TABLE_PIN_MODE,
-        onStateChange: () => this.#sendState(wrapper),
-        narrowTarget: this,
+      attachTables({
+        root,
+        options: {
+          pinMode: DEFAULT_TABLE_PIN_MODE,
+          onStateChange: () => this.#sendState(wrapper),
+          narrowTarget: this,
+        },
       }),
       attachStickyRows(root),
-      attachTableRows(wrapper, this.#handlers(spec)),
+      attachTableRows({ wrapper, handlers: this.#handlers(spec) }),
     ];
     if (state) {
-      restoreTableState(wrapper, state);
+      restoreTableState({ wrapper, state });
     }
     this.#assignedState = undefined;
     this.#detach = () => {
@@ -321,15 +337,18 @@ export class MdmarkTableElement extends BaseElement {
       id: `${TABLE_ELEMENT_NAME}-add-${++addInputCounter}`,
       keyTitle: add.keyTitle,
       fields: shownFields(spec),
-      onSubmit: (input: {
+      onSubmit: ({
+        key,
+        values,
+      }: {
         key: string;
         values: Record<string, string>;
       }): TableRowAddResult => {
         let message: string | null;
         try {
           message = checkNewRowKey({
-            key: input.key,
-            values: input.values,
+            key,
+            values,
             rows: spec.rows,
             validateKey: add.validateKey,
             emptyKeyMessage: add.emptyKeyMessage,
@@ -344,7 +363,7 @@ export class MdmarkTableElement extends BaseElement {
         }
         const accepted = this.dispatchEvent(
           new CustomEvent<MdmarkTableRowAddDetail>("mdmark-row-add", {
-            detail: { key: input.key, values: input.values },
+            detail: { key, values },
             bubbles: true,
             composed: true,
             cancelable: true,
@@ -358,12 +377,15 @@ export class MdmarkTableElement extends BaseElement {
   /** 行とセルの操作の通知先（要素のイベントを送信する） */
   #handlers(spec: TableSpec) {
     const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
-    const readValue = (
-      key: string,
-      column: number,
-    ): MdmarkTableValue | string[] => {
+    const readValue = ({
+      key,
+      column,
+    }: {
+      key: string;
+      column: number;
+    }): MdmarkTableValue | string[] => {
       const columnKey = spec.columns[column]?.key ?? "";
-      const edited = this.#edits.get(editKey(key, columnKey));
+      const edited = this.#edits.get(editKey({ row: key, column: columnKey }));
       return edited ?? rowOf.get(key)?.values[columnKey] ?? null;
     };
     return {
@@ -386,7 +408,10 @@ export class MdmarkTableElement extends BaseElement {
           }),
         );
         if (accepted) {
-          this.#edits.set(editKey(detail.key, detail.column), detail.value);
+          this.#edits.set(
+            editKey({ row: detail.key, column: detail.column }),
+            detail.value,
+          );
         }
         return accepted;
       },
@@ -400,11 +425,19 @@ export class MdmarkTableElement extends BaseElement {
         );
       },
       addInput: this.#addInput(spec),
-      renderCell: (cell: HTMLTableCellElement, key: string, column: number) => {
+      renderCell: ({
+        cell,
+        key,
+        column,
+      }: {
+        cell: HTMLTableCellElement;
+        key: string;
+        column: number;
+      }) => {
         const definition = spec.columns[column];
         const row = rowOf.get(key);
         if (definition?.render && row) {
-          const value = readValue(key, column);
+          const value = readValue({ key, column });
           renderCellContent({
             cell,
             column: definition,
@@ -434,10 +467,13 @@ export const defineTableElement = (registry: CustomElementRegistry): void => {
 };
 
 /** 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける */
-const withColumnsFeature = (
-  options: TableOptions,
-  state: TableState | undefined,
-): TableOptions =>
+const withColumnsFeature = ({
+  options,
+  state,
+}: {
+  options: TableOptions;
+  state: TableState | undefined;
+}): TableOptions =>
   state && state.hidden.length > 0 && !options.features.includes("columns")
     ? { ...options, features: [...options.features, "columns"] }
     : options;

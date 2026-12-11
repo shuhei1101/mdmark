@@ -4,30 +4,33 @@ import { type ColumnPlace, canMoveColumn, moveColumn } from "./table.logic.ts";
 const DROP_CLASSES = { before: "is-drop-before", after: "is-drop-after" };
 
 /** 一覧の項目のまとまりの鍵から、列が属する範囲とピン止めの側を返却する */
-function placeOf(item: HTMLElement): ColumnPlace {
+const placeOf = (item: HTMLElement): ColumnPlace => {
   const key = item.dataset.place ?? "";
   return {
     group: key === "" || key === "pinned" ? undefined : key,
     pinned: key === "pinned",
   };
-}
+};
 
 /** 行のうち `data-col` を持つセルを、列の順 `order` にもう一度並べる（持たないセルとセルの配置場所は変えない） */
-export function reorderRowCells(
-  row: HTMLTableRowElement,
-  order: number[],
-): void {
-  const rank = new Map(order.map((column, index) => [column, index]));
+export const reorderRowCells = ({
+  row,
+  order,
+}: {
+  row: HTMLTableRowElement;
+  order: number[];
+}): void => {
+  const rank = new Map(order.map((...[column, index]) => [column, index]));
   const cells = [...row.cells].filter(
     (cell) =>
       cell.dataset.col !== undefined && rank.has(Number(cell.dataset.col)),
   );
   const sorted = [...cells].sort(
-    (a, b) =>
+    (...[a, b]) =>
       (rank.get(Number(a.dataset.col)) ?? 0) -
       (rank.get(Number(b.dataset.col)) ?? 0),
   );
-  if (sorted.every((cell, index) => cell === cells[index])) {
+  if (sorted.every((...[cell, index]) => cell === cells[index])) {
     return;
   }
   const markers = cells.map((cell) => {
@@ -35,24 +38,46 @@ export function reorderRowCells(
     cell.replaceWith(marker);
     return marker;
   });
-  sorted.forEach((cell, index) => {
+  sorted.forEach((...[cell, index]) => {
     markers[index]?.replaceWith(cell);
   });
-}
+};
 
 /** テーブル設定のパネルのつまみに、ドラッグ＆ドロップ・↑・↓ キー・押して開く列の移動のメニューで列を動かす操作を付ける。列を動かしたら見出し・本文の行・集計の行のセルと一覧をもう一度並べ、`onReorder` に新しい列の順を指定する。受け取りを解除する関数を返却する */
-export function attachTableSettings(options: {
+export const attachTableSettings = ({
+  wrapper,
+  table,
+  onReorder,
+}: {
   /** `div.mdmark-table` */
   wrapper: HTMLElement;
   /** 囲みの中の表 */
   table: HTMLTableElement;
   /** 列を動かした後に呼ぶ */
   onReorder: (order: number[]) => void;
-}): () => void {
-  const { wrapper, table, onReorder } = options;
-  const panel = [...wrapper.children].find((child) =>
-    child.classList.contains("mdmark-table-settings"),
-  ) as HTMLElement | undefined;
+}): (() => void) => {
+  /** 項目を、同じ範囲の上（`before`）か下（`after`）の隣の列と入れ替える */
+  const moveByKey = ({
+    item,
+    side,
+  }: {
+    item: HTMLElement;
+    side: "before" | "after";
+  }): void => {
+    const neighbor = neighborOf({ item, side });
+    if (neighbor) {
+      move({
+        column: Number(item.dataset.column),
+        target: Number(neighbor.dataset.column),
+        side,
+      });
+    }
+  };
+  const panel = [...wrapper.children].find(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      child.classList.contains("mdmark-table-settings"),
+  );
   const list = panel?.querySelector<HTMLElement>(".mdmark-table-settings-list");
   if (!panel || !list) {
     return () => {};
@@ -68,7 +93,15 @@ export function attachTableSettings(options: {
   let dragging: number | undefined;
 
   /** 列 `column` を `target` の前か後ろへ動かし、表のセルと一覧をもう一度並べる */
-  const move = (column: number, target: number, side: "before" | "after") => {
+  const move = ({
+    column,
+    target,
+    side,
+  }: {
+    column: number;
+    target: number;
+    side: "before" | "after";
+  }) => {
     const from = itemOf(column);
     const to = itemOf(target);
     if (!from || !to || column === target) {
@@ -84,7 +117,7 @@ export function attachTableSettings(options: {
       to.after(from);
     }
     for (const row of table.rows) {
-      reorderRowCells(row, order);
+      reorderRowCells({ row, order });
     }
     onReorder(order);
   };
@@ -143,7 +176,11 @@ export function attachTableSettings(options: {
     clearDropLines();
     if (target && dragging !== undefined) {
       event.preventDefault();
-      move(dragging, Number(target.item.dataset.column), target.side);
+      move({
+        column: dragging,
+        target: Number(target.item.dataset.column),
+        side: target.side,
+      });
     }
   };
   const onDragEnd = (): void => {
@@ -173,14 +210,20 @@ export function attachTableSettings(options: {
       return;
     }
     event.preventDefault();
-    moveByKey(target.item, event.key === "ArrowUp" ? "before" : "after");
+    moveByKey({
+      item: target.item,
+      side: event.key === "ArrowUp" ? "before" : "after",
+    });
     target.grip.focus();
   };
   /** 項目の `side` の向きの隣の項目（同じ範囲でなければ `undefined`） */
-  const neighborOf = (
-    item: HTMLElement,
-    side: "before" | "after",
-  ): HTMLElement | undefined => {
+  const neighborOf = ({
+    item,
+    side,
+  }: {
+    item: HTMLElement;
+    side: "before" | "after";
+  }): HTMLElement | undefined => {
     const all = items();
     const index = all.indexOf(item);
     const neighbor = all[side === "before" ? index - 1 : index + 1];
@@ -188,13 +231,6 @@ export function attachTableSettings(options: {
       canMoveColumn({ from: placeOf(item), to: placeOf(neighbor) })
       ? neighbor
       : undefined;
-  };
-  /** 項目を、同じ範囲の上（`before`）か下（`after`）の隣の列と入れ替える */
-  const moveByKey = (item: HTMLElement, side: "before" | "after"): void => {
-    const neighbor = neighborOf(item, side);
-    if (neighbor) {
-      move(Number(item.dataset.column), Number(neighbor.dataset.column), side);
-    }
   };
 
   list.addEventListener("dragstart", onDragStart);
@@ -211,4 +247,4 @@ export function attachTableSettings(options: {
     list.removeEventListener("dragend", onDragEnd);
     list.removeEventListener("keydown", onKeyDown);
   };
-}
+};

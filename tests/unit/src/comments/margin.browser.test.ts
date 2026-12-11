@@ -1,13 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MarginModule from "../../../../src/comments/margin.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 余白のマーカーの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMargin = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/comments/margin.ts")>(
-      "../../../../src/comments/margin.ts",
-    ),
+    import.meta.glob<typeof MarginModule>("../../../../src/comments/margin.ts"),
   );
 
 /** マーカーの行どうしが重ならないように空ける段落の上下の余白 */
@@ -59,9 +58,15 @@ const markersOf = (content: HTMLElement): HTMLButtonElement[] => [
 ];
 
 /** 要素の最初の行の縦の中ほどを、余白の列の上端からの位置で返却する */
-const lineCenter = (target: Element, content: HTMLElement): number => {
+const lineCenter = ({
+  target,
+  content,
+}: {
+  target: Element;
+  content: HTMLElement;
+}): number => {
   const margin = content.nextElementSibling as HTMLElement;
-  const rect = target.getClientRects()[0] as DOMRect;
+  const rect: DOMRect = target.getClientRects()[0];
   return rect.top - margin.getBoundingClientRect().top + rect.height / 2;
 };
 
@@ -93,9 +98,9 @@ test("test_attach_margin_markers", async () => {
     true,
   );
   const markers = markersOf(content);
-  marks.forEach((mark, index) => {
+  marks.forEach((...[mark, index]) => {
     expect(Number.parseFloat(markers[index]?.style.top ?? "")).toBeCloseTo(
-      lineCenter(mark, content),
+      lineCenter({ target: mark, content }),
       0,
     );
   });
@@ -133,7 +138,7 @@ test("test_attach_margin_markers_when_closed", async () => {
   const [marker] = markersOf(content);
   expect(marker?.dataset.closed).toBe("section");
   expect(Number.parseFloat(marker?.style.top ?? "")).toBeCloseTo(
-    lineCenter(opener, content),
+    lineCenter({ target: opener, content }),
     0,
   );
   // 実行

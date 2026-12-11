@@ -34,7 +34,10 @@ suite("バージョンを決められない（前回のバージョンが空）"
   // タグ一覧を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
   test("test_error_when_version_undecidable", async () => {
     // 準備
-    await writeFixture("guide.md", await guideMarkdown());
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
     await stub.setMode({ tags: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     // 実行
@@ -42,17 +45,18 @@ suite("バージョンを決められない（前回のバージョンが空）"
     const record = lastPanel();
     // 検証
     // Webview のスクリプトが読み込み終わる前の inspect は応答が来ないため、空としてもう一度待つ
-    await waitFor(
-      async () =>
-        (await inspect(".mdmark-preview-notice").catch(() => [])).length === 1,
-      { message: "描けない理由が出ない" },
-    );
-    const [notice] = await inspect(".mdmark-preview-notice");
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-preview-notice" }).catch(() => []))
+          .length === 1,
+      options: { message: "描けない理由が出ない" },
+    });
+    const [notice] = await inspect({ selector: ".mdmark-preview-notice" });
     assert.ok(notice?.text.includes("プレビューを表示できません"));
     assert.ok(notice?.text.includes("バージョンを決められませんでした"));
-    const [button] = await inspect(
-      '.mdmark-preview-notice [data-action="reload"]',
-    );
+    const [button] = await inspect({
+      selector: '.mdmark-preview-notice [data-action="reload"]',
+    });
     assert.ok(button, "「リロード」のボタンが無い");
     assert.deepStrictEqual(await distRequests(), []);
     assert.strictEqual(
@@ -64,7 +68,10 @@ suite("バージョンを決められない（前回のバージョンが空）"
   // 書き出すときも、バージョンを決められなければ記載せずに通知する
   test("test_error_when_version_undecidable_on_export", async () => {
     // 準備
-    await writeFixture("guide.md", await guideMarkdown());
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
     await stub.setMode({ tags: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     clearMessages();

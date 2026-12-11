@@ -329,22 +329,22 @@ colorTheme: theme-slate
 
 | キー | 説明 |
 | --- | --- |
-| `features` | 機能のオン・オフの既定。重ねた値を `mount` の `opts.config.features` に指定する |
-| `libraries` | 外部ライブラリの対応表。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `opts.config.libraries` に指定する。書き出す HTML には、相対 URL のうち文書にマーカーがあるモジュールを埋める |
-| `html-scripts.url` | 範囲のスクリプトの変換のライブラリ。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `opts.config.html-scripts.url` に指定する。書き出す HTML には、文書に `ts`・`js` の範囲があるとき相対 URL のモジュールを埋める |
-| `colorTheme` | 配色のテーマ。`mdmark.colorTheme` が空のときだけ、記載した値をそのまま `mount` の `opts.config.colorTheme` に指定する。空でないときは `mdmark.colorTheme` の値に置き換える |
-| `side-toc` | 右側の目次の出し方。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config["side-toc"]` に指定する |
-| `table` | 表の設定。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.table` に指定する（`pin` は[表のピン止めの動き](./設定.mark.md#表のピン止めの動き)、`pin_default` は[はみ出す表の既定のピン止め](./設定.mark.md#はみ出す表の既定のピン止め)） |
-| `labels` | 部品の文言。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.labels` に指定する |
-| `tooltips` | ツールチップを出す場所。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.tooltips` に指定する |
-| `syntax.url` | 色分けのライブラリの読み込み先。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `opts.config.syntax.url` に指定する。書き出す HTML には、文書が使用する言語があるとき本体とその言語のモジュールを埋める |
-| `colorScheme` | 配色の明暗。プレビューでは `mdmark.preview.theme` が `auto` のときだけ、書き出す HTML ではいつも、記載した値をそのまま `mount` の `opts.config.colorScheme` に指定する |
-| `mermaid` | mermaid の設定。`url` が `http:`・`https:` の URL ならそのまま、相対 URL ならその値を記載した設定ファイルのフォルダを基準に解決して、`theme`・`themeVariables` と一緒に `mount` の `opts.config.mermaid` に指定する。書き出す HTML には、相対 URL の本体と chunk を埋める（[mermaid の設定](./設定.mark.md#mermaid-の設定)） |
-| `map` | map の図の設定。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.map` に指定する（[map の設定](./設定.mark.md#map-の設定)） |
-| `code` | コードブロックの設定。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.code` に指定する（`wrap` は[コードブロックとファイルツリーの既定の折り返し](./設定.mark.md#コードブロックとファイルツリーの既定の折り返し)） |
-| `media` | 動画と画像の大きさ。値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.media` に指定する（`width` は[動画の既定の幅](./設定.mark.md#動画の既定の幅)、`max-height` は[動画と画像の高さの上限](./設定.mark.md#動画と画像の高さの上限)） |
+| `features` | 機能のオン・オフの既定。重ねた値を `mount` の `config.features` に指定する |
+| `libraries` | 外部ライブラリの対応表。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.libraries` に指定する。書き出す HTML には、相対 URL のうち文書にマーカーがあるモジュールを埋める |
+| `html-scripts.url` | 範囲のスクリプトの変換のライブラリ。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.html-scripts.url` に指定する。書き出す HTML には、文書に `ts`・`js` の範囲があるとき相対 URL のモジュールを埋める |
+| `colorTheme` | 配色のテーマ。`mdmark.colorTheme` が空のときだけ、記載した値をそのまま `mount` の `config.colorTheme` に指定する。空でないときは `mdmark.colorTheme` の値に置き換える |
+| `side-toc` | 右側の目次の出し方。値がマップのときだけ、記載した値をそのまま `mount` の `config["side-toc"]` に指定する |
+| `table` | 表の設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.table` に指定する（`pin` は[表のピン止めの動き](./設定.mark.md#表のピン止めの動き)、`pin_default` は[はみ出す表の既定のピン止め](./設定.mark.md#はみ出す表の既定のピン止め)） |
+| `labels` | 部品の文言。値がマップのときだけ、記載した値をそのまま `mount` の `config.labels` に指定する |
+| `tooltips` | ツールチップを出す場所。値がマップのときだけ、記載した値をそのまま `mount` の `config.tooltips` に指定する |
+| `syntax.url` | 色分けのライブラリの読み込み先。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.syntax.url` に指定する。書き出す HTML には、文書が使用する言語があるとき本体とその言語のモジュールを埋める |
+| `colorScheme` | 配色の明暗。プレビューでは `mdmark.preview.theme` が `auto` のときだけ、書き出す HTML ではいつも、記載した値をそのまま `mount` の `config.colorScheme` に指定する |
+| `mermaid` | mermaid の設定。`url` が `http:`・`https:` の URL ならそのまま、相対 URL ならその値を記載した設定ファイルのフォルダを基準に解決して、`theme`・`themeVariables` と一緒に `mount` の `config.mermaid` に指定する。書き出す HTML には、相対 URL の本体と chunk を埋める（[mermaid の設定](./設定.mark.md#mermaid-の設定)） |
+| `map` | map の図の設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.map` に指定する（[map の設定](./設定.mark.md#map-の設定)） |
+| `code` | コードブロックの設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.code` に指定する（`wrap` は[コードブロックとファイルツリーの既定の折り返し](./設定.mark.md#コードブロックとファイルツリーの既定の折り返し)） |
+| `media` | 動画と画像の大きさ。値がマップのときだけ、記載した値をそのまま `mount` の `config.media` に指定する（`width` は[動画の既定の幅](./設定.mark.md#動画の既定の幅)、`max-height` は[動画と画像の高さの上限](./設定.mark.md#動画と画像の高さの上限)） |
 | `assets.root` | アセットのルート。Markdown のフォルダからの相対パスに無い画像・動画・音声を、その値を記載した設定ファイルのフォルダからのこのフォルダで同じ相対パスで探す。`mount` には指定しない |
-| `aliases` | エイリアスの元の行。プレビューと書き出す HTML では、行の `paths` の YAML をその値を記載した設定ファイルのフォルダから読み込んでエイリアスを作り、`mount` の `opts.aliases` に指定する。使用できない行・レコードは除き、出力チャネルに `mdmark check` と同じ書式の警告を出す |
+| `aliases` | エイリアスの元の行。プレビューと書き出す HTML では、行の `paths` の YAML をその値を記載した設定ファイルのフォルダから読み込んでエイリアスを作り、`mount` の `aliases` に指定する。使用できない行・レコードは除き、出力チャネルに `mdmark check` と同じ書式の警告を出す |
 
 | `theme` | 利用側の CSS。その値を記載した設定ファイルのフォルダから解決し、プレビューでは配布物の CSS の後に読み込み、書き出す HTML には埋める |
 | `extensions` | 拡張のモジュール。その値を記載した設定ファイルのフォルダから解決し、`mount` の前に登録する。書き出す HTML には 1 つのスクリプトにまとめて埋める |

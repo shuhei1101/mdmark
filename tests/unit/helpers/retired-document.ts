@@ -236,7 +236,13 @@ const SEQUENCE_DEFINITION = {
 };
 
 /** 廃止した図の範囲 */
-const retiredRange = (directive: string, definition: unknown): string[] => [
+const retiredRange = ({
+  directive,
+  definition,
+}: {
+  directive: string;
+  definition: unknown;
+}): string[] => [
   `<!-- ${directive} -->`,
   "",
   "```json",
@@ -273,9 +279,9 @@ const documentOf = (ranges: [string[], string[], string[]]): string =>
 
 /** 書き換える前の文書 */
 export const RETIRED_DOCUMENT: string = documentOf([
-  retiredRange("flow", FLOW_DEFINITION),
-  retiredRange("flow", JUDGEMENT_DEFINITION),
-  retiredRange("sequence", SEQUENCE_DEFINITION),
+  retiredRange({ directive: "flow", definition: FLOW_DEFINITION }),
+  retiredRange({ directive: "flow", definition: JUDGEMENT_DEFINITION }),
+  retiredRange({ directive: "sequence", definition: SEQUENCE_DEFINITION }),
 ]);
 
 /** 書き換えた後の文書 */

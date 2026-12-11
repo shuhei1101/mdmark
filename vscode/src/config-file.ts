@@ -13,8 +13,18 @@ import type { Logger } from "./log.ts";
 /** 雛形を作るかの確認のボタン */
 const CREATE_LABEL = "作成";
 
+/** ファイルが既にあるときの例外か */
+const isAlreadyExists = (error: unknown): boolean =>
+  error instanceof Error && "code" in error && error.code === "EEXIST";
+
 /** 開くファイル（無ければ最も近い設定ファイル）をエディタで開く。無ければ雛形を作るかを尋ね、「作成」を選んだときだけ、フォルダを作って雛形を書き込んで開く */
-export async function openConfigFile(options: {
+export const openConfigFile = async ({
+  configPath,
+  baseDir,
+  log,
+  path: pathOption,
+  cwd,
+}: {
   /** 開くファイル（帯から呼んだときは帯に出したファイル） */
   path?: string | undefined;
   /** Markdown のフォルダ */
@@ -25,15 +35,14 @@ export async function openConfigFile(options: {
   baseDir: string;
   /** ログの出力先 */
   log: Logger;
-}): Promise<void> {
-  const { configPath, baseDir, log } = options;
+}): Promise<void> => {
   const path =
-    options.path ??
+    pathOption ??
     (configPath !== ""
       ? resolveConfigPath({ configPath, baseDir })
       : ((
           await findConfigChain({
-            cwd: options.cwd,
+            cwd,
             cascade: false,
             isFile,
           })
@@ -66,7 +75,7 @@ export async function openConfigFile(options: {
     await writeFile(path, CONFIG_TEMPLATE, { encoding: "utf8", flag: "wx" });
     log.info("設定ファイルの雛形を作った", path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
+    if (!isAlreadyExists(error)) {
       const reason = error instanceof Error ? error : new Error(String(error));
       log.error("設定ファイルの雛形を書き込めない", path, reason);
       await window.showErrorMessage(
@@ -76,4 +85,4 @@ export async function openConfigFile(options: {
     }
   }
   await window.showTextDocument(uri);
-}
+};

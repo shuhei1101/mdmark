@@ -2,7 +2,7 @@ import type { IconNode } from "lucide";
 import { escapeHtml } from "./escape.logic.ts";
 
 /** lucide のアイコンの形状（要素の並び）を、24 の格子の svg の中身の文字にする */
-export function iconNodeBody(node: IconNode): string {
+export const iconNodeBody = (node: IconNode): string => {
   return node
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
@@ -12,15 +12,17 @@ export function iconNodeBody(node: IconNode): string {
       return `<${tag}${attrs}></${tag}>`;
     })
     .join("");
-}
+};
 
 /** svg の中身を、24 の格子・`stroke="currentColor"`・`aria-hidden="true"` の svg の文字にする */
-export function iconSvgOf(body: string): string {
+export const iconSvgOf = (body: string): string => {
   return `<svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
-}
+};
 
 /** Lucide の IconNode（要素の名前と属性の並び） */
-export type MdmarkIconNode = Array<[string, Record<string, string>]>;
+export type MdmarkIconNode = Array<
+  [string, Record<string, string | number | undefined>]
+>;
 
 /** svg に残す要素 */
 const ALLOWED_ELEMENTS = new Set([
@@ -58,11 +60,11 @@ export const iconNodeSvg = (node: MdmarkIconNode): string => {
     .filter(([tag]) => ALLOWED_ELEMENTS.has(tag))
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
-        .filter(
-          ([name, value]) =>
-            ALLOWED_ATTRIBUTES.has(name) && typeof value === "string",
+        .flatMap(([name, value]) =>
+          ALLOWED_ATTRIBUTES.has(name) && typeof value === "string"
+            ? [` ${name}="${escapeHtml(value)}"`]
+            : [],
         )
-        .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
         .join("");
       return `<${tag}${attrs}></${tag}>`;
     })

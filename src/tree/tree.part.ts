@@ -1,6 +1,7 @@
 import { renderCodeBar } from "../code-block/code-block.part.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { renderCopyPanel } from "../table/table.part.ts";
 
 /** 罫線を読み込んだ 1 項目 */
@@ -23,6 +24,18 @@ export type FileIcon =
   | "file-archive"
   | "file-terminal"
   | "file";
+
+/** 種類の名前 */
+const FILE_ICON_NAMES: readonly FileIcon[] = [
+  "file-text",
+  "file-code",
+  "file-json",
+  "file-image",
+  "file-spreadsheet",
+  "file-archive",
+  "file-terminal",
+  "file",
+];
 
 /** コピーのボタンの状態 */
 export type TreeCopyState = "idle" | "copied";
@@ -86,11 +99,12 @@ const EXTENSIONS_BY_ICON = {
 
 /** 拡張子から種類を参照する表 */
 const ICON_BY_EXTENSION = new Map<string, FileIcon>(
-  Object.entries(EXTENSIONS_BY_ICON).flatMap(([icon, extensions]) =>
-    extensions.map((extension): [string, FileIcon] => [
-      extension,
-      icon as FileIcon,
-    ]),
+  (
+    Object.entries(EXTENSIONS_BY_ICON) satisfies Array<[string, string[]]>
+  ).flatMap(([icon, extensions]) =>
+    oneOf(FILE_ICON_NAMES)(icon)
+      ? extensions.map((extension): [string, FileIcon] => [extension, icon])
+      : [],
   ),
 );
 
@@ -101,7 +115,7 @@ const COPY_LABELS = {
 } as const;
 
 /** ファイル名から、アイコンの種類を返却する。名前そのものを先に引き、次に最後の `.` の後ろを小文字にした拡張子で参照する。どれにも該当しなければ `file` */
-export function fileIconOf(name: string): FileIcon {
+export const fileIconOf = (name: string): FileIcon => {
   const byName = ICON_BY_NAME[name];
   if (byName) {
     return byName;
@@ -109,41 +123,49 @@ export function fileIconOf(name: string): FileIcon {
   const dot = name.lastIndexOf(".");
   const extension = dot < 0 ? "" : name.slice(dot + 1).toLowerCase();
   return ICON_BY_EXTENSION.get(extension) ?? "file";
-}
+};
 
 /** ルートを 0 としたフォルダの深さと `data-open` の値から、既定で開くかを返却する。`all` と値が無いときは常に開き、数は深さがその数より浅いときに開く */
-export function folderOpenByDefault(
-  depth: number,
-  open: string | undefined,
-): boolean {
+export const folderOpenByDefault = ({
+  depth,
+  open,
+}: {
+  depth: number;
+  open?: string | undefined;
+}): boolean => {
   if (open === undefined || open === "all") {
     return true;
   }
   return depth < Number(open);
-}
+};
 
 /** コピーのボタンの中身（文言を画面に出さないアイコン）の HTML と、名前とツールチップに入れる文言を返却する */
-export function renderTreeCopyContent(state: TreeCopyState): {
+export const renderTreeCopyContent = (
+  state: TreeCopyState,
+): {
   html: string;
   label: string;
-} {
+} => {
   const label = COPY_LABELS[state];
   return { html: iconSvg(label.icon), label: label.text };
-}
+};
 
 /** ツリーの上に配置する帯（記載した言語のラベル・コピーのボタン・スクリーンリーダーの通知）の HTML を返却する。中身は部品『コードブロック』の帯と共通 */
-export function renderTreeBar(options: {
+export const renderTreeBar = ({
+  language,
+  copyState,
+}: {
   language: string;
   copyState?: TreeCopyState;
-}): string {
+}): string => {
   return `<div class="mdmark-code-bar">${renderCodeBar({
-    language: options.language,
+    language,
     fileName: "",
     title: "",
-    copyState: options.copyState ?? "idle",
+    copyState: copyState ?? "idle",
     raw: undefined,
   })}</div>`;
-}
+};
 
 /** 項目の描き方 */
 type RenderContext = {
@@ -156,11 +178,15 @@ type RenderContext = {
 };
 
 /** 項目 1 つを `li` にする。名前が `...` なら「ほかにもある」、`/` で終わるか子を持つ項目はフォルダ、それ以外はファイル */
-function renderNode(
-  node: TreeNode,
-  context: RenderContext,
-  position: { depth: number; path: string },
-): string {
+const renderNode = ({
+  node,
+  context,
+  position,
+}: {
+  node: TreeNode;
+  context: RenderContext;
+  position: { depth: number; path: string };
+}): string => {
   const { depth, path } = position;
   const note = node.note
     ? `<span class="mdmark-tree-note">${node.note}</span>`
@@ -177,10 +203,14 @@ function renderNode(
     return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row">${name}${note}</span></li>`;
   }
   const nested = children
-    .map((child, index) =>
-      renderNode(child, context, {
-        depth: depth + 1,
-        path: `${path}-${index}`,
+    .map((...[child, index]) =>
+      renderNode({
+        node: child,
+        context,
+        position: {
+          depth: depth + 1,
+          path: `${path}-${index}`,
+        },
       }),
     )
     .join("");
@@ -188,12 +218,22 @@ function renderNode(
     return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row">${name}${note}</span><ul>${nested}</ul></li>`;
   }
   const listId = `${context.id}-${path}`;
-  const open = folderOpenByDefault(depth, context.open);
+  const open = folderOpenByDefault({ depth, open: context.open });
   return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${open}" aria-controls="${escapeHtml(listId)}">${name}</button>${note}</span><ul id="${escapeHtml(listId)}"${open ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
-}
+};
 
 /** ファイルツリーの HTML を返却する。`render` は全てのフォルダを開いて出し、`interactive` のときは `mount` が付けた後の帯と開閉のボタンも描く */
-export function renderTree(options: {
+export const renderTree = ({
+  nodes,
+  source,
+  open,
+  interactive = false,
+  copyState,
+  copyFallback = false,
+  id = "mdmark-tree",
+  language = "tree",
+  wrap,
+}: {
   /** 項目 */
   nodes: TreeNode[];
   /** コードブロックに記載した罫線のテキスト（コピーするテキスト） */
@@ -212,23 +252,17 @@ export function renderTree(options: {
   id?: string;
   /** 帯のラベルにする記載した言語（既定 `tree`。空ならラベルを出さない） */
   language?: string;
-}): string {
-  const {
-    nodes,
-    source,
-    open,
-    interactive = false,
-    copyState,
-    copyFallback = false,
-    id = "mdmark-tree",
-    language = "tree",
-  } = options;
+}): string => {
   const context: RenderContext = { interactive, open, id };
   const openAttribute =
     open === undefined ? "" : ` data-open="${escapeHtml(open)}"`;
   const list = `<ul class="mdmark-tree-list" aria-label="ファイルツリー">${nodes
-    .map((node, index) =>
-      renderNode(node, context, { depth: 0, path: String(index) }),
+    .map((...[node, index]) =>
+      renderNode({
+        node,
+        context,
+        position: { depth: 0, path: String(index) },
+      }),
     )
     .join("")}</ul>`;
   const { bar, panel } = treeControls({
@@ -239,23 +273,26 @@ export function renderTree(options: {
     id,
     source,
   });
-  const holderClass = options.wrap
-    ? "mdmark-tree mdmark-tree-wrap"
-    : "mdmark-tree";
+  const holderClass = wrap ? "mdmark-tree mdmark-tree-wrap" : "mdmark-tree";
   return `<div class="${holderClass}"${openAttribute}${treeLanguageAttribute(language)} data-source="${escapeHtml(source)}">${bar}${list}${panel}</div>`;
-}
+};
 
 /** `mount` が付けた状態の帯と、クリップボードに書き込めなかったときのパネル（`interactive` でなければ空） */
-function treeControls(options: {
+const treeControls = ({
+  interactive,
+  language,
+  copyState,
+  copyFallback,
+  id,
+  source,
+}: {
   interactive: boolean;
   language: string;
   copyState: TreeCopyState | undefined;
   copyFallback: boolean;
   id: string;
   source: string;
-}): { bar: string; panel: string } {
-  const { interactive, language, copyState, copyFallback, id, source } =
-    options;
+}): { bar: string; panel: string } => {
   if (!interactive) return { bar: "", panel: "" };
   return {
     bar: renderTreeBar({ language, copyState: copyState ?? "idle" }),
@@ -263,11 +300,11 @@ function treeControls(options: {
       ? renderCopyPanel({ id: `${id}-panel`, format: "tree", text: source })
       : "",
   };
-}
+};
 
 /** 言語が tree でないファイルツリーの記載した言語の属性（空の言語は空の値） */
-function treeLanguageAttribute(language: string): string {
+const treeLanguageAttribute = (language: string): string => {
   return language === "tree"
     ? ""
     : ` data-tree-language="${escapeHtml(language)}"`;
-}
+};

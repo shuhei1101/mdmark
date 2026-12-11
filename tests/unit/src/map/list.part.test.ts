@@ -93,20 +93,22 @@ test("test_render_map_list", async () => {
     items: FLOW_ITEMS,
   });
   // 検証
-  const tree = findTag(html, 'role="tree"');
+  const tree = findTag({ html, needle: 'role="tree"' });
   expect(tree).toContain('aria-label="「全体の構成」の一覧"');
   expect(tree).toContain("mdmark-map-list");
-  const levels = matches(html, /aria-level="(\d)"/g).map((item) =>
-    item.replace(/\D/g, ""),
+  const levels = matches({ text: html, pattern: /aria-level="(\d)"/g }).map(
+    (item) => item.replace(/\D/g, ""),
   );
   expect(new Set(levels)).toEqual(new Set(["1", "2", "3"]));
-  const group = findTag(html, 'data-id="lib"');
+  const group = findTag({ html, needle: 'data-id="lib"' });
   expect(group).toContain('aria-expanded="true"');
-  expect(innerHtml(html, 'data-id="lib"')).toContain('role="group"');
-  const focusable = findTags(html, 'tabindex="0"');
+  expect(innerHtml({ html, needle: 'data-id="lib"' })).toContain(
+    'role="group"',
+  );
+  const focusable = findTags({ html, needle: 'tabindex="0"' });
   expect(focusable).toHaveLength(1);
   expect(focusable[0]).toContain('data-id="user"');
-  expect(findTag(html, 'data-id="user"')).toContain(
+  expect(findTag({ html, needle: 'data-id="user"' })).toContain(
     'aria-label="利用側のページ、外部、出る線 1 本"',
   );
 });
@@ -121,10 +123,10 @@ test("test_render_map_list_when_changes", async () => {
     items: CHANGE_ITEMS,
   });
   // 検証
-  const removed = findTag(html, 'data-id="legacy"');
+  const removed = findTag({ html, needle: 'data-id="legacy"' });
   expect(removed).toContain('data-change="removed"');
   expect(removed).toMatch(/aria-label="旧版の読み取り、削除、処理/);
-  const badges = findTags(html, "mdmark-map-change");
+  const badges = findTags({ html, needle: "mdmark-map-change" });
   expect(badges).toHaveLength(3);
   for (const badge of badges) expect(badge).toContain('aria-hidden="true"');
 });
@@ -141,10 +143,13 @@ test("test_render_map_list_when_collapsed", async () => {
     focused: "read",
   });
   // 検証
-  const read = findTag(html, 'data-id="read"');
+  const read = findTag({ html, needle: 'data-id="read"' });
   expect(read).toContain('aria-expanded="false"');
   expect(read).toContain('tabindex="0"');
-  expect(findTags(html, 'tabindex="0"')).toHaveLength(1);
-  const group = findTag(innerHtml(html, 'data-id="read"'), 'role="group"');
+  expect(findTags({ html, needle: 'tabindex="0"' })).toHaveLength(1);
+  const group = findTag({
+    html: innerHtml({ html, needle: 'data-id="read"' }),
+    needle: 'role="group"',
+  });
   expect(group).toContain("hidden");
 });

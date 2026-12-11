@@ -44,6 +44,7 @@ import {
   SYNTAX_MARKS,
 } from "../render/marks.ts";
 import { findMarks, findMarkTexts } from "../render/parser.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { loadAliases } from "./aliases.ts";
 import { checkMissingFiles } from "./assets.ts";
 import {
@@ -102,31 +103,33 @@ export type CheckIssue = {
 };
 
 /** ファイルが在るか */
-async function exists(path: string): Promise<boolean> {
+const exists = async (path: string): Promise<boolean> => {
   try {
     await stat(path);
     return true;
   } catch {
     return false;
   }
-}
+};
 
 /** OS の区切りを `/` にそろえる */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** フォルダが在るか */
-async function isDirectory(path: string): Promise<boolean> {
+const isDirectory = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isDirectory();
   } catch {
     return false;
   }
-}
+};
 
 /** 文書が指すファイルのうち、文書のフォルダにも `assets.root` のフォルダにも無いものを集める */
-async function checkDocumentFiles(loaded: LoadedConfig): Promise<CheckIssue[]> {
+const checkDocumentFiles = async (
+  loaded: LoadedConfig,
+): Promise<CheckIssue[]> => {
   const root = loaded.config.assets?.root;
   const assetsRoot =
     root !== undefined && (await isDirectory(resolve(loaded.dir, root)))
@@ -144,13 +147,16 @@ async function checkDocumentFiles(loaded: LoadedConfig): Promise<CheckIssue[]> {
     );
   }
   return issues;
-}
+};
 
 /** 設定が指すファイル（`theme`・`extensions`・`assets.root`）が在るかを確認する */
-async function checkReferencedFiles(
-  loaded: LoadedConfig,
-  file: string,
-): Promise<CheckIssue[]> {
+const checkReferencedFiles = async ({
+  loaded,
+  file,
+}: {
+  loaded: LoadedConfig;
+  file: string;
+}): Promise<CheckIssue[]> => {
   const issues: CheckIssue[] = [];
   const { theme, extensions, assets } = loaded.config;
   if (
@@ -183,18 +189,21 @@ async function checkReferencedFiles(
     }
   }
   return issues;
-}
+};
 
 /** `build` の対象の文書が 0 件でないことと、`build.glossary`・`build.entry` がまとめる文書に該当することを確認する */
-async function checkBuild(
-  loaded: LoadedConfig,
-  file: string,
-): Promise<{ schema: CheckIssue[]; noDocuments: CheckIssue[] }> {
+const checkBuild = async ({
+  loaded,
+  file,
+}: {
+  loaded: LoadedConfig;
+  file: string;
+}): Promise<{ schema: CheckIssue[]; noDocuments: CheckIssue[] }> => {
   const build = loaded.config.build;
   if (!build) {
     return { schema: [], noDocuments: [] };
   }
-  const paths = await collectBuildDocuments(loaded.dir, build);
+  const paths = await collectBuildDocuments({ dir: loaded.dir, build });
   const included = new Set(paths);
   const schema: CheckIssue[] = [];
   for (const [position, path] of (build.glossary ?? []).entries()) {
@@ -228,13 +237,16 @@ async function checkBuild(
         ]
       : [];
   return { schema, noDocuments };
-}
+};
 
 /** 索引と文書のずれ（`checkIndex`）を、設定ファイルのフォルダからの相対パスのずれにして返却する。索引を読み込めないときは索引を指す `schema` のずれにする */
-async function checkIndexFile(
-  loaded: LoadedConfig,
-  base: string | undefined,
-): Promise<CheckIssue[]> {
+const checkIndexFile = async ({
+  loaded,
+  base,
+}: {
+  loaded: LoadedConfig;
+  base: string | undefined;
+}): Promise<CheckIssue[]> => {
   if (loaded.config.index === undefined) {
     return [];
   }
@@ -281,23 +293,31 @@ async function checkIndexFile(
         ? issue.file
         : join(indexDirFromConfig, issue.file).split(sep).join("/"),
   }));
-}
+};
 
 /** まとめたコードを `data:` の URL にして `import()` し、モジュールの名前空間を返却する */
-export async function importBundledCode(code: string): Promise<unknown> {
+export const importBundledCode = async (code: string): Promise<unknown> => {
   const url = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
   return import(url);
-}
+};
 
 /** 拡張のモジュール 1 つをまとめて読み込み、既定の書き出しの `directive` を返却する。まとめられない・読み込めない・`directive` が無いときは、ずれの文言 */
-async function readExtensionDirective(options: {
+const readExtensionDirective = async ({
+  loaded,
+  path,
+  where,
+  importCode,
+}: {
   loaded: LoadedConfig;
   path: string;
   where: string;
   importCode: (code: string) => Promise<unknown>;
-}): Promise<{ directive: string } | { message: string }> {
-  const { loaded, path, where, importCode } = options;
-  const bundled = await bundleModule(path, loaded.dir, { build });
+}): Promise<{ directive: string } | { message: string }> => {
+  const bundled = await bundleModule({
+    entry: path,
+    baseDir: loaded.dir,
+    deps: { build },
+  });
   if ("error" in bundled) {
     return {
       message: `\`${where}\` の \`${path}\` をまとめられません（${bundled.error}）。拡張のモジュールを修正してください。`,
@@ -313,21 +333,25 @@ async function readExtensionDirective(options: {
       message: `\`${where}\` の \`${path}\` を読み込めません（${reason}）。モジュールの読み込みの時点でブラウザの API を使用する処理は、\`load\` の中へ移してください。`,
     };
   }
-  const directive = (module as { default?: { directive?: unknown } } | null)
-    ?.default?.directive;
+  const exported = isRecord(module) ? module.default : undefined;
+  const directive = isRecord(exported) ? exported.directive : undefined;
   return typeof directive === "string" && MARK_NAME_PATTERN.test(directive)
     ? { directive }
     : {
         message: `\`${where}\` の \`${path}\` の既定の書き出しに \`directive\` がありません。英小文字で始まるマーカーの名前を \`directive\` に記載してください。`,
       };
-}
+};
 
 /** 設定の `extensions` の拡張をまとめて Node で読み込み、既定の書き出しの `directive` を集める。まとめられない・読み込めない・`directive` がマーカーの名前でない拡張は `schema` のずれにする */
-export async function loadExtensionDirectives(
-  loaded: LoadedConfig,
-  file: string,
-  importCode: (code: string) => Promise<unknown> = importBundledCode,
-): Promise<{ directives: Set<string>; issues: CheckIssue[] }> {
+export const loadExtensionDirectives = async ({
+  loaded,
+  file,
+  importCode = importBundledCode,
+}: {
+  loaded: LoadedConfig;
+  file: string;
+  importCode?: (code: string) => Promise<unknown>;
+}): Promise<{ directives: Set<string>; issues: CheckIssue[] }> => {
   const directives = new Set<string>();
   const issues: CheckIssue[] = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
@@ -349,10 +373,16 @@ export async function loadExtensionDirectives(
     }
   }
   return { directives, issues };
-}
+};
 
 /** 設定の `colorTheme` が選べるテーマの名前に無いときの、`unknown_color_theme` のずれを返却する */
-function checkColorTheme(config: CliConfig, file: string): CheckIssue[] {
+const checkColorTheme = ({
+  config,
+  file,
+}: {
+  config: CliConfig;
+  file: string;
+}): CheckIssue[] => {
   const name = config.colorTheme;
   if (name === undefined || COLOR_THEMES.some((theme) => theme === name)) {
     return [];
@@ -365,7 +395,7 @@ function checkColorTheme(config: CliConfig, file: string): CheckIssue[] {
       message: `不明なテーマ名 ${name} です。${COLOR_THEMES.join("・")} のいずれかに修正してください。`,
     },
   ];
-}
+};
 
 /** 設定の `map` の値ごとに記載できる値（`schemas/mdmark.config.schema.json` と同じ） */
 const MAP_ENUMS = {
@@ -377,9 +407,9 @@ const MAP_ENUMS = {
 } as const;
 
 /** 設定の `map` の `kinds`・`lines` の行の、値を決めたキーの場所と値と取れる値 */
-function mapRowValues(
+const mapRowValues = (
   value: Record<string, unknown>,
-): Array<{ where: string; item: unknown; allowed: readonly string[] }> {
+): Array<{ where: string; item: unknown; allowed: readonly string[] }> => {
   const values: Array<{
     where: string;
     item: unknown;
@@ -390,27 +420,41 @@ function mapRowValues(
     ["lines", ["dash", "width", "head"]],
   ] as const) {
     const rows = value[group];
-    if (typeof rows !== "object" || rows === null) continue;
+    if (!isRecord(rows)) continue;
     for (const [name, row] of Object.entries(rows)) {
-      if (typeof row !== "object" || row === null) continue;
+      if (!isRecord(row)) continue;
       for (const key of keys)
         values.push({
           where: `map.${group}.${name}.${key}`,
-          item: (row as Record<string, unknown>)[key],
+          item: row[key],
           allowed: MAP_ENUMS[key],
         });
     }
   }
   return values;
-}
+};
 
 /** 設定の `map` の値のうち、記載できる値に無いものを `schema` のずれにして返却する（描くときは既定にする） */
-function checkMapValues(map: unknown, file: string): CheckIssue[] {
+const checkMapValues = ({
+  map,
+  file,
+}: {
+  map: unknown;
+  file: string;
+}): CheckIssue[] => {
   const issues: CheckIssue[] = [];
-  if (typeof map !== "object" || map === null) return issues;
-  const value = map as Record<string, unknown>;
-  const check = (where: string, item: unknown, allowed: readonly string[]) => {
-    if (item === undefined || allowed.includes(item as string)) return;
+  if (!isRecord(map)) return issues;
+  const value = map;
+  const check = ({
+    where,
+    item,
+    allowed,
+  }: {
+    where: string;
+    item: unknown;
+    allowed: readonly string[];
+  }) => {
+    if (item === undefined || oneOf(allowed)(item)) return;
     issues.push({
       file,
       where,
@@ -418,7 +462,11 @@ function checkMapValues(map: unknown, file: string): CheckIssue[] {
       message: `\`${where}\` は ${allowed.map((name) => `\`${name}\``).join("・")} のどれかで記載してください。`,
     });
   };
-  check("map.node_fit", value.node_fit, MAP_ENUMS.node_fit);
+  check({
+    where: "map.node_fit",
+    item: value.node_fit,
+    allowed: MAP_ENUMS.node_fit,
+  });
   if (value.url_state !== undefined && typeof value.url_state !== "boolean")
     issues.push({
       file,
@@ -427,13 +475,19 @@ function checkMapValues(map: unknown, file: string): CheckIssue[] {
       message: "`map.url_state` は `true` か `false` で記載してください。",
     });
   for (const { where, item, allowed } of mapRowValues(value)) {
-    check(where, item, allowed);
+    check({ where, item, allowed });
   }
   return issues;
-}
+};
 
 /** 設定の `colorScheme` が記載できる値に無いときの、`unknown_color_scheme` のずれを返却する */
-function checkColorScheme(config: CliConfig, file: string): CheckIssue[] {
+const checkColorScheme = ({
+  config,
+  file,
+}: {
+  config: CliConfig;
+  file: string;
+}): CheckIssue[] => {
   const value = config.colorScheme;
   if (value === undefined || COLOR_SCHEMES.some((scheme) => scheme === value)) {
     return [];
@@ -446,12 +500,12 @@ function checkColorScheme(config: CliConfig, file: string): CheckIssue[] {
       message: `不明な明暗 ${value} です。${COLOR_SCHEMES.join("・")} のいずれかに修正してください。`,
     },
   ];
-}
+};
 
 /** 索引の点検に指定する文書と `build` の対象の文書を合わせ、設定ファイルのフォルダからの相対パスの順に、重なりを除いて読み込む */
-export async function collectCheckDocuments(
+export const collectCheckDocuments = async (
   loaded: LoadedConfig,
-): Promise<Array<{ path: string; markdown: string }>> {
+): Promise<Array<{ path: string; markdown: string }>> => {
   const documents = new Map<string, string>();
   try {
     const read = await readIndexWithDocuments(loaded);
@@ -469,7 +523,10 @@ export async function collectCheckDocuments(
   }
   const build = loaded.config.build;
   if (build) {
-    for (const path of await collectBuildDocuments(loaded.dir, build)) {
+    for (const path of await collectBuildDocuments({
+      dir: loaded.dir,
+      build,
+    })) {
       if (!documents.has(path)) {
         documents.set(path, await readFile(resolve(loaded.dir, path), "utf8"));
       }
@@ -477,41 +534,51 @@ export async function collectCheckDocuments(
   }
   return [...documents]
     .map(([path, markdown]) => ({ path, markdown }))
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-}
+    .sort((...[a, b]) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+};
 
 /** 記法のマーカー・`features`・設定の `libraries` に既定を適用した対応表・拡張の `directive` の名前を集める（`check.ignore` の名前は含まない） */
-function knownMarkNames(options: {
+const knownMarkNames = ({
+  config,
+  directives,
+}: {
   config: CliConfig;
   directives: Set<string>;
-}): Set<string> {
+}): Set<string> => {
   return new Set([
     FEATURES_MARK,
     ...Object.keys(SYNTAX_MARKS),
-    ...Object.keys(resolveConfig({ config: options.config }).libraries),
-    ...options.directives,
+    ...Object.keys(resolveConfig({ config }).libraries),
+    ...directives,
   ]);
-}
+};
 
 /** 記法・外部ライブラリ・拡張の `directive`・設定の `check.ignore` の、描画が参照するマーカーの名前を集める */
-export async function collectMarkNames(
+export const collectMarkNames = async (
   loaded: LoadedConfig,
-): Promise<Set<string>> {
+): Promise<Set<string>> => {
   // 拡張の誤りは書き出しの警告が出すため、ずれは捨てる
-  const { directives } = await loadExtensionDirectives(loaded, loaded.path);
+  const { directives } = await loadExtensionDirectives({
+    loaded,
+    file: loaded.path,
+  });
   return new Set([
     ...knownMarkNames({ config: loaded.config, directives }),
     PAGE_MARK,
     ...(loaded.config.check?.ignore ?? []),
   ]);
-}
+};
 
 /** 文書ごとに取得したマーカーのうち、知っているマーカーに該当しないものを 1 つにつき 1 件の `unknown_mark` のずれにする */
-export function checkUnknownMarks(
-  documents: Array<{ path: string; markdown: string }>,
-  config: CliConfig,
-  directives: Set<string>,
-): CheckIssue[] {
+export const checkUnknownMarks = ({
+  documents,
+  config,
+  directives,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  config: CliConfig;
+  directives: Set<string>;
+}): CheckIssue[] => {
   const known = new Set([
     ...knownMarkNames({ config, directives }),
     ...(config.check?.ignore ?? []),
@@ -530,13 +597,16 @@ export function checkUnknownMarks(
     }
   }
   return issues;
-}
+};
 
 /** 純粋な `.md`（`.mark.md` で終わらない文書）ごとに、知っているマーカーがあれば最初のマーカーの行を指す `plain_md_with_marks` のずれを 1 件にする */
-export function checkPlainMarkdown(
-  documents: Array<{ path: string; markdown: string }>,
-  known: Set<string>,
-): CheckIssue[] {
+export const checkPlainMarkdown = ({
+  documents,
+  known,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  known: Set<string>;
+}): CheckIssue[] => {
   const issues: CheckIssue[] = [];
   for (const document of documents) {
     if (isMarkMarkdown(document.path)) {
@@ -557,7 +627,7 @@ export function checkPlainMarkdown(
     });
   }
   return issues;
-}
+};
 
 /** 検証しないマーカー（map の範囲は map の点検の種類で点検する） */
 const UNCHECKED_MARKS = new Set(["map", "map-data"]);
@@ -566,10 +636,13 @@ const UNCHECKED_MARKS = new Set(["map", "map-data"]);
 const plainOf = (text: string): string => text.replaceAll("`", "");
 
 /** 点検するマーカーなら、mdmark のマーカーか、拡張のマーカーか（閉じ・点検しないマーカー・知らないマーカーは `undefined`） */
-function markKind(
-  mark: ReturnType<typeof findMarkTexts>[number],
-  embedNames: Set<string>,
-): { own: boolean; isExtension: boolean } | undefined {
+const markKind = ({
+  mark,
+  embedNames,
+}: {
+  mark: ReturnType<typeof findMarkTexts>[number];
+  embedNames: Set<string>;
+}): { own: boolean; isExtension: boolean } | undefined => {
   if (mark.closing || UNCHECKED_MARKS.has(mark.name)) {
     return undefined;
   }
@@ -579,14 +652,17 @@ function markKind(
     Object.hasOwn(SYNTAX_MARKS, mark.name);
   const isExtension = !own && embedNames.has(mark.name);
   return own || isExtension ? { own, isExtension } : undefined;
-}
+};
 
 /** マーカー 1 つの引数のずれと注意（`mark` は `findMarkTexts` の 1 件）。点検しないマーカーは空 */
-function markIssues(
-  mark: ReturnType<typeof findMarkTexts>[number],
-  embedNames: Set<string>,
-): Array<{ kind: CheckIssue["kind"]; message: string }> {
-  const checked = markKind(mark, embedNames);
+const markIssues = ({
+  mark,
+  embedNames,
+}: {
+  mark: ReturnType<typeof findMarkTexts>[number];
+  embedNames: Set<string>;
+}): Array<{ kind: CheckIssue["kind"]; message: string }> => {
+  const checked = markKind({ mark, embedNames });
   if (checked === undefined) {
     return [];
   }
@@ -622,36 +698,37 @@ function markIssues(
     isExtension,
   });
   return [...found, ...notes];
-}
+};
 
 /** 設定の `aliases` の、`alias_type` が `term` で `enabled` が `false` でない行の `id` */
-function termRowIds(aliasRows: unknown): Set<string> {
+const termRowIds = (aliasRows: unknown): Set<string> => {
   const ids = new Set<string>();
   for (const row of Array.isArray(aliasRows) ? aliasRows : []) {
     if (
-      typeof row === "object" &&
-      row !== null &&
-      !Array.isArray(row) &&
-      (row as Record<string, unknown>).alias_type === "term" &&
-      (row as Record<string, unknown>).enabled !== false &&
-      typeof (row as Record<string, unknown>).id === "string"
+      isRecord(row) &&
+      row.alias_type === "term" &&
+      row.enabled !== false &&
+      typeof row.id === "string"
     ) {
-      ids.add((row as Record<string, string>).id as string);
+      ids.add(row.id);
     }
   }
   return ids;
-}
+};
 
 /** 文書ごとに、`glossary` のマーカーの `alias_row` が設定の `term` の行の `id` のどれでもないとき、1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする */
-export function checkGlossaryAliasRows(options: {
+export const checkGlossaryAliasRows = ({
+  aliasRows,
+  documents,
+}: {
   /** 点検する文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定の `aliases` の行（配列でなければ行が無いとみなす） */
   aliasRows: unknown;
-}): CheckIssue[] {
-  const ids = termRowIds(options.aliasRows);
+}): CheckIssue[] => {
+  const ids = termRowIds(aliasRows);
   const issues: CheckIssue[] = [];
-  for (const document of options.documents) {
+  for (const document of documents) {
     for (const mark of findMarkTexts(document.markdown)) {
       if (mark.name !== "glossary" || mark.closing) {
         continue;
@@ -670,16 +747,19 @@ export function checkGlossaryAliasRows(options: {
     }
   }
   return issues;
-}
+};
 
 /** 文書ごとに取得した記法のマーカーと、拡張・`libraries` のマーカーの引数を読み、引数の誤りを `mark_option_invalid`、注記をその種類のずれにする */
-export function checkMarkOptions(
-  documents: Array<{ path: string; markdown: string }>,
-  embedNames: Set<string>,
-): CheckIssue[] {
+export const checkMarkOptions = ({
+  documents,
+  embedNames,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  embedNames: Set<string>;
+}): CheckIssue[] => {
   return documents.flatMap((document) =>
     findMarkTexts(document.markdown).flatMap((mark) =>
-      markIssues(mark, embedNames).map(({ kind, message }) => ({
+      markIssues({ mark, embedNames }).map(({ kind, message }) => ({
         file: document.path,
         where: String(mark.line),
         kind,
@@ -687,13 +767,16 @@ export function checkMarkOptions(
       })),
     ),
   );
-}
+};
 
 /** html_block の中身が、名前のマーカー 1 つだけなら、その引数（無ければ空）と閉じかを返す */
-const onlyMark = (
-  content: string,
-  name: string,
-): { rest: string; closing: boolean; offset: number } | undefined => {
+const onlyMark = ({
+  content,
+  name,
+}: {
+  content: string;
+  name: string;
+}): { rest: string; closing: boolean; offset: number } | undefined => {
   const found = [...content.matchAll(MARK_PATTERN)];
   const [only] = found;
   if (found.length !== 1 || !only || only[2] !== name) return undefined;
@@ -708,7 +791,15 @@ const onlyMark = (
 };
 
 /** map の範囲の中のトークン 1 つを、範囲の中身へ加える。最初の mermaid のコードブロックと最初の map-data の引数を取り、数を数える */
-const addMapInner = (range: MapRangeSource, inner: Token, at: number): void => {
+const addMapInner = ({
+  range,
+  inner,
+  at,
+}: {
+  range: MapRangeSource;
+  inner: Token;
+  at: number;
+}): void => {
   if (
     inner.type === "fence" &&
     inner.info.trim().split(/\s+/)[0] === "mermaid"
@@ -722,7 +813,7 @@ const addMapInner = (range: MapRangeSource, inner: Token, at: number): void => {
   }
   const data =
     inner.type === "html_block"
-      ? onlyMark(inner.content, "map-data")
+      ? onlyMark({ content: inner.content, name: "map-data" })
       : undefined;
   if (data) {
     range.dataCount += 1;
@@ -736,16 +827,20 @@ const addMapInner = (range: MapRangeSource, inner: Token, at: number): void => {
 /** map の閉じのマーカーの html_block か */
 const isMapClose = (inner: Token): boolean =>
   inner.type === "html_block" &&
-  onlyMark(inner.content, "map")?.closing === true;
+  onlyMark({ content: inner.content, name: "map" })?.closing === true;
 
 /** 開きのマーカーの次のトークンから閉じのマーカーまでを範囲の中身にし、閉じのマーカーの位置（閉じが無ければトークンの数）を返却する */
-const readMapRange = (options: {
+const readMapRange = ({
+  tokens,
+  from,
+  args,
+  start,
+}: {
   tokens: Token[];
   from: number;
   args: string;
   start: number;
 }): { range: MapRangeSource; next: number } => {
-  const { tokens, from, args, start } = options;
   const range: MapRangeSource = {
     args,
     mermaid: undefined,
@@ -758,7 +853,7 @@ const readMapRange = (options: {
     const inner = tokens[next];
     if (!inner) continue;
     if (isMapClose(inner)) break;
-    addMapInner(range, inner, (inner.map?.[0] ?? start) - start);
+    addMapInner({ range, inner, at: (inner.map?.[0] ?? start) - start });
   }
   return { range, next };
 };
@@ -772,7 +867,9 @@ const findMapRanges = (
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
     const open =
-      token?.type === "html_block" ? onlyMark(token.content, "map") : undefined;
+      token?.type === "html_block"
+        ? onlyMark({ content: token.content, name: "map" })
+        : undefined;
     if (!token || !open || open.closing) continue;
     const start = token.map?.[0] ?? 0;
     const { range, next } = readMapRange({
@@ -788,10 +885,13 @@ const findMapRanges = (
 };
 
 /** 文書ごとに map の範囲を読み、`collectMapProblems` の項目を 1 つにつき 1 件のずれにする。`features: -map` の文書は点検しない */
-export function checkMaps(
-  documents: Array<{ path: string; markdown: string }>,
-  config: ResolvedConfig,
-): CheckIssue[] {
+export const checkMaps = ({
+  documents,
+  config,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  config: ResolvedConfig;
+}): CheckIssue[] => {
   const issues: CheckIssue[] = [];
   for (const document of documents) {
     const { features, annotationIds } = renderDocument({
@@ -803,15 +903,15 @@ export function checkMaps(
     const annotations =
       features.annotations === false ? undefined : new Set(annotationIds);
     for (const { line, range } of findMapRanges(document.markdown)) {
-      for (const problem of collectMapProblems(
-        { ...range, annotationIds: annotations },
-        config.map,
-        {
+      for (const problem of collectMapProblems({
+        range: { ...range, annotationIds: annotations },
+        config: config.map,
+        options: {
           includeUnknownKeys: true,
           idLinks: { mode: "skip" },
           lucideNames: lucideIconNames(),
         },
-      )) {
+      })) {
         issues.push({
           file: document.path,
           where: String(line + (problem.line ?? 0)),
@@ -822,7 +922,7 @@ export function checkMaps(
     }
   }
   return issues;
-}
+};
 
 /** 文書の `compare` の範囲ごとに、開きのマーカーの行（1 から）と、見出しで区切った文の数を返却する */
 const findCompareRanges = (
@@ -832,7 +932,7 @@ const findCompareRanges = (
   const markAt = (index: number) => {
     const token = tokens[index];
     return token?.type === "html_block"
-      ? onlyMark(token.content, "compare")
+      ? onlyMark({ content: token.content, name: "compare" })
       : undefined;
   };
   const ranges: Array<{ line: number; count: number }> = [];
@@ -855,10 +955,13 @@ const findCompareRanges = (
 };
 
 /** 文書ごとに `compare` の範囲を見出しで区切り、文が 2 つでない範囲を 1 つにつき 1 件の `compare_text_count` のずれにする。`compare` がオフの文書は点検しない */
-export function checkCompares(
-  documents: Array<{ path: string; markdown: string }>,
-  config: ResolvedConfig,
-): CheckIssue[] {
+export const checkCompares = ({
+  documents,
+  config,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  config: ResolvedConfig;
+}): CheckIssue[] => {
   return documents.flatMap((document) => {
     const { features } = renderDocument({
       markdown: document.markdown,
@@ -874,13 +977,16 @@ export function checkCompares(
         message: `2 つの文を比べる範囲の文が ${count} つです。見出しで区切った 2 つの文に修正してください。`,
       }));
   });
-}
+};
 
 /** 文書ごとに図の部品の範囲を読み込み、拡張の `directive` に無い廃止した図の範囲を 1 件の `retired_diagram`、読み込めない定義を 1 件の `diagram_invalid` にする。拡張の `directive` の範囲は点検しない。並びは文書の順、同じ文書の中は行の順 */
-export function checkDiagrams(
-  documents: Array<{ path: string; markdown: string }>,
-  directives: Set<string>,
-): CheckIssue[] {
+export const checkDiagrams = ({
+  documents,
+  directives,
+}: {
+  documents: Array<{ path: string; markdown: string }>;
+  directives: Set<string>;
+}): CheckIssue[] => {
   const issues: CheckIssue[] = [];
   for (const document of documents) {
     for (const found of findDiagramBlocks(document.markdown)) {
@@ -897,9 +1003,15 @@ export function checkDiagrams(
         });
         continue;
       }
-      const result = readDefinition(found.directive, found.blocks);
+      const result = readDefinition({
+        directive: found.directive,
+        blocks: found.blocks,
+      });
       if (!result.ok || result.definition === undefined) {
-        const warning = definitionWarning(found.directive, result.problems);
+        const warning = definitionWarning({
+          directive: found.directive,
+          problems: result.problems,
+        });
         issues.push({
           file: document.path,
           where,
@@ -913,16 +1025,18 @@ export function checkDiagrams(
     }
   }
   return issues;
-}
+};
 
 /** 点検する文書ごとに取り込み先を集め、循環を `include_circular`、それ以外を `include_target_missing` のずれにして、マーカーを記載したファイルと行の順に返却する */
-export async function checkIncludes(options: {
+export const checkIncludes = async ({
+  documents,
+  root,
+}: {
   /** `collectCheckDocuments` の文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定ファイルのフォルダ */
   root: string;
-}): Promise<CheckIssue[]> {
-  const { documents, root } = options;
+}): Promise<CheckIssue[]> => {
   const issues = new Map<string, CheckIssue & { line: number }>();
   for (const doc of documents) {
     const docPath = resolve(root, doc.path);
@@ -951,22 +1065,25 @@ export async function checkIncludes(options: {
     }
   }
   return [...issues.values()]
-    .sort((a, b) =>
+    .sort((...[a, b]) =>
       a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1,
     )
     .map(({ line: _line, ...issue }) => issue);
-}
+};
 
 /** 端末の設定と上のフォルダの設定ファイルを重ねて読み込み、重ねた設定ファイルのそれぞれと端末の設定の構造・設定が指すファイル・`build` の対象・`checkIndex`・文書の本文の知らないマーカー・取り込み先・図の部品の定義のずれをこの並びで返却する。`unknownMarks` が `false` なら、拡張を読み込まず、知らないマーカーを点検しない。`base` があり設定に `index` があれば、`change_together` の修正漏れも確認する。`explicit` のときは `path` と端末の設定だけを重ねる */
-export async function collectCheckIssues(
-  path: string,
-  options: {
+export const collectCheckIssues = async ({
+  path,
+  options = {},
+}: {
+  path: string;
+  options?: {
     unknownMarks?: boolean;
     base?: string;
     cwd?: string;
     explicit?: boolean;
-  } = {},
-): Promise<CheckIssue[]> {
+  };
+}): Promise<CheckIssue[]> => {
   const cwd = options.cwd ?? dirname(path);
   const layered = options.explicit
     ? await readLayeredConfig({
@@ -999,43 +1116,51 @@ export async function collectCheckIssues(
     dir: dirname(path),
   });
   const loaded: LoadedConfig = { path, dir: dirname(path), config };
-  const referenced = await checkReferencedFiles(loaded, file);
-  const build = await checkBuild(loaded, file);
-  const indexIssues = await checkIndexFile(loaded, options.base);
+  const referenced = await checkReferencedFiles({ loaded, file });
+  const build = await checkBuild({ loaded, file });
+  const indexIssues = await checkIndexFile({ loaded, base: options.base });
   const aliasIssues = (await loadAliases(loaded)).issues;
   const missingFiles = await checkDocumentFiles(loaded);
   const checkMarks = options.unknownMarks !== false;
   const extensions = checkMarks
-    ? await loadExtensionDirectives(loaded, file)
+    ? await loadExtensionDirectives({ loaded, file })
     : { directives: new Set<string>(), issues: [] };
   const documents = await collectCheckDocuments(loaded);
   const unknownMarks = checkMarks
-    ? checkUnknownMarks(documents, config, extensions.directives)
+    ? checkUnknownMarks({
+        documents,
+        config,
+        directives: extensions.directives,
+      })
     : [];
-  const markOptions = checkMarkOptions(
+  const markOptions = checkMarkOptions({
     documents,
-    new Set([
+    embedNames: new Set([
       ...Object.keys(resolveConfig({ config }).libraries),
       ...extensions.directives,
     ]),
-  );
+  });
   const includes = await checkIncludes({ documents, root: loaded.dir });
   // upgrade の呼び方では拡張を読み込まないため、移行の報告に挙げた廃止した図の範囲を除く
-  const diagrams = checkDiagrams(documents, extensions.directives).filter(
-    (issue) => checkMarks || issue.kind !== "retired_diagram",
-  );
-  const maps = checkMaps(documents, resolveConfig({ config }));
-  const compares = checkCompares(documents, resolveConfig({ config }));
+  const diagrams = checkDiagrams({
+    documents,
+    directives: extensions.directives,
+  }).filter((issue) => checkMarks || issue.kind !== "retired_diagram");
+  const maps = checkMaps({ documents, config: resolveConfig({ config }) });
+  const compares = checkCompares({
+    documents,
+    config: resolveConfig({ config }),
+  });
   const glossaryRows = checkGlossaryAliasRows({
     documents,
     aliasRows: config.aliases,
   });
   const plainMarkdown =
     checkMarks && config.check?.suggestMarkExtension !== false
-      ? checkPlainMarkdown(
+      ? checkPlainMarkdown({
           documents,
-          knownMarkNames({ config, directives: extensions.directives }),
-        )
+          known: knownMarkNames({ config, directives: extensions.directives }),
+        })
       : [];
   const mapIcons: CheckIssue[] = checkMapConfig(config.map).map((issue) => ({
     file,
@@ -1047,11 +1172,11 @@ export async function collectCheckIssues(
     ...shapeIssues,
     ...referenced,
     ...build.schema,
-    ...checkMapValues(config.map, file),
+    ...checkMapValues({ map: config.map, file }),
     ...mapIcons,
     ...extensions.issues,
-    ...checkColorTheme(config, file),
-    ...checkColorScheme(config, file),
+    ...checkColorTheme({ config, file }),
+    ...checkColorScheme({ config, file }),
     ...build.noDocuments,
     ...indexIssues,
     ...aliasIssues,
@@ -1065,15 +1190,18 @@ export async function collectCheckIssues(
     ...plainMarkdown,
     ...glossaryRows,
   ];
-}
+};
 
 /** `--text` と一緒に指定できない引数を指定していれば、例外を投げる */
-function checkTextArgs(options: {
+const checkTextArgs = ({
+  file,
+  key,
+  base,
+}: {
   file?: string | undefined;
   key?: string | undefined;
   base?: string | undefined;
-}): void {
-  const { file, key, base } = options;
+}): void => {
   const others = [
     ...(base !== undefined ? ["--base"] : []),
     ...(file !== undefined ? ["--file"] : []),
@@ -1084,18 +1212,22 @@ function checkTextArgs(options: {
       `--text は ${others.join("・")} と一緒に指定できません。Markdown の文字列は --text だけで、YAML のキーの値は --file と --key で点検してください。`,
     );
   }
-}
+};
 
 /** `--text`・`--file`・`--key`・`--base` の組を確認し、一緒に指定できない引数か足りない引数があれば `CliError` を投げる */
-export function validateSourceArgs(options: {
+export const validateSourceArgs = ({
+  text,
+  file,
+  key,
+  base,
+}: {
   text?: string | undefined;
   file?: string | undefined;
   key?: string | undefined;
   base?: string | undefined;
-}): void {
-  const { text, file, key, base } = options;
+}): void => {
   if (text !== undefined) {
-    checkTextArgs(options);
+    checkTextArgs({ file, key, base });
     return;
   }
   if (file === undefined && key === undefined) {
@@ -1111,19 +1243,22 @@ export function validateSourceArgs(options: {
       "--file は --base と一緒に指定できません。--base は設定と索引の点検だけで使用できます。",
     );
   }
-}
+};
 
 /** 設定の構造・設定が指すファイル・`build` の対象・`checkIndex`・文書の本文の知らないマーカーのずれを集め、`{ファイル}:{場所}: {種類}: {内容}` の行と `ずれ {件数} 件` を出す。`text` か `file` を指定したときは、指定した Markdown の記法だけを点検する */
-export async function runCheck(
+export const runCheck = async ({
+  options,
+  io,
+}: {
   options: {
     config?: string | undefined;
     base?: string | undefined;
     text?: string | undefined;
     file?: string | undefined;
     key?: string | undefined;
-  },
-  io: CliIo,
-): Promise<0 | 1> {
+  };
+  io: CliIo;
+}): Promise<0 | 1> => {
   validateSourceArgs(options);
   const fromSource = options.text !== undefined || options.file !== undefined;
   const issues = fromSource
@@ -1135,14 +1270,17 @@ export async function runCheck(
         key: options.key,
         importCode: importBundledCode,
       })
-    : await collectCheckIssues(await findConfigFile(io.cwd, options.config), {
-        cwd: io.cwd,
-        explicit: options.config !== undefined,
-        ...(options.base === undefined ? {} : { base: options.base }),
+    : await collectCheckIssues({
+        path: await findConfigFile({ cwd: io.cwd, explicit: options.config }),
+        options: {
+          cwd: io.cwd,
+          explicit: options.config !== undefined,
+          ...(options.base === undefined ? {} : { base: options.base }),
+        },
       });
   for (const issue of issues) {
     io.stdout(formatCheckIssue(issue));
   }
   io.stdout(`ずれ ${issues.length} 件`);
   return issues.length === 0 ? 0 : 1;
-}
+};

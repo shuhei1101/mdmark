@@ -22,11 +22,15 @@ test("test_wrap_sections", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(innerHtml(html, 'id="section-a"')).toContain('id="section-b"');
-  expect(innerHtml(html, 'id="section-a"')).not.toContain('id="section-c"');
-  const closed = findTag(html, 'id="section-c"');
+  expect(innerHtml({ html, needle: 'id="section-a"' })).toContain(
+    'id="section-b"',
+  );
+  expect(innerHtml({ html, needle: 'id="section-a"' })).not.toContain(
+    'id="section-c"',
+  );
+  const closed = findTag({ html, needle: 'id="section-c"' });
   expect(closed).toContain('data-section="closed"');
   expect(closed).not.toMatch(/\shidden\b/);
 });
@@ -49,11 +53,15 @@ test("test_wrap_sections_when_h1", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTag(html, '<h1 class="mdmark-heading"')).toContain('id="手引き"');
-  expect(innerHtml(html, 'id="section-手引き"')).toContain('id="section-導入"');
-  expect(innerHtml(html, 'id="section-手引き"')).not.toContain(
+  expect(findTag({ html, needle: '<h1 class="mdmark-heading"' })).toContain(
+    'id="手引き"',
+  );
+  expect(innerHtml({ html, needle: 'id="section-手引き"' })).toContain(
+    'id="section-導入"',
+  );
+  expect(innerHtml({ html, needle: 'id="section-手引き"' })).not.toContain(
     'id="section-付録"',
   );
   expect(html).toContain('id="section-付録"');
@@ -64,7 +72,7 @@ test("test_wrap_sections_when_feature_off", () => {
   // 準備
   const markdown = "## A\n\n本文A\n";
   // 実行
-  const { html } = renderDoc(markdown, { sections: false });
+  const { html } = renderDoc({ markdown, features: { sections: false } });
   // 検証
   expect(html).not.toContain("mdmark-heading");
   expect(html).not.toContain("mdmark-section-body");
@@ -95,21 +103,23 @@ test("test_wrap_sections_when_in_tab", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const tabs = innerHtml(html, 'class="mdmark-tabs"');
-  const panels = findTags(tabs, 'class="mdmark-tab-panel"');
+  const tabs = innerHtml({ html, needle: 'class="mdmark-tabs"' });
+  const panels = findTags({ html: tabs, needle: 'class="mdmark-tab-panel"' });
   expect(panels).toHaveLength(2);
   expect(tabs.indexOf('id="section-windows-の注意"')).toBeGreaterThan(
     tabs.lastIndexOf('class="mdmark-tab-panel"'),
   );
-  expect(innerHtml(tabs, 'class="mdmark-tab-panel"')).toContain(
-    'id="section-macos-の注意"',
+  expect(
+    innerHtml({ html: tabs, needle: 'class="mdmark-tab-panel"' }),
+  ).toContain('id="section-macos-の注意"');
+  expect(
+    innerHtml({ html: tabs, needle: 'class="mdmark-tab-panel"' }),
+  ).not.toContain('id="section-windows-の注意"');
+  expect(innerHtml({ html, needle: 'id="section-導入"' })).toContain(
+    'class="mdmark-tabs"',
   );
-  expect(innerHtml(tabs, 'class="mdmark-tab-panel"')).not.toContain(
-    'id="section-windows-の注意"',
-  );
-  expect(innerHtml(html, 'id="section-導入"')).toContain('class="mdmark-tabs"');
 });
 
 // 知らないキーは無視し、開いたセクションにする（正常系）
@@ -117,9 +127,11 @@ test("test_wrap_sections_when_unknown_key", () => {
   // 準備
   const markdown = '## A\n\n<!-- section: {"state": "hidden"} -->\n\n本文A\n';
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
-  expect(findTag(html, 'id="section-a"')).toContain('data-section="open"');
+  expect(findTag({ html, needle: 'id="section-a"' })).toContain(
+    'data-section="open"',
+  );
   expect(html).not.toContain("mdmark-syntax-warning");
   expect(warnings.map((warning) => warning.kind)).toEqual(["unknown_mark_arg"]);
   expect(warnings[0]?.message).toContain("state");

@@ -1,5 +1,5 @@
 /** 行の頭の空白から、コードブロックの中で最も小さいインデントの幅（空白の数）を 1 レベル、タブを 1 レベルとしてレベルを決める。空白だけの行と空行は `undefined` */
-export function measureIndents(texts: string[]): Array<number | undefined> {
+export const measureIndents = (texts: string[]): Array<number | undefined> => {
   const heads = texts.map((text) =>
     text.trim() === "" ? undefined : (/^[ \t]*/.exec(text)?.[0] ?? ""),
   );
@@ -16,13 +16,13 @@ export function measureIndents(texts: string[]): Array<number | undefined> {
     const tabs = head.length - spaces;
     return tabs + Math.floor(spaces / unit);
   });
-}
+};
 
 /** 次の空でない行がより深い行を畳める行とし、その後ろの、次の同じ深さ以下の行の手前までの行の数を返却する（範囲の末尾の空行は含めない）。畳めない行は `undefined` */
-export function foldLinesOf(
+export const foldLinesOf = (
   indents: Array<number | undefined>,
-): Array<number | undefined> {
-  return indents.map((indent, index) => {
+): Array<number | undefined> => {
+  return indents.map((...[indent, index]) => {
     if (indent === undefined) {
       return undefined;
     }
@@ -40,16 +40,18 @@ export function foldLinesOf(
     }
     return last > index ? last - index : undefined;
   });
-}
+};
 
 /** 畳んだ行の後ろの畳む行の数の行を、隠す行の位置（0 から）にする。内側の畳んだ状態は外側を開いても残る */
-export function hiddenLinesOf(options: {
+export const hiddenLinesOf = ({
+  foldLines,
+  folded,
+}: {
   foldLines: Array<number | undefined>;
   folded: boolean[];
-}): Set<number> {
-  const { foldLines, folded } = options;
+}): Set<number> => {
   const hidden = new Set<number>();
-  foldLines.forEach((count, index) => {
+  foldLines.forEach((...[count, index]) => {
     if (count === undefined || !folded[index]) {
       return;
     }
@@ -58,17 +60,20 @@ export function hiddenLinesOf(options: {
     }
   });
   return hidden;
-}
+};
 
 /** 行を含む最も内側の畳める範囲（畳める行の後ろの畳む行の数の行）を返却する。深さは範囲の畳める行のレベルに 1 を追加した値。含む範囲が無ければ `undefined` */
-export function guideRangeOf(options: {
+export const guideRangeOf = ({
+  indents,
+  foldLines,
+  index,
+}: {
   indents: Array<number | undefined>;
   foldLines: Array<number | undefined>;
   index: number;
-}): { from: number; to: number; depth: number } | undefined {
-  const { indents, foldLines, index } = options;
+}): { from: number; to: number; depth: number } | undefined => {
   let found: { from: number; to: number; depth: number } | undefined;
-  foldLines.forEach((count, start) => {
+  foldLines.forEach((...[count, start]) => {
     if (count === undefined) {
       return;
     }
@@ -80,4 +85,4 @@ export function guideRangeOf(options: {
     }
   });
   return found;
-}
+};

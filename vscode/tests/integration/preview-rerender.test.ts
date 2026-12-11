@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
+import { unchecked } from "../unchecked.ts";
 import {
   audit,
   blockAtTop,
@@ -37,7 +38,7 @@ import {
 } from "./helpers.ts";
 
 /** 外部ライブラリの代役のモジュール: マーカーの場所の文字を `drawn` にする */
-const LIBRARY_SOURCE = `export function draw(slot) {
+const LIBRARY_SOURCE = `export function draw({ slot }) {
   slot.textContent = "drawn";
 }
 `;
@@ -53,82 +54,99 @@ const WITHIN_HEADING_A = HEADING_A_LINE + 0.5;
 const HEADING_B_LINE = 26;
 
 /** 段落を `count` 個並べた行（段落ごとに空行を挟む） */
-function paragraphs(prefix: string, count: number): string[] {
-  return Array.from({ length: count }, (_, index) => [
+const paragraphs = ({
+  prefix,
+  count,
+}: {
+  prefix: string;
+  count: number;
+}): string[] => {
+  return Array.from({ length: count }, (...[_, index]) => [
     `${prefix}-${index + 1} 段落の本文です。`,
     "",
   ]).flat();
-}
+};
 
 /** 見出し A・B の後ろに画面の高さを大きく超える段落を持つ Markdown。`first` は最初の段落の文 */
-function longMarkdown(first = "最初の段落です。"): string {
+const longMarkdown = (first = "最初の段落です。"): string => {
   const lines = [
     "# 長い文書",
     "",
     first,
     "",
-    ...paragraphs("前", 7),
+    ...paragraphs({ prefix: "前", count: 7 }),
     "## 見出し A",
     "",
-    ...paragraphs("A", 3),
+    ...paragraphs({ prefix: "A", count: 3 }),
     "## 見出し B",
     "",
-    ...paragraphs("B", 200),
+    ...paragraphs({ prefix: "B", count: 200 }),
   ];
   assert.strictEqual(lines[HEADING_A_LINE], "## 見出し A");
   assert.strictEqual(lines[HEADING_B_LINE], "## 見出し B");
   return lines.join("\n");
-}
+};
 
 /** Webview で、`text` を含む見出し（h2）の見えている範囲の先頭からの位置 */
-async function headingTop(text: string): Promise<number | undefined> {
-  return (await inspect("h2")).find((item) => item.text.includes(text))?.top;
-}
+const headingTop = async (text: string): Promise<number | undefined> => {
+  return (await inspect({ selector: "h2" })).find((item) =>
+    item.text.includes(text),
+  )?.top;
+};
 
 /** プレビューを `line` の位置が先頭に来るまでスクロールし、止まった後の見出し A の位置を返却する（エディタは動かさない） */
-async function scrollPreviewTo(
-  record: RecordedPanel,
-  line: number,
-): Promise<number> {
+const scrollPreviewTo = async ({
+  record,
+  line,
+}: {
+  record: RecordedPanel;
+  line: number;
+}): Promise<number> => {
   const start = await headingTop("見出し A");
   // 拡張機能を経由せずに Webview へ送信し、Webview の中だけでスクロールする
   await record.postRaw({ type: "scrollToLine", line });
-  await waitFor(async () => (await headingTop("見出し A")) !== start, {
-    message: "プレビューがスクロールしない",
+  await waitFor({
+    condition: async () => (await headingTop("見出し A")) !== start,
+    options: {
+      message: "プレビューがスクロールしない",
+    },
   });
   // スクロールの通知で見えている先頭の行を保存し終えるまで待つ
   await sleep(500);
   const top = await headingTop("見出し A");
   assert.ok(top !== undefined, "見出し A が無い");
   return top;
-}
+};
 
 /** 狭い幅の右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0）。帯は 1 行分の高さで、広い幅の右の列は画面の高さいっぱいの縦長 */
-async function bandBottom(): Promise<number> {
-  const [aside] = await inspect(".mdmark-side-toc");
+const bandBottom = async (): Promise<number> => {
+  const [aside] = await inspect({ selector: ".mdmark-side-toc" });
   return aside !== undefined && aside.height < 120
     ? aside.top + aside.height
     : 0;
-}
+};
 
 /** 見出し A の上端が、見えている範囲の先頭（上端の帯があればその下端）より上に出ていることを確認する */
-async function assertWithinHeadingA(top: number): Promise<void> {
+const assertWithinHeadingA = async (top: number): Promise<void> => {
   const inset = await bandBottom();
   assert.ok(
     top < inset,
     `見出し A の上端が見えている範囲の先頭より上に出ていない: ${top}（先頭 ${inset}）`,
   );
-}
+};
 
 /** `panel` と同じ列で Markdown でないファイルを開き、パネルを背面に回す（Markdown を開くとプレビューがその文書へ追従する） */
-async function hidePanel(record: RecordedPanel): Promise<void> {
-  await writeFixture("notes.txt", "メモ\n");
+const hidePanel = async (record: RecordedPanel): Promise<void> => {
+  await writeFixture({ relative: "notes.txt", content: "メモ\n" });
   const notes = await vscode.workspace.openTextDocument(
     vscode.Uri.file(join(workspaceDir(), "notes.txt")),
   );
   await vscode.window.showTextDocument(notes, record.panel.viewColumn);
-  await waitFor(() => !record.panel.visible, { message: "背面に回らない" });
-}
+  await waitFor({
+    condition: () => !record.panel.visible,
+    options: { message: "背面に回らない" },
+  });
+};
 
 /** セクションの数 */
 const SECTIONS = 10;
@@ -138,16 +156,16 @@ const SECTION_LINES = 82;
 const B_HEADER_LINES = 6;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
-function sectionLines(prefix: string): string[] {
-  return Array.from({ length: SECTIONS }, (_, section) => [
+const sectionLines = (prefix: string): string[] => {
+  return Array.from({ length: SECTIONS }, (...[_, section]) => [
     `## ${prefix} ${section + 1}`,
     "",
-    ...paragraphs(`${prefix}${section + 1}`, 40),
+    ...paragraphs({ prefix: `${prefix}${section + 1}`, count: 40 }),
   ]).flat();
-}
+};
 
 /** 注意書きと相対パスの画像 `images/b.png` の後ろに 10 のセクションを持つ `b.md` の Markdown */
-function bMarkdown(): string {
+const bMarkdown = (): string => {
   const header = [
     "> [!NOTE]",
     "> b の注意書き",
@@ -158,12 +176,18 @@ function bMarkdown(): string {
   ];
   assert.strictEqual(header.length, B_HEADER_LINES);
   return [...header, ...sectionLines("B セクション")].join("\n");
-}
+};
 
 /** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり）。`offset` は見出しの前の行数 */
-function sectionLine(n: number, offset = 0): number {
+const sectionLine = ({
+  n,
+  offset = 0,
+}: {
+  n: number;
+  offset?: number;
+}): number => {
   return offset + (n - 1) * SECTION_LINES;
-}
+};
 
 /** 1 x 1 の PNG */
 const PNG = Buffer.from(
@@ -172,100 +196,123 @@ const PNG = Buffer.from(
 );
 
 /** Webview で、`text` を含む見出し（h2）が、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
-async function headingNearTop(text: string): Promise<boolean> {
+const headingNearTop = async (text: string): Promise<boolean> => {
   const top = await headingTop(text);
-  const [paragraph] = await inspect("p[data-source-line]");
+  const [paragraph] = await inspect({ selector: "p[data-source-line]" });
   const inset = await bandBottom();
   return (
     top !== undefined &&
     paragraph !== undefined &&
     Math.abs(top - inset) <= paragraph.height
   );
-}
+};
 
 /** エディタで `line` を見えている先頭にし、スクロールが止まるまで待つ */
-async function revealAtTop(
-  editor: vscode.TextEditor,
-  line: number,
-): Promise<number> {
+const revealAtTop = async ({
+  editor,
+  line,
+}: {
+  editor: vscode.TextEditor;
+  line: number;
+}): Promise<number> => {
   editor.revealRange(
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
   return settledStart(editor);
-}
+};
 
 /** 長い `a.md` と、`docs/` に配置した注意書きと画像を持つ長い `b.md`（`docs/mdmark.config.yaml` で `features.callout: false`）を左の列のタブで開き、`b.md` の見えている先頭を 5 番目のセクションの見出しにして、`a.md` を表にして右の列にプレビューを開く。`bStart` は `b.md` の見えている先頭の行 */
-async function openTwoFolders(): Promise<{
+const openTwoFolders = async (): Promise<{
   a: vscode.TextEditor;
   b: vscode.TextEditor;
   bStart: number;
   record: RecordedPanel;
-}> {
-  await writeFixture("a.md", sectionLines("A セクション").join("\n"));
-  await writeFixture("docs/b.md", bMarkdown());
-  await writeFixture("docs/images/b.png", PNG);
-  await writeFixture(
-    "docs/mdmark.config.yaml",
-    "features:\n  callout: false\n",
-  );
+}> => {
+  await writeFixture({
+    relative: "a.md",
+    content: sectionLines("A セクション").join("\n"),
+  });
+  await writeFixture({ relative: "docs/b.md", content: bMarkdown() });
+  await writeFixture({ relative: "docs/images/b.png", content: PNG });
+  await writeFixture({
+    relative: "docs/mdmark.config.yaml",
+    content: "features:\n  callout: false\n",
+  });
   const b = await openMarkdown("docs/b.md");
-  const bStart = await revealAtTop(b, sectionLine(5, B_HEADER_LINES));
+  const bStart = await revealAtTop({
+    editor: b,
+    line: sectionLine({ n: 5, offset: B_HEADER_LINES }),
+  });
   const a = await openMarkdown("a.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   await sleep(500);
   return { a, b, bStart, record };
-}
+};
 
 /** 左の列で `editor` の文書のタブを選び、VS Code が `start` の行まで見えている位置を復元するまで待つ */
-async function selectTab(
-  editor: vscode.TextEditor,
-  start: number,
-): Promise<void> {
+const selectTab = async ({
+  editor,
+  start,
+}: {
+  editor: vscode.TextEditor;
+  start: number;
+}): Promise<void> => {
   const shown = await vscode.window.showTextDocument(
     editor.document,
     vscode.ViewColumn.One,
   );
-  await waitFor(() => shown.visibleRanges[0]?.start.line === start, {
-    message: () =>
-      `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+  await waitFor({
+    condition: () => shown.visibleRanges[0]?.start.line === start,
+    options: {
+      message: () =>
+        `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+    },
   });
-}
+};
 
 /** `relative` の文書の URI の文字列 */
-function uriOf(relative: string): string {
+const uriOf = (relative: string): string => {
   return vscode.Uri.file(join(workspaceDir(), relative)).toString();
-}
+};
 
 /** Markdown の文書の `line` 行目を書き換える（保存はしない） */
-async function replaceLine(
-  editor: vscode.TextEditor,
-  line: number,
-  text: string,
-): Promise<void> {
+const replaceLine = async ({
+  editor,
+  line,
+  text,
+}: {
+  editor: vscode.TextEditor;
+  line: number;
+  text: string;
+}): Promise<void> => {
   const range = editor.document.lineAt(line).range;
   await editor.edit((builder) => builder.replace(range, text));
-}
+};
 
 /** 設定ファイルを持たず注意書きを持つ Markdown でプレビューを開き、最初の描画を待つ */
-async function openGuide(
-  options: { config?: string; configPath?: string } = {},
-): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> {
-  await writeFixture("guide.md", await guideMarkdown());
-  if (options.config !== undefined) {
-    await writeFixture(
-      options.configPath ?? "mdmark.config.yaml",
-      options.config,
-    );
+const openGuide = async ({
+  config,
+  configPath,
+}: {
+  config?: string;
+  configPath?: string;
+} = {}): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> => {
+  await writeFixture({ relative: "guide.md", content: await guideMarkdown() });
+  if (config !== undefined) {
+    await writeFixture({
+      relative: configPath ?? "mdmark.config.yaml",
+      content: config,
+    });
   }
   const editor = await openMarkdown("guide.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   return { editor, record };
-}
+};
 
 suite("プレビューを再描画する", () => {
   suiteSetup(() => {
@@ -293,99 +340,123 @@ suite("プレビューを再描画する", () => {
     // 実行: 100 ms おきに 3 回書き換える（保存しない）
     try {
       for (const text of ["# 見出し 1", "# 見出し 2", "# 見出し 3"]) {
-        await replaceFirstLine(editor, text);
+        await replaceFirstLine({ editor, text });
         await sleep(100);
       }
     } finally {
       watcher.dispose();
     }
     // 検証
-    await waitFor(() => renders(record).length > before);
+    await waitFor({ condition: () => renders(record).length > before });
     await sleep(600);
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
     assert.ok(sent[0]?.markdown.startsWith("# 見出し 3"));
-    const sentAt = record.sentAt[record.sent.indexOf(sent[0] as never)] ?? 0;
+    const sentAt =
+      record.sentAt[record.sent.indexOf(unchecked<never>(sent[0]))] ?? 0;
     assert.ok(
       sentAt - lastEdit >= SETTING_DEFAULTS.updateDelayMs - TIMER_TOLERANCE_MS,
       `最後の書き換えから ${sentAt - lastEdit} ms`,
     );
-    await waitFor(async () =>
-      (await inspect("h1")).some((item) => item.text.includes("見出し 3")),
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "h1" })).some((item) =>
+          item.text.includes("見出し 3"),
+        ),
+    });
   });
 
   // liveUpdate が false のときは保存でだけ送信する
   test("test_normal_when_live_update_off", async () => {
     // 準備
-    await setSetting("preview.liveUpdate", false);
+    await setSetting({ key: "preview.liveUpdate", value: false });
     const { editor, record } = await openGuide();
     const before = renders(record).length;
     // 実行・検証: 保存する前は送信しない
-    await replaceFirstLine(editor, "# 書き換えた見出し");
+    await replaceFirstLine({ editor, text: "# 書き換えた見出し" });
     await sleep(700);
     assert.strictEqual(renders(record).length, before);
     // 保存すると 1 回送る
     await editor.document.save();
-    await waitFor(() => renders(record).length === before + 1);
-    await waitFor(async () =>
-      (await inspect("h1")).some((item) =>
-        item.text.includes("書き換えた見出し"),
-      ),
-    );
+    await waitFor({ condition: () => renders(record).length === before + 1 });
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "h1" })).some((item) =>
+          item.text.includes("書き換えた見出し"),
+        ),
+    });
   });
 
   // 設定ファイルの保存で、新しい features で再描画する
   test("test_normal_when_config_saved", async () => {
     // 準備
     const { record } = await openGuide({ config: "# 設定\n" });
-    assert.ok((await inspect(".markdown-alert")).length > 0);
+    assert.ok((await inspect({ selector: ".markdown-alert" })).length > 0);
     const before = renders(record).length;
     // 実行
-    await writeFixture("mdmark.config.yaml", "features:\n  callout: false\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "features:\n  callout: false\n",
+    });
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "再描画されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "再描画されない",
+      },
     });
     assert.deepStrictEqual(renders(record).at(-1)?.config.features, {
       callout: false,
     });
-    await waitFor(async () => (await inspect(".markdown-alert")).length === 0);
-    assert.ok((await inspect("blockquote")).length > 0);
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".markdown-alert" })).length === 0,
+    });
+    assert.ok((await inspect({ selector: "blockquote" })).length > 0);
   });
 
   // 設定ファイルの labels を config に入れ、操作できる部品のボタンを設定の文言で再描画する
   test("test_normal_when_param_copy_label_configured", async () => {
     // 準備
-    await writeFixture("guide.md", await paramMarkdown());
-    await writeFixture("mdmark.config.yaml", "# 設定\n");
+    await writeFixture({
+      relative: "guide.md",
+      content: await paramMarkdown(),
+    });
+    await writeFixture({ relative: "mdmark.config.yaml", content: "# 設定\n" });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
-    await writeFixture("mdmark.config.yaml", "labels:\n  paramCopy: コピー\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "labels:\n  paramCopy: コピー\n",
+    });
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "再描画されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "再描画されない",
+      },
     });
     assert.deepStrictEqual(renders(record).at(-1)?.config.labels, {
       paramCopy: "コピー",
     });
-    await waitFor(async () =>
-      (await inspect("button.mdmark-param-copy")).some(
-        (item) => item.text === "コピー",
-      ),
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "button.mdmark-param-copy" })).some(
+          (item) => item.text === "コピー",
+        ),
+    });
   });
 
   // 設定ファイルの map を config に入れ、map の図を設定の種類と線で再描画する
   test("test_normal_when_map_configured", async () => {
     // 準備
-    await writeFixture(
-      "guide.md",
-      [
+    await writeFixture({
+      relative: "guide.md",
+      content: [
         "# 案内",
         "",
         "<!-- map -->",
@@ -400,12 +471,12 @@ suite("プレビューを再描画する", () => {
         "<!-- /map -->",
         "",
       ].join("\n"),
-    );
-    await writeFixture("mdmark.config.yaml", "# 設定\n");
+    });
+    await writeFixture({ relative: "mdmark.config.yaml", content: "# 設定\n" });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const config = (shape: string) =>
       [
         "map:",
@@ -418,57 +489,72 @@ suite("プレビューを再描画する", () => {
     const node = '[data-diagram="map"] .mdmark-diagram-node[data-node="doc"]';
     // 最後に送信した render の store の形状
     const lastShape = () =>
-      (
-        renders(record).at(-1)?.config.map as
-          | { kinds?: { store?: { shape?: string } } }
-          | undefined
+      unchecked<{ kinds?: { store?: { shape?: string } } } | undefined>(
+        renders(record).at(-1)?.config.map,
       )?.kinds?.store?.shape;
     // 実行
-    await writeFixture("mdmark.config.yaml", config("rect"));
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: config("rect"),
+    });
     // 検証: 書き込んだ形状の render を待つ（書き込みの前後の余分な再描画を数えない）
-    await waitFor(() => lastShape() === "rect", {
-      message: "rect の render が送信されない",
+    await waitFor({
+      condition: () => lastShape() === "rect",
+      options: {
+        message: "rect の render が送信されない",
+      },
     });
     assert.deepStrictEqual(renders(record).at(-1)?.config.map, {
       kinds: { store: { label: "保存先", icon: "database", shape: "rect" } },
       lines: { "-.->": { dash: "dashed" } },
     });
-    await waitFor(
-      async () =>
-        (await inspect(`${node} .mdmark-diagram-node-kind svg`)).length > 0,
-      { message: "種類の行のアイコンが描かれない" },
-    );
-    const [kind] = await inspect(`${node} .mdmark-diagram-node-kind`);
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: `${node} .mdmark-diagram-node-kind svg` }))
+          .length > 0,
+      options: { message: "種類の行のアイコンが描かれない" },
+    });
+    const [kind] = await inspect({
+      selector: `${node} .mdmark-diagram-node-kind`,
+    });
     assert.strictEqual(kind?.text, "保存先");
-    const [wire] = await inspect(
-      '[data-diagram="map"] .mdmark-diagram-wire[data-wire="doc->read"]',
-    );
+    const [wire] = await inspect({
+      selector:
+        '[data-diagram="map"] .mdmark-diagram-wire[data-wire="doc->read"]',
+    });
     assert.ok(wire?.attributes["stroke-dasharray"]);
     // 実行: 知らない形状にする
     const sentBefore = record.sent.length;
-    await writeFixture("mdmark.config.yaml", config("hexagon"));
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: config("hexagon"),
+    });
     // 検証: その値のまま送り、設定の誤りを送らず、角の丸い四角で描く
-    await waitFor(() => lastShape() === "hexagon", {
-      message: "hexagon の render が送信されない",
+    await waitFor({
+      condition: () => lastShape() === "hexagon",
+      options: {
+        message: "hexagon の render が送信されない",
+      },
     });
     assert.ok(
       !record.sent
         .slice(sentBefore)
         .some((message) => message.type === "configError"),
     );
-    await waitFor(async () =>
-      (await inspect(node)).some(
-        (item) => item.attributes["data-shape"] === "rounded",
-      ),
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: node })).some(
+          (item) => item.attributes["data-shape"] === "rounded",
+        ),
+    });
   });
 
   // aliases の行が指す YAML を保存すると、再作成したエイリアスで再描画する
   test("test_normal_when_aliases_yaml_saved", async () => {
     // 準備
-    await writeFixture(
-      "mdmark.config.yaml",
-      [
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: [
         "aliases:",
         "  - id: terms",
         "    paths: [glossary.yaml]",
@@ -476,7 +562,7 @@ suite("プレビューを再描画する", () => {
         "    records: terms",
         "",
       ].join("\n"),
-    );
+    });
     const glossary = (meaning: string) =>
       [
         "terms:",
@@ -486,42 +572,56 @@ suite("プレビューを再描画する", () => {
         `    description: ${meaning}`,
         "",
       ].join("\n");
-    await writeFixture("glossary.yaml", glossary("前の意味"));
-    await writeFixture("guide.md", "# 案内\n\nレンダリングの段落\n");
+    await writeFixture({
+      relative: "glossary.yaml",
+      content: glossary("前の意味"),
+    });
+    await writeFixture({
+      relative: "guide.md",
+      content: "# 案内\n\nレンダリングの段落\n",
+    });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
-    await writeFixture("glossary.yaml", glossary("書き換えた意味"));
+    await writeFixture({
+      relative: "glossary.yaml",
+      content: glossary("書き換えた意味"),
+    });
     // 検証
-    await waitFor(
-      () =>
+    await waitFor({
+      condition: () =>
         renders(record).at(-1)?.aliases?.[0]?.description === "書き換えた意味",
-      { message: "aliases の YAML の保存で再描画されない" },
-    );
+      options: { message: "aliases の YAML の保存で再描画されない" },
+    });
     assert.strictEqual(renders(record).length, before + 1);
-    await waitFor(async () =>
-      (await inspect('[role="tooltip"]')).some((tip) =>
-        tip.text.includes("書き換えた意味"),
-      ),
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: '[role="tooltip"]' })).some((tip) =>
+          tip.text.includes("書き換えた意味"),
+        ),
+    });
   });
 
   // 取り込んでいるファイルを保存すると、再読み込みした取り込む文書で再描画する
   test("test_normal_when_include_target_saved", async () => {
     // 準備
-    await writeFixture(
-      "docs/guide.md",
-      '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->\n',
-    );
-    await writeFixture("docs/共通/手順.md", "## 実行\n\n前の段落\n");
-    await writeFixture("docs/other.md", "# 別の文書\n");
+    await writeFixture({
+      relative: "docs/guide.md",
+      content:
+        '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->\n',
+    });
+    await writeFixture({
+      relative: "docs/共通/手順.md",
+      content: "## 実行\n\n前の段落\n",
+    });
+    await writeFixture({ relative: "docs/other.md", content: "# 別の文書\n" });
     await openMarkdown("docs/guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行: 取り込んでいないファイルを保存する
     const other = await vscode.workspace.openTextDocument(
@@ -544,18 +644,22 @@ suite("プレビューを再描画する", () => {
     await vscode.workspace.applyEdit(edit);
     await procedure.save();
     // 検証
-    await waitFor(() => renders(record).length === before + 1, {
-      message: "取り込み先の保存で再描画されない",
+    await waitFor({
+      condition: () => renders(record).length === before + 1,
+      options: {
+        message: "取り込み先の保存で再描画されない",
+      },
     });
     assert.strictEqual(
       renders(record).at(-1)?.includes?.["共通/手順.md"],
       "## 実行\n\n書き換えた段落\n",
     );
-    await waitFor(async () =>
-      (await inspect(".mdmark-include")).some((item) =>
-        item.text.includes("書き換えた段落"),
-      ),
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-include" })).some((item) =>
+          item.text.includes("書き換えた段落"),
+        ),
+    });
   });
 
   // 設定ファイルが無ければ設定なしで描き、通知を出さない
@@ -565,7 +669,10 @@ suite("プレビューを再描画する", () => {
     // 検証
     assert.deepStrictEqual(renders(record)[0]?.config, {});
     assert.ok(!record.sent.some((message) => message.type === "configError"));
-    assert.strictEqual((await inspect(".mdmark-config-band")).length, 0);
+    assert.strictEqual(
+      (await inspect({ selector: ".mdmark-config-band" })).length,
+      0,
+    );
   });
 
   // 背面の間は送信せず、ready を受けて最後の全文を送信し、再作成した Webview を背面に回す前の位置へ戻す
@@ -573,20 +680,20 @@ suite("プレビューを再描画する", () => {
     // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
     this.timeout(60000);
     // 準備: 左の列のエディタと右の列のプレビューで長い文書を開き、プレビューを見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
-    await writeFixture("long.md", longMarkdown());
+    await writeFixture({ relative: "long.md", content: longMarkdown() });
     const editor = await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
-    const savedTop = await scrollPreviewTo(record, WITHIN_HEADING_A);
+    const savedTop = await scrollPreviewTo({ record, line: WITHIN_HEADING_A });
     await assertWithinHeadingA(savedTop);
     // 右の列で別の Markdown を開き、プレビューのパネルをその後ろに回す
     await hidePanel(record);
     const before = renders(record).length;
     // 実行: 背面の間に、エディタのスクロールを動かさずに見出し B を 3 回書き換える
     for (const text of ["## 見出し B 1", "## 見出し B 2", "## 見出し B 3"]) {
-      await replaceLine(editor, HEADING_B_LINE, text);
+      await replaceLine({ editor, line: HEADING_B_LINE, text });
       await sleep(100);
     }
     await sleep(700);
@@ -596,23 +703,29 @@ suite("プレビューを再描画する", () => {
     // 表に戻す
     record.panel.reveal(record.panel.viewColumn);
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "戻した後に送信されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "戻した後に送信されない",
+      },
     });
     assert.ok(
       renders(record).at(-1)?.markdown.includes("## 見出し B 3\n"),
       "3 回目の全文を送信していない",
     );
-    await waitFor(async () => (await headingTop("見出し B 3")) !== undefined, {
-      message: "見出し B が 3 回目の文字にならない",
+    await waitFor({
+      condition: async () => (await headingTop("見出し B 3")) !== undefined,
+      options: {
+        message: "見出し B が 3 回目の文字にならない",
+      },
     });
-    await waitFor(
-      async () => {
+    await waitFor({
+      condition: async () => {
         const top = await headingTop("見出し A");
         return top !== undefined && Math.abs(top - savedTop) <= 1;
       },
-      { message: "見出し A が背面に回す前の位置に戻らない" },
-    );
+      options: { message: "見出し A が背面に回す前の位置に戻らない" },
+    });
     // 戻したスクロールでは revealLine を送信せず、エディタも動かない
     await sleep(700);
     const revealed = record.received
@@ -627,22 +740,32 @@ suite("プレビューを再描画する", () => {
     // 長い文書の差分の描画と、スクロールが止まるまでの待ちに時間がかかる
     this.timeout(60000);
     // 準備: 最初の段落だけを書き換えた長い文書の差分ビューから差分のプレビューを開き、見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
-    const dir = await createRepo("diff-repo-revealed", {
-      "guide.md": longMarkdown(),
+    const dir = await createRepo({
+      name: "diff-repo-revealed",
+      files: {
+        "guide.md": longMarkdown(),
+      },
     });
     const after = longMarkdown("書き換えた最初の段落です。");
-    await writeFixture(join("diff-repo-revealed", "guide.md"), after);
+    await writeFixture({
+      relative: join("diff-repo-revealed", "guide.md"),
+      content: after,
+    });
     const modified = vscode.Uri.file(join(dir, "guide.md"));
-    await openDiffView(await gitUri(modified, "HEAD"), modified);
+    await openDiffView({
+      original: await gitUri({ file: modified, ref: "HEAD" }),
+      modified,
+    });
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
-    await waitFor(
-      async () => (await inspect(".mdmark-diff-block")).length > 0,
-      { message: "差分のブロックが出ない" },
-    );
+    await waitForRendered({ record });
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-diff-block" })).length > 0,
+      options: { message: "差分のブロックが出ない" },
+    });
     await sleep(500);
-    const savedTop = await scrollPreviewTo(record, WITHIN_HEADING_A);
+    const savedTop = await scrollPreviewTo({ record, line: WITHIN_HEADING_A });
     await assertWithinHeadingA(savedTop);
     // 同じ列で別の Markdown を開き、差分のパネルをその後ろに回す
     await hidePanel(record);
@@ -650,20 +773,23 @@ suite("プレビューを再描画する", () => {
     // 実行
     record.panel.reveal(record.panel.viewColumn);
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "戻した後に送信されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "戻した後に送信されない",
+      },
     });
     assert.ok(
       renders(record).at(-1)?.previous !== undefined,
       "previous を持たない",
     );
-    await waitFor(
-      async () => {
+    await waitFor({
+      condition: async () => {
         const top = await headingTop("見出し A");
         return top !== undefined && Math.abs(top - savedTop) <= 1;
       },
-      { message: "見出し A が背面に回す前の位置に戻らない" },
-    );
+      options: { message: "見出し A が背面に回す前の位置に戻らない" },
+    });
   });
 
   // アクティブなエディタを別のフォルダの Markdown に替えると、その文書のフォルダを <base> にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
@@ -675,10 +801,13 @@ suite("プレビューを再描画する", () => {
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    await selectTab(b, start);
+    await selectTab({ editor: b, start });
     // 検証
-    await waitFor(() => renders(record).at(-1)?.uri === uriOf("docs/b.md"), {
-      message: "b.md の render が送信されない",
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("docs/b.md"),
+      options: {
+        message: "b.md の render が送信されない",
+      },
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, bMarkdown());
@@ -698,32 +827,45 @@ suite("プレビューを再描画する", () => {
       zoomIndex >= 0 && zoomIndex < renderIndex,
       `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
     );
-    await waitFor(async () => (await inspect("blockquote")).length > 0, {
-      message: "b.md の注意書きが引用で描かれない",
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "blockquote" })).length > 0,
+      options: {
+        message: "b.md の注意書きが引用で描かれない",
+      },
     });
-    assert.strictEqual((await inspect(".markdown-alert")).length, 0);
-    await waitFor(() => blockAtTop(start), {
-      message: blockAtTopMessage(
-        "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
-        start,
-      ),
-    });
-    await waitFor(
-      async () =>
-        (await inspect("img")).some((item) => (item.naturalWidth ?? 0) > 0),
-      { message: "images/b.png が docs/ を基準に読み込まれない" },
+    assert.strictEqual(
+      (await inspect({ selector: ".markdown-alert" })).length,
+      0,
     );
+    await waitFor({
+      condition: () => blockAtTop(start),
+      options: {
+        message: blockAtTopMessage({
+          label:
+            "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+          line: start,
+        }),
+      },
+    });
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "img" })).some(
+          (item) => (item.naturalWidth ?? 0) > 0,
+        ),
+      options: { message: "images/b.png が docs/ を基準に読み込まれない" },
+    });
   });
 
   // Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける
   test("test_normal_when_non_markdown_editor", async () => {
     // 準備
-    await writeFixture("a.md", "# A の文書\n\n段落\n");
-    await writeFixture("notes.txt", "メモ\n");
+    await writeFixture({ relative: "a.md", content: "# A の文書\n\n段落\n" });
+    await writeFixture({ relative: "notes.txt", content: "メモ\n" });
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
     await openMarkdown("notes.txt");
@@ -732,53 +874,76 @@ suite("プレビューを再描画する", () => {
     assert.strictEqual(renders(record).length, before);
     assert.strictEqual(record.panel.title, "プレビュー a.md");
     assert.ok(
-      (await inspect("h1")).some((item) => item.text.includes("A の文書")),
+      (await inspect({ selector: "h1" })).some((item) =>
+        item.text.includes("A の文書"),
+      ),
     );
   });
 
   // 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない
   test("test_normal_when_diff_modified_side", async () => {
     // 準備
-    const dir = await createRepo("diff-repo-follow", {
-      "guide.md": "# 案内\n\n最初の段落\n",
+    const dir = await createRepo({
+      name: "diff-repo-follow",
+      files: {
+        "guide.md": "# 案内\n\n最初の段落\n",
+      },
     });
     const after = "# 案内\n\n最初の段落\n\n追加した段落\n";
-    await writeFixture(join("diff-repo-follow", "guide.md"), after);
-    await writeFixture("a.md", "# A の文書\n");
+    await writeFixture({
+      relative: join("diff-repo-follow", "guide.md"),
+      content: after,
+    });
+    await writeFixture({ relative: "a.md", content: "# A の文書\n" });
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const modified = vscode.Uri.file(join(dir, "guide.md"));
     // 実行: 左の列にフォーカスを戻し、差分ビューを開く
     await openMarkdown("a.md");
-    await openDiffView(await gitUri(modified, "HEAD"), modified);
+    await openDiffView({
+      original: await gitUri({ file: modified, ref: "HEAD" }),
+      modified,
+    });
     // 検証
-    await waitFor(() => renders(record).at(-1)?.uri === modified.toString(), {
-      message: "変更後の側の render が送信されない",
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === modified.toString(),
+      options: {
+        message: "変更後の側の render が送信されない",
+      },
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, after);
     assert.strictEqual(render?.previous, undefined);
-    await waitFor(() => record.panel.title === "プレビュー guide.md", {
-      message: `タイトルが プレビュー guide.md にならない: ${record.panel.title}`,
+    await waitFor({
+      condition: () => record.panel.title === "プレビュー guide.md",
+      options: {
+        message: `タイトルが プレビュー guide.md にならない: ${record.panel.title}`,
+      },
     });
-    await waitFor(
-      async () =>
-        (await inspect("p")).some((item) => item.text.includes("追加した段落")),
-      { message: "変更後の全文を描かない" },
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: "p" })).some((item) =>
+          item.text.includes("追加した段落"),
+        ),
+      options: { message: "変更後の全文を描かない" },
+    });
+    assert.strictEqual(
+      (await inspect({ selector: ".mdmark-diff-block" })).length,
+      0,
     );
-    assert.strictEqual((await inspect(".mdmark-diff-block")).length, 0);
     assert.strictEqual(recordedPanels().length, 1);
     // 実行: 変更前の側へフォーカスを移す
     const before = renders(record).length;
     await vscode.commands.executeCommand(
       "workbench.action.compareEditor.focusSecondarySide",
     );
-    await waitFor(
-      () => vscode.window.activeTextEditor?.document.uri.scheme === "git",
-      { message: "変更前の側にフォーカスが移らない" },
-    );
+    await waitFor({
+      condition: () =>
+        vscode.window.activeTextEditor?.document.uri.scheme === "git",
+      options: { message: "変更前の側にフォーカスが移らない" },
+    });
     await sleep(700);
     // 検証
     assert.strictEqual(renders(record).length, before);
@@ -789,32 +954,42 @@ suite("プレビューを再描画する", () => {
     this.timeout(60000);
     // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
     const { b, bStart: start, record } = await openTwoFolders();
-    await record.postRaw({ type: "scrollToLine", line: sectionLine(3) });
-    await waitFor(() => headingNearTop("A セクション 3"), {
-      message: "プレビューが a.md の 3 番目のセクションまでスクロールしない",
+    await record.postRaw({ type: "scrollToLine", line: sectionLine({ n: 3 }) });
+    await waitFor({
+      condition: () => headingNearTop("A セクション 3"),
+      options: {
+        message: "プレビューが a.md の 3 番目のセクションまでスクロールしない",
+      },
     });
     // スクロールの通知で見えている先頭の行を保存し終えるまで待つ
     await sleep(500);
     await hidePanel(record);
     // 実行: 左の列で b.md のタブを選ぶ
     const before = renders(record).length;
-    await selectTab(b, start);
+    await selectTab({ editor: b, start });
     await sleep(700);
     // 検証: 背面の間は送信しない
     assert.strictEqual(renders(record).length, before);
     // 実行: プレビューのタブを表に戻す
     record.panel.reveal(record.panel.viewColumn);
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "表に戻した後に render が送信されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "表に戻した後に render が送信されない",
+      },
     });
     assert.strictEqual(renders(record).at(-1)?.markdown, bMarkdown());
     assert.strictEqual(record.panel.title, "プレビュー b.md");
-    await waitFor(() => blockAtTop(start), {
-      message: blockAtTopMessage(
-        "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
-        start,
-      ),
+    await waitFor({
+      condition: () => blockAtTop(start),
+      options: {
+        message: blockAtTopMessage({
+          label:
+            "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+          line: start,
+        }),
+      },
     });
   });
 
@@ -823,31 +998,41 @@ suite("プレビューを再描画する", () => {
     this.timeout(60000);
     // 準備
     const cMarkdown = sectionLines("C セクション").join("\n");
-    await writeFixture("a.md", sectionLines("A セクション").join("\n"));
-    await writeFixture("c.md", cMarkdown);
+    await writeFixture({
+      relative: "a.md",
+      content: sectionLines("A セクション").join("\n"),
+    });
+    await writeFixture({ relative: "c.md", content: cMarkdown });
     const c = await openMarkdown("c.md");
-    const start = await revealAtTop(c, sectionLine(5));
+    const start = await revealAtTop({ editor: c, line: sectionLine({ n: 5 }) });
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    await selectTab(c, start);
+    await selectTab({ editor: c, start });
     // 検証
-    await waitFor(() => renders(record).at(-1)?.uri === uriOf("c.md"), {
-      message: "c.md の render が送信されない",
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("c.md"),
+      options: {
+        message: "c.md の render が送信されない",
+      },
     });
     assert.strictEqual(renders(record).at(-1)?.markdown, cMarkdown);
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー c.md");
-    await waitFor(() => blockAtTop(start), {
-      message: blockAtTopMessage(
-        "c.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
-        start,
-      ),
+    await waitFor({
+      condition: () => blockAtTop(start),
+      options: {
+        message: blockAtTopMessage({
+          label:
+            "c.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+          line: start,
+        }),
+      },
     });
     assert.ok(
       !record.received
@@ -887,25 +1072,27 @@ suite("プレビューを再描画する", () => {
         "導入の段落",
         "",
       ].join("\n");
-    await writeFixture("a.md", doc("A"));
-    await writeFixture("b.md", doc("B"));
+    await writeFixture({ relative: "a.md", content: doc("A") });
+    await writeFixture({ relative: "b.md", content: doc("B") });
     const b = await openMarkdown("b.md");
     const a = await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const toggle = "h2 .mdmark-section-toggle";
     /** 導入のセクションのボタンの `aria-expanded` と、`lib` のグループが閉じているか（図を描き終えるまで待つ） */
     const states = async () => {
-      await waitFor(
-        async () => (await inspect('[data-group="lib"]')).length > 0,
-        { message: "map の図が描かれない" },
-      );
-      const [button] = await inspect(toggle);
+      await waitFor({
+        condition: async () =>
+          (await inspect({ selector: '[data-group="lib"]' })).length > 0,
+        options: { message: "map の図が描かれない" },
+      });
+      const [button] = await inspect({ selector: toggle });
       return {
         section: button?.attributes["aria-expanded"],
         libClosed:
-          (await inspect('.map-closed-group[data-group="lib"]')).length > 0,
+          (await inspect({ selector: '.map-closed-group[data-group="lib"]' }))
+            .length > 0,
       };
     };
     assert.deepStrictEqual(await states(), {
@@ -913,72 +1100,89 @@ suite("プレビューを再描画する", () => {
       libClosed: false,
     });
     // 実行: 導入のセクションを開き、lib のグループを閉じる
-    clickInPreview(record, toggle);
-    clickInPreview(record, '[data-group-toggle="lib"]');
-    await waitFor(
-      async () =>
+    clickInPreview({ record, selector: toggle });
+    clickInPreview({ record, selector: '[data-group-toggle="lib"]' });
+    await waitFor({
+      condition: async () =>
         JSON.stringify(await states()) ===
         JSON.stringify({ section: "true", libClosed: true }),
-      { message: "導入のセクションが開かないか、lib のグループが閉じない" },
-    );
+      options: {
+        message: "導入のセクションが開かないか、lib のグループが閉じない",
+      },
+    });
     // 実行・検証: b.md へ切り替えると、マーカーのとおりの状態で描く
     await vscode.window.showTextDocument(b.document, vscode.ViewColumn.One);
-    await waitFor(() => renders(record).at(-1)?.uri === uriOf("b.md"), {
-      message: "b.md の render が送信されない",
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("b.md"),
+      options: {
+        message: "b.md の render が送信されない",
+      },
     });
-    await waitFor(
-      async () =>
+    await waitFor({
+      condition: async () =>
         JSON.stringify(await states()) ===
         JSON.stringify({ section: "false", libClosed: false }),
-      { message: "b.md がマーカーのとおりの状態で描かれない" },
-    );
+      options: { message: "b.md がマーカーのとおりの状態で描かれない" },
+    });
     // 実行・検証: a.md へ戻すと、読者が変えた状態で描く
     await vscode.window.showTextDocument(a.document, vscode.ViewColumn.One);
-    await waitFor(() => renders(record).at(-1)?.uri === uriOf("a.md"), {
-      message: "a.md の render が送信されない",
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("a.md"),
+      options: {
+        message: "a.md の render が送信されない",
+      },
     });
-    await waitFor(
-      async () =>
+    await waitFor({
+      condition: async () =>
         JSON.stringify(await states()) ===
         JSON.stringify({ section: "true", libClosed: true }),
-      { message: "a.md が読者が変えた状態で描かれない" },
-    );
+      options: { message: "a.md が読者が変えた状態で描かれない" },
+    });
   });
 
   // 設定ファイルからの相対パスの libraries を Webview で読み込める URL にして指定する
   test("test_normal_when_relative_library", async () => {
     // 準備
-    await writeFixture("config/libs/my-lib.js", LIBRARY_SOURCE);
-    await writeFixture(
-      "config/mdmark.config.yaml",
-      "libraries:\n  my-lib: ./libs/my-lib.js\n",
-    );
-    await setSetting("configPath", "config/mdmark.config.yaml");
-    await writeFixture("docs/guide.md", "# 見出し\n\n<!-- my-lib -->\n");
+    await writeFixture({
+      relative: "config/libs/my-lib.js",
+      content: LIBRARY_SOURCE,
+    });
+    await writeFixture({
+      relative: "config/mdmark.config.yaml",
+      content: "libraries:\n  my-lib: ./libs/my-lib.js\n",
+    });
+    await setSetting({ key: "configPath", value: "config/mdmark.config.yaml" });
+    await writeFixture({
+      relative: "docs/guide.md",
+      content: "# 見出し\n\n<!-- my-lib -->\n",
+    });
     await openMarkdown("docs/guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const expected = record.panel.webview
       .asWebviewUri(
         vscode.Uri.file(join(workspaceDir(), "config", "libs", "my-lib.js")),
       )
       .toString();
-    const libraries = renders(record)[0]?.config.libraries as Record<
-      string,
-      string
-    >;
+    const libraries = unchecked<Record<string, string>>(
+      renders(record)[0]?.config.libraries,
+    );
     assert.strictEqual(libraries["my-lib"], expected);
-    await waitFor(
-      async () =>
-        (await inspect(".mdmark-embed[data-mdmark-drawn]")).length === 1,
-      {
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-embed[data-mdmark-drawn]" }))
+          .length === 1,
+      options: {
         message: "マーカーの場所が描かれない",
       },
+    });
+    assert.strictEqual(
+      (await inspect({ selector: ".mdmark-notice" })).length,
+      0,
     );
-    assert.strictEqual((await inspect(".mdmark-notice")).length, 0);
   });
 
   // 読み込めない YAML を保存すると、前の設定で描いたまま読み込めない行を通知する
@@ -987,14 +1191,21 @@ suite("プレビューを再描画する", () => {
     const { record } = await openGuide({
       config: "features:\n  callout: false\n",
     });
-    await waitFor(async () => (await inspect(".markdown-alert")).length === 0);
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".markdown-alert" })).length === 0,
+    });
     const before = renders(record).length;
     // 実行: 4 行目に閉じていない `[` を持つ設定ファイル
-    await writeFixture("mdmark.config.yaml", "a: 1\nb: 2\nc: 3\nfeatures: [");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "a: 1\nb: 2\nc: 3\nfeatures: [",
+    });
     // 検証
-    await waitFor(() =>
-      record.sent.some((message) => message.type === "configError"),
-    );
+    await waitFor({
+      condition: () =>
+        record.sent.some((message) => message.type === "configError"),
+    });
     const error = record.sent.find((message) => message.type === "configError");
     assert.strictEqual(error?.type === "configError" ? error.line : 0, 4);
     assert.strictEqual(
@@ -1003,17 +1214,21 @@ suite("プレビューを再描画する", () => {
     );
     await sleep(500);
     assert.strictEqual(renders(record).length, before);
-    await waitFor(
-      async () => (await inspect(".mdmark-config-band")).length === 1,
-      {
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-config-band" })).length === 1,
+      options: {
         message: "帯が出ない",
       },
-    );
-    const buttons = await inspect(
-      '.mdmark-config-band [data-action="openConfig"]',
-    );
+    });
+    const buttons = await inspect({
+      selector: '.mdmark-config-band [data-action="openConfig"]',
+    });
     assert.strictEqual(buttons.length, 1);
-    assert.strictEqual((await inspect(".markdown-alert")).length, 0);
+    assert.strictEqual(
+      (await inspect({ selector: ".markdown-alert" })).length,
+      0,
+    );
     assert.deepStrictEqual(await audit(), []);
   });
 
@@ -1023,30 +1238,36 @@ suite("プレビューを再描画する", () => {
     const { record } = await openGuide({
       config: "a: 1\nb: 2\nc: 3\nfeatures: [",
     });
-    await waitFor(
-      async () => (await inspect(".mdmark-config-band")).length === 1,
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-config-band" })).length === 1,
+    });
     const before = renders(record).length;
     // 実行
-    await writeFixture("mdmark.config.yaml", "features:\n  callout: false\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "features:\n  callout: false\n",
+    });
     // 検証
-    await waitFor(() => renders(record).length > before);
+    await waitFor({ condition: () => renders(record).length > before });
     assert.deepStrictEqual(renders(record).at(-1)?.config.features, {
       callout: false,
     });
-    await waitFor(() =>
-      record.sent.some((message) => message.type === "configOk"),
-    );
-    await waitFor(
-      async () => (await inspect(".mdmark-config-band")).length === 0,
-    );
+    await waitFor({
+      condition: () =>
+        record.sent.some((message) => message.type === "configOk"),
+    });
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-config-band" })).length === 0,
+    });
   });
 
   // 開いたまま設定ファイルにまだ CSP に無い origin の libraries を追加して保存すると、HTML をもう一度入れてそのモジュールを読み込む
   test("test_normal_when_library_origin_added", async () => {
     // 準備: 別の配信元
     const requested: string[] = [];
-    const library = createServer((request, response) => {
+    const library = createServer((...[request, response]) => {
       requested.push(request.url ?? "");
       response.writeHead(200, {
         "Content-Type": "text/javascript; charset=utf-8",
@@ -1058,32 +1279,42 @@ suite("プレビューを再描画する", () => {
       library.listen(0, "127.0.0.1", resolve),
     );
     try {
-      const origin = `http://127.0.0.1:${(library.address() as AddressInfo).port}`;
-      await writeFixture(
-        "guide.md",
-        '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',
-      );
-      await writeFixture("mdmark.config.yaml", "# 設定\n");
+      const origin = `http://127.0.0.1:${unchecked<AddressInfo>(library.address()).port}`;
+      await writeFixture({
+        relative: "guide.md",
+        content: '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',
+      });
+      await writeFixture({
+        relative: "mdmark.config.yaml",
+        content: "# 設定\n",
+      });
       await openMarkdown("guide.md");
       await vscode.commands.executeCommand("mdmark.openPreviewToSide");
       const record = lastPanel();
-      await waitForRendered(record);
+      await waitForRendered({ record });
       // 実行
-      await writeFixture(
-        "mdmark.config.yaml",
-        `libraries:\n  my-chart: ${origin}/my-chart.js\n`,
-      );
-      // 検証
-      await waitForRendered(record, 2);
-      assert.ok(record.panel.webview.html.includes(origin));
-      await waitFor(() => requested.includes("/my-chart.js"), {
-        message: "別の配信元がモジュールの要求を受けない",
+      await writeFixture({
+        relative: "mdmark.config.yaml",
+        content: `libraries:\n  my-chart: ${origin}/my-chart.js\n`,
       });
-      await waitFor(
-        async () =>
-          (await inspect(".mdmark-embed[data-mdmark-drawn]")).length === 1,
+      // 検証
+      await waitForRendered({ record, count: 2 });
+      assert.ok(record.panel.webview.html.includes(origin));
+      await waitFor({
+        condition: () => requested.includes("/my-chart.js"),
+        options: {
+          message: "別の配信元がモジュールの要求を受けない",
+        },
+      });
+      await waitFor({
+        condition: async () =>
+          (await inspect({ selector: ".mdmark-embed[data-mdmark-drawn]" }))
+            .length === 1,
+      });
+      assert.strictEqual(
+        (await inspect({ selector: ".mdmark-notice" })).length,
+        0,
       );
-      assert.strictEqual((await inspect(".mdmark-notice")).length, 0);
       assert.strictEqual(recordedPanels().length, 1);
     } finally {
       library.close();
@@ -1094,36 +1325,48 @@ suite("プレビューを再描画する", () => {
   test("test_normal_when_color_theme_changed", async () => {
     // 準備
     const config = "colorTheme: theme-paper\n";
-    await setSetting("preview.theme", "light");
+    await setSetting({ key: "preview.theme", value: "light" });
     const { record } = await openGuide({ config });
     /** Webview の文書に付いたテーマの属性 */
     const shownTheme = async () =>
-      (await inspect("[data-mdmark-color-theme]"))[0]?.attributes[
+      (await inspect({ selector: "[data-mdmark-color-theme]" }))[0]?.attributes[
         "data-mdmark-color-theme"
       ];
-    await waitFor(async () => (await shownTheme()) === "theme-paper");
+    await waitFor({
+      condition: async () => (await shownTheme()) === "theme-paper",
+    });
     // 実行・検証: theme-slate にする
     let before = renders(record).length;
-    await setSetting("colorTheme", "theme-slate");
-    await waitFor(() => renders(record).length > before, {
-      message: "再描画されない",
+    await setSetting({ key: "colorTheme", value: "theme-slate" });
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "再描画されない",
+      },
     });
     assert.strictEqual(
       renders(record).at(-1)?.config.colorTheme,
       "theme-slate",
     );
-    await waitFor(async () => (await shownTheme()) === "theme-slate");
+    await waitFor({
+      condition: async () => (await shownTheme()) === "theme-slate",
+    });
     // 実行・検証: 空に戻す
     before = renders(record).length;
-    await setSetting("colorTheme", "");
-    await waitFor(() => renders(record).length > before, {
-      message: "再描画されない",
+    await setSetting({ key: "colorTheme", value: "" });
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "再描画されない",
+      },
     });
     assert.strictEqual(
       renders(record).at(-1)?.config.colorTheme,
       "theme-paper",
     );
-    await waitFor(async () => (await shownTheme()) === "theme-paper");
+    await waitFor({
+      condition: async () => (await shownTheme()) === "theme-paper",
+    });
     // 設定ファイルは書き換わらない
     assert.strictEqual(await readFixture("mdmark.config.yaml"), config);
   });

@@ -9,7 +9,7 @@ functions:
     container: src/diagram/param.interact.ts
     kind: 関数
     scope: internal
-    summary: 'スライダーで値とグラフを再描画し、写すボタンで値の JSON をクリップボードに書き込む'
+    summary: スライダーで値とグラフを再描画し、写すボタンで値の JSON をクリップボードに書き込む
     description: |-
       スライダーの `input` で今の値とグラフの系列を再描画し、写すボタンで `paramJson` を `navigator.clipboard.writeText` で書き込み、結果を `role="status"` に出す。
       拒まれたら `pre` を出す。
@@ -17,23 +17,27 @@ functions:
       `data-param-index` を持つ部品はその順の定義を、持たない部品は `root` の中の並びの順の定義を使用する。
       `root` の中の比べる範囲の中身の部品には付けない（`ownsElement`）
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; definitions: MdmarkParamDefinition[]; options?: { onChange?: ({ key, value }: { key: string; value: number }) => void } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: definitions
+      - name: params.definitions
         type: MdmarkParamDefinition[]
         required: true
         description: '`render` と同じ解析で読み込めた `param` の定義。`div.mdmark-param` の並びと同じ順'
-      - name: options
-        type: '{ onChange?: (key: string, value: number) => void }'
+      - name: params.options
+        type: '{ onChange?: ({ key, value }: { key: string; value: number }) => void }'
         required: false
         description: 操作できる部品のカスタム要素だけが指定する。スライダーの `input` ごとに、グラフを描き直した後で `knob.key` と今の値で呼ぶ
     returns:
       type: () => void
       description: 付けた操作を削除する関数
     callees:
-      - 'MOD-472-181#functions[paramJson]'
+      - MOD-472-181#functions[paramJson]
       - MOD-928-6#functions[ownsElement]
     unit_tests:
       - name: test_attach_params

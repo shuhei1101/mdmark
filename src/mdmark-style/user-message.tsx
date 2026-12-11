@@ -106,7 +106,14 @@ const styledChars = (line: string): StyledChar[] => {
 };
 
 /** 用語の部品（下線・脚注の番号・カード） */
-const termNode = (options: {
+const termNode = ({
+  elements,
+  mark,
+  text,
+  parts,
+  theme,
+  width,
+}: {
   elements: Elements;
   mark: TermMark;
   text: string;
@@ -114,7 +121,6 @@ const termNode = (options: {
   theme: string | undefined;
   width: number | undefined;
 }): UiNode => {
-  const { elements, mark, text, parts, theme, width } = options;
   const { Box, Text } = elements;
   const cardWidth = Math.min(CARD_MAX_WIDTH, width ?? CARD_MAX_WIDTH);
   const card = h(
@@ -150,10 +156,13 @@ const termNode = (options: {
 };
 
 /** 装飾ごとの Text の属性 */
-const styleProps = (
-  char: StyledChar,
-  theme: string | undefined,
-): Record<string, unknown> => ({
+const styleProps = ({
+  char,
+  theme,
+}: {
+  char: StyledChar;
+  theme: string | undefined;
+}): Record<string, unknown> => ({
   ...(char.bold ? { bold: true } : {}),
   ...(char.code
     ? { color: styleColor({ name: "heading", theme }), mono: true }
@@ -176,12 +185,15 @@ const ACCENT_COLORS = {
 >;
 
 /** 行内の記法 1 つ（バッジ・文字の色・蛍光ペン・キー）の Text の並び */
-const inlineNodes = (options: {
+const inlineNodes = ({
+  elements,
+  segment,
+  theme,
+}: {
   elements: Elements;
   segment: InlineSegment;
   theme: string | undefined;
 }): UiNode[] => {
-  const { elements, segment, theme } = options;
   const { Text } = elements;
   const color = (name: StyleColorName) => styleColor({ name, theme });
   const accent =
@@ -217,7 +229,7 @@ const inlineNodes = (options: {
         ),
       ];
     case "kbd":
-      return (segment.keys ?? []).flatMap((name, index) => [
+      return (segment.keys ?? []).flatMap((...[name, index]) => [
         index === 0
           ? undefined
           : h(Text, { key: `${key}-join-${index}`, dimColor: true }, "+"),
@@ -233,7 +245,15 @@ const inlineNodes = (options: {
 };
 
 /** 記法の無い文字の区切りを、用語ごとの部品と装飾ごとの Text にする */
-const textRuns = (options: {
+const textRuns = ({
+  elements,
+  segment,
+  marks,
+  parts,
+  theme,
+  width,
+  base,
+}: {
   elements: Elements;
   segment: InlineSegment;
   marks: TermMark[];
@@ -242,7 +262,6 @@ const textRuns = (options: {
   width: number | undefined;
   base: Record<string, unknown>;
 }): UiNode[] => {
-  const { elements, segment, marks, parts, theme, width, base } = options;
   const { Text } = elements;
   const markOf = (at: number) =>
     marks.find((mark) => at >= mark.start && at < mark.end);
@@ -266,7 +285,7 @@ const textRuns = (options: {
   }
   return runs.map((run) =>
     run.mark === undefined
-      ? h(Text, { ...base, ...styleProps(run.char, theme) }, run.text)
+      ? h(Text, { ...base, ...styleProps({ char: run.char, theme }) }, run.text)
       : termNode({
           elements,
           mark: run.mark,
@@ -279,7 +298,15 @@ const textRuns = (options: {
 };
 
 /** 1 行の文字列を、用語ごとに keyed Box に分けた Text の並びにする。用語には下線・脚注の番号・カードを付け、`parts.inline` が真のときは行内の記法を描く */
-export const renderTermText = (options: {
+export const renderTermText = ({
+  elements,
+  line,
+  marks,
+  parts,
+  theme,
+  width,
+  base = {},
+}: {
   elements: Elements;
   line: string;
   marks: TermMark[];
@@ -289,7 +316,6 @@ export const renderTermText = (options: {
   /** 記法と用語の無い文字の Text に付ける属性（見出しの太字と色） */
   base?: Record<string, unknown>;
 }): UiNode => {
-  const { elements, line, marks, parts, theme, width, base = {} } = options;
   const segments: InlineSegment[] = parts.inline
     ? splitInlineMarks(line)
     : [{ kind: "text", text: line, start: 0 }];
@@ -302,29 +328,38 @@ export const renderTermText = (options: {
 };
 
 /** 脚注の一覧の行 */
-export const renderFootnotes = (options: {
+export const renderFootnotes = ({
+  marks,
+  elements,
+}: {
   elements: Elements;
   marks: TermMark[];
 }): UiNode[] =>
-  options.marks.map((mark) =>
+  marks.map((mark) =>
     h(
-      options.elements.Text,
+      elements.Text,
       { key: `footnote-${mark.footnote}`, dimColor: true },
       `[${mark.footnote}] ${mark.title}: ${mark.description}`,
     ),
   );
 
 /** 用語集を集めて本文と照合する。用語集を読み込めなければデバッグログに理由を記載して空を返却する */
-export async function termMarksOf(
-  $: RenderEngine,
-  options: { settings: StyleSettings; text: string },
-): Promise<TermMark[]> {
+export const termMarksOf = async ({
+  $,
+  options,
+}: {
+  $: RenderEngine;
+  options: { settings: StyleSettings; text: string };
+}): Promise<TermMark[]> => {
   const { settings, text } = options;
   if (!settings.parts.terms || settings.glossary === undefined) {
     return [];
   }
   try {
-    const glossary = await loadGlossary($, { configPath: settings.glossary });
+    const glossary = await loadGlossary({
+      $,
+      options: { configPath: settings.glossary },
+    });
     return matchTerms({ glossary, text });
   } catch (error) {
     if (!(error instanceof GlossaryError)) {
@@ -333,14 +368,18 @@ export async function termMarksOf(
     $.ui.log(error.message, { to: "debug" });
     return [];
   }
-}
+};
 
 /** `UserMessage` の `ui.render` で、描き換える条件を満たすときだけ、行頭の `❯` と用語のマーカー付きの本文を背景の帯の Box で描く */
-export async function renderUserMessage(
-  $: RenderEngine,
-  e: RenderEvent,
-  next: (e: RenderEvent) => Promise<UiNode>,
-): Promise<UiNode> {
+export const renderUserMessage = async ({
+  $,
+  e,
+  next,
+}: {
+  $: RenderEngine;
+  e: RenderEvent;
+  next: (e: RenderEvent) => Promise<UiNode>;
+}): Promise<UiNode> => {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);
@@ -361,7 +400,7 @@ export async function renderUserMessage(
     return next(e);
   }
   const text = e.props.text;
-  const marks = await termMarksOf($, { settings, text });
+  const marks = await termMarksOf({ $, options: { settings, text } });
   if (marks.length === 0) {
     return next(e);
   }
@@ -369,7 +408,7 @@ export async function renderUserMessage(
   const { Box, Text } = elements;
   const theme = (await $.settings.read({ key: "theme" })) as string | undefined;
   const width = e.viewport?.columns;
-  const lines = text.split("\n").map((line, index) =>
+  const lines = text.split("\n").map((...[line, index]) =>
     renderTermText({
       elements,
       line,
@@ -393,4 +432,4 @@ export async function renderUserMessage(
     ),
     ...(settings.parts.footnote ? renderFootnotes({ elements, marks }) : []),
   );
-}
+};

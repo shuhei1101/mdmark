@@ -49,7 +49,7 @@ classes:
           description: '-'
         process: |-
           1. 要素がページに無いか `definition` が `undefined` なら何もしない
-          2. `readDefinition("chart", JSON.stringify(definition))` が `ok: false` なら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`name` は `definition`、`reason` は `problems` の最初の文。`problems` は読み込めない箇所を文で持ち、パスを別に持たない）にして終える
+          2. `readDefinition({ directive: "chart", blocks: [JSON.stringify(definition)] })` が `ok: false` なら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`name` は `definition`、`reason` は `problems` の最初の文。`problems` は読み込めない箇所を文で持ち、パスを別に持たない）にして終える
           3. 前の図の枠の高さ（表示する枠の `style.height`）と拡大の倍率（`zoomControlOf(表示する枠)?.ratio()`）を記録し、`detach` を呼ぶ
           4. `chart` のマーカーの範囲の Markdown を `render` して要素の中の `div.mdmark` に入れ、`attachDiagrams` を付け、記録した高さを戻し、倍率は新しい表示する枠の `zoomControlOf(表示する枠)?.setRatio(記録した比)` で戻す
         unit_tests:
@@ -100,7 +100,7 @@ classes:
       - name: renderNow
         title: 描く
         kind: メソッド
-        summary: '`MdmarkGraphElement` の `renderNow` と同じ手順を `param` で行い、`attachParams(root, [definition], { onChange })` で `mdmark-param-change` を `bubbles`・`composed` の `CustomEvent` で送信する'
+        summary: '`MdmarkGraphElement` の `renderNow` と同じ手順を `param` で行い、`attachParams({ root, definitions: [definition], options: { onChange } })` で `mdmark-param-change` を `bubbles`・`composed` の `CustomEvent` で送信する'
         returns:
           type: void
           description: '-'

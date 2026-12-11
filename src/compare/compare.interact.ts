@@ -58,25 +58,35 @@ const readCompare = (element: HTMLElement): CompareSource => {
 };
 
 /** 中身の HTML を画面に配置する前の断片にし、`data-source-line` を文の中の行にして `id` に頭を付ける */
-const fragmentOf = (options: {
+const fragmentOf = ({
+  html,
+  line: lineOption,
+  prefix,
+}: {
   html: string;
   line: number;
   prefix: string;
 }): HTMLElement => {
   const holder = document.createElement("div");
-  holder.innerHTML = options.html;
+  holder.innerHTML = html;
   for (const element of holder.querySelectorAll<HTMLElement>(
     "[data-source-line]",
   )) {
     const line = Number(element.getAttribute("data-source-line"));
-    element.setAttribute("data-source-line", String(line - options.line));
+    element.setAttribute("data-source-line", String(line - lineOption));
   }
-  scopeIds({ root: holder, prefix: options.prefix });
+  scopeIds({ root: holder, prefix });
   return holder;
 };
 
 /** 2 つの文の組（文の中身の Markdown が無ければ空） */
-const rowsOf = (source: CompareSource, idPrefix: string): CompareRow[] => {
+const rowsOf = ({
+  source,
+  idPrefix,
+}: {
+  source: CompareSource;
+  idPrefix: string;
+}): CompareRow[] => {
   const [before, after] = source.sources ?? [];
   if (before === undefined || after === undefined) {
     return [];
@@ -122,7 +132,13 @@ const elementOf = (html: string): HTMLElement => {
 };
 
 /** 範囲の中の操作できる部品に、`root` の中の順を `data-param-index` で残す。描き直した部品も、`root` に指定した部品の定義を同じ順で参照する */
-const tagParams = (root: HTMLElement, element: HTMLElement): void => {
+const tagParams = ({
+  root,
+  element,
+}: {
+  root: HTMLElement;
+  element: HTMLElement;
+}): void => {
   const params = [...root.querySelectorAll<HTMLElement>(".mdmark-param")];
   for (const param of element.querySelectorAll<HTMLElement>(".mdmark-param")) {
     param.dataset.paramIndex ??= String(params.indexOf(param));
@@ -130,19 +146,22 @@ const tagParams = (root: HTMLElement, element: HTMLElement): void => {
 };
 
 /** 描き直した範囲の中身に操作を付け、削除する関数を返却する。タブの見せ方は範囲のタブの組だけに切り替えを付けてタブの並びをバーの左へ移し、中身へは文ごとに操作を付ける */
-const attachShown = (options: {
+const attachShown = ({
+  element,
+  next,
+  attach,
+}: {
   element: HTMLElement;
   next: CompareMode;
   attach: AttachContent;
 }): (() => void) => {
-  const { element, next, attach } = options;
   const detachers: Array<() => void> = [];
   const body = element.querySelector<HTMLElement>(
     ":scope > .mdmark-compare-body",
   );
   const tabs = body?.querySelector<HTMLElement>(":scope > .mdmark-tabs");
   if (next === "tabs" && tabs) {
-    detachers.push(attachTabGroup(tabs));
+    detachers.push(attachTabGroup({ tabs }));
     const tablist =
       tabs.querySelector(":scope > .mdmark-tablist-wrap") ??
       tabs.querySelector(":scope > .mdmark-tablist");
@@ -168,18 +187,21 @@ const attachShown = (options: {
 let compareCount = 0;
 
 /** 範囲 1 つに操作を付け、`render` の構造に戻す関数を返却する */
-const attachOne = (options: {
+const attachOne = ({
+  root,
+  attach,
+  element: elementOption,
+}: {
   root: HTMLElement;
   element: HTMLElement;
   attach: AttachContent;
 }): (() => void) => {
-  const { root, attach } = options;
-  tagParams(root, options.element);
-  const source = readCompare(options.element);
+  tagParams({ root, element: elementOption });
+  const source = readCompare(elementOption);
   compareCount += 1;
   const idPrefix = `mdmark-compare-${compareCount}`;
-  const rows = rowsOf(source, idPrefix);
-  let element = options.element;
+  const rows = rowsOf({ source, idPrefix });
+  let element = elementOption;
   let chosen = source.mode;
   let printing = false;
   let shown: CompareMode | undefined;
@@ -297,10 +319,13 @@ const attachOne = (options: {
 };
 
 /** 各 `mdmark-compare` を見せ方のボタンを持つ状態で描き直し、見せ方の切り替え・狭い幅での切り替え（`data-narrow`）・印刷の前後の切り替えを付ける。監視と受け取りを削除し、範囲を `render` の構造に戻す関数を返却する */
-export const attachCompare = (
-  root: HTMLElement,
-  options: { attach: AttachContent },
-): (() => void) => {
+export const attachCompare = ({
+  root,
+  options,
+}: {
+  root: HTMLElement;
+  options: { attach: AttachContent };
+}): (() => void) => {
   const detachers = [...root.querySelectorAll<HTMLElement>(".mdmark-compare")]
     .filter(
       (element) => element.parentElement?.closest(".mdmark-compare") === null,

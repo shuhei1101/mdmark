@@ -1,13 +1,14 @@
 import { afterEach, expect, test } from "vitest";
+import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 表の中の長い行内のコードに折り返す位置を入れる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadCodeWrap = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/table/table-code-wrap.interact.ts")
-    >("../../../../src/table/table-code-wrap.interact.ts"),
+    import.meta.glob<typeof TableCodeWrapInteractModule>(
+      "../../../../src/table/table-code-wrap.interact.ts",
+    ),
   );
 
 afterEach(() => {
@@ -16,9 +17,10 @@ afterEach(() => {
 
 /** 記号を持たない半角の英数字を、指定の文字数だけ並べる */
 const alnum = (count: number): string =>
-  Array.from({ length: count }, (_, i) => "abcdefghij0123456789"[i % 20]).join(
-    "",
-  );
+  Array.from(
+    { length: count },
+    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+  ).join("");
 
 /** `/` で区切った 120 文字のパス（`/` と `/` の間は 8〜12 文字） */
 const PATH = [8, 12, 10, 9, 11, 8, 12, 10, 9, 11, 9, 11]
@@ -51,7 +53,7 @@ test("test_wrap_table_codes", async () => {
   expect(longCode?.classList.contains("mdmark-code-wrap")).toBe(true);
   const children = [...(longCode?.children ?? [])];
   expect(children.length).toBeGreaterThan(1);
-  children.forEach((child, i) => {
+  children.forEach((...[child, i]) => {
     expect(
       i % 2 === 0
         ? child.matches("span.mdmark-code-wrap-part")

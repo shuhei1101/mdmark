@@ -1,11 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CodeFoldInteractModule from "../../../../src/code-block/code-fold.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** コードの行の畳みの操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadCodeFolds = (): Promise<
-  typeof import("../../../../src/code-block/code-fold.interact.ts")
-> =>
+const loadCodeFolds = (): Promise<typeof CodeFoldInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-fold.interact.ts",
@@ -45,12 +44,12 @@ const FOLDED_YAML = [
 ].join("\n");
 
 /** 描いたコードブロックの行の要素を、上から返却する */
-function codeLines(root: HTMLElement): HTMLElement[] {
+const codeLines = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")];
-}
+};
 
 /** 行の開閉のボタンを返却する（無ければ例外） */
-function foldToggle(line: HTMLElement | undefined): HTMLButtonElement {
+const foldToggle = (line: HTMLElement | undefined): HTMLButtonElement => {
   const button = line?.querySelector<HTMLButtonElement>(
     "button.mdmark-code-fold",
   );
@@ -58,15 +57,15 @@ function foldToggle(line: HTMLElement | undefined): HTMLButtonElement {
     throw new Error("開閉のボタンが無い");
   }
   return button;
-}
+};
 
 /** 行のうち `hidden` を持つ行の番号（1 から）を返却する */
-function hiddenLineNumbers(lines: HTMLElement[]): number[] {
-  return lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
-}
+const hiddenLineNumbers = (lines: HTMLElement[]): number[] => {
+  return lines.flatMap((...[line, index]) => (line.hidden ? [index + 1] : []));
+};
 
 /** Shift を押しながら要素を押す */
-function shiftClick(element: HTMLElement): void {
+const shiftClick = (element: HTMLElement): void => {
   element.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -74,7 +73,7 @@ function shiftClick(element: HTMLElement): void {
       shiftKey: true,
     }),
   );
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -89,7 +88,7 @@ test("test_attach_code_folds", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   // 検証: 1・2 行目にだけ開いた状態のボタンを配置する
   expect(foldToggle(lines[0]).getAttribute("aria-expanded")).toBe("true");
@@ -122,7 +121,7 @@ test("test_attach_code_folds_when_shift", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   // 実行・検証: 1 回目で 1・2 行目をまとめて畳む
   shiftClick(foldToggle(lines[0]));
@@ -142,7 +141,7 @@ test("test_attach_code_folds_when_initial", async () => {
   const { root } = createRoot(FOLDED_YAML);
   const lines = codeLines(root);
   // 実行
-  const detach = attachCodeFolds(root);
+  const detach = attachCodeFolds({ root });
   // 検証: 2・6 行目を畳み、後ろの行を隠す
   expect(foldToggle(lines[1]).getAttribute("aria-expanded")).toBe("false");
   expect(foldToggle(lines[5]).getAttribute("aria-expanded")).toBe("false");
@@ -159,10 +158,10 @@ test("test_attach_code_folds_when_hovered", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   const activeLines = (): number[] =>
-    lines.flatMap((line, index) =>
+    lines.flatMap((...[line, index]) =>
       line.hasAttribute("data-guide-active") ? [index + 1] : [],
     );
   // 実行・検証: 3 行目に乗せると 3 行目だけが範囲になる
@@ -174,11 +173,15 @@ test("test_attach_code_folds_when_hovered", async () => {
 });
 
 /** 要素の上の指定した位置へ `pointermove` を送る */
-const movePointer = (
-  target: Element,
-  clientX: number,
-  clientY: number,
-): void => {
+const movePointer = ({
+  target,
+  clientX,
+  clientY,
+}: {
+  target: Element;
+  clientX: number;
+  clientY: number;
+}): void => {
   target.dispatchEvent(
     new PointerEvent("pointermove", { bubbles: true, clientX, clientY }),
   );
@@ -189,7 +192,7 @@ test("test_attach_code_folds_when_fold_column_hovered", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  const detach = attachCodeFolds(root);
+  const detach = attachCodeFolds({ root });
   const lines = codeLines(root);
   const pre = root.querySelector("pre");
   const firstToggle = foldToggle(lines[0]);
@@ -203,19 +206,19 @@ test("test_attach_code_folds_when_fold_column_hovered", async () => {
   const lineY = lineBox.top + lineBox.height / 2;
   const textX = lineBox.right - 4;
   // 実行・検証: 4 行目の高さでボタンの列に乗せると付く
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(true);
   // 実行・検証: 4 行目の文字の上へ動かすと外れる
-  movePointer(fourth, textX, lineY);
+  movePointer({ target: fourth, clientX: textX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
   // 実行・検証: もう一度列に乗せて付けた後、pointerleave で外れる
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(true);
   pre.dispatchEvent(new PointerEvent("pointerleave"));
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
   // 実行・検証: 削除した後は列に乗せても付かない
   detach();
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
 });
 
@@ -226,15 +229,15 @@ test("test_set_code_fold_open", async () => {
   const { root } = createRoot(
     ['<!-- code: {"fold": [2]} -->', "", NESTED_YAML].join("\n"),
   );
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   const toggle = foldToggle(lines[1]);
   // 実行・検証: 開くと後ろの行を出し ⋯ を削除する
-  setCodeFoldOpen(toggle, true);
+  setCodeFoldOpen({ toggle, open: true });
   expect(lines[2]?.hidden).toBe(false);
   expect(lines[1]?.querySelector("button.mdmark-code-fold-more")).toBeNull();
   // 実行・検証: 畳むと hidden と ⋯ が戻る
-  setCodeFoldOpen(toggle, false);
+  setCodeFoldOpen({ toggle, open: false });
   expect(lines[2]?.hidden).toBe(true);
   expect(
     lines[1]?.querySelector("button.mdmark-code-fold-more"),
@@ -247,20 +250,20 @@ test("test_attach_code_folds_when_states", async () => {
   const { attachCodeFolds, setCodeFoldOpen } = await loadCodeFolds();
   const states: PartStates = new Map();
   const first = createRoot(FOLDED_YAML).root;
-  const detachFirst = attachCodeFolds(first, states);
+  const detachFirst = attachCodeFolds({ root: first, states });
   foldToggle(codeLines(first)[1]).click();
   detachFirst();
   first.remove();
   const { root } = createRoot(FOLDED_YAML);
   const lines = codeLines(root);
   // 実行
-  detachers.push(attachCodeFolds(root, states));
+  detachers.push(attachCodeFolds({ root, states }));
   // 検証: 2 行目は開いたまま、6 行目はマーカーのとおり畳んだまま
   expect(foldToggle(lines[1]).getAttribute("aria-expanded")).toBe("true");
   expect(foldToggle(lines[5]).getAttribute("aria-expanded")).toBe("false");
   expect(hiddenLineNumbers(lines)).toEqual([7]);
   // 実行・検証: setCodeFoldOpen で開閉した行は記録しない
   const recorded = new Map(states);
-  setCodeFoldOpen(foldToggle(lines[5]), true);
+  setCodeFoldOpen({ toggle: foldToggle(lines[5]), open: true });
   expect(states).toEqual(recorded);
 });

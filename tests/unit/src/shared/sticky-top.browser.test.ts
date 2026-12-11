@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from "vitest";
+import type * as StickyTopModule from "../../../../src/shared/sticky-top.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 留める位置の換算を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadStickyTop = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/shared/sticky-top.ts")>(
+    import.meta.glob<typeof StickyTopModule>(
       "../../../../src/shared/sticky-top.ts",
     ),
   );
@@ -12,7 +13,7 @@ const loadStickyTop = () =>
 const elements: HTMLElement[] = [];
 
 /** `--mdmark-sticky-top` を適用した要素をページに配置する */
-function createElement(stickyTop?: string): HTMLElement {
+const createElement = (stickyTop?: string): HTMLElement => {
   const el = document.createElement("div");
   if (stickyTop !== undefined) {
     el.style.setProperty("--mdmark-sticky-top", stickyTop);
@@ -20,7 +21,7 @@ function createElement(stickyTop?: string): HTMLElement {
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 afterEach(() => {
   for (const el of elements.splice(0)) {

@@ -22,7 +22,10 @@ test.each(FRAMED_STORIES)(
   "test_frame_width_fits_small_screen %s",
   async (id) => {
     // 準備・実行
-    const page = await holder.openStory(id, { width: 390, height: 844 });
+    const page = await holder.openStory({
+      id,
+      viewport: { width: 390, height: 844 },
+    });
     // 検証
     await expect(pageOverflows(page)).resolves.toBe(false);
   },

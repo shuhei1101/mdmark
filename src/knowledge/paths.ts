@@ -5,39 +5,42 @@ export const MARK_MARKDOWN_SUFFIX = ".mark.md";
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
 
 /** `.` と空の要素を除き、`/` で区切ったパスにそろえる（`./a//b.md` → `a/b.md`） */
-export function normalizePath(path: string): string {
+export const normalizePath = (path: string): string => {
   return path
     .split("/")
     .filter((segment) => segment !== "" && segment !== ".")
     .join("/");
-}
+};
 
 /** パスのファイル名から最後の拡張子を除いたもの（`使い方/guide.md` → `guide`） */
-export function fileTitle(path: string): string {
+export const fileTitle = (path: string): string => {
   const name = normalizePath(path).split("/").at(-1) ?? "";
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(0, dot) : name;
-}
+};
 
 /** パスのフォルダの要素（ファイル名を除く） */
-function directoryOf(path: string): string[] {
+const directoryOf = (path: string): string[] => {
   return normalizePath(path).split("/").filter(Boolean).slice(0, -1);
-}
+};
 
 /** パーセントエンコードを戻す。戻せないときは、そのまま比べる */
-function decodeOrKeep(target: string): string {
+const decodeOrKeep = (target: string): string => {
   try {
     return decodeURI(target);
   } catch {
     return target;
   }
-}
+};
 
 /** 文書の `path` を基準に、本文のリンクの `href` を索引のファイルからのパスにする。参照にしないリンクは `undefined` */
-export function resolveLink(
-  fromPath: string,
-  href: string,
-): string | undefined {
+export const resolveLink = ({
+  fromPath,
+  href,
+}: {
+  fromPath: string;
+  href: string;
+}): string | undefined => {
   if (href.startsWith("/") || SCHEME_PATTERN.test(href)) {
     return undefined;
   }
@@ -60,13 +63,16 @@ export function resolveLink(
     }
   }
   return segments.join("/");
-}
+};
 
 /** 描く文書の `path` から参照先の `path` を指す相対パスを作る。描く文書の `path` が無ければ参照先のまま */
-export function relativeHref(
-  fromPath: string | undefined,
-  toPath: string,
-): string {
+export const relativeHref = ({
+  fromPath,
+  toPath,
+}: {
+  fromPath: string | undefined;
+  toPath: string;
+}): string => {
   if (fromPath === undefined) {
     return toPath;
   }
@@ -82,9 +88,9 @@ export function relativeHref(
   }
   const ups = Array.from({ length: from.length - common }, () => "..");
   return [...ups, ...to.slice(common)].join("/");
-}
+};
 
 /** パスが mdmark の記法で記載する文書（`MARK_MARKDOWN_SUFFIX` で終わる）か */
-export function isMarkMarkdown(path: string): boolean {
+export const isMarkMarkdown = (path: string): boolean => {
   return path.endsWith(MARK_MARKDOWN_SUFFIX);
-}
+};

@@ -11,9 +11,9 @@ afterAll(holder.close);
 // タイトルと行番号を出し、2 行目だけを強調の地と左の線で分ける（TitleAndLineNumbers）
 test("test_title_and_line_numbers", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-codeblock--title-and-line-numbers",
-  );
+  const page = await holder.openStory({
+    id: "parts-codeblock--title-and-line-numbers",
+  });
   // 検証
   await expect(page.locator(".mdmark-code-title").innerText()).resolves.toBe(
     "ts\napp.ts",
@@ -50,7 +50,7 @@ test("test_title_and_line_numbers", async () => {
 // 追加した行・削除した行・強調を色と行頭のマーカーで分け、マーカーの無い行も文字の頭の位置を合わせる（LineMarks）
 test("test_line_marks", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--line-marks");
+  const page = await holder.openStory({ id: "parts-codeblock--line-marks" });
   // 検証
   const marks = await page
     .locator(".mdmark-code-line")
@@ -80,7 +80,7 @@ test("test_line_marks", async () => {
 // タイトルだけなら行に分けず、今の pre のままタイトルの帯の下に配置する（TitleOnly）
 test("test_title_only", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--title-only");
+  const page = await holder.openStory({ id: "parts-codeblock--title-only" });
   // 検証
   await expect(page.locator(".mdmark-code-title").innerText()).resolves.toBe(
     "yaml\nmdmark.config.yaml",
@@ -97,7 +97,7 @@ test("test_title_only", async () => {
 // 2 桁の行番号を統一し、空の行も 1 行の高さを取り、9〜10 行目を強調する（TwoDigits）
 test("test_two_digits", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--two-digits");
+  const page = await holder.openStory({ id: "parts-codeblock--two-digits" });
   // 検証
   const lines = page.locator(".mdmark-code-line");
   await expect(lines.count()).resolves.toBe(13);
@@ -115,7 +115,7 @@ test("test_two_digits", async () => {
     })),
   );
   expect(
-    layout.flatMap((item, index) =>
+    layout.flatMap((...[item, index]) =>
       item.kind === "highlight" ? [index + 1] : [],
     ),
   ).toEqual([9, 10]);
@@ -130,7 +130,7 @@ test("test_two_digits", async () => {
 // lineStart が 10 の行番号を 10〜12 にし、11〜12 行目を強調して、桁の数の幅を 2 桁で取る（LineStart）
 test("test_line_start", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--line-start");
+  const page = await holder.openStory({ id: "parts-codeblock--line-start" });
   // 検証
   const lines = page.locator(".mdmark-code-line");
   const layout = await lines.evaluateAll((elements) =>
@@ -151,7 +151,9 @@ test("test_line_start", async () => {
 // 幅を超えるタイトルは帯の中で折り返し、行はブロックの中で横にスクロールして行の地を右端まで敷く（LongLineAndTitle）
 test("test_long_line_and_title", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--long-line-and-title");
+  const page = await holder.openStory({
+    id: "parts-codeblock--long-line-and-title",
+  });
   // 検証
   const title = await page
     .locator(".mdmark-code-title")
@@ -182,18 +184,24 @@ test("test_long_line_and_title", async () => {
 });
 
 /** ボタンの中の `svg` の中身が、アイコンの HTML の中身と同じか */
-function hasIcon(button: Locator, icon: Parameters<typeof iconSvg>[0]) {
-  return button.locator("svg").evaluate((svg, expected) => {
+const hasIcon = ({
+  button,
+  icon,
+}: {
+  button: Locator;
+  icon: Parameters<typeof iconSvg>[0];
+}) => {
+  return button.locator("svg").evaluate((...[svg, expected]) => {
     const template = document.createElement("template");
     template.innerHTML = expected;
     return (
       svg.innerHTML === (template.content.querySelector("svg")?.innerHTML ?? "")
     );
   }, iconSvg(icon));
-}
+};
 
 /** 帯の左端の言語のラベルと右端のコピーのボタンの、帯の中での位置を返却する */
-function barLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const barLayout = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   return page.locator(".mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const lang = bar
@@ -209,12 +217,14 @@ function barLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
       height: rect.height,
     };
   });
-}
+};
 
 // 言語のラベルを帯の左端の上端のタブに、コピーのボタンを右端に配置し、帯を本文と同じ地にして間に線を引かない（LanguageLabel）
 test("test_language_label", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--language-label");
+  const page = await holder.openStory({
+    id: "parts-codeblock--language-label",
+  });
   // 検証
   await expect(
     page.locator(".mdmark-code-lang-name").innerText(),
@@ -261,7 +271,7 @@ test("test_language_label", async () => {
 // `言語:ファイル名` のコードブロックは、帯の左端に言語と、縦線で区切ったファイル名を出す（FileName）
 test("test_file_name", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--file-name");
+  const page = await holder.openStory({ id: "parts-codeblock--file-name" });
   // 検証
   await expect(
     page.locator(".mdmark-code-lang-name").innerText(),
@@ -285,7 +295,9 @@ test("test_file_name", async () => {
 // 帯の幅を超えるファイル名とタイトルは帯の中で折り返し、コピーのボタンは右端に残る（LongFileName）
 test("test_long_file_name", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--long-file-name");
+  const page = await holder.openStory({
+    id: "parts-codeblock--long-file-name",
+  });
   // 検証
   const bar = await page.locator(".mdmark-code-bar").evaluate((element) => {
     const rect = element.getBoundingClientRect();
@@ -323,7 +335,7 @@ test("test_long_file_name", async () => {
 // 言語の無いコードブロックは、言語のラベルを出さず、帯はコピーのボタンだけを持つ（NoLanguage）
 test("test_no_language", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--no-language");
+  const page = await holder.openStory({ id: "parts-codeblock--no-language" });
   // 検証
   await expect(page.locator(".mdmark-code-lang").count()).resolves.toBe(0);
   await expect(page.locator(".mdmark-code-copy").count()).resolves.toBe(1);
@@ -338,7 +350,7 @@ test("test_no_language", async () => {
 // コードをコピーしたとき、ボタンを「コピーしました」と check のアイコンにする（Copied）
 test("test_copied", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--copied");
+  const page = await holder.openStory({ id: "parts-codeblock--copied" });
   // 検証
   const button = page.locator(".mdmark-code-copy");
   await expect(button.getAttribute("data-state")).resolves.toBe("copied");
@@ -346,7 +358,7 @@ test("test_copied", async () => {
   await expect(button.getAttribute("aria-label")).resolves.toBe(
     "コピーしました",
   );
-  await expect(hasIcon(button, "check")).resolves.toBe(true);
+  await expect(hasIcon({ button, icon: "check" })).resolves.toBe(true);
   await expect(page.locator(".mdmark-code-status").innerText()).resolves.toBe(
     "コードをコピーしました",
   );
@@ -355,7 +367,7 @@ test("test_copied", async () => {
 // コードをコピーできなかったとき、ボタンを「コピーできませんでした」と circle-alert のアイコンにする（CopyFailed）
 test("test_copy_failed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--copy-failed");
+  const page = await holder.openStory({ id: "parts-codeblock--copy-failed" });
   // 検証
   const button = page.locator(".mdmark-code-copy");
   await expect(button.getAttribute("data-state")).resolves.toBe("failed");
@@ -363,7 +375,7 @@ test("test_copy_failed", async () => {
   await expect(button.getAttribute("aria-label")).resolves.toBe(
     "コピーできませんでした",
   );
-  await expect(hasIcon(button, "circle-alert")).resolves.toBe(true);
+  await expect(hasIcon({ button, icon: "circle-alert" })).resolves.toBe(true);
   await expect(page.locator(".mdmark-code-status").innerText()).resolves.toBe(
     "コードをコピーできませんでした",
   );
@@ -371,20 +383,20 @@ test("test_copy_failed", async () => {
 });
 
 /** コードの行の不透明度を、上から並べて返却する */
-function lineOpacities(lines: Locator): Promise<number[]> {
+const lineOpacities = (lines: Locator): Promise<number[]> => {
   return lines.evaluateAll((elements) =>
     elements.map((element) => Number(getComputedStyle(element).opacity)),
   );
-}
+};
 
 // focus の 3〜4 行目のほかを薄くし、ポインターを乗せると全ての行を戻す（Focus）
 test("test_focus", async () => {
   // 準備
-  const page = await holder.openStory("parts-codeblock--focus");
+  const page = await holder.openStory({ id: "parts-codeblock--focus" });
   const lines = page.locator(".mdmark-code-line");
   // 検証: focus の行だけが薄くない
   const opacities = await lineOpacities(lines);
-  opacities.forEach((opacity, index) => {
+  opacities.forEach((...[opacity, index]) => {
     if (index === 2 || index === 3) {
       expect(opacity).toBe(1);
     } else {
@@ -400,7 +412,7 @@ test("test_focus", async () => {
 // warning の 2 行目と error の 5 行目を、地と左の線の色と行頭の `!`・`×` で分ける（ErrorWarning）
 test("test_error_warning", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--error-warning");
+  const page = await holder.openStory({ id: "parts-codeblock--error-warning" });
   // 検証
   const styles = await page
     .locator(".mdmark-code-line")
@@ -423,7 +435,7 @@ test("test_error_warning", async () => {
 // 全て開いた畳める行は、インデントの縦線を描き、ポインターを乗せた行だけに開閉のボタンを出す（Foldable）
 test("test_foldable", async () => {
   // 準備
-  const page = await holder.openStory("parts-codeblock--foldable");
+  const page = await holder.openStory({ id: "parts-codeblock--foldable" });
   const lines = page.locator(".mdmark-code-line");
   const toggles = page.locator(".mdmark-code-fold");
   // 検証: 畳める 4 行に開いた状態のボタンがあり、隠れた行が無い
@@ -462,7 +474,9 @@ test("test_foldable", async () => {
 // ポインターが開閉のボタンの列に乗っているときは、畳める全ての行の開閉のボタンを出す（FoldColumnHovered）
 test("test_fold_column_hovered", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--fold-column-hovered");
+  const page = await holder.openStory({
+    id: "parts-codeblock--fold-column-hovered",
+  });
   // 検証
   await expect(
     page.locator("#storybook-root pre").getAttribute("data-fold-hover"),
@@ -479,7 +493,7 @@ test("test_fold_column_hovered", async () => {
 // `fold=3` の 3 行目は、開閉のボタンを常に出して `⋯` を配置し、閉じ括弧の 8 行目を残す（Folded）
 test("test_folded", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--folded");
+  const page = await holder.openStory({ id: "parts-codeblock--folded" });
   // 検証
   const hidden = await page
     .locator(".mdmark-code-line")
@@ -517,7 +531,7 @@ test("test_folded", async () => {
 // Shift で畳んでから 1 行目だけを開いた状態は、内側の 3・4・9 行目を畳んだまま出す（FoldNested）
 test("test_fold_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--fold-nested");
+  const page = await holder.openStory({ id: "parts-codeblock--fold-nested" });
   // 検証
   const states = await page
     .locator(".mdmark-code-line")
@@ -554,7 +568,9 @@ test("test_fold_nested", async () => {
 // 行番号の無いコードブロックでは、開閉のボタンを行の頭の余白に配置し、文字に重ねない（FoldNoLineNumbers）
 test("test_fold_no_line_numbers", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--fold-no-line-numbers");
+  const page = await holder.openStory({
+    id: "parts-codeblock--fold-no-line-numbers",
+  });
   // 検証
   const boxes = await page
     .locator(".mdmark-code-line[data-folded]")
@@ -576,9 +592,12 @@ test("test_fold_no_line_numbers", async () => {
 // wrap の長い行を枠の幅で折り返し、行番号を折り返した行の 1 行目にだけ出し、横スクロールを出さない（Wrap）
 test("test_wrap", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--wrap", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-codeblock--wrap",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const result = await page.locator("#storybook-root pre").evaluate((pre) => {
@@ -597,7 +616,7 @@ test("test_wrap", async () => {
 });
 
 /** Raw のボタン・描いた結果・pre の表示と、ボタンの位置と色 */
-function previewState(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const previewState = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   return page.evaluate(() => {
     const pick = (selector: string) =>
       document.querySelector(selector) as HTMLElement;
@@ -619,12 +638,14 @@ function previewState(page: Awaited<ReturnType<typeof holder.openStory>>) {
       heading: preview.querySelector("h1")?.textContent,
     };
   });
-}
+};
 
 // 言語 markdown のコードブロックで、コピーのボタンの左に Raw のボタンを置き、描いた結果を出して pre を隠す（MarkdownPreview）
 test("test_markdown_preview", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--markdown-preview");
+  const page = await holder.openStory({
+    id: "parts-codeblock--markdown-preview",
+  });
   // 検証
   const state = await previewState(page);
   expect(state).toMatchObject({
@@ -637,7 +658,7 @@ test("test_markdown_preview", async () => {
   });
   expect(state.heading).toContain("在庫の点検");
   await expect(
-    hasIcon(page.locator(".mdmark-code-raw"), "code-xml"),
+    hasIcon({ button: page.locator(".mdmark-code-raw"), icon: "code-xml" }),
   ).resolves.toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -646,9 +667,9 @@ test("test_markdown_preview", async () => {
 test("test_markdown_raw", async () => {
   // 準備・実行
   const preview = await previewState(
-    await holder.openStory("parts-codeblock--markdown-preview"),
+    await holder.openStory({ id: "parts-codeblock--markdown-preview" }),
   );
-  const page = await holder.openStory("parts-codeblock--markdown-raw");
+  const page = await holder.openStory({ id: "parts-codeblock--markdown-raw" });
   // 検証
   const state = await previewState(page);
   expect(state).toMatchObject({
@@ -663,7 +684,7 @@ test("test_markdown_raw", async () => {
 });
 
 /** 帯の右の塊の中のボタンの class・名前・ツールチップ・押した状態・文字と大きさを、並び順に返却する */
-function metaButtons(page: Page) {
+const metaButtons = (page: Page) => {
   return page.locator(".mdmark-code-meta button").evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
@@ -679,12 +700,12 @@ function metaButtons(page: Page) {
       };
     }),
   );
-}
+};
 
 // マーカーの wrap を持たないブロックは、コピーのボタンの前にアイコンだけの押していない折り返しのボタンを持ち、長い行を折り返さない（WrapButton）
 test("test_wrap_button", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--wrap-button");
+  const page = await holder.openStory({ id: "parts-codeblock--wrap-button" });
   // 検証: 折り返しのボタンがコピーのボタンの前にあり、どちらも文言を画面に出さない 24px 以上の押せる大きさ
   const buttons = await metaButtons(page);
   expect(buttons.map((button) => button.className)).toEqual([
@@ -724,7 +745,9 @@ test("test_wrap_button", async () => {
 // ポインターの乗った押していない折り返しのボタンは、灰色の枠線だけを出し、押した状態の面と色を持たない（WrapButtonHovered）
 test("test_wrap_button_hovered", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-codeblock--wrap-button-hovered");
+  const page = await holder.openStory({
+    id: "parts-codeblock--wrap-button-hovered",
+  });
   // 検証
   const look = await page
     .locator(".mdmark-code-wrap-toggle")

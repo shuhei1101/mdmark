@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 import { decodeEntities, splitStatements } from "./flowchart.ts";
 import type { MapProblem } from "./spec.ts";
 
@@ -108,6 +109,29 @@ const ARROW_RE = Object.keys(SEQ_ARROW_STYLES)
 const MESSAGE_RE = new RegExp(
   `^(${SEQ_ID})\\s*(\\(\\))?\\s*(${ARROW_RE})\\s*(\\(\\))?\\s*([+-]?)\\s*(${SEQ_ID})\\s*:\\s*(.*)$`,
 );
+/** ブロックの種類 */
+const SEQUENCE_FRAGMENT_KINDS: readonly SequenceFragment["kind"][] = [
+  "loop",
+  "alt",
+  "opt",
+  "par",
+  "critical",
+  "break",
+  "rect",
+];
+
+/** 矢印の名前か */
+const isSequenceArrowName = (value: string): value is SequenceArrowName =>
+  Object.hasOwn(SEQ_ARROW_STYLES, value);
+
+/** メッセージの行の矢印の名前（読めなければ `undefined`） */
+const arrowOf = (
+  message: RegExpExecArray | null,
+): SequenceArrowName | undefined => {
+  const arrow = message?.[3];
+  return arrow !== undefined && isSequenceArrowName(arrow) ? arrow : undefined;
+};
+
 const FRAGMENT_RE = /^(loop|alt|opt|par|critical|break|rect)\b\s*(.*)$/;
 const SECTION_RE = /^(else|and|option)\b\s*(.*)$/;
 const NOTE_RE = new RegExp(
@@ -119,20 +143,26 @@ const DECL_RE = new RegExp(
 );
 
 /** 矢印の前後の `()` から、中央の参加者へのメッセージの側 */
-const centralOf = (
-  before: string | undefined,
-  after: string | undefined,
-): SequenceMessage["central"] => {
+const centralOf = ({
+  before,
+  after,
+}: {
+  before: string | undefined;
+  after: string | undefined;
+}): SequenceMessage["central"] => {
   if (before && after) return "both";
   if (before) return "from";
   return after ? "to" : undefined;
 };
 
 /** `@{ "type": "…", "alias": "…" }` の中の値 */
-const declAttribute = (
-  body: string | undefined,
-  key: string,
-): string | undefined =>
+const declAttribute = ({
+  body,
+  key,
+}: {
+  body: string | undefined;
+  key: string;
+}): string | undefined =>
   body === undefined
     ? undefined
     : new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']*)["']`).exec(body)?.[1];
@@ -142,7 +172,13 @@ const IGNORED_RE = new RegExp(
 );
 
 /** 読めない行の項目 */
-const unreadable = (line: number, raw: string): MapProblem => ({
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の sequenceDiagram の記法で記載してください。`,
@@ -152,7 +188,7 @@ const unreadable = (line: number, raw: string): MapProblem => ({
 type LineAt = { line: number; raw: string; blockName?: string | undefined };
 
 /** 行を読み、読んだら `true` を返却する */
-type LineReader = (text: string, where: LineAt) => boolean;
+type LineReader = (args: { text: string; where: LineAt }) => boolean;
 
 /** ノートの置き場所 */
 const notePlacementOf = (where: string): SequenceNote["placement"] => {
@@ -184,15 +220,23 @@ export const parseSequence = (source: string): Sequence => {
     if (!participants.has(id))
       participants.set(id, { id, label: id, actor: false });
   };
-  const activate = (id: string, at: number): void => {
+  const activate = ({ id, at }: { id: string; at: number }): void => {
     const list = active.get(id) ?? [];
     list.push(at);
     active.set(id, list);
   };
-  const deactivate = (id: string, at: number, where: LineAt): void => {
+  const deactivate = ({
+    id,
+    at,
+    where,
+  }: {
+    id: string;
+    at: number;
+    where: LineAt;
+  }): void => {
     const start = active.get(id)?.pop();
     if (start === undefined) {
-      problems.push(unreadable(where.line, where.raw));
+      problems.push(unreadable({ line: where.line, raw: where.raw }));
       return;
     }
     activations.push({
@@ -204,10 +248,10 @@ export const parseSequence = (source: string): Sequence => {
   };
   /** 読めない行の項目を足す */
   const fail = (where: LineAt): void => {
-    problems.push(unreadable(where.line, where.raw));
+    problems.push(unreadable({ line: where.line, raw: where.raw }));
   };
   /** `box` の行なら、参加者のまとまりを開く */
-  const readBox: LineReader = (text) => {
+  const readBox: LineReader = ({ text }) => {
     const boxLine = /^box\b\s*(.*)$/.exec(text);
     if (!boxLine) return false;
     const rest = boxLine[1] ?? "";
@@ -223,14 +267,14 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `participant`・`actor` の行なら、参加者を足す */
-  const readDecl: LineReader = (text) => {
+  const readDecl: LineReader = ({ text }) => {
     const decl = DECL_RE.exec(text);
     if (!decl?.[1] || !decl[2]) return false;
-    const type = declAttribute(decl[3], "type");
+    const type = declAttribute({ body: decl[3], key: "type" });
     participants.set(decl[2], {
       id: decl[2],
       label: decodeEntities(
-        decl[4] ?? declAttribute(decl[3], "alias") ?? decl[2],
+        decl[4] ?? declAttribute({ body: decl[3], key: "alias" }) ?? decl[2],
       ),
       actor: decl[1] === "actor",
       ...(type === undefined ? {} : { type }),
@@ -239,15 +283,16 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** ブロックを開く行なら、ブロックを足す（rect の名前は直前の `%% block:` のコメント） */
-  const readFragment: LineReader = (text, where) => {
+  const readFragment: LineReader = ({ text, where }) => {
     const fragment = FRAGMENT_RE.exec(text);
-    if (!fragment?.[1]) return false;
+    const kind = fragment?.[1];
+    if (!fragment || !oneOf(SEQUENCE_FRAGMENT_KINDS)(kind)) return false;
     const label =
       fragment[1] === "rect"
         ? (where.blockName ?? "")
         : decodeEntities(fragment[2] ?? "");
     const item: SequenceFragment = {
-      kind: fragment[1] as SequenceFragment["kind"],
+      kind,
       label,
       depth: open.length,
       sections: [{ start: messages.length, label }],
@@ -259,7 +304,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** 区間の行なら、開いたブロックに区間を足す */
-  const readSection: LineReader = (text, where) => {
+  const readSection: LineReader = ({ text, where }) => {
     const section = SECTION_RE.exec(text);
     if (!section) return false;
     const current = open.at(-1);
@@ -272,7 +317,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `end` の行なら、参加者のまとまりかブロックを閉じる */
-  const readEnd: LineReader = (text, where) => {
+  const readEnd: LineReader = ({ text, where }) => {
     if (text !== "end") return false;
     if (box && open.length === 0) {
       box = undefined;
@@ -284,16 +329,17 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `activate`・`deactivate` の行なら、活性化を始める・終える */
-  const readToggle: LineReader = (text, where) => {
+  const readToggle: LineReader = ({ text, where }) => {
     const toggle = TOGGLE_RE.exec(text);
     if (!toggle?.[2]) return false;
     ensure(toggle[2]);
-    if (toggle[1] === "activate") activate(toggle[2], messages.length);
-    else deactivate(toggle[2], messages.length - 1, where);
+    if (toggle[1] === "activate")
+      activate({ id: toggle[2], at: messages.length });
+    else deactivate({ id: toggle[2], at: messages.length - 1, where });
     return true;
   };
   /** ノートの行なら、ノートを足す */
-  const readNote: LineReader = (text) => {
+  const readNote: LineReader = ({ text }) => {
     const note = NOTE_RE.exec(text);
     if (!note?.[1] || !note[2]) return false;
     const of = note[2].split(",").map((id) => id.trim());
@@ -307,31 +353,32 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** メッセージの行なら、メッセージを足し、`+`・`-` の活性化を始める・終える */
-  const readMessage: LineReader = (text, where) => {
+  const readMessage: LineReader = ({ text, where }) => {
     const message = MESSAGE_RE.exec(text);
-    if (!message?.[1] || !message[3] || !message[6]) return false;
+    const arrow = arrowOf(message);
+    if (!message?.[1] || !message[6] || arrow === undefined) return false;
     ensure(message[1]);
     ensure(message[6]);
     const activation = activationOf(message[5]);
-    const central = centralOf(message[2], message[4]);
+    const central = centralOf({ before: message[2], after: message[4] });
     messages.push({
       from: message[1],
       to: message[6],
       text: decodeEntities(message[7] ?? ""),
-      arrow: message[3] as SequenceArrowName,
+      arrow,
       activation,
       ...(central === undefined ? {} : { central }),
     });
     const at = messages.length - 1;
-    if (activation === "+") activate(message[6], at);
-    if (activation === "-") deactivate(message[1], at, where);
+    if (activation === "+") activate({ id: message[6], at });
+    if (activation === "-") deactivate({ id: message[1], at, where });
     return true;
   };
   /** 行の読み方（先に当たった読み方で読む） */
   const readers: LineReader[] = [
     readBox,
     readDecl,
-    (text) => IGNORED_RE.test(text),
+    ({ text }) => IGNORED_RE.test(text),
     readFragment,
     readSection,
     readEnd,
@@ -339,7 +386,7 @@ export const parseSequence = (source: string): Sequence => {
     readNote,
     readMessage,
   ];
-  source.split("\n").forEach((raw, line) => {
+  source.split("\n").forEach((...[raw, line]) => {
     const block = /^\s*%%\s*block:\s*(.*)$/.exec(raw);
     if (block) {
       pendingBlock = (block[1] ?? "").trim();
@@ -357,7 +404,7 @@ export const parseSequence = (source: string): Sequence => {
         continue;
       }
       const where = { line, raw: text, blockName };
-      if (!readers.some((read) => read(text, where))) fail(where);
+      if (!readers.some((read) => read({ text, where }))) fail(where);
     }
   });
   for (const item of open) {

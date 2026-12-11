@@ -1,29 +1,31 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 let built: Promise<Built> | undefined;
 const elements: HTMLElement[] = [];
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした配布物の JS を 1 度だけ読み込む */
-function loadBuilt(): Promise<Built> {
+const loadBuilt = (): Promise<Built> => {
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 afterEach(() => {
   for (const el of elements.splice(0)) el.remove();
@@ -45,7 +47,7 @@ const MARKDOWN = [
   "",
   "<!-- /table -->",
   "",
-  wrapDirective("param", STRENGTH_TEXT),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   "",
 ].join("\n");
 
@@ -60,7 +62,9 @@ test("test_normal", async () => {
   // 準備
   const { renderForMount, mount } = await loadBuilt();
   // 実行
-  const { rendered, pureMarkdown } = await renderForMount(MARKDOWN);
+  const { rendered, pureMarkdown } = await renderForMount({
+    markdown: MARKDOWN,
+  });
   // 検証
   for (const text of [rendered.html, pureMarkdown]) {
     expect(text).not.toContain("原本だけの目印");
@@ -70,8 +74,8 @@ test("test_normal", async () => {
   expect(rendered.paramDefinitions).toHaveLength(1);
   const fromRendered = createElement();
   const fromMarkdown = createElement();
-  const first = mount(fromRendered, { rendered, pureMarkdown });
-  const second = mount(fromMarkdown, { markdown: MARKDOWN });
+  const first = mount({ el: fromRendered, rendered, pureMarkdown });
+  const second = mount({ el: fromMarkdown, markdown: MARKDOWN });
   await vi.waitFor(() => {
     expect(fromRendered.querySelector("table")).not.toBeNull();
     expect(fromMarkdown.querySelector("table")).not.toBeNull();
@@ -87,6 +91,6 @@ test("test_error_when_markdown_not_string", async () => {
   const { renderForMount } = await loadBuilt();
   // 実行・検証
   await expect(
-    renderForMount(null as unknown as string),
+    renderForMount({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });

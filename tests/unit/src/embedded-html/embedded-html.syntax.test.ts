@@ -22,7 +22,7 @@ const TERM_INDEX: MdmarkIndex = {
 };
 
 /** 範囲の中の `html` のコードブロックと、範囲の外のコードブロックを持つ文書 */
-const BASIC = `${wrapHtml("<p>こんにちは</p>")}\n${OUTSIDE}`;
+const BASIC = `${wrapHtml({ html: "<p>こんにちは</p>" })}\n${OUTSIDE}`;
 
 /** 範囲のコードブロックが 1 つでない記載の警告の文 */
 const BLOCK_COUNT_WARNING =
@@ -33,11 +33,14 @@ test("test_build_embedded_html", () => {
   // 準備
   const markdown = BASIC;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toMatch(/<div class="mdmark-html">\s*<p>こんにちは<\/p>/);
   expect(
-    matches(html, /<pre[^>]*><code class="language-html"[^>]*>/g),
+    matches({
+      text: html,
+      pattern: /<pre[^>]*><code class="language-html"[^>]*>/g,
+    }),
   ).toHaveLength(1);
   expect(html).toContain("&lt;p&gt;範囲の外&lt;/p&gt;");
   expect(html).not.toContain("<!--");
@@ -46,15 +49,17 @@ test("test_build_embedded_html", () => {
 // 中の custom element を図の部品にする（正常系）
 test("test_build_embedded_html_when_chart", () => {
   // 準備
-  const markdown = wrapHtml(
-    `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
-  );
+  const markdown = wrapHtml({
+    html: `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
+  });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const embedded = innerHtml(html, 'class="mdmark-html"');
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
   expect(embedded).toContain('<figure class="mdmark-diagram"');
-  expect(findTag(embedded, "<figure")).toContain('data-diagram="chart"');
+  expect(findTag({ html: embedded, needle: "<figure" })).toContain(
+    'data-diagram="chart"',
+  );
   expect(html).not.toContain("<mdmark-chart");
   expect(html).not.toContain('"series"');
 });
@@ -64,19 +69,24 @@ test("test_build_embedded_html_when_hint", () => {
   // 準備
   const body =
     '<div data-hint="説明">本文</div><p><span data-hint="分類の説明">分類</span></p>';
-  const on = wrapHtml(body);
-  const off = wrapHtml(body, '<!-- features: {"hints": false} -->');
+  const on = wrapHtml({ html: body });
+  const off = wrapHtml({
+    html: body,
+    head: '<!-- features: {"hints": false} -->',
+  });
   // 実行
-  const { html: withHints } = renderDoc(on);
-  const { html: withoutHints } = renderDoc(off);
+  const { html: withHints } = renderDoc({ markdown: on });
+  const { html: withoutHints } = renderDoc({ markdown: off });
   // 検証
-  const block = findTag(withHints, "mdmark-hint-block");
+  const block = findTag({ html: withHints, needle: "mdmark-hint-block" });
   expect(block).toContain("<div");
-  expect(innerHtml(withHints, "mdmark-hint-block")).toMatch(
+  expect(innerHtml({ html: withHints, needle: "mdmark-hint-block" })).toMatch(
     /<button[^>]*mdmark-hint-mark[^>]*>.*<\/button>$/s,
   );
-  expect(findTag(withHints, "mdmark-hint-mark")).toContain('aria-label="説明"');
-  const inline = findTag(withHints, "mdmark-hint-inline");
+  expect(findTag({ html: withHints, needle: "mdmark-hint-mark" })).toContain(
+    'aria-label="説明"',
+  );
+  const inline = findTag({ html: withHints, needle: "mdmark-hint-inline" });
   expect(inline).toContain("<span");
   expect(inline).toContain('tabindex="0"');
   expect(withHints).toContain('role="tooltip"');
@@ -88,13 +98,21 @@ test("test_build_embedded_html_when_hint", () => {
 // 中の文字の用語に下線を付ける（正常系）
 test("test_build_embedded_html_when_terms", () => {
   // 準備
-  const markdown = wrapHtml("<p>索引と索引</p>");
+  const markdown = wrapHtml({ html: "<p>索引と索引</p>" });
   // 実行
-  const { html } = renderDoc(markdown, {}, { index: TERM_INDEX, docId: "cur" });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { index: TERM_INDEX, docId: "cur" },
+  });
   // 検証
-  const embedded = innerHtml(html, 'class="mdmark-html"');
-  expect(matches(embedded, /class="mdmark-term-wrap"/g)).toHaveLength(1);
-  expect(matches(html, /class="mdmark-term-wrap"/g)).toHaveLength(1);
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
+  expect(
+    matches({ text: embedded, pattern: /class="mdmark-term-wrap"/g }),
+  ).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-term-wrap"/g }),
+  ).toHaveLength(1);
 });
 
 // 中の文字のエイリアスに下線を付け、種類のツールチップを配置する（正常系）
@@ -110,16 +128,22 @@ test("test_build_embedded_html_when_alias", () => {
       url: "https://github.com/shuhei1101/mdmark/issues",
     },
   ];
-  const markdown = wrapHtml("<p>課題の一覧と課題の一覧</p>");
+  const markdown = wrapHtml({ html: "<p>課題の一覧と課題の一覧</p>" });
   // 実行
-  const { html } = renderDoc(markdown, {}, { aliases });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { aliases },
+  });
   // 検証
   // 範囲ごとに単語の最初の 1 回だけで、ツールチップのリンクが URL を指す
-  const embedded = innerHtml(html, 'class="mdmark-html"');
-  expect(matches(embedded, /class="mdmark-term-wrap"/g)).toHaveLength(1);
-  expect(findTag(embedded, 'class="mdmark-term-tip-link"')).toContain(
-    'href="https://github.com/shuhei1101/mdmark/issues"',
-  );
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
+  expect(
+    matches({ text: embedded, pattern: /class="mdmark-term-wrap"/g }),
+  ).toHaveLength(1);
+  expect(
+    findTag({ html: embedded, needle: 'class="mdmark-term-tip-link"' }),
+  ).toContain('href="https://github.com/shuhei1101/mdmark/issues"');
 });
 
 // 中の文字のやめた言い方にマーカーを付ける（正常系）
@@ -137,13 +161,20 @@ test("test_build_embedded_html_when_avoided_term", () => {
       },
     ],
   };
-  const markdown = wrapHtml("<p>作業場と作業場</p>");
+  const markdown = wrapHtml({ html: "<p>作業場と作業場</p>" });
   // 実行
-  const { html } = renderDoc(markdown, {}, { index, docId: "cur" });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { index, docId: "cur" },
+  });
   // 検証
-  const embedded = innerHtml(html, 'class="mdmark-html"');
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
   expect(
-    matches(embedded, /class="mdmark-term mdmark-term-avoided"/g),
+    matches({
+      text: embedded,
+      pattern: /class="mdmark-term mdmark-term-avoided"/g,
+    }),
   ).toHaveLength(1);
 });
 
@@ -173,17 +204,22 @@ test("test_build_embedded_html_when_blocks_count", () => {
     "",
   ].join("\n");
   // 実行
-  const { html: noneHtml } = renderDoc(none);
-  const { html: twoHtml } = renderDoc(two);
+  const { html: noneHtml } = renderDoc({ markdown: none });
+  const { html: twoHtml } = renderDoc({ markdown: two });
   // 検証
   for (const html of [noneHtml, twoHtml]) {
-    expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+    expect(
+      matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+    ).toHaveLength(1);
     expect(plainText(html)).toContain(BLOCK_COUNT_WARNING);
     expect(html).not.toContain("mdmark-html");
   }
   expect(noneHtml).toContain("コードブロックの無い範囲");
   expect(
-    matches(twoHtml, /<pre[^>]*><code class="language-html"[^>]*>/g),
+    matches({
+      text: twoHtml,
+      pattern: /<pre[^>]*><code class="language-html"[^>]*>/g,
+    }),
   ).toHaveLength(2);
 });
 
@@ -193,14 +229,17 @@ test("test_build_embedded_html_when_disabled", () => {
   const markdown = [
     '<!-- features: {"html": false} -->',
     "",
-    wrapHtml("<p>こんにちは</p>"),
+    wrapHtml({ html: "<p>こんにちは</p>" }),
     OUTSIDE,
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(
-    matches(html, /<pre[^>]*><code class="language-html"[^>]*>/g),
+    matches({
+      text: html,
+      pattern: /<pre[^>]*><code class="language-html"[^>]*>/g,
+    }),
   ).toHaveLength(2);
   expect(html).not.toContain("mdmark-html");
   expect(html).not.toContain("<!--");
@@ -210,15 +249,17 @@ test("test_build_embedded_html_when_disabled", () => {
 test("test_build_embedded_html_when_param_copy_label", async () => {
   // 準備
   const { createParser } = await loadParser();
-  const markdown = wrapHtml(
-    `<mdmark-param>\n${STRENGTH_TEXT}\n</mdmark-param>`,
-  );
+  const markdown = wrapHtml({
+    html: `<mdmark-param>\n${STRENGTH_TEXT}\n</mdmark-param>`,
+  });
   const env = createEnv({ labels: { paramCopy: "コピー" } });
   // 実行
   const html = createParser().render(markdown, env);
   // 検証
-  const embedded = innerHtml(html, 'class="mdmark-html"');
-  expect(plainText(innerHtml(embedded, "mdmark-param-copy"))).toBe("コピー");
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
+  expect(
+    plainText(innerHtml({ html: embedded, needle: "mdmark-param-copy" })),
+  ).toBe("コピー");
 });
 
 /** 範囲に `html`・`css`・`ts` のコードブロックを 1 つずつ配置した文書 */
@@ -250,32 +291,35 @@ const loadHtml = () =>
   import("../../../../src/embedded-html/embedded-html.syntax.ts");
 
 /** コードブロックを並べた Markdown を記法のルールを経由せずに解析し、`fence` のトークンを返却する */
-function fenceTokens(languages: string[]) {
+const fenceTokens = (languages: string[]) => {
   const markdown = languages
     .map((lang) => [`\`\`\`${lang}`, `${lang} の中身`, "```", ""].join("\n"))
     .join("\n");
   return new MarkdownIt()
     .parse(markdown, {})
     .filter((token) => token.type === "fence");
-}
+};
 
 // `html-scripts` がオンのとき、`css` を根の要素に限った `style` にし、`ts` を `template` に入れる（正常系）
 test("test_build_embedded_html_when_range_scripts", async () => {
   // 準備
   const { scopeCss } = await loadScopeCss();
   // 実行
-  const { html } = renderDoc(RANGE_SCRIPTS, { "html-scripts": true });
+  const { html } = renderDoc({
+    markdown: RANGE_SCRIPTS,
+    features: { "html-scripts": true },
+  });
   // 検証
-  const root = findTag(html, 'class="mdmark-html"');
+  const root = findTag({ html, needle: 'class="mdmark-html"' });
   expect(root).toContain('data-html-scope="0"');
-  const embedded = innerHtml(html, 'class="mdmark-html"');
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
   expect(
     embedded.trimStart().startsWith('<style class="mdmark-html-style"'),
   ).toBe(true);
-  expect(innerHtml(embedded, "mdmark-html-style")).toBe(
+  expect(innerHtml({ html: embedded, needle: "mdmark-html-style" })).toBe(
     scopeCss({ css: ".box { color: red }\n", scope: 0 }),
   );
-  const template = findTag(embedded, "mdmark-html-script");
+  const template = findTag({ html: embedded, needle: "mdmark-html-script" });
   expect(template.startsWith("<template")).toBe(true);
   expect(template).toContain('data-lang="ts"');
   expect(embedded.trimEnd().endsWith("</template>")).toBe(true);
@@ -287,9 +331,9 @@ test("test_build_embedded_html_when_range_scripts_off", () => {
   // 準備
   const markdown = RANGE_SCRIPTS;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const embedded = innerHtml(html, 'class="mdmark-html"');
+  const embedded = innerHtml({ html, needle: 'class="mdmark-html"' });
   expect(embedded).not.toContain("<style");
   expect(embedded).not.toContain("<template");
   const after = html.slice(html.indexOf(embedded) + embedded.length);

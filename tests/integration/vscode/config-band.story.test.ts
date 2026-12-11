@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -10,7 +11,9 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 800, height: 360 };
 
 /** 本文とボタンの位置 */
-async function readLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const readLayout = async (
+  page: Awaited<ReturnType<typeof holder.openStory>>,
+) => {
   return page.evaluate(() => {
     const band = document.querySelector(".mdmark-config-band") as HTMLElement;
     const text = band.querySelector(
@@ -30,12 +33,12 @@ async function readLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
       position: getComputedStyle(band).position,
     };
   });
-}
+};
 
 // 設定ファイルを読み込めない行を通知し、「設定ファイルを開く」を横に並べる（Default）
 test("test_default", async () => {
   // 準備
-  const page = await holder.openStory("vscode-configband--default");
+  const page = await holder.openStory({ id: "vscode-configband--default" });
   // 実行
   await page.setViewportSize(WIDE_VIEWPORT);
   // 検証
@@ -63,14 +66,17 @@ test("test_default", async () => {
 // 「設定ファイルを開く」は Tab で届き、Enter で押せる（Default）
 test("test_default_when_keyboard", async () => {
   // 準備
-  const page = await holder.openStory("vscode-configband--default");
+  const page = await holder.openStory({ id: "vscode-configband--default" });
   await page.evaluate(() => {
-    const target = window as unknown as { __clicks: number };
-    target.__clicks = 0;
+    Reflect.set(window, "__clicks", 0);
     document
       .querySelector('[data-action="openConfig"]')
       ?.addEventListener("click", () => {
-        target.__clicks += 1;
+        Reflect.set(
+          window,
+          "__clicks",
+          Number(Reflect.get(window, "__clicks")) + 1,
+        );
       });
   });
   // 実行
@@ -80,7 +86,7 @@ test("test_default_when_keyboard", async () => {
   const result = await page.evaluate(() => ({
     action: (document.activeElement as HTMLElement).dataset.action,
     outline: getComputedStyle(document.activeElement as Element).outlineStyle,
-    clicks: (window as unknown as { __clicks: number }).__clicks,
+    clicks: Number(Reflect.get(window, "__clicks")),
   }));
   expect(result.action).toBe("openConfig");
   expect(result.outline).not.toBe("none");
@@ -90,7 +96,9 @@ test("test_default_when_keyboard", async () => {
 // 帯の幅が 30rem 未満でパスが長いとき、ボタンが文の下へ回り、パスが帯の中で折り返す（NarrowLongPath）
 test("test_narrow_long_path", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-configband--narrow-long-path");
+  const page = await holder.openStory({
+    id: "vscode-configband--narrow-long-path",
+  });
   // 検証
   const band = page.locator(".mdmark-config-band");
   await expect(band.locator("p").innerText()).resolves.toBe(
@@ -105,7 +113,9 @@ test("test_narrow_long_path", async () => {
 // 端末の設定を読み込めない行を、ホームを ~ にしたパスで通知する（SettingsUnreadable）
 test("test_settings_unreadable", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-configband--settings-unreadable");
+  const page = await holder.openStory({
+    id: "vscode-configband--settings-unreadable",
+  });
   // 検証
   await expect(page.locator(".mdmark-config-band p").innerText()).resolves.toBe(
     "~/.config/mdmark/settings.yaml の 3 行目を YAML として読み込めないため、この設定ファイルを重ねずに表示しています。",
@@ -115,9 +125,9 @@ test("test_settings_unreadable", async () => {
 // 近いフォルダの設定を読み込めない行を、ワークスペースからのパスで通知する（NestedConfigUnreadable）
 test("test_nested_config_unreadable", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "vscode-configband--nested-config-unreadable",
-  );
+  const page = await holder.openStory({
+    id: "vscode-configband--nested-config-unreadable",
+  });
   // 検証
   await expect(page.locator(".mdmark-config-band p").innerText()).resolves.toBe(
     "docs/mdmark.config.yaml の 7 行目を YAML として読み込めないため、この設定ファイルを重ねずに表示しています。",
@@ -127,7 +137,9 @@ test("test_nested_config_unreadable", async () => {
 // 端末の設定が構造に合わないキーを通知し、行を出さない（SettingsInvalid）
 test("test_settings_invalid", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-configband--settings-invalid");
+  const page = await holder.openStory({
+    id: "vscode-configband--settings-invalid",
+  });
   // 検証
   const band = page.locator(".mdmark-config-band");
   await expect(band.locator("p").innerText()).resolves.toBe(
@@ -142,7 +154,7 @@ test("test_settings_invalid", async () => {
 // 帯の地と文字はエディタの地と文字、帯と「設定ファイルを開く」の線と警告のアイコンは警告の線の色のトークンで変えられる（Default）
 test("test_default_when_color_overridden", async () => {
   // 準備
-  const page = await holder.openStory("vscode-configband--default");
+  const page = await holder.openStory({ id: "vscode-configband--default" });
   await page.addStyleTag({
     content:
       ":root { --background: rgb(1, 2, 3); --warning-border: rgb(4, 5, 6); --foreground: rgb(7, 8, 9); }",

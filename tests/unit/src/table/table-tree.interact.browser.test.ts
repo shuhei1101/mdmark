@@ -29,7 +29,7 @@ const TREE_ROWS = [
 ];
 
 /** 表のマーカーで囲んだ階層の表の Markdown */
-function treeTable(mark: Record<string, unknown>): string {
+const treeTable = (mark: Record<string, unknown>): string => {
   return [
     `<!-- table: ${JSON.stringify(mark)} -->`,
     "",
@@ -38,7 +38,7 @@ function treeTable(mark: Record<string, unknown>): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 見本を結んだ階層の表と、見出し `設定の見本` の下の 2 つのタブを持つ文書 */
 const EXAMPLE_DOC = [
@@ -70,7 +70,7 @@ const EXAMPLE_DOC = [
 ].join("\n");
 
 /** 文書を描いて操作を付け、描いた要素を返却する */
-async function attach(markdown: string): Promise<HTMLElement> {
+const attach = async (markdown: string): Promise<HTMLElement> => {
   addStyles();
   const { attachInteractions } = await loadInteract();
   const { root, features } = createRoot(markdown);
@@ -83,10 +83,16 @@ async function attach(markdown: string): Promise<HTMLElement> {
     }),
   );
   return root;
-}
+};
 
 /** パスの階層の行を返却する（無ければ例外） */
-function rowOf(root: HTMLElement, path: string): HTMLTableRowElement {
+const rowOf = ({
+  root,
+  path,
+}: {
+  root: HTMLElement;
+  path: string;
+}): HTMLTableRowElement => {
   const row = [
     ...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
   ].find((candidate) => candidate.dataset.path === path);
@@ -94,14 +100,14 @@ function rowOf(root: HTMLElement, path: string): HTMLTableRowElement {
     throw new Error(`行が無い: ${path}`);
   }
   return row;
-}
+};
 
 /** 表示している階層の行のパスを、並んだ順に返却する */
-function shownPaths(root: HTMLElement): string[] {
+const shownPaths = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row")]
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.path ?? "");
-}
+};
 
 // 開閉のボタンで子孫を畳み、Shift で入れ子もまとめて開閉する（正常系）
 test("test_attach_table_tree_when_folded", async () => {
@@ -109,9 +115,10 @@ test("test_attach_table_tree_when_folded", async () => {
   const root = await attach(
     treeTable({ kind: "data", tree: { key: { column: "キー" } } }),
   );
-  const toggle = rowOf(root, "aliases[]").querySelector<HTMLButtonElement>(
-    "button.mdmark-tree-toggle",
-  );
+  const toggle = rowOf({
+    root,
+    path: "aliases[]",
+  }).querySelector<HTMLButtonElement>("button.mdmark-tree-toggle");
   if (!toggle) {
     throw new Error("開閉のボタンが無い");
   }
@@ -123,7 +130,7 @@ test("test_attach_table_tree_when_folded", async () => {
     "aliases[].metadata.alias_type",
     "aliases[].metadata.alias_type.type",
   ]) {
-    expect(rowOf(root, path).hidden).toBe(true);
+    expect(rowOf({ root, path }).hidden).toBe(true);
   }
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   expect(toggle.getAttribute("aria-label")).toBe("aliases[] を開く");
@@ -146,13 +153,13 @@ test("test_attach_table_tree_when_folded", async () => {
 test("test_attach_table_tree_when_selected", async () => {
   // 準備
   const root = await attach(EXAMPLE_DOC);
-  const row = rowOf(root, "features.table");
+  const row = rowOf({ root, path: "features.table" });
   // 実行
   row.cells[1]?.click();
   // 検証
   expect(row.getAttribute("aria-selected")).toBe("true");
   for (const path of ["features.table", "features.html"]) {
-    const guide = rowOf(root, path).querySelector(".mdmark-tree-guide");
+    const guide = rowOf({ root, path }).querySelector(".mdmark-tree-guide");
     expect(guide?.classList.contains("is-active")).toBe(true);
   }
   const linked = root.querySelector<HTMLElement>(
@@ -198,9 +205,10 @@ test("test_attach_table_tree_when_copied", async () => {
   const root = await attach(
     treeTable({ kind: "data", tree: { key: { column: "キー" } } }),
   );
-  const copy = rowOf(root, "aliases[].id").querySelector<HTMLButtonElement>(
-    "button.mdmark-tree-copy",
-  );
+  const copy = rowOf({
+    root,
+    path: "aliases[].id",
+  }).querySelector<HTMLButtonElement>("button.mdmark-tree-copy");
   // 実行
   copy?.click();
   // 検証
@@ -252,7 +260,7 @@ test("test_attach_table_tree_when_states", async () => {
     placement: "top",
     partStates,
   });
-  rowOf(first.root, "aliases[]")
+  rowOf({ root: first.root, path: "aliases[]" })
     .querySelector<HTMLButtonElement>("button.mdmark-tree-toggle")
     ?.click();
   detachFirst();
@@ -269,9 +277,9 @@ test("test_attach_table_tree_when_states", async () => {
     }),
   );
   // 検証: aliases[] の子孫は畳んだまま始まる
-  expect(rowOf(root, "aliases[].id").hidden).toBe(true);
+  expect(rowOf({ root, path: "aliases[].id" }).hidden).toBe(true);
   expect(
-    rowOf(root, "aliases[]")
+    rowOf({ root, path: "aliases[]" })
       .querySelector("button.mdmark-tree-toggle")
       ?.getAttribute("aria-expanded"),
   ).toBe("false");

@@ -26,7 +26,7 @@ test("test_attach_csv_raw", async () => {
   const { attachTables } = await loadTables();
   const { attachCsvRaw } = await loadCsvRaw();
   const { root } = createRoot("```csv\n名前,値\na,1\n```\n");
-  detachers.push(attachTables(root), attachCsvRaw(root));
+  detachers.push(attachTables({ root }), attachCsvRaw(root));
   const menuButton = root.querySelector<HTMLButtonElement>(
     "button.mdmark-table-menu",
   );

@@ -14,11 +14,11 @@ const createTempDir = useTempDirs();
 const PLUGIN_ROOT = join(import.meta.dirname, "../../../../../plugin");
 
 /** 一時の端末の環境変数（端末の設定は既定と違うパス） */
-async function createTerminal(): Promise<{
+const createTerminal = async (): Promise<{
   env: NodeJS.ProcessEnv;
   settingsPath: string;
   claudeSettingsPath: string;
-}> {
+}> => {
   const home = await createTempDir();
   const settingsPath = join(home, "x", "settings.yaml");
   const claudeDir = join(home, "c");
@@ -31,7 +31,7 @@ async function createTerminal(): Promise<{
     settingsPath,
     claudeSettingsPath: join(claudeDir, "settings.json"),
   };
-}
+};
 
 // 値を YAML として読み込む（正常系）
 test("test_parse_set_args", async () => {
@@ -115,8 +115,11 @@ test("test_write_settings_when_comment", async () => {
     "  callout: false",
     "",
   ].join("\n");
-  await writeFiles(join(terminal.settingsPath, ".."), {
-    "settings.yaml": before,
+  await writeFiles({
+    root: join(terminal.settingsPath, ".."),
+    files: {
+      "settings.yaml": before,
+    },
   });
   // 実行
   await writeSettings({
@@ -139,8 +142,11 @@ test("test_write_claude_env", async () => {
   // 準備
   const { writeClaudeEnv } = await loadWrite();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "settings.json": JSON.stringify({ model: "x", env: { A: "1" } }),
+  await writeFiles({
+    root: dir,
+    files: {
+      "settings.json": JSON.stringify({ model: "x", env: { A: "1" } }),
+    },
   });
   const path = join(dir, "settings.json");
   // 実行
@@ -161,8 +167,11 @@ test("test_write_claude_env_when_same", async () => {
   // 準備
   const { writeClaudeEnv } = await loadWrite();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "settings.json": JSON.stringify({ env: { MDMARK_CONFIG: "/p" } }),
+  await writeFiles({
+    root: dir,
+    files: {
+      "settings.json": JSON.stringify({ env: { MDMARK_CONFIG: "/p" } }),
+    },
   });
   const path = join(dir, "settings.json");
   const before = (await stat(path)).mtimeMs;

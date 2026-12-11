@@ -4,7 +4,7 @@ title: 部品のモジュールを指定する
 lead: 利用側のページが、map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を mdmark に指定する。指定した部品は配布物の隣へ、指定した mermaid は設定の `mermaid.url` へ要求せず、その関数で読み込む。配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページで使用する。
 entry:
   kind: operation
-  value: '`setPartModuleLoader(name, loader)`（配布物 `dist/index.js` の公開関数）'
+  value: '`setPartModuleLoader({ name, loader })`（配布物 `dist/index.js` の公開関数）'
 callers:
   - SC-472-28#scenarios[正常シナリオ（埋めた配布物から読み込む）]
   - SC-472-28#scenarios[異常シナリオ（埋めていない部品のマーカーがある）]
@@ -26,7 +26,7 @@ request:
 request_example: |-
   ```js
   const map = await import(URL.createObjectURL(new Blob([mapSource], { type: "text/javascript" })));
-  setPartModuleLoader("map", () => Promise.resolve(map));
+  setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
   ```
 response:
   - name: (戻り値)
@@ -76,8 +76,8 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("map" / "view" / "comments", loader)
-        P->>M: mount(el, { markdown, commentStore, docId })
+        P->>M: setPartModuleLoader({ name: "map" / "view" / "comments", loader })
+        P->>M: mount({ el, markdown, commentStore, docId })
         M->>P: loader()
         P-->>M: 部品のモジュール
         M->>P: map・ビュー・コメントのボタンを描く
@@ -109,8 +109,8 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 開発サーバー
-        P->>M: setPartModuleLoader("view", loader)
-        P->>M: mount(el, { markdown })
+        P->>M: setPartModuleLoader({ name: "view", loader })
+        P->>M: mount({ el, markdown })
         M->>P: loader()
         M->>S: dist/map.js を要求
         S-->>M: map の部品のモジュール
@@ -138,8 +138,8 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("map", loader)
-        P->>M: mount(el, { markdown })
+        P->>M: setPartModuleLoader({ name: "map", loader })
+        P->>M: mount({ el, markdown })
         M->>P: loader()
         P-->>M: 拒否
         M->>P: 段落を描き、console.error に出す
@@ -166,8 +166,8 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("view", loader)
-        P->>M: mount(el, { markdown })
+        P->>M: setPartModuleLoader({ name: "view", loader })
+        P->>M: mount({ el, markdown })
         M->>P: loader()
         P-->>M: {}
         M->>P: 段落を描き、console.error に出す
@@ -192,9 +192,9 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("chart", loader)
+        P->>M: setPartModuleLoader({ name: "chart", loader })
         M-->>P: TypeError
-        P->>M: setPartModuleLoader("map", "map.js")
+        P->>M: setPartModuleLoader({ name: "map", loader: "map.js" })
         M-->>P: TypeError
       ```
 
@@ -220,7 +220,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mount(el, { markdown })
+        P->>M: mount({ el, markdown })
         M->>M: map の部品の URL を作れず、読み込みを拒否する
         M->>P: 段落を描き、console.error に出す
       ```
@@ -249,8 +249,8 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("mermaid", loader)
-        P->>M: mount(el, { markdown })
+        P->>M: setPartModuleLoader({ name: "mermaid", loader })
+        P->>M: mount({ el, markdown })
         M->>P: loader()
         P-->>M: mermaid のモジュール
         M->>P: mermaid の図を描く
@@ -280,8 +280,8 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: setPartModuleLoader("mermaid", loader)
-        P->>M: mount(el, { markdown })
+        P->>M: setPartModuleLoader({ name: "mermaid", loader })
+        P->>M: mount({ el, markdown })
         M->>P: loader()
         P-->>M: 拒否か、initialize・render を持たないモジュール
         M->>P: 段落と通知ブロックとコードブロックを描き、console.error に出す

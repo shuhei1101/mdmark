@@ -11,7 +11,7 @@ const VALID = {
 
 beforeEach(() => {
   // Node には要素が無いため、`instanceof HTMLElement` で通る代役を配置する
-  vi.stubGlobal("HTMLElement", class FakeElement {});
+  vi.stubGlobal("HTMLElement", function FakeElement() {});
 });
 
 afterEach(() => {
@@ -32,7 +32,7 @@ test("test_check_view_options", async () => {
     sortOrder: { 状態: { 未着手: 1, 完了: 4 } },
   };
   // 実行・検証
-  expect(() => checkViewOptions(el, opts)).not.toThrow();
+  expect(() => checkViewOptions({ el, ...opts })).not.toThrow();
 });
 
 // 合わない引数ごとに名前を含めて投げる（異常系）
@@ -40,38 +40,39 @@ test("test_check_view_options_when_invalid", async () => {
   // 準備
   const { checkViewOptions } = await loadSpec();
   const el = new HTMLElement();
-  const cases: Array<{ opts: unknown; name: string }> = [
-    { opts: { ...VALID, columns: [] }, name: "opts.columns" },
+  const cases: Array<{ opts: Record<string, unknown>; name: string }> = [
+    { opts: { ...VALID, columns: [] }, name: "columns" },
     {
       opts: { ...VALID, columns: ["タイトル", "タイトル"] },
-      name: "opts.columns",
+      name: "columns",
     },
     {
       opts: { ...VALID, items: [["配色", "未着手", "佐藤"]] },
-      name: "opts.items",
+      name: "items",
     },
-    { opts: { ...VALID, group: "優先度" }, name: "opts.group" },
-    { opts: { ...VALID, filter: { 優先度: "select" } }, name: "opts.filter" },
-    { opts: { ...VALID, filter: { 担当: "range" } }, name: "opts.filter" },
-    { opts: { ...VALID, default: "board" }, name: "opts.default" },
+    { opts: { ...VALID, group: "優先度" }, name: "group" },
+    { opts: { ...VALID, filter: { 優先度: "select" } }, name: "filter" },
+    { opts: { ...VALID, filter: { 担当: "range" } }, name: "filter" },
+    { opts: { ...VALID, default: "board" }, name: "default" },
     {
       opts: { ...VALID, group: "状態", icons: { 完了: "rocket" } },
-      name: "opts.icons",
+      name: "icons",
     },
     {
       opts: { ...VALID, sortOrder: { 状態: { 未着手: 1, 完了: "4" } } },
-      name: "opts.sortOrder",
+      name: "sortOrder",
     },
-    { opts: { ...VALID, sortOrder: { 状態: [1, 2] } }, name: "opts.sortOrder" },
+    { opts: { ...VALID, sortOrder: { 状態: [1, 2] } }, name: "sortOrder" },
     {
       opts: { ...VALID, sortOrder: { 優先度: { 高: 1 } } },
-      name: "opts.sortOrder",
+      name: "sortOrder",
     },
   ];
   // 実行・検証
   for (const { opts, name } of cases) {
-    expect(() => checkViewOptions(el, opts)).toThrow(TypeError);
-    expect(() => checkViewOptions(el, opts)).toThrow(name);
+    const options = { el, ...opts };
+    expect(() => checkViewOptions(options)).toThrow(TypeError);
+    expect(() => checkViewOptions(options)).toThrow(name);
   }
 });
 

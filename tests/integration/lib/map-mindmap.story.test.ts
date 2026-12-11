@@ -1,11 +1,7 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import {
-  type Box,
-  createBrowserHolder,
-  overlaps,
-  pageOverflows,
-} from "../story.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -16,12 +12,18 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
-  return holder.openStory(`parts-mapmindmap--${id}`, viewport);
-}
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-mapmindmap--${id}`, viewport });
+};
 
 /** 描いた項目の data-node と矩形と薄くしたか */
-function itemsOf(page: Page) {
+const itemsOf = (page: Page) => {
   return page.locator(".map-mindmap-item").evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -35,7 +37,7 @@ function itemsOf(page: Page) {
       };
     }),
   );
-}
+};
 
 /** 「課題」のうち記載順の番号が num の項目の data-node */
 const issue = (num: number) => `n${num}`;
@@ -43,14 +45,14 @@ const issue = (num: number) => `n${num}`;
 // 根を左端に置き、子を右へ並べ、形状と枝の色で描き、項目が重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(14);
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
-  const root = items.find((item) => item.id === "root") as Box;
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
+  const root = defined(items.find((item) => item.id === "root"));
   for (const item of items.filter((item) => item.id !== "root"))
     expect(item.left, item.id).toBeGreaterThan(root.left);
   await expect(
@@ -72,14 +74,14 @@ test("test_default", async () => {
 // 根を中央に置き、1 レイヤー目の枝を左右に分けて外へ広げる（Radial）
 test("test_radial", async () => {
   // 準備・実行
-  const page = await openStory("radial");
+  const page = await openStory({ id: "radial" });
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(14);
-  const root = items.find((item) => item.id === "root") as Box;
+  const root = defined(items.find((item) => item.id === "root"));
   const center = (root.left + root.right) / 2;
   const right = ["a1", "体制", "予算", "スケジュール"].filter((id) => {
-    const box = items.find((item) => item.id === id) as Box;
+    const box = defined(items.find((item) => item.id === id));
     return box.left > center;
   });
   expect(right).toHaveLength(2);
@@ -109,7 +111,7 @@ test("test_radial", async () => {
 // 「体制」を閉じると、項目の右上に子孫の数のバッジが出て、子孫が無い（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("collapsed");
+  const page = await openStory({ id: "collapsed" });
   // 検証
   const toggle = page.locator('[data-mindmap-toggle="体制"]');
   await expect(
@@ -132,7 +134,7 @@ test("test_collapsed", async () => {
 // 「体制」を選ぶと、根からの道筋と子孫のほかが薄い（Selected）
 test("test_selected", async () => {
   // 準備・実行
-  const page = await openStory("selected");
+  const page = await openStory({ id: "selected" });
   // 検証
   const items = await itemsOf(page);
   const kept = items.filter((item) => !item.dim).map((item) => item.id);
@@ -149,7 +151,7 @@ test("test_selected", async () => {
 // 形状の指定の無い「利用者を増やす」を選ぶと、根と「目的」と自身だけが残る（PlainSelected）
 test("test_plain_selected", async () => {
   // 準備・実行
-  const page = await openStory("plain-selected");
+  const page = await openStory({ id: "plain-selected" });
   // 検証
   const kept = (await itemsOf(page))
     .filter((item) => !item.dim)
@@ -160,7 +162,7 @@ test("test_plain_selected", async () => {
 // 補足の layout の色の面と閉じた状態（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await openStory("colored");
+  const page = await openStory({ id: "colored" });
   // 検証
   const purpose = page.locator('[data-node="a1"]');
   await expect(purpose.getAttribute("class")).resolves.toContain(
@@ -175,7 +177,7 @@ test("test_colored", async () => {
 // 案内の手順 2: 全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い（Walked）
 test("test_walked", async () => {
   // 準備・実行
-  const page = await openStory("walked");
+  const page = await openStory({ id: "walked" });
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(14);
@@ -188,7 +190,7 @@ test("test_walked", async () => {
 // ヒントをオフにすると、説明のマーカーが無い（HintsOff）
 test("test_hints_off", async () => {
   // 準備・実行
-  const page = await openStory("hints-off");
+  const page = await openStory({ id: "hints-off" });
   // 検証
   await expect(
     page.locator(".mdmark-diagram-stage .mdmark-diagram-info").count(),
@@ -199,7 +201,10 @@ test("test_hints_off", async () => {
 // 幅 390px の置き場所では、等倍のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
@@ -214,7 +219,7 @@ test("test_narrow", async () => {
 // 項目の押せる要素は名前と役割を持ち、項目の中にフォーカスできる要素を入れ子にしない（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const hit = page.locator('[data-node="体制"] > .mdmark-diagram-node-hit');
   await expect(hit.getAttribute("role")).resolves.toBe("button");
@@ -239,7 +244,7 @@ test("test_accessibility", async () => {
 // 項目の文字と形状の指定の無い項目の枠線、ポインターを重ねた項目と選んだ項目の面（Default・Selected）
 test("test_item_appearance", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証: 名前は 13px・400、根の名前は 15px・600、名前の文字の上のポインターは pointer
   const fontOf = (selector: string) =>
     page.locator(selector).evaluate((element) => {
@@ -277,7 +282,7 @@ test("test_item_appearance", async () => {
   const hovered = await backgroundOf(item);
   expect(hovered).not.toBe(before);
   // 検証: 選んだ項目は、選んでいない同じ枝の項目と面の色が違う
-  const selected = await openStory("selected");
+  const selected = await openStory({ id: "selected" });
   const chosen = await selected
     .locator('.map-mindmap-item[data-node="体制"]')
     .evaluate((element) => getComputedStyle(element).backgroundColor);

@@ -1,5 +1,5 @@
 /** 要素に効いている `--mdmark-sticky-top` を px に換算して返却する（指定が無いときは 0）。`@property` で登録していない変数は指定した文字列のまま返るため、測るための要素の高さで `calc()`・`rem`・`em`・`vh` を換算する */
-export function readStickyTop(el: HTMLElement): number {
+export const readStickyTop = (el: HTMLElement): number => {
   const probe = document.createElement("div");
   probe.setAttribute("aria-hidden", "true");
   probe.style.cssText =
@@ -8,4 +8,4 @@ export function readStickyTop(el: HTMLElement): number {
   const height = probe.getBoundingClientRect().height;
   probe.remove();
   return Number.isFinite(height) ? height : 0;
-}
+};

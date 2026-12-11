@@ -34,11 +34,13 @@ const PAN_ACTIONS = new Set<ZoomAction>(["left", "right", "up", "down"]);
 export const WHEEL_LINE = 16;
 
 /** ホイールの量を px に直す。行は `WHEEL_LINE` 倍、ページは横を `page.width`・縦を `page.height` 倍にする */
-export const wheelDelta = (input: {
+export const wheelDelta = ({
+  event,
+  page,
+}: {
   event: { deltaX: number; deltaY: number; deltaMode: number };
   page: { width: number; height: number };
 }): { x: number; y: number } => {
-  const { event, page } = input;
   if (event.deltaMode === 1) {
     return { x: event.deltaX * WHEEL_LINE, y: event.deltaY * WHEEL_LINE };
   }
@@ -67,7 +69,7 @@ export const scrollParentOf = (element: HTMLElement): Element => {
 };
 
 /** 倍率が変わったときに呼ぶ関数 */
-export type ZoomChange = (zoom: number, fit: number) => void;
+export type ZoomChange = (args: { zoom: number; fit: number }) => void;
 
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
@@ -78,12 +80,12 @@ export type ZoomControl = {
   /** 今の倍率と位置を保ったまま、全体が収まる倍率とボタンの状態をもう一度求める */
   refit(): void;
   /** 中身の座標の矩形と周りの余白が表示する枠に収まる倍率と位置へ、`duration` ミリ秒かけて移す */
-  focusRect(
-    rect: FocusRect,
-    options: { margin: number; duration: number },
-  ): void;
+  focusRect(args: {
+    rect: FocusRect;
+    options: { margin: number; duration: number };
+  }): void;
   /** 倍率を変えずに、中身の座標の矩形の中心が表示する枠の中央に来る位置へ `duration` ミリ秒かけて移す。全体が収まる倍率で矩形が見えていれば移さない */
-  centerRect(rect: FocusRect, options: { duration: number }): void;
+  centerRect(args: { rect: FocusRect; options: { duration: number } }): void;
   /** 中身の大きさを差し替え、全体が収まる倍率に対する今の倍率の比（倍率の文字）を保つ */
   resize(next: { width: number; height: number }): void;
   /** 全体が収まる倍率に対する今の倍率の比を返却する */
@@ -108,13 +110,17 @@ export const zoomControlOf = (viewport: HTMLElement): ZoomControl | undefined =>
 const STOP_EVENTS = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
 
 /** 表示する枠の操作とツールのボタン（`data-tool`）の押下で `stop` を呼ぶ（帯の区切りなど、ほかの押下では止めない） */
-const listenStops = (options: {
+const listenStops = ({
+  viewport,
+  tools,
+  stop,
+  signal,
+}: {
   viewport: HTMLElement;
   tools: HTMLElement;
   stop: () => void;
   signal: AbortSignal;
 }): void => {
-  const { viewport, tools, stop, signal } = options;
   for (const type of STOP_EVENTS)
     viewport.addEventListener(type, stop, { passive: true, signal });
   tools.addEventListener(
@@ -131,12 +137,15 @@ const listenStops = (options: {
 };
 
 /** ホイール: `enabled` のとき、拡大して縦にスクロールできる間は、表示する枠をスクロールさせず、縦の量を祖先のスクロールに、横の量（Shift を押しながらの縦の量を含む）を表示する枠の横のスクロールにする */
-const listenWheelToScroller = (options: {
+const listenWheelToScroller = ({
+  viewport,
+  enabled,
+  signal,
+}: {
   viewport: HTMLElement;
   enabled: boolean;
   signal: AbortSignal;
 }): void => {
-  const { viewport, enabled, signal } = options;
   if (!enabled) {
     return;
   }
@@ -166,7 +175,22 @@ const listenWheelToScroller = (options: {
 };
 
 /** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
-export function attachZoom(options: {
+export const attachZoom = ({
+  viewport,
+  content,
+  size,
+  tools,
+  onChange,
+  onPanStart,
+  fitHeight = true,
+  dragIgnore,
+  dragOwner,
+  keyTargets = [viewport, tools],
+  percentBase = "content",
+  fitMin = 0,
+  touchPan,
+  wheelToScroller,
+}: {
   /** 表示する枠 */
   viewport: HTMLElement;
   /** 倍率を掛ける中身（親の要素を倍率を掛けた大きさのノードにする） */
@@ -195,26 +219,74 @@ export function attachZoom(options: {
   touchPan?: "native" | "pointer";
   /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
   wheelToScroller?: boolean;
-}): ZoomControl {
-  const {
-    viewport,
-    content,
-    size,
-    tools,
-    onChange,
-    onPanStart,
-    fitHeight = true,
-    dragIgnore,
-    dragOwner,
-    keyTargets = [viewport, tools],
-    percentBase = "content",
-    fitMin = 0,
-    touchPan,
-    wheelToScroller,
-  } = options;
+}): ZoomControl => {
+  /** 倍率の文字とスクリーンリーダー向けの名前を合わせる */
+  const showZoomText = (scale: number): void => {
+    if (!zoomText) {
+      return;
+    }
+    const base = percentBase === "fit" ? state.fit : 1;
+    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
+    zoomText.setAttribute(
+      "aria-label",
+      `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
+    );
+  };
+  /** 押したボタンが押せなくなったときは、フォーカスを表示する枠へ移して失わせない */
+  const keepFocus = (): void => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLButtonElement &&
+      tools.contains(active) &&
+      active.disabled
+    ) {
+      viewport.focus({ preventScroll: true });
+    }
+  };
+
+  /** 中身の座標の矩形の中心 */
+  const centerOf = (rect: FocusRect): { x: number; y: number } => ({
+    x: rect.x + rect.width / 2,
+    y: rect.y + rect.height / 2,
+  });
+
+  /** 倍率 `target` と、表示する枠の中央に来る中身の座標 `to` へ、`duration` ミリ秒かけて移す */
+  const moveTo = ({
+    target,
+    to,
+    duration,
+  }: {
+    target: number;
+    to: { x: number; y: number };
+    duration: number;
+  }): void => {
+    if (duration <= 0) {
+      place({ scale: target, cx: to.x, cy: to.y });
+      return;
+    }
+    const from = {
+      scale: state.scale,
+      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
+      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
+    };
+    const start = performance.now();
+    const step = (now: number): void => {
+      const progress = Math.min(1, (now - start) / duration);
+      // 始めと終わりをゆるやかにする
+      const eased =
+        progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
+      place({
+        scale: from.scale + (target - from.scale) * eased,
+        cx: from.x + (to.x - from.x) * eased,
+        cy: from.y + (to.y - from.y) * eased,
+      });
+      moving = progress < 1 ? requestAnimationFrame(step) : undefined;
+    };
+    moving = requestAnimationFrame(step);
+  };
   const sizer = content.parentElement ?? content;
   const zoomText = tools.querySelector<HTMLElement>('[data-tool="fit"]');
-  const button = (name: ZoomAction): HTMLButtonElement | null =>
+  const button = (name: string): HTMLButtonElement | null =>
     tools.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`);
   const state = { scale: 1, fit: 1, atFit: true };
   /** 全体が収まる倍率を高さでも決めるか */
@@ -233,11 +305,14 @@ export function attachZoom(options: {
       ? 1
       : Math.max(
           minFit(),
-          fitScale(size, {
-            width: viewport.clientWidth,
-            height: useHeight()
-              ? viewport.clientHeight
-              : Number.POSITIVE_INFINITY,
+          fitScale({
+            content: size,
+            box: {
+              width: viewport.clientWidth,
+              height: useHeight()
+                ? viewport.clientHeight
+                : Number.POSITIVE_INFINITY,
+            },
           }),
         );
 
@@ -262,7 +337,7 @@ export function attachZoom(options: {
     content.style.setProperty("--mdmark-zoom", String(scale));
     sizer.style.width = `${size.width * scale}px`;
     sizer.style.height = `${size.height * scale}px`;
-    onChange?.(scale, state.fit);
+    onChange?.({ zoom: scale, fit: state.fit });
     showZoomText(scale);
     const out = button("out");
     const zoomIn = button("in");
@@ -279,29 +354,6 @@ export function attachZoom(options: {
         size.height * scale <= viewport.clientHeight + 1,
     );
     keepFocus();
-  };
-  /** 倍率の文字とスクリーンリーダー向けの名前を合わせる */
-  const showZoomText = (scale: number): void => {
-    if (!zoomText) {
-      return;
-    }
-    const base = percentBase === "fit" ? state.fit : 1;
-    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
-    zoomText.setAttribute(
-      "aria-label",
-      `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
-    );
-  };
-  /** 押したボタンが押せなくなったときは、フォーカスを表示する枠へ移して失わせない */
-  const keepFocus = (): void => {
-    const active = document.activeElement;
-    if (
-      active instanceof HTMLButtonElement &&
-      tools.contains(active) &&
-      active.disabled
-    ) {
-      viewport.focus({ preventScroll: true });
-    }
   };
 
   /** 全体が収まる倍率と位置に戻す */
@@ -329,7 +381,15 @@ export function attachZoom(options: {
   };
 
   /** 表示する枠の中の点（`clientX`・`clientY`）の下の中身の点を保ったまま倍率を変える */
-  const zoomAt = (scale: number, clientX: number, clientY: number): void => {
+  const zoomAt = ({
+    scale,
+    clientX,
+    clientY,
+  }: {
+    scale: number;
+    clientX: number;
+    clientY: number;
+  }): void => {
     const next = clamp(scale);
     const rect = viewport.getBoundingClientRect();
     const offsetX = clientX - rect.left;
@@ -343,7 +403,7 @@ export function attachZoom(options: {
   };
 
   /** 中身を動かす（右・下が正） */
-  const pan = (dx: number, dy: number): void => {
+  const pan = ({ dx, dy }: { dx: number; dy: number }): void => {
     viewport.scrollLeft += dx;
     viewport.scrollTop += dy;
     state.atFit = false;
@@ -353,13 +413,13 @@ export function attachZoom(options: {
     in: () => zoomTo(state.scale * ZOOM.step),
     out: () => zoomTo(state.scale / ZOOM.step),
     fit: reset,
-    left: () => pan(-ZOOM.pan, 0),
-    right: () => pan(ZOOM.pan, 0),
-    up: () => pan(0, -ZOOM.pan),
-    down: () => pan(0, ZOOM.pan),
+    left: () => pan({ dx: -ZOOM.pan, dy: 0 }),
+    right: () => pan({ dx: ZOOM.pan, dy: 0 }),
+    up: () => pan({ dx: 0, dy: -ZOOM.pan }),
+    down: () => pan({ dx: 0, dy: ZOOM.pan }),
   };
-  for (const name of Object.keys(actions) as ZoomAction[]) {
-    button(name)?.addEventListener("click", actions[name], { signal });
+  for (const [name, action] of Object.entries(actions)) {
+    button(name)?.addEventListener("click", action, { signal });
   }
 
   // キー: +・-・0 で拡大・縮小・戻す、矢印キーで動かす。動かせるときだけ既定の動きを止める
@@ -403,6 +463,11 @@ export function attachZoom(options: {
   // 動かした後の次の 1 回の `click` を止める受け取り（リンク先を開かない）
   let releaseClick: (() => void) | undefined;
   const suppressNextClick = (): void => {
+    const release = (): void => {
+      window.removeEventListener("click", onClick, true);
+      clearTimeout(timer);
+      releaseClick = undefined;
+    };
     releaseClick?.();
     const onClick = (event: MouseEvent): void => {
       event.preventDefault();
@@ -410,11 +475,6 @@ export function attachZoom(options: {
       release();
     };
     const timer = setTimeout(() => release(), 0);
-    const release = (): void => {
-      window.removeEventListener("click", onClick, true);
-      clearTimeout(timer);
-      releaseClick = undefined;
-    };
     window.addEventListener("click", onClick, true);
     releaseClick = release;
   };
@@ -528,7 +588,11 @@ export function attachZoom(options: {
         return;
       }
       event.preventDefault();
-      zoomAt((pinch.scale * pair.distance) / pinch.distance, pair.x, pair.y);
+      zoomAt({
+        scale: (pinch.scale * pair.distance) / pinch.distance,
+        clientX: pair.x,
+        clientY: pair.y,
+      });
     },
     { passive: false, signal },
   );
@@ -601,61 +665,35 @@ export function attachZoom(options: {
   listenStops({ viewport, tools, stop: stopMoving, signal });
 
   /** 倍率と、表示する枠の中央に来る中身の座標を当てる */
-  const place = (scale: number, cx: number, cy: number): void => {
+  const place = ({
+    scale,
+    cx,
+    cy,
+  }: {
+    scale: number;
+    cx: number;
+    cy: number;
+  }): void => {
     state.atFit = Math.abs(scale - state.fit) < ZOOM_EPSILON;
     apply(scale);
     viewport.scrollLeft = cx * scale - viewport.clientWidth / 2;
     viewport.scrollTop = cy * scale - viewport.clientHeight / 2;
   };
 
-  const focusRect = (
-    rect: FocusRect,
-    { margin, duration }: { margin: number; duration: number },
-  ): void => {
+  const focusRect = ({
+    rect,
+    options: { margin, duration },
+  }: {
+    rect: FocusRect;
+    options: { margin: number; duration: number };
+  }): void => {
     stopMoving();
     const fit = Math.min(
       (viewport.clientWidth - margin * 2) / Math.max(rect.width, 1),
       (viewport.clientHeight - margin * 2) / Math.max(rect.height, 1),
     );
     const target = Math.min(ceil(), Math.max(state.fit, fit));
-    moveTo(target, centerOf(rect), duration);
-  };
-
-  /** 中身の座標の矩形の中心 */
-  const centerOf = (rect: FocusRect): { x: number; y: number } => ({
-    x: rect.x + rect.width / 2,
-    y: rect.y + rect.height / 2,
-  });
-
-  /** 倍率 `target` と、表示する枠の中央に来る中身の座標 `to` へ、`duration` ミリ秒かけて移す */
-  const moveTo = (
-    target: number,
-    to: { x: number; y: number },
-    duration: number,
-  ): void => {
-    if (duration <= 0) {
-      place(target, to.x, to.y);
-      return;
-    }
-    const from = {
-      scale: state.scale,
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
-    };
-    const start = performance.now();
-    const step = (now: number): void => {
-      const progress = Math.min(1, (now - start) / duration);
-      // 始めと終わりをゆるやかにする
-      const eased =
-        progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
-      place(
-        from.scale + (target - from.scale) * eased,
-        from.x + (to.x - from.x) * eased,
-        from.y + (to.y - from.y) * eased,
-      );
-      moving = progress < 1 ? requestAnimationFrame(step) : undefined;
-    };
-    moving = requestAnimationFrame(step);
+    moveTo({ target, to: centerOf(rect), duration });
   };
 
   /** 中身の座標の矩形の全体が表示する枠に見えているか */
@@ -672,15 +710,18 @@ export function attachZoom(options: {
     );
   };
 
-  const centerRect = (
-    rect: FocusRect,
-    { duration }: { duration: number },
-  ): void => {
+  const centerRect = ({
+    rect,
+    options: { duration },
+  }: {
+    rect: FocusRect;
+    options: { duration: number };
+  }): void => {
     stopMoving();
     if (state.atFit && isVisible(rect)) {
       return;
     }
-    moveTo(state.scale, centerOf(rect), duration);
+    moveTo({ target: state.scale, to: centerOf(rect), duration });
   };
 
   const resize = (next: { width: number; height: number }): void => {
@@ -697,7 +738,7 @@ export function attachZoom(options: {
       return;
     }
     state.fit = computeFit();
-    place(clamp(ratio * state.fit), center.x, center.y);
+    place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
   };
 
   const setRatio = (ratio: number): void => {
@@ -706,7 +747,7 @@ export function attachZoom(options: {
       x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
       y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
     };
-    place(clamp(ratio * state.fit), center.x, center.y);
+    place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
   };
 
   const control: ZoomControl = {
@@ -728,4 +769,4 @@ export function attachZoom(options: {
   };
   controls.set(viewport, control);
   return control;
-}
+};

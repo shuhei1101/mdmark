@@ -1,11 +1,10 @@
 import { afterEach, expect, test } from "vitest";
+import type * as PartStatesInteractModule from "../../../../src/shared/part-states.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 部品の開閉の記録を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL で読み込む） */
-const loadPartStates = (): Promise<
-  typeof import("../../../../src/shared/part-states.interact.ts")
-> =>
+const loadPartStates = (): Promise<typeof PartStatesInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/shared/part-states.interact.ts",
@@ -26,32 +25,32 @@ afterEach(() => {
 const TREE_HTML = '<div class="mdmark-tree"><ul></ul></div>';
 
 /** 中身の `id` を持つセクションの HTML */
-function sectionHtml(id: string, body: string): string {
+const sectionHtml = ({ id, body }: { id: string; body: string }): string => {
   return `<div class="mdmark-section-body" id="${id}">${body}</div>`;
-}
+};
 
 /** `details` の `toggle` を待つ */
-function nextToggle(details: HTMLDetailsElement): Promise<unknown> {
+const nextToggle = (details: HTMLDetailsElement): Promise<unknown> => {
   return new Promise((resolve) =>
     details.addEventListener("toggle", resolve, { once: true }),
   );
-}
+};
 
 /** `details` の `summary` を押し、`toggle` を待つ */
-async function clickSummary(details: HTMLDetailsElement): Promise<void> {
+const clickSummary = async (details: HTMLDetailsElement): Promise<void> => {
   const toggled = nextToggle(details);
   details.querySelector("summary")?.click();
   await toggled;
-}
+};
 
 /** 描いた要素の中の最初の `details` を返却する（無ければ例外） */
-function firstDetails(root: HTMLElement): HTMLDetailsElement {
+const firstDetails = (root: HTMLElement): HTMLDetailsElement => {
   const details = root.querySelector<HTMLDetailsElement>("details");
   if (!details) {
     throw new Error("details が無い");
   }
   return details;
-}
+};
 
 // 囲むセクションとその中の順番で鍵を作る（正常系）
 test("test_part_key", async () => {
@@ -59,8 +58,8 @@ test("test_part_key", async () => {
   const { partKey } = await loadPartStates();
   const root = createRootFromHtml(
     TREE_HTML +
-      sectionHtml("section-a", TREE_HTML + TREE_HTML) +
-      sectionHtml("section-b", TREE_HTML),
+      sectionHtml({ id: "section-a", body: TREE_HTML + TREE_HTML }) +
+      sectionHtml({ id: "section-b", body: TREE_HTML }),
   );
   const trees = [...root.querySelectorAll("div.mdmark-tree")];
   // 実行
@@ -81,10 +80,13 @@ test("test_part_key_when_nested_section", async () => {
   // 準備
   const { partKey } = await loadPartStates();
   const root = createRootFromHtml(
-    sectionHtml(
-      "section-a",
-      TREE_HTML + sectionHtml("section-a-1", TREE_HTML) + TREE_HTML,
-    ),
+    sectionHtml({
+      id: "section-a",
+      body:
+        TREE_HTML +
+        sectionHtml({ id: "section-a-1", body: TREE_HTML }) +
+        TREE_HTML,
+    }),
   );
   const trees = [...root.querySelectorAll("div.mdmark-tree")];
   const third = trees[2];

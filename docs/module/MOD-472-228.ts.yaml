@@ -59,11 +59,15 @@ functions:
 
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; options?: { onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: options
+      - name: params.options
         type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates }'
         required: false
         description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
@@ -72,21 +76,21 @@ functions:
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
     side_effects: 表の DOM を書き換え、イベントと `ResizeObserver` を付ける
     callees:
-      - 'MOD-472-218#functions[compareCells]'
-      - 'MOD-472-218#functions[matchesFilter]'
+      - MOD-472-218#functions[compareCells]
+      - MOD-472-218#functions[matchesFilter]
       - MOD-472-315#functions[renderTableTools]
-      - 'MOD-472-229#functions[visibleText]'
-      - 'MOD-472-229#functions[cellValue]'
-      - 'MOD-472-218#functions[findUnreadableTotals]'
-      - 'MOD-472-218#functions[tableToMarkdown]'
-      - 'MOD-472-232#functions[copyText]'
+      - MOD-472-229#functions[visibleText]
+      - MOD-472-229#functions[cellValue]
+      - MOD-472-218#functions[findUnreadableTotals]
+      - MOD-472-218#functions[tableToMarkdown]
+      - MOD-472-232#functions[copyText]
       - MOD-472-315#functions[renderCopyPanel]
       - MOD-472-347#functions[attachAutoColumnWidths]
-      - 'MOD-472-218#functions[bottomHeadCells]'
-      - 'MOD-472-218#functions[mergeSpans]'
-      - 'MOD-472-218#functions[fitPinnedColumns]'
-      - 'MOD-472-226#functions[attachColumnResize]'
-      - 'MOD-472-218#functions[columnWidthLimit]'
+      - MOD-472-218#functions[bottomHeadCells]
+      - MOD-472-218#functions[mergeSpans]
+      - MOD-472-218#functions[fitPinnedColumns]
+      - MOD-472-226#functions[attachColumnResize]
+      - MOD-472-218#functions[columnWidthLimit]
       - MOD-472-315#functions[renderTableMenu]
       - MOD-472-348#functions[partKey]
       - MOD-472-218#functions[compareSortCells]
@@ -163,7 +167,7 @@ functions:
         summary: 形式のメニューで TSV を選び、表示している行と列をコピーして 2 秒でボタンを戻す
         condition: '`data-features="sort pin filter columns copy"`・`data-hide="1"`・`data-filter="0:text"` の表（列 `名前`・`説明`・`更新日`、名前 `りんご`・`みかん`・`りんご飴`、更新日 `2026-10-01`・`2026-10-10`・`2026-10-20`）を `りんご` で絞り、表のメニューのボタンと「表をコピー」を押して `TSV` を押す'
         mock: '`navigator.clipboard.writeText` を記録して解決する関数に、時計を偽の時計に差し替える'
-        expected: '「表をコピー」を押した後に形式のメニューが `hidden` を持たず、`TSV` を押した後に形式のメニューと表のメニューが `hidden` でフォーカスが表のメニューのボタン。`名前\t更新日\nりんご\t2026-10-01\nりんご飴\t2026-10-20` で 1 回呼ばれ、表のメニューのボタンが `data-state="copied"` と `check` のアイコン、`mdmark-table-status` が `TSVをコピーしました`、2 秒進めると `idle`'
+        expected: 「表をコピー」を押した後に形式のメニューが `hidden` を持たず、`TSV` を押した後に形式のメニューと表のメニューが `hidden` でフォーカスが表のメニューのボタン。`名前\t更新日\nりんご\t2026-10-01\nりんご飴\t2026-10-20` で 1 回呼ばれ、表のメニューのボタンが `data-state="copied"` と `check` のアイコン、`mdmark-table-status` が `TSVをコピーしました`、2 秒進めると `idle`
       - name: test_attach_tables_when_copy_denied
         case: 正常
         summary: 拒まれたら手動でコピーするパネルを出し、Esc で閉じる
@@ -229,7 +233,7 @@ functions:
         summary: 階層の表のコピーに畳んだ行を含め、キーを全体のパスで記載し、補った行を含めない
         condition: '`data-tree="0"` の表（キーは `features.table`・`aliases[].id`）で `aliases[]` を畳み、Markdown の表でコピーする'
         mock: '`navigator.clipboard.writeText` を代役にする'
-        expected: '記載した文字の本文の行が `features.table`・`aliases[].id` の 2 行で、キーのセルが全体のパスのまま。`features`・`aliases[]` の行が無い'
+        expected: 記載した文字の本文の行が `features.table`・`aliases[].id` の 2 行で、キーのセルが全体のパスのまま。`features`・`aliases[]` の行が無い
       - name: test_attach_tables_when_columns_notified
         case: 正常
         summary: 列の表示を切り替えるたびに、表の番号と隠している列の見出しで通知する
@@ -271,7 +275,7 @@ functions:
         summary: 見えている幅に収まらない選んだ列は留めず、ボタンを留まっていない状態にし、幅が広がれば再び留める
         condition: '`pinDefault: true` を指定して、幅 390px の要素（留める列が 2 列までしか収まらない）に、どの列も同じ長さの値の 10 列の表を付け、3 列目と 9 列目のピン止めを押し、要素の幅を 800px にし、390px に戻す'
         mock: なし
-        expected: '押した後、1・3 列目のセルが `sticky` で、9 列目のセルは `sticky` でなく `left`・`right` が空、9 列目のボタンが `aria-pressed="true"`・`is-unpinned` で `aria-label` と `title` が `「{列名}」の列をピン止め（表の幅に収まらないため留まっていません）`。800px にした後、9 列目のセルが `sticky` でボタンが `is-unpinned` を持たない。390px に戻した後、9 列目が再び `sticky` でなくボタンが `is-unpinned` を持つ'
+        expected: 押した後、1・3 列目のセルが `sticky` で、9 列目のセルは `sticky` でなく `left`・`right` が空、9 列目のボタンが `aria-pressed="true"`・`is-unpinned` で `aria-label` と `title` が `「{列名}」の列をピン止め（表の幅に収まらないため留まっていません）`。800px にした後、9 列目のセルが `sticky` でボタンが `is-unpinned` を持たない。390px に戻した後、9 列目が再び `sticky` でなくボタンが `is-unpinned` を持つ
       - name: test_attach_tables_when_pinned_through_exceed_visible_width
         case: 正常
         summary: '`through` の表は、押した列までのうち収まる列だけを留め、押した列のボタンを留まっていない状態にする'
@@ -418,9 +422,9 @@ functions:
         expected: 値の配列の表は昇順で 1 行目・2 行目・3 行目の順。読み込めない属性の表は `33,10,2` の順
     refs:
       - IF-472-35#constraints[列の表示の通知]
-      - 'MOD-472-218#functions[computeTotal]'
-      - 'MOD-472-218#functions[tableToTsv]'
-      - 'MOD-583-17#functions[rowIdFromHash]'
+      - MOD-472-218#functions[computeTotal]
+      - MOD-472-218#functions[tableToTsv]
+      - MOD-583-17#functions[rowIdFromHash]
       - MOD-472-315#functions[renderTableBar]
       - MOD-472-315#functions[renderTotalRows]
   - name: captureTableState
@@ -465,11 +469,15 @@ functions:
     scope: internal
     summary: '`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替えの順）で適用する。列の表示を適用しても `onColumnsChange` は通知しない'
     args:
-      - name: wrapper
+      - name: params
+        type: '{ wrapper: HTMLElement; state: TableState }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
         type: HTMLElement
         required: true
         description: '`div.mdmark-table`'
-      - name: state
+      - name: params.state
         type: TableState
         required: true
         description: '`captureTableState` が記録した状態'

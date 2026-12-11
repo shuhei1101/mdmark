@@ -64,7 +64,7 @@ type InteractionContext = {
 };
 
 /** セクションと行の詳細・表・CSV・wide・タブ・2 つの文を比べる範囲の操作を付ける */
-function attachLayouts(context: InteractionContext): Array<() => void> {
+const attachLayouts = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
   // 閉じたセクションの中の行へは、`attachTables` が行へ送信する前に `attachSections` がセクションを開いておく
@@ -87,14 +87,17 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
     // 列の幅は行内のコードを区切った後に測る
     wrapTableCodes(root);
     detachers.push(
-      attachTables(root, {
-        onColumnsChange: context.onColumnsChange,
-        pinMode: context.pinMode,
-        pinDefault: context.pinDefault,
-        longColumnMin: context.longColumnMin,
-        partStates,
-        followHash: context.followHash,
-        sortFilterStates: context.tableStates,
+      attachTables({
+        root,
+        options: {
+          onColumnsChange: context.onColumnsChange,
+          pinMode: context.pinMode,
+          pinDefault: context.pinDefault,
+          longColumnMin: context.longColumnMin,
+          partStates,
+          followHash: context.followHash,
+          sortFilterStates: context.tableStates,
+        },
       }),
     );
   }
@@ -109,35 +112,46 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
   }
   if (features.tabs === true) {
     detachers.push(
-      attachTabs(root, {
-        followHash: context.followHash,
-        states: context.tabStates,
+      attachTabs({
+        root,
+        options: {
+          followHash: context.followHash,
+          states: context.tabStates,
+        },
       }),
     );
   }
   if (features.compare === true) {
-    detachers.push(attachCompare(root, { attach: context.attachContent }));
+    detachers.push(
+      attachCompare({ root, options: { attach: context.attachContent } }),
+    );
   }
   return detachers;
-}
+};
 
 /** コードブロック・ファイルツリー・図と操作できる部品・脚注と注記・用語の操作を付ける */
-function attachBlocks(context: InteractionContext): Array<() => void> {
+const attachBlocks = (context: InteractionContext): Array<() => void> => {
   const { root, features, placement, partStates } = context;
   const detachers: Array<() => void> = [];
   if (features.code === true) {
     detachers.push(attachCodeCopy(root));
-    detachers.push(attachCodeFolds(root, partStates));
+    detachers.push(attachCodeFolds({ root, states: partStates }));
   }
   if (features.tree === true) {
-    detachers.push(attachFileTrees(root, partStates));
+    detachers.push(attachFileTrees({ root, states: partStates }));
   }
   if (features.code === true || features.tree === true) {
     detachers.push(
-      attachCodeWraps(root, {
-        defaultWrap: context.codeWrap,
-        partStates,
-        blocks: { code: features.code === true, tree: features.tree === true },
+      attachCodeWraps({
+        root,
+        options: {
+          defaultWrap: context.codeWrap,
+          partStates,
+          blocks: {
+            code: features.code === true,
+            tree: features.tree === true,
+          },
+        },
       }),
     );
   }
@@ -149,7 +163,9 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
         heights: context.diagramHeights,
       }),
     );
-    detachers.push(attachParams(root, context.paramDefinitions));
+    detachers.push(
+      attachParams({ root, definitions: context.paramDefinitions }),
+    );
   }
   if (features.footnotes === true || features.annotations === true) {
     detachers.push(attachFootnotes({ root, placement }));
@@ -158,10 +174,12 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
     detachers.push(attachTermTips({ root, placement }));
   }
   return detachers;
-}
+};
 
 /** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドルを付ける */
-function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
+const attachImagesAndVideos = (
+  context: InteractionContext,
+): Array<() => void> => {
   const { root, features } = context;
   const detachers: Array<() => void> = [];
   if (features.lightbox === true) {
@@ -171,26 +189,28 @@ function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
     detachers.push(attachMediaRatios({ root }));
   }
   if (features.media === true) {
-    detachers.push(attachMediaModal(root, context.mediaAutoplay));
+    detachers.push(
+      attachMediaModal({ root, mediaAutoplay: context.mediaAutoplay }),
+    );
     if (features["media-resize"] === true) {
       detachers.push(attachMediaResizes({ root, widths: context.mediaWidths }));
     }
   }
   return detachers;
-}
+};
 
 /** 埋め込んだ HTML の幅とヒント・画像と動画・部品の開閉の記録・GIF の操作を付ける */
-function attachMedia(context: InteractionContext): Array<() => void> {
+const attachMedia = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
   if (features.html === true) {
     detachers.push(attachEmbeddedHtml(root));
     // ヒントのマーカーと中身は、`hints` がオンのときだけ `render` が出す。操作もオンのときだけ付ける
     if (features.hints === true) {
-      for (const embedded of ownedElements<HTMLElement>(
+      for (const embedded of ownedElements<HTMLElement>({
         root,
-        "div.mdmark-html",
-      )) {
+        selector: "div.mdmark-html",
+      })) {
         detachers.push(
           attachDiagramTips({
             figure: embedded,
@@ -209,10 +229,30 @@ function attachMedia(context: InteractionContext): Array<() => void> {
     detachers.push(attachGifs(root));
   }
   return detachers;
-}
+};
 
 /** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
-export function attachInteractions(options: {
+export const attachInteractions = ({
+  root,
+  features,
+  placement,
+  diagramPlacement,
+  paramDefinitions,
+  pinMode,
+  pinDefault,
+  codeWrap,
+  longColumnMin,
+  onColumnsChange,
+  mediaAutoplay,
+  sectionStates,
+  partStates,
+  tabStates,
+  tableStates,
+  diagramHeights,
+  mediaWidths,
+  revealHash,
+  followHash,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 文書で決まった機能のオン・オフ */
@@ -251,44 +291,43 @@ export function attachInteractions(options: {
   revealHash?: boolean;
   /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */
   followHash?: boolean;
-}): () => void {
+}): (() => void) => {
   const context: InteractionContext = {
-    root: options.root,
-    features: options.features,
-    placement: options.placement,
-    diagramPlacement: options.diagramPlacement,
-    paramDefinitions: options.paramDefinitions ?? [],
-    pinMode: options.pinMode,
-    pinDefault: options.pinDefault,
-    codeWrap: options.codeWrap,
-    longColumnMin: options.longColumnMin,
-    onColumnsChange: options.onColumnsChange,
-    mediaAutoplay: options.mediaAutoplay,
-    sectionStates: options.sectionStates,
-    partStates: options.partStates,
-    tabStates: options.tabStates,
-    tableStates: options.tableStates,
-    diagramHeights: options.diagramHeights ?? new Map(),
-    mediaWidths: options.mediaWidths ?? new Map(),
-    revealHash: options.revealHash,
-    followHash: options.followHash !== false,
-    attachContent: (element) => {
-      const {
-        sectionStates: _sections,
-        partStates: _parts,
-        tabStates: _tabs,
-        tableStates: _tables,
-        diagramHeights: _heights,
-        mediaWidths: _widths,
-        ...rest
-      } = options;
-      return attachInteractions({
-        ...rest,
+    root,
+    features,
+    placement,
+    diagramPlacement,
+    paramDefinitions: paramDefinitions ?? [],
+    pinMode,
+    pinDefault,
+    codeWrap,
+    longColumnMin,
+    onColumnsChange,
+    mediaAutoplay,
+    sectionStates,
+    partStates,
+    tabStates,
+    tableStates,
+    diagramHeights: diagramHeights ?? new Map(),
+    mediaWidths: mediaWidths ?? new Map(),
+    revealHash,
+    followHash: followHash !== false,
+    attachContent: (element) =>
+      attachInteractions({
+        features,
+        placement,
+        diagramPlacement,
+        paramDefinitions,
+        pinMode,
+        pinDefault,
+        codeWrap,
+        longColumnMin,
+        onColumnsChange,
+        mediaAutoplay,
         root: element,
         revealHash: false,
         followHash: false,
-      });
-    },
+      }),
   };
   const detachers = [
     ...attachLayouts(context),
@@ -300,4 +339,4 @@ export function attachInteractions(options: {
       detach();
     }
   };
-}
+};

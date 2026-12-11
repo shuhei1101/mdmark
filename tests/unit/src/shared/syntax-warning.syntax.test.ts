@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** 行番号（1 から）に中身を配置した Markdown を作る */
-function markdownAt(blocks: Record<number, string[]>): string {
+const markdownAt = (blocks: Record<number, string[]>): string => {
   const lines: string[] = [];
   for (const [at, content] of Object.entries(blocks).sort(
-    ([a], [b]) => Number(a) - Number(b),
+    (...[[a], [b]]) => Number(a) - Number(b),
   )) {
     while (lines.length < Number(at) - 1) {
       lines.push("");
@@ -13,7 +13,7 @@ function markdownAt(blocks: Record<number, string[]>): string {
     lines.push(...content);
   }
   return `${lines.join("\n")}\n`;
-}
+};
 
 // マーカーの行を場所にし、マーカーを持たない警告は後ろのブロックの行にする（正常系）
 test("test_collect_warnings_rule", () => {
@@ -32,7 +32,7 @@ test("test_collect_warnings_rule", () => {
     20: ["```tree", "src/", "│   │   └── deep.ts", "```"],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings.map(({ line, kind }) => ({ line, kind }))).toEqual([
     { line: 3, kind: "syntax_warning" },
@@ -73,7 +73,7 @@ test("test_collect_warnings_rule_when_marks", () => {
     ],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings.map(({ line }) => line)).toEqual([3, 11, 20]);
 });
@@ -98,7 +98,7 @@ test("test_collect_warnings_rule_when_mark_notes", () => {
     17: ["<!-- section: closed -->"],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(
     warnings.map(({ line, kind, legacySyntax }) => ({
@@ -131,7 +131,7 @@ test("test_record_mark_notes", () => {
     ],
   });
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-syntax-warning");
   expect(html).not.toContain("foo");

@@ -4,6 +4,8 @@ import type { AddressInfo } from "node:net";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import type { WriteTextFile } from "../../../../../src/plugin/setup/server.ts";
+import { unchecked } from "../../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../../helpers/cli.ts";
 
 /** start-server の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -35,43 +37,49 @@ const hasTmux = (() => {
 })();
 
 /** 空いたポートを取って閉じ、その番号を返却する */
-async function findFreePort(): Promise<number> {
+const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = probe.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(probe.address());
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;
-}
+};
 
 /** 実際のコマンドを実行する RunCommand */
-const runReal = (env: NodeJS.ProcessEnv) => (command: string, args: string[]) =>
-  new Promise<{ code: number; stdout: string }>((resolve) => {
-    execFile(command, args, { env }, (error, stdout) => {
-      resolve({
-        code: error ? Number(error.code ?? 1) : 0,
-        stdout: String(stdout),
+const runReal =
+  (env: NodeJS.ProcessEnv) =>
+  ({ command, args }: { command: string; args: string[] }) =>
+    new Promise<{ code: number; stdout: string }>((resolve) => {
+      execFile(command, args, { env }, (...[error, stdout]) => {
+        resolve({
+          code: error ? Number(error.code ?? 1) : 0,
+          stdout: String(stdout),
+        });
       });
     });
-  });
+
+/** 本物のファイルに書き込む WriteTextFile */
+const writeText: WriteTextFile = ({ path, data }) =>
+  writeFile(path, data, "utf8");
 
 /** 呼ばれた引数を貯め、応答を関数で決める RunCommand */
-function createFakeRun(
-  respond: (
-    args: string[],
-    calls: string[][],
-  ) => { code: number; stdout?: string },
-) {
+const createFakeRun = (
+  respond: (args: { args: string[]; calls: string[][] }) => {
+    code: number;
+    stdout?: string;
+  },
+) => {
   const calls: string[][] = [];
-  const run = async (_command: string, args: string[]) => {
+  const run = async ({ args }: { command: string; args: string[] }) => {
     calls.push(args);
-    const { code, stdout = "" } = respond(args, calls);
+    const { code, stdout = "" } = respond({ args, calls });
     return { code, stdout };
   };
   return { run, calls };
-}
+};
 
 /** 一時の端末の環境変数 */
-async function createTerminal(extra: NodeJS.ProcessEnv = {}) {
+const createTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const home = await createTempDir();
   const env: NodeJS.ProcessEnv = {
     HOME: home,
@@ -82,7 +90,7 @@ async function createTerminal(extra: NodeJS.ProcessEnv = {}) {
     ...extra,
   };
   return { home, env };
-}
+};
 
 const noSleep = async () => {};
 
@@ -127,7 +135,10 @@ test.skipIf(!hasTmux)(
     });
     const run = runReal(env);
     cleanups.push(async () => {
-      await run("tmux", ["kill-session", "-t", "=mdmark-mcp"]);
+      await run({
+        command: "tmux",
+        args: ["kill-session", "-t", "=mdmark-mcp"],
+      });
     });
     // 実行
     const result = await startServer({
@@ -137,7 +148,7 @@ test.skipIf(!hasTmux)(
       launcher: undefined,
       run,
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      writeFile,
+      writeFile: writeText,
     });
     // 検証
     expect(result.result).toBe("started");
@@ -168,7 +179,7 @@ test("test_start_server_when_launcher_missing", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 2 });
@@ -190,7 +201,7 @@ test("test_start_with_tmux_when_timed_out", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 3 });
@@ -206,10 +217,13 @@ test("test_start_with_tmux_when_session_closed", async () => {
   // 準備
   const { startServer } = await loadServer();
   const { home, env } = await createTerminal();
-  await writeFiles(home, {
-    "state/serve.log": "Error: listen EADDRINUSE: address already in use\n",
+  await writeFiles({
+    root: home,
+    files: {
+      "state/serve.log": "Error: listen EADDRINUSE: address already in use\n",
+    },
   });
-  const { run } = createFakeRun((args) =>
+  const { run } = createFakeRun(({ args }) =>
     args[0] === "has-session" ? { code: 1 } : { code: 0 },
   );
   // 実行
@@ -220,7 +234,7 @@ test("test_start_with_tmux_when_session_closed", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 1 });
@@ -266,9 +280,9 @@ test("test_start_with_tmux_when_port_taken", async () => {
   cleanups.push(
     () => new Promise<void>((resolve) => other.close(() => resolve())),
   );
-  const { port } = other.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(other.address());
   const { env } = await createTerminal({ MDMARK_PORT: String(port) });
-  const { run, calls } = createFakeRun((args) =>
+  const { run, calls } = createFakeRun(({ args }) =>
     args[0] === "has-session" ? { code: 1 } : { code: 0 },
   );
   // 実行
@@ -279,7 +293,7 @@ test("test_start_with_tmux_when_port_taken", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 1 });
@@ -288,7 +302,7 @@ test("test_start_with_tmux_when_port_taken", async () => {
 });
 
 /** 常駐サーバー（MCP）を空いたポートで起動し、止める関数を返却する */
-async function serveMcp(port: number): Promise<() => Promise<void>> {
+const serveMcp = async (port: number): Promise<() => Promise<void>> => {
   const { runServe } = await loadHttp();
   const controller = new AbortController();
   const lines: string[] = [];
@@ -305,43 +319,49 @@ async function serveMcp(port: number): Promise<() => Promise<void>> {
     controller.abort();
     await serving;
   };
-}
+};
 
 /** 呼ばれたコマンドと引数を貯め、応答を関数で決める RunCommand */
-function createFakeCommands(
-  respond: (
-    command: string,
-    args: string[],
-  ) =>
+const createFakeCommands = (
+  respond: (args: {
+    command: string;
+    args: string[];
+  }) =>
     | Promise<{ code: number; stdout?: string }>
     | { code: number; stdout?: string },
-) {
+) => {
   const calls: Array<{ command: string; args: string[] }> = [];
-  const run = async (command: string, args: string[]) => {
+  const run = async ({
+    command,
+    args,
+  }: {
+    command: string;
+    args: string[];
+  }) => {
     calls.push({ command, args });
-    const { code, stdout = "" } = await respond(command, args);
+    const { code, stdout = "" } = await respond({ command, args });
     return { code, stdout };
   };
-  const has = (command: string, ...args: string[]) =>
+  const has = ({ command, args }: { command: string; args: string[] }) =>
     calls.some(
       (call) =>
         call.command === command &&
-        args.every((arg, index) => call.args[index] === arg),
+        args.every((...[arg, index]) => call.args[index] === arg),
     );
-  const indexOf = (command: string, ...args: string[]) =>
+  const indexOf = ({ command, args }: { command: string; args: string[] }) =>
     calls.findIndex(
       (call) =>
         call.command === command &&
-        args.every((arg, index) => call.args[index] === arg),
+        args.every((...[arg, index]) => call.args[index] === arg),
     );
   return { run, calls, has, indexOf };
-}
+};
 
 /** 偽のコマンドの応答 */
 type FakeResponse = { code: number; stdout?: string };
 
 /** 応答を引くキー（systemctl は 2 つ目の引数、tmux は 1 つ目の引数を添える） */
-const commandKey = (command: string, args: string[]) => {
+const commandKey = ({ command, args }: { command: string; args: string[] }) => {
   if (command === "systemctl") return `systemctl ${args[1]}`;
   return command === "tmux" ? `tmux ${args[0]}` : command;
 };
@@ -350,31 +370,36 @@ const commandKey = (command: string, args: string[]) => {
 const respondBy =
   (
     handlers: Record<string, () => FakeResponse | Promise<FakeResponse>>,
-  ): ((
-    command: string,
-    args: string[],
-  ) => FakeResponse | Promise<FakeResponse>) =>
-  (command, args) =>
-    handlers[commandKey(command, args)]?.() ?? { code: 0 };
+  ): ((args: {
+    command: string;
+    args: string[];
+  }) => FakeResponse | Promise<FakeResponse>) =>
+  ({ command, args }) =>
+    handlers[commandKey({ command, args })]?.() ?? { code: 0 };
 
 /** systemctl --user show の Key=Value の行 */
-const showLines = (state: {
+const showLines = ({
+  active,
+  sub,
+  restarts,
+  enabled,
+}: {
   active: string;
   sub?: string;
   restarts?: number;
   enabled?: boolean;
 }) =>
-  `ActiveState=${state.active}\nSubState=${state.sub ?? "running"}\nNRestarts=${state.restarts ?? 0}\nMainPID=${state.active === "active" ? 100 : 0}\nUnitFileState=${state.enabled ? "enabled" : "disabled"}\n`;
+  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${restarts ?? 0}\nMainPID=${active === "active" ? 100 : 0}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
 
 /** 書き込みを数える writeFile */
-function countingWriteFile() {
+const countingWriteFile = () => {
   const written: string[] = [];
-  const write = async (path: string, data: string) => {
+  const write = async ({ path, data }: { path: string; data: string }) => {
     written.push(path);
     await writeFile(path, data);
   };
   return { write, written };
-}
+};
 
 // auto は systemd が使えれば systemd、引数は移し替えをしない（正常系）
 test("test_resolve_launcher", async () => {
@@ -471,14 +496,17 @@ test("test_wait_for_listening", async () => {
 });
 
 /** systemd --user が使える端末の環境変数と、unit の名前 */
-async function createSystemdTerminal(extra: NodeJS.ProcessEnv = {}) {
+const createSystemdTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const { home, env } = await createTerminal(extra);
   env.XDG_CONFIG_HOME = join(home, "config");
-  await writeFiles(home, {
-    "settings.yaml": "serve:\n  systemdUnit: mdmark-test-u\n",
+  await writeFiles({
+    root: home,
+    files: {
+      "settings.yaml": "serve:\n  systemdUnit: mdmark-test-u\n",
+    },
   });
   return { home, env, unit: "mdmark-test-u" };
-}
+};
 
 // unit が無ければ記載して enable --now する（正常系）
 test("test_start_with_systemd", async () => {
@@ -487,7 +515,7 @@ test("test_start_with_systemd", async () => {
   const { env, unit } = await createSystemdTerminal();
   const port = Number(env.MDMARK_PORT);
   let active = false;
-  const { run, indexOf } = createFakeCommands(async (command, args) => {
+  const { run, indexOf } = createFakeCommands(async ({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };
     }
@@ -524,8 +552,14 @@ test("test_start_with_systemd", async () => {
   expect(result.changes).toEqual(["unit_written"]);
   expect(result.unit).toBe(unit);
   expect(result.stop).toBe(`systemctl --user disable --now ${unit}`);
-  const reload = indexOf("systemctl", "--user", "daemon-reload");
-  const enable = indexOf("systemctl", "--user", "enable", "--now", unit);
+  const reload = indexOf({
+    command: "systemctl",
+    args: ["--user", "daemon-reload"],
+  });
+  const enable = indexOf({
+    command: "systemctl",
+    args: ["--user", "enable", "--now", unit],
+  });
   expect(reload).toBeGreaterThanOrEqual(0);
   expect(enable).toBeGreaterThan(reload);
   const unitFile = await readFile(
@@ -542,7 +576,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   const { env, unit } = await createSystemdTerminal();
   const port = Number(env.MDMARK_PORT);
   let active = false;
-  const { run, has } = createFakeCommands(async (command, args) => {
+  const { run, has } = createFakeCommands(async ({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };
     }
@@ -569,7 +603,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
     run,
     sleep: noSleep,
   };
-  await startServer({ ...options, env, writeFile });
+  await startServer({ ...options, env, writeFile: writeText });
   const { write, written } = countingWriteFile();
   // 実行
   const result = await startServer({
@@ -580,7 +614,9 @@ test("test_start_with_systemd_when_path_differs", async () => {
   // 検証
   expect(result.result).toBe("already_running");
   expect(written).toEqual([]);
-  expect(has("systemctl", "--user", "restart", unit)).toBe(false);
+  expect(has({ command: "systemctl", args: ["--user", "restart", unit] })).toBe(
+    false,
+  );
 }, 60_000);
 
 // unit が active でなくポートが待ち受けていれば記載しない（異常系）
@@ -592,9 +628,9 @@ test("test_start_with_systemd_when_port_taken", async () => {
   cleanups.push(
     () => new Promise<void>((resolve) => other.close(() => resolve())),
   );
-  const { port } = other.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(other.address());
   const { env } = await createSystemdTerminal({ MDMARK_PORT: String(port) });
-  const { run, has } = createFakeCommands((command, args) => {
+  const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };
     }
@@ -617,7 +653,7 @@ test("test_start_with_systemd_when_port_taken", async () => {
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 1 });
   expect(written).toEqual([]);
-  expect(has("systemctl", "--user", "enable")).toBe(false);
+  expect(has({ command: "systemctl", args: ["--user", "enable"] })).toBe(false);
 });
 
 // NRestarts が増えたら待たずに 1（異常系）
@@ -656,12 +692,14 @@ test("test_start_with_systemd_when_exited", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 1 });
   await expect(result).rejects.toThrow("Failed");
-  expect(has("systemctl", "--user", "disable", "--now", unit)).toBe(true);
+  expect(
+    has({ command: "systemctl", args: ["--user", "disable", "--now", unit] }),
+  ).toBe(true);
 });
 
 // 上限を超えたら 3（異常系）
@@ -672,7 +710,7 @@ test("test_start_with_systemd_when_timed_out", async () => {
     MDMARK_START_TIMEOUT_SEC: "0",
   });
   let enabled = false;
-  const { run, has } = createFakeCommands((command, args) => {
+  const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };
     }
@@ -699,11 +737,13 @@ test("test_start_with_systemd_when_timed_out", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 3 });
-  expect(has("systemctl", "--user", "disable", "--now", unit)).toBe(true);
+  expect(
+    has({ command: "systemctl", args: ["--user", "disable", "--now", unit] }),
+  ).toBe(true);
 });
 
 // 設定で tmux に固定すると active な unit を disable --now する（正常系）
@@ -711,8 +751,12 @@ test("test_start_with_tmux_when_migrating", async () => {
   // 準備
   const { startServer } = await loadServer();
   const { home, env } = await createTerminal();
-  await writeFiles(home, {
-    "settings.yaml": "serve:\n  launcher: tmux\n  systemdUnit: mdmark-test-u\n",
+  await writeFiles({
+    root: home,
+    files: {
+      "settings.yaml":
+        "serve:\n  launcher: tmux\n  systemdUnit: mdmark-test-u\n",
+    },
   });
   const port = Number(env.MDMARK_PORT);
   let active = true;
@@ -747,19 +791,16 @@ test("test_start_with_tmux_when_migrating", async () => {
     launcher: undefined,
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   expect(result.launcher).toBe("tmux");
   expect(result.changes).toEqual(["unit_disabled"]);
-  const disable = indexOf(
-    "systemctl",
-    "--user",
-    "disable",
-    "--now",
-    "mdmark-test-u",
-  );
-  const start = indexOf("tmux", "new-session");
+  const disable = indexOf({
+    command: "systemctl",
+    args: ["--user", "disable", "--now", "mdmark-test-u"],
+  });
+  const start = indexOf({ command: "tmux", args: ["new-session"] });
   expect(disable).toBeGreaterThanOrEqual(0);
   expect(start).toBeGreaterThan(disable);
 }, 60_000);
@@ -770,7 +811,7 @@ test("test_start_with_tmux_when_unit_running", async () => {
   const { startServer } = await loadServer();
   const { env } = await createTerminal();
   cleanups.push(await serveMcp(Number(env.MDMARK_PORT)));
-  const { run, has } = createFakeCommands((command, args) => {
+  const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };
     }
@@ -790,11 +831,13 @@ test("test_start_with_tmux_when_unit_running", async () => {
     launcher: "tmux",
     run,
     sleep: noSleep,
-    writeFile,
+    writeFile: writeText,
   });
   // 検証
   expect(result.result).toBe("already_running");
   expect(result.launcher).toBe("systemd");
-  expect(has("systemctl", "--user", "disable")).toBe(false);
-  expect(has("tmux", "new-session")).toBe(false);
+  expect(has({ command: "systemctl", args: ["--user", "disable"] })).toBe(
+    false,
+  );
+  expect(has({ command: "tmux", args: ["new-session"] })).toBe(false);
 }, 60_000);

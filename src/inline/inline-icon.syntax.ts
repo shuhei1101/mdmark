@@ -18,18 +18,24 @@ const ICON_PREFIX = "icon:";
 const ESCAPED_PREFIX = "icon\\:";
 
 /** 名前のアイコンの形状を、まとめたアイコン、`render`・`mount` の `icons` の順に参照する */
-const iconNodeOf = (
-  name: string,
-  icons: Record<string, MdmarkIconNode> | undefined,
-): MdmarkIconNode | undefined =>
-  (bundledIconNode(name) as MdmarkIconNode | undefined) ??
+const iconNodeOf = ({
+  name,
+  icons,
+}: {
+  name: string;
+  icons: Record<string, MdmarkIconNode> | undefined;
+}): MdmarkIconNode | undefined =>
+  bundledIconNode(name) ??
   (icons && Object.hasOwn(icons, name) ? icons[name] : undefined);
 
 /** 行内のコード 1 つを、頭が `icon:` で名前の記載方法に合えば行内のアイコンにする。合わない名前は警告を返却する */
-const buildInlineIcon = (
-  child: Token,
-  env: RenderEnv,
-): SyntaxWarning | undefined => {
+const buildInlineIcon = ({
+  child,
+  env,
+}: {
+  child: Token;
+  env: RenderEnv;
+}): SyntaxWarning | undefined => {
   if (child.content.startsWith(ESCAPED_PREFIX)) {
     child.content = `${ICON_PREFIX}${child.content.slice(ESCAPED_PREFIX.length)}`;
     return undefined;
@@ -48,15 +54,18 @@ const buildInlineIcon = (
       message: `の \`${name}\` は Lucide のアイコンの名前になりません。名前は英小文字・数字・\`-\` で記載します（例: \`rocket\`）。記載した文字のまま表示しています。`,
     };
   }
-  const node = iconNodeOf(name, env.icons);
+  const node = iconNodeOf({ name, icons: env.icons });
   child.type = "html_inline";
-  child.content = markOwn(renderInlineIcon({ name, node }), env.nonce);
+  child.content = markOwn({
+    html: renderInlineIcon({ name, node }),
+    nonce: env.nonce,
+  });
   return undefined;
 };
 
 /** `icon` がオンなら、頭が `icon:` の行内のコードのうち名前の記載方法に合うものを行内のアイコンにし、合わないものは段落の前に警告を配置する */
 export const buildInlineIcons = (state: StateCore): void => {
-  if (!featureOn(state, "icon")) {
+  if (!featureOn({ state, name: "icon" })) {
     return;
   }
   const env = envOf(state);
@@ -64,11 +73,13 @@ export const buildInlineIcons = (state: StateCore): void => {
   for (const [index, token] of state.tokens.entries()) {
     for (const child of token.children ?? []) {
       const warning =
-        child.type === "code_inline" ? buildInlineIcon(child, env) : undefined;
+        child.type === "code_inline"
+          ? buildInlineIcon({ child, env })
+          : undefined;
       if (warning) {
         warnings.push({ index, warning });
       }
     }
   }
-  insertWarningsBeforeBlocks(state, warnings);
+  insertWarningsBeforeBlocks({ state, warnings });
 };

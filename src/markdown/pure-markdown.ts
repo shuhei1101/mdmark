@@ -1,7 +1,10 @@
 import type { MarkdownIt as MarkdownItParser, Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { type MdmarkConfig, resolveConfig } from "../config.ts";
-import type { MdmarkParamDefinition } from "../diagram/definition.ts";
+import {
+  checkDefinitionValue,
+  isParamDefinition,
+} from "../diagram/definition.ts";
 import { paramChart } from "../diagram/param.part.ts";
 import { extensionFor } from "../extensions.ts";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
@@ -16,6 +19,7 @@ import { render } from "../render/index.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { findMarkTexts } from "../render/parser.ts";
 import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import {
   convertPureBlock,
   type PureBlock,
@@ -25,7 +29,7 @@ import {
 } from "./pure-blocks.logic.ts";
 import { convertPureInline } from "./pure-inline.logic.ts";
 
-/** `opts.figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
+/** `figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
 export type MdmarkFigure = {
   /** 図の種類 */
   kind: "chart" | "param" | "html";
@@ -44,7 +48,7 @@ export type FigureToMarkdown = (
   figure: MdmarkFigure,
 ) => string | undefined | Promise<string | undefined>;
 
-/** `toPureMarkdown` の `opts` */
+/** `toPureMarkdown` の引数のうち `markdown` 以外 */
 export type PureMarkdownOptions = {
   /** 設定。`features` だけを使用する */
   config?: MdmarkConfig | undefined;
@@ -91,23 +95,34 @@ type Context = {
 let parser: MarkdownItParser | undefined;
 
 /** 文書をトークンにする */
-function parse(markdown: string): Token[] {
+const parse = (markdown: string): Token[] => {
   parser ??= new MarkdownIt({ html: true });
   return parser.parse(markdown, {});
-}
+};
 
 /** 警告の文を、場所（取り込んだファイルと行番号）付きで記録する */
-function warn(context: Context, line: number, message: string): void {
+const warn = ({
+  context,
+  line,
+  message,
+}: {
+  context: Context;
+  line: number;
+  message: string;
+}): void => {
   const file = context.chain[context.chain.length - 1];
   const where = file === undefined ? "" : `${file} の `;
   context.warnings.push(`${where}${line} 行目: ${message}`);
-}
+};
 
 /** 設定の `features` に、文書の `features` のマーカーを重ねる */
-function featuresOf(
-  markdown: string,
-  config: MdmarkConfig | undefined,
-): Record<string, boolean> {
+const featuresOf = ({
+  markdown,
+  config,
+}: {
+  markdown: string;
+  config: MdmarkConfig | undefined;
+}): Record<string, boolean> => {
   const features = { ...resolveConfig({ config }).features };
   for (const mark of findMarkTexts(markdown)) {
     const read = mark.name === "features" ? readMarkArgs(mark.args) : undefined;
@@ -121,15 +136,18 @@ function featuresOf(
     }
   }
   return features;
-}
+};
 
 /** 文書の見出しを、行内を変換した文字にして文書の順に返却する */
-function headingsOf(
-  markdown: string,
-  features: Record<string, boolean>,
-): PureHeading[] {
+const headingsOf = ({
+  markdown,
+  features,
+}: {
+  markdown: string;
+  features: Record<string, boolean>;
+}): PureHeading[] => {
   const tokens = parse(markdown);
-  return tokens.flatMap((token, index) => {
+  return tokens.flatMap((...[token, index]) => {
     const inline = tokens[index + 1];
     if (token.type !== "heading_open" || inline?.type !== "inline") {
       return [];
@@ -143,20 +161,20 @@ function headingsOf(
     const level = Number(token.tag.slice(1));
     return [name === undefined ? { level, text } : { level, text, name }];
   });
-}
+};
 
 /** 機能がオンの `fig` のマーカーの ID。それ以外のブロックは `undefined` */
-function figIdOf(block: PureBlock): string | undefined {
+const figIdOf = (block: PureBlock): string | undefined => {
   const id = block.mark?.options.id;
   const fig = block.kind === "mark" && !block.off && block.mark?.name === "fig";
   return fig && typeof id === "string" && id !== "" ? id : undefined;
-}
+};
 
 /** `fig` のマーカーの ID に、直後のブロックの種類ごとの番号を振る */
-function numbersOf(blocks: PureBlock[]): Map<string, string> {
+const numbersOf = (blocks: PureBlock[]): Map<string, string> => {
   const numbers = new Map<string, string>();
   const counts = { 図: 0, 表: 0 };
-  blocks.forEach((block, index) => {
+  blocks.forEach((...[block, index]) => {
     const id = figIdOf(block);
     if (id === undefined) {
       return;
@@ -172,10 +190,16 @@ function numbersOf(blocks: PureBlock[]): Map<string, string> {
     }
   });
   return numbers;
-}
+};
 
 /** 行の並びの行内を変換する。コードブロックの中の行は変えない */
-function convertLines(lines: string[], context: Context): string[] {
+const convertLines = ({
+  lines,
+  context,
+}: {
+  lines: string[];
+  context: Context;
+}): string[] => {
   let fence: string | undefined;
   return lines.map((line) => {
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
@@ -196,13 +220,15 @@ function convertLines(lines: string[], context: Context): string[] {
       features: context.features,
     });
   });
-}
+};
 
 /** 埋め込んだ HTML の範囲から、`ts`・`js` のコードブロックを除く */
-function withoutScripts(lines: string[]): {
+const withoutScripts = (
+  lines: string[],
+): {
   lines: string[];
   removed: boolean;
-} {
+} => {
   const dropped = new Set<number>();
   for (const token of parse(lines.join("\n"))) {
     const language = token.info.trim().split(/\s+/)[0] ?? "";
@@ -215,72 +241,98 @@ function withoutScripts(lines: string[]): {
     }
   }
   return {
-    lines: lines.filter((_, index) => !dropped.has(index)),
+    lines: lines.filter((...[_, index]) => !dropped.has(index)),
     removed: dropped.size > 0,
   };
-}
+};
+
+/** 図の範囲のマーカーの名前 */
+const FIGURE_KINDS: readonly MdmarkFigure["kind"][] = [
+  "chart",
+  "param",
+  "html",
+];
 
 /** 定義のオブジェクトの文字の項目 */
-function textOf(value: unknown, key: string): string | undefined {
-  const field = (value as Record<string, unknown> | null | undefined)?.[key];
+const textOf = ({
+  value,
+  key,
+}: {
+  value: unknown;
+  key: string;
+}): string | undefined => {
+  const field = isRecord(value) ? value[key] : undefined;
   return typeof field === "string" ? field : undefined;
-}
+};
 
 /** 定義の配列の項目の `name` を並べる */
-function namesOf(value: unknown, key: string): string[] {
-  const items = (value as Record<string, unknown> | null | undefined)?.[key];
+const namesOf = ({ value, key }: { value: unknown; key: string }): string[] => {
+  const items = isRecord(value) ? value[key] : undefined;
   if (!Array.isArray(items)) {
     return [];
   }
   return items.flatMap((item) => {
-    const name = textOf(item, "name");
+    const name = textOf({ value: item, key: "name" });
     return name === undefined ? [] : [name];
   });
-}
+};
 
 /** `param` の定義から、描いたグラフの凡例と同じ系列の名前（今の値は既定の値で描く）を取り出す */
-function paramLegendOf(definition: unknown): string[] {
-  const param = definition as {
-    knob?: { value?: unknown };
-    table?: unknown;
-  } | null;
-  const value = param?.knob?.value;
-  if (typeof value !== "number" || typeof param?.table !== "object") {
+const paramLegendOf = (definition: unknown): string[] => {
+  const checked = checkDefinitionValue({
+    directive: "param",
+    value: definition,
+  }).definition;
+  if (checked === undefined || !isParamDefinition(checked)) {
     return [];
   }
-  const { series = [] } = paramChart(
-    definition as MdmarkParamDefinition,
-    value,
-  );
+  const { series = [] } = paramChart({
+    definition: checked,
+    value: checked.knob.value,
+  });
   return series.map((item) => item.name);
-}
+};
 
 /** `chart`・`param` の定義から凡例の系列の名前を取り出す */
-function legendOf(kind: MdmarkFigure["kind"], definition: unknown): string[] {
+const legendOf = ({
+  kind,
+  definition,
+}: {
+  kind: MdmarkFigure["kind"];
+  definition: unknown;
+}): string[] => {
   if (kind === "chart") {
-    const series = namesOf(definition, "series");
-    return series.length > 0 ? series : namesOf(definition, "items");
+    const series = namesOf({ value: definition, key: "series" });
+    return series.length > 0
+      ? series
+      : namesOf({ value: definition, key: "items" });
   }
   if (kind === "param") {
     return paramLegendOf(definition);
   }
   return [];
-}
+};
 
 /** 図の範囲の Markdown を `render` で HTML にし、`chart`・`param` は定義からタイトルと凡例を取り出す */
-export function figureOf(options: {
+export const figureOf = ({
+  block,
+  index,
+  config,
+}: {
   /** 図の範囲（`splitPureBlocks` の `figure` のブロック） */
   block: PureBlock;
   /** 文書の中で何番目の図か（1 から） */
   index: number;
   /** 設定 */
   config?: MdmarkConfig | undefined;
-}): { figure: MdmarkFigure; warnings: string[] } {
-  const { block, index, config } = options;
+}): { figure: MdmarkFigure; warnings: string[] } => {
   if (block.mark === undefined) {
     throw new TypeError("figureOf: 図の範囲のブロックを指定してください。");
   }
-  const kind = block.mark.name as MdmarkFigure["kind"];
+  const kind = block.mark.name;
+  if (!oneOf(FIGURE_KINDS)(kind)) {
+    throw new TypeError(`figureOf: 図の範囲でないブロックです（${kind}）。`);
+  }
   const warnings: string[] = [];
   let lines = block.lines;
   if (kind === "html") {
@@ -292,25 +344,34 @@ export function figureOf(options: {
       );
     }
   }
-  const html = render(lines.join("\n"), config === undefined ? {} : { config });
+  const html = render({
+    markdown: lines.join("\n"),
+    ...(config === undefined ? {} : { config }),
+  });
   const definition = block.mark.definition;
   return {
     figure: {
       kind,
       index,
       html,
-      title: kind === "html" ? undefined : textOf(definition, "title"),
-      legend: legendOf(kind, definition),
+      title:
+        kind === "html"
+          ? undefined
+          : textOf({ value: definition, key: "title" }),
+      legend: legendOf({ kind, definition }),
     },
     warnings,
   };
-}
+};
 
-/** 図のブロックを、`opts.figure` の戻り値（無ければ空）にする */
-async function convertFigure(
-  block: PureFigureBlock,
-  context: Context,
-): Promise<string[]> {
+/** 図のブロックを、`figure` の戻り値（無ければ空）にする */
+const convertFigure = async ({
+  block,
+  context,
+}: {
+  block: PureFigureBlock;
+  context: Context;
+}): Promise<string[]> => {
   context.figures += 1;
   const { figure, warnings } = figureOf({
     block,
@@ -318,26 +379,33 @@ async function convertFigure(
     config: context.opts.config,
   });
   for (const warning of warnings) {
-    warn(context, block.line, warning.replace(/^\d+ 行目: /, ""));
+    warn({
+      context,
+      line: block.line,
+      message: warning.replace(/^\d+ 行目: /, ""),
+    });
   }
   const converted = await context.opts.figure?.(figure);
   return typeof converted === "string" ? [converted] : [];
-}
+};
 
 /** 拡張のマーカーを、書き出しのフックの戻り値にする。フックが無い・失敗したら取り除いて警告にする */
-async function convertExtension(
-  block: PureFigureBlock,
-  context: Context,
-): Promise<string[]> {
+const convertExtension = async ({
+  block,
+  context,
+}: {
+  block: PureFigureBlock;
+  context: Context;
+}): Promise<string[]> => {
   const { name: directive, options, definition } = block.mark;
   const extension = extensionFor(directive);
   const name = extension?.name ?? directive;
   if (extension?.toMarkdown === undefined) {
-    warn(
+    warn({
       context,
-      block.line,
-      `拡張「${name}」の ${directive} のマーカーは、書き出しのフック（toMarkdown）が無いため取り除きました`,
-    );
+      line: block.line,
+      message: `拡張「${name}」の ${directive} のマーカーは、書き出しのフック（toMarkdown）が無いため取り除きました`,
+    });
     return [];
   }
   try {
@@ -348,27 +416,33 @@ async function convertExtension(
     if (typeof converted === "string") {
       return [converted];
     }
-    warn(
+    warn({
       context,
-      block.line,
-      `拡張「${name}」の toMarkdown が文字列を返却しなかったため、${directive} のマーカーを取り除きました`,
-    );
+      line: block.line,
+      message: `拡張「${name}」の toMarkdown が文字列を返却しなかったため、${directive} のマーカーを取り除きました`,
+    });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    warn(
+    warn({
       context,
-      block.line,
-      `拡張「${name}」の toMarkdown が失敗したため、${directive} のマーカーを取り除きました（${reason}）`,
-    );
+      line: block.line,
+      message: `拡張「${name}」の toMarkdown が失敗したため、${directive} のマーカーを取り除きました（${reason}）`,
+    });
   }
   return [];
-}
+};
 
 /** 見出しの名前が `id` の見出し（無ければ見出しの ID が `id` の見出し）から、次の同じか上のレベルの見出しの前までの行 */
-function headingSection(text: string, id: string): string | undefined {
+const headingSection = ({
+  text,
+  id,
+}: {
+  text: string;
+  id: string;
+}): string | undefined => {
   const tokens = parse(text);
   const lines = text.split("\n");
-  const headings = tokens.flatMap((token, index) => {
+  const headings = tokens.flatMap((...[token, index]) => {
     if (token.type !== "heading_open" || !token.map) {
       return [];
     }
@@ -393,18 +467,18 @@ function headingSection(text: string, id: string): string | undefined {
     .slice(position + 1)
     .find((heading) => heading.level <= found.level);
   return lines.slice(found.start, next?.start ?? lines.length).join("\n");
-}
+};
 
 /** Markdown 以外の取り込むファイルを、拡張子を言語にしたコードブロックの行にする。行の範囲が無ければ `undefined` */
-function includedFileLines(file: {
+const includedFileLines = (file: {
   key: string;
   text: string;
   target: ReturnType<typeof resolveIncludePath>["target"];
-}): string[] | undefined {
+}): string[] | undefined => {
   const { key, text, target } = file;
   const selected =
     target.kind === "lines"
-      ? selectLines(text, target.from, target.to)
+      ? selectLines({ text, from: target.from, to: target.to })
       : { text };
   if (!("text" in selected)) {
     return undefined;
@@ -415,68 +489,77 @@ function includedFileLines(file: {
     ...selected.text.replace(/\n$/, "").split("\n"),
     "```",
   ];
-}
+};
 
 /** 取り込みのマーカーを、取り込む文書を純粋な Markdown にした行にする */
-async function convertInclude(
-  block: PureFigureBlock,
-  context: Context,
-): Promise<string[]> {
+const convertInclude = async ({
+  block,
+  context,
+}: {
+  block: PureFigureBlock;
+  context: Context;
+}): Promise<string[]> => {
   const written = writtenOf(block.mark.options);
-  const { key, target } = resolveIncludePath(
-    context.chain[context.chain.length - 1] ?? "",
+  const { key, target } = resolveIncludePath({
+    fromPath: context.chain[context.chain.length - 1] ?? "",
     written,
-  );
+  });
   const text = context.opts.includes?.[key];
   if (text === undefined || context.chain.includes(key)) {
-    warn(
+    warn({
       context,
-      block.line,
-      `取り込み先 ${written} を取り込めないため、取り除きました`,
-    );
+      line: block.line,
+      message: `取り込み先 ${written} を取り込めないため、取り除きました`,
+    });
     return [];
   }
   if (!isMarkdownPath(key)) {
     const lines = includedFileLines({ key, text, target });
     if (lines === undefined) {
-      warn(
+      warn({
         context,
-        block.line,
-        `取り込み先 ${written} の行の範囲が無いため、取り除きました`,
-      );
+        line: block.line,
+        message: `取り込み先 ${written} の行の範囲が無いため、取り除きました`,
+      });
     }
     return lines ?? [];
   }
   const section =
-    target.kind === "heading" ? headingSection(text, target.id) : text;
+    target.kind === "heading" ? headingSection({ text, id: target.id }) : text;
   if (section === undefined) {
-    warn(
+    warn({
       context,
-      block.line,
-      `取り込み先 ${written} の見出しが無いため、取り除きました`,
-    );
+      line: block.line,
+      message: `取り込み先 ${written} の見出しが無いため、取り除きました`,
+    });
     return [];
   }
   const included = { ...context, chain: [...context.chain, key] };
-  const converted = await convertDocument(
-    splitFrontmatter(section).body,
-    included,
-  );
+  const converted = await convertDocument({
+    markdown: splitFrontmatter(section).body,
+    context: included,
+  });
   context.figures = included.figures;
   return [converted];
-}
+};
 
 /** 記法のマーカーのブロックを変換する */
-async function convertMarkBlock(
-  block: PureFigureBlock,
-  context: Context,
-): Promise<string[]> {
+const convertMarkBlock = async ({
+  block,
+  context,
+}: {
+  block: PureFigureBlock;
+  context: Context;
+}): Promise<string[]> => {
   const { name, options } = block.mark;
   if (block.off) {
-    return convertLines(convertPureBlock({ block, headings: [] }), context);
+    return convertLines({
+      lines: convertPureBlock({ block, headings: [] }),
+      context,
+    });
   }
   if (name === "include") {
-    return convertInclude(block, context);
+    return convertInclude({ block, context });
   }
   if (name === "fig") {
     const id = typeof options.id === "string" ? `fig-${options.id}` : "";
@@ -488,89 +571,93 @@ async function convertMarkBlock(
     return lines;
   }
   // 範囲の中の記法と図も変換する
-  return [await convertDocument(lines.join("\n"), context)];
-}
+  return [await convertDocument({ markdown: lines.join("\n"), context })];
+};
 
 /** 1 つのブロックを純粋な Markdown の行にする */
-async function convertBlock(
-  block: PureBlock,
-  context: Context,
-): Promise<string[]> {
+const convertBlock = async ({
+  block,
+  context,
+}: {
+  block: PureBlock;
+  context: Context;
+}): Promise<string[]> => {
   const { mark } = block;
   if (block.kind === "text") {
-    return convertLines(
-      convertPureBlock({ block, headings: context.headings }),
+    return convertLines({
+      lines: convertPureBlock({ block, headings: context.headings }),
       context,
-    );
+    });
   }
   if (mark === undefined) {
     return convertPureBlock({ block, headings: context.headings });
   }
   const marked = { ...block, mark };
   if (block.kind === "figure") {
-    return convertFigure(marked, context);
+    return convertFigure({ block: marked, context });
   }
   if (block.kind === "extension") {
-    return convertExtension(marked, context);
+    return convertExtension({ block: marked, context });
   }
-  return convertMarkBlock(marked, context);
-}
+  return convertMarkBlock({ block: marked, context });
+};
 
 /** 前後の空行を除く */
-function trimBlankLines(text: string): string {
+const trimBlankLines = (text: string): string => {
   return text.replace(/^(?:[ \t]*\n)+/, "").replace(/(?:\n[ \t]*)+$/, "");
-}
+};
 
 /** 文書をブロックに分けて変換し、ブロックの間を空行 1 行でつなぐ */
-async function convertDocument(
-  markdown: string,
-  context: Context,
-): Promise<string> {
+const convertDocument = async ({
+  markdown,
+  context,
+}: {
+  markdown: string;
+  context: Context;
+}): Promise<string> => {
   const parts: string[] = [];
   for (const block of splitPureBlocks({
     markdown,
     features: context.features,
   })) {
     const text = trimBlankLines(
-      (await convertBlock(block, context)).join("\n"),
+      (await convertBlock({ block, context })).join("\n"),
     );
     if (text.trim() !== "") {
       parts.push(text);
     }
   }
   return parts.join("\n\n");
-}
+};
 
 /** 引数を検査し、文書をブロックに分けて変換し、図と拡張のフックの戻り値を入れた純粋な Markdown と警告を返却する */
-export async function toPureMarkdown(
-  markdown: string,
-  opts: PureMarkdownOptions = {},
-): Promise<PureMarkdownResult> {
+export const toPureMarkdown = async ({
+  markdown,
+  ...opts
+}: PureMarkdownOptions & { markdown: string }): Promise<PureMarkdownResult> => {
   if (typeof markdown !== "string") {
     throw new TypeError(
       "toPureMarkdown: markdown は文字列で指定してください。",
     );
   }
   if (opts.figure !== undefined && typeof opts.figure !== "function") {
-    throw new TypeError(
-      "toPureMarkdown: opts.figure は関数で指定してください。",
-    );
+    throw new TypeError("toPureMarkdown: figure は関数で指定してください。");
   }
   const { body, content } = splitFrontmatter(markdown);
-  const features = featuresOf(body, opts.config);
+  const features = featuresOf({ markdown: body, config: opts.config });
   const context: Context = {
     opts,
     features,
     numbers: numbersOf(splitPureBlocks({ markdown: body, features })),
-    headings: headingsOf(body, features),
+    headings: headingsOf({ markdown: body, features }),
     warnings: [],
     figures: 0,
     chain: [],
   };
-  const converted = await convertDocument(body, context);
+  const converted = await convertDocument({ markdown: body, context });
   const front = content === undefined ? "" : `---\n${content}\n---\n\n`;
   return {
     markdown: `${front}${converted}\n`,
     warnings: context.warnings,
   };
-}
+};

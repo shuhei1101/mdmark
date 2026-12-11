@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** データの印を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPacket = () => import("../../../../src/map/packet.ts");
@@ -11,8 +12,13 @@ const groupsOf = (svg: string): string[] =>
   svg.match(/<g [^>]*class="map-packet"[^>]*>/g) ?? [];
 
 /** 開始タグの属性の値 */
-const attrOf = (tag: string, name: string): string | undefined =>
-  new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1];
+const attrOf = ({
+  tag,
+  name,
+}: {
+  tag: string;
+  name: string;
+}): string | undefined => new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1];
 
 // 同じ文字列（正常系）
 test("test_packet_hash_when_same_text", async () => {
@@ -148,7 +154,7 @@ test("test_render_packets_when_same_length", async () => {
   // 準備
   const { renderPackets, resolvePacketMark } = await loadPacket();
   const wires = ["hub->a", "hub->b", "hub->c"];
-  const paths = wires.map((wire, index) => ({
+  const paths = wires.map((...[wire, index]) => ({
     owner: `data-wire="${wire}"`,
     d: "M0 0L290 0",
     length: 290,
@@ -161,7 +167,10 @@ test("test_render_packets_when_same_length", async () => {
   const firsts = wires.map((wire) => {
     const start = svg.indexOf(`data-wire="${wire}"`);
     const motion = /<animateMotion [^>]*>/.exec(svg.slice(start))?.[0] ?? "";
-    return { dur: attrOf(motion, "dur"), begin: attrOf(motion, "begin") };
+    return {
+      dur: attrOf({ tag: motion, name: "dur" }),
+      begin: attrOf({ tag: motion, name: "begin" }),
+    };
   });
   expect(new Set(firsts.map((first) => first.dur)).size).toBe(3);
   expect(new Set(firsts.map((first) => first.begin)).size).toBe(3);
@@ -172,10 +181,11 @@ const extentOf = (svg: string): number => {
   const tags = [...svg.matchAll(/<(circle|rect|polygon) [^>]*>/g)];
   const extents = tags.map(([tag, name]) => {
     const half = Number(/stroke-width:\s*([\d.]+)/.exec(tag)?.[1] ?? "0") / 2;
-    if (name === "circle") return Number(attrOf(tag, "r") ?? "0") + half;
+    if (name === "circle")
+      return Number(attrOf({ tag, name: "r" }) ?? "0") + half;
     if (name === "rect")
-      return Math.abs(Number(attrOf(tag, "x") ?? "0")) + half;
-    const values = (attrOf(tag, "points") ?? "")
+      return Math.abs(Number(attrOf({ tag, name: "x" }) ?? "0")) + half;
+    const values = (attrOf({ tag, name: "points" }) ?? "")
       .trim()
       .split(/[\s,]+/)
       .map((value) => Math.abs(Number(value)));
@@ -223,7 +233,7 @@ test("test_render_packets_when_fill", async () => {
   // 検証: どの形状・塗り方も、縁と輪郭の外側が形状の大きさに収まる
   for (const { shape, fill, svg } of cases) {
     const group = groupsOf(svg)[0] ?? "";
-    expect(attrOf(group, "data-fill")).toBe(fill);
+    expect(attrOf({ tag: group, name: "data-fill" })).toBe(fill);
     expect(extentOf(svg), `${shape} ${fill}`).toBeLessThanOrEqual(
       SIZE_LIMIT[shape] + 1e-9,
     );
@@ -253,14 +263,16 @@ test("test_render_packets_when_triangle", async () => {
   // 検証: polygon の点の幅と高さに縁の太さを足すと 11.2
   const polygon = /<polygon [^>]*>/.exec(svg)?.[0] ?? "";
   const stroke = Number(/stroke-width:\s*([\d.]+)/.exec(polygon)?.[1] ?? "0");
-  const points = attrOf(polygon, "points") ?? "";
+  const points = attrOf({ tag: polygon, name: "points" }) ?? "";
   const pairs = points
     .trim()
     .split(/\s+/)
-    .map((pair) => pair.split(",").map(Number) as [number, number]);
+    .map((pair) => unchecked<[number, number]>(pair.split(",").map(Number)));
   const xs = pairs.map(([x]) => x);
   const ys = pairs.map(([, y]) => y);
   expect(Math.max(...xs) - Math.min(...xs) + stroke).toBeCloseTo(11.2, 5);
   expect(Math.max(...ys) - Math.min(...ys) + stroke).toBeCloseTo(11.2, 5);
-  expect(attrOf(groupsOf(svg)[0] ?? "", "data-shape")).toBe("triangle");
+  expect(attrOf({ tag: groupsOf(svg)[0] ?? "", name: "data-shape" })).toBe(
+    "triangle",
+  );
 });

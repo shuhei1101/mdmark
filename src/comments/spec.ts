@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** `save` に指定する、まだ `id` の無いコメント */
 export type MdmarkCommentDraft = {
   /** 選んだ文字（前後の空白を落とす） */
@@ -55,16 +56,16 @@ export type MdmarkSelectionAction = {
 const SELECTION_ACTION_KEYS = ["id", "label", "icon"] as const;
 
 /** 空でない文字列か */
-function isFilled(value: unknown): value is string {
+const isFilled = (value: unknown): value is string => {
   return typeof value === "string" && value !== "";
-}
+};
 
 /** `load`・`save` が返却した値が `MdmarkComment` の構造かを返却する */
-export function isComment(value: unknown): value is MdmarkComment {
-  if (typeof value !== "object" || value === null) {
+export const isComment = (value: unknown): value is MdmarkComment => {
+  if (!isRecord(value)) {
     return false;
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   return (
     isFilled(record.id) &&
     isFilled(record.quote) &&
@@ -72,16 +73,18 @@ export function isComment(value: unknown): value is MdmarkComment {
     typeof record.suffix === "string" &&
     typeof record.body === "string"
   );
-}
+};
 
 /** 読み込みと保存の関数が `load`・`save` の関数を持ち、`update`・`remove` を持つなら関数かを確認し、合わなければ `name` を含む `TypeError` を投げる */
-export function checkCommentStore(
-  store: unknown,
-  name: string,
-): asserts store is MdmarkCommentStore {
-  const record = (store ?? {}) as Partial<
-    Record<keyof MdmarkCommentStore, unknown>
-  >;
+export const checkCommentStore = ({
+  store,
+  name,
+}: {
+  store: unknown;
+  name: string;
+}): void => {
+  const record: Partial<Record<keyof MdmarkCommentStore, unknown>> =
+    store ?? {};
   if (typeof record.load !== "function" || typeof record.save !== "function") {
     throw new TypeError(
       `${name} は load と save の関数を持つオブジェクトで指定してください`,
@@ -93,62 +96,59 @@ export function checkCommentStore(
   ) {
     throw new TypeError(`${name} の update と remove は関数で指定してください`);
   }
-}
+};
 
 /** `mountComments` の引数を確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export function checkCommentOptions(
-  el: unknown,
-  opts: unknown,
-): asserts opts is {
+export const checkCommentOptions: (options: unknown) => asserts options is {
+  el: HTMLElement;
   store: MdmarkCommentStore;
   docId: string;
   matchIgnore?: string;
-} {
+} = (options) => {
+  const { el, store, docId, matchIgnore } = isRecord(options) ? options : {};
   if (!(el instanceof HTMLElement)) {
     throw new TypeError("el は HTMLElement で指定してください");
   }
-  const { store, docId, matchIgnore } = (opts ?? {}) as {
-    store?: unknown;
-    docId?: unknown;
-    matchIgnore?: unknown;
-  };
-  checkCommentStore(store, "opts.store");
+  checkCommentStore({ store, name: "store" });
   if (!isFilled(docId)) {
-    throw new TypeError("opts.docId は空でない文字列で指定してください");
+    throw new TypeError("docId は空でない文字列で指定してください");
   }
   if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
-    throw new TypeError("opts.matchIgnore は文字列で指定してください");
+    throw new TypeError("matchIgnore は文字列で指定してください");
   }
-}
+};
 
 /** `selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する */
-export function checkSelectionActions(value: unknown): {
+export const checkSelectionActions = (
+  value: unknown,
+): {
   actions: Array<MdmarkSelectionAction & { index: number }>;
   error?: string;
-} {
+} => {
   if (!Array.isArray(value)) {
     return { actions: [], error: "selectionActions" };
   }
   const actions: Array<MdmarkSelectionAction & { index: number }> = [];
   const errors: string[] = [];
   const ids = new Set<string>();
-  value.forEach((item: unknown, index) => {
+  value.forEach((...[item, index]: [item: unknown, index: number]) => {
     const name = `selectionActions[${index}]`;
-    if (typeof item !== "object" || item === null) {
+    if (!isRecord(item)) {
       errors.push(name);
       return;
     }
-    const record = item as Record<string, unknown>;
-    const invalid = SELECTION_ACTION_KEYS.find((key) => !isFilled(record[key]));
-    if (invalid !== undefined) {
-      errors.push(`${name}.${invalid}`);
+    const { id, label, icon } = item;
+    const invalid = SELECTION_ACTION_KEYS.find((key) => !isFilled(item[key]));
+    if (
+      invalid !== undefined ||
+      !isFilled(id) ||
+      !isFilled(label) ||
+      !isFilled(icon)
+    ) {
+      errors.push(`${name}.${invalid ?? "id"}`);
       return;
     }
-    const action = {
-      id: record.id as string,
-      label: record.label as string,
-      icon: record.icon as string,
-    };
+    const action = { id, label, icon };
     if (ids.has(action.id)) {
       errors.push(`${name}.id`);
       return;
@@ -158,4 +158,4 @@ export function checkSelectionActions(value: unknown): {
   });
   const [error] = errors;
   return error === undefined ? { actions } : { actions, error };
-}
+};

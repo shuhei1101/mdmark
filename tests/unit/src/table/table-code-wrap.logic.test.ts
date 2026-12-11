@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
+import type * as TableCodeWrapLogicModule from "../../../../src/table/table-code-wrap.logic.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 行内のコードを区切る処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadWrap = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/table/table-code-wrap.logic.ts")
-    >("../../../../src/table/table-code-wrap.logic.ts"),
+    import.meta.glob<typeof TableCodeWrapLogicModule>(
+      "../../../../src/table/table-code-wrap.logic.ts",
+    ),
   );
 
 /** 部分ごとのコードポイントの数 */
@@ -14,9 +15,10 @@ const lengths = (parts: string[]) => parts.map((part) => [...part].length);
 
 /** 記号を持たない半角の英数字を、指定の文字数だけ並べる */
 const alnum = (count: number) =>
-  Array.from({ length: count }, (_, i) => "abcdefghij0123456789"[i % 20]).join(
-    "",
-  );
+  Array.from(
+    { length: count },
+    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+  ).join("");
 
 // 区切りの記号の後ろで区切る（正常系）
 test("test_code_wrap_parts", async () => {
@@ -75,7 +77,7 @@ test("test_code_wrap_parts_when_short", async () => {
 test("test_code_wrap_parts_when_code_points", async () => {
   // 準備
   const { codeWrapParts } = await loadWrap();
-  const text = Array.from({ length: 40 }, (_, i) =>
+  const text = Array.from({ length: 40 }, (...[_, i]) =>
     i % 3 === 0 ? "😀" : "表",
   ).join("");
   // 実行

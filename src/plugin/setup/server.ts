@@ -5,6 +5,7 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import { errorCodeOf } from "../../shared/narrow.logic.ts";
 import { CONNECT_TIMEOUT_MS, isPortListening } from "../port.ts";
 import {
   type Launcher,
@@ -28,13 +29,16 @@ import {
 } from "./systemd.ts";
 
 /** コマンドと引数を受け、終了コードと標準出力を返却する */
-export type RunCommand = (
-  command: string,
-  args: string[],
-) => Promise<{ code: number; stdout: string }>;
+export type RunCommand = (args: {
+  command: string;
+  args: string[];
+}) => Promise<{ code: number; stdout: string }>;
 
 /** ファイルを書き込む */
-export type WriteTextFile = (path: string, data: string) => Promise<void>;
+export type WriteTextFile = (args: {
+  path: string;
+  data: string;
+}) => Promise<void>;
 
 /** 待つ */
 export type Sleep = (ms: number) => Promise<void>;
@@ -84,7 +88,14 @@ type LaunchOutcome = {
 const quote = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`;
 
 /** `tmux new-session` の引数を作る。環境変数は `-e` で指定し、コマンドは `sh -c` の引数にする */
-export const buildTmuxArgs = (options: {
+export const buildTmuxArgs = ({
+  session,
+  port,
+  settingsPath,
+  stateDir,
+  command,
+  logPath,
+}: {
   session: string;
   port: number;
   settingsPath: string;
@@ -95,27 +106,29 @@ export const buildTmuxArgs = (options: {
   "new-session",
   "-d",
   "-s",
-  options.session,
+  session,
   "-e",
-  `MDMARK_PORT=${options.port}`,
+  `MDMARK_PORT=${port}`,
   "-e",
-  `MDMARK_CONFIG=${options.settingsPath}`,
+  `MDMARK_CONFIG=${settingsPath}`,
   "-e",
-  `MDMARK_STATE_DIR=${options.stateDir}`,
+  `MDMARK_STATE_DIR=${stateDir}`,
   "-e",
   "MDMARK_LAUNCHER=tmux",
   "sh",
   "-c",
-  `${options.command} 2>&1 | tee -a ${quote(options.logPath)}`,
+  `${command} 2>&1 | tee -a ${quote(logPath)}`,
 ];
 
 /** 常駐サーバーへ `initialize` と `tools/list` を送信し、ツールの名前を返却する */
-export const listToolNames = async (options: {
+export const listToolNames = async ({
+  port,
+}: {
   port: number;
 }): Promise<string[]> => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${options.port}/mcp`),
+    new URL(`http://127.0.0.1:${port}/mcp`),
   );
   await client.connect(transport);
   try {
@@ -135,7 +148,7 @@ const readLogTail = async (path: string): Promise<string> => {
       .slice(-LOG_TAIL_LINES)
       .join("\n");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return "";
     }
     throw error;
@@ -143,21 +156,27 @@ const readLogTail = async (path: string): Promise<string> => {
 };
 
 /** unit の journal の末尾を読み込む */
-const readJournalTail = async (options: {
+const readJournalTail = async ({
+  run,
+  unit,
+}: {
   run: RunCommand;
   unit: string;
 }): Promise<string> =>
   (
-    await options.run("journalctl", [
-      "--user",
-      "-u",
-      options.unit,
-      "-n",
-      String(LOG_TAIL_LINES),
-      "--no-pager",
-      "-o",
-      "cat",
-    ])
+    await run({
+      command: "journalctl",
+      args: [
+        "--user",
+        "-u",
+        unit,
+        "-n",
+        String(LOG_TAIL_LINES),
+        "--no-pager",
+        "-o",
+        "cat",
+      ],
+    })
   ).stdout.trimEnd();
 
 /** 今の unit のファイルを読み込む。無ければ `undefined` */
@@ -165,7 +184,7 @@ const readUnitFile = async (path: string): Promise<string | undefined> => {
   try {
     return await readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;
@@ -189,21 +208,34 @@ const readTimeoutSec = (env: NodeJS.ProcessEnv): number => {
     return START_TIMEOUT_SEC;
   }
   if (!/^\d+$/.test(value)) {
-    throw new SetupError(
-      `MDMARK_START_TIMEOUT_SEC の値 ${value} は 0 以上の整数で記載してください。`,
-    );
+    throw new SetupError({
+      message: `MDMARK_START_TIMEOUT_SEC の値 ${value} は 0 以上の整数で記載してください。`,
+    });
   }
   return Number(value);
 };
 
 /** ポートが使用されているときの誤り */
-const portInUse = (port: number, detail: string): SetupError =>
-  new SetupError(
-    `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-  );
+const portInUse = ({
+  port,
+  detail,
+}: {
+  port: number;
+  detail: string;
+}): SetupError =>
+  new SetupError({
+    message: `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+  });
 
 /** 引数・端末の設定・使用できる方法から、使用する起動の方法と移し替えをするかを決める */
-export const resolveLauncher = (options: {
+export const resolveLauncher = ({
+  setting,
+  systemdAvailable,
+  argument,
+  tmuxAvailable,
+  port,
+  command,
+}: {
   argument: Launcher | undefined;
   setting: LauncherSetting;
   systemdAvailable: boolean;
@@ -212,44 +244,44 @@ export const resolveLauncher = (options: {
   port: number;
 }): LauncherChoice => {
   const fromSetting =
-    options.setting === "auto"
-      ? options.systemdAvailable
-        ? "systemd"
-        : "tmux"
-      : options.setting;
-  const launcher = options.argument ?? fromSetting;
-  const usable =
-    launcher === "systemd" ? options.systemdAvailable : options.tmuxAvailable;
+    setting === "auto" ? (systemdAvailable ? "systemd" : "tmux") : setting;
+  const launcher = argument ?? fromSetting;
+  const usable = launcher === "systemd" ? systemdAvailable : tmuxAvailable;
   if (!usable) {
     const missing =
-      options.argument === undefined && options.setting === "auto"
+      argument === undefined && setting === "auto"
         ? "systemd --user も tmux も使えません"
         : launcher === "systemd"
           ? "systemd --user が使えません"
           : "tmux が見つかりません";
-    throw new SetupError(
-      `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${options.port} ${options.command}`,
-      2,
-    );
+    throw new SetupError({
+      message: `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${port} ${command}`,
+      exitCode: 2,
+    });
   }
-  return { launcher, migrate: options.argument === undefined };
+  return { launcher, migrate: argument === undefined };
 };
 
 /** `POLL_INTERVAL_MS` ごとに、終わったか・待ち受けたか・上限を超えたかを確認する */
-export const waitForListening = async (options: {
+export const waitForListening = async ({
+  timeoutSec,
+  hasExited,
+  port,
+  sleep,
+}: {
   port: number;
   timeoutSec: number;
   hasExited: () => Promise<boolean>;
   sleep: Sleep;
 }): Promise<"listening" | "exited" | "timed_out"> => {
-  const deadline = Date.now() + options.timeoutSec * 1000;
+  const deadline = Date.now() + timeoutSec * 1000;
   for (;;) {
-    if (await options.hasExited()) {
+    if (await hasExited()) {
       return "exited";
     }
     if (
       await isPortListening({
-        port: options.port,
+        port,
         timeoutMs: CONNECT_TIMEOUT_MS,
       })
     ) {
@@ -258,26 +290,27 @@ export const waitForListening = async (options: {
     if (Date.now() >= deadline) {
       return "timed_out";
     }
-    await options.sleep(POLL_INTERVAL_MS);
+    await sleep(POLL_INTERVAL_MS);
   }
 };
 
 /** 止めた常駐サーバーのポートが解放されるまで待つ。上限を超えたら `SetupError`（1） */
-const waitForPortReleased = async (options: {
+const waitForPortReleased = async ({
+  port,
+  sleep,
+}: {
   port: number;
   sleep: Sleep;
 }): Promise<void> => {
   const deadline = Date.now() + PORT_RELEASE_TIMEOUT_SEC * 1000;
-  while (
-    await isPortListening({ port: options.port, timeoutMs: CONNECT_TIMEOUT_MS })
-  ) {
+  while (await isPortListening({ port, timeoutMs: CONNECT_TIMEOUT_MS })) {
     if (Date.now() >= deadline) {
-      throw portInUse(
-        options.port,
-        `止めた常駐サーバーの待ち受けが ${PORT_RELEASE_TIMEOUT_SEC} 秒の間に解放されません`,
-      );
+      throw portInUse({
+        port,
+        detail: `止めた常駐サーバーの待ち受けが ${PORT_RELEASE_TIMEOUT_SEC} 秒の間に解放されません`,
+      });
     }
-    await options.sleep(POLL_INTERVAL_MS);
+    await sleep(POLL_INTERVAL_MS);
   }
 };
 
@@ -294,21 +327,39 @@ type LaunchOptions = {
 };
 
 /** unit のファイルを記載し、`daemon-reload`・`enable --now` か `restart` で起動して待ち受けを待つ */
-const startWithSystemd = async (
-  options: LaunchOptions & { writeFile: WriteTextFile },
-): Promise<LaunchOutcome> => {
-  const { paths, unit, run, sleep } = options;
+const startWithSystemd = async ({
+  paths,
+  unit,
+  run,
+  sleep,
+  env,
+  command,
+  session,
+  migrate,
+  writeFile,
+}: LaunchOptions & { writeFile: WriteTextFile }): Promise<LaunchOutcome> => {
   const changes: StartChange[] = [];
-  if (await closeTmuxSession(options)) {
+  if (
+    await closeTmuxSession({
+      paths,
+      unit,
+      run,
+      sleep,
+      env,
+      command,
+      session,
+      migrate,
+    })
+  ) {
     changes.push("tmux_session_closed");
   }
-  const unitPath = resolveUnitPath({ env: options.env, unit });
+  const unitPath = resolveUnitPath({ env, unit });
   const content = buildUnitFile({
     port: paths.port,
     settingsPath: paths.settingsPath,
     stateDir: paths.stateDir,
-    path: buildUnitPathEnv({ path: options.env.PATH, isExecutable }),
-    command: options.command,
+    path: buildUnitPathEnv({ path: env.PATH, isExecutable }),
+    command,
   });
   const same = (await readUnitFile(unitPath)) === content;
   const state = await readUnitState({ run, unit });
@@ -330,16 +381,18 @@ const startWithSystemd = async (
     return { result: "already_running", changes, launcher: "systemd" };
   }
   if (!same) {
-    await writeUnitFile({ ...options, unitPath, content });
+    await writeUnitFile({ run, writeFile, unitPath, content });
     changes.push("unit_written");
   }
-  await run(
-    "systemctl",
-    active ? ["--user", "restart", unit] : ["--user", "enable", "--now", unit],
-  );
+  await run({
+    command: "systemctl",
+    args: active
+      ? ["--user", "restart", unit]
+      : ["--user", "enable", "--now", unit],
+  });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(options.env),
+    timeoutSec: readTimeoutSec(env),
     hasExited: async () => hasUnitExited(await readUnitState({ run, unit })),
     sleep,
   });
@@ -354,7 +407,14 @@ const startWithSystemd = async (
 };
 
 /** 同じ unit が待ち受けていれば（自動で起動しなければ自動で起動にして）`true` を返却する。unit の外のプロセスが待ち受けていればポートが使用されている `SetupError` を投げる */
-const isUnitRunning = async (options: {
+const isUnitRunning = async ({
+  state,
+  same,
+  listening,
+  run,
+  unit,
+  port,
+}: {
   state: Awaited<ReturnType<typeof readUnitState>>;
   same: boolean;
   listening: boolean;
@@ -362,76 +422,111 @@ const isUnitRunning = async (options: {
   unit: string;
   port: number;
 }): Promise<boolean> => {
-  const { state, same, listening, run, unit } = options;
   const active = state.activeState === "active";
   if (active && same && listening) {
     if (!state.enabled) {
-      await run("systemctl", ["--user", "enable", unit]);
+      await run({ command: "systemctl", args: ["--user", "enable", unit] });
     }
     return true;
   }
   if (!active && listening) {
-    throw portInUse(
-      options.port,
-      `unit ${unit} の外のプロセスが待ち受けているため、起動していません`,
-    );
+    throw portInUse({
+      port,
+      detail: `unit ${unit} の外のプロセスが待ち受けているため、起動していません`,
+    });
   }
   return false;
 };
 
 /** unit のファイルを書き、systemd に読み込み直させる */
-const writeUnitFile = async (options: {
+const writeUnitFile = async ({
+  unitPath,
+  writeFile,
+  content,
+  run,
+}: {
   unitPath: string;
   content: string;
   writeFile: WriteTextFile;
   run: RunCommand;
 }): Promise<void> => {
-  await mkdir(dirname(options.unitPath), { recursive: true });
-  await options.writeFile(options.unitPath, options.content);
-  await options.run("systemctl", ["--user", "daemon-reload"]);
+  await mkdir(dirname(unitPath), { recursive: true });
+  await writeFile({ path: unitPath, data: content });
+  await run({
+    command: "systemctl",
+    args: ["--user", "daemon-reload"],
+  });
 };
 
 /** systemd へ移すときに、tmux のセッションで動いていれば閉じてポートが空くのを待つ。閉じたかを返却する */
-const closeTmuxSession = async (options: LaunchOptions): Promise<boolean> => {
-  const { paths, session, run, sleep } = options;
-  if (!options.migrate || !(await hasSession({ run, session }))) {
+const closeTmuxSession = async ({
+  paths,
+  session,
+  run,
+  sleep,
+  migrate,
+}: LaunchOptions): Promise<boolean> => {
+  if (!migrate || !(await hasSession({ run, session }))) {
     return false;
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   await waitForPortReleased({ port: paths.port, sleep });
   return true;
 };
 
 /** 待ち受けなかった unit を止め、journal の末尾を添えた `SetupError` を投げる */
-const failSystemdStart = async (options: {
+const failSystemdStart = async ({
+  waited,
+  run,
+  unit,
+}: {
   waited: "exited" | "timed_out";
   run: RunCommand;
   unit: string;
 }): Promise<never> => {
-  const { waited, run, unit } = options;
-  await run("systemctl", ["--user", "disable", "--now", unit]);
+  await run({
+    command: "systemctl",
+    args: ["--user", "disable", "--now", unit],
+  });
   const journal = await readJournalTail({ run, unit });
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve が終わったため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-    );
+    throw new SetupError({
+      message: `mdmark serve が終わったため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+    });
   }
-  throw new SetupError(
-    `常駐サーバーが待ち受けるまでの上限を超えたため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
-    3,
-  );
+  throw new SetupError({
+    message: `常駐サーバーが待ち受けるまでの上限を超えたため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    exitCode: 3,
+  });
 };
 
 /** tmux のセッションで `mdmark serve` を起動して待ち受けを待つ */
-const startWithTmux = async (
-  options: LaunchOptions & { systemdAvailable: boolean },
-): Promise<LaunchOutcome> => {
-  const { paths, session, run, sleep } = options;
+const startWithTmux = async ({
+  paths,
+  session,
+  run,
+  sleep,
+  systemdAvailable,
+  command,
+  env,
+  unit,
+  migrate,
+}: LaunchOptions & { systemdAvailable: boolean }): Promise<LaunchOutcome> => {
   const changes: StartChange[] = [];
   const listening = () =>
     isPortListening({ port: paths.port, timeoutMs: CONNECT_TIMEOUT_MS });
-  if (options.systemdAvailable) {
-    const unitStep = await settleUnit({ ...options, listening });
+  if (systemdAvailable) {
+    const unitStep = await settleUnit({
+      paths,
+      session,
+      run,
+      sleep,
+      command,
+      env,
+      unit,
+      migrate,
+      listening,
+    });
     if (unitStep === "running") {
       return { result: "already_running", changes, launcher: "systemd" };
     }
@@ -444,30 +539,30 @@ const startWithTmux = async (
     if (await listening()) {
       return { result: "already_running", changes, launcher: "tmux" };
     }
-    await run("tmux", ["kill-session", "-t", `=${session}`]);
+    await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
     result = "restarted";
   }
   if (await listening()) {
-    throw portInUse(
-      paths.port,
-      `セッション ${session} の外のプロセスが待ち受けているため、起動していません`,
-    );
+    throw portInUse({
+      port: paths.port,
+      detail: `セッション ${session} の外のプロセスが待ち受けているため、起動していません`,
+    });
   }
   await mkdir(paths.stateDir, { recursive: true });
-  await run(
-    "tmux",
-    buildTmuxArgs({
+  await run({
+    command: "tmux",
+    args: buildTmuxArgs({
       session,
       port: paths.port,
       settingsPath: paths.settingsPath,
       stateDir: paths.stateDir,
       logPath: paths.logPath,
-      command: options.command,
+      command,
     }),
-  );
+  });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(options.env),
+    timeoutSec: readTimeoutSec(env),
     hasExited: async () => !(await hasSession({ run, session })),
     sleep,
   });
@@ -478,41 +573,54 @@ const startWithTmux = async (
 };
 
 /** tmux で起動する前の unit の扱い: 移すときは動いている unit を止め（`disabled`）、移さないときに unit が待ち受けていれば `running`、どちらでもなければ `none` */
-const settleUnit = async (
-  options: LaunchOptions & { listening: () => Promise<boolean> },
-): Promise<"disabled" | "running" | "none"> => {
-  const { paths, unit, run, sleep } = options;
+const settleUnit = async ({
+  paths,
+  unit,
+  run,
+  sleep,
+  migrate,
+  listening,
+}: LaunchOptions & { listening: () => Promise<boolean> }): Promise<
+  "disabled" | "running" | "none"
+> => {
   const state = await readUnitState({ run, unit });
   const active = state.activeState === "active";
-  if (options.migrate && (active || state.enabled)) {
-    await run("systemctl", ["--user", "disable", "--now", unit]);
+  if (migrate && (active || state.enabled)) {
+    await run({
+      command: "systemctl",
+      args: ["--user", "disable", "--now", unit],
+    });
     await waitForPortReleased({ port: paths.port, sleep });
     return "disabled";
   }
-  if (!options.migrate && active && (await options.listening())) {
+  if (!migrate && active && (await listening())) {
     return "running";
   }
   return "none";
 };
 
 /** 待ち受けなかった tmux のセッションの、ログの末尾を添えた `SetupError` を投げる（上限を超えたときはセッションを閉じる） */
-const failTmuxStart = async (options: {
+const failTmuxStart = async ({
+  waited,
+  run,
+  session,
+  logPath,
+}: {
   waited: "exited" | "timed_out";
   run: RunCommand;
   session: string;
   logPath: string;
 }): Promise<never> => {
-  const { waited, run, session, logPath } = options;
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve が終わりました。${logPath} の末尾:\n${await readLogTail(logPath)}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-    );
+    throw new SetupError({
+      message: `mdmark serve が終わりました。${logPath} の末尾:\n${await readLogTail(logPath)}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+    });
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
-  throw new SetupError(
-    `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
-    3,
-  );
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
+  throw new SetupError({
+    message: `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    exitCode: 3,
+  });
 };
 
 /** 待ち受けているプロセスから MCP のツールの名前を受け取る。受け取れなければポートが使用されている `SetupError` を投げる */
@@ -520,15 +628,22 @@ const listServerTools = async (port: number): Promise<string[]> => {
   try {
     return await listToolNames({ port });
   } catch (error) {
-    throw portInUse(
+    throw portInUse({
       port,
-      `待ち受けているプロセスから MCP のツールの一覧を受け取れません（${error instanceof Error ? error.message : String(error)}）`,
-    );
+      detail: `待ち受けているプロセスから MCP のツールの一覧を受け取れません（${error instanceof Error ? error.message : String(error)}）`,
+    });
   }
 };
 
 /** `start-server`: 起動の方法を決め、systemd --user の unit か tmux のセッションで `mdmark serve` を起動し、待ち受けと `tools/list` を確認する */
-export const startServer = async (options: {
+export const startServer = async ({
+  env,
+  run,
+  sleep,
+  version,
+  launcher,
+  writeFile,
+}: {
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   version: string;
@@ -537,11 +652,10 @@ export const startServer = async (options: {
   sleep: Sleep;
   writeFile: WriteTextFile;
 }): Promise<StartResult> => {
-  const { env, run, sleep } = options;
   const paths = resolveSetupPaths(env);
   const command =
     env.MDMARK_SERVE_COMMAND ||
-    `npx -y github:shuhei1101/mdmark#${options.version} serve`;
+    `npx -y github:shuhei1101/mdmark#${version} serve`;
   const settings = await readYamlFile({
     path: paths.settingsPath,
     readFile: (path) => readFile(path, "utf8"),
@@ -550,7 +664,7 @@ export const startServer = async (options: {
   const session = readSessionName(settings?.raw);
   const systemdAvailable = await hasSystemd(run);
   const choice = resolveLauncher({
-    argument: options.launcher,
+    argument: launcher,
     setting: readLauncherSetting(settings?.raw),
     systemdAvailable,
     tmuxAvailable: await hasTmux(run),
@@ -569,7 +683,7 @@ export const startServer = async (options: {
   };
   const outcome =
     choice.launcher === "systemd"
-      ? await startWithSystemd({ ...launch, writeFile: options.writeFile })
+      ? await startWithSystemd({ ...launch, writeFile })
       : await startWithTmux({ ...launch, systemdAvailable });
   const tools = await listServerTools(paths.port);
   const bySystemd = outcome.launcher === "systemd";

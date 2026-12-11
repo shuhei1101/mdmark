@@ -5440,3 +5440,39 @@ files:
   tags:
   - topic:pr
   - pr:936
+- path: 938/README.md
+  name: 'PR #938 目次と概要'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
+- path: 938/要件.mark.md
+  name: 'PR #938 要件と未確定の論点'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」の要件と未確定の論点を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
+- path: 938/ライブラリ本体.mark.md
+  name: 'PR #938 ライブラリ本体の計画書'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
+- path: 938/VS Code 拡張機能.mark.md
+  name: 'PR #938 VS Code 拡張機能の計画書'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
+- path: 938/Claude Code プラグイン.mark.md
+  name: 'PR #938 Claude Code プラグインの計画書'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
+- path: 938/mdmark-style.mark.md
+  name: 'PR #938 mdmark-styleの計画書'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938

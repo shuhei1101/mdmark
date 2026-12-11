@@ -14,12 +14,18 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 状態の名前（ケバブケース）のストーリーを開く */
-function openCompare(name: string, viewport = WIDE): Promise<Page> {
-  return holder.openStory(`parts-compare--${name}`, viewport);
-}
+const openCompare = ({
+  name,
+  viewport = WIDE,
+}: {
+  name: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-compare--${name}`, viewport });
+};
 
 /** 表示している見せ方のボタンの文言と `aria-pressed` */
-function modeButtons(page: Page) {
+const modeButtons = (page: Page) => {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".mdmark-compare-mode")]
       .filter((button) => getComputedStyle(button).display !== "none")
@@ -28,10 +34,10 @@ function modeButtons(page: Page) {
         button.getAttribute("aria-pressed"),
       ]),
   );
-}
+};
 
 /** タブ名と `aria-selected`、中身の `hidden` */
-function tabState(page: Page) {
+const tabState = (page: Page) => {
   return page.evaluate(() => ({
     tabs: [...document.querySelectorAll('[role="tab"]')].map((tab) => [
       tab.textContent,
@@ -41,10 +47,10 @@ function tabState(page: Page) {
       panel.hasAttribute("hidden"),
     ),
   }));
-}
+};
 
 /** 横並びの列ごとの、見出しの文字とセルの中身の種類（変えていない・削除の色・追加の色・空き）と上端 */
-function pairColumns(page: Page) {
+const pairColumns = (page: Page) => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-diff-pair-col")].map((column) => ({
       head:
@@ -62,10 +68,10 @@ function pairColumns(page: Page) {
       ),
     })),
   );
-}
+};
 
 /** 横並びの 2 列が、名前の見出しと SideBySide の組の並びで向かい合い、左右の色の面が離れていることを確認する */
-async function expectSideBySide(page: Page): Promise<void> {
+const expectSideBySide = async (page: Page): Promise<void> => {
   const [before, after] = await pairColumns(page);
   if (!before || !after) throw new Error("列が 2 つ無い");
   expect([before.head, after.head]).toEqual(["変更前", "変更後"]);
@@ -83,7 +89,8 @@ async function expectSideBySide(page: Page): Promise<void> {
   ]);
   expect(
     before.cells.map(
-      (cell, index) => Math.abs(cell.top - (after.cells[index]?.top ?? 0)) < 1,
+      (...[cell, index]) =>
+        Math.abs(cell.top - (after.cells[index]?.top ?? 0)) < 1,
     ),
   ).toEqual([true, true, true, true]);
   const faces = await page.evaluate(() =>
@@ -97,22 +104,22 @@ async function expectSideBySide(page: Page): Promise<void> {
   const leftRight = Math.max(...(faces[0] ?? []).map((face) => face.right));
   const rightLeft = Math.min(...(faces[1] ?? []).map((face) => face.left));
   expect(rightLeft - leftRight).toBeGreaterThan(0);
-}
+};
 
 /** 本体の差分のブロックの `data-kind` を文書の順に返却する */
-function blockKinds(page: Page) {
+const blockKinds = (page: Page) => {
   return page
     .locator(".mdmark-compare-body .mdmark-diff-block")
     .evaluateAll((blocks) =>
       blocks.map((block) => block.getAttribute("data-kind")),
     );
-}
+};
 
 /** 行（コードブロックの行・表の行）の要素の、色の種類か空き（`blank`）と上端 */
 type LineState = { kind: string | null; top: number };
 
 /** 横並びの列ごとの、コードブロックの行と表の行の状態 */
-function pairLines(page: Page) {
+const pairLines = (page: Page) => {
   return page.evaluate(() => {
     const state = (line: Element) => ({
       kind:
@@ -128,19 +135,25 @@ function pairLines(page: Page) {
       }),
     );
   });
-}
+};
 
 /** 2 つの列の同じ位置の行の上端の差が 1px 未満か */
-function aligned(before: LineState[], after: LineState[]): boolean[] {
+const aligned = ({
+  before,
+  after,
+}: {
+  before: LineState[];
+  after: LineState[];
+}): boolean[] => {
   return before.map(
-    (line, index) => Math.abs(line.top - (after[index]?.top ?? 0)) < 1,
+    (...[line, index]) => Math.abs(line.top - (after[index]?.top ?? 0)) < 1,
   );
-}
+};
 
 // render が出した状態: 2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（Unmounted）
 test("test_unmounted", async () => {
   // 準備・実行
-  const page = await openCompare("unmounted");
+  const page = await openCompare({ name: "unmounted" });
   // 検証
   const texts = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".mdmark-compare-text")].map(
@@ -163,7 +176,7 @@ test("test_unmounted", async () => {
 // タブの見せ方で 1 つ目の文を選んだ: バーの左にタブの並び、右に見せ方のボタンがあり、タブが押した状態（Tabs）
 test("test_tabs", async () => {
   // 準備・実行
-  const page = await openCompare("tabs");
+  const page = await openCompare({ name: "tabs" });
   // 検証
   await expect(tabState(page)).resolves.toEqual({
     tabs: [
@@ -195,7 +208,7 @@ test("test_tabs", async () => {
 // タブの見せ方で 2 つ目の文を選んだ（TabsSecond）
 test("test_tabs_second", async () => {
   // 準備・実行
-  const page = await openCompare("tabs-second");
+  const page = await openCompare({ name: "tabs-second" });
   // 検証
   await expect(tabState(page)).resolves.toEqual({
     tabs: [
@@ -209,7 +222,7 @@ test("test_tabs_second", async () => {
 // 横並び: 左の列の見出しが変更前、右が変更後で、書き換えた項目は向かい合い、削除・追加した項目の反対の列は斜線の空き。左右の色の面の間が空いている（SideBySide）
 test("test_side_by_side", async () => {
   // 準備・実行
-  const page = await openCompare("side-by-side");
+  const page = await openCompare({ name: "side-by-side" });
   // 検証
   await expect(modeButtons(page)).resolves.toEqual([
     ["タブ", "false"],
@@ -223,7 +236,7 @@ test("test_side_by_side", async () => {
 // インライン: バーの左に凡例、1 つの並びの中で削除したブロックが削除の色、追加したブロックが追加の色（Inline）
 test("test_inline", async () => {
   // 準備・実行
-  const page = await openCompare("inline");
+  const page = await openCompare({ name: "inline" });
   // 検証
   const legend = await page
     .locator(".mdmark-compare-lead .mdmark-compare-legend")
@@ -258,7 +271,7 @@ test("test_inline", async () => {
 // インラインでコードブロックと表を行の単位で比べた: 1 つにまとまり、変えた行だけが追加・削除の色を持つ（CodeAndTable）
 test("test_code_and_table", async () => {
   // 準備・実行
-  const page = await openCompare("code-and-table");
+  const page = await openCompare({ name: "code-and-table" });
   // 検証
   await expect(page.locator(".mdmark-compare-body pre").count()).resolves.toBe(
     1,
@@ -284,10 +297,10 @@ test("test_code_and_table", async () => {
       cells.map((cell) => getComputedStyle(cell).backgroundColor),
     );
   expect(backgrounds[1]).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-del-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-del-bg)" }),
   );
   expect(backgrounds[2]).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-add-bg)" }),
   );
   expect(backgrounds[0]).not.toBe(backgrounds[1]);
 });
@@ -295,7 +308,7 @@ test("test_code_and_table", async () => {
 // 横並びでコードブロックと表を比べた: 変えた行だけに色を持ち、反対の列の同じ高さに行の空きを持つ（CodeAndTableSideBySide）
 test("test_code_and_table_side_by_side", async () => {
   // 準備・実行
-  const page = await openCompare("code-and-table-side-by-side");
+  const page = await openCompare({ name: "code-and-table-side-by-side" });
   // 検証
   const [before, after] = await pairLines(page);
   if (!before || !after) throw new Error("列が 2 つ無い");
@@ -304,16 +317,18 @@ test("test_code_and_table_side_by_side", async () => {
   expect(kinds(after.lines)).toEqual([null, null, "blank", "add", null, null]);
   expect(kinds(before.rows)).toEqual([null, "del", "blank", null]);
   expect(kinds(after.rows)).toEqual([null, "blank", "add", null]);
-  expect(aligned(before.lines, after.lines)).toEqual(
+  expect(aligned({ before: before.lines, after: after.lines })).toEqual(
     before.lines.map(() => true),
   );
-  expect(aligned(before.rows, after.rows)).toEqual(before.rows.map(() => true));
+  expect(aligned({ before: before.rows, after: after.rows })).toEqual(
+    before.rows.map(() => true),
+  );
 });
 
 // 2 つの文が同じ: インラインで差分なしの文と色を持たない段落を 1 つだけ出す（Identical）
 test("test_identical", async () => {
   // 準備・実行
-  const page = await openCompare("identical");
+  const page = await openCompare({ name: "identical" });
   // 検証
   await expect(
     page.locator(".mdmark-compare-body .mdmark-diff-empty").allTextContents(),
@@ -334,7 +349,7 @@ test("test_identical", async () => {
 // 描く先の幅が 48rem 未満で横並びを選んでいた範囲: 見せ方のボタンはタブ・インラインの 2 つで、インラインが押した状態（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openCompare("narrow", MOBILE);
+  const page = await openCompare({ name: "narrow", viewport: MOBILE });
   // 検証
   await expect(modeButtons(page)).resolves.toEqual([
     ["タブ", "false"],
@@ -347,7 +362,10 @@ test("test_narrow", async () => {
 // 狭い幅で名前が長いタブ: 見せ方のボタンをタブの並びの上の行に配置し、2 つのタブが並びの幅を分け合って、長い名前はタブの中で折り返す（NarrowLongNames）
 test("test_narrow_long_names", async () => {
   // 準備・実行
-  const page = await openCompare("narrow-long-names", MOBILE);
+  const page = await openCompare({
+    name: "narrow-long-names",
+    viewport: MOBILE,
+  });
   // 検証
   const boxes = await page.evaluate(() => {
     const rect = (element: Element | null) => {
@@ -381,7 +399,7 @@ test("test_narrow_long_names", async () => {
 // 閉じた折り畳み: 見出し 比較（変更前・変更後） だけが見える（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await openCompare("closed");
+  const page = await openCompare({ name: "closed" });
   // 検証
   const state = await page.evaluate(() => {
     const details = document.querySelector("details.mdmark-collapsible");
@@ -403,7 +421,7 @@ test("test_closed", async () => {
 // 開いた折り畳みと collapse.title: 見出し 設定の読み込み の下に見せ方のボタンとタブの見せ方が見える（OpenTitle）
 test("test_open_title", async () => {
   // 準備・実行
-  const page = await openCompare("open-title");
+  const page = await openCompare({ name: "open-title" });
   // 検証
   const state = await page.evaluate(() => {
     const details = document.querySelector("details.mdmark-collapsible");
@@ -433,7 +451,7 @@ test("test_open_title", async () => {
 // ダークの配色で SideBySide と同じ範囲（Dark）
 test("test_dark", async () => {
   // 準備・実行
-  const page = await openCompare("dark");
+  const page = await openCompare({ name: "dark" });
   // 検証
   await expectSideBySide(page);
   const actual = await page
@@ -441,14 +459,17 @@ test("test_dark", async () => {
     .first()
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(actual).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-add-bg)" }),
   );
 });
 
 // 幅 390px で横並びを選んだ範囲を印刷の媒体で出した: 見せ方のボタンが無く、左の列が変更前、右の列が変更後の 2 列のまま（SideBySidePrintNarrow）
 test("test_side_by_side_print_narrow", async () => {
   // 準備
-  const page = await openCompare("side-by-side-print-narrow", MOBILE);
+  const page = await openCompare({
+    name: "side-by-side-print-narrow",
+    viewport: MOBILE,
+  });
   // 実行
   await page.emulateMedia({ media: "print" });
   // 検証

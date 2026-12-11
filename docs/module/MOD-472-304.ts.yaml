@@ -9,7 +9,7 @@ data_models:
     container: src/config.ts
     usecase: 共通
     role: DTO
-    summary: 利用側が `opts.config` に指定する設定（公開の型）。他のキーを持っていても読み込まない
+    summary: 利用側が `config` に指定する設定（公開の型）。他のキーを持っていても読み込まない
     properties:
       - name: features
         type: Record<string, boolean> | undefined
@@ -46,7 +46,7 @@ data_models:
         description: 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`。`long_column_min` は長文の列の最小の幅（em）。読み込めない値も受けて `resolveConfig` が既定にするため、型は `unknown`
       - name: map
         type: '{ node_fit?: "height" | "width"; url_state?: boolean; kinds?: Record<string, MapKind>; lines?: Record<string, MapLine> }'
-        description: map の図のノードの広げ方・クエリ文字列に保つか・ノードの種類・線の種類（インターフェース定義『文書を描く』の `opts.config.map.*`）
+        description: map の図のノードの広げ方・クエリ文字列に保つか・ノードの種類・線の種類（インターフェース定義『文書を描く』の `config.map.*`）
       - name: media
         type: '{ width?: string; "max-height"?: string } | undefined'
         description: 動画の設定。`width` は `{width=…}` を記載していない動画の幅の既定（`1%` 〜 `100%`）、`max-height` は `{max-height=…}` を記載していない動画の高さの上限の既定（画面の高さの `1%` 〜 `100%`）。知らない値も受けて `resolveConfig` が落とすため、型は `string`

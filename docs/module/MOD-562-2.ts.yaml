@@ -9,14 +9,18 @@ functions:
     container: src/map/annotations.ts
     kind: 関数
     scope: internal
-    summary: '範囲の `data-map-annotations`（注記の ID から番号）と補足の `notes.{ID}.annotations` から、要素の ID ごとの注記 `{ number, html }`（番号の順）を返却する'
-    description: '本文は、範囲を含む `.mdmark` の要素（無ければ `document`）の中の `details.mdmark-notes` の `li.mdmark-fn-item` のうち、番号 - 1 番目の項目から読み込む。項目の `p` ごとの中身（`a.mdmark-fn-back` を除く）を `<br>` でつなぎ、`p` が無ければ項目の中身を使用する。項目は `render` が描いてサニタイズした HTML のため、補足の文字から HTML を作らない'
+    summary: 範囲の `data-map-annotations`（注記の ID から番号）と補足の `notes.{ID}.annotations` から、要素の ID ごとの注記 `{ number, html }`（番号の順）を返却する
+    description: 本文は、範囲を含む `.mdmark` の要素（無ければ `document`）の中の `details.mdmark-notes` の `li.mdmark-fn-item` のうち、番号 - 1 番目の項目から読み込む。項目の `p` ごとの中身（`a.mdmark-fn-back` を除く）を `<br>` でつなぎ、`p` が無ければ項目の中身を使用する。項目は `render` が描いてサニタイズした HTML のため、補足の文字から HTML を作らない
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; notes: Record<string, { text?: string; annotations?: string[] }> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`'
-      - name: notes
+      - name: params.notes
         type: 'Record<string, { text?: string; annotations?: string[] }>'
         required: true
         description: '`parseMapData` が読み込んだ補足の `notes`'
@@ -35,7 +39,7 @@ functions:
     container: src/map/annotations.ts
     kind: 関数
     scope: internal
-    summary: '範囲の中の `id` が `mdmark-note-owner-` で始まる持ち主ごとに、範囲を含む `.mdmark` の要素の中で `data-note-owner` がその `id` の戻るリンクを引き、リンクの `href` の `#` の後ろを持ち主の `id` にする'
+    summary: 範囲の中の `id` が `mdmark-note-owner-` で始まる持ち主ごとに、範囲を含む `.mdmark` の要素の中で `data-note-owner` がその `id` の戻るリンクを引き、リンクの `href` の `#` の後ろを持ち主の `id` にする
     description: '`attachFootnotes` が戻るリンクの `href` をページの中で一意な値に振り替え、持ち主は図を描くたびに新規作成するため、描くたびに呼ぶ。リンクが無ければ `id` を変えない'
     args:
       - name: range

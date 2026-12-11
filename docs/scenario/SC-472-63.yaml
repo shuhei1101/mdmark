@@ -56,11 +56,11 @@ scenarios:
         participant M as mdmark
         P->>M: 比較元の Markdown を指定して描かせる
         M-->>P: 段落 A・B・D を強調した文書
-        P->>M: update(描く Markdown, {baseMarkdown: 次の比較元})
+        P->>M: update({markdown: 描く Markdown, baseMarkdown: 次の比較元})
         M-->>P: 段落 D だけを強調した文書
-        P->>M: update(描く Markdown)
+        P->>M: update({markdown: 描く Markdown})
         M-->>P: 段落 D だけを強調した文書
-        P->>M: update(描く Markdown, {baseMarkdown: null})
+        P->>M: update({markdown: 描く Markdown, baseMarkdown: null})
         M-->>P: 強調の無い文書
         P-->>U: 文書を表示
       ```
@@ -68,7 +68,7 @@ scenarios:
       <!-- /map -->
     expected:
       - 次の比較元に差し替えた後、段落 D だけが追加のブロックとして強調され、削除のブロックが無い
-      - 第 2 引数を省いて `update` を呼んだ後も、前の比較元（次の比較元）との強調のまま
+      - '`baseMarkdown` を省いて `update` を呼んだ後も、前の比較元（次の比較元）との強調のまま'
       - '`baseMarkdown: null` で `update` を呼んだ後、追加・変更・削除のブロックが無い'
     test: test_normal_when_base_replaced
   - name: 正常シナリオ（比較元を指定しない）
@@ -91,7 +91,7 @@ scenarios:
         participant M as mdmark
         P->>M: 要素・Markdown・比較元 null を指定して描かせる
         M-->>P: 強調の無い文書
-        P->>M: update(描く Markdown, {baseMarkdown: 比較元})
+        P->>M: update({markdown: 描く Markdown, baseMarkdown: 比較元})
         M-->>P: 段落 A・B・D を強調した文書
         P-->>U: 文書を表示
       ```
@@ -171,7 +171,7 @@ scenarios:
         M-->>P: 変わったブロックを強調し、変わったセクションの目次の項目に変更のマーカーを付けた文書
         U->>P: 右端の線へポインターを配置する
         P-->>U: 見出し B・C・D の項目に変更のマーカーがある目次
-        P->>M: update(描く Markdown, {baseMarkdown: null})
+        P->>M: update({markdown: 描く Markdown, baseMarkdown: null})
         M-->>P: 強調と変更のマーカーの無い文書
         P-->>U: 文書を表示
       ```

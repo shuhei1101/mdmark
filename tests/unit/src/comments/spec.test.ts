@@ -5,7 +5,7 @@ const loadSpec = () => import("../../../../src/comments/spec.ts");
 
 beforeEach(() => {
   // Node には要素が無いため、`instanceof HTMLElement` で通る代役を配置する
-  vi.stubGlobal("HTMLElement", class FakeElement {});
+  vi.stubGlobal("HTMLElement", function FakeElement() {});
 });
 
 afterEach(() => {
@@ -18,19 +18,24 @@ test("test_check_comment_options_when_invalid", async () => {
   const { checkCommentOptions } = await loadSpec();
   const el = new HTMLElement();
   const store = { load: async () => [], save: async () => ({}) };
-  const cases: Array<{ el: unknown; opts: unknown; name: string }> = [
+  const cases: Array<{
+    el: unknown;
+    opts: Record<string, unknown>;
+    name: string;
+  }> = [
     { el: {}, opts: { store, docId: "panel-setup" }, name: "el" },
     {
       el,
       opts: { store: { load: async () => [] }, docId: "panel-setup" },
-      name: "opts.store",
+      name: "store",
     },
-    { el, opts: { store, docId: "" }, name: "opts.docId" },
+    { el, opts: { store, docId: "" }, name: "docId" },
   ];
   // 実行・検証
   for (const { el: target, opts, name } of cases) {
-    expect(() => checkCommentOptions(target, opts)).toThrow(TypeError);
-    expect(() => checkCommentOptions(target, opts)).toThrow(name);
+    const options = { el: target, ...opts };
+    expect(() => checkCommentOptions(options)).toThrow(TypeError);
+    expect(() => checkCommentOptions(options)).toThrow(name);
   }
 });
 
@@ -40,14 +45,14 @@ test("test_check_comment_options_when_match_ignore", async () => {
   const { checkCommentOptions } = await loadSpec();
   const el = new HTMLElement();
   const store = { load: async () => [], save: async () => ({}) };
-  const cases: unknown[] = [
+  const cases: Record<string, unknown>[] = [
     { store, docId: "panel-setup" },
     { store, docId: "panel-setup", matchIgnore: "「」" },
     { store, docId: "panel-setup", matchIgnore: "" },
   ];
   // 実行・検証
   for (const opts of cases) {
-    expect(() => checkCommentOptions(el, opts)).not.toThrow();
+    expect(() => checkCommentOptions({ el, ...opts })).not.toThrow();
   }
 });
 
@@ -59,8 +64,8 @@ test("test_check_comment_options_when_match_ignore_invalid", async () => {
   const store = { load: async () => [], save: async () => ({}) };
   const opts = { store, docId: "panel-setup", matchIgnore: 1 };
   // 実行・検証
-  expect(() => checkCommentOptions(el, opts)).toThrow(TypeError);
-  expect(() => checkCommentOptions(el, opts)).toThrow("opts.matchIgnore");
+  expect(() => checkCommentOptions({ el, ...opts })).toThrow(TypeError);
+  expect(() => checkCommentOptions({ el, ...opts })).toThrow("matchIgnore");
 });
 
 // 構造の合う値と合わない値を見分ける（正常系）
@@ -100,8 +105,12 @@ test("test_check_comment_store", async () => {
     remove: async () => {},
   };
   // 実行・検証
-  expect(() => checkCommentStore(minimal, "commentStore")).not.toThrow();
-  expect(() => checkCommentStore(editable, "commentStore")).not.toThrow();
+  expect(() =>
+    checkCommentStore({ store: minimal, name: "commentStore" }),
+  ).not.toThrow();
+  expect(() =>
+    checkCommentStore({ store: editable, name: "commentStore" }),
+  ).not.toThrow();
 });
 
 // 合わない関数ごとに名前を含めて投げる（異常系）
@@ -116,15 +125,17 @@ test("test_check_comment_store_when_invalid", async () => {
   ];
   // 実行・検証
   for (const store of cases) {
-    expect(() => checkCommentStore(store, "commentStore")).toThrow(TypeError);
-    expect(() => checkCommentStore(store, "commentStore")).toThrow(
+    expect(() => checkCommentStore({ store, name: "commentStore" })).toThrow(
+      TypeError,
+    );
+    expect(() => checkCommentStore({ store, name: "commentStore" })).toThrow(
       "commentStore",
     );
   }
 });
 
 /** 選んだ箇所のボタンの指定の 1 件 */
-const action = (id: string, label = id) => ({
+const action = ({ id, label = id }: { id: string; label?: string }) => ({
   id,
   label,
   icon: "message-circle-question",
@@ -135,7 +146,10 @@ test("test_check_selection_actions", async () => {
   // 準備
   const { checkSelectionActions } = await loadSpec();
   // 実行
-  const result = checkSelectionActions([action("ask"), action("translate")]);
+  const result = checkSelectionActions([
+    action({ id: "ask" }),
+    action({ id: "translate" }),
+  ]);
   // 検証
   expect(result.actions.map(({ id, index }) => ({ id, index }))).toEqual([
     { id: "ask", index: 0 },
@@ -160,14 +174,14 @@ test("test_check_selection_actions_when_invalid_item", async () => {
   const { checkSelectionActions } = await loadSpec();
   const value = [
     { label: "質問", icon: "message-circle-question" },
-    action("ask"),
-    { ...action("translate"), label: "" },
+    action({ id: "ask" }),
+    { ...action({ id: "translate" }), label: "" },
     null,
   ];
   // 実行
   const result = checkSelectionActions(value);
   // 検証
-  expect(result.actions).toEqual([{ ...action("ask"), index: 1 }]);
+  expect(result.actions).toEqual([{ ...action({ id: "ask" }), index: 1 }]);
   expect(result.error).toBe("selectionActions[0].id");
 });
 
@@ -177,10 +191,12 @@ test("test_check_selection_actions_when_duplicated", async () => {
   const { checkSelectionActions } = await loadSpec();
   // 実行
   const result = checkSelectionActions([
-    action("ask", "質問"),
-    action("ask", "もう 1 つ"),
+    action({ id: "ask", label: "質問" }),
+    action({ id: "ask", label: "もう 1 つ" }),
   ]);
   // 検証
-  expect(result.actions).toEqual([{ ...action("ask", "質問"), index: 0 }]);
+  expect(result.actions).toEqual([
+    { ...action({ id: "ask", label: "質問" }), index: 0 },
+  ]);
   expect(result.error).toBe("selectionActions[1].id");
 });

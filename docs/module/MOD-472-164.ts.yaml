@@ -10,15 +10,15 @@ functions:
     summary: 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付ける
     kind: 関数
     scope: internal
-    side_effects: '吹き出しの中の `li` を書き換え、`store.update`・`store.remove` を呼ぶ'
+    side_effects: 吹き出しの中の `li` を書き換え、`store.update`・`store.remove` を呼ぶ
     args:
       - name: options
-        type: '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: (id: string, body: string) => void; onRemoved: (id: string) => boolean }'
+        type: '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean }'
         required: true
         description: '`renderCommentBubble` で開いた吹き出し・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）'
     returns:
       type: '{ cancel: () => boolean }'
-      description: '開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する'
+      description: 開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する
     process: |-
       1. 吹き出しの押下を受け、押したボタンの `data-action` と `li` の `data-comment-id` で振り分ける。入力欄と削除の確認は吹き出しの中で同時に 1 つだけ開く（開くときは開いている方を閉じる）
       2. 「編集」は、その `li` を `renderCommentItem` の入力欄（`draft` は今の本文、`state: idle`）に替え、本文の欄へフォーカスを移す

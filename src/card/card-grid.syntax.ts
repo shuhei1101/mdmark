@@ -1,6 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import { ICON_NAME_PATTERN } from "../inline/inline-icon.syntax.ts";
 import type { Mark } from "../render/marks.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import {
@@ -22,7 +23,13 @@ const AUTOLINK_MARKUPS = ["linkify", "autolink"];
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:\/\//i;
 
 /** 行内の子を HTML にする */
-const renderInline = (state: StateCore, children: Token[]): string =>
+const renderInline = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): string =>
   state.md.renderer.renderInline(children, state.md.options, state.env).trim();
 
 /** 行内の子の頭の空白と改行を除く */
@@ -63,29 +70,35 @@ const takeIcon = (
 };
 
 /** 項目の行内の子の並びから、カードの中身を読み込む */
-const readItem = (state: StateCore, children: Token[]): CardGridItem => {
+const readItem = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): CardGridItem => {
   const { icon, rest } = takeIcon(trimStart(children));
   const openIndex = rest.findIndex((child) => child.type === "link_open");
   const closeIndex = rest.findIndex(
-    (child, index) => index > openIndex && child.type === "link_close",
+    (...[child, index]) => index > openIndex && child.type === "link_close",
   );
   if (openIndex >= 0 && closeIndex > openIndex) {
-    const open = rest[openIndex] as Token;
+    const open: Token = rest[openIndex];
     const inner = rest.slice(openIndex + 1, closeIndex);
     const autolinked = AUTOLINK_MARKUPS.includes(open.markup);
     const title = autolinked
-      ? renderInline(state, inner).replace(SCHEME_PATTERN, "")
-      : renderInline(state, inner);
+      ? renderInline({ state, children: inner }).replace(SCHEME_PATTERN, "")
+      : renderInline({ state, children: inner });
     // カードのリンクの中にリンクを入れられないため、説明のリンクは文字だけにする
-    const description = renderInline(
+    const description = renderInline({
       state,
-      [
+      children: [
         ...rest.slice(0, openIndex),
         ...trimStart(rest.slice(closeIndex + 1)),
       ].filter(
         (child) => child.type !== "link_open" && child.type !== "link_close",
       ),
-    );
+    });
     return {
       title,
       href: String(open.attrGet("href") ?? ""),
@@ -99,25 +112,29 @@ const readItem = (state: StateCore, children: Token[]): CardGridItem => {
   const descriptionChildren =
     breakIndex < 0 ? [] : trimStart(rest.slice(breakIndex + 1));
   return {
-    title: renderInline(state, titleChildren),
+    title: renderInline({ state, children: titleChildren }),
     icon,
-    description: renderInline(state, descriptionChildren),
+    description: renderInline({ state, children: descriptionChildren }),
   };
 };
 
 /** カードの格子の枠だけに mdmark が出した要素のマーカーを付け、記載した人のタイトルと説明の HTML をマーカーの後に差し込んだトークン */
-const cardGridBlock = (
-  state: StateCore,
-  items: CardGridItem[],
-  source: Token,
-): Token => {
+const cardGridBlock = ({
+  state,
+  items,
+  source,
+}: {
+  state: StateCore;
+  items: CardGridItem[];
+  source: Token;
+}): Token => {
   const slots: string[] = [];
   const frames = items.map((item) => {
     slots.push(item.title);
     const hasDescription =
       item.description !== undefined && item.description !== "";
     if (hasDescription) {
-      slots.push(item.description as string);
+      slots.push(defined(item.description));
     }
     return {
       ...item,
@@ -125,14 +142,14 @@ const cardGridBlock = (
       description: hasDescription ? SLOT_MARKER : undefined,
     };
   });
-  const token = ownBlock(
+  const token = ownBlock({
     state,
-    renderCardGrid({ items: frames, icons: envOf(state).icons }),
+    html: renderCardGrid({ items: frames, icons: envOf(state).icons }),
     source,
-  );
+  });
   const pieces = splitSlots(token.content);
   token.content = pieces
-    .map((piece, index) => `${piece}${slots[index] ?? ""}`)
+    .map((...[piece, index]) => `${piece}${slots[index] ?? ""}`)
     .join("");
   return token;
 };
@@ -179,31 +196,31 @@ const isSingleList = (inner: Token[]): boolean => {
 
 /** `card-grid` がオンなら、`<!-- cards -->` 〜 `<!-- /cards -->` の中身のリスト 1 つをカードの格子にする。中身がリスト 1 つでないときは警告を差し込み、オフのときは何もしない（マーカーは後で取り除く） */
 export const buildCardGrid = (state: StateCore): void => {
-  if (!featureOn(state, "card-grid")) {
+  if (!featureOn({ state, name: "card-grid" })) {
     return;
   }
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     const mark = markOf(token);
     if (mark?.name !== "cards" || mark.closing) {
       out.push(token);
       continue;
     }
-    const closeIndex = findClose(tokens, index, "cards");
+    const closeIndex = findClose({ tokens, openIndex: index, name: "cards" });
     const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
     if (closeIndex < 0 || !isSingleList(inner)) {
       out.push(
-        warningBlock(
+        warningBlock({
           state,
-          {
-            mark: (mark as Mark).raw,
+          warning: {
+            mark: (mark satisfies Mark).raw,
             message:
               "で囲めるのはリスト 1 つです。カードの格子にせずに、中身を記載したとおりに表示しています。",
           },
-          token,
-        ),
+          source: token,
+        }),
       );
       continue;
     }
@@ -213,8 +230,8 @@ export const buildCardGrid = (state: StateCore): void => {
           level: child.level - (inner[0]?.level ?? 0),
         }),
       ),
-    ).map((children) => readItem(state, children));
-    out.push(cardGridBlock(state, items, token));
+    ).map((children) => readItem({ state, children }));
+    out.push(cardGridBlock({ state, items, source: token }));
     index = closeIndex;
   }
   state.tokens = out;

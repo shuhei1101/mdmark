@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { LibraryEntry } from "../../../src/config.ts";
 import type { MdmarkExtension } from "../../../src/extensions.ts";
 import type { ImportModule, LibraryModule } from "../../../src/libraries.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 読み込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLibraries = () => import("../../../src/libraries.ts");
@@ -19,12 +20,12 @@ const loadExtensions = () => import("../../../src/extensions.ts");
 const cleanups: Array<() => void> = [];
 
 /** 登録表を空にしてから拡張を登録し、後始末のために空にする関数を記録する */
-async function registerTracked(extension: MdmarkExtension): Promise<void> {
+const registerTracked = async (extension: MdmarkExtension): Promise<void> => {
   const { registerExtension, resetExtensions } = await loadExtensions();
   resetExtensions();
   registerExtension(extension);
   cleanups.push(resetExtensions);
-}
+};
 
 // 対応表の URL を解決した結果（ページの URL を基準にする）
 const MODULE_URL = `${location.origin}/fixtures/test-lib.js`;
@@ -35,26 +36,26 @@ const TEST_LIB: Record<string, LibraryEntry> = {
 };
 
 /** HTML を中に持つ描く先の要素を作る */
-function createRoot(html: string): HTMLElement {
+const createRoot = (html: string): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = html;
   return root;
-}
+};
 
 /** DOM が書き出す構造に統一した HTML にする */
-function normalize(html: string): string {
+const normalize = (html: string): string => {
   return createRoot(html).innerHTML;
-}
+};
 
 /** マーカーの場所の要素を、文書の並びの順に返却する */
-function findSlots(root: HTMLElement): HTMLElement[] {
+const findSlots = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll<HTMLElement>("[data-mdmark-slot]")];
-}
+};
 
 /** console.error の出力を黙らせて見張る */
-function spyConsoleError() {
+const spyConsoleError = () => {
   return vi.spyOn(console, "error").mockImplementation(() => {});
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -85,8 +86,11 @@ test("test_load_libraries", async () => {
   const [first, second] = findSlots(root);
   expect(importModule).toHaveBeenCalledTimes(1);
   expect(importModule).toHaveBeenCalledWith(MODULE_URL);
-  expect(draw).toHaveBeenCalledWith(first, { items: ["a", "b"] });
-  expect(draw).toHaveBeenCalledWith(second, {});
+  expect(draw).toHaveBeenCalledWith({
+    slot: first,
+    options: { items: ["a", "b"] },
+  });
+  expect(draw).toHaveBeenCalledWith({ slot: second, options: {} });
   for (const slot of [first, second]) {
     expect(slot.hasAttribute("role")).toBe(false);
     expect(slot.hasAttribute("data-mdmark-drawn")).toBe(true);
@@ -195,7 +199,9 @@ test("test_load_libraries_when_draw_missing", async () => {
   const { renderEmbed } = await loadEmbed();
   const { renderNotice } = await loadNotice();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
-  const importModule = vi.fn<ImportModule>(async () => ({}) as LibraryModule);
+  const importModule = vi.fn<ImportModule>(async () =>
+    unchecked<LibraryModule>({}),
+  );
   const errorSpy = spyConsoleError();
   // 実行
   await load({
@@ -240,7 +246,7 @@ test("test_load_libraries_when_draw_removes_slot", async () => {
   const { renderEmbed } = await loadEmbed();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
   const importModule = vi.fn<ImportModule>(async () => ({
-    draw: (slot) => {
+    draw: ({ slot }) => {
       slot.remove();
       throw new Error("描けない");
     },
@@ -282,8 +288,9 @@ test("test_load_libraries_when_extension", async () => {
   expect(extensionLoad).toHaveBeenCalledTimes(1);
   expect(draw).toHaveBeenCalledTimes(2);
   for (const slot of findSlots(root)) {
-    expect(draw).toHaveBeenCalledWith(slot, {
-      options: { target: "world", lang: "ja" },
+    expect(draw).toHaveBeenCalledWith({
+      slot,
+      value: { options: { target: "world", lang: "ja" } },
     });
   }
 });
@@ -397,7 +404,7 @@ test("test_load_libraries_when_embedded", async () => {
   expect(importModule).not.toHaveBeenCalled();
   const drawn = root.querySelector('[data-mdmark-slot="test-lib"]');
   expect(drawn?.hasAttribute("data-mdmark-drawn")).toBe(true);
-  expect(draw).toHaveBeenCalledWith(drawn, {});
+  expect(draw).toHaveBeenCalledWith({ slot: drawn, options: {} });
   expect(root.querySelector('[data-mdmark-slot="other"]')).toBeNull();
   expect(root.innerHTML).toContain(
     normalize(renderNotice({ name: "other", figure: true })),

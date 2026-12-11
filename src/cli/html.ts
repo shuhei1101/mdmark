@@ -75,30 +75,39 @@ const BUNDLE_BODY = [
 const DOCUMENT_BODY = '<article class="mdmark"></article>';
 
 /** `style` 要素の中で閉じタグと読み込まれないよう、`</style` を `<\/style` に替える */
-function escapeStyle(css: string): string {
+const escapeStyle = (css: string): string => {
   return css.replace(/<\/(style)/gi, "<\\/$1");
-}
+};
 
 /** 書き出しの中身を JSON にし、`script` 要素を閉じる並びにならないよう `<` を JSON のエスケープに替える */
-function encodePayload(payload: ExportPayload): string {
+const encodePayload = (payload: ExportPayload): string => {
   return JSON.stringify(payload).replaceAll("<", "\\u003c");
-}
+};
 
 /** 空でない CSS の `style` 要素（隠すときは mdmark の名前を隠す） */
-function styleTags(styles: string[], hide: boolean): string {
+const styleTags = ({
+  styles,
+  hide,
+}: {
+  styles: string[];
+  hide: boolean;
+}): string => {
   return styles
     .filter((css) => css !== "")
     .map((css) => `<style>${escapeStyle(hide ? hideCss(css) : css)}</style>`)
     .join("");
-}
+};
 
 /** アイコンを埋めたときの lucide のライセンスの表記。隠すときはライセンスの表記を HTML のコメントにせず、スクリプトの先頭の注釈に置く */
-function lucideLicense(options: {
+const lucideLicense = ({
+  payload,
+  script,
+  hide,
+}: {
   payload: ExportPayload;
   script: string;
   hide: boolean;
-}): { comment: string; script: string } {
-  const { payload, script, hide } = options;
+}): { comment: string; script: string } => {
   const hasIcons = payload.icons && Object.keys(payload.icons).length > 0;
   if (!hasIcons) {
     return { comment: "", script };
@@ -107,10 +116,10 @@ function lucideLicense(options: {
   return hide
     ? { comment: "", script: `/*! ${license} */\n${script}` }
     : { comment: `<!-- ${license} -->`, script };
-}
+};
 
 /** 配布物の CSS・利用側の CSS・書き出しの中身・まとめたスクリプトを埋めた 1 枚の HTML を返却する */
-export function assembleHtml(parts: {
+export const assembleHtml = (parts: {
   /** 埋める中身 */
   payload: ExportPayload;
   /** 配布物の CSS */
@@ -121,7 +130,7 @@ export function assembleHtml(parts: {
   script: string;
   /** mdmark の名前・HTML のコメント・バージョンを隠すか（`script` は `bundleViewer` が隠したものを指定する） */
   hideTraces?: boolean | undefined;
-}): string {
+}): string => {
   const { distCss, themeCss, script } = parts;
   const hide = parts.hideTraces === true;
   const payload = hide ? hidePayload(parts.payload) : parts.payload;
@@ -130,7 +139,7 @@ export function assembleHtml(parts: {
   const skeleton = payload.kind === "bundle" ? BUNDLE_BODY : DOCUMENT_BODY;
   const body = hide ? hideNames(skeleton) : skeleton;
   const payloadId = hide ? hideNames(PAYLOAD_ID) : PAYLOAD_ID;
-  const styles = styleTags([distCss, themeCss ?? ""], hide);
+  const styles = styleTags({ styles: [distCss, themeCss ?? ""], hide });
   const license = lucideLicense({ payload, script, hide });
   return [
     "<!doctype html>",
@@ -151,4 +160,4 @@ export function assembleHtml(parts: {
     "</html>",
     "",
   ].join("\n");
-}
+};

@@ -5,6 +5,7 @@ import type {
   MdmarkMarkArgs,
 } from "../../../src/extensions.ts";
 import type { StandardSchemaV1 } from "../../../src/standard-schema.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 拡張の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadExtensions = () => import("../../../src/extensions.ts");
@@ -18,16 +19,16 @@ const GREET_SCHEMA = v.object({
 });
 
 /** 構造の合う拡張を作る */
-function createExtension(
+const createExtension = (
   overrides: Partial<MdmarkExtension> = {},
-): MdmarkExtension {
+): MdmarkExtension => {
   return {
     name: "greet",
     directive: "greet",
     load: async () => ({ draw: () => {} }),
     ...overrides,
   };
-}
+};
 
 beforeEach(async () => {
   const { resetExtensions } = await loadExtensions();
@@ -52,20 +53,22 @@ test("test_register_extension_when_invalid", async () => {
   const invalids: Array<[unknown, string]> = [
     [createExtension({ directive: "Greet!" }), "directive"],
     [
-      createExtension({ load: "x" as unknown as MdmarkExtension["load"] }),
+      createExtension({ load: unchecked<MdmarkExtension["load"]>("x") }),
       "load",
     ],
     [
-      createExtension({ schema: {} as unknown as MdmarkExtension["schema"] }),
+      createExtension({ schema: unchecked<MdmarkExtension["schema"]>({}) }),
       "schema",
     ],
   ];
   // 実行・検証
   for (const [extension, word] of invalids) {
-    expect(() => registerExtension(extension as MdmarkExtension)).toThrow(
-      TypeError,
-    );
-    expect(() => registerExtension(extension as MdmarkExtension)).toThrow(word);
+    expect(() =>
+      registerExtension(unchecked<MdmarkExtension>(extension)),
+    ).toThrow(TypeError);
+    expect(() =>
+      registerExtension(unchecked<MdmarkExtension>(extension)),
+    ).toThrow(word);
   }
   expect(extensionFor("greet")).toBeUndefined();
   expect(extensionFor("Greet!")).toBeUndefined();
@@ -105,14 +108,14 @@ test("test_register_extension_when_directive_taken", async () => {
 });
 
 /** 関数が投げた例外を返却する（投げなければ undefined） */
-function catchError(fn: () => void): Error | undefined {
+const catchError = (fn: () => void): Error | undefined => {
   try {
     fn();
   } catch (error) {
-    return error as Error;
+    return unchecked<Error>(error);
   }
   return undefined;
-}
+};
 
 // 合う値は空を返却する（正常系）
 test("test_validate_mark_args", async () => {
@@ -120,7 +123,7 @@ test("test_validate_mark_args", async () => {
   const { validateMarkArgs } = await loadExtensions();
   const value: MdmarkMarkArgs = { options: { target: "world" } };
   // 実行
-  const items = await validateMarkArgs(GREET_SCHEMA, value);
+  const items = await validateMarkArgs({ schema: GREET_SCHEMA, value });
   // 検証
   expect(items).toEqual([]);
 });
@@ -131,7 +134,7 @@ test("test_validate_mark_args_when_invalid", async () => {
   const { validateMarkArgs } = await loadExtensions();
   const value: MdmarkMarkArgs = { options: { target: "World", count: "2" } };
   // 実行
-  const items = await validateMarkArgs(GREET_SCHEMA, value);
+  const items = await validateMarkArgs({ schema: GREET_SCHEMA, value });
   // 検証
   expect(items.map((item) => item.label)).toEqual(["target", "count"]);
 });
@@ -148,9 +151,9 @@ test("test_validate_mark_args_when_rejected", async () => {
     },
   };
   // 実行・検証
-  await expect(validateMarkArgs(schema, { options: {} })).rejects.toThrow(
-    "boom",
-  );
+  await expect(
+    validateMarkArgs({ schema, value: { options: {} } }),
+  ).rejects.toThrow("boom");
 });
 
 // options の中まで届く path をキーのパスのラベルにする（正常系）
@@ -165,7 +168,7 @@ test("test_format_issue", async () => {
     options: { items: [{ name: "a" }, { name: 2 }] },
   };
   // 実行
-  const item = formatIssue(issue, value);
+  const item = formatIssue({ issue, value });
   // 検証
   expect(item).toEqual({ label: "items[1].name", message: "合わない" });
 });
@@ -176,10 +179,10 @@ test("test_format_issue_when_definition", async () => {
   const { formatIssue } = await loadExtensions();
   const value: MdmarkMarkArgs = { options: {}, definition: { title: 1 } };
   // 実行
-  const item = formatIssue(
-    { message: "合わない", path: ["definition", "title"] },
+  const item = formatIssue({
+    issue: { message: "合わない", path: ["definition", "title"] },
     value,
-  );
+  });
   // 検証
   expect(item.label).toBe("definition.title");
   expect(item.message).toBe("合わない");
@@ -191,11 +194,11 @@ test("test_format_issue_when_no_position", async () => {
   const { formatIssue } = await loadExtensions();
   const value: MdmarkMarkArgs = { options: { target: "World" } };
   // 実行
-  const onlyOptions = formatIssue(
-    { message: "合わない", path: ["options"] },
+  const onlyOptions = formatIssue({
+    issue: { message: "合わない", path: ["options"] },
     value,
-  );
-  const noPath = formatIssue({ message: "合わない" }, value);
+  });
+  const noPath = formatIssue({ issue: { message: "合わない" }, value });
   // 検証
   expect(onlyOptions).toEqual({ label: "", message: "合わない" });
   expect(noPath).toEqual({ label: "", message: "合わない" });
@@ -206,7 +209,7 @@ test("test_register_extension_when_to_markdown_invalid", async () => {
   // 準備
   const { registerExtension, extensionFor } = await loadExtensions();
   const extension = createExtension({
-    toMarkdown: "x" as unknown as MdmarkExtension["toMarkdown"],
+    toMarkdown: unchecked<MdmarkExtension["toMarkdown"]>("x"),
   });
   // 実行・検証
   expect(() => registerExtension(extension)).toThrow(TypeError);

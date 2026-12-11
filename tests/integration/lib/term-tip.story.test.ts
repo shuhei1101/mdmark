@@ -11,7 +11,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ツールチップと単語の画面に対する上端・下端 */
-function tipAndTermRects(page: Page) {
+const tipAndTermRects = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-term-tip");
     const term = document.querySelector(".mdmark-term");
@@ -27,10 +27,10 @@ function tipAndTermRects(page: Page) {
       termBottom: w.bottom,
     };
   });
-}
+};
 
 /** ツールチップの外側の要素の上下の余白と、内側の枠の 4 辺の枠線の色・幅と画面に対する上端・下端 */
-function frameLayout(page: Page) {
+const frameLayout = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-term-tip");
     const frame = tip?.querySelector(":scope > .mdmark-term-tip-frame");
@@ -60,20 +60,20 @@ function frameLayout(page: Page) {
       frameBottom: rect.bottom,
     };
   });
-}
+};
 
 /** 内側の枠の 4 辺の枠線が、透明でない同じ色と同じ幅で出ていることを確認する */
-function expectFourBorders(layout: Awaited<ReturnType<typeof frameLayout>>) {
+const expectFourBorders = (layout: Awaited<ReturnType<typeof frameLayout>>) => {
   expect(new Set(layout.colors).size).toBe(1);
   expect(layout.colors[0]).not.toBe("rgba(0, 0, 0, 0)");
   expect(new Set(layout.widths).size).toBe(1);
   expect(layout.widths[0]).toBeGreaterThan(0);
   expect(layout.outerBorderWidth).toBe(0);
-}
+};
 
 /** 広い画面でストーリーを開き、開いたツールチップが単語の上にあり、内側の枠の 4 辺に枠線が出て、単語との間の余白が下側にあることを確認する */
-async function expectOpenedAbove(id: string): Promise<void> {
-  const page = await holder.openStory(id, WIDE_VIEWPORT);
+const expectOpenedAbove = async (id: string): Promise<void> => {
+  const page = await holder.openStory({ id, viewport: WIDE_VIEWPORT });
   const rects = await tipAndTermRects(page);
   expect(rects.tipBottom).toBeLessThanOrEqual(rects.termTop);
   const layout = await frameLayout(page);
@@ -81,12 +81,12 @@ async function expectOpenedAbove(id: string): Promise<void> {
   expect(layout.paddingBottom).toBeGreaterThan(1);
   expect(layout.paddingTop).toBe(0);
   expect(layout.frameBottom).toBeLessThan(rects.termTop - 1);
-}
+};
 
 // 用語だけに一致した単語は、意味だけを持つ role="tooltip" のツールチップを開く（TermOnly）
 test("test_term_only", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--term-only");
+  const page = await holder.openStory({ id: "parts-termtip--term-only" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.isVisible()).resolves.toBe(true);
@@ -107,7 +107,7 @@ test("test_term_only", async () => {
 // 文書の別名だけに一致した単語は、関連文書だけを持つ role="group" のツールチップを開く（DocsOnly）
 test("test_docs_only", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--docs-only");
+  const page = await holder.openStory({ id: "parts-termtip--docs-only" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("group");
@@ -136,7 +136,7 @@ test("test_docs_only", async () => {
 // 用語にも文書の別名にも一致した単語は、用語 → 関連文書の順に並ぶ（Both）
 test("test_both", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--both");
+  const page = await holder.openStory({ id: "parts-termtip--both" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("group");
@@ -157,7 +157,10 @@ test("test_both", async () => {
 // 上に収まらず単語の下に開いた状態は、is-below が付き、ツールチップが単語の下、内側の枠の 4 辺に枠線が出て、単語との間の余白が上側にある（Below）
 test("test_below", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--below", WIDE_VIEWPORT);
+  const page = await holder.openStory({
+    id: "parts-termtip--below",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const wrap = page.locator(".mdmark-term-wrap");
   await expect(wrap.getAttribute("class")).resolves.toContain("is-below");
@@ -174,7 +177,7 @@ test("test_below", async () => {
 // 関連文書が高さの上限を超えるときは、ツールチップの内側の枠の中をスクロールする（ManyDocs）
 test("test_many_docs", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--many-docs");
+  const page = await holder.openStory({ id: "parts-termtip--many-docs" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.locator(".mdmark-term-tip-doc").count()).resolves.toBe(7);
@@ -193,7 +196,7 @@ test("test_many_docs", async () => {
 // 意味が長いときは、幅の上限で折り返す（LongMeaning）
 test("test_long_meaning", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--long-meaning");
+  const page = await holder.openStory({ id: "parts-termtip--long-meaning" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   const box = await tip.evaluate((element) => ({
@@ -218,7 +221,7 @@ test("test_long_meaning", async () => {
 // 開く前は破線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--closed");
+  const page = await holder.openStory({ id: "parts-termtip--closed" });
   // 検証
   const term = page.locator(".mdmark-term");
   const tip = page.locator(".mdmark-term-tip");
@@ -242,7 +245,7 @@ test("test_closed", async () => {
 // やめた言い方は、波線のマーカーと、見出し「代わりの用語」だけの role="tooltip" のツールチップを開く（Avoided）
 test("test_avoided", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--avoided");
+  const page = await holder.openStory({ id: "parts-termtip--avoided" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.isVisible()).resolves.toBe(true);
@@ -276,7 +279,7 @@ test("test_avoided", async () => {
 // 開く前は波線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（AvoidedClosed）
 test("test_avoided_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--avoided-closed");
+  const page = await holder.openStory({ id: "parts-termtip--avoided-closed" });
   // 検証
   const term = page.locator(".mdmark-term");
   const tip = page.locator(".mdmark-term-tip");
@@ -298,16 +301,16 @@ test("test_avoided_closed", async () => {
 });
 
 /** ストーリーのツールチップの区分の見出しを並べて返却する */
-function tipHeadings(page: Page): Promise<string[]> {
+const tipHeadings = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-term-tip .mdmark-term-tip-heading")
     .allInnerTexts();
-}
+};
 
 // term のエイリアスは、「用語」の区分に名前と説明を持つ role="tooltip" のツールチップを開く（AliasTerm）
 test("test_alias_term", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-term");
+  const page = await holder.openStory({ id: "parts-termtip--alias-term" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.isVisible()).resolves.toBe(true);
@@ -334,7 +337,7 @@ test("test_alias_term", async () => {
 // doc のエイリアスは、「文書」の区分に名前と概要を持つ role="tooltip" のツールチップを開く（AliasDoc）
 test("test_alias_doc", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-doc");
+  const page = await holder.openStory({ id: "parts-termtip--alias-doc" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");
@@ -351,7 +354,7 @@ test("test_alias_doc", async () => {
 // command のエイリアスは、「コマンド」の区分に名前・説明・コマンドとコピーのボタン・実行場所を持つ role="group" のツールチップを開く（AliasCommand）
 test("test_alias_command", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-command");
+  const page = await holder.openStory({ id: "parts-termtip--alias-command" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("group");
@@ -387,7 +390,9 @@ test("test_alias_command", async () => {
 // コマンドをコピーした状態は、ボタンが「コピーしました」とスクリーンリーダー向けの要素の文を持つ（AliasCommandCopied）
 test("test_alias_command_copied", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-command-copied");
+  const page = await holder.openStory({
+    id: "parts-termtip--alias-command-copied",
+  });
   // 検証
   const button = page.locator(".mdmark-term-tip button.mdmark-term-tip-copy");
   await expect(button.getAttribute("data-state")).resolves.toBe("copied");
@@ -401,7 +406,9 @@ test("test_alias_command_copied", async () => {
 // コマンドをコピーできなかった状態は、ボタンが「コピーできませんでした」とスクリーンリーダー向けの要素の文を持つ（AliasCommandFailed）
 test("test_alias_command_failed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-command-failed");
+  const page = await holder.openStory({
+    id: "parts-termtip--alias-command-failed",
+  });
   // 検証
   const button = page.locator(".mdmark-term-tip button.mdmark-term-tip-copy");
   await expect(button.getAttribute("data-state")).resolves.toBe("failed");
@@ -415,7 +422,9 @@ test("test_alias_command_failed", async () => {
 // 長いコマンドは、コマンドの面の幅で折り返し、ツールチップの幅の上限を超えない（AliasCommandLong）
 test("test_alias_command_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-command-long");
+  const page = await holder.openStory({
+    id: "parts-termtip--alias-command-long",
+  });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   const box = await tip.evaluate((element) => ({
@@ -444,7 +453,7 @@ test("test_alias_command_long", async () => {
 // url のエイリアスは、「URL」の区分に名前・説明・URL の文字のリンクを持つ role="group" のツールチップを開く（AliasUrl）
 test("test_alias_url", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-url");
+  const page = await holder.openStory({ id: "parts-termtip--alias-url" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("group");
@@ -468,7 +477,7 @@ test("test_alias_url", async () => {
 // 長い URL は、リンクの文字を 1 行に収めて末尾を「...」で省略する（AliasUrlLong）
 test("test_alias_url_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-url-long");
+  const page = await holder.openStory({ id: "parts-termtip--alias-url-long" });
   // 検証
   const link = page.locator(".mdmark-term-tip a.mdmark-term-tip-link");
   const style = await link.evaluate((element) => {
@@ -496,7 +505,9 @@ test("test_alias_url_long", async () => {
 // http・https でない URL は、リンクにせず文字で出し、role="tooltip" になる（AliasUrlNotHttp）
 test("test_alias_url_not_http", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-url-not-http");
+  const page = await holder.openStory({
+    id: "parts-termtip--alias-url-not-http",
+  });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");
@@ -510,7 +521,7 @@ test("test_alias_url_not_http", async () => {
 // 説明が空の skill のエイリアスは、説明を出さず、名前とスキル名の等幅の 1 行だけを出す（AliasSkill）
 test("test_alias_skill", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-skill");
+  const page = await holder.openStory({ id: "parts-termtip--alias-skill" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");
@@ -529,7 +540,7 @@ test("test_alias_skill", async () => {
 // tool のエイリアスは、「ツール」の区分に名前・説明・ツール名の等幅の 1 行を出す（AliasTool）
 test("test_alias_tool", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-tool");
+  const page = await holder.openStory({ id: "parts-termtip--alias-tool" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tipHeadings(page)).resolves.toEqual(["ツール"]);
@@ -545,7 +556,7 @@ test("test_alias_tool", async () => {
 // path のエイリアスは、「パス」の区分に名前・説明・パスの等幅の 1 行を出す（AliasPath）
 test("test_alias_path", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-path");
+  const page = await holder.openStory({ id: "parts-termtip--alias-path" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tipHeadings(page)).resolves.toEqual(["パス"]);
@@ -561,7 +572,7 @@ test("test_alias_path", async () => {
 // avoid の種類のエイリアスは、波線の下線を付け、「代わりの用語」の区分に置き換え先の単語だけを出す（AliasAvoid）
 test("test_alias_avoid", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-termtip--alias-avoid");
+  const page = await holder.openStory({ id: "parts-termtip--alias-avoid" });
   // 検証
   const tip = page.locator(".mdmark-term-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");

@@ -3,7 +3,7 @@ visibility: internal
 title: "コメントを付ける"
 entry:
   kind: operation
-  value: '`mountComments(el, opts)`（配布物 `dist/index.js` の公開関数）'
+  value: '`mountComments({ el, store, docId, matchIgnore })`（配布物 `dist/index.js` の公開関数）'
 flows:
   - name: 正常系
     summary: 利用側の要素の中の文字を選んでコメントを保存し、マーカーを付け、片付ける
@@ -23,7 +23,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 読み込みと保存の関数
-        P->>M: mountComments(el, { store, docId })
+        P->>M: mountComments({ el, store, docId })
         M->>S: load({ docId })
         S-->>M: []
         M-->>P: { destroy }
@@ -60,7 +60,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 読み込みと保存の関数
-        P->>M: mountComments(el, { store, docId })
+        P->>M: mountComments({ el, store, docId })
         M->>S: load({ docId })
         S-->>M: コメント 2 件
         M->>P: 箇所が見つかったコメントにマーカーを付ける
@@ -87,7 +87,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountComments(el, { store, docId })
+        P->>M: mountComments({ el, store, docId })
         P->>M: 本文の行の 1 列目のセルの文字を選ぶ
         M->>P: コメントのボタンを表の直後に配置して出す
         P->>M: 選びを解く
@@ -146,7 +146,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 読み込みと保存の関数
-        P->>M: mountComments(el, { store, docId })
+        P->>M: mountComments({ el, store, docId })
         M->>S: load({ docId })
         S-->>M: reject
         M-->>P: { destroy }
@@ -174,7 +174,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountComments(el, 誤った引数)
+        P->>M: mountComments(誤った引数)
         M-->>P: TypeError
       ```
 
@@ -200,7 +200,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mountComments(el, { store, docId })
+        P->>M: mountComments({ el, store, docId })
         M->>M: 部品のモジュールを読み込めない
         M-->>P: reject
       ```
@@ -212,7 +212,7 @@ flows:
       - 文字を選んでもコメントのボタンが出ない
     test: test_error_when_module_unavailable
   - name: 正常系（空白と指定した文字を除外して比べる）
-    summary: '`opts.matchIgnore` を指定すると、前後の文字が空白と指定した文字を除外した値のコメントにも、同じ文が複数ある本文で正しい箇所にマーカーを付ける'
+    summary: '`matchIgnore` を指定すると、前後の文字が空白と指定した文字を除外した値のコメントにも、同じ文が複数ある本文で正しい箇所にマーカーを付ける'
     setup:
       - name: 配布物を読み込んだページ
         description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`手順を整える。` の段落と `導入の 手順を「整える」。` の段落をこの順に持つ要素を 2 つ配置したページ
@@ -229,7 +229,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 読み込みと保存の関数
-        P->>M: mountComments(el, { store, docId, matchIgnore })
+        P->>M: mountComments({ el, store, docId, matchIgnore })
         M->>S: load({ docId })
         S-->>M: コメント 2 件
         M->>M: 本文の文字とコメントから空白と「」を除外して箇所を探す
@@ -245,7 +245,7 @@ flows:
     test: test_normal_when_match_ignored
 lead: 利用側のページが、自分で記載した要素とコメントの読み込みと保存の関数を指定し、要素の中の選んだ箇所にコメントを付けられるようにする。文書のコメントと同じ外観と操作になる。
 idempotent: false
-side_effects: '`opts.store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `opts.store.save`、`opts.store` が持つときは吹き出しの修正で `opts.store.update`・削除で `opts.store.remove` を呼ぶ'
+side_effects: '`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ'
 callers:
   - SC-472-81#
 exclusivity: 同じ要素へ 2 回目の `mountComments` を呼ぶと、前の `mountComments` の `destroy` を先に行う。保存を待つ間に `destroy` を呼ぶと、保存の結果でマーカーを付けない
@@ -255,20 +255,20 @@ request:
     required: true
     location: argument
     description: コメントを付けられる範囲の要素。中の文字を選ぶとコメントのボタンを出す
-  - name: opts.store
+  - name: store
     type: MdmarkCommentStore
     required: true
     location: argument
     description: コメントの読み込みと保存の関数
     notes: 構造はインターフェース定義『文書を描く』の制約の「コメントの読み込みと保存の関数」
-  - name: opts.docId
+  - name: docId
     type: string
     required: true
     location: argument
     description: 読み込みと保存の関数に指定する、コメントを付ける対象の ID
     constraints: 空でない文字列
     example: panel-setup
-  - name: opts.matchIgnore
+  - name: matchIgnore
     type: string
     required: false
     default: なし（除外せずに比べる）
@@ -286,7 +286,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 読み込んだコメントにマーカーを付け、`{ destroy }` で解決する
   - name: TypeError
-    condition: '`el` が HTMLElement でない、`opts.store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`opts.docId` が空か文字列でない、`opts.matchIgnore` を文字列でない値で持つ'
+    condition: '`el` が HTMLElement でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない、`matchIgnore` を文字列でない値で持つ'
     notes: 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める
   - name: なし（読み込めない）
     condition: '`load` が reject するか、返却した値がコメントの構造に合わない'
@@ -310,7 +310,7 @@ constraints:
   - item: 型の配布
     constraint: '`mountComments`・`MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` を `dist/index.d.ts` に書き出す'
   - item: 箇所の比べ方
-    constraint: '`opts.matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `opts.matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、箇所を探す（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`opts.matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
+    constraint: '`matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、箇所を探す（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
 test_file: tests/integration/lib/mount-comments.browser.test.ts
 tags:
   - name: topic:コメント

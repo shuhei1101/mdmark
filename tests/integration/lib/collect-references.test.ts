@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type { MdmarkIndex, MdmarkReferences } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = {
   collectReferences: (input: {
@@ -12,10 +13,10 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 3 つの文書を持つ索引（`api` の `related` が `arch`、`api` の別名が `公開関数`） */
 const INDEX: MdmarkIndex = {
@@ -131,13 +132,13 @@ test("test_normal_when_glossary_table", async () => {
 test("test_normal_when_invalid_index", async () => {
   // 準備
   const { collectReferences } = await loadBuilt();
-  const index = {
+  const index = unchecked<MdmarkIndex>({
     ...INDEX,
     docs: [
       ...INDEX.docs,
       { id: "broken", title: "壊れた文書", related: ["arch"] },
     ],
-  } as unknown as MdmarkIndex;
+  });
   // 実行
   const references = collectReferences({ index, documents: DOCUMENTS });
   // 検証
@@ -188,13 +189,13 @@ test("test_normal_when_frontmatter", async () => {
 test("test_normal_when_frontmatter_metadata", async () => {
   // 準備
   const { collectReferences } = await loadBuilt();
-  const index = {
+  const index: MdmarkIndex = {
     ...INDEX,
     docs: [
       { id: "arch", path: "設計/arch.md" },
       ...INDEX.docs.filter((doc) => doc.id !== "arch"),
     ],
-  } as MdmarkIndex;
+  };
   const documents: Record<string, string> = {
     "設計/arch.md": [
       "---",

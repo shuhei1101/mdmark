@@ -36,7 +36,7 @@ test("test_start_viewer", async () => {
   document.body.append(script, article);
   // 実行
   const { startViewer } = await loadViewer();
-  await startViewer(document, EMBEDDED);
+  await startViewer({ doc: document, embedded: EMBEDDED });
   // 検証
   expect(article.querySelector("h1")?.textContent).toContain("タイトル");
 });
@@ -77,7 +77,7 @@ test("test_start_viewer_when_aliases", async () => {
   document.body.append(script, article);
   // 実行
   const { startViewer } = await loadViewer();
-  await startViewer(document, EMBEDDED);
+  await startViewer({ doc: document, embedded: EMBEDDED });
   // 検証
   expect(article.querySelector(".mdmark-term")?.textContent).toBe("単体テスト");
   expect(article.querySelector(".mdmark-term-tip code")?.textContent).toBe(
@@ -117,7 +117,7 @@ test("test_start_viewer_with_rendered", async () => {
   try {
     // 実行
     const { startViewer } = await loadViewer();
-    await startViewer(document, EMBEDDED);
+    await startViewer({ doc: document, embedded: EMBEDDED });
     article
       .querySelector<HTMLButtonElement>('button[data-markdown="copy"]')
       ?.click();

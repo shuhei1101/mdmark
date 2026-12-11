@@ -7,10 +7,10 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 再生できない動画・音声の通知のストーリーを開く */
-async function open(id: string) {
-  const page = await holder.openStory(`vscode-mediaerror--${id}`);
+const open = async (id: string) => {
+  const page = await holder.openStory({ id: `vscode-mediaerror--${id}` });
   return { page, notice: page.locator(".mdmark-notice") };
-}
+};
 
 // 再生できない音声は、音声のタイトルと形式・「既定のアプリで開く」とパスを出す（Audio）
 test("test_audio", async () => {

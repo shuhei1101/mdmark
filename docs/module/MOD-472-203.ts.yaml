@@ -9,7 +9,7 @@ data_models:
     container: src/mount.ts
     usecase: 利用側のページが文書を描く
     role: DTO
-    summary: '`mount` の第 2 引数（公開の型）'
+    summary: '`mount` の引数（公開の型）'
     properties:
       - name: markdown
         type: string
@@ -40,7 +40,7 @@ data_models:
         description: 差分の出し方。`button`（既定）・`open`・`blocks`・`side-by-side`。`diffSource` を指定しないときは使用しない。知らない値は `button` にする
       - name: diffControls
         type: boolean | undefined
-        description: '「変更表示」のボタンとリビジョンの選択を配置するか（既定 `true`）。真偽値でない値は `true` にする。`diffSource` を指定しないときと、差分の出し方が `blocks` のときは使用しない'
+        description: 「変更表示」のボタンとリビジョンの選択を配置するか（既定 `true`）。真偽値でない値は `true` にする。`diffSource` を指定しないときと、差分の出し方が `blocks` のときは使用しない
       - name: baseMarkdown
         type: string | null | undefined
         description: 比較元の Markdown。文字列なら、本文の中で比較元から変えたブロックを `diffMode` の `blocks` と同じ色で塗り分ける。`null` は省いたのと同じ
@@ -72,7 +72,7 @@ data_models:
     summary: '`mount` の戻り値（公開の型）'
     properties:
       - name: update
-        type: '(markdown: string, options?: { baseMarkdown?: string | null }) => void'
+        type: '(options: { markdown: string; baseMarkdown?: string | null; includes?: Record<string, string> }) => void'
         description: 本文だけを再描画する。設定は `mount` に指定したものを使用する。`options.baseMarkdown` で比較元を差し替え（`null` で削除し）、省くと前の比較元のまま描く。`destroy` の後は何もしない
       - name: reloadComments
         type: () => Promise<void>
@@ -154,25 +154,21 @@ functions:
     summary: 公開関数。要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、印刷の受け取りを付けて `MountHandle` を返却する
     side_effects: '`el` の中身と class を書き換え、`window` に `beforeprint`・`afterprint` の受け取りを付ける。`mounted` に `el` を記録する。`onColumnsChange`・`mediaAutoplay` を呼ぶ'
     args:
-      - name: el
-        type: HTMLElement
+      - name: options
+        type: 'MountOptions & { el: HTMLElement }'
         required: true
-        description: 描く先の要素
-      - name: opts
-        type: MountOptions
-        required: true
-        description: Markdown・設定・索引・描く文書の `id`・参照の表
+        description: 描く先の要素（`el`）と、Markdown・設定・索引・描く文書の `id`・参照の表を平らに持つオブジェクト
     args_example: |-
       ```ts
-      const handle = mount(document.querySelector("#doc"), { markdown: "# 見出し", config });
-      handle.update("# 次の見出し");
+      const handle = mount({ el: document.querySelector("#doc"), markdown: "# 見出し", config });
+      handle.update({ markdown: "# 次の見出し" });
       handle.destroy();
       ```
     returns:
       type: MountHandle
       description: 再描画と片付けの関数
     process: |-
-      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange`・`mediaAutoplay` を `checkCallbacks` で確認する。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
+      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore({ store: commentStore, name: "commentStore" })` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange`・`mediaAutoplay` を `checkCallbacks` で確認する。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(diffMode)` で決める
       2. 設定に既定を適用する（設定に既定を適用する）
       3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 7 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録・図の状態の記録・図の高さの記録・動画の幅の記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もせず、図の状態の記録・図の高さの記録・動画の幅の記録を空の `Map` で作る（`update` の間だけ保ち、`mount` をまたいで保たない）
       4. 文書を描く。描くたびに次の処理をする
@@ -188,7 +184,7 @@ functions:
          - 機能の `mermaid` がオンなら、前の mermaid の図を削除する関数を呼んでから mermaid の図を付ける（mermaid の図を付ける。描いた要素・`el`・この描画の設定・`mount` の通し番号・同じ `isCurrent`・`mount` ごとに 1 つ作る mermaid のモジュールの記録（`Map`）・既定を適用した設定の `tooltips.diagramPlacement` を指定する）。戻りの `ready` は待たず、`detach` を記録する。マーカーの場所に外部ライブラリを描かせる処理の後に呼ぶ（読み込み中のブロックをマーカーの場所として取得させない）。
          - 機能の `html-scripts` がオンなら範囲のスクリプトを動かす（範囲のスクリプトを動かす。既定を適用した設定の `htmlScripts.url`・同じ `isCurrent`・`mount` ごとに 1 つ作る読み込みの記録を指定する）。戻りの Promise は待たず、解決した関数を範囲の `destroy` として記録し、再描画する前・`destroy`・同じ要素への 2 回目の `mount` で呼ぶ（解決する前に再描画したときは、解決したときに呼ぶ）
          - ビューとコメントの部品を付け（描いた文書に部品を付ける。機能のオン・オフ・`commentStore`・`docId`・`isCurrent` と、`mount` ごとに 1 つ作る `warned` と、手順 3 の図の状態の記録（`mapStates`）を指定する）、戻りの `PartsHandle` を記録する。前の `PartsHandle` の `detach` は再描画する前に呼ぶ
-         - 機能の `code` がオンなら、記法の操作・外部ライブラリ・mermaid の図・ビューとコメントの部品を付け終えた後に、描いた要素の言語 markdown のコードブロックに描いた結果を付け（`attachCodePreviews`）、削除する関数を記録する。`renderPreview` には、描いた結果の要素と Markdown を受け、その要素を `previewTargets` に加えて（URL の `#ID` で外の文書の開いた位置を描いた結果の中へ動かさないため）、`opts` の `index`・`references`・`aliases`・`icons`・`resolveIdLink`・`includes` と、`opts.config` の `features` に `PREVIEW_CUT_FEATURES` を `false` で重ねた設定でその要素に `mount` を呼び、戻りの `destroy` を返却する関数を指定する。外の文書の操作は描いた結果が無いうちに付け終えるため、描いた結果の中には入れ子の `mount` の操作だけが付く
+         - 機能の `code` がオンなら、記法の操作・外部ライブラリ・mermaid の図・ビューとコメントの部品を付け終えた後に、描いた要素の言語 markdown のコードブロックに描いた結果を付け（`attachCodePreviews`）、削除する関数を記録する。`renderPreview` には、描いた結果の要素と Markdown を受け、その要素を `previewTargets` に加えて（URL の `#ID` で外の文書の開いた位置を描いた結果の中へ動かさないため）、`opts` の `index`・`references`・`aliases`・`icons`・`resolveIdLink`・`includes` と、`config` の `features` に `PREVIEW_CUT_FEATURES` を `false` で重ねた設定でその要素に `mount` を呼び、戻りの `destroy` を返却する関数を指定する。外の文書の操作は描いた結果が無いうちに付け終えるため、描いた結果の中には入れ子の `mount` の操作だけが付く
          - `diffSource` を指定し、差分の出し方が `button`・`open`・`side-by-side` なら、前の差分を削除する関数を呼んでから差分を付け（差分を付ける。`open` には差分の出し方が `open` か、`controls` には `diffControls` が `false` でないか、`layout` には差分の出し方が `side-by-side` なら `side-by-side`、ほかは `lines` を指定し、`renderMarkdown` には Markdown を今の設定・`index`・`docId`・`references`・`aliases` で文書を描く処理に経由した HTML を返却する関数を指定する。右側の目次を付けたときは `hideWith` にその要素を指定する。`renderHtml` は、範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を、今の設定・`index`・`docId`・`references`・`aliases` で文書を描く処理に経由し、得た埋め込んだ HTML の範囲の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義、今の設定の `tooltips.placement` で記法の操作を付ける `attach` を返却する関数（`DiffHtmlRenderer`）。文書と同じく図の部品を図の HTML にし、許可の検査とヒントを適用し、図の拡大・ツールチップ・操作できる部品も文書と同じく動かす。`html` の機能がオフのときは空の文字と何もしない `attach` を返却する）、削除する関数を記録する
          - `diffSource` を指定し、差分の出し方が `blocks` で、比較元が無く、色分けせずに描いたときは、比べる 2 つの本文を取り出す（`loadDiffPair`。戻りの Promise は待たない）。解決したときに世代が変わっているか片付けていれば何もしない。`pair` で前と後が違えば、後の Markdown をこの手順 4 で再描画する（`update` から始まったかは、取り出した描画の値を引き継ぐ）。そのときは本文の HTML を `el` に配置する前に、後と前の Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた `template` の中身を、元の機能 `frontmatter` のオン・オフと一緒に `colorDiffBlocks` に経由し（`segmenter` は `Intl.Segmenter` があれば `ja`・`word` で作る）、後の中身を `el` に配置する。色分けして描いたときは取り出し元をもう一度呼ばない。`single` と同じ本文のときは描いたまま残す。`failed` なら本文の列の先頭に `renderNotice({ name: docId, source: "diff-blocks" })` の通知ブロックを配置する
          - 機能の `back-to-top` がオンなら先頭へ戻るボタンを付け（先頭へ戻るボタンを付ける。`el` と、ここまでで決定した本文の列を指定する）、削除する関数を記録する。描くたびにもう一度付け、スクロールする場所を `update` の後にももう一度決める
@@ -202,8 +198,8 @@ functions:
       - MOD-472-304#functions[applyPageSettings]
       - MOD-472-212#functions[renderDocument]
       - MOD-472-227#functions[attachInteractions]
-      - 'MOD-472-204#functions[loadLibraries]'
-      - 'MOD-472-208#functions[attachPrint]'
+      - MOD-472-204#functions[loadLibraries]
+      - MOD-472-208#functions[attachPrint]
       - MOD-472-192#functions[attachDiff]
       - MOD-472-189#functions[normalizeDiffMode]
       - MOD-472-191#functions[loadDiffPair]
@@ -212,7 +208,7 @@ functions:
       - MOD-472-158#functions[attachParts]
       - MOD-472-155#functions[checkCommentStore]
       - '#functions[checkBaseMarkdown]'
-      - 'MOD-472-205#functions[highlightCodeBlocks]'
+      - MOD-472-205#functions[highlightCodeBlocks]
       - MOD-472-143#functions[attachMermaid]
       - MOD-472-219#functions[attachSideToc]
       - MOD-472-223#functions[attachBackToTop]
@@ -235,19 +231,19 @@ functions:
       - name: test_mount_when_updated
         case: 正常
         summary: '`update` で本文だけを再描画する'
-        condition: '`# A` を描いた後、`update("# B")`'
+        condition: '`# A` を描いた後、`update({ markdown: "# B" })`'
         mock: なし
-        expected: '本文の列（`div.mdmark-content`）の中の見出しが文字 `B` の `h1` 1 つだけで、`el` が、class `mdmark` を持ったまま'
+        expected: 本文の列（`div.mdmark-content`）の中の見出しが文字 `B` の `h1` 1 つだけで、`el` が、class `mdmark` を持ったまま
       - name: test_mount_when_destroyed
         case: 正常
         summary: '`destroy` で片付け、その後の `update` と 2 回目の `destroy` は何もしない'
-        condition: '`destroy` の後に `update("# B")` と `destroy()`'
+        condition: '`destroy` の後に `update({ markdown: "# B" })` と `destroy()`'
         mock: なし
         expected: '`el` の中が空で class `mdmark` を持たない。例外が出ない'
       - name: test_mount_when_remounted
         case: 正常
         summary: 同じ要素へもう一度描くと、前の描画を片付けてから描く
-        condition: '`mount(el, A)` の後に `mount(el, B)`、続けて 1 回目の戻り値の `update("# C")`'
+        condition: '`mount({ el, ...A })` の後に `mount({ el, ...B })`、続けて 1 回目の戻り値の `update({ markdown: "# C" })`'
         mock: なし
         expected: '`el` の中の本文の列（`div.mdmark-content`）が 1 つだけで、その中の見出しが文字 `B` の `h1` のまま'
       - name: test_mount_when_page_marker
@@ -297,7 +293,7 @@ functions:
         summary: 取り出し元を指定すると見出しの後ろに差分を開くボタンを配置し、片付けると取り除く
         condition: '`# 見出し` と `docId: "guide"`・`diffSource` を指定し、後で `destroy`'
         mock: 取り出し元は呼ばれた引数を記録する関数
-        expected: '本文の列の中で `h1` の次（セクションの中身の前）に `mdmark-diff-toggle` があり、`revisions` は呼ばれていない。`destroy` の後はボタンが無い'
+        expected: 本文の列の中で `h1` の次（セクションの中身の前）に `mdmark-diff-toggle` があり、`revisions` は呼ばれていない。`destroy` の後はボタンが無い
       - name: test_mount_when_diff_source_without_doc_id
         case: 異常
         summary: 取り出し元を指定して docId が無いと投げる
@@ -337,7 +333,7 @@ functions:
       - name: test_mount_when_side_toc_kept_on_update
         case: 正常
         summary: 再描画しても右側の目次を 1 つだけ配置し、ピン止めを保つ
-        condition: '`config` に `{ "side-toc": { mode: "hover" } }` を指定して描き、ピン止めを押してから `update("# B\n\n## C")`'
+        condition: '`config` に `{ "side-toc": { mode: "hover" } }` を指定して描き、ピン止めを押してから `update({ markdown: "# B\n\n## C" })`'
         mock: なし
         expected: '`aside.mdmark-side-toc` が 1 つだけで `data-pinned` を持ち、項目が `#b`・`#c`'
       - name: test_mount_when_side_toc_off
@@ -349,7 +345,7 @@ functions:
       - name: test_mount_when_back_to_top
         case: 正常
         summary: 先頭へ戻るボタンを描く先の要素の子の末尾に配置し、再描画しても 1 つだけ配置する
-        condition: 設定を省いて `# 手引き`・`## 導入` を描き、`update("# B")` の後に `destroy`
+        condition: '設定を省いて `# 手引き`・`## 導入` を描き、`update({ markdown: "# B" })` の後に `destroy`'
         mock: なし
         expected: 描いた後と `update` の後の `el` の最後の子が `button.mdmark-back-to-top[hidden]` で、`el` の中に 1 つだけある。`destroy` の後は無い
       - name: test_mount_when_back_to_top_off
@@ -367,13 +363,13 @@ functions:
       - name: test_mount_when_aliases_updated
         case: 正常
         summary: update で再描画しても、最初に指定したエイリアスで下線を付ける
-        condition: '`aliases` に `command` の `単体テスト` を指定して `単体テストを実行する。` を描き、`update("もう一度単体テストを実行する。")`'
+        condition: '`aliases` に `command` の `単体テスト` を指定して `単体テストを実行する。` を描き、`update({ markdown: "もう一度単体テストを実行する。" })`'
         mock: なし
         expected: '`update` の後も `mdmark-term-wrap` が 1 つあり、ツールチップに `npm run test:unit` とコピーのボタンがある'
       - name: test_mount_when_color_theme
         case: 正常
         summary: 選んだテーマを描く先の属性に付け、`update` でも保ち、`destroy` で削除する
-        condition: '`config` に `{ colorTheme: "theme-slate" }` を指定して `# A` を描き、`update("# B")` の後に `destroy`'
+        condition: '`config` に `{ colorTheme: "theme-slate" }` を指定して `# A` を描き、`update({ markdown: "# B" })` の後に `destroy`'
         mock: なし
         expected: 描いた後と `update` の後の `el` の `data-mdmark-color-theme` が `theme-slate`。`destroy` の後は属性を持たない
       - name: test_mount_when_color_theme_unknown
@@ -391,13 +387,13 @@ functions:
       - name: test_mount_when_diff_mode_open
         case: 正常
         summary: open では描いた時点で差分を開き、update の後も開いたままにする
-        condition: '`# 見出し` と `docId: "guide"`・`diffSource`・`diffMode: "open"` を指定し、後で `update("# 次")`'
+        condition: '`# 見出し` と `docId: "guide"`・`diffSource`・`diffMode: "open"` を指定し、後で `update({ markdown: "# 次" })`'
         mock: 取り出し元は `r2`・`r1` を返却し、呼ばれた引数を記録する関数
         expected: 描いた直後に `revisions` が 1 回呼ばれ、`mdmark-diff-toggle` が `aria-expanded="true"`。`update` の後も `aria-expanded="true"` で `revisions` が 2 回呼ばれている
       - name: test_mount_when_diff_blocks
         case: 正常
         summary: blocks ではボタンを配置せず、取り出した 2 つの本文で色分けして再描画する
-        condition: '`diffMode: "blocks"`。取り出し元は `r2`（段落を 1 つ追加した全文。`opts.markdown` と同じ）と `r1` を返却する。取り出し元の待ちを終えた後に確認する'
+        condition: '`diffMode: "blocks"`。取り出し元は `r2`（段落を 1 つ追加した全文。`markdown` と同じ）と `r1` を返却する。取り出し元の待ちを終えた後に確認する'
         mock: 取り出し元は呼ばれた引数を記録する関数
         expected: '`mdmark-diff-toggle` が無い。`revisions` が 1 回、`content` が `r1`・`r2` で 1 回ずつ呼ばれ、追加した段落が `div.mdmark-diff-block[data-kind="add"]` に包まれる。表の操作のボタンなど記法の操作が色分けした本文に付いている'
       - name: test_mount_when_diff_blocks_stale
@@ -427,7 +423,7 @@ functions:
       - name: test_mount_when_base_replaced
         case: 正常
         summary: update で比較元を差し替え、省くと前の比較元のまま、null で削除する
-        condition: '段落 `A` を比較元 `A`・`B` で描いた後、`update("A\n\nC", { baseMarkdown: "A" })`、`update("A\n\nD")`、`update("A\n\nD", { baseMarkdown: null })`'
+        condition: '段落 `A` を比較元 `A`・`B` で描いた後、`update({ markdown: "A\n\nC", baseMarkdown: "A" })`、`update({ markdown: "A\n\nD" })`、`update({ markdown: "A\n\nD", baseMarkdown: null })`'
         mock: なし
         expected: 1 回目の `update` の後は `C` が `add`、2 回目の後は `D` が `add`、3 回目の後は `mdmark-diff-block` が無い
       - name: test_mount_when_base_with_diff_source
@@ -439,7 +435,7 @@ functions:
       - name: test_mount_when_base_not_string
         case: 異常
         summary: 比較元が文字列でも null でもないと投げる
-        condition: '`baseMarkdown: 1` で `mount` する。別の要素で `# A` を描いた後に `update("# B", { baseMarkdown: 1 })`'
+        condition: '`baseMarkdown: 1` で `mount` する。別の要素で `# A` を描いた後に `update({ markdown: "# B", baseMarkdown: 1 })`'
         mock: なし
         expected: どちらも `baseMarkdown` を含む `TypeError` を投げる。`mount` の要素の中は変わらず、`update` の要素は `A` の見出しのまま
       - name: test_mount_when_columns_callback_not_function
@@ -535,7 +531,7 @@ functions:
       - name: test_mount_when_code_wrap_given
         case: 正常
         summary: 設定の code.wrap を折り返しの切り替えの既定に渡し、update でも同じ値を使用する
-        condition: '`opts.config` が `{ code: { wrap: true } }` でマーカーの無いコードブロックを描き、`update` で同じ Markdown を描き直す'
+        condition: '`config` が `{ code: { wrap: true } }` でマーカーの無いコードブロックを描き、`update` で同じ Markdown を描き直す'
         expected: どちらの描画でも `pre` が `mdmark-code-wrap` を持ち、折り返しのボタンの `aria-pressed` が `true`
         mock: なし
       - name: test_mount_when_document_key
@@ -585,14 +581,14 @@ functions:
     container: src/mount.ts
     kind: 関数
     scope: internal
-    summary: '`mount` の `opts.baseMarkdown` と `update` の `options.baseMarkdown` が、文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる'
+    summary: '`mount` の `baseMarkdown` と `update` の `options.baseMarkdown` が、文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる'
     args:
       - name: value
         type: unknown
         required: true
         description: 指定された比較元
     returns:
-      type: 'asserts value is string | null | undefined'
+      type: asserts value is string | null | undefined
       description: 合えば何も返却しない
     unit_tests:
       - name: test_check_base_markdown
@@ -616,17 +612,12 @@ functions:
     kind: 関数
     scope: public
     is_async: true
-    summary: 公開関数。`mount` が `opts.markdown` を描くのと同じ処理で描き、`opts.rendered` に指定する描いた結果と純粋な Markdown を返却する
+    summary: 公開関数。`mount` が `markdown` を描くのと同じ処理で描き、`rendered` に指定する描いた結果と純粋な Markdown を返却する
     args:
-      - name: markdown
-        type: string
+      - name: options
+        type: '{ markdown: string; config?: MdmarkConfig; index?: MdmarkIndex; docId?: string; references?: MdmarkReferences; aliases?: MdmarkAlias[]; includes?: Record<string, string>; icons?: Record<string, MdmarkIconNode>; path?: string }'
         required: true
-        description: 描く Markdown（文字列でないときは `TypeError` で reject する）
-      - name: opts
-        type: '{ config?: MdmarkConfig; index?: MdmarkIndex; docId?: string; references?: MdmarkReferences; aliases?: MdmarkAlias[]; includes?: Record<string, string>; icons?: Record<string, MdmarkIconNode>; path?: string }'
-        required: false
-        default: '{}'
-        description: 開いたときに `mount` に指定するのと同じ設定・索引・描く文書の `id`・参照の表・エイリアス・取り込む文書の表・アイコンの形状の表・文書のパス
+        description: 描く Markdown（文字列でないときは `TypeError` で reject する）（`markdown`）と、開いたときに `mount` に指定するのと同じ設定・索引・描く文書の `id`・参照の表・エイリアス・取り込む文書の表・アイコンの形状の表・文書のパスを平らに持つオブジェクト
     returns:
       type: 'Promise<{ rendered: MdmarkRendered; pureMarkdown: string }>'
       description: '`renderDocument` の戻り値のうち `html`・`features`・`page`・`paramDefinitions`・`extensionDefinitions` だけを持つ描いた結果と、`toPureMarkdown` の `markdown`'
@@ -659,12 +650,12 @@ functions:
     container: src/mount.ts
     kind: 関数
     scope: internal
-    summary: '`opts.onColumnsChange`・`opts.mediaAutoplay` が指定されて関数でなければ、その名前を含む `TypeError` を投げる'
+    summary: '`onColumnsChange`・`mediaAutoplay` が指定されて関数でなければ、その名前を含む `TypeError` を投げる'
     args:
       - name: opts
         type: MountOptions
         required: true
-        description: '`mount` の第 2 引数'
+        description: '`mount` の引数'
     returns:
       type: void
       description: 合えば何も返却しない

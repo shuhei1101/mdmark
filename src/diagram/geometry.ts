@@ -16,11 +16,11 @@ export const RESIZE = { step: 32, min: 120, dragThreshold: 4 };
 type Point = [number, number];
 
 /** 点をつないだ svg のパス（飛び越えもずらしもしない） */
-export function polylinePath(points: Point[]): string {
+export const polylinePath = (points: Point[]): string => {
   return points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x},${y}`)
+    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x},${y}`)
     .join(" ");
-}
+};
 
 /** 折れ線の 1 区間 */
 type Segment = {
@@ -37,15 +37,18 @@ type Segment = {
 };
 
 /** 図の全体が表示する枠に収まる倍率。100% を超えない */
-export function fitScale(
-  content: { width: number; height: number },
-  box: { width: number; height: number },
-): number {
+export const fitScale = ({
+  content,
+  box,
+}: {
+  content: { width: number; height: number };
+  box: { width: number; height: number };
+}): number => {
   return Math.min(1, box.width / content.width, box.height / content.height);
-}
+};
 
 /** 点 `from` から `to` への区間を読み込む */
-function segmentOf(from: Point, to: Point): Segment {
+const segmentOf = ({ from, to }: { from: Point; to: Point }): Segment => {
   const horizontal = from[1] === to[1];
   const start = horizontal ? from[0] : from[1];
   const end = horizontal ? to[0] : to[1];
@@ -56,20 +59,20 @@ function segmentOf(from: Point, to: Point): Segment {
     high: Math.max(start, end),
     direction: Math.sign(end - start),
   };
-}
+};
 
 /** 2 つの区間が同じ向きで、同じ線の上で重なるか */
-function overlaps(a: Segment, b: Segment): boolean {
+const overlaps = ({ a, b }: { a: Segment; b: Segment }): boolean => {
   return (
     a.horizontal === b.horizontal &&
     a.direction === b.direction &&
     a.fixed === b.fixed &&
     Math.min(a.high, b.high) > Math.max(a.low, b.low)
   );
-}
+};
 
 /** 先に配置した線と同じ向きで重なる区間を、重なる数 × `OVERLAP_OFFSET` だけ線に直角にずらした点を返却する */
-function offsetOverlaps(wires: MdmarkDiagramWire[]): Map<string, Point[]> {
+const offsetOverlaps = (wires: MdmarkDiagramWire[]): Map<string, Point[]> => {
   const placed: Segment[] = [];
   const result = new Map<string, Point[]>();
   for (const wire of wires) {
@@ -80,24 +83,26 @@ function offsetOverlaps(wires: MdmarkDiagramWire[]): Map<string, Point[]> {
       if (!from || !to) {
         continue;
       }
-      let segment = segmentOf(from, to);
-      const count = placed.filter((other) => overlaps(segment, other)).length;
+      let segment = segmentOf({ from, to });
+      const count = placed.filter((other) =>
+        overlaps({ a: segment, b: other }),
+      ).length;
       if (count > 0) {
         // 横の区間は y を、縦の区間は x をずらす。区間の両端の点が動くので、つながる区間は伸び縮みする
         const axis = segment.horizontal ? 1 : 0;
         from[axis] += count * OVERLAP_OFFSET;
         to[axis] += count * OVERLAP_OFFSET;
-        segment = segmentOf(from, to);
+        segment = segmentOf({ from, to });
       }
       placed.push(segment);
     }
     result.set(wire.id, points);
   }
   return result;
-}
+};
 
 /** 点の並びの隣り合う 2 点ごとの区間 */
-function segmentsOf(points: Point[]): Array<{ from: Point; to: Point }> {
+const segmentsOf = (points: Point[]): Array<{ from: Point; to: Point }> => {
   const pairs: Array<{ from: Point; to: Point }> = [];
   for (let index = 0; index < points.length - 1; index++) {
     const from = points[index];
@@ -107,10 +112,16 @@ function segmentsOf(points: Point[]): Array<{ from: Point; to: Point }> {
     }
   }
   return pairs;
-}
+};
 
 /** 横の区間が縦の区間と交わるか。端の点どうしが接するものは交差にしない */
-function crossesVertical(segment: Segment, vertical: Segment): boolean {
+const crossesVertical = ({
+  segment,
+  vertical,
+}: {
+  segment: Segment;
+  vertical: Segment;
+}): boolean => {
   const x = vertical.fixed;
   return (
     x > segment.low + JUMP_RADIUS &&
@@ -118,43 +129,51 @@ function crossesVertical(segment: Segment, vertical: Segment): boolean {
     segment.fixed > vertical.low &&
     segment.fixed < vertical.high
   );
-}
+};
 
 /** 横の区間 `segment` が、ほかの線の縦の区間と交わる x を集める。端の点どうしが接するものは交差にしない */
-function crossings(
-  segment: Segment,
-  owner: string,
-  all: Map<string, Point[]>,
-): number[] {
+const crossings = ({
+  segment,
+  owner,
+  all,
+}: {
+  segment: Segment;
+  owner: string;
+  all: Map<string, Point[]>;
+}): number[] => {
   const xs: number[] = [];
   for (const [id, points] of all) {
     if (id === owner) {
       continue;
     }
     for (const { from, to } of segmentsOf(points)) {
-      const vertical = segmentOf(from, to);
-      if (!vertical.horizontal && crossesVertical(segment, vertical)) {
+      const vertical = segmentOf({ from, to });
+      if (!vertical.horizontal && crossesVertical({ segment, vertical })) {
         xs.push(vertical.fixed);
       }
     }
   }
   return xs;
-}
+};
 
 /** 線の 1 つの区間の svg のパスを返却する。横の区間はほかの線の縦の区間と交わる点に半円の弧を入れる */
-function segmentPath(
-  pair: { from: Point; to: Point },
-  owner: string,
-  all: Map<string, Point[]>,
-): string {
+const segmentPath = ({
+  pair,
+  owner,
+  all,
+}: {
+  pair: { from: Point; to: Point };
+  owner: string;
+  all: Map<string, Point[]>;
+}): string => {
   const { from, to } = pair;
-  const segment = segmentOf(from, to);
+  const segment = segmentOf({ from, to });
   let path = "";
   if (segment.horizontal && segment.direction !== 0) {
     const direction = segment.direction;
     // 進む向きの順に飛び越える。右へも左へも上へふくらませる
-    const xs = crossings(segment, owner, all).sort(
-      (a, b) => (a - b) * direction,
+    const xs = crossings({ segment, owner, all }).sort(
+      (...[a, b]) => (a - b) * direction,
     );
     const sweep = direction > 0 ? 1 : 0;
     for (const x of xs) {
@@ -162,10 +181,10 @@ function segmentPath(
     }
   }
   return `${path} L${to[0]},${to[1]}`;
-}
+};
 
 /** 全ての線の横の区間が、ほかの線の縦の区間と交わる点に半円の弧を入れた svg のパスを、線の `id` から参照できる構造で返却する。同じ向きで重なる区間はずらす */
-export function jumpPaths(wires: MdmarkDiagramWire[]): Map<string, string> {
+export const jumpPaths = (wires: MdmarkDiagramWire[]): Map<string, string> => {
   const shifted = offsetOverlaps(wires);
   const paths = new Map<string, string>();
   for (const [id, points] of shifted) {
@@ -175,12 +194,12 @@ export function jumpPaths(wires: MdmarkDiagramWire[]): Map<string, string> {
     }
     let path = `M${first[0]},${first[1]}`;
     for (const pair of segmentsOf(points)) {
-      path += segmentPath(pair, id, shifted);
+      path += segmentPath({ pair, owner: id, all: shifted });
     }
     paths.set(id, path);
   }
   return paths;
-}
+};
 
 /** 軸の目盛りの刻みの候補（1・2・5・10 に 10 のべき乗を掛けた値の元） */
 const STEP_BASES = [1, 2, 5, 10];
@@ -189,16 +208,18 @@ const STEP_BASES = [1, 2, 5, 10];
 const TICK_TARGET = 5;
 
 /** 刻みの誤差で桁が崩れないよう、有効数字 12 桁に丸める */
-function tidy(value: number): number {
+const tidy = (value: number): number => {
   return Number(value.toPrecision(12));
-}
+};
 
 /** 縦の軸の刻みを切る: データの最小と最大を含む範囲を、1・2・5×10 のべき乗の刻みで切る。最小が 0 以上なら下端を 0 にする */
-export function niceTicks(values: number[]): {
+export const niceTicks = (
+  values: number[],
+): {
   min: number;
   max: number;
   step: number;
-} {
+} => {
   const lowest = Math.min(...values);
   const highest = Math.max(...values);
   const lower = lowest >= 0 ? 0 : lowest;
@@ -212,16 +233,16 @@ export function niceTicks(values: number[]): {
   const max = tidy(Math.ceil(highest / step) * step);
   // 全て同じ値のときも、幅を 1 刻み持たせる
   return { min, max: max > min ? max : tidy(min + step), step: tidy(step) };
-}
+};
 
 /** 目盛りごとに、0 以上の値は 0 から上へ、負の値は 0 から下へ、系列の順に積み上げた下端と上端を返却する */
-export function stackSeries(
+export const stackSeries = (
   series: number[][],
-): Array<Array<{ from: number; to: number }>> {
+): Array<Array<{ from: number; to: number }>> => {
   const positive: number[] = [];
   const negative: number[] = [];
   return series.map((points) =>
-    points.map((value, index) => {
+    points.map((...[value, index]) => {
       const totals = value >= 0 ? positive : negative;
       const from = totals[index] ?? 0;
       const to = tidy(from + value);
@@ -229,9 +250,9 @@ export function stackSeries(
       return { from, to };
     }),
   );
-}
+};
 
 /** 高さを `RESIZE.min` 以上に収め、整数に丸める（上限は持たない） */
-export function clampDiagramHeight(height: number): number {
+export const clampDiagramHeight = (height: number): number => {
   return Math.round(Math.max(RESIZE.min, height));
-}
+};

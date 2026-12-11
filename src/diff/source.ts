@@ -1,7 +1,8 @@
-/** `mount` の `opts.diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
+import { isRecord } from "../shared/narrow.logic.ts";
+/** `mount` の `diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
 export const diffModes = ["button", "open", "blocks", "side-by-side"] as const;
 
-/** `mount` の `opts.diffMode` の値 */
+/** `mount` の `diffMode` の値 */
 export type DiffMode = (typeof diffModes)[number];
 
 /** 文書の変更の 1 回分 */
@@ -33,18 +34,18 @@ export type DiffSource = {
 };
 
 /** 値が任意の文字列の項目として正しいか（無いか文字列） */
-function isOptionalString(value: unknown): boolean {
+const isOptionalString = (value: unknown): boolean => {
   return value === undefined || typeof value === "string";
-}
+};
 
 /** `revisions` が返却した値がリビジョンの配列の構造かを検め、構造が合うときだけその配列を返却する。構造が合わなければ位置を含む `TypeError` を投げる */
-export function checkRevisions(value: unknown): DiffRevision[] {
+export const checkRevisions = (value: unknown): DiffRevision[] => {
   if (!Array.isArray(value)) {
     throw new TypeError("リビジョンの一覧が配列ではない");
   }
   const ids = new Set<string>();
-  value.forEach((item: unknown, position) => {
-    const revision = (item ?? {}) as Record<string, unknown>;
+  value.forEach((...[item, position]: [item: unknown, position: number]) => {
+    const revision = isRecord(item) ? item : {};
     if (typeof revision.id !== "string" || revision.id === "") {
       throw new TypeError(
         `リビジョン ${position} 番目の id が空でない文字列ではない`,
@@ -75,10 +76,10 @@ export function checkRevisions(value: unknown): DiffRevision[] {
     }
     ids.add(revision.id);
   });
-  return value as DiffRevision[];
-}
+  return value satisfies DiffRevision[];
+};
 
-/** `opts.diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
-export function normalizeDiffMode(value: unknown): DiffMode {
+/** `diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
+export const normalizeDiffMode = (value: unknown): DiffMode => {
   return diffModes.find((mode) => mode === value) ?? "button";
-}
+};

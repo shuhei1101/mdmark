@@ -4,7 +4,13 @@ import { expect, test } from "vitest";
 const loadGuide = () => import("../../../../src/plugin/guide.ts");
 
 /** 索引の行を作る（`page` は `docs/{名前}.md`） */
-function createEntry(name: string, overrides: Record<string, string> = {}) {
+const createEntry = ({
+  name,
+  overrides = {},
+}: {
+  name: string;
+  overrides?: Record<string, string>;
+}) => {
   return {
     name,
     when: `${name} を記載するとき`,
@@ -12,13 +18,13 @@ function createEntry(name: string, overrides: Record<string, string> = {}) {
     page: `docs/${name}.md`,
     ...overrides,
   };
-}
+};
 
 // 合う索引の行を全て返却する（正常系）
 test("test_parse_guide_index", async () => {
   // 準備
   const { parseGuideIndex } = await loadGuide();
-  const entries = [createEntry("a"), createEntry("b")];
+  const entries = [createEntry({ name: "a" }), createEntry({ name: "b" })];
   // 実行
   const result = parseGuideIndex({ schema: 1, guides: entries });
   // 検証
@@ -30,11 +36,11 @@ test("test_parse_guide_index", async () => {
 test("test_parse_guide_index_when_key_missing", async () => {
   // 準備
   const { parseGuideIndex } = await loadGuide();
-  const { page: _page, ...withoutPage } = createEntry("b");
+  const { page: _page, ...withoutPage } = createEntry({ name: "b" });
   // 実行
   const result = parseGuideIndex({
     schema: 1,
-    guides: [createEntry("a"), withoutPage],
+    guides: [createEntry({ name: "a" }), withoutPage],
   });
   // 検証
   expect(result.entries).toHaveLength(1);
@@ -50,7 +56,10 @@ test("test_parse_guide_index_when_name_duplicated", async () => {
   // 実行
   const result = parseGuideIndex({
     schema: 1,
-    guides: [createEntry("a"), createEntry("a", { page: "docs/b.md" })],
+    guides: [
+      createEntry({ name: "a" }),
+      createEntry({ name: "a", overrides: { page: "docs/b.md" } }),
+    ],
   });
   // 検証
   expect(result.problems.map((problem) => problem.where)).toContain(
@@ -65,7 +74,7 @@ test("test_parse_guide_index_when_page_outside_docs", async () => {
   // 実行
   const result = parseGuideIndex({
     schema: 1,
-    guides: [createEntry("a", { page: "src/index.ts" })],
+    guides: [createEntry({ name: "a", overrides: { page: "src/index.ts" } })],
   });
   // 検証
   expect(result.problems.map((problem) => problem.where)).toContain(

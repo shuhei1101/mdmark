@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { resolveSettingsPath } from "../../config-files.ts";
+import { errorCodeOf, isRecord } from "../../shared/narrow.logic.ts";
 import { readPort } from "../port.ts";
 
 /** 端末の設定に `serve.tmuxSession` が無いときのセッション名 */
@@ -24,7 +25,13 @@ export class SetupError extends Error {
   override name = "SetupError";
   readonly exitCode: 1 | 2 | 3;
 
-  constructor(message: string, exitCode: 1 | 2 | 3 = 1) {
+  constructor({
+    message,
+    exitCode = 1,
+  }: {
+    message: string;
+    exitCode?: 1 | 2 | 3;
+  }) {
     super(message);
     this.exitCode = exitCode;
   }
@@ -41,7 +48,13 @@ export type SetupPaths = {
 };
 
 /** 値の先頭の `~` をホームに展開する */
-const expandHome = (value: string, home: string): string =>
+const expandHome = ({
+  value,
+  home,
+}: {
+  value: string;
+  home: string;
+}): string =>
   value === "~" || value.startsWith("~/") ? join(home, value.slice(1)) : value;
 
 /** 環境変数から、端末の設定・状態の配置場所・ログ・settings.json のパスとポートを決める */
@@ -49,7 +62,7 @@ export const resolveSetupPaths = (env: NodeJS.ProcessEnv): SetupPaths => {
   const home = env.HOME || homedir();
   const expanded = (name: string) => {
     const value = env[name];
-    return value ? expandHome(value, home) : undefined;
+    return value ? expandHome({ value, home }) : undefined;
   };
   const defaultSettings = resolveSettingsPath({
     env: { XDG_CONFIG_HOME: expanded("XDG_CONFIG_HOME") },
@@ -71,21 +84,22 @@ export const resolveSetupPaths = (env: NodeJS.ProcessEnv): SetupPaths => {
 };
 
 /** 端末の設定の `serve` の下のキーの値を返却する。無ければ `undefined` */
-const readServeValue = (
-  settings: Record<string, unknown> | undefined,
-  key: string,
-): unknown => {
+const readServeValue = ({
+  settings,
+  key,
+}: {
+  settings: Record<string, unknown> | undefined;
+  key: string;
+}): unknown => {
   const serve = settings?.serve;
-  return typeof serve === "object" && serve !== null
-    ? (serve as Record<string, unknown>)[key]
-    : undefined;
+  return isRecord(serve) ? serve[key] : undefined;
 };
 
 /** 端末の設定の `serve.tmuxSession` が文字列ならそれを、ほかは `DEFAULT_SESSION_NAME` を返却する */
 export const readSessionName = (
   settings: Record<string, unknown> | undefined,
 ): string => {
-  const session = readServeValue(settings, "tmuxSession");
+  const session = readServeValue({ settings, key: "tmuxSession" });
   return typeof session === "string" ? session : DEFAULT_SESSION_NAME;
 };
 
@@ -93,7 +107,7 @@ export const readSessionName = (
 export const readUnitName = (
   settings: Record<string, unknown> | undefined,
 ): string => {
-  const unit = readServeValue(settings, "systemdUnit");
+  const unit = readServeValue({ settings, key: "systemdUnit" });
   return typeof unit === "string" ? unit : DEFAULT_UNIT_NAME;
 };
 
@@ -101,20 +115,23 @@ export const readUnitName = (
 export const readLauncherSetting = (
   settings: Record<string, unknown> | undefined,
 ): LauncherSetting => {
-  const value = readServeValue(settings, "launcher");
+  const value = readServeValue({ settings, key: "launcher" });
   return value === "systemd" || value === "tmux" ? value : "auto";
 };
 
 /** unit のファイルのパス（`${XDG_CONFIG_HOME:-~/.config}/systemd/user/{unit}.service`）を返却する */
-export const resolveUnitPath = (options: {
+export const resolveUnitPath = ({
+  env,
+  unit,
+}: {
   env: NodeJS.ProcessEnv;
   unit: string;
 }): string => {
-  const home = options.env.HOME || homedir();
-  const config = options.env.XDG_CONFIG_HOME
-    ? expandHome(options.env.XDG_CONFIG_HOME, home)
+  const home = env.HOME || homedir();
+  const config = env.XDG_CONFIG_HOME
+    ? expandHome({ value: env.XDG_CONFIG_HOME, home })
     : join(home, ".config");
-  return join(config, "systemd", "user", `${options.unit}.service`);
+  return join(config, "systemd", "user", `${unit}.service`);
 };
 
 /** YAML のファイルを読み込んだ結果。無ければ `undefined` */
@@ -123,40 +140,45 @@ export type ReadYaml =
   | undefined;
 
 /** YAML の文字を読み込む。読み込めなければパスと行を添えて `SetupError`（1）を投げる */
-const parseYaml = (text: string, path: string): unknown => {
+const parseYaml = ({ text, path }: { text: string; path: string }): unknown => {
   try {
     return parse(text);
   } catch (error) {
     if (error instanceof YAMLParseError) {
       const line = error.linePos?.[0].line ?? 1;
-      throw new SetupError(
-        `${path} の ${line} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
-      );
+      throw new SetupError({
+        message: `${path} の ${line} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
+      });
     }
     throw error;
   }
 };
 
 /** YAML のファイルを読み込む。無ければ `undefined`、YAML として読み込めないかキーと値の構造でなければ、パスと行を添えて `SetupError`（1）を投げる */
-export const readYamlFile = async (options: {
+export const readYamlFile = async ({
+  readFile,
+  path,
+}: {
   path: string;
   readFile: (path: string) => Promise<string>;
 }): Promise<ReadYaml> => {
   let text: string;
   try {
-    text = await options.readFile(options.path);
+    text = await readFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;
   }
-  const raw = parseYaml(text, options.path);
+  const raw = parseYaml({ text, path });
   if (raw === null || raw === undefined) {
     return { text, raw: {} };
   }
-  if (typeof raw !== "object" || Array.isArray(raw)) {
-    throw new SetupError(`${options.path} がキーと値の構造ではありません。`);
+  if (!isRecord(raw)) {
+    throw new SetupError({
+      message: `${path} がキーと値の構造ではありません。`,
+    });
   }
-  return { text, raw: raw as Record<string, unknown> };
+  return { text, raw };
 };

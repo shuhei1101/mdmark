@@ -2,7 +2,7 @@ import { renderCollapsible } from "../shared/collapsible.part.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 
 /** タブ名の行内の HTML から、タグを除き文字参照を文字に戻した文字を取り出す */
-function plainText(html: string): string {
+const plainText = (html: string): string => {
   return html
     .replace(/<[^>]*>/g, "")
     .replaceAll("&lt;", "<")
@@ -10,15 +10,24 @@ function plainText(html: string): string {
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
     .replaceAll("&amp;", "&");
-}
+};
 
 /** タブ名の行内の HTML から、リンク（`a`）のタグを削除して中身だけを残す。ボタンの中に対話的な要素を配置しない */
-function withoutLinks(html: string): string {
+const withoutLinks = (html: string): string => {
   return html.replace(/<\/?a\b[^>]*>/gi, "");
-}
+};
 
 /** タブを描く。`group` を指定すると `data-group` に写し、`wrap` が真なら `data-wrap` を付ける。`selected` を指定するとタブの並びを付け、選んだもの以外の中身を `hidden` にする。`collapse` が `closed`・`open` なら、折り畳みに入れる */
-export function renderTabs(options: {
+export const renderTabs = ({
+  id,
+  titles,
+  panels,
+  selected,
+  group,
+  wrap = false,
+  collapse = "none",
+  title,
+}: {
   /** タブの id の頭 */
   id: string;
   /** タブ名の行内の HTML（エスケープ済み） */
@@ -35,28 +44,18 @@ export function renderTabs(options: {
   collapse?: "none" | "closed" | "open";
   /** 折り畳みの見出し（既定は `タブ（{タブ名を・で並べたもの}）`） */
   title?: string;
-}): string {
-  const {
-    id,
-    titles,
-    panels,
-    selected,
-    group,
-    wrap = false,
-    collapse = "none",
-    title,
-  } = options;
+}): string => {
   const mounted = selected !== undefined;
   const tablist = mounted
     ? `<div class="mdmark-tablist" role="tablist">${titles
         .map(
-          (title, index) =>
+          (...[title, index]) =>
             `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml(id)}-tab-${index}" aria-controls="${escapeHtml(id)}-panel-${index}" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}">${withoutLinks(title)}</button>`,
         )
         .join("")}</div>`
     : "";
   const body = panels
-    .map((panel, index) => {
+    .map((...[panel, index]) => {
       const attributes = mounted
         ? ` role="tabpanel" id="${escapeHtml(id)}-panel-${index}" aria-labelledby="${escapeHtml(id)}-tab-${index}"${index === selected ? "" : " hidden"}`
         : "";
@@ -75,4 +74,4 @@ export function renderTabs(options: {
     open: collapse === "open",
     body: tabs,
   });
-}
+};

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { MdmarkMarkArgs } from "../../../../src/extensions.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
 import {
   parsed,
@@ -34,7 +35,7 @@ const DOCUMENT = [
   "",
   "<!-- /table -->",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   '<div class="note">生の HTML</div>',
   "",
   "## 使用方法",
@@ -47,9 +48,9 @@ const DOCUMENT = [
 const FIGURES = [
   "# 図",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
-  wrapDirective("param", STRENGTH_TEXT),
-  wrapHtml("<table><tr><td>セル</td></tr></table>"),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  wrapHtml({ html: "<table><tr><td>セル</td></tr></table>" }),
 ].join("\n");
 
 /** 範囲の ts を持つ埋め込んだ HTML の文書 */
@@ -90,7 +91,7 @@ test("test_to_pure_markdown", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   // 実行
-  const result = await toPureMarkdown(DOCUMENT);
+  const result = await toPureMarkdown({ markdown: DOCUMENT });
   // 検証
   expect(result.markdown).not.toContain("<!--");
   expect(result.markdown).not.toContain("<div");
@@ -116,7 +117,8 @@ test("test_to_pure_markdown_when_heading_named", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await toPureMarkdown(markdown, {
+  const result = await toPureMarkdown({
+    markdown,
     includes: {
       "資料.md": "## 前置き\n\nA\n\n### メモ {#c-memo}\n\nC のメモ\n",
     },
@@ -129,7 +131,7 @@ test("test_to_pure_markdown_when_heading_named", async () => {
   expect(result.markdown).not.toContain("{#");
 });
 
-// opts.figure の戻り値を図の場所に入れる（正常系）
+// figure の戻り値を図の場所に入れる（正常系）
 test("test_to_pure_markdown_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
@@ -137,7 +139,7 @@ test("test_to_pure_markdown_when_figure_given", async () => {
     (f: { kind: string; index: number }) => `![${f.kind}](f-${f.index}.svg)`,
   );
   // 実行
-  const result = await toPureMarkdown(FIGURES, { figure });
+  const result = await toPureMarkdown({ markdown: FIGURES, figure });
   // 検証
   expect(figure).toHaveBeenCalledTimes(3);
   expect(figure.mock.calls.map(([f]) => [f.kind, f.index])).toEqual([
@@ -165,7 +167,7 @@ test("test_to_pure_markdown_when_extension_marks", async () => {
   });
   registerExtension({ name: "無言", directive: "silent", load });
   // 実行
-  const result = await toPureMarkdown(EXTENSION_MARKS);
+  const result = await toPureMarkdown({ markdown: EXTENSION_MARKS });
   // 検証
   expect(result.markdown).toContain("**world**");
   expect(result.markdown).not.toContain("hidden");
@@ -191,7 +193,9 @@ test("test_to_pure_markdown_when_hook_throws", async () => {
     },
   });
   // 実行
-  const result = await toPureMarkdown('<!-- greet: {"target": "world"} -->\n');
+  const result = await toPureMarkdown({
+    markdown: '<!-- greet: {"target": "world"} -->\n',
+  });
   // 検証
   expect(result.markdown).not.toContain("<!--");
   expect(result.markdown).not.toContain("world");
@@ -204,12 +208,18 @@ test("test_to_pure_markdown_when_markdown_not_string", async () => {
   const { toPureMarkdown } = await loadPureMarkdown();
   // 実行・検証
   await expect(
-    toPureMarkdown(null as unknown as string),
+    toPureMarkdown({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });
 
 /** 文書の最初の図のブロックを返却する */
-async function firstFigureBlock(markdown: string, features = {}) {
+const firstFigureBlock = async ({
+  markdown,
+  features = {},
+}: {
+  markdown: string;
+  features?: Record<string, boolean>;
+}) => {
   const { splitPureBlocks } = await loadBlocks();
   const block = splitPureBlocks({ markdown, features }).find(
     (item) => item.kind === "figure",
@@ -218,15 +228,15 @@ async function firstFigureBlock(markdown: string, features = {}) {
     throw new Error("図のブロックが無い");
   }
   return block;
-}
+};
 
 // chart のタイトルと系列の名前（正常系）
 test("test_figure_of_chart", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
-  const block = await firstFigureBlock(
-    wrapDirective("chart", INQUIRY_COUNT_TEXT),
-  );
+  const block = await firstFigureBlock({
+    markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  });
   const definition = parsed<{ title: string; series: { name: string }[] }>(
     INQUIRY_COUNT_TEXT,
   );
@@ -244,7 +254,9 @@ test("test_figure_of_chart", async () => {
 test("test_figure_of_param", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
-  const block = await firstFigureBlock(wrapDirective("param", STRENGTH_TEXT));
+  const block = await firstFigureBlock({
+    markdown: wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  });
   // 実行
   const { figure } = figureOf({ block, index: 1 });
   // 検証
@@ -262,7 +274,10 @@ test("test_figure_of_html_with_scripts", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
   const config = { features: { "html-scripts": true } };
-  const block = await firstFigureBlock(HTML_WITH_SCRIPT, config.features);
+  const block = await firstFigureBlock({
+    markdown: HTML_WITH_SCRIPT,
+    features: config.features,
+  });
   // 実行
   const { figure, warnings } = figureOf({ block, index: 1, config });
   // 検証

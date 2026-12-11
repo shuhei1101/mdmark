@@ -1,18 +1,22 @@
 import { expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 読み込むバージョンの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadVersion = () => import("../../../../vscode/src/version.ts");
 
 /** 呼ばれたものを記録するログの出力先の代役 */
-function createLog() {
+const createLog = () => {
   return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-}
+};
 
 /** タグ一覧の 1 ページ分の応答を作る */
-function tagsResponse(
-  names: string[],
-  init: { link?: string; status?: number } = {},
-): Response {
+const tagsResponse = ({
+  names,
+  init = {},
+}: {
+  names: string[];
+  init?: { link?: string; status?: number };
+}): Response => {
   const headers = new Headers();
   if (init.link !== undefined) {
     headers.set("Link", init.link);
@@ -21,7 +25,7 @@ function tagsResponse(
     status: init.status ?? 200,
     headers,
   });
-}
+};
 
 const FIRST_URL = "https://api.github.com/repositories/1/tags?per_page=100";
 const SECOND_URL = `${FIRST_URL}&page=2`;
@@ -80,16 +84,19 @@ test("test_fetch_latest_version", async () => {
   const log = createLog();
   const fetchMock = vi.fn(async (url: string | URL | Request) =>
     String(url) === FIRST_URL
-      ? tagsResponse(["v0.7.0", "vscode-v0.11.0"], {
-          link: `<${SECOND_URL}>; rel="next"`,
+      ? tagsResponse({
+          names: ["v0.7.0", "vscode-v0.11.0"],
+          init: {
+            link: `<${SECOND_URL}>; rel="next"`,
+          },
         })
-      : tagsResponse(["v0.10.0"]),
+      : tagsResponse({ names: ["v0.10.0"] }),
   );
   // 実行
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -102,12 +109,14 @@ test("test_fetch_latest_version_when_rate_limited", async () => {
   // 準備
   const { fetchLatestVersion } = await loadVersion();
   const log = createLog();
-  const fetchMock = vi.fn(async () => tagsResponse([], { status: 403 }));
+  const fetchMock = vi.fn(async () =>
+    tagsResponse({ names: [], init: { status: 403 } }),
+  );
   // 実行
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -126,8 +135,8 @@ test("test_fetch_latest_version_when_timeout", async () => {
   const log = createLog();
   // 中断の合図が来るまで応えず、合図が来たら reject する
   const fetchMock = vi.fn(
-    (_url: string | URL | Request, init?: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
+    (...[_url, init]: [_url: string | URL | Request, init?: RequestInit]) =>
+      new Promise<Response>((...[_resolve, reject]) => {
         init?.signal?.addEventListener("abort", () => {
           reject(init.signal?.reason);
         });
@@ -137,7 +146,7 @@ test("test_fetch_latest_version_when_timeout", async () => {
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 50,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -149,12 +158,14 @@ test("test_fetch_latest_version_when_no_tag", async () => {
   // 準備
   const { fetchLatestVersion } = await loadVersion();
   const log = createLog();
-  const fetchMock = vi.fn(async () => tagsResponse(["vscode-v0.1.0"]));
+  const fetchMock = vi.fn(async () =>
+    tagsResponse({ names: ["vscode-v0.1.0"] }),
+  );
   // 実行
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証

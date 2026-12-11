@@ -10,13 +10,14 @@ import {
   workspace,
 } from "vscode";
 import { CONFIG_FILE } from "../../src/config-files.ts";
+import { isRecord } from "../../src/shared/narrow.logic.ts";
 import { openConfigFile } from "./config-file.ts";
 import { type ExtensionDeps, PREVIEW_ZOOM_KEY } from "./deps.ts";
 import { type ExportMode, exportMarkdown } from "./export/export.ts";
 import type { Logger } from "./log.ts";
 import type { AxeViolation, InspectedElement } from "./messages.ts";
 import { DIST_BASE } from "./preview/html.ts";
-import { PreviewManager } from "./preview/manager.ts";
+import { createPreviewManager } from "./preview/manager.ts";
 import { readSettings } from "./settings.ts";
 import { TAGS_URL } from "./version.ts";
 import { baseDirOf } from "./workspace.ts";
@@ -24,10 +25,10 @@ import { baseDirOf } from "./workspace.ts";
 /** テストのときの戻り値: 結合テストが Webview の DOM を確認するインターフェース */
 export type TestApi = {
   /** 最後に表に出たパネルの要素を調べる */
-  inspectPreview: (
-    selector: string,
-    play?: boolean,
-  ) => Promise<InspectedElement[]>;
+  inspectPreview: (args: {
+    selector: string;
+    play?: boolean;
+  }) => Promise<InspectedElement[]>;
   /** 最後に表に出たパネルを axe で検査する */
   auditPreview: () => Promise<AxeViolation[]>;
   /** `globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`） */
@@ -46,14 +47,18 @@ const DIST_BASE_ENV = "MDMARK_VSCODE_DIST_BASE";
 const TAGS_URL_ENV = "MDMARK_VSCODE_TAGS_URL";
 
 /** コマンドの引数の URI。エディタのタイトルのボタンからは VS Code が文書の URI を指定する */
-function uriArgument(value: unknown): Uri | undefined {
-  return typeof value === "object" && value !== null && "fsPath" in value
-    ? (value as Uri)
-    : undefined;
-}
+/** コマンドの引数が `Uri` か（`fsPath` を持つオブジェクトか） */
+const isUri = (value: unknown): value is Uri =>
+  isRecord(value) && typeof value.fsPath === "string";
+
+const uriArgument = (value: unknown): Uri | undefined => {
+  return isUri(value) ? value : undefined;
+};
 
 /** ワークスペースの全ての `mdmark.config.yaml` の作成・変更・削除を見張る（パネルごとの見張るファイルは `PreviewManager` が張る） */
-function watchConfigFiles(onChange: (path: string) => void): FileSystemWatcher {
+const watchConfigFiles = (
+  onChange: (path: string) => void,
+): FileSystemWatcher => {
   const watcher = workspace.createFileSystemWatcher(`**/${CONFIG_FILE}`);
   const notify = (uri: Uri) => {
     onChange(uri.fsPath);
@@ -62,10 +67,10 @@ function watchConfigFiles(onChange: (path: string) => void): FileSystemWatcher {
   watcher.onDidChange(notify);
   watcher.onDidDelete(notify);
   return watcher;
-}
+};
 
 /** コマンドと VS Code の通知を登録し、テストのときだけ `TestApi` を返却する */
-export function activate(context: ExtensionContext): TestApi | undefined {
+export const activate = (context: ExtensionContext): TestApi | undefined => {
   const test = context.extensionMode === ExtensionMode.Test;
   const output = window.createOutputChannel("mdmark", { log: true });
   const log: Logger = output;
@@ -78,7 +83,7 @@ export function activate(context: ExtensionContext): TestApi | undefined {
   };
   // コンテキストキー `mdmark.previewOpen` に最後に入れた値
   let previewOpen = false;
-  const manager = new PreviewManager({
+  const manager = createPreviewManager({
     deps,
     onPanelsChange: () => {
       previewOpen = manager.count > 0;
@@ -155,7 +160,8 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     workspace.onDidChangeConfiguration((event) => {
       manager.handleConfigChange({
         kind: "setting",
-        affects: (section, scope) => event.affectsConfiguration(section, scope),
+        affects: ({ section, scope }) =>
+          event.affectsConfiguration(section, scope),
       });
     }),
     window.onDidChangeTextEditorVisibleRanges((event) => {
@@ -172,7 +178,7 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     return undefined;
   }
   return {
-    inspectPreview: (selector, play) => manager.inspectPreview(selector, play),
+    inspectPreview: (args) => manager.inspectPreview(args),
     auditPreview: () => manager.auditPreview(),
     readPreviewZoom: () => context.globalState.get(PREVIEW_ZOOM_KEY),
     writePreviewZoom: async (value) => {
@@ -181,4 +187,4 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     },
     isPreviewOpen: () => previewOpen,
   };
-}
+};

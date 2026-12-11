@@ -4,9 +4,9 @@ import { expect, test } from "vitest";
 const loadSettings = () => import("../../../../vscode/src/settings.ts");
 
 /** キーごとの値を返却する `get` の代役を作る（無いキーは `undefined`） */
-function createGet(values: Record<string, unknown>) {
+const createGet = (values: Record<string, unknown>) => {
   return (key: string) => values[key];
-}
+};
 
 // 記載した値をそのまま読み込む（正常系）
 test("test_read_settings", async () => {

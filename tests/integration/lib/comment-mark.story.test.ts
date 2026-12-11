@@ -8,16 +8,16 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** コメントのマーカーのストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-commentmark--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-commentmark--${id}` });
+};
 
 /** マーカーの下線の種類を返却する */
-function underline(page: Page): Promise<string> {
+const underline = (page: Page): Promise<string> => {
   return page
     .locator("mark.mdmark-comment-mark")
     .evaluate((mark) => getComputedStyle(mark).textDecorationLine);
-}
+};
 
 // 段落の中のマーカーは、本文の文字を変えず、押せるマーカーとしてスクリーンリーダーに伝える（Default）
 test("test_default", async () => {

@@ -12,21 +12,21 @@
 | --- | --- | --- |
 | [バージョンを返却する](#バージョンを返却する) | `version()` | 読み込んだ配布物のバージョンを返却する |
 | [バージョンを CSS 変数で読み込む](#バージョンを-css-変数で読み込む) | `--mdmark-version` | 読み込んだ CSS のバージョンを持つ |
-| [文書を描く](#文書を描く) | `mount(el, opts)` | 要素の中に Markdown を HTML として描く |
-| [差分の出し方を読み込む](#差分の出し方を読み込む) | `diffModes` | `mount` の `opts.diffMode` に指定できる差分の出し方の一覧を持つ |
-| [文書を HTML 文字列にする](#文書を-html-文字列にする) | `render(markdown, opts)` | 画面を持たずに Markdown を HTML 文字列にする |
-| [書き出す文書を描く](#書き出す文書を描く) | `renderForMount(markdown, opts)` | 画面を持たずに文書を、`mount` の `opts.rendered` と `opts.pureMarkdown` に指定する描いた結果と純粋な Markdown にする |
-| [文書を純粋な Markdown にする](#文書を純粋な-markdown-にする) | `toPureMarkdown(markdown, opts)` | 画面を持たずに mdmark の文書を、mdmark の無い表示で読み取れる純粋な Markdown（GFM と Mermaid）にする |
+| [文書を描く](#文書を描く) | `mount({ el, markdown, … })` | 要素の中に Markdown を HTML として描く |
+| [差分の出し方を読み込む](#差分の出し方を読み込む) | `diffModes` | `mount` の `diffMode` に指定できる差分の出し方の一覧を持つ |
+| [文書を HTML 文字列にする](#文書を-html-文字列にする) | `render({ markdown, … })` | 画面を持たずに Markdown を HTML 文字列にする |
+| [書き出す文書を描く](#書き出す文書を描く) | `renderForMount({ markdown, … })` | 画面を持たずに文書を、`mount` の `rendered` と `pureMarkdown` に指定する描いた結果と純粋な Markdown にする |
+| [文書を純粋な Markdown にする](#文書を純粋な-markdown-にする) | `toPureMarkdown({ markdown, … })` | 画面を持たずに mdmark の文書を、mdmark の無い表示で読み取れる純粋な Markdown（GFM と Mermaid）にする |
 | [参照の表を作る](#参照の表を作る) | `collectReferences(input)` | 索引と全ての文書の本文から、文書ごとの被参照と、用語集の表の用語をまとめた参照の表を返却する |
 | [本文の参照を取り出す](#本文の参照を取り出す) | `collectMatches(input)` | 索引と文書の本文から、本文に出た用語・文書の別名の一致を、参照先と本文の位置つきで返却する |
 | [索引を点検する](#索引を点検する) | `checkIndex(input)` | 索引と文書のずれの一覧を返却する |
 | [エイリアスを作る](#エイリアスを作る) | `buildAliases(input)` | 設定の `aliases` の行と読み込んだ YAML から、エイリアスと使用できない行・レコードのずれを返却する |
 | [拡張を登録する](#拡張を登録する) | `registerExtension(extension)` | 利用側が自分のマーカーと、そのマーカーを描くモジュールの読み込み方を登録する |
-| [ビューを描く](#ビューを描く) | `mountView(el, opts)` | 列名と項目の値から、要素の中にボード表示と表形式のビューを描く |
+| [ビューを描く](#ビューを描く) | `mountView({ el, columns, items, … })` | 列名と項目の値から、要素の中にボード表示と表形式のビューを描く |
 | [表をカスタム要素で描く](#表をカスタム要素で描く) | `<mdmark-table>` | 列の定義と行のデータから表を描き、行の押下・セルの編集・行の追加を要素のイベントで通知する |
 | [部品をカスタム要素で描く](#部品をカスタム要素で描く) | `<mdmark-view>`・`<mdmark-comments>`・`<mdmark-comment-list>`・`<mdmark-graph>`・`<mdmark-param-graph>`・`<mdmark-map>` | ビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図を描き、操作を要素のイベントで通知する |
-| [コメントを付ける](#コメントを付ける) | `mountComments(el, opts)` | 利用側の要素の中の選んだ箇所に、コメントを付けられるようにする |
-| [部品のモジュールを指定する](#部品のモジュールを指定する) | `setPartModuleLoader(name, loader)` | map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を指定し、配布物の隣や `mermaid.url` から読み込まずにその関数で読み込ませる |
+| [コメントを付ける](#コメントを付ける) | `mountComments({ el, store, docId, … })` | 利用側の要素の中の選んだ箇所に、コメントを付けられるようにする |
+| [部品のモジュールを指定する](#部品のモジュールを指定する) | `setPartModuleLoader({ name, loader })` | map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を指定し、配布物の隣や `mermaid.url` から読み込まずにその関数で読み込ませる |
 | [テーマの CSS 変数](#テーマの-css-変数) | `--mdmark-*` | 外観の値を持つ変数。利用側が上書きする |
 
 <!-- /table -->
@@ -86,19 +86,19 @@ CSS を読み込んでいないページでは、変数が定義されず空に�
 文書に記載したスクリプト（`script` 要素・`on` で始まる属性・`javascript:` の URL）は落とし、実行しない。
 索引を指定すると、本文に出た用語と文書の別名に破線の下線を付け、ポインターを乗せたときとフォーカスしたときに意味と関連文書のツールチップを出し、文書の末尾に被参照の一覧を配置する。
 索引の用語の `avoid` と用語集の表の `avoid.column` の列に並べたやめた言い方が本文に出ると、波線のマーカーを引き、代わりの用語の単語と意味のツールチップを出す（`glossary` がオンのときだけ）。
-`opts.aliases` に指定したエイリアス（[`buildAliases`](#エイリアスを作る) が作る）の名前と別名にも同じ下線を付け、種類ごとのツールチップを出す（`glossary` がオンのときだけ）。
+`aliases` に指定したエイリアス（[`buildAliases`](#エイリアスを作る) が作る）の名前と別名にも同じ下線を付け、種類ごとのツールチップを出す（`glossary` がオンのときだけ）。
 コマンドのエイリアスのツールチップには、コマンドをコピーするボタンを付ける。
 ツールチップの操作は `mount` が付け、`update` でもう一度付け、`destroy` で削除する。
 記載方法は [索引と用語集を記載する](./記載する-索引と用語集を記載する.mark.md)。
 図の部品の定義（[図の部品](./記法.mark.md#図の部品)）があると、図の拡大・縮小・移動・全画面とツールチップ、操作できる部品の値の変更と写す操作も付ける。
-`opts.diffSource` を指定すると、文書のタイトルの後ろに「変更表示」のボタンを付け、押すと 2 つのリビジョンの差分を出す。
-`opts.diffMode` で差分の出し方を選べる。
+`diffSource` を指定すると、文書のタイトルの後ろに「変更表示」のボタンを付け、押すと 2 つのリビジョンの差分を出す。
+`diffMode` で差分の出し方を選べる。
 `open` はボタンを押した状態で描き、`blocks` はボタンを付けず、描いた文書のブロックを追加と削除の色で塗り分ける。
 差分の操作は `mount` が付け、`update` で閉じ、`destroy` で削除する。
-`opts.baseMarkdown` に比較元の Markdown を指定すると、取り出し元なしで、本文の中の比較元から変えたブロックを `blocks` と同じ色で塗り分ける。
+`baseMarkdown` に比較元の Markdown を指定すると、取り出し元なしで、本文の中の比較元から変えたブロックを `blocks` と同じ色で塗り分ける。
 仕組みは [差分を表示する仕組み](./コアコンセプト-差分を表示する仕組み.md)、記載方法は [差分を表示する](./導入-差分を表示する.md)。
 ビューのマーカー（[ビュー](./記法.mark.md#ビュー)）があると、ボード表示と表形式の切り替えと、表形式の列の絞り込みも付ける。
-`opts.commentStore` と `opts.docId` を指定して機能 `comments` をオンにすると、本文の選んだ箇所にコメントを付けられる。
+`commentStore` と `docId` を指定して機能 `comments` をオンにすると、本文の選んだ箇所にコメントを付けられる。
 コメントのボタン・入力欄・マーカー・吹き出しの操作は `mount` が付け、`update` でもう一度付け、`destroy` で削除する。
 読み込みと保存の関数が `update`・`remove` を持つと、吹き出しのコメントごとに「編集」「削除」のボタンを出す。
 記載方法は [ビューとコメントを使用する](./記載する-ビューとコメントを使用する.mark.md)。
@@ -109,8 +109,8 @@ CSS を読み込んでいないページでは、変数が定義されず空に�
 ```js
 import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const handle = mount(document.querySelector("#doc"), { markdown: "# 見出し\n\n本文" });
-handle.update("# 次の見出し");
+const handle = mount({ el: document.querySelector("#doc"), markdown: "# 見出し\n\n本文" });
+handle.update({ markdown: "# 次の見出し" });
 handle.destroy();
 ```
 
@@ -119,43 +119,43 @@ handle.destroy();
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `el` | 必須 | 描く先の要素。class `mdmark` が付く |
-| `opts.markdown` | 任意 | 描く Markdown。`opts.rendered` を指定しないとき必須 |
-| `opts.rendered` | 任意 | 書き出しが [`render`](#文書を-html-文字列にする) と同じ処理で描いた結果（`MdmarkRendered`）。指定すると Markdown を描かず、`html` を要素に入れて Markdown から描いたときと同じ操作を付ける。`html` はもう一度サニタイズしないため、`render` と同じ処理が返却した値だけを指定する。`opts.markdown` と一緒に指定したときは `opts.rendered` を使用する。`update` を呼ぶと、その後は差し替えた Markdown を描く |
-| `opts.rendered.html` | 必須 | 描いた本文の HTML 文字列 |
-| `opts.rendered.features` | 必須 | その文書で決定した機能のオン・オフ（設定の `features` に文書のマーカーを重ねた値） |
-| `opts.rendered.page` | 必須 | その文書の page のマーカーから読み取った配色の明暗・テーマ・右側の目次の出し方（`MdmarkPageSettings`）。マーカーが無ければ空のオブジェクト |
-| `opts.rendered.paramDefinitions` | 必須 | 描いた操作できる部品の定義（`MdmarkParamDefinition[]`）。文書の中の並びの順 |
-| `opts.rendered.extensionDefinitions` | 必須 | 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する |
-| `opts.pureMarkdown` | 任意 | `opts.rendered` で描いた文書の「Markdown でコピー」「Markdown でエクスポート」が使用する純粋な Markdown。省くと、`opts.rendered` で描いたときはボタンを配置しない |
-| `opts.path` | 任意 | `render` の `opts.path` と同じ |
-| `opts.config` | 任意 | 利用側のサーバーが `mdmark.config.yaml` を読み込んだオブジェクト。省いたキーには既定を適用する。キーは [設定](./設定.mark.md) |
-| `opts.index` | 任意 | 利用側のサーバーが、設定の `index` のパスの索引の YAML を読み込んだオブジェクト。構造は [索引](./索引.mark.md)。Schema に合わない文書・用語の項目は除いて使用する。省くと、描く文書の用語集の表だけで用語を照合し、被参照を出さない |
-| `opts.docId` | 任意 | 描く文書の索引の `id`。被参照の一覧を引き、関連文書から自分を除き、リンクの相対パスを求めるのに使用する。省くと、被参照の一覧を出さず、関連文書のリンクは索引の `path` のままにする。索引に無い `id` は、省いたときと同じに扱う。`opts.commentStore` を指定するときは必須で、コメントの読み込みと保存の関数に指定する対象の ID にもなる |
-| `opts.references` | 任意 | [`collectReferences`](#参照の表を作る) が返却した参照の表。被参照の一覧と、ほかの文書の用語集の表の用語とそのやめた言い方に使用する。用語の `avoid` は任意で、無い用語はやめた言い方を持たないものとして扱う。`docs` を持つときは、被参照の一覧とツールチップの関連文書に `opts.index` の `docs` の代わりに使用し、`opts.docId` にはフロントマターで加えた文書の `id`（文書のパス）も指定できる。省くと、被参照は索引の `related` だけから出し、ほかの文書の用語集の表の用語を照合しない |
-| `opts.aliases` | 任意 | [`buildAliases`](#エイリアスを作る) が作ったエイリアスの並び（`MdmarkAlias[]`）。使用できないエイリアス（必須のキーが空・知らない種類・重なった `id`）は除いて使用し、`env` の種類は直接渡されても照合しない。`update` は描いたときのエイリアスを使用する。省くと、エイリアスを照合しない |
-| `opts.includes` | 任意 | 取り込む文書の表（`Record<string, string>`）。キーは描く文書のフォルダからのパス（区切りは `/`。`./`・`../` を解いた構造）、値はそのファイルの本文。[取り込み](./記法.mark.md#取り込み) のマーカーはこの表から参照する。mdmark はファイルを読み込まない。省くと、取り込みのマーカーの場所に記載の警告を出す |
-| `opts.icons` | 任意 | 配布物に入っていない名前の Lucide のアイコンの形状の表（`Record<string, IconNode>`）。表にある名前は jsDelivr から読み込まずにこの構造で描く。省くと、使用する名前だけを jsDelivr から読み込む |
-| `opts.resolveIdLink` | 任意 | `id:` で始まるリンク先（`id:` を含む値）を受け取り、開く URL を返却する関数（`(ref: string) => string \| undefined`）。本文の `[名前](id:...)` のリンクと、map の `flowchart` の `click` のノードと `classDiagram` の `click`・`link` のクラスのリンクに適用する。返却した URL も本文のリンクと同じ許可で確認する。省いたとき・URL を返却しないとき・例外を投げたときは、本文のリンクは `href` を持たず、ノードはリンクにせず記載の警告にする |
-| `opts.diffSource` | 任意 | 文書のリビジョンの一覧と、リビジョンごとの本文を返却する取り出し元（`DiffSource`）。指定すると、描いた文書に差分を開く UI が付く。`opts.docId` と一緒に指定する。省くと、差分の UI を付けない |
-| `opts.diffMode` | 任意 | 差分の出し方。`button`・`open`・`blocks`・`side-by-side` のどれか。省くと `button`。`side-by-side` は「変更表示」を押してから、前と後のリビジョンを描いた本文を左右に並べる。`opts.diffSource` を指定しないときは使用しない。知らない値は `button` として扱う |
-| `opts.diffControls` | 任意 | 「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置するか（真偽値）。省くと `true`。`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す。`opts.diffSource` を指定しないときと `opts.diffMode` が `blocks` のときは使用しない。真偽値でない値は `true` として扱う |
-| `opts.commentStore` | 任意 | コメントを読み込み、保存する関数（`MdmarkCommentStore`）。機能 `comments` がオンのときだけ使用する。`opts.docId` と一緒に指定する。省くと、コメントを付けられない |
-| `opts.baseMarkdown` | 任意 | 比較元の Markdown（文字列か `null`）。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`opts.diffMode` が `blocks` のときと同じ色で塗り分ける。`opts.diffSource` は要らない。`opts.diffSource` も指定したときは、色分けに比較元を使用し、取り出し元は「変更表示」の差分にだけ使用する（`blocks` では取り出し元を呼ばない）。`null` と省いたときは色分けしない。色分けしているときは、右側の目次の変わったセクションの項目に変更のマーカーを出す。`update` の第 2 引数で差し替える |
-| `opts.onColumnsChange` | 任意 | `columns` の機能を持つ表で列の表示を切り替えるたびに呼ぶ関数。`{ tableIndex, hidden }`（`MdmarkColumnsChange`）を受け取る。`tableIndex` は本文の中の `columns` の機能を持つ表の出現順（0 から。削除したブロックの中の表は数えない）、`hidden` は隠している列の見出しの文字を列の順に並べた配列。描いたときの `hidden` の状態と、`update` で再描画したときは呼ばない |
-| `opts.mediaAutoplay` | 任意 | 表のセルの中と `modal`・`thumbnail` の動画・音声の再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数（`() => boolean`）。戻り値が `false` のときは、動画・音声に `autoplay` を付けず `play()` も呼ばずに開き、読者が再生バーから再生する。描いた時点ではなく開くたびに呼ぶので、文書をもう一度描かずに戻り値を切り替えられる。省くと開いたら再生を始める |
-| `opts.documentKey` | 任意 | 描く文書を見分けるキー（文字列）。空でない文字列を指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込み・行の詳細と表のツリーと見本の開閉・map の図の開閉と動かした位置・図の表示する枠の高さ・動画の大きさを、ページ（`location.pathname`）とこのキーの組で sessionStorage に保ち、同じタブの中で同じ組の文書をもう一度描いたときにその状態で描く。保つ組は 9 件までで、超えると前に書き込んだ組から削除する。タブ名の並び・表の列・開閉のマーカーが変わった部品は文書に記載したとおりに描く。省くか空の文字列のときは `mount` をまたいで保たない。sessionStorage を使用できないときは `console.warn` に出して、保たずに描く |
+| `markdown` | 任意 | 描く Markdown。`rendered` を指定しないとき必須 |
+| `rendered` | 任意 | 書き出しが [`render`](#文書を-html-文字列にする) と同じ処理で描いた結果（`MdmarkRendered`）。指定すると Markdown を描かず、`html` を要素に入れて Markdown から描いたときと同じ操作を付ける。`html` はもう一度サニタイズしないため、`render` と同じ処理が返却した値だけを指定する。`markdown` と一緒に指定したときは `rendered` を使用する。`update` を呼ぶと、その後は差し替えた Markdown を描く |
+| `rendered.html` | 必須 | 描いた本文の HTML 文字列 |
+| `rendered.features` | 必須 | その文書で決定した機能のオン・オフ（設定の `features` に文書のマーカーを重ねた値） |
+| `rendered.page` | 必須 | その文書の page のマーカーから読み取った配色の明暗・テーマ・右側の目次の出し方（`MdmarkPageSettings`）。マーカーが無ければ空のオブジェクト |
+| `rendered.paramDefinitions` | 必須 | 描いた操作できる部品の定義（`MdmarkParamDefinition[]`）。文書の中の並びの順 |
+| `rendered.extensionDefinitions` | 必須 | 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する |
+| `pureMarkdown` | 任意 | `rendered` で描いた文書の「Markdown でコピー」「Markdown でエクスポート」が使用する純粋な Markdown。省くと、`rendered` で描いたときはボタンを配置しない |
+| `path` | 任意 | `render` の `path` と同じ |
+| `config` | 任意 | 利用側のサーバーが `mdmark.config.yaml` を読み込んだオブジェクト。省いたキーには既定を適用する。キーは [設定](./設定.mark.md) |
+| `index` | 任意 | 利用側のサーバーが、設定の `index` のパスの索引の YAML を読み込んだオブジェクト。構造は [索引](./索引.mark.md)。Schema に合わない文書・用語の項目は除いて使用する。省くと、描く文書の用語集の表だけで用語を照合し、被参照を出さない |
+| `docId` | 任意 | 描く文書の索引の `id`。被参照の一覧を引き、関連文書から自分を除き、リンクの相対パスを求めるのに使用する。省くと、被参照の一覧を出さず、関連文書のリンクは索引の `path` のままにする。索引に無い `id` は、省いたときと同じに扱う。`commentStore` を指定するときは必須で、コメントの読み込みと保存の関数に指定する対象の ID にもなる |
+| `references` | 任意 | [`collectReferences`](#参照の表を作る) が返却した参照の表。被参照の一覧と、ほかの文書の用語集の表の用語とそのやめた言い方に使用する。用語の `avoid` は任意で、無い用語はやめた言い方を持たないものとして扱う。`docs` を持つときは、被参照の一覧とツールチップの関連文書に `index` の `docs` の代わりに使用し、`docId` にはフロントマターで加えた文書の `id`（文書のパス）も指定できる。省くと、被参照は索引の `related` だけから出し、ほかの文書の用語集の表の用語を照合しない |
+| `aliases` | 任意 | [`buildAliases`](#エイリアスを作る) が作ったエイリアスの並び（`MdmarkAlias[]`）。使用できないエイリアス（必須のキーが空・知らない種類・重なった `id`）は除いて使用し、`env` の種類は直接渡されても照合しない。`update` は描いたときのエイリアスを使用する。省くと、エイリアスを照合しない |
+| `includes` | 任意 | 取り込む文書の表（`Record<string, string>`）。キーは描く文書のフォルダからのパス（区切りは `/`。`./`・`../` を解いた構造）、値はそのファイルの本文。[取り込み](./記法.mark.md#取り込み) のマーカーはこの表から参照する。mdmark はファイルを読み込まない。省くと、取り込みのマーカーの場所に記載の警告を出す |
+| `icons` | 任意 | 配布物に入っていない名前の Lucide のアイコンの形状の表（`Record<string, IconNode>`）。表にある名前は jsDelivr から読み込まずにこの構造で描く。省くと、使用する名前だけを jsDelivr から読み込む |
+| `resolveIdLink` | 任意 | `id:` で始まるリンク先（`id:` を含む値）を受け取り、開く URL を返却する関数（`(ref: string) => string \| undefined`）。本文の `[名前](id:...)` のリンクと、map の `flowchart` の `click` のノードと `classDiagram` の `click`・`link` のクラスのリンクに適用する。返却した URL も本文のリンクと同じ許可で確認する。省いたとき・URL を返却しないとき・例外を投げたときは、本文のリンクは `href` を持たず、ノードはリンクにせず記載の警告にする |
+| `diffSource` | 任意 | 文書のリビジョンの一覧と、リビジョンごとの本文を返却する取り出し元（`DiffSource`）。指定すると、描いた文書に差分を開く UI が付く。`docId` と一緒に指定する。省くと、差分の UI を付けない |
+| `diffMode` | 任意 | 差分の出し方。`button`・`open`・`blocks`・`side-by-side` のどれか。省くと `button`。`side-by-side` は「変更表示」を押してから、前と後のリビジョンを描いた本文を左右に並べる。`diffSource` を指定しないときは使用しない。知らない値は `button` として扱う |
+| `diffControls` | 任意 | 「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置するか（真偽値）。省くと `true`。`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す。`diffSource` を指定しないときと `diffMode` が `blocks` のときは使用しない。真偽値でない値は `true` として扱う |
+| `commentStore` | 任意 | コメントを読み込み、保存する関数（`MdmarkCommentStore`）。機能 `comments` がオンのときだけ使用する。`docId` と一緒に指定する。省くと、コメントを付けられない |
+| `baseMarkdown` | 任意 | 比較元の Markdown（文字列か `null`）。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける。`diffSource` は要らない。`diffSource` も指定したときは、色分けに比較元を使用し、取り出し元は「変更表示」の差分にだけ使用する（`blocks` では取り出し元を呼ばない）。`null` と省いたときは色分けしない。色分けしているときは、右側の目次の変わったセクションの項目に変更のマーカーを出す。`update` の `baseMarkdown` で差し替える |
+| `onColumnsChange` | 任意 | `columns` の機能を持つ表で列の表示を切り替えるたびに呼ぶ関数。`{ tableIndex, hidden }`（`MdmarkColumnsChange`）を受け取る。`tableIndex` は本文の中の `columns` の機能を持つ表の出現順（0 から。削除したブロックの中の表は数えない）、`hidden` は隠している列の見出しの文字を列の順に並べた配列。描いたときの `hidden` の状態と、`update` で再描画したときは呼ばない |
+| `mediaAutoplay` | 任意 | 表のセルの中と `modal`・`thumbnail` の動画・音声の再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数（`() => boolean`）。戻り値が `false` のときは、動画・音声に `autoplay` を付けず `play()` も呼ばずに開き、読者が再生バーから再生する。描いた時点ではなく開くたびに呼ぶので、文書をもう一度描かずに戻り値を切り替えられる。省くと開いたら再生を始める |
+| `documentKey` | 任意 | 描く文書を見分けるキー（文字列）。空でない文字列を指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込み・行の詳細と表のツリーと見本の開閉・map の図の開閉と動かした位置・図の表示する枠の高さ・動画の大きさを、ページ（`location.pathname`）とこのキーの組で sessionStorage に保ち、同じタブの中で同じ組の文書をもう一度描いたときにその状態で描く。保つ組は 9 件までで、超えると前に書き込んだ組から削除する。タブ名の並び・表の列・開閉のマーカーが変わった部品は文書に記載したとおりに描く。省くか空の文字列のときは `mount` をまたいで保たない。sessionStorage を使用できないときは `console.warn` に出して、保たずに描く |
 
 <!-- /table -->
 
-`opts.diffMode` の値。
+`diffMode` の値。
 
 | 値 | 出し方 |
 | --- | --- |
 | `button` | 読者が「変更表示」を押してから、2 つのリビジョンの差分の行を出す |
 | `open` | 描いた時点で「変更表示」を押した状態にして、差分の行を出す。もう一度押すと閉じ、`update` の後も開いた状態で再描画して取り出し元をもう一度呼ぶ |
-| `blocks` | 「変更表示」と差分の場所・ミニマップを配置せず、描いた文書のブロックを追加・変更は追加の色、削除は削除の色で塗り分ける。本文を描いた後に `revisions` を 1 回呼び、2 つ以上あれば 2 番目を前、1 番目を後として `content` を 1 回ずつ呼ぶ。待つ間・リビジョンが 1 つのとき・2 つの本文が同じときは、`opts.markdown` を色を適用せずに描いたままにする。`update` のたびに取り出し元をもう一度呼ぶ |
+| `blocks` | 「変更表示」と差分の場所・ミニマップを配置せず、描いた文書のブロックを追加・変更は追加の色、削除は削除の色で塗り分ける。本文を描いた後に `revisions` を 1 回呼び、2 つ以上あれば 2 番目を前、1 番目を後として `content` を 1 回ずつ呼ぶ。待つ間・リビジョンが 1 つのとき・2 つの本文が同じときは、`markdown` を色を適用せずに描いたままにする。`update` のたびに取り出し元をもう一度呼ぶ |
 
-`opts.diffSource` の構造。
+`diffSource` の構造。
 
 | 項目 | 型 | 説明 |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ handle.destroy();
 型 `DiffSource` と `DiffRevision` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配る。
 `revisions` が配列でない・`id` か `at` が無いか構造が合わない・`id` が重なる・`content` が文字列でないときは、reject と同じに扱う。
 
-`opts.commentStore` の構造。
+`commentStore` の構造。
 
 | 項目 | 型 | 説明 |
 | --- | --- | --- |
@@ -204,20 +204,20 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `update` | `(markdown: string, options?: { baseMarkdown?: string \| null; includes?: Record<string, string> }) => void` | 本文だけを再描画し、記法の操作をもう一度付ける。読者が開閉したセクションは、見出しと開閉のマーカーが変わっていなければその開閉のまま描き、読者が開閉した表の行の詳細・details の範囲・折りたたみの注意書き・フロントマターの折りたたみ・ファイルツリーのフォルダ・コードの折りたたみ・表のキーの階層も開閉のマーカーが変わっていなければその開閉のまま描き、読者が開閉した図のグループ・シーケンス図のブロックもその開閉のまま描き、URL の `#ID` のセクションを再度開かない。設定は `mount` に指定したものを使用する。`options.baseMarkdown` を指定すると比較元を差し替え、`null` で比較元を解除する。省くと前の比較元のまま描く。`options.includes` を指定すると取り込む文書の表を差し替え、省くと前の表のまま描く。`destroy` の後は何もしない |
-| `reloadComments` | `() => Promise<void>` | 本文を再描画せずに `opts.commentStore.load` をもう一度呼び、コメントのマーカーと「箇所が見つからないコメント」の一覧をもう一度付けてから解決する。記法の操作の状態（並べ替え・絞り込み・開閉）は変えない。開いている吹き出しは閉じ、記載している入力欄は残す。コメントを付けていないとき（`comments` がオフ・`opts.commentStore` が無い・コメントの部品のモジュールを読み込めない）と `destroy` の後は、`load` を呼ばずに解決する |
+| `update` | `(options: { markdown: string; baseMarkdown?: string \| null; includes?: Record<string, string> }) => void` | 本文だけを再描画し、記法の操作をもう一度付ける。読者が開閉したセクションは、見出しと開閉のマーカーが変わっていなければその開閉のまま描き、読者が開閉した表の行の詳細・details の範囲・折りたたみの注意書き・フロントマターの折りたたみ・ファイルツリーのフォルダ・コードの折りたたみ・表のキーの階層も開閉のマーカーが変わっていなければその開閉のまま描き、読者が開閉した図のグループ・シーケンス図のブロックもその開閉のまま描き、URL の `#ID` のセクションを再度開かない。設定は `mount` に指定したものを使用する。`options.baseMarkdown` を指定すると比較元を差し替え、`null` で比較元を解除する。省くと前の比較元のまま描く。`options.includes` を指定すると取り込む文書の表を差し替え、省くと前の表のまま描く。`destroy` の後は何もしない |
+| `reloadComments` | `() => Promise<void>` | 本文を再描画せずに `commentStore.load` をもう一度呼び、コメントのマーカーと「箇所が見つからないコメント」の一覧をもう一度付けてから解決する。記法の操作の状態（並べ替え・絞り込み・開閉）は変えない。開いている吹き出しは閉じ、記載している入力欄は残す。コメントを付けていないとき（`comments` がオフ・`commentStore` が無い・コメントの部品のモジュールを読み込めない）と `destroy` の後は、`load` を呼ばずに解決する |
 | `focusComment` | `(id: string) => void` | その `id` のコメントのマーカーを、閉じたセクション・行の詳細の中なら開いてから画面に入れ、フォーカスを移して強調する（背景を濃くし、線で囲む）。強調は次の `focusComment` と、マーカーをもう一度付ける（再描画し・再読み込み）まで残す。吹き出しは開かない。マーカーが無い `id` と `destroy` の後は何もしない |
 | `destroy` | `() => void` | `el` の中を空にして class `mdmark` を削除し、記法の操作と、印刷・`hashchange`・`document` の受け取りを解除する。コメントのボタン・入力欄・吹き出しも削除する。2 回目以降は何もしない |
 
 ### エラー
 
-`opts.markdown` も `opts.rendered` も無いとき、`opts.rendered` を `opts.diffSource`・`opts.baseMarkdown`・`opts.commentStore` と一緒に指定したとき、`opts.diffSource` を指定して `opts.docId` を指定しないとき、`opts.commentStore` を指定して `opts.docId` を指定しないか `opts.commentStore` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つとき、`opts.baseMarkdown` が文字列でも `null` でもないとき、`opts.onColumnsChange` が関数でないとき、`opts.mediaAutoplay` が関数でないときだけ、何も描かずに `TypeError` を投げる。
+`markdown` も `rendered` も無いとき、`rendered` を `diffSource`・`baseMarkdown`・`commentStore` と一緒に指定したとき、`diffSource` を指定して `docId` を指定しないとき、`commentStore` を指定して `docId` を指定しないか `commentStore` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つとき、`baseMarkdown` が文字列でも `null` でもないとき、`onColumnsChange` が関数でないとき、`mediaAutoplay` が関数でないときだけ、何も描かずに `TypeError` を投げる。
 メッセージに `markdown`・`rendered`・`docId`・`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` のどれかを含める。
-`update` の `options.baseMarkdown` が文字列でも `null` でもないときは、前の本文を残して `TypeError` を投げる。
+`update` の `baseMarkdown` が文字列でも `null` でもないときは、前の本文を残して `TypeError` を投げる。
 それ以外は例外を投げない。
 取り出し元の `revisions`・`content` が reject するか、構造に合わない値を返却したときは、差分の場所を [通知ブロック](./用語集.mark.md) に替え、文書の本文は描いたまま残す。
 取り出し元の関数の名前・文書の `id`・リビジョンの `id`・元のエラーが `console.error` に出る。
-`opts.diffMode` が `blocks` のときに取り出し元が同じように失敗したときは、`opts.markdown` を色を適用せずに描いた本文を残し、本文の先頭に `変更を表示できません` の [通知ブロック](./用語集.mark.md) を配置する。
+`diffMode` が `blocks` のときに取り出し元が同じように失敗したときは、`markdown` を色を適用せずに描いた本文を残し、本文の先頭に `変更を表示できません` の [通知ブロック](./用語集.mark.md) を配置する。
 `console.error` に出す内容は同じ。
 コメントの `save` が reject するか、構造に合わない値を返却したときは、入力欄に記載した本文を残して `role="alert"` の通知を出し、マーカーを付けない。
 `load` が reject するか、構造に合わない値を返却したときは、マーカーを付けずに続け、新規のコメントは付けられる。
@@ -225,9 +225,9 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 コメントの `update`・`remove` が reject したときは、修正は入力欄と書き換えた本文を残し、削除はコメントとマーカーを残して削除の確認を開いたまま、`role="alert"` の通知を出す。
 関数の名前・文書の `id`・コメントの `id`・元のエラーが `console.error` に出る。
 `reloadComments` の `load` が reject するか、構造に合わない値を返却したときは、今のマーカーを残し、`reloadComments` の `Promise` を元のエラーで reject する。
-`opts.onColumnsChange` が例外を投げたときは、列の表示の切り替えは済ませ、`onColumnsChange` と元のエラーが `console.error` に出る。
-`opts.mediaAutoplay` が例外を投げたときは、再生を始めずに再生のダイアログを開き、`mediaAutoplay` と元のエラーが `console.error` に出る。
-`comments` がオンで `opts.commentStore` を指定しないときは、コメントのボタンを出さず、読み込みと保存の関数が要ることを `mount` ごとに 1 回だけ `console.error` に出す。
+`onColumnsChange` が例外を投げたときは、列の表示の切り替えは済ませ、`onColumnsChange` と元のエラーが `console.error` に出る。
+`mediaAutoplay` が例外を投げたときは、再生を始めずに再生のダイアログを開き、`mediaAutoplay` と元のエラーが `console.error` に出る。
+`comments` がオンで `commentStore` を指定しないときは、コメントのボタンを出さず、読み込みと保存の関数が要ることを `mount` ごとに 1 回だけ `console.error` に出す。
 ビューかコメントの部品のモジュールを読み込めないときは、ビューのマーカーの場所を `render` が出した表のまま残し、コメントはボタンを出さず `load` も呼ばない。
 読み込めなかった部品の名前（`view` か `comments`）・モジュールの URL・元のエラーが `console.error` に出る。
 外部ライブラリを読み込めないマーカーの場所は、その場所だけを [通知ブロック](./用語集.mark.md) に替え、ほかは描く。
@@ -239,7 +239,7 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 
 ## 差分の出し方を読み込む
 
-`mount` の `opts.diffMode` に指定できる差分の出し方の一覧を持つ。
+`mount` の `diffMode` に指定できる差分の出し方の一覧を持つ。
 読み込んだ配布物が目的の出し方に対応するかを、`mount` を呼ぶ前に確認するときに使用する。
 
 ### リクエスト
@@ -257,10 +257,10 @@ const supportsBlocks = mdmark.diffModes?.includes("blocks") ?? false;
 
 | 型 | 説明 | 例 |
 | --- | --- | --- |
-| `readonly ["button", "open", "blocks", "side-by-side"]` | `opts.diffMode` に指定できる値 | `["button", "open", "blocks", "side-by-side"]` |
+| `readonly ["button", "open", "blocks", "side-by-side"]` | `diffMode` に指定できる値 | `["button", "open", "blocks", "side-by-side"]` |
 
-`opts.diffMode` を知らない古いバージョンの配布物は、`diffModes` を持たない。
-そのバージョンの `mount` は `opts.diffMode` を黙って無視するため、`diffModes` が無いか目的の出し方を含まないときは、その出し方に対応しないバージョンと見なす。
+`diffMode` を知らない古いバージョンの配布物は、`diffModes` を持たない。
+そのバージョンの `mount` は `diffMode` を黙って無視するため、`diffModes` が無いか目的の出し方を含まないときは、その出し方に対応しないバージョンと見なす。
 
 ### エラー
 
@@ -276,7 +276,7 @@ DOM を使用しないため、`dist/index.js` を `import()` で読み込んだ
 ```js
 import { render } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const html = render("# 見出し\n\n本文");
+const html = render({ markdown: "# 見出し\n\n本文" });
 ```
 
 <!-- table: {"kind": "data"} -->
@@ -284,15 +284,15 @@ const html = render("# 見出し\n\n本文");
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `markdown` | 必須 | HTML にする Markdown |
-| `opts.config` | 任意 | `mount` の `opts.config` と同じ。読み込むのは `features`（記法のオン・オフ）と `libraries` の名前（どのマーカーをマーカーの場所にするか）だけ |
-| `opts.index` | 任意 | `mount` の `opts.index` と同じ |
-| `opts.docId` | 任意 | `mount` の `opts.docId` と同じ |
-| `opts.references` | 任意 | `mount` の `opts.references` と同じ |
-| `opts.aliases` | 任意 | `mount` の `opts.aliases` と同じ |
-| `opts.includes` | 任意 | `mount` の `opts.includes` と同じ |
-| `opts.icons` | 任意 | `mount` の `opts.icons` と同じ。表に無いまとめていない名前は中が空の要素にする |
-| `opts.resolveIdLink` | 任意 | `mount` の `opts.resolveIdLink` と同じ。本文のリンクに適用する |
-| `opts.path` | 任意 | 描く文書の、設定ファイルのフォルダからの相対パス（区切りは `/`）。`alias_row` の用語集の表の `詳細` のリンク先を、描く文書からの相対パスに解くのに使用する。省くと、設定ファイルのフォルダからの相対パスのまま出す |
+| `config` | 任意 | `mount` の `config` と同じ。読み込むのは `features`（記法のオン・オフ）と `libraries` の名前（どのマーカーをマーカーの場所にするか）だけ |
+| `index` | 任意 | `mount` の `index` と同じ |
+| `docId` | 任意 | `mount` の `docId` と同じ |
+| `references` | 任意 | `mount` の `references` と同じ |
+| `aliases` | 任意 | `mount` の `aliases` と同じ |
+| `includes` | 任意 | `mount` の `includes` と同じ |
+| `icons` | 任意 | `mount` の `icons` と同じ。表に無いまとめていない名前は中が空の要素にする |
+| `resolveIdLink` | 任意 | `mount` の `resolveIdLink` と同じ。本文のリンクに適用する |
+| `path` | 任意 | 描く文書の、設定ファイルのフォルダからの相対パス（区切りは `/`）。`alias_row` の用語集の表の `詳細` のリンク先を、描く文書からの相対パスに解くのに使用する。省くと、設定ファイルのフォルダからの相対パスのまま出す |
 
 <!-- /table -->
 
@@ -328,7 +328,7 @@ VS Code のエディタの行番号（0 始まり）とそのまま比べられ�
 
 ## 書き出す文書を描く
 
-画面を持たずに文書を、`mount` の `opts.rendered` に指定する描いた結果と、`opts.pureMarkdown` に指定する純粋な Markdown にする。
+画面を持たずに文書を、`mount` の `rendered` に指定する描いた結果と、`pureMarkdown` に指定する純粋な Markdown にする。
 DOM を使用しないため、Node の処理でも同じ値を返却する。
 `mdmark export`・`mdmark build` と VS Code 拡張機能の HTML への書き出しが使用し、書き出した HTML は元の Markdown を描かずに起動する。
 
@@ -337,8 +337,8 @@ DOM を使用しないため、Node の処理でも同じ値を返却する。
 ```js
 import { mount, renderForMount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const { rendered, pureMarkdown } = await renderForMount(source, { config });
-mount(document.querySelector("main"), { rendered, pureMarkdown, config });
+const { rendered, pureMarkdown } = await renderForMount({ markdown: source, config });
+mount({ el: document.querySelector("main"), rendered, pureMarkdown, config });
 ```
 
 <!-- table: {"kind": "data"} -->
@@ -346,14 +346,14 @@ mount(document.querySelector("main"), { rendered, pureMarkdown, config });
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `markdown` | 必須 | 描く Markdown |
-| `opts.config` | 任意 | `render` の `opts.config` と同じ。開いたときに `mount` の `opts.config` に指定する設定と同じものを指定する |
-| `opts.index` | 任意 | `render` の `opts.index` と同じ |
-| `opts.docId` | 任意 | `render` の `opts.docId` と同じ |
-| `opts.references` | 任意 | `render` の `opts.references` と同じ |
-| `opts.aliases` | 任意 | `render` の `opts.aliases` と同じ |
-| `opts.includes` | 任意 | `render` の `opts.includes` と同じ。描いた結果と純粋な Markdown の両方に取り込む |
-| `opts.icons` | 任意 | `render` の `opts.icons` と同じ |
-| `opts.path` | 任意 | `mount` の `opts.path` と同じ |
+| `config` | 任意 | `render` の `config` と同じ。開いたときに `mount` の `config` に指定する設定と同じものを指定する |
+| `index` | 任意 | `render` の `index` と同じ |
+| `docId` | 任意 | `render` の `docId` と同じ |
+| `references` | 任意 | `render` の `references` と同じ |
+| `aliases` | 任意 | `render` の `aliases` と同じ |
+| `includes` | 任意 | `render` の `includes` と同じ。描いた結果と純粋な Markdown の両方に取り込む |
+| `icons` | 任意 | `render` の `icons` と同じ |
+| `path` | 任意 | `mount` の `path` と同じ |
 
 <!-- /table -->
 
@@ -361,10 +361,10 @@ mount(document.querySelector("main"), { rendered, pureMarkdown, config });
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `rendered` | `MdmarkRendered` | `mount` の `opts.rendered` に指定する描いた結果。本文の HTML（`html`）・機能のオン・オフ（`features`）・ページの設定（`page`）・`param` と拡張の定義（`paramDefinitions`・`extensionDefinitions`）を持つ |
+| `rendered` | `MdmarkRendered` | `mount` の `rendered` に指定する描いた結果。本文の HTML（`html`）・機能のオン・オフ（`features`）・ページの設定（`page`）・`param` と拡張の定義（`paramDefinitions`・`extensionDefinitions`）を持つ |
 | `pureMarkdown` | 文字列 | `toPureMarkdown` の `markdown` と同じ純粋な Markdown |
 
-同じ `markdown`・`opts` には同じ値を返却する。
+同じ引数には同じ値を返却する。
 外部ライブラリと拡張のマーカーは描かずに場所だけを残し、開いたときに `mount` が描く。
 
 ### エラー
@@ -385,7 +385,8 @@ DOM を使用しないため、Node の処理でも同じ文字列を返却す�
 ```js
 import { toPureMarkdown } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const { markdown, warnings } = await toPureMarkdown(source, {
+const { markdown, warnings } = await toPureMarkdown({
+  markdown: source,
   figure: async (f) => `![${f.title ?? "図"}](images/figure-${f.index}.svg)`,
 });
 ```
@@ -395,15 +396,15 @@ const { markdown, warnings } = await toPureMarkdown(source, {
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `markdown` | 必須 | 純粋な Markdown にする mdmark の文書 |
-| `opts.config` | 任意 | `render` の `opts.config` と同じ。読み込むのは `features`。オフの機能の記法は変換せずに記載した文字のまま残し、マーカーだけを取り除く |
-| `opts.index` | 任意 | `render` の `opts.index` と同じ |
-| `opts.docId` | 任意 | `render` の `opts.docId` と同じ |
-| `opts.includes` | 任意 | `render` の `opts.includes` と同じ。取り込む文書を純粋な Markdown にして、include のマーカーの場所に入れる。省くと include のマーカーを取り除く |
-| `opts.figure` | 任意 | `chart`・`param`・埋め込んだ HTML ごとに文書の順に 1 回ずつ呼び、返却した Markdown をその場所に入れる関数。`undefined` を返却した図と、省いたときの全ての図は取り除く |
+| `config` | 任意 | `render` の `config` と同じ。読み込むのは `features`。オフの機能の記法は変換せずに記載した文字のまま残し、マーカーだけを取り除く |
+| `index` | 任意 | `render` の `index` と同じ |
+| `docId` | 任意 | `render` の `docId` と同じ |
+| `includes` | 任意 | `render` の `includes` と同じ。取り込む文書を純粋な Markdown にして、include のマーカーの場所に入れる。省くと include のマーカーを取り除く |
+| `figure` | 任意 | `chart`・`param`・埋め込んだ HTML ごとに文書の順に 1 回ずつ呼び、返却した Markdown をその場所に入れる関数。`undefined` を返却した図と、省いたときの全ての図は取り除く |
 
 <!-- /table -->
 
-`opts.figure` が受ける図（型 `MdmarkFigure`）は次のフィールドを持つ。
+`figure` が受ける図（型 `MdmarkFigure`）は次のフィールドを持つ。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
@@ -420,7 +421,7 @@ const { markdown, warnings } = await toPureMarkdown(source, {
 | `markdown` | 文字列 | 純粋な Markdown。HTML のコメントと生の HTML を含まない |
 | `warnings` | 文字列の並び | 取り除いた中身（範囲のスクリプト・書き出しのフックの無い拡張のマーカー・取り込めない include のマーカー）と元の行番号の文 |
 
-同じ `markdown`・`opts` には同じ `markdown` を返却する。
+同じ引数には同じ `markdown` を返却する。
 拡張のモジュール（`load`）は読み込まない。
 登録した拡張のマーカーは、[`registerExtension`](#拡張を登録する) の `toMarkdown` を持てばその戻り値に、持たなければ取り除いて `warnings` に入れる。
 
@@ -428,14 +429,14 @@ const { markdown, warnings } = await toPureMarkdown(source, {
 
 | 例外 | 発生条件 |
 | --- | --- |
-| `TypeError` | `markdown` が文字列でない、または `opts.figure` が関数でない。返却した `Promise` を reject する |
+| `TypeError` | `markdown` が文字列でない、または `figure` が関数でない。返却した `Promise` を reject する |
 
 拡張の `toMarkdown` が例外を投げるか文字列でない値を返却したときは、例外を外へ出さず、そのマーカーを取り除いて `warnings` に拡張の名前と行番号を入れる。
 
 ## 参照の表を作る
 
 索引と全ての文書の本文から、文書ごとの被参照と、各文書の用語集の表から入れた用語をまとめた参照の表を返却する。
-利用側のサーバーなどがこの表を作り、`mount`・`render` の `opts.references` に指定する。
+利用側のサーバーなどがこの表を作り、`mount`・`render` の `references` に指定する。
 引数を書き換えず、ファイルとネットワークを読み込まない。
 DOM に頼らず、Node とブラウザのどちらでも同じ結果を返却する。
 
@@ -454,7 +455,7 @@ const references = collectReferences({
 | --- | --- | --- |
 | `input.index` | 必須 | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./索引.mark.md)。Schema に合わない文書・用語の項目は除いて作る |
 | `input.documents` | 必須 | 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表。索引に無いパスの文書は、`input.frontmatter` に使用できる `title` を持つときだけ索引の文書として加え、ほかは無視する。索引にあって表に無い文書は、`related` だけで参照に入る |
-| `input.config` | 任意 | `mount` の `opts.config` と同じ。読み込むのは `features` だけで、文書ごとの `<!-- features: … -->` を重ね、`backlinks` がオフの文書を参照元にも参照先にもせず、`glossary` がオフの文書の表の用語を入れない |
+| `input.config` | 任意 | `mount` の `config` と同じ。読み込むのは `features` だけで、文書ごとの `<!-- features: … -->` を重ね、`backlinks` がオフの文書を参照元にも参照先にもせず、`glossary` がオフの文書の表の用語を入れない |
 | `input.frontmatter` | 任意 | 文書のパス（`input.documents` のキーと同じ記載方法）から、その文書の先頭のフロントマターの中身を呼ぶ側が YAML として解析した値を参照する表。値がマッピングの文書の `title`・`description`・`aliases`・`tags` のうち型の合うキーで、索引に無いキーを補う（[フロントマターで補うキー](./索引.mark.md#フロントマターで補うキー)）。解析できない文書は表に入れない。省くと補わない |
 
 ### レスポンス
@@ -518,8 +519,8 @@ const { byDocument, avoided, targets } = collectMatches({
 | --- | --- | --- |
 | `input.index` | 必須 | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./索引.mark.md)。Schema に合わない文書・用語の項目は除いて照合する |
 | `input.documents` | 必須 | 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表。複数の文書を指定できる。索引に無いパスの文書は、`input.frontmatter` に使用できる `title` を持つときだけ索引の文書として加え、ほかは無視する。ほかの文書の用語集の表の用語も、この表にある本文から読み込む |
-| `input.config` | 任意 | `mount` の `opts.config` と同じ。読み込むのは `features` だけで、文書ごとの `<!-- features: … -->` を重ね、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める |
-| `input.aliases` | 任意 | `mount` の `opts.aliases` と同じ。使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する。省くと、エイリアスを照合しない |
+| `input.config` | 任意 | `mount` の `config` と同じ。読み込むのは `features` だけで、文書ごとの `<!-- features: … -->` を重ね、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める |
+| `input.aliases` | 任意 | `mount` の `aliases` と同じ。使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する。省くと、エイリアスを照合しない |
 | `input.frontmatter` | 任意 | `collectReferences` の `input.frontmatter` と同じ。補った文書のタイトル・短い説明・別名で照合して返却する |
 
 ### レスポンス
@@ -815,7 +816,7 @@ registerExtension({
 | `extension.schema` | 任意 | マーカーの引数を検査する Standard Schema。zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる。省くと検査しない |
 | `extension.toMarkdown` | 任意 | 書き出しのフック。[`toPureMarkdown`](#文書を純粋な-markdown-にする) だけが `value`（`draw` と同じ `{ options; definition? }`）で呼び、返却した Markdown の文字列（`Promise` でもよい）をマーカーの場所に入れる。省くと書き出しでそのマーカーを取り除く |
 
-拡張のモジュールは、`draw(slot, value)` を名前付きで export する。
+拡張のモジュールは、`draw({ slot, value })` を名前付きで export する。
 `slot` はマーカーの場所の要素、`value` は `{ options: Record<string, unknown>; definition?: unknown }`。
 `options` はマーカーに記載した JSON のオブジェクトで、引数の無いマーカーは `{}`。
 前の書き方（JSON でない引数）のマーカーは、`load` を呼ばずに記載の警告に替わる。
@@ -867,7 +868,8 @@ JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit`
 ```js
 import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const handle = await mountView(document.querySelector("#tasks"), {
+const handle = await mountView({
+  el: document.querySelector("#tasks"),
   columns: ["タイトル", "状態", "担当"],
   items: [{ タイトル: "配色の変数を洗い出す", 状態: "未着手", 担当: "佐藤" }],
   group: "状態",
@@ -881,13 +883,13 @@ handle.destroy();
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `el` | 必須 | 描く先の要素。中身を空にして、class `mdmark` の要素を 1 つ配置し、その中に描く |
-| `opts.columns` | 必須 | 列名の配列。表形式のビューの列の並びと、ボードの項目に出す値の並びになる。1 つ以上で、空の文字列と重なりを持たない |
-| `opts.items` | 必須 | 項目の配列。列名をキーにした文字列の値を持つオブジェクトで、並びは表の行の順。列名に無いキーは使用せず、列名のキーが無い値は空にする |
-| `opts.group` | 任意 | ボード表示で列に分ける列名。`opts.columns` のどれか。省くと、ボード表示を持たず表形式のビューだけを描く。マーカーの `board.group.column` に該当する |
-| `opts.default` | 任意 | 描いた直後に出すビュー（`"board"` か `"table"`）。省くと、`opts.group` があれば `"board"`、無ければ `"table"`。`opts.group` が無いときは `"table"` だけ。マーカーの `initial` に該当する |
-| `opts.filter` | 任意 | 表形式のビューで絞り込みを付ける列と種類（`select`・`text`・`date`）のオブジェクト。キーは `opts.columns` のどれか。省くと、どの列にも付けない。マーカーの `columns.{列名}.filter.type` に該当する |
-| `opts.icons` | 任意 | ボードの列の見出しの値からアイコンの名前を参照するオブジェクト。既定のアイコンに重ね、同じ値は上書きする。使用できるアイコンは [ビュー](./記法.mark.md#ビュー) のとおり。マーカーの `board.values.{値}.icon` に該当する |
-| `opts.sortOrder` | 任意 | 表形式のビューの値ごとの並べ替えの順。キーは `opts.columns` のどれか、値はセルの値をキー・整数の番号を値にしたオブジェクト。ボード表示の並びには使用しない。マーカーの `columns.{列名}.sort_order` に該当する |
+| `columns` | 必須 | 列名の配列。表形式のビューの列の並びと、ボードの項目に出す値の並びになる。1 つ以上で、空の文字列と重なりを持たない |
+| `items` | 必須 | 項目の配列。列名をキーにした文字列の値を持つオブジェクトで、並びは表の行の順。列名に無いキーは使用せず、列名のキーが無い値は空にする |
+| `group` | 任意 | ボード表示で列に分ける列名。`columns` のどれか。省くと、ボード表示を持たず表形式のビューだけを描く。マーカーの `board.group.column` に該当する |
+| `default` | 任意 | 描いた直後に出すビュー（`"board"` か `"table"`）。省くと、`group` があれば `"board"`、無ければ `"table"`。`group` が無いときは `"table"` だけ。マーカーの `initial` に該当する |
+| `filter` | 任意 | 表形式のビューで絞り込みを付ける列と種類（`select`・`text`・`date`）のオブジェクト。キーは `columns` のどれか。省くと、どの列にも付けない。マーカーの `columns.{列名}.filter.type` に該当する |
+| `icons` | 任意 | ボードの列の見出しの値からアイコンの名前を参照するオブジェクト。既定のアイコンに重ね、同じ値は上書きする。使用できるアイコンは [ビュー](./記法.mark.md#ビュー) のとおり。マーカーの `board.values.{値}.icon` に該当する |
+| `sortOrder` | 任意 | 表形式のビューの値ごとの並べ替えの順。キーは `columns` のどれか、値はセルの値をキー・整数の番号を値にしたオブジェクト。ボード表示の並びには使用しない。マーカーの `columns.{列名}.sort_order` に該当する |
 
 <!-- /table -->
 
@@ -906,7 +908,7 @@ handle.destroy();
 
 | 起きたこと | 動き |
 | --- | --- |
-| `el` が要素でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある、`opts.sortOrder` の列名が `opts.columns` に無いか値に整数でない番号がある | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
+| `el` が要素でない、`columns` が空か文字列の配列でないか重なりを持つ、`items` が配列でないか要素がオブジェクトでない、`group`・`filter` の列名が `columns` に無い、`filter` の種類が `select`・`text`・`date` でない、`default` が `board`・`table` でないか `group` が無いのに `board`、`icons` に使用できないアイコンの名前がある、`sortOrder` の列名が `columns` に無いか値に整数でない番号がある | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
 | ビューの部品のモジュールを読み込めない | `el` の中にタイトル `この箇所を表示できません` の [通知ブロック](./用語集.mark.md) を配置し、`Promise` を元のエラーで reject する |
 
 ## 表をカスタム要素で描く
@@ -935,7 +937,7 @@ table.features = { count: {}, add: {} };
 | `columns[].filter` | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all"; options?: string[] }` |  | 絞り込みを付ける。`match` は値が文字列の配列の列の描いた直後の絞り込みの方法（既定は `any`）。`options` は `select` の候補の並びで、`options` にある値をその順で先に、無い値を列の並べ替えと同じ昇順で後ろに並べる（省くと行に値が出る順） |
 | `columns[].width` | `{ mode?: "auto" \| "wrap" \| "nowrap"; min?: number; max?: number }` |  | 列の幅 |
 | `columns[].editable` | `boolean` |  | セルを押すと入力欄で編集を始める |
-| `columns[].render` | `(value, row) => Node \| string` |  | セルの中身の描き方 |
+| `columns[].render` | `({ value, row }) => Node \| string` |  | セルの中身の描き方 |
 | `columns[].hideMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき列を隠す。1 以上の整数。先頭の列には指定できない。要素は `display` を指定しなくてもブロックで描く |
 | `columns[].sortable` | `boolean` |  | `false` で並べ替えのボタンを出さず、その列で並べ替えない（既定は `true`） |
 | `columns[].sortOrder` | `Record<string, number>` |  | 値ごとの並べ替えの順。セルの値をキー、整数の番号を値にする。昇順は番号の小さい値から、降順は大きい値から並べ、番号の無い値はどちらの向きでも後ろに並べる。整数でない番号を持つと誤りの通知を出す |
@@ -950,7 +952,7 @@ table.features = { count: {}, add: {} };
 | `rows[].cellClassNames` | `Record<string, string>` |  | 列のキーごとのセルの `td` に付ける class |
 | `features` | `MdmarkTableFeatures` |  | 表の機能。キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`。値は `{}` か `{ enabled: false }` |
 | `features.add.keyTitle` | `string` |  | 指定すると、`行追加` で行のキーと値の入力行を開く。行のキーの入力欄のラベルにする |
-| `features.add.validateKey` | `(key: string, values: Record<string, string>) => string \| null` |  | 入力した行のキーの検査。文字列を返却すると誤りとして出し、`null` で確定する |
+| `features.add.validateKey` | `({ key, values }: { key: string; values: Record<string, string> }) => string \| null` |  | 入力した行のキーの検査。文字列を返却すると誤りとして出し、`null` で確定する |
 | `features.add.emptyKeyMessage` | `string` |  | 行のキーが空のときに部品の文言の代わりに出す文言 |
 | `features.add.duplicateKeyMessage` | `string` |  | 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を全て入力したキーに置き換える |
 | `editCaret` | `"select" \| "pointer"` |  | 編集を始めたときの入力位置。`select`（既定）は値を全て選び、`pointer` は押した位置の文字の間に配置する |
@@ -1003,12 +1005,12 @@ map.options = { title: "全体の構成" };
 
 | 要素 | プロパティ | 型 | 必須 | 説明 |
 | --- | --- | --- | --- | --- |
-| `<mdmark-view>` | `columns` | `string[]` | ✓ | 列名。`mountView` の `opts.columns` と同じ |
-| `<mdmark-view>` | `items` | `MdmarkViewItem[]` | ✓ | 項目。`key`（項目の並びの中で重ならない文字列）と `values`（`mountView` の `opts.items` の 1 要素）を持つ |
-| `<mdmark-view>` | `group` | `string` |  | `mountView` の `opts.group` と同じ |
-| `<mdmark-view>` | `default` | `"board" \| "table"` |  | `mountView` の `opts.default` と同じ |
-| `<mdmark-view>` | `filter` | `Record<string, "select" \| "text" \| "date">` |  | `mountView` の `opts.filter` と同じ |
-| `<mdmark-view>` | `icons` | `Record<string, string>` |  | `mountView` の `opts.icons` と同じ |
+| `<mdmark-view>` | `columns` | `string[]` | ✓ | 列名。`mountView` の `columns` と同じ |
+| `<mdmark-view>` | `items` | `MdmarkViewItem[]` | ✓ | 項目。`key`（項目の並びの中で重ならない文字列）と `values`（`mountView` の `items` の 1 要素）を持つ |
+| `<mdmark-view>` | `group` | `string` |  | `mountView` の `group` と同じ |
+| `<mdmark-view>` | `default` | `"board" \| "table"` |  | `mountView` の `default` と同じ |
+| `<mdmark-view>` | `filter` | `Record<string, "select" \| "text" \| "date">` |  | `mountView` の `filter` と同じ |
+| `<mdmark-view>` | `icons` | `Record<string, string>` |  | `mountView` の `icons` と同じ |
 | `<mdmark-view>` | `renderCard` | `(item: MdmarkViewItem) => Node \| string` |  | ボードのカードの中身の描き方 |
 | `<mdmark-view>` | `selected` | `string` |  | 選択中の項目の `items[].key` |
 | `<mdmark-view>` | `order` | `string[]` |  | ボードの列にする `group` の列の値の並び。0 件の値も列として出し、配列に無い値は後ろに出現順で並べる |
@@ -1021,7 +1023,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
 | `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
-| `<mdmark-comments>` | `matchIgnore` | `string` |  | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する。比べ方は [コメントを付ける](#コメントを付ける) の `opts.matchIgnore` と同じ。省くと除外しない |
+| `<mdmark-comments>` | `matchIgnore` | `string` |  | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する。比べ方は [コメントを付ける](#コメントを付ける) の `matchIgnore` と同じ。省くと除外しない |
 | `<mdmark-comments>` | `selectionActions` | `MdmarkSelectionAction[]` |  | 本文を選んだときにコメントのボタンの右へ並べるボタン。`id`（重ならない）・`label`（読み上げとツールチップ）・`icon`（アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す）を持つ。省くと並べない |
 | `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`location`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote`・`location` は任意で、`docId` を持つコメントは `docTitle` が必須。`location` は選んだ文字の上の行と箇所へ移るボタンの名前の頭に出す場所 |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
@@ -1092,7 +1094,8 @@ map.options = { title: "全体の構成" };
 ```js
 import { mountComments } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const handle = await mountComments(document.querySelector("#panel"), {
+const handle = await mountComments({
+  el: document.querySelector("#panel"),
   docId: "panel-setup",
   store: { load, save },
 });
@@ -1102,11 +1105,11 @@ handle.destroy();
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `el` | 必須 | コメントを付けられる範囲の要素。中の文字を選ぶとコメントのボタンを出す |
-| `opts.store` | 必須 | コメントの読み込みと保存の関数（`MdmarkCommentStore`）。構造は [文書を描く](#文書を描く) の `opts.commentStore` と同じ |
-| `opts.docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
-| `opts.matchIgnore` | 任意 | 箇所を探す前に除外する文字（例: `` *_~`#> ``）。空白（ブロックの間と改行を含む）とこの文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外して比べ、見つけた箇所は除外する前の本文の位置にマーカーを付ける。文字はコードポイントの単位で分ける。空の文字列は空白だけを除外し、除外すると `quote` が空になるコメントは見つからないコメントにする。省くと除外しない |
+| `store` | 必須 | コメントの読み込みと保存の関数（`MdmarkCommentStore`）。構造は [文書を描く](#文書を描く) の `commentStore` と同じ |
+| `docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
+| `matchIgnore` | 任意 | 箇所を探す前に除外する文字（例: `` *_~`#> ``）。空白（ブロックの間と改行を含む）とこの文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外して比べ、見つけた箇所は除外する前の本文の位置にマーカーを付ける。文字はコードポイントの単位で分ける。空の文字列は空白だけを除外し、除外すると `quote` が空になるコメントは見つからないコメントにする。省くと除外しない |
 
-`opts.store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーで包む。
+`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーで包む。
 `el` の文字は変えない。
 コメントのボタン・入力欄・吹き出しは `document.body` に配置する。
 同じ要素へもう一度 `mountComments` を呼ぶと、前の `mountComments` の `destroy` を先に行う。
@@ -1123,7 +1126,7 @@ handle.destroy();
 
 | 起きたこと | 動き |
 | --- | --- |
-| `el` が要素でない、`opts.store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`opts.docId` が空か文字列でない | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
+| `el` が要素でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
 | `load` が reject する、または返却した値がコメントの構造に合わない | 例外を投げず、マーカーを付けずに解決する。新規のコメントは付けられる。`load`・`docId`・元のエラーか合わなかった値を `console.error` に出す |
 | `save` が reject する、または返却した値がコメントの構造に合わない | 例外を投げず、入力欄に記載した本文を残して通知を出し、マーカーを付けない。`save`・`docId`・元のエラーを `console.error` に出す |
 | `update`・`remove` が reject する | 例外を投げず、修正は入力欄と書き換えた本文を残し、削除はコメントとマーカーを残して削除の確認を開いたまま通知を出す。関数の名前・`docId`・コメントの `id`・元のエラーを `console.error` に出す |
@@ -1143,9 +1146,9 @@ handle.destroy();
 const mdmark = await import(URL.createObjectURL(new Blob([indexSource], { type: "text/javascript" })));
 const map = await import(URL.createObjectURL(new Blob([mapSource], { type: "text/javascript" })));
 const mermaid = await import(URL.createObjectURL(new Blob([mermaidSource], { type: "text/javascript" })));
-mdmark.setPartModuleLoader("map", () => Promise.resolve(map));
-mdmark.setPartModuleLoader("mermaid", () => Promise.resolve(mermaid));
-mdmark.mount(document.querySelector("#doc"), { markdown });
+mdmark.setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
+mdmark.setPartModuleLoader({ name: "mermaid", loader: () => Promise.resolve(mermaid) });
+mdmark.mount({ el: document.querySelector("#doc"), markdown });
 ```
 
 | 引数 | 必須 / 任意 | 説明 |

@@ -1,4 +1,5 @@
 import type { Token } from "markdown-it";
+import { defined } from "../shared/narrow.logic.ts";
 import { type MdmarkAlias, usableAliases } from "./aliases.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";
@@ -10,9 +11,9 @@ let segmenter: Intl.Segmenter | undefined;
 const FALLBACK_WORD = /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|[\s\S]/gu;
 
 /** 照合・点検・検索の前に、単語に NFKC・英字の小文字化・前後の空白の除去をかける */
-export function normalizeWord(word: string): string {
+export const normalizeWord = (word: string): string => {
   return word.normalize("NFKC").toLowerCase().trim();
-}
+};
 
 /** 照合の辞書: 索引の用語・用語集の表の用語・文書の別名を、照合する単語から参照できる構造にまとめたもの */
 export type Dictionary = {
@@ -50,11 +51,15 @@ type DictionaryMaps = Pick<
 };
 
 /** 先に入れた用語を優先して、正規化した単語に用語と記載した表記を入れる */
-function addTerm(
-  maps: DictionaryMaps,
-  words: string[],
-  value: TermValue,
-): void {
+const addTerm = ({
+  maps,
+  words,
+  value,
+}: {
+  maps: DictionaryMaps;
+  words: string[];
+  value: TermValue;
+}): void => {
   const { id, meaning, alias } = value;
   for (const word of words) {
     const key = normalizeWord(word);
@@ -69,14 +74,18 @@ function addTerm(
       maps.written.set(key, word);
     }
   }
-}
+};
 
 /** 用語の単語・別名と同じ単語は入れず、同じやめた言い方は先の用語を代わりにする */
-function addAvoided(
-  maps: DictionaryMaps,
-  words: string[],
-  value: AvoidedValue,
-): void {
+const addAvoided = ({
+  maps,
+  words,
+  value,
+}: {
+  maps: DictionaryMaps;
+  words: string[];
+  value: AvoidedValue;
+}): void => {
   for (const word of words) {
     const key = normalizeWord(word);
     if (key !== "" && !maps.terms.has(key) && !maps.avoided.has(key)) {
@@ -84,108 +93,152 @@ function addAvoided(
       maps.written.set(key, word);
     }
   }
-}
+};
 
 /** 用語集の表の用語の `id` */
 const glossaryId = (entry: MdmarkGlossaryEntry): string =>
   `glossary:${entry.docId}:${entry.term}`;
 
 /** 索引の `docs` の文書の位置（無い文書は最後） */
-function docOrder(index: MdmarkIndex | undefined): (id: string) => number {
+const docOrder = (index: MdmarkIndex | undefined): ((id: string) => number) => {
   return (id) => {
     const position = index?.docs.findIndex((doc) => doc.id === id) ?? -1;
     return position === -1 ? Number.MAX_SAFE_INTEGER : position;
   };
-}
+};
 
 /** 用語を、索引の `terms`・エイリアス（指定した並び）・描く文書の表・ほかの文書の表（索引の `docs` で先に並ぶ文書から）の順に入れる */
-function addAllTerms(
-  maps: DictionaryMaps,
+const addAllTerms = ({
+  maps,
+  sources,
+}: {
+  maps: DictionaryMaps;
   sources: {
     index: MdmarkIndex | undefined;
     usable: MdmarkAlias[];
     ownGlossary: MdmarkGlossaryEntry[];
     others: MdmarkGlossaryEntry[];
-  },
-): void {
+  };
+}): void => {
   const { index, usable, ownGlossary, others } = sources;
   for (const term of index?.terms ?? []) {
-    addTerm(maps, [term.term, ...(term.aliases ?? [])], {
-      id: term.id,
-      meaning: term.meaning,
+    addTerm({
+      maps,
+      words: [term.term, ...(term.aliases ?? [])],
+      value: {
+        id: term.id,
+        meaning: term.meaning,
+      },
     });
   }
   for (const alias of usable) {
     if (alias.alias_type !== "avoid") {
-      addTerm(maps, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        meaning: alias.description ?? "",
-        alias,
+      addTerm({
+        maps,
+        words: [alias.name, ...alias.aliases],
+        value: {
+          id: `alias:${alias.id}`,
+          meaning: alias.description ?? "",
+          alias,
+        },
       });
     }
   }
   for (const entry of [...ownGlossary, ...others]) {
-    addTerm(maps, [entry.term, ...entry.aliases], {
-      id: glossaryId(entry),
-      meaning: entry.meaning,
+    addTerm({
+      maps,
+      words: [entry.term, ...entry.aliases],
+      value: {
+        id: glossaryId(entry),
+        meaning: entry.meaning,
+      },
     });
   }
-}
+};
 
 /** エイリアスのやめた言い方を入れる。`avoid` の種類は `name`・`aliases` を、`term` の種類は `avoid` を入れる */
-function addAliasAvoided(maps: DictionaryMaps, usable: MdmarkAlias[]): void {
+const addAliasAvoided = ({
+  maps,
+  usable,
+}: {
+  maps: DictionaryMaps;
+  usable: MdmarkAlias[];
+}): void => {
   for (const alias of usable) {
     if (alias.alias_type === "avoid") {
-      addAvoided(maps, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        term: alias.replacement ?? "",
-        alias,
+      addAvoided({
+        maps,
+        words: [alias.name, ...alias.aliases],
+        value: {
+          id: `alias:${alias.id}`,
+          term: alias.replacement ?? "",
+          alias,
+        },
       });
     } else if (alias.alias_type === "term") {
-      addAvoided(maps, alias.avoid ?? [], {
-        id: `alias:${alias.id}`,
-        term: alias.name,
-        meaning: alias.description ?? "",
-        alias,
+      addAvoided({
+        maps,
+        words: alias.avoid ?? [],
+        value: {
+          id: `alias:${alias.id}`,
+          term: alias.name,
+          meaning: alias.description ?? "",
+          alias,
+        },
       });
     }
   }
-}
+};
 
 /** やめた言い方を、索引の `terms`、エイリアスの並び、索引の `docs` の順の文書の表の順に入れる。描く文書が索引の `docs` に無いときは描く文書の表を先にする */
-function addAllAvoided(
-  maps: DictionaryMaps,
+const addAllAvoided = ({
+  maps,
+  sources,
+}: {
+  maps: DictionaryMaps;
   sources: {
     index: MdmarkIndex | undefined;
     usable: MdmarkAlias[];
     tables: Array<{ entry: MdmarkGlossaryEntry; position: number }>;
-  },
-): void {
+  };
+}): void => {
   const { index, usable, tables } = sources;
   for (const term of index?.terms ?? []) {
-    addAvoided(maps, term.avoid ?? [], {
-      id: term.id,
-      term: term.term,
-      meaning: term.meaning,
+    addAvoided({
+      maps,
+      words: term.avoid ?? [],
+      value: {
+        id: term.id,
+        term: term.term,
+        meaning: term.meaning,
+      },
     });
   }
-  addAliasAvoided(maps, usable);
-  const sorted = [...tables].sort((a, b) => a.position - b.position);
+  addAliasAvoided({ maps, usable });
+  const sorted = [...tables].sort((...[a, b]) => a.position - b.position);
   for (const { entry } of sorted) {
-    addAvoided(maps, entry.avoid ?? [], {
-      id: glossaryId(entry),
-      term: entry.term,
-      meaning: entry.meaning,
+    addAvoided({
+      maps,
+      words: entry.avoid ?? [],
+      value: {
+        id: glossaryId(entry),
+        term: entry.term,
+        meaning: entry.meaning,
+      },
     });
   }
-}
+};
 
 /** 描く文書を除く文書の別名を、その別名を持つ文書（索引の `docs` の順）に入れる */
-function addDocAliases(
-  maps: DictionaryMaps,
-  index: MdmarkIndex | undefined,
-  docId: string | undefined,
-): void {
+const addDocAliases = ({
+  maps,
+  index,
+  docId,
+}: {
+  maps: DictionaryMaps;
+  index: MdmarkIndex | undefined;
+  docId: string | undefined;
+}): void => {
   for (const doc of index?.docs ?? []) {
     if (doc.id === docId) {
       continue;
@@ -201,42 +254,55 @@ function addDocAliases(
       }
     }
   }
-}
+};
 
 /** 用語集の表の用語を辞書に入れる */
-function addGlossary(
-  maps: DictionaryMaps,
+const addGlossary = ({
+  maps,
+  sources,
+}: {
+  maps: DictionaryMaps;
   sources: {
     index: MdmarkIndex | undefined;
     docId: string | undefined;
     ownGlossary: MdmarkGlossaryEntry[];
     references: MdmarkReferences | undefined;
     usable: MdmarkAlias[];
-  },
-): void {
+  };
+}): void => {
   const { index, docId, ownGlossary, references, usable } = sources;
   const order = docOrder(index);
   // ほかの文書の表は、索引の `docs` で先に並ぶ文書の用語を先にする
   const others = (references?.glossary ?? [])
     .filter((entry) => docId === undefined || entry.docId !== docId)
-    .sort((a, b) => order(a.docId) - order(b.docId));
-  addAllTerms(maps, { index, usable, ownGlossary, others });
+    .sort((...[a, b]) => order(a.docId) - order(b.docId));
+  addAllTerms({ maps, sources: { index, usable, ownGlossary, others } });
   const ownPosition =
     docId !== undefined && order(docId) !== Number.MAX_SAFE_INTEGER
       ? order(docId)
       : -1;
-  addAllAvoided(maps, {
-    index,
-    usable,
-    tables: [
-      ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
-      ...others.map((entry) => ({ entry, position: order(entry.docId) })),
-    ],
+  addAllAvoided({
+    maps,
+    sources: {
+      index,
+      usable,
+      tables: [
+        ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
+        ...others.map((entry) => ({ entry, position: order(entry.docId) })),
+      ],
+    },
   });
-}
+};
 
 /** 索引の用語・描く文書の表の用語・参照の表の用語・文書の別名から辞書を作る */
-export function buildDictionary(options: {
+export const buildDictionary = ({
+  index,
+  docId,
+  ownGlossary,
+  references,
+  features,
+  aliases,
+}: {
   /** 索引 */
   index?: MdmarkIndex | undefined;
   /** 描く文書の索引の `id` */
@@ -249,9 +315,8 @@ export function buildDictionary(options: {
   aliases?: readonly unknown[] | undefined;
   /** 文書で決まった機能のオン・オフ */
   features: Record<string, boolean>;
-}): Dictionary {
-  const { index, docId, ownGlossary, references, features } = options;
-  const usable = usableAliases(options.aliases ?? []);
+}): Dictionary => {
+  const usable = usableAliases(aliases ?? []);
   const maps: DictionaryMaps = {
     terms: new Map(),
     plainTerms: new Map(),
@@ -260,13 +325,16 @@ export function buildDictionary(options: {
     written: new Map(),
   };
   if (features.glossary !== false) {
-    addGlossary(maps, { index, docId, ownGlossary, references, usable });
+    addGlossary({
+      maps,
+      sources: { index, docId, ownGlossary, references, usable },
+    });
   }
   if (features.backlinks !== false) {
-    addDocAliases(maps, index, docId);
+    addDocAliases({ maps, index, docId });
   }
   const words = [...new Set([...maps.terms.keys(), ...maps.docs.keys()])].sort(
-    (a, b) => b.length - a.length,
+    (...[a, b]) => b.length - a.length,
   );
   const { terms, docs, avoided, written, plainTerms } = maps;
   return {
@@ -277,16 +345,16 @@ export function buildDictionary(options: {
     written,
     term: (word) => plainTerms.get(normalizeWord(word)),
   };
-}
+};
 
 /** 文字列を単語に区切り、各語の始まりの位置（UTF-16 の位置）を頭から順に返却する。区切り方は実行環境の辞書に依る */
-export function wordStarts(text: string): number[] {
+export const wordStarts = (text: string): number[] => {
   if (typeof Intl.Segmenter !== "undefined") {
     segmenter ??= new Intl.Segmenter("ja", { granularity: "word" });
     return [...segmenter.segment(text)].map((segment) => segment.index);
   }
   return [...text.matchAll(FALLBACK_WORD)].map((match) => match.index);
-}
+};
 
 /** `findWords` に指定した単語の配列ごとの、照合に使用する表 */
 type WordTable = {
@@ -300,7 +368,7 @@ type WordTable = {
 const wordTables = new WeakMap<string[], WordTable>();
 
 /** 単語の配列の照合の表を、記録から参照するか作って記録する */
-function wordTableOf(words: string[]): WordTable {
+const wordTableOf = (words: string[]): WordTable => {
   const cached = wordTables.get(words);
   if (cached) {
     return cached;
@@ -313,24 +381,29 @@ function wordTableOf(words: string[]): WordTable {
     }
   }
   const byHead = new Map<string, string[]>();
-  for (const key of [...passed.keys()].sort((a, b) => b.length - a.length)) {
-    const head = key[0] as string;
+  for (const key of [...passed.keys()].sort(
+    (...[a, b]) => b.length - a.length,
+  )) {
+    const head: string = key[0];
     byHead.set(head, [...(byHead.get(head) ?? []), key]);
   }
   const table = { passed, byHead };
   wordTables.set(words, table);
   return table;
-}
+};
 
 /** 文字列の中で、元の文字列を単語の区切りごとに NFKC と英字の小文字化をかけてつなぎ、始まりと終わりが区切りに一致する辞書の単語（`normalizeWord` で正規化した単語）の位置を、元の文字列の位置で、重ならないよう長い単語を先に、頭から順に返却する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語は `words` で先の単語 */
-export function findWords(
-  text: string,
-  words: string[],
-): Array<{ start: number; end: number; word: string }> {
+export const findWords = ({
+  text,
+  words,
+}: {
+  text: string;
+  words: string[];
+}): Array<{ start: number; end: number; word: string }> => {
   const { passed, byHead } = wordTableOf(words);
   const starts = wordStarts(text);
   // 区切りごとに正規化するため、NFKC で長さが変わる文字があっても、正規化した文字の境目は元の区切りに一致する
-  const folded = starts.map((start, position) =>
+  const folded = starts.map((...[start, position]) =>
     text
       .slice(start, starts[position + 1] ?? text.length)
       .normalize("NFKC")
@@ -341,18 +414,18 @@ export function findWords(
   const originals = new Map<number, number>([[normalized.length, text.length]]);
   const heads: number[] = [];
   let head = 0;
-  starts.forEach((start, position) => {
+  starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += (folded[position] as string).length;
+    head += (folded[position] satisfies string).length;
   });
   const found: Array<{ start: number; end: number; word: string }> = [];
   let skipTo = 0;
-  starts.forEach((start, position) => {
+  starts.forEach((...[start, position]) => {
     if (start < skipTo) {
       return;
     }
-    const from = heads[position] as number;
+    const from: number = heads[position];
     // その位置の文字で始まる単語だけを長い順に比べる
     const key = byHead
       .get(normalized[from] ?? "")
@@ -362,19 +435,22 @@ export function findWords(
           originals.has(from + candidate.length),
       );
     if (key !== undefined) {
-      const end = originals.get(from + key.length) as number;
-      found.push({ start, end, word: passed.get(key) as string });
+      const end = defined(originals.get(from + key.length));
+      found.push({ start, end, word: defined(passed.get(key)) });
       skipTo = end;
     }
   });
   return found;
-}
+};
 
 /** 見出しを除く行内のトークンを、文書の頭から順に指定する。`section` は見出し（h2〜h4）ごとに進むセクションの番号 */
-export function forEachInline(
-  tokens: Token[],
-  callback: (inline: Token, section: number) => void,
-): void {
+export const forEachInline = ({
+  tokens,
+  callback,
+}: {
+  tokens: Token[];
+  callback: (args: { inline: Token; section: number }) => void;
+}): void => {
   let section = 0;
   let inHeading = false;
   for (const token of tokens) {
@@ -386,16 +462,16 @@ export function forEachInline(
     } else if (token.type === "heading_close") {
       inHeading = false;
     } else if (token.type === "inline" && !inHeading) {
-      callback(token, section);
+      callback({ inline: token, section });
     }
   }
-}
+};
 
 /** 行内のトークンの子のうち、照合してよい文字の位置を返却する（リンクの中・コード・用語集の表の中は除く） */
-export function matchableChildren(inline: Token): number[] {
+export const matchableChildren = (inline: Token): number[] => {
   const positions: number[] = [];
   let linkDepth = 0;
-  (inline.children ?? []).forEach((child, position) => {
+  (inline.children ?? []).forEach((...[child, position]) => {
     if (child.type === "link_open") {
       linkDepth += 1;
     } else if (child.type === "link_close") {
@@ -409,4 +485,4 @@ export function matchableChildren(inline: Token): number[] {
     }
   });
   return positions;
-}
+};

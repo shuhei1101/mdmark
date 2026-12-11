@@ -34,7 +34,7 @@ export const splitKeys = (text: string): string[] => {
 };
 
 /** 頭が `kbd:` で後ろに空白以外の文字を持つ行内のコードをキーにし、`kbd\:` のものは `\` を削除したコードにする */
-const buildKbd = (child: Token, nonce: string): void => {
+const buildKbd = ({ child, nonce }: { child: Token; nonce: string }): void => {
   if (child.content.startsWith(ESCAPED_PREFIX)) {
     child.content = `${KBD_PREFIX}${child.content.slice(ESCAPED_PREFIX.length)}`;
     return;
@@ -47,19 +47,19 @@ const buildKbd = (child: Token, nonce: string): void => {
     return;
   }
   child.type = "html_inline";
-  child.content = markOwn(renderKbd({ keys }), nonce);
+  child.content = markOwn({ html: renderKbd({ keys }), nonce });
 };
 
 /** `kbd` がオンなら、頭が `kbd:` で後ろに空白以外の文字を持つ行内のコードをキーにし、`kbd\:` のものは `\` を削除したコードにする */
 export const buildKbds = (state: StateCore): void => {
-  if (!featureOn(state, "kbd")) {
+  if (!featureOn({ state, name: "kbd" })) {
     return;
   }
   const nonce = envOf(state).nonce;
   for (const token of state.tokens) {
     for (const child of token.children ?? []) {
       if (child.type === "code_inline") {
-        buildKbd(child, nonce);
+        buildKbd({ child, nonce });
       }
     }
   }

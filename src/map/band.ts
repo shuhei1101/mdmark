@@ -76,10 +76,13 @@ const visibleRectOf = (viewport: HTMLElement): FocusRect => {
 };
 
 /** 図の枠の中を、指定したノードか参加者を囲む矩形が見える位置へ、倍率を変えずに移し、読者が表示する枠を触ったら resume まで止める */
-export const createFollow = (
-  figure: HTMLElement,
-  reducedMotion: boolean,
-): FollowHandle => {
+export const createFollow = ({
+  figure,
+  reducedMotion,
+}: {
+  figure: HTMLElement;
+  reducedMotion: boolean;
+}): FollowHandle => {
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
   );
@@ -108,15 +111,15 @@ export const createFollow = (
       const top = Math.min(...rects.map((r) => r.top));
       const right = Math.max(...rects.map((r) => r.right));
       const bottom = Math.max(...rects.map((r) => r.bottom));
-      zoom.centerRect(
-        {
+      zoom.centerRect({
+        rect: {
           x: (left - base.left) / scale,
           y: (top - base.top) / scale,
           width: (right - left) / scale,
           height: (bottom - top) / scale,
         },
-        { duration: reducedMotion ? 0 : FOCUS_MS },
-      );
+        options: { duration: reducedMotion ? 0 : FOCUS_MS },
+      });
     },
     resume: () => {
       follow = true;
@@ -129,7 +132,15 @@ export const createFollow = (
 };
 
 /** 図の枠の下に案内の帯を配置し、区切り・左右の矢印のボタン・キーで選んだ手順を停止するまで繰り返し、帯のバーと矢印のボタンの外・図の枠の空いた場所・Esc で停止する */
-export const attachBand = (options: {
+export const attachBand = ({
+  figure,
+  mode,
+  apply,
+  steps: stepsOption,
+  label: labelOption,
+  unit,
+  onStep,
+}: {
   figure: HTMLElement;
   mode: "walkthrough" | "playback";
   /** 再生で進める単位（既定 message。状態遷移図は transition、ガントチャートとジャーニーは task、タイムラインは period、Git グラフは commit） */
@@ -137,13 +148,12 @@ export const attachBand = (options: {
   steps: BandStep[];
   apply: (step: BandStep | undefined) => void;
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
-  onStep?: (step: BandStep, index: number) => void;
+  onStep?: (args: { step: BandStep; index: number }) => void;
   label?: string;
 }): BandHandle => {
-  const { figure, mode, apply } = options;
-  let steps = options.steps;
+  let steps = stepsOption;
   const label =
-    options.label ??
+    labelOption ??
     `${figure.querySelector(".mdmark-diagram-title")?.textContent ?? ""}の${mode === "playback" ? "再生" : "案内"}`;
   let index: number | undefined;
   const holder = document.createElement("div");
@@ -181,7 +191,7 @@ export const attachBand = (options: {
     const active = focusedInBand();
     holder.innerHTML = renderMapBand({
       mode,
-      unit: options.unit,
+      unit,
       total: steps.length,
       index,
       titles: steps.map((item) => item.title),
@@ -201,14 +211,17 @@ export const attachBand = (options: {
     const step = steps[next];
     apply(step);
     render();
-    if (step) options.onStep?.(step, next);
+    if (step) onStep?.({ step, index: next });
   };
   const stop = () => {
     index = undefined;
     apply(undefined);
     render();
     if (viewport && shown)
-      zoomControlOf(viewport)?.focusRect(shown, { margin: 0, duration: 0 });
+      zoomControlOf(viewport)?.focusRect({
+        rect: shown,
+        options: { margin: 0, duration: 0 },
+      });
     shown = undefined;
   };
   /** 前の手順の位置（始めていないか先頭なら最後） */

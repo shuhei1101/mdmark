@@ -14,6 +14,45 @@ export const isMarkOptions = (value: unknown): value is MarkOptions =>
 
 /** JSON として読めない最初の位置（0 から）を探す。最後まで読めて足りないときは文字の数 */
 const jsonErrorIndex = (text: string): number => {
+  const container = ({
+    close,
+    keyed,
+  }: {
+    close: string;
+    keyed: boolean;
+  }): void => {
+    index++;
+    skip();
+    if (text[index] === close) {
+      index++;
+      return;
+    }
+    for (;;) {
+      skip();
+      if (keyed) {
+        if (text[index] !== '"') {
+          fail(index);
+        }
+        string();
+        skip();
+        if (text[index] !== ":") {
+          fail(index);
+        }
+        index++;
+      }
+      value();
+      skip();
+      if (text[index] === ",") {
+        index++;
+        continue;
+      }
+      if (text[index] === close) {
+        index++;
+        return;
+      }
+      fail(index);
+    }
+  };
   let index = 0;
   const fail = (at: number): never => {
     throw at;
@@ -52,9 +91,9 @@ const jsonErrorIndex = (text: string): number => {
     skip();
     const char = text[index];
     if (char === "{") {
-      container("}", true);
+      container({ close: "}", keyed: true });
     } else if (char === "[") {
-      container("]", false);
+      container({ close: "]", keyed: false });
     } else if (char === '"') {
       string();
     } else if (char === "t") {
@@ -67,39 +106,6 @@ const jsonErrorIndex = (text: string): number => {
       number();
     }
   };
-  const container = (close: string, keyed: boolean): void => {
-    index++;
-    skip();
-    if (text[index] === close) {
-      index++;
-      return;
-    }
-    for (;;) {
-      skip();
-      if (keyed) {
-        if (text[index] !== '"') {
-          fail(index);
-        }
-        string();
-        skip();
-        if (text[index] !== ":") {
-          fail(index);
-        }
-        index++;
-      }
-      value();
-      skip();
-      if (text[index] === ",") {
-        index++;
-        continue;
-      }
-      if (text[index] === close) {
-        index++;
-        return;
-      }
-      fail(index);
-    }
-  };
   try {
     value();
     skip();
@@ -110,7 +116,13 @@ const jsonErrorIndex = (text: string): number => {
 };
 
 /** 位置の文字が、引用符で囲んでいない値の文字か（`:` の後ろで `"`・数字・`{`・`[`・`t`・`f`・`n`・`-` 以外） */
-const isUnquotedValue = (text: string, position: number): boolean => {
+const isUnquotedValue = ({
+  text,
+  position,
+}: {
+  text: string;
+  position: number;
+}): boolean => {
   const before = text.slice(0, position).trimEnd();
   const char = text[position] ?? "";
   return (
@@ -135,11 +147,12 @@ export const hasUnclosedString = (text: string): boolean => {
 };
 
 /** `JSON.parse` が投げたエラーの位置と引数の文字から、記載の警告の本文を作る */
-export const jsonErrorMessage = (options: {
+export const jsonErrorMessage = ({
+  text,
+}: {
   text: string;
   error: unknown;
 }): string => {
-  const { text } = options;
   if (hasUnclosedString(text)) {
     return "の引数を JSON として読めません（文字の値が閉じていません）。値に `-->` を記載すると、コメントがそこで閉じます。`>` を `\\u003e` にした `--\\u003e` で記載してください。既定の設定で描いています。";
   }
@@ -149,7 +162,7 @@ export const jsonErrorMessage = (options: {
   }
   const char = text[position] ?? "";
   const where = `${position + 1} 文字目の \`${char}\``;
-  if (isUnquotedValue(text, position)) {
+  if (isUnquotedValue({ text, position })) {
     return `の引数を JSON として読めません（${where} で、値の文字を \`"\` で囲んでいません）。値の文字は \`"\` で囲んでください。既定の設定で描いています。`;
   }
   if (char === "}" || char === "]") {

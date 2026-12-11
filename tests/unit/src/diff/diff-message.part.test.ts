@@ -23,7 +23,7 @@ test("test_render_diff_message", async () => {
   );
   expect(plainText(loading)).toContain("変更を読み込んでいます");
   expect(loading).not.toContain("role=");
-  expect(findTag(loading, "mdmark-diff-spinner")).toContain(
+  expect(findTag({ html: loading, needle: "mdmark-diff-spinner" })).toContain(
     'aria-hidden="true"',
   );
   expect(plainText(loadingPlain)).toContain("変更を読み込んでいます");

@@ -28,15 +28,19 @@ functions:
       - MOD-653-1#functions[parseAxisGrid]
       - MOD-653-1#functions[axisGridItemOf]
     args:
-      - name: range
+      - name: params
+        type: '{ range: { args: string; mermaid: string | undefined; mermaidCount: number; data: string | undefined; dataCount: number }; config: ResolvedConfig["map"]; options: { includeUnknownKeys: boolean; idLinks: { mode: "resolve"; resolveIdLink: ResolveIdLink | undefined } | { mode: "skip" } } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: '{ args: string; mermaid: string | undefined; mermaidCount: number; data: string | undefined; dataCount: number }'
         required: true
         description: 範囲の印の引数・mermaid のブロック・補足とその数
-      - name: config
+      - name: params.config
         type: ResolvedConfig["map"]
         required: true
         description: 既定を適用した設定の `map`
-      - name: options
+      - name: params.options
         type: '{ includeUnknownKeys: boolean; idLinks: { mode: "resolve"; resolveIdLink: ResolveIdLink | undefined } | { mode: "skip" } }'
         required: true
         description: 印の知らないキーを項目にするか（`checkMaps` は `true`、`attachMap` は `false`）と、`id:` のノードのリンク先の扱い（`checkMaps` は `skip`、`attachMap` は `resolve` と `hooks.resolveIdLink`）
@@ -219,9 +223,8 @@ functions:
     container: src/map/check.ts
     kind: 関数
     scope: public
-    summary: '範囲の外の map の図の Mermaid から、図の種類の読み取りが返却する Mermaid の書き方の項目（読み取れない行・閉じの無い `subgraph` と複合フラグメント）と、対応付けられない外部のアイコン集の名前だけを返却する'
-    description: |-
-      種類ごとの ID の収集（`collectMapProblems` と同じ読み取り。`idLinks` は `skip`）の `problems` と、`collectMapProblems` の手順 8 の `map_unknown_icon` を返却する。許可しないリンク先・設定の `map.kinds` に無いクラス・補足の項目は返却しない。`attachMap` が `data-map-plain` の範囲の記載の警告にする
+    summary: 範囲の外の map の図の Mermaid から、図の種類の読み取りが返却する Mermaid の書き方の項目（読み取れない行・閉じの無い `subgraph` と複合フラグメント）と、対応付けられない外部のアイコン集の名前だけを返却する
+    description: 種類ごとの ID の収集（`collectMapProblems` と同じ読み取り。`idLinks` は `skip`）の `problems` と、`collectMapProblems` の手順 8 の `map_unknown_icon` を返却する。許可しないリンク先・設定の `map.kinds` に無いクラス・補足の項目は返却しない。`attachMap` が `data-map-plain` の範囲の記載の警告にする
     args:
       - name: options
         type: '{ kind: MapKindName; mermaid: string; line: number | undefined }'

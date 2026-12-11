@@ -38,9 +38,12 @@ test.skipIf(!HAS_TMUX)(
   async () => {
     // 準備
     const terminal = await createTerminal();
-    await writeFiles(join(terminal.home, "config"), {
-      "settings.yaml":
-        "version: v0.0.1\nserve:\n  launcher: tmux\n  systemdUnit: mdmark-test-status\n  tmuxSession: mdmark-test\n",
+    await writeFiles({
+      root: join(terminal.home, "config"),
+      files: {
+        "settings.yaml":
+          "version: v0.0.1\nserve:\n  launcher: tmux\n  systemdUnit: mdmark-test-status\n  tmuxSession: mdmark-test\n",
+      },
     });
     const started = await runSetupScript({
       args: ["start-server"],
@@ -61,7 +64,8 @@ test.skipIf(!HAS_TMUX)(
     expect(status.server.session_exists).toBe(true);
     expect(status.server.listening).toBe(true);
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-test"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-test"] }))
+        .code,
     ).toBe(0);
   },
   60_000,
@@ -109,8 +113,11 @@ test("test_normal_when_tmux_missing", async () => {
 test("test_error_when_settings_unreadable", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml": "version: v0.0.1\nfeatures:\n  table: a: b\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml": "version: v0.0.1\nfeatures:\n  table: a: b\n",
+    },
   });
   // 実行
   const result = await runSetupScript({ args: ["status"], env: terminal.env });

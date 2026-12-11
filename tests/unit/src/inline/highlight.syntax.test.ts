@@ -8,7 +8,7 @@ test("test_use_highlight", () => {
   const markdown =
     "==決め手== と ==例外=={color=green} と == a == と \\=\\=x\\=\\=\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<mark class="mdmark-highlight">決め手</mark>');
   expect(html).toContain(
@@ -24,8 +24,10 @@ test("test_use_highlight_when_unknown_color", () => {
   // 準備
   const markdown = "==決め手=={color=pink}\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<mark class="mdmark-highlight">決め手</mark>');
-  expect(innerHtml(html, "mdmark-syntax-warning")).toContain("pink");
+  expect(innerHtml({ html, needle: "mdmark-syntax-warning" })).toContain(
+    "pink",
+  );
 });

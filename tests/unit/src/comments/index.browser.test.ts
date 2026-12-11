@@ -1,14 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import type * as IndexModule from "../../../../src/comments/index.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** コメントの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadComments = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/comments/index.ts")>(
-      "../../../../src/comments/index.ts",
-    ),
+    import.meta.glob<typeof IndexModule>("../../../../src/comments/index.ts"),
   );
 
 const DOC_ID = "panel-setup";
@@ -45,16 +44,16 @@ const ORPHAN: StoredComment = {
 };
 
 /** HTML を入れた範囲の要素をページに配置する */
-function createRoot(html = "<p>導入の手順を整える。</p>"): HTMLElement {
+const createRoot = (html = "<p>導入の手順を整える。</p>"): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = html;
   document.body.append(root);
   roots.push(root);
   return root;
-}
+};
 
 /** 読み込みと保存の関数。`save` は受けた下書きに `id` を追加して返却する */
-function createStore(comments: StoredComment[] = []) {
+const createStore = (comments: StoredComment[] = []) => {
   return {
     load: vi.fn(async () => comments),
     save: vi.fn(
@@ -64,10 +63,18 @@ function createStore(comments: StoredComment[] = []) {
       }),
     ),
   };
-}
+};
 
 /** 要素の中の最初の文字のセクションの、始まりと終わりの位置の間を選ぶ */
-function select(element: Element, start: number, end: number): void {
+const select = ({
+  element,
+  start,
+  end,
+}: {
+  element: Element;
+  start: number;
+  end: number;
+}): void => {
   const textNode = element.firstChild;
   if (textNode === null) {
     throw new Error("選ぶ文字が無い");
@@ -79,26 +86,26 @@ function select(element: Element, start: number, end: number): void {
   selection?.removeAllRanges();
   selection?.addRange(range);
   document.dispatchEvent(new Event("selectionchange"));
-}
+};
 
 /** 少し待つ（出ないことを確認する前に、受け取りが動き終わるのを待つ） */
-function settle(): Promise<void> {
+const settle = (): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, 50));
-}
+};
 
 /** 隠れていないコメントのボタンを返却する（無ければ `undefined`） */
-function visibleButton(): HTMLElement | undefined {
+const visibleButton = (): HTMLElement | undefined => {
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   return button && !button.hidden ? button : undefined;
-}
+};
 
 /** 文字を選んでボタンを押し、開いた入力欄を返却する */
-async function openForm(root: HTMLElement): Promise<HTMLElement> {
+const openForm = async (root: HTMLElement): Promise<HTMLElement> => {
   const paragraph = root.querySelector("p");
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
@@ -106,30 +113,30 @@ async function openForm(root: HTMLElement): Promise<HTMLElement> {
     throw new Error("入力欄が開かない");
   }
   return form;
-}
+};
 
 /** 入力欄の本文の欄に記載する */
-function type(form: HTMLElement, body: string): void {
+const type = ({ form, body }: { form: HTMLElement; body: string }): void => {
   const field = form.querySelector("textarea");
   if (!field) {
     throw new Error("本文の欄が無い");
   }
   field.value = body;
   field.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** 入力欄の保存のボタンを押す */
-function submit(form: HTMLElement): void {
+const submit = (form: HTMLElement): void => {
   form.querySelector<HTMLButtonElement>(".is-primary")?.click();
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -196,7 +203,7 @@ test("test_attach_comments_when_saved", async () => {
   const store = createStore();
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -253,7 +260,7 @@ test("test_attach_comments_when_save_rejected", async () => {
   store.save.mockRejectedValue(new Error("network"));
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -284,7 +291,7 @@ test("test_attach_comments_when_load_rejected", async () => {
   expect(loggedText(spy)).toContain("load");
   const paragraph = root.querySelector("p");
   if (paragraph) {
-    select(paragraph, 0, 5);
+    select({ element: paragraph, start: 0, end: 5 });
   }
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
 });
@@ -300,7 +307,7 @@ test("test_attach_comments_when_discarding", async () => {
       .detach,
   );
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   form
     .querySelector("textarea")
@@ -326,7 +333,7 @@ test("test_attach_comments_when_excluded", async () => {
   const code = root.querySelector("code");
   // 実行
   if (code) {
-    select(code, 0, 3);
+    select({ element: code, start: 0, end: 3 });
   }
   await settle();
   // 検証
@@ -386,30 +393,33 @@ const nextFrame = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
 /** 範囲の中のマーカーの文字を、並んだ順に返却する */
-function markTexts(root: HTMLElement): string[] {
+const markTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll("mark.mdmark-comment-mark")].map(
     (mark) => mark.textContent ?? "",
   );
-}
+};
 
 /** 範囲の中の最初のマーカーを押して開いた吹き出しを返却する */
-function openBubble(root: HTMLElement): HTMLElement {
+const openBubble = (root: HTMLElement): HTMLElement => {
   root.querySelector<HTMLElement>("mark.mdmark-comment-mark")?.click();
   const bubble = document.querySelector<HTMLElement>(".mdmark-comment-bubble");
   if (!bubble) {
     throw new Error("吹き出しが開かない");
   }
   return bubble;
-}
+};
 
 /** 合図で解決する Promise と、その解決の関数 */
-function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+const deferred = <T>(): {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+} => {
   let resolve: (value: T) => void = () => {};
   const promise = new Promise<T>((done) => {
     resolve = done;
   });
   return { promise, resolve };
-}
+};
 
 // update・remove を持たないと編集と削除を出さず、持つ関数のボタンだけを出す（正常系）
 test("test_attach_comments_when_store_without_edit", async () => {
@@ -527,7 +537,7 @@ test("test_attach_comments_when_reloaded_with_form", async () => {
   });
   detachers.push(controller.detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   await controller.reload();
   // 検証
@@ -635,11 +645,11 @@ const TABLE_HTML =
   "<table><thead><tr><th>名前</th><th>説明</th></tr></thead><tbody><tr><td>導入の手順</td><td>手順を整える</td></tr></tbody></table>";
 
 /** 表の全ての行の子の要素名を並べる */
-function rowChildren(table: HTMLTableElement): string[][] {
+const rowChildren = (table: HTMLTableElement): string[][] => {
   return [...table.rows].map((row) =>
     [...row.children].map((child) => child.tagName),
   );
-}
+};
 
 // 表のセルの文字を選ぶと、ボタンを表の直後に配置し、行の子に入れない（正常系）
 test("test_attach_comments_when_table_cell_selected", async () => {
@@ -658,16 +668,19 @@ test("test_attach_comments_when_table_cell_selected", async () => {
   }
   for (const target of [cell, header]) {
     // 実行・検証
-    await expectButtonAfterTable(table, target);
+    await expectButtonAfterTable({ table, target });
   }
 });
 
 /** セルの文字を選び、ボタンが表の直後にあり、行の子がセルだけで、選んだ文字の下に出ることを確認してから選びを解く */
-async function expectButtonAfterTable(
-  table: HTMLTableElement,
-  target: HTMLTableCellElement,
-): Promise<void> {
-  select(target, 0, 2);
+const expectButtonAfterTable = async ({
+  table,
+  target,
+}: {
+  table: HTMLTableElement;
+  target: HTMLTableCellElement;
+}): Promise<void> => {
+  select({ element: target, start: 0, end: 2 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   const button = visibleButton();
   expect(button?.parentElement?.tagName).not.toBe("TR");
@@ -683,7 +696,7 @@ async function expectButtonAfterTable(
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
   await vi.waitFor(() => expect(visibleButton()).toBeUndefined());
-}
+};
 
 // root が表の中の要素でも、ボタンを表の直後に配置し、detach で削除する（正常系）
 test("test_attach_comments_when_root_in_table", async () => {
@@ -702,7 +715,7 @@ test("test_attach_comments_when_root_in_table", async () => {
     docId: DOC_ID,
   });
   // 実行
-  select(cell, 0, 2);
+  select({ element: cell, start: 0, end: 2 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   // 検証
   expect(table.nextElementSibling).toBe(visibleButton());
@@ -730,7 +743,7 @@ test("test_attach_comments_when_quote_handler", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   // 実行
@@ -763,14 +776,14 @@ test("test_attach_comments_when_quote_reselected", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
   await settle();
   // 実行
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   await settle();
@@ -780,7 +793,7 @@ test("test_attach_comments_when_quote_reselected", async () => {
 
 /** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
 const selectionActions = (count: number) =>
-  Array.from({ length: count }, (_, i) => ({
+  Array.from({ length: count }, (...[_, i]) => ({
     id: `a${i}`,
     label: `ボタン ${i}`,
     icon: "x",
@@ -788,15 +801,21 @@ const selectionActions = (count: number) =>
   }));
 
 /** 隠れていない選んだ箇所のボタンの並びを返却する（無ければ `undefined`） */
-function visibleActions(): HTMLElement | undefined {
+const visibleActions = (): HTMLElement | undefined => {
   const actions = document.querySelector<HTMLElement>(
     ".mdmark-selection-actions",
   );
   return actions && !actions.hidden ? actions : undefined;
-}
+};
 
 /** 選んだ箇所のボタンを付けて段落の文字を選び、コメントのボタンと並びの位置を返却する */
-async function showSelectionActions(options: {
+const showSelectionActions = async ({
+  width,
+  html,
+  count,
+  onSelectionAction,
+  range,
+}: {
   width: number;
   count: number;
   html?: string;
@@ -807,11 +826,11 @@ async function showSelectionActions(options: {
     prefix: string;
     suffix: string;
   }) => void;
-}) {
-  await page.viewport(options.width, 800);
+}) => {
+  await page.viewport(width, 800);
   addStyles();
   const { attachComments } = await loadComments();
-  const root = createRoot(options.html);
+  const root = createRoot(html);
   const store = createStore();
   detachers.push(
     (
@@ -819,8 +838,8 @@ async function showSelectionActions(options: {
         root,
         store,
         docId: DOC_ID,
-        selectionActions: selectionActions(options.count),
-        onSelectionAction: options.onSelectionAction,
+        selectionActions: selectionActions(count),
+        onSelectionAction,
       })
     ).detach,
   );
@@ -828,8 +847,8 @@ async function showSelectionActions(options: {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  const [start, end] = options.range(paragraph.textContent ?? "");
-  select(paragraph, start, end);
+  const [start, end] = range(paragraph.textContent ?? "");
+  select({ element: paragraph, start, end });
   await vi.waitFor(() => expect(visibleActions()).toBeDefined());
   const button = visibleButton();
   const actions = visibleActions();
@@ -837,7 +856,7 @@ async function showSelectionActions(options: {
     throw new Error("ボタンが出ない");
   }
   return { root, store, button, actions };
-}
+};
 
 // ボタンの右に 4px 空けて選んだ箇所のボタンを並べる（正常系）
 test("test_attach_comments_when_selection_actions", async () => {
@@ -936,7 +955,7 @@ test("test_attach_comments_when_selected_before_attach", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   // 選んだときの selectionchange を、付ける前に済ませる
   await settle();
   // 実行

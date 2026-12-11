@@ -18,7 +18,15 @@ type Piece =
   | { kind: "close"; level: number; color: string; raw: string };
 
 /** `text` のトークン 1 つを、`[` と `]{color=…}` の位置で分ける */
-function splitText(state: StateCore, child: Token, level: number): Piece[] {
+const splitText = ({
+  state,
+  child,
+  level,
+}: {
+  state: StateCore;
+  child: Token;
+  level: number;
+}): Piece[] => {
   const pieces: Piece[] = [];
   let last = 0;
   for (const found of child.content.matchAll(BRACKET_PATTERN)) {
@@ -26,7 +34,7 @@ function splitText(state: StateCore, child: Token, level: number): Piece[] {
     if (at > last) {
       pieces.push({
         kind: "token",
-        token: textToken(state, child.content.slice(last, at)),
+        token: textToken({ state, content: child.content.slice(last, at) }),
       });
     }
     pieces.push(
@@ -41,14 +49,20 @@ function splitText(state: StateCore, child: Token, level: number): Piece[] {
   } else if (last < child.content.length) {
     pieces.push({
       kind: "token",
-      token: textToken(state, child.content.slice(last)),
+      token: textToken({ state, content: child.content.slice(last) }),
     });
   }
   return pieces;
-}
+};
 
 /** 子のトークンを、リンクの外の `text` にある `[` と `]{color=…}` の位置で分ける */
-function splitPieces(state: StateCore, children: Token[]): Piece[] {
+const splitPieces = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): Piece[] => {
   const pieces: Piece[] = [];
   let level = 0;
   let linkDepth = 0;
@@ -63,13 +77,17 @@ function splitPieces(state: StateCore, children: Token[]): Piece[] {
       level += child.nesting;
       continue;
     }
-    pieces.push(...splitText(state, child, level));
+    pieces.push(...splitText({ state, child, level }));
   }
   return pieces;
-}
+};
+
+/** 開き・閉じの入れ子の深さ（それ以外は `undefined`） */
+const levelOf = (piece: Piece | undefined): number | undefined =>
+  piece === undefined || piece.kind === "token" ? undefined : piece.level;
 
 /** 開きと閉じを、同じ入れ子の深さで近いものどうし組にし、開きの位置から閉じの位置を参照する表を返却する */
-function pairBrackets(pieces: Piece[]): Map<number, number> {
+const pairBrackets = (pieces: Piece[]): Map<number, number> => {
   const pairs = new Map<number, number>();
   const opens: number[] = [];
   for (const [index, piece] of pieces.entries()) {
@@ -79,19 +97,18 @@ function pairBrackets(pieces: Piece[]): Map<number, number> {
       let found = opens.length - 1;
       while (
         found >= 0 &&
-        (pieces[opens[found] as number] as { level: number }).level !==
-          piece.level
+        levelOf(pieces[opens[found] ?? -1]) !== piece.level
       ) {
         found -= 1;
       }
       if (found >= 0) {
         const [openAt] = opens.splice(found);
-        pairs.set(openAt as number, index);
+        pairs.set(openAt satisfies number, index);
       }
     }
   }
   return pairs;
-}
+};
 
 /** 組にした開きと閉じの位置 */
 type BracketPairs = {
@@ -103,28 +120,38 @@ type BracketPairs = {
 };
 
 /** 角括弧の開きか閉じが組になっていれば、組の閉じを返却する */
-function pairedClose(
-  bracket: { at: number; piece: Exclude<Piece, { kind: "token" }> },
-  context: BracketPairs,
-): Extract<Piece, { kind: "close" }> | undefined {
+const pairedClose = ({
+  bracket,
+  context,
+}: {
+  bracket: { at: number; piece: Exclude<Piece, { kind: "token" }> };
+  context: BracketPairs;
+}): Extract<Piece, { kind: "close" }> | undefined => {
   const { at, piece } = bracket;
   const { pieces, pairs, closes } = context;
   const openAt = piece.kind === "open" ? at : closes.get(at);
   const closeAt = piece.kind === "close" ? at : pairs.get(at);
   const close = closeAt === undefined ? undefined : pieces[closeAt];
   return openAt !== undefined && close?.kind === "close" ? close : undefined;
-}
+};
 
 /** 角括弧の開きか閉じ 1 つを、色の部品の開きか閉じのトークンにする。組にならない開き・閉じは記載した文字のまま残し、知らない色は削除する（開きの位置で `unknown` に色を追加する） */
-function bracketToken(
-  state: StateCore,
-  bracket: { at: number; piece: Exclude<Piece, { kind: "token" }> },
-  context: BracketPairs & { unknown: string[] },
-): Token | undefined {
+const bracketToken = ({
+  state,
+  bracket,
+  context,
+}: {
+  state: StateCore;
+  bracket: { at: number; piece: Exclude<Piece, { kind: "token" }> };
+  context: BracketPairs & { unknown: string[] };
+}): Token | undefined => {
   const { piece } = bracket;
-  const close = pairedClose(bracket, context);
+  const close = pairedClose({ bracket, context });
   if (close === undefined) {
-    return textToken(state, piece.kind === "open" ? "[" : piece.raw);
+    return textToken({
+      state,
+      content: piece.kind === "open" ? "[" : piece.raw,
+    });
   }
   if (!isColorName(close.color)) {
     if (piece.kind === "open") {
@@ -133,61 +160,71 @@ function bracketToken(
     return undefined;
   }
   const [before, after] = splitSlots(
-    markOwn(
-      renderTextColor({ color: close.color, text: SLOT_MARKER }),
-      envOf(state).nonce,
-    ),
+    markOwn({
+      html: renderTextColor({ color: close.color, text: SLOT_MARKER }),
+      nonce: envOf(state).nonce,
+    }),
   );
   const html = new state.Token("html_inline", "", 0);
   html.content = (piece.kind === "open" ? before : after) ?? "";
   return html;
-}
+};
 
 /** 分けた子のトークンを、組にした角括弧を色の部品に置き換えた子のトークンに戻し、知らない色を返却する */
-function colorChildren(
-  state: StateCore,
-  pieces: Piece[],
-  pairs: Map<number, number>,
-): { children: Token[]; unknown: string[] } {
+const colorChildren = ({
+  state,
+  pieces,
+  pairs,
+}: {
+  state: StateCore;
+  pieces: Piece[];
+  pairs: Map<number, number>;
+}): { children: Token[]; unknown: string[] } => {
   const context = {
     pieces,
     pairs,
     closes: new Map([...pairs].map(([open, close]) => [close, open])),
-    unknown: [] as string[],
+    unknown: [] satisfies string[],
   };
   const children: Token[] = [];
   for (const [at, piece] of pieces.entries()) {
     const token =
       piece.kind === "token"
         ? piece.token
-        : bracketToken(state, { at, piece }, context);
+        : bracketToken({ state, bracket: { at, piece }, context });
     if (token) {
       children.push(token);
     }
   }
   return { children, unknown: context.unknown };
-}
+};
 
 /** 知らない色の警告を、その行内を持つ最上位のブロックの前に差し込む */
-function insertColorWarnings(
-  state: StateCore,
-  warnings: Array<{ index: number; unknown: string[] }>,
-): void {
+const insertColorWarnings = ({
+  state,
+  warnings,
+}: {
+  state: StateCore;
+  warnings: Array<{ index: number; unknown: string[] }>;
+}): void => {
   for (const { index, unknown } of warnings.reverse()) {
     const names = unknown.map((name) => `\`${name}\``).join("・");
     state.tokens.splice(
-      blockStartOf(state.tokens, index),
+      blockStartOf({ tokens: state.tokens, index }),
       0,
-      warningBlock(state, {
-        message: `${names} は色の名前ではありません。使用できる色の名前は ${COLOR_LIST} です。色を付けずに描いています。`,
+      warningBlock({
+        state,
+        warning: {
+          message: `${names} は色の名前ではありません。使用できる色の名前は ${COLOR_LIST} です。色を付けずに描いています。`,
+        },
       }),
     );
   }
-}
+};
 
 /** `text-color` がオンなら、角括弧の文字の直後の `{color=色}` を本文の文字の色の部品にし、知らない色は角括弧と属性だけを削除して段落の前に警告を配置する */
-export function buildTextColors(state: StateCore): void {
-  if (!featureOn(state, "text-color")) {
+export const buildTextColors = (state: StateCore): void => {
+  if (!featureOn({ state, name: "text-color" })) {
     return;
   }
   const warnings: Array<{ index: number; unknown: string[] }> = [];
@@ -195,32 +232,44 @@ export function buildTextColors(state: StateCore): void {
     if (token.type !== "inline" || !token.children?.length) {
       continue;
     }
-    const pieces = splitPieces(state, token.children);
+    const pieces = splitPieces({ state, children: token.children });
     const pairs = pairBrackets(pieces);
     if (pairs.size === 0) {
       continue;
     }
-    const { children, unknown } = colorChildren(state, pieces, pairs);
+    const { children, unknown } = colorChildren({ state, pieces, pairs });
     token.children = children;
     if (unknown.length) {
       warnings.push({ index, unknown });
     }
   }
-  insertColorWarnings(state, warnings);
-}
+  insertColorWarnings({ state, warnings });
+};
 
 /** `index` のトークンを含む、入れ子の深さ 0 のブロックの開きの位置を返却する */
-function blockStartOf(tokens: Token[], index: number): number {
+const blockStartOf = ({
+  tokens,
+  index,
+}: {
+  tokens: Token[];
+  index: number;
+}): number => {
   let at = index;
   while (at > 0 && (tokens[at]?.level ?? 0) > 0) {
     at -= 1;
   }
   return at;
-}
+};
 
 /** 中身を指定した `text` のトークンを作る */
-function textToken(state: StateCore, content: string): Token {
+const textToken = ({
+  state,
+  content,
+}: {
+  state: StateCore;
+  content: string;
+}): Token => {
   const token = new state.Token("text", "", 0);
   token.content = content;
   return token;
-}
+};

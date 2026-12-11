@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 const loadHtml = () => import("../../../../../vscode/src/preview/html.ts");
 
 /** 属性の値の HTML の文字参照を戻す */
-function unescapeAttribute(value: string): string {
+const unescapeAttribute = (value: string): string => {
   return value
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
@@ -12,17 +12,23 @@ function unescapeAttribute(value: string): string {
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
-}
+};
 
 /** 開始タグの文字列のうち、`selector` の属性を持つものを返却する */
-function findTag(html: string, pattern: RegExp): string | undefined {
+const findTag = ({
+  html,
+  pattern,
+}: {
+  html: string;
+  pattern: RegExp;
+}): string | undefined => {
   return html.match(pattern)?.[0];
-}
+};
 
 /** 全ての `script` の開始タグを返却する */
-function scriptTags(html: string): string[] {
+const scriptTags = (html: string): string[] => {
   return html.match(/<script\b[^>]*>/g) ?? [];
-}
+};
 
 const BASE_OPTIONS = {
   nonce: "abc",
@@ -31,7 +37,7 @@ const BASE_OPTIONS = {
   scriptUri: "vscode-webview://x/media/preview.js",
   styleUri: "vscode-webview://x/media/preview.css",
   configPath: "mdmark.config.yaml",
-  extensions: [] as string[],
+  extensions: [] satisfies string[],
 };
 
 // バージョン付きの URL を組む（正常系）
@@ -90,10 +96,11 @@ test("test_build_preview_html", async () => {
     test: false,
   });
   // 検証
-  const csp = findTag(
+  const csp = findTag({
     html,
-    /<meta http-equiv="Content-Security-Policy" content="[^"]*"\s*\/?>/,
-  );
+    pattern:
+      /<meta http-equiv="Content-Security-Policy" content="[^"]*"\s*\/?>/,
+  });
   expect(unescapeAttribute(csp ?? "")).toContain(
     `content="${BASE_OPTIONS.csp}"`,
   );
@@ -101,7 +108,10 @@ test("test_build_preview_html", async () => {
   expect(html).toMatch(
     new RegExp(`<link rel="stylesheet" href="${distCss}"\\s*/?>`),
   );
-  const boot = findTag(html, /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/);
+  const boot = findTag({
+    html,
+    pattern: /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/,
+  });
   expect(boot).toContain(`data-dist-js="${distJs}"`);
   expect(boot).toContain('data-version="v0.10.0"');
   expect(boot).not.toContain("data-test");
@@ -123,7 +133,10 @@ test("test_build_preview_html_when_undecidable", async () => {
     (match) => match[1],
   );
   expect(links).toEqual([BASE_OPTIONS.styleUri]);
-  const boot = findTag(html, /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/);
+  const boot = findTag({
+    html,
+    pattern: /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/,
+  });
   expect(boot).toContain('data-status="versionUndecidable"');
   expect(boot).toContain("data-test");
   expect(boot).not.toContain("data-dist-js");
@@ -165,11 +178,17 @@ test("test_build_preview_html_when_theme_and_extensions", async () => {
   });
   const plain = buildPreviewHtml({ ...BASE_OPTIONS, distCss, test: false });
   // 検証
-  const theme = findTag(html, /<link\b[^>]*id="mdmark-theme"[^>]*>/);
+  const theme = findTag({
+    html,
+    pattern: /<link\b[^>]*id="mdmark-theme"[^>]*>/,
+  });
   expect(theme).toContain('rel="stylesheet"');
   expect(theme).toContain('href="web:/w/t.css"');
   expect(html.indexOf(distCss)).toBeLessThan(html.indexOf('id="mdmark-theme"'));
-  const boot = findTag(html, /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/);
+  const boot = findTag({
+    html,
+    pattern: /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/,
+  });
   expect(unescapeAttribute(boot ?? "")).toContain(
     'data-extensions="["web:/w/e.js"]"',
   );

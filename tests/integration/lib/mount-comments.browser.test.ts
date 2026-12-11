@@ -1,18 +1,26 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkComment,
   MdmarkCommentsHandle,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 const DOC_ID = "panel-setup";
 const BODY = "手順の数を <b>3</b> にする";
 
 /** `quote` が `導入の手順` のコメントを作る */
-function comment(id: string, quote = "導入の手順"): MdmarkComment {
+const comment = ({
+  id,
+  quote = "導入の手順",
+}: {
+  id: string;
+  quote?: string;
+}): MdmarkComment => {
   return { id, quote, prefix: "", suffix: "", body: `本文 ${id}` };
-}
+};
 
 const elements: HTMLElement[] = [];
 const handles: MdmarkCommentsHandle[] = [];
@@ -20,18 +28,18 @@ let stylesheetLoaded: Promise<void> | undefined;
 let built: Promise<Built> | undefined;
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** 部品のモジュールを 404 にして配る、ビルドした配布物のファイルの URL にする */
-function blockedDistUrl(file: string): string {
+const blockedDistUrl = (file: string): string => {
   return `/fixtures/dist/blocked${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした CSS を 1 度だけ読み込む */
-function loadStylesheet(): Promise<void> {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+const loadStylesheet = (): Promise<void> => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -40,17 +48,17 @@ function loadStylesheet(): Promise<void> {
     document.head.append(link);
   });
   return stylesheetLoaded;
-}
+};
 
 /** ビルドした JS を 1 度だけ読み込み、CSS と合わせて使用できる状態にする */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** `導入の手順を整える。` の段落を持つ、コメントを付けられる範囲の要素と、その外の段落をページに配置する */
-function createHost(): { el: HTMLElement; outside: HTMLElement } {
+const createHost = (): { el: HTMLElement; outside: HTMLElement } => {
   const el = document.createElement("div");
   el.innerHTML = "<p>導入の手順を整える。</p>";
   const outside = document.createElement("p");
@@ -58,10 +66,10 @@ function createHost(): { el: HTMLElement; outside: HTMLElement } {
   document.body.append(el, outside);
   elements.push(el, outside);
   return { el, outside };
-}
+};
 
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
-function createStore(loaded: MdmarkComment[] = []) {
+const createStore = (loaded: MdmarkComment[] = []) => {
   return {
     load: vi.fn(async (_target: { docId: string }) => loaded),
     save: vi.fn(
@@ -71,21 +79,32 @@ function createStore(loaded: MdmarkComment[] = []) {
       }): Promise<MdmarkComment> => ({ id: "c1", ...target.comment }),
     ),
   };
-}
+};
 
 /** コメントを付けられるようにし、後始末のために戻り値を記録する */
-async function mountCommentsTracked(
-  el: HTMLElement,
-  store: ReturnType<typeof createStore>,
-): Promise<MdmarkCommentsHandle> {
+const mountCommentsTracked = async ({
+  el,
+  store,
+}: {
+  el: HTMLElement;
+  store: ReturnType<typeof createStore>;
+}): Promise<MdmarkCommentsHandle> => {
   const { mountComments } = await loadBuilt();
-  const handle = await mountComments(el, { store, docId: DOC_ID });
+  const handle = await mountComments({ el, store, docId: DOC_ID });
   handles.push(handle);
   return handle;
-}
+};
 
 /** 要素の中の最初の文字のセクションの、始まりと終わりの位置の間を選ぶ */
-function select(element: Element, start: number, end: number): void {
+const select = ({
+  element,
+  start,
+  end,
+}: {
+  element: Element;
+  start: number;
+  end: number;
+}): void => {
   const text = element.firstChild;
   if (!text) {
     throw new Error("選ぶ文字が無い");
@@ -96,26 +115,32 @@ function select(element: Element, start: number, end: number): void {
   const selection = window.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(range);
-}
+};
 
 /** 隠れていないコメントのボタンを返却する（無ければ `undefined`） */
-function visibleButton(): HTMLElement | undefined {
+const visibleButton = (): HTMLElement | undefined => {
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   return button && !button.hidden ? button : undefined;
-}
+};
 
 /** 少し待つ（出ないことを確認する前に、選びの受け取りが動き終わるのを待つ） */
-function settle(): Promise<void> {
+const settle = (): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, 100));
-}
+};
 
 /** 段落の文字を選び、ボタンを押して入力欄を開き、本文を記載する */
-async function openFormAndType(el: Element, body: string): Promise<Element> {
+const openFormAndType = async ({
+  el,
+  body,
+}: {
+  el: Element;
+  body: string;
+}): Promise<Element> => {
   const paragraph = el.querySelector("p");
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   const form = document.querySelector(".mdmark-comment-form");
@@ -126,20 +151,20 @@ async function openFormAndType(el: Element, body: string): Promise<Element> {
   field.value = body;
   field.dispatchEvent(new Event("input", { bubbles: true }));
   return form;
-}
+};
 
 /** 入力欄の保存のボタンを押す */
-function submit(form: Element): void {
+const submit = (form: Element): void => {
   form.querySelector<HTMLButtonElement>(".is-primary")?.click();
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 afterEach(() => {
   for (const handle of handles.splice(0)) {
@@ -157,17 +182,17 @@ test("test_normal", async () => {
   // 準備
   const { el, outside } = createHost();
   const store = createStore();
-  const handle = await mountCommentsTracked(el, store);
+  const handle = await mountCommentsTracked({ el, store });
   // 検証
   expect(store.load).toHaveBeenCalledTimes(1);
   expect(store.load).toHaveBeenCalledWith({ docId: DOC_ID });
   // 実行
-  select(outside, 0, 3);
+  select({ element: outside, start: 0, end: 3 });
   await settle();
   // 検証
   expect(visibleButton()).toBeUndefined();
   // 実行
-  const form = await openFormAndType(el, BODY);
+  const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
   await vi.waitFor(() =>
@@ -193,7 +218,7 @@ test("test_normal", async () => {
   expect(bubble?.querySelector("b")).toBeNull();
   // 実行
   handle.destroy();
-  select(el.querySelector("p") as Element, 0, 3);
+  select({ element: el.querySelector("p") as Element, start: 0, end: 3 });
   await settle();
   // 検証
   expect(el.querySelector("mark")).toBeNull();
@@ -205,9 +230,12 @@ test("test_normal", async () => {
 test("test_normal_when_loaded", async () => {
   // 準備
   const { el } = createHost();
-  const store = createStore([comment("c1"), comment("c2", "無い文字")]);
+  const store = createStore([
+    comment({ id: "c1" }),
+    comment({ id: "c2", quote: "無い文字" }),
+  ]);
   // 実行
-  await mountCommentsTracked(el, store);
+  await mountCommentsTracked({ el, store });
   // 検証
   expect(el.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
     "導入の手順",
@@ -224,8 +252,8 @@ test("test_error_when_save_rejected", async () => {
   const { el } = createHost();
   const store = createStore();
   store.save.mockRejectedValue(new Error("network"));
-  await mountCommentsTracked(el, store);
-  const form = await openFormAndType(el, BODY);
+  await mountCommentsTracked({ el, store });
+  const form = await openFormAndType({ el, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -251,7 +279,7 @@ test("test_error_when_load_rejected", async () => {
   const store = createStore();
   store.load.mockRejectedValue(new Error("network"));
   // 実行
-  await mountCommentsTracked(el, store);
+  await mountCommentsTracked({ el, store });
   // 検証
   expect(el.querySelector("mark")).toBeNull();
   expect(spy).toHaveBeenCalledTimes(1);
@@ -259,7 +287,7 @@ test("test_error_when_load_rejected", async () => {
   expect(loggedText(spy)).toContain(DOC_ID);
   expect(loggedText(spy)).toContain("network");
   // 実行
-  const form = await openFormAndType(el, BODY);
+  const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
   await vi.waitFor(() =>
@@ -278,18 +306,28 @@ test("test_error_when_arguments_invalid", async () => {
   const store = createStore();
   // 実行・検証
   expect(() =>
-    mountComments(el, { store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: unchecked<never>(loadOnly), docId: DOC_ID }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: unchecked<never>(loadOnly), docId: DOC_ID }),
   ).toThrow("store");
-  expect(() => mountComments(el, { store, docId: "" })).toThrow(TypeError);
-  expect(() => mountComments(el, { store, docId: "" })).toThrow("docId");
+  expect(() => mountComments({ el, store, docId: "" })).toThrow(TypeError);
+  expect(() => mountComments({ el, store, docId: "" })).toThrow("docId");
   expect(() =>
-    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({
+      el,
+      store,
+      docId: DOC_ID,
+      matchIgnore: unchecked<never>(1),
+    }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({
+      el,
+      store,
+      docId: DOC_ID,
+      matchIgnore: unchecked<never>(1),
+    }),
   ).toThrow("matchIgnore");
   expect(loadOnly.load).not.toHaveBeenCalled();
   expect(store.load).not.toHaveBeenCalled();
@@ -308,20 +346,20 @@ test("test_error_when_module_unavailable", async () => {
   const before = el.innerHTML;
   const store = createStore();
   // 実行
-  const mounting = blocked.mountComments(el, { store, docId: DOC_ID });
+  const mounting = blocked.mountComments({ el, store, docId: DOC_ID });
   // 検証
   await expect(mounting).rejects.toBeDefined();
   expect(store.load).not.toHaveBeenCalled();
   expect(el.innerHTML).toBe(before);
   // 実行
-  select(el.querySelector("p") as Element, 0, 5);
+  select({ element: el.querySelector("p") as Element, start: 0, end: 5 });
   await settle();
   // 検証
   expect(visibleButton()).toBeUndefined();
 });
 
 /** 表のセルと表の幅と高さを、行ごとに並べる */
-function tableBoxes(table: HTMLTableElement): string[] {
+const tableBoxes = (table: HTMLTableElement): string[] => {
   const size = (element: Element) => {
     const { width, height } = element.getBoundingClientRect();
     return `${width}x${height}`;
@@ -330,7 +368,7 @@ function tableBoxes(table: HTMLTableElement): string[] {
     size(table),
     ...[...table.rows].flatMap((row) => [...row.cells].map(size)),
   ];
-}
+};
 
 // 表のセルの文字を選んでコメントのボタンを出しても、セルと表の幅と高さを変えない（正常系）
 test("test_normal_when_table_cell_selected", async () => {
@@ -340,7 +378,7 @@ test("test_normal_when_table_cell_selected", async () => {
     "<table><thead><tr><th>名前</th><th>説明</th></tr></thead><tbody><tr><td>導入の手順</td><td>手順を整える</td></tr></tbody></table>";
   document.body.append(el);
   elements.push(el);
-  await mountCommentsTracked(el, createStore());
+  await mountCommentsTracked({ el, store: createStore() });
   const table = el.querySelector("table");
   const cell = el.querySelector("td");
   if (!table || !cell) {
@@ -348,7 +386,7 @@ test("test_normal_when_table_cell_selected", async () => {
   }
   const before = tableBoxes(table);
   // 実行
-  select(cell, 0, 2);
+  select({ element: cell, start: 0, end: 2 });
   // 検証
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   expect(tableBoxes(table)).toEqual(before);
@@ -360,13 +398,13 @@ test("test_normal_when_table_cell_selected", async () => {
 });
 
 /** `手順を整える。` と `導入の 手順を「整える」。` の段落を持つ要素をページに配置する */
-function createMatchHost(): HTMLElement {
+const createMatchHost = (): HTMLElement => {
   const el = document.createElement("div");
   el.innerHTML = "<p>手順を整える。</p><p>導入の 手順を「整える」。</p>";
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 // opts.matchIgnore を指定すると、空白と指定した文字を除外して比べ、同じ文が複数ある本文で正しい箇所にマーカーを付ける（正常系（空白と指定した文字を除外して比べる））
 test("test_normal_when_match_ignored", async () => {
@@ -380,12 +418,17 @@ test("test_normal_when_match_ignored", async () => {
   const plain = createMatchHost();
   // 実行
   handles.push(
-    await mountComments(ignored, {
+    await mountComments({
+      el: ignored,
       store: createStore(loaded),
       docId: DOC_ID,
       matchIgnore: "「」",
     }),
-    await mountComments(plain, { store: createStore(loaded), docId: DOC_ID }),
+    await mountComments({
+      el: plain,
+      store: createStore(loaded),
+      docId: DOC_ID,
+    }),
   );
   // 検証
   const [firstP, secondP] = ignored.querySelectorAll(":scope > p");

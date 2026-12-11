@@ -9,7 +9,7 @@ test("test_build_kbds", () => {
   // 準備
   const markdown = "`kbd:Ctrl+C` と `kbd\\:Ctrl+C` と `kbd:`\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<span class="mdmark-kbd-group"><kbd class="mdmark-kbd">Ctrl</kbd><span class="mdmark-kbd-join">+</span><kbd class="mdmark-kbd">C</kbd></span>',

@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createFakeEngine,
   FAKE_ELEMENTS,
@@ -48,7 +49,13 @@ const contextOf = ($: ReturnType<typeof createFakeEngine>) => ({
 });
 
 /** 段落のブロック */
-const paragraph = (markdown: string, line = 1) => ({
+const paragraph = ({
+  markdown,
+  line = 1,
+}: {
+  markdown: string;
+  line?: number;
+}) => ({
   kind: "markdown" as const,
   line,
   markdown,
@@ -59,11 +66,11 @@ const renderBody = (blocks: { markdown?: string }[]) =>
   fakeH("Body", null, blocks.map((block) => block.markdown ?? "").join("\n"));
 
 /** 子孫の Text のうち、文字が一致するもの */
-const textNodes = (node: unknown, text: string) =>
-  findNodes(
-    node as FakeNode,
-    (n) => n.type === "Text" && textOf(n).trim() === text,
-  );
+const textNodes = ({ node, text }: { node: unknown; text: string }) =>
+  findNodes({
+    node: unchecked<FakeNode>(node),
+    match: (n) => n.type === "Text" && textOf(n).trim() === text,
+  });
 
 beforeEach(() => {
   installH();
@@ -78,18 +85,23 @@ test("test_render_steps", async () => {
   const block = {
     kind: "steps" as const,
     line: 1,
-    steps: { items: [[paragraph("依存を入れる")], [paragraph("ビルドする")]] },
+    steps: {
+      items: [
+        [paragraph({ markdown: "依存を入れる" })],
+        [paragraph({ markdown: "ビルドする" })],
+      ],
+    },
   };
   // 実行
   const node = renderSteps({ block, context: contextOf($), renderBody });
   // 検証
   const heading = styleColor({ name: "heading", theme: "dark" });
   for (const number of ["1", "2"]) {
-    expect(textNodes(node, number)[0]?.props).toEqual(
+    expect(textNodes({ node, text: number })[0]?.props).toEqual(
       expect.objectContaining({ bold: true, color: heading }),
     );
   }
-  const bars = textNodes(node, "│");
+  const bars = textNodes({ node, text: "│" });
   expect(bars).toHaveLength(1);
   expect(bars[0]?.props.color).toBe(
     styleColor({ name: "border", theme: "dark" }),
@@ -118,27 +130,30 @@ test("test_render_tree", async () => {
   const node = renderTree({ block, context: contextOf($) });
   // 検証
   expect(textOf(node)).not.toContain("#");
-  const notes = [...textNodes(node, "ソース"), ...textNodes(node, "説明")];
+  const notes = [
+    ...textNodes({ node, text: "ソース" }),
+    ...textNodes({ node, text: "説明" }),
+  ];
   expect(notes).toHaveLength(2);
   for (const note of notes) {
     expect(note.props.dimColor).toBe(true);
   }
-  const rules = findNodes(
+  const rules = findNodes({
     node,
-    (n) => n.type === "Text" && /^[├└]── $/.test(textOf(n)),
-  );
+    match: (n) => n.type === "Text" && /^[├└]── $/.test(textOf(n)),
+  });
   expect(rules).toHaveLength(2);
   for (const rule of rules) {
     expect(rule.props.dimColor).toBe(true);
   }
-  const lines = findNodes(
+  const lines = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Box" &&
       n.children.some((child) =>
         ["ソース", "説明"].includes(textOf(child).trim()),
       ),
-  );
+  });
   expect(lines).toHaveLength(2);
   const before = lines.map((line) => {
     const text = textOf(line);
@@ -160,8 +175,11 @@ test("test_render_stack_tabs", async () => {
     stack: {
       kind: "tabs" as const,
       sections: [
-        { title: "macOS", body: [paragraph("brew で入れる。")] },
-        { title: "Windows", body: [paragraph("winget で入れる。")] },
+        { title: "macOS", body: [paragraph({ markdown: "brew で入れる。" })] },
+        {
+          title: "Windows",
+          body: [paragraph({ markdown: "winget で入れる。" })],
+        },
       ],
     },
   };
@@ -170,19 +188,19 @@ test("test_render_stack_tabs", async () => {
   // 検証
   const heading = styleColor({ name: "heading", theme: "dark" });
   for (const title of ["macOS", "Windows"]) {
-    expect(textNodes(node, title)[0]?.props).toEqual(
+    expect(textNodes({ node, text: title })[0]?.props).toEqual(
       expect.objectContaining({ bold: true, color: heading }),
     );
   }
-  const indented = findNodes(
+  const indented = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Box" &&
       n.props.paddingLeft === 2 &&
-      n.children.some((child) => (child as FakeNode).type === "Body"),
-  );
+      n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
+  });
   expect(indented).toHaveLength(2);
-  expect(findNodes(node, (n) => n.type === "Button")).toEqual([]);
+  expect(findNodes({ node, match: (n) => n.type === "Button" })).toEqual([]);
 });
 
 // 2 つの文を比べる範囲は名前の見出しと字下げで縦に並べる（正常系）
@@ -197,8 +215,14 @@ test("test_render_stack_compare", async () => {
     stack: {
       kind: "compare" as const,
       sections: [
-        { title: "変更前", body: [paragraph("書き込みは 2 回。")] },
-        { title: "変更後", body: [paragraph("書き込みは 1 回。")] },
+        {
+          title: "変更前",
+          body: [paragraph({ markdown: "書き込みは 2 回。" })],
+        },
+        {
+          title: "変更後",
+          body: [paragraph({ markdown: "書き込みは 1 回。" })],
+        },
       ],
     },
   };
@@ -207,17 +231,17 @@ test("test_render_stack_compare", async () => {
   // 検証
   const heading = styleColor({ name: "heading", theme: "dark" });
   for (const title of ["変更前", "変更後"]) {
-    expect(textNodes(node, title)[0]?.props).toEqual(
+    expect(textNodes({ node, text: title })[0]?.props).toEqual(
       expect.objectContaining({ bold: true, color: heading }),
     );
   }
-  const indented = findNodes(
+  const indented = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Box" &&
       n.props.paddingLeft === 2 &&
-      n.children.some((child) => (child as FakeNode).type === "Body"),
-  );
+      n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
+  });
   expect(indented).toHaveLength(2);
 });
 
@@ -232,8 +256,8 @@ test("test_render_stack_columns", async () => {
     stack: {
       kind: "columns" as const,
       sections: [
-        { body: [paragraph("左の列")] },
-        { body: [paragraph("右の列")] },
+        { body: [paragraph({ markdown: "左の列" })] },
+        { body: [paragraph({ markdown: "右の列" })] },
       ],
     },
   };
@@ -241,9 +265,14 @@ test("test_render_stack_columns", async () => {
   const node = renderStack({ block, context: contextOf($), renderBody });
   // 検証
   expect(
-    findNodes(node, (n) => n.type === "Text" && n.props.bold === true),
+    findNodes({
+      node,
+      match: (n) => n.type === "Text" && n.props.bold === true,
+    }),
   ).toEqual([]);
-  const bodies = findNodes(node, (n) => n.type === "Body").map(textOf);
+  const bodies = findNodes({ node, match: (n) => n.type === "Body" }).map(
+    textOf,
+  );
   expect(bodies).toEqual(["左の列", "右の列"]);
 });
 
@@ -256,7 +285,7 @@ test("test_render_row_detail", async () => {
   const body = () => fakeH("Body", null, "りんごは青森県から届く。");
   // 実行
   const closed = renderRowDetail({ key, body, context: contextOf($) });
-  await pressButton(closed.toggle as FakeNode);
+  await pressButton(unchecked<FakeNode>(closed.toggle));
   const opened = renderRowDetail({ key, body, context: contextOf($) });
   // 検証
   expect(textOf(closed.toggle)).toContain("[ ▸ ]");

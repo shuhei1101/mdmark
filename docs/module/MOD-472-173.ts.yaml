@@ -47,11 +47,15 @@ functions:
     scope: internal
     summary: 図の幅と高さが表示する枠に収まる倍率を返却する。100% を超えない
     args:
-      - name: content
+      - name: params
+        type: '{ content: { width: number; height: number }; box: { width: number; height: number } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.content
         type: '{ width: number; height: number }'
         required: true
         description: 図の大きさ
-      - name: box
+      - name: params.box
         type: '{ width: number; height: number }'
         required: true
         description: 表示する枠の大きさ

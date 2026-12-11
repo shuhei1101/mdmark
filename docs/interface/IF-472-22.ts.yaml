@@ -605,7 +605,7 @@ flows:
     refs:
       - SC-472-10#scenarios[正常シナリオ（取り込む文書を描く）]
   - name: 正常系（設定の aliases のエイリアス）
-    summary: 設定の `aliases` から作ったエイリアスを `render` で送信し、`mount` の `opts.aliases` に指定して下線とツールチップを出す
+    summary: 設定の `aliases` から作ったエイリアスを `render` で送信し、`mount` の `aliases` に指定して下線とツールチップを出す
     setup:
       - name: エイリアスを持つワークスペース
         description: '`mdmark.config.yaml` の `aliases` に、`glossary.yaml` の用語の列（名前・別名・意味）を指す用語のエイリアスの行を 1 つ記載し、`guide.md` の本文に `レンダリング` を配置したフォルダ。`glossary.yaml` は名前 `描画`・別名 `レンダリング`・意味 1 文の用語を 1 つ持つ'
@@ -622,7 +622,7 @@ flows:
         U->>EX: mdmark.openPreviewToSide
         EX->>EX: 重ねた設定の aliases の行が指す glossary.yaml を読み込み、エイリアスを作る
         EX->>PV: render（全文・設定・theme・aliases）
-        PV->>PV: mount（opts.aliases）
+        PV->>PV: mount（aliases）
         PV->>EX: rendered
       ```
 
@@ -927,7 +927,7 @@ constraints:
 
       それ以外のモードでは読み込まない。
 
-      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、`activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview(selector)` を戻り値で返却する。
+      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、`activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview({ selector })` を戻り値で返却する。
 
       同じく `axe` を送信して `axed` の `violations` を返却する `auditPreview()` も返却する。
 
@@ -937,7 +937,7 @@ constraints:
 
       Webview はテストのときだけ `document` の `securitypolicyviolation` を数え、`html` 要素の `data-mdmark-csp-violations` に件数を持つ。
 
-      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview("html")` の属性）をこの戻り値で確認する'
+      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview({ selector: "html" })` の属性）をこの戻り値で確認する'
     notes: docs/config/CFG-472-2
   - item: 対応する VS Code
     constraint: '`engines.vscode` の下限より古い VS Code には入らない'
@@ -961,10 +961,10 @@ constraints:
     constraint: '`video`・`audio`（再生のダイアログの中の要素を含む）が `error` になったとき、要素を mdmark の通知ブロックの外観の枠に替え、プレビューで再生できないことと、`openAsset` を送信する「既定のアプリで開く」のリンクを出す。拡張機能は受け取ったパスを制約「動画・音声とアセットのルートの解決」と同じく解決し、ワークスペースの中のファイルだけを `vscode.env.openExternal` で開く'
     notes: PoC 結果で、プレビューの Webview は AAC の音声と webm を再生できない。mp4・mov は映像だけが再生される
   - item: 取り込む文書
-    constraint: 開いている Markdown（差分のパネルは変更後の側）の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方で、Markdown のフォルダを基準に `workspace.fs` で読み込む（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）。開いているエディタの保存していない書き換えではなく、保存した中身を読み込む。設定ファイルのフォルダ（無ければ Markdown のフォルダ）の外のパス（書き出しと同じ範囲）と読み込めないファイルは表に入れず、そのマーカーの場所には mdmark が記載の警告を出す。読み込んだ表を `render` の `includes` に入れ、Webview は `mount` の `opts.includes`（`update` は `options.includes`）に指定する
+    constraint: 開いている Markdown（差分のパネルは変更後の側）の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方で、Markdown のフォルダを基準に `workspace.fs` で読み込む（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）。開いているエディタの保存していない書き換えではなく、保存した中身を読み込む。設定ファイルのフォルダ（無ければ Markdown のフォルダ）の外のパス（書き出しと同じ範囲）と読み込めないファイルは表に入れず、そのマーカーの場所には mdmark が記載の警告を出す。読み込んだ表を `render` の `includes` に入れ、Webview は `mount` と `update` の `includes` に指定する
     notes: プレビューでも取り込むことは確認ログの決定
   - item: エイリアス
-    constraint: '重ねた設定に `aliases` があるとき、インターフェース定義『エイリアスを作る』の CLI と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`）で、各行の `paths` を値を記載した設定ファイルのフォルダから参照して YAML を読み込み、作ったエイリアスを `render` の `aliases` に入れる。`loadAliases` に指定する設定ファイルは、最も近い `mdmark.config.yaml`（`mdmark.configPath` を記載したときはそのファイル）で、無いときは端末の設定ファイルにする（CLI の `requireConfig` と同じく、重ねた設定のパスの値をそのファイルのフォルダからの相対パスに戻して指定する）。Webview は `mount` の `opts.aliases` に指定する。使用できない行・レコードは除き、ずれごとに CLI の `mdmark check` と同じ `{file}:{where}: {kind}: {message}`（`where` が空なら `{file}: {kind}: {message}`）の警告を出力チャネルに書き込む。エイリアスを作るのは設定を再読み込みしたときと、制約の YAML のファイルが変わったときだけで、Markdown の書き換えでは再作成しない'
+    constraint: '重ねた設定に `aliases` があるとき、インターフェース定義『エイリアスを作る』の CLI と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`）で、各行の `paths` を値を記載した設定ファイルのフォルダから参照して YAML を読み込み、作ったエイリアスを `render` の `aliases` に入れる。`loadAliases` に指定する設定ファイルは、最も近い `mdmark.config.yaml`（`mdmark.configPath` を記載したときはそのファイル）で、無いときは端末の設定ファイルにする（CLI の `requireConfig` と同じく、重ねた設定のパスの値をそのファイルのフォルダからの相対パスに戻して指定する）。Webview は `mount` の `aliases` に指定する。使用できない行・レコードは除き、ずれごとに CLI の `mdmark check` と同じ `{file}:{where}: {kind}: {message}`（`where` が空なら `{file}: {kind}: {message}`）の警告を出力チャネルに書き込む。エイリアスを作るのは設定を再読み込みしたときと、制約の YAML のファイルが変わったときだけで、Markdown の書き換えでは再作成しない'
     notes: 書き出す HTML も同じ読み込み方でエイリアスを埋める（HTMLに書き出す.ts の制約「エイリアス」）
 tags:
   - name: topic:プレビュー

@@ -15,7 +15,7 @@ const MIN_SIZE_PX = 44;
 // 画面の右下から 16px の位置に、44px 以上のアイコンだけのボタンを出し、キーボードのフォーカスで輪郭を出す（Shown）
 test("test_shown", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-backtotop--shown");
+  const page = await holder.openStory({ id: "parts-backtotop--shown" });
   // 検証
   const button = page.locator("button.mdmark-back-to-top");
   const info = await button.evaluate((element) => {
@@ -70,7 +70,7 @@ test("test_shown", async () => {
 // 先頭の近くにいる間は出さず、Tab でも届かない（Hidden）
 test("test_hidden", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-backtotop--hidden");
+  const page = await holder.openStory({ id: "parts-backtotop--hidden" });
   // 検証
   const button = page.locator("button.mdmark-back-to-top");
   await expect(button.getAttribute("hidden")).resolves.toBe("");

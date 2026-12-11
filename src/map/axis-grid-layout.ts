@@ -142,10 +142,13 @@ const sectionColor = (section: AxisGridSection | undefined): string =>
       ] ?? "blue");
 
 /** 項目を記載順に、属する section ごとのまとまりに分ける（section を持たない項目は 1 つずつのまとまり） */
-const groupsOf = (
-  grid: AxisGrid,
-  items: AxisGridItem[],
-): Array<{ section: AxisGridSection | undefined; items: AxisGridItem[] }> => {
+const groupsOf = ({
+  grid,
+  items,
+}: {
+  grid: AxisGrid;
+  items: AxisGridItem[];
+}): Array<{ section: AxisGridSection | undefined; items: AxisGridItem[] }> => {
   const groups: Array<{
     section: AxisGridSection | undefined;
     items: AxisGridItem[];
@@ -163,16 +166,19 @@ const groupsOf = (
 };
 
 /** 中へ入ったときはその section の項目だけ、ほかは全ての項目 */
-const visibleItems = (options: LayoutOptions): AxisGridItem[] =>
-  options.entered === undefined
-    ? options.grid.items
-    : options.grid.items.filter((item) => item.section === options.entered);
+const visibleItems = ({ entered, grid }: LayoutOptions): AxisGridItem[] =>
+  entered === undefined
+    ? grid.items
+    : grid.items.filter((item) => item.section === entered);
 
 /** 閉じた section として描くなら、その section（中へ入った section は閉じない） */
-const closedSection = (
-  options: LayoutOptions,
-  section: AxisGridSection | undefined,
-): AxisGridSection | undefined =>
+const closedSection = ({
+  options,
+  section,
+}: {
+  options: LayoutOptions;
+  section: AxisGridSection | undefined;
+}): AxisGridSection | undefined =>
   section !== undefined &&
   section.stateKey !== options.entered &&
   options.collapsed.has(section.stateKey)
@@ -180,11 +186,15 @@ const closedSection = (
     : undefined;
 
 /** 閉じた section・入れ子のブロックの項目 */
-const collapsedItem = (
-  section: AxisGridSection,
-  box: { x: number; y: number; width: number; height: number },
-  color: string | undefined,
-): AxisGridPlacement => ({
+const collapsedItem = ({
+  section,
+  box,
+  color,
+}: {
+  section: AxisGridSection;
+  box: { x: number; y: number; width: number; height: number };
+  color: string | undefined;
+}): AxisGridPlacement => ({
   stateKey: section.stateKey,
   shape: "collapsed",
   ...box,
@@ -230,11 +240,15 @@ const ganttAxis = (items: AxisGridItem[]): GanttAxis => {
 };
 
 /** タスク 1 つの棒（`milestone` はひし形） */
-const ganttBar = (
-  axis: GanttAxis,
-  item: AxisGridItem,
-  place: { top: number; color: string },
-): AxisGridPlacement => {
+const ganttBar = ({
+  axis,
+  item,
+  place,
+}: {
+  axis: GanttAxis;
+  item: AxisGridItem;
+  place: { top: number; color: string };
+}): AxisGridPlacement => {
   const span = spanOf(item);
   const x = axis.xOf(span.start);
   const milestone = item.shape === "milestone";
@@ -252,15 +266,19 @@ const ganttBar = (
 };
 
 /** ガントチャートのまとまり 1 つ（section は見出しの行と枠）を配置し、次の行の上端を返却する */
-const placeGanttGroup = (
-  context: { options: LayoutOptions; layout: AxisGridLayout; axis: GanttAxis },
-  group: { section: AxisGridSection | undefined; items: AxisGridItem[] },
-  top: number,
-): number => {
+const placeGanttGroup = ({
+  context,
+  group,
+  top,
+}: {
+  context: { options: LayoutOptions; layout: AxisGridLayout; axis: GanttAxis };
+  group: { section: AxisGridSection | undefined; items: AxisGridItem[] };
+  top: number;
+}): number => {
   const { options, layout, axis } = context;
   const color = sectionColor(group.section);
   let y = group.section === undefined ? top : top + row;
-  const closed = closedSection(options, group.section);
+  const closed = closedSection({ options, section: group.section });
   if (closed) {
     const spans = group.items.map(spanOf);
     const start = axis.xOf(
@@ -270,21 +288,21 @@ const placeGanttGroup = (
       new Date(Math.max(...spans.map((s) => s.end.getTime()))),
     );
     layout.items.push(
-      collapsedItem(
-        closed,
-        {
+      collapsedItem({
+        section: closed,
+        box: {
           x: start,
           y: top + row / 8,
           width: Math.max(end - start, 2),
           height: (row * 3) / 4,
         },
         color,
-      ),
+      }),
     );
     y = top + row;
   } else {
     for (const item of group.items) {
-      layout.items.push(ganttBar(axis, item, { top: y, color }));
+      layout.items.push(ganttBar({ axis, item, place: { top: y, color } }));
       y += row;
     }
   }
@@ -304,10 +322,13 @@ const placeGanttGroup = (
 };
 
 /** 選んだタスクと `after` でつながる前と後ろのタスクへの矢じりの線 */
-const ganttAfterWires = (
-  options: LayoutOptions,
-  layout: AxisGridLayout,
-): AxisGridWire[] => {
+const ganttAfterWires = ({
+  options,
+  layout,
+}: {
+  options: LayoutOptions;
+  layout: AxisGridLayout;
+}): AxisGridWire[] => {
   const selected = options.selected;
   if (selected?.kind !== "item") return [];
   const placed = (key: string) =>
@@ -340,9 +361,21 @@ const ganttAfterWires = (
 };
 
 /** ガントチャート: 上に日付の軸、左にタスク名の列を置き、タスクを記載順に 1 行ずつ開始日から終了日までの棒にする */
-const layoutGantt = (options: LayoutOptions): AxisGridLayout => {
+const layoutGantt = ({
+  grid,
+  today: todayOption,
+  entered,
+  collapsed,
+  selected,
+}: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
-  const items = visibleItems(options);
+  const items = visibleItems({
+    grid,
+    today: todayOption,
+    entered,
+    collapsed,
+    selected,
+  });
   const axis = ganttAxis(items);
   for (let index = 0; index < axis.days; index += 1) {
     const date = new Date(axis.from.getTime() + index * DAY_MS);
@@ -350,16 +383,27 @@ const layoutGantt = (options: LayoutOptions): AxisGridLayout => {
       value: dateText(date),
       x: axis.xOf(date) + day / 2,
       y: margin + row / 2,
-      weekend: options.grid.options.excludesWeekends && isWeekend(date),
+      weekend: grid.options.excludesWeekends && isWeekend(date),
     });
   }
   let y = margin + row;
   layout.baseline = y;
-  for (const group of groupsOf(options.grid, items))
-    y = placeGanttGroup({ options, layout, axis }, group, y);
-  const today = layout.ticks.find((tick) => tick.value === options.today);
-  layout.today = options.grid.options.todayMarker ? today?.x : undefined;
-  layout.links = ganttAfterWires(options, layout);
+  for (const group of groupsOf({ grid, items }))
+    y = placeGanttGroup({
+      context: {
+        options: { grid, today: todayOption, entered, collapsed, selected },
+        layout,
+        axis,
+      },
+      group,
+      top: y,
+    });
+  const today = layout.ticks.find((tick) => tick.value === todayOption);
+  layout.today = grid.options.todayMarker ? today?.x : undefined;
+  layout.links = ganttAfterWires({
+    options: { grid, today: todayOption, entered, collapsed, selected },
+    layout,
+  });
   layout.width = margin * 2 + nameColumn + axis.days * day;
   layout.height = y + margin + row / 2;
   return layout;
@@ -368,11 +412,15 @@ const layoutGantt = (options: LayoutOptions): AxisGridLayout => {
 /* ---------- タイムライン ---------- */
 
 /** タイムラインの期間 1 つと、その下の出来事を配置し、出来事の下端を返却する */
-const placePeriod = (
-  context: { grid: AxisGrid; layout: AxisGridLayout },
-  period: AxisGridItem,
-  place: { x: number; color: string },
-): number => {
+const placePeriod = ({
+  context,
+  period,
+  place,
+}: {
+  context: { grid: AxisGrid; layout: AxisGridLayout };
+  period: AxisGridItem;
+  place: { x: number; color: string };
+}): number => {
   const { grid, layout } = context;
   const top = margin + row;
   const width = step - gap;
@@ -415,31 +463,48 @@ const placePeriod = (
 };
 
 /** タイムライン: 期間を記載順に `step` ごとに右へ並べ、出来事を期間の下に縦に並べる */
-const layoutTimeline = (options: LayoutOptions): AxisGridLayout => {
+const layoutTimeline = ({
+  grid,
+  entered,
+  collapsed,
+  today,
+  selected,
+}: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
-  const periods = visibleItems(options).filter(
-    (item) => item.shape === "period",
-  );
+  const periods = visibleItems({
+    grid,
+    entered,
+    collapsed,
+    today,
+    selected,
+  }).filter((item) => item.shape === "period");
   let x = margin;
   let bottom = margin + row * 2;
-  for (const group of groupsOf(options.grid, periods)) {
+  for (const group of groupsOf({ grid, items: periods })) {
     const left = x;
     const color = sectionColor(group.section);
-    const closed = closedSection(options, group.section);
+    const closed = closedSection({
+      options: { grid, entered, collapsed, today, selected },
+      section: group.section,
+    });
     if (closed) {
       layout.items.push(
-        collapsedItem(
-          closed,
-          { x, y: margin + row, width: step - gap, height: row * 1.5 },
+        collapsedItem({
+          section: closed,
+          box: { x, y: margin + row, width: step - gap, height: row * 1.5 },
           color,
-        ),
+        }),
       );
       x += step;
     } else {
       for (const period of group.items) {
         bottom = Math.max(
           bottom,
-          placePeriod({ grid: options.grid, layout }, period, { x, color }),
+          placePeriod({
+            context: { grid, layout },
+            period,
+            place: { x, color },
+          }),
         );
         x += step;
       }
@@ -471,7 +536,7 @@ const branchOf = (item: AxisGridItem): string =>
   item.detail.kind === "gitGraph" ? item.detail.branch : "main";
 
 /** ブランチの線の y 座標 */
-const laneY = (grid: AxisGrid, branch: string): number =>
+const laneY = ({ grid, branch }: { grid: AxisGrid; branch: string }): number =>
   margin + row + Math.max(grid.branches.indexOf(branch), 0) * row * 2;
 
 /** commit の中心の x 座標 */
@@ -479,16 +544,20 @@ const commitX = (item: AxisGridItem): number =>
   margin + step + (item.order - 1) * step + step / 2;
 
 /** ブランチの線（分かれる線は元の commit の右から出し、次の commit との中間で曲げる） */
-const branchLane = (
-  grid: AxisGrid,
-  branch: string,
-  index: number,
-): AxisGridLane | undefined => {
+const branchLane = ({
+  grid,
+  branch,
+  index,
+}: {
+  grid: AxisGrid;
+  branch: string;
+  index: number;
+}): AxisGridLane | undefined => {
   const commits = grid.items.filter((item) => branchOf(item) === branch);
   const first = commits[0];
   const last = commits.at(-1);
   if (!first || !last) return undefined;
-  const y = laneY(grid, branch);
+  const y = laneY({ grid, branch });
   const color = MINDMAP_BRANCH_COLORS[index % MINDMAP_BRANCH_COLORS.length];
   const fork = grid.links.find(
     (link) => link.kind === "parent" && link.to === first.stateKey,
@@ -499,7 +568,7 @@ const branchLane = (
   let d = `M${commitX(first)} ${y} H${commitX(last)}`;
   if (parent) {
     const px = commitX(parent);
-    const py = laneY(grid, branchOf(parent));
+    const py = laneY({ grid, branch: branchOf(parent) });
     const mid = px + step / 2;
     const bend = Math.sign(y - py) * (row / 2);
     d = `M${px + DOT / 2} ${py} H${mid - row / 2} Q${mid} ${py} ${mid} ${py + bend} V${y - bend} Q${mid} ${y} ${mid + row / 2} ${y} H${commitX(last)}`;
@@ -515,19 +584,22 @@ const branchLane = (
 };
 
 /** merge と cherry-pick の、取り込む commit からの曲線 */
-const gitWires = (
-  grid: AxisGrid,
-  colors: Map<string, string | undefined>,
-): AxisGridWire[] =>
+const gitWires = ({
+  grid,
+  colors,
+}: {
+  grid: AxisGrid;
+  colors: Map<string, string | undefined>;
+}): AxisGridWire[] =>
   grid.links.flatMap((link) => {
     if (link.kind !== "merge" && link.kind !== "cherryPick") return [];
     const from = grid.items.find((item) => item.stateKey === link.from);
     const to = grid.items.find((item) => item.stateKey === link.to);
     if (!from || !to) return [];
     const x1 = commitX(from);
-    const y1 = laneY(grid, branchOf(from));
+    const y1 = laneY({ grid, branch: branchOf(from) });
     const x2 = commitX(to);
-    const y2 = laneY(grid, branchOf(to));
+    const y2 = laneY({ grid, branch: branchOf(to) });
     return [
       {
         from: link.from,
@@ -541,16 +613,15 @@ const gitWires = (
   });
 
 /** Git グラフ: ブランチを作った順に上から並べ、commit を記載順に `step` ごとに右へ並べる */
-const layoutGitGraph = (options: LayoutOptions): AxisGridLayout => {
-  const { grid } = options;
+const layoutGitGraph = ({ grid }: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
-  grid.branches.forEach((branch, index) => {
-    const lane = branchLane(grid, branch, index);
+  grid.branches.forEach((...[branch, index]) => {
+    const lane = branchLane({ grid, branch, index });
     if (lane) layout.lanes.push(lane);
   });
   const colors = new Map(layout.lanes.map((lane) => [lane.key, lane.color]));
   for (const item of grid.items) {
-    const y = laneY(grid, branchOf(item));
+    const y = laneY({ grid, branch: branchOf(item) });
     layout.items.push({
       stateKey: item.stateKey,
       shape: item.shape,
@@ -562,11 +633,13 @@ const layoutGitGraph = (options: LayoutOptions): AxisGridLayout => {
       count: undefined,
     });
   }
-  layout.links = gitWires(grid, colors);
+  layout.links = gitWires({ grid, colors });
   layout.baseline = margin + row;
   layout.width = margin * 2 + step + grid.items.length * step;
   layout.height =
-    laneY(grid, grid.branches.at(-1) ?? "main") + row * 1.5 + margin;
+    laneY({ grid, branch: grid.branches.at(-1) ?? "main" }) +
+    row * 1.5 +
+    margin;
   return layout;
 };
 
@@ -584,10 +657,13 @@ const journeyOf = (item: AxisGridItem): { score: number; actors: string[] } =>
   item.detail.kind === "journey" ? item.detail : { score: 3, actors: [] };
 
 /** 人の線（その人を持つタスクの印を記載順につなぐ） */
-const actorLane = (
-  layout: AxisGridLayout,
-  lane: { items: AxisGridItem[]; actor: string; color: string | undefined },
-): AxisGridLane => {
+const actorLane = ({
+  layout,
+  lane,
+}: {
+  layout: AxisGridLayout;
+  lane: { items: AxisGridItem[]; actor: string; color: string | undefined };
+}): AxisGridLane => {
   const { items, actor, color } = lane;
   const members = items
     .filter((item) => journeyOf(item).actors.includes(actor))
@@ -612,20 +688,35 @@ const actorLane = (
 export const JOURNEY_ACTOR_COLORS = ["blue", "orange", "green"] as const;
 
 /** ジャーニー: タスクを記載順に `step` ごとに右へ、点数 1〜5 の高さに置き、隣のタスクを線でつなぐ */
-const layoutJourney = (options: LayoutOptions): AxisGridLayout => {
+const layoutJourney = ({
+  grid,
+  selected: selectedOption,
+  entered,
+  collapsed,
+  today,
+}: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
-  const items = visibleItems(options);
+  const items = visibleItems({
+    grid,
+    selected: selectedOption,
+    entered,
+    collapsed,
+    today,
+  });
   let x = margin + SCALE_COLUMN;
-  for (const group of groupsOf(options.grid, items)) {
+  for (const group of groupsOf({ grid, items })) {
     const left = x;
     const color = sectionColor(group.section);
-    const closed = closedSection(options, group.section);
+    const closed = closedSection({
+      options: { grid, selected: selectedOption, entered, collapsed, today },
+      section: group.section,
+    });
     const tasks = closed
       ? [{ section: closed, items: group.items }]
       : group.items.map((item) => ({ section: undefined, items: [item] }));
     for (const task of tasks) {
       const score =
-        task.items.reduce((sum, item) => sum + journeyOf(item).score, 0) /
+        task.items.reduce((...[sum, item]) => sum + journeyOf(item).score, 0) /
         task.items.length;
       const box = {
         x: x + (step - row) / 2,
@@ -635,7 +726,7 @@ const layoutJourney = (options: LayoutOptions): AxisGridLayout => {
       };
       const only = task.items[0];
       if (task.section !== undefined)
-        layout.items.push(collapsedItem(task.section, box, color));
+        layout.items.push(collapsedItem({ section: task.section, box, color }));
       else if (only)
         layout.items.push({
           stateKey: only.stateKey,
@@ -666,7 +757,7 @@ const layoutJourney = (options: LayoutOptions): AxisGridLayout => {
       y: scoreY(score),
       weekend: false,
     });
-  layout.items.slice(1).forEach((item, index) => {
+  layout.items.slice(1).forEach((...[item, index]) => {
     const before = layout.items[index];
     if (!before) return;
     layout.links.push({
@@ -678,14 +769,17 @@ const layoutJourney = (options: LayoutOptions): AxisGridLayout => {
       label: undefined,
     });
   });
-  const selected = options.selected;
+  const selected = selectedOption;
   if (selected?.kind === "actor") {
-    const index = options.grid.actors.indexOf(selected.key);
+    const index = grid.actors.indexOf(selected.key);
     layout.lanes.push(
-      actorLane(layout, {
-        items,
-        actor: selected.key,
-        color: JOURNEY_ACTOR_COLORS[index % JOURNEY_ACTOR_COLORS.length],
+      actorLane({
+        layout,
+        lane: {
+          items,
+          actor: selected.key,
+          color: JOURNEY_ACTOR_COLORS[index % JOURNEY_ACTOR_COLORS.length],
+        },
       }),
     );
   }
@@ -703,10 +797,13 @@ type BlockChild =
   | { kind: "section"; section: AxisGridSection; width: number };
 
 /** 入れ子の中（`container` が無ければ最上位）に並べるものを記載順に返却する */
-const blockChildren = (
-  grid: AxisGrid,
-  container: string | undefined,
-): BlockChild[] => {
+const blockChildren = ({
+  grid,
+  container,
+}: {
+  grid: AxisGrid;
+  container: string | undefined;
+}): BlockChild[] => {
   const children: Array<BlockChild & { at: number }> = [
     ...grid.items
       .filter((item) => item.section === container)
@@ -725,7 +822,7 @@ const blockChildren = (
         at: section.after + 0.5,
       })),
   ];
-  return children.sort((a, b) => a.at - b.at);
+  return children.sort((...[a, b]) => a.at - b.at);
 };
 
 /** ブロック図の格子を配置するときの値 */
@@ -741,11 +838,15 @@ const BLOCK_HEAD = row;
 const BLOCK_PAD = gap / 2;
 
 /** 格子に並べるもの 1 つを配置し、その高さを返却する */
-const placeBlockChild = (
-  context: BlockContext,
-  child: BlockChild,
-  box: { x: number; y: number; width: number },
-): number => {
+const placeBlockChild = ({
+  context,
+  child,
+  box,
+}: {
+  context: BlockContext;
+  child: BlockChild;
+  box: { x: number; y: number; width: number };
+}): number => {
   const { options, layout, boxes } = context;
   if (child.kind === "item") {
     if (child.item.shape === "space") return 0;
@@ -761,10 +862,10 @@ const placeBlockChild = (
     return row;
   }
   const section = child.section;
-  if (closedSection(options, section)) {
+  if (closedSection({ options, section })) {
     const placed = { ...box, height: row };
     layout.items.push({
-      ...collapsedItem(section, placed, undefined),
+      ...collapsedItem({ section, box: placed, color: undefined }),
       count: section.members.filter(
         (order) => options.grid.items[order - 1]?.shape !== "space",
       ).length,
@@ -772,11 +873,14 @@ const placeBlockChild = (
     boxes.set(section.stateKey, placed);
     return row;
   }
-  const inner = placeBlockGrid(context, {
-    container: section,
-    left: box.x + BLOCK_PAD,
-    top: box.y + BLOCK_HEAD,
-    width: box.width - BLOCK_PAD * 2,
+  const inner = placeBlockGrid({
+    context,
+    area: {
+      container: section,
+      left: box.x + BLOCK_PAD,
+      top: box.y + BLOCK_HEAD,
+      width: box.width - BLOCK_PAD * 2,
+    },
   });
   const height = BLOCK_HEAD + inner + BLOCK_PAD;
   layout.frames.push({
@@ -793,15 +897,18 @@ const placeBlockChild = (
 };
 
 /** 入れ子の中を `columns` の格子に並べ、占めた高さを返却する */
-const placeBlockGrid = (
-  context: BlockContext,
+const placeBlockGrid = ({
+  context,
+  area,
+}: {
+  context: BlockContext;
   area: {
     container: AxisGridSection | undefined;
     left: number;
     top: number;
     width: number | undefined;
-  },
-): number => {
+  };
+}): number => {
   const { grid } = context.options;
   const columns = Math.max(
     area.container?.columns ?? grid.options.columns ?? 1,
@@ -814,7 +921,10 @@ const placeBlockGrid = (
   let column = 0;
   let rowTop = area.top;
   let rowHeight = 0;
-  for (const child of blockChildren(grid, area.container?.stateKey)) {
+  for (const child of blockChildren({
+    grid,
+    container: area.container?.stateKey,
+  })) {
     const span = Math.min(Math.max(child.width, 1), columns);
     if (column + span > columns) {
       column = 0;
@@ -825,7 +935,7 @@ const placeBlockGrid = (
     const width = span * columnWidth + (span - 1) * gap;
     rowHeight = Math.max(
       rowHeight,
-      placeBlockChild(context, child, { x, y: rowTop, width }),
+      placeBlockChild({ context, child, box: { x, y: rowTop, width } }),
     );
     column += span;
   }
@@ -833,7 +943,13 @@ const placeBlockGrid = (
 };
 
 /** 描いた箱（閉じた入れ子の中の項目は入れ子の箱） */
-const visibleBox = (context: BlockContext, key: string) => {
+const visibleBox = ({
+  context,
+  key,
+}: {
+  context: BlockContext;
+  key: string;
+}) => {
   const { grid, collapsed } = context.options;
   let section =
     grid.items.find((item) => item.stateKey === key)?.section ??
@@ -851,7 +967,7 @@ const visibleBox = (context: BlockContext, key: string) => {
 type Box = { x: number; y: number; width: number; height: number };
 
 /** 横に離れた 2 つの箱の左右の辺をつなぐ、縦に折れる線 */
-const sideToSide = (a: Box, b: Box): string => {
+const sideToSide = ({ a, b }: { a: Box; b: Box }): string => {
   const ay = a.y + a.height / 2;
   const by = b.y + b.height / 2;
   const right = a.x < b.x;
@@ -861,7 +977,7 @@ const sideToSide = (a: Box, b: Box): string => {
 };
 
 /** 縦に並んだ 2 つの箱の上下の辺をつなぐ、横に折れる線 */
-const topToBottom = (a: Box, b: Box): string => {
+const topToBottom = ({ a, b }: { a: Box; b: Box }): string => {
   const ax = a.x + a.width / 2;
   const bx = b.x + b.width / 2;
   const down = a.y < b.y;
@@ -871,22 +987,25 @@ const topToBottom = (a: Box, b: Box): string => {
 };
 
 /** 2 つの箱の辺から辺へ、横か縦に折れる線 */
-const blockWirePath = (a: Box, b: Box): string =>
+const blockWirePath = ({ a, b }: { a: Box; b: Box }): string =>
   b.x >= a.x + a.width || a.x >= b.x + b.width
-    ? sideToSide(a, b)
-    : topToBottom(a, b);
+    ? sideToSide({ a, b })
+    : topToBottom({ a, b });
 
 /** ブロック図の線（両端の箱の辺から辺へ、横か縦に折れる線） */
-const blockWire = (
-  context: BlockContext,
-  link: AxisGridLink,
-): AxisGridWire[] => {
-  const a = visibleBox(context, link.from);
-  const b = visibleBox(context, link.to);
+const blockWire = ({
+  context,
+  link,
+}: {
+  context: BlockContext;
+  link: AxisGridLink;
+}): AxisGridWire[] => {
+  const a = visibleBox({ context, key: link.from });
+  const b = visibleBox({ context, key: link.to });
   if (!a || !b || a.key === b.key) return [];
   const ac = { x: a.box.x + a.box.width / 2, y: a.box.y + a.box.height / 2 };
   const bc = { x: b.box.x + b.box.width / 2, y: b.box.y + b.box.height / 2 };
-  const d = blockWirePath(a.box, b.box);
+  const d = blockWirePath({ a: a.box, b: b.box });
   const label =
     link.label === undefined
       ? undefined
@@ -897,19 +1016,32 @@ const blockWire = (
 };
 
 /** ブロック図: `columns` の列の数の格子に記載順に左から右へ並べ、入れ子は中の `columns` で格子を作り直す */
-const layoutBlock = (options: LayoutOptions): AxisGridLayout => {
+const layoutBlock = ({
+  grid,
+  entered: enteredOption,
+  collapsed,
+  today,
+  selected,
+}: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
-  const context: BlockContext = { options, layout, boxes: new Map() };
-  const entered = options.grid.sections.find(
-    (section) => section.stateKey === options.entered,
+  const context: BlockContext = {
+    options: { grid, entered: enteredOption, collapsed, today, selected },
+    layout,
+    boxes: new Map(),
+  };
+  const entered = grid.sections.find(
+    (section) => section.stateKey === enteredOption,
   );
-  const height = placeBlockGrid(context, {
-    container: entered,
-    left: margin,
-    top: margin,
-    width: undefined,
+  const height = placeBlockGrid({
+    context,
+    area: {
+      container: entered,
+      left: margin,
+      top: margin,
+      width: undefined,
+    },
   });
-  layout.links = options.grid.links.flatMap((link) => blockWire(context, link));
+  layout.links = grid.links.flatMap((link) => blockWire({ context, link }));
   const right = Math.max(
     margin,
     ...[...context.boxes.values()].map((box) => box.x + box.width),
@@ -921,18 +1053,24 @@ const layoutBlock = (options: LayoutOptions): AxisGridLayout => {
 };
 
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export const layoutAxisGrid = (options: LayoutOptions): AxisGridLayout => {
-  switch (options.grid.kind) {
+export const layoutAxisGrid = ({
+  grid,
+  entered,
+  collapsed,
+  today,
+  selected,
+}: LayoutOptions): AxisGridLayout => {
+  switch (grid.kind) {
     case "gantt":
-      return layoutGantt(options);
+      return layoutGantt({ grid, entered, collapsed, today, selected });
     case "timeline":
-      return layoutTimeline(options);
+      return layoutTimeline({ grid, entered, collapsed, today, selected });
     case "gitGraph":
-      return layoutGitGraph(options);
+      return layoutGitGraph({ grid, entered, collapsed, today, selected });
     case "journey":
-      return layoutJourney(options);
+      return layoutJourney({ grid, entered, collapsed, today, selected });
     case "block":
-      return layoutBlock(options);
+      return layoutBlock({ grid, entered, collapsed, today, selected });
     default:
       return emptyLayout();
   }

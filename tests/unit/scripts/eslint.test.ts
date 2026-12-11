@@ -12,11 +12,15 @@ type RunCall = { command: string; args: string[]; cwd: string };
 /** 呼び出しを記録し、`exitCodeOf` が返却する終了コードを返却する `run` を作る */
 const createRun = (exitCodeOf: (command: string) => number) => {
   const calls: RunCall[] = [];
-  const run = async (
-    command: string,
-    args: string[],
-    cwd: string,
-  ): Promise<number> => {
+  const run = async ({
+    command,
+    args,
+    cwd,
+  }: {
+    command: string;
+    args: string[];
+    cwd: string;
+  }): Promise<number> => {
     calls.push({ command, args, cwd });
     return exitCodeOf(command);
   };
@@ -28,13 +32,16 @@ test("test_run_eslint", async () => {
   // 準備
   const { runEslint } = await loadModule();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "tools/eslint/node_modules/eslint/package.json": "{}",
+  await writeFiles({
+    root,
+    files: {
+      "tools/eslint/node_modules/eslint/package.json": "{}",
+    },
   });
   const { calls, run } = createRun(() => 0);
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(0);
@@ -61,7 +68,7 @@ test("test_run_eslint_when_not_installed", async () => {
   const { calls, run } = createRun(() => 0);
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(0);
@@ -90,7 +97,7 @@ test("test_run_eslint_when_install_fails", async () => {
   const { calls, run } = createRun((command) => (command === "npm" ? 1 : 0));
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(1);

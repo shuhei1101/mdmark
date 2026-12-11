@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { unchecked } from "../../../../unchecked.ts";
 
 /** 縦に追加したブロックの高さ（px） */
 export const BLOCK_HEIGHT = 100;
@@ -17,7 +18,7 @@ export type MountRecord = {
 
 /** 元の行番号を持つブロックを縦に追加した `mount` と、戻り値の `update`・`destroy` を記録する mdmark の代役を作る */
 export const createMdmark = (
-  options: { diffModes?: unknown } = {},
+  { diffModes }: { diffModes?: unknown } = { diffModes: ["blocks"] },
 ): { mdmark: { mount: never; diffModes?: unknown }; record: MountRecord } => {
   const elements: HTMLElement[] = [];
   const update = vi.fn();
@@ -26,7 +27,7 @@ export const createMdmark = (
       element.replaceChildren();
     }
   });
-  const mount = vi.fn((element: HTMLElement) => {
+  const mount = vi.fn(({ el: element }: { el: HTMLElement }) => {
     elements.push(element);
     for (let line = 0; line < BLOCK_COUNT; line += 1) {
       const block = document.createElement("div");
@@ -38,8 +39,8 @@ export const createMdmark = (
   });
   return {
     mdmark: {
-      mount: mount as never,
-      diffModes: "diffModes" in options ? options.diffModes : ["blocks"],
+      mount: unchecked<never>(mount),
+      diffModes,
     },
     record: { mount, update, destroy, elements },
   };
@@ -51,7 +52,7 @@ export const createMdmarkModuleUrl = (): string =>
     new Blob(
       [
         `export const diffModes = ["blocks"];
-export const mount = (element) => {
+export const mount = ({ el: element }) => {
   for (let line = 0; line < ${MODULE_BLOCK_COUNT}; line += 1) {
     const block = document.createElement("div");
     block.dataset.sourceLine = String(line);
@@ -66,15 +67,18 @@ export const mount = (element) => {
   );
 
 /** `render` のメッセージを作る */
-export const renderMessage = (
-  markdown: string,
-  options: {
+export const renderMessage = ({
+  markdown,
+  options = {},
+}: {
+  markdown: string;
+  options?: {
     config?: Record<string, unknown>;
     theme?: "auto" | "light" | "dark";
     previous?: string;
     uri?: string;
-  } = {},
-) => ({
+  };
+}) => ({
   type: "render" as const,
   uri: options.uri ?? "file:///a.md",
   markdown,
@@ -106,10 +110,13 @@ export const sendHostMessage = (data: unknown): void => {
 };
 
 /** 描く先を包む要素（`#mdmark-preview`）を作ってページに配置する。後で削除するため `placed` に記録する */
-export const createRoot = (
-  placed: HTMLElement[],
-  dataset: Record<string, string> = {},
-): HTMLElement => {
+export const createRoot = ({
+  placed,
+  dataset = {},
+}: {
+  placed: HTMLElement[];
+  dataset?: Record<string, string>;
+}): HTMLElement => {
   const root = document.createElement("div");
   root.id = "mdmark-preview";
   root.dataset.configPath = "mdmark.config.yaml";

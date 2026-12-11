@@ -5,17 +5,23 @@ import { renderGifToggle } from "./gif.part.ts";
 const OPENER_SELECTOR = "button.mdmark-image-open";
 
 /** 止める・再生するボタンの状態を、`renderGifToggle` が出す属性に合わせる */
-function applyToggleState(toggle: HTMLButtonElement, paused: boolean): void {
+const applyToggleState = ({
+  toggle,
+  paused,
+}: {
+  toggle: HTMLButtonElement;
+  paused: boolean;
+}): void => {
   const template = document.createElement("template");
   template.innerHTML = renderGifToggle({ paused });
   const rendered = template.content.firstElementChild;
   for (const name of ["aria-pressed", "aria-label", "title"]) {
     toggle.setAttribute(name, rendered?.getAttribute(name) ?? "");
   }
-}
+};
 
 /** GIF の画像を包み、最初のフレームの絵と止める・再生するボタンを付ける。削除する関数を返却する */
-export function attachGifs(root: HTMLElement): () => void {
+export const attachGifs = (root: HTMLElement): (() => void) => {
   const controller = new AbortController();
   const { signal } = controller;
   const wrapped: Array<{
@@ -26,7 +32,10 @@ export function attachGifs(root: HTMLElement): () => void {
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
-  for (const img of ownedElements<HTMLImageElement>(root, "img[data-gif]")) {
+  for (const img of ownedElements<HTMLImageElement>({
+    root,
+    selector: "img[data-gif]",
+  })) {
     img
       .decode()
       .then(() => {
@@ -55,7 +64,7 @@ export function attachGifs(root: HTMLElement): () => void {
         const setPaused = (paused: boolean): void => {
           canvas.hidden = !paused;
           img.style.visibility = paused ? "hidden" : "";
-          applyToggleState(toggle, paused);
+          applyToggleState({ toggle, paused });
         };
         toggle.addEventListener(
           "click",
@@ -75,4 +84,4 @@ export function attachGifs(root: HTMLElement): () => void {
       wrapper.replaceWith(target);
     }
   };
-}
+};

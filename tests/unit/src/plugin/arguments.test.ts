@@ -11,24 +11,30 @@ const loadArguments = () => import("../../../../src/plugin/arguments.ts");
 const loadTools = () => import("../../../../src/plugin/tools.ts");
 
 /** 名前のツールの引数の構造を参照する */
-async function schemaOf(name: string) {
+const schemaOf = async (name: string) => {
   const { TOOLS } = await loadTools();
   const tool = TOOLS.find((candidate) => candidate.name === name);
   if (!tool) {
     throw new Error(`ツール ${name} が無い`);
   }
   return tool.inputSchema;
-}
+};
 
 /** テストの中で作る、引数 1 つの構造 */
-function schemaWith(name: string, argument: ArgumentSchema): ToolInputSchema {
+const schemaWith = ({
+  name,
+  argument,
+}: {
+  name: string;
+  argument: ArgumentSchema;
+}): ToolInputSchema => {
   return {
     type: "object",
     properties: { [name]: argument },
     required: [],
     additionalProperties: false,
   };
-}
+};
 
 // 合う引数は undefined（正常系）
 test("test_check_arguments", async () => {
@@ -71,9 +77,12 @@ test("test_check_arguments_when_unknown_key", async () => {
 test("test_check_arguments_when_type_mismatch", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("names", {
-    type: "array",
-    items: { type: "string" },
+  const schema = schemaWith({
+    name: "names",
+    argument: {
+      type: "array",
+      items: { type: "string" },
+    },
   });
   // 実行
   const result = checkArguments({ schema, args: { names: "notation" } });
@@ -86,10 +95,13 @@ test("test_check_arguments_when_type_mismatch", async () => {
 test("test_check_arguments_when_empty_array", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("names", {
-    type: "array",
-    items: { type: "string" },
-    minItems: 1,
+  const schema = schemaWith({
+    name: "names",
+    argument: {
+      type: "array",
+      items: { type: "string" },
+      minItems: 1,
+    },
   });
   // 実行
   const result = checkArguments({ schema, args: { names: [] } });
@@ -102,9 +114,12 @@ test("test_check_arguments_when_empty_array", async () => {
 test("test_check_arguments_when_enum_mismatch", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("kind", {
-    type: "string",
-    enum: ["doc", "term"],
+  const schema = schemaWith({
+    name: "kind",
+    argument: {
+      type: "string",
+      enum: ["doc", "term"],
+    },
   });
   // 実行
   const result = checkArguments({ schema, args: { kind: "docs" } });
@@ -117,7 +132,10 @@ test("test_check_arguments_when_enum_mismatch", async () => {
 test("test_check_arguments_when_null_allowed", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("item", { type: ["object", "null"] });
+  const schema = schemaWith({
+    name: "item",
+    argument: { type: ["object", "null"] },
+  });
   // 実行
   const result = checkArguments({ schema, args: { item: null } });
   // 検証
@@ -139,10 +157,13 @@ test("test_check_arguments_when_not_object", async () => {
 test("test_check_arguments_when_integer_out_of_range", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("limit", {
-    type: "integer",
-    minimum: 1,
-    maximum: 100,
+  const schema = schemaWith({
+    name: "limit",
+    argument: {
+      type: "integer",
+      minimum: 1,
+      maximum: 100,
+    },
   });
   // 実行
   const results = [101, 1.5].map((limit) =>
@@ -159,7 +180,7 @@ test("test_check_arguments_when_integer_out_of_range", async () => {
 test("test_check_arguments_when_boolean_mismatch", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("flag", { type: "boolean" });
+  const schema = schemaWith({ name: "flag", argument: { type: "boolean" } });
   // 実行
   const result = checkArguments({ schema, args: { flag: "true" } });
   // 検証
@@ -171,9 +192,12 @@ test("test_check_arguments_when_boolean_mismatch", async () => {
 test("test_check_arguments_when_item_enum_mismatch", async () => {
   // 準備
   const { checkArguments } = await loadArguments();
-  const schema = schemaWith("fields", {
-    type: "array",
-    items: { type: "string", enum: ["path", "aliases"] },
+  const schema = schemaWith({
+    name: "fields",
+    argument: {
+      type: "array",
+      items: { type: "string", enum: ["path", "aliases"] },
+    },
   });
   // 実行
   const result = checkArguments({ schema, args: { fields: ["body"] } });

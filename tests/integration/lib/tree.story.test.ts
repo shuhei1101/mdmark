@@ -8,14 +8,14 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ファイルツリーのストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-filetree--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-filetree--${id}` });
+};
 
 /** 項目の名前の `::before`（アイコン）の `mask-image` と色を、名前の文字ごとに返却する */
-function iconsOf(
+const iconsOf = (
   page: Page,
-): Promise<Record<string, { mask: string; color: string }>> {
+): Promise<Record<string, { mask: string; color: string }>> => {
   return page.locator(".mdmark-tree-name").evaluateAll((names) =>
     Object.fromEntries(
       names.map((name) => {
@@ -27,24 +27,30 @@ function iconsOf(
       }),
     ),
   );
-}
+};
 
 /** 開閉のボタンの `aria-expanded` を、並んだ順に返却する */
-function expandedStates(page: Page): Promise<Array<string | null>> {
+const expandedStates = (page: Page): Promise<Array<string | null>> => {
   return page
     .locator("button.mdmark-tree-toggle")
     .evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("aria-expanded")),
     );
-}
+};
 
 /** 名前の文字の項目が見えているか */
-function nameVisible(page: Page, text: string): Promise<boolean> {
+const nameVisible = ({
+  page,
+  text,
+}: {
+  page: Page;
+  text: string;
+}): Promise<boolean> => {
   return page
     .locator(".mdmark-tree-name", { hasText: text })
     .first()
     .isVisible();
-}
+};
 
 // フォルダとファイルに、種類ごとのアイコンを付け、全ての項目を開いて並べる。帯と開閉のボタンは持たない（Basic）
 test("test_basic", async () => {
@@ -57,7 +63,7 @@ test("test_basic", async () => {
   await expect(list.locator("li.mdmark-tree-file").count()).resolves.toBe(2);
   await expect(page.locator(".mdmark-code-bar").count()).resolves.toBe(0);
   await expect(page.locator("#storybook-root button").count()).resolves.toBe(0);
-  await expect(nameVisible(page, "index.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "index.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["mdmark/"]?.mask).toContain("data:image/svg+xml");
   expect(icons["package.json"]?.mask).toContain("data:image/svg+xml");
@@ -80,7 +86,7 @@ test("test_interactive", async () => {
       .getAttribute("aria-label"),
   ).resolves.toBe("コピー");
   await expect(expandedStates(page)).resolves.toEqual(["true", "true"]);
-  await expect(nameVisible(page, "index.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "index.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["mdmark/"]?.mask).toBe(icons["src/"]?.mask);
 });
@@ -91,7 +97,7 @@ test("test_open_all", async () => {
   const page = await open("open-all");
   // 検証
   await expect(expandedStates(page)).resolves.toEqual(["true", "true", "true"]);
-  await expect(nameVisible(page, "tree.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "tree.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["app/"]?.mask).toBe(icons["parts/"]?.mask);
 });
@@ -106,8 +112,8 @@ test("test_open_root", async () => {
     "false",
     "false",
   ]);
-  await expect(nameVisible(page, "src/")).resolves.toBe(true);
-  await expect(nameVisible(page, "parts/")).resolves.toBe(false);
+  await expect(nameVisible({ page, text: "src/" })).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "parts/" })).resolves.toBe(false);
   const icons = await iconsOf(page);
   expect(icons["app/"]?.mask).not.toBe(icons["src/"]?.mask);
 });
@@ -122,8 +128,8 @@ test("test_open_levels", async () => {
     "true",
     "false",
   ]);
-  await expect(nameVisible(page, "parts/")).resolves.toBe(true);
-  await expect(nameVisible(page, "tree.ts")).resolves.toBe(false);
+  await expect(nameVisible({ page, text: "parts/" })).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "tree.ts" })).resolves.toBe(false);
 });
 
 // 注釈が全ての行で同じ位置の列に一致し、名前から注釈まで点線でつながり、# を出さない。注釈の中のコード・太字・バッジを描く（Notes）
@@ -231,7 +237,9 @@ test("test_deep", async () => {
       names.map((name) => name.getBoundingClientRect().left),
     );
   for (let i = 1; i < lefts.length; i++) {
-    expect(lefts[i] as number).toBeGreaterThan(lefts[i - 1] as number);
+    expect(lefts[i] satisfies number).toBeGreaterThan(
+      lefts[i - 1] satisfies number,
+    );
   }
 });
 
@@ -287,9 +295,12 @@ test("test_copy_failed", async () => {
 // wrap の長い名前を名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出し、横スクロールを出さない（Wrap）
 test("test_wrap", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-filetree--wrap", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-filetree--wrap",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const result = await page.locator("ul.mdmark-tree-list").evaluate((list) => {
@@ -320,7 +331,7 @@ test("test_wrap", async () => {
 });
 
 /** ツリーの帯の高さ・余白・背景と、コピーのボタンの帯の右端からの位置 */
-function treeBarLayout(page: Page) {
+const treeBarLayout = (page: Page) => {
   return page.locator(".mdmark-tree > .mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const copy = bar
@@ -334,13 +345,15 @@ function treeBarLayout(page: Page) {
       copyRight: copy ? Math.round(rect.right - copy.right) : undefined,
     };
   });
-}
+};
 
 /** コードブロックの帯の高さ・余白・背景と、コピーのボタンの帯の右端からの位置 */
-async function codeBarLayout(): Promise<
+const codeBarLayout = async (): Promise<
   Awaited<ReturnType<typeof treeBarLayout>>
-> {
-  const page = await holder.openStory("parts-codeblock--language-label");
+> => {
+  const page = await holder.openStory({
+    id: "parts-codeblock--language-label",
+  });
   return page.locator(".mdmark-code > .mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const copy = bar
@@ -354,7 +367,7 @@ async function codeBarLayout(): Promise<
       copyRight: copy ? Math.round(rect.right - copy.right) : undefined,
     };
   });
-}
+};
 
 // 言語 text のコードブロックの罫線から描いた。帯の左端のラベルが text で、帯の高さ・余白・背景・コピーボタンの位置がコードブロックの帯と同じ（PlainLanguage）
 test("test_plain_language", async () => {
@@ -412,9 +425,12 @@ test("test_plain_no_language", async () => {
 // wrap を持ち注釈を持つフォルダが続くツリーは、狭い幅でもフォルダの名前を 1 文字ずつに折らず、注釈を名前と重ねない（WrapNotes）
 test("test_wrap_notes", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-filetree--wrap-notes", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-filetree--wrap-notes",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const rows = await page

@@ -18,12 +18,16 @@ test("test_render_backlinks", async () => {
     ],
   });
   // 検証
-  expect(findTag(html, 'id="backlinks-two"')).toContain(
+  expect(findTag({ html, needle: 'id="backlinks-two"' })).toContain(
     'class="mdmark-backlinks-title"',
   );
   expect(html).toContain(">関連文書<");
-  expect(findTag(html, "<nav")).toContain('aria-labelledby="backlinks-two"');
-  expect(matches(html, /<a href="[^"]*">[^<]*<\/a>/g)).toEqual([
+  expect(findTag({ html, needle: "<nav" })).toContain(
+    'aria-labelledby="backlinks-two"',
+  );
+  expect(
+    matches({ text: html, pattern: /<a href="[^"]*">[^<]*<\/a>/g }),
+  ).toEqual([
     '<a href="../api.md">API</a>',
     '<a href="../使い方/guide.md">使用方法</a>',
   ]);

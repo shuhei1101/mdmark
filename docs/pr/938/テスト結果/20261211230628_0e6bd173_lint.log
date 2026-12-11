@@ -1,0 +1,240 @@
+$ npm run check
+
+> check
+> npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode
+
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:259:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    257 │ /** 言語と中身からコードブロックの行を作る */
+    258 │ const fence = ({ language, lines }: { language: string; lines: string[] }) => [
+  > 259 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    260 │   ...lines,
+    261 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    257 257 │   /** 言語と中身からコードブロックの行を作る */
+    258 258 │   const fence = ({ language, lines }: { language: string; lines: string[] }) => [
+    259     │ - ··"```"·+·language,
+        259 │ + ··`\`\`\`${language}`,
+    260 260 │     ...lines,
+    261 261 │     "```",
+  
+
+src/map/map.part.ts:4295:3 lint/correctness/noUnusedFunctionParameters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This parameter collapsed is unused.
+  
+    4293 │   layout,
+    4294 │   edges,
+  > 4295 │   collapsed,
+         │   ^^^^^^^^^
+    4296 │   ends,
+    4297 │ }: {
+  
+  i Unused parameters might be the result of an incomplete refactoring.
+  
+
+src/map/map.part.ts:4512:14 lint/correctness/noUnusedFunctionParameters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This parameter nodePartsArg is unused.
+  
+    4510 │   collapsedTag,
+    4511 │   shapes,
+  > 4512 │   nodeParts: nodePartsArg,
+         │              ^^^^^^^^^^^^
+    4513 │   keep,
+    4514 │   changes,
+  
+  i Unused parameters might be the result of an incomplete refactoring.
+  
+
+tests/integration/lib/diagram-frame.story.test.ts:3:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
+
+  ! This import is unused.
+  
+    1 │ import type { Page } from "playwright";
+    2 │ import { afterAll, beforeAll, expect, test } from "vitest";
+  > 3 │ import { unchecked } from "../../unchecked.ts";
+      │        ^^^^^^^^^^^^^
+    4 │ import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
+    5 │ 
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+      1   1 │   import type { Page } from "playwright";
+      2   2 │   import { afterAll, beforeAll, expect, test } from "vitest";
+      3     │ - import·{·unchecked·}·from·"../../unchecked.ts";
+      4   3 │   import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
+      5   4 │   
+  
+
+tests/integration/lib/map-flow.story.test.ts:3:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
+
+  ! This import is unused.
+  
+    1 │ import type { Page } from "playwright";
+    2 │ import { afterAll, beforeAll, expect, test } from "vitest";
+  > 3 │ import { defined } from "../../../src/shared/narrow.logic.ts";
+      │        ^^^^^^^^^^^
+    4 │ import { unchecked } from "../../unchecked.ts";
+    5 │ import {
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+       1    1 │   import type { Page } from "playwright";
+       2    2 │   import { afterAll, beforeAll, expect, test } from "vitest";
+       3      │ - import·{·defined·}·from·"../../../src/shared/narrow.logic.ts";
+       4    3 │   import { unchecked } from "../../unchecked.ts";
+       5    4 │   import {
+  
+
+tests/integration/lib/render.test.ts:7:3 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━━━━━
+
+  ! Several of these imports are unused.
+  
+     5 │ import type {
+     6 │   MdmarkAlias,
+   > 7 │   MdmarkConfig,
+       │   ^^^^^^^^^^^^^
+   > 8 │   MdmarkExtension,
+   > 9 │   MdmarkIndex,
+  > 10 │   MdmarkReferences,
+       │   ^^^^^^^^^^^^^^^^
+    11 │ } from "../../../src/index.ts";
+    12 │ import { unchecked } from "../../unchecked.ts";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+       5    5 │   import type {
+       6    6 │     MdmarkAlias,
+       7      │ - ··MdmarkConfig,
+       8      │ - ··MdmarkExtension,
+       9    7 │     MdmarkIndex,
+      10      │ - ··MdmarkReferences,
+      11    8 │   } from "../../../src/index.ts";
+      12    9 │   import { unchecked } from "../../unchecked.ts";
+  
+
+tests/integration/lib/table.story.test.ts:5:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━
+
+  ! This import is unused.
+  
+    3 │ import { afterAll, beforeAll, expect, test } from "vitest";
+    4 │ import { iconSvg } from "../../../src/shared/icons.part.ts";
+  > 5 │ import { unchecked } from "../../unchecked.ts";
+      │        ^^^^^^^^^^^^^
+    6 │ import {
+    7 │   contrastRatio,
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+       3    3 │   import { afterAll, beforeAll, expect, test } from "vitest";
+       4    4 │   import { iconSvg } from "../../../src/shared/icons.part.ts";
+       5      │ - import·{·unchecked·}·from·"../../unchecked.ts";
+       6    5 │   import {
+       7    6 │     contrastRatio,
+  
+
+tests/integration/lib/to-pure-markdown.test.ts:6:3 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
+
+  ! Several of these imports are unused.
+  
+     4 │ import type * as IndexModule from "../../../src/index.ts";
+     5 │ import type {
+   > 6 │   MdmarkExtension,
+       │   ^^^^^^^^^^^^^^^^
+   > 7 │   MdmarkFigure,
+   > 8 │   PureMarkdownOptions,
+   > 9 │   PureMarkdownResult,
+       │   ^^^^^^^^^^^^^^^^^^
+    10 │ } from "../../../src/index.ts";
+    11 │ import { unchecked } from "../../unchecked.ts";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+      4   4 │   import type * as IndexModule from "../../../src/index.ts";
+      5   5 │   import type {
+      6     │ - ··MdmarkExtension,
+      7   6 │     MdmarkFigure,
+      8     │ - ··PureMarkdownOptions,
+      9     │ - ··PureMarkdownResult,
+     10   7 │   } from "../../../src/index.ts";
+     11   8 │   import { unchecked } from "../../unchecked.ts";
+  
+
+tests/integration/story.ts:4:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This import is unused.
+  
+    2 │ import { type Browser, chromium, type Page } from "playwright";
+    3 │ import { expect, inject, onTestFinished } from "vitest";
+  > 4 │ import { unchecked } from "../unchecked.ts";
+      │        ^^^^^^^^^^^^^
+    5 │ import { toRgb } from "./colors.ts";
+    6 │ import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+      2   2 │   import { type Browser, chromium, type Page } from "playwright";
+      3   3 │   import { expect, inject, onTestFinished } from "vitest";
+      4     │ - import·{·unchecked·}·from·"../unchecked.ts";
+      5   4 │   import { toRgb } from "./colors.ts";
+      6   5 │   import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
+  
+
+tests/integration/vscode/config-band.story.test.ts:2:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
+
+  ! This import is unused.
+  
+    1 │ import { afterAll, beforeAll, expect, test } from "vitest";
+  > 2 │ import { unchecked } from "../../unchecked.ts";
+      │        ^^^^^^^^^^^^^
+    3 │ import { createBrowserHolder, pageOverflows } from "../story.ts";
+    4 │ 
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+      1   1 │   import { afterAll, beforeAll, expect, test } from "vitest";
+      2     │ - import·{·unchecked·}·from·"../../unchecked.ts";
+      3   2 │   import { createBrowserHolder, pageOverflows } from "../story.ts";
+      4   3 │   
+  
+
+Checked 1068 files in 1223ms. No fixes applied.
+Found 9 warnings.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck:vscode
+> tsc --noEmit -p vscode
+
+rc=0

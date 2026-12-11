@@ -72,50 +72,53 @@ const HTML_CLOSE = "<!-- /html -->";
 const FENCE_PATTERN = /^\s*(```|~~~)/;
 
 /** 切れの値を行に分ける。末尾の改行で出る空の行は数えない */
-function splitLines(value: string): string[] {
+const splitLines = (value: string): string[] => {
   const lines = value.split("\n");
   if (lines.at(-1) === "") {
     lines.pop();
   }
   return lines;
-}
+};
 
 /** 行ごとの比較の結果を、削除した行を先・追加した行を後に並べた行の並びにする。対の行は単語ごとに比べる */
-function toLines(options: {
+const toLines = ({
+  changes,
+  segmenter,
+  engine,
+}: {
   changes: DiffChange[];
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
-}): DiffLine[] {
-  const { changes, segmenter, engine } = options;
+}): DiffLine[] => {
   const out: DiffLine[] = [];
   /** 変えた塊 1 つ分の削除した行と追加した行 */
   let dels: string[] = [];
   let adds: string[] = [];
   const flush = (): void => {
-    const pairs = dels.map((text, position) => {
+    const pairs = dels.map((...[text, position]) => {
       const added = adds[position];
       return added === undefined
         ? undefined
         : engine.words({ before: text, after: added, segmenter });
     });
-    dels.forEach((text, position) => {
+    dels.forEach((...[text, position]) => {
       const words = pairs[position];
       out.push({
         kind: "del",
         parts:
           words === undefined
             ? [{ text, changed: false }]
-            : partsOf(words, "removed"),
+            : partsOf({ changes: words, side: "removed" }),
       });
     });
-    adds.forEach((text, position) => {
+    adds.forEach((...[text, position]) => {
       const words = pairs[position];
       out.push({
         kind: "add",
         parts:
           words === undefined
             ? [{ text, changed: false }]
-            : partsOf(words, "added"),
+            : partsOf({ changes: words, side: "added" }),
       });
     });
     dels = [];
@@ -135,23 +138,29 @@ function toLines(options: {
   }
   flush();
   return out;
-}
+};
 
 /** 単語ごとの比較の結果から、片側（削除した側は `removed`、追加した側は `added`）の切れの並びを作る */
-function partsOf(changes: DiffChange[], side: "removed" | "added"): DiffPart[] {
+const partsOf = ({
+  changes,
+  side,
+}: {
+  changes: DiffChange[];
+  side: "removed" | "added";
+}): DiffPart[] => {
   const other = side === "removed" ? "added" : "removed";
   return changes
     .filter((change) => !change[other])
     .map((change) => ({ text: change.value, changed: change[side] }));
-}
+};
 
 /** 行の文字をつなぐ */
-function textOf(line: DiffLine): string {
+const textOf = (line: DiffLine): string => {
   return line.parts.map((part) => part.text).join("");
-}
+};
 
 /** 範囲の側の行から、`html` のコードブロックの中身を取り出す。範囲の行が無ければ `null` */
-function extractHtml(lines: DiffLine[]): string | null {
+const extractHtml = (lines: DiffLine[]): string | null => {
   if (lines.length === 0) {
     return null;
   }
@@ -168,10 +177,10 @@ function extractHtml(lines: DiffLine[]): string | null {
     return "";
   }
   return texts.slice(open + 1, close).join("\n");
-}
+};
 
 /** 行の並びを、埋め込んだ HTML の範囲の塊とその外の行の塊に分ける */
-function toBlocks(lines: DiffLine[]): DiffBlock[] {
+const toBlocks = (lines: DiffLine[]): DiffBlock[] => {
   const blocks: DiffBlock[] = [];
   let range: DiffLine[] | undefined;
   /** 範囲の塊を閉じる */
@@ -210,12 +219,12 @@ function toBlocks(lines: DiffLine[]): DiffBlock[] {
   }
   closeRange();
   return blocks;
-}
+};
 
 /** 空白だけの行か */
-function isBlank(text: string): boolean {
+const isBlank = (text: string): boolean => {
   return text.trim() === "";
-}
+};
 
 /** 片側のソースの、空白だけでない行と、その行（先頭は `-1`）の後ろに続く空白だけの行 */
 type ContentLines = {
@@ -226,7 +235,7 @@ type ContentLines = {
 };
 
 /** ソースを空白だけでない行と、それぞれの行の後ろに続く空白だけの行に分ける */
-function toContentLines(source: string): ContentLines {
+const toContentLines = (source: string): ContentLines => {
   const blanks = new Map<number, string[]>();
   const contents: string[] = [];
   for (const text of splitLines(source)) {
@@ -241,18 +250,27 @@ function toContentLines(source: string): ContentLines {
     markdown: contents.map((text) => `${text}\n`).join(""),
     blanks,
   };
-}
+};
 
 /** 空白だけでない行の比較の結果に、除いた空白だけの行を直前の行の後ろへ戻した切れの並びを返却する */
-function withBlankLines(options: {
+const withBlankLines = ({
+  changes,
+  before,
+  after,
+}: {
   /** 空白だけでない行どうしの比較の結果 */
   changes: DiffChange[];
   before: ContentLines;
   after: ContentLines;
-}): DiffChange[] {
-  const { changes, before, after } = options;
+}): DiffChange[] => {
   const out: DiffChange[] = [];
-  const push = (value: string, kind: "same" | "del" | "add"): void => {
+  const push = ({
+    value,
+    kind,
+  }: {
+    value: string;
+    kind: "same" | "del" | "add";
+  }): void => {
     out.push({
       value: `${value}\n`,
       added: kind === "add",
@@ -260,18 +278,28 @@ function withBlankLines(options: {
     });
   };
   /** 削除・追加の行と、その後ろの空白だけの行を同じ種類で並べる */
-  const pushWithBlanks = (
-    text: string,
-    kind: "del" | "add",
-    blanks: string[] | undefined,
-  ): void => {
-    push(text, kind);
+  const pushWithBlanks = ({
+    text,
+    kind,
+    blanks,
+  }: {
+    text: string;
+    kind: "del" | "add";
+    blanks: string[] | undefined;
+  }): void => {
+    push({ value: text, kind });
     for (const blank of blanks ?? []) {
-      push(blank, kind);
+      push({ value: blank, kind });
     }
   };
   /** 同じ行（か先頭）の後ろの空白だけの行を前から順に対にする */
-  const pairBlanks = (beforeLine: number, afterLine: number): void => {
+  const pairBlanks = ({
+    beforeLine,
+    afterLine,
+  }: {
+    beforeLine: number;
+    afterLine: number;
+  }): void => {
     const dels = before.blanks.get(beforeLine) ?? [];
     const adds = after.blanks.get(afterLine) ?? [];
     for (
@@ -282,41 +310,54 @@ function withBlankLines(options: {
       const del = dels[index];
       const add = adds[index];
       if (del !== undefined && del === add) {
-        push(del, "same");
+        push({ value: del, kind: "same" });
         continue;
       }
       if (del !== undefined) {
-        push(del, "del");
+        push({ value: del, kind: "del" });
       }
       if (add !== undefined) {
-        push(add, "add");
+        push({ value: add, kind: "add" });
       }
     }
   };
   let beforeLine = -1;
   let afterLine = -1;
-  pairBlanks(beforeLine, afterLine);
+  pairBlanks({ beforeLine, afterLine });
   for (const change of changes) {
     for (const text of splitLines(change.value)) {
       if (change.removed) {
         beforeLine += 1;
-        pushWithBlanks(text, "del", before.blanks.get(beforeLine));
+        pushWithBlanks({
+          text,
+          kind: "del",
+          blanks: before.blanks.get(beforeLine),
+        });
       } else if (change.added) {
         afterLine += 1;
-        pushWithBlanks(text, "add", after.blanks.get(afterLine));
+        pushWithBlanks({
+          text,
+          kind: "add",
+          blanks: after.blanks.get(afterLine),
+        });
       } else {
         beforeLine += 1;
         afterLine += 1;
-        push(text, "same");
-        pairBlanks(beforeLine, afterLine);
+        push({ value: text, kind: "same" });
+        pairBlanks({ beforeLine, afterLine });
       }
     }
   }
   return out;
-}
+};
 
 /** 2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べ、対の行を単語ごとに比べ、埋め込んだ HTML の範囲を塊に分ける */
-export function computeDiff(options: {
+export const computeDiff = ({
+  segmenter,
+  engine = jsdiffEngine,
+  before: beforeOption,
+  after: afterOption,
+}: {
   /** 前の Markdown */
   before: string;
   /** 後の Markdown */
@@ -325,10 +366,9 @@ export function computeDiff(options: {
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算。既定は `jsdiffEngine` */
   engine?: DiffEngine;
-}): DiffResult {
-  const { segmenter, engine = jsdiffEngine } = options;
-  const before = toContentLines(options.before);
-  const after = toContentLines(options.after);
+}): DiffResult => {
+  const before = toContentLines(beforeOption);
+  const after = toContentLines(afterOption);
   const lines = toLines({
     changes: withBlankLines({
       changes: engine.lines({ before: before.markdown, after: after.markdown }),
@@ -343,4 +383,4 @@ export function computeDiff(options: {
     add: lines.filter((line) => line.kind === "add").length,
   };
   return { blocks: toBlocks(lines), counts };
-}
+};

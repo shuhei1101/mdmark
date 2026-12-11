@@ -147,7 +147,7 @@ functions:
         summary: 環境変数を -e で指定し sh -c で包む
         condition: セッション `s`・ポート 18782・ログ `/l/serve.log`・コマンド `serve`
         mock: なし
-        expected: '`-e MDMARK_PORT=18782`・`-e MDMARK_LAUNCHER=tmux` を含み、末尾 3 つが `sh`・`-c`・`serve 2>&1 | tee -a ''/l/serve.log''`'
+        expected: "`-e MDMARK_PORT=18782`・`-e MDMARK_LAUNCHER=tmux` を含み、末尾 3 つが `sh`・`-c`・`serve 2>&1 | tee -a '/l/serve.log'`"
     refs:
       - IF-472-7#constraints[tmux の起動のコマンド]
       - LIB-472-29#limitations
@@ -163,7 +163,7 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ env: NodeJS.ProcessEnv; pluginRoot: string; version: string; launcher: Launcher | undefined } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: (path: string, data: string) => Promise<void> }'
+        type: '{ env: NodeJS.ProcessEnv; pluginRoot: string; version: string; launcher: Launcher | undefined } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: ({ path, data }: { path: string; data: string }) => Promise<void> }'
         required: true
         description: 環境変数・プラグインの直下・プラグインのビルドで埋めた mdmark のバージョン・`--launcher` の値・コマンドの実行・待つ関数・ファイルの書き込み
     returns:
@@ -206,7 +206,7 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; env: NodeJS.ProcessEnv } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: (path: string, data: string) => Promise<void> }'
+        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; env: NodeJS.ProcessEnv } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: ({ path, data }: { path: string; data: string }) => Promise<void> }'
         required: true
         description: パス・unit の名前・セッション名・起動するコマンド・移し替えをするか・環境変数と依存
     returns:
@@ -350,7 +350,7 @@ functions:
         required: true
         description: ポート・上限の秒数・終わったかを返却する関数・待つ関数
     returns:
-      type: 'Promise<"listening" | "exited" | "timed_out">'
+      type: Promise<"listening" | "exited" | "timed_out">
       description: 待ち受けた・終わった・上限を超えた
     process: 1. `hasExited` が真なら `exited`、`isPortListening` が真なら `listening`、上限を超えていれば `timed_out` を返却し、ほかは `POLL_INTERVAL_MS` 待ってくり返却する
     callees:
@@ -402,11 +402,15 @@ function_types:
     usecase: 常駐サーバーを起動する
     summary: コマンドと引数を受け、終了コードと標準出力を返却する。テストで tmux・systemctl の呼び出しを差し替える
     args:
-      - name: command
+      - name: params
+        type: '{ command: string; args: string[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.command
         type: string
         required: true
         description: コマンド
-      - name: args
+      - name: params.args
         type: string[]
         required: true
         description: 引数

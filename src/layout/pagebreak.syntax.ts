@@ -7,13 +7,13 @@ const PAGEBREAK_HTML =
 
 /** `pagebreak` がオンなら `<!-- pagebreak -->` を改ページの要素にする（オフのマーカーは `dropMarks` が取り除く） */
 export const buildPagebreaks = (state: StateCore): void => {
-  if (!featureOn(state, "pagebreak")) {
+  if (!featureOn({ state, name: "pagebreak" })) {
     return;
   }
   state.tokens = state.tokens.map((token) => {
     const mark = markOf(token);
     return mark?.name === "pagebreak" && !mark.closing
-      ? ownBlock(state, PAGEBREAK_HTML, token)
+      ? ownBlock({ state, html: PAGEBREAK_HTML, source: token })
       : token;
   });
 };

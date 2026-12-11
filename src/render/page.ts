@@ -1,29 +1,47 @@
-import type { PageSettings, SideTocMode } from "../config.ts";
+import {
+  COLOR_SCHEMES,
+  COLOR_THEMES,
+  type PageSettings,
+  SIDE_TOC_MODES,
+} from "../config.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import type { MarkOptions } from "./mark-options.ts";
+
+/** `media` の指定の `width`・`max-height` を、ページの設定に入れる */
+const readMediaSettings = ({
+  media,
+  settings,
+}: {
+  media: unknown;
+  settings: PageSettings;
+}): void => {
+  if (!isRecord(media)) {
+    return;
+  }
+  const { width, "max-height": maxHeight } = media;
+  if (typeof width === "string") {
+    settings.mediaWidth = width;
+  }
+  if (typeof maxHeight === "string") {
+    settings.mediaMaxHeight = maxHeight;
+  }
+};
 
 /** page のマーカーの JSON のオブジェクト（マーカーの JSON Schema に通した後のもの）を記載した順に重ね、ページの設定にする。同じキーは後に記載した値を使用する */
 export const readPageSettings = (options: MarkOptions[]): PageSettings => {
   const settings: PageSettings = {};
-  for (const option of options) {
-    if (typeof option.scheme === "string") {
-      settings.scheme = option.scheme as NonNullable<PageSettings["scheme"]>;
+  for (const { scheme, theme, toc, media } of options) {
+    if (oneOf(COLOR_SCHEMES)(scheme)) {
+      settings.scheme = scheme;
     }
-    if (typeof option.theme === "string") {
-      settings.theme = option.theme as NonNullable<PageSettings["theme"]>;
+    if (oneOf(COLOR_THEMES)(theme)) {
+      settings.theme = theme;
     }
-    const toc = option.toc as { mode?: unknown } | undefined;
-    if (typeof toc?.mode === "string") {
-      settings.toc = toc.mode as SideTocMode;
+    const mode = isRecord(toc) ? toc.mode : undefined;
+    if (oneOf(SIDE_TOC_MODES)(mode)) {
+      settings.toc = mode;
     }
-    const media = option.media as
-      | { width?: unknown; "max-height"?: unknown }
-      | undefined;
-    if (typeof media?.width === "string") {
-      settings.mediaWidth = media.width;
-    }
-    if (typeof media?.["max-height"] === "string") {
-      settings.mediaMaxHeight = media["max-height"];
-    }
+    readMediaSettings({ media, settings });
   }
   return settings;
 };

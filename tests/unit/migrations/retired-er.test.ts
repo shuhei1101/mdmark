@@ -34,9 +34,11 @@ type MigrateRetiredEr = (options: {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateRetiredEr = async (): Promise<MigrateRetiredEr> => {
-  const module = (await import(
-    /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href
-  )) as { migrateRetiredEr: MigrateRetiredEr };
+  const module: { migrateRetiredEr: MigrateRetiredEr } = await import(
+    /* @vite-ignore */ pathToFileURL(
+      join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+    ).href
+  );
   return module.migrateRetiredEr;
 };
 
@@ -68,26 +70,33 @@ const INDEX = [
 ].join("\n");
 
 /** 移行の前の文書を持つ一時フォルダを作り、手順の関数に指定する引数を返却する */
-const createFolder = async (
-  options: { build?: string; directives?: string[] } = {},
-): Promise<{
+const createFolder = async ({
+  build,
+  directives,
+}: {
+  build?: string;
+  directives?: string[];
+} = {}): Promise<{
   config: unknown;
   configPath: string;
   configDir: string;
   directives: Set<string>;
 }> => {
   const configDir = await createTempDir();
-  await writeFiles(configDir, {
-    "mdmark.config.yaml": CONFIG,
-    "index.yaml": INDEX,
-    "docs/orders.md": options.build ?? RETIRED_ER_DOCUMENT,
-    "notes/extra.md": RETIRED_ER_DOCUMENT,
+  await writeFiles({
+    root: configDir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "index.yaml": INDEX,
+      "docs/orders.md": build ?? RETIRED_ER_DOCUMENT,
+      "notes/extra.md": RETIRED_ER_DOCUMENT,
+    },
   });
   return {
     config: parse(CONFIG),
     configPath: join(configDir, "mdmark.config.yaml"),
     configDir,
-    directives: new Set(options.directives ?? []),
+    directives: new Set(directives ?? []),
   };
 };
 
@@ -114,7 +123,7 @@ test("test_migrate_retired_er", async () => {
     ),
   );
   expect(result.report).toHaveLength(prefixes.length);
-  result.report.forEach((line, index) => {
+  result.report.forEach((...[line, index]) => {
     expect(line.startsWith(prefixes[index] ?? "")).toBe(true);
   });
 });
@@ -131,7 +140,10 @@ test("test_migrate_retired_er_when_extension", async () => {
     "",
   ].join("\n");
   const folder = await createFolder({ build: extension, directives: ["er"] });
-  await writeFiles(folder.configDir, { "notes/extra.md": extension });
+  await writeFiles({
+    root: folder.configDir,
+    files: { "notes/extra.md": extension },
+  });
   // 実行
   const result = await migrateRetiredEr({ ...folder, convert });
   // 検証
@@ -169,11 +181,11 @@ test("test_migrate_retired_er_when_bundled", async () => {
   // 準備
   const migrateRetiredEr = await loadMigrateRetiredEr();
   const convert = await loadConvert();
-  const bundled = (await import(
+  const bundled: { convertRetiredEr: Convert } = await import(
     /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf(SCRIPT), "retired-diagrams.js"),
+      join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
     ).href
-  )) as { convertRetiredEr: Convert };
+  );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();
   // 実行

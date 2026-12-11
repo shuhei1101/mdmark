@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 開いたときは既定の値 5 で、今の値と既定の値の 2 つの系列を描き、グラフの表示するノードは部品の枠の中で線を持たない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-paramcontrol--default");
+  const page = await holder.openStory({ id: "parts-paramcontrol--default" });
   // 検証
   await expect(
     page.locator(".mdmark-param-knob output").innerText(),
@@ -34,7 +34,7 @@ test("test_default", async () => {
 // 値を 8 に変えると、グラフの今の値の系列が追従する（Changed）
 test("test_changed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-paramcontrol--changed");
+  const page = await holder.openStory({ id: "parts-paramcontrol--changed" });
   // 検証
   await expect(
     page.locator(".mdmark-param-knob output").innerText(),
@@ -47,7 +47,7 @@ test("test_changed", async () => {
 // コピーした状態は、ボタンのそばにコピーしたことを出す（Copied）
 test("test_copied", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-paramcontrol--copied");
+  const page = await holder.openStory({ id: "parts-paramcontrol--copied" });
   // 検証
   await expect(page.locator('[role="status"]').innerText()).resolves.toContain(
     "クリップボードにコピーしました",
@@ -60,7 +60,7 @@ test("test_copied", async () => {
 // 写せなかった状態は、記載できなかったことと、選んで写せる JSON を出す（Failed）
 test("test_failed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-paramcontrol--failed");
+  const page = await holder.openStory({ id: "parts-paramcontrol--failed" });
   // 検証
   await expect(page.locator('[role="status"]').innerText()).resolves.toContain(
     "クリップボードへ書き込めませんでした",
@@ -75,7 +75,9 @@ test("test_failed", async () => {
 // 写すボタンの文言を替えると、アイコンの後ろの文字とスクリーンリーダー向けの名前が替えた文言になる（CustomCopyLabel）
 test("test_custom_copy_label", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-paramcontrol--custom-copy-label");
+  const page = await holder.openStory({
+    id: "parts-paramcontrol--custom-copy-label",
+  });
   // 検証
   await expect(
     page.locator("button.mdmark-param-copy").innerText(),

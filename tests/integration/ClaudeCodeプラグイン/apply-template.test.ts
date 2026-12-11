@@ -15,25 +15,31 @@ const BRAND_CSS = "h1 { color: #c00; }\n";
 const OTHER_CSS = "h1 { color: #00c; }\n";
 
 /** テンプレート `brand` を 1 つ登録した端末の設定と、`/work/mdmark.config.yaml` と `/work/docs` を持つ作業のフォルダ */
-async function createFixture(): Promise<{
+const createFixture = async (): Promise<{
   env: Record<string, string>;
   work: string;
-}> {
+}> => {
   const settingsDir = await createTempDir();
-  await writeFiles(settingsDir, {
-    "settings.yaml": "features: {}\n",
-    "templates/css/templates.yaml":
-      "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 見出しを社の色にする\n",
-    "templates/css/brand.css": BRAND_CSS,
+  await writeFiles({
+    root: settingsDir,
+    files: {
+      "settings.yaml": "features: {}\n",
+      "templates/css/templates.yaml":
+        "schema: 1\ntemplates:\n  - name: brand\n    file: brand.css\n    description: 見出しを社の色にする\n",
+      "templates/css/brand.css": BRAND_CSS,
+    },
   });
   const work = await createTempDir();
-  await writeFiles(work, {
-    "mdmark.config.yaml": "features: {}\n",
-    "docs/guide.md": "# ガイド\n",
-    "styles/.keep": "",
+  await writeFiles({
+    root: work,
+    files: {
+      "mdmark.config.yaml": "features: {}\n",
+      "docs/guide.md": "# ガイド\n",
+      "styles/.keep": "",
+    },
   });
   return { env: { MDMARK_CONFIG: join(settingsDir, "settings.yaml") }, work };
-}
+};
 
 // 最も近い設定ファイルのフォルダへコピーし、theme に記載する値を返却する（正常系）
 test("test_normal", async () => {
@@ -42,7 +48,11 @@ test("test_normal", async () => {
   const config = await readFile(join(work, "mdmark.config.yaml"), "utf8");
   const client = await connectHttp({ projectDir: join(work, "docs"), env });
   // 実行
-  const result = await callTool(client, "apply_template", { name: "brand" });
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: { name: "brand" },
+  });
   // 検証
   expect(result.isError).toBe(false);
   expect(JSON.parse(result.texts[0] ?? "")).toEqual({
@@ -58,12 +68,16 @@ test("test_normal", async () => {
 test("test_normal_when_overwriting", async () => {
   // 準備
   const { env, work } = await createFixture();
-  await writeFiles(work, { "brand.css": OTHER_CSS });
+  await writeFiles({ root: work, files: { "brand.css": OTHER_CSS } });
   const client = await connectHttp({ projectDir: join(work, "docs"), env });
   // 実行
-  const result = await callTool(client, "apply_template", {
-    name: "brand",
-    overwrite: true,
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: {
+      name: "brand",
+      overwrite: true,
+    },
   });
   // 検証
   expect(result.isError).toBe(false);
@@ -77,9 +91,13 @@ test("test_normal_when_dir_given", async () => {
   const { env, work } = await createFixture();
   const client = await connectHttp({ projectDir: join(work, "docs"), env });
   // 実行
-  const result = await callTool(client, "apply_template", {
-    name: "brand",
-    dir: "../styles",
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: {
+      name: "brand",
+      dir: "../styles",
+    },
   });
   // 検証
   expect(result.isError).toBe(false);
@@ -94,10 +112,14 @@ test("test_normal_when_dir_given", async () => {
 test("test_error_when_css_exists", async () => {
   // 準備
   const { env, work } = await createFixture();
-  await writeFiles(work, { "brand.css": OTHER_CSS });
+  await writeFiles({ root: work, files: { "brand.css": OTHER_CSS } });
   const client = await connectHttp({ projectDir: join(work, "docs"), env });
   // 実行
-  const result = await callTool(client, "apply_template", { name: "brand" });
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: { name: "brand" },
+  });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain(join(work, "brand.css"));
@@ -112,7 +134,11 @@ test("test_error_when_config_missing", async () => {
   const empty = await createTempDir();
   const client = await connectHttp({ projectDir: empty, env });
   // 実行
-  const result = await callTool(client, "apply_template", { name: "brand" });
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: { name: "brand" },
+  });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("dir");
@@ -126,7 +152,11 @@ test("test_error_when_template_missing", async () => {
   const { env, work } = await createFixture();
   const client = await connectHttp({ projectDir: join(work, "docs"), env });
   // 実行
-  const result = await callTool(client, "apply_template", { name: "missing" });
+  const result = await callTool({
+    client,
+    name: "apply_template",
+    args: { name: "missing" },
+  });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("missing");

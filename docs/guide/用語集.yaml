@@ -478,7 +478,7 @@ terms:
     href: ./コアコンセプト-索引と被参照.md
 - id: reference-table
   name: 参照の表
-  description: 文書ごとの被参照と、各文書の用語集の表の用語をまとめた表。`collectReferences` が返却し、`mount`・`render` の `opts.references` に指定する
+  description: 文書ごとの被参照と、各文書の用語集の表の用語をまとめた表。`collectReferences` が返却し、`mount`・`render` の `references` に指定する
   details:
   - title: 参照の表を作る
     href: ./API.mark.md#参照の表を作る
@@ -741,13 +741,13 @@ terms:
     href: ./API.mark.md#文書を描く
 - id: diff-source
   name: 取り出し元
-  description: 利用側が記載する `DiffSource`。リビジョンの一覧を返却する `revisions` と、リビジョンごとの本文を返却する `content` を持ち、`mount` の `opts.diffSource` に指定する。Git や YAML の読み込み方は利用側が持つ
+  description: 利用側が記載する `DiffSource`。リビジョンの一覧を返却する `revisions` と、リビジョンごとの本文を返却する `content` を持ち、`mount` の `diffSource` に指定する。Git や YAML の読み込み方は利用側が持つ
   details:
   - title: 差分を表示する
     href: ./導入-差分を表示する.md
 - id: diff-mode
   name: 差分の出し方
-  description: '`mount` の `opts.diffMode`。`button`（既定。「変更表示」を押してから差分の行を出す）・`open`（描いた時点で押した状態にして差分の行を出す）・`blocks`（描いた文書のブロックを色分けする）・`side-by-side`（「変更表示」を押してから、前と後を描いた本文を左右に並べる）から選ぶ。配布物の `diffModes` が、対応する値を持つ'
+  description: '`mount` の `diffMode`。`button`（既定。「変更表示」を押してから差分の行を出す）・`open`（描いた時点で押した状態にして差分の行を出す）・`blocks`（描いた文書のブロックを色分けする）・`side-by-side`（「変更表示」を押してから、前と後を描いた本文を左右に並べる）から選ぶ。配布物の `diffModes` が、対応する値を持つ'
   details:
   - title: 文書を描く
     href: ./API.mark.md#文書を描く
@@ -765,7 +765,7 @@ terms:
     href: ./導入-差分を表示する.md#比較元の-markdown-で色分けする
 - id: base-markdown
   name: 比較元の Markdown
-  description: '`mount` の `opts.baseMarkdown`（`update` の第 2 引数の `baseMarkdown`）に指定する、比べる前の Markdown。指定すると、取り出し元を使用せずに、本文の中で比較元から追加・変更したブロックと削除したブロックを差分のブロックの色で塗り分ける'
+  description: '`mount` と `update` の `baseMarkdown` に指定する、比べる前の Markdown。指定すると、取り出し元を使用せずに、本文の中で比較元から追加・変更したブロックと削除したブロックを差分のブロックの色で塗り分ける'
   details:
   - title: 差分を表示する
     href: ./導入-差分を表示する.md#比較元の-markdown-で色分けする
@@ -841,7 +841,7 @@ terms:
     href: ./記載する-ビューとコメントを使用する.mark.md
 - id: comment-store
   name: コメントの読み込みと保存の関数
-  description: 利用側が記載する `MdmarkCommentStore`。コメントを読み込む `load` と保存する `save` を持ち、`mount` の `opts.commentStore` と `mountComments` の `opts.store` に指定する。mdmark はコメントを保存しない
+  description: 利用側が記載する `MdmarkCommentStore`。コメントを読み込む `load` と保存する `save` を持ち、`mount` の `commentStore` と `mountComments` の `store` に指定する。mdmark はコメントを保存しない
   avoid:
   - コメントの読み書きの関数
   details:
@@ -1078,7 +1078,7 @@ terms:
     href: ./カスタマイズ-部品をカスタム要素で使用する.mark.md#コメントの一覧を描く
 - id: document-key
   name: 文書を見分けるキー
-  description: '`mount` の `opts.documentKey`。指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込み・行の詳細と表のツリーと見本の開閉・map の図の状態・図の表示する枠の高さ・動画の大きさを、ページとこのキーの組で同じタブの sessionStorage に保ち、同じ組の文書をもう一度描くとその状態で描く'
+  description: '`mount` の `documentKey`。指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込み・行の詳細と表のツリーと見本の開閉・map の図の状態・図の表示する枠の高さ・動画の大きさを、ページとこのキーの組で同じタブの sessionStorage に保ち、同じ組の文書をもう一度描くとその状態で描く'
   details:
   - title: 文書を見分けるキーを指定する
     href: ./導入-文書を描く.md#文書を見分けるキーを指定する
@@ -1087,7 +1087,7 @@ terms:
   description: '`<mdmark-comments>` の `selectionActions` で利用側が指定し、本文の文字を選んだときにコメントのボタンの右に並べるボタン。押すと選んだ文字とその前後をイベント `mdmark-selection-action` で通知する'
 - id: media-autoplay
   name: 再生の開始の指定
-  description: '`mount` の `opts.mediaAutoplay`。再生のボタンで再生のダイアログを開くたびに呼ぶ関数で、戻り値が `false` のときは動画・音声の再生を始めずに開く。指定しないときは開いたら再生を始める'
+  description: '`mount` の `mediaAutoplay`。再生のボタンで再生のダイアログを開くたびに呼ぶ関数で、戻り値が `false` のときは動画・音声の再生を始めずに開く。指定しないときは開いたら再生を始める'
   aliases:
   - mediaAutoplay
   - 再生を始めない指定

@@ -1,8 +1,10 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkViewHandle, MountHandle } from "../../../src/index.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
+import { unchecked } from "../../unchecked.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 /** タイトル・状態・担当の列名 */
 const COLUMNS = ["タイトル", "状態", "担当"];
@@ -22,18 +24,18 @@ let stylesheetLoaded: Promise<void> | undefined;
 let built: Promise<Built> | undefined;
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** 部品のモジュールを 404 にして配る、ビルドした配布物のファイルの URL にする */
-function blockedDistUrl(file: string): string {
+const blockedDistUrl = (file: string): string => {
   return `/fixtures/dist/blocked${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした CSS を 1 度だけ読み込む */
-function loadStylesheet(): Promise<void> {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+const loadStylesheet = (): Promise<void> => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -42,57 +44,66 @@ function loadStylesheet(): Promise<void> {
     document.head.append(link);
   });
   return stylesheetLoaded;
-}
+};
 
 /** ビルドした JS を 1 度だけ読み込み、CSS と合わせて使用できる状態にする */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** ビューを描き、後始末のために戻り値を記録する */
-async function mountViewTracked(
-  el: HTMLElement,
-  opts: Parameters<Built["mountView"]>[1],
-): Promise<MdmarkViewHandle> {
+const mountViewTracked = async ({
+  el,
+  opts,
+}: {
+  el: HTMLElement;
+  opts: Omit<Parameters<Built["mountView"]>[0], "el">;
+}): Promise<MdmarkViewHandle> => {
   const { mountView } = await loadBuilt();
-  const handle = await mountView(el, opts);
+  const handle = await mountView({ el, ...opts });
   handles.push(handle);
   return handle;
-}
+};
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(el: Element): string[] {
+const columnNames = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-name")].map(
     (name) => name.textContent ?? "",
   );
-}
+};
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
-function columnCounts(el: Element): string[] {
+const columnCounts = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-count")].map(
     (count) => count.textContent ?? "",
   );
-}
+};
 
 /** ボードの列の見出しのアイコンの形状を、並びの順に返却する */
-function columnIcons(el: Element): string[] {
+const columnIcons = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-head svg")].map(
     (icon) => icon.innerHTML,
   );
-}
+};
 
 /** 切り替えのボタンを返却する */
-function switchButton(el: Element, mode: "board" | "table"): HTMLButtonElement {
+const switchButton = ({
+  el,
+  mode,
+}: {
+  el: Element;
+  mode: "board" | "table";
+}): HTMLButtonElement => {
   const button = el.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -100,43 +111,43 @@ function switchButton(el: Element, mode: "board" | "table"): HTMLButtonElement {
     throw new Error(`切り替えのボタンが無い: ${mode}`);
   }
   return button;
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(el: Element): number {
+const visibleRows = (el: Element): number => {
   return [...el.querySelectorAll<HTMLElement>(".mdmark-view-table tbody tr")]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden).length;
-}
+};
 
 /** 絞り込みのボタンで担当の列のドロワーを開き、ラベルの文字に合う候補を選ぶ */
-function chooseOption(el: Element, text: string): void {
+const chooseOption = ({ el, text }: { el: Element; text: string }): void => {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...el.querySelectorAll("label")].find((candidate) =>
     candidate.textContent?.includes(text),
   );
   (label?.control as HTMLInputElement | null)?.click();
-}
+};
 
 /** `document` に付けた受け取りの数（付けた数から解除した数を減算した値）を、種類ごとに数える */
-function trackDocumentListeners(): { balance: (type: string) => number } {
+const trackDocumentListeners = (): { balance: (type: string) => number } => {
   const counts = new Map<string, number>();
   const add = document.addEventListener.bind(document);
   const remove = document.removeEventListener.bind(document);
   vi.spyOn(document, "addEventListener").mockImplementation(
-    (type: string, ...rest: unknown[]) => {
+    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) + 1);
-      (add as (...args: unknown[]) => void)(type, ...rest);
+      unchecked<(...args: unknown[]) => void>(add)(type, ...rest);
     },
   );
   vi.spyOn(document, "removeEventListener").mockImplementation(
-    (type: string, ...rest: unknown[]) => {
+    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) - 1);
-      (remove as (...args: unknown[]) => void)(type, ...rest);
+      unchecked<(...args: unknown[]) => void>(remove)(type, ...rest);
     },
   );
   return { balance: (type) => counts.get(type) ?? 0 };
-}
+};
 
 afterEach(() => {
   for (const handle of handles.splice(0)) {
@@ -153,10 +164,13 @@ test("test_normal", async () => {
   // 準備
   const el = createElement();
   // 実行
-  const handle = await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
+  const handle = await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+    },
   });
   // 検証
   expect(el.querySelectorAll(":scope > .mdmark > .mdmark-view")).toHaveLength(
@@ -167,7 +181,7 @@ test("test_normal", async () => {
   expect(el.textContent).toContain("<script>alert(1)</script>設計");
   expect(el.querySelector("script")).toBeNull();
   // 実行
-  const tableButton = switchButton(el, "table");
+  const tableButton = switchButton({ el, mode: "table" });
   tableButton.click();
   // 検証
   expect(visibleRows(el)).toBe(5);
@@ -193,31 +207,34 @@ test("test_normal", async () => {
 test("test_normal_when_filtered", async () => {
   // 準備
   const el = createElement();
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
-    default: "table",
-    filter: { 担当: "select" },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+      filter: { 担当: "select" },
+    },
   });
   // 検証
   const buttons = el.querySelectorAll("thead th button.mdmark-filter");
   expect(buttons).toHaveLength(1);
   expect(buttons[0]?.closest("th")?.cellIndex).toBe(2);
   // 実行
-  chooseOption(el, "佐藤");
+  chooseOption({ el, text: "佐藤" });
   // 検証
   expect(visibleRows(el)).toBe(2);
   expect(el.querySelector("button.mdmark-filter")?.className).toContain(
     "is-active",
   );
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ el, mode: "board" }).click();
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(5);
   expect(columnCounts(el)).toEqual(["2", "2", "1"]);
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ el, mode: "table" }).click();
   // 検証
   expect(visibleRows(el)).toBe(2);
 });
@@ -227,11 +244,14 @@ test("test_normal_when_icons_overridden", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: [...ITEMS, { タイトル: "受付の確認", 状態: "受付", 担当: "佐藤" }],
-    group: "状態",
-    icons: { 未着手: "inbox", 完了: "archive" },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: [...ITEMS, { タイトル: "受付の確認", 状態: "受付", 担当: "佐藤" }],
+      group: "状態",
+      icons: { 未着手: "inbox", 完了: "archive" },
+    },
   });
   // 検証
   expect(columnNames(el)).toEqual(["未着手", "進行中", "完了", "受付"]);
@@ -259,14 +279,14 @@ test("test_normal_when_called_from_extension", async () => {
     name: "tasks",
     directive: "tasks",
     load: async () => ({
-      draw: async (slot, value) => {
-        const definition = value.definition as {
+      draw: async ({ slot, value }) => {
+        const definition = unchecked<{
           columns: string[];
           items: Record<string, string>[];
           group: string;
           filter: Record<string, "select">;
-        };
-        await built.mountView(slot, definition);
+        }>(value.definition);
+        await built.mountView({ el: slot, ...definition });
       },
     }),
   });
@@ -288,15 +308,15 @@ test("test_normal_when_called_from_extension", async () => {
   ].join("\n");
   const listeners = trackDocumentListeners();
   // 実行
-  const handle: MountHandle = built.mount(el, { markdown });
+  const handle: MountHandle = built.mount({ el, markdown });
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-view")).not.toBeNull();
   });
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(3);
   // 実行
-  switchButton(el, "table").click();
-  chooseOption(el, "鈴木");
+  switchButton({ el, mode: "table" }).click();
+  chooseOption({ el, text: "鈴木" });
   // 検証
   expect(visibleRows(el)).toBe(1);
   // 実行
@@ -315,16 +335,16 @@ test("test_error_when_arguments_invalid", async () => {
   el.textContent = "前の中身";
   // 実行・検証
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: unchecked<never>("なし") }),
   ).toThrow(TypeError);
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: unchecked<never>("なし") }),
   ).toThrow("items");
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: ITEMS, group: "優先度" }),
+    mountView({ el, columns: COLUMNS, items: ITEMS, group: "優先度" }),
   ).toThrow(TypeError);
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: ITEMS, group: "優先度" }),
+    mountView({ el, columns: COLUMNS, items: ITEMS, group: "優先度" }),
   ).toThrow("group");
   expect(el.textContent).toBe("前の中身");
 });
@@ -339,7 +359,8 @@ test("test_error_when_module_unavailable", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   // 実行
-  const mounting = blocked.mountView(el, {
+  const mounting = blocked.mountView({
+    el,
     columns: COLUMNS,
     items: ITEMS,
     group: "状態",
@@ -359,12 +380,15 @@ test("test_error_when_module_unavailable", async () => {
 test("test_normal_when_sort_order_specified", async () => {
   // 準備
   const el = createElement();
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
-    default: "table",
-    sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+      sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+    },
   });
   const stateHead = el.querySelectorAll<HTMLElement>(
     ".mdmark-view-table thead th",
@@ -383,7 +407,7 @@ test("test_normal_when_sort_order_specified", async () => {
   ].map((cell) => cell.textContent?.trim() ?? "");
   expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ el, mode: "board" }).click();
   // 検証
   expect(columnNames(el)).toEqual(["未着手", "進行中", "完了"]);
 });

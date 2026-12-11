@@ -12,14 +12,14 @@ functions:
     summary: 決めたバージョンの jsDelivr の `dist/index.js` を拡張機能の保存先に保存して読み込み、`renderForMount` を返却する
     scope: public
     is_async: true
-    side_effects: 'バージョンが `v{X}.{Y}.{Z}` のときは `storageDir` の `dist/{バージョン}/index.js` に書き込む（無いときだけ）。それ以外（`develop`）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` を削除する'
+    side_effects: バージョンが `v{X}.{Y}.{Z}` のときは `storageDir` の `dist/{バージョン}/index.js` に書き込む（無いときだけ）。それ以外（`develop`）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` を削除する
     args:
       - name: options
         type: '{ version: string; storageDir: string; distBase: string; fetchText?: (url: string) => Promise<string> }'
         required: true
         description: バージョン・保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`）・配布物の配信元（`ExtensionDeps.distBase`）。`fetchText` は省くと `fetch` で取得する（テストで差し替える）。`vscode` を読み込まないため、単体テスト（`unit` プロジェクト）で実行できる
     returns:
-      type: 'Promise<{ kind: "ok"; renderForMount: (markdown: string, opts?: object) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> } | { kind: "unavailable"; reason: string } | { kind: "unsupported" }>'
+      type: 'Promise<{ kind: "ok"; renderForMount: (options: { markdown: string } & Record<string, unknown>) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> } | { kind: "unavailable"; reason: string } | { kind: "unsupported" }>'
       description: 書き出す文書を描く公開関数か、取得できない理由か、描いた HTML から起動できないバージョンであること
     process: |-
       1. バージョンが `v{X}.{Y}.{Z}` のときは、保存先の `dist/{バージョン}/index.js` が無ければ `distUrl`（`base` は `distBase`、`file` は `index.js`）の内容を取得して書き込み、あれば取得しない。それ以外（`develop`）は内容が更新されるため、呼ぶたびに取得し、`dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込んで同じフォルダのほかの `.js` を削除する（内容ごとにファイルを分け、`import()` が前に読み込んだモジュールを返さないようにする）。取得できないときは、保存したものへ戻らず `unavailable`（`reason` は誤りの文）を返却する

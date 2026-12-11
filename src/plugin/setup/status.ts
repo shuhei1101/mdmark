@@ -41,23 +41,33 @@ export type TerminalStatus = {
 
 /** tmux があるか（`tmux -V` が成功するか） */
 export const hasTmux = async (run: RunCommand): Promise<boolean> =>
-  (await run("tmux", ["-V"])).code === 0;
+  (await run({ command: "tmux", args: ["-V"] })).code === 0;
 
 /** そのセッション名の tmux のセッションがあるか */
-export const hasSession = async (options: {
+export const hasSession = async ({
+  run,
+  session,
+}: {
   run: RunCommand;
   session: string;
 }): Promise<boolean> =>
-  (await options.run("tmux", ["has-session", "-t", `=${options.session}`]))
-    .code === 0;
+  (
+    await run({
+      command: "tmux",
+      args: ["has-session", "-t", `=${session}`],
+    })
+  ).code === 0;
 
 /** 端末の設定のパス・既定のパス・あるか・バージョン・入れる版 */
-const settingsStatus = (options: {
+const settingsStatus = ({
+  paths,
+  settings,
+  targetVersion,
+}: {
   paths: ReturnType<typeof resolveSetupPaths>;
   settings: ReadYaml;
   targetVersion: string;
 }): TerminalStatus["settings"] => {
-  const { paths, settings, targetVersion } = options;
   const version = settings?.raw.version;
   return {
     path: paths.settingsPath,
@@ -69,10 +79,13 @@ const settingsStatus = (options: {
 };
 
 /** 起動の方法の設定から、使う方法を決める（`auto` は systemd が使えれば systemd、無ければ tmux） */
-const resolveLauncher = (
-  setting: TerminalStatus["launcher"]["setting"],
-  systemdAvailable: boolean,
-): TerminalStatus["launcher"]["resolved"] => {
+const resolveLauncher = ({
+  setting,
+  systemdAvailable,
+}: {
+  setting: TerminalStatus["launcher"]["setting"];
+  systemdAvailable: boolean;
+}): TerminalStatus["launcher"]["resolved"] => {
   if (setting !== "auto") {
     return setting;
   }
@@ -80,13 +93,17 @@ const resolveLauncher = (
 };
 
 /** 端末の設定のパスとバージョン・起動の方法・unit の名前と tmux のセッション名・待ち受けているか・ログの場所を返却する。何も書き換えない */
-export const readTerminalStatus = async (options: {
+export const readTerminalStatus = async ({
+  env,
+  run,
+  version,
+}: {
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   version: string;
   run: RunCommand;
 }): Promise<TerminalStatus> => {
-  const paths = resolveSetupPaths(options.env);
+  const paths = resolveSetupPaths(env);
   const settings = await readYamlFile({
     path: paths.settingsPath,
     readFile: (path) => readFile(path, "utf8"),
@@ -94,24 +111,23 @@ export const readTerminalStatus = async (options: {
   const session = readSessionName(settings?.raw);
   const unit = readUnitName(settings?.raw);
   const setting = readLauncherSetting(settings?.raw);
-  const available = await hasTmux(options.run);
-  const systemdAvailable = await hasSystemd(options.run);
+  const available = await hasTmux(run);
+  const systemdAvailable = await hasSystemd(run);
   const unitState = systemdAvailable
-    ? await readUnitState({ run: options.run, unit })
+    ? await readUnitState({ run, unit })
     : undefined;
   return {
     settings: settingsStatus({
       paths,
       settings,
-      targetVersion: options.version,
+      targetVersion: version,
     }),
     server: {
       port: paths.port,
       session,
-      session_exists:
-        available && (await hasSession({ run: options.run, session })),
+      session_exists: available && (await hasSession({ run, session })),
       unit,
-      unit_path: resolveUnitPath({ env: options.env, unit }),
+      unit_path: resolveUnitPath({ env, unit }),
       unit_active: unitState?.activeState === "active",
       unit_enabled: unitState?.enabled === true,
       listening: await isPortListening({
@@ -121,7 +137,10 @@ export const readTerminalStatus = async (options: {
     },
     tmux: { available },
     systemd: { available: systemdAvailable },
-    launcher: { setting, resolved: resolveLauncher(setting, systemdAvailable) },
+    launcher: {
+      setting,
+      resolved: resolveLauncher({ setting, systemdAvailable }),
+    },
     state: { dir: paths.stateDir, log: paths.logPath },
   };
 };

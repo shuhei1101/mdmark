@@ -40,7 +40,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -68,13 +68,21 @@ const place = <T extends HTMLElement>(element: T): T => {
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> を配置する */
 const createComments = async (): Promise<CommentsElement> => {
   await loadBuilt();
-  const element = document.createElement("mdmark-comments") as CommentsElement;
+  const element: CommentsElement = document.createElement("mdmark-comments");
   element.innerHTML = `<p>${TEXT}</p>`;
   return place(element);
 };
 
 /** 要素の中の最初の文字の範囲を選ぶ */
-const select = (paragraph: Element, start: number, end: number): void => {
+const select = ({
+  paragraph,
+  start,
+  end,
+}: {
+  paragraph: Element;
+  start: number;
+  end: number;
+}): void => {
   const node = paragraph.firstChild;
   if (!node) {
     throw new Error("選ぶ文字が無い");
@@ -98,7 +106,13 @@ const mark = (element: HTMLElement): HTMLElement | null =>
   element.querySelector<HTMLElement>("mark.mdmark-comment-mark");
 
 /** 値が無ければ、無いものの名前で例外を投げる */
-const must = <T>(value: T | null | undefined, what: string): T => {
+const must = <T>({
+  value,
+  what,
+}: {
+  value: T | null | undefined;
+  what: string;
+}): T => {
   if (value === null || value === undefined) {
     throw new Error(`${what}が無い`);
   }
@@ -106,27 +120,45 @@ const must = <T>(value: T | null | undefined, what: string): T => {
 };
 
 /** `root` の中の `selector` の要素を押す */
-const clickIn = (root: ParentNode, selector: string): void => {
-  must(root.querySelector<HTMLElement>(selector), selector).click();
+const clickIn = ({
+  root,
+  selector,
+}: {
+  root: ParentNode;
+  selector: string;
+}): void => {
+  must({
+    value: root.querySelector<HTMLElement>(selector),
+    what: selector,
+  }).click();
 };
 
 /** 開いている吹き出し */
 const bubble = (): HTMLElement =>
-  must(
-    document.querySelector<HTMLElement>(".mdmark-comment-bubble"),
-    "吹き出し",
-  );
+  must({
+    value: document.querySelector<HTMLElement>(".mdmark-comment-bubble"),
+    what: "吹き出し",
+  });
 
 /** 吹き出しの本文の文字 */
 const bubbleBody = (): string =>
   bubble().querySelector(".mdmark-comment-body")?.textContent ?? "";
 
 /** `root` の中の本文の欄に記載して、保存のボタンを押す */
-const writeAndSave = (root: ParentNode, body: string): void => {
-  const field = must(root.querySelector("textarea"), "本文の欄");
+const writeAndSave = ({
+  root,
+  body,
+}: {
+  root: ParentNode;
+  body: string;
+}): void => {
+  const field = must({
+    value: root.querySelector("textarea"),
+    what: "本文の欄",
+  });
   field.value = body;
   field.dispatchEvent(new Event("input", { bubbles: true }));
-  clickIn(root, ".is-primary");
+  clickIn({ root, selector: ".is-primary" });
 };
 
 // 選んだ文字にコメントを記載して保存すると保存のイベントを送信し、アプリが指定し直したコメントでマーカーを付ける（正常系）
@@ -146,19 +178,25 @@ test("test_normal", async () => {
   outside.textContent = "要素の外の文";
   place(outside);
   // 実行: 要素の外の文字を選ぶ
-  select(outside, 0, 3);
+  select({ paragraph: outside, start: 0, end: 3 });
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: ボタンは出ない
   expect(visibleButton()).toBeUndefined();
   // 実行: 要素の中の文字を選び、コメントを記載して保存する
-  const paragraph = must(element.querySelector(":scope > p"), "段落");
-  select(paragraph, 0, 5);
+  const paragraph = must({
+    value: element.querySelector(":scope > p"),
+    what: "段落",
+  });
+  select({ paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
-  must(visibleButton(), "コメントのボタン").click();
-  writeAndSave(
-    must(document.querySelector(".mdmark-comment-form"), "入力欄"),
-    "手順の数を <b>3</b> にする",
-  );
+  must({ value: visibleButton(), what: "コメントのボタン" }).click();
+  writeAndSave({
+    root: must({
+      value: document.querySelector(".mdmark-comment-form"),
+      what: "入力欄",
+    }),
+    body: "手順の数を <b>3</b> にする",
+  });
   // 検証: 保存のイベントが 1 回届き、指定し直したコメントでマーカーが付く
   expect(drafts).toEqual([
     {
@@ -169,7 +207,7 @@ test("test_normal", async () => {
     },
   ]);
   await vi.waitFor(() => expect(mark(element)?.textContent).toBe("導入の手順"));
-  must(mark(element), "マーカー").click();
+  must({ value: mark(element), what: "マーカー" }).click();
   expect(bubbleBody()).toBe("手順の数を <b>3</b> にする");
   expect(bubble().querySelector("b")).toBeNull();
   // editable・removable を省くと「編集」「削除」を出さない
@@ -212,20 +250,20 @@ test("test_normal_when_edited_and_removed", async () => {
   element.comments = comments;
   await vi.waitFor(() => expect(mark(element)).not.toBeNull());
   // 実行: 吹き出しを開き、本文を編集して確定する
-  must(mark(element), "マーカー").click();
+  must({ value: mark(element), what: "マーカー" }).click();
   expect(bubble().querySelector('[data-action="remove"]')).not.toBeNull();
-  clickIn(bubble(), '[data-action="edit"]');
-  writeAndSave(bubble(), "手順の数を 4 にする");
+  clickIn({ root: bubble(), selector: '[data-action="edit"]' });
+  writeAndSave({ root: bubble(), body: "手順の数を 4 にする" });
   // 検証
   expect(edits).toEqual([{ id: "c-1", body: "手順の数を 4 にする" }]);
   // 指定し直したコメントでマーカーを付け直すまで待つ
   await vi.waitFor(() => {
-    must(mark(element), "マーカー").click();
+    must({ value: mark(element), what: "マーカー" }).click();
     expect(bubbleBody()).toBe("手順の数を 4 にする");
   });
   // 実行: 削除を押して確定する
-  clickIn(bubble(), '[data-action="remove"]');
-  clickIn(bubble(), '[data-action="confirm-remove"]');
+  clickIn({ root: bubble(), selector: '[data-action="remove"]' });
+  clickIn({ root: bubble(), selector: '[data-action="confirm-remove"]' });
   // 検証
   expect(removes).toEqual([{ id: "c-1" }]);
   await vi.waitFor(() => expect(mark(element)).toBeNull());
@@ -264,7 +302,7 @@ test("test_error_when_data_invalid", async () => {
     expect(element.querySelector(":scope > p")?.textContent).toBe(TEXT);
     const paragraph = element.querySelector(":scope > p");
     if (paragraph) {
-      select(paragraph, 0, 5);
+      select({ paragraph, start: 0, end: 5 });
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(visibleButton()).toBeUndefined();
@@ -296,11 +334,13 @@ test("test_normal_when_quote_sent", async () => {
   outside.textContent = "要素の外の文";
   place(outside);
   const paragraphOf = (element: HTMLElement) =>
-    must(element.querySelector(":scope > p"), "段落");
+    must({ value: element.querySelector(":scope > p"), what: "段落" });
   // 実行: 1 つ目の要素で 導入の手順 を選び、ボタンをダブルクリックする
-  select(paragraphOf(external), 0, 5);
+  select({ paragraph: paragraphOf(external), start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
-  await userEvent.dblClick(must(visibleButton(), "コメントのボタン"));
+  await userEvent.dblClick(
+    must({ value: visibleButton(), what: "コメントのボタン" }),
+  );
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: 選んだ箇所が 1 回だけ届き、入力欄は開かない
   expect(externalEvents.quotes).toEqual([
@@ -315,7 +355,7 @@ test("test_normal_when_quote_sent", async () => {
   external.comments = [
     {
       id: "c-1",
-      ...must(externalEvents.quotes[0], "箇所"),
+      ...must({ value: externalEvents.quotes[0], what: "箇所" }),
       body: "アプリの入力欄の本文",
     },
   ];
@@ -323,14 +363,14 @@ test("test_normal_when_quote_sent", async () => {
   await vi.waitFor(() =>
     expect(mark(external)?.textContent).toBe("導入の手順"),
   );
-  must(mark(external), "マーカー").click();
+  must({ value: mark(external), what: "マーカー" }).click();
   expect(bubbleBody()).toBe("アプリの入力欄の本文");
   // 実行: 2 つ目の要素で 導入の手順 を選び、ボタンを押す
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
-  select(paragraphOf(internal), 0, 5);
+  select({ paragraph: paragraphOf(internal), start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
-  must(visibleButton(), "コメントのボタン").click();
+  must({ value: visibleButton(), what: "コメントのボタン" }).click();
   // 検証: 入力欄が開き、2 つ目の要素から選んだ箇所は届かない
   await vi.waitFor(() =>
     expect(document.querySelector(".mdmark-comment-form")).not.toBeNull(),
@@ -339,7 +379,7 @@ test("test_normal_when_quote_sent", async () => {
   expect(externalEvents.quotes).toHaveLength(1);
   // 実行: 要素の外の文字を選ぶ
   document.querySelector(".mdmark-comment-form")?.remove();
-  select(outside, 0, 3);
+  select({ paragraph: outside, start: 0, end: 3 });
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: ボタンは出ない
   expect(visibleButton()).toBeUndefined();
@@ -368,9 +408,7 @@ test("test_normal_when_match_ignored", async () => {
     { id: "c-3", quote: "「」", prefix: "", suffix: "", body: "" },
   ];
   const [ignored, plain] = ["「」", undefined].map((matchIgnore) => {
-    const element = document.createElement(
-      "mdmark-comments",
-    ) as CommentsElement;
+    const element: CommentsElement = document.createElement("mdmark-comments");
     element.innerHTML = html;
     place(element);
     if (matchIgnore !== undefined) {
@@ -379,8 +417,8 @@ test("test_normal_when_match_ignored", async () => {
     element.comments = comments;
     return element;
   });
-  const first = must(ignored, "1 つ目の要素");
-  const second = must(plain, "2 つ目の要素");
+  const first = must({ value: ignored, what: "1 つ目の要素" });
+  const second = must({ value: plain, what: "2 つ目の要素" });
   // 実行・検証
   await vi.waitFor(() =>
     expect(first.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2),
@@ -392,10 +430,10 @@ test("test_normal_when_match_ignored", async () => {
   );
   expect(marks).toEqual(["手順", "整える"]);
   expect(secondP?.querySelectorAll("mark")).toHaveLength(2);
-  const firstOrphans = must(
-    first.querySelector(".mdmark-comment-orphans"),
-    "1 つ目の要素の見つからないコメントの一覧",
-  );
+  const firstOrphans = must({
+    value: first.querySelector(".mdmark-comment-orphans"),
+    what: "1 つ目の要素の見つからないコメントの一覧",
+  });
   expect(firstOrphans.textContent).toContain("箇所が見つからないコメント");
   expect(firstOrphans.textContent).toContain("「」");
   await vi.waitFor(() =>
@@ -464,7 +502,7 @@ const recordActions = (element: HTMLElement): MdmarkSelectionActionDetail[] => {
 
 /** 要素の直下の段落 */
 const paragraphOf = (element: HTMLElement): Element =>
-  must(element.querySelector(":scope > p"), "段落");
+  must({ value: element.querySelector(":scope > p"), what: "段落" });
 
 /** 選びを解除する */
 const clearSelection = (): void => {
@@ -492,13 +530,13 @@ test("test_normal_when_selection_action_pressed", async () => {
   withoutActions.comments = [];
   // 実行: 1 つ目の要素で 導入の手順 を選ぶ（操作を付け終えるまで選び直す）
   await vi.waitFor(() => {
-    select(paragraphOf(withActions), 0, 5);
+    select({ paragraph: paragraphOf(withActions), start: 0, end: 5 });
     expect(visibleActions()).toHaveLength(1);
   });
   // 検証: コメントのボタンの右に 4px 空けて AI に質問 のボタンが並ぶ
-  const add = must(visibleButton(), "コメントのボタン");
+  const add = must({ value: visibleButton(), what: "コメントのボタン" });
   const [ask] = visibleActions();
-  const action = must(ask, "選んだ箇所のボタン");
+  const action = must({ value: ask, what: "選んだ箇所のボタン" });
   expect(
     Math.round(
       action.getBoundingClientRect().left - add.getBoundingClientRect().right,
@@ -527,7 +565,7 @@ test("test_normal_when_selection_action_pressed", async () => {
   expect(quotes).toEqual([]);
   // 実行: 2 つ目の要素で 導入の手順 を選ぶ
   clearSelection();
-  select(paragraphOf(withoutActions), 0, 5);
+  select({ paragraph: paragraphOf(withoutActions), start: 0, end: 5 });
   // 検証: コメントのボタンだけが出る
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   expect(visibleActions()).toEqual([]);
@@ -544,7 +582,7 @@ test("test_normal_when_selection_actions_wrapped", async () => {
   await page.viewport(390, 844);
   try {
     const element = await createComments();
-    const actions = BUNDLED_ICONS.map((icon, index) => ({
+    const actions = BUNDLED_ICONS.map((...[icon, index]) => ({
       id: `action-${index}`,
       label: `操作 ${index}`,
       icon,
@@ -553,11 +591,15 @@ test("test_normal_when_selection_actions_wrapped", async () => {
     element.comments = [];
     // 実行: 本文の右端の近くの文字を選ぶ（操作を付け終えるまで選び直す）
     await vi.waitFor(() => {
-      select(paragraphOf(element), TEXT.length - 3, TEXT.length);
+      select({
+        paragraph: paragraphOf(element),
+        start: TEXT.length - 3,
+        end: TEXT.length,
+      });
       expect(visibleActions()).toHaveLength(18);
     });
     // 検証
-    const add = must(visibleButton(), "コメントのボタン");
+    const add = must({ value: visibleButton(), what: "コメントのボタン" });
     const buttons = visibleActions();
     for (const button of buttons) {
       const rect = button.getBoundingClientRect();
@@ -568,7 +610,7 @@ test("test_normal_when_selection_actions_wrapped", async () => {
       document.documentElement.scrollWidth >
         document.documentElement.clientWidth,
     ).toBe(false);
-    const first = must(buttons[0], "先頭の選んだ箇所のボタン");
+    const first = must({ value: buttons[0], what: "先頭の選んだ箇所のボタン" });
     expect(first.getBoundingClientRect().top).toBeGreaterThan(
       add.getBoundingClientRect().bottom,
     );
@@ -615,18 +657,21 @@ test("test_error_when_selection_actions_invalid", async () => {
         element.firstElementChild?.classList.contains("mdmark-notice"),
       ).toBe(true),
     );
-    const notice = must(element.firstElementChild, "通知ブロック");
+    const notice = must({
+      value: element.firstElementChild,
+      what: "通知ブロック",
+    });
     expect(notice.querySelector(".mdmark-notice-title")?.textContent).toBe(
       "選んだ箇所のボタンを表示できません",
     );
     expect(notice.querySelector("p code")?.textContent).toBe(name);
   }
   // 実行: 1 つ目の要素で選ぶ
-  select(paragraphOf(notArray), 0, 5);
+  select({ paragraph: paragraphOf(notArray), start: 0, end: 5 });
   // 検証: コメントのボタンだけが出て、押すと入力欄が開く
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   expect(visibleActions()).toEqual([]);
-  must(visibleButton(), "コメントのボタン").click();
+  must({ value: visibleButton(), what: "コメントのボタン" }).click();
   await vi.waitFor(() =>
     expect(document.querySelector(".mdmark-comment-form")).not.toBeNull(),
   );
@@ -636,7 +681,7 @@ test("test_error_when_selection_actions_invalid", async () => {
     expect(document.querySelector(".mdmark-comment-form")).toBeNull(),
   );
   clearSelection();
-  select(paragraphOf(partlyWrong), 0, 5);
+  select({ paragraph: paragraphOf(partlyWrong), start: 0, end: 5 });
   // 検証: 正しい指定の AI に質問 のボタンだけが並ぶ
   await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
   expect(visibleActions()[0]?.getAttribute("aria-label")).toBe("AI に質問");

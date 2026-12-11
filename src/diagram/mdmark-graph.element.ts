@@ -4,7 +4,9 @@ import { renderNotice } from "../shared/notice.part.ts";
 import { zoomControlOf } from "../shared/zoom.interact.ts";
 import {
   type DiagramDirective,
+  isParamDefinition,
   type MdmarkChartDefinition,
+  type MdmarkDefinition,
   type MdmarkParamDefinition,
   readDefinition,
 } from "./definition.ts";
@@ -25,14 +27,27 @@ export const GRAPH_ELEMENT_NAME = "mdmark-graph";
 /** 操作できる部品のカスタム要素の名前 */
 export const PARAM_GRAPH_ELEMENT_NAME = "mdmark-param-graph";
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function emptyBase() {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 部品の定義を `directive` のマーカーの範囲の Markdown にする */
-const directiveMarkdown = (directive: DiagramDirective, json: string): string =>
+const directiveMarkdown = ({
+  directive,
+  json,
+}: {
+  directive: DiagramDirective;
+  json: string;
+}): string =>
   [
     `<!-- ${directive} -->`,
     "",
@@ -52,6 +67,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
 
   /** 描く図の部品のマーカーの名前 */
   protected abstract readonly directive: DiagramDirective;
+  /** 読み込めた定義がこの要素の種類の定義か */
+  protected abstract isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkDefinition & Definition;
 
   /** 部品の定義 */
   get definition(): Definition | undefined {
@@ -66,9 +85,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
   /** 登録する前に代入されていた定義を取り出してアクセサーへ設定し、描画を予約する */
   connectedCallback(): void {
     if (Object.hasOwn(this, "definition")) {
-      const value: unknown = (this as Record<string, unknown>).definition;
-      delete (this as Record<string, unknown>).definition;
-      (this as Record<string, unknown>).definition = value;
+      const value: unknown = Reflect.get(this, "definition");
+      Reflect.deleteProperty(this, "definition");
+      Reflect.set(this, "definition", value);
     }
     this.scheduleRender();
   }
@@ -95,7 +114,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
       return;
     }
     const json = JSON.stringify(this.#definition) ?? "";
-    const result = readDefinition(this.directive, [json]);
+    const result = readDefinition({
+      directive: this.directive,
+      blocks: [json],
+    });
     if (!result.ok) {
       this.#detach?.();
       this.#detach = undefined;
@@ -110,11 +132,14 @@ abstract class DiagramElement<Definition> extends BaseElement {
       );
       return;
     }
-    this.#draw(json, result.definition as Definition);
+    const { definition } = result;
+    if (definition !== undefined && this.isOwnDefinition(definition)) {
+      this.#draw({ json, definition });
+    }
   }
 
   /** 図の枠と図の部品を描いて操作を付け、前の図の枠の高さと拡大の倍率を戻す */
-  #draw(json: string, definition: Definition): void {
+  #draw({ json, definition }: { json: string; definition: Definition }): void {
     const previous = this.querySelector<HTMLElement>(
       ".mdmark-diagram-viewport",
     );
@@ -122,7 +147,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
     const ratio = previous ? zoomControlOf(previous)?.ratio() : undefined;
     this.#detach?.();
     const root = this.#container(
-      render(directiveMarkdown(this.directive, json)),
+      render({
+        markdown: directiveMarkdown({ directive: this.directive, json }),
+      }),
     );
     this.replaceChildren(root);
     const detachers = [
@@ -130,7 +157,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
         root,
         placement: resolveConfig({}).tooltips.diagramPlacement,
       }),
-      this.attachPart(root, definition),
+      this.attachPart({ root, definition }),
     ];
     const viewport = root.querySelector<HTMLElement>(
       ".mdmark-diagram-viewport",
@@ -149,10 +176,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
   }
 
   /** 図の部品に固有の操作を付け、解除する関数を返却する */
-  protected attachPart(
-    _root: HTMLElement,
-    _definition: Definition,
-  ): () => void {
+  protected attachPart(_args: {
+    root: HTMLElement;
+    definition: Definition;
+  }): () => void {
     return () => {};
   }
 
@@ -168,25 +195,42 @@ abstract class DiagramElement<Definition> extends BaseElement {
 /** グラフの定義を代入すると、`chart` のマーカーの範囲と同じ図の枠とグラフか通知ブロックを描くカスタム要素 */
 export class MdmarkGraphElement extends DiagramElement<MdmarkChartDefinition> {
   protected readonly directive = "chart";
+  protected isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkChartDefinition {
+    return !isParamDefinition(definition);
+  }
 }
 
 /** 操作できる部品の定義を代入すると、`param` のマーカーの範囲と同じスライダーとグラフを描き、値の変更を `mdmark-param-change` で送信するカスタム要素 */
 export class MdmarkParamGraphElement extends DiagramElement<MdmarkParamDefinition> {
   protected readonly directive = "param";
+  protected isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkParamDefinition {
+    return isParamDefinition(definition);
+  }
 
-  protected override attachPart(
-    root: HTMLElement,
-    definition: MdmarkParamDefinition,
-  ): () => void {
-    return attachParams(root, [definition], {
-      onChange: (key, value) => {
-        this.dispatchEvent(
-          new CustomEvent<MdmarkParamChangeDetail>("mdmark-param-change", {
-            detail: { key, value },
-            bubbles: true,
-            composed: true,
-          }),
-        );
+  protected override attachPart({
+    root,
+    definition,
+  }: {
+    root: HTMLElement;
+    definition: MdmarkParamDefinition;
+  }): () => void {
+    return attachParams({
+      root,
+      definitions: [definition],
+      options: {
+        onChange: ({ key, value }) => {
+          this.dispatchEvent(
+            new CustomEvent<MdmarkParamChangeDetail>("mdmark-param-change", {
+              detail: { key, value },
+              bubbles: true,
+              composed: true,
+            }),
+          );
+        },
       },
     });
   }

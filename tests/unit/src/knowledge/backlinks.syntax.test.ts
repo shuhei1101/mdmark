@@ -11,19 +11,19 @@ test("test_backlinks_rule", () => {
     glossary: [],
   };
   // 実行
-  const { html } = renderDoc(
-    "# 見出し\n\n本文\n",
-    {},
-    { index: ARCH_INDEX, docId: "arch", references },
-  );
+  const { html } = renderDoc({
+    markdown: "# 見出し\n\n本文\n",
+    features: {},
+    indexOptions: { index: ARCH_INDEX, docId: "arch", references },
+  });
   // 検証
-  const nav = outerHtml(html, "mdmark-backlinks");
+  const nav = outerHtml({ html, needle: "mdmark-backlinks" });
   expect(nav).toContain("関連文書");
-  expect(matches(nav, /<a href="[^"]*"/g)).toEqual([
+  expect(matches({ text: nav, pattern: /<a href="[^"]*"/g })).toEqual([
     '<a href="../api.md"',
     '<a href="../使い方/guide.md"',
   ]);
-  expect(matches(nav, />(?:API|使用方法)<\/a>/g)).toEqual([
+  expect(matches({ text: nav, pattern: />(?:API|使用方法)<\/a>/g })).toEqual([
     ">API</a>",
     ">使用方法</a>",
   ]);
@@ -37,16 +37,16 @@ test("test_backlinks_rule_when_empty", () => {
   const referenced = { backlinks: { arch: ["api"] }, glossary: [] };
   const markdown = "# 見出し\n\n本文\n";
   // 実行
-  const withNone = renderDoc(
+  const withNone = renderDoc({
     markdown,
-    {},
-    { index: ARCH_INDEX, docId: "arch", references: empty },
-  );
-  const withOne = renderDoc(
+    features: {},
+    indexOptions: { index: ARCH_INDEX, docId: "arch", references: empty },
+  });
+  const withOne = renderDoc({
     markdown,
-    {},
-    { index: ARCH_INDEX, docId: "arch", references: referenced },
-  );
+    features: {},
+    indexOptions: { index: ARCH_INDEX, docId: "arch", references: referenced },
+  });
   // 検証
   // 被参照が 1 つあれば一覧を追加する同じ入力で、0 件だと追加しない
   expect(withOne.html).toContain("mdmark-backlinks");
@@ -66,14 +66,14 @@ test("test_backlinks_rule_without_references", () => {
     guide.related = ["arch"];
   }
   // 実行
-  const { html } = renderDoc(
-    "# 見出し\n\n本文\n",
-    {},
-    { index, docId: "arch" },
-  );
+  const { html } = renderDoc({
+    markdown: "# 見出し\n\n本文\n",
+    features: {},
+    indexOptions: { index, docId: "arch" },
+  });
   // 検証
-  const nav = outerHtml(html, "mdmark-backlinks");
-  expect(matches(nav, />(?:API|使用方法)<\/a>/g)).toEqual([
+  const nav = outerHtml({ html, needle: "mdmark-backlinks" });
+  expect(matches({ text: nav, pattern: />(?:API|使用方法)<\/a>/g })).toEqual([
     ">API</a>",
     ">使用方法</a>",
   ]);

@@ -4,7 +4,10 @@ import { renderCollapsible } from "../shared/collapsible.part.ts";
 const FRONTMATTER_TITLE = "フロントマター";
 
 /** 見出し `フロントマター` の閉じた折りたたみに、中身の HTML を入れて返却する。`body` は `SLOT_MARKER` を指定できる */
-export const renderFrontmatter = (options: {
+export const renderFrontmatter = ({
+  open,
+  body,
+}: {
   /** 中身の HTML */
   body: string;
   /** 開いた状態から始めるか */
@@ -12,7 +15,7 @@ export const renderFrontmatter = (options: {
 }): string =>
   renderCollapsible({
     title: FRONTMATTER_TITLE,
-    open: options.open ?? false,
-    body: options.body,
+    open: open ?? false,
+    body,
     className: "mdmark-frontmatter",
   });

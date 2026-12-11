@@ -18,14 +18,17 @@ afterEach(() => {
 });
 
 /** map の範囲を描いた文書に attachMap を付ける */
-async function attach(markdown: string) {
+const attach = async (markdown: string) => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
-  const root = createRootFromHtml(renderDoc(markdown).html);
-  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }));
+  const root = createRootFromHtml(renderDoc({ markdown }).html);
+  const detach = attachMap({
+    root,
+    config: resolveConfig({ config: { map: CONFIG } }),
+  });
   detachers.push(detach);
   return { root, detach };
-}
+};
 
 // 構成図とシーケンス図（正常系）
 test("test_attach_map", async () => {
@@ -94,9 +97,9 @@ test("test_attach_map_when_annotation_undefined", async () => {
   // 実行
   const { root } = await attach(markdown);
   const off = createRootFromHtml(
-    renderDoc(markdown, { annotations: false }).html,
+    renderDoc({ markdown, features: { annotations: false } }).html,
   );
-  detachers.push(attachMap(off, config));
+  detachers.push(attachMap({ root: off, config }));
   // 検証
   const warnings = root.querySelectorAll(".mdmark-syntax-warning");
   expect(warnings).toHaveLength(1);
@@ -181,12 +184,15 @@ test("test_attach_map_when_plain_styled", async () => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(
-      '```mermaid\n%%{init: {"theme": "forest"}}%%\nflowchart LR\n  A --> B\n  style A fill:#f9f\n```\n\n```mermaid\nflowchart LR\n  C[受付]:::warn --> D\n  C -> ->\n```\n',
-    ).html,
+    renderDoc({
+      markdown:
+        '```mermaid\n%%{init: {"theme": "forest"}}%%\nflowchart LR\n  A --> B\n  style A fill:#f9f\n```\n\n```mermaid\nflowchart LR\n  C[受付]:::warn --> D\n  C -> ->\n```\n',
+    }).html,
   );
   // 実行
-  detachers.push(attachMap(root, resolveConfig({ config: { map: CONFIG } })));
+  detachers.push(
+    attachMap({ root, config: resolveConfig({ config: { map: CONFIG } }) }),
+  );
   // 検証
   expect(root.querySelectorAll("[data-mdmark-mermaid]")).toHaveLength(0);
   const ranges = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
@@ -268,20 +274,24 @@ test("test_attach_map_when_id_link", async () => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(
-      mapRange({
+    renderDoc({
+      markdown: mapRange({
         mermaid:
           'flowchart LR\n  A --> B\n  click A "id:SC-1"\n  click B "id:unknown"\n',
       }),
-    ).html,
+    }).html,
   );
   // 実行
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      resolveIdLink: (href) =>
-        href.startsWith("id:SC-")
-          ? `https://docs.example.com/${href.slice("id:".length)}`
-          : undefined,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        resolveIdLink: (href) =>
+          href.startsWith("id:SC-")
+            ? `https://docs.example.com/${href.slice("id:".length)}`
+            : undefined,
+      },
     }),
   );
   // 検証
@@ -303,20 +313,24 @@ test("test_attach_map_when_class_id_link", async () => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(
-      mapRange({
+    renderDoc({
+      markdown: mapRange({
         mermaid:
           'classDiagram\n  class A\n  class B\n  click A href "id:SC-1"\n  click B href "id:unknown"\n',
       }),
-    ).html,
+    }).html,
   );
   // 実行
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      resolveIdLink: (href) =>
-        href.startsWith("id:SC-")
-          ? `https://docs.example.com/${href.slice("id:".length)}`
-          : undefined,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        resolveIdLink: (href) =>
+          href.startsWith("id:SC-")
+            ? `https://docs.example.com/${href.slice("id:".length)}`
+            : undefined,
+      },
     }),
   );
   // 検証
@@ -365,12 +379,18 @@ test("test_attach_map_when_node_clicked", async () => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: "flowchart LR\n  api --> db\n" })).html,
+    renderDoc({
+      markdown: mapRange({ mermaid: "flowchart LR\n  api --> db\n" }),
+    }).html,
   );
   const onNodeClick = vi.fn();
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      onNodeClick,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        onNodeClick,
+      },
     }),
   );
   /** 要素の中央をポインターで押す */
@@ -405,33 +425,36 @@ const DIFF_BEFORE =
   "flowchart LR\n  screen[画面] --> api[API]\n  api --> db[(DB)]\n";
 
 /** 指定と hooks を付けて map の範囲を描く */
-async function attachWithHooks(
-  markdown: string,
-  hooks: Record<string, unknown>,
-) {
+const attachWithHooks = async ({
+  markdown,
+  hooks,
+}: {
+  markdown: string;
+  hooks: Record<string, unknown>;
+}) => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
-  const root = createRootFromHtml(renderDoc(markdown).html);
+  const root = createRootFromHtml(renderDoc({ markdown }).html);
   detachers.push(
-    attachMap(
+    attachMap({
       root,
-      resolveConfig({ config: { map: CONFIG } }),
-      hooks as Parameters<typeof attachMap>[2],
-    ),
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: hooks satisfies Parameters<typeof attachMap>[0]["hooks"],
+    }),
   );
   return root;
-}
+};
 
 // 差分を計画した変更の外観と凡例で描き、補足の changes を優先する（正常系）
 test("test_attach_map_when_before_given", async () => {
   // 準備・実行
-  const root = await attachWithHooks(
-    mapRange({
+  const root = await attachWithHooks({
+    markdown: mapRange({
       mermaid: DIFF_SOURCE,
       data: '{"version": 1, "changes": {"cache": {"type": "changed"}}}',
     }),
-    { before: DIFF_BEFORE },
-  );
+    hooks: { before: DIFF_BEFORE },
+  });
   // 検証
   expect(
     root.querySelector('[data-node="db"]')?.getAttribute("data-change"),
@@ -452,8 +475,11 @@ test("test_attach_map_when_before_given", async () => {
 // 差分を出せないときは図の枠の上に記載の警告を出し、今の図を描く（異常系）
 test("test_attach_map_when_before_unavailable", async () => {
   // 準備・実行
-  const root = await attachWithHooks(mapRange({ mermaid: DIFF_SOURCE }), {
-    before: "sequenceDiagram\n  A->>B: 呼ぶ\n",
+  const root = await attachWithHooks({
+    markdown: mapRange({ mermaid: DIFF_SOURCE }),
+    hooks: {
+      before: "sequenceDiagram\n  A->>B: 呼ぶ\n",
+    },
   });
   // 検証
   const figure = root.querySelector(
@@ -476,9 +502,12 @@ test("test_attach_map_when_before_unavailable", async () => {
 // raw と wheelZoom を図の枠に指定する（正常系）
 test("test_attach_map_when_raw_and_wheel", async () => {
   // 準備・実行
-  const root = await attachWithHooks(mapRange({ mermaid: DIFF_SOURCE }), {
-    raw: true,
-    wheelZoom: true,
+  const root = await attachWithHooks({
+    markdown: mapRange({ mermaid: DIFF_SOURCE }),
+    hooks: {
+      raw: true,
+      wheelZoom: true,
+    },
   });
   // 検証
   const figure = root.querySelector(

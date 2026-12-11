@@ -20,7 +20,7 @@ const BUILD_TIMEOUT_MS = 120_000;
 const SUPPORTED = [
   "export const render = (markdown) => markdown;",
   "export const toPureMarkdown = async (markdown) => ({ markdown, warnings: [] });",
-  "export const renderForMount = async (markdown) => ({ rendered: { html: markdown }, pureMarkdown: markdown });",
+  "export const renderForMount = async ({ markdown }) => ({ rendered: { html: markdown }, pureMarkdown: markdown });",
 ].join("\n");
 
 /** `render`・`toPureMarkdown` だけを公開する ES モジュール */
@@ -68,7 +68,7 @@ test("test_load_dist_renderer", async () => {
   );
   expect(existsSync(join(storageDir, "dist", VERSION, "index.js"))).toBe(true);
   if (first.kind !== "ok") throw new Error("ok でない");
-  const result = await first.renderForMount("# a");
+  const result = await first.renderForMount({ markdown: "# a" });
   expect(result.pureMarkdown).toBe("# a");
 });
 

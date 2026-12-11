@@ -15,12 +15,16 @@ functions:
     is_async: true
     side_effects: '`tools/eslint/node_modules/` が無いときだけ作る。npm と ESLint の出力はそのまま標準出力・標準エラーへ出す'
     args:
-      - name: argv
+      - name: params
+        type: '{ argv: string[]; options?: { root: string; run: ({ command, args, cwd }: { command: string; args: string[]; cwd: string }) => Promise<number> } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.argv
         type: string[]
         required: true
         description: ESLint へ指定する引数
-      - name: options
-        type: '{ root: string; run: (command: string, args: string[], cwd: string) => Promise<number> }'
+      - name: params.options
+        type: '{ root: string; run: ({ command, args, cwd }: { command: string; args: string[]; cwd: string }) => Promise<number> }'
         required: false
         default: リポジトリの直下と、子プロセスを入出力を引き継いで起動し終了コードを返却する関数
         description: 作業ツリーの場所と子プロセスの起動（テストで差し替える）

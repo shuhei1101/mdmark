@@ -9,7 +9,7 @@ export const insertFrontmatter = (state: StateCore): void => {
   if (
     frontmatter === undefined ||
     frontmatter.content.trim() === "" ||
-    !featureOn(state, "frontmatter")
+    !featureOn({ state, name: "frontmatter" })
   ) {
     return;
   }
@@ -24,9 +24,9 @@ export const insertFrontmatter = (state: StateCore): void => {
   // 中身はフロントマターの 2 行目から閉じる行の前まで
   fence.map = [1, frontmatter.endLine + 1];
   state.tokens = [
-    ownBlock(state, head),
+    ownBlock({ state, html: head }),
     fence,
-    ownBlock(state, tail),
+    ownBlock({ state, html: tail }),
     ...state.tokens,
   ];
 };

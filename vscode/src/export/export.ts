@@ -26,25 +26,27 @@ import { buildExportHtml, resolveExportPath } from "./html.ts";
 import { writeFileAtomically } from "./write.ts";
 
 /** 書き出す HTML の文書のキー。Markdown を含むワークスペースのフォルダからの相対パスを `/` 区切りにした値で、ワークスペースの外ならファイル名 */
-function exportDocumentKey(markdownPath: string): string {
+const exportDocumentKey = (markdownPath: string): string => {
   const folder = workspace.getWorkspaceFolder(Uri.file(markdownPath));
   return folder === undefined
     ? basename(markdownPath)
     : relative(folder.uri.fsPath, markdownPath).split(sep).join("/");
-}
+};
 
 /** 書き出す HTML の `<title>`: 先頭のフロントマターの使用できる `title`、無ければ Markdown のファイル名 */
-function exportTitle(options: {
+const exportTitle = ({
+  markdownPath,
+  markdown,
+}: {
   markdownPath: string;
   markdown: string;
-}): string {
-  const { markdownPath, markdown } = options;
+}): string => {
   return (
     readFrontmatterMetadata(
       readFrontmatterValues({ [markdownPath]: markdown })[markdownPath],
     ).title ?? basename(markdownPath)
   );
-}
+};
 
 /** 書き出した後に何をするか */
 export type ExportMode = "export" | "browser" | "print";
@@ -61,12 +63,15 @@ const features = (value: Record<string, unknown> | undefined) =>
   );
 
 /** 設定を重ねて読み込み、読み込めないファイルと用語の問題をログに出す。開けない設定ファイルでは `undefined` */
-async function loadExportConfig(options: {
+const loadExportConfig = async ({
+  document,
+  configPath,
+  log,
+}: {
   document: TextDocument;
   configPath: string;
   log: ExtensionDeps["log"];
-}): Promise<Awaited<ReturnType<typeof loadConfig>> | undefined> {
-  const { document, configPath, log } = options;
+}): Promise<Awaited<ReturnType<typeof loadConfig>> | undefined> => {
   const markdownPath = document.uri.fsPath;
   let load: Awaited<ReturnType<typeof loadConfig>>;
   try {
@@ -101,15 +106,18 @@ async function loadExportConfig(options: {
     log.warn(formatCheckIssue(issue));
   }
   return load;
-}
+};
 
 /** 相対パスの `libraries`・`html-scripts.url`・`mermaid.url` を `data:` の URL で埋め、相対パスの `syntax.url` の本体と使用する言語のモジュールを import map で割り当てた設定を返却する */
-async function embedExportLibraries(options: {
+const embedExportLibraries = async ({
+  document,
+  loaded,
+  deps,
+}: {
   document: TextDocument;
   loaded: Record<string, unknown> & PreviewConfig;
   deps: ExtensionDeps;
-}): Promise<{ config: PreviewConfig; importMap: Record<string, string> }> {
-  const { document, loaded, deps } = options;
+}): Promise<{ config: PreviewConfig; importMap: Record<string, string> }> => {
   const {
     libraries,
     "html-scripts": htmlScripts,
@@ -139,26 +147,37 @@ async function embedExportLibraries(options: {
   }
   const config: PreviewConfig = {
     ...rest,
-    ...definedEntry("libraries", embedded.libraries),
-    ...definedEntry("html-scripts", embedded.htmlScripts),
-    ...definedEntry("mermaid", embedded.mermaid),
-    ...definedEntry("syntax", embeddedSyntax.syntax),
+    ...definedEntry({ key: "libraries", value: embedded.libraries }),
+    ...definedEntry({ key: "html-scripts", value: embedded.htmlScripts }),
+    ...definedEntry({ key: "mermaid", value: embedded.mermaid }),
+    ...definedEntry({ key: "syntax", value: embeddedSyntax.syntax }),
   };
   return { config, importMap: embeddedSyntax.imports };
-}
+};
 
 /** 値が `undefined` でなければ `{ [key]: value }`、`undefined` なら空のオブジェクト */
-const definedEntry = <K extends string, V>(
-  key: K,
-  value: V | undefined,
-): Partial<Record<K, V>> =>
-  value === undefined ? {} : ({ [key]: value } as Record<K, V>);
+const definedEntry = <K extends string, V>({
+  key,
+  value,
+}: {
+  key: K;
+  value: V | undefined;
+}): Partial<Record<K, V>> => {
+  const entry: Partial<Record<K, V>> = {};
+  if (value !== undefined) {
+    entry[key] = value;
+  }
+  return entry;
+};
 
 /** `theme` の CSS を読み込む。無いか読み込めなければ `undefined` */
-async function readThemeCss(
-  theme: string | undefined,
-  log: ExtensionDeps["log"],
-): Promise<string | undefined> {
+const readThemeCss = async ({
+  theme,
+  log,
+}: {
+  theme: string | undefined;
+  log: ExtensionDeps["log"];
+}): Promise<string | undefined> => {
   if (theme === undefined) {
     return undefined;
   }
@@ -172,13 +191,16 @@ async function readThemeCss(
     );
     return undefined;
   }
-}
+};
 
 /** `extensions` をまとめる。まとめられない拡張はログに出して除く */
-async function bundleExportExtensions(
-  paths: string[],
-  deps: ExtensionDeps,
-): Promise<string[]> {
+const bundleExportExtensions = async ({
+  paths,
+  deps,
+}: {
+  paths: string[];
+  deps: ExtensionDeps;
+}): Promise<string[]> => {
   const extensions: string[] = [];
   for (const result of await bundleExtensions({
     paths,
@@ -191,10 +213,14 @@ async function bundleExportExtensions(
     }
   }
   return extensions;
-}
+};
 
 /** 設定を重ねて読み込み、相対パスの `libraries`・`html-scripts.url`・`mermaid.url` を `data:` の URL で埋め、相対パスの `syntax.url` の本体と使用する言語のモジュールを import map で割り当て、`theme` の CSS を読み込み、`extensions` をまとめる。読み込めない設定ファイルは重ねずに残りで書き出す */
-async function readExportConfig(options: {
+const readExportConfig = async ({
+  document,
+  configPath,
+  deps,
+}: {
   document: TextDocument;
   configPath: string;
   deps: ExtensionDeps;
@@ -206,8 +232,7 @@ async function readExportConfig(options: {
   aliases: MdmarkAlias[] | undefined;
   /** 取り込む文書を読み込む根のフォルダ（プレビューと同じく、近い設定ファイルのフォルダ。無ければ Markdown のフォルダ） */
   includeRoot: string;
-}> {
-  const { document, configPath, deps } = options;
+}> => {
   const markdownDir = dirname(document.uri.fsPath);
   const load = await loadExportConfig({ document, configPath, log: deps.log });
   if (load === undefined) {
@@ -227,25 +252,28 @@ async function readExportConfig(options: {
   });
   return {
     config,
-    themeCss: await readThemeCss(load.theme, deps.log),
-    extensions: await bundleExportExtensions(load.extensions, deps),
+    themeCss: await readThemeCss({ theme: load.theme, log: deps.log }),
+    extensions: await bundleExportExtensions({ paths: load.extensions, deps }),
     importMap,
     aliases: load.aliases,
     includeRoot:
       load.nearest === undefined ? markdownDir : dirname(load.nearest),
   };
-}
+};
 
 /** Markdown を HTML に書き出し、`mode` に合わせて通知するか開く。書き出した HTML の `Uri` を返却する。書き出せなかったときは `undefined` */
-export async function exportMarkdown(options: {
+export const exportMarkdown = async ({
+  document,
+  mode,
+  deps,
+}: {
   /** 書き出す Markdown */
   document: TextDocument;
   /** 書き出した後に何をするか */
   mode: ExportMode;
   /** 拡張機能の共通の依存 */
   deps: ExtensionDeps;
-}): Promise<Uri | undefined> {
-  const { document, mode, deps } = options;
+}): Promise<Uri | undefined> => {
   const { log } = deps;
   const configuration = workspace.getConfiguration("mdmark", document.uri);
   const settings = readSettings((key) => configuration.get(key));
@@ -320,7 +348,8 @@ export async function exportMarkdown(options: {
       }
     },
   });
-  const { rendered, pureMarkdown } = await renderer.renderForMount(markdown, {
+  const { rendered, pureMarkdown } = await renderer.renderForMount({
+    markdown,
     config,
     includes,
     ...(exported.aliases === undefined ? {} : { aliases: exported.aliases }),
@@ -374,4 +403,4 @@ export async function exportMarkdown(options: {
     await env.openExternal(uri);
   }
   return uri;
-}
+};

@@ -1,13 +1,15 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import type * as MdmarkViewElementModule from "../../../../src/views/mdmark-view.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/views/mdmark-view.element.ts")
-    >("../../../../src/views/mdmark-view.element.ts"),
+    import.meta.glob<typeof MdmarkViewElementModule>(
+      "../../../../src/views/mdmark-view.element.ts",
+    ),
   );
 
 /** 部品のモジュールを読み込む処理を読み込む */
@@ -27,11 +29,11 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
-  setPartModuleLoader("view", loadViews);
+  setPartModuleLoader({ name: "view", loader: loadViews });
 });
 
 afterEach(() => {
@@ -61,21 +63,21 @@ type ViewElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-view> */
-function createView(parent: HTMLElement = document.body): ViewElement {
-  const element = document.createElement("mdmark-view") as ViewElement;
+const createView = (parent: HTMLElement = document.body): ViewElement => {
+  const element: ViewElement = document.createElement("mdmark-view");
   parent.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** ビューの部品の代役のモジュール。`drawView` を呼ばれた回数と片付けを記録する */
-function recordingModule() {
+const recordingModule = () => {
   const record = { draws: 0, detaches: 0 };
   const module = {
-    drawView: (el: HTMLElement) => {
+    drawView: ({ el }: { el: HTMLElement }) => {
       record.draws += 1;
       el.replaceChildren(document.createElement("div"));
       return () => {
@@ -85,10 +87,10 @@ function recordingModule() {
     attachView: () => () => {},
   };
   return { record, module };
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行のキー */
-function shownKeys(element: HTMLElement): string[] {
+const shownKeys = (element: HTMLElement): string[] => {
   return [
     ...element.querySelectorAll<HTMLTableRowElement>(
       ".mdmark-view-table tbody tr",
@@ -97,13 +99,13 @@ function shownKeys(element: HTMLElement): string[] {
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.key ?? "");
-}
+};
 
 // 登録する前に代入したプロパティで描く（正常系）
 test("test_connected_callback_when_upgraded", async () => {
   // 準備
   const { MdmarkViewElement } = await loadElement();
-  const element = document.createElement("mdmark-view-upgrade") as ViewElement;
+  const element: ViewElement = document.createElement("mdmark-view-upgrade");
   element.columns = columns();
   element.items = items();
   document.body.append(element);
@@ -123,10 +125,10 @@ test("test_connected_callback_when_upgraded", async () => {
 test("test_disconnected_callback", async () => {
   // 準備
   await loadElement();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const { record, module } = recordingModule();
-  setPartModuleLoader("view", async () => module);
+  setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
   element.columns = columns();
   element.items = items();
@@ -146,10 +148,10 @@ test("test_disconnected_callback", async () => {
 test("test_schedule_render", async () => {
   // 準備
   await loadElement();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const { record, module } = recordingModule();
-  setPartModuleLoader("view", async () => module);
+  setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
   // 実行
   element.columns = columns();
@@ -273,10 +275,10 @@ test("test_define_view_element", async () => {
     undefined,
     class extends HTMLElement {},
   ];
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn(() => registered.shift()),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineViewElement(registry);
   defineViewElement(registry);
@@ -307,7 +309,7 @@ const starCard = (item: { key: string }) => {
 test("test_render_now_when_card_rendered", async () => {
   // 準備
   await loadElement();
-  const element = createView() as CardViewElement;
+  const element: CardViewElement = createView();
   const clicked = vi.fn();
   element.addEventListener("mdmark-item-click", clicked);
   // 実行
@@ -341,17 +343,20 @@ test("test_render_now_when_selected_reassigned", async () => {
   // 準備
   await loadElement();
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   let draws = 0;
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      draws += 1;
-      return views.drawView(...args);
-    },
-  }));
-  const element = createView() as CardViewElement;
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        draws += 1;
+        return views.drawView(...args);
+      },
+    }),
+  });
+  const element: CardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -382,7 +387,7 @@ test("test_render_now_when_selected_reassigned", async () => {
 test("test_render_now_when_render_card_invalid", async () => {
   // 準備
   await loadElement();
-  const element = createView() as CardViewElement;
+  const element: CardViewElement = createView();
   element.columns = columns();
   element.items = items();
   // 実行
@@ -418,27 +423,30 @@ type BoardViewElement = ViewElement & {
 };
 
 /** drawView の hooks を記録する代役をビューの部品のモジュールに重ねる */
-async function recordDrawView() {
+const recordDrawView = async () => {
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const calls: Array<Record<string, unknown> | undefined> = [];
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      calls.push(args[2] as Record<string, unknown> | undefined);
-      return views.drawView(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        calls.push(args[0].hooks satisfies Record<string, unknown> | undefined);
+        return views.drawView(...args);
+      },
+    }),
+  });
   return calls;
-}
+};
 
 // 列の並び・0 件の文言・切り替えと絞り込みの有無・ドラッグを drawView に指定する（正常系）
 test("test_render_now_when_board_options", async () => {
   // 準備
   await loadElement();
   const calls = await recordDrawView();
-  const element = createView() as BoardViewElement;
+  const element: BoardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -476,7 +484,7 @@ test("test_render_now_when_board_options", async () => {
 test("test_render_now_when_element_options_invalid", async () => {
   // 準備
   await loadElement();
-  const element = createView() as BoardViewElement;
+  const element: BoardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -510,7 +518,7 @@ test("test_apply_stacked_when_resized", async () => {
   wrapper.style.width = "800px";
   document.body.append(wrapper);
   elements.push(wrapper);
-  const element = createView(wrapper) as BoardViewElement;
+  const element: BoardViewElement = createView(wrapper);
   element.style.display = "block";
   element.columns = columns();
   element.items = items();
@@ -548,17 +556,20 @@ test("test_render_now_when_sort_order", async () => {
   // 準備
   await loadElement();
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const opts: Array<Record<string, unknown>> = [];
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      opts.push(args[1] as Record<string, unknown>);
-      return views.drawView(...args);
-    },
-  }));
-  const element = createView() as ViewElement & { sortOrder?: unknown };
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        opts.push(args[0].opts satisfies Record<string, unknown>);
+        return views.drawView(...args);
+      },
+    }),
+  });
+  const element: ViewElement & { sortOrder?: unknown } = createView();
   element.columns = columns();
   element.items = items();
   // 実行

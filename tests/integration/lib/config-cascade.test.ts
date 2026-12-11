@@ -25,7 +25,7 @@ const createWork = async (settings: string | undefined) => {
   if (settings !== undefined) {
     files["settings/settings.yaml"] = settings;
   }
-  await writeFiles(root, files);
+  await writeFiles({ root, files });
   return {
     work: join(root, "work"),
     settings: join(root, "settings", "settings.yaml"),
@@ -33,7 +33,12 @@ const createWork = async (settings: string | undefined) => {
 };
 
 /** `loadLayeredConfig` を実ファイルで呼ぶ */
-const load = async (options: {
+const load = async ({
+  cwd,
+  explicit,
+  purpose,
+  settings,
+}: {
   cwd: string;
   settings: string;
   purpose?: "preview" | "export";
@@ -41,10 +46,10 @@ const load = async (options: {
 }) => {
   const { loadLayeredConfig } = await loadModule();
   return loadLayeredConfig({
-    cwd: options.cwd,
-    explicit: options.explicit,
-    purpose: options.purpose ?? "preview",
-    env: { MDMARK_CONFIG: options.settings },
+    cwd,
+    explicit,
+    purpose: purpose ?? "preview",
+    env: { MDMARK_CONFIG: settings },
     home: "/nonexistent-home",
     readFile: (path) => readFile(path, "utf8"),
     isFile,

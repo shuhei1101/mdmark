@@ -110,6 +110,15 @@ export type AxisGridLink = {
 };
 
 /** 選んだ項目・ブランチ・人 */
+/** 軸と格子の配置の図の種類 */
+export const AXIS_GRID_KIND_NAMES: readonly AxisGridKind[] = [
+  "gantt",
+  "timeline",
+  "gitGraph",
+  "journey",
+  "block",
+];
+
 export type AxisGridSelection = {
   kind: "item" | "branch" | "actor";
   key: string;
@@ -180,7 +189,15 @@ type ParseState = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** 読めない行の項目 */
-const unreadable = (line: number, text: string, fix: string): MapProblem => ({
+const unreadable = ({
+  line,
+  text,
+  fix,
+}: {
+  line: number;
+  text: string;
+  fix: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${text}\` を読めないため、この行を読み飛ばしました。${fix}`,
@@ -194,11 +211,15 @@ export const isWeekend = (date: Date): boolean =>
   date.getUTCDay() === 0 || date.getUTCDay() === 6;
 
 /** 開始日から期間の日数を足した終了日（`excludesWeekends` のときは土日を数えない） */
-const addDays = (
-  start: Date,
-  days: number,
-  excludesWeekends: boolean,
-): Date => {
+const addDays = ({
+  start,
+  days,
+  excludesWeekends,
+}: {
+  start: Date;
+  days: number;
+  excludesWeekends: boolean;
+}): Date => {
   let date = start;
   let left = days;
   while (left > 0) {
@@ -209,7 +230,13 @@ const addDays = (
 };
 
 /** `key: "値"` の形の属性の値（無ければ undefined） */
-const attributeOf = (text: string, name: string): string | undefined =>
+const attributeOf = ({
+  text,
+  name,
+}: {
+  text: string;
+  name: string;
+}): string | undefined =>
   new RegExp(`\\b${name}:\\s*"([^"]*)"`).exec(text)?.[1];
 
 /** 空の読み取りの状態 */
@@ -227,10 +254,13 @@ const emptyState = (): ParseState => ({
 });
 
 /** section を足し、その `order` を返却する */
-const addSection = (
-  state: ParseState,
-  section: { label: string; parentOrder?: number; width?: number },
-): number => {
+const addSection = ({
+  state,
+  section,
+}: {
+  state: ParseState;
+  section: { label: string; parentOrder?: number; width?: number };
+}): number => {
   const order = state.sections.length + 1;
   state.sections.push({
     order,
@@ -245,11 +275,15 @@ const addSection = (
 };
 
 /** 項目を足し、属する section の `members` にも入れる */
-const addItem = (
-  state: ParseState,
-  item: Omit<DraftItem, "order">,
+const addItem = ({
+  state,
+  item,
   member = true,
-): DraftItem => {
+}: {
+  state: ParseState;
+  item: Omit<DraftItem, "order">;
+  member?: boolean;
+}): DraftItem => {
   const draft = { ...item, order: state.items.length + 1 };
   state.items.push(draft);
   const section = state.sections[(item.sectionOrder ?? 0) - 1];
@@ -348,12 +382,18 @@ const dateOfFields = (value: Record<string, number>): Date | undefined => {
 };
 
 /** `dateFormat` の書式で日時を読み取る（読み取れなければ undefined） */
-const parseGanttDate = (text: string, format: string): Date | undefined => {
+const parseGanttDate = ({
+  text,
+  format,
+}: {
+  text: string;
+  format: string;
+}): Date | undefined => {
   const { re, fields } = datePattern(format);
   const match = re.exec(text.trim());
   if (!match) return undefined;
   const value: Record<string, number> = {};
-  fields.forEach((field, index) => {
+  fields.forEach((...[field, index]) => {
     value[field] = Number(match[index + 1]);
   });
   return dateOfFields(value);
@@ -421,40 +461,58 @@ type GanttContext = {
 };
 
 /** タスクの開始と終了を、前のタスクと `after`・`until` の ID から決める（決まらないタスクは undefined） */
-const ganttSpans = (
-  tasks: GanttTask[],
-  options: { format: string; excludesWeekends: boolean },
-): Array<{ from: Date; to: Date } | undefined> => {
+const ganttSpans = ({
+  tasks,
+  options,
+}: {
+  tasks: GanttTask[];
+  options: { format: string; excludesWeekends: boolean };
+}): Array<{ from: Date; to: Date } | undefined> => {
   const spans: Array<{ from: Date; to: Date } | undefined> = tasks.map(
     () => undefined,
   );
   const byId = new Map<string, number>();
-  tasks.forEach((task, index) => {
+  tasks.forEach((...[task, index]) => {
     if (task.id !== undefined) byId.set(task.id, index);
   });
-  const refs = (
-    text: string,
-    word: string,
-  ): Array<{ from: Date; to: Date } | undefined> =>
+  const refs = ({
+    text,
+    word,
+  }: {
+    text: string;
+    word: string;
+  }): Array<{ from: Date; to: Date } | undefined> =>
     text
       .slice(word.length)
       .trim()
       .split(/\s+/)
       .map((id) => spans[byId.get(id) ?? -1]);
-  const startOf = (task: GanttTask, index: number): Date | undefined => {
+  const startOf = ({
+    task,
+    index,
+  }: {
+    task: GanttTask;
+    index: number;
+  }): Date | undefined => {
     if (task.start === undefined) return spans[index - 1]?.to;
     if (task.start.startsWith("after ")) {
-      const found = refs(task.start, "after ");
+      const found = refs({ text: task.start, word: "after " });
       if (found.some((span) => span === undefined)) return undefined;
       return new Date(
         Math.max(...found.map((span) => span?.to.getTime() ?? 0)),
       );
     }
-    return parseGanttDate(task.start, options.format);
+    return parseGanttDate({ text: task.start, format: options.format });
   };
-  const endOf = (task: GanttTask, from: Date): Date | undefined => {
+  const endOf = ({
+    task,
+    from,
+  }: {
+    task: GanttTask;
+    from: Date;
+  }): Date | undefined => {
     if (task.end.startsWith("until ")) {
-      const found = refs(task.end, "until ");
+      const found = refs({ text: task.end, word: "until " });
       if (found.some((span) => span === undefined)) return undefined;
       return new Date(
         Math.min(...found.map((span) => span?.from.getTime() ?? 0)),
@@ -463,9 +521,13 @@ const ganttSpans = (
     const ms = durationMs(task.end);
     if (ms !== undefined)
       return ms % DAY_MS === 0 && ms > 0
-        ? addDays(from, ms / DAY_MS, options.excludesWeekends)
+        ? addDays({
+            start: from,
+            days: ms / DAY_MS,
+            excludesWeekends: options.excludesWeekends,
+          })
         : new Date(from.getTime() + ms);
-    const date = parseGanttDate(task.end, options.format);
+    const date = parseGanttDate({ text: task.end, format: options.format });
     // 日付だけの書式の終了日はその日を含める
     return date === undefined
       ? undefined
@@ -476,10 +538,10 @@ const ganttSpans = (
   // 後ろのタスクを指す `after`・`until` のため、決まるまで繰り返す
   for (let pass = 0; pass <= tasks.length; pass++) {
     let changed = false;
-    tasks.forEach((task, index) => {
+    tasks.forEach((...[task, index]) => {
       if (spans[index] !== undefined) return;
-      const from = startOf(task, index);
-      const to = from === undefined ? undefined : endOf(task, from);
+      const from = startOf({ task, index });
+      const to = from === undefined ? undefined : endOf({ task, from });
       if (from !== undefined && to !== undefined) {
         spans[index] = { from, to };
         changed = true;
@@ -506,30 +568,36 @@ const ganttDays = (span: {
 /** 集めたタスクを項目にする（開始と終了が決まらないタスクは読めない行の項目にする） */
 const addGanttTasks = (context: GanttContext): void => {
   const { state, tasks } = context;
-  const spans = ganttSpans(tasks, {
-    format: state.grid.options.dateFormat ?? "YYYY-MM-DD",
-    excludesWeekends: state.grid.options.excludesWeekends,
+  const spans = ganttSpans({
+    tasks,
+    options: {
+      format: state.grid.options.dateFormat ?? "YYYY-MM-DD",
+      excludesWeekends: state.grid.options.excludesWeekends,
+    },
   });
   const orders = new Map<string, number>();
-  tasks.forEach((task, index) => {
+  tasks.forEach((...[task, index]) => {
     const span = spans[index];
     if (span === undefined) {
       state.grid.problems.push(
-        unreadable(
-          task.line.index,
-          task.line.text,
-          "タスクは `{名前} :{タグ,}{ID,}{開始,}{終了か期間}` で記載し、開始は `dateFormat` の日時か `after {ID}`、終了は日時か期間（`3d`・`20h` など）か `until {ID}` にしてください。",
-        ),
+        unreadable({
+          line: task.line.index,
+          text: task.line.text,
+          fix: "タスクは `{名前} :{タグ,}{ID,}{開始,}{終了か期間}` で記載し、開始は `dateFormat` の日時か `after {ID}`、終了は日時か期間（`3d`・`20h` など）か `until {ID}` にしてください。",
+        }),
       );
       return;
     }
-    const item = addItem(state, {
-      id: task.id,
-      label: task.label,
-      shape: task.tags.includes("milestone") ? "milestone" : "bar",
-      sectionOrder: task.sectionOrder,
-      parent: undefined,
-      detail: { kind: "gantt", ...ganttDays(span), tags: task.tags },
+    const item = addItem({
+      state,
+      item: {
+        id: task.id,
+        label: task.label,
+        shape: task.tags.includes("milestone") ? "milestone" : "bar",
+        sectionOrder: task.sectionOrder,
+        parent: undefined,
+        detail: { kind: "gantt", ...ganttDays(span), tags: task.tags },
+      },
     });
     if (task.id !== undefined) orders.set(task.id, item.order);
     if (task.start?.startsWith("after ")) {
@@ -548,10 +616,13 @@ const addGanttTasks = (context: GanttContext): void => {
 };
 
 /** ガントチャートの 1 行 */
-const readGanttLine = (
-  context: GanttContext,
-  line: { text: string; index: number },
-): void => {
+const readGanttLine = ({
+  context,
+  line,
+}: {
+  context: GanttContext;
+  line: { text: string; index: number };
+}): void => {
   const text = line.text.replace(/\s+%%.*$/, "").replace(/\s+/g, " ");
   const options = context.state.grid.options;
   if (text.startsWith("dateFormat "))
@@ -567,18 +638,21 @@ const readGanttLine = (
   )
     return;
   else if (text.startsWith("section "))
-    context.section = addSection(context.state, {
-      label: text.slice(8).trim(),
+    context.section = addSection({
+      state: context.state,
+      section: {
+        label: text.slice(8).trim(),
+      },
     });
   else {
     const task = readGanttTask(text);
     if (task === undefined)
       context.state.grid.problems.push(
-        unreadable(
-          line.index,
-          line.text,
-          "タスクは `{名前} :{タグ,}{ID,}{開始,}{終了か期間}` で記載してください。",
-        ),
+        unreadable({
+          line: line.index,
+          text: line.text,
+          fix: "タスクは `{名前} :{タグ,}{ID,}{開始,}{終了か期間}` で記載してください。",
+        }),
       );
     else
       context.tasks.push({
@@ -600,13 +674,19 @@ type TimelineContext = {
 };
 
 /** 出来事を期間の下に足す */
-const addEvents = (context: TimelineContext, labels: string[]): void => {
+const addEvents = ({
+  context,
+  labels,
+}: {
+  context: TimelineContext;
+  labels: string[];
+}): void => {
   const period = context.period;
   if (!period) return;
   for (const label of labels.filter((text) => text !== "")) {
-    addItem(
-      context.state,
-      {
+    addItem({
+      state: context.state,
+      item: {
         id: undefined,
         label,
         shape: "event",
@@ -614,20 +694,26 @@ const addEvents = (context: TimelineContext, labels: string[]): void => {
         parent: period.order,
         detail: { kind: "timeline" },
       },
-      false,
-    );
+      member: false,
+    });
   }
 };
 
 /** タイムラインの 1 行 */
-const readTimelineLine = (
-  context: TimelineContext,
-  line: { text: string; index: number },
-): void => {
+const readTimelineLine = ({
+  context,
+  line,
+}: {
+  context: TimelineContext;
+  line: { text: string; index: number };
+}): void => {
   const { text } = line;
   if (text.startsWith("section ")) {
-    context.section = addSection(context.state, {
-      label: text.slice(8).trim(),
+    context.section = addSection({
+      state: context.state,
+      section: {
+        label: text.slice(8).trim(),
+      },
     });
     context.period = undefined;
     return;
@@ -636,30 +722,33 @@ const readTimelineLine = (
   if (text.startsWith(":")) {
     if (context.period === undefined)
       context.state.grid.problems.push(
-        unreadable(
-          line.index,
+        unreadable({
+          line: line.index,
           text,
-          "出来事の前に期間の行を記載してください。",
-        ),
+          fix: "出来事の前に期間の行を記載してください。",
+        }),
       );
-    addEvents(
+    addEvents({
       context,
-      text
+      labels: text
         .slice(1)
         .split(/\s*:(?:\s+|$)/)
         .map((part) => part.trim()),
-    );
+    });
     return;
   }
-  context.period = addItem(context.state, {
-    id: undefined,
-    label: parts[0] ?? text,
-    shape: "period",
-    sectionOrder: context.section,
-    parent: undefined,
-    detail: { kind: "timeline" },
+  context.period = addItem({
+    state: context.state,
+    item: {
+      id: undefined,
+      label: parts[0] ?? text,
+      shape: "period",
+      sectionOrder: context.section,
+      parent: undefined,
+      detail: { kind: "timeline" },
+    },
   });
-  addEvents(context, parts.slice(1));
+  addEvents({ context, labels: parts.slice(1) });
 };
 
 /* ---------- Git グラフ ---------- */
@@ -677,10 +766,13 @@ type GitContext = {
 };
 
 /** commit の形状 */
-const commitShape = (
-  command: string,
-  type: string | undefined,
-): AxisGridShape => {
+const commitShape = ({
+  command,
+  type,
+}: {
+  command: string;
+  type: string | undefined;
+}): AxisGridShape => {
   if (command === "merge") return "merge";
   if (command === "cherry-pick") return "cherryPick";
   if (type === "HIGHLIGHT") return "highlight";
@@ -689,27 +781,33 @@ const commitShape = (
 };
 
 /** 今のブランチの先頭に commit を足し、親と取り込みのつながりを入れる */
-const addCommit = (
-  context: GitContext,
-  commit: { command: string; text: string; from?: number; source?: string },
-): void => {
+const addCommit = ({
+  context,
+  commit,
+}: {
+  context: GitContext;
+  commit: { command: string; text: string; from?: number; source?: string };
+}): void => {
   const { state, current, text } = { ...context, text: commit.text };
   const id =
     commit.command === "cherry-pick"
-      ? attributeOf(text, "commit")
-      : attributeOf(text, "id");
+      ? attributeOf({ text, name: "commit" })
+      : attributeOf({ text, name: "id" });
   const type = /\btype:\s*(\w+)/.exec(text)?.[1];
-  const item = addItem(state, {
-    id,
-    label: attributeOf(text, "msg") ?? "",
-    shape: commitShape(commit.command, type),
-    sectionOrder: undefined,
-    parent: undefined,
-    detail: {
-      kind: "gitGraph",
-      branch: current,
-      tag: attributeOf(text, "tag"),
-      source: commit.source,
+  const item = addItem({
+    state,
+    item: {
+      id,
+      label: attributeOf({ text, name: "msg" }) ?? "",
+      shape: commitShape({ command: commit.command, type }),
+      sectionOrder: undefined,
+      parent: undefined,
+      detail: {
+        kind: "gitGraph",
+        branch: current,
+        tag: attributeOf({ text, name: "tag" }),
+        source: commit.source,
+      },
     },
   });
   const parent = context.heads.get(current);
@@ -732,10 +830,13 @@ const addCommit = (
 };
 
 /** ブランチを作る・移る行（読んだら true） */
-const readGitBranchLine = (
-  context: GitContext,
-  words: { command: string; name: string },
-): boolean => {
+const readGitBranchLine = ({
+  context,
+  words,
+}: {
+  context: GitContext;
+  words: { command: string; name: string };
+}): boolean => {
   const { command, name } = words;
   if (command === "branch" && name !== "") {
     context.state.grid.branches.push(name);
@@ -744,14 +845,21 @@ const readGitBranchLine = (
     return true;
   }
   if (command !== "checkout" && command !== "switch") return false;
-  if (!context.heads.has(name) && context.inferMain) renameMain(context, name);
+  if (!context.heads.has(name) && context.inferMain)
+    renameMain({ context, name });
   if (!context.heads.has(name)) return false;
   context.current = name;
   return true;
 };
 
 /** 最初のブランチの名前を、front matter などで指定した名前に付け替える */
-const renameMain = (context: GitContext, name: string): void => {
+const renameMain = ({
+  context,
+  name,
+}: {
+  context: GitContext;
+  name: string;
+}): void => {
   context.inferMain = false;
   const branches = context.state.grid.branches;
   const old = branches[0];
@@ -766,67 +874,85 @@ const renameMain = (context: GitContext, name: string): void => {
 };
 
 /** commit・merge・cherry-pick の行（読んだら true） */
-const readGitCommitLine = (
-  context: GitContext,
-  words: { command: string; name: string; text: string },
-): boolean => {
+const readGitCommitLine = ({
+  context,
+  words,
+}: {
+  context: GitContext;
+  words: { command: string; name: string; text: string };
+}): boolean => {
   const { command, name, text } = words;
   if (command === "commit") {
-    addCommit(context, { command, text });
+    addCommit({ context, commit: { command, text } });
     return true;
   }
   if (command === "merge" && context.heads.has(name)) {
-    addCommit(context, { command, text, from: context.heads.get(name) });
+    addCommit({
+      context,
+      commit: { command, text, from: context.heads.get(name) },
+    });
     return true;
   }
-  const source = attributeOf(text, "id") ?? "";
+  const source = attributeOf({ text, name: "id" }) ?? "";
   if (command !== "cherry-pick" || !context.ids.has(source)) return false;
-  addCommit(context, { command, text, from: context.ids.get(source), source });
+  addCommit({
+    context,
+    commit: { command, text, from: context.ids.get(source), source },
+  });
   return true;
 };
 
 /** Git グラフの 1 行 */
-const readGitLine = (
-  context: GitContext,
-  line: { text: string; index: number },
-): void => {
+const readGitLine = ({
+  context,
+  line,
+}: {
+  context: GitContext;
+  line: { text: string; index: number };
+}): void => {
   const { text } = line;
   const [command = "", name = ""] = text.split(/\s+/);
   if (
-    readGitBranchLine(context, { command, name }) ||
-    readGitCommitLine(context, { command, name, text })
+    readGitBranchLine({ context, words: { command, name } }) ||
+    readGitCommitLine({ context, words: { command, name, text } })
   )
     return;
   context.state.grid.problems.push(
-    unreadable(
-      line.index,
+    unreadable({
+      line: line.index,
       text,
-      '`commit`・`branch`・`checkout`・`merge {ブランチ}`・`cherry-pick id: "{ID}"` の行にし、ブランチと ID は前の行で作ったものにしてください。',
-    ),
+      fix: '`commit`・`branch`・`checkout`・`merge {ブランチ}`・`cherry-pick id: "{ID}"` の行にし、ブランチと ID は前の行で作ったものにしてください。',
+    }),
   );
 };
 
 /* ---------- ジャーニー ---------- */
 
 /** ジャーニーの 1 行 */
-const readJourneyLine = (
-  context: { state: ParseState; section: number | undefined },
-  line: { text: string; index: number },
-): void => {
+const readJourneyLine = ({
+  context,
+  line,
+}: {
+  context: { state: ParseState; section: number | undefined };
+  line: { text: string; index: number };
+}): void => {
   const { text } = line;
   const { state } = context;
   if (text.startsWith("section ")) {
-    context.section = addSection(state, { label: text.slice(8).trim() });
+    context.section = addSection({
+      state,
+      section: { label: text.slice(8).trim() },
+    });
     return;
   }
   const match = /^(.+?)\s*:\s*([1-5])\s*(?::\s*(.*))?$/.exec(text);
   if (!match) {
     state.grid.problems.push(
-      unreadable(
-        line.index,
+      unreadable({
+        line: line.index,
         text,
-        "タスクは `{タスク名}: {点数 1〜5}: {人}, {人}` で記載してください。",
-      ),
+        fix: "タスクは `{タスク名}: {点数 1〜5}: {人}, {人}` で記載してください。",
+      }),
     );
     return;
   }
@@ -836,13 +962,16 @@ const readJourneyLine = (
     .filter((name) => name !== "");
   for (const name of actors)
     if (!state.grid.actors.includes(name)) state.grid.actors.push(name);
-  addItem(state, {
-    id: undefined,
-    label: (match[1] ?? "").trim(),
-    shape: "face",
-    sectionOrder: context.section,
-    parent: undefined,
-    detail: { kind: "journey", score: Number(match[2]), actors },
+  addItem({
+    state,
+    item: {
+      id: undefined,
+      label: (match[1] ?? "").trim(),
+      shape: "face",
+      sectionOrder: context.section,
+      parent: undefined,
+      detail: { kind: "journey", score: Number(match[2]), actors },
+    },
   });
 };
 
@@ -892,10 +1021,13 @@ type BlockToken = {
 };
 
 /** 形状の中の文字（引用符で囲んだ文字は閉じの記号を含んでよい） */
-const shapeLabel = (
-  body: string,
-  close: string,
-): { label: string; length: number } | undefined => {
+const shapeLabel = ({
+  body,
+  close,
+}: {
+  body: string;
+  close: string;
+}): { label: string; length: number } | undefined => {
   const quoted = /^"([^"]*)"/.exec(body);
   if (quoted) {
     return body.startsWith(close, quoted[0].length)
@@ -923,7 +1055,7 @@ const blockShapeAt = (
     };
   for (const [name, open, close] of BLOCK_SHAPES) {
     if (!rest.startsWith(open)) continue;
-    const found = shapeLabel(rest.slice(open.length), close);
+    const found = shapeLabel({ body: rest.slice(open.length), close });
     if (found)
       return {
         label: found.label,
@@ -965,18 +1097,27 @@ type BlockContext = {
 };
 
 /** 読んだブロックを項目にする（既にある ID は足さない） */
-const addBlock = (context: BlockContext, token: BlockToken): void => {
+const addBlock = ({
+  context,
+  token,
+}: {
+  context: BlockContext;
+  token: BlockToken;
+}): void => {
   if (token.shape !== "space") {
     if (context.seen.has(token.id)) return;
     context.seen.add(token.id);
   }
-  addItem(context.state, {
-    id: token.shape === "space" ? undefined : token.id,
-    label: token.label,
-    shape: token.shape,
-    sectionOrder: context.stack.at(-1),
-    parent: undefined,
-    detail: { kind: "block", width: token.width },
+  addItem({
+    state: context.state,
+    item: {
+      id: token.shape === "space" ? undefined : token.id,
+      label: token.label,
+      shape: token.shape,
+      sectionOrder: context.stack.at(-1),
+      parent: undefined,
+      detail: { kind: "block", width: token.width },
+    },
   });
 };
 
@@ -1009,24 +1150,34 @@ const scanBlockLine = (
 };
 
 /** 線の両端だけに出た、既にあるブロック・入れ子のブロックを指す ID か */
-const isLinkEndOnly = (
-  context: BlockContext,
-  token: BlockToken,
-  sections: Set<string>,
-): boolean =>
+const isLinkEndOnly = ({
+  context,
+  token,
+  sections,
+}: {
+  context: BlockContext;
+  token: BlockToken;
+  sections: Set<string>;
+}): boolean =>
   token.label === token.id &&
   token.shape === "square" &&
   (context.seen.has(token.id) || sections.has(token.id));
 
 /** 1 行のブロックと線を項目と線にする（読めない記載があれば false） */
-const readBlockTokens = (context: BlockContext, text: string): boolean => {
+const readBlockTokens = ({
+  context,
+  text,
+}: {
+  context: BlockContext;
+  text: string;
+}): boolean => {
   const scanned = scanBlockLine(text);
   if (!scanned) return false;
   const sections = new Set(context.state.sections.map((one) => one.label));
   const linked = scanned.links.length > 0;
   for (const token of scanned.tokens)
-    if (!(linked && isLinkEndOnly(context, token, sections)))
-      addBlock(context, token);
+    if (!(linked && isLinkEndOnly({ context, token, sections })))
+      addBlock({ context, token });
   context.state.links.push(...scanned.links);
   return true;
 };
@@ -1035,10 +1186,13 @@ const readBlockTokens = (context: BlockContext, text: string): boolean => {
 const BLOCK_STYLE_RE = /^(classDef|class|style)\s/;
 
 /** `columns`・入れ子の開きと閉じ・線の行（読んだら true） */
-const readBlockStructureLine = (
-  context: BlockContext,
-  text: string,
-): boolean => {
+const readBlockStructureLine = ({
+  context,
+  text,
+}: {
+  context: BlockContext;
+  text: string;
+}): boolean => {
   const { state } = context;
   const parent = context.stack.at(-1);
   const columns = /^columns\s+(\d+)$/.exec(text);
@@ -1051,10 +1205,13 @@ const readBlockStructureLine = (
   const nested = /^block:([\w-]+)(?::(\d+))?$/.exec(text);
   if (nested) {
     context.stack.push(
-      addSection(state, {
-        label: nested[1] ?? "",
-        parentOrder: parent,
-        width: Number(nested[2] ?? "1"),
+      addSection({
+        state,
+        section: {
+          label: nested[1] ?? "",
+          parentOrder: parent,
+          width: Number(nested[2] ?? "1"),
+        },
       }),
     );
     return true;
@@ -1067,20 +1224,23 @@ const readBlockStructureLine = (
 };
 
 /** ブロック図の 1 行 */
-const readBlockLine = (
-  context: BlockContext,
-  line: { text: string; index: number },
-): void => {
+const readBlockLine = ({
+  context,
+  line,
+}: {
+  context: BlockContext;
+  line: { text: string; index: number };
+}): void => {
   const text = line.text.replace(/;\s*$/, "");
   if (BLOCK_STYLE_RE.test(text)) return;
-  if (readBlockStructureLine(context, text)) return;
-  if (!readBlockTokens(context, text)) {
+  if (readBlockStructureLine({ context, text })) return;
+  if (!readBlockTokens({ context, text })) {
     context.state.grid.problems.push(
-      unreadable(
-        line.index,
-        line.text,
-        '`columns {数}`・`{ID}["名前"]` などのブロック・`space`・`block:{ID}` と `end`・`{ID} --> {ID}` の行にしてください。',
-      ),
+      unreadable({
+        line: line.index,
+        text: line.text,
+        fix: '`columns {数}`・`{ID}["名前"]` などのブロック・`space`・`block:{ID}` と `end`・`{ID} --> {ID}` の行にしてください。',
+      }),
     );
   }
 };
@@ -1088,17 +1248,21 @@ const readBlockLine = (
 /* ---------- 共通 ---------- */
 
 /** 1 行目の後ろの行を、空の行と `%%` の行を飛ばして種類ごとの読み取りに渡す */
-const eachLine = (
-  source: string,
-  read: (line: { text: string; index: number }) => void,
-  state: ParseState,
-): string => {
+const eachLine = ({
+  source,
+  read,
+  state,
+}: {
+  source: string;
+  read: (line: { text: string; index: number }) => void;
+  state: ParseState;
+}): string => {
   const lines = source.split(/\r?\n/);
   const firstIndex = lines.findIndex(
     (raw) => raw.trim() !== "" && !raw.trim().startsWith("%%"),
   );
   const firstWord = (lines[firstIndex] ?? "").trim().split(/\s+/, 1)[0] ?? "";
-  lines.forEach((raw, index) => {
+  lines.forEach((...[raw, index]) => {
     const text = raw.trim();
     if (index <= firstIndex || text === "" || text.startsWith("%%")) return;
     if (text.startsWith("title ")) state.grid.title = text.slice(6).trim();
@@ -1109,29 +1273,36 @@ const eachLine = (
 };
 
 /** 種類ごとの読み取りを、読み取りの状態に書き込む */
-const readKind = (
+const readKind = ({
+  input,
+  state,
+}: {
   input: {
     kind: AxisGridKind;
     source: string;
     mainBranchName: string | undefined;
-  },
-  state: ParseState,
-): string => {
+  };
+  state: ParseState;
+}): string => {
   const { kind, source, mainBranchName } = input;
   switch (kind) {
     case "gantt": {
       const context: GanttContext = { state, section: undefined, tasks: [] };
-      const firstWord = eachLine(
+      const firstWord = eachLine({
         source,
-        (line) => readGanttLine(context, line),
+        read: (line) => readGanttLine({ context, line }),
         state,
-      );
+      });
       addGanttTasks(context);
       return firstWord;
     }
     case "timeline": {
       const context = { state, section: undefined, period: undefined };
-      return eachLine(source, (line) => readTimelineLine(context, line), state);
+      return eachLine({
+        source,
+        read: (line) => readTimelineLine({ context, line }),
+        state,
+      });
     }
     case "gitGraph": {
       const given = mainBranchName ?? mermaidMainBranchOf(source);
@@ -1144,14 +1315,22 @@ const readKind = (
         heads: new Map([[main, undefined]]),
         ids: new Map(),
       };
-      return eachLine(source, (line) => readGitLine(context, line), state);
+      return eachLine({
+        source,
+        read: (line) => readGitLine({ context, line }),
+        state,
+      });
     }
     case "journey": {
       const context = { state, section: undefined };
-      return eachLine(source, (line) => readJourneyLine(context, line), state);
+      return eachLine({
+        source,
+        read: (line) => readJourneyLine({ context, line }),
+        state,
+      });
     }
     case "block":
-      return readBlock(source, state);
+      return readBlock({ source, state });
     default:
       return assertNever(kind);
   }
@@ -1163,13 +1342,19 @@ const assertNever = (value: never): never => {
 };
 
 /** ブロック図を読み、閉じの無い入れ子を最後の行で閉じる */
-const readBlock = (source: string, state: ParseState): string => {
+const readBlock = ({
+  source,
+  state,
+}: {
+  source: string;
+  state: ParseState;
+}): string => {
   const context: BlockContext = { state, stack: [], seen: new Set() };
-  const firstWord = eachLine(
+  const firstWord = eachLine({
     source,
-    (line) => readBlockLine(context, line),
+    read: (line) => readBlockLine({ context, line }),
     state,
-  );
+  });
   for (const order of context.stack) {
     const section = state.sections[order - 1];
     state.grid.problems.push({
@@ -1196,11 +1381,15 @@ const keyOf = (item: DraftItem): string =>
   item.id ?? (item.label === "" ? `c${item.order}` : item.label);
 
 /** 読み取りの途中の値から、`key`・`stateKey` を決めた読み取り結果を作る */
-const finish = (
-  kind: AxisGridKind,
-  state: ParseState,
-  firstWord: string,
-): Omit<AxisGrid, "styles"> => {
+const finish = ({
+  kind,
+  state,
+  firstWord,
+}: {
+  kind: AxisGridKind;
+  state: ParseState;
+  firstWord: string;
+}): Omit<AxisGrid, "styles"> => {
   const unnamed = state.items.filter(
     (item) => item.id === undefined && item.label !== "",
   );
@@ -1254,26 +1443,30 @@ const finish = (
 };
 
 /** 5 種類の Mermaid を、種類ごとの読み取りで共通の `AxisGrid` に読む */
-export const parseAxisGrid = (options: {
+export const parseAxisGrid = ({
+  kind,
+  source,
+  mainBranchName,
+}: {
   kind: AxisGridKind;
   source: string;
   /** Git グラフの最初のブランチの名前（省くと `source` の front matter と `%%{init}` から読み取り、無ければ `main`） */
   mainBranchName?: string | undefined;
 }): AxisGrid => {
   const state = emptyState();
-  const firstWord = readKind(
-    {
-      kind: options.kind,
-      source: options.source,
-      mainBranchName: options.mainBranchName,
+  const firstWord = readKind({
+    input: {
+      kind,
+      source,
+      mainBranchName,
     },
     state,
-  );
+  });
   const styles = readMermaidStyles({
-    lines: options.kind === "block" ? options.source.split(/\r?\n/) : [],
+    lines: kind === "block" ? source.split(/\r?\n/) : [],
     classTarget: "class",
   });
-  return { ...finish(options.kind, state, firstWord), styles };
+  return { ...finish({ kind, state, firstWord }), styles };
 };
 
 /** `axisGridItemOf` の戻り値 */
@@ -1285,11 +1478,13 @@ export type AxisGridFound =
   | { kind: "missing" };
 
 /** 補足とマーカーの引数のキーが指す項目か section を探す */
-export const axisGridItemOf = (options: {
+export const axisGridItemOf = ({
+  grid,
+  key,
+}: {
   grid: AxisGrid;
   key: string;
 }): AxisGridFound => {
-  const { grid, key } = options;
   const byId = grid.items.find((item) => item.id === key);
   if (byId) return { kind: "item", item: byId };
   if (grid.ambiguous.has(key)) return { kind: "ambiguous" };

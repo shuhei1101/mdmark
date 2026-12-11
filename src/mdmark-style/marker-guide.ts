@@ -19,7 +19,7 @@ export const MARKER_GUIDE = [
 
 /** SessionStart で使用する `$` の機能 */
 export type GuideEngine = SettingsEngine & {
-  ui: { log: (text: string, options?: { to?: "debug" }) => void };
+  ui: { log: (...args: [text: string, options?: { to?: "debug" }]) => void };
 };
 
 /** SessionStart の結果のうち、このフックが触るフィールド */
@@ -29,11 +29,13 @@ export type SessionStartResult = { additionalContext?: string[] } & Record<
 >;
 
 /** `next(e)` の結果の `additionalContext` の後ろに `MARKER_GUIDE` を追加して返却する */
-export async function injectMarkerGuide(
-  $: GuideEngine,
-  e: unknown,
-  next: (e: unknown) => Promise<SessionStartResult>,
-): Promise<SessionStartResult> {
+export const injectMarkerGuide = async (
+  ...[$, e, next]: [
+    $: GuideEngine,
+    e: unknown,
+    next: (e: unknown) => Promise<SessionStartResult>,
+  ]
+): Promise<SessionStartResult> => {
   const result = await next(e);
   let enabled: boolean;
   try {
@@ -52,4 +54,4 @@ export async function injectMarkerGuide(
     ...result,
     additionalContext: [...(result.additionalContext ?? []), MARKER_GUIDE],
   };
-}
+};

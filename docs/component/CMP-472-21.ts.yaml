@@ -102,7 +102,7 @@ events:
   - name: 開閉する
     when: 開閉のボタンを押す、セクションの中を指す URL の `#ID` で開く、またはページ内検索が閉じた中身に該当する
     value: ボタンの `aria-expanded`
-    description: '`mount` が中身の `hidden` を付与・解除する。`opts.documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が中身の `hidden` を付与・解除する。`documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: 入れ子をまとめて開閉する
     when: Shift を押しながら開閉のボタンを押す（クリック、またはボタンにフォーカスがある間の Shift+Enter・Shift+Space）
     value: ボタンの `aria-expanded`

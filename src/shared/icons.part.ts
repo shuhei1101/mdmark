@@ -69,6 +69,7 @@ import {
   Wrench,
   X,
 } from "lucide";
+import { entryOf } from "./narrow.logic.ts";
 
 /** wide の範囲を広げるアイコン（`|←→|`）。Lucide に無い構造を Lucide と同じ IconNode の構造で持つ */
 export const WideExpand: IconNode = [
@@ -170,21 +171,19 @@ const OWN_ICON_NAMES = new Set(["wide-expand", "wide-shrink"]);
 
 /** 配布物にまとめた Lucide のアイコンの形状を名前で参照する。まとめていない名前は `undefined` */
 export const bundledIconNode = (name: string): IconNode | undefined =>
-  Object.hasOwn(ICONS, name) && !OWN_ICON_NAMES.has(name)
-    ? ICONS[name as IconName]
-    : undefined;
+  OWN_ICON_NAMES.has(name) ? undefined : entryOf({ table: ICONS, key: name });
 
 /** 要素 1 つを属性つきの開始タグと閉じタグの文字にする */
-function renderNode([tag, attributes]: IconNode[number]): string {
+const renderNode = ([tag, attributes]: IconNode[number]): string => {
   const attrs = Object.entries(attributes)
     .filter(([, value]) => value !== undefined)
     .map(([name, value]) => ` ${name}="${value}"`)
     .join("");
   return `<${tag}${attrs}></${tag}>`;
-}
+};
 
 /** lucide のアイコンの形状を、24 の格子・`stroke="currentColor"`・`aria-hidden="true"` の svg の文字にする */
-export function iconSvg(name: IconName): string {
+export const iconSvg = (name: IconName): string => {
   const body = ICONS[name].map(renderNode).join("");
   return `<svg class="mdmark-diagram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-}
+};

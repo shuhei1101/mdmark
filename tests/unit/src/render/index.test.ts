@@ -14,9 +14,9 @@ import { innerHtml, outerHtml, plainText } from "../../helpers/html.ts";
 const loadRender = () => import("../../../../src/render/index.ts");
 
 /** 既定を適用した設定を作る */
-function resolvedConfig(
+const resolvedConfig = (
   libraries: ResolvedConfig["libraries"] = {},
-): ResolvedConfig {
+): ResolvedConfig => {
   return {
     features: { print: true },
     libraries,
@@ -43,14 +43,14 @@ function resolvedConfig(
       packets: { fill: "tinted", palette: "accent" },
     },
   };
-}
+};
 
 // 設定を指定しなくても本文の HTML を返却する（正常系）
 test("test_render", async () => {
   // 準備
   const { render } = await loadRender();
   // 実行
-  const html = render("# 見出し");
+  const html = render({ markdown: "# 見出し" });
   // 検証
   expect(html).toMatch(/<h1[^>]*>見出し/);
 });
@@ -133,7 +133,10 @@ test("test_render_when_aliases", async () => {
     },
   ];
   // 実行
-  const html = render("ワークスペースと単体テストを実行する。\n", { aliases });
+  const html = render({
+    markdown: "ワークスペースと単体テストを実行する。\n",
+    aliases,
+  });
   // 検証
   // 下線の単語の隣に、種類の区分と内容を持つツールチップがある
   expect(html).toMatch(/<span class="mdmark-term"[^>]*>ワークスペース<\/span>/);
@@ -154,12 +157,14 @@ test("test_render_document_when_labels_given", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const markdown = wrapDirective("param", STRENGTH_TEXT);
+  const markdown = wrapDirective({ directive: "param", json: STRENGTH_TEXT });
   const config = { ...resolveConfig({}), labels: { paramCopy: "コピー" } };
   // 実行
   const { html } = renderDocument({ markdown, config });
   // 検証
-  expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe("コピー");
+  expect(plainText(innerHtml({ html, needle: "mdmark-param-copy" }))).toBe(
+    "コピー",
+  );
   expect(html).not.toContain("今の値をコピーする");
 });
 
@@ -172,14 +177,17 @@ test("test_collect_warnings", async () => {
   expect(lines[19]).toBe("<!-- tabz -->");
   expect(lines[21]).toBe('<!-- code: {"highlight": [9]} -->');
   // 実行
-  const warnings = collectWarnings(WARNINGS_MARKDOWN);
+  const warnings = collectWarnings({ markdown: WARNINGS_MARKDOWN });
   // 検証
   expect(warnings.map(({ line, kind }) => ({ line, kind }))).toEqual([
     { line: 1, kind: "retired_diagram" },
     { line: 22, kind: "syntax_warning" },
   ]);
   // 本文と項目をつなぐ空白は画面の文字に無いため、空白を除いて比べる
-  const text = plainText(render(WARNINGS_MARKDOWN)).replace(/\s+/g, "");
+  const text = plainText(render({ markdown: WARNINGS_MARKDOWN })).replace(
+    /\s+/g,
+    "",
+  );
   for (const warning of warnings) {
     expect(text).toContain(warning.message.replace(/\s+/g, ""));
   }
@@ -190,7 +198,7 @@ test("test_collect_warnings_when_clean", async () => {
   // 準備
   const { collectWarnings } = await loadRender();
   const markdown = [
-    wrapDirective("chart", REPLY_TIME_TEXT),
+    wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
     '<!-- table: {"kind": "data"} -->',
     "",
     "| 列 | 値 |",
@@ -200,7 +208,7 @@ test("test_collect_warnings_when_clean", async () => {
     "<!-- /table -->",
   ].join("\n");
   // 実行
-  const warnings = collectWarnings(markdown);
+  const warnings = collectWarnings({ markdown });
   // 検証
   expect(warnings).toEqual([]);
 });
@@ -253,13 +261,13 @@ test("test_render_document_when_references_docs", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "arch", path: "arch.md", title: "アーキテクチャ" },
       { id: "api", path: "api.md" },
     ],
-  } as MdmarkIndex;
+  };
   const references = {
     backlinks: { arch: ["api"] },
     glossary: [],
@@ -277,7 +285,9 @@ test("test_render_document_when_references_docs", async () => {
     references,
   });
   // 検証
-  expect(outerHtml(html, "mdmark-backlinks")).toContain(">公開関数の一覧</a>");
+  expect(outerHtml({ html, needle: "mdmark-backlinks" })).toContain(
+    ">公開関数の一覧</a>",
+  );
 });
 
 // 参照の表が無く索引の文書に title が無いときはファイル名で出す（正常系）
@@ -285,13 +295,13 @@ test("test_render_document_when_index_title_missing", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "arch", path: "arch.md", title: "アーキテクチャ" },
       { id: "api", path: "api.md", related: ["arch"] },
     ],
-  } as MdmarkIndex;
+  };
   // 実行
   const { html } = renderDocument({
     markdown: "# アーキテクチャ\n\n本文\n",
@@ -300,14 +310,14 @@ test("test_render_document_when_index_title_missing", async () => {
     docId: "arch",
   });
   // 検証
-  expect(outerHtml(html, "mdmark-backlinks")).toContain(">api</a>");
+  expect(outerHtml({ html, needle: "mdmark-backlinks" })).toContain(">api</a>");
 });
 
 // path を env.path に入れ、エイリアスの行から描く用語集の表のリンク先を描く文書からの相対パスにする（正常系）
 test("test_render_document_with_path", async () => {
   // 準備
   const { renderDocument } = await loadRender();
-  const aliases = [
+  const aliases: MdmarkAlias[] = [
     {
       alias_type: "term",
       row: "terms",
@@ -317,7 +327,7 @@ test("test_render_document_with_path", async () => {
       description: "HTML コメントで記載する指定",
       details: [{ title: "a", href: "docs/guide/a.md" }],
     },
-  ] as MdmarkAlias[];
+  ];
   // 実行
   const { html } = renderDocument({
     markdown: '<!-- glossary: {"alias_row": "terms"} -->\n',

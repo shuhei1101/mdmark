@@ -8,7 +8,7 @@ data_models:
     title: 参照の表
     container: src/knowledge/references.ts
     role: DTO
-    summary: '`collectReferences` が返却し、`mount`・`render` の `opts.references` が受け取る値（公開の型）'
+    summary: '`collectReferences` が返却し、`mount`・`render` の `references` が受け取る値（公開の型）'
     properties:
       - name: backlinks
         type: Record<string, string[]>
@@ -18,7 +18,7 @@ data_models:
         description: 各文書の用語集の表から入れた用語（`term`・`aliases`・`meaning`・`docId`・`avoid`）
       - name: docs
         type: MdmarkIndexDoc[] | undefined
-        description: 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`renderDocument` は `opts.index` の `docs` を使用する
+        description: 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`renderDocument` は `index` の `docs` を使用する
   - name: MdmarkGlossaryEntry
     title: 用語集の表の用語
     container: src/knowledge/references.ts

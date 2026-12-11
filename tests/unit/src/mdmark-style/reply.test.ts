@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createFakeEngine,
   FAKE_ELEMENTS,
@@ -41,7 +42,13 @@ const ALL_PARTS = {
 const ENGINE_NODE = { type: "engine", ref: 1 };
 
 /** 返答の描画の入力を作る */
-const replyEvent = (text: string, requestId = "r1") => ({
+const replyEvent = ({
+  text,
+  requestId = "r1",
+}: {
+  text: string;
+  requestId?: string;
+}) => ({
   component: "AssistantMessage" as const,
   props: { text, isFirstOfReply: true },
   surface: "terminal" as const,
@@ -50,10 +57,13 @@ const replyEvent = (text: string, requestId = "r1") => ({
 });
 
 /** ブロックを描く文脈を作る */
-const contextOf = (
-  $: ReturnType<typeof createFakeEngine>,
-  overrides: Record<string, unknown> = {},
-) => ({
+const contextOf = ({
+  $,
+  overrides = {},
+}: {
+  $: ReturnType<typeof createFakeEngine>;
+  overrides?: Record<string, unknown>;
+}) => ({
   elements: FAKE_ELEMENTS,
   surface: "terminal" as const,
   columns: 80,
@@ -92,7 +102,11 @@ test("test_render_reply_when_disabled", async () => {
   });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent("## 見出し"), next);
+  const node = await renderReply({
+    $,
+    e: replyEvent({ text: "## 見出し" }),
+    next,
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -103,10 +117,10 @@ test("test_render_reply_when_over_limit", async () => {
   const { renderReply } = await loadReply();
   const $ = createFakeEngine();
   const next = vi.fn(async () => ENGINE_NODE);
-  const rows = Array.from({ length: 10_000 }, (_, i) => `| ${i} | x |`);
+  const rows = Array.from({ length: 10_000 }, (...[_, i]) => `| ${i} | x |`);
   const text = ["| a | b |", "| --- | --- |", ...rows].join("\n");
   // 実行
-  const node = await renderReply($, replyEvent(text), next);
+  const node = await renderReply({ $, e: replyEvent({ text }), next });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -118,7 +132,7 @@ test("test_render_reply_when_settings_broken", async () => {
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent("## a"), next);
+  const node = await renderReply({ $, e: replyEvent({ text: "## a" }), next });
   // 検証
   expect(node).toBe(ENGINE_NODE);
   expect($.ui.log).toHaveBeenCalledTimes(1);
@@ -138,15 +152,17 @@ test("test_render_block_table", async () => {
   // 実行
   const node = renderBlock({
     block: WIDE_TABLE,
-    context: contextOf($, { columns: 40 }),
+    context: contextOf({ $, overrides: { columns: 40 } }),
   });
   // 検証
-  const lines = findNodes(node, (n) => n.type === "Text").map(textOf);
+  const lines = findNodes({ node, match: (n) => n.type === "Text" }).map(
+    textOf,
+  );
   expect(lines.length).toBeGreaterThan(0);
   for (const line of lines) {
     expect(displayWidth(line)).toBeLessThanOrEqual(40);
   }
-  expect(findNodes(node, (n) => "overflowX" in n.props)).toEqual([]);
+  expect(findNodes({ node, match: (n) => "overflowX" in n.props })).toEqual([]);
 });
 
 // デスクトップ版は横にスクロールする（正常系）
@@ -157,15 +173,18 @@ test("test_render_block_table_when_desktop", async () => {
   // 実行
   const node = renderBlock({
     block: WIDE_TABLE,
-    context: contextOf($, { columns: 40, surface: "desktop" }),
+    context: contextOf({ $, overrides: { columns: 40, surface: "desktop" } }),
   });
   // 検証
-  const scrolled = findNodes(node, (n) => n.props.overflowX === "scroll");
+  const scrolled = findNodes({
+    node,
+    match: (n) => n.props.overflowX === "scroll",
+  });
   expect(scrolled).toHaveLength(1);
-  const rowLine = findNodes(node, (n) => n.type === "Text")
+  const rowLine = findNodes({ node, match: (n) => n.type === "Text" })
     .map(textOf)
     .filter((line) => line.includes("aaaaaaaaaa"))
-    .sort((a, b) => b.length - a.length)[0];
+    .sort((...[a, b]) => b.length - a.length)[0];
   expect(rowLine).toContain("word word word word word word");
   expect(rowLine).toContain("note note note note");
 });
@@ -189,17 +208,20 @@ test("test_render_block_code", async () => {
     },
   };
   // 実行
-  const node = renderBlock({ block, context: contextOf($) });
+  const node = renderBlock({ block, context: contextOf({ $ }) });
   // 検証
   expect(
-    findNodes(node, (n) => n.type === "Box" && "backgroundColor" in n.props),
+    findNodes({
+      node,
+      match: (n) => n.type === "Box" && "backgroundColor" in n.props,
+    }),
   ).not.toEqual([]);
   expect(textOf(node)).toContain("a.ts");
   expect(textOf(node)).toContain("ts");
-  const [button] = findNodes(
+  const [button] = findNodes({
     node,
-    (n) => n.type === "Button" && n.props.label === "コピー",
-  );
+    match: (n) => n.type === "Button" && n.props.label === "コピー",
+  });
   expect(button).toBeDefined();
   await pressButton(button);
   expect($.ui.copy).toHaveBeenCalledWith(
@@ -223,25 +245,25 @@ test("test_render_block_callout", async () => {
     },
   };
   // 実行
-  const node = renderBlock({ block, context: contextOf($) });
+  const node = renderBlock({ block, context: contextOf({ $ }) });
   // 検証
   const color = styleColor({ name: "calloutWarning", theme: "dark" });
-  const bar = findNodes(
+  const bar = findNodes({
     node,
-    (n) => n.type === "Text" && textOf(n).includes("┃"),
-  );
+    match: (n) => n.type === "Text" && textOf(n).includes("┃"),
+  });
   expect(bar[0]?.props.color).toBe(color);
-  const label = findNodes(
+  const label = findNodes({
     node,
-    (n) => n.type === "Text" && textOf(n) === "WARNING",
-  );
+    match: (n) => n.type === "Text" && textOf(n) === "WARNING",
+  });
   expect(label[0]?.props).toEqual(
     expect.objectContaining({ bold: true, color }),
   );
 });
 
 /** 用語 `WS` の一致を作る */
-const wsMark = (line: number, start: number) => ({
+const wsMark = ({ line, start }: { line: number; start: number }) => ({
   line,
   start,
   end: start + 2,
@@ -252,10 +274,10 @@ const wsMark = (line: number, start: number) => ({
 
 /** 下線を付けた Text の文字 */
 const underlined = (node: unknown) =>
-  findNodes(
-    node as FakeNode,
-    (n) => n.type === "Text" && n.props.underline === true,
-  ).map(textOf);
+  findNodes({
+    node: unchecked<FakeNode>(node),
+    match: (n) => n.type === "Text" && n.props.underline === true,
+  }).map(textOf);
 
 // 注意書きの中の用語に下線を付ける（正常系）
 test("test_render_block_when_term_in_callout", async () => {
@@ -271,8 +293,11 @@ test("test_render_block_when_term_in_callout", async () => {
   });
   // 実行
   const node = renderBlock({
-    block: block as NonNullable<typeof block>,
-    context: contextOf($, { marks: [wsMark(2, 2)] }),
+    block: block satisfies NonNullable<typeof block>,
+    context: contextOf({
+      $,
+      overrides: { marks: [wsMark({ line: 2, start: 2 })] },
+    }),
   });
   // 検証
   expect(underlined(node)).toEqual(["WS"]);
@@ -289,8 +314,11 @@ test("test_render_block_when_term_after_inline_marker", async () => {
   const [block] = splitBlocks({ text: "a <!-- x --> WS", parts: ALL_PARTS });
   // 実行
   const node = renderBlock({
-    block: block as NonNullable<typeof block>,
-    context: contextOf($, { marks: [wsMark(1, 13)] }),
+    block: block satisfies NonNullable<typeof block>,
+    context: contextOf({
+      $,
+      overrides: { marks: [wsMark({ line: 1, start: 13 })] },
+    }),
   });
   // 検証
   expect(underlined(node)).toEqual(["WS"]);
@@ -301,21 +329,25 @@ test("test_render_fold", async () => {
   // 準備
   const { renderFold } = await loadReply();
   const $ = createFakeEngine();
-  const context = contextOf($);
+  const context = contextOf({ $ });
   const body = () => fakeH("Text", null, "中身");
   const draw = () =>
     renderFold({ key: "fold-test-1", title: "用語", body, context });
   // 実行
-  const closed = draw() as FakeNode;
-  const [button] = findNodes(closed, (n) => n.type === "Button");
+  const closed = unchecked<FakeNode>(draw());
+  const [button] = findNodes({
+    node: closed,
+    match: (n) => n.type === "Button",
+  });
   await pressButton(button);
-  const opened = draw() as FakeNode;
+  const opened = unchecked<FakeNode>(draw());
   // 検証
   expect(button?.props.label).toBe("▸ 用語");
   expect(textOf(closed)).not.toContain("中身");
-  expect(findNodes(opened, (n) => n.type === "Button")[0]?.props.label).toBe(
-    "▾ 用語",
-  );
+  expect(
+    findNodes({ node: opened, match: (n) => n.type === "Button" })[0]?.props
+      .label,
+  ).toBe("▾ 用語");
   expect(textOf(opened)).toContain("中身");
   expect($.ui.invalidate).toHaveBeenCalledTimes(1);
   expect($.ui.invalidate).toHaveBeenCalledWith("ui.render");
@@ -335,14 +367,17 @@ test("test_render_fold_when_other_block", async () => {
       "",
       "<!-- /details -->",
     ].join("\n");
-  const first = replyEvent(blockOf("一つ目"), "same");
-  const second = replyEvent(blockOf("二つ目"), "same");
+  const first = replyEvent({ text: blockOf("一つ目"), requestId: "same" });
+  const second = replyEvent({ text: blockOf("二つ目"), requestId: "same" });
   // 実行
-  const drawnFirst = await renderReply($, first, next);
-  const [button] = findNodes(drawnFirst, (n) => n.type === "Button");
+  const drawnFirst = await renderReply({ $, e: first, next });
+  const [button] = findNodes({
+    node: drawnFirst,
+    match: (n) => n.type === "Button",
+  });
   await pressButton(button);
-  const againFirst = await renderReply($, first, next);
-  const againSecond = await renderReply($, second, next);
+  const againFirst = await renderReply({ $, e: first, next });
+  const againSecond = await renderReply({ $, e: second, next });
   // 検証
   expect(textOf(againFirst)).toContain("一つ目の中身");
   expect(textOf(againSecond)).not.toContain("二つ目の中身");
@@ -380,7 +415,13 @@ test("test_count_tree_when_deep", async () => {
 });
 
 /** 2 列の表のブロック */
-const tableOf = (rows: string[][], extra: Record<string, unknown> = {}) => ({
+const tableOf = ({
+  rows,
+  extra = {},
+}: {
+  rows: string[][];
+  extra?: Record<string, unknown>;
+}) => ({
   kind: "table" as const,
   line: 1,
   table: {
@@ -397,12 +438,12 @@ test("test_render_block_table_when_figure_and_detail", async () => {
   // 準備
   const { renderBlock } = await loadReply();
   const $ = createFakeEngine();
-  const block = tableOf(
-    [
+  const block = tableOf({
+    rows: [
       ["りんご", "10"],
       ["みかん", "2"],
     ],
-    {
+    extra: {
       figure: 1,
       details: [
         {
@@ -413,17 +454,17 @@ test("test_render_block_table_when_figure_and_detail", async () => {
         },
       ],
     },
-  );
+  });
   // 実行
-  const node = renderBlock({ block, context: contextOf($) });
+  const node = renderBlock({ block, context: contextOf({ $ }) });
   // 検証
   const text = textOf(node);
   expect(text).toContain("表 1");
   expect(text.indexOf("表 1")).toBeLessThan(text.indexOf("名前"));
-  const [button] = findNodes(
+  const [button] = findNodes({
     node,
-    (n) => n.type === "Button" && textOf(n).includes("[ ▸ ]"),
-  );
+    match: (n) => n.type === "Button" && textOf(n).includes("[ ▸ ]"),
+  });
   expect(button).toBeDefined();
   const toggleAt = text.indexOf("[ ▸ ]");
   expect(toggleAt).toBeGreaterThan(text.indexOf("名前"));
@@ -443,16 +484,16 @@ test("test_render_block_when_inline_marks", async () => {
     markdown: "状態は `badge:green:完了` です",
   };
   // 実行
-  const node = renderBlock({ block, context: contextOf($) });
+  const node = renderBlock({ block, context: contextOf({ $ }) });
   // 検証
-  expect(findNodes(node, (n) => n.type === "Markdown")).toEqual([]);
-  const badges = findNodes(
+  expect(findNodes({ node, match: (n) => n.type === "Markdown" })).toEqual([]);
+  const badges = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Text" &&
       n.props.backgroundColor ===
         styleColor({ name: "accentGreenBg", theme: "dark" }),
-  );
+  });
   expect(badges.map((badge) => textOf(badge).trim())).toEqual(["完了"]);
   expect(textOf(node)).not.toContain("badge:");
 });
@@ -464,18 +505,18 @@ test("test_render_block_table_when_inline_marks", async () => {
   const { styleColor } = await loadTokens();
   const $ = createFakeEngine();
   const borders = (node: unknown) =>
-    findNodes(
-      node as FakeNode,
-      (n) => n.type === "Text" && textOf(n).includes("─"),
-    ).map(textOf);
+    findNodes({
+      node: unchecked<FakeNode>(node),
+      match: (n) => n.type === "Text" && textOf(n).includes("─"),
+    }).map(textOf);
   // 実行
   const node = renderBlock({
-    block: tableOf([["a", "`badge:green:完了`"]]),
-    context: contextOf($),
+    block: tableOf({ rows: [["a", "`badge:green:完了`"]] }),
+    context: contextOf({ $ }),
   });
   const plain = renderBlock({
-    block: tableOf([["a", "abcdef"]]),
-    context: contextOf($),
+    block: tableOf({ rows: [["a", "abcdef"]] }),
+    context: contextOf({ $ }),
   });
   const heading = renderBlock({
     block: {
@@ -483,23 +524,24 @@ test("test_render_block_table_when_inline_marks", async () => {
       line: 1,
       heading: { level: 2 as const, text: "`kbd:Ctrl+C` で止める" },
     },
-    context: contextOf($),
+    context: contextOf({ $ }),
   });
   // 検証
-  const badges = findNodes(
+  const badges = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Text" &&
       n.props.backgroundColor ===
         styleColor({ name: "accentGreenBg", theme: "dark" }),
-  );
+  });
   expect(badges.map(textOf)).toEqual([" 完了 "]);
   expect(textOf(node)).not.toContain("badge:");
   expect(borders(node)).toEqual(borders(plain));
-  const keys = findNodes(
-    heading,
-    (n) => n.type === "Text" && n.props.bold === true && textOf(n) === "[Ctrl]",
-  );
+  const keys = findNodes({
+    node: heading,
+    match: (n) =>
+      n.type === "Text" && n.props.bold === true && textOf(n) === "[Ctrl]",
+  });
   expect(keys).toHaveLength(1);
 });
 
@@ -508,28 +550,34 @@ test("test_render_block_table_when_detail_row_wrapped", async () => {
   // 準備
   const { renderBlock } = await loadReply();
   const $ = createFakeEngine();
-  const block = tableOf([["word ".repeat(8).trim(), "10"]], {
-    details: [
-      {
-        row: 0,
-        body: [
-          { kind: "markdown" as const, line: 5, markdown: "折り返しの詳細" },
-        ],
-      },
-    ],
+  const block = tableOf({
+    rows: [["word ".repeat(8).trim(), "10"]],
+    extra: {
+      details: [
+        {
+          row: 0,
+          body: [
+            { kind: "markdown" as const, line: 5, markdown: "折り返しの詳細" },
+          ],
+        },
+      ],
+    },
   });
-  const context = contextOf($, { columns: 24, blockKey: "r1:wrapped" });
+  const context = contextOf({
+    $,
+    overrides: { columns: 24, blockKey: "r1:wrapped" },
+  });
   // 実行
   const closed = renderBlock({ block, context });
-  const [button] = findNodes(
-    closed,
-    (n) => n.type === "Button" && textOf(n).includes("[ ▸ ]"),
-  );
+  const [button] = findNodes({
+    node: closed,
+    match: (n) => n.type === "Button" && textOf(n).includes("[ ▸ ]"),
+  });
   await pressButton(button);
   const opened = renderBlock({ block, context });
   // 検証
   expect(
-    findNodes(closed, (n) => n.type === "Text").filter((n) =>
+    findNodes({ node: closed, match: (n) => n.type === "Text" }).filter((n) =>
       textOf(n).includes("word"),
     ).length,
   ).toBeGreaterThan(1);

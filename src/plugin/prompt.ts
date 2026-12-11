@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Environment, Interpreter, Template } from "@huggingface/jinja";
 import { parse } from "yaml";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** パッケージの直下からのプロンプトファイルのフォルダ */
 export const PROMPTS_DIR = "content/prompts";
@@ -34,7 +35,18 @@ export class PromptError extends Error {
 type Node = Template["parsed"]["body"][number];
 
 /** 子のノードを読むために、ノードを辞書として扱う */
-type AnyNode = Node & Record<string, unknown>;
+type AnyNode = { type: string } & Record<string, unknown>;
+
+/** 構文木のノードか（`type` を持つオブジェクトか） */
+const isNode = (value: unknown): value is AnyNode =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  typeof value.type === "string";
+
+/** 例外の文 */
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 /** 本文の変数として扱わない組み込みの名前 */
 const BUILTIN_NAMES = new Set(["true", "false", "none"]);
@@ -49,20 +61,36 @@ const ALLOWED_FILTER = "length";
 type Visit = { node: unknown; scope: ReadonlySet<string> };
 
 /** ノードの子と、子の中で使用できるループ変数を返却する */
-type ChildrenOf = (
-  node: AnyNode,
-  scope: ReadonlySet<string>,
-  promptId: string,
-) => Visit[];
+type ChildrenOf = (args: {
+  node: AnyNode;
+  scope: ReadonlySet<string>;
+  promptId: string;
+}) => Visit[];
 
 /** ノードの並びを、同じループ変数でたどる子にする */
-const visitAll = (nodes: unknown, scope: ReadonlySet<string>): Visit[] =>
-  (nodes as unknown[]).map((node) => ({ node, scope }));
+const visitAll = ({
+  nodes,
+  scope,
+}: {
+  nodes: unknown;
+  scope: ReadonlySet<string>;
+}): Visit[] =>
+  Array.isArray(nodes) ? nodes.map((node) => ({ node, scope })) : [];
 
 /** フィルタが `length` か確かめる */
-const assertFilter = (node: AnyNode, promptId: string): void => {
-  const filter = node.filter as AnyNode;
-  if (filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
+const assertFilter = ({
+  node,
+  promptId,
+}: {
+  node: AnyNode;
+  promptId: string;
+}): void => {
+  const { filter } = node;
+  if (
+    !isNode(filter) ||
+    filter.type !== "Identifier" ||
+    filter.value !== ALLOWED_FILTER
+  ) {
     throw new PromptError(
       `プロンプト ${promptId} に使用しないフィルタがあります（使用できるのは ${ALLOWED_FILTER} だけです）`,
     );
@@ -70,69 +98,98 @@ const assertFilter = (node: AnyNode, promptId: string): void => {
 };
 
 /** for のループ変数の名前を返却する */
-const loopVariable = (node: AnyNode, promptId: string): string => {
-  const loopvar = node.loopvar as AnyNode;
-  if (loopvar.type !== "Identifier") {
+const loopVariable = ({
+  node,
+  promptId,
+}: {
+  node: AnyNode;
+  promptId: string;
+}): string => {
+  const { loopvar } = node;
+  if (
+    !isNode(loopvar) ||
+    loopvar.type !== "Identifier" ||
+    typeof loopvar.value !== "string"
+  ) {
     throw new PromptError(
       `プロンプト ${promptId} の for のループ変数は 1 つの名前にしてください`,
     );
   }
-  return loopvar.value as string;
+  return loopvar.value;
 };
 
 /** 使用する構文（変数・文字列・数・属性・length・比較・論理演算・if・for）のノードの子 */
 const CHILDREN_OF: Record<string, ChildrenOf> = {
-  Program: (node, scope) => visitAll(node.body, scope),
+  Program: ({ node, scope }) => visitAll({ nodes: node.body, scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
-  MemberExpression: (node, scope) => [
+  MemberExpression: ({ node, scope }) => [
     { node: node.object, scope },
     ...(node.computed === true ? [{ node: node.property, scope }] : []),
   ],
-  FilterExpression: (node, scope, promptId) => {
-    assertFilter(node, promptId);
+  FilterExpression: ({ node, scope, promptId }) => {
+    assertFilter({ node, promptId });
     return [{ node: node.operand, scope }];
   },
-  BinaryExpression: (node, scope) => [
+  BinaryExpression: ({ node, scope }) => [
     { node: node.left, scope },
     { node: node.right, scope },
   ],
-  UnaryExpression: (node, scope) => [{ node: node.argument, scope }],
-  If: (node, scope) => [
+  UnaryExpression: ({ node, scope }) => [{ node: node.argument, scope }],
+  If: ({ node, scope }) => [
     { node: node.test, scope },
-    ...visitAll(node.body, scope),
-    ...visitAll(node.alternate, scope),
+    ...visitAll({ nodes: node.body, scope }),
+    ...visitAll({ nodes: node.alternate, scope }),
   ],
-  For: (node, scope, promptId) => [
+  For: ({ node, scope, promptId }) => [
     { node: node.iterable, scope },
-    ...visitAll(
-      node.body,
-      new Set([...scope, LOOP_NAME, loopVariable(node, promptId)]),
-    ),
-    ...visitAll(node.defaultBlock, scope),
+    ...visitAll({
+      nodes: node.body,
+      scope: new Set([...scope, LOOP_NAME, loopVariable({ node, promptId })]),
+    }),
+    ...visitAll({ nodes: node.defaultBlock, scope }),
   ],
 };
 
+/** 使用する構文のノードと、その子を返却する関数を返却する。使用しない構文なら誤りにする */
+const usedNode = ({
+  node,
+  promptId,
+}: {
+  node: unknown;
+  promptId: string;
+}): { node: AnyNode; childrenOf: ChildrenOf } => {
+  const childrenOf = isNode(node) ? CHILDREN_OF[node.type] : undefined;
+  if (!isNode(node) || childrenOf === undefined) {
+    throw new PromptError(
+      `プロンプト ${promptId} に使用しない構文 ${isNode(node) ? node.type : String(node)} があります`,
+    );
+  }
+  return { node, childrenOf };
+};
+
+/** 変数のノードの名前（変数でなければ `undefined`） */
+const identifierName = (node: AnyNode): string | undefined =>
+  node.type === "Identifier" && typeof node.value === "string"
+    ? node.value
+    : undefined;
+
 /** 構文木から、指定されていない変数の名前を集める。使用しない構文があれば誤りにする */
-const collectUndefinedNames = (options: {
+const collectUndefinedNames = ({
+  program,
+  defined,
+  promptId,
+}: {
   program: Node;
   defined: ReadonlySet<string>;
   promptId: string;
 }): string[] => {
-  const { program, defined, promptId } = options;
   const missing = new Set<string>();
   const pending: Visit[] = [{ node: program, scope: new Set() }];
   for (let visit = pending.pop(); visit !== undefined; visit = pending.pop()) {
-    const node = visit.node as AnyNode;
-    const childrenOf = CHILDREN_OF[node.type];
-    if (childrenOf === undefined) {
-      throw new PromptError(
-        `プロンプト ${promptId} に使用しない構文 ${node.type} があります`,
-      );
-    }
-    const name =
-      node.type === "Identifier" ? (node.value as string) : undefined;
+    const { node, childrenOf } = usedNode({ node: visit.node, promptId });
+    const name = identifierName(node);
     if (
       name !== undefined &&
       !visit.scope.has(name) &&
@@ -141,24 +198,27 @@ const collectUndefinedNames = (options: {
     ) {
       missing.add(name);
     }
-    pending.push(...childrenOf(node, visit.scope, promptId));
+    pending.push(...childrenOf({ node, scope: visit.scope, promptId }));
   }
   return [...missing].sort();
 };
 
 /** テンプレートを解析し、未定義の変数と使用しない構文を確かめる */
-const parseChecked = (options: {
+const parseChecked = ({
+  source,
+  defined,
+  promptId,
+}: {
   source: string;
   defined: ReadonlySet<string>;
   promptId: string;
 }): Template => {
-  const { source, defined, promptId } = options;
   let template: Template;
   try {
     template = new Template(source);
   } catch (error) {
     throw new PromptError(
-      `プロンプト ${promptId} の Jinja を解析できません: ${(error as Error).message}`,
+      `プロンプト ${promptId} の Jinja を解析できません: ${messageOf(error)}`,
     );
   }
   const missing = collectUndefinedNames({
@@ -175,12 +235,15 @@ const parseChecked = (options: {
 };
 
 /** 部品の使用条件 `when` を Jinja の真偽で評価する */
-const evaluateWhen = (options: {
+const evaluateWhen = ({
+  when,
+  values,
+  promptId,
+}: {
   when: string;
   values: Record<string, unknown>;
   promptId: string;
 }): boolean => {
-  const { when, values, promptId } = options;
   const template = parseChecked({
     source: when,
     defined: new Set(Object.keys(values)),
@@ -211,23 +274,63 @@ const evaluateWhen = (options: {
   return new Interpreter(env).evaluate(expression, env).__bool__().value;
 };
 
-/** 値がオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+/** プロンプトファイルの種類 */
+const PROMPT_KINDS: readonly string[] = ["instructions", "tool", "hook"];
+
+/** 部品の本文の並びか */
+const isPromptTexts = (value: unknown): value is PromptPart["texts"] =>
+  Array.isArray(value) &&
+  value.every(
+    (text) =>
+      isRecord(text) &&
+      typeof text.lang === "string" &&
+      typeof text.text === "string",
+  );
+
+/** プロンプトファイルの部品か */
+const isPromptPart = (value: unknown): value is PromptPart =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  (value.when === undefined || typeof value.when === "string") &&
+  isPromptTexts(value.texts);
+
+/** 変数の定義か */
+const isPromptVars = (value: unknown): value is PromptFile["vars"] =>
+  value === undefined ||
+  (isRecord(value) &&
+    Object.values(value).every(
+      (definition) =>
+        isRecord(definition) &&
+        (definition.required === undefined ||
+          typeof definition.required === "boolean"),
+    ));
+
+/** 読み込んだ YAML がプロンプトファイルの形か */
+const isPromptFile = (value: unknown): value is PromptFile =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.kind === "string" &&
+  PROMPT_KINDS.includes(value.kind) &&
+  typeof value.lang === "string" &&
+  isPromptVars(value.vars) &&
+  Array.isArray(value.parts) &&
+  value.parts.every(isPromptPart);
 
 /** `{root}/content/prompts/{id}.yaml` を読み込み、実行時に要る確認をして返却する */
-export const loadPrompt = async (options: {
+export const loadPrompt = async ({
+  root,
+  id,
+}: {
   root: string;
   id: string;
 }): Promise<PromptFile> => {
-  const { root, id } = options;
   const relative = `${PROMPTS_DIR}/${id}.yaml`;
   let raw: string;
   try {
     raw = await readFile(join(root, relative), "utf8");
   } catch (error) {
     throw new PromptError(
-      `プロンプトファイル ${relative} を読み込めません: ${(error as Error).message}`,
+      `プロンプトファイル ${relative} を読み込めません: ${messageOf(error)}`,
     );
   }
   const value: unknown = parse(raw);
@@ -241,7 +344,12 @@ export const loadPrompt = async (options: {
       `プロンプトファイル ${relative} の id がパスと一致しません: ${String(value.id)}`,
     );
   }
-  const prompt = value as PromptFile;
+  if (!isPromptFile(value)) {
+    throw new PromptError(
+      `プロンプトファイル ${relative} の kind・lang・vars・parts の形が違います`,
+    );
+  }
+  const prompt = value;
   for (const part of prompt.parts) {
     const langs = part.texts.map((text) => text.lang);
     if (!langs.includes(prompt.lang)) {
@@ -259,10 +367,13 @@ export const loadPrompt = async (options: {
 };
 
 /** 必須の変数を確かめ、指定されていない任意の変数を既定値（無ければ null）で埋める */
-const fillValues = (
-  prompt: PromptFile,
-  vars: Record<string, unknown>,
-): Record<string, unknown> => {
+const fillValues = ({
+  prompt,
+  vars,
+}: {
+  prompt: PromptFile;
+  vars: Record<string, unknown>;
+}): Record<string, unknown> => {
   const definitions = Object.entries(prompt.vars ?? {});
   const missing = definitions.find(
     ([name, definition]) => definition.required === true && !(name in vars),
@@ -284,12 +395,15 @@ const fillValues = (
 };
 
 /** 部品 1 つの `lang` の本文を描く。本文の末尾の改行は残す（project-index の prompt-doc の keep_trailing_newline と同じ） */
-const renderPart = (options: {
+const renderPart = ({
+  prompt,
+  part,
+  values,
+}: {
   prompt: PromptFile;
   part: PromptPart;
   values: Record<string, unknown>;
 }): string => {
-  const { prompt, part, values } = options;
   const text = part.texts.find((item) => item.lang === prompt.lang)?.text;
   if (text === undefined) {
     throw new PromptError(
@@ -305,11 +419,14 @@ const renderPart = (options: {
 };
 
 /** 変数を指定して、`when` が真の部品の `lang` の本文を並び順につなぐ */
-export const renderPrompt = (
-  prompt: PromptFile,
-  vars: Record<string, unknown>,
-): string => {
-  const values = fillValues(prompt, vars);
+export const renderPrompt = ({
+  prompt,
+  vars,
+}: {
+  prompt: PromptFile;
+  vars: Record<string, unknown>;
+}): string => {
+  const values = fillValues({ prompt, vars });
   const rendered = prompt.parts
     .filter(
       (part) =>

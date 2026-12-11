@@ -29,9 +29,9 @@ const NESTED_NODES = [
 ];
 
 /** `button.mdmark-tree-toggle` の開始タグを現れた順に返却する */
-function togglesOf(html: string): string[] {
-  return findTags(html, "mdmark-tree-toggle");
-}
+const togglesOf = (html: string): string[] => {
+  return findTags({ html, needle: "mdmark-tree-toggle" });
+};
 
 // フォルダとファイルを分け、名前と元のテキストをエスケープする（正常系）
 test("test_render_tree", async () => {
@@ -102,9 +102,15 @@ test("test_render_tree_when_items", async () => {
   expect(notes).toContain(
     '<span class="mdmark-tree-note"><strong>必読</strong> <span class="mdmark-badge">新規</span></span>',
   );
-  expect(matches(notes, /mdmark-tree-note">/g)).toHaveLength(3);
-  expect(findTags(notes, 'data-file-icon="file-code"')).toHaveLength(1);
-  expect(findTags(notes, 'data-file-icon="file-text"')).toHaveLength(1);
+  expect(matches({ text: notes, pattern: /mdmark-tree-note">/g })).toHaveLength(
+    3,
+  );
+  expect(
+    findTags({ html: notes, needle: 'data-file-icon="file-code"' }),
+  ).toHaveLength(1);
+  expect(
+    findTags({ html: notes, needle: 'data-file-icon="file-text"' }),
+  ).toHaveLength(1);
   expect(more).toContain('<li class="mdmark-tree-more">');
   expect(more).toContain("ほかにもあります");
 });
@@ -132,7 +138,7 @@ test("test_render_tree_when_interactive", async () => {
     expect(bar).toBeGreaterThan(-1);
     expect(bar).toBeLessThan(html.indexOf('<ul class="mdmark-tree-list"'));
     expect(html).toContain('aria-hidden="true">tree<');
-    expect(findTags(html, "mdmark-code-copy")[0]).toContain(
+    expect(findTags({ html, needle: "mdmark-code-copy" })[0]).toContain(
       'data-state="idle"',
     );
   }
@@ -141,7 +147,7 @@ test("test_render_tree_when_interactive", async () => {
   expect(basicToggles).toHaveLength(2);
   expect(basicToggles[0]).toContain('aria-expanded="true"');
   expect(basicToggles[1]).toContain('aria-expanded="false"');
-  const closedLists = findTags(basic, 'hidden="until-found"');
+  const closedLists = findTags({ html: basic, needle: 'hidden="until-found"' });
   expect(closedLists).toHaveLength(1);
   const controls = /aria-controls="([^"]+)"/.exec(basicToggles[1] ?? "")?.[1];
   expect(controls).toBeTruthy();
@@ -168,7 +174,7 @@ test("test_render_tree_when_copy_fallback", async () => {
     html.lastIndexOf("</ul>"),
   );
   expect(html).toContain("ツリーのテキストを選択しています。");
-  expect(innerHtml(html, "<textarea")).toBe("src/\n└── index.ts");
+  expect(innerHtml({ html, needle: "<textarea" })).toBe("src/\n└── index.ts");
 });
 
 // 名前と拡張子からアイコンの種類を決める（正常系）
@@ -242,9 +248,11 @@ test("test_folder_open_by_default", async () => {
   const { folderOpenByDefault } = await loadTree();
   const depths = [0, 1, 2];
   // 実行
-  const unset = depths.map((depth) => folderOpenByDefault(depth, undefined));
-  const all = depths.map((depth) => folderOpenByDefault(depth, "all"));
-  const two = depths.map((depth) => folderOpenByDefault(depth, "2"));
+  const unset = depths.map((depth) => folderOpenByDefault({ depth }));
+  const all = depths.map((depth) =>
+    folderOpenByDefault({ depth, open: "all" }),
+  );
+  const two = depths.map((depth) => folderOpenByDefault({ depth, open: "2" }));
   // 検証
   expect(unset).toEqual([true, true, true]);
   expect(all).toEqual([true, true, true]);

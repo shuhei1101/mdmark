@@ -1,4 +1,5 @@
 import { iconNodeSvg, type MdmarkIconNode } from "./shared/icon-node.logic.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
@@ -25,7 +26,7 @@ export const lucideIconUrl = (name: string): string =>
 
 /** 読み込んだモジュールの既定の export が IconNode の構造か */
 const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
-  const node = (module as { default?: unknown } | null)?.default;
+  const node = isRecord(module) ? module.default : undefined;
   return Array.isArray(node) &&
     node.every(
       (item) =>
@@ -34,12 +35,18 @@ const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
         typeof item[1] === "object" &&
         item[1] !== null,
     )
-    ? (node as MdmarkIconNode)
+    ? (node satisfies MdmarkIconNode)
     : undefined;
 };
 
 /** 読み込めなかった名前の場所を、記載した文字の行内のコードに戻す */
-const revertToCode = (element: HTMLElement, name: string): HTMLElement => {
+const revertToCode = ({
+  element,
+  name,
+}: {
+  element: HTMLElement;
+  name: string;
+}): HTMLElement => {
   const code = document.createElement("code");
   code.textContent = `icon:${name}`;
   element.replaceWith(code);
@@ -47,7 +54,13 @@ const revertToCode = (element: HTMLElement, name: string): HTMLElement => {
 };
 
 /** 要素を含む、描く先の要素の直下のブロックを返却する */
-const blockOf = (root: HTMLElement, element: Element): Element => {
+const blockOf = ({
+  root,
+  element,
+}: {
+  root: HTMLElement;
+  element: Element;
+}): Element => {
   let block = element;
   while (block.parentElement && block.parentElement !== root) {
     block = block.parentElement;
@@ -56,10 +69,15 @@ const blockOf = (root: HTMLElement, element: Element): Element => {
 };
 
 /** アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前か（`HEAD` が 404 か）を返却する */
-export const findIconNode = async (options: {
+export const findIconNode = async ({
+  name,
+  icons,
+  importModule = importByUrl,
+  fetchHead = fetchHeadByUrl,
+}: {
   /** アイコンの名前 */
   name: string;
-  /** `opts.icons`（`<mdmark-comments>` は空のオブジェクト） */
+  /** `icons`（`<mdmark-comments>` は空のオブジェクト） */
   icons: Record<string, MdmarkIconNode>;
   /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
   importModule?: ImportIconModule;
@@ -68,12 +86,6 @@ export const findIconNode = async (options: {
 }): Promise<
   { node: MdmarkIconNode } | { node: undefined; notFound: boolean }
 > => {
-  const {
-    name,
-    icons,
-    importModule = importByUrl,
-    fetchHead = fetchHeadByUrl,
-  } = options;
   const own = Object.hasOwn(icons, name) ? icons[name] : undefined;
   if (own !== undefined) {
     return { node: own };
@@ -95,17 +107,21 @@ export const missingIconMessage = (name: string): string =>
   `の \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。記載した文字のまま表示しています。`;
 
 /** 描けなかったアイコンを記載した文字に戻し、Lucide に無い名前なら、ブロックの前に記載の警告を配置する */
-function revertIcons(options: {
+const revertIcons = ({
+  root,
+  name,
+  elements,
+  notFound,
+}: {
   root: HTMLElement;
   name: string;
   elements: HTMLElement[];
   notFound: boolean;
-}): void {
-  const { root, name, elements, notFound } = options;
+}): void => {
   for (const element of elements) {
-    const code = revertToCode(element, name);
+    const code = revertToCode({ element, name });
     if (notFound) {
-      blockOf(root, code).insertAdjacentHTML(
+      blockOf({ root, element: code }).insertAdjacentHTML(
         "beforebegin",
         renderSyntaxWarning({
           mark: `icon:${name}`,
@@ -114,13 +130,19 @@ function revertIcons(options: {
       );
     }
   }
-}
+};
 
 /** 中が空の行内のアイコンの名前ごとに、`icons` に無ければ jsDelivr のモジュールを 1 回だけ読み込み、svg を同じ名前の全ての場所に入れる。読み込めない名前は行内のコードに戻し、404 は記載の警告、それ以外は文書の先頭に通知ブロックを 1 つだけ配置する */
-export const loadInlineIcons = async (options: {
+export const loadInlineIcons = async ({
+  root,
+  icons,
+  isCurrent,
+  importModule = importByUrl,
+  fetchHead = fetchHeadByUrl,
+}: {
   /** 描く先の要素 */
   root: HTMLElement;
-  /** `opts.icons` */
+  /** `icons` */
   icons: Record<string, MdmarkIconNode>;
   /** 描いた文書がまだ今のものか。`import()`・`HEAD` の後に偽なら DOM に触れずに戻る */
   isCurrent: () => boolean;
@@ -129,13 +151,6 @@ export const loadInlineIcons = async (options: {
   /** `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`） */
   fetchHead?: FetchHead;
 }): Promise<void> => {
-  const {
-    root,
-    icons,
-    isCurrent,
-    importModule = importByUrl,
-    fetchHead = fetchHeadByUrl,
-  } = options;
   const byName = new Map<string, HTMLElement[]>();
   for (const element of root.querySelectorAll<HTMLElement>(
     "span.mdmark-inline-icon[data-icon]",

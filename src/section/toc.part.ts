@@ -11,15 +11,17 @@ export type TocHeading = {
 };
 
 /** 見出し 1 つのリンクを `li` の頭にする */
-function renderLink(heading: TocHeading): string {
+const renderLink = (heading: TocHeading): string => {
   return `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.text)}</a>`;
-}
+};
 
 /** 目次の HTML を返却する。h3 は直前の h2 の入れ子にする */
-export function renderToc(options: {
+export const renderToc = ({
+  headings,
+}: {
   /** 文書の h2・h3 */
   headings: TocHeading[];
-}): string {
+}): string => {
   const items: string[] = [];
   let children: string[] = [];
   let current: TocHeading | undefined;
@@ -32,7 +34,7 @@ export function renderToc(options: {
     current = undefined;
     children = [];
   };
-  for (const heading of options.headings) {
+  for (const heading of headings) {
     if (heading.level === 2) {
       flush();
       current = heading;
@@ -45,4 +47,4 @@ export function renderToc(options: {
   }
   flush();
   return `<nav class="mdmark-toc" aria-label="目次"><p class="mdmark-toc-title">目次</p><ul>${items.join("")}</ul></nav>`;
-}
+};

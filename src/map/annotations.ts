@@ -1,4 +1,5 @@
 import { NOTE_OWNER_PREFIX } from "../footnote/footnote.part.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** 図のツールチップに出す注記 1 つ */
 export type MapAnnotation = { number: number; html: string };
@@ -12,9 +13,12 @@ const numbersOf = (range: HTMLElement): Record<string, number> => {
   const raw = range.dataset.mapAnnotations;
   if (raw === undefined) return {};
   const parsed: unknown = JSON.parse(raw);
-  return typeof parsed === "object" && parsed !== null
-    ? (parsed as Record<string, number>)
-    : {};
+  if (!isRecord(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed).flatMap(([id, number]) =>
+      typeof number === "number" ? [[id, number]] : [],
+    ),
+  );
 };
 
 /** 注記の一覧の項目の本文を、戻るリンクを除いた行内の HTML にする（段落は `<br>` でつなぐ） */
@@ -27,11 +31,13 @@ const itemHtml = (item: Element): string => {
 };
 
 /** 範囲の `data-map-annotations` と補足の `notes` から、要素の ID ごとの注記（番号の順）を返却する。本文は描いた注記の一覧の項目から取得する */
-export const readMapAnnotations = (options: {
+export const readMapAnnotations = ({
+  range,
+  notes,
+}: {
   range: HTMLElement;
   notes: Record<string, { text?: string; annotations?: string[] }>;
 }): Record<string, MapAnnotation[]> => {
-  const { range, notes } = options;
   const numbers = numbersOf(range);
   const items = [
     ...scopeOf(range).querySelectorAll("details.mdmark-notes .mdmark-fn-item"),
@@ -46,7 +52,7 @@ export const readMapAnnotations = (options: {
         : [{ number, html: itemHtml(item) }];
     });
     if (found.length > 0) {
-      result[element] = found.sort((a, b) => a.number - b.number);
+      result[element] = found.sort((...[a, b]) => a.number - b.number);
     }
   }
   return result;

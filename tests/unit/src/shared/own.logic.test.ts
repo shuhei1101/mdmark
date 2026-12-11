@@ -9,7 +9,7 @@ test("test_mark_own", async () => {
   const { markOwn } = await loadOwn();
   const html = '<div class="a"><p>x &lt;y&gt;</p></div>';
   // 実行
-  const marked = markOwn(html, "n1");
+  const marked = markOwn({ html, nonce: "n1" });
   // 検証
   expect(marked).toBe(
     '<div data-mdmark-own="n1" class="a"><p data-mdmark-own="n1">x &lt;y&gt;</p></div>',

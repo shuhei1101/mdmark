@@ -1,4 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 
 /** グラフのカスタム要素のプロパティ */
 type GraphElement = HTMLElement & { definition?: unknown };
@@ -21,7 +22,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -54,13 +55,13 @@ const lineDefinition = (count: number): Record<string, unknown> => ({
   updated: "2026-11-24",
   x: {
     label: "Sprint",
-    ticks: Array.from({ length: count }, (_, index) => String(index + 1)),
+    ticks: Array.from({ length: count }, (...[_, index]) => String(index + 1)),
   },
   y: { label: "pt" },
   series: [
     {
       name: "pt",
-      points: Array.from({ length: count }, (_, index) => index + 2),
+      points: Array.from({ length: count }, (...[_, index]) => index + 2),
     },
   ],
 });
@@ -75,7 +76,9 @@ const pointCount = (element: HTMLElement): number =>
 test("test_normal", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-graph") as GraphElement);
+  const element = place(
+    unchecked<GraphElement>(document.createElement("mdmark-graph")),
+  );
   // 実行
   element.definition = lineDefinition(5);
   await vi.waitFor(() =>
@@ -113,7 +116,7 @@ test("test_error_when_definition_invalid", async () => {
   ];
   for (const definition of cases) {
     const element = place(
-      document.createElement("mdmark-graph") as GraphElement,
+      unchecked<GraphElement>(document.createElement("mdmark-graph")),
     );
     // 実行
     expect(() => {

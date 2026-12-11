@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** 先頭へ戻るボタンの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -21,7 +22,7 @@ const elements: HTMLElement[] = [];
 const detachers: Array<() => void> = [];
 
 /** 高さ DOCUMENT_HEIGHT の段落を持つ、描く先の要素をページの先頭に配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   el.className = "mdmark";
   const paragraph = document.createElement("p");
@@ -31,18 +32,24 @@ function createElement(): HTMLElement {
   document.body.prepend(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 描く先の要素に先頭へ戻るボタンを付け、後始末のために削除する関数を記録する */
-async function attach(el: HTMLElement, content: HTMLElement = el) {
+const attach = async ({
+  el,
+  content = el,
+}: {
+  el: HTMLElement;
+  content?: HTMLElement;
+}) => {
   const { attachBackToTop } = await loadBackToTop();
   const detach = attachBackToTop({ el, content });
   detachers.push(detach);
   return detach;
-}
+};
 
 /** 描く先の要素の中のボタンを返却する（無ければ例外） */
-function findButton(el: HTMLElement): HTMLButtonElement {
+const findButton = (el: HTMLElement): HTMLButtonElement => {
   const button = el.querySelector<HTMLButtonElement>(
     ":scope > button.mdmark-back-to-top",
   );
@@ -50,40 +57,39 @@ function findButton(el: HTMLElement): HTMLButtonElement {
     throw new Error("先頭へ戻るボタンが無い");
   }
   return button;
-}
+};
 
 /** 次の 2 フレームを待つ（スクロールの受け取りと、予約した再配置のフレーム） */
-async function nextFrames(): Promise<void> {
+const nextFrames = async (): Promise<void> => {
   for (let count = 0; count < 2; count += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-}
+};
 
 /** ページを指定の量までスクロールし、再配置を待つ */
-async function scrollPage(top: number): Promise<void> {
+const scrollPage = async (top: number): Promise<void> => {
   document.documentElement.scrollTop = top;
   window.dispatchEvent(new Event("scroll"));
   await nextFrames();
-}
+};
 
 /** 部品の左端から、ボタンをずらした先の右の位置（画面の右端からの px）を返却する */
-function avoidedRight(obstacle: HTMLElement): string {
+const avoidedRight = (obstacle: HTMLElement): string => {
   const { left } = obstacle.getBoundingClientRect();
   return `${document.documentElement.clientWidth - left + 8}px`;
-}
+};
 
 /** `matchMedia` を、動きを減らす設定に該当するかを決めた偽物に替える */
-function fakeReducedMotion(reduce: boolean): void {
-  window.matchMedia = vi.fn(
-    (query: string) =>
-      ({
-        matches: reduce && query === "(prefers-reduced-motion: reduce)",
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
+const fakeReducedMotion = (reduce: boolean): void => {
+  window.matchMedia = vi.fn((query: string) =>
+    unchecked<MediaQueryList>({
+      matches: reduce && query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
   );
-}
+};
 
 beforeEach(async () => {
   // ボタンの `position: fixed` と大きさは mdmark の CSS で決まる
@@ -112,7 +118,7 @@ afterEach(() => {
 test("test_attach_back_to_top", async () => {
   // 準備
   const el = createElement();
-  await attach(el);
+  await attach({ el });
   const button = findButton(el);
   // 実行
   await scrollPage(VIEWPORT.height - 1);
@@ -142,7 +148,7 @@ test("test_attach_back_to_top_when_obstacle", async () => {
   margin.style.width = "40px";
   margin.style.height = "100%";
   el.append(margin);
-  await attach(el);
+  await attach({ el });
   // 実行
   await scrollPage(VIEWPORT.height);
   // 検証
@@ -155,7 +161,7 @@ test("test_attach_back_to_top_when_obstacle", async () => {
 test("test_attach_back_to_top_when_minimap_added", async () => {
   // 準備
   const el = createElement();
-  await attach(el);
+  await attach({ el });
   await scrollPage(VIEWPORT.height);
   const band = document.createElement("div");
   band.className = "mdmark-diff-minimap";
@@ -179,7 +185,7 @@ test("test_attach_back_to_top_when_pressed", async () => {
   const el = createElement();
   const content = document.createElement("div");
   el.prepend(content);
-  await attach(el, content);
+  await attach({ el, content });
   await scrollPage(VIEWPORT.height);
   const expectedTop = window.scrollY + el.getBoundingClientRect().top;
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
@@ -189,8 +195,8 @@ test("test_attach_back_to_top_when_pressed", async () => {
   fakeReducedMotion(false);
   findButton(el).click();
   // 検証
-  const calls = scrollTo.mock.calls.map(
-    (call) => call[0] as unknown as ScrollToOptions,
+  const calls = scrollTo.mock.calls.map((call) =>
+    unchecked<ScrollToOptions>(call[0]),
   );
   expect(calls).toEqual([
     { top: expectedTop, behavior: "auto" },
@@ -206,7 +212,7 @@ test("test_attach_back_to_top_when_detached", async () => {
   const el = createElement();
   const content = document.createElement("div");
   el.prepend(content);
-  const detach = await attach(el, content);
+  const detach = await attach({ el, content });
   await scrollPage(VIEWPORT.height);
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   findButton(el).click();
@@ -232,7 +238,7 @@ test("test_attach_back_to_top_when_margin_overlaid", async () => {
   margin.style.height = "100%";
   el.append(margin);
   el.setAttribute("data-comment-margin", "overlay");
-  await attach(el);
+  await attach({ el });
   // 実行
   await scrollPage(VIEWPORT.height);
   // 検証

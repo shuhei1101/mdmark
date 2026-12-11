@@ -6,7 +6,7 @@ import {
   missingIconMessage,
 } from "../inline-icons.ts";
 import { loadPartModule } from "../part-modules.ts";
-import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
@@ -47,7 +47,11 @@ export type MdmarkSelectionActionDetail = MdmarkCommentQuoteDetail & {
 type ResolvedAction = MdmarkSelectionAction & { svg?: string };
 
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
-export async function resolveActionIcons(options: {
+export const resolveActionIcons = async ({
+  actions,
+  importModule,
+  fetchHead,
+}: {
   /** `checkSelectionActions` の `actions` */
   actions: Array<MdmarkSelectionAction & { index: number }>;
   /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
@@ -57,15 +61,14 @@ export async function resolveActionIcons(options: {
 }): Promise<{
   buttons: ResolvedAction[];
   missing: Array<{ index: number; name: string }>;
-}> {
-  const { actions, importModule, fetchHead } = options;
+}> => {
   const names = [...new Set(actions.map((action) => action.icon))];
   const found = new Map(
     await Promise.all(
       names.map(async (name): Promise<[string, string | undefined | false]> => {
         const bundled = bundledIconNode(name);
         if (bundled !== undefined) {
-          return [name, iconNodeSvg(bundled as MdmarkIconNode)];
+          return [name, iconNodeSvg(bundled)];
         }
         const result = await findIconNode({
           name,
@@ -96,7 +99,7 @@ export async function resolveActionIcons(options: {
     .filter((action) => found.get(action.icon) === false)
     .map(({ index, icon }) => ({ index, name: icon }));
   return { buttons, missing };
-}
+};
 
 /** カスタム要素の名前 */
 export const COMMENTS_ELEMENT_NAME = "mdmark-comments";
@@ -114,24 +117,36 @@ const PROPERTIES = [
   "selectionActions",
 ] as const;
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function emptyBase() {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 指定の誤り */
 type CommentsIssue = { name: string; reason: string };
 
 /** `comments`・`editable`・`removable`・`externalForm`・`matchIgnore` を確かめ、誤りがあれば最初の 1 つを返却する */
-const checkComments = (options: {
+const checkComments = ({
+  comments,
+  editable,
+  removable,
+  externalForm,
+  matchIgnore,
+}: {
   comments: unknown;
   editable: unknown;
   removable: unknown;
   externalForm: unknown;
   matchIgnore: unknown;
 }): CommentsIssue | undefined => {
-  const { comments, editable, removable, externalForm, matchIgnore } = options;
   if (!Array.isArray(comments)) {
     return {
       name: "comments",
@@ -250,9 +265,9 @@ export class MdmarkCommentsElement extends BaseElement {
   connectedCallback(): void {
     for (const name of PROPERTIES) {
       if (Object.hasOwn(this, name)) {
-        const value: unknown = (this as Record<string, unknown>)[name];
-        delete (this as Record<string, unknown>)[name];
-        (this as Record<string, unknown>)[name] = value;
+        const value: unknown = Reflect.get(this, name);
+        Reflect.deleteProperty(this, name);
+        Reflect.set(this, name, value);
       }
     }
     this.scheduleAttach();
@@ -313,10 +328,10 @@ export class MdmarkCommentsElement extends BaseElement {
     }
     const resolved = resolveActionIcons({ actions });
     const [controller] = await Promise.all([
-      this.#attachModule(
-        [...this.#comments],
-        resolved.then(({ buttons }) => buttons),
-      ),
+      this.#attachModule({
+        comments: [...this.#comments],
+        buttonsPromise: resolved.then(({ buttons }) => buttons),
+      }),
       resolved.then(({ missing }) => {
         if (attach === this.#attaches) {
           this.#showMissingIcons(missing);
@@ -360,13 +375,16 @@ export class MdmarkCommentsElement extends BaseElement {
   }
 
   /** コメントの部品のモジュールを読み込み、イベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。読み込めなければ通知ブロックを配置して `undefined` を返却する */
-  async #attachModule(
-    comments: MdmarkComment[],
-    buttonsPromise: Promise<ResolvedAction[]>,
-  ): Promise<CommentsController | undefined> {
+  async #attachModule({
+    comments,
+    buttonsPromise,
+  }: {
+    comments: MdmarkComment[];
+    buttonsPromise: Promise<ResolvedAction[]>;
+  }): Promise<CommentsController | undefined> {
     try {
       const [{ module }, buttons] = await Promise.all([
-        loadPartModule("comments"),
+        loadPartModule({ name: "comments" }),
         buttonsPromise,
       ]);
       return await module.attachComments({
@@ -413,7 +431,7 @@ export class MdmarkCommentsElement extends BaseElement {
 
   /** `load` は指定されたコメントを返却し、保存・修正・削除はそれぞれのイベントを送信する読み込みと保存の関数 */
   #store(comments: MdmarkComment[]): MdmarkCommentStore {
-    const send = <T>(type: string, detail: T): void => {
+    const send = <T>({ type, detail }: { type: string; detail: T }): void => {
       this.dispatchEvent(
         new CustomEvent<T>(type, { detail, bubbles: true, composed: true }),
       );
@@ -421,15 +439,21 @@ export class MdmarkCommentsElement extends BaseElement {
     return {
       load: async () => comments,
       save: async ({ comment }) => {
-        send<MdmarkCommentDraft>("mdmark-comment-save", comment);
+        send<MdmarkCommentDraft>({
+          type: "mdmark-comment-save",
+          detail: comment,
+        });
         return { id: "", ...comment };
       },
       ...(this.#editable
         ? {
             update: async ({ id, body }: { id: string; body: string }) => {
-              send<MdmarkCommentEditDetail>("mdmark-comment-edit", {
-                id,
-                body,
+              send<MdmarkCommentEditDetail>({
+                type: "mdmark-comment-edit",
+                detail: {
+                  id,
+                  body,
+                },
               });
             },
           }
@@ -437,7 +461,10 @@ export class MdmarkCommentsElement extends BaseElement {
       ...(this.#removable
         ? {
             remove: async ({ id }: { id: string }) => {
-              send<MdmarkCommentRemoveDetail>("mdmark-comment-remove", { id });
+              send<MdmarkCommentRemoveDetail>({
+                type: "mdmark-comment-remove",
+                detail: { id },
+              });
             },
           }
         : {}),

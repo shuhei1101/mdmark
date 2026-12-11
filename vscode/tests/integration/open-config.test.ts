@@ -29,8 +29,11 @@ suite("設定ファイルを開く", () => {
   // 設定ファイルがあれば、そのままエディタで開く
   test("test_normal", async () => {
     // 準備
-    await writeFixture("guide.md", "# 見出し\n");
-    await writeFixture("mdmark.config.yaml", "features:\n  callout: false\n");
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "features:\n  callout: false\n",
+    });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openConfig");
@@ -49,7 +52,7 @@ suite("設定ファイルを開く", () => {
   // 設定ファイルが無いとき、作成と回答すると雛形を書き込んで開く
   test("test_normal_when_template_created", async () => {
     // 準備
-    await writeFixture("guide.md", "# 見出し\n");
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
     await openMarkdown("guide.md");
     trackFile("mdmark.config.yaml");
     messages.answer = "作成";
@@ -75,7 +78,7 @@ suite("設定ファイルを開く", () => {
     );
     const text = await readFixture("mdmark.config.yaml");
     assert.ok(text.includes("# features:") && text.includes("# libraries:"));
-    const parsed = parse(text) as Record<string, unknown> | null;
+    const parsed: Record<string, unknown> | null = parse(text);
     assert.ok(
       parsed === null || (!("features" in parsed) && !("libraries" in parsed)),
     );
@@ -84,7 +87,7 @@ suite("設定ファイルを開く", () => {
   // 作らないを選ぶとファイルを書き込まない
   test("test_error_when_template_declined", async () => {
     // 準備
-    await writeFixture("guide.md", "# 見出し\n");
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
     await openMarkdown("guide.md");
     messages.answer = undefined;
     const editors = vscode.window.visibleTextEditors.length;

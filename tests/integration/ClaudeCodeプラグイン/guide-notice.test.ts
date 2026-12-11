@@ -11,47 +11,57 @@ const NOTICE_BODY =
   "記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。";
 
 /** 記録のフォルダを一時フォルダの下に用意し、フックに渡す環境変数と一緒に返却する */
-async function createNoticeDir(): Promise<{
+const createNoticeDir = async (): Promise<{
   root: string;
   dir: string;
   env: Record<string, string>;
-}> {
+}> => {
   const root = await createTempDir();
   const dir = join(root, "notices");
   return { root, dir, env: { MDMARK_GUIDE_NOTICE_DIR: dir } };
-}
+};
 
 /** フォルダの中のファイルの名前。フォルダが無ければ空 */
-async function listNames(dir: string): Promise<string[]> {
+const listNames = async (dir: string): Promise<string[]> => {
   try {
     return (await readdir(dir)).sort();
   } catch {
     return [];
   }
-}
+};
 
 /** `file_path` への `tool_name` の PreToolUse の呼び出しの JSON */
-function toolInput(options: {
+const toolInput = ({
+  sessionId,
+  toolName,
+  filePath,
+}: {
   sessionId: string;
   toolName: "Write" | "Edit";
   filePath: string;
-}): string {
+}): string => {
   return JSON.stringify({
-    session_id: options.sessionId,
+    session_id: sessionId,
     hook_event_name: "PreToolUse",
-    tool_name: options.toolName,
-    tool_input: { file_path: options.filePath, content: "# A" },
+    tool_name: toolName,
+    tool_input: { file_path: filePath, content: "# A" },
   });
-}
+};
 
 /** `prompt` の UserPromptSubmit の呼び出しの JSON */
-function promptInput(sessionId: string, prompt: string): string {
+const promptInput = ({
+  sessionId,
+  prompt,
+}: {
+  sessionId: string;
+  prompt: string;
+}): string => {
   return JSON.stringify({
     session_id: sessionId,
     hook_event_name: "UserPromptSubmit",
     prompt,
   });
-}
+};
 
 // .mark.md への Write でセッションの 1 回目だけ案内し、記録してから返却する（正常系）
 test("test_normal", async () => {
@@ -141,7 +151,10 @@ test("test_normal_when_prompt_asks_mdmark", async () => {
     pluginDir: builtPluginDir(),
     event: "UserPromptSubmit",
     env,
-    input: promptInput("s3", "設計メモを MDMark で書いて"),
+    input: promptInput({
+      sessionId: "s3",
+      prompt: "設計メモを MDMark で書いて",
+    }),
   });
   // 検証
   expect(result.code).toBe(0);
@@ -163,7 +176,7 @@ test("test_normal_when_prompt_without_mdmark", async () => {
     pluginDir: builtPluginDir(),
     event: "UserPromptSubmit",
     env,
-    input: promptInput("s4", "README を直して"),
+    input: promptInput({ sessionId: "s4", prompt: "README を直して" }),
   });
   // 検証
   expect(result.code).toBe(0);

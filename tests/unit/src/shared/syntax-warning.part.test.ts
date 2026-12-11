@@ -23,7 +23,7 @@ test("test_render_syntax_warning", async () => {
   expect(html).toContain(
     "<code>&lt;!-- table: {&quot;kind&quot;: &quot;x&quot;} --&gt;</code>",
   );
-  expect(matches(html, /<li>/g)).toHaveLength(1);
+  expect(matches({ text: html, pattern: /<li>/g })).toHaveLength(1);
   expect(html).toContain("<code>kind</code>");
 });
 

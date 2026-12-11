@@ -6,16 +6,22 @@ import { pushWarning } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn, textOf } from "../shared/tokens.syntax.ts";
 
 /** GitHub と同じ規則で文字を ID の元にする。作れないときは空文字 */
-export function slugBase(text: string): string {
+export const slugBase = (text: string): string => {
   return text
     .toLowerCase()
     .trim()
     .replace(/[^\p{L}\p{N}\p{M}_\- ]/gu, "")
     .replaceAll(" ", "-");
-}
+};
 
 /** 見出しの文字から GitHub と同じ規則で ID を作り、使用済みの ID には `-1`・`-2` を付ける */
-export function slugify(text: string, used: Map<string, number>): string {
+export const slugify = ({
+  text,
+  used,
+}: {
+  text: string;
+  used: Map<string, number>;
+}): string => {
   const base = slugBase(text) || "heading";
   const count = used.get(base);
   if (count === undefined) {
@@ -24,7 +30,7 @@ export function slugify(text: string, used: Map<string, number>): string {
   }
   used.set(base, count + 1);
   return `${base}-${count + 1}`;
-}
+};
 
 /** 見出しの文字の末尾の空白と `{#名前}`（名前は空白と `}` を含まない 1 文字以上） */
 const HEADING_NAME_PATTERN = /^(.*\S)\s+\{#([^\s}]+)\}$/su;
@@ -101,7 +107,7 @@ const dropDuplicatedNames = (entries: HeadingEntry[]): HeadingEntry[] => {
 };
 
 /** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンなら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
-export function assignHeadingIds(state: StateCore): void {
+export const assignHeadingIds = (state: StateCore): void => {
   const env = envOf(state);
   const entries = collectHeadings(state);
   const duplicated = dropDuplicatedNames(entries);
@@ -112,25 +118,29 @@ export function assignHeadingIds(state: StateCore): void {
     ),
   );
   for (const { open, inline, text, idName } of entries) {
-    const id = idName ?? slugify(text, used);
+    const id = idName ?? slugify({ text, used });
     open.attrSet("id", id);
     open.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open.tag.slice(1)), id, text });
-    if (featureOn(state, "anchors")) {
+    if (featureOn({ state, name: "anchors" })) {
       const anchor = new state.Token("html_inline", "", 0);
-      anchor.content = markOwn(
-        `<a class="mdmark-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(text)}」へのリンク"></a>`,
-        env.nonce,
-      );
+      anchor.content = markOwn({
+        html: `<a class="mdmark-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(text)}」へのリンク"></a>`,
+        nonce: env.nonce,
+      });
       anchor.meta = { role: "heading-anchor" };
       inline.children?.push(anchor);
     }
   }
   for (const entry of duplicated.reverse()) {
-    pushWarning(state, state.tokens.indexOf(entry.open), {
-      mark: `{#${entry.name}}`,
-      message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
-      source: entry.open,
+    pushWarning({
+      state,
+      index: state.tokens.indexOf(entry.open),
+      warning: {
+        mark: `{#${entry.name}}`,
+        message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
+        source: entry.open,
+      },
     });
   }
-}
+};

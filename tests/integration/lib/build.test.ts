@@ -19,6 +19,7 @@ import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { MAX_DIST_FILE_BYTES, main } from "../../../scripts/build.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { copyPluginInputs, writeRootPackageJson } from "../plugin-inputs.ts";
 
 const execFileAsync = promisify(execFile);
@@ -65,7 +66,7 @@ afterAll(async () => {
 });
 
 /** 一時フォルダに作業ツリー（コピー元・version.ini・依存）を作り、そのパスを返却する */
-async function createWorkTree(versionIni: string): Promise<string> {
+const createWorkTree = async (versionIni: string): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-build-"));
   createdRoots.push(root);
   await cp(templateRoot, root, { recursive: true });
@@ -76,10 +77,16 @@ async function createWorkTree(versionIni: string): Promise<string> {
     "dir",
   );
   return root;
-}
+};
 
 /** 一時フォルダの git で、署名なしに git を実行する */
-async function git(root: string, args: string[]): Promise<void> {
+const git = async ({
+  root,
+  args,
+}: {
+  root: string;
+  args: string[];
+}): Promise<void> => {
   await execFileAsync(
     "git",
     [
@@ -93,40 +100,46 @@ async function git(root: string, args: string[]): Promise<void> {
     ],
     { cwd: root },
   );
-}
+};
 
 /** 手順を 1 つ持つ `steps.yaml` の本文（`to` を省いて構造の誤りにもできる） */
-function stepsYaml(options?: { withoutTo?: boolean }): string {
+const stepsYaml = ({ withoutTo }: { withoutTo?: boolean } = {}): string => {
   return [
     "steps:",
     "  - op: rename_key",
     "    description: legacy を renamed に改める",
     "    file: config",
     "    from: legacy",
-    ...(options?.withoutTo ? [] : ["    to: renamed"]),
+    ...(withoutTo ? [] : ["    to: renamed"]),
     "",
   ].join("\n");
-}
+};
 
 /** `v0.3.0` のタグを打った作業ツリーを作る。タグの commit は今の Schema と、手順なしの一覧が空の `migrations/` を持つ */
-async function createTaggedWorkTree(versionIni: string): Promise<string> {
+const createTaggedWorkTree = async (versionIni: string): Promise<string> => {
   const root = await createWorkTree(versionIni);
   await mkdir(join(root, "migrations"), { recursive: true });
   await writeFile(join(root, "migrations", "no-steps.yaml"), "entries: []\n");
-  await git(root, ["init", "--quiet"]);
-  await git(root, ["add", "schemas", "migrations", "version.ini"]);
-  await git(root, ["commit", "--quiet", "-m", "初期"]);
-  await git(root, ["tag", "v0.3.0"]);
+  await git({ root, args: ["init", "--quiet"] });
+  await git({ root, args: ["add", "schemas", "migrations", "version.ini"] });
+  await git({ root, args: ["commit", "--quiet", "-m", "初期"] });
+  await git({ root, args: ["tag", "v0.3.0"] });
   return root;
-}
+};
 
 /** ファイルの中身の SHA-256（16 進数） */
-function sha256(text: string): string {
+const sha256 = (text: string): string => {
   return createHash("sha256").update(text).digest("hex");
-}
+};
 
 /** 手順なしの一覧の本文を 1 行で作る */
-function noStepsYaml(schema: string, hash: string): string {
+const noStepsYaml = ({
+  schema,
+  hash,
+}: {
+  schema: string;
+  hash: string;
+}): string => {
   return [
     "entries:",
     "  - version: next",
@@ -135,13 +148,16 @@ function noStepsYaml(schema: string, hash: string): string {
     "    reason: 省いてよいキーを追加しただけで、古い設定もそのまま合う",
     "",
   ].join("\n");
-}
+};
 
 /** 入口 `node scripts/build.ts` を子プロセスとして実行し、終了コードと標準エラーを返却する */
-async function runBuild(
-  root: string,
-  args: string[],
-): Promise<{ code: number; stderr: string }> {
+const runBuild = async ({
+  root,
+  args,
+}: {
+  root: string;
+  args: string[];
+}): Promise<{ code: number; stderr: string }> => {
   try {
     const { stderr } = await execFileAsync(
       process.execPath,
@@ -150,25 +166,25 @@ async function runBuild(
     );
     return { code: 0, stderr };
   } catch (error) {
-    const failed = error as { code?: number; stderr?: string };
+    const failed = unchecked<{ code?: number; stderr?: string }>(error);
     return { code: failed.code ?? -1, stderr: failed.stderr ?? "" };
   }
-}
+};
 
 /** 作業ツリーの `plugin/.claude-plugin/plugin.json` の本文を返却する */
-async function readPluginManifest(root: string): Promise<string> {
+const readPluginManifest = async (root: string): Promise<string> => {
   return readFile(
     join(root, "plugin", ".claude-plugin", "plugin.json"),
     "utf8",
   );
-}
+};
 
 /** ビルドした dist/index.js を読み込み、version() の戻り値を返却する */
-async function readBuiltVersion(root: string): Promise<string> {
+const readBuiltVersion = async (root: string): Promise<string> => {
   const url = pathToFileURL(join(root, "dist", "index.js")).href;
   const built: { version: () => string } = await import(url);
   return built.version();
-}
+};
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -185,7 +201,7 @@ test("test_normal", { timeout: BUILD_TIMEOUT_MS }, async () => {
   const root = await createWorkTree("v0.0.0\n");
   // `retired-diagrams.mjs` を持つ移行の手順のフォルダ
   await cp(
-    migrationsDirOf("retired-diagrams.mjs"),
+    migrationsDirOf({ script: "retired-diagrams.mjs" }),
     join(root, "migrations", "next"),
     { recursive: true },
   );
@@ -195,7 +211,7 @@ test("test_normal", { timeout: BUILD_TIMEOUT_MS }, async () => {
   });
   const manifestBefore = await readPluginManifest(root);
   // 実行
-  const { code } = await runBuild(root, []);
+  const { code } = await runBuild({ root, args: [] });
   // 検証
   expect(code).toBe(0);
   expect(existsSync(join(root, "dist", "index.js"))).toBe(true);
@@ -298,7 +314,7 @@ test("test_normal_when_version_given", {
   const root = await createWorkTree("v0.0.0\n");
   const manifestBefore = await readPluginManifest(root);
   // 実行
-  const { code } = await runBuild(root, ["--version", "v0.0.1"]);
+  const { code } = await runBuild({ root, args: ["--version", "v0.0.1"] });
   // 検証
   expect(code).toBe(0);
   expect(await readBuiltVersion(root)).toBe("v0.0.1");
@@ -312,7 +328,7 @@ test("test_error_when_version_format_invalid", async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
   // 実行
-  const { code, stderr } = await runBuild(root, ["--version", "1.2"]);
+  const { code, stderr } = await runBuild({ root, args: ["--version", "1.2"] });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -331,7 +347,7 @@ test("test_error_when_dist_file_too_large", {
     errors.push(args.join(" "));
   });
   // 実行
-  const code = await main([], { root, maxBytes: 1 });
+  const code = await main({ argv: [], options: { root, maxBytes: 1 } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -339,9 +355,15 @@ test("test_error_when_dist_file_too_large", {
 });
 
 /** 作業ツリーの `src/index.ts` の末尾（最上位）に、コードを追加する */
-async function appendToEntry(root: string, code: string): Promise<void> {
+const appendToEntry = async ({
+  root,
+  code,
+}: {
+  root: string;
+  code: string;
+}): Promise<void> => {
   await appendFile(join(root, "src", "index.ts"), `\n${code}\n`);
-}
+};
 
 // 下限に無い API を確認せずに使用すると、記載した配布物を削除して終わる（異常系）
 test("test_error_when_api_missing_in_baseline_browser", {
@@ -349,9 +371,9 @@ test("test_error_when_api_missing_in_baseline_browser", {
 }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
-  await appendToEntry(root, 'new Intl.Segmenter("ja");');
+  await appendToEntry({ root, code: 'new Intl.Segmenter("ja");' });
   // 実行
-  const { code, stderr } = await runBuild(root, []);
+  const { code, stderr } = await runBuild({ root, args: [] });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -375,10 +397,10 @@ test("test_error_when_schema_changed_without_steps", async () => {
   // SHA-256 が変える前の Schema のものの行は、合わない
   await writeFile(
     join(root, "migrations", "no-steps.yaml"),
-    noStepsYaml("mdmark.index.schema.json", sha256(before)),
+    noStepsYaml({ schema: "mdmark.index.schema.json", hash: sha256(before) }),
   );
   // 実行
-  const { code, stderr } = await runBuild(root, []);
+  const { code, stderr } = await runBuild({ root, args: [] });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -394,7 +416,7 @@ test("test_error_when_next_steps_left_in_release", async () => {
   await mkdir(join(root, "migrations", "next"), { recursive: true });
   await writeFile(join(root, "migrations", "next", "steps.yaml"), stepsYaml());
   // 実行
-  const { code, stderr } = await runBuild(root, []);
+  const { code, stderr } = await runBuild({ root, args: [] });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -417,7 +439,7 @@ test("test_error_when_steps_invalid", async () => {
     stepsYaml({ withoutTo: true }),
   );
   // 実行
-  const { code, stderr } = await runBuild(root, []);
+  const { code, stderr } = await runBuild({ root, args: [] });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -459,17 +481,20 @@ test("test_normal_when_released_migrations_kept", {
   for (const [name, text] of Object.entries(committed)) {
     await writeFile(join(released, name), text);
   }
-  await git(root, ["init", "--quiet"]);
-  await git(root, ["add", "schemas", "migrations", "version.ini"]);
-  await git(root, ["commit", "--quiet", "-m", "v0.3.0 を出す"]);
-  await git(root, ["tag", "v0.3.0"]);
+  await git({ root, args: ["init", "--quiet"] });
+  await git({ root, args: ["add", "schemas", "migrations", "version.ini"] });
+  await git({ root, args: ["commit", "--quiet", "-m", "v0.3.0 を出す"] });
+  await git({ root, args: ["tag", "v0.3.0"] });
   await mkdir(next, { recursive: true });
   await writeFile(join(next, "steps.yaml"), migrationScriptSteps);
   await writeFile(join(next, "marker-json.mjs"), "\n");
   await writeFile(join(next, "retired-diagrams.mjs"), "\n");
   for (const args of [["--develop"], []]) {
     // 実行（配布ファイルの上限は差し替えず、NFR-1 の上限で検査する）
-    const code = await main(args, { root, maxBytes: MAX_DIST_FILE_BYTES });
+    const code = await main({
+      argv: args,
+      options: { root, maxBytes: MAX_DIST_FILE_BYTES },
+    });
     // 検証
     expect(code).toBe(0);
     const { stdout } = await execFileAsync(
@@ -491,9 +516,9 @@ test("test_normal_when_released_migrations_kept", {
 test("test_normal_when_develop", { timeout: BUILD_TIMEOUT_MS }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
-  await git(root, ["init", "--quiet"]);
-  await git(root, ["add", "--all", ":!node_modules"]);
-  await git(root, ["commit", "--quiet", "-m", "develop"]);
+  await git({ root, args: ["init", "--quiet"] });
+  await git({ root, args: ["add", "--all", ":!node_modules"] });
+  await git({ root, args: ["commit", "--quiet", "-m", "develop"] });
   const { stdout } = await execFileAsync(
     "git",
     ["rev-parse", "--short=7", "HEAD"],
@@ -501,9 +526,12 @@ test("test_normal_when_develop", { timeout: BUILD_TIMEOUT_MS }, async () => {
   );
   const expected = `v0.0.0+develop.${stdout.trim()}`;
   // 実行（配布ファイルの上限は差し替えず、NFR-1 の上限で検査する）
-  const code = await main(["--develop"], {
-    root,
-    maxBytes: MAX_DIST_FILE_BYTES,
+  const code = await main({
+    argv: ["--develop"],
+    options: {
+      root,
+      maxBytes: MAX_DIST_FILE_BYTES,
+    },
   });
   // 検証
   expect(code).toBe(0);

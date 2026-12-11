@@ -68,7 +68,7 @@ functions:
       - name: test_parse_er_diagram_when_unreadable
         case: 異常
         summary: 読み取れない行
-        condition: '関連の行 `顧客 -> 注文`'
+        condition: 関連の行 `顧客 -> 注文`
         mock: なし
         expected: '`map_invalid` が 1 件で、行番号と `||--o{` の記載例を含み、ほかのテーブルと関連は読み取れる'
       - name: test_parse_er_diagram_when_unclosed
@@ -98,11 +98,15 @@ functions:
     summary: テーブルが相手のテーブルとの関連の端をつなぐ列を返却する
     scope: public
     args:
-      - name: table
+      - name: params
+        type: '{ table: ErTable; other: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.table
         type: ErTable
         required: true
         description: 端のテーブル
-      - name: other
+      - name: params.other
         type: string
         required: true
         description: 相手のテーブル名
@@ -129,15 +133,19 @@ functions:
     summary: 2 つのテーブルをつなぐ最短の経路に乗る全ての関連と、1 の側から多の側へたどる関連を返却する
     scope: public
     args:
-      - name: relations
+      - name: params
+        type: '{ relations: ErRelation[]; a: string; b: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.relations
         type: ErRelation[]
         required: true
         description: 関連
-      - name: a
+      - name: params.a
         type: string
         required: true
         description: 選んだテーブル
-      - name: b
+      - name: params.b
         type: string
         required: true
         description: 選んだもう 1 つのテーブル
@@ -170,17 +178,21 @@ functions:
     summary: テーブルをノード、補足の `groups` の分類をグループ、関連を線にした `Flowchart` を作り、配置に使用する
     scope: public
     args:
-      - name: er
+      - name: params
+        type: '{ er: ErDiagram; groups: MapData["groups"] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.er
         type: ErDiagram
         required: true
         description: 読み取り結果
-      - name: groups
+      - name: params.groups
         type: MapData["groups"]
         required: true
         description: 補足の分類
     returns:
       type: Flowchart
-      description: '向きは `LR`、分類のグループの向きは `TB`。線の ID は関連の ID（`r{番号}`）'
+      description: 向きは `LR`、分類のグループの向きは `TB`。線の ID は関連の ID（`r{番号}`）
     unit_tests:
       - name: test_er_to_flowchart
         case: 正常
@@ -214,7 +226,7 @@ functions:
     scope: public
     args:
       - name: relation
-        type: 'Pick<ErRelation, "fromCardinality" | "toCardinality">'
+        type: Pick<ErRelation, "fromCardinality" | "toCardinality">
         required: true
         description: 関連の両端の多重度
     returns:
@@ -236,11 +248,15 @@ functions:
     summary: テーブルの列の名前ごとの説明（補足の `{テーブル}.{列}` の説明、無ければ列のコメント）
     scope: public
     args:
-      - name: table
+      - name: params
+        type: '{ table: ErTable; notes: MapData["notes"] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.table
         type: ErTable
         required: true
         description: テーブル
-      - name: notes
+      - name: params.notes
         type: MapData["notes"]
         required: true
         description: 補足の説明
@@ -256,11 +272,15 @@ functions:
     summary: 'テーブルごとに、幅 `MAP_ER.width`・`mapErNodeSize` の大きさ・左右に空ける幅 `MAP_ER.aside`・線の端を左右の辺だけにつなぐ `sides: horizontal` の上書きを作る'
     scope: public
     args:
-      - name: er
+      - name: params
+        type: '{ er: ErDiagram; collapsed: ReadonlySet<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.er
         type: ErDiagram
         required: true
         description: 読み取り結果
-      - name: collapsed
+      - name: params.collapsed
         type: ReadonlySet<string>
         required: true
         description: 列を閉じたテーブル名

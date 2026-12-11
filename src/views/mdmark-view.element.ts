@@ -1,4 +1,5 @@
 import { loadPartModule } from "../part-modules.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import {
   captureTableState,
@@ -52,18 +53,21 @@ const PROPERTIES = [
   "dragScroll",
 ] as const;
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function emptyBase() {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 指定の誤り */
 type ViewIssue = { name: string; reason: string };
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** `items` の構造とキーの重なりを確かめ、誤りがあれば最初の 1 つを返却する */
 const checkItems = (items: unknown): ViewIssue | undefined => {
@@ -98,7 +102,7 @@ const checkItems = (items: unknown): ViewIssue | undefined => {
 
 /** `checkViewOptions` の `TypeError` のメッセージを、指定の名前と誤りの内容に分ける */
 const issueOf = (error: TypeError): ViewIssue => {
-  const match = /^opts\.([^\s]+) (.*)$/.exec(error.message);
+  const match = /^(\S+) (.*)$/.exec(error.message);
   return match
     ? { name: match[1] ?? "", reason: match[2] ?? "" }
     : { name: "items", reason: error.message };
@@ -316,7 +320,7 @@ export class MdmarkViewElement extends BaseElement {
       // 縦に並べておらず、並べもしないときは部品のモジュールを呼ばない
       return;
     }
-    this.#module.setViewStacked(this, stacked);
+    this.#module.setViewStacked({ el: this, stacked });
   }
 
   /** 要素の幅が `stackMaxWidth` 以下か */
@@ -329,9 +333,9 @@ export class MdmarkViewElement extends BaseElement {
   connectedCallback(): void {
     for (const name of PROPERTIES) {
       if (Object.hasOwn(this, name)) {
-        const value: unknown = (this as Record<string, unknown>)[name];
-        delete (this as Record<string, unknown>)[name];
-        (this as Record<string, unknown>)[name] = value;
+        const value: unknown = Reflect.get(this, name);
+        Reflect.deleteProperty(this, name);
+        Reflect.set(this, name, value);
       }
     }
     this.#stale = true;
@@ -392,24 +396,28 @@ export class MdmarkViewElement extends BaseElement {
     this.#detach?.();
     this.#module = module;
     this.#stale = false;
-    this.#detach = module.drawView(this, this.#options(items), {
-      keys: items.map((item) => item.key),
-      renderCard: this.#renderCard,
-      selected: this.#selected,
-      order: this.#order,
-      columnEmptyText: this.#columnEmptyText,
-      viewSwitch: this.#viewSwitch,
-      filterDrawer: this.#filterDrawer,
-      stacked: this.#isStacked(),
-      dragScroll: this.#dragScroll,
-      onItemClick: (key) => {
-        this.dispatchEvent(
-          new CustomEvent<MdmarkViewItemClickDetail>("mdmark-item-click", {
-            detail: { key },
-            bubbles: true,
-            composed: true,
-          }),
-        );
+    this.#detach = module.drawView({
+      el: this,
+      opts: this.#options(items),
+      hooks: {
+        keys: items.map((item) => item.key),
+        renderCard: this.#renderCard,
+        selected: this.#selected,
+        order: this.#order,
+        columnEmptyText: this.#columnEmptyText,
+        viewSwitch: this.#viewSwitch,
+        filterDrawer: this.#filterDrawer,
+        stacked: this.#isStacked(),
+        dragScroll: this.#dragScroll,
+        onItemClick: (key) => {
+          this.dispatchEvent(
+            new CustomEvent<MdmarkViewItemClickDetail>("mdmark-item-click", {
+              detail: { key },
+              bubbles: true,
+              composed: true,
+            }),
+          );
+        },
       },
     });
     this.#restoreState(state);
@@ -425,7 +433,7 @@ export class MdmarkViewElement extends BaseElement {
     if (this.#stale || !this.#module || !this.#detach) {
       return false;
     }
-    this.#module.selectViewItem(this, this.#selected);
+    this.#module.selectViewItem({ el: this, key: this.#selected });
     return true;
   }
 
@@ -449,7 +457,7 @@ export class MdmarkViewElement extends BaseElement {
     Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined
   > {
     try {
-      return (await loadPartModule("view")).module;
+      return (await loadPartModule({ name: "view" })).module;
     } catch {
       this.#showNotice(
         renderNotice({ name: "view", figure: false, source: "part" }),
@@ -488,7 +496,7 @@ export class MdmarkViewElement extends BaseElement {
       return elementIssue;
     }
     try {
-      checkViewOptions(this, this.#options(this.#items ?? []));
+      checkViewOptions({ el: this, ...this.#options(this.#items ?? []) });
     } catch (error) {
       if (error instanceof TypeError) {
         return issueOf(error);
@@ -548,7 +556,7 @@ export class MdmarkViewElement extends BaseElement {
       ".mdmark-view-table .mdmark-table",
     );
     if (table && state.table) {
-      restoreTableState(table, state.table);
+      restoreTableState({ wrapper: table, state: state.table });
     }
   }
 }

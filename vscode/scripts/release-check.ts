@@ -1,17 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isRecord } from "../../src/shared/narrow.logic.ts";
 
 /** 拡張機能のタグの構造: `vscode-v{X}.{Y}.{Z}` */
 export const RELEASE_TAG_PATTERN = /^vscode-v(\d+\.\d+\.\d+)$/;
 
 /** タグが `RELEASE_TAG_PATTERN` に合い、`vscode-v` の後ろが `package.json` の `version` と等しいかを返却する */
-export function checkReleaseTag(options: {
+export const checkReleaseTag = ({
+  tag,
+  version,
+}: {
   /** push されたタグ */
   tag: string;
   /** `package.json` の `version` */
   version: string;
-}): { ok: true } | { ok: false; message: string } {
-  const { tag, version } = options;
+}): { ok: true } | { ok: false; message: string } => {
   const tagVersion = RELEASE_TAG_PATTERN.exec(tag)?.[1];
   if (tagVersion === undefined) {
     return {
@@ -26,14 +29,16 @@ export function checkReleaseTag(options: {
     };
   }
   return { ok: true };
-}
+};
 
 // `node scripts/release-check.ts {タグ}` で入口として実行されたときだけ実行する
 if (import.meta.main) {
   const packagePath = join(import.meta.dirname, "..", "package.json");
-  const { version } = JSON.parse(readFileSync(packagePath, "utf8")) as {
-    version: string;
-  };
+  const manifest: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
+  const version =
+    isRecord(manifest) && typeof manifest.version === "string"
+      ? manifest.version
+      : "";
   const result = checkReleaseTag({ tag: process.argv[2] ?? "", version });
   if (!result.ok) {
     console.error(result.message);

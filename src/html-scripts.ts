@@ -1,9 +1,14 @@
+import { defined, isRecord } from "./shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
 /** 範囲のコードを CommonJS に変える変換のライブラリ */
 export type Transpiler = {
-  transform: (code: string, options: object) => { code: string };
+  transform: (...args: [code: string, options: object]) => { code: string };
 };
+
+/** 読み込んだ値が `transform` を持つ変換のライブラリか */
+const isTranspiler = (value: unknown): value is Transpiler =>
+  isRecord(value) && typeof value.transform === "function";
 
 /** モジュールを読み込む関数 */
 export type ImportModule = (url: string) => Promise<unknown>;
@@ -41,79 +46,95 @@ const TRANSPILER_NOTICE =
 export let embeddedHtmlScripts: Map<string, () => unknown> | undefined;
 
 /** `embeddedHtmlScripts` を置き換える。`undefined` で変換のライブラリを読み込む構造に戻す */
-export function setEmbeddedHtmlScripts(
+export const setEmbeddedHtmlScripts = (
   scripts: Map<string, () => unknown> | undefined,
-): void {
+): void => {
   embeddedHtmlScripts = scripts;
-}
+};
 
 /** 既定の `importModule`: URL のモジュールを動的 `import()` で読み込む */
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
 /** `url` を `document.baseURI` を基準に解決して読み込み、`disableScriptTags` を呼んで、`transform` を持つ変換のライブラリを返却する。同じ `cache` では同じ URL を 1 回だけ読み込む */
-export function loadTranspiler(options: {
+export const loadTranspiler = ({
+  cache,
+  importModule,
+  url: urlOption,
+}: {
   url: string;
   cache: Map<string, Promise<Transpiler>>;
   importModule: ImportModule;
-}): Promise<Transpiler> {
-  const { cache, importModule } = options;
-  const url = new URL(options.url, document.baseURI).href;
+}): Promise<Transpiler> => {
+  const url = new URL(urlOption, document.baseURI).href;
   const cached = cache.get(url);
   if (cached) {
     return cached;
   }
   const loading = importModule(url).then((module) => {
-    const exports = module as { default?: unknown } | undefined;
-    const library = (exports?.default ?? exports) as
-      | (Partial<Transpiler> & { disableScriptTags?: () => void })
-      | undefined;
-    if (typeof library?.transform !== "function") {
+    const library = isRecord(module) ? (module.default ?? module) : undefined;
+    if (!isTranspiler(library)) {
       throw new Error(`変換のライブラリに transform がありません: ${url}`);
     }
-    library.disableScriptTags?.();
-    return library as Transpiler;
+    const disable: unknown = Reflect.get(library, "disableScriptTags");
+    if (typeof disable === "function") {
+      Reflect.apply(disable, library, []);
+    }
+    return library;
   });
   cache.set(url, loading);
   return loading;
-}
+};
 
 /** CommonJS に変えたコードを `(module, exports, require)` を受け取る関数で包み、`window[HTML_SCRIPTS_REGISTRY](通し番号, 関数)` を呼ぶ `script` 要素の中身を返却する */
-export function wrapRangeScript(options: {
+export const wrapRangeScript = ({
+  code: codeOption,
+  index,
+}: {
   code: string;
   index: number;
-}): string {
-  const code = options.code.replace(/<\/script/gi, "<\\/script");
-  return `window[${JSON.stringify(HTML_SCRIPTS_REGISTRY)}](${options.index}, function (module, exports, require) {\n${code}\n});\n`;
-}
+}): string => {
+  const code = codeOption.replace(/<\/script/gi, "<\\/script");
+  return `window[${JSON.stringify(HTML_SCRIPTS_REGISTRY)}](${index}, function (module, exports, require) {\n${code}\n});\n`;
+};
 
 /** 範囲の根の要素の前に記載の警告を配置する */
-function warnBefore(scope: Element, message: string): void {
+const warnBefore = ({
+  scope,
+  message,
+}: {
+  scope: Element;
+  message: string;
+}): void => {
   scope.insertAdjacentHTML("beforebegin", renderSyntaxWarning({ message }));
-}
+};
 
 /** 呼ぶと例外を投げる `require` */
-function rejectRequire(name: string): never {
+const rejectRequire = (name: string): never => {
   throw new Error(`範囲のスクリプトでは require を使用できません: ${name}`);
-}
+};
 
 /** 変えたコードを `script` 要素で動かし、登録された関数を返却する（構文エラーで登録が無いときは `undefined`） */
-function evaluateScript(options: {
+const evaluateScript = ({
+  index: indexOption,
+  onError,
+  code,
+}: {
   code: string;
   index: number;
   onError: (error: unknown) => void;
-}): ((...args: unknown[]) => void) | undefined {
-  const registry = window as unknown as Record<string, unknown>;
+}): ((...args: unknown[]) => void) | undefined => {
   let registered: ((...args: unknown[]) => void) | undefined;
-  registry[HTML_SCRIPTS_REGISTRY] = (
-    index: number,
-    run: (...args: unknown[]) => void,
-  ) => {
-    if (index === options.index) {
-      registered = run;
-    }
-  };
+  Reflect.set(
+    window,
+    HTML_SCRIPTS_REGISTRY,
+    (...[index, run]: [index: number, run: (...args: unknown[]) => void]) => {
+      if (index === indexOption) {
+        registered = run;
+      }
+    },
+  );
   const onWindowError = (event: ErrorEvent): void => {
-    options.onError(event.error ?? event.message);
+    onError(event.error ?? event.message);
   };
   window.addEventListener("error", onWindowError);
   const script = document.createElement("script");
@@ -122,23 +143,23 @@ function evaluateScript(options: {
   if (nonce) {
     script.nonce = nonce;
   }
-  script.textContent = wrapRangeScript(options);
+  script.textContent = wrapRangeScript({ index: indexOption, code });
   try {
     document.head.append(script);
   } finally {
     script.remove();
     window.removeEventListener("error", onWindowError);
-    delete registry[HTML_SCRIPTS_REGISTRY];
+    Reflect.deleteProperty(window, HTML_SCRIPTS_REGISTRY);
   }
   return registered;
-}
+};
 
 /** 差分の中の範囲か */
-function inDiff(template: Element): boolean {
+const inDiff = (template: Element): boolean => {
   return (
     template.closest('[class^="mdmark-diff"], [class*=" mdmark-diff"]') !== null
   );
-}
+};
 
 /** 範囲のスクリプト 1 つを読み込んだ・動かした結果。失敗したときは範囲の前に出す文言と、コンソールに出す例外 */
 type ScriptOutcome =
@@ -154,21 +175,30 @@ const thrownMessage = (lang: ScriptLanguage): string =>
   `範囲の \`${lang}\` が例外を投げたため、動きを付けずに描いています。内容はブラウザのコンソールに出しています。`;
 
 /** 関数を呼び、例外を投げたら例外を投げたときの失敗にする */
-function attempt(lang: ScriptLanguage, run: () => unknown): ScriptOutcome {
+const attempt = ({
+  lang,
+  run,
+}: {
+  lang: ScriptLanguage;
+  run: () => unknown;
+}): ScriptOutcome => {
   try {
     return { ok: true, value: run() };
   } catch (error) {
     return { ok: false, message: thrownMessage(lang), error };
   }
-}
+};
 
 /** 書き出した HTML に埋めた範囲のスクリプトから、既定のエクスポートを得る */
-function exportEmbedded(options: {
+const exportEmbedded = ({
+  embedded,
+  code,
+  lang,
+}: {
   embedded: Map<string, () => unknown>;
   code: string;
   lang: ScriptLanguage;
-}): ScriptOutcome {
-  const { embedded, code, lang } = options;
+}): ScriptOutcome => {
   const load = embedded.get(code);
   if (!load) {
     return {
@@ -177,17 +207,21 @@ function exportEmbedded(options: {
       error: new Error("書き出した HTML に範囲のスクリプトがありません"),
     };
   }
-  return attempt(lang, load);
-}
+  return attempt({ lang, run: load });
+};
 
 /** 範囲のコードを CommonJS に変えて `script` 要素で動かし、既定のエクスポートを得る */
-function exportTranspiled(options: {
+const exportTranspiled = ({
+  transpiler,
+  code,
+  lang,
+  index,
+}: {
   transpiler: Transpiler;
   code: string;
   lang: ScriptLanguage;
   index: number;
-}): ScriptOutcome {
-  const { transpiler, code, lang, index } = options;
+}): ScriptOutcome => {
   let compiled: string;
   try {
     compiled = transpiler.transform(code, TRANSPILE_OPTIONS[lang]).code;
@@ -206,19 +240,25 @@ function exportTranspiled(options: {
     return { ok: false, message: syntaxErrorMessage(lang), error: scriptError };
   }
   const module: { exports: Record<string, unknown> } = { exports: {} };
-  return attempt(lang, () => {
-    run(module, module.exports, rejectRequire);
-    return module.exports.default;
+  return attempt({
+    lang,
+    run: () => {
+      run(module, module.exports, rejectRequire);
+      return module.exports.default;
+    },
   });
-}
+};
 
 /** 既定のエクスポートの関数を範囲の根の要素で呼び、返却した値を結果にする */
-function startScript(options: {
+const startScript = ({
+  exported,
+  scope,
+  lang,
+}: {
   exported: unknown;
   scope: HTMLElement;
   lang: ScriptLanguage;
-}): ScriptOutcome {
-  const { exported, scope, lang } = options;
+}): ScriptOutcome => {
   if (typeof exported !== "function") {
     return {
       ok: false,
@@ -226,16 +266,20 @@ function startScript(options: {
       error: new TypeError("既定のエクスポートが関数ではありません"),
     };
   }
-  return attempt(lang, () =>
-    (exported as (root: HTMLElement) => unknown)(scope),
-  );
-}
+  return attempt({
+    lang,
+    run: (): unknown => Reflect.apply(exported, undefined, [scope]),
+  });
+};
 
 /** 変換のライブラリを読み込めないとき、今の文書なら全ての範囲の前に通知ブロックを配置する */
-function noticeTranspilerFailure(
-  templates: HTMLTemplateElement[],
-  isCurrent: () => boolean,
-): void {
+const noticeTranspilerFailure = ({
+  templates,
+  isCurrent,
+}: {
+  templates: HTMLTemplateElement[];
+  isCurrent: () => boolean;
+}): void => {
   if (!isCurrent()) {
     return;
   }
@@ -245,10 +289,10 @@ function noticeTranspilerFailure(
       TRANSPILER_NOTICE,
     );
   }
-}
+};
 
 /** 範囲が返却した `destroy` を、1 回だけまとめて呼ぶ関数。投げた例外はコンソールに出す */
-function destroyOnce(destroys: Array<() => void>): () => void {
+const destroyOnce = (destroys: Array<() => void>): (() => void) => {
   let called = false;
   return () => {
     if (called) {
@@ -263,16 +307,20 @@ function destroyOnce(destroys: Array<() => void>): () => void {
       }
     }
   };
-}
+};
 
 /** 範囲のスクリプト 1 つを変換して動かし、範囲が返却した `destroy`（無ければ `undefined`）を返却する。失敗したら範囲の前に警告を配置する */
-function runTemplate(options: {
+const runTemplate = ({
+  template,
+  index,
+  embedded,
+  transpiler,
+}: {
   template: HTMLTemplateElement;
   index: number;
   embedded: Map<string, () => unknown> | undefined;
   transpiler: Transpiler | undefined;
-}): (() => void) | undefined {
-  const { template, index, embedded, transpiler } = options;
+}): (() => void) | undefined => {
   const scope = template.parentElement as HTMLElement;
   const lang: ScriptLanguage = template.dataset.lang === "js" ? "js" : "ts";
   const code = template.content.textContent ?? "";
@@ -280,7 +328,7 @@ function runTemplate(options: {
   const loaded = embedded
     ? exportEmbedded({ embedded, code, lang })
     : exportTranspiled({
-        transpiler: transpiler as Transpiler,
+        transpiler: defined(transpiler),
         code,
         lang,
         index,
@@ -289,24 +337,32 @@ function runTemplate(options: {
     ? startScript({ exported: loaded.value, scope, lang })
     : loaded;
   if (!started.ok) {
-    warnBefore(scope, started.message);
+    warnBefore({ scope, message: started.message });
     console.error(`mdmark: 範囲のスクリプト ${index}`, started.error);
     return undefined;
   }
-  return typeof started.value === "function"
-    ? (started.value as () => void)
+  const destroy = started.value;
+  return typeof destroy === "function"
+    ? () => {
+        Reflect.apply(destroy, undefined, []);
+      }
     : undefined;
-}
+};
 
 /** 描いた要素の中の `template.mdmark-html-script` を文書の順に変換して動かし、既定のエクスポートの関数を範囲の根の要素で呼ぶ。範囲が返却した `destroy` をまとめて呼ぶ関数を返却する */
-export async function runHtmlScripts(options: {
+export const runHtmlScripts = async ({
+  root,
+  isCurrent,
+  cache,
+  importModule = importByUrl,
+  url,
+}: {
   root: HTMLElement;
   url: string;
   isCurrent: () => boolean;
   cache: Map<string, Promise<Transpiler>>;
   importModule?: ImportModule;
-}): Promise<() => void> {
-  const { root, isCurrent, cache, importModule = importByUrl } = options;
+}): Promise<() => void> => {
   const templates = [
     ...root.querySelectorAll<HTMLTemplateElement>(
       "div.mdmark-html > template.mdmark-html-script",
@@ -321,16 +377,16 @@ export async function runHtmlScripts(options: {
   if (!embedded) {
     try {
       transpiler = await loadTranspiler({
-        url: options.url,
+        url,
         cache,
         importModule,
       });
     } catch (error) {
       console.error(
-        `mdmark: 範囲のスクリプトを変換するライブラリを読み込めません: ${options.url}`,
+        `mdmark: 範囲のスクリプトを変換するライブラリを読み込めません: ${url}`,
         error,
       );
-      noticeTranspilerFailure(templates, isCurrent);
+      noticeTranspilerFailure({ templates, isCurrent });
       return noop;
     }
   }
@@ -345,4 +401,4 @@ export async function runHtmlScripts(options: {
     }
   }
   return destroyOnce(destroys);
-}
+};

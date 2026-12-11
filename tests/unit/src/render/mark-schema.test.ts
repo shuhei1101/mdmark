@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { isRecord } from "../../../../src/shared/narrow.logic.ts";
 
 /** マーカーの設定の検証を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMarkSchema = () => import("../../../../src/render/mark-schema.ts");
@@ -43,12 +44,14 @@ type ErColumn = {
 /** JSON Schema の節 */
 type SchemaNode = Record<string, unknown>;
 
-/** 値がオブジェクト（配列を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** `$ref` をスキーマの `$defs` で解く */
-const resolveRef = (node: SchemaNode, root: SchemaNode): SchemaNode => {
+const resolveRef = ({
+  node,
+  root,
+}: {
+  node: SchemaNode;
+  root: SchemaNode;
+}): SchemaNode => {
   const ref = node.$ref;
   if (typeof ref !== "string") {
     return node;
@@ -58,14 +61,22 @@ const resolveRef = (node: SchemaNode, root: SchemaNode): SchemaNode => {
   if (!isRecord(defs) || !isRecord(defs[name])) {
     throw new Error(`$ref を解けません: ${ref}`);
   }
-  return resolveRef(defs[name], root);
+  return resolveRef({ node: defs[name], root });
 };
 
 /** 節の候補（`anyOf` は各要素）を返却する */
-const alternativesOf = (node: SchemaNode, root: SchemaNode): SchemaNode[] => {
-  const resolved = resolveRef(node, root);
+const alternativesOf = ({
+  node,
+  root,
+}: {
+  node: SchemaNode;
+  root: SchemaNode;
+}): SchemaNode[] => {
+  const resolved = resolveRef({ node, root });
   return Array.isArray(resolved.anyOf)
-    ? resolved.anyOf.filter(isRecord).map((item) => resolveRef(item, root))
+    ? resolved.anyOf
+        .filter(isRecord)
+        .map((item) => resolveRef({ node: item, root }))
     : [resolved];
 };
 
@@ -74,10 +85,13 @@ const segmentsOf = (path: string): string[] =>
   path.match(/\{[^}]+\}|\[\]|[^.[\]{}]+/g) ?? [];
 
 /** 候補の節から区切り 1 つ分だけ下の節と、名前のキーで辿ったときはそのキーを持つ節を返却する */
-const childOf = (
-  candidate: SchemaNode,
-  segment: string,
-): { next: SchemaNode | undefined; owner?: SchemaNode } => {
+const childOf = ({
+  candidate,
+  segment,
+}: {
+  candidate: SchemaNode;
+  segment: string;
+}): { next: SchemaNode | undefined; owner?: SchemaNode } => {
   if (segment === "[]") {
     return { next: isRecord(candidate.items) ? candidate.items : undefined };
   }
@@ -101,16 +115,19 @@ const childOf = (
 };
 
 /** キーのパスの節と、その節を持つ親の節を辿る */
-const nodeAt = (
-  schema: SchemaNode,
-  path: string,
-): { node: SchemaNode; parent: SchemaNode; key: string } | undefined => {
+const nodeAt = ({
+  schema,
+  path,
+}: {
+  schema: SchemaNode;
+  path: string;
+}): { node: SchemaNode; parent: SchemaNode; key: string } | undefined => {
   let node: SchemaNode = schema;
   let parent: SchemaNode = schema;
   let key = "";
   for (const segment of segmentsOf(path)) {
-    const step = alternativesOf(node, schema)
-      .map((candidate) => childOf(candidate, segment))
+    const step = alternativesOf({ node, root: schema })
+      .map((candidate) => childOf({ candidate, segment }))
       .find((child) => child.next !== undefined);
     if (!step?.next) {
       return undefined;
@@ -123,24 +140,42 @@ const nodeAt = (
 };
 
 /** 節が持つ型の並び */
-const typesOf = (node: SchemaNode, root: SchemaNode): string[] =>
-  alternativesOf(node, root)
+const typesOf = ({
+  node,
+  root,
+}: {
+  node: SchemaNode;
+  root: SchemaNode;
+}): string[] =>
+  alternativesOf({ node, root })
     .map((item) => item.type)
     .filter((type): type is string => typeof type === "string")
     .sort();
 
 /** 節が持つ選べる値の並び */
-const enumOf = (node: SchemaNode, root: SchemaNode): string[] =>
-  alternativesOf(node, root)
+const enumOf = ({
+  node,
+  root,
+}: {
+  node: SchemaNode;
+  root: SchemaNode;
+}): string[] =>
+  alternativesOf({ node, root })
     .flatMap((item) => (Array.isArray(item.enum) ? item.enum : []))
     .map(String)
     .sort();
 
 /** スキーマの中の、検証が参照しないキーワードを集める */
-const unknownKeywordsOf = (node: unknown, path = ""): string[] => {
+const unknownKeywordsOf = ({
+  node,
+  path = "",
+}: {
+  node: unknown;
+  path?: string;
+}): string[] => {
   if (Array.isArray(node)) {
-    return node.flatMap((item, index) =>
-      unknownKeywordsOf(item, `${path}[${index}]`),
+    return node.flatMap((...[item, index]) =>
+      unknownKeywordsOf({ node: item, path: `${path}[${index}]` }),
     );
   }
   if (!isRecord(node)) {
@@ -152,9 +187,9 @@ const unknownKeywordsOf = (node: unknown, path = ""): string[] => {
     const children =
       isNameMap && isRecord(value)
         ? Object.entries(value).flatMap(([name, child]) =>
-            unknownKeywordsOf(child, `${path}/${key}/${name}`),
+            unknownKeywordsOf({ node: child, path: `${path}/${key}/${name}` }),
           )
-        : unknownKeywordsOf(value, `${path}/${key}`);
+        : unknownKeywordsOf({ node: value, path: `${path}/${key}` });
     return [...own, ...children];
   });
 };
@@ -278,7 +313,7 @@ const columnMismatches = ({
   schema: SchemaNode;
   column: ErColumn;
 }): string[] => {
-  const found = nodeAt(schema, column.name);
+  const found = nodeAt({ schema, path: column.name });
   if (!found) {
     return [`${name}: ${column.name} がスキーマにありません`];
   }
@@ -287,7 +322,7 @@ const columnMismatches = ({
     .split("/")
     .map((type) => type.trim())
     .sort();
-  const types = typesOf(found.node, schema);
+  const types = typesOf({ node: found.node, root: schema });
   if (types.join(",") !== erTypes.join(",")) {
     mismatches.push(
       `${name}: ${column.name} の型 ${types} と ER 図の ${erTypes}`,
@@ -296,7 +331,7 @@ const columnMismatches = ({
   const erEnum = [...(column.enum_values ?? "").matchAll(/`([^`]+)`/g)]
     .map((match) => match[1] ?? "")
     .sort();
-  const values = enumOf(found.node, schema);
+  const values = enumOf({ node: found.node, root: schema });
   if (erEnum.length > 0 && values.join(",") !== erEnum.join(",")) {
     mismatches.push(
       `${name}: ${column.name} の選べる値 ${values} と ER 図の ${erEnum}`,
@@ -318,15 +353,15 @@ const columnMismatches = ({
 test("test_mark_schemas_match_er", async () => {
   // 準備
   const { MARK_SCHEMAS } = await loadMarkSchema();
-  const schemas = MARK_SCHEMAS as Record<string, SchemaNode>;
+  const schemas: Record<string, SchemaNode> = MARK_SCHEMAS;
   const files = readdirSync(ER_DIR).filter((file) =>
     /^ER-477-\d+\.yaml$/.test(file),
   );
   // 実行
   const mismatches = files.flatMap((file) => {
-    const er = parse(readFileSync(join(ER_DIR, file), "utf8")) as {
+    const er: {
       tables: { name: string; columns: ErColumn[] }[];
-    };
+    } = parse(readFileSync(join(ER_DIR, file), "utf8"));
     return er.tables.flatMap((table) => {
       const name = table.name.replaceAll("_", "-");
       const schema = schemas[name];
@@ -338,7 +373,7 @@ test("test_mark_schemas_match_er", async () => {
     });
   });
   const unknownKeywords = Object.entries(schemas).flatMap(([name, schema]) =>
-    unknownKeywordsOf(schema).map((path) => `${name}${path}`),
+    unknownKeywordsOf({ node: schema }).map((path) => `${name}${path}`),
   );
   // 検証
   expect(Object.keys(schemas).length).toBeGreaterThan(0);

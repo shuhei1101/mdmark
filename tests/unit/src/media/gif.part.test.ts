@@ -12,14 +12,20 @@ test("test_render_gif_toggle", async () => {
   const playing = renderGifToggle({ paused: false });
   const paused = renderGifToggle({ paused: true });
   // 検証
-  const playingTag = findTag(playing, 'class="mdmark-gif-toggle"');
+  const playingTag = findTag({
+    html: playing,
+    needle: 'class="mdmark-gif-toggle"',
+  });
   expect(playingTag).toContain('aria-pressed="false"');
   expect(playingTag).toContain('aria-label="GIF を停止"');
-  const pausedTag = findTag(paused, 'class="mdmark-gif-toggle"');
+  const pausedTag = findTag({
+    html: paused,
+    needle: 'class="mdmark-gif-toggle"',
+  });
   expect(pausedTag).toContain('aria-pressed="true"');
   expect(pausedTag).toContain('aria-label="GIF を再生"');
   for (const html of [playing, paused]) {
-    expect(matches(html, /<svg\b/g)).toHaveLength(2);
+    expect(matches({ text: html, pattern: /<svg\b/g })).toHaveLength(2);
   }
 });
 
@@ -31,13 +37,13 @@ test("test_render_gif", async () => {
   const html = renderGif({ src: "build.gif", alt: "ビルドの進み具合" });
   // 検証
   expect(html.startsWith('<span class="mdmark-gif">')).toBe(true);
-  const canvas = findTag(html, "<canvas");
+  const canvas = findTag({ html, needle: "<canvas" });
   expect(canvas).toContain("hidden");
   expect(canvas).toContain('aria-hidden="true"');
-  expect(innerHtml(html, 'class="mdmark-image-open"')).toContain(
+  expect(innerHtml({ html, needle: 'class="mdmark-image-open"' })).toContain(
     'src="build.gif"',
   );
-  expect(findTag(html, 'class="mdmark-gif-toggle"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-gif-toggle"' })).toContain(
     'aria-pressed="false"',
   );
 });
@@ -53,9 +59,9 @@ test("test_render_gif_when_paused", async () => {
     paused: true,
   });
   // 検証
-  expect(findTag(html, "<canvas")).not.toMatch(/\shidden\b/);
-  expect(findTag(html, "<img")).toMatch(/visibility:\s*hidden/);
-  expect(findTag(html, 'class="mdmark-gif-toggle"')).toContain(
+  expect(findTag({ html, needle: "<canvas" })).not.toMatch(/\shidden\b/);
+  expect(findTag({ html, needle: "<img" })).toMatch(/visibility:\s*hidden/);
+  expect(findTag({ html, needle: 'class="mdmark-gif-toggle"' })).toContain(
     'aria-pressed="true"',
   );
 });

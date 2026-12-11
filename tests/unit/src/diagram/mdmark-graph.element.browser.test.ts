@@ -1,4 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   parsed,
   REPLY_TIME_TEXT,
@@ -12,9 +14,9 @@ import { renderDoc } from "../../helpers/render.ts";
 /** グラフと操作できる部品のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/diagram/mdmark-graph.element.ts")
-    >("../../../../src/diagram/mdmark-graph.element.ts"),
+    import.meta.glob<typeof MdmarkGraphElementModule>(
+      "../../../../src/diagram/mdmark-graph.element.ts",
+    ),
   );
 
 const elements: HTMLElement[] = [];
@@ -37,31 +39,34 @@ afterEach(() => {
 type GraphElement = HTMLElement & { definition?: unknown };
 
 /** ページに配置した要素 */
-function createElement(name: "mdmark-graph" | "mdmark-param-graph") {
-  const element = document.createElement(name) as GraphElement;
+const createElement = (name: "mdmark-graph" | "mdmark-param-graph") => {
+  const element: GraphElement = document.createElement(name);
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 見本の操作できる部品の定義のスライダーのキーを `rate` にしたもの */
-function rateDefinition(): Record<string, unknown> {
+const rateDefinition = (): Record<string, unknown> => {
   const definition = parsed<Record<string, unknown>>(STRENGTH_TEXT);
   return {
     ...definition,
-    knob: { ...(definition.knob as Record<string, unknown>), key: "rate" },
+    knob: {
+      ...unchecked<Record<string, unknown>>(definition.knob),
+      key: "rate",
+    },
   };
-}
+};
 
 /** 図の枠の中の SVG の要素の名前を並べる（ID の振り直しに左右されない比べ方） */
-function svgShape(root: ParentNode): string[] {
+const svgShape = (root: ParentNode): string[] => {
   return [...root.querySelectorAll("figure.mdmark-diagram svg *")].map(
     (node) => node.tagName,
   );
-}
+};
 
 // 定義から図の枠とグラフを描く（正常系）
 test("test_render_now", async () => {
@@ -69,7 +74,9 @@ test("test_render_now", async () => {
   await loadElement();
   const element = createElement("mdmark-graph");
   const expected = document.createElement("div");
-  expected.innerHTML = renderDoc(wrapDirective("chart", REPLY_TIME_TEXT)).html;
+  expected.innerHTML = renderDoc({
+    markdown: wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
+  }).html;
   // 実行
   element.definition = parsed(REPLY_TIME_TEXT);
   await flush();
@@ -150,12 +157,12 @@ test("test_define_graph_elements", async () => {
   // 準備
   const { defineGraphElements, MdmarkParamGraphElement } = await loadElement();
   const define = vi.fn();
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn((name: string) =>
       name === "mdmark-graph" ? class extends HTMLElement {} : undefined,
     ),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineGraphElements(registry);
   // 検証

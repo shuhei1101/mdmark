@@ -9,6 +9,7 @@ import templatesSchema from "../../schemas/mdmark.templates.schema.json" with {
 };
 import { CliError } from "../cli/errors.ts";
 import { findConfigChain, resolveSettingsPath } from "../config-files.ts";
+import { errorCodeOf, isRecord } from "../shared/narrow.logic.ts";
 
 /** 索引の `templates` の 1 行 */
 export type TemplateEntry = {
@@ -55,16 +56,25 @@ export const TEMPLATES_SCHEMA_VERSION = 1;
 export const TEMPLATE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** 検査の関数。初めて使用するときに作り、以降は使い回す */
-let validator: ValidateFunction | undefined;
+/** 索引の JSON Schema に合う値 */
+type RawTemplatesIndex = {
+  templates: (Omit<TemplateEntry, "tags"> & { tags?: string[] })[];
+};
+
+let validator: ValidateFunction<RawTemplatesIndex> | undefined;
 
 /** 登録の書き込みを 1 つずつ順に進める連鎖の末尾 */
 let writing: Promise<unknown> = Promise.resolve();
 
 /** 端末の設定のパスのフォルダの `templates/css` の絶対パスを返却する */
-export const resolveTemplatesDir = (options: {
+export const resolveTemplatesDir = ({
+  env,
+  home,
+}: {
   env: Record<string, string | undefined>;
   home: string;
-}): string => join(dirname(resolveSettingsPath(options)), TEMPLATES_SUBDIR);
+}): string =>
+  join(dirname(resolveSettingsPath({ env, home })), TEMPLATES_SUBDIR);
 
 /** JSON Pointer（`/templates/0/file`）を `templates[0].file` の構造にする */
 const whereOf = (pointer: string): string =>
@@ -72,7 +82,7 @@ const whereOf = (pointer: string): string =>
     .split("/")
     .slice(1)
     .reduce(
-      (path, part) =>
+      (...[path, part]) =>
         /^\d+$/.test(part)
           ? `${path}[${part}]`
           : path === ""
@@ -85,11 +95,14 @@ const whereOf = (pointer: string): string =>
 type SchemaError = NonNullable<ValidateFunction["errors"]>[number];
 
 /** キーが無い・記載できないキーの誤りを、キーのパスと修正方法にする。ほかの誤りは `undefined` */
-const describeKeyError = (
-  error: SchemaError,
-  base: string,
-): string | undefined => {
-  const params = error.params as Record<string, unknown>;
+const describeKeyError = ({
+  error,
+  base,
+}: {
+  error: SchemaError;
+  base: string;
+}): string | undefined => {
+  const params: Record<string, unknown> = error.params;
   const join = (key: unknown) =>
     [base, String(key)].filter((part) => part !== "").join(".");
   if (error.keyword === "required") {
@@ -102,20 +115,25 @@ const describeKeyError = (
 };
 
 /** JSON Schema の検査の誤りを、索引のパス・キーのパス・修正方法の 1 文にする */
-const describeSchemaError = (
-  error: SchemaError | undefined,
-  path: string,
-): string => {
+const describeSchemaError = ({
+  error,
+  path,
+}: {
+  error: SchemaError | undefined;
+  path: string;
+}): string => {
   const base = whereOf(error?.instancePath ?? "");
   const keyError =
-    error === undefined ? undefined : describeKeyError(error, base);
+    error === undefined ? undefined : describeKeyError({ error, base });
   if (keyError !== undefined) {
     return `${path} の ${keyError}。`;
   }
   const where = base === "" ? "(最上位)" : base;
+  const parent: unknown = error?.parentSchema;
   const description =
-    (error?.parentSchema as { description?: string } | undefined)
-      ?.description ?? "索引の決まりに合う値にしてください。";
+    isRecord(parent) && typeof parent.description === "string"
+      ? parent.description
+      : "索引の決まりに合う値にしてください。";
   const reason =
     `の値 ${JSON.stringify(error?.data)} は使用できません。${description}`.replace(
       /。$/,
@@ -124,29 +142,46 @@ const describeSchemaError = (
   return `${path} の ${where} ${reason}。`;
 };
 
-/** 値を索引の JSON Schema で検査し、最初に合わないところを、索引のパス・キーのパス・修正方法の 1 文で返却する */
-export const validateTemplatesIndex = (options: {
+/** 値を索引の JSON Schema で検査し、合えば索引の値、合わなければ最初に合わないところの 1 文を返却する */
+const checkTemplatesIndex = ({
+  value,
+  path,
+}: {
   value: unknown;
   path: string;
-}): string | undefined => {
-  const { value, path } = options;
+}): { index: RawTemplatesIndex } | { message: string } => {
   validator ??= new Ajv2020({
     allErrors: true,
     strict: true,
     verbose: true,
-  }).compile(templatesSchema);
+  }).compile<RawTemplatesIndex>(templatesSchema);
   if (!validator(value)) {
-    return describeSchemaError(validator.errors?.[0], path);
+    return {
+      message: describeSchemaError({ error: validator.errors?.[0], path }),
+    };
   }
   const names = new Set<string>();
-  const rows = (value as { templates: { name: string }[] }).templates;
-  for (const [position, row] of rows.entries()) {
+  for (const [position, row] of value.templates.entries()) {
     if (names.has(row.name)) {
-      return `${path} の templates[${position}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`;
+      return {
+        message: `${path} の templates[${position}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`,
+      };
     }
     names.add(row.name);
   }
-  return undefined;
+  return { index: value };
+};
+
+/** 値を索引の JSON Schema で検査し、最初に合わないところを、索引のパス・キーのパス・修正方法の 1 文で返却する */
+export const validateTemplatesIndex = ({
+  value,
+  path,
+}: {
+  value: unknown;
+  path: string;
+}): string | undefined => {
+  const checked = checkTemplatesIndex({ value, path });
+  return "message" in checked ? checked.message : undefined;
 };
 
 /** テンプレートのフォルダの索引を読み込んで検査し、無ければ空の索引を返却する */
@@ -158,7 +193,7 @@ export const readTemplatesIndex = async (
   try {
     text = await fs.readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return { schema: TEMPLATES_SCHEMA_VERSION, templates: [] };
     }
     throw error;
@@ -175,13 +210,11 @@ export const readTemplatesIndex = async (
     }
     throw error;
   }
-  const message = validateTemplatesIndex({ value: raw, path });
-  if (message !== undefined) {
-    throw new CliError(message);
+  const checked = checkTemplatesIndex({ value: raw, path });
+  if ("message" in checked) {
+    throw new CliError(checked.message);
   }
-  const index = raw as {
-    templates: (Omit<TemplateEntry, "tags"> & { tags?: string[] })[];
-  };
+  const { index } = checked;
   return {
     schema: TEMPLATES_SCHEMA_VERSION,
     templates: index.templates.map((row) => ({ ...row, tags: row.tags ?? [] })),
@@ -200,11 +233,13 @@ export const listTemplates = async (dir: string): Promise<ListedTemplate[]> => {
 };
 
 /** 索引を同じフォルダの一時ファイルに書き込んでから rename で置き換える */
-const writeTemplatesIndex = async (options: {
+const writeTemplatesIndex = async ({
+  dir,
+  index,
+}: {
   dir: string;
   index: TemplatesIndex;
 }): Promise<void> => {
-  const { dir, index } = options;
   const temp = join(
     dir,
     `${TEMPLATES_INDEX_FILE}.${process.pid}.${randomUUID()}.tmp`,
@@ -223,7 +258,7 @@ const readIfExists = async (path: string): Promise<Buffer | undefined> => {
   try {
     return await fs.readFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;
@@ -231,7 +266,14 @@ const readIfExists = async (path: string): Promise<Buffer | undefined> => {
 };
 
 /** CSS をテンプレートのフォルダへ `{name}.css` でコピーし、索引に行を追加するか置き換える */
-export const addTemplate = async (options: {
+export const addTemplate = async ({
+  dir,
+  source,
+  name,
+  description,
+  tags,
+  overwrite,
+}: {
   dir: string;
   source: string;
   name: string;
@@ -239,7 +281,6 @@ export const addTemplate = async (options: {
   tags: string[];
   overwrite: boolean;
 }): Promise<{ name: string; path: string; replaced: boolean }> => {
-  const { dir, source, name, description, tags, overwrite } = options;
   if (!TEMPLATE_NAME_PATTERN.test(name)) {
     throw new CliError(
       `引数 name の ${name} は使用できません。英小文字・数字・- の 1〜64 文字で、英小文字か数字で始まる名前を指定してください。`,
@@ -275,7 +316,7 @@ export const addTemplate = async (options: {
     const templates =
       position === -1
         ? [...index.templates, row]
-        : index.templates.map((current, at) =>
+        : index.templates.map((...[current, at]) =>
             at === position ? row : current,
           );
     const next: TemplatesIndex = {
@@ -317,11 +358,13 @@ const isFile = async (path: string): Promise<boolean> =>
   (await stat(path).catch(() => undefined))?.isFile() === true;
 
 /** 配置先のフォルダと、基準の設定ファイル（配置先か作業のフォルダから上へ探して最初の `mdmark.config.yaml`）を決める */
-const findDestination = async (options: {
+const findDestination = async ({
+  cwd,
+  target,
+}: {
   cwd: string;
   target: string | undefined;
 }): Promise<{ config: string | undefined; destination: string }> => {
-  const { cwd, target } = options;
   if (target !== undefined && !(await isDirectory(target))) {
     throw new CliError(
       `配置先のフォルダ ${target} が見つかりません。ある配置先を dir に指定してください。`,
@@ -344,12 +387,15 @@ const findDestination = async (options: {
 };
 
 /** CSS を配置先へ書き込む。中身の違うファイルが既にあれば、`overwrite` のときだけ置き換える。置き換えたかを返却する */
-const copyTemplateCss = async (options: {
+const copyTemplateCss = async ({
+  path,
+  css,
+  overwrite,
+}: {
   path: string;
   css: Buffer;
   overwrite: boolean;
 }): Promise<boolean> => {
-  const { path, css, overwrite } = options;
   const existing = await readIfExists(path);
   if (existing !== undefined && !existing.equals(css) && !overwrite) {
     throw new CliError(
@@ -364,14 +410,19 @@ const copyTemplateCss = async (options: {
 };
 
 /** テンプレートの CSS を配置先へコピーし、配置したパスと基準の設定ファイルからの `theme` の値を返却する */
-export const applyTemplate = async (options: {
+export const applyTemplate = async ({
+  dir,
+  name,
+  cwd,
+  target,
+  overwrite,
+}: {
   dir: string;
   name: string;
   cwd: string;
   target: string | undefined;
   overwrite: boolean;
 }): Promise<{ path: string; theme: string | undefined; replaced: boolean }> => {
-  const { dir, name, cwd, target, overwrite } = options;
   const index = await readTemplatesIndex(dir);
   const row = index.templates.find((current) => current.name === name);
   if (row === undefined) {

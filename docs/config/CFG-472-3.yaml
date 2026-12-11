@@ -1,7 +1,7 @@
 id: CFG-472-3
 visibility: internal
 title: '設定: ライブラリ本体'
-lead: 利用側が `mdmark.config.yaml` に書き込む設定のキー。利用側のサーバーが読み込んだオブジェクトを `mount`・`render` の `opts.config` に指定するか、mdmark の CLI が読み込んで書き出しに使用する。この一覧はライブラリ本体と CLI が読み込むキーを持ち、構造の正を JSON Schema `schemas/mdmark.config.schema.json` に配置する。
+lead: 利用側が `mdmark.config.yaml` に書き込む設定のキー。利用側のサーバーが読み込んだオブジェクトを `mount`・`render` の `config` に指定するか、mdmark の CLI が読み込んで書き出しに使用する。この一覧はライブラリ本体と CLI が読み込むキーを持ち、構造の正を JSON Schema `schemas/mdmark.config.schema.json` に配置する。
 files:
   - file: mdmark.config.yaml
     manages: 機能のオン・オフの既定、外部ライブラリの対応表、索引の場所、CLI の書き出しに埋める CSS と拡張、まとめる文書と書き出す先
@@ -43,11 +43,11 @@ settings:
     type: Record<string, string>
     required: false
     default: '`{}`'
-    description: マーカーの名前から外部ライブラリのモジュールの URL を参照する。既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する。モジュールの `draw(slot, options)` には、マーカーの名前の後ろの JSON のオブジェクト（引数の無いマーカーは `{}`）を指定する
+    description: マーカーの名前から外部ライブラリのモジュールの URL を参照する。既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する。モジュールの `draw({ slot, options })` には、マーカーの名前の後ろの JSON のオブジェクト（引数の無いマーカーは `{}`）を指定する
     allowed: キーは英小文字で始まり英小文字・数字・`-` だけを持つマーカーの名前。値は URL（相対 URL はページの `document.baseURI` を基準に解決する）。文字列でない値は無視する
     reload: reload
     refs:
-      - IF-472-35#request[opts.config.libraries]
+      - IF-472-35#request[config.libraries]
     notes:
       実装: src/config.ts#resolveConfig
   - key: features.table
@@ -253,8 +253,8 @@ settings:
     file: mdmark.config.yaml
     type: string
     required: false
-    description: 索引の YAML のパス。`mdmark.config.yaml` のあるフォルダからの相対パス。`mount`・`render` はこのキーを読み込まず、利用側のサーバーが読み込んだ索引を `opts.index` に指定する。索引の文書の `path` はこの索引のファイルのあるフォルダからの相対パス
-    missing: 索引を使用しない（利用側が `opts.index` を指定しなければ用語と関連文書を出さない）
+    description: 索引の YAML のパス。`mdmark.config.yaml` のあるフォルダからの相対パス。`mount`・`render` はこのキーを読み込まず、利用側のサーバーが読み込んだ索引を `index` に指定する。索引の文書の `path` はこの索引のファイルのあるフォルダからの相対パス
+    missing: 索引を使用しない（利用側が `index` を指定しなければ用語と関連文書を出さない）
     reload: reload
     status: planned
     refs:
@@ -443,7 +443,7 @@ settings:
     reload: reload
     allowed: '`top` / `bottom`。`mount` は他の値を無視して `top` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[opts.config.tooltips.placement]
+      - IF-472-35#request[config.tooltips.placement]
     notes:
       実装: src/config.ts#resolveConfig
   - key: features.syntax
@@ -466,7 +466,7 @@ settings:
     reload: reload
     allowed: 末尾が `/` の URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.syntax.url]
+      - IF-472-35#request[config.syntax.url]
       - LIB-472-14#
     reason: マーカーの名前の対応表 `libraries` と分け、文書に色分けのマーカーを記載させない。本体と言語のモジュールは同じフォルダに並ぶため、URL は 1 つで足りる
     status: planned
@@ -516,7 +516,7 @@ settings:
     type: object[]
     required: false
     default: '[]'
-    description: エイリアスを作る YAML と、その列からエイリアスのキーへの当て方の行の並び（行の構造は ER 図『エイリアスの元の行』）。`paths` は `mdmark.config.yaml` のあるフォルダからの相対パスか glob。CLI の `export`・`build` が読み込み、`buildAliases` で作ったエイリアスを書き出す HTML に埋める。VS Code 拡張機能のプレビューと書き出しも読み込み、作ったエイリアスを `mount` の `opts.aliases` に指定する。`mount`・`render` はこのキーを読み込まず、利用側が `buildAliases` で作った配列を `opts.aliases` に指定する
+    description: エイリアスを作る YAML と、その列からエイリアスのキーへの当て方の行の並び（行の構造は ER 図『エイリアスの元の行』）。`paths` は `mdmark.config.yaml` のあるフォルダからの相対パスか glob。CLI の `export`・`build` が読み込み、`buildAliases` で作ったエイリアスを書き出す HTML に埋める。VS Code 拡張機能のプレビューと書き出しも読み込み、作ったエイリアスを `mount` の `aliases` に指定する。`mount`・`render` はこのキーを読み込まず、利用側が `buildAliases` で作った配列を `aliases` に指定する
     missing: エイリアスを使用しない
     reload: reload
     allowed: 読み込めない行・使用できない行は書き出しを止めず警告に出す。`mdmark check` がスキーマのずれとエイリアスのずれを返却する
@@ -530,12 +530,12 @@ settings:
     type: '"dev-swiss" | "theme-paper" | "theme-slate" | "theme-contrast"'
     required: false
     default: dev-swiss
-    description: 描いた文書の配色の値の組を、mdmark に入れたテーマから選ぶ。明暗は今の決め方（OS の設定・`mdmark-theme-light` / `mdmark-theme-dark` の class）のまま、選んだテーマの中で明るい配色と暗い配色を選ぶ。印刷では選んだテーマの明るい配色を使用する。`mount` は `opts.config.colorTheme` を読み込み、CLI の `mdmark export`・`mdmark build` は書き出す HTML の `mount` に指定する。利用側の CSS の `theme` とは別のキー
+    description: 描いた文書の配色の値の組を、mdmark に入れたテーマから選ぶ。明暗は今の決め方（OS の設定・`mdmark-theme-light` / `mdmark-theme-dark` の class）のまま、選んだテーマの中で明るい配色と暗い配色を選ぶ。印刷では選んだテーマの明るい配色を使用する。`mount` は `config.colorTheme` を読み込み、CLI の `mdmark export`・`mdmark build` は書き出す HTML の `mount` に指定する。利用側の CSS の `theme` とは別のキー
     missing: 既定のテーマ（dev-swiss）で描く
     reload: reload
     allowed: '`dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast`。Schema の型は文字列で、知らない名前は既定のテーマで描き、`mdmark check` が `unknown_color_theme` のずれにする'
     refs:
-      - IF-472-35#request[opts.config.colorTheme]
+      - IF-472-35#request[config.colorTheme]
     status: planned
   - key: colorScheme
     title: 配色の明暗
@@ -543,12 +543,12 @@ settings:
     type: '"light" | "dark" | "auto"'
     required: false
     default: auto
-    description: '描いた文書の配色の明暗。`light`・`dark` は描く先の祖先の class（`mdmark-theme-light` / `mdmark-theme-dark`）と OS の設定より優先し、`auto` は今の決め方のまま。文書の先頭の `<!-- page: {"scheme": …} -->` がその文書だけ上書きする。印刷では明るい配色を使用する。`mount` は `opts.config.colorScheme` を読み込み、CLI の `mdmark export`・`mdmark build` は書き出す HTML の `mount` に指定する'
+    description: '描いた文書の配色の明暗。`light`・`dark` は描く先の祖先の class（`mdmark-theme-light` / `mdmark-theme-dark`）と OS の設定より優先し、`auto` は今の決め方のまま。文書の先頭の `<!-- page: {"scheme": …} -->` がその文書だけ上書きする。印刷では明るい配色を使用する。`mount` は `config.colorScheme` を読み込み、CLI の `mdmark export`・`mdmark build` は書き出す HTML の `mount` に指定する'
     missing: 今の決め方（祖先の class・OS の設定）で描く
     reload: reload
     allowed: '`light`・`dark`・`auto`。Schema の型は文字列で、知らない値は `auto` として描き、`mdmark check` が `unknown_color_scheme` のずれにする'
     refs:
-      - IF-472-35#request[opts.config.colorScheme]
+      - IF-472-35#request[config.colorScheme]
       - IF-472-35#constraints[ページの設定のマーカー]
     status: planned
   - key: features.card-grid
@@ -572,7 +572,7 @@ settings:
     reload: reload
     allowed: 空でない文字列。`mount` は空文字と文字列でない値を無視して既定の文言にし、CLI は設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.labels.paramCopy]
+      - IF-472-35#request[config.labels.paramCopy]
     status: implemented
     notes:
       実装: src/config.ts#resolveConfig
@@ -652,7 +652,7 @@ settings:
     reload: reload
     allowed: URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.mermaid.url]
+      - IF-472-35#request[config.mermaid.url]
       - LIB-472-17#
     reason: '`syntax.url`・`html-scripts.url` と同じく、マーカーの名前の対応表 `libraries` と分ける'
     status: planned
@@ -666,7 +666,7 @@ settings:
     reload: reload
     allowed: '`mdmark`・`default`・`neutral`・`dark`・`forest`・`base`。`mount` は知らない値を無視して `mdmark` にし、CLI は知らない値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[opts.config.mermaid.theme]
+      - IF-472-35#request[config.mermaid.theme]
     status: planned
   - key: mermaid.themeVariables
     title: mermaid のテーマの変数の上書き
@@ -678,7 +678,7 @@ settings:
     reload: reload
     allowed: 値が文字列のキー。`mount` はほかの値を無視し、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.mermaid.themeVariables]
+      - IF-472-35#request[config.mermaid.themeVariables]
     status: planned
   - key: html-scripts.url
     title: 範囲の TypeScript の変換のライブラリの読み込み先
@@ -690,7 +690,7 @@ settings:
     reload: reload
     allowed: URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.html-scripts.url]
+      - IF-472-35#request[config.html-scripts.url]
       - LIB-472-6#
     reason: '`syntax.url` と同じく、マーカーの名前の対応表 `libraries` と分ける（`libraries` はマーカーの名前から `draw` を持つモジュールを参照する表）'
     status: planned
@@ -814,7 +814,7 @@ settings:
     reload: reload
     allowed: '`top` / `bottom`。`mount` は他の値を無視して `bottom` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[opts.config.tooltips.diagramPlacement]
+      - IF-472-35#request[config.tooltips.diagramPlacement]
     status: planned
   - key: MDMARK_CONFIG
     title: 端末の設定の場所
@@ -911,7 +911,7 @@ settings:
     reload: reload
     allowed: 0 より大きい数。`mount` は他の値を無視して `45` にし、CLI は他の値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[opts.config.table.long_column_min]
+      - IF-472-35#request[config.table.long_column_min]
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -948,7 +948,7 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[opts.config.map.node_fit]
+      - IF-472-35#request[config.map.node_fit]
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -961,7 +961,7 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[opts.config.map.url_state]
+      - IF-472-35#request[config.map.url_state]
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -975,7 +975,7 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[opts.config.map.kinds]
+      - IF-472-35#request[config.map.kinds]
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -989,7 +989,7 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[opts.config.map.lines]
+      - IF-472-35#request[config.map.lines]
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -1035,7 +1035,7 @@ settings:
     notes:
       実装: src/config.ts#resolveMapConfig
     refs:
-      - IF-472-35#request[opts.config.map.packets]
+      - IF-472-35#request[config.map.packets]
   - key: features.media-resize
     title: 動画のリサイズハンドルの機能
     file: mdmark.config.yaml

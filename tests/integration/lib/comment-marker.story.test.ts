@@ -8,19 +8,19 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 余白のマーカーのストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-commentmarginmarker--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-commentmarginmarker--${id}` });
+};
 
 /** ストーリーの余白のマーカー */
-function marker(page: Page): Locator {
+const marker = (page: Page): Locator => {
   return page.locator("button.mdmark-comment-marker");
-}
+};
 
 /** マーカーの線の種類を返却する */
-function borderStyle(page: Page): Promise<string> {
+const borderStyle = (page: Page): Promise<string> => {
   return marker(page).evaluate((el) => getComputedStyle(el).borderTopStyle);
-}
+};
 
 // 箇所が 1 つの行は、数を出さず、選んだ文字をスクリーンリーダー向けの名前に入れたボタンにする（Default）
 test("test_default", async () => {
@@ -114,9 +114,12 @@ test.each([
 // 狭い幅では、余白の列を幅 0 にし、マーカーの右端を本文の列の右端にそろえて、下の文字を隠す不透明な背景で本文に重ねる（Overlaid）
 test("test_overlaid", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-commentmarginmarker--overlaid", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-commentmarginmarker--overlaid",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const root = page.locator('.mdmark[data-comment-margin="overlay"]');

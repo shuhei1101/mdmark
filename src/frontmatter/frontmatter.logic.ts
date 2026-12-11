@@ -35,7 +35,7 @@ export const splitFrontmatter = (markdown: string): SplitFrontmatter => {
     return none;
   }
   const endLine = lines.findIndex(
-    (line, index) => index > 0 && CLOSE_LINE.test(stripCr(line)),
+    (...[line, index]) => index > 0 && CLOSE_LINE.test(stripCr(line)),
   );
   if (endLine < 0) {
     return none;

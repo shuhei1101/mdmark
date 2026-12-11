@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { renderDoc } from "../helpers/render.ts";
 
@@ -16,7 +17,7 @@ afterEach(async () => {
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した Markdown */
-function range(lang: "ts" | "js", code: string): string {
+const range = ({ lang, code }: { lang: "ts" | "js"; code: string }): string => {
   return [
     "<!-- html -->",
     "",
@@ -31,18 +32,23 @@ function range(lang: "ts" | "js", code: string): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** `html-scripts` をオンにして範囲を描いた要素と、範囲の根の要素を返却する */
-function mountRanges(ranges: string[]): {
+const mountRanges = (
+  ranges: string[],
+): {
   root: HTMLElement;
   scopes: HTMLElement[];
-} {
-  const { html } = renderDoc(ranges.join("\n"), { "html-scripts": true });
+} => {
+  const { html } = renderDoc({
+    markdown: ranges.join("\n"),
+    features: { "html-scripts": true },
+  });
   const root = createRootFromHtml(html);
   const scopes = [...root.querySelectorAll<HTMLElement>("div.mdmark-html")];
   return { root, scopes };
-}
+};
 
 /** 型の注釈と enum を持ち、根の要素に `data-ran` を付け、`destroy` で `data-destroyed` を付ける `ts` */
 const TYPED_TS = [
@@ -57,7 +63,7 @@ const TYPED_TS = [
 test("test_run_html_scripts", async () => {
   // 準備
   const { runHtmlScripts, HTML_SCRIPTS_REGISTRY } = await loadHtmlScripts();
-  const { root, scopes } = mountRanges([range("ts", TYPED_TS)]);
+  const { root, scopes } = mountRanges([range({ lang: "ts", code: TYPED_TS })]);
   const scriptsBefore = document.head.querySelectorAll("script").length;
   // 実行
   const destroy = await runHtmlScripts({
@@ -81,10 +87,10 @@ test("test_run_html_scripts_when_js", async () => {
   // 準備
   const { runHtmlScripts } = await loadHtmlScripts();
   const { root, scopes } = mountRanges([
-    range(
-      "js",
-      "export const x = 1; export default (root) => { root.dataset.x = String(x) }",
-    ),
+    range({
+      lang: "js",
+      code: "export const x = 1; export default (root) => { root.dataset.x = String(x) }",
+    }),
   ]);
   // 実行
   await runHtmlScripts({
@@ -104,10 +110,16 @@ test("test_run_html_scripts_when_invalid", async () => {
   const { runHtmlScripts } = await loadHtmlScripts();
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   const { root, scopes } = mountRanges([
-    range("ts", "export default 1 as number;"),
-    range("js", 'export default () => { throw new Error("失敗"); };'),
-    range("js", "export default (root) => {"),
-    range("js", 'export default (root) => { root.dataset.ran = "1"; };'),
+    range({ lang: "ts", code: "export default 1 as number;" }),
+    range({
+      lang: "js",
+      code: 'export default () => { throw new Error("失敗"); };',
+    }),
+    range({ lang: "js", code: "export default (root) => {" }),
+    range({
+      lang: "js",
+      code: 'export default (root) => { root.dataset.ran = "1"; };',
+    }),
   ]);
   // 実行
   await runHtmlScripts({
@@ -139,11 +151,14 @@ test("test_run_html_scripts_when_transpiler_unavailable", async () => {
   const { runHtmlScripts } = await loadHtmlScripts();
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { root, scopes } = mountRanges([
-    range(
-      "ts",
-      'export default (root: HTMLElement) => { root.dataset.ran = "1"; };',
-    ),
-    range("js", 'export default (root) => { root.dataset.ran = "1"; };'),
+    range({
+      lang: "ts",
+      code: 'export default (root: HTMLElement) => { root.dataset.ran = "1"; };',
+    }),
+    range({
+      lang: "js",
+      code: 'export default (root) => { root.dataset.ran = "1"; };',
+    }),
   ]);
   // 実行
   const run = runHtmlScripts({
@@ -177,7 +192,9 @@ test("test_run_html_scripts_when_embedded", async () => {
   setEmbeddedHtmlScripts(new Map([[`${EMBEDDED_CODE}\n`, () => call]]));
   const importModule = vi.fn(importBabel);
   const append = vi.spyOn(document.head, "append");
-  const { root, scopes } = mountRanges([range("js", EMBEDDED_CODE)]);
+  const { root, scopes } = mountRanges([
+    range({ lang: "js", code: EMBEDDED_CODE }),
+  ]);
   // 実行
   await runHtmlScripts({
     root,
@@ -198,7 +215,9 @@ test("test_run_html_scripts_when_embedded", async () => {
 test("test_run_html_scripts_when_stale", async () => {
   // 準備
   const { runHtmlScripts } = await loadHtmlScripts();
-  const { root, scopes } = mountRanges([range("js", EMBEDDED_CODE)]);
+  const { root, scopes } = mountRanges([
+    range({ lang: "js", code: EMBEDDED_CODE }),
+  ]);
   // 実行
   await runHtmlScripts({
     root,
@@ -258,8 +277,10 @@ test("test_wrap_range_script", async () => {
   // 準備
   const { wrapRangeScript, HTML_SCRIPTS_REGISTRY } = await loadHtmlScripts();
   const registered: Array<{ index: number; run: unknown }> = [];
-  const registry = window as unknown as Record<string, unknown>;
-  registry[HTML_SCRIPTS_REGISTRY] = (index: number, run: unknown) => {
+  const registry = unchecked<Record<string, unknown>>(window);
+  registry[HTML_SCRIPTS_REGISTRY] = (
+    ...[index, run]: [index: number, run: unknown]
+  ) => {
     registered.push({ index, run });
   };
   // 実行
@@ -279,11 +300,9 @@ test("test_wrap_range_script", async () => {
   expect(registered).toHaveLength(1);
   expect(registered[0]?.index).toBe(2);
   const exports: { default?: () => string } = {};
-  const run = registered[0]?.run as (
-    m: unknown,
-    e: unknown,
-    r: unknown,
-  ) => void;
+  const run = unchecked<
+    (...args: [m: unknown, e: unknown, r: unknown]) => void
+  >(registered[0]?.run);
   run({ exports }, exports, () => {
     throw new Error("require は使用できない");
   });

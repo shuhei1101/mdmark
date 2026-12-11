@@ -1,3 +1,4 @@
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import {
   FILTER_KINDS,
   type FilterKind,
@@ -75,28 +76,34 @@ export type ViewSpec = {
   icons: Record<string, ViewIconName>;
 };
 
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+/** `data-view` に埋めた値が `ViewSpec` の構造か */
+export const isViewSpec = (value: unknown): value is ViewSpec =>
+  isRecord(value) &&
+  (value.group === null || typeof value.group === "number") &&
+  (value.mode === "board" || value.mode === "table") &&
+  typeof value.boardDisabled === "string" &&
+  isRecord(value.icons) &&
+  Object.values(value.icons).every(
+    (icon) => typeof icon === "string" && isViewIconName(icon),
+  );
 
 /** アイコンの名前として使用できるか */
-export function isViewIconName(name: string): name is ViewIconName {
-  return (VIEW_ICON_NAMES as readonly string[]).includes(name);
-}
+export const isViewIconName = (name: string): name is ViewIconName => {
+  return oneOf(VIEW_ICON_NAMES)(name);
+};
 
 /** 空でなく重ならない文字列を 1 つ以上並べた配列か */
-function isColumnList(columns: unknown): columns is string[] {
+const isColumnList = (columns: unknown): columns is string[] => {
   return (
     Array.isArray(columns) &&
     columns.length > 0 &&
     columns.every((column) => typeof column === "string" && column !== "") &&
     new Set(columns).size === columns.length
   );
-}
+};
 
 /** 文字列の値だけを持つオブジェクトの配列か */
-function isItemList(items: unknown): boolean {
+const isItemList = (items: unknown): boolean => {
   return (
     Array.isArray(items) &&
     items.every(
@@ -105,37 +112,54 @@ function isItemList(items: unknown): boolean {
         Object.values(item).every((v) => typeof v === "string"),
     )
   );
-}
+};
 
 /** 列名のどれかか（省略を含む） */
-function isGroupOption(group: unknown, names: string[]): boolean {
+const isGroupOption = ({
+  group,
+  names,
+}: {
+  group: unknown;
+  names: string[];
+}): boolean => {
   return (
     group === undefined || (typeof group === "string" && names.includes(group))
   );
-}
+};
 
 /** 列名をキーに絞り込みの種類を値にしたオブジェクトか（省略を含む） */
-function isFilterOption(filter: unknown, names: string[]): boolean {
+const isFilterOption = ({
+  filter,
+  names,
+}: {
+  filter: unknown;
+  names: string[];
+}): boolean => {
   return (
     filter === undefined ||
     (isRecord(filter) &&
       Object.entries(filter).every(
-        ([name, kind]) =>
-          names.includes(name) && FILTER_KINDS.includes(kind as FilterKind),
+        ([name, kind]) => names.includes(name) && oneOf(FILTER_KINDS)(kind),
       ))
   );
-}
+};
 
 /** `board` か `table`（`board` は `group` があるときだけ）か（省略を含む） */
-function isModeOption(mode: unknown, group: unknown): boolean {
+const isModeOption = ({
+  mode,
+  group,
+}: {
+  mode: unknown;
+  group: unknown;
+}): boolean => {
   if (mode === undefined || mode === "table") {
     return true;
   }
   return mode === "board" && group !== undefined;
-}
+};
 
 /** 値からアイコンの名前を参照するオブジェクトか（省略を含む） */
-function isIconsOption(icons: unknown): boolean {
+const isIconsOption = (icons: unknown): boolean => {
   return (
     icons === undefined ||
     (isRecord(icons) &&
@@ -143,10 +167,16 @@ function isIconsOption(icons: unknown): boolean {
         (name) => typeof name === "string" && isViewIconName(name),
       ))
   );
-}
+};
 
 /** 列名をキーに値ごとの並べ替えの順の組を値にしたオブジェクトか（省略を含む） */
-function isSortOrderOption(sortOrder: unknown, names: string[]): boolean {
+const isSortOrderOption = ({
+  sortOrder,
+  names,
+}: {
+  sortOrder: unknown;
+  names: string[];
+}): boolean => {
   return (
     sortOrder === undefined ||
     (isRecord(sortOrder) &&
@@ -154,56 +184,54 @@ function isSortOrderOption(sortOrder: unknown, names: string[]): boolean {
         ([name, order]) => names.includes(name) && isSortOrder(order),
       ))
   );
-}
+};
 
 /** `mountView` の引数がインターフェース定義のとおりかを確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export function checkViewOptions(
-  el: unknown,
-  opts: unknown,
-): asserts opts is MdmarkViewOptions {
+export const checkViewOptions: (
+  options: unknown,
+) => asserts options is MdmarkViewOptions & { el: HTMLElement } = (options) => {
+  if (!isRecord(options)) {
+    throw new TypeError("引数はオブジェクトで指定してください");
+  }
+  const { el, ...opts } = options;
   if (!(el instanceof HTMLElement)) {
     throw new TypeError("el は HTMLElement で指定してください");
-  }
-  if (!isRecord(opts)) {
-    throw new TypeError("opts はオブジェクトで指定してください");
   }
   const { columns, items, group, filter, icons } = opts;
   if (!isColumnList(columns)) {
     throw new TypeError(
-      "opts.columns は、空でなく重ならない文字列を 1 つ以上並べた配列で指定してください",
+      "columns は、空でなく重ならない文字列を 1 つ以上並べた配列で指定してください",
     );
   }
   if (!isItemList(items)) {
     throw new TypeError(
-      "opts.items は、列名をキーに文字列の値を持つオブジェクトの配列で指定してください",
+      "items は、列名をキーに文字列の値を持つオブジェクトの配列で指定してください",
     );
   }
-  if (!isGroupOption(group, columns)) {
+  if (!isGroupOption({ group, names: columns })) {
+    throw new TypeError("group は columns のどれかで指定してください");
+  }
+  if (!isFilterOption({ filter, names: columns })) {
     throw new TypeError(
-      "opts.group は opts.columns のどれかで指定してください",
+      `filter は、columns のどれかをキーに ${FILTER_KINDS.join("・")} のどれかを値にしたオブジェクトで指定してください`,
     );
   }
-  if (!isFilterOption(filter, columns)) {
+  if (!isModeOption({ mode: opts.default, group })) {
     throw new TypeError(
-      `opts.filter は、opts.columns のどれかをキーに ${FILTER_KINDS.join("・")} のどれかを値にしたオブジェクトで指定してください`,
-    );
-  }
-  if (!isModeOption(opts.default, group)) {
-    throw new TypeError(
-      "opts.default は board か table で指定してください（board は opts.group があるときだけ）",
+      "default は board か table で指定してください（board は group があるときだけ）",
     );
   }
   if (!isIconsOption(icons)) {
     throw new TypeError(
-      `opts.icons は、値からアイコンの名前を参照するオブジェクトで指定してください。使用できるアイコンは ${VIEW_ICON_NAMES.join("・")} です`,
+      `icons は、値からアイコンの名前を参照するオブジェクトで指定してください。使用できるアイコンは ${VIEW_ICON_NAMES.join("・")} です`,
     );
   }
-  if (!isSortOrderOption(opts.sortOrder, columns)) {
+  if (!isSortOrderOption({ sortOrder: opts.sortOrder, names: columns })) {
     throw new TypeError(
-      "opts.sortOrder は、opts.columns のどれかをキーに、値をキー・整数の番号を値にしたオブジェクトを値にしたオブジェクトで指定してください",
+      "sortOrder は、columns のどれかをキーに、値をキー・整数の番号を値にしたオブジェクトを値にしたオブジェクトで指定してください",
     );
   }
-}
+};
 
 /** ビューのカスタム要素だけの指定 */
 type ViewElementOptions = {
@@ -267,18 +295,27 @@ const stackMaxWidthIssue = (
       };
 
 /** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export function checkViewElementOptions(
-  opts: ViewElementOptions,
-): ViewOptionIssue | undefined {
-  const issue =
-    orderIssue(opts.order) ?? columnEmptyTextIssue(opts.columnEmptyText);
+export const checkViewElementOptions = ({
+  order,
+  columnEmptyText,
+  viewSwitch,
+  filterDrawer,
+  dragScroll,
+  stackMaxWidth,
+}: ViewElementOptions): ViewOptionIssue | undefined => {
+  const issue = orderIssue(order) ?? columnEmptyTextIssue(columnEmptyText);
   if (issue) {
     return issue;
   }
-  for (const name of ["viewSwitch", "filterDrawer", "dragScroll"] as const) {
-    if (opts[name] !== undefined && typeof opts[name] !== "boolean") {
+  const flags = [
+    ["viewSwitch", viewSwitch],
+    ["filterDrawer", filterDrawer],
+    ["dragScroll", dragScroll],
+  ] as const;
+  for (const [name, value] of flags) {
+    if (value !== undefined && typeof value !== "boolean") {
       return { name, reason: `${name} は true か false で指定してください` };
     }
   }
-  return stackMaxWidthIssue(opts.stackMaxWidth);
-}
+  return stackMaxWidthIssue(stackMaxWidth);
+};

@@ -9,7 +9,7 @@ afterAll(holder.close);
 // まとめた名前のアイコンを、文字の高さにそろえて段落の文字の間に描く（Bundled）
 test("test_bundled", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-inlineicon--bundled");
+  const page = await holder.openStory({ id: "parts-inlineicon--bundled" });
   // 検証
   const icon = page.locator(".mdmark-inline-icon");
   await expect(icon.getAttribute("aria-hidden")).resolves.toBe("true");
@@ -28,7 +28,7 @@ test("test_bundled", async () => {
 // 見出しの前のアイコンは、見出しの文字の大きさにそろう（InHeading）
 test("test_in_heading", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-inlineicon--in-heading");
+  const page = await holder.openStory({ id: "parts-inlineicon--in-heading" });
   // 検証
   const sizes = await page.locator("h2").evaluate((heading) => ({
     font: Number.parseFloat(getComputedStyle(heading).fontSize),
@@ -41,7 +41,7 @@ test("test_in_heading", async () => {
 // まとめていない名前は、mount が読み込む前は中が空の要素になる（Pending）
 test("test_pending", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-inlineicon--pending");
+  const page = await holder.openStory({ id: "parts-inlineicon--pending" });
   // 検証
   const icon = page.locator('.mdmark-inline-icon[data-icon="sailboat"]');
   await expect(icon.innerHTML()).resolves.toBe("");

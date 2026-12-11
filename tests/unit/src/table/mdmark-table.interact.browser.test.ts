@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 表のカスタム要素の行とセルの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -16,10 +17,10 @@ afterEach(() => {
 });
 
 /** 3 行の表（担当の列を編集できる・行追加のボタンを持つ）を描いた要素と、その中の表の囲み */
-async function createTable(): Promise<{
+const createTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -42,25 +43,33 @@ async function createTable(): Promise<{
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 本文の行 */
-function bodyRows(root: HTMLElement): HTMLTableRowElement[] {
+const bodyRows = (root: HTMLElement): HTMLTableRowElement[] => {
   return [
     ...root.querySelectorAll<HTMLTableRowElement>(
       "tbody tr:not(.mdmark-table-empty)",
     ),
   ];
-}
+};
 
 /** 本文の行の指定した列のセル */
-function cellAt(root: HTMLElement, row: number, column: number): HTMLElement {
+const cellAt = ({
+  root,
+  row,
+  column,
+}: {
+  root: HTMLElement;
+  row: number;
+  column: number;
+}): HTMLElement => {
   const cell = bodyRows(root)[row]?.children[column];
   if (!(cell instanceof HTMLElement)) {
     throw new Error("セルがありません");
   }
   return cell;
-}
+};
 
 /** 行の値（行のキーと列の位置から、編集する前の値を返却する） */
 const values: Record<string, Array<string | number | null>> = {
@@ -70,22 +79,23 @@ const values: Record<string, Array<string | number | null>> = {
 };
 
 /** 呼ばれた引数を記録する通知先 */
-function createHandlers(options: { editResult?: boolean } = {}) {
+const createHandlers = ({ editResult }: { editResult?: boolean } = {}) => {
   return {
     onRowClick: vi.fn<(key: string) => void>(),
-    onCellEdit: vi.fn(() => options.editResult ?? true),
+    onCellEdit: vi.fn(() => editResult ?? true),
     onRowAdd: vi.fn<() => void>(),
     renderCell: vi.fn(),
-    valueOf: (key: string, column: number) => values[key]?.[column] ?? null,
+    valueOf: ({ key, column }: { key: string; column: number }) =>
+      values[key]?.[column] ?? null,
   };
-}
+};
 
 /** キーを押す */
-function press(target: Element, key: string): void {
+const press = ({ target, key }: { target: Element; key: string }): void => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
-}
+};
 
 // 編集できない列のセルを押すと行のキーで通知し、ボタンでは通知しない（正常系）
 test("test_attach_table_rows_when_row_clicked", async () => {
@@ -93,9 +103,9 @@ test("test_attach_table_rows_when_row_clicked", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
-  cellAt(root, 1, 0).click();
+  cellAt({ root, row: 1, column: 0 }).click();
   root.querySelector<HTMLButtonElement>("thead button")?.click();
   // 検証
   expect(handlers.onRowClick).toHaveBeenCalledTimes(1);
@@ -109,13 +119,13 @@ test("test_attach_table_rows_when_keyboard", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   bodyRows(root)[0]?.focus();
   // 実行
-  press(document.activeElement ?? root, "ArrowDown");
-  press(document.activeElement ?? root, "ArrowDown");
-  press(document.activeElement ?? root, "ArrowUp");
-  press(document.activeElement ?? root, "Enter");
+  press({ target: document.activeElement ?? root, key: "ArrowDown" });
+  press({ target: document.activeElement ?? root, key: "ArrowDown" });
+  press({ target: document.activeElement ?? root, key: "ArrowUp" });
+  press({ target: document.activeElement ?? root, key: "Enter" });
   // 検証
   expect(document.activeElement).toBe(bodyRows(root)[1]);
   expect(bodyRows(root).filter((row) => row.tabIndex === 0)).toHaveLength(1);
@@ -127,7 +137,7 @@ test("test_attach_table_rows_when_hidden_by_filter", async () => {
   // 準備
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   // 実行
   const first = bodyRows(root)[0];
   if (first) {
@@ -144,13 +154,17 @@ test("test_attach_table_rows_when_cell_edited", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
-  cellAt(root, 1, 2).click();
-  const input = cellAt(root, 1, 2).querySelector<HTMLInputElement>("input");
+  cellAt({ root, row: 1, column: 2 }).click();
+  const input = cellAt({
+    root,
+    row: 1,
+    column: 2,
+  }).querySelector<HTMLInputElement>("input");
   if (input) {
     input.value = "田中";
-    press(input, "Enter");
+    press({ target: input, key: "Enter" });
   }
   // 検証
   expect(input).not.toBeNull();
@@ -161,8 +175,8 @@ test("test_attach_table_rows_when_cell_edited", async () => {
     oldValue: "鈴木",
     value: "田中",
   });
-  expect(cellAt(root, 1, 2).dataset.value).toBe("田中");
-  expect(cellAt(root, 1, 2).textContent).toBe("田中");
+  expect(cellAt({ root, row: 1, column: 2 }).dataset.value).toBe("田中");
+  expect(cellAt({ root, row: 1, column: 2 }).textContent).toBe("田中");
   expect(handlers.renderCell).toHaveBeenCalledTimes(1);
   expect(handlers.onRowClick).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(bodyRows(root)[1]);
@@ -174,25 +188,33 @@ test("test_attach_table_rows_when_edit_cancelled", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
-  const before = cellAt(root, 2, 2).innerHTML;
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const before = cellAt({ root, row: 2, column: 2 }).innerHTML;
   // 実行
   bodyRows(root)[2]?.focus();
-  press(bodyRows(root)[2] ?? root, "F2");
-  const first = cellAt(root, 2, 2).querySelector<HTMLInputElement>("input");
+  press({ target: bodyRows(root)[2] ?? root, key: "F2" });
+  const first = cellAt({
+    root,
+    row: 2,
+    column: 2,
+  }).querySelector<HTMLInputElement>("input");
   if (first) {
     first.value = "田中";
-    press(first, "Escape");
+    press({ target: first, key: "Escape" });
   }
-  cellAt(root, 2, 2).click();
-  const second = cellAt(root, 2, 2).querySelector<HTMLInputElement>("input");
+  cellAt({ root, row: 2, column: 2 }).click();
+  const second = cellAt({
+    root,
+    row: 2,
+    column: 2,
+  }).querySelector<HTMLInputElement>("input");
   if (second) {
-    press(second, "Enter");
+    press({ target: second, key: "Enter" });
   }
   // 検証
   expect(first).not.toBeNull();
   expect(handlers.onCellEdit).not.toHaveBeenCalled();
-  expect(cellAt(root, 2, 2).innerHTML).toBe(before);
+  expect(cellAt({ root, row: 2, column: 2 }).innerHTML).toBe(before);
 });
 
 // 通知先が false を返却すると前の値に戻す（正常系）
@@ -201,21 +223,25 @@ test("test_attach_table_rows_when_edit_rejected", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers({ editResult: false });
-  detachers.push(attachTableRows(wrapper, handlers));
-  const before = cellAt(root, 1, 2).innerHTML;
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const before = cellAt({ root, row: 1, column: 2 }).innerHTML;
   // 実行
-  cellAt(root, 1, 2).click();
-  const input = cellAt(root, 1, 2).querySelector<HTMLInputElement>("input");
+  cellAt({ root, row: 1, column: 2 }).click();
+  const input = cellAt({
+    root,
+    row: 1,
+    column: 2,
+  }).querySelector<HTMLInputElement>("input");
   if (input) {
     input.value = "田中";
     input.blur();
-    cellAt(root, 0, 0).dispatchEvent(
+    cellAt({ root, row: 0, column: 0 }).dispatchEvent(
       new FocusEvent("focusin", { bubbles: true }),
     );
   }
   // 検証
   expect(handlers.onCellEdit).toHaveBeenCalledTimes(1);
-  expect(cellAt(root, 1, 2).innerHTML).toBe(before);
+  expect(cellAt({ root, row: 1, column: 2 }).innerHTML).toBe(before);
 });
 
 // 行追加 のボタンで通知する（正常系）
@@ -224,7 +250,7 @@ test("test_attach_table_rows_when_row_added", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
   root.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
   // 検証
@@ -237,16 +263,16 @@ test("test_attach_table_rows_when_detached", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  const detach = attachTableRows(wrapper, handlers);
-  const before = cellAt(root, 1, 2).innerHTML;
+  const detach = attachTableRows({ wrapper, handlers });
+  const before = cellAt({ root, row: 1, column: 2 }).innerHTML;
   // 実行
-  cellAt(root, 1, 2).click();
+  cellAt({ root, row: 1, column: 2 }).click();
   detach();
-  cellAt(root, 0, 0).click();
+  cellAt({ root, row: 0, column: 0 }).click();
   // 検証
   expect(handlers.onRowClick).not.toHaveBeenCalled();
   expect(handlers.onCellEdit).not.toHaveBeenCalled();
-  expect(cellAt(root, 1, 2).innerHTML).toBe(before);
+  expect(cellAt({ root, row: 1, column: 2 }).innerHTML).toBe(before);
 });
 
 // 返却した要素を配置し、data-value に値を持たせる（正常系）
@@ -254,7 +280,7 @@ test("test_apply_cell_renderers", async () => {
   // 準備
   const { applyCellRenderers } = await loadRows();
   const { root, wrapper } = await createTable();
-  const render = vi.fn((value: string | number | null) => {
+  const render = vi.fn(({ value }: { value: string | number | null }) => {
     const badge = document.createElement("span");
     badge.className = "app-badge";
     badge.textContent = String(value);
@@ -276,13 +302,14 @@ test("test_apply_cell_renderers", async () => {
     })),
   };
   // 実行
-  applyCellRenderers(wrapper, spec);
+  applyCellRenderers({ wrapper, spec });
   // 検証
-  expect(cellAt(root, 0, 1).querySelector("span.app-badge")?.textContent).toBe(
-    "未着手",
-  );
-  expect(cellAt(root, 0, 1).dataset.value).toBe("未着手");
-  expect(render).toHaveBeenCalledWith("未着手", spec.rows[0]);
+  expect(
+    cellAt({ root, row: 0, column: 1 }).querySelector("span.app-badge")
+      ?.textContent,
+  ).toBe("未着手");
+  expect(cellAt({ root, row: 0, column: 1 }).dataset.value).toBe("未着手");
+  expect(render).toHaveBeenCalledWith({ value: "未着手", row: spec.rows[0] });
 });
 
 // 例外を投げると値を文字で出す（異常系）
@@ -309,18 +336,18 @@ test("test_apply_cell_renderers_when_render_throws", async () => {
     ],
   };
   // 実行
-  applyCellRenderers(wrapper, spec);
+  applyCellRenderers({ wrapper, spec });
   // 検証
-  expect(cellAt(root, 0, 1).textContent).toBe("未着手");
+  expect(cellAt({ root, row: 0, column: 1 }).textContent).toBe("未着手");
   expect(errorSpy).toHaveBeenCalledTimes(1);
   expect(errorSpy.mock.calls[0]).toContain(failure);
   errorSpy.mockRestore();
 });
 
 /** 行のキーの入力行を開く通知先（`onSubmit` は呼ばれるたびに `results` を順に返却する） */
-function createAddHandlers(
+const createAddHandlers = (
   results: Array<{ kind: "error" | "kept" | "added"; message?: string }>,
-) {
+) => {
   const onSubmit = vi.fn(
     (_input: { key: string; values: Record<string, string> }) =>
       results.shift() ?? { kind: "added" as const },
@@ -338,28 +365,37 @@ function createAddHandlers(
       onSubmit,
     },
   };
-}
+};
 
 /** 入力行の中の要素 */
-function addInputPart<T extends Element>(
-  root: HTMLElement,
-  selector: string,
-): T {
+const addInputPart = <T extends Element>({
+  root,
+  selector,
+}: {
+  root: HTMLElement;
+  selector: string;
+}): T => {
   const element = root.querySelector<T>(`.mdmark-table-add-input ${selector}`);
   if (!element) {
     throw new Error(`入力行の ${selector} がありません`);
   }
   return element;
-}
+};
 
 /** 入力欄に文字を入れる */
-function typeInto(input: HTMLInputElement, value: string): void {
+const typeInto = ({
+  input,
+  value,
+}: {
+  input: HTMLInputElement;
+  value: string;
+}): void => {
   input.value = value;
   input.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** 行追加のボタン */
-function addButton(root: HTMLElement): HTMLButtonElement {
+const addButton = (root: HTMLElement): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     ".mdmark-table-add-button",
   );
@@ -367,7 +403,7 @@ function addButton(root: HTMLElement): HTMLButtonElement {
     throw new Error("行追加のボタンがありません");
   }
   return button;
-}
+};
 
 // addInput を持つと行追加で入力行を開き、確定の結果で誤り・残す・閉じるを切り替える（正常系）
 test("test_attach_table_rows_when_add_input", async () => {
@@ -379,42 +415,59 @@ test("test_attach_table_rows_when_add_input", async () => {
     { kind: "kept" },
     { kind: "added" },
   ]);
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行: 開く
   addButton(root).click();
   // 検証
-  const key = addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key");
+  const key = addInputPart<HTMLInputElement>({
+    root,
+    selector: ".mdmark-table-add-key",
+  });
   expect(document.activeElement).toBe(key);
   expect(handlers.onRowAdd).not.toHaveBeenCalled();
   // 実行: 1 回目（誤り）
-  typeInto(key, "R4");
-  typeInto(
-    addInputPart<HTMLInputElement>(root, 'input[data-field="0"]'),
-    "追加",
-  );
-  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  typeInto({ input: key, value: "R4" });
+  typeInto({
+    input: addInputPart<HTMLInputElement>({
+      root,
+      selector: 'input[data-field="0"]',
+    }),
+    value: "追加",
+  });
+  addInputPart<HTMLButtonElement>({
+    root,
+    selector: '[data-add-action="submit"]',
+  }).click();
   // 検証
   expect(handlers.addInput.onSubmit).toHaveBeenCalledWith({
     key: "R4",
     values: { title: "追加", state: "", owner: "" },
   });
   expect(
-    addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").getAttribute(
-      "aria-invalid",
-    ),
+    addInputPart<HTMLInputElement>({
+      root,
+      selector: ".mdmark-table-add-key",
+    }).getAttribute("aria-invalid"),
   ).toBe("true");
-  expect(addInputPart(root, ".mdmark-table-add-error").textContent).toBe(
-    "誤り",
-  );
+  expect(
+    addInputPart({ root, selector: ".mdmark-table-add-error" }).textContent,
+  ).toBe("誤り");
   // 実行: 2 回目（残す）
-  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  addInputPart<HTMLButtonElement>({
+    root,
+    selector: '[data-add-action="submit"]',
+  }).click();
   // 検証
   expect(root.querySelector(".mdmark-table-add-error")).toBeNull();
   expect(
-    addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").value,
+    addInputPart<HTMLInputElement>({ root, selector: ".mdmark-table-add-key" })
+      .value,
   ).toBe("R4");
   // 実行: 3 回目（閉じる）
-  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  addInputPart<HTMLButtonElement>({
+    root,
+    selector: '[data-add-action="submit"]',
+  }).click();
   // 検証
   expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(root.querySelector(".mdmark-table-add-button")).not.toBeNull();
@@ -426,16 +479,22 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createAddHandlers([]);
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行: キャンセル
   addButton(root).click();
-  addInputPart<HTMLButtonElement>(root, '[data-add-action="cancel"]').click();
+  addInputPart<HTMLButtonElement>({
+    root,
+    selector: '[data-add-action="cancel"]',
+  }).click();
   // 検証
   expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(document.activeElement).toBe(addButton(root));
   // 実行: Esc
   addButton(root).click();
-  press(addInputPart(root, ".mdmark-table-add-key"), "Escape");
+  press({
+    target: addInputPart({ root, selector: ".mdmark-table-add-key" }),
+    key: "Escape",
+  });
   // 検証
   expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(document.activeElement).toBe(addButton(root));
@@ -443,10 +502,10 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
 });
 
 /** 2 行目を編集できない行にした 3 行の表 */
-async function createLockedTable(): Promise<{
+const createLockedTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -462,14 +521,14 @@ async function createLockedTable(): Promise<{
     pressable: true,
     editable: [2],
     lockedRows: [1],
-  } as Parameters<typeof renderTable>[0]);
+  } satisfies Parameters<typeof renderTable>[0]);
   const root = createRootFromHtml(html);
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 // 編集できない行の編集できる列のセルは行の押下になる（正常系）
 test("test_attach_table_rows_when_row_locked", async () => {
@@ -477,12 +536,12 @@ test("test_attach_table_rows_when_row_locked", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createLockedTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
-  cellAt(root, 1, 2).click();
+  cellAt({ root, row: 1, column: 2 }).click();
   const row = bodyRows(root)[1];
   row?.focus();
-  press(row ?? root, "F2");
+  press({ target: row ?? root, key: "F2" });
   // 検証
   expect(handlers.onRowClick).toHaveBeenCalledTimes(1);
   expect(handlers.onRowClick).toHaveBeenCalledWith("R2");
@@ -490,12 +549,12 @@ test("test_attach_table_rows_when_row_locked", async () => {
 });
 
 /** 高さ 120px で縦にスクロールする場所に描いた 30 行の表 */
-async function createLongTable(): Promise<{
+const createLongTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
-  const keys = Array.from({ length: 30 }, (_, index) => `T-${index + 1}`);
+  const keys = Array.from({ length: 30 }, (...[_, index]) => `T-${index + 1}`);
   const html = renderTable({
     kind: "data",
     features: ["sort"],
@@ -513,33 +572,39 @@ async function createLongTable(): Promise<{
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 行の矩形が描く先の矩形の中にあるか */
-function isInside(row: Element, root: HTMLElement): boolean {
+const isInside = ({
+  row,
+  root,
+}: {
+  row: Element;
+  root: HTMLElement;
+}): boolean => {
   const rowRect = row.getBoundingClientRect();
   const rootRect = root.getBoundingClientRect();
   return (
     rowRect.top >= rootRect.top - 1 && rowRect.bottom <= rootRect.bottom + 1
   );
-}
+};
 
 // 画面に入っていない行へフォーカスを移し、↑↓ の起点にする（正常系）
 test("test_focus_row_by_key", async () => {
   // 準備
   const { attachTableRows, focusRowByKey } = await loadRows();
   const { root, wrapper } = await createLongTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   // 実行
-  const moved = focusRowByKey(wrapper, "T-25");
+  const moved = focusRowByKey({ wrapper, key: "T-25" });
   // 検証
   const target = root.querySelector('tr[data-key="T-25"]');
   expect(moved).toBe(true);
   expect(document.activeElement).toBe(target);
   expect(target?.getAttribute("tabindex")).toBe("0");
-  expect(target && isInside(target, root)).toBe(true);
+  expect(target && isInside({ row: target, root })).toBe(true);
   // 実行
-  press(document.activeElement ?? root, "ArrowDown");
+  press({ target: document.activeElement ?? root, key: "ArrowDown" });
   // 検証
   expect(document.activeElement).toBe(
     root.querySelector('tr[data-key="T-26"]'),
@@ -551,7 +616,7 @@ test("test_focus_row_by_key_when_missing", async () => {
   // 準備
   const { attachTableRows, focusRowByKey } = await loadRows();
   const { root, wrapper } = await createLongTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   const hidden = root.querySelector<HTMLTableRowElement>('tr[data-key="T-2"]');
   if (hidden) {
     hidden.hidden = true;
@@ -559,7 +624,10 @@ test("test_focus_row_by_key_when_missing", async () => {
   const before = document.activeElement;
   const tabIndexes = bodyRows(root).map((row) => row.tabIndex);
   // 実行
-  const results = [focusRowByKey(wrapper, "X"), focusRowByKey(wrapper, "T-2")];
+  const results = [
+    focusRowByKey({ wrapper, key: "X" }),
+    focusRowByKey({ wrapper, key: "T-2" }),
+  ];
   // 検証
   expect(results).toEqual([false, false]);
   expect(document.activeElement).toBe(before);
@@ -567,10 +635,10 @@ test("test_focus_row_by_key_when_missing", async () => {
 });
 
 /** 担当が `鈴木太郎` の行を持つ表（担当と状態の列を編集できる）を描いた要素と、その中の表の囲み */
-async function createCaretTable(): Promise<{
+const createCaretTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -594,7 +662,7 @@ async function createCaretTable(): Promise<{
     cell.style.width = "240px";
   }
   return { root, wrapper };
-}
+};
 
 /** createCaretTable の行の値 */
 const caretValues: Record<string, string[]> = {
@@ -603,10 +671,13 @@ const caretValues: Record<string, string[]> = {
 };
 
 /** セルの文字の `offset` 文字目の前の座標 */
-function pointBefore(
-  cell: HTMLElement,
-  offset: number,
-): { x: number; y: number } {
+const pointBefore = ({
+  cell,
+  offset,
+}: {
+  cell: HTMLElement;
+  offset: number;
+}): { x: number; y: number } => {
   const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
   let rest = offset;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -621,16 +692,22 @@ function pointBefore(
     rest -= length;
   }
   throw new Error("文字がありません");
-}
+};
 
 /** セルの右端の余白の座標 */
-function pointRightBlank(cell: HTMLElement): { x: number; y: number } {
+const pointRightBlank = (cell: HTMLElement): { x: number; y: number } => {
   const rect = cell.getBoundingClientRect();
   return { x: rect.right - 4, y: rect.top + rect.height / 2 };
-}
+};
 
 /** 座標を持つ押下を送る */
-function clickAt(target: Element, point: { x: number; y: number }): void {
+const clickAt = ({
+  target,
+  point,
+}: {
+  target: Element;
+  point: { x: number; y: number };
+}): void => {
   target.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -639,10 +716,10 @@ function clickAt(target: Element, point: { x: number; y: number }): void {
       clientY: point.y,
     }),
   );
-}
+};
 
 /** 値 `鈴木太郎` の入力欄をページに配置する */
-function createInput(): HTMLInputElement {
+const createInput = (): HTMLInputElement => {
   const root = createRootFromHtml('<input type="text" value="鈴木太郎">');
   const input = root.querySelector("input");
   if (!input) {
@@ -650,7 +727,7 @@ function createInput(): HTMLInputElement {
   }
   input.focus();
   return input;
-}
+};
 
 // pointer の列は押した位置、F2 は末尾、select の列は全てを選ぶ（正常系）
 test("test_attach_table_rows_when_edit_caret_pointer", async () => {
@@ -659,29 +736,34 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
   const { root, wrapper } = await createCaretTable();
   const handlers = {
     ...createHandlers(),
-    valueOf: (key: string, column: number) =>
+    valueOf: ({ key, column }: { key: string; column: number }) =>
       caretValues[key]?.[column] ?? null,
     editCaretOf: (column: number) => (column === 1 ? "pointer" : "select"),
   };
   detachers.push(
-    attachTableRows(wrapper, handlers as Parameters<typeof attachTableRows>[1]),
+    attachTableRows({
+      wrapper,
+      handlers: handlers satisfies Parameters<
+        typeof attachTableRows
+      >[0]["handlers"],
+    }),
   );
   const selection = (input: HTMLInputElement | null | undefined) => [
     input?.selectionStart,
     input?.selectionEnd,
   ];
   const inputOf = (column: number) =>
-    cellAt(root, 1, column).querySelector<HTMLInputElement>("input");
+    cellAt({ root, row: 1, column }).querySelector<HTMLInputElement>("input");
   // 実行
-  const owner = cellAt(root, 1, 1);
-  clickAt(owner, pointBefore(owner, 2));
+  const owner = cellAt({ root, row: 1, column: 1 });
+  clickAt({ target: owner, point: pointBefore({ cell: owner, offset: 2 }) });
   const clicked = selection(inputOf(1));
-  press(inputOf(1) ?? root, "Escape");
-  press(bodyRows(root)[1] ?? root, "F2");
+  press({ target: inputOf(1) ?? root, key: "Escape" });
+  press({ target: bodyRows(root)[1] ?? root, key: "F2" });
   const byKey = selection(inputOf(1));
-  press(inputOf(1) ?? root, "Escape");
-  const state = cellAt(root, 1, 2);
-  clickAt(state, pointBefore(state, 1));
+  press({ target: inputOf(1) ?? root, key: "Escape" });
+  const state = cellAt({ root, row: 1, column: 2 });
+  clickAt({ target: state, point: pointBefore({ cell: state, offset: 1 }) });
   const selected = selection(inputOf(2));
   // 検証
   expect(clicked).toEqual([2, 2]);
@@ -692,13 +774,13 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
 // 指定ごとに全て選ぶ・位置に配置する・末尾に配置する（正常系）
 test("test_place_caret", async () => {
   // 準備
-  const { placeCaret } = (await loadRows()) as unknown as {
+  const { placeCaret } = unchecked<{
     placeCaret: (options: {
       input: HTMLInputElement;
       mode: "select" | "pointer";
       offset?: number;
     }) => void;
-  };
+  }>(await loadRows());
   const cases: Array<{ mode: "select" | "pointer"; offset?: number }> = [
     { mode: "select" },
     { mode: "pointer", offset: 2 },
@@ -723,17 +805,17 @@ test("test_place_caret", async () => {
 // 文字の間を押した位置はその番号、右の余白は undefined（正常系）
 test("test_caret_offset_at", async () => {
   // 準備
-  const { caretOffsetAt } = (await loadRows()) as unknown as {
+  const { caretOffsetAt } = unchecked<{
     caretOffsetAt: (options: {
       cell: HTMLTableCellElement;
       x: number;
       y: number;
     }) => number | undefined;
-  };
+  }>(await loadRows());
   const { root } = await createCaretTable();
-  const cell = cellAt(root, 1, 1) as HTMLTableCellElement;
+  const cell = cellAt({ root, row: 1, column: 1 }) as HTMLTableCellElement;
   // 実行
-  const between = caretOffsetAt({ cell, ...pointBefore(cell, 2) });
+  const between = caretOffsetAt({ cell, ...pointBefore({ cell, offset: 2 }) });
   const blank = caretOffsetAt({ cell, ...pointRightBlank(cell) });
   // 検証
   expect(between).toBe(2);

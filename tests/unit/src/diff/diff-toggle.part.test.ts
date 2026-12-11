@@ -11,9 +11,9 @@ test("test_render_diff_toggle", async () => {
   // 実行
   const html = renderDiffToggle({ controls: "p1", expanded: true });
   // 検証
-  const button = findTag(html, "mdmark-diff-toggle");
+  const button = findTag({ html, needle: "mdmark-diff-toggle" });
   expect(button).toContain('aria-expanded="true"');
   expect(button).toContain('aria-controls="p1"');
   expect(plainText(html)).toContain("変更表示");
-  expect(findTag(html, "<svg")).toContain('aria-hidden="true"');
+  expect(findTag({ html, needle: "<svg" })).toContain('aria-hidden="true"');
 });

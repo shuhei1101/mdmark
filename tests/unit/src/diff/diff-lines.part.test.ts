@@ -38,19 +38,21 @@ test("test_render_diff_lines", async () => {
   // 実行
   const html = renderDiffLines({ blocks: NORMAL_BLOCKS, sides: "side" });
   // 検証
-  const group = findTag(html, "mdmark-diff-lines");
+  const group = findTag({ html, needle: "mdmark-diff-lines" });
   expect(group).toContain('role="group"');
   expect(group).toContain('aria-label="変更の行"');
-  const del = outerHtml(html, 'data-kind="del"');
+  const del = outerHtml({ html, needle: 'data-kind="del"' });
   expect(del).toContain("-");
   expect(del).toContain("削除した行: ");
   expect(del).toContain('<del class="mdmark-diff-word">差分</del>');
-  expect(findTag(del, "mdmark-diff-sign")).toContain('aria-hidden="true"');
-  const add = outerHtml(html, 'data-kind="add"');
+  expect(findTag({ html: del, needle: "mdmark-diff-sign" })).toContain(
+    'aria-hidden="true"',
+  );
+  const add = outerHtml({ html, needle: 'data-kind="add"' });
   expect(add).toContain("+");
   expect(add).toContain("追加した行: ");
   expect(add).toContain('<ins class="mdmark-diff-word">変更</ins>');
-  const same = outerHtml(html, 'data-kind="same"');
+  const same = outerHtml({ html, needle: 'data-kind="same"' });
   expect(same).toContain("# ガイド");
   expect(same).not.toContain("削除した行");
   expect(same).not.toContain("追加した行");

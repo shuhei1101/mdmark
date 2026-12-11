@@ -19,25 +19,25 @@ afterAll(holder.close);
 const WIDE = { width: 1280, height: 1200 };
 
 /** map のシーケンス図のストーリーを開く */
-function openSequence(id: string): Promise<Page> {
-  return holder.openStory(`parts-mapsequence--${id}`, WIDE);
-}
+const openSequence = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-mapsequence--${id}`, viewport: WIDE });
+};
 
 /** 参加者の ID を左から並べる */
-function participantOrder(page: Page) {
+const participantOrder = (page: Page) => {
   return page.locator(".map-participant").evaluateAll((boxes) =>
     boxes
       .map((box) => ({
         id: box.getAttribute("data-participant") ?? "",
         left: box.getBoundingClientRect().left,
       }))
-      .sort((a, b) => a.left - b.left)
+      .sort((...[a, b]) => a.left - b.left)
       .map((box) => box.id),
   );
-}
+};
 
 /** メッセージの線の番号ごとの、薄くしたか */
-function messageDims(page: Page) {
+const messageDims = (page: Page) => {
   return page
     .locator("path.mdmark-diagram-wire[data-message]")
     .evaluateAll((paths) =>
@@ -48,19 +48,19 @@ function messageDims(page: Page) {
         ]),
       ),
     );
-}
+};
 
 /** データの印を流しているメッセージの番号 */
-function packetMessages(page: Page) {
+const packetMessages = (page: Page) => {
   return page
     .locator(".map-packets .map-packet")
     .evaluateAll((packets) => [
       ...new Set(packets.map((packet) => packet.getAttribute("data-message"))),
     ]);
-}
+};
 
 /** ブロックのタブの、種類と、開閉のボタン・名前のボタンの有無 */
-function fragmentTabs(page: Page) {
+const fragmentTabs = (page: Page) => {
   return page.locator(".map-seq-fragment-tab").evaluateAll((tabs) =>
     tabs.map((tab) => ({
       kind: tab.getAttribute("data-kind"),
@@ -69,7 +69,7 @@ function fragmentTabs(page: Page) {
       text: tab.textContent ?? "",
     })),
   );
-}
+};
 
 // 名前を持つ rect・loop の中の alt / else・注記・活性化・点線・× の矢じりを描く（Default）
 test("test_default", async () => {
@@ -186,7 +186,7 @@ test("test_arrows", async () => {
     .locator(".mdmark-diagram-label[data-message]")
     .allInnerTexts();
   expect(labels.map((label) => label.split(" ")[0])).toEqual(
-    Array.from({ length: 10 }, (_, index) => String(index + 1)),
+    Array.from({ length: 10 }, (...[_, index]) => String(index + 1)),
   );
 });
 
@@ -258,7 +258,10 @@ test.each(["default", "block-collapsed"])(
     // 準備・実行
     const page = await openSequence(id);
     // 検証
-    await expectTargetSize(page, ".map-seq-fragment-tab button.map-disclosure");
+    await expectTargetSize({
+      page,
+      selector: ".map-seq-fragment-tab button.map-disclosure",
+    });
     const tabs = await page
       .locator(".map-seq-fragment-tab")
       .evaluateAll((elements) =>
@@ -289,7 +292,9 @@ test.each(["default", "block-collapsed"])(
         tab.enter.bottom - tab.enter.top,
         tab.kind ?? "",
       ).toBeGreaterThanOrEqual(MIN_TARGET_SIZE);
-      expect(overlaps(tab.toggle, tab.enter), tab.kind ?? "").toBe(false);
+      expect(overlaps({ a: tab.toggle, b: tab.enter }), tab.kind ?? "").toBe(
+        false,
+      );
     }
   },
 );
@@ -406,7 +411,7 @@ test("test_self_message", async () => {
     });
   const label = await boxOf('.mdmark-diagram-label[data-message="2"]');
   const wire = await boxOf('path.mdmark-diagram-wire[data-message="2"]');
-  expect(overlaps(label, wire)).toBe(false);
+  expect(overlaps({ a: label, b: wire })).toBe(false);
   expect(wire.top - label.bottom).toBeCloseTo(6, 0);
   expect((label.left + label.right) / 2).toBeCloseTo(
     (wire.left + wire.right) / 2,
@@ -482,11 +487,11 @@ test("test_accessibility", async () => {
     ).userSelect,
   }));
   expect(styles).toEqual({ box: "grab", name: "text" });
-  const background = await resolveColorIn(
+  const background = await resolveColorIn({
     page,
-    "#storybook-root .mdmark",
-    "var(--mdmark-color-bg)",
-  );
+    selector: "#storybook-root .mdmark",
+    expression: "var(--mdmark-color-bg)",
+  });
   for (const selector of [
     "rect.map-seq-fragment:not(.is-rect)",
     "line.mdmark-diagram-lifeline",
@@ -500,7 +505,7 @@ test("test_accessibility", async () => {
       }));
     expect(stroke.width, selector).toBe("1px");
     expect(
-      contrastRatio(stroke.color, background),
+      contrastRatio({ first: stroke.color, second: background }),
       selector,
     ).toBeGreaterThanOrEqual(3);
   }

@@ -164,7 +164,13 @@ const probeOf = (content: string | Node | Node[]): HTMLElement => {
 };
 
 /** 見出しのセルの中身（列名とボタン）を折り返さずに配置して幅を測る、計測用の要素。中身が無いセルは行ごとの要素にする。ピン止めのボタンは `withPin` のとき出し、そうでなければ除く */
-const headProbes = (cell: HTMLElement, withPin: boolean): HTMLElement[] => {
+const headProbes = ({
+  cell,
+  withPin,
+}: {
+  cell: HTMLElement;
+  withPin: boolean;
+}): HTMLElement[] => {
   const content = cell.querySelector<HTMLElement>(":scope > .mdmark-th");
   if (!content) {
     return linesOf(cell).map(probeOf);
@@ -200,12 +206,23 @@ const measureGroups = (groups: ProbeGroup[]): number[][] => {
 };
 
 /** 測った幅のうち最も広いものに、余白と罫線と端数を加えて切り上げた幅（px）。幅が無ければ 0 */
-const outerWidth = (widths: number[], padding: number): number =>
+const outerWidth = ({
+  widths,
+  padding,
+}: {
+  widths: number[];
+  padding: number;
+}): number =>
   widths.length === 0 ? 0 : Math.ceil(Math.max(...widths) + padding);
 
 /** 見出しのセルの中身の幅（中身が無ければ 0）に、余白と罫線と端数を加えて切り上げた幅（px） */
-const headOuterWidth = (widths: number[], padding: number): number =>
-  Math.ceil(Math.max(0, ...widths) + padding);
+const headOuterWidth = ({
+  widths,
+  padding,
+}: {
+  widths: number[];
+  padding: number;
+}): number => Math.ceil(Math.max(0, ...widths) + padding);
 
 /** セルの左右の余白と罫線の幅（px） */
 const paddingOf = (cell: HTMLElement): number => {
@@ -262,10 +279,13 @@ const cellMeasureOf = (
 };
 
 /** 本文の行のうち、列と 1 対 1 の行を先頭から `MEASURE_ROWS` 行まで返却する */
-const measuredRows = (
-  table: HTMLTableElement,
-  columnCount: number,
-): HTMLTableRowElement[] =>
+const measuredRows = ({
+  table,
+  columnCount,
+}: {
+  table: HTMLTableElement;
+  columnCount: number;
+}): HTMLTableRowElement[] =>
   [...(table.tBodies[0]?.rows ?? [])]
     .filter(
       (row) =>
@@ -280,13 +300,16 @@ const isShownHead = (head: HTMLTableCellElement): boolean =>
   !head.hidden && !head.classList.contains("is-narrow-hidden");
 
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
-export const measureColumns = (
-  table: HTMLTableElement,
-  headCells: HTMLTableCellElement[],
-): ColumnMeasure[] => {
-  const rows = measuredRows(table, headCells.length);
+export const measureColumns = ({
+  table,
+  headCells,
+}: {
+  table: HTMLTableElement;
+  headCells: HTMLTableCellElement[];
+}): ColumnMeasure[] => {
+  const rows = measuredRows({ table, columnCount: headCells.length });
   // 計測用の要素を配置する前に、行の分け方と余白・罫線・文字の大きさを全て取得する
-  const columns = headCells.flatMap((head, column) => {
+  const columns = headCells.flatMap((...[head, column]) => {
     if (!isShownHead(head)) {
       return [];
     }
@@ -308,8 +331,8 @@ export const measureColumns = (
     ];
   });
   const groups = columns.flatMap(({ head, cells }) => [
-    { parent: head, probes: headProbes(head, true) },
-    { parent: head, probes: headProbes(head, false) },
+    { parent: head, probes: headProbes({ cell: head, withPin: true }) },
+    { parent: head, probes: headProbes({ cell: head, withPin: false }) },
     ...cells.flatMap(({ cell, lines, words }) => [
       { parent: cell, probes: lines.map((line) => probeOf(line)) },
       { parent: cell, probes: words.map(probeOf) },
@@ -319,13 +342,16 @@ export const measureColumns = (
   let next = 0;
   const take = (): number[] => widths[next++] ?? [];
   return columns.map(({ column, headPadding, em, cells }) => {
-    const head = headOuterWidth(take(), headPadding);
-    const headBare = headOuterWidth(take(), headPadding);
+    const head = headOuterWidth({ widths: take(), padding: headPadding });
+    const headBare = headOuterWidth({ widths: take(), padding: headPadding });
     let longest = headBare;
     let longestWord = 0;
     for (const { padding } of cells) {
-      longest = Math.max(longest, outerWidth(take(), padding));
-      longestWord = Math.max(longestWord, outerWidth(take(), padding));
+      longest = Math.max(longest, outerWidth({ widths: take(), padding }));
+      longestWord = Math.max(
+        longestWord,
+        outerWidth({ widths: take(), padding }),
+      );
     }
     return { column, longest, longestWord, em, head, headBare };
   });
@@ -373,10 +399,13 @@ export type AutoColumnWidthsOptions = {
 };
 
 /** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
-export const attachAutoColumnWidths = (
-  table: HTMLTableElement,
-  options: AutoColumnWidthsOptions,
-): {
+export const attachAutoColumnWidths = ({
+  table,
+  options,
+}: {
+  table: HTMLTableElement;
+  options: AutoColumnWidthsOptions;
+}): {
   refresh: () => void;
   columnsChanged: () => void;
   /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
@@ -398,21 +427,27 @@ export const attachAutoColumnWidths = (
   let lastWidth: number | undefined;
 
   /** 見出しのセルの中身が収まる外側の幅を、列の最小の幅の下限と `--mdmark-column-head-width` に入れる */
-  const writeHeadWidth = (column: number, width: number): void => {
+  const writeHeadWidth = ({
+    column,
+    width,
+  }: {
+    column: number;
+    width: number;
+  }): void => {
     headMins.set(column, width);
     headCells[column]?.style.setProperty(HEAD_WIDTH_VARIABLE, `${width}px`);
   };
 
   /** 表示している列の測った値を返却する。まだ測っていない列があれば測る */
   const shownMeasures = (): ColumnMeasure[] => {
-    const shown = headCells.flatMap((head, column) =>
+    const shown = headCells.flatMap((...[head, column]) =>
       isShownHead(head) ? [column] : [],
     );
     if (shown.some((column) => !measures.has(column))) {
-      for (const measure of measureColumns(table, headCells)) {
+      for (const measure of measureColumns({ table, headCells })) {
         if (!measures.has(measure.column)) {
           measures.set(measure.column, measure);
-          writeHeadWidth(measure.column, measure.head);
+          writeHeadWidth({ column: measure.column, width: measure.head });
           headBareMins.set(measure.column, measure.headBare);
         }
       }
@@ -430,10 +465,13 @@ export const attachAutoColumnWidths = (
   };
 
   /** 列ごとの最小の幅と望む幅を、測った値から決める。`withPin` が偽のときは、見出しの下限をピン止めのボタンを除いた幅にする */
-  const boundsOf = (
-    columns: ColumnMeasure[],
+  const boundsOf = ({
+    columns,
     withPin = true,
-  ): Array<ColumnBounds & { fixed?: boolean }> =>
+  }: {
+    columns: ColumnMeasure[];
+    withPin?: boolean;
+  }): Array<ColumnBounds & { fixed?: boolean }> =>
     columns.map(({ column, longest, longestWord, em }) => {
       const head = headCells[column];
       if (head?.classList.contains("is-resized")) {
@@ -460,11 +498,14 @@ export const attachAutoColumnWidths = (
     });
 
   /** 列の中身が収まる幅（折り返さない列は最も長い行、折り返す列は最も長い半角の単語）を、つまみの最小幅として `--mdmark-column-content-width` に入れる。つまみで変えた列は前に入れた値を残す */
-  const writeContentWidths = (
-    columns: ColumnMeasure[],
-    bounds: Array<ColumnBounds & { fixed?: boolean }>,
-  ): void => {
-    columns.forEach(({ column, longest, longestWord }, index) => {
+  const writeContentWidths = ({
+    columns,
+    bounds,
+  }: {
+    columns: ColumnMeasure[];
+    bounds: Array<ColumnBounds & { fixed?: boolean }>;
+  }): void => {
+    columns.forEach((...[{ column, longest, longestWord }, index]) => {
       const bound = bounds[index];
       if (bound && !bound.fixed) {
         const width = bound.wraps ? longestWord : longest;
@@ -478,7 +519,7 @@ export const attachAutoColumnWidths = (
 
   /** 表の幅を、表示している列の幅（つまみで変えた列はその幅）の合計にする */
   const writeTotal = (): void => {
-    const total = headCells.reduce((sum, head, column) => {
+    const total = headCells.reduce((...[sum, head, column]) => {
       if (!isShownHead(head)) {
         return sum;
       }
@@ -493,12 +534,16 @@ export const attachAutoColumnWidths = (
   };
 
   /** 列ごとの幅（外側の幅）を見出しのセルに入れ、表の幅を入れ直す */
-  const write = (
-    columns: ColumnMeasure[],
-    bounds: Array<ColumnBounds & { fixed?: boolean }>,
-    widths: number[],
-  ): void => {
-    columns.forEach(({ column }, index) => {
+  const write = ({
+    columns,
+    bounds,
+    widths,
+  }: {
+    columns: ColumnMeasure[];
+    bounds: Array<ColumnBounds & { fixed?: boolean }>;
+    widths: number[];
+  }): void => {
+    columns.forEach((...[{ column }, index]) => {
       const head = headCells[column];
       const width = Math.ceil(widths[index] ?? 0);
       if (bounds[index]?.fixed) {
@@ -512,17 +557,20 @@ export const attachAutoColumnWidths = (
   };
 
   /** ピン止めのボタンを含む見出しの幅で収まらず、ボタンを除いた幅なら収まるときは、ボタンを除いた幅の境界を返却する（表が収まるとボタンは出ないため）。そのときは描いたボタンを先に隠し、描かれた幅にボタンを数えない */
-  const fittingBounds = (
-    columns: ColumnMeasure[],
-    available: number,
-  ): Array<ColumnBounds & { fixed?: boolean }> => {
-    const withPin = boundsOf(columns);
+  const fittingBounds = ({
+    columns,
+    available,
+  }: {
+    columns: ColumnMeasure[];
+    available: number;
+  }): Array<ColumnBounds & { fixed?: boolean }> => {
+    const withPin = boundsOf({ columns });
     const minTotal = (bounds: ColumnBounds[]): number =>
-      bounds.reduce((sum, bound) => sum + bound.min, 0);
+      bounds.reduce((...[sum, bound]) => sum + bound.min, 0);
     if (minTotal(withPin) <= available) {
       return withPin;
     }
-    const bare = boundsOf(columns, false);
+    const bare = boundsOf({ columns, withPin: false });
     if (minTotal(bare) > available) {
       return withPin;
     }
@@ -547,13 +595,13 @@ export const attachAutoColumnWidths = (
       Number.parseFloat(tableStyle.borderLeftWidth) -
       Number.parseFloat(tableStyle.borderRightWidth) -
       columns.length;
-    const bounds = fittingBounds(columns, available);
-    writeContentWidths(columns, bounds);
-    const first = distributeColumnWidths(bounds, available);
+    const bounds = fittingBounds({ columns, available });
+    writeContentWidths({ columns, bounds });
+    const first = distributeColumnWidths({ columns: bounds, available });
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
-    write(columns, bounds, first.widths);
+    write({ columns, bounds, widths: first.widths });
     let widened = false;
-    const adjusted = bounds.map((bound, index) => {
+    const adjusted = bounds.map((...[bound, index]) => {
       const head = headCells[columns[index]?.column ?? -1];
       const drawn = head?.offsetWidth ?? 0;
       if (bound.fixed || drawn <= Math.ceil(first.widths[index] ?? 0) + 1) {
@@ -567,11 +615,11 @@ export const attachAutoColumnWidths = (
       };
     });
     if (widened) {
-      write(
+      write({
         columns,
-        adjusted,
-        distributeColumnWidths(adjusted, available).widths,
-      );
+        bounds: adjusted,
+        widths: distributeColumnWidths({ columns: adjusted, available }).widths,
+      });
     }
     lastWidth = visible;
     onApply?.();
@@ -585,12 +633,12 @@ export const attachAutoColumnWidths = (
         !assigned.has(column) &&
         headCells[column]?.classList.contains("is-resized") !== true,
     );
-    const bounds = boundsOf(fresh);
-    writeContentWidths(fresh, bounds);
-    fresh.forEach(({ column }, index) => {
+    const bounds = boundsOf({ columns: fresh });
+    writeContentWidths({ columns: fresh, bounds });
+    fresh.forEach((...[{ column }, index]) => {
       assigned.set(column, Math.ceil(bounds[index]?.min ?? 0));
     });
-    headCells.forEach((head, column) => {
+    headCells.forEach((...[head, column]) => {
       const width = assigned.get(column);
       if (!isShownHead(head)) {
         return;

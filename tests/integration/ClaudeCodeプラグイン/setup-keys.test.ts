@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { runSetupScript } from "../plugin.ts";
 import { useTerminals } from "../terminal.ts";
@@ -10,9 +11,9 @@ const createTempDir = useTempDirs();
 /** keys の結果を、キーから行を参照する表にする */
 const byKey = (stdout: string) =>
   new Map(
-    (JSON.parse(stdout).keys as Array<{ key: string }>).map((entry) => [
+    unchecked<Array<{ key: string }>>(JSON.parse(stdout).keys).map((entry) => [
       entry.key,
-      entry as Record<string, unknown>,
+      unchecked<Record<string, unknown>>(entry),
     ]),
   );
 
@@ -20,8 +21,11 @@ const byKey = (stdout: string) =>
 test("test_normal", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml": "features:\n  table: false\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml": "features:\n  table: false\n",
+    },
   });
   // 実行
   const result = await runSetupScript({
@@ -47,8 +51,11 @@ test("test_normal", async () => {
 test("test_normal_when_config", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml": "features:\n  table: false\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml": "features:\n  table: false\n",
+    },
   });
   const dir = await createTempDir();
   // 実行

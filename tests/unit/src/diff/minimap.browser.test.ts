@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** ミニマップを付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -12,10 +13,13 @@ const detaches: (() => void)[] = [];
 const originalMatchMedia = window.matchMedia;
 
 /** 差分の行の並びを作り、`kinds` の位置の行を削除した行・追加した行にする */
-function createLines(
-  count: number,
-  kinds: Record<number, "del" | "add">,
-): HTMLElement {
+const createLines = ({
+  count,
+  kinds,
+}: {
+  count: number;
+  kinds: Record<number, "del" | "add">;
+}): HTMLElement => {
   const lines = document.createElement("div");
   lines.className = "mdmark-diff-lines";
   for (let index = 0; index < count; index += 1) {
@@ -27,40 +31,58 @@ function createLines(
     lines.append(line);
   }
   return lines;
-}
+};
 
 /** 要素をページの末尾に配置する */
-function place<T extends HTMLElement>(element: T, parent?: HTMLElement): T {
+const place = <T extends HTMLElement>({
+  element,
+  parent,
+}: {
+  element: T;
+  parent?: HTMLElement;
+}): T => {
   (parent ?? document.body).append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** ミニマップを付け、後始末のために削除する関数を記録する */
-async function attachTracked(lines: HTMLElement): Promise<() => void> {
+const attachTracked = async (lines: HTMLElement): Promise<() => void> => {
   const { attachMinimap } = await loadMinimap();
   const detach = attachMinimap(lines);
   detaches.push(detach);
   return detach;
-}
+};
 
 /** `document.body` の直下にある帯を返却する */
-function findBands(): HTMLElement[] {
+const findBands = (): HTMLElement[] => {
   return [
     ...document.body.querySelectorAll<HTMLElement>(
       ":scope > .mdmark-diff-minimap",
     ),
   ];
-}
+};
 
 /** 帯のマーカーを種類ごとに数える */
-function countMarks(band: HTMLElement, kind: "del" | "add"): number {
+const countMarks = ({
+  band,
+  kind,
+}: {
+  band: HTMLElement;
+  kind: "del" | "add";
+}): number => {
   return band.querySelectorAll(`.mdmark-diff-minimap-mark[data-kind="${kind}"]`)
     .length;
-}
+};
 
 /** 帯の上の位置（上端からの割合）でポインターを押したことにする */
-function pressBand(band: HTMLElement, ratio: number): void {
+const pressBand = ({
+  band,
+  ratio,
+}: {
+  band: HTMLElement;
+  ratio: number;
+}): void => {
   // 合成したイベントには押されているポインターが無いため、捕まえる操作は偽物に替える
   band.setPointerCapture = vi.fn();
   band.hasPointerCapture = vi.fn(() => true);
@@ -73,7 +95,7 @@ function pressBand(band: HTMLElement, ratio: number): void {
       clientY: rect.top + rect.height * ratio,
     }),
   );
-}
+};
 
 beforeEach(() => {
   // 帯の `position: fixed` と幅は mdmark の CSS で決まる
@@ -98,15 +120,17 @@ afterEach(() => {
 // 画面の右端に帯を配置し、削除した行と追加した行のマーカーを並べる（正常系）
 test("test_attach_minimap", async () => {
   // 準備
-  const lines = place(createLines(200, { 10: "del", 150: "add" }));
+  const lines = place({
+    element: createLines({ count: 200, kinds: { 10: "del", 150: "add" } }),
+  });
   // 実行
   await attachTracked(lines);
   // 検証
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);
     const [band] = findBands();
-    expect(band && countMarks(band, "del")).toBe(1);
-    expect(band && countMarks(band, "add")).toBe(1);
+    expect(band && countMarks({ band, kind: "del" })).toBe(1);
+    expect(band && countMarks({ band, kind: "add" })).toBe(1);
   });
   const [band] = findBands();
   expect(band?.getAttribute("aria-hidden")).toBe("true");
@@ -117,17 +141,19 @@ test("test_attach_minimap", async () => {
 test("test_attach_minimap_when_pressed", async () => {
   // 準備
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-  const lines = place(createLines(200, { 10: "del", 150: "add" }));
+  const lines = place({
+    element: createLines({ count: 200, kinds: { 10: "del", 150: "add" } }),
+  });
   await attachTracked(lines);
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);
   });
   const [band] = findBands();
   // 実行
-  pressBand(band as HTMLElement, 0.8);
+  pressBand({ band: band as HTMLElement, ratio: 0.8 });
   // 検証
   expect(scrollTo).toHaveBeenCalled();
-  const options = scrollTo.mock.calls.at(-1)?.[0] as ScrollToOptions;
+  const options = unchecked<ScrollToOptions>(scrollTo.mock.calls.at(-1)?.[0]);
   const total = document.documentElement.scrollHeight;
   expect(options.top).toBeGreaterThan(total / 2);
   expect(options.top).toBeLessThan(total);
@@ -136,8 +162,12 @@ test("test_attach_minimap_when_pressed", async () => {
 // 同じスクロール先の 2 つの差分で帯を 1 本にまとめる（正常系）
 test("test_attach_minimap_when_two_diffs", async () => {
   // 準備
-  const first = place(createLines(100, { 10: "del" }));
-  const second = place(createLines(100, { 30: "add" }));
+  const first = place({
+    element: createLines({ count: 100, kinds: { 10: "del" } }),
+  });
+  const second = place({
+    element: createLines({ count: 100, kinds: { 30: "add" } }),
+  });
   // 実行
   const detachFirst = await attachTracked(first);
   const detachSecond = await attachTracked(second);
@@ -145,15 +175,15 @@ test("test_attach_minimap_when_two_diffs", async () => {
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);
     const [band] = findBands();
-    expect(band && countMarks(band, "del")).toBe(1);
-    expect(band && countMarks(band, "add")).toBe(1);
+    expect(band && countMarks({ band, kind: "del" })).toBe(1);
+    expect(band && countMarks({ band, kind: "add" })).toBe(1);
   });
   detachFirst();
   await vi.waitFor(() => {
     const [band] = findBands();
     expect(findBands()).toHaveLength(1);
-    expect(band && countMarks(band, "del")).toBe(0);
-    expect(band && countMarks(band, "add")).toBe(1);
+    expect(band && countMarks({ band, kind: "del" })).toBe(0);
+    expect(band && countMarks({ band, kind: "add" })).toBe(1);
   });
   detachSecond();
   expect(findBands()).toHaveLength(0);
@@ -162,10 +192,13 @@ test("test_attach_minimap_when_two_diffs", async () => {
 // スクロールする枠の中の差分は、枠の右端に配置し、枠をスクロールする（正常系）
 test("test_attach_minimap_when_scroll_container", async () => {
   // 準備
-  const container = place(document.createElement("div"));
+  const container = place({ element: document.createElement("div") });
   container.style.cssText =
     "height: 300px; width: 240px; overflow-y: auto; margin-left: 40px;";
-  const lines = place(createLines(100, { 5: "del", 90: "add" }), container);
+  const lines = place({
+    element: createLines({ count: 100, kinds: { 5: "del", 90: "add" } }),
+    parent: container,
+  });
   await attachTracked(lines);
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);
@@ -180,7 +213,7 @@ test("test_attach_minimap_when_scroll_container", async () => {
   );
   // 実行: 帯の下寄りを押すと枠が送信される
   expect(container.scrollTop).toBe(0);
-  pressBand(band as HTMLElement, 0.9);
+  pressBand({ band: band as HTMLElement, ratio: 0.9 });
   // 検証
   await vi.waitFor(() => {
     expect(container.scrollTop).toBeGreaterThan(0);
@@ -194,24 +227,34 @@ test("test_attach_minimap_when_theme_overridden", async () => {
   const fakeQuery = {
     matches: false,
     media: "(prefers-color-scheme: dark)",
-    addEventListener: (type: string, listener: EventListener) => {
+    addEventListener: (
+      ...[type, listener]: [type: string, listener: EventListener]
+    ) => {
       if (type === "change") {
         listeners.add(listener);
       }
     },
-    removeEventListener: (type: string, listener: EventListener) => {
+    removeEventListener: (
+      ...[type, listener]: [type: string, listener: EventListener]
+    ) => {
       if (type === "change") {
         listeners.delete(listener);
       }
     },
   };
-  window.matchMedia = vi.fn(() => fakeQuery as unknown as MediaQueryList);
-  const style = place(document.createElement("style"), document.head);
+  window.matchMedia = vi.fn(() => unchecked<MediaQueryList>(fakeQuery));
+  const style = place({
+    element: document.createElement("style"),
+    parent: document.head,
+  });
   style.textContent =
     ".mdmark { --mdmark-color-diff-del-sign: #000; --mdmark-diff-minimap-z-index: 50; }";
-  const root = place(document.createElement("div"));
+  const root = place({ element: document.createElement("div") });
   root.className = "mdmark";
-  const lines = place(createLines(200, { 10: "del", 150: "add" }), root);
+  const lines = place({
+    element: createLines({ count: 200, kinds: { 10: "del", 150: "add" } }),
+    parent: root,
+  });
   await attachTracked(lines);
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);
@@ -240,9 +283,12 @@ test("test_attach_minimap_when_theme_overridden", async () => {
 test("test_attach_minimap_when_class_changed", async () => {
   // 準備
   document.body.classList.add("vscode-light");
-  const root = place(document.createElement("div"));
+  const root = place({ element: document.createElement("div") });
   root.className = "mdmark";
-  const lines = place(createLines(200, { 10: "del", 150: "add" }), root);
+  const lines = place({
+    element: createLines({ count: 200, kinds: { 10: "del", 150: "add" } }),
+    parent: root,
+  });
   try {
     await attachTracked(lines);
     await vi.waitFor(() => {
@@ -268,12 +314,15 @@ test("test_attach_minimap_when_class_changed", async () => {
 // スクロールする枠の外で画面がスクロールすると、帯を枠の右端にもう一度配置する（正常系）
 test("test_attach_minimap_when_page_scrolled", async () => {
   // 準備
-  const spacer = place(document.createElement("div"));
+  const spacer = place({ element: document.createElement("div") });
   spacer.style.height = "600px";
-  const container = place(document.createElement("div"));
+  const container = place({ element: document.createElement("div") });
   container.style.cssText =
     "height: 300px; width: 240px; overflow-y: auto; margin-bottom: 2000px;";
-  const lines = place(createLines(100, { 5: "del", 90: "add" }), container);
+  const lines = place({
+    element: createLines({ count: 100, kinds: { 5: "del", 90: "add" } }),
+    parent: container,
+  });
   await attachTracked(lines);
   await vi.waitFor(() => {
     expect(findBands()).toHaveLength(1);

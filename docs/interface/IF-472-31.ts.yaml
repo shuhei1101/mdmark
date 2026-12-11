@@ -195,7 +195,7 @@ flows:
       - '`backlinks` に `draft.md` のキーが無い'
       - 引数の `index` と `documents` が書き換わっていない
     test: test_normal_when_frontmatter_metadata
-lead: 利用側のサーバーや CLI（#9 の `mdmark build`）が、索引と全ての文書の本文を指定して、文書ごとの被参照と、用語集の表から入れた用語をまとめた参照の表を受け取る。`mount`・`render` はこの表を `opts.references` で受け取り、ほかの文書の本文を読み込まずに被参照とほかの文書の用語を描く。
+lead: 利用側のサーバーや CLI（#9 の `mdmark build`）が、索引と全ての文書の本文を指定して、文書ごとの被参照と、用語集の表から入れた用語をまとめた参照の表を受け取る。`mount`・`render` はこの表を `references` で受け取り、ほかの文書の本文を読み込まずに被参照とほかの文書の用語を描く。
 idempotent: true
 side_effects: なし（引数を書き換えず、ファイルとネットワークを読み込まない）
 request:
@@ -217,7 +217,7 @@ request:
     required: false
     default: なし（全てのキーに既定を適用する）
     location: argument
-    description: '`mount` の `opts.config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`backlinks`・`glossary` がオフの文書を算出から除外する）だけ'
+    description: '`mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`backlinks`・`glossary` がオフの文書を算出から除外する）だけ'
   - name: input.frontmatter
     type: Record<string, unknown>
     required: false
@@ -272,7 +272,7 @@ response:
     description: やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空。`mount`・`render` がほかの文書の表のやめた言い方にマーカーを付けるのに使用する
   - name: docs
     type: MdmarkIndexDoc[]
-    description: 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`opts.index` の `docs` の代わりにこれを使用する
+    description: 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する
     constraints: 並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない
 response_example: |-
   ```json

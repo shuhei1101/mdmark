@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createIo,
   useTempDirs,
@@ -24,28 +25,41 @@ const NO_FETCH = async (url: string): Promise<string> => {
 };
 
 /** 読み込んだ設定を作る */
-function createLoaded(dir: string, config: Record<string, unknown>) {
+const createLoaded = ({
+  dir,
+  config,
+}: {
+  dir: string;
+  config: Record<string, unknown>;
+}) => {
   return { path: join(dir, "mdmark.config.yaml"), dir, config };
-}
+};
 
 // マーカーのあるモジュールだけをまとめ、拡張と theme を読み込む（正常系）
 test("test_prepare_embeds", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": '<!-- test-lib: {"items": ["a"]} -->\n',
-    "lib/test-lib.js":
-      "export function draw(slot) { slot.textContent = 'x'; }\n",
-    "lib/other.js": "export function draw(slot) { slot.textContent = 'y'; }\n",
-    "extensions/greet.js":
-      'export default { name: "greet", directive: "greet", load: async () => ({ draw() {} }) };\n',
-    "theme.css": ".mdmark { --mdmark-radius: 0; }\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": '<!-- test-lib: {"items": ["a"]} -->\n',
+      "lib/test-lib.js":
+        "export function draw({ slot }) { slot.textContent = 'x'; }\n",
+      "lib/other.js":
+        "export function draw({ slot }) { slot.textContent = 'y'; }\n",
+      "extensions/greet.js":
+        'export default { name: "greet", directive: "greet", load: async () => ({ draw() {} }) };\n',
+      "theme.css": ".mdmark { --mdmark-radius: 0; }\n",
+    },
   });
-  const loaded = createLoaded(dir, {
-    libraries: { "test-lib": "lib/test-lib.js", other: "lib/other.js" },
-    extensions: ["extensions/greet.js"],
-    theme: "theme.css",
+  const loaded = createLoaded({
+    dir,
+    config: {
+      libraries: { "test-lib": "lib/test-lib.js", other: "lib/other.js" },
+      extensions: ["extensions/greet.js"],
+      theme: "theme.css",
+    },
   });
   // 実行
   const result = await prepareEmbeds({
@@ -68,12 +82,18 @@ test("test_prepare_embeds_when_unreadable", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": '<!-- test-lib: {"items": ["a"]} -->\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": '<!-- test-lib: {"items": ["a"]} -->\n',
+    },
   });
-  const loaded = createLoaded(dir, {
-    libraries: { "test-lib": "lib/missing.js" },
-    theme: "missing.css",
+  const loaded = createLoaded({
+    dir,
+    config: {
+      libraries: { "test-lib": "lib/missing.js" },
+      theme: "missing.css",
+    },
   });
   // 実行
   const result = await prepareEmbeds({
@@ -96,23 +116,26 @@ test("test_prepare_embeds_when_index", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: guide",
-      "    path: guide.md",
-      "    title: Guide",
-      "  - id: api",
-      "    path: api.md",
-      "    title: API",
-      "    related: [guide]",
-      "",
-    ].join("\n"),
-    "guide.md": "# Guide\n",
-    "api.md": "# API\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: guide",
+        "    path: guide.md",
+        "    title: Guide",
+        "  - id: api",
+        "    path: api.md",
+        "    title: API",
+        "    related: [guide]",
+        "",
+      ].join("\n"),
+      "guide.md": "# Guide\n",
+      "api.md": "# API\n",
+    },
   });
-  const loaded = createLoaded(dir, { index: "index.yaml" });
+  const loaded = createLoaded({ dir, config: { index: "index.yaml" } });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -137,14 +160,17 @@ test("test_run_export", async () => {
   // 準備
   const { runExport } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runExport({ file: "guide.md", distDir }, io);
+  const code = await runExport({ options: { file: "guide.md", distDir }, io });
   // 検証
   expect(code).toBe(0);
   expect(await readFile(join(dir, "guide.html"), "utf8")).toContain(
@@ -159,11 +185,14 @@ test("test_run_export_when_document_missing", async () => {
   const { runExport } = await loadExport();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "features:\n  print: true\n" });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": "features:\n  print: true\n" },
+  });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExport({ file: "missing.md", distDir }, io);
+  const result = runExport({ options: { file: "missing.md", distDir }, io });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("missing.md");
@@ -175,18 +204,21 @@ test("test_run_export_when_output_unwritable", async () => {
   const { runExport } = await loadExport();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
-    blocked: "ファイル\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+      blocked: "ファイル\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExport(
-    { file: "guide.md", out: "blocked/guide.html", distDir },
+  const result = runExport({
+    options: { file: "guide.md", out: "blocked/guide.html", distDir },
     io,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("blocked/guide.html");
@@ -197,9 +229,12 @@ test("test_export_document", async () => {
   // 準備
   const { exportDocument } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n\n![図](missing.png)\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n\n![図](missing.png)\n",
+    },
   });
   const distDir = await writeDist(dir);
   // 実行
@@ -216,13 +251,19 @@ test("test_export_document_when_traces_kept", async () => {
   // 準備
   const { exportDocument } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "# タイトル\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "# タイトル\n",
+    },
   });
   const distDir = await writeDist(dir);
-  await writeFiles(dir, {
-    "dist/index.css": ':root{--mdmark-version:"v0.12.0"}\n.mdmark{}',
+  await writeFiles({
+    root: dir,
+    files: {
+      "dist/index.css": ':root{--mdmark-version:"v0.12.0"}\n.mdmark{}',
+    },
   });
   // 実行
   const kept = await exportDocument({
@@ -253,7 +294,10 @@ test("test_export_document_when_document_missing", async () => {
   const { exportDocument } = await loadExport();
   const { CliError } = await import("../../../../src/cli/errors.ts");
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "features:\n  print: true\n" });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": "features:\n  print: true\n" },
+  });
   const distDir = await writeDist(dir);
   // 実行
   const result = exportDocument({ cwd: dir, file: "missing.md", distDir });
@@ -268,12 +312,12 @@ test("test_prepare_embeds_when_tooltip_placement", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -294,12 +338,12 @@ test("test_prepare_embeds_when_labels", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -318,12 +362,12 @@ test("test_prepare_embeds_when_map", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -343,12 +387,12 @@ test("test_prepare_embeds_when_side_toc_mode", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -367,12 +411,12 @@ test("test_prepare_embeds_when_table_pin", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -391,12 +435,12 @@ test("test_prepare_embeds_when_color_theme", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -420,12 +464,12 @@ test("test_prepare_embeds_when_color_scheme", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   const prepare = (config: Record<string, unknown>) =>
     prepareEmbeds({
       fetchText: NO_FETCH,
-      loaded: createLoaded(dir, config),
+      loaded: createLoaded({ dir, config }),
       docs,
       kind: "document",
       entry: "guide.md",
@@ -454,11 +498,14 @@ test("test_prepare_embeds_when_syntax", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": "```ts\nconst a = 1;\n```\n",
-    ...SYNTAX_MODULES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": "```ts\nconst a = 1;\n```\n",
+      ...SYNTAX_MODULES,
+    },
   });
-  const loaded = createLoaded(dir, { syntax: { url: "hl/" } });
+  const loaded = createLoaded({ dir, config: { syntax: { url: "hl/" } } });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -482,8 +529,11 @@ test("test_prepare_embeds_when_syntax_unreadable", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "```ts\nconst a = 1;\n```\n" });
-  const loaded = createLoaded(dir, { syntax: { url: "missing/" } });
+  await writeFiles({
+    root: dir,
+    files: { "guide.md": "```ts\nconst a = 1;\n```\n" },
+  });
+  const loaded = createLoaded({ dir, config: { syntax: { url: "missing/" } } });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -505,13 +555,20 @@ test("test_prepare_embeds_when_mermaid", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": "```mermaid\npie\n```\n",
-    "plain.md": "# タイトル\n",
-    "vendor/mermaid.mjs": "export default { initialize() {}, render() {} };\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": "```mermaid\npie\n```\n",
+      "plain.md": "# タイトル\n",
+      "vendor/mermaid.mjs":
+        "export default { initialize() {}, render() {} };\n",
+    },
   });
-  const loaded = createLoaded(dir, {
-    mermaid: { url: "vendor/mermaid.mjs", theme: "neutral" },
+  const loaded = createLoaded({
+    dir,
+    config: {
+      mermaid: { url: "vendor/mermaid.mjs", theme: "neutral" },
+    },
   });
   const options = {
     fetchText: NO_FETCH,
@@ -543,8 +600,14 @@ test("test_prepare_embeds_when_mermaid_unreadable", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "```mermaid\npie\n```\n" });
-  const loaded = createLoaded(dir, { mermaid: { url: "missing/mermaid.mjs" } });
+  await writeFiles({
+    root: dir,
+    files: { "guide.md": "```mermaid\npie\n```\n" },
+  });
+  const loaded = createLoaded({
+    dir,
+    config: { mermaid: { url: "missing/mermaid.mjs" } },
+  });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -567,11 +630,14 @@ test("test_prepare_embeds_when_syntax_language_unreadable", async () => {
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
   const { "hl/languages/yaml.min.js": _yaml, ...withoutYaml } = SYNTAX_MODULES;
-  await writeFiles(dir, {
-    "guide.md": "```ts\nconst a = 1;\n```\n\n```yml\na: 1\n```\n",
-    ...withoutYaml,
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": "```ts\nconst a = 1;\n```\n\n```yml\na: 1\n```\n",
+      ...withoutYaml,
+    },
   });
-  const loaded = createLoaded(dir, { syntax: { url: "hl/" } });
+  const loaded = createLoaded({ dir, config: { syntax: { url: "hl/" } } });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -595,15 +661,21 @@ test("test_prepare_embeds_when_dynamic_import_left", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": "# タイトル\n",
-    "extensions/dynamic.js": [
-      'const name = "./part.js";',
-      'export default { name: "dynamic", directive: "dynamic", load: () => import(name) };',
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": "# タイトル\n",
+      "extensions/dynamic.js": [
+        'const name = "./part.js";',
+        'export default { name: "dynamic", directive: "dynamic", load: () => import(name) };',
+        "",
+      ].join("\n"),
+    },
   });
-  const loaded = createLoaded(dir, { extensions: ["extensions/dynamic.js"] });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/dynamic.js"] },
+  });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -625,24 +697,30 @@ test("test_prepare_embeds_when_aliases", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": "テストを実行すると開発サーバーを使用する。\n",
-    "aliases/commands.yaml":
-      "id: run-test\nname: テストを流す\ncommand: npm test\n",
-    "aliases/servers.yaml":
-      "id: dev-server\nname: 開発サーバー\nurl: http://127.0.0.1:8767/\n",
-    "aliases/terms.yaml": "id: empty-term\nname: 空の用語\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": "テストを実行すると開発サーバーを使用する。\n",
+      "aliases/commands.yaml":
+        "id: run-test\nname: テストを流す\ncommand: npm test\n",
+      "aliases/servers.yaml":
+        "id: dev-server\nname: 開発サーバー\nurl: http://127.0.0.1:8767/\n",
+      "aliases/terms.yaml": "id: empty-term\nname: 空の用語\n",
+    },
   });
-  const loaded = createLoaded(dir, {
-    aliases: [
-      {
-        id: "commands",
-        paths: ["aliases/commands.yaml"],
-        alias_type: "command",
-      },
-      { id: "servers", paths: ["aliases/servers.yaml"], alias_type: "env" },
-      { id: "terms", paths: ["aliases/terms.yaml"], alias_type: "term" },
-    ],
+  const loaded = createLoaded({
+    dir,
+    config: {
+      aliases: [
+        {
+          id: "commands",
+          paths: ["aliases/commands.yaml"],
+          alias_type: "command",
+        },
+        { id: "servers", paths: ["aliases/servers.yaml"], alias_type: "env" },
+        { id: "terms", paths: ["aliases/terms.yaml"], alias_type: "term" },
+      ],
+    },
   });
   // 実行
   const result = await prepareEmbeds({
@@ -676,18 +754,21 @@ test("test_prepare_embeds_when_media", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.md": [
-      "![操作](demo.mp4){poster=demo.png}",
-      "",
-      "![図](a.png)",
-      "",
-    ].join("\n"),
-    "assets/demo.mp4": new Uint8Array([0, 0, 0, 24]),
-    "assets/demo.png": PNG_BYTES,
-    "assets/a.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.md": [
+        "![操作](demo.mp4){poster=demo.png}",
+        "",
+        "![図](a.png)",
+        "",
+      ].join("\n"),
+      "assets/demo.mp4": new Uint8Array([0, 0, 0, 24]),
+      "assets/demo.png": PNG_BYTES,
+      "assets/a.png": PNG_BYTES,
+    },
   });
-  const loaded = createLoaded(dir, { assets: { root: "assets" } });
+  const loaded = createLoaded({ dir, config: { assets: { root: "assets" } } });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
@@ -712,11 +793,14 @@ test("test_export_document_when_media_unwritable", async () => {
   const { exportDocument } = await loadExport();
   const { CliError } = await import("../../../../src/cli/errors.ts");
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "guide.md": "![操作](demo.mp4)\n",
-    "demo.mp4": new Uint8Array([0, 0, 0, 24]),
-    guide_files: "ファイル",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "guide.md": "![操作](demo.mp4)\n",
+      "demo.mp4": new Uint8Array([0, 0, 0, 24]),
+      guide_files: "ファイル",
+    },
   });
   const distDir = await writeDist(dir);
   // 実行
@@ -731,13 +815,16 @@ test("test_prepare_embeds_when_diagram_placement", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, { "guide.md": "# Guide\n" });
+  await writeFiles({ root: dir, files: { "guide.md": "# Guide\n" } });
   const docs = [{ path: "guide.md", file: join(dir, "guide.md") }];
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
-    loaded: createLoaded(dir, {
-      tooltips: { placement: "bottom", diagramPlacement: "top" },
+    loaded: createLoaded({
+      dir,
+      config: {
+        tooltips: { placement: "bottom", diagramPlacement: "top" },
+      },
     }),
     docs,
     kind: "document",
@@ -756,31 +843,36 @@ test("test_prepare_embeds_without_markdown", async () => {
   // 準備
   const { prepareEmbeds } = await loadExport();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "guide.mark.md": [
-      "# Guide",
-      "",
-      "![図](a.png)",
-      "",
-      '<!-- include: {"path": "part.md"} -->',
-      "",
-    ].join("\n"),
-    "part.md": "取り込んだ文。\n",
-    "a.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "guide.mark.md": [
+        "# Guide",
+        "",
+        "![図](a.png)",
+        "",
+        '<!-- include: {"path": "part.md"} -->',
+        "",
+      ].join("\n"),
+      "part.md": "取り込んだ文。\n",
+      "a.png": PNG_BYTES,
+    },
   });
   // 実行
   const result = await prepareEmbeds({
     fetchText: NO_FETCH,
-    loaded: createLoaded(dir, {}),
+    loaded: createLoaded({ dir, config: {} }),
     docs: [{ path: "guide.mark.md", file: join(dir, "guide.mark.md") }],
     kind: "document",
     entry: "guide.mark.md",
     out: join(dir, "guide.html"),
   });
   // 検証
-  const doc = result.payload.docs[0] as unknown as Record<string, unknown> & {
-    rendered: { html: string };
-  };
+  const doc = unchecked<
+    Record<string, unknown> & {
+      rendered: { html: string };
+    }
+  >(result.payload.docs[0]);
   expect(doc).not.toHaveProperty("markdown");
   expect(doc.rendered.html).toMatch(/src="data:image\/png;base64,[^"\s]+"/);
   expect(doc.rendered.html).toContain("取り込んだ文。");
@@ -804,7 +896,7 @@ test("test_render_payload_doc", async () => {
     "",
     "<!-- /table -->",
     "",
-    wrapDirective("param", STRENGTH_TEXT),
+    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
     "",
   ].join("\n");
   // 実行

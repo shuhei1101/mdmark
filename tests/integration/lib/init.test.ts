@@ -33,19 +33,21 @@ const TYPESCRIPT_FILES = [
 ];
 
 /** 配置した設定と索引が、設定と索引の構造に合うことを確認する */
-async function expectShapes(dir: string): Promise<void> {
+const expectShapes = async (dir: string): Promise<void> => {
   const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(validateConfig(config, "mdmark.config.yaml").issues).toEqual([]);
+  expect(
+    validateConfig({ raw: config, file: "mdmark.config.yaml" }).issues,
+  ).toEqual([]);
   const index = parse(await readFile(join(dir, "index.yaml"), "utf8"));
   expect(normalizeIndex(index).problems).toEqual([]);
-}
+};
 
 // 空のフォルダに TypeScript の雛形を配置する（正常系）
 test("test_normal", async () => {
   // 準備
   const dir = await createTempDir();
   // 実行
-  const result = await runCli(["init", dir], dir);
+  const result = await runCli({ args: ["init", dir], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   for (const path of TYPESCRIPT_FILES) {
@@ -67,10 +69,10 @@ test("test_normal", async () => {
 test("test_normal_when_javascript", async () => {
   // 準備
   const typescript = await createTempDir();
-  await runCli(["init", typescript], typescript);
+  await runCli({ args: ["init", typescript], cwd: typescript });
   const dir = await createTempDir();
   // 実行
-  const result = await runCli(["init", dir, "--js"], dir);
+  const result = await runCli({ args: ["init", dir, "--js"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   for (const path of ["extensions/example.js", "tsconfig.json"]) {
@@ -91,11 +93,14 @@ test("test_normal_when_javascript", async () => {
 test("test_normal_when_file_exists", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: false\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: false\n",
+    },
   });
   // 実行
-  const result = await runCli(["init", dir], dir);
+  const result = await runCli({ args: ["init", dir], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(await readFile(join(dir, "mdmark.config.yaml"), "utf8")).toBe(
@@ -111,9 +116,9 @@ test("test_error_when_unwritable", async () => {
   // 準備
   const dir = await createTempDir();
   const target = join(dir, "target");
-  await writeFiles(dir, { target: "ファイル\n" });
+  await writeFiles({ root: dir, files: { target: "ファイル\n" } });
   // 実行
-  const result = await runCli(["init", target], dir);
+  const result = await runCli({ args: ["init", target], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain(target);
@@ -128,7 +133,7 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const DEVELOP_BUILD_TIMEOUT_MS = 180_000;
 
 /** 作業ツリーを git の一時フォルダへ写して commit し、`--develop` でビルドしたパッケージの直下を返却する */
-async function buildDevelopPackage(): Promise<string> {
+const buildDevelopPackage = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-init-"));
   for (const name of ["src", "schemas", "templates"]) {
     await cp(join(REPO_ROOT, name), join(root, name), { recursive: true });
@@ -159,12 +164,15 @@ async function buildDevelopPackage(): Promise<string> {
     "develop",
   ]);
   if (
-    (await buildMain(["--develop"], { root, maxBytes: 20 * 1024 * 1024 })) !== 0
+    (await buildMain({
+      argv: ["--develop"],
+      options: { root, maxBytes: 20 * 1024 * 1024 },
+    })) !== 0
   ) {
     throw new Error("develop のビルドができなかった");
   }
   return root;
-}
+};
 
 // develop のビルドの CLI は、設定の version を develop にして配置する（正常系（develop のビルドの CLI））
 test("test_normal_when_cli_built_from_develop", {

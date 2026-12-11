@@ -141,15 +141,17 @@ export const STYLE_COLORS = {
 export type StyleColorName = keyof typeof STYLE_COLORS;
 
 /** 色の名前と Claude Code のテーマの名前から、16 進の色を返却する。`themes` にそのテーマの値があればその値、無ければテーマが `light` で始まるときは明るい配色、それ以外は暗い配色 */
-export const styleColor = (options: {
+export const styleColor = ({
+  name,
+  theme,
+}: {
   name: StyleColorName;
   theme: string | undefined;
 }): string => {
-  const color: StyleColor = STYLE_COLORS[options.name];
-  const own =
-    options.theme === undefined ? undefined : color.themes?.[options.theme];
+  const color: StyleColor = STYLE_COLORS[name];
+  const own = theme === undefined ? undefined : color.themes?.[theme];
   if (own !== undefined) {
     return own;
   }
-  return options.theme?.startsWith("light") === true ? color.light : color.dark;
+  return theme?.startsWith("light") === true ? color.light : color.dark;
 };

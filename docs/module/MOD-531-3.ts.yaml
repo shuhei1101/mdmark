@@ -23,15 +23,19 @@ functions:
       - MOD-472-133#functions[renderMapErDiagram]
       - MOD-472-133#functions[renderMapErFanouts]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`（`data-map-kind="erDiagram"`）'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; resolveIdLink?: ResolveIdLink }'
         required: true
         description: '`args` は `parseMapArgs` の結果、`resolveIdLink` は `attachMap` の `hooks.resolveIdLink`'

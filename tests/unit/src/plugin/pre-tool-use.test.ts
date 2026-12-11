@@ -9,13 +9,13 @@ const loadPreToolUse = () => import("../../../../src/plugin/pre-tool-use.ts");
 const loadTools = () => import("../../../../src/plugin/tools.ts");
 
 /** フックの標準入力に指定する JSON を作る */
-function createInput(toolInput: Record<string, unknown>): string {
+const createInput = (toolInput: Record<string, unknown>): string => {
   return JSON.stringify({
     hook_event_name: "PreToolUse",
     tool_name: "mcp__plugin_mdmark_mdmark__check",
     tool_input: toolInput,
   });
-}
+};
 
 // project_dir を入れた updatedInput を allow と一緒に記載する（正常系）
 test("test_run_pre_tool_use", async () => {

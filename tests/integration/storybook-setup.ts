@@ -42,7 +42,7 @@ const BROWSER_READY_TIMEOUT_MS =
   1.5;
 
 /** 空いているポートを、互いに違うものとして count 個返す */
-async function findFreePorts(count: number): Promise<number[]> {
+const findFreePorts = async (count: number): Promise<number[]> => {
   const servers = Array.from({ length: count }, () => createServer());
   // 全て待ち受けてから閉じ、同じポートを返却しない
   await Promise.all(
@@ -63,14 +63,18 @@ async function findFreePorts(count: number): Promise<number[]> {
     ),
   );
   return ports;
-}
+};
 
 /** 子プロセスを自分のプロセスグループで発生させ、出力を集める */
-function start(
-  command: string,
-  args: string[],
-  env: Record<string, string>,
-): { child: ChildProcess; output: () => string } {
+const start = ({
+  command,
+  args,
+  env,
+}: {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+}): { child: ChildProcess; output: () => string } => {
   const chunks: string[] = [];
   const child = spawn(command, args, {
     cwd: REPO_ROOT,
@@ -81,20 +85,23 @@ function start(
   child.stdout?.on("data", (data) => chunks.push(String(data)));
   child.stderr?.on("data", (data) => chunks.push(String(data)));
   return { child, output: () => chunks.join("") };
-}
+};
 
 /** 子プロセスをプロセスグループごと止める */
-function stop(child: ChildProcess): void {
+const stop = (child: ChildProcess): void => {
   if (child.pid !== undefined && child.exitCode === null) {
     process.kill(-child.pid);
   }
-}
+};
 
 /** Storybook の索引が 200 を返却するまで待つ。子プロセスが先に終わったら出力を添えて失敗する */
-async function waitUntilReady(
-  url: string,
-  storybook: { child: ChildProcess; output: () => string },
-): Promise<void> {
+const waitUntilReady = async ({
+  url,
+  storybook,
+}: {
+  url: string;
+  storybook: { child: ChildProcess; output: () => string };
+}): Promise<void> => {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (storybook.child.exitCode !== null) {
@@ -110,18 +117,22 @@ async function waitUntilReady(
     await new Promise((done) => setTimeout(done, POLL_INTERVAL_MS));
   }
   throw new Error(`Storybook が時間内に立たなかった:\n${storybook.output()}`);
-}
+};
 
 /** 部品の描画のインターフェースと Storybook を空きポートで起動し、立った Storybook の URL と止める関数を返却する */
-async function startOnce(): Promise<{ url: string; stopAll: () => void }> {
+const startOnce = async (): Promise<{ url: string; stopAll: () => void }> => {
   const [renderPort, storybookPort] = await findFreePorts(2);
   const url = `http://${HOST}:${storybookPort}`;
-  const render = start(process.execPath, ["scripts/storybook-render.ts"], {
-    RENDER_PORT: String(renderPort),
+  const render = start({
+    command: process.execPath,
+    args: ["scripts/storybook-render.ts"],
+    env: {
+      RENDER_PORT: String(renderPort),
+    },
   });
-  const storybook = start(
-    "npx",
-    [
+  const storybook = start({
+    command: "npx",
+    args: [
       "storybook",
       "dev",
       "--ci",
@@ -132,23 +143,26 @@ async function startOnce(): Promise<{ url: string; stopAll: () => void }> {
       "-p",
       String(storybookPort),
     ],
-    { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
-  );
+    env: { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
+  });
   const stopAll = () => {
     stop(storybook.child);
     stop(render.child);
   };
   try {
-    await waitUntilReady(url, storybook);
+    await waitUntilReady({ url, storybook });
   } catch (error) {
     stopAll();
     throw error;
   }
   return { url, stopAll };
-}
+};
 
 /** 部品の描画のインターフェースと Storybook の開発サーバーを起動し、閲覧 URL と止める関数を返却する */
-async function startStorybook(): Promise<{ url: string; stopAll: () => void }> {
+const startStorybook = async (): Promise<{
+  url: string;
+  stopAll: () => void;
+}> => {
   // 起動に時間がかかる間に他のプロセスがポートを取ることがあるため、立たなければポートをもう一度選ぶ
   for (let attempt = 1; ; attempt++) {
     try {
@@ -159,18 +173,18 @@ async function startStorybook(): Promise<{ url: string; stopAll: () => void }> {
       }
     }
   }
-}
+};
 
 /** Chromium を 1 つ起動して温める子プロセスを起動し、接続先と止める関数を返却する。子プロセスが先に終わったら出力を添えて失敗する */
-async function startBrowserServer(
+const startBrowserServer = async (
   storybookUrl: string,
-): Promise<{ wsEndpoint: string; stop: () => void }> {
+): Promise<{ wsEndpoint: string; stop: () => void }> => {
   // Vitest が読み込んだ globalSetup の中で Playwright を呼ぶと、Playwright が取るスタックトレースを vite の module runner が読めずに失敗するため、別のプロセスで起動する
-  const server = start(
-    process.execPath,
-    ["tests/integration/browser-server.ts", storybookUrl],
-    {},
-  );
+  const server = start({
+    command: process.execPath,
+    args: ["tests/integration/browser-server.ts", storybookUrl],
+    env: {},
+  });
   const deadline = Date.now() + BROWSER_READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const line = server
@@ -190,10 +204,10 @@ async function startBrowserServer(
   }
   stop(server.child);
   throw new Error(`Chromium が時間内に立たなかった:\n${server.output()}`);
-}
+};
 
 /** Storybook と、各ファイルが接続する Chromium を 1 つ起動して温め、閲覧 URL と接続先をテストへ指定する */
-export default async function setup(project: TestProject) {
+export const setup = async (project: TestProject) => {
   const { url, stopAll } = await startStorybook();
   const browser = await startBrowserServer(url).catch((error: unknown) => {
     stopAll();
@@ -205,4 +219,4 @@ export default async function setup(project: TestProject) {
     browser.stop();
     stopAll();
   };
-}
+};

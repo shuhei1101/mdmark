@@ -82,11 +82,15 @@ functions:
     summary: 行以下の最後のマーカーと次のマーカーの間を、行の割合で内分した位置を返却する。行以下の最後のマーカーが `collapsed` のときは、内分せずにそのマーカーの位置を返却する
     scope: public
     args:
-      - name: anchors
+      - name: params
+        type: '{ anchors: Anchor[]; line: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.anchors
         type: Anchor[]
         required: true
         description: 行のマーカー
-      - name: line
+      - name: params.line
         type: number
         required: true
         description: 元の行番号
@@ -122,11 +126,15 @@ functions:
     description: '`fractionalLineForTop` の値を整数に切り捨てる'
     scope: public
     args:
-      - name: anchors
+      - name: params
+        type: '{ anchors: Anchor[]; top: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.anchors
         type: Anchor[]
         required: true
         description: 行のマーカー
-      - name: top
+      - name: params.top
         type: number
         required: true
         description: 見えている先頭の位置（`scrollTop`）
@@ -151,11 +159,15 @@ functions:
     summary: 位置の前後のマーカーの間で内分した行番号を、切り捨てずに返却する
     scope: public
     args:
-      - name: anchors
+      - name: params
+        type: '{ anchors: Anchor[]; top: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.anchors
         type: Anchor[]
         required: true
         description: 行のマーカー
-      - name: top
+      - name: params.top
         type: number
         required: true
         description: 見えている先頭の位置（`scrollTop`）

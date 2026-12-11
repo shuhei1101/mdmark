@@ -19,37 +19,51 @@ export type ServerPrompts = {
 };
 
 /** `instructions` の `{location}` に入れる、常駐サーバーが動いている場所の文を作る */
-export const describeServerLocation = (options: {
+export const describeServerLocation = ({
+  launcher,
+  unit,
+  session,
+}: {
   launcher: string | undefined;
   unit: string;
   session: string;
 }): string =>
-  options.launcher === "systemd"
-    ? `systemd --user の unit ${options.unit}（ログは journalctl --user -u ${options.unit}）`
-    : `tmux のセッション ${options.session}`;
+  launcher === "systemd"
+    ? `systemd --user の unit ${unit}（ログは journalctl --user -u ${unit}）`
+    : `tmux のセッション ${session}`;
 
 /** instructions と各ツールの description をプロンプトファイルから描く（`mdmark serve` が待ち受ける前に 1 回呼ぶ） */
-export const loadServerPrompts = async (options: {
+export const loadServerPrompts = async ({
+  root,
+  serverLocation,
+}: {
   /** パッケージの直下の絶対パス */
   root: string;
   /** 常駐サーバーが動いている場所の文 */
   serverLocation: string;
 }): Promise<ServerPrompts> => {
-  const { root, serverLocation } = options;
-  const instructions = renderPrompt(
-    await loadPrompt({ root, id: INSTRUCTIONS_PROMPT_ID }),
-    { location: serverLocation },
-  );
+  const instructions = renderPrompt({
+    prompt: await loadPrompt({ root, id: INSTRUCTIONS_PROMPT_ID }),
+    vars: { location: serverLocation },
+  });
   const descriptions: Record<string, string> = {};
   for (const tool of TOOLS) {
     const id = `${TOOL_PROMPT_DIR}/${tool.name.replaceAll("_", "-")}`;
-    descriptions[tool.name] = renderPrompt(await loadPrompt({ root, id }), {});
+    descriptions[tool.name] = renderPrompt({
+      prompt: await loadPrompt({ root, id }),
+      vars: {},
+    });
   }
   return { instructions, descriptions };
 };
 
 /** `instructions` を持ち、`TOOLS` のツールを登録した `McpServer` を作る */
-export function createMcpServer(options: {
+export const createMcpServer = ({
+  roots,
+  version,
+  prompts,
+  stderr,
+}: {
   /** サーバーの読み込む場所 */
   roots: ServerRoots;
   /** サーバーのバージョン（mdmark のバージョン） */
@@ -58,8 +72,7 @@ export function createMcpServer(options: {
   prompts: ServerPrompts;
   /** 標準エラーへ 1 行書く */
   stderr: (line: string) => void;
-}): McpServer {
-  const { roots, version, prompts, stderr } = options;
+}): McpServer => {
   const server = new McpServer(
     { name: SERVER_NAME, version },
     {
@@ -80,4 +93,4 @@ export function createMcpServer(options: {
     );
   }
   return server;
-}
+};

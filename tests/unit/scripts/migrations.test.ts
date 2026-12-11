@@ -34,7 +34,13 @@ const STEPS = [
 ].join("\n");
 
 /** 一時フォルダで git を実行する */
-async function git(root: string, args: string[]): Promise<string> {
+const git = async ({
+  root,
+  args,
+}: {
+  root: string;
+  args: string[];
+}): Promise<string> => {
   const { stdout } = await execFileAsync(
     "git",
     [
@@ -49,34 +55,37 @@ async function git(root: string, args: string[]): Promise<string> {
     { cwd: root },
   );
   return stdout;
-}
+};
 
 /** 文字列の SHA-256（16 進数） */
-function sha256(text: string): string {
+const sha256 = (text: string): string => {
   return createHash("sha256").update(text).digest("hex");
-}
+};
 
 /** Schema を commit した git のリポジトリを作る（`tag` があれば最初の commit に打つ） */
-async function createRepo(options?: { tag?: string }): Promise<string> {
+const createRepo = async ({ tag }: { tag?: string } = {}): Promise<string> => {
   const root = await createTempDir();
-  await writeFiles(root, {
-    "schemas/mdmark.config.schema.json": CONFIG_SCHEMA,
-    "schemas/mdmark.index.schema.json": INDEX_SCHEMA,
-    "migrations/no-steps.yaml": "entries: []\n",
+  await writeFiles({
+    root,
+    files: {
+      "schemas/mdmark.config.schema.json": CONFIG_SCHEMA,
+      "schemas/mdmark.index.schema.json": INDEX_SCHEMA,
+      "migrations/no-steps.yaml": "entries: []\n",
+    },
   });
-  await git(root, ["init", "--quiet"]);
-  await git(root, ["add", "."]);
-  await git(root, ["commit", "--quiet", "-m", "初期"]);
-  if (options?.tag !== undefined) {
-    await git(root, ["tag", options.tag]);
+  await git({ root, args: ["init", "--quiet"] });
+  await git({ root, args: ["add", "."] });
+  await git({ root, args: ["commit", "--quiet", "-m", "初期"] });
+  if (tag !== undefined) {
+    await git({ root, args: ["tag", tag] });
   }
   return root;
-}
+};
 
 /** 手順なしの一覧の本文を作る */
-function noStepsYaml(
+const noStepsYaml = (
   rows: Array<{ version: string; schema: string; sha256: string }>,
-): string {
+): string => {
   return [
     "entries:",
     ...rows.flatMap((row) => [
@@ -87,15 +96,15 @@ function noStepsYaml(
     ]),
     "",
   ].join("\n");
-}
+};
 
 // 数として最も新しいタグを返却する（正常系）
 test("test_latest_version_tag", async () => {
   // 準備
   const { latestVersionTag } = await loadModule();
   const root = await createRepo({ tag: "v0.9.0" });
-  await git(root, ["tag", "v0.10.0"]);
-  await git(root, ["tag", "foo"]);
+  await git({ root, args: ["tag", "v0.10.0"] });
+  await git({ root, args: ["tag", "foo"] });
   // 実行
   const tag = await latestVersionTag(root);
   // 検証
@@ -121,9 +130,9 @@ test("test_version_tags", async () => {
   // 準備
   const { versionTags } = await loadModule();
   const root = await createRepo({ tag: "v0.9.0" });
-  await git(root, ["tag", "v0.10.0"]);
-  await git(root, ["tag", "vscode-v0.1.0"]);
-  await git(root, ["tag", "foo"]);
+  await git({ root, args: ["tag", "v0.10.0"] });
+  await git({ root, args: ["tag", "vscode-v0.1.0"] });
+  await git({ root, args: ["tag", "foo"] });
   // 実行
   const tags = await versionTags(root);
   // 検証
@@ -146,9 +155,12 @@ test("test_check_migrations", async () => {
   // 準備
   const { checkMigrations } = await loadModule();
   const root = await createRepo({ tag: "v0.3.0" });
-  await writeFiles(root, {
-    "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
-    "migrations/next/steps.yaml": STEPS,
+  await writeFiles({
+    root,
+    files: {
+      "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
+      "migrations/next/steps.yaml": STEPS,
+    },
   });
   // 実行
   const problems = await checkMigrations({ root, version: "v0.3.0" });
@@ -161,15 +173,18 @@ test("test_check_migrations_when_listed", async () => {
   // 準備
   const { checkMigrations } = await loadModule();
   const root = await createRepo({ tag: "v0.3.0" });
-  await writeFiles(root, {
-    "schemas/mdmark.config.schema.json": CONFIG_SCHEMA_CHANGED,
-    "migrations/no-steps.yaml": noStepsYaml([
-      {
-        version: "next",
-        schema: "mdmark.config.schema.json",
-        sha256: sha256(CONFIG_SCHEMA_CHANGED),
-      },
-    ]),
+  await writeFiles({
+    root,
+    files: {
+      "schemas/mdmark.config.schema.json": CONFIG_SCHEMA_CHANGED,
+      "migrations/no-steps.yaml": noStepsYaml([
+        {
+          version: "next",
+          schema: "mdmark.config.schema.json",
+          sha256: sha256(CONFIG_SCHEMA_CHANGED),
+        },
+      ]),
+    },
   });
   // 実行
   const problems = await checkMigrations({ root, version: "v0.3.0" });
@@ -182,15 +197,18 @@ test("test_check_migrations_when_steps_missing", async () => {
   // 準備
   const { checkMigrations } = await loadModule();
   const root = await createRepo({ tag: "v0.3.0" });
-  await writeFiles(root, {
-    "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
-    "migrations/no-steps.yaml": noStepsYaml([
-      {
-        version: "next",
-        schema: "mdmark.index.schema.json",
-        sha256: sha256(INDEX_SCHEMA),
-      },
-    ]),
+  await writeFiles({
+    root,
+    files: {
+      "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
+      "migrations/no-steps.yaml": noStepsYaml([
+        {
+          version: "next",
+          schema: "mdmark.index.schema.json",
+          sha256: sha256(INDEX_SCHEMA),
+        },
+      ]),
+    },
   });
   // 実行
   const problems = await checkMigrations({ root, version: "v0.3.0" });
@@ -205,7 +223,7 @@ test("test_check_migrations_when_next_left", async () => {
   // 準備
   const { checkMigrations } = await loadModule();
   const root = await createRepo({ tag: "v0.3.0" });
-  await writeFiles(root, { "migrations/next/steps.yaml": STEPS });
+  await writeFiles({ root, files: { "migrations/next/steps.yaml": STEPS } });
   // 実行
   const problems = await checkMigrations({ root, version: "v0.4.0" });
   // 検証
@@ -219,8 +237,11 @@ test("test_check_migrations_when_no_tag", async () => {
   // 準備
   const { checkMigrations } = await loadModule();
   const root = await createRepo();
-  await writeFiles(root, {
-    "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
+  await writeFiles({
+    root,
+    files: {
+      "schemas/mdmark.index.schema.json": INDEX_SCHEMA_CHANGED,
+    },
   });
   // 実行
   const problems = await checkMigrations({ root, version: "v0.3.0" });

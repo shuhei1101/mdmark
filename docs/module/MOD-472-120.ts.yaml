@@ -8,7 +8,7 @@ functions:
     title: 埋めるものを用意する
     container: src/cli/export.ts
     usecase: 共通
-    summary: '文書の画像・外部ライブラリ・拡張・テーマ・参照の表を集め、書き出しの中身と警告を返却する'
+    summary: 文書の画像・外部ライブラリ・拡張・テーマ・参照の表を集め、書き出しの中身と警告を返却する
     description: |-
       文書の画像を埋め、マーカーのある外部ライブラリと設定の拡張と色分けのモジュールがまとめられることを確認して読み込み先を集め、`html-scripts` がオンの文書の範囲の `ts`・`js` を `compileHtmlScripts` で変えて `embeds.htmlScripts` に入れ、`theme` を読み込み、索引があれば `readFrontmatterValues` で解析したフロントマターも指定して参照の表を作り（文書のタイトルは参照の表の `docs` の `title`、索引が無いときは `documentTitle` にフロントマターの `title` を指定して決める）、書き出しの中身と警告を返却する。
       設定に `assets.root` があれば設定ファイルのフォルダから解決し、文書ごとに `copyMedia`（書き出しの中で共有する `copied` を指定する）の後に `inlineImages` を呼ぶ。
@@ -79,7 +79,7 @@ functions:
         summary: 設定の `map` を埋める設定に写す
         condition: '`map.kinds.store.label: 保存先` を持つ設定と、`map` を持たない設定'
         mock: 一時フォルダ
-        expected: '前者の `payload.config.map` が設定の `map` と同じ値、後者は `payload.config` が `map` を持たない'
+        expected: 前者の `payload.config.map` が設定の `map` と同じ値、後者は `payload.config` が `map` を持たない
       - name: test_prepare_embeds_when_syntax
         case: 正常
         summary: 文書が使用する言語だけ色分けのモジュールをまとめ、埋める設定に `syntax` を写さない
@@ -165,17 +165,17 @@ functions:
         mock: なし（一時フォルダの実ファイル）
         expected: 中身の `docs[0]` が `markdown` を持たず `rendered.html` に画像の `data:` URL がある。中身に `includes` が無い
     callees:
-      - 'MOD-472-118#functions[usedLibraryMarks]'
-      - 'MOD-472-112#functions[usedParts]'
-      - 'MOD-472-119#functions[bundleModule]'
-      - 'MOD-472-112#functions[hasDynamicImport]'
-      - 'MOD-472-112#functions[inlineImages]'
-      - 'MOD-472-117#functions[readIndexWithDocuments]'
-      - 'MOD-472-117#functions[documentTitle]'
-      - 'MOD-472-118#functions[usedSyntaxLanguages]'
-      - 'MOD-472-124#functions[loadAliases]'
-      - 'MOD-472-113#functions[copyMedia]'
-      - 'MOD-472-112#functions[inlineImages]'
+      - MOD-472-118#functions[usedLibraryMarks]
+      - MOD-472-112#functions[usedParts]
+      - MOD-472-119#functions[bundleModule]
+      - MOD-472-112#functions[hasDynamicImport]
+      - MOD-472-112#functions[inlineImages]
+      - MOD-472-117#functions[readIndexWithDocuments]
+      - MOD-472-117#functions[documentTitle]
+      - MOD-472-118#functions[usedSyntaxLanguages]
+      - MOD-472-124#functions[loadAliases]
+      - MOD-472-113#functions[copyMedia]
+      - MOD-472-112#functions[inlineImages]
       - MOD-472-117#functions[readFrontmatterValues]
       - '#functions[renderPayloadDoc]'
     status: planned
@@ -189,11 +189,15 @@ functions:
     is_async: true
     side_effects: 出力のパスに HTML を書き込む
     args:
-      - name: options
+      - name: params
+        type: '{ options: { file: string; out?: string; config?: string; distDir: string; keepTraces?: boolean }; io: CliIo }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ file: string; out?: string; config?: string; distDir: string; keepTraces?: boolean }'
         required: true
         description: 文書・`--out`・`--config`・`dist/` の場所・`--keep-traces`
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 今のフォルダと出力の先
@@ -330,13 +334,13 @@ functions:
         expected: '`CliError` を投げ、`guide.html` が無い'
         exception: 設定の誤り・文書が無い・出力先へ書き込めない
     callees:
-      - 'MOD-472-109#functions[requireConfig]'
+      - MOD-472-109#functions[requireConfig]
       - '#functions[prepareEmbeds]'
       - '#functions[readDistAssets]'
-      - 'MOD-472-119#functions[cacheFetchText]'
-      - 'MOD-472-112#functions[createViewerEntry]'
-      - 'MOD-472-112#functions[bundleViewer]'
-      - 'MOD-472-111#functions[assembleHtml]'
+      - MOD-472-119#functions[cacheFetchText]
+      - MOD-472-112#functions[createViewerEntry]
+      - MOD-472-112#functions[bundleViewer]
+      - MOD-472-111#functions[assembleHtml]
       - '#functions[writeHtml]'
     refs:
       - IF-472-33#
@@ -348,7 +352,7 @@ functions:
     kind: 関数
     scope: internal
     summary: 画像・動画・音声を置き換えた文書の Markdown を、開いたときに `mount` に指定する値と同じ値で公開関数 `renderForMount` にかけ、書き出しの中身の文書 1 つの `rendered`・`pureMarkdown` を作る
-    description: 'VS Code 拡張機能の書き出しと同じ公開関数で描き、埋める中身を統一する。`export`・`build` の両方が文書ごとに呼ぶ'
+    description: VS Code 拡張機能の書き出しと同じ公開関数で描き、埋める中身を統一する。`export`・`build` の両方が文書ごとに呼ぶ
     args:
       - name: options
         type: '{ markdown: string; config: MdmarkConfig; index?: MdmarkIndex; docId?: string; references?: MdmarkReferences; aliases?: MdmarkAlias[]; includes?: Record<string, string>; icons?: Record<string, MdmarkIconNode>; path: string }'

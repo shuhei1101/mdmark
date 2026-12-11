@@ -1,13 +1,15 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import type * as MdmarkCommentsElementModule from "../../../../src/comments/mdmark-comments.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** コメントのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/comments/mdmark-comments.element.ts")
-    >("../../../../src/comments/mdmark-comments.element.ts"),
+    import.meta.glob<typeof MdmarkCommentsElementModule>(
+      "../../../../src/comments/mdmark-comments.element.ts",
+    ),
   );
 
 /** 部品のモジュールを読み込む処理を読み込む */
@@ -50,11 +52,11 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
-  setPartModuleLoader("comments", loadComments);
+  setPartModuleLoader({ name: "comments", loader: loadComments });
 });
 
 afterEach(() => {
@@ -84,19 +86,19 @@ type CommentsElement = HTMLElement & {
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
-function createComments(): CommentsElement {
-  const element = document.createElement("mdmark-comments") as CommentsElement;
+const createComments = (): CommentsElement => {
+  const element: CommentsElement = document.createElement("mdmark-comments");
   element.innerHTML = `<p>${TEXT}</p>`;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 付け終えるまで待つ（部品のモジュールの読み込みを含む） */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンを押して入力欄を返却する */
-async function openForm(element: HTMLElement): Promise<HTMLElement> {
+const openForm = async (element: HTMLElement): Promise<HTMLElement> => {
   const textNode = element.querySelector("p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -118,7 +120,7 @@ async function openForm(element: HTMLElement): Promise<HTMLElement> {
     throw new Error("入力欄が開かない");
   }
   return form;
-}
+};
 
 // 指定したコメントにマーカーを付ける（正常系）
 test("test_attach_now", async () => {
@@ -190,7 +192,7 @@ test("test_attach_now_when_invalid", async () => {
 });
 
 /** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンが出るまで待って返却する */
-async function selectQuote(element: HTMLElement): Promise<HTMLElement> {
+const selectQuote = async (element: HTMLElement): Promise<HTMLElement> => {
   const textNode = element.querySelector("p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -211,7 +213,7 @@ async function selectQuote(element: HTMLElement): Promise<HTMLElement> {
     throw new Error("コメントのボタンが無い");
   }
   return button;
-}
+};
 
 // externalForm のときは入力欄を開かずに選んだ箇所を 1 回送信する（正常系）
 test("test_attach_now_when_external_form", async () => {
@@ -334,10 +336,10 @@ test("test_define_comments_element", async () => {
     undefined,
     class extends HTMLElement {},
   ];
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn(() => registered.shift()),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineCommentsElement(registry);
   defineCommentsElement(registry);
@@ -350,7 +352,7 @@ test("test_define_comments_element", async () => {
 const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
 
 /** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
-const selectionAction = (index: number, icon: string) => ({
+const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
   id: `a${index}`,
   label: `ボタン ${index}`,
   icon,
@@ -366,9 +368,9 @@ test("test_resolve_action_icons", async () => {
   // 実行
   const result = await resolveActionIcons({
     actions: [
-      selectionAction(0, "message-circle-question"),
-      selectionAction(1, "sailboat"),
-      selectionAction(2, "sailboat"),
+      selectionAction({ index: 0, icon: "message-circle-question" }),
+      selectionAction({ index: 1, icon: "sailboat" }),
+      selectionAction({ index: 2, icon: "sailboat" }),
     ],
     importModule,
     fetchHead,
@@ -395,7 +397,7 @@ test("test_resolve_action_icons_when_not_found", async () => {
   );
   // 実行
   const result = await resolveActionIcons({
-    actions: [selectionAction(2, "no-such-icon")],
+    actions: [selectionAction({ index: 2, icon: "no-such-icon" })],
     importModule,
     fetchHead,
   });
@@ -417,7 +419,7 @@ test("test_resolve_action_icons_when_offline", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
   const result = await resolveActionIcons({
-    actions: [selectionAction(0, "sailboat")],
+    actions: [selectionAction({ index: 0, icon: "sailboat" })],
     importModule,
     fetchHead,
   });
@@ -432,7 +434,7 @@ test("test_resolve_action_icons_when_offline", async () => {
 const ASK = { id: "ask", label: "AI に質問", icon: "message-circle-question" };
 
 /** 段落の最初の 5 文字（`導入の手順`）を選ぶ */
-function selectHead(element: HTMLElement): void {
+const selectHead = (element: HTMLElement): void => {
   const textNode = element.querySelector(":scope > p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -444,7 +446,7 @@ function selectHead(element: HTMLElement): void {
   selection?.removeAllRanges();
   selection?.addRange(range);
   document.dispatchEvent(new Event("selectionchange"));
-}
+};
 
 /** 隠れていない選んだ箇所のボタン */
 const visibleActions = (): HTMLButtonElement[] =>

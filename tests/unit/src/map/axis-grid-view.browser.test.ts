@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import type * as AxisGridViewModule from "../../../../src/map/axis-grid-view.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import {
@@ -20,9 +21,8 @@ import { renderDoc } from "../../helpers/render.ts";
 
 /** 軸と格子の配置の図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const AXIS_GRID_VIEW = "../../../../src/map/axis-grid-view.ts";
-const loadAxisGridView = (): Promise<
-  typeof import("../../../../src/map/axis-grid-view.ts")
-> => import(/* @vite-ignore */ AXIS_GRID_VIEW);
+const loadAxisGridView = (): Promise<typeof AxisGridViewModule> =>
+  import(/* @vite-ignore */ AXIS_GRID_VIEW);
 const loadSpec = () => import("../../../../src/map/spec.ts");
 const loadConfig = () => import("../../../../src/config.ts");
 
@@ -42,48 +42,60 @@ const states = new Map<string, Partial<MapState>>();
 const saved = (order = 1) => states.get(String(order)) ?? {};
 
 /** 範囲を並べて描き、全ての図を付ける */
-async function setUp(ranges: Array<{ mermaid: string; data?: string }>) {
+const setUp = async (ranges: Array<{ mermaid: string; data?: string }>) => {
   const { attachMapAxisGrid } = await loadAxisGridView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(ranges.map((range) => mapRange(range)).join("\n")).html,
+    renderDoc({ markdown: ranges.map((range) => mapRange(range)).join("\n") })
+      .html,
   );
   for (const range of root.querySelectorAll<HTMLElement>(".mdmark-map")) {
     handles.push(
-      attachMapAxisGrid(range, resolveConfig({}), {
-        args: parseMapArgs("").args,
-        states,
-        today: () => "2026-11-12",
+      attachMapAxisGrid({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+          today: () => "2026-11-12",
+        },
       }),
     );
   }
   return root;
-}
+};
 
 /** 範囲の中の図の枠（`order` は 1 から数えた図の番号） */
-const figureOf = (root: HTMLElement, order = 1) =>
+const figureOf = ({ root, order = 1 }: { root: HTMLElement; order?: number }) =>
   root.querySelectorAll<HTMLElement>(
     'figure.mdmark-diagram[data-diagram="map"]',
   )[order - 1] as HTMLElement;
 
 /** 項目の要素 */
-const itemOf = (scope: HTMLElement, key: string) =>
+const itemOf = ({ scope, key }: { scope: HTMLElement; key: string }) =>
   scope.querySelector<HTMLElement>(
     `.map-axis-item[data-node="${CSS.escape(key)}"]`,
   );
 
 /** 項目の押せる要素 */
-const hitOf = (scope: HTMLElement, key: string) =>
-  itemOf(scope, key)?.querySelector<HTMLElement>(".mdmark-diagram-node-hit") ??
-  null;
+const hitOf = ({ scope, key }: { scope: HTMLElement; key: string }) =>
+  itemOf({ scope, key })?.querySelector<HTMLElement>(
+    ".mdmark-diagram-node-hit",
+  ) ?? null;
 
 /** 図の枠の中のキー操作 */
-const pressKey = (target: Element | null, key: string) =>
+const pressKey = ({ target, key }: { target: Element | null; key: string }) =>
   target?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 
 /** 帯の手順のバーの `ordinal` つ目（1 から）の区切りを押す */
-const pressSegment = (figure: HTMLElement, ordinal: number) => {
+const pressSegment = ({
+  figure,
+  ordinal,
+}: {
+  figure: HTMLElement;
+  ordinal: number;
+}) => {
   figure
     .closest(".mdmark-map")
     ?.querySelectorAll<HTMLElement>(".map-band .map-band-seg")
@@ -110,20 +122,26 @@ test("test_attach_map_axis_grid", async () => {
   );
   expect(kinds).toEqual(["gantt", "timeline", "gitGraph", "journey", "block"]);
   expect(
-    itemOf(figureOf(root, 1), "imp")?.querySelector(".mdmark-diagram-info"),
+    itemOf({ scope: figureOf({ root, order: 1 }), key: "imp" })?.querySelector(
+      ".mdmark-diagram-info",
+    ),
   ).not.toBeNull();
   expect(
-    itemOf(figureOf(root, 3), "axis")?.querySelector(".mdmark-diagram-info"),
+    itemOf({ scope: figureOf({ root, order: 3 }), key: "axis" })?.querySelector(
+      ".mdmark-diagram-info",
+    ),
   ).not.toBeNull();
   const bands = [...root.querySelectorAll<HTMLElement>(".mdmark-map")].map(
     (range) => range.querySelector(".map-band") !== null,
   );
   expect(bands).toEqual([true, true, true, true, false]);
   expect(
-    figureOf(root, 3).querySelector(".mdmark-diagram-title")?.textContent,
+    figureOf({ root, order: 3 }).querySelector(".mdmark-diagram-title")
+      ?.textContent,
   ).toBe("Git グラフ");
   expect(
-    figureOf(root, 5).querySelector(".mdmark-diagram-title")?.textContent,
+    figureOf({ root, order: 5 }).querySelector(".mdmark-diagram-title")
+      ?.textContent,
   ).toBe("ブロック図");
 });
 
@@ -137,8 +155,10 @@ test("test_attach_map_axis_grid_when_section_toggled", async () => {
   toggle()?.click();
   // 検証
   expect(saved().collapsed).toEqual(["開発"]);
-  expect(itemOf(root, "開発")?.textContent).toContain("開発");
-  expect(itemOf(root, "開発")?.textContent).toContain("（タスク 2 件）");
+  expect(itemOf({ scope: root, key: "開発" })?.textContent).toContain("開発");
+  expect(itemOf({ scope: root, key: "開発" })?.textContent).toContain(
+    "（タスク 2 件）",
+  );
   expect(document.activeElement).toBe(toggle());
   // 実行・検証: 2 つ目の「準備」の中へ入る
   root
@@ -149,7 +169,7 @@ test("test_attach_map_axis_grid_when_section_toggled", async () => {
     root.querySelector(".map-axis-trail")?.textContent?.replace(/\s+/g, " "),
   ).toContain("全体 › 準備");
   // 実行・検証: Esc で外へ戻る
-  pressKey(root.querySelector("figure"), "Escape");
+  pressKey({ target: root.querySelector("figure"), key: "Escape" });
   expect(saved().entered).toBeUndefined();
 });
 
@@ -162,15 +182,15 @@ test("test_attach_map_axis_grid_when_selected", async () => {
     { mermaid: JOURNEY, data: JOURNEY_DATA },
   ]);
   const branch = () =>
-    figureOf(root, 2).querySelector<HTMLButtonElement>(
+    figureOf({ root, order: 2 }).querySelector<HTMLButtonElement>(
       'button[data-map-branch="feat"]',
     );
   const actor = () =>
-    figureOf(root, 3).querySelector<HTMLButtonElement>(
+    figureOf({ root, order: 3 }).querySelector<HTMLButtonElement>(
       'button[data-map-actor="AI"]',
     );
   // 実行
-  hitOf(figureOf(root, 1), "des")?.click();
+  hitOf({ scope: figureOf({ root, order: 1 }), key: "des" })?.click();
   branch()?.click();
   actor()?.click();
   // 検証
@@ -180,7 +200,10 @@ test("test_attach_map_axis_grid_when_selected", async () => {
   expect(branch()?.getAttribute("aria-pressed")).toBe("true");
   expect(actor()?.getAttribute("aria-pressed")).toBe("true");
   // 実行・検証: Esc で選択を解除する
-  pressKey(hitOf(figureOf(root, 1), "des"), "Escape");
+  pressKey({
+    target: hitOf({ scope: figureOf({ root, order: 1 }), key: "des" }),
+    key: "Escape",
+  });
   expect(saved(1).selected).toEqual([]);
 });
 
@@ -191,12 +214,18 @@ test("test_attach_map_axis_grid_when_layout", async () => {
     { mermaid: GANTT, data: GANTT_DATA },
     { mermaid: BLOCK, data: BLOCK_DATA },
   ]);
-  const positionOf = (scope: HTMLElement, key: string) => {
-    const style = itemOf(scope, key)?.style;
+  const positionOf = ({ scope, key }: { scope: HTMLElement; key: string }) => {
+    const style = itemOf({ scope, key })?.style;
     return { left: style?.left, top: style?.top };
   };
-  const tst = positionOf(figureOf(plain, 1), "tst");
-  const doc = positionOf(figureOf(plain, 2), "doc");
+  const tst = positionOf({
+    scope: figureOf({ root: plain, order: 1 }),
+    key: "tst",
+  });
+  const doc = positionOf({
+    scope: figureOf({ root: plain, order: 2 }),
+    key: "doc",
+  });
   removeRoots();
   states.clear();
   // 実行
@@ -206,20 +235,24 @@ test("test_attach_map_axis_grid_when_layout", async () => {
   ]);
   // 検証
   expect(
-    figureOf(root, 1)
+    figureOf({ root, order: 1 })
       .querySelector('[data-map-section-toggle="公開"]')
       ?.getAttribute("aria-expanded"),
   ).toBe("false");
   expect(
-    figureOf(root, 2)
+    figureOf({ root, order: 2 })
       .querySelector('[data-map-section-toggle="core"]')
       ?.getAttribute("aria-expanded"),
   ).toBe("false");
-  const mdmark = itemOf(figureOf(root, 2), "mdmark");
+  const mdmark = itemOf({ scope: figureOf({ root, order: 2 }), key: "mdmark" });
   expect(mdmark?.style.cssText).toContain("green");
-  expect(positionOf(figureOf(root, 1), "tst")).toEqual(tst);
+  expect(
+    positionOf({ scope: figureOf({ root, order: 1 }), key: "tst" }),
+  ).toEqual(tst);
   // 閉じた core の行は低くなるため、doc は列の位置（x 座標）だけを比べる
-  expect(positionOf(figureOf(root, 2), "doc").left).toBe(doc.left);
+  expect(
+    positionOf({ scope: figureOf({ root, order: 2 }), key: "doc" }).left,
+  ).toBe(doc.left);
 });
 
 // 再生（正常系）
@@ -230,9 +263,9 @@ test("test_attach_map_axis_grid_when_played", async () => {
     { mermaid: GANTT, data: GANTT_DATA },
   ]);
   // 実行
-  pressSegment(figureOf(root, 1), 6);
+  pressSegment({ figure: figureOf({ root, order: 1 }), ordinal: 6 });
   // 検証
-  const git = figureOf(root, 1);
+  const git = figureOf({ root, order: 1 });
   expect(
     git.closest(".mdmark-map")?.querySelector(".map-band-title")?.textContent,
   ).toBe("develop · c6");
@@ -240,11 +273,11 @@ test("test_attach_map_axis_grid_when_played", async () => {
     expect(item.classList.contains("map-dim")).toBe(item.dataset.node !== "c6");
   }
   // 実行・検証: 閉じた「公開」の中のタスクは「公開」を強調する
-  figureOf(root, 2)
+  figureOf({ root, order: 2 })
     .querySelector<HTMLButtonElement>('[data-map-section-toggle="公開"]')
     ?.click();
-  pressSegment(figureOf(root, 2), 7);
-  const gantt = figureOf(root, 2);
+  pressSegment({ figure: figureOf({ root, order: 2 }), ordinal: 7 });
+  const gantt = figureOf({ root, order: 2 });
   for (const item of gantt.querySelectorAll<HTMLElement>(".map-axis-item")) {
     expect(item.classList.contains("map-dim")).toBe(
       item.dataset.node !== "公開",

@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { pairSideBySide } from "./blocks.ts";
 import { computeDiff, type DiffBlock } from "./compute.ts";
@@ -66,28 +67,30 @@ let serial = 0;
 export const DIFF_HIDDEN_ATTRIBUTE = "data-mdmark-diff-hidden";
 
 /** HTML 文字列から要素を作る */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 単語の区切り。`Intl.Segmenter` を持たないブラウザでは `undefined` */
-export function createSegmenter(): Intl.Segmenter | undefined {
+export const createSegmenter = (): Intl.Segmenter | undefined => {
   if (typeof Intl.Segmenter !== "undefined") {
     return new Intl.Segmenter("ja", { granularity: "word" });
   }
   return undefined;
-}
+};
 
 /** 要素の中の `id` に頭を付け、その `id` を指す属性も書き換えて、前と後のプレビューと本文の間で `id` を重ならせない。表に無い `id`（範囲の外を指すもの）は変えない */
-export function scopeIds(options: {
+export const scopeIds = ({
+  root,
+  prefix,
+}: {
   /** プレビューの側の中身 */
   root: HTMLElement;
   /** 付ける頭 */
   prefix: string;
-}): void {
-  const { root, prefix } = options;
+}): void => {
   const scoped = new Map<string, string>();
   for (const element of root.querySelectorAll("[id]")) {
     scoped.set(element.id, `${prefix}${element.id}`);
@@ -98,20 +101,24 @@ export function scopeIds(options: {
   }
   for (const element of [root, ...root.querySelectorAll("*")]) {
     for (const { name, value } of [...element.attributes]) {
-      const next = scopedValue(name, value, scoped);
+      const next = scopedValue({ name, value, scoped });
       if (next !== undefined) {
         element.setAttribute(name, next);
       }
     }
   }
-}
+};
 
 /** `id` を指す属性の値を、頭を付けた `id` を指す値にする。`id` を指さない属性は `undefined` */
-function scopedValue(
-  name: string,
-  value: string,
-  scoped: Map<string, string>,
-): string | undefined {
+const scopedValue = ({
+  name,
+  value,
+  scoped,
+}: {
+  name: string;
+  value: string;
+  scoped: Map<string, string>;
+}): string | undefined => {
   if (ID_LIST_ATTRIBUTES.includes(name)) {
     return value
       .split(/\s+/)
@@ -122,18 +129,23 @@ function scopedValue(
     return `#${scoped.get(value.slice(1)) ?? value.slice(1)}`;
   }
   if (value.includes("url(#")) {
-    return value.replace(URL_REFERENCE, (match, id: string) =>
-      scoped.has(id) ? `url(#${scoped.get(id)})` : match,
+    return value.replace(
+      URL_REFERENCE,
+      (...[match, id]: [match: string, id: string]) =>
+        scoped.has(id) ? `url(#${scoped.get(id)})` : match,
     );
   }
   return undefined;
-}
+};
 
 /** 埋め込んだ HTML の範囲の塊の前と後を、今の描画で描く。描いた中身に置き換えたブロックと、範囲ごとの操作を付ける関数を返却する */
-function renderBlocks(
-  blocks: DiffBlock[],
-  renderHtml: DiffHtmlRenderer,
-): { blocks: DiffBlock[]; ranges: RangeAttaches[] } {
+const renderBlocks = ({
+  blocks,
+  renderHtml,
+}: {
+  blocks: DiffBlock[];
+  renderHtml: DiffHtmlRenderer;
+}): { blocks: DiffBlock[]; ranges: RangeAttaches[] } => {
   const ranges: RangeAttaches[] = [];
   const render = (html: string | null) =>
     html === null ? null : renderHtml(html);
@@ -154,10 +166,20 @@ function renderBlocks(
     };
   });
   return { blocks: rendered, ranges };
-}
+};
 
 /** 描いた文書に「変更表示」と差分の場所を配置し、開く・もう一度選ぶ・閉じるを受け取って取り出し元を呼び、差分を描く。差分を閉じ、待ちと受け取りとミニマップを片付け、配置した要素を取り除く関数を返却する */
-export function attachDiff(options: {
+export const attachDiff = ({
+  root,
+  source,
+  docId,
+  renderHtml,
+  hideWith = [],
+  controls = true,
+  renderMarkdown,
+  open: openOption,
+  layout: layoutOption,
+}: {
   /** 描いた本文（右側の目次を配置したときは本文の列） */
   root: HTMLElement;
   /** 利用側の取り出し元 */
@@ -176,19 +198,60 @@ export function attachDiff(options: {
   layout?: "lines" | "side-by-side";
   /** 前と後の本文を文書と同じ描き方で描いた HTML を返却する関数 */
   renderMarkdown?: (markdown: string) => string;
-}): () => void {
-  const {
-    root,
-    source,
-    docId,
-    renderHtml,
-    hideWith = [],
-    controls = true,
-    renderMarkdown,
-  } = options;
-  const openAtStart = options.open === true || !controls;
+}): (() => void) => {
+  /** 前と後を文書と同じ描き方で描いて向かい合う行にし、左右に並べる差分を描く（ミニマップと数の文は付けない） */
+  const renderSideBySide = (target: {
+    texts: [string, string];
+    pair: [DiffRevision, DiffRevision];
+    result: HTMLElement;
+    render: (markdown: string) => string;
+  }): void => {
+    const { texts, pair, result, render } = target;
+    const sideOf = (markdown: string) => {
+      const template = document.createElement("template");
+      template.innerHTML = render(markdown);
+      return { root: template.content, markdown };
+    };
+    const rows = pairSideBySide({
+      before: sideOf(texts[0]),
+      after: sideOf(texts[1]),
+      segmenter: createSegmenter(),
+    });
+    if (rows.every((row) => row.kind === "same")) {
+      result.innerHTML = renderDiffMessage({ kind: "same" });
+      return;
+    }
+    result.innerHTML = renderDiffSideBySide({
+      before: { label: describeRevision(pair[0]) },
+      after: { label: describeRevision(pair[1]) },
+      rows,
+      idPrefix: panelId,
+    });
+    // 隠した本文と、広い幅の前の列・後の列と、狭い幅の並びの `id` を重ならせない（列ごとに付け、列の中で別のセルを指す参照もそろえる）
+    result
+      .querySelectorAll<HTMLElement>(".mdmark-diff-pair-col")
+      .forEach((...[column, side]) => {
+        scopeIds({
+          root: column,
+          prefix: `${panelId}-${side === 0 ? "before" : "after"}-`,
+        });
+      });
+    const stacked = result.querySelector<HTMLElement>(
+      ".mdmark-diff-pair-stacked",
+    );
+    if (stacked !== null) {
+      scopeIds({ root: stacked, prefix: `${panelId}-stacked-` });
+    }
+    const { attach } = renderHtml("");
+    for (const layout of result.querySelectorAll<HTMLElement>(
+      ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
+    )) {
+      detachPreviews.push(attach(layout));
+    }
+  };
+  const openAtStart = openOption === true || !controls;
   const sideBySide =
-    options.layout === "side-by-side" && renderMarkdown !== undefined;
+    layoutOption === "side-by-side" && renderMarkdown !== undefined;
   serial += 1;
   const panelId = `${ID_PREFIX}${serial}`;
   const bar = parseElement(renderDiffToggle({ controls: panelId }));
@@ -244,16 +307,19 @@ export function attachDiff(options: {
   };
 
   /** 配置した前と後のプレビューの中身ごとに、`id` に側ごとの頭を付けてから操作を付ける */
-  const attachPreviews = (
-    result: HTMLElement,
-    ranges: RangeAttaches[],
-  ): void => {
+  const attachPreviews = ({
+    result,
+    ranges,
+  }: {
+    result: HTMLElement;
+    ranges: RangeAttaches[];
+  }): void => {
     result
       .querySelectorAll<HTMLElement>(".mdmark-diff-html")
-      .forEach((range, position) => {
+      .forEach((...[range, position]) => {
         const attaches = ranges[position];
         const sides = range.querySelectorAll<HTMLElement>(".mdmark-diff-side");
-        (["before", "after"] as const).forEach((name, side) => {
+        (["before", "after"] as const).forEach((...[name, side]) => {
           const attach = attaches?.[name];
           const root = sides[side]?.querySelector<HTMLElement>(".mdmark-html");
           if (!attach || !root) {
@@ -271,11 +337,12 @@ export function attachDiff(options: {
     selectGeneration += 1;
     const mine = selectGeneration;
     const current = openGeneration;
-    const pair = view
-      .selected()
-      .map((id) => revisions.find((revision) => revision.id === id)) as [
-      DiffRevision,
-      DiffRevision,
+    const [beforeId, afterId] = view.selected();
+    const revisionOf = (id: string): DiffRevision =>
+      defined(revisions.find((revision) => revision.id === id));
+    const pair: [DiffRevision, DiffRevision] = [
+      revisionOf(beforeId),
+      revisionOf(afterId),
     ];
     // 本文の待ちが長いときは、前の差分に替えて読み込み中を出す
     clearTimers();
@@ -299,8 +366,8 @@ export function attachDiff(options: {
     clearMinimap();
     const failed: DiffRevision[] = [];
     const texts: string[] = [];
-    settled.forEach((item, position) => {
-      const revision = pair[position] as DiffRevision;
+    settled.forEach((...[item, position]) => {
+      const revision: DiffRevision = pair[position];
       if (item.status === "rejected" || typeof item.value !== "string") {
         failed.push(revision);
         console.error(
@@ -323,7 +390,7 @@ export function attachDiff(options: {
     }
     if (sideBySide) {
       renderSideBySide({
-        texts: texts as [string, string],
+        texts: [defined(texts[0]), defined(texts[1])],
         pair,
         result,
         render: renderMarkdown,
@@ -331,15 +398,15 @@ export function attachDiff(options: {
       return;
     }
     const diff = computeDiff({
-      before: texts[0] as string,
-      after: texts[1] as string,
+      before: texts[0] satisfies string,
+      after: texts[1] satisfies string,
       segmenter: createSegmenter(),
     });
     if (diff.counts.del === 0 && diff.counts.add === 0) {
       result.innerHTML = renderDiffMessage({ kind: "same" });
       return;
     }
-    const prepared = renderBlocks(diff.blocks, renderHtml);
+    const prepared = renderBlocks({ blocks: diff.blocks, renderHtml });
     result.innerHTML = renderDiffLines({
       blocks: prepared.blocks,
       sides: "side",
@@ -348,7 +415,7 @@ export function attachDiff(options: {
         after: describeRevision(pair[1]),
       },
     });
-    attachPreviews(result, prepared.ranges);
+    attachPreviews({ result, ranges: prepared.ranges });
     summary.textContent = `削除した行 ${diff.counts.del}・追加した行 ${diff.counts.add}`;
     const lines = result.querySelector<HTMLElement>(".mdmark-diff-lines");
     if (lines !== null) {
@@ -356,63 +423,10 @@ export function attachDiff(options: {
     }
   };
 
-  /** 前と後を文書と同じ描き方で描いて向かい合う行にし、左右に並べる差分を描く（ミニマップと数の文は付けない） */
-  const renderSideBySide = (target: {
-    texts: [string, string];
-    pair: [DiffRevision, DiffRevision];
-    result: HTMLElement;
-    render: (markdown: string) => string;
-  }): void => {
-    const { texts, pair, result, render } = target;
-    const sides = texts.map((markdown) => {
-      const template = document.createElement("template");
-      template.innerHTML = render(markdown);
-      return { root: template.content, markdown };
-    }) as [
-      { root: DocumentFragment; markdown: string },
-      { root: DocumentFragment; markdown: string },
-    ];
-    const rows = pairSideBySide({
-      before: sides[0],
-      after: sides[1],
-      segmenter: createSegmenter(),
-    });
-    if (rows.every((row) => row.kind === "same")) {
-      result.innerHTML = renderDiffMessage({ kind: "same" });
-      return;
-    }
-    result.innerHTML = renderDiffSideBySide({
-      before: { label: describeRevision(pair[0]) },
-      after: { label: describeRevision(pair[1]) },
-      rows,
-      idPrefix: panelId,
-    });
-    // 隠した本文と、広い幅の前の列・後の列と、狭い幅の並びの `id` を重ならせない（列ごとに付け、列の中で別のセルを指す参照もそろえる）
-    result
-      .querySelectorAll<HTMLElement>(".mdmark-diff-pair-col")
-      .forEach((column, side) => {
-        scopeIds({
-          root: column,
-          prefix: `${panelId}-${side === 0 ? "before" : "after"}-`,
-        });
-      });
-    const stacked = result.querySelector<HTMLElement>(
-      ".mdmark-diff-pair-stacked",
-    );
-    if (stacked !== null) {
-      scopeIds({ root: stacked, prefix: `${panelId}-stacked-` });
-    }
-    const { attach } = renderHtml("");
-    for (const layout of result.querySelectorAll<HTMLElement>(
-      ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
-    )) {
-      detachPreviews.push(attach(layout));
-    }
-  };
-
   /** リビジョンの選択を配置し、選び直すと差分を描き直す。差分を描く場所を返却する */
   const placePicker = (revisions: DiffRevision[]): DiffView => {
-    const [newest, previous] = revisions as [DiffRevision, DiffRevision];
+    const newest = defined(revisions[0]);
+    const previous = defined(revisions[1]);
     panel.innerHTML = `${renderRevisionPicker({
       revisions,
       before: previous.id,
@@ -458,7 +472,8 @@ export function attachDiff(options: {
 
   /** ボタンと選択を配置しないときの、一番新しいリビジョンとその 1 つ前の差分を描く場所を返却する */
   const placeLatest = (revisions: DiffRevision[]): DiffView => {
-    const [newest, previous] = revisions as [DiffRevision, DiffRevision];
+    const newest = defined(revisions[0]);
+    const previous = defined(revisions[1]);
     panel.innerHTML =
       '<div class="mdmark-diff-summary" role="status"></div><div class="mdmark-diff-result"></div>';
     const summary = panel.querySelector<HTMLElement>(".mdmark-diff-summary");
@@ -577,4 +592,4 @@ export function attachDiff(options: {
     bar.remove();
     panel.remove();
   };
-}
+};

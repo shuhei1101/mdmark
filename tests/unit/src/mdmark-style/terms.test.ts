@@ -9,7 +9,7 @@ const loadTerms = () => import("../../../../src/mdmark-style/terms.ts");
 const loadFixtureGlossary = async () => {
   const { loadGlossary } = await loadTerms();
   const $ = createFakeEngine({ files: GLOSSARY_FILES });
-  return loadGlossary($, { configPath: GLOSSARY_CONFIG });
+  return loadGlossary({ $, options: { configPath: GLOSSARY_CONFIG } });
 };
 
 // 索引・文書・エイリアスを集める（正常系）
@@ -29,10 +29,10 @@ test("test_load_glossary_when_missing", async () => {
   const $ = createFakeEngine({ files: {} });
   // 実行・検証
   await expect(
-    loadGlossary($, { configPath: GLOSSARY_CONFIG }),
+    loadGlossary({ $, options: { configPath: GLOSSARY_CONFIG } }),
   ).rejects.toThrow(GlossaryError);
   await expect(
-    loadGlossary($, { configPath: GLOSSARY_CONFIG }),
+    loadGlossary({ $, options: { configPath: GLOSSARY_CONFIG } }),
   ).rejects.toThrow(GLOSSARY_CONFIG);
 });
 
@@ -98,7 +98,10 @@ test("test_load_glossary_skips_alias_row", async () => {
   };
   const $ = createFakeEngine({ files });
   // 実行
-  const glossary = await loadGlossary($, { configPath: GLOSSARY_CONFIG });
+  const glossary = await loadGlossary({
+    $,
+    options: { configPath: GLOSSARY_CONFIG },
+  });
   const marks = matchTerms({ glossary, text: "アカウントと配信元" });
   // 検証
   expect(glossary.aliases.map((alias) => alias.name)).toEqual(["アカウント"]);

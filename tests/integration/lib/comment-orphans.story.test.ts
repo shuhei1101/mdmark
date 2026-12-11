@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 見つからないコメントを、選んだ文字と本文の組で並べ、HTML に見える本文は文字のまま出す（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-commentorphans--default");
+  const page = await holder.openStory({ id: "parts-commentorphans--default" });
   // 検証
   const section = page.locator("section.mdmark-comment-orphans");
   await expect(section.getAttribute("aria-labelledby")).resolves.toBe(
@@ -40,7 +40,7 @@ test("test_default", async () => {
 // コメントが空のときは、何も出さない（Empty）
 test("test_empty", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-commentorphans--empty");
+  const page = await holder.openStory({ id: "parts-commentorphans--empty" });
   // 検証
   await expect(page.locator(".mdmark-comment-orphans").count()).resolves.toBe(
     0,

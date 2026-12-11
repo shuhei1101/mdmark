@@ -3,28 +3,28 @@ import { DRAG_THRESHOLD } from "../shared/zoom.interact.ts";
 import { attachTableRows } from "../table/mdmark-table.interact.ts";
 import { attachTables } from "../table/table.interact.ts";
 import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
-import type { MdmarkViewOptions, ViewSpec } from "./spec.ts";
+import { isViewSpec, type MdmarkViewOptions, type ViewSpec } from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
 
 /** ビューの部品のモジュール（`dist/view.js`）が export する関数 */
 export type ViewPartModule = {
   /** `mountView` とビューのカスタム要素が呼ぶ */
-  drawView: (
-    el: HTMLElement,
-    opts: MdmarkViewOptions,
-    hooks?: ViewHooks,
-  ) => () => void;
+  drawView: (args: {
+    el: HTMLElement;
+    opts: MdmarkViewOptions;
+    hooks?: ViewHooks;
+  }) => () => void;
   /** `mount` が描いた `div.mdmark-view` ごとに呼ぶ */
   attachView: (view: HTMLElement) => () => void;
   /** ビューのカスタム要素が、描き直さずに選択中の項目を移すときに呼ぶ */
-  selectViewItem: (el: HTMLElement, key: string | undefined) => void;
+  selectViewItem: (args: { el: HTMLElement; key: string | undefined }) => void;
   /** ビューのカスタム要素が、描き直さずにボードを縦に並べるかを切り替えるときに呼ぶ */
-  setViewStacked: (el: HTMLElement, stacked: boolean) => void;
+  setViewStacked: (args: { el: HTMLElement; stacked: boolean }) => void;
 };
 
 /** ビューのカスタム要素だけが `drawView` に指定する、項目を押せるようにする指定 */
 export type ViewHooks = {
-  /** 項目ごとのキー（`opts.items` と同じ並び） */
+  /** 項目ごとのキー（`items` と同じ並び） */
   keys?: string[] | undefined;
   /** ボードの項目か表形式の行を押したときに、その項目のキーで呼ぶ */
   onItemClick?: ((key: string) => void) | undefined;
@@ -56,13 +56,15 @@ let viewCounter = 0;
 const noop = (): void => {};
 
 /** 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する。受け取りを解除する関数を返却する */
-function attachSwitch(options: {
+const attachSwitch = ({
+  view,
+  mode: modeOption,
+}: {
   /** ビューの要素 */
   view: HTMLElement;
   /** 最初のビュー */
   mode: "board" | "table";
-}): () => void {
-  const { view } = options;
+}): (() => void) => {
   const board = view.querySelector<HTMLElement>(".mdmark-view-board");
   const table = view.querySelector<HTMLElement>(".mdmark-view-table");
   const bar = view.querySelector<HTMLElement>(".mdmark-view-switch");
@@ -88,26 +90,30 @@ function attachSwitch(options: {
       show(button.dataset.mode);
     }
   };
-  show(options.mode);
+  show(modeOption);
   bar?.addEventListener("click", onClick);
   return () => bar?.removeEventListener("click", onClick);
-}
+};
 
 /** ボードの押せる項目を、列ごとの並びで返却する */
-function boardColumns(view: HTMLElement): HTMLElement[][] {
+const boardColumns = (view: HTMLElement): HTMLElement[][] => {
   return [...view.querySelectorAll<HTMLElement>(".mdmark-view-cards")].map(
     (list) => [
       ...list.querySelectorAll<HTMLElement>(".mdmark-view-card[data-key]"),
     ],
   );
-}
+};
 
 /** ↑・↓・←・→ で移る先のボードの項目。移れなければ `undefined` */
-function nextCard(
-  columns: HTMLElement[][],
-  card: HTMLElement,
-  key: string,
-): HTMLElement | undefined {
+const nextCard = ({
+  columns,
+  card,
+  key,
+}: {
+  columns: HTMLElement[][];
+  card: HTMLElement;
+  key: string;
+}): HTMLElement | undefined => {
   const column = columns.findIndex((cards) => cards.includes(card));
   const row = columns[column]?.indexOf(card) ?? -1;
   if (key === "ArrowUp" || key === "ArrowDown") {
@@ -115,14 +121,18 @@ function nextCard(
   }
   const target = columns[column + (key === "ArrowLeft" ? -1 : 1)];
   return target?.[Math.min(row, target.length - 1)];
-}
+};
 
 /** ボードの押せる項目に押下・Enter と矢印キーの移動を付け、受け取りを解除する関数を返却する */
-function attachBoardItems(
-  view: HTMLElement,
-  onItemClick: (key: string) => void,
-  wasDragged: () => boolean,
-): () => void {
+const attachBoardItems = ({
+  view,
+  onItemClick,
+  wasDragged,
+}: {
+  view: HTMLElement;
+  onItemClick: (key: string) => void;
+  wasDragged: () => boolean;
+}): (() => void) => {
   const board = view.querySelector<HTMLElement>(".mdmark-view-board");
   if (!board) {
     return noop;
@@ -151,7 +161,11 @@ function attachBoardItems(
       onItemClick(card.dataset.key ?? "");
       return;
     }
-    const next = nextCard(boardColumns(view), card, event.key);
+    const next = nextCard({
+      columns: boardColumns(view),
+      card,
+      key: event.key,
+    });
     if (next) {
       event.preventDefault();
       card.tabIndex = -1;
@@ -165,34 +179,44 @@ function attachBoardItems(
     board.removeEventListener("click", onClick);
     board.removeEventListener("keydown", onKeydown);
   };
-}
+};
 
 /** 表形式の押せる行に、表のカスタム要素と同じ押下とキー操作を付ける（セルの編集・行の追加は無い） */
-function attachTableItems(
-  view: HTMLElement,
-  onItemClick: (key: string) => void,
-): () => void {
+const attachTableItems = ({
+  view,
+  onItemClick,
+}: {
+  view: HTMLElement;
+  onItemClick: (key: string) => void;
+}): (() => void) => {
   const wrapper = view.querySelector<HTMLElement>(
     ".mdmark-view-table .mdmark-table",
   );
   if (!wrapper) {
     return noop;
   }
-  return attachTableRows(wrapper, {
-    onRowClick: onItemClick,
-    onCellEdit: () => false,
-    onRowAdd: noop,
-    renderCell: noop,
-    valueOf: () => null,
+  return attachTableRows({
+    wrapper,
+    handlers: {
+      onRowClick: onItemClick,
+      onCellEdit: () => false,
+      onRowAdd: noop,
+      renderCell: noop,
+      valueOf: () => null,
+    },
   });
-}
+};
 
 /** ビューの HTML を入れた class `mdmark` の要素。操作が自分で追加する絞り込みのドロワーと一致なしの行は取り除く */
-function viewRoot(
-  opts: MdmarkViewOptions,
-  hooks: ViewHooks,
-  mode: "board" | "table",
-): HTMLElement {
+const viewRoot = ({
+  opts,
+  hooks,
+  mode,
+}: {
+  opts: MdmarkViewOptions;
+  hooks: ViewHooks;
+  mode: "board" | "table";
+}): HTMLElement => {
   const { columns, group, filter = {}, icons } = opts;
   viewCounter += 1;
   const root = document.createElement("div");
@@ -228,31 +252,37 @@ function viewRoot(
     part.remove();
   }
   return root;
-}
+};
 
 /** `hooks.keys` と `onItemClick` があれば、ボードの項目と表形式の行に押下を付け、解除の関数を返却する */
-function attachItems(
-  view: HTMLElement,
-  hooks: ViewHooks,
-  wasDragged: () => boolean,
-): Array<() => void> {
+const attachItems = ({
+  view,
+  hooks,
+  wasDragged,
+}: {
+  view: HTMLElement;
+  hooks: ViewHooks;
+  wasDragged: () => boolean;
+}): Array<() => void> => {
   const { onItemClick } = hooks;
   return hooks.keys && onItemClick
     ? [
-        attachBoardItems(view, onItemClick, wasDragged),
-        attachTableItems(view, onItemClick),
+        attachBoardItems({ view, onItemClick, wasDragged }),
+        attachTableItems({ view, onItemClick }),
       ]
     : [];
-}
+};
 
 /** ドラッグを始めない要素（カードと押せる要素） */
 const DRAG_IGNORE = "li, button, input, a, select, textarea";
 
 /** `data-drag-scroll` のボードの列の背景と列の見出しで押したポインターを動かすと、動かした分だけボードを横にスクロールする */
-export function attachBoardDragScroll(board: HTMLElement): {
+export const attachBoardDragScroll = (
+  board: HTMLElement,
+): {
   detach: () => void;
   wasDragged: () => boolean;
-} {
+} => {
   let start:
     | { x: number; y: number; scrollLeft: number; id: number }
     | undefined;
@@ -325,43 +355,59 @@ export function attachBoardDragScroll(board: HTMLElement): {
     },
     wasDragged: () => dragged,
   };
-}
+};
 
 /** `el` の中のボードの `is-stacked` を `stacked` に合わせる（描き直さない） */
-export function setViewStacked(el: HTMLElement, stacked: boolean): void {
+export const setViewStacked = ({
+  el,
+  stacked,
+}: {
+  el: HTMLElement;
+  stacked: boolean;
+}): void => {
   el.querySelector(".mdmark-view-board")?.classList.toggle(
     "is-stacked",
     stacked,
   );
-}
+};
 
 /** ボードの背景のドラッグと、項目の押下を付け、外す関数を返却する */
-function attachBoard(view: HTMLElement, hooks: ViewHooks): () => void {
+const attachBoard = ({
+  view,
+  hooks,
+}: {
+  view: HTMLElement;
+  hooks: ViewHooks;
+}): (() => void) => {
   const board = view.querySelector<HTMLElement>(".mdmark-view-board");
   const drag =
     hooks.dragScroll && board ? attachBoardDragScroll(board) : undefined;
-  const detachItems = attachItems(
+  const detachItems = attachItems({
     view,
     hooks,
-    () => drag?.wasDragged() ?? false,
-  );
+    wasDragged: () => drag?.wasDragged() ?? false,
+  });
   return () => {
     for (const detach of detachItems) {
       detach();
     }
     drag?.detach();
   };
-}
+};
 
 /** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
-export function drawView(
-  el: HTMLElement,
-  opts: MdmarkViewOptions,
-  hooks: ViewHooks = {},
-): () => void {
+export const drawView = ({
+  el,
+  opts,
+  hooks = {},
+}: {
+  el: HTMLElement;
+  opts: MdmarkViewOptions;
+  hooks?: ViewHooks;
+}): (() => void) => {
   const { columns, group } = opts;
   const mode = opts.default ?? (group === undefined ? "table" : "board");
-  const root = viewRoot(opts, hooks, mode);
+  const root = viewRoot({ opts, hooks, mode });
   el.replaceChildren(root);
   const view = root.querySelector<HTMLElement>(".mdmark-view");
   if (view && hooks.renderCard && hooks.keys) {
@@ -374,24 +420,27 @@ export function drawView(
       renderCard: hooks.renderCard,
     });
   }
-  const detachTables = attachTables(root);
+  const detachTables = attachTables({ root });
   const detachSwitch = view ? attachSwitch({ view, mode }) : noop;
-  const detachBoard = view ? attachBoard(view, hooks) : noop;
+  const detachBoard = view ? attachBoard({ view, hooks }) : noop;
   return () => {
     detachBoard();
     detachSwitch();
     detachTables();
     el.replaceChildren();
   };
-}
+};
 
 /** カードの既定の中身（`cardSlots` を省いたボードが描くタイトルと値の並び）の HTML */
-function defaultCardContent(options: {
+const defaultCardContent = ({
+  columns,
+  values,
+  group,
+}: {
   columns: string[];
   values: string[];
   group: string | undefined;
-}): string {
-  const { columns, values, group } = options;
+}): string => {
   const html = renderViewBoard({
     columns,
     items: [values],
@@ -401,18 +450,24 @@ function defaultCardContent(options: {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.querySelector(".mdmark-view-card")?.innerHTML ?? "";
-}
+};
 
 /** ボードの差し込む場所ごとに `renderCard` を呼び、返却した `Node` か文字を入れる。失敗したカードは既定の中身を入れる */
-export function fillCardSlots(options: {
+export const fillCardSlots = ({
+  view,
+  columns,
+  items,
+  keys,
+  group,
+  renderCard,
+}: {
   view: HTMLElement;
   columns: string[];
   items: Array<Record<string, string>>;
   keys: string[];
   group: string | undefined;
   renderCard: MdmarkViewRenderCard;
-}): void {
-  const { view, columns, items, keys, group, renderCard } = options;
+}): void => {
   for (const slot of view.querySelectorAll<HTMLElement>(
     ".mdmark-view-card-body",
   )) {
@@ -440,10 +495,16 @@ export function fillCardSlots(options: {
       fallback(error);
     }
   }
-}
+};
 
 /** 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
-export function selectViewItem(el: HTMLElement, key: string | undefined): void {
+export const selectViewItem = ({
+  el,
+  key,
+}: {
+  el: HTMLElement;
+  key: string | undefined;
+}): void => {
   const targets: [string, string][] = [
     [".mdmark-view-card[data-key]", "aria-current"],
     [".mdmark-view-table tr[data-key]", "aria-selected"],
@@ -457,19 +518,20 @@ export function selectViewItem(el: HTMLElement, key: string | undefined): void {
       }
     }
   }
-}
+};
 
 /** `data-view` を `ViewSpec` として読み込む。読み込めなければ `undefined` */
-function readSpec(view: HTMLElement): ViewSpec | undefined {
+const readSpec = (view: HTMLElement): ViewSpec | undefined => {
   try {
-    return JSON.parse(view.dataset.view ?? "") as ViewSpec;
+    const spec: unknown = JSON.parse(view.dataset.view ?? "");
+    return isViewSpec(spec) ? spec : undefined;
   } catch {
     return undefined;
   }
-}
+};
 
 /** 本文の行のセルの文字を並べる（行の詳細と一致なしの行は除く） */
-function readRows(table: HTMLTableElement): string[][] {
+const readRows = (table: HTMLTableElement): string[][] => {
   return [...(table.tBodies[0]?.rows ?? [])]
     .filter(
       (row) =>
@@ -477,30 +539,32 @@ function readRows(table: HTMLTableElement): string[][] {
         !row.classList.contains("mdmark-row-detail"),
     )
     .map((row) => [...row.cells].map((cell) => visibleText(cell)));
-}
+};
 
 /** 見出しの行のセルの文字を並べる */
-function readColumns(table: HTMLTableElement): string[] {
+const readColumns = (table: HTMLTableElement): string[] => {
   return [...(table.tHead?.rows[0]?.cells ?? [])].map((cell) =>
     visibleText(cell),
   );
-}
+};
 
 /** 表（表の部品で包んでいればその枠）を `div.mdmark-view-table` で包み、包んだ要素と包みを返却する */
-function wrapTable(table: HTMLTableElement): {
+const wrapTable = (
+  table: HTMLTableElement,
+): {
   target: HTMLElement;
   holder: HTMLElement;
-} {
+} => {
   const target = table.closest<HTMLElement>(".mdmark-table") ?? table;
   const holder = document.createElement("div");
   holder.className = "mdmark-view-table";
   target.before(holder);
   holder.append(target);
   return { target, holder };
-}
+};
 
 /** `render` が描いた `div.mdmark-view` の `data-view` と中の表から、切り替えとボードを配置して付ける。追加した要素を取り除き、表を元に戻す関数を返却する */
-export function attachView(view: HTMLElement): () => void {
+export const attachView = (view: HTMLElement): (() => void) => {
   const spec = readSpec(view);
   const table = view.querySelector("table");
   if (!spec || !table || (spec.group === null && spec.boardDisabled === "")) {
@@ -530,4 +594,4 @@ export function attachView(view: HTMLElement): () => void {
     holder.before(target);
     holder.remove();
   };
-}
+};

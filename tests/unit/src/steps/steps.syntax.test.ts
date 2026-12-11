@@ -21,9 +21,9 @@ test("test_build_steps", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /<ol\b[^>]*>/g)).toEqual([
+  expect(matches({ text: html, pattern: /<ol\b[^>]*>/g })).toEqual([
     '<ol class="mdmark-steps">',
     "<ol>",
   ]);
@@ -34,7 +34,7 @@ test("test_build_steps_when_no_list", () => {
   // 準備
   const markdown = "<!-- steps -->\n\n- 一つ目\n- 二つ目\n\n<!-- /steps -->\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("mdmark-syntax-warning");
   expect(html).toContain("<ul>");
@@ -63,7 +63,7 @@ test("test_build_steps_when_collapsed", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="mdmark-collapsible"><summary>手順（2 ステップ）</summary><ol class="mdmark-steps">',
@@ -94,14 +94,18 @@ test("test_build_steps_when_unreadable_options", () => {
     "",
   ].join("\n");
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   expect(html).toContain("collapse");
   expect(
     warnings.filter((warning) => warning.kind === "unknown_mark_arg"),
   ).toHaveLength(1);
-  expect(matches(html, /<ol class="mdmark-steps">/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /<ol class="mdmark-steps">/g }),
+  ).toHaveLength(2);
   expect(html).not.toContain("<details");
   expect(html.indexOf("mdmark-syntax-warning")).toBeGreaterThan(
     html.indexOf('<ol class="mdmark-steps">'),
@@ -117,7 +121,10 @@ test("test_read_steps_options", async () => {
   const { readStepsOptions } = await loadSteps();
   // 実行
   const options = readStepsOptions(
-    jsonMark("steps", { collapse: { open: true, title: "準備" } }),
+    jsonMark({
+      name: "steps",
+      options: { collapse: { open: true, title: "準備" } },
+    }),
   );
   // 検証
   expect(options).toEqual({ collapse: "open", title: "準備" });
@@ -128,7 +135,7 @@ test("test_read_steps_options_when_none", async () => {
   // 準備
   const { readStepsOptions } = await loadSteps();
   // 実行
-  const options = readStepsOptions(jsonMark("steps"));
+  const options = readStepsOptions(jsonMark({ name: "steps" }));
   // 検証
   expect(options.collapse).toBe("none");
   expect(options.title).toBeUndefined();

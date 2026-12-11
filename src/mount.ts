@@ -53,6 +53,7 @@ import {
   writeDocumentState,
 } from "./shared/document-state.logic.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
+import { defined } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import type { PartStates } from "./shared/part-states.interact.ts";
 
@@ -116,14 +117,12 @@ export type MdmarkColumnsChange = {
 
 /** `mount` の戻り値 */
 export type MountHandle = {
-  /** 本文だけを再描画する。設定は `mount` に指定したものを使用する。`options.baseMarkdown` を指定すると比較元を差し替え、`null` で削除する。`options.includes` を指定すると取り込む文書の表を差し替える。`destroy` の後は何もしない */
-  update: (
-    markdown: string,
-    options?: {
-      baseMarkdown?: string | null;
-      includes?: Record<string, string>;
-    },
-  ) => void;
+  /** 本文だけを再描画する。設定は `mount` に指定したものを使用する。`baseMarkdown` を指定すると比較元を差し替え、`null` で削除する。`includes` を指定すると取り込む文書の表を差し替える。`destroy` の後は何もしない */
+  update: (options: {
+    markdown: string;
+    baseMarkdown?: string | null;
+    includes?: Record<string, string>;
+  }) => void;
   /** 要素の中を空にして class `mdmark` とテーマの属性を削除し、印刷の受け取りを解除する。2 回目以降は何もしない */
   destroy: () => void;
   /** 本文を再描画せずにコメントを再読み込みし、マーカーをもう一度付けてから解決する。コメントを付けていないときと `destroy` の後は解決する */
@@ -154,11 +153,13 @@ const mounted = new WeakMap<HTMLElement, MountHandle>();
 let mountCount = 0;
 
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */
-function createDiffHtmlRenderer(options: {
+const createDiffHtmlRenderer = ({
+  config,
+  opts,
+}: {
   config: ResolvedConfig;
   opts: MountOptions;
-}): DiffHtmlRenderer {
-  const { config, opts } = options;
+}): DiffHtmlRenderer => {
   return (html) => {
     const markdown = [
       "<!-- html -->",
@@ -196,7 +197,7 @@ function createDiffHtmlRenderer(options: {
         }),
     };
   };
-}
+};
 
 /** 描くたびに付け直すものを、片付ける順に並べた名前（範囲のスクリプト・mermaid の図・先頭へ戻るボタン・記法の操作・右側の目次・包んだ本文の列・差分・ビューとコメントの部品） */
 const DETACH_ORDER = [
@@ -215,10 +216,13 @@ const DETACH_ORDER = [
 type Detachers = Partial<Record<(typeof DETACH_ORDER)[number], () => void>>;
 
 /** 言語 markdown のコードブロックの描いた結果を描く mount に、外の文書から引き継ぐ引数 */
-function previewOptionsOf(
-  opts: MountOptions,
-): Omit<MountOptions, "markdown" | "config" | "includes"> {
-  const { index, references, aliases, icons, resolveIdLink } = opts;
+const previewOptionsOf = ({
+  index,
+  references,
+  aliases,
+  icons,
+  resolveIdLink,
+}: MountOptions): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   return {
     ...(index ? { index } : {}),
     ...(references ? { references } : {}),
@@ -226,10 +230,10 @@ function previewOptionsOf(
     ...(icons ? { icons } : {}),
     ...(resolveIdLink ? { resolveIdLink } : {}),
   };
-}
+};
 
 /** 外の文書の設定の機能に、描いた結果で切る機能を `false` で重ねた設定 */
-function previewConfigOf(config: MdmarkConfig | undefined): MdmarkConfig {
+const previewConfigOf = (config: MdmarkConfig | undefined): MdmarkConfig => {
   return {
     ...config,
     features: {
@@ -237,38 +241,43 @@ function previewConfigOf(config: MdmarkConfig | undefined): MdmarkConfig {
       ...Object.fromEntries(PREVIEW_CUT_FEATURES.map((name) => [name, false])),
     },
   };
-}
+};
 
 /** 片付ける順に全て片付け、空にする */
-function detachAll(detachers: Detachers): void {
+const detachAll = (detachers: Detachers): void => {
   for (const key of DETACH_ORDER) {
     const detach = detachers[key];
     delete detachers[key];
     detach?.();
   }
-}
+};
 
 /** Markdown を描いた結果 */
 type RenderedDocument = ReturnType<typeof renderDocument>;
 
 /** 比較元が文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる */
-export function checkBaseMarkdown(
+export const checkBaseMarkdown: (
   value: unknown,
-): asserts value is string | null | undefined {
+) => asserts value is string | null | undefined = (value) => {
   if (value !== undefined && value !== null && typeof value !== "string") {
     throw new TypeError("baseMarkdown は文字列か null で指定してください");
   }
-}
+};
 
 /** HTML 文字列から要素を 1 つ作る */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 後と前の文書を、機能 `frontmatter` だけをオンにした同じ引数で描き、前の文書と比べて追加と削除の色を適用した後の文書の中身にする */
-function drawColoredBlocks(options: {
+const drawColoredBlocks = ({
+  render,
+  after,
+  before,
+  frontmatter,
+}: {
   /** 後の Markdown */
   after: string;
   /** 前の Markdown */
@@ -277,46 +286,58 @@ function drawColoredBlocks(options: {
   render: (markdown: string) => string;
   /** 元の機能 `frontmatter` のオン・オフ */
   frontmatter: boolean;
-}): DocumentFragment {
+}): DocumentFragment => {
   const afterTemplate = document.createElement("template");
-  afterTemplate.innerHTML = options.render(options.after);
+  afterTemplate.innerHTML = render(after);
   const beforeTemplate = document.createElement("template");
-  beforeTemplate.innerHTML = options.render(options.before);
+  beforeTemplate.innerHTML = render(before);
   colorDiffBlocks({
-    before: { root: beforeTemplate.content, markdown: options.before },
-    after: { root: afterTemplate.content, markdown: options.after },
+    before: { root: beforeTemplate.content, markdown: before },
+    after: { root: afterTemplate.content, markdown: after },
     segmenter: createSegmenter(),
-    frontmatter: options.frontmatter,
+    frontmatter,
   });
   return afterTemplate.content;
-}
+};
 
 /** 描いた結果の入れ子の `mount` が描く先の要素。URL の `#ID` を追わず、外の文書の開いた位置を動かさない */
 const previewTargets = new WeakSet<HTMLElement>();
 
 /** 描く先の要素の子を本文の列（`div.mdmark-content`）に包み、本文の列を返却する */
-function wrapContent(el: HTMLElement): HTMLElement {
+const wrapContent = (el: HTMLElement): HTMLElement => {
   const content = document.createElement("div");
   content.className = "mdmark-content";
   content.append(...el.childNodes);
   el.append(content);
   return content;
-}
+};
 
 /** 利用側の関数を受け取る `onColumnsChange`・`mediaAutoplay` が、指定されて関数でないときに名前を含む `TypeError` を投げる */
-function checkCallbacks(opts: MountOptions): void {
-  for (const name of ["onColumnsChange", "mediaAutoplay"] as const) {
-    const value = opts[name];
+const checkCallbacks = ({
+  onColumnsChange,
+  mediaAutoplay,
+}: MountOptions): void => {
+  const callbacks = [
+    ["onColumnsChange", onColumnsChange],
+    ["mediaAutoplay", mediaAutoplay],
+  ] as const;
+  for (const [name, value] of callbacks) {
     if (value !== undefined && typeof value !== "function") {
       throw new TypeError(`${name} は関数で指定してください`);
     }
   }
-}
+};
 
 /** `markdown` も `rendered` も無いときと、`rendered` を差分・比較元・コメントと一緒に指定したときに `TypeError` を投げる */
-function checkRendered(opts: MountOptions): void {
-  if (opts.rendered === undefined) {
-    if (typeof opts.markdown !== "string") {
+const checkRendered = ({
+  rendered,
+  markdown,
+  diffSource,
+  baseMarkdown,
+  commentStore,
+}: MountOptions): void => {
+  if (rendered === undefined) {
+    if (typeof markdown !== "string") {
       throw new TypeError(
         "markdown か rendered を指定してください（markdown は文字列、rendered は render と同じ処理で描いた結果）",
       );
@@ -325,9 +346,9 @@ function checkRendered(opts: MountOptions): void {
   }
   const mixed = (
     [
-      ["diffSource", opts.diffSource],
-      ["baseMarkdown", opts.baseMarkdown],
-      ["commentStore", opts.commentStore],
+      ["diffSource", diffSource],
+      ["baseMarkdown", baseMarkdown],
+      ["commentStore", commentStore],
     ] as const
   )
     .filter(([, value]) => value !== undefined && value !== null)
@@ -337,7 +358,7 @@ function checkRendered(opts: MountOptions): void {
       `rendered は ${mixed.join("・")} と一緒に指定できません。差分・比較元・コメントを使用するときは markdown を指定してください`,
     );
   }
-}
+};
 
 /** sessionStorage（参照で例外になるときは `console.warn` に出して `null`） */
 const sessionStorageOrNull = (): Storage | null => {
@@ -368,11 +389,14 @@ type MountStates = {
 };
 
 /** 部品の状態の記録を作る。文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で作り、記録が変わるたびに記載する（片付けた後は記載しない）。それ以外はその `mount` の中だけの記録にする */
-const createMountStates = (
-  documentKey: unknown,
-  isDestroyed: () => boolean,
-): MountStates => {
-  const states = createStoredStates(documentKey, isDestroyed);
+const createMountStates = ({
+  documentKey,
+  isDestroyed,
+}: {
+  documentKey: unknown;
+  isDestroyed: () => boolean;
+}): MountStates => {
+  const states = createStoredStates({ documentKey, isDestroyed });
   if (states === undefined) {
     return {
       sectionStates: new Map(),
@@ -389,10 +413,13 @@ const createMountStates = (
 };
 
 /** 文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で記録を作り、記録が変わるたびに記載する。片付けた後は記載しない */
-const createStoredStates = (
-  documentKey: unknown,
-  isDestroyed: () => boolean,
-): DocumentStates | undefined => {
+const createStoredStates = ({
+  documentKey,
+  isDestroyed,
+}: {
+  documentKey: unknown;
+  isDestroyed: () => boolean;
+}): DocumentStates | undefined => {
   if (typeof documentKey !== "string" || documentKey === "") {
     return undefined;
   }
@@ -415,291 +442,20 @@ const createStoredStates = (
 };
 
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
-export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
-  const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
-    opts;
-  checkRendered(opts);
-  if (diffSource !== undefined && docId === undefined) {
-    throw new TypeError("diffSource を指定するときは docId も指定してください");
-  }
-  if (commentStore !== undefined) {
-    if (docId === undefined) {
-      throw new TypeError(
-        "commentStore を指定するときは docId も指定してください",
-      );
-    }
-    checkCommentStore(commentStore, "commentStore");
-  }
-  checkBaseMarkdown(opts.baseMarkdown);
-  checkCallbacks(opts);
-  // 比較元の Markdown（無ければ色分けしない）
-  let base = opts.baseMarkdown ?? undefined;
-  // 取り込む文書の表（`update` で差し替える）
-  let includes = opts.includes;
-  // 言語 markdown のコードブロックの描いた結果を描く mount に指定する引数と設定
-  const previewOptions = previewOptionsOf(opts);
-  const previewConfig = previewConfigOf(opts.config);
-  // 同じ要素へ 2 回目の mount を呼ぶと、前の描画を先に片付ける
-  mounted.get(el)?.destroy();
-  mountCount += 1;
-  const mountId = mountCount;
-  const diffMode = normalizeDiffMode(opts.diffMode);
-  const config = resolveConfig({ config: opts.config });
-  const renderDiffHtml = createDiffHtmlRenderer({ config, opts });
-  // 描く世代: 再描画するたびに進め、古い描画の読み込みの結果を捨てるのに使用する
-  let generation = 0;
-  let destroyed = false;
-  // 今の文書で決まった機能のオン・オフ
-  let features = config.features;
-  // 今の文書に付けたものを片付ける関数
-  const detachers: Detachers = {};
-  // 今の文書に付けたビューとコメントの部品
-  let parts: PartsHandle | undefined;
-  // 右側の目次の状態（`mount` ごとに 1 つ。再描画でも保つ）
-  const sideTocState: SideTocState = { open: false, pinned: false };
-  // 読者が変えた部品の状態の記録（`mount` ごとに 1 つ。再描画でも保ち、文書のキーがあれば sessionStorage にも保つ）
-  const mountStates = createMountStates(opts.documentKey, () => destroyed);
-  // 読者が開閉したセクションの開閉の記録
-  const { sectionStates } = mountStates;
-  // 読者が開閉した部品の開閉の記録
-  const { partStates } = mountStates;
-  // 前の描画の右側の目次の出し方（出し方が変わったら目次の状態を戻す）
-  let lastTocMode: ResolvedConfig["sideToc"]["mode"] | undefined;
-  // 色分けのライブラリのモジュールの記録（`mount` ごとに 1 つ。再描画では再読み込みしない）
-  const syntaxModules = new Map<string, Promise<{ default?: unknown }>>();
-  // mermaid のモジュールの記録（`mount` ごとに 1 つ。再描画では再読み込みしない）
-  const mermaidModules = new Map<string, Promise<{ default?: unknown }>>();
-  // 範囲のスクリプトの変換のライブラリの読み込みの記録（`mount` ごとに 1 つ）
-  const transpilers = new Map<string, Promise<Transpiler>>();
-  // コメントの機能に読み込みと保存の関数が要ることを出したか（`mount` ごとに 1 回だけ出す）
-  const warned = { missingStore: false };
-
-  /** Markdown を、この `mount` の設定（`drawn` を指定したときはその設定）・索引・取り込む文書で描く */
-  const renderMarkdown = (
-    markdown: string,
-    drawn: ResolvedConfig = config,
-  ): RenderedDocument =>
-    renderDocument({
-      markdown,
-      config: drawn,
-      index: opts.index,
-      docId: opts.docId,
-      references: opts.references,
-      aliases: opts.aliases,
-      includes,
-      icons: opts.icons,
-      resolveIdLink: opts.resolveIdLink,
-      path: opts.path,
-    });
-  /** 描いた HTML を要素に入れる。`from` があれば、前の Markdown と比べて色分けする */
-  const paint = (target: {
-    rendered: RenderedDocument;
-    markdown: string;
-    from: string | undefined;
-  }): void => {
-    const { rendered, markdown, from } = target;
-    if (from === undefined) {
-      el.innerHTML = rendered.html;
-      return;
-    }
-    // 比べる中身はフロントマターの折りたたみを持つよう、機能 frontmatter だけをオンにして描く
-    const withFrontmatter: ResolvedConfig = {
-      ...config,
-      features: { ...config.features, frontmatter: true },
-    };
-    el.replaceChildren(
-      drawColoredBlocks({
-        after: markdown,
-        before: from,
-        render: (source) => renderMarkdown(source, withFrontmatter).html,
-        frontmatter: rendered.features.frontmatter === true,
-      }),
-    );
-  };
-  /** この描画の設定のテーマと明暗を要素に適用する。右側の目次の出し方が変わったら、目次の状態を戻す */
-  const applyAppearance = (drawn: ResolvedConfig): void => {
-    el.classList.add(ROOT_CLASS);
-    el.setAttribute(COLOR_THEME_ATTRIBUTE, drawn.colorTheme);
-    el.classList.remove(COLOR_SCHEME_CLASSES.light, COLOR_SCHEME_CLASSES.dark);
-    if (drawn.colorScheme !== "auto") {
-      el.classList.add(COLOR_SCHEME_CLASSES[drawn.colorScheme]);
-    }
-    if (lastTocMode !== undefined && lastTocMode !== drawn.sideToc.mode) {
-      sideTocState.open = false;
-      sideTocState.pinned = false;
-    }
-    lastTocMode = drawn.sideToc.mode;
-  };
-  /** Markdown のコピーとエクスポートのボタンが使用する純粋な Markdown を作る関数。描いた結果から描いたときは `opts.pureMarkdown`（無ければボタンを配置しない） */
-  const pureMarkdownOf = (
-    markdown: string | undefined,
-  ): (() => Promise<PureMarkdownResult>) | undefined => {
-    const pure = opts.pureMarkdown;
-    if (markdown === undefined) {
-      return pure === undefined
-        ? undefined
-        : () => Promise.resolve({ markdown: pure, warnings: [] });
-    }
-    return () =>
-      toPureMarkdown(markdown, {
-        config: opts.config,
-        index: opts.index,
-        docId: opts.docId,
-        includes,
-      });
-  };
-  /** 右側の目次を付け、以降の操作と部品を付ける本文の列を返却する。コメントの余白の列を本文の列の右に配置するため、右側の目次が包んでいなければ本文の列に包む */
-  const layoutBody = (
-    drawn: ResolvedConfig,
-    markdown: string | undefined,
-  ): { body: HTMLElement; aside: HTMLElement | undefined } => {
-    const pureMarkdown = pureMarkdownOf(markdown);
-    const sideToc =
-      features["side-toc"] === true
-        ? attachSideToc({
-            el,
-            mode: drawn.sideToc.mode,
-            sections: features.sections === true,
-            markdownButtons: features["markdown-buttons"] === true,
-            pureMarkdown,
-            state: sideTocState,
-          })
-        : undefined;
-    detachers.sideToc = sideToc?.detach;
-    const body = sideToc?.content ?? el;
-    const aside = sideToc?.aside;
-    const comments =
-      features.comments === true &&
-      commentStore !== undefined &&
-      docId !== undefined;
-    if (!comments || body !== el) {
-      return { body, aside };
-    }
-    const content = wrapContent(el);
-    detachers.content = () => content.replaceWith(...content.childNodes);
-    return { body: content, aside };
-  };
-  /** まとめていない名前のアイコンを読み込む。読み込みの完了は待たない */
-  const loadIcons = (body: HTMLElement, isCurrent: () => boolean): void => {
-    void loadInlineIcons({
-      root: body,
-      icons: opts.icons ?? {},
-      isCurrent,
-      // 書き出した HTML（外部ライブラリを埋めたとき）は外へ要求せず、表に無い名前を Lucide に無い名前として扱う
-      ...(embeddedLibraries === undefined
-        ? {}
-        : {
-            importModule: () => Promise.reject(new Error("embedded")),
-            fetchHead: async () => new Response(null, { status: 404 }),
-          }),
-    });
-  };
-  /** 範囲のスクリプトを動かす。読み込みの完了は待たない。解決する前に再描画したときは、解決したときに片付ける */
-  const startScripts = (body: HTMLElement, isCurrent: () => boolean): void => {
-    void runHtmlScripts({
-      root: body,
-      url: config.htmlScripts.url,
-      isCurrent,
-      cache: transpilers,
-    }).then((destroy) => {
-      if (isCurrent()) {
-        detachers.scripts = destroy;
-      } else {
-        destroy();
-      }
-    });
-  };
-  /** アイコン・外部ライブラリと拡張・色分け・mermaid・範囲のスクリプトの読み込みを始める */
-  const startLoading = (target: {
-    body: HTMLElement;
-    rendered: MdmarkRendered;
-    drawn: ResolvedConfig;
-    isCurrent: () => boolean;
-  }): void => {
-    const { body, rendered, drawn, isCurrent } = target;
-    if (features.icon === true) {
-      loadIcons(body, isCurrent);
-    }
-    // 読み込みの完了は待たない
-    void loadLibraries({
-      root: body,
-      libraries: config.libraries,
-      isCurrent,
-      definitions: rendered.extensionDefinitions,
-    });
-    // 色分けの対象があるときだけ読み込む。読み込みの完了は待たない
-    void highlightCodeBlocks({
-      root: body,
-      url: config.syntax.url,
-      isCurrent,
-      modules: syntaxModules,
-    });
-    // mermaid のコードブロックがあるときだけ読み込む。マーカーの場所を取得した後に読み込み中のブロックを配置する。描き終えるのは待たない
-    if (features.mermaid === true) {
-      detachers.mermaid = attachMermaid({
-        root: body,
-        scope: el,
-        config: drawn,
-        mountId,
-        isCurrent,
-        modules: mermaidModules,
-        placement: config.tooltips.diagramPlacement,
-        heights: mountStates.diagramHeights,
-      }).detach;
-    }
-    if (features["html-scripts"] === true) {
-      startScripts(body, isCurrent);
-    }
-  };
-  /** 差分の出し方に合わせて差分を付ける。`blocks` で比較元が無く、色分けせずに描いたときだけ、比べる 2 つの本文を取り出して描き直す（取り出しの完了は待たない） */
-  const startDiff = (target: {
-    body: HTMLElement;
-    aside: HTMLElement | undefined;
-    from: string | undefined;
-    fromUpdate: boolean;
-    isCurrent: () => boolean;
-  }): void => {
-    const { body, aside, from, fromUpdate, isCurrent } = target;
-    if (diffSource === undefined || docId === undefined) {
-      return;
-    }
-    if (diffMode !== "blocks") {
-      detachers.diff = attachDiff({
-        root: body,
-        source: diffSource,
-        docId,
-        renderHtml: renderDiffHtml,
-        hideWith: aside ? [aside] : [],
-        open: diffMode === "open",
-        controls: opts.diffControls !== false,
-        layout: diffMode === "side-by-side" ? "side-by-side" : "lines",
-        renderMarkdown: (markdown) => renderMarkdown(markdown).html,
-      });
-      return;
-    }
-    if (base !== undefined || from !== undefined) {
-      return;
-    }
-    void loadDiffPair({ source: diffSource, docId }).then((pair) => {
-      if (!isCurrent()) {
-        return;
-      }
-      if (pair.kind === "pair" && pair.before !== pair.after) {
-        draw(pair.after, pair.before, fromUpdate);
-      } else if (pair.kind === "failed") {
-        body.prepend(
-          parseElement(renderNotice({ name: docId, source: "diff-blocks" })),
-        );
-      }
-    });
-  };
-
-  /** 文書を描く。`markdown` が無いときは `opts.rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
-  const draw = (
-    markdown: string | undefined,
-    coloredFrom?: string,
+export const mount = ({
+  el,
+  ...opts
+}: MountOptions & { el: HTMLElement }): MountHandle => {
+  /** 文書を描く。`markdown` が無いときは `rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
+  const draw = ({
+    markdown,
+    coloredFrom,
     fromUpdate = false,
-  ): void => {
+  }: {
+    markdown: string | undefined;
+    coloredFrom?: string;
+    fromUpdate?: boolean;
+  }): void => {
     generation += 1;
     const current = generation;
     const isCurrent = (): boolean => !destroyed && generation === current;
@@ -711,20 +467,20 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         ? undefined
         : (coloredFrom ??
           (base !== undefined && base !== markdown ? base : undefined));
-    const rendered =
-      markdown === undefined
-        ? (opts.rendered as MdmarkRendered)
-        : renderMarkdown(markdown);
+    let rendered: MdmarkRendered;
     if (markdown === undefined) {
+      rendered = defined(opts.rendered);
       el.innerHTML = rendered.html;
     } else {
-      paint({ rendered: rendered as RenderedDocument, markdown, from });
+      const painted = renderMarkdown({ markdown });
+      paint({ rendered: painted, markdown, from });
+      rendered = painted;
     }
     // 文書の page のマーカーを、既定を適用した設定に重ねてこの描画の設定にする
     const drawn = applyPageSettings({ config, page: rendered.page });
     applyAppearance(drawn);
     features = rendered.features;
-    const { body, aside } = layoutBody(drawn, markdown);
+    const { body, aside } = layoutBody({ drawn, markdown });
     detachers.interactions = attachInteractions({
       root: body,
       features,
@@ -762,15 +518,19 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     detachers.parts = () => attached.detach();
     // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
     if (features.code === true) {
-      detachers.previews = attachCodePreviews(body, (target, source) => {
-        previewTargets.add(target);
-        const nested = mount(target, {
-          ...previewOptions,
-          markdown: source,
-          config: previewConfig,
-          ...(includes ? { includes } : {}),
-        });
-        return () => nested.destroy();
+      detachers.previews = attachCodePreviews({
+        root: body,
+        renderPreview: ({ el: target, markdown: source }) => {
+          previewTargets.add(target);
+          const nested = mount({
+            el: target,
+            ...previewOptions,
+            markdown: source,
+            config: previewConfig,
+            ...(includes ? { includes } : {}),
+          });
+          return () => nested.destroy();
+        },
       });
     }
     startDiff({ body, aside, from, fromUpdate, isCurrent });
@@ -779,27 +539,325 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       detachers.backToTop = attachBackToTop({ el, content: body });
     }
   };
+  const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
+    opts;
+  checkRendered(opts);
+  if (diffSource !== undefined && docId === undefined) {
+    throw new TypeError("diffSource を指定するときは docId も指定してください");
+  }
+  if (commentStore !== undefined) {
+    if (docId === undefined) {
+      throw new TypeError(
+        "commentStore を指定するときは docId も指定してください",
+      );
+    }
+    checkCommentStore({ store: commentStore, name: "commentStore" });
+  }
+  checkBaseMarkdown(opts.baseMarkdown);
+  checkCallbacks(opts);
+  // 比較元の Markdown（無ければ色分けしない）
+  let base = opts.baseMarkdown ?? undefined;
+  // 取り込む文書の表（`update` で差し替える）
+  let includes = opts.includes;
+  // 言語 markdown のコードブロックの描いた結果を描く mount に指定する引数と設定
+  const previewOptions = previewOptionsOf(opts);
+  const previewConfig = previewConfigOf(opts.config);
+  // 同じ要素へ 2 回目の mount を呼ぶと、前の描画を先に片付ける
+  mounted.get(el)?.destroy();
+  mountCount += 1;
+  const mountId = mountCount;
+  const diffMode = normalizeDiffMode(opts.diffMode);
+  const config = resolveConfig({ config: opts.config });
+  const renderDiffHtml = createDiffHtmlRenderer({ config, opts });
+  // 描く世代: 再描画するたびに進め、古い描画の読み込みの結果を捨てるのに使用する
+  let generation = 0;
+  let destroyed = false;
+  // 今の文書で決まった機能のオン・オフ
+  let features = config.features;
+  // 今の文書に付けたものを片付ける関数
+  const detachers: Detachers = {};
+  // 今の文書に付けたビューとコメントの部品
+  let parts: PartsHandle | undefined;
+  // 右側の目次の状態（`mount` ごとに 1 つ。再描画でも保つ）
+  const sideTocState: SideTocState = { open: false, pinned: false };
+  // 読者が変えた部品の状態の記録（`mount` ごとに 1 つ。再描画でも保ち、文書のキーがあれば sessionStorage にも保つ）
+  const mountStates = createMountStates({
+    documentKey: opts.documentKey,
+    isDestroyed: () => destroyed,
+  });
+  // 読者が開閉したセクションの開閉の記録
+  const { sectionStates } = mountStates;
+  // 読者が開閉した部品の開閉の記録
+  const { partStates } = mountStates;
+  // 前の描画の右側の目次の出し方（出し方が変わったら目次の状態を戻す）
+  let lastTocMode: ResolvedConfig["sideToc"]["mode"] | undefined;
+  // 色分けのライブラリのモジュールの記録（`mount` ごとに 1 つ。再描画では再読み込みしない）
+  const syntaxModules = new Map<string, Promise<{ default?: unknown }>>();
+  // mermaid のモジュールの記録（`mount` ごとに 1 つ。再描画では再読み込みしない）
+  const mermaidModules = new Map<string, Promise<{ default?: unknown }>>();
+  // 範囲のスクリプトの変換のライブラリの読み込みの記録（`mount` ごとに 1 つ）
+  const transpilers = new Map<string, Promise<Transpiler>>();
+  // コメントの機能に読み込みと保存の関数が要ることを出したか（`mount` ごとに 1 回だけ出す）
+  const warned = { missingStore: false };
 
-  draw(opts.rendered === undefined ? opts.markdown : undefined);
+  /** Markdown を、この `mount` の設定（`drawn` を指定したときはその設定）・索引・取り込む文書で描く */
+  const renderMarkdown = ({
+    markdown,
+    drawn = config,
+  }: {
+    markdown: string;
+    drawn?: ResolvedConfig;
+  }): RenderedDocument =>
+    renderDocument({
+      markdown,
+      config: drawn,
+      index: opts.index,
+      docId: opts.docId,
+      references: opts.references,
+      aliases: opts.aliases,
+      includes,
+      icons: opts.icons,
+      resolveIdLink: opts.resolveIdLink,
+      path: opts.path,
+    });
+  /** 描いた HTML を要素に入れる。`from` があれば、前の Markdown と比べて色分けする */
+  const paint = (target: {
+    rendered: RenderedDocument;
+    markdown: string;
+    from: string | undefined;
+  }): void => {
+    const { rendered, markdown, from } = target;
+    if (from === undefined) {
+      el.innerHTML = rendered.html;
+      return;
+    }
+    // 比べる中身はフロントマターの折りたたみを持つよう、機能 frontmatter だけをオンにして描く
+    const withFrontmatter: ResolvedConfig = {
+      ...config,
+      features: { ...config.features, frontmatter: true },
+    };
+    el.replaceChildren(
+      drawColoredBlocks({
+        after: markdown,
+        before: from,
+        render: (source) =>
+          renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
+        frontmatter: rendered.features.frontmatter === true,
+      }),
+    );
+  };
+  /** この描画の設定のテーマと明暗を要素に適用する。右側の目次の出し方が変わったら、目次の状態を戻す */
+  const applyAppearance = (drawn: ResolvedConfig): void => {
+    el.classList.add(ROOT_CLASS);
+    el.setAttribute(COLOR_THEME_ATTRIBUTE, drawn.colorTheme);
+    el.classList.remove(COLOR_SCHEME_CLASSES.light, COLOR_SCHEME_CLASSES.dark);
+    if (drawn.colorScheme !== "auto") {
+      el.classList.add(COLOR_SCHEME_CLASSES[drawn.colorScheme]);
+    }
+    if (lastTocMode !== undefined && lastTocMode !== drawn.sideToc.mode) {
+      sideTocState.open = false;
+      sideTocState.pinned = false;
+    }
+    lastTocMode = drawn.sideToc.mode;
+  };
+  /** Markdown のコピーとエクスポートのボタンが使用する純粋な Markdown を作る関数。描いた結果から描いたときは `pureMarkdown`（無ければボタンを配置しない） */
+  const pureMarkdownOf = (
+    markdown: string | undefined,
+  ): (() => Promise<PureMarkdownResult>) | undefined => {
+    const pure = opts.pureMarkdown;
+    if (markdown === undefined) {
+      return pure === undefined
+        ? undefined
+        : () => Promise.resolve({ markdown: pure, warnings: [] });
+    }
+    return () =>
+      toPureMarkdown({
+        markdown,
+        config: opts.config,
+        index: opts.index,
+        docId: opts.docId,
+        includes,
+      });
+  };
+  /** 右側の目次を付け、以降の操作と部品を付ける本文の列を返却する。コメントの余白の列を本文の列の右に配置するため、右側の目次が包んでいなければ本文の列に包む */
+  const layoutBody = ({
+    drawn,
+    markdown,
+  }: {
+    drawn: ResolvedConfig;
+    markdown: string | undefined;
+  }): { body: HTMLElement; aside: HTMLElement | undefined } => {
+    const pureMarkdown = pureMarkdownOf(markdown);
+    const sideToc =
+      features["side-toc"] === true
+        ? attachSideToc({
+            el,
+            mode: drawn.sideToc.mode,
+            sections: features.sections === true,
+            markdownButtons: features["markdown-buttons"] === true,
+            pureMarkdown,
+            state: sideTocState,
+          })
+        : undefined;
+    detachers.sideToc = sideToc?.detach;
+    const body = sideToc?.content ?? el;
+    const aside = sideToc?.aside;
+    const comments =
+      features.comments === true &&
+      commentStore !== undefined &&
+      docId !== undefined;
+    if (!comments || body !== el) {
+      return { body, aside };
+    }
+    const content = wrapContent(el);
+    detachers.content = () => content.replaceWith(...content.childNodes);
+    return { body: content, aside };
+  };
+  /** まとめていない名前のアイコンを読み込む。読み込みの完了は待たない */
+  const loadIcons = ({
+    body,
+    isCurrent,
+  }: {
+    body: HTMLElement;
+    isCurrent: () => boolean;
+  }): void => {
+    void loadInlineIcons({
+      root: body,
+      icons: opts.icons ?? {},
+      isCurrent,
+      // 書き出した HTML（外部ライブラリを埋めたとき）は外へ要求せず、表に無い名前を Lucide に無い名前として扱う
+      ...(embeddedLibraries === undefined
+        ? {}
+        : {
+            importModule: () => Promise.reject(new Error("embedded")),
+            fetchHead: async () => new Response(null, { status: 404 }),
+          }),
+    });
+  };
+  /** 範囲のスクリプトを動かす。読み込みの完了は待たない。解決する前に再描画したときは、解決したときに片付ける */
+  const startScripts = ({
+    body,
+    isCurrent,
+  }: {
+    body: HTMLElement;
+    isCurrent: () => boolean;
+  }): void => {
+    void runHtmlScripts({
+      root: body,
+      url: config.htmlScripts.url,
+      isCurrent,
+      cache: transpilers,
+    }).then((destroy) => {
+      if (isCurrent()) {
+        detachers.scripts = destroy;
+      } else {
+        destroy();
+      }
+    });
+  };
+  /** アイコン・外部ライブラリと拡張・色分け・mermaid・範囲のスクリプトの読み込みを始める */
+  const startLoading = (target: {
+    body: HTMLElement;
+    rendered: MdmarkRendered;
+    drawn: ResolvedConfig;
+    isCurrent: () => boolean;
+  }): void => {
+    const { body, rendered, drawn, isCurrent } = target;
+    if (features.icon === true) {
+      loadIcons({ body, isCurrent });
+    }
+    // 読み込みの完了は待たない
+    void loadLibraries({
+      root: body,
+      libraries: config.libraries,
+      isCurrent,
+      definitions: rendered.extensionDefinitions,
+    });
+    // 色分けの対象があるときだけ読み込む。読み込みの完了は待たない
+    void highlightCodeBlocks({
+      root: body,
+      url: config.syntax.url,
+      isCurrent,
+      modules: syntaxModules,
+    });
+    // mermaid のコードブロックがあるときだけ読み込む。マーカーの場所を取得した後に読み込み中のブロックを配置する。描き終えるのは待たない
+    if (features.mermaid === true) {
+      detachers.mermaid = attachMermaid({
+        root: body,
+        scope: el,
+        config: drawn,
+        mountId,
+        isCurrent,
+        modules: mermaidModules,
+        placement: config.tooltips.diagramPlacement,
+        heights: mountStates.diagramHeights,
+      }).detach;
+    }
+    if (features["html-scripts"] === true) {
+      startScripts({ body, isCurrent });
+    }
+  };
+  /** 差分の出し方に合わせて差分を付ける。`blocks` で比較元が無く、色分けせずに描いたときだけ、比べる 2 つの本文を取り出して描き直す（取り出しの完了は待たない） */
+  const startDiff = (target: {
+    body: HTMLElement;
+    aside: HTMLElement | undefined;
+    from: string | undefined;
+    fromUpdate: boolean;
+    isCurrent: () => boolean;
+  }): void => {
+    const { body, aside, from, fromUpdate, isCurrent } = target;
+    if (diffSource === undefined || docId === undefined) {
+      return;
+    }
+    if (diffMode !== "blocks") {
+      detachers.diff = attachDiff({
+        root: body,
+        source: diffSource,
+        docId,
+        renderHtml: renderDiffHtml,
+        hideWith: aside ? [aside] : [],
+        open: diffMode === "open",
+        controls: opts.diffControls !== false,
+        layout: diffMode === "side-by-side" ? "side-by-side" : "lines",
+        renderMarkdown: (markdown) => renderMarkdown({ markdown }).html,
+      });
+      return;
+    }
+    if (base !== undefined || from !== undefined) {
+      return;
+    }
+    void loadDiffPair({ source: diffSource, docId }).then((pair) => {
+      if (!isCurrent()) {
+        return;
+      }
+      if (pair.kind === "pair" && pair.before !== pair.after) {
+        draw({ markdown: pair.after, coloredFrom: pair.before, fromUpdate });
+      } else if (pair.kind === "failed") {
+        body.prepend(
+          parseElement(renderNotice({ name: docId, source: "diff-blocks" })),
+        );
+      }
+    });
+  };
+
+  draw({ markdown: opts.rendered === undefined ? opts.markdown : undefined });
   const detachPrint = attachPrint({
     root: el,
     isEnabled: () => features[PRINT_FEATURE] === true,
   });
   const handle: MountHandle = {
-    update: (markdown, options) => {
+    update: ({ markdown, ...options }) => {
       if (destroyed) {
         return;
       }
-      if (options !== undefined) {
-        checkBaseMarkdown(options.baseMarkdown);
-        if (options.baseMarkdown !== undefined) {
-          base = options.baseMarkdown ?? undefined;
-        }
-        if (options.includes !== undefined) {
-          includes = options.includes;
-        }
+      checkBaseMarkdown(options.baseMarkdown);
+      if (options.baseMarkdown !== undefined) {
+        base = options.baseMarkdown ?? undefined;
       }
-      draw(markdown, undefined, true);
+      if (options.includes !== undefined) {
+        includes = options.includes;
+      }
+      draw({ markdown, fromUpdate: true });
     },
     destroy: () => {
       if (destroyed) {
@@ -832,7 +890,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   };
   mounted.set(el, handle);
   return handle;
-}
+};
 
 /** `renderForMount` の第 2 引数（開いたときに `mount` に指定するのと同じ値） */
 export type RenderForMountOptions = {
@@ -854,11 +912,14 @@ export type RenderForMountOptions = {
   path?: string;
 };
 
-/** `mount` が `opts.markdown` を描くのと同じ処理で描き、`opts.rendered` に指定する描いた結果と `opts.pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
-export async function renderForMount(
-  markdown: string,
-  opts: RenderForMountOptions = {},
-): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> {
+/** `mount` が `markdown` を描くのと同じ処理で描き、`rendered` に指定する描いた結果と `pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
+export const renderForMount = async ({
+  markdown,
+  ...opts
+}: RenderForMountOptions & { markdown: string }): Promise<{
+  rendered: MdmarkRendered;
+  pureMarkdown: string;
+}> => {
   if (typeof markdown !== "string") {
     throw new TypeError(
       "renderForMount の markdown は文字列で指定してください",
@@ -876,7 +937,8 @@ export async function renderForMount(
     icons: opts.icons,
     path: opts.path,
   });
-  const pure = await toPureMarkdown(markdown, {
+  const pure = await toPureMarkdown({
+    markdown,
     config,
     index,
     docId,
@@ -892,4 +954,4 @@ export async function renderForMount(
     },
     pureMarkdown: pure.markdown,
   };
-}
+};

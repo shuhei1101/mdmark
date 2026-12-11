@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 /** ノードの面・枠線・文字の色 */
 export type MermaidNodeStyle = {
   fill?: string;
@@ -47,8 +48,7 @@ const readColors = (text: string): MermaidNodeStyle => {
       .slice(at + 1)
       .trim()
       .replaceAll("\\,", ",");
-    if ((COLOR_KEYS as readonly string[]).includes(key) && value !== "")
-      out[key as (typeof COLOR_KEYS)[number]] = value;
+    if (oneOf(COLOR_KEYS)(key) && value !== "") out[key] = value;
   }
   return out;
 };
@@ -71,7 +71,13 @@ type StyleReading = {
 };
 
 /** `classDef` の行（読んだら true） */
-const readClassDef = (reading: StyleReading, text: string): boolean => {
+const readClassDef = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = CLASS_DEF_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   for (const name of ids(match[1]))
@@ -83,7 +89,13 @@ const readClassDef = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `style` の行（読んだら true） */
-const readStyle = (reading: StyleReading, text: string): boolean => {
+const readStyle = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = STYLE_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   reading.styled[match[1]] = {
@@ -95,7 +107,13 @@ const readStyle = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `linkStyle` の行（読んだら true） */
-const readLinkStyle = (reading: StyleReading, text: string): boolean => {
+const readLinkStyle = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = LINK_STYLE_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   const { stroke, color } = readColors(match[2]);
@@ -116,11 +134,15 @@ const readLinkStyle = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `class`・`cssClass` の行のクラスを当てる（`class` の行なら true） */
-const readClassLine = (
-  reading: StyleReading,
-  text: string,
-  classTarget: "class" | "cssClass",
-): boolean => {
+const readClassLine = ({
+  reading,
+  text,
+  classTarget,
+}: {
+  reading: StyleReading;
+  text: string;
+  classTarget: "class" | "cssClass";
+}): boolean => {
   const match =
     classTarget === "cssClass" ? CSS_CLASS_RE.exec(text) : CLASS_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
@@ -132,7 +154,13 @@ const readClassLine = (
 };
 
 /** 行の中の `{ID}:::{クラス}` と、ノードと線の文の ID を拾う */
-const readShorthand = (reading: StyleReading, text: string): void => {
+const readShorthand = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): void => {
   for (const match of text.matchAll(SHORTHAND_RE)) {
     if (match[1] && match[2]) {
       reading.applied.push({ id: match[1], className: match[2] });
@@ -161,7 +189,10 @@ const nodeStylesOf = (
 };
 
 /** Mermaid の行から、外観を指定する行を読み取ってノードと線の色を返却する */
-export const readMermaidStyles = (options: {
+export const readMermaidStyles = ({
+  lines,
+  classTarget,
+}: {
   lines: string[];
   classTarget: "class" | "cssClass";
 }): MermaidStyles => {
@@ -173,17 +204,17 @@ export const readMermaidStyles = (options: {
     defaultWire: undefined,
     seen: new Set(),
   };
-  for (const raw of options.lines) {
+  for (const raw of lines) {
     const text = raw.replace(/%%.*$/, "").trim();
     if (
       text === "" ||
-      readClassDef(reading, text) ||
-      readStyle(reading, text) ||
-      readLinkStyle(reading, text) ||
-      readClassLine(reading, text, options.classTarget)
+      readClassDef({ reading, text }) ||
+      readStyle({ reading, text }) ||
+      readLinkStyle({ reading, text }) ||
+      readClassLine({ reading, text, classTarget })
     )
       continue;
-    readShorthand(reading, text);
+    readShorthand({ reading, text });
   }
   return {
     nodes: nodeStylesOf(reading),
@@ -225,16 +256,16 @@ const rgbOf = (color: string): [number, number, number] | undefined => {
   const hex = NAMED_COLORS[value] ?? value;
   const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])(?:[0-9a-f])?$/.exec(hex);
   if (short) {
-    return [short[1], short[2], short[3]].map((digit) =>
-      Number.parseInt(`${digit}${digit}`, 16),
-    ) as [number, number, number];
+    const channel = (digit: string | undefined): number =>
+      Number.parseInt(`${digit}${digit}`, 16);
+    return [channel(short[1]), channel(short[2]), channel(short[3])];
   }
   const long =
     /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:[0-9a-f]{2})?$/.exec(hex);
   if (long) {
-    return [long[1], long[2], long[3]].map((pair) =>
-      Number.parseInt(pair ?? "0", 16),
-    ) as [number, number, number];
+    const channel = (pair: string | undefined): number =>
+      Number.parseInt(pair ?? "0", 16);
+    return [channel(long[1]), channel(long[2]), channel(long[3])];
   }
   const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(value);
   if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];

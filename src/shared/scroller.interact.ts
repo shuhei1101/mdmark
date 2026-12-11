@@ -7,7 +7,7 @@ export type ScrollContainer = {
 };
 
 /** 要素の祖先をたどり、縦にスクロールして中身がはみ出す一番近い要素を返却する。無ければ画面をスクロールする要素 */
-export function findScrollContainer(from: HTMLElement): ScrollContainer {
+export const findScrollContainer = (from: HTMLElement): ScrollContainer => {
   for (
     let element = from.parentElement;
     element !== null && element !== document.body;
@@ -26,4 +26,4 @@ export function findScrollContainer(from: HTMLElement): ScrollContainer {
       document.documentElement) as HTMLElement,
     page: true,
   };
-}
+};

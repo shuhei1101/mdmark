@@ -7,15 +7,15 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 図表のストーリーを開き、`figure` の id とタイトルの文字を返却する */
-async function open(id: string) {
-  const page = await holder.openStory(`parts-figure--${id}`);
+const open = async (id: string) => {
+  const page = await holder.openStory({ id: `parts-figure--${id}` });
   const figure = page.locator("figure.mdmark-figure");
   return {
     page,
     figure,
     caption: figure.locator("figcaption.mdmark-figure-caption"),
   };
-}
+};
 
 // 画像はタイトルを下に配置し、番号の後ろに画像の title を続ける（ImageWithCaption）
 test("test_image_with_caption", async () => {
@@ -64,7 +64,7 @@ test("test_table", async () => {
 // fig のマーカーを付けたギャラリーは、外側の図の下に `図 2` を出し、中の画像にサブ図の番号を出す（Gallery）
 test("test_gallery", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-figure--gallery");
+  const page = await holder.openStory({ id: "parts-figure--gallery" });
   // 検証
   const figure = page.locator("figure#fig-schemes");
   await expect(figure.locator(":scope > figcaption").innerText()).resolves.toBe(

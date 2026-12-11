@@ -37,21 +37,24 @@ export type RenderedDocument = {
 };
 
 /** 描くごとに作る、mdmark が出した要素のマーカーの値（乱数 16 バイトの 16 進） */
-function createNonce(): string {
+const createNonce = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
   );
-}
+};
 
 /** 解析器: モジュールで 1 つだけ作り、初めて使用するときに作る */
 let parser: MarkdownIt | undefined;
 
 /** 描く索引: 検査した索引の `docs` を参照の表の `docs` に替え（索引が無いときも `docs` だけの索引にする）、`title` の無い文書を拡張子を落としたファイル名で補う */
-function indexOf(
-  value: MdmarkIndex | undefined,
-  references: MdmarkReferences | undefined,
-): MdmarkIndex | undefined {
+const indexOf = ({
+  value,
+  references,
+}: {
+  value: MdmarkIndex | undefined;
+  references: MdmarkReferences | undefined;
+}): MdmarkIndex | undefined => {
   const normalized =
     value === undefined ? undefined : normalizeIndex(value).index;
   const docs = references?.docs ?? normalized?.docs;
@@ -64,10 +67,21 @@ function indexOf(
       doc.title === undefined ? { ...doc, title: fileTitle(doc.path) } : doc,
     ),
   };
-}
+};
 
 /** Markdown を本文の HTML にし、文書のマーカーで決まった機能のオン・オフと一緒に返却する */
-export function renderDocument(options: {
+export const renderDocument = ({
+  index: indexOption,
+  references,
+  docId: docIdOption,
+  config,
+  aliases,
+  includes,
+  icons,
+  resolveIdLink,
+  path,
+  markdown,
+}: {
   /** Markdown */
   markdown: string;
   /** 既定を適用した設定 */
@@ -88,19 +102,22 @@ export function renderDocument(options: {
   resolveIdLink?: ResolveIdLink | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string | undefined;
-}): RenderedDocument {
+}): RenderedDocument => {
   parser ??= createParser();
-  const index = indexOf(options.index, options.references);
-  const docId = index?.docs.some((doc) => doc.id === options.docId)
-    ? options.docId
+  const index = indexOf({
+    value: indexOption,
+    references,
+  });
+  const docId = index?.docs.some((doc) => doc.id === docIdOption)
+    ? docIdOption
     : undefined;
   // 呼び出しごとの値は env で指定し、前の呼び出しのマーカーを持ち越さない
   const env: RenderEnv = {
-    libraries: options.config.libraries,
-    defaults: options.config.features,
-    labels: options.config.labels,
-    mediaWidth: options.config.media.width,
-    mediaMaxHeight: options.config.media.maxHeight,
+    libraries: config.libraries,
+    defaults: config.features,
+    labels: config.labels,
+    mediaWidth: config.media.width,
+    mediaMaxHeight: config.media.maxHeight,
     featureOptions: [],
     markNotes: [],
     features: {},
@@ -108,27 +125,27 @@ export function renderDocument(options: {
     nonce: createNonce(),
     index,
     docId,
-    mdmarkReferences: options.references,
-    aliases: options.aliases,
-    includes: options.includes,
-    icons: options.icons,
-    resolveIdLink: options.resolveIdLink,
-    path: options.path,
+    mdmarkReferences: references,
+    aliases,
+    includes,
+    icons,
+    resolveIdLink,
+    path,
     ownGlossary: [],
     extensionDefinitions: [],
     paramDefinitions: [],
   };
   // 文書の先頭のフロントマターは空白にして解析し、表示はコアルールが差し込む
-  const { body, content, endLine } = splitFrontmatter(options.markdown);
+  const { body, content, endLine } = splitFrontmatter(markdown);
   if (content !== undefined && endLine !== undefined) {
     env.frontmatter = { content, endLine };
   }
-  const html = sanitize(parser.render(body, env), env.nonce);
+  const html = sanitize({ html: parser.render(body, env), nonce: env.nonce });
   return { html, ...renderedOf(env) };
-}
+};
 
 /** 描いた後の環境から、描いた文書の HTML のほかの値 */
-function renderedOf(env: RenderEnv): Omit<RenderedDocument, "html"> {
+const renderedOf = (env: RenderEnv): Omit<RenderedDocument, "html"> => {
   return {
     features: env.features,
     extensionDefinitions: env.extensionDefinitions ?? [],
@@ -137,38 +154,42 @@ function renderedOf(env: RenderEnv): Omit<RenderedDocument, "html"> {
     page: env.page ?? {},
     annotationIds: [...(env.mdmarkAnnotations?.definitions.keys() ?? [])],
   };
-}
+};
 
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
-export function collectWarnings(
-  markdown: string,
-  opts: { config?: MdmarkConfig } = {},
-): CollectedWarning[] {
-  const config = resolveConfig({ config: opts.config });
-  return renderDocument({ markdown, config }).warnings;
-}
+export const collectWarnings = ({
+  markdown,
+  config,
+}: {
+  markdown: string;
+  config?: MdmarkConfig;
+}): CollectedWarning[] => {
+  const resolved = resolveConfig({ config });
+  return renderDocument({ markdown, config: resolved }).warnings;
+};
 
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */
-export function render(
-  markdown: string,
-  opts: {
-    config?: MdmarkConfig;
-    index?: MdmarkIndex;
-    docId?: string;
-    /** 省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
-    references?: MdmarkReferences;
-    /** `buildAliases` が作ったエイリアス。省くと、エイリアスを照合しない */
-    aliases?: MdmarkAlias[];
-    /** 取り込む文書の表。省くと、include のマーカーを取り込み先が無い警告にする */
-    includes?: Record<string, string>;
-    /** まとめていない名前のアイコンの形状の表。省くと、そのアイコンは中が空の要素にする */
-    icons?: Record<string, MdmarkIconNode>;
-    /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。省くと、`id:` のリンク先を許可しないリンク先として扱う */
-    resolveIdLink?: ResolveIdLink;
-    /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
-    path?: string;
-  } = {},
-): string {
+export const render = ({
+  markdown,
+  ...opts
+}: {
+  markdown: string;
+  config?: MdmarkConfig;
+  index?: MdmarkIndex;
+  docId?: string;
+  /** 省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
+  references?: MdmarkReferences;
+  /** `buildAliases` が作ったエイリアス。省くと、エイリアスを照合しない */
+  aliases?: MdmarkAlias[];
+  /** 取り込む文書の表。省くと、include のマーカーを取り込み先が無い警告にする */
+  includes?: Record<string, string>;
+  /** まとめていない名前のアイコンの形状の表。省くと、そのアイコンは中が空の要素にする */
+  icons?: Record<string, MdmarkIconNode>;
+  /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。省くと、`id:` のリンク先を許可しないリンク先として扱う */
+  resolveIdLink?: ResolveIdLink;
+  /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
+  path?: string;
+}): string => {
   const config = resolveConfig({ config: opts.config });
   return renderDocument({
     markdown,
@@ -182,4 +203,4 @@ export function render(
     resolveIdLink: opts.resolveIdLink,
     path: opts.path,
   }).html;
-}
+};

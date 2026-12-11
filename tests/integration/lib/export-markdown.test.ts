@@ -24,21 +24,25 @@ net.Socket.prototype.connect = function (...args) { record(JSON.stringify(args[0
 `;
 
 /** 記録のモジュールを置き、CLI を実行して、終了コード・出力と記録した接続を返却する */
-async function runRecorded(args: string[], cwd: string) {
+const runRecorded = async ({ args, cwd }: { args: string[]; cwd: string }) => {
   const recorder = join(cwd, ".network-recorder.mjs");
   const log = join(cwd, ".network.log");
   await writeFile(recorder, NETWORK_RECORDER);
   await writeFile(log, "");
-  const result = await runCli(args, cwd, {
-    NODE_OPTIONS: `--import=${recorder}`,
-    MDMARK_TEST_NETWORK_LOG: log,
+  const result = await runCli({
+    args,
+    cwd,
+    env: {
+      NODE_OPTIONS: `--import=${recorder}`,
+      MDMARK_TEST_NETWORK_LOG: log,
+    },
   });
   const requests = (await readFile(log, "utf8")).split("\n").filter(Boolean);
   return { ...result, requests };
-}
+};
 
 /** SVG の href・src・url( の値を並べる */
-function references(svg: string): string[] {
+const references = (svg: string): string[] => {
   const attributes = [...svg.matchAll(/\s(?:href|src)="([^"]*)"/g)].map(
     (match) => match[1] ?? "",
   );
@@ -46,7 +50,7 @@ function references(svg: string): string[] {
     (match) => match[1] ?? "",
   );
   return [...attributes, ...urls];
-}
+};
 
 /** 目次・表・chart・param・埋め込んだ HTML を持つ文書 */
 const GUIDE = [
@@ -66,9 +70,9 @@ const GUIDE = [
   "",
   "## 図",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
-  wrapDirective("param", STRENGTH_TEXT),
-  wrapHtml("<table><tr><td>セル</td></tr></table>"),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  wrapHtml({ html: "<table><tr><td>セル</td></tr></table>" }),
 ].join("\n");
 
 /** 設定 */
@@ -78,15 +82,21 @@ const CONFIG = "features:\n  print: true\n";
 test("test_normal", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": CONFIG,
-    "guide.mark.md": GUIDE,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "guide.mark.md": GUIDE,
+    },
   });
   const chart = parsed<{ title: string; series: { name: string }[] }>(
     INQUIRY_COUNT_TEXT,
   );
   // 実行
-  const result = await runRecorded(["export-markdown", "guide.mark.md"], dir);
+  const result = await runRecorded({
+    args: ["export-markdown", "guide.mark.md"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(0);
   const out = join(dir, "guide-markdown");
@@ -142,17 +152,23 @@ test("test_normal_when_unexportable_contents", async () => {
     "",
     "<!-- /html -->",
     "",
-    wrapHtml(
-      `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart><img src="pic.png" alt="a"><img src="https://example.com/b.png" alt="b">`,
-    ),
+    wrapHtml({
+      html: `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart><img src="pic.png" alt="a"><img src="https://example.com/b.png" alt="b">`,
+    }),
   ].join("\n");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  html-scripts: true\n",
-    "guide.mark.md": document,
-    "pic.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  html-scripts: true\n",
+      "guide.mark.md": document,
+      "pic.png": PNG_BYTES,
+    },
   });
   // 実行
-  const result = await runRecorded(["export-markdown", "guide.mark.md"], dir);
+  const result = await runRecorded({
+    args: ["export-markdown", "guide.mark.md"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(0);
   const warnings = result.stderr.split("\n").filter(Boolean);
@@ -197,29 +213,35 @@ const EXTENSION_FILES = {
 test("test_normal_when_extension_marks", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    ...EXTENSION_FILES,
-    "mdmark.config.yaml":
-      "extensions:\n  - extensions/bold.js\n  - extensions/silent.js\n",
-    "guide.mark.md": [
-      "前の段落。",
-      "",
-      '<!-- bold-mark: {"target": "world"} -->',
-      "",
-      "<!-- silent-mark -->",
-      "",
-      "```json",
-      '{"hidden": true}',
-      "```",
-      "",
-      "<!-- /silent-mark -->",
-      "",
-      "後の段落。",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      ...EXTENSION_FILES,
+      "mdmark.config.yaml":
+        "extensions:\n  - extensions/bold.js\n  - extensions/silent.js\n",
+      "guide.mark.md": [
+        "前の段落。",
+        "",
+        '<!-- bold-mark: {"target": "world"} -->',
+        "",
+        "<!-- silent-mark -->",
+        "",
+        "```json",
+        '{"hidden": true}',
+        "```",
+        "",
+        "<!-- /silent-mark -->",
+        "",
+        "後の段落。",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["export-markdown", "guide.mark.md"], dir);
+  const result = await runCli({
+    args: ["export-markdown", "guide.mark.md"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(0);
   const markdown = await readFile(
@@ -237,9 +259,12 @@ test("test_normal_when_extension_marks", async () => {
 test("test_error_when_file_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": CONFIG });
+  await writeFiles({ root: dir, files: { "mdmark.config.yaml": CONFIG } });
   // 実行
-  const result = await runCli(["export-markdown", "missing.md"], dir);
+  const result = await runCli({
+    args: ["export-markdown", "missing.md"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("missing.md");
@@ -250,16 +275,19 @@ test("test_error_when_file_missing", async () => {
 test("test_error_when_output_unwritable", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": CONFIG,
-    "guide.mark.md": GUIDE,
-    blocked: "ファイル",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "guide.mark.md": GUIDE,
+      blocked: "ファイル",
+    },
   });
   // 実行
-  const result = await runCli(
-    ["export-markdown", "guide.mark.md", "--out", "blocked"],
-    dir,
-  );
+  const result = await runCli({
+    args: ["export-markdown", "guide.mark.md", "--out", "blocked"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("blocked");

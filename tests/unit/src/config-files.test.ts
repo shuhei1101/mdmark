@@ -19,14 +19,17 @@ const memoryFiles = (files: Record<string, string>) => ({
 });
 
 /** `loadLayeredConfig` の共通の引数 */
-const options = (
-  files: Record<string, string>,
-  overrides: {
+const options = ({
+  files,
+  overrides = {},
+}: {
+  files: Record<string, string>;
+  overrides?: {
     cwd?: string;
     explicit?: string;
     purpose?: "preview" | "export";
-  } = {},
-) => ({
+  };
+}) => ({
   cwd: overrides.cwd ?? "/w/a",
   explicit: overrides.explicit,
   purpose: overrides.purpose ?? "preview",
@@ -46,7 +49,7 @@ test("test_load_layered_config", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.config.features).toEqual({ callout: false, table: false });
   expect(layered.config.theme).toBe("/w/theme.css");
@@ -74,7 +77,7 @@ test("test_load_layered_config_when_first_only", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     SETTINGS,
@@ -94,7 +97,7 @@ test("test_load_layered_config_when_export_without_settings", async () => {
   };
   // 実行
   const layered = await loadLayeredConfig(
-    options(files, { purpose: "export" }),
+    options({ files, overrides: { purpose: "export" } }),
   );
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
@@ -109,7 +112,7 @@ test("test_load_layered_config_when_settings_missing", async () => {
   const { loadLayeredConfig } = await loadModule();
   const files = { "/w/a/mdmark.config.yaml": "features:\n  table: false\n" };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     "/w/a/mdmark.config.yaml",
@@ -127,7 +130,7 @@ test("test_load_layered_config_when_unreadable", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.unreadable?.path).toBe(SETTINGS);
   expect(layered.unreadable?.line).toBe(3);
@@ -142,7 +145,7 @@ test("test_load_layered_config_when_invalid", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  callout: maybe\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.issues[0]?.file).toBe("/w/a/mdmark.config.yaml");
   expect(layered.issues[0]?.where).toBe("features.callout");
@@ -159,7 +162,7 @@ test("test_load_layered_config_when_folder_has_config_key", async () => {
     "/w/a/mdmark.config.yaml": "config:\n  cascade: true\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     SETTINGS,
@@ -173,7 +176,7 @@ test("test_load_layered_config_when_explicit_missing", async () => {
   const { loadLayeredConfig, ConfigNotFoundError } = await loadModule();
   // 実行
   const result = loadLayeredConfig(
-    options({}, { explicit: "docs/missing.yaml" }),
+    options({ files: {}, overrides: { explicit: "docs/missing.yaml" } }),
   );
   // 検証
   await expect(result).rejects.toBeInstanceOf(ConfigNotFoundError);
@@ -346,10 +349,10 @@ test("test_validate_settings_keys", async () => {
   // 準備
   const { validateSettingsKeys } = await loadModule();
   // 実行
-  const issues = validateSettingsKeys(
-    { config: { cascade: true, applyToExport: false } },
-    SETTINGS,
-  );
+  const issues = validateSettingsKeys({
+    raw: { config: { cascade: true, applyToExport: false } },
+    file: SETTINGS,
+  });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -359,10 +362,10 @@ test("test_validate_settings_keys_when_not_boolean", async () => {
   // 準備
   const { validateSettingsKeys } = await loadModule();
   // 実行
-  const issues = validateSettingsKeys(
-    { config: { cascade: "maybe" } },
-    SETTINGS,
-  );
+  const issues = validateSettingsKeys({
+    raw: { config: { cascade: "maybe" } },
+    file: SETTINGS,
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]?.where).toBe("config.cascade");
@@ -374,7 +377,10 @@ test("test_validate_settings_keys_when_not_map", async () => {
   // 準備
   const { validateSettingsKeys } = await loadModule();
   // 実行
-  const issues = validateSettingsKeys({ config: true }, SETTINGS);
+  const issues = validateSettingsKeys({
+    raw: { config: true },
+    file: SETTINGS,
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]?.where).toBe("config");
@@ -414,7 +420,7 @@ test("test_validate_config", async () => {
     title: "知らないキー",
   };
   // 実行
-  const { issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { issues } = validateConfig({ raw, file: "mdmark.config.yaml" });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -425,7 +431,7 @@ test("test_validate_config_when_build_out_missing", async () => {
   const { validateConfig } = await loadModule();
   const raw = { build: { include: ["**/*.md"] } };
   // 実行
-  const { issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { issues } = validateConfig({ raw, file: "mdmark.config.yaml" });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "build", kind: "schema" });
@@ -437,7 +443,7 @@ test("test_validate_config_when_empty", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const { issues } = validateConfig(null, "mdmark.config.yaml");
+  const { issues } = validateConfig({ raw: null, file: "mdmark.config.yaml" });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "", kind: "schema" });
@@ -449,7 +455,10 @@ test("test_validate_config_when_libraries_not_object", async () => {
   const { validateConfig } = await loadModule();
   const raw = { libraries: "chart.js" };
   // 実行
-  const { config, issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { config, issues } = validateConfig({
+    raw,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "libraries", kind: "schema" });
@@ -462,7 +471,7 @@ test("test_validate_config_when_version_invalid", async () => {
   const { validateConfig } = await loadModule();
   const raw = { version: "0.3" };
   // 実行
-  const { issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { issues } = validateConfig({ raw, file: "mdmark.config.yaml" });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "version", kind: "schema" });
@@ -474,7 +483,10 @@ test("test_validate_config_when_suggest_mark_extension_invalid", async () => {
   const { validateConfig } = await loadModule();
   const raw = { check: { suggestMarkExtension: "no" } };
   // 実行
-  const { config, issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { config, issues } = validateConfig({
+    raw,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
@@ -490,7 +502,10 @@ test("test_validate_config_when_check_ignore_invalid", async () => {
   const { validateConfig } = await loadModule();
   const raw = { check: { ignore: ["prettier-ignore", "Bad Name"] } };
   // 実行
-  const { config, issues } = validateConfig(raw, "mdmark.config.yaml");
+  const { config, issues } = validateConfig({
+    raw,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "check.ignore[1]", kind: "schema" });
@@ -502,14 +517,14 @@ test("test_validate_config_when_tooltip_placement_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { tooltips: { placement: "left" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { tooltips: { placement: "bottom" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { tooltips: { placement: "left" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { tooltips: { placement: "bottom" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -526,7 +541,7 @@ test("test_validate_config_when_labels_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   const validate = (labels: unknown) =>
-    validateConfig({ labels }, "mdmark.config.yaml");
+    validateConfig({ raw: { labels }, file: "mdmark.config.yaml" });
   // 実行
   const notMap = validate("コピー");
   const empty = validate({ paramCopy: "" });
@@ -551,14 +566,14 @@ test("test_validate_config_when_html_scripts_url_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { "html-scripts": { url: 1 } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { "html-scripts": { url: "/vendor/babel.mjs" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { "html-scripts": { url: 1 } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { "html-scripts": { url: "/vendor/babel.mjs" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -575,15 +590,18 @@ test("test_validate_config_when_mermaid_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const badUrl = validateConfig({ mermaid: { url: 1 } }, "mdmark.config.yaml");
-  const badVariables = validateConfig(
-    { mermaid: { themeVariables: "x" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { mermaid: { url: "/vendor/mermaid.mjs", theme: "no-such-theme" } },
-    "mdmark.config.yaml",
-  );
+  const badUrl = validateConfig({
+    raw: { mermaid: { url: 1 } },
+    file: "mdmark.config.yaml",
+  });
+  const badVariables = validateConfig({
+    raw: { mermaid: { themeVariables: "x" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { mermaid: { url: "/vendor/mermaid.mjs", theme: "no-such-theme" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(badUrl.issues).toHaveLength(1);
   expect(badUrl.issues[0]).toMatchObject({
@@ -609,11 +627,14 @@ test("test_validate_config_when_syntax_url_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig({ syntax: { url: 1 } }, "mdmark.config.yaml");
-  const valid = validateConfig(
-    { syntax: { url: "/vendor/hl/" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { syntax: { url: 1 } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { syntax: { url: "/vendor/hl/" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -630,14 +651,14 @@ test("test_validate_config_when_side_toc_mode_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { "side-toc": { mode: "left" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { "side-toc": { mode: "fixed" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { "side-toc": { mode: "left" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { "side-toc": { mode: "fixed" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -654,14 +675,14 @@ test("test_validate_config_when_table_pin_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { table: { pin: "left" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { table: { pin: "through" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { table: { pin: "left" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { table: { pin: "through" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -678,14 +699,14 @@ test("test_validate_config_when_table_pin_default_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { table: { pin_default: "yes" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { table: { pin_default: true } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { table: { pin_default: "yes" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { table: { pin_default: true } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -703,12 +724,15 @@ test("test_validate_config_when_table_long_column_min_invalid", async () => {
   const { validateConfig } = await loadModule();
   // 実行
   const invalid = [0, "wide"].map((value) =>
-    validateConfig({ table: { long_column_min: value } }, "mdmark.config.yaml"),
+    validateConfig({
+      raw: { table: { long_column_min: value } },
+      file: "mdmark.config.yaml",
+    }),
   );
-  const valid = validateConfig(
-    { table: { long_column_min: 30 } },
-    "mdmark.config.yaml",
-  );
+  const valid = validateConfig({
+    raw: { table: { long_column_min: 30 } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   for (const result of invalid) {
     expect(result.issues).toHaveLength(1);
@@ -727,19 +751,25 @@ test("test_validate_config_when_map_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const unknown = validateConfig(
-    { map: { kinds: { store: { shape: "hexagon" } } } },
-    "mdmark.config.yaml",
-  );
-  const notObject = validateConfig({ map: "x" }, "mdmark.config.yaml");
+  const unknown = validateConfig({
+    raw: { map: { kinds: { store: { shape: "hexagon" } } } },
+    file: "mdmark.config.yaml",
+  });
+  const notObject = validateConfig({
+    raw: { map: "x" },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(unknown.issues).toEqual([]);
   expect(
-    (unknown.config as { map?: { kinds?: Record<string, { shape?: string }> } })
-      .map?.kinds?.store?.shape,
+    (
+      unknown.config satisfies {
+        map?: { kinds?: Record<string, { shape?: string }> };
+      }
+    ).map?.kinds?.store?.shape,
   ).toBe("hexagon");
   expect(notObject.issues.map((issue) => issue.where)).toEqual(["map"]);
-  expect((notObject.config as { map?: unknown }).map).toBeUndefined();
+  expect((notObject.config satisfies { map?: unknown }).map).toBeUndefined();
 });
 
 // 文字列でない colorTheme を schema のずれにして落とし、知らない名前はそのまま残す（正常系）
@@ -747,8 +777,14 @@ test("test_validate_config_when_color_theme_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig({ colorTheme: 1 }, "mdmark.config.yaml");
-  const unknown = validateConfig({ colorTheme: "sepia" }, "mdmark.config.yaml");
+  const invalid = validateConfig({
+    raw: { colorTheme: 1 },
+    file: "mdmark.config.yaml",
+  });
+  const unknown = validateConfig({
+    raw: { colorTheme: "sepia" },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -765,11 +801,14 @@ test("test_validate_config_when_color_scheme_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig({ colorScheme: 1 }, "mdmark.config.yaml");
-  const unknown = validateConfig(
-    { colorScheme: "sepia" },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { colorScheme: 1 },
+    file: "mdmark.config.yaml",
+  });
+  const unknown = validateConfig({
+    raw: { colorScheme: "sepia" },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -796,10 +835,10 @@ test("test_validate_config_when_aliases_invalid", async () => {
     alias_type: "memo",
   };
   // 実行
-  const { config, issues } = validateConfig(
-    { aliases: [valid, invalid] },
-    "mdmark.config.yaml",
-  );
+  const { config, issues } = validateConfig({
+    raw: { aliases: [valid, invalid] },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]?.kind).toBe("schema");
@@ -814,7 +853,10 @@ test("test_validate_config_when_assets_not_string", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const result = validateConfig({ assets: { root: 1 } }, "mdmark.config.yaml");
+  const result = validateConfig({
+    raw: { assets: { root: 1 } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.issues).toHaveLength(1);
   expect(result.issues[0]).toMatchObject({
@@ -828,14 +870,14 @@ test("test_validate_config_when_diagram_placement_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { tooltips: { diagramPlacement: "left" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { tooltips: { diagramPlacement: "top" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { tooltips: { diagramPlacement: "left" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { tooltips: { diagramPlacement: "top" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -854,14 +896,14 @@ test("test_validate_config_when_media_max_height_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const invalid = validateConfig(
-    { media: { "max-height": "60dvh" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig(
-    { media: { "max-height": "60%" } },
-    "mdmark.config.yaml",
-  );
+  const invalid = validateConfig({
+    raw: { media: { "max-height": "60dvh" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { media: { "max-height": "60%" } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(invalid.issues).toHaveLength(1);
   expect(invalid.issues[0]).toMatchObject({
@@ -877,12 +919,18 @@ test("test_validate_config_when_code_invalid", async () => {
   // 準備
   const { validateConfig } = await loadModule();
   // 実行
-  const notMap = validateConfig({ code: true }, "mdmark.config.yaml");
-  const wrapInvalid = validateConfig(
-    { code: { wrap: "yes" } },
-    "mdmark.config.yaml",
-  );
-  const valid = validateConfig({ code: { wrap: true } }, "mdmark.config.yaml");
+  const notMap = validateConfig({
+    raw: { code: true },
+    file: "mdmark.config.yaml",
+  });
+  const wrapInvalid = validateConfig({
+    raw: { code: { wrap: "yes" } },
+    file: "mdmark.config.yaml",
+  });
+  const valid = validateConfig({
+    raw: { code: { wrap: true } },
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(notMap.issues).toHaveLength(1);
   expect(notMap.issues[0]).toMatchObject({ where: "code", kind: "schema" });
@@ -905,7 +953,8 @@ test("test_validate_config_when_mdmark_config_keys_invalid", async () => {
   // 実行
   const results = MDMARK_CONFIG_KEYS.map((key) => ({
     key,
-    issues: validateConfig({ [key]: 1 }, "mdmark.config.yaml").issues,
+    issues: validateConfig({ raw: { [key]: 1 }, file: "mdmark.config.yaml" })
+      .issues,
   }));
   // 検証
   for (const { key, issues } of results) {

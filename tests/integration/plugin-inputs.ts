@@ -14,15 +14,15 @@ const PLUGIN_GENERATED = [
 ];
 
 /** 一時の作業ツリーの `package.json` を書き込む。CLI がパッケージの直下を見つける目印になる */
-export async function writeRootPackageJson(root: string): Promise<void> {
+export const writeRootPackageJson = async (root: string): Promise<void> => {
   await writeFile(
     join(root, "package.json"),
     `${JSON.stringify({ type: "module" })}\n`,
   );
-}
+};
 
 /** プラグインのビルドが読み込む入力（ガイドの索引を含む `plugin/` の定義・索引が指す `docs/guide/` のページ・取り込まれたパッケージのライセンスの本文）を、一時の作業ツリーへ写す */
-export async function copyPluginInputs(root: string): Promise<void> {
+export const copyPluginInputs = async (root: string): Promise<void> => {
   await cp(join(REPO_ROOT, "docs", "guide"), join(root, "docs", "guide"), {
     recursive: true,
   });
@@ -39,4 +39,4 @@ export async function copyPluginInputs(root: string): Promise<void> {
       return !PLUGIN_GENERATED.includes(first);
     },
   });
-}
+};

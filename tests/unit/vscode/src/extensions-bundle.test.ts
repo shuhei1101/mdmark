@@ -31,16 +31,19 @@ test("test_bundle_extensions", async () => {
   // 準備
   const { bundleExtensions } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "entry.ts": [
-      'import { label } from "./lib.ts";',
-      'import { suffix } from "https://cdn.example/a.js";',
-      "type Extension = { name: string };",
-      "const extension: Extension = { name: label + suffix };",
-      "export default extension;",
-      "",
-    ].join("\n"),
-    "lib.ts": 'export const label: string = "poc";\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "entry.ts": [
+        'import { label } from "./lib.ts";',
+        'import { suffix } from "https://cdn.example/a.js";',
+        "type Extension = { name: string };",
+        "const extension: Extension = { name: label + suffix };",
+        "export default extension;",
+        "",
+      ].join("\n"),
+      "lib.ts": 'export const label: string = "poc";\n',
+    },
   });
   const fetchText = vi.fn(async () => 'export const suffix = "-x";');
   // 実行
@@ -65,7 +68,10 @@ test("test_bundle_extensions_when_error", async () => {
   // 準備
   const { bundleExtensions } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, { "entry.ts": "export default { name: 'a' };\n" });
+  await writeFiles({
+    root: dir,
+    files: { "entry.ts": "export default { name: 'a' };\n" },
+  });
   // 実行
   const results = await bundleExtensions({
     paths: [join(dir, "missing.ts"), join(dir, "entry.ts")],

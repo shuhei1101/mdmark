@@ -8,7 +8,9 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** タブの `aria-selected` と `tabindex` を並んだ順に返却する */
-function tabStates(page: Page): Promise<Array<[string | null, string | null]>> {
+const tabStates = (
+  page: Page,
+): Promise<Array<[string | null, string | null]>> => {
   return page
     .locator("[role=tab]")
     .evaluateAll((tabs) =>
@@ -17,21 +19,21 @@ function tabStates(page: Page): Promise<Array<[string | null, string | null]>> {
         tab.getAttribute("tabindex"),
       ]),
     );
-}
+};
 
 /** 中身の `hidden` を並んだ順に返却する */
-function panelHidden(page: Page): Promise<boolean[]> {
+const panelHidden = (page: Page): Promise<boolean[]> => {
   return page
     .locator(".mdmark-tab-panel")
     .evaluateAll((panels) =>
       panels.map((panel) => panel.hasAttribute("hidden")),
     );
-}
+};
 
 // 1 つ目のタブだけが選ばれ、その中身だけが見える（First）
 test("test_first", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--first");
+  const page = await holder.openStory({ id: "parts-tabs--first" });
   // 検証
   await expect(page.locator("[role=tablist]").count()).resolves.toBe(1);
   await expect(page.locator("[role=tab]").allTextContents()).resolves.toEqual([
@@ -59,7 +61,7 @@ test("test_first", async () => {
 // 2 つ目のタブだけが選ばれ、その中身だけが見える（Second）
 test("test_second", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--second");
+  const page = await holder.openStory({ id: "parts-tabs--second" });
   // 検証
   await expect(tabStates(page)).resolves.toEqual([
     ["false", "-1"],
@@ -78,26 +80,32 @@ test("test_second", async () => {
 });
 
 /** タブのボタンの `offsetTop` の種類の数 */
-function tabRows(page: Page): Promise<number> {
+const tabRows = (page: Page): Promise<number> => {
   return page
     .locator("[role=tab]")
     .evaluateAll(
       (tabs) => new Set(tabs.map((tab) => (tab as HTMLElement).offsetTop)).size,
     );
-}
+};
 
 /** 端のボタンのうち `hidden` を持たないものの `data-dir` */
-function shownScrollButtons(page: Page): Promise<Array<string | null>> {
+const shownScrollButtons = (page: Page): Promise<Array<string | null>> => {
   return page
     .locator(".mdmark-tablist-scroll:not([hidden])")
     .evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("data-dir")),
     );
-}
+};
 
 /** 名前のタブのボタンの左端と右端が、並びの見える範囲に入っているか */
-function tabInView(page: Page, name: string): Promise<boolean> {
-  return page.locator("[role=tablist]").evaluate((list, text) => {
+const tabInView = ({
+  page,
+  name,
+}: {
+  page: Page;
+  name: string;
+}): Promise<boolean> => {
+  return page.locator("[role=tablist]").evaluate((...[list, text]) => {
     const tab = [...list.querySelectorAll("[role=tab]")].find(
       (candidate) => candidate.textContent === text,
     );
@@ -108,12 +116,12 @@ function tabInView(page: Page, name: string): Promise<boolean> {
     const rect = tab.getBoundingClientRect();
     return rect.left >= outer.left - 1 && rect.right <= outer.right + 1;
   }, name);
-}
+};
 
 // タブが多く名前が長くても、並びは折り返さず並びの中で横にスクロールし、右端の › だけが出る（Many）
 test("test_many", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--many");
+  const page = await holder.openStory({ id: "parts-tabs--many" });
   // 検証
   await expect(page.locator("[role=tab]").count()).resolves.toBe(7);
   await expect(tabRows(page)).resolves.toBe(1);
@@ -127,20 +135,20 @@ test("test_many", async () => {
       ]),
   ).resolves.toEqual(["nowrap", true, 0]);
   await expect.poll(() => shownScrollButtons(page)).toEqual(["end"]);
-  await expect(tabInView(page, "macOS")).resolves.toBe(true);
+  await expect(tabInView({ page, name: "macOS" })).resolves.toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
 // 右端のタブを選ぶと、並びを横にスクロールしてそのタブの全体を見える範囲に入れ、左端の ‹ だけが出る（ManyLast）
 test("test_many_last", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--many-last");
+  const page = await holder.openStory({ id: "parts-tabs--many-last" });
   // 検証
   await expect(tabRows(page)).resolves.toBe(1);
   await expect(
     page.locator("[role=tab][aria-selected=true]").textContent(),
   ).resolves.toBe("iOS");
-  await expect.poll(() => tabInView(page, "iOS")).toBe(true);
+  await expect.poll(() => tabInView({ page, name: "iOS" })).toBe(true);
   await expect.poll(() => shownScrollButtons(page)).toEqual(["start"]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -148,7 +156,7 @@ test("test_many_last", async () => {
 // 折り返す指定の多いタブは、並びを折り返して全てのタブを見せ、長いタブ名はボタンの中で折り返し、端のボタンを出さない（ManyWrap）
 test("test_many_wrap", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--many-wrap");
+  const page = await holder.openStory({ id: "parts-tabs--many-wrap" });
   // 検証
   await expect(page.locator(".mdmark-tabs[data-wrap]").count()).resolves.toBe(
     1,
@@ -169,7 +177,7 @@ test("test_many_wrap", async () => {
     "とても長いタブ名で並びの幅を超えるもの",
     "iOS",
   ]) {
-    await expect(tabInView(page, name)).resolves.toBe(true);
+    await expect(tabInView({ page, name })).resolves.toBe(true);
   }
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -177,7 +185,7 @@ test("test_many_wrap", async () => {
 // タブの並びを付けず、全ての中身がタブ名をタイトルにして縦に並ぶ（Unmounted）
 test("test_unmounted", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--unmounted");
+  const page = await holder.openStory({ id: "parts-tabs--unmounted" });
   // 検証
   await expect(page.locator("[role=tablist]").count()).resolves.toBe(0);
   await expect(page.locator("[role=tabpanel]").count()).resolves.toBe(0);
@@ -200,7 +208,7 @@ test("test_unmounted", async () => {
 // 閉じたタブは、見出し「タブ（uv・pip）」だけが見え、タブの並びと中身が見えない（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--closed");
+  const page = await holder.openStory({ id: "parts-tabs--closed" });
   // 検証
   const details = page.locator("details.mdmark-collapsible");
   await expect(
@@ -218,7 +226,7 @@ test("test_closed", async () => {
 // 開いたタブに title= を付けると、見出しの下にタブの並びと 1 つ目の中身が見える（OpenTitle）
 test("test_open_title", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--open-title");
+  const page = await holder.openStory({ id: "parts-tabs--open-title" });
   // 検証
   const details = page.locator("details.mdmark-collapsible");
   await expect(
@@ -236,7 +244,7 @@ test("test_open_title", async () => {
 // 入れ子のタブは、外側と内側の並びをそれぞれ持ち、選んだ外側の中身の中に内側のタブを出す（Nested）
 test("test_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--nested");
+  const page = await holder.openStory({ id: "parts-tabs--nested" });
   // 検証
   const lists = page.locator("[role=tablist]");
   await expect(lists.count()).resolves.toBe(2);
@@ -277,7 +285,7 @@ test("test_nested", async () => {
 // 強調したタブ名は、選んでいないタブでも強調の色と太さで出す（StrongTitle）
 test("test_strong_title", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-tabs--strong-title");
+  const page = await holder.openStory({ id: "parts-tabs--strong-title" });
   // 検証
   const strongs = page.locator("[role=tab] strong");
   await expect(strongs.count()).resolves.toBe(2);

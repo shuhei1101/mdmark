@@ -25,11 +25,11 @@ test("test_normal", async () => {
   // 準備
   const dir = await createTempDir();
   const cliDir = await createTempDir();
-  await writeFiles(dir, PROJECT_FILES);
-  await writeFiles(cliDir, PROJECT_FILES);
+  await writeFiles({ root: dir, files: PROJECT_FILES });
+  await writeFiles({ root: cliDir, files: PROJECT_FILES });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "build_site", {});
+  const result = await callTool({ client, name: "build_site", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   const json = JSON.parse(result.texts[0] ?? "");
@@ -37,7 +37,7 @@ test("test_normal", async () => {
   expect(json.docs).toBe(2);
   expect(json.warnings).toEqual([]);
   // 同じフォルダで実行した mdmark build の HTML と中身が同じ
-  await runCli(["build"], cliDir);
+  await runCli({ args: ["build"], cwd: cliDir });
   expect(await readFile(json.out, "utf8")).toBe(
     await readFile(join(cliDir, "dist", "docs.html"), "utf8"),
   );
@@ -50,17 +50,25 @@ test("test_normal_when_traces_kept", async () => {
   const plainDir = await createTempDir();
   const cliDir = await createTempDir();
   for (const target of [dir, plainDir, cliDir]) {
-    await writeFiles(target, PROJECT_FILES);
+    await writeFiles({ root: target, files: PROJECT_FILES });
   }
   const client = await connectHttp({ projectDir: dir });
   const plainClient = await connectHttp({ projectDir: plainDir });
   // 実行
-  const result = await callTool(client, "build_site", { keep_traces: true });
-  const plain = await callTool(plainClient, "build_site", {});
+  const result = await callTool({
+    client,
+    name: "build_site",
+    args: { keep_traces: true },
+  });
+  const plain = await callTool({
+    client: plainClient,
+    name: "build_site",
+    args: {},
+  });
   // 検証
   expect(result.isError).toBe(false);
   const html = await readFile(JSON.parse(result.texts[0] ?? "").out, "utf8");
-  await runCli(["build", "--keep-traces"], cliDir);
+  await runCli({ args: ["build", "--keep-traces"], cwd: cliDir });
   expect(html).toBe(await readFile(join(cliDir, "dist", "docs.html"), "utf8"));
   expect(html).toContain('class="mdmark"');
   expect(html).toContain(":root{--mdmark-version:");
@@ -76,17 +84,20 @@ test("test_normal_when_traces_kept", async () => {
 test("test_error_when_build_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "a.md": "# A\n",
+    },
   });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "build_site", {});
+  const result = await callTool({ client, name: "build_site", args: {} });
   // 検証
   expect(result.isError).toBe(true);
   // mdmark build の標準エラーと同じ文
-  const cli = await runCli(["build"], dir);
+  const cli = await runCli({ args: ["build"], cwd: dir });
   expect(result.texts[0]).toBe(cli.stderr.trim());
   expect(existsSync(join(dir, "dist"))).toBe(false);
 });
@@ -96,7 +107,7 @@ test("test_error_when_project_dir_missing", async () => {
   // 準備
   const client = await connectHttp();
   // 実行
-  const result = await callTool(client, "build_site", {});
+  const result = await callTool({ client, name: "build_site", args: {} });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("project_dir");

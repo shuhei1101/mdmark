@@ -17,16 +17,16 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 番号のリンクの文字（視覚で隠す `脚注 ` を含む）と、前後に CSS で付ける角括弧 */
-function linkText(page: Page) {
+const linkText = (page: Page) => {
   return page.locator(".mdmark-fn-link").evaluate((element) => ({
     text: element.textContent,
     before: getComputedStyle(element, "::before").content,
     after: getComputedStyle(element, "::after").content,
   }));
-}
+};
 
 /** ツールチップと番号のリンクの画面に対する上端・下端と、外側の要素の上下の余白、内側の枠の 4 辺の枠線の色・幅と上端・下端 */
-function tipLayout(page: Page) {
+const tipLayout = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-fn-tip");
     const link = document.querySelector(".mdmark-fn-link");
@@ -67,24 +67,24 @@ function tipLayout(page: Page) {
       ].map(Number.parseFloat),
     };
   });
-}
+};
 
 /** 内側の枠の 4 辺の枠線が、透明でない同じ色と同じ幅で出ていることを確認する */
-function expectFourBorders(layout: Awaited<ReturnType<typeof tipLayout>>) {
+const expectFourBorders = (layout: Awaited<ReturnType<typeof tipLayout>>) => {
   expect(new Set(layout.colors).size).toBe(1);
   expect(layout.colors[0]).not.toBe("rgba(0, 0, 0, 0)");
   expect(new Set(layout.widths).size).toBe(1);
   expect(layout.widths[0]).toBeGreaterThan(0);
   expect(layout.outerBorderWidth).toBe(0);
-}
+};
 
 // 開く前は、番号の色の角括弧付きの上付きの番号だけが出て、ツールチップは隠れている（Closed）
 test("test_footnote_ref_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--closed",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--closed",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const link = page.locator(".mdmark-fn-link");
   await expect(linkText(page)).resolves.toEqual({
@@ -114,7 +114,10 @@ test("test_footnote_ref_closed", async () => {
 // 開いたツールチップは番号の上にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が下側にあり、タイトル `脚注 1` と中身を持つ role="tooltip"（Open）
 test("test_footnote_ref_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-footnoteref--open", WIDE_VIEWPORT);
+  const page = await holder.openStory({
+    id: "parts-footnoteref--open",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const layout = await tipLayout(page);
   expect(layout.display).toBe("block");
@@ -136,10 +139,10 @@ test("test_footnote_ref_open", async () => {
 // 下に開いたツールチップは番号の下にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が上側にある（Below）
 test("test_footnote_ref_below", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--below",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--below",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const layout = await tipLayout(page);
   expect(layout.tipTop).toBeGreaterThanOrEqual(layout.linkBottom);
@@ -152,10 +155,10 @@ test("test_footnote_ref_below", async () => {
 // 中身がリンクを持つと role="group" で、番号が aria-details で指し、中のリンクへ Tab で移れる（WithLink）
 test("test_footnote_ref_with_link", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--with-link",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--with-link",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const tip = page.locator(".mdmark-fn-tip");
   await expect(tip.getAttribute("role")).resolves.toBe("group");
@@ -176,7 +179,10 @@ test("test_footnote_ref_with_link", async () => {
 test("test_footnote_ref_long", async () => {
   // 準備・実行
   for (const viewport of [WIDE_VIEWPORT, NARROW_VIEWPORT]) {
-    const page = await holder.openStory("parts-footnoteref--long", viewport);
+    const page = await holder.openStory({
+      id: "parts-footnoteref--long",
+      viewport,
+    });
     // 検証
     const bodies = page.locator(".mdmark-fn-tip-body");
     await expect(bodies.count()).resolves.toBe(2);
@@ -202,10 +208,10 @@ test("test_footnote_ref_long", async () => {
 // 2 桁の番号と 2 回目の参照の id を持つ（TwoDigits）
 test("test_footnote_ref_two_digits", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--two-digits",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--two-digits",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const link = page.locator(".mdmark-fn-link");
   await expect(linkText(page)).resolves.toMatchObject({ text: "脚注 12" });
@@ -218,7 +224,10 @@ test("test_footnote_ref_two_digits", async () => {
 // 描いた直後の一覧は閉じていて、見出し `脚注（2 件）` だけが出る（Closed）
 test("test_footnotes_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-footnotes--closed", WIDE_VIEWPORT);
+  const page = await holder.openStory({
+    id: "parts-footnotes--closed",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const details = page.locator("details.mdmark-footnotes");
   await expect(details.getAttribute("open")).resolves.toBeNull();
@@ -233,7 +242,10 @@ test("test_footnotes_closed", async () => {
 // 開いた一覧は、角括弧付きの番号と中身と末尾の戻るリンクを並べる（Open）
 test("test_footnotes_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-footnotes--open", WIDE_VIEWPORT);
+  const page = await holder.openStory({
+    id: "parts-footnotes--open",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const items = await page.locator(".mdmark-fn-item").evaluateAll((elements) =>
     elements.map((element) => ({
@@ -264,10 +276,10 @@ test("test_footnotes_open", async () => {
 // 2 回参照した脚注は、項目 1 つに a・b の戻るリンクを並べる（ReferencedTwice）
 test("test_footnotes_referenced_twice", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnotes--referenced-twice",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnotes--referenced-twice",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   await expect(page.locator(".mdmark-fn-item").count()).resolves.toBe(1);
   const backs = await page.locator(".mdmark-fn-back").evaluateAll((elements) =>
@@ -286,7 +298,10 @@ test("test_footnotes_referenced_twice", async () => {
 test("test_footnotes_long", async () => {
   // 準備・実行
   for (const viewport of [WIDE_VIEWPORT, NARROW_VIEWPORT]) {
-    const page = await holder.openStory("parts-footnotes--long", viewport);
+    const page = await holder.openStory({
+      id: "parts-footnotes--long",
+      viewport,
+    });
     // 検証
     const first = page.locator(".mdmark-fn-item").first();
     await expect(first.locator("p").count()).resolves.toBe(2);
@@ -301,10 +316,10 @@ test("test_footnotes_long", async () => {
 // 注記の参照は、注記の色の「※」と番号の上付きのマーカーで、開くとタイトル `注記 1` と本文のツールチップを出す（Annotation）
 test("test_footnote_ref_annotation", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--annotation",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--annotation",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   await expect(linkText(page)).resolves.toEqual({
     text: "注記 1",
@@ -338,10 +353,10 @@ test("test_footnote_ref_annotation", async () => {
 // 脚注の番号の直後に続く注記の参照は、押す範囲が重ならないよう 24px 以上空ける（AnnotationAfterRef）
 test("test_footnote_ref_annotation_after_ref", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnoteref--annotation-after-ref",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnoteref--annotation-after-ref",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const centers = await page
     .locator(".mdmark-fn-link")
@@ -361,10 +376,10 @@ test("test_footnote_ref_annotation_after_ref", async () => {
 // 注記の一覧は、見出し `注記（2 件）` と「※」と番号の頭、参照ごとの戻るリンクを並べる（Annotations）
 test("test_footnotes_annotations", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-footnotes--annotations",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-footnotes--annotations",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   await expect(page.locator("summary").innerText()).resolves.toBe(
     "注記（2 件）",

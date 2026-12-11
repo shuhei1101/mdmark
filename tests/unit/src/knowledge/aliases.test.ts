@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as AliasesModule from "../../../../src/knowledge/aliases.ts";
 
 /** エイリアスを作る処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
-const loadAliases = (): Promise<
-  typeof import("../../../../src/knowledge/aliases.ts")
-> =>
+const loadAliases = (): Promise<typeof AliasesModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/knowledge/aliases.ts",
@@ -55,18 +54,22 @@ const COMMANDS_SOURCE = {
 };
 
 /** 種類を `alias_type` にした、ファイル 1 つを 1 件にする行 */
-function typedRow(
-  id: string,
-  aliasType: string,
-  extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+const typedRow = ({
+  id,
+  aliasType,
+  extra = {},
+}: {
+  id: string;
+  aliasType: string;
+  extra?: Record<string, unknown>;
+}): Record<string, unknown> => {
   return {
     id,
     paths: [`${id}/*.yaml`],
     alias_type: aliasType,
     ...extra,
   };
-}
+};
 
 // records を持つ行と持たない行から、metadata を適用したエイリアスを並びの順に作り、env と読み込まない行を除く（正常系）
 test("test_build_aliases", async () => {
@@ -75,8 +78,8 @@ test("test_build_aliases", async () => {
   const rows = [
     TERMS_ROW,
     COMMANDS_ROW,
-    { ...typedRow("off", "term"), enabled: false },
-    typedRow("servers", "env"),
+    { ...typedRow({ id: "off", aliasType: "term" }), enabled: false },
+    typedRow({ id: "servers", aliasType: "env" }),
   ];
   const sources = [
     TERMS_SOURCE,
@@ -125,19 +128,27 @@ test("test_build_aliases_when_invalid_rows", async () => {
   const rows = [
     TERMS_ROW,
     // 1: records のキーがファイルに無い
-    typedRow("no-records", "term", { records: "items" }),
+    typedRow({
+      id: "no-records",
+      aliasType: "term",
+      extra: { records: "items" },
+    }),
     // 2: description を取る列 missing_col がレコードに無い
-    typedRow("no-column", "term", {
-      metadata: { description: "missing_col" },
+    typedRow({
+      id: "no-column",
+      aliasType: "term",
+      extra: {
+        metadata: { description: "missing_col" },
+      },
     }),
     // 3: 行の alias_type が種類に無い
-    typedRow("unknown-type", "memo"),
+    typedRow({ id: "unknown-type", aliasType: "memo" }),
     // 4: command が空
-    typedRow("empty-command", "command"),
+    typedRow({ id: "empty-command", aliasType: "command" }),
     // 5: 行の id が terms と同じ
-    typedRow("terms", "term"),
+    typedRow({ id: "terms", aliasType: "term" }),
     // 6: エイリアスの id が terms のレコード ws と同じ
-    typedRow("dup-alias", "term"),
+    typedRow({ id: "dup-alias", aliasType: "term" }),
   ];
   const sources = [
     TERMS_SOURCE,
@@ -214,7 +225,9 @@ test("test_build_aliases_when_rows_not_usable", async () => {
 test("test_build_aliases_when_values_coerced", async () => {
   // 準備
   const { buildAliases } = await loadAliases();
-  const rows = [typedRow("cmds", "command", { records: "items" })];
+  const rows = [
+    typedRow({ id: "cmds", aliasType: "command", extra: { records: "items" } }),
+  ];
   const sources = [
     {
       rowId: "cmds",
@@ -249,8 +262,12 @@ test("test_build_aliases_when_name_missing", async () => {
   // 準備
   const { buildAliases } = await loadAliases();
   const rows = [
-    typedRow("with-records", "term", { records: "terms", body_file: "path" }),
-    typedRow("commands", "command"),
+    typedRow({
+      id: "with-records",
+      aliasType: "term",
+      extra: { records: "terms", body_file: "path" },
+    }),
+    typedRow({ id: "commands", aliasType: "command" }),
   ];
   const sources = [
     {
@@ -282,8 +299,12 @@ test("test_build_aliases_when_fields_missing", async () => {
   // 準備
   const { buildAliases } = await loadAliases();
   const rows = [
-    typedRow("cmds", "command", {
-      metadata: { description: "meaning", command: "cmd" },
+    typedRow({
+      id: "cmds",
+      aliasType: "command",
+      extra: {
+        metadata: { description: "meaning", command: "cmd" },
+      },
     }),
   ];
   const sources = [
@@ -307,7 +328,7 @@ test("test_build_aliases_when_fields_missing", async () => {
 test("test_build_aliases_when_env_has_no_url_and_port", async () => {
   // 準備
   const { buildAliases } = await loadAliases();
-  const rows = [typedRow("servers", "env")];
+  const rows = [typedRow({ id: "servers", aliasType: "env" })];
   const sources = [
     { rowId: "servers", path: "servers/a.yaml", data: { id: "a", name: "A" } },
     {
@@ -332,7 +353,10 @@ test("test_build_aliases_when_env_has_no_url_and_port", async () => {
 test("test_build_aliases_when_id_same_as_env", async () => {
   // 準備
   const { buildAliases } = await loadAliases();
-  const rows = [typedRow("servers", "env"), typedRow("urls", "url")];
+  const rows = [
+    typedRow({ id: "servers", aliasType: "env" }),
+    typedRow({ id: "urls", aliasType: "url" }),
+  ];
   const sources = [
     {
       rowId: "servers",

@@ -7,8 +7,8 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 画像の図のストーリーを開き、図と中の要素の位置を返却する */
-async function open(id: string) {
-  const page = await holder.openStory(`parts-imagefigure--${id}`);
+const open = async (id: string) => {
+  const page = await holder.openStory({ id: `parts-imagefigure--${id}` });
   const layout = await page.evaluate(() => {
     const root = document.querySelector(".mdmark") as HTMLElement;
     const figure = root.querySelector("figure.mdmark-image") as HTMLElement;
@@ -64,7 +64,7 @@ async function open(id: string) {
     };
   });
   return { page, layout };
-}
+};
 
 // title をキャプションにして画像の下に出し、画像を拡大のボタンで包んで右上に拡大のアイコンを配置する（Caption）
 test("test_caption", async () => {
@@ -242,7 +242,7 @@ test("test_long_caption", async () => {
 });
 
 /** 画像を読み込み終えるまで待ち、画像と拡大のアイコンの位置・元の大きさ・画面の高さを返却する */
-async function readTallImage(id: string) {
+const readTallImage = async (id: string) => {
   const { page } = await open(id);
   await page.waitForFunction(() => {
     const image = document.querySelector(
@@ -272,7 +272,7 @@ async function readTallImage(id: string) {
       viewportHeight: window.innerHeight,
     };
   });
-}
+};
 
 // 縦長の画像は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、拡大のアイコンが縮んだ画像の右上に付く（TallImage）
 test("test_tall_image", async () => {

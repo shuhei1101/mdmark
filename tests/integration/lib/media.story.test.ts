@@ -8,12 +8,18 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 動画と音声のストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-media--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-media--${id}` });
+};
 
 /** 要素が持つ属性の名前と、出ているか */
-async function readMedia(page: Page, selector: string) {
+const readMedia = async ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}) => {
   return page.evaluate((target) => {
     const element = document.querySelector(target) as HTMLElement;
     const figure = element.closest("figure") as HTMLElement;
@@ -36,14 +42,17 @@ async function readMedia(page: Page, selector: string) {
       captionDisplay: caption ? getComputedStyle(caption).display : null,
     };
   }, selector);
-}
+};
 
 // poster と title を持つ動画は、再生バーを出し、下にキャプションを出す（Video）
 test("test_video", async () => {
   // 準備・実行
   const page = await open("video");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.attributes).toMatchObject({
     controls: "",
     playsinline: "",
@@ -64,7 +73,10 @@ test("test_video_autoplay", async () => {
   // 準備・実行
   const page = await open("video-autoplay");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.attributes).toMatchObject({
     autoplay: "",
     muted: "",
@@ -84,7 +96,10 @@ test("test_video_no_caption", async () => {
   // 準備・実行
   const page = await open("video-no-caption");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.caption).toBeNull();
   expect(media.attributes["aria-label"]).toBe("操作の動画");
 });
@@ -94,7 +109,10 @@ test("test_audio", async () => {
   // 準備・実行
   const page = await open("audio");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media audio");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media audio",
+  });
   expect(media.attributes).toMatchObject({
     controls: "",
     preload: "metadata",
@@ -113,7 +131,10 @@ test("test_video_print", async () => {
   // 実行
   await page.emulateMedia({ media: "print" });
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.display).toBe("none");
   expect(media.printDisplay).toBe("block");
   expect(media.captionDisplay).not.toBe("none");
@@ -133,7 +154,7 @@ test("test_video_print", async () => {
 });
 
 /** 再生のボタンの属性・ラベル・キャプションと、アイコンと枠線の出方 */
-async function readOpener(page: Page) {
+const readOpener = async (page: Page) => {
   return page.evaluate(() => {
     const button = document.querySelector(
       "button.mdmark-media-open",
@@ -160,7 +181,7 @@ async function readOpener(page: Page) {
       hasPlayer: document.querySelector("video, audio") !== null,
     };
   });
-}
+};
 
 // 表のセルの中の動画は、ラベルと再生のアイコンのボタンにする（OpenButton）
 test("test_open_button", async () => {
@@ -256,7 +277,7 @@ test("test_open_button_print", async () => {
 });
 
 /** リサイズハンドルと L 字の線の出方 */
-async function readHandle(page: Page) {
+const readHandle = async (page: Page) => {
   return page.evaluate(() => {
     const handle = document.querySelector(
       "button.mdmark-media-resize",
@@ -279,15 +300,15 @@ async function readHandle(page: Page) {
       focused: document.activeElement === handle,
     };
   });
-}
+};
 
 /** リサイズハンドルの出方（ハンドルを付け終えるまで待つ） */
-async function readResize(page: Page) {
+const readResize = async (page: Page) => {
   await page.waitForSelector("button.mdmark-media-resize", {
     state: "attached",
   });
   return readHandle(page);
-}
+};
 
 // 動画の右下の角の下に 24×24 の押せる範囲があり、再生バーに重ならず、L 字の線は出さない（VideoResizable）
 test("test_video_resizable", async () => {
@@ -365,13 +386,16 @@ test("test_video_resizable_print", async () => {
   // 検証
   const resize = await readResize(page);
   expect(resize.handleDisplay).toBe("none");
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.printDisplay).toBe("block");
   expect(media.caption).toBe("素材の確認");
 });
 
 /** 動画の描いた大きさと画面の高さ（メタデータを読み込むまで待つ） */
-async function readVideoSize(page: Page) {
+const readVideoSize = async (page: Page) => {
   await page.waitForFunction(
     () =>
       (document.querySelector("figure.mdmark-media video") as HTMLVideoElement)
@@ -390,7 +414,7 @@ async function readVideoSize(page: Page) {
       viewportHeight: window.innerHeight,
     };
   });
-}
+};
 
 // 縦の動画は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、ハンドルが縮んだ動画の角に付く（VideoPortrait）
 test("test_video_portrait", async () => {

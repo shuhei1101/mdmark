@@ -1,6 +1,7 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, commitAll, git, initRepository } from "../../helpers/git.ts";
 
@@ -17,26 +18,35 @@ const createTempDir = useTempDirs();
  * `docs/a.md` を書き換えてコミットし、`docs/b.md` をコミットせずに書き換え、
  * `docs/d.md` と `docs/x.log` を新しく配置した git のフォルダを作る
  */
-async function createChangedRepository(): Promise<string> {
+const createChangedRepository = async (): Promise<string> => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    ".gitignore": "*.log\n",
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
-    "docs/c.md": "# C\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      ".gitignore": "*.log\n",
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n",
+    },
   });
   await initRepository(dir);
-  await commitAll(dir, "最初のコミット");
-  await git(dir, "tag", BASE_TAG);
-  await writeFiles(dir, { "docs/a.md": "# A\n\n書き換えた。\n" });
-  await commitAll(dir, "a を書き換える");
-  await writeFiles(dir, {
-    "docs/b.md": "# B\n\nコミットしていない。\n",
-    "docs/d.md": "# D\n",
-    "docs/x.log": "ログ\n",
+  await commitAll({ dir, message: "最初のコミット" });
+  await git({ cwd: dir, args: ["tag", BASE_TAG] });
+  await writeFiles({
+    root: dir,
+    files: { "docs/a.md": "# A\n\n書き換えた。\n" },
+  });
+  await commitAll({ dir, message: "a を書き換える" });
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/b.md": "# B\n\nコミットしていない。\n",
+      "docs/d.md": "# D\n",
+      "docs/x.log": "ログ\n",
+    },
   });
   return dir;
-}
+};
 
 // merge-base からのコミット済み・未コミットの変更と新しいファイルを、索引のフォルダからのパスで返却する（正常系）
 test("test_changed_paths_since", async () => {
@@ -67,8 +77,8 @@ test("test_changed_paths_since_when_ref_unknown", async () => {
   }).catch((caught: unknown) => caught);
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toContain("no-such-ref");
-  expect((error as Error).message).toContain("fetch-depth");
+  expect(unchecked<Error>(error).message).toContain("no-such-ref");
+  expect(unchecked<Error>(error).message).toContain("fetch-depth");
 });
 
 // git のリポジトリの中に無いフォルダは CliError にする（異常系）
@@ -85,7 +95,7 @@ test("test_changed_paths_since_when_not_repository", async () => {
   }).catch((caught: unknown) => caught);
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toContain("main");
+  expect(unchecked<Error>(error).message).toContain("main");
 });
 
 // `-` で始まる ref を git の引数に指定しない（異常系）

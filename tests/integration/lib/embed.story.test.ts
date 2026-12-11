@@ -12,7 +12,7 @@ afterAll(holder.close);
 // 外部ライブラリを読み込んでいる間、図の高さを先に取り、破線の枠に「図を読み込んでいます」を出す（Loading）
 test("test_loading", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-embed--loading");
+  const page = await holder.openStory({ id: "parts-embed--loading" });
   // 検証
   const embed = page.locator(".mdmark-embed");
   await expect(embed.getAttribute("role")).resolves.toBe("status");

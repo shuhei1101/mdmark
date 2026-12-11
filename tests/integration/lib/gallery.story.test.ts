@@ -10,8 +10,14 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 900, height: 700 };
 
 /** ギャラリーのストーリーを開き、列の数と画像の図の位置を返却する */
-async function open(id: string, viewport = WIDE_VIEWPORT) {
-  const page = await holder.openStory(`parts-gallery--${id}`, viewport);
+const open = async ({
+  id,
+  viewport = WIDE_VIEWPORT,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}) => {
+  const page = await holder.openStory({ id: `parts-gallery--${id}`, viewport });
   const layout = await page.evaluate(() => {
     const grid = document.querySelector(".mdmark-gallery-grid") as HTMLElement;
     const figures = [...grid.querySelectorAll(":scope > figure.mdmark-image")];
@@ -32,22 +38,22 @@ async function open(id: string, viewport = WIDE_VIEWPORT) {
     };
   });
   return { page, layout };
-}
+};
 
 /** 上から順に並ぶ行ごとの画像の数 */
-function countPerRow(boxes: { top: number }[]): number[] {
+const countPerRow = (boxes: { top: number }[]): number[] => {
   const rows = new Map<number, number>();
   for (const box of boxes) {
     const key = Math.round(box.top);
     rows.set(key, (rows.get(key) ?? 0) + 1);
   }
-  return [...rows.entries()].sort(([a], [b]) => a - b).map(([, n]) => n);
-}
+  return [...rows.entries()].sort((...[[a], [b]]) => a - b).map(([, n]) => n);
+};
 
 // cols=3 の 4 枚は、3 列で並べて 4 枚目を 2 行目に配置する（ThreeColumns）
 test("test_three_columns", async () => {
   // 準備・実行
-  const { page, layout } = await open("three-columns");
+  const { page, layout } = await open({ id: "three-columns" });
   // 検証
   await expect(
     page.locator(".mdmark-gallery").getAttribute("style"),
@@ -62,7 +68,7 @@ test("test_three_columns", async () => {
 // cols を省いた既定は 2 列（TwoColumns）
 test("test_two_columns", async () => {
   // 準備・実行
-  const { layout } = await open("two-columns");
+  const { layout } = await open({ id: "two-columns" });
   // 検証
   expect(layout.columns).toBe(2);
   expect(countPerRow(layout.boxes)).toEqual([2, 2]);
@@ -71,7 +77,7 @@ test("test_two_columns", async () => {
 // 配置場所が 32rem より狭いと、cols=3 でも 2 列に減らす（NarrowTwo）
 test("test_narrow_two", async () => {
   // 準備・実行
-  const { page, layout } = await open("narrow-two");
+  const { page, layout } = await open({ id: "narrow-two" });
   // 検証
   expect(layout.columns).toBe(2);
   expect(countPerRow(layout.boxes)).toEqual([2, 2]);
@@ -84,7 +90,7 @@ test("test_narrow_two", async () => {
 // 配置場所が 20rem より狭いと、1 列に減らす（NarrowOne）
 test("test_narrow_one", async () => {
   // 準備・実行
-  const { page, layout } = await open("narrow-one");
+  const { page, layout } = await open({ id: "narrow-one" });
   // 検証
   expect(layout.columns).toBe(1);
   expect(countPerRow(layout.boxes)).toEqual([1, 1, 1, 1]);
@@ -94,7 +100,7 @@ test("test_narrow_one", async () => {
 // fig のマーカーを付けたギャラリーは、外側の図の下に `図 2`、中の画像に `図 2a`・`図 2b` を出す（Numbered）
 test("test_numbered", async () => {
   // 準備・実行
-  const { page } = await open("numbered");
+  const { page } = await open({ id: "numbered" });
   // 検証
   const outer = page.locator("figure#fig-schemes");
   await expect(

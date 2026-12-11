@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { LoadedConfig } from "../../../../src/cli/config.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   CLEAN_INDEX,
   createIo,
@@ -21,30 +22,34 @@ const loadCheck = () => import("../../../../src/cli/check.ts");
 const createTempDir = useTempDirs();
 
 /** build の設定を `lines` で書き換えられる、ずれの無いフォルダを作る */
-async function createCleanDir(options?: {
+const createCleanDir = async ({
+  buildLines: buildLinesOption,
+  extraDocs,
+}: {
   buildLines?: string[];
   extraDocs?: string;
-}): Promise<string> {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
-  const buildLines = options?.buildLines ?? [
+  const buildLines = buildLinesOption ?? [
     '  include: ["docs/*.md"]',
     "  out: dist/docs.html",
   ];
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: docs/index.yaml",
-      "build:",
-      ...buildLines,
-      "",
-    ].join("\n"),
-    "docs/index.yaml": options?.extraDocs
-      ? `${CLEAN_INDEX}${options.extraDocs}`
-      : CLEAN_INDEX,
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: docs/index.yaml",
+        "build:",
+        ...buildLines,
+        "",
+      ].join("\n"),
+      "docs/index.yaml": extraDocs ? `${CLEAN_INDEX}${extraDocs}` : CLEAN_INDEX,
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   return dir;
-}
+};
 
 // ずれの無いフォルダで 0 件（正常系）
 test("test_run_check", async () => {
@@ -53,7 +58,7 @@ test("test_run_check", async () => {
   const dir = await createCleanDir();
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({}, io);
+  const code = await runCheck({ options: {}, io });
   // 検証
   expect(code).toBe(0);
   expect(stdout).toEqual(["ずれ 0 件"]);
@@ -69,7 +74,7 @@ test("test_run_check_when_drift", async () => {
   });
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({}, io);
+  const code = await runCheck({ options: {}, io });
   // 検証
   expect(code).toBe(1);
   expect(stdout).toHaveLength(3);
@@ -91,7 +96,7 @@ test("test_run_check_when_no_documents", async () => {
   });
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({}, io);
+  const code = await runCheck({ options: {}, io });
   // 検証
   expect(code).toBe(1);
   expect(
@@ -114,7 +119,7 @@ test("test_run_check_when_entry_outside", async () => {
   });
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({}, io);
+  const code = await runCheck({ options: {}, io });
   // 検証
   expect(code).toBe(1);
   expect(
@@ -133,34 +138,42 @@ test("test_collect_check_issues", async () => {
     extraDocs: "  - id: old\n    path: old.md\n    title: Old\n",
   });
   // 実行
-  const issues = await collectCheckIssues(join(dir, "mdmark.config.yaml"));
+  const issues = await collectCheckIssues({
+    path: join(dir, "mdmark.config.yaml"),
+  });
   // 検証
   expect(issues.map((issue) => issue.kind)).toEqual(["schema", "missing_doc"]);
 });
 
 /** 設定ファイルのフォルダの直下に索引（`index.yaml`）と文書 `a.md`・`b.md` を配置したフォルダを作る */
-async function createRootDir(options?: {
+const createRootDir = async ({
+  configLines,
+  extraDocs,
+  aMarkdown,
+  files,
+}: {
   configLines?: string[];
   aMarkdown?: string;
   extraDocs?: string;
   files?: Record<string, string>;
-}): Promise<string> {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: index.yaml",
-      ...(options?.configLines ?? []),
-      "",
-    ].join("\n"),
-    "index.yaml": options?.extraDocs
-      ? `${CLEAN_INDEX}${options.extraDocs}`
-      : CLEAN_INDEX,
-    "a.md": options?.aMarkdown ?? "# A\n",
-    "b.md": "# B\n",
-    ...options?.files,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: index.yaml",
+        ...(configLines ?? []),
+        "",
+      ].join("\n"),
+      "index.yaml": extraDocs ? `${CLEAN_INDEX}${extraDocs}` : CLEAN_INDEX,
+      "a.md": aMarkdown ?? "# A\n",
+      "b.md": "# B\n",
+      ...files,
+    },
   });
   return dir;
-}
+};
 
 /** 3 行目に知らないマーカー `<!-- tabz -->` を持つ文書 */
 const TABZ_MARKDOWN = "# A\n\n<!-- tabz -->\n";
@@ -174,12 +187,15 @@ const BROKEN_EXTENSION = [
 ].join("\n");
 
 /** 設定ファイルのフォルダを `dir` にした読み込み済みの設定を作る */
-function createLoaded(
-  dir: string,
-  config: Record<string, unknown>,
-): LoadedConfig {
+const createLoaded = ({
+  dir,
+  config,
+}: {
+  dir: string;
+  config: Record<string, unknown>;
+}): LoadedConfig => {
   return { path: join(dir, "mdmark.config.yaml"), dir, config };
-}
+};
 
 // 知っているマーカーに該当しないマーカーだけをずれにする（正常系）
 test("test_check_unknown_marks", async () => {
@@ -198,7 +214,11 @@ test("test_check_unknown_marks", async () => {
     },
   ];
   // 実行
-  const issues = checkUnknownMarks(documents, {}, new Set());
+  const issues = checkUnknownMarks({
+    documents,
+    config: {},
+    directives: new Set(),
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
@@ -239,7 +259,7 @@ test("test_check_plain_markdown", async () => {
   ];
   const known = new Set(["table", "features", "mermaid"]);
   // 実行
-  const issues = checkPlainMarkdown(documents, known);
+  const issues = checkPlainMarkdown({ documents, known });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
@@ -271,7 +291,11 @@ test("test_check_unknown_marks_when_known_by_config", async () => {
     check: { ignore: ["prettier-ignore"] },
   };
   // 実行
-  const issues = checkUnknownMarks(documents, config, new Set(["greet"]));
+  const issues = checkUnknownMarks({
+    documents,
+    config,
+    directives: new Set(["greet"]),
+  });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -281,15 +305,27 @@ test("test_load_extension_directives", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/example.js": await readFile(
-      join(import.meta.dirname, "../../../../templates/extensions/example.js"),
-      "utf8",
-    ),
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/example.js": await readFile(
+        join(
+          import.meta.dirname,
+          "../../../../templates/extensions/example.js",
+        ),
+        "utf8",
+      ),
+    },
   });
-  const loaded = createLoaded(dir, { extensions: ["extensions/example.js"] });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/example.js"] },
+  });
   // 実行
-  const result = await loadExtensionDirectives(loaded, "mdmark.config.yaml");
+  const result = await loadExtensionDirectives({
+    loaded,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.directives).toEqual(new Set(["greet"]));
   expect(result.issues).toEqual([]);
@@ -300,10 +336,19 @@ test("test_load_extension_directives_when_browser_api", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, { "extensions/broken.js": BROKEN_EXTENSION });
-  const loaded = createLoaded(dir, { extensions: ["extensions/broken.js"] });
+  await writeFiles({
+    root: dir,
+    files: { "extensions/broken.js": BROKEN_EXTENSION },
+  });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/broken.js"] },
+  });
   // 実行
-  const result = await loadExtensionDirectives(loaded, "mdmark.config.yaml");
+  const result = await loadExtensionDirectives({
+    loaded,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.directives.size).toBe(0);
   expect(result.issues).toHaveLength(1);
@@ -320,12 +365,21 @@ test("test_load_extension_directives_when_no_directive", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/x.js": 'export default { name: "x" };\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/x.js": 'export default { name: "x" };\n',
+    },
   });
-  const loaded = createLoaded(dir, { extensions: ["extensions/x.js"] });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/x.js"] },
+  });
   // 実行
-  const result = await loadExtensionDirectives(loaded, "mdmark.config.yaml");
+  const result = await loadExtensionDirectives({
+    loaded,
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.directives.size).toBe(0);
   expect(result.issues).toHaveLength(1);
@@ -340,16 +394,16 @@ test("test_load_extension_directives_when_file_missing", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, { extensions: ["missing.js"] });
+  const loaded = createLoaded({ dir, config: { extensions: ["missing.js"] } });
   const failingImport = async (): Promise<unknown> => {
     throw new Error("無いファイルの拡張は読み込まないはずです");
   };
   // 実行
-  const result = await loadExtensionDirectives(
+  const result = await loadExtensionDirectives({
     loaded,
-    "mdmark.config.yaml",
-    failingImport,
-  );
+    file: "mdmark.config.yaml",
+    importCode: failingImport,
+  });
   // 検証
   expect(result.directives.size).toBe(0);
   expect(result.issues).toEqual([]);
@@ -360,15 +414,21 @@ test("test_collect_check_documents", async () => {
   // 準備
   const { collectCheckDocuments } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "docs/index.yaml": CLEAN_INDEX,
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
-    "notes/c.md": "# C\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/index.yaml": CLEAN_INDEX,
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+      "notes/c.md": "# C\n",
+    },
   });
-  const loaded = createLoaded(dir, {
-    index: "docs/index.yaml",
-    build: { include: ["docs/b.md", "notes/c.md"], out: "dist/docs.html" },
+  const loaded = createLoaded({
+    dir,
+    config: {
+      index: "docs/index.yaml",
+      build: { include: ["docs/b.md", "notes/c.md"], out: "dist/docs.html" },
+    },
   });
   // 実行
   const documents = await collectCheckDocuments(loaded);
@@ -385,7 +445,7 @@ test("test_collect_check_documents_when_no_index_and_build", async () => {
   // 準備
   const { collectCheckDocuments } = await loadCheck();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, { version: "v0.3.0" });
+  const loaded = createLoaded({ dir, config: { version: "v0.3.0" } });
   // 実行
   const documents = await collectCheckDocuments(loaded);
   // 検証
@@ -401,7 +461,9 @@ test("test_collect_check_issues_when_unknown_mark", async () => {
     extraDocs: "  - id: old\n    path: old.md\n    title: Old\n",
   });
   // 実行
-  const issues = await collectCheckIssues(join(dir, "mdmark.config.yaml"));
+  const issues = await collectCheckIssues({
+    path: join(dir, "mdmark.config.yaml"),
+  });
   // 検証
   expect(issues.map((issue) => issue.kind)).toEqual([
     "missing_doc",
@@ -437,16 +499,16 @@ test("test_collect_check_issues_when_plain_md_has_marks", async () => {
     configLines: ["check:", "  suggestMarkExtension: false"],
   });
   // 実行
-  const byDefault = await collectCheckIssues(
-    join(defaultDir, "mdmark.config.yaml"),
-  );
-  const bySetting = await collectCheckIssues(
-    join(offDir, "mdmark.config.yaml"),
-  );
-  const byUpgrade = await collectCheckIssues(
-    join(defaultDir, "mdmark.config.yaml"),
-    { unknownMarks: false },
-  );
+  const byDefault = await collectCheckIssues({
+    path: join(defaultDir, "mdmark.config.yaml"),
+  });
+  const bySetting = await collectCheckIssues({
+    path: join(offDir, "mdmark.config.yaml"),
+  });
+  const byUpgrade = await collectCheckIssues({
+    path: join(defaultDir, "mdmark.config.yaml"),
+    options: { unknownMarks: false },
+  });
   // 検証
   expect(
     byDefault.map((issue) => [issue.kind, issue.file, issue.where]),
@@ -480,12 +542,12 @@ test("test_collect_check_issues_when_unknown_color_theme", async () => {
     configLines: ["colorTheme: theme-slate", ...buildLines],
   });
   // 実行
-  const unknownIssues = await collectCheckIssues(
-    join(unknownDir, "mdmark.config.yaml"),
-  );
-  const knownIssues = await collectCheckIssues(
-    join(knownDir, "mdmark.config.yaml"),
-  );
+  const unknownIssues = await collectCheckIssues({
+    path: join(unknownDir, "mdmark.config.yaml"),
+  });
+  const knownIssues = await collectCheckIssues({
+    path: join(knownDir, "mdmark.config.yaml"),
+  });
   // 検証
   expect(unknownIssues.map((issue) => issue.kind)).toEqual([
     "schema",
@@ -519,12 +581,12 @@ test("test_collect_check_issues_when_unknown_color_scheme", async () => {
     configLines: ["colorScheme: dark"],
   });
   // 実行
-  const unknownIssues = await collectCheckIssues(
-    join(unknownDir, "mdmark.config.yaml"),
-  );
-  const knownIssues = await collectCheckIssues(
-    join(knownDir, "mdmark.config.yaml"),
-  );
+  const unknownIssues = await collectCheckIssues({
+    path: join(unknownDir, "mdmark.config.yaml"),
+  });
+  const knownIssues = await collectCheckIssues({
+    path: join(knownDir, "mdmark.config.yaml"),
+  });
   // 検証
   const kinds = unknownIssues.map((issue) => issue.kind);
   expect(kinds.indexOf("unknown_color_scheme")).toBe(
@@ -567,7 +629,9 @@ test("test_collect_check_issues_when_alias_drift", async () => {
     },
   });
   // 実行
-  const issues = await collectCheckIssues(join(dir, "mdmark.config.yaml"));
+  const issues = await collectCheckIssues({
+    path: join(dir, "mdmark.config.yaml"),
+  });
   // 検証
   expect(issues.map((issue) => issue.kind)).toEqual([
     "alias_no_files",
@@ -594,8 +658,11 @@ test("test_collect_check_issues_when_unknown_marks_off", async () => {
     files: { "broken.js": BROKEN_EXTENSION },
   });
   // 実行
-  const issues = await collectCheckIssues(join(dir, "mdmark.config.yaml"), {
-    unknownMarks: false,
+  const issues = await collectCheckIssues({
+    path: join(dir, "mdmark.config.yaml"),
+    options: {
+      unknownMarks: false,
+    },
   });
   // 検証
   expect(issues).toEqual([]);
@@ -610,7 +677,7 @@ test("test_run_check_when_unknown_mark", async () => {
   });
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({}, io);
+  const code = await runCheck({ options: {}, io });
   // 検証
   expect(code).toBe(1);
   expect(
@@ -629,8 +696,11 @@ test("test_run_check_when_base_given", async () => {
   const withBase = createIo(dir);
   const withoutBase = createIo(dir);
   // 実行
-  const codeWithBase = await runCheck({ base: BASE_TAG }, withBase.io);
-  const codeWithoutBase = await runCheck({}, withoutBase.io);
+  const codeWithBase = await runCheck({
+    options: { base: BASE_TAG },
+    io: withBase.io,
+  });
+  const codeWithoutBase = await runCheck({ options: {}, io: withoutBase.io });
   // 検証
   expect(codeWithBase).toBe(1);
   expect(withBase.stdout).toHaveLength(2);
@@ -650,11 +720,11 @@ test("test_run_check_when_base_unknown", async () => {
   await setUpChangeTogetherRepository(dir);
   const { io, stdout } = createIo(dir);
   // 実行・検証
-  const error = await runCheck({ base: "no-such-ref" }, io).catch(
+  const error = await runCheck({ options: { base: "no-such-ref" }, io }).catch(
     (caught: unknown) => caught,
   );
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toContain("no-such-ref");
+  expect(unchecked<Error>(error).message).toContain("no-such-ref");
   expect(stdout.some((line) => line.startsWith("ずれ"))).toBe(false);
 });
 
@@ -663,19 +733,25 @@ test("test_collect_check_issues_when_base_without_index", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+    },
   });
   const path = join(dir, "mdmark.config.yaml");
   // 実行
-  const withoutBase = await collectCheckIssues(path);
-  const withBase = await collectCheckIssues(path, { base: "no-such-ref" });
+  const withoutBase = await collectCheckIssues({ path });
+  const withBase = await collectCheckIssues({
+    path,
+    options: { base: "no-such-ref" },
+  });
   // 検証
   expect(withBase).toEqual(withoutBase);
 });
@@ -685,19 +761,24 @@ test("test_collect_check_issues_when_missing_file", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "assets:",
-      "  root: none",
-      "build:",
-      '  include: ["a.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": ["# A", "![図](x.png)", "", "<!-- tabz -->", ""].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "assets:",
+        "  root: none",
+        "build:",
+        '  include: ["a.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": ["# A", "![図](x.png)", "", "<!-- tabz -->", ""].join("\n"),
+    },
   });
   // 実行
-  const issues = await collectCheckIssues(join(dir, "mdmark.config.yaml"));
+  const issues = await collectCheckIssues({
+    path: join(dir, "mdmark.config.yaml"),
+  });
   // 検証
   expect(
     issues.map((issue) => ({ kind: issue.kind, where: issue.where })),
@@ -709,32 +790,41 @@ test("test_collect_check_issues_when_missing_file", async () => {
 });
 
 /** 読み込めないグラフの定義のマーカー（開きが先頭の行） */
-const BROKEN_CHART = wrapDirective("chart", '{ "type": "nope" }');
+const BROKEN_CHART = wrapDirective({
+  directive: "chart",
+  json: '{ "type": "nope" }',
+});
 
 // 図の点検のずれを最後に返却し、upgrade の呼び方でも点検する（正常系）
 test("test_collect_check_issues_when_diagram", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["docs/*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "docs/a.md": [
-      "# A",
-      "",
-      wrapDirective("chart", "{ broken"),
-      "![図](x.png)",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["docs/*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "docs/a.md": [
+        "# A",
+        "",
+        wrapDirective({ directive: "chart", json: "{ broken" }),
+        "![図](x.png)",
+        "",
+      ].join("\n"),
+    },
   });
   const path = join(dir, "mdmark.config.yaml");
   // 実行
-  const checked = await collectCheckIssues(path);
-  const upgraded = await collectCheckIssues(path, { unknownMarks: false });
+  const checked = await collectCheckIssues({ path });
+  const upgraded = await collectCheckIssues({
+    path,
+    options: { unknownMarks: false },
+  });
   // 検証
   for (const issues of [checked, upgraded]) {
     const kinds = issues.map((issue) => issue.kind);
@@ -761,11 +851,16 @@ const DIAGRAMS_MARKDOWN = (() => {
   // 定義は 1 行の JSON にして、範囲を 7 行に収める
   const oneLine = (text: string) => JSON.stringify(JSON.parse(text));
   lines.push(
-    ...wrapDirective("flow", oneLine(INQUIRY_TEXT)).split("\n").slice(0, -1),
+    ...wrapDirective({ directive: "flow", json: oneLine(INQUIRY_TEXT) })
+      .split("\n")
+      .slice(0, -1),
   );
   while (lines.length < 19) lines.push("");
   lines.push(
-    ...wrapDirective("sequence", oneLine(INQUIRY_SEQ_TEXT)).split("\n"),
+    ...wrapDirective({
+      directive: "sequence",
+      json: oneLine(INQUIRY_SEQ_TEXT),
+    }).split("\n"),
   );
   return lines.join("\n");
 })();
@@ -776,7 +871,10 @@ test("test_check_diagrams", async () => {
   const { checkDiagrams } = await loadCheck();
   const markdown = DIAGRAMS_MARKDOWN;
   // 実行
-  const issues = checkDiagrams([{ path: "a.md", markdown }], new Set());
+  const issues = checkDiagrams({
+    documents: [{ path: "a.md", markdown }],
+    directives: new Set(),
+  });
   // 検証
   expect(
     issues.map(({ file, where, kind }) => ({ file, where, kind })),
@@ -795,10 +893,10 @@ test("test_check_diagrams_when_extension_named", async () => {
   // 準備
   const { checkDiagrams } = await loadCheck();
   // 実行
-  const issues = checkDiagrams(
-    [{ path: "a.md", markdown: DIAGRAMS_MARKDOWN }],
-    new Set(["flow"]),
-  );
+  const issues = checkDiagrams({
+    documents: [{ path: "a.md", markdown: DIAGRAMS_MARKDOWN }],
+    directives: new Set(["flow"]),
+  });
   // 検証
   expect(issues.map(({ where, kind }) => ({ where, kind }))).toEqual([
     { where: "3", kind: "diagram_invalid" },
@@ -813,12 +911,12 @@ test("test_check_diagrams_when_clean", async () => {
   const documents = [
     {
       path: "a.md",
-      markdown: `# A\n\n${wrapDirective("chart", REPLY_TIME_TEXT)}`,
+      markdown: `# A\n\n${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}`,
     },
     { path: "b.md", markdown: "# B\n\n本文\n" },
   ];
   // 実行
-  const issues = checkDiagrams(documents, new Set());
+  const issues = checkDiagrams({ documents, directives: new Set() });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -828,12 +926,15 @@ test("test_check_includes", async () => {
   // 準備
   const { checkIncludes } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "",
-    "共通/手順.md": "## 実行\n\nB\n",
-    "app.ts": "1\n2\n3\n",
-    "a.md": '<!-- include: {"path": "b.md"} -->\n',
-    "b.md": '<!-- include: {"path": "a.md"} -->\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "",
+      "共通/手順.md": "## 実行\n\nB\n",
+      "app.ts": "1\n2\n3\n",
+      "a.md": '<!-- include: {"path": "b.md"} -->\n',
+      "b.md": '<!-- include: {"path": "a.md"} -->\n',
+    },
   });
   const markdown = [
     '<!-- include: {"path": "missing.md"} -->',
@@ -870,7 +971,7 @@ test("test_run_check_when_text", async () => {
   const dir = await createCleanDir();
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runCheck({ text: WARNINGS_MARKDOWN }, io);
+  const code = await runCheck({ options: { text: WARNINGS_MARKDOWN }, io });
   // 検証
   expect(code).toBe(1);
   expect(stdout.map((line) => line.split(": ")[0])).toEqual([
@@ -892,10 +993,10 @@ test("test_run_check_when_arguments_conflict", async () => {
   const dir = await createCleanDir();
   const { io, stdout } = createIo(dir);
   // 実行・検証
-  const withBase = runCheck({ text: "a", base: "main" }, io);
+  const withBase = runCheck({ options: { text: "a", base: "main" }, io });
   await expect(withBase).rejects.toBeInstanceOf(CliError);
   await expect(withBase).rejects.toThrow(/--text[\s\S]*--base/);
-  const withoutKey = runCheck({ file: "records.yaml" }, io);
+  const withoutKey = runCheck({ options: { file: "records.yaml" }, io });
   await expect(withoutKey).rejects.toBeInstanceOf(CliError);
   await expect(withoutKey).rejects.toThrow(/--key/);
   expect(stdout).toEqual([]);
@@ -913,10 +1014,10 @@ test("test_check_maps", async () => {
   });
   const markdown = `# A\n\n${drift}\n${"\n".repeat(4)}${mapRange({ mermaid: "flowchart LR\n  C --> D\n" })}`;
   // 実行
-  const issues = checkMaps(
-    [{ path: "docs/a.md", markdown }],
-    resolveConfig({}),
-  );
+  const issues = checkMaps({
+    documents: [{ path: "docs/a.md", markdown }],
+    config: resolveConfig({}),
+  });
   // 検証
   expect(issues.map((issue) => issue.kind).sort()).toEqual([
     "map_invalid_value",
@@ -940,7 +1041,10 @@ test("test_check_maps_when_map_disabled", async () => {
   const { mapRange } = await import("../../helpers/map.ts");
   const markdown = `<!-- features: {"map": false} -->\n\n${mapRange({ mermaid: "flowchart LR\n  A -> B\n" })}`;
   // 実行
-  const issues = checkMaps([{ path: "a.md", markdown }], resolveConfig({}));
+  const issues = checkMaps({
+    documents: [{ path: "a.md", markdown }],
+    config: resolveConfig({}),
+  });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -973,10 +1077,10 @@ test("test_check_compares", async () => {
   lines.push(...two, "");
   const markdown = lines.join("\n");
   // 実行
-  const issues = checkCompares(
-    [{ path: "docs/a.md", markdown }],
-    resolveConfig({}),
-  );
+  const issues = checkCompares({
+    documents: [{ path: "docs/a.md", markdown }],
+    config: resolveConfig({}),
+  });
   // 検証
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
@@ -999,7 +1103,10 @@ test("test_check_compares_when_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const issues = checkCompares([{ path: "a.md", markdown }], resolveConfig({}));
+  const issues = checkCompares({
+    documents: [{ path: "a.md", markdown }],
+    config: resolveConfig({}),
+  });
   // 検証
   expect(issues).toEqual([]);
 });
@@ -1027,7 +1134,7 @@ test("test_check_mark_options", async () => {
     { path: "b.md", markdown: "<!-- section: closed -->\n" },
   ];
   // 実行
-  const issues = checkMarkOptions(documents, new Set());
+  const issues = checkMarkOptions({ documents, embedNames: new Set() });
   // 検証
   expect(
     issues.map(({ file, where, kind }) => ({ file, where, kind })),
@@ -1062,7 +1169,10 @@ test("test_check_mark_options_when_embed", async () => {
     },
   ];
   // 実行
-  const issues = checkMarkOptions(documents, new Set(["greet", "chart"]));
+  const issues = checkMarkOptions({
+    documents,
+    embedNames: new Set(["greet", "chart"]),
+  });
   // 検証
   expect(
     issues.map(({ file, where, kind }) => ({ file, where, kind })),
@@ -1074,11 +1184,17 @@ test("test_collect_mark_names", async () => {
   // 準備
   const { collectMarkNames } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/example.js": await readFile(
-      join(import.meta.dirname, "../../../../templates/extensions/example.js"),
-      "utf8",
-    ),
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/example.js": await readFile(
+        join(
+          import.meta.dirname,
+          "../../../../templates/extensions/example.js",
+        ),
+        "utf8",
+      ),
+    },
   });
   const loaded: LoadedConfig = {
     path: join(dir, "mdmark.config.yaml"),

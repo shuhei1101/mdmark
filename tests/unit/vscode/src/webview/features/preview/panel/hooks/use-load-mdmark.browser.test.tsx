@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, vi } from "vitest";
 import { handlers } from "../../../../../../../../../vscode/src/webview/testing/msw/handlers.ts";
+import { unchecked } from "../../../../../../../../unchecked.ts";
 import { test } from "../../../../msw-test.ts";
 
 /** 配布物を読み込む hook を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -78,7 +79,11 @@ test("test_use_load_mdmark_when_unmounted", async () => {
       resolveLoad = resolve;
     });
   const { unmount } = renderHook(() =>
-    useLoadMdmark({ distJs: DIST_JS, load: load as never, ...handlersOf }),
+    useLoadMdmark({
+      distJs: DIST_JS,
+      load: unchecked<never>(load),
+      ...handlersOf,
+    }),
   );
   // 実行
   unmount();

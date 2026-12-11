@@ -33,26 +33,29 @@ const USAGE =
 
 /** `$ref` のファイル名から、まとめた Schema を返却する */
 const SCHEMAS: Record<string, JsonSchema> = {
-  "mdmark.config.schema.json": configSchema as JsonSchema,
-  "mdmark.settings.schema.json": settingsSchema as JsonSchema,
+  "mdmark.config.schema.json": configSchema satisfies JsonSchema,
+  "mdmark.settings.schema.json": settingsSchema satisfies JsonSchema,
 };
 
 /** `$ref` をまとめた Schema に解決する */
 const resolveRef = (ref: string): JsonSchema => {
   const schema = SCHEMAS[ref];
   if (schema === undefined) {
-    throw new SetupError(`Schema ${ref} を読み込めません。`);
+    throw new SetupError({ message: `Schema ${ref} を読み込めません。` });
   }
   return schema;
 };
 
 /** `keys` のサブコマンド: 端末の設定か文書のフォルダの設定のキーの一覧を返却する */
-const listKeys = async (options: {
+const listKeys = async ({
+  env,
+  target,
+  dir,
+}: {
   env: NodeJS.ProcessEnv;
   target: string | undefined;
   dir: string | undefined;
 }): Promise<{ keys: ReturnType<typeof listConfigKeys> }> => {
-  const { env, target, dir } = options;
   const read = (path: string) =>
     readYamlFile({ path, readFile: (file) => readFile(file, "utf8") });
   const settings = (await read(resolveSetupPaths(env).settingsPath))?.raw ?? {};
@@ -78,9 +81,10 @@ const listKeys = async (options: {
       }),
     };
   }
-  throw new SetupError(
-    "keys は --target settings か、--target config と --dir {文書のフォルダ} で呼んでください。",
-  );
+  throw new SetupError({
+    message:
+      "keys は --target settings か、--target config と --dir {文書のフォルダ} で呼んでください。",
+  });
 };
 
 /** `start-server` の `--launcher` が `systemd`・`tmux`・省略のどれかかを確認する */
@@ -90,13 +94,19 @@ const checkLauncher = (
   if (launcher === undefined || launcher === "systemd" || launcher === "tmux") {
     return launcher;
   }
-  throw new SetupError(
-    `start-server の --launcher には systemd か tmux を指定してください（${launcher}）。${USAGE}`,
-  );
+  throw new SetupError({
+    message: `start-server の --launcher には systemd か tmux を指定してください（${launcher}）。${USAGE}`,
+  });
 };
 
 /** サブコマンドを実行し、結果の値を返却する */
-const runCommand = async (options: {
+const runCommand = async ({
+  argv,
+  env,
+  pluginRoot,
+  version,
+  run,
+}: {
   argv: string[];
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
@@ -104,7 +114,7 @@ const runCommand = async (options: {
   run: RunCommand;
 }): Promise<unknown> => {
   const { values, positionals } = parseArgs({
-    args: options.argv,
+    args: argv,
     options: {
       target: { type: "string" },
       dir: { type: "string" },
@@ -114,17 +124,17 @@ const runCommand = async (options: {
     allowPositionals: true,
   });
   const base = {
-    env: options.env,
-    pluginRoot: options.pluginRoot,
-    version: options.version,
+    env,
+    pluginRoot,
+    version,
   };
   const sets = values.set ?? [];
   switch (positionals[0]) {
     case "status":
-      return await readTerminalStatus({ ...base, run: options.run });
+      return await readTerminalStatus({ ...base, run });
     case "keys":
       return await listKeys({
-        env: options.env,
+        env,
         target: values.target,
         dir: values.dir,
       });
@@ -134,24 +144,33 @@ const runCommand = async (options: {
       return await startServer({
         ...base,
         launcher: checkLauncher(values.launcher),
-        run: options.run,
+        run,
         sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-        writeFile: (path, data) => writeFile(path, data, "utf8"),
+        writeFile: ({ path, data }) => writeFile(path, data, "utf8"),
       });
     case "write-config":
       if (!values.dir) {
-        throw new SetupError(
-          "write-config は --dir {文書のフォルダ} を付けて呼んでください。",
-        );
+        throw new SetupError({
+          message:
+            "write-config は --dir {文書のフォルダ} を付けて呼んでください。",
+        });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
     default:
-      throw new SetupError(USAGE);
+      throw new SetupError({ message: USAGE });
   }
 };
 
 /** サブコマンドを振り分け、結果の JSON を標準出力に 1 行書き、終了コードを返却する */
-export const runSetup = async (options: {
+export const runSetup = async ({
+  stdout,
+  stderr,
+  argv,
+  env,
+  pluginRoot,
+  version,
+  run,
+}: {
   argv: string[];
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
@@ -161,15 +180,17 @@ export const runSetup = async (options: {
   stderr: (line: string) => void;
 }): Promise<0 | 1 | 2 | 3> => {
   try {
-    options.stdout(JSON.stringify(await runCommand(options)));
+    stdout(
+      JSON.stringify(await runCommand({ argv, env, pluginRoot, version, run })),
+    );
     return SETUP_EXIT.ok;
   } catch (error) {
     if (error instanceof SetupError) {
-      options.stderr(error.message);
+      stderr(error.message);
       return error.exitCode;
     }
     if (error instanceof CliError) {
-      options.stderr(error.message);
+      stderr(error.message);
       return SETUP_EXIT.failed;
     }
     throw error;
@@ -177,9 +198,9 @@ export const runSetup = async (options: {
 };
 
 /** 外部のコマンドを実行し、終了コードと標準出力を返却する。見つからないコマンドは 127 */
-const runExternal: RunCommand = (command, args) =>
+const runExternal: RunCommand = ({ command, args }) =>
   new Promise((resolve) => {
-    execFile(command, args, (error, stdout) => {
+    execFile(command, args, (...[error, stdout]) => {
       if (error === null) {
         resolve({ code: 0, stdout });
         return;

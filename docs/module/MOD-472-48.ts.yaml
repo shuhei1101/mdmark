@@ -31,7 +31,7 @@ data_models:
         type: ToolInputSchema
         description: 引数の構造。`tools/list` に JSON Schema として出し、引数を検査するものにも使用する
       - name: run
-        type: '(args: Record<string, unknown>, context: ToolContext) => Promise<ToolOutput>'
+        type: '({ args, context }: { args: Record<string, unknown>; context: ToolContext }) => Promise<ToolOutput>'
         description: 検査を通った引数で処理し、結果を返却する。利用者に見せる誤りは `CliError` を投げる
       - name: annotations
         type: '{ readOnlyHint: true } | { readOnlyHint: false; destructiveHint: boolean }'
@@ -177,7 +177,7 @@ functions:
         mock: 呼ばれたかを記録する `run`
         expected: 'どちらも `isError: true` でテキストが `PROJECT_DIR_ERROR_MESSAGE`、`run` が呼ばれない'
     callees:
-      - 'MOD-472-49#functions[checkArguments]'
+      - MOD-472-49#functions[checkArguments]
     refs:
       - IF-472-4#constraints[ツールのログ]
     status: planned
@@ -192,11 +192,15 @@ functions:
     is_async: true
     side_effects: 出力のパスに HTML を書き込む
     args:
-      - name: args
+      - name: params
+        type: '{ args: { file: string; out?: string; config?: string; keep_traces?: boolean }; context: ToolContext }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.args
         type: '{ file: string; out?: string; config?: string; keep_traces?: boolean }'
         required: true
         description: 検査を通った引数
-      - name: context
+      - name: params.context
         type: ToolContext
         required: true
         description: ツールの前提
@@ -241,11 +245,15 @@ functions:
     is_async: true
     side_effects: '`build.out` に HTML を書き込む'
     args:
-      - name: args
+      - name: params
+        type: '{ args: { config?: string; keep_traces?: boolean }; context: ToolContext }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.args
         type: '{ config?: string; keep_traces?: boolean }'
         required: true
         description: 検査を通った引数
-      - name: context
+      - name: params.context
         type: ToolContext
         required: true
         description: ツールの前提
@@ -289,11 +297,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: args
+      - name: params
+        type: '{ args: { config?: string; base?: string; text?: string; file?: string; key?: string }; context: ToolContext }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.args
         type: '{ config?: string; base?: string; text?: string; file?: string; key?: string }'
         required: true
         description: 検査を通った引数
-      - name: context
+      - name: params.context
         type: ToolContext
         required: true
         description: ツールの前提
@@ -381,11 +393,15 @@ functions:
     is_async: true
     side_effects: テンプレートのフォルダに CSS と索引を書き込む
     args:
-      - name: args
+      - name: params
+        type: '{ args: { file: string; name: string; description: string; tags?: string[]; overwrite?: boolean }; context: ToolContext }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.args
         type: '{ file: string; name: string; description: string; tags?: string[]; overwrite?: boolean }'
         required: true
         description: 検査を通った引数
-      - name: context
+      - name: params.context
         type: ToolContext
         required: true
         description: ツールの前提
@@ -419,11 +435,15 @@ functions:
     is_async: true
     side_effects: 配置先に CSS を書き込む
     args:
-      - name: args
+      - name: params
+        type: '{ args: { name: string; dir?: string; overwrite?: boolean }; context: ToolContext }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.args
         type: '{ name: string; dir?: string; overwrite?: boolean }'
         required: true
         description: 検査を通った引数
-      - name: context
+      - name: params.context
         type: ToolContext
         required: true
         description: ツールの前提

@@ -1,4 +1,5 @@
 import sample from "../../../docs/guide/図を描く-見本.mark.md?raw";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_TEXT } from "./retired-diagrams.ts";
 
 export {
@@ -13,13 +14,13 @@ const SAMPLE_BLOCKS: string[] = [
 ].map((match) => match[1] ?? "");
 
 /** 見本の `json` のコードブロックのうち、`key` のキーを持つ最初の中身を返却する */
-function block(key: string): string {
+const block = (key: string): string => {
   const text = SAMPLE_BLOCKS.find((item) => item.includes(`"${key}"`));
   if (text === undefined) {
     throw new Error(`見本に ${key} を持つ定義が無い`);
   }
   return text;
-}
+};
 
 /** 見本のグラフの定義（`reply-time`）の JSON */
 export const REPLY_TIME_TEXT: string = block("series");
@@ -28,12 +29,18 @@ export const REPLY_TIME_TEXT: string = block("series");
 export const STRENGTH_TEXT: string = block("knob");
 
 /** 定義の JSON を読み込んだ値 */
-export function parsed<T>(text: string): T {
-  return JSON.parse(text) as T;
-}
+export const parsed = <T>(text: string): T => {
+  return unchecked<T>(JSON.parse(text));
+};
 
 /** 部品のマーカーで囲んだ文書にする */
-export function wrapDirective(directive: string, json: string): string {
+export const wrapDirective = ({
+  directive,
+  json,
+}: {
+  directive: string;
+  json: string;
+}): string => {
   return [
     `<!-- ${directive} -->`,
     "",
@@ -44,7 +51,7 @@ export function wrapDirective(directive: string, json: string): string {
     `<!-- /${directive} -->`,
     "",
   ].join("\n");
-}
+};
 
 /** モックの `judgement-auto` から座標・`points`・`width`・`height` を除き、線に `from`・`to` を追加した定義の JSON */
 export const JUDGEMENT_AUTO_TEXT: string = JSON.stringify({
@@ -107,10 +114,10 @@ export const WARNINGS_MARKDOWN: string = (() => {
 
 /** 見本のフロー図に、システムの枠と LLM の層の `hint` を加えた定義（モックの `inquiry-groups`）の JSON */
 export const INQUIRY_GROUPS_TEXT: string = (() => {
-  const definition = JSON.parse(INQUIRY_TEXT) as {
+  const definition: {
     frame: Record<string, unknown>;
     lanes: Array<Record<string, unknown>>;
-  };
+  } = JSON.parse(INQUIRY_TEXT);
   definition.frame = {
     ...definition.frame,
     hint: "メールの受け取りから返信までを受け持つ範囲",

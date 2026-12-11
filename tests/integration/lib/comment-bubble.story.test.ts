@@ -8,12 +8,12 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** コメントの吹き出しのストーリーを開く */
-function open(id: string): Promise<Page> {
-  return holder.openStory(`parts-commentbubble--${id}`);
-}
+const open = (id: string): Promise<Page> => {
+  return holder.openStory({ id: `parts-commentbubble--${id}` });
+};
 
 /** 吹き出しの枠が `role="dialog"` で、閉じるボタンを持つことを確認する */
-async function expectFrame(page: Page): Promise<void> {
+const expectFrame = async (page: Page): Promise<void> => {
   const bubble = page.locator(".mdmark-comment-bubble");
   await expect(bubble.getAttribute("role")).resolves.toBe("dialog");
   await expect(bubble.getAttribute("aria-label")).resolves.toBe("コメント");
@@ -24,12 +24,12 @@ async function expectFrame(page: Page): Promise<void> {
   const close = page.locator("button.mdmark-comment-close");
   await expect(close.getAttribute("aria-label")).resolves.toBe("閉じる");
   await expect(close.locator("svg").count()).resolves.toBe(1);
-}
+};
 
 /** 本文の並びを返却する */
-function bodies(page: Page): Promise<string[]> {
+const bodies = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-comment-list li").allInnerTexts();
-}
+};
 
 // コメントが 1 つのときは、本文を 1 件だけ並べる（Single）
 test("test_single", async () => {
@@ -87,9 +87,12 @@ test("test_narrow_viewport", async () => {
     "remove-failed",
   ]) {
     // 準備・実行
-    const page = await holder.openStory(`parts-commentbubble--${id}`, {
-      width: 390,
-      height: 844,
+    const page = await holder.openStory({
+      id: `parts-commentbubble--${id}`,
+      viewport: {
+        width: 390,
+        height: 844,
+      },
     });
     // 検証
     await expect(pageOverflows(page), id).resolves.toBe(false);

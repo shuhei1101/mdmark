@@ -1,4 +1,5 @@
 import type { MarkOptions } from "../render/mark-options.ts";
+import { isRecord } from "./narrow.logic.ts";
 
 /** 折り畳みに入れるかと、既定の開閉 */
 export type CollapseMode = "none" | "closed" | "open";
@@ -12,16 +13,15 @@ export type CollapseSpec = {
 };
 
 /** 表・タブ・ステップのマーカーの設定の `collapse`（共通のオブジェクトの折り畳み）を読み込む */
-export function readCollapse(options: MarkOptions): CollapseSpec {
-  const collapse = options.collapse as
-    | { open?: unknown; title?: unknown }
-    | undefined;
-  if (collapse === undefined) {
+export const readCollapse = (options: MarkOptions): CollapseSpec => {
+  if (options.collapse === undefined) {
     return { collapse: "none" };
   }
+  // オブジェクトでない指定（`true` など）は、閉じた折り畳みにする
+  const collapse = isRecord(options.collapse) ? options.collapse : {};
   const title =
     typeof collapse.title === "string" && collapse.title !== ""
       ? collapse.title
       : undefined;
   return { collapse: collapse.open === true ? "open" : "closed", title };
-}
+};

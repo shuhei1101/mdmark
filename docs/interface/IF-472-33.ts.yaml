@@ -672,7 +672,7 @@ response:
     description: 書き出したら（警告があっても）0、書き出せなかったら 1
   - name: 出力の HTML
     type: ファイル
-    description: 配布物の CSS・`theme` の CSS・配布物の JavaScript・まとめたモジュールと拡張・書き出すときに描いた文書の結果と純粋な Markdown・設定・索引・参照の表を埋めた 1 枚の HTML。元の Markdown と取り込む文書の本文は埋めない。起動の処理と埋めるモジュール・拡張をまとめた 1 つのスクリプトを `script` 要素で直接動かす。開くと、読み込み済みのモジュールを外部ライブラリ・部品・色分けの読み込みに指定し、埋めた拡張を `registerExtension` で登録してから、埋めた描いた結果を `mount` の `opts.rendered`、純粋な Markdown を `opts.pureMarkdown` に指定して文書を描く。`blob:` URL と動的 `import()` を使用しない。`--keep-traces` が無ければ、制約「mdmark の痕跡」のとおり隠す
+    description: 配布物の CSS・`theme` の CSS・配布物の JavaScript・まとめたモジュールと拡張・書き出すときに描いた文書の結果と純粋な Markdown・設定・索引・参照の表を埋めた 1 枚の HTML。元の Markdown と取り込む文書の本文は埋めない。起動の処理と埋めるモジュール・拡張をまとめた 1 つのスクリプトを `script` 要素で直接動かす。開くと、読み込み済みのモジュールを外部ライブラリ・部品・色分けの読み込みに指定し、埋めた拡張を `registerExtension` で登録してから、埋めた描いた結果を `mount` の `rendered`、純粋な Markdown を `pureMarkdown` に指定して文書を描く。`blob:` URL と動的 `import()` を使用しない。`--keep-traces` が無ければ、制約「mdmark の痕跡」のとおり隠す
 response_example: |-
   ```text
   書き出した: docs/使用方法/guide.html
@@ -724,7 +724,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以降
     decided_by: NFR-472-1#requirements[対応ブラウザ]
   - item: ツールチップを出す場所
-    constraint: 設定の `tooltips.placement` と `tooltips.diagramPlacement` を、`features` と同じく埋める設定にコピーして `mount` の `opts.config` に指定する。無いキーは写さず、`mount` の既定（`placement` は `top`、`diagramPlacement` は `bottom`）に任せる。`top`・`bottom` 以外の値は設定ファイルの誤り（終了コード 1）にする
+    constraint: 設定の `tooltips.placement` と `tooltips.diagramPlacement` を、`features` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いキーは写さず、`mount` の既定（`placement` は `top`、`diagramPlacement` は `bottom`）に任せる。`top`・`bottom` 以外の値は設定ファイルの誤り（終了コード 1）にする
     decided_by: CFG-472-3#settings[tooltips.placement]
   - item: 埋める色分け
     constraint: '機能 `syntax` がオンのとき、文書のコードブロックの情報文字列から色分けの対象の言語を取得し（`mount` と同じ対応表で、`dockerfile`・`diff` とその別名を含む。言語は情報文字列の最初の `:` の前。文書の `<!-- features: {"syntax": false} -->` の文書は取得しない）、設定の `syntax.url`（無ければ既定の jsDelivr の URL）の本体と使用する言語のモジュールだけを制約「まとめるスクリプト」の 1 つのスクリプトにまとめて埋める。開いたときは `mount` が埋めたモジュールから色分けし、埋めなかった言語は読み込みに行かず色分けせずに残す。相対パスの `syntax.url` は、その値を記載した設定ファイルのフォルダを基準に読み込む。届かないモジュールは埋めず警告に出す（書き出しは止めない）'
@@ -734,16 +734,16 @@ constraints:
     decided_by: NFR-472-1#requirements[mermaid を埋めた書き出しの HTML のサイズ]
     notes: '[PoC: mermaid のまとめ方・CSS 変数のテーマ・プレビューの CSP](https://github.com/shuhei1101/mdmark/pull/384) で、CLI の `bundleViewer` が mermaid 12.3.0 の本体と chunk を動的 `import()` を残さずにまとめられることを確認した'
   - item: 右側の目次の出し方
-    constraint: 設定の `side-toc` を、`features` と同じく埋める設定にコピーして `mount` の `opts.config` に指定する。無いときは写さず、`mount` の既定（`hover`）に任せる。`mode` が `hover`・`fixed` 以外の値は設定ファイルの誤り（終了コード 1）にする
+    constraint: 設定の `side-toc` を、`features` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定（`hover`）に任せる。`mode` が `hover`・`fixed` 以外の値は設定ファイルの誤り（終了コード 1）にする
     decided_by: CFG-472-3#settings[side-toc.mode]
   - item: エイリアス
-    constraint: 設定に `aliases` があるとき、インターフェース定義『設定と索引を点検する』のエイリアスの点検と同じく行の `paths` の YAML を読み込んで `buildAliases` に指定し、返った `aliases`（`env` を含まない）を埋めて `mount` の `opts.aliases` に指定する。返った `problems` と、該当するファイルが無い行・読み込めないファイルは警告に出し、終了コードは 0 のまま
+    constraint: 設定に `aliases` があるとき、インターフェース定義『設定と索引を点検する』のエイリアスの点検と同じく行の `paths` の YAML を読み込んで `buildAliases` に指定し、返った `aliases`（`env` を含まない）を埋めて `mount` の `aliases` に指定する。返った `problems` と、該当するファイルが無い行・読み込めないファイルは警告に出し、終了コードは 0 のまま
     decided_by: IF-472-26#
   - item: 選ぶテーマ
-    constraint: 設定の `colorTheme` と `colorScheme` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `opts.config` に指定する。無いときは写さず、`mount` の既定（`dev-swiss`）に任せる。知らないテーマの名前もコピーしたうえで、標準エラーに知らないテーマの名前である旨を出す（終了コードは 0 のまま）
+    constraint: 設定の `colorTheme` と `colorScheme` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定（`dev-swiss`）に任せる。知らないテーマの名前もコピーしたうえで、標準エラーに知らないテーマの名前である旨を出す（終了コードは 0 のまま）
     decided_by: CFG-472-3#settings[colorTheme]
   - item: 部品の文言
-    constraint: 設定の `labels` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `opts.config` に指定する。無いときは写さず、`mount` の既定に任せる。`labels` がマップでない、または `labels.paramCopy` が空でない文字列でないときは設定ファイルの誤り（終了コード 1）にする
+    constraint: 設定の `labels` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`labels` がマップでない、または `labels.paramCopy` が空でない文字列でないときは設定ファイルの誤り（終了コード 1）にする
     decided_by: CFG-472-3#settings[labels.paramCopy]
   - item: アセットのルート
     constraint: '文書が相対パスで指す画像・動画・音声・`poster` は、文書のフォルダを基準に探し、無ければ設定の `assets.root` を基準に同じ相対パスで探す。`src` のクエリとフラグメントは探すときに除外し、書き出す値に残す'
@@ -770,13 +770,13 @@ constraints:
     constraint: 設定と文書のマーカーで `html-scripts` がオンの文書の、`<!-- html -->` の範囲の `ts`・`js` を esbuild で CommonJS に変え（`ts` は型を削除する）、範囲のコードの文字から既定のエクスポートの関数を参照する表として制約「まとめるスクリプト」の 1 つのスクリプトに加える。開くと起動の処理がその表を `mount` の範囲のスクリプトの処理に指定し、変換のライブラリ（`html-scripts.url`）を読み込まずに動かす。esbuild が変換できない範囲はまとめずに警告に出し、開いたときその範囲の前に記載の警告を出す。`blob:` URL と動的 `import()` は使用しない
     notes: '変換は CLI の今の依存の esbuild。PoC 検証（[PoC: コードブロックの HTML の範囲の ts・js を CSP の下で動かす](https://github.com/shuhei1101/mdmark/pull/306)）でまとめた 1 つのスクリプトから呼ぶ経路を確認した'
   - item: 埋める取り込み
-    constraint: '文書の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）、キーを書き出す文書のフォルダからのパスにした取り込む文書の表を、制約「埋める本文」の描画と純粋な Markdown への変換の `opts.includes` に指定する（表は埋めない）。読み込むのは設定ファイルのフォルダ（設定ファイルが無ければ文書のフォルダ）の中のファイルだけで、その外を指すパスと読み込めないファイルは表に入れず、警告に出す（書き出しは止めない。開いたときはそのマーカーの場所に記載の警告が出る）。文書の `<!-- features: {"include": false} -->` の文書は読み込まない'
+    constraint: '文書の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）、キーを書き出す文書のフォルダからのパスにした取り込む文書の表を、制約「埋める本文」の描画と純粋な Markdown への変換の `includes` に指定する（表は埋めない）。読み込むのは設定ファイルのフォルダ（設定ファイルが無ければ文書のフォルダ）の中のファイルだけで、その外を指すパスと読み込めないファイルは表に入れず、警告に出す（書き出しは止めない。開いたときはそのマーカーの場所に記載の警告が出る）。文書の `<!-- features: {"include": false} -->` の文書は読み込まない'
   - item: 埋めるアイコン
-    constraint: 文書（取り込む文書を含む）の `icon:` と、map の図のアイコン（flowchart の `@{ icon }`・architecture-beta のアイコンを対応表で Lucide にした名前・分岐のアイコン・設定の `map.kinds` のアイコン）のうち配布物にまとめていない名前の IconNode を、依存の lucide から取り出して `opts.icons` として埋め、開いたとき jsDelivr を読み込まない。lucide に無い名前は埋めず警告に出し（書き出しは止めない）、開いたときはその場所を行内のコードのままにして記載の警告を配置する。`opts.icons` を埋める `script` の直前に、注釈 `<!-- lucide {バージョン} - ISC License (c) Lucide Contributors / MIT License (c) 2013-present Cole Bemis -->` を 1 行置く（埋める名前が無いときは配置しない。隠す書き出しでは、同じ文をまとめたスクリプトの先頭の `/*! … */` に配置する）
+    constraint: 文書（取り込む文書を含む）の `icon:` と、map の図のアイコン（flowchart の `@{ icon }`・architecture-beta のアイコンを対応表で Lucide にした名前・分岐のアイコン・設定の `map.kinds` のアイコン）のうち配布物にまとめていない名前の IconNode を、依存の lucide から取り出して `icons` として埋め、開いたとき jsDelivr を読み込まない。lucide に無い名前は埋めず警告に出し（書き出しは止めない）、開いたときはその場所を行内のコードのままにして記載の警告を配置する。`icons` を埋める `script` の直前に、注釈 `<!-- lucide {バージョン} - ISC License (c) Lucide Contributors / MIT License (c) 2013-present Cole Bemis -->` を 1 行置く（埋める名前が無いときは配置しない。隠す書き出しでは、同じ文をまとめたスクリプトの先頭の `/*! … */` に配置する）
     notes: ライセンスの表示を残すことは外部ライブラリ『lucide』の `license`
   - item: map の設定
-    constraint: 設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `opts.config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
-    decided_by: IF-472-35#request[opts.config.map.kinds]
+    constraint: 設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
+    decided_by: IF-472-35#request[config.map.kinds]
   - item: mdmark の痕跡
     constraint: '`--keep-traces` が無いとき、組み立てた HTML の全体に次を適用してから書き込む。
 
@@ -806,14 +806,14 @@ constraints:
     constraint: '`<title>` は、参照の表の `docs` に書き出す文書があればその `title`、無ければ文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）、無ければ本文の最初の h1、無ければ拡張子を除いたファイル名'
   - item: 埋める本文
     constraint: |-
-      書き出す文書を、開いたときに `mount` に指定する設定・索引・`docId`・参照の表・エイリアス・取り込む文書の表・アイコン・文書のパス（`opts.path`。設定ファイルのフォルダからの相対パス）と同じ値で `render` と同じ処理にかけ、本文の HTML・機能のオン・オフ・ページの設定・操作できる部品の定義（`paramDefinitions`）・範囲の拡張のマーカーの部品の定義（`extensionDefinitions`）を `docs[].rendered` として埋める（記載の警告の一覧と注記の ID は埋めない）。
-      同じ文書を `toPureMarkdown` に `opts.config`・`opts.index`・`opts.docId`・`opts.includes` を指定して変換した純粋な Markdown を `docs[].pureMarkdown` として埋める。
+      書き出す文書を、開いたときに `mount` に指定する設定・索引・`docId`・参照の表・エイリアス・取り込む文書の表・アイコン・文書のパス（`path`。設定ファイルのフォルダからの相対パス）と同じ値で `render` と同じ処理にかけ、本文の HTML・機能のオン・オフ・ページの設定・操作できる部品の定義（`paramDefinitions`）・範囲の拡張のマーカーの部品の定義（`extensionDefinitions`）を `docs[].rendered` として埋める（記載の警告の一覧と注記の ID は埋めない）。
+      同じ文書を `toPureMarkdown` に `config`・`index`・`docId`・`includes` を指定して変換した純粋な Markdown を `docs[].pureMarkdown` として埋める。
       元の Markdown（`docs[].markdown`）と取り込む文書の表（`includes`）は埋めない。
       描く前に、画像の `data:` URL への置き換えと動画・音声の `src` のコピーへの置き換えを Markdown に適用する。
       外部ライブラリと拡張のマーカーは、`render` が描くマーカーの場所の要素（引数を属性に持つ）のまま埋め、開いたときに埋めたモジュールで描く
-    notes: 書き出すときに `render` を呼ぶのは Node で、DOM に頼らない。描いた結果の型はインターフェース定義『文書を描く』の `opts.rendered`
+    notes: 書き出すときに `render` を呼ぶのは Node で、DOM に頼らない。描いた結果の型はインターフェース定義『文書を描く』の `rendered`
   - item: 文書のキー
-    constraint: 開いたときに、文書のパス（制約「埋める本文」の `opts.path` と同じ値）を `mount` の `opts.documentKey` に指定し、読者が変えた部品の状態を同じタブで開き直したときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）
+    constraint: 開いたときに、文書のパス（制約「埋める本文」の `path` と同じ値）を `mount` の `documentKey` に指定し、読者が変えた部品の状態を同じタブで開き直したときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）
     notes: 書き出した HTML でも読者の見え方を変えないため、今と同じく状態を保つ（要件の #909）
 test_file: tests/integration/lib/export.test.ts
 tags:

@@ -11,11 +11,15 @@ functions:
     scope: internal
     summary: '`slugBase`（作れないときは `heading`）で見出しの文字から ID を作り、使用済みの ID には `-1`・`-2` を付ける'
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; used: Map<string, number> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: 見出しの文字（タグを除いたもの）
-      - name: used
+      - name: params.used
         type: Map<string, number>
         required: true
         description: 文書の中で使用した ID と回数
@@ -41,7 +45,7 @@ functions:
     container: src/section/heading.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。見出しに ID（`{#名前}` を記載した見出しは名前）とアンカーを付け、`env.headings` に追加する'
+    summary: コアルール。見出しに ID（`{#名前}` を記載した見出しは名前）とアンカーを付け、`env.headings` に追加する
     description: |-
       脚注の定義の囲みの外（`outsideFootnoteDefinitions`。定義の中の見出しを目次と右側の目次に記載しないため）の全ての `heading_open` に ID を付け、`anchors` がオンなら見出しの中にアンカーを追加する。
 
@@ -59,7 +63,7 @@ functions:
     side_effects: '`state.tokens` と `env.headings` を書き換える'
     callees:
       - '#functions[slugify]'
-      - 'MOD-472-274#functions[outsideFootnoteDefinitions]'
+      - MOD-472-274#functions[outsideFootnoteDefinitions]
       - '#functions[splitHeadingName]'
     unit_tests:
       - name: test_assign_heading_ids

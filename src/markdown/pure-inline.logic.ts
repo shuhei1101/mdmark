@@ -45,22 +45,35 @@ const CODE_PREFIXES = {
 } as const satisfies Record<string, string>;
 
 /** 機能がオフでなければ真（`features` に無い機能はオン） */
-function featureOn(features: Record<string, boolean>, name: string): boolean {
+const featureOn = ({
+  features,
+  name,
+}: {
+  features: Record<string, boolean>;
+  name: string;
+}): boolean => {
   return features[name] !== false;
-}
+};
 
 /** 行内のコードの中身を、記法を除いた行内のコードにする。アイコンは空にする */
-function convertCode(
-  ticks: string,
-  content: string,
-  features: Record<string, boolean>,
-): string {
+const convertCode = ({
+  ticks,
+  content,
+  features,
+}: {
+  ticks: string;
+  content: string;
+  features: Record<string, boolean>;
+}): string => {
   for (const [prefix, feature] of Object.entries(CODE_PREFIXES)) {
     const escaped = `${prefix.slice(0, -1)}\\:`;
-    if (content.startsWith(escaped) && featureOn(features, feature)) {
+    if (content.startsWith(escaped) && featureOn({ features, name: feature })) {
       return `${ticks}${prefix}${content.slice(escaped.length)}${ticks}`;
     }
-    if (!content.startsWith(prefix) || !featureOn(features, feature)) {
+    if (
+      !content.startsWith(prefix) ||
+      !featureOn({ features, name: feature })
+    ) {
       continue;
     }
     const rest = content.slice(prefix.length);
@@ -71,54 +84,64 @@ function convertCode(
     return `${ticks}${label}${ticks}`;
   }
   return `${ticks}${content}${ticks}`;
-}
+};
 
 /** 行内のコードの外の文字を変換する */
-function convertText(options: {
+const convertText = ({
+  numbers,
+  features,
+  lineHead,
+  text: textOption,
+}: {
   text: string;
   numbers: Map<string, string>;
   features: Record<string, boolean>;
   lineHead: boolean;
-}): string {
-  const { numbers, features, lineHead } = options;
-  let text = options.text
+}): string => {
+  let text = textOption
     .replace(COMMENT_PATTERN, "")
     .replace(PAIRED_TAG_PATTERN, "")
     .replace(SINGLE_TAG_PATTERN, "");
-  if (featureOn(features, "annotations")) {
+  if (featureOn({ features, name: "annotations" })) {
     if (lineHead) {
       text = text.replace(ANNOTATION_DEFINITION_PATTERN, "$1[^note-$2]:");
     }
     text = text.replace(ANNOTATION_REF_PATTERN, "[^note-$1]");
   }
-  if (featureOn(features, "footnotes")) {
+  if (featureOn({ features, name: "footnotes" })) {
     text = text.replace(INLINE_FOOTNOTE_PATTERN, "（$1）");
   }
-  if (featureOn(features, "images")) {
+  if (featureOn({ features, name: "images" })) {
     text = text.replace(IMAGE_ATTRIBUTE_PATTERN, "$1");
   }
-  if (featureOn(features, "text-color")) {
+  if (featureOn({ features, name: "text-color" })) {
     text = text.replace(TEXT_COLOR_PATTERN, "$1");
   }
-  if (featureOn(features, "highlight")) {
+  if (featureOn({ features, name: "highlight" })) {
     text = text.replace(HIGHLIGHT_PATTERN, "$1");
   }
-  return text.replace(FIGURE_LINK_PATTERN, (whole, id: string) => {
-    const label = numbers.get(id);
-    return label === undefined ? whole : `[${label}](#${id})`;
-  });
-}
+  return text.replace(
+    FIGURE_LINK_PATTERN,
+    (...[whole, id]: [whole: string, id: string]) => {
+      const label = numbers.get(id);
+      return label === undefined ? whole : `[${label}](#${id})`;
+    },
+  );
+};
 
 /** 1 行の中の mdmark だけの行内の書き方と生の HTML を、mdmark の無い表示で読める文字にする */
-export function convertPureInline(options: {
+export const convertPureInline = ({
+  line,
+  numbers,
+  features,
+}: {
   /** 1 行 */
   line: string;
   /** 番号を振った図・表の ID（`fig-` を含む）から、表示する番号（`図 1`・`表 1`）の表 */
   numbers: Map<string, string>;
   /** 機能のオン・オフ */
   features: Record<string, boolean>;
-}): string {
-  const { line, numbers, features } = options;
+}): string => {
   let converted = "";
   let last = 0;
   for (const match of line.matchAll(CODE_SPAN_PATTERN)) {
@@ -129,7 +152,11 @@ export function convertPureInline(options: {
       features,
       lineHead: last === 0,
     });
-    converted += convertCode(match[1] ?? "", match[2] ?? "", features);
+    converted += convertCode({
+      ticks: match[1] ?? "",
+      content: match[2] ?? "",
+      features,
+    });
     last = at + match[0].length;
   }
   converted += convertText({
@@ -138,7 +165,7 @@ export function convertPureInline(options: {
     features,
     lineHead: last === 0,
   });
-  const callout = featureOn(features, "callout")
+  const callout = featureOn({ features, name: "callout" })
     ? CALLOUT_TITLE_PATTERN.exec(converted)
     : null;
   if (callout) {
@@ -146,4 +173,4 @@ export function convertPureInline(options: {
     return `${quote}[!${kind}]\n${quote.trimEnd()} **${title}**`;
   }
   return converted;
-}
+};

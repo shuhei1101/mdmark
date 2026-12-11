@@ -5,6 +5,18 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 
+declare global {
+  /** 見本のページが `window` に置く、図を描く関数と設定を読む関数 */
+  interface Window {
+    drawMermaidDiagram: (
+      options: Record<string, unknown>,
+    ) => Promise<{ html?: string; error?: string }>;
+    resolveConfig: (options: Record<string, unknown>) => {
+      mermaid: unknown;
+    };
+  }
+}
+
 /** リポジトリの直下 */
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 
@@ -75,10 +87,11 @@ const bundleDrawer = async (root: string): Promise<string> => {
 };
 
 /** Playwright の Chromium で見本の SVG を描き、`tests/fixtures/mermaid-svg/{名前}.svg` に書き込んで、書き込んだファイルのパスを返却する */
-export const writeMermaidFixtures = async (options: {
+export const writeMermaidFixtures = async ({
+  root,
+}: {
   root: string;
 }): Promise<string[]> => {
-  const { root } = options;
   const sources = await readMockSources(root);
   const drawer = await bundleDrawer(root);
   const css = await readFile(join(root, "src", "index.css"), "utf8");
@@ -109,22 +122,18 @@ export const writeMermaidFixtures = async (options: {
     });
     await page.goto(`${ORIGIN}/`);
     /** 1 つのソースを描き、今の配色と印刷のための SVG を返却する */
-    const draw = (source: string, dark: boolean) =>
+    const draw = ({ source, dark }: { source: string; dark: boolean }) =>
       page.evaluate(
         async ({ source, dark }) => {
           const root = document.getElementById("root") as HTMLElement;
           root.classList.toggle("mdmark-theme-dark", dark);
           const moduleUrl = "/mermaid.esm.min.mjs";
-          const mermaid = ((await import(moduleUrl)) as { default: unknown })
-            .default;
-          const page = window as unknown as {
-            drawMermaidDiagram: (
-              options: Record<string, unknown>,
-            ) => Promise<{ html?: string; error?: string }>;
-            resolveConfig: (options: Record<string, unknown>) => {
-              mermaid: unknown;
-            };
-          };
+          const loaded: unknown = await import(moduleUrl);
+          const mermaid: unknown =
+            typeof loaded === "object" && loaded !== null
+              ? Reflect.get(loaded, "default")
+              : undefined;
+          const page = window;
           const result = await page.drawMermaidDiagram({
             mermaid,
             source,
@@ -150,7 +159,13 @@ export const writeMermaidFixtures = async (options: {
         { source, dark },
       );
     await mkdir(join(root, FIXTURES_DIR), { recursive: true });
-    const write = async (name: string, svg: string): Promise<void> => {
+    const write = async ({
+      name,
+      svg,
+    }: {
+      name: string;
+      svg: string;
+    }): Promise<void> => {
       const file = join(root, FIXTURES_DIR, `${name}.svg`);
       await writeFile(file, `${svg}\n`);
       written.push(file);
@@ -162,18 +177,18 @@ export const writeMermaidFixtures = async (options: {
           `モックに ${Number(position) + 1} 番目の mermaid のソースがありません`,
         );
       }
-      const { screen } = await draw(source, false);
-      await write(name, screen);
+      const { screen } = await draw({ source, dark: false });
+      await write({ name, svg: screen });
       if (name === DARK_FIXTURE) {
-        const darkDrawn = await draw(source, true);
-        await write(`${name}-dark`, darkDrawn.screen);
-        await write(`${name}-print`, darkDrawn.print);
+        const darkDrawn = await draw({ source, dark: true });
+        await write({ name: `${name}-dark`, svg: darkDrawn.screen });
+        await write({ name: `${name}-print`, svg: darkDrawn.print });
       }
     }
-    await write(
-      LINKED_FIXTURE.name,
-      (await draw(LINKED_FIXTURE.source, false)).screen,
-    );
+    await write({
+      name: LINKED_FIXTURE.name,
+      svg: (await draw({ source: LINKED_FIXTURE.source, dark: false })).screen,
+    });
   } finally {
     await browser.close();
   }

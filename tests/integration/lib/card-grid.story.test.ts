@@ -11,12 +11,18 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 1280, height: 800 };
 
 /** カードの格子のストーリーを開く */
-function open(id: string, viewport = WIDE_VIEWPORT): Promise<Page> {
-  return holder.openStory(`parts-cardgrid--${id}`, viewport);
-}
+const open = ({
+  id,
+  viewport = WIDE_VIEWPORT,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-cardgrid--${id}`, viewport });
+};
 
 /** カードごとの要素・文字・位置と、格子の列の数 */
-function readGrid(page: Page) {
+const readGrid = (page: Page) => {
   return page.evaluate(() => {
     const grid = document.querySelector("ul.mdmark-card-grid") as HTMLElement;
     const cards = [...grid.querySelectorAll(":scope > li")].map((li) => {
@@ -48,12 +54,12 @@ function readGrid(page: Page) {
     });
     return { cards, listStyle: getComputedStyle(grid).listStyleType };
   });
-}
+};
 
 // リンクのカードを、アイコン・タイトル・説明で入るだけ横に並べる（Wide）
 test("test_wide", async () => {
   // 準備・実行
-  const page = await open("wide");
+  const page = await open({ id: "wide" });
   // 検証
   const { cards, listStyle } = await readGrid(page);
   expect(listStyle).toBe("none");
@@ -101,7 +107,7 @@ test("test_wide", async () => {
 // リンクの無い項目は div のカードにし、タイトルに下線を付けず Tab で止まらない（NoLink）
 test("test_no_link", async () => {
   // 準備・実行
-  const page = await open("no-link");
+  const page = await open({ id: "no-link" });
   // 検証
   const { cards } = await readGrid(page);
   expect(cards.map((card) => card.tag)).toEqual(["DIV", "A"]);
@@ -120,7 +126,7 @@ test("test_no_link", async () => {
 // 長いタイトルと説明は折り返し、同じ行のカードの高さを統一する（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await open("long");
+  const page = await open({ id: "long" });
   // 検証
   const { cards } = await readGrid(page);
   expect(new Set(cards.map((card) => card.top)).size).toBe(1);
@@ -142,13 +148,13 @@ test("test_long", async () => {
 // 描く先の要素が 390px のときは 1 列に追加する（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await open("narrow");
+  const page = await open({ id: "narrow" });
   // 検証
   const { cards } = await readGrid(page);
   expect(cards).toHaveLength(4);
   expect(new Set(cards.map((card) => card.left)).size).toBe(1);
   const tops = cards.map((card) => card.top);
-  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  expect([...tops].sort((...[a, b]) => a - b)).toEqual(tops);
   expect(new Set(tops).size).toBe(4);
   await expect(pageOverflows(page)).resolves.toBe(false);
   await page.close();

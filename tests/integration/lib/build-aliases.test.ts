@@ -1,12 +1,13 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<typeof import("../../../src/index.ts")> {
+const loadBuilt = async (): Promise<typeof IndexModule> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 用語のレコードを `terms` の配列から作る行 */
 const TERMS_ROW = {
@@ -52,18 +53,22 @@ const COMMANDS_SOURCE = {
 };
 
 /** 種類を `alias_type` にした、ファイル 1 つを 1 件にする行 */
-function typedRow(
-  id: string,
-  aliasType: string,
-  extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+const typedRow = ({
+  id,
+  aliasType,
+  extra = {},
+}: {
+  id: string;
+  aliasType: string;
+  extra?: Record<string, unknown>;
+}): Record<string, unknown> => {
   return {
     id,
     paths: [`${id}/*.yaml`],
     alias_type: aliasType,
     ...extra,
   };
-}
+};
 
 // records を持つ行と持たない行から、metadata を適用したエイリアスを並びの順に作り、env と読み込まない行を除く（正常系）
 test("test_normal", async () => {
@@ -72,8 +77,8 @@ test("test_normal", async () => {
   const rows = [
     TERMS_ROW,
     COMMANDS_ROW,
-    { ...typedRow("off", "term"), enabled: false },
-    typedRow("servers", "env"),
+    { ...typedRow({ id: "off", aliasType: "term" }), enabled: false },
+    typedRow({ id: "servers", aliasType: "env" }),
   ];
   const sources = [
     TERMS_SOURCE,
@@ -122,19 +127,27 @@ test("test_normal_when_invalid_rows", async () => {
   const rows = [
     TERMS_ROW,
     // 1: records のキーがファイルに無い
-    typedRow("no-records", "term", { records: "items" }),
+    typedRow({
+      id: "no-records",
+      aliasType: "term",
+      extra: { records: "items" },
+    }),
     // 2: description を取る列 missing_col がレコードに無い
-    typedRow("no-column", "term", {
-      metadata: { description: "missing_col" },
+    typedRow({
+      id: "no-column",
+      aliasType: "term",
+      extra: {
+        metadata: { description: "missing_col" },
+      },
     }),
     // 3: 行の alias_type が種類に無い
-    typedRow("unknown-type", "memo"),
+    typedRow({ id: "unknown-type", aliasType: "memo" }),
     // 4: command が空
-    typedRow("empty-command", "command"),
+    typedRow({ id: "empty-command", aliasType: "command" }),
     // 5: 行の id が terms と同じ
-    typedRow("terms", "term"),
+    typedRow({ id: "terms", aliasType: "term" }),
     // 6: エイリアスの id が terms のレコード ws と同じ
-    typedRow("dup-alias", "term"),
+    typedRow({ id: "dup-alias", aliasType: "term" }),
   ];
   const sources = [
     TERMS_SOURCE,

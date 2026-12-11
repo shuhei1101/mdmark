@@ -24,7 +24,8 @@
 ```js
 import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const handle = await mountView(document.querySelector("#tasks"), {
+const handle = await mountView({
+  el: document.querySelector("#tasks"),
   columns: ["タイトル", "状態", "担当"],
   items: [
     { タイトル: "配色の変数を洗い出す", 状態: "未着手", 担当: "佐藤" },
@@ -44,12 +45,12 @@ const handle = await mountView(document.querySelector("#tasks"), {
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `el` | 必須 | 描く先の要素 |
-| `opts.columns` | 必須 | 列名の配列。表形式のビューの列の並びになる。1 つ以上で、空の文字列と重なりを持たない |
-| `opts.items` | 必須 | 項目の配列。列名をキーにして文字列の値を持つオブジェクト。並びは表の行の順で、キーが無い値は空にする |
-| `opts.group` | 任意 | ボード表示で列に分ける列名。省くとボード表示を持たず、表形式のビューだけを描く |
-| `opts.default` | 任意 | 描いた直後に出すビュー（`"board"` か `"table"`）。省くと、`group` があればボード表示、無ければ表形式 |
-| `opts.filter` | 任意 | 表形式のビューで絞り込みを付ける列名と種類（`select`・`text`・`date`）のオブジェクト |
-| `opts.icons` | 任意 | ボードの列の見出しの値からアイコンの名前を参照するオブジェクト。既定のアイコンに重ねて上書きする |
+| `columns` | 必須 | 列名の配列。表形式のビューの列の並びになる。1 つ以上で、空の文字列と重なりを持たない |
+| `items` | 必須 | 項目の配列。列名をキーにして文字列の値を持つオブジェクト。並びは表の行の順で、キーが無い値は空にする |
+| `group` | 任意 | ボード表示で列に分ける列名。省くとボード表示を持たず、表形式のビューだけを描く |
+| `default` | 任意 | 描いた直後に出すビュー（`"board"` か `"table"`）。省くと、`group` があればボード表示、無ければ表形式 |
+| `filter` | 任意 | 表形式のビューで絞り込みを付ける列名と種類（`select`・`text`・`date`）のオブジェクト |
+| `icons` | 任意 | ボードの列の見出しの値からアイコンの名前を参照するオブジェクト。既定のアイコンに重ねて上書きする |
 
 <!-- /table -->
 
@@ -81,9 +82,9 @@ handle.destroy();
 ```js
 import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-export async function draw(slot, value) {
+export async function draw({ slot, value }) {
   const { columns, items, filter } = value.definition;
-  await mountView(slot, { columns, items, filter });
+  await mountView({ el: slot, columns, items, filter });
 }
 ```
 
@@ -103,7 +104,7 @@ export async function draw(slot, value) {
 `mount` で描いた文書のコメントは、戻り値の `reloadComments` と `focusComment` で操作する。
 
 ```js
-const handle = mount(el, { markdown, docId: "guide", commentStore, config: { features: { comments: true } } });
+const handle = mount({ el, markdown, docId: "guide", commentStore, config: { features: { comments: true } } });
 
 // 別の画面でコメントが変わったとき、本文を再描画せずに再読み込みする
 await handle.reloadComments();
@@ -123,7 +124,8 @@ handle.focusComment(comment.id);
 ```js
 import { mountComments } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
 
-const handle = await mountComments(document.querySelector("#panel"), {
+const handle = await mountComments({
+  el: document.querySelector("#panel"),
   docId: "panel-setup",
   store: {
     load: ({ docId }) => fetch(`/api/comments/${docId}`).then((res) => res.json()),
@@ -152,9 +154,9 @@ const handle = await mountComments(document.querySelector("#panel"), {
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `el` | 必須 | コメントを付けられる範囲の要素 |
-| `opts.store` | 必須 | コメントの読み込みと保存の関数 `load`・`save` と、任意の `update`・`remove`。`update` を持つと吹き出しに「編集」、`remove` を持つと「削除」を出す |
-| `opts.docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
-| `opts.matchIgnore` | 任意 | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する（例: `` *_~`#> ``）。比べ方は [API](./API.mark.md#コメントを付ける) の `opts.matchIgnore`。省くと除外しない |
+| `store` | 必須 | コメントの読み込みと保存の関数 `load`・`save` と、任意の `update`・`remove`。`update` を持つと吹き出しに「編集」、`remove` を持つと「削除」を出す |
+| `docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
+| `matchIgnore` | 任意 | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する（例: `` *_~`#> ``）。比べ方は [API](./API.mark.md#コメントを付ける) の `matchIgnore`。省くと除外しない |
 
 読み込みと保存の関数の構造と、読者の操作は [ビューとコメントを使用する](./記載する-ビューとコメントを使用する.mark.md#コメントを付けられるようにする) と同じ。
 呼んだ時点で `load` を 1 回呼び、返ったコメントの箇所をマーカーで包んでから解決する。
@@ -196,10 +198,10 @@ const load = (id) =>
   import(URL.createObjectURL(new Blob([document.getElementById(id).textContent], { type: "text/javascript" })));
 const mdmark = await load("mdmark-index");
 const [map, view, comments] = await Promise.all([load("mdmark-map"), load("mdmark-view"), load("mdmark-comments")]);
-mdmark.setPartModuleLoader("map", () => Promise.resolve(map));
-mdmark.setPartModuleLoader("view", () => Promise.resolve(view));
-mdmark.setPartModuleLoader("comments", () => Promise.resolve(comments));
-mdmark.mount(document.querySelector("#doc"), { markdown, commentStore, docId, config: { features: { comments: true } } });
+mdmark.setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
+mdmark.setPartModuleLoader({ name: "view", loader: () => Promise.resolve(view) });
+mdmark.setPartModuleLoader({ name: "comments", loader: () => Promise.resolve(comments) });
+mdmark.mount({ el: document.querySelector("#doc"), markdown, commentStore, docId, config: { features: { comments: true } } });
 ```
 
 `dist/index.js`・`dist/map.js`・`dist/view.js`・`dist/comments.js` は、`type="text/plain"` の `<script>` に同じタグの中身を入れる。
@@ -214,7 +216,7 @@ mermaid のコードブロックを図にする文書を描くときは、mermai
 
 ```js
 const mermaid = await load("mermaid");
-mdmark.setPartModuleLoader("mermaid", () => Promise.resolve(mermaid));
+mdmark.setPartModuleLoader({ name: "mermaid", loader: () => Promise.resolve(mermaid) });
 ```
 
 埋める mermaid は、利用側のビルド（esbuild・Vite など）で npm の `mermaid` を 1 つの ES モジュールにまとめたものにする。

@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { type PayloadView, readPayload } from "../../helpers/cli.ts";
 
 /** HTML の組み立てを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -8,13 +9,17 @@ const loadHtml = () => import("../../../../src/cli/html.ts");
 const SCRIPT = "console.log(1);";
 
 /** 描いた結果の HTML と純粋な Markdown を持つ文書 1 つ */
-function payloadDoc(options: {
+const payloadDoc = ({
+  path,
+  title,
+  html,
+  pureMarkdown,
+}: {
   path: string;
   title: string;
   html: string;
   pureMarkdown: string;
-}): PayloadView["docs"][number] {
-  const { path, title, html, pureMarkdown } = options;
+}): PayloadView["docs"][number] => {
   return {
     path,
     title,
@@ -27,27 +32,34 @@ function payloadDoc(options: {
     },
     pureMarkdown,
   };
-}
+};
 
 /** 書き出しの中身を作る */
-function createPayload(
-  kind: "document" | "bundle",
-  html: string,
+const createPayload = ({
+  kind,
+  html,
   pureMarkdown = "# タイトル\n",
-): PayloadView {
+}: {
+  kind: "document" | "bundle";
+  html: string;
+  pureMarkdown?: string;
+}): PayloadView => {
   return {
     kind,
     config: {},
     docs: [payloadDoc({ path: "a.md", title: "タイトル", html, pureMarkdown })],
     entry: "a.md",
   };
-}
+};
 
 // 配布物の CSS が利用側の CSS より前にあり、中身を JSON.parse すると元に戻る（正常系）
 test("test_assemble_html", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("document", "<h1>タイトル</h1>");
+  const payload = createPayload({
+    kind: "document",
+    html: "<h1>タイトル</h1>",
+  });
   // 実行
   const html = assembleHtml({
     payload,
@@ -68,7 +80,11 @@ test("test_assemble_html_when_script_in_markdown", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
   const text = "</script><script>alert(1)</script>";
-  const payload = createPayload("document", `<p>${text}</p>`, text);
+  const payload = createPayload({
+    kind: "document",
+    html: `<p>${text}</p>`,
+    pureMarkdown: text,
+  });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
@@ -81,7 +97,7 @@ test("test_assemble_html_when_script_in_markdown", async () => {
 test("test_assemble_html_when_bundle", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("bundle", "<h1>タイトル</h1>");
+  const payload = createPayload({ kind: "bundle", html: "<h1>タイトル</h1>" });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
@@ -110,9 +126,9 @@ test("test_assemble_html_when_traces_hidden", async () => {
       }),
     ],
     entry: "mdmark-intro.md",
-    icons: {
+    icons: unchecked<PayloadView["icons"]>({
       bird: [["path", { d: "M0 0" }]],
-    } as unknown as PayloadView["icons"],
+    }),
   };
   // 実行
   const html = assembleHtml({
@@ -141,13 +157,19 @@ test("test_assemble_html_when_traces_hidden", async () => {
 test("test_assemble_html_without_markdown", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("document", "<h1>タイトル</h1>", "# タイトル");
+  const payload = createPayload({
+    kind: "document",
+    html: "<h1>タイトル</h1>",
+    pureMarkdown: "# タイトル",
+  });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
-  const embedded = readPayload(html) as unknown as Record<string, unknown> & {
-    docs: Array<Record<string, unknown>>;
-  };
+  const embedded = unchecked<
+    Record<string, unknown> & {
+      docs: Array<Record<string, unknown>>;
+    }
+  >(readPayload(html));
   expect(embedded.docs[0]).not.toHaveProperty("markdown");
   expect(embedded.docs[0]).toMatchObject({
     rendered: { html: "<h1>タイトル</h1>" },

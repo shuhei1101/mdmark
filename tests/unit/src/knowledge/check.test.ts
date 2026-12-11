@@ -404,12 +404,12 @@ test("test_check_index_when_old_schema", async () => {
 });
 
 /** 索引の値を、関連のずれを取得する処理に指定する索引にする */
-async function createIndexOf(raw: unknown) {
+const createIndexOf = async (raw: unknown) => {
   const { normalizeIndex } = await import(
     "../../../../src/knowledge/index-shape.ts"
   );
   return normalizeIndex(raw).index;
-}
+};
 
 /** 文書 `a`・`b` が互いを `change_together` で記載した索引 */
 const CHANGE_TOGETHER_INDEX = {

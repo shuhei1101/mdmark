@@ -11,11 +11,15 @@ functions:
     scope: internal
     summary: 部品設計『操作できる部品』の HTML。タイトル・スライダー・今の値・写すボタン・通知し・写せなかったときの `pre` と、`table` の今の値と既定の値の系列のグラフを図の枠で出す
     args:
-      - name: definition
+      - name: params
+        type: '{ definition: MdmarkParamDefinition; state: { value?: number; copy?: "none" | "copied" | "failed"; id: string; copyLabel?: string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.definition
         type: MdmarkParamDefinition
         required: true
         description: 読み込めた定義
-      - name: state
+      - name: params.state
         type: '{ value?: number; copy?: "none" | "copied" | "failed"; id: string; copyLabel?: string }'
         required: true
         description: 今の値・コピーした結果・`id` の頭・今の値をコピーするボタンの文言（既定 `DEFAULT_LABELS.paramCopy`。エスケープして出す）
@@ -42,11 +46,15 @@ functions:
     scope: internal
     summary: '`{"{key}": {"name": "{label}", "value": {値}}}` を 2 字下げの JSON にする'
     args:
-      - name: knob
+      - name: params
+        type: '{ knob: MdmarkParamDefinition["knob"]; value: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.knob
         type: MdmarkParamDefinition["knob"]
         required: true
         description: スライダー
-      - name: value
+      - name: params.value
         type: number
         required: true
         description: 今の値

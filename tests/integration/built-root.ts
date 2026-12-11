@@ -15,10 +15,10 @@ import { copyPluginInputs, writeRootPackageJson } from "./plugin-inputs.ts";
 const BUILT_VERSION = "v0.0.1";
 
 /** `v0.0.1` を埋めてビルドした配布物を、一時フォルダの作業ツリーに作る。作業ツリーの場所と、削除する関数を返却する */
-export async function createBuiltRoot(): Promise<{
+export const createBuiltRoot = async (): Promise<{
   root: string;
   dispose: () => Promise<void>;
-}> {
+}> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-dist-"));
   await cp(resolve(import.meta.dirname, "../../src"), join(root, "src"), {
     recursive: true,
@@ -64,7 +64,10 @@ export async function createBuiltRoot(): Promise<{
     join(root, "node_modules"),
     "dir",
   );
-  const code = await main([], { root, maxBytes: MAX_DIST_FILE_BYTES });
+  const code = await main({
+    argv: [],
+    options: { root, maxBytes: MAX_DIST_FILE_BYTES },
+  });
   if (code !== 0) {
     throw new Error("結合テスト用の配布物をビルドできなかった");
   }
@@ -72,4 +75,4 @@ export async function createBuiltRoot(): Promise<{
     root,
     dispose: () => rm(root, { recursive: true, force: true }),
   };
-}
+};

@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { entryOf } from "../shared/narrow.logic.ts";
 
 /** class `mdmark-align-{値}` に移す `text-align` の値 */
 const ALIGN_VALUES = ["left", "center", "right"];
@@ -82,7 +83,13 @@ const isForbiddenDataUrl = (url: string | undefined): boolean =>
   url?.startsWith("data:") === true && !DATA_IMAGE_PATTERN.test(url);
 
 /** 許さない構造の `data:` URL を削除する: `img` の `src` と `video` の `poster` は画像の構造だけを残し、`video`・`audio` の `src` は削除する */
-function dropDataUrls(tagName: string, attribs: Record<string, string>): void {
+const dropDataUrls = ({
+  tagName,
+  attribs,
+}: {
+  tagName: string;
+  attribs: Record<string, string>;
+}): void => {
   const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName)
     ? DATA_IMAGE_ATTRIBUTES[tagName]
     : undefined;
@@ -95,30 +102,33 @@ function dropDataUrls(tagName: string, attribs: Record<string, string>): void {
   if (MEDIA_TAGS.has(tagName) && attribs.src?.startsWith("data:")) {
     delete attribs.src;
   }
-}
+};
 
 /** `tabindex` があれば 0 にする */
-function fixTabindex(
-  tagName: string,
-  attribs: Record<string, string>,
-): sanitizeHtml.Tag {
+const fixTabindex = ({
+  tagName,
+  attribs,
+}: {
+  tagName: string;
+  attribs: Record<string, string>;
+}): sanitizeHtml.Tag => {
   const next = { ...attribs };
   if (next.tabindex !== undefined) {
     next.tabindex = "0";
   }
   return { tagName, attribs: next };
-}
+};
 
 /** `pre`・`table` か（単語の `tabindex` と `aria-label` は mdmark が出した要素だけが持つ） */
-const isPreOrTable = (tagName: string): boolean =>
+const isPreOrTable = ({ tagName }: { tagName: string }): boolean =>
   tagName === "pre" || tagName === "table";
 
 /** 名前ごとの、文書に記載した生の HTML に残す属性の判定 */
 const ATTRIBUTE_KEEPERS: Readonly<
-  Record<string, (tagName: string, value: string) => boolean>
+  Record<string, (args: { tagName: string; value: string }) => boolean>
 > = {
   // 外部ライブラリのマーカーの場所の `status` だけを残す
-  role: (tagName, value) => tagName === "div" && value === "status",
+  role: ({ tagName, value }) => tagName === "div" && value === "status",
   "aria-label": isPreOrTable,
   tabindex: isPreOrTable,
   [SOURCE_LINE_ATTRIBUTE]: () => true,
@@ -134,13 +144,25 @@ const STRUCTURE_ATTRIBUTES = new Set([
 ]);
 
 /** 文書に記載した生の HTML に残す `data-*` か */
-const keepsDataAttribute = (tagName: string, name: string): boolean =>
+const keepsDataAttribute = ({
+  tagName,
+  name,
+}: {
+  tagName: string;
+  name: string;
+}): boolean =>
   (tagName === "td" && name === "data-label") ||
   (tagName === "div" &&
     (name === "data-mdmark-slot" || name === "data-mdmark-args"));
 
 /** 文書に記載した生の HTML に残す、`data-*` でも名前ごとの判定でもない属性か */
-const keepsPlainAttribute = (tagName: string, name: string): boolean => {
+const keepsPlainAttribute = ({
+  tagName,
+  name,
+}: {
+  tagName: string;
+  name: string;
+}): boolean => {
   if (tagName === "abbr" && name === "title") {
     return false;
   }
@@ -155,23 +177,34 @@ const keepsPlainAttribute = (tagName: string, name: string): boolean => {
 };
 
 /** 文書に記載した生の HTML に残す属性か（class を除く） */
-function keepsAttribute(tagName: string, name: string, value: string): boolean {
+const keepsAttribute = ({
+  tagName,
+  name,
+  value,
+}: {
+  tagName: string;
+  name: string;
+  value: string;
+}): boolean => {
   const keeper = Object.hasOwn(ATTRIBUTE_KEEPERS, name)
     ? ATTRIBUTE_KEEPERS[name]
     : undefined;
   if (keeper) {
-    return keeper(tagName, value);
+    return keeper({ tagName, value });
   }
   return name.startsWith("data-")
-    ? keepsDataAttribute(tagName, name)
-    : keepsPlainAttribute(tagName, name);
-}
+    ? keepsDataAttribute({ tagName, name })
+    : keepsPlainAttribute({ tagName, name });
+};
 
 /** 文書に記載した生の HTML から、記法の class・`data-*`・`id`・`role`・`aria-*` などを落とす */
-function dropSyntaxAttributes(
-  tagName: string,
-  attribs: Record<string, string>,
-): Record<string, string> {
+const dropSyntaxAttributes = ({
+  tagName,
+  attribs,
+}: {
+  tagName: string;
+  attribs: Record<string, string>;
+}): Record<string, string> => {
   const next: Record<string, string> = {};
   for (const [name, value] of Object.entries(attribs)) {
     if (name === "class") {
@@ -184,12 +217,12 @@ function dropSyntaxAttributes(
       if (classes.length) {
         next.class = classes.join(" ");
       }
-    } else if (keepsAttribute(tagName, name, value)) {
+    } else if (keepsAttribute({ tagName, name, value })) {
       next[name] = value;
     }
   }
   return next;
-}
+};
 
 /** 図の部品の要素が持つ属性。名前は sanitize-html が読み込む小文字で記載する（ブラウザが svg の属性の大文字を戻す）。文書に記載した要素は `dropSyntaxAttributes` が属性を絞る */
 const DIAGRAM_ATTRIBUTES = [
@@ -244,7 +277,7 @@ const RANGE_SCRIPT_TAGS = new Set(["style", "template"]);
 const DIAGRAM_ATTRIBUTE_SET = new Set(DIAGRAM_ATTRIBUTES);
 
 /** sanitize-html に指定する、描くごとに変わらない設定: 許可していない要素・属性・URL を落とす */
-const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+const SANITIZE_OPTIONS = {
   allowedTags: [
     ...sanitizeHtml.defaults.allowedTags,
     "img",
@@ -324,13 +357,13 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   nonBooleanAttributes: sanitizeHtml.defaults.nonBooleanAttributes.filter(
     (name) => name !== "hidden",
   ),
-};
+} satisfies sanitizeHtml.IOptions;
 
 /** スキームを見分ける前に除く、制御文字と空白の文字コードの上限（U+0000〜U+0020） */
 const CONTROL_OR_SPACE_MAX = 0x20;
 
 /** 本文のリンクと同じ許可（`SANITIZE_OPTIONS` の `allowedSchemes` のスキームか、スキームを持たない相対 URL）に該当する URL か */
-export function isAllowedUrl(url: string): boolean {
+export const isAllowedUrl = (url: string): boolean => {
   // sanitize-html と同じく、前後の空白と制御文字を除いてスキームを見分ける
   const trimmed = Array.from(url)
     .filter((char) => char.charCodeAt(0) > CONTROL_OR_SPACE_MAX)
@@ -341,17 +374,19 @@ export function isAllowedUrl(url: string): boolean {
   }
   const allowed = SANITIZE_OPTIONS.allowedSchemes;
   return Array.isArray(allowed) && allowed.includes(scheme.toLowerCase());
-}
+};
 
 /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える、利用側の関数 */
 export type ResolveIdLink = (ref: string) => string | undefined;
 
 /** `id:` で始まるリンク先を利用側の関数で URL に変え、許可する URL だけを返却する（関数が無い・文字を返却しない・例外を投げる・許可しない URL のときは undefined） */
-export const resolveIdHref = (options: {
+export const resolveIdHref = ({
+  href,
+  resolveIdLink,
+}: {
   href: string;
   resolveIdLink: ResolveIdLink | undefined;
 }): string | undefined => {
-  const { href, resolveIdLink } = options;
   if (resolveIdLink === undefined) return undefined;
   let resolved: unknown;
   try {
@@ -417,7 +452,7 @@ const EMBED_STYLE_FORBIDDEN =
   /\/\*|["'\\]|url\(|expression\(|\d\s*(?:dvw|dvh|svw|svh|lvw|lvh|vmin|vmax|vw|vh)\b/i;
 
 /** 埋め込んだ HTML の要素の `style` から、`EMBED_STYLES` の宣言だけを残して `名前:値` を `;` でつないだ値にする。残る宣言が無ければ空の文字。postcss を使用しない */
-export function filterEmbeddedStyle(style: string): string {
+export const filterEmbeddedStyle = (style: string): string => {
   const kept: string[] = [];
   for (const declaration of style.split(";")) {
     const colon = declaration.indexOf(":");
@@ -440,10 +475,10 @@ export function filterEmbeddedStyle(style: string): string {
     }
   }
   return kept.join(";");
-}
+};
 
 /** 画像と動画の幅と高さの上限の `style`（`--mdmark-image-width` と `--mdmark-media-max-height` の宣言だけ）を残す。読み込めない宣言やほかの宣言を 1 つでも持てば全て落とす */
-function mediaSizeStyle(style: string): string {
+const mediaSizeStyle = (style: string): string => {
   const kept: string[] = [];
   for (const declaration of style.split(";")) {
     if (declaration.trim() === "") {
@@ -460,7 +495,7 @@ function mediaSizeStyle(style: string): string {
     }
   }
   return kept.join("; ");
-}
+};
 
 /** mdmark が出した要素の、1 つの宣言だけを残す CSS 変数（ギャラリーの列の数・コードブロックの行番号の桁の数）。ほかの宣言を重ねたものと読み込めない値は、全て落とす */
 const OWN_STYLE_VARIABLES: ReadonlyArray<{
@@ -481,7 +516,7 @@ const OWN_STYLE_VARIABLES: ReadonlyArray<{
 ];
 
 /** mdmark が出した要素の `style` に残す値: 図の部品の位置・大きさ・余白・倍率はそのまま、コードブロックの行番号の桁の数だけを持つものはその宣言、それ以外は埋め込んだ HTML の許した宣言だけ */
-function ownStyle(style: string): string {
+const ownStyle = (style: string): string => {
   if (DIAGRAM_STYLE_PATTERN.test(style)) {
     return style;
   }
@@ -499,7 +534,7 @@ function ownStyle(style: string): string {
     return value === undefined ? "" : variable.format(value);
   }
   return filterEmbeddedStyle(style);
-}
+};
 
 /** 埋め込んだ HTML の中の、図の部品の配置場所を預ける要素と、そのマーカーの属性。`sanitizeEmbedded` が残し、呼ぶ側が図の部品の HTML に戻す */
 export const EMBED_PART_TAG = "mdmark-part";
@@ -529,13 +564,9 @@ export const EMBEDDED_NON_TEXT_TAGS = [
 ];
 
 /** 埋め込んだ HTML の `sanitize-html` の設定。文書に記載した生の HTML と同じ要素・URL の許可に `button` を追加し、記載した人の class・`id`・`data-hint` 以外の `data-*`・`role`・`aria-*` は持たせない */
-const EMBEDDED_OPTIONS: sanitizeHtml.IOptions = {
+const EMBEDDED_OPTIONS = {
   ...SANITIZE_OPTIONS,
-  allowedTags: [
-    ...(SANITIZE_OPTIONS.allowedTags as string[]),
-    "button",
-    EMBED_PART_TAG,
-  ],
+  allowedTags: [...SANITIZE_OPTIONS.allowedTags, "button", EMBED_PART_TAG],
   allowedAttributes: {
     "*": ["data-hint", "style", "colspan", DROP_ATTRIBUTE],
     a: ["href", "title"],
@@ -547,14 +578,18 @@ const EMBEDDED_OPTIONS: sanitizeHtml.IOptions = {
   },
   allowedClasses: {},
   nonTextTags: EMBEDDED_NON_TEXT_TAGS,
-};
+} satisfies sanitizeHtml.IOptions;
 
 /** 埋め込んだ HTML の中身を落とす: `script` 要素・`on` で始まる属性・`javascript:` の URL・許していない `style` の宣言を落とし、`button` は `type="button"` で残す。`onText` は本文の文字（エスケープ済み。`a`・`code`・`pre`・`button`・見出しの中を除く）を受け、置き換える HTML を返却する。`keepClasses` が真なら、記載した人の class を記法の class を除いて残す */
-export function sanitizeEmbedded(
-  html: string,
-  onText: (text: string) => string,
+export const sanitizeEmbedded = ({
+  html,
+  onText,
   keepClasses = false,
-): string {
+}: {
+  html: string;
+  onText: (text: string) => string;
+  keepClasses?: boolean;
+}): string => {
   return sanitizeHtml(html, {
     ...EMBEDDED_OPTIONS,
     ...(keepClasses
@@ -562,9 +597,7 @@ export function sanitizeEmbedded(
           allowedAttributes: {
             ...EMBEDDED_OPTIONS.allowedAttributes,
             "*": [
-              ...((
-                EMBEDDED_OPTIONS.allowedAttributes as Record<string, string[]>
-              )["*"] ?? []),
+              ...EMBEDDED_OPTIONS.allowedAttributes["*"],
               "class",
               KEEP_CLASS_ATTRIBUTE,
             ],
@@ -572,10 +605,10 @@ export function sanitizeEmbedded(
           allowedClasses: undefined,
         }
       : {}),
-    textFilter: (text, tagName) =>
+    textFilter: (...[text, tagName]) =>
       TEXT_FILTER_SKIP_TAGS.has(tagName) ? text : onText(text),
     transformTags: {
-      "*": (tagName, attribs) => {
+      "*": (...[tagName, attribs]) => {
         if (tagName === "input") {
           return { tagName, attribs: embeddedCheckbox(attribs) };
         }
@@ -593,7 +626,7 @@ export function sanitizeEmbedded(
         if (keepClasses) {
           keepAuthorClasses(next);
         }
-        dropDataUrls(tagName, next);
+        dropDataUrls({ tagName, attribs: next });
         // 図の部品の要素は、記載したものを中身ごと落とす（`button` だけは残す）
         if (DIAGRAM_ONLY_TAGS.has(tagName) && tagName !== "button") {
           next[DROP_ATTRIBUTE] = "1";
@@ -602,21 +635,21 @@ export function sanitizeEmbedded(
       },
     },
   });
-}
+};
 
 /** 入力欄は、無効のチェックボックスにし、元の属性からは `checked` だけを引き継ぐ */
-function embeddedCheckbox(
+const embeddedCheckbox = (
   attribs: Record<string, string>,
-): Record<string, string> {
+): Record<string, string> => {
   const checkbox: Record<string, string> = { type: "checkbox", disabled: "" };
   if (attribs.checked !== undefined) {
     checkbox.checked = "";
   }
   return checkbox;
-}
+};
 
 /** 記載した人の class を、記法の class を除いて残し、残したことを示す属性を付ける */
-function keepAuthorClasses(next: Record<string, string>): void {
+const keepAuthorClasses = (next: Record<string, string>): void => {
   if (next.class === undefined) {
     return;
   }
@@ -629,84 +662,111 @@ function keepAuthorClasses(next: Record<string, string>): void {
   } else {
     delete next.class;
   }
-}
+};
 
 /** `SANITIZE_OPTIONS` の `allowedClasses` のとおり、要素 `tagName` が持ってよい class か */
-function isAllowedClass(tagName: string, name: string): boolean {
-  const allowed = SANITIZE_OPTIONS.allowedClasses as Record<string, string[]>;
-  return [...(allowed["*"] ?? []), ...(allowed[tagName] ?? [])].some(
-    (pattern) =>
-      pattern.endsWith("*")
-        ? name.startsWith(pattern.slice(0, -1))
-        : name === pattern,
+const isAllowedClass = ({
+  tagName,
+  name,
+}: {
+  tagName: string;
+  name: string;
+}): boolean => {
+  const allowed: Readonly<Record<string, readonly string[]>> =
+    SANITIZE_OPTIONS.allowedClasses;
+  return [
+    ...(entryOf({ table: allowed, key: "*" }) ?? []),
+    ...(entryOf({ table: allowed, key: tagName }) ?? []),
+  ].some((pattern) =>
+    pattern.endsWith("*")
+      ? name.startsWith(pattern.slice(0, -1))
+      : name === pattern,
   );
-}
+};
 
 /** class を `SANITIZE_OPTIONS` の `allowedClasses` のとおりに絞る（残らなければ class を削除する） */
-function filterClasses(next: Record<string, string>, tagName: string): void {
+const filterClasses = ({
+  next,
+  tagName,
+}: {
+  next: Record<string, string>;
+  tagName: string;
+}): void => {
   if (next.class === undefined) {
     return;
   }
   const classes = next.class
     .split(/\s+/)
-    .filter((name) => name !== "" && isAllowedClass(tagName, name));
+    .filter((name) => name !== "" && isAllowedClass({ tagName, name }));
   if (classes.length > 0) {
     next.class = classes.join(" ");
   } else {
     delete next.class;
   }
-}
+};
 
 /** 元の行番号は、誰が出した要素でも 0 以上の整数のときだけ残す */
-function dropInvalidSourceLine(next: Record<string, string>): void {
+const dropInvalidSourceLine = (next: Record<string, string>): void => {
   const line = next[SOURCE_LINE_ATTRIBUTE];
   if (line !== undefined && !SOURCE_LINE_PATTERN.test(line)) {
     delete next[SOURCE_LINE_ATTRIBUTE];
   }
-}
+};
 
 /** `style` の `text-align` の値を class に移す */
-function addAlignClass(next: Record<string, string>, style: string): void {
+const addAlignClass = ({
+  next,
+  style,
+}: {
+  next: Record<string, string>;
+  style: string;
+}): void => {
   const align = TEXT_ALIGN_PATTERN.exec(style)?.[1];
   if (align && ALIGN_VALUES.includes(align)) {
     next.class = [next.class, `mdmark-align-${align}`]
       .filter(Boolean)
       .join(" ");
   }
-}
+};
 
 /** 図の部品・動画と音声・範囲の `style` と `template` の要素か（文書に記載したものは中身ごと取り除く） */
-function isDocumentOnlyTag(tagName: string): boolean {
+const isDocumentOnlyTag = (tagName: string): boolean => {
   return (
     DIAGRAM_ONLY_TAGS.has(tagName) ||
     MEDIA_TAGS.has(tagName) ||
     RANGE_SCRIPT_TAGS.has(tagName)
   );
-}
+};
 
 /** 許可していないものを落とした HTML を返却する。`nonce` と同じマーカーを持つ要素は mdmark が記法から出したものとして、記法の class・`data-*`・`id` などを残す。そのうち `sanitizeEmbedded` が記載した人の class を残した要素は、class を絞らない */
-export function sanitize(html: string, nonce: string): string {
+export const sanitize = ({
+  html,
+  nonce,
+}: {
+  html: string;
+  nonce: string;
+}): string => {
   return sanitizeHtml(html, {
     ...SANITIZE_OPTIONS,
     // class は `transformTags` で `SANITIZE_OPTIONS` の `allowedClasses` のとおりに絞る
     allowedClasses: { "*": [/^\S+$/] },
     transformTags: {
       // 全ての要素: mdmark が出した要素以外から記法の属性を落とし、`text-align` の値を class に移し、`style` は常に削除する
-      "*": (tagName, attribs) => {
+      "*": (...[tagName, attribs]) => {
         const own = attribs[OWN_ATTRIBUTE] === nonce;
         const next = own
           ? { ...attribs }
-          : dropSyntaxAttributes(tagName, attribs);
+          : dropSyntaxAttributes({ tagName, attribs });
         delete next[OWN_ATTRIBUTE];
         const keepClass = own && attribs[KEEP_CLASS_ATTRIBUTE] !== undefined;
         delete next[KEEP_CLASS_ATTRIBUTE];
         if (!keepClass) {
-          filterClasses(next, tagName);
+          filterClasses({ next, tagName });
         }
         dropInvalidSourceLine(next);
         // `data:` URL は、画像の構造のものだけ残す
-        dropDataUrls(tagName, next);
-        addAlignClass(next, attribs.style ?? "");
+        dropDataUrls({ tagName, attribs: next });
+        addAlignClass({ next, style: attribs.style ?? "" });
         // `style` は、mdmark が出した要素のものだけを残す: 図の部品の位置・大きさ・倍率か、埋め込んだ HTML の許した宣言
         const kept = own ? ownStyle(attribs.style ?? "") : "";
         if (kept === "") {
@@ -720,7 +780,7 @@ export function sanitize(html: string, nonce: string): string {
         return { tagName, attribs: next };
       },
       // 入力欄: 常に無効のチェックボックスにし、元の属性からは `checked` だけを引き継ぐ。図の部品が出したスライダーはそのまま残す
-      input: (tagName, attribs) => {
+      input: (...[tagName, attribs]) => {
         if (attribs[OWN_ATTRIBUTE] === nonce && attribs.type === "range") {
           return { tagName, attribs };
         }
@@ -730,8 +790,8 @@ export function sanitize(html: string, nonce: string): string {
         }
         return { tagName, attribs: next };
       },
-      pre: fixTabindex,
-      table: fixTabindex,
+      pre: (...[tagName, attribs]) => fixTabindex({ tagName, attribs }),
+      table: (...[tagName, attribs]) => fixTabindex({ tagName, attribs }),
     },
   });
-}
+};

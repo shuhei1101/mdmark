@@ -13,19 +13,24 @@ const NARROW = { width: 390, height: 844 };
 const MIN_TARGET_PX = 24;
 
 /** コメントの一覧のストーリーを開く */
-function open(
-  id: string,
-  viewport?: { width: number; height: number },
-): Promise<Page> {
-  return holder.openStory(`parts-commentlist--${id}`, viewport);
-}
+const open = ({
+  id,
+  viewport,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  return holder.openStory({ id: `parts-commentlist--${id}`, viewport });
+};
 
 /** 選択のバーの件数・すべて選択の状態・操作のボタンの押せるか */
-function barState(page: Page): Promise<{
+const barState = (
+  page: Page,
+): Promise<{
   count: string;
   all: { checked: boolean; indeterminate: boolean };
   actions: Array<{ label: string; disabled: boolean }>;
-}> {
+}> => {
   return page.evaluate(() => {
     const all = document.querySelector<HTMLInputElement>(
       "input[data-select-all]",
@@ -49,21 +54,21 @@ function barState(page: Page): Promise<{
       })),
     };
   });
-}
+};
 
 /** 選んだコメントの ID */
-function selectedIds(page: Page): Promise<string[]> {
+const selectedIds = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-comment-list-items input[type=checkbox]:checked")
     .evaluateAll((inputs) =>
       inputs.map((input) => (input as HTMLElement).dataset.id ?? ""),
     );
-}
+};
 
 // 2 つの文書の 3 件の一覧で開く（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await open("default");
+  const page = await open({ id: "default" });
   // 検証
   const heads = await page
     .locator(".mdmark-comment-list-doc-head")
@@ -91,7 +96,7 @@ test("test_default", async () => {
 // 1 件目と 3 件目を選んだ一覧で開く（Selected）
 test("test_selected", async () => {
   // 準備・実行
-  const page = await open("selected");
+  const page = await open({ id: "selected" });
   // 検証
   const ids = await selectedIds(page);
   expect(ids).toHaveLength(2);
@@ -120,7 +125,7 @@ test("test_selected", async () => {
 // 2 件目を修正している一覧で開く（Editing）
 test("test_editing", async () => {
   // 準備・実行
-  const page = await open("editing");
+  const page = await open({ id: "editing" });
   // 検証
   const editor = page.locator(".mdmark-comment-list-editor");
   await expect(editor.count()).resolves.toBe(1);
@@ -147,7 +152,7 @@ test("test_editing", async () => {
 // コメントが 0 件の一覧で開く（Empty）
 test("test_empty", async () => {
   // 準備・実行
-  const page = await open("empty");
+  const page = await open({ id: "empty" });
   // 検証
   await expect(
     page.locator("#storybook-root .mdmark").innerText(),
@@ -161,7 +166,7 @@ test("test_empty", async () => {
 // 長い値の一覧を幅 390px で開く（LongValues）
 test("test_long_values", async () => {
   // 準備・実行
-  const page = await open("long-values", NARROW);
+  const page = await open({ id: "long-values", viewport: NARROW });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const outside = await page.evaluate(() => {
@@ -203,13 +208,15 @@ test("test_long_values", async () => {
 });
 
 /** 文書に紐付かないまとまり（先頭のまとまり）の状態 */
-function unanchoredGroup(page: Page): Promise<{
+const unanchoredGroup = (
+  page: Page,
+): Promise<{
   first: boolean;
   label: string | null;
   head: string | null;
   quotes: number;
   checks: string[];
-}> {
+}> => {
   return page.evaluate(() => {
     const group = document.querySelector(
       ".mdmark-comment-list-doc.is-unanchored",
@@ -231,12 +238,12 @@ function unanchoredGroup(page: Page): Promise<{
       ),
     };
   });
-}
+};
 
 // docId を持たない 2 件と 2 つの文書の 2 件の一覧で開く（Unanchored）
 test("test_unanchored", async () => {
   // 準備・実行
-  const page = await open("unanchored");
+  const page = await open({ id: "unanchored" });
   // 検証
   await expect(unanchoredGroup(page)).resolves.toEqual({
     first: true,
@@ -256,7 +263,7 @@ test("test_unanchored", async () => {
 // docId を持たないまとまりに見出しを指定した一覧で開く（UnanchoredTitled）
 test("test_unanchored_titled", async () => {
   // 準備・実行
-  const page = await open("unanchored-titled");
+  const page = await open({ id: "unanchored-titled" });
   // 検証
   const group = await unanchoredGroup(page);
   expect(group.label).toBe("ページ全体へのコメント");
@@ -270,7 +277,7 @@ test("test_unanchored_titled", async () => {
 // docId を持たない長い本文の 1 件を幅 390px で開く（UnanchoredLong）
 test("test_unanchored_long", async () => {
   // 準備・実行
-  const page = await open("unanchored-long", NARROW);
+  const page = await open({ id: "unanchored-long", viewport: NARROW });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const group = await unanchoredGroup(page);
@@ -285,16 +292,19 @@ test("test_unanchored_long", async () => {
 });
 
 /** 元に戻す行の状態 */
-function removedRow(
-  page: Page,
-  id: string,
-): Promise<{
+const removedRow = ({
+  page,
+  id,
+}: {
+  page: Page;
+  id: string;
+}): Promise<{
   text: string;
   restore: { label: string | null; height: number } | null;
   checkbox: boolean;
   itemButtons: number;
   slots: number;
-}> {
+}> => {
   return page.evaluate((key) => {
     const row = document.querySelector(
       `li.mdmark-comment-list-item.is-removed[data-id="${key}"]`,
@@ -319,7 +329,7 @@ function removedRow(
         ).length ?? -1,
     };
   }, id);
-}
+};
 
 /** 押せる高さの最小（px） */
 const MIN_RESTORE_PX = 32;
@@ -327,9 +337,9 @@ const MIN_RESTORE_PX = 32;
 // 1・2 件目を選び、2 件目を元に戻す行にした一覧で開く（Removed）
 test("test_removed", async () => {
   // 準備・実行
-  const page = await open("removed");
+  const page = await open({ id: "removed" });
   // 検証
-  const row = await removedRow(page, "c-2");
+  const row = await removedRow({ page, id: "c-2" });
   expect(row.text).toContain("削除しました");
   expect(row.restore?.label).toBe("配布物を読み込む のコメントを元に戻す");
   expect(row.restore?.height).toBeGreaterThanOrEqual(MIN_RESTORE_PX);
@@ -342,7 +352,9 @@ test("test_removed", async () => {
 });
 
 /** スロットを持つ行の中身の状態 */
-function slotRows(page: Page): Promise<
+const slotRows = (
+  page: Page,
+): Promise<
   Array<{
     id: string;
     lead: boolean;
@@ -351,14 +363,24 @@ function slotRows(page: Page): Promise<
     mainBody: boolean;
     mainQuote: boolean;
   }>
-> {
+> => {
   return page.evaluate(() => {
     /** 行の中の要素の文字（無ければ空） */
-    const textIn = (row: Element, selector: string): string =>
-      row.querySelector(selector)?.textContent?.trim() ?? "";
+    const textIn = ({
+      row,
+      selector,
+    }: {
+      row: Element;
+      selector: string;
+    }): string => row.querySelector(selector)?.textContent?.trim() ?? "";
     /** 行の中に要素があるか */
-    const has = (root: Element | null, selector: string): boolean =>
-      root?.querySelector(selector) != null;
+    const has = ({
+      root,
+      selector,
+    }: {
+      root: Element | null;
+      selector: string;
+    }): boolean => root?.querySelector(selector) != null;
     return [
       ...document.querySelectorAll<HTMLElement>(
         "li.mdmark-comment-list-item:not(.is-removed)",
@@ -367,20 +389,20 @@ function slotRows(page: Page): Promise<
       const main = row.querySelector(".mdmark-comment-list-main");
       return {
         id: row.dataset.id ?? "",
-        lead: has(row, ".mdmark-comment-list-lead > *"),
-        body: textIn(row, ".mdmark-comment-list-body"),
-        footer: textIn(row, ".mdmark-comment-list-footer"),
-        mainBody: has(main, ".mdmark-comment-body"),
-        mainQuote: has(main, ".mdmark-comment-quote"),
+        lead: has({ root: row, selector: ".mdmark-comment-list-lead > *" }),
+        body: textIn({ row, selector: ".mdmark-comment-list-body" }),
+        footer: textIn({ row, selector: ".mdmark-comment-list-footer" }),
+        mainBody: has({ root: main, selector: ".mdmark-comment-body" }),
+        mainQuote: has({ root: main, selector: ".mdmark-comment-quote" }),
       };
     });
   });
-}
+};
 
 // 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（RowSlots）
 test("test_row_slots", async () => {
   // 準備・実行
-  const page = await open("row-slots");
+  const page = await open({ id: "row-slots" });
   // 検証
   const rows = await slotRows(page);
   expect(rows.map((row) => row.id)).toEqual(["c-1", "c-2"]);
@@ -399,9 +421,9 @@ test("test_row_slots", async () => {
 // RowSlots で 2 件目を元に戻す行にした一覧で開く（RowSlotsRemoved）
 test("test_row_slots_removed", async () => {
   // 準備・実行
-  const page = await open("row-slots-removed");
+  const page = await open({ id: "row-slots-removed" });
   // 検証
-  const row = await removedRow(page, "c-2");
+  const row = await removedRow({ page, id: "c-2" });
   expect(row.text).toContain("削除しました");
   expect(row.slots).toBe(0);
   expect(row.checkbox).toBe(false);
@@ -412,7 +434,7 @@ test("test_row_slots_removed", async () => {
 // RowSlots を幅 390px で開く（RowSlotsNarrow）
 test("test_row_slots_narrow", async () => {
   // 準備・実行
-  const page = await open("row-slots-narrow", NARROW);
+  const page = await open({ id: "row-slots-narrow", viewport: NARROW });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const boxes = await page.evaluate(() => {
@@ -452,15 +474,18 @@ test("test_row_slots_narrow", async () => {
 const QUOTE_LINES = 2;
 
 /** コメントの場所の文字・場所の次の要素のクラス・引用の高さと行数分の高さ */
-function locationState(
-  page: Page,
-  selector: string,
-): Promise<{
+const locationState = ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<{
   location: string | null;
   bold: boolean;
   next: string;
   quote: QuoteSize | null;
-}> {
+}> => {
   return page.evaluate((target) => {
     const location = document.querySelector(
       `${target} > .mdmark-comment-list-location:first-child`,
@@ -480,7 +505,7 @@ function locationState(
       quote: quote ? size(quote) : null,
     };
   }, selector);
-}
+};
 
 /** 引用の高さ */
 type QuoteSize = { height: number; scrollHeight: number; lineHeight: number };
@@ -501,16 +526,16 @@ const mainSelector = (id: string): string =>
 // 場所を持つコメントと持たないコメントを、引用を 2 行で切った一覧で開く（LocationQuoteLines）
 test("test_location_quote_lines", async () => {
   // 準備・実行
-  const page = await open("location-quote-lines");
+  const page = await open({ id: "location-quote-lines" });
   // 検証: 場所は引用の上（引用を持たないコメントは本文の上）
-  const thread = await locationState(page, mainSelector("u-1"));
+  const thread = await locationState({ page, selector: mainSelector("u-1") });
   expect(thread.location).toBe("スレッド › 返信");
   expect(thread.next).toContain("mdmark-comment-body");
-  const first = await locationState(page, mainSelector("c-1"));
+  const first = await locationState({ page, selector: mainSelector("c-1") });
   expect(first.location).toBe("<b>準備</b>");
   expect(first.bold).toBe(false);
   expect(first.next).toContain("mdmark-comment-quote");
-  const second = await locationState(page, mainSelector("c-2"));
+  const second = await locationState({ page, selector: mainSelector("c-2") });
   expect(second.location).toBe("手順 › 2 段目");
   expect(second.next).toContain("mdmark-comment-quote");
   // 検証: 場所を持たないコメントと元に戻す行は場所を描かない
@@ -540,9 +565,12 @@ test("test_location_quote_lines", async () => {
 // 場所を持つコメントの修正中の一覧で開く（LocationEditing）
 test("test_location_editing", async () => {
   // 準備・実行
-  const page = await open("location-editing");
+  const page = await open({ id: "location-editing" });
   // 検証: 場所は入力欄の先頭で、引用は切らない
-  const editor = await locationState(page, ".mdmark-comment-list-editor");
+  const editor = await locationState({
+    page,
+    selector: ".mdmark-comment-list-editor",
+  });
   expect(editor.location).toBe("<b>準備</b>");
   expect(editor.next).toContain("mdmark-comment-quote");
   expect(editor.quote).not.toBeNull();
@@ -554,10 +582,10 @@ test("test_location_editing", async () => {
 // 長い場所のコメントを幅 390px で開く（LocationLongNarrow）
 test("test_location_long_narrow", async () => {
   // 準備・実行
-  const page = await open("location-long-narrow", NARROW);
+  const page = await open({ id: "location-long-narrow", viewport: NARROW });
   // 検証: 場所は折り返して全文を描き、引用だけを 2 行で切る
   await expect(pageOverflows(page)).resolves.toBe(false);
-  const state = await locationState(page, mainSelector("c-9"));
+  const state = await locationState({ page, selector: mainSelector("c-9") });
   expect(state.location).toContain(
     "WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001",
   );

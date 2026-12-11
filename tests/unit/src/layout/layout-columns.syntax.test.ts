@@ -32,12 +32,12 @@ test("test_build_layout_columns", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, "mdmark-layout-columns")).toHaveLength(2);
+  expect(findTags({ html, needle: "mdmark-layout-columns" })).toHaveLength(2);
   expect(html).toContain('data-count="2"');
   expect(html).toContain('data-count="3"');
-  expect(findTags(html, '"mdmark-layout-column"')).toHaveLength(5);
+  expect(findTags({ html, needle: '"mdmark-layout-column"' })).toHaveLength(5);
   expect(html).not.toContain("<!--");
 });
 
@@ -88,10 +88,14 @@ test("test_build_layout_columns_when_invalid", () => {
     "",
   ];
   // 実行
-  const { html } = renderDoc([...one, ...four, ...nested].join("\n"));
+  const { html } = renderDoc({
+    markdown: [...one, ...four, ...nested].join("\n"),
+  });
   // 検証
-  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(3);
-  expect(findTags(html, "mdmark-layout-columns")).toHaveLength(1);
+  expect(
+    findTags({ html, needle: 'class="mdmark-syntax-warning"' }),
+  ).toHaveLength(3);
+  expect(findTags({ html, needle: "mdmark-layout-columns" })).toHaveLength(1);
   expect(html).toContain('data-count="2"');
   expect(html).toContain("単独");
   expect(html).toContain("内2");

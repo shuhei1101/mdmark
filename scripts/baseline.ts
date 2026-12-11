@@ -22,6 +22,12 @@ export type BaselineViolation = {
 /** `SourceCode` が返却する構文木のノード */
 type AstNode = NonNullable<ReturnType<SourceCode["getNodeByRangeIndex"]>>;
 
+/** 子の値が構文木のノード（`type` を持つオブジェクト）か */
+const isAstNode = (value: unknown): value is AstNode =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof Reflect.get(value, "type") === "string";
+
 /** 対応ブラウザの下限と照らす、利用側のブラウザが読み込む JS の入口と、照らした結果に出す配布ファイルの名前 */
 const BASELINE_ENTRIES = [
   { in: "src/index.ts", out: "index" },
@@ -43,7 +49,7 @@ const INLINE_CONFIG_NOTICE =
 const DIST_DIR = "dist";
 
 /** esbuild の target の記載方法（`chrome99`）を browserslist の記載方法（`chrome 99`）に修正する */
-export function toBrowserslist(targets: string[]): string[] {
+export const toBrowserslist = (targets: string[]): string[] => {
   return targets.map((target) => {
     const match = TARGET_PATTERN.exec(target);
     if (!match) {
@@ -51,15 +57,18 @@ export function toBrowserslist(targets: string[]): string[] {
     }
     return `${match[1]} ${match[2]}`;
   });
-}
+};
 
 /** ノードの中（自分を含む）に、`api` と同じ文字列の `typeof` の単項式があるかを返却する */
-function containsTypeofOf(options: {
+const containsTypeofOf = ({
+  sourceCode,
+  node,
+  api,
+}: {
   sourceCode: SourceCode;
   node: AstNode;
   api: string;
-}): boolean {
-  const { sourceCode, node, api } = options;
+}): boolean => {
   if (
     node.type === "UnaryExpression" &&
     node.operator === "typeof" &&
@@ -69,20 +78,22 @@ function containsTypeofOf(options: {
   }
   const keys = sourceCode.visitorKeys[node.type] ?? [];
   return keys.some((key) => {
-    const child = (node as unknown as Record<string, unknown>)[key];
-    const children = Array.isArray(child) ? child : [child];
+    const child: unknown = Reflect.get(node, key);
+    const children: unknown[] = Array.isArray(child) ? child : [child];
     return children.some(
       (item) =>
-        item !== null &&
-        typeof item === "object" &&
-        "type" in item &&
-        containsTypeofOf({ sourceCode, node: item as AstNode, api }),
+        isAstNode(item) && containsTypeofOf({ sourceCode, node: item, api }),
     );
   });
-}
+};
 
 /** 報告の位置が、同じ API の `typeof` を条件に持つ `if` の中（ブロックか条件の式）にあるかを返却する */
-export function isGuardedByTypeof(options: {
+export const isGuardedByTypeof = ({
+  sourceCode,
+  line,
+  column,
+  api,
+}: {
   /** まとめた JS の `SourceCode` */
   sourceCode: SourceCode;
   /** 報告の行（1 始まり） */
@@ -91,8 +102,7 @@ export function isGuardedByTypeof(options: {
   column: number;
   /** API の名前 */
   api: string;
-}): boolean {
-  const { sourceCode, line, column, api } = options;
+}): boolean => {
   // `getIndexFromLoc` の列は 0 始まり
   const index = sourceCode.getIndexFromLoc({ line, column: column - 1 });
   const node = sourceCode.getNodeByRangeIndex(index);
@@ -104,16 +114,18 @@ export function isGuardedByTypeof(options: {
       ancestor.type === "IfStatement" &&
       containsTypeofOf({ sourceCode, node: ancestor.test, api }),
   );
-}
+};
 
 /** まとめた JS 1 つに eslint-plugin-compat を実行し、同じ API の `typeof` の確認の中を除いた報告を返却する。照らせなかったときは例外を投げる */
-export function lintBundle(options: {
+export const lintBundle = ({
+  code,
+  file,
+}: {
   /** まとめた JS */
   code: string;
   /** 照らした JS に該当する配布ファイル。ESLint に指定するファイル名を兼ねる */
   file: string;
-}): BaselineViolation[] {
-  const { code, file } = options;
+}): BaselineViolation[] => {
   const linter = new Linter({ configType: "flat" });
   const messages = linter.verify(
     code,
@@ -173,16 +185,18 @@ export function lintBundle(options: {
           api: violation.api,
         }),
     );
-}
+};
 
 /** 利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API の使用を返却する */
-export async function findBaselineViolations(options: {
+export const findBaselineViolations = async ({
+  root,
+  version,
+}: {
   /** 作業ツリーの場所 */
   root: string;
   /** `define` に埋めるバージョン */
   version: string;
-}): Promise<BaselineViolation[]> {
-  const { root, version } = options;
+}): Promise<BaselineViolation[]> => {
   const entries = BASELINE_ENTRIES.filter((entry) =>
     existsSync(join(root, entry.in)),
   );
@@ -213,4 +227,4 @@ export async function findBaselineViolations(options: {
     }
     return lintBundle({ code: output.text, file });
   });
-}
+};

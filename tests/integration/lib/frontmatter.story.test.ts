@@ -13,7 +13,7 @@ afterAll(holder.close);
 // 閉じた状態は、控えめな文字の色の見出し `フロントマター` だけを出し、押すと中身を出す（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-frontmatter--closed");
+  const page = await holder.openStory({ id: "parts-frontmatter--closed" });
   // 検証
   const details = page.locator("details.mdmark-frontmatter");
   await expect(
@@ -27,7 +27,11 @@ test("test_closed", async () => {
       .locator("summary")
       .evaluate((element) => getComputedStyle(element).color),
   ).resolves.toBe(
-    await resolveColorIn(page, ".mdmark", "var(--mdmark-color-muted)"),
+    await resolveColorIn({
+      page,
+      selector: ".mdmark",
+      expression: "var(--mdmark-color-muted)",
+    }),
   );
   await expect(details.locator("h1, h2, h3, h4, h5, h6").count()).resolves.toBe(
     0,
@@ -42,7 +46,7 @@ test("test_closed", async () => {
 // open を指定した状態は、yaml のコードブロックの中身を出す（Open）
 test("test_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-frontmatter--open");
+  const page = await holder.openStory({ id: "parts-frontmatter--open" });
   // 検証
   const code = page.locator("details.mdmark-frontmatter code.language-yaml");
   await expect(code.isVisible()).resolves.toBe(true);
@@ -53,7 +57,7 @@ test("test_open", async () => {
 // 入れ子のオブジェクトとリストは、字下げを保ったまま出す（Nested）
 test("test_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-frontmatter--nested");
+  const page = await holder.openStory({ id: "parts-frontmatter--nested" });
   // 検証
   const text = await page
     .locator("details.mdmark-frontmatter code.language-yaml")
@@ -65,9 +69,12 @@ test("test_nested", async () => {
 // 区切りの無い長い値は、390px の画面幅でもページを横にはみ出させない（LongValue）
 test("test_long_value", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-frontmatter--long-value", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-frontmatter--long-value",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   await expect(

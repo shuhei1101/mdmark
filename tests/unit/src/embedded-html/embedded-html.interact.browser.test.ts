@@ -18,11 +18,11 @@ afterEach(() => {
 });
 
 /** 幅 600px の描く先の要素に、幅 900px の中身と幅 300px の中身の `div.mdmark-html` を配置する */
-function createEmbeddedRoot(): {
+const createEmbeddedRoot = (): {
   root: HTMLElement;
   wide: HTMLElement;
   narrow: HTMLElement;
-} {
+} => {
   const root = createRootFromHtml(
     [
       '<div class="mdmark-html"><div style="width:900px">広い</div></div>',
@@ -36,22 +36,22 @@ function createEmbeddedRoot(): {
     throw new Error("埋め込んだ HTML が配置されていない");
   }
   return { root, wide, narrow };
-}
+};
 
 /** 横にスクロールさせているマーカー（class `is-wide` と `tabindex="0"`）を持つか */
-function isScrolling(element: HTMLElement): boolean {
+const isScrolling = (element: HTMLElement): boolean => {
   return (
     element.classList.contains("is-wide") &&
     element.getAttribute("tabindex") === "0"
   );
-}
+};
 
 /** 横にスクロールさせるマーカーを何も持たないか */
-function isPlain(element: HTMLElement): boolean {
+const isPlain = (element: HTMLElement): boolean => {
   return (
     !element.classList.contains("is-wide") && !element.hasAttribute("tabindex")
   );
-}
+};
 
 // 列より広い間だけ横にスクロールさせる（正常系）
 test("test_attach_embedded_html", async () => {

@@ -11,7 +11,7 @@ data_models:
     summary: '`import()` で読み込んだモジュールが名前付きで export する構造'
     properties:
       - name: draw
-        type: '(slot: HTMLElement, options: Record<string, unknown>) => void | Promise<void>'
+        type: '({ slot, options }: { slot: HTMLElement; options: Record<string, unknown> }) => void | Promise<void>'
         description: マーカーの場所の要素と、マーカーの引数の JSON のオブジェクトを受けて描く
 constants:
   - name: DRAWN_ATTRIBUTE

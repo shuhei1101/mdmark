@@ -16,26 +16,41 @@ import { guideRangeOf, hiddenLinesOf } from "./code-fold.logic.ts";
 export const codeFoldSetters = new WeakMap<Element, (open: boolean) => void>();
 
 /** 開閉のボタンから `codeFoldSetters` の関数を参照して、その行を開くか畳む。登録の無いボタンは何もしない */
-export function setCodeFoldOpen(toggle: Element, open: boolean): void {
+export const setCodeFoldOpen = ({
+  toggle,
+  open,
+}: {
+  toggle: Element;
+  open: boolean;
+}): void => {
   codeFoldSetters.get(toggle)?.(open);
-}
+};
 
 // コードブロックの id を文書の中で重ならせないための通し番号
 let codeCounter = 0;
 
 /** HTML の文字列から最初の要素を作る */
-function elementOf(html: string): HTMLElement {
+const elementOf = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** コードブロック 1 つの行に開閉を付け、削除する関数を返却する */
-function attachCodeBlock(
-  code: HTMLElement,
-  root: HTMLElement,
-  states: PartStates | undefined,
-): () => void {
+const attachCodeBlock = ({
+  code,
+  root,
+  states,
+}: {
+  code: HTMLElement;
+  root: HTMLElement;
+  states: PartStates | undefined;
+}): (() => void) => {
+  /** 畳む範囲の最初と最後の行番号（1 から） */
+  const rangeOf = (index: number) => ({
+    from: index + 2,
+    to: index + 1 + (foldLines[index] ?? 0),
+  });
   codeCounter += 1;
   const base = `mdmark-code-${codeCounter}`;
   const lines = [
@@ -50,7 +65,7 @@ function attachCodeBlock(
     line.dataset.indent === undefined ? 0 : Number(line.dataset.indent),
   );
   const folded = lines.map(
-    (line, index) =>
+    (...[line, index]) =>
       line.dataset.folded === "true" && foldLines[index] !== undefined,
   );
   const pre = code.parentElement;
@@ -64,7 +79,7 @@ function attachCodeBlock(
     blockKey === undefined ? undefined : `${blockKey}|${index + 1}`;
   /** 行のマーカーの値（`data-folded` の有無） */
   const markers = folded.map((value) => (value ? "folded" : ""));
-  folded.forEach((value, index) => {
+  folded.forEach((...[value, index]) => {
     const key = foldLines[index] === undefined ? undefined : keyOf(index);
     if (key !== undefined) {
       folded[index] = !startOpen({
@@ -76,7 +91,13 @@ function attachCodeBlock(
     }
   });
   /** 読者が変えた行の開閉を記録する（`nested` が真なら範囲の中の畳める行も） */
-  const record = (index: number, nested: boolean): void => {
+  const record = ({
+    index,
+    nested,
+  }: {
+    index: number;
+    nested: boolean;
+  }): void => {
     const targets = [index];
     if (nested) {
       const { from, to } = rangeOf(index);
@@ -99,8 +120,8 @@ function attachCodeBlock(
     }
   };
   const addedIds = lines.filter((line) => !line.id);
-  lines.forEach((line, index) => {
-    line.id ||= codeLineId(base, index);
+  lines.forEach((...[line, index]) => {
+    line.id ||= codeLineId({ base, index });
   });
   // 行の間の改行を、行と一緒に隠せる要素にする
   const breaks = lines.map((line) => {
@@ -117,15 +138,10 @@ function attachCodeBlock(
   // 開閉のボタンの列の幅を取る class
   pre?.classList.add("mdmark-code-foldable");
   const toggles = new Map<number, HTMLButtonElement>();
-  /** 畳む範囲の最初と最後の行番号（1 から） */
-  const rangeOf = (index: number) => ({
-    from: index + 2,
-    to: index + 1 + (foldLines[index] ?? 0),
-  });
   /** 行の畳んだ状態を、ボタン・`⋯`・行の `hidden` に適用する */
   const apply = (): void => {
     const hidden = hiddenLinesOf({ foldLines, folded });
-    lines.forEach((line, index) => {
+    lines.forEach((...[line, index]) => {
       line.hidden = hidden.has(index);
       const lineBreak = breaks[index];
       if (lineBreak) {
@@ -153,7 +169,15 @@ function attachCodeBlock(
     }
   };
   /** 行を開くか畳む。`nested` が真なら範囲の中の畳める行も同じ状態にする */
-  const setFolded = (index: number, value: boolean, nested: boolean): void => {
+  const setFolded = ({
+    index,
+    value,
+    nested,
+  }: {
+    index: number;
+    value: boolean;
+    nested: boolean;
+  }): void => {
     folded[index] = value;
     if (nested) {
       const { from, to } = rangeOf(index);
@@ -165,14 +189,14 @@ function attachCodeBlock(
     }
     apply();
   };
-  lines.forEach((line, index) => {
+  lines.forEach((...[line, index]) => {
     const count = foldLines[index];
     if (count === undefined) {
       return;
     }
     const controls = Array.from(
       { length: count },
-      (_, offset) => lines[index + 1 + offset]?.id ?? "",
+      (...[_, offset]) => lines[index + 1 + offset]?.id ?? "",
     ).join(" ");
     const toggle = elementOf(
       renderCodeFoldToggle({
@@ -183,7 +207,9 @@ function attachCodeBlock(
     ) as HTMLButtonElement;
     line.prepend(toggle);
     toggles.set(index, toggle);
-    codeFoldSetters.set(toggle, (open) => setFolded(index, !open, false));
+    codeFoldSetters.set(toggle, (open) =>
+      setFolded({ index, value: !open, nested: false }),
+    );
   });
   apply();
 
@@ -205,14 +231,14 @@ function attachCodeBlock(
       return;
     }
     if (more) {
-      setFolded(index, false, false);
-      record(index, false);
+      setFolded({ index, value: false, nested: false });
+      record({ index, nested: false });
       toggles.get(index)?.focus();
       return;
     }
     const nested = event.shiftKey || shiftKeyDown;
-    setFolded(index, !folded[index], nested);
-    record(index, nested);
+    setFolded({ index, value: !folded[index], nested });
+    record({ index, nested });
   };
   /** 乗せた行を含む最も内側の範囲の行に `data-guide-active` を付ける */
   const markGuide = (index: number | undefined): void => {
@@ -220,7 +246,7 @@ function attachCodeBlock(
       index === undefined
         ? undefined
         : guideRangeOf({ indents, foldLines, index });
-    lines.forEach((line, position) => {
+    lines.forEach((...[line, position]) => {
       const active =
         range !== undefined && range.from <= position && position <= range.to;
       line.toggleAttribute("data-guide-active", active);
@@ -295,32 +321,40 @@ function attachCodeBlock(
       lineBreak?.replaceWith(...lineBreak.childNodes);
     }
   };
-}
+};
 
 /** 行を見せ、ガイドの印と深さを除く（空になった `style` も除く） */
-function resetFoldLine(line: HTMLElement): void {
+const resetFoldLine = (line: HTMLElement): void => {
   line.hidden = false;
   line.removeAttribute("data-guide-active");
   line.style.removeProperty("--mdmark-code-guide-depth");
   if (line.getAttribute("style") === "") {
     line.removeAttribute("style");
   }
-}
+};
 
 /** `data-fold-lines` の行を持つコードブロックに、行の開閉のボタン・`⋯`・縦線の範囲を付け、削除する関数を返却する */
-export function attachCodeFolds(
-  root: HTMLElement,
-  states?: PartStates,
-): () => void {
-  const blocks = ownedElements<HTMLElement>(root, "pre > code").filter(
+export const attachCodeFolds = ({
+  root,
+  states,
+}: {
+  root: HTMLElement;
+  states?: PartStates;
+}): (() => void) => {
+  const blocks = ownedElements<HTMLElement>({
+    root,
+    selector: "pre > code",
+  }).filter(
     (code) =>
       code.querySelector(":scope > .mdmark-code-line[data-fold-lines]") !==
       null,
   );
-  const detachers = blocks.map((code) => attachCodeBlock(code, root, states));
+  const detachers = blocks.map((code) =>
+    attachCodeBlock({ code, root, states }),
+  );
   return () => {
     for (const detach of detachers) {
       detach();
     }
   };
-}
+};

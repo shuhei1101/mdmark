@@ -42,11 +42,15 @@ const removeBrokenNodeImage = (event: Event): void => {
 };
 
 /** 図の `id` の頭 `from` を `to` にもう一度振り、それを指す属性も合わせて修正する */
-export function renumberIds(
-  scope: HTMLElement,
-  from: string,
-  to: string,
-): void {
+export const renumberIds = ({
+  scope,
+  from,
+  to,
+}: {
+  scope: HTMLElement;
+  from: string;
+  to: string;
+}): void => {
   if (from === "") {
     return;
   }
@@ -79,40 +83,47 @@ export function renumberIds(
       element.setAttribute(name, value.replace(`url(#${head}`, `url(#${to}-`));
     }
   }
-}
+};
 
 /** 参加者の行を文書のスクロールでも留める図の、表示する枠をスクロールさせる場所（全画面のモーダルと、参加者の行の無い図は `undefined`） */
-function headsScroller(
-  figure: HTMLElement,
-  options: { modal: boolean; heads: HTMLElement | null },
-): ScrollContainer | undefined {
+const headsScroller = ({
+  figure,
+  options,
+}: {
+  figure: HTMLElement;
+  options: { modal: boolean; heads: HTMLElement | null };
+}): ScrollContainer | undefined => {
   if (options.modal || !options.heads) return undefined;
   return findScrollContainer(figure);
-}
+};
 
 /** スクロールする場所の `scroll` を受け取る */
-function listenScroller(
-  scroller: ScrollContainer | undefined,
-  listener: () => void,
-  signal: AbortSignal,
-): void {
+const listenScroller = ({
+  scroller,
+  listener,
+  signal,
+}: {
+  scroller: ScrollContainer | undefined;
+  listener: () => void;
+  signal: AbortSignal;
+}): void => {
   if (!scroller) return;
   (scroller.page ? window : scroller.target).addEventListener(
     "scroll",
     listener,
     { passive: true, signal },
   );
-}
+};
 
 /** シーケンス図の参加者の行を表示する枠の上端から下げる幅（px）。表示する枠の中を縦に動かした分と、文書のスクロールで表示する枠の上端が留める位置より上へ出た分の大きいほうで、表示する枠の下端より下へは出さない */
-function headsOffset(target: {
+const headsOffset = (target: {
   viewport: HTMLElement;
   heads: HTMLElement;
   scroller: ScrollContainer | undefined;
   scale: number;
   /** `--mdmark-sticky-top` の px */
   stickyTop: number;
-}): number {
+}): number => {
   const { viewport, heads, scroller, scale, stickyTop } = target;
   if (!scroller) return viewport.scrollTop;
   const top = scroller.page ? 0 : scroller.target.getBoundingClientRect().top;
@@ -123,16 +134,20 @@ function headsOffset(target: {
     viewport.scrollTop,
     Math.min(viewport.scrollTop + page, limit),
   );
-}
+};
 
 /** シーケンス図の参加者の行を留める位置（`--mdmark-sticky-top` の px）を、付けたときと画面の大きさが変わったときだけ求めて返却する関数。参加者の行を持たない図では 0 */
-function trackStickyTop(options: {
+const trackStickyTop = ({
+  figure,
+  enabled,
+  onResize,
+  signal,
+}: {
   figure: HTMLElement;
   enabled: boolean;
   onResize: () => void;
   signal: AbortSignal;
-}): () => number {
-  const { figure, enabled, onResize, signal } = options;
+}): (() => number) => {
   if (!enabled) return () => 0;
   let value = readStickyTop(figure);
   window.addEventListener(
@@ -144,10 +159,16 @@ function trackStickyTop(options: {
     { passive: true, signal },
   );
   return () => value;
-}
+};
 
 /** 開閉のボタン: 押すたびにパネルを開閉し、開閉のボタンの状態とスクリーンリーダー向けの名前を合わせる */
-function attachPanelToggle(figure: HTMLElement, signal: AbortSignal): void {
+const attachPanelToggle = ({
+  figure,
+  signal,
+}: {
+  figure: HTMLElement;
+  signal: AbortSignal;
+}): void => {
   const panel = figure.querySelector<HTMLElement>(".mdmark-diagram-tools");
   const more = figure.querySelector<HTMLButtonElement>('[data-tool="more"]');
   more?.addEventListener(
@@ -163,16 +184,20 @@ function attachPanelToggle(figure: HTMLElement, signal: AbortSignal): void {
     },
     { signal },
   );
-}
+};
 
 /** `data-wheel-zoom` の図: 図の上のホイールでページのスクロールを止め、ポインターの位置を中心に拡大・縮小する（倍率の範囲はボタンと同じ） */
-function attachWheelZoom(options: {
+const attachWheelZoom = ({
+  figure,
+  viewport,
+  zoom,
+  signal,
+}: {
   figure: HTMLElement;
   viewport: HTMLElement;
   zoom: ReturnType<typeof attachZoom>;
   signal: AbortSignal;
-}): void {
-  const { figure, viewport, zoom, signal } = options;
+}): void => {
   viewport.addEventListener(
     "wheel",
     (event) => {
@@ -197,15 +222,18 @@ function attachWheelZoom(options: {
     },
     { passive: false, capture: true, signal },
   );
-}
+};
 
 /** Raw のボタン: 押すたびに図と記法（`data-raw-source`）を切り替える。倍率・位置・開閉は保つ */
-function attachRawToggle(options: {
+const attachRawToggle = ({
+  figure,
+  viewport,
+  signal,
+}: {
   figure: HTMLElement;
   viewport: HTMLElement;
   signal: AbortSignal;
-}): void {
-  const { figure, viewport, signal } = options;
+}): void => {
   const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
   if (!sizer) {
     return;
@@ -240,10 +268,14 @@ function attachRawToggle(options: {
     },
     { signal },
   );
-}
+};
 
 /** 高さいっぱいの図（一番近い `mdmark-map` の要素が `data-fill` を持つ図。ほかの祖先の `data-fill` は参照しない）の印を付け、リサイズハンドルを隠す */
-function attachFill(options: {
+const attachFill = ({
+  figure,
+  viewport,
+  modal,
+}: {
   figure: HTMLElement;
   viewport: HTMLElement;
   modal: boolean;
@@ -253,9 +285,8 @@ function attachFill(options: {
   /** CSS が決める残りの高さで描いている間（`data-fill-fallback` を持たない間）は真 */
   filling: () => boolean;
   /** 要素の大きさが変わるたびに確認し直して `onChange` を呼ぶ（付けたときも 1 回呼ぶ） */
-  observe: (onChange: () => void, signal: AbortSignal) => void;
-} {
-  const { figure, viewport, modal } = options;
+  observe: (args: { onChange: () => void; signal: AbortSignal }) => void;
+} => {
   const host = modal
     ? null
     : figure.closest<HTMLElement>("mdmark-map[data-fill]");
@@ -285,7 +316,7 @@ function attachFill(options: {
   return {
     enabled: true,
     filling: () => !figure.hasAttribute("data-fill-fallback"),
-    observe: (onChange, signal) => {
+    observe: ({ onChange, signal }) => {
       const observer = new ResizeObserver(() => {
         check();
         onChange();
@@ -295,19 +326,22 @@ function attachFill(options: {
       onChange();
     },
   };
-}
+};
 
 /** 図 1 つの倍率と位置の操作（右上のボタン・キー・ドラッグ・リサイズハンドル）と、グループのタイトルを上端に留める処理を付け、操作と監視を解除する関数を返却する */
-function attachView(
-  figure: HTMLElement,
+const attachView = ({
+  figure,
+  options,
+}: {
+  figure: HTMLElement;
   options: {
     modal: boolean;
     /** ドラッグで動かし始めたときに呼ぶ（開いているツールチップを閉じる） */
     onPanStart?: () => void;
     /** リサイズハンドルで変えた高さを保つキーと保つ先 */
     resize?: { key: string; heights: Map<string, number> };
-  },
-): () => void {
+  };
+}): (() => void) => {
   const { modal, onPanStart, resize } = options;
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
@@ -330,7 +364,7 @@ function attachView(
   /** 倍率に合わせて表示する枠の高さを書き換えるか（全画面と、高さいっぱいの図では書き換えない） */
   const sizesViewport = (): boolean => !modal && !filling();
   /** シーケンス図の相手の名前の行を、表示する枠の上端に留める（図の座標で縦に動いた分だけ下げる） */
-  const scroller = headsScroller(figure, { modal, heads });
+  const scroller = headsScroller({ figure, options: { modal, heads } });
   // 留める位置は付けたときと画面の大きさが変わったときだけ求め、スクロールでは保持した値を使用する
   let stickyTop = (): number => 0;
   const stickHeads = (): void => {
@@ -349,7 +383,7 @@ function attachView(
   };
 
   /** 倍率が変わったとき: 文書の中では表示する枠の高さを合わせ、相手の名前の行をもう一度留める */
-  const onChange = (zoom: number, fit: number): void => {
+  const onChange = ({ zoom, fit }: { zoom: number; fit: number }): void => {
     scale = zoom;
     if (sizesViewport()) {
       // 全体が収まる倍率では、高さを全体が収まる高さと `--mdmark-diagram-max-height` の小さいほうにする
@@ -373,7 +407,7 @@ function attachView(
     passive: true,
     signal: controller.signal,
   });
-  listenScroller(scroller, stickHeads, controller.signal);
+  listenScroller({ scroller, listener: stickHeads, signal: controller.signal });
   stickyTop = trackStickyTop({
     figure,
     enabled: heads !== null,
@@ -431,9 +465,9 @@ function attachView(
     }
   }
 
-  fill.observe(() => zoom.refit(), controller.signal);
+  fill.observe({ onChange: () => zoom.refit(), signal: controller.signal });
 
-  attachPanelToggle(figure, controller.signal);
+  attachPanelToggle({ figure, signal: controller.signal });
   attachWheelZoom({ figure, viewport, zoom, signal: controller.signal });
   attachRawToggle({ figure, viewport, signal: controller.signal });
 
@@ -442,16 +476,16 @@ function attachView(
     zoom.detach();
     controller.abort();
   };
-}
+};
 
 /** 全画面の枠にコピーした図を、モーダルの図にする: 開いている状態を削除し、`id` をコピーと重ならない値にし、全画面のボタンを閉じるボタンにする */
-function prepareModalFigure(figure: HTMLElement): HTMLElement {
+const prepareModalFigure = (figure: HTMLElement): HTMLElement => {
   const copy = figure.cloneNode(true) as HTMLElement;
   // 全画面の中では高さを変えない
   copy.querySelector(".mdmark-diagram-resize")?.remove();
   const title = copy.querySelector(".mdmark-diagram-head")?.id ?? "";
   const from = title.replace(/-title$/, "");
-  renumberIds(copy, from, `${from}-modal`);
+  renumberIds({ scope: copy, from, to: `${from}-modal` });
   for (const tip of copy.querySelectorAll<HTMLElement>(".mdmark-diagram-tip")) {
     tip.hidden = true;
     tip.style.left = "";
@@ -474,16 +508,21 @@ function prepareModalFigure(figure: HTMLElement): HTMLElement {
     opener.innerHTML = iconSvg("x");
   }
   return copy;
-}
+};
 
 /** 全画面のモーダルに複製した図（modal）に、元の図（source）の部品の操作を付け直し、解除する関数を返す */
-export type AttachModal = (
-  modal: HTMLElement,
-  source: HTMLElement,
-) => () => void;
+export type AttachModal = (args: {
+  modal: HTMLElement;
+  source: HTMLElement;
+}) => () => void;
 
 /** 図を全画面のモーダルで開き、開いた全画面を閉じる関数を返却する。閉じるボタンか Esc で閉じたら、付けた操作と監視を解除して `dialog` を削除し、フォーカスを全画面のボタンへ戻す */
-export function openDiagramDialog(options: {
+export const openDiagramDialog = ({
+  figure,
+  opener,
+  placement,
+  attachModal,
+}: {
   /** 開く図 */
   figure: HTMLElement;
   /** 全画面のボタン */
@@ -492,8 +531,7 @@ export function openDiagramDialog(options: {
   placement: TooltipPlacement;
   /** 複製した図に部品の操作を付け直し、解除する関数を返す（map の図） */
   attachModal?: AttachModal | undefined;
-}): () => void {
-  const { figure, opener, placement } = options;
+}): (() => void) => {
   const host = figure.closest<HTMLElement>(".mdmark") ?? document.body;
   const dialog = document.createElement("dialog");
   dialog.className = "mdmark-diagram-dialog";
@@ -508,11 +546,17 @@ export function openDiagramDialog(options: {
     tips = attachDiagramTips({ figure: modalFigure, placement });
   };
   modalFigure.addEventListener(DIAGRAM_REDRAW_EVENT, onRedraw);
-  const detachView = attachView(modalFigure, {
-    modal: true,
-    onPanStart: () => tips.closeOpen(),
+  const detachView = attachView({
+    figure: modalFigure,
+    options: {
+      modal: true,
+      onPanStart: () => tips.closeOpen(),
+    },
   });
-  const detachModal = options.attachModal?.(modalFigure, figure);
+  const detachModal = attachModal?.({
+    modal: modalFigure,
+    source: figure,
+  });
   const heading = modalFigure.querySelector(".mdmark-diagram-head");
   if (heading) {
     dialog.setAttribute("aria-labelledby", heading.id);
@@ -545,7 +589,7 @@ export function openDiagramDialog(options: {
       dialog.close();
     }
   };
-}
+};
 
 /** 図の見出しの `id`。無ければ空 */
 const titleIdOf = (figure: HTMLElement): string =>
@@ -556,7 +600,13 @@ const titleTextOf = (figure: HTMLElement): string =>
   figure.querySelector(".mdmark-diagram-title")?.textContent ?? "";
 
 /** `root` の中の図ごとに、開いたときの倍率を当て、拡大・縮小・移動・全画面のボタンとキー・ドラッグ、ツールチップを付ける。付けた操作と監視を解除し、開いている全画面を閉じる関数を返却する */
-export function attachDiagrams(options: {
+export const attachDiagrams = ({
+  root,
+  placement,
+  heights = new Map<string, number>(),
+  figures: figuresOption,
+  attachModal,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
@@ -567,8 +617,7 @@ export function attachDiagrams(options: {
   figures?: HTMLElement[];
   /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */
   attachModal?: AttachModal;
-}): () => void {
-  const { root, placement, heights = new Map<string, number>() } = options;
+}): (() => void) => {
   attachCounter += 1;
   const detachers: Array<() => void> = [];
   root.addEventListener("error", removeBrokenNodeImage, true);
@@ -581,25 +630,25 @@ export function attachDiagrams(options: {
   )) {
     if (image.complete && image.naturalWidth === 0) image.remove();
   }
-  const figures = ownedElements<HTMLElement>(
+  const figures = ownedElements<HTMLElement>({
     root,
-    "figure.mdmark-diagram",
-  ).filter((figure) => !figure.closest("dialog"));
-  const targets = options.figures ? new Set(options.figures) : undefined;
+    selector: "figure.mdmark-diagram",
+  }).filter((figure) => !figure.closest("dialog"));
+  const targets = figuresOption ? new Set(figuresOption) : undefined;
   // 高さの鍵の通し番号は、後から描かれる map の図を数えない（map の図の範囲を root にしたときは数える）
   const keyed = root.matches("div.mdmark-map")
     ? figures
     : figures.filter((figure) => figure.dataset.diagram !== "map");
-  figures.forEach((figure, index) => {
+  figures.forEach((...[figure, index]) => {
     if (targets && !targets.has(figure)) {
       return;
     }
     // 同じページに文書を 2 つ以上描いても `id` が重ならないようもう一度振る
-    renumberIds(
-      figure,
-      titleIdOf(figure).replace(/-title$/, ""),
-      `mdmark-diagram-${attachCounter}-${index}`,
-    );
+    renumberIds({
+      scope: figure,
+      from: titleIdOf(figure).replace(/-title$/, ""),
+      to: `mdmark-diagram-${attachCounter}-${index}`,
+    });
     let tips = attachDiagramTips({ figure, placement });
     // 中身を再描画したとき（操作できる部品のグラフ）は、ツールチップをもう一度付ける
     const onRedraw = (): void => {
@@ -612,10 +661,13 @@ export function attachDiagrams(options: {
       title: titleTextOf(figure),
     });
     detachers.push(
-      attachView(figure, {
-        modal: false,
-        onPanStart: () => tips.closeOpen(),
-        resize: { key, heights },
+      attachView({
+        figure,
+        options: {
+          modal: false,
+          onPanStart: () => tips.closeOpen(),
+          resize: { key, heights },
+        },
       }),
     );
     detachers.push(() => {
@@ -632,7 +684,7 @@ export function attachDiagrams(options: {
           figure,
           opener,
           placement,
-          attachModal: options.attachModal,
+          attachModal,
         });
       }
     };
@@ -647,4 +699,4 @@ export function attachDiagrams(options: {
       detach();
     }
   };
-}
+};

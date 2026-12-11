@@ -5,11 +5,12 @@ import typescript from "highlight.js/lib/languages/typescript";
 import yaml from "highlight.js/lib/languages/yaml";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderCodeBlock } from "../../../src/code-block/code-block.part.ts";
+import type * as HighlightModule from "../../../src/highlight.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ち、ほかのテストも巻き込むため、URL を組んで読み込む） */
-const loadHighlight = (): Promise<typeof import("../../../src/highlight.ts")> =>
+const loadHighlight = (): Promise<typeof HighlightModule> =>
   import(
     /* @vite-ignore */ new URL("../../../src/highlight.ts", import.meta.url)
       .href
@@ -36,7 +37,7 @@ const LANGUAGES: Record<string, unknown> = {
 };
 
 /** 行に分けない typescript のコードブロックと、行番号を付けて 3 行に分けた yaml のコードブロックを持つ要素を作る */
-function createRoot(): HTMLElement {
+const createRoot = (): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML =
     renderCodeBlock({
@@ -54,10 +55,10 @@ function createRoot(): HTMLElement {
       syntax: "yaml",
     });
   return root;
-}
+};
 
 /** 本体と言語のモジュールを返却し、`failing` の URL は拒否する読み込みの関数を作る */
-function createImport(failing: Record<string, Error> = {}) {
+const createImport = (failing: Record<string, Error> = {}) => {
   const hljs = core.newInstance();
   return vi.fn<SyntaxImport>(async (url) => {
     const error = failing[url];
@@ -70,7 +71,7 @@ function createImport(failing: Record<string, Error> = {}) {
     const name = /\/([a-z]+)\.min\.js$/.exec(url)?.[1] ?? "yaml";
     return { default: LANGUAGES[name] };
   });
-}
+};
 
 /** 色分けの `span` を持つ `code` を返却する */
 const coloredCodes = (root: HTMLElement): HTMLElement[] =>
@@ -292,8 +293,8 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   // 準備
   const { highlightCodeBlocks } = await loadHighlight();
   const root = document.createElement("div");
-  root.innerHTML = renderDoc(
-    [
+  root.innerHTML = renderDoc({
+    markdown: [
       "```dockerfile",
       "FROM node:22",
       "```",
@@ -304,7 +305,7 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
       "```",
       "",
     ].join("\n"),
-  ).html;
+  }).html;
   const importModule = createImport();
   // 実行
   await highlightCodeBlocks({

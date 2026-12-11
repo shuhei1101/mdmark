@@ -13,41 +13,44 @@ const IGNORE_FILE = ".gitignore";
 const IGNORE_CONTENT = "*\n";
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /** 時刻を手元の時刻の `yyyymmddHHMMSS` にする */
-function stamp(now: Date): string {
-  const pad = (value: number, length = 2) =>
+const stamp = (now: Date): string => {
+  const pad = ({ value, length = 2 }: { value: number; length?: number }) =>
     String(value).padStart(length, "0");
   return [
-    pad(now.getFullYear(), 4),
-    pad(now.getMonth() + 1),
-    pad(now.getDate()),
-    pad(now.getHours()),
-    pad(now.getMinutes()),
-    pad(now.getSeconds()),
+    pad({ value: now.getFullYear(), length: 4 }),
+    pad({ value: now.getMonth() + 1 }),
+    pad({ value: now.getDate() }),
+    pad({ value: now.getHours() }),
+    pad({ value: now.getMinutes() }),
+    pad({ value: now.getSeconds() }),
   ].join("");
-}
+};
 
 /** パスが在るか */
-async function exists(path: string): Promise<boolean> {
+const exists = async (path: string): Promise<boolean> => {
   try {
     await stat(path);
     return true;
   } catch {
     return false;
   }
-}
+};
 
 /** ファイルを `.mdmark/backup/{yyyymmddHHMMSS}/` へ、設定ファイルのフォルダからの相対パスを保ってコピーし、コピーのフォルダの絶対パスを返却する */
-export async function takeBackup(options: {
+export const takeBackup = async ({
+  dir,
+  files,
+  now,
+}: {
   dir: string;
   files: string[];
   now: Date;
-}): Promise<string> {
-  const { dir, files, now } = options;
+}): Promise<string> => {
   // 何も記載する前に、写すファイルが全て設定ファイルのフォルダの中にあることを確認する
   for (const file of files) {
     const path = relative(dir, file);
@@ -78,14 +81,17 @@ export async function takeBackup(options: {
       `${dir} のコピーを取れません（${reasonOf(error)}）。何も書き換えていません。`,
     );
   }
-}
+};
 
 /** コピーの全てのファイルを元の場所へ書き込んで戻す */
-export async function restoreBackup(options: {
+export const restoreBackup = async ({
+  backupDir,
+  dir,
+}: {
   dir: string;
   backupDir: string;
-}): Promise<void> {
-  const entries = await readdir(options.backupDir, {
+}): Promise<void> => {
+  const entries = await readdir(backupDir, {
     recursive: true,
     withFileTypes: true,
   });
@@ -94,8 +100,8 @@ export async function restoreBackup(options: {
       continue;
     }
     const source = join(entry.parentPath, entry.name);
-    const target = join(options.dir, relative(options.backupDir, source));
+    const target = join(dir, relative(backupDir, source));
     await mkdir(dirname(target), { recursive: true });
     await copyFile(source, target);
   }
-}
+};

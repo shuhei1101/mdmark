@@ -11,11 +11,15 @@ functions:
     scope: internal
     summary: 罫線（`├── `・`└── `・`│   `）と ASCII の罫線（`|-- `・`` `-- ``・`|   `）と字下げで記載した行を `TreeNode` の入れ子にする（1 つのツリーで 2 種類の罫線を混ぜてよい）。項目は、前に空白がある最初の `#` で名前と注釈に分け、注釈を `renderNote` で HTML にする。上の行より 2 段以上深い行があれば、その行番号と階層の差を返却する
     args:
-      - name: source
+      - name: params
+        type: '{ source: string; renderNote?: (markdown: string) => string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.source
         type: string
         required: true
         description: コードブロックの中身
-      - name: renderNote
+      - name: params.renderNote
         type: '(markdown: string) => string'
         required: false
         default: 注釈の文字をエスケープしたものを返却する関数
@@ -53,7 +57,7 @@ functions:
     container: src/tree/tree.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。言語 `tree` のコードブロックを部品『ファイルツリー』にする'
+    summary: コアルール。言語 `tree` のコードブロックを部品『ファイルツリー』にする
     description: |-
       `tree` がオンなら、言語 `tree` のコードブロックを、注釈を `state.md.renderInline` で描く `parseTree` で読み込み、部品『ファイルツリー』（`source` は末尾の改行を除いたコードブロックの中身）にする。
       直前に `tree` のマーカーがあれば `readTreeOptions` で読み込み、`open` と `wrap` を部品へ指定する。
@@ -66,7 +70,7 @@ functions:
     side_effects: '`state.tokens` を書き換える'
     callees:
       - '#functions[parseTree]'
-      - 'MOD-472-213#functions[pushWarning]'
+      - MOD-472-213#functions[pushWarning]
       - MOD-472-269#functions[renderTree]
       - '#functions[readTreeOptions]'
     unit_tests:

@@ -10,7 +10,7 @@ functions:
     container: src/map/c4-view.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 'C4 の 5 種類の図を読み取って構成図の入力にし、構成図と同じ配置・開閉・中へ入る・選択・案内・強調を付けたうえで、要素の説明・境界の破線と配置先のノードの実線の枠と種類・外部の要素の描き分けと、`C4Dynamic` の関係の再生を追加する'
+    summary: C4 の 5 種類の図を読み取って構成図の入力にし、構成図と同じ配置・開閉・中へ入る・選択・案内・強調を付けたうえで、要素の説明・境界の破線と配置先のノードの実線の枠と種類・外部の要素の描き分けと、`C4Dynamic` の関係の再生を追加する
     scope: public
     callees:
       - MOD-596-3#functions[parseC4]
@@ -21,15 +21,19 @@ functions:
       - MOD-472-133#functions[renderMapC4Diagram]
       - MOD-472-139#functions[parseMapData]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`（`data-map-kind` が `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`）'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; resolveIdLink?: ResolveIdLink }'
         required: true
         description: '`args` は `parseMapArgs` の結果、`resolveIdLink` は `attachMap` の `hooks.resolveIdLink`'

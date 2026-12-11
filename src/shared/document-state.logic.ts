@@ -2,6 +2,7 @@ import type { MapState } from "../map/state.ts";
 import type { SectionStates } from "../section/section.interact.ts";
 import type { TableSortFilterStates } from "../table/table.interact.ts";
 import type { TabStates } from "../tabs/tabs.interact.ts";
+import { isRecord } from "./narrow.logic.ts";
 import type { PartStates } from "./part-states.interact.ts";
 
 /** 文書ごとの状態を記載する sessionStorage のキーの頭 */
@@ -68,23 +69,25 @@ const KEPT_PART_KINDS = new Set([
 ]);
 
 /** 同じページの同じ文書のキーだけが同じになる sessionStorage のキー */
-export const documentStateKey = (options: {
+export const documentStateKey = ({
+  pathname,
+  documentKey,
+}: {
   /** ページの `location.pathname` */
   pathname: string;
-  /** `mount` の `opts.documentKey` */
+  /** `mount` の `documentKey` */
   documentKey: string;
 }): string =>
-  `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([options.pathname, options.documentKey])}`;
-
-/** 配列でないオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+  `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([pathname, documentKey])}`;
 
 /** オブジェクトの値のうち `accept` に合うものだけを残す */
-const pickEntries = <Value>(
-  record: Record<string, unknown>,
-  accept: (value: Record<string, unknown>) => Value | undefined,
-): Record<string, Value> => {
+const pickEntries = <Value>({
+  record,
+  accept,
+}: {
+  record: Record<string, unknown>;
+  accept: (value: Record<string, unknown>) => Value | undefined;
+}): Record<string, Value> => {
   const picked: Record<string, Value> = {};
   for (const [key, value] of Object.entries(record)) {
     const accepted = isRecord(value) ? accept(value) : undefined;
@@ -113,24 +116,28 @@ const toTabState = (
 const toTableState = (
   value: Record<string, unknown>,
 ): TableSortFilterState | undefined =>
-  typeof value.marker === "string" &&
-  Array.isArray(value.filters) &&
-  (value.sort === undefined || isRecord(value.sort))
-    ? ({
-        sort: value.sort,
-        filters: value.filters,
-        marker: value.marker,
-      } as TableSortFilterState)
+  isTableState(value)
+    ? { sort: value.sort, filters: value.filters, marker: value.marker }
     : undefined;
 
+/** 表の並べ替えと絞り込みの記録の構造か（`marker` が文字列・`filters` が配列・`sort` が無いかオブジェクト） */
+const isTableState = (
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & TableSortFilterState =>
+  typeof value.marker === "string" &&
+  Array.isArray(value.filters) &&
+  (value.sort === undefined || isRecord(value.sort));
+
 /** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
-export const readDocumentState = (options: {
+export const readDocumentState = ({
+  storage,
+  key,
+}: {
   /** 保つ先 */
   storage: Storage | null;
   /** `documentStateKey` のキー */
   key: string;
 }): DocumentState | undefined => {
-  const { storage, key } = options;
   if (storage === null) {
     return undefined;
   }
@@ -160,10 +167,10 @@ export const readDocumentState = (options: {
     return undefined;
   }
   return {
-    sections: pickEntries(parsed.sections, toOpenState),
-    parts: pickEntries(parsed.parts, toOpenState),
-    tabs: pickEntries(parsed.tabs, toTabState),
-    tables: pickEntries(parsed.tables, toTableState),
+    sections: pickEntries({ record: parsed.sections, accept: toOpenState }),
+    parts: pickEntries({ record: parsed.parts, accept: toOpenState }),
+    tabs: pickEntries({ record: parsed.tabs, accept: toTabState }),
+    tables: pickEntries({ record: parsed.tables, accept: toTableState }),
     ...readOptionalRecords(parsed),
   };
 };
@@ -172,7 +179,7 @@ export const readDocumentState = (options: {
 const readOptionalRecords = (
   parsed: Record<string, unknown>,
 ): Pick<DocumentState, "maps" | "diagramHeights" | "mediaWidths"> => ({
-  maps: pickEntries(recordOr(parsed.maps), toMapState),
+  maps: pickEntries({ record: recordOr(parsed.maps), accept: toMapState }),
   diagramHeights: pickSizes(recordOr(parsed.diagramHeights)),
   mediaWidths: pickSizes(recordOr(parsed.mediaWidths)),
 });
@@ -183,7 +190,7 @@ const recordOr = (value: unknown): Record<string, unknown> =>
 
 /** オブジェクトの図の状態 */
 const toMapState = (value: Record<string, unknown>): Partial<MapState> =>
-  value as Partial<MapState>;
+  value satisfies Partial<MapState>;
 
 /** 値が正の整数の要素だけを残す */
 const pickSizes = (record: Record<string, unknown>): Record<string, number> =>
@@ -211,7 +218,12 @@ const readOrder = (storage: Storage): string[] => {
 };
 
 /** `storage` の `key` に状態の JSON を記載し、書き込んだ順を更新して上限を超えた分を前に書き込んだキーから削除する */
-export const writeDocumentState = (options: {
+export const writeDocumentState = ({
+  storage,
+  key,
+  state,
+  limit,
+}: {
   /** 保つ先 */
   storage: Storage | null;
   /** `documentStateKey` のキー */
@@ -221,7 +233,6 @@ export const writeDocumentState = (options: {
   /** 保つ文書の数の上限 */
   limit: number;
 }): void => {
-  const { storage, key, state, limit } = options;
   if (storage === null) {
     return;
   }
@@ -238,15 +249,18 @@ export const writeDocumentState = (options: {
 };
 
 /** `set`・`delete`・`clear` の後に `notify` を呼ぶ `Map` */
-const notifyingMap = <Value>(
-  entries: Record<string, Value>,
-  notify: () => void,
-): Map<string, Value> => {
+const notifyingMap = <Value>({
+  entries,
+  notify,
+}: {
+  entries: Record<string, Value>;
+  notify: () => void;
+}): Map<string, Value> => {
   const map = new Map<string, Value>(Object.entries(entries));
   const set = map.set.bind(map);
   const remove = map.delete.bind(map);
   const clear = map.clear.bind(map);
-  map.set = (key, value) => {
+  map.set = (...[key, value]) => {
     set(key, value);
     notify();
     return map;
@@ -275,13 +289,15 @@ const EMPTY_DOCUMENT_STATE: DocumentState = {
 };
 
 /** 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
-export const createDocumentStates = (options: {
+export const createDocumentStates = ({
+  stored,
+  onChange,
+}: {
   /** 読み込んだ状態（無ければ空の記録） */
   stored: DocumentState | undefined;
   /** 記録が変わったときに呼ぶ関数 */
   onChange: () => void;
 }): DocumentStates => {
-  const { stored, onChange } = options;
   let pending = false;
   const run = () => {
     if (!pending) {
@@ -299,13 +315,13 @@ export const createDocumentStates = (options: {
   };
   const state = stored ?? EMPTY_DOCUMENT_STATE;
   return {
-    sectionStates: notifyingMap(state.sections, notify),
-    partStates: notifyingMap(state.parts, notify),
-    tabStates: notifyingMap(state.tabs, notify),
-    tableStates: notifyingMap(state.tables, notify),
-    mapStates: notifyingMap(state.maps, notify),
-    diagramHeights: notifyingMap(state.diagramHeights, notify),
-    mediaWidths: notifyingMap(state.mediaWidths, notify),
+    sectionStates: notifyingMap({ entries: state.sections, notify }),
+    partStates: notifyingMap({ entries: state.parts, notify }),
+    tabStates: notifyingMap({ entries: state.tabs, notify }),
+    tableStates: notifyingMap({ entries: state.tables, notify }),
+    mapStates: notifyingMap({ entries: state.maps, notify }),
+    diagramHeights: notifyingMap({ entries: state.diagramHeights, notify }),
+    mediaWidths: notifyingMap({ entries: state.mediaWidths, notify }),
     flush: run,
   };
 };

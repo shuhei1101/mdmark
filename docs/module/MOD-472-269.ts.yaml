@@ -24,7 +24,7 @@ functions:
     container: src/tree/tree.part.ts
     kind: 関数
     scope: internal
-    summary: '部品設計『ファイルツリー』の HTML を返却する'
+    summary: 部品設計『ファイルツリー』の HTML を返却する
     description: |-
       `div.mdmark-tree` に `open` を `data-open`、`source` を `data-source` で持たせ、名前が `...` の項目を `mdmark-tree-more`、ファイルを `fileIconOf` の `data-file-icon` で描き、`note` を `mdmark-tree-note` に入れる。
       `language` が `tree` でなければ `data-tree-language` に持たせる（空も空の値で持たせる）。
@@ -38,11 +38,11 @@ functions:
       type: string
       description: '`<div class="mdmark-tree"` で始まる HTML'
     callees:
-      - 'MOD-472-313#functions[escapeHtml]'
+      - MOD-472-313#functions[escapeHtml]
       - '#functions[fileIconOf]'
       - '#functions[folderOpenByDefault]'
       - '#functions[renderTreeBar]'
-      - 'MOD-472-315#functions[renderCopyPanel]'
+      - MOD-472-315#functions[renderCopyPanel]
     unit_tests:
       - name: test_render_tree
         case: 正常
@@ -105,7 +105,7 @@ functions:
   - name: renderTreeBar
     title: ファイルツリーの帯を描く
     container: src/tree/tree.part.ts
-    summary: 'ツリーの上に配置するコピーのボタンの帯の HTML を返却する'
+    summary: ツリーの上に配置するコピーのボタンの帯の HTML を返却する
     description: |-
       ツリーの上に配置する `<div class="mdmark-code-bar">` を返却する。中身は `renderCodeBar`（`language`、`fileName` と `title` は空、`copyState`）で、コードブロックの帯と同じ要素とクラス（`mdmark-code-lang`・`mdmark-code-meta`・`mdmark-code-copy`・`mdmark-code-status`）を持つ。
       `mount` が描いたツリーに追加するのにも使用する
@@ -138,11 +138,15 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: depth
+      - name: params
+        type: '{ depth: number; open?: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.depth
         type: number
         required: true
         description: ルートを 0 としたフォルダの深さ
-      - name: open
+      - name: params.open
         type: string | undefined
         required: false
         description: '`data-open` の値（`all` か 1 以上の整数の文字）'

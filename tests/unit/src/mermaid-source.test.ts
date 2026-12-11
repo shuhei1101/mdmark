@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as MermaidSourceModule from "../../../src/mermaid-source.ts";
 
 /** mermaid のソースの読み取りを読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadSource = (): Promise<
-  typeof import("../../../src/mermaid-source.ts")
-> =>
+const loadSource = (): Promise<typeof MermaidSourceModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../src/mermaid-source.ts",

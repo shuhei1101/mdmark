@@ -142,11 +142,15 @@ functions:
     scope: internal
     summary: マーカーの範囲の `json` のコードブロックの数を確認し、`parseDefinitionJson` で読み込み、種類ごとの構造（必須の項目・型・列挙の値・系列の点の数・系列と項目の数の上限 6 つ・`table` の値の漏れ）を確認する。読み込めない箇所は、記載の警告の文言の文にして返却する
     args:
-      - name: directive
+      - name: params
+        type: '{ directive: "chart" | "param"; blocks: string[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.directive
         type: '"chart" | "param"'
         required: true
         description: マーカーの名前
-      - name: blocks
+      - name: params.blocks
         type: string[]
         required: true
         description: 範囲の `json` のコードブロックの中身

@@ -1,25 +1,25 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as IndexModule from "../../../../src/views/index.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadViews = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/views/index.ts")>(
-      "../../../../src/views/index.ts",
-    ),
+    import.meta.glob<typeof IndexModule>("../../../../src/views/index.ts"),
   );
 
 const detachers: Array<() => void> = [];
 const hosts: HTMLElement[] = [];
 
 /** ビューを描く先の要素をページに配置する */
-function createHost(html = ""): HTMLElement {
+const createHost = (html = ""): HTMLElement => {
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);
   hosts.push(host);
   return host;
-}
+};
 
 /** タイトル・状態・担当の列名 */
 const COLUMNS = ["タイトル", "状態", "担当"];
@@ -34,14 +34,20 @@ const ITEMS = [
 ];
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(root: HTMLElement): string[] {
+const columnNames = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll(".mdmark-view-column-name")].map(
     (name) => name.textContent ?? "",
   );
-}
+};
 
 /** 切り替えのボタンを返却する */
-function switchButton(root: HTMLElement, mode: string): HTMLButtonElement {
+const switchButton = ({
+  root,
+  mode,
+}: {
+  root: HTMLElement;
+  mode: string;
+}): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -49,14 +55,14 @@ function switchButton(root: HTMLElement, mode: string): HTMLButtonElement {
     throw new Error(`切り替えのボタンが無い: ${mode}`);
   }
   return button;
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(root: HTMLElement): number {
+const visibleRows = (root: HTMLElement): number => {
   return [...root.querySelectorAll<HTMLElement>(".mdmark-view-table tbody tr")]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden).length;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -74,7 +80,7 @@ test("test_draw_view", async () => {
   const el = createHost();
   // 実行
   detachers.push(
-    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }),
+    drawView({ el, opts: { columns: COLUMNS, items: ITEMS, group: "状態" } }),
   );
   // 検証
   expect(el.querySelector(":scope > .mdmark > .mdmark-view")).not.toBeNull();
@@ -82,7 +88,7 @@ test("test_draw_view", async () => {
   expect(el.textContent).toContain("<script>alert(1)</script>設計");
   expect(el.querySelector("script")).toBeNull();
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   // 検証
   expect(el.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
     false,
@@ -90,7 +96,9 @@ test("test_draw_view", async () => {
   expect(el.querySelector<HTMLElement>(".mdmark-view-board")?.hidden).toBe(
     true,
   );
-  expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    switchButton({ root: el, mode: "table" }).getAttribute("aria-pressed"),
+  ).toBe("true");
 });
 
 // 表形式の絞り込みはボードに該当せず、戻すと残っている（正常系）
@@ -99,12 +107,15 @@ test("test_draw_view_when_filtered", async () => {
   const { drawView } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(el, {
-      columns: COLUMNS,
-      items: ITEMS,
-      group: "状態",
-      default: "table",
-      filter: { 担当: "select" },
+    drawView({
+      el,
+      opts: {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        default: "table",
+        filter: { 担当: "select" },
+      },
     }),
   );
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
@@ -117,11 +128,11 @@ test("test_draw_view_when_filtered", async () => {
   // 検証
   expect(visibleRows(el)).toBe(2);
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ root: el, mode: "board" }).click();
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(5);
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   // 検証
   expect(visibleRows(el)).toBe(2);
 });
@@ -132,13 +143,16 @@ test("test_draw_view_when_sort_order", async () => {
   const { drawView } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(el, {
-      columns: COLUMNS,
-      items: ITEMS,
-      group: "状態",
-      default: "table",
-      sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
-    } as Parameters<typeof drawView>[1]),
+    drawView({
+      el,
+      opts: {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        default: "table",
+        sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+      } satisfies Parameters<typeof drawView>[0]["opts"],
+    }),
   );
   const wrapper = el.querySelector<HTMLElement>(
     ".mdmark-view-table .mdmark-table",
@@ -161,10 +175,13 @@ test("test_draw_view_when_destroyed", async () => {
   // 準備
   const { drawView } = await loadViews();
   const el = createHost();
-  const detach = drawView(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
+  const detach = drawView({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+    },
   });
   // 実行
   detach();
@@ -173,7 +190,7 @@ test("test_draw_view_when_destroyed", async () => {
 });
 
 /** タイトル・状態の表を `div.mdmark-view` に入れた HTML。`data-view` を指定する */
-function viewHtml(spec: string): string {
+const viewHtml = (spec: string): string => {
   return [
     `<div class="mdmark-view" data-view='${spec}'>`,
     '<div class="mdmark-table" data-kind="data" data-features="sort">',
@@ -182,7 +199,7 @@ function viewHtml(spec: string): string {
     "<tr><td>表を絞り込む</td><td>完了</td></tr></tbody></table>",
     "</div></div>",
   ].join("");
-}
+};
 
 // マーカーの表からボードを追加し、削除すると戻す（正常系）
 test("test_attach_view", async () => {
@@ -226,7 +243,7 @@ test("test_attach_view_when_board_disabled", async () => {
   // 実行
   detachers.push(attachView(view));
   // 検証
-  const board = switchButton(view, "board");
+  const board = switchButton({ root: view, mode: "board" });
   expect(board.disabled).toBe(true);
   expect(board.getAttribute("aria-describedby")).toBe("w1");
   expect(view.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
@@ -241,18 +258,18 @@ test("test_draw_view_when_item_clicked", async () => {
   const el = createHost();
   const clicks: string[] = [];
   detachers.push(
-    drawView(
+    drawView({
       el,
-      { columns: COLUMNS, items: ITEMS, group: "状態" },
-      {
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
         keys: ["K1", "K2", "K3", "K4", "K5"],
         onItemClick: (key: string) => clicks.push(key),
       },
-    ),
+    }),
   );
   // 実行
   el.querySelector<HTMLElement>('.mdmark-view-card[data-key="K2"]')?.click();
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   el.querySelector<HTMLElement>(
     '.mdmark-view-table tbody tr[data-key="K3"]',
   )?.dispatchEvent(
@@ -279,7 +296,13 @@ const starCard = (item: { key: string; values: Record<string, string> }) => {
 };
 
 /** ボードのカード（`li`）を項目のキーで返却する */
-function boardCard(el: HTMLElement, key: string): HTMLElement {
+const boardCard = ({
+  el,
+  key,
+}: {
+  el: HTMLElement;
+  key: string;
+}): HTMLElement => {
   const card = el.querySelector<HTMLElement>(
     `.mdmark-view-board li[data-key="${key}"]`,
   );
@@ -287,10 +310,10 @@ function boardCard(el: HTMLElement, key: string): HTMLElement {
     throw new Error(`カードが無い: ${key}`);
   }
   return card;
-}
+};
 
 /** `aria-current="true"` を持つカードと `aria-selected="true"` を持つ表形式の行の `data-key` */
-function selectedKeys(el: HTMLElement): string[] {
+const selectedKeys = (el: HTMLElement): string[] => {
   return [
     ...el.querySelectorAll<HTMLElement>(
       'li[aria-current="true"], tr[aria-selected="true"]',
@@ -299,7 +322,7 @@ function selectedKeys(el: HTMLElement): string[] {
     (element) =>
       `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
   );
-}
+};
 
 // renderCard と selected を指定するとカードの中身を差し替え、選択中を示す（正常系）
 test("test_draw_view_when_card_rendered", async () => {
@@ -309,46 +332,60 @@ test("test_draw_view_when_card_rendered", async () => {
   const clicked: string[] = [];
   // 実行
   detachers.push(
-    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }, {
-      keys: KEYS,
-      renderCard: starCard,
-      selected: "T2",
-      onItemClick: (key: string) => clicked.push(key),
-    } as Parameters<typeof drawView>[2]),
+    drawView({
+      el,
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
+        keys: KEYS,
+        renderCard: starCard,
+        selected: "T2",
+        onItemClick: (key: string) => clicked.push(key),
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
+    }),
   );
-  boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
+  boardCard({ el, key: "T1" })
+    .querySelector<HTMLButtonElement>(".app-star")
+    ?.click();
   // 検証
   for (const key of KEYS) {
-    expect(boardCard(el, key).querySelector("div.app-card")).not.toBeNull();
+    expect(boardCard({ el, key }).querySelector("div.app-card")).not.toBeNull();
   }
-  expect(boardCard(el, "T2").getAttribute("aria-current")).toBe("true");
+  expect(boardCard({ el, key: "T2" }).getAttribute("aria-current")).toBe(
+    "true",
+  );
   expect(clicked).toEqual([]);
 });
 
 /** ボードを描き、カードの中身を差し込む場所だけを持つビューを返却する */
-async function slotView(): Promise<HTMLElement> {
+const slotView = async (): Promise<HTMLElement> => {
   const { renderView } = await import("../../../../src/views/view.part.ts");
   const el = createHost(
     renderView({
       columns: COLUMNS,
       items: ITEMS.map((item) =>
-        COLUMNS.map((column) => item[column as keyof typeof item]),
+        COLUMNS.map((column) => item[unchecked<keyof typeof item>(column)]),
       ),
       group: "状態",
       keys: KEYS.slice(0, 3),
       cardSlots: true,
       id: "slot-view",
-    } as Parameters<typeof renderView>[0]),
+    } satisfies Parameters<typeof renderView>[0]),
   );
   const view = el.querySelector<HTMLElement>(".mdmark-view");
   if (!view) {
     throw new Error("ビューが無い");
   }
   return view;
-}
+};
 
 /** 差し込む場所を項目のキーで返却する */
-function cardBody(view: HTMLElement, key: string): HTMLElement {
+const cardBody = ({
+  view,
+  key,
+}: {
+  view: HTMLElement;
+  key: string;
+}): HTMLElement => {
   const body = view.querySelector<HTMLElement>(
     `.mdmark-view-card-body[data-key="${key}"]`,
   );
@@ -356,7 +393,7 @@ function cardBody(view: HTMLElement, key: string): HTMLElement {
     throw new Error(`差し込む場所が無い: ${key}`);
   }
   return body;
-}
+};
 
 // 返却した Node と文字をカードに入れる（正常系）
 test("test_fill_card_slots", async () => {
@@ -381,9 +418,11 @@ test("test_fill_card_slots", async () => {
     renderCard,
   });
   // 検証
-  expect(cardBody(view, "T1").querySelector("div.app-card")).not.toBeNull();
-  expect(cardBody(view, "T2").textContent).toBe("<b>x</b>");
-  expect(cardBody(view, "T2").querySelector("b")).toBeNull();
+  expect(
+    cardBody({ view, key: "T1" }).querySelector("div.app-card"),
+  ).not.toBeNull();
+  expect(cardBody({ view, key: "T2" }).textContent).toBe("<b>x</b>");
+  expect(cardBody({ view, key: "T2" }).querySelector("b")).toBeNull();
   expect(calls).toContainEqual({ key: "T1", values: ITEMS[0] });
 });
 
@@ -400,7 +439,7 @@ test("test_fill_card_slots_when_failed", async () => {
     if (item.key === "T1") {
       throw new Error("描けない");
     }
-    return (item.key === "T2" ? 3 : starCard(item)) as unknown as Node;
+    return unchecked<Node>(item.key === "T2" ? 3 : starCard(item));
   };
   // 実行
   fillCardSlots({
@@ -414,12 +453,14 @@ test("test_fill_card_slots_when_failed", async () => {
   // 検証
   for (const key of ["T1", "T2"]) {
     expect(
-      cardBody(view, key).querySelector("p.mdmark-view-card-title"),
+      cardBody({ view, key }).querySelector("p.mdmark-view-card-title"),
     ).not.toBeNull();
-    expect(cardBody(view, key).querySelector("dl")).not.toBeNull();
+    expect(cardBody({ view, key }).querySelector("dl")).not.toBeNull();
   }
   expect(consoleError).toHaveBeenCalledTimes(2);
-  expect(cardBody(view, "T3").querySelector("div.app-card")).not.toBeNull();
+  expect(
+    cardBody({ view, key: "T3" }).querySelector("div.app-card"),
+  ).not.toBeNull();
   consoleError.mockRestore();
 });
 
@@ -429,24 +470,26 @@ test("test_select_view_item", async () => {
   const { drawView, selectViewItem } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(
+    drawView({
       el,
-      {
+      opts: {
         columns: COLUMNS,
         items: ITEMS,
         group: "状態",
         filter: { 状態: "select" },
       },
-      { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
-    ),
+      hooks: { keys: KEYS, selected: "T2" } satisfies Parameters<
+        typeof drawView
+      >[0]["hooks"],
+    }),
   );
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
     (candidate) => candidate.textContent?.includes("未着手"),
   );
-  (label?.control as HTMLInputElement | undefined)?.click();
+  unchecked<HTMLInputElement | undefined>(label?.control)?.click();
   const row = el.querySelector<HTMLElement>(
     '.mdmark-view-table tr[data-key="T3"]',
   );
@@ -454,10 +497,12 @@ test("test_select_view_item", async () => {
   const root = el.querySelector(":scope > .mdmark");
   const shownBefore = visibleRows(el);
   // 実行
-  selectViewItem(el, "T3");
+  selectViewItem({ el, key: "T3" });
   // 検証
   expect(selectedKeys(el).sort()).toEqual(["li:T3", "tr:T3"]);
-  expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    switchButton({ root: el, mode: "table" }).getAttribute("aria-pressed"),
+  ).toBe("true");
   expect(visibleRows(el)).toBe(shownBefore);
   expect(document.activeElement).toBe(row);
   expect(el.querySelector(":scope > .mdmark")).toBe(root);
@@ -470,23 +515,23 @@ test("test_draw_view_when_board_options", async () => {
   const el = createHost();
   // 実行
   detachers.push(
-    drawView(
+    drawView({
       el,
-      {
+      opts: {
         columns: COLUMNS,
         items: ITEMS,
         group: "状態",
         filter: { 担当: "select" },
       },
-      {
+      hooks: {
         keys: KEYS,
         order: ["完了", "保留", "進行中", "未着手"],
         columnEmptyText: { 保留: "保留中の項目はありません" },
         viewSwitch: false,
         filterDrawer: false,
         stacked: true,
-      } as Parameters<typeof drawView>[2],
-    ),
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
+    }),
   );
   // 検証
   expect(columnNames(el)).toEqual(["完了", "保留", "進行中", "未着手"]);
@@ -503,18 +548,22 @@ test("test_draw_view_when_board_options", async () => {
 });
 
 /** 横にはみ出す 8 列のボードの項目（状態ごとに 1 件） */
-const WIDE_ITEMS = Array.from({ length: 8 }, (_, index) => ({
+const WIDE_ITEMS = Array.from({ length: 8 }, (...[_, index]) => ({
   タイトル: `項目 ${index + 1}`,
   状態: `工程 ${index + 1}`,
   担当: "佐藤",
 }));
 
 /** ポインターのイベントを送る */
-function pointer(
-  target: Element,
-  type: string,
-  at: { x: number; y: number; pointerType?: string },
-): void {
+const pointer = ({
+  target,
+  type,
+  at,
+}: {
+  target: Element;
+  type: string;
+  at: { x: number; y: number; pointerType?: string };
+}): void => {
   target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
@@ -528,51 +577,69 @@ function pointer(
       pointerType: at.pointerType ?? "mouse",
     }),
   );
-}
+};
 
 /** 押した要素の中心から左へ `dx` だけ動かして放す */
-function dragLeft(target: Element, dx: number, pointerType = "mouse"): void {
+const dragLeft = ({
+  target,
+  dx,
+  pointerType = "mouse",
+}: {
+  target: Element;
+  dx: number;
+  pointerType?: string;
+}): void => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
-  pointer(target, "pointerdown", { x: x, y: y, pointerType });
-  pointer(target, "pointermove", { x: x - dx / 2, y: y, pointerType });
-  pointer(target, "pointermove", { x: x - dx, y: y, pointerType });
-  pointer(target, "pointerup", { x: x - dx, y: y, pointerType });
-}
+  pointer({ target, type: "pointerdown", at: { x: x, y: y, pointerType } });
+  pointer({
+    target,
+    type: "pointermove",
+    at: { x: x - dx / 2, y: y, pointerType },
+  });
+  pointer({
+    target,
+    type: "pointermove",
+    at: { x: x - dx, y: y, pointerType },
+  });
+  pointer({ target, type: "pointerup", at: { x: x - dx, y: y, pointerType } });
+};
 
 /** 幅 600px の要素に 8 列のボードを描く */
-async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
+const wideBoard = async (
+  hooks: Record<string, unknown>,
+): Promise<HTMLElement> => {
   const { addStyles } = await import("../../helpers/dom.ts");
   addStyles();
   const { drawView } = await loadViews();
   const el = createHost();
   el.style.width = "600px";
   detachers.push(
-    drawView(
+    drawView({
       el,
-      { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
-      hooks as Parameters<typeof drawView>[2],
-    ),
+      opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
+      hooks: hooks satisfies Parameters<typeof drawView>[0]["hooks"],
+    }),
   );
   return el;
-}
+};
 
 /** ボードの列の背景（列の見出し） */
-function columnBackground(el: HTMLElement): HTMLElement {
+const columnBackground = (el: HTMLElement): HTMLElement => {
   const head = el.querySelector<HTMLElement>(".mdmark-view-column-head");
   if (!head) {
     throw new Error("列の見出しがありません");
   }
   return head;
-}
+};
 
 // 背景のドラッグで横にスクロールし、動かした後は項目の押下を通知しない（正常系）
 test("test_draw_view_when_drag_scroll", async () => {
   // 準備
   const clicks: string[] = [];
   const el = await wideBoard({
-    keys: WIDE_ITEMS.map((_, index) => `W${index + 1}`),
+    keys: WIDE_ITEMS.map((...[_, index]) => `W${index + 1}`),
     onItemClick: (key: string) => clicks.push(key),
     dragScroll: true,
   });
@@ -580,13 +647,13 @@ test("test_draw_view_when_drag_scroll", async () => {
   if (!board) {
     throw new Error("ボードがありません");
   }
-  const card = boardCard(el, "W1");
+  const card = boardCard({ el, key: "W1" });
   // 実行
   const before = board.scrollLeft;
-  dragLeft(columnBackground(el), 200);
+  dragLeft({ target: columnBackground(el), dx: 200 });
   columnBackground(el).click();
   const afterBackground = board.scrollLeft;
-  dragLeft(card, 200);
+  dragLeft({ target: card, dx: 200 });
   const afterCard = board.scrollLeft;
   card.click();
   // 検証
@@ -598,12 +665,12 @@ test("test_draw_view_when_drag_scroll", async () => {
 // 背景のドラッグだけでスクロールし、しきい値以下の動きはドラッグにしない（正常系）
 test("test_attach_board_drag_scroll", async () => {
   // 準備
-  const views = (await loadViews()) as unknown as {
+  const views = unchecked<{
     attachBoardDragScroll: (board: HTMLElement) => {
       detach: () => void;
       wasDragged: () => boolean;
     };
-  };
+  }>(await loadViews());
   const el = await wideBoard({});
   const board = el.querySelector<HTMLElement>(".mdmark-view-board");
   if (!board) {
@@ -618,7 +685,7 @@ test("test_attach_board_drag_scroll", async () => {
   for (const pointerType of ["mouse", "touch"]) {
     board.scrollLeft = 0;
     // 実行・検証: しきい値以下
-    dragLeft(columnBackground(el), 3, pointerType);
+    dragLeft({ target: columnBackground(el), dx: 3, pointerType });
     expect(board.scrollLeft).toBe(0);
     expect(handle.wasDragged()).toBe(false);
     // 実行・検証: 動かしている間と放した後
@@ -626,16 +693,28 @@ test("test_attach_board_drag_scroll", async () => {
     const rect = head.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    pointer(head, "pointerdown", { x: x, y: y, pointerType });
-    pointer(head, "pointermove", { x: x - 120, y: y, pointerType });
+    pointer({
+      target: head,
+      type: "pointerdown",
+      at: { x: x, y: y, pointerType },
+    });
+    pointer({
+      target: head,
+      type: "pointermove",
+      at: { x: x - 120, y: y, pointerType },
+    });
     const dragging = board.hasAttribute("data-dragging");
-    pointer(head, "pointerup", { x: x - 120, y: y, pointerType });
+    pointer({
+      target: head,
+      type: "pointerup",
+      at: { x: x - 120, y: y, pointerType },
+    });
     expect(dragging).toBe(true);
     expect(board.scrollLeft).toBe(120);
     expect(board.hasAttribute("data-dragging")).toBe(false);
     expect(handle.wasDragged()).toBe(true);
     // 実行・検証: カードの上
-    dragLeft(card, 120, pointerType);
+    dragLeft({ target: card, dx: 120, pointerType });
     expect(board.scrollLeft).toBe(120);
   }
 });
@@ -644,16 +723,14 @@ test("test_attach_board_drag_scroll", async () => {
 test("test_set_view_stacked", async () => {
   // 準備
   const views = await loadViews();
-  const { setViewStacked } = views as unknown as {
-    setViewStacked: (el: HTMLElement, stacked: boolean) => void;
-  };
+  const { setViewStacked } = views;
   const el = createHost();
   detachers.push(
-    views.drawView(
+    views.drawView({
       el,
-      { columns: COLUMNS, items: ITEMS, group: "状態" },
-      { keys: KEYS },
-    ),
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: { keys: KEYS },
+    }),
   );
   const board = el.querySelector(".mdmark-view-board");
   const second = el.querySelectorAll<HTMLElement>(
@@ -661,9 +738,9 @@ test("test_set_view_stacked", async () => {
   )[1];
   second?.focus();
   // 実行
-  setViewStacked(el, true);
+  setViewStacked({ el, stacked: true });
   const stacked = board?.classList.contains("is-stacked");
-  setViewStacked(el, false);
+  setViewStacked({ el, stacked: false });
   // 検証
   expect(stacked).toBe(true);
   expect(board?.classList.contains("is-stacked")).toBe(false);

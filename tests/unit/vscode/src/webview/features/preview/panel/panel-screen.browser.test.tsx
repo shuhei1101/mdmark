@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import type { WebviewMessage } from "../../../../../../../../vscode/src/messages.ts";
 import { createFakeVsCodeApi } from "../../../../../../../../vscode/src/webview/testing/fake-vscode-api.ts";
 import { handlers } from "../../../../../../../../vscode/src/webview/testing/msw/handlers.ts";
+import { unchecked } from "../../../../../../../unchecked.ts";
 import { test } from "../../../msw-test.ts";
 import {
   createMdmark,
@@ -42,27 +43,32 @@ const createBoot = (
     test: boolean;
   }> = {},
 ) => {
-  const root = createRoot(placed);
+  const root = createRoot({ placed });
   return {
     root,
     distJs: DIST_JS,
     version: "v0.7.0",
     status: undefined,
     configPath: "mdmark.config.yaml",
-    extensions: [] as string[],
+    extensions: [] satisfies string[],
     test: false,
     ...overrides,
   };
 };
 
 /** 送信されたメッセージのうち `type` が一致するもの */
-const postedOf = (posted: WebviewMessage[], type: WebviewMessage["type"]) =>
-  posted.filter((message) => message.type === type);
+const postedOf = ({
+  posted,
+  type,
+}: {
+  posted: WebviewMessage[];
+  type: WebviewMessage["type"];
+}) => posted.filter((message) => message.type === type);
 
 /** `ready` が送信されるまで待つ */
 const waitReady = async (posted: WebviewMessage[]): Promise<void> => {
   await vi.waitFor(() => {
-    expect(postedOf(posted, "ready")).toHaveLength(1);
+    expect(postedOf({ posted, type: "ready" })).toHaveLength(1);
   });
 };
 
@@ -88,15 +94,23 @@ test("test_panel_screen_when_rendered", async () => {
   const { mdmark, record } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
   // 実行
-  act(() => sendHostMessage(renderMessage("# 本文", { uri: "file:///b.md" })));
+  act(() =>
+    sendHostMessage(
+      renderMessage({ markdown: "# 本文", options: { uri: "file:///b.md" } }),
+    ),
+  );
   // 検証
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toEqual([
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toEqual([
       { type: "rendered", uri: "file:///b.md" },
     ]);
   });
@@ -130,11 +144,11 @@ test("test_panel_screen_when_slow", async () => {
   });
   const loading = boot.root.querySelector("h1")?.textContent;
   await act(async () => {
-    resolveLoad(mdmark as never);
+    resolveLoad(unchecked<never>(mdmark));
   });
   vi.useRealTimers();
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
   // 検証
   expect(loading).toBe("mdmark を読み込んでいます");
   await vi.waitFor(() => {
@@ -160,7 +174,7 @@ test("test_panel_screen_when_load_failed", async ({ worker }) => {
   );
   // 検証
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "loadFailed")).toEqual([
+    expect(postedOf({ posted: api.posted, type: "loadFailed" })).toEqual([
       { type: "loadFailed", reason: "offline" },
     ]);
   });
@@ -188,7 +202,7 @@ test("test_panel_screen_when_version_undecidable", async () => {
   await nextFrames();
   // 検証
   expect(load).not.toHaveBeenCalled();
-  expect(postedOf(api.posted, "ready")).toEqual([]);
+  expect(postedOf({ posted: api.posted, type: "ready" })).toEqual([]);
   expect(screen.getByRole("status").textContent).toContain(
     "読み込む mdmark のバージョンを決められませんでした。",
   );
@@ -202,20 +216,28 @@ test("test_panel_screen_when_diff_unsupported", async () => {
   const { mdmark, record } = createMdmark({ diffModes: undefined });
   const boot = createBoot({ version: "v0.8.0" });
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
   // 実行
-  act(() => sendHostMessage(renderMessage("A2", { previous: "A1" })));
+  act(() =>
+    sendHostMessage(
+      renderMessage({ markdown: "A2", options: { previous: "A1" } }),
+    ),
+  );
   // 検証
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "loadFailed")).toEqual([
+    expect(postedOf({ posted: api.posted, type: "loadFailed" })).toEqual([
       { type: "loadFailed", reason: "diffUnsupported" },
     ]);
   });
   expect(record.mount).not.toHaveBeenCalled();
-  expect(postedOf(api.posted, "rendered")).toEqual([]);
+  expect(postedOf({ posted: api.posted, type: "rendered" })).toEqual([]);
   const status = screen.getByRole("status");
   expect(status.textContent).toContain("v0.8.0");
   expect(status.querySelector('button[data-action="reload"]')).not.toBeNull();
@@ -240,7 +262,9 @@ test("test_panel_screen_when_reload_clicked", async ({ worker }) => {
   // 実行
   await userEvent.click(button);
   // 検証
-  expect(postedOf(api.posted, "reload")).toEqual([{ type: "reload" }]);
+  expect(postedOf({ posted: api.posted, type: "reload" })).toEqual([
+    { type: "reload" },
+  ]);
 });
 
 // configError で帯を文書の前に 1 つだけ出し、configOk で削除する（正常系）
@@ -251,13 +275,17 @@ test("test_panel_screen_when_config_error", async () => {
   const { mdmark, record } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   // 実行
   act(() =>
@@ -297,7 +325,9 @@ test("test_panel_screen_when_config_error", async () => {
   expect(afterTwo.text).toContain("~/.config/mdmark/settings.yaml");
   expect(afterTwo.text).toContain("features.callout");
   expect(afterTwo.before).toBe(true);
-  expect(postedOf(api.posted, "openConfig")).toEqual([{ type: "openConfig" }]);
+  expect(postedOf({ posted: api.posted, type: "openConfig" })).toEqual([
+    { type: "openConfig" },
+  ]);
   expect(boot.root.querySelectorAll(".mdmark-config-band")).toHaveLength(0);
 });
 
@@ -309,7 +339,7 @@ test("test_panel_screen_when_extensions", async () => {
   const { mdmark } = createMdmark();
   const order: string[] = [];
   const registerExtension = vi.fn((extension: unknown) => {
-    order.push(`register:${(extension as { name: string }).name}`);
+    order.push(`register:${unchecked<{ name: string }>(extension).name}`);
   });
   const originalPost = api.postMessage.bind(api);
   vi.spyOn(api, "postMessage").mockImplementation((message) => {
@@ -329,7 +359,7 @@ test("test_panel_screen_when_extensions", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => ({ ...mdmark, registerExtension }) as never}
+      load={async () => unchecked<never>({ ...mdmark, registerExtension })}
       importModule={importModule}
     />,
     { container: boot.root },
@@ -355,13 +385,17 @@ test("test_panel_screen_when_theme", async () => {
   document.head.append(link);
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   const rendered = record.elements.length;
   // 実行
@@ -369,7 +403,7 @@ test("test_panel_screen_when_theme", async () => {
   // 検証
   expect(link.getAttribute("href")).toBe("t.css?v=1");
   expect(record.elements.length).toBe(rendered);
-  expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+  expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   link.remove();
 });
 
@@ -385,15 +419,19 @@ test("test_panel_screen_when_state_saved", async () => {
       boot={boot}
       api={api}
       savedState={{ line: 20.5, uri: "file:///a.md" }}
-      load={async () => mdmark as never}
+      load={async () => unchecked<never>(mdmark)}
     />,
     { container: boot.root },
   );
   await waitReady(api.posted);
   // 実行
-  act(() => sendHostMessage(renderMessage("# 本文", { uri: "file:///a.md" })));
+  act(() =>
+    sendHostMessage(
+      renderMessage({ markdown: "# 本文", options: { uri: "file:///a.md" } }),
+    ),
+  );
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   await nextFrames();
   // 検証
@@ -404,7 +442,7 @@ test("test_panel_screen_when_state_saved", async () => {
   const lines = api.states.map((state) => state.line);
   expect(lines).not.toContain(0);
   expect(lines).not.toContain(20);
-  expect(postedOf(api.posted, "revealLine")).toEqual([]);
+  expect(postedOf({ posted: api.posted, type: "revealLine" })).toEqual([]);
 });
 
 // zoom で描いた文書の倍率を替える（正常系）
@@ -415,19 +453,23 @@ test("test_panel_screen_when_zoom", async () => {
   const { mdmark } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   // 実行
   act(() => sendHostMessage({ type: "zoom", level: 1.5 }));
   // 検証
   expect(boot.root.style.zoom).toBe("1.5");
-  expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+  expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
 });
 
 // 描いた後に相対パスを問い合わせ、返った URL に替える（正常系）
@@ -437,7 +479,7 @@ test("test_panel_screen_when_assets", async () => {
   const api = createFakeVsCodeApi();
   const mdmark = {
     diffModes: ["blocks"],
-    mount: (element: HTMLElement) => {
+    mount: ({ el: element }: { el: HTMLElement }) => {
       element.innerHTML =
         '<figure class="mdmark-figure mdmark-media"><video src="m/demo.mp4" controls aria-label="操作"></video></figure>';
       return {
@@ -448,15 +490,21 @@ test("test_panel_screen_when_assets", async () => {
   };
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
   // 実行: 描く
-  act(() => sendHostMessage(renderMessage("![操作](m/demo.mp4)")));
+  act(() =>
+    sendHostMessage(renderMessage({ markdown: "![操作](m/demo.mp4)" })),
+  );
   // 検証: 相対パスを問い合わせる
   const request = await vi.waitFor(() => {
-    const [found] = postedOf(api.posted, "resolveAssets");
+    const [found] = postedOf({ posted: api.posted, type: "resolveAssets" });
     if (found?.type !== "resolveAssets") {
       throw new Error("resolveAssets が送信されていない");
     }
@@ -489,7 +537,11 @@ test("test_panel_screen_when_inspect", async () => {
     const api = createFakeVsCodeApi();
     const boot = createBoot({ test: testMode });
     const { unmount } = render(
-      <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+      <PanelScreen
+        boot={boot}
+        api={api}
+        load={async () => unchecked<never>(mdmark)}
+      />,
       { container: boot.root },
     );
     await waitReady(api.posted);
@@ -499,7 +551,10 @@ test("test_panel_screen_when_inspect", async () => {
     );
     await nextFrames();
     await new Promise((resolve) => setTimeout(resolve, 50));
-    results[String(testMode)] = postedOf(api.posted, "inspected");
+    results[String(testMode)] = postedOf({
+      posted: api.posted,
+      type: "inspected",
+    });
     unmount();
   }
   // 検証
@@ -518,7 +573,11 @@ test("test_panel_screen_when_csp_violation", async () => {
     const api = createFakeVsCodeApi();
     const boot = createBoot({ test: testMode });
     const { unmount } = render(
-      <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+      <PanelScreen
+        boot={boot}
+        api={api}
+        load={async () => unchecked<never>(mdmark)}
+      />,
       { container: boot.root },
     );
     await waitReady(api.posted);
@@ -556,11 +615,13 @@ test("test_panel_screen_when_unknown_message", async () => {
     act(() => {
       sendHostMessage({ type: "msw/worker:stop" });
       sendHostMessage({ line: 3 });
-      sendHostMessage(renderMessage("# 本文"));
+      sendHostMessage(renderMessage({ markdown: "# 本文" }));
     });
     // 検証
     await vi.waitFor(() => {
-      expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+      expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(
+        1,
+      );
     });
     expect(boot.root.querySelector(".mdmark-preview-status")).toBeNull();
   } finally {
@@ -590,14 +651,14 @@ test("test_panel_screen_when_handler_throws", async () => {
     });
     await waitReady(api.posted);
     // 実行
-    act(() => sendHostMessage(renderMessage("# 本文")));
+    act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
     // 検証
     const status = await screen.findByRole("status");
     expect(status.textContent).toContain(
       "プレビューの表示中にエラーが発生しました。",
     );
     expect(status.querySelector('button[data-action="reload"]')).not.toBeNull();
-    expect(postedOf(api.posted, "rendered")).toEqual([]);
+    expect(postedOf({ posted: api.posted, type: "rendered" })).toEqual([]);
   } finally {
     URL.revokeObjectURL(moduleUrl);
   }

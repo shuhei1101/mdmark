@@ -20,9 +20,12 @@ test("test_take_backup", async () => {
   // 準備
   const { takeBackup } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "version: v0.3.0\n",
-    "docs/a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "version: v0.3.0\n",
+      "docs/a.md": "# A\n",
+    },
   });
   // 実行
   const backupDir = await takeBackup({
@@ -45,7 +48,10 @@ test("test_take_backup_when_same_time", async () => {
   // 準備
   const { takeBackup } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "version: v0.3.0\n" });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": "version: v0.3.0\n" },
+  });
   const files = [join(dir, "mdmark.config.yaml")];
   // 実行
   const first = await takeBackup({ dir, files, now: NOW });
@@ -62,9 +68,12 @@ test("test_take_backup_when_outside", async () => {
   const { CliError } = await loadMain();
   const root = await createTempDir();
   const dir = join(root, "work");
-  await writeFiles(root, {
-    "work/mdmark.config.yaml": "version: v0.3.0\n",
-    "outside.md": "# 外\n",
+  await writeFiles({
+    root,
+    files: {
+      "work/mdmark.config.yaml": "version: v0.3.0\n",
+      "outside.md": "# 外\n",
+    },
   });
   // 実行
   const result = takeBackup({
@@ -89,9 +98,12 @@ test("test_restore_backup", async () => {
   // 準備
   const { takeBackup, restoreBackup } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "version: v0.3.0\n",
-    "docs/a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "version: v0.3.0\n",
+      "docs/a.md": "# A\n",
+    },
   });
   const backupDir = await takeBackup({
     dir,

@@ -31,21 +31,33 @@ afterEach(() => {
 });
 
 /** C4 図を描いて付ける */
-async function setUp(args?: string, mermaid = C4, data = C4_DATA) {
+const setUp = async ({
+  args,
+  mermaid = C4,
+  data = C4_DATA,
+}: {
+  args?: string;
+  mermaid?: string;
+  data?: string;
+} = {}) => {
   const { attachMapC4 } = await loadC4View();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ args, mermaid, data })).html,
+    renderDoc({ markdown: mapRange({ args, mermaid, data }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapC4(range, resolveConfig({}), {
-      args: parseMapArgs(args ?? "").args,
+    attachMapC4({
+      range,
+      config: resolveConfig({}),
+      options: {
+        args: parseMapArgs(args ?? "").args,
+      },
     }),
   );
   return root;
-}
+};
 
 /** 図の枠のタイトル */
 const titleOf = (root: HTMLElement) =>
@@ -81,7 +93,7 @@ test("test_attach_map_c4", async () => {
 // マーカーのタイトルを優先する（正常系）
 test("test_attach_map_c4_when_title", async () => {
   // 準備・実行
-  const root = await setUp('{"title": "全体"}');
+  const root = await setUp({ args: '{"title": "全体"}' });
   // 検証
   expect(titleOf(root)).toContain("全体");
   expect(titleOf(root)).not.toContain("注文のシステムの全体");
@@ -90,10 +102,10 @@ test("test_attach_map_c4_when_title", async () => {
 // 上向きの関係（正常系）
 test("test_attach_map_c4_when_up", async () => {
   // 準備・実行
-  const root = await setUp(
-    undefined,
-    'C4Context\n  System(a, "A")\n  System(b, "B")\n  Rel_U(a, b, "上へ")\n',
-  );
+  const root = await setUp({
+    mermaid:
+      'C4Context\n  System(a, "A")\n  System(b, "B")\n  Rel_U(a, b, "上へ")\n',
+  });
   // 検証: b が a より上にあり、線の終点（矢じり）が b の側にある
   const node = (id: string) =>
     root.querySelector<HTMLElement>(`[data-node="${id}"]`);
@@ -115,23 +127,34 @@ test("test_attach_map_c4_when_up", async () => {
 // 4 種類（正常系）
 test("test_attach_map_c4_when_kinds", async () => {
   // 準備・実行
-  const container = await setUp(undefined, C4_CONTAINER, C4_CONTAINER_DATA);
-  const component = await setUp(undefined, C4_COMPONENT, '{"version": 1}');
-  const dynamic = await setUp(undefined, C4_DYNAMIC, '{"version": 1}');
-  const deployment = await setUp(undefined, C4_DEPLOYMENT, C4_DEPLOYMENT_DATA);
+  const container = await setUp({
+    mermaid: C4_CONTAINER,
+    data: C4_CONTAINER_DATA,
+  });
+  const component = await setUp({
+    mermaid: C4_COMPONENT,
+    data: '{"version": 1}',
+  });
+  const dynamic = await setUp({ mermaid: C4_DYNAMIC, data: '{"version": 1}' });
+  const deployment = await setUp({
+    mermaid: C4_DEPLOYMENT,
+    data: C4_DEPLOYMENT_DATA,
+  });
   // 検証
-  const kindRow = (root: HTMLElement, id: string) =>
+  const kindRow = ({ root, id }: { root: HTMLElement; id: string }) =>
     root
       .querySelector(`[data-node="${id}"] .mdmark-diagram-node-kind`)
       ?.textContent?.trim();
-  const groupTitle = (root: HTMLElement, id: string) =>
+  const groupTitle = ({ root, id }: { root: HTMLElement; id: string }) =>
     root.querySelector(`.map-group[data-group="${id}"] .map-group-title`)
       ?.textContent ?? "";
-  expect(kindRow(container, "api")).toBe("[Container: Node.js]");
-  expect(groupTitle(container, "shop")).toContain(
+  expect(kindRow({ root: container, id: "api" })).toBe("[Container: Node.js]");
+  expect(groupTitle({ root: container, id: "shop" })).toContain(
     "注文のシステム［Container］",
   );
-  expect(kindRow(component, "router")).toBe("[Component: Express]");
+  expect(kindRow({ root: component, id: "router" })).toBe(
+    "[Component: Express]",
+  );
   expect(
     dynamic.querySelector('.mdmark-diagram-label[data-wire="r3"]')?.textContent,
   ).toBe("3: 注文を保存する [SQL]");
@@ -152,7 +175,10 @@ test("test_attach_map_c4_when_kinds", async () => {
 // 配置先のノードを閉じる（正常系）
 test("test_attach_map_c4_when_deployment_collapsed", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DEPLOYMENT, C4_DEPLOYMENT_DATA);
+  const root = await setUp({
+    mermaid: C4_DEPLOYMENT,
+    data: C4_DEPLOYMENT_DATA,
+  });
   // 実行
   root
     .querySelector<HTMLButtonElement>('button[data-group-toggle="region"]')
@@ -164,19 +190,22 @@ test("test_attach_map_c4_when_deployment_collapsed", async () => {
 });
 
 /** 帯の手順のバーの区切りを押す（0 始まり） */
-const pressSegment = (root: HTMLElement, index: number) =>
+const pressSegment = ({ root, index }: { root: HTMLElement; index: number }) =>
   root.querySelectorAll<HTMLElement>(".map-band-seg")[index]?.click();
 
 /** 要素が薄くなっているか */
-const dimmed = (root: HTMLElement, selector: string) =>
+const dimmed = ({ root, selector }: { root: HTMLElement; selector: string }) =>
   root.querySelector(selector)?.classList.contains("map-dim");
 
 // C4Dynamic の関係の再生（正常系）
 test("test_attach_map_c4_when_dynamic_played", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
-  pressSegment(root, 1);
+  pressSegment({ root, index: 1 });
   // 検証
   const band = root.querySelector<HTMLElement>(".map-band") as HTMLElement;
   expect(band.getAttribute("data-mode")).toBe("playback");
@@ -191,11 +220,21 @@ test("test_attach_map_c4_when_dynamic_played", async () => {
   expect(band.querySelector(".map-band-text")?.textContent).toBe(
     "画面の入力を JSON にして API へ送る",
   );
-  expect(dimmed(root, '.mdmark-diagram-node[data-node="web"]')).toBe(false);
-  expect(dimmed(root, '.mdmark-diagram-node[data-node="api"]')).toBe(false);
-  expect(dimmed(root, '.mdmark-diagram-node[data-node="customer"]')).toBe(true);
-  expect(dimmed(root, '.mdmark-diagram-wire[data-wire="r2"]')).toBe(false);
-  expect(dimmed(root, '.mdmark-diagram-wire[data-wire="r3"]')).toBe(true);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-node[data-node="web"]' }),
+  ).toBe(false);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-node[data-node="api"]' }),
+  ).toBe(false);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-node[data-node="customer"]' }),
+  ).toBe(true);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-wire[data-wire="r2"]' }),
+  ).toBe(false);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-wire[data-wire="r3"]' }),
+  ).toBe(true);
   const packets = [...root.querySelectorAll(".map-packet")];
   expect(packets.length).toBeGreaterThan(0);
   expect(
@@ -206,17 +245,24 @@ test("test_attach_map_c4_when_dynamic_played", async () => {
 // 閉じた境界の中の要素への関係（正常系）
 test("test_attach_map_c4_when_dynamic_boundary", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
-  pressSegment(root, 3);
+  pressSegment({ root, index: 3 });
   // 検証
   expect(
     root
       .querySelector('[data-group="store"]')
       ?.classList.contains("map-closed-group"),
   ).toBe(true);
-  expect(dimmed(root, '.map-closed-group[data-group="store"]')).toBe(false);
-  expect(dimmed(root, '.mdmark-diagram-node[data-node="api"]')).toBe(false);
+  expect(
+    dimmed({ root, selector: '.map-closed-group[data-group="store"]' }),
+  ).toBe(false);
+  expect(
+    dimmed({ root, selector: '.mdmark-diagram-node[data-node="api"]' }),
+  ).toBe(false);
   const label = () =>
     root.querySelector('.mdmark-diagram-label[data-wire="api->store"]');
   expect(label()?.textContent?.startsWith("4: ")).toBe(true);
@@ -232,9 +278,12 @@ test("test_attach_map_c4_when_dynamic_boundary", async () => {
 // 両向きの関係（正常系）
 test("test_attach_map_c4_when_dynamic_both", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
-  pressSegment(root, 4);
+  pressSegment({ root, index: 4 });
   // 検証
   expect(root.querySelector(".map-band .map-band-title")?.textContent).toBe(
     "5: 注文の画面 ↔ 顧客：結果を確かめる",
@@ -249,7 +298,10 @@ test("test_attach_map_c4_when_dynamic_both", async () => {
 // 案内の手順を持つ C4Dynamic（正常系）
 test("test_attach_map_c4_when_dynamic_walkthroughs", async () => {
   // 準備・実行
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_WALK_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_WALK_DATA,
+  });
   // 検証
   const band = root.querySelector<HTMLElement>(".map-band") as HTMLElement;
   expect(band.getAttribute("data-mode")).toBe("walkthrough");
@@ -259,7 +311,7 @@ test("test_attach_map_c4_when_dynamic_walkthroughs", async () => {
 // ほかの種類の図は再生しない（正常系）
 test("test_attach_map_c4_when_container_no_playback", async () => {
   // 準備・実行
-  const root = await setUp(undefined, C4_CONTAINER, C4_CONTAINER_DATA);
+  const root = await setUp({ mermaid: C4_CONTAINER, data: C4_CONTAINER_DATA });
   // 検証
   expect(root.querySelector(".map-band")?.getAttribute("data-mode")).not.toBe(
     "playback",
@@ -269,8 +321,11 @@ test("test_attach_map_c4_when_container_no_playback", async () => {
 // 再生中に別の線を指したときは、再生中の関係のラベルを出さない（正常系）
 test("test_attach_map_c4_when_dynamic_other_wire_pointed", async () => {
   // 準備（2 本目の関係を再生する）
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
-  pressSegment(root, 1);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
+  pressSegment({ root, index: 1 });
   // 実行（ラベルを持たない、閉じた境界への線を指す）
   root
     .querySelector('.map-wire-hit[data-wire="api->store"]')

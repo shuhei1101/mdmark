@@ -35,11 +35,11 @@ export const readDetailsOptions = (
 
 /** `details` がオンなら、`<!-- details: … -->` 〜 `<!-- /details -->` を開閉する `details` にする。閉じのマーカーが無いときは警告を差し込んで囲まない */
 export const buildDetailsRanges = (state: StateCore): void => {
-  if (!featureOn(state, "details")) {
+  if (!featureOn({ state, name: "details" })) {
     return;
   }
   const tokens = state.tokens;
-  const pairs = pairRanges(tokens, "details");
+  const pairs = pairRanges({ tokens, name: "details" });
   const closes = new Set([...pairs.values()]);
   const out: Token[] = [];
   for (const [index, token] of tokens.entries()) {
@@ -62,7 +62,7 @@ export const buildDetailsRanges = (state: StateCore): void => {
       continue;
     }
     if (pairs.get(index) === -1) {
-      out.push(warningBlock(state, unclosedWarning(mark)));
+      out.push(warningBlock({ state, warning: unclosedWarning(mark) }));
       continue;
     }
     const { title, open } = readDetailsOptions(mark.options);

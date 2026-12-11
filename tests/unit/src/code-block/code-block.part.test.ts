@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 
 /** コードブロックの部品を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -23,7 +24,7 @@ test("test_render_code_block", async () => {
       '<figure class="mdmark-code"><figcaption class="mdmark-code-title mdmark-code-bar">',
     ),
   ).toBe(true);
-  const caption = innerHtml(html, "mdmark-code-title");
+  const caption = innerHtml({ html, needle: "mdmark-code-title" });
   expect(caption).toContain(
     '<span class="mdmark-code-lang-name" aria-hidden="true">ts</span>',
   );
@@ -31,12 +32,12 @@ test("test_render_code_block", async () => {
     caption.indexOf("a&lt;b&gt;.ts"),
   );
   expect(html).not.toContain("mdmark-code-copy");
-  const pre = findTag(html, "<pre");
+  const pre = findTag({ html, needle: "<pre" });
   expect(pre).toContain("mdmark-code-lines");
   expect(pre).toContain("mdmark-code-numbered");
   expect(pre).toContain("mdmark-code-signs");
   expect(pre).toContain('aria-label="コード: a&lt;b&gt;.ts"');
-  const lines = findTags(html, 'class="mdmark-code-line"');
+  const lines = findTags({ html, needle: 'class="mdmark-code-line"' });
   expect(lines).toHaveLength(2);
   expect(lines[0]).toContain('data-line="1"');
   expect(lines[0]).toContain('data-kind="add"');
@@ -58,7 +59,7 @@ test("test_render_code_block_when_title_only", async () => {
   });
   // 検証
   expect(html.startsWith('<figure class="mdmark-code"')).toBe(true);
-  expect(findTag(html, "<pre")).not.toContain("class=");
+  expect(findTag({ html, needle: "<pre" })).not.toContain("class=");
   expect(html).not.toContain("mdmark-code-line");
 });
 
@@ -66,7 +67,7 @@ test("test_render_code_block_when_title_only", async () => {
 test("test_render_code_block_when_two_digits", async () => {
   // 準備
   const { renderCodeBlock } = await loadCodeBlock();
-  const lines = Array.from({ length: 13 }, (_, index) => ({
+  const lines = Array.from({ length: 13 }, (...[_, index]) => ({
     text: `line ${index + 1}`,
   }));
   // 実行
@@ -77,8 +78,10 @@ test("test_render_code_block_when_two_digits", async () => {
     lines,
   });
   // 検証
-  expect(findTag(html, "<code")).toContain('style="--mdmark-code-digits: 2"');
-  const last = findTags(html, 'class="mdmark-code-line"').at(-1);
+  expect(findTag({ html, needle: "<code" })).toContain(
+    'style="--mdmark-code-digits: 2"',
+  );
+  const last = findTags({ html, needle: 'class="mdmark-code-line"' }).at(-1);
   expect(last).toContain('data-line="13"');
 });
 
@@ -110,7 +113,9 @@ test("test_render_code_block_when_syntax", async () => {
   expect(withSyntax).toContain(
     '<pre tabindex="0" aria-label="コード: yml"><code class="language-yml" data-mdmark-syntax="yaml">',
   );
-  expect(findTag(withoutSyntax, "<code")).not.toContain("data-mdmark-syntax");
+  expect(findTag({ html: withoutSyntax, needle: "<code" })).not.toContain(
+    "data-mdmark-syntax",
+  );
 });
 
 // mermaid の対象は一番外の要素に属性を付ける（正常系）
@@ -149,14 +154,16 @@ test("test_render_code_block_when_file_name", async () => {
     lines: [{ text: "print(1)" }],
   });
   // 検証
-  const label = innerHtml(html, "mdmark-code-lang");
+  const label = innerHtml({ html, needle: "mdmark-code-lang" });
   expect(
     label.startsWith(
       '<span class="mdmark-code-lang-name" aria-hidden="true">python</span>',
     ),
   ).toBe(true);
   expect(label).toContain('<span class="mdmark-code-file">hoge.py</span>');
-  expect(findTag(html, "<pre")).toContain('aria-label="コード: hoge.py"');
+  expect(findTag({ html, needle: "<pre" })).toContain(
+    'aria-label="コード: hoge.py"',
+  );
 });
 
 // 言語が無ければ帯に言語のラベルを出さない（正常系）
@@ -173,7 +180,7 @@ test("test_render_code_block_when_no_language", async () => {
   // 検証
   expect(html).toContain("mdmark-code-bar");
   expect(html).not.toContain("mdmark-code-lang");
-  expect(findTag(html, "<pre")).toContain('aria-label="コード"');
+  expect(findTag({ html, needle: "<pre" })).toContain('aria-label="コード"');
 });
 
 // 帯を付けないときは pre だけを返却する（正常系）
@@ -209,11 +216,13 @@ test("test_render_code_block_when_copy_state", async () => {
     copyState: "copied",
   });
   // 検証
-  const bar = innerHtml(html, "mdmark-code-bar");
+  const bar = innerHtml({ html, needle: "mdmark-code-bar" });
   expect(bar.lastIndexOf("mdmark-code-meta")).toBeGreaterThan(
     bar.indexOf("mdmark-code-lang"),
   );
-  expect(findTag(bar, "mdmark-code-copy")).toContain('data-state="copied"');
+  expect(findTag({ html: bar, needle: "mdmark-code-copy" })).toContain(
+    'data-state="copied"',
+  );
   expect(bar).toContain("コピーしました");
 });
 
@@ -227,19 +236,21 @@ test("test_render_code_copy", async () => {
   const failed = renderCodeCopy({ state: "failed" });
   // 検証: 文言（アイコンだけのボタンの名前）
   expect(idle.startsWith('<span class="mdmark-code-meta">')).toBe(true);
-  expect(findTag(idle, "mdmark-code-copy")).toContain('aria-label="コピー"');
-  expect(findTag(copied, "mdmark-code-copy")).toContain(
+  expect(findTag({ html: idle, needle: "mdmark-code-copy" })).toContain(
+    'aria-label="コピー"',
+  );
+  expect(findTag({ html: copied, needle: "mdmark-code-copy" })).toContain(
     'aria-label="コピーしました"',
   );
-  expect(findTag(failed, "mdmark-code-copy")).toContain(
+  expect(findTag({ html: failed, needle: "mdmark-code-copy" })).toContain(
     'aria-label="コピーできませんでした"',
   );
   // 検証: スクリーンリーダー向けの要素
-  expect(innerHtml(idle, "mdmark-code-status")).toBe("");
-  expect(innerHtml(copied, "mdmark-code-status")).toBe(
+  expect(innerHtml({ html: idle, needle: "mdmark-code-status" })).toBe("");
+  expect(innerHtml({ html: copied, needle: "mdmark-code-status" })).toBe(
     "コードをコピーしました",
   );
-  expect(innerHtml(failed, "mdmark-code-status")).toBe(
+  expect(innerHtml({ html: failed, needle: "mdmark-code-status" })).toBe(
     "コードをコピーできませんでした",
   );
   // 検証: どれもボタンの種類と状態を持つ
@@ -248,15 +259,17 @@ test("test_render_code_copy", async () => {
     [copied, "copied"],
     [failed, "failed"],
   ] as const) {
-    const button = findTag(html, "mdmark-code-copy");
+    const button = findTag({ html, needle: "mdmark-code-copy" });
     expect(button).toContain('type="button"');
     expect(button).toContain(`data-state="${state}"`);
-    expect(findTag(html, "mdmark-code-status")).toContain('role="status"');
+    expect(findTag({ html, needle: "mdmark-code-status" })).toContain(
+      'role="status"',
+    );
   }
 });
 
 /** 部品設計『コードブロック』の `Foldable` の行（`foldedLine` の行番号の行だけ `folded`） */
-function foldableLines(foldedLine?: number) {
+const foldableLines = (foldedLine?: number) => {
   const lines = [
     {
       text: "export function mount(element, markdown, options = {}) {",
@@ -278,16 +291,16 @@ function foldableLines(foldedLine?: number) {
     { text: "  };", indent: 1 },
     { text: "}" },
   ];
-  return lines.map((line, index) =>
+  return lines.map((...[line, index]) =>
     index + 1 === foldedLine ? { ...line, folded: true } : line,
   );
-}
+};
 
 /** HTML の `mdmark-code-line` を、行ごとの開始タグから次の行の手前までの文字列にして返却する */
-function codeLinesOf(html: string): string[] {
+const codeLinesOf = (html: string): string[] => {
   const parts = html.split('<span class="mdmark-code-line"').slice(1);
   return parts.map((part) => `<span class="mdmark-code-line"${part}`);
-}
+};
 
 // focus・error・warning の行に種類を付ける（正常系）
 test("test_render_code_block_when_line_kinds", async () => {
@@ -306,10 +319,10 @@ test("test_render_code_block_when_line_kinds", async () => {
     ],
   });
   // 検証
-  const pre = findTag(html, "<pre");
+  const pre = findTag({ html, needle: "<pre" });
   expect(pre).toContain("mdmark-code-lines");
   expect(pre).toContain("mdmark-code-has-focus");
-  const lines = findTags(html, 'class="mdmark-code-line"');
+  const lines = findTags({ html, needle: 'class="mdmark-code-line"' });
   expect(lines.map((tag) => /data-kind="([^"]*)"/.exec(tag)?.[1])).toEqual([
     "focus",
     "error",
@@ -330,7 +343,7 @@ test("test_render_code_block_when_indented", async () => {
     lines: foldableLines(),
   });
   // 検証
-  const lines = findTags(html, 'class="mdmark-code-line"');
+  const lines = findTags({ html, needle: 'class="mdmark-code-line"' });
   expect(lines).toHaveLength(12);
   expect(lines[1]).toContain('data-indent="1"');
   expect(lines[0]).toContain('data-fold-lines="10"');
@@ -351,21 +364,23 @@ test("test_render_code_block_when_fold_buttons", async () => {
     foldButtons: true,
   });
   // 検証
-  expect(findTag(html, "<pre")).toContain("mdmark-code-foldable");
+  expect(findTag({ html, needle: "<pre" })).toContain("mdmark-code-foldable");
   const lines = codeLinesOf(html);
   expect(lines).toHaveLength(12);
   const third = lines[2] ?? "";
-  expect(findTag(third, 'class="mdmark-code-fold"')).toContain(
-    'aria-expanded="false"',
-  );
+  expect(
+    findTag({ html: third, needle: 'class="mdmark-code-fold"' }),
+  ).toContain('aria-expanded="false"');
   expect(third).toContain("mdmark-code-fold-more");
   for (const line of lines.slice(3, 7)) {
-    expect(findTag(line, 'class="mdmark-code-line"')).toMatch(/\shidden\b/);
+    expect(findTag({ html: line, needle: 'class="mdmark-code-line"' })).toMatch(
+      /\shidden\b/,
+    );
   }
-  expect(findTag(lines[7] ?? "", 'class="mdmark-code-line"')).not.toMatch(
-    /\shidden\b/,
-  );
-  const toggles = findTags(html, 'class="mdmark-code-fold"');
+  expect(
+    findTag({ html: lines[7] ?? "", needle: 'class="mdmark-code-line"' }),
+  ).not.toMatch(/\shidden\b/);
+  const toggles = findTags({ html, needle: 'class="mdmark-code-fold"' });
   const others = toggles.filter(
     (tag) => !tag.includes('aria-expanded="false"'),
   );
@@ -388,7 +403,7 @@ test("test_render_code_fold_toggle", async () => {
     controls: "c-4 c-5 c-6 c-7",
   });
   // 検証
-  const button = findTag(html, "<button");
+  const button = findTag({ html, needle: "<button" });
   expect(button).toContain('class="mdmark-code-fold"');
   expect(button).toContain('type="button"');
   expect(button).toContain('aria-expanded="false"');
@@ -406,7 +421,7 @@ test("test_render_code_fold_more", async () => {
   // 実行
   const html = renderCodeFoldMore({ from: 4, to: 7 });
   // 検証
-  const button = findTag(html, "<button");
+  const button = findTag({ html, needle: "<button" });
   expect(button).toContain('class="mdmark-code-fold-more"');
   expect(button).toContain('type="button"');
   expect(button).toContain('aria-label="4 行目から 7 行目を展開"');
@@ -454,7 +469,9 @@ test("test_render_code_block_when_wrap", async () => {
   );
   expect(classOf(plain)).not.toContain("mdmark-code-numbered");
   for (const html of [numbered, plain]) {
-    expect(findTags(html, 'class="mdmark-code-line"')).toHaveLength(3);
+    expect(findTags({ html, needle: 'class="mdmark-code-line"' })).toHaveLength(
+      3,
+    );
   }
 });
 
@@ -472,8 +489,8 @@ test("test_render_code_block_when_markdown", async () => {
   const rendered = renderCodeBlock({ ...base, markdown: true });
   const raw = renderCodeBlock({ ...base, markdown: true, raw: true });
   // 検証
-  const renderedWrapper = findTag(rendered, "mdmark-code");
-  const rawWrapper = findTag(raw, "mdmark-code");
+  const renderedWrapper = findTag({ html: rendered, needle: "mdmark-code" });
+  const rawWrapper = findTag({ html: raw, needle: "mdmark-code" });
   expect(renderedWrapper).toContain("data-mdmark-markdown");
   expect(renderedWrapper).not.toContain("data-mdmark-raw");
   expect(rawWrapper).toContain("data-mdmark-markdown");
@@ -502,7 +519,7 @@ test("test_render_code_block_when_preview", async () => {
   const raw = renderCodeBlock({ ...base, preview: "raw" });
   // 検証: どちらも帯の右の塊の先頭に Raw のボタンがあり、pre の後ろの描いた結果が見出しを持つ
   for (const html of [rendered, raw]) {
-    const meta = innerHtml(html, "mdmark-code-meta");
+    const meta = innerHtml({ html, needle: "mdmark-code-meta" });
     expect(meta.indexOf("mdmark-code-raw")).toBeGreaterThanOrEqual(0);
     expect(meta.indexOf("mdmark-code-raw")).toBeLessThan(
       meta.indexOf("mdmark-code-copy"),
@@ -510,17 +527,25 @@ test("test_render_code_block_when_preview", async () => {
     expect(html.indexOf("mdmark-code-preview")).toBeGreaterThan(
       html.indexOf("<pre"),
     );
-    expect(innerHtml(html, "mdmark-code-preview")).toContain("<h1>見出し</h1>");
+    expect(innerHtml({ html, needle: "mdmark-code-preview" })).toContain(
+      "<h1>見出し</h1>",
+    );
   }
   // 検証: rendered は pre を、raw は描いた結果を隠す
-  expect(findTag(rendered, "<pre")).toContain("hidden");
-  expect(findTag(rendered, "mdmark-code-preview")).not.toContain("hidden");
-  expect(findTag(rendered, "mdmark-code-raw")).toContain(
+  expect(findTag({ html: rendered, needle: "<pre" })).toContain("hidden");
+  expect(
+    findTag({ html: rendered, needle: "mdmark-code-preview" }),
+  ).not.toContain("hidden");
+  expect(findTag({ html: rendered, needle: "mdmark-code-raw" })).toContain(
     'aria-pressed="false"',
   );
-  expect(findTag(raw, "<pre")).not.toContain("hidden");
-  expect(findTag(raw, "mdmark-code-preview")).toContain("hidden");
-  expect(findTag(raw, "mdmark-code-raw")).toContain('aria-pressed="true"');
+  expect(findTag({ html: raw, needle: "<pre" })).not.toContain("hidden");
+  expect(findTag({ html: raw, needle: "mdmark-code-preview" })).toContain(
+    "hidden",
+  );
+  expect(findTag({ html: raw, needle: "mdmark-code-raw" })).toContain(
+    'aria-pressed="true"',
+  );
 });
 
 // 押した状態とスクリーンリーダー向けの名前（正常系）
@@ -541,10 +566,10 @@ test("test_render_code_raw", async () => {
     // 文字: タグを除いた中身
     const text = html.replace(/<[^>]*>/g, "");
     expect(text).toBe("Raw（元の Markdown を表示）");
-    expect(innerHtml(html, "mdmark-visually-hidden")).toBe(
+    expect(innerHtml({ html, needle: "mdmark-visually-hidden" })).toBe(
       "（元の Markdown を表示）",
     );
-    expect(findTag(html, "<svg")).toContain('aria-hidden="true"');
+    expect(findTag({ html, needle: "<svg" })).toContain('aria-hidden="true"');
   }
 });
 
@@ -576,9 +601,15 @@ test("test_render_code_bar", async () => {
 });
 
 /** 開始タグの属性の値を返却する（無ければ undefined） */
-function attrOf(tag: string, name: string): string | undefined {
+const attrOf = ({
+  tag,
+  name,
+}: {
+  tag: string;
+  name: string;
+}): string | undefined => {
   return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
-}
+};
 
 // 文言を画面に出さず、名前とツールチップに持たせる（正常系）
 test("test_render_code_copy_when_icon_only", async () => {
@@ -593,11 +624,11 @@ test("test_render_code_copy_when_icon_only", async () => {
     // 実行
     const html = renderCodeCopy({ state });
     // 検証
-    const button = findTag(html, "mdmark-code-copy");
-    const inner = innerHtml(html, "mdmark-code-copy");
+    const button = findTag({ html, needle: "mdmark-code-copy" });
+    const inner = innerHtml({ html, needle: "mdmark-code-copy" });
     expect(plainText(inner)).toBe("");
-    expect(attrOf(button, "aria-label")).toBe(label);
-    expect(attrOf(button, "title")).toBe(label);
+    expect(attrOf({ tag: button, name: "aria-label" })).toBe(label);
+    expect(attrOf({ tag: button, name: "title" })).toBe(label);
     expect(inner).toContain(iconSvg(icon));
   }
 });
@@ -610,14 +641,16 @@ test("test_render_code_wrap_toggle", async () => {
     // 実行
     const html = renderCodeWrapToggle({ pressed });
     // 検証
-    const button = findTag(html, "mdmark-code-wrap-toggle");
+    const button = findTag({ html, needle: "mdmark-code-wrap-toggle" });
     expect(button.startsWith("<button")).toBe(true);
-    expect(attrOf(button, "type")).toBe("button");
-    expect(attrOf(button, "aria-pressed")).toBe(String(pressed));
-    expect(attrOf(button, "aria-label")).toBe("画面の端で折り返す");
-    expect(attrOf(button, "title")).toBe("画面の端で折り返す");
-    const inner = innerHtml(html, "mdmark-code-wrap-toggle");
+    expect(attrOf({ tag: button, name: "type" })).toBe("button");
+    expect(attrOf({ tag: button, name: "aria-pressed" })).toBe(String(pressed));
+    expect(attrOf({ tag: button, name: "aria-label" })).toBe(
+      "画面の端で折り返す",
+    );
+    expect(attrOf({ tag: button, name: "title" })).toBe("画面の端で折り返す");
+    const inner = innerHtml({ html, needle: "mdmark-code-wrap-toggle" });
     expect(plainText(inner)).toBe("");
-    expect(inner).toContain(iconSvg("wrap-text" as never));
+    expect(inner).toContain(iconSvg(unchecked<never>("wrap-text")));
   }
 });

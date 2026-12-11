@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 2 件の関連文書を、タイトル「関連文書」の一覧で並べる（Two）
 test("test_two", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-backlinks--two");
+  const page = await holder.openStory({ id: "parts-backlinks--two" });
   // 検証
   const nav = page.locator("nav.mdmark-backlinks");
   await expect(nav.getAttribute("aria-labelledby")).resolves.toBe(
@@ -36,7 +36,7 @@ test("test_two", async () => {
 // 1 件の関連文書も、同じ一覧で並べる（One）
 test("test_one", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-backlinks--one");
+  const page = await holder.openStory({ id: "parts-backlinks--one" });
   // 検証
   const nav = page.locator("nav.mdmark-backlinks");
   await expect(nav.getAttribute("aria-labelledby")).resolves.toBe(
@@ -51,7 +51,7 @@ test("test_one", async () => {
 // タイトルが長い文書は折り返し、一覧は枠の中に収まる（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-backlinks--long");
+  const page = await holder.openStory({ id: "parts-backlinks--long" });
   // 検証
   const nav = page.locator("nav.mdmark-backlinks");
   await expect(nav.locator("li").count()).resolves.toBe(5);

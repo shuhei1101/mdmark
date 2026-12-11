@@ -1,7 +1,13 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
 
 /** 図表の番号のタイトルで囲んだ HTML を返却する。画像はタイトルを下、表はタイトルを上に配置する。`id` を省くと `id` を付けない */
-export function renderFigure(options: {
+export const renderFigure = ({
+  kind,
+  id,
+  number,
+  caption = "",
+  body,
+}: {
   /** 囲むものの種類 */
   kind: "image" | "table";
   /** マーカーに記載した ID */
@@ -12,8 +18,7 @@ export function renderFigure(options: {
   caption?: string;
   /** 囲む画像か表の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
-}): string {
-  const { kind, id, number, caption = "", body } = options;
+}): string => {
   const idAttribute = id === undefined ? "" : ` id="fig-${escapeHtml(id)}"`;
   const label = kind === "image" ? "図" : "表";
   const text = kind === "image" ? escapeHtml(caption) : "";
@@ -21,4 +26,4 @@ export function renderFigure(options: {
   const content =
     kind === "image" ? `${body}${figcaption}` : `${figcaption}${body}`;
   return `<figure class="mdmark-figure"${idAttribute}>${content}</figure>`;
-}
+};

@@ -10,14 +10,15 @@ export type FakeVsCodeApi = VsCodeApi & {
 };
 
 /** 送信したメッセージと保存した状態を記録し、`getState` が指定した初期の状態を返却する代役を作る */
-export const createFakeVsCodeApi = (
-  options: {
-    /** `getState` が返却する状態 */
-    state?: unknown;
-    /** 送信したときの処理（ストーリーは `ready` を受けて拡張機能のメッセージを返却する） */
-    onPost?: (message: WebviewMessage) => void;
-  } = {},
-): FakeVsCodeApi => {
+export const createFakeVsCodeApi = ({
+  onPost,
+  state: stateOption,
+}: {
+  /** `getState` が返却する状態 */
+  state?: unknown;
+  /** 送信したときの処理（ストーリーは `ready` を受けて拡張機能のメッセージを返却する） */
+  onPost?: (message: WebviewMessage) => void;
+} = {}): FakeVsCodeApi => {
   const posted: WebviewMessage[] = [];
   const states: PreviewState[] = [];
   return {
@@ -25,9 +26,9 @@ export const createFakeVsCodeApi = (
     states,
     postMessage: (message) => {
       posted.push(message);
-      options.onPost?.(message);
+      onPost?.(message);
     },
-    getState: () => options.state,
+    getState: () => stateOption,
     setState: (state) => {
       states.push(state);
     },

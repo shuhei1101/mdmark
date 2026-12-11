@@ -13,7 +13,7 @@ functions:
   - name: loadInlineIcons
     title: まとめていないアイコンを読み込む
     container: src/inline-icons.ts
-    summary: '行内のアイコンの名前ごとに Lucide のアイコンを読み込んで描き、失敗した名前を戻す'
+    summary: 行内のアイコンの名前ごとに Lucide のアイコンを読み込んで描き、失敗した名前を戻す
     description: |-
       中が空の `span.mdmark-inline-icon` の名前ごとに、`findIconNode` を 1 回だけ呼び、見つかった形状の `iconNodeSvg` の svg を同じ名前の全ての場所に入れる。
       見つからない名前のうち `notFound` が真のものは行内のコードに戻して記載の警告（本文は `missingIconMessage`）を配置し、それ以外は行内のコードに戻して文書の先頭に通知ブロック（`source: "icons"`）を 1 つだけ配置する
@@ -23,7 +23,7 @@ functions:
       - name: options
         type: '{ root: HTMLElement; icons: Record<string, MdmarkIconNode>; isCurrent: () => boolean; importModule?: ImportModule; fetchHead?: (url: string) => Promise<Response> }'
         required: true
-        description: '`root` は描く先の要素、`icons` は `opts.icons`、`isCurrent` は描いた文書がまだ今のものか（`import()`・`HEAD` の後に偽なら DOM に触れずに戻る）、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）、`fetchHead` は `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
+        description: '`root` は描く先の要素、`icons` は `icons`、`isCurrent` は描いた文書がまだ今のものか（`import()`・`HEAD` の後に偽なら DOM に触れずに戻る）、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）、`fetchHead` は `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
     returns:
       type: Promise<void>
       description: 全て入れ終えたら解決する
@@ -91,7 +91,7 @@ functions:
       - name: options
         type: '{ name: string; icons: Record<string, MdmarkIconNode>; importModule?: ImportIconModule; fetchHead?: FetchHead }'
         required: true
-        description: 'アイコンの名前・`opts.icons`（`<mdmark-comments>` は空のオブジェクト）・モジュールを読み込む関数（既定 `(url) => import(url)`）・`HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
+        description: 'アイコンの名前・`icons`（`<mdmark-comments>` は空のオブジェクト）・モジュールを読み込む関数（既定 `(url) => import(url)`）・`HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
     returns:
       type: 'Promise<{ node: MdmarkIconNode } | { node: undefined; notFound: boolean }>'
       description: 見つかった形状か、見つからないときの Lucide に無い名前か（`HEAD` が 404 なら `true`）

@@ -12,14 +12,14 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ヒントのツールチップ */
-function tipOf(page: Page) {
+const tipOf = (page: Page) => {
   return page.locator('[role="tooltip"]');
-}
+};
 
 // ブロックの要素は右上にマーカーがあり、閉じている（Block）
 test("test_block", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--block");
+  const page = await holder.openStory({ id: "parts-hint--block" });
   // 検証
   await expect(tipOf(page).isVisible()).resolves.toBe(false);
   const rects = await page.evaluate(() => {
@@ -47,15 +47,15 @@ test("test_block", async () => {
 // ブロックの要素の右上のマーカーは、押せる大きさ 24px 四方以上で描く（Block）
 test("test_block_mark_size", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--block");
+  const page = await holder.openStory({ id: "parts-hint--block" });
   // 検証
-  await expectTargetSize(page, ".mdmark-hint-mark");
+  await expectTargetSize({ page, selector: ".mdmark-hint-mark" });
 });
 
 // ブロックの要素のマーカーに乗せて開いた状態は、マーカーの上に文を出し、横にはみ出さない（BlockOpen）
 test("test_block_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--block-open");
+  const page = await holder.openStory({ id: "parts-hint--block-open" });
   // 検証
   await expect(tipOf(page).isVisible()).resolves.toBe(true);
   await expect(tipOf(page).innerText()).resolves.toContain(
@@ -79,7 +79,7 @@ test("test_block_open", async () => {
 // 行内の要素は、破線の下線を持ち、フォーカスできる（Inline）
 test("test_inline", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--inline");
+  const page = await holder.openStory({ id: "parts-hint--inline" });
   // 検証
   const inline = page.locator(".mdmark-hint-inline");
   await expect(inline.getAttribute("tabindex")).resolves.toBe("0");
@@ -95,7 +95,7 @@ test("test_inline", async () => {
 // 行内の要素にフォーカスして開いた状態は、ダークでもツールチップの文字が読み込める（InlineOpen）
 test("test_inline_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--inline-open");
+  const page = await holder.openStory({ id: "parts-hint--inline-open" });
   // 検証
   await expect(tipOf(page).isVisible()).resolves.toBe(true);
   await expect(tipOf(page).innerText()).resolves.toContain(
@@ -119,7 +119,7 @@ test("test_inline_open", async () => {
 // 記載した人が地の色を付けたブロックの要素でも、マーカーが地の色の上で読み込める（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-hint--colored");
+  const page = await holder.openStory({ id: "parts-hint--colored" });
   // 検証
   const colors = await page.evaluate(() => {
     const block = document.querySelector(".mdmark-hint-block");

@@ -96,7 +96,7 @@ classes:
           type: boolean
           description: 対応すれば true
         callees:
-          - 'MOD-472-55#functions[supportsDiffBlocks]'
+          - MOD-472-55#functions[supportsDiffBlocks]
       - name: render
         title: 描く
         kind: メソッド
@@ -113,7 +113,7 @@ classes:
           1. `theme` が `light`・`dark` なら `root` に class `mdmark-theme-light`・`mdmark-theme-dark` を付け、`auto` なら両方を削除する
           2. 再描画する前の `scrollTop` と `uri` を記録し、`uri` を `render` の `uri` にする
           3. `previous` を持つときは、`diffTexts` が無ければ作り、`modified` を `markdown`、`original` を `previous` に書き換える
-          4. `configKey` が同じで `handle` があれば `handle.update(markdown)`（`includes` を持てば `{ includes }` も指定する）、違えば `handle?.destroy()` の後に描く先の要素へ `mount(element, { markdown, config, includes, aliases, documentKey: uri })`（`aliases` は持つときだけ指定する。`documentKey` で、別の Markdown へ切り替えて戻ったときに読者が変えた部品の状態をその Markdown の状態で描く）。`diffTexts` があるときは `diffSource: createDiffSource(diffTexts)`・`docId: DIFF_DOC_ID`・`diffMode: "blocks"` も指定する
+          4. `configKey` が同じで `handle` があれば `handle.update({ markdown })`（`includes` を持てば `includes` も指定する）、違えば `handle?.destroy()` の後に描く先の要素へ `mount({ el: element, markdown, config, includes, aliases, documentKey: uri })`（`aliases` は持つときだけ指定する。`documentKey` で、別の Markdown へ切り替えて戻ったときに読者が変えた部品の状態をその Markdown の状態で描く）。`diffTexts` があるときは `diffSource: createDiffSource(diffTexts)`・`docId: DIFF_DOC_ID`・`diffMode: "blocks"` も指定する
           5. `saved` があり `saved.uri` が `render` の `uri` と同じなら `scrollToLine(saved.line)` で配置する（`pendingScrollTop` に覚えるため `revealLine` は送信しない）。`saved` は配置しなかったときも削除する。`saved` で配置しないときは、記録した `uri` が `render` の `uri` と違えば先頭（`scrollTop` が 0）へ、同じなら記録した `scrollTop` に戻す
           6. `saved` で配置したときは、次の `requestAnimationFrame` で `scrollTop` が配置した値から動いていなければ、もう一度 `scrollToLine` でもう一度配置する（差分のパネルは描いた後に色分けで再描画し、行より上の高さが変わる）
         exceptions:
@@ -138,7 +138,7 @@ classes:
             summary: aliases が変わったら destroy してから もう一度 mount し、mount に aliases を指定する
             condition: '`aliases` を持たない `render` の後、同じ `config` で `aliases` に用語 1 件を持つ `render`'
             mock: mdmark を `mount` に指定された引数と `update`・`destroy` を記録する代役にする
-            expected: '1 回目の `mount` に `aliases` が渡らず、2 回目は `destroy` の後に `mount` が `aliases` の 1 件で呼ばれ、`update` は呼ばれない'
+            expected: 1 回目の `mount` に `aliases` が渡らず、2 回目は `destroy` の後に `mount` が `aliases` の 1 件で呼ばれ、`update` は呼ばれない
           - name: test_render_when_theme
             case: 正常
             summary: 配色を固定するときだけ包む要素に class を付ける
@@ -188,7 +188,7 @@ classes:
           - IF-472-22#constraints[配色]
           - IF-472-21#constraints[描く Markdown を替えたときの位置]
         callees:
-          - 'MOD-472-57#functions[createDiffSource]'
+          - MOD-472-57#functions[createDiffSource]
       - name: scrollToLine
         title: 行まで動かす
         kind: メソッド
@@ -206,9 +206,9 @@ classes:
           2. 狭い幅で右側の目次の帯が上端に留まると帯の下端が変わるため、動かした後の `topInset` で 1 をもう一度行う
           3. `scrollTop` が動かす前と違えば、`pendingScrollTop` に覚える
         callees:
-          - 'MOD-472-56#functions[collectAnchors]'
-          - 'MOD-472-56#functions[topForLine]'
-          - 'MOD-472-56#functions[topInset]'
+          - MOD-472-56#functions[collectAnchors]
+          - MOD-472-56#functions[topForLine]
+          - MOD-472-56#functions[topInset]
         refs:
           - IF-472-17#constraints[往復の止め方]
           - IF-472-17#constraints[倍率と位置]
@@ -230,9 +230,9 @@ classes:
             mock: なし
             expected: 1 回目は `undefined`、2 回目はその位置の行
         callees:
-          - 'MOD-472-56#functions[collectAnchors]'
-          - 'MOD-472-56#functions[lineForTop]'
-          - 'MOD-472-56#functions[topInset]'
+          - MOD-472-56#functions[collectAnchors]
+          - MOD-472-56#functions[lineForTop]
+          - MOD-472-56#functions[topInset]
       - name: currentLine
         title: 先頭の行を返却する
         kind: メソッド
@@ -251,9 +251,9 @@ classes:
             mock: mdmark を `data-source-line` つきの見出しを描く代役にする
             expected: 1 回目は `undefined`、2 回目は 20
         callees:
-          - 'MOD-472-56#functions[collectAnchors]'
-          - 'MOD-472-56#functions[lineForTop]'
-          - 'MOD-472-56#functions[topInset]'
+          - MOD-472-56#functions[collectAnchors]
+          - MOD-472-56#functions[lineForTop]
+          - MOD-472-56#functions[topInset]
       - name: currentPosition
         title: 先頭の位置を返却する
         kind: メソッド
@@ -272,9 +272,9 @@ classes:
             mock: mdmark を `data-source-line` つきの見出しを描く代役にする
             expected: 1 回目は `undefined`、2 回目は 20.5 との差が 0.05 未満、`currentLine()` は 20
         callees:
-          - 'MOD-472-56#functions[collectAnchors]'
-          - 'MOD-472-56#functions[fractionalLineForTop]'
-          - 'MOD-472-56#functions[topInset]'
+          - MOD-472-56#functions[collectAnchors]
+          - MOD-472-56#functions[fractionalLineForTop]
+          - MOD-472-56#functions[topInset]
         refs:
           - IF-472-21#constraints[背面のパネル]
       - name: inspect
@@ -283,11 +283,15 @@ classes:
         summary: '`selector` に該当する要素ごとの `InspectedElement` を返却する（テストのときだけ呼ばれる）。`play` のときは、該当した `video`・`audio` を `muted` にして `play()` を呼び、`INSPECT_PLAY_MS` 待ってから調べる（`play()` が拒まれた要素もそのまま調べる）'
         is_async: true
         args:
-          - name: selector
+          - name: params
+            type: '{ selector: string; play?: boolean }'
+            required: true
+            description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+          - name: params.selector
             type: string
             required: true
             description: CSS セレクタ（`document` 全体に適用する）
-          - name: play
+          - name: params.play
             type: boolean
             required: false
             default: 'false'

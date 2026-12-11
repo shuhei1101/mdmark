@@ -24,6 +24,7 @@ notes:
     ├── colors.logic.ts          # 色の名前の COLOR_NAMES と isColorName
     ├── escape.logic.ts          # HTML の特別な文字をエスケープする escapeHtml
     ├── icon-node.logic.ts       # lucide のアイコンの形状 MdmarkIconNode を svg の中身にする iconNodeBody・svg の文字にする iconSvgOf・許可する要素と属性だけの svg.mdmark-icon にする iconNodeSvg
+    ├── narrow.logic.ts          # 外部から来た値と型が広い値を型の断定を使用せずに絞る defined・isRecord・oneOf・entryOf・errorCodeOf（MOD-938-1）
     ├── own.logic.ts             # mdmark が出した要素のマーカーを付ける markOwn と SLOT_MARKER
     ├── placement.logic.ts       # ツールチップを持ち主の上と下のどちらに配置するかを決める
     └── row-hash.logic.ts        # URL の `#` から行の ID を読み込む rowIdFromHash（表・セクション・タブが使用する）

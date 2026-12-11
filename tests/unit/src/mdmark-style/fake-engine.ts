@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 部品の木のノード（テストで組み立てた `h` の結果） */
 export type FakeNode = {
@@ -9,9 +10,11 @@ export type FakeNode = {
 
 /** `h` の代わりに、部品の名前と属性と子を持つオブジェクトを作る */
 export const fakeH = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: unknown[]
+  ...[type, props, ...children]: [
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: unknown[],
+  ]
 ): FakeNode => ({
   type: typeof type === "string" ? type : String(type),
   props: props ?? {},
@@ -24,7 +27,7 @@ export const fakeH = (
 
 /** テストの間だけ、mod の環境の `h` を置き換える */
 export const installH = (): void => {
-  (globalThis as { h?: unknown }).h = fakeH;
+  unchecked<{ h?: unknown }>(globalThis).h = fakeH;
 };
 
 /** `$.ui.resolve` が返却する部品（名前の文字列で代用する） */
@@ -37,15 +40,20 @@ export const FAKE_ELEMENTS = {
 };
 
 /** 部品の木をたどり、条件に合うノードを全て返却する */
-export const findNodes = (
-  node: unknown,
-  match: (node: FakeNode) => boolean,
-): FakeNode[] => {
+export const findNodes = ({
+  node,
+  match,
+}: {
+  node: unknown;
+  match: (node: FakeNode) => boolean;
+}): FakeNode[] => {
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return [];
   }
-  const current = node as FakeNode;
-  const below = current.children.flatMap((child) => findNodes(child, match));
+  const current = unchecked<FakeNode>(node);
+  const below = current.children.flatMap((child) =>
+    findNodes({ node: child, match }),
+  );
   return match(current) ? [current, ...below] : below;
 };
 
@@ -57,7 +65,7 @@ export const textOf = (node: unknown): string => {
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return "";
   }
-  const current = node as FakeNode;
+  const current = unchecked<FakeNode>(node);
   const own = ["label", "source", "text"]
     .map((key) => current.props[key])
     .filter((value): value is string => typeof value === "string")
@@ -78,9 +86,14 @@ export type FakeEngineOptions = {
 };
 
 /** mod の `$` の代わり。呼び出しを確かめるため、関数を `vi.fn` にする */
-export const createFakeEngine = (options: FakeEngineOptions = {}) => {
-  const env = options.env ?? { HOME: "/home/u" };
-  const files = options.files ?? {};
+export const createFakeEngine = ({
+  env: envOption,
+  files: filesOption,
+  root,
+  theme,
+}: FakeEngineOptions = {}) => {
+  const env = envOption ?? { HOME: "/home/u" };
+  const files = filesOption ?? {};
   return {
     env: { get: vi.fn(async (name: string) => env[name]) },
     fs: {
@@ -116,10 +129,10 @@ export const createFakeEngine = (options: FakeEngineOptions = {}) => {
         }));
       }),
     },
-    session: { root: vi.fn(async () => options.root ?? "/work/project") },
+    session: { root: vi.fn(async () => root ?? "/work/project") },
     settings: {
-      read: vi.fn(async (args?: { key?: string }) =>
-        args?.key === "theme" ? (options.theme ?? "dark") : {},
+      read: vi.fn(async ({ key }: { key?: string } = {}) =>
+        key === "theme" ? (theme ?? "dark") : {},
       ),
     },
     ui: {

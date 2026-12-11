@@ -56,7 +56,13 @@ const splitWords = (text: string): string[] => {
 };
 
 /** 1 つで列の幅を超える単語を、幅ごとに分ける */
-const breakWord = (word: string, width: number): string[] => {
+const breakWord = ({
+  word,
+  width,
+}: {
+  word: string;
+  width: number;
+}): string[] => {
   const pieces: string[] = [];
   let current = "";
   for (const { segment } of SEGMENTER.segment(word)) {
@@ -73,11 +79,13 @@ const breakWord = (word: string, width: number): string[] => {
 };
 
 /** セルの文字列を列の幅に収まる行に折り返す。1 つの単語が列の幅を超えるときだけ単語の途中で折り返す */
-export const wrapCell = (options: {
+export const wrapCell = ({
+  text,
+  width,
+}: {
   text: string;
   width: number;
 }): string[] => {
-  const { text, width } = options;
   const lines: string[] = [];
   let current = "";
   for (const word of splitWords(text)) {
@@ -94,7 +102,7 @@ export const wrapCell = (options: {
       current = word;
       continue;
     }
-    const pieces = breakWord(trimmed, width);
+    const pieces = breakWord({ word: trimmed, width });
     lines.push(...pieces.slice(0, -1));
     current = `${pieces.at(-1) ?? ""}${word.endsWith(" ") ? " " : ""}`;
   }
@@ -114,7 +122,13 @@ const longestWord = (cells: string[]): number =>
   );
 
 /** 下限より広い列のうち最も広い列を 1 縮める。縮めた列が無ければ偽 */
-const shrinkWidest = (widths: number[], floors: number[]): boolean => {
+const shrinkWidest = ({
+  widths,
+  floors,
+}: {
+  widths: number[];
+  floors: number[];
+}): boolean => {
   let widest = -1;
   for (const [index, width] of widths.entries()) {
     const wider = widest < 0 || width > (widths[widest] ?? 0);
@@ -130,14 +144,17 @@ const shrinkWidest = (widths: number[], floors: number[]): boolean => {
 };
 
 /** 列ごとの中身の幅から列の幅を決める。罫線を含めた幅が `columns` を超えるときは、広い列から縮めて収める */
-export const fitColumns = (options: {
+export const fitColumns = ({
+  cells,
+  columns,
+  wrap,
+}: {
   cells: string[][];
   columns?: number;
   wrap: boolean;
 }): number[] => {
-  const { cells, columns, wrap } = options;
   const count = Math.max(0, ...cells.map((row) => row.length));
-  const columnCells = Array.from({ length: count }, (_, column) =>
+  const columnCells = Array.from({ length: count }, (...[_, column]) =>
     cells.map((row) => row[column] ?? ""),
   );
   const widths = columnCells.map((column) =>
@@ -147,15 +164,17 @@ export const fitColumns = (options: {
     return widths;
   }
   // その列の最も長い単語の幅と MIN_COLUMN_WIDTH の小さい方（1 以上）よりは縮めない
-  const floors = columnCells.map((column, index) =>
+  const floors = columnCells.map((...[column, index]) =>
     Math.min(
       widths[index] ?? 0,
       Math.max(1, Math.min(longestWord(column), MIN_COLUMN_WIDTH)),
     ),
   );
   const total = () =>
-    widths.reduce((sum, width) => sum + width, 0) + count * COLUMN_PADDING + 1;
-  while (total() > columns && shrinkWidest(widths, floors)) {
+    widths.reduce((...[sum, width]) => sum + width, 0) +
+    count * COLUMN_PADDING +
+    1;
+  while (total() > columns && shrinkWidest({ widths, floors })) {
     // 最も広い列を 1 ずつ縮め、どの列も縮められなくなったら止める
   }
   return widths;

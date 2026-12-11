@@ -7,12 +7,16 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 注意書きのストーリーを開き、種類の class・タイトルの文字・タイトルと面と枠の線の色を確認する */
-async function expectKind(
-  id: string,
-  kind: string,
-  title: string,
-): Promise<void> {
-  const page = await holder.openStory(`parts-callout--${id}`);
+const expectKind = async ({
+  id,
+  kind,
+  title,
+}: {
+  id: string;
+  kind: string;
+  title: string;
+}): Promise<void> => {
+  const page = await holder.openStory({ id: `parts-callout--${id}` });
   const alert = page.locator(`.markdown-alert-${kind}`);
   await expect(alert.count()).resolves.toBe(1);
   const heading = alert.locator(".markdown-alert-title");
@@ -27,45 +31,51 @@ async function expectKind(
   });
   // タイトルは種類の色、面は種類の色を地の色に 7%、枠の線は 40% 混ぜた色
   const kindColor = `var(--mdmark-color-callout-${kind})`;
-  expect(colors.title).toBe(await resolveColor(page, kindColor));
+  expect(colors.title).toBe(
+    await resolveColor({ page, expression: kindColor }),
+  );
   expect(colors.border).toBe(
-    await resolveColor(
+    await resolveColor({
       page,
-      `color-mix(in oklab, ${kindColor} 40%, var(--mdmark-color-bg))`,
-    ),
+      expression: `color-mix(in oklab, ${kindColor} 40%, var(--mdmark-color-bg))`,
+    }),
   );
   expect(colors.background).toBe(
-    await resolveColor(
+    await resolveColor({
       page,
-      `color-mix(in oklab, ${kindColor} 7%, var(--mdmark-color-bg))`,
-    ),
+      expression: `color-mix(in oklab, ${kindColor} 7%, var(--mdmark-color-bg))`,
+    }),
   );
   expect(colors.border).not.toBe(colors.title);
   const icon = await heading.evaluate(
     (element) => getComputedStyle(element, "::before").maskImage,
   );
   expect(icon).toContain("data:image/svg+xml");
-}
+};
 
 // 補足の注意書きは、タイトル「補足」を種類の色で出す（Note）
-test("test_note", () => expectKind("note", "note", "補足"));
+test("test_note", () =>
+  expectKind({ id: "note", kind: "note", title: "補足" }));
 
 // ヒントの注意書きは、タイトル「ヒント」を種類の色で出す（Tip）
-test("test_tip", () => expectKind("tip", "tip", "ヒント"));
+test("test_tip", () => expectKind({ id: "tip", kind: "tip", title: "ヒント" }));
 
 // 重要の注意書きは、タイトル「重要」を種類の色で出す（Important）
-test("test_important", () => expectKind("important", "important", "重要"));
+test("test_important", () =>
+  expectKind({ id: "important", kind: "important", title: "重要" }));
 
 // 警告の注意書きは、タイトル「警告」を種類の色で出す（Warning）
-test("test_warning", () => expectKind("warning", "warning", "警告"));
+test("test_warning", () =>
+  expectKind({ id: "warning", kind: "warning", title: "警告" }));
 
 // 注意の注意書きは、タイトル「注意」を種類の色で出す（Caution）
-test("test_caution", () => expectKind("caution", "caution", "注意"));
+test("test_caution", () =>
+  expectKind({ id: "caution", kind: "caution", title: "注意" }));
 
 // 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--collapsed");
+  const page = await holder.openStory({ id: "parts-callout--collapsed" });
   // 検証
   const alert = page.locator("details.markdown-alert");
   await expect(
@@ -84,7 +94,9 @@ test("test_collapsed", async () => {
 // 閉じた注意書きを開くと、本文が出る（CollapsedOpened）
 test("test_collapsed_opened", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--collapsed-opened");
+  const page = await holder.openStory({
+    id: "parts-callout--collapsed-opened",
+  });
   // 検証
   const alert = page.locator("details.markdown-alert");
   await expect(
@@ -96,7 +108,7 @@ test("test_collapsed_opened", async () => {
 // 本文に複数の段落とコードブロックを持っても、枠の中に収まる（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--long");
+  const page = await holder.openStory({ id: "parts-callout--long" });
   // 検証
   const alert = page.locator(".markdown-alert");
   await expect(alert.locator("p").count()).resolves.toBeGreaterThanOrEqual(3);
@@ -113,7 +125,7 @@ test("test_long", async () => {
 // タイトルを持つ注意書きは、種類の名前の代わりにタイトルを出し、種類はスクリーンリーダーの文字とアイコンで示す（Titled）
 test("test_titled", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--titled");
+  const page = await holder.openStory({ id: "parts-callout--titled" });
   // 検証
   const heading = page.locator(".markdown-alert-tip .markdown-alert-title");
   // 種類の名前はスクリーンリーダーにだけ残し、見える文字はタイトル
@@ -137,7 +149,9 @@ test("test_titled", async () => {
 // タイトルを持つ閉じた注意書きは、閉じた状態でタイトルだけを出す（TitledCollapsed）
 test("test_titled_collapsed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--titled-collapsed");
+  const page = await holder.openStory({
+    id: "parts-callout--titled-collapsed",
+  });
   // 検証
   const alert = page.locator("details.markdown-alert-warning");
   await expect(
@@ -155,7 +169,7 @@ test("test_titled_collapsed", async () => {
 // `+` の折り畳みは開いた状態で描き、タイトルを押すと閉じる（OpenPlus）
 test("test_open_plus", async () => {
   // 準備
-  const page = await holder.openStory("parts-callout--open-plus");
+  const page = await holder.openStory({ id: "parts-callout--open-plus" });
   const alert = page.locator("details.markdown-alert-warning");
   // 検証: 開いた状態
   await expect(
@@ -173,7 +187,7 @@ test("test_open_plus", async () => {
 // 入れ子の注意書きは、外側の本文の中に同じ外観の枠で収まる（Nested）
 test("test_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--nested");
+  const page = await holder.openStory({ id: "parts-callout--nested" });
   // 検証
   const outer = page.locator(".mdmark > .markdown-alert-warning");
   const inner = outer.locator(":scope > .markdown-alert-note");

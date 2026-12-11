@@ -26,7 +26,7 @@ type AreaRect = {
 };
 
 /** スクロールする場所の画面の中の矩形を返却する */
-function areaRect({ target, page }: ScrollContainer): AreaRect {
+const areaRect = ({ target, page }: ScrollContainer): AreaRect => {
   const { clientWidth, clientHeight } = document.documentElement;
   if (page) {
     return {
@@ -45,23 +45,25 @@ function areaRect({ target, page }: ScrollContainer): AreaRect {
     bottom: Math.min(top + target.clientHeight, clientHeight),
     height: target.clientHeight,
   };
-}
+};
 
 /** HTML 文字列からボタンの要素を作る */
-function createButton(): HTMLButtonElement {
+const createButton = (): HTMLButtonElement => {
   const template = document.createElement("template");
   template.innerHTML = renderBackToTop({ hidden: true });
   return template.content.firstElementChild as HTMLButtonElement;
-}
+};
 
 /** 描く先の要素の子の末尾に先頭へ戻るボタンを配置し、スクロールの量で出し分け、スクロールする場所の右下でミニマップと余白の列を回避して配置し、押すと先頭へ戻す。返却する関数でボタンと受け取りを解除する */
-export function attachBackToTop(options: {
+export const attachBackToTop = ({
+  el,
+  content,
+}: {
   /** 描く先の要素 */
   el: HTMLElement;
   /** 押した後にフォーカスを移す本文の列 */
   content: HTMLElement;
-}): () => void {
-  const { el, content } = options;
+}): (() => void) => {
   const button = createButton();
   el.append(button);
   const container = findScrollContainer(el);
@@ -178,4 +180,4 @@ export function attachBackToTop(options: {
       content.removeAttribute("tabindex");
     }
   };
-}
+};

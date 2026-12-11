@@ -5,7 +5,17 @@ import { iconSvg } from "../shared/icons.part.ts";
 const CLOSE_LABEL = "再生を閉じる";
 
 /** 動画と音声の再生のダイアログの `dialog` の HTML を返却する */
-export const renderMediaModal = (options: {
+export const renderMediaModal = ({
+  id,
+  kind,
+  src,
+  label,
+  caption = "",
+  poster,
+  autoplay,
+  muted,
+  loop,
+}: {
   /** タイトルの `id` の頭 */
   id: string;
   /** 動画か音声か */
@@ -25,14 +35,13 @@ export const renderMediaModal = (options: {
   /** 開いたら再生を始める（既定 `true`） */
   autoplay?: boolean;
 }): string => {
-  const { id, kind, src, label, caption = "", poster } = options;
   const video = kind === "video";
   // 付けるかと属性の組（`autoplay` は省くと付ける）
   const switches: Array<[boolean, string]> = [
     [true, " controls"],
-    [options.autoplay !== false, " autoplay"],
-    [options.muted === true, " muted"],
-    [options.loop === true, " loop"],
+    [autoplay !== false, " autoplay"],
+    [muted === true, " muted"],
+    [loop === true, " loop"],
     [video, " playsinline"],
   ];
   const flags = [

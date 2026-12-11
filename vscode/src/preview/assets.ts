@@ -1,8 +1,11 @@
 import { isAbsolute, relative, resolve } from "node:path";
 
 /** 記載したパスからクエリとフラグメントを削除し、Markdown のフォルダ、`assetsRoot` があればその後に `assetsRoot` を基準にした、ワークスペースの配下の絶対パスを探す順に返却する */
-export function assetCandidates(
-  path: string,
+export const assetCandidates = ({
+  path,
+  options,
+}: {
+  path: string;
   options: {
     /** Markdown のフォルダの絶対パス */
     docDir: string;
@@ -10,8 +13,8 @@ export function assetCandidates(
     assetsRoot?: string | undefined;
     /** ワークスペースのフォルダの絶対パス */
     workspaceDirs: string[];
-  },
-): { files: string[]; suffix: string } {
+  };
+}): { files: string[]; suffix: string } => {
   const at = path.search(/[?#]/);
   const bare = at < 0 ? path : path.slice(0, at);
   const suffix = at < 0 ? "" : path.slice(at);
@@ -34,4 +37,4 @@ export function assetCandidates(
       }),
     );
   return { files, suffix };
-}
+};

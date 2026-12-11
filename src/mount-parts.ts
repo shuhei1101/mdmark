@@ -25,13 +25,19 @@ const mountedComments = new WeakMap<HTMLElement, MdmarkCommentsHandle>();
 const reportedFailures = new Set<string>();
 
 /** 読み込めなかった部品の名前・URL・元のエラーを `console.error` に出す */
-function reportLoadFailure(name: PartName, error: unknown): void {
+const reportLoadFailure = ({
+  name,
+  error,
+}: {
+  name: PartName;
+  error: unknown;
+}): void => {
   const url = error instanceof Error ? String(error.cause ?? "") : "";
   console.error("[mdmark] 部品のモジュールを読み込めません", name, url, error);
-}
+};
 
 /** 呼び出しの戻り値の片付けの関数を、2 回目以降は何もしない関数に包む */
-function once(detach: () => void): () => void {
+const once = (detach: () => void): (() => void) => {
   let done = false;
   return () => {
     if (!done) {
@@ -39,14 +45,14 @@ function once(detach: () => void): () => void {
       detach();
     }
   };
-}
+};
 
 /** 要素の中にビューを描く。引数を同期で検め、ビューの部品のモジュールを読み込んで描く */
-export function mountView(
-  el: HTMLElement,
-  opts: MdmarkViewOptions,
-): Promise<MdmarkViewHandle> {
-  checkViewOptions(el, opts);
+export const mountView = ({
+  el,
+  ...opts
+}: MdmarkViewOptions & { el: HTMLElement }): Promise<MdmarkViewHandle> => {
+  checkViewOptions({ el, ...opts });
   // 同じ要素へ 2 回目の呼び出しは、前を先に片付ける
   mountedViews.get(el)?.destroy();
   let stop: (() => void) | undefined;
@@ -64,11 +70,11 @@ export function mountView(
     },
   };
   mountedViews.set(el, handle);
-  return loadPartModule("view").then(
+  return loadPartModule({ name: "view" }).then(
     ({ module }) => {
       // 読み込みを待つ間に片付けたら、描かない
       if (!destroyed) {
-        stop = once(module.drawView(el, opts));
+        stop = once(module.drawView({ el, opts }));
       }
       return handle;
     },
@@ -83,18 +89,23 @@ export function mountView(
         source: "part",
       });
       el.replaceChildren(notice);
-      reportLoadFailure("view", error);
+      reportLoadFailure({ name: "view", error });
       throw error;
     },
   );
-}
+};
 
 /** 要素の中の選んだ箇所にコメントを付けられるようにする。引数を同期で検め、コメントの部品のモジュールを読み込んで付ける */
-export function mountComments(
-  el: HTMLElement,
-  opts: { store: MdmarkCommentStore; docId: string; matchIgnore?: string },
-): Promise<MdmarkCommentsHandle> {
-  checkCommentOptions(el, opts);
+export const mountComments = ({
+  el,
+  ...opts
+}: {
+  el: HTMLElement;
+  store: MdmarkCommentStore;
+  docId: string;
+  matchIgnore?: string;
+}): Promise<MdmarkCommentsHandle> => {
+  checkCommentOptions({ el, ...opts });
   mountedComments.get(el)?.destroy();
   let stop: (() => void) | undefined;
   let destroyed = false;
@@ -111,7 +122,7 @@ export function mountComments(
     },
   };
   mountedComments.set(el, handle);
-  return loadPartModule("comments").then(
+  return loadPartModule({ name: "comments" }).then(
     async ({ module }) => {
       if (destroyed) {
         return handle;
@@ -139,7 +150,7 @@ export function mountComments(
       throw error;
     },
   );
-}
+};
 
 /** `attachParts` に指定する、`mount` ごとに 1 つ作る記録 */
 export type PartsWarned = {
@@ -158,7 +169,7 @@ export type PartsHandle = {
 };
 
 /** map の部品を読み込めないとき、map の範囲ごとにコードブロック（`code` の機能がオフなら `pre`）の前へ通知ブロックを配置する（コードブロックは残す） */
-function placeMapNotices(root: HTMLElement): void {
+const placeMapNotices = (root: HTMLElement): void => {
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const code =
       range.querySelector<HTMLElement>("div.mdmark-code") ??
@@ -174,10 +185,21 @@ function placeMapNotices(root: HTMLElement): void {
       renderNotice({ name: "map", figure: true, source: "part" }),
     );
   }
-}
+};
 
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
-export function attachParts(options: {
+export const attachParts = ({
+  root,
+  features,
+  commentStore,
+  docId,
+  isCurrent,
+  warned,
+  config,
+  resolveIdLink,
+  icons,
+  mapStates,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 文書で決まった機能のオン・オフ */
@@ -198,8 +220,7 @@ export function attachParts(options: {
   icons?: Record<string, MdmarkIconNode> | undefined;
   /** map の図の状態の記録（`DocumentStates` の `mapStates`。省くと `attachMap` ごとに空の記録） */
   mapStates?: Map<string, Partial<MapState>> | undefined;
-}): PartsHandle {
-  const { root, features, commentStore, docId, isCurrent, warned } = options;
+}): PartsHandle => {
   const detachers: Array<() => void> = [];
   let detached = false;
   // 付けたコメントの操作と、それを得るまでの待ち（読み込めない・削除したときは `undefined` で解決する）
@@ -207,16 +228,22 @@ export function attachParts(options: {
   let commentsReady: Promise<CommentsController | undefined> | undefined;
   const active = (): boolean => !detached && isCurrent();
   /** 読み込めなかった部品を、ページの中で部品と URL ごとに 1 回だけ `console.error` に出す */
-  const report = (name: PartName, error: unknown): void => {
+  const report = ({
+    name,
+    error,
+  }: {
+    name: PartName;
+    error: unknown;
+  }): void => {
     const key = `${name}:${error instanceof Error ? String(error.cause ?? "") : ""}`;
     if (!reportedFailures.has(key)) {
       reportedFailures.add(key);
-      reportLoadFailure(name, error);
+      reportLoadFailure({ name, error });
     }
   };
 
   if (features.views === true && root.querySelector("div.mdmark-view")) {
-    loadPartModule("view")
+    loadPartModule({ name: "view" })
       .then(({ module }) => {
         if (!active()) {
           return;
@@ -227,22 +254,25 @@ export function attachParts(options: {
           detachers.push(module.attachView(view));
         }
       })
-      .catch((error: unknown) => report("view", error));
+      .catch((error: unknown) => report({ name: "view", error }));
   }
-  const { config } = options;
   if (
     features.map === true &&
     config !== undefined &&
     root.querySelector("div.mdmark-map")
   ) {
-    loadPartModule("map")
+    loadPartModule({ name: "map" })
       .then(({ module }) => {
         if (active())
           detachers.push(
-            module.attachMap(root, config, {
-              resolveIdLink: options.resolveIdLink,
-              icons: options.icons,
-              states: options.mapStates,
+            module.attachMap({
+              root,
+              config,
+              hooks: {
+                resolveIdLink,
+                icons,
+                states: mapStates,
+              },
             }),
           );
       })
@@ -250,7 +280,7 @@ export function attachParts(options: {
         if (active()) {
           placeMapNotices(root);
         }
-        report("map", error);
+        report({ name: "map", error });
       });
   }
   if (features.comments === true) {
@@ -262,7 +292,7 @@ export function attachParts(options: {
         );
       }
     } else {
-      commentsReady = loadPartModule("comments")
+      commentsReady = loadPartModule({ name: "comments" })
         .then(async ({ module }) => {
           if (!active()) {
             return undefined;
@@ -284,7 +314,7 @@ export function attachParts(options: {
           return controller;
         })
         .catch((error: unknown) => {
-          report("comments", error);
+          report({ name: "comments", error });
           return undefined;
         });
     }
@@ -314,4 +344,4 @@ export function attachParts(options: {
       }
     },
   };
-}
+};

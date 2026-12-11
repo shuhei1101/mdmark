@@ -124,7 +124,7 @@ test("test_attach_interactions_when_row_in_closed_section", async () => {
 test("test_attach_interactions_when_hints_off", async () => {
   // 準備
   const { attachInteractions } = await loadInteract();
-  const markdown = wrapHtml('<div data-hint="説明">本文</div>');
+  const markdown = wrapHtml({ html: '<div data-hint="説明">本文</div>' });
   const on = createRoot(markdown);
   const off = createRoot(markdown);
   detachers.push(
@@ -157,12 +157,12 @@ test("test_attach_interactions_when_hints_off", async () => {
 });
 
 /** 要素かその中に行を留める方法の属性があるか */
-function hasStickyMode(root: HTMLElement): boolean {
+const hasStickyMode = (root: HTMLElement): boolean => {
   return (
     root.hasAttribute("data-mdmark-sticky") ||
     root.querySelector("[data-mdmark-sticky]") !== null
   );
-}
+};
 
 // code がオフならコードブロックにコピーのボタンを付けず、table がオフでも行を留める（正常系）
 test("test_attach_interactions_when_code_off", async () => {
@@ -403,14 +403,14 @@ test("test_attach_interactions_when_code_wrap", async () => {
       ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
-    } as Parameters<typeof attachInteractions>[0]),
+    } satisfies Parameters<typeof attachInteractions>[0]),
     attachInteractions({
       root: off.root,
       features: { ...off.features, code: false, tree: false },
       ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
-    } as Parameters<typeof attachInteractions>[0]),
+    } satisfies Parameters<typeof attachInteractions>[0]),
   );
   // 検証: オンではどの帯にもボタンがあり押した状態
   const bars = on.root.querySelectorAll(".mdmark-code-bar");
@@ -577,7 +577,7 @@ test("test_attach_interactions_when_compare_has_code_fold", async () => {
     "button.mdmark-code-fold",
   );
   const hidden = () =>
-    lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
+    lines.flatMap((...[line, index]) => (line.hidden ? [index + 1] : []));
   const folded = hidden();
   toggles?.[0]?.click();
   // 検証: 畳んだ行を 1 回の押下で開く

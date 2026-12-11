@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 利用側が呼ぶ・利用側が指定する関数の引数の構造
+    decision: 1 つのオブジェクトで受ける構造に変え、破壊的変更にする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/938#discussion_r4885585688

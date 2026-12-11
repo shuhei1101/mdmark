@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
+import { unchecked } from "../unchecked.ts";
 import { EXTENSION_ID } from "./helpers.ts";
 
 /** コマンドの ID と表示名 */
@@ -56,11 +57,11 @@ type Contributes = {
 };
 
 /** 拡張機能が追加するもの */
-function contributes(): Contributes {
+const contributes = (): Contributes => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
-  return extension.packageJSON.contributes as Contributes;
-}
+  return unchecked<Contributes>(extension.packageJSON.contributes);
+};
 
 suite("コマンドと通知の入口", () => {
   // コマンドの表示名・カテゴリ・登録

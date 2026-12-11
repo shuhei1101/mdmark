@@ -22,15 +22,21 @@ const DOCUMENT = [
   "const a = 1;",
   "```",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   "<div>生の HTML</div>",
   "",
 ].join("\n");
 
 /** 指定した文字列を最初に含む行の行番号（1 から） */
-function lineOf(markdown: string, needle: string): number {
+const lineOf = ({
+  markdown,
+  needle,
+}: {
+  markdown: string;
+  needle: string;
+}): number => {
   return markdown.split("\n").findIndex((line) => line.includes(needle)) + 1;
-}
+};
 
 // 記法ごとにブロックに分ける（正常系）
 test("test_split_pure_blocks", async () => {
@@ -47,11 +53,11 @@ test("test_split_pure_blocks", async () => {
     "html",
   ]);
   expect(blocks.map((block) => block.line)).toEqual([
-    lineOf(DOCUMENT, "段落。"),
-    lineOf(DOCUMENT, "<!-- table"),
-    lineOf(DOCUMENT, "```ts"),
-    lineOf(DOCUMENT, "<!-- chart"),
-    lineOf(DOCUMENT, "<div>"),
+    lineOf({ markdown: DOCUMENT, needle: "段落。" }),
+    lineOf({ markdown: DOCUMENT, needle: "<!-- table" }),
+    lineOf({ markdown: DOCUMENT, needle: "```ts" }),
+    lineOf({ markdown: DOCUMENT, needle: "<!-- chart" }),
+    lineOf({ markdown: DOCUMENT, needle: "<div>" }),
   ]);
   expect(blocks[1]?.mark?.name).toBe("table");
   expect(blocks[3]?.mark?.name).toBe("chart");
@@ -73,20 +79,26 @@ test("test_split_pure_blocks_when_feature_off", async () => {
 });
 
 /** 1 つ目のブロックを変換した行 */
-async function convertFirst(markdown: string, features = {}) {
+const convertFirst = async ({
+  markdown,
+  features = {},
+}: {
+  markdown: string;
+  features?: Record<string, boolean>;
+}) => {
   const { splitPureBlocks, convertPureBlock } = await loadBlocks();
   const [block] = splitPureBlocks({ markdown, features });
   if (block === undefined) {
     throw new Error("ブロックが無い");
   }
   return convertPureBlock({ block, headings: [] });
-}
+};
 
 // 範囲のマーカーの行を除き中身を残す（正常系）
 test("test_convert_pure_block_marks_removed", async () => {
   // 実行
-  const lines = await convertFirst(
-    [
+  const lines = await convertFirst({
+    markdown: [
       '<!-- table: {"kind": "data"} -->',
       "",
       "| a |",
@@ -96,7 +108,7 @@ test("test_convert_pure_block_marks_removed", async () => {
       "<!-- /table -->",
       "",
     ].join("\n"),
-  );
+  });
   // 検証
   expect(lines.join("\n")).not.toContain("<!--");
   expect(lines).toContain("| a |");
@@ -123,7 +135,7 @@ const MAP = [
 // map は Mermaid のコードブロックだけを残す（正常系）
 test("test_convert_pure_block_map", async () => {
   // 実行
-  const lines = await convertFirst(MAP);
+  const lines = await convertFirst({ markdown: MAP });
   // 検証
   expect(lines.filter((line) => line !== "")).toEqual([
     "```mermaid",
@@ -136,8 +148,8 @@ test("test_convert_pure_block_map", async () => {
 // コードブロックの飾りを取り除く（正常系）
 test("test_convert_pure_block_code_decoration", async () => {
   // 実行
-  const lines = await convertFirst(
-    [
+  const lines = await convertFirst({
+    markdown: [
       '<!-- code: {"title": "main.ts"} -->',
       "",
       "```ts",
@@ -145,7 +157,7 @@ test("test_convert_pure_block_code_decoration", async () => {
       "```",
       "",
     ].join("\n"),
-  );
+  });
   // 検証
   const text = lines.join("\n");
   expect(text).toContain("**main.ts**");
@@ -158,7 +170,7 @@ test("test_convert_pure_block_code_decoration", async () => {
 // 生の HTML のブロックを取り除く（正常系）
 test("test_convert_pure_block_raw_html", async () => {
   // 実行
-  const lines = await convertFirst("<div>\n生の HTML\n</div>\n");
+  const lines = await convertFirst({ markdown: "<div>\n生の HTML\n</div>\n" });
   // 検証
   expect(lines).toEqual([]);
 });
@@ -166,8 +178,11 @@ test("test_convert_pure_block_raw_html", async () => {
 // 機能がオフのマーカーの行を除き中身をそのまま残す（正常系）
 test("test_convert_pure_block_when_off", async () => {
   // 実行
-  const toc = await convertFirst("<!-- toc -->\n", { toc: false });
-  const map = await convertFirst(MAP, { map: false });
+  const toc = await convertFirst({
+    markdown: "<!-- toc -->\n",
+    features: { toc: false },
+  });
+  const map = await convertFirst({ markdown: MAP, features: { map: false } });
   // 検証
   expect(toc.filter((line) => line !== "")).toEqual([]);
   expect(map).toContain("```mermaid");
@@ -178,9 +193,9 @@ test("test_convert_pure_block_when_off", async () => {
 // 見出しの行の `{#名前}` を取り除く（正常系）
 test("test_convert_pure_block_heading_name", async () => {
   // 実行
-  const lines = await convertFirst(
-    "## メモ {#memo-a}\n\n## 空 {#}\n\na {#b}\n",
-  );
+  const lines = await convertFirst({
+    markdown: "## メモ {#memo-a}\n\n## 空 {#}\n\na {#b}\n",
+  });
   // 検証
   expect(lines).toContain("## メモ");
   expect(lines).toContain("## 空 {#}");

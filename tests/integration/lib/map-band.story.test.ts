@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 左右の矢印のボタンの、スクリーンリーダー向けの名前・title・大きさ・位置 */
-function arrowButtons(page: Page) {
+const arrowButtons = (page: Page) => {
   return page.locator('.map-band [data-band="step"]').evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
@@ -22,10 +22,10 @@ function arrowButtons(page: Page) {
       };
     }),
   );
-}
+};
 
 /** 手順のバー（スライダー）の属性 */
-function sliderOf(page: Page) {
+const sliderOf = (page: Page) => {
   return page.locator('.map-band [role="slider"]').evaluate((bar) => ({
     label: bar.getAttribute("aria-label"),
     min: bar.getAttribute("aria-valuemin"),
@@ -34,19 +34,19 @@ function sliderOf(page: Page) {
     text: bar.getAttribute("aria-valuetext"),
     tabindex: bar.getAttribute("tabindex"),
   }));
-}
+};
 
 /** 区切りの class */
-function segmentClasses(page: Page) {
+const segmentClasses = (page: Page) => {
   return page
     .locator(".map-band-seg")
     .evaluateAll((segments) => segments.map((segment) => segment.className));
-}
+};
 
 // 始める前は帯の枠線と面が無く、4 つの区切りのバーと左右の矢印だけ。帯は名前を持つ region で、文は aria-live（Idle）
 test("test_idle", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--idle");
+  const page = await holder.openStory({ id: "parts-mapband--idle" });
   // 検証
   const band = page.locator(".map-band");
   await expect(band.getAttribute("role")).resolves.toBe("region");
@@ -90,9 +90,9 @@ test("test_idle", async () => {
 test("test_step", async () => {
   // 準備・実行
   const idle = await arrowButtons(
-    await holder.openStory("parts-mapband--idle"),
+    await holder.openStory({ id: "parts-mapband--idle" }),
   );
-  const page = await holder.openStory("parts-mapband--step");
+  const page = await holder.openStory({ id: "parts-mapband--step" });
   // 検証
   await expect(page.locator(".map-band-title").innerText()).resolves.toBe(
     "記法を読む",
@@ -122,7 +122,7 @@ test("test_step", async () => {
     text: "手順 2/4 手順 2",
   });
   const arrows = await arrowButtons(page);
-  arrows.forEach((arrow, index) => {
+  arrows.forEach((...[arrow, index]) => {
     expect(arrow.left).toBeCloseTo(idle[index]?.left ?? -1, 0);
     expect(arrow.top).toBeCloseTo(idle[index]?.top ?? -1, 0);
   });
@@ -132,7 +132,7 @@ test("test_step", async () => {
 // シーケンス図の再生は、タイトルがメッセージの文で、バーと矢印の名前がメッセージ（Playback）
 test("test_playback", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--playback");
+  const page = await holder.openStory({ id: "parts-mapband--playback" });
   // 検証
   await expect(page.locator(".map-band-title").innerText()).resolves.toBe(
     "mount を呼ぶ",
@@ -152,7 +152,7 @@ test("test_playback", async () => {
 // 状態遷移図の遷移の再生は、タイトルが「{遷移元} → {遷移先}：{ラベル}」で、バーと矢印の名前が遷移（StatePlayback）
 test("test_state_playback", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--state-playback");
+  const page = await holder.openStory({ id: "parts-mapband--state-playback" });
   // 検証
   await expect(page.locator(".map-band-title").innerText()).resolves.toBe(
     "判定 → 差し戻しの理由を確認する：差し戻し",
@@ -170,7 +170,9 @@ test("test_state_playback", async () => {
 // C4Dynamic の関係の再生は、タイトルが「{番号}: {元の要素} → {先の要素}：{ラベル}」で、バーと矢印の名前が関係（RelationPlayback）
 test("test_relation_playback", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--relation-playback");
+  const page = await holder.openStory({
+    id: "parts-mapband--relation-playback",
+  });
   // 検証
   await expect(page.locator(".map-band-title").innerText()).resolves.toBe(
     "2: 注文の画面 → 注文の API：注文を送る",
@@ -191,7 +193,7 @@ test("test_relation_playback", async () => {
 // Git グラフの commit の再生は、タイトルが「{ブランチ名} · {commit のキー}」で、バーと矢印の名前が commit（CommitPlayback）
 test("test_commit_playback", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--commit-playback");
+  const page = await holder.openStory({ id: "parts-mapband--commit-playback" });
   // 検証
   await expect(page.locator(".map-band-title").innerText()).resolves.toBe(
     "develop · c6",
@@ -207,9 +209,12 @@ test("test_commit_playback", async () => {
 // 手順 40 の幅 390px では、40 の区切りが折り返さずに 1 行に並び、左右の矢印が残る（Dense）
 test("test_dense", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--dense", {
-    width: 390,
-    height: 360,
+  const page = await holder.openStory({
+    id: "parts-mapband--dense",
+    viewport: {
+      width: 390,
+      height: 360,
+    },
   });
   // 検証
   const tops = await page
@@ -218,7 +223,7 @@ test("test_dense", async () => {
       items.map((item) => Math.round(item.getBoundingClientRect().top)),
     );
   expect(tops).toHaveLength(40);
-  expect(new Set(tops.filter((_, index) => index !== 19)).size).toBe(1);
+  expect(new Set(tops.filter((...[_, index]) => index !== 19)).size).toBe(1);
   await expect(arrowButtons(page)).resolves.toHaveLength(2);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -226,9 +231,12 @@ test("test_dense", async () => {
 // 幅 390px では、長いタイトルを折り返し、バーと矢印は 1 行のまま（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mapband--narrow", {
-    width: 390,
-    height: 360,
+  const page = await holder.openStory({
+    id: "parts-mapband--narrow",
+    viewport: {
+      width: 390,
+      height: 360,
+    },
   });
   // 検証
   const title = await page.locator(".map-band-title").boundingBox();

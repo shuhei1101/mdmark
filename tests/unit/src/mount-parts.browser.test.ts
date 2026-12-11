@@ -1,20 +1,19 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MountPartsModule from "../../../src/mount-parts.ts";
+import type * as PartModulesModule from "../../../src/part-modules.ts";
+import { unchecked } from "../../unchecked.ts";
 import { loadSource } from "../helpers/lazy.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMountParts = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../src/mount-parts.ts")>(
-      "../../../src/mount-parts.ts",
-    ),
+    import.meta.glob<typeof MountPartsModule>("../../../src/mount-parts.ts"),
   );
 
 /** 部品のモジュールを読み込む処理を読み込む */
 const loadPartModules = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../src/part-modules.ts")>(
-      "../../../src/part-modules.ts",
-    ),
+    import.meta.glob<typeof PartModulesModule>("../../../src/part-modules.ts"),
   );
 
 /** 代役の部品のモジュールが呼ばれたことを記録する場所 */
@@ -42,7 +41,7 @@ const VIEW_MODULE_CODE = `
 const rec = globalThis.__mdmarkPartTest;
 rec.imports.push("view");
 await rec.gate;
-export function drawView(el, opts) {
+export function drawView({ el, opts }) {
   rec.drawView.push({ el, opts });
   return () => { rec.drawViewDetached += 1; };
 }
@@ -71,7 +70,7 @@ const hosts: HTMLElement[] = [];
 const blobUrls: string[] = [];
 
 /** 記録を空にして、部品のモジュールの読み込み済みと URL の差し替えを空にする */
-async function resetParts(): Promise<Recorder> {
+const resetParts = async (): Promise<Recorder> => {
   const recorder: Recorder = {
     imports: [],
     drawView: [],
@@ -84,65 +83,65 @@ async function resetParts(): Promise<Recorder> {
     focus: [],
   };
   globalThis.__mdmarkPartTest = recorder;
-  const { partModules, partModuleLoaders } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, partModuleLoaders } = await loadPartModules();
+  clearPartModules();
   partModuleLoaders.clear();
   return recorder;
-}
+};
 
 /** コードを持つモジュールの URL を作る */
-function moduleUrl(code: string): string {
+const moduleUrl = (code: string): string => {
   const url = URL.createObjectURL(
     new Blob([code], { type: "text/javascript" }),
   );
   blobUrls.push(url);
   return url;
-}
+};
 
 /** 部品のモジュールを代役のモジュールに差し替える */
-async function useFakeModule(name: "view" | "comments"): Promise<string> {
+const useFakeModule = async (name: "view" | "comments"): Promise<string> => {
   const { setPartModuleLoader } = await loadPartModules();
   const url = moduleUrl(
     name === "view" ? VIEW_MODULE_CODE : COMMENTS_MODULE_CODE,
   );
-  setPartModuleLoader(name, () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
-}
+};
 
 /** 読み込みが必ず失敗する URL に差し替える */
-async function useBrokenModule(
+const useBrokenModule = async (
   name: "view" | "comments" | "map",
-): Promise<string> {
+): Promise<string> => {
   const { setPartModuleLoader } = await loadPartModules();
   const url = URL.createObjectURL(
     new Blob(["export {};"], { type: "text/javascript" }),
   );
   URL.revokeObjectURL(url);
-  setPartModuleLoader(name, () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
-}
+};
 
 /** HTML を入れた要素をページに配置する */
-function createHost(html = ""): HTMLElement {
+const createHost = (html = ""): HTMLElement => {
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);
   hosts.push(host);
   return host;
-}
+};
 
 /** 少し待つ（読み込みが起きないことを確認する前に、非同期の処理が動き終わるのを待つ） */
-function settle(): Promise<void> {
+const settle = (): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, 50));
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 /** ビューのマーカーの囲みを 2 つ持つ HTML */
 const TWO_VIEWS =
@@ -174,13 +173,13 @@ test("test_mount_view", async () => {
   await useFakeModule("view");
   const el = createHost();
   // 実行
-  const handle = await mountView(el, VIEW_OPTIONS);
+  const handle = await mountView({ el, ...VIEW_OPTIONS });
   handle.destroy();
   handle.destroy();
   // 検証
   expect(recorder.drawView).toHaveLength(1);
   expect(recorder.drawView[0]?.el).toBe(el);
-  expect(recorder.drawView[0]?.opts).toBe(VIEW_OPTIONS);
+  expect(recorder.drawView[0]?.opts).toEqual(VIEW_OPTIONS);
   expect(recorder.drawViewDetached).toBe(1);
 });
 
@@ -192,7 +191,7 @@ test("test_mount_view_when_invalid", async () => {
   await useFakeModule("view");
   const el = createHost("前の中身");
   // 実行・検証
-  expect(() => mountView(el, { ...VIEW_OPTIONS, group: "優先度" })).toThrow(
+  expect(() => mountView({ el, ...VIEW_OPTIONS, group: "優先度" })).toThrow(
     TypeError,
   );
   await settle();
@@ -209,7 +208,7 @@ test("test_mount_view_when_module_unavailable", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createHost();
   // 実行・検証
-  await expect(mountView(el, VIEW_OPTIONS)).rejects.toBeDefined();
+  await expect(mountView({ el, ...VIEW_OPTIONS })).rejects.toBeDefined();
   expect(
     el.querySelector(".mdmark .mdmark-notice .mdmark-notice-title")
       ?.textContent,
@@ -227,7 +226,7 @@ test("test_mount_comments", async () => {
   const el = createHost();
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行
-  const handle = await mountComments(el, { store, docId: "panel-setup" });
+  const handle = await mountComments({ el, store, docId: "panel-setup" });
   handle.destroy();
   handle.destroy();
   // 検証
@@ -249,7 +248,8 @@ test("test_mount_comments_when_match_ignore", async () => {
   const el = createHost();
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行
-  const handle = await mountComments(el, {
+  const handle = await mountComments({
+    el,
     store,
     docId: "panel-setup",
     matchIgnore: "「」",
@@ -270,11 +270,11 @@ test("test_mount_comments_when_invalid", async () => {
   const store = { load: vi.fn(async () => []) };
   // 実行・検証
   expect(() =>
-    mountComments(el, { store: store as never, docId: "panel-setup" }),
+    mountComments({ el, store: unchecked<never>(store), docId: "panel-setup" }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store: store as never, docId: "panel-setup" }),
-  ).toThrow("opts.store");
+    mountComments({ el, store: unchecked<never>(store), docId: "panel-setup" }),
+  ).toThrow("store");
 });
 
 // 読み込めないと el を書き換えずに reject する（異常系）
@@ -287,7 +287,7 @@ test("test_mount_comments_when_module_unavailable", async () => {
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行・検証
   await expect(
-    mountComments(el, { store, docId: "panel-setup" }),
+    mountComments({ el, store, docId: "panel-setup" }),
   ).rejects.toBeDefined();
   expect(el.innerHTML).toBe("前の中身");
   expect(store.load).not.toHaveBeenCalled();
@@ -461,12 +461,13 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
   const outside = createHost();
   const [viewHost, commentsHost] = [...root.querySelectorAll("div")];
   const store = { load: vi.fn(async () => []), save: vi.fn() };
-  await mountView(viewHost as HTMLElement, VIEW_OPTIONS);
-  await mountComments(commentsHost as HTMLElement, {
+  await mountView({ el: viewHost as HTMLElement, ...VIEW_OPTIONS });
+  await mountComments({
+    el: commentsHost as HTMLElement,
     store,
     docId: "panel-setup",
   });
-  await mountView(outside, VIEW_OPTIONS);
+  await mountView({ el: outside, ...VIEW_OPTIONS });
   const { detach } = attachParts({
     root,
     features: {},
@@ -484,9 +485,9 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
 const loadSections = () => import("../../../src/section/section.interact.ts");
 
 /** コメントの読み込みと保存の関数 */
-function createStore() {
+const createStore = () => {
   return { load: vi.fn(async () => []), save: vi.fn() };
-}
+};
 
 // reloadComments と focusComment を付けたコメントに任せる（正常系）
 test("test_attach_parts_when_comments_reloaded", async () => {
@@ -510,7 +511,8 @@ test("test_attach_parts_when_comments_reloaded", async () => {
   // 検証
   expect(recorder.attachComments).toHaveLength(1);
   expect(
-    (recorder.attachComments[0] as { reveal?: unknown } | undefined)?.reveal,
+    unchecked<{ reveal?: unknown } | undefined>(recorder.attachComments[0])
+      ?.reveal,
   ).toBe(openEnclosing);
   expect(recorder.reload).toBe(1);
   expect(recorder.focus).toEqual(["c1"]);

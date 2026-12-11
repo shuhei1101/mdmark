@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import playwright from "playwright";
 import * as vscode from "vscode";
+import { unchecked } from "../unchecked.ts";
 import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,
@@ -51,23 +52,29 @@ type OpenedPage = {
 let browser: playwright.Browser | undefined;
 
 /** Playwright の Chromium で書き出した HTML を `file:` で開く */
-async function openExported(
-  path: string,
-  setup?: (page: playwright.Page) => Promise<void>,
-): Promise<OpenedPage> {
+const openExported = async ({
+  path,
+  setup,
+}: {
+  path: string;
+  setup?: (page: playwright.Page) => Promise<void>;
+}): Promise<OpenedPage> => {
   browser ??= await playwright.chromium.launch();
   const page = await browser.newPage();
   await setup?.(page);
   await page.goto(pathToFileURL(path).href);
   return { page, close: () => page.close() };
-}
+};
 
 /** 見出し・表・注意書き・図と画像、本文の `</script>` を持つ見本の文書を `docs/guide.md` に書き込んで開く */
-async function openGuide(options: { extra?: string } = {}): Promise<void> {
-  await writeFixture("docs/images/figure.png", PIXEL_PNG);
-  await writeFixture(
-    "docs/guide.md",
-    [
+const openGuide = async ({ extra }: { extra?: string } = {}): Promise<void> => {
+  await writeFixture({
+    relative: "docs/images/figure.png",
+    content: PIXEL_PNG,
+  });
+  await writeFixture({
+    relative: "docs/guide.md",
+    content: [
       await guideMarkdown(),
       "![図](./images/figure.png)",
       "",
@@ -77,17 +84,17 @@ async function openGuide(options: { extra?: string } = {}): Promise<void> {
       "",
       "<!-- 原本だけの目印 6 -->",
       "",
-      options.extra ?? "",
+      extra ?? "",
     ].join("\n"),
-  );
+  });
   await openMarkdown("docs/guide.md");
-}
+};
 
 /** 脚注の番号が画面の途中に来るよう前に段落を並べ、`ts` のコードブロックを持つ文書 */
 const TOOLTIP_SYNTAX_MARKDOWN = [
   "# 色分けと脚注",
   "",
-  ...Array.from({ length: 6 }, (_, index) => `段落 ${index + 1}。\n`),
+  ...Array.from({ length: 6 }, (...[_, index]) => `段落 ${index + 1}。\n`),
   "本文に脚注を付ける[^1]。",
   "",
   "```ts",
@@ -102,22 +109,22 @@ const TOOLTIP_SYNTAX_MARKDOWN = [
 const UNUSED_LANGUAGE_SIGN = "unused-language-sign-484";
 
 /** `@highlightjs/cdn-assets` の `es/` フォルダをワークスペースの `hljs/` に写す */
-async function copyHighlight(): Promise<void> {
+const copyHighlight = async (): Promise<void> => {
   await cp(
     join(REPO_ROOT, "node_modules", "@highlightjs", "cdn-assets", "es"),
     join(workspaceDir(), "hljs"),
     { recursive: true },
   );
   trackFile("hljs");
-}
+};
 
 /** 書き出した HTML の `file:` の URL */
-function exportedUrl(relative: string): string {
+const exportedUrl = (relative: string): string => {
   return pathToFileURL(join(workspaceDir(), relative)).href;
-}
+};
 
 /** 書き出せない通知の文: 書き出す先のパスと、OS が返却した理由を含む */
-function assertExportFailedNotice(message: string | undefined): void {
+const assertExportFailedNotice = (message: string | undefined): void => {
   const path = join(workspaceDir(), "locked", "out", "guide.html");
   assert.ok(message, "書き出せない通知が出ていない");
   assert.ok(message.startsWith(`HTML を書き出せませんでした: ${path}（`));
@@ -127,18 +134,20 @@ function assertExportFailedNotice(message: string | undefined): void {
       "）。設定 mdmark.export.outputDir を書き込めるフォルダに修正してください。",
     ),
   );
-}
+};
 
 /** 書き込みを許さないフォルダを作る */
-async function createReadOnlyDir(relative: string): Promise<void> {
+const createReadOnlyDir = async (relative: string): Promise<void> => {
   const path = join(workspaceDir(), relative);
   await mkdir(path, { recursive: true });
   await chmod(path, 0o555);
   trackFile(relative);
-}
+};
 
 /** 書き出した HTML に埋めた本文と設定の JSON */
-function exportedData(html: string): {
+const exportedData = (
+  html: string,
+): {
   config: {
     libraries?: Record<string, string>;
     "html-scripts"?: { url?: string };
@@ -148,46 +157,50 @@ function exportedData(html: string): {
     code?: { wrap?: boolean };
     media?: { width?: string; "max-height"?: string };
   };
-} {
+} => {
   const found = html.match(
     /<script type="application\/json" id="mdmark-data">([\s\S]*?)<\/script>/,
   );
   assert.ok(found?.[1], "埋めた JSON が無い");
   return JSON.parse(found[1]);
-}
+};
 
 /** 書き出した HTML の `data:` の URL をすべて復号してつなげる */
-function decodedDataUrls(html: string): string {
+const decodedDataUrls = (html: string): string => {
   return [...html.matchAll(/data:text\/javascript;charset=utf-8,([^"\\]+)/g)]
     .map((match) => decodeURIComponent(match[1] ?? ""))
     .join("\n");
-}
+};
 
 /** マーカーの無いライブラリの目印の文字列 */
 const UNUSED_LIBRARY_SIGN = "unused-library-sign-369";
 
 /** 相対パスの `libraries` と `html-scripts.url` を記載した設定と、手元のライブラリを配置する */
-async function writeLocalLibraries(): Promise<void> {
-  await writeFixture(
-    "libs/test-lib.js",
-    'import { label } from "./label.js";\nexport function draw(slot) { slot.textContent = label; }\n',
-  );
-  await writeFixture("libs/label.js", 'export const label = "drawn-local";\n');
-  await writeFixture(
-    "libs/unused.js",
-    `export function draw(slot) { slot.textContent = "${UNUSED_LIBRARY_SIGN}"; }\n`,
-  );
+const writeLocalLibraries = async (): Promise<void> => {
+  await writeFixture({
+    relative: "libs/test-lib.js",
+    content:
+      'import { label } from "./label.js";\nexport function draw({ slot }) { slot.textContent = label; }\n',
+  });
+  await writeFixture({
+    relative: "libs/label.js",
+    content: 'export const label = "drawn-local";\n',
+  });
+  await writeFixture({
+    relative: "libs/unused.js",
+    content: `export function draw({ slot }) { slot.textContent = "${UNUSED_LIBRARY_SIGN}"; }\n`,
+  });
   const babel = await readFile(
     join(REPO_ROOT, "node_modules", "@babel", "standalone", "babel.min.js"),
     "utf8",
   );
-  await writeFixture(
-    "libs/babel.mjs",
-    `const module = { exports: {} };\nconst exports = module.exports;\n${babel}\nexport default module.exports;\n`,
-  );
-  await writeFixture(
-    "mdmark.config.yaml",
-    [
+  await writeFixture({
+    relative: "libs/babel.mjs",
+    content: `const module = { exports: {} };\nconst exports = module.exports;\n${babel}\nexport default module.exports;\n`,
+  });
+  await writeFixture({
+    relative: "mdmark.config.yaml",
+    content: [
       "libraries:",
       "  test-lib: ./libs/test-lib.js",
       "  unused-lib: ./libs/unused.js",
@@ -197,8 +210,8 @@ async function writeLocalLibraries(): Promise<void> {
       "  url: ./libs/babel.mjs",
       "",
     ].join("\n"),
-  );
-}
+  });
+};
 
 /** `test-lib` のマーカーと、`.box` に記載する `ts` の範囲 */
 const LOCAL_LIBRARIES_EXTRA = [
@@ -247,8 +260,11 @@ suite("HTML に書き出す", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
-    await waitFor(() => opened.length === 1, {
-      message: "ブラウザで開くが呼ばれない",
+    await waitFor({
+      condition: () => opened.length === 1,
+      options: {
+        message: "ブラウザで開くが呼ばれない",
+      },
     });
     assert.deepStrictEqual(opened, [exportedUrl("docs/guide.html")]);
     assert.strictEqual(messages.info.length, 1);
@@ -270,17 +286,17 @@ suite("HTML に書き出す", () => {
     );
     assert.ok(!source.includes("原本だけの目印 6"));
     assert.ok(!source.includes("<!-- map"));
-    const data = JSON.parse(
+    const data: Record<string, unknown> = JSON.parse(
       source.match(
         /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
       )?.[1] ?? "{}",
-    ) as Record<string, unknown>;
+    );
     assert.ok(!("markdown" in data));
     assert.ok("rendered" in data);
     assert.ok("pureMarkdown" in data);
-    const exported = await openExported(
-      join(workspaceDir(), "docs", "guide.html"),
-    );
+    const exported = await openExported({
+      path: join(workspaceDir(), "docs", "guide.html"),
+    });
     try {
       await exported.page.waitForSelector(
         'figure.mdmark-diagram[data-diagram="map"]',
@@ -307,7 +323,7 @@ suite("HTML に書き出す", () => {
   test("test_normal_when_output_dir", async () => {
     // 準備
     await openGuide();
-    await setSetting("export.outputDir", "out");
+    await setSetting({ key: "export.outputDir", value: "out" });
     trackFile("out");
     const editor = vscode.window.activeTextEditor;
     assert.ok(editor);
@@ -318,9 +334,12 @@ suite("HTML に書き出す", () => {
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "out", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     assert.ok(!existsSync(join(workspaceDir(), "docs", "guide.html")));
-    const exported = await openExported(path);
+    const exported = await openExported({ path });
     try {
       await exported.page.waitForSelector("h1");
       assert.strictEqual(
@@ -343,7 +362,7 @@ suite("HTML に書き出す", () => {
     // 準備
     await openGuide();
     await createReadOnlyDir("locked");
-    await setSetting("export.outputDir", "locked/out");
+    await setSetting({ key: "export.outputDir", value: "locked/out" });
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
@@ -369,28 +388,32 @@ suite("HTML に書き出す", () => {
       { recursive: true },
     );
     trackFile("libs/mermaid");
-    await writeFixture(
-      "mdmark.config.yaml",
-      "mermaid:\n  url: ./libs/mermaid/mermaid.esm.min.mjs\n",
-    );
-    await writeFixture(
-      "docs/flow.md",
-      '<!-- features: {"map": false} -->\n\n# 図\n\n```mermaid\nflowchart LR\n  A[受付] --> B[回答]\n```\n',
-    );
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "mermaid:\n  url: ./libs/mermaid/mermaid.esm.min.mjs\n",
+    });
+    await writeFixture({
+      relative: "docs/flow.md",
+      content:
+        '<!-- features: {"map": false} -->\n\n# 図\n\n```mermaid\nflowchart LR\n  A[受付] --> B[回答]\n```\n',
+    });
     await openMarkdown("docs/flow.md");
     trackFile("docs/flow.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "docs", "flow.html");
-    await waitFor(() => existsSync(path), {
-      message: "書き出されない",
-      timeout: 120_000,
+    await waitFor({
+      condition: () => existsSync(path),
+      options: {
+        message: "書き出されない",
+        timeout: 120_000,
+      },
     });
     const html = await readFixture("docs/flow.html");
     const { config } = exportedData(html);
     assert.ok(config.mermaid?.url?.startsWith("data:text/javascript"));
-    const exported = await openExported(path);
+    const exported = await openExported({ path });
     try {
       await exported.page.waitForSelector(
         'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-mermaid > svg',
@@ -416,20 +439,26 @@ suite("HTML に書き出す", () => {
       unused,
       `${await readFile(unused, "utf8")}\n// ${UNUSED_LANGUAGE_SIGN}\n`,
     );
-    await writeFixture(
-      "mdmark.config.yaml",
-      "tooltips:\n  placement: bottom\nsyntax:\n  url: ./hljs/\n",
-    );
-    await writeFixture("docs/syntax.md", TOOLTIP_SYNTAX_MARKDOWN);
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "tooltips:\n  placement: bottom\nsyntax:\n  url: ./hljs/\n",
+    });
+    await writeFixture({
+      relative: "docs/syntax.md",
+      content: TOOLTIP_SYNTAX_MARKDOWN,
+    });
     await openMarkdown("docs/syntax.md");
     trackFile("docs/syntax.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証: 埋めた設定と import map
     const path = join(workspaceDir(), "docs", "syntax.html");
-    await waitFor(() => existsSync(path), {
-      message: "書き出されない",
-      timeout: 60_000,
+    await waitFor({
+      condition: () => existsSync(path),
+      options: {
+        message: "書き出されない",
+        timeout: 60_000,
+      },
     });
     const html = await readFixture("docs/syntax.html");
     const { config } = exportedData(html);
@@ -440,9 +469,9 @@ suite("HTML に書き出す", () => {
       html,
     )?.[1];
     assert.ok(importMap, "import map が無い");
-    const { imports } = JSON.parse(importMap) as {
+    const { imports } = unchecked<{
       imports: Record<string, string>;
-    };
+    }>(JSON.parse(importMap));
     assert.deepStrictEqual(Object.keys(imports).sort(), [
       `${folder}core.min.js`,
       `${folder}languages/typescript.min.js`,
@@ -453,12 +482,15 @@ suite("HTML に書き出す", () => {
     assert.ok(!decodedDataUrls(html).includes(UNUSED_LANGUAGE_SIGN));
     // 検証: file:// で開いて色分けし、ツールチップを参照の下に出す
     const fileRequests: string[] = [];
-    const exported = await openExported(path, async (page) => {
-      page.on("request", (request) => {
-        if (request.url().startsWith("file:")) {
-          fileRequests.push(request.url());
-        }
-      });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        page.on("request", (request) => {
+          if (request.url().startsWith("file:")) {
+            fileRequests.push(request.url());
+          }
+        });
+      },
     });
     try {
       await exported.page.waitForSelector('pre code [class^="hljs-"]');
@@ -492,17 +524,20 @@ suite("HTML に書き出す", () => {
   test("test_normal_when_relative_libraries", async () => {
     // 準備
     await writeLocalLibraries();
-    await writeFixture(
-      "docs/guide.md",
-      `# 手元のライブラリ\n\n${LOCAL_LIBRARIES_EXTRA}`,
-    );
+    await writeFixture({
+      relative: "docs/guide.md",
+      content: `# 手元のライブラリ\n\n${LOCAL_LIBRARIES_EXTRA}`,
+    });
     await openMarkdown("docs/guide.md");
     trackFile("docs/guide.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "docs", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     const html = await readFixture("docs/guide.html");
     const { config } = exportedData(html);
     assert.ok(
@@ -512,12 +547,15 @@ suite("HTML に書き出す", () => {
     assert.ok(!Object.hasOwn(config.libraries ?? {}, "unused-lib"));
     assert.ok(!decodedDataUrls(html).includes(UNUSED_LIBRARY_SIGN));
     const fileRequests: string[] = [];
-    const exported = await openExported(path, async (page) => {
-      page.on("request", (request) => {
-        if (request.url().startsWith("file:")) {
-          fileRequests.push(request.url());
-        }
-      });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        page.on("request", (request) => {
+          if (request.url().startsWith("file:")) {
+            fileRequests.push(request.url());
+          }
+        });
+      },
     });
     try {
       await exported.page.waitForFunction(
@@ -542,18 +580,27 @@ suite("HTML に書き出す", () => {
   // mdmark.preview.theme によらず、設定ファイルの colorScheme を埋めた HTML を書き出す
   test("test_normal_when_config_color_scheme", async () => {
     // 準備
-    await writeFixture("mdmark.config.yaml", "colorScheme: dark\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "colorScheme: dark\n",
+    });
     await openGuide();
-    await setSetting("preview.theme", "light");
+    await setSetting({ key: "preview.theme", value: "light" });
     trackFile("docs/guide.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "docs", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     assert.match(await readFixture("docs/guide.html"), /"colorScheme":"dark"/);
-    const exported = await openExported(path, async (page) => {
-      await page.emulateMedia({ colorScheme: "light" });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await page.emulateMedia({ colorScheme: "light" });
+      },
     });
     try {
       await exported.page.waitForSelector(".mdmark h1");
@@ -577,19 +624,25 @@ suite("HTML に書き出す", () => {
   // 設定ファイルの labels を埋めた HTML を書き出し、開いた HTML で操作できる部品のボタンを設定の文言で描く
   test("test_normal_when_param_copy_label", async () => {
     // 準備
-    await writeFixture("mdmark.config.yaml", "labels:\n  paramCopy: コピー\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "labels:\n  paramCopy: コピー\n",
+    });
     await openGuide({ extra: await paramMarkdown() });
     trackFile("docs/guide.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "docs", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     assert.match(
       await readFixture("docs/guide.html"),
       /"labels":\{"paramCopy":"コピー"\}/,
     );
-    const exported = await openExported(path);
+    const exported = await openExported({ path });
     try {
       const button = exported.page.locator("button.mdmark-param-copy");
       await button.waitFor();
@@ -602,24 +655,33 @@ suite("HTML に書き出す", () => {
   test("test_normal_when_code_wrap_and_media", async () => {
     // 準備
     const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
-    await writeFixture(
-      "docs/clip.mp4",
-      await readFile(join(samples, "demo.mp4")),
-    );
-    await writeFixture("docs/guide.md", CODE_WRAP_MEDIA_MARKDOWN);
-    await writeFixture("mdmark.config.yaml", CODE_WRAP_MEDIA_CONFIG);
+    await writeFixture({
+      relative: "docs/clip.mp4",
+      content: await readFile(join(samples, "demo.mp4")),
+    });
+    await writeFixture({
+      relative: "docs/guide.md",
+      content: CODE_WRAP_MEDIA_MARKDOWN,
+    });
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: CODE_WRAP_MEDIA_CONFIG,
+    });
     await openMarkdown("docs/guide.md");
     trackFile("docs/guide.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証: 埋めた設定
     const path = join(workspaceDir(), "docs", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     const { config } = exportedData(await readFixture("docs/guide.html"));
     assert.deepStrictEqual(config.code, { wrap: true });
     assert.deepStrictEqual(config.media, { width: "50%", "max-height": "40%" });
     // 検証: file:// で開いて、コードブロックを折り返し、動画を設定の幅と高さの上限で描く
-    const exported = await openExported(path);
+    const exported = await openExported({ path });
     try {
       await exported.page.waitForSelector("pre.mdmark-code-wrap");
       await exported.page.waitForSelector("video");
@@ -690,9 +752,9 @@ suite("ブラウザで開く", () => {
     // 検証
     assert.deepStrictEqual(opened, [exportedUrl("docs/guide.html")]);
     assert.deepStrictEqual(messages.info, []);
-    const exported = await openExported(
-      join(workspaceDir(), "docs", "guide.html"),
-    );
+    const exported = await openExported({
+      path: join(workspaceDir(), "docs", "guide.html"),
+    });
     try {
       await exported.page.waitForSelector("h1");
       assert.strictEqual(
@@ -709,7 +771,7 @@ suite("ブラウザで開く", () => {
     // 準備
     await openGuide();
     await createReadOnlyDir("locked");
-    await setSetting("export.outputDir", "locked/out");
+    await setSetting({ key: "export.outputDir", value: "locked/out" });
     // 実行
     await vscode.commands.executeCommand("mdmark.openInBrowser");
     // 検証
@@ -721,21 +783,30 @@ suite("ブラウザで開く", () => {
   // 設定ファイルの colorTheme を mdmark.colorTheme で上書きしたテーマで、書き出した HTML を描く
   test("test_normal_when_color_theme_selected", async () => {
     // 準備
-    await writeFixture("mdmark.config.yaml", "colorTheme: theme-paper\n");
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "colorTheme: theme-paper\n",
+    });
     await openGuide();
-    await setSetting("colorTheme", "theme-slate");
+    await setSetting({ key: "colorTheme", value: "theme-slate" });
     trackFile("docs/guide.html");
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
     const path = join(workspaceDir(), "docs", "guide.html");
-    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    await waitFor({
+      condition: () => existsSync(path),
+      options: { message: "書き出されない" },
+    });
     assert.match(
       await readFixture("docs/guide.html"),
       /"config":\{"colorTheme":"theme-slate"\}/,
     );
-    const exported = await openExported(path, async (page) => {
-      await page.emulateMedia({ colorScheme: "light" });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await page.emulateMedia({ colorScheme: "light" });
+      },
     });
     try {
       await exported.page.waitForSelector(".mdmark h1");
@@ -751,14 +822,14 @@ suite("ブラウザで開く", () => {
 });
 
 /** `window.print` を呼ばれた時刻と、その時の `details` の開閉を記録する */
-async function recordPrint(page: playwright.Page): Promise<void> {
+const recordPrint = async (page: playwright.Page): Promise<void> => {
   await page.addInitScript(() => {
-    const target = window as unknown as { __prints: unknown[] };
-    target.__prints = [];
+    const records: unknown[] = [];
+    Reflect.set(window, "__prints", records);
     // ブラウザの印刷は、ダイアログの前後に beforeprint・afterprint を送信する
     window.print = () => {
       window.dispatchEvent(new Event("beforeprint"));
-      target.__prints.push({
+      records.push({
         drawn: document.querySelectorAll(".mdmark-embed[data-mdmark-drawn]")
           .length,
         details: [...document.querySelectorAll("details")].map(
@@ -768,21 +839,17 @@ async function recordPrint(page: playwright.Page): Promise<void> {
       window.dispatchEvent(new Event("afterprint"));
     };
   });
-}
+};
 
 /** 記録した `window.print` の呼び出し */
-async function prints(
+const prints = async (
   page: playwright.Page,
-): Promise<Array<{ drawn: number; details: boolean[] }>> {
+): Promise<Array<{ drawn: number; details: boolean[] }>> => {
   return page.evaluate(
-    () =>
-      (
-        window as unknown as {
-          __prints: Array<{ drawn: number; details: boolean[] }>;
-        }
-      ).__prints,
+    (): Array<{ drawn: number; details: boolean[] }> =>
+      Reflect.get(window, "__prints"),
   );
-}
+};
 
 suite("PDF に印刷", () => {
   let library: LibraryServer | undefined;
@@ -804,18 +871,18 @@ suite("PDF に印刷", () => {
   });
 
   /** 外部ライブラリのマーカーと閉じた `details` を持つ見本を開く */
-  async function openPrintGuide(delayMs: number | "hang"): Promise<void> {
+  const openPrintGuide = async (delayMs: number | "hang"): Promise<void> => {
     library = await startLibraryServer({ delayMs });
-    await writeFixture(
-      "mdmark.config.yaml",
-      `libraries:\n  my-lib: ${library.url}\n`,
-    );
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: `libraries:\n  my-lib: ${library.url}\n`,
+    });
     await openGuide({
       extra:
         "<details><summary>概要</summary>本文</details>\n\n<!-- my-lib -->\n",
     });
     trackFile("docs/guide.html");
-  }
+  };
 
   // 描き終えた後に印刷のダイアログを出す HTML を書き出して開く
   test("test_normal", async () => {
@@ -826,11 +893,10 @@ suite("PDF に印刷", () => {
     // 検証
     assert.deepStrictEqual(opened, [exportedUrl("docs/guide.html")]);
     const path = join(workspaceDir(), "docs", "guide.html");
-    const exported = await openExported(path, recordPrint);
+    const exported = await openExported({ path, setup: recordPrint });
     try {
       await exported.page.waitForFunction(
-        () =>
-          (window as unknown as { __prints: unknown[] }).__prints.length > 0,
+        () => Number(Reflect.get(window, "__prints")?.length) > 0,
       );
       await sleep(500);
       const calls = await prints(exported.page);
@@ -842,7 +908,7 @@ suite("PDF に印刷", () => {
     }
     // 続けて「ブラウザで開く」を呼ぶと、印刷を待つ処理が消える
     await vscode.commands.executeCommand("mdmark.openInBrowser");
-    const again = await openExported(path, recordPrint);
+    const again = await openExported({ path, setup: recordPrint });
     try {
       await again.page.waitForSelector(".mdmark-embed[data-mdmark-drawn]");
       await sleep(1000);
@@ -859,14 +925,20 @@ suite("PDF に印刷", () => {
     await openPrintGuide("hang");
     await vscode.commands.executeCommand("mdmark.printToPdf");
     const path = join(workspaceDir(), "docs", "guide.html");
-    const exported = await openExported(path, async (page) => {
-      await recordPrint(page);
-      await page.clock.install();
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await recordPrint(page);
+        await page.clock.install();
+      },
     });
     try {
       await exported.page.waitForSelector(".mdmark-embed");
-      await waitFor(() => library?.requests() === 1, {
-        message: "外部ライブラリを要求しない",
+      await waitFor({
+        condition: () => library?.requests() === 1,
+        options: {
+          message: "外部ライブラリを要求しない",
+        },
       });
       // 実行: 待ちの上限の前では呼ばれない
       await exported.page.clock.runFor(9000);
@@ -874,8 +946,11 @@ suite("PDF に印刷", () => {
       assert.deepStrictEqual(await prints(exported.page), []);
       // 上限を超えたところで 1 回呼ばれる
       await exported.page.clock.runFor(1500);
-      await waitFor(async () => (await prints(exported.page)).length === 1, {
-        message: "上限を超えても印刷しない",
+      await waitFor({
+        condition: async () => (await prints(exported.page)).length === 1,
+        options: {
+          message: "上限を超えても印刷しない",
+        },
       });
       await sleep(300);
       assert.strictEqual((await prints(exported.page)).length, 1);
@@ -887,7 +962,7 @@ suite("PDF に印刷", () => {
   // mdmark.colorTheme で選んだテーマで書き出し、ブラウザがダークでも印刷の間はそのテーマの明るい配色にする
   test("test_normal_when_color_theme_selected", async () => {
     // 準備
-    await setSetting("colorTheme", "theme-slate");
+    await setSetting({ key: "colorTheme", value: "theme-slate" });
     // リンク 1 つだけの段落はカードにするため、文の中にリンクを配置する
     await openGuide({
       extra: "詳しくは [リンク](https://example.com/) を確認する。\n",
@@ -897,16 +972,18 @@ suite("PDF に印刷", () => {
     await vscode.commands.executeCommand("mdmark.printToPdf");
     // 検証
     const path = join(workspaceDir(), "docs", "guide.html");
-    const exported = await openExported(path, async (page) => {
-      await page.emulateMedia({ colorScheme: "dark" });
-      // 印刷のダイアログの代わりに、呼ばれたことだけを記録する
-      await page.addInitScript(() => {
-        const target = window as unknown as { __printed: boolean };
-        target.__printed = false;
-        window.print = () => {
-          target.__printed = true;
-        };
-      });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await page.emulateMedia({ colorScheme: "dark" });
+        // 印刷のダイアログの代わりに、呼ばれたことだけを記録する
+        await page.addInitScript(() => {
+          Reflect.set(window, "__printed", false);
+          window.print = () => {
+            Reflect.set(window, "__printed", true);
+          };
+        });
+      },
     });
     /** リンクの色の計算値 */
     const readLinkColor = () =>
@@ -918,7 +995,7 @@ suite("PDF に印刷", () => {
       });
     try {
       await exported.page.waitForFunction(
-        () => (window as unknown as { __printed: boolean }).__printed,
+        () => Reflect.get(window, "__printed") === true,
       );
       // ダークの画面では theme-slate の暗い配色（印刷にする前に確認する）
       assert.strictEqual(await readLinkColor(), "rgb(125, 211, 252)");
@@ -935,7 +1012,7 @@ suite("PDF に印刷", () => {
     // 準備
     await openGuide();
     await createReadOnlyDir("locked");
-    await setSetting("export.outputDir", "locked/out");
+    await setSetting({ key: "export.outputDir", value: "locked/out" });
     // 実行
     await vscode.commands.executeCommand("mdmark.printToPdf");
     // 検証

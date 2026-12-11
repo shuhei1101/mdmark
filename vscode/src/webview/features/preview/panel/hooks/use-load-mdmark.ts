@@ -5,7 +5,13 @@ import { classifyLoadFailure, type Mdmark } from "../load-mdmark.ts";
 export const LOADING_DELAY_MS = 1000;
 
 /** `distJs` があれば配布物を読み込み、読み込めたら `onLoaded`、読み込めなければ理由を見分けて `onFailed`、`LOADING_DELAY_MS` 経ったら `onSlow` を呼ぶ */
-export const useLoadMdmark = (options: {
+export const useLoadMdmark = ({
+  distJs,
+  load: loadOption,
+  onLoaded: onLoadedOption,
+  onFailed: onFailedOption,
+  onSlow: onSlowOption,
+}: {
   /** 読み込む配布物の URL。無ければ読み込まない */
   distJs: string | undefined;
   /** 配布物を読み込む関数 */
@@ -17,11 +23,10 @@ export const useLoadMdmark = (options: {
   /** `LOADING_DELAY_MS` 経ったとき */
   onSlow: () => void;
 }): void => {
-  const { distJs } = options;
-  const load = useEffectEvent(options.load);
-  const onLoaded = useEffectEvent(options.onLoaded);
-  const onFailed = useEffectEvent(options.onFailed);
-  const onSlow = useEffectEvent(options.onSlow);
+  const load = useEffectEvent(loadOption);
+  const onLoaded = useEffectEvent(onLoadedOption);
+  const onFailed = useEffectEvent(onFailedOption);
+  const onSlow = useEffectEvent(onSlowOption);
   useEffect(() => {
     if (distJs === undefined) {
       return;

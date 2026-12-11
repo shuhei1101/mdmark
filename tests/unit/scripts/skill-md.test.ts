@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse, stringify } from "yaml";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** SKILL.md の生成を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -42,7 +43,7 @@ const readFrontmatter = (markdown: string): Record<string, unknown> => {
   if (match === null) {
     throw new Error("frontmatter がありません");
   }
-  return parse(match[1] ?? "") as Record<string, unknown>;
+  return unchecked<Record<string, unknown>>(parse(match[1] ?? ""));
 };
 
 // frontmatter と手順を作る（正常系）
@@ -112,16 +113,19 @@ test("test_write_skills", async () => {
   // 準備
   const { writeSkills } = await loadSkillMd();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "docs/agent-flow/index.yaml": stringify({ summary: "目次", items: [] }),
-    "docs/agent-flow/sample.yaml": stringify(createSkillFlow()),
-    "docs/agent-flow/other.yaml": stringify({
-      id: "other",
-      type: "flow",
-      summary: "別の手順",
-      condition: "いつでも",
-      steps: [{ name: "工程" }],
-    }),
+  await writeFiles({
+    root,
+    files: {
+      "docs/agent-flow/index.yaml": stringify({ summary: "目次", items: [] }),
+      "docs/agent-flow/sample.yaml": stringify(createSkillFlow()),
+      "docs/agent-flow/other.yaml": stringify({
+        id: "other",
+        type: "flow",
+        summary: "別の手順",
+        condition: "いつでも",
+        steps: [{ name: "工程" }],
+      }),
+    },
   });
   // 実行
   const written = await writeSkills({ root });
@@ -139,18 +143,16 @@ test("test_skill_md_matches_repository", async () => {
     (name) => name.endsWith(".yaml") && name !== "index.yaml",
   );
   const flows = await Promise.all(
-    names.map(
-      async (name) =>
-        parse(await readFile(join(flowDir, name), "utf8")) as Record<
-          string,
-          unknown
-        >,
+    names.map(async (name) =>
+      unchecked<Record<string, unknown>>(
+        parse(await readFile(join(flowDir, name), "utf8")),
+      ),
     ),
   );
   const skills = flows.filter((flow) => flow.type === "skill");
   expect(skills.length).toBeGreaterThan(0);
   for (const flow of skills) {
-    const path = (flow.skill as { path: string }).path;
+    const path = unchecked<{ path: string }>(flow.skill).path;
     // 実行
     const markdown = renderSkillMd(flow);
     // 検証

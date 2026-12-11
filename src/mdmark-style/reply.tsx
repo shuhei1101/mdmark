@@ -80,13 +80,17 @@ const hashText = (text: string): string => {
 };
 
 /** 開閉のボタンと、開いているときの中身を描く。押すと状態を反転して描き直す */
-export const renderFold = (options: {
+export const renderFold = ({
+  key,
+  title,
+  body,
+  context,
+}: {
   key: string;
   title: string;
   body: () => UiNode;
   context: RenderContext;
 }): UiNode => {
-  const { key, title, body, context } = options;
   const { Box, Button } = context.elements;
   const open = foldStates.get(key) ?? false;
   const toggle = () => {
@@ -106,23 +110,32 @@ export const renderFold = (options: {
 };
 
 /** 表の罫線の 1 行 */
-const ruleLine = (widths: number[], [left, middle, right]: string[]): string =>
+const ruleLine = ({
+  widths,
+  corners: [left, middle, right],
+}: {
+  widths: number[];
+  corners: string[];
+}): string =>
   `${left}${widths.map((width) => "─".repeat(width + 2)).join(middle)}${right}`;
 
 /** 表の行（折り返したセル）を、行ごとの文字列にする */
-const rowLines = (options: {
+const rowLines = ({
+  cells,
+  widths,
+  wrap,
+}: {
   cells: string[];
   widths: number[];
   wrap: boolean;
 }) => {
-  const { cells, widths, wrap } = options;
-  const wrapped = widths.map((width, index) => {
+  const wrapped = widths.map((...[width, index]) => {
     const text = cells[index] ?? "";
     return wrap ? wrapCell({ text, width }) : [text];
   });
   const height = Math.max(1, ...wrapped.map((lines) => lines.length));
-  return Array.from({ length: height }, (_, row) =>
-    wrapped.map((lines, index) => {
+  return Array.from({ length: height }, (...[_, row]) =>
+    wrapped.map((...[lines, index]) => {
       const text = lines[row] ?? "";
       const pad = (widths[index] ?? 0) - displayWidth(text);
       return `${text}${" ".repeat(Math.max(0, pad))}`;
@@ -134,32 +147,56 @@ const rowLines = (options: {
 const ROW_TOGGLE_TEXT = "[ ▸ ] ";
 
 /** セルの文字が行内の記法を含めば真 */
-const hasInline = (cell: string, context: RenderContext): boolean =>
+const hasInline = ({
+  cell,
+  context,
+}: {
+  cell: string;
+  context: RenderContext;
+}): boolean =>
   context.parts.inline &&
   splitInlineMarks(cell).some((segment) => segment.kind !== "text");
 
 /** セルの、画面に描かれる文字 */
-const cellText = (cell: string, context: RenderContext): string =>
+const cellText = ({
+  cell,
+  context,
+}: {
+  cell: string;
+  context: RenderContext;
+}): string =>
   context.parts.inline ? inlinePlainText(splitInlineMarks(cell)) : cell;
 
 /** 表を罫線で囲んで描く */
-const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
+const renderTable = ({
+  block,
+  context,
+}: {
+  block: ReplyBlock;
+  context: RenderContext;
+}): UiNode => {
   const table = block.table;
   const { Box, Text } = context.elements;
   if (table === undefined) {
     return undefined;
   }
   const detailRows = new Set((table.details ?? []).map((detail) => detail.row));
-  const shown = (row: string[], rowIndex: number | undefined) =>
-    row.map((cell, index) => {
-      const text = cellText(cell, context);
+  const shown = ({
+    row,
+    rowIndex,
+  }: {
+    row: string[];
+    rowIndex: number | undefined;
+  }) =>
+    row.map((...[cell, index]) => {
+      const text = cellText({ cell, context });
       return index === 0 && rowIndex !== undefined && detailRows.has(rowIndex)
         ? `${ROW_TOGGLE_TEXT}${text}`
         : text;
     });
   const cells = [
-    shown(table.header, undefined),
-    ...table.rows.map((row, index) => shown(row, index)),
+    shown({ row: table.header, rowIndex: undefined }),
+    ...table.rows.map((...[row, index]) => shown({ row, rowIndex: index })),
   ];
   const wrap = context.surface !== "desktop";
   const widths = fitColumns({
@@ -169,16 +206,21 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
   });
   const border = styleColor({ name: "border", theme: context.theme });
   /** 1 行の、セルごとの部品。行内の記法は 1 行に収まるセルだけに描き、行の詳細の Button は行の 1 行目の先頭のセルに描く */
-  const cellNodes = (options: {
+  const cellNodes = ({
+    columns,
+    raw: rawOption,
+    toggle: toggleOption,
+    bold,
+  }: {
     raw: string[] | undefined;
     columns: string[];
     bold: boolean;
     toggle: UiNode | undefined;
   }): { nodes: UiNode[]; rich: boolean } => {
     let rich = false;
-    const nodes = options.columns.map((cell, index) => {
-      const raw = options.raw?.[index];
-      const toggle = index === 0 ? options.toggle : undefined;
+    const nodes = columns.map((...[cell, index]) => {
+      const raw = rawOption?.[index];
+      const toggle = index === 0 ? toggleOption : undefined;
       if (raw === undefined && toggle !== undefined) {
         rich = true;
         const rest = cell.startsWith(ROW_TOGGLE_TEXT)
@@ -187,17 +229,17 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
         return [
           toggle,
           h(Text, null, " "),
-          h(Text, options.bold ? { bold: true } : null, rest),
+          h(Text, bold ? { bold: true } : null, rest),
         ];
       }
       if (
         raw === undefined ||
-        (toggle === undefined && !hasInline(raw, context))
+        (toggle === undefined && !hasInline({ cell: raw, context }))
       ) {
-        return h(Text, options.bold ? { bold: true } : null, cell);
+        return h(Text, bold ? { bold: true } : null, cell);
       }
       rich = true;
-      const drawn = `${toggle === undefined ? "" : ROW_TOGGLE_TEXT}${cellText(raw, context)}`;
+      const drawn = `${toggle === undefined ? "" : ROW_TOGGLE_TEXT}${cellText({ cell: raw, context })}`;
       const pad = " ".repeat(
         Math.max(0, (widths[index] ?? 0) - displayWidth(drawn)),
       );
@@ -210,22 +252,26 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
           marks: [],
           parts: context.parts,
           theme: context.theme,
-          ...(options.bold ? { base: { bold: true } } : {}),
+          ...(bold ? { base: { bold: true } } : {}),
         }),
         h(Text, null, pad),
       ];
     });
     return { nodes, rich };
   };
-  const lineNode = (
-    key: string,
-    columns: string[],
+  const lineNode = ({
+    key,
+    columns,
+    options,
+  }: {
+    key: string;
+    columns: string[];
     options: {
       bold: boolean;
       raw?: string[];
       toggle?: UiNode;
-    },
-  ) => {
+    };
+  }) => {
     const { nodes, rich } = cellNodes({
       raw: options.raw,
       columns,
@@ -234,7 +280,7 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
     });
     const children = [
       h(Text, { color: border }, "│ "),
-      ...nodes.flatMap((node, index) => [
+      ...nodes.flatMap((...[node, index]) => [
         node,
         h(Text, { color: border }, index === nodes.length - 1 ? " │" : " │ "),
       ]),
@@ -244,33 +290,41 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
       : h(Text, { key }, ...children);
   };
   /** 見出しか本文の 1 行を、折り返した行ごとの部品にする */
-  const rowNodes = (options: {
+  const rowNodes = ({
+    shownCells,
+    key,
+    bold,
+    raw,
+    toggle,
+  }: {
     key: string;
     raw: string[];
     shownCells: string[];
     bold: boolean;
     toggle?: UiNode;
   }): UiNode[] => {
-    const lines = rowLines({ cells: options.shownCells, widths, wrap });
+    const lines = rowLines({ cells: shownCells, widths, wrap });
     const single = lines.length === 1;
-    return lines.map((columns, index) =>
-      lineNode(`${options.key}-${index}`, columns, {
-        bold: options.bold,
-        ...(single ? { raw: options.raw } : {}),
-        ...(index === 0 && options.toggle !== undefined
-          ? { toggle: options.toggle }
-          : {}),
+    return lines.map((...[columns, index]) =>
+      lineNode({
+        key: `${key}-${index}`,
+        columns,
+        options: {
+          bold,
+          ...(single ? { raw } : {}),
+          ...(index === 0 && toggle !== undefined ? { toggle } : {}),
+        },
       }),
     );
   };
   const bold = table.kind === "data";
-  const bodyLines = table.rows.flatMap((row, rowIndex) => {
+  const bodyLines = table.rows.flatMap((...[row, rowIndex]) => {
     const detail = table.details?.find((item) => item.row === rowIndex);
     if (detail === undefined) {
       return rowNodes({
         key: `row-${rowIndex}`,
         raw: row,
-        shownCells: shown(row, rowIndex),
+        shownCells: shown({ row, rowIndex }),
         bold: false,
       });
     }
@@ -288,7 +342,7 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
       ...rowNodes({
         key: `row-${rowIndex}`,
         raw: row,
-        shownCells: shown(row, rowIndex),
+        shownCells: shown({ row, rowIndex }),
         bold: false,
         toggle,
       }),
@@ -299,23 +353,31 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
     table.figure === undefined
       ? undefined
       : h(Text, { key: "figure", dimColor: true }, `表 ${table.figure}`),
-    h(Text, { key: "top", color: border }, ruleLine(widths, ["┌", "┬", "┐"])),
+    h(
+      Text,
+      { key: "top", color: border },
+      ruleLine({ widths, corners: ["┌", "┬", "┐"] }),
+    ),
     ...rowNodes({
       key: "head",
       raw: table.header,
-      shownCells: shown(table.header, undefined),
+      shownCells: shown({ row: table.header, rowIndex: undefined }),
       bold,
     }),
-    h(Text, { key: "sep", color: border }, ruleLine(widths, ["├", "┼", "┤"])),
+    h(
+      Text,
+      { key: "sep", color: border },
+      ruleLine({ widths, corners: ["├", "┼", "┤"] }),
+    ),
     ...bodyLines,
     h(
       Text,
       { key: "bottom", color: border },
-      ruleLine(widths, ["└", "┴", "┘"]),
+      ruleLine({ widths, corners: ["└", "┴", "┘"] }),
     ),
   ];
   const total =
-    widths.reduce((sum, width) => sum + width, 0) + widths.length * 3 + 1;
+    widths.reduce((...[sum, width]) => sum + width, 0) + widths.length * 3 + 1;
   const scroll =
     context.surface === "desktop" &&
     context.columns !== undefined &&
@@ -332,7 +394,13 @@ const renderTable = (block: ReplyBlock, context: RenderContext): UiNode => {
 };
 
 /** コードブロックを背景の面で描く */
-const renderCode = (block: ReplyBlock, context: RenderContext): UiNode => {
+const renderCode = ({
+  block,
+  context,
+}: {
+  block: ReplyBlock;
+  context: RenderContext;
+}): UiNode => {
   const code = block.code;
   const { Box, Text, Button, Code } = context.elements;
   if (code === undefined) {
@@ -365,7 +433,7 @@ const renderCode = (block: ReplyBlock, context: RenderContext): UiNode => {
           context.ui.copy({ text: source, surface: context.surface }),
       }),
     ),
-    ...code.lines.map((line, index) => {
+    ...code.lines.map((...[line, index]) => {
       const style =
         line.mark === undefined ? undefined : CODE_MARK_STYLES[line.mark];
       return h(
@@ -393,10 +461,13 @@ const renderCode = (block: ReplyBlock, context: RenderContext): UiNode => {
 };
 
 /** 返答の本文の行での用語の位置を、ブロックの行の中の位置に修正する。ブロックの行に用語の文字が無ければ返却しない */
-const markInLine = (
-  mark: TermMark,
-  columns: number[] | undefined,
-): TermMark | undefined => {
+const markInLine = ({
+  mark,
+  columns,
+}: {
+  mark: TermMark;
+  columns: number[] | undefined;
+}): TermMark | undefined => {
   if (columns === undefined) {
     return mark;
   }
@@ -406,32 +477,45 @@ const markInLine = (
 };
 
 /** ブロックの行ごとの、行の中の位置に修正した用語の一致 */
-const marksByLine = (
-  block: ReplyBlock,
-  lines: string[],
-  marks: TermMark[],
-): TermMark[][] =>
-  lines.map((_line, index) =>
+const marksByLine = ({
+  block,
+  lines,
+  marks,
+}: {
+  block: ReplyBlock;
+  lines: string[];
+  marks: TermMark[];
+}): TermMark[][] =>
+  lines.map((...[_line, index]) =>
     marks
       .filter((mark) => mark.line === block.line + index)
-      .map((mark) => markInLine(mark, block.columns?.[index]))
+      .map((mark) => markInLine({ mark, columns: block.columns?.[index] }))
       .filter((mark): mark is TermMark => mark !== undefined),
   );
 
 /** 段落・箇条書き。用語のマーカーか行内の記法があれば行ごとに用語の部品で描き、無ければ `Markdown` 部品に任せる */
-const renderMarkdown = (block: ReplyBlock, context: RenderContext): UiNode => {
+const renderMarkdown = ({
+  block,
+  context,
+}: {
+  block: ReplyBlock;
+  context: RenderContext;
+}): UiNode => {
   const { Box, Markdown } = context.elements;
   const markdown = block.markdown ?? "";
   const lines = markdown.split("\n");
-  const lineMarks = marksByLine(block, lines, context.marks);
+  const lineMarks = marksByLine({ block, lines, marks: context.marks });
   const marks = lineMarks.flat();
-  if (marks.length === 0 && !lines.some((line) => hasInline(line, context))) {
+  if (
+    marks.length === 0 &&
+    !lines.some((line) => hasInline({ cell: line, context }))
+  ) {
     return h(Markdown, { key: `md-${block.line}`, text: markdown });
   }
   return h(
     Box,
     { key: `md-${block.line}`, flexDirection: "column" },
-    ...lines.map((line, index) =>
+    ...lines.map((...[line, index]) =>
       renderTermText({
         elements: context.elements,
         line,
@@ -445,7 +529,13 @@ const renderMarkdown = (block: ReplyBlock, context: RenderContext): UiNode => {
 };
 
 /** 注意書きを種類の色の縦線とラベルで描く */
-const renderCallout = (block: ReplyBlock, context: RenderContext): UiNode => {
+const renderCallout = ({
+  block,
+  context,
+}: {
+  block: ReplyBlock;
+  context: RenderContext;
+}): UiNode => {
   const callout = block.callout;
   const { Box, Text } = context.elements;
   if (callout === undefined) {
@@ -490,22 +580,24 @@ const renderBlocks =
     );
 
 /** `ReplyBlock` 1 つを部品の木にする */
-export const renderBlock = (options: {
+export const renderBlock = ({
+  block,
+  context,
+}: {
   block: ReplyBlock;
   context: RenderContext;
 }): UiNode => {
-  const { block, context } = options;
   const { Box, Text } = context.elements;
   switch (block.kind) {
     case "table":
-      return renderTable(block, context);
+      return renderTable({ block, context });
     case "heading": {
       const text = block.heading?.text ?? "";
       const props = {
         bold: true,
         color: styleColor({ name: "heading", theme: context.theme }),
       };
-      if (hasInline(text, context)) {
+      if (hasInline({ cell: text, context })) {
         return h(
           Box,
           { key: `heading-${block.line}` },
@@ -522,9 +614,9 @@ export const renderBlock = (options: {
       return h(Text, { key: `heading-${block.line}`, ...props }, text);
     }
     case "callout":
-      return renderCallout(block, context);
+      return renderCallout({ block, context });
     case "code":
-      return renderCode(block, context);
+      return renderCode({ block, context });
     case "fold": {
       const fold = block.fold;
       if (fold === undefined) {
@@ -549,7 +641,7 @@ export const renderBlock = (options: {
     case "stack":
       return renderStack({ block, context, renderBody: renderBlocks(context) });
     case "markdown":
-      return renderMarkdown(block, context);
+      return renderMarkdown({ block, context });
     default: {
       const unreachable: never = block.kind;
       return unreachable;
@@ -575,7 +667,13 @@ export const countTree = (
   node: UiNode,
 ): { nodes: number; depth: number; chars: number; over: boolean } => {
   const count = { nodes: 0, depth: 0, chars: 0, over: false };
-  const visit = (current: unknown, depth: number): void => {
+  const visit = ({
+    current,
+    depth,
+  }: {
+    current: unknown;
+    depth: number;
+  }): void => {
     if (
       count.over ||
       current === undefined ||
@@ -590,7 +688,7 @@ export const countTree = (
       count.nodes += 1;
       count.depth = Math.max(count.depth, depth);
       for (const child of childrenOf(current)) {
-        visit(child, depth + 1);
+        visit({ current: child, depth: depth + 1 });
       }
     }
     count.over =
@@ -598,16 +696,20 @@ export const countTree = (
       count.depth > TREE_LIMITS.depth ||
       count.chars > TREE_LIMITS.chars;
   };
-  visit(node, 1);
+  visit({ current: node, depth: 1 });
   return count;
 };
 
 /** `AssistantMessage` の `ui.render` で、設定と用語集を読み込み、ブロックを部品の木にして返却する */
-export async function renderReply(
-  $: RenderEngine,
-  e: RenderEvent,
-  next: (e: RenderEvent) => Promise<UiNode>,
-): Promise<UiNode> {
+export const renderReply = async ({
+  $,
+  e,
+  next,
+}: {
+  $: RenderEngine;
+  e: RenderEvent;
+  next: (e: RenderEvent) => Promise<UiNode>;
+}): Promise<UiNode> => {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);
@@ -623,7 +725,7 @@ export async function renderReply(
   }
   const text = e.props.text;
   const blocks = splitBlocks({ text, parts: settings.parts });
-  const marks = await termMarksOf($, { settings, text });
+  const marks = await termMarksOf({ $, options: { settings, text } });
   const elements = $.ui.resolve(e as never);
   const theme = (await $.settings.read({ key: "theme" })) as string | undefined;
   const columns = e.viewport?.columns;
@@ -647,4 +749,4 @@ export async function renderReply(
     ...(settings.parts.footnote ? renderFootnotes({ elements, marks }) : []),
   );
   return countTree(tree).over ? next(e) : tree;
-}
+};

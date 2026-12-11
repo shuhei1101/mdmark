@@ -21,13 +21,13 @@ test("test_build_wide_ranges", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const ranges = findTags(html, "mdmark-wide-range");
+  const ranges = findTags({ html, needle: "mdmark-wide-range" });
   expect(ranges).toHaveLength(2);
   expect(ranges[0]).toContain('data-state="wide"');
   expect(ranges[1]).toContain('data-state="narrow"');
-  expect(innerHtml(html, "mdmark-wide-range")).toContain("<table");
+  expect(innerHtml({ html, needle: "mdmark-wide-range" })).toContain("<table");
   expect(html).not.toContain("<button");
   expect(html).not.toContain("<!--");
 });
@@ -37,10 +37,10 @@ test("test_build_wide_ranges_when_unclosed", () => {
   // 準備
   const markdown = `<!-- wide -->\n\n${TABLE}`;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-wide-range");
-  expect(innerHtml(html, "mdmark-syntax-warning")).toContain(
+  expect(innerHtml({ html, needle: "mdmark-syntax-warning" })).toContain(
     "&lt;!-- /wide --&gt;",
   );
 });
@@ -50,10 +50,10 @@ test("test_build_wide_ranges_when_unknown_keys", () => {
   // 準備
   const markdown = `<!-- wide: {"state": "narrow", "size": 2} -->\n\n${TABLE}\n<!-- /wide -->\n`;
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-syntax-warning");
-  const ranges = findTags(html, "mdmark-wide-range");
+  const ranges = findTags({ html, needle: "mdmark-wide-range" });
   expect(ranges).toHaveLength(1);
   expect(ranges[0]).toContain('data-state="wide"');
   expect(warnings.map((warning) => warning.kind)).toEqual([

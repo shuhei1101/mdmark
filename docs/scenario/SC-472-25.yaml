@@ -266,7 +266,7 @@ scenarios:
   - name: 正常シナリオ（選んだテーマの上から上書きする）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: 正常シナリオと同じ利用側の CSS を読み込み、テーマを選ぶキーに theme-slate を記載した設定を `opts.config` に指定して文書を描く HTML
+        description: 正常シナリオと同じ利用側の CSS を読み込み、テーマを選ぶキーに theme-slate を記載した設定を `config` に指定して文書を描く HTML
         notes: 利用側の CSS は `--mdmark-color-link` だけを赤（`rgb(255, 0, 0)`）にし、`--mdmark-color-bg` は記載しない。OS の配色はライト
       - name: 見本の Markdown
         description: 正常シナリオと同じ

@@ -1,32 +1,76 @@
 import type { StateCore, Token } from "markdown-it";
 import { MARK_TOKEN, type Mark } from "../render/marks.ts";
 import type { RenderEnv } from "../render/parser.ts";
+import { isRecord } from "./narrow.logic.ts";
 import { markOwn } from "./own.logic.ts";
 
+/** markdown-it の `env` が、mdmark の描画が指定した `RenderEnv` か（必須の項目の型で確認する） */
+const isRenderEnv = (env: unknown): env is RenderEnv =>
+  isRecord(env) &&
+  isRecord(env.libraries) &&
+  isRecord(env.defaults) &&
+  Array.isArray(env.featureOptions) &&
+  isRecord(env.features) &&
+  Array.isArray(env.headings) &&
+  typeof env.nonce === "string" &&
+  Array.isArray(env.ownGlossary) &&
+  Array.isArray(env.markNotes);
+
+/** markdown-it の `env` を `RenderEnv` として取り出す。mdmark の描画の外から渡されたときは例外を投げる */
+export const renderEnvOf = (env: unknown): RenderEnv => {
+  if (!isRenderEnv(env)) {
+    throw new Error("mdmark の描画が指定した env ではありません");
+  }
+  return env;
+};
+
+/** mdmark が作ったトークンの `meta` を、`is` で型を確認して取り出す。合わなければ作りの誤りとして例外を投げる */
+export const metaOf = <T>({
+  token,
+  is,
+}: {
+  token: Token;
+  is: (meta: unknown) => meta is T;
+}): T => {
+  const { meta } = token;
+  if (!is(meta)) {
+    throw new Error(`トークン ${token.type} の meta の形が違います`);
+  }
+  return meta;
+};
+
 /** 解析の環境を取り出す */
-export function envOf(state: StateCore): RenderEnv {
-  return state.env as RenderEnv;
-}
+export const envOf = (state: StateCore): RenderEnv => renderEnvOf(state.env);
 
 /** 記法の機能がオンか */
-export function featureOn(state: StateCore, name: string): boolean {
+export const featureOn = ({
+  state,
+  name,
+}: {
+  state: StateCore;
+  name: string;
+}): boolean => {
   return envOf(state).features[name] === true;
-}
+};
 
 /** mdmark が出した要素としてマーカーを付けた HTML を、`html_block` のトークンにする。`source` を指定すると、その `map`（元の行）を写す */
-export function ownBlock(
-  state: StateCore,
-  html: string,
-  source?: Token,
-): Token {
+export const ownBlock = ({
+  state,
+  html,
+  source,
+}: {
+  state: StateCore;
+  html: string;
+  source?: Token;
+}): Token => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
   if (source?.map) {
     token.map = [...source.map];
   }
-  token.content = markOwn(html, envOf(state).nonce);
+  token.content = markOwn({ html, nonce: envOf(state).nonce });
   return token;
-}
+};
 
 /** タブの中身の境目: タブの先頭（`start`）・中身の間（`between`）・タブの終わり（`end`） */
 export type TabBoundary = "start" | "between" | "end";
@@ -35,38 +79,60 @@ export type TabBoundary = "start" | "between" | "end";
 const TAB_BOUNDARY_KEY = "tabBoundary";
 
 /** `ownBlock` と同じ HTML のトークンに、タブの中身の境目の目印を付ける */
-export function tabBoundaryBlock(options: {
+export const tabBoundaryBlock = ({
+  state,
+  html,
+  source,
+  boundary,
+}: {
   state: StateCore;
   html: string;
   boundary: TabBoundary;
   source?: Token | undefined;
-}): Token {
-  const token = ownBlock(options.state, options.html, options.source);
-  token.meta = { [TAB_BOUNDARY_KEY]: options.boundary };
+}): Token => {
+  const token = ownBlock({
+    state,
+    html,
+    source,
+  });
+  token.meta = { [TAB_BOUNDARY_KEY]: boundary };
   return token;
-}
+};
 
 /** タブの中身の境目のトークンなら、その境目を返却する */
-export function tabBoundaryOf(
+export const tabBoundaryOf = (
   token: Token | undefined,
-): TabBoundary | undefined {
-  const meta = token?.meta as Record<string, unknown> | null | undefined;
-  return token?.type === "html_block"
-    ? (meta?.[TAB_BOUNDARY_KEY] as TabBoundary | undefined)
+): TabBoundary | undefined => {
+  const meta: unknown = token?.meta;
+  const boundary = isRecord(meta) ? meta[TAB_BOUNDARY_KEY] : undefined;
+  return token?.type === "html_block" &&
+    (boundary === "start" || boundary === "between" || boundary === "end")
+    ? boundary
     : undefined;
-}
+};
+
+/** トークンの `meta` がマーカーの構造か */
+const isMark = (meta: unknown): meta is Mark =>
+  isRecord(meta) &&
+  typeof meta.name === "string" &&
+  typeof meta.raw === "string" &&
+  typeof meta.closing === "boolean";
 
 /** マーカーのトークンなら、そのマーカーを返却する */
-export function markOf(token: Token | undefined): Mark | undefined {
-  return token?.type === MARK_TOKEN ? (token.meta as Mark) : undefined;
-}
+export const markOf = (token: Token | undefined): Mark | undefined => {
+  return token?.type === MARK_TOKEN ? metaOf({ token, is: isMark }) : undefined;
+};
 
 /** `openIndex` のマーカーに対する閉じのマーカーの位置を返却する。無ければ `-1` */
-export function findClose(
-  tokens: Token[],
-  openIndex: number,
-  name: string,
-): number {
+export const findClose = ({
+  tokens,
+  openIndex,
+  name,
+}: {
+  tokens: Token[];
+  openIndex: number;
+  name: string;
+}): number => {
   const level = tokens[openIndex]?.level;
   for (let index = openIndex + 1; index < tokens.length; index++) {
     const token = tokens[index];
@@ -76,10 +142,16 @@ export function findClose(
     }
   }
   return -1;
-}
+};
 
 /** `open` に対応する閉じのトークンの位置を、階層で探す */
-export function findNestedClose(tokens: Token[], openIndex: number): number {
+export const findNestedClose = ({
+  tokens,
+  openIndex,
+}: {
+  tokens: Token[];
+  openIndex: number;
+}): number => {
   const open = tokens[openIndex];
   for (let index = openIndex + 1; index < tokens.length; index++) {
     const token = tokens[index];
@@ -92,12 +164,12 @@ export function findNestedClose(tokens: Token[], openIndex: number): number {
     }
   }
   return -1;
-}
+};
 
 /** インライン要素の文字（タグを除いたもの）を集める */
-export function textOf(token: Token): string {
+export const textOf = (token: Token): string => {
   return (token.children ?? [])
     .filter((child) => child.type === "text" || child.type === "code_inline")
     .map((child) => child.content)
     .join("");
-}
+};

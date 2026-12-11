@@ -106,11 +106,15 @@ functions:
     summary: ノードの種類から部品に指定する形状と同じ状態への遷移を作り、開始・終了を `MAP_STATE.point` 四方、分岐を `MAP_STATE.choice` 四方、同じ状態への遷移を持つ状態の上に `MAP_STATE.loopSpace` を空ける配置の上書きを作る
     scope: public
     args:
-      - name: chart
+      - name: params
+        type: '{ chart: Flowchart; loops: StateTransition[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.chart
         type: Flowchart
         required: true
         description: '`stateToFlowchart` の `chart`'
-      - name: loops
+      - name: params.loops
         type: StateTransition[]
         required: true
         description: '`stateToFlowchart` の `loops`'

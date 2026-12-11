@@ -23,7 +23,10 @@ const HINT_TIP_CLASS = "mdmark-hint-tip";
 let hintCounter = 0;
 
 /** 図のツールチップ（線の詳細・ノードの説明と入力・処理・出力・ノードの中の用語）と、埋め込んだ HTML のヒント（`div.mdmark-html` を指定したとき）の操作を付け、開いているものを閉じる関数と、操作を削除する関数を返却する。ポインターとフォーカスで開き、上に乗っても消えず、Esc で閉じる。タッチは持ち主のタップで開閉を切り替え、開いている間はツールチップと持ち主の外の `pointerdown` で閉じる。ノードは右上のマーカーの上、ヒントはブロックの要素のマーカーか行内の要素の上でだけ開く。配置する側は `chooseTipSide` が決める */
-export function attachDiagramTips(options: {
+export const attachDiagramTips = ({
+  figure,
+  placement,
+}: {
   /** 図か、埋め込んだ HTML の `div.mdmark-html` */
   figure: HTMLElement;
   /** ツールチップを先に出す側 */
@@ -31,8 +34,44 @@ export function attachDiagramTips(options: {
 }): {
   closeOpen: () => boolean;
   detach: () => void;
-} {
-  const { figure, placement } = options;
+} => {
+  /** 埋め込んだ HTML のヒントのツールチップを、画面に対して持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
+  const placeHint = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
+    const a = anchor.getBoundingClientRect();
+    const { width, height } = tip.getBoundingClientRect();
+    const above = tipSideOf({ a, height }) === "top";
+    const left = Math.max(
+      VIEWPORT_MARGIN_PX,
+      Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
+    );
+    tip.style.left = `${left}px`;
+    tip.style.top = `${above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX}px`;
+  };
+
+  // 開いている間だけ受け取る。印刷の前は閉じる（紙には出さない）
+  const watch = (): void => {
+    document.addEventListener("keydown", onKeydown);
+    document.addEventListener("pointerdown", onPointerdown, { capture: true });
+    // 横にスクロールする埋め込んだ HTML の中のスクロールも受けるため、キャプチャーフェーズで受ける
+    window.addEventListener("scroll", follow, { capture: true, passive: true });
+    window.addEventListener("resize", follow);
+    window.addEventListener("beforeprint", close);
+  };
+  const unwatch = (): void => {
+    document.removeEventListener("keydown", onKeydown);
+    document.removeEventListener("pointerdown", onPointerdown, {
+      capture: true,
+    });
+    window.removeEventListener("scroll", follow, { capture: true });
+    window.removeEventListener("resize", follow);
+    window.removeEventListener("beforeprint", close);
+  };
   const embedded = figure.classList.contains("mdmark-html");
   const box = figure.querySelector<HTMLElement>(".mdmark-diagram-box");
   const viewport = figure.querySelector<HTMLElement>(
@@ -73,24 +112,30 @@ export function attachDiagramTips(options: {
     );
 
   /** 持ち主の枠とツールチップの高さから、ツールチップを配置する側を決める */
-  const tipSideOf = (options: { a: DOMRect; height: number }) =>
+  const tipSideOf = ({ a, height }: { a: DOMRect; height: number }) =>
     chooseTipSide({
-      anchorTop: options.a.top,
-      anchorBottom: options.a.bottom,
-      height: options.height,
+      anchorTop: a.top,
+      anchorBottom: a.bottom,
+      height,
       gap: TIP_GAP_PX,
       viewportHeight: window.innerHeight,
       placement,
     });
 
   /** ツールチップを持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-  const place = (tip: HTMLElement, anchor: HTMLElement): void => {
+  const place = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
     // ノードのマーカーは、マーカーでなくノードに付けて配置する
     const target = anchor.classList.contains("mdmark-diagram-info")
       ? (anchor.closest<HTMLElement>(".mdmark-diagram-node") ?? anchor)
       : anchor;
     if (tip.classList.contains(HINT_TIP_CLASS)) {
-      placeHint(tip, target);
+      placeHint({ tip, anchor: target });
       return;
     }
     if (!box) {
@@ -106,19 +151,6 @@ export function attachDiagramTips(options: {
     );
     tip.style.left = `${left - b.left}px`;
     tip.style.top = `${(above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX) - b.top}px`;
-  };
-
-  /** 埋め込んだ HTML のヒントのツールチップを、画面に対して持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-  const placeHint = (tip: HTMLElement, anchor: HTMLElement): void => {
-    const a = anchor.getBoundingClientRect();
-    const { width, height } = tip.getBoundingClientRect();
-    const above = tipSideOf({ a, height }) === "top";
-    const left = Math.max(
-      VIEWPORT_MARGIN_PX,
-      Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
-    );
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX}px`;
   };
 
   /** ツールチップを閉じ、持ち主の線の強調を解除する */
@@ -151,7 +183,7 @@ export function attachDiagramTips(options: {
       return;
     }
     tip.hidden = false;
-    place(tip, anchor);
+    place({ tip, anchor });
     wireOf(owner)?.classList.add(ACTIVE_CLASS);
     hintHostOf(owner)?.classList.add(HINT_OPEN_CLASS);
     current = owner;
@@ -178,7 +210,13 @@ export function attachDiagramTips(options: {
   const ownerNames = new Map<Element, string>();
 
   /** 持ち主にポインターとフォーカスの操作を付ける。タッチは `pointerenter`・`pointerleave` で開閉せず、`pointerdown` で切り替える（iOS の Safari はタップした持ち主に `:hover` を残すため） */
-  const bind = (owner: HTMLElement, name: string): void => {
+  const bind = ({
+    owner,
+    name,
+  }: {
+    owner: HTMLElement;
+    name: string;
+  }): void => {
     // map の線の押せる範囲は区間ごとの帯に分かれ、持ち主は最も長い区間の帯だけのため、ポインターは線ごとの g で受ける
     const pointerArea = owner.closest<HTMLElement>("g.map-wire-hit") ?? owner;
     ownerNames.set(pointerArea, name);
@@ -223,7 +261,7 @@ export function attachDiagramTips(options: {
   for (const owner of embedded
     ? []
     : figure.querySelectorAll<HTMLElement>("[data-tip-owner]")) {
-    bind(owner, owner.dataset.tipOwner ?? "");
+    bind({ owner, name: owner.dataset.tipOwner ?? "" });
   }
   // 埋め込んだ HTML のヒント: ツールチップの `id` を、ページの中で一意な値にもう一度振って持ち主と結ぶ
   if (embedded) {
@@ -231,7 +269,7 @@ export function attachDiagramTips(options: {
     const owners = [
       ...figure.querySelectorAll<HTMLElement>(HINT_OWNER_SELECTOR),
     ].filter((owner) => !owner.closest("figure.mdmark-diagram"));
-    owners.forEach((owner, position) => {
+    owners.forEach((...[owner, position]) => {
       const tip = figure.querySelector<HTMLElement>(
         `#${CSS.escape(owner.getAttribute("aria-describedby") ?? "")}`,
       );
@@ -243,7 +281,7 @@ export function attachDiagramTips(options: {
       owner.setAttribute("aria-describedby", name);
       tips.set(name, tip);
       hintOwners.set(name, owner);
-      bind(owner, name);
+      bind({ owner, name });
     });
   }
   for (const tip of tips.values()) {
@@ -283,29 +321,10 @@ export function attachDiagramTips(options: {
     const tip = tips.get(current);
     const anchor = anchorOf(current);
     if (tip && anchor) {
-      place(tip, anchor);
+      place({ tip, anchor });
     }
   };
   viewport?.addEventListener("scroll", follow, { passive: true, signal });
-
-  // 開いている間だけ受け取る。印刷の前は閉じる（紙には出さない）
-  const watch = (): void => {
-    document.addEventListener("keydown", onKeydown);
-    document.addEventListener("pointerdown", onPointerdown, { capture: true });
-    // 横にスクロールする埋め込んだ HTML の中のスクロールも受けるため、キャプチャーフェーズで受ける
-    window.addEventListener("scroll", follow, { capture: true, passive: true });
-    window.addEventListener("resize", follow);
-    window.addEventListener("beforeprint", close);
-  };
-  const unwatch = (): void => {
-    document.removeEventListener("keydown", onKeydown);
-    document.removeEventListener("pointerdown", onPointerdown, {
-      capture: true,
-    });
-    window.removeEventListener("scroll", follow, { capture: true });
-    window.removeEventListener("resize", follow);
-    window.removeEventListener("beforeprint", close);
-  };
 
   return {
     closeOpen: () => {
@@ -320,4 +339,4 @@ export function attachDiagramTips(options: {
       controller.abort();
     },
   };
-}
+};

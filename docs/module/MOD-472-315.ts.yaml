@@ -72,7 +72,7 @@ functions:
       description: '`<div class="mdmark-table"` で始まる HTML'
     callees:
       - '#functions[renderTableTools]'
-      - 'MOD-472-313#functions[escapeHtml]'
+      - MOD-472-313#functions[escapeHtml]
       - '#functions[renderTotalRows]'
       - '#functions[renderCopyPanel]'
       - MOD-472-218#functions[bottomHeadCells]
@@ -178,7 +178,6 @@ functions:
         condition: '`features: [sort, pin, filter, resize]`、`widths: [{ column: 0, width: 200 }]`、`resizing: 0`'
         mock: なし
         expected: 1 列目の `th` の `style` に `width:200px`・`min-width:200px`・`--mdmark-column-min-width:200px` があり、1 列目のセルが `is-resized`、1 列目の `mdmark-col-resize` が `is-dragging` を持つ
-
       - name: test_render_table_when_raw_shown
         case: 正常
         summary: 元の CSV を出している間は表と表のメニューのボタンを隠し、表で表示のボタンを出す
@@ -269,7 +268,7 @@ functions:
       type: '{ header: string; drawer: string }'
       description: 見出しの中身とドロワー（絞り込みが無ければ空）
     callees:
-      - 'MOD-472-313#functions[escapeHtml]'
+      - MOD-472-313#functions[escapeHtml]
     unit_tests:
       - name: test_render_table_tools
         case: 正常
@@ -318,7 +317,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: '表のメニューのボタンと、表のメニュー（件数・項目・集計とコピーの形式のメニュー）・テーブル設定のパネルの HTML を返却する'
+    summary: 表のメニューのボタンと、表のメニュー（件数・項目・集計とコピーの形式のメニュー）・テーブル設定のパネルの HTML を返却する
     description: |-
       ボタンは `<button class="mdmark-table-menu" type="button">`（lucide の `ellipsis`。`copyState` が `copied` なら `check`、`failed` なら `circle-alert` にし、`data-state` に入れる）で、`title="表のメニュー"`・`aria-expanded`（`openMenu`・`openTotals`・`openCopy` のどれかのとき `true`）・`aria-controls` を持ち、`aria-haspopup` を持たない。隠した列があればバッジ `span.mdmark-table-tool-badge` と `is-active` を付ける。
 
@@ -387,7 +386,7 @@ functions:
         mock: なし
         expected: '項目が `copy`・`raw` の順で、`raw` の項目が `code-xml` のアイコンと文字 `元の CSV を表示` を持つ。`features: []`・`raw: true` でも `button` と `raw` の項目を返却する'
     refs:
-      - 'MOD-472-313#functions[escapeHtml]'
+      - MOD-472-313#functions[escapeHtml]
   - name: renderTotalRows
     title: 集計の行を描く
     container: src/table/table.part.ts
@@ -470,7 +469,7 @@ functions:
         mock: なし
         expected: タイトルが `クリップボードにコピーできませんでした（許可されていません）`、案内が `Markdown を選択しています。` で始まる
     callees:
-      - 'MOD-472-313#functions[escapeHtml]'
+      - MOD-472-313#functions[escapeHtml]
     status: planned
   - name: renderTableSettings
     title: テーブル設定のパネルを返却する
@@ -511,7 +510,7 @@ functions:
         summary: つまみに列の移動のメニューを付けない
         condition: '`columns` が `["名前","型","既定","説明"]`、`order` が `[0,1,2,3]`、`features` に `reorder`'
         mock: なし
-        expected: 'どのつまみも `aria-expanded`・`aria-controls` を持たず、パネルに `div.mdmark-table-move-menu` が無く、`ul` の直下の要素は `li` だけ'
+        expected: どのつまみも `aria-expanded`・`aria-controls` を持たず、パネルに `div.mdmark-table-move-menu` が無く、`ul` の直下の要素は `li` だけ
       - name: test_render_table_settings_when_narrow_hidden
         case: 正常
         summary: 狭い幅で隠した列の目のアイコンを押せなくし、案内を加える
@@ -655,7 +654,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: '列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する'
+    summary: 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する
     args:
       - name: options
         type: TableOptions
@@ -680,11 +679,15 @@ functions:
     scope: internal
     summary: '`{列名}（{行の番号} 行目）を編集する` を返却する'
     args:
-      - name: column
+      - name: params
+        type: '{ column: string; rowNumber: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.column
         type: string
         required: true
         description: 列名
-      - name: rowNumber
+      - name: params.rowNumber
         type: number
         required: true
         description: 表示している行の番号（1 始まり）
