@@ -63,8 +63,8 @@ functions:
       - name: test_attach_term_tips_when_no_room_above
         case: 正常
         summary: 上に収まれば単語の上、収まらなければ単語の下に配置し `is-below` を付ける
-        condition: '`placement` が `top` で、要素の上端に配置した単語と、画面の中ほどに配置した単語にそれぞれフォーカスする'
-        mock: なし（Chromium）
+        condition: '`placement` が `top` で、要素の上端に配置した単語と、画面の中ほどに配置した単語を描き、ポインターを画面の右下の単語の無い位置へ移してから、それぞれの単語にフォーカスする'
+        mock: なし（Chromium。ポインターは Vitest の `userEvent.hover` で移す）
         expected: 中ほどの単語は `is-below` を持たずツールチップの `bottom` が単語の `top` 以下、上端の単語は `is-below` を持ちツールチップの `top` が単語の `bottom` 以上。閉じた後は `is-below` が残らない
       - name: test_attach_term_tips_copy_command
         case: 正常

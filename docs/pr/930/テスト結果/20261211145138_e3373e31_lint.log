@@ -1,0 +1,106 @@
+$ (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+tests/unit/src/shared/own-scope.interact.browser.test.ts:26:17 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    24 │ test("test_owns_element", () => {
+    25 │   const root = createRootFromHtml(HTML);
+  > 26 │   const outer = root.querySelector(".outer")!;
+       │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    27 │   const range = root.querySelector(".mdmark-compare")!;
+    28 │   const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
+  
+
+tests/unit/src/shared/own-scope.interact.browser.test.ts:27:17 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    25 │   const root = createRootFromHtml(HTML);
+    26 │   const outer = root.querySelector(".outer")!;
+  > 27 │   const range = root.querySelector(".mdmark-compare")!;
+       │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    28 │   const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
+    29 │   const inner = root.querySelector(".inner")!;
+  
+
+tests/unit/src/shared/own-scope.interact.browser.test.ts:28:16 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    26 │   const outer = root.querySelector(".outer")!;
+    27 │   const range = root.querySelector(".mdmark-compare")!;
+  > 28 │   const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
+       │                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    29 │   const inner = root.querySelector(".inner")!;
+    30 │ 
+  
+
+tests/unit/src/shared/own-scope.interact.browser.test.ts:29:17 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    27 │   const range = root.querySelector(".mdmark-compare")!;
+    28 │   const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
+  > 29 │   const inner = root.querySelector(".inner")!;
+       │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    30 │ 
+    31 │   expect(ownsElement(root, outer)).toBe(true);
+  
+
+Checked 1061 files in 1217ms. No fixes applied.
+Found 4 warnings.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 7s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.3.2 typecheck
+> tsc --noEmit
+
+EXIT 0
