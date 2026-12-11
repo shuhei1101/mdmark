@@ -295,7 +295,7 @@ args:
   - name: kind
     type: enum
     required: true
-    choices: '`flow`・`sequence`・`chart`・`mermaid`・`map`'
+    choices: '`chart`・`mermaid`・`map`'
     description: 中の図の種類。`data-diagram` に入れる
   - name: title
     type: string

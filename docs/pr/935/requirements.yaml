@@ -8,19 +8,27 @@ docs:
   - page: docs/component/CMP-472-39.ts.yaml
     new: false
     change: '`args` の `kind` の `choices` から `flow`・`sequence` を除き、`chart`・`mermaid`・`map` にする'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:56:50.039350+00:00'
   - page: tests/files.yaml
     new: false
     change: '`unit/src/diagram/diagram.part.test.ts` の行の description の受け持ちを、src/files.yaml の `diagram/diagram.part.ts` の行と同じ文言にする'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:56:50.039350+00:00'
   - page: docs/guide/図を描く-描いた図を確認する.mark.md
     new: false
-    change: Playwright のスクリプトの例が操作する図を `data-diagram="flow"` から `data-diagram="chart"` にする
-    status: todo
+    change: Playwright のスクリプトの例が操作・撮影する図を `data-diagram="flow"` から `data-diagram="chart"` にし、変数名と撮った画像のファイル名も `chart` に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:56:50.039350+00:00'
   - page: docs/er/ER-477-1.yaml
     new: false
     change: 注記「引数を持たないマーカー」の引数を持たないマーカーと図の部品から、廃止した `flow`・`sequence`・`er` を除く
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:56:50.039350+00:00'
 scope_out:
   - item: 廃止したことを述べる記述（ガイド『CLI』『点検する』『図を描く』『記法』『拡張を登録する』・API・IF-472-28 の移行の手順）
     reason: 廃止した図として扱っており、実装と合っているため
