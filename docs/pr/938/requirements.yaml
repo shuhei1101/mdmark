@@ -581,4 +581,52 @@ scope_out:
   - item: 規約『TypeScript のスタイル』のうち機械で判定できない項目（satisfies での確認・never での網羅・戻り値の導出・依存の注入・関数型エイリアスの契約・generics の範囲）の点検
     reason: '要望は除外の一覧に固定した違反の修正で、ESLint で判定できない項目を含まない（PR #936 も none にした）'
     plan: none
-docs: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 利用側との契約の関数の引数を 1 つのオブジェクトにした型と呼び出し方に修正
+    status: todo
+  - page: docs/guide/導入-文書を描く.md
+    new: false
+    change: mount・update の呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/導入-差分を表示する.md
+    new: false
+    change: mount の呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
+    new: false
+    change: mountView・mountComments・setPartModuleLoader の呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/カスタマイズ-拡張を登録する.md
+    new: false
+    change: 拡張の draw の受け取り方を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/図を描く-固有の部品とCSSを適用する.md
+    new: false
+    change: 部品のモジュールの draw と呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/記載する-索引と用語集を記載する.mark.md
+    new: false
+    change: mount・render の呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
+    new: false
+    change: mountView・mountComments の呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/記載する-表に機能を付ける.md
+    new: false
+    change: 表のカスタム要素の columns[].render・validateKey の受け取り方を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/記載する-本文を部品で組む.mark.md
+    new: false
+    change: 呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 外部ライブラリのモジュールの draw と呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設定の libraries のモジュールの draw と呼び出しの例を 1 つのオブジェクトの引数に修正
+    status: todo

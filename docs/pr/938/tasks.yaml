@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:58:58.521423+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: 要件の `未確定`（利用側が呼ぶ・利用側が指定する関数の引数の構造）をユーザーに確認して決定する。案 B に決定したら skipped にする
+    updated_by: planner
+    updated_at: '2026-12-11T09:48:22.516754+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーの構成を変えない
