@@ -98,8 +98,10 @@ functions:
     container: src/compare/rows.ts
     kind: 関数
     scope: internal
-    summary: 2 つのコードブロックの `span.mdmark-code-line` の文字を `computeDiff` で比べ、`unit` が `line` の `change` の組を 1 つ返却する
+    summary: 2 つのコードブロックの行の文字を `computeDiff` で比べ、`unit` が `line` の `change` の組を 1 つ返却する
     description: |-
+      行は `code` の中の `span.mdmark-code-line` の文字にし、行に分けていない `code` は文字を改行で分けた行にする。
+      複製した `code` の中身は、行に分けていなければ行ごとの `span.mdmark-code-line`（文字は `span.mdmark-code-text`）に分け直してから、次のとおり行に `data-kind` を付ける。
       `before` は 1 つ目のコードブロックを複製し、削除した行に `data-kind="del"` を付け、2 つ目だけにある行の位置に `aria-hidden` の空きの行を入れる。
       `after` は 2 つ目を複製し、追加した行に `data-kind="add"` を付け、1 つ目だけにある行の位置に空きの行を入れる。
       `merged` は 2 つ目を複製し、削除した行を追加した行の前に配置して、どちらも `data-kind` を付ける。
