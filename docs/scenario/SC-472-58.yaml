@@ -496,6 +496,40 @@ scenarios:
       - 再生バーとダイアログが出ていない
       - 表の行が改ページで切れない
     test: test_normal_when_modal_media_printed
+  - name: 正常シナリオ（2 つの文を比べる範囲を印刷する）
+    setup:
+      - name: 文書を描いたページ
+        description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
+      - name: compare の範囲を持つ Markdown
+        description: '見せ方を記載しない `<!-- compare -->` の範囲と `<!-- compare: {"mode": "unified"} -->` の範囲を並べた文書。どちらも `### 現状`・`### 今後` の下に、項目を 1 つ書き換えた箇条書きを持つ'
+      - name: Mock
+        description: 正常シナリオと同じ。印刷の終わりは、媒体を `screen` に戻して印刷の後のイベントを送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        M->>M: タブの見せ方の範囲は 2 つの文を開く
+        B->>B: 印刷向けの CSS を適用する
+        B-->>U: 印刷の出力
+        B->>M: 印刷の後のイベント
+        B-->>U: 画面の表示に戻る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 印刷の前のイベントの後、タブの見せ方の範囲は `現状`・`今後` の 2 つの文が名前をタイトルにして縦に並んで表示されている
+      - 重ねるの見せ方の範囲は、削除・追加の色と左の余白の `−`・`+` が印刷に残っている
+      - 見せ方を選ぶボタンが印刷に出ていない
+      - 印刷の後のイベントの後、タブの見せ方の範囲は印刷の前に選んでいた `現状` だけが表示されている
+    test: test_normal_when_compare_printed
+    refs:
+      - SC-928-1#
 lead: 読者が mdmark の描いた文書を印刷・PDF にすると、折り畳みを全て開き、図表を改ページで切らず、ダークの配色を解除し、リンクの URL を併記して出す。印刷を終えると画面の表示に戻る。
 primary_actor: 読者
 stakeholders:

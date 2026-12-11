@@ -159,6 +159,33 @@ scenarios:
       - 終了コードが 0 で、書き出した Markdown の見出しの行が `## メモ`・`## 使用方法` で、名前の記載が残っていない
       - 目次の箇条書きの `メモ` のリンクが `#memo-a` を指し、`使用方法` のリンクが見出しの文字の ID を指す
     test: test_normal_when_heading_named
+  - name: 正常シナリオ（2 つの文を比べる範囲を書き出す）
+    setup:
+      - name: compare の範囲を持つ文書
+        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` とそれぞれの下の箇条書きを囲んだ文書 1 つと、設定'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant F as 出力のフォルダ
+        W->>C: Markdown に書き出すコマンド（文書のパス・出力のフォルダ）
+        C->>C: compare の範囲を 2 つの名前の見出しと中身にする
+        C->>F: Markdown を書き込む
+        C-->>W: 書き出したパス・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 0 で、書き出した Markdown に `<!--` が 0 件
+      - '`現状`・`今後` の見出しとそれぞれの箇条書きが、記載した順に残っている'
+    test: test_normal_when_compare_exported
+    refs:
+      - SC-928-1#
 refs:
   - SC-472-56#
   - SC-472-49#

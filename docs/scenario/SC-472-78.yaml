@@ -746,6 +746,37 @@ scenarios:
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_frontmatter_mismatch
+  - name: 正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）
+    setup:
+      - name: compare の記載の誤りを持つフォルダ
+        description: '正常シナリオのフォルダの 1 つ目の文書に、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ `<!-- compare -->` の範囲と、`<!-- compare: {"mode": "inline"} -->` で 2 つの見出しを囲んだ範囲を記載したもの'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant M as mdmark の点検の処理
+        W->>C: mdmark check
+        C->>C: 設定・索引・文書を読み込み、設定の Schema と build の対象を確認する
+        C->>M: checkIndex（索引・文書）
+        M-->>C: 空のずれの一覧
+        C->>C: compare の範囲の文の数とマーカーの引数を確認する
+        C-->>W: ファイル・場所・種類・内容の一覧・終了コード 0 以外
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 つの見出しの範囲のマーカーの行を指し、文の数と、比べられるのが 2 つの文であることを内容に記載した行がある
+      - '`inline` の範囲のマーカーの行を指し、記載できる値 `tabs`・`side-by-side`・`unified` を内容に記載した行がある'
+      - 終了コードが 0 以外
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_compare_drift
+    refs:
+      - SC-928-1#
 lead: 文書の作成者が `mdmark check` を実行し、設定ファイルと索引の構造・索引と文書のずれ・書き出す対象の有無・文書の本文にある知らないマーカー・図の部品の定義のずれ・廃止した `flow`・`sequence` の範囲を、ファイル・場所・種類・内容の一覧で受け取る。
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する
