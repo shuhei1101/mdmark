@@ -1,0 +1,104 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 設計書が既にあるため対象外
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue でないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 未検証の技術機構に依存しない記述の修正のため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 実装の振る舞いを変えず、記述を実装に合わせる修正だけのため、ドキュメント修正で扱う
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 画面を作らないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面を作らないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: 実装の振る舞いを変えず、SC-472-78・SC-472-43 の記述を実装に合わせる修正だけのため、ドキュメント修正で扱う
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 画面を作らないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データの構造を変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: インターフェース定義設計
+    status: skipped
+    reason: 入出力を変えず、IF-472-39・IF-472-36 の記述を実装に合わせる修正だけのため、ドキュメント修正で扱う
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM 呼び出しを変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: 精度評価の対象が無いため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 部品を変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: 画面を変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: モジュール構成設計
+    status: skipped
+    reason: モジュールの構成を変えず、MOD-472-34 の要約を実装に合わせる修正だけのため、ドキュメント修正で扱う
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: ドキュメント修正
+    status: todo
+    note: ガイド『CLI』『点検する』『描いた図を確認する』と、IF-472-39・IF-472-36・SC-472-78・SC-472-43・MOD-472-34 の要約の、図の部品と廃止した図の範囲の記述を実装に合わせる
+  - process: 単体テスト作成
+    status: skipped
+    reason: コードを変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 実装
+    status: skipped
+    reason: コードを変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'
+  - process: 結合テスト作成
+    status: skipped
+    reason: コードを変えないため
+    updated_by: planner
+    updated_at: '2026-12-11T07:31:03.413050+00:00'

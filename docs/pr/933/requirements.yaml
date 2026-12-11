@@ -1,0 +1,63 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: none
+    detail: 点検の振る舞いは変えず、受け取る一覧の説明の廃止した図の範囲に er を加える記述の修正だけ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-43.yaml
+    impact: none
+    detail: 描く振る舞いは変えず、最低限の保証と目次の要約の廃止した図の範囲に er を加え、描ける図から ER 図を除く記述の修正だけ
+    depends_on: []
+docs:
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: '`diagram_invalid` の行から `er` を除き、`retired_diagram` の行の廃止した図の範囲に `er` を追加する'
+    status: todo
+  - page: docs/guide/書き出す-点検する.mark.md
+    new: false
+    change: 点検の項目の部品の定義を読み込むマーカーから `er` を除き、廃止した図の範囲に `er` を追加する
+    status: todo
+  - page: docs/guide/図を描く-描いた図を確認する.mark.md
+    new: false
+    change: '`mdmark check` で見つかる廃止した図の範囲に `er` を追加する'
+    status: todo
+  - page: docs/interface/IF-472-39.ts.yaml
+    new: false
+    change: 出力の `kind` の説明の `retired_diagram` の廃止した図の範囲に `er` を追加する
+    status: todo
+  - page: docs/interface/IF-472-36.ts.yaml
+    new: false
+    change: 制約「照合する範囲」の図の部品の範囲から `er` を除く
+    status: todo
+  - page: docs/scenario/SC-472-78.yaml
+    new: false
+    change: 冒頭リードと成功時の保証の廃止した図の範囲に `er` を追加する
+    status: todo
+  - page: docs/scenario/SC-472-43.yaml
+    new: false
+    change: 最低限の保証の廃止した図の範囲に `er` を追加する
+    status: todo
+  - page: docs/scenario/index.yaml
+    new: false
+    change: SC-472-43 の行の要約の描く図から ER 図を除き、廃止した図の範囲に er を追加する
+    status: todo
+  - page: docs/scenario/README.md
+    new: false
+    change: SC-472-43 の行の概要を index.yaml の要約に合わせる
+    status: todo
+  - page: docs/module/index.yaml
+    new: false
+    change: MOD-472-34 の行の要約の図の部品から ER 図を除き、廃止した図の範囲に `er` を追加する
+    status: todo
+  - page: docs/module/README.md
+    new: false
+    change: MOD-472-34 の行の概要を index.yaml の要約に合わせる
+    status: todo
+scope_out:
+  - item: '`mdmark upgrade` の移行の手順の記述（ガイド『Mermaidと補足で図を描く』・IF-472-28・SC-472-27・SC-477-2・MOD-477-5・MOD-477-6・`src/map/convert.ts` のコメント）の `flow`・`sequence`'
+    reason: '`flow`・`sequence` を map の範囲へ書き換える手順の記述で、`er` は書き換えずに移行の報告に挙げるため、`er` が無いことが実装と合っている'
+    plan: none
+  - item: ER-477-1 の図の部品の一覧（`flow`・`sequence`・`chart`・`param`・`er`）
+    reason: 移行の手順のマーカーの引数の書き換えの記述で、書き換えの対象のマーカーとして `er` を含むのが正しい
+    plan: none
