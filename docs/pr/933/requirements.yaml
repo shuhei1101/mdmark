@@ -82,9 +82,15 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-11T07:35:15.660783+00:00'
+  - page: src/files.yaml
+    new: false
+    change: '`diagram/diagram.part.ts` の行の description から ER 図を除き、MOD-472-172 の description に合わせる'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:40:59.279673+00:00'
 scope_out:
   - item: '`mdmark upgrade` の移行の手順の記述（ガイド『Mermaidと補足で図を描く』・IF-472-28・SC-472-27・SC-477-2・MOD-477-5・MOD-477-6・`src/map/convert.ts` のコメント）の `flow`・`sequence`'
-    reason: '`flow`・`sequence` を map の範囲へ書き換える手順の記述で、`er` は書き換えずに移行の報告に挙げるため、`er` が無いことが実装と合っている'
+    reason: '`flow`・`sequence` を map の範囲へ書き換える手順（MOD-477-6）の記述で、`er` は別の手順（MOD-616-1・`migrations/v0.14.0`）が map の ER 図へ書き換えるため、`flow`・`sequence` の手順の記述に `er` が無いことが実装と合っている'
     plan: none
   - item: ER-477-1 の図の部品の一覧（`flow`・`sequence`・`chart`・`param`・`er`）
     reason: 移行の手順のマーカーの引数の書き換えの記述で、書き換えの対象のマーカーとして `er` を含むのが正しい
