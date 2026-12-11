@@ -34,7 +34,7 @@ data_models:
         description: 今の書き方の記載の警告に添える JSON のオブジェクトの例。持たないマーカーは `<!-- {名前} -->` を例にする
       - name: overridable
         type: boolean
-        description: 同じ名前の拡張・設定の `libraries` で上書きできるか。図の部品のマーカー（`flow`・`sequence`・`chart`・`param`・`er`）だけが `true`
+        description: 同じ名前の拡張・設定の `libraries` で上書きできるか。図の部品のマーカー（`chart`・`param`）と廃止した図の部品のマーカー（`flow`・`sequence`・`er`）だけが `true`
       - name: defaults
         type: Readonly<Record<string, unknown>>
         description: 引数を省いたときの値（最上位のキーの固定の値だけ）。描く処理はこの値を参照し、値を直書きしない

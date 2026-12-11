@@ -370,9 +370,9 @@ request:
     required: true
     location: argument
     description: '拡張のマーカーの名前（`<!-- {directive}: {JSON のオブジェクト} -->`）'
-    constraints: 英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param`・`er` と廃止した `flow`・`sequence` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない
+    constraints: 英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない
     example: greet
-    notes: 設定の `libraries` や図の部品のマーカー（`chart`・`param`・`er`）と、廃止した `flow`・`sequence` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
+    notes: 設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
   - name: extension.load
     type: () => Promise<MdmarkExtensionModule>
     required: true

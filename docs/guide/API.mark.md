@@ -810,7 +810,7 @@ registerExtension({
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
 | `extension.name` | 必須 | 拡張の名前。空にできない。通知ブロック・記載の警告・`console.error` に出す |
-| `extension.directive` | 必須 | 拡張のマーカーの名前（`<!-- {directive}: {引数} -->`）。英小文字で始まり、英小文字・数字・`-` だけを持つ。`features`・`page` と、記法のマーカー（図の部品のマーカーと廃止した `flow`・`sequence` を除く。`table`・`tabs`・`tree`・`view` など）と、登録済みの拡張の `directive` は使用できない。設定の `libraries` や図の部品のマーカー（`chart`・`param`・`er`）、廃止した `flow`・`sequence` に同じ名前があるときは、拡張を優先する |
+| `extension.directive` | 必須 | 拡張のマーカーの名前（`<!-- {directive}: {引数} -->`）。英小文字で始まり、英小文字・数字・`-` だけを持つ。`features`・`page` と、記法のマーカー（図の部品のマーカーと廃止した `flow`・`sequence`・`er` を除く。`table`・`tabs`・`tree`・`view` など）と、登録済みの拡張の `directive` は使用できない。設定の `libraries` や図の部品のマーカー（`chart`・`param`）、廃止した `flow`・`sequence`・`er` に同じ名前があるときは、拡張を優先する |
 | `extension.load` | 必須 | 拡張のモジュールを読み込む関数。文書にマーカーがあるときだけ、`mount` と `update` が描くごとに 1 回呼ぶ。同じ文書の同じ拡張のマーカーでは 1 回だけ呼ぶ |
 | `extension.schema` | 任意 | マーカーの引数を検査する Standard Schema。zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる。省くと検査しない |
 | `extension.toMarkdown` | 任意 | 書き出しのフック。[`toPureMarkdown`](#文書を純粋な-markdown-にする) だけが `value`（`draw` と同じ `{ options; definition? }`）で呼び、返却した Markdown の文字列（`Promise` でもよい）をマーカーの場所に入れる。省くと書き出しでそのマーカーを取り除く |
@@ -844,7 +844,7 @@ JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit`
 | 例外 | 発生条件 |
 | --- | --- |
 | `TypeError` | `name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、`schema` が `~standard` を持たない、または `toMarkdown` が関数でない。メッセージに合わない項目の名前を含める |
-| `Error` | `directive` が `features`・`page`・記法のマーカー（図の部品のマーカーと廃止した `flow`・`sequence` を除く）、または登録済みの拡張の `directive` と同じ。メッセージに重なった名前を含める |
+| `Error` | `directive` が `features`・`page`・記法のマーカー（図の部品のマーカーと廃止した `flow`・`sequence`・`er` を除く）、または登録済みの拡張の `directive` と同じ。メッセージに重なった名前を含める |
 
 描くときは例外を投げず、そのマーカーの場所だけを替えて、ほかは描く。
 
