@@ -39,10 +39,11 @@ functions:
 
       `rows` の全ての `kind` が `same` で `shown` が `tabs` でないときは、中身の頭に `renderDiffMessage({ kind: "identical" })` を配置し、中身を `after` の 1 つだけにする。
       `collapse` が `closed`・`open` なら、`renderCollapsible` の折り畳み（見出しは `title` か `比較（{名前のタグを除いた文字を・で並べたもの}）`）に入れる。
+      `narrow` が真なら `div.mdmark-compare` に `data-narrow` を付ける。
       名前は行内の HTML（エスケープ済み）としてそのまま配置する。
     args:
       - name: options
-        type: '{ names: string[]; texts: string[]; sources?: { markdown: string; line: number }[]; mode?: CompareMode; shown?: CompareMode; rows?: CompareRow[]; idPrefix?: string; collapse?: "none" | "closed" | "open"; title?: string }'
+        type: '{ names: string[]; texts: string[]; sources?: { markdown: string; line: number }[]; mode?: CompareMode; shown?: CompareMode; rows?: CompareRow[]; idPrefix?: string; collapse?: "none" | "closed" | "open"; title?: string; narrow?: boolean }'
         required: true
         description: 部品設計の引数と、文ごとの中身の Markdown と開始の行、横並びの列の見出しの `id` の頭（`shown` が `side-by-side` のときに必須）
     returns:
@@ -103,6 +104,12 @@ functions:
         condition: '`sources` が `[{ markdown: "<b>A</b> & \"B\"", line: 3 }, { markdown: "C", line: 5 }]`'
         mock: なし
         expected: 1 つ目の `mdmark-compare-text` が `data-source="&lt;b&gt;A&lt;/b&gt; &amp; &quot;B&quot;"` と `data-source-line="3"` を持つ
+      - name: test_render_compare_when_narrow
+        case: 正常
+        summary: 描く先が狭いときは data-narrow を付ける
+        condition: タブの見せ方で `narrow` を `true` にしたものと、指定しないもの
+        mock: なし
+        expected: 1 つ目の `mdmark-compare` が `data-narrow` を持ち、2 つ目は持たない
 tags:
   - name: topic:差分
     main: true

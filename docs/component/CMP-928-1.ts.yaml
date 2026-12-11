@@ -76,6 +76,12 @@ args:
     default: なし（`比較（{2 つの文の名前を・で並べたもの}）`）
     enabled_when: '`collapse` が `closed`・`open` のとき'
     description: 折り畳みの見出し（`collapse.title` の値）。`summary` の文字にする
+  - name: narrow
+    type: boolean
+    required: false
+    default: 'false'
+    enabled_when: '`shown` を指定したとき'
+    description: 描く先の幅が 48rem 未満か。`true` なら `div.mdmark-compare` に `data-narrow` を付け、横並びのボタンを出さず、タブの見せ方では見せ方のボタンをタブの並びの上の行に配置する。`mount` が描く先の幅で決め、印刷では指定しない
 events:
   - name: 見せ方を選ぶ
     when: 見せ方のボタンを押すか、ボタンにフォーカスがあるときに Enter・Space を押す
@@ -175,6 +181,8 @@ states:
         value: side-by-side
       - name: shown
         value: inline
+      - name: narrow
+        value: 'true'
     notes:
       中身: '`rows` は SideBySide と同じ'
   - name: NarrowLongNames
@@ -187,6 +195,8 @@ states:
         value: tabs
       - name: selected
         value: '0'
+      - name: narrow
+        value: 'true'
   - name: Closed
     description: 閉じた折り畳み（`closed`）。見出し `比較（変更前・変更後）` だけが見える
     args:
@@ -257,7 +267,7 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の 2 つの文を比べる範囲のフローを変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`render` は `<div class="mdmark-compare" data-mode="{mode}"><div class="mdmark-compare-text"><p class="mdmark-compare-name">{名前}</p>{中身}</div>…</div>` を出す。`shown` を指定すると頭に `div.mdmark-compare-bar` を配置し、バーの中に見せ方ごとの左の要素（タブの並び・凡例。横並びは無し）と `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">` の 3 つの `button`（`data-mode` が `tabs`・`side-by-side`・`inline`、文言が `タブ`・`横並び`・`インライン`）を並べ、`div.mdmark-compare-body` に見せ方の中身を入れる。2 つの文が同じで `shown` が `tabs` でないときは、中身の頭に `差分なし` を配置する。`collapse` が `closed`・`open` のときは `mdmark-compare` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）'
+  HTML: '`render` は `<div class="mdmark-compare" data-mode="{mode}"><div class="mdmark-compare-text"><p class="mdmark-compare-name">{名前}</p>{中身}</div>…</div>` を出す。`shown` を指定すると頭に `div.mdmark-compare-bar` を配置し、バーの中に見せ方ごとの左の要素（タブの並び・凡例。横並びは無し）と `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">` の 3 つの `button`（`data-mode` が `tabs`・`side-by-side`・`inline`、文言が `タブ`・`横並び`・`インライン`）を並べ、`div.mdmark-compare-body` に見せ方の中身を入れる。2 つの文が同じで `shown` が `tabs` でないときは、中身の頭に `差分なし` を配置する。`narrow` が `true` のときは `div.mdmark-compare` に `data-narrow` を付ける。`collapse` が `closed`・`open` のときは `mdmark-compare` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）'
   外観: '見せ方のボタンの並びは 3 つの見せ方でバーの右端の同じ位置にある。描く先の幅が 48rem 未満のときは、コンテナクエリで横並びのボタンを `display: none` にし、タブの見せ方では見せ方のボタンをタブの並びの上の行へ移して、2 つのタブが並びの幅を分け合い、長い名前をタブの中で折り返す。横並びの列の間は 3rem（色の面が列の外へ広がる幅の左 1.75rem・右 0.75rem に 0.5rem を足した値）。印刷の媒体では見せ方のボタンを出さず、横並びは幅によらず 2 列。モックは `docs/mock/components/compare/`（確認ログの決定: 色分けの単位は B、`差分なし`、ボタンの文言 `タブ`・`横並び`・`インライン`）'
   再利用と新規作成の判定: |-
     | 候補 | 判定 | 理由 |
