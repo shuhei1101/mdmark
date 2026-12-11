@@ -5,6 +5,7 @@ import {
   type PacketStyle,
 } from "./map/packet.ts";
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { featureDefaults } from "./syntax-definitions.ts";
 import {
   DEFAULT_LONG_COLUMN_MIN_EM,
@@ -427,9 +428,6 @@ export const MAP_DASHES = [
 export const MAP_WIDTHS = ["thin", "normal", "thick"] as const;
 /** map の図の、線の矢じりに記載できる値 */
 export const MAP_HEADS = ["filled", "open", "none"] as const;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 値が並びにあればその値、無ければ undefined */
 const oneOf = <T extends string>({

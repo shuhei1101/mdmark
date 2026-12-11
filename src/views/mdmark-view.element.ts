@@ -1,4 +1,5 @@
 import { loadPartModule } from "../part-modules.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import {
   captureTableState,
@@ -67,10 +68,6 @@ const BaseElement: typeof HTMLElement =
 
 /** 指定の誤り */
 type ViewIssue = { name: string; reason: string };
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** `items` の構造とキーの重なりを確かめ、誤りがあれば最初の 1 つを返却する */
 const checkItems = (items: unknown): ViewIssue | undefined => {

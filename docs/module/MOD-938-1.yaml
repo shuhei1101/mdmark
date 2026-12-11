@@ -131,4 +131,4 @@ tags:
   - name: topic:型
   - name: action:検証
 notes:
-  再利用と新規作成の判定: '探した単語: `isRecord`・`defined`・`hasOwn`・`code`・`includes`。見つかった候補: `src/config.ts`・`src/views/spec.ts`・`src/map/spec.ts` など 11 のファイルがそれぞれ非公開の `isRecord` を持つが、共通の置き場は無い。判定: 型の断定（`as`・`!`）をなくすために全体で使用するので `src/shared/` に新規作成する。既にある非公開の `isRecord` はこの作業では置き換えない'
+  再利用と新規作成の判定: '探した単語: `isRecord`・`defined`・`hasOwn`・`code`・`includes`。見つかった候補: `src/`・`scripts/`・`tests/` の 21 のファイルがそれぞれ同じ中身の非公開の `isRecord` を持ち、共通の置き場は無い。判定: 型の断定（`as`・`!`）をなくすために全体で使用するので `src/shared/` に新規作成し、21 のファイルの非公開の `isRecord` を削除してこの関数を import する。置き換えたファイル: `src/config.ts`・`src/config-files.ts`・`src/cli/aliases.ts`・`src/cli/migrations.ts`・`src/cli/upgrade.ts`・`src/comments/mdmark-comment-list.element.ts`・`src/views/spec.ts`・`src/views/mdmark-view.element.ts`・`src/plugin/arguments.ts`・`src/plugin/guide-notice.ts`・`src/plugin/guide.ts`・`src/plugin/prompt.ts`・`src/shared/document-state.logic.ts`・`src/knowledge/aliases.ts`・`src/knowledge/index-shape.ts`・`src/map/spec.ts`・`src/map/convert.ts`・`src/mdmark-style/settings.ts`・`scripts/migrations.ts`・`scripts/skill-md.ts`・`tests/unit/src/render/mark-schema.test.ts`'

@@ -1,6 +1,6 @@
 import { parseDefinitionJson } from "../diagram/definition.ts";
 import { findDiagramBlocks } from "../diagram/diagram.syntax.ts";
-import { defined, entryOf } from "../shared/narrow.logic.ts";
+import { defined, entryOf, isRecord } from "../shared/narrow.logic.ts";
 import type { MapKind, MapLine } from "./spec.ts";
 
 /** 廃止したフロー図の定義（変換が参照する項目だけ） */
@@ -272,10 +272,6 @@ const inlineJson = (value: unknown): string => {
   };
   return serialize(value).replaceAll("--", "-\\u002d");
 };
-
-/** 値がオブジェクト（配列を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 値の並びの要素ごとに、文字の項目が揃っているかを確かめ、無ければ読めない理由を返却する */
 const missingText = ({

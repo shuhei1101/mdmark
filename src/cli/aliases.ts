@@ -6,14 +6,10 @@ import {
   type MdmarkAlias,
   type MdmarkAliasSource,
 } from "../knowledge/aliases.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import type { CheckIssue } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { globFiles } from "./documents.ts";
-
-/** 値がキーと値の組か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-};
 
 /** 読み込む `aliases` の行かを確認する関数を作る（`enabled: false`・`id` が空・`paths` が無い・`rowIds` にある前の行と同じ `id` の行は、`buildAliases` が使用しないためファイルも読み込まない） */
 const isReadRowAfter =

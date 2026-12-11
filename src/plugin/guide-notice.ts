@@ -3,6 +3,7 @@ import { tmpdir as osTmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMarkMarkdown } from "../knowledge/paths.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { loadPrompt, PromptError, renderPrompt } from "./prompt.ts";
 
 /** 案内したセッションを記録するフォルダを指定する環境変数 */
@@ -30,10 +31,6 @@ type NoticeInput = {
   tool_input?: unknown;
   prompt?: unknown;
 };
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 呼び出しが案内する条件に合えば案内するきっかけを、合わなければ `null` を返却する */
 export const noticeHead = ({

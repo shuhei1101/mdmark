@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** `buildAliases` が受け付ける `alias_type` の値。`env` を含む */
 export const ALIAS_TYPES = [
   "term",
@@ -143,11 +144,6 @@ const LIST_KEYS = new Set<string>(["aliases", "avoid", "related"]);
 
 /** 設定ファイルの既定の名前 */
 const DEFAULT_CONFIG_FILE = "mdmark.config.yaml";
-
-/** 値がオブジェクト（配列を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-};
 
 /** 値が空でない文字列か */
 const isFilled = (value: unknown): value is string => {

@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderCommentList } from "./comment-list.part.ts";
 import type { MdmarkCommentEditDetail } from "./mdmark-comments.element.ts";
@@ -119,10 +120,6 @@ const EDITOR_SELECTOR = "textarea.mdmark-comment-list-textarea";
 
 /** 要素ごとの `id` の通し番号 */
 let listCounter = 0;
-
-/** 値がオブジェクト（`null`・配列を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** コメントの必須のキー */
 const COMMENT_KEYS = ["id", "body", "createdAt"] as const;

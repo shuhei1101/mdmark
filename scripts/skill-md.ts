@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { parse, stringify } from "yaml";
+import { isRecord } from "../src/shared/narrow.logic.ts";
 
 /** リポジトリの直下からのエージェントフローのフォルダ */
 export const AGENT_FLOW_DIR = "docs/agent-flow";
@@ -31,10 +32,6 @@ type SkillSpec = {
   allowed_tools?: string[];
   frontmatter?: Record<string, unknown>;
 };
-
-/** 値がオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 工程で使用するコマンドを示す行にする。コマンドが無ければ undefined */
 const commandLine = (calls: FlowCall[]): string | undefined => {

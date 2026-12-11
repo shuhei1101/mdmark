@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Environment, Interpreter, Template } from "@huggingface/jinja";
 import { parse } from "yaml";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** パッケージの直下からのプロンプトファイルのフォルダ */
 export const PROMPTS_DIR = "content/prompts";
@@ -272,10 +273,6 @@ const evaluateWhen = ({
   }
   return new Interpreter(env).evaluate(expression, env).__bool__().value;
 };
-
-/** 値がオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** プロンプトファイルの種類 */
 const PROMPT_KINDS: readonly string[] = ["instructions", "tool", "hook"];

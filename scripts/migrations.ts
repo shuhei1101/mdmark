@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { parse } from "yaml";
 import { MIGRATIONS_DIR, readStepsFile } from "../src/cli/migrations.ts";
 import { compareVersions, VERSION_PATTERN } from "../src/cli/versions.ts";
+import { isRecord } from "../src/shared/narrow.logic.ts";
 
 /** 変えたら移行の手順を求める `schemas/` のファイル */
 const CHECKED_SCHEMAS = [
@@ -37,11 +38,6 @@ const noStepsEntryOf = (
     typeof sha256 === "string"
     ? { version, schema, sha256 }
     : undefined;
-};
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
 /** ファイルの中身の SHA-256（16 進数） */

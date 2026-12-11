@@ -1,4 +1,4 @@
-import { entryOf, oneOf } from "../shared/narrow.logic.ts";
+import { entryOf, isRecord, oneOf } from "../shared/narrow.logic.ts";
 import type { PacketStyle } from "./packet.ts";
 /** map の書き方の誤りの項目の種類（点検のずれの種類と同じ名前） */
 export type MapProblemKind =
@@ -82,9 +82,6 @@ const invalidArg = ({
   kind: "map_invalid_value",
   message: `マーカーの引数 \`${key}\` は${expected}で記載してください。既定の値で描いています。`,
 });
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** JSON を読む（読めなければ `undefined`） */
 const parseJson = (text: string): unknown => {

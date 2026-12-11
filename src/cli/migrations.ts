@@ -10,6 +10,7 @@ import {
   parse,
   parseDocument,
 } from "yaml";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { CliError } from "./errors.ts";
 import { compareVersions, VERSION_PATTERN } from "./versions.ts";
 
@@ -134,11 +135,6 @@ const STEP_FILES: string[] = ["config", "index"];
 
 /** `files` に記載できる値 */
 const CALL_FILES: string[] = ["config", "index", "documents"];
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-};
 
 /** 手順の `op` の名前か */
 const isStepOp = (op: string): op is keyof typeof STEP_KEYS =>

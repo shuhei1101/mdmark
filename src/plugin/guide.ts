@@ -1,5 +1,5 @@
 import type { IndexProblem } from "../knowledge/index-shape.ts";
-import { oneOf } from "../shared/narrow.logic.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 
 /** ガイドの索引の 1 行 */
 export type GuideEntry = {
@@ -21,11 +21,6 @@ const ENTRY_KEYS = ["name", "when", "summary", "page"] as const;
 const PAGE_PREFIX = "docs/";
 /** 本文のページの拡張子 */
 const PAGE_SUFFIX = ".md";
-
-/** 値がオブジェクト（配列でない）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-};
 
 /** 行のキーと値の型の合わない場所 */
 const entryShapeProblems = ({

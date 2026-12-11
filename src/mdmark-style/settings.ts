@@ -1,4 +1,5 @@
 import { parse } from "yaml";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** 設定ファイルを既定と違う場所に置くときにパスを記載する環境変数の名前。`$.env.get` には文字列リテラルで記載する */
 export const CONFIG_ENV = "MDMARK_STYLE_CONFIG";
@@ -121,9 +122,6 @@ export const settingsPath = async ($: SettingsEngine): Promise<string> => {
   const base = (await $.env.get("XDG_CONFIG_HOME")) || `${home}/.config`;
   return `${expandHome({ path: base, home })}/mdmark-style/settings.yaml`;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 型の合わないキーの例外 */
 const keyError = ({

@@ -3,7 +3,7 @@ import type {
   JsonSchemaValidatorResult,
   jsonSchemaValidator,
 } from "@modelcontextprotocol/server";
-import { oneOf } from "../shared/narrow.logic.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 
 /** ツールの引数 1 つの構造（JSON Schema 2020-12 のうち使用する範囲） */
 export type ArgumentSchema = {
@@ -50,11 +50,6 @@ export const ACCEPT_ALL_VALIDATOR: jsonSchemaValidator = {
         ? { valid: true, data: input, errorMessage: undefined }
         : { valid: false, data: undefined, errorMessage: "" };
   },
-};
-
-/** 値がオブジェクト（配列と null を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
 /** 値の型が、引数の構造の型のどれかに該当するか */

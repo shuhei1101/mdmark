@@ -1,4 +1,4 @@
-import { oneOf } from "../shared/narrow.logic.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 /** 文書のタグのうち、主題のタグかを持つオブジェクト */
 export type MdmarkIndexDocTag = {
   /** タグの名前 */
@@ -152,11 +152,6 @@ export type IndexProblem = {
   where: string;
   /** 合わない内容 */
   message: string;
-};
-
-/** 値がオブジェクト（配列でない）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
 /** 文字列のキーの値を確かめ、合わなければ理由を返却する。空にできるキーだけ空文字を受ける */

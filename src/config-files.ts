@@ -8,7 +8,7 @@ import {
   type MdmarkConfig,
   MEDIA_PERCENT_PATTERN,
 } from "./config.ts";
-import { errorCodeOf } from "./shared/narrow.logic.ts";
+import { errorCodeOf, isRecord } from "./shared/narrow.logic.ts";
 
 /** `mdmark build` が読み込む設定の `build` */
 export type BuildConfig = {
@@ -48,11 +48,6 @@ export type CheckConfig = {
   ignore?: string[];
   /** 記法を含む純粋な `.md` に、拡張子を `.mark.md` に変えるよう提案するか（省略時は提案する） */
   suggestMarkExtension?: boolean;
-};
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
 /** 値が文字列だけの並びか */

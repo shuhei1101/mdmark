@@ -2,6 +2,7 @@ import type { MapState } from "../map/state.ts";
 import type { SectionStates } from "../section/section.interact.ts";
 import type { TableSortFilterStates } from "../table/table.interact.ts";
 import type { TabStates } from "../tabs/tabs.interact.ts";
+import { isRecord } from "./narrow.logic.ts";
 import type { PartStates } from "./part-states.interact.ts";
 
 /** 文書ごとの状態を記載する sessionStorage のキーの頭 */
@@ -78,10 +79,6 @@ export const documentStateKey = ({
   documentKey: string;
 }): string =>
   `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([pathname, documentKey])}`;
-
-/** 配列でないオブジェクトか */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** オブジェクトの値のうち `accept` に合うものだけを残す */
 const pickEntries = <Value>({

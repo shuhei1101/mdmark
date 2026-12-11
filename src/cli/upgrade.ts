@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { isMap, parse, parseDocument } from "yaml";
 import { resolveSettingsPath, validateSettingsKeys } from "../config-files.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { restoreBackup, takeBackup } from "./backup.ts";
 import { CHANGELOG_FILE, changelogRows } from "./changelog.ts";
 import { type CheckIssue, collectCheckIssues } from "./check.ts";
@@ -41,11 +42,6 @@ const VERSION_QUESTION =
 
 /** 壊す手順の確認の質問 */
 const CONFIRM_QUESTION = `壊す手順を適用してよいですか（${CONFIRM_ANSWER} で適用する）:`;
-
-/** 値が連想配列（`null`・配列を除くオブジェクト）か */
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-};
 
 /** OS の区切りを `/` にそろえる */
 const toPosix = (path: string): string => {
