@@ -433,7 +433,7 @@ async function attachWithHooks(
     attachMap({
       root,
       config: resolveConfig({ config: { map: CONFIG } }),
-      hooks: hooks as Parameters<typeof attachMap>[2],
+      hooks: hooks as Parameters<typeof attachMap>[0]["hooks"],
     }),
   );
   return root;

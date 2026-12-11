@@ -87,7 +87,13 @@ export function wrapRangeScript(options: {
 }
 
 /** 範囲の根の要素の前に記載の警告を配置する */
-function warnBefore(scope: Element, message: string): void {
+function warnBefore({
+  scope,
+  message,
+}: {
+  scope: Element;
+  message: string;
+}): void {
   scope.insertAdjacentHTML("beforebegin", renderSyntaxWarning({ message }));
 }
 
@@ -105,8 +111,7 @@ function evaluateScript(options: {
   const registry = window as unknown as Record<string, unknown>;
   let registered: ((...args: unknown[]) => void) | undefined;
   registry[HTML_SCRIPTS_REGISTRY] = (
-    index: number,
-    run: (...args: unknown[]) => void,
+    ...[index, run]: [index: number, run: (...args: unknown[]) => void]
   ) => {
     if (index === options.index) {
       registered = run;
@@ -154,7 +159,13 @@ const thrownMessage = (lang: ScriptLanguage): string =>
   `範囲の \`${lang}\` が例外を投げたため、動きを付けずに描いています。内容はブラウザのコンソールに出しています。`;
 
 /** 関数を呼び、例外を投げたら例外を投げたときの失敗にする */
-function attempt(lang: ScriptLanguage, run: () => unknown): ScriptOutcome {
+function attempt({
+  lang,
+  run,
+}: {
+  lang: ScriptLanguage;
+  run: () => unknown;
+}): ScriptOutcome {
   try {
     return { ok: true, value: run() };
   } catch (error) {
@@ -177,7 +188,7 @@ function exportEmbedded(options: {
       error: new Error("書き出した HTML に範囲のスクリプトがありません"),
     };
   }
-  return attempt(lang, load);
+  return attempt({ lang, run: load });
 }
 
 /** 範囲のコードを CommonJS に変えて `script` 要素で動かし、既定のエクスポートを得る */
@@ -206,9 +217,12 @@ function exportTranspiled(options: {
     return { ok: false, message: syntaxErrorMessage(lang), error: scriptError };
   }
   const module: { exports: Record<string, unknown> } = { exports: {} };
-  return attempt(lang, () => {
-    run(module, module.exports, rejectRequire);
-    return module.exports.default;
+  return attempt({
+    lang,
+    run: () => {
+      run(module, module.exports, rejectRequire);
+      return module.exports.default;
+    },
   });
 }
 
@@ -226,16 +240,20 @@ function startScript(options: {
       error: new TypeError("既定のエクスポートが関数ではありません"),
     };
   }
-  return attempt(lang, () =>
-    (exported as (root: HTMLElement) => unknown)(scope),
-  );
+  return attempt({
+    lang,
+    run: () => (exported as (root: HTMLElement) => unknown)(scope),
+  });
 }
 
 /** 変換のライブラリを読み込めないとき、今の文書なら全ての範囲の前に通知ブロックを配置する */
-function noticeTranspilerFailure(
-  templates: HTMLTemplateElement[],
-  isCurrent: () => boolean,
-): void {
+function noticeTranspilerFailure({
+  templates,
+  isCurrent,
+}: {
+  templates: HTMLTemplateElement[];
+  isCurrent: () => boolean;
+}): void {
   if (!isCurrent()) {
     return;
   }
@@ -289,7 +307,7 @@ function runTemplate(options: {
     ? startScript({ exported: loaded.value, scope, lang })
     : loaded;
   if (!started.ok) {
-    warnBefore(scope, started.message);
+    warnBefore({ scope, message: started.message });
     console.error(`mdmark: 範囲のスクリプト ${index}`, started.error);
     return undefined;
   }
@@ -330,7 +348,7 @@ export async function runHtmlScripts(options: {
         `mdmark: 範囲のスクリプトを変換するライブラリを読み込めません: ${options.url}`,
         error,
       );
-      noticeTranspilerFailure(templates, isCurrent);
+      noticeTranspilerFailure({ templates, isCurrent });
       return noop;
     }
   }

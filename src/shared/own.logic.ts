@@ -2,7 +2,13 @@
 export const SLOT_MARKER = "\u0000mdmark-slot\u0000";
 
 /** 部品の HTML の全ての開始タグに `data-mdmark-own="{nonce}"` を追加する。閉じタグと文字はそのまま */
-export function markOwn(html: string, nonce: string): string {
+export function markOwn({
+  html,
+  nonce,
+}: {
+  html: string;
+  nonce: string;
+}): string {
   return html.replace(
     /<([a-zA-Z][a-zA-Z0-9-]*)/g,
     `<$1 data-mdmark-own="${nonce}"`,

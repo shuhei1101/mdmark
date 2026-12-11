@@ -35,10 +35,13 @@ function rowOf(line: string): ChangelogRow | undefined {
 }
 
 /** 版が `from` より後で `to` 以前か */
-function inRange(
-  version: string,
-  range: { from: string; to: string },
-): boolean {
+function inRange({
+  version,
+  range,
+}: {
+  version: string;
+  range: { from: string; to: string };
+}): boolean {
   return (
     compareVersions(version, range.from) > 0 &&
     compareVersions(version, range.to) <= 0
@@ -63,7 +66,7 @@ export function changelogRows(options: {
       break;
     }
     const row = rowOf(line);
-    if (row && inRange(row.version, options)) {
+    if (row && inRange({ version: row.version, range: options })) {
       rows.push(row);
     }
   }

@@ -109,7 +109,7 @@ export const writeMermaidFixtures = async (options: {
     });
     await page.goto(`${ORIGIN}/`);
     /** 1 つのソースを描き、今の配色と印刷のための SVG を返却する */
-    const draw = (source: string, dark: boolean) =>
+    const draw = ({ source, dark }: { source: string; dark: boolean }) =>
       page.evaluate(
         async ({ source, dark }) => {
           const root = document.getElementById("root") as HTMLElement;
@@ -150,7 +150,13 @@ export const writeMermaidFixtures = async (options: {
         { source, dark },
       );
     await mkdir(join(root, FIXTURES_DIR), { recursive: true });
-    const write = async (name: string, svg: string): Promise<void> => {
+    const write = async ({
+      name,
+      svg,
+    }: {
+      name: string;
+      svg: string;
+    }): Promise<void> => {
       const file = join(root, FIXTURES_DIR, `${name}.svg`);
       await writeFile(file, `${svg}\n`);
       written.push(file);
@@ -162,18 +168,18 @@ export const writeMermaidFixtures = async (options: {
           `モックに ${Number(position) + 1} 番目の mermaid のソースがありません`,
         );
       }
-      const { screen } = await draw(source, false);
-      await write(name, screen);
+      const { screen } = await draw({ source, dark: false });
+      await write({ name, svg: screen });
       if (name === DARK_FIXTURE) {
-        const darkDrawn = await draw(source, true);
-        await write(`${name}-dark`, darkDrawn.screen);
-        await write(`${name}-print`, darkDrawn.print);
+        const darkDrawn = await draw({ source, dark: true });
+        await write({ name: `${name}-dark`, svg: darkDrawn.screen });
+        await write({ name: `${name}-print`, svg: darkDrawn.print });
       }
     }
-    await write(
-      LINKED_FIXTURE.name,
-      (await draw(LINKED_FIXTURE.source, false)).screen,
-    );
+    await write({
+      name: LINKED_FIXTURE.name,
+      svg: (await draw({ source: LINKED_FIXTURE.source, dark: false })).screen,
+    });
   } finally {
     await browser.close();
   }

@@ -76,10 +76,13 @@ const visibleRectOf = (viewport: HTMLElement): FocusRect => {
 };
 
 /** 図の枠の中を、指定したノードか参加者を囲む矩形が見える位置へ、倍率を変えずに移し、読者が表示する枠を触ったら resume まで止める */
-export const createFollow = (
-  figure: HTMLElement,
-  reducedMotion: boolean,
-): FollowHandle => {
+export const createFollow = ({
+  figure,
+  reducedMotion,
+}: {
+  figure: HTMLElement;
+  reducedMotion: boolean;
+}): FollowHandle => {
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
   );

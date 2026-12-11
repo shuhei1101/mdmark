@@ -26,7 +26,7 @@ async function listen(server: Server): Promise<number> {
 
 /** 代役の配信（このブランチでビルドした mdmark の配布物とタグ一覧）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */
 export async function runIntegrationTests(): Promise<void> {
-  const stub: Parameters<typeof createStubServer>[0] = {
+  const stub: Parameters<typeof createStubServer>[0]["stub"] = {
     tags: ["v0.10.0"],
     mode: { tags: "ok", dist: "ok" },
     requests: [],
@@ -34,7 +34,7 @@ export async function runIntegrationTests(): Promise<void> {
   };
   // 配布物は、このブランチのソースを一時フォルダにビルドして配る（`dist/` は書き換えない）
   const built = await createBuiltRoot();
-  const server = createStubServer(stub, join(built.root, "dist"));
+  const server = createStubServer({ stub, distDir: join(built.root, "dist") });
   const port = await listen(server);
   const origin = `http://127.0.0.1:${port}`;
   // 見本のワークスペース: 見出し・表・注意書きを持つ `guide.md`

@@ -64,7 +64,10 @@ export async function createBuiltRoot(): Promise<{
     join(root, "node_modules"),
     "dir",
   );
-  const code = await main([], { root, maxBytes: MAX_DIST_FILE_BYTES });
+  const code = await main({
+    argv: [],
+    options: { root, maxBytes: MAX_DIST_FILE_BYTES },
+  });
   if (code !== 0) {
     throw new Error("結合テスト用の配布物をビルドできなかった");
   }

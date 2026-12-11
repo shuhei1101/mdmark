@@ -11,11 +11,11 @@ export type PartLoaderName = PartName | "mermaid";
 
 /** map の部品のモジュール（`dist/map.js`）の構造 */
 export type MapPartModule = {
-  attachMap: (
-    root: HTMLElement,
-    config: ResolvedConfig,
-    hooks?: MapHooks,
-  ) => () => void;
+  attachMap: (args: {
+    root: HTMLElement;
+    config: ResolvedConfig;
+    hooks?: MapHooks;
+  }) => () => void;
 };
 
 /** 部品の名前ごとのモジュールの構造 */
@@ -77,7 +77,7 @@ export const mermaidByLoader = new Map<
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
 /** エラーに読み込んだ URL を `cause` として持たせる。持っていれば変えない */
-function withUrl(error: unknown, url: string): Error {
+function withUrl({ error, url }: { error: unknown; url: string }): Error {
   if (error instanceof Error) {
     error.cause ??= url;
     return error;
@@ -86,16 +86,20 @@ function withUrl(error: unknown, url: string): Error {
 }
 
 /** 部品のモジュールを読み込み、export の構造を確認して返却する。`url` はエラーの `cause` と戻り値に持たせる */
-async function readPartModule(
-  name: PartName,
-  url: string,
-  importModule: ImportModule,
-): Promise<LoadedPart<PartName>> {
+async function readPartModule({
+  name,
+  url,
+  importModule,
+}: {
+  name: PartName;
+  url: string;
+  importModule: ImportModule;
+}): Promise<LoadedPart<PartName>> {
   let module: Record<string, unknown>;
   try {
     module = await importModule(url);
   } catch (error) {
-    throw withUrl(error, url);
+    throw withUrl({ error, url });
   }
   for (const exported of PART_EXPORTS[name]) {
     if (typeof module[exported] !== "function") {
@@ -111,26 +115,34 @@ async function readPartModule(
 }
 
 /** `baseUrl` の隣の配布ファイルを読み込む。URL を作れないときは同期で投げずに reject し、エラーの `cause` に配布ファイルの名前を持たせる */
-async function readSiblingPartModule(
-  name: PartName,
-  importModule: ImportModule,
-  baseUrl: string,
-): Promise<LoadedPart<PartName>> {
+async function readSiblingPartModule({
+  name,
+  importModule,
+  baseUrl,
+}: {
+  name: PartName;
+  importModule: ImportModule;
+  baseUrl: string;
+}): Promise<LoadedPart<PartName>> {
   let url: string;
   try {
     url = new URL(`./${PART_MODULE_FILES[name]}`, baseUrl).href;
   } catch (error) {
-    throw withUrl(error, PART_MODULE_FILES[name]);
+    throw withUrl({ error, url: PART_MODULE_FILES[name] });
   }
-  return readPartModule(name, url, importModule);
+  return readPartModule({ name, url, importModule });
 }
 
 /** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる */
-export function loadPartModule<Name extends PartName>(
-  name: Name,
-  importModule: ImportModule = importByUrl,
-  baseUrl: string = import.meta.url,
-): Promise<LoadedPart<Name>> {
+export function loadPartModule<Name extends PartName>({
+  name,
+  importModule = importByUrl,
+  baseUrl = import.meta.url,
+}: {
+  name: Name;
+  importModule?: ImportModule;
+  baseUrl?: string;
+}): Promise<LoadedPart<Name>> {
   const loaded = partModules.get(name);
   if (loaded !== undefined) {
     return loaded as Promise<LoadedPart<Name>>;
@@ -138,8 +150,12 @@ export function loadPartModule<Name extends PartName>(
   const loader = partModuleLoaders.get(name);
   const loading =
     loader === undefined
-      ? readSiblingPartModule(name, importModule, baseUrl)
-      : readPartModule(name, PART_MODULE_FILES[name], loader);
+      ? readSiblingPartModule({ name, importModule, baseUrl })
+      : readPartModule({
+          name,
+          url: PART_MODULE_FILES[name],
+          importModule: loader,
+        });
   partModules.set(name, loading);
   return loading as Promise<LoadedPart<Name>>;
 }
@@ -162,10 +178,13 @@ export function loadMermaidByLoader():
 }
 
 /** 部品か mermaid のモジュールの読み込みを、モジュールを返却する関数に差し替える。`dist/index.js` の公開関数で、書き出した HTML の起動の処理も呼ぶ。名前か関数が誤っていると `TypeError` を投げ、差し替えを変えない */
-export function setPartModuleLoader(
-  name: PartLoaderName,
-  loader: () => Promise<Record<string, unknown>>,
-): void {
+export function setPartModuleLoader({
+  name,
+  loader,
+}: {
+  name: PartLoaderName;
+  loader: () => Promise<Record<string, unknown>>;
+}): void {
   if (!PART_LOADER_NAMES.includes(name)) {
     throw new TypeError(
       `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${String(name)}`,

@@ -25,7 +25,7 @@ const createWork = async (settings: string | undefined) => {
   if (settings !== undefined) {
     files["settings/settings.yaml"] = settings;
   }
-  await writeFiles(root, files);
+  await writeFiles({ root, files });
   return {
     work: join(root, "work"),
     settings: join(root, "settings", "settings.yaml"),

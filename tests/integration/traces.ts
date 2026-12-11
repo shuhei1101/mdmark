@@ -153,16 +153,16 @@ export function reportTraces(html: string): TraceReport {
     .replace(/<title>[\s\S]*?<\/title>/, "")
     .replace(/"[^"]*__mdmarkOpened[^"]*"/g, "");
   const markdown = docs.map((doc) => doc.rendered.html).join("\n");
-  const count = (text: string, pattern: RegExp) =>
+  const count = ({ text, pattern }: { text: string; pattern: RegExp }) =>
     (text.match(pattern) ?? []).length;
   return {
-    outside: count(outside, /mdmark/gi),
-    generated: count(JSON.stringify(rest), /mdmark/gi),
-    markdownNames: count(
-      markdown,
-      /<\/?mdmark-|--mdmark-|class="[^"]*\bmdmark-/gi,
-    ),
-    comments: count(outside, /<!--/g),
+    outside: count({ text: outside, pattern: /mdmark/gi }),
+    generated: count({ text: JSON.stringify(rest), pattern: /mdmark/gi }),
+    markdownNames: count({
+      text: markdown,
+      pattern: /<\/?mdmark-|--mdmark-|class="[^"]*\bmdmark-/gi,
+    }),
+    comments: count({ text: outside, pattern: /<!--/g }),
     markdown,
     pureMarkdown: docs.map((doc) => doc.pureMarkdown).join("\n"),
   };

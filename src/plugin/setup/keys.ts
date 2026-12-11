@@ -25,7 +25,13 @@ const SETTINGS_ONLY_ROOTS = ["config", "serve"];
 const EXCLUDED_KEYS = ["version"];
 
 /** ドットで区切ったキーの値を取る。無ければ `null` */
-const getIn = (value: unknown, path: string[]): unknown => {
+const getIn = ({
+  value,
+  path,
+}: {
+  value: unknown;
+  path: string[];
+}): unknown => {
   let current = value;
   for (const part of path) {
     if (typeof current !== "object" || current === null || !(part in current)) {
@@ -37,14 +43,17 @@ const getIn = (value: unknown, path: string[]): unknown => {
 };
 
 /** `allOf` の `$ref` を先に展開し、`properties` を 1 つにまとめる */
-const mergeProperties = (
-  schema: JsonSchema,
-  resolveRef: (ref: string) => JsonSchema,
-): Record<string, JsonSchema> => {
+const mergeProperties = ({
+  schema,
+  resolveRef,
+}: {
+  schema: JsonSchema;
+  resolveRef: (ref: string) => JsonSchema;
+}): Record<string, JsonSchema> => {
   const merged: Record<string, JsonSchema> = {};
   for (const part of schema.allOf ?? []) {
     const resolved = part.$ref ? resolveRef(part.$ref) : part;
-    Object.assign(merged, mergeProperties(resolved, resolveRef));
+    Object.assign(merged, mergeProperties({ schema: resolved, resolveRef }));
   }
   return { ...merged, ...schema.properties };
 };
@@ -59,11 +68,18 @@ const collectKeys = (options: {
   out: ConfigKey[];
 }): void => {
   const { properties, prefix, schema, current, inherited, out } = options;
-  const push = (path: string[], node: JsonSchema | undefined) => {
+  const push = ({
+    path,
+    node,
+  }: {
+    path: string[];
+    node: JsonSchema | undefined;
+  }) => {
     out.push({
       key: path.join("."),
-      current: getIn(current, path),
-      inherited: inherited === undefined ? null : getIn(inherited, path),
+      current: getIn({ value: current, path }),
+      inherited:
+        inherited === undefined ? null : getIn({ value: inherited, path }),
       default: node?.default ?? null,
       description: node?.description ?? "",
     });
@@ -78,16 +94,17 @@ const collectKeys = (options: {
         schema: node,
       });
     } else {
-      push(path, node);
+      push({ path, node });
     }
   }
   for (const name of additionalKeys({ properties, prefix, schema, current })) {
-    push(
-      [...prefix, name],
-      typeof schema.additionalProperties === "object"
-        ? schema.additionalProperties
-        : undefined,
-    );
+    push({
+      path: [...prefix, name],
+      node:
+        typeof schema.additionalProperties === "object"
+          ? schema.additionalProperties
+          : undefined,
+    });
   }
 };
 
@@ -105,7 +122,7 @@ const additionalKeys = (options: {
   ) {
     return [];
   }
-  const here = getIn(current, prefix);
+  const here = getIn({ value: current, path: prefix });
   if (typeof here !== "object" || here === null) {
     return [];
   }
@@ -120,7 +137,10 @@ export const listConfigKeys = (options: {
   current: Record<string, unknown>;
   inherited?: Record<string, unknown> | undefined;
 }): ConfigKey[] => {
-  const properties = mergeProperties(options.schema, options.resolveRef);
+  const properties = mergeProperties({
+    schema: options.schema,
+    resolveRef: options.resolveRef,
+  });
   for (const key of EXCLUDED_KEYS) {
     delete properties[key];
   }

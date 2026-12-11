@@ -121,10 +121,13 @@ export const MAP_DEFAULT_ICON = "box";
 export const MAP_DECISION_ICON = "split";
 
 /** Mermaid に記載したアイコンの名前を、描く Lucide のアイコンの名前と、対応表で引けたかにする。`lucideNames` は点検だけが指定し、`:` を含まない名前が Lucide にあるかを確かめる */
-export const lucideIconOf = (
-  name: string,
-  lucideNames?: ReadonlySet<string>,
-): { icon: string; known: boolean } => {
+export const lucideIconOf = ({
+  name,
+  lucideNames,
+}: {
+  name: string;
+  lucideNames?: ReadonlySet<string>;
+}): { icon: string; known: boolean } => {
   const normalized = name.trim().toLowerCase();
   const separator = normalized.indexOf(":");
   if (separator < 0) {

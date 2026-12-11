@@ -43,11 +43,15 @@ function mergeWarning(options: {
 }
 
 /** 結合したセルなら始まりのセルの位置、そうでなければ自分の位置を返却する */
-function sourceOf(
-  cells: PlannedCell[][],
-  row: number,
-  column: number,
-): [number, number] {
+function sourceOf({
+  cells,
+  row,
+  column,
+}: {
+  cells: PlannedCell[][];
+  row: number;
+  column: number;
+}): [number, number] {
   return cells[row]?.[column]?.source ?? [row, column];
 }
 
@@ -77,7 +81,7 @@ export function planCellMerges(options: {
   }
   return {
     cells,
-    mergeColumns: [...mergeColumns].sort((a, b) => a - b),
+    mergeColumns: [...mergeColumns].sort((...[a, b]) => a - b),
     warnings,
   };
 }
@@ -108,7 +112,7 @@ function planUp(options: {
   if (row === headRows) {
     return "見出しの行と本文の行をまたいで結合できません";
   }
-  const [sourceRow, sourceColumn] = sourceOf(cells, row - 1, column);
+  const [sourceRow, sourceColumn] = sourceOf({ cells, row: row - 1, column });
   const source = cells[sourceRow]?.[sourceColumn];
   // 始まりのセルが 1 列で、すぐ下の行へ伸ばすときだけ矩形のまま結合できる
   if (
@@ -138,7 +142,11 @@ function planLeft(options: {
   if (column === 0) {
     return "左に結合するセルがありません";
   }
-  const [sourceRow, sourceColumn] = sourceOf(cells, row, column - 1);
+  const [sourceRow, sourceColumn] = sourceOf({
+    cells,
+    row,
+    column: column - 1,
+  });
   const source = cells[sourceRow]?.[sourceColumn];
   // 始まりのセルが 1 行で、すぐ右の列へ伸ばすときだけ矩形のまま結合できる
   if (
@@ -168,7 +176,7 @@ export function headerGroupsOf(options: {
   const { head, plan } = options;
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
-  return Array.from({ length: columns }, (_, column) => {
+  return Array.from({ length: columns }, (...[_, column]) => {
     // 複数の行が覆うときは最も下の行を選ぶ
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cells = plan.cells[row] ?? [];

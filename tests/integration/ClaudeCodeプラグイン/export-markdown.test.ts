@@ -29,12 +29,16 @@ test("test_normal", async () => {
   // 準備
   const dir = await createTempDir();
   const cliDir = await createTempDir();
-  await writeFiles(dir, PROJECT_FILES);
-  await writeFiles(cliDir, PROJECT_FILES);
+  await writeFiles({ root: dir, files: PROJECT_FILES });
+  await writeFiles({ root: cliDir, files: PROJECT_FILES });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "export_markdown", {
-    file: "guide.mark.md",
+  const result = await callTool({
+    client,
+    name: "export_markdown",
+    args: {
+      file: "guide.mark.md",
+    },
   });
   // 検証
   expect(result.isError).toBe(false);
@@ -45,7 +49,7 @@ test("test_normal", async () => {
   ]);
   expect(existsSync(json.out)).toBe(true);
   // 同じ文書で実行した mdmark export-markdown の Markdown と SVG と中身が同じ
-  await runCli(["export-markdown", "guide.mark.md"], cliDir);
+  await runCli({ args: ["export-markdown", "guide.mark.md"], cwd: cliDir });
   expect(await readFile(json.out, "utf8")).toBe(
     await readFile(join(cliDir, "guide-markdown", "guide.md"), "utf8"),
   );
@@ -61,11 +65,15 @@ test("test_normal", async () => {
 test("test_error_when_file_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, PROJECT_FILES);
+  await writeFiles({ root: dir, files: PROJECT_FILES });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "export_markdown", {
-    file: "missing.md",
+  const result = await callTool({
+    client,
+    name: "export_markdown",
+    args: {
+      file: "missing.md",
+    },
   });
   // 検証
   expect(result.isError).toBe(true);
@@ -78,8 +86,12 @@ test("test_error_when_project_dir_missing", async () => {
   // 準備
   const client = await connectHttp();
   // 実行
-  const result = await callTool(client, "export_markdown", {
-    file: "guide.mark.md",
+  const result = await callTool({
+    client,
+    name: "export_markdown",
+    args: {
+      file: "guide.mark.md",
+    },
   });
   // 検証
   expect(result.isError).toBe(true);

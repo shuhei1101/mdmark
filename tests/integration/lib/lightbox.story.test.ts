@@ -86,7 +86,7 @@ test("test_middle", async () => {
       top(".mdmark-lightbox-caption"),
     ];
   });
-  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(order).toEqual([...order].sort((...[a, b]) => a - b));
 });
 
 // 1 枚目は、前の画像のボタンを押せない（First）

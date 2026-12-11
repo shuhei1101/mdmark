@@ -45,7 +45,13 @@ const itemLabel = (item: MapListItem): string =>
     .join("、");
 
 /** 項目の名前の行の中身（山形・名前・変更のバッジ・種類・説明・出る線） */
-const itemRow = (item: MapListItem, hasChildren: boolean): string => {
+const itemRow = ({
+  item,
+  hasChildren,
+}: {
+  item: MapListItem;
+  hasChildren: boolean;
+}): string => {
   const toggle = `<span class="mdmark-map-list-toggle" aria-hidden="true">${hasChildren ? iconSvg("chevron-down") : ""}</span>`;
   const badge = item.change === undefined ? "" : mapChangeBadge(item.change);
   const kind =
@@ -65,10 +71,13 @@ const itemRow = (item: MapListItem, hasChildren: boolean): string => {
 };
 
 /** 一覧の項目 1 つ（子を持てば入れ子の `role="group"` を持つ） */
-const renderItem = (
-  item: MapListItem,
-  context: { level: number; collapsed: Set<string>; focused: string },
-): string => {
+const renderItem = ({
+  item,
+  context,
+}: {
+  item: MapListItem;
+  context: { level: number; collapsed: Set<string>; focused: string };
+}): string => {
   const { level, collapsed, focused } = context;
   const children = item.children ?? [];
   const hasChildren = children.length > 0;
@@ -78,10 +87,15 @@ const renderItem = (
     item.change === undefined ? "" : ` data-change="${item.change}"`;
   const group = hasChildren
     ? `<ul role="group"${open ? "" : " hidden"}>${children
-        .map((child) => renderItem(child, { ...context, level: level + 1 }))
+        .map((child) =>
+          renderItem({
+            item: child,
+            context: { ...context, level: level + 1 },
+          }),
+        )
         .join("")}</ul>`
     : "";
-  return `<li class="mdmark-map-list-item" role="treeitem" data-id="${escapeHtml(item.id)}" aria-level="${level}" tabindex="${item.id === focused ? "0" : "-1"}" aria-label="${escapeHtml(itemLabel(item))}"${expanded}${change}>${itemRow(item, hasChildren)}${group}</li>`;
+  return `<li class="mdmark-map-list-item" role="treeitem" data-id="${escapeHtml(item.id)}" aria-level="${level}" tabindex="${item.id === focused ? "0" : "-1"}" aria-label="${escapeHtml(itemLabel(item))}"${expanded}${change}>${itemRow({ item, hasChildren })}${group}</li>`;
 };
 
 /** 部品設計『mapの一覧』の HTML を返却する（DOM を使用しない） */
@@ -92,6 +106,6 @@ export const renderMapList = (args: MapListArgs): string => {
     focused: args.focused ?? args.items[0]?.id ?? "",
   };
   return `<ul class="mdmark-map-list" role="tree" aria-label="${escapeHtml(args.label)}">${args.items
-    .map((item) => renderItem(item, context))
+    .map((item) => renderItem({ item, context }))
     .join("")}</ul>`;
 };

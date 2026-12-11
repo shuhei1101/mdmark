@@ -64,7 +64,7 @@ const PROPERTIES = [
 ] as const;
 
 /** 編集した値の上書きのキー */
-const editKey = (row: string, column: string): string =>
+const editKey = ({ row, column }: { row: string; column: string }): string =>
   `${row}\u0000${column}`;
 
 /** 入力行の誤りの文言の要素の id を重ならせないための通し番号 */
@@ -150,7 +150,7 @@ export class MdmarkTableElement extends BaseElement {
   focusRow(key: string): void {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
     if (wrapper) {
-      focusRowByKey(wrapper, key);
+      focusRowByKey({ wrapper, key });
     }
   }
 
@@ -183,8 +183,7 @@ export class MdmarkTableElement extends BaseElement {
 
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する */
   #stateToApply(
-    columns: MdmarkTableColumn[],
-    valid: boolean,
+    ...[columns, valid]: [columns: MdmarkTableColumn[], valid: boolean]
   ): TableState | undefined {
     const previous = this.querySelector<HTMLElement>(".mdmark-table");
     if (this.#assignedState && valid) {
@@ -234,10 +233,10 @@ export class MdmarkTableElement extends BaseElement {
       rows: this.#editedRows(this.#rows),
       features: this.#features,
     };
-    const options = withColumnsFeature(
-      toTableOptions({ spec, pinned: state?.pinned }),
+    const options = withColumnsFeature({
+      options: toTableOptions({ spec, pinned: state?.pinned }),
       state,
-    );
+    });
     const root = this.#container(
       renderTable({ ...options, body: renderPlainTable(options) }),
     );
@@ -246,18 +245,21 @@ export class MdmarkTableElement extends BaseElement {
     if (!wrapper) {
       return;
     }
-    applyCellRenderers(wrapper, spec);
+    applyCellRenderers({ wrapper, spec });
     const detachers = [
-      attachTables(root, {
-        pinMode: DEFAULT_TABLE_PIN_MODE,
-        onStateChange: () => this.#sendState(wrapper),
-        narrowTarget: this,
+      attachTables({
+        root,
+        options: {
+          pinMode: DEFAULT_TABLE_PIN_MODE,
+          onStateChange: () => this.#sendState(wrapper),
+          narrowTarget: this,
+        },
       }),
       attachStickyRows(root),
-      attachTableRows(wrapper, this.#handlers(spec)),
+      attachTableRows({ wrapper, handlers: this.#handlers(spec) }),
     ];
     if (state) {
-      restoreTableState(wrapper, state);
+      restoreTableState({ wrapper, state });
     }
     this.#assignedState = undefined;
     this.#detach = () => {
@@ -359,11 +361,10 @@ export class MdmarkTableElement extends BaseElement {
   #handlers(spec: TableSpec) {
     const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
     const readValue = (
-      key: string,
-      column: number,
+      ...[key, column]: [key: string, column: number]
     ): MdmarkTableValue | string[] => {
       const columnKey = spec.columns[column]?.key ?? "";
-      const edited = this.#edits.get(editKey(key, columnKey));
+      const edited = this.#edits.get(editKey({ row: key, column: columnKey }));
       return edited ?? rowOf.get(key)?.values[columnKey] ?? null;
     };
     return {
@@ -386,7 +387,10 @@ export class MdmarkTableElement extends BaseElement {
           }),
         );
         if (accepted) {
-          this.#edits.set(editKey(detail.key, detail.column), detail.value);
+          this.#edits.set(
+            editKey({ row: detail.key, column: detail.column }),
+            detail.value,
+          );
         }
         return accepted;
       },
@@ -400,7 +404,13 @@ export class MdmarkTableElement extends BaseElement {
         );
       },
       addInput: this.#addInput(spec),
-      renderCell: (cell: HTMLTableCellElement, key: string, column: number) => {
+      renderCell: (
+        ...[cell, key, column]: [
+          cell: HTMLTableCellElement,
+          key: string,
+          column: number,
+        ]
+      ) => {
         const definition = spec.columns[column];
         const row = rowOf.get(key);
         if (definition?.render && row) {
@@ -434,10 +444,13 @@ export const defineTableElement = (registry: CustomElementRegistry): void => {
 };
 
 /** 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける */
-const withColumnsFeature = (
-  options: TableOptions,
-  state: TableState | undefined,
-): TableOptions =>
+const withColumnsFeature = ({
+  options,
+  state,
+}: {
+  options: TableOptions;
+  state: TableState | undefined;
+}): TableOptions =>
   state && state.hidden.length > 0 && !options.features.includes("columns")
     ? { ...options, features: [...options.features, "columns"] }
     : options;

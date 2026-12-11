@@ -85,7 +85,13 @@ function encodePayload(payload: ExportPayload): string {
 }
 
 /** 空でない CSS の `style` 要素（隠すときは mdmark の名前を隠す） */
-function styleTags(styles: string[], hide: boolean): string {
+function styleTags({
+  styles,
+  hide,
+}: {
+  styles: string[];
+  hide: boolean;
+}): string {
   return styles
     .filter((css) => css !== "")
     .map((css) => `<style>${escapeStyle(hide ? hideCss(css) : css)}</style>`)
@@ -130,7 +136,7 @@ export function assembleHtml(parts: {
   const skeleton = payload.kind === "bundle" ? BUNDLE_BODY : DOCUMENT_BODY;
   const body = hide ? hideNames(skeleton) : skeleton;
   const payloadId = hide ? hideNames(PAYLOAD_ID) : PAYLOAD_ID;
-  const styles = styleTags([distCss, themeCss ?? ""], hide);
+  const styles = styleTags({ styles: [distCss, themeCss ?? ""], hide });
   const license = lucideLicense({ payload, script, hide });
   return [
     "<!doctype html>",

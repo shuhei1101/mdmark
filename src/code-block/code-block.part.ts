@@ -63,15 +63,24 @@ export function renderCodeFoldMore(options: {
 }
 
 /** 行の `id`（開閉のボタンの `aria-controls` が指す） */
-export function codeLineId(base: string, index: number): string {
+export function codeLineId({
+  base,
+  index,
+}: {
+  base: string;
+  index: number;
+}): string {
   return `${base}-line-${index + 1}`;
 }
 
 /** 行の印の属性（行番号・差分の種類・字下げ・畳む行の数・畳んだか） */
-function lineMarkAttributes(
-  line: CodeLine,
-  number: number | undefined,
-): string {
+function lineMarkAttributes({
+  line,
+  number,
+}: {
+  line: CodeLine;
+  number: number | undefined;
+}): string {
   return [
     number === undefined ? "" : ` data-line="${number}"`,
     line.kind === undefined ? "" : ` data-kind="${line.kind}"`,
@@ -90,7 +99,7 @@ function renderLine(options: {
   const { line, number, fold } = options;
   const attributes = [
     fold ? ` id="${escapeHtml(fold.id)}"` : "",
-    lineMarkAttributes(line, number),
+    lineMarkAttributes({ line, number }),
     fold?.hidden ? " hidden" : "",
   ].join("");
   return `<span class="mdmark-code-line"${attributes}>${fold?.toggle ?? ""}<span class="mdmark-code-text">${escapeHtml(line.text)}</span>${fold?.more ?? ""}</span>`;
@@ -207,18 +216,22 @@ function codeAttributesOf(options: {
 }
 
 /** 開閉のボタンを配置するときの、行の `id`・隠すか・ボタン・`⋯` */
-function foldOf(
-  line: CodeLine,
-  index: number,
-  hidden: Set<number>,
-): { id: string; hidden: boolean; toggle: string; more: string } {
+function foldOf({
+  line,
+  index,
+  hidden,
+}: {
+  line: CodeLine;
+  index: number;
+  hidden: Set<number>;
+}): { id: string; hidden: boolean; toggle: string; more: string } {
   const count = line.foldLines ?? 0;
   const range = { from: index + 2, to: index + 1 + count };
-  const controls = Array.from({ length: count }, (_, offset) =>
-    codeLineId("mdmark-code", index + 1 + offset),
+  const controls = Array.from({ length: count }, (...[_, offset]) =>
+    codeLineId({ base: "mdmark-code", index: index + 1 + offset }),
   ).join(" ");
   return {
-    id: codeLineId("mdmark-code", index),
+    id: codeLineId({ base: "mdmark-code", index }),
     hidden: hidden.has(index),
     toggle:
       count > 0
@@ -250,11 +263,11 @@ function codeBody(options: {
       })
     : new Set<number>();
   return lines
-    .map((line, index) =>
+    .map((...[line, index]) =>
       renderLine({
         line,
         number: lineNumbers ? lineStart + index : undefined,
-        fold: foldButtons ? foldOf(line, index, hidden) : undefined,
+        fold: foldButtons ? foldOf({ line, index, hidden }) : undefined,
       }),
     )
     .join("\n");

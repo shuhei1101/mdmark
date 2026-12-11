@@ -39,7 +39,13 @@ const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
 };
 
 /** 読み込めなかった名前の場所を、記載した文字の行内のコードに戻す */
-const revertToCode = (element: HTMLElement, name: string): HTMLElement => {
+const revertToCode = ({
+  element,
+  name,
+}: {
+  element: HTMLElement;
+  name: string;
+}): HTMLElement => {
   const code = document.createElement("code");
   code.textContent = `icon:${name}`;
   element.replaceWith(code);
@@ -47,7 +53,13 @@ const revertToCode = (element: HTMLElement, name: string): HTMLElement => {
 };
 
 /** 要素を含む、描く先の要素の直下のブロックを返却する */
-const blockOf = (root: HTMLElement, element: Element): Element => {
+const blockOf = ({
+  root,
+  element,
+}: {
+  root: HTMLElement;
+  element: Element;
+}): Element => {
   let block = element;
   while (block.parentElement && block.parentElement !== root) {
     block = block.parentElement;
@@ -103,9 +115,9 @@ function revertIcons(options: {
 }): void {
   const { root, name, elements, notFound } = options;
   for (const element of elements) {
-    const code = revertToCode(element, name);
+    const code = revertToCode({ element, name });
     if (notFound) {
-      blockOf(root, code).insertAdjacentHTML(
+      blockOf({ root, element: code }).insertAdjacentHTML(
         "beforebegin",
         renderSyntaxWarning({
           mark: `icon:${name}`,

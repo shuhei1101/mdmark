@@ -58,25 +58,39 @@ type TermSite = {
 const DEFAULT_INDEX_FILE = "index.yaml";
 
 /** 正規化した単語に該当する、用語の単語か別名の位置 */
-function positionOfWord(site: TermSite, word: string): number {
+function positionOfWord({
+  site,
+  word,
+}: {
+  site: TermSite;
+  word: string;
+}): number {
   return site.words.findIndex((candidate) => normalizeWord(candidate) === word);
 }
 
 /** ずれに記載する用語の場所を、`{ファイル} の {場所}` の構造にする。`word` は正規化した単語 */
-function describeSite(site: TermSite, word: string): string {
-  const position = Math.max(positionOfWord(site, word), 0);
+function describeSite({
+  site,
+  word,
+}: {
+  site: TermSite;
+  word: string;
+}): string {
+  const position = Math.max(positionOfWord({ site, word }), 0);
   return `\`${site.file}\` の \`${site.wheres[position]}\``;
 }
 
 /** 重なった用語のずれを返却する。後に出た用語ごとに、単語か別名が正規化した後に重なる先の用語のうち最初の 1 つとの組を 1 件にする */
 function duplicateTerms(sites: TermSite[]): MdmarkIndexIssue[] {
   const issues: MdmarkIndexIssue[] = [];
-  sites.forEach((site, position) => {
+  sites.forEach((...[site, position]) => {
     for (const [wordPosition, word] of site.words.entries()) {
       const key = normalizeWord(word);
       const earlier = sites
         .slice(0, position)
-        .find((candidate) => positionOfWord(candidate, key) !== -1);
+        .find(
+          (candidate) => positionOfWord({ site: candidate, word: key }) !== -1,
+        );
       if (!earlier) {
         continue;
       }
@@ -84,7 +98,7 @@ function duplicateTerms(sites: TermSite[]): MdmarkIndexIssue[] {
         file: site.file,
         where: site.wheres[wordPosition] ?? "",
         kind: "duplicate_term",
-        message: `用語 \`${word}\` が ${describeSite(earlier, key)} と重なっています。どちらかを削除するか、単語を変えてください。`,
+        message: `用語 \`${word}\` が ${describeSite({ site: earlier, word: key })} と重なっています。どちらかを削除するか、単語を変えてください。`,
       });
       // 1 つの用語につき、重なりは最初の 1 件だけ返却する
       break;
@@ -142,29 +156,35 @@ export function findAvoidedTerms(options: {
   const words = [...termWords, ...avoidedBy.keys()];
   const rows = rowStarts(tokens);
   const found: Array<{ line: number; word: string }> = [];
-  forEachInline(tokens, (inline) => {
-    // 解析器の開始行は 0 から数えるため、1 を追加して行番号にする
-    const start = (inline.map?.[0] ?? rows.get(inline) ?? 0) + 1;
-    const children = inline.children ?? [];
-    for (const position of matchableChildren(inline)) {
-      // その子より前の改行（softbreak・hardbreak）の数だけ、行が進む
-      const breaks = children
-        .slice(0, position)
-        .filter(
-          (child) => child.type === "softbreak" || child.type === "hardbreak",
-        ).length;
-      for (const match of findWords(children[position]?.content ?? "", words)) {
-        if (!termWords.has(match.word)) {
-          found.push({ line: start + breaks, word: match.word });
+  forEachInline({
+    tokens,
+    callback: (inline) => {
+      // 解析器の開始行は 0 から数えるため、1 を追加して行番号にする
+      const start = (inline.map?.[0] ?? rows.get(inline) ?? 0) + 1;
+      const children = inline.children ?? [];
+      for (const position of matchableChildren(inline)) {
+        // その子より前の改行（softbreak・hardbreak）の数だけ、行が進む
+        const breaks = children
+          .slice(0, position)
+          .filter(
+            (child) => child.type === "softbreak" || child.type === "hardbreak",
+          ).length;
+        for (const match of findWords({
+          text: children[position]?.content ?? "",
+          words,
+        })) {
+          if (!termWords.has(match.word)) {
+            found.push({ line: start + breaks, word: match.word });
+          }
         }
       }
-    }
+    },
   });
   // 行の順に並べ、同じ行とやめた言い方の組は 1 件にまとめる
   const seen = new Set<string>();
   return found
-    .map((item, order) => ({ ...item, order }))
-    .sort((a, b) => a.line - b.line || a.order - b.order)
+    .map((...[item, order]) => ({ ...item, order }))
+    .sort((...[a, b]) => a.line - b.line || a.order - b.order)
     .filter(({ line, word }) => {
       const key = `${line}\u0000${word}`;
       if (seen.has(key)) {
@@ -212,7 +232,7 @@ export function findRelatedIssues(options: {
     const linked = Object.hasOwn(links, doc.id)
       ? new Set((links[doc.id] ?? []).map(normalizePath))
       : undefined;
-    (doc.related ?? []).forEach((item, relatedPosition) => {
+    (doc.related ?? []).forEach((...[item, relatedPosition]) => {
       const where = `docs[${position}].related[${relatedPosition}]`;
       if (typeof item === "string") {
         untyped.push({
@@ -294,10 +314,13 @@ export function findMissedChangeTogether(options: {
 const COMPARED_KEYS = ["title", "description", "aliases", "tags"] as const;
 
 /** 比べるキーの値を、並びの違いを除いて比べられる文字列の集合にする */
-function comparableOf(
-  key: (typeof COMPARED_KEYS)[number],
-  value: NonNullable<FrontmatterMetadata[(typeof COMPARED_KEYS)[number]]>,
-): Set<string> {
+function comparableOf({
+  key,
+  value,
+}: {
+  key: (typeof COMPARED_KEYS)[number];
+  value: NonNullable<FrontmatterMetadata[(typeof COMPARED_KEYS)[number]]>;
+}): Set<string> {
   if (typeof value === "string") {
     return new Set([value]);
   }
@@ -343,8 +366,8 @@ export function findFrontmatterMismatches(options: {
       if (indexValue === undefined || frontmatterValue === undefined) {
         return [];
       }
-      const a = comparableOf(key, indexValue);
-      const b = comparableOf(key, frontmatterValue);
+      const a = comparableOf({ key, value: indexValue });
+      const b = comparableOf({ key, value: frontmatterValue });
       if (a.size === b.size && [...a].every((item) => b.has(item))) {
         return [];
       }
@@ -384,7 +407,7 @@ function findDocIssues(options: {
         message: `\`${doc.path}\` が見つかりません。文書を戻すか、索引の \`docs[${position}]\` を削除してください。`,
       });
     }
-    (doc.related ?? []).forEach((item, relatedPosition) => {
+    (doc.related ?? []).forEach((...[item, relatedPosition]) => {
       const { to } = readRelated(item);
       if (!ids.has(to)) {
         // オブジェクトの要素は、相手を指す `to` の場所を示す
@@ -402,10 +425,13 @@ function findDocIssues(options: {
 }
 
 /** 索引に無い文書のずれ（パスの順） */
-function orphanIssues(
-  index: MdmarkIndex,
-  documents: DocumentEntries,
-): MdmarkIndexIssue[] {
+function orphanIssues({
+  index,
+  documents,
+}: {
+  index: MdmarkIndex;
+  documents: DocumentEntries;
+}): MdmarkIndexIssue[] {
   const indexedPaths = new Set(
     index.docs.map((doc) => normalizePath(doc.path)),
   );
@@ -429,10 +455,13 @@ type ParsedDoc = {
 };
 
 /** 索引の文書のうち、見つかった文書を全て読み込む（やめた言い方は、表を持たない文書の本文からも探すため） */
-function parseIndexedDocs(
-  index: MdmarkIndex,
-  documents: DocumentEntries,
-): ParsedDoc[] {
+function parseIndexedDocs({
+  index,
+  documents,
+}: {
+  index: MdmarkIndex;
+  documents: DocumentEntries;
+}): ParsedDoc[] {
   return index.docs.flatMap((doc) => {
     const entry = documents.get(normalizePath(doc.path));
     if (!entry) {
@@ -467,23 +496,28 @@ function indexTermSites(options: {
       words: [term.term, ...aliases],
       wheres: [
         `terms[${position}].term`,
-        ...aliases.map((_, alias) => `terms[${position}].aliases[${alias}]`),
+        ...aliases.map(
+          (...[_, alias]) => `terms[${position}].aliases[${alias}]`,
+        ),
       ],
     };
   });
 }
 
 /** 文書の用語集の表の用語の場所と、やめた言い方を探す用語、本文のリンクが指す文書のパスを、索引の `docs` の順に集める */
-function collectGlossary(
-  parsedDocs: ParsedDoc[],
+function collectGlossary({
+  parsedDocs,
+  into,
+}: {
+  parsedDocs: ParsedDoc[];
   into: {
     sites: TermSite[];
     avoidable: AvoidableTerm[];
     links: Record<string, string[]>;
-  },
-): void {
+  };
+}): void {
   for (const { doc, path, parsed } of parsedDocs) {
-    into.links[doc.id] = [...linkedPaths(doc, parsed.tokens)];
+    into.links[doc.id] = [...linkedPaths({ doc, tokens: parsed.tokens })];
     for (const { entry: term, line } of parsed.glossary) {
       into.sites.push({
         file: path,
@@ -552,7 +586,7 @@ export function checkIndex(input: {
     indexFile,
     positionOf,
   });
-  const parsedDocs = parseIndexedDocs(index, documents);
+  const parsedDocs = parseIndexedDocs({ index, documents });
   // 用語は、索引の `terms`、索引の `docs` の順の文書の用語集の表の順に並べる
   const sites = indexTermSites({
     index,
@@ -562,7 +596,7 @@ export function checkIndex(input: {
   const avoidable: AvoidableTerm[] = [...(index.terms ?? [])];
   // 本文のリンクが指す文書のパス（関連と重なるかの確認に使用する）
   const links: Record<string, string[]> = {};
-  collectGlossary(parsedDocs, { sites, avoidable, links });
+  collectGlossary({ parsedDocs, into: { sites, avoidable, links } });
   // やめた言い方は、索引の `docs` の順に文書ごとに探す
   const avoided = parsedDocs.flatMap(({ path, parsed }) =>
     findAvoidedTerms({ file: path, tokens: parsed.tokens, terms: avoidable }),
@@ -574,7 +608,7 @@ export function checkIndex(input: {
   return [
     ...schema,
     ...missing,
-    ...orphanIssues(index, documents),
+    ...orphanIssues({ index, documents }),
     ...broken,
     ...findRelatedIssues({ index, links, indexFile, positionOf }),
     ...changed,

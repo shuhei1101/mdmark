@@ -21,7 +21,13 @@ const labelOf = (opener: HTMLButtonElement): string =>
   "";
 
 /** 再生のボタンの `data-media-*` から再生のダイアログの HTML を作る。`autoplay` が `false` なら `autoplay` を付けない */
-const modalHtmlOf = (opener: HTMLButtonElement, autoplay: boolean): string => {
+const modalHtmlOf = ({
+  opener,
+  autoplay,
+}: {
+  opener: HTMLButtonElement;
+  autoplay: boolean;
+}): string => {
   const { dataset } = opener;
   modalCount += 1;
   return renderMediaModal({
@@ -61,17 +67,20 @@ const shouldAutoplay = (
 };
 
 /** 再生のボタンを押すと再生のダイアログを開いて再生し（`mediaAutoplay` が `false` を返すか例外を投げたときは再生を始めずに開き）、閉じたら再生を止めて削除する。受け取りを解除する関数を返却する */
-export const attachMediaModal = (
-  root: HTMLElement,
-  mediaAutoplay?: () => boolean,
-): (() => void) => {
+export const attachMediaModal = ({
+  root,
+  mediaAutoplay,
+}: {
+  root: HTMLElement;
+  mediaAutoplay?: () => boolean;
+}): (() => void) => {
   const controller = new AbortController();
   let closeOpen: (() => void) | undefined;
 
   const open = (opener: HTMLButtonElement): void => {
     const autoplay = shouldAutoplay(mediaAutoplay);
     const dialog = elementFrom<HTMLDialogElement>(
-      modalHtmlOf(opener, autoplay),
+      modalHtmlOf({ opener, autoplay }),
     );
     const dialogController = new AbortController();
     const { signal } = dialogController;
@@ -141,7 +150,7 @@ export const attachMediaModal = (
       if (
         opener &&
         root.contains(opener) &&
-        ownsElement(root, opener) &&
+        ownsElement({ root, element: opener }) &&
         closeOpen === undefined
       ) {
         open(opener);

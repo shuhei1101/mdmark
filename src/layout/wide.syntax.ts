@@ -16,11 +16,14 @@ import { renderWide } from "./wide.part.ts";
 
 /** `wide` がオンなら、`<!-- wide -->`（`closed` で `narrow`）〜 `<!-- /wide -->` を wide の範囲で囲む。`closed` 以外の引数はスキップした引数にする。範囲の中の wide のマーカーは取り除く */
 export const buildWideRanges = (state: StateCore): void => {
-  if (!featureOn(state, "wide")) {
+  if (!featureOn({ state, name: "wide" })) {
     return;
   }
   const tokens = state.tokens;
-  const ranges = outermostRanges(pairRanges(tokens, "wide"), tokens.length);
+  const ranges = outermostRanges({
+    pairs: pairRanges({ tokens, name: "wide" }),
+    length: tokens.length,
+  });
   const opens = new Map(ranges.map((range) => [range.open, range.close]));
   const closes = new Set(ranges.map((range) => range.close));
   const out: Token[] = [];
@@ -40,23 +43,28 @@ export const buildWideRanges = (state: StateCore): void => {
         );
       }
     } else {
-      out.push(...wideOpen(state, { token, mark, close: opens.get(index) }));
+      out.push(
+        ...wideOpen({ state, open: { token, mark, close: opens.get(index) } }),
+      );
     }
   }
   state.tokens = out;
 };
 
 /** wide の開きのマーカーの場所の、範囲の頭（閉じが無ければ記載の警告。範囲の中のマーカーは取り除く） */
-const wideOpen = (
-  state: StateCore,
-  open: { token: Token; mark: Mark; close: number | undefined },
-): Token[] => {
+const wideOpen = ({
+  state,
+  open,
+}: {
+  state: StateCore;
+  open: { token: Token; mark: Mark; close: number | undefined };
+}): Token[] => {
   const { token, mark, close } = open;
   if (close === undefined) {
     return [];
   }
   if (close === -1) {
-    return [warningBlock(state, unclosedWarning(mark))];
+    return [warningBlock({ state, warning: unclosedWarning(mark) })];
   }
   const opened =
     typeof mark.options.open === "boolean"

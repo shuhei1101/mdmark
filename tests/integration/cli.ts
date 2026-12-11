@@ -55,7 +55,7 @@ export async function readMediaSamples(): Promise<{
 }
 
 /** 外部ライブラリの代役: `draw` でマーカーの場所の文字を `drawn:` と `options.items` を `,` で結んだものにする */
-export const TEST_LIB_SOURCE = `export function draw(slot, options) {
+export const TEST_LIB_SOURCE = `export function draw({ slot, options }) {
   slot.textContent = "drawn:" + options.items.join(",");
 }
 `;
@@ -65,7 +65,7 @@ export const GREET_SOURCE = `export default {
   name: "greet",
   directive: "greet",
   load: async () => ({
-    draw(slot, value) {
+    draw({ slot, value }) {
       slot.textContent = "greet:" + value.options.target;
     },
   }),
@@ -79,7 +79,7 @@ export const GREET_WITH_IMPORT_SOURCE = `export default {
   load: async () => {
     const { TEXT } = await import("./greet-text.js");
     return {
-      draw(slot, value) {
+      draw({ slot, value }) {
         slot.textContent = "greet:" + TEXT + ":" + value.options.target;
       },
     };
@@ -126,11 +126,15 @@ export const NO_SETTINGS = join(
 );
 
 /** ビルドした `dist/cli.js` を、`cwd` で子プロセスとして実行する。終了コードが 0 以外でも例外を投げず、結果を返却する。`env` で環境変数を追加する（`MDMARK_CONFIG` の既定は `NO_SETTINGS`） */
-export async function runCli(
-  args: string[],
-  cwd: string,
-  env: Record<string, string> = {},
-): Promise<CliResult> {
+export async function runCli({
+  args,
+  cwd,
+  env = {},
+}: {
+  args: string[];
+  cwd: string;
+  env?: Record<string, string>;
+}): Promise<CliResult> {
   const cli = join(inject("builtRoot"), "dist", "cli.js");
   try {
     const { stdout, stderr } = await execFileAsync(
@@ -165,10 +169,13 @@ export function useTempDirs(): () => Promise<string> {
 }
 
 /** フォルダの下にファイルを書き込む（親のフォルダは作る） */
-export async function writeFiles(
-  root: string,
-  files: Record<string, string | Uint8Array>,
-): Promise<void> {
+export async function writeFiles({
+  root,
+  files,
+}: {
+  root: string;
+  files: Record<string, string | Uint8Array>;
+}): Promise<void> {
   for (const [path, content] of Object.entries(files)) {
     const file = join(root, path);
     await mkdir(dirname(file), { recursive: true });
@@ -177,7 +184,9 @@ export async function writeFiles(
 }
 
 /** フォルダで git を 1 回呼び、標準出力を返却する */
-export async function git(cwd: string, ...args: string[]): Promise<string> {
+export async function git(
+  ...[cwd, ...args]: [cwd: string, ...args: string[]]
+): Promise<string> {
   const { stdout } = await execFileAsync("git", args, { cwd });
   return stdout;
 }
@@ -214,11 +223,14 @@ export async function createChangeTogetherDir(
   createTempDir: () => Promise<string>,
 ): Promise<string> {
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
-  await writeFiles(dir, {
-    "a.mark.md": "# A\n",
-    "b.mark.md": "# B\n",
-    "index.yaml": CHANGE_TOGETHER_INDEX,
+  await runCli({ args: ["init", dir], cwd: dir });
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": "# A\n",
+      "b.mark.md": "# B\n",
+      "index.yaml": CHANGE_TOGETHER_INDEX,
+    },
   });
   await git(dir, "init", "-q");
   await git(dir, "config", "user.email", "test@example.com");
@@ -227,7 +239,10 @@ export async function createChangeTogetherDir(
   await git(dir, "add", "-A");
   await git(dir, "commit", "-q", "-m", "最初のコミット");
   await git(dir, "tag", BASE_TAG);
-  await writeFiles(dir, { "a.mark.md": "# A\n\n書き換えた。\n" });
+  await writeFiles({
+    root: dir,
+    files: { "a.mark.md": "# A\n\n書き換えた。\n" },
+  });
   await git(dir, "add", "-A");
   await git(dir, "commit", "-q", "-m", "a を書き換える");
   return dir;
@@ -267,9 +282,9 @@ export function useBrowser(createTempDir: () => Promise<string>): {
       if (!browser) {
         throw new Error("ブラウザを起動していない");
       }
-      return openWithCsp(browser, htmlFile);
+      return openWithCsp({ browser, htmlFile });
     },
-    openHtml: async (htmlFile, size = { width: 1200, height: 800 }) => {
+    openHtml: async (...[htmlFile, size = { width: 1200, height: 800 }]) => {
       if (!browser) {
         throw new Error("ブラウザを起動していない");
       }
@@ -290,7 +305,7 @@ export function useBrowser(createTempDir: () => Promise<string>): {
       return { page, externalRequests: () => requests };
     },
     // HTML と隣のコピー先のフォルダだけを空のフォルダへコピーして開き、コピー先の下への要求も外への要求に数えない
-    openWithFiles: async (htmlFile, filesDir) => {
+    openWithFiles: async (...[htmlFile, filesDir]) => {
       if (!browser) {
         throw new Error("ブラウザを起動していない");
       }
@@ -339,12 +354,15 @@ export type CspOpenedHtml = {
 };
 
 /** HTML を `STRICT_SCRIPT_CSP` のヘッダーを付けて返却する手元のサーバーを起動し、Chromium で開く */
-export async function openWithCsp(
-  browser: Browser,
-  htmlFile: string,
-): Promise<CspOpenedHtml> {
+export async function openWithCsp({
+  browser,
+  htmlFile,
+}: {
+  browser: Browser;
+  htmlFile: string;
+}): Promise<CspOpenedHtml> {
   const html = await readFile(htmlFile);
-  const server = createServer((_request, response) => {
+  const server = createServer((...[_request, response]) => {
     response.writeHead(200, {
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": STRICT_SCRIPT_CSP,
@@ -419,7 +437,7 @@ export async function copyMermaidVendor(dir: string): Promise<void> {
 export function countDynamicImportsInScripts(html: string): number {
   return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
     .map((match) => (match[1] ?? "").match(/\bimport\s*\(/g)?.length ?? 0)
-    .reduce((sum, count) => sum + count, 0);
+    .reduce((...[sum, count]) => sum + count, 0);
 }
 
 /** map の設定（`map.kinds` の store・`map.lines` の -.->・`map.node_fit: width`）の YAML の行 */

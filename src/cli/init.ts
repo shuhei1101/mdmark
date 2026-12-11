@@ -45,7 +45,13 @@ function reasonOf(error: unknown): string {
 }
 
 /** 書き込めないときの例外 */
-const writeError = (path: string, error: unknown): CliError =>
+const writeError = ({
+  path,
+  error,
+}: {
+  path: string;
+  error: unknown;
+}): CliError =>
   new CliError(
     `${path} に書き込めません（${reasonOf(error)}）。配置先のフォルダを確認してください。`,
   );
@@ -60,7 +66,7 @@ async function placeTemplate(options: {
   try {
     await mkdir(dirname(target), { recursive: true });
   } catch (error) {
-    throw writeError(path, error);
+    throw writeError({ path, error });
   }
   try {
     await writeFile(target, content, { flag: "wx" });
@@ -69,12 +75,15 @@ async function placeTemplate(options: {
     if (error instanceof Error && "code" in error && error.code === "EEXIST") {
       return false;
     }
-    throw writeError(path, error);
+    throw writeError({ path, error });
   }
 }
 
 /** `TEMPLATE_FILES` のうち配置先に無いものをコピーし、配置した・配置しなかった行を出す */
-export async function runInit(
+export async function runInit({
+  options,
+  io,
+}: {
   options: {
     /** 配置先のフォルダ */
     dir: string;
@@ -84,9 +93,9 @@ export async function runInit(
     templatesDir: string;
     /** 呼んだ CLI のバージョン（配置する設定の `version` に記載する） */
     version: string;
-  },
-  io: CliIo,
-): Promise<0> {
+  };
+  io: CliIo;
+}): Promise<0> {
   const { dir, js, templatesDir, version } = options;
   const wanted = js ? "js" : "ts";
   const templates = TEMPLATE_FILES.filter(

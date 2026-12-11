@@ -15,7 +15,13 @@ export function slugBase(text: string): string {
 }
 
 /** 見出しの文字から GitHub と同じ規則で ID を作り、使用済みの ID には `-1`・`-2` を付ける */
-export function slugify(text: string, used: Map<string, number>): string {
+export function slugify({
+  text,
+  used,
+}: {
+  text: string;
+  used: Map<string, number>;
+}): string {
   const base = slugBase(text) || "heading";
   const count = used.get(base);
   if (count === undefined) {
@@ -112,25 +118,29 @@ export function assignHeadingIds(state: StateCore): void {
     ),
   );
   for (const { open, inline, text, idName } of entries) {
-    const id = idName ?? slugify(text, used);
+    const id = idName ?? slugify({ text, used });
     open.attrSet("id", id);
     open.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open.tag.slice(1)), id, text });
-    if (featureOn(state, "anchors")) {
+    if (featureOn({ state, name: "anchors" })) {
       const anchor = new state.Token("html_inline", "", 0);
-      anchor.content = markOwn(
-        `<a class="mdmark-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(text)}」へのリンク"></a>`,
-        env.nonce,
-      );
+      anchor.content = markOwn({
+        html: `<a class="mdmark-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(text)}」へのリンク"></a>`,
+        nonce: env.nonce,
+      });
       anchor.meta = { role: "heading-anchor" };
       inline.children?.push(anchor);
     }
   }
   for (const entry of duplicated.reverse()) {
-    pushWarning(state, state.tokens.indexOf(entry.open), {
-      mark: `{#${entry.name}}`,
-      message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
-      source: entry.open,
+    pushWarning({
+      state,
+      index: state.tokens.indexOf(entry.open),
+      warning: {
+        mark: `{#${entry.name}}`,
+        message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
+        source: entry.open,
+      },
     });
   }
 }

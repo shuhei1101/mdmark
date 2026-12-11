@@ -24,16 +24,22 @@ const isLocal = (value: unknown): value is string =>
   typeof value === "string" && !HTTP_URL_PATTERN.test(value);
 
 /** `libraries` の相対パスの値のうち文書が使用するものを、名前 → 絶対パスで返却する */
-function usedLocalLibraries(
-  markdown: string,
-  libraries: MdmarkConfig["libraries"],
-): Map<string, string> {
+function usedLocalLibraries({
+  markdown,
+  libraries,
+}: {
+  markdown: string;
+  libraries: MdmarkConfig["libraries"];
+}): Map<string, string> {
   const localLibraries = Object.fromEntries(
     Object.entries(libraries ?? {}).filter((entry): entry is [string, string] =>
       isLocal(entry[1]),
     ),
   );
-  const used = usedLibraryMarks([markdown], localLibraries);
+  const used = usedLibraryMarks({
+    markdowns: [markdown],
+    libraries: localLibraries,
+  });
   return new Map(
     [...used].flatMap((name): Array<[string, string]> => {
       const path = localLibraries[name];
@@ -43,10 +49,13 @@ function usedLocalLibraries(
 }
 
 /** 絶対パスのモジュールを `bundle` でまとめ、パスごとの `data:` の URL と、まとめられなかったパスを返却する */
-async function bundleDataUrls(
-  paths: Set<string>,
-  bundle: BundleModules,
-): Promise<{
+async function bundleDataUrls({
+  paths,
+  bundle,
+}: {
+  paths: Set<string>;
+  bundle: BundleModules;
+}): Promise<{
   urls: Map<string, string>;
   failures: Array<{ path: string; error: string }>;
 }> {
@@ -84,11 +93,15 @@ function embedLibraryValues(options: {
 }
 
 /** `replace` のとき、設定の `url` を指定した URL に替える（URL が無ければ `url` を削除する）。設定が無いか `replace` でなければそのまま返却する */
-function replaceUrl<T extends { url?: string }>(
-  setting: T | undefined,
-  replace: boolean,
-  url: string | undefined,
-): T | undefined {
+function replaceUrl<T extends { url?: string }>({
+  setting,
+  replace,
+  url,
+}: {
+  setting: T | undefined;
+  replace: boolean;
+  url: string | undefined;
+}): T | undefined {
   if (setting === undefined || !replace) {
     return setting;
   }
@@ -117,7 +130,7 @@ export async function embedLocalLibraries(options: {
   failures: Array<{ path: string; error: string }>;
 }> {
   const { markdown, libraries, htmlScripts, mermaid, config, bundle } = options;
-  const used = usedLocalLibraries(markdown, libraries);
+  const used = usedLocalLibraries({ markdown, libraries });
   const scriptUrl = htmlScripts?.url;
   const embedScript =
     isLocal(scriptUrl) && collectRangeScripts({ markdown, config }).length > 0;
@@ -132,17 +145,17 @@ export async function embedLocalLibraries(options: {
   if (embedMermaid) {
     paths.add(mermaidUrl);
   }
-  const { urls, failures } = await bundleDataUrls(paths, bundle);
-  const embeddedScripts = replaceUrl(
-    htmlScripts,
-    isLocal(scriptUrl),
-    embedScript ? urls.get(scriptUrl) : undefined,
-  );
-  const embeddedMermaid = replaceUrl(
-    mermaid,
-    embedMermaid,
-    embedMermaid ? urls.get(mermaidUrl) : undefined,
-  );
+  const { urls, failures } = await bundleDataUrls({ paths, bundle });
+  const embeddedScripts = replaceUrl({
+    setting: htmlScripts,
+    replace: isLocal(scriptUrl),
+    url: embedScript ? urls.get(scriptUrl) : undefined,
+  });
+  const embeddedMermaid = replaceUrl({
+    setting: mermaid,
+    replace: embedMermaid,
+    url: embedMermaid ? urls.get(mermaidUrl) : undefined,
+  });
   return {
     libraries: embedLibraryValues({
       libraries,

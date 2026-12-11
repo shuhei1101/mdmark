@@ -128,7 +128,13 @@ const IGNORED_RE =
   /^(direction|classDef|cssClass|style|click|callback|link|accTitle|accDescr|title)\b/;
 
 /** 読めない行の項目 */
-const unreadable = (line: number, raw: string): MapProblem => ({
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の classDiagram の記法（\`{クラス} <|-- {クラス}\` など）で記載してください。`,
@@ -219,19 +225,29 @@ type ClassReading = {
 };
 
 /** 印をバッククォートで囲んだ元の名前に戻す */
-const restore = (reading: ClassReading, text: string): string =>
+const restore = ({
+  reading,
+  text,
+}: {
+  reading: ClassReading;
+  text: string;
+}): string =>
   text.replace(
     MARK_RE,
     (_whole, at: string) => reading.quoted[Number(at)] ?? "",
   );
 
 /** クラスを返却する（無ければ今の `namespace` の中に作る） */
-const ensureClass = (
-  reading: ClassReading,
-  raw: string,
-  generic?: string,
-): ClassItem => {
-  const id = restore(reading, raw);
+const ensureClass = ({
+  reading,
+  raw,
+  generic,
+}: {
+  reading: ClassReading;
+  raw: string;
+  generic?: string;
+}): ClassItem => {
+  const id = restore({ reading, text: raw });
   const found = reading.classes.get(id);
   const item = found ?? {
     id,
@@ -246,7 +262,13 @@ const ensureClass = (
 };
 
 /** クラスの区間の中の行（`}`・注釈・メンバー） */
-const readInside = (reading: ClassReading, text: string): void => {
+const readInside = ({
+  reading,
+  text,
+}: {
+  reading: ClassReading;
+  text: string;
+}): void => {
   const current = reading.open?.item;
   if (!current) return;
   if (text === "}") {
@@ -259,20 +281,28 @@ const readInside = (reading: ClassReading, text: string): void => {
 };
 
 /** 関係の行なら、関係を足す */
-const readRelation = (reading: ClassReading, text: string): boolean => {
+const readRelation = (
+  ...[reading, text]: [reading: ClassReading, text: string]
+): boolean => {
   const match = RELATION_RE.exec(text);
   if (!match?.[1] || !match[5] || !match[8]) return false;
   const left = LEFT_ENDS[match[4] ?? ""];
   const right = RIGHT_ENDS[match[6] ?? ""];
-  const from = relationEnd(reading, {
-    name: match[1],
-    generic: match[2],
-    end: left,
+  const from = relationEnd({
+    reading,
+    side: {
+      name: match[1],
+      generic: match[2],
+      end: left,
+    },
   });
-  const to = relationEnd(reading, {
-    name: match[8],
-    generic: match[9],
-    end: right,
+  const to = relationEnd({
+    reading,
+    side: {
+      name: match[8],
+      generic: match[9],
+      end: right,
+    },
   });
   const label = match[10]?.trim() ?? "";
   reading.relations.push({
@@ -284,21 +314,24 @@ const readRelation = (reading: ClassReading, text: string): boolean => {
     fromEnd: endShape(left),
     toEnd: endShape(right),
     dashed: match[5] === "..",
-    label: label === "" ? undefined : restore(reading, label),
+    label: label === "" ? undefined : restore({ reading, text: label }),
   });
   return true;
 };
 
 /** 関係の端のクラス（`()` の側のクラスは、ロリポップの円で描くインターフェースにする） */
-const relationEnd = (
-  reading: ClassReading,
+const relationEnd = ({
+  reading,
+  side,
+}: {
+  reading: ClassReading;
   side: {
     name: string;
     generic: string | undefined;
     end: ClassEndShape | "lollipop" | undefined;
-  },
-): ClassItem => {
-  const item = ensureClass(reading, side.name, side.generic);
+  };
+}): ClassItem => {
+  const item = ensureClass({ reading, raw: side.name, generic: side.generic });
   if (side.end === "lollipop") item.interface = true;
   return item;
 };
@@ -309,10 +342,13 @@ const endShape = (
 ): ClassEndShape | undefined => (end === "lollipop" ? undefined : end);
 
 /** `class` の行の名前と注釈を当てる */
-const applyClassTail = (
-  item: ClassItem,
-  tail: { label: string | undefined; annotation: string | undefined },
-): void => {
+const applyClassTail = ({
+  item,
+  tail,
+}: {
+  item: ClassItem;
+  tail: { label: string | undefined; annotation: string | undefined };
+}): void => {
   if (tail.label !== undefined) item.label = tail.label;
   if (tail.annotation !== undefined) item.annotation = tail.annotation;
 };
@@ -321,7 +357,7 @@ const applyClassTail = (
 const READERS: Array<
   (reading: ClassReading, text: string, line: number) => boolean
 > = [
-  (reading, text, line) => {
+  (...[reading, text, line]) => {
     const match = NAMESPACE_RE.exec(text);
     if (!match?.[1]) return false;
     if (!reading.namespaces.includes(match[1]))
@@ -333,47 +369,53 @@ const READERS: Array<
     reading.spaces.push({ id: match[1], line });
     return true;
   },
-  (reading, text, line) => {
+  (...[reading, text, line]) => {
     const match = CLASS_OPEN_RE.exec(text);
     if (!match?.[1]) return false;
-    const item = ensureClass(reading, match[1], match[2]);
-    applyClassTail(item, { label: match[3], annotation: match[4] });
+    const item = ensureClass({ reading, raw: match[1], generic: match[2] });
+    applyClassTail({ item, tail: { label: match[3], annotation: match[4] } });
     reading.open = { item, line };
     return true;
   },
-  (reading, text) => {
+  (...[reading, text]) => {
     const match = CLASS_RE.exec(text);
     if (!match?.[1]) return false;
-    applyClassTail(ensureClass(reading, match[1], match[2]), {
-      label: match[3],
-      annotation: match[4],
+    applyClassTail({
+      item: ensureClass({ reading, raw: match[1], generic: match[2] }),
+      tail: {
+        label: match[3],
+        annotation: match[4],
+      },
     });
     return true;
   },
-  (reading, text) => {
+  (...[reading, text]) => {
     const match = ANNOTATION_RE.exec(text);
     if (!match?.[1] || !match[2]) return false;
-    ensureClass(reading, match[2]).annotation = match[1];
+    ensureClass({ reading, raw: match[2] }).annotation = match[1];
     return true;
   },
-  (reading, text) => {
+  (...[reading, text]) => {
     const match = NOTE_RE.exec(text);
     if (!match || match[2] === undefined) return false;
     reading.notes.push({
       id: `note_${reading.notes.length + 1}`,
-      of: match[1] === undefined ? undefined : restore(reading, match[1]),
+      of:
+        match[1] === undefined
+          ? undefined
+          : restore({ reading, text: match[1] }),
       text: match[2].replaceAll("\\n", "\n"),
     });
     return true;
   },
   readRelation,
-  (reading, text) => {
+  (...[reading, text]) => {
     const match = MEMBER_RE.exec(text);
     if (!match?.[1] || !match[2]) return false;
-    ensureClass(reading, match[1]).members.push(parseMember(match[2]));
+    ensureClass({ reading, raw: match[1] }).members.push(parseMember(match[2]));
     return true;
   },
-  (reading, text) => {
+  (...[reading, text]) => {
     if (text !== "}" || reading.spaces.length === 0) return false;
     reading.spaces.pop();
     return true;
@@ -425,7 +467,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
       });
     if (line === 0 || text === "") continue;
     if (reading.open) {
-      readInside(reading, text);
+      readInside({ reading, text });
       continue;
     }
     const link = LINK_RE.exec(text);
@@ -435,7 +477,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
     }
     if (IGNORED_RE.test(text)) continue;
     if (!READERS.some((read) => read(reading, text, line)))
-      problems.push(unreadable(line, raw));
+      problems.push(unreadable({ line, raw }));
   }
   problems.push(...unclosedProblems(reading));
   return {
@@ -499,7 +541,7 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
     both: false,
     label: relation.label,
   }));
-  diagram.notes.forEach((note, index) => {
+  diagram.notes.forEach((...[note, index]) => {
     nodes.push({
       id: note.id,
       label: note.text,
@@ -536,26 +578,35 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
 };
 
 /** 名前の行の幅（測った名前の幅に、構成図のノードと同じ左右の余白と枠線を加えた幅） */
-const nameWidth = (name: string, measureText: MeasureText): number => {
+const nameWidth = ({
+  name,
+  measureText,
+}: {
+  name: string;
+  measureText: MeasureText;
+}): number => {
   const { padX, padRight, border } = LABEL_METRICS;
   return measureText(name) + padX + padRight + border * 2;
 };
 
 /** クラスの幅（補足の幅、無ければ名前とメンバーの行が 1 行に収まる幅を `MAP_CLASS.width` から `maxWidth` の間で） */
-const classWidth = (
-  item: ClassItem,
+const classWidth = ({
+  item,
+  view,
+}: {
+  item: ClassItem;
   view: {
     widths: Record<string, number>;
     maxWidth: number;
     measureText: MeasureText;
-  },
-): number => {
+  };
+}): number => {
   const given = view.widths[item.id];
   if (given !== undefined) return given;
   const label =
     item.generic === undefined ? item.id : `${item.id}<${item.generic}>`;
   const needed = Math.max(
-    nameWidth(label, view.measureText),
+    nameWidth({ name: label, measureText: view.measureText }),
     ...item.members.map(
       (member) => mapClassTextWidth(member.text) + MAP_CLASS.memberInset,
     ),
@@ -582,10 +633,13 @@ const labelAsides = (diagram: ClassDiagram): Map<string, number> => {
 };
 
 /** ノートのノードの大きさ（文の幅と左右の余白が収まる幅を minWidth から maxWidth の間で決め、その幅で折り返した行が全て入る高さ） */
-const noteSize = (
-  text: string,
-  fit: { maxWidth: number; measureText: MeasureText },
-): { w: number; h: number } => {
+const noteSize = ({
+  text,
+  fit,
+}: {
+  text: string;
+  fit: { maxWidth: number; measureText: MeasureText };
+}): { w: number; h: number } => {
   const { padX, padRight, border } = LABEL_METRICS;
   const { maxWidth, measureText } = fit;
   const inset = padX + padRight + border * 2;
@@ -593,26 +647,31 @@ const noteSize = (
     maxWidth,
     Math.max(
       MAP_LAYOUT.minWidth,
-      Math.ceil(textWidth(text, measureText) + inset),
+      Math.ceil(textWidth({ text, measure: measureText }) + inset),
     ),
   );
   return {
     w,
-    h: leafHeight(splitLines(text, w - inset, measureText).length),
+    h: leafHeight(
+      splitLines({ text, width: w - inset, measure: measureText }).length,
+    ),
   };
 };
 
 /** 部品に指定するクラスの中身・関係の端と、クラスの幅とメンバーの行の数と開閉で決まる大きさ・左右に空ける幅・ノートの大きさの上書き */
-export const classPartInputs = (
-  diagram: ClassDiagram,
+export const classPartInputs = ({
+  diagram,
+  view,
+}: {
+  diagram: ClassDiagram;
   view: {
     collapsed: ReadonlySet<string>;
     widths: Record<string, number>;
     maxWidth: number;
     /** クラスの名前とノートの文の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
     measureText: MeasureText;
-  },
-): {
+  };
+}): {
   classes: MapClassNode[];
   ends: MapClassEnd[];
   overrides: Record<string, MapOverride>;
@@ -620,7 +679,7 @@ export const classPartInputs = (
   const overrides: Record<string, MapOverride> = {};
   const asides = labelAsides(diagram);
   const classes: MapClassNode[] = diagram.classes.map((item) => {
-    const width = classWidth(item, view);
+    const width = classWidth({ item, view });
     // メンバーごとの、クラスの幅で折り返した行の数
     const members = item.members.map((member) => ({
       ...member,
@@ -642,7 +701,7 @@ export const classPartInputs = (
     overrides[space] = { size: mapClosedGroupSize(space) };
   // ノートのノードは、右の余白を除いた幅で折り返した文の行が全て入る大きさにする
   for (const note of diagram.notes)
-    overrides[note.id] = { size: noteSize(note.text, view) };
+    overrides[note.id] = { size: noteSize({ text: note.text, fit: view }) };
   const ends: MapClassEnd[] = diagram.relations.flatMap((relation) =>
     (
       [

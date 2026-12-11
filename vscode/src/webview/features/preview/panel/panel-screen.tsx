@@ -50,17 +50,24 @@ const isUndecidable = (boot: PreviewBoot): boolean =>
   boot.status === "versionUndecidable" || boot.distJs === undefined;
 
 /** 始め方のバージョンを添えた状態の表示 */
-const statusWithVersion = (
-  state: PreviewStatusState,
-  version: string | undefined,
-): StatusView => (version === undefined ? { state } : { state, version });
+const statusWithVersion = ({
+  state,
+  version,
+}: {
+  state: PreviewStatusState;
+  version: string | undefined;
+}): StatusView => (version === undefined ? { state } : { state, version });
 
 /** `render` で描いた後、相対パスの画像・動画・音声を拡張機能に Webview の URL へ解決させる */
-const requestAssets = (
-  boot: PreviewBoot,
-  api: VsCodeApi,
-  assetsId: { current: number },
-): void => {
+const requestAssets = ({
+  boot,
+  api,
+  assetsId,
+}: {
+  boot: PreviewBoot;
+  api: VsCodeApi;
+  assetsId: { current: number };
+}): void => {
   const paths = collectAssetPaths(boot.root);
   if (paths.length > 0) {
     assetsId.current += 1;
@@ -69,15 +76,21 @@ const requestAssets = (
 };
 
 /** テストのときだけ、調べた要素か axe の違反を同じ `id` で返却する */
-const answerTest = (
-  view: DocumentView,
-  api: VsCodeApi,
-  message: Extract<HostMessage, { type: "inspect" | "axe" }>,
-): Promise<void> =>
+const answerTest = ({
+  view,
+  api,
+  message,
+}: {
+  view: DocumentView;
+  api: VsCodeApi;
+  message: Extract<HostMessage, { type: "inspect" | "axe" }>;
+}): Promise<void> =>
   message.type === "inspect"
-    ? view.inspect(message.selector, message.play).then((elements) => {
-        api.postMessage({ type: "inspected", id: message.id, elements });
-      })
+    ? view
+        .inspect({ selector: message.selector, play: message.play })
+        .then((elements) => {
+          api.postMessage({ type: "inspected", id: message.id, elements });
+        })
     : view.audit().then((violations) => {
         api.postMessage({ type: "axed", id: message.id, violations });
       });
@@ -157,15 +170,17 @@ export const PanelScreen = ({
   const render = (message: Extract<HostMessage, { type: "render" }>): void => {
     settled.current = true;
     if (message.previous !== undefined && !view.supportsDiff()) {
-      setStatus(statusWithVersion("diffUnsupported", boot.version));
+      setStatus(
+        statusWithVersion({ state: "diffUnsupported", version: boot.version }),
+      );
       api.postMessage({ type: "loadFailed", reason: "diffUnsupported" });
       return;
     }
     view.render(message);
     setStatus(undefined);
     api.postMessage({ type: "rendered", uri: message.uri });
-    saveState(view, api);
-    requestAssets(boot, api, assetsId);
+    saveState({ view, api });
+    requestAssets({ boot, api, assetsId });
   };
 
   /** 最後に送信した `resolveAssets` への回答だけを適用する */
@@ -173,7 +188,7 @@ export const PanelScreen = ({
     message: Extract<HostMessage, { type: "assetsResolved" }>,
   ): void => {
     if (message.id === assetsId.current) {
-      applyAssetUrls(boot.root, message.urls);
+      applyAssetUrls({ root: boot.root, urls: message.urls });
     }
   };
 
@@ -182,7 +197,7 @@ export const PanelScreen = ({
     message: Extract<HostMessage, { type: "inspect" | "axe" }>,
   ): void => {
     if (boot.test) {
-      answerTest(view, api, message).catch((error: unknown) =>
+      answerTest({ view, api, message }).catch((error: unknown) =>
         setFailure({ error }),
       );
     }
@@ -242,7 +257,7 @@ export const PanelScreen = ({
     onFailed: (reason) =>
       run(() => {
         settled.current = true;
-        setStatus(statusWithVersion(reason, boot.version));
+        setStatus(statusWithVersion({ state: reason, version: boot.version }));
         api.postMessage({ type: "loadFailed", reason });
       }),
     onSlow: () => {

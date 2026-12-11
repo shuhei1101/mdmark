@@ -19,7 +19,13 @@ const GAP_PX = 4;
 const BUTTON_SIZE_PX = 32;
 
 /** 選んだ箇所のボタンのストーリーを開く */
-const open = (id: string, viewport?: Viewport): Promise<Page> =>
+const open = ({
+  id,
+  viewport,
+}: {
+  id: string;
+  viewport?: Viewport;
+}): Promise<Page> =>
   holder.openStory(`parts-selectionactions--${id}`, viewport);
 
 /** コメントのボタンと選んだ箇所のボタンの位置・名前・中身・外観 */
@@ -86,7 +92,7 @@ const twoActions = <T>(actions: T[]): [T, T] => {
 // コメントのボタンの右に 4px 空けて、2rem 四方のアイコンだけのボタンを指定の順に並べ、名前を aria-label と title に入れる（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await open("default");
+  const page = await open({ id: "default" });
   // 検証
   const layout = await measure(page);
   expect(layout.wrapped).toBe(false);
@@ -115,14 +121,18 @@ test("test_default", async () => {
     expect(action.background).toBe(layout.add.background);
   }
   await expect(
-    resolveColorIn(page, ".mdmark", "var(--mdmark-color-border)"),
+    resolveColorIn({
+      page,
+      selector: ".mdmark",
+      expression: "var(--mdmark-color-border)",
+    }),
   ).resolves.toBe(ask.borderColor);
 });
 
 // Tab の順はコメントのボタンの直後で、キーボードのフォーカスに --mdmark-color-link の 2px の輪郭を 2px 離して出す（Default）
 test("test_default_focus", async () => {
   // 準備
-  const page = await open("default");
+  const page = await open({ id: "default" });
   await page.locator(".mdmark-comment-add").focus();
   // 実行
   await page.keyboard.press("Tab");
@@ -143,7 +153,11 @@ test("test_default_focus", async () => {
   expect(focused.outlineWidth).toBe("2px");
   expect(focused.outlineOffset).toBe("2px");
   await expect(
-    resolveColorIn(page, ".mdmark", "var(--mdmark-color-link)"),
+    resolveColorIn({
+      page,
+      selector: ".mdmark",
+      expression: "var(--mdmark-color-link)",
+    }),
   ).resolves.toBe(focused.outlineColor);
   // 実行
   await page.keyboard.press("Tab");
@@ -158,7 +172,10 @@ test("test_default_focus", async () => {
 // 1 行に収まらないときは data-wrapped を持ち、コメントのボタンの下に 4px 空けて並べる（Wrapped）
 test("test_wrapped", async () => {
   // 準備・実行
-  const page = await open("wrapped", { width: 390, height: 844 });
+  const page = await open({
+    id: "wrapped",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const layout = await measure(page);
   expect(layout.wrapped).toBe(true);
@@ -172,7 +189,7 @@ test("test_wrapped", async () => {
 // アイコンが見つからないときは、アイコンの代わりに label の先頭の 1 文字を出す（IconMissing）
 test("test_icon_missing", async () => {
   // 準備・実行
-  const page = await open("icon-missing");
+  const page = await open({ id: "icon-missing" });
   // 検証
   const layout = await measure(page);
   expect(layout.actions).toHaveLength(1);

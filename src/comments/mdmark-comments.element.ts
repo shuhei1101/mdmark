@@ -361,12 +361,14 @@ export class MdmarkCommentsElement extends BaseElement {
 
   /** コメントの部品のモジュールを読み込み、イベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。読み込めなければ通知ブロックを配置して `undefined` を返却する */
   async #attachModule(
-    comments: MdmarkComment[],
-    buttonsPromise: Promise<ResolvedAction[]>,
+    ...[comments, buttonsPromise]: [
+      comments: MdmarkComment[],
+      buttonsPromise: Promise<ResolvedAction[]>,
+    ]
   ): Promise<CommentsController | undefined> {
     try {
       const [{ module }, buttons] = await Promise.all([
-        loadPartModule("comments"),
+        loadPartModule({ name: "comments" }),
         buttonsPromise,
       ]);
       return await module.attachComments({
@@ -413,7 +415,7 @@ export class MdmarkCommentsElement extends BaseElement {
 
   /** `load` は指定されたコメントを返却し、保存・修正・削除はそれぞれのイベントを送信する読み込みと保存の関数 */
   #store(comments: MdmarkComment[]): MdmarkCommentStore {
-    const send = <T>(type: string, detail: T): void => {
+    const send = <T>({ type, detail }: { type: string; detail: T }): void => {
       this.dispatchEvent(
         new CustomEvent<T>(type, { detail, bubbles: true, composed: true }),
       );
@@ -421,15 +423,21 @@ export class MdmarkCommentsElement extends BaseElement {
     return {
       load: async () => comments,
       save: async ({ comment }) => {
-        send<MdmarkCommentDraft>("mdmark-comment-save", comment);
+        send<MdmarkCommentDraft>({
+          type: "mdmark-comment-save",
+          detail: comment,
+        });
         return { id: "", ...comment };
       },
       ...(this.#editable
         ? {
             update: async ({ id, body }: { id: string; body: string }) => {
-              send<MdmarkCommentEditDetail>("mdmark-comment-edit", {
-                id,
-                body,
+              send<MdmarkCommentEditDetail>({
+                type: "mdmark-comment-edit",
+                detail: {
+                  id,
+                  body,
+                },
               });
             },
           }
@@ -437,7 +445,10 @@ export class MdmarkCommentsElement extends BaseElement {
       ...(this.#removable
         ? {
             remove: async ({ id }: { id: string }) => {
-              send<MdmarkCommentRemoveDetail>("mdmark-comment-remove", { id });
+              send<MdmarkCommentRemoveDetail>({
+                type: "mdmark-comment-remove",
+                detail: { id },
+              });
             },
           }
         : {}),

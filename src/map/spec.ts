@@ -71,7 +71,13 @@ export type MapMindmapArrange = (typeof MAP_MINDMAP_ARRANGES)[number];
 export const RETIRED_MAP_ARG_KEYS = ["play", "interval"] as const;
 
 /** 値の型が合わないときの項目 */
-const invalidArg = (key: string, expected: string): MapProblem => ({
+const invalidArg = ({
+  key,
+  expected,
+}: {
+  key: string;
+  expected: string;
+}): MapProblem => ({
   kind: "map_invalid_value",
   message: `マーカーの引数 \`${key}\` は${expected}で記載してください。既定の値で描いています。`,
 });
@@ -117,7 +123,7 @@ const isCollapseArg = (
 const MAP_ARG_READERS = {
   title: {
     expected: "空でない文字",
-    read: (item, args) => {
+    read: (...[item, args]) => {
       if (!isNonEmptyText(item)) return false;
       args.title = item;
       return true;
@@ -125,7 +131,7 @@ const MAP_ARG_READERS = {
   },
   focus: {
     expected: "空でない文字",
-    read: (item, args) => {
+    read: (...[item, args]) => {
       if (!isNonEmptyText(item)) return false;
       args.focus = item;
       return true;
@@ -133,7 +139,7 @@ const MAP_ARG_READERS = {
   },
   collapse: {
     expected: ' `{"open": false, "title": "見出し"}` の構造',
-    read: (item, args) => {
+    read: (...[item, args]) => {
       if (!isCollapseArg(item)) return false;
       args.collapse = {
         open: item.open === true,
@@ -144,7 +150,7 @@ const MAP_ARG_READERS = {
   },
   arrange: {
     expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("・"),
-    read: (item, args) => {
+    read: (...[item, args]) => {
       if (!isMindmapArrange(item)) return false;
       args.arrange = item;
       return true;
@@ -199,7 +205,10 @@ export const parseMapArgs = (
       MAP_ARG_READERS[key as keyof typeof MAP_ARG_READERS];
     if (reader.read(item, args)) known[key] = item;
     else
-      problems.push(reader.invalid?.(item) ?? invalidArg(key, reader.expected));
+      problems.push(
+        reader.invalid?.(item) ??
+          invalidArg({ key, expected: reader.expected }),
+      );
   }
   return { args, normalized: JSON.stringify(known), problems, unknownKeys };
 };

@@ -31,7 +31,7 @@ function blockedDistUrl(file: string): string {
 
 /** ビルドした CSS を 1 度だけ読み込む */
 function loadStylesheet(): Promise<void> {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -74,18 +74,29 @@ function createStore(loaded: MdmarkComment[] = []) {
 }
 
 /** コメントを付けられるようにし、後始末のために戻り値を記録する */
-async function mountCommentsTracked(
-  el: HTMLElement,
-  store: ReturnType<typeof createStore>,
-): Promise<MdmarkCommentsHandle> {
+async function mountCommentsTracked({
+  el,
+  store,
+}: {
+  el: HTMLElement;
+  store: ReturnType<typeof createStore>;
+}): Promise<MdmarkCommentsHandle> {
   const { mountComments } = await loadBuilt();
-  const handle = await mountComments(el, { store, docId: DOC_ID });
+  const handle = await mountComments({ el, store, docId: DOC_ID });
   handles.push(handle);
   return handle;
 }
 
 /** 要素の中の最初の文字のセクションの、始まりと終わりの位置の間を選ぶ */
-function select(element: Element, start: number, end: number): void {
+function select({
+  element,
+  start,
+  end,
+}: {
+  element: Element;
+  start: number;
+  end: number;
+}): void {
   const text = element.firstChild;
   if (!text) {
     throw new Error("選ぶ文字が無い");
@@ -110,12 +121,18 @@ function settle(): Promise<void> {
 }
 
 /** 段落の文字を選び、ボタンを押して入力欄を開き、本文を記載する */
-async function openFormAndType(el: Element, body: string): Promise<Element> {
+async function openFormAndType({
+  el,
+  body,
+}: {
+  el: Element;
+  body: string;
+}): Promise<Element> {
   const paragraph = el.querySelector("p");
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   const form = document.querySelector(".mdmark-comment-form");
@@ -157,17 +174,17 @@ test("test_normal", async () => {
   // 準備
   const { el, outside } = createHost();
   const store = createStore();
-  const handle = await mountCommentsTracked(el, store);
+  const handle = await mountCommentsTracked({ el, store });
   // 検証
   expect(store.load).toHaveBeenCalledTimes(1);
   expect(store.load).toHaveBeenCalledWith({ docId: DOC_ID });
   // 実行
-  select(outside, 0, 3);
+  select({ element: outside, start: 0, end: 3 });
   await settle();
   // 検証
   expect(visibleButton()).toBeUndefined();
   // 実行
-  const form = await openFormAndType(el, BODY);
+  const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
   await vi.waitFor(() =>
@@ -193,7 +210,7 @@ test("test_normal", async () => {
   expect(bubble?.querySelector("b")).toBeNull();
   // 実行
   handle.destroy();
-  select(el.querySelector("p") as Element, 0, 3);
+  select({ element: el.querySelector("p") as Element, start: 0, end: 3 });
   await settle();
   // 検証
   expect(el.querySelector("mark")).toBeNull();
@@ -207,7 +224,7 @@ test("test_normal_when_loaded", async () => {
   const { el } = createHost();
   const store = createStore([comment("c1"), comment("c2", "無い文字")]);
   // 実行
-  await mountCommentsTracked(el, store);
+  await mountCommentsTracked({ el, store });
   // 検証
   expect(el.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
     "導入の手順",
@@ -224,8 +241,8 @@ test("test_error_when_save_rejected", async () => {
   const { el } = createHost();
   const store = createStore();
   store.save.mockRejectedValue(new Error("network"));
-  await mountCommentsTracked(el, store);
-  const form = await openFormAndType(el, BODY);
+  await mountCommentsTracked({ el, store });
+  const form = await openFormAndType({ el, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -251,7 +268,7 @@ test("test_error_when_load_rejected", async () => {
   const store = createStore();
   store.load.mockRejectedValue(new Error("network"));
   // 実行
-  await mountCommentsTracked(el, store);
+  await mountCommentsTracked({ el, store });
   // 検証
   expect(el.querySelector("mark")).toBeNull();
   expect(spy).toHaveBeenCalledTimes(1);
@@ -259,7 +276,7 @@ test("test_error_when_load_rejected", async () => {
   expect(loggedText(spy)).toContain(DOC_ID);
   expect(loggedText(spy)).toContain("network");
   // 実行
-  const form = await openFormAndType(el, BODY);
+  const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
   await vi.waitFor(() =>
@@ -278,18 +295,18 @@ test("test_error_when_arguments_invalid", async () => {
   const store = createStore();
   // 実行・検証
   expect(() =>
-    mountComments(el, { store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: loadOnly as never, docId: DOC_ID }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: loadOnly as never, docId: DOC_ID }),
   ).toThrow("store");
-  expect(() => mountComments(el, { store, docId: "" })).toThrow(TypeError);
-  expect(() => mountComments(el, { store, docId: "" })).toThrow("docId");
+  expect(() => mountComments({ el, store, docId: "" })).toThrow(TypeError);
+  expect(() => mountComments({ el, store, docId: "" })).toThrow("docId");
   expect(() =>
-    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({ el, store, docId: DOC_ID, matchIgnore: 1 as never }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({ el, store, docId: DOC_ID, matchIgnore: 1 as never }),
   ).toThrow("matchIgnore");
   expect(loadOnly.load).not.toHaveBeenCalled();
   expect(store.load).not.toHaveBeenCalled();
@@ -308,13 +325,13 @@ test("test_error_when_module_unavailable", async () => {
   const before = el.innerHTML;
   const store = createStore();
   // 実行
-  const mounting = blocked.mountComments(el, { store, docId: DOC_ID });
+  const mounting = blocked.mountComments({ el, store, docId: DOC_ID });
   // 検証
   await expect(mounting).rejects.toBeDefined();
   expect(store.load).not.toHaveBeenCalled();
   expect(el.innerHTML).toBe(before);
   // 実行
-  select(el.querySelector("p") as Element, 0, 5);
+  select({ element: el.querySelector("p") as Element, start: 0, end: 5 });
   await settle();
   // 検証
   expect(visibleButton()).toBeUndefined();
@@ -340,7 +357,7 @@ test("test_normal_when_table_cell_selected", async () => {
     "<table><thead><tr><th>名前</th><th>説明</th></tr></thead><tbody><tr><td>導入の手順</td><td>手順を整える</td></tr></tbody></table>";
   document.body.append(el);
   elements.push(el);
-  await mountCommentsTracked(el, createStore());
+  await mountCommentsTracked({ el, store: createStore() });
   const table = el.querySelector("table");
   const cell = el.querySelector("td");
   if (!table || !cell) {
@@ -348,7 +365,7 @@ test("test_normal_when_table_cell_selected", async () => {
   }
   const before = tableBoxes(table);
   // 実行
-  select(cell, 0, 2);
+  select({ element: cell, start: 0, end: 2 });
   // 検証
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   expect(tableBoxes(table)).toEqual(before);
@@ -380,12 +397,17 @@ test("test_normal_when_match_ignored", async () => {
   const plain = createMatchHost();
   // 実行
   handles.push(
-    await mountComments(ignored, {
+    await mountComments({
+      el: ignored,
       store: createStore(loaded),
       docId: DOC_ID,
       matchIgnore: "「」",
     }),
-    await mountComments(plain, { store: createStore(loaded), docId: DOC_ID }),
+    await mountComments({
+      el: plain,
+      store: createStore(loaded),
+      docId: DOC_ID,
+    }),
   );
   // 検証
   const [firstP, secondP] = ignored.querySelectorAll(":scope > p");

@@ -15,7 +15,13 @@ import {
 const CALLOUT_PATTERN = /^\[!([A-Za-z]+)\]([-+]?)(?:\s+|$)/;
 
 /** 引用の最初の段落の 1 行目（最初の `softbreak` の手前まで）の行内のトークン（段落で始まらなければ空） */
-function firstLineOf(tokens: Token[], openIndex: number): Token[] {
+function firstLineOf({
+  tokens,
+  openIndex,
+}: {
+  tokens: Token[];
+  openIndex: number;
+}): Token[] {
   const paragraph = tokens[openIndex + 1];
   const inline = tokens[openIndex + 2];
   if (paragraph?.type !== "paragraph_open" || inline?.type !== "inline") {
@@ -35,7 +41,7 @@ export function readCallout(options: {
   | { kind: CalloutKind; collapsed: boolean; open: boolean; title?: string }
   | undefined {
   const { state, tokens, openIndex } = options;
-  const [first, ...others] = firstLineOf(tokens, openIndex);
+  const [first, ...others] = firstLineOf({ tokens, openIndex });
   const match =
     first?.type === "text" ? CALLOUT_PATTERN.exec(first.content) : null;
   if (!first || !match) {
@@ -66,7 +72,13 @@ function calloutKindOf(match: RegExpExecArray): {
 }
 
 /** 種類とタイトルの 1 行を、引用の最初の段落から除外する。段落が空になれば段落ごと削除する */
-function removeTitleLine(tokens: Token[], openIndex: number): Token[] {
+function removeTitleLine({
+  tokens,
+  openIndex,
+}: {
+  tokens: Token[];
+  openIndex: number;
+}): Token[] {
   const inline = tokens[openIndex + 2] as Token;
   const children = inline.children ?? [];
   const lineEnd = children.findIndex((child) => child.type === "softbreak");
@@ -81,14 +93,20 @@ function removeTitleLine(tokens: Token[], openIndex: number): Token[] {
 
 /** `callout` がオンなら、1 行目が `[!種類]` の引用を注意書きの部品にし、1 行目を本文から除外する。知らない種類は `note`。注意書きの本文の中の引用も注意書きにする */
 export function buildCallouts(state: StateCore): void {
-  if (!featureOn(state, "callout")) {
+  if (!featureOn({ state, name: "callout" })) {
     return;
   }
-  state.tokens = buildCalloutsIn(state, state.tokens);
+  state.tokens = buildCalloutsIn({ state, tokens: state.tokens });
 }
 
 /** トークンの並びの中の注意書きの引用を部品にした並びを返却する */
-function buildCalloutsIn(state: StateCore, tokens: Token[]): Token[] {
+function buildCalloutsIn({
+  state,
+  tokens,
+}: {
+  state: StateCore;
+  tokens: Token[];
+}): Token[] {
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -99,20 +117,22 @@ function buildCalloutsIn(state: StateCore, tokens: Token[]): Token[] {
       token.type === "blockquote_open"
         ? readCallout({ state, tokens, openIndex: index })
         : undefined;
-    const closeIndex = callout ? findNestedClose(tokens, index) : -1;
+    const closeIndex = callout
+      ? findNestedClose({ tokens, openIndex: index })
+      : -1;
     if (!callout || closeIndex < 0) {
       out.push(token);
       continue;
     }
-    const emptied = removeTitleLine(tokens, index);
+    const emptied = removeTitleLine({ tokens, openIndex: index });
     const html = renderCallout({ ...callout, body: SLOT_MARKER });
     const [head = "", tail = ""] = html.split(SLOT_MARKER);
-    out.push(ownBlock(state, head, token));
+    out.push(ownBlock({ state, html: head, source: token }));
     const body = tokens
       .slice(index + 1, closeIndex)
       .filter((inner) => !emptied.includes(inner));
-    out.push(...buildCalloutsIn(state, body));
-    out.push(ownBlock(state, tail));
+    out.push(...buildCalloutsIn({ state, tokens: body }));
+    out.push(ownBlock({ state, html: tail }));
     index = closeIndex;
   }
   return out;

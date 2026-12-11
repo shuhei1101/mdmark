@@ -26,9 +26,9 @@ import {
 
 /** リンクを持つ文書のプレビューを開く（見出しへの `#` のリンクと、無いファイルへのリンクを含む） */
 async function openLinkGuide() {
-  await writeFixture(
-    "guide.md",
-    [
+  await writeFixture({
+    relative: "guide.md",
+    content: [
       "# 案内",
       "",
       "[外部](https://example.com/)",
@@ -42,8 +42,8 @@ async function openLinkGuide() {
       "## 末尾",
       "",
     ].join("\n"),
-  );
-  await writeFixture("other.md", "# 別の文書\n");
+  });
+  await writeFixture({ relative: "other.md", content: "# 別の文書\n" });
   const editor = await openMarkdown("guide.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
@@ -53,20 +53,25 @@ async function openLinkGuide() {
 
 /** パネルが 1 つのままで、タイトルが `プレビュー other.md`、Webview の見出しが `other.md` の見出しになるまで待つ */
 async function waitForOtherShown(record: RecordedPanel): Promise<void> {
-  await waitFor(
-    () =>
+  await waitFor({
+    condition: () =>
       renders(record).at(-1)?.uri ===
       vscode.Uri.file(join(workspaceDir(), "other.md")).toString(),
-    { message: "other.md の render が送信されない" },
-  );
-  await waitFor(() => record.panel.title === "プレビュー other.md", {
-    message: `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
+    options: { message: "other.md の render が送信されない" },
   });
-  await waitFor(
-    async () =>
-      (await inspect("h1")).some((item) => item.text.includes("別の文書")),
-    { message: "Webview の見出しが other.md の見出しにならない" },
-  );
+  await waitFor({
+    condition: () => record.panel.title === "プレビュー other.md",
+    options: {
+      message: `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
+    },
+  });
+  await waitFor({
+    condition: async () =>
+      (await inspect({ selector: "h1" })).some((item) =>
+        item.text.includes("別の文書"),
+      ),
+    options: { message: "Webview の見出しが other.md の見出しにならない" },
+  });
   assert.strictEqual(recordedPanels().length, 1);
 }
 
@@ -84,9 +89,12 @@ suite("プレビューのリンクを開く", () => {
     const { record } = await openLinkGuide();
     const sentBefore = record.sent.length;
     // 実行: 外部の URL のリンクを押したことにする
-    deliver(record, { type: "openLink", href: "https://example.com/" });
+    deliver({
+      record,
+      message: { type: "openLink", href: "https://example.com/" },
+    });
     // 検証
-    await waitFor(() => opened.length === 1);
+    await waitFor({ condition: () => opened.length === 1 });
     assert.deepStrictEqual(opened, ["https://example.com/"]);
     assert.strictEqual(record.sent.length, sentBefore);
   });
@@ -96,14 +104,17 @@ suite("プレビューのリンクを開く", () => {
     // 準備
     const { editor, record } = await openLinkGuide();
     // 実行
-    deliver(record, { type: "openLink", href: "./other.md#使い方" });
+    deliver({
+      record,
+      message: { type: "openLink", href: "./other.md#使い方" },
+    });
     // 検証
-    await waitFor(
-      () =>
+    await waitFor({
+      condition: () =>
         vscode.window.activeTextEditor?.document.uri.fsPath ===
         join(workspaceDir(), "other.md"),
-      { message: "other.md が開かない" },
-    );
+      options: { message: "other.md が開かない" },
+    });
     assert.strictEqual(
       vscode.window.activeTextEditor?.viewColumn,
       editor.viewColumn,
@@ -115,46 +126,48 @@ suite("プレビューのリンクを開く", () => {
   // `#` で始まるリンクはプレビューの中で移り、拡張機能へは送信しない
   test("test_normal_when_anchor_link", async () => {
     // 準備: リンク先の見出しが画面の外にある長い文書。スクロールの同期は切り、リンクの移動だけを確認する
-    await setSetting("preview.scrollPreviewWithEditor", false);
-    await setSetting("preview.scrollEditorWithPreview", false);
-    await writeFixture(
-      "long.md",
-      [
+    await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
+    await setSetting({ key: "preview.scrollEditorWithPreview", value: false });
+    await writeFixture({
+      relative: "long.md",
+      content: [
         "# 案内",
         "",
         "[末尾へ](#末尾)",
         "",
-        ...Array.from({ length: 200 }, (_, index) => [
+        ...Array.from({ length: 200 }, (...[_, index]) => [
           `段落 ${index + 1}`,
           "",
         ]).flat(),
         "## 末尾",
         "",
         // 見出しが先頭まで上がれるよう、後ろにも続ける
-        ...Array.from({ length: 200 }, (_, index) => [
+        ...Array.from({ length: 200 }, (...[_, index]) => [
           `後の段落 ${index + 1}`,
           "",
         ]).flat(),
       ].join("\n"),
-    );
+    });
     const editor = await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered(record);
     const headingTop = async () =>
-      (await inspect("h2")).find((item) => item.text.includes("末尾"))?.top;
+      (await inspect({ selector: "h2" })).find((item) =>
+        item.text.includes("末尾"),
+      )?.top;
     assert.ok(((await headingTop()) ?? 0) > 3000, "見出しが画面の中にある");
     const editors = vscode.window.visibleTextEditors.length;
     // 実行: リンクを押す
-    clickInPreview(record, 'a[href="#末尾"]');
+    clickInPreview({ record, selector: 'a[href="#末尾"]' });
     // 検証: 見出しが見えている範囲の先頭に入る
-    await waitFor(
-      async () => {
+    await waitFor({
+      condition: async () => {
         const top = await headingTop();
         return top !== undefined && top > -2 && top < 100;
       },
-      { message: "見出しへ移らない" },
-    );
+      options: { message: "見出しへ移らない" },
+    });
     await sleep(300);
     assert.strictEqual(
       record.received.filter((message) => message.type === "openLink").length,
@@ -171,16 +184,16 @@ suite("プレビューのリンクを開く", () => {
   // 右側の目次の項目を押すと、囲む閉じたセクションと見出し自身の閉じたセクションを開いて見出しへ移り、拡張機能へは送信しない
   test("test_normal_when_side_toc_link", async () => {
     // 準備: 閉じたセクションの中の見出しが画面の外にある長い文書。スクロールの同期は切り、リンクの移動だけを確認する
-    await setSetting("preview.scrollPreviewWithEditor", false);
-    await setSetting("preview.scrollEditorWithPreview", false);
+    await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
+    await setSetting({ key: "preview.scrollEditorWithPreview", value: false });
     const filler = (label: string) =>
-      Array.from({ length: 200 }, (_, index) => [
+      Array.from({ length: 200 }, (...[_, index]) => [
         `${label} ${index + 1}`,
         "",
       ]).flat();
-    await writeFixture(
-      "guide.md",
-      [
+    await writeFixture({
+      relative: "guide.md",
+      content: [
         "# 案内",
         "",
         ...filler("段落"),
@@ -196,32 +209,35 @@ suite("プレビューのリンクを開く", () => {
         "",
         ...filler("後の段落"),
       ].join("\n"),
-    );
+    });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered(record);
     const sectionBody = async (id = "導入") =>
-      (await inspect(`[id="section-${id}"]`))[0];
+      (await inspect({ selector: `[id="section-${id}"]` }))[0];
     assert.ok(
       "hidden" in ((await sectionBody())?.attributes ?? {}),
       "導入のセクションが閉じていない",
     );
     // 実行: 右側の目次の「注意」を押す
-    clickInPreview(record, 'aside.mdmark-side-toc a[data-heading-id="注意"]');
+    clickInPreview({
+      record,
+      selector: 'aside.mdmark-side-toc a[data-heading-id="注意"]',
+    });
     // 検証: 導入と注意のセクションが開き、注意の見出しが見えている範囲に入り、注意の段落が表示されている
-    await waitFor(
-      async () => {
-        const top = (await inspect("h3")).find((item) =>
+    await waitFor({
+      condition: async () => {
+        const top = (await inspect({ selector: "h3" })).find((item) =>
           item.text.includes("注意"),
         )?.top;
         return top !== undefined && top > -2 && top < 400;
       },
-      { message: "注意の見出しへ移らない" },
-    );
+      options: { message: "注意の見出しへ移らない" },
+    });
     assert.ok(!("hidden" in ((await sectionBody())?.attributes ?? {})));
     assert.ok(!("hidden" in ((await sectionBody("注意"))?.attributes ?? {})));
-    const note = (await inspect("p")).find(
+    const note = (await inspect({ selector: "p" })).find(
       (item) => item.text === "注意の段落",
     );
     assert.ok((note?.height ?? 0) > 0, "注意の段落が表示されていない");
@@ -242,7 +258,7 @@ suite("プレビューのリンクを開く", () => {
       (group) => group.tabs,
     ).length;
     // 実行
-    deliver(record, { type: "openLink", href: "./missing.md" });
+    deliver({ record, message: { type: "openLink", href: "./missing.md" } });
     await sleep(700);
     // 検証
     assert.strictEqual(vscode.window.visibleTextEditors.length, editors);
@@ -256,9 +272,9 @@ suite("プレビューのリンクを開く", () => {
   // map の図のノードのリンクを、本文のリンクと同じ種類ごとの先で開き、ノードの上のドラッグでは開かない
   test("test_normal_when_map_node_link", async () => {
     // 準備
-    await writeFixture(
-      "flow.md",
-      [
+    await writeFixture({
+      relative: "flow.md",
+      content: [
         "# 図",
         "",
         "<!-- map -->",
@@ -275,8 +291,8 @@ suite("プレビューのリンクを開く", () => {
         "<!-- /map -->",
         "",
       ].join("\n"),
-    );
-    await writeFixture("other.md", "# 別の文書\n");
+    });
+    await writeFixture({ relative: "other.md", content: "# 別の文書\n" });
     await openMarkdown("flow.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
@@ -284,15 +300,19 @@ suite("プレビューのリンクを開く", () => {
     const rendersBefore = renders(record).length;
     const linkOf = (id: string) =>
       `[data-node="${id}"] a.mdmark-diagram-node-link`;
-    await waitFor(async () => (await inspect(linkOf("web"))).length === 1, {
-      message: "map のノードのリンクが描かれていない",
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: linkOf("web") })).length === 1,
+      options: {
+        message: "map のノードのリンクが描かれていない",
+      },
     });
     // 実行・検証: 外部の URL のノードの上でドラッグすると、ノードを動かして開かない
     const styleOf = async () =>
-      (await inspect('.mdmark-diagram-node[data-node="web"]'))[0]?.attributes
-        .style;
+      (await inspect({ selector: '.mdmark-diagram-node[data-node="web"]' }))[0]
+        ?.attributes.style;
     const before = await styleOf();
-    dragInPreview(record, linkOf("web"), 100);
+    dragInPreview({ record, selector: linkOf("web"), dx: 100 });
     await sleep(500);
     assert.notStrictEqual(await styleOf(), before);
     assert.strictEqual(
@@ -301,19 +321,19 @@ suite("プレビューのリンクを開く", () => {
     );
     assert.deepStrictEqual(opened, []);
     // 実行・検証: 外部の URL のノードを押すと、既定のブラウザで 1 回だけ開き、プレビューの文書は変わらない
-    clickInPreview(record, linkOf("web"));
-    await waitFor(() => opened.length === 1);
+    clickInPreview({ record, selector: linkOf("web") });
+    await waitFor({ condition: () => opened.length === 1 });
     await sleep(300);
     assert.deepStrictEqual(opened, ["https://aka.ms/mdmark"]);
     assert.strictEqual(renders(record).length, rendersBefore);
     // 実行・検証: Markdown のノードを押すと、エディタで開く
-    clickInPreview(record, linkOf("doc"));
-    await waitFor(
-      () =>
+    clickInPreview({ record, selector: linkOf("doc") });
+    await waitFor({
+      condition: () =>
         vscode.window.activeTextEditor?.document.uri.fsPath ===
         join(workspaceDir(), "other.md"),
-      { message: "other.md が開かない" },
-    );
+      options: { message: "other.md が開かない" },
+    });
     await waitForOtherShown(record);
   });
 });

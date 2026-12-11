@@ -68,5 +68,7 @@ test("test_dark", async () => {
   const page = await holder.openStory("parts-kbd--dark");
   // 検証
   const key = await readKey(page);
-  expect(contrastRatio(key.color, key.background)).toBeGreaterThanOrEqual(4.5);
+  expect(
+    contrastRatio({ first: key.color, second: key.background }),
+  ).toBeGreaterThanOrEqual(4.5);
 });

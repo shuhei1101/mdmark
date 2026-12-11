@@ -21,7 +21,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -54,13 +54,13 @@ const lineDefinition = (count: number): Record<string, unknown> => ({
   updated: "2026-11-24",
   x: {
     label: "Sprint",
-    ticks: Array.from({ length: count }, (_, index) => String(index + 1)),
+    ticks: Array.from({ length: count }, (...[_, index]) => String(index + 1)),
   },
   y: { label: "pt" },
   series: [
     {
       name: "pt",
-      points: Array.from({ length: count }, (_, index) => index + 2),
+      points: Array.from({ length: count }, (...[_, index]) => index + 2),
     },
   ],
 });

@@ -42,7 +42,7 @@ function pointerParts(pointer: string): string[] {
 /** `/1/alias_type` を `aliases[1].alias_type` の構造にする */
 function whereOf(pointer: string): string {
   return pointerParts(pointer).reduce(
-    (path, part) =>
+    (...[path, part]) =>
       /^\d+$/.test(part) ? `${path}[${part}]` : `${path}.${part}`,
     "aliases",
   );
@@ -55,7 +55,13 @@ function titleOf(error: ErrorObject): string {
 }
 
 /** `required` の Schema のずれの文言。足りないキーの `title` があれば添える */
-function requiredMessage(error: ErrorObject, where: string): string {
+function requiredMessage({
+  error,
+  where,
+}: {
+  error: ErrorObject;
+  where: string;
+}): string {
   const name = String(
     (error.params as Record<string, unknown>).missingProperty,
   );
@@ -72,22 +78,28 @@ const KEYWORD_MESSAGES: Record<
   string,
   (where: string, label: string, params: Record<string, unknown>) => string
 > = {
-  type: (where, label, params) =>
+  type: (...[where, label, params]) =>
     `\`${where}\`${label}は${TYPE_NAMES[String(params.type)] ?? String(params.type)}にしてください。`,
-  minLength: (where, label) =>
+  minLength: (...[where, label]) =>
     `\`${where}\`${label}が空です。記載してください。`,
-  minItems: (where, label) =>
+  minItems: (...[where, label]) =>
     `\`${where}\`${label}が空です。記載してください。`,
-  enum: (where, label, params) =>
+  enum: (...[where, label, params]) =>
     `\`${where}\`${label}は ${(params.allowedValues as unknown[]).join("・")} のどれかにしてください。`,
-  additionalProperties: (where, _, params) =>
+  additionalProperties: (...[where, _, params]) =>
     `\`${where}\` の \`${String(params.additionalProperty)}\` は記載できません。削除してください。`,
 };
 
 /** エラーを、日本語の 1 文にする */
-function messageOf(error: ErrorObject, where: string): string {
+function messageOf({
+  error,
+  where,
+}: {
+  error: ErrorObject;
+  where: string;
+}): string {
   if (error.keyword === "required") {
-    return requiredMessage(error, where);
+    return requiredMessage({ error, where });
   }
   const title = titleOf(error);
   const label = title === "" ? "" : `（${title}）`;
@@ -101,10 +113,13 @@ function messageOf(error: ErrorObject, where: string): string {
 }
 
 /** 設定の `aliases` の配列に、取り込んだ alias-inject の Schema を当て、合わない行を `null` にした配列と、日本語の 1 文の `schema` のずれを返却する */
-export function validateAliasRows(
-  rows: unknown[],
-  file: string,
-): { rows: unknown[]; issues: CheckIssue[] } {
+export function validateAliasRows({
+  rows,
+  file,
+}: {
+  rows: unknown[];
+  file: string;
+}): { rows: unknown[]; issues: CheckIssue[] } {
   const validate = getValidator();
   const passed: boolean = validate(rows);
   if (passed) {
@@ -113,7 +128,13 @@ export function validateAliasRows(
   const issues: CheckIssue[] = [];
   const seen = new Set<string>();
   const invalid = new Set<number>();
-  const add = (pointer: string, message: string): void => {
+  const add = ({
+    pointer,
+    message,
+  }: {
+    pointer: string;
+    message: string;
+  }): void => {
     const where = whereOf(pointer);
     const key = `${where}\0${message}`;
     if (seen.has(key)) {
@@ -127,10 +148,15 @@ export function validateAliasRows(
     }
   };
   for (const error of validate.errors ?? []) {
-    add(error.instancePath, messageOf(error, whereOf(error.instancePath)));
+    add({
+      pointer: error.instancePath,
+      message: messageOf({ error, where: whereOf(error.instancePath) }),
+    });
   }
   return {
-    rows: rows.map((row, position) => (invalid.has(position) ? null : row)),
+    rows: rows.map((...[row, position]) =>
+      invalid.has(position) ? null : row,
+    ),
     issues,
   };
 }

@@ -40,9 +40,12 @@ test("test_normal", async () => {
 test("test_normal_when_settings_exist", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml":
-      "# 手元の設定\nversion: v0.0.1\nfeatures:\n  callout: false\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml":
+        "# 手元の設定\nversion: v0.0.1\nfeatures:\n  callout: false\n",
+    },
   });
   // 実行
   const result = await runSetupScript({

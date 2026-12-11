@@ -15,11 +15,15 @@ export type ParamOptions = {
 };
 
 /** 操作できる部品 1 つに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付け、削除する関数を返却する */
-function attachParam(
-  root: HTMLElement,
-  definition: MdmarkParamDefinition,
-  options: ParamOptions,
-): () => void {
+function attachParam({
+  root,
+  definition,
+  options,
+}: {
+  root: HTMLElement;
+  definition: MdmarkParamDefinition;
+  options: ParamOptions;
+}): () => void {
   const input = root.querySelector<HTMLInputElement>('input[type="range"]');
   const output = root.querySelector<HTMLOutputElement>(
     ".mdmark-param-knob output",
@@ -51,12 +55,15 @@ function attachParam(
 
   /** グラフを今の値の系列で再描画する。タイトルと倍率は保ち、項目のツールチップを入れ替える */
   const redraw = (): void => {
-    const chart = paramChart(definition, value);
+    const chart = paramChart({ definition, value });
     redraws += 1;
     const prefix =
       root.querySelector(".mdmark-param-title")?.id.replace(/-title$/, "") ??
       "mdmark-param";
-    const part = renderChart(chart, `${prefix}-redraw-${redraws}`);
+    const part = renderChart({
+      definition: chart,
+      id: `${prefix}-redraw-${redraws}`,
+    });
     if (stage) {
       stage.innerHTML = part.html;
     }
@@ -71,7 +78,7 @@ function attachParam(
       figure.dispatchEvent(new Event(DIAGRAM_REDRAW_EVENT));
     }
     if (legend) {
-      legend.innerHTML = renderLegendItems("", legendFor(chart));
+      legend.innerHTML = renderLegendItems({ id: "", items: legendFor(chart) });
     }
   };
 
@@ -89,7 +96,13 @@ function attachParam(
   );
 
   /** コピーしたか・写せなかったかを通知する。写せなかったときは、選んで写せる JSON を出す */
-  const notify = (state: "copied" | "failed", json: string): void => {
+  const notify = ({
+    state,
+    json,
+  }: {
+    state: "copied" | "failed";
+    json: string;
+  }): void => {
     status.dataset.state = state;
     status.innerHTML = renderCopyStatus(state);
     fallback.hidden = state === "copied";
@@ -99,12 +112,12 @@ function attachParam(
   copyButton.addEventListener(
     "click",
     async () => {
-      const json = paramJson(definition.knob, value);
+      const json = paramJson({ knob: definition.knob, value });
       try {
         await navigator.clipboard.writeText(json);
-        notify("copied", json);
+        notify({ state: "copied", json });
       } catch {
-        notify("failed", json);
+        notify({ state: "failed", json });
       }
     },
     { signal },
@@ -114,28 +127,32 @@ function attachParam(
 }
 
 /** `root` の中の操作できる部品ごとに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付ける。`definitions` は `div.mdmark-param` の並びと同じ順。付けた操作を削除する関数を返却する */
-export function attachParams(
-  root: HTMLElement,
-  definitions: MdmarkParamDefinition[],
-  options: ParamOptions = {},
-): () => void {
+export function attachParams({
+  root,
+  definitions,
+  options = {},
+}: {
+  root: HTMLElement;
+  definitions: MdmarkParamDefinition[];
+  options?: ParamOptions;
+}): () => void {
   attachCounter += 1;
   const detachers: Array<() => void> = [];
   root
     .querySelectorAll<HTMLElement>(".mdmark-param")
-    .forEach((param, index) => {
+    .forEach((...[param, index]) => {
       const definition = definitions[Number(param.dataset.paramIndex ?? index)];
-      if (!definition || !ownsElement(root, param)) {
+      if (!definition || !ownsElement({ root, element: param })) {
         return;
       }
       const title = param.getAttribute("aria-labelledby") ?? "";
       // 同じページに文書を 2 つ以上描いても `id` が重ならないようもう一度振る
-      renumberIds(
-        param,
-        title.replace(/-title$/, ""),
-        `mdmark-param-${attachCounter}-${index}`,
-      );
-      detachers.push(attachParam(param, definition, options));
+      renumberIds({
+        scope: param,
+        from: title.replace(/-title$/, ""),
+        to: `mdmark-param-${attachCounter}-${index}`,
+      });
+      detachers.push(attachParam({ root: param, definition, options }));
     });
   return () => {
     for (const detach of detachers.reverse()) {

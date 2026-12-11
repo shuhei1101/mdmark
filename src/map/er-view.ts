@@ -22,16 +22,20 @@ import type { MapArgs } from "./spec.ts";
 import type { MapState } from "./state.ts";
 
 /** `erDiagram` を構成図の入力にし、構成図と同じ配置と操作に、列の行・関連の端の付け替え・多重度・経路の選択・行が増える関連のマーカーを追加する */
-export const attachMapEr = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapEr = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     resolveIdLink?: ResolveIdLink;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapFlowHandle => {
+  };
+}): MapFlowHandle => {
   const { args, resolveIdLink, states } = options;
   const er = parseErDiagram(range.querySelector("code")?.textContent ?? "");
   const { data } = parseMapData(
@@ -41,7 +45,7 @@ export const attachMapEr = (
   const tables = er.tables.map((table) => ({
     name: table.name,
     columns: table.columns,
-    notes: erColumnNotes(table, data.notes),
+    notes: erColumnNotes({ table, notes: data.notes }),
   }));
   const ends = Object.fromEntries(
     Object.entries(data.layout).flatMap(([id, entry]) =>
@@ -62,79 +66,86 @@ export const attachMapEr = (
     }).length;
   const frameId = `map-${range.dataset.map ?? "1"}`;
   let fanouts: MapErFanout[] = [];
-  return attachMapFlow(range, config, {
-    args,
-    resolveIdLink,
-    ...(states === undefined ? {} : { states }),
-    extension: {
-      chart: erToFlowchart(er, data.groups),
-      overrides: ({ collapsed }) => erOverrides(er, collapsed),
-      collapsibles: er.tables.map((table) => table.name),
-      collapsedTag: (group) => `テーブル ${tablesUnder(group)} 件`,
-      packetDirection: (id) => {
-        const relation = er.relations.find((one) => one.id === id);
-        return relation ? erPacketDirection(relation) : "forward";
-      },
-      rewire: (layout, view) =>
-        rewireMapEr({
-          layout,
-          tables,
-          relations,
-          collapsed: view.collapsed,
-          ends,
-        }),
-      render: (flowArgs) =>
-        renderMapErDiagram({ ...flowArgs, tables, relations, fanouts: [] }),
-      selectionOf: (selected) => {
-        fanouts = [];
-        const picked = [...selected];
-        if (picked.length === 1) {
-          const only = picked[0] as string;
-          const near = er.relations.filter(
-            (item) => item.from === only || item.to === only,
-          );
+  return attachMapFlow({
+    range,
+    config,
+    options: {
+      args,
+      resolveIdLink,
+      ...(states === undefined ? {} : { states }),
+      extension: {
+        chart: erToFlowchart({ er, groups: data.groups }),
+        overrides: ({ collapsed }) => erOverrides({ er, collapsed }),
+        collapsibles: er.tables.map((table) => table.name),
+        collapsedTag: (group) => `テーブル ${tablesUnder(group)} 件`,
+        packetDirection: (id) => {
+          const relation = er.relations.find((one) => one.id === id);
+          return relation ? erPacketDirection(relation) : "forward";
+        },
+        rewire: (...[layout, view]) =>
+          rewireMapEr({
+            layout,
+            tables,
+            relations,
+            collapsed: view.collapsed,
+            ends,
+          }),
+        render: (flowArgs) =>
+          renderMapErDiagram({ ...flowArgs, tables, relations, fanouts: [] }),
+        selectionOf: (selected) => {
+          fanouts = [];
+          const picked = [...selected];
+          if (picked.length === 1) {
+            const only = picked[0] as string;
+            const near = er.relations.filter(
+              (item) => item.from === only || item.to === only,
+            );
+            return {
+              nodes: new Set([
+                only,
+                ...near.flatMap((item) => [item.from, item.to]),
+              ]),
+              wires: new Set(near.map((item) => item.id)),
+            };
+          }
+          if (picked.length !== 2) return undefined;
+          const path = erFanouts({
+            relations: er.relations,
+            a: picked[0] as string,
+            b: picked[1] as string,
+          });
+          if (!path) return { nodes: new Set(picked), wires: new Set() };
+          fanouts = path.fanouts.map((item) => ({
+            wire: item.relation,
+            from: item.from,
+            to: item.to,
+          }));
           return {
-            nodes: new Set([
-              only,
-              ...near.flatMap((item) => [item.from, item.to]),
-            ]),
-            wires: new Set(near.map((item) => item.id)),
+            nodes: new Set(path.tables),
+            wires: new Set(path.relations),
           };
-        }
-        if (picked.length !== 2) return undefined;
-        const path = erFanouts(
-          er.relations,
-          picked[0] as string,
-          picked[1] as string,
-        );
-        if (!path) return { nodes: new Set(picked), wires: new Set() };
-        fanouts = path.fanouts.map((item) => ({
-          wire: item.relation,
-          from: item.from,
-          to: item.to,
-        }));
-        return { nodes: new Set(path.tables), wires: new Set(path.relations) };
-      },
-      afterRender: (figure, layout, view) => {
-        const stage = figure.querySelector(".mdmark-diagram-stage");
-        const box = figure.querySelector(".mdmark-diagram-box");
-        if (!stage || !box) return;
-        const old = figure.querySelectorAll(
-          `.map-er-fanout, .mdmark-diagram-tip[id^="${frameId}-fanout-tip-"]`,
-        );
-        for (const element of old) element.remove();
-        if (view.selected.size !== 2) fanouts = [];
-        const part = renderMapErFanouts({
-          layout,
-          relations,
-          fanouts,
-          id: frameId,
-        });
-        stage.insertAdjacentHTML("beforeend", part.html);
-        box.insertAdjacentHTML("beforeend", part.tips);
-        // 図のツールチップを、追加・削除したマーカーの説明に付け替える
-        if (old.length > 0 || fanouts.length > 0)
-          figure.dispatchEvent(new Event(DIAGRAM_REDRAW_EVENT));
+        },
+        afterRender: (...[figure, layout, view]) => {
+          const stage = figure.querySelector(".mdmark-diagram-stage");
+          const box = figure.querySelector(".mdmark-diagram-box");
+          if (!stage || !box) return;
+          const old = figure.querySelectorAll(
+            `.map-er-fanout, .mdmark-diagram-tip[id^="${frameId}-fanout-tip-"]`,
+          );
+          for (const element of old) element.remove();
+          if (view.selected.size !== 2) fanouts = [];
+          const part = renderMapErFanouts({
+            layout,
+            relations,
+            fanouts,
+            id: frameId,
+          });
+          stage.insertAdjacentHTML("beforeend", part.html);
+          box.insertAdjacentHTML("beforeend", part.tips);
+          // 図のツールチップを、追加・削除したマーカーの説明に付け替える
+          if (old.length > 0 || fanouts.length > 0)
+            figure.dispatchEvent(new Event(DIAGRAM_REDRAW_EVENT));
+        },
       },
     },
   });

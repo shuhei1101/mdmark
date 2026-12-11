@@ -107,7 +107,13 @@ function lineStartsOf(body: string): number[] {
 }
 
 /** 本文の頭からの位置が属する行の番号（0 から）。行の頭の位置を二分探索する */
-function lineIndexOf(lineStarts: number[], offset: number): number {
+function lineIndexOf({
+  lineStarts,
+  offset,
+}: {
+  lineStarts: number[];
+  offset: number;
+}): number {
   let low = 0;
   let high = lineStarts.length - 1;
   while (low < high) {
@@ -122,17 +128,20 @@ function lineIndexOf(lineStarts: number[], offset: number): number {
 }
 
 /** マーカーの範囲ごとに、範囲の中のトークンを返却する（範囲の見つけ方は描く処理と同じ） */
-function markedRanges(
-  tokens: Token[],
-  accept: (name: string) => boolean,
-): Token[][] {
+function markedRanges({
+  tokens,
+  accept,
+}: {
+  tokens: Token[];
+  accept: (name: string) => boolean;
+}): Token[][] {
   const ranges: Token[][] = [];
   for (let index = 0; index < tokens.length; index++) {
     const mark = markOf(tokens[index]);
     if (!mark || mark.closing || !accept(mark.name)) {
       continue;
     }
-    const closeIndex = findClose(tokens, index, mark.name);
+    const closeIndex = findClose({ tokens, openIndex: index, name: mark.name });
     const end = closeIndex < 0 ? tokens.length : closeIndex;
     ranges.push(tokens.slice(index + 1, end));
     index = end;
@@ -189,7 +198,10 @@ export function embeddedHtmlMatches(options: {
   }
   const lineStarts = lineStartsOf(body);
   const found: Found[] = [];
-  for (const range of markedRanges(tokens, (name) => name === "html")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "html",
+  })) {
     const block = singleFenceRange({
       range,
       isFence: isHtmlFence,
@@ -209,9 +221,12 @@ export function embeddedHtmlMatches(options: {
     }
     const close = "";
     const pieces: string[] = [];
-    const sanitized = sanitizeEmbedded(source, (text) => {
-      pieces.push(text);
-      return `${open}${pieces.length - 1}${close}`;
+    const sanitized = sanitizeEmbedded({
+      html: source,
+      onText: (text) => {
+        pieces.push(text);
+        return `${open}${pieces.length - 1}${close}`;
+      },
     });
     const kept = new Set(
       [...sanitized.matchAll(new RegExp(`${open}(\\d+)${close}`, "g"))].map(
@@ -219,14 +234,14 @@ export function embeddedHtmlMatches(options: {
       ),
     );
     let cursor = 0;
-    pieces.forEach((piece, position) => {
+    pieces.forEach((...[piece, position]) => {
       if (!kept.has(position)) {
         return;
       }
       const text = unescapeHtml(piece);
       const aligned = alignText({ body: masked, cursor, text });
       cursor = aligned.end;
-      for (const word of findWords(text, dictionary.words)) {
+      for (const word of findWords({ text, words: dictionary.words })) {
         found.push({
           word: dictionary.written.get(word.word) ?? word.word,
           key: word.word,
@@ -254,10 +269,10 @@ const JSON_SIMPLE_ESCAPES: Record<string, string> = {
 };
 
 /** 文字列の中の位置の 1 文字（エスケープはその読み）と、元の文字列での長さ */
-function decodeJsonChar(
-  raw: string,
-  position: number,
-): { decoded: string; length: number } {
+function decodeJsonChar({ raw, position }: { raw: string; position: number }): {
+  decoded: string;
+  length: number;
+} {
   const char = raw[position] as string;
   if (char !== "\\") {
     return { decoded: char, length: 1 };
@@ -274,10 +289,7 @@ function decodeJsonChar(
 }
 
 /** `"` の次の位置から閉じる `"` までの文字列を読み、読んだ文字列と文字ごとの元の位置、閉じる `"` の位置を返却する（閉じなければ `closed` が偽） */
-function readJsonString(
-  raw: string,
-  from: number,
-): {
+function readJsonString({ raw, from }: { raw: string; from: number }): {
   string: { text: string; starts: number[]; ends: number[] };
   closed: boolean;
   end: number;
@@ -287,7 +299,7 @@ function readJsonString(
   const ends: number[] = [];
   let position = from;
   while (position < raw.length && raw[position] !== '"') {
-    const { decoded, length } = decodeJsonChar(raw, position);
+    const { decoded, length } = decodeJsonChar({ raw, position });
     text += decoded;
     for (let count = 0; count < decoded.length; count++) {
       starts.push(position);
@@ -315,7 +327,7 @@ function jsonStrings(raw: string): Array<{
       at += 1;
       continue;
     }
-    const read = readJsonString(raw, at + 1);
+    const read = readJsonString({ raw, from: at + 1 });
     if (read.closed) {
       strings.push(read.string);
     }
@@ -369,7 +381,7 @@ export function diagramTermMatches(options: {
   // 図の部品のマーカーの範囲の `json` のコードブロック
   const directives = (name: string): boolean =>
     Object.hasOwn(DIAGRAM_DIRECTIVES, name);
-  for (const range of markedRanges(tokens, directives)) {
+  for (const range of markedRanges({ tokens, accept: directives })) {
     const block = singleFenceRange({
       range,
       isFence: (token) => jsonFences([token]).length === 1,
@@ -390,7 +402,10 @@ export function diagramTermMatches(options: {
     return found;
   }
   // 埋め込んだ HTML の中の図の部品の custom element
-  for (const range of markedRanges(tokens, (name) => name === "html")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "html",
+  })) {
     const block = singleFenceRange({
       range,
       isFence: isHtmlFence,
@@ -432,10 +447,13 @@ const SEQUENCE_KEYWORDS =
   /^\s*(loop|alt|else|opt|par|and|critical|option|break|rect|end|autonumber|activate|deactivate|box|%%)\b/;
 
 /** Mermaid の 1 行の、照合する文字（行の中の始まりの位置と文字）を返却する */
-function mermaidTexts(
-  line: string,
-  kind: "flowchart" | "sequence",
-): Array<{ start: number; text: string }> {
+function mermaidTexts({
+  line,
+  kind,
+}: {
+  line: string;
+  kind: "flowchart" | "sequence";
+}): Array<{ start: number; text: string }> {
   if (kind === "flowchart") {
     if (FLOW_SKIPPED.test(line)) {
       return [];
@@ -477,7 +495,7 @@ function termOnlyMatches(options: {
   dictionary: Dictionary;
 }): Found[] {
   const { text, offset, dictionary } = options;
-  return findWords(text, dictionary.words).flatMap((word) => {
+  return findWords({ text, words: dictionary.words }).flatMap((word) => {
     const meaning = dictionary.term(word.word)?.meaning;
     if (meaning === undefined || meaning === "") {
       return [];
@@ -511,7 +529,7 @@ function mapBlockMatches(options: {
   const found: Found[] = [];
   let lineStart = from;
   for (const line of lines) {
-    for (const { start, text } of mermaidTexts(line, kind)) {
+    for (const { start, text } of mermaidTexts({ line, kind })) {
       found.push(
         ...termOnlyMatches({ text, offset: lineStart + start, dictionary }),
       );
@@ -533,7 +551,10 @@ export function mapTermMatches(options: {
   }
   const lineStarts = lineStartsOf(body);
   const found: Found[] = [];
-  for (const range of markedRanges(tokens, (name) => name === "map")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "map",
+  })) {
     const block = singleFenceRange({
       range,
       isFence: (token) =>
@@ -563,7 +584,7 @@ function wordMatches(options: {
   dictionary: Dictionary;
 }): Found[] {
   const { content, offsets, body, dictionary } = options;
-  return findWords(content, dictionary.words).map((word) => ({
+  return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
     key: word.word,
     offset: offsets[word.start] as number,
@@ -581,17 +602,20 @@ function paragraphMatches(options: {
   const { body, tokens, dictionary, lineStarts } = options;
   const found: Found[] = [];
   let previous: { line: number; end: number } | undefined;
-  forEachInline(tokens, (inline) => {
-    const line = inline.map?.[0] ?? 0;
-    // 同じ行から始まる行内のトークン（表のセル）は、前のセルを当て終えた位置から始める
-    const start =
-      previous?.line === line ? previous.end : (lineStarts[line] ?? 0);
-    const aligned = inlineOffsets({ body, inline, start });
-    previous = { line, end: aligned.end };
-    for (const [position, offsets] of aligned.byChild) {
-      const content = inline.children?.[position]?.content ?? "";
-      found.push(...wordMatches({ content, offsets, body, dictionary }));
-    }
+  forEachInline({
+    tokens,
+    callback: (inline) => {
+      const line = inline.map?.[0] ?? 0;
+      // 同じ行から始まる行内のトークン（表のセル）は、前のセルを当て終えた位置から始める
+      const start =
+        previous?.line === line ? previous.end : (lineStarts[line] ?? 0);
+      const aligned = inlineOffsets({ body, inline, start });
+      previous = { line, end: aligned.end };
+      for (const [position, offsets] of aligned.byChild) {
+        const content = inline.children?.[position]?.content ?? "";
+        found.push(...wordMatches({ content, offsets, body, dictionary }));
+      }
+    },
   });
   return found;
 }
@@ -604,7 +628,7 @@ function locate(options: { found: Found; lineStarts: number[] }): {
   end: number;
 } {
   const { found, lineStarts } = options;
-  const lineIndex = lineIndexOf(lineStarts, found.offset);
+  const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
   const lineStart = lineStarts[lineIndex] as number;
   return {
     text: found.word,
@@ -661,10 +685,13 @@ type TermTarget = Omit<MdmarkMatchTarget, "kind" | "aliasType"> & {
 };
 
 /** 辞書が返却する用語の `id` から、参照先の種類・タイトル・説明を参照する表 */
-function termTargetsOf(
-  glossary: MdmarkGlossaryEntry[],
-  terms: MdmarkIndex["terms"],
-): Map<string, TermTarget> {
+function termTargetsOf({
+  glossary,
+  terms,
+}: {
+  glossary: MdmarkGlossaryEntry[];
+  terms: MdmarkIndex["terms"];
+}): Map<string, TermTarget> {
   const targets = new Map<string, TermTarget>();
   for (const entry of glossary) {
     const id = `glossary:${entry.docId}:${entry.term}`;
@@ -709,7 +736,7 @@ function documentFound(options: {
       ? mapTermMatches({ body, tokens, dictionary })
       : []),
   ];
-  return found.sort((a, b) => a.offset - b.offset);
+  return found.sort((...[a, b]) => a.offset - b.offset);
 }
 
 /** 一致した単語の参照先: 用語（エイリアスを含む）と、図の部品の一致でなければ別名を持つ文書 */
@@ -751,10 +778,13 @@ type AvoidedTarget = Omit<
 >;
 
 /** やめた言い方の代わりの用語の参照先 */
-function avoidedTargetOf(
-  replacement: Replacement | undefined,
-  termTargets: Map<string, TermTarget>,
-): AvoidedTarget | undefined {
+function avoidedTargetOf({
+  replacement,
+  termTargets,
+}: {
+  replacement: Replacement | undefined;
+  termTargets: Map<string, TermTarget>;
+}): AvoidedTarget | undefined {
   if (replacement === undefined) {
     return undefined;
   }
@@ -790,12 +820,12 @@ function avoidedMatchesOf(options: {
     dictionary,
     lineStarts,
     html: parsed.features.html === true,
-  }).sort((a, b) => a.offset - b.offset);
+  }).sort((...[a, b]) => a.offset - b.offset);
   return foundAvoided.flatMap((item) => {
-    const target = avoidedTargetOf(
-      dictionary.avoided.get(item.key),
+    const target = avoidedTargetOf({
+      replacement: dictionary.avoided.get(item.key),
       termTargets,
-    );
+    });
     return target === undefined
       ? []
       : [{ ...target, ...locate({ found: item, lineStarts }) }];
@@ -847,7 +877,7 @@ export function collectMatches(input: {
   const glossary = scanned.flatMap((item) =>
     item.parsed.glossary.map((row) => row.entry),
   );
-  const termTargets = termTargetsOf(glossary, index.terms);
+  const termTargets = termTargetsOf({ glossary, terms: index.terms });
   const byDocument: Record<string, MdmarkMatch[]> = {};
   const avoided: Record<string, MdmarkAvoidedMatch[]> = {};
   const targets = new Map<string, MdmarkMatchTarget>();

@@ -84,13 +84,19 @@ export function attachDiagramTips(options: {
     });
 
   /** ツールチップを持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-  const place = (tip: HTMLElement, anchor: HTMLElement): void => {
+  const place = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
     // ノードのマーカーは、マーカーでなくノードに付けて配置する
     const target = anchor.classList.contains("mdmark-diagram-info")
       ? (anchor.closest<HTMLElement>(".mdmark-diagram-node") ?? anchor)
       : anchor;
     if (tip.classList.contains(HINT_TIP_CLASS)) {
-      placeHint(tip, target);
+      placeHint({ tip, anchor: target });
       return;
     }
     if (!box) {
@@ -109,7 +115,13 @@ export function attachDiagramTips(options: {
   };
 
   /** 埋め込んだ HTML のヒントのツールチップを、画面に対して持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-  const placeHint = (tip: HTMLElement, anchor: HTMLElement): void => {
+  const placeHint = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
     const a = anchor.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
     const above = tipSideOf({ a, height }) === "top";
@@ -151,7 +163,7 @@ export function attachDiagramTips(options: {
       return;
     }
     tip.hidden = false;
-    place(tip, anchor);
+    place({ tip, anchor });
     wireOf(owner)?.classList.add(ACTIVE_CLASS);
     hintHostOf(owner)?.classList.add(HINT_OPEN_CLASS);
     current = owner;
@@ -178,7 +190,13 @@ export function attachDiagramTips(options: {
   const ownerNames = new Map<Element, string>();
 
   /** 持ち主にポインターとフォーカスの操作を付ける。タッチは `pointerenter`・`pointerleave` で開閉せず、`pointerdown` で切り替える（iOS の Safari はタップした持ち主に `:hover` を残すため） */
-  const bind = (owner: HTMLElement, name: string): void => {
+  const bind = ({
+    owner,
+    name,
+  }: {
+    owner: HTMLElement;
+    name: string;
+  }): void => {
     // map の線の押せる範囲は区間ごとの帯に分かれ、持ち主は最も長い区間の帯だけのため、ポインターは線ごとの g で受ける
     const pointerArea = owner.closest<HTMLElement>("g.map-wire-hit") ?? owner;
     ownerNames.set(pointerArea, name);
@@ -223,7 +241,7 @@ export function attachDiagramTips(options: {
   for (const owner of embedded
     ? []
     : figure.querySelectorAll<HTMLElement>("[data-tip-owner]")) {
-    bind(owner, owner.dataset.tipOwner ?? "");
+    bind({ owner, name: owner.dataset.tipOwner ?? "" });
   }
   // 埋め込んだ HTML のヒント: ツールチップの `id` を、ページの中で一意な値にもう一度振って持ち主と結ぶ
   if (embedded) {
@@ -231,7 +249,7 @@ export function attachDiagramTips(options: {
     const owners = [
       ...figure.querySelectorAll<HTMLElement>(HINT_OWNER_SELECTOR),
     ].filter((owner) => !owner.closest("figure.mdmark-diagram"));
-    owners.forEach((owner, position) => {
+    owners.forEach((...[owner, position]) => {
       const tip = figure.querySelector<HTMLElement>(
         `#${CSS.escape(owner.getAttribute("aria-describedby") ?? "")}`,
       );
@@ -243,7 +261,7 @@ export function attachDiagramTips(options: {
       owner.setAttribute("aria-describedby", name);
       tips.set(name, tip);
       hintOwners.set(name, owner);
-      bind(owner, name);
+      bind({ owner, name });
     });
   }
   for (const tip of tips.values()) {
@@ -283,7 +301,7 @@ export function attachDiagramTips(options: {
     const tip = tips.get(current);
     const anchor = anchorOf(current);
     if (tip && anchor) {
-      place(tip, anchor);
+      place({ tip, anchor });
     }
   };
   viewport?.addEventListener("scroll", follow, { passive: true, signal });

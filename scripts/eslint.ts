@@ -22,21 +22,24 @@ const ESLINT_CONFIG = "tools/eslint/eslint.config.js";
 const ESLINT_SUPPRESSIONS = "tools/eslint/eslint-suppressions.json";
 
 /** 入出力を引き継いで子プロセスを起動し、終了コードを返却する */
-const runInherited: RunCommand = (command, args, cwd) =>
-  new Promise((resolve, reject) => {
+const runInherited: RunCommand = (...[command, args, cwd]) =>
+  new Promise((...[resolve, reject]) => {
     const child = spawn(command, args, { cwd, stdio: "inherit" });
     child.on("error", reject);
     child.on("close", (code) => resolve(code ?? 1));
   });
 
 /** `tools/eslint/` の ESLint が無ければ入れてから起動し、終了コードを返却する */
-export const runEslint = async (
-  argv: string[],
-  options: { root: string; run: RunCommand } = {
+export const runEslint = async ({
+  argv,
+  options = {
     root: process.cwd(),
     run: runInherited,
   },
-): Promise<number> => {
+}: {
+  argv: string[];
+  options?: { root: string; run: RunCommand };
+}): Promise<number> => {
   const { root, run } = options;
   if (!existsSync(join(root, ESLINT_PACKAGE))) {
     const installed = await run(
@@ -66,5 +69,5 @@ export const runEslint = async (
 
 // `node scripts/eslint.ts` で入口として実行されたときだけ実行する
 if (import.meta.main) {
-  process.exitCode = await runEslint(process.argv.slice(2));
+  process.exitCode = await runEslint({ argv: process.argv.slice(2) });
 }

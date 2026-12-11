@@ -313,7 +313,7 @@ function plainText(html: string): string {
 }
 
 /** 絞り込みのドロワーの id */
-function drawerId(id: string, column: number): string {
+function drawerId({ id, column }: { id: string; column: number }): string {
   return `${id}-drawer-${column}`;
 }
 
@@ -327,14 +327,17 @@ function renderFilterFields(options: TableToolsOptions): string {
   if (filter?.kind === "date") {
     return renderDateFields(value);
   }
-  return `${filterMatchOf(options, value)}${renderValueFields({ candidates: filter?.values ?? [], value })}`;
+  return `${filterMatchOf({ options, value })}${renderValueFields({ candidates: filter?.values ?? [], value })}`;
 }
 
 /** 値の配列の列なら絞り込みの方法のボタンの組（ほかの列は空） */
-function filterMatchOf(
-  options: TableToolsOptions,
-  value: Partial<FilterValue>,
-): string {
+function filterMatchOf({
+  options,
+  value,
+}: {
+  options: TableToolsOptions;
+  value: Partial<FilterValue>;
+}): string {
   const match = options.filter?.match;
   return match === undefined
     ? ""
@@ -346,9 +349,15 @@ export function renderFilterMatch(options: {
   label: string;
   match: "any" | "all";
 }): string {
-  const button = (match: "any" | "all", text: string): string =>
+  const button = ({
+    match,
+    text,
+  }: {
+    match: "any" | "all";
+    text: string;
+  }): string =>
     `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${options.match === match}">${text}</button>`;
-  return `<div class="mdmark-filter-match" role="group" aria-label="${escapeHtml(options.label)}の絞り込みの方法">${button("any", "どれかを含む")}${button("all", "全てを含む")}</div>`;
+  return `<div class="mdmark-filter-match" role="group" aria-label="${escapeHtml(options.label)}の絞り込みの方法">${button({ match: "any", text: "どれかを含む" })}${button({ match: "all", text: "全てを含む" })}</div>`;
 }
 
 /** 日付の絞り込みの開始日と終了日の入力欄を作る */
@@ -395,7 +404,7 @@ export function renderTableTools(options: TableToolsOptions): {
 } {
   const { id, column, label, features, filter } = options;
   const escapedLabel = escapeHtml(label);
-  const controls = escapeHtml(drawerId(id, column));
+  const controls = escapeHtml(drawerId({ id, column }));
   const filterable = features.includes("filter") && filter !== undefined;
   const title = renderColumnTitle({ options, escapedLabel });
   const filterButton = filterable
@@ -490,7 +499,7 @@ function isActive(value: FilterValue | undefined): boolean {
 /** 行を並べ替えた順の位置を返却する */
 function sortedIndexes(options: TableOptions): number[] {
   const rows = options.rows ?? [];
-  const indexes = rows.map((_, index) => index);
+  const indexes = rows.map((...[_, index]) => index);
   const sort = options.sort;
   if (!sort) {
     return indexes;
@@ -500,12 +509,16 @@ function sortedIndexes(options: TableOptions): number[] {
   const sortCell = (rowIndex: number) => {
     const text = plainText(rows[rowIndex]?.[sort.column] ?? "");
     const values = (options.arrayColumns ?? []).includes(sort.column)
-      ? arrayValuesOf(options, { rowIndex, column: sort.column })
+      ? arrayValuesOf({ options, place: { rowIndex, column: sort.column } })
       : undefined;
     return { text, values: values ? [...values] : [text] };
   };
-  return indexes.sort((a, b) =>
-    compareSortCells(sortCell(a), sortCell(b), { direction: sign, order }),
+  return indexes.sort((...[a, b]) =>
+    compareSortCells({
+      a: sortCell(a),
+      b: sortCell(b),
+      options: { direction: sign, order },
+    }),
   );
 }
 
@@ -649,10 +662,13 @@ export function tableMenuLabel(options: {
 }
 
 /** 表のメニューのボタンの中身（コピーの結果のアイコンと隠した列の数のバッジ）の HTML を返却する */
-export function renderTableMenuButtonContent(
-  copyState: CopyState,
-  hidden: number,
-): string {
+export function renderTableMenuButtonContent({
+  copyState,
+  hidden,
+}: {
+  copyState: CopyState;
+  hidden: number;
+}): string {
   return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${hidden}</span>`;
 }
 
@@ -671,7 +687,7 @@ export function renderTableMenu(options: TableMenuOptions): {
     options.openTotals,
     options.openCopy,
   ].some((open) => open === true);
-  const button = renderMenuButton(options, { counting, expanded });
+  const button = renderMenuButton({ options, state: { counting, expanded } });
   const live = counting
     ? '<span class="mdmark-visually-hidden mdmark-table-count-live" aria-live="polite"></span>'
     : "";
@@ -679,15 +695,18 @@ export function renderTableMenu(options: TableMenuOptions): {
   const status = `<span class="mdmark-visually-hidden mdmark-table-status" role="status">${copyState === "idle" ? "" : COPY_STATES[copyState].label}</span>`;
   return {
     button,
-    menus: `${renderMenuPanel(options, state, expanded)}${settings ? renderSettingsPanel(options) : ""}${live}${status}`,
+    menus: `${renderMenuPanel({ options, state, open: expanded })}${settings ? renderSettingsPanel(options) : ""}${live}${status}`,
   };
 }
 
 /** 表のメニューのボタンの HTML を返却する */
-function renderMenuButton(
-  options: TableMenuOptions,
-  state: { counting: boolean; expanded: boolean },
-): string {
+function renderMenuButton({
+  options,
+  state,
+}: {
+  options: TableMenuOptions;
+  state: { counting: boolean; expanded: boolean };
+}): string {
   const { id, shown, total } = options;
   const hidden = new Set(options.hiddenColumns).size;
   const copyState = options.copyState ?? "idle";
@@ -695,15 +714,19 @@ function renderMenuButton(
     count: state.counting ? { shown, total } : undefined,
     hidden,
   });
-  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${state.expanded}" aria-controls="${escapeHtml(tableMenuId(id))}" title="表のメニュー" aria-label="${label}">${renderTableMenuButtonContent(copyState, hidden)}</button>`;
+  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${state.expanded}" aria-controls="${escapeHtml(tableMenuId(id))}" title="表のメニュー" aria-label="${label}">${renderTableMenuButtonContent({ copyState, hidden })}</button>`;
 }
 
 /** 表のメニューの HTML を返却する */
-function renderMenuPanel(
-  options: TableMenuOptions,
-  state: TableMenuState,
-  open: boolean,
-): string {
+function renderMenuPanel({
+  options,
+  state,
+  open,
+}: {
+  options: TableMenuOptions;
+  state: TableMenuState;
+  open: boolean;
+}): string {
   const { id, shown, total } = options;
   const { calcs, shownCalcs, counting, settings, totaling, copying, raw } =
     state;
@@ -763,7 +786,7 @@ function renderSettingsPanel(options: TableMenuOptions): string {
   return renderTableSettings({
     id,
     columns: labels,
-    order: options.order ?? labels.map((_, index) => index),
+    order: options.order ?? labels.map((...[_, index]) => index),
     hidden: [...new Set(options.hiddenColumns)],
     features: features.filter(
       (feature): feature is TableFeature =>
@@ -809,13 +832,16 @@ function renderCopyMenu(options: {
 }
 
 /** 表のメニューのボタンの隠した列の数・`is-active`・スクリーンリーダー向けの名前を書き換える */
-export function updateTableMenuButton(
-  button: HTMLElement,
+export function updateTableMenuButton({
+  button,
+  options,
+}: {
+  button: HTMLElement;
   options: {
     count?: { shown: number; total: number } | undefined;
     hidden: number;
-  },
-): void {
+  };
+}): void {
   button.setAttribute("aria-label", tableMenuLabel(options));
   button.classList.toggle("is-active", options.hidden > 0);
   const badge = button.querySelector<HTMLElement>(".mdmark-table-tool-badge");
@@ -915,22 +941,28 @@ function renderSettingsItems(context: SettingsListContext): string {
     const key = keys[index] ?? "";
     if (split && key !== previous) {
       items.push(
-        `<li class="mdmark-table-settings-group" aria-hidden="true">${escapeHtml(settingsGroupHeading(key, context.options.groupLabels))}</li>`,
+        `<li class="mdmark-table-settings-group" aria-hidden="true">${escapeHtml(settingsGroupHeading({ key, groupLabels: context.options.groupLabels }))}</li>`,
       );
     }
     previous = key;
     const movable = (counts.get(key) ?? 0) > 1;
-    const item = renderSettingsItem(context, { column, key, movable });
+    const item = renderSettingsItem({
+      context,
+      item: { column, key, movable },
+    });
     items.push(item);
   }
   return items.join("");
 }
 
 /** テーブル設定の一覧のまとまりの見出しを返却する */
-function settingsGroupHeading(
-  key: string,
-  groupLabels: Record<string, string> | undefined,
-): string {
+function settingsGroupHeading({
+  key,
+  groupLabels,
+}: {
+  key: string;
+  groupLabels: Record<string, string> | undefined;
+}): string {
   if (key === "pinned") {
     return "ピン止めの列";
   }
@@ -941,14 +973,20 @@ function settingsGroupHeading(
 }
 
 /** テーブル設定の一覧の列 1 つ（並べ替えのつまみ・列名・表示の切り替え）の HTML を返却する */
-function renderSettingsItem(
-  context: SettingsListContext,
-  item: { column: number; key: string; movable: boolean },
-): string {
+function renderSettingsItem({
+  context,
+  item,
+}: {
+  context: SettingsListContext;
+  item: { column: number; key: string; movable: boolean };
+}): string {
   const { options, noteId, showing, reordering } = context;
   const { column, key, movable } = item;
   const name = options.columns[column] ?? "";
-  const draggingClass = settingsDraggingClass(options.dragging, column);
+  const draggingClass = settingsDraggingClass({
+    dragging: options.dragging,
+    column,
+  });
   const grip = reordering
     ? `<button class="mdmark-table-settings-grip" type="button" aria-label="「${escapeHtml(name)}」の列を並べ替える" aria-describedby="${escapeHtml(noteId)}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>`
     : "";
@@ -963,10 +1001,13 @@ function renderSettingsItem(
 }
 
 /** ドラッグしている列と落とす先の列に付けるクラスを返却する */
-function settingsDraggingClass(
-  dragging: TableSettingsOptions["dragging"],
-  column: number,
-): string {
+function settingsDraggingClass({
+  dragging,
+  column,
+}: {
+  dragging: TableSettingsOptions["dragging"];
+  column: number;
+}): string {
   if (dragging?.column === column) {
     return " is-dragging";
   }
@@ -1059,7 +1100,7 @@ export function renderTotalRows(options: {
     totals.some((total) => total.calc === calc),
   ).map((calc) => {
     const own = totals.filter((total) => total.calc === calc);
-    const cells = Array.from({ length: columns }, (_, column) => {
+    const cells = Array.from({ length: columns }, (...[_, column]) => {
       const total = own.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
       const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml(labels[column] ?? "")}"`;
@@ -1172,7 +1213,7 @@ export function renderAddInput(input: TableAddInput): string {
   const keyField = `<div class="mdmark-table-add-field mdmark-table-add-key-field"><label class="mdmark-table-add-label">${escapeHtml(input.keyTitle)}<input class="mdmark-table-add-key" type="text" value="${escapeHtml(input.key)}"${invalid}></label>${error}</div>`;
   const fields = input.fields
     .map(
-      (field, index) =>
+      (...[field, index]) =>
         `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${index}" value="${escapeHtml(field.value)}"></label></div>`,
     )
     .join("");
@@ -1194,7 +1235,13 @@ export function renderAddRow(): string {
 }
 
 /** 編集中のセルの入力欄の名前（`{列名}（{行の番号} 行目）を編集する`） */
-export function cellEditorLabel(column: string, rowNumber: number): string {
+export function cellEditorLabel({
+  column,
+  rowNumber,
+}: {
+  column: string;
+  rowNumber: number;
+}): string {
   return `${column}（${rowNumber} 行目）を編集する`;
 }
 
@@ -1260,56 +1307,73 @@ type ColumnState = {
 };
 
 /** 列と行から表の HTML を作る（Storybook 用。操作を付けた後の外観になる） */
-function renderTableBody(options: TableOptions, id: string): string {
-  const context = bodyContextOf(options, id);
+function renderTableBody({
+  options,
+  id,
+}: {
+  options: TableOptions;
+  id: string;
+}): string {
+  const context = bodyContextOf({ options, id });
   const { columns, rows, hidden } = context;
   const menuParts = (shown: number) =>
-    renderTableMenu(tableMenuOptionsOf(context, shown));
+    renderTableMenu(tableMenuOptionsOf({ context, shown }));
   if (menuParts(rows.length).button !== "") {
-    context.menuSpace = lastShownColumn(
-      options.order ?? columns.map((_, index) => index),
-      new Set([...hidden, ...context.narrowHidden]),
-    );
+    context.menuSpace = lastShownColumn({
+      order: options.order ?? columns.map((...[_, index]) => index),
+      hidden: new Set([...hidden, ...context.narrowHidden]),
+    });
   }
   const drawers: string[] = [];
   /** 列の見出しのセル（ボタンを付けるときは、ドロワーを `drawers` に足す） */
-  const headCell = (column: string, index: number): string => {
-    const cell = renderHeadCell(context, { column, index });
+  const headCell = (
+    ...[column, index]: [column: string, index: number]
+  ): string => {
+    const cell = renderHeadCell({ context, cell: { column, index } });
     drawers.push(cell.drawer);
     return cell.html;
   };
   const head = options.headRows
-    ? renderHeadRows(options.headRows, columns, headCell)
+    ? renderHeadRows({ headRows: options.headRows, columns, headCell })
     : `<tr>${columns.map(headCell).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter((rowIndex) =>
-    rowMatches(context, rows[rowIndex] ?? [], rowIndex),
+    rowMatches({ context, row: rows[rowIndex] ?? [], rowIndex }),
   );
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
-  const spanOf = mergeSpanOf(context, shownOrder);
+  const spanOf = mergeSpanOf({ context, shownOrder });
   const body = order
-    .map((rowIndex) => renderBodyRow(context, { rowIndex, spanOf }))
+    .map((rowIndex) => renderBodyRow({ context, place: { rowIndex, spanOf } }))
     .join("");
   const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${columns.length - hidden.size}">一致する行がありません</td></tr>`;
-  const footer = renderBodyFooter(context, shownRows);
+  const footer = renderBodyFooter({ context, shownRows });
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback
     ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback })
     : "";
   const tableHtml = `<table tabindex="0" aria-label="表"${autoWidthAttribute(context.autoWidthOf)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
-  return `${panel}<div class="mdmark-table-scroll">${options.order ? reorderCellsHtml(tableHtml, options.order) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
+  return `${panel}<div class="mdmark-table-scroll">${options.order ? reorderCellsHtml({ html: tableHtml, order: options.order }) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
 }
 
 /** 列の順 `order` のうち、隠していない最も右の列（無ければ `undefined`） */
-function lastShownColumn(
-  order: number[],
-  hidden: Set<number>,
-): number | undefined {
+function lastShownColumn({
+  order,
+  hidden,
+}: {
+  order: number[];
+  hidden: Set<number>;
+}): number | undefined {
   return order.filter((column) => !hidden.has(column)).at(-1);
 }
 
 /** 列と行から表の HTML を作るときに繰り返し引く値を返却する */
-function bodyContextOf(options: TableOptions, id: string): BodyContext {
+function bodyContextOf({
+  options,
+  id,
+}: {
+  options: TableOptions;
+  id: string;
+}): BodyContext {
   const columns = options.columns ?? [];
   return {
     ...pinStateOf(options),
@@ -1331,7 +1395,10 @@ function pinStateOf(options: TableOptions): PinState {
   const pinned = new Set(
     options.overflow
       ? (options.pinned ??
-          Array.from({ length: options.rowHeader ?? 0 }, (_, index) => index))
+          Array.from(
+            { length: options.rowHeader ?? 0 },
+            (...[_, index]) => index,
+          ))
       : [],
   );
   const unpinned = new Set(options.overflow ? (options.unpinned ?? []) : []);
@@ -1371,13 +1438,25 @@ function columnStateOf(options: TableOptions): ColumnState {
 }
 
 /** 最下段の見出しのセルの列のキーの属性（列のキーが無ければ空） */
-function columnKeyAttribute(options: TableOptions, column: number): string {
+function columnKeyAttribute({
+  options,
+  column,
+}: {
+  options: TableOptions;
+  column: number;
+}): string {
   const key = options.columnKeys?.[column];
   return key === undefined ? "" : ` data-column-key="${escapeHtml(key)}"`;
 }
 
 /** 本文の行の行のキー・押せる行・行の class・選択中の属性 */
-function rowKeyAttributes(options: TableOptions, rowIndex: number): string {
+function rowKeyAttributes({
+  options,
+  rowIndex,
+}: {
+  options: TableOptions;
+  rowIndex: number;
+}): string {
   const key = options.rowKeys?.[rowIndex];
   const pressable = key !== undefined && options.pressable === true;
   const keyAttribute =
@@ -1387,15 +1466,19 @@ function rowKeyAttributes(options: TableOptions, rowIndex: number): string {
     : "";
   const selected =
     options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
-  return `${keyAttribute}${rowClassAttribute(options, rowIndex, pressable)}${tabindex}${selected}`;
+  return `${keyAttribute}${rowClassAttribute({ options, rowIndex, pressable })}${tabindex}${selected}`;
 }
 
 /** 本文の行の class 属性（押せる行の class と利用側の class。どちらも無ければ空） */
-function rowClassAttribute(
-  options: TableOptions,
-  rowIndex: number,
-  pressable: boolean,
-): string {
+function rowClassAttribute({
+  options,
+  rowIndex,
+  pressable,
+}: {
+  options: TableOptions;
+  rowIndex: number;
+  pressable: boolean;
+}): string {
   const classes = [
     ...(pressable ? ["mdmark-row-pressable"] : []),
     ...(options.rowClasses?.[rowIndex] ?? "").split(/\s+/).filter(Boolean),
@@ -1404,20 +1487,26 @@ function rowClassAttribute(
 }
 
 /** セルに付ける利用側の class */
-function cellExtraClasses(
-  options: TableOptions,
-  cell: { rowIndex: number | undefined; column: number },
-): string[] {
+function cellExtraClasses({
+  options,
+  cell,
+}: {
+  options: TableOptions;
+  cell: { rowIndex: number | undefined; column: number };
+}): string[] {
   return (options.cellClasses ?? [])
     .filter((item) => item.row === cell.rowIndex && item.column === cell.column)
     .flatMap((item) => item.className.split(/\s+/).filter(Boolean));
 }
 
 /** 編集できる列のセルのクラス（編集できない行のセルは付けない） */
-function editableClasses(
-  options: TableOptions,
-  cell: { column: number; editing: boolean; rowIndex?: number | undefined },
-): string[] {
+function editableClasses({
+  options,
+  cell,
+}: {
+  options: TableOptions;
+  cell: { column: number; editing: boolean; rowIndex?: number | undefined };
+}): string[] {
   const { column, editing, rowIndex } = cell;
   if (
     !(options.editable ?? []).includes(column) ||
@@ -1431,10 +1520,13 @@ function editableClasses(
 }
 
 /** 編集しているセルなら入力欄の文字（編集していなければ `undefined`） */
-function editingValue(
-  context: BodyContext,
-  cell: { index: number; rowIndex?: number },
-): string | undefined {
+function editingValue({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { index: number; rowIndex?: number };
+}): string | undefined {
   const editing = context.options.editing;
   return editing &&
     editing.row === cell.rowIndex &&
@@ -1444,33 +1536,60 @@ function editingValue(
 }
 
 /** 上揃えの列の本文のセル（行見出しを除く）のクラス */
-function valignClasses(context: BodyContext, column: number): string[] {
+function valignClasses({
+  context,
+  column,
+}: {
+  context: BodyContext;
+  column: number;
+}): string[] {
   return column >= context.rowHeader && context.valignTop.has(column)
     ? ["mdmark-cell-top"]
     : [];
 }
 
 /** 列が留まっているか（選んだ列のうち、留めない列を除く） */
-function isStuck(context: BodyContext, column: number): boolean {
+function isStuck({
+  context,
+  column,
+}: {
+  context: BodyContext;
+  column: number;
+}): boolean {
   return context.pinned.has(column) && !context.unpinned.has(column);
 }
 
 /** 列の `hidden` の属性（隠している列だけ） */
-function hiddenAttribute(context: BodyContext, column: number): string {
+function hiddenAttribute({
+  context,
+  column,
+}: {
+  context: BodyContext;
+  column: number;
+}): string {
   return context.hidden.has(column) ? " hidden" : "";
 }
 
 /** 強調する列の色 */
-function highlightOf(
-  options: TableOptions,
-  column: number,
-): ColorName | undefined {
+function highlightOf({
+  options,
+  column,
+}: {
+  options: TableOptions;
+  column: number;
+}): ColorName | undefined {
   return options.highlight?.find((item) => item.column === column)?.color;
 }
 
 /** ピン止めした列のクラス */
-function pinnedClasses(context: BodyContext, column: number): string[] {
-  if (!isStuck(context, column)) {
+function pinnedClasses({
+  context,
+  column,
+}: {
+  context: BodyContext;
+  column: number;
+}): string[] {
+  if (!isStuck({ context, column })) {
     return [];
   }
   return column === context.pinnedEdge
@@ -1479,14 +1598,18 @@ function pinnedClasses(context: BodyContext, column: number): string[] {
 }
 
 /** セルの class 属性（ピン止めした列・強調する列・広く取る列・真偽値の列・`extra`）と色 */
-function cellClass(
-  context: BodyContext,
-  column: number,
-  extra: string[] = [],
-): string {
-  const color = highlightOf(context.options, column);
+function cellClass({
+  context,
+  column,
+  extra = [],
+}: {
+  context: BodyContext;
+  column: number;
+  extra?: string[];
+}): string {
+  const color = highlightOf({ options: context.options, column });
   const names = [
-    ...pinnedClasses(context, column),
+    ...pinnedClasses({ context, column }),
     ...(color ? ["mdmark-col-highlight"] : []),
     ...(context.wideColumns.has(column) ? ["mdmark-wide"] : []),
     ...(context.checkColumns.has(column) ? ["mdmark-align-center"] : []),
@@ -1502,13 +1625,16 @@ function cellClass(
 const HEAD_TOOL_FEATURES = ["sort", "filter", "pin", "resize"];
 
 /** 列の見出しのセル（ボタンを付けるときはボタン）と、その列の絞り込みのドロワーの HTML を返却する */
-function renderHeadCell(
-  context: BodyContext,
-  cell: { column: string; index: number },
-): { html: string; drawer: string } {
+function renderHeadCell({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { column: string; index: number };
+}): { html: string; drawer: string } {
   const { options } = context;
   const { column, index } = cell;
-  const tools = renderTableTools(headToolsOptions(context, cell));
+  const tools = renderTableTools(headToolsOptions({ context, cell }));
   const sorted =
     options.sort?.column === index
       ? ` aria-sort="${options.sort.direction}"`
@@ -1526,16 +1652,19 @@ function renderHeadCell(
         )
       : header;
   return {
-    html: `<th${cellClass(context, index, context.menuSpace === index ? ["mdmark-th-menu-space"] : [])}${columnKeyAttribute(options, index)}${headWidthStyle(context, index)}${sorted}${hiddenAttribute(context, index)}>${resizedHeader}</th>`,
+    html: `<th${cellClass({ context, column: index, extra: context.menuSpace === index ? ["mdmark-th-menu-space"] : [] })}${columnKeyAttribute({ options, column: index })}${headWidthStyle({ context, index })}${sorted}${hiddenAttribute({ context, column: index })}>${resizedHeader}</th>`,
     drawer: tools.drawer,
   };
 }
 
 /** 列の見出しのボタンとドロワーの引数を返却する */
-function headToolsOptions(
-  context: BodyContext,
-  cell: { column: string; index: number },
-): TableToolsOptions {
+function headToolsOptions({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { column: string; index: number };
+}): TableToolsOptions {
   const { options, filters, values, rows } = context;
   const { column, index } = cell;
   const filter = filters.find((candidate) => candidate.column === index);
@@ -1551,8 +1680,11 @@ function headToolsOptions(
       values: orderFilterCandidates({
         values: [
           ...new Set(
-            rows.flatMap((row, rowIndex) =>
-              cellFilterValues(context, { row, rowIndex, column: index }),
+            rows.flatMap((...[row, rowIndex]) =>
+              cellFilterValues({
+                context,
+                cell: { row, rowIndex, column: index },
+              }),
             ),
           ),
         ],
@@ -1566,22 +1698,31 @@ function headToolsOptions(
     open: options.openFilter === index,
     value,
     pinVisible: options.overflow === true,
-    ...pinToolState(context, index),
-    ...widthOption(context, index),
+    ...pinToolState({ context, index }),
+    ...widthOption({ context, index }),
   };
 }
 
 /** つまみを描く時点の列の幅。指定した幅、無ければ自動で決めた幅 */
-function widthOption(context: BodyContext, index: number): { width?: number } {
+function widthOption({
+  context,
+  index,
+}: {
+  context: BodyContext;
+  index: number;
+}): { width?: number } {
   const width = context.widthOf.get(index) ?? context.autoWidthOf.get(index);
   return width === undefined ? {} : { width };
 }
 
 /** 列の見出しのピン止めのボタンの状態を返却する。`through` は選んだ列の最も右の列のボタンだけを押した状態にする */
-function pinToolState(
-  context: BodyContext,
-  index: number,
-): { pinPressed: boolean; pinUnpinned: boolean; pinMode: TablePinMode } {
+function pinToolState({
+  context,
+  index,
+}: {
+  context: BodyContext;
+  index: number;
+}): { pinPressed: boolean; pinUnpinned: boolean; pinMode: TablePinMode } {
   const { pinMode, pinned, unpinned, pinnedLast } = context;
   if (pinMode === "each") {
     return {
@@ -1598,7 +1739,13 @@ function pinToolState(
 }
 
 /** 列の見出しの幅の style 属性（幅を変えた列は固定の幅、中身に合わせた列は合わせた幅） */
-function headWidthStyle(context: BodyContext, index: number): string {
+function headWidthStyle({
+  context,
+  index,
+}: {
+  context: BodyContext;
+  index: number;
+}): string {
   const width = context.widthOf.get(index);
   const autoWidth = context.autoWidthOf.get(index);
   const declarations = [
@@ -1617,10 +1764,13 @@ function headWidthStyle(context: BodyContext, index: number): string {
 }
 
 /** 行の値の配列の列のセルの値（`arrayValues` に無ければ `undefined`） */
-function arrayValuesOf(
-  options: TableOptions,
-  place: { rowIndex: number; column: number },
-): readonly string[] | undefined {
+function arrayValuesOf({
+  options,
+  place,
+}: {
+  options: TableOptions;
+  place: { rowIndex: number; column: number };
+}): readonly string[] | undefined {
   return options.arrayValues?.[place.rowIndex]?.[place.column];
 }
 
@@ -1638,21 +1788,27 @@ export function orderFilterCandidates(input: {
   const known = new Set(options);
   const rest = values
     .filter((value) => !known.has(value))
-    .sort((a, b) => compareCells(a, b));
+    .sort((...[a, b]) => compareCells({ a, b }));
   return [...new Set(listed), ...rest];
 }
 
 /** セルの絞り込みの値（値の配列の列は `arrayValues` かチップごとの文字、ほかはセルの文字 1 つ） */
-function cellFilterValues(
-  context: BodyContext,
-  cell: { row: string[]; rowIndex: number; column: number },
-): string[] {
+function cellFilterValues({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { row: string[]; rowIndex: number; column: number };
+}): string[] {
   const { row, rowIndex, column } = cell;
   const html = row[column] ?? "";
   if (!(context.options.arrayColumns ?? []).includes(column)) {
     return [plainText(html)];
   }
-  const values = arrayValuesOf(context.options, { rowIndex, column });
+  const values = arrayValuesOf({
+    options: context.options,
+    place: { rowIndex, column },
+  });
   if (values) {
     return [...values];
   }
@@ -1662,35 +1818,45 @@ function cellFilterValues(
 }
 
 /** 本文の行が絞り込みに合うか */
-function rowMatches(
-  context: BodyContext,
-  row: string[],
-  rowIndex: number,
-): boolean {
+function rowMatches({
+  context,
+  row,
+  rowIndex,
+}: {
+  context: BodyContext;
+  row: string[];
+  rowIndex: number;
+}): boolean {
   return context.values.every((value) => {
     const filter = context.filters.find((c) => c.column === value.column);
     if (!filter) {
       return true;
     }
     if ((context.options.arrayColumns ?? []).includes(value.column)) {
-      return matchesArrayFilter(
-        cellFilterValues(context, { row, rowIndex, column: value.column }),
+      return matchesArrayFilter({
+        chips: cellFilterValues({
+          context,
+          cell: { row, rowIndex, column: value.column },
+        }),
         value,
-      );
+      });
     }
-    return matchesFilter(
-      plainText(row[value.column] ?? ""),
-      filter.kind,
+    return matchesFilter({
+      cell: plainText(row[value.column] ?? ""),
+      kind: filter.kind,
       value,
-    );
+    });
   });
 }
 
 /** 値の配列の行が絞り込みに合うか（`all` は選んだ全ての値、`any` はどれかを持つ） */
-export function matchesArrayFilter(
-  chips: string[],
-  value: FilterValue,
-): boolean {
+export function matchesArrayFilter({
+  chips,
+  value,
+}: {
+  chips: string[];
+  value: FilterValue;
+}): boolean {
   const selected = value.values ?? [];
   if (selected.length === 0) {
     return true;
@@ -1701,10 +1867,13 @@ export function matchesArrayFilter(
 }
 
 /** 表示する行の結合する列の `rowspan` を、行の位置ごとに返却する */
-function mergeSpanOf(
-  context: BodyContext,
-  shownOrder: number[],
-): Map<number, number[]> {
+function mergeSpanOf({
+  context,
+  shownOrder,
+}: {
+  context: BodyContext;
+  shownOrder: number[];
+}): Map<number, number[]> {
   const { rows, mergeColumns } = context;
   const spans = mergeSpans({
     values: shownOrder.map((rowIndex) =>
@@ -1713,7 +1882,10 @@ function mergeSpanOf(
     columns: mergeColumns,
   });
   return new Map(
-    shownOrder.map((rowIndex, position) => [rowIndex, spans[position] ?? []]),
+    shownOrder.map((...[rowIndex, position]) => [
+      rowIndex,
+      spans[position] ?? [],
+    ]),
   );
 }
 
@@ -1725,7 +1897,13 @@ type RowLink = {
 };
 
 /** 行へのリンクを返却する（`rowlink` が無ければ行の id を持たない） */
-function rowLinkOf(context: BodyContext, rowIndex: number): RowLink {
+function rowLinkOf({
+  context,
+  rowIndex,
+}: {
+  context: BodyContext;
+  rowIndex: number;
+}): RowLink {
   const { options } = context;
   if (!options.features.includes("rowlink")) {
     return { rowId: undefined, targeted: false, notice: undefined };
@@ -1739,106 +1917,137 @@ function rowLinkOf(context: BodyContext, rowIndex: number): RowLink {
 }
 
 /** 本文の行 1 つの HTML を返却する。絞り込みに合わない行は `hidden` にする */
-function renderBodyRow(
-  context: BodyContext,
-  place: { rowIndex: number; spanOf: Map<number, number[]> },
-): string {
+function renderBodyRow({
+  context,
+  place,
+}: {
+  context: BodyContext;
+  place: { rowIndex: number; spanOf: Map<number, number[]> };
+}): string {
   const { rowIndex, spanOf } = place;
   const row = context.rows[rowIndex] ?? [];
-  const link = rowLinkOf(context, rowIndex);
+  const link = rowLinkOf({ context, rowIndex });
   const spans = spanOf.get(rowIndex);
   const cells = row
-    .map((text, index) =>
-      renderBodyCell(context, { text, index, link, spans, rowIndex }),
+    .map((...[text, index]) =>
+      renderBodyCell({ context, cell: { text, index, link, spans, rowIndex } }),
     )
     .join("");
-  const hidden = rowMatches(context, row, rowIndex) ? "" : " hidden";
-  return `<tr${rowAttributes(context, { rowIndex, link })}${hidden}>${cells}</tr>`;
+  const hidden = rowMatches({ context, row, rowIndex }) ? "" : " hidden";
+  return `<tr${rowAttributes({ context, row: { rowIndex, link } })}${hidden}>${cells}</tr>`;
 }
 
 /** 本文の行の id・リンクの先・色の属性を返却する */
-function rowAttributes(
-  context: BodyContext,
-  row: { rowIndex: number; link: RowLink },
-): string {
+function rowAttributes({
+  context,
+  row,
+}: {
+  context: BodyContext;
+  row: { rowIndex: number; link: RowLink };
+}): string {
   const { rowId, targeted } = row.link;
   const idAttribute = rowId === undefined ? "" : ` id="${escapeHtml(rowId)}"`;
   const target = targeted ? " data-target" : "";
   const rowColor = context.options.rowColors?.[row.rowIndex];
   const colorAttribute = rowColor ? ` data-color="${rowColor}"` : "";
-  return `${idAttribute}${target}${colorAttribute}${rowKeyAttributes(context.options, row.rowIndex)}`;
+  return `${idAttribute}${target}${colorAttribute}${rowKeyAttributes({ options: context.options, rowIndex: row.rowIndex })}`;
 }
 
 /** 本文のセル 1 つの HTML を返却する */
-function renderBodyCell(
-  context: BodyContext,
+function renderBodyCell({
+  context,
+  cell,
+}: {
+  context: BodyContext;
   cell: {
     text: string;
     index: number;
     link: RowLink;
     spans: number[] | undefined;
     rowIndex?: number;
-  },
-): string {
+  };
+}): string {
   const { index } = cell;
-  const editing = editingValue(context, cell);
+  const editing = editingValue({ context, cell });
   const { content, valueAttribute } =
     editing === undefined
-      ? bodyCellContent(context, cell)
+      ? bodyCellContent({ context, cell })
       : {
           content: renderCellEditor({
             value: editing,
-            label: cellEditorLabel(
-              context.labels[index] ?? "",
-              (context.options.editing?.row ?? 0) + 1,
-            ),
+            label: cellEditorLabel({
+              column: context.labels[index] ?? "",
+              rowNumber: (context.options.editing?.row ?? 0) + 1,
+            }),
             hintId: `${context.id}-cell-hint`,
           }),
           valueAttribute: "",
         };
-  const { spanAttribute, mergedHidden } = mergeAttributes(context, cell);
-  const classes = cellClass(context, index, [
-    ...(spanAttribute ? ["is-merged"] : []),
-    ...editableClasses(context.options, {
-      column: index,
-      editing: editing !== undefined,
-      rowIndex: cell.rowIndex,
-    }),
-    ...cellExtraClasses(context.options, {
-      rowIndex: cell.rowIndex,
-      column: index,
-    }),
-    ...valignClasses(context, index),
-  ]);
+  const { spanAttribute, mergedHidden } = mergeAttributes({ context, cell });
+  const classes = cellClass({
+    context,
+    column: index,
+    extra: [
+      ...(spanAttribute ? ["is-merged"] : []),
+      ...editableClasses({
+        options: context.options,
+        cell: {
+          column: index,
+          editing: editing !== undefined,
+          rowIndex: cell.rowIndex,
+        },
+      }),
+      ...cellExtraClasses({
+        options: context.options,
+        cell: {
+          rowIndex: cell.rowIndex,
+          column: index,
+        },
+      }),
+      ...valignClasses({ context, column: index }),
+    ],
+  });
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
-  const values = arrayValuesAttribute(context.options, {
-    rowIndex: cell.rowIndex,
-    column: index,
+  const values = arrayValuesAttribute({
+    options: context.options,
+    place: {
+      rowIndex: cell.rowIndex,
+      column: index,
+    },
   });
-  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
+  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute({ context, column: index })}${mergedHidden}>${content}</${tag}>`;
 }
 
 /** 値の配列の列のセルの `data-values` の属性を返却する（`arrayValues` に無ければ空） */
-function arrayValuesAttribute(
-  options: TableOptions,
-  place: { rowIndex: number | undefined; column: number },
-): string {
+function arrayValuesAttribute({
+  options,
+  place,
+}: {
+  options: TableOptions;
+  place: { rowIndex: number | undefined; column: number };
+}): string {
   if (place.rowIndex === undefined) {
     return "";
   }
-  const values = arrayValuesOf(options, {
-    rowIndex: place.rowIndex,
-    column: place.column,
+  const values = arrayValuesOf({
+    options,
+    place: {
+      rowIndex: place.rowIndex,
+      column: place.column,
+    },
   });
   return values ? ` data-values="${escapeHtml(JSON.stringify(values))}"` : "";
 }
 
 /** 本文のセルの中身（真偽値の列は ✓、先頭のセルは行へのリンク）と値の属性を返却する */
-function bodyCellContent(
-  context: BodyContext,
-  cell: { text: string; index: number; link: RowLink },
-): { content: string; valueAttribute: string } {
+function bodyCellContent({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { text: string; index: number; link: RowLink };
+}): { content: string; valueAttribute: string } {
   const { text, index, link } = cell;
   const checkValue =
     context.checkColumns.has(index) && isCheckValue(text) ? text : undefined;
@@ -1859,10 +2068,13 @@ function bodyCellContent(
 }
 
 /** 結合する列のセルの `rowspan` と、上のセルに結合されて隠すときの `hidden` の属性を返却する */
-function mergeAttributes(
-  context: BodyContext,
-  cell: { index: number; spans: number[] | undefined },
-): { spanAttribute: string; mergedHidden: string } {
+function mergeAttributes({
+  context,
+  cell,
+}: {
+  context: BodyContext;
+  cell: { index: number; spans: number[] | undefined };
+}): { spanAttribute: string; mergedHidden: string } {
   const { index, spans } = cell;
   const merge = context.mergeColumns.indexOf(index);
   const span = merge >= 0 ? spans?.[merge] : undefined;
@@ -1878,7 +2090,13 @@ function totalsOf(options: TableOptions): TableTotal[] {
 }
 
 /** 集計の行の HTML を返却する（集計が無ければ空）。読めない値を含む列の集計は空にする */
-function renderBodyFooter(context: BodyContext, shownRows: string[][]): string {
+function renderBodyFooter({
+  context,
+  shownRows,
+}: {
+  context: BodyContext;
+  shownRows: string[][];
+}): string {
   const { options, rows, hidden, columns, labels } = context;
   const totals = totalsOf(options);
   if (totals.length === 0) {
@@ -1896,10 +2114,10 @@ function renderBodyFooter(context: BodyContext, shownRows: string[][]): string {
         (item) => item.column === total.column && item.calc === total.calc,
       )
         ? ""
-        : computeTotal(
-            shownRows.map((row) => plainText(row[total.column] ?? "")),
-            total.calc,
-          ),
+        : computeTotal({
+            cells: shownRows.map((row) => plainText(row[total.column] ?? "")),
+            calc: total.calc,
+          }),
     })),
     shown: options.shownTotals,
     hiddenColumns: [...hidden],
@@ -1909,10 +2127,13 @@ function renderBodyFooter(context: BodyContext, shownRows: string[][]): string {
 }
 
 /** 表のメニューの引数を返却する */
-function tableMenuOptionsOf(
-  context: BodyContext,
-  shown: number,
-): TableMenuOptions {
+function tableMenuOptionsOf({
+  context,
+  shown,
+}: {
+  context: BodyContext;
+  shown: number;
+}): TableMenuOptions {
   const { options, id, rows, hidden, labels } = context;
   return {
     id,
@@ -1963,17 +2184,23 @@ function autoWidthAttribute(autoWidthOf: Map<number, number>): string {
     return "";
   }
   const autoTotal = [...autoWidthOf.values()].reduce(
-    (sum, width) => sum + width,
+    (...[sum, width]) => sum + width,
     0,
   );
   return ` data-auto-width style="--mdmark-auto-table-width:${autoTotal}px"`;
 }
 
 /** 表の HTML の各行のセルを、列の順 `order` にもう一度並べる（セルの数が列の数と同じ行だけ） */
-function reorderCellsHtml(html: string, order: number[]): string {
+function reorderCellsHtml({
+  html,
+  order,
+}: {
+  html: string;
+  order: number[];
+}): string {
   return html.replace(
     /(<tr\b[^>]*>)([\s\S]*?)(<\/tr>)/g,
-    (whole: string, ...groups: string[]) => {
+    (...[whole, ...groups]: [whole: string, ...groups: string[]]) => {
       const [open = "", inner = "", close = ""] = groups;
       const cells = inner.match(/<t([hd])\b[\s\S]*?<\/t\1>/g) ?? [];
       if (cells.length !== order.length) {
@@ -1992,7 +2219,7 @@ function headGroupsOf(headRows: TableHeadCell[][]): Array<string | undefined> {
       row.map((cell) => cell.column + (cell.colspan ?? 1)),
     ),
   );
-  return Array.from({ length: columns }, (_, column) => {
+  return Array.from({ length: columns }, (...[_, column]) => {
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cell = headRows[row]?.find(
         (candidate) =>
@@ -2014,7 +2241,7 @@ function headGroupLabelsOf(
   headRows: TableHeadCell[][],
 ): Record<string, string> {
   const labels: Record<string, string> = {};
-  headRows.forEach((row, index) => {
+  headRows.forEach((...[row, index]) => {
     for (const cell of row) {
       if ((cell.colspan ?? 1) > 1) {
         labels[`${index}:${cell.column}`] = plainText(cell.html);
@@ -2057,14 +2284,20 @@ function treeAncestorsOf(path: string): string[] {
 }
 
 /** 階層の表のストーリーの HTML（表・見本の表示を切り替えるボタン・見本）を返却する */
-function renderTreeTable(options: TableOptions, id: string): string {
+function renderTreeTable({
+  options,
+  id,
+}: {
+  options: TableOptions;
+  id: string;
+}): string {
   const context = treeContextOf(options);
   const { plans, tree } = context;
   const columns = options.columns ?? [];
   const head = context.shownColumns
     .map((column) => `<th>${columns[column] ?? ""}</th>`)
     .join("");
-  const rendered = plans.map((plan) => renderTreeRow(context, plan));
+  const rendered = plans.map((plan) => renderTreeRow({ context, plan }));
   const body = rendered.map((row) => row.html).join("");
   const shown = rendered.filter((row) => row.counted).length;
   const counted = plans.filter((plan) => !plan.virtual).length;
@@ -2102,7 +2335,7 @@ function treeContextOf(options: TableOptions): TreeContext {
   const required = options.treeRequired;
   const plans = planTreeRows(rows.map((row) => plainText(row[tree] ?? "")));
   const word = (options.treeFilter ?? "").trim().toLowerCase();
-  const hits = treeHits(plans, word);
+  const hits = treeHits({ plans, word });
   return {
     options,
     rows,
@@ -2117,14 +2350,20 @@ function treeContextOf(options: TableOptions): TreeContext {
     keep: new Set(
       [...hits].flatMap((path) => [path, ...treeAncestorsOf(path)]),
     ),
-    shownColumns: columns.flatMap((_, column) =>
+    shownColumns: columns.flatMap((...[_, column]) =>
       column === required ? [] : [column],
     ),
   };
 }
 
 /** 絞り込みの語を名前に含む行のパスを返却する（語が空なら空） */
-function treeHits(plans: TreeRowPlan[], word: string): Set<string> {
+function treeHits({
+  plans,
+  word,
+}: {
+  plans: TreeRowPlan[];
+  word: string;
+}): Set<string> {
   if (word === "") {
     return new Set();
   }
@@ -2136,7 +2375,13 @@ function treeHits(plans: TreeRowPlan[], word: string): Set<string> {
 }
 
 /** パスが、選んだ行と同じ親を持つ行かその子孫か */
-function inTreeScope(context: TreeContext, path: string): boolean {
+function inTreeScope({
+  context,
+  path,
+}: {
+  context: TreeContext;
+  path: string;
+}): boolean {
   const { selectedPlan, plans } = context;
   if (!selectedPlan) {
     return false;
@@ -2149,17 +2394,20 @@ function inTreeScope(context: TreeContext, path: string): boolean {
 }
 
 /** 階層の表の行 1 つの HTML と、件数に数えるか（隠しておらず、仮の行でない）を返却する */
-function renderTreeRow(
-  context: TreeContext,
-  plan: TreeRowPlan,
-): { html: string; counted: boolean } {
+function renderTreeRow({
+  context,
+  plan,
+}: {
+  context: TreeContext;
+  plan: TreeRowPlan;
+}): { html: string; counted: boolean } {
   const { rows, collapsed, word, keep, selected } = context;
   const row = plan.source === undefined ? undefined : rows[plan.source];
   const folded = treeAncestorsOf(plan.path).some((path) => collapsed.has(path));
   const hidden = word === "" ? folded : !keep.has(plan.path);
-  const key = renderTreeRowKey(context, { plan, row });
+  const key = renderTreeRowKey({ context, item: { plan, row } });
   const cells = context.shownColumns
-    .map((column) => renderTreeCell(context, { column, row, key }))
+    .map((column) => renderTreeCell({ context, cell: { column, row, key } }))
     .join("");
   const classes = [
     "mdmark-tree-row",
@@ -2173,10 +2421,13 @@ function renderTreeRow(
 }
 
 /** 階層の表のキーのセルの中身（開閉のボタン・選んだ範囲の縦線・絞り込みの語の強調・パスのコピーのボタン）を返却する */
-function renderTreeRowKey(
-  context: TreeContext,
-  item: { plan: TreeRowPlan; row: string[] | undefined },
-): string {
+function renderTreeRowKey({
+  context,
+  item,
+}: {
+  context: TreeContext;
+  item: { plan: TreeRowPlan; row: string[] | undefined };
+}): string {
   const { required, selectedPlan, hits, word, collapsed } = context;
   const { plan, row } = item;
   const isRequired =
@@ -2188,8 +2439,8 @@ function renderTreeRowKey(
     depth: plan.depth,
     required: isRequired,
   });
-  if (selectedPlan && inTreeScope(context, plan.path)) {
-    key = activateTreeGuide(key, selectedPlan.depth);
+  if (selectedPlan && inTreeScope({ context, path: plan.path })) {
+    key = activateTreeGuide({ key, depth: selectedPlan.depth });
   }
   const tool = plan.hasChildren
     ? renderTreeTools({
@@ -2203,7 +2454,7 @@ function renderTreeRowKey(
     `${tool}<span class="mdmark-tree-name"`,
   );
   if (hits.has(plan.path)) {
-    key = markTreeHit(key, word);
+    key = markTreeHit({ key, word });
   }
   return key.replace(
     /<\/span>$/,
@@ -2212,7 +2463,13 @@ function renderTreeRowKey(
 }
 
 /** 深さ `depth` の縦線を、選んだ範囲の線にする */
-function activateTreeGuide(key: string, depth: number): string {
+function activateTreeGuide({
+  key,
+  depth,
+}: {
+  key: string;
+  depth: number;
+}): string {
   let count = 0;
   return key.replace(/class="mdmark-tree-guide"/g, (match) => {
     count += 1;
@@ -2221,10 +2478,10 @@ function activateTreeGuide(key: string, depth: number): string {
 }
 
 /** キーの名前のうち、絞り込みの語に一致した部分を `mark` で囲む */
-function markTreeHit(key: string, word: string): string {
+function markTreeHit({ key, word }: { key: string; word: string }): string {
   return key.replace(
     /(<span class="mdmark-tree-name" tabindex="0">)([^<]*)(<\/span>)/,
-    (_whole: string, ...groups: string[]) => {
+    (...[_whole, ...groups]: [_whole: string, ...groups: string[]]) => {
       const [open = "", text = "", close = ""] = groups;
       const at = text.toLowerCase().indexOf(word);
       return at < 0
@@ -2235,10 +2492,13 @@ function markTreeHit(key: string, word: string): string {
 }
 
 /** 階層の表のセル 1 つ（キー・型・既定値・それ以外）の HTML を返却する */
-function renderTreeCell(
-  context: TreeContext,
-  cell: { column: number; row: string[] | undefined; key: string },
-): string {
+function renderTreeCell({
+  context,
+  cell,
+}: {
+  context: TreeContext;
+  cell: { column: number; row: string[] | undefined; key: string };
+}): string {
   const { column, row, key } = cell;
   const { options } = context;
   if (column === context.tree) {
@@ -2264,7 +2524,7 @@ function renderTreeExample(options: {
   const { example, id, table, selected } = options;
   const exampleId = `${id}-example`;
   const active = example.active ?? 0;
-  const panels = example.tabs.map((tab, index) => {
+  const panels = example.tabs.map((...[tab, index]) => {
     const lines = (tab.lines ?? [])
       .map((line) => {
         const linked =
@@ -2286,11 +2546,15 @@ function renderTreeExample(options: {
 }
 
 /** 多段の見出しの行を描く。`bottomHeadCells` で決めた列ごとの最下段のセルは `headCell` で、ほかのセルは文字だけで描く */
-function renderHeadRows(
-  headRows: TableHeadCell[][],
-  columns: string[],
-  headCell: (column: string, index: number) => string,
-): string {
+function renderHeadRows({
+  headRows,
+  columns,
+  headCell,
+}: {
+  headRows: TableHeadCell[][];
+  columns: string[];
+  headCell: (column: string, index: number) => string;
+}): string {
   const bottom = bottomHeadCells(
     headRows.map((cells) =>
       cells.map((cell) => ({
@@ -2300,9 +2564,9 @@ function renderHeadRows(
     ),
   );
   return headRows
-    .map((cells, row) => {
+    .map((...[cells, row]) => {
       const html = cells
-        .map((cell, index) => {
+        .map((...[cell, index]) => {
           const column = bottom.findIndex(
             (item) => item?.row === row && item.cell === index,
           );
@@ -2328,11 +2592,11 @@ function renderHeadRows(
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
 export function renderTable(options: TableOptions): string {
   if (options.tree !== undefined && options.rows !== undefined) {
-    return renderTreeTable(options, options.id ?? "mdmark-table");
+    return renderTreeTable({ options, id: options.id ?? "mdmark-table" });
   }
   const kind = options.kind ?? "default";
   const attributes = `${featureAttributes(options)}${columnAttributes(options)}`;
-  const inner = wrapCollapse(options, tableContent(options));
+  const inner = wrapCollapse({ options, content: tableContent(options) });
   if (options.rawCsv === undefined) {
     return `<div class="mdmark-table" data-kind="${kind}" data-features="${options.features.join(" ")}"${attributes}>${inner}</div>`;
   }
@@ -2346,7 +2610,13 @@ export function renderTable(options: TableOptions): string {
 }
 
 /** 値を空白で並べた `data-{name}` の属性を返却する（値が無ければ空） */
-function listAttribute(name: string, values: Array<string | number>): string {
+function listAttribute({
+  name,
+  values,
+}: {
+  name: string;
+  values: Array<string | number>;
+}): string {
   return values.length ? ` data-${name}="${values.join(" ")}"` : "";
 }
 
@@ -2383,17 +2653,21 @@ function featureAttributes(options: TableOptions): string {
     options.pin !== undefined && has("pin")
       ? ` data-pin="${options.pin.join(" ")}"`
       : "";
-  const unpin = has("pin") ? listAttribute("unpin", options.unpin ?? []) : "";
-  return `${listAttribute(
-    "filter",
-    filters.map((filter) =>
+  const unpin = has("pin")
+    ? listAttribute({ name: "unpin", values: options.unpin ?? [] })
+    : "";
+  return `${listAttribute({
+    name: "filter",
+    values: filters.map((filter) =>
       filter.match === undefined
         ? `${filter.column}:${filter.kind}`
         : `${filter.column}:${filter.kind}:${filter.match}`,
     ),
-  )}${filterOptionsAttribute(filters)}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide)}${listAttribute(
-    "total",
-    totalsOf(options).map((total) => `${total.column}:${total.calc}`),
+  })}${filterOptionsAttribute(filters)}${listAttribute({ name: "array-columns", values: options.arrayColumns ?? [] })}${listAttribute({ name: "hide", values: hide })}${listAttribute(
+    {
+      name: "total",
+      values: totalsOf(options).map((total) => `${total.column}:${total.calc}`),
+    },
   )}${pin}${unpin}${sortOrderAttribute(options)}`;
 }
 
@@ -2401,32 +2675,40 @@ function featureAttributes(options: TableOptions): string {
 function columnAttributes(options: TableOptions): string {
   const ranges = options.widthRanges ?? [];
   const tree = options.tree !== undefined ? ` data-tree="${options.tree}"` : "";
-  return `${listAttribute("check", options.check ?? [])}${tree}${listAttribute(
-    "merge-columns",
-    options.mergeColumns ?? [],
-  )}${listAttribute("long", options.long ?? [])}${listAttribute(
-    "no-sort",
-    options.noSort ?? [],
-  )}${listAttribute(
-    "narrow-hide",
-    (options.narrowHide ?? []).map((item) => `${item.column}:${item.maxWidth}`),
-  )}${listAttribute("valign-top", options.valignTop ?? [])}${listAttribute(
-    "width",
-    ranges.map(
-      (range) => `${range.column}:${range.min ?? ""}-${range.max ?? ""}`,
+  return `${listAttribute({ name: "check", values: options.check ?? [] })}${tree}${listAttribute(
+    { name: "merge-columns", values: options.mergeColumns ?? [] },
+  )}${listAttribute({ name: "long", values: options.long ?? [] })}${listAttribute(
+    { name: "no-sort", values: options.noSort ?? [] },
+  )}${listAttribute({
+    name: "narrow-hide",
+    values: (options.narrowHide ?? []).map(
+      (item) => `${item.column}:${item.maxWidth}`,
     ),
+  })}${listAttribute({ name: "valign-top", values: options.valignTop ?? [] })}${listAttribute(
+    {
+      name: "width",
+      values: ranges.map(
+        (range) => `${range.column}:${range.min ?? ""}-${range.max ?? ""}`,
+      ),
+    },
   )}`;
 }
 
 /** 表の中身（`body` を指定すれば、それをスクロールの要素で包む） */
 function tableContent(options: TableOptions): string {
   return options.body === undefined
-    ? renderTableBody(options, options.id ?? "mdmark-table")
+    ? renderTableBody({ options, id: options.id ?? "mdmark-table" })
     : `<div class="mdmark-table-scroll">${options.body}</div>${addRowArea(options)}`;
 }
 
 /** 表を畳むときは、表の中身を `details` で包む */
-function wrapCollapse(options: TableOptions, content: string): string {
+function wrapCollapse({
+  options,
+  content,
+}: {
+  options: TableOptions;
+  content: string;
+}): string {
   const collapse = options.collapse ?? "none";
   if (collapse === "none") {
     return content;
@@ -2474,35 +2756,41 @@ export function renderPlainTable(options: TableOptions): string {
   const labels = columns.map(plainText);
   const head = columns
     .map(
-      (column, index) =>
-        `<th${columnKeyAttribute(options, index)}>${column}</th>`,
+      (...[column, index]) =>
+        `<th${columnKeyAttribute({ options, column: index })}>${column}</th>`,
     )
     .join("");
   const body = (options.rows ?? [])
-    .map((row, rowIndex) => {
+    .map((...[row, rowIndex]) => {
       const cells = row
-        .map((cell, index) => {
+        .map((...[cell, index]) => {
           const classes = [
-            ...editableClasses(options, {
-              column: index,
-              editing: false,
-              rowIndex,
+            ...editableClasses({
+              options,
+              cell: {
+                column: index,
+                editing: false,
+                rowIndex,
+              },
             }),
-            ...cellExtraClasses(options, { rowIndex, column: index }),
+            ...cellExtraClasses({ options, cell: { rowIndex, column: index } }),
             ...((options.valignTop ?? []).includes(index)
               ? ["mdmark-cell-top"]
               : []),
           ];
           const classAttribute =
             classes.length > 0 ? ` class="${classes.join(" ")}"` : "";
-          const values = arrayValuesAttribute(options, {
-            rowIndex,
-            column: index,
+          const values = arrayValuesAttribute({
+            options,
+            place: {
+              rowIndex,
+              column: index,
+            },
           });
           return `<td${classAttribute}${values} data-label="${escapeHtml(labels[index] ?? "")}">${cell}</td>`;
         })
         .join("");
-      return `<tr${rowKeyAttributes(options, rowIndex)}>${cells}</tr>`;
+      return `<tr${rowKeyAttributes({ options, rowIndex })}>${cells}</tr>`;
     })
     .join("");
   return `<table tabindex="0" aria-label="表"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;

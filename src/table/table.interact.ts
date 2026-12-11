@@ -201,12 +201,15 @@ function readNarrowHide(
 }
 
 /** 表の全てのセルに、狭い幅で隠している列かを class `is-narrow-hidden` で付ける */
-function markNarrowHiddenCells(
-  table: HTMLTableElement,
-  narrowHidden: Set<number>,
-): void {
+function markNarrowHiddenCells({
+  table,
+  narrowHidden,
+}: {
+  table: HTMLTableElement;
+  narrowHidden: Set<number>;
+}): void {
   for (const row of table.rows) {
-    [...row.cells].forEach((cell, index) => {
+    [...row.cells].forEach((...[cell, index]) => {
       const column =
         cell.dataset.col === undefined ? index : Number(cell.dataset.col);
       cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
@@ -215,10 +218,13 @@ function markNarrowHiddenCells(
 }
 
 /** テーブル設定の案内の、狭い幅で隠している列の文を、隠している列がある間だけ配置する */
-function updateNarrowHiddenNote(
-  menu: HTMLElement | null,
-  shown: boolean,
-): void {
+function updateNarrowHiddenNote({
+  menu,
+  shown,
+}: {
+  menu: HTMLElement | null;
+  shown: boolean;
+}): void {
   menu?.querySelector(".mdmark-table-settings-narrow-note")?.remove();
   if (shown) {
     menu
@@ -228,10 +234,13 @@ function updateNarrowHiddenNote(
 }
 
 /** 幅を測る要素（`narrowTarget` を省くと描いた要素） */
-function narrowTargetOf(
-  narrowTarget: HTMLElement | undefined,
-  root: HTMLElement,
-): HTMLElement {
+function narrowTargetOf({
+  narrowTarget,
+  root,
+}: {
+  narrowTarget: HTMLElement | undefined;
+  root: HTMLElement;
+}): HTMLElement {
   return narrowTarget ?? root;
 }
 
@@ -309,21 +318,27 @@ function bodyRows(table: HTMLTableElement): HTMLTableRowElement[] {
 }
 
 /** 囲みの中の要素のうち、その囲み自身の表に属するもの（中の表の囲みの要素を除く）を返却する */
-function ownElements<T extends Element>(
-  wrapper: HTMLElement,
-  selector: string,
-): T[] {
+function ownElements<T extends Element>({
+  wrapper,
+  selector,
+}: {
+  wrapper: HTMLElement;
+  selector: string;
+}): T[] {
   return [...wrapper.querySelectorAll<T>(selector)].filter(
     (element) => element.closest(".mdmark-table") === wrapper,
   );
 }
 
 /** 囲みの中の要素のうち、その囲み自身の表に属する最初のもの（無ければ `null`）を返却する */
-function ownElement<T extends Element>(
-  wrapper: HTMLElement,
-  selector: string,
-): T | null {
-  return ownElements<T>(wrapper, selector)[0] ?? null;
+function ownElement<T extends Element>({
+  wrapper,
+  selector,
+}: {
+  wrapper: HTMLElement;
+  selector: string;
+}): T | null {
+  return ownElements<T>({ wrapper, selector })[0] ?? null;
 }
 
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
@@ -516,7 +531,7 @@ function pinCell(options: {
   const { cell, span, applied, positionOf, offsets, mode } = options;
   const first =
     cell.dataset.col === undefined ? cell.cellIndex : Number(cell.dataset.col);
-  const covered = Array.from({ length: span }, (_, i) => first + i);
+  const covered = Array.from({ length: span }, (...[_, i]) => first + i);
   const isPinned =
     applied.size > 0 && covered.every((column) => applied.has(column));
   cell.classList.toggle("is-pinned-col", isPinned);
@@ -533,10 +548,13 @@ function pinCell(options: {
 }
 
 /** ピン止めのボタンに、押した状態と、収まらずに留まっていないことを示す */
-function updatePinButton(
-  pin: HTMLElement,
-  state: { pressed: boolean; notFit: boolean },
-): void {
+function updatePinButton({
+  pin,
+  state,
+}: {
+  pin: HTMLElement;
+  state: { pressed: boolean; notFit: boolean };
+}): void {
   const { pressed, notFit } = state;
   pin.setAttribute("aria-pressed", String(pressed));
   pin.classList.toggle("is-unpinned", notFit);
@@ -554,14 +572,17 @@ function updatePinButton(
 }
 
 /** 隠している列のセルを隠す。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、利用者が隠した列と狭い幅で隠した列を除いた列の数にまたがらせる */
-function hideColumnCells(
-  table: HTMLTableElement,
+function hideColumnCells({
+  table,
+  options,
+}: {
+  table: HTMLTableElement;
   options: {
     hiddenColumns: Set<number>;
     narrowHidden: Set<number>;
     columnCount: number;
-  },
-): void {
+  };
+}): void {
   const { hiddenColumns, narrowHidden, columnCount } = options;
   const shownCount =
     columnCount - new Set([...hiddenColumns, ...narrowHidden]).size;
@@ -573,7 +594,7 @@ function hideColumnCells(
       }
       continue;
     }
-    [...row.cells].forEach((cell, index) => {
+    [...row.cells].forEach((...[cell, index]) => {
       const column =
         cell.dataset.col === undefined ? index : Number(cell.dataset.col);
       cell.hidden = hiddenColumns.has(column);
@@ -582,11 +603,15 @@ function hideColumnCells(
 }
 
 /** 列の表示のメニューの目のボタンに、列を隠しているかを示す。Markdown に記載した先頭の列と、狭い幅で隠している列は切り替えられない */
-function updateEyeButton(
-  eye: HTMLButtonElement,
-  hiddenColumns: Set<number>,
-  narrowHidden: Set<number>,
-): void {
+function updateEyeButton({
+  eye,
+  hiddenColumns,
+  narrowHidden,
+}: {
+  eye: HTMLButtonElement;
+  hiddenColumns: Set<number>;
+  narrowHidden: Set<number>;
+}): void {
   const item = eye.closest<HTMLElement>(".mdmark-table-settings-item");
   const column = Number(item?.dataset.column);
   if (narrowHidden.has(column)) {
@@ -613,7 +638,13 @@ function updateEyeButton(
 type ActiveFilter = { value: FilterValue; kind: FilterKind };
 
 /** 行の詳細の行を、親の行が隠れたら一緒に隠す。出すときは開閉の状態に戻す */
-function hideDetails(row: HTMLTableRowElement, shown: boolean): void {
+function hideDetails({
+  row,
+  shown,
+}: {
+  row: HTMLTableRowElement;
+  shown: boolean;
+}): void {
   const toggle = row.querySelector(".mdmark-row-toggle");
   const folded =
     toggle !== null && toggle.getAttribute("aria-expanded") !== "true";
@@ -663,12 +694,15 @@ function readTableSpec(wrapper: HTMLElement): {
 }
 
 /** 列を並べ替えてもセルの元の列の位置で参照できるよう、各セルに描いたときの列の位置を持たせる */
-function numberCells(
-  rows: HTMLTableRowElement[],
-  headColumns: Map<HTMLTableCellElement, number>,
-): void {
+function numberCells({
+  rows,
+  headColumns,
+}: {
+  rows: HTMLTableRowElement[];
+  headColumns: Map<HTMLTableCellElement, number>;
+}): void {
   for (const row of rows) {
-    [...row.cells].forEach((cell, column) => {
+    [...row.cells].forEach((...[cell, column]) => {
       cell.dataset.col = String(column);
     });
   }
@@ -678,10 +712,13 @@ function numberCells(
 }
 
 /** 階層の表なら、キーの列の位置と階層の操作の取っ手 */
-function treeOf(
-  wrapper: HTMLElement,
-  partStates: PartStates | undefined,
-): { treeColumn: number | undefined; tree: TableTreeHandle | undefined } {
+function treeOf({
+  wrapper,
+  partStates,
+}: {
+  wrapper: HTMLElement;
+  partStates: PartStates | undefined;
+}): { treeColumn: number | undefined; tree: TableTreeHandle | undefined } {
   if (wrapper.dataset.tree === undefined) {
     return { treeColumn: undefined, tree: undefined };
   }
@@ -715,7 +752,7 @@ function insertHeadTools(options: {
   if (!tools) {
     return drawers;
   }
-  headCells.forEach((cell, column) => {
+  headCells.forEach((...[cell, column]) => {
     const kind = filter.kinds.get(column);
     const parts = renderTableTools({
       id,
@@ -737,20 +774,23 @@ function insertHeadTools(options: {
       wrapper.insertAdjacentHTML("beforeend", parts.drawer);
     }
   });
-  for (const drawer of ownElements<HTMLElement>(
+  for (const drawer of ownElements<HTMLElement>({
     wrapper,
-    ".mdmark-filter-drawer",
-  )) {
+    selector: ".mdmark-filter-drawer",
+  })) {
     drawers.set(Number(drawer.dataset.column), drawer);
   }
   return drawers;
 }
 
 /** 本文の幅に広げる前の見出しのセルの幅を、列の最小の幅にする */
-function fixMinWidths(
-  table: HTMLTableElement,
-  headCells: HTMLTableCellElement[],
-): void {
+function fixMinWidths({
+  table,
+  headCells,
+}: {
+  table: HTMLTableElement;
+  headCells: HTMLTableCellElement[];
+}): void {
   const width = table.style.width;
   table.style.width = "auto";
   for (const cell of headCells) {
@@ -772,10 +812,13 @@ function emptyRow(columns: number): HTMLTableRowElement {
 }
 
 /** 列のまとまりの見出しのセルの文字を、まとまりの鍵（`{見出しの行}:{列}`）から参照できる構造で返却する */
-function groupLabelsOf(
-  headColumns: Map<HTMLTableCellElement, number>,
-  groups: Array<string | undefined>,
-): Record<string, string> {
+function groupLabelsOf({
+  headColumns,
+  groups,
+}: {
+  headColumns: Map<HTMLTableCellElement, number>;
+  groups: Array<string | undefined>;
+}): Record<string, string> {
   const labels: Record<string, string> = {};
   for (const [cell, column] of headColumns) {
     const row = (cell.parentElement as HTMLTableRowElement | null)
@@ -820,7 +863,13 @@ function insertTableMenu(options: {
 }
 
 /** 表のメニュー・テーブル設定のパネル・絞り込みのドロワーを、押したボタンの下に右端をそろえて配置する。画面の端からはみ出さないようにし、下に入らなければボタンの上に配置する */
-function placeDrawerAt(drawer: HTMLElement, button: HTMLElement): void {
+function placeDrawerAt({
+  drawer,
+  button,
+}: {
+  drawer: HTMLElement;
+  button: HTMLElement;
+}): void {
   const rect = button.getBoundingClientRect();
   const left = Math.min(
     Math.max(rect.right - drawer.offsetWidth, VIEWPORT_GUTTER),
@@ -837,24 +886,33 @@ function placeDrawerAt(drawer: HTMLElement, button: HTMLElement): void {
 
 /** 囲む要素の中の `hidden` を持たない表のメニューとテーブル設定のパネルを、表のメニューのボタンの下に右端をそろえて配置する。ボタンが無ければ何もしない */
 export function placeOpenTablePanels(wrapper: HTMLElement): void {
-  const button = ownElement<HTMLElement>(wrapper, "button.mdmark-table-menu");
+  const button = ownElement<HTMLElement>({
+    wrapper,
+    selector: "button.mdmark-table-menu",
+  });
   if (!button) {
     return;
   }
-  for (const panel of ownElements<HTMLElement>(
+  for (const panel of ownElements<HTMLElement>({
     wrapper,
-    ".mdmark-table-menu-panel, .mdmark-table-settings",
-  )) {
+    selector: ".mdmark-table-menu-panel, .mdmark-table-settings",
+  })) {
     if (!panel.hidden) {
-      placeDrawerAt(panel, button);
+      placeDrawerAt({ drawer: panel, button });
     }
   }
 }
 
 /** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。ボタンや表が無ければ何もしない */
 export function placeTableMenuButton(wrapper: HTMLElement): void {
-  const button = ownElement<HTMLElement>(wrapper, "button.mdmark-table-menu");
-  const scroller = ownElement<HTMLElement>(wrapper, `.${SCROLL_CLASS}`);
+  const button = ownElement<HTMLElement>({
+    wrapper,
+    selector: "button.mdmark-table-menu",
+  });
+  const scroller = ownElement<HTMLElement>({
+    wrapper,
+    selector: `.${SCROLL_CLASS}`,
+  });
   const table = scroller?.querySelector<HTMLTableElement>(":scope > table");
   if (!button || !scroller || !table) {
     return;
@@ -874,9 +932,13 @@ export function placeTableMenuButton(wrapper: HTMLElement): void {
 }
 
 /** 表 1 つに、並べ替え・ピン止め・絞り込みを付け、削除する関数を返却する */
-function attachTable(
-  wrapper: HTMLElement,
-  table: HTMLTableElement,
+function attachTable({
+  wrapper,
+  table,
+  options,
+}: {
+  wrapper: HTMLElement;
+  table: HTMLTableElement;
   options: {
     notifyColumns: ((hidden: string[]) => void) | undefined;
     pinMode: TablePinMode;
@@ -886,8 +948,8 @@ function attachTable(
     followHash: boolean;
     onStateChange: (() => void) | undefined;
     narrowTarget: HTMLElement;
-  },
-): () => void {
+  };
+}): () => void {
   const {
     notifyColumns,
     pinMode,
@@ -926,12 +988,15 @@ function attachTable(
   const originalRows = bodyRows(table);
   // URL の `#ID` の指す行へ移るか
   const followRows = followHash && features.includes("rowlink");
-  numberCells(originalRows, headColumns);
+  numberCells({ rows: originalRows, headColumns });
   /** 行の元の列の位置のセル（並べ替えた後もセルの `data-col` で参照する） */
-  const cellAt = (
-    row: HTMLTableRowElement,
-    column: number,
-  ): HTMLTableCellElement | undefined =>
+  const cellAt = ({
+    row,
+    column,
+  }: {
+    row: HTMLTableRowElement;
+    column: number;
+  }): HTMLTableCellElement | undefined =>
     row.querySelector<HTMLTableCellElement>(
       `:scope > [data-col="${column}"]`,
     ) ??
@@ -939,7 +1004,7 @@ function attachTable(
     undefined;
   const originalHeads = headCells.map((cell) => cell.innerHTML);
   // 階層の表は、キーの列の絞り込み・開閉・行の選択を階層の操作に任せる
-  const { treeColumn, tree } = treeOf(wrapper, partStates);
+  const { treeColumn, tree } = treeOf({ wrapper, partStates });
   /** 件数に数える本文の行（階層の表の補った行を除く） */
   const countedRows = originalRows.filter(
     (row) => !row.classList.contains("is-virtual"),
@@ -949,14 +1014,20 @@ function attachTable(
   const shownCalcs = new Set<TotalCalc>(totalSpecs.map((total) => total.calc));
   const cleanups: Array<() => void> = [];
   /** 行の指定した列のセルの値（`data-value` があればその値） */
-  const cellText = (row: HTMLTableRowElement, column: number): string => {
-    const cell = cellAt(row, column);
+  const cellText = ({
+    row,
+    column,
+  }: {
+    row: HTMLTableRowElement;
+    column: number;
+  }): string => {
+    const cell = cellAt({ row, column });
     return cell ? cellValue(cell) : "";
   };
   // 結合する列のセルの、描いたときの結合（削除するときに戻す）
   const originalMerges = originalRows.flatMap((row) =>
     mergeColumns.flatMap((column) => {
-      const cell = cellAt(row, column);
+      const cell = cellAt({ row, column });
       return cell
         ? [
             {
@@ -977,20 +1048,20 @@ function attachTable(
     const shownRows = bodyRows(table).filter((row) => !row.hidden);
     const spans = mergeSpans({
       values: shownRows.map((row) =>
-        mergeColumns.map((column) => cellText(row, column)),
+        mergeColumns.map((column) => cellText({ row, column })),
       ),
       columns: mergeColumns,
     });
     for (const row of originalRows) {
       for (const column of mergeColumns) {
-        const cell = cellAt(row, column);
+        const cell = cellAt({ row, column });
         cell?.removeAttribute("rowspan");
         cell?.classList.remove("is-merged");
       }
     }
-    shownRows.forEach((row, position) => {
-      mergeColumns.forEach((column, index) => {
-        const cell = cellAt(row, column);
+    shownRows.forEach((...[row, position]) => {
+      mergeColumns.forEach((...[column, index]) => {
+        const cell = cellAt({ row, column });
         const span = spans[position]?.[index] ?? 1;
         if (!cell) {
           return;
@@ -1024,8 +1095,8 @@ function attachTable(
           ...new Set(
             originalRows.flatMap((row) =>
               arrayColumns.has(column)
-                ? arrayCellValues(cellAt(row, column))
-                : [cellText(row, column)],
+                ? arrayCellValues(cellAt({ row, column }))
+                : [cellText({ row, column })],
             ),
           ),
         ],
@@ -1033,7 +1104,7 @@ function attachTable(
       }),
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
-  fixMinWidths(table, headCells);
+  fixMinWidths({ table, headCells });
   const empty = emptyRow(headCells.length);
   if (drawers.size > 0) {
     tbody?.append(empty);
@@ -1041,7 +1112,7 @@ function attachTable(
 
   // ─── 表のメニューとテーブル設定のパネル ───
   // 今の列の順（元の列の位置の並び）。覚えず、再描画すると Markdown に記載した順に戻る
-  let order = labels.map((_, column) => column);
+  let order = labels.map((...[_, column]) => column);
   const groups = headCells.map((cell) => cell.dataset.group);
   const menuParts = renderTableMenu({
     id,
@@ -1053,7 +1124,7 @@ function attachTable(
     totals: totalSpecs.map((total) => total.calc),
     order,
     groups,
-    groupLabels: groupLabelsOf(headColumns, groups),
+    groupLabels: groupLabelsOf({ headColumns, groups }),
     pinned: barPinnedCount({
       wrapper,
       features,
@@ -1064,17 +1135,26 @@ function attachTable(
     raw: wrapper.dataset.source === "csv",
   });
   cleanups.push(insertTableMenu({ wrapper, scroller, parts: menuParts }));
-  const menuButton = ownElement<HTMLElement>(
+  const menuButton = ownElement<HTMLElement>({
     wrapper,
-    "button.mdmark-table-menu",
-  );
-  const menuPanel = ownElement<HTMLElement>(
+    selector: "button.mdmark-table-menu",
+  });
+  const menuPanel = ownElement<HTMLElement>({
     wrapper,
-    ".mdmark-table-menu-panel",
-  );
-  const menu = ownElement<HTMLElement>(wrapper, ".mdmark-table-settings");
-  const totalsMenu = ownElement<HTMLElement>(wrapper, ".mdmark-totals-menu");
-  const copyMenu = ownElement<HTMLElement>(wrapper, ".mdmark-copy-menu");
+    selector: ".mdmark-table-menu-panel",
+  });
+  const menu = ownElement<HTMLElement>({
+    wrapper,
+    selector: ".mdmark-table-settings",
+  });
+  const totalsMenu = ownElement<HTMLElement>({
+    wrapper,
+    selector: ".mdmark-totals-menu",
+  });
+  const copyMenu = ownElement<HTMLElement>({
+    wrapper,
+    selector: ".mdmark-copy-menu",
+  });
   const submenus = [totalsMenu, copyMenu].filter(
     (element): element is HTMLElement => element !== null,
   );
@@ -1110,7 +1190,7 @@ function attachTable(
   });
   /** 帯のスクリーンリーダー向けの要素に通知を入れる */
   const announce = (message: string): void => {
-    const status = ownElement(wrapper, ".mdmark-table-status");
+    const status = ownElement({ wrapper, selector: ".mdmark-table-status" });
     if (status) {
       status.textContent = message;
     }
@@ -1118,10 +1198,13 @@ function attachTable(
 
   // ─── 並べ替え ───
   /** 見出しの並べ替えの向きを `aria-sort` に適用する */
-  const setSortState = (
-    cell: HTMLTableCellElement,
-    direction: (typeof SORT_CYCLE)[number],
-  ): void => {
+  const setSortState = ({
+    cell,
+    direction,
+  }: {
+    cell: HTMLTableCellElement;
+    direction: (typeof SORT_CYCLE)[number];
+  }): void => {
     if (direction === "none") {
       cell.removeAttribute("aria-sort");
     } else {
@@ -1137,16 +1220,20 @@ function attachTable(
       const sign = direction === "ascending" ? 1 : -1;
       const order = sortOrders.get(column);
       const sortCell = (row: HTMLTableRowElement) => {
-        const text = cellText(row, column);
+        const text = cellText({ row, column });
         return {
           text,
           values: arrayColumns.has(column)
-            ? arrayCellValues(cellAt(row, column))
+            ? arrayCellValues(cellAt({ row, column }))
             : [text],
         };
       };
-      rows.sort((a, b) =>
-        compareSortCells(sortCell(a), sortCell(b), { direction: sign, order }),
+      rows.sort((...[a, b]) =>
+        compareSortCells({
+          a: sortCell(a),
+          b: sortCell(b),
+          options: { direction: sign, order },
+        }),
       );
     }
     // 行の詳細の行は、親の行に付けたまま動かす
@@ -1157,36 +1244,52 @@ function attachTable(
       tbody?.append(empty);
     }
     for (const other of headCells) {
-      setSortState(other, other === cell ? direction : "none");
+      setSortState({
+        cell: other,
+        direction: other === cell ? direction : "none",
+      });
     }
     applyMerges();
   };
 
   // ─── 絞り込み ───
   /** ドロワーの入力から、適用している絞り込みを読み込む */
-  const readFilterValue = (
-    column: number,
-    kind: FilterKind,
-    drawer: HTMLElement,
-  ): FilterValue => {
+  const readFilterValue = ({
+    column,
+    kind,
+    drawer,
+  }: {
+    column: number;
+    kind: FilterKind;
+    drawer: HTMLElement;
+  }): FilterValue => {
     if (kind === "select") {
-      const values = inputValues(
+      const values = inputValues({
         drawer,
-        ".mdmark-filter-options input:checked",
-      );
+        selector: ".mdmark-filter-options input:checked",
+      });
       return arrayColumns.has(column)
         ? { column, values, match: pressedMatch(drawer) ?? "any" }
         : { column, values };
     }
-    return { column, ...typedFilterValue(kind, drawer) };
+    return { column, ...typedFilterValue({ kind, drawer }) };
   };
   /** 絞り込みを適用しているか */
   const isActive = (value: FilterValue): boolean =>
     Boolean(value.values?.length || value.text || value.from || value.to);
   /** 全ての列の絞り込みを当て、絞り込み中の列のボタンを示し、1 行も無ければ一致なしの行を出す */
   /** 列の絞り込みのボタンに、絞り込み中かを示す */
-  const markFilterButton = (drawer: HTMLElement, active: boolean): void => {
-    const button = ownElement(wrapper, `[aria-controls="${drawer.id}"]`);
+  const markFilterButton = ({
+    drawer,
+    active,
+  }: {
+    drawer: HTMLElement;
+    active: boolean;
+  }): void => {
+    const button = ownElement({
+      wrapper,
+      selector: `[aria-controls="${drawer.id}"]`,
+    });
     button?.classList.toggle("is-active", active);
     const status = button?.querySelector(".mdmark-visually-hidden");
     if (status) {
@@ -1198,9 +1301,9 @@ function attachTable(
     const values: ActiveFilter[] = [];
     for (const [column, drawer] of drawers) {
       const kind = filterKinds.get(column) ?? "select";
-      const value = readFilterValue(column, kind, drawer);
+      const value = readFilterValue({ column, kind, drawer });
       const active = isActive(value);
-      markFilterButton(drawer, active);
+      markFilterButton({ drawer, active });
       if (active) {
         values.push({ value, kind });
       }
@@ -1208,36 +1311,49 @@ function attachTable(
     return values;
   };
   /** 行が全ての絞り込みに一致するか */
-  const matchesAll = (
-    row: HTMLTableRowElement,
-    values: ActiveFilter[],
-  ): boolean =>
+  const matchesAll = ({
+    row,
+    values,
+  }: {
+    row: HTMLTableRowElement;
+    values: ActiveFilter[];
+  }): boolean =>
     values.every(({ value, kind }) =>
       arrayColumns.has(value.column)
-        ? matchesArrayFilter(arrayCellValues(cellAt(row, value.column)), value)
-        : matchesFilter(cellText(row, value.column), kind, value),
+        ? matchesArrayFilter({
+            chips: arrayCellValues(cellAt({ row, column: value.column })),
+            value,
+          })
+        : matchesFilter({
+            cell: cellText({ row, column: value.column }),
+            kind,
+            value,
+          }),
     );
   /** 階層の表に絞り込みを当て、表示している行の数を返却する。キーの列の文字の絞り込みは、末尾の名前で照合して祖先の行を残す */
-  const filterTree = (
-    handle: TableTreeHandle,
-    values: ActiveFilter[],
-  ): number => {
+  const filterTree = ({
+    handle,
+    values,
+  }: {
+    handle: TableTreeHandle;
+    values: ActiveFilter[];
+  }): number => {
     const keyFilter = values.find(
       ({ value, kind }) => kind === "text" && value.column === treeColumn,
     );
     const others = values.filter((entry) => entry !== keyFilter);
     return handle.refresh({
       word: keyFilter?.value.text ?? "",
-      matches: (row) => matchesAll(row, others),
+      matches: (row) => matchesAll({ row, values: others }),
     });
   };
   /** 階層でない表の行に絞り込みを当て、表示している行の数を返却する */
   const filterRows = (values: ActiveFilter[]): number => {
     let shown = 0;
     for (const row of originalRows) {
-      const match = matchesAll(row, values);
+      const match = matchesAll({ row, values });
       row.hidden = !match;
-      hideDetails(row, match);
+      hideDetails({ row, shown: match });
       if (match) {
         shown += 1;
       }
@@ -1247,7 +1363,9 @@ function attachTable(
   /** 全ての列の絞り込みを当て、絞り込み中の列のボタンを示し、1 行も無ければ一致なしの行を出す */
   const applyFilters = (): void => {
     const values = collectFilters();
-    const shown = tree ? filterTree(tree, values) : filterRows(values);
+    const shown = tree
+      ? filterTree({ handle: tree, values })
+      : filterRows(values);
     empty.hidden = shown > 0;
     applyMerges();
     updateSummary();
@@ -1269,7 +1387,13 @@ function attachTable(
     notifyState();
   };
   /** 値の候補を、検索欄の文字を含むものだけにする */
-  const narrowOptions = (drawer: HTMLElement, query: string): void => {
+  const narrowOptions = ({
+    drawer,
+    query,
+  }: {
+    drawer: HTMLElement;
+    query: string;
+  }): void => {
     const needle = query.trim().toLowerCase();
     let shown = 0;
     for (const item of drawer.querySelectorAll<HTMLElement>(
@@ -1296,7 +1420,7 @@ function attachTable(
         input.value = "";
       }
     }
-    narrowOptions(drawer, "");
+    narrowOptions({ drawer, query: "" });
   };
   /** この表の全ての列の絞り込みを解除する */
   const clearFilters = (): void => {
@@ -1309,8 +1433,14 @@ function attachTable(
   // ─── ドロワーの開閉 ───
   let openState: { drawer: HTMLElement; button: HTMLElement } | undefined;
   /** ドロワーを押したボタンの下に配置し、画面の端からはみ出さないようにする */
-  const placeDrawer = (drawer: HTMLElement, button: HTMLElement): void => {
-    placeDrawerAt(drawer, button);
+  const placeDrawer = ({
+    drawer,
+    button,
+  }: {
+    drawer: HTMLElement;
+    button: HTMLElement;
+  }): void => {
+    placeDrawerAt({ drawer, button });
   };
   /** 開いている間だけ受け取る: ドロワーの外を押したら閉じる */
   const onPointerDown = (event: Event): void => {
@@ -1345,7 +1475,7 @@ function attachTable(
     if (rect.bottom < 0 || rect.top > window.innerHeight) {
       closeDrawer(false);
     } else {
-      placeDrawer(openState.drawer, openState.button);
+      placeDrawer({ drawer: openState.drawer, button: openState.button });
     }
   };
   /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
@@ -1369,11 +1499,17 @@ function attachTable(
     }
   }
   /** ドロワーを開いてボタンの下に配置し、最初の入力欄へフォーカスを移す。ほかのドロワーは閉じる */
-  const openDrawer = (drawer: HTMLElement, button: HTMLElement): void => {
+  const openDrawer = ({
+    drawer,
+    button,
+  }: {
+    drawer: HTMLElement;
+    button: HTMLElement;
+  }): void => {
     closeDrawer(false);
     drawer.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    placeDrawer(drawer, button);
+    placeDrawer({ drawer, button });
     const first = drawer.querySelector<HTMLElement>(
       ".mdmark-table-menu-item, .mdmark-table-settings-grip:not(:disabled), .mdmark-table-settings-eye:not(:disabled), input:not(:disabled), .mdmark-copy-format",
     );
@@ -1433,7 +1569,7 @@ function attachTable(
       return cell && !cell.hidden ? cell.offsetWidth : 0;
     });
     const positionOf = new Map(
-      order.map((column, position) => [column, position]),
+      order.map((...[column, position]) => [column, position]),
     );
     // 選んだ列を左から順に足し、表の見えている幅に収まる列だけを留める
     const fit = fitPinnedColumns({
@@ -1479,7 +1615,7 @@ function attachTable(
       }
     }
     const last = Math.max(-1, ...columns);
-    headCells.forEach((cell, column) => {
+    headCells.forEach((...[cell, column]) => {
       const pin = cell.querySelector<HTMLElement>(".mdmark-pin");
       if (!pin) {
         return;
@@ -1489,20 +1625,23 @@ function attachTable(
       // 押した列（`each` はその列、`through` は最も右の列）が収まらないときは、留まっていないことを示す
       const notFit =
         pressed && (each ? unpinned.has(column) : unpinned.size > 0);
-      updatePinButton(pin, { pressed, notFit });
+      updatePinButton({ pin, state: { pressed, notFit } });
     });
     markPinnedEdges();
   };
   /** 表が横にはみ出すときだけピン止めのボタンを出す */
   const updatePinVisibility = (): void => {
     const overflow = isOverflowing();
-    for (const pin of ownElements<HTMLElement>(wrapper, ".mdmark-pin")) {
+    for (const pin of ownElements<HTMLElement>({
+      wrapper,
+      selector: ".mdmark-pin",
+    })) {
       pin.hidden = !overflow;
     }
   };
   /** 行の詳細を持つ表に、表の見えている幅を変数で指定する（詳細の中身をその幅に収める） */
   const updateVisibleWidth = (): void => {
-    if (ownElement(wrapper, ".mdmark-row-detail")) {
+    if (ownElement({ wrapper, selector: ".mdmark-row-detail" })) {
       table.style.setProperty(
         "--mdmark-table-visible-width",
         `${table.clientWidth}px`,
@@ -1514,7 +1653,7 @@ function attachTable(
   // 数として読み込めないセルを持つ列と計算は、絞り込んでも集計のセルを空にする
   const unreadableTotals = findUnreadableTotals({
     rows: originalRows.map((row) =>
-      labels.map((_, column) => cellText(row, column)),
+      labels.map((...[_, column]) => cellText({ row, column })),
     ),
     totals: totalSpecs,
   });
@@ -1531,9 +1670,12 @@ function attachTable(
   /** 表のメニューのボタンの件数・隠した列の数を書き換える */
   const refreshMenuButton = (): void => {
     if (menuButton) {
-      updateTableMenuButton(menuButton, {
-        count: countOf(),
-        hidden: hiddenColumns.size,
+      updateTableMenuButton({
+        button: menuButton,
+        options: {
+          count: countOf(),
+          hidden: hiddenColumns.size,
+        },
       });
     }
   };
@@ -1546,11 +1688,11 @@ function attachTable(
       return;
     }
     const text = `${count.shown} / ${count.total} 件を表示`;
-    const element = ownElement(wrapper, ".mdmark-table-count");
+    const element = ownElement({ wrapper, selector: ".mdmark-table-count" });
     if (element) {
       element.textContent = text;
     }
-    const live = ownElement(wrapper, ".mdmark-table-count-live");
+    const live = ownElement({ wrapper, selector: ".mdmark-table-count-live" });
     if (live && lastCount !== "" && lastCount !== text) {
       live.textContent = `${count.total} 件中 ${count.shown} 件を表示`;
     }
@@ -1573,10 +1715,12 @@ function attachTable(
             (item) => item.column === total.column && item.calc === total.calc,
           )
             ? ""
-            : computeTotal(
-                shownRows.map((row) => cellText(row, total.column)),
-                total.calc,
-              ),
+            : computeTotal({
+                cells: shownRows.map((row) =>
+                  cellText({ row, column: total.column }),
+                ),
+                calc: total.calc,
+              }),
         })),
         shown: [...shownCalcs],
         hiddenColumns: [...hiddenColumns],
@@ -1586,10 +1730,10 @@ function attachTable(
     );
     // 列の配置は、本文のセルから写す
     for (const footRow of table.tFoot?.rows ?? []) {
-      [...footRow.cells].forEach((cell, index) => {
+      [...footRow.cells].forEach((...[cell, index]) => {
         cell.dataset.col = String(index);
         const source = originalRows[0]
-          ? cellAt(originalRows[0], index)
+          ? cellAt({ row: originalRows[0], column: index })
           : undefined;
         for (const name of source?.classList ?? []) {
           if (name.startsWith("mdmark-align-")) {
@@ -1597,7 +1741,7 @@ function attachTable(
           }
         }
       });
-      reorderRowCells(footRow, order);
+      reorderRowCells({ row: footRow, order });
     }
     if (pinned.length > 0) {
       pinColumns(pinned);
@@ -1611,7 +1755,13 @@ function attachTable(
   cleanups.push(() => table.tFoot?.remove());
 
   /** 集計のメニューのチェックボックスに合わせて、計算の行を出す・隠す */
-  const toggleTotal = (calc: TotalCalc, shown: boolean): void => {
+  const toggleTotal = ({
+    calc,
+    shown,
+  }: {
+    calc: TotalCalc;
+    shown: boolean;
+  }): void => {
     if (shown) {
       shownCalcs.add(calc);
     } else {
@@ -1622,12 +1772,12 @@ function attachTable(
     }
     const hiding = totalSpecs
       .map((total) => total.calc)
-      .filter((value, index, all) => all.indexOf(value) === index)
+      .filter((...[value, index, all]) => all.indexOf(value) === index)
       .filter((value) => !shownCalcs.has(value)).length;
-    const toggle = ownElement(
+    const toggle = ownElement({
       wrapper,
-      '.mdmark-table-menu-item[data-action="totals"]',
-    );
+      selector: '.mdmark-table-menu-item[data-action="totals"]',
+    });
     toggle?.classList.toggle("is-active", hiding > 0);
     const spoken = toggle?.querySelector(".mdmark-visually-hidden");
     if (spoken) {
@@ -1642,16 +1792,19 @@ function attachTable(
   // ─── 列の表示の切り替え ───
   /** 隠している列を見出し・セル・集計のセルに当て、メニューとボタンの状態を合わせる */
   const applyColumns = (): void => {
-    hideColumnCells(table, {
-      hiddenColumns,
-      narrowHidden,
-      columnCount: headCells.length,
+    hideColumnCells({
+      table,
+      options: {
+        hiddenColumns,
+        narrowHidden,
+        columnCount: headCells.length,
+      },
     });
     applyMerges();
     for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings-eye",
     ) ?? []) {
-      updateEyeButton(eye, hiddenColumns, narrowHidden);
+      updateEyeButton({ eye, hiddenColumns, narrowHidden });
     }
     refreshMenuButton();
     placeMenuSpace();
@@ -1666,22 +1819,25 @@ function attachTable(
     for (const column of next) {
       narrowHidden.add(column);
     }
-    markNarrowHiddenCells(table, narrowHidden);
-    hideColumnCells(table, {
-      hiddenColumns,
-      narrowHidden,
-      columnCount: headCells.length,
+    markNarrowHiddenCells({ table, narrowHidden });
+    hideColumnCells({
+      table,
+      options: {
+        hiddenColumns,
+        narrowHidden,
+        columnCount: headCells.length,
+      },
     });
     applyMerges();
     for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings-eye",
     ) ?? []) {
-      updateEyeButton(eye, hiddenColumns, narrowHidden);
+      updateEyeButton({ eye, hiddenColumns, narrowHidden });
     }
-    updateNarrowHiddenNote(
+    updateNarrowHiddenNote({
       menu,
-      narrowHidden.size > 0 && features.includes("columns"),
-    );
+      shown: narrowHidden.size > 0 && features.includes("columns"),
+    });
     placeMenuSpace();
   };
   if (features.includes("columns")) {
@@ -1708,15 +1864,15 @@ function attachTable(
   const setCopyState = (state: CopyState): void => {
     if (menuButton) {
       menuButton.dataset.state = state;
-      menuButton.innerHTML = renderTableMenuButtonContent(
-        state,
-        hiddenColumns.size,
-      );
+      menuButton.innerHTML = renderTableMenuButtonContent({
+        copyState: state,
+        hidden: hiddenColumns.size,
+      });
     }
   };
   /** 手でコピーさせるパネルを取り除く。`returnFocus` が真なら表のメニューのボタンへフォーカスを戻す */
   const closeCopyPanel = (returnFocus: boolean): void => {
-    ownElement(wrapper, ".mdmark-copy-panel")?.remove();
+    ownElement({ wrapper, selector: ".mdmark-copy-panel" })?.remove();
     if (returnFocus) {
       menuButton?.focus();
     }
@@ -1732,13 +1888,21 @@ function attachTable(
         ? !row.hidden
         : !row.classList.contains("is-virtual") &&
           (!row.hidden || row.hasAttribute(TREE_FOLDED_ATTRIBUTE));
-    const copiedText = (row: HTMLTableRowElement, column: number): string =>
-      column === treeColumn ? (row.dataset.path ?? "") : cellText(row, column);
+    const copiedText = ({
+      row,
+      column,
+    }: {
+      row: HTMLTableRowElement;
+      column: number;
+    }): string =>
+      column === treeColumn
+        ? (row.dataset.path ?? "")
+        : cellText({ row, column });
     const rows = [
       columns.map((column) => labels[column] ?? ""),
       ...bodyRows(table)
         .filter(copied)
-        .map((row) => columns.map((column) => copiedText(row, column))),
+        .map((row) => columns.map((column) => copiedText({ row, column }))),
     ];
     const text =
       format === "markdown" ? tableToMarkdown(rows) : tableToTsv(rows);
@@ -1755,10 +1919,10 @@ function attachTable(
       "beforebegin",
       renderCopyPanel({ id: `${id}-panel`, format, text }),
     );
-    const textarea = ownElement<HTMLTextAreaElement>(
+    const textarea = ownElement<HTMLTextAreaElement>({
       wrapper,
-      ".mdmark-copy-panel-text",
-    );
+      selector: ".mdmark-copy-panel-text",
+    });
     textarea?.focus();
     textarea?.select();
     announce(
@@ -1851,7 +2015,7 @@ function attachTable(
       return;
     }
     if (drawer.hidden) {
-      openDrawer(drawer, filter);
+      openDrawer({ drawer, button: filter });
     } else {
       closeDrawer(false);
     }
@@ -1879,7 +2043,7 @@ function attachTable(
   }> = [
     {
       selector: ".mdmark-sort",
-      run: (_, cell) => {
+      run: (...[_, cell]) => {
         if (cell) {
           sortBy(cell);
           notifyState();
@@ -1896,7 +2060,7 @@ function attachTable(
     },
     {
       selector: ".mdmark-pin",
-      run: (_, cell) => {
+      run: (...[_, cell]) => {
         if (cell) {
           pinColumns(
             togglePinnedColumn({
@@ -1931,7 +2095,7 @@ function attachTable(
     },
     {
       selector: "button.mdmark-table-menu",
-      run: (button) => menuAction(menuPanel, button),
+      run: (button) => menuAction({ menuElement: menuPanel, button }),
     },
     {
       selector: ".mdmark-table-menu-item",
@@ -1994,19 +2158,25 @@ function attachTable(
     const action = item.dataset.action;
     if (action === "settings" && menu && menuButton) {
       closeDrawer(false);
-      openDrawer(menu, menuButton);
+      openDrawer({ drawer: menu, button: menuButton });
       // ボタンの aria-expanded は、ボタンが指す表のメニューの開閉だけを表す
       menuButton.setAttribute("aria-expanded", "false");
     } else if (action === "totals" && totalsMenu) {
-      toggleSubmenu(totalsMenu, item);
+      toggleSubmenu({ submenu: totalsMenu, item });
     } else if (action === "copy" && copyMenu) {
-      toggleSubmenu(copyMenu, item);
+      toggleSubmenu({ submenu: copyMenu, item });
     } else if (action === "raw") {
       closeDrawer(false);
     }
   };
   /** 表のメニューの中の集計・コピーの形式のメニューを開閉する（同時に開くのは 1 つ） */
-  const toggleSubmenu = (submenu: HTMLElement, item: HTMLElement): void => {
+  const toggleSubmenu = ({
+    submenu,
+    item,
+  }: {
+    submenu: HTMLElement;
+    item: HTMLElement;
+  }): void => {
     const opening = submenu.hidden;
     closeSubmenus();
     if (!opening) {
@@ -2019,7 +2189,7 @@ function attachTable(
       .querySelector<HTMLElement>("input:not(:disabled), .mdmark-copy-format")
       ?.focus({ preventScroll: true });
     if (openState && menuButton) {
-      placeDrawer(openState.drawer, menuButton);
+      placeDrawer({ drawer: openState.drawer, button: menuButton });
     }
   };
   /** 表のメニューの中のメニューを全て閉じる */
@@ -2027,27 +2197,36 @@ function attachTable(
     for (const submenu of submenus) {
       submenu.hidden = true;
     }
-    for (const item of ownElements<HTMLElement>(
+    for (const item of ownElements<HTMLElement>({
       wrapper,
-      ".mdmark-table-menu-item[aria-expanded]",
-    )) {
+      selector: ".mdmark-table-menu-item[aria-expanded]",
+    })) {
       item.setAttribute("aria-expanded", "false");
     }
   }
   /** 帯のメニューがあれば開く・閉じ、メニューがあるかを返却する */
-  const menuAction = (
-    menuElement: HTMLElement | null,
-    button: HTMLElement,
-  ): boolean => {
+  const menuAction = ({
+    menuElement,
+    button,
+  }: {
+    menuElement: HTMLElement | null;
+    button: HTMLElement;
+  }): boolean => {
     if (menuElement) {
-      toggleMenu(menuElement, button);
+      toggleMenu({ menuElement, button });
     }
     return menuElement !== null;
   };
   /** 帯のメニューを開く・閉じる */
-  const toggleMenu = (menuElement: HTMLElement, button: HTMLElement): void => {
+  const toggleMenu = ({
+    menuElement,
+    button,
+  }: {
+    menuElement: HTMLElement;
+    button: HTMLElement;
+  }): void => {
     if (menuElement.hidden) {
-      openDrawer(menuElement, button);
+      openDrawer({ drawer: menuElement, button });
     } else {
       closeDrawer(false);
     }
@@ -2067,7 +2246,7 @@ function attachTable(
   const notifyHidden = (): void => {
     notifyColumns?.(
       [...hiddenColumns]
-        .sort((a, b) => a - b)
+        .sort((...[a, b]) => a - b)
         .map((column) => labels[column] ?? ""),
     );
   };
@@ -2078,7 +2257,7 @@ function attachTable(
       return;
     }
     if (input.closest(".mdmark-totals-options")) {
-      toggleTotal(input.value as TotalCalc, input.checked);
+      toggleTotal({ calc: input.value as TotalCalc, shown: input.checked });
     }
   };
   const onInput = (event: Event): void => {
@@ -2088,7 +2267,7 @@ function attachTable(
       return;
     }
     if (input.classList.contains("mdmark-filter-search")) {
-      narrowOptions(drawer, input.value);
+      narrowOptions({ drawer, query: input.value });
     } else {
       applyFilters();
       notifyState();
@@ -2132,19 +2311,22 @@ function attachTable(
   // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
   let refreshResizeValues: (() => void) | undefined;
   // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
-  const autoWidths = attachAutoColumnWidths(table, {
-    wrapper,
-    scroller,
-    headCells,
-    longColumnMin,
-    onApply: () => {
-      placeMenuButton();
-      updatePinVisibility();
-      if (pinned.length > 0) {
-        pinColumns(pinned);
-      }
+  const autoWidths = attachAutoColumnWidths({
+    table,
+    options: {
+      wrapper,
+      scroller,
+      headCells,
+      longColumnMin,
+      onApply: () => {
+        placeMenuButton();
+        updatePinVisibility();
+        if (pinned.length > 0) {
+          pinColumns(pinned);
+        }
+      },
+      onDecided: () => refreshResizeValues?.(),
     },
-    onDecided: () => refreshResizeValues?.(),
   });
   cleanups.push(autoWidths.detach);
   cleanups.push(
@@ -2167,29 +2349,34 @@ function attachTable(
   }
   updateVisibleWidth();
   if (features.includes("resize")) {
-    const columnResize = attachColumnResize(table, {
-      headCells,
-      maxWidth: (column) =>
-        columnWidthLimit({
-          visibleWidth: scroller.clientWidth,
-          overflowing: isOverflowing(),
-          widths: headCells.map((cell) => (cell.hidden ? 0 : cell.offsetWidth)),
-          pinned: stuckColumns,
-          column,
-        }),
-      onWidthWritten: () => autoWidths.refresh(),
-      // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
-      onResize: () => {
-        autoWidths.refresh();
-        if (pinned.length > 0) {
-          pinColumns(pinned);
-        }
-        // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
-        if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
-          resizePending = true;
-        } else {
-          notifyState();
-        }
+    const columnResize = attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: (column) =>
+          columnWidthLimit({
+            visibleWidth: scroller.clientWidth,
+            overflowing: isOverflowing(),
+            widths: headCells.map((cell) =>
+              cell.hidden ? 0 : cell.offsetWidth,
+            ),
+            pinned: stuckColumns,
+            column,
+          }),
+        onWidthWritten: () => autoWidths.refresh(),
+        // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
+        onResize: () => {
+          autoWidths.refresh();
+          if (pinned.length > 0) {
+            pinColumns(pinned);
+          }
+          // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
+          if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
+            resizePending = true;
+          } else {
+            notifyState();
+          }
+        },
       },
     });
     cleanups.push(columnResize.detach);
@@ -2221,7 +2408,7 @@ function attachTable(
     wrapper.removeEventListener("click", onClick);
     wrapper.removeEventListener("input", onInput);
     wrapper.removeEventListener("change", onChange);
-    headCells.forEach((cell, index) => {
+    headCells.forEach((...[cell, index]) => {
       cell.innerHTML = originalHeads[index] ?? "";
       cell.removeAttribute("aria-sort");
       cell.style.removeProperty("--mdmark-column-min-width");
@@ -2255,10 +2442,13 @@ function attachTable(
 }
 
 /** 表の列の表示の切り替えを、文書の順の位置を添えて通知する関数。通知が例外を投げたらコンソールに出す（通知を指定しなければ `undefined`） */
-function columnsNotifier(
-  onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined,
-  tableIndex: number,
-): ((hidden: string[]) => void) | undefined {
+function columnsNotifier({
+  onColumnsChange,
+  tableIndex,
+}: {
+  onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined;
+  tableIndex: number;
+}): ((hidden: string[]) => void) | undefined {
   if (!onColumnsChange) {
     return undefined;
   }
@@ -2276,9 +2466,12 @@ function columnsNotifier(
 }
 
 /** 各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
-export function attachTables(
-  root: HTMLElement,
-  options: {
+export function attachTables({
+  root,
+  options = {},
+}: {
+  root: HTMLElement;
+  options?: {
     /** 列の表示を切り替えたときに通知する */
     onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
     /** ピン止めの動き（既定 `each`） */
@@ -2297,8 +2490,8 @@ export function attachTables(
     onStateChange?: (() => void) | undefined;
     /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
     sortFilterStates?: TableSortFilterStates | undefined;
-  } = {},
-): () => void {
+  };
+}): () => void {
   const {
     onColumnsChange,
     pinMode = "each",
@@ -2309,7 +2502,10 @@ export function attachTables(
   const detachers: Array<() => void> = [];
   // 列の表示を付けた表の、削除したブロックの中を除いた文書の順の位置
   let columnsIndex = 0;
-  for (const wrapper of ownedElements<HTMLElement>(root, ".mdmark-table")) {
+  for (const wrapper of ownedElements<HTMLElement>({
+    root,
+    selector: ".mdmark-table",
+  })) {
     const table = wrapper.querySelector("table");
     if (!table) {
       continue;
@@ -2324,20 +2520,27 @@ export function attachTables(
     // 列のキーは見出しのボタンを配置した後に読み込むため、記録は付けた後に作る
     let record: ReturnType<typeof sortFilterRecord>;
     detachers.push(
-      attachTable(wrapper, table, {
-        notifyColumns: counted
-          ? columnsNotifier(onColumnsChange, tableIndex)
-          : undefined,
-        pinMode,
-        pinDefault: options.pinDefault === true,
-        longColumnMin,
-        partStates,
-        followHash: followHash !== false,
-        onStateChange: () => {
-          options.onStateChange?.();
-          record?.write();
+      attachTable({
+        wrapper,
+        table,
+        options: {
+          notifyColumns: counted
+            ? columnsNotifier({ onColumnsChange, tableIndex })
+            : undefined,
+          pinMode,
+          pinDefault: options.pinDefault === true,
+          longColumnMin,
+          partStates,
+          followHash: followHash !== false,
+          onStateChange: () => {
+            options.onStateChange?.();
+            record?.write();
+          },
+          narrowTarget: narrowTargetOf({
+            narrowTarget: options.narrowTarget,
+            root,
+          }),
         },
-        narrowTarget: narrowTargetOf(options.narrowTarget, root),
       }),
     );
     record = restoredSortFilterRecord({
@@ -2414,10 +2617,13 @@ const sortFilterRecord = (options: {
     restore: () => {
       const recorded = states.get(key);
       if (recorded?.marker === marker) {
-        restoreTableState(wrapper, {
-          ...captureTableState(wrapper),
-          sort: recorded.sort,
-          filters: recorded.filters,
+        restoreTableState({
+          wrapper,
+          state: {
+            ...captureTableState(wrapper),
+            sort: recorded.sort,
+            filters: recorded.filters,
+          },
         });
       }
     },
@@ -2454,7 +2660,13 @@ const keysByOriginal = (wrapper: HTMLElement): string[] => {
 };
 
 /** ドロワーの入力欄の値 */
-const inputValues = (drawer: HTMLElement, selector: string): string[] =>
+const inputValues = ({
+  drawer,
+  selector,
+}: {
+  drawer: HTMLElement;
+  selector: string;
+}): string[] =>
   [...drawer.querySelectorAll<HTMLInputElement>(selector)].map(
     (input) => input.value,
   );
@@ -2468,10 +2680,13 @@ const pressedMatch = (drawer: HTMLElement): "any" | "all" | undefined => {
 };
 
 /** 文字か日付の絞り込みのドロワーの入力欄の値（空の入力も含める） */
-const typedFilterValue = (
-  kind: FilterKind,
-  drawer: HTMLElement,
-): Omit<FilterValue, "column"> => {
+const typedFilterValue = ({
+  kind,
+  drawer,
+}: {
+  kind: FilterKind;
+  drawer: HTMLElement;
+}): Omit<FilterValue, "column"> => {
   const inputs = [...drawer.querySelectorAll<HTMLInputElement>("input")];
   return kind === "text"
     ? { text: inputs[0]?.value.trim() ?? "" }
@@ -2482,7 +2697,10 @@ const typedFilterValue = (
 const selectDrawerValue = (
   drawer: HTMLElement,
 ): Omit<FilterValue, "column"> | undefined => {
-  const values = inputValues(drawer, "input[type=checkbox]:checked");
+  const values = inputValues({
+    drawer,
+    selector: "input[type=checkbox]:checked",
+  });
   if (values.length === 0) {
     return undefined;
   }
@@ -2499,10 +2717,13 @@ const drawerValue = (
     return selectDrawerValue(drawer);
   }
   if (kind === "text") {
-    const [text = ""] = inputValues(drawer, "input[type=text]");
+    const [text = ""] = inputValues({ drawer, selector: "input[type=text]" });
     return text === "" ? undefined : { text };
   }
-  const [from = "", to = ""] = inputValues(drawer, "input[type=date]");
+  const [from = "", to = ""] = inputValues({
+    drawer,
+    selector: "input[type=date]",
+  });
   return from || to ? { from, to } : undefined;
 };
 
@@ -2543,24 +2764,30 @@ export function captureTableState(wrapper: HTMLElement): TableState {
 }
 
 /** キーを押す */
-const pressKey = (target: Element, key: string): void => {
+const pressKey = ({ target, key }: { target: Element; key: string }): void => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
 };
 
 /** 列のキーの見出しのセル（今の並び） */
-const headOfKey = (
-  wrapper: HTMLElement,
-  key: string,
-): HTMLTableCellElement | undefined =>
+const headOfKey = ({
+  wrapper,
+  key,
+}: {
+  wrapper: HTMLElement;
+  key: string;
+}): HTMLTableCellElement | undefined =>
   keyedHeads(wrapper).find((head) => keyOf(head) === key);
 
 /** 記載した順の列の位置のテーブル設定の項目の中の要素 */
-const settingsControl = <T extends HTMLElement>(
-  wrapper: HTMLElement,
-  target: { original: string[]; key: string; selector: string },
-): T | null => {
+const settingsControl = <T extends HTMLElement>({
+  wrapper,
+  target,
+}: {
+  wrapper: HTMLElement;
+  target: { original: string[]; key: string; selector: string };
+}): T | null => {
   const column = target.original.indexOf(target.key);
   return column < 0
     ? null
@@ -2570,35 +2797,50 @@ const settingsControl = <T extends HTMLElement>(
 };
 
 /** 列の今の位置 */
-const positionOf = (wrapper: HTMLElement, key: string): number =>
-  keyedHeads(wrapper).findIndex((head) => keyOf(head) === key);
+const positionOf = ({
+  wrapper,
+  key,
+}: {
+  wrapper: HTMLElement;
+  key: string;
+}): number => keyedHeads(wrapper).findIndex((head) => keyOf(head) === key);
 
 /** 記録した列の順に、列の並べ替えのつまみの ↑ キーで並べ直す */
-const restoreOrder = (
-  wrapper: HTMLElement,
-  state: TableState,
-  original: string[],
-): void => {
+const restoreOrder = ({
+  wrapper,
+  state,
+  original,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+  original: string[];
+}): void => {
   const wanted = state.order.filter((key) => original.includes(key));
   for (const [position, key] of wanted.entries()) {
-    const grip = settingsControl(wrapper, {
-      original,
-      key,
-      selector: ".mdmark-table-settings-grip",
+    const grip = settingsControl({
+      wrapper,
+      target: {
+        original,
+        key,
+        selector: ".mdmark-table-settings-grip",
+      },
     });
     let tries = original.length;
-    while (grip && tries > 0 && positionOf(wrapper, key) > position) {
-      pressKey(grip, "ArrowUp");
+    while (grip && tries > 0 && positionOf({ wrapper, key }) > position) {
+      pressKey({ target: grip, key: "ArrowUp" });
       tries -= 1;
     }
   }
 };
 
 /** 入力欄に値を入れて `input` を送る */
-const fillInput = (
-  input: HTMLInputElement | undefined,
-  text: string | undefined,
-): void => {
+const fillInput = ({
+  input,
+  text,
+}: {
+  input: HTMLInputElement | undefined;
+  text: string | undefined;
+}): void => {
   if (input && text !== undefined) {
     input.value = text;
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2606,10 +2848,13 @@ const fillInput = (
 };
 
 /** 記録した絞り込みをドロワーの入力欄に入れて適用する */
-const restoreFilter = (
-  drawer: HTMLElement,
-  value: Omit<FilterValue, "column">,
-): void => {
+const restoreFilter = ({
+  drawer,
+  value,
+}: {
+  drawer: HTMLElement;
+  value: Omit<FilterValue, "column">;
+}): void => {
   for (const input of drawer.querySelectorAll<HTMLInputElement>(
     "input[type=checkbox]",
   )) {
@@ -2617,14 +2862,15 @@ const restoreFilter = (
       input.click();
     }
   }
-  fillInput(
-    drawer.querySelector<HTMLInputElement>("input[type=text]") ?? undefined,
-    value.text,
-  );
+  fillInput({
+    input:
+      drawer.querySelector<HTMLInputElement>("input[type=text]") ?? undefined,
+    text: value.text,
+  });
   const [from, to] =
     drawer.querySelectorAll<HTMLInputElement>("input[type=date]");
-  fillInput(from, value.from);
-  fillInput(to, value.to);
+  fillInput({ input: from, text: value.from });
+  fillInput({ input: to, text: value.to });
   if (value.match !== undefined) {
     drawer
       .querySelector<HTMLButtonElement>(
@@ -2635,7 +2881,13 @@ const restoreFilter = (
 };
 
 /** つまみを `delta` px だけドラッグする（利用者のドラッグと同じ受け取りで幅を変える） */
-const dragHandle = (handle: HTMLElement, delta: number): void => {
+const dragHandle = ({
+  handle,
+  delta,
+}: {
+  handle: HTMLElement;
+  delta: number;
+}): void => {
   const rect = handle.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -2658,13 +2910,16 @@ const dragHandle = (handle: HTMLElement, delta: number): void => {
 };
 
 /** 記録した列の幅に、列の幅のつまみのドラッグで合わせる（合わなければ ←・→ キーで近づける） */
-const restoreWidth = (
-  head: HTMLTableCellElement | undefined,
-  width: number,
-): void => {
+const restoreWidth = ({
+  head,
+  width,
+}: {
+  head: HTMLTableCellElement | undefined;
+  width: number;
+}): void => {
   const handle = head?.querySelector<HTMLElement>(".mdmark-col-resize");
   if (head && handle) {
-    dragHandle(handle, width - head.offsetWidth);
+    dragHandle({ handle, delta: width - head.offsetWidth });
   }
   let tries = 200;
   while (
@@ -2673,14 +2928,23 @@ const restoreWidth = (
     tries > 0 &&
     Math.abs(width - head.offsetWidth) >= 8
   ) {
-    pressKey(handle, width > head.offsetWidth ? "ArrowRight" : "ArrowLeft");
+    pressKey({
+      target: handle,
+      key: width > head.offsetWidth ? "ArrowRight" : "ArrowLeft",
+    });
     tries -= 1;
   }
 };
 
 /** 記録した向きになるまで並べ替えのボタンを押す */
-const restoreSort = (wrapper: HTMLElement, sort: TableState["sort"]): void => {
-  const head = sort ? headOfKey(wrapper, sort.key) : undefined;
+const restoreSort = ({
+  wrapper,
+  sort,
+}: {
+  wrapper: HTMLElement;
+  sort: TableState["sort"];
+}): void => {
+  const head = sort ? headOfKey({ wrapper, key: sort.key }) : undefined;
   const button = head?.querySelector<HTMLButtonElement>(".mdmark-sort");
   let tries = 3;
   while (
@@ -2695,16 +2959,23 @@ const restoreSort = (wrapper: HTMLElement, sort: TableState["sort"]): void => {
 };
 
 /** 記録した隠す列を、テーブル設定の目のアイコンで隠す */
-const restoreHidden = (
-  wrapper: HTMLElement,
-  state: TableState,
-  original: string[],
-): void => {
+const restoreHidden = ({
+  wrapper,
+  state,
+  original,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+  original: string[];
+}): void => {
   for (const key of state.hidden) {
-    const eye = settingsControl<HTMLButtonElement>(wrapper, {
-      original,
-      key,
-      selector: ".mdmark-table-settings-eye",
+    const eye = settingsControl<HTMLButtonElement>({
+      wrapper,
+      target: {
+        original,
+        key,
+        selector: ".mdmark-table-settings-eye",
+      },
     });
     if (eye?.getAttribute("aria-pressed") === "false") {
       eye.click();
@@ -2713,9 +2984,15 @@ const restoreHidden = (
 };
 
 /** 記録したピン止めを、列のピン止めのボタンで留める */
-const restorePins = (wrapper: HTMLElement, state: TableState): void => {
+const restorePins = ({
+  wrapper,
+  state,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+}): void => {
   for (const key of state.pinned) {
-    const pin = headOfKey(wrapper, key)?.querySelector<HTMLButtonElement>(
+    const pin = headOfKey({ wrapper, key })?.querySelector<HTMLButtonElement>(
       ".mdmark-pin",
     );
     if (pin?.getAttribute("aria-pressed") === "false") {
@@ -2725,11 +3002,15 @@ const restorePins = (wrapper: HTMLElement, state: TableState): void => {
 };
 
 /** 記録した絞り込みを、列ごとのドロワーに入れて適用する */
-const restoreFilters = (
-  wrapper: HTMLElement,
-  state: TableState,
-  original: string[],
-): void => {
+const restoreFilters = ({
+  wrapper,
+  state,
+  original,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+  original: string[];
+}): void => {
   for (const { key, value } of state.filters) {
     const column = original.indexOf(key);
     const drawer =
@@ -2739,33 +3020,42 @@ const restoreFilters = (
             `.mdmark-filter-drawer[data-column="${column}"]`,
           );
     if (drawer) {
-      restoreFilter(drawer, value);
+      restoreFilter({ drawer, value });
     }
   }
 };
 
 /** `attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
-export function restoreTableState(
-  wrapper: HTMLElement,
-  state: TableState,
-): void {
+export function restoreTableState({
+  wrapper,
+  state,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+}): void {
   restoringTables.add(wrapper);
   try {
-    applyTableState(wrapper, state);
+    applyTableState({ wrapper, state });
   } finally {
     restoringTables.delete(wrapper);
   }
 }
 
 /** 記録した状態を、利用者の操作と同じ処理で適用する */
-function applyTableState(wrapper: HTMLElement, state: TableState): void {
+function applyTableState({
+  wrapper,
+  state,
+}: {
+  wrapper: HTMLElement;
+  state: TableState;
+}): void {
   const original = keysByOriginal(wrapper);
-  restoreOrder(wrapper, state, original);
-  restoreHidden(wrapper, state, original);
+  restoreOrder({ wrapper, state, original });
+  restoreHidden({ wrapper, state, original });
   for (const { key, width } of state.widths) {
-    restoreWidth(headOfKey(wrapper, key), width);
+    restoreWidth({ head: headOfKey({ wrapper, key }), width });
   }
-  restorePins(wrapper, state);
-  restoreFilters(wrapper, state, original);
-  restoreSort(wrapper, state.sort);
+  restorePins({ wrapper, state });
+  restoreFilters({ wrapper, state, original });
+  restoreSort({ wrapper, sort: state.sort });
 }

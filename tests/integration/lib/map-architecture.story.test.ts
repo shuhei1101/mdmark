@@ -22,7 +22,13 @@ function openStory(id: string, viewport = WIDE): Promise<Page> {
 }
 
 /** 要素の矩形（ページの座標） */
-function rectOf(page: Page, selector: string): Promise<Box> {
+function rectOf({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box> {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -69,7 +75,7 @@ async function expectNoOverlap(page: Page): Promise<void> {
     );
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
 }
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
@@ -102,10 +108,10 @@ test("test_default", async () => {
         .count(),
       id,
     ).resolves.toBe(1);
-  const hub = await rectOf(page, '[data-node="hub"]');
+  const hub = await rectOf({ page, selector: '[data-node="hub"]' });
   expect(Math.round(hub.right - hub.left)).toBe(16);
-  const api = await rectOf(page, '[data-node="api"]');
-  const worker = await rectOf(page, '[data-node="worker"]');
+  const api = await rectOf({ page, selector: '[data-node="api"]' });
+  const worker = await rectOf({ page, selector: '[data-node="worker"]' });
   expect(worker.top).toBeGreaterThan(api.bottom);
 });
 
@@ -129,11 +135,11 @@ test("test_group_collapsed", async () => {
   // 準備・実行
   const page = await openStory("group-collapsed");
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="app"]',
-    "service 2 件",
-  );
+    selector: '.map-closed-group[data-group="app"]',
+    text: "service 2 件",
+  });
 });
 
 // 「API サーバー」を選ぶと、つながる 3 本の線と相手のほかが薄い（ServiceSelected）

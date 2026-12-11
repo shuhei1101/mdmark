@@ -107,7 +107,15 @@ function leadingMark(
 }
 
 /** `from` の開きのマーカーに対応する閉じのマーカーの範囲の位置。無ければ -1 */
-function closingIndex(ranges: Range[], from: number, name: string): number {
+function closingIndex({
+  ranges,
+  from,
+  name,
+}: {
+  ranges: Range[];
+  from: number;
+  name: string;
+}): number {
   let depth = 0;
   for (let index = from; index < ranges.length; index++) {
     const mark = leadingMark(ranges[index]);
@@ -147,10 +155,13 @@ function definitionOf(ranges: Range[]): unknown {
 const OVERRIDABLE_MARKS = overridableMarks();
 
 /** マーカーの名前と機能から、ブロックの種類とオフかを決める。図の部品のマーカーは同じ名前の拡張を優先する */
-function classify(
-  name: string,
-  features: Record<string, boolean>,
-): { kind: PureBlockKind; off: boolean } {
+function classify({
+  name,
+  features,
+}: {
+  name: string;
+  features: Record<string, boolean>;
+}): { kind: PureBlockKind; off: boolean } {
   if (OVERRIDABLE_MARKS.has(name) && extensionFor(name)) {
     return { kind: "extension", off: false };
   }
@@ -180,7 +191,9 @@ function markBlock(options: {
   const { ranges, index, lines, features } = options;
   const first = ranges[index] as Range;
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
-  let last = head.closing ? index : closingIndex(ranges, index, head.name);
+  let last = head.closing
+    ? index
+    : closingIndex({ ranges, from: index, name: head.name });
   // 範囲を持たない code のマーカーは、直後のコードブロックに付く
   if (last < 0) {
     last =
@@ -189,7 +202,7 @@ function markBlock(options: {
         : index;
   }
   const end = ranges[last]?.end ?? first.end;
-  const { kind, off } = classify(head.name, features);
+  const { kind, off } = classify({ name: head.name, features });
   const definition = definitionOf(ranges.slice(index + 1, last));
   return {
     block: {
@@ -265,7 +278,7 @@ function dropMarkerLines(lines: string[]): string[] {
       dropped.add(line);
     }
   }
-  return lines.filter((_, index) => !dropped.has(index));
+  return lines.filter((...[_, index]) => !dropped.has(index));
 }
 
 /** コードブロックの行から、飾りの引数と行末の `[!code …]` を除き、言語 `tree` を除外する */
@@ -310,10 +323,13 @@ function mermaidOnly(lines: string[]): string[] {
 }
 
 /** 機能がオンの記法のマーカーのブロックを変換する */
-function convertMark(
-  block: PureBlock & { mark: PureMark },
-  headings: PureHeading[],
-): string[] {
+function convertMark({
+  block,
+  headings,
+}: {
+  block: PureBlock & { mark: PureMark };
+  headings: PureHeading[];
+}): string[] {
   const { name, options } = block.mark;
   if (EMPTY_MARKS.has(name)) {
     return [];
@@ -367,7 +383,7 @@ export function convertPureBlock(options: {
       if (block.mark === undefined || block.off) {
         return dropMarkerLines(block.lines);
       }
-      return convertMark({ ...block, mark: block.mark }, headings);
+      return convertMark({ block: { ...block, mark: block.mark }, headings });
     case "figure":
     case "extension":
       return [];
@@ -394,7 +410,7 @@ export function tocList(headings: PureHeading[]): string[] {
   const lines: string[] = [];
   for (const [index, { level, text }] of headings.entries()) {
     // アンカーは目次に並べない見出しも含めて文書の順に付ける
-    const anchor = idNames[index] ?? slugify(text, used);
+    const anchor = idNames[index] ?? slugify({ text, used });
     if (level < TOC_LEVELS.min || level > TOC_LEVELS.max) {
       continue;
     }

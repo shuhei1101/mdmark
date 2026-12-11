@@ -3,7 +3,13 @@ import { type SyntaxWarning, warningBlock } from "./syntax-warning.syntax.ts";
 import { markOf } from "./tokens.syntax.ts";
 
 /** `index` のトークンを含む、入れ子の深さ 0 のブロックの開きの位置を返却する */
-export const blockStartOf = (tokens: Token[], index: number): number => {
+export const blockStartOf = ({
+  tokens,
+  index,
+}: {
+  tokens: Token[];
+  index: number;
+}): number => {
   let at = index;
   while (at > 0 && (tokens[at]?.level ?? 0) > 0) {
     at -= 1;
@@ -12,24 +18,30 @@ export const blockStartOf = (tokens: Token[], index: number): number => {
 };
 
 /** 行内のトークンの位置ごとに記録した警告を、それを含むブロックの前に差し込む（後ろから差し込んで位置をずらさない） */
-export const insertWarningsBeforeBlocks = (
-  state: StateCore,
-  warnings: Array<{ index: number; warning: SyntaxWarning }>,
-): void => {
+export const insertWarningsBeforeBlocks = ({
+  state,
+  warnings,
+}: {
+  state: StateCore;
+  warnings: Array<{ index: number; warning: SyntaxWarning }>;
+}): void => {
   for (const { index, warning } of [...warnings].reverse()) {
     state.tokens.splice(
-      blockStartOf(state.tokens, index),
+      blockStartOf({ tokens: state.tokens, index }),
       0,
-      warningBlock(state, warning),
+      warningBlock({ state, warning }),
     );
   }
 };
 
 /** 名前の範囲のマーカーを、入れ子を数えて開きと閉じの組にする。閉じの無い開きは `-1` に対応させる */
-export const pairRanges = (
-  tokens: Token[],
-  name: string,
-): Map<number, number> => {
+export const pairRanges = ({
+  tokens,
+  name,
+}: {
+  tokens: Token[];
+  name: string;
+}): Map<number, number> => {
   const pairs = new Map<number, number>();
   const stack: number[] = [];
   for (const [index, token] of tokens.entries()) {
@@ -53,10 +65,13 @@ export const pairRanges = (
 };
 
 /** `pairRanges` の組のうち、ほかの組の中に入っていない組だけを開きの順に返却する */
-export const outermostRanges = (
-  pairs: Map<number, number>,
-  length: number,
-): Array<{ open: number; close: number }> => {
+export const outermostRanges = ({
+  pairs,
+  length,
+}: {
+  pairs: Map<number, number>;
+  length: number;
+}): Array<{ open: number; close: number }> => {
   const sorted = [...pairs].sort(([a], [b]) => a - b);
   const result: Array<{ open: number; close: number }> = [];
   let end = -1;

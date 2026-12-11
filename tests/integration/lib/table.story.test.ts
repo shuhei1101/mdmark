@@ -19,15 +19,24 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 表のストーリーを開く */
-function open(
-  id: string,
-  viewport?: { width: number; height: number },
-): Promise<Page> {
+function open({
+  id,
+  viewport,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> {
   return holder.openStory(`parts-table--${id}`, viewport);
 }
 
 /** 表の本文の行の指定した列の文字を、上から並べて返却する（隠れた行も含む） */
-function columnTexts(page: Page, column: number): Promise<string[]> {
+function columnTexts({
+  page,
+  column,
+}: {
+  page: Page;
+  column: number;
+}): Promise<string[]> {
   return page.evaluate((index) => {
     return [
       ...document.querySelectorAll(
@@ -44,7 +53,7 @@ function pinnedColumns(page: Page): Promise<number[]> {
       ...(document
         .querySelector("#storybook-root tbody tr")
         ?.querySelectorAll("td") ?? []),
-    ].flatMap((cell, index) =>
+    ].flatMap((...[cell, index]) =>
       getComputedStyle(cell).position === "sticky" ? [index] : [],
     ),
   );
@@ -109,7 +118,13 @@ async function footerTopLineWidth(page: Page): Promise<number> {
 }
 
 /** 指定した行（見出し・本文・集計）の高さの真ん中で、表の右端の線の太さ（枠の色の画素の数）を返却する */
-async function rightEdgeWidth(page: Page, row: string): Promise<number> {
+async function rightEdgeWidth({
+  page,
+  row,
+}: {
+  page: Page;
+  row: string;
+}): Promise<number> {
   const { right, y } = await page
     .locator(row)
     .first()
@@ -129,10 +144,16 @@ async function rightEdgeWidth(page: Page, row: string): Promise<number> {
 }
 
 /** 見出し行・本文の行・集計の行の右端の線の太さを、上から並べて返却する */
-async function rightEdgeWidths(page: Page, rows: string[]): Promise<number[]> {
+async function rightEdgeWidths({
+  page,
+  rows,
+}: {
+  page: Page;
+  rows: string[];
+}): Promise<number[]> {
   const widths: number[] = [];
   for (const row of rows) {
-    widths.push(await rightEdgeWidth(page, row));
+    widths.push(await rightEdgeWidth({ page, row }));
   }
   return widths;
 }
@@ -143,7 +164,7 @@ const BODY_ROW =
 // data の種類は、並べ替え・ピン止め・絞り込みの機能を持ち、並べていない（Data）
 test("test_data", async () => {
   // 準備・実行
-  const page = await open("data");
+  const page = await open({ id: "data" });
   // 検証
   const wrapper = page.locator(".mdmark-table");
   await expect(wrapper.getAttribute("data-kind")).resolves.toBe("data");
@@ -152,7 +173,11 @@ test("test_data", async () => {
   );
   await expect(page.locator("th button.mdmark-sort").count()).resolves.toBe(3);
   await expect(page.locator("th[aria-sort]").count()).resolves.toBe(0);
-  await expect(columnTexts(page, 2)).resolves.toEqual(["6.2", "1.4", "2.1"]);
+  await expect(columnTexts({ page, column: 2 })).resolves.toEqual([
+    "6.2",
+    "1.4",
+    "2.1",
+  ]);
   // 外側を 1px・角丸（`--mdmark-radius` の 4px の 2 倍）の枠で囲む
   const frame = await page.locator(".mdmark-table table").evaluate((el) => ({
     width: getComputedStyle(el).borderTopWidth,
@@ -165,7 +190,9 @@ test("test_data", async () => {
       .locator(".mdmark-table table")
       .evaluate((el) => getComputedStyle(el).backgroundColor)
       .then(toRgb),
-  ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-bg)"));
+  ).resolves.toBe(
+    await resolveColor({ page, expression: "var(--mdmark-color-bg)" }),
+  );
   await expect(
     page
       .locator("#storybook-root tbody td")
@@ -177,24 +204,30 @@ test("test_data", async () => {
       .locator("#storybook-root thead th")
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-table-head)"));
+  ).resolves.toBe(
+    await resolveColor({ page, expression: "var(--mdmark-color-table-head)" }),
+  );
 });
 
 // 増分の列で昇順に並べる（SortedAscending）
 test("test_sorted_ascending", async () => {
   // 準備・実行
-  const page = await open("sorted-ascending");
+  const page = await open({ id: "sorted-ascending" });
   // 検証
   await expect(
     page.locator("th[aria-sort='ascending']").innerText(),
   ).resolves.toContain("増分");
-  await expect(columnTexts(page, 2)).resolves.toEqual(["1.4", "2.1", "6.2"]);
+  await expect(columnTexts({ page, column: 2 })).resolves.toEqual([
+    "1.4",
+    "2.1",
+    "6.2",
+  ]);
 });
 
 // 長文の説明の列の見出しは並べ替えのボタンにせず、ほかの列は並べ替えのボタンを持つ（LongColumnNotSortable）
 test("test_long_column_not_sortable", async () => {
   // 準備・実行
-  const page = await open("long-column-not-sortable");
+  const page = await open({ id: "long-column-not-sortable" });
   // 検証
   await expect(
     page.locator(".mdmark-table").getAttribute("data-no-sort"),
@@ -221,18 +254,22 @@ test("test_long_column_not_sortable", async () => {
 // 増分の列で降順に並べる（SortedDescending）
 test("test_sorted_descending", async () => {
   // 準備・実行
-  const page = await open("sorted-descending");
+  const page = await open({ id: "sorted-descending" });
   // 検証
   await expect(
     page.locator("th[aria-sort='descending']").innerText(),
   ).resolves.toContain("増分");
-  await expect(columnTexts(page, 2)).resolves.toEqual(["6.2", "2.1", "1.4"]);
+  await expect(columnTexts({ page, column: 2 })).resolves.toEqual([
+    "6.2",
+    "2.1",
+    "1.4",
+  ]);
 });
 
 // 状態の列を値ごとの並べ替えの順の降順に並べ、番号の無い 保留 を末尾にする（SortOrderDescending）
 test("test_sort_order_descending", async () => {
   // 準備・実行
-  const page = await open("sort-order-descending");
+  const page = await open({ id: "sort-order-descending" });
   // 検証
   await expect(
     page.locator(".mdmark-table").getAttribute("data-sort-order"),
@@ -240,7 +277,7 @@ test("test_sort_order_descending", async () => {
   await expect(
     page.locator("th[aria-sort='descending']").innerText(),
   ).resolves.toContain("状態");
-  await expect(columnTexts(page, 0)).resolves.toEqual([
+  await expect(columnTexts({ page, column: 0 })).resolves.toEqual([
     "R1",
     "R4",
     "R5",
@@ -253,12 +290,12 @@ test("test_sort_order_descending", async () => {
 // 状態の列を値ごとの並べ替えの順の昇順に並べ、番号の無い 保留 を昇順でも末尾にする（SortOrderAscending）
 test("test_sort_order_ascending", async () => {
   // 準備・実行
-  const page = await open("sort-order-ascending");
+  const page = await open({ id: "sort-order-ascending" });
   // 検証
   await expect(
     page.locator("th[aria-sort='ascending']").innerText(),
   ).resolves.toContain("状態");
-  await expect(columnTexts(page, 0)).resolves.toEqual([
+  await expect(columnTexts({ page, column: 0 })).resolves.toEqual([
     "R3",
     "R6",
     "R5",
@@ -271,7 +308,7 @@ test("test_sort_order_ascending", async () => {
 // 値を選ぶドロワーを開くと、候補の検索欄とチェックボックスが出る（FilterSelectOpen）
 test("test_filter_select_open", async () => {
   // 準備・実行
-  const page = await open("filter-select-open");
+  const page = await open({ id: "filter-select-open" });
   // 検証
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
   await expect(drawer.count()).resolves.toBe(1);
@@ -293,7 +330,7 @@ test("test_filter_select_open", async () => {
 // 文字で絞るドロワーを開いて「描画」を入れると、含まない行が隠れる（FilterTextOpen）
 test("test_filter_text_open", async () => {
   // 準備・実行
-  const page = await open("filter-text-open");
+  const page = await open({ id: "filter-text-open" });
   // 検証
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
   await expect(drawer.getAttribute("data-filter-kind")).resolves.toBe("text");
@@ -304,7 +341,7 @@ test("test_filter_text_open", async () => {
 // 日付で絞るドロワーを開くと、開始日と終了日を縦に並べる（FilterDateOpen）
 test("test_filter_date_open", async () => {
   // 準備・実行
-  const page = await open("filter-date-open");
+  const page = await open({ id: "filter-date-open" });
   // 検証
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
   await expect(drawer.getAttribute("data-filter-kind")).resolves.toBe("date");
@@ -320,11 +357,14 @@ test("test_filter_date_open", async () => {
 });
 
 /** ボタンの枠線と背景色が透明で、文字の色が指定した色の変数の色かを返却する */
-const toolLook = (
-  button: Locator,
-  colorVariable: "--mdmark-color-link" | "--mdmark-color-muted",
-): Promise<{ border: string; background: string; matches: boolean }> =>
-  button.evaluate((el, variable) => {
+const toolLook = ({
+  button,
+  colorVariable,
+}: {
+  button: Locator;
+  colorVariable: "--mdmark-color-link" | "--mdmark-color-muted";
+}): Promise<{ border: string; background: string; matches: boolean }> =>
+  button.evaluate((...[el, variable]) => {
     const style = getComputedStyle(el);
     const probe = document.createElement("span");
     probe.style.color = `var(${variable})`;
@@ -343,7 +383,7 @@ const TRANSPARENT = "rgba(0, 0, 0, 0)";
 // 名前の列を絞り込むと、ボタンが絞り込み中の外観になる（Filtered）
 test("test_filtered", async () => {
   // 準備・実行
-  const page = await open("filtered");
+  const page = await open({ id: "filtered" });
   // 検証
   const button = page.locator(".mdmark-filter");
   await expect(
@@ -353,7 +393,9 @@ test("test_filtered", async () => {
     button.locator(".mdmark-visually-hidden").innerText(),
   ).resolves.toBe("（絞り込み中）");
   // 枠線と背景色を付けず、リンクの色で塗った漏斗にする
-  await expect(toolLook(button, "--mdmark-color-link")).resolves.toEqual({
+  await expect(
+    toolLook({ button, colorVariable: "--mdmark-color-link" }),
+  ).resolves.toEqual({
     border: TRANSPARENT,
     background: TRANSPARENT,
     matches: true,
@@ -374,7 +416,7 @@ test("test_filtered", async () => {
 // 絞り込みに一致する行が無いときは、「一致する行がありません」の行を出す（NoMatch）
 test("test_no_match", async () => {
   // 準備・実行
-  const page = await open("no-match");
+  const page = await open({ id: "no-match" });
   // 検証
   await expect(visibleRows(page)).resolves.toBe(0);
   const empty = page.locator("tr.mdmark-table-empty");
@@ -385,7 +427,7 @@ test("test_no_match", async () => {
 // 幅からはみ出す既定の種類の表は、各列に並べ替えとピン止めのボタンが出て、表の中で横にスクロールする（DefaultOverflow）
 test("test_default_overflow", async () => {
   // 準備・実行
-  const page = await open("default-overflow");
+  const page = await open({ id: "default-overflow" });
   // 検証
   await expect(page.locator("button.mdmark-pin:visible").count()).resolves.toBe(
     10,
@@ -404,7 +446,10 @@ test("test_default_overflow", async () => {
   );
   // 押した先頭の列のピンは、枠線と背景色を付けず、リンクの色で塗る
   await expect(
-    toolLook(page.locator("button.mdmark-pin").first(), "--mdmark-color-link"),
+    toolLook({
+      button: page.locator("button.mdmark-pin").first(),
+      colorVariable: "--mdmark-color-link",
+    }),
   ).resolves.toEqual({
     border: TRANSPARENT,
     background: TRANSPARENT,
@@ -415,7 +460,7 @@ test("test_default_overflow", async () => {
 // -pin ではみ出す表は、ピン止めのボタンを出さず、どの列も留めない（NoPin）
 test("test_no_pin", async () => {
   // 準備・実行
-  const page = await open("no-pin");
+  const page = await open({ id: "no-pin" });
   // 検証
   await expect(page.locator("button.mdmark-pin").count()).resolves.toBe(0);
   await expect(pinnedColumns(page)).resolves.toEqual([]);
@@ -429,7 +474,7 @@ test("test_no_pin", async () => {
 // pin=担当 wide=概要 は、担当の列だけを留め、概要の列を折り返さずに広く取る（PinAndWide）
 test("test_pin_and_wide", async () => {
   // 準備・実行
-  const page = await open("pin-and-wide");
+  const page = await open({ id: "pin-and-wide" });
   // 検証: 留める列
   await expect(
     page.locator(".mdmark-table").getAttribute("data-pin"),
@@ -452,7 +497,7 @@ test("test_pin_and_wide", async () => {
 // check=必須 は、true を ✓、false を空欄で出し、既定の列は文字のまま（Check）
 test("test_check", async () => {
   // 準備・実行
-  const page = await open("check");
+  const page = await open({ id: "check" });
   // 検証: 必須の列の ✓ と空欄
   const cells = await page.evaluate(() =>
     [
@@ -509,7 +554,7 @@ test("test_check", async () => {
     });
   expect(spokenBox).toBeLessThanOrEqual(1);
   // 検証: 既定の列は文字のまま
-  await expect(columnTexts(page, 3)).resolves.toEqual([
+  await expect(columnTexts({ page, column: 3 })).resolves.toEqual([
     "-",
     "全てオン",
     "jsDelivr",
@@ -520,7 +565,7 @@ test("test_check", async () => {
 // pinMode: through で 2 列目までピン止めすると、2 列目のボタンだけが押され、留めた最後の列の右に境目の線がある（Pinned）
 test("test_pinned", async () => {
   // 準備・実行
-  const page = await open("pinned");
+  const page = await open({ id: "pinned" });
   // 検証
   await expect(
     page.locator("button.mdmark-pin[aria-pressed='true']").count(),
@@ -544,19 +589,23 @@ test("test_pinned", async () => {
       .nth(0)
       .evaluate((el) => getComputedStyle(el).backgroundColor)
       .then(toRgb),
-  ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-bg)"));
+  ).resolves.toBe(
+    await resolveColor({ page, expression: "var(--mdmark-color-bg)" }),
+  );
   await expect(
     page
       .locator("#storybook-root thead th.is-pinned-col")
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-table-head)"));
+  ).resolves.toBe(
+    await resolveColor({ page, expression: "var(--mdmark-color-table-head)" }),
+  );
 });
 
 // pinMode: each で 1・3 列目だけを留め、1・3 列目のボタンを押した状態にする（PinnedEach）
 test("test_pinned_each", async () => {
   // 準備・実行
-  const page = await open("pinned-each");
+  const page = await open({ id: "pinned-each" });
   // 検証
   await expect(
     page
@@ -609,7 +658,7 @@ function pinStates(page: Page): Promise<
 // pinMode: each で 1・3・9 列目を選び、unpinned の 9 列目を留めず、ボタンを押したまま破線のピンにする（PinnedOverflowEach）
 test("test_pinned_overflow_each", async () => {
   // 準備・実行
-  const page = await open("pinned-overflow-each");
+  const page = await open({ id: "pinned-overflow-each" });
   // 検証
   await expect(pinnedColumns(page)).resolves.toEqual([0, 2]);
   const states = await pinStates(page);
@@ -644,10 +693,12 @@ test("test_pinned_overflow_each", async () => {
   expect(states[0]?.title).toBeNull();
   // 検証: 枠線と背景色を付けず、薄い色のピンにする
   await expect(
-    toolLook(
-      page.locator("#storybook-root thead button.mdmark-pin.is-unpinned"),
-      "--mdmark-color-muted",
-    ),
+    toolLook({
+      button: page.locator(
+        "#storybook-root thead button.mdmark-pin.is-unpinned",
+      ),
+      colorVariable: "--mdmark-color-muted",
+    }),
   ).resolves.toEqual({
     border: TRANSPARENT,
     background: TRANSPARENT,
@@ -658,7 +709,7 @@ test("test_pinned_overflow_each", async () => {
 // pinMode: through で 3 列目までを押し、unpinned の 3 列目を留めず、押した 3 列目のボタンだけを破線のピンにする（PinnedOverflowThrough）
 test("test_pinned_overflow_through", async () => {
   // 準備・実行
-  const page = await open("pinned-overflow-through");
+  const page = await open({ id: "pinned-overflow-through" });
   // 検証
   await expect(pinnedColumns(page)).resolves.toEqual([0, 1]);
   const states = await pinStates(page);
@@ -682,7 +733,7 @@ test("test_pinned_overflow_through", async () => {
 // pinMode: each で結合した見出しの下の既定だけを名前と一緒に留め、結合した設定のセルは留めない（PinnedUnderMergedHeader）
 test("test_pinned_under_merged_header", async () => {
   // 準備・実行
-  const page = await open("pinned-under-merged-header");
+  const page = await open({ id: "pinned-under-merged-header" });
   // 検証
   await expect(pinnedColumns(page)).resolves.toEqual([0, 2]);
   const headPositions = await page.evaluate(() =>
@@ -722,7 +773,7 @@ test("test_pinned_under_merged_header", async () => {
 // 幅に収まる既定の種類の表は、並べ替えのボタンを出し、ピン止めのボタンを出さない（DefaultFits）
 test("test_default_fits", async () => {
   // 準備・実行
-  const page = await open("default-fits");
+  const page = await open({ id: "default-fits" });
   // 検証
   await expect(page.locator("button.mdmark-pin:visible").count()).resolves.toBe(
     0,
@@ -738,7 +789,7 @@ test("test_default_fits", async () => {
 // plain の種類は、機能を付けず、縦の罫線と面を削除する（Plain）
 test("test_plain", async () => {
   // 準備・実行
-  const page = await open("plain");
+  const page = await open({ id: "plain" });
   // 検証
   await expect(
     page.locator(".mdmark-table").getAttribute("data-kind"),
@@ -756,7 +807,7 @@ test("test_plain", async () => {
 // 閉じた表は、本文の行の数の見出し「表（1 行）」だけが見える（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await open("closed");
+  const page = await open({ id: "closed" });
   // 検証
   const details = page.locator("details.mdmark-table-details");
   await expect(
@@ -771,7 +822,7 @@ test("test_closed", async () => {
 // 閉じた表に title= を付けると、その文字が見出しになり、表が見えない（ClosedTitle）
 test("test_closed_title", async () => {
   // 準備・実行
-  const page = await open("closed-title");
+  const page = await open({ id: "closed-title" });
   // 検証
   const details = page.locator("details.mdmark-table-details");
   await expect(
@@ -786,7 +837,7 @@ test("test_closed_title", async () => {
 // 開いた表に title= を付けると、見出しの下に表が見える（OpenTitle）
 test("test_open_title", async () => {
   // 準備・実行
-  const page = await open("open-title");
+  const page = await open({ id: "open-title" });
   // 検証
   const details = page.locator("details.mdmark-table-details");
   await expect(
@@ -804,7 +855,7 @@ test("test_open_title", async () => {
 // 長い列名と値は、セルの中で折り返し、見出しのボタンが文字に重ならない（LongCells）
 test("test_long_cells", async () => {
   // 準備・実行
-  const page = await open("long-cells");
+  const page = await open({ id: "long-cells" });
   // 検証
   const overlap = await page
     .locator("#storybook-root thead th")
@@ -826,7 +877,13 @@ test("test_long_cells", async () => {
 });
 
 /** 表の本文の行の隠れた列を含む、指定した列のセルが `hidden` かを上から並べて返却する */
-function hiddenCells(page: Page, column: number): Promise<boolean[]> {
+function hiddenCells({
+  page,
+  column,
+}: {
+  page: Page;
+  column: number;
+}): Promise<boolean[]> {
   return page.evaluate((index) => {
     const cells = [
       document.querySelectorAll("#storybook-root thead th")[index],
@@ -880,7 +937,7 @@ function menuIconPaths(page: Page): Promise<string[]> {
 // 件数を表のメニューのボタンの名前に出し、表の上にバーを配置しない（Count）
 test("test_count", async () => {
   // 準備・実行
-  const page = await open("count");
+  const page = await open({ id: "count" });
   // 検証
   await expect(page.locator(".mdmark-table-bar").count()).resolves.toBe(0);
   await expect(
@@ -892,7 +949,7 @@ test("test_count", async () => {
 // 絞り込んだ後の件数を表のメニューのボタンの名前に出す（CountFiltered）
 test("test_count_filtered", async () => {
   // 準備・実行
-  const page = await open("count-filtered");
+  const page = await open({ id: "count-filtered" });
   // 検証
   await expect(
     page.locator("button.mdmark-table-menu").getAttribute("aria-label"),
@@ -903,7 +960,7 @@ test("test_count_filtered", async () => {
 // 説明の列を隠し、表のメニューのボタンに隠した列の数のバッジを出す（ColumnsHidden）
 test("test_columns_hidden", async () => {
   // 準備・実行
-  const page = await open("columns-hidden");
+  const page = await open({ id: "columns-hidden" });
   // 検証
   const toggle = page.locator("button.mdmark-table-menu");
   await expect(toggle.getAttribute("aria-label")).resolves.toContain(
@@ -916,15 +973,15 @@ test("test_columns_hidden", async () => {
   await expect(
     page.locator(".mdmark-table-settings:not([hidden])").count(),
   ).resolves.toBe(0);
-  const hidden = await hiddenCells(page, 1);
+  const hidden = await hiddenCells({ page, column: 1 });
   expect(hidden.every(Boolean)).toBe(true);
-  expect((await hiddenCells(page, 0)).some(Boolean)).toBe(false);
+  expect((await hiddenCells({ page, column: 0 })).some(Boolean)).toBe(false);
 });
 
 // テーブル設定のパネルを開くと、各行に目のアイコンがあり、先頭の列は隠せず理由が出る（ColumnsMenuOpen）
 test("test_columns_menu_open", async () => {
   // 準備・実行
-  const page = await open("columns-menu-open");
+  const page = await open({ id: "columns-menu-open" });
   // 検証
   const panel = page.locator(".mdmark-table-settings:not([hidden])");
   await expect(panel.count()).resolves.toBe(1);
@@ -944,9 +1001,9 @@ test("test_columns_menu_open", async () => {
   await page.addStyleTag({
     content: ".mdmark-table-settings { display: none; }",
   });
-  expect((await hiddenCells(page, 2)).every(Boolean)).toBe(true);
+  expect((await hiddenCells({ page, column: 2 })).every(Boolean)).toBe(true);
   await expect(
-    rightEdgeWidths(page, ["#storybook-root thead tr", BODY_ROW]),
+    rightEdgeWidths({ page, rows: ["#storybook-root thead tr", BODY_ROW] }),
   ).resolves.toEqual([1, 1]);
 });
 
@@ -968,18 +1025,17 @@ test("test_totals", async () => {
   await expect(bottomLineWidth(page)).resolves.toBe(1);
   // 見出し行・本文の行・集計の行の右端は、外側の枠の 1px だけ
   await expect(
-    rightEdgeWidths(page, [
-      "#storybook-root thead tr",
-      BODY_ROW,
-      "#storybook-root tfoot tr",
-    ]),
+    rightEdgeWidths({
+      page,
+      rows: ["#storybook-root thead tr", BODY_ROW, "#storybook-root tfoot tr"],
+    }),
   ).resolves.toEqual([1, 1, 1]);
 });
 
 // 絞り込んだ行で集計する（TotalsFiltered）
 test("test_totals_filtered", async () => {
   // 準備・実行
-  const page = await open("totals-filtered");
+  const page = await open({ id: "totals-filtered" });
   // 検証
   await expect(totalRows(page)).resolves.toEqual([
     ["合計", "43", ""],
@@ -991,7 +1047,7 @@ test("test_totals_filtered", async () => {
 // 一致する行が無い集計の行を出す（TotalsEmpty）
 test("test_totals_empty", async () => {
   // 準備・実行
-  const page = await open("totals-empty");
+  const page = await open({ id: "totals-empty" });
   // 検証
   await expect(totalRows(page)).resolves.toEqual([
     ["合計", "0", ""],
@@ -1004,7 +1060,7 @@ test("test_totals_empty", async () => {
 // コピーしたことを表のメニューのボタンのアイコンと role="status" の要素で伝える（Copied）
 test("test_copied", async () => {
   // 準備・実行
-  const page = await open("copied");
+  const page = await open({ id: "copied" });
   // 検証
   const button = page.locator("button.mdmark-table-menu");
   await expect(button.getAttribute("data-state")).resolves.toBe("copied");
@@ -1017,7 +1073,7 @@ test("test_copied", async () => {
 // コピーできなかったことを表のメニューのボタンのアイコンで伝える（CopyFailed）
 test("test_copy_failed", async () => {
   // 準備・実行
-  const page = await open("copy-failed");
+  const page = await open({ id: "copy-failed" });
   // 検証
   const button = page.locator("button.mdmark-table-menu");
   await expect(button.getAttribute("data-state")).resolves.toBe("failed");
@@ -1027,7 +1083,7 @@ test("test_copy_failed", async () => {
 // 行へのリンクを持ち、指している行を強調する（RowLinkTarget）
 test("test_row_link_target", async () => {
   // 準備・実行
-  const page = await open("row-link-target");
+  const page = await open({ id: "row-link-target" });
   // 検証
   const rows = page.locator("#storybook-root tbody tr[id]");
   await expect(rows.count()).resolves.toBe(3);
@@ -1043,7 +1099,7 @@ test("test_row_link_target", async () => {
 // 5 つの機能を全て付けた表を出す（AllFeatures）
 test("test_all_features", async () => {
   // 準備・実行
-  const page = await open("all-features");
+  const page = await open({ id: "all-features" });
   // 検証
   await expect(countText(page)).resolves.toBe("3 / 3 件");
   await expect(
@@ -1055,7 +1111,7 @@ test("test_all_features", async () => {
     page.locator('button.mdmark-table-menu-item[data-action="copy"]').count(),
   ).resolves.toBe(1);
   await expect(totalRows(page)).resolves.toEqual([["合計", "", "25"]]);
-  expect((await hiddenCells(page, 1)).every(Boolean)).toBe(true);
+  expect((await hiddenCells({ page, column: 1 })).every(Boolean)).toBe(true);
   await expect(page.locator(".mdmark-row-anchor").count()).resolves.toBe(3);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -1063,7 +1119,7 @@ test("test_all_features", async () => {
 // 数として読み込めないセルを持つ列は、合計の行のセルを空にし、平均の行のセルは読み込めた値で出す（TotalsUnreadable）
 test("test_totals_unreadable", async () => {
   // 準備・実行
-  const page = await open("totals-unreadable");
+  const page = await open({ id: "totals-unreadable" });
   // 検証
   await expect(totalRows(page)).resolves.toEqual([
     ["合計", "", ""],
@@ -1074,7 +1130,7 @@ test("test_totals_unreadable", async () => {
 // 表のメニューの中の集計のメニューを開くと、合計・平均・件数のチェックボックスに全てチェックが入っている（TotalsMenuOpen）
 test("test_totals_menu_open", async () => {
   // 準備・実行
-  const page = await open("totals-menu-open");
+  const page = await open({ id: "totals-menu-open" });
   // 検証
   const menu = page.locator(".mdmark-totals-menu:not([hidden])");
   await expect(menu.count()).resolves.toBe(1);
@@ -1111,7 +1167,7 @@ test("test_totals_menu_open", async () => {
 // 平均と件数のチェックを解除すると、合計の行だけを出し、表のメニューの「集計」の項目が隠していることを示す（TotalsHidden）
 test("test_totals_hidden", async () => {
   // 準備・実行
-  const page = await open("totals-hidden");
+  const page = await open({ id: "totals-hidden" });
   // 検証
   const rows = page.locator("#storybook-root tfoot tr");
   await expect(
@@ -1141,7 +1197,7 @@ test("test_totals_hidden", async () => {
 // 表のメニューの中のコピーの形式のメニューを開くと、Markdown の表と TSV の 2 つを用途と並べて出す（CopyMenuOpen）
 test("test_copy_menu_open", async () => {
   // 準備・実行
-  const page = await open("copy-menu-open");
+  const page = await open({ id: "copy-menu-open" });
   // 検証
   const menu = page.locator(".mdmark-copy-menu:not([hidden])");
   await expect(menu.count()).resolves.toBe(1);
@@ -1181,7 +1237,7 @@ test("test_copy_menu_open", async () => {
 // クリップボードに書き込めないときは、手動でコピーするパネルを表を包む要素の直前に出し、中身を読み取り専用で並べる（CopyFallback）
 test("test_copy_fallback", async () => {
   // 準備・実行
-  const page = await open("copy-fallback");
+  const page = await open({ id: "copy-fallback" });
   // 検証
   const button = page.locator("button.mdmark-table-menu");
   await expect(button.getAttribute("data-state")).resolves.toBe("failed");
@@ -1237,7 +1293,7 @@ function rowLinkNotice(page: Page): Promise<{
 // 2 行目の行へのリンクの URL をコピーすると、マーカーの横に「リンクをコピーしました」を出す（RowLinkCopied）
 test("test_row_link_copied", async () => {
   // 準備・実行
-  const page = await open("row-link-copied");
+  const page = await open({ id: "row-link-copied" });
   // 検証
   await expect(rowLinkNotice(page)).resolves.toEqual({
     row: "みかん",
@@ -1251,7 +1307,7 @@ test("test_row_link_copied", async () => {
 // 2 行目の行へのリンクの URL をコピーできないと、マーカーの横に「リンクをコピーできませんでした」を出す（RowLinkFailed）
 test("test_row_link_failed", async () => {
   // 準備・実行
-  const page = await open("row-link-failed");
+  const page = await open({ id: "row-link-failed" });
   // 検証
   await expect(rowLinkNotice(page)).resolves.toEqual({
     row: "みかん",
@@ -1307,9 +1363,15 @@ function widthLayout(page: Page): Promise<{
 }
 
 /** 幅の並びが、期待した幅の並びと 1px 以内で一致することを確認する */
-function expectWidths(actual: number[], expected: number[]): void {
+function expectWidths({
+  actual,
+  expected,
+}: {
+  actual: number[];
+  expected: number[];
+}): void {
   expect(actual).toHaveLength(expected.length);
-  actual.forEach((width, index) => {
+  actual.forEach((...[width, index]) => {
     expect(Math.abs(width - (expected[index] ?? 0))).toBeLessThanOrEqual(1);
   });
 }
@@ -1317,11 +1379,11 @@ function expectWidths(actual: number[], expected: number[]): void {
 // 列の少ない表を、本文の幅まで広げず列の幅の合計で描き、横にスクロールしない（FitsContent）
 test("test_fits_content", async () => {
   // 準備・実行
-  const page = await open("fits-content");
+  const page = await open({ id: "fits-content" });
   // 検証
   const layout = await widthLayout(page);
   expect(layout.autoWidth).toBe(true);
-  expectWidths(layout.heads, [80, 72]);
+  expectWidths({ actual: layout.heads, expected: [80, 72] });
   expect(Math.abs(layout.table - 152)).toBeLessThanOrEqual(1);
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
   expect(layout.lines).toEqual([1, 1]);
@@ -1333,7 +1395,7 @@ test("test_auto_width", async () => {
   const page = await holder.openStory("parts-table--auto-width", WIDE_VIEWPORT);
   // 検証
   const layout = await widthLayout(page);
-  expectWidths(layout.heads, [60, 90, 112, 78, 92, 713]);
+  expectWidths({ actual: layout.heads, expected: [60, 90, 112, 78, 92, 713] });
   expect(layout.lines.slice(0, 4)).toEqual([1, 1, 1, 1]);
   expect(layout.lines[4]).toBe(3);
   expect(layout.lines[5]).toBeGreaterThan(1);
@@ -1352,7 +1414,7 @@ test("test_two_long_columns", async () => {
   );
   // 検証
   const layout = await widthLayout(page);
-  expectWidths(layout.heads, [82, 740, 323]);
+  expectWidths({ actual: layout.heads, expected: [82, 740, 323] });
   expect(layout.lines[0]).toBe(1);
   expect(layout.lines[1]).toBeGreaterThan(1);
   expect(layout.lines[2]).toBe(1);
@@ -1362,10 +1424,10 @@ test("test_two_long_columns", async () => {
 // 狭い画面では長文の列を最小の幅（45em）で折り返し、表の中で横にスクロールする（NarrowScroll）
 test("test_narrow_scroll", async () => {
   // 準備・実行
-  const page = await open("narrow-scroll");
+  const page = await open({ id: "narrow-scroll" });
   // 検証
   const layout = await widthLayout(page);
-  expectWidths(layout.heads, [82, 630, 630]);
+  expectWidths({ actual: layout.heads, expected: [82, 630, 630] });
   expect(layout.lines[1]).toBeGreaterThan(1);
   expect(layout.scrollWidth).toBeGreaterThan(layout.clientWidth);
   await expect(pageOverflows(page)).resolves.toBe(false);
@@ -1383,7 +1445,7 @@ test("test_width_range", async () => {
     page.locator(".mdmark-table").getAttribute("data-width"),
   ).resolves.toBe("1:20-30");
   const layout = await widthLayout(page);
-  expectWidths(layout.heads, [82, 420, 72]);
+  expectWidths({ actual: layout.heads, expected: [82, 420, 72] });
   expect(layout.lines[0]).toBe(1);
   expect(layout.lines[1]).toBeGreaterThan(1);
   expect(layout.lines[2]).toBe(1);
@@ -1411,7 +1473,7 @@ test("test_long_column_text_filter", async () => {
 // 30 行と集計の行を持つ表は、枠を縦にスクロールすると、表が枠に残っている間、見出し行が上端に、集計の行が下端に留まる（StickyRows）
 test("test_sticky_rows", async () => {
   // 準備
-  const page = await open("sticky-rows");
+  const page = await open({ id: "sticky-rows" });
   const tableTop = await page
     .locator(".mdmark-table table")
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -1440,7 +1502,7 @@ test("test_sticky_rows", async () => {
 // plain の表も、ストーリーの枠を縦にスクロールすると見出し行が枠の上端に留まる（正常系）
 test("test_sticky_rows_plain", async () => {
   // 準備
-  const page = await open("sticky-rows-plain");
+  const page = await open({ id: "sticky-rows-plain" });
   const tableTop = await page
     .locator(".mdmark-table table")
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -1482,18 +1544,18 @@ function rowColors(page: Page) {
 }
 
 /** 色のプリセットの面の薄い色と文字の色を、表の中で解決した色にする */
-async function accent(page: Page, color: string) {
+async function accent({ page, color }: { page: Page; color: string }) {
   return {
-    bg: await resolveColorIn(
+    bg: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-bg)`,
-    ),
-    text: await resolveColorIn(
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-bg)`,
+    }),
+    text: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-text)`,
-    ),
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-text)`,
+    }),
   };
 }
 
@@ -1501,10 +1563,17 @@ async function accent(page: Page, color: string) {
 type RowColor = Awaited<ReturnType<typeof rowColors>>[number];
 
 /** 指定した番目の行のセルの色（行が無ければ空） */
-const cellsOf = (rows: RowColor[], at: number) => rows[at]?.cells ?? [];
+const cellsOf = ({ rows, at }: { rows: RowColor[]; at: number }) =>
+  rows[at]?.cells ?? [];
 
 /** 3 列目を強調した行で、3 列目だけが強調の面の色を持ち、文字が読める */
-const expectThirdHighlighted = (row: RowColor, background: string) => {
+const expectThirdHighlighted = ({
+  row,
+  background,
+}: {
+  row: RowColor;
+  background: string;
+}) => {
   expect(row.cells.map((cell) => cell.highlighted)).toEqual([
     false,
     false,
@@ -1513,16 +1582,19 @@ const expectThirdHighlighted = (row: RowColor, background: string) => {
   expect(row.cells[2]?.background).toBe(background);
   expect(row.cells[0]?.background).not.toBe(background);
   expect(
-    contrastRatio(row.cells[2]?.text ?? "", row.cells[2]?.background ?? ""),
+    contrastRatio({
+      first: row.cells[2]?.text ?? "",
+      second: row.cells[2]?.background ?? "",
+    }),
   ).toBeGreaterThanOrEqual(4.5);
 };
 
 // highlight= の列は、セルを面の薄い色にし、見出しのセルの下端に線を付ける（Highlighted）
 test("test_highlighted", async () => {
   // 準備・実行
-  const page = await open("highlighted");
+  const page = await open({ id: "highlighted" });
   // 検証
-  const blue = await accent(page, "blue");
+  const blue = await accent({ page, color: "blue" });
   const head = await page.evaluate(() =>
     [...document.querySelectorAll("#storybook-root thead th")].map((th) => ({
       highlighted: th.classList.contains("mdmark-col-highlight"),
@@ -1539,17 +1611,17 @@ test("test_highlighted", async () => {
   expect(shadow).toContain("inset");
   const rows = await rowColors(page);
   for (const row of rows) {
-    expectThirdHighlighted(row, blue.bg);
+    expectThirdHighlighted({ row, background: blue.bg });
   }
 });
 
 // row-color= の行は、面の薄い色にし、行の上下に線を付ける（RowColors）
 test("test_row_colors", async () => {
   // 準備・実行
-  const page = await open("row-colors");
+  const page = await open({ id: "row-colors" });
   // 検証
-  const green = await accent(page, "green");
-  const yellow = await accent(page, "yellow");
+  const green = await accent({ page, color: "green" });
+  const yellow = await accent({ page, color: "yellow" });
   const rows = await rowColors(page);
   expect(rows.map((row) => row.color)).toEqual([
     "green",
@@ -1557,28 +1629,28 @@ test("test_row_colors", async () => {
     null,
     "green",
   ]);
-  for (const cell of cellsOf(rows, 0)) {
+  for (const cell of cellsOf({ rows, at: 0 })) {
     expect(cell.background).toBe(green.bg);
     expect(cell.bottom).toBe(green.text);
     // 先頭の行は上に線を付ける
     expect(cell.shadow).toContain(green.text);
-    expect(contrastRatio(cell.text, cell.background)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(
+      contrastRatio({ first: cell.text, second: cell.background }),
+    ).toBeGreaterThanOrEqual(4.5);
   }
-  for (const cell of cellsOf(rows, 1)) {
+  for (const cell of cellsOf({ rows, at: 1 })) {
     expect(cell.background).toBe(yellow.bg);
     expect(cell.bottom).toBe(yellow.text);
-    expect(contrastRatio(cell.text, cell.background)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(
+      contrastRatio({ first: cell.text, second: cell.background }),
+    ).toBeGreaterThanOrEqual(4.5);
   }
   // 色の無い行の後ろの色の行は、上に線を付ける
-  for (const cell of cellsOf(rows, 3)) {
+  for (const cell of cellsOf({ rows, at: 3 })) {
     expect(cell.background).toBe(green.bg);
     expect(cell.shadow).toContain(green.text);
   }
-  for (const cell of cellsOf(rows, 2)) {
+  for (const cell of cellsOf({ rows, at: 2 })) {
     expect(cell.background).not.toBe(green.bg);
     expect(cell.background).not.toBe(yellow.bg);
   }
@@ -1587,7 +1659,7 @@ test("test_row_colors", async () => {
 // 並べ替えた後も、値で付けた色は行に付いたまま動く（RowColorsSorted）
 test("test_row_colors_sorted", async () => {
   // 準備・実行
-  const page = await open("row-colors-sorted");
+  const page = await open({ id: "row-colors-sorted" });
   // 検証
   const rows = await rowColors(page);
   expect(rows.map((row) => [row.name, row.color])).toEqual([
@@ -1596,17 +1668,17 @@ test("test_row_colors_sorted", async () => {
     ["契約書の確認", "yellow"],
     ["見積もりの作成", "green"],
   ]);
-  const green = await accent(page, "green");
+  const green = await accent({ page, color: "green" });
   expect(rows[0]?.cells[0]?.background).toBe(green.bg);
 });
 
 // 列の強調と行の色が重なるセルは、行の色にする（HighlightAndRowColors）
 test("test_highlight_and_row_colors", async () => {
   // 準備・実行
-  const page = await open("highlight-and-row-colors");
+  const page = await open({ id: "highlight-and-row-colors" });
   // 検証
-  const blue = await accent(page, "blue");
-  const red = await accent(page, "red");
+  const blue = await accent({ page, color: "blue" });
+  const red = await accent({ page, color: "red" });
   const rows = await rowColors(page);
   expect(rows.map((row) => row.color)).toEqual([null, "red", null, null]);
   expect(rows[1]?.cells.map((cell) => cell.background)).toEqual([
@@ -1622,28 +1694,28 @@ test("test_highlight_and_row_colors", async () => {
 // 暗い配色では、暗い配色の色のプリセットで列と行を描く（RowColorsDark）
 test("test_row_colors_dark", async () => {
   // 準備・実行
-  const page = await open("row-colors-dark");
+  const page = await open({ id: "row-colors-dark" });
   // 検証
   await expect(
     page.locator(".mdmark").getAttribute("class"),
   ).resolves.toContain("mdmark-theme-dark");
-  const green = await accent(page, "green");
-  const blue = await accent(page, "blue");
+  const green = await accent({ page, color: "green" });
+  const blue = await accent({ page, color: "blue" });
   const rows = await rowColors(page);
   expect(rows[0]?.cells[0]?.background).toBe(green.bg);
   expect(rows[2]?.cells[2]?.background).toBe(blue.bg);
   for (const row of rows) {
     for (const cell of row.cells) {
-      expect(contrastRatio(cell.text, cell.background)).toBeGreaterThanOrEqual(
-        4.5,
-      );
+      expect(
+        contrastRatio({ first: cell.text, second: cell.background }),
+      ).toBeGreaterThanOrEqual(4.5);
     }
   }
   // 明るい配色の値と違う
-  const light = await resolveLightColor(
+  const light = await resolveLightColor({
     page,
-    "var(--mdmark-color-accent-green-bg)",
-  );
+    expression: "var(--mdmark-color-accent-green-bg)",
+  });
   expect(green.bg).not.toBe(light);
 });
 
@@ -1670,7 +1742,7 @@ function rowHeaders(
 // 多段の見出しと行見出しは、上期・下期を 2 列にまたいで中央に配置し、同じ地域を縦に結合して上に配置する（Merged）
 test("test_merged", async () => {
   // 準備・実行
-  const page = await open("merged");
+  const page = await open({ id: "merged" });
   // 検証: 見出しの 2 行と、2 列をまたぐ見出し
   await expect(page.locator("#storybook-root thead tr").count()).resolves.toBe(
     2,
@@ -1708,12 +1780,12 @@ test("test_merged", async () => {
 // 降順に並べ替えた後は、隣り合う同じ地域だけをもう一度結合する（MergedSorted）
 test("test_merged_sorted", async () => {
   // 準備・実行
-  const page = await open("merged-sorted");
+  const page = await open({ id: "merged-sorted" });
   // 検証
   await expect(page.locator("th[aria-sort=descending]").count()).resolves.toBe(
     1,
   );
-  await expect(columnTexts(page, 3)).resolves.toEqual([
+  await expect(columnTexts({ page, column: 3 })).resolves.toEqual([
     "342",
     "248",
     "151",
@@ -1732,7 +1804,7 @@ test("test_merged_sorted", async () => {
 // 東日本で絞り込んだ後は、表示している 3 行の地域をもう一度結合する（MergedFiltered）
 test("test_merged_filtered", async () => {
   // 準備・実行
-  const page = await open("merged-filtered");
+  const page = await open({ id: "merged-filtered" });
   // 検証
   await expect(visibleRows(page)).resolves.toBe(3);
   await expect(
@@ -1746,7 +1818,7 @@ test("test_merged_filtered", async () => {
 // row-header=2 のはみ出す表は、描いた直後に 1・2 列目を留め、1・2 列目のピン止めのボタンが押された状態（RowHeaderPinned）
 test("test_row_header_pinned", async () => {
   // 準備・実行
-  const page = await open("row-header-pinned");
+  const page = await open({ id: "row-header-pinned" });
   // 検証
   await expect(
     page
@@ -1786,13 +1858,17 @@ test("test_row_header_pinned", async () => {
 // 結合する相手の無い ^^・<< は、表の前に記載の警告を配置し、セルを記載した文字のまま描く（MergeInvalid）
 test("test_merge_invalid", async () => {
   // 準備・実行
-  const page = await open("merge-invalid");
+  const page = await open({ id: "merge-invalid" });
   // 検証
   const items = page.locator(".mdmark-syntax-warning li");
   await expect(items.count()).resolves.toBe(2);
   await expect(items.nth(0).innerText()).resolves.toContain("^^");
   await expect(items.nth(1).innerText()).resolves.toContain("<<");
-  await expect(columnTexts(page, 0)).resolves.toEqual(["^^", "<<", "東日本"]);
+  await expect(columnTexts({ page, column: 0 })).resolves.toEqual([
+    "^^",
+    "<<",
+    "東日本",
+  ]);
   await expect(
     page.locator("#storybook-root tbody .is-merged").count(),
   ).resolves.toBe(0);
@@ -1810,7 +1886,7 @@ test("test_merge_invalid", async () => {
 // CSV の表は、表のメニューの最後に「元の CSV を表示」の項目を持ち、元の CSV と「表で表示」のボタンを隠す（CsvTable）
 test("test_csv_table", async () => {
   // 準備・実行
-  const page = await open("csv-table");
+  const page = await open({ id: "csv-table" });
   // 検証
   await expect(page.locator(".mdmark-table-bar").count()).resolves.toBe(0);
   const last = page.locator("button.mdmark-table-menu-item").last();
@@ -1829,7 +1905,7 @@ test("test_csv_table", async () => {
 // 元の CSV を出した状態は、表と表のメニューのボタンを隠して記載したとおりの CSV を出し、右上に「表で表示」のボタンを重ねる（CsvRaw）
 test("test_csv_raw", async () => {
   // 準備・実行
-  const page = await open("csv-raw");
+  const page = await open({ id: "csv-raw" });
   // 検証
   await expect(
     page
@@ -1867,7 +1943,7 @@ function settingsNames(page: Page): Promise<string[]> {
 // `+reorder +columns` の表でパネルを開くと、各行につまみと目のアイコンがある（SettingsOpenReorder）
 test("test_settings_open_reorder", async () => {
   // 準備・実行
-  const page = await open("settings-open-reorder");
+  const page = await open({ id: "settings-open-reorder" });
   // 検証
   const panel = page.locator(".mdmark-table-settings:not([hidden])");
   await expect(
@@ -1897,7 +1973,10 @@ test("test_settings_open_reorder", async () => {
 // 12 列の表でテーブル設定を開くと、48rem 未満の画面ではパネルが画面の高さの 25% 以下で、列の一覧がパネルの中で縦にスクロールする（SettingsOpenPhone）
 test("test_settings_open_phone", async () => {
   // 準備・実行
-  const page = await open("settings-open-phone", { width: 390, height: 844 });
+  const page = await open({
+    id: "settings-open-phone",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const panel = page.locator(".mdmark-table-settings:not([hidden])");
   await expect(settingsNames(page)).resolves.toHaveLength(12);
@@ -1918,7 +1997,10 @@ test("test_settings_open_phone", async () => {
 // テーブル設定のパネルを閉じた 12 列の表は、48rem 未満の画面でもパネルを出さず、見出しと先頭の行がパネルに隠れない（SettingsClosedPhone）
 test("test_settings_closed_phone", async () => {
   // 準備・実行
-  const page = await open("settings-closed-phone", { width: 390, height: 844 });
+  const page = await open({
+    id: "settings-closed-phone",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const panel = page.locator(".mdmark-table-settings");
   await expect(panel.boundingBox()).resolves.toBeNull();
@@ -1943,9 +2025,12 @@ test("test_settings_closed_phone", async () => {
 // 候補が 12 件の値を選ぶドロワーは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（FilterSelectOpenPhone）
 test("test_filter_select_open_phone", async () => {
   // 準備・実行
-  const page = await open("filter-select-open-phone", {
-    width: 390,
-    height: 844,
+  const page = await open({
+    id: "filter-select-open-phone",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
@@ -1970,7 +2055,10 @@ test("test_filter_select_open_phone", async () => {
 // 表のメニューのパネルは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（TableMenuOpenPhone）
 test("test_table_menu_open_phone", async () => {
   // 準備・実行
-  const page = await open("table-menu-open-phone", { width: 390, height: 844 });
+  const page = await open({
+    id: "table-menu-open-phone",
+    viewport: { width: 390, height: 844 },
+  });
   await waitForMenuPlaced(page);
   // 検証
   const menu = page.locator(".mdmark-table-menu-panel:not([hidden])");
@@ -1992,7 +2080,7 @@ test("test_table_menu_open_phone", async () => {
 // `+reorder` だけの表のパネルはタイトルが `並び順` で、目のアイコンを出さない（SettingsReorderOnly）
 test("test_settings_reorder_only", async () => {
   // 準備・実行
-  const page = await open("settings-reorder-only");
+  const page = await open({ id: "settings-reorder-only" });
   // 検証
   const panel = page.locator(".mdmark-table-settings:not([hidden])");
   await expect(
@@ -2009,7 +2097,7 @@ test("test_settings_reorder_only", async () => {
 // 説明を名前の上へドラッグしている間、説明の行を薄くし、名前の上の境に線を出す（ReorderDragging）
 test("test_reorder_dragging", async () => {
   // 準備・実行
-  const page = await open("reorder-dragging");
+  const page = await open({ id: "reorder-dragging" });
   // 検証
   const item = (column: number) =>
     page.locator(`.mdmark-table-settings-item[data-column="${column}"]`);
@@ -2034,7 +2122,7 @@ test("test_reorder_dragging", async () => {
 // 説明・名前・既定・型の順に並べ、説明を隠し、ボタンにバッジ `1` を出す（Reordered）
 test("test_reordered", async () => {
   // 準備・実行
-  const page = await open("reordered");
+  const page = await open({ id: "reordered" });
   // 検証
   const order = await page
     .locator("#storybook-root tbody tr:first-child td")
@@ -2048,8 +2136,8 @@ test("test_reordered", async () => {
     "既定",
     "型",
   ]);
-  expect((await hiddenCells(page, 0)).every(Boolean)).toBe(true);
-  expect((await hiddenCells(page, 1)).some(Boolean)).toBe(false);
+  expect((await hiddenCells({ page, column: 0 })).every(Boolean)).toBe(true);
+  expect((await hiddenCells({ page, column: 1 })).some(Boolean)).toBe(false);
   await expect(
     page
       .locator("button.mdmark-table-menu .mdmark-table-tool-badge")
@@ -2060,7 +2148,7 @@ test("test_reordered", async () => {
 // pinMode: through で、2 行の見出しで名前をピン止めした表のパネルを、ピン止めの列・設定の範囲・範囲の外の列に分ける（ReorderGroups）
 test("test_reorder_groups", async () => {
   // 準備・実行
-  const page = await open("reorder-groups");
+  const page = await open({ id: "reorder-groups" });
   // 検証
   await expect(
     page.locator(".mdmark-table-settings-group").allInnerTexts(),
@@ -2089,7 +2177,7 @@ function shownTreePaths(page: Page): Promise<string[]> {
 // 表に無い親を薄い斜体で補い、型のバッジとチップ・必須の *・既定を出す（Tree）
 test("test_tree", async () => {
   // 準備・実行
-  const page = await open("tree");
+  const page = await open({ id: "tree" });
   // 検証
   await expect(shownTreePaths(page)).resolves.toEqual([
     "features",
@@ -2127,7 +2215,7 @@ test("test_tree", async () => {
 // aliases[] を畳むと、ボタンが閉じた向きになり子孫を隠す（TreeFolded）
 test("test_tree_folded", async () => {
   // 準備・実行
-  const page = await open("tree-folded");
+  const page = await open({ id: "tree-folded" });
   // 検証
   await expect(shownTreePaths(page)).resolves.toEqual([
     "features",
@@ -2145,7 +2233,7 @@ test("test_tree_folded", async () => {
 // キーの列を id で絞り込むと、aliases[] と aliases[].id だけを出し、id に色を付ける（TreeFiltered）
 test("test_tree_filtered", async () => {
   // 準備・実行
-  const page = await open("tree-filtered");
+  const page = await open({ id: "tree-filtered" });
   // 検証
   await expect(shownTreePaths(page)).resolves.toEqual([
     "aliases[]",
@@ -2162,7 +2250,7 @@ test("test_tree_filtered", async () => {
 // features.html の行を選ぶと、同じ親の範囲の縦線を濃くする（TreeSelected）
 test("test_tree_selected", async () => {
   // 準備・実行
-  const page = await open("tree-selected");
+  const page = await open({ id: "tree-selected" });
   // 検証
   await expect(
     page.locator('tr[data-path="features.html"]').getAttribute("aria-selected"),
@@ -2195,7 +2283,7 @@ test("test_tree_selected", async () => {
 // 見本を結んだ表で選んだパスの行に、開いているタブの見本で色を付ける（TreeExample）
 test("test_tree_example", async () => {
   // 準備・実行
-  const page = await open("tree-example");
+  const page = await open({ id: "tree-example" });
   // 検証
   const linked = page.locator(
     '.mdmark-tree-example [role="tabpanel"]:not([hidden]) .mdmark-yaml-line.is-linked',
@@ -2214,7 +2302,7 @@ test("test_tree_example", async () => {
 // 選んだキーが開いているタブの見本に無いときは、見本に色を付けない（TreeExampleMissing）
 test("test_tree_example_missing", async () => {
   // 準備・実行
-  const page = await open("tree-example-missing");
+  const page = await open({ id: "tree-example-missing" });
   // 検証
   await expect(
     page.locator(".mdmark-tree-example .mdmark-yaml-line.is-linked").count(),
@@ -2229,7 +2317,7 @@ test("test_tree_example_missing", async () => {
 // 見本を隠すと、ボタンの文言が `見本を表示` で `aria-expanded="false"`（TreeExampleHidden）
 test("test_tree_example_hidden", async () => {
   // 準備・実行
-  const page = await open("tree-example-hidden");
+  const page = await open({ id: "tree-example-hidden" });
   // 検証
   const toggle = page.locator("button.mdmark-tree-example-toggle");
   await expect(toggle.innerText()).resolves.toContain("見本を表示");
@@ -2266,7 +2354,7 @@ function toolBoxes(page: Page) {
 // 表のメニューのボタンはアイコンだけで、隠した列の数のバッジを持つ（ColumnsButtonA）
 test("test_columns_button_a", async () => {
   // 準備・実行
-  const page = await open("columns-button-a");
+  const page = await open({ id: "columns-button-a" });
   // 検証
   const tools = await toolBoxes(page);
   expect(tools).toHaveLength(1);
@@ -2286,7 +2374,13 @@ test("test_columns_button_a", async () => {
 });
 
 /** ページに axe-core を読み込み、表（`.mdmark-table`）の中の、指定したルールの違反の要素（`target` のセレクタ）を返却する */
-async function tableAxeViolations(page: Page, rule: string): Promise<string[]> {
+async function tableAxeViolations({
+  page,
+  rule,
+}: {
+  page: Page;
+  rule: string;
+}): Promise<string[]> {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
@@ -2359,7 +2453,7 @@ function resizeHandles(page: Page): Promise<
 // resize の表の最下段の各列の見出しの右端に、線を出していないつまみがあり、操作を付けない描画でも値の属性を持ち、axe-core の aria-required-attr が出ない（Resizable）
 test("test_resizable", async () => {
   // 準備・実行
-  const page = await open("resizable");
+  const page = await open({ id: "resizable" });
   // 検証
   const handles = await resizeHandles(page);
   expect(handles.map((handle) => handle.label)).toEqual([
@@ -2379,16 +2473,16 @@ test("test_resizable", async () => {
       "aria-valuemax": "0",
     });
   }
-  await expect(tableAxeViolations(page, "aria-required-attr")).resolves.toEqual(
-    [],
-  );
+  await expect(
+    tableAxeViolations({ page, rule: "aria-required-attr" }),
+  ).resolves.toEqual([]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
 // ドラッグしている列のつまみだけが線を出したままにする（ResizeDragging）
 test("test_resize_dragging", async () => {
   // 準備・実行
-  const page = await open("resize-dragging");
+  const page = await open({ id: "resize-dragging" });
   // 検証
   const handles = await resizeHandles(page);
   expect(handles.map((handle) => handle.dragging)).toEqual([
@@ -2403,7 +2497,7 @@ test("test_resize_dragging", async () => {
 // 名前の列だけが指定した幅を持つ（ColumnResized）
 test("test_column_resized", async () => {
   // 準備・実行
-  const page = await open("column-resized");
+  const page = await open({ id: "column-resized" });
   // 検証
   const handles = await resizeHandles(page);
   expect(handles.map((handle) => handle.resized)).toEqual([true, false, false]);
@@ -2413,7 +2507,7 @@ test("test_column_resized", async () => {
 // 一番長い行の幅より狭い幅を指定した wide= の列は、一番長い行の幅より狭くならず、折り返さず、隣の列に重ならない（WideResized）
 test("test_wide_resized", async () => {
   // 準備・実行
-  const page = await open("wide-resized");
+  const page = await open({ id: "wide-resized" });
   // 検証
   const cells = await page.evaluate(() =>
     [
@@ -2466,10 +2560,13 @@ async function boxOf(locator: Locator): Promise<{
 }
 
 /** 2 つの矩形が重なるか */
-function boxesOverlap(
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number },
-): boolean {
+function boxesOverlap({
+  a,
+  b,
+}: {
+  a: { x: number; y: number; width: number; height: number };
+  b: { x: number; y: number; width: number; height: number };
+}): boolean {
   return (
     a.x < b.x + b.width &&
     b.x < a.x + a.width &&
@@ -2504,7 +2601,7 @@ test("test_table_menu_open", async () => {
     .locator(".mdmark-sort, .mdmark-filter, .mdmark-pin")
     .all()) {
     if (await other.isVisible()) {
-      expect(boxesOverlap(button, await boxOf(other))).toBe(false);
+      expect(boxesOverlap({ a: button, b: await boxOf(other) })).toBe(false);
     }
   }
   // 検証: メニューはボタンの下に右端をそろえて開く
@@ -2520,7 +2617,7 @@ test("test_table_menu_open", async () => {
 // 件数だけの表のメニューは件数の文字だけを持ち、メニューそのものがフォーカスを受ける（TableMenuCountOnly）
 test("test_table_menu_count_only", async () => {
   // 準備・実行
-  const page = await open("table-menu-count-only");
+  const page = await open({ id: "table-menu-count-only" });
   // 検証
   const menu = page.locator(".mdmark-table-menu-panel:not([hidden])");
   await expect(menu.innerText()).resolves.toBe("3 / 3 件を表示");
@@ -2533,7 +2630,7 @@ test("test_table_menu_count_only", async () => {
 // はみ出す表のメニューのボタンは、横のスクロールの外にあり、表を横にスクロールしても表の右上に残る（TableMenuOverflow）
 test("test_table_menu_overflow", async () => {
   // 準備・実行
-  const page = await open("table-menu-overflow");
+  const page = await open({ id: "table-menu-overflow" });
   await waitForMenuPlaced(page);
   const button = page.locator("button.mdmark-table-menu");
   const scroller = page.locator(".mdmark-table-scroll");
@@ -2573,7 +2670,7 @@ test("test_table_menu_overflow", async () => {
 // 空白を持たない行内のコードの列と区切りの無い英数字の列は、一番長い行の幅以上で描き、セルの中身が隣の列に重ならず、表の中で横にスクロールする（LongCodeCells）
 test("test_long_code_cells", async () => {
   // 準備・実行
-  const page = await open("long-code-cells");
+  const page = await open({ id: "long-code-cells" });
   // 検証: どのセルも中身がはみ出さず、コード・ID の列は一番長い行の幅以上
   const result = await page.evaluate(() => {
     const cells = [
@@ -2629,7 +2726,7 @@ function bodyRowLocator(page: Page): Locator {
 // 行ごとの指定を持つ表で開く（RowOptions）
 test("test_row_options", async () => {
   // 準備・実行
-  const page = await open("row-options");
+  const page = await open({ id: "row-options" });
   // 検証
   const rows = await bodyRowLocator(page).evaluateAll((items) =>
     items.map((row) => ({
@@ -2656,7 +2753,7 @@ test("test_row_options", async () => {
 // 2 行目が選択中の表で開く（RowSelected）
 test("test_row_selected", async () => {
   // 準備・実行
-  const page = await open("row-selected");
+  const page = await open({ id: "row-selected" });
   // 検証
   const rows = await bodyRowLocator(page).evaluateAll((items) =>
     items.map((row) => ({
@@ -2685,7 +2782,7 @@ function addFields(
 // 行の追加の入力行を開いた表で開く（AddInput）
 test("test_add_input", async () => {
   // 準備・実行
-  const page = await open("add-input");
+  const page = await open({ id: "add-input" });
   // 検証
   await expect(addFields(page)).resolves.toEqual([
     { label: "行のキー", value: "t-6" },
@@ -2721,7 +2818,7 @@ function keyError(
 // 既にある行のキーで追加を押した表で開く（AddInputDuplicateKey）
 test("test_add_input_duplicate_key", async () => {
   // 準備・実行
-  const page = await open("add-input-duplicate-key");
+  const page = await open({ id: "add-input-duplicate-key" });
   // 検証
   await expect(keyError(page)).resolves.toEqual({
     invalid: "true",
@@ -2740,7 +2837,7 @@ test("test_add_input_duplicate_key", async () => {
 // 行のキーを空のまま追加を押した表で開く（AddInputEmptyKey）
 test("test_add_input_empty_key", async () => {
   // 準備・実行
-  const page = await open("add-input-empty-key");
+  const page = await open({ id: "add-input-empty-key" });
   // 検証
   await expect(keyError(page)).resolves.toEqual({
     invalid: "true",
@@ -2752,7 +2849,7 @@ test("test_add_input_empty_key", async () => {
 // 値の配列のタグの列を全てを含むで絞った表で開く（ArrayValues）
 test("test_array_values", async () => {
   // 準備・実行
-  const page = await open("array-values");
+  const page = await open({ id: "array-values" });
   // 検証
   const chips = await bodyRowLocator(page).evaluateAll((rows) =>
     rows.map(
@@ -2792,7 +2889,7 @@ test("test_array_values", async () => {
 // チップの代わりに使用する側の中身を描いたタグの列を、行の値で全てを含むで絞った表で開く（ArrayValuesRendered）
 test("test_array_values_rendered", async () => {
   // 準備・実行
-  const page = await open("array-values-rendered");
+  const page = await open({ id: "array-values-rendered" });
   // 検証
   const cells = await bodyRowLocator(page).evaluateAll((rows) =>
     rows.map((row) => ({
@@ -2828,7 +2925,7 @@ test("test_array_values_rendered", async () => {
 // 状態の列に options を持つ表で、状態の絞り込みのドロワーを開く（FilterOptionsOrder）
 test("test_filter_options_order", async () => {
   // 準備・実行
-  const page = await open("filter-options-order");
+  const page = await open({ id: "filter-options-order" });
   // 検証
   await expect(
     page
@@ -2844,7 +2941,7 @@ test("test_filter_options_order", async () => {
 // セルが入力欄・選択欄の列で、見積もった幅の表で開く（InputCells）
 test("test_input_cells", async () => {
   // 準備・実行
-  const page = await open("input-cells");
+  const page = await open({ id: "input-cells" });
   // 検証
   const controls = await page
     .locator("#storybook-root tbody td :is(input, select)")
@@ -2894,7 +2991,10 @@ function visibleHeadTexts(page: Page): Promise<string[]> {
 // 狭い幅で担当と更新日の列を隠し、タイトルと状態の 2 列が幅に収まる（NarrowHidden）
 test("test_narrow_hidden", async () => {
   // 準備・実行
-  const page = await open("narrow-hidden", { width: 390, height: 844 });
+  const page = await open({
+    id: "narrow-hidden",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   await expect(visibleHeadTexts(page)).resolves.toEqual(["タイトル", "状態"]);
   const shownCells = await bodyRowLocator(page).evaluateAll((rows) =>
@@ -2918,7 +3018,7 @@ test("test_narrow_hidden", async () => {
 // テーブル設定のパネルで、狭い幅で隠した列の目のアイコンを押せなくし、案内を別の行に出す（NarrowHiddenSettingsOpen）
 test("test_narrow_hidden_settings_open", async () => {
   // 準備・実行
-  const page = await open("narrow-hidden-settings-open");
+  const page = await open({ id: "narrow-hidden-settings-open" });
   // 検証
   const items = page.locator(".mdmark-table-settings-item");
   await expect(
@@ -2953,7 +3053,7 @@ test("test_narrow_hidden_settings_open", async () => {
 // 全ての列を上揃えにし、長いタイトルが折り返しても他の列の中身が行の上端に並ぶ（CellsTop）
 test("test_cells_top", async () => {
   // 準備・実行
-  const page = await open("cells-top");
+  const page = await open({ id: "cells-top" });
   // 検証
   const tops = await bodyRowLocator(page)
     .nth(1)
@@ -2976,10 +3076,13 @@ test("test_cells_top", async () => {
 });
 
 /** 要素ごとに、自身から祖先へたどって最初に背景を塗る要素の背景（色と画像）。透明な要素は後ろの塗りを見せるため、見えている塗りを返却する */
-function paintedBackgrounds(
-  page: Page,
-  selector: string,
-): Promise<Array<{ color: string; image: string }>> {
+function paintedBackgrounds({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Array<{ color: string; image: string }>> {
   return page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       for (
@@ -3012,13 +3115,19 @@ function paintedBackgrounds(
 }
 
 /** 本文の行のセル・ピン止めした列・開いた浮く部品に見えている塗りが、縞模様でない不透明な色か */
-async function expectOpaque(page: Page, floating: string): Promise<void> {
+async function expectOpaque({
+  page,
+  floating,
+}: {
+  page: Page;
+  floating: string;
+}): Promise<void> {
   for (const selector of [
     "#storybook-root tbody td",
     "#storybook-root tbody .is-pinned-col",
     floating,
   ]) {
-    const painted = await paintedBackgrounds(page, selector);
+    const painted = await paintedBackgrounds({ page, selector });
     expect(painted.length, selector).toBeGreaterThan(0);
     for (const paint of painted) {
       expect(paint, selector).toEqual({
@@ -3032,31 +3141,37 @@ async function expectOpaque(page: Page, floating: string): Promise<void> {
 // --mdmark-color-bg を透明にした表でテーブル設定を開く（TransparentPageBg）
 test("test_transparent_page_bg", async () => {
   // 準備・実行
-  const page = await open("transparent-page-bg");
+  const page = await open({ id: "transparent-page-bg" });
   // 検証
-  await expectOpaque(page, ".mdmark-table-settings:not([hidden])");
+  await expectOpaque({
+    page,
+    floating: ".mdmark-table-settings:not([hidden])",
+  });
 });
 
 // --mdmark-color-bg を透明にした表で表のメニューを開く（TransparentPageBgMenu）
 test("test_transparent_page_bg_menu", async () => {
   // 準備・実行
-  const page = await open("transparent-page-bg-menu");
+  const page = await open({ id: "transparent-page-bg-menu" });
   // 検証
-  await expectOpaque(page, ".mdmark-table-menu-panel:not([hidden])");
+  await expectOpaque({
+    page,
+    floating: ".mdmark-table-menu-panel:not([hidden])",
+  });
 });
 
 // --mdmark-color-bg を透明にした表で絞り込みのドロワーを開く（TransparentPageBgFilter）
 test("test_transparent_page_bg_filter", async () => {
   // 準備・実行
-  const page = await open("transparent-page-bg-filter");
+  const page = await open({ id: "transparent-page-bg-filter" });
   // 検証
-  await expectOpaque(page, ".mdmark-filter-drawer:not([hidden])");
+  await expectOpaque({ page, floating: ".mdmark-filter-drawer:not([hidden])" });
 });
 
 // ピン止めした列を持つ表を横にスクロールし、用語の下線をピン止めした列の後ろへ回す（PinnedOverTerms）
 test("test_pinned_over_terms", async () => {
   // 準備・実行
-  const page = await open("pinned-over-terms");
+  const page = await open({ id: "pinned-over-terms" });
   await page.waitForFunction(
     () => (document.querySelector(".mdmark-table-scroll")?.scrollLeft ?? 0) > 0,
   );
@@ -3089,7 +3204,10 @@ test("test_pinned_over_terms", async () => {
   expect(result.behind).toBe(true);
   expect(result.covered.every(Boolean)).toBe(true);
   await expect(
-    paintedBackgrounds(page, "#storybook-root tbody .is-pinned-col"),
+    paintedBackgrounds({
+      page,
+      selector: "#storybook-root tbody .is-pinned-col",
+    }),
   ).resolves.toEqual([
     { color: expect.stringMatching(/^rgb\(/), image: "none" },
   ]);
@@ -3098,7 +3216,10 @@ test("test_pinned_over_terms", async () => {
 // 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（LongCodeWrapped）
 test("test_long_code_wrapped", async () => {
   // 準備・実行
-  const page = await open("long-code-wrapped", { width: 1280, height: 800 });
+  const page = await open({
+    id: "long-code-wrapped",
+    viewport: { width: 1280, height: 800 },
+  });
   // 列の幅を中身から決め終えるまで待つ
   await page.waitForFunction(() =>
     [

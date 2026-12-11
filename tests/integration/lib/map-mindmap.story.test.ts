@@ -49,7 +49,7 @@ test("test_default", async () => {
   expect(items).toHaveLength(14);
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
   const root = items.find((item) => item.id === "root") as Box;
   for (const item of items.filter((item) => item.id !== "root"))
     expect(item.left, item.id).toBeGreaterThan(root.left);

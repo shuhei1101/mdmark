@@ -7,11 +7,15 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 注意書きのストーリーを開き、種類の class・タイトルの文字・タイトルと面と枠の線の色を確認する */
-async function expectKind(
-  id: string,
-  kind: string,
-  title: string,
-): Promise<void> {
+async function expectKind({
+  id,
+  kind,
+  title,
+}: {
+  id: string;
+  kind: string;
+  title: string;
+}): Promise<void> {
   const page = await holder.openStory(`parts-callout--${id}`);
   const alert = page.locator(`.markdown-alert-${kind}`);
   await expect(alert.count()).resolves.toBe(1);
@@ -27,18 +31,20 @@ async function expectKind(
   });
   // タイトルは種類の色、面は種類の色を地の色に 7%、枠の線は 40% 混ぜた色
   const kindColor = `var(--mdmark-color-callout-${kind})`;
-  expect(colors.title).toBe(await resolveColor(page, kindColor));
+  expect(colors.title).toBe(
+    await resolveColor({ page, expression: kindColor }),
+  );
   expect(colors.border).toBe(
-    await resolveColor(
+    await resolveColor({
       page,
-      `color-mix(in oklab, ${kindColor} 40%, var(--mdmark-color-bg))`,
-    ),
+      expression: `color-mix(in oklab, ${kindColor} 40%, var(--mdmark-color-bg))`,
+    }),
   );
   expect(colors.background).toBe(
-    await resolveColor(
+    await resolveColor({
       page,
-      `color-mix(in oklab, ${kindColor} 7%, var(--mdmark-color-bg))`,
-    ),
+      expression: `color-mix(in oklab, ${kindColor} 7%, var(--mdmark-color-bg))`,
+    }),
   );
   expect(colors.border).not.toBe(colors.title);
   const icon = await heading.evaluate(
@@ -48,19 +54,23 @@ async function expectKind(
 }
 
 // 補足の注意書きは、タイトル「補足」を種類の色で出す（Note）
-test("test_note", () => expectKind("note", "note", "補足"));
+test("test_note", () =>
+  expectKind({ id: "note", kind: "note", title: "補足" }));
 
 // ヒントの注意書きは、タイトル「ヒント」を種類の色で出す（Tip）
-test("test_tip", () => expectKind("tip", "tip", "ヒント"));
+test("test_tip", () => expectKind({ id: "tip", kind: "tip", title: "ヒント" }));
 
 // 重要の注意書きは、タイトル「重要」を種類の色で出す（Important）
-test("test_important", () => expectKind("important", "important", "重要"));
+test("test_important", () =>
+  expectKind({ id: "important", kind: "important", title: "重要" }));
 
 // 警告の注意書きは、タイトル「警告」を種類の色で出す（Warning）
-test("test_warning", () => expectKind("warning", "warning", "警告"));
+test("test_warning", () =>
+  expectKind({ id: "warning", kind: "warning", title: "警告" }));
 
 // 注意の注意書きは、タイトル「注意」を種類の色で出す（Caution）
-test("test_caution", () => expectKind("caution", "caution", "注意"));
+test("test_caution", () =>
+  expectKind({ id: "caution", kind: "caution", title: "注意" }));
 
 // 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（Collapsed）
 test("test_collapsed", async () => {

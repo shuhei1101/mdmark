@@ -71,7 +71,13 @@ function renumberedHref(options: {
 }
 
 /** 番号・ツールチップ・一覧の項目の `id` を、ページの中で一意な値にもう一度振り、それを指す `href`・`aria-describedby`・`aria-details` も修正する */
-function renumberIds(root: HTMLElement, base: number): void {
+function renumberIds({
+  root,
+  base,
+}: {
+  root: HTMLElement;
+  base: number;
+}): void {
   const renamed = new Map<string, string>();
   for (const element of root.querySelectorAll<HTMLElement>(
     `.mdmark-fn-link[id], .mdmark-fn-tip[id], .mdmark-fn-item[id], [id^="${OWNER_PREFIX}"]`,
@@ -148,7 +154,13 @@ function clearPlace(ref: HTMLElement): void {
 }
 
 /** `root` の中から、`href` の最後の `#` の後ろの `id` の要素を参照する。まとめた HTML は同じ文書の中のアンカーを `#/{文書のパス}#{id}` に書き換える */
-function targetOf(root: HTMLElement, link: Element): HTMLElement | null {
+function targetOf({
+  root,
+  link,
+}: {
+  root: HTMLElement;
+  link: Element;
+}): HTMLElement | null {
   const href = link.getAttribute("href") ?? "";
   return href.startsWith("#")
     ? root.querySelector<HTMLElement>(
@@ -166,8 +178,8 @@ export function attachFootnotes(options: {
 }): () => void {
   const { root, placement } = options;
   attachCounter += 1;
-  renumberIds(root, attachCounter);
-  const refs = ownedElements<HTMLElement>(root, ".mdmark-fn-ref");
+  renumberIds({ root, base: attachCounter });
+  const refs = ownedElements<HTMLElement>({ root, selector: ".mdmark-fn-ref" });
   const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
 
   /** ツールチップを閉じ、配置した位置を削除する */
@@ -211,7 +223,13 @@ export function attachFootnotes(options: {
   let openedByTouch: HTMLElement | null = null;
 
   /** 番号のリンクの `pointerdown`: タッチで閉じた番号なら `is-dismissed` を削除して開き、続く `click` で一覧へ移らないよう記録する。開いた番号のタッチとマウス・ペンでは記録を削除する */
-  const openByTouch = (ref: HTMLElement, event: PointerEvent): void => {
+  const openByTouch = ({
+    ref,
+    event,
+  }: {
+    ref: HTMLElement;
+    event: PointerEvent;
+  }): void => {
     if (
       !(event.target instanceof Element) ||
       !event.target.closest(".mdmark-fn-link")
@@ -246,7 +264,10 @@ export function attachFootnotes(options: {
           }
         },
       ],
-      ["pointerdown", (event) => openByTouch(ref, event as PointerEvent)],
+      [
+        "pointerdown",
+        (event) => openByTouch({ ref, event: event as PointerEvent }),
+      ],
       ["focusin", () => open(ref)],
       ["focusout", () => closeLater(ref)],
     ];
@@ -262,7 +283,11 @@ export function attachFootnotes(options: {
       event.target instanceof Element
         ? event.target.closest(".mdmark-fn-link, .mdmark-fn-back")
         : null;
-    if (!link || !root.contains(link) || !ownsElement(root, link)) {
+    if (
+      !link ||
+      !root.contains(link) ||
+      !ownsElement({ root, element: link })
+    ) {
       return;
     }
     const ref = link.closest<HTMLElement>(".mdmark-fn-ref");
@@ -272,7 +297,7 @@ export function attachFootnotes(options: {
       event.preventDefault();
       return;
     }
-    const target = targetOf(root, link);
+    const target = targetOf({ root, link });
     if (!target) {
       return;
     }

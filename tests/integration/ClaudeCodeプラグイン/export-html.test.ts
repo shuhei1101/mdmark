@@ -29,11 +29,15 @@ test("test_normal", async () => {
   // 準備
   const dir = await createTempDir();
   const cliDir = await createTempDir();
-  await writeFiles(dir, PROJECT_FILES);
-  await writeFiles(cliDir, PROJECT_FILES);
+  await writeFiles({ root: dir, files: PROJECT_FILES });
+  await writeFiles({ root: cliDir, files: PROJECT_FILES });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "export_html", { file: "guide.md" });
+  const result = await callTool({
+    client,
+    name: "export_html",
+    args: { file: "guide.md" },
+  });
   // 検証
   expect(result.isError).toBe(false);
   const json = JSON.parse(result.texts[0] ?? "");
@@ -41,7 +45,7 @@ test("test_normal", async () => {
   expect(json.warnings).toEqual([]);
   expect(existsSync(json.out)).toBe(true);
   // 同じ文書で実行した mdmark export の HTML と中身が同じ
-  await runCli(["export", "guide.md"], cliDir);
+  await runCli({ args: ["export", "guide.md"], cwd: cliDir });
   expect(await readFile(json.out, "utf8")).toBe(
     await readFile(join(cliDir, "guide.html"), "utf8"),
   );
@@ -54,22 +58,30 @@ test("test_normal_when_traces_kept", async () => {
   const plainDir = await createTempDir();
   const cliDir = await createTempDir();
   for (const target of [dir, plainDir, cliDir]) {
-    await writeFiles(target, PROJECT_FILES);
+    await writeFiles({ root: target, files: PROJECT_FILES });
   }
   const client = await connectHttp({ projectDir: dir });
   const plainClient = await connectHttp({ projectDir: plainDir });
   // 実行
-  const result = await callTool(client, "export_html", {
-    file: "guide.md",
-    keep_traces: true,
+  const result = await callTool({
+    client,
+    name: "export_html",
+    args: {
+      file: "guide.md",
+      keep_traces: true,
+    },
   });
-  const plain = await callTool(plainClient, "export_html", {
-    file: "guide.md",
+  const plain = await callTool({
+    client: plainClient,
+    name: "export_html",
+    args: {
+      file: "guide.md",
+    },
   });
   // 検証
   expect(result.isError).toBe(false);
   const html = await readFile(JSON.parse(result.texts[0] ?? "").out, "utf8");
-  await runCli(["export", "guide.md", "--keep-traces"], cliDir);
+  await runCli({ args: ["export", "guide.md", "--keep-traces"], cwd: cliDir });
   expect(html).toBe(await readFile(join(cliDir, "guide.html"), "utf8"));
   expect(html).toContain('class="mdmark"');
   expect(html).toContain(":root{--mdmark-version:");
@@ -85,10 +97,14 @@ test("test_normal_when_traces_kept", async () => {
 test("test_error_when_file_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, PROJECT_FILES);
+  await writeFiles({ root: dir, files: PROJECT_FILES });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "export_html", { file: "missing.md" });
+  const result = await callTool({
+    client,
+    name: "export_html",
+    args: { file: "missing.md" },
+  });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("missing.md");
@@ -100,7 +116,11 @@ test("test_error_when_project_dir_missing", async () => {
   // 準備
   const client = await connectHttp();
   // 実行
-  const result = await callTool(client, "export_html", { file: "guide.md" });
+  const result = await callTool({
+    client,
+    name: "export_html",
+    args: { file: "guide.md" },
+  });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("project_dir");

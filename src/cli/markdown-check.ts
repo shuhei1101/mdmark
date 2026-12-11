@@ -60,7 +60,7 @@ function splitKeyPath(key: string): Array<string | number> {
 /** たどったキーのパスの文字（`items[0]`） */
 function joinKeyPath(parts: Array<string | number>): string {
   return parts
-    .map((part, position) =>
+    .map((...[part, position]) =>
       typeof part === "number"
         ? `[${part}]`
         : position === 0
@@ -85,10 +85,13 @@ function nodeTypeName(node: Node | null | undefined): string {
 }
 
 /** YAML のファイルを読み込み、文書と行の数え方を返却する。開けない・YAML として読めないときは例外を投げる */
-async function readYamlDocument(
-  path: string,
-  name: string,
-): Promise<{ document: Document.Parsed; lineCounter: LineCounter }> {
+async function readYamlDocument({
+  path,
+  name,
+}: {
+  path: string;
+  name: string;
+}): Promise<{ document: Document.Parsed; lineCounter: LineCounter }> {
   let text: string;
   try {
     text = await readFile(path, "utf8");
@@ -160,7 +163,7 @@ export async function readYamlKey(options: {
 }): Promise<{ value: string; lineOf: (line: number) => number }> {
   const { path, key } = options;
   const name = basename(path);
-  const { document, lineCounter } = await readYamlDocument(path, name);
+  const { document, lineCounter } = await readYamlDocument({ path, name });
   if (!KEY_PATH_PATTERN.test(key)) {
     throw new CliError(
       `--key の ${key} をキーのパスとして読み込めません。マップのキーを . で、配列の要素を [位置] でつないでください（例 items[0].body）。`,
@@ -207,13 +210,16 @@ function valueLineOf(options: {
 }
 
 /** `cwd` から上へ探した設定ファイル（`config` を指定すればそのファイル）を読み込む。`config` を指定せずに見つからなければ `undefined` */
-async function readConfigIfAny(
-  cwd: string,
-  config: string | undefined,
-): Promise<LoadedConfig | undefined> {
+async function readConfigIfAny({
+  cwd,
+  config,
+}: {
+  cwd: string;
+  config: string | undefined;
+}): Promise<LoadedConfig | undefined> {
   let path: string;
   try {
-    path = await findConfigFile(cwd, config);
+    path = await findConfigFile({ cwd, explicit: config });
   } catch (error) {
     if (config === undefined && error instanceof CliError) {
       return undefined;
@@ -221,20 +227,26 @@ async function readConfigIfAny(
     throw error;
   }
   const read = await loadConfig(path);
-  const { config: validated } = validateConfig(read.raw, basename(path));
+  const { config: validated } = validateConfig({
+    raw: read.raw,
+    file: basename(path),
+  });
   return { path, dir: read.dir, config: validated };
 }
 
 /** 点検する Markdown と、ずれの `file`・行の直し方。`--file` は YAML のキーの値、それ以外は `--text` の文字列 */
-async function readMarkdownSource(
+async function readMarkdownSource({
+  options,
+  loaded,
+}: {
   options: {
     cwd: string;
     text?: string | undefined;
     file?: string | undefined;
     key?: string | undefined;
-  },
-  loaded: LoadedConfig | undefined,
-): Promise<{
+  };
+  loaded: LoadedConfig | undefined;
+}): Promise<{
   markdown: string;
   file: string;
   lineOf: (line: number) => number;
@@ -294,21 +306,36 @@ export async function checkMarkdownSource(options: {
   importCode: (code: string) => Promise<unknown>;
 }): Promise<CheckIssue[]> {
   const { cwd, importCode } = options;
-  const loaded = await readConfigIfAny(cwd, options.config);
+  const loaded = await readConfigIfAny({ cwd, config: options.config });
   const config: CliConfig = loaded?.config ?? {};
-  const { markdown, file, lineOf } = await readMarkdownSource(options, loaded);
+  const { markdown, file, lineOf } = await readMarkdownSource({
+    options,
+    loaded,
+  });
   const directives = loaded
-    ? (await loadExtensionDirectives(loaded, basename(loaded.path), importCode))
-        .directives
+    ? (
+        await loadExtensionDirectives({
+          loaded,
+          file: basename(loaded.path),
+          importCode,
+        })
+      ).directives
     : new Set<string>();
   const document = [{ path: file, markdown }];
   const warnings = markdownWarnings({ markdown, config, file });
-  const maps = checkMaps(document, resolveConfig({ config }));
-  const unknownMarks = checkUnknownMarks(document, config, directives);
+  const maps = checkMaps({
+    documents: document,
+    config: resolveConfig({ config }),
+  });
+  const unknownMarks = checkUnknownMarks({
+    documents: document,
+    config,
+    directives,
+  });
   return [...warnings, ...unknownMarks, ...maps]
-    .map((issue, order) => ({ issue, order }))
+    .map((...[issue, order]) => ({ issue, order }))
     .sort(
-      (a, b) =>
+      (...[a, b]) =>
         Number(a.issue.where) - Number(b.issue.where) ||
         issueRank(a.issue) - issueRank(b.issue) ||
         a.order - b.order,

@@ -32,41 +32,56 @@ suite("プレビューをリロードする", () => {
   // 描けないときの「リロード」から、配布物を再読み込みして描く
   test("test_normal", async () => {
     // 準備: 配布物を読み込めずにオフラインの理由を出している
-    await writeFixture("guide.md", await guideMarkdown());
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
     await stub.setMode({ tags: "ok", dist: "drop" });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitFor(() =>
-      record.received.some((message) => message.type === "loadFailed"),
-    );
-    await waitFor(
-      async () => (await inspect(".mdmark-preview-notice")).length === 1,
-    );
+    await waitFor({
+      condition: () =>
+        record.received.some((message) => message.type === "loadFailed"),
+    });
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-preview-notice" })).length === 1,
+    });
     await stub.setMode({ tags: "ok", dist: "ok" });
     await stub.clear();
     // 実行: 「リロード」のボタンが送信する reload を、Webview から届いたことにする
-    deliver(record, { type: "reload" });
+    deliver({ record, message: { type: "reload" } });
     // 検証
     await waitForRendered(record);
     assert.strictEqual(await tagRequestCount(), 1);
-    await waitFor(
-      async () => (await inspect(".mdmark-preview-notice")).length === 0,
-    );
-    await waitFor(
-      async () =>
-        (await inspect('figure.mdmark-diagram[data-diagram="map"]')).length > 0,
-      { message: "map の構成図が描かれていない" },
-    );
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-preview-notice" })).length === 0,
+    });
+    await waitFor({
+      condition: async () =>
+        (
+          await inspect({
+            selector: 'figure.mdmark-diagram[data-diagram="map"]',
+          })
+        ).length > 0,
+      options: { message: "map の構成図が描かれていない" },
+    });
     assert.ok(
-      (await inspect("h1")).some((item) => item.text.includes("見出し")),
+      (await inspect({ selector: "h1" })).some((item) =>
+        item.text.includes("見出し"),
+      ),
     );
   });
 
   // mdmark.refreshPreview で、新しく打たれたバージョンを読み込む
   test("test_normal_when_from_command", async () => {
     // 準備
-    await writeFixture("guide.md", await guideMarkdown());
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
@@ -77,9 +92,15 @@ suite("プレビューをリロードする", () => {
     await vscode.commands.executeCommand("mdmark.refreshPreview");
     // 検証
     await waitForRendered(record, 2);
-    assert.ok((await distRequests()).includes(distPath("v0.11.0", "index.js")));
     assert.ok(
-      (await distRequests()).includes(distPath("v0.11.0", "index.css")),
+      (await distRequests()).includes(
+        distPath({ version: "v0.11.0", file: "index.js" }),
+      ),
+    );
+    assert.ok(
+      (await distRequests()).includes(
+        distPath({ version: "v0.11.0", file: "index.css" }),
+      ),
     );
     assert.strictEqual(recordedPanels().length, 1);
   });
@@ -87,7 +108,10 @@ suite("プレビューをリロードする", () => {
   // プレビューを開いていないときは何もしない
   test("test_error_when_no_preview", async () => {
     // 準備
-    await writeFixture("guide.md", await guideMarkdown());
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.refreshPreview");

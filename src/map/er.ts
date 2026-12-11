@@ -117,7 +117,7 @@ const WORD_CARDINALITY: Record<string, ErCardinality> = {
   "0+": "0..n",
 };
 const WORDS = `(${Object.keys(WORD_CARDINALITY)
-  .sort((a, b) => b.length - a.length)
+  .sort((...[a, b]) => b.length - a.length)
   .map((word) => word.replace(/[()+]/g, "\\$&"))
   .join("|")})`;
 const WORD_RELATION_RE = new RegExp(
@@ -131,7 +131,13 @@ const STYLE_RE = /^(classDef|class|style)\s/;
 const REFERENCE_RE = /^参照:\s*([^.\s]+)\./;
 
 /** 読めない行の項目 */
-const unreadable = (line: number, raw: string): MapProblem => ({
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の erDiagram の記法（\`{テーブル} ||--o{ {テーブル} : "{ラベル}"\` など）で記載してください。`,
@@ -207,14 +213,17 @@ const relationEnds = (
 type OpenTable = { table: ErTable; line: number };
 
 /** テーブルの `{` の中の行を読む。`}` なら閉じて `undefined` を返却し、読めない行は項目を足す */
-const readInTable = (
-  current: OpenTable,
-  at: { text: string; line: number; raw: string; problems: MapProblem[] },
-): OpenTable | undefined => {
+const readInTable = ({
+  current,
+  at,
+}: {
+  current: OpenTable;
+  at: { text: string; line: number; raw: string; problems: MapProblem[] };
+}): OpenTable | undefined => {
   if (at.text === "}") return undefined;
   const column = readColumn(at.text);
   if (column) current.table.columns.push(column);
-  else at.problems.push(unreadable(at.line, at.raw));
+  else at.problems.push(unreadable({ line: at.line, raw: at.raw }));
   return current;
 };
 
@@ -231,7 +240,13 @@ type ErReading = {
 };
 
 /** テーブルを返却する（無ければ今の `subgraph` の中に作る） */
-const tableOf = (reading: ErReading, name: string): ErTable => {
+const tableOf = ({
+  reading,
+  name,
+}: {
+  reading: ErReading;
+  name: string;
+}): ErTable => {
   const found = reading.tables.get(name);
   if (found) return found;
   const table: ErTable = { name, columns: [] };
@@ -241,7 +256,13 @@ const tableOf = (reading: ErReading, name: string): ErTable => {
 };
 
 /** `subgraph` の行（読んだら true） */
-const readSubgraph = (reading: ErReading, text: string): boolean => {
+const readSubgraph = ({
+  reading,
+  text,
+}: {
+  reading: ErReading;
+  text: string;
+}): boolean => {
   const subgraph = SUBGRAPH_RE.exec(text);
   if (!subgraph) return false;
   const id = subgraph[1] ?? subgraph[2] ?? "";
@@ -258,7 +279,13 @@ const readSubgraph = (reading: ErReading, text: string): boolean => {
 };
 
 /** `end`・`direction` の行（読んだら true） */
-const readEndOrDirection = (reading: ErReading, text: string): boolean => {
+const readEndOrDirection = ({
+  reading,
+  text,
+}: {
+  reading: ErReading;
+  text: string;
+}): boolean => {
   if (text === "end" && reading.stack.length > 0) {
     reading.stack.pop();
     return true;
@@ -273,13 +300,16 @@ const readEndOrDirection = (reading: ErReading, text: string): boolean => {
 };
 
 /** テーブルの宣言の行（別名・`{` を含む。読んだら true） */
-const readTableLine = (
-  reading: ErReading,
-  at: { text: string; line: number },
-): boolean => {
+const readTableLine = ({
+  reading,
+  at,
+}: {
+  reading: ErReading;
+  at: { text: string; line: number };
+}): boolean => {
   const table = TABLE_RE.exec(at.text);
   if (!table) return false;
-  const found = tableOf(reading, table[1] ?? table[2] ?? "");
+  const found = tableOf({ reading, name: table[1] ?? table[2] ?? "" });
   const label = table[3] ?? table[4];
   if (label !== undefined) found.label = label.trim();
   if (table[5] !== undefined) reading.current = { table: found, line: at.line };
@@ -287,13 +317,19 @@ const readTableLine = (
 };
 
 /** 関連の行（読んだら true） */
-const readRelationLine = (reading: ErReading, text: string): boolean => {
+const readRelationLine = ({
+  reading,
+  text,
+}: {
+  reading: ErReading;
+  text: string;
+}): boolean => {
   const relation = readRelation(text);
   if (!relation) return false;
   // `subgraph` の ID を指す関連は、グループへの線にしてテーブルを作らない
   for (const name of [relation.from, relation.to])
     if (!reading.groups.some((group) => group.id === name))
-      tableOf(reading, name);
+      tableOf({ reading, name });
   reading.relations.push({
     id: `r${reading.relations.length + 1}`,
     ...relation,
@@ -302,15 +338,18 @@ const readRelationLine = (reading: ErReading, text: string): boolean => {
 };
 
 /** テーブルの外の 1 行を読む（読めなければ false） */
-const readOutside = (
-  reading: ErReading,
-  at: { text: string; line: number },
-): boolean =>
+const readOutside = ({
+  reading,
+  at,
+}: {
+  reading: ErReading;
+  at: { text: string; line: number };
+}): boolean =>
   STYLE_RE.test(at.text) ||
-  readSubgraph(reading, at.text) ||
-  readEndOrDirection(reading, at.text) ||
-  readTableLine(reading, at) ||
-  readRelationLine(reading, at.text);
+  readSubgraph({ reading, text: at.text }) ||
+  readEndOrDirection({ reading, text: at.text }) ||
+  readTableLine({ reading, at }) ||
+  readRelationLine({ reading, text: at.text });
 
 /** `erDiagram` の Mermaid を、テーブル・列・関連と読めない行の項目に読む */
 export const parseErDiagram = (source: string): ErDiagram => {
@@ -328,14 +367,17 @@ export const parseErDiagram = (source: string): ErDiagram => {
     const text = raw.replace(/%%.*$/, "").trim();
     if (line === 0 || text === "") continue;
     if (reading.current)
-      reading.current = readInTable(reading.current, {
-        text,
-        line,
-        raw,
-        problems,
+      reading.current = readInTable({
+        current: reading.current,
+        at: {
+          text,
+          line,
+          raw,
+          problems,
+        },
       });
-    else if (!readOutside(reading, { text, line }))
-      problems.push(unreadable(line, raw));
+    else if (!readOutside({ reading, at: { text, line } }))
+      problems.push(unreadable({ line, raw }));
   }
   if (reading.current) {
     problems.push({
@@ -364,10 +406,13 @@ export const parseErDiagram = (source: string): ErDiagram => {
 };
 
 /** テーブルが相手のテーブルとの関連の端をつなぐ列（参照のコメントの FK → 名前が相手で始まる FK → PK） */
-export const erColumnFor = (
-  table: ErTable,
-  other: string,
-): ErColumn | undefined =>
+export const erColumnFor = ({
+  table,
+  other,
+}: {
+  table: ErTable;
+  other: string;
+}): ErColumn | undefined =>
   table.columns.find(
     (column) =>
       column.keys.includes("FK") &&
@@ -379,10 +424,13 @@ export const erColumnFor = (
   table.columns.find((column) => column.keys.includes("PK"));
 
 /** 関連を無向の辺としてたどった、テーブルから各テーブルへの距離 */
-const distances = (
-  relations: ErRelation[],
-  origin: string,
-): Map<string, number> => {
+const distances = ({
+  relations,
+  origin,
+}: {
+  relations: ErRelation[];
+  origin: string;
+}): Map<string, number> => {
   const dist = new Map([[origin, 0]]);
   const queue = [origin];
   for (let at = 0; at < queue.length; at++) {
@@ -405,15 +453,19 @@ const distances = (
 };
 
 /** 2 つのテーブルをつなぐ最短の経路に乗る全ての関連と、1 の側から多の側へたどる関連 */
-export const erFanouts = (
-  relations: ErRelation[],
-  a: string,
-  b: string,
-):
+export const erFanouts = ({
+  relations,
+  a,
+  b,
+}: {
+  relations: ErRelation[];
+  a: string;
+  b: string;
+}):
   | { tables: string[]; relations: string[]; fanouts: ErFanout[] }
   | undefined => {
-  const fromA = distances(relations, a);
-  const fromB = distances(relations, b);
+  const fromA = distances({ relations, origin: a });
+  const fromB = distances({ relations, origin: b });
   const total = fromA.get(b);
   if (total === undefined) return undefined;
   const tables = new Set<string>([a, b]);
@@ -446,10 +498,13 @@ export const erFanouts = (
 };
 
 /** テーブルをノード、補足の分類をグループ、関連を線にした構成図の入力（向きは LR、分類の中は TB） */
-export const erToFlowchart = (
-  er: ErDiagram,
-  groups: Record<string, MapGroup>,
-): Flowchart => {
+export const erToFlowchart = ({
+  er,
+  groups,
+}: {
+  er: ErDiagram;
+  groups: Record<string, MapGroup>;
+}): Flowchart => {
   const owner = new Map<string, string>();
   for (const [id, group] of Object.entries(groups))
     for (const name of group.tables) if (!owner.has(name)) owner.set(name, id);
@@ -505,22 +560,33 @@ export const erToFlowchart = (
 /** 部品『mapのER図』の関連。端をつなぐ列は erColumnFor で選ぶ */
 export const erPartRelations = (er: ErDiagram): MapErRelation[] => {
   const tables = new Map(er.tables.map((table) => [table.name, table]));
-  const columnOf = (name: string, other: string): string | undefined => {
+  const columnOf = ({
+    name,
+    other,
+  }: {
+    name: string;
+    other: string;
+  }): string | undefined => {
     const table = tables.get(name);
-    return table === undefined ? undefined : erColumnFor(table, other)?.name;
+    return table === undefined
+      ? undefined
+      : erColumnFor({ table, other })?.name;
   };
   return er.relations.map((relation) => ({
     ...relation,
-    fromColumn: columnOf(relation.from, relation.to),
-    toColumn: columnOf(relation.to, relation.from),
+    fromColumn: columnOf({ name: relation.from, other: relation.to }),
+    toColumn: columnOf({ name: relation.to, other: relation.from }),
   }));
 };
 
 /** テーブルの列の名前ごとの説明（補足の `{テーブル}.{列}` の説明、無ければ列のコメント） */
-export const erColumnNotes = (
-  table: ErTable,
-  notes: Record<string, { text?: string | undefined }>,
-): Record<string, string> =>
+export const erColumnNotes = ({
+  table,
+  notes,
+}: {
+  table: ErTable;
+  notes: Record<string, { text?: string | undefined }>;
+}): Record<string, string> =>
   Object.fromEntries(
     table.columns.flatMap((column) => {
       const text =
@@ -530,10 +596,13 @@ export const erColumnNotes = (
   );
 
 /** テーブルのノードの幅と大きさ（列を閉じたテーブルはテーブル名の行だけ） */
-export const erOverrides = (
-  er: ErDiagram,
-  collapsed: ReadonlySet<string>,
-): Record<string, MapOverride> =>
+export const erOverrides = ({
+  er,
+  collapsed,
+}: {
+  er: ErDiagram;
+  collapsed: ReadonlySet<string>;
+}): Record<string, MapOverride> =>
   Object.fromEntries(
     er.tables.map((table) => [
       table.name,

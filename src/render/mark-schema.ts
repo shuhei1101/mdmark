@@ -69,7 +69,13 @@ type Checked = {
 };
 
 /** `$ref` をスキーマの `$defs` で解く */
-const resolve = (node: MarkSchema, root: MarkSchema): MarkSchema => {
+const resolve = ({
+  node,
+  root,
+}: {
+  node: MarkSchema;
+  root: MarkSchema;
+}): MarkSchema => {
   if (node.$ref === undefined) {
     return node;
   }
@@ -80,11 +86,17 @@ const resolve = (node: MarkSchema, root: MarkSchema): MarkSchema => {
       `マーカーの JSON Schema の $ref を解けません: ${node.$ref}`,
     );
   }
-  return resolve(target, root);
+  return resolve({ node: target, root });
 };
 
 /** キーのパスに子を足す（配列の要素は `[位置]`） */
-const childPath = (path: string, key: string | number): string =>
+const childPath = ({
+  path,
+  key,
+}: {
+  path: string;
+  key: string | number;
+}): string =>
   typeof key === "number"
     ? `${path}[${key}]`
     : path === ""
@@ -107,18 +119,30 @@ const DECIDING_KEYS: Readonly<Record<string, readonly string[]>> = {
 const WHOLE_KEYS: ReadonlySet<string> = new Set(["sort_order"]);
 
 /** オブジェクトのスキーマの見本の値（最初のキーだけを持つ） */
-const exampleObject = (resolved: MarkSchema, root: MarkSchema): unknown => {
+const exampleObject = ({
+  resolved,
+  root,
+}: {
+  resolved: MarkSchema;
+  root: MarkSchema;
+}): unknown => {
   const [first] = Object.entries(resolved.properties ?? {});
-  return first ? { [first[0]]: exampleOf(first[1], root) } : {};
+  return first ? { [first[0]]: exampleOf({ node: first[1], root }) } : {};
 };
 
 /** スキーマの型から見本の値を作る */
-const exampleOfType = (resolved: MarkSchema, root: MarkSchema): unknown => {
+const exampleOfType = ({
+  resolved,
+  root,
+}: {
+  resolved: MarkSchema;
+  root: MarkSchema;
+}): unknown => {
   switch (resolved.type) {
     case "object":
-      return exampleObject(resolved, root);
+      return exampleObject({ resolved, root });
     case "array":
-      return resolved.items ? [exampleOf(resolved.items, root)] : [];
+      return resolved.items ? [exampleOf({ node: resolved.items, root })] : [];
     case "string":
       return "文字";
     case "integer":
@@ -132,10 +156,16 @@ const exampleOfType = (resolved: MarkSchema, root: MarkSchema): unknown => {
 };
 
 /** スキーマから見本の値を作る */
-const exampleOf = (node: MarkSchema, root: MarkSchema): unknown => {
-  const resolved = resolve(node, root);
+const exampleOf = ({
+  node,
+  root,
+}: {
+  node: MarkSchema;
+  root: MarkSchema;
+}): unknown => {
+  const resolved = resolve({ node, root });
   if (resolved.anyOf?.[0]) {
-    return exampleOf(resolved.anyOf[0], root);
+    return exampleOf({ node: resolved.anyOf[0], root });
   }
   if (resolved.enum?.[0] !== undefined) {
     return resolved.enum[0];
@@ -143,7 +173,7 @@ const exampleOf = (node: MarkSchema, root: MarkSchema): unknown => {
   if (resolved.examples?.[0] !== undefined) {
     return resolved.examples[0];
   }
-  return exampleOfType(resolved, root);
+  return exampleOfType({ resolved, root });
 };
 
 /** 整数のスキーマが受け付ける値の説明 */
@@ -196,10 +226,18 @@ const expectedOfType = (resolved: MarkSchema): string => {
 };
 
 /** スキーマが受け付ける値の説明 */
-const expectedOf = (node: MarkSchema, root: MarkSchema): string => {
-  const resolved = resolve(node, root);
+const expectedOf = ({
+  node,
+  root,
+}: {
+  node: MarkSchema;
+  root: MarkSchema;
+}): string => {
+  const resolved = resolve({ node, root });
   if (resolved.anyOf) {
-    return resolved.anyOf.map((item) => expectedOf(item, root)).join("か、");
+    return resolved.anyOf
+      .map((item) => expectedOf({ node: item, root }))
+      .join("か、");
   }
   if (resolved.enum) {
     return `${resolved.enum.map((value) => `\`${show(value)}\``).join("・")} のどれか`;
@@ -208,7 +246,13 @@ const expectedOf = (node: MarkSchema, root: MarkSchema): string => {
 };
 
 /** 値がスキーマの型に合うか */
-const matchesType = (type: string | undefined, value: unknown): boolean => {
+const matchesType = ({
+  type,
+  value,
+}: {
+  type: string | undefined;
+  value: unknown;
+}): boolean => {
   switch (type) {
     case undefined:
       return true;
@@ -233,27 +277,45 @@ const matchesType = (type: string | undefined, value: unknown): boolean => {
 type CheckAt = { root: MarkSchema; value: unknown; path: string };
 
 /** 型・選べる値・範囲の誤りの文 */
-const mismatchMessage = (node: MarkSchema, at: CheckAt): string => {
+const mismatchMessage = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: CheckAt;
+}): string => {
   const { root, value, path } = at;
-  const resolved = resolve(node, root);
-  if (resolved.enum && matchesType(resolved.type, value)) {
+  const resolved = resolve({ node, root });
+  if (resolved.enum && matchesType({ type: resolved.type, value })) {
     const values = resolved.enum
       .map((item) => `\`${showChoice(item)}\``)
       .join("・");
     return `の \`${path}\` の \`${showChoice(value)}\` は選べる値にありません。選べる値は ${values} です。この設定を当てずに描いています。`;
   }
-  return `の \`${path}\` には ${expectedOf(node, root)} を記載してください（例 \`${show(exampleOf(node, root))}\`）。この設定を当てずに描いています。`;
+  return `の \`${path}\` には ${expectedOf({ node, root })} を記載してください（例 \`${show(exampleOf({ node, root }))}\`）。この設定を当てずに描いています。`;
 };
 
 /** 値を取り除き、誤りの文を持つ結果 */
-const invalidResult = (node: MarkSchema, at: CheckAt): Checked => ({
+const invalidResult = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: CheckAt;
+}): Checked => ({
   value: REMOVED,
-  problems: [{ path: at.path, message: mismatchMessage(node, at) }],
+  problems: [{ path: at.path, message: mismatchMessage({ node, at }) }],
   unknownKeys: [],
 });
 
 /** 数・文字の値が、範囲・最短の長さ・正規表現から外れるか */
-const outOfRange = (resolved: MarkSchema, value: unknown): boolean => {
+const outOfRange = ({
+  resolved,
+  value,
+}: {
+  resolved: MarkSchema;
+  value: unknown;
+}): boolean => {
   if (typeof value === "number") {
     return (
       (resolved.minimum !== undefined && value < resolved.minimum) ||
@@ -269,57 +331,72 @@ const outOfRange = (resolved: MarkSchema, value: unknown): boolean => {
 };
 
 /** 値がスキーマの型・選べる値・定数・範囲に合わないか */
-const violates = (resolved: MarkSchema, value: unknown): boolean =>
-  !matchesType(resolved.type, value) ||
+const violates = ({
+  resolved,
+  value,
+}: {
+  resolved: MarkSchema;
+  value: unknown;
+}): boolean =>
+  !matchesType({ type: resolved.type, value }) ||
   (resolved.enum !== undefined && !resolved.enum.includes(value)) ||
   (resolved.const !== undefined && resolved.const !== value) ||
-  outOfRange(resolved, value);
+  outOfRange({ resolved, value });
 
 /** 候補のスキーマのうち、誤り無く合う最初の結果（無ければ取り除く） */
-const checkAnyOf = (
-  node: MarkSchema,
-  context: { alternatives: MarkSchema[]; at: CheckAt },
-): Checked => {
+const checkAnyOf = ({
+  node,
+  context,
+}: {
+  node: MarkSchema;
+  context: { alternatives: MarkSchema[]; at: CheckAt };
+}): Checked => {
   for (const alternative of context.alternatives) {
-    const result = check(alternative, context.at);
+    const result = check({ node: alternative, at: context.at });
     if (result.value !== REMOVED && result.problems.length === 0) {
       return result;
     }
   }
-  return invalidResult(node, context.at);
+  return invalidResult({ node, at: context.at });
 };
 
 /** 値をスキーマで検証し、誤りと知らないキーを除いた値を返却する */
-const check = (node: MarkSchema, at: CheckAt): Checked => {
+const check = ({ node, at }: { node: MarkSchema; at: CheckAt }): Checked => {
   const { root, value, path } = at;
-  const resolved = resolve(node, root);
+  const resolved = resolve({ node, root });
   if (resolved.anyOf) {
-    return checkAnyOf(node, { alternatives: resolved.anyOf, at });
+    return checkAnyOf({ node, context: { alternatives: resolved.anyOf, at } });
   }
-  if (violates(resolved, value)) {
-    return invalidResult(node, at);
+  if (violates({ resolved, value })) {
+    return invalidResult({ node, at });
   }
   if (Array.isArray(value)) {
-    return checkArray(resolved, { root, value, path });
+    return checkArray({ node: resolved, at: { root, value, path } });
   }
   if (isMarkOptions(value) && resolved.type === "object") {
-    return checkObject(resolved, { root, value, path });
+    return checkObject({ node: resolved, at: { root, value, path } });
   }
   return { value, problems: [], unknownKeys: [] };
 };
 
 /** 配列の要素を検証し、取り除いた要素を詰める */
-const checkArray = (
-  node: MarkSchema,
-  at: { root: MarkSchema; value: unknown[]; path: string },
-): Checked => {
+const checkArray = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: { root: MarkSchema; value: unknown[]; path: string };
+}): Checked => {
   const { root, value, path } = at;
   const out: unknown[] = [];
   const problems: MarkProblem[] = [];
   const unknownKeys: string[] = [];
-  value.forEach((item, index) => {
+  value.forEach((...[item, index]) => {
     const result = node.items
-      ? check(node.items, { root, value: item, path: childPath(path, index) })
+      ? check({
+          node: node.items,
+          at: { root, value: item, path: childPath({ path, key: index }) },
+        })
       : { value: item, problems: [], unknownKeys: [] };
     problems.push(...result.problems);
     unknownKeys.push(...result.unknownKeys);
@@ -334,35 +411,44 @@ const checkArray = (
 type ObjectAt = { root: MarkSchema; value: MarkOptions; path: string };
 
 /** キーのスキーマ（`properties` に無ければ `additionalProperties`） */
-const propertySchemaOf = (
-  node: MarkSchema,
-  key: string,
-): MarkSchema | undefined =>
+const propertySchemaOf = ({
+  node,
+  key,
+}: {
+  node: MarkSchema;
+  key: string;
+}): MarkSchema | undefined =>
   node.properties?.[key] ??
   (typeof node.additionalProperties === "object"
     ? node.additionalProperties
     : undefined);
 
 /** オブジェクトのキーごとに検証し、知らないキーと誤りの値を除く */
-const checkProperties = (
-  node: MarkSchema,
-  at: ObjectAt,
-): Checked & { value: MarkOptions; removed: Set<string> } => {
+const checkProperties = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: ObjectAt;
+}): Checked & { value: MarkOptions; removed: Set<string> } => {
   const { root, value, path } = at;
   const out: MarkOptions = {};
   const problems: MarkProblem[] = [];
   const unknownKeys: string[] = [];
   const removed = new Set<string>();
   for (const [key, child] of Object.entries(value)) {
-    const schema = propertySchemaOf(node, key);
+    const schema = propertySchemaOf({ node, key });
     if (schema === undefined) {
-      unknownKeys.push(childPath(path, key));
+      unknownKeys.push(childPath({ path, key }));
       continue;
     }
-    const result = check(schema, {
-      root,
-      value: child,
-      path: childPath(path, key),
+    const result = check({
+      node: schema,
+      at: {
+        root,
+        value: child,
+        path: childPath({ path, key }),
+      },
     });
     problems.push(...result.problems);
     unknownKeys.push(...result.unknownKeys);
@@ -376,28 +462,37 @@ const checkProperties = (
 };
 
 /** 必須のキーが欠けた誤り */
-const missingProblems = (node: MarkSchema, at: ObjectAt): MarkProblem[] => {
+const missingProblems = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: ObjectAt;
+}): MarkProblem[] => {
   const { root, value, path } = at;
   return (node.required ?? [])
     .filter((key) => !Object.hasOwn(value, key))
     .map((key) => {
       const property = node.properties?.[key];
       const example = property
-        ? ` \`${show({ [key]: exampleOf(property, root) })}\` のように記載してください。`
+        ? ` \`${show({ [key]: exampleOf({ node: property, root }) })}\` のように記載してください。`
         : "";
       const owner = path === "" ? "" : `の \`${path}\` `;
       return {
-        path: childPath(path, key),
+        path: childPath({ path, key }),
         message: `${owner}に必須の \`${key}\` がありません。${example}この設定を当てずに描いています。`,
       };
     });
 };
 
 /** 誤りで取り除いたキーが必須か、オブジェクトの振る舞いを決めるキーなら、このオブジェクトも当てない */
-const removesOwner = (
-  node: MarkSchema,
-  context: { path: string; removed: Set<string> },
-): boolean => {
+const removesOwner = ({
+  node,
+  context,
+}: {
+  node: MarkSchema;
+  context: { path: string; removed: Set<string> };
+}): boolean => {
   const { path, removed } = context;
   if (path === "") {
     return false;
@@ -416,15 +511,21 @@ const removesOwner = (
 };
 
 /** オブジェクトのキーを検証し、知らないキーと誤りの値を除き、必須のキーが欠けたら取り除く */
-const checkObject = (node: MarkSchema, at: ObjectAt): Checked => {
+const checkObject = ({
+  node,
+  at,
+}: {
+  node: MarkSchema;
+  at: ObjectAt;
+}): Checked => {
   const { path } = at;
-  const { removed, ...checked } = checkProperties(node, at);
-  const missing = missingProblems(node, at);
+  const { removed, ...checked } = checkProperties({ node, at });
+  const missing = missingProblems({ node, at });
   checked.problems.push(...missing);
   // 引数そのもの（最上位）は取り除かない
   if (
     (missing.length > 0 && path !== "") ||
-    removesOwner(node, { path, removed })
+    removesOwner({ node, context: { path, removed } })
   ) {
     return { ...checked, value: REMOVED };
   }
@@ -444,10 +545,13 @@ export const validateMarkOptions = (options: {
   if (schema === undefined) {
     return { options: options.options, problems: [], unknownKeys: [] };
   }
-  const result = checkObject(resolve(schema, schema), {
-    root: schema,
-    value: options.options,
-    path: "",
+  const result = checkObject({
+    node: resolve({ node: schema, root: schema }),
+    at: {
+      root: schema,
+      value: options.options,
+      path: "",
+    },
   });
   const checked = isMarkOptions(result.value) ? result.value : {};
   if (options.name === "features") {
@@ -467,11 +571,14 @@ export const validateMarkOptions = (options: {
 };
 
 /** キーのパスの 1 段の子のスキーマ（配列は要素のスキーマ） */
-const segmentSchemaOf = (
-  node: MarkSchema,
-  context: { schema: MarkSchema; segment: string },
-): MarkSchema | undefined => {
-  const resolved: MarkSchema = resolve(node, context.schema);
+const segmentSchemaOf = ({
+  node,
+  context,
+}: {
+  node: MarkSchema;
+  context: { schema: MarkSchema; segment: string };
+}): MarkSchema | undefined => {
+  const resolved: MarkSchema = resolve({ node, root: context.schema });
   const child =
     resolved.properties?.[context.segment] ??
     (typeof resolved.additionalProperties === "object"
@@ -481,20 +588,26 @@ const segmentSchemaOf = (
 };
 
 /** キーのパスの場所で使用できるキーの並び */
-const usableKeysAt = (schema: MarkSchema, path: string): string[] => {
+const usableKeysAt = ({
+  schema,
+  path,
+}: {
+  schema: MarkSchema;
+  path: string;
+}): string[] => {
   const segments = path.split(/\.|\[\d+\]/).filter(Boolean);
   segments.pop();
-  let node: MarkSchema | undefined = resolve(schema, schema);
+  let node: MarkSchema | undefined = resolve({ node: schema, root: schema });
   for (const segment of segments) {
     if (node === undefined) {
       return [];
     }
-    node = segmentSchemaOf(node, { schema, segment });
+    node = segmentSchemaOf({ node, context: { schema, segment } });
   }
   if (node === undefined) {
     return [];
   }
-  const resolved = resolve(node, schema);
+  const resolved = resolve({ node, root: schema });
   return Object.keys(resolved.properties ?? {});
 };
 
@@ -532,7 +645,7 @@ const unappliedTableNotes = (options: MarkOptions): MarkNote[] => {
   }
   const rows = isMarkOptions(options.rows) ? options.rows : {};
   const colors = Array.isArray(rows.colors) ? rows.colors : [];
-  colors.forEach((item, index) => {
+  colors.forEach((...[item, index]) => {
     if (!isMarkOptions(item)) {
       return;
     }
@@ -577,7 +690,7 @@ export const markOptionNotes = (options: {
         ? Object.keys(DEFAULT_FEATURES).join("・")
         : schema === undefined
           ? ""
-          : usableKeysAt(schema, path).join("・");
+          : usableKeysAt({ schema, path }).join("・");
     return {
       kind: "unknown_mark_arg",
       message: `${name} のマーカーの ${path} はこのバージョンの mdmark が知らないキーで、描くときは無視しています。この場所で使用できるキーは ${usable} です。誤記ならキーを修正し、新しいバージョンのキーなら mdmark のバージョンを上げてください。`,

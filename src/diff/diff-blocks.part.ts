@@ -22,7 +22,13 @@ function renderMarks(kind: "add" | "del"): string {
 }
 
 /** 開始タグの属性に、class と `data-kind` を追加する */
-function addClassAndKind(attributes: string, kind: "add" | "del"): string {
+function addClassAndKind({
+  attributes,
+  kind,
+}: {
+  attributes: string;
+  kind: "add" | "del";
+}): string {
   const withClass = /\sclass="/.test(attributes)
     ? attributes.replace(/(\sclass=")([^"]*)"/, `$1$2 ${BLOCK_CLASS}"`)
     : `${attributes} class="${BLOCK_CLASS}"`;
@@ -48,7 +54,7 @@ export function renderDiffBlock(options: {
   const withStartTag = html.replace(
     ROW_START_TAG,
     (_match, name: string, attributes: string) =>
-      `<${name}${addClassAndKind(attributes, kind)}>${unit === "item" ? marks : ""}`,
+      `<${name}${addClassAndKind({ attributes, kind })}>${unit === "item" ? marks : ""}`,
   );
   if (unit === "item") {
     return withStartTag;

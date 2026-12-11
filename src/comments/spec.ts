@@ -75,10 +75,13 @@ export function isComment(value: unknown): value is MdmarkComment {
 }
 
 /** 読み込みと保存の関数が `load`・`save` の関数を持ち、`update`・`remove` を持つなら関数かを確認し、合わなければ `name` を含む `TypeError` を投げる */
-export function checkCommentStore(
-  store: unknown,
-  name: string,
-): asserts store is MdmarkCommentStore {
+export function checkCommentStore({
+  store,
+  name,
+}: {
+  store: unknown;
+  name: string;
+}): void {
   const record = (store ?? {}) as Partial<
     Record<keyof MdmarkCommentStore, unknown>
   >;
@@ -96,28 +99,27 @@ export function checkCommentStore(
 }
 
 /** `mountComments` の引数を確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export function checkCommentOptions(
-  el: unknown,
-  opts: unknown,
-): asserts opts is {
+export function checkCommentOptions(options: unknown): asserts options is {
+  el: HTMLElement;
   store: MdmarkCommentStore;
   docId: string;
   matchIgnore?: string;
 } {
-  if (!(el instanceof HTMLElement)) {
-    throw new TypeError("el は HTMLElement で指定してください");
-  }
-  const { store, docId, matchIgnore } = (opts ?? {}) as {
+  const { el, store, docId, matchIgnore } = (options ?? {}) as {
+    el?: unknown;
     store?: unknown;
     docId?: unknown;
     matchIgnore?: unknown;
   };
-  checkCommentStore(store, "opts.store");
+  if (!(el instanceof HTMLElement)) {
+    throw new TypeError("el は HTMLElement で指定してください");
+  }
+  checkCommentStore({ store, name: "store" });
   if (!isFilled(docId)) {
-    throw new TypeError("opts.docId は空でない文字列で指定してください");
+    throw new TypeError("docId は空でない文字列で指定してください");
   }
   if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
-    throw new TypeError("opts.matchIgnore は文字列で指定してください");
+    throw new TypeError("matchIgnore は文字列で指定してください");
   }
 }
 

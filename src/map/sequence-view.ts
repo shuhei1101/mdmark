@@ -46,14 +46,17 @@ const readSequenceRange = (range: HTMLElement) => ({
 });
 
 /** 中だけを描いているブロックの、1 つ外のブロック（無ければ `undefined`） */
-const outerFragmentOf = (
-  sequence: Sequence,
-  entered: string,
-): string | undefined => {
+const outerFragmentOf = ({
+  sequence,
+  entered,
+}: {
+  sequence: Sequence;
+  entered: string;
+}): string | undefined => {
   const inner = sequence.fragments[Number(entered)];
   if (inner === undefined) return undefined;
   const outer = sequence.fragments
-    .map((item, n) => ({ item, n }))
+    .map((...[item, n]) => ({ item, n }))
     .filter(
       ({ item }) =>
         item.depth < inner.depth &&
@@ -65,15 +68,18 @@ const outerFragmentOf = (
 };
 
 /** 全て閉じるときに閉じるブロック（中だけを描いているブロックのすぐ内側の段） */
-const collapsibleOf = (
-  sequence: Sequence,
-  entered: string | undefined,
-): string[] => {
+const collapsibleOf = ({
+  sequence,
+  entered,
+}: {
+  sequence: Sequence;
+  entered: string | undefined;
+}): string[] => {
   const depth =
     entered === undefined
       ? 0
       : (sequence.fragments[Number(entered)]?.depth ?? -1) + 1;
-  return sequence.fragments.flatMap((item, n) =>
+  return sequence.fragments.flatMap((...[item, n]) =>
     item.depth === depth && String(n) !== entered ? [String(n)] : [],
   );
 };
@@ -98,10 +104,13 @@ const pressedHeadOf = (
 };
 
 /** 参加者の列の位置 */
-const columnRectsOf = (
-  figure: HTMLElement,
-  columns: { list: string[]; head: HTMLElement },
-): DOMRect[] =>
+const columnRectsOf = ({
+  figure,
+  columns,
+}: {
+  figure: HTMLElement;
+  columns: { list: string[]; head: HTMLElement };
+}): DOMRect[] =>
   columns.list.map(
     (name) =>
       figure
@@ -112,25 +121,34 @@ const columnRectsOf = (
   );
 
 /** 左右の位置に最も近い列 */
-const nearestColumn = (rects: DOMRect[], x: number): number => {
+const nearestColumn = ({
+  rects,
+  x,
+}: {
+  rects: DOMRect[];
+  x: number;
+}): number => {
   const centers = rects.map((rect) => (rect.left + rect.right) / 2);
   return centers.reduce(
-    (best, center, index) =>
+    (...[best, center, index]) =>
       Math.abs(center - x) < Math.abs((centers[best] ?? 0) - x) ? index : best,
     0,
   );
 };
 
 /** 移す先を示す線を出す。左へ移すときは移す先の列の左、右へ移すときは右に出し（図の倍率で割って図の座標にする）、移さないときは隠す */
-const placeInsertLine = (
-  marker: HTMLElement,
+const placeInsertLine = ({
+  marker,
+  place,
+}: {
+  marker: HTMLElement;
   place: {
     container: HTMLElement;
     rect: DOMRect | undefined;
     to: number;
     at: number;
-  },
-): void => {
+  };
+}): void => {
   const { container, rect, to, at } = place;
   if (!rect || to === at) {
     marker.hidden = true;
@@ -144,10 +162,13 @@ const placeInsertLine = (
 };
 
 /** 指している線に流すデータの印の層 */
-const hoverPacketLayer = (
-  wire: SVGPathElement,
-  message: { at: number; both: boolean; style: PacketStyle },
-): SVGGElement => {
+const hoverPacketLayer = ({
+  wire,
+  message,
+}: {
+  wire: SVGPathElement;
+  message: { at: number; both: boolean; style: PacketStyle };
+}): SVGGElement => {
   const { at, both, style } = message;
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   layer.setAttribute("class", "map-packets map-packets-hover");
@@ -170,10 +191,13 @@ const hoverPacketLayer = (
 };
 
 /** 指しているメッセージの線と、送り手・受け手のほかを薄くする（指している間だけの class も付ける） */
-const dimExceptMessage = (
-  figure: HTMLElement,
-  message: { at: number; from: string; to: string },
-): void => {
+const dimExceptMessage = ({
+  figure,
+  message,
+}: {
+  figure: HTMLElement;
+  message: { at: number; from: string; to: string };
+}): void => {
   const kept = (element: Element): boolean => {
     const own = element.getAttribute("data-message");
     if (own !== null) return Number(own) === message.at;
@@ -191,10 +215,13 @@ const dimExceptMessage = (
 };
 
 /** 指している参加者の、選んだときと同じ要素のほかを薄くする（指している間だけの class も付ける） */
-const dimExceptParticipant = (
-  figure: HTMLElement,
-  participant: { id: string; messages: Sequence["messages"] },
-): void => {
+const dimExceptParticipant = ({
+  figure,
+  participant,
+}: {
+  figure: HTMLElement;
+  participant: { id: string; messages: Sequence["messages"] };
+}): void => {
   const { id, messages } = participant;
   const kept = (element: Element): boolean => {
     const own = element.getAttribute("data-message");
@@ -216,14 +243,17 @@ const dimExceptParticipant = (
 };
 
 /** 参加者が送る・受けるメッセージの線に、指している間のデータの印を流す */
-const addParticipantPackets = (
-  figure: HTMLElement,
+const addParticipantPackets = ({
+  figure,
+  participant,
+}: {
+  figure: HTMLElement;
   participant: {
     id: string;
     messages: Sequence["messages"];
     style: PacketStyle;
-  },
-): void => {
+  };
+}): void => {
   const { id, messages, style } = participant;
   for (const wire of figure.querySelectorAll<SVGPathElement>(
     "path.mdmark-diagram-wire[data-message]",
@@ -232,10 +262,13 @@ const addParticipantPackets = (
     const message = messages[at];
     if (message?.from !== id && message?.to !== id) continue;
     wire.ownerSVGElement?.append(
-      hoverPacketLayer(wire, {
-        at,
-        both: SEQ_ARROW_STYLES[message.arrow].both,
-        style,
+      hoverPacketLayer({
+        wire,
+        message: {
+          at,
+          both: SEQ_ARROW_STYLES[message.arrow].both,
+          style,
+        },
       }),
     );
   }
@@ -266,9 +299,13 @@ const PARTICIPANT_TYPE_KINDS: Record<string, { icon: string; label: string }> =
 const DEFAULT_ACTOR_KIND = { icon: "user" } as const;
 
 /** シーケンス図を読み取り、状態を読んで表示する行を決めて描き、ブロックの開閉・中だけを描く・参加者の選択と並べ替えを付ける */
-export const attachMapSequence = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapSequence = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     onStep?: (message: number | undefined) => void;
@@ -276,15 +313,15 @@ export const attachMapSequence = (
     follow?: (message: number) => void;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapSequenceHandle => {
+  };
+}): MapSequenceHandle => {
   const { args, onStep, follow } = options;
   const states = mapStatesOr(options.states);
   const { index, sequence, data } = readSequenceRange(range);
   const initialOrder = sequence.participants.map((item) => item.id);
   const ids = new Set([
     ...initialOrder,
-    ...sequence.fragments.map((_fragment, at) => String(at)),
+    ...sequence.fragments.map((...[_fragment, at]) => String(at)),
   ]);
   let state: MapState = {
     ...emptyMapState(),
@@ -319,10 +356,14 @@ export const attachMapSequence = (
   const notes = noteTexts(data.notes);
   const annotations = readMapAnnotations({ range, notes: data.notes });
   const view = () => {
-    const rows = sequenceRows(sequence, {
-      order: order(),
-      collapsed: state.collapsed.map(Number),
-      entered: state.entered === undefined ? undefined : Number(state.entered),
+    const rows = sequenceRows({
+      sequence,
+      view: {
+        order: order(),
+        collapsed: state.collapsed.map(Number),
+        entered:
+          state.entered === undefined ? undefined : Number(state.entered),
+      },
     });
     const part = renderMapSequence({
       packetStyle: config.map.packets,
@@ -355,7 +396,7 @@ export const attachMapSequence = (
       label: "参加者の並び順と選択を元に戻す",
       disabled:
         state.selected.length === 0 &&
-        order().every((id, at) => id === initialOrder[at]),
+        order().every((...[id, at]) => id === initialOrder[at]),
     },
   ];
   const sizeOf = (html: string) => {
@@ -364,8 +405,8 @@ export const attachMapSequence = (
     return { width, height };
   };
   const first = view();
-  range.innerHTML = renderDiagramFrame(
-    {
+  range.innerHTML = renderDiagramFrame({
+    frame: {
       kind: "map",
       title: args.title ?? "",
       legend: [],
@@ -377,16 +418,22 @@ export const attachMapSequence = (
       listable: true,
       id: frameId,
     },
-    { html: first.html, ...sizeOf(first.html), tips: first.tips },
-  );
-  const detachList = attachMapList(range, {
-    label: () =>
-      `${range.querySelector(".mdmark-diagram-title")?.textContent ?? ""}の一覧`,
-    items: () => sequenceListItems(sequence),
+    body: { html: first.html, ...sizeOf(first.html), tips: first.tips },
+  });
+  const detachList = attachMapList({
+    range,
+    options: {
+      label: () =>
+        `${range.querySelector(".mdmark-diagram-title")?.textContent ?? ""}の一覧`,
+      items: () => sequenceListItems(sequence),
+    },
   });
   linkAnnotationOwners(range);
   const figure = range.querySelector<HTMLElement>("figure") as HTMLElement;
-  const follower = createFollow(figure, prefersReducedMotion());
+  const follower = createFollow({
+    figure,
+    reducedMotion: prefersReducedMotion(),
+  });
   const detachDiagrams = attachDiagrams({
     root: range,
     placement: config.tooltips.diagramPlacement,
@@ -430,7 +477,7 @@ export const attachMapSequence = (
       sizer.style.width = `${width}px`;
       sizer.style.height = `${height}px`;
     }
-    replaceTips(figure, tips);
+    replaceTips({ figure, tips });
     linkAnnotationOwners(range);
     for (const item of tools()) {
       const button = figure.querySelector<HTMLButtonElement>(
@@ -450,7 +497,7 @@ export const attachMapSequence = (
   const fragmentsUnder = (at: number): string[] => {
     const outer = sequence.fragments[at];
     if (!outer) return [];
-    return sequence.fragments.flatMap((item, n) =>
+    return sequence.fragments.flatMap((...[item, n]) =>
       item.start >= outer.start && item.end <= outer.end ? [String(n)] : [],
     );
   };
@@ -468,7 +515,7 @@ export const attachMapSequence = (
   /** 並べ替えのドラッグの間はポインターの強調を出さない */
   let reordering = false;
   /** ブロックを開閉する（Shift を押すと中のブロックも） */
-  const toggleFragment = (at: number, all: boolean) => {
+  const toggleFragment = ({ at, all }: { at: number; all: boolean }) => {
     const targets = all ? fragmentsUnder(at) : [String(at)];
     const closing = !state.collapsed.includes(String(at));
     const set = new Set(state.collapsed);
@@ -481,18 +528,30 @@ export const attachMapSequence = (
   /** ツールのボタンの操作 */
   const runTool = (name: string | undefined) => {
     if (name === "back" && state.entered !== undefined)
-      change({ ...state, entered: outerFragmentOf(sequence, state.entered) });
+      change({
+        ...state,
+        entered: outerFragmentOf({ sequence, entered: state.entered }),
+      });
     else if (name === "expandAll") change({ ...state, collapsed: [] });
     else if (name === "collapseAll")
-      change({ ...state, collapsed: collapsibleOf(sequence, state.entered) });
+      change({
+        ...state,
+        collapsed: collapsibleOf({ sequence, entered: state.entered }),
+      });
     else if (name === "reset")
       change({ ...state, order: undefined, selected: [] });
   };
   /** ブロックのタブのボタンとツールのボタンなら操作し、`true` を返却する */
-  const clickControl = (target: Element | undefined, all: boolean) => {
+  const clickControl = ({
+    target,
+    all,
+  }: {
+    target: Element | undefined;
+    all: boolean;
+  }) => {
     const toggle = target?.closest<HTMLElement>("[data-fragment-toggle]");
     if (toggle) {
-      toggleFragment(Number(toggle.dataset.fragmentToggle), all);
+      toggleFragment({ at: Number(toggle.dataset.fragmentToggle), all });
       return true;
     }
     const enter = target?.closest<HTMLElement>("[data-fragment-enter]");
@@ -531,11 +590,11 @@ export const attachMapSequence = (
       suppressClick = false;
       if (target?.closest(".map-participant")) return;
     }
-    if (clickControl(target, event.shiftKey)) return;
+    if (clickControl({ target, all: event.shiftKey })) return;
     clickSelect(target);
   };
   /** 参加者を左右へ 1 つ移す */
-  const moveParticipant = (id: string, step: number) => {
+  const moveParticipant = ({ id, step }: { id: string; step: number }) => {
     const list = order();
     const at = list.indexOf(id);
     const to = at + step;
@@ -549,7 +608,13 @@ export const attachMapSequence = (
       ?.focus();
   };
   /** 参加者の上のキー操作（Enter・Space で選び、Alt + 左右の矢印で並び順を変える）。操作したら `true` を返却する */
-  const participantKey = (id: string, event: KeyboardEvent) => {
+  const participantKey = ({
+    id,
+    event,
+  }: {
+    id: string;
+    event: KeyboardEvent;
+  }) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       toggleSelected([id]);
@@ -559,14 +624,14 @@ export const attachMapSequence = (
     const step = sideStepOf(event);
     if (step === 0 || state.entered !== undefined) return false;
     event.preventDefault();
-    moveParticipant(id, step);
+    moveParticipant({ id, step });
     return true;
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
     const id =
       target?.closest<HTMLElement>(".map-participant")?.dataset.participant;
-    if (id !== undefined && participantKey(id, event)) return;
+    if (id !== undefined && participantKey({ id, event })) return;
     if (event.key === "Escape" && state.selected.length > 0)
       change({ ...state, selected: [] });
   };
@@ -579,7 +644,7 @@ export const attachMapSequence = (
     const list = order();
     const at = list.indexOf(id);
     // 動かし始めたときの列の位置で判定する
-    const rects = columnRectsOf(figure, { list, head });
+    const rects = columnRectsOf({ figure, columns: { list, head } });
     const container = head.parentElement as HTMLElement;
     const startX = event.clientX;
     const startY = event.clientY;
@@ -604,9 +669,12 @@ export const attachMapSequence = (
         clearHover();
       }
       head.style.translate = `${move.clientX - startX}px 0`;
-      to = nearestColumn(rects, move.clientX);
+      to = nearestColumn({ rects, x: move.clientX });
       if (marker)
-        placeInsertLine(marker, { container, rect: rects[to], to, at });
+        placeInsertLine({
+          marker,
+          place: { container, rect: rects[to], to, at },
+        });
     };
     const release = () => {
       window.removeEventListener("pointermove", onMove);
@@ -644,16 +712,25 @@ export const attachMapSequence = (
   const hoverBlocked = () =>
     reordering || state.selected.length > 0 || current !== undefined;
   /** 参加者を指している間は、その参加者を 1 人選んだときと同じ強調にする（選択・再生の強調があるときは出さない） */
-  const hoverParticipant = (id: string, pointerType: string) => {
+  const hoverParticipant = ({
+    id,
+    pointerType,
+  }: {
+    id: string;
+    pointerType: string;
+  }) => {
     if (pointerType === "touch" || pointed === id) return;
     pointed = id;
     if (hoverBlocked()) return;
     clearHover();
     const participant = { id, messages: sequence.messages };
-    dimExceptParticipant(figure, participant);
-    addParticipantPackets(figure, {
-      ...participant,
-      style: config.map.packets,
+    dimExceptParticipant({ figure, participant });
+    addParticipantPackets({
+      figure,
+      participant: {
+        ...participant,
+        style: config.map.packets,
+      },
     });
   };
   // メッセージの線を指している間は、その線にデータの印を流す（選択・再生で流している線には重ねない）
@@ -668,21 +745,27 @@ export const attachMapSequence = (
     const svg = wire.ownerSVGElement;
     if (!svg || svg.querySelector(`.map-packet[data-message="${at}"]`)) return;
     svg.append(
-      hoverPacketLayer(wire, {
-        at,
-        both: SEQ_ARROW_STYLES[message.arrow].both,
-        style: config.map.packets,
+      hoverPacketLayer({
+        wire,
+        message: {
+          at,
+          both: SEQ_ARROW_STYLES[message.arrow].both,
+          style: config.map.packets,
+        },
       }),
     );
     // 選択と再生の強調が無いときは、その線と送り手・受け手のほかを薄くする
     if (state.selected.length > 0 || current !== undefined) return;
-    dimExceptMessage(figure, { at, from: message.from, to: message.to });
+    dimExceptMessage({
+      figure,
+      message: { at, from: message.from, to: message.to },
+    });
   };
   const onPointerOver = (event: PointerEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
     const participant = participantAt(target ?? null);
     if (participant === undefined) hoverMessage(target);
-    else hoverParticipant(participant, event.pointerType);
+    else hoverParticipant({ id: participant, pointerType: event.pointerType });
   };
   const onPointerOut = (event: PointerEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;

@@ -49,7 +49,7 @@ test("test_block_mark_size", async () => {
   // 準備・実行
   const page = await holder.openStory("parts-hint--block");
   // 検証
-  await expectTargetSize(page, ".mdmark-hint-mark");
+  await expectTargetSize({ page, selector: ".mdmark-hint-mark" });
 });
 
 // ブロックの要素のマーカーに乗せて開いた状態は、マーカーの上に文を出し、横にはみ出さない（BlockOpen）

@@ -43,7 +43,7 @@ export const stagePluginTests = async (options: {
 
 /** 入出力を引き継いで `claude` を起動し、終了コードを返却する */
 const runClaude = (args: string[]): Promise<number> =>
-  new Promise((resolve, reject) => {
+  new Promise((...[resolve, reject]) => {
     const child = spawn("claude", args, { stdio: "inherit" });
     child.on("error", reject);
     child.on("close", (code) => resolve(code ?? 1));

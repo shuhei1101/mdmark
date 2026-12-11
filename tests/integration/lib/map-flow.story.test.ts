@@ -57,7 +57,7 @@ function packetWires(page: Page) {
 }
 
 /** 要素の矩形（ページの座標） */
-function rectOf(page: Page, selector: string) {
+function rectOf({ page, selector }: { page: Page; selector: string }) {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -80,9 +80,12 @@ test("test_default", async () => {
       elements.map((element) => element.getAttribute("data-group")),
     );
   expect(groups.sort()).toEqual(["lib", "place", "read", "store"]);
-  const lib = await rectOf(page, '.map-group[data-group="lib"]');
+  const lib = await rectOf({ page, selector: '.map-group[data-group="lib"]' });
   for (const inner of ["read", "place"]) {
-    const box = await rectOf(page, `.map-group[data-group="${inner}"]`);
+    const box = await rectOf({
+      page,
+      selector: `.map-group[data-group="${inner}"]`,
+    });
     expect(box.left).toBeGreaterThan(lib.left);
     expect(box.top).toBeGreaterThan(lib.top);
     expect(box.right).toBeLessThan(lib.right);
@@ -132,10 +135,11 @@ test("test_entered", async () => {
   for (const mark of marks.filter((item) => item.faded)) {
     expect(mark.opacity, mark.id).toBe(1);
   }
-  for (const { id, ratio } of await textContrastsOf(
+  for (const { id, ratio } of await textContrastsOf({
     page,
-    ".mdmark-diagram-stage :is(.map-faded, .mdmark-diagram-label.map-dim)",
-  )) {
+    selector:
+      ".mdmark-diagram-stage :is(.map-faded, .mdmark-diagram-label.map-dim)",
+  })) {
     expect(ratio, id).toBeGreaterThanOrEqual(4.5);
   }
   const lib = page.locator('.map-group[data-group="lib"]');
@@ -160,11 +164,11 @@ test("test_collapsed", async () => {
   await expect(toggle.getAttribute("aria-label")).resolves.toBe(
     "記法の読み取りを開く",
   );
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="read"]',
-    "ノード 3 件",
-  );
+    selector: '.map-closed-group[data-group="read"]',
+    text: "ノード 3 件",
+  });
   for (const id of ["marker", "mermaid", "data"]) {
     await expect(
       page.locator(`.mdmark-diagram-node[data-node="${id}"]`).count(),
@@ -202,10 +206,11 @@ test("test_selected_one", async () => {
       expect(mark.opacity, mark.id).toBe(1);
     }
   }
-  for (const { id, ratio } of await textContrastsOf(
+  for (const { id, ratio } of await textContrastsOf({
     page,
-    ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label).map-dim",
-  )) {
+    selector:
+      ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label).map-dim",
+  })) {
     expect(ratio, id).toBeGreaterThanOrEqual(4.5);
   }
   expect((await packetWires(page)).sort()).toEqual(
@@ -273,7 +278,10 @@ test("test_wire_reattached", async () => {
         y: (box?.top ?? 0) + point.y * scale,
       };
     });
-  const marker = await rectOf(page, '.mdmark-diagram-node[data-node="marker"]');
+  const marker = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="marker"]',
+  });
   expect(end.x).toBeGreaterThan(marker.left);
   expect(end.x).toBeLessThan(marker.right);
   expect(end.y).toBeLessThanOrEqual(marker.top + 1);
@@ -285,7 +293,10 @@ test("test_node_fit_width", async () => {
   // 準備・実行
   const page = await openMap("node-fit-width");
   // 検証
-  const node = await rectOf(page, '.mdmark-diagram-node[data-node="layout"]');
+  const node = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="layout"]',
+  });
   expect(node.right - node.left).toBeGreaterThan(220);
   expect(node.right - node.left).toBeLessThanOrEqual(360);
   const inside = await page
@@ -356,14 +367,14 @@ test("test_group_note", async () => {
   await expect(
     page.locator("button.mdmark-diagram-group-info").count(),
   ).resolves.toBe(1);
-  const title = await rectOf(
+  const title = await rectOf({
     page,
-    '.map-group[data-group="lib"] .map-group-title',
-  );
-  const mark = await rectOf(
+    selector: '.map-group[data-group="lib"] .map-group-title',
+  });
+  const mark = await rectOf({
     page,
-    '.map-group[data-group="lib"] button.mdmark-diagram-group-info',
-  );
+    selector: '.map-group[data-group="lib"] button.mdmark-diagram-group-info',
+  });
   expect(mark.left).toBeGreaterThanOrEqual(title.right - 1);
 });
 
@@ -372,11 +383,15 @@ test("test_group_note_info_marker_size", async () => {
   // 準備・実行
   const page = await openMap("group-note");
   // 検証
-  await expectTargetSize(page, "button.mdmark-diagram-group-info");
-  await expectTargetSize(
+  await expectTargetSize({
     page,
-    ".mdmark-diagram-stage button.mdmark-diagram-info:not(.mdmark-diagram-group-info)",
-  );
+    selector: "button.mdmark-diagram-group-info",
+  });
+  await expectTargetSize({
+    page,
+    selector:
+      ".mdmark-diagram-stage button.mdmark-diagram-info:not(.mdmark-diagram-group-info)",
+  });
 });
 
 // 説明を持つノードの右上のマーカーは、ノードの種類の行の文字（アイコンと種類の名前）と名前の文字に重ならない（GroupNote）
@@ -422,12 +437,16 @@ test("test_group_note_info_marker_not_overlapping", async () => {
   for (const node of nodes) {
     expect(node.name, node.id).not.toBeNull();
     if (node.kind) {
-      expect(overlaps(node.marker, node.kind), `${node.id} の種類の行`).toBe(
-        false,
-      );
+      expect(
+        overlaps({ a: node.marker, b: node.kind }),
+        `${node.id} の種類の行`,
+      ).toBe(false);
     }
     if (node.name) {
-      expect(overlaps(node.marker, node.name), `${node.id} の名前`).toBe(false);
+      expect(
+        overlaps({ a: node.marker, b: node.name }),
+        `${node.id} の名前`,
+      ).toBe(false);
     }
   }
 });
@@ -568,12 +587,14 @@ test("test_accessibility", async () => {
   const border = await page
     .locator('.map-group[data-group="lib"]')
     .evaluate((element) => getComputedStyle(element).borderTopColor);
-  const background = await resolveColorIn(
+  const background = await resolveColorIn({
     page,
-    "#storybook-root .mdmark",
-    "var(--mdmark-color-bg)",
-  );
-  expect(contrastRatio(border, background)).toBeGreaterThanOrEqual(3);
+    selector: "#storybook-root .mdmark",
+    expression: "var(--mdmark-color-bg)",
+  });
+  expect(
+    contrastRatio({ first: border, second: background }),
+  ).toBeGreaterThanOrEqual(3);
 });
 
 // 同じ列の 3 つのノードから別のグループへ出る 3 本の線は、同じ向きの区間が同じ直線の上で重ならない（ParallelWires）
@@ -617,7 +638,7 @@ test("test_plain", async () => {
 });
 
 /** ノードの名前の行の数と、名前の最後の行の下端がノードの下の余白より上にあるか */
-function nameFitOf(page: Page, node: string) {
+function nameFitOf({ page, node }: { page: Page; node: string }) {
   return page
     .locator(`.mdmark-diagram-node[data-node="${node}"]`)
     .evaluate((element) => {
@@ -646,12 +667,12 @@ test("test_wrapped_name", async () => {
   // 準備・実行
   const page = await openMap("wrapped-name");
   // 検証
-  const first = await nameFitOf(page, "total");
+  const first = await nameFitOf({ page, node: "total" });
   expect(first.kind).toContain("処理");
   expect(first.width).toBeLessThanOrEqual(220.5);
   expect(first.lines).toBeGreaterThanOrEqual(2);
   expect(first.fits).toBe(true);
-  const second = await nameFitOf(page, "save");
+  const second = await nameFitOf({ page, node: "save" });
   expect(second.kind).toContain("処理");
   expect(second.width).toBeLessThanOrEqual(220.5);
   expect(second.lines).toBe(1);
@@ -663,26 +684,26 @@ test("test_planned_changes", async () => {
   // 準備・実行
   const page = await openMap("planned-changes");
   // 検証
-  const added = await resolveColorIn(
+  const added = await resolveColorIn({
     page,
-    ".mdmark-diagram",
-    "var(--mdmark-color-diff-add-sign)",
-  );
-  const removed = await resolveColorIn(
+    selector: ".mdmark-diagram",
+    expression: "var(--mdmark-color-diff-add-sign)",
+  });
+  const removed = await resolveColorIn({
     page,
-    ".mdmark-diagram",
-    "var(--mdmark-color-diff-del-sign)",
-  );
-  const orange = await resolveColorIn(
+    selector: ".mdmark-diagram",
+    expression: "var(--mdmark-color-diff-del-sign)",
+  });
+  const orange = await resolveColorIn({
     page,
-    ".mdmark-diagram",
-    "var(--mdmark-color-accent-orange-text)",
-  );
-  const green = await resolveColorIn(
+    selector: ".mdmark-diagram",
+    expression: "var(--mdmark-color-accent-orange-text)",
+  });
+  const green = await resolveColorIn({
     page,
-    ".mdmark-diagram",
-    "var(--mdmark-color-accent-green-text)",
-  );
+    selector: ".mdmark-diagram",
+    expression: "var(--mdmark-color-accent-green-text)",
+  });
   const node = (id: string) =>
     page.locator(`.mdmark-diagram-node[data-node="${id}"]`);
   const style = (id: string) =>
@@ -889,7 +910,7 @@ test("test_shared_side", async () => {
   // 相手に向いた辺が同じ線（遠い相手は左右の辺へ出る）は、端が辺の中点 1 か所に集まらない
   expect(shared.length).toBeGreaterThan(0);
   for (const along of shared) {
-    const sorted = [...along].sort((a, b) => a - b);
+    const sorted = [...along].sort((...[a, b]) => a - b);
     expect(new Set(sorted).size).toBe(sorted.length);
     for (const [index, value] of sorted.slice(1).entries())
       expect(value - (sorted[index] as number)).toBeGreaterThanOrEqual(15.5);
@@ -1021,14 +1042,16 @@ test("test_packet_palettes", async () => {
     for (const stroke of strokes) expect(UNPAINTED).not.toContain(stroke);
     expect(new Set(strokes).size).toBe(3);
   }
-  const background = await resolveColorIn(
+  const background = await resolveColorIn({
     page,
-    ".mdmark",
-    "var(--mdmark-color-bg-opaque)",
-  );
+    selector: ".mdmark",
+    expression: "var(--mdmark-color-bg-opaque)",
+  });
   for (const { strokes } of palettes) {
     for (const stroke of strokes) {
-      expect(contrastRatio(stroke, background)).toBeGreaterThanOrEqual(3);
+      expect(
+        contrastRatio({ first: stroke, second: background }),
+      ).toBeGreaterThanOrEqual(3);
     }
   }
 });
@@ -1115,8 +1138,14 @@ test("test_wire_route_after_drag", async () => {
       };
       return { start: at(0), end: at(length) };
     });
-  const target = await rectOf(page, '.mdmark-diagram-node[data-node="c"]');
-  const source = await rectOf(page, '.mdmark-diagram-node[data-node="a"]');
+  const target = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="c"]',
+  });
+  const source = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="a"]',
+  });
   expect(Math.abs(points.end.x - target.right)).toBeLessThanOrEqual(12);
   expect(points.end.y).toBeGreaterThan(target.top);
   expect(points.end.y).toBeLessThan(target.bottom);

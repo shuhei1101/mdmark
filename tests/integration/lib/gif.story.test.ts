@@ -89,7 +89,9 @@ test("test_paused", async () => {
         const pixels = canvas
           .getContext("2d")
           ?.getImageData(0, 0, canvas.width, canvas.height).data;
-        return pixels?.some((value, index) => index % 4 === 3 && value > 0);
+        return pixels?.some(
+          (...[value, index]) => index % 4 === 3 && value > 0,
+        );
       }),
     )
     .toBe(true);

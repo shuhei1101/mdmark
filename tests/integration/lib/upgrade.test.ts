@@ -55,10 +55,13 @@ const createTempDir = useTempDirs();
 const packages = new Map<string, string>();
 
 /** 作業ツリーの `src`・`templates` と依存を一時フォルダへコピーし、`--version` でバージョンを埋めた `dist/cli.js` をビルドする */
-async function buildPackage(
-  version: string,
-  options?: { develop?: boolean },
-): Promise<string> {
+async function buildPackage({
+  version,
+  options,
+}: {
+  version: string;
+  options?: { develop?: boolean };
+}): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-upgrade-"));
   await cp(join(REPO_ROOT, "src"), join(root, "src"), { recursive: true });
   await cp(join(REPO_ROOT, "schemas"), join(root, "schemas"), {
@@ -100,7 +103,10 @@ async function buildPackage(
     version,
     ...(options?.develop ? ["--develop"] : []),
   ];
-  const code = await buildMain(args, { root, maxBytes: MAX_BYTES });
+  const code = await buildMain({
+    argv: args,
+    options: { root, maxBytes: MAX_BYTES },
+  });
   if (code !== 0) {
     throw new Error(`${version} を埋めたパッケージをビルドできなかった`);
   }
@@ -109,9 +115,9 @@ async function buildPackage(
 }
 
 beforeAll(async () => {
-  await buildPackage("v0.5.0");
-  await buildPackage("v0.4.0");
-  await buildPackage("v0.5.0", { develop: true });
+  await buildPackage({ version: "v0.5.0" });
+  await buildPackage({ version: "v0.4.0" });
+  await buildPackage({ version: "v0.5.0", options: { develop: true } });
 }, BUILD_TIMEOUT_MS * 3);
 
 afterAll(async () => {
@@ -132,31 +138,37 @@ function packageOf(version: string): string {
 }
 
 /** パッケージの `migrations/` と変更履歴を、テスト用のものに差し替える */
-async function setMigrations(
-  pkg: string,
-  files: Record<string, string>,
-): Promise<void> {
+async function setMigrations({
+  pkg,
+  files,
+}: {
+  pkg: string;
+  files: Record<string, string>;
+}): Promise<void> {
   await rm(join(pkg, "migrations"), { recursive: true, force: true });
   await rm(join(pkg, "docs"), { recursive: true, force: true });
-  await writeFiles(pkg, files);
+  await writeFiles({ root: pkg, files });
 }
 
 /** パッケージの `dist/cli.js` で `upgrade` を実行する。終了コードが 0 以外でも例外を投げず、結果を返却する */
-function runUpgrade(
-  pkg: string,
+function runUpgrade({
+  pkg,
+  options,
+}: {
+  pkg: string;
   options: {
     args?: string[];
     cwd: string;
     stdin?: string;
     env?: Record<string, string>;
-  },
-): Promise<CliResult> {
+  };
+}): Promise<CliResult> {
   return new Promise((resolveResult) => {
     const child = execFile(
       process.execPath,
       [join(pkg, "dist", "cli.js"), "upgrade", ...(options.args ?? [])],
       { cwd: options.cwd, env: { ...process.env, ...options.env } },
-      (error, stdout, stderr) => {
+      (...[error, stdout, stderr]) => {
         const failed = error as { code?: number } | null;
         resolveResult({
           code: failed ? (failed.code ?? -1) : 0,
@@ -253,7 +265,10 @@ function migrationFiles(options?: {
 /** 手元のフォルダを作り、その場所を返却する */
 async function createWork(config = OLD_CONFIG): Promise<string> {
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": config, ...WORK_FILES });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": config, ...WORK_FILES },
+  });
   return dir;
 }
 
@@ -283,10 +298,10 @@ async function expectUntouched(dir: string, config = OLD_CONFIG) {
 test("test_normal", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(0);
   const work = await readWork(dir);
@@ -325,18 +340,24 @@ test("test_normal", async () => {
 test("test_normal_when_settings", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork();
   const terminal = await createTempDir();
-  await writeFiles(terminal, {
-    "settings.yaml": "# 端末の設定\nversion: v0.3.0\nlegacy: 1\n",
+  await writeFiles({
+    root: terminal,
+    files: {
+      "settings.yaml": "# 端末の設定\nversion: v0.3.0\nlegacy: 1\n",
+    },
   });
   const settingsPath = join(terminal, "settings.yaml");
   // 実行
-  const result = await runUpgrade(pkg, {
-    args: ["--settings"],
-    cwd: dir,
-    env: { MDMARK_CONFIG: settingsPath },
+  const result = await runUpgrade({
+    pkg,
+    options: {
+      args: ["--settings"],
+      cwd: dir,
+      env: { MDMARK_CONFIG: settingsPath },
+    },
   });
   // 検証
   expect(result.code).toBe(0);
@@ -364,10 +385,16 @@ test("test_normal_when_settings", async () => {
 test("test_normal_when_plan", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles({ stepsV050: stepsV050(true) }));
+  await setMigrations({
+    pkg,
+    files: migrationFiles({ stepsV050: stepsV050(true) }),
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--plan"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--plan"], cwd: dir },
+  });
   // 検証
   expect(result.code).toBe(0);
   const lines = linesOf(result.stdout);
@@ -382,21 +409,27 @@ test("test_normal_when_plan", async () => {
 test("test_normal_when_value_asked", async () => {
   // 準備
   const pkg = packageOf("v0.4.0");
-  await setMigrations(pkg, {
-    "migrations/v0.4.0/steps.yaml": [
-      "steps:",
-      "  - op: set_default",
-      "    description: title を追加する",
-      "    file: config",
-      "    key: title",
-      "    ask: 書き出す HTML のタイトルを入れてください",
-      "",
-    ].join("\n"),
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      "migrations/v0.4.0/steps.yaml": [
+        "steps:",
+        "  - op: set_default",
+        "    description: title を追加する",
+        "    file: config",
+        "    key: title",
+        "    ask: 書き出す HTML のタイトルを入れてください",
+        "",
+      ].join("\n"),
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir, stdin: "設計の文書\n" });
+  const result = await runUpgrade({
+    pkg,
+    options: { cwd: dir, stdin: "設計の文書\n" },
+  });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toContain("書き出す HTML のタイトルを入れてください");
@@ -409,12 +442,15 @@ test("test_normal_when_value_asked", async () => {
 test("test_normal_when_version_missing", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const reference = await createWork();
-  await runUpgrade(pkg, { cwd: reference });
+  await runUpgrade({ pkg, options: { cwd: reference } });
   const dir = await createWork(CONFIG_WITHOUT_VERSION);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir, stdin: "v0.3.0\n" });
+  const result = await runUpgrade({
+    pkg,
+    options: { cwd: dir, stdin: "v0.3.0\n" },
+  });
   // 検証
   expect(result.code).toBe(0);
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
@@ -432,11 +468,11 @@ test("test_normal_when_version_missing", async () => {
 test("test_normal_when_up_to_date", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const config = OLD_CONFIG.replace("v0.3.0", "v0.5.0");
   const dir = await createWork(config);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stdout).toContain(
@@ -449,10 +485,16 @@ test("test_normal_when_up_to_date", async () => {
 test("test_normal_when_destructive_with_yes", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles({ stepsV050: stepsV050(true) }));
+  await setMigrations({
+    pkg,
+    files: migrationFiles({ stepsV050: stepsV050(true) }),
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).not.toContain("壊す手順を適用してよいですか");
@@ -465,9 +507,9 @@ test("test_normal_when_destructive_with_yes", async () => {
 test("test_normal_when_reapplied", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork();
-  await runUpgrade(pkg, { cwd: dir });
+  await runUpgrade({ pkg, options: { cwd: dir } });
   const applied = await readWork(dir);
   // コピーから戻せずに止まった状態にする
   await writeFile(
@@ -475,7 +517,7 @@ test("test_normal_when_reapplied", async () => {
     applied.config.replace("version: v0.5.0", "version: v0.3.0"),
   );
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(0);
   expect(await readWork(dir)).toEqual(applied);
@@ -496,13 +538,16 @@ test("test_normal_when_tag_vocabulary_dropped", async () => {
       );
     }
   }
-  await setMigrations(pkg, {
-    "migrations/v0.5.0/steps.yaml": await readFile(
-      join(next, "steps.yaml"),
-      "utf8",
-    ),
-    ...scripts,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      "migrations/v0.5.0/steps.yaml": await readFile(
+        join(next, "steps.yaml"),
+        "utf8",
+      ),
+      ...scripts,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork();
   await writeFile(
@@ -527,7 +572,10 @@ test("test_normal_when_tag_vocabulary_dropped", async () => {
     ].join("\n"),
   );
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code).toBe(0);
   const index = parse(await readFile(join(dir, "docs", "index.yaml"), "utf8"));
@@ -542,10 +590,13 @@ test("test_normal_when_tag_vocabulary_dropped", async () => {
 test("test_error_when_destructive_declined", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles({ stepsV050: stepsV050(true) }));
+  await setMigrations({
+    pkg,
+    files: migrationFiles({ stepsV050: stepsV050(true) }),
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir, stdin: "n\n" });
+  const result = await runUpgrade({ pkg, options: { cwd: dir, stdin: "n\n" } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("--yes");
@@ -556,9 +607,9 @@ test("test_error_when_destructive_declined", async () => {
 test("test_error_when_step_fails", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: [
         "steps:",
         "  - op: call",
@@ -569,10 +620,10 @@ test("test_error_when_step_fails", async () => {
       ].join("\n"),
       extra: { "migrations/v0.5.0/fail.mjs": "process.exit(1);\n" },
     }),
-  );
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v0.5.0");
@@ -587,9 +638,9 @@ test("test_error_when_step_fails", async () => {
 test("test_error_when_check_fails", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: [
         "steps:",
         "  - op: map_values",
@@ -601,10 +652,10 @@ test("test_error_when_check_fails", async () => {
         "",
       ].join("\n"),
     }),
-  );
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(
@@ -619,11 +670,11 @@ test("test_error_when_check_fails", async () => {
 test("test_error_when_local_version_newer", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const config = OLD_CONFIG.replace("v0.3.0", "v0.6.0");
   const dir = await createWork(config);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v0.6.0");
@@ -638,10 +689,13 @@ test("test_error_when_local_version_newer", async () => {
 test("test_error_when_version_format_invalid", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork(CONFIG_WITHOUT_VERSION);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir, stdin: "0.3\n" });
+  const result = await runUpgrade({
+    pkg,
+    options: { cwd: dir, stdin: "0.3\n" },
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v{MAJOR}.{MINOR}.{PATCH}");
@@ -652,10 +706,10 @@ test("test_error_when_version_format_invalid", async () => {
 test("test_error_when_answer_missing", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork(CONFIG_WITHOUT_VERSION);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("手元のバージョン");
@@ -667,9 +721,9 @@ test("test_error_when_answer_missing", async () => {
 test("test_error_when_steps_invalid", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: [
         "steps:",
         "  - op: replace_mark",
@@ -678,10 +732,10 @@ test("test_error_when_steps_invalid", async () => {
         "",
       ].join("\n"),
     }),
-  );
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v0.5.0");
@@ -693,10 +747,10 @@ test("test_error_when_steps_invalid", async () => {
 test("test_error_when_config_missing", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createTempDir();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("mdmark.config.yaml");
@@ -707,7 +761,7 @@ test("test_error_when_config_missing", async () => {
 test("test_error_when_diagram_drift", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork();
   // 項目 3 つに対して系列「売上」の値を 2 つだけ持つグラフ
   const mismatched = {
@@ -729,9 +783,9 @@ test("test_error_when_diagram_drift", async () => {
     "<!-- /chart -->",
     "",
   ].join("\n");
-  await writeFiles(dir, { "docs/a.md": a });
+  await writeFiles({ root: dir, files: { "docs/a.md": a } });
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(a.split("\n").indexOf("<!-- chart -->") + 1).toBe(5);
   expect(result.code).toBe(1);
@@ -758,9 +812,12 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
       "utf8",
     );
   }
-  await setMigrations(pkg, {
-    ...files,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      ...files,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork();
   const unreadable = [
@@ -804,14 +861,20 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
     "<!-- /flow -->",
     "",
   ].join("\n");
-  await writeFiles(dir, {
-    "docs/a.md": RETIRED_DOCUMENT,
-    "docs/b.md": unreadable,
-    "docs/c.md": hyphen,
-    "docs/index.yaml": `${WORK_FILES["docs/index.yaml"]}  - id: c\n    path: c.md\n    title: C\n`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/a.md": RETIRED_DOCUMENT,
+      "docs/b.md": unreadable,
+      "docs/c.md": hyphen,
+      "docs/index.yaml": `${WORK_FILES["docs/index.yaml"]}  - id: c\n    path: c.md\n    title: C\n`,
+    },
   });
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code, result.stderr).toBe(0);
   expect(result.stdout).not.toContain("map_invalid_value");
@@ -881,9 +944,12 @@ test("test_normal_when_retired_er_migrated", async () => {
       "utf8",
     );
   }
-  await setMigrations(pkg, {
-    ...files,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      ...files,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork();
   const missingTable = shopEr();
@@ -902,13 +968,19 @@ test("test_normal_when_retired_er_migrated", async () => {
     "<!-- /er -->",
     "",
   ].join("\n");
-  await writeFiles(dir, {
-    "docs/a.md": RETIRED_ER_DOCUMENT,
-    "docs/b.md": unconvertible,
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/a.md": RETIRED_ER_DOCUMENT,
+      "docs/b.md": unconvertible,
+    },
   });
   const configBefore = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code, result.stderr).toBe(0);
   const read = (path: string) => readFile(join(dir, path), "utf8");
@@ -986,17 +1058,26 @@ test("test_normal_when_retired_map_options_migrated", async () => {
       "utf8",
     );
   }
-  await setMigrations(pkg, {
-    ...files,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      ...files,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork();
-  await writeFiles(dir, {
-    "docs/a.md": RETIRED_MAP_FIRST,
-    "docs/b.md": RETIRED_MAP_SECOND,
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/a.md": RETIRED_MAP_FIRST,
+      "docs/b.md": RETIRED_MAP_SECOND,
+    },
   });
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code, result.stderr).toBe(0);
   const read = (path: string) => readFile(join(dir, path), "utf8");
@@ -1033,7 +1114,10 @@ test("test_normal_when_retired_map_options_migrated", async () => {
       "version: v0.3.0",
     ),
   );
-  const rerun = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const rerun = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   expect(rerun.code, rerun.stderr).toBe(0);
   expect(linesOf(rerun.stdout).map((line) => line.trim())).toContain(
     "0 件の文書の map のマーカーから play・interval を削除しました。",
@@ -1059,7 +1143,10 @@ const LEGACY_MARK_DOCS = {
     "<!-- code: title=app.ts lines highlight=2,4-6 -->",
     "",
     "```ts",
-    ...Array.from({ length: 6 }, (_, index) => `const v${index} = ${index};`),
+    ...Array.from(
+      { length: 6 },
+      (...[_, index]) => `const v${index} = ${index};`,
+    ),
     "```",
     "",
   ].join("\n"),
@@ -1117,32 +1204,38 @@ test("test_normal_when_document_marks_migrated", async () => {
       "utf8",
     );
   }
-  await setMigrations(pkg, {
-    ...files,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await setMigrations({
+    pkg,
+    files: {
+      ...files,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const dir = await createWork(
     `${OLD_CONFIG}extensions: [extensions/greet.js]\nlibraries:\n  test-lib: lib/test-lib.js\n`,
   );
-  await writeFiles(dir, {
-    ...LEGACY_MARK_DOCS,
-    "docs/index.yaml": [
-      "schema: 2",
-      "docs:",
-      ...["a", "b", "c"].flatMap((id) => [
-        `  - id: ${id}`,
-        `    path: ${id}.md`,
-        `    title: ${id.toUpperCase()}`,
-      ]),
-      "",
-    ].join("\n"),
-    "docs/src/app.ts": Array.from(
-      { length: 6 },
-      (_, index) => `const v${index} = ${index};`,
-    ).join("\n"),
-    "docs/arch.png": "",
-    "extensions/greet.js": GREET_SOURCE,
-    "lib/test-lib.js": TEST_LIB_SOURCE,
+  await writeFiles({
+    root: dir,
+    files: {
+      ...LEGACY_MARK_DOCS,
+      "docs/index.yaml": [
+        "schema: 2",
+        "docs:",
+        ...["a", "b", "c"].flatMap((id) => [
+          `  - id: ${id}`,
+          `    path: ${id}.md`,
+          `    title: ${id.toUpperCase()}`,
+        ]),
+        "",
+      ].join("\n"),
+      "docs/src/app.ts": Array.from(
+        { length: 6 },
+        (...[_, index]) => `const v${index} = ${index};`,
+      ).join("\n"),
+      "docs/arch.png": "",
+      "extensions/greet.js": GREET_SOURCE,
+      "lib/test-lib.js": TEST_LIB_SOURCE,
+    },
   });
   const { render } = (await import(
     pathToFileURL(join(pkg, "dist", "index.js")).href
@@ -1157,7 +1250,7 @@ test("test_normal_when_document_marks_migrated", async () => {
   const includes = {
     "src/app.ts": Array.from(
       { length: 6 },
-      (_, index) => `const v${index} = ${index};`,
+      (...[_, index]) => `const v${index} = ${index};`,
     ).join("\n"),
   };
   /** 描いた文字列の記載の警告 */
@@ -1166,7 +1259,10 @@ test("test_normal_when_document_marks_migrated", async () => {
       /<div[^>]*class="mdmark-syntax-warning"[\s\S]*?<\/div>/g,
     ) ?? [];
   // 実行
-  const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
+  const result = await runUpgrade({
+    pkg,
+    options: { args: ["--yes"], cwd: dir },
+  });
   // 検証
   expect(result.code).toBe(0);
   const read = (path: string) => readFile(join(dir, path), "utf8");
@@ -1226,11 +1322,11 @@ test("test_normal_when_document_marks_migrated", async () => {
 test("test_error_when_local_version_develop", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const config = OLD_CONFIG.replace("v0.3.0", "develop");
   const dir = await createWork(config);
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("develop");
@@ -1242,10 +1338,13 @@ test("test_error_when_local_version_develop", async () => {
 test("test_normal_when_cli_built_from_develop", async () => {
   // 準備
   const pkg = packageOf("v0.5.0+develop");
-  await setMigrations(pkg, migrationFiles());
+  await setMigrations({ pkg, files: migrationFiles() });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir, args: ["--yes"] });
+  const result = await runUpgrade({
+    pkg,
+    options: { cwd: dir, args: ["--yes"] },
+  });
   // 検証
   expect(result.code).toBe(0);
   const config = parse((await readWork(dir)).config);
@@ -1256,13 +1355,15 @@ test("test_normal_when_cli_built_from_develop", async () => {
 test("test_error_when_develop_build_has_unreleased_steps", async () => {
   // 準備
   const pkg = packageOf("v0.5.0+develop");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({ extra: { "migrations/next/steps.yaml": STEPS_V040 } }),
-  );
+    files: migrationFiles({
+      extra: { "migrations/next/steps.yaml": STEPS_V040 },
+    }),
+  });
   const dir = await createWork();
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain(
@@ -1272,7 +1373,13 @@ test("test_error_when_develop_build_has_unreleased_steps", async () => {
 });
 
 /** 文書のマーカー `<!-- note -->` を `<!-- callout -->` に書き換えた後、終了コードで終わる `call` のスクリプト（設定を Schema で検めずに読む移行のスクリプトの代わり） */
-function rewriteScript(paths: string[], exitCode: number): string {
+function rewriteScript({
+  paths,
+  exitCode,
+}: {
+  paths: string[];
+  exitCode: number;
+}): string {
   return [
     'import { readFile, writeFile } from "node:fs/promises";',
     `for (const path of ${JSON.stringify(paths)}) {`,
@@ -1298,18 +1405,18 @@ const CALL_DOCUMENTS_STEPS = [
 test("test_error_when_build_out_of_schema", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: CALL_DOCUMENTS_STEPS,
       extra: {
-        "migrations/v0.5.0/rewrite.mjs": rewriteScript(
-          ["docs/a.md", "docs/b.md"],
-          0,
-        ),
+        "migrations/v0.5.0/rewrite.mjs": rewriteScript({
+          paths: ["docs/a.md", "docs/b.md"],
+          exitCode: 0,
+        }),
       },
     }),
-  );
+  });
   const config = [
     "version: v0.3.0",
     "legacy: 1",
@@ -1318,13 +1425,16 @@ test("test_error_when_build_out_of_schema", async () => {
     "",
   ].join("\n");
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": config,
-    "docs/a.md": WORK_FILES["docs/a.md"],
-    "docs/b.md": WORK_FILES["docs/b.md"],
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": config,
+      "docs/a.md": WORK_FILES["docs/a.md"],
+      "docs/b.md": WORK_FILES["docs/b.md"],
+    },
   });
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(
@@ -1356,32 +1466,35 @@ test("test_error_when_build_out_of_schema", async () => {
 test("test_error_when_index_points_outside", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: CALL_DOCUMENTS_STEPS,
       extra: {
-        "migrations/v0.5.0/rewrite.mjs": rewriteScript(
-          ["docs/a.md", "docs/b.md", "notes/c.md"],
-          1,
-        ),
+        "migrations/v0.5.0/rewrite.mjs": rewriteScript({
+          paths: ["docs/a.md", "docs/b.md", "notes/c.md"],
+          exitCode: 1,
+        }),
       },
     }),
-  );
+  });
   const dir = await createWork();
   const outside = "# C\n\n<!-- note -->\n";
-  await writeFiles(dir, {
-    "docs/index.yaml": [
-      WORK_FILES["docs/index.yaml"].trimEnd(),
-      "  - id: c",
-      "    path: ../notes/c.md",
-      "    title: C",
-      "",
-    ].join("\n"),
-    "notes/c.md": outside,
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/index.yaml": [
+        WORK_FILES["docs/index.yaml"].trimEnd(),
+        "  - id: c",
+        "    path: ../notes/c.md",
+        "    title: C",
+        "",
+      ].join("\n"),
+      "notes/c.md": outside,
+    },
   });
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(await readFile(join(dir, "notes", "c.md"), "utf8")).toBe(outside);
@@ -1403,15 +1516,18 @@ test("test_error_when_index_points_outside", async () => {
 test("test_error_when_document_outside_config_dir", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  await setMigrations(
+  await setMigrations({
     pkg,
-    migrationFiles({
+    files: migrationFiles({
       stepsV050: CALL_DOCUMENTS_STEPS,
       extra: {
-        "migrations/v0.5.0/rewrite.mjs": rewriteScript(["../outside.md"], 0),
+        "migrations/v0.5.0/rewrite.mjs": rewriteScript({
+          paths: ["../outside.md"],
+          exitCode: 0,
+        }),
       },
     }),
-  );
+  });
   const root = await createTempDir();
   const dir = join(root, "work");
   const index = [
@@ -1422,15 +1538,18 @@ test("test_error_when_document_outside_config_dir", async () => {
     "",
   ].join("\n");
   const outside = "# Outside\n\n<!-- note -->\n";
-  await writeFiles(root, {
-    "work/mdmark.config.yaml": OLD_CONFIG,
-    "work/docs/index.yaml": index,
-    "work/docs/a.md": WORK_FILES["docs/a.md"],
-    "work/docs/b.md": WORK_FILES["docs/b.md"],
-    "outside.md": outside,
+  await writeFiles({
+    root,
+    files: {
+      "work/mdmark.config.yaml": OLD_CONFIG,
+      "work/docs/index.yaml": index,
+      "work/docs/a.md": WORK_FILES["docs/a.md"],
+      "work/docs/b.md": WORK_FILES["docs/b.md"],
+      "outside.md": outside,
+    },
   });
   // 実行
-  const result = await runUpgrade(pkg, { cwd: dir });
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("outside.md");

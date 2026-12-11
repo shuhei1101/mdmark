@@ -6,10 +6,13 @@ const RATIO_FIGURE_SELECTOR = "figure[data-fixed-width]";
 const RATIO_PROPERTY = "--mdmark-media-ratio";
 
 /** 幅と高さから縦横の比を図に入れる（どちらかが 0 なら入れない） */
-const applyRatio = (
-  figure: HTMLElement,
-  size: { width: number; height: number },
-): void => {
+const applyRatio = ({
+  figure,
+  size,
+}: {
+  figure: HTMLElement;
+  size: { width: number; height: number };
+}): void => {
   if (size.width > 0 && size.height > 0) {
     figure.style.setProperty(RATIO_PROPERTY, String(size.width / size.height));
   }
@@ -37,10 +40,10 @@ export const attachMediaRatios = (options: {
   const controller = new AbortController();
   const { signal } = controller;
   const figures: HTMLElement[] = [];
-  for (const figure of ownedElements<HTMLElement>(
-    options.root,
-    RATIO_FIGURE_SELECTOR,
-  )) {
+  for (const figure of ownedElements<HTMLElement>({
+    root: options.root,
+    selector: RATIO_FIGURE_SELECTOR,
+  })) {
     const media = mediaOf(figure);
     if (!media) {
       continue;
@@ -48,9 +51,12 @@ export const attachMediaRatios = (options: {
     figures.push(figure);
     if (media instanceof HTMLVideoElement) {
       const apply = (): void =>
-        applyRatio(figure, {
-          width: media.videoWidth,
-          height: media.videoHeight,
+        applyRatio({
+          figure,
+          size: {
+            width: media.videoWidth,
+            height: media.videoHeight,
+          },
         });
       if (media.readyState >= 1) {
         apply();
@@ -60,9 +66,12 @@ export const attachMediaRatios = (options: {
       continue;
     }
     const apply = (): void =>
-      applyRatio(figure, {
-        width: media.naturalWidth,
-        height: media.naturalHeight,
+      applyRatio({
+        figure,
+        size: {
+          width: media.naturalWidth,
+          height: media.naturalHeight,
+        },
       });
     if (media.complete && media.naturalWidth > 0) {
       apply();

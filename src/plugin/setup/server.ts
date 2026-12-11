@@ -197,7 +197,13 @@ const readTimeoutSec = (env: NodeJS.ProcessEnv): number => {
 };
 
 /** ポートが使用されているときの誤り */
-const portInUse = (port: number, detail: string): SetupError =>
+const portInUse = ({
+  port,
+  detail,
+}: {
+  port: number;
+  detail: string;
+}): SetupError =>
   new SetupError(
     `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
   );
@@ -272,10 +278,10 @@ const waitForPortReleased = async (options: {
     await isPortListening({ port: options.port, timeoutMs: CONNECT_TIMEOUT_MS })
   ) {
     if (Date.now() >= deadline) {
-      throw portInUse(
-        options.port,
-        `止めた常駐サーバーの待ち受けが ${PORT_RELEASE_TIMEOUT_SEC} 秒の間に解放されません`,
-      );
+      throw portInUse({
+        port: options.port,
+        detail: `止めた常駐サーバーの待ち受けが ${PORT_RELEASE_TIMEOUT_SEC} 秒の間に解放されません`,
+      });
     }
     await options.sleep(POLL_INTERVAL_MS);
   }
@@ -371,10 +377,10 @@ const isUnitRunning = async (options: {
     return true;
   }
   if (!active && listening) {
-    throw portInUse(
-      options.port,
-      `unit ${unit} の外のプロセスが待ち受けているため、起動していません`,
-    );
+    throw portInUse({
+      port: options.port,
+      detail: `unit ${unit} の外のプロセスが待ち受けているため、起動していません`,
+    });
   }
   return false;
 };
@@ -448,10 +454,10 @@ const startWithTmux = async (
     result = "restarted";
   }
   if (await listening()) {
-    throw portInUse(
-      paths.port,
-      `セッション ${session} の外のプロセスが待ち受けているため、起動していません`,
-    );
+    throw portInUse({
+      port: paths.port,
+      detail: `セッション ${session} の外のプロセスが待ち受けているため、起動していません`,
+    });
   }
   await mkdir(paths.stateDir, { recursive: true });
   await run(
@@ -520,10 +526,10 @@ const listServerTools = async (port: number): Promise<string[]> => {
   try {
     return await listToolNames({ port });
   } catch (error) {
-    throw portInUse(
+    throw portInUse({
       port,
-      `待ち受けているプロセスから MCP のツールの一覧を受け取れません（${error instanceof Error ? error.message : String(error)}）`,
-    );
+      detail: `待ち受けているプロセスから MCP のツールの一覧を受け取れません（${error instanceof Error ? error.message : String(error)}）`,
+    });
   }
 };
 

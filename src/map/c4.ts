@@ -246,7 +246,13 @@ const argumentsOf = (text: string): string[] =>
 const ALIAS_RE = /^[^\s"'(),{}]+$/;
 
 /** 読めない行の項目 */
-const unreadable = (line: number, raw: string): MapProblem => ({
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の C4 の記法（\`Person(…)\`・\`Container(…)\`・\`Rel(…)\` など）で記載してください。`,
@@ -262,7 +268,13 @@ type C4Reading = {
 type C4Call = { name: string; values: string[]; open: boolean; line: number };
 
 /** 境界の関数なら境界を足し、`{` で開いていれば境界の中に入る。読めた行なら `true` */
-const readBoundary = (reading: C4Reading, call: C4Call): boolean => {
+const readBoundary = ({
+  reading,
+  call,
+}: {
+  reading: C4Reading;
+  call: C4Call;
+}): boolean => {
   const kind = BOUNDARIES[call.name];
   const [id, label, technology] = call.values;
   if (kind === undefined || id === undefined || !ALIAS_RE.test(id))
@@ -284,7 +296,13 @@ const readBoundary = (reading: C4Reading, call: C4Call): boolean => {
 };
 
 /** 要素の関数なら要素を足す。読めた行なら `true` */
-const readElement = (reading: C4Reading, call: C4Call): boolean => {
+const readElement = ({
+  reading,
+  call,
+}: {
+  reading: C4Reading;
+  call: C4Call;
+}): boolean => {
   const external = call.name.endsWith("_Ext");
   const kind = ELEMENTS[external ? call.name.slice(0, -4) : call.name];
   const [id, label] = call.values;
@@ -293,7 +311,7 @@ const readElement = (reading: C4Reading, call: C4Call): boolean => {
   reading.diagram.elements.push({
     id,
     label: label ?? id,
-    ...detailsOf(kind, call.values),
+    ...detailsOf({ kind, values: call.values }),
     kind,
     external,
     parent: reading.stack.at(-1)?.boundary.id,
@@ -302,10 +320,13 @@ const readElement = (reading: C4Reading, call: C4Call): boolean => {
 };
 
 /** 要素の 3 つ目からの引数（コンテナ・コンポーネントは技術・説明、ほかは説明） */
-const detailsOf = (
-  kind: C4ElementKind,
-  values: string[],
-): { description: string | undefined; technology?: string } => {
+const detailsOf = ({
+  kind,
+  values,
+}: {
+  kind: C4ElementKind;
+  values: string[];
+}): { description: string | undefined; technology?: string } => {
   const [, , third, fourth] = values;
   if (!kind.startsWith("container") && !kind.startsWith("component"))
     return { description: third };
@@ -315,7 +336,13 @@ const detailsOf = (
 };
 
 /** 関係の関数なら関係を足す。読めた行なら `true` */
-const readRelation = (reading: C4Reading, call: C4Call): boolean => {
+const readRelation = ({
+  reading,
+  call,
+}: {
+  reading: C4Reading;
+  call: C4Call;
+}): boolean => {
   const relation = RELATION_RE.exec(call.name);
   // RelIndex の第 1 引数（番号）は Mermaid と同じく読まない
   const values =
@@ -346,13 +373,27 @@ const readRelation = (reading: C4Reading, call: C4Call): boolean => {
 };
 
 /** 関数の行 1 つを読む。読めた行なら `true` */
-const readCall = (reading: C4Reading, call: C4Call): boolean =>
-  readBoundary(reading, call) ||
-  readElement(reading, call) ||
-  readRelation(reading, call);
+const readCall = ({
+  reading,
+  call,
+}: {
+  reading: C4Reading;
+  call: C4Call;
+}): boolean =>
+  readBoundary({ reading, call }) ||
+  readElement({ reading, call }) ||
+  readRelation({ reading, call });
 
 /** 行 1 つを読む。読めた行なら `true` */
-const readLine = (reading: C4Reading, text: string, line: number): boolean => {
+const readLine = ({
+  reading,
+  text,
+  line,
+}: {
+  reading: C4Reading;
+  text: string;
+  line: number;
+}): boolean => {
   if (text === "}") return reading.stack.pop() !== undefined;
   const heading = /^title\s+(.+)$/.exec(text);
   if (heading?.[1]) {
@@ -361,11 +402,14 @@ const readLine = (reading: C4Reading, text: string, line: number): boolean => {
   }
   const call = CALL_RE.exec(text);
   if (!call?.[1]) return false;
-  return readCall(reading, {
-    name: call[1],
-    values: argumentsOf(call[2] ?? ""),
-    open: call[3] !== undefined,
-    line,
+  return readCall({
+    reading,
+    call: {
+      name: call[1],
+      values: argumentsOf(call[2] ?? ""),
+      open: call[3] !== undefined,
+      line,
+    },
   });
 };
 
@@ -386,8 +430,8 @@ export const parseC4 = (source: string): C4Diagram => {
   for (const [line, raw] of source.split("\n").entries()) {
     const text = raw.replace(/%%.*$/, "").trim();
     if (line === 0 || text === "" || IGNORED_RE.test(text)) continue;
-    if (!readLine(reading, text, line))
-      reading.diagram.problems.push(unreadable(line, raw));
+    if (!readLine({ reading, text, line }))
+      reading.diagram.problems.push(unreadable({ line, raw }));
   }
   for (const open of reading.stack)
     reading.diagram.problems.push({
@@ -457,7 +501,7 @@ export const c4ToFlowchart = (
   for (const boundary of diagram.boundaries)
     overrides[boundary.id] = {
       size: mapClosedGroupSize(
-        mapC4BoundaryTitle(boundary.label, boundary.kind),
+        mapC4BoundaryTitle({ title: boundary.label, kind: boundary.kind }),
       ),
     };
   // 両端が読めた要素か境界の関係だけを線にする（読めない行の要素を指す関係は描かない）
@@ -478,7 +522,7 @@ export const c4ToFlowchart = (
     .map((relation) => relation.id);
   let order = 0;
   /** `first` の後ろの同じ段に `second` を並べる */
-  const placeAfter = (first: string, second: string) => {
+  const placeAfter = ({ first, second }: { first: string; second: string }) => {
     overrides[first] = {
       ...overrides[first],
       order: overrides[first]?.order ?? order++,
@@ -490,8 +534,8 @@ export const c4ToFlowchart = (
       // 左右の向きの関係は同じ段に並べ、`Rel_R` は先を元の右、`Rel_L` は左に置く
       overrides[relation.id] = { rankless: true };
       if (relation.direction === "right")
-        placeAfter(relation.from, relation.to);
-      else placeAfter(relation.to, relation.from);
+        placeAfter({ first: relation.from, second: relation.to });
+      else placeAfter({ first: relation.to, second: relation.from });
     }
     const label = relationLabel(relation);
     const up = relation.direction === "up";
@@ -509,7 +553,7 @@ export const c4ToFlowchart = (
     for (const right of diagram.boundaries.filter(
       (item) => item.side === "right" && item.parent === left.parent,
     ))
-      placeAfter(left.id, right.id);
+      placeAfter({ first: left.id, second: right.id });
   return {
     kinds,
     chart: {

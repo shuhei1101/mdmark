@@ -65,11 +65,15 @@ const REF_HINTS = {
 } as const satisfies Record<MapKindName, string>;
 
 /** ER 図の補足の groups の、無いテーブル・無い親・2 つの分類に入るテーブル・テーブル名と同じ分類の ID の項目 */
-const groupProblems = (
-  data: MapData,
-  tables: Set<string>,
-  lineOf: (path: string) => number | undefined,
-): MapProblem[] => {
+const groupProblems = ({
+  data,
+  tables,
+  lineOf,
+}: {
+  data: MapData;
+  tables: Set<string>;
+  lineOf: (path: string) => number | undefined;
+}): MapProblem[] => {
   const problems: MapProblem[] = [];
   const owner = new Map<string, string>();
   for (const [id, group] of Object.entries(data.groups)) {
@@ -107,10 +111,13 @@ const groupProblems = (
 };
 
 /** 項目の行を、範囲の開きのマーカーからの行にずらす（`offset` が無ければ行を持たせたまま） */
-const shiftProblems = (
-  items: MapProblem[],
-  offset: number | undefined,
-): MapProblem[] =>
+const shiftProblems = ({
+  items,
+  offset,
+}: {
+  items: MapProblem[];
+  offset: number | undefined;
+}): MapProblem[] =>
   items.map((item) =>
     item.line === undefined || offset === undefined
       ? { ...item, line: item.line === undefined ? undefined : item.line }
@@ -149,19 +156,28 @@ const emptyMermaidIds = (problems: MapProblem[]): MermaidIds => ({
 });
 
 /** フローチャートの ID */
-const flowchartIds = (
-  mermaid: string,
-  line: number | undefined,
-  idLinks: MapIdLinks,
-) => {
+const flowchartIds = ({
+  mermaid,
+  line,
+  idLinks,
+}: {
+  mermaid: string;
+  line: number | undefined;
+  idLinks: MapIdLinks;
+}) => {
   const chart = parseFlowchart(mermaid);
-  const found = emptyMermaidIds(shiftProblems(chart.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: chart.problems, offset: line }),
+  );
   found.linkProblems.push(
-    ...shiftProblems(
-      mapLinkProblems({ links: chart.links, idLinks, lines: chart.linkLines })
-        .problems,
-      line,
-    ),
+    ...shiftProblems({
+      items: mapLinkProblems({
+        links: chart.links,
+        idLinks,
+        lines: chart.linkLines,
+      }).problems,
+      offset: line,
+    }),
   );
   for (const node of chart.nodes) {
     found.ids.add(node.id);
@@ -176,13 +192,19 @@ const flowchartIds = (
 };
 
 /** ER 図の ID（補足の分類の ID を含む） */
-const erIds = (
-  mermaid: string,
-  line: number | undefined,
-  data: MapData,
-): MermaidIds => {
+const erIds = ({
+  mermaid,
+  line,
+  data,
+}: {
+  mermaid: string;
+  line: number | undefined;
+  data: MapData;
+}): MermaidIds => {
   const er = parseErDiagram(mermaid);
-  const found = emptyMermaidIds(shiftProblems(er.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: er.problems, offset: line }),
+  );
   for (const table of er.tables) {
     found.ids.add(table.name);
     found.tables.add(table.name);
@@ -199,9 +221,17 @@ const erIds = (
 };
 
 /** 状態遷移図の ID */
-const stateIds = (mermaid: string, line: number | undefined): MermaidIds => {
+const stateIds = ({
+  mermaid,
+  line,
+}: {
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const diagram = parseStateDiagram(mermaid);
-  const found = emptyMermaidIds(shiftProblems(diagram.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: diagram.problems, offset: line }),
+  );
   for (const state of diagram.states) found.ids.add(state.id);
   for (const composite of diagram.composites) found.ids.add(composite.id);
   for (const transition of diagram.transitions) {
@@ -212,7 +242,13 @@ const stateIds = (mermaid: string, line: number | undefined): MermaidIds => {
 };
 
 /** 線の ID を `found` に加える */
-const addEdgeIds = (found: MermaidIds, ids: Iterable<string>): void => {
+const addEdgeIds = ({
+  found,
+  ids,
+}: {
+  found: MermaidIds;
+  ids: Iterable<string>;
+}): void => {
   for (const id of ids) {
     found.ids.add(id);
     found.edgeIds.add(id);
@@ -220,18 +256,24 @@ const addEdgeIds = (found: MermaidIds, ids: Iterable<string>): void => {
 };
 
 /** クラス図の ID（クラス名・`{クラス名}.{メンバー名}`・namespace・関係） */
-const classIds = (
-  mermaid: string,
-  line: number | undefined,
-  idLinks: MapIdLinks,
-): MermaidIds => {
+const classIds = ({
+  mermaid,
+  line,
+  idLinks,
+}: {
+  mermaid: string;
+  line: number | undefined;
+  idLinks: MapIdLinks;
+}): MermaidIds => {
   const diagram = parseClassDiagram(mermaid);
-  const found = emptyMermaidIds(shiftProblems(diagram.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: diagram.problems, offset: line }),
+  );
   found.linkProblems.push(
-    ...shiftProblems(
-      mapLinkProblems({ links: diagram.links, idLinks }).problems,
-      line,
-    ),
+    ...shiftProblems({
+      items: mapLinkProblems({ links: diagram.links, idLinks }).problems,
+      offset: line,
+    }),
   );
   for (const item of diagram.classes) {
     found.ids.add(item.id);
@@ -239,46 +281,58 @@ const classIds = (
       found.ids.add(`${item.id}.${member.name}`);
   }
   for (const space of diagram.namespaces) found.ids.add(space);
-  addEdgeIds(
-    found,
-    diagram.relations.map((relation) => relation.id),
-  );
+  addEdgeIds({ found, ids: diagram.relations.map((relation) => relation.id) });
   return found;
 };
 
 /** アーキテクチャ図の ID（service・group・junction・線） */
-const architectureIds = (
-  mermaid: string,
-  line: number | undefined,
-): MermaidIds => {
+const architectureIds = ({
+  mermaid,
+  line,
+}: {
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const diagram = parseArchitecture(mermaid);
-  const found = emptyMermaidIds(shiftProblems(diagram.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: diagram.problems, offset: line }),
+  );
   for (const item of [...diagram.services, ...diagram.groups])
     found.ids.add(item.id);
-  addEdgeIds(
-    found,
-    diagram.edges.map((edge) => edge.id),
-  );
+  addEdgeIds({ found, ids: diagram.edges.map((edge) => edge.id) });
   return found;
 };
 
 /** C4 図の ID（要素・境界の別名・関係） */
-const c4Ids = (mermaid: string, line: number | undefined): MermaidIds => {
+const c4Ids = ({
+  mermaid,
+  line,
+}: {
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const diagram = parseC4(mermaid);
-  const found = emptyMermaidIds(shiftProblems(diagram.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: diagram.problems, offset: line }),
+  );
   for (const item of [...diagram.elements, ...diagram.boundaries])
     found.ids.add(item.id);
-  addEdgeIds(
-    found,
-    diagram.relations.map((relation) => relation.id),
-  );
+  addEdgeIds({ found, ids: diagram.relations.map((relation) => relation.id) });
   return found;
 };
 
 /** マインドマップの ID（項目の ID と、ID を持たない項目の表示する文字） */
-const mindmapIds = (mermaid: string, line: number | undefined): MermaidIds => {
+const mindmapIds = ({
+  mermaid,
+  line,
+}: {
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const mindmap = parseMindmap(mermaid);
-  const found = emptyMermaidIds(shiftProblems(mindmap.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: mindmap.problems, offset: line }),
+  );
   for (const item of mindmap.items) found.ids.add(item.key);
   found.ambiguous = mindmap.ambiguous;
   return found;
@@ -298,13 +352,19 @@ const isAxisGridKind = (kind: MapKindName): kind is AxisGrid["kind"] =>
   AXIS_GRID_KINDS.has(kind);
 
 /** 軸と格子の配置の図の ID（項目のキー・section の名前・ブランチ名） */
-const axisGridIds = (
-  kind: AxisGrid["kind"],
-  mermaid: string,
-  line: number | undefined,
-): MermaidIds => {
+const axisGridIds = ({
+  kind,
+  mermaid,
+  line,
+}: {
+  kind: AxisGrid["kind"];
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const grid = parseAxisGrid({ kind, source: mermaid });
-  const found = emptyMermaidIds(shiftProblems(grid.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: grid.problems, offset: line }),
+  );
   for (const item of grid.items) {
     found.ids.add(item.key);
     if (kind === "gitGraph") found.ids.add(`c${item.order}`);
@@ -317,9 +377,17 @@ const axisGridIds = (
 };
 
 /** シーケンス図の ID（参加者の ID と、メッセージ・ブロックの番号） */
-const sequenceIds = (mermaid: string, line: number | undefined): MermaidIds => {
+const sequenceIds = ({
+  mermaid,
+  line,
+}: {
+  mermaid: string;
+  line: number | undefined;
+}): MermaidIds => {
   const sequence = parseSequence(mermaid);
-  const found = emptyMermaidIds(shiftProblems(sequence.problems, line));
+  const found = emptyMermaidIds(
+    shiftProblems({ items: sequence.problems, offset: line }),
+  );
   for (const participant of sequence.participants)
     found.ids.add(participant.id);
   for (const index of sequence.messages.keys())
@@ -329,33 +397,36 @@ const sequenceIds = (mermaid: string, line: number | undefined): MermaidIds => {
 };
 
 /** 図の種類ごとに Mermaid を読み、ID を集める */
-export const mermaidIdsOf = (
-  kind: MapKindName,
+export const mermaidIdsOf = ({
+  kind,
+  source,
+}: {
+  kind: MapKindName;
   source: {
     mermaid: string;
     line: number | undefined;
     data: MapData;
     idLinks: MapIdLinks;
-  },
-): MermaidIds => {
+  };
+}): MermaidIds => {
   const { mermaid, line, data, idLinks } = source;
-  if (isAxisGridKind(kind)) return axisGridIds(kind, mermaid, line);
-  if (kind.startsWith("C4")) return c4Ids(mermaid, line);
+  if (isAxisGridKind(kind)) return axisGridIds({ kind, mermaid, line });
+  if (kind.startsWith("C4")) return c4Ids({ mermaid, line });
   switch (kind) {
     case "flowchart":
-      return flowchartIds(mermaid, line, idLinks);
+      return flowchartIds({ mermaid, line, idLinks });
     case "erDiagram":
-      return erIds(mermaid, line, data);
+      return erIds({ mermaid, line, data });
     case "stateDiagram":
-      return stateIds(mermaid, line);
+      return stateIds({ mermaid, line });
     case "classDiagram":
-      return classIds(mermaid, line, idLinks);
+      return classIds({ mermaid, line, idLinks });
     case "architecture":
-      return architectureIds(mermaid, line);
+      return architectureIds({ mermaid, line });
     case "mindmap":
-      return mindmapIds(mermaid, line);
+      return mindmapIds({ mermaid, line });
     default:
-      return sequenceIds(mermaid, line);
+      return sequenceIds({ mermaid, line });
   }
 };
 
@@ -373,10 +444,13 @@ type DataContext = {
 };
 
 /** 文書の注記の定義の ID を受けたときだけ、定義の無い注記の参照を確かめる */
-const annotationProblems = (
-  context: DataContext,
-  annotationIds: ReadonlySet<string> | undefined,
-): MapProblem[] => {
+const annotationProblems = ({
+  context,
+  annotationIds,
+}: {
+  context: DataContext;
+  annotationIds: ReadonlySet<string> | undefined;
+}): MapProblem[] => {
   if (annotationIds === undefined) return [];
   return Object.entries(context.data.notes).flatMap(([id, note]) =>
     (note.annotations ?? [])
@@ -412,7 +486,10 @@ const flowchartIconProblems = (options: {
   const { mermaid, line, lucideNames } = options;
   const names = new Set<string>();
   for (const node of parseFlowchart(mermaid).nodes)
-    if (node.icon !== undefined && !lucideIconOf(node.icon, lucideNames).known)
+    if (
+      node.icon !== undefined &&
+      !lucideIconOf({ name: node.icon, lucideNames }).known
+    )
       names.add(node.icon);
   const sourceLines = mermaid.split("\n");
   return [...names].map((name) => {
@@ -473,10 +550,13 @@ const COLOR_LAYOUT_KIND_NAMES: Partial<Record<MapKindName, string>> = {
 };
 
 /** マインドマップと軸と格子の配置の図の `layout` の、適用しないキーの項目 */
-const colorLayoutProblems = (
-  context: DataContext,
-  name: string,
-): MapProblem[] =>
+const colorLayoutProblems = ({
+  context,
+  name,
+}: {
+  context: DataContext;
+  name: string;
+}): MapProblem[] =>
   Object.entries(context.data.layout).flatMap(([id, entry]) =>
     Object.entries(entry)
       .filter(
@@ -490,19 +570,25 @@ const colorLayoutProblems = (
   );
 
 /** マインドマップと軸と格子の配置の図の、適用しない `layout` のキーとマーカーの引数の `focus` の項目 */
-const colorLayoutKindProblems = (
-  context: DataContext,
-  focus: string | undefined,
-): MapProblem[] => {
+const colorLayoutKindProblems = ({
+  context,
+  focus,
+}: {
+  context: DataContext;
+  focus: string | undefined;
+}): MapProblem[] => {
   const name = COLOR_LAYOUT_KIND_NAMES[context.kind];
   if (name === undefined) return [];
   return [
-    ...colorLayoutProblems(context, name),
+    ...colorLayoutProblems({ context, name }),
     ...(focus !== undefined && context.found.ambiguous.has(focus)
       ? [
-          ambiguousProblem(context.found, {
-            where: "マーカーの引数の `focus`",
-            key: focus,
+          ambiguousProblem({
+            found: context.found,
+            ref: {
+              where: "マーカーの引数の `focus`",
+              key: focus,
+            },
           }),
         ]
       : []),
@@ -510,7 +596,13 @@ const colorLayoutKindProblems = (
 };
 
 /** 同じ名前の 2 つ以上を指すキーの、図の種類と項目ごとの修正の方法 */
-const ambiguousHint = (found: MermaidIds, key: string): string => {
+const ambiguousHint = ({
+  found,
+  key,
+}: {
+  found: MermaidIds;
+  key: string;
+}): string => {
   const grid = found.grid;
   if (grid === undefined)
     return `指す項目に ID（\`{ID}[${key}]\` など）を記載し、ID で指してください。`;
@@ -524,13 +616,16 @@ const ambiguousHint = (found: MermaidIds, key: string): string => {
 };
 
 /** ID を持たない同じ文字の 2 つ以上の項目（同じ名前の 2 つ以上の section）を指すキーの項目 */
-const ambiguousProblem = (
-  found: MermaidIds,
-  ref: { where: string; key: string; line?: number | undefined },
-): MapProblem => ({
+const ambiguousProblem = ({
+  found,
+  ref,
+}: {
+  found: MermaidIds;
+  ref: { where: string; key: string; line?: number | undefined };
+}): MapProblem => ({
   kind: "map_ambiguous_ref",
   line: ref.line,
-  message: `${ref.where} の \`${ref.key}\` は、ID を持たない 2 つ以上の項目の表示する文字か 2 つ以上の section の名前のため、どの項目にも適用しません。${ambiguousHint(found, ref.key)}`,
+  message: `${ref.where} の \`${ref.key}\` は、ID を持たない 2 つ以上の項目の表示する文字か 2 つ以上の section の名前のため、どの項目にも適用しません。${ambiguousHint({ found, key: ref.key })}`,
 });
 
 /** ノードかグループの layout に、線の ID のときだけ記載できるキーがある項目 */
@@ -568,7 +663,15 @@ const CHANGE_KIND_NAMES =
   "flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図";
 
 /** 補足の changes の ID が列・メンバーを指すか（ER 図の `{テーブル}.{列}`・クラス図の `{クラス名}.{メンバー名}`） */
-const isMemberKey = (kind: MapKindName, id: string, found: MermaidIds) =>
+const isMemberKey = ({
+  kind,
+  id,
+  found,
+}: {
+  kind: MapKindName;
+  id: string;
+  found: MermaidIds;
+}) =>
   (kind === "erDiagram" || kind === "classDiagram") &&
   id.includes(".") &&
   found.ids.has(id) &&
@@ -589,7 +692,7 @@ const changeProblems = (context: DataContext): MapProblem[] => {
     ];
   const out: MapProblem[] = [];
   for (const id of ids) {
-    if (isMemberKey(kind, id, found))
+    if (isMemberKey({ kind, id, found }))
       out.push({
         kind: "map_invalid_value",
         line: lineOf(`changes.${id}`),
@@ -601,16 +704,20 @@ const changeProblems = (context: DataContext): MapProblem[] => {
 };
 
 /** 補足と Mermaid の中身・設定まで含めて、範囲の書き方の誤りを全て集める。`range.annotationIds` を指定すると、定義の無い注記の参照も確かめる */
-export const collectMapProblems = (
-  range: MapRangeSource & { annotationIds?: ReadonlySet<string> | undefined },
-  config: ResolvedMapConfig,
+export const collectMapProblems = ({
+  range,
+  config,
+  options,
+}: {
+  range: MapRangeSource & { annotationIds?: ReadonlySet<string> | undefined };
+  config: ResolvedMapConfig;
   options: {
     includeUnknownKeys: boolean;
     idLinks: MapIdLinks;
     /** Lucide のアイコンの名前の一覧（点検だけが指定する） */
     lucideNames?: ReadonlySet<string>;
-  },
-): MapProblem[] => {
+  };
+}): MapProblem[] => {
   const { includeUnknownKeys, idLinks, lucideNames } = options;
   const structure = collectMapStructure(range);
   if (structure.kind === undefined || range.mermaid === undefined)
@@ -626,15 +733,18 @@ export const collectMapProblems = (
     }
   }
   const { data, problems: dataProblems, lines } = parseMapData(range.data);
-  const found = mermaidIdsOf(kind, {
-    mermaid: range.mermaid,
-    line: range.mermaidLine,
-    data,
-    idLinks,
+  const found = mermaidIdsOf({
+    kind,
+    source: {
+      mermaid: range.mermaid,
+      line: range.mermaidLine,
+      data,
+      idLinks,
+    },
   });
   problems.push(
     ...found.problems,
-    ...shiftProblems(dataProblems, range.dataLine),
+    ...shiftProblems({ items: dataProblems, offset: range.dataLine }),
   );
   if (kind === "flowchart")
     problems.push(
@@ -650,13 +760,16 @@ export const collectMapProblems = (
       ? undefined
       : local + range.dataLine;
   };
-  const ref = (path: string, id: string | undefined) => {
+  const ref = (...[path, id]: [path: string, id: string | undefined]) => {
     if (id !== undefined && found.ambiguous.has(id)) {
       problems.push(
-        ambiguousProblem(found, {
-          where: `補足の \`${path}\``,
-          key: id,
-          line: lineOf(path),
+        ambiguousProblem({
+          found,
+          ref: {
+            where: `補足の \`${path}\``,
+            key: id,
+            line: lineOf(path),
+          },
         }),
       );
     } else if (id !== undefined && !found.ids.has(id)) {
@@ -677,11 +790,13 @@ export const collectMapProblems = (
     problems,
   };
   for (const id of Object.keys(data.notes)) ref(`notes.${id}`, id);
-  problems.push(...annotationProblems(context, range.annotationIds));
+  problems.push(
+    ...annotationProblems({ context, annotationIds: range.annotationIds }),
+  );
   if (kind === "erDiagram")
-    problems.push(...groupProblems(data, found.tables, lineOf));
+    problems.push(...groupProblems({ data, tables: found.tables, lineOf }));
   problems.push(...reservedIdProblems(context));
-  data.walkthroughs.forEach((step, index) => {
+  data.walkthroughs.forEach((...[step, index]) => {
     for (const id of step.nodes) ref(`walkthroughs[${index}].nodes`, id);
     for (const id of step.edges ?? []) ref(`walkthroughs[${index}].edges`, id);
     if (kind !== "mindmap") ref(`walkthroughs[${index}].enter`, step.enter);
@@ -694,7 +809,9 @@ export const collectMapProblems = (
   });
   problems.push(...changeProblems(context));
   checkLayout(context);
-  problems.push(...colorLayoutKindProblems(context, structure.args.args.focus));
+  problems.push(
+    ...colorLayoutKindProblems({ context, focus: structure.args.args.focus }),
+  );
   problems.push(...found.linkProblems);
   for (const name of found.classes) {
     if (!(name in config.kinds)) {
@@ -735,11 +852,14 @@ export const collectPlainMapProblems = (options: {
 }): MapProblem[] => {
   const { kind, mermaid, line } = options;
   const { data } = parseMapData(undefined);
-  const { problems } = mermaidIdsOf(kind, {
-    mermaid,
-    line,
-    data,
-    idLinks: { mode: "skip" },
+  const { problems } = mermaidIdsOf({
+    kind,
+    source: {
+      mermaid,
+      line,
+      data,
+      idLinks: { mode: "skip" },
+    },
   });
   return kind === "flowchart"
     ? [

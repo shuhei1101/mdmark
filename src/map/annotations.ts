@@ -46,7 +46,7 @@ export const readMapAnnotations = (options: {
         : [{ number, html: itemHtml(item) }];
     });
     if (found.length > 0) {
-      result[element] = found.sort((a, b) => a.number - b.number);
+      result[element] = found.sort((...[a, b]) => a.number - b.number);
     }
   }
   return result;

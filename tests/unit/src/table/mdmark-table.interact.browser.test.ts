@@ -254,7 +254,7 @@ test("test_apply_cell_renderers", async () => {
   // 準備
   const { applyCellRenderers } = await loadRows();
   const { root, wrapper } = await createTable();
-  const render = vi.fn((value: string | number | null) => {
+  const render = vi.fn(({ value }: { value: string | number | null }) => {
     const badge = document.createElement("span");
     badge.className = "app-badge";
     badge.textContent = String(value);
@@ -282,7 +282,7 @@ test("test_apply_cell_renderers", async () => {
     "未着手",
   );
   expect(cellAt(root, 0, 1).dataset.value).toBe("未着手");
-  expect(render).toHaveBeenCalledWith("未着手", spec.rows[0]);
+  expect(render).toHaveBeenCalledWith({ value: "未着手", row: spec.rows[0] });
 });
 
 // 例外を投げると値を文字で出す（異常系）
@@ -669,7 +669,7 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
   detachers.push(
     attachTableRows({
       wrapper,
-      handlers: handlers as Parameters<typeof attachTableRows>[1],
+      handlers: handlers as Parameters<typeof attachTableRows>[0]["handlers"],
     }),
   );
   const selection = (input: HTMLInputElement | null | undefined) => [

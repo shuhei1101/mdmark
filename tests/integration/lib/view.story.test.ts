@@ -38,7 +38,13 @@ function visibleRows(page: Page): Promise<number> {
 }
 
 /** 切り替えのボタンの `aria-pressed` を返却する */
-function pressed(page: Page, mode: "board" | "table"): Promise<string | null> {
+function pressed({
+  page,
+  mode,
+}: {
+  page: Page;
+  mode: "board" | "table";
+}): Promise<string | null> {
   return page
     .locator(`.mdmark-view-switch-item[data-mode="${mode}"]`)
     .getAttribute("aria-pressed");
@@ -71,8 +77,8 @@ test("test_board", async () => {
   // 準備・実行
   const page = await open("board");
   // 検証
-  await expect(pressed(page, "board")).resolves.toBe("true");
-  await expect(pressed(page, "table")).resolves.toBe("false");
+  await expect(pressed({ page, mode: "board" })).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("false");
   await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-table"]);
   await expect(columnNames(page)).resolves.toEqual([
     "進行中",
@@ -94,7 +100,7 @@ test("test_table", async () => {
   // 準備・実行
   const page = await open("table");
   // 検証
-  await expect(pressed(page, "table")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("true");
   await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-board"]);
   await expect(visibleRows(page)).resolves.toBe(5);
   const buttons = page.locator("th button.mdmark-filter");
@@ -120,7 +126,7 @@ test("test_board_after_filter", async () => {
   // 準備・実行
   const page = await open("board-after-filter");
   // 検証
-  await expect(pressed(page, "board")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "board" })).resolves.toBe("true");
   await expect(page.locator(".mdmark-view-card").count()).resolves.toBe(5);
   await expect(columnCounts(page)).resolves.toEqual(["2", "2", "1"]);
   await expect(
@@ -237,7 +243,7 @@ test("test_board_disabled", async () => {
   await expect(board.getAttribute("aria-describedby")).resolves.toBe(
     "story-warning",
   );
-  await expect(pressed(page, "table")).resolves.toBe("true");
+  await expect(pressed({ page, mode: "table" })).resolves.toBe("true");
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 

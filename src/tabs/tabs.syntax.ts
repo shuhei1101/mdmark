@@ -37,10 +37,13 @@ export function readTabsOptions(mark: Mark): {
 }
 
 /** `openIndex` のタブのマーカーと同じ階層のタブの開きと閉じを数え、対応する閉じの位置（無ければ `-1`）と、範囲に別のタブの開きを持つかを返却する */
-export function findTabsClose(
-  tokens: Token[],
-  openIndex: number,
-): { close: number; nested: boolean } {
+export function findTabsClose({
+  tokens,
+  openIndex,
+}: {
+  tokens: Token[];
+  openIndex: number;
+}): { close: number; nested: boolean } {
   let depth = 0;
   let nested = false;
   for (let index = openIndex + 1; index < tokens.length; index++) {
@@ -62,14 +65,20 @@ export function findTabsClose(
 
 /** `tabs` がオンなら、`tabs` の範囲を最初に出る見出しの階層で区切り、タブの部品にする。中身の中のタブの範囲も同じ処理でタブにする。マーカーの引数の `group` は部品へ指定し、読み込めない指定は警告を差し込む。見出しが無ければ警告を差し込み、中身をそのまま残す */
 export function buildTabs(state: StateCore): void {
-  if (!featureOn(state, "tabs")) {
+  if (!featureOn({ state, name: "tabs" })) {
     return;
   }
-  state.tokens = buildTabsIn(state, state.tokens);
+  state.tokens = buildTabsIn({ state, tokens: state.tokens });
 }
 
 /** トークンの並びの中のタブの範囲をタブの部品にした並びを返却する */
-function buildTabsIn(state: StateCore, tokens: Token[]): Token[] {
+function buildTabsIn({
+  state,
+  tokens,
+}: {
+  state: StateCore;
+  tokens: Token[];
+}): Token[] {
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -81,9 +90,14 @@ function buildTabsIn(state: StateCore, tokens: Token[]): Token[] {
       out.push(token);
       continue;
     }
-    const { close: closeIndex, nested } = findTabsClose(tokens, index);
+    const { close: closeIndex, nested } = findTabsClose({
+      tokens,
+      openIndex: index,
+    });
     if (closeIndex < 0) {
-      out.push(warningBlock(state, unclosedWarning(mark), token));
+      out.push(
+        warningBlock({ state, warning: unclosedWarning(mark), source: token }),
+      );
     }
     if (closeIndex < 0 && nested) {
       // 閉じの足りない入れ子は、終わりまでのタブのマーカーをどれもタブにせず、見出しと中身をそのまま残す
@@ -96,15 +110,24 @@ function buildTabsIn(state: StateCore, tokens: Token[]): Token[] {
     }
     const end = closeIndex < 0 ? tokens.length : closeIndex;
     // 内側のタブを先に部品にしてから、外側を区切る
-    const content = buildTabsIn(state, tokens.slice(index + 1, end));
-    out.push(...tabsTokens(state, { token, mark, content }));
+    const content = buildTabsIn({
+      state,
+      tokens: tokens.slice(index + 1, end),
+    });
+    out.push(...tabsTokens({ state, range: { token, mark, content } }));
     index = end;
   }
   return out;
 }
 
 /** タブ名は見出しの行内のトークンを HTML にしたもの（強調を残し、見出しのアンカーは入れない） */
-function tabTitleOf(state: StateCore, inline: Token | undefined): string {
+function tabTitleOf({
+  state,
+  inline,
+}: {
+  state: StateCore;
+  inline: Token | undefined;
+}): string {
   if (!inline) {
     return "";
   }
@@ -119,28 +142,31 @@ function tabTitleOf(state: StateCore, inline: Token | undefined): string {
 }
 
 /** タブの範囲 1 つの中身を、最初に出る見出しの階層で区切ったタブの部品のトークン（見出しが無ければ記載の警告と中身） */
-function tabsTokens(
-  state: StateCore,
-  range: { token: Token; mark: Mark; content: Token[] },
-): Token[] {
+function tabsTokens({
+  state,
+  range,
+}: {
+  state: StateCore;
+  range: { token: Token; mark: Mark; content: Token[] };
+}): Token[] {
   const { token, mark, content } = range;
   const first = content.find((candidate) => candidate.type === "heading_open");
   if (!first) {
     return [
-      warningBlock(
+      warningBlock({
         state,
-        {
+        warning: {
           message:
             "`<!-- tabs -->` の範囲に、タブ名にする見出しがありません。タブにしたい中身ごとに見出し（`### macOS` など）を記載してください。範囲の中身はそのまま描いています。",
         },
-        token,
-      ),
+        source: token,
+      }),
       ...content,
     ];
   }
   // 最初に出る見出しの階層で中身を区切る
   const separators = content
-    .map((candidate, position) => ({ candidate, position }))
+    .map((...[candidate, position]) => ({ candidate, position }))
     .filter(
       ({ candidate }) =>
         candidate.type === "heading_open" &&
@@ -148,7 +174,7 @@ function tabsTokens(
         candidate.level === first.level,
     );
   const titles = separators.map(({ position }) =>
-    tabTitleOf(state, content[position + 1]),
+    tabTitleOf({ state, inline: content[position + 1] }),
   );
   const env = envOf(state);
   const ids = new Set(
@@ -162,19 +188,25 @@ function tabsTokens(
     panels: titles.map(() => SLOT_MARKER),
     ...readTabsOptions(mark),
   }).split(SLOT_MARKER);
-  return tabPanelTokens(state, { token, content, separators, pieces });
+  return tabPanelTokens({
+    state,
+    tabs: { token, content, separators, pieces },
+  });
 }
 
 /** 区切りの見出しの位置ごとに、タブの境目と中身を並べる（区切りの見出しの 3 つのトークンは、タブ名になるので出さない） */
-function tabPanelTokens(
-  state: StateCore,
+function tabPanelTokens({
+  state,
+  tabs,
+}: {
+  state: StateCore;
   tabs: {
     token: Token;
     content: Token[];
     separators: Array<{ position: number }>;
     pieces: string[];
-  },
-): Token[] {
+  };
+}): Token[] {
   const { token, content, separators, pieces } = tabs;
   const out = content.slice(0, separators[0]?.position ?? 0);
   separators.forEach(({ position }, panel) => {

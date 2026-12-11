@@ -34,7 +34,7 @@ const dataOf = (rest: string | undefined): string => (rest ?? "").trim();
 const termsFinder = (
   state: StateCore,
 ): ((text: string) => Record<string, string>) | undefined => {
-  if (!featureOn(state, "glossary")) return undefined;
+  if (!featureOn({ state, name: "glossary" })) return undefined;
   const env = envOf(state);
   const dictionary = buildDictionary({
     index: env.index,
@@ -47,7 +47,7 @@ const termsFinder = (
   if (dictionary.words.length === 0) return undefined;
   return (text) => {
     const terms: Record<string, string> = {};
-    for (const found of findWords(text, dictionary.words)) {
+    for (const found of findWords({ text, words: dictionary.words })) {
       const term = dictionary.terms.get(found.word);
       if (term === undefined || term.alias !== undefined || term.meaning === "")
         continue;
@@ -58,10 +58,13 @@ const termsFinder = (
 };
 
 /** 補足が参照する注記のうち定義のあるものの、注記の ID から番号への `data-map-annotations`。補足が注記を参照する範囲は、定義のある ID が無くても `{}` で付ける（描く側が定義の無い参照を警告にする）。注記の機能がオフなら付けない */
-const annotationsAttr = (
-  state: StateCore,
-  rest: string | undefined,
-): string => {
+const annotationsAttr = ({
+  state,
+  rest,
+}: {
+  state: StateCore;
+  rest: string | undefined;
+}): string => {
   const order = envOf(state).mdmarkAnnotations?.order;
   const referenced = mapNoteAnnotations(rest).flatMap(([, ids]) => ids);
   if (order === undefined || referenced.length === 0) return "";
@@ -77,22 +80,26 @@ const annotationsAttr = (
 type MapStructure = ReturnType<typeof collectMapStructure>;
 
 /** 範囲の形の誤りを、開きのマーカーの場所の記載の警告にする */
-const structureWarning = (
-  state: StateCore,
-  openToken: Token,
-  problems: MapProblem[],
-): Token => {
+const structureWarning = ({
+  state,
+  openToken,
+  problems,
+}: {
+  state: StateCore;
+  openToken: Token;
+  problems: MapProblem[];
+}): Token => {
   const mark = markOf(openToken);
-  const warning = warningBlock(
+  const warning = warningBlock({
     state,
-    {
+    warning: {
       mark: mark?.raw ?? "",
       message: "の範囲の書き方に誤りがあります。読めた分で描いています。",
       items: mapWarningItems(problems),
       kind: "map",
     },
-    openToken,
-  );
+    source: openToken,
+  });
   warning.meta = { ...(warning.meta ?? {}), mapProblems: problems };
   return warning;
 };
@@ -113,8 +120,12 @@ const termsAttrOf = (terms: Record<string, string> | undefined): string =>
     : ` data-map-terms="${escapeHtml(JSON.stringify(terms))}"`;
 
 /** 描く範囲を、div.mdmark-map・mermaid のブロック・補足の pre のトークンにする */
-const drawnTokens = (
-  state: StateCore,
+const drawnTokens = ({
+  state,
+  range,
+  findTerms,
+}: {
+  state: StateCore;
   range: {
     openToken: Token;
     closeToken: Token | undefined;
@@ -122,9 +133,9 @@ const drawnTokens = (
     data: Token | undefined;
     structure: MapStructure;
     number: number;
-  },
-  findTerms: ((text: string) => Record<string, string>) | undefined,
-): Token[] => {
+  };
+  findTerms: ((text: string) => Record<string, string>) | undefined;
+}): Token[] => {
   const { openToken, closeToken, fence, data, structure, number } = range;
   fence.meta = { ...(fence.meta ?? {}), [MAP_SOURCE_META]: true };
   const args = escapeHtml(structure.args.normalized);
@@ -133,35 +144,39 @@ const drawnTokens = (
     `${fence.content}\n${data === undefined ? "" : dataOf(rest)}`,
   );
   const out = [
-    ownBlock(
+    ownBlock({
       state,
-      `<div class="mdmark-map" data-map="${number}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr(state, rest)}>`,
-      openToken,
-    ),
+      html: `<div class="mdmark-map" data-map="${number}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest })}>`,
+      source: openToken,
+    }),
     fence,
   ];
   if (data) {
     out.push(
-      ownBlock(
+      ownBlock({
         state,
-        `<pre class="mdmark-map-data" hidden>${escapeHtml(dataOf(rest))}</pre>`,
-        data,
-      ),
+        html: `<pre class="mdmark-map-data" hidden>${escapeHtml(dataOf(rest))}</pre>`,
+        source: data,
+      }),
     );
   }
-  out.push(ownBlock(state, "</div>", closeToken));
+  out.push(ownBlock({ state, html: "</div>", source: closeToken }));
   return out;
 };
 
 /** 閉じた範囲 1 つを、範囲の形の誤りの警告と、描いた範囲か描かない範囲の中身のトークンにする */
-const mapRangeTokens = (
-  state: StateCore,
-  range: { openToken: Token; inner: Token[]; closeToken: Token | undefined },
+const mapRangeTokens = ({
+  state,
+  range,
+  draw,
+}: {
+  state: StateCore;
+  range: { openToken: Token; inner: Token[]; closeToken: Token | undefined };
   draw: {
     number: number;
     findTerms: ((text: string) => Record<string, string>) | undefined;
-  },
-): Token[] => {
+  };
+}): Token[] => {
   const { openToken, inner, closeToken } = range;
   const mark = markOf(openToken);
   const fences = inner.filter(isMermaid);
@@ -175,16 +190,16 @@ const mapRangeTokens = (
   });
   const out =
     structure.problems.length > 0
-      ? [structureWarning(state, openToken, structure.problems)]
+      ? [structureWarning({ state, openToken, problems: structure.problems })]
       : [];
   if (structure.kind === undefined || fence === undefined) {
     return [...out, ...sourceTokens(inner)];
   }
   return [
     ...out,
-    ...drawnTokens(
+    ...drawnTokens({
       state,
-      {
+      range: {
         openToken,
         closeToken,
         fence,
@@ -192,20 +207,24 @@ const mapRangeTokens = (
         structure,
         number: draw.number,
       },
-      draw.findTerms,
-    ),
+      findTerms: draw.findTerms,
+    }),
   ];
 };
 
 /** 範囲の外の mermaid のコードブロック 1 つを、補足の無い範囲の div.mdmark-map で囲んだトークンにする。範囲の外の map の図にしないコードブロックは `undefined` */
-const plainMapTokens = (
-  state: StateCore,
-  fence: Token,
+const plainMapTokens = ({
+  state,
+  fence,
+  draw,
+}: {
+  state: StateCore;
+  fence: Token;
   draw: {
     number: number;
     findTerms: ((text: string) => Record<string, string>) | undefined;
-  },
-): Token[] | undefined => {
+  };
+}): Token[] | undefined => {
   const plain = plainMapSourceOf(fence.content);
   if (plain === undefined) return undefined;
   const title =
@@ -223,38 +242,45 @@ const plainMapTokens = (
       ? ""
       : ` data-map-main-branch="${escapeHtml(plain.mainBranchName)}"`;
   return [
-    ownBlock(
+    ownBlock({
       state,
-      `<div class="mdmark-map" data-map="${draw.number}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
-      fence,
-    ),
+      html: `<div class="mdmark-map" data-map="${draw.number}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
+      source: fence,
+    }),
     fence,
-    ownBlock(state, "</div>", fence),
+    ownBlock({ state, html: "</div>", source: fence }),
   ];
 };
 
 /** `map` がオンのとき、`<!-- map -->` 〜 `<!-- /map -->` の範囲を div.mdmark-map にし、範囲の形の誤りを記載の警告にする。オフのときはマーカーと補足を取り除き、mermaid のブロックを普通のコードブロックとして残す */
 export const buildMapRanges = (state: StateCore): void => {
   const tokens = state.tokens;
-  if (!featureOn(state, MAP_MARK)) {
+  if (!featureOn({ state, name: MAP_MARK })) {
     state.tokens = tokens.filter((token) => {
       const mark = markOf(token);
       return mark?.name !== MAP_MARK && mark?.name !== DATA_MARK;
     });
     return;
   }
-  const ranges = outermostRanges(pairRanges(tokens, MAP_MARK), tokens.length);
+  const ranges = outermostRanges({
+    pairs: pairRanges({ tokens, name: MAP_MARK }),
+    length: tokens.length,
+  });
   const out: Token[] = [];
   let cursor = 0;
   let number = 0;
   const findTerms = termsFinder(state);
-  const plainOn = featureOn(state, "mermaid");
+  const plainOn = featureOn({ state, name: "mermaid" });
   /** 範囲の外のトークンを、範囲の外の map の図にする mermaid のコードブロックを囲んで足す */
   const pushOutside = (outside: Token[]): void => {
     for (const token of outside) {
       const drawn =
         plainOn && isMermaid(token)
-          ? plainMapTokens(state, token, { number: number + 1, findTerms })
+          ? plainMapTokens({
+              state,
+              fence: token,
+              draw: { number: number + 1, findTerms },
+            })
           : undefined;
       if (drawn === undefined) {
         out.push(token);
@@ -269,21 +295,28 @@ export const buildMapRanges = (state: StateCore): void => {
     const openToken = tokens[open] as Token;
     const mark = markOf(openToken);
     if (close === -1 || mark === undefined) {
-      if (mark) out.push(warningBlock(state, unclosedWarning(mark), openToken));
+      if (mark)
+        out.push(
+          warningBlock({
+            state,
+            warning: unclosedWarning(mark),
+            source: openToken,
+          }),
+        );
       cursor = open + 1;
       continue;
     }
     number += 1;
     out.push(
-      ...mapRangeTokens(
+      ...mapRangeTokens({
         state,
-        {
+        range: {
           openToken,
           inner: tokens.slice(open + 1, close),
           closeToken: tokens[close],
         },
-        { number, findTerms },
-      ),
+        draw: { number, findTerms },
+      }),
     );
     cursor = close + 1;
   }

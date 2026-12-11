@@ -46,7 +46,7 @@ export const USER_CONFIG_HOME =
 /** systemctl --user を実行し、終了コードと標準出力を返却する */
 export const systemctl = (args: string[]) =>
   new Promise<{ code: number; stdout: string }>((resolve) => {
-    execFile("systemctl", ["--user", ...args], (error, stdout) => {
+    execFile("systemctl", ["--user", ...args], (...[error, stdout]) => {
       resolve({ code: error ? Number(error.code ?? 1) : 0, stdout });
     });
   });
@@ -89,13 +89,13 @@ const isolatedEnv = (env: Record<string, string>): Record<string, string> => {
 };
 
 /** 一時の端末の tmux サーバーで tmux を実行し、終了コードと標準出力を返却する */
-const runTmux = (terminal: Terminal, args: string[]) =>
+const runTmux = (...[terminal, args]: [terminal: Terminal, args: string[]]) =>
   new Promise<{ code: number; stdout: string }>((resolve) => {
     execFile(
       "tmux",
       args,
       { env: isolatedEnv(terminal.env) },
-      (error, stdout) => {
+      (...[error, stdout]) => {
         resolve({ code: error ? Number(error.code ?? 1) : 0, stdout });
       },
     );

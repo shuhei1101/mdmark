@@ -56,7 +56,13 @@ async function isFile(path: string): Promise<boolean> {
 }
 
 /** git を作業ツリーの直下で実行し、標準出力を返却する */
-async function git(root: string, args: string[]): Promise<string> {
+async function git({
+  root,
+  args,
+}: {
+  root: string;
+  args: string[];
+}): Promise<string> {
   const { stdout } = await execFileAsync("git", args, { cwd: root });
   return stdout;
 }
@@ -65,7 +71,7 @@ async function git(root: string, args: string[]): Promise<string> {
 export async function versionTags(root: string): Promise<string[]> {
   let output: string;
   try {
-    output = await git(root, ["tag", "--list", "v*"]);
+    output = await git({ root, args: ["tag", "--list", "v*"] });
   } catch {
     return [];
   }
@@ -83,10 +89,13 @@ export async function latestVersionTag(
 }
 
 /** `no-steps.yaml` の 1 行の構造の誤りを、場所と文の組で返却する */
-function noStepsEntryProblems(
-  item: Record<string, unknown>,
-  where: string,
-): Array<[string, string]> {
+function noStepsEntryProblems({
+  item,
+  where,
+}: {
+  item: Record<string, unknown>;
+  where: string;
+}): Array<[string, string]> {
   const problems: Array<[string, string]> = [];
   const version = item.version;
   if (
@@ -123,33 +132,39 @@ function noStepsEntryProblems(
 }
 
 /** 読み込んだ `no-steps.yaml` の中身から、構造の誤りと行を取り出す */
-function readNoStepsEntries(
-  raw: unknown,
-  label: string,
-): { entries: NoStepsEntry[]; problems: string[] } {
+function readNoStepsEntries({ raw, label }: { raw: unknown; label: string }): {
+  entries: NoStepsEntry[];
+  problems: string[];
+} {
   const problems: string[] = [];
-  const problem = (where: string, message: string) => {
+  const problem = ({ where, message }: { where: string; message: string }) => {
     problems.push(`${label}: ${where}: ${message}`);
   };
   if (!isRecord(raw) || !Array.isArray(raw.entries)) {
-    problem("entries", "entries の並びを記載してください。");
+    problem({
+      where: "entries",
+      message: "entries の並びを記載してください。",
+    });
     return { entries: [], problems };
   }
   for (const key of Object.keys(raw)) {
     if (key !== "entries") {
-      problem(key, "entries 以外のキーは記載できません。削除してください。");
+      problem({
+        where: key,
+        message: "entries 以外のキーは記載できません。削除してください。",
+      });
     }
   }
   const entries: NoStepsEntry[] = [];
   for (const [index, item] of raw.entries.entries()) {
     const where = `entries[${index}]`;
     if (!isRecord(item)) {
-      problem(where, "行はキーと値で記載してください。");
+      problem({ where, message: "行はキーと値で記載してください。" });
       continue;
     }
-    const found = noStepsEntryProblems(item, where);
+    const found = noStepsEntryProblems({ item, where });
     for (const [at, message] of found) {
-      problem(at, message);
+      problem({ where: at, message });
     }
     if (found.length === 0) {
       entries.push(item as NoStepsEntry);
@@ -177,7 +192,7 @@ async function readNoSteps(
       problems: [`${label}: YAML として読み込めません（${reason}）`],
     };
   }
-  return readNoStepsEntries(raw, label);
+  return readNoStepsEntries({ raw, label });
 }
 
 /** 全てのバージョンの手順の構造の誤りを返却する */
@@ -190,10 +205,10 @@ async function stepsFileProblems(migrations: string): Promise<string[]> {
     const versioned =
       entry.name === MIGRATIONS_DIR.next || VERSION_PATTERN.test(entry.name);
     if (entry.isDirectory() && versioned) {
-      const result = await readStepsFile(
-        join(migrations, entry.name),
-        `${MIGRATIONS_DIR.root}/${entry.name}/${MIGRATIONS_DIR.steps}`,
-      );
+      const result = await readStepsFile({
+        dir: join(migrations, entry.name),
+        label: `${MIGRATIONS_DIR.root}/${entry.name}/${MIGRATIONS_DIR.steps}`,
+      });
       problems.push(...result.problems);
     }
   }
@@ -217,7 +232,7 @@ async function schemaChangeProblem(options: {
   const current = await readFile(currentPath, "utf8");
   let released: string;
   try {
-    released = await git(root, ["show", `${tag}:schemas/${name}`]);
+    released = await git({ root, args: ["show", `${tag}:schemas/${name}`] });
   } catch {
     // タグに無い Schema は比べない
     return undefined;

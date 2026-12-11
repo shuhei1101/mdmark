@@ -26,7 +26,13 @@ const TEXT_MARK =
 const HIGHLIGHT_COLOR: ColorName = "yellow";
 
 /** 区切りを追加する。続けて `text` を追加するときは前の `text` につなぐ */
-const append = (segments: InlineSegment[], segment: InlineSegment): void => {
+const append = ({
+  segments,
+  segment,
+}: {
+  segments: InlineSegment[];
+  segment: InlineSegment;
+}): void => {
   const last = segments.at(-1);
   if (segment.kind === "text" && last?.kind === "text") {
     last.text += segment.text;
@@ -60,44 +66,58 @@ const codeSegment = (options: {
 };
 
 /** 行内のコードではない文字を、文字の色・蛍光ペン・元の文字の区切りにする */
-const textSegments = (
-  segments: InlineSegment[],
-  text: string,
-  offset: number,
-): void => {
+const textSegments = ({
+  segments,
+  text,
+  offset,
+}: {
+  segments: InlineSegment[];
+  text: string;
+  offset: number;
+}): void => {
   let from = 0;
   for (const match of text.matchAll(TEXT_MARK)) {
-    append(segments, {
-      kind: "text",
-      text: text.slice(from, match.index),
-      start: offset + from,
+    append({
+      segments,
+      segment: {
+        kind: "text",
+        text: text.slice(from, match.index),
+        start: offset + from,
+      },
     });
     const start = offset + match.index;
     const [, colored, colorName, highlighted, highlightName] = match;
     if (colored !== undefined) {
-      append(
+      append({
         segments,
-        colorName !== undefined && isColorName(colorName)
-          ? { kind: "color", text: colored, color: colorName, start }
-          : { kind: "text", text: colored, start },
-      );
+        segment:
+          colorName !== undefined && isColorName(colorName)
+            ? { kind: "color", text: colored, color: colorName, start }
+            : { kind: "text", text: colored, start },
+      });
     } else {
-      append(segments, {
-        kind: "highlight",
-        text: highlighted ?? "",
-        color:
-          highlightName !== undefined && isColorName(highlightName)
-            ? highlightName
-            : HIGHLIGHT_COLOR,
-        start,
+      append({
+        segments,
+        segment: {
+          kind: "highlight",
+          text: highlighted ?? "",
+          color:
+            highlightName !== undefined && isColorName(highlightName)
+              ? highlightName
+              : HIGHLIGHT_COLOR,
+          start,
+        },
       });
     }
     from = match.index + match[0].length;
   }
-  append(segments, {
-    kind: "text",
-    text: text.slice(from),
-    start: offset + from,
+  append({
+    segments,
+    segment: {
+      kind: "text",
+      text: text.slice(from),
+      start: offset + from,
+    },
   });
 };
 
@@ -106,18 +126,22 @@ export const splitInlineMarks = (line: string): InlineSegment[] => {
   const segments: InlineSegment[] = [];
   let from = 0;
   for (const match of line.matchAll(CODE_SPAN)) {
-    textSegments(segments, line.slice(from, match.index), from);
-    append(
+    textSegments({
       segments,
-      codeSegment({
+      text: line.slice(from, match.index),
+      offset: from,
+    });
+    append({
+      segments,
+      segment: codeSegment({
         raw: match[0],
         content: match[2] ?? "",
         start: match.index,
       }),
-    );
+    });
     from = match.index + match[0].length;
   }
-  textSegments(segments, line.slice(from), from);
+  textSegments({ segments, text: line.slice(from), offset: from });
   return segments.length === 0
     ? [{ kind: "text", text: "", start: 0 }]
     : segments;

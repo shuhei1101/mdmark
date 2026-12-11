@@ -139,10 +139,13 @@ export const resolvePacketMark = (options: {
 };
 
 /** 形状の大きさの割合と縁・輪郭の太さから描く形状の要素。縁は角を丸めて、縁の外側を印の大きさに収める */
-const shapeSvg = (
-  shape: PacketShape,
-  options: { ratio: number; stroke: number; style: string },
-): string => {
+const shapeSvg = ({
+  shape,
+  options,
+}: {
+  shape: PacketShape;
+  options: { ratio: number; stroke: number; style: string };
+}): string => {
   const { ratio, stroke } = options;
   const inset = stroke / 2;
   const style =
@@ -171,42 +174,63 @@ const packetBody = (mark: PacketMark): string => {
   const edge = `stroke:var(--mdmark-color-bg-opaque);stroke-width:${EDGE_WIDTH}`;
   switch (mark.fill) {
     case "solid":
-      return shapeSvg(shape, {
-        ratio: 1,
-        stroke: EDGE_WIDTH,
-        style: `fill:${color};${edge}`,
+      return shapeSvg({
+        shape,
+        options: {
+          ratio: 1,
+          stroke: EDGE_WIDTH,
+          style: `fill:${color};${edge}`,
+        },
       });
     case "shine":
-      return `${shapeSvg(shape, {
-        ratio: 1,
-        stroke: EDGE_WIDTH,
-        style: `fill:${color};${edge}`,
+      return `${shapeSvg({
+        shape,
+        options: {
+          ratio: 1,
+          stroke: EDGE_WIDTH,
+          style: `fill:${color};${edge}`,
+        },
       })}<circle r="1.6" cx="-1.8" cy="-1.8" style="fill:#ffffff;opacity:0.8"></circle>`;
     case "tinted":
-      return shapeSvg(shape, {
-        ratio: 1,
-        stroke: EDGE_WIDTH,
-        style: `fill:color-mix(in srgb, ${color} 30%, var(--mdmark-color-bg-opaque));stroke:${color};stroke-width:${EDGE_WIDTH}`,
+      return shapeSvg({
+        shape,
+        options: {
+          ratio: 1,
+          stroke: EDGE_WIDTH,
+          style: `fill:color-mix(in srgb, ${color} 30%, var(--mdmark-color-bg-opaque));stroke:${color};stroke-width:${EDGE_WIDTH}`,
+        },
       });
     case "ring":
-      return `${shapeSvg(shape, {
-        ratio: 1,
-        stroke: 1,
-        style: `fill:none;stroke:${color};stroke-width:1;opacity:0.6`,
-      })}${shapeSvg(shape, {
-        ratio: CORE_RATIO,
-        stroke: 0,
-        style: `fill:${color}`,
+      return `${shapeSvg({
+        shape,
+        options: {
+          ratio: 1,
+          stroke: 1,
+          style: `fill:none;stroke:${color};stroke-width:1;opacity:0.6`,
+        },
+      })}${shapeSvg({
+        shape,
+        options: {
+          ratio: CORE_RATIO,
+          stroke: 0,
+          style: `fill:${color}`,
+        },
       })}`;
     case "glow":
-      return `${shapeSvg(shape, {
-        ratio: 1,
-        stroke: 0,
-        style: `fill:${color};opacity:0.3`,
-      })}${shapeSvg(shape, {
-        ratio: CORE_RATIO,
-        stroke: 0,
-        style: `fill:${color}`,
+      return `${shapeSvg({
+        shape,
+        options: {
+          ratio: 1,
+          stroke: 0,
+          style: `fill:${color};opacity:0.3`,
+        },
+      })}${shapeSvg({
+        shape,
+        options: {
+          ratio: CORE_RATIO,
+          stroke: 0,
+          style: `fill:${color}`,
+        },
       })}`;
     default: {
       const never: never = mark.fill;
@@ -241,7 +265,7 @@ export const renderPackets = (paths: PacketPath[]): string =>
           : [path.direction === "backward"];
       const body = packetBody(mark);
       return ways.flatMap((backward) =>
-        Array.from({ length: count }, (_item, index) => {
+        Array.from({ length: count }, (...[_item, index]) => {
           const begin = -(seconds * (index / count + mark.offset));
           const motion = `<animateMotion dur="${seconds}s" begin="${begin}s" repeatCount="indefinite" path="${path.d}"${backward ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}></animateMotion>`;
           return `<g class="map-packet" data-shape="${mark.shape}" data-fill="${mark.fill}" aria-hidden="true" style="--packet-color:${mark.color}" ${path.owner}>${body}${motion}</g>`;

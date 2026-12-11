@@ -154,10 +154,13 @@ const EXPLICIT_LINK_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|www\.|[^@]*@)/i;
 const TASK_MARKER_PATTERN = /^\[([ xX])\]\s+/;
 
 /** 項目の最初の段落の行内なら、項目の開始と行内のトークンを返却する */
-function taskItemAt(
-  tokens: Token[],
-  index: number,
-): { item: Token; inline: Token } | undefined {
+function taskItemAt({
+  tokens,
+  index,
+}: {
+  tokens: Token[];
+  index: number;
+}): { item: Token; inline: Token } | undefined {
   const inline = tokens[index];
   const item = tokens[index - 2];
   if (
@@ -171,10 +174,13 @@ function taskItemAt(
 }
 
 /** 項目の頭の `[ ]`・`[x]` をチェックボックスに置き換える。頭が `[ ]`・`[x]` でなければ何もしない */
-function insertTaskCheckbox(
-  state: StateCore,
-  target: { item: Token; inline: Token },
-): void {
+function insertTaskCheckbox({
+  state,
+  target,
+}: {
+  state: StateCore;
+  target: { item: Token; inline: Token };
+}): void {
   const { item, inline } = target;
   const marker = TASK_MARKER_PATTERN.exec(inline.content);
   const first = inline.children?.[0];
@@ -195,9 +201,9 @@ function insertTaskCheckbox(
 function taskList(state: StateCore): void {
   const tokens = state.tokens;
   for (let index = 2; index < tokens.length; index++) {
-    const target = taskItemAt(tokens, index);
+    const target = taskItemAt({ tokens, index });
     if (target) {
-      insertTaskCheckbox(state, target);
+      insertTaskCheckbox({ state, target });
     }
   }
 }
@@ -275,7 +281,13 @@ function countNewlines(s: string): number {
 }
 
 /** 親の `inline` の開始行（0 から）。表のセルのように `map` が `null` のときは直前の `tr_open` の開始行 */
-function inlineStartLine(tokens: Token[], position: number): number {
+function inlineStartLine({
+  tokens,
+  position,
+}: {
+  tokens: Token[];
+  position: number;
+}): number {
   for (let index = position; index >= 0; index--) {
     const token = tokens[index];
     if (token?.map && (index === position || token.type === "tr_open")) {
@@ -317,7 +329,13 @@ export function findMarks(
 }
 
 /** 生の HTML のブロックのマーカーを、ブロックの開始の行から数えた行と一緒に返却する */
-function htmlBlockMarks(token: Token, start: number): FoundMark[] {
+function htmlBlockMarks({
+  token,
+  start,
+}: {
+  token: Token;
+  start: number;
+}): FoundMark[] {
   return [...token.content.matchAll(MARK_PATTERN)].map((match) => ({
     ...foundOf(match),
     line: start + countNewlines(token.content.slice(0, match.index)),
@@ -325,14 +343,20 @@ function htmlBlockMarks(token: Token, start: number): FoundMark[] {
 }
 
 /** 行内の HTML のマーカーを、マーカーより前の子が持つ改行の数を足した行と一緒に返却する */
-function inlineMarks(token: Token, startLine: number): FoundMark[] {
+function inlineMarks({
+  token,
+  startLine,
+}: {
+  token: Token;
+  startLine: number;
+}): FoundMark[] {
   const found: FoundMark[] = [];
   let offset = startLine;
   for (const child of token.children ?? []) {
     if (child.type === "softbreak" || child.type === "hardbreak") {
       offset += 1;
     } else if (child.type === "html_inline") {
-      found.push(...htmlBlockMarks(child, offset));
+      found.push(...htmlBlockMarks({ token: child, start: offset }));
       offset += countNewlines(child.content);
     }
   }
@@ -345,9 +369,14 @@ export function findMarkTexts(markdown: string): FoundMark[] {
   const found: FoundMark[] = [];
   for (const [position, token] of tokens.entries()) {
     if (token.type === "html_block" && token.map) {
-      found.push(...htmlBlockMarks(token, token.map[0] + 1));
+      found.push(...htmlBlockMarks({ token, start: token.map[0] + 1 }));
     } else if (token.type === "inline") {
-      found.push(...inlineMarks(token, inlineStartLine(tokens, position) + 1));
+      found.push(
+        ...inlineMarks({
+          token,
+          startLine: inlineStartLine({ tokens, position }) + 1,
+        }),
+      );
     }
   }
   return found;

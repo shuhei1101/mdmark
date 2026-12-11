@@ -288,7 +288,7 @@ export function useMcpServers(): {
   }): Promise<ServeProcess> => {
     const serve = launchServe(options);
     // 標準出力に URL が出るまで待つ。先に終わったときは出力を添えて失敗にする
-    const url = await new Promise<string>((resolve, reject) => {
+    const url = await new Promise<string>((...[resolve, reject]) => {
       const timer = setInterval(() => {
         const found = LISTENING_URL_PATTERN.exec(serve.stdout());
         if (found !== null) {
@@ -364,11 +364,15 @@ export function useMcpServers(): {
 }
 
 /** ツールを呼び、内容のテキストと `isError` を返却する。`connectHttp` に作業のフォルダを指定したクライアントでは、`project_dir` にそのフォルダを入れる */
-export async function callTool(
-  client: Client,
-  name: string,
-  args: Record<string, unknown>,
-): Promise<ToolResult> {
+export async function callTool({
+  client,
+  name,
+  args,
+}: {
+  client: Client;
+  name: string;
+  args: Record<string, unknown>;
+}): Promise<ToolResult> {
   const projectDir = projectDirs.get(client);
   const result = await client.callTool({
     name,

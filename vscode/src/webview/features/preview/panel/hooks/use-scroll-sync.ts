@@ -3,7 +3,13 @@ import type { VsCodeApi } from "../../../../shared/adapters/vscode-api.ts";
 import type { DocumentView } from "../document-view.ts";
 
 /** 見えている先頭の位置と描いている Markdown を、再作成した Webview が読み込めるように保存する */
-export const saveState = (view: DocumentView, api: VsCodeApi): void => {
+export const saveState = ({
+  view,
+  api,
+}: {
+  view: DocumentView;
+  api: VsCodeApi;
+}): void => {
   const state = view.snapshot();
   if (state !== undefined) {
     api.setState?.(state);
@@ -32,7 +38,7 @@ export const useScrollSync = (options: {
         if (line !== undefined) {
           api.postMessage({ type: "revealLine", line });
         }
-        saveState(view, api);
+        saveState({ view, api });
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });

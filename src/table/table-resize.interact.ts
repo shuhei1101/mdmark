@@ -61,7 +61,7 @@ const insetOf = (cell: HTMLElement): number => {
     style.paddingRight,
     style.borderLeftWidth,
     style.borderRightWidth,
-  ].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0);
+  ].reduce((...[sum, value]) => sum + (Number.parseFloat(value) || 0), 0);
 };
 
 /** 見出しのセルのインラインの幅の指定を除いて測った幅（数にならない `max-content` などは 0）と、見出しの中身が収まる幅と、列の中身が収まる幅のうち最も大きい、列の最小幅（外側の幅。px） */
@@ -85,7 +85,13 @@ const minWidthOf = (cell: HTMLElement): number => {
 };
 
 /** 見出しのセルの内側の幅を `width`・`min-width`・`--mdmark-column-min-width` に入れる */
-const writeInnerWidth = (cell: HTMLElement, inner: number): void => {
+const writeInnerWidth = ({
+  cell,
+  inner,
+}: {
+  cell: HTMLElement;
+  inner: number;
+}): void => {
   const value = `${Math.max(0, inner)}px`;
   cell.style.width = value;
   cell.style.minWidth = value;
@@ -93,17 +99,21 @@ const writeInnerWidth = (cell: HTMLElement, inner: number): void => {
 };
 
 /** 見出しのセルの外側の幅を `outer` にする。入れた後に測った外側の幅が違えば、差を加えて入れ直す */
-const writeOuterWidth = (
-  cell: HTMLElement,
-  outer: number,
-  onWritten?: () => void,
-): void => {
+const writeOuterWidth = ({
+  cell,
+  outer,
+  onWritten,
+}: {
+  cell: HTMLElement;
+  outer: number;
+  onWritten?: () => void;
+}): void => {
   const inner = outer - insetOf(cell);
-  writeInnerWidth(cell, inner);
+  writeInnerWidth({ cell, inner });
   onWritten?.();
   const diff = outer - cell.getBoundingClientRect().width;
   if (Math.abs(diff) >= 0.5) {
-    writeInnerWidth(cell, inner + diff);
+    writeInnerWidth({ cell, inner: inner + diff });
   }
 };
 
@@ -114,10 +124,13 @@ export type ColumnResize = {
 };
 
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
-export const attachColumnResize = (
-  table: HTMLTableElement,
-  options: ColumnResizeOptions,
-): ColumnResize => {
+export const attachColumnResize = ({
+  table,
+  options,
+}: {
+  table: HTMLTableElement;
+  options: ColumnResizeOptions;
+}): ColumnResize => {
   const { headCells, maxWidth, onResize, onWidthWritten } = options;
   const initialVariables = headCells.map((cell) =>
     cell.style.getPropertyValue(MIN_WIDTH_VARIABLE),
@@ -176,7 +189,7 @@ export const attachColumnResize = (
   /** 最初に幅を指定するとき、表が残りの幅を列に配り直さないよう、ほかの列を今の幅で止める */
   const freezeOthers = (column: number): Array<[HTMLElement, number]> => {
     const others = headCells.flatMap(
-      (cell, index): Array<[number, HTMLElement, number]> =>
+      (...[cell, index]): Array<[number, HTMLElement, number]> =>
         index === column || cell.hidden
           ? []
           : [[index, cell, cell.getBoundingClientRect().width]],
@@ -186,7 +199,7 @@ export const attachColumnResize = (
     }
     for (const [index, cell, outer] of others) {
       frozen.add(index);
-      writeInnerWidth(cell, outer - insetOf(cell));
+      writeInnerWidth({ cell, inner: outer - insetOf(cell) });
     }
     return others.map(([, cell, outer]) => [cell, outer]);
   };
@@ -199,7 +212,13 @@ export const attachColumnResize = (
     table.style.width = initialTableWidth;
   };
   /** 列の外側の幅を、列の最小幅から上限までに収めて見出しのセルに入れる */
-  const setColumnWidth = (column: number, width: number): void => {
+  const setColumnWidth = ({
+    column,
+    width,
+  }: {
+    column: number;
+    width: number;
+  }): void => {
     const cell = headCells[column];
     if (!cell) {
       return;
@@ -220,9 +239,9 @@ export const attachColumnResize = (
       min: Math.ceil(minWidthOf(cell)),
       max: Math.floor(maxWidth(column)),
     });
-    writeOuterWidth(cell, target, onWidthWritten);
+    writeOuterWidth({ cell, outer: target, onWritten: onWidthWritten });
     for (const [other, outer] of others) {
-      writeOuterWidth(other, outer);
+      writeOuterWidth({ cell: other, outer });
     }
     onResize(column);
     updateValues(column);
@@ -259,7 +278,13 @@ export const attachColumnResize = (
     lastTap = { column, time: now };
   };
   /** ドラッグを終える。タッチで動かさなかったときだけタップに数える */
-  const endDrag = (event: PointerEvent, counted: boolean): void => {
+  const endDrag = ({
+    event,
+    counted,
+  }: {
+    event: PointerEvent;
+    counted: boolean;
+  }): void => {
     if (drag === undefined || event.pointerId !== drag.pointerId) {
       return;
     }
@@ -276,7 +301,7 @@ export const attachColumnResize = (
     }
   };
 
-  const removers = handles.flatMap((handle, column) => {
+  const removers = handles.flatMap((...[handle, column]) => {
     const cell = headCells[column];
     if (!handle || !cell) {
       return [];
@@ -306,14 +331,14 @@ export const attachColumnResize = (
         Math.hypot(dx, event.clientY - drag.startY),
       );
       if (dx !== 0) {
-        setColumnWidth(column, drag.startWidth + dx);
+        setColumnWidth({ column, width: drag.startWidth + dx });
       }
     };
     const onPointerUp = (event: PointerEvent): void => {
-      endDrag(event, true);
+      endDrag({ event, counted: true });
     };
     const onPointerCancel = (event: PointerEvent): void => {
-      endDrag(event, false);
+      endDrag({ event, counted: false });
     };
     const onDoubleClick = (event: MouseEvent): void => {
       event.preventDefault();
@@ -330,7 +355,7 @@ export const attachColumnResize = (
           event.key === "ArrowRight"
             ? COLUMN_RESIZE_STEP_PX
             : -COLUMN_RESIZE_STEP_PX;
-        setColumnWidth(column, cell.offsetWidth + step);
+        setColumnWidth({ column, width: cell.offsetWidth + step });
       } else if (event.key === "Enter") {
         event.preventDefault();
         resetWidth(column);
@@ -375,7 +400,7 @@ export const attachColumnResize = (
     unfreeze();
   };
   const refreshValues = (): void => {
-    headCells.forEach((_, column) => {
+    headCells.forEach((...[_, column]) => {
       updateValues(column);
     });
   };

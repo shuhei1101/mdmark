@@ -40,15 +40,18 @@ type ViewReading = {
 };
 
 /** ボードで分ける列の位置（列が表に無ければ、警告を足して `null`） */
-function readGroupColumn(
-  state: StateCore,
+function readGroupColumn({
+  state,
+  context,
+}: {
+  state: StateCore;
   context: {
     mark: Mark;
     headers: string[];
     groupName: unknown;
     warnings: SyntaxWarning[];
-  },
-): { group: number | null; boardDisabled: string } {
+  };
+}): { group: number | null; boardDisabled: string } {
   const { mark, headers, groupName, warnings } = context;
   if (typeof groupName !== "string") {
     return { group: null, boardDisabled: "" };
@@ -163,11 +166,15 @@ function readViewSortOrders(context: {
 }
 
 /** ビューの表の指定（件数・列の表示の切り替え・集計を付けない） */
-function viewTableSpec(
-  filters: TableFilter[],
-  sorts: TableSpec["sorts"],
-  sortOrders: TableSpec["sortOrders"],
-): TableSpec {
+function viewTableSpec({
+  filters,
+  sorts,
+  sortOrders,
+}: {
+  filters: TableFilter[];
+  sorts: TableSpec["sorts"];
+  sortOrders: TableSpec["sortOrders"];
+}): TableSpec {
   return {
     kind: "data",
     features: filters.length > 0 ? ["sort", "filter"] : ["sort"],
@@ -198,11 +205,14 @@ function readView(options: {
   const warnings: SyntaxWarning[] = [];
   const board = isObject(mark.options.board) ? mark.options.board : undefined;
   const groupName = (board?.group as { column?: unknown } | undefined)?.column;
-  const { group, boardDisabled } = readGroupColumn(state, {
-    mark,
-    headers,
-    groupName,
-    warnings,
+  const { group, boardDisabled } = readGroupColumn({
+    state,
+    context: {
+      mark,
+      headers,
+      groupName,
+      warnings,
+    },
   });
   const icons =
     group === null
@@ -218,20 +228,28 @@ function readView(options: {
   const sorts = readViewSorts({ mark, headers });
   const mode =
     group !== null && mark.options.initial !== "table" ? "board" : "table";
-  warnings.push(...warningsOf(mark.raw, items));
+  warnings.push(...warningsOf({ mark: mark.raw, warnings: items }));
   return {
-    tableSpec: viewTableSpec(
+    tableSpec: viewTableSpec({
       filters,
       sorts,
-      readViewSortOrders({ mark, headers }),
-    ),
+      sortOrders: readViewSortOrders({ mark, headers }),
+    }),
     viewSpec: { group, mode, boardDisabled, icons },
     warnings,
   };
 }
 
 /** 範囲の中の最初の表の位置を返却する。無ければ `-1` */
-function firstTable(tokens: Token[], from: number, to: number): number {
+function firstTable({
+  tokens,
+  from,
+  to,
+}: {
+  tokens: Token[];
+  from: number;
+  to: number;
+}): number {
   for (let index = from; index < to; index++) {
     if (tokens[index]?.type === "table_open") {
       return index;
@@ -241,13 +259,16 @@ function firstTable(tokens: Token[], from: number, to: number): number {
 }
 
 /** 範囲の最初の表に表の部品の指定を当て、範囲を `div.mdmark-view` の囲みにし、警告を返却する（表が無ければ警告だけ） */
-function wrapView(
-  state: StateCore,
-  range: { open: number; end: number; mark: Mark },
-): SyntaxWarning[] {
+function wrapView({
+  state,
+  range,
+}: {
+  state: StateCore;
+  range: { open: number; end: number; mark: Mark };
+}): SyntaxWarning[] {
   const { open, end, mark } = range;
   const tokens = state.tokens;
-  const table = firstTable(tokens, open + 1, end);
+  const table = firstTable({ tokens, from: open + 1, to: end });
   const tableOpen = tokens[table];
   if (tableOpen === undefined) {
     return [
@@ -261,19 +282,19 @@ function wrapView(
   const reading = readView({
     state,
     mark,
-    headers: headersOf(tokens, table),
-    cells: bodyCellsOf(tokens, table),
+    headers: headersOf({ tokens, tableOpen: table }),
+    cells: bodyCellsOf({ tokens, tableOpen: table }),
   });
   tableOpen.meta = { ...(tableOpen.meta ?? {}), tableSpec: reading.tableSpec };
   const wrapper = `<div class="mdmark-view" data-view="${escapeHtml(JSON.stringify(reading.viewSpec))}">`;
-  tokens.splice(end, 0, ownBlock(state, "</div>"));
-  tokens.splice(open + 1, 0, ownBlock(state, wrapper));
+  tokens.splice(end, 0, ownBlock({ state, html: "</div>" }));
+  tokens.splice(open + 1, 0, ownBlock({ state, html: wrapper }));
   return reading.warnings;
 }
 
 /** `views` がオンのとき、`<!-- view: {…} -->` の範囲を `div.mdmark-view` の囲みにし、範囲の最初の表に表の部品の指定を当て、記載方法の誤りを警告にする */
 export function buildViews(state: StateCore): void {
-  if (!featureOn(state, "views")) {
+  if (!featureOn({ state, name: "views" })) {
     return;
   }
   const tokens = state.tokens;
@@ -283,17 +304,21 @@ export function buildViews(state: StateCore): void {
     if (mark?.name !== "view" || mark.closing) {
       continue;
     }
-    const close = findClose(tokens, open, "view");
+    const close = findClose({ tokens, openIndex: open, name: "view" });
     const end = close < 0 ? tokens.length : close;
     const warnings: SyntaxWarning[] = [];
     if (close < 0) {
       warnings.push(unclosedWarning(mark));
     }
-    warnings.unshift(...wrapView(state, { open, end, mark }));
+    warnings.unshift(...wrapView({ state, range: { open, end, mark } }));
     // 警告は、範囲の前（マーカーの位置）に差し込む。閉じのマーカーが無い警告は、読み込めない指定の警告の後に並べる
     const source = tokens[open];
     for (const [offset, warning] of warnings.entries()) {
-      pushWarning(state, open + offset, { ...warning, source });
+      pushWarning({
+        state,
+        index: open + offset,
+        warning: { ...warning, source },
+      });
     }
   }
 }

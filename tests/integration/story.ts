@@ -31,7 +31,7 @@ export function createBrowserHolder(): {
       await browser?.close();
     },
     // ストーリーを単独で開き、部品が描かれるまで待つ。開いたページはテストの終わりに閉じる
-    openStory: async (id, viewport = VIEWPORT) => {
+    openStory: async (...[id, viewport = VIEWPORT]) => {
       if (!browser) {
         throw new Error("ブラウザに接続していない");
       }
@@ -51,7 +51,13 @@ export function createBrowserHolder(): {
 }
 
 /** 色の式（CSS 変数・color-mix など）を、ページの中で解決した computed の色の文字列にする */
-export function resolveColor(page: Page, expression: string): Promise<string> {
+export function resolveColor({
+  page,
+  expression,
+}: {
+  page: Page;
+  expression: string;
+}): Promise<string> {
   return page.evaluate((value) => {
     const probe = document.createElement("div");
     probe.style.color = value;
@@ -88,7 +94,7 @@ export async function countColorPixels(options: {
       for (let index = 0; index < (pixels?.data.length ?? 0); index += 4) {
         // 圧縮や端数の位置で 1〜2 ずれた画素も同じ色として数える
         const near = rgb.every(
-          (value, channel) =>
+          (...[value, channel]) =>
             Math.abs((pixels?.data[index + channel] ?? 0) - value) <= 2,
         );
         if (near) {
@@ -111,11 +117,15 @@ export function pageOverflows(page: Page): Promise<boolean> {
 }
 
 /** 色の式を、`selector` に該当する要素の中で解決した computed の色の文字列にする（`.mdmark` の中だけで決まる CSS 変数を解決する） */
-export function resolveColorIn(
-  page: Page,
-  selector: string,
-  expression: string,
-): Promise<string> {
+export function resolveColorIn({
+  page,
+  selector,
+  expression,
+}: {
+  page: Page;
+  selector: string;
+  expression: string;
+}): Promise<string> {
   return page.evaluate(
     ({ selector, value }) => {
       const host = document.querySelector(selector) ?? document.body;
@@ -131,7 +141,13 @@ export function resolveColorIn(
 }
 
 /** 2 つの `rgb(r, g, b)`（または `color(srgb r g b)`）の色のコントラスト比（WCAG 2） */
-export function contrastRatio(first: string, second: string): number {
+export function contrastRatio({
+  first,
+  second,
+}: {
+  first: string;
+  second: string;
+}): number {
   const luminance = (color: string) => {
     const [r, g, b] = (toRgb(color).match(/[\d.]+/g) ?? [])
       .slice(0, 3)
@@ -144,16 +160,19 @@ export function contrastRatio(first: string, second: string): number {
     return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
   };
   const [light, dark] = [luminance(first), luminance(second)].sort(
-    (a, b) => b - a,
+    (...[a, b]) => b - a,
   );
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
 /** `selector` に該当する要素のうち表示した文字を持つものごとの、文字の色（SVG の文字は `fill`）と、その下の面（透明なら外側の要素の面）の色のコントラスト比 */
-export const textContrastsOf = async (
-  page: Page,
-  selector: string,
-): Promise<{ id: string; ratio: number }[]> => {
+export const textContrastsOf = async ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<{ id: string; ratio: number }[]> => {
   const pairs = await page.locator(selector).evaluateAll((elements) => {
     // computed の色（`rgb()`・`rgba()`・`color(srgb …)`）を、`rgb(r, g, b)` と不透明度にする
     const channels = (color: string): { rgb: string; alpha: number } => {
@@ -203,15 +222,18 @@ export const textContrastsOf = async (
   });
   return pairs.map(({ id, text, surface }) => ({
     id,
-    ratio: contrastRatio(text, surface),
+    ratio: contrastRatio({ first: text, second: surface }),
   }));
 };
 
 /** 色の式を、明るい配色の `.mdmark` の中で解決した computed の色の文字列にする */
-export function resolveLightColor(
-  page: Page,
-  expression: string,
-): Promise<string> {
+export function resolveLightColor({
+  page,
+  expression,
+}: {
+  page: Page;
+  expression: string;
+}): Promise<string> {
   return page.evaluate((value) => {
     const host = document.createElement("div");
     host.className = "mdmark mdmark-theme-light";
@@ -226,7 +248,13 @@ export function resolveLightColor(
 }
 
 /** map の閉じたグループの、ノード・タイトルの行・数の行の矩形と数の行の文字 */
-export function closedGroupRows(page: Page, selector: string) {
+export function closedGroupRows({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}) {
   return page.locator(selector).evaluate((element) => {
     const box = (target: Element | null) => {
       const rect = target?.getBoundingClientRect();
@@ -248,12 +276,16 @@ export function closedGroupRows(page: Page, selector: string) {
 }
 
 /** 閉じたグループのタイトルの行の下に数の行があり、2 つの行が重ならず、どちらもノードに収まるかを確かめる */
-export async function expectCountBelowTitle(
-  page: Page,
-  selector: string,
-  text: string,
-): Promise<void> {
-  const rows = await closedGroupRows(page, selector);
+export async function expectCountBelowTitle({
+  page,
+  selector,
+  text,
+}: {
+  page: Page;
+  selector: string;
+  text: string;
+}): Promise<void> {
+  const rows = await closedGroupRows({ page, selector });
   expect(rows.text).toBe(text);
   expect(rows.count.top).toBeGreaterThanOrEqual(rows.head.bottom - 0.5);
   expect(rows.head.top).toBeGreaterThanOrEqual(rows.node.top - 0.5);
@@ -264,7 +296,7 @@ export async function expectCountBelowTitle(
 export type Box = { left: number; top: number; right: number; bottom: number };
 
 /** 辺が接するだけは重ならない扱いで、2 つの矩形が重なるか */
-export const overlaps = (a: Box, b: Box): boolean =>
+export const overlaps = ({ a, b }: { a: Box; b: Box }): boolean =>
   a.left < b.right - 0.5 &&
   b.left < a.right - 0.5 &&
   a.top < b.bottom - 0.5 &&
@@ -274,10 +306,13 @@ export const overlaps = (a: Box, b: Box): boolean =>
 export const MIN_TARGET_SIZE = 24;
 
 /** セレクタに該当する押せる要素が 1 つ以上あり、どれも幅と高さが MIN_TARGET_SIZE 以上かを確認する */
-export async function expectTargetSize(
-  page: Page,
-  selector: string,
-): Promise<void> {
+export async function expectTargetSize({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<void> {
   const sizes = await page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -320,7 +355,7 @@ export function mapWireOverlaps(page: Page): Promise<string[]> {
         const last = points.length - 2;
         return points
           .slice(1)
-          .map((to, index) => ({
+          .map((...[to, index]) => ({
             wire: path.getAttribute("data-wire") ?? "",
             from: points[index] as [number, number],
             to,
@@ -337,7 +372,7 @@ export function mapWireOverlaps(page: Page): Promise<string[]> {
         if (s.from[0] === s.to[0] && s.from[1] !== s.to[1]) return 1;
         return undefined;
       };
-      const overlap = (a: Segment, b: Segment): number => {
+      const overlap = ({ a, b }: { a: Segment; b: Segment }): number => {
         const axis = axisOf(a);
         if (axis === undefined || axis !== axisOf(b)) return 0;
         const other = 1 - axis;
@@ -349,7 +384,7 @@ export function mapWireOverlaps(page: Page): Promise<string[]> {
       const pairs = new Set<string>();
       for (const [index, a] of segments.entries())
         for (const b of segments.slice(index + 1))
-          if (a.wire !== b.wire && overlap(a, b) > 1)
+          if (a.wire !== b.wire && overlap({ a, b }) > 1)
             pairs.add(`${a.wire} と ${b.wire}`);
       return [...pairs];
     });

@@ -45,7 +45,13 @@ function toolInput(options: {
 }
 
 /** `prompt` の UserPromptSubmit の呼び出しの JSON */
-function promptInput(sessionId: string, prompt: string): string {
+function promptInput({
+  sessionId,
+  prompt,
+}: {
+  sessionId: string;
+  prompt: string;
+}): string {
   return JSON.stringify({
     session_id: sessionId,
     hook_event_name: "UserPromptSubmit",
@@ -141,7 +147,10 @@ test("test_normal_when_prompt_asks_mdmark", async () => {
     pluginDir: builtPluginDir(),
     event: "UserPromptSubmit",
     env,
-    input: promptInput("s3", "設計メモを MDMark で書いて"),
+    input: promptInput({
+      sessionId: "s3",
+      prompt: "設計メモを MDMark で書いて",
+    }),
   });
   // 検証
   expect(result.code).toBe(0);
@@ -163,7 +172,7 @@ test("test_normal_when_prompt_without_mdmark", async () => {
     pluginDir: builtPluginDir(),
     event: "UserPromptSubmit",
     env,
-    input: promptInput("s4", "README を直して"),
+    input: promptInput({ sessionId: "s4", prompt: "README を直して" }),
   });
   // 検証
   expect(result.code).toBe(0);

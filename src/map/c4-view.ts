@@ -19,11 +19,15 @@ const PLAYING_LABEL = "map-c4-playing-label";
 const HIDDEN_BY_PLAYING = "data-c4-hidden-by-playing";
 
 /** `C4Dynamic` の線にした関係を、番号の順に 1 本ずつ進める再生の手順にする */
-const relationSteps = (
-  diagram: C4Diagram,
-  chart: Flowchart,
-  notes: Record<string, MapNote>,
-): MapStep[] => {
+const relationSteps = ({
+  diagram,
+  chart,
+  notes,
+}: {
+  diagram: C4Diagram;
+  chart: Flowchart;
+  notes: Record<string, MapNote>;
+}): MapStep[] => {
   const names = new Map<string, string>([
     ...diagram.elements.map((item) => [item.id, item.label] as const),
     ...diagram.boundaries.map((item) => [item.id, item.label] as const),
@@ -53,11 +57,15 @@ const clearPlayingLabel = (figure: HTMLElement) => {
 };
 
 /** 再生している関係を描いた線（閉じた境界への線にまとめた線を含む）。薄くしている間とラベルを描いた線は undefined */
-const unlabeledWireOf = (
-  figure: HTMLElement,
-  layout: MapLayout,
-  playing: { relation: string; from: string; to: string },
-): SVGPathElement | undefined => {
+const unlabeledWireOf = ({
+  figure,
+  layout,
+  playing,
+}: {
+  figure: HTMLElement;
+  layout: MapLayout;
+  playing: { relation: string; from: string; to: string };
+}): SVGPathElement | undefined => {
   const drawn =
     layout.wires.find((wire) => wire.id === playing.relation) ??
     layout.wires.find((wire) =>
@@ -78,7 +86,13 @@ const unlabeledWireOf = (
 };
 
 /** 矩形と重なる薄くしたラベルを隠す */
-const hideOverlapped = (figure: HTMLElement, box: DOMRect) => {
+const hideOverlapped = ({
+  figure,
+  box,
+}: {
+  figure: HTMLElement;
+  box: DOMRect;
+}) => {
   for (const other of figure.querySelectorAll<HTMLElement>(
     ".mdmark-diagram-label.map-dim",
   )) {
@@ -95,16 +109,20 @@ const hideOverlapped = (figure: HTMLElement, box: DOMRect) => {
 };
 
 /** 再生している関係の線のラベルが描かれていなければ、線の中ほどに出し、重なる薄くしたラベルを隠す */
-const showPlayingLabel = (
-  figure: HTMLElement,
-  layout: MapLayout,
+const showPlayingLabel = ({
+  figure,
+  layout,
+  playing,
+}: {
+  figure: HTMLElement;
+  layout: MapLayout;
   playing:
     | { relation: string; from: string; to: string; label: string }
-    | undefined,
-) => {
+    | undefined;
+}) => {
   clearPlayingLabel(figure);
   if (playing === undefined) return;
-  const wire = unlabeledWireOf(figure, layout, playing);
+  const wire = unlabeledWireOf({ figure, layout, playing });
   const stage = figure.querySelector(".mdmark-diagram-stage");
   if (!wire || !stage) return;
   const point = wire.getPointAtLength(wire.getTotalLength() / 2);
@@ -115,20 +133,24 @@ const showPlayingLabel = (
   shown.style.left = `${point.x}px`;
   shown.style.top = `${point.y}px`;
   stage.append(shown);
-  hideOverlapped(figure, shown.getBoundingClientRect());
+  hideOverlapped({ figure, box: shown.getBoundingClientRect() });
 };
 
 /** C4 の 5 種類の図を構成図の入力にし、構成図と同じ配置と操作に、要素の説明・境界の破線の枠と種類・外部の要素の描き分けと、`C4Dynamic` の関係の再生を追加する */
-export const attachMapC4 = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapC4 = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     resolveIdLink?: ResolveIdLink;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapFlowHandle => {
+  };
+}): MapFlowHandle => {
   const { args, resolveIdLink, states } = options;
   const diagram = parseC4(range.querySelector("code")?.textContent ?? "");
   const { chart, overrides, reversed, kinds } = c4ToFlowchart(diagram);
@@ -137,7 +159,7 @@ export const attachMapC4 = (
   );
   const playback =
     diagram.kind === "C4Dynamic" && data.walkthroughs.length === 0
-      ? relationSteps(diagram, chart, data.notes)
+      ? relationSteps({ diagram, chart, notes: data.notes })
       : undefined;
   const externals = diagram.elements
     .filter((element) => element.external)
@@ -159,59 +181,67 @@ export const attachMapC4 = (
         if (at === boundary) return true;
       return false;
     }).length;
-  return attachMapFlow(range, config, {
-    args,
-    resolveIdLink,
-    ...(states === undefined ? {} : { states }),
-    extension: {
-      chart,
-      kinds: { ...MAP_C4_KINDS, ...kinds },
-      title: diagram.title,
-      overrides: () => overrides,
-      collapsedTag: (boundary) => `要素 ${elementsUnder(boundary)} 件`,
-      ...(playback === undefined
-        ? {}
-        : {
-            walkthroughs: playback,
-            bandMode: "playback" as const,
-            bandUnit: "relation" as const,
-            afterRender: (figure, layout, view) => {
-              const step =
-                view.step === undefined ? undefined : playback[view.step];
-              const edge = chart.edges.find(
-                (item) => item.id === step?.edges?.[0],
-              );
-              showPlayingLabel(
-                figure,
-                layout,
-                edge === undefined
-                  ? undefined
-                  : {
-                      relation: edge.id,
-                      from: edge.from,
-                      to: edge.to,
-                      label: edge.label ?? "",
-                    },
-              );
-            },
+  return attachMapFlow({
+    range,
+    config,
+    options: {
+      args,
+      resolveIdLink,
+      ...(states === undefined ? {} : { states }),
+      extension: {
+        chart,
+        kinds: { ...MAP_C4_KINDS, ...kinds },
+        title: diagram.title,
+        overrides: () => overrides,
+        collapsedTag: (boundary) => `要素 ${elementsUnder(boundary)} 件`,
+        ...(playback === undefined
+          ? {}
+          : {
+              walkthroughs: playback,
+              bandMode: "playback" as const,
+              bandUnit: "relation" as const,
+              afterRender: (...[figure, layout, view]) => {
+                const step =
+                  view.step === undefined ? undefined : playback[view.step];
+                const edge = chart.edges.find(
+                  (item) => item.id === step?.edges?.[0],
+                );
+                showPlayingLabel({
+                  figure,
+                  layout,
+                  playing:
+                    edge === undefined
+                      ? undefined
+                      : {
+                          relation: edge.id,
+                          from: edge.from,
+                          to: edge.to,
+                          label: edge.label ?? "",
+                        },
+                });
+              },
+            }),
+        render: (flowArgs) =>
+          renderMapC4Diagram({
+            ...flowArgs,
+            descriptions,
+            boundaries,
+            externals,
+            reversed,
           }),
-      render: (flowArgs) =>
-        renderMapC4Diagram({
-          ...flowArgs,
-          descriptions,
-          boundaries,
-          externals,
-          reversed,
-        }),
-      selectionOf: (selected) => {
-        const picked = [...selected];
-        if (picked.length === 1)
-          return neighborKept(chart.edges, picked[0] as string);
-        if (picked.length !== 2) return undefined;
-        return shortestPathKept(chart.edges, [
-          picked[0] as string,
-          picked[1] as string,
-        ]);
+        selectionOf: (selected) => {
+          const picked = [...selected];
+          if (picked.length === 1)
+            return neighborKept({
+              edges: chart.edges,
+              id: picked[0] as string,
+            });
+          if (picked.length !== 2) return undefined;
+          return shortestPathKept({
+            edges: chart.edges,
+            ends: [picked[0] as string, picked[1] as string],
+          });
+        },
       },
     },
   });

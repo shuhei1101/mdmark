@@ -274,7 +274,7 @@
     },
     "index": {
       "title": "索引の場所",
-      "description": "索引の YAML のパス。`mdmark.config.yaml` のあるフォルダからの相対パス。`mount`・`render` はこのキーを読み込まず、利用側のサーバーが読み込んだ索引を `opts.index` に指定する。索引の文書の `path` はこの索引のファイルのあるフォルダからの相対パス。",
+      "description": "索引の YAML のパス。`mdmark.config.yaml` のあるフォルダからの相対パス。`mount`・`render` はこのキーを読み込まず、利用側のサーバーが読み込んだ索引を `index` に指定する。索引の文書の `path` はこの索引のファイルのあるフォルダからの相対パス。",
       "type": "string"
     },
     "libraries": {

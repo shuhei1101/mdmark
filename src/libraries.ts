@@ -13,10 +13,10 @@ import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 /** `import()` で読み込んだモジュールが名前付きで export する構造 */
 export type LibraryModule = {
   /** マーカーの場所の要素と、マーカーの引数の JSON のオブジェクトを受けて描く */
-  draw: (
-    slot: HTMLElement,
-    options: Record<string, unknown>,
-  ) => void | Promise<void>;
+  draw: (args: {
+    slot: HTMLElement;
+    options: Record<string, unknown>;
+  }) => void | Promise<void>;
 };
 
 /** URL のモジュールを読み込む関数 */
@@ -85,10 +85,12 @@ export async function loadLibraries(options: {
       }
       const url = new URL(entry.url, document.baseURI).href;
       try {
-        const module = await cached(modules, name, () =>
-          loadLibraryModule({ name, url, importModule }),
-        );
-        await callDraw(module, slot, options);
+        const module = await cached({
+          cache: modules,
+          key: name,
+          load: () => loadLibraryModule({ name, url, importModule }),
+        });
+        await callDraw({ module, args: { slot, options } });
         // 待っている間に再描画された文書のマーカーの場所には手を付けない
         if (isCurrent()) {
           markDrawn(slot);
@@ -98,7 +100,11 @@ export async function loadLibraries(options: {
           return;
         }
         console.error("外部ライブラリを読み込めない", name, url, error);
-        replaceSlot(root, slot, renderNotice({ name, figure: entry.figure }));
+        replaceSlot({
+          root,
+          slot,
+          html: renderNotice({ name, figure: entry.figure }),
+        });
       }
     }),
   );
@@ -122,14 +128,16 @@ export async function loadLibraries(options: {
       const warning = await argsWarning({ extension, value, argsText });
       if (warning !== undefined) {
         if (isCurrent()) {
-          replaceSlot(root, slot, warning);
+          replaceSlot({ root, slot, html: warning });
         }
         return;
       }
-      const module = await cached(extensionModules, extension.directive, () =>
-        extension.load(),
-      );
-      await callDraw(module, slot, value);
+      const module = await cached({
+        cache: extensionModules,
+        key: extension.directive,
+        load: () => extension.load(),
+      });
+      await callDraw({ module, args: { slot, value } });
       if (isCurrent()) {
         markDrawn(slot);
       }
@@ -138,21 +146,25 @@ export async function loadLibraries(options: {
         return;
       }
       console.error("拡張を読み込めない", extension.name, error);
-      replaceSlot(
+      replaceSlot({
         root,
         slot,
-        renderNotice({ name: extension.name, source: "extension" }),
-      );
+        html: renderNotice({ name: extension.name, source: "extension" }),
+      });
     }
   }
 }
 
 /** 同じ鍵のモジュールは 1 回だけ読み込む */
-function cached<T>(
-  cache: Map<string, Promise<T>>,
-  key: string,
-  load: () => Promise<T>,
-): Promise<T> {
+function cached<T>({
+  cache,
+  key,
+  load,
+}: {
+  cache: Map<string, Promise<T>>;
+  key: string;
+  load: () => Promise<T>;
+}): Promise<T> {
   let loading = cache.get(key);
   if (!loading) {
     loading = load();
@@ -177,16 +189,18 @@ function loadLibraryModule(options: {
 }
 
 /** モジュールの `draw` を呼ぶ。`draw` が関数でなければ例外を投げる */
-async function callDraw<T>(
-  module: { draw?: unknown },
-  slot: HTMLElement,
-  value: T,
-): Promise<void> {
+async function callDraw<T extends { slot: HTMLElement }>({
+  module,
+  args,
+}: {
+  module: { draw?: unknown };
+  args: T;
+}): Promise<void> {
   const { draw } = module;
   if (typeof draw !== "function") {
     throw new Error("モジュールが draw を export していない");
   }
-  await (draw as (slot: HTMLElement, value: T) => unknown)(slot, value);
+  await (draw as (args: T) => unknown)(args);
 }
 
 /** 描き終えたマーカーの場所に印を付ける */
@@ -196,7 +210,15 @@ function markDrawn(slot: HTMLElement): void {
 }
 
 /** マーカーの場所を HTML に替える。`draw` が要素を取り除いていたら、替える先が無い */
-function replaceSlot(root: HTMLElement, slot: HTMLElement, html: string): void {
+function replaceSlot({
+  root,
+  slot,
+  html,
+}: {
+  root: HTMLElement;
+  slot: HTMLElement;
+  html: string;
+}): void {
   if (root.contains(slot)) {
     slot.outerHTML = html;
   }
@@ -212,7 +234,7 @@ async function argsWarning(options: {
   if (!extension.schema) {
     return undefined;
   }
-  const items = await validateMarkArgs(extension.schema, value);
+  const items = await validateMarkArgs({ schema: extension.schema, value });
   if (items.length === 0) {
     return undefined;
   }

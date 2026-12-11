@@ -161,20 +161,25 @@ function takeParts(options: {
 } {
   const { source, state, paramsBefore } = options;
   const env = envOf(state);
-  const diagrams = featureOn(state, "diagrams");
-  const resizable = featureOn(state, "diagram-resize");
+  const diagrams = featureOn({ state, name: "diagrams" });
+  const resizable = featureOn({ state, name: "diagram-resize" });
   const parts: string[] = [];
   const warnings: WarningMeta[] = [];
   const definitions: MdmarkParamDefinition[] = [];
   const html = source.replace(
     PART_PATTERN,
-    (_match: string, name: string, text: string): string => {
+    (
+      ...[_match, name, text]: [_match: string, name: string, text: string]
+    ): string => {
       const lower = name.toLowerCase();
       // 廃止した図の要素は、中身ごと落として廃止した図の要素の記載の警告にする
       if (isRetiredDiagram(lower)) {
-        const warning = warningBlock(state, {
-          message: retiredElementMessage(lower),
-          kind: "retired_diagram",
+        const warning = warningBlock({
+          state,
+          warning: {
+            message: retiredElementMessage(lower),
+            kind: "retired_diagram",
+          },
         });
         warnings.push(warning.meta?.warning as WarningMeta);
         parts.push(warning.content);
@@ -185,13 +190,16 @@ function takeParts(options: {
         return "";
       }
       const directive = lower as DiagramDirective;
-      const result = readDefinition(directive, [text.trim()]);
+      const result = readDefinition({ directive, blocks: [text.trim()] });
       const definition = result.definition;
       let part: string;
       if (!result.ok || definition === undefined) {
-        const warning = warningBlock(state, {
-          ...definitionWarning(directive, result.problems),
-          kind: "diagram_invalid",
+        const warning = warningBlock({
+          state,
+          warning: {
+            ...definitionWarning({ directive, problems: result.problems }),
+            kind: "diagram_invalid",
+          },
         });
         warnings.push(warning.meta?.warning as WarningMeta);
         part = warning.content;
@@ -201,10 +209,13 @@ function takeParts(options: {
         if (directive === "param") {
           const param = definition as MdmarkParamDefinition;
           definitions.push(param);
-          part = renderParam(param, {
-            id: `${PARAM_ID_PREFIX}-${count}`,
-            copyLabel: env.labels?.paramCopy,
-            resizable,
+          part = renderParam({
+            definition: param,
+            state: {
+              id: `${PARAM_ID_PREFIX}-${count}`,
+              copyLabel: env.labels?.paramCopy,
+              resizable,
+            },
           });
         } else {
           part = renderDiagram({
@@ -214,7 +225,7 @@ function takeParts(options: {
             resizable,
           });
         }
-        part = markOwn(part, env.nonce);
+        part = markOwn({ html: part, nonce: env.nonce });
       }
       parts.push(part);
       return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
@@ -227,10 +238,18 @@ function takeParts(options: {
 }
 
 /** 預けたマーカーの要素を、図の部品の HTML に戻す。戻せなかったマーカーの要素（記載した人が似せて記載したもの）は取り除く */
-function restoreParts(html: string, parts: string[], nonce: string): string {
+function restoreParts({
+  html,
+  parts,
+  nonce,
+}: {
+  html: string;
+  parts: string[];
+  nonce: string;
+}): string {
   const tag = EMBED_PART_TAG;
   let restored = html;
-  parts.forEach((part, index) => {
+  parts.forEach((...[part, index]) => {
     const pattern = new RegExp(
       `<${tag}[^>]*${EMBED_PART_ATTRIBUTE}="${nonce}:${index}"[^>]*></${tag}>`,
     );
@@ -263,7 +282,15 @@ function isContainer(tag: OpenTag): boolean {
 }
 
 /** ヒントのマーカー・下線・ツールチップの中身を付けた開きタグ */
-function hintOpenTag(tag: OpenTag, text: string, env: RenderEnv): OpenedTag {
+function hintOpenTag({
+  tag,
+  text,
+  env,
+}: {
+  tag: OpenTag;
+  text: string;
+  env: RenderEnv;
+}): OpenedTag {
   env.hintCount = (env.hintCount ?? 0) + 1;
   const markup = renderHintMarkup({
     tag: tag.name,
@@ -284,10 +311,18 @@ function hintOpenTag(tag: OpenTag, text: string, env: RenderEnv): OpenedTag {
 }
 
 /** 開きタグ 1 つを、`data-hint` があればヒントを付けた（`hints` がオフなら `data-hint` を削除した）HTML にする */
-function openTagHtml(tag: OpenTag, env: RenderEnv, hints: boolean): OpenedTag {
+function openTagHtml({
+  tag,
+  env,
+  hints,
+}: {
+  tag: OpenTag;
+  env: RenderEnv;
+  hints: boolean;
+}): OpenedTag {
   const found = HINT_ATTRIBUTE.exec(tag.attributes);
   if (found !== null && hints) {
-    return hintOpenTag(tag, found[1] ?? "", env);
+    return hintOpenTag({ tag, text: found[1] ?? "", env });
   }
   const text = found === null ? tag.raw : tag.raw.replace(HINT_ATTRIBUTE, "");
   return isContainer(tag)
@@ -296,7 +331,13 @@ function openTagHtml(tag: OpenTag, env: RenderEnv, hints: boolean): OpenedTag {
 }
 
 /** 閉じタグの前と後ろに、開いている要素のツールチップの中身を配置する */
-function closeTagHtml(raw: string, open: OpenElement | undefined): string {
+function closeTagHtml({
+  raw,
+  open,
+}: {
+  raw: string;
+  open: OpenElement | undefined;
+}): string {
   return `${open?.inside ?? ""}${raw}${open?.after ?? ""}`;
 }
 
@@ -317,14 +358,20 @@ function applyHints(options: {
     const [raw, closing = "", rawName = "", attributes = "", selfClosing = ""] =
       match;
     if (closing === "/") {
-      out += closeTagHtml(raw, stack.pop());
+      out += closeTagHtml({ raw, open: stack.pop() });
       continue;
     }
-    const opened = openTagHtml(
-      { raw, rawName, attributes, selfClosing, name: rawName.toLowerCase() },
+    const opened = openTagHtml({
+      tag: {
+        raw,
+        rawName,
+        attributes,
+        selfClosing,
+        name: rawName.toLowerCase(),
+      },
       env,
       hints,
-    );
+    });
     out += opened.text;
     if (opened.open) {
       stack.push(opened.open);
@@ -392,23 +439,27 @@ function buildHtml(options: {
   const { state, source, paramsBefore, scripts } = options;
   const env = envOf(state);
   const taken = takeParts({ source, state, paramsBefore });
-  const sanitized = sanitizeEmbedded(
-    taken.html,
-    termsFilter(state),
-    scripts !== undefined,
-  );
+  const sanitized = sanitizeEmbedded({
+    html: taken.html,
+    onText: termsFilter(state),
+    keepClasses: scripts !== undefined,
+  });
   const hinted = applyHints({
     html: sanitized,
     env,
-    hints: featureOn(state, "hints"),
+    hints: featureOn({ state, name: "hints" }),
   });
-  const body = restoreParts(markOwn(hinted, env.nonce), taken.parts, env.nonce);
+  const body = restoreParts({
+    html: markOwn({ html: hinted, nonce: env.nonce }),
+    parts: taken.parts,
+    nonce: env.nonce,
+  });
   const [rawOpen = "", close = ""] = splitSlots(
     renderEmbeddedHtml({ html: SLOT_MARKER }),
   );
   if (!scripts) {
     return {
-      html: `${markOwn(rawOpen, env.nonce)}${body}${close}`,
+      html: `${markOwn({ html: rawOpen, nonce: env.nonce })}${body}${close}`,
       params: taken.params,
       warnings: taken.warnings,
     };
@@ -426,7 +477,7 @@ function buildHtml(options: {
     ? `<template class="mdmark-html-script" data-lang="${scripts.script.lang}">${escapeHtml(scripts.script.code)}</template>`
     : "";
   return {
-    html: `${markOwn(open, env.nonce)}${markOwn(style, env.nonce)}${body}${markOwn(template, env.nonce)}${close}`,
+    html: `${markOwn({ html: open, nonce: env.nonce })}${markOwn({ html: style, nonce: env.nonce })}${body}${markOwn({ html: template, nonce: env.nonce })}${close}`,
     params: taken.params,
     warnings: taken.warnings,
   };
@@ -450,11 +501,15 @@ function onlyHtmlFence(tokens: Token[]): Token | undefined {
 }
 
 /** 組み立てた HTML を、範囲の開きのマーカーの行で埋め込んだ図の部品の警告を集める `html_block` にする */
-function embeddedToken(
-  state: StateCore,
-  token: Token,
-  built: ReturnType<typeof buildHtml>,
-): Token {
+function embeddedToken({
+  state,
+  token,
+  built,
+}: {
+  state: StateCore;
+  token: Token;
+  built: ReturnType<typeof buildHtml>;
+}): Token {
   const block = new state.Token("html_block", "", 0);
   block.block = true;
   block.content = built.html;
@@ -469,17 +524,25 @@ function embeddedToken(
 }
 
 /** `<!-- html -->` の範囲 1 つを、範囲のスクリプトの警告と埋め込んだ HTML のトークンにし、範囲の中の操作できる部品の数を返却する。範囲のスクリプトの機能がオフのときは、`css`・`ts`・`js` をコードのまま範囲の後ろに残す */
-function embeddedRange(
-  state: StateCore,
-  range: { token: Token; inner: Token[]; fence: Token },
-  place: { scripting: boolean; scope: number; params: number },
-): { tokens: Token[]; params: number } {
+function embeddedRange({
+  state,
+  range,
+  place,
+}: {
+  state: StateCore;
+  range: { token: Token; inner: Token[]; fence: Token };
+  place: { scripting: boolean; scope: number; params: number };
+}): { tokens: Token[]; params: number } {
   const { token, inner, fence } = range;
   const { scripting, scope, params } = place;
   const scripts = readRangeScripts(inner);
   const out = scripting
     ? scripts.warnings.map((item) =>
-        warningBlock(state, { message: item.message }, token),
+        warningBlock({
+          state,
+          warning: { message: item.message },
+          source: token,
+        }),
       )
     : [];
   const built = buildHtml({
@@ -490,7 +553,7 @@ function embeddedRange(
       ? { scope, css: scripts.css, script: scripts.script }
       : undefined,
   });
-  out.push(embeddedToken(state, token, built));
+  out.push(embeddedToken({ state, token, built }));
   if (!scripting) {
     out.push(...inner.filter(isRangeScriptFence));
   }
@@ -499,14 +562,14 @@ function embeddedRange(
 
 /** `html` がオンなら、`<!-- html -->` の範囲の `html` のコードブロックを、コードでなく生の HTML として描く。範囲のコードブロックが 1 つでないときは記載の警告を配置し、範囲の中身はそのまま残す。オフのときは何もしない（マーカーは `dropMarks` が取り除く） */
 export function buildEmbeddedHtml(state: StateCore): void {
-  if (!featureOn(state, "html")) {
+  if (!featureOn({ state, name: "html" })) {
     return;
   }
   const tokens = state.tokens;
   const out: Token[] = [];
   // 出力の中の操作できる部品の数: 次の範囲の定義を差し込む位置になる
   let params = 0;
-  const scripting = featureOn(state, "html-scripts");
+  const scripting = featureOn({ state, name: "html-scripts" });
   // 範囲のスクリプトを適用する範囲の、文書の中の通し番号
   let scope = 0;
   for (let index = 0; index < tokens.length; index++) {
@@ -517,23 +580,28 @@ export function buildEmbeddedHtml(state: StateCore): void {
       params += paramCountOf(token);
       continue;
     }
-    const closeIndex = findClose(tokens, index, mark.name);
+    const closeIndex = findClose({ tokens, openIndex: index, name: mark.name });
     const end = closeIndex < 0 ? tokens.length : closeIndex;
     if (closeIndex < 0) {
-      out.push(warningBlock(state, unclosedWarning(mark), token));
+      out.push(
+        warningBlock({ state, warning: unclosedWarning(mark), source: token }),
+      );
     }
     const inner = tokens.slice(index + 1, end);
     const fence = onlyHtmlFence(inner);
     if (fence === undefined) {
       // 記載の警告を配置し、範囲の中身はそのまま残す
-      out.push(warningBlock(state, blockCountWarning(), token), token);
+      out.push(
+        warningBlock({ state, warning: blockCountWarning(), source: token }),
+        token,
+      );
       continue;
     }
-    const built = embeddedRange(
+    const built = embeddedRange({
       state,
-      { token, inner, fence },
-      { scripting, scope, params },
-    );
+      range: { token, inner, fence },
+      place: { scripting, scope, params },
+    });
     out.push(...built.tokens);
     params += built.params;
     if (scripting) {

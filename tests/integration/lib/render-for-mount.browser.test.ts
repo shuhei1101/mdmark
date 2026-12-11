@@ -60,7 +60,9 @@ test("test_normal", async () => {
   // 準備
   const { renderForMount, mount } = await loadBuilt();
   // 実行
-  const { rendered, pureMarkdown } = await renderForMount(MARKDOWN);
+  const { rendered, pureMarkdown } = await renderForMount({
+    markdown: MARKDOWN,
+  });
   // 検証
   for (const text of [rendered.html, pureMarkdown]) {
     expect(text).not.toContain("原本だけの目印");
@@ -70,8 +72,8 @@ test("test_normal", async () => {
   expect(rendered.paramDefinitions).toHaveLength(1);
   const fromRendered = createElement();
   const fromMarkdown = createElement();
-  const first = mount(fromRendered, { rendered, pureMarkdown });
-  const second = mount(fromMarkdown, { markdown: MARKDOWN });
+  const first = mount({ el: fromRendered, rendered, pureMarkdown });
+  const second = mount({ el: fromMarkdown, markdown: MARKDOWN });
   await vi.waitFor(() => {
     expect(fromRendered.querySelector("table")).not.toBeNull();
     expect(fromMarkdown.querySelector("table")).not.toBeNull();
@@ -87,6 +89,6 @@ test("test_error_when_markdown_not_string", async () => {
   const { renderForMount } = await loadBuilt();
   // 実行・検証
   await expect(
-    renderForMount(null as unknown as string),
+    renderForMount({ markdown: null as unknown as string }),
   ).rejects.toBeInstanceOf(TypeError);
 });

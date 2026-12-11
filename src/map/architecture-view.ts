@@ -14,16 +14,20 @@ import type { MapArgs } from "./spec.ts";
 import type { MapState } from "./state.ts";
 
 /** `architecture-beta` を構成図の入力にし、構成図と同じ配置と操作に、アイコン・junction の点・辺の指定どおりの線を追加する */
-export const attachMapArchitecture = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapArchitecture = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     resolveIdLink?: ResolveIdLink;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapFlowHandle => {
+  };
+}): MapFlowHandle => {
   const { args, resolveIdLink, states } = options;
   const diagram = parseArchitecture(
     range.querySelector("code")?.textContent ?? "",
@@ -49,7 +53,7 @@ export const attachMapArchitecture = (
     diagram.groups.flatMap((group) =>
       group.icon === undefined
         ? []
-        : [[group.id, lucideIconOf(group.icon).icon]],
+        : [[group.id, lucideIconOf({ name: group.icon }).icon]],
     ),
   );
   /** 構成図の線の向きで見た矢じり（線の元と先を入れ替えた線は、始点と終点を入れ替える） */
@@ -78,35 +82,42 @@ export const attachMapArchitecture = (
         if (at === group) return true;
       return false;
     }).length;
-  return attachMapFlow(range, config, {
-    args,
-    resolveIdLink,
-    ...(states === undefined ? {} : { states }),
-    extension: {
-      chart,
-      kinds,
-      overrides: () => overrides,
-      collapsedTag: (group) => `service ${servicesUnder(group)} 件`,
-      rewire: (layout, view) =>
-        rewireMapArchitecture({
-          layout,
-          edges: diagram.edges,
-          collapsed: view.collapsed,
-          ends,
-        }),
-      render: (flowArgs) =>
-        renderMapArchitecture({ ...flowArgs, groupIcons, junctions, heads }),
-      // junction は選ばない
-      selectable: (id) => services.has(id),
-      selectionOf: (selected) => {
-        const picked = [...selected].filter((id) => services.has(id));
-        if (picked.length === 1)
-          return neighborKept(chart.edges, picked[0] as string);
-        if (picked.length !== 2) return undefined;
-        return shortestPathKept(chart.edges, [
-          picked[0] as string,
-          picked[1] as string,
-        ]);
+  return attachMapFlow({
+    range,
+    config,
+    options: {
+      args,
+      resolveIdLink,
+      ...(states === undefined ? {} : { states }),
+      extension: {
+        chart,
+        kinds,
+        overrides: () => overrides,
+        collapsedTag: (group) => `service ${servicesUnder(group)} 件`,
+        rewire: (...[layout, view]) =>
+          rewireMapArchitecture({
+            layout,
+            edges: diagram.edges,
+            collapsed: view.collapsed,
+            ends,
+          }),
+        render: (flowArgs) =>
+          renderMapArchitecture({ ...flowArgs, groupIcons, junctions, heads }),
+        // junction は選ばない
+        selectable: (id) => services.has(id),
+        selectionOf: (selected) => {
+          const picked = [...selected].filter((id) => services.has(id));
+          if (picked.length === 1)
+            return neighborKept({
+              edges: chart.edges,
+              id: picked[0] as string,
+            });
+          if (picked.length !== 2) return undefined;
+          return shortestPathKept({
+            edges: chart.edges,
+            ends: [picked[0] as string, picked[1] as string],
+          });
+        },
       },
     },
   });

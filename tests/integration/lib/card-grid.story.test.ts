@@ -148,7 +148,7 @@ test("test_narrow", async () => {
   expect(cards).toHaveLength(4);
   expect(new Set(cards.map((card) => card.left)).size).toBe(1);
   const tops = cards.map((card) => card.top);
-  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  expect([...tops].sort((...[a, b]) => a - b)).toEqual(tops);
   expect(new Set(tops).size).toBe(4);
   await expect(pageOverflows(page)).resolves.toBe(false);
   await page.close();

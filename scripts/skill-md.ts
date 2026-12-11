@@ -47,7 +47,13 @@ const commandLine = (calls: FlowCall[]): string | undefined => {
 };
 
 /** 工程の本文の行に、コマンドを示す行を加える */
-const withCommand = (step: FlowStep, command: string | undefined): string[] => {
+const withCommand = ({
+  step,
+  command,
+}: {
+  step: FlowStep;
+  command: string | undefined;
+}): string[] => {
   const lines = (step.body ?? step.name).split("\n");
   const commands = command === undefined ? [] : [command];
   // 本文が箇条書きで始まるときは、工程の名前とコマンドを箇条書きの前に置く
@@ -58,11 +64,13 @@ const withCommand = (step: FlowStep, command: string | undefined): string[] => {
 };
 
 /** 工程 1 つを番号付きの箇条書きの 1 項目にする */
-const renderStep = (step: FlowStep, index: number): string => {
-  const [first = "", ...rest] = withCommand(
+const renderStep = (
+  ...[step, index]: [step: FlowStep, index: number]
+): string => {
+  const [first = "", ...rest] = withCommand({
     step,
-    commandLine(step.calls ?? []),
-  );
+    command: commandLine(step.calls ?? []),
+  });
   const when = step.when === undefined ? "" : `${step.when}: `;
   return [
     `${index + 1}. ${when}${first}`,

@@ -21,7 +21,13 @@ export const PART_SELECTORS = {
 export type PartKind = keyof typeof PART_SELECTORS;
 
 /** 要素を囲む最も内側のセクションの中身の `id`（`root` の中に無ければ空の文字列） */
-const sectionIdOf = (root: HTMLElement, element: Element): string => {
+const sectionIdOf = ({
+  root,
+  element,
+}: {
+  root: HTMLElement;
+  element: Element;
+}): string => {
   const body = element.parentElement?.closest<HTMLElement>(
     ".mdmark-section-body",
   );
@@ -40,9 +46,11 @@ export const partKey = (options: {
   inner?: string;
 }): string => {
   const { root, part, kind, inner } = options;
-  const section = sectionIdOf(root, part);
+  const section = sectionIdOf({ root, element: part });
   const index = [...root.querySelectorAll(PART_SELECTORS[kind])]
-    .filter((candidate) => sectionIdOf(root, candidate) === section)
+    .filter(
+      (candidate) => sectionIdOf({ root, element: candidate }) === section,
+    )
     .indexOf(part);
   const key = `${kind}|${section}|${index}`;
   return inner === undefined ? key : `${key}|${inner}`;
@@ -92,10 +100,10 @@ export const attachDetailsStates = (options: {
   const cleanups: Array<() => void> = [];
   const kinds = ["details", "callout", "frontmatter"] as const;
   for (const kind of kinds) {
-    for (const details of ownedElements<HTMLDetailsElement>(
+    for (const details of ownedElements<HTMLDetailsElement>({
       root,
-      PART_SELECTORS[kind],
-    )) {
+      selector: PART_SELECTORS[kind],
+    })) {
       const key = partKey({ root, part: details, kind });
       const marker = details.open ? "open" : "closed";
       details.open = startOpen({

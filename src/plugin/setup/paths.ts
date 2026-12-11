@@ -41,7 +41,13 @@ export type SetupPaths = {
 };
 
 /** 値の先頭の `~` をホームに展開する */
-const expandHome = (value: string, home: string): string =>
+const expandHome = ({
+  value,
+  home,
+}: {
+  value: string;
+  home: string;
+}): string =>
   value === "~" || value.startsWith("~/") ? join(home, value.slice(1)) : value;
 
 /** 環境変数から、端末の設定・状態の配置場所・ログ・settings.json のパスとポートを決める */
@@ -49,7 +55,7 @@ export const resolveSetupPaths = (env: NodeJS.ProcessEnv): SetupPaths => {
   const home = env.HOME || homedir();
   const expanded = (name: string) => {
     const value = env[name];
-    return value ? expandHome(value, home) : undefined;
+    return value ? expandHome({ value, home }) : undefined;
   };
   const defaultSettings = resolveSettingsPath({
     env: { XDG_CONFIG_HOME: expanded("XDG_CONFIG_HOME") },
@@ -71,10 +77,13 @@ export const resolveSetupPaths = (env: NodeJS.ProcessEnv): SetupPaths => {
 };
 
 /** 端末の設定の `serve` の下のキーの値を返却する。無ければ `undefined` */
-const readServeValue = (
-  settings: Record<string, unknown> | undefined,
-  key: string,
-): unknown => {
+const readServeValue = ({
+  settings,
+  key,
+}: {
+  settings: Record<string, unknown> | undefined;
+  key: string;
+}): unknown => {
   const serve = settings?.serve;
   return typeof serve === "object" && serve !== null
     ? (serve as Record<string, unknown>)[key]
@@ -85,7 +94,7 @@ const readServeValue = (
 export const readSessionName = (
   settings: Record<string, unknown> | undefined,
 ): string => {
-  const session = readServeValue(settings, "tmuxSession");
+  const session = readServeValue({ settings, key: "tmuxSession" });
   return typeof session === "string" ? session : DEFAULT_SESSION_NAME;
 };
 
@@ -93,7 +102,7 @@ export const readSessionName = (
 export const readUnitName = (
   settings: Record<string, unknown> | undefined,
 ): string => {
-  const unit = readServeValue(settings, "systemdUnit");
+  const unit = readServeValue({ settings, key: "systemdUnit" });
   return typeof unit === "string" ? unit : DEFAULT_UNIT_NAME;
 };
 
@@ -101,7 +110,7 @@ export const readUnitName = (
 export const readLauncherSetting = (
   settings: Record<string, unknown> | undefined,
 ): LauncherSetting => {
-  const value = readServeValue(settings, "launcher");
+  const value = readServeValue({ settings, key: "launcher" });
   return value === "systemd" || value === "tmux" ? value : "auto";
 };
 
@@ -112,7 +121,7 @@ export const resolveUnitPath = (options: {
 }): string => {
   const home = options.env.HOME || homedir();
   const config = options.env.XDG_CONFIG_HOME
-    ? expandHome(options.env.XDG_CONFIG_HOME, home)
+    ? expandHome({ value: options.env.XDG_CONFIG_HOME, home })
     : join(home, ".config");
   return join(config, "systemd", "user", `${options.unit}.service`);
 };
@@ -123,7 +132,7 @@ export type ReadYaml =
   | undefined;
 
 /** YAML の文字を読み込む。読み込めなければパスと行を添えて `SetupError`（1）を投げる */
-const parseYaml = (text: string, path: string): unknown => {
+const parseYaml = ({ text, path }: { text: string; path: string }): unknown => {
   try {
     return parse(text);
   } catch (error) {
@@ -151,7 +160,7 @@ export const readYamlFile = async (options: {
     }
     throw error;
   }
-  const raw = parseYaml(text, options.path);
+  const raw = parseYaml({ text, path: options.path });
   if (raw === null || raw === undefined) {
     return { text, raw: {} };
   }

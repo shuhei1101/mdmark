@@ -48,10 +48,13 @@ function createNonce(): string {
 let parser: MarkdownIt | undefined;
 
 /** 描く索引: 検査した索引の `docs` を参照の表の `docs` に替え（索引が無いときも `docs` だけの索引にする）、`title` の無い文書を拡張子を落としたファイル名で補う */
-function indexOf(
-  value: MdmarkIndex | undefined,
-  references: MdmarkReferences | undefined,
-): MdmarkIndex | undefined {
+function indexOf({
+  value,
+  references,
+}: {
+  value: MdmarkIndex | undefined;
+  references: MdmarkReferences | undefined;
+}): MdmarkIndex | undefined {
   const normalized =
     value === undefined ? undefined : normalizeIndex(value).index;
   const docs = references?.docs ?? normalized?.docs;
@@ -90,7 +93,10 @@ export function renderDocument(options: {
   path?: string | undefined;
 }): RenderedDocument {
   parser ??= createParser();
-  const index = indexOf(options.index, options.references);
+  const index = indexOf({
+    value: options.index,
+    references: options.references,
+  });
   const docId = index?.docs.some((doc) => doc.id === options.docId)
     ? options.docId
     : undefined;
@@ -123,7 +129,7 @@ export function renderDocument(options: {
   if (content !== undefined && endLine !== undefined) {
     env.frontmatter = { content, endLine };
   }
-  const html = sanitize(parser.render(body, env), env.nonce);
+  const html = sanitize({ html: parser.render(body, env), nonce: env.nonce });
   return { html, ...renderedOf(env) };
 }
 
@@ -141,34 +147,32 @@ function renderedOf(env: RenderEnv): Omit<RenderedDocument, "html"> {
 
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
 export function collectWarnings(
-  markdown: string,
-  opts: { config?: MdmarkConfig } = {},
+  ...[markdown, opts = {}]: [markdown: string, opts?: { config?: MdmarkConfig }]
 ): CollectedWarning[] {
   const config = resolveConfig({ config: opts.config });
   return renderDocument({ markdown, config }).warnings;
 }
 
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */
-export function render(
-  markdown: string,
-  opts: {
-    config?: MdmarkConfig;
-    index?: MdmarkIndex;
-    docId?: string;
-    /** 省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
-    references?: MdmarkReferences;
-    /** `buildAliases` が作ったエイリアス。省くと、エイリアスを照合しない */
-    aliases?: MdmarkAlias[];
-    /** 取り込む文書の表。省くと、include のマーカーを取り込み先が無い警告にする */
-    includes?: Record<string, string>;
-    /** まとめていない名前のアイコンの形状の表。省くと、そのアイコンは中が空の要素にする */
-    icons?: Record<string, MdmarkIconNode>;
-    /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。省くと、`id:` のリンク先を許可しないリンク先として扱う */
-    resolveIdLink?: ResolveIdLink;
-    /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
-    path?: string;
-  } = {},
-): string {
+export function render(options: {
+  markdown: string;
+  config?: MdmarkConfig;
+  index?: MdmarkIndex;
+  docId?: string;
+  /** 省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
+  references?: MdmarkReferences;
+  /** `buildAliases` が作ったエイリアス。省くと、エイリアスを照合しない */
+  aliases?: MdmarkAlias[];
+  /** 取り込む文書の表。省くと、include のマーカーを取り込み先が無い警告にする */
+  includes?: Record<string, string>;
+  /** まとめていない名前のアイコンの形状の表。省くと、そのアイコンは中が空の要素にする */
+  icons?: Record<string, MdmarkIconNode>;
+  /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。省くと、`id:` のリンク先を許可しないリンク先として扱う */
+  resolveIdLink?: ResolveIdLink;
+  /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
+  path?: string;
+}): string {
+  const { markdown, ...opts } = options;
   const config = resolveConfig({ config: opts.config });
   return renderDocument({
     markdown,

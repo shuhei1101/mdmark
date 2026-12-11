@@ -127,3 +127,7 @@ entries:
     schema: mdmark.config.schema.json
     sha256: 5b55f2a3935ea560d5758f0efbe5711f96d5fa3747d3c80396e0a767fdf92fec
     reason: features に省いてよい icon・columns・highlight・kbd・details・pagebreak・include・wide・csv を足し、features の default に全ての機能の既定を記載し、機能の title を除いただけで、古い設定もそのまま新しい Schema に合う
+  - version: next
+    schema: mdmark.config.schema.json
+    sha256: ffad76c150783b4a175ddc6e8ddef23b51785d91245744f8689aacc67da52fcf
+    reason: index の説明の中の mount・render の引数の名前を opts.index から index に直しただけで、キーと値の構造は変わらず、古い設定もそのまま新しい Schema に合う

@@ -34,17 +34,22 @@ const PART_NAMES: readonly PartName[] = ["view", "comments", "map"];
 const defaultDeps: ModuleDeps = { register: registerExtension };
 
 /** 埋めた部品・色分け・外部ライブラリを読み込みに指定し、拡張を 1 つずつ読み込んで `registerExtension` で登録する。`URL.createObjectURL` と URL を読み込む動的 `import()` を使用しない */
-export async function prepareModules(
-  embedded: EmbeddedModules,
-  deps: ModuleDeps = defaultDeps,
-): Promise<void> {
+export async function prepareModules({
+  embedded,
+  deps = defaultDeps,
+}: {
+  embedded: EmbeddedModules;
+  deps?: ModuleDeps;
+}): Promise<void> {
   for (const name of PART_NAMES) {
     const module = embedded.parts[name];
-    setPartModuleLoader(name, () =>
-      module === undefined
-        ? Promise.reject(new Error(`埋めていない部品: ${name}`))
-        : Promise.resolve(module),
-    );
+    setPartModuleLoader({
+      name,
+      loader: () =>
+        module === undefined
+          ? Promise.reject(new Error(`埋めていない部品: ${name}`))
+          : Promise.resolve(module),
+    });
   }
   // 色分けを埋めていないときは本体を持たない値を入れ、jsDelivr へ要求しない（色分けせずに描く）
   setEmbeddedSyntax(embedded.syntax ?? { languages: {} });

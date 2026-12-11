@@ -233,11 +233,14 @@ export function attachZoom(options: {
       ? 1
       : Math.max(
           minFit(),
-          fitScale(size, {
-            width: viewport.clientWidth,
-            height: useHeight()
-              ? viewport.clientHeight
-              : Number.POSITIVE_INFINITY,
+          fitScale({
+            content: size,
+            box: {
+              width: viewport.clientWidth,
+              height: useHeight()
+                ? viewport.clientHeight
+                : Number.POSITIVE_INFINITY,
+            },
           }),
         );
 
@@ -329,7 +332,15 @@ export function attachZoom(options: {
   };
 
   /** 表示する枠の中の点（`clientX`・`clientY`）の下の中身の点を保ったまま倍率を変える */
-  const zoomAt = (scale: number, clientX: number, clientY: number): void => {
+  const zoomAt = ({
+    scale,
+    clientX,
+    clientY,
+  }: {
+    scale: number;
+    clientX: number;
+    clientY: number;
+  }): void => {
     const next = clamp(scale);
     const rect = viewport.getBoundingClientRect();
     const offsetX = clientX - rect.left;
@@ -343,7 +354,7 @@ export function attachZoom(options: {
   };
 
   /** 中身を動かす（右・下が正） */
-  const pan = (dx: number, dy: number): void => {
+  const pan = ({ dx, dy }: { dx: number; dy: number }): void => {
     viewport.scrollLeft += dx;
     viewport.scrollTop += dy;
     state.atFit = false;
@@ -353,10 +364,10 @@ export function attachZoom(options: {
     in: () => zoomTo(state.scale * ZOOM.step),
     out: () => zoomTo(state.scale / ZOOM.step),
     fit: reset,
-    left: () => pan(-ZOOM.pan, 0),
-    right: () => pan(ZOOM.pan, 0),
-    up: () => pan(0, -ZOOM.pan),
-    down: () => pan(0, ZOOM.pan),
+    left: () => pan({ dx: -ZOOM.pan, dy: 0 }),
+    right: () => pan({ dx: ZOOM.pan, dy: 0 }),
+    up: () => pan({ dx: 0, dy: -ZOOM.pan }),
+    down: () => pan({ dx: 0, dy: ZOOM.pan }),
   };
   for (const name of Object.keys(actions) as ZoomAction[]) {
     button(name)?.addEventListener("click", actions[name], { signal });
@@ -528,7 +539,11 @@ export function attachZoom(options: {
         return;
       }
       event.preventDefault();
-      zoomAt((pinch.scale * pair.distance) / pinch.distance, pair.x, pair.y);
+      zoomAt({
+        scale: (pinch.scale * pair.distance) / pinch.distance,
+        clientX: pair.x,
+        clientY: pair.y,
+      });
     },
     { passive: false, signal },
   );
@@ -601,7 +616,15 @@ export function attachZoom(options: {
   listenStops({ viewport, tools, stop: stopMoving, signal });
 
   /** 倍率と、表示する枠の中央に来る中身の座標を当てる */
-  const place = (scale: number, cx: number, cy: number): void => {
+  const place = ({
+    scale,
+    cx,
+    cy,
+  }: {
+    scale: number;
+    cx: number;
+    cy: number;
+  }): void => {
     state.atFit = Math.abs(scale - state.fit) < ZOOM_EPSILON;
     apply(scale);
     viewport.scrollLeft = cx * scale - viewport.clientWidth / 2;
@@ -618,7 +641,7 @@ export function attachZoom(options: {
       (viewport.clientHeight - margin * 2) / Math.max(rect.height, 1),
     );
     const target = Math.min(ceil(), Math.max(state.fit, fit));
-    moveTo(target, centerOf(rect), duration);
+    moveTo({ target, to: centerOf(rect), duration });
   };
 
   /** 中身の座標の矩形の中心 */
@@ -628,13 +651,17 @@ export function attachZoom(options: {
   });
 
   /** 倍率 `target` と、表示する枠の中央に来る中身の座標 `to` へ、`duration` ミリ秒かけて移す */
-  const moveTo = (
-    target: number,
-    to: { x: number; y: number },
-    duration: number,
-  ): void => {
+  const moveTo = ({
+    target,
+    to,
+    duration,
+  }: {
+    target: number;
+    to: { x: number; y: number };
+    duration: number;
+  }): void => {
     if (duration <= 0) {
-      place(target, to.x, to.y);
+      place({ scale: target, cx: to.x, cy: to.y });
       return;
     }
     const from = {
@@ -648,11 +675,11 @@ export function attachZoom(options: {
       // 始めと終わりをゆるやかにする
       const eased =
         progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
-      place(
-        from.scale + (target - from.scale) * eased,
-        from.x + (to.x - from.x) * eased,
-        from.y + (to.y - from.y) * eased,
-      );
+      place({
+        scale: from.scale + (target - from.scale) * eased,
+        cx: from.x + (to.x - from.x) * eased,
+        cy: from.y + (to.y - from.y) * eased,
+      });
       moving = progress < 1 ? requestAnimationFrame(step) : undefined;
     };
     moving = requestAnimationFrame(step);
@@ -680,7 +707,7 @@ export function attachZoom(options: {
     if (state.atFit && isVisible(rect)) {
       return;
     }
-    moveTo(state.scale, centerOf(rect), duration);
+    moveTo({ target: state.scale, to: centerOf(rect), duration });
   };
 
   const resize = (next: { width: number; height: number }): void => {
@@ -697,7 +724,7 @@ export function attachZoom(options: {
       return;
     }
     state.fit = computeFit();
-    place(clamp(ratio * state.fit), center.x, center.y);
+    place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
   };
 
   const setRatio = (ratio: number): void => {
@@ -706,7 +733,7 @@ export function attachZoom(options: {
       x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
       y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
     };
-    place(clamp(ratio * state.fit), center.x, center.y);
+    place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
   };
 
   const control: ZoomControl = {

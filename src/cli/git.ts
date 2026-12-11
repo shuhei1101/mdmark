@@ -7,7 +7,13 @@ import { CliError } from "./errors.ts";
 const execFileAsync = promisify(execFile);
 
 /** 比べる基準を参照できないときの文。ref を修正するか、履歴を取得する修正方法を添える */
-function unresolvableBase(base: string, reason: string): CliError {
+function unresolvableBase({
+  base,
+  reason,
+}: {
+  base: string;
+  reason: string;
+}): CliError {
   return new CliError(
     `比べる基準 ${base} を参照できません（${reason}）。ref を修正するか、履歴を取得してください（CI の checkout は fetch-depth: 0）。`,
   );
@@ -29,10 +35,10 @@ async function runGit(options: {
   } catch (error) {
     const failure = error as NodeJS.ErrnoException & { stderr?: string };
     if (failure.code === "ENOENT") {
-      throw unresolvableBase(base, "git が見つかりません");
+      throw unresolvableBase({ base, reason: "git が見つかりません" });
     }
     const reason = (failure.stderr ?? failure.message).trim().split("\n")[0];
-    throw unresolvableBase(base, reason || "git が失敗しました");
+    throw unresolvableBase({ base, reason: reason || "git が失敗しました" });
   }
 }
 
@@ -53,7 +59,7 @@ export async function changedPathsSince(options: {
   const { cwd, base, indexDir } = options;
   // `-` で始まる ref は git のオプションと読み込まれるため、参照できないものとして扱う
   if (base.startsWith("-")) {
-    throw unresolvableBase(base, "ref が - で始まっています");
+    throw unresolvableBase({ base, reason: "ref が - で始まっています" });
   }
   const top = (
     await runGit({ cwd, base, args: ["rev-parse", "--show-toplevel"] })

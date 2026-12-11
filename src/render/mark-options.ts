@@ -52,9 +52,9 @@ const jsonErrorIndex = (text: string): number => {
     skip();
     const char = text[index];
     if (char === "{") {
-      container("}", true);
+      container({ close: "}", keyed: true });
     } else if (char === "[") {
-      container("]", false);
+      container({ close: "]", keyed: false });
     } else if (char === '"') {
       string();
     } else if (char === "t") {
@@ -67,7 +67,13 @@ const jsonErrorIndex = (text: string): number => {
       number();
     }
   };
-  const container = (close: string, keyed: boolean): void => {
+  const container = ({
+    close,
+    keyed,
+  }: {
+    close: string;
+    keyed: boolean;
+  }): void => {
     index++;
     skip();
     if (text[index] === close) {
@@ -110,7 +116,13 @@ const jsonErrorIndex = (text: string): number => {
 };
 
 /** 位置の文字が、引用符で囲んでいない値の文字か（`:` の後ろで `"`・数字・`{`・`[`・`t`・`f`・`n`・`-` 以外） */
-const isUnquotedValue = (text: string, position: number): boolean => {
+const isUnquotedValue = ({
+  text,
+  position,
+}: {
+  text: string;
+  position: number;
+}): boolean => {
   const before = text.slice(0, position).trimEnd();
   const char = text[position] ?? "";
   return (
@@ -149,7 +161,7 @@ export const jsonErrorMessage = (options: {
   }
   const char = text[position] ?? "";
   const where = `${position + 1} 文字目の \`${char}\``;
-  if (isUnquotedValue(text, position)) {
+  if (isUnquotedValue({ text, position })) {
     return `の引数を JSON として読めません（${where} で、値の文字を \`"\` で囲んでいません）。値の文字は \`"\` で囲んでください。既定の設定で描いています。`;
   }
   if (char === "}" || char === "]") {

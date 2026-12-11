@@ -27,7 +27,11 @@ test("test_closed", async () => {
       .locator("summary")
       .evaluate((element) => getComputedStyle(element).color),
   ).resolves.toBe(
-    await resolveColorIn(page, ".mdmark", "var(--mdmark-color-muted)"),
+    await resolveColorIn({
+      page,
+      selector: ".mdmark",
+      expression: "var(--mdmark-color-muted)",
+    }),
   );
   await expect(details.locator("h1, h2, h3, h4, h5, h6").count()).resolves.toBe(
     0,

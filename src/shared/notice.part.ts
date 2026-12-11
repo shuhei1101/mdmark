@@ -40,10 +40,13 @@ const isMessageSource = (source: string): source is keyof typeof DIFF_NOTICES =>
   Object.hasOwn(DIFF_NOTICES, source);
 
 /** 指定の誤りの通知ブロックのタイトル: 表のカスタム要素は表、ほかの部品のカスタム要素は図かどうかで分ける */
-const dataNoticeTitle = (
-  source: "table-data" | "data",
-  figure: boolean,
-): string => {
+const dataNoticeTitle = ({
+  source,
+  figure,
+}: {
+  source: "table-data" | "data";
+  figure: boolean;
+}): string => {
   if (source === "table-data") {
     return NOTICE_TITLES.table;
   }
@@ -76,7 +79,7 @@ export function renderNotice(options: {
     return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${NOTICE_TITLES.selectionActions}</strong><p><code>${escapeHtml(name)}</code> の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。</p></div>`;
   }
   if (source === "table-data" || source === "data") {
-    const title = dataNoticeTitle(source, figure);
+    const title = dataNoticeTitle({ source, figure });
     return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${title}</strong><p><code>${escapeHtml(name)}</code>${escapeHtml(options.reason ?? "")}</p></div>`;
   }
   if (isMessageSource(source)) {

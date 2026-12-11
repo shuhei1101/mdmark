@@ -7,8 +7,7 @@ import { distUrl } from "../preview/html.ts";
 
 /** 配布物の公開関数 `renderForMount`（インターフェース定義『書き出す文書を描く』） */
 export type RenderForMount = (
-  markdown: string,
-  opts?: Record<string, unknown>,
+  options: { markdown: string } & Record<string, unknown>,
 ) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }>;
 
 /** 配布物の描く処理を読み込んだ結果 */

@@ -22,7 +22,7 @@ export function measureIndents(texts: string[]): Array<number | undefined> {
 export function foldLinesOf(
   indents: Array<number | undefined>,
 ): Array<number | undefined> {
-  return indents.map((indent, index) => {
+  return indents.map((...[indent, index]) => {
     if (indent === undefined) {
       return undefined;
     }
@@ -49,7 +49,7 @@ export function hiddenLinesOf(options: {
 }): Set<number> {
   const { foldLines, folded } = options;
   const hidden = new Set<number>();
-  foldLines.forEach((count, index) => {
+  foldLines.forEach((...[count, index]) => {
     if (count === undefined || !folded[index]) {
       return;
     }
@@ -68,7 +68,7 @@ export function guideRangeOf(options: {
 }): { from: number; to: number; depth: number } | undefined {
   const { indents, foldLines, index } = options;
   let found: { from: number; to: number; depth: number } | undefined;
-  foldLines.forEach((count, start) => {
+  foldLines.forEach((...[count, start]) => {
     if (count === undefined) {
       return;
     }

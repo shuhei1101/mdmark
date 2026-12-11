@@ -13,7 +13,10 @@ export type MdmarkMarkArgs = {
 /** `load` が返却するモジュールの構造 */
 export type MdmarkExtensionModule = {
   /** マーカーの場所の要素に描く */
-  draw: (slot: HTMLElement, value: MdmarkMarkArgs) => void | Promise<void>;
+  draw: (args: {
+    slot: HTMLElement;
+    value: MdmarkMarkArgs;
+  }) => void | Promise<void>;
 };
 
 /** `registerExtension` に指定する拡張 */
@@ -113,7 +116,7 @@ function keyOf(segment: PropertyKey | StandardSchemaV1.PathSegment): unknown {
 /** キーの並びを `.`（数の要素は `[位置]`）でつないだパスにする */
 function pathOf(keys: unknown[]): string {
   return keys
-    .map((key, index) =>
+    .map((...[key, index]) =>
       typeof key === "number" || /^\d+$/.test(String(key))
         ? `[${String(key)}]`
         : `${index === 0 ? "" : "."}${String(key)}`,
@@ -122,10 +125,12 @@ function pathOf(keys: unknown[]): string {
 }
 
 /** issue の `path` が `options` の中のキーに届けば `options` の後ろのキーのパス、`definition` の中に届けば `definition.{パス}` をラベルにし、`message` を本文にする */
-export function formatIssue(
-  issue: StandardSchemaV1.Issue,
-  _value: MdmarkMarkArgs,
-): WarningItem {
+export function formatIssue({
+  issue,
+}: {
+  issue: StandardSchemaV1.Issue;
+  value: MdmarkMarkArgs;
+}): WarningItem {
   const [group, ...keys] = (issue.path ?? []).map(keyOf);
   let label = "";
   if (group === "options" && keys.length > 0) {
@@ -137,13 +142,16 @@ export function formatIssue(
 }
 
 /** `schema` で引数を検査し、合えば空、合わなければ issue ごとの項目を返却する。`validate` の例外・拒否はそのまま投げる */
-export async function validateMarkArgs(
-  schema: StandardSchemaV1<MdmarkMarkArgs>,
-  value: MdmarkMarkArgs,
-): Promise<WarningItem[]> {
+export async function validateMarkArgs({
+  schema,
+  value,
+}: {
+  schema: StandardSchemaV1<MdmarkMarkArgs>;
+  value: MdmarkMarkArgs;
+}): Promise<WarningItem[]> {
   const result = await schema["~standard"].validate(value);
   if (!result.issues) {
     return [];
   }
-  return result.issues.map((issue) => formatIssue(issue, value));
+  return result.issues.map((issue) => formatIssue({ issue, value }));
 }

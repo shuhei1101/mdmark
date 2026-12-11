@@ -61,7 +61,13 @@ const isNameValue = (name: string): boolean =>
   ID_REFERENCE_ATTRIBUTES.has(name);
 
 /** 属性の値の `mdmark` を、属性の種類に合わせて置き換える */
-const hideAttributeValue = (name: string, value: string): string => {
+const hideAttributeValue = ({
+  name,
+  value,
+}: {
+  name: string;
+  value: string;
+}): string => {
   if (isNameValue(name)) {
     return hideNames(value);
   }
@@ -105,7 +111,9 @@ export const hideRenderedHtml = (html: string): string =>
       const attributes = rest.replace(ATTRIBUTE_PATTERN, (...attribute) => {
         const [, attr = "", equals = "", value = ""] = attribute as string[];
         const hidden =
-          value === "" ? "" : hideAttributeValue(attr.toLowerCase(), value);
+          value === ""
+            ? ""
+            : hideAttributeValue({ name: attr.toLowerCase(), value });
         return `${hideNames(attr)}${equals ?? ""}${hidden}`;
       });
       return `<${slash}${hideNames(name)}${attributes}>`;

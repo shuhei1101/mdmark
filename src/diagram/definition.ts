@@ -274,13 +274,19 @@ function missingSymbols(text: string): string {
       continue;
     }
     inString = char === '"';
-    trackBracket(stack, char);
+    trackBracket({ stack, char });
   }
   return `${inString ? '"' : ""}${stack.reverse().join("")}`;
 }
 
 /** 開き括弧なら閉じる記号を積み、閉じ括弧なら 1 つ下ろす */
-function trackBracket(stack: string[], char: string | undefined): void {
+function trackBracket({
+  stack,
+  char,
+}: {
+  stack: string[];
+  char: string | undefined;
+}): void {
   if (char === "{") {
     stack.push("}");
   } else if (char === "[") {
@@ -291,7 +297,13 @@ function trackBracket(stack: string[], char: string | undefined): void {
 }
 
 /** `JSON.parse` の例外の文から、読み込めなかった位置を取り出す。位置が無ければ終わりを返却する */
-function errorPosition(error: unknown, length: number): number {
+function errorPosition({
+  error,
+  length,
+}: {
+  error: unknown;
+  length: number;
+}): number {
   const message = error instanceof Error ? error.message : "";
   const position = /position (\d+)/.exec(message)?.[1];
   return position === undefined ? length : Math.min(Number(position), length);
@@ -306,7 +318,7 @@ export function parseDefinitionJson(
   try {
     return { ok: true, value: JSON.parse(text) as unknown };
   } catch (error) {
-    const position = errorPosition(error, text.length);
+    const position = errorPosition({ error, length: text.length });
     // 読み込めた部分は、読み込めなかった位置の手前の空白を除いた終わりまで
     const readable = text.slice(0, position).trimEnd();
     const lines = readable.split("\n");
@@ -324,7 +336,7 @@ export function parseDefinitionJson(
 type ValueType = "文字" | "数" | "真偽値" | "配列" | "オブジェクト";
 
 /** 値が型の名前に合うか */
-function isType(value: unknown, type: ValueType): boolean {
+function isType({ value, type }: { value: unknown; type: ValueType }): boolean {
   switch (type) {
     case "文字":
       return typeof value === "string";
@@ -351,8 +363,16 @@ class Problems {
   }
 
   /** `value` が型に合うかを確認し、合わなければ読み込めない箇所を追加する。合うときだけ `true` */
-  expect(value: unknown, type: ValueType, path: string): boolean {
-    if (isType(value, type)) {
+  expect({
+    value,
+    type,
+    path,
+  }: {
+    value: unknown;
+    type: ValueType;
+    path: string;
+  }): boolean {
+    if (isType({ value, type })) {
       return true;
     }
     this.add(
@@ -365,66 +385,90 @@ class Problems {
 }
 
 /** 値をオブジェクトとして取り出す。オブジェクトでなければ読み込めない箇所を追加して `undefined` を返却する */
-function asObject(
-  value: unknown,
-  path: string,
-  problems: Problems,
-): Record<string, unknown> | undefined {
-  return problems.expect(value, "オブジェクト", path)
+function asObject({
+  value,
+  path,
+  problems,
+}: {
+  value: unknown;
+  path: string;
+  problems: Problems;
+}): Record<string, unknown> | undefined {
+  return problems.expect({ value, type: "オブジェクト", path })
     ? (value as Record<string, unknown>)
     : undefined;
 }
 
 /** 値を配列として取り出す。配列でなければ読み込めない箇所を追加して `undefined` を返却する */
-function asArray(
-  value: unknown,
-  path: string,
-  problems: Problems,
-): unknown[] | undefined {
-  return problems.expect(value, "配列", path)
+function asArray({
+  value,
+  path,
+  problems,
+}: {
+  value: unknown;
+  path: string;
+  problems: Problems;
+}): unknown[] | undefined {
+  return problems.expect({ value, type: "配列", path })
     ? (value as unknown[])
     : undefined;
 }
 
 /** 題名・範囲・更新日を確認する */
-function checkHead(source: Record<string, unknown>, problems: Problems): void {
+function checkHead({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): void {
   for (const key of ["title", "scope", "updated"]) {
-    problems.expect(source[key], "文字", key);
+    problems.expect({ value: source[key], type: "文字", path: key });
   }
 }
 
 /** 文字の項目を確認する（省けるものは、あるときだけ） */
-function checkOptionalText(
-  value: unknown,
-  path: string,
-  problems: Problems,
-): void {
+function checkOptionalText({
+  value,
+  path,
+  problems,
+}: {
+  value: unknown;
+  path: string;
+  problems: Problems;
+}): void {
   if (value !== undefined) {
-    problems.expect(value, "文字", path);
+    problems.expect({ value, type: "文字", path });
   }
 }
 
 /** グラフの軸を確認する。目盛りの数を返却する */
-function checkAxes(
-  source: Record<string, unknown>,
-  problems: Problems,
-): number | undefined {
-  const x = asObject(source.x, "x", problems);
-  const y = asObject(source.y, "y", problems);
-  const tickCount = x ? checkTicksAxis(x, problems) : undefined;
+function checkAxes({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): number | undefined {
+  const x = asObject({ value: source.x, path: "x", problems });
+  const y = asObject({ value: source.y, path: "y", problems });
+  const tickCount = x ? checkTicksAxis({ x, problems }) : undefined;
   if (y) {
-    checkRangeAxis(y, problems);
+    checkRangeAxis({ y, problems });
   }
   return tickCount;
 }
 
 /** 操作できる部品のグラフの横の軸（目盛りは 2 つ以上の文字）を確認する。目盛りの数を返却する */
-function checkTicksAxis(
-  x: Record<string, unknown>,
-  problems: Problems,
-): number | undefined {
-  problems.expect(x.label, "文字", "x.label");
-  const ticks = asArray(x.ticks, "x.ticks", problems);
+function checkTicksAxis({
+  x,
+  problems,
+}: {
+  x: Record<string, unknown>;
+  problems: Problems;
+}): number | undefined {
+  problems.expect({ value: x.label, type: "文字", path: "x.label" });
+  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
   if (!ticks) {
     return undefined;
   }
@@ -443,10 +487,16 @@ function checkTicksAxis(
 }
 
 /** 操作できる部品のグラフの縦の軸（`min`・`max`・`step` は必須）を確認する */
-function checkRangeAxis(y: Record<string, unknown>, problems: Problems): void {
-  problems.expect(y.label, "文字", "y.label");
+function checkRangeAxis({
+  y,
+  problems,
+}: {
+  y: Record<string, unknown>;
+  problems: Problems;
+}): void {
+  problems.expect({ value: y.label, type: "文字", path: "y.label" });
   const numbers = ["min", "max", "step"].map((key) =>
-    problems.expect(y[key], "数", `y.${key}`),
+    problems.expect({ value: y[key], type: "数", path: `y.${key}` }),
   );
   if (!numbers.every(Boolean)) {
     return;
@@ -463,17 +513,21 @@ function checkRangeAxis(y: Record<string, unknown>, problems: Problems): void {
 type CheckAt = { label: string; problems: Problems };
 
 /** 点の並びが数だけで、数が目盛りと合うかを確認する */
-function checkPointList(
-  points: unknown,
-  tickCount: number | undefined,
-  at: CheckAt,
-): void {
+function checkPointList({
+  points,
+  tickCount,
+  at,
+}: {
+  points: unknown;
+  tickCount: number | undefined;
+  at: CheckAt;
+}): void {
   const { label, problems } = at;
-  const list = asArray(points, `${label}の points`, problems);
+  const list = asArray({ value: points, path: `${label}の points`, problems });
   if (!list) {
     return;
   }
-  if (!list.every((point) => isType(point, "数"))) {
+  if (!list.every((point) => isType({ value: point, type: "数" }))) {
     problems.add(
       `${label}の points に数でない点があります。点は数で記載してください`,
     );
@@ -485,17 +539,21 @@ function checkPointList(
 }
 
 /** 横の軸の名前と目盛り（折れ線・棒）を確認する。目盛りの数を返却する */
-function checkTickAxis(
-  source: Record<string, unknown>,
-  minTicks: number,
-  problems: Problems,
-): number | undefined {
-  const x = asObject(source.x, "x", problems);
+function checkTickAxis({
+  source,
+  minTicks,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  minTicks: number;
+  problems: Problems;
+}): number | undefined {
+  const x = asObject({ value: source.x, path: "x", problems });
   if (!x) {
     return undefined;
   }
-  problems.expect(x.label, "文字", "x.label");
-  const ticks = asArray(x.ticks, "x.ticks", problems);
+  problems.expect({ value: x.label, type: "文字", path: "x.label" });
+  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
   if (!ticks) {
     return undefined;
   }
@@ -514,15 +572,18 @@ function checkTickAxis(
 }
 
 /** 散布図の横の軸（数値の軸で、目盛りを持たない）を確認する */
-function checkNumericXAxis(
-  source: Record<string, unknown>,
-  problems: Problems,
-): void {
-  const x = asObject(source.x, "x", problems);
+function checkNumericXAxis({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): void {
+  const x = asObject({ value: source.x, path: "x", problems });
   if (!x) {
     return;
   }
-  problems.expect(x.label, "文字", "x.label");
+  problems.expect({ value: x.label, type: "文字", path: "x.label" });
   if (x.ticks !== undefined) {
     problems.add(
       "散布図の x は数値の軸なので、ticks は記載できません。ticks を削除してください",
@@ -531,16 +592,20 @@ function checkNumericXAxis(
 }
 
 /** 縦の軸（`y`・`y2`）を確認する。`min`・`max`・`step` は 3 つとも記載するか 3 つとも省く */
-function checkYAxis(
-  source: Record<string, unknown>,
-  problems: Problems,
-  key: "y" | "y2" = "y",
-): void {
-  const y = asObject(source[key], key, problems);
+function checkYAxis({
+  source,
+  problems,
+  key = "y",
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+  key?: "y" | "y2";
+}): void {
+  const y = asObject({ value: source[key], path: key, problems });
   if (!y) {
     return;
   }
-  problems.expect(y.label, "文字", `${key}.label`);
+  problems.expect({ value: y.label, type: "文字", path: `${key}.label` });
   const given = ["min", "max", "step"].filter((name) => y[name] !== undefined);
   if (given.length === 0) {
     return;
@@ -552,7 +617,7 @@ function checkYAxis(
     return;
   }
   const numbers = ["min", "max", "step"].map((name) =>
-    problems.expect(y[name], "数", `${key}.${name}`),
+    problems.expect({ value: y[name], type: "数", path: `${key}.${name}` }),
   );
   if (numbers.every(Boolean)) {
     if ((y.min as number) >= (y.max as number)) {
@@ -567,9 +632,17 @@ function checkYAxis(
 }
 
 /** 散布図の点が `[x, y]`、バブルの点が `[x, y, size]` の数の組だけかを確認する */
-function checkTupleList(points: unknown, bubble: boolean, at: CheckAt): void {
+function checkTupleList({
+  points,
+  bubble,
+  at,
+}: {
+  points: unknown;
+  bubble: boolean;
+  at: CheckAt;
+}): void {
   const { label, problems } = at;
-  const list = asArray(points, `${label}の points`, problems);
+  const list = asArray({ value: points, path: `${label}の points`, problems });
   const shape = bubble ? "[x, y, size]" : "[x, y]";
   if (
     list &&
@@ -577,7 +650,7 @@ function checkTupleList(points: unknown, bubble: boolean, at: CheckAt): void {
       (point) =>
         Array.isArray(point) &&
         point.length === (bubble ? 3 : 2) &&
-        point.every((value) => isType(value, "数")),
+        point.every((value) => isType({ value, type: "数" })),
     )
   ) {
     problems.add(
@@ -587,11 +660,15 @@ function checkTupleList(points: unknown, bubble: boolean, at: CheckAt): void {
 }
 
 /** 組み合わせのグラフの系列の `as`・`axis` を確認する */
-function checkComboSeries(
-  entry: Record<string, unknown>,
-  hasY2: boolean,
-  at: CheckAt,
-): void {
+function checkComboSeries({
+  entry,
+  hasY2,
+  at,
+}: {
+  entry: Record<string, unknown>;
+  hasY2: boolean;
+  at: CheckAt;
+}): void {
   const { label, problems } = at;
   if (entry.as !== undefined && entry.as !== "line" && entry.as !== "bar") {
     problems.add(
@@ -610,12 +687,15 @@ function checkComboSeries(
 }
 
 /** 円の項目を確認する */
-function checkPieItems(
-  source: Record<string, unknown>,
-  problems: Problems,
-): void {
-  checkOptionalText(source.unit, "unit", problems);
-  const items = asArray(source.items, "items", problems);
+function checkPieItems({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): void {
+  checkOptionalText({ value: source.unit, path: "unit", problems });
+  const items = asArray({ value: source.items, path: "items", problems });
   if (!items) {
     return;
   }
@@ -624,16 +704,24 @@ function checkPieItems(
       `項目が ${items.length} つです。項目は ${SERIES_RANGE.min}〜${SERIES_RANGE.max} つで記載してください`,
     );
   }
-  items.forEach((value, index) => {
-    const item = asObject(value, `items[${index}]`, problems);
+  items.forEach((...[value, index]) => {
+    const item = asObject({ value, path: `items[${index}]`, problems });
     if (!item) {
       return;
     }
     const name =
       typeof item.name === "string" ? item.name : `${index + 1} つ目`;
-    problems.expect(item.name, "文字", `items[${index}].name`);
+    problems.expect({
+      value: item.name,
+      type: "文字",
+      path: `items[${index}].name`,
+    });
     if (
-      problems.expect(item.value, "数", `項目「${name}」の value`) &&
+      problems.expect({
+        value: item.value,
+        type: "数",
+        path: `項目「${name}」の value`,
+      }) &&
       (item.value as number) <= 0
     ) {
       problems.add(
@@ -644,8 +732,10 @@ function checkPieItems(
 }
 
 /** グラフの定義を確認する */
-function checkChart(source: Record<string, unknown>, problems: Problems): void {
-  checkHead(source, problems);
+function checkChart(
+  ...[source, problems]: [source: Record<string, unknown>, problems: Problems]
+): void {
+  checkHead({ source, problems });
   const type = source.type ?? "line";
   if (
     typeof type !== "string" ||
@@ -657,11 +747,11 @@ function checkChart(source: Record<string, unknown>, problems: Problems): void {
     return;
   }
   if (ITEM_CHART_TYPES.includes(type)) {
-    checkPieItems(source, problems);
+    checkPieItems({ source, problems });
     return;
   }
-  const tickCount = checkChartAxes(source, type, problems);
-  const series = asArray(source.series, "series", problems);
+  const tickCount = checkChartAxes({ source, type, problems });
+  const series = asArray({ value: source.series, path: "series", problems });
   if (!series) {
     return;
   }
@@ -670,67 +760,87 @@ function checkChart(source: Record<string, unknown>, problems: Problems): void {
       `系列が ${series.length} つです。系列は ${SERIES_RANGE.min}〜${SERIES_RANGE.max} つで記載してください`,
     );
   }
-  series.forEach((value, index) => {
-    const entry = asObject(value, `series[${index}]`, problems);
+  series.forEach((...[value, index]) => {
+    const entry = asObject({ value, path: `series[${index}]`, problems });
     if (entry) {
-      checkChartSeries(entry, index, {
-        type,
-        tickCount,
-        hasY2: source.y2 !== undefined,
-        problems,
+      checkChartSeries({
+        entry,
+        index,
+        chart: {
+          type,
+          tickCount,
+          hasY2: source.y2 !== undefined,
+          problems,
+        },
       });
     }
   });
 }
 
 /** 軸を持つグラフの横・縦の軸と、バブルの大きさを確認する。横の目盛りの数を返却する */
-function checkChartAxes(
-  source: Record<string, unknown>,
-  type: string,
-  problems: Problems,
-): number | undefined {
+function checkChartAxes({
+  source,
+  type,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  type: string;
+  problems: Problems;
+}): number | undefined {
   let tickCount: number | undefined;
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
-    checkNumericXAxis(source, problems);
+    checkNumericXAxis({ source, problems });
   } else {
-    tickCount = checkTickAxis(source, MIN_TICKS[type] ?? 1, problems);
+    tickCount = checkTickAxis({
+      source,
+      minTicks: MIN_TICKS[type] ?? 1,
+      problems,
+    });
   }
-  checkYAxis(source, problems);
+  checkYAxis({ source, problems });
   if (type === "combo" && source.y2 !== undefined) {
-    checkYAxis(source, problems, "y2");
+    checkYAxis({ source, problems, key: "y2" });
   }
   if (type === "bubble") {
-    const size = asObject(source.size, "size", problems);
+    const size = asObject({ value: source.size, path: "size", problems });
     if (size) {
-      problems.expect(size.label, "文字", "size.label");
+      problems.expect({ value: size.label, type: "文字", path: "size.label" });
     }
   }
   return tickCount;
 }
 
 /** 軸を持つグラフの系列 1 つの名前・点・組み合わせの指定を確認する */
-function checkChartSeries(
-  entry: Record<string, unknown>,
-  index: number,
+function checkChartSeries({
+  entry,
+  index,
+  chart,
+}: {
+  entry: Record<string, unknown>;
+  index: number;
   chart: {
     type: string;
     tickCount: number | undefined;
     hasY2: boolean;
     problems: Problems;
-  },
-): void {
+  };
+}): void {
   const { type, tickCount, hasY2, problems } = chart;
   const name =
     typeof entry.name === "string" ? entry.name : `${index + 1} つ目`;
-  problems.expect(entry.name, "文字", `series[${index}].name`);
+  problems.expect({
+    value: entry.name,
+    type: "文字",
+    path: `series[${index}].name`,
+  });
   const at = { label: `系列「${name}」`, problems };
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
-    checkTupleList(entry.points, type === "bubble", at);
+    checkTupleList({ points: entry.points, bubble: type === "bubble", at });
   } else {
-    checkPointList(entry.points, tickCount, at);
+    checkPointList({ points: entry.points, tickCount, at });
   }
   if (type === "combo") {
-    checkComboSeries(entry, hasY2, at);
+    checkComboSeries({ entry, hasY2, at });
   }
 }
 
@@ -749,14 +859,17 @@ function knobValues(knob: {
 }
 
 /** スライダーの指定を確認する。値の並びを作れる指定なら `min`・`max`・`step`・`value` を返却する */
-function checkKnob(
-  knob: Record<string, unknown>,
-  problems: Problems,
-): { min: number; max: number; step: number; value: number } | undefined {
-  problems.expect(knob.key, "文字", "knob.key");
-  problems.expect(knob.label, "文字", "knob.label");
+function checkKnob({
+  knob,
+  problems,
+}: {
+  knob: Record<string, unknown>;
+  problems: Problems;
+}): { min: number; max: number; step: number; value: number } | undefined {
+  problems.expect({ value: knob.key, type: "文字", path: "knob.key" });
+  problems.expect({ value: knob.label, type: "文字", path: "knob.label" });
   const numbers = ["min", "max", "step", "value"].map((key) =>
-    problems.expect(knob[key], "数", `knob.${key}`),
+    problems.expect({ value: knob[key], type: "数", path: `knob.${key}` }),
   );
   if (!numbers.every(Boolean)) {
     return undefined;
@@ -781,11 +894,15 @@ function checkKnob(
 }
 
 /** スライダーの全ての値の点が表にあり、既定の値が値の並びに該当するかを確認する */
-function checkKnobValues(
-  knob: { min: number; max: number; step: number; value: number },
-  table: Record<string, unknown>,
-  problems: Problems,
-): void {
+function checkKnobValues({
+  knob,
+  table,
+  problems,
+}: {
+  knob: { min: number; max: number; step: number; value: number };
+  table: Record<string, unknown>;
+  problems: Problems;
+}): void {
   const values = knobValues(knob);
   for (const value of values) {
     if (!Object.hasOwn(table, String(value))) {
@@ -802,25 +919,33 @@ function checkKnobValues(
 }
 
 /** 操作できる部品の定義を確認する */
-function checkParam(source: Record<string, unknown>, problems: Problems): void {
-  problems.expect(source.title, "文字", "title");
-  const knobSource = asObject(source.knob, "knob", problems);
-  const knob = knobSource ? checkKnob(knobSource, problems) : undefined;
-  const chart = asObject(source.chart, "chart", problems);
+function checkParam(
+  ...[source, problems]: [source: Record<string, unknown>, problems: Problems]
+): void {
+  problems.expect({ value: source.title, type: "文字", path: "title" });
+  const knobSource = asObject({ value: source.knob, path: "knob", problems });
+  const knob = knobSource
+    ? checkKnob({ knob: knobSource, problems })
+    : undefined;
+  const chart = asObject({ value: source.chart, path: "chart", problems });
   let tickCount: number | undefined;
   if (chart) {
-    checkHead(chart, problems);
-    tickCount = checkAxes(chart, problems);
+    checkHead({ source: chart, problems });
+    tickCount = checkAxes({ source: chart, problems });
   }
-  const table = asObject(source.table, "table", problems);
+  const table = asObject({ value: source.table, path: "table", problems });
   if (!table) {
     return;
   }
   for (const [key, points] of Object.entries(table)) {
-    checkPointList(points, tickCount, { label: `table の ${key}`, problems });
+    checkPointList({
+      points,
+      tickCount,
+      at: { label: `table の ${key}`, problems },
+    });
   }
   if (knob) {
-    checkKnobValues(knob, table, problems);
+    checkKnobValues({ knob, table, problems });
   }
 }
 
@@ -834,10 +959,13 @@ const CHECKERS: Record<
 };
 
 /** マーカーの範囲の `json` のコードブロックを読み込み、種類ごとの構造を確認する。読み込めない箇所は記載の警告の文にして返却する */
-export function readDefinition(
-  directive: DiagramDirective,
-  blocks: string[],
-): DefinitionResult {
+export function readDefinition({
+  directive,
+  blocks,
+}: {
+  directive: DiagramDirective;
+  blocks: string[];
+}): DefinitionResult {
   const [block] = blocks;
   if (blocks.length !== 1 || block === undefined) {
     return {
@@ -861,7 +989,7 @@ export function readDefinition(
     };
   }
   const problems = new Problems();
-  const source = asObject(parsed.value, "定義", problems);
+  const source = asObject({ value: parsed.value, path: "定義", problems });
   if (source) {
     CHECKERS[directive](source, problems);
   }
@@ -876,10 +1004,13 @@ export function readDefinition(
 }
 
 /** 読み込めない定義の記載の警告の本文と項目。読み込めない箇所が 2 つ以上あるときは、1 つ目を本文に記載し、残りを項目に並べる */
-export function definitionWarning(
-  directive: DiagramDirective,
-  problems: string[],
-): { message: string; items: Array<{ label: string; message: string }> } {
+export function definitionWarning({
+  directive,
+  problems,
+}: {
+  directive: DiagramDirective;
+  problems: string[];
+}): { message: string; items: Array<{ label: string; message: string }> } {
   const { name, call } = DIAGRAM_DIRECTIVES[directive];
   const [first = "", ...rest] = problems;
   const head = first.startsWith(JSON_PROBLEM_HEAD)

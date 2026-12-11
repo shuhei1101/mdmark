@@ -17,7 +17,9 @@ const COLOR_LIST = COLOR_NAMES.map((name) => `\`${name}\``).join("・");
 type Delimiter = StateInline["delimiters"][number];
 
 /** 行内のルール: `==` の並びを区切りとして記録する（2 つずつ組にし、余りの 1 つは文字にする） */
-const tokenizeHighlight = (state: StateInline, silent: boolean): boolean => {
+const tokenizeHighlight = (
+  ...[state, silent]: [state: StateInline, silent: boolean]
+): boolean => {
   const start = state.pos;
   if (silent || state.src.charCodeAt(start) !== EQUALS) {
     return false;
@@ -49,7 +51,13 @@ const tokenizeHighlight = (state: StateInline, silent: boolean): boolean => {
 };
 
 /** トークンを蛍光ペンの開きか閉じにする */
-const toMarkToken = (token: Token, nesting: 1 | -1): void => {
+const toMarkToken = ({
+  token,
+  nesting,
+}: {
+  token: Token;
+  nesting: 1 | -1;
+}): void => {
   token.type = nesting === 1 ? "mark_open" : "mark_close";
   token.tag = "mark";
   token.nesting = nesting;
@@ -58,19 +66,23 @@ const toMarkToken = (token: Token, nesting: 1 | -1): void => {
 };
 
 /** 組になった `==` の区切り 1 つを `mark_open`・`mark_close` にし、閉じの前に余った `=` があればその位置を返却する */
-const pairHighlight = (
-  state: StateInline,
-  start: Delimiter,
-  delimiters: Delimiter[],
-): number | undefined => {
+const pairHighlight = ({
+  state,
+  start,
+  delimiters,
+}: {
+  state: StateInline;
+  start: Delimiter;
+  delimiters: Delimiter[];
+}): number | undefined => {
   const end = start.end === -1 ? undefined : delimiters[start.end];
   const open = state.tokens[start.token];
   const close = end ? state.tokens[end.token] : undefined;
   if (start.marker !== EQUALS || !end || !open || !close) {
     return undefined;
   }
-  toMarkToken(open, 1);
-  toMarkToken(close, -1);
+  toMarkToken({ token: open, nesting: 1 });
+  toMarkToken({ token: close, nesting: -1 });
   const before = state.tokens[end.token - 1];
   return before?.type === "text" && before.content === "="
     ? end.token - 1
@@ -78,7 +90,13 @@ const pairHighlight = (
 };
 
 /** 閉じの前に余った `=` を閉じの後ろへ回す（markdown-it の取り消し線と同じ扱い） */
-const moveLoneEquals = (state: StateInline, lone: number[]): void => {
+const moveLoneEquals = ({
+  state,
+  lone,
+}: {
+  state: StateInline;
+  lone: number[];
+}): void => {
   for (const at of lone.reverse()) {
     let swap = at;
     while (
@@ -94,45 +112,66 @@ const moveLoneEquals = (state: StateInline, lone: number[]): void => {
 };
 
 /** 組になった `==` の区切りを `mark_open`・`mark_close` にする */
-const pairHighlights = (state: StateInline, delimiters: Delimiter[]): void => {
+const pairHighlights = ({
+  state,
+  delimiters,
+}: {
+  state: StateInline;
+  delimiters: Delimiter[];
+}): void => {
   const lone = delimiters
-    .map((start) => pairHighlight(state, start, delimiters))
+    .map((start) => pairHighlight({ state, start, delimiters }))
     .filter((at) => at !== undefined);
-  moveLoneEquals(state, lone);
+  moveLoneEquals({ state, lone });
 };
 
 /** 行内の後処理: 入れ子の区切りの並びも含めて `==` を組にする */
 const postProcessHighlight = (state: StateInline): boolean => {
-  pairHighlights(state, state.delimiters);
+  pairHighlights({ state, delimiters: state.delimiters });
   for (const meta of state.tokens_meta) {
     if (meta?.delimiters) {
-      pairHighlights(state, meta.delimiters);
+      pairHighlights({ state, delimiters: meta.delimiters });
     }
   }
   return true;
 };
 
 /** 中身を指定した `text` のトークンを作る */
-const textToken = (state: StateCore, content: string): Token => {
+const textToken = ({
+  state,
+  content,
+}: {
+  state: StateCore;
+  content: string;
+}): Token => {
   const token = new state.Token("text", "", 0);
   token.content = content;
   return token;
 };
 
 /** 蛍光ペンの開きと閉じを、記載した `==` の文字に戻す */
-const restoreHighlights = (state: StateCore, children: Token[]): void => {
+const restoreHighlights = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): void => {
   for (const [at, child] of children.entries()) {
     if (child.type === "mark_open" || child.type === "mark_close") {
-      children[at] = textToken(state, "==");
+      children[at] = textToken({ state, content: "==" });
     }
   }
 };
 
 /** 閉じの直後の `{color=…}` を取り除き、色の名前なら開きに色を当てる。色の名前でなければその名前を返却する */
-const applyColor = (
-  next: Token | undefined,
-  open: Token | undefined,
-): string | undefined => {
+const applyColor = ({
+  next,
+  open,
+}: {
+  next: Token | undefined;
+  open: Token | undefined;
+}): string | undefined => {
   const color = next?.type === "text" ? COLOR_PATTERN.exec(next.content) : null;
   if (!next || !color) {
     return undefined;
@@ -147,7 +186,13 @@ const applyColor = (
 };
 
 /** 蛍光ペンに class と色を当て、色の名前でない名前を返却する */
-const applyHighlights = (children: Token[], nonce: string): string[] => {
+const applyHighlights = ({
+  children,
+  nonce,
+}: {
+  children: Token[];
+  nonce: string;
+}): string[] => {
   const opens: Token[] = [];
   const unknown: string[] = [];
   for (const [at, child] of children.entries()) {
@@ -156,7 +201,7 @@ const applyHighlights = (children: Token[], nonce: string): string[] => {
       child.attrSet("class", "mdmark-highlight");
       opens.push(child);
     } else if (child.type === "mark_close") {
-      const name = applyColor(children[at + 1], opens.pop());
+      const name = applyColor({ next: children[at + 1], open: opens.pop() });
       if (name !== undefined) {
         unknown.push(name);
       }
@@ -167,7 +212,7 @@ const applyHighlights = (children: Token[], nonce: string): string[] => {
 
 /** コアルール: `highlight` がオンなら蛍光ペンに class と色を当て、オフなら `==` を記載した文字に戻す */
 const finishHighlights = (state: StateCore): void => {
-  const on = featureOn(state, "highlight");
+  const on = featureOn({ state, name: "highlight" });
   const nonce = envOf(state).nonce;
   const warnings: Array<{ index: number; warning: SyntaxWarning }> = [];
   for (const [index, token] of state.tokens.entries()) {
@@ -176,10 +221,10 @@ const finishHighlights = (state: StateCore): void => {
       continue;
     }
     if (!on) {
-      restoreHighlights(state, children);
+      restoreHighlights({ state, children });
       continue;
     }
-    const unknown = applyHighlights(children, nonce);
+    const unknown = applyHighlights({ children, nonce });
     if (unknown.length) {
       const names = unknown.map((name) => `\`${name}\``).join("・");
       warnings.push({
@@ -190,7 +235,7 @@ const finishHighlights = (state: StateCore): void => {
       });
     }
   }
-  insertWarningsBeforeBlocks(state, warnings);
+  insertWarningsBeforeBlocks({ state, warnings });
 };
 
 /** markdown-it に、`==` で囲んだ文字を蛍光ペンにする行内のルールと、機能と色を適用するコアルールを追加する */

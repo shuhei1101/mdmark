@@ -36,10 +36,13 @@ function chooseEntry(options: {
 }
 
 /** まとめる文書に該当しない用語集の表の文書の警告 */
-function glossaryWarnings(
-  build: BuildConfig,
-  included: ReadonlySet<string>,
-): string[] {
+function glossaryWarnings({
+  build,
+  included,
+}: {
+  build: BuildConfig;
+  included: ReadonlySet<string>;
+}): string[] {
   return (build.glossary ?? [])
     .filter((glossary) => !included.has(normalizePath(glossary)))
     .map(
@@ -49,12 +52,19 @@ function glossaryWarnings(
 }
 
 /** 1 枚に含まれない文書へのリンクを持つ文書とリンク先の警告 */
-function outsideLinkWarnings(
-  docs: Array<{ path: string; markdown: string }>,
-  included: ReadonlySet<string>,
-): string[] {
+function outsideLinkWarnings({
+  docs,
+  included,
+}: {
+  docs: Array<{ path: string; markdown: string }>;
+  included: ReadonlySet<string>;
+}): string[] {
   return docs.flatMap((doc) =>
-    findOutsideLinks(doc.markdown, doc.path, included).map(
+    findOutsideLinks({
+      markdown: doc.markdown,
+      docPath: doc.path,
+      paths: included,
+    }).map(
       (href) =>
         `${doc.path}: \`${href}\` へのリンクはまとめた HTML に含まれません。記載したままのリンクで残します。まとめるなら \`build.include\` に追加してください。`,
     ),
@@ -71,7 +81,7 @@ async function requireBuild(
       "build が無い: 設定に build がありません。build.include と build.out を記載してください。",
     );
   }
-  const paths = await collectBuildDocuments(loaded.dir, build);
+  const paths = await collectBuildDocuments({ dir: loaded.dir, build });
   const first = paths[0];
   if (first === undefined) {
     throw new CliError(
@@ -97,13 +107,16 @@ export async function buildSite(options: {
   docs: number;
   warnings: string[];
 }> {
-  const loaded = await requireConfig(options.cwd, options.config);
+  const loaded = await requireConfig({
+    cwd: options.cwd,
+    explicit: options.config,
+  });
   const hide = options.keepTraces !== true;
   const { build, paths, first } = await requireBuild(loaded);
   const included = new Set(paths);
   const warnings: string[] = [];
   const entry = chooseEntry({ build, first, included, warnings });
-  warnings.push(...glossaryWarnings(build, included));
+  warnings.push(...glossaryWarnings({ build, included }));
 
   const out = resolve(loaded.dir, build.out);
   const fetchText = cacheFetchText();
@@ -123,13 +136,13 @@ export async function buildSite(options: {
   });
   warnings.unshift(...embedWarnings);
   warnings.push(
-    ...outsideLinkWarnings(
-      payload.docs.map((doc) => ({
+    ...outsideLinkWarnings({
+      docs: payload.docs.map((doc) => ({
         path: doc.path,
         markdown: doc.pureMarkdown,
       })),
       included,
-    ),
+    }),
   );
 
   const { distCss, viewer, view, map } = await readDistAssets({
@@ -162,7 +175,10 @@ function htmlScriptKeys(embeds: ViewerEmbeds): string[] {
 }
 
 /** `build` の対象の文書を `build.out` に HTML として記載し、警告と `書き出した: {build.out}（文書 {件数} 件）` を出す */
-export async function runBuild(
+export async function runBuild({
+  options,
+  io,
+}: {
   options: {
     /** 使用する設定ファイルのパス */
     config?: string | undefined;
@@ -170,9 +186,9 @@ export async function runBuild(
     distDir: string;
     /** 開発のときに mdmark の名前・HTML のコメント・バージョンを残すか */
     keepTraces?: boolean | undefined;
-  },
-  io: CliIo,
-): Promise<0> {
+  };
+  io: CliIo;
+}): Promise<0> {
   const { display, docs, warnings } = await buildSite({
     cwd: io.cwd,
     ...options,

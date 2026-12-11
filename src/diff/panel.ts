@@ -98,7 +98,7 @@ export function scopeIds(options: {
   }
   for (const element of [root, ...root.querySelectorAll("*")]) {
     for (const { name, value } of [...element.attributes]) {
-      const next = scopedValue(name, value, scoped);
+      const next = scopedValue({ name, value, scoped });
       if (next !== undefined) {
         element.setAttribute(name, next);
       }
@@ -107,11 +107,15 @@ export function scopeIds(options: {
 }
 
 /** `id` を指す属性の値を、頭を付けた `id` を指す値にする。`id` を指さない属性は `undefined` */
-function scopedValue(
-  name: string,
-  value: string,
-  scoped: Map<string, string>,
-): string | undefined {
+function scopedValue({
+  name,
+  value,
+  scoped,
+}: {
+  name: string;
+  value: string;
+  scoped: Map<string, string>;
+}): string | undefined {
   if (ID_LIST_ATTRIBUTES.includes(name)) {
     return value
       .split(/\s+/)
@@ -130,10 +134,13 @@ function scopedValue(
 }
 
 /** 埋め込んだ HTML の範囲の塊の前と後を、今の描画で描く。描いた中身に置き換えたブロックと、範囲ごとの操作を付ける関数を返却する */
-function renderBlocks(
-  blocks: DiffBlock[],
-  renderHtml: DiffHtmlRenderer,
-): { blocks: DiffBlock[]; ranges: RangeAttaches[] } {
+function renderBlocks({
+  blocks,
+  renderHtml,
+}: {
+  blocks: DiffBlock[];
+  renderHtml: DiffHtmlRenderer;
+}): { blocks: DiffBlock[]; ranges: RangeAttaches[] } {
   const ranges: RangeAttaches[] = [];
   const render = (html: string | null) =>
     html === null ? null : renderHtml(html);
@@ -244,16 +251,19 @@ export function attachDiff(options: {
   };
 
   /** 配置した前と後のプレビューの中身ごとに、`id` に側ごとの頭を付けてから操作を付ける */
-  const attachPreviews = (
-    result: HTMLElement,
-    ranges: RangeAttaches[],
-  ): void => {
+  const attachPreviews = ({
+    result,
+    ranges,
+  }: {
+    result: HTMLElement;
+    ranges: RangeAttaches[];
+  }): void => {
     result
       .querySelectorAll<HTMLElement>(".mdmark-diff-html")
-      .forEach((range, position) => {
+      .forEach((...[range, position]) => {
         const attaches = ranges[position];
         const sides = range.querySelectorAll<HTMLElement>(".mdmark-diff-side");
-        (["before", "after"] as const).forEach((name, side) => {
+        (["before", "after"] as const).forEach((...[name, side]) => {
           const attach = attaches?.[name];
           const root = sides[side]?.querySelector<HTMLElement>(".mdmark-html");
           if (!attach || !root) {
@@ -299,7 +309,7 @@ export function attachDiff(options: {
     clearMinimap();
     const failed: DiffRevision[] = [];
     const texts: string[] = [];
-    settled.forEach((item, position) => {
+    settled.forEach((...[item, position]) => {
       const revision = pair[position] as DiffRevision;
       if (item.status === "rejected" || typeof item.value !== "string") {
         failed.push(revision);
@@ -339,7 +349,7 @@ export function attachDiff(options: {
       result.innerHTML = renderDiffMessage({ kind: "same" });
       return;
     }
-    const prepared = renderBlocks(diff.blocks, renderHtml);
+    const prepared = renderBlocks({ blocks: diff.blocks, renderHtml });
     result.innerHTML = renderDiffLines({
       blocks: prepared.blocks,
       sides: "side",
@@ -348,7 +358,7 @@ export function attachDiff(options: {
         after: describeRevision(pair[1]),
       },
     });
-    attachPreviews(result, prepared.ranges);
+    attachPreviews({ result, ranges: prepared.ranges });
     summary.textContent = `削除した行 ${diff.counts.del}・追加した行 ${diff.counts.add}`;
     const lines = result.querySelector<HTMLElement>(".mdmark-diff-lines");
     if (lines !== null) {
@@ -390,7 +400,7 @@ export function attachDiff(options: {
     // 隠した本文と、広い幅の前の列・後の列と、狭い幅の並びの `id` を重ならせない（列ごとに付け、列の中で別のセルを指す参照もそろえる）
     result
       .querySelectorAll<HTMLElement>(".mdmark-diff-pair-col")
-      .forEach((column, side) => {
+      .forEach((...[column, side]) => {
         scopeIds({
           root: column,
           prefix: `${panelId}-${side === 0 ? "before" : "after"}-`,

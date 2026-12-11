@@ -50,10 +50,13 @@ function imagesIn(tokens: Token[]): Token[] {
 }
 
 /** ギャラリーの範囲の前に配置する警告を作る */
-function galleryWarnings(
-  mark: Mark,
-  options: { count: number; closed: boolean },
-): SyntaxWarning[] {
+function galleryWarnings({
+  mark,
+  options,
+}: {
+  mark: Mark;
+  options: { count: number; closed: boolean };
+}): SyntaxWarning[] {
   const warnings: SyntaxWarning[] = [];
   const max = SUBFIGURE_LETTERS.length;
   const messages: string[] = [];
@@ -76,10 +79,13 @@ function galleryWarnings(
 }
 
 /** 範囲の中の画像に記載した `max-height` を適用せず、範囲の前に並べる警告にする（無ければ `undefined`） */
-function maxHeightWarning(
-  mark: Mark,
-  images: Token[],
-): SyntaxWarning | undefined {
+function maxHeightWarning({
+  mark,
+  images,
+}: {
+  mark: Mark;
+  images: Token[];
+}): SyntaxWarning | undefined {
   const items = images.flatMap((image) => {
     const maxHeight = imageAttributesOf(image)?.maxHeight;
     return maxHeight === undefined
@@ -121,10 +127,13 @@ function figureSlots(figure: GalleryFigure | undefined): [string, string] {
 }
 
 /** 範囲の中で `position` 番目の画像のサブ図の番号と ID。番号を指定されていないか、文字が足りなければ付けない */
-function subfigureOf(
-  figure: GalleryFigure | undefined,
-  position: number,
-): { id?: string; label?: string } {
+function subfigureOf({
+  figure,
+  position,
+}: {
+  figure: GalleryFigure | undefined;
+  position: number;
+}): { id?: string; label?: string } {
   const letter = figure ? SUBFIGURE_LETTERS[position] : undefined;
   if (!figure || !letter) {
     return {};
@@ -136,35 +145,46 @@ function subfigureOf(
 }
 
 /** ギャラリーの範囲 1 つを、警告と、画像の図を格子に並べたトークンにする */
-function galleryTokens(
-  state: StateCore,
-  range: { token: Token; mark: Mark; images: Token[]; closed: boolean },
-): Token[] {
+function galleryTokens({
+  state,
+  range,
+}: {
+  state: StateCore;
+  range: { token: Token; mark: Mark; images: Token[]; closed: boolean };
+}): Token[] {
   const { token, mark, images, closed } = range;
-  const maxHeight = maxHeightWarning(mark, images);
+  const maxHeight = maxHeightWarning({ mark, images });
   const out = [
-    ...galleryWarnings(mark, { count: images.length, closed }),
+    ...galleryWarnings({ mark, options: { count: images.length, closed } }),
     ...(maxHeight === undefined ? [] : [maxHeight]),
-  ].map((warning) => warningBlock(state, warning, token));
+  ].map((warning) => warningBlock({ state, warning, source: token }));
   const { cols } = readGalleryOptions(mark);
   const figure = (token.meta as { figure?: GalleryFigure }).figure;
   const [figureHead, figureTail] = figureSlots(figure);
   const [galleryHead = "", galleryTail = ""] = splitSlots(
     renderGallery({ cols, body: SLOT_MARKER }),
   );
-  out.push(ownBlock(state, `${figureHead}${galleryHead}`, token));
+  out.push(
+    ownBlock({ state, html: `${figureHead}${galleryHead}`, source: token }),
+  );
   for (const [position, image] of images.entries()) {
     out.push(
-      ownBlock(state, imageFigureHtml(image, subfigureOf(figure, position))),
+      ownBlock({
+        state,
+        html: imageFigureHtml({
+          image,
+          extra: subfigureOf({ figure, position }),
+        }),
+      }),
     );
   }
-  out.push(ownBlock(state, `${galleryTail}${figureTail}`));
+  out.push(ownBlock({ state, html: `${galleryTail}${figureTail}` }));
   return out;
 }
 
 /** `gallery` がオンなら、ギャラリーのマーカーの範囲の画像を画像の図にして格子に並べ、画像以外のトークンを除く。番号を指定されていれば図表の番号で囲み、サブ図の番号を付ける */
 export function buildGallery(state: StateCore): void {
-  if (!featureOn(state, "gallery")) {
+  if (!featureOn({ state, name: "gallery" })) {
     return;
   }
   const tokens = state.tokens;
@@ -176,14 +196,17 @@ export function buildGallery(state: StateCore): void {
       out.push(token);
       continue;
     }
-    const close = findClose(tokens, index, "gallery");
+    const close = findClose({ tokens, openIndex: index, name: "gallery" });
     const end = close < 0 ? tokens.length : close;
     out.push(
-      ...galleryTokens(state, {
-        token,
-        mark,
-        images: imagesIn(tokens.slice(index + 1, end)),
-        closed: close >= 0,
+      ...galleryTokens({
+        state,
+        range: {
+          token,
+          mark,
+          images: imagesIn(tokens.slice(index + 1, end)),
+          closed: close >= 0,
+        },
       }),
     );
     index = end;

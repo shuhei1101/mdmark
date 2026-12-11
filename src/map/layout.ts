@@ -229,16 +229,20 @@ export type MeasureText = (text: string) => number;
 /** 全角を名前の文字の大きさ、半角を 0.6 倍の幅とみなした 1 行の幅（描くフォントを測れない呼び出しが使用する） */
 export const estimateTextWidth: MeasureText = (text) =>
   [...text].reduce(
-    (sum, char) => sum + (isWide(char) ? 1 : 0.6) * LABEL_METRICS.nameSize,
+    (...[sum, char]) => sum + (isWide(char) ? 1 : 0.6) * LABEL_METRICS.nameSize,
     0,
   );
 
 /** 段落ごとに先頭から文字を足した行の幅を測り、幅を超える文字の手前で行に分ける（行の先頭の 1 文字は幅を超えても入れる） */
-export const splitLines = (
-  text: string,
-  width: number,
-  measure: MeasureText,
-): string[] => {
+export const splitLines = ({
+  text,
+  width,
+  measure,
+}: {
+  text: string;
+  width: number;
+  measure: MeasureText;
+}): string[] => {
   const lines: string[] = [];
   for (const paragraph of text.split("\n")) {
     let line = "";
@@ -255,8 +259,13 @@ export const splitLines = (
 };
 
 /** 改行で分けた行のうち最も広い行の幅 */
-export const textWidth = (text: string, measure: MeasureText): number =>
-  Math.max(...text.split("\n").map((line) => measure(line)));
+export const textWidth = ({
+  text,
+  measure,
+}: {
+  text: string;
+  measure: MeasureText;
+}): number => Math.max(...text.split("\n").map((line) => measure(line)));
 
 /** 種類の行と名前の行の数から見積もるノードの高さ */
 export const leafHeight = (lines: number): number => {
@@ -264,16 +273,19 @@ export const leafHeight = (lines: number): number => {
   return Math.ceil((kindSize + lines * nameSize) * lineHeight) + padY * 2 + 16;
 };
 
-const sizeLeaf = (
-  label: string,
+const sizeLeaf = ({
+  label,
+  fit,
+}: {
+  label: string;
   fit: {
     maxWidth: number;
     width: number | undefined;
     size: { w: number; h: number } | undefined;
     padLeft: number | undefined;
     measureText: MeasureText;
-  },
-): { w: number; h: number; lines: string[] } => {
+  };
+}): { w: number; h: number; lines: string[] } => {
   const { maxWidth, width, size, measureText } = fit;
   const { padX, padRight, border } = LABEL_METRICS;
   const inset = (fit.padLeft ?? padX) + padRight + border * 2;
@@ -281,7 +293,11 @@ const sizeLeaf = (
     return {
       w: size.w,
       h: size.h,
-      lines: splitLines(label, size.w - inset, measureText),
+      lines: splitLines({
+        text: label,
+        width: size.w - inset,
+        measure: measureText,
+      }),
     };
   const w =
     width ??
@@ -289,10 +305,14 @@ const sizeLeaf = (
       maxWidth,
       Math.max(
         MAP_LAYOUT.minWidth,
-        Math.ceil(textWidth(label, measureText) + inset),
+        Math.ceil(textWidth({ text: label, measure: measureText }) + inset),
       ),
     );
-  const lines = splitLines(label, w - inset, measureText);
+  const lines = splitLines({
+    text: label,
+    width: w - inset,
+    measure: measureText,
+  });
   return { w, h: leafHeight(lines.length), lines };
 };
 
@@ -328,10 +348,13 @@ const chainOf = (chart: Flowchart): ((id: string) => string[]) => {
 type Visible = { id: string; faded: boolean };
 
 /** 線の端を、表示する葉に読み替える関数 */
-const visibleOfView = (
-  chart: Flowchart,
-  view: { enter: string | undefined; collapsed: Set<string> },
-): ((nodeId: string) => Visible) => {
+const visibleOfView = ({
+  chart,
+  view,
+}: {
+  chart: Flowchart;
+  view: { enter: string | undefined; collapsed: Set<string> };
+}): ((nodeId: string) => Visible) => {
   const { enter, collapsed } = view;
   const chain = chainOf(chart);
   const inEntered = (id: string): boolean =>
@@ -352,15 +375,18 @@ const visibleOfView = (
 };
 
 /** 線を描く線に足す。閉じたグループへの線は、同じ両端の線を 1 本にまとめる */
-const addViewWire = (
-  merged: Map<string, ViewWire>,
+const addViewWire = ({
+  merged,
+  wire,
+}: {
+  merged: Map<string, ViewWire>;
   wire: {
     edge: Flowchart["edges"][number];
     from: Visible;
     to: Visible;
     original: MergedWire;
-  },
-): void => {
+  };
+}): void => {
   const { edge, from, to, original } = wire;
   const toClosed = from.id !== edge.from || to.id !== edge.to;
   const key = toClosed ? `${from.id}->${to.id}` : edge.id;
@@ -380,10 +406,13 @@ const addViewWire = (
 };
 
 /** 描く線と、線の端にする葉 */
-const mergeViewWires = (
-  chart: Flowchart,
-  visibleOf: (nodeId: string) => Visible,
-): { merged: Map<string, ViewWire>; used: Set<string> } => {
+const mergeViewWires = ({
+  chart,
+  visibleOf,
+}: {
+  chart: Flowchart;
+  visibleOf: (nodeId: string) => Visible;
+}): { merged: Map<string, ViewWire>; used: Set<string> } => {
   const merged = new Map<string, ViewWire>();
   const used = new Set<string>();
   const labelOf = (id: string): string =>
@@ -394,16 +423,19 @@ const mergeViewWires = (
     if (from.id === to.id || (from.faded && to.faded)) {
       continue;
     }
-    addViewWire(merged, {
-      edge,
-      from,
-      to,
-      original: {
-        from: edge.from,
-        to: edge.to,
-        label: edge.label,
-        fromLabel: labelOf(edge.from),
-        toLabel: labelOf(edge.to),
+    addViewWire({
+      merged,
+      wire: {
+        edge,
+        from,
+        to,
+        original: {
+          from: edge.from,
+          to: edge.to,
+          label: edge.label,
+          fromLabel: labelOf(edge.from),
+          toLabel: labelOf(edge.to),
+        },
       },
     });
     used.add(from.id);
@@ -413,10 +445,13 @@ const mergeViewWires = (
 };
 
 /** 入った箱の外に薄く残す葉（線の端になるものだけ） */
-const fadedIdsOf = (
-  chart: Flowchart,
-  context: { visibleOf: (nodeId: string) => Visible; used: Set<string> },
-): Set<string> => {
+const fadedIdsOf = ({
+  chart,
+  context,
+}: {
+  chart: Flowchart;
+  context: { visibleOf: (nodeId: string) => Visible; used: Set<string> };
+}): Set<string> => {
   const fadedIds = new Set<string>();
   for (const edge of chart.edges) {
     for (const end of [edge.from, edge.to]) {
@@ -448,10 +483,13 @@ const leafSpacing = (
 });
 
 /** ノードの葉の高さ。画像を持つノードは、名前の上に画像の高さと間を加える（上書きの大きさを持つノードは加えない） */
-const nodeLeafHeight = (
-  context: ViewContext,
-  leaf: { id: string; h: number; sized: { w: number; h: number } | undefined },
-): number =>
+const nodeLeafHeight = ({
+  context,
+  leaf,
+}: {
+  context: ViewContext;
+  leaf: { id: string; h: number; sized: { w: number; h: number } | undefined };
+}): number =>
   leaf.sized === undefined &&
   context.chart.nodes.some(
     (node) => node.id === leaf.id && node.img !== undefined,
@@ -460,25 +498,34 @@ const nodeLeafHeight = (
     : leaf.h;
 
 /** 描く木の葉（ノードか閉じたグループ） */
-const makeLeaf = (
-  context: ViewContext,
-  leaf: { id: string; label: string; faded: boolean; collapsedGroup?: boolean },
-): ViewLeaf => {
+const makeLeaf = ({
+  context,
+  leaf,
+}: {
+  context: ViewContext;
+  leaf: { id: string; label: string; faded: boolean; collapsedGroup?: boolean };
+}): ViewLeaf => {
   const { id, label, faded, collapsedGroup = false } = leaf;
   const override = context.overrides[id];
-  const size = sizeLeaf(label, {
-    maxWidth: context.maxWidth,
-    width: override?.width,
-    size: override?.size,
-    padLeft: override?.padLeft,
-    measureText: context.measureText,
+  const size = sizeLeaf({
+    label,
+    fit: {
+      maxWidth: context.maxWidth,
+      width: override?.width,
+      size: override?.size,
+      padLeft: override?.padLeft,
+      measureText: context.measureText,
+    },
   });
   // 閉じたグループは上と左右を空けず、タイトルの行の下に数の行が収まる高さにする
   const { above, aside, h } = collapsedGroup
     ? { above: 0, aside: 0, h: closedGroupHeight(size.h) }
     : {
         ...leafSpacing(override),
-        h: nodeLeafHeight(context, { id, h: size.h, sized: override?.size }),
+        h: nodeLeafHeight({
+          context,
+          leaf: { id, h: size.h, sized: override?.size },
+        }),
       };
   return {
     kind: "leaf",
@@ -495,29 +542,38 @@ const makeLeaf = (
 };
 
 /** 描く木の箱（中のグループとノード。中身の無い箱は除く） */
-const makeBox = (
-  context: ViewContext,
-  box: { boxId: string | undefined; title: string; direction: Direction },
-): ViewBox => {
+const makeBox = ({
+  context,
+  box,
+}: {
+  context: ViewContext;
+  box: { boxId: string | undefined; title: string; direction: Direction };
+}): ViewBox => {
   const { chart, collapsed } = context;
   const { boxId, title, direction } = box;
   const children: ViewItem[] = [];
   for (const group of chart.groups.filter((item) => item.parent === boxId)) {
     if (collapsed.has(group.id)) {
       children.push(
-        makeLeaf(context, {
-          id: group.id,
-          label: group.title,
-          faded: false,
-          collapsedGroup: true,
+        makeLeaf({
+          context,
+          leaf: {
+            id: group.id,
+            label: group.title,
+            faded: false,
+            collapsedGroup: true,
+          },
         }),
       );
       continue;
     }
-    const child = makeBox(context, {
-      boxId: group.id,
-      title: group.title,
-      direction: group.direction ?? direction,
+    const child = makeBox({
+      context,
+      box: {
+        boxId: group.id,
+        title: group.title,
+        direction: group.direction ?? direction,
+      },
     });
     if (child.children.length > 0) {
       children.push(child);
@@ -525,7 +581,10 @@ const makeBox = (
   }
   for (const node of chart.nodes.filter((item) => item.parent === boxId)) {
     children.push(
-      makeLeaf(context, { id: node.id, label: node.label, faded: false }),
+      makeLeaf({
+        context,
+        leaf: { id: node.id, label: node.label, faded: false },
+      }),
     );
   }
   return {
@@ -540,34 +599,49 @@ const makeBox = (
 };
 
 /** 入った箱の外に薄く残す葉 */
-const outsideLeaf = (context: ViewContext, id: string): ViewLeaf => {
+const outsideLeaf = ({
+  context,
+  id,
+}: {
+  context: ViewContext;
+  id: string;
+}): ViewLeaf => {
   const { chart } = context;
   const box = chart.groups.find((item) => item.id === id);
-  return makeLeaf(context, {
-    id,
-    label:
-      box?.title ?? chart.nodes.find((node) => node.id === id)?.label ?? id,
-    faded: true,
-    collapsedGroup: box !== undefined,
+  return makeLeaf({
+    context,
+    leaf: {
+      id,
+      label:
+        box?.title ?? chart.nodes.find((node) => node.id === id)?.label ?? id,
+      faded: true,
+      collapsedGroup: box !== undefined,
+    },
   });
 };
 
 /** 中へ入ったときの描く木（入った箱と、外に薄く残す葉） */
-const enteredRoot = (
-  context: ViewContext,
-  view: { enter: string; fadedIds: Set<string> },
-): ViewBox => {
+const enteredRoot = ({
+  context,
+  view,
+}: {
+  context: ViewContext;
+  view: { enter: string; fadedIds: Set<string> };
+}): ViewBox => {
   const { chart } = context;
   const entered = chart.groups.find((box) => box.id === view.enter);
   if (!entered) {
     throw new Error(`入る箱がありません: ${view.enter}`);
   }
-  const inner = makeBox(context, {
-    boxId: entered.id,
-    title: entered.title,
-    direction: entered.direction ?? chart.direction,
+  const inner = makeBox({
+    context,
+    box: {
+      boxId: entered.id,
+      title: entered.title,
+      direction: entered.direction ?? chart.direction,
+    },
   });
-  const outside = [...view.fadedIds].map((id) => outsideLeaf(context, id));
+  const outside = [...view.fadedIds].map((id) => outsideLeaf({ context, id }));
   return {
     kind: "box",
     id: "",
@@ -580,29 +654,36 @@ const enteredRoot = (
 };
 
 /** 中へ入る・閉じる・視点を当てた、描く木と線を作る */
-const buildView = (
-  chart: Flowchart,
-  view: MapView,
+const buildView = ({
+  chart,
+  view,
+  fit,
+}: {
+  chart: Flowchart;
+  view: MapView;
   fit: {
     overrides: Record<string, MapOverride>;
     maxWidth: number;
     measureText: MeasureText;
-  },
-): { root: ViewBox; edges: ViewWire[] } => {
+  };
+}): { root: ViewBox; edges: ViewWire[] } => {
   const enter = view.entered;
   const collapsed = new Set(view.collapsed ?? []);
-  const visibleOf = visibleOfView(chart, { enter, collapsed });
-  const { merged, used } = mergeViewWires(chart, visibleOf);
-  const fadedIds = fadedIdsOf(chart, { visibleOf, used });
+  const visibleOf = visibleOfView({ chart, view: { enter, collapsed } });
+  const { merged, used } = mergeViewWires({ chart, visibleOf });
+  const fadedIds = fadedIdsOf({ chart, context: { visibleOf, used } });
   const context: ViewContext = { chart, ...fit, collapsed };
   const root =
     enter === undefined
-      ? makeBox(context, {
-          boxId: undefined,
-          title: "",
-          direction: chart.direction,
+      ? makeBox({
+          context,
+          box: {
+            boxId: undefined,
+            title: "",
+            direction: chart.direction,
+          },
         })
-      : enteredRoot(context, { enter, fadedIds });
+      : enteredRoot({ context, view: { enter, fadedIds } });
   return { root, edges: [...merged.values()] };
 };
 
@@ -612,10 +693,13 @@ type Local = { item: ViewItem; x: number; y: number };
 type RankLink = [from: string, to: string, length?: number];
 
 /** 閉路の戻りの線を外した線（深さ優先でたどった順） */
-const forwardLinksOf = (
-  ids: string[],
-  links: Array<RankLink>,
-): Array<RankLink> => {
+const forwardLinksOf = ({
+  ids,
+  links,
+}: {
+  ids: string[];
+  links: Array<RankLink>;
+}): Array<RankLink> => {
   const out = new Map(
     ids.map((id) => [id, [] as Array<{ to: string; length?: number }>]),
   );
@@ -646,11 +730,14 @@ const forwardLinksOf = (
 };
 
 /** 有向グラフの段を、閉路の戻りの線を外した最長路で決める */
-const assignRanks = (
-  ids: string[],
-  links: Array<RankLink>,
-): Map<string, number> => {
-  const forward = forwardLinksOf(ids, links);
+const assignRanks = ({
+  ids,
+  links,
+}: {
+  ids: string[];
+  links: Array<RankLink>;
+}): Map<string, number> => {
+  const forward = forwardLinksOf({ ids, links });
   const rank = new Map(ids.map((id) => [id, 0]));
   for (let pass = 0; pass < ids.length; pass++) {
     let changed = false;
@@ -679,18 +766,24 @@ type BoxContext = {
 };
 
 /** 子孫の線を、箱の直下の子どうしの線に持ち上げる */
-const liftLinks = (box: ViewBox, links: Array<RankLink>): Array<RankLink> => {
+const liftLinks = ({
+  box,
+  links,
+}: {
+  box: ViewBox;
+  links: Array<RankLink>;
+}): Array<RankLink> => {
   const owner = new Map<string, string>();
-  const collect = (item: ViewItem, top: string): void => {
+  const collect = ({ item, top }: { item: ViewItem; top: string }): void => {
     owner.set(item.id, top);
     if (item.kind === "box") {
       for (const child of item.children) {
-        collect(child, top);
+        collect({ item: child, top });
       }
     }
   };
   for (const child of box.children) {
-    collect(child, child.id);
+    collect({ item: child, top: child.id });
   }
   const lifted: Array<RankLink> = [];
   for (const [from, to, length] of links) {
@@ -709,14 +802,17 @@ const liftLinks = (box: ViewBox, links: Array<RankLink>): Array<RankLink> => {
 };
 
 /** 段ごとの子の並び（align は相手と同じ段にする） */
-const rankRows = (
-  ids: string[],
+const rankRows = ({
+  ids,
+  context,
+}: {
+  ids: string[];
   context: {
     lifted: Array<RankLink>;
     overrides: Record<string, MapOverride>;
-  },
-): string[][] => {
-  const rank = assignRanks(ids, context.lifted);
+  };
+}): string[][] => {
+  const rank = assignRanks({ ids, links: context.lifted });
   for (const id of ids) {
     const target = context.overrides[id]?.align;
     if (target !== undefined && rank.has(target)) {
@@ -734,16 +830,25 @@ const rankRows = (
 };
 
 /** 段の中の並び順: 前の段の位置の重心で並べ替える（order の指定を先に置く） */
-const orderRows = (
-  rows: string[][],
+const orderRows = ({
+  rows,
+  context,
+}: {
+  rows: string[][];
   context: {
     lifted: Array<RankLink>;
     overrides: Record<string, MapOverride>;
-  },
-): void => {
+  };
+}): void => {
   const { lifted, overrides } = context;
   const position = new Map<string, number>();
-  const score = (id: string, neighbors: (id: string) => string[]): number => {
+  const score = ({
+    id,
+    neighbors,
+  }: {
+    id: string;
+    neighbors: (id: string) => string[];
+  }): number => {
     const fixed = overrides[id]?.order;
     if (fixed !== undefined) {
       return -1000 + fixed;
@@ -753,19 +858,24 @@ const orderRows = (
       .filter((value): value is number => value !== undefined);
     return near.length === 0
       ? (position.get(id) ?? 0)
-      : near.reduce((sum, value) => sum + value, 0) / near.length;
+      : near.reduce((...[sum, value]) => sum + value, 0) / near.length;
   };
-  const sortRow = (
-    row: string[],
-    neighbors: (id: string) => string[],
-  ): void => {
-    row.sort((a, b) => score(a, neighbors) - score(b, neighbors));
-    row.forEach((id, index) => {
+  const sortRow = ({
+    row,
+    neighbors,
+  }: {
+    row: string[];
+    neighbors: (id: string) => string[];
+  }): void => {
+    row.sort(
+      (...[a, b]) => score({ id: a, neighbors }) - score({ id: b, neighbors }),
+    );
+    row.forEach((...[id, index]) => {
       position.set(id, index);
     });
   };
   rows.forEach((row) => {
-    row.forEach((id, index) => {
+    row.forEach((...[id, index]) => {
       position.set(id, index);
     });
   });
@@ -775,32 +885,38 @@ const orderRows = (
     lifted.filter(([from]) => from === id).map(([, to]) => to);
   for (let sweep = 0; sweep < 4; sweep++) {
     if (sweep % 2 === 0) {
-      for (const row of rows) sortRow(row, preds);
+      for (const row of rows) sortRow({ row, neighbors: preds });
     } else {
-      for (const row of [...rows].reverse()) sortRow(row, succs);
+      for (const row of [...rows].reverse()) sortRow({ row, neighbors: succs });
     }
   }
 };
 
 /** 段の中の寄せる側の、最初の子の位置（既定は中央） */
-const justifyStart = (
-  justify: MapOverride["justify"],
-  room: number,
-): number => {
+const justifyStart = ({
+  justify,
+  room,
+}: {
+  justify: MapOverride["justify"];
+  room: number;
+}): number => {
   if (justify === "start") return 0;
   return justify === "end" ? room : room / 2;
 };
 
 /** 段ごとに子を並べた、箱の中の位置 */
-const placeRows = (
-  box: ViewBox,
+const placeRows = ({
+  box,
+  context,
+}: {
+  box: ViewBox;
   context: {
     rows: string[][];
     overrides: Record<string, MapOverride>;
     vertical: boolean;
     spread: number;
-  },
-): Local[] => {
+  };
+}): Local[] => {
   const { rows, overrides, vertical, spread } = context;
   const gapItem = MAP_LAYOUT.gapItem + spread;
   const gapRank = MAP_LAYOUT.gapRank + spread;
@@ -809,13 +925,13 @@ const placeRows = (
   const cross = (item: ViewItem): number => (vertical ? item.w : item.h);
   const rowCross = rows.map(
     (row) =>
-      row.reduce((sum, id) => sum + cross(byId.get(id) as ViewItem), 0) +
+      row.reduce((...[sum, id]) => sum + cross(byId.get(id) as ViewItem), 0) +
       Math.max(0, row.length - 1) * gapItem,
   );
   const widest = Math.max(0, ...rowCross);
   const locals: Local[] = [];
   let along = 0;
-  rows.forEach((row, index) => {
+  rows.forEach((...[row, index]) => {
     const depth = Math.max(
       0,
       ...row.map((id) => main(byId.get(id) as ViewItem)),
@@ -824,7 +940,7 @@ const placeRows = (
     const justify = row
       .map((id) => overrides[id]?.justify)
       .find((value) => value !== undefined);
-    let at = justifyStart(justify, widest - (rowCross[index] ?? 0));
+    let at = justifyStart({ justify, room: widest - (rowCross[index] ?? 0) });
     for (const id of row) {
       const item = byId.get(id) as ViewItem;
       const offset = (depth - main(item)) / 2;
@@ -840,22 +956,33 @@ const placeRows = (
 };
 
 /** 2 つの要素が、間を空けた範囲で重なるか */
-const overlaps = (a: Local, b: Local, gap: number): boolean =>
+const overlaps = ({
+  a,
+  b,
+  gap,
+}: {
+  a: Local;
+  b: Local;
+  gap: number;
+}): boolean =>
   a.x < b.x + b.item.w + gap &&
   b.x < a.x + a.item.w + gap &&
   a.y < b.y + b.item.h + gap &&
   b.y < a.y + a.item.h + gap;
 
 /** 要素を、重なる固定した要素と先に押し出した要素から、交差軸の向きへ離す。動かしたら `true` を返却する */
-const pushLocal = (
-  local: Local,
-  context: { locals: Local[]; fixed: Local[]; vertical: boolean },
-): boolean => {
+const pushLocal = ({
+  local,
+  context,
+}: {
+  local: Local;
+  context: { locals: Local[]; fixed: Local[]; vertical: boolean };
+}): boolean => {
   const { locals, fixed, vertical } = context;
   const gap = MAP_LAYOUT.gapItem;
   let moved = false;
   for (const other of locals) {
-    if (other === local || !overlaps(local, other, gap)) continue;
+    if (other === local || !overlaps({ a: local, b: other, gap })) continue;
     // 固定した要素と、先に押し出した要素から離す
     if (
       !fixed.includes(other) &&
@@ -873,10 +1000,13 @@ const pushLocal = (
 };
 
 /** 座標の固定: 指定の位置に置き、重なる要素を交差軸の向きへ押し出す */
-const pinLocals = (
-  locals: Local[],
-  context: { overrides: Record<string, MapOverride>; vertical: boolean },
-): void => {
+const pinLocals = ({
+  locals,
+  context,
+}: {
+  locals: Local[];
+  context: { overrides: Record<string, MapOverride>; vertical: boolean };
+}): void => {
   const { overrides, vertical } = context;
   const fixed = locals.filter(
     (local) => overrides[local.item.id]?.pos !== undefined,
@@ -902,21 +1032,24 @@ const pushApart = (context: {
 }): boolean => {
   let moved = false;
   for (const local of context.locals) {
-    if (!context.fixed.includes(local) && pushLocal(local, context))
+    if (!context.fixed.includes(local) && pushLocal({ local, context }))
       moved = true;
   }
   return moved;
 };
 
 /** 中身を左上へ寄せて箱の大きさを決め、余白とタイトルの分ずらした中身の配置を記録する */
-const storeBox = (
-  box: ViewBox,
+const storeBox = ({
+  box,
+  context,
+}: {
+  box: ViewBox;
   context: {
     locals: Local[];
     placed: Map<string, Local[]>;
     minSize: { w: number; h: number } | undefined;
-  },
-): void => {
+  };
+}): void => {
   const { locals, placed, minSize } = context;
   const minX = Math.min(0, ...locals.map((local) => local.x));
   const minY = Math.min(0, ...locals.map((local) => local.y));
@@ -947,23 +1080,35 @@ const storeBox = (
 };
 
 /** 箱の中身を、内側の箱から先に配置して大きさを決める */
-const layoutBox = (box: ViewBox, context: BoxContext): void => {
+const layoutBox = ({
+  box,
+  context,
+}: {
+  box: ViewBox;
+  context: BoxContext;
+}): void => {
   for (const child of box.children) {
     if (child.kind === "box") {
-      layoutBox(child, context);
+      layoutBox({ box: child, context });
     }
   }
   const { links, overrides, placed, spread } = context;
-  const lifted = liftLinks(box, links);
-  const rows = rankRows(
-    box.children.map((child) => child.id),
-    { lifted, overrides },
-  );
-  orderRows(rows, { lifted, overrides });
+  const lifted = liftLinks({ box, links });
+  const rows = rankRows({
+    ids: box.children.map((child) => child.id),
+    context: { lifted, overrides },
+  });
+  orderRows({ rows, context: { lifted, overrides } });
   const vertical = box.direction === "TB";
-  const locals = placeRows(box, { rows, overrides, vertical, spread });
-  pinLocals(locals, { overrides, vertical });
-  storeBox(box, { locals, placed, minSize: overrides[box.id]?.minSize });
+  const locals = placeRows({
+    box,
+    context: { rows, overrides, vertical, spread },
+  });
+  pinLocals({ locals, context: { overrides, vertical } });
+  storeBox({
+    box,
+    context: { locals, placed, minSize: overrides[box.id]?.minSize },
+  });
 };
 
 type Heap = {
@@ -977,7 +1122,7 @@ const createHeap = (): Heap => {
   let values = new Int32Array(1024);
   let length = 0;
   return {
-    push: (cost, value) => {
+    push: (...[cost, value]) => {
       if (length === costs.length) {
         const nextCosts = new Float64Array(length * 2);
         nextCosts.set(costs);
@@ -1032,7 +1177,15 @@ const createHeap = (): Heap => {
   };
 };
 
-const strictlyInside = (x: number, y: number, rect: Rect): boolean =>
+const strictlyInside = ({
+  x,
+  y,
+  rect,
+}: {
+  x: number;
+  y: number;
+  rect: Rect;
+}): boolean =>
   x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
 
 /** 線を引く格子（通り道の左右と上下の位置と、点ごとの内側にある矩形の番号） */
@@ -1056,10 +1209,13 @@ const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
 
 /** 矩形の周りと中心、箱の枠の内側と経由点を通り道にした格子 */
-const gridOf = (
-  rects: RouteRect[],
-  vias: Map<string, Array<[number, number]>>,
-): Grid => {
+const gridOf = ({
+  rects,
+  vias,
+}: {
+  rects: RouteRect[];
+  vias: Map<string, Array<[number, number]>>;
+}): Grid => {
   const m = MAP_LAYOUT.clearance;
   const xsSet = new Set<number>();
   const ysSet = new Set<number>();
@@ -1084,14 +1240,14 @@ const gridOf = (
       ysSet.add(y);
     }
   }
-  const xs = [...xsSet].sort((a, b) => a - b);
-  const ys = [...ysSet].sort((a, b) => a - b);
+  const xs = [...xsSet].sort((...[a, b]) => a - b);
+  const ys = [...ysSet].sort((...[a, b]) => a - b);
   const inside: number[][] = [];
   for (const y of ys) {
     for (const x of xs) {
       inside.push(
-        rects.flatMap((rect, index) =>
-          strictlyInside(x, y, rect) ? [index] : [],
+        rects.flatMap((...[rect, index]) =>
+          strictlyInside({ x, y, rect }) ? [index] : [],
         ),
       );
     }
@@ -1102,9 +1258,9 @@ const gridOf = (
     nx: xs.length,
     ny: ys.length,
     inside,
-    indexOfRect: new Map(rects.map((rect, index) => [rect.id, index])),
-    xIndex: new Map(xs.map((x, i) => [x, i])),
-    yIndex: new Map(ys.map((y, j) => [y, j])),
+    indexOfRect: new Map(rects.map((...[rect, index]) => [rect.id, index])),
+    xIndex: new Map(xs.map((...[x, i]) => [x, i])),
+    yIndex: new Map(ys.map((...[y, j]) => [y, j])),
   };
 };
 
@@ -1127,14 +1283,17 @@ const bitCount = (value: number): number => {
 type Cells = { blockedAt: Uint8Array; maskAt: Uint8Array };
 
 /** 格子の点 1 つの通れなさと、片方だけの祖先の箱のビット */
-const cellOf = (
-  list: number[],
+const cellOf = ({
+  list,
+  ancestry,
+}: {
+  list: number[];
   ancestry: {
     allowed: Set<number | undefined>;
     lca: number | undefined;
     crossing: number[];
-  },
-): { blocked: boolean; mask: number } => {
+  };
+}): { blocked: boolean; mask: number } => {
   const { allowed, lca, crossing } = ancestry;
   let blocked = lca !== undefined && !list.includes(lca);
   let mask = 0;
@@ -1151,10 +1310,13 @@ const cellOf = (
 };
 
 /** 端点とその祖先以外の矩形の中と、共通の祖先の外を通れなくし、片方だけの祖先の箱（枠を 1 回ずつ出入りする箱）を、点ごとのビットにする */
-const cellsOf = (
-  grid: Grid,
-  ancestors: { from: string[]; to: string[] },
-): Cells => {
+const cellsOf = ({
+  grid,
+  ancestors,
+}: {
+  grid: Grid;
+  ancestors: { from: string[]; to: string[] };
+}): Cells => {
   const { from, to } = ancestors;
   const allowed = new Set(
     [...from, ...to].map((id) => grid.indexOfRect.get(id)),
@@ -1169,10 +1331,13 @@ const cellsOf = (
   const blockedAt = new Uint8Array(total);
   const maskAt = new Uint8Array(total);
   for (let point = 0; point < total; point++) {
-    const cell = cellOf(grid.inside[point] as number[], {
-      allowed,
-      lca,
-      crossing,
+    const cell = cellOf({
+      list: grid.inside[point] as number[],
+      ancestry: {
+        allowed,
+        lca,
+        crossing,
+      },
     });
     blockedAt[point] = cell.blocked ? 1 : 0;
     maskAt[point] = cell.mask;
@@ -1190,11 +1355,15 @@ type Port = {
 };
 
 /** 相手のノードに向いた辺の向きの番号（縦と横で差が大きい方。左右だけのときは相手の中心が左なら左、ほかは右） */
-const facingDirection = (
-  self: Rect,
-  other: Rect,
-  horizontal: boolean,
-): number => {
+const facingDirection = ({
+  self,
+  other,
+  horizontal,
+}: {
+  self: Rect;
+  other: Rect;
+  horizontal: boolean;
+}): number => {
   const dx = other.x + other.w / 2 - (self.x + self.w / 2);
   const dy = other.y + other.h / 2 - (self.y + self.h / 2);
   if (horizontal || Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? 2 : 0;
@@ -1202,17 +1371,20 @@ const facingDirection = (
 };
 
 /** ノードの 4 辺（`horizontal` は左右の辺）の出入り口のうち、通れるもの。相手に向いた辺でない出入り口は `sideCost` の重みを持つ */
-const portsOf = (
-  grid: Grid,
+const portsOf = ({
+  grid,
+  context,
+}: {
+  grid: Grid;
   context: {
     leaf: InnerLeaf;
     other: InnerLeaf;
     cells: Cells;
     horizontal: boolean;
-  },
-): Port[] => {
+  };
+}): Port[] => {
   const { leaf, other, cells, horizontal } = context;
-  const facing = facingDirection(leaf, other, horizontal);
+  const facing = facingDirection({ self: leaf, other, horizontal });
   const m = MAP_LAYOUT.clearance;
   const cx = leaf.x + leaf.w / 2;
   const cy = leaf.y + leaf.h / 2;
@@ -1249,7 +1421,13 @@ const portsOf = (
 };
 
 /** 補足の ends の辺の出入り口（重みを持たない。その辺が通れなければ全ての出入り口） */
-const bySide = (list: Port[], side: MapSide | undefined): Port[] => {
+const bySide = ({
+  list,
+  side,
+}: {
+  list: Port[];
+  side: MapSide | undefined;
+}): Port[] => {
   if (side === undefined) return list;
   const picked = list.filter((port) => port.dir === SIDE_DIRECTION[side]);
   return picked.length > 0
@@ -1271,10 +1449,13 @@ type Routing = {
 type UsedSteps = { right: Uint8Array; down: Uint8Array };
 
 /** 点から向き d へ 1 つ進む区間が、先に引いた線に使われているか */
-const isUsed = (
-  used: UsedSteps,
-  step: { point: number; next: number; d: number },
-): boolean => {
+const isUsed = ({
+  used,
+  step,
+}: {
+  used: UsedSteps;
+  step: { point: number; next: number; d: number };
+}): boolean => {
   const { point, next, d } = step;
   if (d === 0) return used.right[point] === 1;
   if (d === 2) return used.right[next] === 1;
@@ -1292,10 +1473,13 @@ type Leg = {
 };
 
 /** 残りの距離と、まだ出入りしていない祖先の枠の数（どちらも少なく見積もる） */
-const heuristicOf = (
-  routing: Routing,
-  leg: Leg,
-): ((point: number) => number) => {
+const heuristicOf = ({
+  routing,
+  leg,
+}: {
+  routing: Routing;
+  leg: Leg;
+}): ((point: number) => number) => {
   const { grid, cells } = routing;
   const { center } = leg;
   return (point) => {
@@ -1310,19 +1494,26 @@ const heuristicOf = (
 };
 
 /** 1 つ進む区間の重み（先に引いた線が通った区間と、両端以外のノードの出入り口の点） */
-const reuseCost = (
-  routing: Routing,
-  step: { point: number; next: number; d: number },
-): number =>
-  (isUsed(routing.used, step) ? MAP_LAYOUT.usedCost : 0) +
+const reuseCost = ({
+  routing,
+  step,
+}: {
+  routing: Routing;
+  step: { point: number; next: number; d: number };
+}): number =>
+  (isUsed({ used: routing.used, step }) ? MAP_LAYOUT.usedCost : 0) +
   (routing.foreignPorts.has(step.next) ? MAP_LAYOUT.usedCost : 0);
 
 /** 状態（点 × 向き）から、戻らずに 1 つ進める状態ごとに `visit` を呼ぶ（曲がると重み、片方だけの祖先の枠を出入りすると重み） */
-const visitSteps = (
-  routing: Routing,
-  state: number,
-  visit: (next: number, cost: number) => void,
-): void => {
+const visitSteps = ({
+  routing,
+  state,
+  visit,
+}: {
+  routing: Routing;
+  state: number;
+  visit: (next: number, cost: number) => void;
+}): void => {
   const { grid, cells } = routing;
   const { xs, ys, nx, ny } = grid;
   const point = state >> 2;
@@ -1350,7 +1541,7 @@ const visitSteps = (
       bitCount(
         (cells.maskAt[point] as number) ^ (cells.maskAt[next] as number),
       ) * MAP_LAYOUT.borderCost;
-    const reuse = reuseCost(routing, { point, next, d });
+    const reuse = reuseCost({ routing, step: { point, next, d } });
     visit(
       next * 4 + d,
       length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
@@ -1359,10 +1550,13 @@ const visitSteps = (
 };
 
 /** 着いた状態から始まりまで戻った点の列 */
-const pathOf = (
-  grid: Grid,
-  trace: { reached: number; back: Int32Array },
-): Array<[number, number]> => {
+const pathOf = ({
+  grid,
+  trace,
+}: {
+  grid: Grid;
+  trace: { reached: number; back: Int32Array };
+}): Array<[number, number]> => {
   const path: Array<[number, number]> = [];
   for (
     let state = trace.reached;
@@ -1379,12 +1573,15 @@ const pathOf = (
 };
 
 /** 始まりの状態から、着く点のどれかまでの経路を探す（着いた点の状態と、点の列を返す） */
-const search = (
-  routing: Routing,
-  leg: Leg & { from: Array<{ point: number; dir: number; cost?: number }> },
-): { reached: number; path: Array<[number, number]> } => {
+const search = ({
+  routing,
+  leg,
+}: {
+  routing: Routing;
+  leg: Leg & { from: Array<{ point: number; dir: number; cost?: number }> };
+}): { reached: number; path: Array<[number, number]> } => {
   const { grid } = routing;
-  const heuristic = heuristicOf(routing, leg);
+  const heuristic = heuristicOf({ routing, leg });
   const best = new Float64Array(grid.nx * grid.ny * 4).fill(
     Number.POSITIVE_INFINITY,
   );
@@ -1399,7 +1596,7 @@ const search = (
   }
   const arrive = leg.arrive ?? (() => 0);
   let current = -1;
-  const relax = (next: number, cost: number): void => {
+  const relax = (...[next, cost]: [next: number, cost: number]): void => {
     const nextCost =
       (best[current] as number) +
       cost +
@@ -1417,19 +1614,22 @@ const search = (
       reached = current;
       break;
     }
-    visitSteps(routing, current, relax);
+    visitSteps({ routing, state: current, visit: relax });
   }
   if (reached < 0) {
     throw new Error(`線を引けません: ${routing.edgeId}`);
   }
-  return { reached, path: pathOf(grid, { reached, back }) };
+  return { reached, path: pathOf({ grid, trace: { reached, back } }) };
 };
 
 /** 始まり → 経由点 → 終わりの区間 */
-const legsOf = (
-  routing: Routing,
-  ends: { via: Array<[number, number]>; goals: Port[]; target: InnerLeaf },
-): Leg[] => {
+const legsOf = ({
+  routing,
+  ends,
+}: {
+  routing: Routing;
+  ends: { via: Array<[number, number]>; goals: Port[]; target: InnerLeaf };
+}): Leg[] => {
   const { grid, cells } = routing;
   const { via, goals, target } = ends;
   return [
@@ -1440,7 +1640,7 @@ const legsOf = (
     })),
     {
       to: new Set(goals.map((goal) => goal.point)),
-      arrive: (point: number, dir: number): number => {
+      arrive: (...[point, dir]: [point: number, dir: number]): number => {
         const goal = goals.find((item) => item.point === point);
         if (goal === undefined) return 0;
         const inward = (goal.dir + 2) & 3;
@@ -1459,15 +1659,18 @@ const legsOf = (
 };
 
 /** 区間ごとに探してつなぐ（着いた状態と、点の列を返す） */
-const walkLegs = (
-  routing: Routing,
-  route: { starts: Port[]; legs: Leg[] },
-): { reached: number; path: Array<[number, number]> } => {
+const walkLegs = ({
+  routing,
+  route,
+}: {
+  routing: Routing;
+  route: { starts: Port[]; legs: Leg[] };
+}): { reached: number; path: Array<[number, number]> } => {
   let from: Array<{ point: number; dir: number; cost?: number }> = route.starts;
   let reached = -1;
   const path: Array<[number, number]> = [];
   for (const leg of route.legs) {
-    const found = search(routing, { ...leg, from });
+    const found = search({ routing, leg: { ...leg, from } });
     path.push(...(path.length === 0 ? found.path : found.path.slice(1)));
     reached = found.reached;
     from = [{ point: reached >> 2, dir: reached & 3 }];
@@ -1476,12 +1679,15 @@ const walkLegs = (
 };
 
 /** 同じ向きに続く点を 1 つにまとめる（経由点は残す） */
-const simplifyPoints = (
-  points: Array<[number, number]>,
-  via: Array<[number, number]>,
-): Array<[number, number]> => {
+const simplifyPoints = ({
+  points,
+  via,
+}: {
+  points: Array<[number, number]>;
+  via: Array<[number, number]>;
+}): Array<[number, number]> => {
   const kept = new Set(via.map(([x, y]) => `${x},${y}`));
-  return points.filter((p, index) => {
+  return points.filter((...[p, index]) => {
     const prev = points[index - 1];
     const next = points[index + 1];
     if (!prev || !next || kept.has(`${p[0]},${p[1]}`)) return true;
@@ -1505,10 +1711,13 @@ type RouteContext = {
 };
 
 /** 引いた線が通った格子の区間を、次の線の重みへ記録する */
-const markUsed = (
-  grid: Grid,
-  context: { used: UsedSteps; path: Array<[number, number]> },
-): void => {
+const markUsed = ({
+  grid,
+  context,
+}: {
+  grid: Grid;
+  context: { used: UsedSteps; path: Array<[number, number]> };
+}): void => {
   const { used, path } = context;
   for (const [k, [x, y]] of path.slice(1).entries()) {
     const [px, py] = path[k] as [number, number];
@@ -1522,14 +1731,17 @@ const markUsed = (
 };
 
 /** 両端以外のノードの 4 辺（`sides: horizontal` のノードは左右の辺）の出入り口の点 */
-const foreignPortsOf = (
-  grid: Grid,
+const foreignPortsOf = ({
+  grid,
+  context,
+}: {
+  grid: Grid;
   context: {
     leaves: InnerLeaf[];
     ends: string[];
     overrides: Record<string, MapOverride>;
-  },
-): Set<number> => {
+  };
+}): Set<number> => {
   const m = MAP_LAYOUT.clearance;
   const points = new Set<number>();
   for (const leaf of context.leaves) {
@@ -1558,56 +1770,77 @@ const foreignPortsOf = (
 };
 
 /** 線 1 本を引く */
-const routeEdge = (context: RouteContext, edge: ViewWire): PlacedWire => {
+const routeEdge = ({
+  context,
+  edge,
+}: {
+  context: RouteContext;
+  edge: ViewWire;
+}): PlacedWire => {
   const { leaves, overrides, grid } = context;
   const endOf = (id: string): InnerLeaf =>
     leaves.find((leaf) => leaf.id === id) ??
     (context.groupEnds.get(id) as InnerLeaf);
   const source = endOf(edge.from);
   const target = endOf(edge.to);
-  const cells = cellsOf(grid, {
-    from: context.ancestorsOf.get(edge.from) ?? [],
-    to: context.ancestorsOf.get(edge.to) ?? [],
+  const cells = cellsOf({
+    grid,
+    ancestors: {
+      from: context.ancestorsOf.get(edge.from) ?? [],
+      to: context.ancestorsOf.get(edge.to) ?? [],
+    },
   });
   const routing: Routing = {
     grid,
     cells,
     edgeId: edge.id,
     used: context.used,
-    foreignPorts: foreignPortsOf(grid, {
-      leaves,
-      ends: [edge.from, edge.to],
-      overrides,
+    foreignPorts: foreignPortsOf({
+      grid,
+      context: {
+        leaves,
+        ends: [edge.from, edge.to],
+        overrides,
+      },
     }),
   };
   const sides = overrides[edge.id]?.ends;
   const horizontal = (id: string) => overrides[id]?.sides === "horizontal";
-  const starts = bySide(
-    portsOf(grid, {
-      leaf: source,
-      other: target,
-      cells,
-      horizontal: horizontal(source.id),
+  const starts = bySide({
+    list: portsOf({
+      grid,
+      context: {
+        leaf: source,
+        other: target,
+        cells,
+        horizontal: horizontal(source.id),
+      },
     }),
-    sides?.from,
-  );
-  const goals = bySide(
-    portsOf(grid, {
-      leaf: target,
-      other: source,
-      cells,
-      horizontal: horizontal(target.id),
+    side: sides?.from,
+  });
+  const goals = bySide({
+    list: portsOf({
+      grid,
+      context: {
+        leaf: target,
+        other: source,
+        cells,
+        horizontal: horizontal(target.id),
+      },
     }),
-    sides?.to,
-  );
+    side: sides?.to,
+  });
   const via = (context.vias.get(edge.id) ?? []).filter(
     (point) => cells.blockedAt[pointIndex(grid, point)] !== 1,
   );
-  const { reached, path } = walkLegs(routing, {
-    starts,
-    legs: legsOf(routing, { via, goals, target }),
+  const { reached, path } = walkLegs({
+    routing,
+    route: {
+      starts,
+      legs: legsOf({ routing, ends: { via, goals, target } }),
+    },
   });
-  markUsed(grid, { used: context.used, path });
+  markUsed({ grid, context: { used: context.used, path } });
   const first = path[0];
   const startPort = starts.find(
     (start) => first !== undefined && start.point === pointIndex(grid, first),
@@ -1618,18 +1851,21 @@ const routeEdge = (context: RouteContext, edge: ViewWire): PlacedWire => {
     ...path,
     ...(goal ? [goal.border] : []),
   ];
-  return { ...edge, points: simplifyPoints(points, via) };
+  return { ...edge, points: simplifyPoints({ points, via }) };
 };
 
 /** 経由点を図の座標にする（両端の共通の祖先のグループの中身の左上、無ければ図の外の余白の内側が原点） */
-const viaOf = (
+const viaOf = ({
+  context,
+  edge,
+}: {
   context: {
     leaves: InnerLeaf[];
     boxes: Array<Rect & { id: string }>;
     overrides: Record<string, MapOverride>;
-  },
-  edge: ViewWire,
-): Array<[number, number]> => {
+  };
+  edge: ViewWire;
+}): Array<[number, number]> => {
   const { leaves, boxes } = context;
   const via = context.overrides[edge.id]?.via ?? [];
   if (via.length === 0) return [];
@@ -1645,25 +1881,32 @@ const viaOf = (
 };
 
 /** 縦横の折れ線で線を引く。端点とその祖先以外の矩形と、ノードの上に空けた場所を通らず、祖先の箱の枠の出入りを最少にする */
-const routeEdges = (
-  leaves: InnerLeaf[],
-  boxes: Array<Rect & { id: string }>,
+const routeEdges = ({
+  leaves,
+  boxes,
+  options,
+}: {
+  leaves: InnerLeaf[];
+  boxes: Array<Rect & { id: string }>;
   options: {
     edges: ViewWire[];
     overrides: Record<string, MapOverride>;
     reserved?: Array<Rect & { id: string }>;
-  },
-): PlacedWire[] => {
+  };
+}): PlacedWire[] => {
   const { edges, overrides, reserved = [] } = options;
   const vias = new Map(
-    edges.map((edge) => [edge.id, viaOf({ leaves, boxes, overrides }, edge)]),
+    edges.map((edge) => [
+      edge.id,
+      viaOf({ context: { leaves, boxes, overrides }, edge }),
+    ]),
   );
   const rects: RouteRect[] = [
     ...leaves.map((leaf) => ({ ...leaf, leaf: true })),
     ...boxes.map((box) => ({ ...box, leaf: false })),
     ...reserved.map((rect) => ({ ...rect, leaf: true })),
   ];
-  const grid = gridOf(rects, vias);
+  const grid = gridOf({ rects, vias });
   const groupEnds = new Map(
     boxes.map((box): [string, InnerLeaf] => [
       box.id,
@@ -1696,13 +1939,17 @@ const routeEdges = (
     },
   };
   // 記載順に 1 本ずつ引き、引いた線の区間を次の線の重みにする
-  return edges.map((edge) => routeEdge(context, edge));
+  return edges.map((edge) => routeEdge({ context, edge }));
 };
 
 /** 構成図と見せ方と上書きから、ノード・グループ・線の配置を返す */
-export const layoutMap = (
-  chart: Flowchart,
-  view: MapView,
+export const layoutMap = ({
+  chart,
+  view,
+  options,
+}: {
+  chart: Flowchart;
+  view: MapView;
   options: {
     overrides: Record<string, MapOverride>;
     nodeFit: "height" | "width";
@@ -1710,15 +1957,19 @@ export const layoutMap = (
     spread?: number | undefined;
     /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
     measureText: MeasureText;
-  },
-): MapLayout => {
+  };
+}): MapLayout => {
   const { overrides, nodeFit, spread = 0, measureText } = options;
   const maxWidth =
     nodeFit === "width" ? MAP_LAYOUT.maxWidthWide : MAP_LAYOUT.maxWidth;
-  const { root, edges } = buildView(chart, view, {
-    overrides,
-    maxWidth,
-    measureText,
+  const { root, edges } = buildView({
+    chart,
+    view,
+    fit: {
+      overrides,
+      maxWidth,
+      measureText,
+    },
   });
   // 段を決める処理で使わない線（閉じたグループへまとめた線は使う）を除く
   const edgeById = new Map(chart.edges.map((edge) => [edge.id, edge]));
@@ -1733,15 +1984,18 @@ export const layoutMap = (
         : [edge.from, edge.to, length];
     });
   const placed = new Map<string, Local[]>();
-  layoutBox(root, { links, overrides, placed, spread });
+  layoutBox({ box: root, context: { links, overrides, placed, spread } });
   const leaves: InnerLeaf[] = [];
   const boxes: Array<PlacedGroup> = [];
   /** ノードの上に空けた場所 */
   const reserved: Array<Rect & { id: string }> = [];
-  const walk = (
-    box: ViewBox,
-    origin: { ox: number; oy: number; ancestors: string[] },
-  ): void => {
+  const walk = ({
+    box,
+    origin,
+  }: {
+    box: ViewBox;
+    origin: { ox: number; oy: number; ancestors: string[] };
+  }): void => {
     const { ox, oy, ancestors } = origin;
     for (const local of placed.get(box.id) ?? []) {
       const x = ox + local.x;
@@ -1780,21 +2034,28 @@ export const layoutMap = (
           collapsed: false,
           faded: false,
         });
-        walk(item, { ox: x, oy: y, ancestors: [item.id, ...ancestors] });
+        walk({
+          box: item,
+          origin: { ox: x, oy: y, ancestors: [item.id, ...ancestors] },
+        });
       }
     }
   };
   const margin = MAP_LAYOUT.margin;
-  walk(root, { ox: margin, oy: margin, ancestors: [] });
+  walk({ box: root, origin: { ox: margin, oy: margin, ancestors: [] } });
   const nodeById = new Map(chart.nodes.map((node) => [node.id, node]));
   // 見えない線（`~~~`）は段と並びにだけ使用し、経路を引かない
   const shown = edges.filter(
     (edge) => edge.merged !== undefined || !edgeById.get(edge.id)?.invisible,
   );
-  const wires = routeEdges(leaves, boxes, {
-    edges: shown,
-    overrides,
-    reserved,
+  const wires = routeEdges({
+    leaves,
+    boxes,
+    options: {
+      edges: shown,
+      overrides,
+      reserved,
+    },
   }).map((wire) => {
     const first = wire.merged?.[0];
     const source =
@@ -1908,10 +2169,13 @@ const segmentOf = (
 };
 
 /** 区間が、ほかの線と同じ点から出る・入る線の端の区間か（`spreadWireEnds` で並べた端は同じ点を持たないため、並べられなかった端だけが当たる） */
-const isSharedEnd = (
-  points: Array<[number, number]>,
-  context: { index: number; shared: Map<string, number> },
-): boolean => {
+const isSharedEnd = ({
+  points,
+  context,
+}: {
+  points: Array<[number, number]>;
+  context: { index: number; shared: Map<string, number> };
+}): boolean => {
   const { index, shared } = context;
   const ends = [
     index === 0 ? points[0] : undefined,
@@ -1926,8 +2190,8 @@ const isSharedEnd = (
 const segmentsOf = (wires: PlacedWire[]): Segment[] => {
   const shared = endCountsOf(wires);
   return wires.flatMap(({ points }, wire) =>
-    points.slice(1).flatMap((q, index) => {
-      if (isSharedEnd(points, { index, shared })) return [];
+    points.slice(1).flatMap((...[q, index]) => {
+      if (isSharedEnd({ points, context: { index, shared } })) return [];
       const segment = segmentOf([points[index] as [number, number], q], {
         wire,
         index,
@@ -1946,7 +2210,7 @@ const bundlesOf = (segments: Segment[]): Bundle[] => {
   }
   const bundles: Bundle[] = [];
   for (const list of lines.values()) {
-    const sorted = [...list].sort((a, b) => a.low - b.low);
+    const sorted = [...list].sort((...[a, b]) => a.low - b.low);
     let current: Bundle | undefined;
     for (const segment of sorted) {
       if (current && segment.low < current.high) {
@@ -1964,10 +2228,13 @@ const bundlesOf = (segments: Segment[]): Bundle[] => {
 };
 
 /** 矩形が束のどちら側にあるか（束の範囲にかからなければ undefined） */
-const sideOf = (
-  bundle: Bundle,
-  rect: Rect,
-): { side: "low" | "high"; edge: number } | undefined => {
+const sideOf = ({
+  bundle,
+  rect,
+}: {
+  bundle: Bundle;
+  rect: Rect;
+}): { side: "low" | "high"; edge: number } | undefined => {
   const vertical = bundle.axis === 1;
   const along = vertical ? rect.y : rect.x;
   const length = vertical ? rect.h : rect.w;
@@ -1980,14 +2247,17 @@ const sideOf = (
 };
 
 /** 束の両側の矩形（束の線の端点とその祖先を除き、clearance を含める）の間の通り道 */
-const corridorOf = (
-  bundle: Bundle,
-  context: { rects: Array<Rect & { id: string }>; skipped: Set<string> },
-): { low: number | undefined; high: number | undefined } => {
+const corridorOf = ({
+  bundle,
+  context,
+}: {
+  bundle: Bundle;
+  context: { rects: Array<Rect & { id: string }>; skipped: Set<string> };
+}): { low: number | undefined; high: number | undefined } => {
   const m = MAP_LAYOUT.clearance;
   const sides = context.rects
     .filter((rect) => !context.skipped.has(rect.id))
-    .flatMap((rect) => sideOf(bundle, rect) ?? []);
+    .flatMap((rect) => sideOf({ bundle, rect }) ?? []);
   const lows = sides.filter((s) => s.side === "low").map((s) => s.edge + m);
   const highs = sides.filter((s) => s.side === "high").map((s) => s.edge - m);
   return {
@@ -1997,10 +2267,13 @@ const corridorOf = (
 };
 
 /** 束の線を並べる最初の座標と、通り道に足りない幅 */
-const placeBundle = (
-  bundle: Bundle,
-  corridor: { low: number | undefined; high: number | undefined },
-): { first: number; lack: number } => {
+const placeBundle = ({
+  bundle,
+  corridor,
+}: {
+  bundle: Bundle;
+  corridor: { low: number | undefined; high: number | undefined };
+}): { first: number; lack: number } => {
   const width =
     MAP_LAYOUT.wireGap * (new Set(bundle.members.map((m) => m.wire)).size - 1);
   const { low, high } = corridor;
@@ -2017,10 +2290,13 @@ const placeBundle = (
 };
 
 /** ずらした線の端点を元の位置に戻し、端点から区間の向きへ clearance 進んだ点で折って、ずらした区間へつなぐ */
-const keepEnd = (
-  points: Array<[number, number]>,
-  original: { end: [number, number]; next: [number, number] },
-): Array<[number, number]> => {
+const keepEnd = ({
+  points,
+  original,
+}: {
+  points: Array<[number, number]>;
+  original: { end: [number, number]; next: [number, number] };
+}): Array<[number, number]> => {
   const { end, next } = original;
   const moved = points[0] as [number, number];
   if (moved[0] === end[0] && moved[1] === end[1]) return points;
@@ -2039,17 +2315,26 @@ const keepEnd = (
 };
 
 /** 線の始点と終点を元の位置に保つ */
-const keepEnds = (
-  wire: PlacedWire,
-  original: Array<[number, number]>,
-): PlacedWire => {
+const keepEnds = ({
+  wire,
+  original,
+}: {
+  wire: PlacedWire;
+  original: Array<[number, number]>;
+}): PlacedWire => {
   const first = original[0];
   const second = original[1];
   const last = original.at(-1);
   const beforeLast = original.at(-2);
   if (!first || !second || !last || !beforeLast) return wire;
-  const head = keepEnd(wire.points, { end: first, next: second });
-  const tail = keepEnd([...head].reverse(), { end: last, next: beforeLast });
+  const head = keepEnd({
+    points: wire.points,
+    original: { end: first, next: second },
+  });
+  const tail = keepEnd({
+    points: [...head].reverse(),
+    original: { end: last, next: beforeLast },
+  });
   return { ...wire, points: tail.reverse() };
 };
 
@@ -2080,14 +2365,14 @@ export const separateWires = (
       const size = bundle.axis === 0 ? rect.h : rect.w;
       return !(start < bundle.at && bundle.at < start + size);
     });
-    const { first, lack } = placeBundle(
+    const { first, lack } = placeBundle({
       bundle,
-      corridorOf(bundle, { rects: sides, skipped }),
-    );
+      corridor: corridorOf({ bundle, context: { rects: sides, skipped } }),
+    });
     crowded = Math.max(crowded, lack);
     const order = [
       ...new Set(bundle.members.map((member) => member.wire)),
-    ].sort((a, b) => a - b);
+    ].sort((...[a, b]) => a - b);
     const cross = bundle.axis === 0 ? 1 : 0;
     for (const member of bundle.members) {
       const value = first + order.indexOf(member.wire) * MAP_LAYOUT.wireGap;
@@ -2097,8 +2382,8 @@ export const separateWires = (
     }
   }
   return {
-    wires: wires.map((wire, k) =>
-      keepEnds(wire, (layout.wires[k] as PlacedWire).points),
+    wires: wires.map((...[wire, k]) =>
+      keepEnds({ wire, original: (layout.wires[k] as PlacedWire).points }),
     ),
     crowded,
   };
@@ -2114,11 +2399,15 @@ type WireEnd = {
 };
 
 /** 端の点を辺に持つノードの、辺に沿った始点と長さ（見つからなければ undefined） */
-const sideSpanOf = (
-  nodes: MapLayout["nodes"],
-  end: [number, number],
-  axis: 0 | 1,
-): { start: number; length: number } | undefined => {
+const sideSpanOf = ({
+  nodes,
+  end,
+  axis,
+}: {
+  nodes: MapLayout["nodes"];
+  end: [number, number];
+  axis: 0 | 1;
+}): { start: number; length: number } | undefined => {
   const cross = axis === 0 ? 1 : 0;
   const node = nodes.find((rect) => {
     const start = axis === 0 ? rect.x : rect.y;
@@ -2136,10 +2425,13 @@ const sideSpanOf = (
 };
 
 /** 端（と、2 点だけの線は中ほどで折った端の側）を、辺に沿って target へ動かす */
-const moveEnd = (
-  points: Array<[number, number]>,
-  end: { head: boolean; axis: 0 | 1; target: number },
-): Array<[number, number]> => {
+const moveEnd = ({
+  points,
+  end,
+}: {
+  points: Array<[number, number]>;
+  end: { head: boolean; axis: 0 | 1; target: number };
+}): Array<[number, number]> => {
   const { head, axis, target } = end;
   const ordered = head ? points : [...points].reverse();
   const [first, second] = ordered as [[number, number], [number, number]];
@@ -2163,10 +2455,13 @@ const moveEnd = (
 };
 
 /** 線の端の向こう側の点（3 つ目の点、無ければもう片方の端） */
-const farPointOf = (
-  points: Array<[number, number]>,
-  head: boolean,
-): [number, number] => {
+const farPointOf = ({
+  points,
+  head,
+}: {
+  points: Array<[number, number]>;
+  head: boolean;
+}): [number, number] => {
   if (points.length >= 3)
     return (head ? points[2] : points.at(-3)) as [number, number];
   return (head ? points.at(-1) : points[0]) as [number, number];
@@ -2183,7 +2478,7 @@ const wireEndGroups = (wires: PlacedWire[]): WireEnd[][] => {
       if (end[0] === next[0] && end[1] === next[1]) continue;
       // 端の区間が縦なら横の辺（x に沿って並べる）、横なら縦の辺
       const axis: 0 | 1 = end[0] === next[0] ? 0 : 1;
-      const order = farPointOf(points, head)[axis];
+      const order = farPointOf({ points, head })[axis];
       const key = `${Math.round(end[0])},${Math.round(end[1])}:${axis}`;
       groups.set(key, [
         ...(groups.get(key) ?? []),
@@ -2216,22 +2511,29 @@ export const spreadWireEnds = (layout: MapLayout): MapLayout["wires"] => {
   }));
   for (const ends of wireEndGroups(wires)) {
     if (ends.length < 2) continue;
-    const sorted = [...ends].sort((a, b) => a.order - b.order);
+    const sorted = [...ends].sort((...[a, b]) => a.order - b.order);
     const first = sorted[0] as WireEnd;
     const points = (wires[first.wire] as PlacedWire).points;
     const origin = (first.head ? points[0] : points.at(-1)) as [number, number];
-    const span = sideSpanOf(layout.nodes, origin, first.axis);
-    sorted.forEach((end, index) => {
+    const span = sideSpanOf({
+      nodes: layout.nodes,
+      end: origin,
+      axis: first.axis,
+    });
+    sorted.forEach((...[end, index]) => {
       const wire = wires[end.wire] as PlacedWire;
-      wire.points = moveEnd(wire.points, {
-        head: end.head,
-        axis: end.axis,
-        target: endTargetOf({
-          origin: origin[first.axis],
-          span,
-          index,
-          count: sorted.length,
-        }),
+      wire.points = moveEnd({
+        points: wire.points,
+        end: {
+          head: end.head,
+          axis: end.axis,
+          target: endTargetOf({
+            origin: origin[first.axis],
+            span,
+            index,
+            count: sorted.length,
+          }),
+        },
       });
     });
   }

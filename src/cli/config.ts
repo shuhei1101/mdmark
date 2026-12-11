@@ -41,10 +41,13 @@ async function isFile(path: string): Promise<boolean> {
 }
 
 /** `--config` があればそのパスを、無ければ今のフォルダから上へ順に最初に見つかった設定ファイルの絶対パスを返却する */
-export async function findConfigFile(
-  cwd: string,
-  explicit: string | undefined,
-): Promise<string> {
+export async function findConfigFile({
+  cwd,
+  explicit,
+}: {
+  cwd: string;
+  explicit?: string | undefined;
+}): Promise<string> {
   if (explicit !== undefined) {
     const path = resolve(cwd, explicit);
     if (await isFile(path)) {
@@ -126,10 +129,13 @@ export async function readLayeredConfig(options: {
 }
 
 /** 端末の設定と上のフォルダの設定ファイルを重ねて読み込み、読み込めない・構造が合わなければ `mdmark check` で確認できることを添えた誤りを投げる */
-export async function requireConfig(
-  cwd: string,
-  explicit: string | undefined,
-): Promise<LoadedConfig> {
+export async function requireConfig({
+  cwd,
+  explicit,
+}: {
+  cwd: string;
+  explicit?: string | undefined;
+}): Promise<LoadedConfig> {
   const layered = await readLayeredConfig({ cwd, explicit, purpose: "export" });
   const shown = (path: string) =>
     displayConfigPath({ path, base: cwd, home: homedir() });

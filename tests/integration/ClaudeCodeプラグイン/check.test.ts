@@ -25,7 +25,13 @@ function toLine(issue: Issue): string {
 }
 
 /** フォルダの下のファイルの中身を、パスと並べて読み込む */
-async function snapshot(dir: string, paths: string[]): Promise<string[]> {
+async function snapshot({
+  dir,
+  paths,
+}: {
+  dir: string;
+  paths: string[];
+}): Promise<string[]> {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
 }
 
@@ -55,44 +61,47 @@ test("test_normal", async () => {
     "a.mark.md": "# A\n",
     "b.mark.md": "# B\n",
   };
-  await writeFiles(dir, files);
-  const before = await snapshot(dir, Object.keys(files));
+  await writeFiles({ root: dir, files });
+  const before = await snapshot({ dir, paths: Object.keys(files) });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   expect(JSON.parse(result.texts[0] ?? "")).toEqual({ issues: [] });
-  expect(await snapshot(dir, Object.keys(files))).toEqual(before);
+  expect(await snapshot({ dir, paths: Object.keys(files) })).toEqual(before);
 });
 
 // CLI と同じずれを一覧で返却する（正常系）
 test("test_normal_when_drift", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: index.yaml",
-      "build:",
-      '  include: ["*.md"]',
-      "",
-    ].join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: a",
-      "    path: a.md",
-      "    title: A",
-      "  - id: old",
-      "    path: old.md",
-      "    title: Old",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: index.yaml",
+        "build:",
+        '  include: ["*.md"]',
+        "",
+      ].join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: a",
+        "    path: a.md",
+        "    title: A",
+        "  - id: old",
+        "    path: old.md",
+        "    title: Old",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+    },
   });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
@@ -102,7 +111,7 @@ test("test_normal_when_drift", async () => {
     "mdmark.config.yaml:build:schema",
     "index.yaml:docs[1].path:missing_doc",
   ]);
-  const cli = await runCli(["check"], dir);
+  const cli = await runCli({ args: ["check"], cwd: dir });
   expect(linesOf(cli.stdout).slice(0, -1)).toEqual(issues.map(toLine));
 });
 
@@ -110,10 +119,10 @@ test("test_normal_when_drift", async () => {
 test("test_error_when_config_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, { "a.md": "# A\n" });
+  await writeFiles({ root: dir, files: { "a.md": "# A\n" } });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("mdmark.config.yaml");
@@ -126,7 +135,11 @@ test("test_normal_when_base_given", async () => {
   const dir = await createChangeTogetherDir(createTempDir);
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "check", { base: BASE_TAG });
+  const result = await callTool({
+    client,
+    name: "check",
+    args: { base: BASE_TAG },
+  });
   // 検証
   expect(result.isError).toBe(false);
   const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
@@ -136,7 +149,7 @@ test("test_normal_when_base_given", async () => {
     where: "",
     kind: "missed_change_together",
   });
-  const cli = await runCli(["check", "--base", BASE_TAG], dir);
+  const cli = await runCli({ args: ["check", "--base", BASE_TAG], cwd: dir });
   expect(linesOf(cli.stdout).slice(0, -1)).toEqual(issues.map(toLine));
 });
 
@@ -176,11 +189,11 @@ test("test_normal_when_plain_md_has_marks", async () => {
       "",
     ].join("\n"),
   };
-  await writeFiles(dir, files);
-  const before = await snapshot(dir, Object.keys(files));
+  await writeFiles({ root: dir, files });
+  const before = await snapshot({ dir, paths: Object.keys(files) });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
@@ -191,9 +204,9 @@ test("test_normal_when_plain_md_has_marks", async () => {
     kind: "plain_md_with_marks",
   });
   expect(issues[0]?.message).toContain("b.mark.md");
-  const cli = await runCli(["check"], dir);
+  const cli = await runCli({ args: ["check"], cwd: dir });
   expect(linesOf(cli.stdout).slice(0, -1)).toEqual(issues.map(toLine));
-  expect(await snapshot(dir, Object.keys(files))).toEqual(before);
+  expect(await snapshot({ dir, paths: Object.keys(files) })).toEqual(before);
 });
 
 // project_dir を持たない呼び出しを、作業のフォルダを読み込まずにエラーにする（異常系）
@@ -201,7 +214,7 @@ test("test_error_when_project_dir_missing", async () => {
   // 準備
   const client = await connectHttp();
   // 実行
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("project_dir");
@@ -243,14 +256,22 @@ test("test_normal_when_text_and_key", async () => {
       "",
     ].join("\n"),
   };
-  await writeFiles(dir, files);
-  const before = await snapshot(dir, Object.keys(files));
+  await writeFiles({ root: dir, files });
+  const before = await snapshot({ dir, paths: Object.keys(files) });
   const client = await connectHttp({ projectDir: dir });
   // 実行
-  const byText = await callTool(client, "check", { text: body });
-  const byKey = await callTool(client, "check", {
-    file: "records.yaml",
-    key: "items[0].body",
+  const byText = await callTool({
+    client,
+    name: "check",
+    args: { text: body },
+  });
+  const byKey = await callTool({
+    client,
+    name: "check",
+    args: {
+      file: "records.yaml",
+      key: "items[0].body",
+    },
   });
   // 検証
   expect(byText.isError).toBe(false);
@@ -263,14 +284,14 @@ test("test_normal_when_text_and_key", async () => {
   expect(
     keyIssues.map(({ file, where, kind }) => ({ file, where, kind })),
   ).toEqual([{ file: "records.yaml", where: "8", kind: "unknown_mark" }]);
-  const cliText = await runCli(["check", "--text", body], dir);
-  const cliKey = await runCli(
-    ["check", "--file", "records.yaml", "--key", "items[0].body"],
-    dir,
-  );
+  const cliText = await runCli({ args: ["check", "--text", body], cwd: dir });
+  const cliKey = await runCli({
+    args: ["check", "--file", "records.yaml", "--key", "items[0].body"],
+    cwd: dir,
+  });
   expect(linesOf(cliText.stdout).slice(0, -1)).toEqual(textIssues.map(toLine));
   expect(linesOf(cliKey.stdout).slice(0, -1)).toEqual(keyIssues.map(toLine));
-  expect(await snapshot(dir, Object.keys(files))).toEqual(before);
+  expect(await snapshot({ dir, paths: Object.keys(files) })).toEqual(before);
 });
 
 // CLI と同じ include_target_missing のずれを返却し、説明文で取り込み先も点検すると通知する（正常系（取り込み先が無い））
@@ -302,12 +323,12 @@ test("test_normal_when_include_targets_missing", async () => {
     "docs/共通/手順.md": "## 実行\n\n実行の段落\n",
     "src/app.ts": "1\n2\n3\n4\n5\n",
   };
-  await writeFiles(dir, files);
-  const before = await snapshot(dir, Object.keys(files));
+  await writeFiles({ root: dir, files });
+  const before = await snapshot({ dir, paths: Object.keys(files) });
   const client = await connectHttp({ projectDir: dir });
   // 実行
   const { tools } = await client.listTools();
-  const result = await callTool(client, "check", {});
+  const result = await callTool({ client, name: "check", args: {} });
   // 検証
   const check = tools.find((tool) => tool.name === "check");
   expect(check?.description).toContain("include のマーカーの取り込み先");
@@ -316,9 +337,9 @@ test("test_normal_when_include_targets_missing", async () => {
   expect(
     issues.filter((issue) => issue.kind === "include_target_missing"),
   ).toHaveLength(3);
-  const cli = await runCli(["check"], dir);
+  const cli = await runCli({ args: ["check"], cwd: dir });
   expect(linesOf(cli.stdout).slice(0, -1)).toEqual(issues.map(toLine));
-  expect(await snapshot(dir, Object.keys(files))).toEqual(before);
+  expect(await snapshot({ dir, paths: Object.keys(files) })).toEqual(before);
 });
 
 // ツールの一覧で、check の annotations がインターフェース定義の read_only・destructive と一致する（正常系）

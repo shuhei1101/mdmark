@@ -34,7 +34,7 @@ function renderOptions(options: {
 }): string {
   const { revisions, selected, disabledFrom, disabledAt } = options;
   return revisions
-    .map((revision, position) => {
+    .map((...[revision, position]) => {
       const disabled =
         position === disabledAt ||
         (disabledFrom !== undefined && position >= disabledFrom);

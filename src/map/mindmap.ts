@@ -77,7 +77,13 @@ const labelOf = (text: string): string =>
   plainMarkdownLabel(text.trim().replace(/^"([\s\S]*)"$/, "$1")).trim();
 
 /** 2 つ目の根の行の項目 */
-const secondRoot = (line: number, text: string): MapProblem => ({
+const secondRoot = ({
+  line,
+  text,
+}: {
+  line: number;
+  text: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${text}\` は根より浅いか同じ字下げのため、2 つ目の根になります。マインドマップの根は 1 つにし、この行を根より深く字下げしてください。`,
@@ -105,31 +111,42 @@ type ParseState = {
 };
 
 /** 項目の行でない（1 行目・空の行・コメント・`::icon()`・`:::`）か */
-const isSkipped = (line: number, text: string): boolean =>
+const isSkipped = ({ line, text }: { line: number; text: string }): boolean =>
   line === 0 ||
   text === "" ||
   text.startsWith("%%") ||
   SKIPPED_LINE_RE.test(text);
 
 /** 字下げがより浅い最も近い項目（より深いか同じ字下げの項目は親の候補から除く） */
-const parentAt = (
-  state: ParseState,
-  indent: number,
-): MindmapItem | undefined => {
+const parentAt = ({
+  state,
+  indent,
+}: {
+  state: ParseState;
+  indent: number;
+}): MindmapItem | undefined => {
   while ((state.stack.at(-1)?.indent ?? -1) >= indent) state.stack.pop();
   return state.stack.at(-1)?.item;
 };
 
 /** 項目の行 1 つを、直前までの項目のうち字下げがより浅い最も近い項目の子にする */
-const readItemLine = (state: ParseState, raw: string, line: number): void => {
+const readItemLine = ({
+  state,
+  raw,
+  line,
+}: {
+  state: ParseState;
+  raw: string;
+  line: number;
+}): void => {
   const text = raw.trim();
-  if (isSkipped(line, text)) return;
+  if (isSkipped({ line, text })) return;
   const indent = raw.length - raw.trimStart().length;
   if (state.rootIndent !== undefined && indent <= state.rootIndent) {
-    state.problems.push(secondRoot(line, text));
+    state.problems.push(secondRoot({ line, text }));
     return;
   }
-  const parent = parentAt(state, indent);
+  const parent = parentAt({ state, indent });
   const shape = readShape(text);
   const item: MindmapItem = {
     order: state.items.length,
@@ -153,8 +170,8 @@ export const parseMindmap = (source: string): Mindmap => {
     stack: [],
     rootIndent: undefined,
   };
-  joinMarkdownStrings(source.split(/\r?\n/)).forEach((raw, line) => {
-    readItemLine(state, raw, line);
+  joinMarkdownStrings(source.split(/\r?\n/)).forEach((...[raw, line]) => {
+    readItemLine({ state, raw, line });
   });
   const { items, problems } = state;
   const ambiguous = ambiguousLabels(items);

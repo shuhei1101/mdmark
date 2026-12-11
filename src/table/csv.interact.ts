@@ -24,7 +24,13 @@ const menuButtonOf = (wrapper: HTMLElement): HTMLElement | undefined =>
   );
 
 /** 囲みの表と元の CSV を入れ替え、出した側のボタンへフォーカスを移す */
-const showRaw = (wrapper: HTMLElement, shown: boolean): void => {
+const showRaw = ({
+  wrapper,
+  shown,
+}: {
+  wrapper: HTMLElement;
+  shown: boolean;
+}): void => {
   const table = wrapper.querySelector(TABLE_SELECTOR);
   const toggle = wrapper.querySelector<HTMLElement>(
     ":scope > .mdmark-raw-toggle",
@@ -53,10 +59,10 @@ const showRaw = (wrapper: HTMLElement, shown: boolean): void => {
 
 /** CSV の表の元の CSV の右上に「表で表示」のボタンを配置し、表のメニューの「元の CSV を表示」と「表で表示」で表と元の CSV を入れ替える。並べ替え・絞り込み・ピン止めの状態は触らない */
 export const attachCsvRaw = (root: HTMLElement): (() => void) => {
-  const wrappers = ownedElements<HTMLElement>(
+  const wrappers = ownedElements<HTMLElement>({
     root,
-    'div.mdmark-table[data-source="csv"]',
-  );
+    selector: 'div.mdmark-table[data-source="csv"]',
+  });
   const added: Element[] = [];
   for (const wrapper of wrappers) {
     const raw = rawOf(wrapper);
@@ -79,10 +85,13 @@ export const attachCsvRaw = (root: HTMLElement): (() => void) => {
     const wrapper = button?.closest<HTMLElement>(
       'div.mdmark-table[data-source="csv"]',
     );
-    if (!button || !wrapper || !ownsElement(root, button)) {
+    if (!button || !wrapper || !ownsElement({ root, element: button })) {
       return;
     }
-    showRaw(wrapper, !button.classList.contains("mdmark-raw-toggle"));
+    showRaw({
+      wrapper,
+      shown: !button.classList.contains("mdmark-raw-toggle"),
+    });
   };
   root.addEventListener("click", onClick);
   return () => {

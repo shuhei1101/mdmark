@@ -24,9 +24,9 @@ test("test_default", async () => {
   // 検証
   const mark = await readMark(page);
   expect(mark.color).toBe(mark.paragraph);
-  expect(contrastRatio(mark.color, mark.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: mark.color, second: mark.background }),
+  ).toBeGreaterThanOrEqual(4.5);
 });
 
 // 色の名前の面にする（Colored）
@@ -39,7 +39,7 @@ test("test_colored", async () => {
   const plain = await readMark(defaultPage);
   expect(colored.background).not.toBe(plain.background);
   expect(
-    contrastRatio(colored.color, colored.background),
+    contrastRatio({ first: colored.color, second: colored.background }),
   ).toBeGreaterThanOrEqual(4.5);
 });
 
@@ -59,7 +59,7 @@ test("test_dark", async () => {
   const page = await holder.openStory("parts-highlight--dark");
   // 検証
   const mark = await readMark(page);
-  expect(contrastRatio(mark.color, mark.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: mark.color, second: mark.background }),
+  ).toBeGreaterThanOrEqual(4.5);
 });

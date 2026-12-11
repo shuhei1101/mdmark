@@ -38,11 +38,15 @@ export function commentText(root: HTMLElement): CommentText {
 }
 
 /** 範囲の端（要素の中の位置を含む）を、本文の文字の中の位置にする */
-function positionOf(
-  collected: CommentText,
-  container: Node,
-  offset: number,
-): number {
+function positionOf({
+  collected,
+  container,
+  offset,
+}: {
+  collected: CommentText;
+  container: Node;
+  offset: number;
+}): number {
   const hit = collected.nodes.find(({ node }) => node === container);
   if (hit) {
     return hit.start + offset;
@@ -68,8 +72,16 @@ export function draftFromRange(options: {
 }): MdmarkCommentDraft {
   const { root, range, body } = options;
   const collected = commentText(root);
-  let start = positionOf(collected, range.startContainer, range.startOffset);
-  let end = positionOf(collected, range.endContainer, range.endOffset);
+  let start = positionOf({
+    collected,
+    container: range.startContainer,
+    offset: range.startOffset,
+  });
+  let end = positionOf({
+    collected,
+    container: range.endContainer,
+    offset: range.endOffset,
+  });
   // 選んだ文字の前後の空白を落とし、落とした分だけ位置をずらす
   const raw = collected.text.slice(start, end);
   start += raw.length - raw.trimStart().length;
@@ -96,7 +108,13 @@ export type CommentAnchor = {
 };
 
 /** `quote` が本文に現れる位置を全て返却する */
-function occurrences(text: string, quote: string): number[] {
+function occurrences({
+  text,
+  quote,
+}: {
+  text: string;
+  quote: string;
+}): number[] {
   const positions: number[] = [];
   for (
     let found = text.indexOf(quote);
@@ -109,12 +127,18 @@ function occurrences(text: string, quote: string): number[] {
 }
 
 /** コメント 1 つの `quote` の始まりの位置を探す。前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置。見つからなければ `undefined` */
-function findStart(text: string, comment: MdmarkComment): number | undefined {
+function findStart({
+  text,
+  comment,
+}: {
+  text: string;
+  comment: MdmarkComment;
+}): number | undefined {
   const full = text.indexOf(comment.prefix + comment.quote + comment.suffix);
   if (full >= 0) {
     return full + comment.prefix.length;
   }
-  const only = occurrences(text, comment.quote);
+  const only = occurrences({ text, quote: comment.quote });
   return only.length === 1 ? only[0] : undefined;
 }
 
@@ -142,15 +166,19 @@ export function stripForMatch(options: {
 }
 
 /** コメント 1 つの箇所を探す。`matchIgnore` があれば、除いた本文の文字 `stripped` の中で、コメントから空白と除外する文字を除いて探し、除く前の位置に戻す。除いた `quote` が空か、見つからなければ `undefined` */
-function findRange(
-  text: string,
-  comment: MdmarkComment,
+function findRange({
+  text,
+  comment,
+  match,
+}: {
+  text: string;
+  comment: MdmarkComment;
   match:
     | { ignore: string; stripped: { text: string; positions: number[] } }
-    | undefined,
-): { start: number; end: number } | undefined {
+    | undefined;
+}): { start: number; end: number } | undefined {
   if (match === undefined) {
-    const start = findStart(text, comment);
+    const start = findStart({ text, comment });
     return start === undefined
       ? undefined
       : { start, end: start + comment.quote.length };
@@ -164,7 +192,9 @@ function findRange(
     suffix: strip(comment.suffix),
   };
   const start =
-    target.quote === "" ? undefined : findStart(stripped.text, target);
+    target.quote === ""
+      ? undefined
+      : findStart({ text: stripped.text, comment: target });
   if (start === undefined) {
     return undefined;
   }
@@ -195,7 +225,7 @@ export function locateComments(options: {
           stripped: stripForMatch({ text, ignore: matchIgnore }),
         };
   for (const comment of comments) {
-    const range = findRange(text, comment, match);
+    const range = findRange({ text, comment, match });
     if (range === undefined) {
       orphans.push(comment);
       continue;
@@ -211,7 +241,9 @@ export function locateComments(options: {
   }
   // 始まりの順に並べ、前の箇所と重なる箇所のコメントは見つからないものにする
   const anchors: CommentAnchor[] = [];
-  for (const anchor of [...found.values()].sort((a, b) => a.start - b.start)) {
+  for (const anchor of [...found.values()].sort(
+    (...[a, b]) => a.start - b.start,
+  )) {
     const previous = anchors.at(-1);
     if (previous && anchor.start < previous.end) {
       orphans.push(...anchor.comments);

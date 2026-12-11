@@ -13,7 +13,10 @@ async function createSettings(): Promise<{
   templatesDir: string;
 }> {
   const settingsDir = await createTempDir();
-  await writeFiles(settingsDir, { "settings.yaml": "features: {}\n" });
+  await writeFiles({
+    root: settingsDir,
+    files: { "settings.yaml": "features: {}\n" },
+  });
   return {
     env: { MDMARK_CONFIG: join(settingsDir, "settings.yaml") },
     templatesDir: join(settingsDir, "templates", "css"),
@@ -24,25 +27,28 @@ async function createSettings(): Promise<{
 test("test_normal", async () => {
   // 準備
   const { env, templatesDir } = await createSettings();
-  await writeFiles(templatesDir, {
-    "templates.yaml": [
-      "schema: 1",
-      "templates:",
-      "  - name: brand",
-      "    file: brand.css",
-      "    description: 見出しを社の色にする",
-      "    tags: [見出し, 色]",
-      "  - name: paper",
-      "    file: paper.css",
-      "    description: 紙の色",
-      "",
-    ].join("\n"),
-    "brand.css": "h1 { color: #c00; }",
-    "paper.css": "body { background: #fffdf5; }",
+  await writeFiles({
+    root: templatesDir,
+    files: {
+      "templates.yaml": [
+        "schema: 1",
+        "templates:",
+        "  - name: brand",
+        "    file: brand.css",
+        "    description: 見出しを社の色にする",
+        "    tags: [見出し, 色]",
+        "  - name: paper",
+        "    file: paper.css",
+        "    description: 紙の色",
+        "",
+      ].join("\n"),
+      "brand.css": "h1 { color: #c00; }",
+      "paper.css": "body { background: #fffdf5; }",
+    },
   });
   const client = await connectHttp({ projectDir: await createTempDir(), env });
   // 実行
-  const result = await callTool(client, "list_templates", {});
+  const result = await callTool({ client, name: "list_templates", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   expect(JSON.parse(result.texts[0] ?? "").templates).toEqual([
@@ -67,7 +73,7 @@ test("test_normal_when_folder_missing", async () => {
   const { env, templatesDir } = await createSettings();
   const client = await connectHttp({ projectDir: await createTempDir(), env });
   // 実行
-  const result = await callTool(client, "list_templates", {});
+  const result = await callTool({ client, name: "list_templates", args: {} });
   // 検証
   expect(result.isError).toBe(false);
   expect(JSON.parse(result.texts[0] ?? "").templates).toEqual([]);
@@ -78,13 +84,16 @@ test("test_normal_when_folder_missing", async () => {
 test("test_error_when_index_invalid", async () => {
   // 準備
   const { env, templatesDir } = await createSettings();
-  await writeFiles(templatesDir, {
-    "templates.yaml":
-      "schema: 1\ntemplates:\n  - name: brand\n    description: x\n",
+  await writeFiles({
+    root: templatesDir,
+    files: {
+      "templates.yaml":
+        "schema: 1\ntemplates:\n  - name: brand\n    description: x\n",
+    },
   });
   const client = await connectHttp({ projectDir: await createTempDir(), env });
   // 実行
-  const result = await callTool(client, "list_templates", {});
+  const result = await callTool({ client, name: "list_templates", args: {} });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain(join(templatesDir, "templates.yaml"));

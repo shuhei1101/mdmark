@@ -47,10 +47,13 @@ function nestHeadings(headings: SideTocHeading[]): SideTocItem[] {
 }
 
 /** 項目の並びを `li` の並びにする */
-function renderItems(
-  items: SideTocItem[],
-  current: string | undefined,
-): string {
+function renderItems({
+  items,
+  current,
+}: {
+  items: SideTocItem[];
+  current: string | undefined;
+}): string {
   return items
     .map(({ heading, children }) => {
       const mark = heading.id === current ? ' aria-current="location"' : "";
@@ -66,7 +69,7 @@ function renderItems(
           : "";
       const link = `<a href="#${escapeHtml(heading.id)}" data-heading-id="${escapeHtml(heading.id)}"${mark}${changed}>${text}${marker}</a>`;
       const nested = children.length
-        ? `<ul>${renderItems(children, current)}</ul>`
+        ? `<ul>${renderItems({ items: children, current })}</ul>`
         : "";
       return `<li>${link}${nested}</li>`;
     })
@@ -87,7 +90,13 @@ function renderFoldAll(): string {
 }
 
 /** 右端の線を見出しの数だけ並べた HTML を返却する */
-function renderBars(headings: SideTocHeading[], current: string | undefined) {
+function renderBars({
+  headings,
+  current,
+}: {
+  headings: SideTocHeading[];
+  current: string | undefined;
+}) {
   return headings
     .map(
       ({ level, id, changed }) =>
@@ -108,9 +117,17 @@ const MARKDOWN_COPY_ICONS = {
 
 /** Markdown でコピー・Markdown でエクスポートのボタンと、読み上げの文を入れる要素の HTML を返却する */
 function renderMarkdownButtons(copy: MarkdownCopyState): string {
-  const button = (name: string, label: string, icon: string): string =>
+  const button = ({
+    name,
+    label,
+    icon,
+  }: {
+    name: string;
+    label: string;
+    icon: string;
+  }): string =>
     `<button class="mdmark-markdown-button" type="button" data-markdown="${name}" aria-label="${label}" title="${label}">${icon}</button>`;
-  return `<div class="mdmark-side-toc-markdown" role="group" aria-label="Markdown">${button("copy", "Markdown でコピー", iconSvg(MARKDOWN_COPY_ICONS[copy]))}${button("export", "Markdown でエクスポート", iconSvg("download"))}<span class="mdmark-visually-hidden" role="status"></span></div>`;
+  return `<div class="mdmark-side-toc-markdown" role="group" aria-label="Markdown">${button({ name: "copy", label: "Markdown でコピー", icon: iconSvg(MARKDOWN_COPY_ICONS[copy]) })}${button({ name: "export", label: "Markdown でエクスポート", icon: iconSvg("download") })}<span class="mdmark-visually-hidden" role="status"></span></div>`;
 }
 
 /** パネルの頭（すべて展開・すべて折りたたむのボタン、Markdown のボタン、ピン止めのボタン）の HTML を返却する */
@@ -204,10 +221,10 @@ export function renderSideToc(options: {
     panelId = DEFAULT_PANEL_ID,
   } = options;
   const escapedPanelId = escapeHtml(panelId);
-  const bars = renderBars(headings, current);
+  const bars = renderBars({ headings, current });
   const markdown = markdownOptionsOf(options);
   const head = renderHead({ sections, pinned, ...markdown });
   const panel = renderMarkdownPanel({ ...markdown, panelId });
   const flags = `${open ? " data-open" : ""}${pinned ? " data-pinned" : ""}`;
-  return `<aside class="mdmark-side-toc" data-mode="${mode}"${flags}><button class="mdmark-side-toc-toggle" type="button" aria-expanded="${open}" aria-controls="${escapedPanelId}" aria-label="目次を表示" title="目次を表示"><span class="mdmark-side-toc-toggle-wide">${iconSvg("ellipsis")}</span><span class="mdmark-side-toc-toggle-narrow">${iconSvg("panel-right")}</span></button><div class="mdmark-side-toc-rail" aria-hidden="true">${bars}</div><nav class="mdmark-side-toc-panel" id="${escapedPanelId}" aria-label="右側の目次">${head}${panel}<ul class="mdmark-side-toc-list">${renderItems(nestHeadings(headings), current)}</ul></nav></aside>`;
+  return `<aside class="mdmark-side-toc" data-mode="${mode}"${flags}><button class="mdmark-side-toc-toggle" type="button" aria-expanded="${open}" aria-controls="${escapedPanelId}" aria-label="目次を表示" title="目次を表示"><span class="mdmark-side-toc-toggle-wide">${iconSvg("ellipsis")}</span><span class="mdmark-side-toc-toggle-narrow">${iconSvg("panel-right")}</span></button><div class="mdmark-side-toc-rail" aria-hidden="true">${bars}</div><nav class="mdmark-side-toc-panel" id="${escapedPanelId}" aria-label="右側の目次">${head}${panel}<ul class="mdmark-side-toc-list">${renderItems({ items: nestHeadings(headings), current })}</ul></nav></aside>`;
 }

@@ -24,7 +24,7 @@ export function splitKeyPath(path: string): {
   const names = path.split(".").filter((name) => name !== "");
   const parents = names
     .slice(0, -1)
-    .map((_, index) => names.slice(0, index + 1).join("."));
+    .map((...[_, index]) => names.slice(0, index + 1).join("."));
   return { names, parents };
 }
 
@@ -45,7 +45,13 @@ export function planTreeRows(keys: string[]): TreeRowPlan[] {
   const positions = firstPositions(keys);
   const rows: TreeRowPlan[] = [];
   const placed = new Set<string>();
-  const place = (path: string, source: number | undefined): void => {
+  const place = ({
+    path,
+    source,
+  }: {
+    path: string;
+    source: number | undefined;
+  }): void => {
     const { names, parents } = splitKeyPath(path);
     rows.push({
       path,
@@ -62,7 +68,7 @@ export function planTreeRows(keys: string[]): TreeRowPlan[] {
     const path = key.trim();
     if (path === "") {
       // 空のキーの行は深さ 0 の行としてそのまま残す
-      place("", index);
+      place({ path: "", source: index });
       continue;
     }
     if (placed.has(path)) {
@@ -71,10 +77,10 @@ export function planTreeRows(keys: string[]): TreeRowPlan[] {
     for (const parent of splitKeyPath(path).parents) {
       if (!placed.has(parent)) {
         // 後ろに記載した親の行は、その子の前の場所で親にする
-        place(parent, positions.get(parent));
+        place({ path: parent, source: positions.get(parent) });
       }
     }
-    place(path, index);
+    place({ path, source: index });
   }
   const parents = new Set(rows.map((row) => row.parent));
   for (const row of rows) {
@@ -116,7 +122,13 @@ function isContent(line: string): boolean {
 type PathStack = Array<{ indent: number; path: string }>;
 
 /** インデントより浅い親のキーのパス（無ければ `""`）。深い・同じインデントの行は並びから取り除く */
-function parentPath(stack: PathStack, indent: number): string {
+function parentPath({
+  stack,
+  indent,
+}: {
+  stack: PathStack;
+  indent: number;
+}): string {
   while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) {
     stack.pop();
   }
@@ -124,15 +136,18 @@ function parentPath(stack: PathStack, indent: number): string {
 }
 
 /** 行の中身が `- ` の配列の要素なら、親のキーのパス（`[]` 付き）の下に配置し、`- ` の後ろの列と中身を返却する */
-function enterItem(
-  stack: PathStack,
-  at: { column: number; rest: string },
-): { column: number; rest: string } {
+function enterItem({
+  stack,
+  at,
+}: {
+  stack: PathStack;
+  at: { column: number; rest: string };
+}): { column: number; rest: string } {
   const { column, rest } = at;
   if (rest !== "-" && !rest.startsWith("- ")) {
     return at;
   }
-  const parent = parentPath(stack, column);
+  const parent = parentPath({ stack, indent: column });
   stack.push({
     indent: column,
     path: parent.endsWith("[]") ? parent : `${parent}[]`,
@@ -145,7 +160,13 @@ function enterItem(
 }
 
 /** 値の無いキーの次の中身の行が、キーを持つ `- ` の要素か（このキーの値はキーを持つ要素の配列） */
-function opensKeyedItems(next: string | undefined, column: number): boolean {
+function opensKeyedItems({
+  next,
+  column,
+}: {
+  next: string | undefined;
+  column: number;
+}): boolean {
   const nextRest = next?.trimStart() ?? "";
   return (
     next !== undefined &&
@@ -167,12 +188,12 @@ function keyLine(options: {
   if (key?.[1] === undefined) {
     return undefined;
   }
-  const parent = parentPath(stack, at.column);
+  const parent = parentPath({ stack, indent: at.column });
   const name = unquote(key[1]);
   const value = at.rest.slice(key[0].length).trim();
   const path = parent === "" ? name : `${parent}.${name}`;
   if (value === "" || value.startsWith("#")) {
-    const items = opensKeyedItems(next(), at.column);
+    const items = opensKeyedItems({ next: next(), column: at.column });
     return { path: items ? `${path}[]` : path, block: false };
   }
   return { path, block: BLOCK_SCALAR.test(value) };
@@ -192,7 +213,10 @@ export function yamlLinePaths(lines: string[]): Array<string | undefined> {
       continue;
     }
     blockIndent = undefined;
-    const at = enterItem(stack, { column: indent, rest: line.slice(indent) });
+    const at = enterItem({
+      stack,
+      at: { column: indent, rest: line.slice(indent) },
+    });
     const found = keyLine({
       stack,
       at,

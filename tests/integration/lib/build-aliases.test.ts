@@ -52,11 +52,15 @@ const COMMANDS_SOURCE = {
 };
 
 /** 種類を `alias_type` にした、ファイル 1 つを 1 件にする行 */
-function typedRow(
-  id: string,
-  aliasType: string,
-  extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+function typedRow({
+  id,
+  aliasType,
+  extra = {},
+}: {
+  id: string;
+  aliasType: string;
+  extra?: Record<string, unknown>;
+}): Record<string, unknown> {
   return {
     id,
     paths: [`${id}/*.yaml`],
@@ -72,8 +76,8 @@ test("test_normal", async () => {
   const rows = [
     TERMS_ROW,
     COMMANDS_ROW,
-    { ...typedRow("off", "term"), enabled: false },
-    typedRow("servers", "env"),
+    { ...typedRow({ id: "off", aliasType: "term" }), enabled: false },
+    typedRow({ id: "servers", aliasType: "env" }),
   ];
   const sources = [
     TERMS_SOURCE,
@@ -122,19 +126,27 @@ test("test_normal_when_invalid_rows", async () => {
   const rows = [
     TERMS_ROW,
     // 1: records のキーがファイルに無い
-    typedRow("no-records", "term", { records: "items" }),
+    typedRow({
+      id: "no-records",
+      aliasType: "term",
+      extra: { records: "items" },
+    }),
     // 2: description を取る列 missing_col がレコードに無い
-    typedRow("no-column", "term", {
-      metadata: { description: "missing_col" },
+    typedRow({
+      id: "no-column",
+      aliasType: "term",
+      extra: {
+        metadata: { description: "missing_col" },
+      },
     }),
     // 3: 行の alias_type が種類に無い
-    typedRow("unknown-type", "memo"),
+    typedRow({ id: "unknown-type", aliasType: "memo" }),
     // 4: command が空
-    typedRow("empty-command", "command"),
+    typedRow({ id: "empty-command", aliasType: "command" }),
     // 5: 行の id が terms と同じ
-    typedRow("terms", "term"),
+    typedRow({ id: "terms", aliasType: "term" }),
     // 6: エイリアスの id が terms のレコード ws と同じ
-    typedRow("dup-alias", "term"),
+    typedRow({ id: "dup-alias", aliasType: "term" }),
   ];
   const sources = [
     TERMS_SOURCE,

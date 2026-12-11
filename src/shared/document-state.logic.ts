@@ -81,10 +81,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** オブジェクトの値のうち `accept` に合うものだけを残す */
-const pickEntries = <Value>(
-  record: Record<string, unknown>,
-  accept: (value: Record<string, unknown>) => Value | undefined,
-): Record<string, Value> => {
+const pickEntries = <Value>({
+  record,
+  accept,
+}: {
+  record: Record<string, unknown>;
+  accept: (value: Record<string, unknown>) => Value | undefined;
+}): Record<string, Value> => {
   const picked: Record<string, Value> = {};
   for (const [key, value] of Object.entries(record)) {
     const accepted = isRecord(value) ? accept(value) : undefined;
@@ -160,10 +163,10 @@ export const readDocumentState = (options: {
     return undefined;
   }
   return {
-    sections: pickEntries(parsed.sections, toOpenState),
-    parts: pickEntries(parsed.parts, toOpenState),
-    tabs: pickEntries(parsed.tabs, toTabState),
-    tables: pickEntries(parsed.tables, toTableState),
+    sections: pickEntries({ record: parsed.sections, accept: toOpenState }),
+    parts: pickEntries({ record: parsed.parts, accept: toOpenState }),
+    tabs: pickEntries({ record: parsed.tabs, accept: toTabState }),
+    tables: pickEntries({ record: parsed.tables, accept: toTableState }),
     ...readOptionalRecords(parsed),
   };
 };
@@ -172,7 +175,7 @@ export const readDocumentState = (options: {
 const readOptionalRecords = (
   parsed: Record<string, unknown>,
 ): Pick<DocumentState, "maps" | "diagramHeights" | "mediaWidths"> => ({
-  maps: pickEntries(recordOr(parsed.maps), toMapState),
+  maps: pickEntries({ record: recordOr(parsed.maps), accept: toMapState }),
   diagramHeights: pickSizes(recordOr(parsed.diagramHeights)),
   mediaWidths: pickSizes(recordOr(parsed.mediaWidths)),
 });
@@ -238,15 +241,18 @@ export const writeDocumentState = (options: {
 };
 
 /** `set`・`delete`・`clear` の後に `notify` を呼ぶ `Map` */
-const notifyingMap = <Value>(
-  entries: Record<string, Value>,
-  notify: () => void,
-): Map<string, Value> => {
+const notifyingMap = <Value>({
+  entries,
+  notify,
+}: {
+  entries: Record<string, Value>;
+  notify: () => void;
+}): Map<string, Value> => {
   const map = new Map<string, Value>(Object.entries(entries));
   const set = map.set.bind(map);
   const remove = map.delete.bind(map);
   const clear = map.clear.bind(map);
-  map.set = (key, value) => {
+  map.set = (...[key, value]) => {
     set(key, value);
     notify();
     return map;
@@ -299,13 +305,13 @@ export const createDocumentStates = (options: {
   };
   const state = stored ?? EMPTY_DOCUMENT_STATE;
   return {
-    sectionStates: notifyingMap(state.sections, notify),
-    partStates: notifyingMap(state.parts, notify),
-    tabStates: notifyingMap(state.tabs, notify),
-    tableStates: notifyingMap(state.tables, notify),
-    mapStates: notifyingMap(state.maps, notify),
-    diagramHeights: notifyingMap(state.diagramHeights, notify),
-    mediaWidths: notifyingMap(state.mediaWidths, notify),
+    sectionStates: notifyingMap({ entries: state.sections, notify }),
+    partStates: notifyingMap({ entries: state.parts, notify }),
+    tabStates: notifyingMap({ entries: state.tabs, notify }),
+    tableStates: notifyingMap({ entries: state.tables, notify }),
+    mapStates: notifyingMap({ entries: state.maps, notify }),
+    diagramHeights: notifyingMap({ entries: state.diagramHeights, notify }),
+    mediaWidths: notifyingMap({ entries: state.mediaWidths, notify }),
     flush: run,
   };
 };

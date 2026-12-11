@@ -23,7 +23,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、部品のカスタム要素を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -60,7 +60,7 @@ const rateDefinition = (): Record<string, unknown> => ({
     y: { label: "反応（%）", min: 0, max: 100, step: 25 },
   },
   table: Object.fromEntries(
-    Array.from({ length: 11 }, (_, value) => [
+    Array.from({ length: 11 }, (...[_, value]) => [
       String(value),
       [0, value * 5, value * 10],
     ]),

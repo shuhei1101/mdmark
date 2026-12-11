@@ -11,7 +11,7 @@ test("test_normal", async () => {
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = distUrl("index.css");
-  const loaded = new Promise((resolve, reject) => {
+  const loaded = new Promise((...[resolve, reject]) => {
     link.onload = resolve;
     link.onerror = reject;
   });

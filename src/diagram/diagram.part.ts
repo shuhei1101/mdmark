@@ -183,21 +183,27 @@ export function infoLabel(options: {
 }
 
 /** 注記を持つ要素の持ち主の `id` 属性（注記を持たなければ空） */
-export function ownerIdAttribute(
-  annotations: DiagramAnnotations | undefined,
-  elementId: string,
-): string {
+export function ownerIdAttribute({
+  annotations,
+  elementId,
+}: {
+  annotations: DiagramAnnotations | undefined;
+  elementId: string;
+}): string {
   if (annotations === undefined || !annotations.items[elementId]?.length) {
     return "";
   }
-  return ` id="${escapeHtml(noteOwnerId(annotations.ownerPrefix, elementId))}"`;
+  return ` id="${escapeHtml(noteOwnerId({ prefix: annotations.ownerPrefix, elementId }))}"`;
 }
 
 /** 説明・注記のツールチップ。説明を持たず注記だけを持つ持ち主は、説明の区分を出さない */
-function renderHintTip(
-  tip: DiagramTip,
-  parts: { owner: string; hidden: string; notes: string },
-): string {
+function renderHintTip({
+  tip,
+  parts,
+}: {
+  tip: DiagramTip;
+  parts: { owner: string; hidden: string; notes: string };
+}): string {
   const { owner, hidden, notes } = parts;
   const hint =
     tip.hint === undefined || tip.hint === ""
@@ -217,7 +223,7 @@ export function renderDiagramTip(tip: DiagramTip): string {
   const notes = annotationSections(tip.annotations);
   const parts = { owner, hidden, notes };
   if (tip.kind === "hint") {
-    return renderHintTip(tip, parts);
+    return renderHintTip({ tip, parts });
   }
   const text = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
   // 線の詳細を持たず注記だけを持つ線は、線の詳細の区分の代わりに注記の区分だけを出す
@@ -250,18 +256,21 @@ export function createTips(prefix: string): TipList {
 }
 
 /** 定義の文字の `{{単語}}` を、意味のある用語なら下線とツールチップの持ち主にし、それ以外は単語だけにして、文字を逃がして返却する */
-export function renderText(
-  text: string,
+export function renderText({
+  text,
+  context,
+}: {
+  text: string;
   context: {
     tips: TipList;
     lookup: TermLookup | undefined;
     found: { terms: boolean };
-  },
-): string {
+  };
+}): string {
   const { tips, lookup, found } = context;
   return text
     .split(/\{\{(.+?)\}\}/)
-    .map((piece, index) => {
+    .map((...[piece, index]) => {
       // split は、区切りの括弧の中身を奇数番目に入れる
       if (index % 2 === 0) {
         return escapeHtml(piece);
@@ -493,7 +502,7 @@ function nodeInfo(options: {
     annotations: notes,
   });
   const label = infoLabel({ name: node.name, described, annotated });
-  return `<button class="mdmark-diagram-info" type="button"${ownerIdAttribute(annotations, node.id)} aria-label="${escapeHtml(label)}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
+  return `<button class="mdmark-diagram-info" type="button"${ownerIdAttribute({ annotations, elementId: node.id })} aria-label="${escapeHtml(label)}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
 }
 
 /** ノードの画像として描く URL（`data:`・`http:`・`https:` と、スキームを持たない相対パス） */
@@ -511,11 +520,11 @@ function renderNode(options: {
 }): string {
   const { node, box, tips, lookup, found } = options;
   const context = { tips, lookup, found };
-  const name = renderText(node.name, context);
+  const name = renderText({ text: node.name, context });
   const sub =
     node.sub === undefined
       ? ""
-      : `<span class="mdmark-diagram-node-sub">${renderText(node.sub, context)}</span>`;
+      : `<span class="mdmark-diagram-node-sub">${renderText({ text: node.sub, context })}</span>`;
   const info = nodeInfo(options);
   // リンク先を持つノード: ノードの全体を覆うリンクを配置し、右上のマーカーはリンクの後ろ（リンクの外）に配置する
   const link =
@@ -623,24 +632,28 @@ export function groupInfo(options: {
 }
 
 /** map の構成図のノードと線を描く */
-export function renderFlow(
-  definition: MdmarkFlowDefinition,
-  id: string,
+export function renderFlow({
+  definition,
+  id,
+  options,
+}: {
+  definition: MdmarkFlowDefinition;
+  id: string;
   options: {
     hints: boolean;
     lookup?: TermLookup;
     annotations?: DiagramAnnotations;
     /** 線の SVG の後、ノードの前に置く HTML（データの印の層） */
     underNodes?: string;
-  },
-): DiagramPart {
+  };
+}): DiagramPart {
   const { hints, lookup, annotations } = options;
   const tips = createTips(id);
   const found = { terms: false };
   const parts: string[] = [];
   const paths = jumpPaths(definition.wires);
   const wires = definition.wires
-    .map((wire, index) =>
+    .map((...[wire, index]) =>
       renderWire({
         id,
         wireId: wire.id,
@@ -697,11 +710,15 @@ const FILL_LEGEND_TYPES: readonly string[] = [
 ];
 
 /** 複合グラフの系列の凡例。`y2` があれば、どちらの軸かを添える */
-function comboLegendItem(
-  definition: MdmarkChartDefinition,
-  series: MdmarkChartSeries,
-  n: number,
-): DiagramLegendItem {
+function comboLegendItem({
+  definition,
+  series,
+  n,
+}: {
+  definition: MdmarkChartDefinition;
+  series: MdmarkChartSeries;
+  n: number;
+}): DiagramLegendItem {
   const side =
     definition.y2 === undefined
       ? ""
@@ -725,12 +742,15 @@ function seriesSample(
 }
 
 /** 円グラフ・ドーナツの項目の凡例 */
-function pieLegend(
-  definition: MdmarkChartDefinition,
-  donut: boolean,
-): DiagramLegendItem[] {
+function pieLegend({
+  definition,
+  donut,
+}: {
+  definition: MdmarkChartDefinition;
+  donut: boolean;
+}): DiagramLegendItem[] {
   const unit = definition.unit ?? "";
-  return (definition.items ?? []).map((item, index) => ({
+  return (definition.items ?? []).map((...[item, index]) => ({
     sample: `fill-${index + 1}`,
     label: donut
       ? `${item.name}: ${item.value}${unit}`
@@ -742,11 +762,11 @@ function pieLegend(
 function chartLegend(definition: MdmarkChartDefinition): DiagramLegendItem[] {
   const type = definition.type ?? "line";
   if (type === "pie" || type === "donut") {
-    return pieLegend(definition, type === "donut");
+    return pieLegend({ definition, donut: type === "donut" });
   }
-  const items = (definition.series ?? []).map((series, index) =>
+  const items = (definition.series ?? []).map((...[series, index]) =>
     type === "combo"
-      ? comboLegendItem(definition, series, index + 1)
+      ? comboLegendItem({ definition, series, n: index + 1 })
       : { sample: `${seriesSample(type)}-${index + 1}`, label: series.name },
   );
   if (type === "bubble") {
@@ -764,7 +784,7 @@ export function legendFor(definition: LegendDefinition): DiagramLegendItem[] {
 }
 
 /** 凡例の見本（系列・マーカー）の svg */
-function legendSample(id: string, sample: string): string {
+function legendSample({ id, sample }: { id: string; sample: string }): string {
   if (sample === "underline") {
     return "";
   }
@@ -777,11 +797,11 @@ function legendSample(id: string, sample: string): string {
   }
   if (sample.startsWith("point-")) {
     const n = Number(sample.slice("point-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${n}">${pointSvg(n, [7, 7], SCATTER_POINT_SIZE)}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${n}">${pointSvg({ series: n, at: [7, 7], size: SCATTER_POINT_SIZE })}</g></svg>`;
   }
   if (sample.startsWith("series-")) {
     const n = Number(sample.slice("series-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${n}" d="M1,6 H33"></path><g data-series="${n}">${pointSvg(n, [17, 6])}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${n}" d="M1,6 H33"></path><g data-series="${n}">${pointSvg({ series: n, at: [17, 6] })}</g></svg>`;
   }
   if (sample === "bubble") {
     return '<svg class="mdmark-diagram-legend-sample mdmark-diagram-legend-bubble" width="30" height="16" aria-hidden="true"><circle cx="5" cy="11" r="3"></circle><circle cx="20" cy="8" r="7"></circle></svg>';
@@ -790,15 +810,24 @@ function legendSample(id: string, sample: string): string {
 }
 
 /** 凡例の項目の並び（`ul` の中身）。`id` はグラフの塗りの模様の見本が指す `id` の頭 */
-export function renderLegendItems(
-  id: string,
-  items: DiagramLegendItem[],
-): string {
-  return items.map((item) => renderLegendItem(id, item)).join("");
+export function renderLegendItems({
+  id,
+  items,
+}: {
+  id: string;
+  items: DiagramLegendItem[];
+}): string {
+  return items.map((item) => renderLegendItem({ id, item })).join("");
 }
 
 /** 凡例の 1 項目 */
-function renderLegendItem(id: string, item: DiagramLegendItem): string {
+function renderLegendItem({
+  id,
+  item,
+}: {
+  id: string;
+  item: DiagramLegendItem;
+}): string {
   const label =
     item.sample === "underline"
       ? `<span class="mdmark-diagram-legend-term">下線</span>${escapeHtml(item.label.slice("下線".length))}`
@@ -806,7 +835,7 @@ function renderLegendItem(id: string, item: DiagramLegendItem): string {
   const sampleAttribute = item.sample.startsWith("change-")
     ? ` data-sample="${escapeHtml(item.sample)}"`
     : "";
-  return `<li class="mdmark-diagram-legend-item"${sampleAttribute}>${legendSample(id, item.sample)}<span>${label}</span></li>`;
+  return `<li class="mdmark-diagram-legend-item"${sampleAttribute}>${legendSample({ id, sample: item.sample })}<span>${label}</span></li>`;
 }
 
 /** パネルの Raw のボタンのまとまり（`rawable` でなければ空） */
@@ -867,7 +896,13 @@ function exportPanel(frame: DiagramFrame): string {
 }
 
 /** 図の枠の高さを変えるつまみ（変えられないかモーダルの中なら空）。高さの値は `mount` が測って書き換えるまでの初めの値 */
-function resizeHandle(frame: DiagramFrame, fitHeight: number): string {
+function resizeHandle({
+  frame,
+  fitHeight,
+}: {
+  frame: DiagramFrame;
+  fitHeight: number;
+}): string {
   if (frame.resizable === false || frame.modal === true) return "";
   const height = Math.round(Math.max(RESIZE.min, fitHeight));
   return `<div class="mdmark-diagram-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="「${escapeHtml(frame.title)}」の表示の高さ" aria-keyshortcuts="ArrowUp ArrowDown" aria-valuenow="${height}" aria-valuemin="${RESIZE.min}" aria-valuemax="${height}" aria-valuetext="${height}px" title="ドラッグか ↑ ↓ で高さを変える。ダブルクリックで図の全体が収まる高さにする"><span class="mdmark-diagram-resize-bar"></span></div>`;
@@ -901,17 +936,20 @@ function rawBlock(frame: DiagramFrame): string {
 }
 
 /** 図の枠を描く: タイトル・表示するノード（パネルと表示する枠）・ツールチップの中身・凡例を並べる */
-export function renderDiagramFrame(
-  frame: DiagramFrame,
-  body: DiagramBody,
-): string {
+export function renderDiagramFrame({
+  frame,
+  body,
+}: {
+  frame: DiagramFrame;
+  body: DiagramBody;
+}): string {
   const id = escapeHtml(frame.id);
   const zoom = frame.zoom ?? 1;
   const sizer = `width:${num(body.width * zoom)}px;height:${num(body.height * zoom)}px`;
   const stage = `width:${num(body.width)}px;height:${num(body.height)}px${zoom === 1 ? "" : `;transform:scale(${num(zoom)})`}`;
-  const legend = renderLegendItems(id, frame.legend);
+  const legend = renderLegendItems({ id, items: frame.legend });
   const atFit = zoom <= (frame.fit ?? 1) + ZOOM_EPSILON ? " data-at-fit" : "";
-  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="図" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true || frame.rawShown === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div>${rawBlock(frame)}</div>${resizeHandle(frame, body.height * zoom)}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="凡例"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
+  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="図" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true || frame.rawShown === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div>${rawBlock(frame)}</div>${resizeHandle({ frame, fitHeight: body.height * zoom })}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="凡例"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
 }
 
 /** 図の種類 */
@@ -941,9 +979,9 @@ export function renderDiagram(options: {
     panelOpen,
     resizable = true,
   } = options;
-  const part = renderChart(definition, id);
-  return renderDiagramFrame(
-    {
+  const part = renderChart({ definition, id });
+  return renderDiagramFrame({
+    frame: {
       kind,
       title: definition.title,
       scope: definition.scope,
@@ -956,6 +994,6 @@ export function renderDiagram(options: {
       ...(modal === undefined ? {} : { modal }),
       ...(panelOpen === undefined ? {} : { panelOpen }),
     },
-    part,
-  );
+    body: part,
+  });
 }

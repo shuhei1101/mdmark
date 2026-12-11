@@ -55,7 +55,7 @@ async function expectNoOverlap(page: Page): Promise<void> {
     );
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
 }
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
@@ -185,11 +185,11 @@ test("test_deployment_collapsed", async () => {
   // 準備・実行
   const page = await openStory("deployment-collapsed");
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="region"]',
-    "要素 2 件",
-  );
+    selector: '.map-closed-group[data-group="region"]',
+    text: "要素 2 件",
+  });
   await expect(
     page.locator('.map-group[data-group="cloud"]').count(),
   ).resolves.toBe(1);
@@ -201,11 +201,11 @@ test("test_boundary_collapsed", async () => {
   const page = await openStory("boundary-collapsed");
   // 検証
   const closed = page.locator('.map-closed-group[data-group="shop"]');
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="shop"]',
-    "要素 3 件",
-  );
+    selector: '.map-closed-group[data-group="shop"]',
+    text: "要素 3 件",
+  });
   const size = await closed.evaluate((element) => ({
     scroll: element.scrollWidth,
     client: element.clientWidth,

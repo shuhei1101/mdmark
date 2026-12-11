@@ -112,10 +112,13 @@ export function fileIconOf(name: string): FileIcon {
 }
 
 /** ルートを 0 としたフォルダの深さと `data-open` の値から、既定で開くかを返却する。`all` と値が無いときは常に開き、数は深さがその数より浅いときに開く */
-export function folderOpenByDefault(
-  depth: number,
-  open: string | undefined,
-): boolean {
+export function folderOpenByDefault({
+  depth,
+  open,
+}: {
+  depth: number;
+  open?: string | undefined;
+}): boolean {
   if (open === undefined || open === "all") {
     return true;
   }
@@ -156,11 +159,15 @@ type RenderContext = {
 };
 
 /** 項目 1 つを `li` にする。名前が `...` なら「ほかにもある」、`/` で終わるか子を持つ項目はフォルダ、それ以外はファイル */
-function renderNode(
-  node: TreeNode,
-  context: RenderContext,
-  position: { depth: number; path: string },
-): string {
+function renderNode({
+  node,
+  context,
+  position,
+}: {
+  node: TreeNode;
+  context: RenderContext;
+  position: { depth: number; path: string };
+}): string {
   const { depth, path } = position;
   const note = node.note
     ? `<span class="mdmark-tree-note">${node.note}</span>`
@@ -177,10 +184,14 @@ function renderNode(
     return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row">${name}${note}</span></li>`;
   }
   const nested = children
-    .map((child, index) =>
-      renderNode(child, context, {
-        depth: depth + 1,
-        path: `${path}-${index}`,
+    .map((...[child, index]) =>
+      renderNode({
+        node: child,
+        context,
+        position: {
+          depth: depth + 1,
+          path: `${path}-${index}`,
+        },
       }),
     )
     .join("");
@@ -188,7 +199,7 @@ function renderNode(
     return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row">${name}${note}</span><ul>${nested}</ul></li>`;
   }
   const listId = `${context.id}-${path}`;
-  const open = folderOpenByDefault(depth, context.open);
+  const open = folderOpenByDefault({ depth, open: context.open });
   return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${open}" aria-controls="${escapeHtml(listId)}">${name}</button>${note}</span><ul id="${escapeHtml(listId)}"${open ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
 }
 
@@ -227,8 +238,12 @@ export function renderTree(options: {
   const openAttribute =
     open === undefined ? "" : ` data-open="${escapeHtml(open)}"`;
   const list = `<ul class="mdmark-tree-list" aria-label="ファイルツリー">${nodes
-    .map((node, index) =>
-      renderNode(node, context, { depth: 0, path: String(index) }),
+    .map((...[node, index]) =>
+      renderNode({
+        node,
+        context,
+        position: { depth: 0, path: String(index) },
+      }),
     )
     .join("")}</ul>`;
   const { bar, panel } = treeControls({

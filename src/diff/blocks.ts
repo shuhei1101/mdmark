@@ -132,7 +132,7 @@ export async function loadDiffPair(options: {
   );
   const texts: string[] = [];
   let failed = false;
-  settled.forEach((item, position) => {
+  settled.forEach((...[item, position]) => {
     const revision = pair[position] as DiffRevision;
     if (item.status === "rejected" || typeof item.value !== "string") {
       failed = true;
@@ -157,10 +157,13 @@ export async function loadDiffPair(options: {
 }
 
 /** 描いた文書の 1 つの要素を色分けの単位に分ける: リストは項目ごと、表は表と行ごと、それ以外は 1 つのブロック */
-function blockEntries(
-  child: HTMLElement,
-  start: number,
-): Omit<BlockRange, "end">[] {
+function blockEntries({
+  child,
+  start,
+}: {
+  child: HTMLElement;
+  start: number;
+}): Omit<BlockRange, "end">[] {
   if (child.matches("ul, ol")) {
     return [...child.children]
       .filter(
@@ -207,12 +210,12 @@ export function collectBlockRanges(options: {
       }
       const start = lineOf(child);
       if (start !== undefined) {
-        entries.push(...blockEntries(child, start));
+        entries.push(...blockEntries({ child, start }));
       }
     }
   };
   walk(root);
-  return entries.map((entry, position) => ({
+  return entries.map((...[entry, position]) => ({
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
@@ -237,7 +240,7 @@ export function isRewrite(options: {
   const same = engine
     .words({ before, after, segmenter })
     .filter((change) => !change.added && !change.removed)
-    .reduce((total, change) => total + change.value.length, 0);
+    .reduce((...[total, change]) => total + change.value.length, 0);
   return same * 2 >= longer;
 }
 
@@ -298,7 +301,13 @@ function classifyLines(options: {
 }
 
 /** ブロックの範囲の、空白だけでない行番号 */
-function contentLines(texts: string[], range: BlockRange): number[] {
+function contentLines({
+  texts,
+  range,
+}: {
+  texts: string[];
+  range: BlockRange;
+}): number[] {
   const result: number[] = [];
   const last = Math.min(range.end, texts.length - 1);
   for (let line = range.start; line <= last; line += 1) {
@@ -310,11 +319,15 @@ function contentLines(texts: string[], range: BlockRange): number[] {
 }
 
 /** 同じ単位のブロックのうち、行を範囲に含む最も狭いもの */
-function ownerOf(
-  ranges: BlockRange[],
-  unit: BlockUnit,
-  line: number,
-): BlockRange | undefined {
+function ownerOf({
+  ranges,
+  unit,
+  line,
+}: {
+  ranges: BlockRange[];
+  unit: BlockUnit;
+  line: number;
+}): BlockRange | undefined {
   return ranges
     .filter(
       (candidate) =>
@@ -323,7 +336,7 @@ function ownerOf(
         line <= candidate.end,
     )
     .reduce<BlockRange | undefined>(
-      (narrowest, candidate) =>
+      (...[narrowest, candidate]) =>
         narrowest === undefined ||
         candidate.end - candidate.start < narrowest.end - narrowest.start
           ? candidate
@@ -349,7 +362,7 @@ function regroupedRanges(options: {
     const owner =
       beforeLine === undefined
         ? undefined
-        : ownerOf(beforeRanges, range.unit, beforeLine);
+        : ownerOf({ ranges: beforeRanges, unit: range.unit, line: beforeLine });
     if (owner === undefined || owner.start === beforeLine) {
       continue;
     }
@@ -357,7 +370,9 @@ function regroupedRanges(options: {
     regrouped.add(range);
     const head = lines.same.get(owner.start);
     const headRange =
-      head === undefined ? undefined : ownerOf(afterRanges, range.unit, head);
+      head === undefined
+        ? undefined
+        : ownerOf({ ranges: afterRanges, unit: range.unit, line: head });
     if (headRange !== undefined) {
       regrouped.add(headRange);
     }
@@ -380,7 +395,7 @@ function splitOwners(options: {
     const owner =
       afterLine === undefined
         ? undefined
-        : ownerOf(afterRanges, range.unit, afterLine);
+        : ownerOf({ ranges: afterRanges, unit: range.unit, line: afterLine });
     return owner !== undefined && owner.start !== afterLine ? [owner] : [];
   });
 }
@@ -407,7 +422,7 @@ function rewrittenRemovals(options: {
   }
   const dropped = new Set<Removal>();
   for (const entry of chunks.values()) {
-    entry.removals.forEach((removal, position) => {
+    entry.removals.forEach((...[removal, position]) => {
       const range = entry.adds[position];
       if (
         range !== undefined &&
@@ -548,18 +563,24 @@ function colorBodyBlocks(options: {
   const regrouped = regroupedRanges({ lines, beforeRanges, afterRanges });
   /** 後のブロックの範囲に空白だけでない追加した行があるか、分け直したブロックか */
   const isAdded = (range: BlockRange): boolean =>
-    contentLines(lines.texts.after, range).some((line) =>
+    contentLines({ texts: lines.texts.after, range }).some((line) =>
       lines.added.has(line),
     ) || regrouped.has(range);
   /** 前のブロックの範囲の行が全て削除した行か */
   const isRemoved = (range: BlockRange): boolean => {
-    const content = contentLines(lines.texts.before, range);
+    const content = contentLines({ texts: lines.texts.before, range });
     return content.length > 0 && content.every((l) => lines.deleted.has(l));
   };
   /** ブロックが属する変えた塊の番号 */
-  const chunkOf = (range: BlockRange, side: "before" | "after"): number => {
+  const chunkOf = ({
+    range,
+    side,
+  }: {
+    range: BlockRange;
+    side: "before" | "after";
+  }): number => {
     const chunks = side === "before" ? lines.chunkBefore : lines.chunkAfter;
-    const line = contentLines(lines.texts[side], range).find((l) =>
+    const line = contentLines({ texts: lines.texts[side], range }).find((l) =>
       chunks.has(l),
     );
     return line === undefined ? -1 : (chunks.get(line) ?? -1);
@@ -570,7 +591,7 @@ function colorBodyBlocks(options: {
     ranges: beforeRanges,
     byElement: new Map(beforeRanges.map((range) => [range.element, range])),
     isRemoved,
-    chunkOf: (range) => chunkOf(range, "before"),
+    chunkOf: (range) => chunkOf({ range, side: "before" }),
   });
 
   // 追加のブロック: 外側のブロックが追加なら、その中の項目と行には重ねて色を適用しない
@@ -585,7 +606,7 @@ function colorBodyBlocks(options: {
   const dropped = rewrittenRemovals({
     removals,
     adds: outermostAdded,
-    chunkOf: (range) => chunkOf(range, "after"),
+    chunkOf: (range) => chunkOf({ range, side: "after" }),
     compare: { segmenter, engine },
   });
   colorAddedRanges(outermostAdded);
@@ -612,11 +633,15 @@ function collectRemovals(options: {
     ranges
       .filter((range) => container.contains(range.element))
       .every(isRemoved);
-  const push = (
-    elements: HTMLElement[],
-    unit: BlockUnit,
-    range: BlockRange,
-  ): void => {
+  const push = ({
+    elements,
+    unit,
+    range,
+  }: {
+    elements: HTMLElement[];
+    unit: BlockUnit;
+    range: BlockRange;
+  }): void => {
     result.push({
       elements,
       unit,
@@ -625,18 +650,22 @@ function collectRemovals(options: {
     });
   };
   /** 見出しとセクションの中身: 見出しと中身が全て消えたら 1 つにまとめる */
-  const visitSection = (
-    heading: HTMLElement,
-    body: HTMLElement,
-    range: BlockRange | undefined,
-  ): void => {
+  const visitSection = ({
+    heading,
+    body,
+    range,
+  }: {
+    heading: HTMLElement;
+    body: HTMLElement;
+    range: BlockRange | undefined;
+  }): void => {
     const headingRemoved = range !== undefined && isRemoved(range);
     if (headingRemoved && allRemoved(body)) {
-      push([heading, body], "block", range);
+      push({ elements: [heading, body], unit: "block", range });
       return;
     }
     if (headingRemoved) {
-      push([heading], "block", range);
+      push({ elements: [heading], unit: "block", range });
     }
     visit(body);
   };
@@ -647,27 +676,30 @@ function collectRemovals(options: {
       .filter((item): item is BlockRange => item !== undefined);
     const first = items[0];
     if (first !== undefined && items.every(isRemoved)) {
-      push([list], "block", first);
+      push({ elements: [list], unit: "block", range: first });
       return;
     }
     for (const item of items.filter(isRemoved)) {
-      push([item.element], "item", item);
+      push({ elements: [item.element], unit: "item", range: item });
     }
   };
   /** 表: 表と行が全て消えたら 1 つにまとめ、それ以外は消えた行ごと */
-  const visitTable = (
-    table: HTMLElement,
-    range: BlockRange | undefined,
-  ): void => {
+  const visitTable = ({
+    table,
+    range,
+  }: {
+    table: HTMLElement;
+    range: BlockRange | undefined;
+  }): void => {
     const rows = ranges.filter(
       (item) => item.unit === "row" && table.contains(item.element),
     );
     if (range !== undefined && isRemoved(range) && rows.every(isRemoved)) {
-      push([table], "block", range);
+      push({ elements: [table], unit: "block", range });
       return;
     }
     for (const row of rows.filter(isRemoved)) {
-      push([row.element], "row", row);
+      push({ elements: [row.element], unit: "row", range: row });
     }
   };
   /** 要素 1 つを、種類ごとに消えたブロックにする */
@@ -675,13 +707,13 @@ function collectRemovals(options: {
     const range = byElement.get(child);
     const body = child.nextElementSibling;
     if (HEADING.test(child.tagName) && body?.matches(SECTION_BODY)) {
-      visitSection(child, body as HTMLElement, range);
+      visitSection({ heading: child, body: body as HTMLElement, range });
     } else if (child.matches("ul, ol")) {
       visitList(child);
     } else if (child.matches(TABLE)) {
-      visitTable(child, range);
+      visitTable({ table: child, range });
     } else if (range !== undefined && isRemoved(range)) {
-      push([child], "block", range);
+      push({ elements: [child], unit: "block", range });
     }
   };
   const visit = (parent: ParentNode): void => {
@@ -709,7 +741,13 @@ function insertRemovals(options: {
   const lastFirst = new Map<ParentNode, HTMLElement>();
 
   /** 後の文書で、行を範囲に持つブロックを参照する */
-  const rangeAt = (line: number, unit?: BlockUnit): BlockRange | undefined =>
+  const rangeAt = ({
+    line,
+    unit,
+  }: {
+    line: number;
+    unit?: BlockUnit;
+  }): BlockRange | undefined =>
     afterRanges.find(
       (range) =>
         (unit === undefined || range.unit === unit) &&
@@ -717,13 +755,16 @@ function insertRemovals(options: {
         line <= range.end,
     );
   /** 前のブロックの開始行に対応する後のブロック */
-  const counterpart = (
-    element: Element,
-    unit?: BlockUnit,
-  ): BlockRange | undefined => {
+  const counterpart = ({
+    element,
+    unit,
+  }: {
+    element: Element;
+    unit?: BlockUnit;
+  }): BlockRange | undefined => {
     const line = lineOf(element);
     const mapped = line === undefined ? undefined : same.get(line);
-    return mapped === undefined ? undefined : rangeAt(mapped, unit);
+    return mapped === undefined ? undefined : rangeAt({ line: mapped, unit });
   };
   /** セクションの中身の直下まで、要素の親をたどる */
   const topOf = (element: HTMLElement): HTMLElement => {
@@ -743,11 +784,23 @@ function insertRemovals(options: {
       ? (next as HTMLElement)
       : element;
   };
-  const insertAfter = (anchor: HTMLElement, inserted: HTMLElement): void => {
+  const insertAfter = ({
+    anchor,
+    inserted,
+  }: {
+    anchor: HTMLElement;
+    inserted: HTMLElement;
+  }): void => {
     (lastAfter.get(anchor) ?? anchor).after(inserted);
     lastAfter.set(anchor, inserted);
   };
-  const insertFirst = (parent: ParentNode, inserted: HTMLElement): void => {
+  const insertFirst = ({
+    parent,
+    inserted,
+  }: {
+    parent: ParentNode;
+    inserted: HTMLElement;
+  }): void => {
     const last = lastFirst.get(parent);
     if (last === undefined) {
       parent.prepend(inserted);
@@ -758,19 +811,23 @@ function insertRemovals(options: {
   };
 
   /** 項目と行: 前の文書で直前にあった項目・行の後ろ。無ければ、対応する項目・行を持つリスト・表の先頭 */
-  const insertItem = (
-    first: HTMLElement,
-    inserted: HTMLElement,
-    unit: BlockUnit,
-  ): void => {
+  const insertItem = ({
+    first,
+    inserted,
+    unit,
+  }: {
+    first: HTMLElement;
+    inserted: HTMLElement;
+    unit: BlockUnit;
+  }): void => {
     for (
       let sibling = first.previousElementSibling;
       sibling !== null;
       sibling = sibling.previousElementSibling
     ) {
-      const range = counterpart(sibling, unit);
+      const range = counterpart({ element: sibling, unit });
       if (range !== undefined) {
-        insertAfter(range.element, inserted);
+        insertAfter({ anchor: range.element, inserted });
         return;
       }
     }
@@ -779,9 +836,10 @@ function insertRemovals(options: {
       sibling !== null;
       sibling = sibling.nextElementSibling
     ) {
-      const parent = counterpart(sibling, unit)?.element.parentElement;
+      const parent = counterpart({ element: sibling, unit })?.element
+        .parentElement;
       if (parent !== null && parent !== undefined) {
-        insertFirst(parent, inserted);
+        insertFirst({ parent, inserted });
         return;
       }
     }
@@ -795,7 +853,7 @@ function insertRemovals(options: {
     ) {
       const range = sibling.matches(SECTION_BODY)
         ? undefined
-        : counterpart(sibling);
+        : counterpart({ element: sibling });
       if (range !== undefined) {
         return withSection(topOf(range.element));
       }
@@ -803,27 +861,34 @@ function insertRemovals(options: {
     return undefined;
   };
   /** ブロック: 前の文書で同じ親の直前にあった変えていないブロックの後ろ。直前に無ければ、前の文書で属していたセクションの中身の先頭。セクションに属さなければ本文の先頭 */
-  const insertBlock = (first: HTMLElement, inserted: HTMLElement): void => {
+  const insertBlock = ({
+    first,
+    inserted,
+  }: {
+    first: HTMLElement;
+    inserted: HTMLElement;
+  }): void => {
     const anchor = previousAnchor(first);
     if (anchor !== undefined) {
-      insertAfter(anchor, inserted);
+      insertAfter({ anchor, inserted });
       return;
     }
     const parent = first.parentElement;
     const heading = parent?.matches(SECTION_BODY)
       ? parent.previousElementSibling
       : null;
-    const headingRange = heading === null ? undefined : counterpart(heading);
+    const headingRange =
+      heading === null ? undefined : counterpart({ element: heading });
     if (headingRange === undefined) {
-      insertFirst(afterRoot, inserted);
+      insertFirst({ parent: afterRoot, inserted });
       return;
     }
     const top = topOf(headingRange.element);
     const body = withSection(top);
     if (body === top) {
-      insertAfter(top, inserted);
+      insertAfter({ anchor: top, inserted });
     } else {
-      insertFirst(body, inserted);
+      insertFirst({ parent: body, inserted });
     }
   };
 
@@ -837,15 +902,21 @@ function insertRemovals(options: {
       }),
     );
     if (removal.unit === "block") {
-      insertBlock(first, inserted);
+      insertBlock({ first, inserted });
     } else {
-      insertItem(first, inserted, removal.unit);
+      insertItem({ first, inserted, unit: removal.unit });
     }
   }
 }
 
 /** 左右に並べるブロックを上から順に集める: 本文かセクションの中身の直下の要素を 1 つずつ（リスト・表は全体を 1 つ、見出しは見出しだけ）にし、元の行の範囲を付ける */
-function pairRanges(root: ParentNode, lineCount: number): BlockRange[] {
+function pairRanges({
+  root,
+  lineCount,
+}: {
+  root: ParentNode;
+  lineCount: number;
+}): BlockRange[] {
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
     for (const child of parent.children) {
@@ -863,7 +934,7 @@ function pairRanges(root: ParentNode, lineCount: number): BlockRange[] {
     }
   };
   walk(root);
-  return entries.map((entry, position) => ({
+  return entries.map((...[entry, position]) => ({
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
@@ -905,17 +976,25 @@ function pairContext(options: {
     engine,
   });
   const lines = classifyLines({ diff, texts });
-  const beforeRanges = pairRanges(before.root, texts.before.length);
-  const afterRanges = pairRanges(after.root, texts.after.length);
+  const beforeRanges = pairRanges({
+    root: before.root,
+    lineCount: texts.before.length,
+  });
+  const afterRanges = pairRanges({
+    root: after.root,
+    lineCount: texts.after.length,
+  });
   const regrouped = regroupedRanges({ lines, beforeRanges, afterRanges });
   const sameAfter = new Map(
     [...lines.same].map(([beforeLine, afterLine]) => [afterLine, beforeLine]),
   );
   const ownersOf = (range: BlockRange): BlockRange[] => {
-    const owners = contentLines(texts.after, range)
+    const owners = contentLines({ texts: texts.after, range })
       .map((line) => sameAfter.get(line))
       .map((line) =>
-        line === undefined ? undefined : ownerOf(beforeRanges, "block", line),
+        line === undefined
+          ? undefined
+          : ownerOf({ ranges: beforeRanges, unit: "block", line }),
       )
       .filter((owner): owner is BlockRange => owner !== undefined);
     return [...new Set(owners)];
@@ -924,15 +1003,18 @@ function pairContext(options: {
     beforeRanges,
     afterRanges,
     isAdded: (range) =>
-      contentLines(texts.after, range).some((line) => lines.added.has(line)) ||
-      regrouped.has(range),
+      contentLines({ texts: texts.after, range }).some((line) =>
+        lines.added.has(line),
+      ) || regrouped.has(range),
     ownersOf,
-    chunkOf: (range, side) => {
+    chunkOf: (...[range, side]) => {
       const chunks = side === "before" ? lines.chunkBefore : lines.chunkAfter;
-      const line = contentLines(texts[side], range).find((l) => chunks.has(l));
+      const line = contentLines({ texts: texts[side], range }).find((l) =>
+        chunks.has(l),
+      );
       return line === undefined ? -1 : (chunks.get(line) ?? -1);
     },
-    rewritten: (from, to) =>
+    rewritten: (...[from, to]) =>
       isRewrite({
         before: from.element.textContent ?? "",
         after: to.element.textContent ?? "",
@@ -943,11 +1025,15 @@ function pairContext(options: {
 }
 
 /** 後のブロックと組にする前のブロック。変えていない行を持つ前のブロックか、変えていない行を持たない追加のブロックは同じ変えた塊の残っている前のブロックの先頭のうち書き換えのもの */
-function counterpartOf(
-  context: PairContext,
-  range: BlockRange,
-  used: Set<BlockRange>,
-): BlockRange | undefined {
+function counterpartOf({
+  context,
+  range,
+  used,
+}: {
+  context: PairContext;
+  range: BlockRange;
+  used: Set<BlockRange>;
+}): BlockRange | undefined {
   const owners = context.ownersOf(range);
   const owner = owners.find((candidate) => !used.has(candidate));
   if (owner !== undefined || owners.length > 0 || !context.isAdded(range)) {
@@ -966,11 +1052,15 @@ function counterpartOf(
 }
 
 /** 後のブロック 1 つと、組にした前のブロックの行 */
-function rowOfPair(
-  range: BlockRange,
-  pair: BlockRange | undefined,
-  added: boolean,
-): SideBySideRow {
+function rowOfPair({
+  range,
+  pair,
+  added,
+}: {
+  range: BlockRange;
+  pair: BlockRange | undefined;
+  added: boolean;
+}): SideBySideRow {
   if (pair !== undefined) {
     return {
       kind: added ? "change" : "same",
@@ -1000,8 +1090,8 @@ export function pairSideBySide(options: {
   /** 前のブロックごとの、組にした後の行 */
   const rowOf = new Map<BlockRange, SideBySideRow>();
   const rows = context.afterRanges.map((range) => {
-    const pair = counterpartOf(context, range, used);
-    const row = rowOfPair(range, pair, context.isAdded(range));
+    const pair = counterpartOf({ context, range, used });
+    const row = rowOfPair({ range, pair, added: context.isAdded(range) });
     if (pair !== undefined) {
       used.add(pair);
       rowOf.set(pair, row);

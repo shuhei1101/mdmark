@@ -69,10 +69,13 @@ const settingsStatus = (options: {
 };
 
 /** 起動の方法の設定から、使う方法を決める（`auto` は systemd が使えれば systemd、無ければ tmux） */
-const resolveLauncher = (
-  setting: TerminalStatus["launcher"]["setting"],
-  systemdAvailable: boolean,
-): TerminalStatus["launcher"]["resolved"] => {
+const resolveLauncher = ({
+  setting,
+  systemdAvailable,
+}: {
+  setting: TerminalStatus["launcher"]["setting"];
+  systemdAvailable: boolean;
+}): TerminalStatus["launcher"]["resolved"] => {
   if (setting !== "auto") {
     return setting;
   }
@@ -121,7 +124,10 @@ export const readTerminalStatus = async (options: {
     },
     tmux: { available },
     systemd: { available: systemdAvailable },
-    launcher: { setting, resolved: resolveLauncher(setting, systemdAvailable) },
+    launcher: {
+      setting,
+      resolved: resolveLauncher({ setting, systemdAvailable }),
+    },
     state: { dir: paths.stateDir, log: paths.logPath },
   };
 };

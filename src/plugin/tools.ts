@@ -83,10 +83,13 @@ const CONFIG_DESCRIPTION =
   "使用する設定ファイルのパス。省くと、セッションのフォルダから上へ mdmark.config.yaml を探す";
 
 /** 文書を HTML に書き出す: 作業のフォルダを基準に `mdmark export` と同じ処理で書き出し、絶対パスと警告を返却する */
-export async function runExportHtml(
-  args: { file: string; out?: string; config?: string; keep_traces?: boolean },
-  context: ToolContext,
-): Promise<ToolOutput> {
+export async function runExportHtml({
+  args,
+  context,
+}: {
+  args: { file: string; out?: string; config?: string; keep_traces?: boolean };
+  context: ToolContext;
+}): Promise<ToolOutput> {
   const { out, warnings } = await exportDocument({
     cwd: context.projectDir,
     file: args.file,
@@ -100,10 +103,15 @@ export async function runExportHtml(
 
 /** 文書を Markdown に書き出す: 作業のフォルダを基準に `mdmark export-markdown` と同じ処理で書き出し、Markdown と SVG の絶対パスと警告を返却する */
 export async function runExportMarkdown(
-  args: { file: string; out?: string; config?: string },
-  context: ToolContext,
+  ...[args, context]: [
+    args: { file: string; out?: string; config?: string },
+    context: ToolContext,
+  ]
 ): Promise<ToolOutput> {
-  const loaded = await requireConfig(context.projectDir, args.config);
+  const loaded = await requireConfig({
+    cwd: context.projectDir,
+    explicit: args.config,
+  });
   const file = resolve(context.projectDir, args.file);
   try {
     await readFile(file);
@@ -133,10 +141,13 @@ export async function runExportMarkdown(
 }
 
 /** 複数の文書を 1 枚にまとめる: 作業のフォルダを基準に `mdmark build` と同じ処理でまとめ、絶対パス・文書の数・警告を返却する */
-export async function runBuildSite(
-  args: { config?: string; keep_traces?: boolean },
-  context: ToolContext,
-): Promise<ToolOutput> {
+export async function runBuildSite({
+  args,
+  context,
+}: {
+  args: { config?: string; keep_traces?: boolean };
+  context: ToolContext;
+}): Promise<ToolOutput> {
   const { out, docs, warnings } = await buildSite({
     cwd: context.projectDir,
     config: args.config,
@@ -147,16 +158,19 @@ export async function runBuildSite(
 }
 
 /** 点検する: 作業のフォルダから設定ファイルを探し、`mdmark check` と同じずれの一覧を返却する。`base` を指定すると `change_together` の修正漏れも返却する。`text` か `file` と `key` を指定すると、`mdmark check --text`・`--file --key` と同じく指定した Markdown の記法だけを点検する */
-export async function runCheckTool(
+export async function runCheckTool({
+  args,
+  context,
+}: {
   args: {
     config?: string;
     base?: string;
     text?: string;
     file?: string;
     key?: string;
-  },
-  context: ToolContext,
-): Promise<ToolOutput> {
+  };
+  context: ToolContext;
+}): Promise<ToolOutput> {
   validateSourceArgs(args);
   if (args.text !== undefined || args.file !== undefined) {
     const issues = await checkMarkdownSource({
@@ -169,11 +183,17 @@ export async function runCheckTool(
     });
     return { json: { issues } };
   }
-  const path = await findConfigFile(context.projectDir, args.config);
-  const issues = await collectCheckIssues(path, {
+  const path = await findConfigFile({
     cwd: context.projectDir,
-    explicit: args.config !== undefined,
-    ...(args.base === undefined ? {} : { base: args.base }),
+    explicit: args.config,
+  });
+  const issues = await collectCheckIssues({
+    path,
+    options: {
+      cwd: context.projectDir,
+      explicit: args.config !== undefined,
+      ...(args.base === undefined ? {} : { base: args.base }),
+    },
   });
   return { json: { issues } };
 }
@@ -190,16 +210,19 @@ export async function runListTemplates(
 }
 
 /** CSS のテンプレートを登録する: `file` を作業のフォルダから解決し、テンプレートに登録する */
-export async function runAddTemplate(
+export async function runAddTemplate({
+  args,
+  context,
+}: {
   args: {
     file: string;
     name: string;
     description: string;
     tags?: string[];
     overwrite?: boolean;
-  },
-  context: ToolContext,
-): Promise<ToolOutput> {
+  };
+  context: ToolContext;
+}): Promise<ToolOutput> {
   const result = await addTemplate({
     dir: templatesDir(),
     source: resolve(context.projectDir, args.file),
@@ -212,10 +235,13 @@ export async function runAddTemplate(
 }
 
 /** CSS のテンプレートを配置する: `dir` を作業のフォルダから解決し、テンプレートを配置する */
-export async function runApplyTemplate(
-  args: { name: string; dir?: string; overwrite?: boolean },
-  context: ToolContext,
-): Promise<ToolOutput> {
+export async function runApplyTemplate({
+  args,
+  context,
+}: {
+  args: { name: string; dir?: string; overwrite?: boolean };
+  context: ToolContext;
+}): Promise<ToolOutput> {
   const result = await applyTemplate({
     dir: templatesDir(),
     name: args.name,
@@ -249,16 +275,16 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file"],
       additionalProperties: false,
     },
-    run: (args, context) =>
-      runExportHtml(
-        args as {
+    run: (...[args, context]) =>
+      runExportHtml({
+        args: args as {
           file: string;
           out?: string;
           config?: string;
           keep_traces?: boolean;
         },
         context,
-      ),
+      }),
   },
   {
     name: "export_markdown",
@@ -277,7 +303,7 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file"],
       additionalProperties: false,
     },
-    run: (args, context) =>
+    run: (...[args, context]) =>
       runExportMarkdown(
         args as { file: string; out?: string; config?: string },
         context,
@@ -295,8 +321,11 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (args, context) =>
-      runBuildSite(args as { config?: string; keep_traces?: boolean }, context),
+    run: (...[args, context]) =>
+      runBuildSite({
+        args: args as { config?: string; keep_traces?: boolean },
+        context,
+      }),
   },
   {
     name: "check",
@@ -330,9 +359,9 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (args, context) =>
-      runCheckTool(
-        args as {
+    run: (...[args, context]) =>
+      runCheckTool({
+        args: args as {
           config?: string;
           base?: string;
           text?: string;
@@ -340,7 +369,7 @@ export const TOOLS: ToolDefinition[] = [
           key?: string;
         },
         context,
-      ),
+      }),
     annotations: { readOnlyHint: true },
   },
   {
@@ -351,7 +380,7 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (_args, context) => runListTemplates(context),
+    run: (...[_args, context]) => runListTemplates(context),
     annotations: { readOnlyHint: true },
   },
   {
@@ -390,9 +419,9 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file", "name", "description"],
       additionalProperties: false,
     },
-    run: (args, context) =>
-      runAddTemplate(
-        args as {
+    run: (...[args, context]) =>
+      runAddTemplate({
+        args: args as {
           file: string;
           name: string;
           description: string;
@@ -400,7 +429,7 @@ export const TOOLS: ToolDefinition[] = [
           overwrite?: boolean;
         },
         context,
-      ),
+      }),
   },
   {
     name: "apply_template",
@@ -427,11 +456,11 @@ export const TOOLS: ToolDefinition[] = [
       required: ["name"],
       additionalProperties: false,
     },
-    run: (args, context) =>
-      runApplyTemplate(
-        args as { name: string; dir?: string; overwrite?: boolean },
+    run: (...[args, context]) =>
+      runApplyTemplate({
+        args: args as { name: string; dir?: string; overwrite?: boolean },
         context,
-      ),
+      }),
   },
 ];
 

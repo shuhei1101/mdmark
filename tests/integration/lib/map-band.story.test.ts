@@ -122,7 +122,7 @@ test("test_step", async () => {
     text: "手順 2/4 手順 2",
   });
   const arrows = await arrowButtons(page);
-  arrows.forEach((arrow, index) => {
+  arrows.forEach((...[arrow, index]) => {
     expect(arrow.left).toBeCloseTo(idle[index]?.left ?? -1, 0);
     expect(arrow.top).toBeCloseTo(idle[index]?.top ?? -1, 0);
   });
@@ -218,7 +218,7 @@ test("test_dense", async () => {
       items.map((item) => Math.round(item.getBoundingClientRect().top)),
     );
   expect(tops).toHaveLength(40);
-  expect(new Set(tops.filter((_, index) => index !== 19)).size).toBe(1);
+  expect(new Set(tops.filter((...[_, index]) => index !== 19)).size).toBe(1);
   await expect(arrowButtons(page)).resolves.toHaveLength(2);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

@@ -27,10 +27,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** 行のキーと値の型の合わない場所 */
-function entryShapeProblems(
-  item: Record<string, unknown>,
-  where: string,
-): IndexProblem[] {
+function entryShapeProblems({
+  item,
+  where,
+}: {
+  item: Record<string, unknown>;
+  where: string;
+}): IndexProblem[] {
   const problems: IndexProblem[] = [];
   for (const key of Object.keys(item)) {
     if (!(ENTRY_KEYS as readonly string[]).includes(key)) {
@@ -53,12 +56,16 @@ function entryShapeProblems(
 }
 
 /** 行の合わない場所。名前は `names` に記録し、前の行と重なれば合わない場所にする */
-function entryProblems(
-  item: Record<string, unknown>,
-  where: string,
-  names: Set<string>,
-): IndexProblem[] {
-  const problems = entryShapeProblems(item, where);
+function entryProblems({
+  item,
+  where,
+  names,
+}: {
+  item: Record<string, unknown>;
+  where: string;
+  names: Set<string>;
+}): IndexProblem[] {
+  const problems = entryShapeProblems({ item, where });
   const { name, page } = item;
   if (typeof name === "string" && name !== "") {
     if (names.has(name)) {
@@ -118,7 +125,7 @@ export function parseGuideIndex(value: unknown): {
       problems.push({ where, message: "行はオブジェクトにします" });
       return;
     }
-    const found = entryProblems(item, where, names);
+    const found = entryProblems({ item, where, names });
     problems.push(...found);
     if (found.length === 0) {
       entries.push(item as GuideEntry);

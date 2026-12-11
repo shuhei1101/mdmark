@@ -20,8 +20,11 @@ const byKey = (stdout: string) =>
 test("test_normal", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml": "features:\n  table: false\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml": "features:\n  table: false\n",
+    },
   });
   // 実行
   const result = await runSetupScript({
@@ -47,8 +50,11 @@ test("test_normal", async () => {
 test("test_normal_when_config", async () => {
   // 準備
   const terminal = await createTerminal();
-  await writeFiles(join(terminal.home, "config"), {
-    "settings.yaml": "features:\n  table: false\n",
+  await writeFiles({
+    root: join(terminal.home, "config"),
+    files: {
+      "settings.yaml": "features:\n  table: false\n",
+    },
   });
   const dir = await createTempDir();
   // 実行

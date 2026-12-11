@@ -50,7 +50,13 @@ const sourceOf = (range: HTMLElement): MapRangeSource => {
 };
 
 /** 範囲の前に記載の警告を足す。render が配置した警告があれば、その一覧に項目を足す */
-const addWarnings = (range: HTMLElement, messages: string[]): void => {
+const addWarnings = ({
+  range,
+  messages,
+}: {
+  range: HTMLElement;
+  messages: string[];
+}): void => {
   if (messages.length === 0) return;
   const before = range.previousElementSibling;
   if (before?.classList.contains("mdmark-syntax-warning")) {
@@ -110,42 +116,51 @@ type AttachContext = {
 type MapArgs = ReturnType<typeof parseMapArgs>["args"];
 
 /** 範囲の書き方の誤りを、範囲の前の警告にする（render が出した誤りは除く） */
-const warnRange = (
-  range: HTMLElement,
+const warnRange = ({
+  range,
+  context,
+}: {
+  range: HTMLElement;
   context: {
     source: MapRangeSource;
     config: ResolvedConfig;
     resolveIdLink: ResolveIdLink | undefined;
-  },
-): void => {
+  };
+}): void => {
   const { source, config, resolveIdLink } = context;
   const structure = collectMapStructure(source);
   const known = new Set(structure.problems.map((item) => item.message));
   // render が定義のある注記の ID を入れた範囲だけ、定義の無い注記の参照を確かめる
   const annotations = range.dataset.mapAnnotations;
-  addWarnings(
+  addWarnings({
     range,
-    collectMapProblems(
-      {
+    messages: collectMapProblems({
+      range: {
         ...source,
         annotationIds:
           annotations === undefined
             ? undefined
             : new Set(Object.keys(JSON.parse(annotations) as object)),
       },
-      config.map,
-      {
+      config: config.map,
+      options: {
         includeUnknownKeys: false,
         idLinks: { mode: "resolve", resolveIdLink },
       },
-    )
+    })
       .filter((item) => !known.has(item.message))
       .map((item) => item.message),
-  );
+  });
 };
 
 /** `collapse` の引数を持つ範囲を `details` で包む */
-const collapseRange = (range: HTMLElement, args: MapArgs): void => {
+const collapseRange = ({
+  range,
+  args,
+}: {
+  range: HTMLElement;
+  args: MapArgs;
+}): void => {
   if (args.collapse === undefined) return;
   const details = document.createElement("details");
   details.className = "map-collapse";
@@ -159,15 +174,15 @@ const collapseRange = (range: HTMLElement, args: MapArgs): void => {
 /** 構成図の上に描く種類ごとの、図を付ける関数 */
 const FLOW_BASED: Record<
   string,
-  (
-    range: HTMLElement,
-    config: ResolvedConfig,
+  (args: {
+    range: HTMLElement;
+    config: ResolvedConfig;
     options: {
       args: MapArgs;
       resolveIdLink?: ResolveIdLink;
       states?: Map<string, Partial<MapState>>;
-    },
-  ) => MapFlowHandle
+    };
+  }) => MapFlowHandle
 > = {
   erDiagram: attachMapEr,
   stateDiagram: attachMapState,
@@ -190,10 +205,13 @@ const AXIS_GRID_KINDS = new Set([
 ]);
 
 /** 範囲の外の map の図の、Mermaid の読み取れない行の項目の文（範囲の中の図は空） */
-const plainProblemsOf = (
-  range: HTMLElement,
-  source: MapRangeSource,
-): string[] =>
+const plainProblemsOf = ({
+  range,
+  source,
+}: {
+  range: HTMLElement;
+  source: MapRangeSource;
+}): string[] =>
   range.dataset.mapPlain === undefined
     ? []
     : collectPlainMapProblems({
@@ -203,7 +221,13 @@ const plainProblemsOf = (
       }).map((item) => item.message);
 
 /** 範囲の外の map の図は、Mermaid の読み取れない行だけを図の上の警告にし、読み取れた部分を描く */
-const addPlainWarning = (range: HTMLElement, messages: string[]): void => {
+const addPlainWarning = ({
+  range,
+  messages,
+}: {
+  range: HTMLElement;
+  messages: string[];
+}): void => {
   if (messages.length === 0) return;
   range.insertAdjacentHTML(
     "afterbegin",
@@ -216,57 +240,86 @@ const addPlainWarning = (range: HTMLElement, messages: string[]): void => {
 };
 
 /** 範囲 1 つに、種類の図を付ける。シーケンス図は構成図を付け終えた後に付ける */
-const attachRange = (context: AttachContext, range: HTMLElement): void => {
+const attachRange = ({
+  context,
+  range,
+}: {
+  context: AttachContext;
+  range: HTMLElement;
+}): void => {
   const { config, destroyers } = context;
   const source = sourceOf(range);
   if (range.dataset.mapPlain === undefined)
-    warnRange(range, {
-      source,
-      config,
-      resolveIdLink: context.resolveIdLink,
+    warnRange({
+      range,
+      context: {
+        source,
+        config,
+        resolveIdLink: context.resolveIdLink,
+      },
     });
-  const plainProblems = plainProblemsOf(range, source);
+  const plainProblems = plainProblemsOf({ range, source });
   const { args } = parseMapArgs(range.dataset.mapArgs ?? "");
-  collapseRange(range, args);
+  collapseRange({ range, args });
   const kind = range.dataset.mapKind ?? "";
   const attach = FLOW_BASED[kind];
   if (kind === "sequenceDiagram") {
-    context.sequences.push(sequenceEntry(context, { range, args, source }));
+    context.sequences.push(
+      sequenceEntry({ context, target: { range, args, source } }),
+    );
   } else if (kind === "mindmap") {
     destroyers.push(
-      attachMapMindmap(range, config, { args, states: context.states }).destroy,
+      attachMapMindmap({
+        range,
+        config,
+        options: { args, states: context.states },
+      }).destroy,
     );
   } else if (AXIS_GRID_KINDS.has(kind)) {
     destroyers.push(
-      attachMapAxisGrid(range, config, { args, states: context.states })
-        .destroy,
+      attachMapAxisGrid({
+        range,
+        config,
+        options: { args, states: context.states },
+      }).destroy,
     );
   } else if (attach) {
     destroyers.push(
-      attach(range, config, {
-        args,
-        resolveIdLink: context.resolveIdLink,
-        states: context.states,
+      attach({
+        range,
+        config,
+        options: {
+          args,
+          resolveIdLink: context.resolveIdLink,
+          states: context.states,
+        },
       }).destroy,
     );
   } else {
-    attachFlowRange(context, { range, args, source });
+    attachFlowRange({ context, target: { range, args, source } });
   }
-  addPlainWarning(range, plainProblems);
+  addPlainWarning({ range, messages: plainProblems });
   destroyers.push(
-    attachMapExport(range, {
-      index: Number(range.dataset.map ?? "0"),
-      title: () =>
-        range.querySelector(".mdmark-diagram-title")?.textContent ?? undefined,
+    attachMapExport({
+      range,
+      options: {
+        index: Number(range.dataset.map ?? "0"),
+        title: () =>
+          range.querySelector(".mdmark-diagram-title")?.textContent ??
+          undefined,
+      },
     }),
   );
 };
 
 /** シーケンス図の範囲を、構成図を付け終えた後に付ける項目にする */
-const sequenceEntry = (
-  context: AttachContext,
-  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource },
-): SequenceEntry => {
+const sequenceEntry = ({
+  context,
+  target,
+}: {
+  context: AttachContext;
+  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource };
+}): SequenceEntry => {
   const { range, args, source } = target;
   const entry: SequenceEntry = {
     range,
@@ -274,12 +327,16 @@ const sequenceEntry = (
     source: source.mermaid ?? "",
     driving: false,
     clear: () => {},
-    attach: (onStep, follow) => {
-      const handle = attachMapSequence(range, context.config, {
-        args,
-        onStep,
-        follow,
-        states: context.states,
+    attach: (...[onStep, follow]) => {
+      const handle = attachMapSequence({
+        range,
+        config: context.config,
+        options: {
+          args,
+          onStep,
+          follow,
+          states: context.states,
+        },
       });
       context.destroyers.push(handle.destroy);
       entry.playsOver = handle.playsOver;
@@ -290,24 +347,31 @@ const sequenceEntry = (
 };
 
 /** 構成図の範囲を付け、番号で引けるようにする */
-const attachFlowRange = (
-  context: AttachContext,
-  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource },
-): void => {
+const attachFlowRange = ({
+  context,
+  target,
+}: {
+  context: AttachContext;
+  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource };
+}): void => {
   const { range, args, source } = target;
   const number = Number(range.dataset.map ?? "0");
   // 構成図の案内を始めたら、この構成図の上で再生しているシーケンス図の強調を解く（構成図の強調は残す）
-  const handle = attachMapFlow(range, context.config, {
-    args,
-    resolveIdLink: context.resolveIdLink,
-    onNodeClick: context.onNodeClick,
-    states: context.states,
-    onWalk: () => {
-      for (const entry of context.sequences) {
-        if (entry.playsOver !== number || !entry.driving) continue;
-        entry.driving = false;
-        entry.clear();
-      }
+  const handle = attachMapFlow({
+    range,
+    config: context.config,
+    options: {
+      args,
+      resolveIdLink: context.resolveIdLink,
+      onNodeClick: context.onNodeClick,
+      states: context.states,
+      onWalk: () => {
+        for (const entry of context.sequences) {
+          if (entry.playsOver !== number || !entry.driving) continue;
+          entry.driving = false;
+          entry.clear();
+        }
+      },
     },
   });
   context.flows.set(number, handle);
@@ -319,7 +383,13 @@ const attachFlowRange = (
 };
 
 /** シーケンス図の再生で進めたメッセージを、plays_over で指した構成図の上でも強調する */
-const linkSequence = (context: AttachContext, entry: SequenceEntry): void => {
+const linkSequence = ({
+  context,
+  entry,
+}: {
+  context: AttachContext;
+  entry: SequenceEntry;
+}): void => {
   const sequence = parseSequence(entry.source);
   let target: MapFlowHandle | undefined;
   let missing = new Set<string>();
@@ -368,9 +438,12 @@ const linkSequence = (context: AttachContext, entry: SequenceEntry): void => {
     sequence.participants.map((item) => item.id).filter((id) => !ids.has(id)),
   );
   if (missing.size > 0)
-    addWarnings(entry.range, [
-      `構成図に無い相手 ${[...missing].map((id) => `\`${id}\``).join("・")} のメッセージは、構成図の上では強調しません。構成図のノードの ID にそろえてください。`,
-    ]);
+    addWarnings({
+      range: entry.range,
+      messages: [
+        `構成図に無い相手 ${[...missing].map((id) => `\`${id}\``).join("・")} のメッセージは、構成図の上では強調しません。構成図のノードの ID にそろえてください。`,
+      ],
+    });
 };
 
 /** map の図を付けるときに利用側から受け取る関数 */
@@ -401,12 +474,21 @@ export type MapSourceDiff =
   | { kind: "unavailable"; reason: string };
 
 /** Mermaid の図の種類のノード・線の ID と読み取りの誤り */
-const idsOfSource = (kind: MapKindName, mermaid: string) =>
-  mermaidIdsOf(kind, {
-    mermaid,
-    line: undefined,
-    data: parseMapData(undefined).data,
-    idLinks: { mode: "skip" },
+const idsOfSource = ({
+  kind,
+  mermaid,
+}: {
+  kind: MapKindName;
+  mermaid: string;
+}) =>
+  mermaidIdsOf({
+    kind,
+    source: {
+      mermaid,
+      line: undefined,
+      data: parseMapData(undefined).data,
+      idLinks: { mode: "skip" },
+    },
   });
 
 /** 変更前と今の Mermaid のノード・線を ID で比べ、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、変更前にだけある行を今の Mermaid の末尾に加えた Mermaid を返却する */
@@ -423,14 +505,14 @@ export const diffMapSources = (options: {
       reason: "変更前の図の種類が今の図と違うため、差分を表示できません。",
     };
   }
-  const old = idsOfSource(kind, before);
+  const old = idsOfSource({ kind, mermaid: before });
   if (old.problems.length > 0) {
     return {
       kind: "unavailable",
       reason: "変更前の Mermaid を読み込めないため、差分を表示できません。",
     };
   }
-  const now = idsOfSource(kind, source);
+  const now = idsOfSource({ kind, mermaid: source });
   const changes: Record<string, "added" | "removed"> = {};
   for (const id of now.ids) {
     if (!old.ids.has(id)) changes[id] = "added";
@@ -441,7 +523,7 @@ export const diffMapSources = (options: {
   const sourceLines = new Set(source.split(/\r?\n/).map((line) => line.trim()));
   const removedLines = lines.filter((line) => {
     if (line.trim() === "" || sourceLines.has(line.trim())) return false;
-    const { ids } = idsOfSource(kind, `${header}\n${line}`);
+    const { ids } = idsOfSource({ kind, mermaid: `${header}\n${line}` });
     return removed.some((id) => ids.has(id));
   });
   const removedSource =
@@ -484,12 +566,18 @@ const mapDataElementOf = (range: HTMLElement): HTMLElement => {
 };
 
 /** 差分を計画した変更として範囲の Mermaid と補足に入れる（補足の `changes` が同じ ID を指せば補足を優先する）。差分を出せなければ理由を範囲の前の記載の警告にする。差分を入れたかを返却する */
-const applyDiff = (range: HTMLElement, before: string): boolean => {
+const applyDiff = ({
+  range,
+  before,
+}: {
+  range: HTMLElement;
+  before: string;
+}): boolean => {
   const code = range.querySelector("code");
   const source = code?.textContent ?? "";
   const diff = diffMapSources({ before, source });
   if (diff.kind === "unavailable") {
-    addWarnings(range, [diff.reason]);
+    addWarnings({ range, messages: [diff.reason] });
     return false;
   }
   if (code) code.textContent = diff.removedSource;
@@ -507,20 +595,26 @@ const applyDiff = (range: HTMLElement, before: string): boolean => {
 };
 
 /** 描いた図の枠に、差分の凡例・Raw のボタン・ホイールでの拡大縮小を付ける */
-const decorateFrame = (
-  range: HTMLElement,
-  options: { diff: boolean; raw: boolean; wheelZoom: boolean; source: string },
-): void => {
+const decorateFrame = ({
+  range,
+  options,
+}: {
+  range: HTMLElement;
+  options: { diff: boolean; raw: boolean; wheelZoom: boolean; source: string };
+}): void => {
   const figure = range.querySelector<HTMLElement>("figure.mdmark-diagram");
   if (!figure) return;
   if (options.diff) {
     const legend = figure.querySelector<HTMLElement>(".mdmark-diagram-legend");
     legend?.insertAdjacentHTML(
       "beforeend",
-      renderLegendItems("", [
-        { sample: "change-added", label: "追加したもの" },
-        { sample: "change-removed", label: "削除したもの" },
-      ]),
+      renderLegendItems({
+        id: "",
+        items: [
+          { sample: "change-added", label: "追加したもの" },
+          { sample: "change-removed", label: "削除したもの" },
+        ],
+      }),
     );
     legend?.removeAttribute("hidden");
   }
@@ -545,10 +639,13 @@ const missingMapIconMessage = (name: string): string =>
 type IconLookup = Promise<MdmarkIconNode | undefined | null>;
 
 /** 図を描くたびに、中が空の図のアイコンへ形状を入れる。名前ごとに 1 回だけ探し、Lucide に無い名前は既定のアイコンを入れて図の前の記載の警告に項目を足す。付けた監視を解除する関数を返却する */
-const attachMapIcons = (
-  root: HTMLElement,
-  icons: Record<string, MdmarkIconNode>,
-): (() => void) => {
+const attachMapIcons = ({
+  root,
+  icons,
+}: {
+  root: HTMLElement;
+  icons: Record<string, MdmarkIconNode>;
+}): (() => void) => {
   const lookups = new Map<string, IconLookup>();
   const warned = new WeakMap<HTMLElement, Set<string>>();
   let alive = true;
@@ -580,21 +677,27 @@ const attachMapIcons = (
       const shape = node ?? (await lookup(MAP_DEFAULT_ICON));
       if (!writable(element) || !shape) return;
       element.innerHTML = iconNodeSvg(shape);
-      if (node === undefined) warnMissing(element, name);
+      if (node === undefined) warnMissing({ element, name });
     });
   };
   /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
   const writable = (element: HTMLElement): boolean =>
     alive && element.isConnected && element.childElementCount === 0;
   /** Lucide に無い名前を、範囲ごとに名前ごとに 1 件だけ図の前の記載の警告にする */
-  const warnMissing = (element: HTMLElement, name: string): void => {
+  const warnMissing = ({
+    element,
+    name,
+  }: {
+    element: HTMLElement;
+    name: string;
+  }): void => {
     const range = element.closest<HTMLElement>("div.mdmark-map");
     if (!range) return;
     const names = warned.get(range) ?? new Set<string>();
     warned.set(range, names);
     if (names.has(name)) return;
     names.add(name);
-    addWarnings(range, [missingMapIconMessage(name)]);
+    addWarnings({ range, messages: [missingMapIconMessage(name)] });
   };
   const scan = (): void => {
     for (const element of root.querySelectorAll<HTMLElement>(
@@ -612,11 +715,15 @@ const attachMapIcons = (
 };
 
 /** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
-export const attachMap = (
-  root: HTMLElement,
-  config: ResolvedConfig,
-  hooks: MapHooks = {},
-): (() => void) => {
+export const attachMap = ({
+  root,
+  config,
+  hooks = {},
+}: {
+  root: HTMLElement;
+  config: ResolvedConfig;
+  hooks?: MapHooks;
+}): (() => void) => {
   const context: AttachContext = {
     config,
     destroyers: [],
@@ -630,17 +737,22 @@ export const attachMap = (
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const source = range.querySelector("code")?.textContent ?? "";
     const diff =
-      hooks.before === undefined ? false : applyDiff(range, hooks.before);
-    attachRange(context, range);
-    decorateFrame(range, {
-      diff,
-      raw: hooks.raw === true,
-      wheelZoom: hooks.wheelZoom === true,
-      source,
+      hooks.before === undefined
+        ? false
+        : applyDiff({ range, before: hooks.before });
+    attachRange({ context, range });
+    decorateFrame({
+      range,
+      options: {
+        diff,
+        raw: hooks.raw === true,
+        wheelZoom: hooks.wheelZoom === true,
+        source,
+      },
     });
   }
-  for (const entry of context.sequences) linkSequence(context, entry);
-  context.destroyers.push(attachMapIcons(root, hooks.icons ?? {}));
+  for (const entry of context.sequences) linkSequence({ context, entry });
+  context.destroyers.push(attachMapIcons({ root, icons: hooks.icons ?? {} }));
   return () => {
     for (const destroy of context.destroyers.splice(0)) destroy();
   };

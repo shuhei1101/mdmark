@@ -24,7 +24,13 @@ function openState(id: string, viewport = WIDE): Promise<Page> {
 }
 
 /** 要素の矩形（ページの座標） */
-function rectOf(page: Page, selector: string): Promise<Box> {
+function rectOf({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box> {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -56,7 +62,7 @@ function dimsOf(page: Page) {
 }
 
 /** 線の端の点（ページの座標） */
-function wireEnd(page: Page, wire: string) {
+function wireEnd({ page, wire }: { page: Page; wire: string }) {
   return page
     .locator(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
     .evaluate((element) => {
@@ -136,18 +142,21 @@ test("test_default", async () => {
       .locator('path.mdmark-diagram-wire[data-wire="n1"]')
       .getAttribute("stroke-dasharray"),
   ).resolves.toBeTruthy();
-  const note = await rectOf(page, '.mdmark-diagram-node[data-node="n1"]');
-  const waiting = await rectOf(
+  const note = await rectOf({
     page,
-    '.mdmark-diagram-node[data-node="確認待ち"]',
-  );
+    selector: '.mdmark-diagram-node[data-node="n1"]',
+  });
+  const waiting = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="確認待ち"]',
+  });
   expect(note.left).toBeGreaterThanOrEqual(waiting.right);
   // 検証: 「判定」→「実行中」の線（t5）の先が、「実行中」の中の開始のノード
-  const inner = await rectOf(
+  const inner = await rectOf({
     page,
-    '.mdmark-diagram-node[data-node="start_実行中"]',
-  );
-  const t5 = await wireEnd(page, "t5");
+    selector: '.mdmark-diagram-node[data-node="start_実行中"]',
+  });
+  const t5 = await wireEnd({ page, wire: "t5" });
   expect(t5.x).toBeGreaterThanOrEqual(inner.left - 1);
   expect(t5.x).toBeLessThanOrEqual(inner.right + 1);
   expect(t5.y).toBeGreaterThanOrEqual(inner.top - 1);
@@ -156,10 +165,10 @@ test("test_default", async () => {
   await expect(
     page.locator('[data-loop="t2"] .map-state-loop-label').textContent(),
   ).resolves.toBe("保存する");
-  const loopLabel = await rectOf(
+  const loopLabel = await rectOf({
     page,
-    '[data-loop="t2"] .map-state-loop-label',
-  );
+    selector: '[data-loop="t2"] .map-state-loop-label',
+  });
   const labels = await page
     .locator(".mdmark-diagram-label")
     .evaluateAll((elements) =>
@@ -175,7 +184,7 @@ test("test_default", async () => {
       }),
     );
   for (const label of labels)
-    expect(overlaps(loopLabel, label), label.id).toBe(false);
+    expect(overlaps({ a: loopLabel, b: label }), label.id).toBe(false);
   const nodes = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
     .evaluateAll((elements) =>
@@ -191,10 +200,10 @@ test("test_default", async () => {
       }),
     );
   for (const node of nodes)
-    expect(overlaps(loopLabel, node), node.id).toBe(false);
+    expect(overlaps({ a: loopLabel, b: node }), node.id).toBe(false);
   for (const [i, a] of nodes.entries())
     for (const b of nodes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
@@ -209,10 +218,11 @@ test("test_playing", async () => {
     if (mark.dim)
       expect(mark.opacity, mark.id).toBeCloseTo(mark.node ? 1 : 0.25, 2);
   }
-  for (const { id, ratio } of await textContrastsOf(
+  for (const { id, ratio } of await textContrastsOf({
     page,
-    ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label).map-dim",
-  )) {
+    selector:
+      ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], .mdmark-diagram-label).map-dim",
+  })) {
     expect(ratio, id).toBeGreaterThanOrEqual(4.5);
   }
 });
@@ -277,11 +287,11 @@ test("test_collapsed", async () => {
   // 準備・実行
   const page = await openState("collapsed");
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="実行中"]',
-    "状態 2 件",
-  );
+    selector: '.map-closed-group[data-group="実行中"]',
+    text: "状態 2 件",
+  });
 });
 
 // ノードの説明のマーカーは、押せる大きさ 24px 四方以上で描く（Collapsed）
@@ -289,10 +299,10 @@ test("test_collapsed_info_marker_size", async () => {
   // 準備・実行
   const page = await openState("collapsed");
   // 検証
-  await expectTargetSize(
+  await expectTargetSize({
     page,
-    ".mdmark-diagram-stage button.mdmark-diagram-info",
-  );
+    selector: ".mdmark-diagram-stage button.mdmark-diagram-info",
+  });
 });
 
 // 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
@@ -331,7 +341,7 @@ test("test_accessibility", async () => {
 });
 
 /** ノードの名前の行の数と、名前の最後の行の下端がノードの下の余白より上にあるか */
-function nameFitOf(page: Page, node: string) {
+function nameFitOf({ page, node }: { page: Page; node: string }) {
   return page
     .locator(`.mdmark-diagram-node[data-node="${node}"]`)
     .evaluate((element) => {
@@ -360,7 +370,7 @@ test("test_wrapped_name", async () => {
   // 準備・実行
   const page = await openState("wrapped-name");
   // 検証
-  const first = await nameFitOf(page, "支払い待ち");
+  const first = await nameFitOf({ page, node: "支払い待ち" });
   expect(first.kind).toContain("状態");
   expect(first.width).toBeLessThanOrEqual(220.5);
   expect(first.lines).toBeGreaterThanOrEqual(2);

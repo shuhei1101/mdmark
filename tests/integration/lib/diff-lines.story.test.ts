@@ -17,7 +17,7 @@ async function readLines(id: string) {
       const [line] = kinds(kind);
       return line ? getComputedStyle(line).backgroundColor : undefined;
     };
-    const firstOf = (kind: string, selector: string) =>
+    const firstOf = ({ kind, selector }: { kind: string; selector: string }) =>
       kinds(kind)[0]?.querySelector(selector);
     const words = (tag: string) =>
       [...document.querySelectorAll(`${tag}.mdmark-diff-word`)].map(
@@ -27,13 +27,18 @@ async function readLines(id: string) {
       same: background("same"),
       del: background("del"),
       add: background("add"),
-      delSign: firstOf("del", ".mdmark-diff-sign")?.textContent,
-      addSign: firstOf("add", ".mdmark-diff-sign")?.textContent,
-      signHidden: firstOf("del", ".mdmark-diff-sign")?.getAttribute(
-        "aria-hidden",
-      ),
-      delName: firstOf("del", ".mdmark-visually-hidden")?.textContent,
-      addName: firstOf("add", ".mdmark-visually-hidden")?.textContent,
+      delSign: firstOf({ kind: "del", selector: ".mdmark-diff-sign" })
+        ?.textContent,
+      addSign: firstOf({ kind: "add", selector: ".mdmark-diff-sign" })
+        ?.textContent,
+      signHidden: firstOf({
+        kind: "del",
+        selector: ".mdmark-diff-sign",
+      })?.getAttribute("aria-hidden"),
+      delName: firstOf({ kind: "del", selector: ".mdmark-visually-hidden" })
+        ?.textContent,
+      addName: firstOf({ kind: "add", selector: ".mdmark-visually-hidden" })
+        ?.textContent,
       delWords: words("del"),
       insWords: words("ins"),
       group: document

@@ -83,7 +83,8 @@ async function expectSideBySide(page: Page): Promise<void> {
   ]);
   expect(
     before.cells.map(
-      (cell, index) => Math.abs(cell.top - (after.cells[index]?.top ?? 0)) < 1,
+      (...[cell, index]) =>
+        Math.abs(cell.top - (after.cells[index]?.top ?? 0)) < 1,
     ),
   ).toEqual([true, true, true, true]);
   const faces = await page.evaluate(() =>
@@ -131,9 +132,15 @@ function pairLines(page: Page) {
 }
 
 /** 2 つの列の同じ位置の行の上端の差が 1px 未満か */
-function aligned(before: LineState[], after: LineState[]): boolean[] {
+function aligned({
+  before,
+  after,
+}: {
+  before: LineState[];
+  after: LineState[];
+}): boolean[] {
   return before.map(
-    (line, index) => Math.abs(line.top - (after[index]?.top ?? 0)) < 1,
+    (...[line, index]) => Math.abs(line.top - (after[index]?.top ?? 0)) < 1,
   );
 }
 
@@ -284,10 +291,10 @@ test("test_code_and_table", async () => {
       cells.map((cell) => getComputedStyle(cell).backgroundColor),
     );
   expect(backgrounds[1]).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-del-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-del-bg)" }),
   );
   expect(backgrounds[2]).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-add-bg)" }),
   );
   expect(backgrounds[0]).not.toBe(backgrounds[1]);
 });
@@ -304,10 +311,12 @@ test("test_code_and_table_side_by_side", async () => {
   expect(kinds(after.lines)).toEqual([null, null, "blank", "add", null, null]);
   expect(kinds(before.rows)).toEqual([null, "del", "blank", null]);
   expect(kinds(after.rows)).toEqual([null, "blank", "add", null]);
-  expect(aligned(before.lines, after.lines)).toEqual(
+  expect(aligned({ before: before.lines, after: after.lines })).toEqual(
     before.lines.map(() => true),
   );
-  expect(aligned(before.rows, after.rows)).toEqual(before.rows.map(() => true));
+  expect(aligned({ before: before.rows, after: after.rows })).toEqual(
+    before.rows.map(() => true),
+  );
 });
 
 // 2 つの文が同じ: インラインで差分なしの文と色を持たない段落を 1 つだけ出す（Identical）
@@ -441,7 +450,7 @@ test("test_dark", async () => {
     .first()
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(actual).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-add-bg)" }),
   );
 });
 

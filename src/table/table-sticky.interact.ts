@@ -38,10 +38,13 @@ function timelineSubject(table: HTMLTableElement): HTMLElement {
 const SCROLLING_OVERFLOW = new Set(["auto", "scroll", "hidden"]);
 
 /** 留める要素の親から祖先へたどって、最初に条件を満たす要素を返却する。無ければ画面（`null`） */
-function closestAncestor(
-  subject: HTMLElement,
-  matches: (element: HTMLElement) => boolean,
-): HTMLElement | null {
+function closestAncestor({
+  subject,
+  matches,
+}: {
+  subject: HTMLElement;
+  matches: (element: HTMLElement) => boolean;
+}): HTMLElement | null {
   for (
     let element = subject.parentElement;
     element !== null && element !== document.body;
@@ -56,19 +59,22 @@ function closestAncestor(
 
 /** スクロールする場所: 縦にはみ出していて縦にスクロールする最も近い祖先（横にだけスクロールする要素は選ばない）。無ければ画面（`null`） */
 function scrollContainerOf(subject: HTMLElement): HTMLElement | null {
-  return closestAncestor(
+  return closestAncestor({
     subject,
-    (element) =>
+    matches: (element) =>
       SCROLLING_OVERFLOW.has(getComputedStyle(element).overflowY) &&
       element.scrollHeight > element.clientHeight,
-  );
+  });
 }
 
 /** `view-timeline` が従う、最も近いスクロールコンテナ。無ければ画面（`null`） */
 function timelineContainerOf(subject: HTMLElement): HTMLElement | null {
-  return closestAncestor(subject, (element) => {
-    const overflow = getComputedStyle(element).overflowY;
-    return overflow !== "visible" && overflow !== "clip";
+  return closestAncestor({
+    subject,
+    matches: (element) => {
+      const overflow = getComputedStyle(element).overflowY;
+      return overflow !== "visible" && overflow !== "clip";
+    },
   });
 }
 
@@ -119,18 +125,28 @@ function variableTargets(table: HTMLTableElement): HTMLElement[] {
 }
 
 /** 表と囲む要素に CSS 変数を入れる */
-function setVariable(
-  table: HTMLTableElement,
-  name: string,
-  value: string,
-): void {
+function setVariable({
+  table,
+  name,
+  value,
+}: {
+  table: HTMLTableElement;
+  name: string;
+  value: string;
+}): void {
   for (const target of variableTargets(table)) {
     target.style.setProperty(name, value);
   }
 }
 
 /** 留め方の CSS 変数を表と囲む要素から取り除く */
-function clearVariables(table: HTMLTableElement, mode: StickyMode): void {
+function clearVariables({
+  table,
+  mode,
+}: {
+  table: HTMLTableElement;
+  mode: StickyMode;
+}): void {
   for (const target of variableTargets(table)) {
     for (const name of mode === "timeline"
       ? TIMELINE_VARIABLES
@@ -160,16 +176,38 @@ function updateTimelineRange(table: HTMLTableElement): void {
     footTop: foot?.top,
     footBottom: foot?.bottom,
   });
-  setVariable(table, "--mdmark-sticky-head-start", px(range.headStart));
-  setVariable(table, "--mdmark-sticky-head-max", px(range.headMax));
+  setVariable({
+    table,
+    name: "--mdmark-sticky-head-start",
+    value: px(range.headStart),
+  });
+  setVariable({
+    table,
+    name: "--mdmark-sticky-head-max",
+    value: px(range.headMax),
+  });
   if (foot) {
-    setVariable(table, "--mdmark-sticky-foot-max", px(range.footMax));
-    setVariable(table, "--mdmark-sticky-foot-end", px(range.footEnd));
+    setVariable({
+      table,
+      name: "--mdmark-sticky-foot-max",
+      value: px(range.footMax),
+    });
+    setVariable({
+      table,
+      name: "--mdmark-sticky-foot-end",
+      value: px(range.footEnd),
+    });
   }
 }
 
 /** `animation-timeline` を持たないブラウザで、見出し行と集計の行をずらす量を CSS 変数に入れる */
-function updateShift(table: HTMLTableElement, stickyTop: number): void {
+function updateShift({
+  table,
+  stickyTop,
+}: {
+  table: HTMLTableElement;
+  stickyTop: number;
+}): void {
   const measured = measure(table);
   if (!measured) {
     return;
@@ -186,22 +224,33 @@ function updateShift(table: HTMLTableElement, stickyTop: number): void {
     footTop: foot?.top,
     footBottom: foot?.bottom,
   });
-  setVariable(table, "--mdmark-sticky-head-shift", px(shift.head));
+  setVariable({
+    table,
+    name: "--mdmark-sticky-head-shift",
+    value: px(shift.head),
+  });
   if (foot) {
-    setVariable(table, "--mdmark-sticky-foot-shift", px(shift.foot));
-    // 下端に留めている間だけ、最後の行の面を下へはみ出させる
-    setVariable(
+    setVariable({
       table,
-      "--mdmark-sticky-foot-reach",
-      shift.foot < 0 ? "2px" : "0px",
-    );
+      name: "--mdmark-sticky-foot-shift",
+      value: px(shift.foot),
+    });
+    // 下端に留めている間だけ、最後の行の面を下へはみ出させる
+    setVariable({
+      table,
+      name: "--mdmark-sticky-foot-reach",
+      value: shift.foot < 0 ? "2px" : "0px",
+    });
   }
 }
 
 /** `root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
 export function attachStickyRows(root: HTMLElement): () => void {
   const timelineSupported = CSS.supports(TIMELINE_SUPPORT);
-  const tables = ownedElements<HTMLTableElement>(root, "table").filter(
+  const tables = ownedElements<HTMLTableElement>({
+    root,
+    selector: "table",
+  }).filter(
     (table) => table.tHead !== null && (table.tBodies[0]?.rows.length ?? 0) > 0,
   );
   /** 表ごとの留め方。スクロールする場所が変わると選び直す */
@@ -226,7 +275,7 @@ export function attachStickyRows(root: HTMLElement): () => void {
     const previous = modes.get(table);
     if (previous !== mode) {
       if (previous !== undefined) {
-        clearVariables(table, previous);
+        clearVariables({ table, mode: previous });
       }
       modes.set(table, mode);
       subject.setAttribute(STICKY_MODE_ATTRIBUTE, mode);
@@ -242,7 +291,7 @@ export function attachStickyRows(root: HTMLElement): () => void {
       } else {
         const stickyTop = readStickyTop(table);
         stickyTops.set(table, stickyTop);
-        updateShift(table, stickyTop);
+        updateShift({ table, stickyTop });
       }
     }
   };
@@ -260,7 +309,7 @@ export function attachStickyRows(root: HTMLElement): () => void {
       frame = undefined;
       for (const [table, mode] of modes) {
         if (mode === "script") {
-          updateShift(table, stickyTops.get(table) ?? 0);
+          updateShift({ table, stickyTop: stickyTops.get(table) ?? 0 });
         }
       }
     });
@@ -285,7 +334,7 @@ export function attachStickyRows(root: HTMLElement): () => void {
     for (const [table, mode] of modes) {
       timelineSubject(table).removeAttribute(STICKY_MODE_ATTRIBUTE);
       menuWrapperOf(table)?.removeAttribute(STICKY_MENU_ATTRIBUTE);
-      clearVariables(table, mode);
+      clearVariables({ table, mode });
     }
     modes.clear();
   };

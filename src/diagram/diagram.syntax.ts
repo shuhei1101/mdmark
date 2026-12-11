@@ -83,12 +83,15 @@ function replaceRetiredDiagrams(state: StateCore): void {
       }
       continue;
     }
-    const closeIndex = findClose(tokens, index, mark.name);
+    const closeIndex = findClose({ tokens, openIndex: index, name: mark.name });
     out.push(
-      warningBlock(state, {
-        message: retiredDiagramMessage(mark.name),
-        kind: "retired_diagram",
-        ...(token.map ? { line: token.map[0] } : {}),
+      warningBlock({
+        state,
+        warning: {
+          message: retiredDiagramMessage(mark.name),
+          kind: "retired_diagram",
+          ...(token.map ? { line: token.map[0] } : {}),
+        },
       }),
     );
     index = closeIndex < 0 ? tokens.length : closeIndex;
@@ -114,21 +117,28 @@ function openDiagramDirective(
 }
 
 /** 読み込んだ定義を、図か操作できる部品の HTML にする。操作できる部品の定義は文書の環境に追加する */
-function diagramHtml(
-  directive: DiagramDirective,
-  definition: NonNullable<ReturnType<typeof readDefinition>["definition"]>,
-  context: DiagramContext,
-): string {
+function diagramHtml({
+  directive,
+  definition,
+  context,
+}: {
+  directive: DiagramDirective;
+  definition: NonNullable<ReturnType<typeof readDefinition>["definition"]>;
+  context: DiagramContext;
+}): string {
   const { env, resizable } = context;
   env.diagramCount = (env.diagramCount ?? 0) + 1;
   const count = env.diagramCount;
   if (directive === "param") {
     const param = definition as MdmarkParamDefinition;
     env.paramDefinitions?.push(param);
-    return renderParam(param, {
-      id: `${PARAM_ID_PREFIX}-${count}`,
-      copyLabel: env.labels?.paramCopy,
-      resizable,
+    return renderParam({
+      definition: param,
+      state: {
+        id: `${PARAM_ID_PREFIX}-${count}`,
+        copyLabel: env.labels?.paramCopy,
+        resizable,
+      },
     });
   }
   return renderDiagram({
@@ -140,26 +150,33 @@ function diagramHtml(
 }
 
 /** 図の部品の範囲 1 つの定義を読み込み、図か操作できる部品のトークンにする。読み込めない定義は記載の警告にする */
-function diagramToken(
-  state: StateCore,
-  range: { token: Token; directive: DiagramDirective; blocks: string[] },
-  context: DiagramContext,
-): Token {
+function diagramToken({
+  state,
+  range,
+  context,
+}: {
+  state: StateCore;
+  range: { token: Token; directive: DiagramDirective; blocks: string[] };
+  context: DiagramContext;
+}): Token {
   const { token, directive, blocks } = range;
-  const result = readDefinition(directive, blocks);
+  const result = readDefinition({ directive, blocks });
   const definition = result.definition;
   if (!result.ok || definition === undefined) {
-    return warningBlock(state, {
-      ...definitionWarning(directive, result.problems),
-      kind: "diagram_invalid",
-      ...(token.map ? { line: token.map[0] } : {}),
+    return warningBlock({
+      state,
+      warning: {
+        ...definitionWarning({ directive, problems: result.problems }),
+        kind: "diagram_invalid",
+        ...(token.map ? { line: token.map[0] } : {}),
+      },
     });
   }
-  const block = ownBlock(
+  const block = ownBlock({
     state,
-    diagramHtml(directive, definition, context),
-    token,
-  );
+    html: diagramHtml({ directive, definition, context }),
+    source: token,
+  });
   block.meta = {
     [DIAGRAM_META]: true,
     [PARAM_COUNT_META]: directive === "param" ? 1 : 0,
@@ -170,14 +187,14 @@ function diagramToken(
 /** 拡張に無い廃止した図の範囲を記載の警告にする。`diagrams` がオンなら、図の部品のマーカーの範囲の `json` のコードブロックを定義として読み込み、図か操作できる部品の HTML にする。読み込めない定義は記載の警告にする。範囲の中身は出力に残さない。オフのときはマーカーだけを取り除く */
 export function buildDiagrams(state: StateCore): void {
   replaceRetiredDiagrams(state);
-  if (!featureOn(state, "diagrams")) {
+  if (!featureOn({ state, name: "diagrams" })) {
     return;
   }
   const env = envOf(state);
   env.paramDefinitions ??= [];
   const context: DiagramContext = {
     env,
-    resizable: featureOn(state, "diagram-resize"),
+    resizable: featureOn({ state, name: "diagram-resize" }),
   };
   const tokens = state.tokens;
   const out: Token[] = [];
@@ -190,22 +207,24 @@ export function buildDiagrams(state: StateCore): void {
       }
       continue;
     }
-    const closeIndex = findClose(tokens, index, directive);
+    const closeIndex = findClose({ tokens, openIndex: index, name: directive });
     const end = closeIndex < 0 ? tokens.length : closeIndex;
     const mark = markOf(token);
     if (closeIndex < 0 && mark) {
-      out.push(warningBlock(state, unclosedWarning(mark), token));
+      out.push(
+        warningBlock({ state, warning: unclosedWarning(mark), source: token }),
+      );
     }
     out.push(
-      diagramToken(
+      diagramToken({
         state,
-        {
+        range: {
           token,
           directive,
           blocks: jsonBlocks(tokens.slice(index + 1, end)),
         },
         context,
-      ),
+      }),
     );
     index = end;
   }
@@ -254,7 +273,15 @@ function openBlockMark(
 }
 
 /** `index` の開きのマーカーと同じ名前・同じ深さの閉じのマーカーの位置を返却する。無ければ `tokens.length` */
-function findBlockClose(tokens: Token[], index: number, name: string): number {
+function findBlockClose({
+  tokens,
+  index,
+  name,
+}: {
+  tokens: Token[];
+  index: number;
+  name: string;
+}): number {
   const level = tokens[index]?.level;
   for (let next = index + 1; next < tokens.length; next++) {
     const candidate = tokens[next];
@@ -278,7 +305,7 @@ export function findDiagramBlocks(markdown: string): DiagramBlocks[] {
     if (!token || !mark) {
       continue;
     }
-    const end = findBlockClose(tokens, index, mark.name);
+    const end = findBlockClose({ tokens, index, name: mark.name });
     const closeToken = tokens[end];
     found.push({
       directive: mark.name as DiagramDirective | RetiredDiagramDirective,

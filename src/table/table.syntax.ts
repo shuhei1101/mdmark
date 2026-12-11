@@ -146,11 +146,15 @@ export function codes(values: readonly string[]): string {
 }
 
 /** 列名が表に無いときの警告の項目。`path` は列名を記載したキーのパス */
-function unknownColumn(
-  path: string,
-  name: string,
-  headers: string[],
-): WarningItem {
+function unknownColumn({
+  path,
+  name,
+  headers,
+}: {
+  path: string;
+  name: string;
+  headers: string[];
+}): WarningItem {
   return {
     label: path,
     message: `の列 \`${name}\` は表にありません。表の列は ${codes(headers)} です。列名を修正してください。当てずに描いています。`,
@@ -170,10 +174,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 機能の設定から、表の機能と、削除した機能・機能を足す関数 */
-function featureSetOf(
-  spec: MarkOptions,
-  kind: TableKind,
-): {
+function featureSetOf({ spec, kind }: { spec: MarkOptions; kind: TableKind }): {
   features: TableFeature[];
   disabled: Set<string>;
   add: (name: TableFeature) => void;
@@ -227,7 +228,9 @@ type ColumnContext = {
 };
 
 /** `filter` の列を絞り込む列にする（`type` を省いた列は種類を持たない） */
-function readFilterSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readFilterSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings, on } = context;
   if (!isObject(settings.filter) || !on("filter")) {
     return;
@@ -241,7 +244,9 @@ function readFilterSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `hidden` の列を既定で隠す（先頭の列は隠さずに警告にする） */
-function readHiddenSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readHiddenSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, name, settings, on } = context;
   if (settings.hidden !== true || !on("hidden")) {
     return;
@@ -257,7 +262,9 @@ function readHiddenSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `total` の計算を集計に足す（同じ列の同じ計算は 1 つ） */
-function readTotalSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readTotalSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings, on } = context;
   if (!Array.isArray(settings.total) || !on("total")) {
     return;
@@ -274,7 +281,9 @@ function readTotalSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `pinned` の列を留める列か、既定で留める列から除く列にする */
-function readPinnedSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readPinnedSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings, on, add } = context;
   if (settings.pinned === true && on("pinned")) {
     add("pin");
@@ -285,7 +294,9 @@ function readPinnedSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `width` の列の幅を読み込む */
-function readWidthSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readWidthSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings } = context;
   if (!isObject(settings.width)) {
     return;
@@ -300,7 +311,9 @@ function readWidthSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `format.type` が `check` の列を真偽値の列にする */
-function readCheckSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readCheckSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings } = context;
   if (isObject(settings.format) && settings.format.type === "check") {
     specs.check.push(column);
@@ -308,7 +321,9 @@ function readCheckSetting(specs: ColumnSpecs, context: ColumnContext): void {
 }
 
 /** `sort` の列の並べ替えの指定を読み込む（`true` なら並べ替えの機能を足す） */
-function readSortSetting(specs: ColumnSpecs, context: ColumnContext): void {
+function readSortSetting(
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
+): void {
   const { column, settings, add, disabled } = context;
   if (typeof settings.sort !== "boolean" || disabled.has("sort")) {
     return;
@@ -321,8 +336,7 @@ function readSortSetting(specs: ColumnSpecs, context: ColumnContext): void {
 
 /** `sort_order` の列の値ごとの並べ替えの順の組を読み込む（`sort` の機能を足さない） */
 function readSortOrderSetting(
-  specs: ColumnSpecs,
-  context: ColumnContext,
+  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
 ): void {
   const { column, settings } = context;
   if (isSortOrder(settings.sort_order)) {
@@ -343,15 +357,18 @@ const COLUMN_SETTING_READERS = [
 ];
 
 /** `columns` の列の設定を、表の見出しと照らして読み込む */
-function readColumns(
-  specs: ColumnSpecs,
+function readColumns({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
   context: {
     spec: MarkOptions;
     headers: string[];
     disabled: Set<string>;
     add: (name: TableFeature) => void;
-  },
-): void {
+  };
+}): void {
   const { spec, headers, disabled, add } = context;
   const columns = isObject(spec.columns) ? spec.columns : {};
   for (const [name, settings] of Object.entries(columns)) {
@@ -360,7 +377,9 @@ function readColumns(
     }
     const column = headers.indexOf(name);
     if (column < 0) {
-      specs.warnings.push(unknownColumn(`columns.${name}`, name, headers));
+      specs.warnings.push(
+        unknownColumn({ path: `columns.${name}`, name, headers }),
+      );
       continue;
     }
     for (const key of Object.keys(settings)) {
@@ -380,10 +399,13 @@ function readColumns(
 }
 
 /** `header.rows` の `thead` にする行の数（読めなければ警告にして 1） */
-function readHeadRows(
-  header: Record<string, unknown>,
-  context: { rowCount: number; warnings: WarningItem[] },
-): number {
+function readHeadRows({
+  header,
+  context,
+}: {
+  header: Record<string, unknown>;
+  context: { rowCount: number; warnings: WarningItem[] };
+}): number {
   if (typeof header.rows !== "number") {
     return 1;
   }
@@ -398,10 +420,13 @@ function readHeadRows(
 }
 
 /** `header.columns` の行の見出しにする列の数（読めなければ警告にして 0） */
-function readRowHeader(
-  header: Record<string, unknown>,
-  context: { columnCount: number; warnings: WarningItem[] },
-): number {
+function readRowHeader({
+  header,
+  context,
+}: {
+  header: Record<string, unknown>;
+  context: { columnCount: number; warnings: WarningItem[] };
+}): number {
   if (typeof header.columns !== "number") {
     return 0;
   }
@@ -420,15 +445,19 @@ const tableKindOf = (spec: MarkOptions): TableKind =>
   spec.kind === "data" || spec.kind === "plain" ? spec.kind : "default";
 
 /** 表のマーカーの設定と表の見出しから `TableSpec` を作る。マーカーが無い表は `default` */
-export function readTableSpec(
-  options: MarkOptions | undefined,
-  headers: string[],
-  rowCount: number,
-): TableSpec {
+export function readTableSpec({
+  options,
+  headers,
+  rowCount,
+}: {
+  options?: MarkOptions | undefined;
+  headers: string[];
+  rowCount: number;
+}): TableSpec {
   const spec = options ?? {};
   const warnings: WarningItem[] = [];
   const kind = tableKindOf(spec);
-  const { features, disabled, add } = featureSetOf(spec, kind);
+  const { features, disabled, add } = featureSetOf({ spec, kind });
   const specs: ColumnSpecs = {
     filters: [],
     hide: [],
@@ -441,12 +470,15 @@ export function readTableSpec(
     sortOrders: [],
     warnings,
   };
-  readColumns(specs, { spec, headers, disabled, add });
+  readColumns({ specs, context: { spec, headers, disabled, add } });
   const header = isObject(spec.header) ? spec.header : {};
-  const headRows = readHeadRows(header, { rowCount, warnings });
-  const rowHeader = readRowHeader(header, {
-    columnCount: headers.length,
-    warnings,
+  const headRows = readHeadRows({ header, context: { rowCount, warnings } });
+  const rowHeader = readRowHeader({
+    header,
+    context: {
+      columnCount: headers.length,
+      warnings,
+    },
   });
   const tree = readTree({
     tree: isObject(spec.tree) ? spec.tree : undefined,
@@ -463,7 +495,7 @@ export function readTableSpec(
   const { collapse, title } = readCollapse(spec);
   // 機能は名前の一覧の順に並べる
   features.sort(
-    (a, b) => TABLE_FEATURES.indexOf(a) - TABLE_FEATURES.indexOf(b),
+    (...[a, b]) => TABLE_FEATURES.indexOf(a) - TABLE_FEATURES.indexOf(b),
   );
   const { pinned, sorts, sortOrders, ...columnSpecs } = specs;
   return {
@@ -477,7 +509,7 @@ export function readTableSpec(
     rowHeader,
     pin:
       features.includes("pin") && pinned.length > 0
-        ? [...pinned].sort((a, b) => a - b)
+        ? [...pinned].sort((...[a, b]) => a - b)
         : undefined,
     // `sort` の機能を持たない表（階層の表を含む）には列ごとの並べ替えの指定を当てない
     sorts: features.includes("sort") ? sorts : [],
@@ -511,7 +543,7 @@ function readTree(options: {
               label: "tree.key.column",
               message: `の \`tree.key.column\` の列 \`${name}\` が表にありません。表の列は ${codes(headers)} です。階層にせずに描いています。`,
             }
-          : unknownColumn(`tree.${key}.column`, name, headers),
+          : unknownColumn({ path: `tree.${key}.column`, name, headers }),
       );
       return undefined;
     }
@@ -532,10 +564,13 @@ function readTree(options: {
 }
 
 /** `columns.{列名}.highlight` の強調する列と色（表に無い列名は警告にする） */
-function readHighlights(
-  spec: MarkOptions,
-  context: { headers: string[]; warnings: WarningItem[] },
-): TableColors["highlight"] {
+function readHighlights({
+  spec,
+  context,
+}: {
+  spec: MarkOptions;
+  context: { headers: string[]; warnings: WarningItem[] };
+}): TableColors["highlight"] {
   const { headers, warnings } = context;
   const highlight: TableColors["highlight"] = [];
   const columns = isObject(spec.columns) ? spec.columns : {};
@@ -546,7 +581,7 @@ function readHighlights(
     const column = headers.indexOf(name);
     if (column < 0) {
       warnings.push({
-        ...unknownColumn(`columns.${name}`, name, headers),
+        ...unknownColumn({ path: `columns.${name}`, name, headers }),
         label: name,
       });
       continue;
@@ -572,10 +607,13 @@ type RowColorRule = {
 };
 
 /** `rows.colors` の要素の照らす列の位置（列を指定しなければ `undefined`、表に無い列名は警告にして `null`） */
-function rowColorColumn(
-  item: Record<string, unknown>,
-  context: { headers: string[]; warnings: WarningItem[] },
-): number | undefined | null {
+function rowColorColumn({
+  item,
+  context,
+}: {
+  item: Record<string, unknown>;
+  context: { headers: string[]; warnings: WarningItem[] };
+}): number | undefined | null {
   if (typeof item.column !== "string") {
     return undefined;
   }
@@ -584,17 +622,24 @@ function rowColorColumn(
     return position;
   }
   context.warnings.push({
-    ...unknownColumn("rows.colors", item.column, context.headers),
+    ...unknownColumn({
+      path: "rows.colors",
+      name: item.column,
+      headers: context.headers,
+    }),
     label: item.column,
   });
   return null;
 }
 
 /** `rows.colors` の要素の行の範囲（`at` を省けば `undefined`、表に無い位置は警告にして `null`） */
-function rowColorRange(
-  item: Record<string, unknown>,
-  context: { rowCount: number; warnings: WarningItem[] },
-): [number, number] | undefined | null {
+function rowColorRange({
+  item,
+  context,
+}: {
+  item: Record<string, unknown>;
+  context: { rowCount: number; warnings: WarningItem[] };
+}): [number, number] | undefined | null {
   if (item.at === undefined) {
     return undefined;
   }
@@ -614,10 +659,13 @@ function rowColorRange(
 }
 
 /** `rows.colors` の要素 1 つを読む（当てない要素は `undefined`） */
-function readRowColor(
-  item: unknown,
-  context: { headers: string[]; rowCount: number; warnings: WarningItem[] },
-): RowColorRule | undefined {
+function readRowColor({
+  item,
+  context,
+}: {
+  item: unknown;
+  context: { headers: string[]; rowCount: number; warnings: WarningItem[] };
+}): RowColorRule | undefined {
   if (!isObject(item) || typeof item.color !== "string") {
     return undefined;
   }
@@ -625,11 +673,11 @@ function readRowColor(
   if ((typeof item.column === "string") !== (typeof item.value === "string")) {
     return undefined;
   }
-  const position = rowColorColumn(item, context);
+  const position = rowColorColumn({ item, context });
   if (position === null) {
     return undefined;
   }
-  const range = rowColorRange(item, context);
+  const range = rowColorRange({ item, context });
   if (range === null || (range === undefined && position === undefined)) {
     return undefined;
   }
@@ -637,13 +685,16 @@ function readRowColor(
 }
 
 /** 行の色の指定を、本文の行のセルの文字で照らして行ごとの色にする */
-function applyRowColor(
-  rows: TableColors["rows"],
-  context: { rule: RowColorRule; cells: string[][] },
-): void {
+function applyRowColor({
+  rows,
+  context,
+}: {
+  rows: TableColors["rows"];
+  context: { rule: RowColorRule; cells: string[][] };
+}): void {
   const { rule, cells } = context;
   const { range, position } = rule;
-  cells.forEach((row, index) => {
+  cells.forEach((...[row, index]) => {
     const inRange =
       range === undefined || (index + 1 >= range[0] && index + 1 <= range[1]);
     const matches =
@@ -655,24 +706,31 @@ function applyRowColor(
 }
 
 /** 表のマーカーの `columns.{列名}.highlight` と `rows.colors` を、表の見出しと本文の行のセルの文字で照らして読み込む */
-export function readTableColors(
-  options: MarkOptions | undefined,
-  headers: string[],
-  cells: string[][],
-): TableColors {
+export function readTableColors({
+  options,
+  headers,
+  cells,
+}: {
+  options: MarkOptions | undefined;
+  headers: string[];
+  cells: string[][];
+}): TableColors {
   const spec = options ?? {};
   const warnings: WarningItem[] = [];
-  const highlight = readHighlights(spec, { headers, warnings });
+  const highlight = readHighlights({ spec, context: { headers, warnings } });
   const rows: TableColors["rows"] = cells.map(() => null);
   const rowSpec = isObject(spec.rows) ? spec.rows : {};
   const colors = Array.isArray(rowSpec.colors) ? rowSpec.colors : [];
   for (const item of colors) {
-    const rule = readRowColor(item, {
-      headers,
-      rowCount: rows.length,
-      warnings,
+    const rule = readRowColor({
+      item,
+      context: {
+        headers,
+        rowCount: rows.length,
+        warnings,
+      },
     });
-    if (rule) applyRowColor(rows, { rule, cells });
+    if (rule) applyRowColor({ rows, context: { rule, cells } });
   }
   return { highlight, rows, warnings };
 }
@@ -682,18 +740,22 @@ const isCellOpen = (token: Token): boolean =>
   token.type === "th_open" || token.type === "td_open";
 
 /** 本文の行と列の位置を数えながら、表の直下の行とセルの開きのトークンごとに `visit` を呼ぶ */
-function visitCells(
-  tokens: Token[],
-  tableOpen: number,
+function visitCells({
+  tokens,
+  tableOpen,
+  visit,
+}: {
+  tokens: Token[];
+  tableOpen: number;
   visit: (
     token: Token,
     place: { index: number; row: number; column: number; inBody: boolean },
-  ) => void,
-): void {
+  ) => void;
+}): void {
   let inBody = false;
   let row = -1;
   let column = 0;
-  for (const index of ownTokenIndexes(tokens, tableOpen)) {
+  for (const index of ownTokenIndexes({ tokens, tableOpen })) {
     const token = tokens[index];
     if (!token) {
       continue;
@@ -712,38 +774,49 @@ function visitCells(
 }
 
 /** 強調する列の `th`・`td` と、色を付ける本文の行の `tr` に色の属性を付ける */
-function applyTableColors(
-  state: StateCore,
-  tableOpen: number,
-  colors: TableColors,
-): void {
+function applyTableColors({
+  state,
+  tableOpen,
+  colors,
+}: {
+  state: StateCore;
+  tableOpen: number;
+  colors: TableColors;
+}): void {
   const nonce = envOf(state).nonce;
   const colorOf = new Map(
     colors.highlight.map((item) => [item.column, item.color]),
   );
-  visitCells(state.tokens, tableOpen, (token, { row, column, inBody }) => {
-    if (token.type === "tr_open") {
-      const color = inBody ? colors.rows[row] : null;
+  visitCells({
+    tokens: state.tokens,
+    tableOpen,
+    visit: (token, { row, column, inBody }) => {
+      if (token.type === "tr_open") {
+        const color = inBody ? colors.rows[row] : null;
+        if (color) {
+          token.attrSet("data-color", color);
+          token.attrSet("data-mdmark-own", nonce);
+        }
+        return;
+      }
+      const color = colorOf.get(column);
       if (color) {
+        token.attrJoin("class", "mdmark-col-highlight");
         token.attrSet("data-color", color);
         token.attrSet("data-mdmark-own", nonce);
       }
-      return;
-    }
-    const color = colorOf.get(column);
-    if (color) {
-      token.attrJoin("class", "mdmark-col-highlight");
-      token.attrSet("data-color", color);
-      token.attrSet("data-mdmark-own", nonce);
-    }
+    },
   });
 }
 
 /** 真偽値の列の本文の `true`・`false` のセルの中身を ✓ と空欄にする */
-function renderCheckValue(
-  state: StateCore,
-  cell: { token: Token; inline: Token | undefined; nonce: string },
-): void {
+function renderCheckValue({
+  state,
+  cell,
+}: {
+  state: StateCore;
+  cell: { token: Token; inline: Token | undefined; nonce: string };
+}): void {
   const { token, inline, nonce } = cell;
   const text = inline?.type === "inline" ? textOf(inline).trim() : "";
   if (!inline || !isCheckValue(text)) {
@@ -751,16 +824,20 @@ function renderCheckValue(
   }
   token.attrSet("data-value", text);
   const html = new state.Token("html_inline", "", 0);
-  html.content = markOwn(renderCheckCell(text), nonce);
+  html.content = markOwn({ html: renderCheckCell(text), nonce });
   inline.children = [html];
 }
 
 /** 広く取る列と真偽値の列の `th`・`td` に class を付け、真偽値の列の `true`・`false` のセルの中身を ✓ と空欄にする */
-function applyColumnStyles(
-  state: StateCore,
-  tableOpen: number,
-  spec: Pick<TableSpec, "widths" | "check">,
-): void {
+function applyColumnStyles({
+  state,
+  tableOpen,
+  spec,
+}: {
+  state: StateCore;
+  tableOpen: number;
+  spec: Pick<TableSpec, "widths" | "check">;
+}): void {
   const wide = spec.widths
     .filter((width) => width.mode === "nowrap")
     .map((width) => width.column);
@@ -769,27 +846,40 @@ function applyColumnStyles(
   }
   const tokens = state.tokens;
   const nonce = envOf(state).nonce;
-  visitCells(tokens, tableOpen, (token, { index, column, inBody }) => {
-    if (token.type === "tr_open") {
-      return;
-    }
-    const checking = spec.check.includes(column);
-    if (wide.includes(column)) {
-      token.attrJoin("class", "mdmark-wide");
-      token.attrSet("data-mdmark-own", nonce);
-    }
-    if (checking) {
-      token.attrJoin("class", "mdmark-align-center");
-      token.attrSet("data-mdmark-own", nonce);
-    }
-    if (checking && inBody) {
-      renderCheckValue(state, { token, inline: tokens[index + 1], nonce });
-    }
+  visitCells({
+    tokens,
+    tableOpen,
+    visit: (token, { index, column, inBody }) => {
+      if (token.type === "tr_open") {
+        return;
+      }
+      const checking = spec.check.includes(column);
+      if (wide.includes(column)) {
+        token.attrJoin("class", "mdmark-wide");
+        token.attrSet("data-mdmark-own", nonce);
+      }
+      if (checking) {
+        token.attrJoin("class", "mdmark-align-center");
+        token.attrSet("data-mdmark-own", nonce);
+      }
+      if (checking && inBody) {
+        renderCheckValue({
+          state,
+          cell: { token, inline: tokens[index + 1], nonce },
+        });
+      }
+    },
   });
 }
 
 /** `tableOpen` の表の直下のトークンの位置を返却する（中の表のトークンと、自分の `table_open`・`table_close` を含まない） */
-function ownTokenIndexes(tokens: Token[], tableOpen: number): number[] {
+function ownTokenIndexes({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): number[] {
   const indexes: number[] = [];
   let depth = 0;
   for (let index = tableOpen; index < tokens.length; index++) {
@@ -809,10 +899,16 @@ function ownTokenIndexes(tokens: Token[], tableOpen: number): number[] {
 }
 
 /** `tableOpen` の表の本文の行の数を数える */
-function bodyRowCount(tokens: Token[], tableOpen: number): number {
+function bodyRowCount({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): number {
   let count = 0;
   let inBody = false;
-  for (const index of ownTokenIndexes(tokens, tableOpen)) {
+  for (const index of ownTokenIndexes({ tokens, tableOpen })) {
     const type = tokens[index]?.type;
     if (type === "tbody_open") {
       inBody = true;
@@ -826,7 +922,13 @@ function bodyRowCount(tokens: Token[], tableOpen: number): number {
 }
 
 /** 先頭のセルの文字から行の ID を作る。見出しの ID と同じ規則で、`taken` にあれば `-1`・`-2` と番号を上げる。作れないときは `row` を元にする。返却した ID を `taken` に追加する */
-export function rowIdOf(text: string, taken: Set<string>): string {
+export function rowIdOf({
+  text,
+  taken,
+}: {
+  text: string;
+  taken: Set<string>;
+}): string {
   const base = slugBase(text) || "row";
   let id = base;
   for (let count = 1; taken.has(id); count++) {
@@ -837,40 +939,47 @@ export function rowIdOf(text: string, taken: Set<string>): string {
 }
 
 /** `table_open` から対応する `table_close` までの本文の各行に、行の ID と先頭のセルの行へのリンクを付ける */
-function linkRows(
-  state: StateCore,
-  table: { tokens: Token[]; tableOpen: number; taken: Set<string> },
-): void {
+function linkRows({
+  state,
+  table,
+}: {
+  state: StateCore;
+  table: { tokens: Token[]; tableOpen: number; taken: Set<string> };
+}): void {
   const { tokens, tableOpen, taken } = table;
   const nonce = envOf(state).nonce;
   /** マーカーを付けた HTML の `html_inline` を作る */
   const inlineHtml = (html: string): Token => {
     const token = new state.Token("html_inline", "", 0);
-    token.content = markOwn(html, nonce);
+    token.content = markOwn({ html, nonce });
     return token;
   };
-  visitCells(tokens, tableOpen, (token, { index, inBody }) => {
-    if (!inBody || token.type !== "tr_open") {
-      return;
-    }
-    const inline = tokens.slice(index + 1).find((t) => t.type === "inline");
-    if (!inline) {
-      return;
-    }
-    const text = textOf(inline);
-    const id = rowIdOf(text, taken);
-    token.attrSet("id", id);
-    token.attrSet("data-mdmark-own", nonce);
-    const [open = "", close = ""] = renderRowLink({
-      content: SLOT_MARKER,
-      id,
-      label: text,
-    }).split(SLOT_MARKER);
-    inline.children = [
-      inlineHtml(open),
-      ...(inline.children ?? []),
-      inlineHtml(close),
-    ];
+  visitCells({
+    tokens,
+    tableOpen,
+    visit: (token, { index, inBody }) => {
+      if (!inBody || token.type !== "tr_open") {
+        return;
+      }
+      const inline = tokens.slice(index + 1).find((t) => t.type === "inline");
+      if (!inline) {
+        return;
+      }
+      const text = textOf(inline);
+      const id = rowIdOf({ text, taken });
+      token.attrSet("id", id);
+      token.attrSet("data-mdmark-own", nonce);
+      const [open = "", close = ""] = renderRowLink({
+        content: SLOT_MARKER,
+        id,
+        label: text,
+      }).split(SLOT_MARKER);
+      inline.children = [
+        inlineHtml(open),
+        ...(inline.children ?? []),
+        inlineHtml(close),
+      ];
+    },
   });
 }
 
@@ -885,10 +994,13 @@ function isItemWarning(item: WarningItem): boolean {
 }
 
 /** 表の指定の警告を、記載の警告に指定する値にする: 項目の構造のものは 1 つにまとめ、1 文のものは 1 つずつ */
-export function warningsOf(
-  mark: string,
-  warnings: WarningItem[],
-): SyntaxWarning[] {
+export function warningsOf({
+  mark,
+  warnings,
+}: {
+  mark: string;
+  warnings: WarningItem[];
+}): SyntaxWarning[] {
   const items = warnings.filter(isItemWarning);
   const sentences = warnings.filter((warning) => !isItemWarning(warning));
   const result: SyntaxWarning[] = sentences.map((warning) => ({
@@ -1041,24 +1153,31 @@ const cellLinesOf = (
 };
 
 /** 表の最下段の見出しと本文のセルを列ごとに集め、改行で分けた行と短い値だけのセルかを返却する */
-export function columnLinesOf(
-  tokens: Token[],
-  tableOpen: number,
-): ColumnLines[] {
+export function columnLinesOf({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): ColumnLines[] {
   const head: string[][] = [];
   const body: Array<Array<{ lines: string[]; compact: boolean }>> = [];
-  visitCells(tokens, tableOpen, (token, { index, column, inBody }) => {
-    if (token.type === "tr_open") {
-      if (inBody) body.push([]);
-      else head.length = 0;
-      return;
-    }
-    const cell = cellLinesOf(tokens[index + 1]);
-    if (inBody) body.at(-1)?.push(cell);
-    else head[column] = cell.lines;
+  visitCells({
+    tokens,
+    tableOpen,
+    visit: (token, { index, column, inBody }) => {
+      if (token.type === "tr_open") {
+        if (inBody) body.push([]);
+        else head.length = 0;
+        return;
+      }
+      const cell = cellLinesOf(tokens[index + 1]);
+      if (inBody) body.at(-1)?.push(cell);
+      else head[column] = cell.lines;
+    },
   });
   const count = Math.max(head.length, ...body.map((row) => row.length));
-  return Array.from({ length: count }, (_, index) => ({
+  return Array.from({ length: count }, (...[_, index]) => ({
     head: head[index] ?? [],
     cells: body.flatMap((row) => {
       const cell = row[index];
@@ -1068,18 +1187,28 @@ export function columnLinesOf(
 }
 
 /** 表の本文の各行のセルの文字を集める */
-export function bodyCellsOf(tokens: Token[], tableOpen: number): string[][] {
+export function bodyCellsOf({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): string[][] {
   const rows: string[][] = [];
-  visitCells(tokens, tableOpen, (token, { index, inBody }) => {
-    if (!inBody) {
-      return;
-    }
-    if (token.type === "tr_open") {
-      rows.push([]);
-      return;
-    }
-    const inline = tokens[index + 1];
-    rows.at(-1)?.push(inline ? textOf(inline) : "");
+  visitCells({
+    tokens,
+    tableOpen,
+    visit: (token, { index, inBody }) => {
+      if (!inBody) {
+        return;
+      }
+      if (token.type === "tr_open") {
+        rows.push([]);
+        return;
+      }
+      const inline = tokens[index + 1];
+      rows.at(-1)?.push(inline ? textOf(inline) : "");
+    },
   });
   return rows;
 }
@@ -1091,9 +1220,9 @@ function unreadableTotalWarnings(options: {
   totals: TableTotal[];
 }): SyntaxWarning[] {
   const { tokens, tableOpen, totals } = options;
-  const headers = headersOf(tokens, tableOpen);
+  const headers = headersOf({ tokens, tableOpen });
   return findUnreadableTotals({
-    rows: bodyCellsOf(tokens, tableOpen),
+    rows: bodyCellsOf({ tokens, tableOpen }),
     totals,
   }).map((item) => ({
     message: `「${headers[item.column] ?? ""}」の列に数として読み込めない値 ${codes(item.values)} があるため、${TOTAL_LABELS[item.calc]}を出していません。数を記載するか、セルを空にしてください。`,
@@ -1101,7 +1230,13 @@ function unreadableTotalWarnings(options: {
 }
 
 /** 表の見出しの文字を集める。見出しが多段なら最下段の行の文字 */
-export function headersOf(tokens: Token[], tableOpen: number): string[] {
+export function headersOf({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): string[] {
   let headers: string[] = [];
   for (let index = tableOpen; index < tokens.length; index++) {
     const token = tokens[index];
@@ -1126,10 +1261,13 @@ type RowCells = {
 };
 
 /** セルの開きの位置を足すか、最後のセルの閉じの位置を記録する */
-function addCellIndex(
-  rows: RowCells[],
-  token: { type: string | undefined; index: number },
-): void {
+function addCellIndex({
+  rows,
+  token,
+}: {
+  rows: RowCells[];
+  token: { type: string | undefined; index: number };
+}): void {
   const { type, index } = token;
   if (type === "th_open" || type === "td_open") {
     rows.at(-1)?.cells.push({ open: index, close: index });
@@ -1145,24 +1283,36 @@ function addCellIndex(
 }
 
 /** `tableOpen` の表の行ごとに、セルの開きと閉じのトークンの位置を集める */
-function rowCellsOf(tokens: Token[], tableOpen: number): RowCells[] {
+function rowCellsOf({
+  tokens,
+  tableOpen,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+}): RowCells[] {
   const rows: RowCells[] = [];
   let head = true;
-  for (const index of ownTokenIndexes(tokens, tableOpen)) {
+  for (const index of ownTokenIndexes({ tokens, tableOpen })) {
     const type = tokens[index]?.type;
     if (type === "tbody_open") {
       head = false;
     } else if (type === "tr_open") {
       rows.push({ head, cells: [] });
     } else {
-      addCellIndex(rows, { type, index });
+      addCellIndex({ rows, token: { type, index } });
     }
   }
   return rows;
 }
 
 /** セルの開きと閉じのトークンを `th` にする */
-function toHeadCell(open: Token, close: Token | undefined): void {
+function toHeadCell({
+  open,
+  close,
+}: {
+  open: Token;
+  close: Token | undefined;
+}): void {
   open.type = "th_open";
   open.tag = "th";
   if (close) {
@@ -1172,8 +1322,16 @@ function toHeadCell(open: Token, close: Token | undefined): void {
 }
 
 /** 本文の先頭の `count` 行を `thead` の終わりへ移し、セルを `th` にする */
-function moveRowsToHead(tokens: Token[], tableOpen: number, count: number) {
-  const own = ownTokenIndexes(tokens, tableOpen);
+function moveRowsToHead({
+  tokens,
+  tableOpen,
+  count,
+}: {
+  tokens: Token[];
+  tableOpen: number;
+  count: number;
+}) {
+  const own = ownTokenIndexes({ tokens, tableOpen });
   const theadClose = own.find((i) => tokens[i]?.type === "thead_close");
   const tbodyOpen = own.find((i) => tokens[i]?.type === "tbody_open");
   if (theadClose === undefined || tbodyOpen === undefined) {
@@ -1188,11 +1346,11 @@ function moveRowsToHead(tokens: Token[], tableOpen: number, count: number) {
   }
   const moved = tokens.splice(tbodyOpen + 1, end - tbodyOpen);
   tokens.splice(theadClose, 0, ...moved);
-  for (const row of rowCellsOf(tokens, tableOpen).filter((r) => r.head)) {
+  for (const row of rowCellsOf({ tokens, tableOpen }).filter((r) => r.head)) {
     for (const cell of row.cells) {
       const open = tokens[cell.open];
       if (open?.type === "td_open") {
-        toHeadCell(open, tokens[cell.close]);
+        toHeadCell({ open, close: tokens[cell.close] });
         // 本文のセルにコピーした列名は、見出しにしたセルには要らない
         open.attrs = (open.attrs ?? []).filter(
           ([name]) => name !== "data-label",
@@ -1203,7 +1361,13 @@ function moveRowsToHead(tokens: Token[], tableOpen: number, count: number) {
 }
 
 /** 行ごとのセルの文字 */
-function rowTextsOf(tokens: Token[], rows: RowCells[]): string[][] {
+function rowTextsOf({
+  tokens,
+  rows,
+}: {
+  tokens: Token[];
+  rows: RowCells[];
+}): string[][] {
   return rows.map((row) =>
     row.cells.map((cell) => {
       const inline = tokens[cell.open + 1];
@@ -1213,12 +1377,17 @@ function rowTextsOf(tokens: Token[], rows: RowCells[]): string[][] {
 }
 
 /** 本文のセルの列名を、見出しの最下段の文字（上と結合した `^^` は上のセルの文字）に替える */
-function relabelBodyCells(
-  tokens: Token[],
-  context: { tableOpen: number; rows: RowCells[] },
-): void {
-  const head = rowCellsOf(tokens, context.tableOpen).filter((row) => row.head);
-  const labels = headLabelsOf(rowTextsOf(tokens, head));
+function relabelBodyCells({
+  tokens,
+  context,
+}: {
+  tokens: Token[];
+  context: { tableOpen: number; rows: RowCells[] };
+}): void {
+  const head = rowCellsOf({ tokens, tableOpen: context.tableOpen }).filter(
+    (row) => row.head,
+  );
+  const labels = headLabelsOf(rowTextsOf({ tokens, rows: head }));
   for (const row of context.rows.filter((r) => !r.head)) {
     for (const [column, cell] of row.cells.entries()) {
       tokens[cell.open]?.attrSet("data-label", labels[column] ?? "");
@@ -1227,16 +1396,19 @@ function relabelBodyCells(
 }
 
 /** 最下段の見出しのセルに、その列を覆う結合した見出しの位置を写す */
-function markHeaderGroups(
-  tokens: Token[],
+function markHeaderGroups({
+  tokens,
+  context,
+}: {
+  tokens: Token[];
   context: {
     rows: RowCells[];
     texts: string[][];
     plan: ReturnType<typeof planCellMerges>;
     headRows: number;
     nonce: string;
-  },
-): void {
+  };
+}): void {
   const { rows, texts, plan, headRows, nonce } = context;
   const groups = headerGroupsOf({ head: texts.slice(0, headRows), plan });
   const bottom = rows[headRows - 1];
@@ -1265,19 +1437,25 @@ type PlannedCell = NonNullable<
 >;
 
 /** 開きのトークンに、mdmark が付けた属性として値を付ける */
-function setOwn(
-  token: Token,
-  attribute: { name: string; value: string; nonce: string },
-): void {
+function setOwn({
+  token,
+  attribute,
+}: {
+  token: Token;
+  attribute: { name: string; value: string; nonce: string };
+}): void {
   token.attrSet(attribute.name, attribute.value);
   token.attrSet("data-mdmark-own", attribute.nonce);
 }
 
 /** 結合元のセルの中身を写し、結合したセルを隠す */
-function hideMergedCell(
-  context: MergeContext,
-  cell: { open: Token; inline: Token | undefined; planned: PlannedCell },
-): void {
+function hideMergedCell({
+  context,
+  cell,
+}: {
+  context: MergeContext;
+  cell: { open: Token; inline: Token | undefined; planned: PlannedCell };
+}): void {
   const { tokens, rows, nonce } = context;
   const { open, inline, planned } = cell;
   const [sourceRow, sourceColumn] = planned.source as [number, number];
@@ -1287,46 +1465,67 @@ function hideMergedCell(
     inline.content = from.content;
     inline.children = [...(from.children ?? [])];
   }
-  setOwn(open, { name: "data-merge", value: planned.merged as string, nonce });
+  setOwn({
+    token: open,
+    attribute: { name: "data-merge", value: planned.merged as string, nonce },
+  });
   // 値の無い属性は落とされるため、属性の名前を値にする
-  setOwn(open, { name: "hidden", value: "hidden", nonce });
+  setOwn({
+    token: open,
+    attribute: { name: "hidden", value: "hidden", nonce },
+  });
 }
 
 /** 結合するセルに `rowspan`・`colspan` と、見出しのセルに `scope` を付ける */
-function setSpans(
-  context: MergeContext,
-  cell: { open: Token; head: boolean; planned: PlannedCell },
-): void {
+function setSpans({
+  context,
+  cell,
+}: {
+  context: MergeContext;
+  cell: { open: Token; head: boolean; planned: PlannedCell };
+}): void {
   const { spec, nonce } = context;
   const { open, head, planned } = cell;
   if (planned.rowspan > 1) {
-    setOwn(open, { name: "rowspan", value: String(planned.rowspan), nonce });
+    setOwn({
+      token: open,
+      attribute: { name: "rowspan", value: String(planned.rowspan), nonce },
+    });
   }
   if (planned.colspan > 1) {
-    setOwn(open, { name: "colspan", value: String(planned.colspan), nonce });
+    setOwn({
+      token: open,
+      attribute: { name: "colspan", value: String(planned.colspan), nonce },
+    });
   }
   if (
     head &&
     (spec.headRows > 1 || planned.rowspan > 1 || planned.colspan > 1)
   ) {
-    setOwn(open, {
-      name: "scope",
-      value: planned.colspan > 1 ? "colgroup" : "col",
-      nonce,
+    setOwn({
+      token: open,
+      attribute: {
+        name: "scope",
+        value: planned.colspan > 1 ? "colgroup" : "col",
+        nonce,
+      },
     });
   }
 }
 
 /** セル 1 つに結合の計画を当てる。見出しの結合したセルのトークンは `dropped` に入れる */
-function applyPlannedCell(
-  context: MergeContext,
+function applyPlannedCell({
+  context,
+  place,
+}: {
+  context: MergeContext;
   place: {
     row: RowCells;
     column: number;
     cell: { open: number; close: number };
     planned: PlannedCell;
-  },
-): void {
+  };
+}): void {
   const { tokens, spec, dropped, nonce } = context;
   const { row, column, cell, planned } = place;
   const open = tokens[cell.open] as Token;
@@ -1340,20 +1539,23 @@ function applyPlannedCell(
     return;
   }
   if (!row.head && column < spec.rowHeader) {
-    toHeadCell(open, tokens[cell.close]);
+    toHeadCell({ open, close: tokens[cell.close] });
     // 行見出しの `scope` は開始タグの先頭に配置する
     open.attrs = [["scope", "row"], ...(open.attrs ?? [])];
     open.attrSet("data-mdmark-own", nonce);
   }
   if (planned.merged && planned.source) {
-    hideMergedCell(context, {
-      open,
-      inline: tokens[cell.open + 1],
-      planned,
+    hideMergedCell({
+      context,
+      cell: {
+        open,
+        inline: tokens[cell.open + 1],
+        planned,
+      },
     });
     return;
   }
-  setSpans(context, { open, head: row.head, planned });
+  setSpans({ context, cell: { open, head: row.head, planned } });
 }
 
 /** 表のマーカーの範囲の表に、多段の見出し・行見出し・セルの結合を当て、本文の行で結合した列と結合できない警告を返却する。見出しの結合したセルのトークンは `dropped` に入れる */
@@ -1367,21 +1569,24 @@ function mergeTableCells(options: {
   const tokens = state.tokens;
   const nonce = envOf(state).nonce;
   if (spec.headRows > 1) {
-    moveRowsToHead(tokens, tableOpen, spec.headRows - 1);
+    moveRowsToHead({ tokens, tableOpen, count: spec.headRows - 1 });
   }
-  const rows = rowCellsOf(tokens, tableOpen);
+  const rows = rowCellsOf({ tokens, tableOpen });
   if (spec.headRows > 1) {
-    relabelBodyCells(tokens, { tableOpen, rows });
+    relabelBodyCells({ tokens, context: { tableOpen, rows } });
   }
-  const texts = rowTextsOf(tokens, rows);
+  const texts = rowTextsOf({ tokens, rows });
   const plan = planCellMerges({ cells: texts, headRows: spec.headRows });
   if (spec.features.includes("reorder") && spec.headRows > 1) {
-    markHeaderGroups(tokens, {
-      rows,
-      texts,
-      plan,
-      headRows: spec.headRows,
-      nonce,
+    markHeaderGroups({
+      tokens,
+      context: {
+        rows,
+        texts,
+        plan,
+        headRows: spec.headRows,
+        nonce,
+      },
     });
   }
   const context: MergeContext = { tokens, rows, spec, dropped, nonce };
@@ -1389,7 +1594,7 @@ function mergeTableCells(options: {
     for (const [column, cell] of row.cells.entries()) {
       const planned = plan.cells[r]?.[column];
       if (tokens[cell.open] && planned) {
-        applyPlannedCell(context, { row, column, cell, planned });
+        applyPlannedCell({ context, place: { row, column, cell, planned } });
       }
     }
   }
@@ -1399,7 +1604,7 @@ function mergeTableCells(options: {
 /** 見出しの行のセルの文字から、最下段の列ごとの列名を返却する。上と結合した `^^` は上のセルの文字にする */
 function headLabelsOf(head: string[][]): string[] {
   const bottom = head.length - 1;
-  return (head[bottom] ?? []).map((text, column) => {
+  return (head[bottom] ?? []).map((...[text, column]) => {
     let row = bottom;
     let label = text.trim();
     while (label === MERGE_UP && row > 0) {
@@ -1413,12 +1618,12 @@ function headLabelsOf(head: string[][]): string[] {
 /** 表のマーカーの範囲を集める */
 function collectRanges(tokens: Token[]): TableRange[] {
   const ranges: TableRange[] = [];
-  tokens.forEach((token, index) => {
+  tokens.forEach((...[token, index]) => {
     const mark = markOf(token);
     if (mark?.name === "table" && !mark.closing) {
       ranges.push({
         open: index,
-        close: findClose(tokens, index, "table"),
+        close: findClose({ tokens, openIndex: index, name: "table" }),
         mark,
         warned: false,
       });
@@ -1442,10 +1647,13 @@ type DecorateContext = {
 };
 
 /** 表を囲む表のマーカーの範囲（外の表より内側で、表を含む最も内側の範囲） */
-function rangeOf(
-  ranges: TableRange[],
-  place: { index: number; outer: { open: number } | undefined },
-): TableRange | undefined {
+function rangeOf({
+  ranges,
+  place,
+}: {
+  ranges: TableRange[];
+  place: { index: number; outer: { open: number } | undefined };
+}): TableRange | undefined {
   const { index, outer } = place;
   return ranges
     .filter(
@@ -1458,32 +1666,39 @@ function rangeOf(
 }
 
 /** 表の指定と、本文の行で結合した列。ビューのマーカーが表の指定を適用した表は、その指定で表の部品にする */
-function tableSpecOf(
-  context: DecorateContext,
-  table: { token: Token; index: number; range: TableRange | undefined },
-): { spec: TableSpec; mergeColumns: number[] } {
+function tableSpecOf({
+  context,
+  table,
+}: {
+  context: DecorateContext;
+  table: { token: Token; index: number; range: TableRange | undefined };
+}): { spec: TableSpec; mergeColumns: number[] } {
   const { state, tokens, dropped } = context;
   const { token, index, range } = table;
   const viewSpec = (token.meta as { tableSpec?: TableSpec } | null)?.tableSpec;
   if (viewSpec) {
     return { spec: viewSpec, mergeColumns: [] };
   }
-  const rowCount = bodyRowCount(tokens, index) + 1;
-  let spec = readTableSpec(
-    range?.mark.options,
-    headersOf(tokens, index),
+  const rowCount = bodyRowCount({ tokens, tableOpen: index }) + 1;
+  let spec = readTableSpec({
+    options: range?.mark.options,
+    headers: headersOf({ tokens, tableOpen: index }),
     rowCount,
-  );
+  });
   if (!range) {
     return { spec, mergeColumns: [] };
   }
   if (spec.headRows > 1) {
     // 列名は見出しの最下段の行から読み込む（上と結合した `^^` は上のセルの文字）
     const head = [
-      headersOf(tokens, index),
-      ...bodyCellsOf(tokens, index).slice(0, spec.headRows - 1),
+      headersOf({ tokens, tableOpen: index }),
+      ...bodyCellsOf({ tokens, tableOpen: index }).slice(0, spec.headRows - 1),
     ];
-    spec = readTableSpec(range.mark.options, headLabelsOf(head), rowCount);
+    spec = readTableSpec({
+      options: range.mark.options,
+      headers: headLabelsOf(head),
+      rowCount,
+    });
   }
   const merged = mergeTableCells({ state, tableOpen: index, spec, dropped });
   spec.warnings.push(...merged.warnings);
@@ -1508,17 +1723,20 @@ function widthRangesOf(
 }
 
 /** 表の部品の囲みの引数 */
-function tableOptionsOf(
-  tokens: Token[],
+function tableOptionsOf({
+  tokens,
+  table,
+}: {
+  tokens: Token[];
   table: {
     token: Token;
     index: number;
     spec: TableSpec;
     mergeColumns: number[];
-  },
-): Parameters<typeof renderTable>[0] {
+  };
+}): Parameters<typeof renderTable>[0] {
   const { token, index, spec, mergeColumns } = table;
-  const long = findLongColumns(columnLinesOf(tokens, index));
+  const long = findLongColumns(columnLinesOf({ tokens, tableOpen: index }));
   const noSort = spec.features.includes("sort")
     ? findNoSortColumns({ long, sorts: spec.sorts })
     : [];
@@ -1534,7 +1752,7 @@ function tableOptionsOf(
     widthRanges: widthRangesOf(spec.widths),
     collapse: spec.collapse,
     title: spec.title,
-    rowCount: bodyRowCount(tokens, index),
+    rowCount: bodyRowCount({ tokens, tableOpen: index }),
     hide: spec.hide,
     totals: spec.totals,
     mergeColumns,
@@ -1552,14 +1770,20 @@ function tableOptionsOf(
 }
 
 /** 囲みの頭（折り畳みの外）に差し込む警告（表の指定の警告と、閉じのマーカーが無い警告） */
-function headWarningsOf(
-  range: TableRange | undefined,
-  spec: TableSpec,
-): SyntaxWarning[] {
+function headWarningsOf({
+  range,
+  spec,
+}: {
+  range: TableRange | undefined;
+  spec: TableSpec;
+}): SyntaxWarning[] {
   if (!range) {
     return [];
   }
-  const warnings = warningsOf(range.mark.raw, spec.warnings);
+  const warnings = warningsOf({
+    mark: range.mark.raw,
+    warnings: spec.warnings,
+  });
   if (range.close < 0 && !range.warned) {
     range.warned = true;
     warnings.push(unclosedWarning(range.mark));
@@ -1568,21 +1792,27 @@ function headWarningsOf(
 }
 
 /** 色の指定の警告と集計できない列の警告を、表の囲みの直前に配置する */
-function pushLeadingWarnings(
-  context: DecorateContext,
+function pushLeadingWarnings({
+  context,
+  table,
+}: {
+  context: DecorateContext;
   table: {
     index: number;
     range: TableRange | undefined;
     spec: TableSpec;
     colors: TableColors;
-  },
-): void {
+  };
+}): void {
   const { state, tokens, out } = context;
   const { index, range, spec, colors } = table;
   const owner = range ? tokens[range.open] : undefined;
   if (range) {
-    for (const warning of warningsOf(range.mark.raw, colors.warnings)) {
-      out.push(warningBlock(state, warning, owner));
+    for (const warning of warningsOf({
+      mark: range.mark.raw,
+      warnings: colors.warnings,
+    })) {
+      out.push(warningBlock({ state, warning, source: owner }));
     }
   }
   if (!spec.features.includes("total")) {
@@ -1593,15 +1823,18 @@ function pushLeadingWarnings(
     tableOpen: index,
     totals: spec.totals,
   })) {
-    out.push(warningBlock(state, warning, owner));
+    out.push(warningBlock({ state, warning, source: owner }));
   }
 }
 
 /** 階層の表は、囲みに移した後に `decorateTreeTable` が行を作るため、表の指定を記録する */
-function markTreeSpec(
-  token: Token,
-  table: { spec: TableSpec; range: TableRange | undefined },
-): void {
+function markTreeSpec({
+  token,
+  table,
+}: {
+  token: Token;
+  table: { spec: TableSpec; range: TableRange | undefined };
+}): void {
   if (table.spec.tree === undefined) {
     return;
   }
@@ -1613,52 +1846,71 @@ function markTreeSpec(
 }
 
 /** 表を表の部品の囲みの頭に入れ、閉じるときに配置する囲みの終わりを記録する */
-function openTable(
-  context: DecorateContext,
-  table: { token: Token; index: number; outer: { open: number } | undefined },
-): void {
+function openTable({
+  context,
+  table,
+}: {
+  context: DecorateContext;
+  table: { token: Token; index: number; outer: { open: number } | undefined };
+}): void {
   const { state, tokens, out } = context;
   const { token, index } = table;
-  const range = rangeOf(context.ranges, table);
-  const { spec, mergeColumns } = tableSpecOf(context, {
-    token,
-    index,
-    range,
+  const range = rangeOf({ ranges: context.ranges, place: table });
+  const { spec, mergeColumns } = tableSpecOf({
+    context,
+    table: {
+      token,
+      index,
+      range,
+    },
   });
   const html = renderTable(
-    tableOptionsOf(tokens, { token, index, spec, mergeColumns }),
+    tableOptionsOf({ tokens, table: { token, index, spec, mergeColumns } }),
   );
   if (spec.features.includes("rowlink")) {
-    linkRows(state, { tokens, tableOpen: index, taken: context.taken });
+    linkRows({
+      state,
+      table: { tokens, tableOpen: index, taken: context.taken },
+    });
   }
-  const colors = readTableColors(
-    range?.mark.options,
-    headersOf(tokens, index),
-    bodyCellsOf(tokens, index),
-  );
-  applyTableColors(state, index, colors);
-  applyColumnStyles(state, index, spec);
+  const colors = readTableColors({
+    options: range?.mark.options,
+    headers: headersOf({ tokens, tableOpen: index }),
+    cells: bodyCellsOf({ tokens, tableOpen: index }),
+  });
+  applyTableColors({ state, tableOpen: index, colors });
+  applyColumnStyles({ state, tableOpen: index, spec });
   const [head = "", tail = ""] = html.split(SLOT_MARKER);
   // 警告は、囲みの頭（折り畳みの外）に差し込む
   const divEnd = head.indexOf(">") + 1;
-  const warnings = headWarningsOf(range, spec);
-  pushLeadingWarnings(context, { index, range, spec, colors });
+  const warnings = headWarningsOf({ range, spec });
+  pushLeadingWarnings({ context, table: { index, range, spec, colors } });
   const owner = range ? tokens[range.open] : undefined;
-  const open = ownBlock(state, head.slice(0, divEnd), owner ?? token);
+  const open = ownBlock({
+    state,
+    html: head.slice(0, divEnd),
+    source: owner ?? token,
+  });
   open.meta = { role: "table-open" };
   out.push(open);
   for (const warning of warnings) {
-    out.push(warningBlock(state, warning, owner));
+    out.push(warningBlock({ state, warning, source: owner }));
   }
-  out.push(ownBlock(state, head.slice(divEnd)));
-  markTreeSpec(token, { spec, range });
+  out.push(ownBlock({ state, html: head.slice(divEnd) }));
+  markTreeSpec({ token, table: { spec, range } });
   // 中のトークンは、対応する `table_close` までこの繰り返しで移す（中の表も囲みに入れる）
   out.push(token);
   context.openTables.push({ open: index, tail });
 }
 
 /** トークン 1 つを囲みに移す（表のマーカーは使用し切り、表は囲みに入れる） */
-function moveTableToken(context: DecorateContext, index: number): void {
+function moveTableToken({
+  context,
+  index,
+}: {
+  context: DecorateContext;
+  index: number;
+}): void {
   const { state, tokens, out, openTables } = context;
   const token = tokens[index];
   if (!token || context.dropped.has(token)) {
@@ -1671,7 +1923,7 @@ function moveTableToken(context: DecorateContext, index: number): void {
   if (token.type === "table_close" && outer) {
     openTables.pop();
     out.push(token);
-    const close = ownBlock(state, outer.tail);
+    const close = ownBlock({ state, html: outer.tail });
     close.meta = { role: "table-close" };
     out.push(close);
     return;
@@ -1680,11 +1932,17 @@ function moveTableToken(context: DecorateContext, index: number): void {
     out.push(token);
     return;
   }
-  openTable(context, { token, index, outer });
+  openTable({ context, table: { token, index, outer } });
 }
 
 /** 階層の表の行を作る。行を差し込むと後ろの位置がずれるため、後ろの表から作る */
-function decorateTreeTables(state: StateCore, tokens: Token[]): void {
+function decorateTreeTables({
+  state,
+  tokens,
+}: {
+  state: StateCore;
+  tokens: Token[];
+}): void {
   for (let index = tokens.length - 1; index >= 0; index--) {
     const token = tokens[index];
     const treeSpec = (token?.meta as { treeSpec?: TableSpec } | null)?.treeSpec;
@@ -1692,7 +1950,7 @@ function decorateTreeTables(state: StateCore, tokens: Token[]): void {
       decorateTreeTable({
         state,
         start: index,
-        end: findNestedClose(tokens, index),
+        end: findNestedClose({ tokens, openIndex: index }),
         spec: treeSpec,
       });
     }
@@ -1702,7 +1960,7 @@ function decorateTreeTables(state: StateCore, tokens: Token[]): void {
 /** 表にスクリーンリーダー向けの名前と tabindex を付け、`table` がオンなら、表のマーカーの範囲の表と囲まない表を表の部品の囲みに入れる */
 export function decorateTables(state: StateCore): void {
   decorateAttributes(state);
-  if (!featureOn(state, "table")) {
+  if (!featureOn({ state, name: "table" })) {
     return;
   }
   const tokens = state.tokens;
@@ -1716,8 +1974,8 @@ export function decorateTables(state: StateCore): void {
     dropped: new Set(),
   };
   for (let index = 0; index < tokens.length; index++) {
-    moveTableToken(context, index);
+    moveTableToken({ context, index });
   }
   state.tokens = context.out;
-  decorateTreeTables(state, context.out);
+  decorateTreeTables({ state, tokens: context.out });
 }

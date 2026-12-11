@@ -67,11 +67,15 @@ function plainMessage(warning: SyntaxWarning): string {
 }
 
 /** 警告の `html_block` を作り、`meta.warning` に集める警告を入れる */
-function makeWarningToken(
-  state: StateCore,
-  warning: SyntaxWarning,
-  source: Token | undefined,
-) {
+function makeWarningToken({
+  state,
+  warning,
+  source,
+}: {
+  state: StateCore;
+  warning: SyntaxWarning;
+  source: Token | undefined;
+}) {
   const {
     kind = "syntax_warning",
     includeTarget,
@@ -80,7 +84,7 @@ function makeWarningToken(
   } = warning;
   delete view.line;
   const line = warning.line ?? source?.map?.[0];
-  const token = ownBlock(state, renderSyntaxWarning(view));
+  const token = ownBlock({ state, html: renderSyntaxWarning(view) });
   const meta: WarningMeta = {
     kind,
     message: plainMessage(warning),
@@ -93,22 +97,34 @@ function makeWarningToken(
 }
 
 /** 記載の警告の HTML にマーカーを掛けて `html_block` にし、`index` の位置に差し込む。`warning.source` は警告の元になったマーカーのトークン（範囲なら開きのマーカー）で、その行を警告の場所にする */
-export function pushWarning(
-  state: StateCore,
-  index: number,
-  warning: SyntaxWarning & { source?: Token },
-): void {
+export function pushWarning({
+  state,
+  index,
+  warning,
+}: {
+  state: StateCore;
+  index: number;
+  warning: SyntaxWarning & { source?: Token };
+}): void {
   const { source, ...rest } = warning;
-  state.tokens.splice(index, 0, makeWarningToken(state, rest, source));
+  state.tokens.splice(
+    index,
+    0,
+    makeWarningToken({ state, warning: rest, source }),
+  );
 }
 
 /** 記載の警告の `html_block` を作る（差し込む位置を呼ぶ側が決めるとき）。`source` は `pushWarning` と同じ */
-export function warningBlock(
-  state: StateCore,
-  warning: SyntaxWarning,
-  source?: Token,
-) {
-  return makeWarningToken(state, warning, source);
+export function warningBlock({
+  state,
+  warning,
+  source,
+}: {
+  state: StateCore;
+  warning: SyntaxWarning;
+  source?: Token;
+}) {
+  return makeWarningToken({ state, warning, source });
 }
 
 /** 集めた記載の警告 1 つ（元の行番号は 1 から） */
@@ -123,11 +139,15 @@ export type CollectedWarning = {
 };
 
 /** 警告の元の行（0 から）: マーカーの行、無ければ後ろで最初に `map` を持つトークンの開始の行、それも無ければ前で最後に `map` を持つトークンの終わりの行 */
-function warningLine(
-  tokens: Token[],
-  index: number,
-  meta: WarningMeta,
-): number {
+function warningLine({
+  tokens,
+  index,
+  meta,
+}: {
+  tokens: Token[];
+  index: number;
+  meta: WarningMeta;
+}): number {
   if (meta.line !== undefined) {
     return meta.line;
   }
@@ -145,14 +165,14 @@ function warningLine(
 /** コアルール（最後に走る）: `meta.warning`（埋め込んだ HTML の範囲は `meta.warnings`）を持つトークンごとに、警告の元の行を 1 からの行番号にして `env.warnings` に集める */
 export function collectWarningsRule(state: StateCore): void {
   const warnings: CollectedWarning[] = [];
-  state.tokens.forEach((token, index) => {
+  state.tokens.forEach((...[token, index]) => {
     const metas: WarningMeta[] = [
       ...(token.meta?.warning ? [token.meta.warning as WarningMeta] : []),
       ...((token.meta?.warnings as WarningMeta[] | undefined) ?? []),
     ];
     for (const meta of metas) {
       warnings.push({
-        line: warningLine(state.tokens, index, meta) + 1,
+        line: warningLine({ tokens: state.tokens, index, meta }) + 1,
         kind: meta.kind,
         message: meta.message,
         ...(meta.includeTarget ? { includeTarget: true } : {}),
@@ -179,10 +199,13 @@ export function collectWarningsRule(state: StateCore): void {
 }
 
 /** マーカーの注記を、マーカーの行（1 から）と一緒に記載した順に記録する。トークンは差し込まない */
-export function recordMarkNotes(
-  env: RenderEnv,
-  options: { notes: MarkNote[]; line: number },
-): void {
+export function recordMarkNotes({
+  env,
+  options,
+}: {
+  env: RenderEnv;
+  options: { notes: MarkNote[]; line: number };
+}): void {
   for (const note of options.notes) {
     env.markNotes.push({ ...note, line: options.line });
   }

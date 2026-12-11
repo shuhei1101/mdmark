@@ -4,7 +4,7 @@ import { renderToc, type TocHeading } from "./toc.part.ts";
 
 /** `toc` がオンなら、`toc` のマーカーの場所に文書の h2・h3 の目次を配置する */
 export function buildToc(state: StateCore): void {
-  if (!featureOn(state, "toc")) {
+  if (!featureOn({ state, name: "toc" })) {
     return;
   }
   const headings = envOf(state)
@@ -15,6 +15,6 @@ export function buildToc(state: StateCore): void {
     if (mark?.name !== "toc" || mark.closing) {
       return token;
     }
-    return ownBlock(state, renderToc({ headings }));
+    return ownBlock({ state, html: renderToc({ headings }) });
   });
 }

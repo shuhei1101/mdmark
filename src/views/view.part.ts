@@ -98,9 +98,17 @@ export function renderViewSwitch(props: {
 }
 
 /** ボードの項目の残りの列（先頭の列・`group` の列・空の値を除く）の列名と値の組（無ければ空） */
-function cardFields(columns: string[], row: string[], group: number): string {
+function cardFields({
+  columns,
+  row,
+  group,
+}: {
+  columns: string[];
+  row: string[];
+  group: number;
+}): string {
   const fields = columns
-    .map((name, index) => ({ name, value: row[index] ?? "", index }))
+    .map((...[name, index]) => ({ name, value: row[index] ?? "", index }))
     .filter(
       ({ index, value }) => index !== 0 && index !== group && value !== "",
     )
@@ -143,7 +151,7 @@ function renderCard(options: {
   const content =
     cardSlots && key !== undefined
       ? `<div class="mdmark-view-card-body" data-key="${escapeHtml(key)}"></div>`
-      : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${cardFields(columns, row, group)}`;
+      : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${cardFields({ columns, row, group })}`;
   return `<li class="mdmark-view-card"${pressable}${selectedAttribute}>${content}</li>`;
 }
 
@@ -203,7 +211,7 @@ export function renderViewBoard(props: {
   );
   const columnsHtml = values.map((value) => {
     const indexes = items
-      .map((row, index) => ({ row, index }))
+      .map((...[row, index]) => ({ row, index }))
       .filter(({ row }) => (row[group] ?? "") === value);
     const rows = indexes.map(({ row }) => row);
     const iconName = Object.hasOwn(icons, value)
@@ -246,21 +254,28 @@ function tableFilterState(props: {
 }
 
 /** `keys` にある選択中の項目のキー（無ければ `undefined`） */
-function selectedKeyOf(
-  selected: string | undefined,
-  keys: string[] | undefined,
-): string | undefined {
+function selectedKeyOf({
+  selected,
+  keys,
+}: {
+  selected: string | undefined;
+  keys: string[] | undefined;
+}): string | undefined {
   return selected !== undefined && keys?.includes(selected)
     ? selected
     : undefined;
 }
 
 /** 表形式の行のキー・押せる行・選択中の行の指定（`keys` が無ければ空） */
-function tableKeyOptions(
-  columns: string[],
-  keys: string[] | undefined,
-  selected: string | undefined,
-): Partial<TableOptions> {
+function tableKeyOptions({
+  columns,
+  keys,
+  selected,
+}: {
+  columns: string[];
+  keys: string[] | undefined;
+  selected: string | undefined;
+}): Partial<TableOptions> {
   if (keys === undefined) {
     return {};
   }
@@ -304,10 +319,13 @@ const viewHead = (options: {
 };
 
 /** 列名をキーにした値ごとの並べ替えの順を、表の部品の列の位置をキーにした `sortOrder` にする（列名に無いキーは除く。空ならキーを持たない） */
-function tableSortOrder(
-  columns: string[],
-  sortOrder: Record<string, Record<string, number>> | undefined,
-): { sortOrder?: Record<number, Record<string, number>> } {
+function tableSortOrder({
+  columns,
+  sortOrder,
+}: {
+  columns: string[];
+  sortOrder: Record<string, Record<string, number>> | undefined;
+}): { sortOrder?: Record<number, Record<string, number>> } {
   const entries = Object.entries(sortOrder ?? {})
     .map(([name, order]) => [columns.indexOf(name), order] as const)
     .filter(([column]) => column >= 0);
@@ -360,7 +378,7 @@ export function renderView(props: {
   const { columns, items, group, id, keys } = props;
   const drawer = props.filterDrawer !== false;
   const filters = drawer ? (props.filters ?? []) : [];
-  const selected = selectedKeyOf(props.selected, keys);
+  const selected = selectedKeyOf({ selected: props.selected, keys });
   const groupIndex = group === undefined ? -1 : columns.indexOf(group);
   const boardUsable = groupIndex >= 0 && !props.boardDisabled;
   const mode = boardUsable ? (props.mode ?? "board") : "table";
@@ -374,8 +392,8 @@ export function renderView(props: {
     rows: items.map((row) => row.map(escapeHtml)),
     filters,
     ...(drawer ? tableFilterState(props) : { filterValues: [] }),
-    ...tableKeyOptions(columns, keys, selected),
-    ...tableSortOrder(columns, props.sortOrder),
+    ...tableKeyOptions({ columns, keys, selected }),
+    ...tableSortOrder({ columns, sortOrder: props.sortOrder }),
     id: `${id}-table`,
   });
   return `<div class="mdmark-view">${head}<div class="mdmark-view-table"${hiddenIf(mode !== "table")}>${table}</div></div>`;

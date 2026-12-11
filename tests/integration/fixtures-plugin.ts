@@ -4,20 +4,20 @@ import { basename, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
-// 外部ライブラリの代役のモジュール: `draw(slot, options)` で `slot` の文字を `drawn:` と `options.items` を `,` で結んだものにする
-const TEST_LIB_SOURCE = `export function draw(slot, options) {
+// 外部ライブラリの代役のモジュール: `draw({ slot, options })` で `slot` の文字を `drawn:` と `options.items` を `,` で結んだものにする
+const TEST_LIB_SOURCE = `export function draw({ slot, options }) {
   slot.textContent = "drawn:" + options.items.join(",");
 }
 `;
 
-// 拡張のモジュールの代役: `draw(slot, value)` で `slot` の文字を `value` の JSON にする
-const GREET_SOURCE = `export function draw(slot, value) {
+// 拡張のモジュールの代役: `draw({ slot, value })` で `slot` の文字を `value` の JSON にする
+const GREET_SOURCE = `export function draw({ slot, value }) {
   slot.textContent = JSON.stringify(value);
 }
 `;
 
-// 部品の定義を受ける拡張のモジュールの代役: `draw(slot, value)` で `slot` の文字を `value.definition.title` と `value.definition.items` の数にする
-const DEFINITION_SOURCE = `export function draw(slot, value) {
+// 部品の定義を受ける拡張のモジュールの代役: `draw({ slot, value })` で `slot` の文字を `value.definition.title` と `value.definition.items` の数にする
+const DEFINITION_SOURCE = `export function draw({ slot, value }) {
   slot.textContent = value.definition.title + " " + value.definition.items.length;
 }
 `;
@@ -65,22 +65,28 @@ export function fixturesPlugin(): Plugin {
   return {
     name: "mdmark-fixtures",
     configureServer(server) {
-      server.middlewares.use("/fixtures/test-lib.js", (_request, response) => {
-        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-        response.end(TEST_LIB_SOURCE);
-      });
-      server.middlewares.use("/fixtures/greet.js", (_request, response) => {
-        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-        response.end(GREET_SOURCE);
-      });
+      server.middlewares.use(
+        "/fixtures/test-lib.js",
+        (...[_request, response]) => {
+          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+          response.end(TEST_LIB_SOURCE);
+        },
+      );
+      server.middlewares.use(
+        "/fixtures/greet.js",
+        (...[_request, response]) => {
+          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+          response.end(GREET_SOURCE);
+        },
+      );
       server.middlewares.use(
         "/fixtures/definition.js",
-        (_request, response) => {
+        (...[_request, response]) => {
           response.setHeader("Content-Type", "text/javascript; charset=utf-8");
           response.end(DEFINITION_SOURCE);
         },
       );
-      server.middlewares.use(HIGHLIGHT_PREFIX, (request, response) => {
+      server.middlewares.use(HIGHLIGHT_PREFIX, (...[request, response]) => {
         const [, name = "", folder = "", ...rest] = pathSegmentsOf(request.url);
         const file = resolve(HIGHLIGHT_ES_ROOT, ...rest);
         const blocked =
@@ -109,7 +115,7 @@ export function fixturesPlugin(): Plugin {
           },
         );
       });
-      server.middlewares.use(MERMAID_PREFIX, (request, response) => {
+      server.middlewares.use(MERMAID_PREFIX, (...[request, response]) => {
         const [, , ...rest] = pathSegmentsOf(request.url);
         const file = resolve(MERMAID_DIST_ROOT, ...rest);
         if (!file.startsWith(MERMAID_DIST_ROOT) || extname(file) !== ".mjs") {
@@ -131,33 +137,42 @@ export function fixturesPlugin(): Plugin {
           },
         );
       });
-      server.middlewares.use("/fixtures/babel.mjs", (_request, response) => {
-        readFile(BABEL_UMD_PATH, "utf8").then(
-          (body) => {
-            response.setHeader(
-              "Content-Type",
-              "text/javascript; charset=utf-8",
-            );
-            // UMD が `module.exports` に配置するように `module` と `exports` を用意し、既定のエクスポートにする
-            response.end(
-              `const module = { exports: {} };\nconst exports = module.exports;\n${body}\nexport default module.exports;\n`,
-            );
-          },
-          () => {
-            response.statusCode = 404;
-            response.end();
-          },
-        );
-      });
-      server.middlewares.use("/fixtures/missing/", (_request, response) => {
-        response.statusCode = 404;
-        response.end();
-      });
-      server.middlewares.use("/fixtures/missing.js", (_request, response) => {
-        response.statusCode = 404;
-        response.end();
-      });
-      server.middlewares.use(DIST_COPY_PREFIX, (request, response) => {
+      server.middlewares.use(
+        "/fixtures/babel.mjs",
+        (...[_request, response]) => {
+          readFile(BABEL_UMD_PATH, "utf8").then(
+            (body) => {
+              response.setHeader(
+                "Content-Type",
+                "text/javascript; charset=utf-8",
+              );
+              // UMD が `module.exports` に配置するように `module` と `exports` を用意し、既定のエクスポートにする
+              response.end(
+                `const module = { exports: {} };\nconst exports = module.exports;\n${body}\nexport default module.exports;\n`,
+              );
+            },
+            () => {
+              response.statusCode = 404;
+              response.end();
+            },
+          );
+        },
+      );
+      server.middlewares.use(
+        "/fixtures/missing/",
+        (...[_request, response]) => {
+          response.statusCode = 404;
+          response.end();
+        },
+      );
+      server.middlewares.use(
+        "/fixtures/missing.js",
+        (...[_request, response]) => {
+          response.statusCode = 404;
+          response.end();
+        },
+      );
+      server.middlewares.use(DIST_COPY_PREFIX, (...[request, response]) => {
         const [, name = "", ...rest] = pathSegmentsOf(request.url);
         const file = resolve(`/${rest.join("/")}`);
         const allowed = file.startsWith(join(tmpdir(), BUILT_ROOT_PREFIX));

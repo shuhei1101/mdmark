@@ -652,7 +652,7 @@ function framedFigure(extra: Record<string, unknown>, id: string): string {
       legend: [],
       id,
       ...extra,
-    } as Parameters<typeof renderDiagramFrame>[0],
+    } as Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: renderMermaidDiagram({ svg, width: 1100, height: 400 }),
   });
 }

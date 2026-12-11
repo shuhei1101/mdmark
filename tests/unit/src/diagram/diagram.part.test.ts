@@ -827,14 +827,16 @@ test("test_render_diagram_frame_when_raw", async () => {
     "flowchart LR\n  screen[<b>画面</b>] --> api[API]\n  api --> cache[(キャッシュ)]";
   // 実行
   const shown = renderDiagramFrame({
-    frame: rawFrame(true, source) as Parameters<typeof renderDiagramFrame>[0],
+    frame: rawFrame(true, source) as Parameters<
+      typeof renderDiagramFrame
+    >[0]["frame"],
     body: BODY,
   });
   const off = renderDiagramFrame({
     frame: rawFrame(
       false,
       "flowchart LR\n  screen[画面] --> api[API]",
-    ) as Parameters<typeof renderDiagramFrame>[0],
+    ) as Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: BODY,
   });
   // 検証
@@ -869,7 +871,7 @@ test("test_render_diagram_frame_when_diff_legend", async () => {
   };
   // 実行
   const html = renderDiagramFrame({
-    frame: frame as Parameters<typeof renderDiagramFrame>[0],
+    frame: frame as Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: BODY,
   });
   // 検証

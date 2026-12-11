@@ -56,7 +56,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** 値の型が、引数の構造の型のどれかに該当するか */
-function matchesType(schema: ArgumentSchema, value: unknown): boolean {
+function matchesType({
+  schema,
+  value,
+}: {
+  schema: ArgumentSchema;
+  value: unknown;
+}): boolean {
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   return types.some((type) => {
     switch (type) {
@@ -122,7 +128,13 @@ function describeType(schema: ArgumentSchema): string {
 }
 
 /** 数の引数が `minimum`・`maximum` の外か */
-function outOfRange(schema: ArgumentSchema, value: unknown): boolean {
+function outOfRange({
+  schema,
+  value,
+}: {
+  schema: ArgumentSchema;
+  value: unknown;
+}): boolean {
   return (
     typeof value === "number" &&
     ((schema.minimum !== undefined && value < schema.minimum) ||
@@ -131,7 +143,13 @@ function outOfRange(schema: ArgumentSchema, value: unknown): boolean {
 }
 
 /** 配列の引数に、`items.enum` に無い要素があるか */
-function hasUnknownItem(schema: ArgumentSchema, value: unknown): boolean {
+function hasUnknownItem({
+  schema,
+  value,
+}: {
+  schema: ArgumentSchema;
+  value: unknown;
+}): boolean {
   const allowed = schema.items?.enum;
   return (
     allowed !== undefined &&
@@ -141,10 +159,13 @@ function hasUnknownItem(schema: ArgumentSchema, value: unknown): boolean {
 }
 
 /** 配列・文字列の引数の長さが足りないときの、合う値の説明 */
-function describeTooShort(
-  schema: ArgumentSchema,
-  value: unknown,
-): string | undefined {
+function describeTooShort({
+  schema,
+  value,
+}: {
+  schema: ArgumentSchema;
+  value: unknown;
+}): string | undefined {
   if (
     schema.minItems !== undefined &&
     Array.isArray(value) &&
@@ -163,20 +184,23 @@ function describeTooShort(
 }
 
 /** 引数 1 つを検査し、合わなければ合う値の説明を返却する */
-function describeMismatch(
-  schema: ArgumentSchema,
-  value: unknown,
-): string | undefined {
-  if (!matchesType(schema, value)) {
+function describeMismatch({
+  schema,
+  value,
+}: {
+  schema: ArgumentSchema;
+  value: unknown;
+}): string | undefined {
+  if (!matchesType({ schema, value })) {
     return describeType(schema);
   }
   if (schema.enum !== undefined && !schema.enum.includes(value as string)) {
     return schema.enum.join(" か ");
   }
-  if (outOfRange(schema, value) || hasUnknownItem(schema, value)) {
+  if (outOfRange({ schema, value }) || hasUnknownItem({ schema, value })) {
     return describeType(schema);
   }
-  return describeTooShort(schema, value);
+  return describeTooShort({ schema, value });
 }
 
 /** 引数をツールの引数の構造で検査し、最初に合わないところを、何が合わないかと修正方法の日本語の 1 文で返却する。合えば `undefined` */
@@ -203,7 +227,7 @@ export function checkArguments(options: {
   }
   for (const [name, value] of Object.entries(args)) {
     const argument = schema.properties[name];
-    const expected = argument && describeMismatch(argument, value);
+    const expected = argument && describeMismatch({ schema: argument, value });
     if (expected !== undefined) {
       return `引数 ${name} は ${expected} で指定してください。`;
     }

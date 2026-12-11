@@ -98,7 +98,13 @@ const mapMarkdown = (options: {
 };
 
 /** `source`・`options` を確かめ、誤りがあれば最初の 1 つを返却する */
-const checkSpec = (source: unknown, options: unknown): MapIssue | undefined => {
+const checkSpec = ({
+  source,
+  options,
+}: {
+  source: unknown;
+  options: unknown;
+}): MapIssue | undefined => {
   if (typeof source !== "string") {
     return {
       name: "source",
@@ -251,9 +257,13 @@ export class MdmarkMapElement extends BaseElement {
       return;
     }
     this.#detach?.();
-    const root = this.#container(render(markdown));
+    const root = this.#container(render({ markdown }));
     this.replaceChildren(root);
-    this.#detach = module.attachMap(root, resolveConfig({}), this.#mapHooks());
+    this.#detach = module.attachMap({
+      root,
+      config: resolveConfig({}),
+      hooks: this.#mapHooks(),
+    });
   }
 
   /** 高さいっぱいの図は attachDiagrams が一番近い mdmark-map の要素の `data-fill` で決める（通知ブロックにするときは付けない） */
@@ -261,7 +271,7 @@ export class MdmarkMapElement extends BaseElement {
     this.toggleAttribute(
       "data-fill",
       this.#options?.fill === true &&
-        checkSpec(source, this.#options) === undefined,
+        checkSpec({ source, options: this.#options }) === undefined,
     );
   }
 
@@ -269,7 +279,7 @@ export class MdmarkMapElement extends BaseElement {
   #drawsMermaid(source: string): boolean {
     return (
       this.#options?.unsupported === "mermaid" &&
-      checkSpec(source, this.#options) === undefined &&
+      checkSpec({ source, options: this.#options }) === undefined &&
       mapKindOf(source) === undefined
     );
   }
@@ -279,7 +289,7 @@ export class MdmarkMapElement extends BaseElement {
     Awaited<ReturnType<typeof loadPartModule<"map">>>["module"] | undefined
   > {
     try {
-      return (await loadPartModule("map")).module;
+      return (await loadPartModule({ name: "map" })).module;
     } catch {
       this.#detach?.();
       this.#detach = undefined;
@@ -309,10 +319,12 @@ export class MdmarkMapElement extends BaseElement {
   }
 
   /** map が描かない種類の `source` を、mermaid のコードブロックを描くときと同じ部品と図の枠で描く（ノードの押下は送信しない） */
-  #drawMermaid(source: string, renderId: number): void {
+  #drawMermaid(
+    ...[source, renderId]: [source: string, renderId: number]
+  ): void {
     this.#detach?.();
     const config = resolveConfig({});
-    const root = this.#container(render(fencedMermaid(source)));
+    const root = this.#container(render({ markdown: fencedMermaid(source) }));
     this.replaceChildren(root);
     mermaidCounter += 1;
     const attached = attachMermaid({
@@ -329,7 +341,7 @@ export class MdmarkMapElement extends BaseElement {
 
   /** 指定を確認して map の範囲の Markdown を返却する。誤りがあれば通知ブロックにして `undefined` を返却する */
   #markdownOrNotice(source: string): string | undefined {
-    const issue = checkSpec(source, this.#options);
+    const issue = checkSpec({ source, options: this.#options });
     if (issue) {
       this.#showNotice(issue);
       return undefined;

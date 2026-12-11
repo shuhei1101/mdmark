@@ -11,10 +11,13 @@ export const PROMPT_NOT_LISTENING = "hooks/session-start-not-listening";
 export const PROMPT_PORT_INVALID = "hooks/session-start-port-invalid";
 
 /** `additionalContext` を JSON の 1 行で標準出力に書き込む */
-const writeContext = (
-  stdout: (line: string) => void,
-  context: string,
-): void => {
+const writeContext = ({
+  stdout,
+  context,
+}: {
+  stdout: (line: string) => void;
+  context: string;
+}): void => {
   stdout(
     JSON.stringify({
       hookSpecificOutput: {
@@ -35,12 +38,12 @@ const writePrompt = async (options: {
   let context: string;
   try {
     const prompt = await loadPrompt({ root: options.root, id: options.id });
-    context = renderPrompt(prompt, options.vars);
+    context = renderPrompt({ prompt, vars: options.vars });
   } catch (error) {
     if (error instanceof PromptError) return;
     throw error;
   }
-  writeContext(options.stdout, context);
+  writeContext({ stdout: options.stdout, context });
 };
 
 /** ポートが待ち受けていなければ、そのことと `/mdmark:global-setup` で起動できることを 1 行で標準出力に書き込む。どの場合も 0 を返却する */

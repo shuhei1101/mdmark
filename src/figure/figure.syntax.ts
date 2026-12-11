@@ -20,14 +20,18 @@ type FigureKind = "image" | "table";
 type Numbered = { kind: FigureKind; number: number };
 
 /** `start` の開きに対応する閉じの位置を、入れ子の数を数えて返却する（無ければ -1） */
-function matchingClose(
-  tokens: Token[],
-  start: number,
+function matchingClose({
+  tokens,
+  start,
+  match,
+}: {
+  tokens: Token[];
+  start: number;
   match: {
     isOpen: (token: Token) => boolean;
     isClose: (token: Token) => boolean;
-  },
-): number {
+  };
+}): number {
   let depth = 0;
   for (let index = start; index < tokens.length; index++) {
     const token = tokens[index] as Token;
@@ -58,16 +62,27 @@ type FigureTarget = {
 };
 
 /** `images` がオンで、動画でも音声でもない画像なら、画像の図にする */
-function isStillImageFigure(state: StateCore, image: Token): boolean {
+function isStillImageFigure({
+  state,
+  image,
+}: {
+  state: StateCore;
+  image: Token;
+}): boolean {
   const kind = imageAttributesOf(image)?.kind;
-  return kind !== "video" && kind !== "audio" && featureOn(state, "images");
+  return (
+    kind !== "video" && kind !== "audio" && featureOn({ state, name: "images" })
+  );
 }
 
 /** 画像だけの段落の範囲を読み込む。画像以外を含む段落は `undefined` */
-function imageParagraphTarget(
-  state: StateCore,
-  start: number,
-): FigureTarget | undefined {
+function imageParagraphTarget({
+  state,
+  start,
+}: {
+  state: StateCore;
+  start: number;
+}): FigureTarget | undefined {
   const children = state.tokens[start + 1]?.children ?? [];
   const image = children.find((child) => child.type === "image");
   if (!image || !children.every((child) => child.type === "image")) {
@@ -77,14 +92,20 @@ function imageParagraphTarget(
     kind: "image",
     end: start + 2,
     caption: String(image.attrGet("title") ?? ""),
-    ...(children.length === 1 && isStillImageFigure(state, image)
+    ...(children.length === 1 && isStillImageFigure({ state, image })
       ? { image }
       : {}),
   };
 }
 
 /** 表の囲みか囲まない表の範囲を、中の表を入れ子の数で数えて、自分の開きに対応する閉じまで読み込む */
-function tableTarget(tokens: Token[], start: number): FigureTarget | undefined {
+function tableTarget({
+  tokens,
+  start,
+}: {
+  tokens: Token[];
+  start: number;
+}): FigureTarget | undefined {
   const first = tokens[start];
   const match =
     first?.meta?.role === "table-open"
@@ -101,15 +122,18 @@ function tableTarget(tokens: Token[], start: number): FigureTarget | undefined {
   if (!match) {
     return undefined;
   }
-  const end = matchingClose(tokens, start, match);
+  const end = matchingClose({ tokens, start, match });
   return end < 0 ? undefined : { kind: "table", end, caption: "" };
 }
 
 /** マーカーの直後の図か表（画像だけの段落、ギャラリーの開きのマーカー、表の囲み、囲まない表）の範囲を読み込む */
-function figureTarget(
-  state: StateCore,
-  start: number,
-): FigureTarget | undefined {
+function figureTarget({
+  state,
+  start,
+}: {
+  state: StateCore;
+  start: number;
+}): FigureTarget | undefined {
   const first = state.tokens[start];
   if (!first) {
     return undefined;
@@ -118,7 +142,7 @@ function figureTarget(
   if (
     firstMark?.name === "gallery" &&
     !firstMark.closing &&
-    featureOn(state, "gallery")
+    featureOn({ state, name: "gallery" })
   ) {
     return { kind: "image", end: start, caption: "", gallery: first };
   }
@@ -127,9 +151,9 @@ function figureTarget(
     return { kind: "image", end: start, caption: "" };
   }
   if (first.type === "paragraph_open") {
-    return imageParagraphTarget(state, start);
+    return imageParagraphTarget({ state, start });
   }
-  return tableTarget(state.tokens, start);
+  return tableTarget({ tokens: state.tokens, start });
 }
 
 /** `#fig-{ID}` のリンクの ID を取り出す */
@@ -146,11 +170,15 @@ function referencedId(value: unknown): string | undefined {
 }
 
 /** 段落などの行内の `#fig-{ID}` へのリンクの文字を番号に替え、切れた参照の ID を返却する */
-function rewriteReferences(
-  state: StateCore,
-  inline: Token,
-  figures: Map<string, Numbered>,
-): string[] {
+function rewriteReferences({
+  state,
+  inline,
+  figures,
+}: {
+  state: StateCore;
+  inline: Token;
+  figures: Map<string, Numbered>;
+}): string[] {
   const broken: string[] = [];
   const children = inline.children ?? [];
   for (let index = 0; index < children.length; index++) {
@@ -168,7 +196,7 @@ function rewriteReferences(
       continue;
     }
     const close = children.findIndex(
-      (child, position) => position > index && child.type === "link_close",
+      (...[child, position]) => position > index && child.type === "link_close",
     );
     if (close < 0) {
       continue;
@@ -187,10 +215,13 @@ type FigureRegistry = {
 };
 
 /** 文字の ID を持つ開きの `fig` のマーカーなら、マーカーの ID と直後の図表の範囲を返却する。文字の ID を持たない fig のマーカーは記載の警告だけを出し、図表に番号を付けない */
-function figMarkTarget(
-  state: StateCore,
-  index: number,
-): { mark: Mark; id: string; target: FigureTarget } | undefined {
+function figMarkTarget({
+  state,
+  index,
+}: {
+  state: StateCore;
+  index: number;
+}): { mark: Mark; id: string; target: FigureTarget } | undefined {
   const mark = markOf(state.tokens[index]);
   if (mark?.name !== "fig" || mark.closing) {
     return undefined;
@@ -199,15 +230,18 @@ function figMarkTarget(
   if (typeof id !== "string" || id === "") {
     return undefined;
   }
-  const target = figureTarget(state, index + 1);
+  const target = figureTarget({ state, start: index + 1 });
   return target ? { mark, id, target } : undefined;
 }
 
 /** 図表に種類ごとの番号を付け、ID を登録する。前の図表と重なった ID は登録せず、`figureId` を `undefined` にする */
-function registerFigure(
-  registry: FigureRegistry,
-  figure: { id: string; kind: FigureKind },
-): { number: number; figureId: string | undefined } {
+function registerFigure({
+  registry,
+  figure,
+}: {
+  registry: FigureRegistry;
+  figure: { id: string; kind: FigureKind };
+}): { number: number; figureId: string | undefined } {
   const { id, kind } = figure;
   registry.counts[kind] += 1;
   const number = registry.counts[kind];
@@ -219,11 +253,15 @@ function registerFigure(
 }
 
 /** 図表の範囲を番号の部品で囲んだトークンを返却する。ギャラリーは番号だけを指定し、囲むのはギャラリーの処理に任せる */
-function wrapFigure(
-  state: StateCore,
-  range: { index: number; token: Token; target: FigureTarget },
-  numbered: { number: number; figureId: string | undefined },
-): Token[] {
+function wrapFigure({
+  state,
+  range,
+  numbered,
+}: {
+  state: StateCore;
+  range: { index: number; token: Token; target: FigureTarget };
+  numbered: { number: number; figureId: string | undefined };
+}): Token[] {
   const { index, token, target } = range;
   const { number, figureId } = numbered;
   if (target.gallery) {
@@ -235,18 +273,18 @@ function wrapFigure(
   }
   if (target.image) {
     return [
-      ownBlock(
+      ownBlock({
         state,
-        imageFigureHtml(
-          target.image,
-          {
+        html: imageFigureHtml({
+          image: target.image,
+          extra: {
             ...(figureId === undefined ? {} : { id: `fig-${figureId}` }),
             label: `図 ${number}`,
           },
           state,
-        ),
-        token,
-      ),
+        }),
+        source: token,
+      }),
     ];
   }
   const html = renderFigure({
@@ -258,18 +296,22 @@ function wrapFigure(
   });
   const [head = "", tail = ""] = html.split(SLOT_MARKER);
   return [
-    ownBlock(state, head, token),
+    ownBlock({ state, html: head, source: token }),
     ...state.tokens.slice(index + 1, target.end + 1),
-    ownBlock(state, tail),
+    ownBlock({ state, html: tail }),
   ];
 }
 
 /** 行内の `#fig-{ID}` へのリンクの文字を番号に替え、切れた参照の警告を、その行内を持つ最上位のブロックの前に差し込む */
-function rewriteAllReferences(
-  state: StateCore,
-  tokens: Token[],
-  figures: Map<string, Numbered>,
-): Token[] {
+function rewriteAllReferences({
+  state,
+  tokens,
+  figures,
+}: {
+  state: StateCore;
+  tokens: Token[];
+  figures: Map<string, Numbered>;
+}): Token[] {
   const result: Token[] = [];
   let blockStart = 0;
   for (const token of tokens) {
@@ -277,17 +319,17 @@ function rewriteAllReferences(
       blockStart = result.length;
     }
     if (token.type === "inline") {
-      const warnings: SyntaxWarning[] = rewriteReferences(
+      const warnings: SyntaxWarning[] = rewriteReferences({
         state,
-        token,
+        inline: token,
         figures,
-      ).map((id) => ({
+      }).map((id) => ({
         message: `リンク先の \`#fig-${id}\` の図表がありません。\`<!-- fig: ${id} -->\` を図か表の直前に記載するか、リンク先を修正してください。`,
       }));
       result.splice(
         blockStart,
         0,
-        ...warnings.map((warning) => warningBlock(state, warning)),
+        ...warnings.map((warning) => warningBlock({ state, warning })),
       );
       blockStart += warnings.length;
     }
@@ -298,7 +340,7 @@ function rewriteAllReferences(
 
 /** `figures` がオンなら、`fig` のマーカーの直後の画像の段落と表を図表の番号の部品で囲み、`#fig-{ID}` へのリンクの文字を番号に替える。切れた参照と重なった ID は警告を差し込む */
 export function numberFigures(state: StateCore): void {
-  if (!featureOn(state, "figures")) {
+  if (!featureOn({ state, name: "figures" })) {
     return;
   }
   const tokens = state.tokens;
@@ -309,7 +351,7 @@ export function numberFigures(state: StateCore): void {
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
-    const found = figMarkTarget(state, index);
+    const found = figMarkTarget({ state, index });
     if (!token || !found) {
       if (token) {
         out.push(token);
@@ -317,24 +359,33 @@ export function numberFigures(state: StateCore): void {
       continue;
     }
     const { mark, id, target } = found;
-    const numbered = registerFigure(registry, { id, kind: target.kind });
+    const numbered = registerFigure({
+      registry,
+      figure: { id, kind: target.kind },
+    });
     if (numbered.figureId === undefined) {
       out.push(
-        warningBlock(
+        warningBlock({
           state,
-          {
+          warning: {
             mark: mark.raw,
             message: `の ID \`${id}\` は、前の図表と重なっています。別の ID にしてください。この図には番号だけを付け、ID を付けていません。`,
           },
-          token,
-        ),
+          source: token,
+        }),
       );
     }
-    out.push(...wrapFigure(state, { index, token, target }, numbered));
+    out.push(
+      ...wrapFigure({ state, range: { index, token, target }, numbered }),
+    );
     if (!target.gallery) {
       index = target.end;
     }
   }
   // 参照は、後ろで定義した図表も指せるよう、全ての図表に番号を付けた後で修正する
-  state.tokens = rewriteAllReferences(state, out, registry.figures);
+  state.tokens = rewriteAllReferences({
+    state,
+    tokens: out,
+    figures: registry.figures,
+  });
 }

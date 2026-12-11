@@ -25,7 +25,7 @@ export function splitBadgeColor(text: string): {
 
 /** `badge` がオンなら、頭が `badge:` で後ろに空白以外の文字を持つ行内のコードをバッジにし、`badge\:` のものは `\` を削除したコードにする */
 export function buildBadges(state: StateCore): void {
-  if (!featureOn(state, "badge")) {
+  if (!featureOn({ state, name: "badge" })) {
     return;
   }
   const nonce = envOf(state).nonce;
@@ -40,7 +40,7 @@ export function buildBadges(state: StateCore): void {
       // ラベルが空か空白だけのコードは、バッジにせずコードのまま残す
       if (badge !== undefined && badge.label.trim() !== "") {
         child.type = "html_inline";
-        child.content = markOwn(renderBadge(badge), nonce);
+        child.content = markOwn({ html: renderBadge(badge), nonce });
       } else if (child.content.startsWith(ESCAPED_PREFIX)) {
         child.content = `${BADGE_PREFIX}${child.content.slice(ESCAPED_PREFIX.length)}`;
       }

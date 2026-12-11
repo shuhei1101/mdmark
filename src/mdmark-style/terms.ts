@@ -54,7 +54,13 @@ const MD = new MarkdownIt({ html: true });
 const INLINE_EXCLUDED = /`[^`]*`|!?\[[^\]]*\]\([^)]*\)|<[a-z][\w+.-]*:[^>]*>/gi;
 
 /** YAML のファイルを読み込む。無いか読めなければ GlossaryError */
-async function readYaml($: GlossaryEngine, path: string): Promise<unknown> {
+async function readYaml({
+  $,
+  path,
+}: {
+  $: GlossaryEngine;
+  path: string;
+}): Promise<unknown> {
   let text: string;
   try {
     text = await $.fs.read(path);
@@ -113,10 +119,13 @@ async function listFiles(
 }
 
 /** `aliases` の行の `paths` に該当する YAML を読み込み、エイリアスを作る */
-async function loadAliases(
-  $: GlossaryEngine,
-  options: { rows: unknown[]; configDir: string },
-): Promise<MdmarkAlias[]> {
+async function loadAliases({
+  $,
+  options,
+}: {
+  $: GlossaryEngine;
+  options: { rows: unknown[]; configDir: string };
+}): Promise<MdmarkAlias[]> {
   const { rows, configDir } = options;
   const sources: MdmarkAliasSource[] = [];
   let files: string[] | undefined;
@@ -139,7 +148,9 @@ async function loadAliases(
         sources.push({
           rowId: id,
           path: file,
-          data: parse(await $.fs.read(joinPath(configDir, file))),
+          data: parse(
+            await $.fs.read(joinPath({ dir: configDir, path: file })),
+          ),
         });
       } catch {
         // 読めないエイリアスのファイルは、用語集の照合から外して続ける
@@ -150,12 +161,15 @@ async function loadAliases(
 }
 
 /** `glossary` の `mdmark.config.yaml` と、その `index`・`aliases` の行が指すファイル・索引の文書を、呼ばれるたびに `$.fs` で読み込む */
-export async function loadGlossary(
-  $: GlossaryEngine,
-  options: { configPath: string },
-): Promise<Glossary> {
+export async function loadGlossary({
+  $,
+  options,
+}: {
+  $: GlossaryEngine;
+  options: { configPath: string };
+}): Promise<Glossary> {
   const { configPath } = options;
-  const raw = await readYaml($, configPath);
+  const raw = await readYaml({ $, path: configPath });
   const config = (
     typeof raw === "object" && raw !== null ? raw : {}
   ) as CliConfig;
@@ -165,19 +179,21 @@ export async function loadGlossary(
       `mdmark-style の用語集を読めない: ${configPath}（index がありません）`,
     );
   }
-  const indexPath = joinPath(configDir, config.index);
-  const index = (await readYaml($, indexPath)) as MdmarkIndex;
+  const indexPath = joinPath({ dir: configDir, path: config.index });
+  const index = (await readYaml({ $, path: indexPath })) as MdmarkIndex;
   const indexDir = dirOf(indexPath);
   const documents: Record<string, string> = {};
   for (const doc of index.docs ?? []) {
     try {
-      documents[doc.path] = await $.fs.read(joinPath(indexDir, doc.path));
+      documents[doc.path] = await $.fs.read(
+        joinPath({ dir: indexDir, path: doc.path }),
+      );
     } catch {
       // 読めない文書は、用語集の表を持たない文書として飛ばす
     }
   }
   const aliases = Array.isArray(config.aliases)
-    ? await loadAliases($, { rows: config.aliases, configDir })
+    ? await loadAliases({ $, options: { rows: config.aliases, configDir } })
     : [];
   return { index, documents, config, aliases };
 }
@@ -236,7 +252,7 @@ export const matchTerms = (options: {
   const seen = new Set<string>();
   const marks: TermMark[] = [];
   const found = [...(matches.byDocument[MESSAGE_DOC.id] ?? [])].sort(
-    (a, b) => a.line - b.line || a.start - b.start,
+    (...[a, b]) => a.line - b.line || a.start - b.start,
   );
   for (const match of found) {
     const key = `${match.kind}\0${match.id}`;

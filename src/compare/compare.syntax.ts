@@ -58,7 +58,13 @@ export const splitCompareTexts = (options: {
 };
 
 /** 見出しの行内のトークンを HTML にした名前（見出しのアンカーは入れない） */
-const nameOf = (state: StateCore, inline: Token | undefined): string =>
+const nameOf = ({
+  state,
+  inline,
+}: {
+  state: StateCore;
+  inline: Token | undefined;
+}): string =>
   inline === undefined
     ? ""
     : state.md.renderer.renderInline(
@@ -79,7 +85,7 @@ const sourcesOf = (options: {
 }): Array<{ markdown: string; line: number }> | undefined => {
   const { state, tokens, positions, end } = options;
   const lines = state.src.split("\n");
-  const sources = positions.map((position, index) => {
+  const sources = positions.map((...[position, index]) => {
     const start = tokens[position]?.map?.[1];
     const next = positions[index + 1];
     const stop =
@@ -92,10 +98,13 @@ const sourcesOf = (options: {
 };
 
 /** 範囲 1 つを部品のトークンの並びにする。文が 2 つでなければ記載の警告と中身にする */
-const compareTokens = (
-  state: StateCore,
-  range: { open: Token; mark: Mark; content: Token[]; end: number | undefined },
-): Token[] => {
+const compareTokens = ({
+  state,
+  range,
+}: {
+  state: StateCore;
+  range: { open: Token; mark: Mark; content: Token[]; end: number | undefined };
+}): Token[] => {
   const { open, mark, content, end } = range;
   const positions = splitCompareTexts({
     tokens: content,
@@ -104,13 +113,13 @@ const compareTokens = (
   });
   if (positions.length !== COMPARE_TEXT_COUNT) {
     return [
-      warningBlock(
+      warningBlock({
         state,
-        {
+        warning: {
           message: `\`<!-- compare -->\` の範囲を見出しで区切った文が ${positions.length} つあります。比べられるのは 2 つの文です。比べる文ごとに見出し（\`### 変更前\`・\`### 変更後\` など）を記載してください。範囲の中身はそのまま描いています。`,
         },
-        open,
-      ),
+        source: open,
+      }),
       ...content,
     ];
   }
@@ -122,30 +131,39 @@ const compareTokens = (
   env.headings = env.headings.filter((heading) => !ids.has(heading.id));
   const sources = sourcesOf({ state, tokens: content, positions, end });
   const pieces = renderCompare({
-    names: positions.map((position) => nameOf(state, content[position + 1])),
+    names: positions.map((position) =>
+      nameOf({ state, inline: content[position + 1] }),
+    ),
     texts: positions.map(() => SLOT_MARKER),
     ...(sources === undefined ? {} : { sources }),
     ...readCompareOptions(mark),
   }).split(SLOT_MARKER);
   const out = content.slice(0, positions[0]);
-  positions.forEach((position, index) => {
+  positions.forEach((...[position, index]) => {
     out.push(
-      ownBlock(state, pieces[index] ?? "", index === 0 ? open : undefined),
+      ownBlock({
+        state,
+        html: pieces[index] ?? "",
+        source: index === 0 ? open : undefined,
+      }),
     );
     const next = positions[index + 1] ?? content.length;
     // 区切りの見出しの 3 つのトークンは名前になるので出さない
     out.push(...content.slice(position + 3, next));
   });
-  out.push(ownBlock(state, pieces[positions.length] ?? ""));
+  out.push(ownBlock({ state, html: pieces[positions.length] ?? "" }));
   return out;
 };
 
 /** 範囲の閉じのマーカーの位置と行。閉じが無ければ文書の終わり */
-const closeOf = (
-  tokens: Token[],
-  openIndex: number,
-): { index: number; line: number | undefined } => {
-  const index = findClose(tokens, openIndex, COMPARE_MARK);
+const closeOf = ({
+  tokens,
+  openIndex,
+}: {
+  tokens: Token[];
+  openIndex: number;
+}): { index: number; line: number | undefined } => {
+  const index = findClose({ tokens, openIndex, name: COMPARE_MARK });
   return index < 0
     ? { index: tokens.length, line: undefined }
     : { index, line: tokens[index]?.map?.[0] };
@@ -153,7 +171,7 @@ const closeOf = (
 
 /** コアルール。`compare` がオンなら、`compare` の範囲を見出しで 2 つの文に区切って部品にする */
 export const buildCompare = (state: StateCore): void => {
-  if (!featureOn(state, COMPARE_MARK)) {
+  if (!featureOn({ state, name: COMPARE_MARK })) {
     return;
   }
   const tokens = state.tokens;
@@ -165,13 +183,16 @@ export const buildCompare = (state: StateCore): void => {
       if (token !== undefined) out.push(token);
       continue;
     }
-    const close = closeOf(tokens, index);
+    const close = closeOf({ tokens, openIndex: index });
     out.push(
-      ...compareTokens(state, {
-        open: token,
-        mark,
-        content: tokens.slice(index + 1, close.index),
-        end: close.line,
+      ...compareTokens({
+        state,
+        range: {
+          open: token,
+          mark,
+          content: tokens.slice(index + 1, close.index),
+          end: close.line,
+        },
       }),
     );
     index = close.index;

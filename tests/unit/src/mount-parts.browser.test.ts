@@ -42,7 +42,7 @@ const VIEW_MODULE_CODE = `
 const rec = globalThis.__mdmarkPartTest;
 rec.imports.push("view");
 await rec.gate;
-export function drawView(el, opts) {
+export function drawView({ el, opts }) {
   rec.drawView.push({ el, opts });
   return () => { rec.drawViewDetached += 1; };
 }
@@ -180,7 +180,7 @@ test("test_mount_view", async () => {
   // 検証
   expect(recorder.drawView).toHaveLength(1);
   expect(recorder.drawView[0]?.el).toBe(el);
-  expect(recorder.drawView[0]?.opts).toBe(VIEW_OPTIONS);
+  expect(recorder.drawView[0]?.opts).toEqual(VIEW_OPTIONS);
   expect(recorder.drawViewDetached).toBe(1);
 });
 
@@ -275,7 +275,7 @@ test("test_mount_comments_when_invalid", async () => {
   ).toThrow(TypeError);
   expect(() =>
     mountComments({ el, store: store as never, docId: "panel-setup" }),
-  ).toThrow("opts.store");
+  ).toThrow("store");
 });
 
 // 読み込めないと el を書き換えずに reject する（異常系）

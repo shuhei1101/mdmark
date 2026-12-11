@@ -45,26 +45,35 @@ export type MapMindmapHandle = {
 type Size = { width: number; height: number };
 
 /** 補足とマーカーの引数のキーを、項目の `stateKey` にする（同じ文字の 2 つ以上の項目と無い項目は undefined） */
-const stateKeyOf = (mindmap: Mindmap, key: string): string | undefined => {
+const stateKeyOf = ({
+  mindmap,
+  key,
+}: {
+  mindmap: Mindmap;
+  key: string;
+}): string | undefined => {
   const found = mindmapItemOf({ mindmap, key });
   return found.kind === "found" ? found.item.stateKey : undefined;
 };
 
 /** キーごとの値を、`stateKey` ごとの値にする（適用しないキーは捨てる） */
-const byStateKey = <T>(
-  mindmap: Mindmap,
-  values: Record<string, T>,
-): Record<string, T> =>
+const byStateKey = <T>({
+  mindmap,
+  values,
+}: {
+  mindmap: Mindmap;
+  values: Record<string, T>;
+}): Record<string, T> =>
   Object.fromEntries(
     Object.entries(values).flatMap(([key, value]) => {
-      const stateKey = stateKeyOf(mindmap, key);
+      const stateKey = stateKeyOf({ mindmap, key });
       return stateKey === undefined ? [] : [[stateKey, value]];
     }),
   );
 
 /** 補足の `layout` のうち、マインドマップに適用する色と閉じた状態 */
-const layoutOf = (mindmap: Mindmap, data: MapData) => {
-  const layout = byStateKey(mindmap, data.layout);
+const layoutOf = ({ mindmap, data }: { mindmap: Mindmap; data: MapData }) => {
+  const layout = byStateKey({ mindmap, values: data.layout });
   const colors = Object.fromEntries(
     Object.entries(layout).flatMap(([key, entry]) =>
       entry.color === undefined ? [] : [[key, entry.color]],
@@ -77,12 +86,18 @@ const layoutOf = (mindmap: Mindmap, data: MapData) => {
 };
 
 /** 案内の手順（強調する項目を `stateKey` にする。`enter` は使用しない） */
-const bandStepsOf = (mindmap: Mindmap, data: MapData): BandStep[] =>
+const bandStepsOf = ({
+  mindmap,
+  data,
+}: {
+  mindmap: Mindmap;
+  data: MapData;
+}): BandStep[] =>
   data.walkthroughs.map((step) => ({
     title: step.title ?? "",
     text: step.text,
     nodes: step.nodes.flatMap((key) => {
-      const stateKey = stateKeyOf(mindmap, key);
+      const stateKey = stateKeyOf({ mindmap, key });
       return stateKey === undefined ? [] : [stateKey];
     }),
     wires: [],
@@ -90,7 +105,13 @@ const bandStepsOf = (mindmap: Mindmap, data: MapData): BandStep[] =>
   }));
 
 /** 項目の祖先の `stateKey`（根を含む） */
-const ancestorKeysOf = (mindmap: Mindmap, key: string): string[] => {
+const ancestorKeysOf = ({
+  mindmap,
+  key,
+}: {
+  mindmap: Mindmap;
+  key: string;
+}): string[] => {
   const keys: string[] = [];
   let item = mindmap.items.find((entry) => entry.stateKey === key);
   while (item?.parent !== undefined) {
@@ -131,10 +152,13 @@ const measureItems = (stage: HTMLElement): Map<string, Size> => {
 };
 
 /** 測った大きさが配置に使った大きさと違う項目があるか（大きさの無い項目と 0 の大きさは比べない） */
-const sizesChanged = (
-  measured: Map<string, Size>,
-  used: ReadonlyMap<string, Size>,
-): boolean =>
+const sizesChanged = ({
+  measured,
+  used,
+}: {
+  measured: Map<string, Size>;
+  used: ReadonlyMap<string, Size>;
+}): boolean =>
   [...measured].some(([key, size]) => {
     const before = used.get(key);
     if (size.width === 0 || size.height === 0) return false;
@@ -195,10 +219,13 @@ type ViewSource = {
 };
 
 /** 状態の配置（色の上書きを当てる） */
-const placeOf = (
-  source: ViewSource,
-  view: { state: MapState; sizes: ReadonlyMap<string, Size> },
-): MindmapLayout => {
+const placeOf = ({
+  source,
+  view,
+}: {
+  source: ViewSource;
+  view: { state: MapState; sizes: ReadonlyMap<string, Size> };
+}): MindmapLayout => {
   const tree = layoutMindmap({
     mindmap: source.mindmap,
     arrange: source.arrange,
@@ -213,10 +240,13 @@ const placeOf = (
 };
 
 /** 部品の HTML */
-const renderOf = (
-  source: ViewSource,
-  view: { state: MapState; tree: MindmapLayout; focus: string[] | undefined },
-) =>
+const renderOf = ({
+  source,
+  view,
+}: {
+  source: ViewSource;
+  view: { state: MapState; tree: MindmapLayout; focus: string[] | undefined };
+}) =>
   renderMapMindmap({
     mindmap: source.mindmap,
     tree: view.tree,
@@ -244,14 +274,17 @@ const toolsOf = (state: MapState) => [
 ];
 
 /** 最初に描いたとき、強調する項目があればその中心を、無ければ根を表示する枠に入れる（根は `tidy` なら左端のまま縦だけ、`radial` なら中心を中央に合わせる） */
-const scrollFirst = (
-  figure: HTMLElement,
+const scrollFirst = ({
+  figure,
+  view,
+}: {
+  figure: HTMLElement;
   view: {
     tree: MindmapLayout;
     focus: string | undefined;
     arrange: MapMindmapArrange;
-  },
-): void => {
+  };
+}): void => {
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
   );
@@ -271,20 +304,24 @@ const scrollFirst = (
 };
 
 /** `mindmap` を読み取って木の配置で描き、枝の開閉・項目の選択・案内と、状態の保存・ツールチップ・拡大と縮小を付ける */
-export const attachMapMindmap = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapMindmap = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapMindmapHandle => {
+  };
+}): MapMindmapHandle => {
   const { args } = options;
   const states = mapStatesOr(options.states);
   const { index, mindmap, data } = readMindmapRange(range);
-  const layout = layoutOf(mindmap, data);
-  const notes = byStateKey(mindmap, data.notes);
+  const layout = layoutOf({ mindmap, data });
+  const notes = byStateKey({ mindmap, values: data.notes });
   const source: ViewSource = {
     mindmap,
     colors: layout.colors,
@@ -306,9 +343,11 @@ export const attachMapMindmap = (
     location,
   });
   const focusKey =
-    args.focus === undefined ? undefined : stateKeyOf(mindmap, args.focus);
+    args.focus === undefined
+      ? undefined
+      : stateKeyOf({ mindmap, key: args.focus });
   const opened = new Set(
-    focusKey === undefined ? [] : ancestorKeysOf(mindmap, focusKey),
+    focusKey === undefined ? [] : ancestorKeysOf({ mindmap, key: focusKey }),
   );
   let state: MapState = {
     ...emptyMapState(),
@@ -328,10 +367,10 @@ export const attachMapMindmap = (
     });
   let sizes: ReadonlyMap<string, Size> = new Map();
   let focus: string[] | undefined;
-  let tree = placeOf(source, { state, sizes });
-  const first = renderOf(source, { state, tree, focus });
-  range.innerHTML = renderDiagramFrame(
-    {
+  let tree = placeOf({ source, view: { state, sizes } });
+  const first = renderOf({ source, view: { state, tree, focus } });
+  range.innerHTML = renderDiagramFrame({
+    frame: {
       kind: "map",
       title: args.title ?? "",
       legend: [],
@@ -341,16 +380,19 @@ export const attachMapMindmap = (
       tools: toolsOf(state),
       id: source.frameId,
     },
-    {
+    body: {
       html: first.html,
       width: tree.width,
       height: tree.height,
       tips: first.tips,
     },
-  );
+  });
   linkAnnotationOwners(range);
   const figure = range.querySelector("figure") as HTMLElement;
-  const follower = createFollow(figure, prefersReducedMotion());
+  const follower = createFollow({
+    figure,
+    reducedMotion: prefersReducedMotion(),
+  });
   const stage = figure.querySelector(".mdmark-diagram-stage") as HTMLElement;
   const sizer = figure.querySelector(".mdmark-diagram-sizer") as HTMLElement;
   const detachDiagrams = attachDiagrams({
@@ -360,14 +402,14 @@ export const attachMapMindmap = (
   });
   /** 今の状態で配置して描き直す（測った大きさが変われば配置し直す） */
   const draw = () => {
-    tree = placeOf(source, { state, sizes });
-    const part = renderOf(source, { state, tree, focus });
+    tree = placeOf({ source, view: { state, sizes } });
+    const part = renderOf({ source, view: { state, tree, focus } });
     stage.innerHTML = part.html;
     for (const element of [stage, sizer]) {
       element.style.width = `${tree.width}px`;
       element.style.height = `${tree.height}px`;
     }
-    replaceTips(figure, part.tips);
+    replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);
     for (const item of toolsOf(state)) {
       const button = figure.querySelector<HTMLButtonElement>(
@@ -384,7 +426,7 @@ export const attachMapMindmap = (
     pressed = null;
     draw();
     const measured = measureItems(stage);
-    if (sizesChanged(measured, sizes)) {
+    if (sizesChanged({ measured, used: sizes })) {
       sizes = measured;
       draw();
     }
@@ -460,7 +502,7 @@ export const attachMapMindmap = (
   figure.addEventListener("keydown", onKeyDown);
 
   let band: BandHandle | undefined;
-  const steps = bandStepsOf(mindmap, data);
+  const steps = bandStepsOf({ mindmap, data });
   if (steps.length > 0) {
     band = attachBand({
       figure,
@@ -479,7 +521,10 @@ export const attachMapMindmap = (
 
   refresh();
   if (focusKey !== undefined) save();
-  scrollFirst(figure, { tree, focus: focusKey, arrange: source.arrange });
+  scrollFirst({
+    figure,
+    view: { tree, focus: focusKey, arrange: source.arrange },
+  });
   return {
     destroy: () => {
       band?.destroy();

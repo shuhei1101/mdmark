@@ -28,8 +28,13 @@ const KINDS = {
 export const NOTE_OWNER_PREFIX = "mdmark-note-owner-";
 
 /** 注記の持ち主の `id`。要素の ID の空白は `_` にする */
-export const noteOwnerId = (prefix: string, elementId: string): string =>
-  `${prefix}${elementId.replace(/\s/g, "_")}`;
+export const noteOwnerId = ({
+  prefix,
+  elementId,
+}: {
+  prefix: string;
+  elementId: string;
+}): string => `${prefix}${elementId.replace(/\s/g, "_")}`;
 
 /** ツールチップの中身の段落 1 つを包む開始タグ（記法が、中身の前後で mdmark が出した要素を見分けるのに使用する） */
 export const FOOTNOTE_BODY_OPEN = '<span class="mdmark-fn-tip-body">';
@@ -128,11 +133,11 @@ export function renderFootnotes(options: {
     .map(({ number, html, refCount, refs }) => {
       const targets =
         refs ??
-        Array.from({ length: refCount }, (_, index) => ({
+        Array.from({ length: refCount }, (...[_, index]) => ({
           href: `#${names.refId}${number}-${index}`,
         }));
       const backs = targets
-        .map((ref, index) =>
+        .map((...[ref, index]) =>
           renderBackLink({
             label: names.label,
             number,

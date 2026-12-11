@@ -43,10 +43,13 @@ export const collectAssetPaths = (root: HTMLElement): string[] => {
 };
 
 /** 記載したパスが `urls` にある要素の `src`・`poster`・`data-media-src`・`data-media-poster` を Webview の URL に替える。`null` のパスは替えない。動画・音声と再生のボタンは替える前のパスを `data-mdmark-src` に記録する */
-export const applyAssetUrls = (
-  root: HTMLElement,
-  urls: Record<string, string | null>,
-): void => {
+export const applyAssetUrls = ({
+  root,
+  urls,
+}: {
+  root: HTMLElement;
+  urls: Record<string, string | null>;
+}): void => {
   for (const element of root.querySelectorAll(ASSET_SELECTOR)) {
     for (const name of pathAttributesOf(element)) {
       const value = element.getAttribute(name) ?? "";
@@ -73,7 +76,13 @@ const formatOf = (path: string): string => {
 };
 
 /** 記載したパス。`data-mdmark-src` を持たない再生のダイアログの中の要素は、同じ URL を持つ再生のボタンの `data-mdmark-src` から引く */
-const sourcePathOf = (root: HTMLElement, media: HTMLMediaElement): string => {
+const sourcePathOf = ({
+  root,
+  media,
+}: {
+  root: HTMLElement;
+  media: HTMLMediaElement;
+}): string => {
   const own = media.getAttribute(SOURCE_ATTRIBUTE);
   if (own !== null) {
     return own;
@@ -96,7 +105,7 @@ export const attachMediaErrors = (root: HTMLElement): (() => void) => {
     ) {
       return;
     }
-    const path = sourcePathOf(root, media);
+    const path = sourcePathOf({ root, media });
     const html = renderMediaError({
       kind: media instanceof HTMLVideoElement ? "video" : "audio",
       format: formatOf(path),

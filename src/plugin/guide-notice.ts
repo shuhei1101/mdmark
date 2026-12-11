@@ -91,9 +91,12 @@ const renderNotice = async (options: {
       root: options.root,
       id: PROMPT_GUIDE_NOTICE,
     });
-    return renderPrompt(prompt, {
-      trigger: head.trigger,
-      file_name: head.trigger === "file" ? head.fileName : undefined,
+    return renderPrompt({
+      prompt,
+      vars: {
+        trigger: head.trigger,
+        file_name: head.trigger === "file" ? head.fileName : undefined,
+      },
     });
   } catch (error) {
     if (error instanceof PromptError) return undefined;

@@ -176,7 +176,13 @@ const stripInlineMarkers = (line: string): string =>
 type MappedLine = { text: string; columns: number[] };
 
 /** `stripInlineMarkers` と同じく行内のマーカーを除き、残した文字ごとに元の行での位置を添える */
-const stripWithColumns = (line: string, shift: number): MappedLine => {
+const stripWithColumns = ({
+  line,
+  shift,
+}: {
+  line: string;
+  shift: number;
+}): MappedLine => {
   let text = "";
   const columns: number[] = [];
   let from = 0;
@@ -230,7 +236,7 @@ const chunksOf = (tokens: Token[]): Chunk[] => {
 };
 
 /** ブロックを今開いている範囲か、最上位に追加する */
-const push = (state: State, block: ReplyBlock): void => {
+const push = ({ state, block }: { state: State; block: ReplyBlock }): void => {
   const frame = state.frames.at(-1);
   (frame === undefined ? state.out : frame.body).push(block);
 };
@@ -240,7 +246,13 @@ const currentList = (state: State): ReplyBlock[] =>
   state.frames.at(-1)?.body ?? state.out;
 
 /** 行の詳細を直前の表に付ける。付けられなければ中身をその位置に並べる */
-const closeRowDetail = (state: State, frame: Frame): void => {
+const closeRowDetail = ({
+  state,
+  frame,
+}: {
+  state: State;
+  frame: Frame;
+}): void => {
   const table = frame.table?.table;
   const at = frame.at;
   if (
@@ -257,7 +269,7 @@ const closeRowDetail = (state: State, frame: Frame): void => {
     return;
   }
   for (const block of frame.body) {
-    push(state, block);
+    push({ state, block });
   }
 };
 
@@ -280,11 +292,14 @@ const tabSections = (
 };
 
 /** 段組みの範囲を、`column` のマーカーの位置で区切る */
-const columnSections = (
-  body: ReplyBlock[],
-  cuts: number[],
-): { body: ReplyBlock[] }[] =>
-  [0, ...cuts].map((from, index) => ({
+const columnSections = ({
+  body,
+  cuts,
+}: {
+  body: ReplyBlock[];
+  cuts: number[];
+}): { body: ReplyBlock[] }[] =>
+  [0, ...cuts].map((...[from, index]) => ({
     body: body.slice(from, cuts[index] ?? body.length),
   }));
 
@@ -328,18 +343,21 @@ const cardBlock = (block: ReplyBlock): ReplyBlock => {
 };
 
 /** 縦に並べる範囲を、区切りごとのブロックの並びを持つ `stack` にする */
-const closeStack = (state: State, frame: Frame): void => {
+const closeStack = ({ state, frame }: { state: State; frame: Frame }): void => {
   const kind = frame.stack ?? "wide";
   const sections =
     kind === "tabs" || kind === "compare"
       ? tabSections(frame.body)
       : kind === "columns"
-        ? columnSections(frame.body, frame.cuts ?? [])
+        ? columnSections({ body: frame.body, cuts: frame.cuts ?? [] })
         : [{ body: kind === "cards" ? frame.body.map(cardBlock) : frame.body }];
-  push(state, {
-    kind: "stack",
-    line: frame.body[0]?.line ?? 0,
-    stack: { kind, sections },
+  push({
+    state,
+    block: {
+      kind: "stack",
+      line: frame.body[0]?.line ?? 0,
+      stack: { kind, sections },
+    },
   });
 };
 
@@ -350,35 +368,44 @@ const closeFrame = (state: State): void => {
     return;
   }
   if (frame.kind === "row-detail") {
-    closeRowDetail(state, frame);
+    closeRowDetail({ state, frame });
     return;
   }
   if (frame.kind === "stack") {
-    closeStack(state, frame);
+    closeStack({ state, frame });
     return;
   }
-  push(state, {
-    kind: "fold",
-    line: frame.line,
-    fold: { title: frame.title, index: frame.index, body: frame.body },
+  push({
+    state,
+    block: {
+      kind: "fold",
+      line: frame.line,
+      fold: { title: frame.title, index: frame.index, body: frame.body },
+    },
   });
 };
 
 /** 塊の先頭の、返答の本文の頭からの行 */
-const lineOf = (state: State, chunk: Chunk): number =>
+const lineOf = ({ state, chunk }: { state: State; chunk: Chunk }): number =>
   state.lineBase + chunk.start + 1;
 
 /** 塊の元の行を、行内のマーカーと前後の空の行・空白を除き、各文字の返答の本文の行での位置を添えて返却する */
-const rawOf = (
-  state: State,
-  chunk: Chunk,
-): { line: number; lines: MappedLine[] } => {
+const rawOf = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): { line: number; lines: MappedLine[] } => {
   const lines = state.lines
     .slice(chunk.start, chunk.end)
-    .map((line, offset) =>
-      stripWithColumns(line, state.prefixes[chunk.start + offset] ?? 0),
+    .map((...[line, offset]) =>
+      stripWithColumns({
+        line,
+        shift: state.prefixes[chunk.start + offset] ?? 0,
+      }),
     );
-  let line = lineOf(state, chunk);
+  let line = lineOf({ state, chunk });
   while (lines[0] !== undefined && lines[0].text.trim() === "") {
     lines.shift();
     line += 1;
@@ -398,16 +425,21 @@ const rawOf = (
 };
 
 /** `markdown` のブロックを追加する（空なら追加しない） */
-const pushMarkdown = (state: State, chunk: Chunk): void => {
-  const { line, lines } = rawOf(state, chunk);
+const pushMarkdown = (
+  ...[state, chunk]: [state: State, chunk: Chunk]
+): void => {
+  const { line, lines } = rawOf({ state, chunk });
   if (lines.length === 0) {
     return;
   }
-  push(state, {
-    kind: "markdown",
-    line,
-    markdown: lines.map((item) => item.text).join("\n"),
-    columns: lines.map((item) => item.columns),
+  push({
+    state,
+    block: {
+      kind: "markdown",
+      line,
+      markdown: lines.map((item) => item.text).join("\n"),
+      columns: lines.map((item) => item.columns),
+    },
   });
 };
 
@@ -428,7 +460,7 @@ const jsonArgsOf = (args: string): MarkOptions | undefined => {
 };
 
 /** マーカーの JSON の引数のキーの値。読めなければ返却しない */
-const argOf = (args: string, key: string): unknown => {
+const argOf = ({ args, key }: { args: string; key: string }): unknown => {
   try {
     const value: unknown = JSON.parse(args);
     return typeof value === "object" && value !== null
@@ -440,7 +472,13 @@ const argOf = (args: string, key: string): unknown => {
 };
 
 /** 新しい範囲を開く */
-const openFrame = (state: State, frame: Partial<Frame> & Pick<Frame, "kind">) =>
+const openFrame = ({
+  state,
+  frame,
+}: {
+  state: State;
+  frame: Partial<Frame> & Pick<Frame, "kind">;
+}) =>
   state.frames.push({
     title: "",
     level: 0,
@@ -455,7 +493,13 @@ type MarkerHandler = (state: State, marker: Marker) => void;
 
 /** 今開いている範囲が `kind` なら閉じる */
 const closeIfTop =
-  (kind: Frame["kind"], stack?: StackKind): MarkerHandler =>
+  ({
+    kind,
+    stack,
+  }: {
+    kind: Frame["kind"];
+    stack?: StackKind;
+  }): MarkerHandler =>
   (state) => {
     const top = state.frames.at(-1);
     if (top?.kind === kind && (stack === undefined || top.stack === stack)) {
@@ -470,11 +514,11 @@ const stackHandlers = STACK_MARKERS.flatMap(
       name,
       (state) => {
         if (state.parts.stack) {
-          openFrame(state, { kind: "stack", stack: name, cuts: [] });
+          openFrame({ state, frame: { kind: "stack", stack: name, cuts: [] } });
         }
       },
     ],
-    [`/${name}`, closeIfTop("stack", name)],
+    [`/${name}`, closeIfTop({ kind: "stack", stack: name })],
   ],
 );
 
@@ -482,65 +526,71 @@ const stackHandlers = STACK_MARKERS.flatMap(
 const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   [
     "table",
-    (state, marker) => {
+    (...[state, marker]) => {
       state.pendingTable = tableKindOf(marker.args);
     },
   ],
   [
     "code",
-    (state, marker) => {
+    (...[state, marker]) => {
       state.pendingCode = jsonArgsOf(marker.args) ?? {};
     },
   ],
   [
     "details",
-    (state, marker) => {
+    (...[state, marker]) => {
       if (state.parts.fold) {
         const title = jsonArgsOf(marker.args)?.title;
-        openFrame(state, {
-          kind: "details",
-          title:
-            typeof title === "string" && title !== ""
-              ? title
-              : DEFAULT_DETAILS_TITLE,
-          index: state.foldCount.value++,
+        openFrame({
+          state,
+          frame: {
+            kind: "details",
+            title:
+              typeof title === "string" && title !== ""
+                ? title
+                : DEFAULT_DETAILS_TITLE,
+            index: state.foldCount.value++,
+          },
         });
       }
     },
   ],
-  ["/details", closeIfTop("details")],
+  ["/details", closeIfTop({ kind: "details" })],
   [
     "section",
-    (state, marker) => {
+    (...[state, marker]) => {
       if (state.parts.fold) {
-        openSection(state, marker.args);
+        openSection({ state, args: marker.args });
       }
     },
   ],
   [
     "fig",
-    (state, marker) => {
+    (...[state, marker]) => {
       if (state.parts.figure) {
-        const id = argOf(marker.args, "id");
+        const id = argOf({ args: marker.args, key: "id" });
         state.pendingFigure = typeof id === "string" ? id : "";
       }
     },
   ],
   [
     "row-detail",
-    (state, marker) => {
+    (...[state, marker]) => {
       const last = currentList(state).at(-1);
-      const at = argOf(marker.args, "at");
-      openFrame(state, {
-        kind: "row-detail",
-        ...(typeof at === "number" ? { at } : {}),
-        ...(state.parts.row_detail && last?.kind === "table"
-          ? { table: last }
-          : {}),
+      const at = argOf({ args: marker.args, key: "at" });
+      openFrame({
+        state,
+        frame: {
+          kind: "row-detail",
+          ...(typeof at === "number" ? { at } : {}),
+          ...(state.parts.row_detail && last?.kind === "table"
+            ? { table: last }
+            : {}),
+        },
       });
     },
   ],
-  ["/row-detail", closeIfTop("row-detail")],
+  ["/row-detail", closeIfTop({ kind: "row-detail" })],
   [
     "steps",
     (state) => {
@@ -566,12 +616,18 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
 ]);
 
 /** 単独の行のマーカーを、次のブロックの属性・開いている範囲にする */
-const applyMarker = (state: State, marker: Marker): void => {
+const applyMarker = ({
+  state,
+  marker,
+}: {
+  state: State;
+  marker: Marker;
+}): void => {
   MARKER_HANDLERS.get(marker.name)?.(state, marker);
 };
 
 /** JSON の `open` が `false` の `section` のマーカーの直前の見出しから、閉じたセクションを開く */
-const openSection = (state: State, args: string): void => {
+const openSection = ({ state, args }: { state: State; args: string }): void => {
   const closed = jsonArgsOf(args)?.open === false;
   const list = currentList(state);
   const heading = list.at(-1);
@@ -590,7 +646,13 @@ const openSection = (state: State, args: string): void => {
 };
 
 /** 見出しの前に、同じか上の階層の見出しで終わるセクションを閉じる */
-const closeSections = (state: State, level: number): void => {
+const closeSections = ({
+  state,
+  level,
+}: {
+  state: State;
+  level: number;
+}): void => {
   while (true) {
     const frame = state.frames.at(-1);
     if (frame?.kind !== "section" || frame.level < level) {
@@ -601,13 +663,13 @@ const closeSections = (state: State, level: number): void => {
 };
 
 /** html_block の塊を、マーカーか markdown として扱う */
-const handleHtml = (state: State, chunk: Chunk): void => {
+const handleHtml = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   const text = chunk.tokens[0]?.content ?? "";
   const lines = text.split("\n").filter((line) => line.trim() !== "");
   const markers = lines.map(readMarker);
   if (markers.every((marker) => marker !== undefined)) {
     for (const marker of markers) {
-      applyMarker(state, marker as Marker);
+      applyMarker({ state, marker: marker as Marker });
     }
     return;
   }
@@ -615,18 +677,23 @@ const handleHtml = (state: State, chunk: Chunk): void => {
 };
 
 /** 見出しの塊 */
-const handleHeading = (state: State, chunk: Chunk): void => {
+const handleHeading = (
+  ...[state, chunk]: [state: State, chunk: Chunk]
+): void => {
   const level = Number(chunk.tokens[0]?.tag.slice(1)) as 1 | 2 | 3 | 4 | 5 | 6;
-  closeSections(state, level);
+  closeSections({ state, level });
   if (!state.parts.heading) {
     pushMarkdown(state, chunk);
     return;
   }
   const text = stripInlineMarkers(chunk.tokens[1]?.content ?? "").trim();
-  push(state, {
-    kind: "heading",
-    line: lineOf(state, chunk),
-    heading: { level, text },
+  push({
+    state,
+    block: {
+      kind: "heading",
+      line: lineOf({ state, chunk }),
+      heading: { level, text },
+    },
   });
 };
 
@@ -658,7 +725,7 @@ const readTable = (tokens: Token[]) => {
 };
 
 /** 表の塊 */
-const handleTable = (state: State, chunk: Chunk): void => {
+const handleTable = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   const kind = state.pendingTable ?? "default";
   state.pendingTable = undefined;
   if (!state.parts.table) {
@@ -677,15 +744,18 @@ const handleTable = (state: State, chunk: Chunk): void => {
       state.figures.ids.set(id, figure);
     }
   }
-  push(state, {
-    kind: "table",
-    line: lineOf(state, chunk),
-    table: {
-      kind,
-      header,
-      rows: body,
-      align,
-      ...(figure === undefined ? {} : { figure }),
+  push({
+    state,
+    block: {
+      kind: "table",
+      line: lineOf({ state, chunk }),
+      table: {
+        kind,
+        header,
+        rows: body,
+        align,
+        ...(figure === undefined ? {} : { figure }),
+      },
     },
   });
 };
@@ -713,12 +783,16 @@ const hasBareIndent = (source: string): boolean =>
     });
 
 /** 入れ子の項目を行の順にたどり、罫線を階層と兄弟の有無から作り直す */
-const treeLines = (
-  nodes: TreeNode[],
-  prefix: string,
-  depth: number,
-): { rule: string; name: string; note?: string }[] =>
-  nodes.flatMap((node, index) => {
+const treeLines = ({
+  nodes,
+  prefix,
+  depth,
+}: {
+  nodes: TreeNode[];
+  prefix: string;
+  depth: number;
+}): { rule: string; name: string; note?: string }[] =>
+  nodes.flatMap((...[node, index]) => {
     const last = index === nodes.length - 1;
     const rule = depth === 0 ? "" : `${prefix}${last ? "└── " : "├── "}`;
     const childPrefix = depth === 0 ? "" : `${prefix}${last ? "    " : "│   "}`;
@@ -728,28 +802,44 @@ const treeLines = (
         name: node.name,
         ...(node.note === undefined ? {} : { note: node.note }),
       },
-      ...treeLines(node.children ?? [], childPrefix, depth + 1),
+      ...treeLines({
+        nodes: node.children ?? [],
+        prefix: childPrefix,
+        depth: depth + 1,
+      }),
     ];
   });
 
 /** 言語 `tree` のコードブロックを `tree` のブロックにする。罫線を解釈できなければ返却しない */
-const treeBlockOf = (source: string, line: number): ReplyBlock | undefined => {
+const treeBlockOf = ({
+  source,
+  line,
+}: {
+  source: string;
+  line: number;
+}): ReplyBlock | undefined => {
   if (hasBareIndent(source)) {
     return undefined;
   }
-  const result = parseTree(source, (note) => note);
+  const result = parseTree({ source, renderNote: (note) => note });
   if (!("nodes" in result)) {
     return undefined;
   }
   return {
     kind: "tree",
     line,
-    tree: { lines: treeLines(result.nodes, "", 0) },
+    tree: { lines: treeLines({ nodes: result.nodes, prefix: "", depth: 0 }) },
   };
 };
 
 /** 言語 `csv` のコードブロックを、1 行目を見出しにした表にする */
-const csvBlockOf = (source: string, line: number): ReplyBlock => {
+const csvBlockOf = ({
+  source,
+  line,
+}: {
+  source: string;
+  line: number;
+}): ReplyBlock => {
   const [header = [], ...rows] = parseCsv(source);
   return {
     kind: "table",
@@ -773,11 +863,13 @@ const partBlockOf = (options: {
 }): ReplyBlock | undefined => {
   const { parts, lang, source, line } = options;
   if (lang === "tree" && parts.tree) {
-    return treeBlockOf(source, line);
+    return treeBlockOf({ source, line });
   }
-  const tree = isPlainTree(options) ? treeBlockOf(source, line) : undefined;
+  const tree = isPlainTree(options) ? treeBlockOf({ source, line }) : undefined;
   if (tree) return tree;
-  return lang === "csv" && parts.stack ? csvBlockOf(source, line) : undefined;
+  return lang === "csv" && parts.stack
+    ? csvBlockOf({ source, line })
+    : undefined;
 };
 
 /** 言語が tree でなくても、罫線の行を持つコードブロックはファイルツリーにする */
@@ -794,7 +886,7 @@ const isPlainTree = (options: {
   countTreeLines(options.source) >= PLAIN_TREE_MIN_LINES;
 
 /** コードブロックの塊 */
-const handleFence = (state: State, chunk: Chunk): void => {
+const handleFence = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   const pending = state.pendingCode;
   state.pendingCode = undefined;
   const token = chunk.tokens[0];
@@ -808,18 +900,18 @@ const handleFence = (state: State, chunk: Chunk): void => {
     parts: state.parts,
     lang,
     source,
-    line: lineOf(state, chunk),
+    line: lineOf({ state, chunk }),
     plainTree: spec.treeWarning,
   });
   if (part !== undefined) {
-    push(state, part);
+    push({ state, block: part });
     return;
   }
   if (!state.parts.code) {
     pushMarkdown(state, chunk);
     return;
   }
-  const lines = source.split("\n").map((text, index) => {
+  const lines = source.split("\n").map((...[text, index]) => {
     const match = CODE_MARK.exec(text);
     const mark = match?.[1] as CodeLineMark | undefined;
     const line = { text: match === null ? text : text.slice(0, match.index) };
@@ -830,23 +922,29 @@ const handleFence = (state: State, chunk: Chunk): void => {
       ? { ...line, mark: "highlight" as const }
       : line;
   });
-  push(state, {
-    kind: "code",
-    line: lineOf(state, chunk),
-    code: {
-      lang,
-      ...(spec.title === "" ? {} : { title: spec.title }),
-      lineNumbers: spec.lineNumbers,
-      lines,
+  push({
+    state,
+    block: {
+      kind: "code",
+      line: lineOf({ state, chunk }),
+      code: {
+        lang,
+        ...(spec.title === "" ? {} : { title: spec.title }),
+        lineNumbers: spec.lineNumbers,
+        lines,
+      },
     },
   });
 };
 
 /** 引用の 1 行目が `[!種類]` の注意書きなら、種類・閉じるか・タイトルを返却する */
-const calloutHeadOf = (
-  line: string,
-  parts: Parts,
-): { type: string; closed: boolean; title: string } | undefined => {
+const calloutHeadOf = ({
+  line,
+  parts,
+}: {
+  line: string;
+  parts: Parts;
+}): { type: string; closed: boolean; title: string } | undefined => {
   const [, rawType = "", sign = "", rawTitle = ""] =
     CALLOUT_HEAD.exec(line) ?? [];
   const type = rawType.toUpperCase();
@@ -857,16 +955,16 @@ const calloutHeadOf = (
 };
 
 /** 引用の塊。1 行目が `[!種類]` なら注意書きにする */
-const handleQuote = (state: State, chunk: Chunk): void => {
+const handleQuote = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   const lines = state.lines.slice(chunk.start, chunk.end);
-  const head = calloutHeadOf(lines[0] ?? "", state.parts);
+  const head = calloutHeadOf({ line: lines[0] ?? "", parts: state.parts });
   if (head === undefined) {
     pushMarkdown(state, chunk);
     return;
   }
   const { type, closed, title } = head;
   const index = closed ? state.foldCount.value++ : -1;
-  const inner = lines.slice(1).map((line, offset) => {
+  const inner = lines.slice(1).map((...[line, offset]) => {
     const prefix = /^\s*>\s?/.exec(line)?.[0].length ?? 0;
     return {
       text: line.slice(prefix),
@@ -878,26 +976,33 @@ const handleQuote = (state: State, chunk: Chunk): void => {
     parts: state.parts,
     foldCount: state.foldCount,
     figures: state.figures,
-    lineBase: lineOf(state, chunk),
+    lineBase: lineOf({ state, chunk }),
     prefixes: inner.map((line) => line.prefix),
   });
-  push(state, {
-    kind: "callout",
-    line: lineOf(state, chunk),
-    callout: { type, ...(title === "" ? {} : { title }), closed, body },
-    ...(closed ? { fold: { title: title || type, index, body } } : {}),
+  push({
+    state,
+    block: {
+      kind: "callout",
+      line: lineOf({ state, chunk }),
+      callout: { type, ...(title === "" ? {} : { title }), closed, body },
+      ...(closed ? { fold: { title: title || type, index, body } } : {}),
+    },
   });
 };
 
 /** 番号付きリストの項目の行から、番号と字下げを除いた中身と、除いた文字数 */
-const itemLines = (
-  state: State,
-  from: number,
-  to: number,
-): { text: string; prefix: number }[] => {
+const itemLines = ({
+  state,
+  from,
+  to,
+}: {
+  state: State;
+  from: number;
+  to: number;
+}): { text: string; prefix: number }[] => {
   const lines = state.lines.slice(from, to);
   const width = /^\s*\d+[.)]\s*/.exec(lines[0] ?? "")?.[0].length ?? 0;
-  return lines.map((line, offset) => {
+  return lines.map((...[line, offset]) => {
     const removed =
       offset === 0
         ? width
@@ -910,14 +1015,20 @@ const itemLines = (
 };
 
 /** `steps` の範囲の最初の番号付きリストを、項目ごとのブロックの並びを持つ `steps` にする */
-const handleSteps = (state: State, chunk: Chunk): void => {
+const handleSteps = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   state.inSteps = false;
   const level = (chunk.tokens[0]?.level ?? 0) + 1;
   const items = chunk.tokens
     .filter((token) => token.type === "list_item_open" && token.level === level)
     .map((token) => {
       const [from = 0, to = from] = token.map ?? [];
-      const inner = itemLines(state, from, to);
+      const inner = itemLines({ state, from, to });
       return splitInto({
         text: inner.map((line) => line.text).join("\n"),
         parts: state.parts,
@@ -927,7 +1038,10 @@ const handleSteps = (state: State, chunk: Chunk): void => {
         prefixes: inner.map((line) => line.prefix),
       });
     });
-  push(state, { kind: "steps", line: lineOf(state, chunk), steps: { items } });
+  push({
+    state,
+    block: { kind: "steps", line: lineOf({ state, chunk }), steps: { items } },
+  });
 };
 
 /** 塊の最初のトークンの種類ごとの処理。無い種類は `markdown` にする */
@@ -941,13 +1055,19 @@ const CHUNK_HANDLERS = new Map<string, (state: State, chunk: Chunk) => void>([
 ]);
 
 /** 塊の種類ごとにブロックへ分ける */
-const handleChunk = (state: State, chunk: Chunk): void => {
+const handleChunk = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const type = chunk.tokens[0]?.type ?? "";
   if (type !== "html_block" && type !== "table_open") {
     state.pendingFigure = undefined;
   }
   if (type === "ordered_list_open" && state.inSteps === true) {
-    handleSteps(state, chunk);
+    handleSteps({ state, chunk });
     return;
   }
   (CHUNK_HANDLERS.get(type) ?? pushMarkdown)(state, chunk);
@@ -974,7 +1094,7 @@ const splitInto = (options: {
     figures: options.figures,
   };
   for (const chunk of chunksOf(MD.parse(options.text, {}))) {
-    handleChunk(state, chunk);
+    handleChunk({ state, chunk });
   }
   while (state.frames.length > 0) {
     closeFrame(state);
@@ -986,11 +1106,15 @@ const splitInto = (options: {
 const FIGURE_LINK = /\[([^\]]*)\]\(#fig-([^)\s]+)\)/g;
 
 /** 文字のリンクの文字を `表 {番号}` に替え、替えた文字の位置は元のリンクの文字の頭の位置にする */
-const replaceFigureLinks = (
-  text: string,
-  columns: number[] | undefined,
-  ids: Map<string, number>,
-): { text: string; columns: number[] | undefined } => {
+const replaceFigureLinks = ({
+  text,
+  columns,
+  ids,
+}: {
+  text: string;
+  columns: number[] | undefined;
+  ids: Map<string, number>;
+}): { text: string; columns: number[] | undefined } => {
   let out = "";
   const mapped: number[] = [];
   let from = 0;
@@ -1034,14 +1158,20 @@ const innerBlocks = (block: ReplyBlock): ReplyBlock[] => {
 };
 
 /** `markdown` のブロックの、図と表を指すリンクの文字を番号にする */
-const numberMarkdown = (block: ReplyBlock, ids: Map<string, number>): void => {
+const numberMarkdown = ({
+  block,
+  ids,
+}: {
+  block: ReplyBlock;
+  ids: Map<string, number>;
+}): void => {
   if (block.markdown === undefined) {
     return;
   }
   const lines = block.markdown
     .split("\n")
-    .map((line, index) =>
-      replaceFigureLinks(line, block.columns?.[index], ids),
+    .map((...[line, index]) =>
+      replaceFigureLinks({ text: line, columns: block.columns?.[index], ids }),
     );
   block.markdown = lines.map((line) => line.text).join("\n");
   if (block.columns !== undefined) {
@@ -1050,25 +1180,35 @@ const numberMarkdown = (block: ReplyBlock, ids: Map<string, number>): void => {
 };
 
 /** 表のセルの、図と表を指すリンクの文字を番号にする */
-const numberTable = (block: ReplyBlock, ids: Map<string, number>): void => {
+const numberTable = ({
+  block,
+  ids,
+}: {
+  block: ReplyBlock;
+  ids: Map<string, number>;
+}): void => {
   const table = block.table;
   if (table === undefined) {
     return;
   }
-  const cell = (text: string) => replaceFigureLinks(text, undefined, ids).text;
+  const cell = (text: string) =>
+    replaceFigureLinks({ text, columns: undefined, ids }).text;
   table.header = table.header.map(cell);
   table.rows = table.rows.map((row) => row.map(cell));
 };
 
 /** ブロックの中の `markdown` と表のセルの、図と表を指すリンクの文字を番号にする */
-const numberFigureLinks = (
-  blocks: ReplyBlock[],
-  ids: Map<string, number>,
-): void => {
+const numberFigureLinks = ({
+  blocks,
+  ids,
+}: {
+  blocks: ReplyBlock[];
+  ids: Map<string, number>;
+}): void => {
   for (const block of blocks) {
-    numberMarkdown(block, ids);
-    numberTable(block, ids);
-    numberFigureLinks(innerBlocks(block), ids);
+    numberMarkdown({ block, ids });
+    numberTable({ block, ids });
+    numberFigureLinks({ blocks: innerBlocks(block), ids });
   }
 };
 
@@ -1087,7 +1227,7 @@ export const splitBlocks = (options: {
     prefixes: [],
   });
   if (options.parts.figure && figures.ids.size > 0) {
-    numberFigureLinks(blocks, figures.ids);
+    numberFigureLinks({ blocks, ids: figures.ids });
   }
   return blocks;
 };

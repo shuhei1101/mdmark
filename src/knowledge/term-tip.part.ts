@@ -45,7 +45,13 @@ export type TermTipDoc = {
 };
 
 /** 区分 1 つ（見出しと中身）の HTML */
-function renderSection(heading: string, body: string): string {
+function renderSection({
+  heading,
+  body,
+}: {
+  heading: string;
+  body: string;
+}): string {
   return `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${heading}</span>${body}</span>`;
 }
 
@@ -140,10 +146,10 @@ function renderReplacementSection(replacement: {
     replacement.meaning === undefined
       ? ""
       : `<span class="mdmark-term-tip-meaning">${escapeHtml(replacement.meaning)}</span>`;
-  return renderSection(
-    "代わりの用語",
-    `<span class="mdmark-term-tip-replacement">${escapeHtml(replacement.term)}</span>${meaning}`,
-  );
+  return renderSection({
+    heading: "代わりの用語",
+    body: `<span class="mdmark-term-tip-replacement">${escapeHtml(replacement.term)}</span>${meaning}`,
+  });
 }
 
 /** 「用語」と「関連文書」の区分の HTML を返却する（空の区分は出さない） */
@@ -158,10 +164,10 @@ function renderTermSections(options: {
     // 関連文書もあるときだけ、意味の要素に `id` を付けて単語の説明にする
     const idAttribute = docs.length > 0 ? ` id="${meaningId}"` : "";
     sections.push(
-      renderSection(
-        "用語",
-        `<span class="mdmark-term-tip-meaning"${idAttribute}>${escapeHtml(meaning)}</span>`,
-      ),
+      renderSection({
+        heading: "用語",
+        body: `<span class="mdmark-term-tip-meaning"${idAttribute}>${escapeHtml(meaning)}</span>`,
+      }),
     );
   }
   if (docs.length > 0) {
@@ -180,10 +186,10 @@ function renderDocsSection(docs: TermTipDoc[]): string {
       return `<span class="mdmark-term-tip-doc" role="listitem"><a href="${escapeHtml(doc.href)}">${escapeHtml(doc.title)}</a>${description}</span>`;
     })
     .join("");
-  return renderSection(
-    "関連文書",
-    `<span class="mdmark-term-tip-docs" role="list">${items}</span>`,
-  );
+  return renderSection({
+    heading: "関連文書",
+    body: `<span class="mdmark-term-tip-docs" role="list">${items}</span>`,
+  });
 }
 
 /** エイリアスの種類ごとの区分の中身（名前・説明・種類の項目）と、ツールチップの役割・単語に付ける属性を返却する */
@@ -216,7 +222,7 @@ function renderAliasTip(options: {
       : ` aria-describedby="${tipId}"`;
   const details = role === "group" ? ` aria-details="${tipId}"` : "";
   const wrapClass = below ? "mdmark-term-wrap is-below" : "mdmark-term-wrap";
-  return `<span class="${wrapClass}"><span class="mdmark-term" tabindex="0"${described}${details}>${word}</span><span class="mdmark-term-tip" id="${tipId}" role="${role}"${labelAttribute}><span class="mdmark-term-tip-frame">${renderSection(heading, body)}</span></span></span>`;
+  return `<span class="${wrapClass}"><span class="mdmark-term" tabindex="0"${described}${details}>${word}</span><span class="mdmark-term-tip" id="${tipId}" role="${role}"${labelAttribute}><span class="mdmark-term-tip-frame">${renderSection({ heading, body })}</span></span></span>`;
 }
 
 /** 種類の項目の HTML と、ツールチップの名前（中へ Tab で移れる `group` にするときだけ。それ以外は空）の組 */

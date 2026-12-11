@@ -31,7 +31,7 @@ function participantOrder(page: Page) {
         id: box.getAttribute("data-participant") ?? "",
         left: box.getBoundingClientRect().left,
       }))
-      .sort((a, b) => a.left - b.left)
+      .sort((...[a, b]) => a.left - b.left)
       .map((box) => box.id),
   );
 }
@@ -186,7 +186,7 @@ test("test_arrows", async () => {
     .locator(".mdmark-diagram-label[data-message]")
     .allInnerTexts();
   expect(labels.map((label) => label.split(" ")[0])).toEqual(
-    Array.from({ length: 10 }, (_, index) => String(index + 1)),
+    Array.from({ length: 10 }, (...[_, index]) => String(index + 1)),
   );
 });
 
@@ -258,7 +258,10 @@ test.each(["default", "block-collapsed"])(
     // 準備・実行
     const page = await openSequence(id);
     // 検証
-    await expectTargetSize(page, ".map-seq-fragment-tab button.map-disclosure");
+    await expectTargetSize({
+      page,
+      selector: ".map-seq-fragment-tab button.map-disclosure",
+    });
     const tabs = await page
       .locator(".map-seq-fragment-tab")
       .evaluateAll((elements) =>
@@ -289,7 +292,9 @@ test.each(["default", "block-collapsed"])(
         tab.enter.bottom - tab.enter.top,
         tab.kind ?? "",
       ).toBeGreaterThanOrEqual(MIN_TARGET_SIZE);
-      expect(overlaps(tab.toggle, tab.enter), tab.kind ?? "").toBe(false);
+      expect(overlaps({ a: tab.toggle, b: tab.enter }), tab.kind ?? "").toBe(
+        false,
+      );
     }
   },
 );
@@ -406,7 +411,7 @@ test("test_self_message", async () => {
     });
   const label = await boxOf('.mdmark-diagram-label[data-message="2"]');
   const wire = await boxOf('path.mdmark-diagram-wire[data-message="2"]');
-  expect(overlaps(label, wire)).toBe(false);
+  expect(overlaps({ a: label, b: wire })).toBe(false);
   expect(wire.top - label.bottom).toBeCloseTo(6, 0);
   expect((label.left + label.right) / 2).toBeCloseTo(
     (wire.left + wire.right) / 2,
@@ -482,11 +487,11 @@ test("test_accessibility", async () => {
     ).userSelect,
   }));
   expect(styles).toEqual({ box: "grab", name: "text" });
-  const background = await resolveColorIn(
+  const background = await resolveColorIn({
     page,
-    "#storybook-root .mdmark",
-    "var(--mdmark-color-bg)",
-  );
+    selector: "#storybook-root .mdmark",
+    expression: "var(--mdmark-color-bg)",
+  });
   for (const selector of [
     "rect.map-seq-fragment:not(.is-rect)",
     "line.mdmark-diagram-lifeline",
@@ -500,7 +505,7 @@ test("test_accessibility", async () => {
       }));
     expect(stroke.width, selector).toBe("1px");
     expect(
-      contrastRatio(stroke.color, background),
+      contrastRatio({ first: stroke.color, second: background }),
       selector,
     ).toBeGreaterThanOrEqual(3);
   }

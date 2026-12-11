@@ -11,7 +11,7 @@ const ROOT_LIKE_SELECTOR = /^(?::root|html|body)(?![\w-])/;
 type CssRule = { prelude: string; body: string | undefined };
 
 /** `start` の位置の文字列かコメントの終わりの次の位置を返却する（文字列でもコメントでもなければ `start`） */
-function skipQuoted(css: string, start: number): number {
+function skipQuoted({ css, start }: { css: string; start: number }): number {
   const char = css[start];
   if (char === '"' || char === "'") {
     let index = start + 1;
@@ -32,7 +32,7 @@ function stripComments(css: string): string {
   let result = "";
   let index = 0;
   while (index < css.length) {
-    const next = skipQuoted(css, index);
+    const next = skipQuoted({ css, start: index });
     if (next === index) {
       result += css[index];
       index += 1;
@@ -45,14 +45,14 @@ function stripComments(css: string): string {
 }
 
 /** `{` の次の位置から、文字列とコメントを飛ばしながら対応する `}` を探し、中身の終わりと `}` の次の位置を返却する（閉じなければ両方とも末尾） */
-function findBlockEnd(
-  css: string,
-  bodyStart: number,
-): { bodyEnd: number; next: number } {
+function findBlockEnd({ css, bodyStart }: { css: string; bodyStart: number }): {
+  bodyEnd: number;
+  next: number;
+} {
   let depth = 1;
   let index = bodyStart;
   while (index < css.length && depth > 0) {
-    const skipped = skipQuoted(css, index);
+    const skipped = skipQuoted({ css, start: index });
     if (skipped !== index) {
       index = skipped;
       continue;
@@ -73,7 +73,7 @@ function splitRules(css: string): CssRule[] {
   let preludeStart = 0;
   let index = 0;
   while (index < css.length) {
-    const next = skipQuoted(css, index);
+    const next = skipQuoted({ css, start: index });
     if (next !== index) {
       index = next;
       continue;
@@ -84,7 +84,7 @@ function splitRules(css: string): CssRule[] {
       preludeStart = index + 1;
     } else if (char === "{") {
       const bodyStart = index + 1;
-      const { bodyEnd, next: after } = findBlockEnd(css, bodyStart);
+      const { bodyEnd, next: after } = findBlockEnd({ css, bodyStart });
       rules.push({
         prelude: css.slice(preludeStart, index),
         body: css.slice(bodyStart, bodyEnd),
@@ -107,7 +107,7 @@ function splitSelectors(prelude: string): string[] {
   let start = 0;
   let index = 0;
   while (index < prelude.length) {
-    const next = skipQuoted(prelude, index);
+    const next = skipQuoted({ css: prelude, start: index });
     if (next !== index) {
       index = next;
       continue;
@@ -128,7 +128,13 @@ function splitSelectors(prelude: string): string[] {
 }
 
 /** セレクタ 1 つを根の要素の中に限る */
-function scopeSelector(selector: string, root: string): string {
+function scopeSelector({
+  selector,
+  root,
+}: {
+  selector: string;
+  root: string;
+}): string {
   const leading = ROOT_LIKE_SELECTOR.exec(selector);
   if (leading) {
     return `${root}${selector.slice(leading[0].length)}`;
@@ -140,16 +146,19 @@ function scopeSelector(selector: string, root: string): string {
 }
 
 /** `@` の規則 1 つを根の要素の中に限った CSS にする。範囲の外へ該当しうる規則（`@import`・`@scope`・`@starting-style` など）は `undefined` */
-function scopeAtRule(
-  rule: { head: string; body: string | undefined },
-  root: string,
-): string | undefined {
+function scopeAtRule({
+  rule,
+  root,
+}: {
+  rule: { head: string; body: string | undefined };
+  root: string;
+}): string | undefined {
   const { head, body } = rule;
   const name = /^@([\w-]+)/.exec(head)?.[1]?.toLowerCase() ?? "";
   if (NESTING_AT_RULES.has(name)) {
     return body === undefined
       ? `${head};`
-      : `${head} { ${scopeRules(body, root)} }`;
+      : `${head} { ${scopeRules({ css: body, root })} }`;
   }
   if (KEPT_AT_RULES.has(name) && body !== undefined) {
     return `${head} {${body}}`;
@@ -158,24 +167,30 @@ function scopeAtRule(
 }
 
 /** 規則 1 つを根の要素の中に限った CSS にする。中身の無い文と落とす `@` の規則は `undefined` */
-function scopeRule(rule: CssRule, root: string): string | undefined {
+function scopeRule({
+  rule,
+  root,
+}: {
+  rule: CssRule;
+  root: string;
+}): string | undefined {
   const head = rule.prelude.trim();
   if (head.startsWith("@")) {
-    return scopeAtRule({ head, body: rule.body }, root);
+    return scopeAtRule({ rule: { head, body: rule.body }, root });
   }
   if (rule.body === undefined) {
     return undefined;
   }
   const selectors = splitSelectors(head).map((selector) =>
-    scopeSelector(selector, root),
+    scopeSelector({ selector, root }),
   );
   return `${selectors.join(", ")} {${rule.body}}`;
 }
 
 /** 規則の並びを根の要素の中に限った CSS にする */
-function scopeRules(css: string, root: string): string {
+function scopeRules({ css, root }: { css: string; root: string }): string {
   return splitRules(css)
-    .map((rule) => scopeRule(rule, root))
+    .map((rule) => scopeRule({ rule, root }))
     .filter((part) => part !== undefined)
     .join("\n");
 }
@@ -188,7 +203,7 @@ export function scopeCss(options: {
   scope: number;
 }): string {
   const root = `.mdmark-html[data-html-scope="${options.scope}"]`;
-  return scopeRules(stripComments(options.css), root).replace(
+  return scopeRules({ css: stripComments(options.css), root }).replace(
     /<\/style/gi,
     "<\\/style",
   );

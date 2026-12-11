@@ -57,11 +57,15 @@ function bodyOf(heading: HTMLElement): HTMLElement | null {
 }
 
 /** セクションの見出し 1 つを開閉のボタンにし、閉じたセクションの中身を隠す。記録があり、マーカーが記録したときと同じなら記録の開閉で始め、開閉を変えるたびに記録へ書く。削除する関数を返却する */
-function attachSection(
-  heading: HTMLElement,
-  body: HTMLElement,
-  states: SectionStates | undefined,
-): () => void {
+function attachSection({
+  heading,
+  body,
+  states,
+}: {
+  heading: HTMLElement;
+  body: HTMLElement;
+  states: SectionStates | undefined;
+}): () => void {
   const anchor = heading.querySelector(":scope > .mdmark-anchor");
   const button = document.createElement("button");
   button.className = "mdmark-section-toggle";
@@ -221,10 +225,10 @@ function detailOwners(
   root: HTMLElement,
 ): Map<HTMLTableRowElement, HTMLTableRowElement[]> {
   const owners = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();
-  for (const detail of ownedElements<HTMLTableRowElement>(
+  for (const detail of ownedElements<HTMLTableRowElement>({
     root,
-    "tr.mdmark-row-detail",
-  )) {
+    selector: "tr.mdmark-row-detail",
+  })) {
     let owner = detail.previousElementSibling;
     while (owner?.classList.contains("mdmark-row-detail")) {
       owner = owner.previousElementSibling;
@@ -237,10 +241,13 @@ function detailOwners(
 }
 
 /** 先頭のセルの中身を、開閉のボタンと中身を並べた `span` に包む */
-function wrapRowHead(
-  cell: HTMLTableCellElement,
-  details: HTMLTableRowElement[],
-): { head: HTMLElement; button: HTMLButtonElement } {
+function wrapRowHead({
+  cell,
+  details,
+}: {
+  cell: HTMLTableCellElement;
+  details: HTMLTableRowElement[];
+}): { head: HTMLElement; button: HTMLButtonElement } {
   const label = visibleText(cell);
   const head = document.createElement("span");
   head.className = "mdmark-row-head";
@@ -285,7 +292,7 @@ function attachRowDetail(options: {
   partStates: PartStates | undefined;
 }): () => void {
   const { cell, details, key, partStates } = options;
-  const { head, button } = wrapRowHead(cell, details);
+  const { head, button } = wrapRowHead({ cell, details });
   /** 詳細の行を開閉し、ボタンの `aria-expanded` に写す */
   const setOpen = (open: boolean): void => {
     button.setAttribute("aria-expanded", String(open));
@@ -315,10 +322,13 @@ function attachRowDetail(options: {
 }
 
 /** 行の詳細を持つ行の先頭のセルに開閉のボタンを配置し、詳細の行を閉じる。削除する関数を返却する */
-function attachRowDetails(
-  root: HTMLElement,
-  partStates: PartStates | undefined,
-): () => void {
+function attachRowDetails({
+  root,
+  partStates,
+}: {
+  root: HTMLElement;
+  partStates: PartStates | undefined;
+}): () => void {
   const cleanups: Array<() => void> = [];
   /** 表ごとの記録の鍵（表の中の行の詳細で使い回す） */
   const tableKeys = new Map<HTMLTableElement, string>();
@@ -365,10 +375,13 @@ export function attachSections(options: {
   } = options;
   const cleanups: Array<() => void> = [];
   if (sections) {
-    for (const heading of ownedElements<HTMLElement>(root, ".mdmark-heading")) {
+    for (const heading of ownedElements<HTMLElement>({
+      root,
+      selector: ".mdmark-heading",
+    })) {
       const body = bodyOf(heading);
       if (body !== null) {
-        cleanups.push(attachSection(heading, body, states));
+        cleanups.push(attachSection({ heading, body, states }));
       }
     }
     if (followHash) {
@@ -383,7 +396,7 @@ export function attachSections(options: {
     }
   }
   if (rowDetails) {
-    cleanups.push(attachRowDetails(root, partStates));
+    cleanups.push(attachRowDetails({ root, partStates }));
   }
   return () => {
     for (const cleanup of cleanups.reverse()) {

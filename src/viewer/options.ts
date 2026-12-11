@@ -3,10 +3,13 @@ import type { MdmarkRendered, MountOptions } from "../mount.ts";
 import { restoreAssets } from "./bundle.ts";
 
 /** 書き出しの中身が持つ索引・文書の ID・参照の表・用語を、`mount` の引数にする */
-export const knowledgeOptions = (
-  payload: ExportPayload,
-  docId: string | undefined,
-): Pick<MountOptions, "index" | "docId" | "references" | "aliases"> => ({
+export const knowledgeOptions = ({
+  payload,
+  docId,
+}: {
+  payload: ExportPayload;
+  docId: string | undefined;
+}): Pick<MountOptions, "index" | "docId" | "references" | "aliases"> => ({
   ...(payload.index ? { index: payload.index } : {}),
   ...(docId ? { docId } : {}),
   ...(payload.references ? { references: payload.references } : {}),
@@ -22,9 +25,15 @@ export const renderedOptions = (options: {
   return {
     rendered: {
       ...doc.rendered,
-      html: restoreAssets(doc.rendered.html, payload.assets),
+      html: restoreAssets({
+        markdown: doc.rendered.html,
+        assets: payload.assets,
+      }),
     },
-    pureMarkdown: restoreAssets(doc.pureMarkdown, payload.assets),
+    pureMarkdown: restoreAssets({
+      markdown: doc.pureMarkdown,
+      assets: payload.assets,
+    }),
     path: doc.path,
   };
 };

@@ -18,7 +18,13 @@ function folderOf(path: string): string {
 }
 
 /** 文書へのリンク 1 行の HTML を返却する。開いている文書には `aria-current` を付ける */
-function renderItem(item: DocListItem, current: string | undefined): string {
+function renderItem({
+  item,
+  current,
+}: {
+  item: DocListItem;
+  current: string | undefined;
+}): string {
   const path = escapeHtml(item.path);
   const currentAttribute = item.path === current ? ' aria-current="page"' : "";
   return `<li><a href="#/${path}" data-doc-path="${path}"${currentAttribute}>${escapeHtml(item.title)}</a></li>`;
@@ -50,7 +56,7 @@ export function renderDocList(options: {
         folder === ""
           ? ""
           : `<p class="mdmark-doc-list-folder">${escapeHtml(folder)}</p>`;
-      const list = items.map((item) => renderItem(item, current)).join("");
+      const list = items.map((item) => renderItem({ item, current })).join("");
       return `<div class="mdmark-doc-list-group">${heading}<ul>${list}</ul></div>`;
     })
     .join("");

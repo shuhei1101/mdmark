@@ -218,11 +218,11 @@ export async function runServe(options: {
     () => createMcpServer({ roots, version, prompts, stderr }),
     { onerror: (error) => stderr(`[error] ${error.message}`) },
   );
-  const server = createServer((req, res) => {
+  const server = createServer((...[req, res]) => {
     void respond({ handler, req, res, port, stderr });
   });
   const listening = await new Promise<"listening" | "in_use">(
-    (resolve, reject) => {
+    (...[resolve, reject]) => {
       server.once("error", (error: NodeJS.ErrnoException) =>
         error.code === "EADDRINUSE" ? resolve("in_use") : reject(error),
       );

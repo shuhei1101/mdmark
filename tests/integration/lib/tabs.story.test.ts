@@ -96,8 +96,14 @@ function shownScrollButtons(page: Page): Promise<Array<string | null>> {
 }
 
 /** 名前のタブのボタンの左端と右端が、並びの見える範囲に入っているか */
-function tabInView(page: Page, name: string): Promise<boolean> {
-  return page.locator("[role=tablist]").evaluate((list, text) => {
+function tabInView({
+  page,
+  name,
+}: {
+  page: Page;
+  name: string;
+}): Promise<boolean> {
+  return page.locator("[role=tablist]").evaluate((...[list, text]) => {
     const tab = [...list.querySelectorAll("[role=tab]")].find(
       (candidate) => candidate.textContent === text,
     );
@@ -127,7 +133,7 @@ test("test_many", async () => {
       ]),
   ).resolves.toEqual(["nowrap", true, 0]);
   await expect.poll(() => shownScrollButtons(page)).toEqual(["end"]);
-  await expect(tabInView(page, "macOS")).resolves.toBe(true);
+  await expect(tabInView({ page, name: "macOS" })).resolves.toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
@@ -140,7 +146,7 @@ test("test_many_last", async () => {
   await expect(
     page.locator("[role=tab][aria-selected=true]").textContent(),
   ).resolves.toBe("iOS");
-  await expect.poll(() => tabInView(page, "iOS")).toBe(true);
+  await expect.poll(() => tabInView({ page, name: "iOS" })).toBe(true);
   await expect.poll(() => shownScrollButtons(page)).toEqual(["start"]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -169,7 +175,7 @@ test("test_many_wrap", async () => {
     "とても長いタブ名で並びの幅を超えるもの",
     "iOS",
   ]) {
-    await expect(tabInView(page, name)).resolves.toBe(true);
+    await expect(tabInView({ page, name })).resolves.toBe(true);
   }
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

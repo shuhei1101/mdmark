@@ -26,13 +26,17 @@ const DEFAULT_EMPTY_TEXT = "コメントはありません。";
 
 /** 修正と削除のアイコンのボタン */
 const itemActions = (entry: CommentListEntry): string => {
-  const button = (
-    action: "edit" | "delete",
-    label: string,
-    icon: "pencil" | "trash-2",
-  ): string =>
+  const button = ({
+    action,
+    label,
+    icon,
+  }: {
+    action: "edit" | "delete";
+    label: string;
+    icon: "pencil" | "trash-2";
+  }): string =>
     `<button type="button" class="mdmark-comment-list-icon" data-item-action="${action}" data-id="${escapeHtml(entry.id)}" aria-label="${label}" title="${label}">${iconSvg(icon)}</button>`;
-  return `<div class="mdmark-comment-list-item-actions">${button("edit", "修正", "pencil")}${button("delete", "削除", "trash-2")}</div>`;
+  return `<div class="mdmark-comment-list-item-actions">${button({ action: "edit", label: "修正", icon: "pencil" })}${button({ action: "delete", label: "削除", icon: "trash-2" })}</div>`;
 };
 
 /** 文書に紐付かないまとまりの見出しを持たないときの名前 */
@@ -74,7 +78,13 @@ const locateLabel = (entry: CommentListEntry): string =>
 type Slots = { lead: boolean; body: boolean; footer: boolean };
 
 /** 修正中のコメントの入力欄と「キャンセル」「保存」 */
-const editor = (entry: CommentListEntry, value: string): string =>
+const editor = ({
+  entry,
+  value,
+}: {
+  entry: CommentListEntry;
+  value: string;
+}): string =>
   `<div class="mdmark-comment-list-editor">${locationHtml(entry)}${quoteHtml(entry)}<textarea class="mdmark-comment-list-textarea" data-id="${escapeHtml(entry.id)}" aria-label="本文を修正する">${escapeHtml(value)}</textarea><div class="mdmark-comment-list-editor-actions"><button type="button" class="mdmark-comment-list-cancel" data-item-action="cancel" data-id="${escapeHtml(entry.id)}">キャンセル</button><button type="button" class="mdmark-comment-list-save" data-item-action="save" data-id="${escapeHtml(entry.id)}">保存</button></div></div>`;
 
 /** 元に戻す行の `li` */
@@ -84,18 +94,33 @@ const removedItem = (entry: CommentListEntry): string => {
 };
 
 /** スロットの空の `div` */
-const slot = (name: "lead" | "body" | "footer", id: string): string =>
-  `<div class="mdmark-comment-list-${name}" data-id="${id}"></div>`;
+const slot = ({
+  name,
+  id,
+}: {
+  name: "lead" | "body" | "footer";
+  id: string;
+}): string => `<div class="mdmark-comment-list-${name}" data-id="${id}"></div>`;
 
 /** `show` のときだけスロットの空の `div` */
-const slotIf = (
-  show: boolean,
-  name: "lead" | "body" | "footer",
-  id: string,
-): string => (show ? slot(name, id) : "");
+const slotIf = ({
+  show,
+  name,
+  id,
+}: {
+  show: boolean;
+  name: "lead" | "body" | "footer";
+  id: string;
+}): string => (show ? slot({ name, id }) : "");
 
 /** 箇所へ移るボタン（本文のスロットを配置するときは本文を入れない） */
-const mainButton = (entry: CommentListEntry, withBody: boolean): string => {
+const mainButton = ({
+  entry,
+  withBody,
+}: {
+  entry: CommentListEntry;
+  withBody: boolean;
+}): string => {
   const id = escapeHtml(entry.id);
   const name = escapeHtml(locateLabel(entry));
   const body = withBody
@@ -105,37 +130,43 @@ const mainButton = (entry: CommentListEntry, withBody: boolean): string => {
 };
 
 /** スロットを持つ行の中身（行の頭と、ボタン・本文・本文の下の縦の並び） */
-const slottedContent = (
-  entry: CommentListEntry,
-  state: { editing: string | undefined; slots: Slots },
-): string => {
+const slottedContent = ({
+  entry,
+  state,
+}: {
+  entry: CommentListEntry;
+  state: { editing: string | undefined; slots: Slots };
+}): string => {
   const id = escapeHtml(entry.id);
   const { slots, editing } = state;
   const stack =
     editing === undefined
-      ? `${mainButton(entry, !slots.body)}${slotIf(slots.body, "body", id)}${slotIf(slots.footer, "footer", id)}`
-      : `${editor(entry, editing)}${slotIf(slots.footer, "footer", id)}`;
+      ? `${mainButton({ entry, withBody: !slots.body })}${slotIf({ show: slots.body, name: "body", id })}${slotIf({ show: slots.footer, name: "footer", id })}`
+      : `${editor({ entry, value: editing })}${slotIf({ show: slots.footer, name: "footer", id })}`;
   const actions = editing === undefined ? itemActions(entry) : "";
-  return `<div class="mdmark-comment-list-row">${slotIf(slots.lead, "lead", id)}<div class="mdmark-comment-list-stack">${stack}</div></div>${actions}`;
+  return `<div class="mdmark-comment-list-row">${slotIf({ show: slots.lead, name: "lead", id })}<div class="mdmark-comment-list-stack">${stack}</div></div>${actions}`;
 };
 
 /** コメント 1 件の `li` */
-const item = (
-  entry: CommentListEntry,
-  state: { selected: boolean; editing: string | undefined; slots: Slots },
-): string => {
+const item = ({
+  entry,
+  state,
+}: {
+  entry: CommentListEntry;
+  state: { selected: boolean; editing: string | undefined; slots: Slots };
+}): string => {
   const id = escapeHtml(entry.id);
   const name = escapeHtml(nameOf(entry));
   const { slots, editing } = state;
   const check = `<label class="mdmark-comment-list-check"><input type="checkbox" data-id="${id}" aria-label="${name} のコメントを選ぶ"${state.selected ? " checked" : ""}></label>`;
   let content: string;
   if (slots.lead || slots.body || slots.footer) {
-    content = slottedContent(entry, { editing, slots });
+    content = slottedContent({ entry, state: { editing, slots } });
   } else {
     content =
       editing === undefined
-        ? `${mainButton(entry, true)}${itemActions(entry)}`
-        : editor(entry, editing);
+        ? `${mainButton({ entry, withBody: true })}${itemActions(entry)}`
+        : editor({ entry, value: editing });
   }
   return `<li class="mdmark-comment-list-item${state.selected ? " is-selected" : ""}" data-id="${id}">${check}${content}</li>`;
 };
@@ -215,14 +246,17 @@ export const renderCommentList = (props: {
       .map((entry) =>
         removed.has(entry.id)
           ? removedItem(entry)
-          : item(entry, {
-              selected: selected.has(entry.id),
-              editing: editing?.id === entry.id ? editing.value : undefined,
-              slots,
+          : item({
+              entry,
+              state: {
+                selected: selected.has(entry.id),
+                editing: editing?.id === entry.id ? editing.value : undefined,
+                slots,
+              },
             }),
       )
       .join("");
-  const head = (title: string, total: number): string =>
+  const head = ({ title, total }: { title: string; total: number }): string =>
     `<h3 class="mdmark-comment-list-doc-head">${title}<span class="mdmark-comment-list-doc-count">${total} 件</span></h3>`;
   const unanchoredHtml =
     unanchored.length === 0
@@ -232,12 +266,12 @@ export const renderCommentList = (props: {
             props.unanchoredTitle === undefined
               ? undefined
               : escapeHtml(props.unanchoredTitle);
-          return `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="${title ?? UNANCHORED_LABEL}">${title === undefined ? "" : head(title, unanchored.length)}<ul class="mdmark-comment-list-items">${items(unanchored)}</ul></div>`;
+          return `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="${title ?? UNANCHORED_LABEL}">${title === undefined ? "" : head({ title, total: unanchored.length })}<ul class="mdmark-comment-list-items">${items(unanchored)}</ul></div>`;
         })();
   const docs = [...groups.values()]
     .map((entries) => {
       const title = escapeHtml(entries[0]?.docTitle ?? "");
-      return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}">${head(title, entries.length)}<ul class="mdmark-comment-list-items">${items(entries)}</ul></div>`;
+      return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}">${head({ title, total: entries.length })}<ul class="mdmark-comment-list-items">${items(entries)}</ul></div>`;
     })
     .join("");
   return `${listOpenTag(props.quoteLines)}${bar({ count, total: live.length, actions, id: props.id })}${unanchoredHtml}${docs}</div>`;

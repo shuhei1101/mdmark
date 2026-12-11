@@ -45,7 +45,7 @@ const distUrl = (file: string): string =>
 
 /** ビルドした CSS と JS を 1 度だけ読み込み、`<mdmark-table>` を登録した状態にする */
 const loadBuilt = async (): Promise<void> => {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -150,16 +150,25 @@ const placeTable = async (
 };
 
 /** 指定を代入して描き終えるまで待つ */
-const assign = async (
-  element: TableElement,
-  spec: { columns?: unknown; rows?: unknown; features?: unknown },
-): Promise<void> => {
+const assign = async ({
+  element,
+  spec,
+}: {
+  element: TableElement;
+  spec: { columns?: unknown; rows?: unknown; features?: unknown };
+}): Promise<void> => {
   Object.assign(element, spec);
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
 /** 要素の中を CSS セレクタで 1 つ参照する（無ければ失敗する） */
-const find = <T extends Element>(root: Element, selector: string): T => {
+const find = <T extends Element>({
+  root,
+  selector,
+}: {
+  root: Element;
+  selector: string;
+}): T => {
   const found = root.querySelector<T>(selector);
   if (!found) {
     throw new Error(`見つからない: ${selector}`);
@@ -192,7 +201,13 @@ const shownColumnKeys = (element: Element): string[] =>
     .map((head) => head.dataset.columnKey ?? "");
 
 /** 列のキーの見出しのセル */
-const headOf = (element: Element, key: string): HTMLTableCellElement => {
+const headOf = ({
+  element,
+  key,
+}: {
+  element: Element;
+  key: string;
+}): HTMLTableCellElement => {
   const head = heads(element).find((cell) => cell.dataset.columnKey === key);
   if (!head) {
     throw new Error(`見出しが無い: ${key}`);
@@ -201,12 +216,16 @@ const headOf = (element: Element, key: string): HTMLTableCellElement => {
 };
 
 /** 行のキーと列のキーのセル（今の並びで参照する） */
-const cellOf = (
-  element: Element,
-  rowKey: string,
-  columnKey: string,
-): HTMLTableCellElement => {
-  const position = heads(element).indexOf(headOf(element, columnKey));
+const cellOf = ({
+  element,
+  rowKey,
+  columnKey,
+}: {
+  element: Element;
+  rowKey: string;
+  columnKey: string;
+}): HTMLTableCellElement => {
+  const position = heads(element).indexOf(headOf({ element, key: columnKey }));
   const row = bodyRows(element).find((tr) => tr.dataset.key === rowKey);
   const cell = row?.cells[position];
   if (!cell) {
@@ -216,12 +235,21 @@ const cellOf = (
 };
 
 /** 状態の絞り込みで値を 1 つ選ぶ */
-const filterState = (element: Element, value: string): void => {
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
-  const drawer = find<HTMLElement>(
-    element,
-    ".mdmark-filter-drawer:not([hidden])",
-  );
+const filterState = ({
+  element,
+  value,
+}: {
+  element: Element;
+  value: string;
+}): void => {
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
+  const drawer = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-filter-drawer:not([hidden])",
+  });
   const checkbox = [
     ...drawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
   ].find((input) => input.closest("label")?.textContent?.includes(value));
@@ -234,11 +262,13 @@ const filterState = (element: Element, value: string): void => {
 /** 表のメニューのボタンの `aria-label` の件数（`{表示している行の数} / {全ての行の数} 件`） */
 const countText = (element: Element): string =>
   /（(\d+ \/ \d+ 件)/.exec(
-    find(element, "button.mdmark-table-menu").getAttribute("aria-label") ?? "",
+    find({ root: element, selector: "button.mdmark-table-menu" }).getAttribute(
+      "aria-label",
+    ) ?? "",
   )?.[1] ?? "";
 
 /** キーを押す */
-const press = (target: Element, key: string): void => {
+const press = ({ target, key }: { target: Element; key: string }): void => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
@@ -248,21 +278,33 @@ const press = (target: Element, key: string): void => {
 const openSettings = (
   element: Element,
 ): ((column: number, selector: string) => HTMLElement) => {
-  find<HTMLButtonElement>(element, "button.mdmark-table-menu").click();
-  find<HTMLButtonElement>(
-    element,
-    'button.mdmark-table-menu-item[data-action="settings"]',
-  ).click();
-  const panel = find<HTMLElement>(element, ".mdmark-table-settings");
-  return (column, selector) =>
-    find<HTMLElement>(
-      panel,
-      `.mdmark-table-settings-item[data-column="${column}"] ${selector}`,
-    );
+  find<HTMLButtonElement>({
+    root: element,
+    selector: "button.mdmark-table-menu",
+  }).click();
+  find<HTMLButtonElement>({
+    root: element,
+    selector: 'button.mdmark-table-menu-item[data-action="settings"]',
+  }).click();
+  const panel = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-table-settings",
+  });
+  return (...[column, selector]) =>
+    find<HTMLElement>({
+      root: panel,
+      selector: `.mdmark-table-settings-item[data-column="${column}"] ${selector}`,
+    });
 };
 
 /** 列の幅のつまみに `pointerdown` から `pointerup` までを送信する */
-const dragResizeHandle = (handle: HTMLElement, dx: number): void => {
+const dragResizeHandle = ({
+  handle,
+  dx,
+}: {
+  handle: HTMLElement;
+  dx: number;
+}): void => {
   const rect = handle.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -284,7 +326,7 @@ const dragResizeHandle = (handle: HTMLElement, dx: number): void => {
 };
 
 /** 2 つの矩形が重なるか */
-const overlaps = (a: DOMRect, b: DOMRect): boolean =>
+const overlaps = ({ a, b }: { a: DOMRect; b: DOMRect }): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 // 列の定義と行のデータから表を描き、並べ替え・絞り込み・列の幅・列の表示と並び順を操作する（正常系）
@@ -293,74 +335,91 @@ test("test_normal", async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const element = await placeTable();
   // 実行
-  await assign(element, {
-    columns: columns(),
-    rows: rows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features(),
+    },
   });
   // 検証: 囲みと表
   expect(element.querySelectorAll(":scope > .mdmark")).toHaveLength(1);
-  const table = find<HTMLTableElement>(element, ".mdmark table");
+  const table = find<HTMLTableElement>({
+    root: element,
+    selector: ".mdmark table",
+  });
   expect(table.querySelector("thead tr")).not.toBeNull();
-  expect(headOf(element, "title").querySelector(".mdmark-pin")).not.toBeNull();
   expect(
-    headOf(element, "state").querySelector(".mdmark-filter"),
+    headOf({ element, key: "title" }).querySelector(".mdmark-pin"),
+  ).not.toBeNull();
+  expect(
+    headOf({ element, key: "state" }).querySelector(".mdmark-filter"),
   ).not.toBeNull();
   expect(bodyRows(element)).toHaveLength(5);
   // 検証: HTML の文字はそのまま出る
-  expect(cellOf(element, "R1", "title").textContent).toBe(
-    "<script>alert(1)</script>設計",
-  );
+  expect(
+    cellOf({ element, rowKey: "R1", columnKey: "title" }).textContent,
+  ).toBe("<script>alert(1)</script>設計");
   expect(element.querySelector("script")).toBeNull();
   // 検証: 200 文字のタイトルは折り返し、隣のセルと重ならない
-  const longCell = cellOf(element, "R2", "title");
-  const nextCell = cellOf(element, "R2", "state");
+  const longCell = cellOf({ element, rowKey: "R2", columnKey: "title" });
+  const nextCell = cellOf({ element, rowKey: "R2", columnKey: "state" });
   expect(longCell.getBoundingClientRect().height).toBeGreaterThan(
     nextCell.querySelector("*")?.getBoundingClientRect().height ??
       Number.parseFloat(getComputedStyle(nextCell).lineHeight),
   );
   expect(
-    overlaps(
-      longCell.getBoundingClientRect(),
-      nextCell.getBoundingClientRect(),
-    ),
+    overlaps({
+      a: longCell.getBoundingClientRect(),
+      b: nextCell.getBoundingClientRect(),
+    }),
   ).toBe(false);
   // 検証: 表は要素の中で横にスクロールし、右端までスクロールしてもタイトルの列は左端に留まる
-  const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
+  const scroller = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-table-scroll",
+  });
   expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
   scroller.scrollLeft = scroller.scrollWidth;
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(scroller.scrollLeft).toBeGreaterThan(0);
   const scrollerLeft = scroller.getBoundingClientRect().left;
-  for (const pinned of [headOf(element, "title"), longCell]) {
+  for (const pinned of [headOf({ element, key: "title" }), longCell]) {
     expect(
       Math.abs(pinned.getBoundingClientRect().left - scrollerLeft),
     ).toBeLessThan(1);
   }
   scroller.scrollLeft = 0;
   // 実行・検証: 更新日の見出しで並べ替える
-  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
-  expect(headOf(element, "updated").getAttribute("aria-sort")).toBe(
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
     "descending",
   );
   expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
   // 実行・検証: 状態で 進行中 に絞り込む
-  filterState(element, "進行中");
+  filterState({ element, value: "進行中" });
   expect(shownKeys(element)).toEqual(["R2", "R3"]);
   expect(countText(element)).toBe("2 / 5 件");
   // 実行・検証: 担当の列の幅を広げる
-  const owner = headOf(element, "owner");
+  const owner = headOf({ element, key: "owner" });
   const before = owner.offsetWidth;
-  dragResizeHandle(
-    find<HTMLElement>(owner, ":scope > .mdmark-col-resize"),
-    RESIZE_DX,
-  );
-  expect(headOf(element, "owner").offsetWidth).toBeGreaterThan(before);
+  dragResizeHandle({
+    handle: find<HTMLElement>({
+      root: owner,
+      selector: ":scope > .mdmark-col-resize",
+    }),
+    dx: RESIZE_DX,
+  });
+  expect(headOf({ element, key: "owner" }).offsetWidth).toBeGreaterThan(before);
   // 実行・検証: テーブル設定で更新日を隠し、担当を状態の前へ動かす
   const control = openSettings(element);
   control(3, ".mdmark-table-settings-eye").click();
   expect(shownColumnKeys(element)).toEqual(["title", "state", "owner"]);
-  press(control(2, ".mdmark-table-settings-grip"), "ArrowUp");
+  press({ target: control(2, ".mdmark-table-settings-grip"), key: "ArrowUp" });
   expect(shownColumnKeys(element)).toEqual(["title", "owner", "state"]);
   const firstRow = bodyRows(element).find((row) => !row.hidden);
   const shownCells = [...(firstRow?.cells ?? [])].filter(
@@ -390,24 +449,39 @@ test("test_normal_when_row_clicked", async () => {
         }
       : column,
   );
-  await assign(element, { columns: owner, rows: rows(), features: features() });
+  await assign({
+    element,
+    spec: { columns: owner, rows: rows(), features: features() },
+  });
   const keys: string[] = [];
   element.addEventListener("mdmark-row-click", (event) => {
     keys.push((event as CustomEvent<MdmarkTableRowClickDetail>).detail.key);
   });
   // 実行: 3 行目の状態のセルを押す
-  cellOf(element, "R3", "state").click();
+  cellOf({ element, rowKey: "R3", columnKey: "state" }).click();
   // 実行: 3 行目から ↓ で 4 行目へ移して Enter を押す
   const third = bodyRows(element)[2];
   third?.focus();
-  press(document.activeElement ?? element, "ArrowDown");
-  press(document.activeElement ?? element, "Enter");
+  press({ target: document.activeElement ?? element, key: "ArrowDown" });
+  press({ target: document.activeElement ?? element, key: "Enter" });
   const focused = document.activeElement;
   // 実行: 並べ替え・ピン止め・絞り込みのボタンとセルの中のリンクを押す
-  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
-  find<HTMLButtonElement>(headOf(element, "title"), ".mdmark-pin").click();
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
-  find<HTMLAnchorElement>(cellOf(element, "R1", "owner"), "a").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "title" }),
+    selector: ".mdmark-pin",
+  }).click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
+  find<HTMLAnchorElement>({
+    root: cellOf({ element, rowKey: "R1", columnKey: "owner" }),
+    selector: "a",
+  }).click();
   // 検証
   expect(keys).toEqual(["R3", "R4"]);
   expect(focused).toBe(
@@ -422,10 +496,13 @@ test("test_normal_when_row_clicked", async () => {
 test("test_normal_when_cell_edited", async () => {
   // 準備
   const element = await placeTable();
-  await assign(element, {
-    columns: columns({ owner: { editable: true } }),
-    rows: rows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns({ owner: { editable: true } }),
+      rows: rows(),
+      features: features(),
+    },
   });
   const edits: MdmarkTableCellEditDetail[] = [];
   const clicks = vi.fn();
@@ -434,52 +511,69 @@ test("test_normal_when_cell_edited", async () => {
   });
   element.addEventListener("mdmark-row-click", clicks);
   // 実行: 2 行目の担当のセルを押す
-  cellOf(element, "R2", "owner").click();
-  const input = find<HTMLInputElement>(cellOf(element, "R2", "owner"), "input");
+  cellOf({ element, rowKey: "R2", columnKey: "owner" }).click();
+  const input = find<HTMLInputElement>({
+    root: cellOf({ element, rowKey: "R2", columnKey: "owner" }),
+    selector: "input",
+  });
   // 検証
   expect(input.value).toBe("鈴木");
   expect(document.activeElement).toBe(input);
   expect(clicks).not.toHaveBeenCalled();
   // 実行: 田中 を入れて Enter を押す
   await userEvent.fill(input, "田中");
-  press(input, "Enter");
+  press({ target: input, key: "Enter" });
   // 検証
   expect(edits).toEqual([
     { key: "R2", column: "owner", oldValue: "鈴木", value: "田中" },
   ]);
-  expect(cellOf(element, "R2", "owner").textContent).toBe("田中");
+  expect(
+    cellOf({ element, rowKey: "R2", columnKey: "owner" }).textContent,
+  ).toBe("田中");
   // 実行: 3 行目で F2 を押し、入力して Esc を押す
   const third = bodyRows(element).find((row) => row.dataset.key === "R3");
   third?.focus();
-  press(third ?? element, "F2");
-  const escaped = find<HTMLInputElement>(
-    cellOf(element, "R3", "owner"),
-    "input",
-  );
+  press({ target: third ?? element, key: "F2" });
+  const escaped = find<HTMLInputElement>({
+    root: cellOf({ element, rowKey: "R3", columnKey: "owner" }),
+    selector: "input",
+  });
   escaped.value = "高橋";
-  press(escaped, "Escape");
+  press({ target: escaped, key: "Escape" });
   // 実行: 4 行目を値を変えずに確定する
-  cellOf(element, "R4", "owner").click();
-  press(
-    find<HTMLInputElement>(cellOf(element, "R4", "owner"), "input"),
-    "Enter",
-  );
+  cellOf({ element, rowKey: "R4", columnKey: "owner" }).click();
+  press({
+    target: find<HTMLInputElement>({
+      root: cellOf({ element, rowKey: "R4", columnKey: "owner" }),
+      selector: "input",
+    }),
+    key: "Enter",
+  });
   // 実行: タイトルのセルを押す
-  cellOf(element, "R5", "title").click();
+  cellOf({ element, rowKey: "R5", columnKey: "title" }).click();
   // 検証
-  expect(cellOf(element, "R3", "owner").textContent).toBe("佐藤");
+  expect(
+    cellOf({ element, rowKey: "R3", columnKey: "owner" }).textContent,
+  ).toBe("佐藤");
   expect(edits).toHaveLength(1);
-  expect(cellOf(element, "R5", "title").querySelector("input")).toBeNull();
+  expect(
+    cellOf({ element, rowKey: "R5", columnKey: "title" }).querySelector(
+      "input",
+    ),
+  ).toBeNull();
 });
 
 // 行追加 を押すと行の追加を送信し、指定し直した行のデータで並べ替えと絞り込みを保って描き直す（正常系（行を追加する））
 test("test_normal_when_row_added", async () => {
   // 準備
   const element = await placeTable();
-  await assign(element, {
-    columns: columns(),
-    rows: rows(),
-    features: features({ add: {} }),
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features({ add: {} }),
+    },
   });
   const added = {
     key: "R6",
@@ -494,10 +588,19 @@ test("test_normal_when_row_added", async () => {
     element.rows = [...rows(), added];
   });
   element.addEventListener("mdmark-row-add", adds);
-  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
-  filterState(element, "進行中");
-  const button = find<HTMLButtonElement>(element, ".mdmark-table-add-button");
-  const table = find<HTMLElement>(element, ".mdmark-table-scroll");
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  filterState({ element, value: "進行中" });
+  const button = find<HTMLButtonElement>({
+    root: element,
+    selector: ".mdmark-table-add-button",
+  });
+  const table = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-table-scroll",
+  });
   // 検証: 表の下の左端に 行追加 のボタン
   expect(button.textContent).toBe("行追加");
   expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(
@@ -515,10 +618,13 @@ test("test_normal_when_row_added", async () => {
   expect(adds).toHaveBeenCalledTimes(1);
   expect(countText(element)).toBe("3 / 6 件");
   expect(shownKeys(element)).toEqual(["R2", "R6", "R3"]);
-  expect(headOf(element, "updated").getAttribute("aria-sort")).toBe(
+  expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
     "descending",
   );
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
   const checked = [
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]:checked",
@@ -532,7 +638,7 @@ test("test_normal_when_cell_content_replaced", async () => {
   // 準備
   const element = await placeTable();
   const render = vi.fn(
-    (value: string | number | null, _row: MdmarkTableRow) => {
+    ({ value }: { value: string | number | null; row: MdmarkTableRow }) => {
       const badge = document.createElement("span");
       badge.className = "app-badge";
       badge.textContent = `● ${String(value)}`;
@@ -541,31 +647,44 @@ test("test_normal_when_cell_content_replaced", async () => {
   );
   const data = rows();
   // 実行
-  await assign(element, {
-    columns: columns({ state: { render } }),
-    rows: data,
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns({ state: { render } }),
+      rows: data,
+      features: features(),
+    },
   });
   // 検証
   for (const row of data) {
     expect(
-      cellOf(element, row.key, "state").querySelectorAll("span.app-badge"),
+      cellOf({ element, rowKey: row.key, columnKey: "state" }).querySelectorAll(
+        "span.app-badge",
+      ),
     ).toHaveLength(1);
   }
   for (const [index, row] of data.entries()) {
-    expect(render.mock.calls[index]?.[1]).toEqual(row);
+    expect(render.mock.calls[index]?.[0]?.row).toEqual(row);
   }
   // 実行: 状態の見出しで並べ替える
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-sort").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-sort",
+  }).click();
   // 検証: 最初の押下は降順
   const order = shownKeys(element).map(
     (key) => data.find((row) => row.key === key)?.values.state,
   );
-  expect(headOf(element, "state").getAttribute("aria-sort")).toBe("descending");
-  expect(order).toEqual(
-    [...order].sort((a, b) => String(b).localeCompare(String(a), "ja")),
+  expect(headOf({ element, key: "state" }).getAttribute("aria-sort")).toBe(
+    "descending",
   );
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
+  expect(order).toEqual(
+    [...order].sort((...[a, b]) => String(b).localeCompare(String(a), "ja")),
+  );
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
   const candidates = [
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]",
@@ -606,7 +725,10 @@ test("test_error_when_data_invalid", async () => {
     expect(assignInvalid).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
     // 検証
-    const notice = find<HTMLElement>(element, ".mdmark-notice");
+    const notice = find<HTMLElement>({
+      root: element,
+      selector: ".mdmark-notice",
+    });
     expect(notice.getAttribute("role")).toBe("status");
     expect(notice.textContent).toContain("この表を表示できません");
     expect(
@@ -617,7 +739,10 @@ test("test_error_when_data_invalid", async () => {
     expect(after.textContent).toBe("後ろの段落");
     expect(after.getBoundingClientRect().height).toBeGreaterThan(0);
     // 実行・検証: 正しい指定を代入し直すと表を描く
-    await assign(element, { columns: columns(), rows: rows(), features: {} });
+    await assign({
+      element,
+      spec: { columns: columns(), rows: rows(), features: {} },
+    });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
     expect(element.querySelector("table")).not.toBeNull();
   }
@@ -638,7 +763,7 @@ const STATE_SORT_ORDER = { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 }
 /** 状態の値が `R1`〜`R7` の順に `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`・`null` の 7 行の行のデータ */
 const sortOrderRows = (): MdmarkTableRow[] =>
   ["完了", "保留", "未着手", "進行中", "停止中", "未着手", null].map(
-    (state, index) => ({
+    (...[state, index]) => ({
       key: `R${index + 1}`,
       values: {
         title: `タスク${index + 1}`,
@@ -651,11 +776,14 @@ const sortOrderRows = (): MdmarkTableRow[] =>
 
 /** 状態の絞り込みの候補の値 */
 const stateOptions = (element: Element): string[] => {
-  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
-  const drawer = find<HTMLElement>(
-    element,
-    ".mdmark-filter-drawer:not([hidden])",
-  );
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
+  const drawer = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-filter-drawer:not([hidden])",
+  });
   return [
     ...drawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
   ].map((input) => input.value);
@@ -668,19 +796,28 @@ test("test_normal_when_sort_order_specified", async () => {
     state?: MdmarkTableState;
   };
   const plain = await placeTable();
-  await assign(element, {
-    columns: columns({ state: { sortOrder: STATE_SORT_ORDER } }),
-    rows: sortOrderRows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns({ state: { sortOrder: STATE_SORT_ORDER } }),
+      rows: sortOrderRows(),
+      features: features(),
+    },
   });
-  await assign(plain, {
-    columns: columns(),
-    rows: sortOrderRows(),
-    features: features(),
+  await assign({
+    element: plain,
+    spec: {
+      columns: columns(),
+      rows: sortOrderRows(),
+      features: features(),
+    },
   });
   const states = recordStates(element);
   const sortButton = () =>
-    find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-sort");
+    find<HTMLButtonElement>({
+      root: headOf({ element, key: "state" }),
+      selector: ".mdmark-sort",
+    });
   const descending = ["R1", "R4", "R5", "R3", "R6", "R2", "R7"];
   // 実行・検証: 状態の列の見出しを 3 回押す
   sortButton().click();
@@ -714,7 +851,10 @@ test("test_normal_when_sort_order_specified", async () => {
   // 検証: 絞り込みの選択肢の並びと、更新日の列の並べ替えは指定しないときと同じ
   expect(stateOptions(element)).toEqual(stateOptions(plain));
   for (const target of [element, plain]) {
-    find<HTMLButtonElement>(headOf(target, "updated"), ".mdmark-sort").click();
+    find<HTMLButtonElement>({
+      root: headOf({ element: target, key: "updated" }),
+      selector: ".mdmark-sort",
+    }).click();
   }
   expect(shownKeys(element)).toEqual(shownKeys(plain));
 });
@@ -737,7 +877,10 @@ test("test_error_when_sort_order_invalid", async () => {
     expect(assignInvalid).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
     // 検証
-    const notice = find<HTMLElement>(element, ".mdmark-notice");
+    const notice = find<HTMLElement>({
+      root: element,
+      selector: ".mdmark-notice",
+    });
     expect(notice.textContent).toContain("この表を表示できません");
     expect(
       [...notice.querySelectorAll("code")].map((code) => code.textContent),
@@ -770,10 +913,13 @@ test("test_normal_when_row_options_given", async () => {
     clicks.push((event as CustomEvent<MdmarkTableRowClickDetail>).detail.key);
   });
   // 実行
-  await assign(element, {
-    columns: columns({ owner: { editable: true } }),
-    rows: data,
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns({ owner: { editable: true } }),
+      rows: data,
+      features: features(),
+    },
   });
   // 検証: 行とセルの class
   const rowOf = (key: string): HTMLTableRowElement => {
@@ -784,30 +930,41 @@ test("test_normal_when_row_options_given", async () => {
     return row;
   };
   expect(rowOf("R3").classList.contains("is-withdrawn")).toBe(true);
-  expect(cellOf(element, "R4", "owner").classList.contains("is-dirty")).toBe(
-    true,
-  );
+  expect(
+    cellOf({ element, rowKey: "R4", columnKey: "owner" }).classList.contains(
+      "is-dirty",
+    ),
+  ).toBe(true);
   expect(
     bodyRows(element).filter((row) => row.classList.contains("is-withdrawn")),
   ).toHaveLength(1);
   expect(element.querySelectorAll("td.is-dirty")).toHaveLength(1);
   // 実行・検証: 編集できない行の担当のセルは押しても入力欄にならず、行の押下が届く
-  const locked = cellOf(element, "R2", "owner");
+  const locked = cellOf({ element, rowKey: "R2", columnKey: "owner" });
   expect(locked.classList.contains("mdmark-cell-editable")).toBe(false);
   locked.click();
   expect(locked.querySelector("input")).toBeNull();
   expect(clicks).toEqual(["R2"]);
   rowOf("R2").focus();
-  press(rowOf("R2"), "F2");
-  expect(cellOf(element, "R2", "owner").querySelector("input")).toBeNull();
+  press({ target: rowOf("R2"), key: "F2" });
+  expect(
+    cellOf({ element, rowKey: "R2", columnKey: "owner" }).querySelector(
+      "input",
+    ),
+  ).toBeNull();
   // 実行: 更新日で並べ替える
-  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
   // 検証
   expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
   expect(rowOf("R3").classList.contains("is-withdrawn")).toBe(true);
-  expect(cellOf(element, "R4", "owner").classList.contains("is-dirty")).toBe(
-    true,
-  );
+  expect(
+    cellOf({ element, rowKey: "R4", columnKey: "owner" }).classList.contains(
+      "is-dirty",
+    ),
+  ).toBe(true);
 });
 
 // focusRow(key) でその行を画面に入れてフォーカスを移し、↑↓ の移動の起点にする（正常系（行へフォーカスを移す））
@@ -816,10 +973,13 @@ test("test_normal_when_row_focused", async () => {
   const element = await placeTable();
   element.style.height = "120px";
   element.style.overflow = "auto";
-  await assign(element, {
-    columns: columns(),
-    rows: rows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features(),
+    },
   });
   const table = element as TableElement & { focusRow: (key: string) => void };
   // 実行
@@ -836,7 +996,7 @@ test("test_normal_when_row_focused", async () => {
     box.bottom + 1,
   );
   // 実行・検証: ↑ で 4 行目へ移る
-  press(document.activeElement ?? element, "ArrowUp");
+  press({ target: document.activeElement ?? element, key: "ArrowUp" });
   expect((document.activeElement as HTMLElement | null)?.dataset.key).toBe(
     "R4",
   );
@@ -852,13 +1012,19 @@ test("test_normal_when_row_focused", async () => {
 test("test_normal_when_row_added_with_key", async () => {
   // 準備
   const element = await placeTable();
-  const data = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
-  const validateKey = (key: string): string | null =>
+  const data = rows().map((...[row, index]) => ({
+    ...row,
+    key: `T-${index + 1}`,
+  }));
+  const validateKey = ({ key }: { key: string }): string | null =>
     key.startsWith("T-") ? null : "T- で始めてください。";
-  await assign(element, {
-    columns: columns(),
-    rows: data,
-    features: features({ add: { keyTitle: "行のキー", validateKey } }),
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: data,
+      features: features({ add: { keyTitle: "行のキー", validateKey } }),
+    },
   });
   const details: MdmarkTableRowAddDetail[] = [];
   element.addEventListener("mdmark-row-add", (event) => {
@@ -869,9 +1035,15 @@ test("test_normal_when_row_added_with_key", async () => {
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   const keyInput = () =>
-    find<HTMLInputElement>(element, ".mdmark-table-add-key");
+    find<HTMLInputElement>({
+      root: element,
+      selector: ".mdmark-table-add-key",
+    });
   const submit = async () => {
-    find<HTMLButtonElement>(element, ".mdmark-table-add-submit").click();
+    find<HTMLButtonElement>({
+      root: element,
+      selector: ".mdmark-table-add-submit",
+    }).click();
     await flush();
   };
   const errorText = () => {
@@ -879,7 +1051,10 @@ test("test_normal_when_row_added_with_key", async () => {
     return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
   };
   // 実行: 行追加 を押す
-  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
   // 検証: 入力行
   expect(details).toEqual([]);
@@ -889,13 +1064,18 @@ test("test_normal_when_row_added_with_key", async () => {
       label.childNodes[0]?.textContent?.trim(),
     ),
   ).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
-  expect(find(element, ".mdmark-table-add-cancel").textContent?.trim()).toBe(
-    "キャンセル",
-  );
+  expect(
+    find({
+      root: element,
+      selector: ".mdmark-table-add-cancel",
+    }).textContent?.trim(),
+  ).toBe("キャンセル");
   // 実行・検証: 空のキー
   await submit();
   expect(details).toEqual([]);
-  expect(find(element, ".mdmark-table-add-error").textContent).toBe(
+  expect(
+    find({ root: element, selector: ".mdmark-table-add-error" }).textContent,
+  ).toBe(
     "行のキーが空のため追加できませんでした。行のキーを入力してください。",
   );
   // 実行・検証: 既にあるキー
@@ -915,7 +1095,10 @@ test("test_normal_when_row_added_with_key", async () => {
   // 実行・検証: 確定して preventDefault すると入力行が残る
   await userEvent.fill(keyInput(), "T-6");
   await userEvent.fill(
-    find<HTMLInputElement>(element, '.mdmark-table-add-value[data-field="0"]'),
+    find<HTMLInputElement>({
+      root: element,
+      selector: '.mdmark-table-add-value[data-field="0"]',
+    }),
     "行のキーを入れる",
   );
   await submit();
@@ -928,14 +1111,17 @@ test("test_normal_when_row_added_with_key", async () => {
   expect(details).toHaveLength(2);
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
   // 実行・検証: Esc で閉じてボタンへフォーカスを戻す
-  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
-  press(keyInput(), "Escape");
+  press({ target: keyInput(), key: "Escape" });
   await flush();
   expect(details).toHaveLength(2);
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(document.activeElement).toBe(
-    find(element, ".mdmark-table-add-button"),
+    find({ root: element, selector: ".mdmark-table-add-button" }),
   );
 });
 
@@ -952,19 +1138,28 @@ test("test_normal_when_state_restored", async () => {
     rows: rows(),
     features: features({ resize: {} }),
   };
-  await assign(first, spec);
-  await assign(second, spec);
+  await assign({ element: first, spec });
+  await assign({ element: second, spec });
   const states = recordStates(first);
   const secondStates = recordStates(second);
   // 実行: 5 つの操作
-  find<HTMLButtonElement>(headOf(first, "updated"), ".mdmark-sort").click();
-  filterState(first, "進行中");
-  find<HTMLButtonElement>(headOf(first, "owner"), ".mdmark-pin").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element: first, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  filterState({ element: first, value: "進行中" });
+  find<HTMLButtonElement>({
+    root: headOf({ element: first, key: "owner" }),
+    selector: ".mdmark-pin",
+  }).click();
   openSettings(first)(3, ".mdmark-table-settings-eye").click();
-  dragResizeHandle(
-    find<HTMLElement>(headOf(first, "owner"), ":scope > .mdmark-col-resize"),
-    RESIZE_DX,
-  );
+  dragResizeHandle({
+    handle: find<HTMLElement>({
+      root: headOf({ element: first, key: "owner" }),
+      selector: ":scope > .mdmark-col-resize",
+    }),
+    dx: RESIZE_DX,
+  });
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(states).toHaveLength(5);
@@ -979,13 +1174,14 @@ test("test_normal_when_state_restored", async () => {
   expect(shownKeys(second)).toEqual(shownKeys(first));
   expect(shownColumnKeys(second)).toEqual(shownColumnKeys(first));
   expect(
-    headOf(second, "owner")
+    headOf({ element: second, key: "owner" })
       .querySelector(".mdmark-pin")
       ?.getAttribute("aria-pressed"),
   ).toBe("true");
   expect(
     Math.abs(
-      headOf(second, "owner").offsetWidth - headOf(first, "owner").offsetWidth,
+      headOf({ element: second, key: "owner" }).offsetWidth -
+        headOf({ element: first, key: "owner" }).offsetWidth,
     ),
   ).toBeLessThan(2);
   expect(secondStates).toEqual([]);
@@ -1002,30 +1198,40 @@ test("test_normal_when_array_values_given", async () => {
   // 準備
   const element = await placeTable();
   const tags = [["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]];
-  const data = rows().map((row, index) => ({
+  const data = rows().map((...[row, index]) => ({
     ...row,
     values: { ...row.values, tags: tags[index] ?? [] },
   }));
   // 実行
-  await assign(element, {
-    columns: [
-      ...columns(),
-      { key: "tags", title: "タグ", filter: { type: "select" } },
-    ],
-    rows: data,
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: [
+        ...columns(),
+        { key: "tags", title: "タグ", filter: { type: "select" } },
+      ],
+      rows: data,
+      features: features(),
+    },
   });
   // 検証: チップ
   expect(
-    cellOf(element, "R1", "tags").querySelectorAll("span.mdmark-cell-chip"),
+    cellOf({ element, rowKey: "R1", columnKey: "tags" }).querySelectorAll(
+      "span.mdmark-cell-chip",
+    ),
   ).toHaveLength(2);
-  expect(cellOf(element, "R4", "tags").textContent).toBe("");
-  // 実行: 絞り込みを開く
-  find<HTMLButtonElement>(headOf(element, "tags"), ".mdmark-filter").click();
-  const drawer = find<HTMLElement>(
-    element,
-    ".mdmark-filter-drawer:not([hidden])",
+  expect(cellOf({ element, rowKey: "R4", columnKey: "tags" }).textContent).toBe(
+    "",
   );
+  // 実行: 絞り込みを開く
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "tags" }),
+    selector: ".mdmark-filter",
+  }).click();
+  const drawer = find<HTMLElement>({
+    root: element,
+    selector: ".mdmark-filter-drawer:not([hidden])",
+  });
   const options = [
     ...drawer.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-options input[type=checkbox]",
@@ -1043,27 +1249,33 @@ test("test_normal_when_array_values_given", async () => {
   }
   expect(shownKeys(element).sort()).toEqual(["R1", "R2", "R3", "R5"]);
   // 実行・検証: 全てを含む
-  const all = find<HTMLButtonElement>(
-    drawer,
-    '.mdmark-filter-match-button[data-match="all"]',
-  );
+  const all = find<HTMLButtonElement>({
+    root: drawer,
+    selector: '.mdmark-filter-match-button[data-match="all"]',
+  });
   all.click();
   expect(shownKeys(element).sort()).toEqual(["R1", "R5"]);
   expect(
-    find(
-      element,
-      '.mdmark-filter-drawer:not([hidden]) .mdmark-filter-match-button[data-match="all"]',
-    ).getAttribute("aria-pressed"),
+    find({
+      root: element,
+      selector:
+        '.mdmark-filter-drawer:not([hidden]) .mdmark-filter-match-button[data-match="all"]',
+    }).getAttribute("aria-pressed"),
   ).toBe("true");
   // 実行・検証: 並べ替えは値を , でつないだ文字列の順
-  press(document.activeElement ?? element, "Escape");
-  find<HTMLButtonElement>(headOf(element, "tags"), ".mdmark-sort").click();
+  press({ target: document.activeElement ?? element, key: "Escape" });
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "tags" }),
+    selector: ".mdmark-sort",
+  }).click();
   const joined = shownKeys(element).map((key) =>
     ((data.find((row) => row.key === key)?.values.tags ?? []) as string[]).join(
       ", ",
     ),
   );
-  expect(joined).toEqual([...joined].sort((a, b) => b.localeCompare(a, "ja")));
+  expect(joined).toEqual(
+    [...joined].sort((...[a, b]) => b.localeCompare(a, "ja")),
+  );
 });
 
 /** 見出しの自動の幅（`--mdmark-auto-width`）の値の移り変わりを、見出しごとに数える */
@@ -1097,11 +1309,15 @@ const watchAutoWidths = (
 };
 
 /** 要素の幅を変えて描き終えるまで待ち、表が要素の中で横にはみ出すかを返却する */
-const overflowsAt = async (
-  element: HTMLElement,
-  scroller: HTMLElement,
-  width: number,
-): Promise<boolean> => {
+const overflowsAt = async ({
+  element,
+  scroller,
+  width,
+}: {
+  element: HTMLElement;
+  scroller: HTMLElement;
+  width: number;
+}): Promise<boolean> => {
   element.style.width = `${width}px`;
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -1134,7 +1350,11 @@ test("test_normal_when_input_cells_rendered", async () => {
     ".app-wide-controls input, .app-wide-controls select { padding: 0 14px; border: 3px solid; }";
   document.head.append(appStyle);
   placed.push(appStyle);
-  const inputOf = (value: string | number | null): HTMLInputElement => {
+  const inputOf = ({
+    value,
+  }: {
+    value: string | number | null;
+  }): HTMLInputElement => {
     const input = document.createElement("input");
     input.type = "text";
     input.value = String(value ?? "");
@@ -1148,7 +1368,7 @@ test("test_normal_when_input_cells_rendered", async () => {
     {
       key: "part",
       title: "品詞",
-      render: (value) => {
+      render: ({ value }) => {
         const select = document.createElement("select");
         for (const text of ["名詞", "動詞", "固有名詞（人名）"]) {
           const option = document.createElement("option");
@@ -1197,33 +1417,42 @@ test("test_normal_when_input_cells_rendered", async () => {
     element.classList.add("app-wide-controls");
     // 実行
     element.style.width = "900px";
-    await assign(element, {
-      columns: inputColumns(table.width),
-      rows: inputRows,
-      features: { pin: {}, resize: {}, columns: {}, reorder: {} },
+    await assign({
+      element,
+      spec: {
+        columns: inputColumns(table.width),
+        rows: inputRows,
+        features: { pin: {}, resize: {}, columns: {}, reorder: {} },
+      },
     });
     await new Promise((resolve) => requestAnimationFrame(resolve));
     // 検証: 品詞の列は最も長い選択肢が収まり、入力欄はセルからはみ出さない
-    const select = find<HTMLSelectElement>(
-      cellOf(element, "W3", "part"),
-      "select",
-    );
+    const select = find<HTMLSelectElement>({
+      root: cellOf({ element, rowKey: "W3", columnKey: "part" }),
+      selector: "select",
+    });
     expect(select.scrollWidth, table.name).toBeLessThanOrEqual(
       select.clientWidth + 1,
     );
     for (const row of inputRows) {
       for (const key of ["word", "reading", "part", "priority"]) {
-        const cell = cellOf(element, row.key, key);
-        const control = find<HTMLElement>(cell, "input, select");
+        const cell = cellOf({ element, rowKey: row.key, columnKey: key });
+        const control = find<HTMLElement>({
+          root: cell,
+          selector: "input, select",
+        });
         expect(
           control.getBoundingClientRect().right,
           `${table.name} ${row.key} ${key}`,
         ).toBeLessThanOrEqual(cell.getBoundingClientRect().right + 1);
       }
     }
-    const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
+    const scroller = find<HTMLElement>({
+      root: element,
+      selector: ".mdmark-table-scroll",
+    });
     const overflows = (width: number): Promise<boolean> =>
-      overflowsAt(element, scroller, width);
+      overflowsAt({ element, scroller, width });
     const pinsShown = (): boolean =>
       [...element.querySelectorAll<HTMLElement>(".mdmark-pin")].some(
         (button) => !button.hidden,
@@ -1250,14 +1479,17 @@ test("test_normal_when_input_cells_rendered", async () => {
       const started = performance.now();
       element.style.width = `${width}px`;
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
-      dragResizeHandle(
-        find<HTMLElement>(
-          headOf(element, "reading"),
-          ":scope > .mdmark-col-resize",
-        ),
-        RESIZE_DX / 4,
-      );
+      find<HTMLButtonElement>({
+        root: headOf({ element, key: "word" }),
+        selector: ".mdmark-pin",
+      }).click();
+      dragResizeHandle({
+        handle: find<HTMLElement>({
+          root: headOf({ element, key: "reading" }),
+          selector: ":scope > .mdmark-col-resize",
+        }),
+        dx: RESIZE_DX / 4,
+      });
       await new Promise((resolve) => requestAnimationFrame(resolve));
       const elapsed = performance.now() - started;
       outsideClicks.mockClear();
@@ -1271,7 +1503,10 @@ test("test_normal_when_input_cells_rendered", async () => {
         expect(watch.changes(), label).toBeLessThan(heads(element).length * 2);
       }
       expect(scroller.isConnected, label).toBe(true);
-      find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
+      find<HTMLButtonElement>({
+        root: headOf({ element, key: "word" }),
+        selector: ".mdmark-pin",
+      }).click();
     }
     element.parentElement?.remove();
   }
@@ -1310,13 +1545,16 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   const element = (await placeTable({ display: false })) as TableElement & {
     state?: MdmarkTableState;
   };
-  await assign(element, {
-    columns: columns({
-      owner: { hideMaxWidth: 767 },
-      updated: { hideMaxWidth: 767 },
-    }),
-    rows: shortRows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns({
+        owner: { hideMaxWidth: 767 },
+        updated: { hideMaxWidth: 767 },
+      }),
+      rows: shortRows(),
+      features: features(),
+    },
   });
   const states = recordStates(element);
   await nextFrames();
@@ -1340,7 +1578,7 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   });
   // 検証: 幅 390px
   expect(visibleCellCount(element)).toBe(2);
-  const table = find<HTMLTableElement>(element, "table");
+  const table = find<HTMLTableElement>({ root: element, selector: "table" });
   expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(
     element.getBoundingClientRect().width + 0.5,
   );
@@ -1355,9 +1593,10 @@ test("test_normal_when_columns_hidden_by_width", async () => {
     (item(1, ".mdmark-table-settings-eye") as HTMLButtonElement).disabled,
   ).toBe(false);
   expect(
-    find(element, ".mdmark-table-settings").querySelectorAll(
-      ".mdmark-table-settings-item",
-    ),
+    find({
+      root: element,
+      selector: ".mdmark-table-settings",
+    }).querySelectorAll(".mdmark-table-settings-item"),
   ).toHaveLength(4);
   // 実行: 幅を 800px に戻す
   element.style.width = `${TABLE_WIDTH}px`;
@@ -1392,30 +1631,41 @@ test("test_normal_when_column_sort_disabled", async () => {
       return button;
     },
   };
-  await assign(element, {
-    columns: [...columns(), actions],
-    rows: shortRows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: [...columns(), actions],
+      rows: shortRows(),
+      features: features(),
+    },
   });
   const clicks = vi.fn();
   element.addEventListener("mdmark-row-click", clicks);
   const states = recordStates(element);
   // 検証: 見出し
-  const actionsHead = headOf(element, "actions");
+  const actionsHead = headOf({ element, key: "actions" });
   expect(actionsHead.querySelector(".mdmark-sort")).toBeNull();
   expect(actionsHead.hasAttribute("aria-sort")).toBe(false);
   for (const key of ["title", "state", "owner", "updated"]) {
-    expect(headOf(element, key).querySelector(".mdmark-sort")).not.toBeNull();
+    expect(
+      headOf({ element, key }).querySelector(".mdmark-sort"),
+    ).not.toBeNull();
   }
   // 実行: 操作の列の見出しを押す
-  find<HTMLElement>(actionsHead, ".mdmark-th-label").click();
+  find<HTMLElement>({
+    root: actionsHead,
+    selector: ".mdmark-th-label",
+  }).click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
   expect(clicks).not.toHaveBeenCalled();
   expect(states).toEqual([]);
   // 実行: 更新日の見出しを押す
-  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証: 更新日の順に並ぶ
   const updated = shownKeys(element).map(
@@ -1423,7 +1673,7 @@ test("test_normal_when_column_sort_disabled", async () => {
   );
   // 1 回目の押下は降順
   expect(updated).toEqual([...updated].map(String).sort().reverse());
-  expect(headOf(element, "updated").getAttribute("aria-sort")).toBe(
+  expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
     "descending",
   );
   // 実行: 操作の列を指す状態を代入する
@@ -1464,27 +1714,38 @@ test("test_normal_when_cells_aligned_top", async () => {
     updated: { verticalAlign: "top" },
   });
   // 実行
-  await assign(top, {
-    columns: topColumns,
-    rows: rows(),
-    features: features(),
+  await assign({
+    element: top,
+    spec: {
+      columns: topColumns,
+      rows: rows(),
+      features: features(),
+    },
   });
-  await assign(middle, {
-    columns: columns(),
-    rows: rows(),
-    features: features(),
+  await assign({
+    element: middle,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features(),
+    },
   });
   await nextFrames();
   // 検証: 1 つ目の要素は上端にそろう
-  const titleTop = contentRect(cellOf(top, "R2", "title")).top;
+  const titleTop = contentRect(
+    cellOf({ element: top, rowKey: "R2", columnKey: "title" }),
+  ).top;
   for (const key of ["state", "owner", "updated"]) {
     expect(
-      Math.abs(contentRect(cellOf(top, "R2", key)).top - titleTop),
+      Math.abs(
+        contentRect(cellOf({ element: top, rowKey: "R2", columnKey: key }))
+          .top - titleTop,
+      ),
     ).toBeLessThanOrEqual(1);
   }
   // 検証: 2 つ目の要素はセルの内側（罫線を除く）の高さの中央
   for (const key of ["state", "owner", "updated"]) {
-    const cell = cellOf(middle, "R2", key);
+    const cell = cellOf({ element: middle, rowKey: "R2", columnKey: key });
     const box = cell.getBoundingClientRect();
     const innerCenter = box.top + cell.clientTop + cell.clientHeight / 2;
     const rect = contentRect(cell);
@@ -1493,7 +1754,7 @@ test("test_normal_when_cells_aligned_top", async () => {
     ).toBeLessThanOrEqual(1);
   }
   // 検証: 見出しのセルの縦の位置は同じ
-  heads(top).forEach((head, index) => {
+  heads(top).forEach((...[head, index]) => {
     const other = heads(middle)[index];
     if (!other) {
       throw new Error("見出しの数が違う");
@@ -1503,13 +1764,21 @@ test("test_normal_when_cells_aligned_top", async () => {
     );
   });
   // 実行: 更新日で並べ替える
-  find<HTMLButtonElement>(headOf(top, "updated"), ".mdmark-sort").click();
+  find<HTMLButtonElement>({
+    root: headOf({ element: top, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証: 200 文字の行も上端にそろったまま
-  const sortedTitleTop = contentRect(cellOf(top, "R2", "title")).top;
+  const sortedTitleTop = contentRect(
+    cellOf({ element: top, rowKey: "R2", columnKey: "title" }),
+  ).top;
   for (const key of ["state", "owner", "updated"]) {
     expect(
-      Math.abs(contentRect(cellOf(top, "R2", key)).top - sortedTitleTop),
+      Math.abs(
+        contentRect(cellOf({ element: top, rowKey: "R2", columnKey: key }))
+          .top - sortedTitleTop,
+      ),
     ).toBeLessThanOrEqual(1);
   }
 });
@@ -1527,7 +1796,7 @@ test("test_normal_when_row_add_skips_columns", async () => {
       return button;
     },
   };
-  const data = rows().map((row, index) => ({
+  const data = rows().map((...[row, index]) => ({
     key: `T-${index + 1}`,
     values: { ...row.values, actions: "" },
   }));
@@ -1538,10 +1807,13 @@ test("test_normal_when_row_add_skips_columns", async () => {
     element.addEventListener("mdmark-row-add", (event) => {
       details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
     });
-    await assign(element, {
-      columns: [...columns(), column],
-      rows: data,
-      features: features({ add: { keyTitle: "行のキー" } }),
+    await assign({
+      element,
+      spec: {
+        columns: [...columns(), column],
+        rows: data,
+        features: features({ add: { keyTitle: "行のキー" } }),
+      },
     });
     return { element, details };
   };
@@ -1554,7 +1826,10 @@ test("test_normal_when_row_add_skips_columns", async () => {
   const skipped = await place({ ...actions, addInput: false });
   const shown = await place(actions);
   // 実行: 1 つ目の要素で 行追加 を押し、キーとタイトルを入れて確定する
-  find<HTMLButtonElement>(skipped.element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: skipped.element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
   // 検証: 操作の欄が無い入力行
   expect(valueLabels(skipped.element)).toEqual([
@@ -1564,17 +1839,23 @@ test("test_normal_when_row_add_skips_columns", async () => {
     "更新日",
   ]);
   await userEvent.fill(
-    find<HTMLInputElement>(skipped.element, ".mdmark-table-add-key"),
+    find<HTMLInputElement>({
+      root: skipped.element,
+      selector: ".mdmark-table-add-key",
+    }),
     "T-6",
   );
   await userEvent.fill(
-    find<HTMLInputElement>(
-      skipped.element,
-      '.mdmark-table-add-value[data-field="0"]',
-    ),
+    find<HTMLInputElement>({
+      root: skipped.element,
+      selector: '.mdmark-table-add-value[data-field="0"]',
+    }),
     "設計",
   );
-  find<HTMLButtonElement>(skipped.element, ".mdmark-table-add-submit").click();
+  find<HTMLButtonElement>({
+    root: skipped.element,
+    selector: ".mdmark-table-add-submit",
+  }).click();
   await flush();
   // 検証: 値に actions を含まない
   expect(skipped.details).toHaveLength(1);
@@ -1587,7 +1868,10 @@ test("test_normal_when_row_add_skips_columns", async () => {
   ]);
   expect(skipped.details[0]?.values?.title).toBe("設計");
   // 実行: 2 つ目の要素で 行追加 を押す
-  find<HTMLButtonElement>(shown.element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: shown.element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
   // 検証: 操作の欄もある入力行
   expect(valueLabels(shown.element)).toEqual([
@@ -1603,10 +1887,13 @@ test("test_normal_when_row_add_skips_columns", async () => {
 });
 
 /** `cell` の文字の `offset` 文字目の境目から右へ 1px の位置を押す（境目が無いときは値の右の余白を押す） */
-const clickCellAt = (
-  cell: HTMLTableCellElement,
-  offset: number | "padding",
-): void => {
+const clickCellAt = ({
+  cell,
+  offset,
+}: {
+  cell: HTMLTableCellElement;
+  offset: number | "padding";
+}): void => {
   // 座標から文字の位置を求める処理は画面の中の点だけを読むため、セルを画面に入れる
   cell.scrollIntoView({ block: "center", inline: "center" });
   const cellRect = cell.getBoundingClientRect();
@@ -1645,45 +1932,77 @@ test("test_normal_when_edit_caret_pointer", async () => {
       : row,
   );
   Object.assign(element, { editCaret: "select" });
-  await assign(element, {
-    // 画面に入れた担当のセルに留めた列が重ならないよう、タイトルの列を留めない
-    columns: columns({
-      title: { pinned: false },
-      owner: { editable: true, editCaret: "pointer" },
-      updated: { editable: true },
-    }),
-    rows: data,
-    // 狭い画面では閉じたテーブル設定のパネルがセルに重なるため、テーブル設定を持たない機能にする
-    features: { count: {} },
+  await assign({
+    element,
+    spec: {
+      // 画面に入れた担当のセルに留めた列が重ならないよう、タイトルの列を留めない
+      columns: columns({
+        title: { pinned: false },
+        owner: { editable: true, editCaret: "pointer" },
+        updated: { editable: true },
+      }),
+      rows: data,
+      // 狭い画面では閉じたテーブル設定のパネルがセルに重なるため、テーブル設定を持たない機能にする
+      features: { count: {} },
+    },
   });
-  const editor = (rowKey: string, columnKey: string): HTMLInputElement =>
-    find<HTMLInputElement>(cellOf(element, rowKey, columnKey), "input");
+  const editor = ({
+    rowKey,
+    columnKey,
+  }: {
+    rowKey: string;
+    columnKey: string;
+  }): HTMLInputElement =>
+    find<HTMLInputElement>({
+      root: cellOf({ element, rowKey, columnKey }),
+      selector: "input",
+    });
   const caret = (input: HTMLInputElement): [number | null, number | null] => [
     input.selectionStart,
     input.selectionEnd,
   ];
   // 実行: 鈴木 と 太郎 の間を押す
-  clickCellAt(cellOf(element, "R2", "owner"), 2);
+  clickCellAt({
+    cell: cellOf({ element, rowKey: "R2", columnKey: "owner" }),
+    offset: 2,
+  });
   // 検証
-  expect(document.activeElement).toBe(editor("R2", "owner"));
-  expect(caret(editor("R2", "owner"))).toEqual([2, 2]);
+  expect(document.activeElement).toBe(
+    editor({ rowKey: "R2", columnKey: "owner" }),
+  );
+  expect(caret(editor({ rowKey: "R2", columnKey: "owner" }))).toEqual([2, 2]);
   // 実行: Esc を押し、値の右の余白を押す
-  press(editor("R2", "owner"), "Escape");
-  clickCellAt(cellOf(element, "R2", "owner"), "padding");
+  press({
+    target: editor({ rowKey: "R2", columnKey: "owner" }),
+    key: "Escape",
+  });
+  clickCellAt({
+    cell: cellOf({ element, rowKey: "R2", columnKey: "owner" }),
+    offset: "padding",
+  });
   // 検証
-  expect(caret(editor("R2", "owner"))).toEqual([4, 4]);
+  expect(caret(editor({ rowKey: "R2", columnKey: "owner" }))).toEqual([4, 4]);
   // 実行: Esc を押し、行にフォーカスして F2 を押す
-  press(editor("R2", "owner"), "Escape");
+  press({
+    target: editor({ rowKey: "R2", columnKey: "owner" }),
+    key: "Escape",
+  });
   const second = bodyRows(element).find((row) => row.dataset.key === "R2");
   second?.focus();
-  press(second ?? element, "F2");
+  press({ target: second ?? element, key: "F2" });
   // 検証
-  expect(caret(editor("R2", "owner"))).toEqual([4, 4]);
+  expect(caret(editor({ rowKey: "R2", columnKey: "owner" }))).toEqual([4, 4]);
   // 実行: Esc を押し、editCaret を持たない列のセルを押す
-  press(editor("R2", "owner"), "Escape");
-  cellOf(element, "R2", "updated").click();
+  press({
+    target: editor({ rowKey: "R2", columnKey: "owner" }),
+    key: "Escape",
+  });
+  cellOf({ element, rowKey: "R2", columnKey: "updated" }).click();
   // 検証: 値が全て選ばれる
-  expect(caret(editor("R2", "updated"))).toEqual([0, "2026-11-22".length]);
+  expect(caret(editor({ rowKey: "R2", columnKey: "updated" }))).toEqual([
+    0,
+    "2026-11-22".length,
+  ]);
 });
 
 // 空のキーと重なるキーの誤りに、アプリが指定した文言を出す（正常系（行のキーの誤りの文言を指定する））
@@ -1695,10 +2014,13 @@ test("test_normal_when_key_messages_given", async () => {
     emptyKeyMessage: "ID を入力してください",
     duplicateKeyMessage: "{key} はすでにあります",
   };
-  await assign(element, {
-    columns: columns({ owner: { editable: true } }),
-    rows: rows(),
-    features: features({ add }),
+  await assign({
+    element,
+    spec: {
+      columns: columns({ owner: { editable: true } }),
+      rows: rows(),
+      features: features({ add }),
+    },
   });
   const details: MdmarkTableRowAddDetail[] = [];
   element.addEventListener("mdmark-row-add", (event) => {
@@ -1706,9 +2028,15 @@ test("test_normal_when_key_messages_given", async () => {
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   const keyInput = () =>
-    find<HTMLInputElement>(element, ".mdmark-table-add-key");
+    find<HTMLInputElement>({
+      root: element,
+      selector: ".mdmark-table-add-key",
+    });
   const submit = async () => {
-    find<HTMLButtonElement>(element, ".mdmark-table-add-submit").click();
+    find<HTMLButtonElement>({
+      root: element,
+      selector: ".mdmark-table-add-submit",
+    }).click();
     await flush();
   };
   const errorText = () => {
@@ -1716,7 +2044,10 @@ test("test_normal_when_key_messages_given", async () => {
     return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
   };
   // 実行: 行追加を押し、空のまま追加を押す
-  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
   await submit();
   // 検証
@@ -1730,12 +2061,18 @@ test("test_normal_when_key_messages_given", async () => {
   expect(keyInput().getAttribute("aria-invalid")).toBe("true");
   expect(details).toEqual([]);
   // 実行: duplicateKeyMessage を省いて代入し直し、R1 で追加を押す
-  await assign(element, {
-    features: features({
-      add: { keyTitle: add.keyTitle, emptyKeyMessage: add.emptyKeyMessage },
-    }),
+  await assign({
+    element,
+    spec: {
+      features: features({
+        add: { keyTitle: add.keyTitle, emptyKeyMessage: add.emptyKeyMessage },
+      }),
+    },
   });
-  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  find<HTMLButtonElement>({
+    root: element,
+    selector: ".mdmark-table-add-button",
+  }).click();
   await flush();
   await userEvent.fill(keyInput(), "R1");
   await submit();
@@ -1754,7 +2091,7 @@ test("test_normal_when_array_column_rendered", async () => {
   };
   const tags = [["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]];
   const states = ["完了", "blocked", "未着手", "archived", "進行中"];
-  const data = rows().map((row, index) => ({
+  const data = rows().map((...[row, index]) => ({
     ...row,
     values: {
       ...row.values,
@@ -1762,7 +2099,7 @@ test("test_normal_when_array_column_rendered", async () => {
       tags: tags[index] ?? [],
     },
   }));
-  const render = (value: unknown): HTMLElement => {
+  const render = ({ value }: { value: unknown }): HTMLElement => {
     const span = document.createElement("span");
     span.className = "app-tags";
     span.textContent = String(value);
@@ -1789,20 +2126,31 @@ test("test_normal_when_array_column_rendered", async () => {
     features: features(),
   };
   // 実行
-  await assign(first, spec);
+  await assign({ element: first, spec });
   // 検証: render の中身を描いたタグの列
   expect(
-    cellOf(first, "R1", "tags").querySelectorAll("span.app-tags"),
+    cellOf({
+      element: first,
+      rowKey: "R1",
+      columnKey: "tags",
+    }).querySelectorAll("span.app-tags"),
   ).toHaveLength(1);
   expect(
-    cellOf(first, "R1", "tags").querySelectorAll("span.mdmark-cell-chip"),
+    cellOf({
+      element: first,
+      rowKey: "R1",
+      columnKey: "tags",
+    }).querySelectorAll("span.mdmark-cell-chip"),
   ).toHaveLength(0);
   // 実行: タグの絞り込みを開く
-  find<HTMLButtonElement>(headOf(first, "tags"), ".mdmark-filter").click();
-  const drawer = find<HTMLElement>(
-    first,
-    ".mdmark-filter-drawer:not([hidden])",
-  );
+  find<HTMLButtonElement>({
+    root: headOf({ element: first, key: "tags" }),
+    selector: ".mdmark-filter",
+  }).click();
+  const drawer = find<HTMLElement>({
+    root: first,
+    selector: ".mdmark-filter-drawer:not([hidden])",
+  });
   const options = [
     ...drawer.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-options input[type=checkbox]",
@@ -1819,19 +2167,22 @@ test("test_normal_when_array_column_rendered", async () => {
     }
   }
   expect(shownKeys(first).sort()).toEqual(["R1", "R2", "R3", "R5"]);
-  find<HTMLButtonElement>(
-    drawer,
-    '.mdmark-filter-match-button[data-match="all"]',
-  ).click();
+  find<HTMLButtonElement>({
+    root: drawer,
+    selector: '.mdmark-filter-match-button[data-match="all"]',
+  }).click();
   expect(shownKeys(first).sort()).toEqual(["R1", "R5"]);
   // 実行: 状態の絞り込みを開く
-  press(document.activeElement ?? first, "Escape");
-  find<HTMLButtonElement>(headOf(first, "state"), ".mdmark-filter").click();
+  press({ target: document.activeElement ?? first, key: "Escape" });
+  find<HTMLButtonElement>({
+    root: headOf({ element: first, key: "state" }),
+    selector: ".mdmark-filter",
+  }).click();
   const stateCandidates = [
-    ...find<HTMLElement>(
-      first,
-      ".mdmark-filter-drawer:not([hidden])",
-    ).querySelectorAll<HTMLInputElement>(
+    ...find<HTMLElement>({
+      root: first,
+      selector: ".mdmark-filter-drawer:not([hidden])",
+    }).querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-options input[type=checkbox]",
     ),
   ].map((input) => input.value);
@@ -1844,7 +2195,7 @@ test("test_normal_when_array_column_rendered", async () => {
     "blocked",
   ]);
   // 実行: 2 つ目の要素に state を代入する
-  await assign(second, spec);
+  await assign({ element: second, spec });
   second.state = { filters: { tags: { values: ["表"], match: "any" } } };
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
@@ -1865,17 +2216,21 @@ test("test_normal_when_state_pinned_overrides_column", async () => {
   const pressedKeys = (): string[] =>
     ["title", "state", "owner", "updated"].filter(
       (key) =>
-        headOf(element, key)
+        headOf({ element, key })
           .querySelector(".mdmark-pin")
           ?.getAttribute("aria-pressed") === "true",
     );
   const titlePosition = (): string =>
-    getComputedStyle(cellOf(element, "R1", "title")).position;
+    getComputedStyle(cellOf({ element, rowKey: "R1", columnKey: "title" }))
+      .position;
   // 実行
-  await assign(element, {
-    columns: columns(),
-    rows: rows(),
-    features: features(),
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features(),
+    },
   });
   // 検証: 列の定義のとおりタイトルの列をピン止めする
   expect(pressedKeys()).toEqual(["title"]);
@@ -1893,7 +2248,7 @@ test("test_normal_when_state_pinned_overrides_column", async () => {
   expect(pressedKeys()).toEqual([]);
   expect(element.state?.pinned).toEqual([]);
   // 実行: columns を同じ値で指定し直す
-  await assign(element, { columns: columns() });
+  await assign({ element, spec: { columns: columns() } });
   // 検証
   expect(pressedKeys()).toEqual([]);
   expect(states).toEqual([]);

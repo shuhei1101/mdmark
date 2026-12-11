@@ -136,7 +136,7 @@ const runCommand = async (options: {
         launcher: checkLauncher(values.launcher),
         run: options.run,
         sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-        writeFile: (path, data) => writeFile(path, data, "utf8"),
+        writeFile: (...[path, data]) => writeFile(path, data, "utf8"),
       });
     case "write-config":
       if (!values.dir) {
@@ -177,9 +177,9 @@ export const runSetup = async (options: {
 };
 
 /** 外部のコマンドを実行し、終了コードと標準出力を返却する。見つからないコマンドは 127 */
-const runExternal: RunCommand = (command, args) =>
+const runExternal: RunCommand = (...[command, args]) =>
   new Promise((resolve) => {
-    execFile(command, args, (error, stdout) => {
+    execFile(command, args, (...[error, stdout]) => {
       if (error === null) {
         resolve({ code: 0, stdout });
         return;

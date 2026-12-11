@@ -14,10 +14,13 @@ const EXTENSION_DIR = join(REPO_ROOT, "vscode");
 const PACKAGE_TIMEOUT_MS = 180000;
 
 /** `npm --prefix vscode run {script}` を実行し、終了コードと出力を返却する */
-async function runScript(
-  script: string,
-  args: string[] = [],
-): Promise<{ code: number; stdout: string; stderr: string }> {
+async function runScript({
+  script,
+  args = [],
+}: {
+  script: string;
+  args?: string[];
+}): Promise<{ code: number; stdout: string; stderr: string }> {
   try {
     const { stdout, stderr } = await execFileAsync(
       "npm",
@@ -56,7 +59,13 @@ async function listVsix(path: string): Promise<string[]> {
 }
 
 /** .vsix の中のファイルを読み込む */
-async function readVsix(path: string, name: string): Promise<string> {
+async function readVsix({
+  path,
+  name,
+}: {
+  path: string;
+  name: string;
+}): Promise<string> {
   const { stdout } = await execFileAsync("unzip", ["-p", path, name]);
   return stdout;
 }
@@ -77,19 +86,25 @@ suite("拡張機能の配布物を作る", () => {
     ) as { version: string };
     assert.strictEqual(manifest.version, "0.3.2");
     // 実行
-    const check = await runScript("release:check", ["vscode-v0.3.2"]);
-    const packaged = await runScript("package");
+    const check = await runScript({
+      script: "release:check",
+      args: ["vscode-v0.3.2"],
+    });
+    const packaged = await runScript({ script: "package" });
     // 検証
     assert.strictEqual(check.code, 0);
     assert.strictEqual(packaged.code, 0, packaged.stderr);
     const files = await listVsix(vsix);
     const packageJson = JSON.parse(
-      await readVsix(vsix, "extension/package.json"),
+      await readVsix({ path: vsix, name: "extension/package.json" }),
     ) as { version: string; icon: string };
     assert.strictEqual(packageJson.version, "0.3.2");
     assert.ok(files.includes(`extension/${packageJson.icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
-    const vsixManifest = await readVsix(vsix, "extension.vsixmanifest");
+    const vsixManifest = await readVsix({
+      path: vsix,
+      name: "extension.vsixmanifest",
+    });
     assert.ok(
       vsixManifest.includes(
         `Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${packageJson.icon}"`,
@@ -136,8 +151,14 @@ suite("拡張機能の配布物を作る", () => {
   // タグと package.json のバージョンが違うとき、バージョンの比較で止める
   test("test_error_when_version_mismatch", async () => {
     // 実行
-    const mismatch = await runScript("release:check", ["vscode-v0.4.0"]);
-    const malformed = await runScript("release:check", ["vscode-0.3.2"]);
+    const mismatch = await runScript({
+      script: "release:check",
+      args: ["vscode-v0.4.0"],
+    });
+    const malformed = await runScript({
+      script: "release:check",
+      args: ["vscode-0.3.2"],
+    });
     // 検証
     assert.strictEqual(mismatch.code, 1);
     assert.ok(mismatch.stderr.includes("0.4.0"));

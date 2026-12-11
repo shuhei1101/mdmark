@@ -82,10 +82,16 @@ export const parseCsv = (text: string): string[][] => {
 };
 
 /** 値を、改行を `<br>` にした行内のトークンにする */
-const cellInline = (state: StateCore, value: string): Token => {
+const cellInline = ({
+  state,
+  value,
+}: {
+  state: StateCore;
+  value: string;
+}): Token => {
   const inline = new state.Token("inline", "", 0);
   inline.content = value;
-  inline.children = value.split(/\r?\n/).flatMap((line, index) => {
+  inline.children = value.split(/\r?\n/).flatMap((...[line, index]) => {
     const text = new state.Token("text", "", 0);
     text.content = line;
     if (index === 0) {
@@ -109,7 +115,15 @@ const tableTokens = (options: {
   const { state, fence, rows } = options;
   const level = fence.level;
   const tokens: Token[] = [];
-  const push = (type: string, tag: string, place: TagPlace) => {
+  const push = ({
+    type,
+    tag,
+    place,
+  }: {
+    type: string;
+    tag: string;
+    place: TagPlace;
+  }) => {
     const token = new state.Token(type, tag, place.nesting);
     token.block = true;
     token.level = level + place.depth;
@@ -119,42 +133,50 @@ const tableTokens = (options: {
     tokens.push(token);
     return token;
   };
-  const open = push("table_open", "table", { nesting: 1, depth: 0 });
+  const open = push({
+    type: "table_open",
+    tag: "table",
+    place: { nesting: 1, depth: 0 },
+  });
   open.meta = { rawCsv: fence.content } satisfies CsvTableMeta;
   const [head = [], ...body] = rows;
-  push("thead_open", "thead", { nesting: 1, depth: 1 });
-  push("tr_open", "tr", { nesting: 1, depth: 2 });
+  push({ type: "thead_open", tag: "thead", place: { nesting: 1, depth: 1 } });
+  push({ type: "tr_open", tag: "tr", place: { nesting: 1, depth: 2 } });
   for (const value of head) {
-    push("th_open", "th", { nesting: 1, depth: 3 });
-    const inline = cellInline(state, value);
+    push({ type: "th_open", tag: "th", place: { nesting: 1, depth: 3 } });
+    const inline = cellInline({ state, value });
     inline.level = level + 4;
     tokens.push(inline);
-    push("th_close", "th", { nesting: -1, depth: 3 });
+    push({ type: "th_close", tag: "th", place: { nesting: -1, depth: 3 } });
   }
-  push("tr_close", "tr", { nesting: -1, depth: 2 });
-  push("thead_close", "thead", { nesting: -1, depth: 1 });
+  push({ type: "tr_close", tag: "tr", place: { nesting: -1, depth: 2 } });
+  push({ type: "thead_close", tag: "thead", place: { nesting: -1, depth: 1 } });
   if (body.length) {
-    push("tbody_open", "tbody", { nesting: 1, depth: 1 });
+    push({ type: "tbody_open", tag: "tbody", place: { nesting: 1, depth: 1 } });
     for (const row of body) {
-      push("tr_open", "tr", { nesting: 1, depth: 2 });
+      push({ type: "tr_open", tag: "tr", place: { nesting: 1, depth: 2 } });
       for (const value of row) {
-        push("td_open", "td", { nesting: 1, depth: 3 });
-        const inline = cellInline(state, value);
+        push({ type: "td_open", tag: "td", place: { nesting: 1, depth: 3 } });
+        const inline = cellInline({ state, value });
         inline.level = level + 4;
         tokens.push(inline);
-        push("td_close", "td", { nesting: -1, depth: 3 });
+        push({ type: "td_close", tag: "td", place: { nesting: -1, depth: 3 } });
       }
-      push("tr_close", "tr", { nesting: -1, depth: 2 });
+      push({ type: "tr_close", tag: "tr", place: { nesting: -1, depth: 2 } });
     }
-    push("tbody_close", "tbody", { nesting: -1, depth: 1 });
+    push({
+      type: "tbody_close",
+      tag: "tbody",
+      place: { nesting: -1, depth: 1 },
+    });
   }
-  push("table_close", "table", { nesting: -1, depth: 0 });
+  push({ type: "table_close", tag: "table", place: { nesting: -1, depth: 0 } });
   return tokens;
 };
 
 /** `csv` がオンなら、言語 `csv` で中身が空でないコードブロックを、1 行目を見出しにした表のトークンにする。列の数が見出しと違う行はそろえて警告を差し込む */
 export const buildCsvTables = (state: StateCore): void => {
-  if (!featureOn(state, "csv")) {
+  if (!featureOn({ state, name: "csv" })) {
     return;
   }
   state.tokens = state.tokens.flatMap((token) => {
@@ -165,12 +187,15 @@ export const buildCsvTables = (state: StateCore): void => {
     const rows = parseCsv(token.content);
     const width = rows[0]?.length ?? 0;
     const mismatched: number[] = [];
-    const fitted = rows.map((row, index) => {
+    const fitted = rows.map((...[row, index]) => {
       if (row.length === width) {
         return row;
       }
       mismatched.push(index + 1);
-      return Array.from({ length: width }, (_, column) => row[column] ?? "");
+      return Array.from(
+        { length: width },
+        (...[_, column]) => row[column] ?? "",
+      );
     });
     const tokens = tableTokens({ state, fence: token, rows: fitted });
     if (mismatched.length === 0) {
@@ -178,8 +203,11 @@ export const buildCsvTables = (state: StateCore): void => {
     }
     const lines = mismatched.map((line) => `${line} 行目`).join("・");
     return [
-      warningBlock(state, {
-        message: `CSV の ${lines}の列の数が、見出しの行の ${width} 列と違います。見出しの列の数にそろえて表示しています。`,
+      warningBlock({
+        state,
+        warning: {
+          message: `CSV の ${lines}の列の数が、見出しの行の ${width} 列と違います。見出しの列の数にそろえて表示しています。`,
+        },
       }),
       ...tokens,
     ];

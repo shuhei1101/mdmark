@@ -11,17 +11,20 @@ afterAll(holder.close);
 const BLOCK = ".mdmark-diff-block";
 
 /** 色を適用したブロックの背景色の計算値と、種類ごとの地の色の変数の値 */
-async function backgrounds(
-  page: Page,
-  kind: "add" | "del",
-): Promise<{ actual: string; expected: string }> {
+async function backgrounds({
+  page,
+  kind,
+}: {
+  page: Page;
+  kind: "add" | "del";
+}): Promise<{ actual: string; expected: string }> {
   const actual = await page
     .locator(BLOCK)
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  const expected = await resolveColor(
+  const expected = await resolveColor({
     page,
-    `var(--mdmark-color-diff-${kind}-bg)`,
-  );
+    expression: `var(--mdmark-color-diff-${kind}-bg)`,
+  });
   return { actual, expected };
 }
 
@@ -44,13 +47,16 @@ test("test_add_paragraph", async () => {
   const block = page.locator(`div${BLOCK}`);
   await expect(block.getAttribute("data-kind")).resolves.toBe("add");
   await expect(marks(page)).resolves.toEqual({ name: "追加:", sign: "+" });
-  const { actual, expected } = await backgrounds(page, "add");
+  const { actual, expected } = await backgrounds({ page, kind: "add" });
   expect(actual).toBe(expected);
   const sign = page.locator(`${BLOCK} .mdmark-diff-block-sign`);
   await expect(sign.getAttribute("aria-hidden")).resolves.toBe("true");
   const color = await sign.evaluate((el) => getComputedStyle(el).color);
   expect(color).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-sign)"),
+    await resolveColor({
+      page,
+      expression: "var(--mdmark-color-diff-add-sign)",
+    }),
   );
   // 変えていない段落と文字の位置が一致する
   const lefts = await page.evaluate(() =>
@@ -71,7 +77,7 @@ test("test_del_paragraph", async () => {
     page.locator(`div${BLOCK}`).getAttribute("data-kind"),
   ).resolves.toBe("del");
   await expect(marks(page)).resolves.toEqual({ name: "削除:", sign: "−" });
-  const { actual, expected } = await backgrounds(page, "del");
+  const { actual, expected } = await backgrounds({ page, kind: "del" });
   expect(actual).toBe(expected);
   await expect(
     page.locator(`${BLOCK} [data-source-line]`).count(),
@@ -84,7 +90,7 @@ test("test_add_heading", async () => {
   const page = await holder.openStory("parts-diffblocks--add-heading");
   // 検証
   await expect(marks(page)).resolves.toEqual({ name: "追加:", sign: "+" });
-  const { actual, expected } = await backgrounds(page, "add");
+  const { actual, expected } = await backgrounds({ page, kind: "add" });
   expect(actual).toBe(expected);
   const sizes = await page.evaluate(() => ({
     heading: Number.parseFloat(
@@ -114,7 +120,7 @@ test("test_table_row_del", async () => {
   await expect(first.locator('[aria-hidden="true"]').innerText()).resolves.toBe(
     "−",
   );
-  const { actual, expected } = await backgrounds(page, "del");
+  const { actual, expected } = await backgrounds({ page, kind: "del" });
   expect(actual).toBe(expected);
 });
 
@@ -186,7 +192,7 @@ test("test_code_block", async () => {
   // 準備・実行
   const page = await holder.openStory("parts-diffblocks--code-block");
   // 検証
-  const { actual, expected } = await backgrounds(page, "add");
+  const { actual, expected } = await backgrounds({ page, kind: "add" });
   expect(actual).toBe(expected);
   const code = await page
     .locator(`${BLOCK} pre`)
@@ -199,7 +205,7 @@ test("test_callout", async () => {
   // 準備・実行
   const page = await holder.openStory("parts-diffblocks--callout");
   // 検証
-  const { actual, expected } = await backgrounds(page, "del");
+  const { actual, expected } = await backgrounds({ page, kind: "del" });
   expect(actual).toBe(expected);
   await expect(page.locator(`${BLOCK} .mdmark-callout`).count()).resolves.toBe(
     1,

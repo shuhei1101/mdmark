@@ -78,7 +78,7 @@ async function expectAligned(page: Page): Promise<void> {
   const afterTops = after.cells.map((cell) => cell.top);
   expect(
     before.cells.map(
-      (cell, index) => Math.abs(cell.top - (afterTops[index] ?? 0)) < 1,
+      (...[cell, index]) => Math.abs(cell.top - (afterTops[index] ?? 0)) < 1,
     ),
   ).toEqual(before.cells.map(() => true));
   const gaps = [...before.cells, ...after.cells].filter(
@@ -157,7 +157,7 @@ test("test_dark", async () => {
     .first()
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(actual).toBe(
-    await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
+    await resolveColor({ page, expression: "var(--mdmark-color-diff-add-bg)" }),
   );
 });
 

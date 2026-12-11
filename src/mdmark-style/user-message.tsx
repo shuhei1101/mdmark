@@ -150,10 +150,13 @@ const termNode = (options: {
 };
 
 /** 装飾ごとの Text の属性 */
-const styleProps = (
-  char: StyledChar,
-  theme: string | undefined,
-): Record<string, unknown> => ({
+const styleProps = ({
+  char,
+  theme,
+}: {
+  char: StyledChar;
+  theme: string | undefined;
+}): Record<string, unknown> => ({
   ...(char.bold ? { bold: true } : {}),
   ...(char.code
     ? { color: styleColor({ name: "heading", theme }), mono: true }
@@ -217,7 +220,7 @@ const inlineNodes = (options: {
         ),
       ];
     case "kbd":
-      return (segment.keys ?? []).flatMap((name, index) => [
+      return (segment.keys ?? []).flatMap((...[name, index]) => [
         index === 0
           ? undefined
           : h(Text, { key: `${key}-join-${index}`, dimColor: true }, "+"),
@@ -266,7 +269,7 @@ const textRuns = (options: {
   }
   return runs.map((run) =>
     run.mark === undefined
-      ? h(Text, { ...base, ...styleProps(run.char, theme) }, run.text)
+      ? h(Text, { ...base, ...styleProps({ char: run.char, theme }) }, run.text)
       : termNode({
           elements,
           mark: run.mark,
@@ -315,16 +318,22 @@ export const renderFootnotes = (options: {
   );
 
 /** 用語集を集めて本文と照合する。用語集を読み込めなければデバッグログに理由を記載して空を返却する */
-export async function termMarksOf(
-  $: RenderEngine,
-  options: { settings: StyleSettings; text: string },
-): Promise<TermMark[]> {
+export async function termMarksOf({
+  $,
+  options,
+}: {
+  $: RenderEngine;
+  options: { settings: StyleSettings; text: string };
+}): Promise<TermMark[]> {
   const { settings, text } = options;
   if (!settings.parts.terms || settings.glossary === undefined) {
     return [];
   }
   try {
-    const glossary = await loadGlossary($, { configPath: settings.glossary });
+    const glossary = await loadGlossary({
+      $,
+      options: { configPath: settings.glossary },
+    });
     return matchTerms({ glossary, text });
   } catch (error) {
     if (!(error instanceof GlossaryError)) {
@@ -337,9 +346,11 @@ export async function termMarksOf(
 
 /** `UserMessage` の `ui.render` で、描き換える条件を満たすときだけ、行頭の `❯` と用語のマーカー付きの本文を背景の帯の Box で描く */
 export async function renderUserMessage(
-  $: RenderEngine,
-  e: RenderEvent,
-  next: (e: RenderEvent) => Promise<UiNode>,
+  ...[$, e, next]: [
+    $: RenderEngine,
+    e: RenderEvent,
+    next: (e: RenderEvent) => Promise<UiNode>,
+  ]
 ): Promise<UiNode> {
   let settings: StyleSettings;
   try {
@@ -361,7 +372,7 @@ export async function renderUserMessage(
     return next(e);
   }
   const text = e.props.text;
-  const marks = await termMarksOf($, { settings, text });
+  const marks = await termMarksOf({ $, options: { settings, text } });
   if (marks.length === 0) {
     return next(e);
   }
@@ -369,7 +380,7 @@ export async function renderUserMessage(
   const { Box, Text } = elements;
   const theme = (await $.settings.read({ key: "theme" })) as string | undefined;
   const width = e.viewport?.columns;
-  const lines = text.split("\n").map((line, index) =>
+  const lines = text.split("\n").map((...[line, index]) =>
     renderTermText({
       elements,
       line,

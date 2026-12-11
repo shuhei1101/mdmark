@@ -8,7 +8,7 @@ const WARNING_TITLE = "記載の警告";
 function renderInline(text: string): string {
   return text
     .split("`")
-    .map((part, index) =>
+    .map((...[part, index]) =>
       index % 2 === 1 ? `<code>${escapeHtml(part)}</code>` : escapeHtml(part),
     )
     .join("");

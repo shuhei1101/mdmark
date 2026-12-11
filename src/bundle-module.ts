@@ -92,11 +92,15 @@ const localPlugin: Plugin = {
 };
 
 /** URL かファイルのモジュールを、import する先も含めて指定した esbuild の `build` で 1 つの ES モジュールのコードにまとめる。届かない・まとめられないときは例外を投げずに理由を返却する */
-export async function bundleModule(
-  entry: string,
-  baseDir: string,
-  deps: { fetchText?: FetchText; build: BuildFunction },
-): Promise<{ code: string } | { error: string }> {
+export async function bundleModule({
+  entry,
+  baseDir,
+  deps,
+}: {
+  entry: string;
+  baseDir: string;
+  deps: { fetchText?: FetchText; build: BuildFunction };
+}): Promise<{ code: string } | { error: string }> {
   const { fetchText, build } = deps;
   try {
     const result = await build({

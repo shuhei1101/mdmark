@@ -31,7 +31,7 @@ export const renderSteps = (options: {
   return h(
     Box,
     { key: `steps-${block.line}`, flexDirection: "column" },
-    ...items.flatMap((item, index) => [
+    ...items.flatMap((...[item, index]) => [
       h(
         Box,
         { key: `step-${index}`, flexDirection: "row" },
@@ -61,7 +61,7 @@ export const renderTree = (options: {
   return h(
     Box,
     { key: `tree-${block.line}`, flexDirection: "column" },
-    ...lines.map((line, index) => {
+    ...lines.map((...[line, index]) => {
       const pad =
         noteAt - displayWidth(`${line.rule}${line.name}`) + TREE_NOTE_GAP;
       return h(
@@ -90,7 +90,7 @@ export const renderStack = (options: {
   return h(
     Box,
     { key: `stack-${block.line}`, flexDirection: "column" },
-    ...(block.stack?.sections ?? []).map((section, index) =>
+    ...(block.stack?.sections ?? []).map((...[section, index]) =>
       section.title === undefined
         ? h(
             Box,

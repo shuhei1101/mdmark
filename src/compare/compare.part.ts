@@ -162,10 +162,13 @@ const renderShown = (options: {
 };
 
 /** 範囲の要素の `data-shown`・`data-narrow` の属性 */
-const rootAttributes = (
-  shown: CompareMode | undefined,
-  narrow: boolean,
-): string =>
+const rootAttributes = ({
+  shown,
+  narrow,
+}: {
+  shown: CompareMode | undefined;
+  narrow: boolean;
+}): string =>
   `${shown === undefined ? "" : ` data-shown="${shown}"`}${narrow ? " data-narrow" : ""}`;
 
 /** 部品設計『2つの文を比べる』の HTML を返却する。`shown` が無ければ 2 つの文を名前つきで順に出し、`shown` があれば見せ方のバーとその見せ方の中身を出す。`narrow` なら `data-narrow` を付ける。`collapse` が `closed`・`open` なら折り畳みに入れる */
@@ -208,7 +211,7 @@ export const renderCompare = (options: {
   } = options;
   const textElements = (hidden: boolean): string =>
     texts
-      .map((text, index) =>
+      .map((...[text, index]) =>
         renderText({
           name: names[index] ?? "",
           text,
@@ -232,7 +235,7 @@ export const renderCompare = (options: {
     const kept = sources === undefined ? "" : textElements(true);
     inner = `<div class="mdmark-compare-bar"><div class="mdmark-compare-lead">${lead}</div>${renderModeButtons(shown)}</div><div class="mdmark-compare-body">${body}</div>${kept}`;
   }
-  const compare = `<div class="mdmark-compare" data-mode="${mode}"${rootAttributes(shown, narrow)}>${inner}</div>`;
+  const compare = `<div class="mdmark-compare" data-mode="${mode}"${rootAttributes({ shown, narrow })}>${inner}</div>`;
   if (collapse === "none") {
     return compare;
   }

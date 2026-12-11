@@ -20,10 +20,13 @@ export type CardGridItem = {
 const INLINE_ICON_CLASS = 'class="mdmark-inline-icon"';
 
 /** カードのアイコン: 行内のアイコンの要素に、カードのアイコンの class を追加する */
-const renderIcon = (
-  name: string,
-  icons: Record<string, MdmarkIconNode> | undefined,
-): string => {
+const renderIcon = ({
+  name,
+  icons,
+}: {
+  name: string;
+  icons: Record<string, MdmarkIconNode> | undefined;
+}): string => {
   const node =
     (bundledIconNode(name) as MdmarkIconNode | undefined) ??
     (icons && Object.hasOwn(icons, name) ? icons[name] : undefined);
@@ -34,11 +37,15 @@ const renderIcon = (
 };
 
 /** カード 1 枚の HTML。許すリンク先を持つときだけリンクにする */
-const renderItem = (
-  item: CardGridItem,
-  icons: Record<string, MdmarkIconNode> | undefined,
-): string => {
-  const icon = item.icon === undefined ? "" : renderIcon(item.icon, icons);
+const renderItem = ({
+  item,
+  icons,
+}: {
+  item: CardGridItem;
+  icons: Record<string, MdmarkIconNode> | undefined;
+}): string => {
+  const icon =
+    item.icon === undefined ? "" : renderIcon({ name: item.icon, icons });
   const title = `<span class="mdmark-card-grid-title">${item.title}</span>`;
   const description =
     item.description === undefined || item.description === ""
@@ -58,7 +65,7 @@ export const renderCardGrid = (options: {
   icons?: Record<string, MdmarkIconNode> | undefined;
 }): string => {
   const items = options.items
-    .map((item) => `<li>${renderItem(item, options.icons)}</li>`)
+    .map((item) => `<li>${renderItem({ item, icons: options.icons })}</li>`)
     .join("");
   return `<ul class="mdmark-card-grid">${items}</ul>`;
 };

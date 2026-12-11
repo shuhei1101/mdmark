@@ -183,10 +183,13 @@ function toList(value: unknown): string[] | undefined {
 }
 
 /** 列名を `.` で分けてレコードの入れ子の列をたどる。たどれなければ `found` が `false` */
-function readColumn(
-  record: Record<string, unknown>,
-  column: string,
-): { found: boolean; value: unknown } {
+function readColumn({
+  record,
+  column,
+}: {
+  record: Record<string, unknown>;
+  column: string;
+}): { found: boolean; value: unknown } {
   let current: unknown = record;
   for (const part of column.split(".")) {
     if (!isRecord(current) || !Object.hasOwn(current, part)) {
@@ -205,7 +208,7 @@ function readAliasKey(options: {
 }): { present: boolean; raw?: unknown; missing?: string } {
   const { record, column, key } = options;
   if (isFilled(column)) {
-    const read = readColumn(record, column);
+    const read = readColumn({ record, column });
     return read.found
       ? { present: true, raw: read.value }
       : { present: false, missing: column };
@@ -216,10 +219,13 @@ function readAliasKey(options: {
 }
 
 /** 並びで持つキーは並びに、それ以外は文字列にする（合わない値は `undefined`） */
-function toAliasValue(
-  key: string,
-  raw: unknown,
-): string | string[] | undefined {
+function toAliasValue({
+  key,
+  raw,
+}: {
+  key: string;
+  raw: unknown;
+}): string | string[] | undefined {
   return LIST_KEYS.has(key) ? toList(raw) : toText(raw);
 }
 
@@ -233,7 +239,7 @@ function nameOf(options: {
   const bodyPath =
     bodyFile === undefined
       ? undefined
-      : toText(readColumn(record, bodyFile).value);
+      : toText(readColumn({ record, column: bodyFile }).value);
   return bodyPath === undefined ? fallbackName : baseName(bodyPath);
 }
 
@@ -259,7 +265,9 @@ export function readAliasRecord(options: {
     if (read.missing !== undefined) {
       missing.push({ key, field: read.missing });
     }
-    const value = read.present ? toAliasValue(key, read.raw) : undefined;
+    const value = read.present
+      ? toAliasValue({ key, raw: read.raw })
+      : undefined;
     if (value !== undefined) {
       values[key] = value;
     }
@@ -293,10 +301,13 @@ export function checkAliasFields(options: {
 }
 
 /** 照合に使用できるエイリアスの行なら、その種類（`env`・知らない種類・必須のキーが空・前と同じ `id` は `undefined`） */
-function usableType(
-  item: Record<string, unknown>,
-  seen: Set<string>,
-): MdmarkAliasType | undefined {
+function usableType({
+  item,
+  seen,
+}: {
+  item: Record<string, unknown>;
+  seen: Set<string>;
+}): MdmarkAliasType | undefined {
   const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
   if (type === undefined || type === "env") {
     return undefined;
@@ -310,10 +321,13 @@ function usableType(
 }
 
 /** 照合に使用できる行から、エイリアス 1 件を作る */
-function toUsableAlias(
-  item: Record<string, unknown> & { id: string; name: string },
-  type: MdmarkAliasType,
-): MdmarkAlias {
+function toUsableAlias({
+  item,
+  type,
+}: {
+  item: Record<string, unknown> & { id: string; name: string };
+  type: MdmarkAliasType;
+}): MdmarkAlias {
   const list = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter(isFilled) : [];
   const alias: MdmarkAlias = {
@@ -409,23 +423,27 @@ export function usableAliases(aliases: readonly unknown[]): MdmarkAlias[] {
   const seen = new Set<string>();
   const usable: MdmarkAlias[] = [];
   for (const item of aliases) {
-    const type = isRecord(item) ? usableType(item, seen) : undefined;
+    const type = isRecord(item) ? usableType({ item, seen }) : undefined;
     if (!isRecord(item) || type === undefined) {
       continue;
     }
     const row = item as Record<string, unknown> & { id: string; name: string };
     seen.add(row.id);
-    usable.push(toUsableAlias(row, type));
+    usable.push(toUsableAlias({ item: row, type }));
   }
   return usable;
 }
 
 /** 検めて残した値と行の種類から、エイリアス 1 件を作る */
-function toAlias(
-  values: AliasValues,
-  aliasType: MdmarkAliasType,
-  extra: { row: string; details: MdmarkAliasDetail[] | undefined },
-): MdmarkAlias {
+function toAlias({
+  values,
+  aliasType,
+  extra,
+}: {
+  values: AliasValues;
+  aliasType: MdmarkAliasType;
+  extra: { row: string; details: MdmarkAliasDetail[] | undefined };
+}): MdmarkAlias {
   const text = (key: (typeof ALIAS_KEYS)[number]): string | undefined =>
     typeof values[key] === "string" ? (values[key] as string) : undefined;
   const list = (key: (typeof ALIAS_KEYS)[number]): string[] | undefined =>
@@ -474,7 +492,13 @@ function baseName(path: string): string {
 }
 
 /** レコードのパスにキーを `.` で続ける。レコードのパスが空ならキーだけ */
-function joinWhere(recordPath: string, key: string): string {
+function joinWhere({
+  recordPath,
+  key,
+}: {
+  recordPath: string;
+  key: string;
+}): string {
   return recordPath === "" ? key : `${recordPath}.${key}`;
 }
 
@@ -497,7 +521,7 @@ type AliasRow = {
 };
 
 /** `metadata` に列名を記載したキーは列名、それ以外はエイリアスのキー */
-function columnOf(row: AliasRow, key: string): string {
+function columnOf({ row, key }: { row: AliasRow; key: string }): string {
   const column = row.metadata[key];
   return isFilled(column) ? column : key;
 }
@@ -517,11 +541,15 @@ function isEnabledRow(row: unknown): row is Record<string, unknown> & {
 }
 
 /** 設定の `aliases` の行を読み込む。形の合わない行・`enabled: false` の行は `undefined`、前と同じ `id`・知らない種類の行はずれを加えて `undefined` */
-function acceptRow(
-  build: AliasBuild,
-  row: unknown,
-  rowPosition: number,
-): AliasRow | undefined {
+function acceptRow({
+  build,
+  row,
+  rowPosition,
+}: {
+  build: AliasBuild;
+  row: unknown;
+  rowPosition: number;
+}): AliasRow | undefined {
   if (!isEnabledRow(row)) {
     return undefined;
   }
@@ -557,11 +585,15 @@ function acceptRow(
 }
 
 /** ファイルの中身のレコードと、レコードのパス。`records` の配列が無ければずれを加えて `undefined` */
-function recordsOf(
-  build: AliasBuild,
-  row: AliasRow,
-  source: MdmarkAliasSource,
-): Array<{ record: unknown; path: string }> | undefined {
+function recordsOf({
+  build,
+  row,
+  source,
+}: {
+  build: AliasBuild;
+  row: AliasRow;
+  source: MdmarkAliasSource;
+}): Array<{ record: unknown; path: string }> | undefined {
   const { recordsKey } = row;
   if (recordsKey === undefined) {
     return [{ record: source.data, path: "" }];
@@ -576,30 +608,34 @@ function recordsOf(
     });
     return undefined;
   }
-  return list.map((record, position) => ({
+  return list.map((...[record, position]) => ({
     record,
     path: `${recordsKey}[${position}]`,
   }));
 }
 
 /** 必須のキーが空のずれを、空のキーごとに加える */
-function pushRequiredProblems(
-  build: AliasBuild,
-  row: AliasRow,
-  at: { source: MdmarkAliasSource; path: string; keys: string[] },
-): void {
+function pushRequiredProblems({
+  build,
+  row,
+  at,
+}: {
+  build: AliasBuild;
+  row: AliasRow;
+  at: { source: MdmarkAliasSource; path: string; keys: string[] };
+}): void {
   const { source, path, keys } = at;
   const head =
     path === "" ? `\`${source.path}\`` : `\`${source.path}\` の \`${path}\``;
   for (const key of keys) {
-    const column = columnOf(row, key);
+    const column = columnOf({ row, key });
     const sentence =
       key === "url" && row.aliasType === "env"
         ? `${head} の \`url\` と \`port\` が両方空です。URL かポートを記載してください。`
         : `${head} の \`${column}\` が空です。${ALIAS_KEY_LABELS[key] ?? key}を記載してください。`;
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, column),
+      where: joinWhere({ recordPath: path, key: column }),
       kind: "alias_required_empty",
       message: sentence,
     });
@@ -607,15 +643,19 @@ function pushRequiredProblems(
 }
 
 /** レコード 1 つに行の `metadata` を適用して、エイリアスを加える。列が無い・必須のキーが空・前と同じ `id` のレコードは、ずれを加えて飛ばす */
-function takeRecord(
-  build: AliasBuild,
-  row: AliasRow,
+function takeRecord({
+  build,
+  row,
+  at,
+}: {
+  build: AliasBuild;
+  row: AliasRow;
   at: {
     source: MdmarkAliasSource;
     record: Record<string, unknown>;
     path: string;
-  },
-): void {
+  };
+}): void {
   const { source, record, path } = at;
   const fallbackName =
     row.recordsKey === undefined
@@ -630,7 +670,7 @@ function takeRecord(
   for (const { key, field } of missing) {
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, field),
+      where: joinWhere({ recordPath: path, key: field }),
       kind: "alias_field_missing",
       message: `\`metadata.${key}\` が指す列 \`${field}\` がレコードにありません。列を記載するか、\`metadata.${key}\` を修正してください。`,
     });
@@ -640,14 +680,18 @@ function takeRecord(
   }
   const checked = checkAliasFields({ aliasType: row.aliasType, values });
   if (checked !== undefined) {
-    pushRequiredProblems(build, row, { source, path, keys: checked.keys });
+    pushRequiredProblems({
+      build,
+      row,
+      at: { source, path, keys: checked.keys },
+    });
     return;
   }
   const id = values.id as string;
   if (build.aliasIds.has(id)) {
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, columnOf(row, "id")),
+      where: joinWhere({ recordPath: path, key: columnOf({ row, key: "id" }) }),
       kind: "duplicate_alias_id",
       message: `エイリアスの \`id\` \`${id}\` が前のエイリアスと同じです。\`id\` を変えてください。`,
     });
@@ -656,11 +700,16 @@ function takeRecord(
   build.aliasIds.add(id);
   if (row.aliasType !== "env") {
     const details = readAliasDetails({
-      value: readColumn(record, columnOf(row, "details")).value,
+      value: readColumn({ record, column: columnOf({ row, key: "details" }) })
+        .value,
       sourcePath: source.path,
     });
     build.aliases.push(
-      toAlias(values, row.aliasType, { row: row.id, details }),
+      toAlias({
+        values,
+        aliasType: row.aliasType,
+        extra: { row: row.id, details },
+      }),
     );
   }
 }
@@ -682,15 +731,15 @@ export function buildAliases(input: {
     aliasIds: new Set(),
     configFile,
   };
-  rows.forEach((item, rowPosition) => {
-    const row = acceptRow(build, item, rowPosition);
+  rows.forEach((...[item, rowPosition]) => {
+    const row = acceptRow({ build, row: item, rowPosition });
     if (!row) {
       return;
     }
     for (const source of sources.filter((entry) => entry.rowId === row.id)) {
-      for (const { record, path } of recordsOf(build, row, source) ?? []) {
+      for (const { record, path } of recordsOf({ build, row, source }) ?? []) {
         if (isRecord(record)) {
-          takeRecord(build, row, { source, record, path });
+          takeRecord({ build, row, at: { source, record, path } });
         }
       }
     }

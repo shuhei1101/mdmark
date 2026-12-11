@@ -85,17 +85,26 @@ export function renderCommentMark(props: {
 }
 
 /** 本文の欄の通知の HTML を返却する。`message` が空なら隠す */
-function renderError(message: string, id?: string): string {
+function renderError({
+  message,
+  id,
+}: {
+  message: string;
+  id?: string;
+}): string {
   const icon = iconSvgOf(iconNodeBody(CircleAlert));
   const idAttribute = id === undefined ? "" : ` id="${escapeHtml(id)}"`;
   return `<p class="mdmark-comment-error"${idAttribute} role="alert"${message === "" ? " hidden" : ""}>${icon}<span>${escapeHtml(message)}</span></p>`;
 }
 
 /** 本文を書き換える入力欄の項目 */
-function renderEditItem(
-  edit: { draft: string; state: CommentFormState; fieldId: string },
-  idAttribute: string,
-): string {
+function renderEditItem({
+  edit,
+  idAttribute,
+}: {
+  edit: { draft: string; state: CommentFormState; fieldId: string };
+  idAttribute: string;
+}): string {
   const message =
     edit.state === "empty"
       ? COMMENT_MESSAGES.empty
@@ -104,7 +113,7 @@ function renderEditItem(
         : "";
   const saving = edit.state === "saving";
   const errorId = `${edit.fieldId}-error`;
-  return `<li class="mdmark-comment-item"${idAttribute}><form novalidate${saving ? ' aria-busy="true"' : ""}><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${escapeHtml(errorId)}"${message === "" ? "" : ' aria-invalid="true"'}>${escapeHtml(edit.draft)}</textarea></label>${renderError(message, errorId)}<div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel-edit">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "保存"}</button></div></form></li>`;
+  return `<li class="mdmark-comment-item"${idAttribute}><form novalidate${saving ? ' aria-busy="true"' : ""}><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${escapeHtml(errorId)}"${message === "" ? "" : ' aria-invalid="true"'}>${escapeHtml(edit.draft)}</textarea></label>${renderError({ message, id: errorId })}<div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel-edit">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "保存"}</button></div></form></li>`;
 }
 
 /** 削除の確認を出す項目 */
@@ -116,18 +125,44 @@ function renderConfirmItem(options: {
   const { text, state, idAttribute } = options;
   const removing = state === "removing";
   const error =
-    state === "failed" ? renderError(COMMENT_MESSAGES.removeFailed) : "";
+    state === "failed"
+      ? renderError({ message: COMMENT_MESSAGES.removeFailed })
+      : "";
   return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}${error}<div class="mdmark-comment-confirm"><p>${escapeHtml(COMMENT_MESSAGES.removeConfirm)}</p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel-remove">キャンセル</button><button class="mdmark-comment-button is-danger" type="button" data-action="confirm-remove"${removing ? " disabled" : ""}>${removing ? "削除しています…" : "削除"}</button></div></div></li>`;
 }
 
 /** 「編集」「削除」のアイコンのボタン */
-function renderIconButtons(canEdit: boolean, canRemove: boolean): string {
-  const iconButton = (action: string, label: string, icon: string): string =>
+function renderIconButtons({
+  canEdit,
+  canRemove,
+}: {
+  canEdit: boolean;
+  canRemove: boolean;
+}): string {
+  const iconButton = ({
+    action,
+    label,
+    icon,
+  }: {
+    action: string;
+    label: string;
+    icon: string;
+  }): string =>
     `<button class="mdmark-comment-icon-button" type="button" data-action="${action}" aria-label="${label}" title="${label}">${icon}</button>`;
   return [
-    canEdit ? iconButton("edit", "編集", iconSvgOf(iconNodeBody(Pencil))) : "",
+    canEdit
+      ? iconButton({
+          action: "edit",
+          label: "編集",
+          icon: iconSvgOf(iconNodeBody(Pencil)),
+        })
+      : "",
     canRemove
-      ? iconButton("remove", "削除", iconSvgOf(iconNodeBody(Trash2)))
+      ? iconButton({
+          action: "remove",
+          label: "削除",
+          icon: iconSvgOf(iconNodeBody(Trash2)),
+        })
       : "",
   ].join("");
 }
@@ -151,7 +186,7 @@ export function renderCommentItem(props: {
   const idAttribute =
     id === undefined ? "" : ` data-comment-id="${escapeHtml(id)}"`;
   if (edit) {
-    return renderEditItem(edit, idAttribute);
+    return renderEditItem({ edit, idAttribute });
   }
   const text = `<p class="mdmark-comment-body">${escapeHtml(body)}</p>`;
   if (confirm) {
@@ -160,7 +195,7 @@ export function renderCommentItem(props: {
   if (!canEdit && !canRemove) {
     return `<li${idAttribute}>${text}</li>`;
   }
-  return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}<div class="mdmark-comment-icon-actions">${renderIconButtons(canEdit, canRemove)}</div></li>`;
+  return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}<div class="mdmark-comment-icon-actions">${renderIconButtons({ canEdit, canRemove })}</div></li>`;
 }
 
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
@@ -203,7 +238,7 @@ export function renderCommentBubble(props: {
   } = props;
   const close = iconSvgOf(iconNodeBody(X));
   const items = bodies
-    .map((body, index) =>
+    .map((...[body, index]) =>
       renderCommentItem({
         body,
         id: ids?.[index],

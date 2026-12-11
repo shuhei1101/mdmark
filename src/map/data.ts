@@ -152,10 +152,13 @@ export const jsonPaths = (
     return JSON.parse(source.slice(start, at)) as string;
   };
   /** オブジェクトのキーか配列の要素のパスを、始まる行とともに記録する */
-  const childPath = (
-    char: string,
-    context: { path: string; index: number },
-  ): string => {
+  const childPath = ({
+    char,
+    context,
+  }: {
+    char: string;
+    context: { path: string; index: number };
+  }): string => {
     const { path, index } = context;
     if (char !== "{") {
       const child = `${path}[${index}]`;
@@ -171,13 +174,13 @@ export const jsonPaths = (
     return child;
   };
   /** オブジェクトか配列の中を走査する */
-  const container = (char: string, path: string): void => {
+  const container = ({ char, path }: { char: string; path: string }): void => {
     const close = char === "{" ? "}" : "]";
     at += 1;
     skip();
     let index = 0;
     while (at < source.length && source[at] !== close) {
-      value(childPath(char, { path, index }));
+      value(childPath({ char, context: { path, index } }));
       index += 1;
       skip();
       if (source[at] === ",") at += 1;
@@ -189,7 +192,7 @@ export const jsonPaths = (
     skip();
     const char = source[at];
     if (char === "{" || char === "[") {
-      container(char, path);
+      container({ char, path });
     } else if (char === '"') {
       const start = at;
       readString();
@@ -204,7 +207,13 @@ export const jsonPaths = (
 };
 
 /** JSON.parse のエラーの文から、補足の中の行（0 から）を求める */
-const errorLine = (source: string, error: unknown): number | undefined => {
+const errorLine = ({
+  source,
+  error,
+}: {
+  source: string;
+  error: unknown;
+}): number | undefined => {
   const message = error instanceof Error ? error.message : "";
   const lineMatch = /line (\d+)/.exec(message);
   if (lineMatch) return Number(lineMatch[1]) - 1;
@@ -225,7 +234,15 @@ type DataReader = {
 };
 
 /** 値の型が合わない項目を足す */
-const invalid = (reader: DataReader, path: string, expected: string): void => {
+const invalid = ({
+  reader,
+  path,
+  expected,
+}: {
+  reader: DataReader;
+  path: string;
+  expected: string;
+}): void => {
   reader.problems.push({
     kind: "map_invalid_value",
     line: reader.lines.get(path),
@@ -234,10 +251,13 @@ const invalid = (reader: DataReader, path: string, expected: string): void => {
 };
 
 /** 知らないキーの項目を足す */
-const unknownKey = (
-  reader: DataReader,
-  item: { path: string; key: string; keys: readonly string[] },
-): void => {
+const unknownKey = ({
+  reader,
+  item,
+}: {
+  reader: DataReader;
+  item: { path: string; key: string; keys: readonly string[] };
+}): void => {
   const { path, key, keys } = item;
   reader.problems.push({
     kind: "map_unknown_key",
@@ -247,13 +267,17 @@ const unknownKey = (
 };
 
 /** 文字の値。元の文字に `--` をそのまま記載していれば項目にする */
-const readText = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): string | undefined => {
+const readText = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): string | undefined => {
   if (typeof value !== "string") {
-    invalid(reader, path, "文字");
+    invalid({ reader, path, expected: "文字" });
     return undefined;
   }
   if (reader.hyphens.has(path)) {
@@ -268,69 +292,97 @@ const readText = (
 };
 
 /** ID の配列（読めない ID は除く） */
-const readIds = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): string[] | undefined => {
+const readIds = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): string[] | undefined => {
   if (!Array.isArray(value)) {
-    invalid(reader, path, "ID の配列");
+    invalid({ reader, path, expected: "ID の配列" });
     return undefined;
   }
   const out: string[] = [];
   for (const [i, item] of value.entries()) {
-    const id = readText(reader, item, `${path}[${i}]`);
+    const id = readText({ reader, value: item, path: `${path}[${i}]` });
     if (id !== undefined) out.push(id);
   }
   return out;
 };
 
 /** 数の値 */
-const readNumber = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): number | undefined => {
+const readNumber = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): number | undefined => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  invalid(reader, path, "数");
+  invalid({ reader, path, expected: "数" });
   return undefined;
 };
 
 /** `{"x", "y"}` の値 */
-const readPoint = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): { x: number; y: number } | undefined => {
+const readPoint = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): { x: number; y: number } | undefined => {
   if (!isObject(value)) {
-    invalid(reader, path, ' `{"x", "y"}` ');
+    invalid({ reader, path, expected: ' `{"x", "y"}` ' });
     return undefined;
   }
-  const x = readNumber(reader, value.x, `${path}.x`);
-  const y = readNumber(reader, value.y, `${path}.y`);
+  const x = readNumber({ reader, value: value.x, path: `${path}.x` });
+  const y = readNumber({ reader, value: value.y, path: `${path}.y` });
   return x === undefined || y === undefined ? undefined : { x, y };
 };
 
 /** 選べる値のどれか */
-const readChoice = <T extends string>(
-  reader: DataReader,
-  value: unknown,
-  place: { path: string; choices: readonly string[] },
-): T | undefined => {
+const readChoice = <T extends string>({
+  reader,
+  value,
+  place,
+}: {
+  reader: DataReader;
+  value: unknown;
+  place: { path: string; choices: readonly string[] };
+}): T | undefined => {
   const { path, choices } = place;
   if (typeof value === "string" && choices.includes(value)) return value as T;
-  invalid(reader, path, ` ${choices.map((name) => `\`${name}\``).join("・")} `);
+  invalid({
+    reader,
+    path,
+    expected: ` ${choices.map((name) => `\`${name}\``).join("・")} `,
+  });
   return undefined;
 };
 
 /** 線の両端の辺 */
-const readEnds = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): MapLayoutEntry["ends"] | undefined => {
+const readEnds = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): MapLayoutEntry["ends"] | undefined => {
   if (!isObject(value)) {
-    invalid(reader, path, ' `{"from": {"side"}, "to": {"side"}}` ');
+    invalid({
+      reader,
+      path,
+      expected: ' `{"from": {"side"}, "to": {"side"}}` ',
+    });
     return undefined;
   }
   const out: { from?: MapSide; to?: MapSide } = {};
@@ -338,12 +390,16 @@ const readEnds = (
     const item = value[end];
     if (item === undefined) continue;
     if (!isObject(item)) {
-      invalid(reader, `${path}.${end}`, ' `{"side"}` ');
+      invalid({ reader, path: `${path}.${end}`, expected: ' `{"side"}` ' });
       return undefined;
     }
-    const side = readChoice<MapSide>(reader, item.side, {
-      path: `${path}.${end}.side`,
-      choices: SIDES,
+    const side = readChoice<MapSide>({
+      reader,
+      value: item.side,
+      place: {
+        path: `${path}.${end}.side`,
+        choices: SIDES,
+      },
     });
     if (side === undefined) return undefined;
     out[end] = side;
@@ -352,43 +408,59 @@ const readEnds = (
 };
 
 /** データの印の色と形状 */
-const readPacket = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): MapPacket | undefined => {
+const readPacket = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): MapPacket | undefined => {
   if (!isObject(value)) {
-    invalid(reader, path, ' `{"color", "shape", "fill"}` ');
+    invalid({ reader, path, expected: ' `{"color", "shape", "fill"}` ' });
     return undefined;
   }
   const out: MapPacket = {};
   if (value.color !== undefined)
-    out.color = readText(reader, value.color, `${path}.color`);
+    out.color = readText({ reader, value: value.color, path: `${path}.color` });
   if (value.shape !== undefined)
-    out.shape = readChoice(reader, value.shape, {
-      path: `${path}.shape`,
-      choices: [...PACKET_SHAPES],
+    out.shape = readChoice({
+      reader,
+      value: value.shape,
+      place: {
+        path: `${path}.shape`,
+        choices: [...PACKET_SHAPES],
+      },
     });
   if (value.fill !== undefined)
-    out.fill = readChoice(reader, value.fill, {
-      path: `${path}.fill`,
-      choices: [...PACKET_FILLS],
+    out.fill = readChoice({
+      reader,
+      value: value.fill,
+      place: {
+        path: `${path}.fill`,
+        choices: [...PACKET_FILLS],
+      },
     });
   return out;
 };
 
 /** 線が通る点の並び */
-const readVia = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): Array<{ x: number; y: number }> | undefined => {
+const readVia = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): Array<{ x: number; y: number }> | undefined => {
   if (!Array.isArray(value)) {
-    invalid(reader, path, ' `[{"x", "y"}]` ');
+    invalid({ reader, path, expected: ' `[{"x", "y"}]` ' });
     return undefined;
   }
-  const points = value.map((item, i) =>
-    readPoint(reader, item, `${path}[${i}]`),
+  const points = value.map((...[item, i]) =>
+    readPoint({ reader, value: item, path: `${path}[${i}]` }),
   );
   return points.every((item) => item !== undefined)
     ? (points as Array<{ x: number; y: number }>)
@@ -400,31 +472,57 @@ const LAYOUT_FIELD_READERS: Record<
   string,
   (reader: DataReader, field: unknown, at: string) => MapLayoutEntry
 > = {
-  align: (reader, field, at) => ({ align: readText(reader, field, at) }),
-  color: (reader, field, at) => ({ color: readText(reader, field, at) }),
-  line: (reader, field, at) => ({ line: readText(reader, field, at) }),
-  order: (reader, field, at) => ({ order: readNumber(reader, field, at) }),
-  width: (reader, field, at) => ({ width: readNumber(reader, field, at) }),
-  justify: (reader, field, at) => ({
-    justify: readChoice(reader, field, { path: at, choices: JUSTIFIES }),
+  align: (...[reader, field, at]) => ({
+    align: readText({ reader, value: field, path: at }),
   }),
-  pos: (reader, field, at) => ({ pos: readPoint(reader, field, at) }),
-  packet: (reader, field, at) => ({ packet: readPacket(reader, field, at) }),
-  ends: (reader, field, at) => ({ ends: readEnds(reader, field, at) }),
-  via: (reader, field, at) => ({ via: readVia(reader, field, at) }),
-  collapsed: (reader, field, at) => {
+  color: (...[reader, field, at]) => ({
+    color: readText({ reader, value: field, path: at }),
+  }),
+  line: (...[reader, field, at]) => ({
+    line: readText({ reader, value: field, path: at }),
+  }),
+  order: (...[reader, field, at]) => ({
+    order: readNumber({ reader, value: field, path: at }),
+  }),
+  width: (...[reader, field, at]) => ({
+    width: readNumber({ reader, value: field, path: at }),
+  }),
+  justify: (...[reader, field, at]) => ({
+    justify: readChoice({
+      reader,
+      value: field,
+      place: { path: at, choices: JUSTIFIES },
+    }),
+  }),
+  pos: (...[reader, field, at]) => ({
+    pos: readPoint({ reader, value: field, path: at }),
+  }),
+  packet: (...[reader, field, at]) => ({
+    packet: readPacket({ reader, value: field, path: at }),
+  }),
+  ends: (...[reader, field, at]) => ({
+    ends: readEnds({ reader, value: field, path: at }),
+  }),
+  via: (...[reader, field, at]) => ({
+    via: readVia({ reader, value: field, path: at }),
+  }),
+  collapsed: (...[reader, field, at]) => {
     if (typeof field === "boolean") return { collapsed: field };
-    invalid(reader, at, "真偽値");
+    invalid({ reader, path: at, expected: "真偽値" });
     return {};
   },
 };
 
 /** layout の ID ごとの上書き（読めない値のキーは持たない） */
-const readLayoutEntry = (
-  reader: DataReader,
-  value: Record<string, unknown>,
-  path: string,
-): MapLayoutEntry => {
+const readLayoutEntry = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: Record<string, unknown>;
+  path: string;
+}): MapLayoutEntry => {
   const entry: MapLayoutEntry = {};
   for (const [name, field] of Object.entries(value)) {
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
@@ -432,7 +530,7 @@ const readLayoutEntry = (
         name
       ] as (typeof LAYOUT_FIELD_READERS)[string];
       Object.assign(entry, read(reader, field, `${path}.${name}`));
-    } else unknownKey(reader, { path, key: name, keys: LAYOUT_KEYS });
+    } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
   for (const key of Object.keys(entry) as Array<keyof MapLayoutEntry>)
     if (entry[key] === undefined) delete entry[key];
@@ -440,35 +538,44 @@ const readLayoutEntry = (
 };
 
 /** 手順のキー 1 つを読んで `out` に入れる。本文が読めなければ `false` を返却する */
-const applyStepField = (
-  reader: DataReader,
-  out: MapStep,
-  item: { name: string; field: unknown; path: string },
-): boolean => {
+const applyStepField = ({
+  reader,
+  out,
+  item,
+}: {
+  reader: DataReader;
+  out: MapStep;
+  item: { name: string; field: unknown; path: string };
+}): boolean => {
   const { name, field, path } = item;
-  if (name === "title") out.title = readText(reader, field, `${path}.title`);
+  if (name === "title")
+    out.title = readText({ reader, value: field, path: `${path}.title` });
   else if (name === "text") {
-    const body = readText(reader, field, `${path}.text`);
+    const body = readText({ reader, value: field, path: `${path}.text` });
     if (body === undefined) return false;
     out.text = body;
   } else if (name === "nodes")
-    out.nodes = readIds(reader, field, `${path}.nodes`) ?? [];
+    out.nodes = readIds({ reader, value: field, path: `${path}.nodes` }) ?? [];
   else if (name === "edges")
-    out.edges = readIds(reader, field, `${path}.edges`);
+    out.edges = readIds({ reader, value: field, path: `${path}.edges` });
   else if (name === "enter")
-    out.enter = readText(reader, field, `${path}.enter`);
-  else unknownKey(reader, { path, key: name, keys: STEP_KEYS });
+    out.enter = readText({ reader, value: field, path: `${path}.enter` });
+  else unknownKey({ reader, item: { path, key: name, keys: STEP_KEYS } });
   return true;
 };
 
 /** 案内の 1 手順（本文が読めなければ `undefined`） */
-const readStep = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): MapStep | undefined => {
+const readStep = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): MapStep | undefined => {
   if (!isObject(value)) {
-    invalid(reader, path, " JSON のオブジェクト ");
+    invalid({ reader, path, expected: " JSON のオブジェクト " });
     return undefined;
   }
   const out: MapStep = {
@@ -480,39 +587,48 @@ const readStep = (
   };
   let ok = true;
   for (const [name, field] of Object.entries(value)) {
-    if (!applyStepField(reader, out, { name, field, path })) ok = false;
+    if (!applyStepField({ reader, out, item: { name, field, path } }))
+      ok = false;
   }
   return ok ? out : undefined;
 };
 
 /** 説明か注記の ID の並びの、少なくとも一方を持つ notes の 1 件（読めなければ `undefined`） */
-const readNote = (
-  reader: DataReader,
-  note: unknown,
-  path: string,
-): MapNote | undefined => {
+const readNote = ({
+  reader,
+  note,
+  path,
+}: {
+  reader: DataReader;
+  note: unknown;
+  path: string;
+}): MapNote | undefined => {
   if (!isObject(note)) {
-    invalid(reader, path, ' `{"text": 説明の文}` ');
+    invalid({ reader, path, expected: ' `{"text": 説明の文}` ' });
     return undefined;
   }
   if (note.text === undefined && note.annotations === undefined) {
-    invalid(
+    invalid({
       reader,
       path,
-      ' `{"text": 説明の文}` か `{"annotations": [注記の ID]}` ',
-    );
+      expected: ' `{"text": 説明の文}` か `{"annotations": [注記の ID]}` ',
+    });
     return undefined;
   }
   const parsed: MapNote = {};
   if (note.text !== undefined) {
-    const body = readText(reader, note.text, `${path}.text`);
+    const body = readText({ reader, value: note.text, path: `${path}.text` });
     if (body === undefined) return undefined;
     parsed.text = body;
   }
   if (note.annotations === undefined) return parsed;
   const ids = note.annotations;
   if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) {
-    invalid(reader, `${path}.annotations`, " 注記の ID の配列 ");
+    invalid({
+      reader,
+      path: `${path}.annotations`,
+      expected: " 注記の ID の配列 ",
+    });
     return undefined;
   }
   parsed.annotations = ids;
@@ -520,180 +636,234 @@ const readNote = (
 };
 
 /** notes を読んで `data` に入れる */
-const readNotes = (reader: DataReader, value: unknown, data: MapData): void => {
+const readNotes = ({
+  reader,
+  value,
+  data,
+}: {
+  reader: DataReader;
+  value: unknown;
+  data: MapData;
+}): void => {
   if (!isObject(value)) {
-    invalid(reader, "notes", ' ID ごとの `{"text"}` ');
+    invalid({ reader, path: "notes", expected: ' ID ごとの `{"text"}` ' });
     return;
   }
   for (const [id, note] of Object.entries(value)) {
-    const parsed = readNote(reader, note, `notes.${id}`);
+    const parsed = readNote({ reader, note, path: `notes.${id}` });
     if (parsed !== undefined) data.notes[id] = parsed;
   }
 };
 
 /** walkthroughs を読んで `data` に入れる */
-const readWalkthroughs = (
-  reader: DataReader,
-  value: unknown,
-  data: MapData,
-): void => {
+const readWalkthroughs = ({
+  reader,
+  value,
+  data,
+}: {
+  reader: DataReader;
+  value: unknown;
+  data: MapData;
+}): void => {
   if (!Array.isArray(value)) {
-    invalid(reader, "walkthroughs", "手順の配列");
+    invalid({ reader, path: "walkthroughs", expected: "手順の配列" });
     return;
   }
   for (const [i, item] of value.entries()) {
-    const parsed = readStep(reader, item, `walkthroughs[${i}]`);
+    const parsed = readStep({
+      reader,
+      value: item,
+      path: `walkthroughs[${i}]`,
+    });
     if (parsed) data.walkthroughs.push(parsed);
   }
 };
 
 /** layout を読んで `data` に入れる */
-const readLayout = (
-  reader: DataReader,
-  value: unknown,
-  data: MapData,
-): void => {
+const readLayout = ({
+  reader,
+  value,
+  data,
+}: {
+  reader: DataReader;
+  value: unknown;
+  data: MapData;
+}): void => {
   if (!isObject(value)) {
-    invalid(reader, "layout", " ID ごとの上書き ");
+    invalid({ reader, path: "layout", expected: " ID ごとの上書き " });
     return;
   }
   for (const [id, entry] of Object.entries(value)) {
     const path = `layout.${id}`;
-    if (isObject(entry)) data.layout[id] = readLayoutEntry(reader, entry, path);
-    else invalid(reader, path, " JSON のオブジェクト ");
+    if (isObject(entry))
+      data.layout[id] = readLayoutEntry({ reader, value: entry, path });
+    else invalid({ reader, path, expected: " JSON のオブジェクト " });
   }
 };
 
 /** 分類の 1 件のキー（知らないキーは項目にする） */
-const readGroupFields = (
-  reader: DataReader,
-  group: Record<string, unknown>,
-  path: string,
-): Partial<MapGroup> => {
+const readGroupFields = ({
+  reader,
+  group,
+  path,
+}: {
+  reader: DataReader;
+  group: Record<string, unknown>;
+  path: string;
+}): Partial<MapGroup> => {
   const out: Partial<MapGroup> = {};
   for (const [name, field] of Object.entries(group)) {
-    if (name === "title") out.title = readText(reader, field, `${path}.title`);
+    if (name === "title")
+      out.title = readText({ reader, value: field, path: `${path}.title` });
     else if (name === "tables")
-      out.tables = readIds(reader, field, `${path}.tables`);
+      out.tables = readIds({ reader, value: field, path: `${path}.tables` });
     else if (name === "parent")
-      out.parent = readText(reader, field, `${path}.parent`);
-    else unknownKey(reader, { path, key: name, keys: GROUP_KEYS });
+      out.parent = readText({ reader, value: field, path: `${path}.parent` });
+    else unknownKey({ reader, item: { path, key: name, keys: GROUP_KEYS } });
   }
   return out;
 };
 
 /** 分類の 1 件（名前とテーブルが読めなければ `undefined`） */
-const readGroup = (
-  reader: DataReader,
-  group: unknown,
-  path: string,
-): MapGroup | undefined => {
+const readGroup = ({
+  reader,
+  group,
+  path,
+}: {
+  reader: DataReader;
+  group: unknown;
+  path: string;
+}): MapGroup | undefined => {
   if (!isObject(group)) {
-    invalid(reader, path, ' `{"title", "tables"}` ');
+    invalid({ reader, path, expected: ' `{"title", "tables"}` ' });
     return undefined;
   }
-  const { title, tables, parent } = readGroupFields(reader, group, path);
+  const { title, tables, parent } = readGroupFields({ reader, group, path });
   if (title === undefined && group.title === undefined)
-    invalid(reader, `${path}.title`, "文字");
+    invalid({ reader, path: `${path}.title`, expected: "文字" });
   if (tables === undefined && group.tables === undefined)
-    invalid(reader, `${path}.tables`, "テーブル名の配列");
+    invalid({ reader, path: `${path}.tables`, expected: "テーブル名の配列" });
   if (title === undefined || tables === undefined) return undefined;
   return { title, tables, parent };
 };
 
 /** groups を読んで `data` に入れる */
-const readGroups = (
-  reader: DataReader,
-  value: unknown,
-  data: MapData,
-): void => {
+const readGroups = ({
+  reader,
+  value,
+  data,
+}: {
+  reader: DataReader;
+  value: unknown;
+  data: MapData;
+}): void => {
   if (!isObject(value)) {
-    invalid(reader, "groups", ' 分類の ID ごとの `{"title", "tables"}` ');
+    invalid({
+      reader,
+      path: "groups",
+      expected: ' 分類の ID ごとの `{"title", "tables"}` ',
+    });
     return;
   }
   for (const [id, group] of Object.entries(value)) {
-    const parsed = readGroup(reader, group, `groups.${id}`);
+    const parsed = readGroup({ reader, group, path: `groups.${id}` });
     if (parsed !== undefined) data.groups[id] = parsed;
   }
 };
 
 /** changes の 1 件（読めなければ `undefined`） */
-const readChange = (
-  reader: DataReader,
-  value: unknown,
-  path: string,
-): { type: MapChange } | undefined => {
+const readChange = ({
+  reader,
+  value,
+  path,
+}: {
+  reader: DataReader;
+  value: unknown;
+  path: string;
+}): { type: MapChange } | undefined => {
   if (!isObject(value)) {
-    invalid(reader, path, ' `{"type": 変更の種類}` ');
+    invalid({ reader, path, expected: ' `{"type": 変更の種類}` ' });
     return undefined;
   }
   let type: MapChange | undefined;
   for (const [name, field] of Object.entries(value)) {
     if (name === "type")
-      type = readChoice<MapChange>(reader, field, {
-        path: `${path}.type`,
-        choices: MAP_CHANGES,
+      type = readChoice<MapChange>({
+        reader,
+        value: field,
+        place: {
+          path: `${path}.type`,
+          choices: MAP_CHANGES,
+        },
       });
-    else unknownKey(reader, { path, key: name, keys: CHANGE_KEYS });
+    else unknownKey({ reader, item: { path, key: name, keys: CHANGE_KEYS } });
   }
   if (type === undefined && value.type === undefined)
-    invalid(
+    invalid({
       reader,
-      `${path}.type`,
-      ` ${MAP_CHANGES.map((name) => `\`${name}\``).join("・")} `,
-    );
+      path: `${path}.type`,
+      expected: ` ${MAP_CHANGES.map((name) => `\`${name}\``).join("・")} `,
+    });
   return type === undefined ? undefined : { type };
 };
 
 /** changes を読んで `data` に入れる */
-const readChanges = (
-  reader: DataReader,
-  value: unknown,
-  data: MapData,
-): void => {
+const readChanges = ({
+  reader,
+  value,
+  data,
+}: {
+  reader: DataReader;
+  value: unknown;
+  data: MapData;
+}): void => {
   if (!isObject(value)) {
-    invalid(reader, "changes", ' ID ごとの `{"type"}` ');
+    invalid({ reader, path: "changes", expected: ' ID ごとの `{"type"}` ' });
     return;
   }
   for (const [id, change] of Object.entries(value)) {
-    const parsed = readChange(reader, change, `changes.${id}`);
+    const parsed = readChange({ reader, value: change, path: `changes.${id}` });
     if (parsed !== undefined) data.changes[id] = parsed;
   }
 };
 
 /** トップレベルのキー 1 つを読んで `data` に入れる */
-const readRootKey = (
-  reader: DataReader,
-  data: MapData,
-  item: { key: string; value: unknown },
-): void => {
+const readRootKey = ({
+  reader,
+  data,
+  item,
+}: {
+  reader: DataReader;
+  data: MapData;
+  item: { key: string; value: unknown };
+}): void => {
   const { key, value } = item;
   switch (key) {
     case "version":
-      if (value !== 1) invalid(reader, "version", " `1` ");
+      if (value !== 1) invalid({ reader, path: "version", expected: " `1` " });
       return;
     case "notes":
-      readNotes(reader, value, data);
+      readNotes({ reader, value, data });
       return;
     case "walkthroughs":
-      readWalkthroughs(reader, value, data);
+      readWalkthroughs({ reader, value, data });
       return;
     case "layout":
-      readLayout(reader, value, data);
+      readLayout({ reader, value, data });
       return;
     case "plays_over": {
-      const target = readNumber(reader, value, "plays_over");
+      const target = readNumber({ reader, value, path: "plays_over" });
       if (target !== undefined) data.plays_over = target;
       return;
     }
     case "groups":
-      readGroups(reader, value, data);
+      readGroups({ reader, value, data });
       return;
     case "changes":
-      readChanges(reader, value, data);
+      readChanges({ reader, value, data });
       return;
     default:
-      unknownKey(reader, { path: "", key, keys: MAP_DATA_KEYS });
+      unknownKey({ reader, item: { path: "", key, keys: MAP_DATA_KEYS } });
   }
 };
 
@@ -712,7 +882,7 @@ export const parseMapData = (
     const reason = error instanceof Error ? error.message : String(error);
     problems.push({
       kind: "map_invalid_value",
-      line: errorLine(source, error),
+      line: errorLine({ source, error }),
       message: `補足を JSON のオブジェクトとして読めません（${reason}）。\`<!-- map-data: {"version": 1} -->\` のように JSON のオブジェクトで記載してください。`,
     });
     return { data, problems, lines: new Map() };
@@ -729,6 +899,6 @@ export const parseMapData = (
   const { lines, hyphens } = jsonPaths(source);
   const reader: DataReader = { problems, lines, hyphens };
   for (const [key, value] of Object.entries(root))
-    readRootKey(reader, data, { key, value });
+    readRootKey({ reader, data, item: { key, value } });
   return { data, problems, lines };
 };

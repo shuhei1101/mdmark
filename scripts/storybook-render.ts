@@ -325,16 +325,16 @@ function renderMermaidStory(options: {
     width: Number(box?.[1] ?? 0),
     height: Number(box?.[2] ?? 0),
   });
-  return renderDiagramFrame(
-    {
+  return renderDiagramFrame({
+    frame: {
       kind: "mermaid",
       title: options.title,
       legend: [],
       fitMin: MERMAID_STORY_MIN_FIT,
       id: "story-mermaid",
     },
-    part,
-  );
+    body: part,
+  });
 }
 
 // 図のストーリーに追加するマーカー: Storybook の `preview.js` が見つけ、描いた直後の倍率（全体が収まる倍率）にする操作を付ける
@@ -494,7 +494,13 @@ function mockChart(name: string): MdmarkChartDefinition {
 }
 
 /** 図のストーリーの操作の指定: 保った高さ（`height`）と、付けた後にフォーカスする要素（`focus`）をマーカーに持たせる */
-function storyMarker(args: PartArgs, focus?: string): string {
+function storyMarker({
+  args,
+  focus,
+}: {
+  args: PartArgs;
+  focus?: string;
+}): string {
   const height =
     typeof args.height === "number"
       ? ` data-story-height="${args.height}"`
@@ -507,10 +513,13 @@ function storyMarker(args: PartArgs, focus?: string): string {
 function tooManySeriesDefinition(): string {
   const definition = mockChart("reply-time-6");
   definition.series?.push({ name: "代理店", points: [33, 30, 28, 27, 25] });
-  const { message, items } = definitionWarning(
-    "chart",
-    readDefinition("chart", [JSON.stringify(definition)]).problems,
-  );
+  const { message, items } = definitionWarning({
+    directive: "chart",
+    problems: readDefinition({
+      directive: "chart",
+      blocks: [JSON.stringify(definition)],
+    }).problems,
+  });
   return renderSyntaxWarning({ message, items });
 }
 
@@ -520,33 +529,40 @@ function sampleDefinition<T>(name: string): T {
 }
 
 /** 定義を読み込めないストーリーの記載の警告: 見本の閉じの `}` を落として読み込ませる */
-function invalidDefinition(directive: DiagramDirective, name: string): string {
+function invalidDefinition({
+  directive,
+  name,
+}: {
+  directive: DiagramDirective;
+  name: string;
+}): string {
   const text = sampleText(name);
   const broken = text.slice(0, text.lastIndexOf("}"));
-  const { message, items } = definitionWarning(
+  const { message, items } = definitionWarning({
     directive,
-    readDefinition(directive, [broken]).problems,
-  );
+    problems: readDefinition({ directive, blocks: [broken] }).problems,
+  });
   return renderSyntaxWarning({ message, items });
 }
 
 /** `zoom` を指定しないストーリーは、描いた直後に全体が収まる倍率にするマーカーを追加する */
-function fitted(html: string, args: PartArgs): string {
+function fitted({ html, args }: { html: string; args: PartArgs }): string {
   return typeof args.zoom === "number" ? html : html + DIAGRAM_FIT_MARKER;
 }
 
 /** 種類 `mermaid` の図の枠のストーリー。`svg` は見本の名前、`maxHeight` は表示する枠の高さの上限（`--mdmark-diagram-max-height`）を縮め、縦に長い図を枠で切る。`fill` は `data-fill` を持つ `mdmark-map` の要素（高さは `fillHeight`）で包む */
 function mermaidFrameStory(args: PartArgs): string {
-  const frame = fitted(
-    renderMermaidStory({
-      svg: typeof args.svg === "string" ? args.svg : "flowchart",
-      title: typeof args.title === "string" ? args.title : "",
-    }) ?? "",
+  const frame = fitted({
+    html:
+      renderMermaidStory({
+        svg: typeof args.svg === "string" ? args.svg : "flowchart",
+        title: typeof args.title === "string" ? args.title : "",
+      }) ?? "",
     args,
-  );
+  });
   const placed =
     args.fill === true
-      ? fillHost(`<div class="mdmark">${frame}</div>`, args)
+      ? fillHost({ html: `<div class="mdmark">${frame}</div>`, args })
       : frame;
   return typeof args.maxHeight === "number"
     ? `<div style="--mdmark-diagram-max-height: ${args.maxHeight}px">${placed}</div>`
@@ -554,7 +570,7 @@ function mermaidFrameStory(args: PartArgs): string {
 }
 
 /** `data-fill` を持つ `mdmark-map` の要素（カスタム要素は登録しない）で包む。`fillHeight` が数なら要素の高さにする */
-function fillHost(html: string, args: PartArgs): string {
+function fillHost({ html, args }: { html: string; args: PartArgs }): string {
   const height =
     typeof args.fillHeight === "number"
       ? ` style="height: ${args.fillHeight}px"`
@@ -722,7 +738,13 @@ function storyImageFigure(args: PartArgs): string {
 }
 
 /** ギャラリーのストーリーの HTML（`numbered` のときは 2 枚に番号を付ける） */
-function storyGallery(cols: number, numbered: boolean): string {
+function storyGallery({
+  cols,
+  numbered,
+}: {
+  cols: number;
+  numbered: boolean;
+}): string {
   const body = numbered
     ? NUMBERED_GALLERY_SAMPLES.map(({ src, caption, letter }) =>
         renderImageFigure({
@@ -733,7 +755,7 @@ function storyGallery(cols: number, numbered: boolean): string {
           label: `図 2${letter}`,
         }),
       ).join("")
-    : GALLERY_SAMPLES.map((src, index) =>
+    : GALLERY_SAMPLES.map((...[src, index]) =>
         renderImageFigure({
           src: sampleMedia(src),
           alt: `手順 ${index + 1} の画面`,
@@ -801,7 +823,7 @@ function storyTextColor(args: PartArgs): string {
 }
 
 /** 中身を持つ部品の中身: ストーリーの引数 `body` があればそれ、無ければ見本 */
-function bodyOf(args: PartArgs, sample: string): string {
+function bodyOf({ args, sample }: { args: PartArgs; sample: string }): string {
   return typeof args.body === "string" ? args.body : sample;
 }
 
@@ -847,7 +869,15 @@ const DIFF_STORY_LABELS = {
 };
 
 /** 差分の見本を比べる。単語の区切りは `Intl.Segmenter`（`ja`・`word`）で、`char` の見本だけ持たないことにして 1 文字ずつ比べる */
-function storyDiff(before: string, after: string, segmented: boolean) {
+function storyDiff({
+  before,
+  after,
+  segmented,
+}: {
+  before: string;
+  after: string;
+  segmented: boolean;
+}) {
   return computeDiff({
     before,
     after,
@@ -869,14 +899,18 @@ function storyDiffLines(args: PartArgs): string {
             `${DIFF_TEXT_AFTER}${diffTable(150)}`,
           ]
         : [DIFF_TEXT_BEFORE, DIFF_TEXT_AFTER];
-  const result = storyDiff(before, after, sample !== "char");
+  const result = storyDiff({ before, after, segmented: sample !== "char" });
   return renderDiffLines({
     blocks: result.blocks.map((block) =>
       block.type === "html"
         ? {
             ...block,
-            before: block.before && sanitizeEmbedded(block.before, (t) => t),
-            after: block.after && sanitizeEmbedded(block.after, (t) => t),
+            before:
+              block.before &&
+              sanitizeEmbedded({ html: block.before, onText: (t) => t }),
+            after:
+              block.after &&
+              sanitizeEmbedded({ html: block.after, onText: (t) => t }),
           }
         : block,
     ),
@@ -889,15 +923,19 @@ function storyDiffLines(args: PartArgs): string {
 function storyDiffHtml(args: PartArgs): string {
   const sample =
     DIFF_HTML_SAMPLES[String(args.sample)] ?? DIFF_HTML_SAMPLES.table;
-  const result = storyDiff(sample?.before ?? "", sample?.after ?? "", true);
+  const result = storyDiff({
+    before: sample?.before ?? "",
+    after: sample?.after ?? "",
+    segmented: true,
+  });
   const block = result.blocks.find((candidate) => candidate.type === "html");
   if (block?.type !== "html") {
     throw new Error("埋め込んだ HTML の範囲が無い見本");
   }
-  const safe = (html: string | null, label: string) =>
+  const safe = ({ html, label }: { html: string | null; label: string }) =>
     html === null
       ? null
-      : { label, html: sanitizeEmbedded(html, (text) => text) };
+      : { label, html: sanitizeEmbedded({ html, onText: (text) => text }) };
   return renderDiffHtml({
     changed: block.changed,
     view: args.view === "rendered" ? "rendered" : "source",
@@ -906,8 +944,8 @@ function storyDiffHtml(args: PartArgs): string {
       blocks: [{ type: "lines", lines: block.lines }],
       sides: "side",
     }),
-    before: safe(block.before, DIFF_STORY_LABELS.before),
-    after: safe(block.after, DIFF_STORY_LABELS.after),
+    before: safe({ html: block.before, label: DIFF_STORY_LABELS.before }),
+    after: safe({ html: block.after, label: DIFF_STORY_LABELS.after }),
   });
 }
 
@@ -1174,9 +1212,15 @@ const MAP_STATE_WRAPPED = `stateDiagram-v2
 `;
 
 /** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、幅 200px までで折り返す） */
-const mindmapStorySize = (label: string, shape: string) => {
+const mindmapStorySize = ({
+  label,
+  shape,
+}: {
+  label: string;
+  shape: string;
+}) => {
   const text = [...label].reduce(
-    (sum, char) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
+    (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
     0,
   );
   const pad = { bang: 48, hexagon: 40, cloud: 32 }[shape] ?? 0;
@@ -1190,10 +1234,13 @@ const mindmapStorySize = (label: string, shape: string) => {
 };
 
 /** マインドマップの補足のキーを `stateKey` にする（同じ文字の項目と無い項目は捨てる） */
-const mindmapKeyed = <T>(
-  mindmap: ReturnType<typeof parseMindmap>,
-  values: Record<string, T>,
-): Record<string, T> =>
+const mindmapKeyed = <T>({
+  mindmap,
+  values,
+}: {
+  mindmap: ReturnType<typeof parseMindmap>;
+  values: Record<string, T>;
+}): Record<string, T> =>
   Object.fromEntries(
     Object.entries(values).flatMap(([key, value]) => {
       const found = mindmapItemOf({ mindmap, key });
@@ -1226,10 +1273,13 @@ const AXIS_GRID_SAMPLES: Record<
 };
 
 /** 補足のキーを、軸と格子の配置の図の項目か section の `stateKey` にする（同じ文字の項目と無い項目は捨てる） */
-const axisGridKeyed = <T>(
-  grid: AxisGrid,
-  values: Record<string, T>,
-): Record<string, T> =>
+const axisGridKeyed = <T>({
+  grid,
+  values,
+}: {
+  grid: AxisGrid;
+  values: Record<string, T>;
+}): Record<string, T> =>
   Object.fromEntries(
     Object.entries(values).flatMap(([key, value]) => {
       const found = axisGridItemOf({ grid, key });
@@ -1240,11 +1290,15 @@ const axisGridKeyed = <T>(
   );
 
 /** 境界か配置先のノード `at` が `boundary` か、その中にあるか */
-function c4Under(
-  diagram: ReturnType<typeof parseC4>,
-  at: string | undefined,
-  boundary: string,
-): boolean {
+function c4Under({
+  diagram,
+  at,
+  boundary,
+}: {
+  diagram: ReturnType<typeof parseC4>;
+  at: string | undefined;
+  boundary: string;
+}): boolean {
   for (
     let id = at;
     id !== undefined;
@@ -1282,7 +1336,7 @@ function bandUnitOf(args: PartArgs): MapBandUnit {
 function bandTitlesOf(args: PartArgs): string[] {
   if (Array.isArray(args.titles)) return args.titles.map(String);
   const total = typeof args.total === "number" ? args.total : 4;
-  return Array.from({ length: total }, (_, i) => `手順 ${i + 1}`);
+  return Array.from({ length: total }, (...[_, i]) => `手順 ${i + 1}`);
 }
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
@@ -1299,7 +1353,7 @@ function mapAxisGridStory(args: PartArgs): string {
       ? MAP_GANTT_LAYOUT_DATA
       : sample.data,
   );
-  const layout = axisGridKeyed(grid, data.layout);
+  const layout = axisGridKeyed({ grid, values: data.layout });
   const colors = Object.fromEntries(
     Object.entries(layout).flatMap(([key, entry]) =>
       entry.color === undefined ? [] : [[key, entry.color]],
@@ -1332,16 +1386,20 @@ function mapAxisGridStory(args: PartArgs): string {
     entered,
     selected,
     focus: jsonObject<{ nodes: string[] }>(args.focus),
-    notes: noteTexts(axisGridKeyed(grid, data.notes)),
+    notes: noteTexts(axisGridKeyed({ grid, values: data.notes })),
     annotations: {},
     hints: hintsOf(args.hints),
     id: "story-map-axis-grid",
     terms: undefined,
   });
-  const html = mapFrame(sample.title, part, {
-    width: placed.width,
-    height: placed.height,
-    ...mapStoryPanel(args, false),
+  const html = mapFrame({
+    title: sample.title,
+    part,
+    frame: {
+      width: placed.width,
+      height: placed.height,
+      ...mapStoryPanel({ args, entered: false }),
+    },
   });
   return kind === "journey"
     ? html.replace(
@@ -1367,7 +1425,13 @@ const MAP_STORY_CHANGES: Record<string, MapChange> = {
 };
 
 /** 構成図のノードの種類の名前（見本の設定の map.kinds） */
-const storyKindLabel = (chart: Flowchart, id: string): string | undefined => {
+const storyKindLabel = ({
+  chart,
+  id,
+}: {
+  chart: Flowchart;
+  id: string;
+}): string | undefined => {
   const name = chart.nodes.find((node) => node.id === id)?.classes[0];
   return name === undefined
     ? undefined
@@ -1384,15 +1448,18 @@ const mapStoryListItems = (list: unknown): MapListItem[] => {
     chart,
     notes: noteTexts(parseMapData(MAP_DATA).data.notes),
     changes: withChanges ? MAP_STORY_CHANGES : {},
-    kindLabel: (id) => storyKindLabel(chart, id),
+    kindLabel: (id) => storyKindLabel({ chart, id }),
   });
 };
 
 /** 構成図のストーリーの見本（`changes` があれば計画した変更の見本、無ければ引数 `source` で選ぶ） */
-const mapFlowStorySource = (
-  source: unknown,
-  changes: Record<string, MapChange> | undefined,
-): string => {
+const mapFlowStorySource = ({
+  source,
+  changes,
+}: {
+  source: unknown;
+  changes: Record<string, MapChange> | undefined;
+}): string => {
   if (changes !== undefined) return MAP_FLOW_CHANGES;
   const sources: Record<string, string> = {
     long: MAP_FLOW_LONG,
@@ -1429,10 +1496,13 @@ const mapFlowStoryStyles = (chart: ReturnType<typeof parseFlowchart>) => {
 };
 
 /** 構成図のストーリーの補足の layout の color（計画した変更の見本では、変更の色が優先されることを見せるため mount に blue を足す） */
-const mapFlowStoryColors = (
-  data: MapData,
-  changes: Record<string, MapChange> | undefined,
-): Record<string, string> => ({
+const mapFlowStoryColors = ({
+  data,
+  changes,
+}: {
+  data: MapData;
+  changes: Record<string, MapChange> | undefined;
+}): Record<string, string> => ({
   ...Object.fromEntries(
     Object.entries(data.layout).flatMap(([id, entry]) =>
       entry.color === undefined ? [] : [[id, entry.color]],
@@ -1454,7 +1524,7 @@ const mapFrameStory = (args: PartArgs): string => {
 };
 
 /** ストーリーの引数 `narrow` があれば、幅 390px の置き場所に入れる */
-const narrowed = (html: string, args: PartArgs): string =>
+const narrowed = ({ html, args }: { html: string; args: PartArgs }): string =>
   args.narrow === true ? `<div style="inline-size:390px">${html}</div>` : html;
 
 /** map の部品を図の枠に入れる（`frame` は部品の大きさと、パネルのツール・開いているか） */
@@ -1470,7 +1540,13 @@ const storyCopyState = (
 };
 
 /** 折り返しのボタンのストーリーは、`mount` が付けるボタンをコピーのボタンの前に配置した状態で出す（`wrapHovered` はポインターが乗った外観） */
-const withStoryWrapToggle = (html: string, args: PartArgs): string => {
+const withStoryWrapToggle = ({
+  html,
+  args,
+}: {
+  html: string;
+  args: PartArgs;
+}): string => {
   if (args.wrapToggle !== true && args.wrapHovered !== true) return html;
   const toggle = renderCodeWrapToggle({ pressed: args.wrap === true });
   const styled =
@@ -1486,18 +1562,22 @@ const withStoryWrapToggle = (html: string, args: PartArgs): string => {
   );
 };
 
-const mapFrame = (
-  title: string,
-  part: { html: string; tips: string },
+const mapFrame = ({
+  title,
+  part,
+  frame,
+}: {
+  title: string;
+  part: { html: string; tips: string };
   frame: {
     width: number;
     height: number;
     tools?: Array<{ name: string; label: string; disabled?: boolean }>;
     panelOpen?: boolean;
-  } & MapStoryExtras,
-): string => {
-  const html = renderDiagramFrame(
-    {
+  } & MapStoryExtras;
+}): string => {
+  const html = renderDiagramFrame({
+    frame: {
       kind: "map",
       title,
       legend: [],
@@ -1511,8 +1591,8 @@ const mapFrame = (
       ...mapFrameRaw(frame),
       id: "story-map",
     },
-    { ...part, width: frame.width, height: frame.height },
-  );
+    body: { ...part, width: frame.width, height: frame.height },
+  });
   const withStatus =
     frame.exportStatus === undefined
       ? html
@@ -1626,13 +1706,16 @@ function mapSequenceStory(args: PartArgs): string {
     args.entered === undefined || args.entered === ""
       ? undefined
       : Number(args.entered);
-  const rows = sequenceRows(sequence, {
-    order:
-      jsonList(args.order).length > 0
-        ? jsonList(args.order)
-        : sequence.participants.map((item) => item.id),
-    collapsed,
-    entered,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order:
+        jsonList(args.order).length > 0
+          ? jsonList(args.order)
+          : sequence.participants.map((item) => item.id),
+      collapsed,
+      entered,
+    },
   });
   const part = renderMapSequence({
     sequence,
@@ -1657,19 +1740,26 @@ function mapSequenceStory(args: PartArgs): string {
   const height = Number(
     /<svg[^>]*\sheight="([\d.]+)"/.exec(part.html)?.[1] ?? 0,
   );
-  const framed = mapFrame(
-    typeof args.title === "string" ? args.title : "文書を描くまで",
+  const framed = mapFrame({
+    title: typeof args.title === "string" ? args.title : "文書を描くまで",
     part,
-    { width, height, ...mapStoryPanel(args, entered !== undefined) },
-  );
+    frame: {
+      width,
+      height,
+      ...mapStoryPanel({ args, entered: entered !== undefined }),
+    },
+  });
   return framed;
 }
 
 /** ストーリーの引数 `mapTools`・`panelOpen` から、map の図のパネルのツールと開いているかを決める */
-const mapStoryPanel = (
-  args: PartArgs,
-  entered: boolean,
-): {
+const mapStoryPanel = ({
+  args,
+  entered,
+}: {
+  args: PartArgs;
+  entered: boolean;
+}): {
   tools?: Array<{ name: string; label: string; disabled?: boolean }>;
   panelOpen?: boolean;
 } & MapStoryExtras => ({
@@ -1704,7 +1794,13 @@ function chartStoryDefinition(args: PartArgs): MdmarkChartDefinition {
 }
 
 /** 注記の区分を持つツールチップのストーリー */
-function annotatedTipStory(args: PartArgs, open: boolean): string {
+function annotatedTipStory({
+  args,
+  open,
+}: {
+  args: PartArgs;
+  open: boolean;
+}): string {
   // 注記の区分を持つツールチップ: ノードのマーカーか、注記だけを持つ線の押せる帯の上に出す
   const hint = args.kind === "hint";
   const tip = renderDiagramTip({
@@ -1728,7 +1824,13 @@ function annotatedTipStory(args: PartArgs, open: boolean): string {
 }
 
 /** 折れ線の点・map の構成図のグループのタイトルのマーカーのツールチップのストーリー */
-function itemOrGroupTipStory(args: PartArgs, open: boolean): string {
+function itemOrGroupTipStory({
+  args,
+  open,
+}: {
+  args: PartArgs;
+  open: boolean;
+}): string {
   // 折れ線の点・map の構成図のグループのタイトルのマーカーで開いた状態: 持ち主の下に出す
   const tip = (
     args.kind === "item"
@@ -1763,16 +1865,18 @@ const mapFlowStory = (args: PartArgs): string => {
   const collapsed = jsonList(args.collapsed);
   const { data } = parseMapData(MAP_DATA);
   const changes = jsonObject<Record<string, MapChange>>(args.changes);
-  const chart = parseFlowchart(mapFlowStorySource(args.source, changes));
-  const placed = layoutMap(
+  const chart = parseFlowchart(
+    mapFlowStorySource({ source: args.source, changes }),
+  );
+  const placed = layoutMap({
     chart,
-    { collapsed, entered },
-    {
+    view: { collapsed, entered },
+    options: {
       overrides: mapFlowStoryOverrides(args),
       nodeFit: args.node_fit === "width" ? "width" : "height",
       measureText: estimateTextWidth,
     },
-  );
+  });
   // 図に描くときと同じく、同じ辺の線の端を並べてから、同じ区間を通る線を並べる
   const separated = {
     ...placed,
@@ -1784,9 +1888,9 @@ const mapFlowStory = (args: PartArgs): string => {
       : separated;
   const focus = jsonObject<{ nodes: string[]; wires: string[] }>(args.focus);
   const selected = jsonList(args.selected);
-  const html = mapFrame(
-    typeof args.title === "string" ? args.title : "全体の構成",
-    renderMapFlow({
+  const html = mapFrame({
+    title: typeof args.title === "string" ? args.title : "全体の構成",
+    part: renderMapFlow({
       layout,
       kinds: MAP_CONFIG.kinds,
       lines: MAP_CONFIG.lines,
@@ -1827,23 +1931,29 @@ const mapFlowStory = (args: PartArgs): string => {
         fill: data.layout[wire]?.packet?.fill,
       })),
       packetStyle: mapFlowStoryPacketStyle(args),
-      colors: mapFlowStoryColors(data, changes),
+      colors: mapFlowStoryColors({ data, changes }),
       dragging: undefined,
       id: "story-map",
       changes,
       styles: mapFlowStoryStyles(chart),
     }),
-    {
+    frame: {
       width: layout.width,
       height: layout.height,
-      ...mapStoryPanel(args, entered !== undefined),
+      ...mapStoryPanel({ args, entered: entered !== undefined }),
     },
-  );
-  return finishFlowStory(args, html);
+  });
+  return finishFlowStory({ args, html });
 };
 
 /** アイコンと分岐の見本は、開いたときの見え方にする（アイコンの形状・記載の警告。読み込めない画像は、図の操作が削除した後の名前だけ） */
-const finishFlowStory = (args: PartArgs, html: string): string => {
+const finishFlowStory = ({
+  args,
+  html,
+}: {
+  args: PartArgs;
+  html: string;
+}): string => {
   if (args.source === "decision") return fillStoryMapIcons(html);
   if (args.source !== "icons-shapes") return html;
   const broken = new RegExp(
@@ -1854,7 +1964,7 @@ const finishFlowStory = (args: PartArgs, html: string): string => {
 
 /** 構成図のストーリーの見本の Mermaid（計画した変更は持たない見本だけ） */
 const chartSource = (args: PartArgs): string =>
-  mapFlowStorySource(args.source, undefined);
+  mapFlowStorySource({ source: args.source, changes: undefined });
 
 /** 図の枠の中が空のアイコンの場所に形状を入れる（`attachMap` が開いたときに入れる形状。ストーリーは配布物にまとめたアイコンと lucide のパッケージから入れる） */
 const fillStoryMapIcons = (html: string): string =>
@@ -1930,24 +2040,33 @@ const routeAfterDrag = (layout: MapLayout): MapLayout["wires"] => {
   const target = layout.nodes.find((node) => node.id === "c");
   if (!wire || !target) return layout.wires;
   const segment = wire.points.findIndex(
-    (point, index) => point[0] === wire.points[index + 1]?.[0],
+    (...[point, index]) => point[0] === wire.points[index + 1]?.[0],
   );
   const x = wire.points[segment]?.[0] ?? 0;
-  return applyWireShifts(layout, {
-    wireShifts: {
-      [wire.id]: [
-        {
-          segment,
-          offset: target.x + target.w + 30 - x,
-          count: wire.points.length,
-        },
-      ],
+  return applyWireShifts({
+    layout,
+    state: {
+      wireShifts: {
+        [wire.id]: [
+          {
+            segment,
+            offset: target.x + target.w + 30 - x,
+            count: wire.points.length,
+          },
+        ],
+      },
     },
   }).wires;
 };
 
 /** ノードのマーカー・線のラベル・用語のツールチップのストーリー */
-function plainTipStory(args: PartArgs, open: boolean): string {
+function plainTipStory({
+  args,
+  open,
+}: {
+  args: PartArgs;
+  open: boolean;
+}): string {
   const kind = args.kind === "hint" ? "hint" : "wire";
   const tip =
     args.term === true
@@ -1995,9 +2114,15 @@ const STORY_STAR_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>';
 
 /** ビューのカードの中身のストーリーで、空の `div.mdmark-view-card-body` にアプリの見本の中身を入れる */
-const fillStoryCards = (html: string, items: string[][]): string => {
+const fillStoryCards = ({
+  html,
+  items,
+}: {
+  html: string;
+  items: string[][];
+}): string => {
   const titles = new Map(
-    items.map((values, index) => [`T${index + 1}`, values[0] ?? ""]),
+    items.map((...[values, index]) => [`T${index + 1}`, values[0] ?? ""]),
   );
   return (
     STORY_CARD_STYLE +
@@ -2045,10 +2170,13 @@ const COMPARE_SAMPLE_TEXTS = [
 ];
 
 /** コメントの一覧の差し込みのストーリーで、空の行の頭・本文・本文の下にアプリの見本の中身を入れる */
-const fillStoryCommentRows = (
-  html: string,
-  comments: CommentListEntry[],
-): string => {
+const fillStoryCommentRows = ({
+  html,
+  comments,
+}: {
+  html: string;
+  comments: CommentListEntry[];
+}): string => {
   const bodies = new Map(comments.map((entry) => [entry.id, entry.body]));
   return (
     STORY_COMMENT_ROW_STYLE +
@@ -2083,17 +2211,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const tables = er.tables.map((table) => ({
       name: table.name,
       columns: table.columns,
-      notes: erColumnNotes(table, data.notes),
+      notes: erColumnNotes({ table, notes: data.notes }),
     }));
-    const placed = layoutMap(
-      erToFlowchart(er, data.groups),
-      { collapsed, entered },
-      {
-        overrides: erOverrides(er, new Set(collapsed)),
+    const placed = layoutMap({
+      chart: erToFlowchart({ er, groups: data.groups }),
+      view: { collapsed, entered },
+      options: {
+        overrides: erOverrides({ er, collapsed: new Set(collapsed) }),
         nodeFit: "height",
         measureText: estimateTextWidth,
       },
-    );
+    });
     const layout = {
       ...placed,
       wires: rewireMapEr({ layout: placed, tables, relations, collapsed }),
@@ -2101,7 +2229,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     // 2 つのテーブルを選んだときは、経路のテーブルと関連を強調する（mount の attachMapEr の選び方）
     const path =
       selected.length === 2
-        ? erFanouts(er.relations, selected[0] as string, selected[1] as string)
+        ? erFanouts({
+            relations: er.relations,
+            a: selected[0] as string,
+            b: selected[1] as string,
+          })
         : undefined;
     const part = renderMapErDiagram({
       layout,
@@ -2127,10 +2259,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       relations,
       fanouts,
     });
-    const frame = mapFrame("記録の構造", part, layout);
+    const frame = mapFrame({ title: "記録の構造", part, frame: layout });
     // 行が増える関連のマーカーにフォーカスしたストーリーは、図の操作を付けてから最初のマーカーにフォーカスする
     return args.focusFanout === true
-      ? frame + storyMarker(args, "button.map-er-fanout")
+      ? frame + storyMarker({ args, focus: "button.map-er-fanout" })
       : frame;
   },
   "map-state": (args) => {
@@ -2144,14 +2276,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const diagram = parseStateDiagram(sample ?? MAP_STATE);
     const { data } = parseMapData(wrapped ? "{}" : MAP_STATE_DATA);
     const { chart, loops: selfLoops } = stateToFlowchart(diagram);
-    const { shapes, loops, overrides } = statePartInputs(chart, selfLoops);
+    const { shapes, loops, overrides } = statePartInputs({
+      chart,
+      loops: selfLoops,
+    });
     const collapsed = jsonList(args.collapsed);
     const entered = typeof args.entered === "string" ? args.entered : undefined;
-    const layout = layoutMap(
+    const layout = layoutMap({
       chart,
-      { collapsed, entered },
-      { overrides, nodeFit: "height", measureText: estimateTextWidth },
-    );
+      view: { collapsed, entered },
+      options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+    });
     const part = renderMapStateDiagram({
       layout,
       kinds: wrapped ? { state: { label: "状態" } } : {},
@@ -2169,7 +2304,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       shapes,
       loops,
     });
-    return mapFrame("作業の状態", part, layout);
+    return mapFrame({ title: "作業の状態", part, frame: layout });
   },
   "map-class": (args) => {
     // `sample` が `long` なら長いメンバーとラベルのクラス図、`measured` なら `map.node_fit` が `width` の半角の名前のクラスとノート
@@ -2189,27 +2324,34 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         entry.width === undefined ? [] : [[id, entry.width]],
       ),
     );
-    const inputs = classPartInputs(diagram, {
-      collapsed: new Set(collapsed),
-      widths,
-      maxWidth: measured ? MAP_LAYOUT.maxWidthWide : MAP_LAYOUT.maxWidth,
-      measureText: estimateTextWidth,
+    const inputs = classPartInputs({
+      diagram,
+      view: {
+        collapsed: new Set(collapsed),
+        widths,
+        maxWidth: measured ? MAP_LAYOUT.maxWidthWide : MAP_LAYOUT.maxWidth,
+        measureText: estimateTextWidth,
+      },
     });
     const chart = classToFlowchart(diagram);
     const selected = jsonList(args.selected);
     // 2 つのクラスを選んだときは、つなぐ最短の経路を残す（mount の attachMapClass の選び方）
     const path =
       selected.length === 2
-        ? shortestPathKept(
-            chart.edges.filter((edge) => !edge.to.startsWith("note_")),
-            [selected[0] as string, selected[1] as string],
-          )
+        ? shortestPathKept({
+            edges: chart.edges.filter((edge) => !edge.to.startsWith("note_")),
+            ends: [selected[0] as string, selected[1] as string],
+          })
         : undefined;
-    const placed = layoutMap(
+    const placed = layoutMap({
       chart,
-      { collapsed, entered },
-      { overrides: inputs.overrides, nodeFit, measureText: estimateTextWidth },
-    );
+      view: { collapsed, entered },
+      options: {
+        overrides: inputs.overrides,
+        nodeFit,
+        measureText: estimateTextWidth,
+      },
+    });
     const layout = { ...placed, wires: spreadWireEnds(placed) };
     const part = renderMapClassDiagram({
       layout,
@@ -2234,7 +2376,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       classes: inputs.classes,
       ends: inputs.ends,
     });
-    return mapFrame("型の構成", part, layout);
+    return mapFrame({ title: "型の構成", part, frame: layout });
   },
   "map-architecture": (args) => {
     const external = args.source === "external-icon";
@@ -2243,11 +2385,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const collapsed = jsonList(args.collapsed);
     const entered = typeof args.entered === "string" ? args.entered : undefined;
     const { chart, overrides, kinds } = architectureToFlowchart(diagram);
-    const placed = layoutMap(
+    const placed = layoutMap({
       chart,
-      { collapsed, entered },
-      { overrides, nodeFit: "height", measureText: estimateTextWidth },
-    );
+      view: { collapsed, entered },
+      options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+    });
     const ends = Object.fromEntries(
       Object.entries(data.layout).flatMap(([id, entry]) =>
         entry.ends === undefined ? [] : [[id, entry.ends]],
@@ -2257,7 +2399,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     // 1 つの service を選んだときは、線と相手を残す（mount の attachMapArchitecture の選び方）
     const near =
       selected.length === 1
-        ? neighborKept(chart.edges, selected[0] as string)
+        ? neighborKept({ edges: chart.edges, id: selected[0] as string })
         : undefined;
     const layout = {
       ...placed,
@@ -2290,7 +2432,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         diagram.groups.flatMap((group) =>
           group.icon === undefined
             ? []
-            : [[group.id, lucideIconOf(group.icon).icon]],
+            : [[group.id, lucideIconOf({ name: group.icon }).icon]],
         ),
       ),
       junctions: diagram.services
@@ -2300,7 +2442,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         diagram.edges.map((edge) => [edge.id, edge.head]),
       ),
     });
-    if (!external) return mapFrame("配置の構成", part, layout);
+    if (!external)
+      return mapFrame({ title: "配置の構成", part, frame: layout });
     // 対応表に無い外部のアイコン集の名前は、既定のアイコンで描き、範囲の前に記載の警告を出す（`attachMap` と同じ）
     const items = diagram.problems
       .filter((item) => item.kind === "map_unknown_icon")
@@ -2309,7 +2452,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       mark: "map",
       message: "の範囲の書き方に誤りがあります。読めた分で描いています。",
       items,
-    })}${fillStoryMapIcons(mapFrame("配置の構成", part, layout))}`;
+    })}${fillStoryMapIcons(mapFrame({ title: "配置の構成", part, frame: layout }))}`;
   },
   "map-c4": (args) => {
     const sample = C4_SAMPLES[String(args.kind ?? "")] ?? C4_SAMPLES.context;
@@ -2318,11 +2461,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const collapsed = jsonList(args.collapsed);
     const entered = typeof args.entered === "string" ? args.entered : undefined;
     const { chart, overrides, reversed, kinds } = c4ToFlowchart(diagram);
-    const placed = layoutMap(
+    const placed = layoutMap({
       chart,
-      { collapsed, entered },
-      { overrides, nodeFit: "height", measureText: estimateTextWidth },
-    );
+      view: { collapsed, entered },
+      options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+    });
     const layout = { ...placed, wires: spreadWireEnds(placed) };
     // 閉じた境界の中の要素への関係は、境界へまとめた線に付け替える（mount の attachMapFlow と同じ）
     const drawnWire = (id: string): string => {
@@ -2362,7 +2505,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       dragging: undefined,
       id: "story-map-c4",
       collapsedTag: (boundary) =>
-        `要素 ${diagram.elements.filter((item) => c4Under(diagram, item.parent, boundary)).length} 件`,
+        `要素 ${diagram.elements.filter((item) => c4Under({ diagram, at: item.parent, boundary })).length} 件`,
       descriptions: Object.fromEntries(
         diagram.elements.map((item) => [item.id, item.description ?? ""]),
       ),
@@ -2374,25 +2517,25 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         .map((item) => item.id),
       reversed,
     });
-    return mapFrame(diagram.title ?? "", part, layout);
+    return mapFrame({ title: diagram.title ?? "", part, frame: layout });
   },
   "map-sequence": (args) => mapSequenceStory(args),
   "map-list": (args) =>
-    narrowed(
-      renderMapList({
+    narrowed({
+      html: renderMapList({
         label: "全体の構成の一覧",
         items: mapStoryListItems(args.list),
         collapsed: jsonList(args.collapsed),
         focused: typeof args.focused === "string" ? args.focused : undefined,
       }),
       args,
-    ),
+    }),
   "map-mindmap": (args) => {
     const mindmap = parseMindmap(MAP_MINDMAP);
     const { data } = parseMapData(
       args.layout === "colored" ? MAP_MINDMAP_LAYOUT_DATA : MAP_MINDMAP_DATA,
     );
-    const layout = mindmapKeyed(mindmap, data.layout);
+    const layout = mindmapKeyed({ mindmap, values: data.layout });
     const colors = Object.fromEntries(
       Object.entries(layout).flatMap(([key, entry]) =>
         entry.color === undefined ? [] : [[key, entry.color]],
@@ -2412,7 +2555,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       sizes: new Map(
         mindmap.items.map((item) => [
           item.stateKey,
-          mindmapStorySize(item.label, item.shape),
+          mindmapStorySize({ label: item.label, shape: item.shape }),
         ]),
       ),
     });
@@ -2425,14 +2568,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       collapsed,
       selected: typeof args.selected === "string" ? args.selected : undefined,
       focus: jsonObject<{ nodes: string[] }>(args.focus),
-      notes: noteTexts(mindmapKeyed(mindmap, data.notes)),
+      notes: noteTexts(mindmapKeyed({ mindmap, values: data.notes })),
       annotations: {},
       hints: hintsOf(args.hints),
       id: "story-map-mindmap",
       terms: undefined,
       arrange,
     });
-    return mapFrame("企画の論点", part, tree);
+    return mapFrame({ title: "企画の論点", part, frame: tree });
   },
   "map-axis-grid": mapAxisGridStory,
   "map-band": (args) =>
@@ -2569,9 +2712,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       cells: [options.columns ?? [], ...(options.rows ?? [])],
       headRows: 1,
     });
-    const warnings = warningsOf("<!-- table: data -->", plan.warnings).map(
-      (warning) => renderSyntaxWarning(warning),
-    );
+    const warnings = warningsOf({
+      mark: "<!-- table: data -->",
+      warnings: plan.warnings,
+    }).map((warning) => renderSyntaxWarning(warning));
     const style =
       options.rowClasses !== undefined || options.cellClasses !== undefined
         ? STORY_ROW_CLASS_STYLE
@@ -2583,7 +2727,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       args as unknown as Parameters<typeof renderView>[0],
     );
     return args.cardSlots === true
-      ? fillStoryCards(html, args.items as string[][])
+      ? fillStoryCards({ html, items: args.items as string[][] })
       : html;
   },
   "comment-list": (args) => {
@@ -2591,7 +2735,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return args.leadSlots === true ||
       args.bodySlots === true ||
       args.footerSlots === true
-      ? fillStoryCommentRows(html, args.comments as CommentListEntry[])
+      ? fillStoryCommentRows({
+          html,
+          comments: args.comments as CommentListEntry[],
+        })
       : html;
   },
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
@@ -2672,14 +2819,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
                 body: "<p>バックアップは <code>mdmark upgrade</code> が自動で作ります。</p>",
               },
             )}`
-          : bodyOf(args, SAMPLE_BODY),
+          : bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   tabs: (args) => {
     const titles = args.titles as string[];
     return renderTabs({
       id: "story",
       titles,
-      panels: titles.map((title, index) =>
+      panels: titles.map((...[title, index]) =>
         // 入れ子のストーリーは、2 つ目の中身に内側のタブを配置する
         args.nested === true && index === 1
           ? renderTabs({
@@ -2802,9 +2949,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           id: "schemes",
           number: 2,
           caption: "配色ごとのプレビュー",
-          body: storyGallery(cols, true),
+          body: storyGallery({ cols, numbered: true }),
         })
-      : storyGallery(cols, false);
+      : storyGallery({ cols, numbered: false });
   },
   lightbox: storyLightbox,
   media: (args) =>
@@ -2901,13 +3048,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         ? {
             markdown: true,
             preview: args.preview,
-            previewHtml: `<div class="mdmark">${render(lines.map((line) => line.text).join("\n"))}</div>`,
+            previewHtml: `<div class="mdmark">${render({ markdown: lines.map((line) => line.text).join("\n") })}</div>`,
           }
         : {}),
     });
-    const withToggle = withStoryWrapToggle(html, args);
+    const withToggle = withStoryWrapToggle({ html, args });
     return args.highlight === true
-      ? highlightCodeBlock(withToggle, language, lines)
+      ? highlightCodeBlock({ html: withToggle, language, lines })
       : withToggle;
   },
   toc: (args) => renderToc({ headings: args.headings as TocHeading[] }),
@@ -2937,7 +3084,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       title: String(args.title),
       open: args.open as boolean | undefined,
       toggle: args.toggle as boolean | undefined,
-      body: bodyOf(args, SAMPLE_BODY),
+      body: bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   "row-detail": (args) => {
     const columns = Number(args.columns);
@@ -2947,7 +3094,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       columns,
       label: String(args.label),
       open: args.open as boolean | undefined,
-      body: bodyOf(args, SAMPLE_BODY),
+      body: bodyOf({ args, sample: SAMPLE_BODY }),
     });
     const head = `<td><span class="mdmark-row-head">${toggle}${String(args.label)}</span></td>`;
     const cells = Array.from({ length: columns - 1 }, () => "<td>値</td>");
@@ -2960,7 +3107,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "diagram-frame": (args) => {
     if (args.kind === "map") {
-      return narrowed(mapFrameStory(args), args);
+      return narrowed({ html: mapFrameStory(args), args });
     }
     if (args.kind === "mermaid") {
       return mermaidFrameStory(args);
@@ -2975,11 +3122,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const frame =
       typeof args.height === "number" || args.focusResize === true
         ? resized +
-          storyMarker(
+          storyMarker({
             args,
-            args.focusResize === true ? ".mdmark-diagram-resize" : undefined,
-          )
-        : fitted(resized, args);
+            focus:
+              args.focusResize === true ? ".mdmark-diagram-resize" : undefined,
+          })
+        : fitted({ html: resized, args });
     if (args.surface !== true) {
       return frame;
     }
@@ -2992,7 +3140,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   chart: (args) => {
     if (args.invalid === true) {
-      return invalidDefinition("chart", "reply-time");
+      return invalidDefinition({ directive: "chart", name: "reply-time" });
     }
     if (args.tooMany === true) {
       return tooManySeriesDefinition();
@@ -3003,18 +3151,18 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       id: "story-chart",
     });
     return args.focusItem === true
-      ? chart + storyMarker(args, ".mdmark-diagram-item-hit")
-      : fitted(chart, args);
+      ? chart + storyMarker({ args, focus: ".mdmark-diagram-item-hit" })
+      : fitted({ html: chart, args });
   },
   "diagram-tooltip": (args) => {
     const open = args.open === true;
     if (args.annotations !== undefined) {
-      return annotatedTipStory(args, open);
+      return annotatedTipStory({ args, open });
     }
     if (args.kind === "item" || args.group === true) {
-      return itemOrGroupTipStory(args, open);
+      return itemOrGroupTipStory({ args, open });
     }
-    return plainTipStory(args, open);
+    return plainTipStory({ args, open });
   },
   hint: (args) =>
     renderHint({
@@ -3049,20 +3197,23 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       return rangeScopeStory(args);
     }
     const embedded = renderEmbeddedHtml({ html, wide: args.wide === true });
-    return args.chart === true ? fitted(embedded, args) : embedded;
+    return args.chart === true ? fitted({ html: embedded, args }) : embedded;
   },
   param: (args) =>
-    fitted(
-      renderParam(sampleDefinition<MdmarkParamDefinition>("strength"), {
-        id: "story-param",
-        ...(typeof args.value === "number" ? { value: args.value } : {}),
-        ...(args.copy === undefined ? {} : { copy: args.copy as CopyState }),
-        ...(typeof args.copyLabel === "string"
-          ? { copyLabel: args.copyLabel }
-          : {}),
+    fitted({
+      html: renderParam({
+        definition: sampleDefinition<MdmarkParamDefinition>("strength"),
+        state: {
+          id: "story-param",
+          ...(typeof args.value === "number" ? { value: args.value } : {}),
+          ...(args.copy === undefined ? {} : { copy: args.copy as CopyState }),
+          ...(typeof args.copyLabel === "string"
+            ? { copyLabel: args.copyLabel }
+            : {}),
+        },
       }),
       args,
-    ),
+    }),
   figure: (args) =>
     renderFigure({
       kind: args.kind as "image" | "table",
@@ -3071,8 +3222,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       caption: args.caption as string | undefined,
       body:
         args.body === "gallery"
-          ? storyGallery(GALLERY_DEFAULT_COLS, true)
-          : bodyOf(args, args.kind === "table" ? SAMPLE_TABLE : SAMPLE_IMAGE),
+          ? storyGallery({ cols: GALLERY_DEFAULT_COLS, numbered: true })
+          : bodyOf({
+              args,
+              sample: args.kind === "table" ? SAMPLE_TABLE : SAMPLE_IMAGE,
+            }),
     }),
 };
 
@@ -3080,11 +3234,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
 const requireModule = createRequire(import.meta.url);
 
 /** 部品の HTML の行の中身（行に分けないときは `code` の中身）を、`language` の言語で色分けした HTML に置き換える。色分けしない言語は部品の HTML のまま返却する */
-function highlightCodeBlock(
-  html: string,
-  language: string,
-  lines: CodeLine[],
-): string {
+function highlightCodeBlock({
+  html,
+  language,
+  lines,
+}: {
+  html: string;
+  language: string;
+  lines: CodeLine[];
+}): string {
   const name = syntaxLanguageOf(language);
   if (name === undefined) {
     return html;
@@ -3246,7 +3404,7 @@ export function createRenderServer(options: {
   /** 作業ツリーの場所（`src/index.css` を読み込む） */
   root: string;
 }): Server {
-  return createServer((request, response) => {
+  return createServer((...[request, response]) => {
     const url = new URL(request.url ?? "/", `http://${RENDER_HOST}`);
     if (url.pathname === CSS_PATH) {
       const css = readFileSync(join(options.root, "src", "index.css"), "utf8");

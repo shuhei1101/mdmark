@@ -16,11 +16,15 @@ function decode(text: string): string {
 }
 
 /** URL の `#` が指す文書と見出しを読み込む。`#/` で始まらないときと 1 枚に無い文書を指すときは `entry` を返却する */
-export function resolveRoute(
-  hash: string,
-  paths: ReadonlySet<string>,
-  entry: string,
-): { path: string; heading: string | null; missing: boolean } {
+export function resolveRoute({
+  hash,
+  paths,
+  entry,
+}: {
+  hash: string;
+  paths: ReadonlySet<string>;
+  entry: string;
+}): { path: string; heading: string | null; missing: boolean } {
   if (!hash.startsWith(DOC_HASH_PREFIX)) {
     return { path: entry, heading: null, missing: false };
   }
@@ -39,11 +43,15 @@ export function resolveRoute(
 }
 
 /** 描いた文書のリンクのうち、まとめた文書への相対リンクと同じ文書の中のアンカーを、1 枚の中の文書へ移るリンクに書き換える */
-export function rewriteLinks(
-  root: HTMLElement,
-  docPath: string,
-  paths: ReadonlySet<string>,
-): void {
+export function rewriteLinks({
+  root,
+  docPath,
+  paths,
+}: {
+  root: HTMLElement;
+  docPath: string;
+  paths: ReadonlySet<string>;
+}): void {
   for (const link of root.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href") ?? "";
     // 同じ文書の中のアンカー: 描いた文書のパスを追加する
@@ -53,7 +61,7 @@ export function rewriteLinks(
       }
       continue;
     }
-    const target = resolveLink(docPath, href);
+    const target = resolveLink({ fromPath: docPath, href });
     if (target === undefined || !paths.has(target)) {
       continue;
     }

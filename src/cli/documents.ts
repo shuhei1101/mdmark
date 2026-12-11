@@ -36,10 +36,13 @@ export async function globFiles(options: {
 }
 
 /** `build.include` の glob に該当し `build.exclude` に該当しない `.md` のパスを、glob の並び・同じ glob の中はパスの順で、重なりを除いて返却する */
-export async function collectBuildDocuments(
-  dir: string,
-  build: Pick<BuildConfig, "include" | "exclude">,
-): Promise<string[]> {
+export async function collectBuildDocuments({
+  dir,
+  build,
+}: {
+  dir: string;
+  build: Pick<BuildConfig, "include" | "exclude">;
+}): Promise<string[]> {
   const seen = new Set<string>();
   for (const pattern of build.include) {
     const files = await globFiles({

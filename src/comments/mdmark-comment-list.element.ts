@@ -553,7 +553,9 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   /** フォーカスを持つ行が元に戻す行に変わったら「元に戻す」へ、元の行に戻ったら削除のボタンへフォーカスを移す */
-  #moveFocusOnRemoved(id: string | undefined, removed: Set<string>): void {
+  #moveFocusOnRemoved(
+    ...[id, removed]: [id: string | undefined, removed: Set<string>]
+  ): void {
     if (id === undefined) {
       return;
     }
@@ -581,10 +583,13 @@ export class MdmarkCommentListElement extends BaseElement {
   /** 行の頭・本文・本文の下の場所ごとに描き方の関数を呼び、返却値を入れる */
   fillSlots(): void {
     const byId = new Map((this.#comments ?? []).map((item) => [item.id, item]));
-    const fill = (
-      name: "lead" | "body" | "footer",
-      render: ((comment: MdmarkCommentListItem) => unknown) | undefined,
-    ): void => {
+    const fill = ({
+      name,
+      render,
+    }: {
+      name: "lead" | "body" | "footer";
+      render: ((comment: MdmarkCommentListItem) => unknown) | undefined;
+    }): void => {
       if (!render) {
         return;
       }
@@ -599,9 +604,9 @@ export class MdmarkCommentListElement extends BaseElement {
         this.#fillSlot({ slot, name, comment, render });
       }
     };
-    fill("lead", this.#renderRowLead);
-    fill("body", this.#renderBody);
-    fill("footer", this.#renderRowFooter);
+    fill({ name: "lead", render: this.#renderRowLead });
+    fill({ name: "body", render: this.#renderBody });
+    fill({ name: "footer", render: this.#renderRowFooter });
   }
 
   /** 1 つの場所に描き方の関数の返却値を入れる。失敗したら本文は文字を入れ、ほかは場所を除いてエラーを出す */

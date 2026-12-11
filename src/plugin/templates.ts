@@ -72,7 +72,7 @@ const whereOf = (pointer: string): string =>
     .split("/")
     .slice(1)
     .reduce(
-      (path, part) =>
+      (...[path, part]) =>
         /^\d+$/.test(part)
           ? `${path}[${part}]`
           : path === ""
@@ -85,10 +85,13 @@ const whereOf = (pointer: string): string =>
 type SchemaError = NonNullable<ValidateFunction["errors"]>[number];
 
 /** キーが無い・記載できないキーの誤りを、キーのパスと修正方法にする。ほかの誤りは `undefined` */
-const describeKeyError = (
-  error: SchemaError,
-  base: string,
-): string | undefined => {
+const describeKeyError = ({
+  error,
+  base,
+}: {
+  error: SchemaError;
+  base: string;
+}): string | undefined => {
   const params = error.params as Record<string, unknown>;
   const join = (key: unknown) =>
     [base, String(key)].filter((part) => part !== "").join(".");
@@ -102,13 +105,16 @@ const describeKeyError = (
 };
 
 /** JSON Schema の検査の誤りを、索引のパス・キーのパス・修正方法の 1 文にする */
-const describeSchemaError = (
-  error: SchemaError | undefined,
-  path: string,
-): string => {
+const describeSchemaError = ({
+  error,
+  path,
+}: {
+  error: SchemaError | undefined;
+  path: string;
+}): string => {
   const base = whereOf(error?.instancePath ?? "");
   const keyError =
-    error === undefined ? undefined : describeKeyError(error, base);
+    error === undefined ? undefined : describeKeyError({ error, base });
   if (keyError !== undefined) {
     return `${path} の ${keyError}。`;
   }
@@ -136,7 +142,7 @@ export const validateTemplatesIndex = (options: {
     verbose: true,
   }).compile(templatesSchema);
   if (!validator(value)) {
-    return describeSchemaError(validator.errors?.[0], path);
+    return describeSchemaError({ error: validator.errors?.[0], path });
   }
   const names = new Set<string>();
   const rows = (value as { templates: { name: string }[] }).templates;
@@ -275,7 +281,7 @@ export const addTemplate = async (options: {
     const templates =
       position === -1
         ? [...index.templates, row]
-        : index.templates.map((current, at) =>
+        : index.templates.map((...[current, at]) =>
             at === position ? row : current,
           );
     const next: TemplatesIndex = {

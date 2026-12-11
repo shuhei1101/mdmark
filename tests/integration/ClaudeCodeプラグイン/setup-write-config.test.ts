@@ -39,9 +39,12 @@ test("test_normal_when_config_exists", async () => {
   // 準備
   const terminal = await createTerminal();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml":
-      "# 文書のフォルダの設定\nversion: v0.0.1\nfeatures:\n  table: false\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml":
+        "# 文書のフォルダの設定\nversion: v0.0.1\nfeatures:\n  table: false\n",
+    },
   });
   // 実行
   const result = await runSetupScript({

@@ -102,7 +102,7 @@ async function writeMarkdown(text: string): Promise<string | undefined> {
 }
 
 /** 変換した Markdown を、ファイルとして保存させる */
-function saveMarkdown(text: string, name: string): void {
+function saveMarkdown({ text, name }: { text: string; name: string }): void {
   const url = URL.createObjectURL(new Blob([text], { type: MARKDOWN_TYPE }));
   const link = document.createElement("a");
   link.href = url;
@@ -246,7 +246,13 @@ function edgeEnd(options: {
 }
 
 /** hover で開く目次の枠と右端の線の位置を、スクロールする場所の上端・下端・右端と、aside・描く先の要素・差分のミニマップの帯から決めて aside の CSS 変数に入れる。削除する関数は受け取りを解除する */
-function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
+function followPanelPosition({
+  el,
+  aside,
+}: {
+  el: HTMLElement;
+  aside: HTMLElement;
+}): () => void {
   const scroll = findScrollContainer(el);
   const panel = aside.querySelector(".mdmark-side-toc-panel") as HTMLElement;
   // CSS の長さ（rem・px など）を px にするための、見えない要素
@@ -409,7 +415,7 @@ export function attachSideToc(options: {
   /** 閉じたセクションと選ばれていないタブの中に無い見出しから今いるセクションを決め、項目・線・狭い幅の帯の文字に写す */
   const updateCurrent = (): void => {
     const visible = targets
-      .map((heading, index) => ({ heading, index }))
+      .map((...[heading, index]) => ({ heading, index }))
       .filter(({ heading }) => heading.closest("[hidden]") === null);
     const id = pickCurrentHeading({
       headings: visible.map(({ heading }) => ({
@@ -420,7 +426,7 @@ export function attachSideToc(options: {
       viewportHeight: window.innerHeight,
     });
     const current = visible.find(({ heading }) => heading.id === id)?.index;
-    links.forEach((link, index) => {
+    links.forEach((...[link, index]) => {
       if (index === current) {
         link.setAttribute("aria-current", "location");
       } else {
@@ -509,7 +515,8 @@ export function attachSideToc(options: {
   }
   requestUpdate();
   // hover の出し方だけ、開く目次の枠を見えている枠の上端に合わせる
-  const unfollow = mode === "hover" ? followPanelPosition(el, aside) : () => {};
+  const unfollow =
+    mode === "hover" ? followPanelPosition({ el, aside }) : () => {};
 
   return {
     content,
@@ -563,7 +570,13 @@ function attachMarkdownButtons(options: {
   };
 
   /** 書き込めなかった理由つきのパネルを頭の後ろに配置し、入力欄を全て選択する */
-  const showPanel = (text: string, reason: string): void => {
+  const showPanel = ({
+    text,
+    reason,
+  }: {
+    text: string;
+    reason: string;
+  }): void => {
     copy.innerHTML = iconSvg("circle-alert");
     const template = document.createElement("template");
     template.innerHTML = renderCopyPanel({
@@ -584,7 +597,7 @@ function attachMarkdownButtons(options: {
     const { markdown } = await convert();
     const reason = await writeMarkdown(markdown);
     if (reason !== undefined) {
-      showPanel(markdown, reason);
+      showPanel({ text: markdown, reason });
       return;
     }
     copy.innerHTML = iconSvg("check");
@@ -594,7 +607,7 @@ function attachMarkdownButtons(options: {
 
   const onExport = async (): Promise<void> => {
     const { markdown } = await convert();
-    saveMarkdown(markdown, markdownFileName(fileName()));
+    saveMarkdown({ text: markdown, name: markdownFileName(fileName()) });
   };
 
   const onClick = (event: MouseEvent): void => {

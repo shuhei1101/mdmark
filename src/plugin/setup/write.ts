@@ -121,8 +121,8 @@ export const writeSettings = async (options: {
   });
   const raw = doc.toJS();
   assertNoIssues([
-    ...validateConfig(raw, paths.settingsPath).issues,
-    ...validateSettingsKeys(raw, paths.settingsPath),
+    ...validateConfig({ raw, file: paths.settingsPath }).issues,
+    ...validateSettingsKeys({ raw, file: paths.settingsPath }),
   ]);
   await mkdir(dirname(paths.settingsPath), { recursive: true });
   await writeFile(
@@ -167,7 +167,7 @@ export const writeConfig = async (options: {
     version: options.version,
     sets,
   });
-  assertNoIssues(validateConfig(doc.toJS(), path).issues);
+  assertNoIssues(validateConfig({ raw: doc.toJS(), file: path }).issues);
   await writeFile(path, doc.toString({ flowCollectionPadding: false }));
   return { written: [path], keys: sets.map((set) => set.path.join(".")) };
 };

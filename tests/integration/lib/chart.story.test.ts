@@ -50,7 +50,13 @@ test("test_invalid", async () => {
 });
 
 /** svg の文字（`innerText` を持たない）を、現れた順に返却する */
-function svgTexts(page: Page, selector: string): Promise<string[]> {
+function svgTexts({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<string[]> {
   return page
     .locator(selector)
     .evaluateAll((texts) => texts.map((text) => text.textContent ?? ""));
@@ -82,7 +88,10 @@ test("test_bar", async () => {
   const kinds = await patternKinds(page);
   expect(kinds[0]).toBe("rect");
   expect(kinds[1]).toContain("path");
-  const ticks = await svgTexts(page, 'svg[role=img] text[text-anchor="end"]');
+  const ticks = await svgTexts({
+    page,
+    selector: 'svg[role=img] text[text-anchor="end"]',
+  });
   expect(ticks.filter((tick) => /^\d+$/.test(tick))).toEqual([
     "0",
     "50",
@@ -121,7 +130,7 @@ test("test_pie", async () => {
     page.locator("svg[role=img] .mdmark-diagram-slice").count(),
   ).resolves.toBe(3);
   await expect(
-    svgTexts(page, "svg[role=img] .mdmark-diagram-value-text"),
+    svgTexts({ page, selector: "svg[role=img] .mdmark-diagram-value-text" }),
   ).resolves.toEqual(["62%", "31%", "7%"]);
   const legend = await page
     .locator(".mdmark-diagram-legend-item span")
@@ -163,10 +172,10 @@ test("test_scatter", async () => {
   await expect(
     page.locator('svg[role=img] g[data-series="2"] rect').count(),
   ).resolves.toBe(6);
-  const horizontal = await svgTexts(
+  const horizontal = await svgTexts({
     page,
-    'svg[role=img] text[text-anchor="middle"]',
-  );
+    selector: 'svg[role=img] text[text-anchor="middle"]',
+  });
   expect(
     horizontal.filter((tick) => /^\d+$/.test(tick)).length,
   ).toBeGreaterThan(2);
@@ -179,7 +188,13 @@ function legendTexts(page: Page): Promise<string[]> {
 }
 
 /** 図の中の `selector` の要素の `fill` の属性を、現れた順に返却する */
-function fillsOf(page: Page, selector: string): Promise<Array<string | null>> {
+function fillsOf({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Array<string | null>> {
   return page
     .locator(`svg[role=img] ${selector}`)
     .evaluateAll((elements) =>
@@ -236,7 +251,9 @@ test("test_area", async () => {
   // 準備・実行
   const page = await holder.openStory("parts-chart--area");
   // 検証
-  await expect(fillsOf(page, ".mdmark-diagram-area")).resolves.toEqual([
+  await expect(
+    fillsOf({ page, selector: ".mdmark-diagram-area" }),
+  ).resolves.toEqual([
     expect.stringMatching(/-fill-1\)$/),
     expect.stringMatching(/-fill-2\)$/),
   ]);
@@ -255,7 +272,9 @@ test("test_stacked_area", async () => {
   // 検証
   const areas = page.locator("svg[role=img] .mdmark-diagram-stacked-area");
   await expect(areas.count()).resolves.toBe(3);
-  await expect(fillsOf(page, ".mdmark-diagram-stacked-area")).resolves.toEqual([
+  await expect(
+    fillsOf({ page, selector: ".mdmark-diagram-stacked-area" }),
+  ).resolves.toEqual([
     expect.stringMatching(/-fill-1\)$/),
     expect.stringMatching(/-fill-2\)$/),
     expect.stringMatching(/-fill-3\)$/),
@@ -305,7 +324,7 @@ test("test_stacked_bar", async () => {
     expectStackTouches(stack);
   }
   await expect(
-    svgTexts(page, "svg[role=img] .mdmark-diagram-value-text"),
+    svgTexts({ page, selector: "svg[role=img] .mdmark-diagram-value-text" }),
   ).resolves.toEqual(["136", "107", "108", "100"]);
 });
 
@@ -354,14 +373,14 @@ test("test_donut", async () => {
     page.locator("svg[role=img] .mdmark-diagram-slice").count(),
   ).resolves.toBe(4);
   await expect(
-    svgTexts(page, "svg[role=img] .mdmark-diagram-value-text"),
+    svgTexts({ page, selector: "svg[role=img] .mdmark-diagram-value-text" }),
   ).resolves.toEqual(["55%", "27%", "12%", "6%"]);
   const total = await page
     .locator("svg[role=img] .mdmark-diagram-total-text")
     .textContent();
   expect(total).toBe("341");
   await expect(
-    svgTexts(page, "svg[role=img] .mdmark-diagram-axis-text"),
+    svgTexts({ page, selector: "svg[role=img] .mdmark-diagram-axis-text" }),
   ).resolves.toEqual(["合計 件"]);
   // 扇形は中を空けた構造（外の弧と内の弧の 2 つの弧）で描く
   const arcs = await page
@@ -379,7 +398,9 @@ test("test_radar", async () => {
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-axis").count(),
   ).resolves.toBe(5);
-  await expect(fillsOf(page, ".mdmark-diagram-area")).resolves.toEqual([
+  await expect(
+    fillsOf({ page, selector: ".mdmark-diagram-area" }),
+  ).resolves.toEqual([
     expect.stringMatching(/-fill-1\)$/),
     expect.stringMatching(/-fill-2\)$/),
   ]);
@@ -391,10 +412,10 @@ test("test_radar", async () => {
       ),
     );
   expect(vertices).toEqual([5, 5]);
-  const axisNames = await svgTexts(
+  const axisNames = await svgTexts({
     page,
-    "svg[role=img] .mdmark-diagram-axis-text",
-  );
+    selector: "svg[role=img] .mdmark-diagram-axis-text",
+  });
   for (const name of ["速さ", "正確さ", "丁寧さ", "解決率", "満足度"]) {
     expect(axisNames).toContain(name);
   }
@@ -439,7 +460,10 @@ test("test_combo", async () => {
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-axis").count(),
   ).resolves.toBe(3);
-  const ticks = await svgTexts(page, "svg[role=img] .mdmark-diagram-axis-text");
+  const ticks = await svgTexts({
+    page,
+    selector: "svg[role=img] .mdmark-diagram-axis-text",
+  });
   expect(ticks).toContain("%");
   expect(ticks).toContain("件");
   await expect(legendTexts(page)).resolves.toEqual([

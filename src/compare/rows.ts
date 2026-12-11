@@ -76,7 +76,13 @@ const alignLines = <T>(options: {
 };
 
 /** 複製した行に種類を付ける（`same` は付けない） */
-const marked = (element: Element, kind: LineKind): Element => {
+const marked = ({
+  element,
+  kind,
+}: {
+  element: Element;
+  kind: LineKind;
+}): Element => {
   const clone = element.cloneNode(true) as Element;
   if (kind !== "same") {
     clone.setAttribute("data-kind", kind);
@@ -88,7 +94,15 @@ const marked = (element: Element, kind: LineKind): Element => {
 const textOf = (element: Element): string => (element.textContent ?? "").trim();
 
 /** 項目 1 つを元のリストと同じタグで包んだ HTML。`ol` は `start` を元の番号にする */
-const wrapItem = (list: HTMLElement, item: HTMLElement, number: number) => {
+const wrapItem = ({
+  list,
+  item,
+  number,
+}: {
+  list: HTMLElement;
+  item: HTMLElement;
+  number: number;
+}) => {
   const tag = list.tagName.toLowerCase();
   const start = tag === "ol" ? ` start="${number}"` : "";
   return `<${tag}${start}>${item.outerHTML}</${tag}>`;
@@ -124,9 +138,17 @@ export const pairListItems = (options: {
   const beforeStart = startOf(before);
   const afterStart = startOf(after);
   const wrapBefore = (index: number) =>
-    wrapItem(before, beforeItems[index] as HTMLElement, beforeStart + index);
+    wrapItem({
+      list: before,
+      item: beforeItems[index] as HTMLElement,
+      number: beforeStart + index,
+    });
   const wrapAfter = (index: number) =>
-    wrapItem(after, afterItems[index] as HTMLElement, afterStart + index);
+    wrapItem({
+      list: after,
+      item: afterItems[index] as HTMLElement,
+      number: afterStart + index,
+    });
   const rows: CompareRow[] = [];
   /** 塊の中の、まだ組にしていない削除の項目の位置 */
   let pending: number[] = [];
@@ -233,12 +255,18 @@ const blankCodeLine = (document: Document): Element => {
 };
 
 /** `pre` を複製し、`code` の中身を行の並びにした HTML */
-const codeWith = (pre: HTMLElement, lines: Element[]): string => {
+const codeWith = ({
+  pre,
+  lines,
+}: {
+  pre: HTMLElement;
+  lines: Element[];
+}): string => {
   const clone = pre.cloneNode(true) as HTMLElement;
   const code = clone.querySelector("code");
   if (code !== null) {
     code.replaceChildren();
-    lines.forEach((line, index) => {
+    lines.forEach((...[line, index]) => {
       if (index > 0) {
         code.append("\n");
       }
@@ -282,14 +310,14 @@ export const pairCodeLines = (options: {
     lines.map((line) =>
       line === undefined
         ? blankCodeLine(document)
-        : marked(line.item, line.kind),
+        : marked({ element: line.item, kind: line.kind }),
     );
   return {
     kind: "change",
     unit: "line",
-    before: codeWith(before, side(aligned.before)),
-    after: codeWith(after, side(aligned.after)),
-    merged: codeWith(after, side(aligned.merged)),
+    before: codeWith({ pre: before, lines: side(aligned.before) }),
+    after: codeWith({ pre: after, lines: side(aligned.after) }),
+    merged: codeWith({ pre: after, lines: side(aligned.merged) }),
   };
 };
 
@@ -308,7 +336,13 @@ const blankTableRow = (template: HTMLTableRowElement): Element => {
 };
 
 /** 表を複製し、`tbody` の中身を行の並びにした HTML */
-const tableWith = (table: HTMLElement, rows: Element[]): string => {
+const tableWith = ({
+  table,
+  rows,
+}: {
+  table: HTMLElement;
+  rows: Element[];
+}): string => {
   const clone = table.cloneNode(true) as HTMLElement;
   clone.querySelector(":scope > tbody")?.replaceChildren(...rows);
   return clone.outerHTML;
@@ -340,15 +374,16 @@ export const pairTableRows = (options: {
     rows: Array<{ item: HTMLTableRowElement; kind: LineKind } | undefined>,
   ): Element[] =>
     rows.flatMap((row) => {
-      if (row !== undefined) return [marked(row.item, row.kind)];
+      if (row !== undefined)
+        return [marked({ element: row.item, kind: row.kind })];
       return template === undefined ? [] : [blankTableRow(template)];
     });
   return {
     kind: "change",
     unit: "row",
-    before: tableWith(before, side(aligned.before)),
-    after: tableWith(after, side(aligned.after)),
-    merged: tableWith(after, side(aligned.merged)),
+    before: tableWith({ table: before, rows: side(aligned.before) }),
+    after: tableWith({ table: after, rows: side(aligned.after) }),
+    merged: tableWith({ table: after, rows: side(aligned.merged) }),
   };
 };
 
@@ -361,20 +396,27 @@ const elementOf = (html: string | undefined): HTMLElement | undefined => {
 };
 
 /** ブロックの中の、比べる単位を分け直す要素（ブロックそのものか、包む要素の中の要素） */
-const innerOf = (
-  element: HTMLElement,
-  selector: string,
-): HTMLElement | undefined =>
+const innerOf = ({
+  element,
+  selector,
+}: {
+  element: HTMLElement;
+  selector: string;
+}): HTMLElement | undefined =>
   element.matches(selector)
     ? element
     : (element.querySelector<HTMLElement>(selector) ?? undefined);
 
 /** ブロックを複製し、中の要素を分け直した HTML に置き換えた HTML */
-const replaceInner = (
-  block: HTMLElement,
-  inner: HTMLElement,
-  html: string | undefined,
-): string => {
+const replaceInner = ({
+  block,
+  inner,
+  html,
+}: {
+  block: HTMLElement;
+  inner: HTMLElement;
+  html: string | undefined;
+}): string => {
   if (block === inner) {
     return html ?? "";
   }
@@ -418,16 +460,28 @@ const splitChange = (options: {
     ["pre", pairCodeLines],
     ["table", pairTableRows],
   ] as const) {
-    const beforeInner = innerOf(before, selector);
-    const afterInner = innerOf(after, selector);
+    const beforeInner = innerOf({ element: before, selector });
+    const afterInner = innerOf({ element: after, selector });
     if (beforeInner !== undefined && afterInner !== undefined) {
       const split = pair({ before: beforeInner, after: afterInner, engine });
       return [
         {
           ...split,
-          before: replaceInner(before, beforeInner, split.before),
-          after: replaceInner(after, afterInner, split.after),
-          merged: replaceInner(after, afterInner, split.merged),
+          before: replaceInner({
+            block: before,
+            inner: beforeInner,
+            html: split.before,
+          }),
+          after: replaceInner({
+            block: after,
+            inner: afterInner,
+            html: split.after,
+          }),
+          merged: replaceInner({
+            block: after,
+            inner: afterInner,
+            html: split.merged,
+          }),
         },
       ];
     }

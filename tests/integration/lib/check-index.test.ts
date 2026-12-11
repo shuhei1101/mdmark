@@ -168,7 +168,7 @@ test("test_normal_when_drift", async () => {
   // 種類の並びは missing_doc → orphan_doc → broken_ref → duplicate_term
   const order = ["missing_doc", "orphan_doc", "broken_ref", "duplicate_term"];
   const ranks = issues.map((issue) => order.indexOf(issue.kind));
-  expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+  expect(ranks).toEqual([...ranks].sort((...[a, b]) => a - b));
 });
 
 // 本文に出た用語のやめた言い方を、行とやめた言い方の組ごとに avoided_term で返却する（正常系）

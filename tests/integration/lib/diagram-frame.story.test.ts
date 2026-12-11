@@ -8,7 +8,13 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 図の枠のストーリーを開く。`zoom` を指定しないストーリーは、収まる倍率になるまで待つ */
-async function openFrame(id: string, fitted: boolean): Promise<Page> {
+async function openFrame({
+  id,
+  fitted,
+}: {
+  id: string;
+  fitted: boolean;
+}): Promise<Page> {
   const page = await holder.openStory(`parts-diagramframe--${id}`);
   if (fitted) {
     await page.waitForFunction(() =>
@@ -23,7 +29,10 @@ async function openFrame(id: string, fitted: boolean): Promise<Page> {
 
 /** 表示するノードの既定の線（`inset 0 0 0 1px` の `--mdmark-color-border`）の computed の `box-shadow` */
 async function defaultBoxShadow(page: Page): Promise<string> {
-  const border = await resolveColor(page, "var(--mdmark-color-border)");
+  const border = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-border)",
+  });
   return `${border} 0px 0px 0px 1px inset`;
 }
 
@@ -51,7 +60,7 @@ async function expectResizeValues(page: Page): Promise<void> {
 }
 
 /** スクリーンリーダー向けの名前を持つボタンの状態 */
-function tool(page: Page, name: string) {
+function tool({ page, name }: { page: Page; name: string }) {
   return page.locator(`button[aria-label="${name}"]`);
 }
 
@@ -83,7 +92,7 @@ function viewportState(page: Page) {
 // 開いたときは全体が収まる倍率で、右上のパネルは倍率のボタンと開閉のボタンだけに畳み（倍率のボタンは押せるが何も変わらない）、縦にスクロールしない（Fit）
 test("test_fit", async () => {
   // 準備・実行
-  const page = await openFrame("fit", true);
+  const page = await openFrame({ id: "fit", fitted: true });
   // 検証
   await expect(page.locator(".mdmark-diagram-zoom").innerText()).resolves.toBe(
     "100%",
@@ -94,7 +103,7 @@ test("test_fit", async () => {
     "表示の操作を開く",
   ]);
   await expect(
-    tool(page, "表示の操作を開く").getAttribute("aria-expanded"),
+    tool({ page, name: "表示の操作を開く" }).getAttribute("aria-expanded"),
   ).resolves.toBe("false");
   await expect(viewportState(page)).resolves.toEqual({
     atFit: true,
@@ -119,7 +128,7 @@ test("test_fit", async () => {
 // 縦に長い図は、全体が収まる倍率でも表示する枠に縦に収まらないため、data-at-fit を持たずに縦にもスクロールする（FitTall）
 test("test_fit_tall", async () => {
   // 準備・実行
-  const page = await openFrame("fit-tall", true);
+  const page = await openFrame({ id: "fit-tall", fitted: true });
   // 検証
   await expect(viewportState(page)).resolves.toEqual({
     atFit: false,
@@ -171,7 +180,7 @@ function fillLayout(page: Page) {
 // 置き場所の高さいっぱいに広げた図の枠は、上端と下端が置き場所にそろい、縦に長い図の全体が表示する枠に収まり、リサイズハンドルが無い（Fill）
 test("test_fill", async () => {
   // 準備・実行
-  const page = await openFrame("fill", true);
+  const page = await openFrame({ id: "fill", fitted: true });
   // 検証
   const layout = await fillLayout(page);
   expect(layout.topGap).toBeLessThanOrEqual(1);
@@ -192,7 +201,7 @@ test("test_fill", async () => {
 // 高さの無い置き場所で fill を指定した図の枠は、表示する枠の高さと倍率が FitTall と同じで、リサイズハンドルが無い（FillNoHeight）
 test("test_fill_no_height", async () => {
   // 準備・実行
-  const page = await openFrame("fill-no-height", true);
+  const page = await openFrame({ id: "fill-no-height", fitted: true });
   // 検証
   const layout = await fillLayout(page);
   expect(layout.fallback).toBe(true);
@@ -208,7 +217,7 @@ test("test_fill_no_height", async () => {
 // 1 段拡大してパネルを開いた状態は、縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べ、縦にもスクロールできる（Zoomed）
 test("test_zoomed", async () => {
   // 準備・実行
-  const page = await openFrame("zoomed", false);
+  const page = await openFrame({ id: "zoomed", fitted: false });
   // 検証
   await expect(page.locator(".mdmark-diagram-zoom").innerText()).resolves.toBe(
     "125%",
@@ -223,7 +232,7 @@ test("test_zoomed", async () => {
   ]);
   expect(new Set(shownTools.map((item) => item.top)).size).toBe(1);
   await expect(
-    tool(page, "表示の操作を閉じる").getAttribute("aria-expanded"),
+    tool({ page, name: "表示の操作を閉じる" }).getAttribute("aria-expanded"),
   ).resolves.toBe("true");
   await expect(page.locator('[data-group="pan"]').count()).resolves.toBe(0);
   await expect(viewportState(page)).resolves.toEqual({
@@ -236,25 +245,25 @@ test("test_zoomed", async () => {
 // 上限（全体が収まる倍率の 5 倍）では、拡大を押せない（Max）
 test("test_max", async () => {
   // 準備・実行
-  const page = await openFrame("max", false);
+  const page = await openFrame({ id: "max", fitted: false });
   // 検証
   await expect(page.locator(".mdmark-diagram-zoom").innerText()).resolves.toBe(
     "500%",
   );
-  await expect(tool(page, "拡大").isDisabled()).resolves.toBe(true);
-  await expect(tool(page, "縮小").isDisabled()).resolves.toBe(false);
+  await expect(tool({ page, name: "拡大" }).isDisabled()).resolves.toBe(true);
+  await expect(tool({ page, name: "縮小" }).isDisabled()).resolves.toBe(false);
 });
 
 // 下限（全体が収まる倍率の 0.25 倍）では、縮小を押せず、表示する枠は data-at-fit を持つ（Min）
 test("test_min", async () => {
   // 準備・実行
-  const page = await openFrame("min", false);
+  const page = await openFrame({ id: "min", fitted: false });
   // 検証
   await expect(page.locator(".mdmark-diagram-zoom").innerText()).resolves.toBe(
     "25%",
   );
-  await expect(tool(page, "縮小").isDisabled()).resolves.toBe(true);
-  await expect(tool(page, "拡大").isDisabled()).resolves.toBe(false);
+  await expect(tool({ page, name: "縮小" }).isDisabled()).resolves.toBe(true);
+  await expect(tool({ page, name: "拡大" }).isDisabled()).resolves.toBe(false);
   await expect(viewportState(page)).resolves.toEqual({
     atFit: true,
     overflowY: "hidden",
@@ -264,7 +273,7 @@ test("test_min", async () => {
 // 狭い枠では、凡例が折り返し、パネルはボタンを 24px 四方にして 1 行に収め、横にはみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openFrame("narrow", false);
+  const page = await openFrame({ id: "narrow", fitted: false });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   await expect(page.locator(".mdmark-diagram-zoom").innerText()).resolves.toBe(
@@ -290,16 +299,16 @@ test("test_narrow", async () => {
 // 全画面のモーダルの中は、全画面のボタンの位置に閉じるボタンがある（Fullscreen）
 test("test_fullscreen", async () => {
   // 準備・実行
-  const page = await openFrame("fullscreen", true);
+  const page = await openFrame({ id: "fullscreen", fitted: true });
   // 検証
-  await expect(tool(page, "全画面を閉じる").count()).resolves.toBe(1);
-  await expect(tool(page, "全画面で開く").count()).resolves.toBe(0);
+  await expect(tool({ page, name: "全画面を閉じる" }).count()).resolves.toBe(1);
+  await expect(tool({ page, name: "全画面で開く" }).count()).resolves.toBe(0);
 });
 
 // 利用側の枠を持つ面で `--mdmark-diagram-box-shadow: none` を指定すると、表示するノードの線が無い（InFramedSurface）
 test("test_in_framed_surface", async () => {
   // 準備・実行
-  const page = await openFrame("in-framed-surface", true);
+  const page = await openFrame({ id: "in-framed-surface", fitted: true });
   // 検証
   await expect(boxShadow(page)).resolves.toBe("none");
 });
@@ -307,7 +316,10 @@ test("test_in_framed_surface", async () => {
 // 枠を持つ面の中の図を全画面で開くと、面の値を受け継がず、モーダルの中の表示するノードに既定の線がある（InFramedSurfaceFullscreen）
 test("test_in_framed_surface_fullscreen", async () => {
   // 準備・実行
-  const page = await openFrame("in-framed-surface-fullscreen", false);
+  const page = await openFrame({
+    id: "in-framed-surface-fullscreen",
+    fitted: false,
+  });
   // 検証
   await expect(
     boxShadow(page, ".mdmark-diagram-dialog .mdmark-diagram-box"),
@@ -331,20 +343,20 @@ function viewportHeights(page: Page) {
 // 利用側が高さを広げると、36rem を超えて定義の高さ × 倍率まで広がる（Fit から拡大した状態）
 test("test_fit_when_resized", async () => {
   // 準備: 定義の高さ × 倍率が 36rem を超えるまで拡大する
-  const page = await openFrame("fit", true);
-  await tool(page, "表示の操作を開く").click();
+  const page = await openFrame({ id: "fit", fitted: true });
+  await tool({ page, name: "表示の操作を開く" }).click();
   for (let i = 0; i < 10; i += 1) {
     if ((await viewportHeights(page)).content > MAX_HEIGHT_PX) {
       break;
     }
-    await tool(page, "拡大").click();
+    await tool({ page, name: "拡大" }).click();
   }
   const { content } = await viewportHeights(page);
   expect(content).toBeGreaterThan(MAX_HEIGHT_PX);
   // 実行: 表示する枠につまみを当て、高さを定義の高さ × 倍率にする
   await page
     .locator(".mdmark-diagram-viewport")
-    .evaluate((viewport, height) => {
+    .evaluate((...[viewport, height]) => {
       viewport.style.resize = "vertical";
       viewport.style.height = `${height}px`;
     }, content);
@@ -357,17 +369,17 @@ test("test_fit_when_resized", async () => {
 // 印刷では、attachDiagrams が適用したインラインの高さと上限を削除し、表示する枠の高さが定義の高さ × 倍率になる（Fit から拡大した状態）
 test("test_fit_when_printed", async () => {
   // 準備: 大きさのノードの高さが、開いたときの枠のインラインの高さを超えるまで拡大する
-  const page = await openFrame("fit", true);
+  const page = await openFrame({ id: "fit", fitted: true });
   const viewport = page.locator(".mdmark-diagram-viewport");
   const opened = await viewport.evaluate((element) =>
     Number.parseFloat(element.style.height),
   );
-  await tool(page, "表示の操作を開く").click();
+  await tool({ page, name: "表示の操作を開く" }).click();
   for (let i = 0; i < 10; i += 1) {
     if ((await viewportHeights(page)).content > opened + 1) {
       break;
     }
-    await tool(page, "拡大").click();
+    await tool({ page, name: "拡大" }).click();
   }
   const { content } = await viewportHeights(page);
   expect(content).toBeGreaterThan(opened + 1);
@@ -399,7 +411,7 @@ function frameSizes(page: Page) {
 // リサイズハンドルで表示する枠を低くした状態は、全体が収まる倍率を幅と高さで求め、倍率のボタンは 100%（Resized）
 test("test_resized", async () => {
   // 準備・実行
-  const page = await openFrame("resized", true);
+  const page = await openFrame({ id: "resized", fitted: true });
   // 検証
   // 保った高さ 240px は、図の全体が収まる高さ（狭い画面では幅で決まる高さ）を超えない
   const sizes = await frameSizes(page);
@@ -445,7 +457,7 @@ test("test_resized", async () => {
 // リサイズハンドルにフォーカスした状態は、フォーカスの枠が見える（ResizeHandleFocused）
 test("test_resize_handle_focused", async () => {
   // 準備・実行
-  const page = await openFrame("resize-handle-focused", false);
+  const page = await openFrame({ id: "resize-handle-focused", fitted: false });
   // 図の操作を付けた後にハンドルへフォーカスを適用するため、該当するまで待つ
   await page.waitForFunction(
     () => document.activeElement?.matches(".mdmark-diagram-resize") === true,
@@ -469,10 +481,16 @@ test("test_resize_handle_focused", async () => {
 // リサイズハンドルにポインターを乗せると、中央の横棒の色が --mdmark-color-text になる（ResizeHandleHover）
 test("test_resize_handle_hover", async () => {
   // 準備
-  const page = await openFrame("resize-handle-hover", true);
+  const page = await openFrame({ id: "resize-handle-hover", fitted: true });
   const bar = page.locator(".mdmark-diagram-resize-bar");
-  const muted = await resolveColor(page, "var(--mdmark-color-muted)");
-  const text = await resolveColor(page, "var(--mdmark-color-text)");
+  const muted = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-muted)",
+  });
+  const text = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-text)",
+  });
   const barColor = () =>
     bar.evaluate((node) => getComputedStyle(node).backgroundColor);
   await expect(barColor()).resolves.toBe(muted);
@@ -485,16 +503,16 @@ test("test_resize_handle_hover", async () => {
 // 機能 diagram-resize がオフの図は、表示する枠の下端にリサイズハンドルが無い（ResizeOff）
 test("test_resize_off", async () => {
   // 準備・実行
-  const page = await openFrame("resize-off", true);
+  const page = await openFrame({ id: "resize-off", fitted: true });
   // 検証
   await expect(page.locator(".mdmark-diagram-resize").count()).resolves.toBe(0);
-  await expect(tool(page, "拡大").count()).resolves.toBe(1);
+  await expect(tool({ page, name: "拡大" }).count()).resolves.toBe(1);
 });
 
 // 種類 mermaid は題名だけのタイトルで、範囲と更新日を出さず、凡例の場所を取らない（Mermaid）
 test("test_mermaid", async () => {
   // 準備・実行
-  const page = await openFrame("mermaid", true);
+  const page = await openFrame({ id: "mermaid", fitted: true });
   // 検証
   const figure = page.locator("figure.mdmark-diagram");
   await expect(figure.getAttribute("data-diagram")).resolves.toBe("mermaid");
@@ -511,7 +529,7 @@ test("test_mermaid", async () => {
 // 種類 map で開いたパネルは、先頭に外へ戻る（押せない）・全て開く・全て閉じる・配置と選択を元に戻す（押せない）を並べ、1 行に収める（Map）
 test("test_map", async () => {
   // 準備・実行
-  const page = await openFrame("map-tools", false);
+  const page = await openFrame({ id: "map-tools", fitted: false });
   // 検証
   const shownTools = await visibleTools(page);
   expect(shownTools.map((item) => item.name).slice(0, 4)).toEqual([
@@ -521,17 +539,19 @@ test("test_map", async () => {
     "配置と選択を元に戻す",
   ]);
   expect(new Set(shownTools.map((item) => item.top)).size).toBe(1);
-  await expect(tool(page, "外へ戻る").isDisabled()).resolves.toBe(true);
-  await expect(tool(page, "配置と選択を元に戻す").isDisabled()).resolves.toBe(
+  await expect(tool({ page, name: "外へ戻る" }).isDisabled()).resolves.toBe(
     true,
   );
+  await expect(
+    tool({ page, name: "配置と選択を元に戻す" }).isDisabled(),
+  ).resolves.toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
 // 種類 map で外のグループの中へ入った状態は、畳んだパネルに外へ戻る（押せる）・倍率・開閉のボタンを並べる（MapInGroup）
 test("test_map_in_group", async () => {
   // 準備・実行
-  const page = await openFrame("map-in-group", false);
+  const page = await openFrame({ id: "map-in-group", fitted: false });
   // 検証
   const shownTools = await visibleTools(page);
   expect(shownTools.map((item) => item.name)).toEqual([
@@ -539,13 +559,15 @@ test("test_map_in_group", async () => {
     expect.stringMatching(/^倍率 \d+%$/),
     "表示の操作を開く",
   ]);
-  await expect(tool(page, "外へ戻る").isDisabled()).resolves.toBe(false);
+  await expect(tool({ page, name: "外へ戻る" }).isDisabled()).resolves.toBe(
+    false,
+  );
 });
 
 // 範囲の外の純粋な Mermaid を描いた map の図は、タイトルが図の種類の名前（PlainMap）
 test("test_plain_map", async () => {
   // 準備・実行
-  const page = await openFrame("plain-map", false);
+  const page = await openFrame({ id: "plain-map", fitted: false });
   // 検証
   await expect(
     page
@@ -555,7 +577,7 @@ test("test_plain_map", async () => {
 });
 
 /** 要素の矩形（ページの座標） */
-function boxOf(page: Page, selector: string) {
+function boxOf({ page, selector }: { page: Page; selector: string }) {
   return page
     .locator(selector)
     .first()
@@ -571,10 +593,13 @@ function boxOf(page: Page, selector: string) {
 }
 
 /** 2 つの矩形が重なるか */
-function boxesOverlap(
-  a: { left: number; top: number; right: number; bottom: number },
-  b: { left: number; top: number; right: number; bottom: number },
-): boolean {
+function boxesOverlap({
+  a,
+  b,
+}: {
+  a: { left: number; top: number; right: number; bottom: number };
+  b: { left: number; top: number; right: number; bottom: number };
+}): boolean {
   return (
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
   );
@@ -583,12 +608,12 @@ function boxesOverlap(
 // 種類 map で書き出すボタンを押した状態は、全画面のボタンの隣に開いた書き出すボタンと「SVG」「PNG」の要素を出す（MapExportOpen）
 test("test_map_export_open", async () => {
   // 準備・実行
-  const page = await openFrame("map-export-open", false);
+  const page = await openFrame({ id: "map-export-open", fitted: false });
   // 検証
   const names = (await visibleTools(page)).map((item) => item.name);
   expect(names[0]).toBe("一覧で表示");
   expect(names[names.indexOf("全画面で開く") + 1]).toBe("図を書き出す");
-  const button = tool(page, "図を書き出す");
+  const button = tool({ page, name: "図を書き出す" });
   await expect(button.getAttribute("aria-expanded")).resolves.toBe("true");
   await expect(button.getAttribute("aria-haspopup")).resolves.toBeNull();
   const panel = page.locator(".mdmark-diagram-export");
@@ -598,8 +623,11 @@ test("test_map_export_open", async () => {
     "SVG",
     "PNG",
   ]);
-  const panelBox = await boxOf(page, ".mdmark-diagram-export");
-  const viewportBox = await boxOf(page, ".mdmark-diagram-viewport");
+  const panelBox = await boxOf({ page, selector: ".mdmark-diagram-export" });
+  const viewportBox = await boxOf({
+    page,
+    selector: ".mdmark-diagram-viewport",
+  });
   expect(panelBox.top).toBeGreaterThanOrEqual(viewportBox.top);
   expect(panelBox.right).toBeLessThanOrEqual(viewportBox.right + 1);
   await expect(pageOverflows(page)).resolves.toBe(false);
@@ -608,21 +636,23 @@ test("test_map_export_open", async () => {
 // 種類 map で一覧の表示にした状態は、押したボタンと一覧を出し、図を隠す（MapListView）
 test("test_map_list_view", async () => {
   // 準備・実行
-  const page = await openFrame("map-list-view", false);
+  const page = await openFrame({ id: "map-list-view", fitted: false });
   // 検証
   await expect(
-    tool(page, "一覧で表示").getAttribute("aria-pressed"),
+    tool({ page, name: "一覧で表示" }).getAttribute("aria-pressed"),
   ).resolves.toBe("true");
-  await expect(tool(page, "一覧で表示").isVisible()).resolves.toBe(true);
+  await expect(tool({ page, name: "一覧で表示" }).isVisible()).resolves.toBe(
+    true,
+  );
   await expect(
     page.locator(".mdmark-diagram-viewport [role=tree]").count(),
   ).resolves.toBe(1);
   await expect(page.locator(".mdmark-diagram-sizer").isVisible()).resolves.toBe(
     false,
   );
-  const first = await boxOf(page, '[role="treeitem"]');
-  const tools = await boxOf(page, ".mdmark-diagram-tools");
-  expect(boxesOverlap(first, tools)).toBe(false);
+  const first = await boxOf({ page, selector: '[role="treeitem"]' });
+  const tools = await boxOf({ page, selector: ".mdmark-diagram-tools" });
+  expect(boxesOverlap({ a: first, b: tools })).toBe(false);
 });
 
 // 幅 390px で一覧の表示にした状態は、変更のバッジを持つ最初の項目がパネルと重ならず、横にはみ出さない（MapListViewNarrow）
@@ -637,9 +667,9 @@ test("test_map_list_view_narrow", async () => {
     },
   );
   // 検証
-  const first = await boxOf(page, '[role="treeitem"]');
-  const tools = await boxOf(page, ".mdmark-diagram-tools");
-  expect(boxesOverlap(first, tools)).toBe(false);
+  const first = await boxOf({ page, selector: '[role="treeitem"]' });
+  const tools = await boxOf({ page, selector: ".mdmark-diagram-tools" });
+  expect(boxesOverlap({ a: first, b: tools })).toBe(false);
   await expect(
     page
       .locator('[role="treeitem"]')
@@ -657,7 +687,7 @@ test("test_map_list_view_narrow", async () => {
 // 種類 map のガントチャートは、書き出すボタンがあり、一覧の表示のボタンが無い（MapNoList）
 test("test_map_no_list", async () => {
   // 準備・実行
-  const page = await openFrame("map-no-list", false);
+  const page = await openFrame({ id: "map-no-list", fitted: false });
   // 検証
   const names = (await visibleTools(page)).map((item) => item.name);
   expect(names).toContain("図を書き出す");
@@ -667,17 +697,20 @@ test("test_map_no_list", async () => {
 // PNG にできなかった後の状態は、要素を開いたまま「SVG」「PNG」の下に案内の文を出す（MapExportFailed）
 test("test_map_export_failed", async () => {
   // 準備・実行
-  const page = await openFrame("map-export-failed", false);
+  const page = await openFrame({ id: "map-export-failed", fitted: false });
   // 検証
   await expect(
-    tool(page, "図を書き出す").getAttribute("aria-expanded"),
+    tool({ page, name: "図を書き出す" }).getAttribute("aria-expanded"),
   ).resolves.toBe("true");
   const status = page.locator('.mdmark-diagram-export [role="status"]');
   await expect(status.innerText()).resolves.toBe(
     "この大きさの図は PNG にできません。SVG で書き出してください。",
   );
-  const png = await boxOf(page, '[data-export="png"]');
-  const text = await boxOf(page, '.mdmark-diagram-export [role="status"]');
+  const png = await boxOf({ page, selector: '[data-export="png"]' });
+  const text = await boxOf({
+    page,
+    selector: '.mdmark-diagram-export [role="status"]',
+  });
   expect(text.top).toBeGreaterThanOrEqual(png.bottom - 1);
 });
 
@@ -687,7 +720,13 @@ function rawButton(page: Page) {
 }
 
 /** 要素が表示されて高さを持つか */
-function shown(page: Page, selector: string): Promise<boolean> {
+function shown({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<boolean> {
   return page.evaluate((target) => {
     const element = document.querySelector<HTMLElement>(target);
     return (
@@ -701,7 +740,7 @@ function shown(page: Page, selector: string): Promise<boolean> {
 // 種類 map で Raw を押した図の枠で開く（MapRaw）
 test("test_map_raw", async () => {
   // 準備・実行
-  const page = await openFrame("map-raw", false);
+  const page = await openFrame({ id: "map-raw", fitted: false });
   // 検証
   await expect(rawButton(page).getAttribute("aria-pressed")).resolves.toBe(
     "true",
@@ -713,29 +752,35 @@ test("test_map_raw", async () => {
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(before).toBeTruthy();
-  await expect(shown(page, "pre.mdmark-diagram-raw")).resolves.toBe(true);
+  await expect(
+    shown({ page, selector: "pre.mdmark-diagram-raw" }),
+  ).resolves.toBe(true);
   await expect(
     page.locator("pre.mdmark-diagram-raw").innerText(),
   ).resolves.toContain("api --> cache[(キャッシュ)]");
-  await expect(shown(page, ".mdmark-diagram-stage")).resolves.toBe(false);
+  await expect(
+    shown({ page, selector: ".mdmark-diagram-stage" }),
+  ).resolves.toBe(false);
 });
 
 // 種類 map で Raw を押していない図の枠で開く（MapRawOff）
 test("test_map_raw_off", async () => {
   // 準備・実行
-  const page = await openFrame("map-raw-off", false);
+  const page = await openFrame({ id: "map-raw-off", fitted: false });
   // 検証
   await expect(rawButton(page).getAttribute("aria-pressed")).resolves.toBe(
     "false",
   );
   await expect(page.locator("pre.mdmark-diagram-raw").count()).resolves.toBe(0);
-  await expect(shown(page, ".mdmark-diagram-stage")).resolves.toBe(true);
+  await expect(
+    shown({ page, selector: ".mdmark-diagram-stage" }),
+  ).resolves.toBe(true);
 });
 
 // 種類 map で差分を出した図の枠で開く（MapDiffLegend）
 test("test_map_diff_legend", async () => {
   // 準備・実行
-  const page = await openFrame("map-diff-legend", false);
+  const page = await openFrame({ id: "map-diff-legend", fitted: false });
   // 検証
   const items = await page
     .locator(".mdmark-diagram-legend .mdmark-diagram-legend-change")

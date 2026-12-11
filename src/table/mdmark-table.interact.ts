@@ -79,10 +79,13 @@ const shownRows = (wrapper: HTMLElement): HTMLTableRowElement[] =>
   ].filter((row) => !row.hidden);
 
 /** `tabindex="0"` にする行を 1 つにする */
-const setFocusRow = (
-  wrapper: HTMLElement,
-  target: HTMLTableRowElement,
-): void => {
+const setFocusRow = ({
+  wrapper,
+  target,
+}: {
+  wrapper: HTMLElement;
+  target: HTMLTableRowElement;
+}): void => {
   for (const row of wrapper.querySelectorAll<HTMLTableRowElement>(
     "tbody tr.mdmark-row-pressable",
   )) {
@@ -98,7 +101,7 @@ const keepFocusRow = (wrapper: HTMLElement): void => {
   }
   const first = rows[0];
   if (first) {
-    setFocusRow(wrapper, first);
+    setFocusRow({ wrapper, target: first });
   }
 };
 
@@ -111,10 +114,13 @@ const columnOf = (cell: HTMLTableCellElement): number =>
   cell.dataset.col === undefined ? positionOf(cell) : Number(cell.dataset.col);
 
 /** 最下段の見出しの列のキーと列名 */
-const headOf = (
-  wrapper: HTMLElement,
-  column: number,
-): { key: string; label: string } => {
+const headOf = ({
+  wrapper,
+  column,
+}: {
+  wrapper: HTMLElement;
+  column: number;
+}): { key: string; label: string } => {
   const head = wrapper.querySelectorAll<HTMLTableCellElement>(
     "thead tr:last-child th",
   )[column];
@@ -126,10 +132,13 @@ const headOf = (
 };
 
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
-export const attachTableRows = (
-  wrapper: HTMLElement,
-  handlers: TableRowHandlers,
-): (() => void) => {
+export const attachTableRows = ({
+  wrapper,
+  handlers,
+}: {
+  wrapper: HTMLElement;
+  handlers: TableRowHandlers;
+}): (() => void) => {
   let editing: Editing | undefined;
   keepFocusRow(wrapper);
 
@@ -158,7 +167,7 @@ export const attachTableRows = (
     } else {
       const accepted = handlers.onCellEdit({
         key,
-        column: headOf(wrapper, positionOf(current.cell)).key,
+        column: headOf({ wrapper, column: positionOf(current.cell) }).key,
         oldValue: Array.isArray(oldValue) ? cellText(oldValue) : oldValue,
         value,
       });
@@ -178,10 +187,13 @@ export const attachTableRows = (
   };
 
   /** セルの編集を始める（`point` は押して始めたときの座標） */
-  const startEdit = (
-    cell: HTMLTableCellElement,
-    point?: { x: number; y: number },
-  ): void => {
+  const startEdit = ({
+    cell,
+    point,
+  }: {
+    cell: HTMLTableCellElement;
+    point?: { x: number; y: number };
+  }): void => {
     const row = cell.parentElement;
     if (!(row instanceof HTMLTableRowElement)) {
       return;
@@ -199,10 +211,10 @@ export const attachTableRows = (
     cell.classList.add("mdmark-cell-editing");
     cell.innerHTML = renderCellEditor({
       value: cellText(handlers.valueOf(key, column)),
-      label: cellEditorLabel(
-        headOf(wrapper, positionOf(cell)).label,
-        rows.indexOf(row) + 1,
-      ),
+      label: cellEditorLabel({
+        column: headOf({ wrapper, column: positionOf(cell) }).label,
+        rowNumber: rows.indexOf(row) + 1,
+      }),
       hintId: `mdmark-cell-hint-${key}-${column}`,
     });
     const input = cell.querySelector<HTMLInputElement>("input");
@@ -210,7 +222,7 @@ export const attachTableRows = (
       return;
     }
     editing = { cell, row, column, before, input };
-    setFocusRow(wrapper, row);
+    setFocusRow({ wrapper, target: row });
     input.focus();
     placeCaret({ input, mode, ...(offset === undefined ? {} : { offset }) });
   };
@@ -236,7 +248,7 @@ export const attachTableRows = (
       id: config.id,
       keyTitle: config.keyTitle,
       key: state.key,
-      fields: config.fields.map((field, index) => ({
+      fields: config.fields.map((...[field, index]) => ({
         label: field.title,
         value: state.values[index] ?? "",
       })),
@@ -304,7 +316,7 @@ export const attachTableRows = (
     const result = config.onSubmit({
       key: state.key,
       values: Object.fromEntries(
-        config.fields.map((field, index) => [
+        config.fields.map((...[field, index]) => [
           field.key,
           state.values[index] ?? "",
         ]),
@@ -356,11 +368,11 @@ export const attachTableRows = (
       return;
     }
     if (cell.classList.contains("mdmark-cell-editable")) {
-      startEdit(cell, { x: event.clientX, y: event.clientY });
+      startEdit({ cell, point: { x: event.clientX, y: event.clientY } });
       return;
     }
     commit(false);
-    setFocusRow(wrapper, row);
+    setFocusRow({ wrapper, target: row });
     handlers.onRowClick(row.dataset.key ?? "");
   };
 
@@ -379,14 +391,20 @@ export const attachTableRows = (
   };
 
   /** 行のキー */
-  const onRowKey = (event: KeyboardEvent, row: HTMLTableRowElement): void => {
+  const onRowKey = ({
+    event,
+    row,
+  }: {
+    event: KeyboardEvent;
+    row: HTMLTableRowElement;
+  }): void => {
     const rows = shownRows(wrapper);
     const position = rows.indexOf(row);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       const next = rows[position + (event.key === "ArrowDown" ? 1 : -1)];
       event.preventDefault();
       if (next) {
-        setFocusRow(wrapper, next);
+        setFocusRow({ wrapper, target: next });
         next.focus();
       }
     } else if (event.key === "Enter") {
@@ -398,7 +416,7 @@ export const attachTableRows = (
         "td.mdmark-cell-editable, th.mdmark-cell-editable",
       );
       if (cell) {
-        startEdit(cell);
+        startEdit({ cell });
       }
     }
   };
@@ -433,7 +451,7 @@ export const attachTableRows = (
       target instanceof HTMLTableRowElement &&
       target.matches(".mdmark-row-pressable")
     ) {
-      onRowKey(event, target);
+      onRowKey({ event, row: target });
     }
   };
 
@@ -483,14 +501,20 @@ export const attachTableRows = (
 };
 
 /** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
-export const focusRowByKey = (wrapper: HTMLElement, key: string): boolean => {
+export const focusRowByKey = ({
+  wrapper,
+  key,
+}: {
+  wrapper: HTMLElement;
+  key: string;
+}): boolean => {
   const row = shownRows(wrapper).find(
     (candidate) => candidate.dataset.key === key,
   );
   if (!row) {
     return false;
   }
-  setFocusRow(wrapper, row);
+  setFocusRow({ wrapper, target: row });
   row.scrollIntoView({ block: "nearest", inline: "nearest" });
   row.focus({ preventScroll: true });
   return true;
@@ -510,7 +534,10 @@ export const renderCellContent = (options: {
     return;
   }
   try {
-    const content = column.render(Array.isArray(value) ? text : value, row);
+    const content = column.render({
+      value: Array.isArray(value) ? text : value,
+      row,
+    });
     if (content instanceof Node) {
       cell.replaceChildren(content);
     } else if (typeof content === "string") {
@@ -529,10 +556,13 @@ export const renderCellContent = (options: {
 };
 
 /** `render` を持つ列のセルに `data-value` を付け、中身を `render(value, row)` の返却値に置き換える */
-export const applyCellRenderers = (
-  wrapper: HTMLElement,
-  spec: { columns: MdmarkTableColumn[]; rows: MdmarkTableRow[] },
-): void => {
+export const applyCellRenderers = ({
+  wrapper,
+  spec,
+}: {
+  wrapper: HTMLElement;
+  spec: { columns: MdmarkTableColumn[]; rows: MdmarkTableRow[] };
+}): void => {
   const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
   for (const tr of wrapper.querySelectorAll<HTMLTableRowElement>(
     "tbody tr[data-key]",
@@ -587,7 +617,13 @@ export function placeCaret(options: {
 type CaretPoint = { node: Node; offset: number };
 
 /** `caretPositionFromPoint`（無いブラウザは `caretRangeFromPoint`）で座標の文字の位置を求める */
-function caretPointAt(x: number, y: number): CaretPoint | undefined {
+function caretPointAt({
+  x,
+  y,
+}: {
+  x: number;
+  y: number;
+}): CaretPoint | undefined {
   const doc = document as Document & {
     caretPositionFromPoint?: (
       x: number,
@@ -611,7 +647,15 @@ function caretPointAt(x: number, y: number): CaretPoint | undefined {
 }
 
 /** 文字のノードの中の `offset` 文字目の前後の文字が、座標の横の位置を含むか */
-function isOverText(text: Text, offset: number, x: number): boolean {
+function isOverText({
+  text,
+  offset,
+  x,
+}: {
+  text: Text;
+  offset: number;
+  x: number;
+}): boolean {
   const range = document.createRange();
   for (const [start, end] of [
     [offset - 1, offset],
@@ -637,12 +681,12 @@ export function caretOffsetAt(options: {
   y: number;
 }): number | undefined {
   const { cell, x, y } = options;
-  const point = caretPointAt(x, y);
+  const point = caretPointAt({ x, y });
   if (
     !point ||
     !(point.node instanceof Text) ||
     !cell.contains(point.node) ||
-    !isOverText(point.node, point.offset, x)
+    !isOverText({ text: point.node, offset: point.offset, x })
   ) {
     return undefined;
   }

@@ -165,10 +165,13 @@ const isDark = (scope: HTMLElement): boolean => {
 };
 
 /** 同じタスクの中で描く先の明暗の class を明るい配色にしてテーマの変数を作り、元に戻す */
-const lightThemeVariables = (
-  scope: HTMLElement,
-  config: ResolvedConfig["mermaid"],
-): Record<string, string | boolean> => {
+const lightThemeVariables = ({
+  scope,
+  config,
+}: {
+  scope: HTMLElement;
+  config: ResolvedConfig["mermaid"];
+}): Record<string, string | boolean> => {
   const hadDark = scope.classList.contains(DARK_CLASS);
   const hadLight = scope.classList.contains(LIGHT_CLASS);
   scope.classList.remove(DARK_CLASS);
@@ -193,10 +196,13 @@ const enqueue = <T>(task: () => Promise<T>): Promise<T> => {
 };
 
 /** 属性の数を読み込む（無ければ `undefined`） */
-const numberAttribute = (
-  element: Element,
-  name: string,
-): number | undefined => {
+const numberAttribute = ({
+  element,
+  name,
+}: {
+  element: Element;
+  name: string;
+}): number | undefined => {
   const value = element.getAttribute(name);
   if (value === null) {
     return undefined;
@@ -213,14 +219,14 @@ const actorBox = (
   if (!head) {
     return undefined;
   }
-  const cx = numberAttribute(head, "cx") ?? 0;
-  const cy = numberAttribute(head, "cy") ?? 0;
-  const r = numberAttribute(head, "r") ?? 0;
+  const cx = numberAttribute({ element: head, name: "cx" }) ?? 0;
+  const cy = numberAttribute({ element: head, name: "cy" }) ?? 0;
+  const r = numberAttribute({ element: head, name: "r" }) ?? 0;
   const lines = [...group.querySelectorAll("line")];
   /** 線の座標の属性の値（無い属性を除く） */
   const valuesOf = (names: string[]): number[] =>
     lines.flatMap((line) =>
-      names.flatMap((name) => numberAttribute(line, name) ?? []),
+      names.flatMap((name) => numberAttribute({ element: line, name }) ?? []),
     );
   const xs = [cx - r, cx + r, ...valuesOf(["x1", "x2"])];
   const ys = [cy - r, cy + r, ...valuesOf(["y1", "y2"])];
@@ -297,8 +303,9 @@ const finishSvg = (
   replaceMermaidActors(element);
   finishMermaidNodeLinks(element);
   const box = element.viewBox.baseVal;
-  const width = box?.width || numberAttribute(element, "width") || 0;
-  const height = box?.height || numberAttribute(element, "height") || 0;
+  const width = box?.width || numberAttribute({ element, name: "width" }) || 0;
+  const height =
+    box?.height || numberAttribute({ element, name: "height" }) || 0;
   element.setAttribute("width", String(width));
   element.setAttribute("height", String(height));
   element.removeAttribute("style");
@@ -327,13 +334,18 @@ export const drawMermaidDiagram = async (options: {
   const { title, body, kind } = splitMermaidTitle(source);
   const heading = title ?? mermaidKindName(kind);
   const variables = mermaidThemeVariables({ scope, config });
-  const light = isDark(scope) ? lightThemeVariables(scope, config) : undefined;
+  const light = isDark(scope)
+    ? lightThemeVariables({ scope, config })
+    : undefined;
   const theme = config.theme === "mdmark" ? "base" : config.theme;
   const useWidth = Math.max(root.clientWidth, MERMAID_GANTT_MIN_WIDTH);
-  const renderWith = async (
-    themeVariables: Record<string, string | boolean>,
-    renderId: string,
-  ): Promise<string> => {
+  const renderWith = async ({
+    themeVariables,
+    renderId,
+  }: {
+    themeVariables: Record<string, string | boolean>;
+    renderId: string;
+  }): Promise<string> => {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: "strict",
@@ -346,8 +358,10 @@ export const drawMermaidDiagram = async (options: {
   };
   try {
     const [screen, print] = await enqueue(async () => [
-      await renderWith(variables, id),
-      light === undefined ? undefined : await renderWith(light, `${id}-print`),
+      await renderWith({ themeVariables: variables, renderId: id }),
+      light === undefined
+        ? undefined
+        : await renderWith({ themeVariables: light, renderId: `${id}-print` }),
     ]);
     const drawn = finishSvg(screen);
     const printed = print === undefined ? undefined : finishSvg(print);
@@ -357,8 +371,8 @@ export const drawMermaidDiagram = async (options: {
       width: drawn.width,
       height: drawn.height,
     });
-    const html = renderDiagramFrame(
-      {
+    const html = renderDiagramFrame({
+      frame: {
         kind: "mermaid",
         title: heading,
         legend: [],
@@ -366,8 +380,8 @@ export const drawMermaidDiagram = async (options: {
         resizable: options.resizable ?? true,
         id: frameId,
       },
-      part,
-    );
+      body: part,
+    });
     return { html };
   } catch (error) {
     // mermaid が文書に残すエラーの図を削除する

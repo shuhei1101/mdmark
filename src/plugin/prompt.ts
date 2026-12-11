@@ -56,11 +56,22 @@ type ChildrenOf = (
 ) => Visit[];
 
 /** ノードの並びを、同じループ変数でたどる子にする */
-const visitAll = (nodes: unknown, scope: ReadonlySet<string>): Visit[] =>
-  (nodes as unknown[]).map((node) => ({ node, scope }));
+const visitAll = ({
+  nodes,
+  scope,
+}: {
+  nodes: unknown;
+  scope: ReadonlySet<string>;
+}): Visit[] => (nodes as unknown[]).map((node) => ({ node, scope }));
 
 /** フィルタが `length` か確かめる */
-const assertFilter = (node: AnyNode, promptId: string): void => {
+const assertFilter = ({
+  node,
+  promptId,
+}: {
+  node: AnyNode;
+  promptId: string;
+}): void => {
   const filter = node.filter as AnyNode;
   if (filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
     throw new PromptError(
@@ -70,7 +81,13 @@ const assertFilter = (node: AnyNode, promptId: string): void => {
 };
 
 /** for のループ変数の名前を返却する */
-const loopVariable = (node: AnyNode, promptId: string): string => {
+const loopVariable = ({
+  node,
+  promptId,
+}: {
+  node: AnyNode;
+  promptId: string;
+}): string => {
   const loopvar = node.loopvar as AnyNode;
   if (loopvar.type !== "Identifier") {
     throw new PromptError(
@@ -82,35 +99,35 @@ const loopVariable = (node: AnyNode, promptId: string): string => {
 
 /** 使用する構文（変数・文字列・数・属性・length・比較・論理演算・if・for）のノードの子 */
 const CHILDREN_OF: Record<string, ChildrenOf> = {
-  Program: (node, scope) => visitAll(node.body, scope),
+  Program: (...[node, scope]) => visitAll({ nodes: node.body, scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
-  MemberExpression: (node, scope) => [
+  MemberExpression: (...[node, scope]) => [
     { node: node.object, scope },
     ...(node.computed === true ? [{ node: node.property, scope }] : []),
   ],
-  FilterExpression: (node, scope, promptId) => {
-    assertFilter(node, promptId);
+  FilterExpression: (...[node, scope, promptId]) => {
+    assertFilter({ node, promptId });
     return [{ node: node.operand, scope }];
   },
-  BinaryExpression: (node, scope) => [
+  BinaryExpression: (...[node, scope]) => [
     { node: node.left, scope },
     { node: node.right, scope },
   ],
-  UnaryExpression: (node, scope) => [{ node: node.argument, scope }],
-  If: (node, scope) => [
+  UnaryExpression: (...[node, scope]) => [{ node: node.argument, scope }],
+  If: (...[node, scope]) => [
     { node: node.test, scope },
-    ...visitAll(node.body, scope),
-    ...visitAll(node.alternate, scope),
+    ...visitAll({ nodes: node.body, scope }),
+    ...visitAll({ nodes: node.alternate, scope }),
   ],
-  For: (node, scope, promptId) => [
+  For: (...[node, scope, promptId]) => [
     { node: node.iterable, scope },
-    ...visitAll(
-      node.body,
-      new Set([...scope, LOOP_NAME, loopVariable(node, promptId)]),
-    ),
-    ...visitAll(node.defaultBlock, scope),
+    ...visitAll({
+      nodes: node.body,
+      scope: new Set([...scope, LOOP_NAME, loopVariable({ node, promptId })]),
+    }),
+    ...visitAll({ nodes: node.defaultBlock, scope }),
   ],
 };
 
@@ -259,10 +276,13 @@ export const loadPrompt = async (options: {
 };
 
 /** 必須の変数を確かめ、指定されていない任意の変数を既定値（無ければ null）で埋める */
-const fillValues = (
-  prompt: PromptFile,
-  vars: Record<string, unknown>,
-): Record<string, unknown> => {
+const fillValues = ({
+  prompt,
+  vars,
+}: {
+  prompt: PromptFile;
+  vars: Record<string, unknown>;
+}): Record<string, unknown> => {
   const definitions = Object.entries(prompt.vars ?? {});
   const missing = definitions.find(
     ([name, definition]) => definition.required === true && !(name in vars),
@@ -305,11 +325,14 @@ const renderPart = (options: {
 };
 
 /** 変数を指定して、`when` が真の部品の `lang` の本文を並び順につなぐ */
-export const renderPrompt = (
-  prompt: PromptFile,
-  vars: Record<string, unknown>,
-): string => {
-  const values = fillValues(prompt, vars);
+export const renderPrompt = ({
+  prompt,
+  vars,
+}: {
+  prompt: PromptFile;
+  vars: Record<string, unknown>;
+}): string => {
+  const values = fillValues({ prompt, vars });
   const rendered = prompt.parts
     .filter(
       (part) =>

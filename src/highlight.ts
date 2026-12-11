@@ -28,7 +28,15 @@ export function setEmbeddedSyntax(modules: EmbeddedSyntax | undefined): void {
 const importByUrl: SyntaxImport = (url) => import(/* @vite-ignore */ url);
 
 /** 読み込みの失敗を `console.error` に出す */
-function reportFailure(what: string, url: string, error: unknown): void {
+function reportFailure({
+  what,
+  url,
+  error,
+}: {
+  what: string;
+  url: string;
+  error: unknown;
+}): void {
   console.error(`${what}を読み込めません:`, url, error);
 }
 
@@ -53,7 +61,7 @@ async function loadCore(options: {
   try {
     return (await load(coreUrl)).default as HLJSApi;
   } catch (error) {
-    reportFailure("色分けのライブラリ", coreUrl, error);
+    reportFailure({ what: "色分けのライブラリ", url: coreUrl, error });
     return undefined;
   }
 }
@@ -81,10 +89,13 @@ function languageTargets(options: {
 }
 
 /** 言語のモジュールを読み込んで本体に登録し、読み込めた言語の名前を返却する。読み込めないモジュールは `console.error` に出す */
-async function registerLanguages(
-  hljs: HLJSApi,
-  targets: LanguageTarget[],
-): Promise<Set<string>> {
+async function registerLanguages({
+  hljs,
+  targets,
+}: {
+  hljs: HLJSApi;
+  targets: LanguageTarget[];
+}): Promise<Set<string>> {
   const settled = await Promise.allSettled(
     targets.map((target) => target.read()),
   );
@@ -95,7 +106,11 @@ async function registerLanguages(
       continue;
     }
     if (result.status === "rejected") {
-      reportFailure("色分けの言語のモジュール", target.url, result.reason);
+      reportFailure({
+        what: "色分けの言語のモジュール",
+        url: target.url,
+        error: result.reason,
+      });
       continue;
     }
     if (!hljs.getLanguage(target.name)) {
@@ -107,7 +122,15 @@ async function registerLanguages(
 }
 
 /** `code` の中身を色分けした HTML に置き換える。行に分けた `code` は行ごとに置き換える */
-function paintCode(hljs: HLJSApi, code: HTMLElement, language: string): void {
+function paintCode({
+  hljs,
+  code,
+  language,
+}: {
+  hljs: HLJSApi;
+  code: HTMLElement;
+  language: string;
+}): void {
   const texts = [...code.querySelectorAll<HTMLElement>(".mdmark-code-text")];
   if (texts.length === 0) {
     code.innerHTML = hljs.highlight(code.textContent ?? "", {
@@ -165,10 +188,10 @@ export async function highlightCodeBlocks(options: {
   const names = [
     ...new Set(codes.map((code) => code.getAttribute(SYNTAX_ATTRIBUTE) ?? "")),
   ];
-  const ready = await registerLanguages(
+  const ready = await registerLanguages({
     hljs,
-    languageTargets({ names, embedded, folder, load }),
-  );
+    targets: languageTargets({ names, embedded, folder, load }),
+  });
   // 読み込んでいる間に再描画した文書には、色を適用しない
   if (!isCurrent()) {
     return;
@@ -176,7 +199,7 @@ export async function highlightCodeBlocks(options: {
   for (const code of codes) {
     const language = code.getAttribute(SYNTAX_ATTRIBUTE) ?? "";
     if (ready.has(language)) {
-      paintCode(hljs, code, language);
+      paintCode({ hljs, code, language });
     }
   }
 }

@@ -115,7 +115,7 @@ test("test_two_digits", async () => {
     })),
   );
   expect(
-    layout.flatMap((item, index) =>
+    layout.flatMap((...[item, index]) =>
       item.kind === "highlight" ? [index + 1] : [],
     ),
   ).toEqual([9, 10]);
@@ -182,8 +182,14 @@ test("test_long_line_and_title", async () => {
 });
 
 /** ボタンの中の `svg` の中身が、アイコンの HTML の中身と同じか */
-function hasIcon(button: Locator, icon: Parameters<typeof iconSvg>[0]) {
-  return button.locator("svg").evaluate((svg, expected) => {
+function hasIcon({
+  button,
+  icon,
+}: {
+  button: Locator;
+  icon: Parameters<typeof iconSvg>[0];
+}) {
+  return button.locator("svg").evaluate((...[svg, expected]) => {
     const template = document.createElement("template");
     template.innerHTML = expected;
     return (
@@ -346,7 +352,7 @@ test("test_copied", async () => {
   await expect(button.getAttribute("aria-label")).resolves.toBe(
     "コピーしました",
   );
-  await expect(hasIcon(button, "check")).resolves.toBe(true);
+  await expect(hasIcon({ button, icon: "check" })).resolves.toBe(true);
   await expect(page.locator(".mdmark-code-status").innerText()).resolves.toBe(
     "コードをコピーしました",
   );
@@ -363,7 +369,7 @@ test("test_copy_failed", async () => {
   await expect(button.getAttribute("aria-label")).resolves.toBe(
     "コピーできませんでした",
   );
-  await expect(hasIcon(button, "circle-alert")).resolves.toBe(true);
+  await expect(hasIcon({ button, icon: "circle-alert" })).resolves.toBe(true);
   await expect(page.locator(".mdmark-code-status").innerText()).resolves.toBe(
     "コードをコピーできませんでした",
   );
@@ -384,7 +390,7 @@ test("test_focus", async () => {
   const lines = page.locator(".mdmark-code-line");
   // 検証: focus の行だけが薄くない
   const opacities = await lineOpacities(lines);
-  opacities.forEach((opacity, index) => {
+  opacities.forEach((...[opacity, index]) => {
     if (index === 2 || index === 3) {
       expect(opacity).toBe(1);
     } else {
@@ -637,7 +643,7 @@ test("test_markdown_preview", async () => {
   });
   expect(state.heading).toContain("在庫の点検");
   await expect(
-    hasIcon(page.locator(".mdmark-code-raw"), "code-xml"),
+    hasIcon({ button: page.locator(".mdmark-code-raw"), icon: "code-xml" }),
   ).resolves.toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

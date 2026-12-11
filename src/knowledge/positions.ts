@@ -162,7 +162,15 @@ function skipGroup(options: {
 }
 
 /** `from` 以降で行の中身が始まる位置を返却する。リストのマーカー・引用のマーカー・字下げを飛ばし、見つからなければ `from` */
-function locateLine(body: string, from: number, line: string): number {
+function locateLine({
+  body,
+  from,
+  line,
+}: {
+  body: string;
+  from: number;
+  line: string;
+}): number {
   const text = line.trimEnd();
   if (text === "") {
     return from;
@@ -184,7 +192,13 @@ type InlineContext = {
 type Advance = (child: Token, cursor: number, context: InlineContext) => number;
 
 /** `[`・`(` で始まるリンク先・参照の名前を飛ばした位置 */
-function skipDestination(body: string, cursor: number): number {
+function skipDestination({
+  body,
+  cursor,
+}: {
+  body: string;
+  cursor: number;
+}): number {
   if (body[cursor] === "(") {
     return skipGroup({ body, at: cursor, open: "(", close: ")" });
   }
@@ -195,11 +209,15 @@ function skipDestination(body: string, cursor: number): number {
 }
 
 /** 開きと同じ長さのバッククォートの連なりの閉じの次の位置（無ければ `undefined`） */
-function codeClose(
-  body: string,
-  from: number,
-  length: number,
-): number | undefined {
+function codeClose({
+  body,
+  from,
+  length,
+}: {
+  body: string;
+  from: number;
+  length: number;
+}): number | undefined {
   let at = from;
   while (at < body.length) {
     const next = body.indexOf("`", at);
@@ -226,7 +244,7 @@ const advanceCode: Advance = (child, cursor, { body }) => {
   }
   const from = open + child.markup.length;
   return (
-    codeClose(body, from, child.markup.length) ??
+    codeClose({ body, from, length: child.markup.length }) ??
     open + child.markup.length * 2 + child.content.length
   );
 };
@@ -251,7 +269,7 @@ const advanceLinkClose: Advance = (child, cursor, { body }) => {
     return cursor + 1;
   }
   const close = body.indexOf("]", cursor);
-  return close < 0 ? cursor : skipDestination(body, close + 1);
+  return close < 0 ? cursor : skipDestination({ body, cursor: close + 1 });
 };
 
 /** 画像: `![…]` とリンク先・参照の名前の次へ */
@@ -260,10 +278,10 @@ const advanceImage: Advance = (_, cursor, { body }) => {
   if (open < 0) {
     return cursor;
   }
-  return skipDestination(
+  return skipDestination({
     body,
-    skipGroup({ body, at: open + 1, open: "[", close: "]" }),
-  );
+    cursor: skipGroup({ body, at: open + 1, open: "[", close: "]" }),
+  });
 };
 
 /** 改行: 次の行の中身から始める（その行の頭の記号を飛ばす） */
@@ -271,7 +289,7 @@ const advanceBreak: Advance = (_, cursor, { body, first, lines }) => {
   const newline = body.indexOf("\n", cursor);
   const next = newline < 0 ? body.length : newline + 1;
   const passed = body.slice(first, next).split("\n").length - 1;
-  return locateLine(body, next, lines[passed] ?? "");
+  return locateLine({ body, from: next, line: lines[passed] ?? "" });
 };
 
 /** 行内の HTML: 同じ文字の次へ */
@@ -307,10 +325,10 @@ export function inlineOffsets(options: {
   const keep = new Set(matchableChildren(inline));
   const byChild = new Map<number, number[]>();
   const lines = inline.content.split("\n");
-  const first = locateLine(body, options.start, lines[0] ?? "");
+  const first = locateLine({ body, from: options.start, line: lines[0] ?? "" });
   const context: InlineContext = { body, first, lines };
   let cursor = first;
-  (inline.children ?? []).forEach((child, position) => {
+  (inline.children ?? []).forEach((...[child, position]) => {
     if (child.type !== "text") {
       cursor = (ADVANCES.get(child.type) ?? advanceMarkup)(
         child,
@@ -329,7 +347,15 @@ export function inlineOffsets(options: {
 }
 
 /** `from` の次から、同じ名前の要素の入れ子を数えて閉じタグの次の位置を返却する。閉じが無いときは文字列の終わり */
-function elementEnd(html: string, from: number, name: string): number {
+function elementEnd({
+  html,
+  from,
+  name,
+}: {
+  html: string;
+  from: number;
+  name: string;
+}): number {
   const pattern = new RegExp(
     `<(/?)${name}(?![A-Za-z0-9-])((?:"[^"]*"|'[^']*'|[^'">])*)>`,
     "gi",
@@ -404,7 +430,7 @@ const maskTag: Masker = (html, at, { hidden, open }) => {
     return end;
   }
   if (DROPPED_TAGS.has(name)) {
-    const close = elementEnd(html, end, name);
+    const close = elementEnd({ html, from: end, name });
     hidden.fill(1, at, close);
     return close;
   }
@@ -421,11 +447,15 @@ const MASKERS: Masker[] = [
 ];
 
 /** 位置から始まる `<` の範囲を伏せ、伏せた次の位置を返却する（どれも始まらなければ `undefined`） */
-function maskMarkup(
-  html: string,
-  at: number,
-  state: MaskState,
-): number | undefined {
+function maskMarkup({
+  html,
+  at,
+  state,
+}: {
+  html: string;
+  at: number;
+  state: MaskState;
+}): number | undefined {
   for (const mask of MASKERS) {
     const next = mask(html, at, state);
     if (next !== undefined) {
@@ -440,7 +470,7 @@ export function maskEmbeddedHtml(html: string): string {
   const state: MaskState = { hidden: new Uint8Array(html.length), open: [] };
   let at = 0;
   while (at < html.length) {
-    const next = html[at] === "<" ? maskMarkup(html, at, state) : undefined;
+    const next = html[at] === "<" ? maskMarkup({ html, at, state }) : undefined;
     if (next !== undefined) {
       at = next;
       continue;

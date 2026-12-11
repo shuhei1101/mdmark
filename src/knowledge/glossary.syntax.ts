@@ -47,7 +47,13 @@ type TableReader = {
 };
 
 /** 表・見出し・行の開閉のトークンを読む。開閉のトークンでなければ `false` */
-function readStructure(reader: TableReader, token: Token): boolean {
+function readStructure({
+  reader,
+  token,
+}: {
+  reader: TableReader;
+  token: Token;
+}): boolean {
   switch (token.type) {
     case "table_open":
       reader.table = { columns: [], rows: [] };
@@ -71,11 +77,15 @@ function readStructure(reader: TableReader, token: Token): boolean {
 }
 
 /** 見出しのセルの文字を列に、本文のセルの文字を行に追加する */
-function readCell(
-  reader: TableReader,
-  token: Token,
-  inline: Token | undefined,
-): void {
+function readCell({
+  reader,
+  token,
+  inline,
+}: {
+  reader: TableReader;
+  token: Token;
+  inline: Token | undefined;
+}): void {
   if (token.type !== "th_open" && token.type !== "td_open") {
     return;
   }
@@ -96,19 +106,23 @@ function readTables(tokens: Token[]): ReadTable[] {
     row: undefined,
   };
   for (const [position, token] of tokens.entries()) {
-    if (!readStructure(reader, token)) {
-      readCell(reader, token, tokens[position + 1]);
+    if (!readStructure({ reader, token })) {
+      readCell({ reader, token, inline: tokens[position + 1] });
     }
   }
   return reader.tables;
 }
 
 /** 表に無い列名を指したときの記載の警告の本文 */
-function unknownColumnMessage(
-  argName: string,
-  name: string,
-  columns: string[],
-): string {
+function unknownColumnMessage({
+  argName,
+  name,
+  columns,
+}: {
+  argName: string;
+  name: string;
+  columns: string[];
+}): string {
   const list = columns.map((column) => `\`${column}\``).join("・");
   return `の \`${argName}.column\` の列 \`${name}\` が表にありません。表の列は ${list} です。列名を修正してください。この表からは用語を入れずに描いています。`;
 }
@@ -122,10 +136,13 @@ const GLOSSARY_COLUMNS = [
 ] as const;
 
 /** マーカーの設定が指す列名から、引数ごとの列の位置を読み込む。誤りがあれば最初の誤りを `problem` に返却する（必須の欠けは、マーカーの JSON Schema の記載の警告で通知してあるため空文字） */
-function columnPositions(
-  spec: MarkOptions,
-  columns: string[],
-): { positions: Record<string, number> } | { problem: string } {
+function columnPositions({
+  spec,
+  columns,
+}: {
+  spec: MarkOptions;
+  columns: string[];
+}): { positions: Record<string, number> } | { problem: string } {
   const positions: Record<string, number> = {};
   let problem: string | undefined;
   for (const [argName, required] of GLOSSARY_COLUMNS) {
@@ -138,7 +155,7 @@ function columnPositions(
     }
     const position = columns.indexOf(name);
     if (position === -1) {
-      problem ??= unknownColumnMessage(argName, name, columns);
+      problem ??= unknownColumnMessage({ argName, name, columns });
     } else {
       positions[argName] = position;
     }
@@ -147,16 +164,25 @@ function columnPositions(
 }
 
 /** 表の本文の行から用語を読み込む。用語か意味が空の行は飛ばす */
-function tableRows(
-  table: ReadTable,
-  positions: Record<string, number>,
-  docId: string,
-): GlossaryRow[] {
-  const cellOf = (cells: string[], argName: string): string =>
-    cells[positions[argName] ?? -1] ?? "";
+function tableRows({
+  table,
+  positions,
+  docId,
+}: {
+  table: ReadTable;
+  positions: Record<string, number>;
+  docId: string;
+}): GlossaryRow[] {
+  const cellOf = ({
+    cells,
+    argName,
+  }: {
+    cells: string[];
+    argName: string;
+  }): string => cells[positions[argName] ?? -1] ?? "";
   return table.rows.flatMap((row): GlossaryRow[] => {
-    const term = cellOf(row.cells, "term");
-    const meaning = cellOf(row.cells, "meaning");
+    const term = cellOf({ cells: row.cells, argName: "term" });
+    const meaning = cellOf({ cells: row.cells, argName: "meaning" });
     if (term === "" || meaning === "") {
       return [];
     }
@@ -164,10 +190,10 @@ function tableRows(
       {
         entry: {
           term,
-          aliases: splitCell(cellOf(row.cells, "aliases")),
+          aliases: splitCell(cellOf({ cells: row.cells, argName: "aliases" })),
           meaning,
           docId,
-          avoid: splitCell(cellOf(row.cells, "avoid")),
+          avoid: splitCell(cellOf({ cells: row.cells, argName: "avoid" })),
         },
         line: row.line,
       },
@@ -185,14 +211,14 @@ export function readGlossaryRows(options: {
   const rows: GlossaryRow[] = [];
   let warning: string | undefined;
   for (const table of readTables(tokens)) {
-    const read = columnPositions(spec, table.columns);
+    const read = columnPositions({ spec, columns: table.columns });
     if ("problem" in read) {
       if (read.problem !== "") {
         warning ??= read.problem;
       }
       continue;
     }
-    rows.push(...tableRows(table, read.positions, docId));
+    rows.push(...tableRows({ table, positions: read.positions, docId }));
   }
   return warning === undefined ? { rows } : { rows, warning };
 }
@@ -212,10 +238,13 @@ export function readGlossaryTable(options: {
 }
 
 /** 範囲の中の表から用語を読み込んで `env.ownGlossary` に追加し、範囲の前に差し込む警告を返却する。表の中の単語には、下線を付けない */
-function collectGlossary(
-  state: StateCore,
-  range: { token: Token; mark: Mark; tokens: Token[]; closed: boolean },
-): Token[] {
+function collectGlossary({
+  state,
+  range,
+}: {
+  state: StateCore;
+  range: { token: Token; mark: Mark; tokens: Token[]; closed: boolean };
+}): Token[] {
   const env = envOf(state);
   const { token, mark, tokens, closed } = range;
   const { rows, warning } = readGlossaryRows({
@@ -225,10 +254,18 @@ function collectGlossary(
   });
   const out: Token[] = [];
   if (!closed) {
-    out.push(warningBlock(state, unclosedWarning(mark), token));
+    out.push(
+      warningBlock({ state, warning: unclosedWarning(mark), source: token }),
+    );
   }
   if (warning !== undefined) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+    out.push(
+      warningBlock({
+        state,
+        warning: { mark: mark.raw, message: warning },
+        source: token,
+      }),
+    );
   }
   for (const row of rows) {
     env.ownGlossary.push(row.entry);
@@ -263,7 +300,7 @@ function cellOf(text: string): string {
 }
 
 /** 設定ファイルのフォルダからの相対パス `to` を、文書 `from` のフォルダからの相対パスにする */
-function relativeFrom(from: string, to: string): string {
+function relativeFrom({ from, to }: { from: string; to: string }): string {
   const fromParts = from.split("/").slice(0, -1);
   const toParts = to.split("/");
   let common = 0;
@@ -281,22 +318,34 @@ function relativeFrom(from: string, to: string): string {
 }
 
 /** 詳細のページのリンク先を、描く文書からのリンク先にする */
-function detailHref(href: string, path: string | undefined): string {
+function detailHref({
+  href,
+  path,
+}: {
+  href: string;
+  path: string | undefined;
+}): string {
   if (path === undefined || SCHEME.test(href) || href.startsWith("#")) {
     return href;
   }
   const hash = href.indexOf("#");
   const target = hash === -1 ? href : href.slice(0, hash);
   const anchor = hash === -1 ? "" : href.slice(hash);
-  return `${relativeFrom(path, target)}${anchor}`;
+  return `${relativeFrom({ from: path, to: target })}${anchor}`;
 }
 
 /** エイリアス 1 件を表の 1 行の Markdown にする */
-function aliasRowLine(alias: MdmarkAlias, path: string | undefined): string {
+function aliasRowLine({
+  alias,
+  path,
+}: {
+  alias: MdmarkAlias;
+  path: string | undefined;
+}): string {
   const details = (alias.details ?? [])
     .map(
       ({ title, href }) =>
-        `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref(href, path).replaceAll(">", "%3E")}>)`,
+        `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref({ href, path }).replaceAll(">", "%3E")}>)`,
     )
     .join("・");
   const cells = [
@@ -310,7 +359,13 @@ function aliasRowLine(alias: MdmarkAlias, path: string | undefined): string {
 }
 
 /** 同じ位置・行に置く、表のマーカーの開きと閉じのトークン */
-function tableMarkTokens(state: StateCore, source: Token): [Token, Token] {
+function tableMarkTokens({
+  state,
+  source,
+}: {
+  state: StateCore;
+  source: Token;
+}): [Token, Token] {
   const make = (closing: boolean): Token => {
     const token = new state.Token(MARK_TOKEN, "", 0);
     token.block = true;
@@ -359,7 +414,7 @@ export function aliasGlossaryTokens(options: {
   const markdown = [
     `| ${ALIAS_TABLE_COLUMNS.join(" | ")} |`,
     `| ${ALIAS_TABLE_COLUMNS.map(() => "---").join(" | ")} |`,
-    ...aliases.map((alias) => aliasRowLine(alias, env.path)),
+    ...aliases.map((alias) => aliasRowLine({ alias, path: env.path })),
     "",
   ].join("\n");
   const parsed: Token[] = [];
@@ -384,7 +439,15 @@ export function aliasGlossaryTokens(options: {
 }
 
 /** `alias_row` のマーカーのトークンを、表のマーカーで囲んだ表のトークンと記載の警告に置き換える */
-function aliasGlossary(state: StateCore, token: Token, mark: Mark): Token[] {
+function aliasGlossary({
+  state,
+  token,
+  mark,
+}: {
+  state: StateCore;
+  token: Token;
+  mark: Mark;
+}): Token[] {
   const { tokens, warning } = aliasGlossaryTokens({
     options: mark.options,
     mark: mark.raw,
@@ -396,10 +459,16 @@ function aliasGlossary(state: StateCore, token: Token, mark: Mark): Token[] {
   }
   const out: Token[] = [];
   if (warning !== undefined) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+    out.push(
+      warningBlock({
+        state,
+        warning: { mark: mark.raw, message: warning },
+        source: token,
+      }),
+    );
   }
   if (tokens.length > 0) {
-    const [open, close] = tableMarkTokens(state, token);
+    const [open, close] = tableMarkTokens({ state, source: token });
     out.push(open, ...tokens, close);
   }
   return out;
@@ -407,7 +476,7 @@ function aliasGlossary(state: StateCore, token: Token, mark: Mark): Token[] {
 
 /** `glossary` のマーカーの範囲を取り除き、中の表を普通の表として残し、読み込んだ用語を `env.ownGlossary` に追加する（行番号は `env.glossaryLines` に同じ並びで追加する） */
 export function glossaryRule(state: StateCore): void {
-  const enabled = featureOn(state, "glossary");
+  const enabled = featureOn({ state, name: "glossary" });
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let position = 0; position < tokens.length; position++) {
@@ -423,19 +492,22 @@ export function glossaryRule(state: StateCore): void {
       continue;
     }
     if (Object.hasOwn(mark.options, "alias_row")) {
-      out.push(...aliasGlossary(state, token, mark));
+      out.push(...aliasGlossary({ state, token, mark }));
       continue;
     }
-    const close = findClose(tokens, position, "glossary");
+    const close = findClose({ tokens, openIndex: position, name: "glossary" });
     const end = close === -1 ? tokens.length : close;
     const range = tokens.slice(position + 1, end);
     if (enabled) {
       out.push(
-        ...collectGlossary(state, {
-          token,
-          mark,
-          tokens: range,
-          closed: close !== -1,
+        ...collectGlossary({
+          state,
+          range: {
+            token,
+            mark,
+            tokens: range,
+            closed: close !== -1,
+          },
         }),
       );
     }

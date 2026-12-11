@@ -29,10 +29,13 @@ export type PreviewStatusProps = {
 };
 
 /** 描けない理由の本文 */
-const reasonOf = (
-  state: Exclude<PreviewStatusState, "loading">,
-  version: string,
-): ReactNode => {
+const reasonOf = ({
+  state,
+  version,
+}: {
+  state: Exclude<PreviewStatusState, "loading">;
+  version: string;
+}): ReactNode => {
   switch (state) {
     case "offline":
       return (
@@ -95,7 +98,9 @@ export const PreviewStatus = ({
         <AlertTitle asChild className="text-xl/7">
           <h1>プレビューを表示できません</h1>
         </AlertTitle>
-        <AlertDescription>{reasonOf(state, version ?? "")}</AlertDescription>
+        <AlertDescription>
+          {reasonOf({ state, version: version ?? "" })}
+        </AlertDescription>
         <div className="col-start-2 mt-2">
           <Button data-action="reload" onClick={onReload}>
             リロード

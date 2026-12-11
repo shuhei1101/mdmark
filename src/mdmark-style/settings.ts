@@ -83,11 +83,17 @@ const TARGETS: readonly string[] = ["assistant", "user"];
 const WORKTREES = "/.claude/worktrees/";
 
 /** 先頭の `~` をホームに展開する */
-const expandHome = (path: string, home: string): string =>
+const expandHome = ({ path, home }: { path: string; home: string }): string =>
   path === "~" || path.startsWith("~/") ? `${home}${path.slice(1)}` : path;
 
 /** フォルダとパスをつなぎ、`.`・`..` をたどる */
-export const joinPath = (dir: string, path: string): string => {
+export const joinPath = ({
+  dir,
+  path,
+}: {
+  dir: string;
+  path: string;
+}): string => {
   const parts: string[] = [];
   for (const part of `${dir}/${path}`.split("/")) {
     if (part === "..") {
@@ -108,17 +114,23 @@ export async function settingsPath($: SettingsEngine): Promise<string> {
   const home = (await $.env.get("HOME")) ?? "";
   const given = await $.env.get("MDMARK_STYLE_CONFIG");
   if (given !== undefined && given !== "") {
-    return expandHome(given, home);
+    return expandHome({ path: given, home });
   }
   const base = (await $.env.get("XDG_CONFIG_HOME")) || `${home}/.config`;
-  return `${expandHome(base, home)}/mdmark-style/settings.yaml`;
+  return `${expandHome({ path: base, home })}/mdmark-style/settings.yaml`;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 型の合わないキーの例外 */
-const keyError = (where: string, expected: string): SettingsError =>
+const keyError = ({
+  where,
+  expected,
+}: {
+  where: string;
+  expected: string;
+}): SettingsError =>
   new SettingsError(
     `mdmark-style の設定ファイルのキーが読めない: ${where}（${expected}）`,
   );
@@ -136,7 +148,7 @@ const overlayFlags = (options: {
       continue;
     }
     if (typeof value !== "boolean") {
-      throw keyError(`${where}.${key}`, "真偽値");
+      throw keyError({ where: `${where}.${key}`, expected: "真偽値" });
     }
     next[key] = value;
   }
@@ -153,7 +165,10 @@ const overlayTargets = (options: {
     return;
   }
   if (!Array.isArray(value)) {
-    throw keyError(`${where}.targets`, "assistant・user の並び");
+    throw keyError({
+      where: `${where}.targets`,
+      expected: "assistant・user の並び",
+    });
   }
   // assistant・user 以外の値は無視する
   const given = value.filter((target): target is Target =>
@@ -174,11 +189,14 @@ const overlayParts = (options: {
     return;
   }
   if (!isRecord(value)) {
-    throw keyError(`${where}.parts`, "辞書");
+    throw keyError({ where: `${where}.parts`, expected: "辞書" });
   }
   for (const [name, flag] of Object.entries(value)) {
     if (!PART_NAMES.includes(name as PartName) || typeof flag !== "boolean") {
-      throw keyError(`${where}.parts.${name}`, "部品の名前と真偽値");
+      throw keyError({
+        where: `${where}.parts.${name}`,
+        expected: "部品の名前と真偽値",
+      });
     }
     next.parts[name as PartName] = flag;
   }
@@ -196,7 +214,7 @@ const overlay = (options: {
     return base;
   }
   if (!isRecord(layer)) {
-    throw keyError(where, "辞書");
+    throw keyError({ where, expected: "辞書" });
   }
   const next: StyleSettings = {
     ...base,
@@ -208,7 +226,7 @@ const overlay = (options: {
   overlayParts({ next, value: layer.parts, where });
   if (layer.glossary !== undefined) {
     if (typeof layer.glossary !== "string" || layer.glossary === "") {
-      throw keyError(`${where}.glossary`, "パスの文字列");
+      throw keyError({ where: `${where}.glossary`, expected: "パスの文字列" });
     }
     next.glossary = resolveGlossary(layer.glossary);
   }
@@ -216,7 +234,13 @@ const overlay = (options: {
 };
 
 /** `match` が起動したプロジェクトに該当するか。`.claude/worktrees/` の下は本体で照合する */
-const matches = (match: unknown, projectRoot: string): boolean => {
+const matches = ({
+  match,
+  projectRoot,
+}: {
+  match: unknown;
+  projectRoot: string;
+}): boolean => {
   if (typeof match !== "string" || match === "") {
     return false;
   }
@@ -241,11 +265,16 @@ export const mergeSettings = (options: {
     return DEFAULT_SETTINGS;
   }
   if (!isRecord(raw)) {
-    throw keyError("(最上位)", "global と projects の辞書");
+    throw keyError({
+      where: "(最上位)",
+      expected: "global と projects の辞書",
+    });
   }
   const resolveFrom = (dir: string) => (path: string) => {
-    const expanded = expandHome(path, home);
-    return expanded.startsWith("/") ? expanded : joinPath(dir, expanded);
+    const expanded = expandHome({ path, home });
+    return expanded.startsWith("/")
+      ? expanded
+      : joinPath({ dir, path: expanded });
   };
   let settings = overlay({
     base: DEFAULT_SETTINGS,
@@ -254,11 +283,11 @@ export const mergeSettings = (options: {
     resolveGlossary: resolveFrom(configDir),
   });
   if (raw.projects !== undefined && !Array.isArray(raw.projects)) {
-    throw keyError("projects", "並び");
+    throw keyError({ where: "projects", expected: "並び" });
   }
   const projects: unknown[] = Array.isArray(raw.projects) ? raw.projects : [];
   for (const [position, project] of projects.entries()) {
-    if (!isRecord(project) || !matches(project.match, projectRoot)) {
+    if (!isRecord(project) || !matches({ match: project.match, projectRoot })) {
       continue;
     }
     const { match: _match, ...layer } = project;

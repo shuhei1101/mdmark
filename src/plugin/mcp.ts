@@ -36,14 +36,17 @@ export const loadServerPrompts = async (options: {
   serverLocation: string;
 }): Promise<ServerPrompts> => {
   const { root, serverLocation } = options;
-  const instructions = renderPrompt(
-    await loadPrompt({ root, id: INSTRUCTIONS_PROMPT_ID }),
-    { location: serverLocation },
-  );
+  const instructions = renderPrompt({
+    prompt: await loadPrompt({ root, id: INSTRUCTIONS_PROMPT_ID }),
+    vars: { location: serverLocation },
+  });
   const descriptions: Record<string, string> = {};
   for (const tool of TOOLS) {
     const id = `${TOOL_PROMPT_DIR}/${tool.name.replaceAll("_", "-")}`;
-    descriptions[tool.name] = renderPrompt(await loadPrompt({ root, id }), {});
+    descriptions[tool.name] = renderPrompt({
+      prompt: await loadPrompt({ root, id }),
+      vars: {},
+    });
   }
   return { instructions, descriptions };
 };

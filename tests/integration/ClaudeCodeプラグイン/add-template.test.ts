@@ -22,9 +22,12 @@ async function createFixture(css: string = BRAND_CSS): Promise<{
   work: string;
 }> {
   const settingsDir = await createTempDir();
-  await writeFiles(settingsDir, { "settings.yaml": "features: {}\n" });
+  await writeFiles({
+    root: settingsDir,
+    files: { "settings.yaml": "features: {}\n" },
+  });
   const work = await createTempDir();
-  await writeFiles(work, { "brand.css": css });
+  await writeFiles({ root: work, files: { "brand.css": css } });
   return {
     env: { MDMARK_CONFIG: join(settingsDir, "settings.yaml") },
     templatesDir: join(settingsDir, "templates", "css"),
@@ -46,7 +49,7 @@ test("test_normal", async () => {
   const { env, templatesDir, work } = await createFixture();
   const client = await connectHttp({ projectDir: work, env });
   // 実行
-  const result = await callTool(client, "add_template", ARGS);
+  const result = await callTool({ client, name: "add_template", args: ARGS });
   // 検証
   expect(result.isError).toBe(false);
   expect(await readFile(join(templatesDir, "brand.css"), "utf8")).toBe(
@@ -74,14 +77,18 @@ test("test_normal_when_overwriting", async () => {
   // 準備
   const { env, templatesDir, work } = await createFixture();
   const client = await connectHttp({ projectDir: work, env });
-  await callTool(client, "add_template", ARGS);
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await callTool({ client, name: "add_template", args: ARGS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
-  const result = await callTool(client, "add_template", {
-    ...ARGS,
-    description: "見出しを青にする",
-    tags: ["青"],
-    overwrite: true,
+  const result = await callTool({
+    client,
+    name: "add_template",
+    args: {
+      ...ARGS,
+      description: "見出しを青にする",
+      tags: ["青"],
+      overwrite: true,
+    },
   });
   // 検証
   expect(result.isError).toBe(false);
@@ -102,11 +109,11 @@ test("test_error_when_name_exists", async () => {
   // 準備
   const { env, templatesDir, work } = await createFixture();
   const client = await connectHttp({ projectDir: work, env });
-  await callTool(client, "add_template", ARGS);
+  await callTool({ client, name: "add_template", args: ARGS });
   const before = await readFile(join(templatesDir, "templates.yaml"), "utf8");
-  await writeFiles(work, { "brand.css": CHANGED_CSS });
+  await writeFiles({ root: work, files: { "brand.css": CHANGED_CSS } });
   // 実行
-  const result = await callTool(client, "add_template", ARGS);
+  const result = await callTool({ client, name: "add_template", args: ARGS });
   // 検証
   expect(result.isError).toBe(true);
   expect(result.texts[0]).toContain("brand");
@@ -125,9 +132,13 @@ test("test_error_when_file_missing", async () => {
   const { env, templatesDir, work } = await createFixture();
   const client = await connectHttp({ projectDir: work, env });
   // 実行
-  const result = await callTool(client, "add_template", {
-    ...ARGS,
-    file: "missing.css",
+  const result = await callTool({
+    client,
+    name: "add_template",
+    args: {
+      ...ARGS,
+      file: "missing.css",
+    },
   });
   // 検証
   expect(result.isError).toBe(true);

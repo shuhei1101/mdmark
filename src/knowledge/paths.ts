@@ -34,10 +34,13 @@ function decodeOrKeep(target: string): string {
 }
 
 /** 文書の `path` を基準に、本文のリンクの `href` を索引のファイルからのパスにする。参照にしないリンクは `undefined` */
-export function resolveLink(
-  fromPath: string,
-  href: string,
-): string | undefined {
+export function resolveLink({
+  fromPath,
+  href,
+}: {
+  fromPath: string;
+  href: string;
+}): string | undefined {
   if (href.startsWith("/") || SCHEME_PATTERN.test(href)) {
     return undefined;
   }
@@ -63,10 +66,13 @@ export function resolveLink(
 }
 
 /** 描く文書の `path` から参照先の `path` を指す相対パスを作る。描く文書の `path` が無ければ参照先のまま */
-export function relativeHref(
-  fromPath: string | undefined,
-  toPath: string,
-): string {
+export function relativeHref({
+  fromPath,
+  toPath,
+}: {
+  fromPath: string | undefined;
+  toPath: string;
+}): string {
   if (fromPath === undefined) {
     return toPath;
   }

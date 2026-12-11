@@ -56,11 +56,11 @@ type DiffView = {
 
 /** 見出しで区切った 10 のセクションを持つ長い Markdown。`edit` が `true` のとき、5 番目のセクションの最初の段落を削除し、8 番目のセクションの末尾に段落を追加する */
 function longDocument(edit: boolean): string {
-  return Array.from({ length: 10 }, (_, index) => {
+  return Array.from({ length: 10 }, (...[_, index]) => {
     const section = index + 1;
     const paragraphs = Array.from(
       { length: 40 },
-      (_, paragraph) => `${section}-${paragraph + 1} 段落の本文です。`,
+      (...[_, paragraph]) => `${section}-${paragraph + 1} 段落の本文です。`,
     ).filter((text) => !(edit && section === 5 && text.startsWith("5-1 ")));
     if (edit && section === 8) {
       paragraphs.push("8-41 追加した段落です。");
@@ -74,23 +74,29 @@ function longDocument(edit: boolean): string {
 }
 
 /** 新しいリポジトリに `before` をコミットして `guide.md` を配置する。`after` があれば、作業ツリーの `guide.md` を `after` に書き換える（保存した状態でステージはしない） */
-async function createDiffRepo(
-  before: string,
-  after?: string,
-): Promise<DiffView> {
+async function createDiffRepo({
+  before,
+  after,
+}: {
+  before: string;
+  after?: string;
+}): Promise<DiffView> {
   serial += 1;
   const name = `diff-repo-${serial}`;
-  const dir = await createRepo(name, { "guide.md": before });
+  const dir = await createRepo({ name, files: { "guide.md": before } });
   const relative = join(name, "guide.md");
   if (after !== undefined) {
-    await writeFixture(relative, after);
+    await writeFixture({ relative, content: after });
   }
   return { dir, modified: vscode.Uri.file(join(dir, "guide.md")), relative };
 }
 
 /** 作業ツリーの変更の差分ビュー（変更前は `HEAD`、変更後は作業ツリーのファイル）を開き、プレビューを横に開いて最初の描画を待つ */
 async function openWorkingTreePreview(view: DiffView): Promise<RecordedPanel> {
-  await openDiffView(await gitUri(view.modified, "HEAD"), view.modified);
+  await openDiffView({
+    original: await gitUri({ file: view.modified, ref: "HEAD" }),
+    modified: view.modified,
+  });
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered(record);
@@ -98,10 +104,13 @@ async function openWorkingTreePreview(view: DiffView): Promise<RecordedPanel> {
 }
 
 /** 変更後の側のエディタで、`line` の行を先頭にして、止まった先頭の行を返却する。差分エディタでは `AtTop` が指定した行の手前に空ける行数が通常のエディタと違うため、`line` が先頭になるまで手前の行数を替えて試す */
-async function revealAtTop(
-  editor: vscode.TextEditor,
-  line: number,
-): Promise<number> {
+async function revealAtTop({
+  editor,
+  line,
+}: {
+  editor: vscode.TextEditor;
+  line: number;
+}): Promise<number> {
   let start = -1;
   for (const offset of [4, 3, 5, 2, 1, 0]) {
     const target = line + offset;
@@ -119,7 +128,7 @@ async function revealAtTop(
 
 /** 狭い幅の右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0）。帯は 1 行分の高さで、広い幅の右の列は画面の高さいっぱいの縦長 */
 async function bandBottom(): Promise<number> {
-  const [aside] = await inspect(".mdmark-side-toc");
+  const [aside] = await inspect({ selector: ".mdmark-side-toc" });
   return aside !== undefined && aside.height < 120
     ? aside.top + aside.height
     : 0;
@@ -127,14 +136,17 @@ async function bandBottom(): Promise<number> {
 
 /** 追加・削除のブロックが出るのを待つ */
 async function waitForBlocks(selector: string): Promise<void> {
-  await waitFor(async () => (await inspect(selector)).length > 0, {
-    message: `${selector} が出ない`,
+  await waitFor({
+    condition: async () => (await inspect({ selector: selector })).length > 0,
+    options: {
+      message: `${selector} が出ない`,
+    },
   });
 }
 
 /** `selector` に該当する要素の文字を並べて返却する */
 async function texts(selector: string): Promise<string[]> {
-  return (await inspect(selector)).map((item) => item.text);
+  return (await inspect({ selector: selector })).map((item) => item.text);
 }
 
 suite("差分ビューの変更をプレビューで確認する", () => {
@@ -151,7 +163,10 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   // 作業ツリーの差分ビューから開くと、変更後の文書のブロックを色分けした差分のパネルを開く
   test("test_normal_when_opened_from_diff_view", async () => {
     // 準備
-    const view = await createDiffRepo(BEFORE_GUIDE, AFTER_GUIDE);
+    const view = await createDiffRepo({
+      before: BEFORE_GUIDE,
+      after: AFTER_GUIDE,
+    });
     const watcher = watchChildProcesses();
     try {
       // 実行
@@ -163,11 +178,14 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
       assert.strictEqual(first?.previous, BEFORE_GUIDE);
-      assert.strictEqual((await inspect(ADDED)).length, 1);
+      assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
       assert.ok((await texts(ADDED))[0]?.includes("表の列を増やす案"));
-      assert.strictEqual((await inspect(DELETED)).length, 1);
+      assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
       assert.ok((await texts(DELETED))[0]?.includes("古い手順を削除します"));
-      assert.strictEqual((await inspect(".mdmark-diff-toggle")).length, 0);
+      assert.strictEqual(
+        (await inspect({ selector: ".mdmark-diff-toggle" })).length,
+        0,
+      );
       // 拡張機能は Git のコマンドを実行しない（子プロセスを作らない）
       assert.strictEqual(watcher.fromExtension(), 0);
     } finally {
@@ -183,13 +201,22 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   // 両側が Git の URI のコミットの差分でも、両方の内容を読み込んで差分のパネルを開く
   test("test_normal_when_commit_diff", async () => {
     // 準備
-    const view = await createDiffRepo(BEFORE_GUIDE, AFTER_GUIDE);
-    const secondCommit = await commitAll(view.dir, "2 回目のコミット");
-    const firstCommit = await git(view.dir, ["rev-parse", "HEAD~1"]);
-    await openDiffView(
-      await gitUri(view.modified, firstCommit),
-      await gitUri(view.modified, secondCommit),
-    );
+    const view = await createDiffRepo({
+      before: BEFORE_GUIDE,
+      after: AFTER_GUIDE,
+    });
+    const secondCommit = await commitAll({
+      dir: view.dir,
+      message: "2 回目のコミット",
+    });
+    const firstCommit = await git({
+      cwd: view.dir,
+      args: ["rev-parse", "HEAD~1"],
+    });
+    await openDiffView({
+      original: await gitUri({ file: view.modified, ref: firstCommit }),
+      modified: await gitUri({ file: view.modified, ref: secondCommit }),
+    });
     const watcher = watchChildProcesses();
     try {
       // 実行
@@ -202,8 +229,8 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
       assert.strictEqual(first?.previous, BEFORE_GUIDE);
-      assert.strictEqual((await inspect(ADDED)).length, 1);
-      assert.strictEqual((await inspect(DELETED)).length, 1);
+      assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
+      assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
       assert.strictEqual(watcher.fromExtension(), 0);
     } finally {
       watcher.stop();
@@ -213,16 +240,23 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   // 差分に対応しないバージョンを読み込んだときは、変更後の文書だけを描かず、理由とリロードを出す
   test("test_error_when_version_without_diff", async () => {
     // 準備
-    await setSetting("version", "v0.8.0");
-    const view = await createDiffRepo(BEFORE_GUIDE, AFTER_GUIDE);
-    await openDiffView(await gitUri(view.modified, "HEAD"), view.modified);
+    await setSetting({ key: "version", value: "v0.8.0" });
+    const view = await createDiffRepo({
+      before: BEFORE_GUIDE,
+      after: AFTER_GUIDE,
+    });
+    await openDiffView({
+      original: await gitUri({ file: view.modified, ref: "HEAD" }),
+      modified: view.modified,
+    });
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitFor(
-      () => record.received.some((message) => message.type === "loadFailed"),
-      { message: "loadFailed を受けていない" },
-    );
+    await waitFor({
+      condition: () =>
+        record.received.some((message) => message.type === "loadFailed"),
+      options: { message: "loadFailed を受けていない" },
+    });
     // 検証
     const failed = record.received.find(
       (message) => message.type === "loadFailed",
@@ -232,22 +266,25 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       "diffUnsupported",
     );
     assert.ok(!record.received.some((message) => message.type === "rendered"));
-    await waitFor(
-      async () =>
+    await waitFor({
+      condition: async () =>
         (await texts(".mdmark-preview-notice")).some((text) =>
           text.includes("v0.8.0"),
         ),
-      { message: "描けない理由が出ない" },
-    );
+      options: { message: "描けない理由が出ない" },
+    });
     const [notice] = await texts(".mdmark-preview-notice");
     assert.ok(notice?.includes("差分の表示に対応していません"));
     assert.strictEqual(
-      (await inspect('button[data-action="reload"]')).length,
+      (await inspect({ selector: 'button[data-action="reload"]' })).length,
       1,
     );
     // 変更後の文書だけの表示を出さない
-    assert.strictEqual((await inspect(".mdmark")).length, 0);
-    assert.strictEqual((await inspect(".mdmark-diff-block")).length, 0);
+    assert.strictEqual((await inspect({ selector: ".mdmark" })).length, 0);
+    assert.strictEqual(
+      (await inspect({ selector: ".mdmark-diff-block" })).length,
+      0,
+    );
     // Markdown と差分ビューは変わらない
     assert.strictEqual(await readFixture(view.relative), AFTER_GUIDE);
     assert.ok(
@@ -260,7 +297,10 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   // 変更後の側を書き換えると、待ってから同じパネルを再描画し、色を適用したブロックは同じまま出る
   test("test_normal_when_diff_modified_side_edited", async () => {
     // 準備
-    const view = await createDiffRepo(BEFORE_GUIDE, AFTER_GUIDE);
+    const view = await createDiffRepo({
+      before: BEFORE_GUIDE,
+      after: AFTER_GUIDE,
+    });
     const record = await openWorkingTreePreview(view);
     await waitForBlocks(DELETED);
     const addedBefore = await texts(ADDED);
@@ -273,17 +313,21 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       builder.insert(end, "\n新しく追記した段落です。\n");
     });
     // 検証
-    await waitFor(() => renders(record).length > before, {
-      message: "再描画されない",
+    await waitFor({
+      condition: () => renders(record).length > before,
+      options: {
+        message: "再描画されない",
+      },
     });
     await sleep(600);
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
     assert.ok(sent[0]?.markdown.includes("新しく追記した段落です。"));
     assert.strictEqual(sent[0]?.previous, BEFORE_GUIDE);
-    await waitFor(async () =>
-      (await texts(ADDED)).some((text) => text.includes("新しく追記した")),
-    );
+    await waitFor({
+      condition: async () =>
+        (await texts(ADDED)).some((text) => text.includes("新しく追記した")),
+    });
     const addedAfter = await texts(ADDED);
     assert.deepStrictEqual(
       addedAfter.slice(0, addedBefore.length),
@@ -299,7 +343,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     this.timeout(60000);
     // 準備
     const after = longDocument(true);
-    const view = await createDiffRepo(longDocument(false), after);
+    const view = await createDiffRepo({ before: longDocument(false), after });
     const record = await openWorkingTreePreview(view);
     await waitForBlocks(DELETED);
     await sleep(500);
@@ -309,23 +353,28 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       record.sent.filter((message) => message.type === "scrollToLine");
     const before = scrolls().length;
     // 実行: 変更後の側で 8 番目のセクションの見出しの行を先頭にする
-    const start = await revealAtTop(editor, heading);
+    const start = await revealAtTop({ editor, line: heading });
     // 検証
-    await waitFor(() => scrolls().length > before, {
-      message: "scrollToLine が送信されない",
+    await waitFor({
+      condition: () => scrolls().length > before,
+      options: {
+        message: "scrollToLine が送信されない",
+      },
     });
-    await waitFor(
-      () => {
+    await waitFor({
+      condition: () => {
         const last = scrolls().at(-1);
         return last?.type === "scrollToLine" && last.line === start;
       },
-      { message: "止まった先頭の行を送信していない" },
-    );
+      options: { message: "止まった先頭の行を送信していない" },
+    });
     assert.strictEqual(start, heading);
     // 先頭の行のブロックが、プレビューの見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中に来る
-    await waitFor(
-      async () => {
-        const block = (await inspect(`[data-source-line="${start}"]`))[0];
+    await waitFor({
+      condition: async () => {
+        const block = (
+          await inspect({ selector: `[data-source-line="${start}"]` })
+        )[0];
         const inset = await bandBottom();
         return (
           block !== undefined &&
@@ -333,19 +382,21 @@ suite("差分ビューの変更をプレビューで確認する", () => {
           block.top + block.height > inset
         );
       },
-      { message: "8 番目のセクションの見出しがプレビューの先頭に来ない" },
-    );
+      options: {
+        message: "8 番目のセクションの見出しがプレビューの先頭に来ない",
+      },
+    });
     assert.ok(
       (await texts(`[data-source-line="${start}"]`))[0]?.includes(
         "セクション 8",
       ),
     );
     // 5 番目のセクションの削除したブロックは、行を持たず、合わせる先にならない
-    assert.strictEqual((await inspect(DELETED)).length, 1);
+    assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
     assert.strictEqual(
-      (await inspect(`${DELETED}, ${DELETED} [data-source-line]`)).filter(
-        (item) => "data-source-line" in item.attributes,
-      ).length,
+      (
+        await inspect({ selector: `${DELETED}, ${DELETED} [data-source-line]` })
+      ).filter((item) => "data-source-line" in item.attributes).length,
       0,
     );
   });

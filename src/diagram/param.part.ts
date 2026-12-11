@@ -23,18 +23,24 @@ export function knobKey(value: number): string {
 }
 
 /** 今の値を 2 字下げの JSON にする: `{"{key}": {"name": "{label}", "value": {値}}}` */
-export function paramJson(
-  knob: MdmarkParamDefinition["knob"],
-  value: number,
-): string {
+export function paramJson({
+  knob,
+  value,
+}: {
+  knob: MdmarkParamDefinition["knob"];
+  value: number;
+}): string {
   return JSON.stringify({ [knob.key]: { name: knob.label, value } }, null, 2);
 }
 
 /** グラフの定義: 今の値と既定の値の 2 つの系列を、定義の `table` の点で描く */
-export function paramChart(
-  definition: MdmarkParamDefinition,
-  value: number,
-): MdmarkChartDefinition {
+export function paramChart({
+  definition,
+  value,
+}: {
+  definition: MdmarkParamDefinition;
+  value: number;
+}): MdmarkChartDefinition {
   const { knob, table, chart } = definition;
   return {
     ...chart,
@@ -55,16 +61,19 @@ export function renderCopyStatus(state: "copied" | "failed"): string {
 }
 
 /** 操作できる部品を描く: タイトル・スライダー・今の値・写すボタン・通知し・写せなかったときの `pre` と、今の値と既定の値の系列のグラフ */
-export function renderParam(
-  definition: MdmarkParamDefinition,
+export function renderParam({
+  definition,
+  state,
+}: {
+  definition: MdmarkParamDefinition;
   state: {
     value?: number;
     copy?: CopyState;
     id: string;
     copyLabel?: string;
     resizable?: boolean;
-  },
-): string {
+  };
+}): string {
   const { knob } = definition;
   const value = state.value ?? knob.value;
   const copy = state.copy ?? "none";
@@ -73,10 +82,10 @@ export function renderParam(
     copy === "none"
       ? '<p class="mdmark-param-status" role="status"></p>'
       : `<p class="mdmark-param-status" role="status" data-state="${copy}">${renderCopyStatus(copy)}</p>`;
-  const fallback = `<pre class="mdmark-param-fallback"${copy === "failed" ? "" : ' hidden="hidden"'} tabindex="0" aria-label="写す JSON"><code>${copy === "failed" ? escapeHtml(paramJson(knob, value)) : ""}</code></pre>`;
+  const fallback = `<pre class="mdmark-param-fallback"${copy === "failed" ? "" : ' hidden="hidden"'} tabindex="0" aria-label="写す JSON"><code>${copy === "failed" ? escapeHtml(paramJson({ knob, value })) : ""}</code></pre>`;
   const chart = renderDiagram({
     kind: "chart",
-    definition: paramChart(definition, value),
+    definition: paramChart({ definition, value }),
     id: `${state.id}-chart`,
     resizable: state.resizable !== false,
   });

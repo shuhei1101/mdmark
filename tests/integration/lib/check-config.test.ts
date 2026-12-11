@@ -30,21 +30,27 @@ const OUT_LINE = "  out: dist/docs.html\n";
 /** ずれの無いフォルダを作る: `mdmark init` の雛形に文書 2 つを追加し、索引に 2 つとも記載する */
 async function createCleanDir(options?: { js?: boolean }): Promise<string> {
   const dir = await createTempDir();
-  await runCli(["init", dir, ...(options?.js ? ["--js"] : [])], dir);
-  await writeFiles(dir, {
-    "a.mark.md": "# A\n",
-    "b.mark.md": "# B\n",
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: a",
-      "    path: a.mark.md",
-      "    title: A",
-      "  - id: b",
-      "    path: b.mark.md",
-      "    title: B",
-      "",
-    ].join("\n"),
+  await runCli({
+    args: ["init", dir, ...(options?.js ? ["--js"] : [])],
+    cwd: dir,
+  });
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": "# A\n",
+      "b.mark.md": "# B\n",
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: a",
+        "    path: a.mark.md",
+        "    title: A",
+        "  - id: b",
+        "    path: b.mark.md",
+        "    title: B",
+        "",
+      ].join("\n"),
+    },
   });
   return dir;
 }
@@ -64,7 +70,7 @@ test("test_normal", async () => {
   const dir = await createCleanDir();
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["ずれ 0 件"]);
@@ -76,13 +82,16 @@ test("test_normal_when_drift", async () => {
   // 準備
   const dir = await createCleanDir();
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": config.replace(OUT_LINE, ""),
-    "index.yaml": `${await readFile(join(dir, "index.yaml"), "utf8")}  - id: old\n    path: old.md\n    title: Old\n`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": config.replace(OUT_LINE, ""),
+      "index.yaml": `${await readFile(join(dir, "index.yaml"), "utf8")}  - id: old\n    path: old.md\n    title: Old\n`,
+    },
   });
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -107,14 +116,17 @@ test("test_normal_when_no_documents", async () => {
   // 準備
   const dir = await createCleanDir();
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": config.replace(
-      'include: ["**/*.md"]',
-      'include: ["nothing/**/*.md"]',
-    ),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": config.replace(
+        'include: ["**/*.md"]',
+        'include: ["nothing/**/*.md"]',
+      ),
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(
@@ -128,9 +140,9 @@ test("test_normal_when_no_documents", async () => {
 test("test_error_when_config_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, { "a.mark.md": "# A\n" });
+  await writeFiles({ root: dir, files: { "a.mark.md": "# A\n" } });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("mdmark.config.yaml");
@@ -141,11 +153,14 @@ test("test_error_when_config_missing", async () => {
 test("test_error_when_config_unreadable", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n table: false\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n table: false\n",
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("mdmark.config.yaml");
@@ -153,10 +168,19 @@ test("test_error_when_config_unreadable", async () => {
 });
 
 /** 設定ファイルの末尾に、キーを追加する */
-async function appendConfig(dir: string, lines: string[]): Promise<void> {
+async function appendConfig({
+  dir,
+  lines,
+}: {
+  dir: string;
+  lines: string[];
+}): Promise<void> {
   const path = join(dir, "mdmark.config.yaml");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${await readFile(path, "utf8")}\n${lines.join("\n")}\n`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${await readFile(path, "utf8")}\n${lines.join("\n")}\n`,
+    },
   });
 }
 
@@ -164,12 +188,15 @@ async function appendConfig(dir: string, lines: string[]): Promise<void> {
 test("test_normal_when_unknown_mark", async () => {
   // 準備
   const dir = await createCleanDir();
-  await writeFiles(dir, {
-    "a.mark.md": "# A\n\n<!-- tabz -->\n\n```markdown\n<!-- tabz -->\n```\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": "# A\n\n<!-- tabz -->\n\n```markdown\n<!-- tabz -->\n```\n",
+    },
   });
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -184,54 +211,57 @@ test("test_normal_when_unknown_mark", async () => {
 async function createPlainMarkdownDir(): Promise<string> {
   const dir = await createCleanDir();
   const table = '<!-- table: {"kind": "data"} -->';
-  await appendConfig(dir, ["check:", "  ignore: [prettier-ignore]"]);
-  await writeFiles(dir, {
-    "a.md": [
-      "# A",
-      "",
-      "",
-      "",
-      table,
-      "| a |",
-      "| - |",
-      "<!-- /table -->",
-      table,
-      "| b |",
-      "| - |",
-      "<!-- /table -->",
-      "",
-    ].join("\n"),
-    "b.mark.md": `# B\n\n${table}\n\n| a |\n| - |\n\n<!-- /table -->\n`,
-    "c.md": [
-      "# C",
-      "",
-      "<!-- prettier-ignore -->",
-      "| a |",
-      "| - |",
-      "",
-      "```mermaid",
-      "flowchart TD",
-      "  A --> B",
-      "```",
-      "",
-    ].join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: a",
-      "    path: a.md",
-      "    title: A",
-      "  - id: b",
-      "    path: b.mark.md",
-      "    title: B",
-      "  - id: c",
-      "    path: c.md",
-      "    title: C",
-      "  - id: a2",
-      "    path: a.mark.md",
-      "    title: A2",
-      "",
-    ].join("\n"),
+  await appendConfig({ dir, lines: ["check:", "  ignore: [prettier-ignore]"] });
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.md": [
+        "# A",
+        "",
+        "",
+        "",
+        table,
+        "| a |",
+        "| - |",
+        "<!-- /table -->",
+        table,
+        "| b |",
+        "| - |",
+        "<!-- /table -->",
+        "",
+      ].join("\n"),
+      "b.mark.md": `# B\n\n${table}\n\n| a |\n| - |\n\n<!-- /table -->\n`,
+      "c.md": [
+        "# C",
+        "",
+        "<!-- prettier-ignore -->",
+        "| a |",
+        "| - |",
+        "",
+        "```mermaid",
+        "flowchart TD",
+        "  A --> B",
+        "```",
+        "",
+      ].join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: a",
+        "    path: a.md",
+        "    title: A",
+        "  - id: b",
+        "    path: b.mark.md",
+        "    title: B",
+        "  - id: c",
+        "    path: c.md",
+        "    title: C",
+        "  - id: a2",
+        "    path: a.mark.md",
+        "    title: A2",
+        "",
+      ].join("\n"),
+    },
   });
   return dir;
 }
@@ -251,7 +281,7 @@ test("test_normal_when_plain_md_has_marks", async () => {
     files.map((path) => readFile(join(dir, path), "utf8")),
   );
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -275,9 +305,9 @@ test("test_normal_when_plain_md_has_marks", async () => {
 test("test_normal_when_extension_hint_disabled", async () => {
   // 準備
   const dir = await createPlainMarkdownDir();
-  await appendConfig(dir, ["  suggestMarkExtension: false"]);
+  await appendConfig({ dir, lines: ["  suggestMarkExtension: false"] });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["ずれ 0 件"]);
@@ -287,17 +317,23 @@ test("test_normal_when_extension_hint_disabled", async () => {
 test("test_normal_when_known_extension_and_ignored_mark", async () => {
   // 準備
   const dir = await createCleanDir({ js: true });
-  await appendConfig(dir, [
-    "extensions: [extensions/example.js]",
-    "check:",
-    "  ignore: [prettier-ignore]",
-  ]);
-  await writeFiles(dir, {
-    "a.mark.md":
-      '# A\n\n<!-- greet: {"name": "太郎"} -->\n\n<!-- prettier-ignore -->\n',
+  await appendConfig({
+    dir,
+    lines: [
+      "extensions: [extensions/example.js]",
+      "check:",
+      "  ignore: [prettier-ignore]",
+    ],
+  });
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md":
+        '# A\n\n<!-- greet: {"name": "太郎"} -->\n\n<!-- prettier-ignore -->\n',
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["ずれ 0 件"]);
@@ -307,18 +343,21 @@ test("test_normal_when_known_extension_and_ignored_mark", async () => {
 test("test_normal_when_extension_unloadable", async () => {
   // 準備
   const dir = await createCleanDir();
-  await appendConfig(dir, ["extensions: [extensions/broken.js]"]);
-  await writeFiles(dir, {
-    "extensions/broken.js": [
-      "class Broken extends HTMLElement {}",
-      'customElements.define("x-broken", Broken);',
-      'export default { name: "broken", directive: "broken", load: async () => ({}) };',
-      "",
-    ].join("\n"),
-    "a.mark.md": "# A\n\n<!-- broken -->\n",
+  await appendConfig({ dir, lines: ["extensions: [extensions/broken.js]"] });
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/broken.js": [
+        "class Broken extends HTMLElement {}",
+        'customElements.define("x-broken", Broken);',
+        'export default { name: "broken", directive: "broken", load: async () => ({}) };',
+        "",
+      ].join("\n"),
+      "a.mark.md": "# A\n\n<!-- broken -->\n",
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -346,8 +385,11 @@ test("test_normal_when_base_given", async () => {
   const before = await snapshot(dir);
   const head = await git(dir, "rev-parse", "HEAD");
   // 実行
-  const result = await runCli(["check", "--base", BASE_TAG], dir);
-  const withoutBase = await runCli(["check"], dir);
+  const result = await runCli({
+    args: ["check", "--base", BASE_TAG],
+    cwd: dir,
+  });
+  const withoutBase = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -371,7 +413,10 @@ test("test_error_when_base_unknown", async () => {
   const dir = await createChangeTogetherDir(createTempDir);
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check", "--base", "no-such-ref"], dir);
+  const result = await runCli({
+    args: ["check", "--base", "no-such-ref"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("no-such-ref");
@@ -384,32 +429,35 @@ test("test_normal_when_alias_drift", async () => {
   // 準備
   const dir = await createCleanDir();
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${config}${[
-      "aliases:",
-      "  - id: terms",
-      "    paths: [aliases/terms.yaml]",
-      "    alias_type: term",
-      "  - id: servers",
-      "    paths: [aliases/servers.yaml]",
-      "    alias_type: env",
-      "  - id: missing",
-      "    paths: [missing/*.yaml]",
-      "    alias_type: term",
-      "",
-    ].join("\n")}`,
-    "aliases/terms.yaml": [
-      "id: empty-term",
-      "name: 空の用語",
-      "description: ''",
-      "",
-    ].join("\n"),
-    "aliases/servers.yaml": [
-      "id: dev-server",
-      "name: 開発サーバー",
-      "url: http://127.0.0.1:8767/",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${config}${[
+        "aliases:",
+        "  - id: terms",
+        "    paths: [aliases/terms.yaml]",
+        "    alias_type: term",
+        "  - id: servers",
+        "    paths: [aliases/servers.yaml]",
+        "    alias_type: env",
+        "  - id: missing",
+        "    paths: [missing/*.yaml]",
+        "    alias_type: term",
+        "",
+      ].join("\n")}`,
+      "aliases/terms.yaml": [
+        "id: empty-term",
+        "name: 空の用語",
+        "description: ''",
+        "",
+      ].join("\n"),
+      "aliases/servers.yaml": [
+        "id: dev-server",
+        "name: 開発サーバー",
+        "url: http://127.0.0.1:8767/",
+        "",
+      ].join("\n"),
+    },
   });
   const before = [
     ...(await snapshot(dir)),
@@ -417,7 +465,7 @@ test("test_normal_when_alias_drift", async () => {
     await readFile(join(dir, "aliases/servers.yaml"), "utf8"),
   ];
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -453,14 +501,17 @@ test("test_normal_when_unknown_color_theme", async () => {
     [knownDir, "theme-slate"],
   ] as const) {
     const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-    await writeFiles(dir, {
-      "mdmark.config.yaml": `${config}colorTheme: ${name}\n`,
+    await writeFiles({
+      root: dir,
+      files: {
+        "mdmark.config.yaml": `${config}colorTheme: ${name}\n`,
+      },
     });
   }
   const unknownBefore = await snapshot(unknownDir);
   // 実行
-  const unknown = await runCli(["check"], unknownDir);
-  const known = await runCli(["check"], knownDir);
+  const unknown = await runCli({ args: ["check"], cwd: unknownDir });
+  const known = await runCli({ args: ["check"], cwd: knownDir });
   // 検証
   expect(unknown.code).toBe(1);
   const lines = linesOf(unknown.stdout);
@@ -493,13 +544,16 @@ test("test_normal_when_unknown_color_scheme", async () => {
     [knownDir, "dark"],
   ] as const) {
     const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-    await writeFiles(dir, {
-      "mdmark.config.yaml": `${config}colorScheme: ${value}\n`,
+    await writeFiles({
+      root: dir,
+      files: {
+        "mdmark.config.yaml": `${config}colorScheme: ${value}\n`,
+      },
     });
   }
   // 実行
-  const unknown = await runCli(["check"], unknownDir);
-  const known = await runCli(["check"], knownDir);
+  const unknown = await runCli({ args: ["check"], cwd: unknownDir });
+  const known = await runCli({ args: ["check"], cwd: knownDir });
   // 検証
   expect(unknown.code).toBe(1);
   const schemeLines = linesOf(unknown.stdout).filter((line) =>
@@ -541,13 +595,16 @@ test("test_normal_when_files_missing", async () => {
     "![外の画像](https://example.com/a.png)",
     "",
   ].join("\n");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": config,
-    "docs/guide.mark.md": guide,
-    "assets/images/logo.png": "png",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": config,
+      "docs/guide.mark.md": guide,
+      "assets/images/logo.png": "png",
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -575,7 +632,13 @@ test("test_normal_when_files_missing", async () => {
 });
 
 /** 図の部品のマーカーの範囲の行にする */
-function diagramLines(directive: string, definition: unknown): string[] {
+function diagramLines({
+  directive,
+  definition,
+}: {
+  directive: string;
+  definition: unknown;
+}): string[] {
   return [
     `<!-- ${directive} -->`,
     "",
@@ -591,7 +654,7 @@ function diagramLines(directive: string, definition: unknown): string[] {
 test("test_normal_when_diagram_drift", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const chart = JSON.parse(REPLY_TIME_TEXT) as {
     x: { ticks: string[] };
     series: Array<{ points: number[] }>;
@@ -605,28 +668,34 @@ test("test_normal_when_diagram_drift", async () => {
   const a = [
     ...head,
     ...Array.from({ length: 19 - head.length }, () => ""),
-    ...diagramLines("chart", chart),
+    ...diagramLines({ directive: "chart", definition: chart }),
     "",
   ];
-  await writeFiles(dir, {
-    "docs/a.mark.md": a.join("\n"),
-    "docs/b.mark.md": [
-      "# B",
-      "",
-      ...diagramLines("chart", JSON.parse(REPLY_TIME_TEXT)),
-      "",
-    ].join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: a",
-      "    path: docs/a.mark.md",
-      "    title: A",
-      "  - id: b",
-      "    path: docs/b.mark.md",
-      "    title: B",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/a.mark.md": a.join("\n"),
+      "docs/b.mark.md": [
+        "# B",
+        "",
+        ...diagramLines({
+          directive: "chart",
+          definition: JSON.parse(REPLY_TIME_TEXT),
+        }),
+        "",
+      ].join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: a",
+        "    path: docs/a.mark.md",
+        "    title: A",
+        "  - id: b",
+        "    path: docs/b.mark.md",
+        "    title: B",
+        "",
+      ].join("\n"),
+    },
   });
   const files = [
     "mdmark.config.yaml",
@@ -638,7 +707,7 @@ test("test_normal_when_diagram_drift", async () => {
     Promise.all(files.map((path) => readFile(join(dir, path), "utf8")));
   const before = await read();
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(a.indexOf("<!-- chart -->") + 1).toBe(20);
   expect(result.code).toBe(1);
@@ -661,28 +730,37 @@ test("test_normal_when_retired_diagram", async () => {
   const retiredHead = [
     "# A",
     "",
-    ...diagramLines("flow", JSON.parse(INQUIRY_TEXT)),
+    ...diagramLines({
+      directive: "flow",
+      definition: JSON.parse(INQUIRY_TEXT),
+    }),
     "",
   ];
-  await writeFiles(dir, {
-    "a.mark.md": [
-      ...retiredHead,
-      ...Array.from({ length: 19 - retiredHead.length }, () => ""),
-      ...diagramLines("er", shopEr()),
-      "",
-    ].join("\n"),
-    "b.mark.md": [
-      "# B",
-      "",
-      "本文",
-      "",
-      ...diagramLines("sequence", JSON.parse(INQUIRY_SEQ_TEXT)),
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": [
+        ...retiredHead,
+        ...Array.from({ length: 19 - retiredHead.length }, () => ""),
+        ...diagramLines({ directive: "er", definition: shopEr() }),
+        "",
+      ].join("\n"),
+      "b.mark.md": [
+        "# B",
+        "",
+        "本文",
+        "",
+        ...diagramLines({
+          directive: "sequence",
+          definition: JSON.parse(INQUIRY_SEQ_TEXT),
+        }),
+        "",
+      ].join("\n"),
+    },
   });
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -702,13 +780,17 @@ test("test_normal_when_retired_diagram", async () => {
 });
 
 /** ビルドした `dist/cli.js` を `cwd` で実行し、`input` を標準入力に記載する。終了コードと出力を返却する */
-function runCliWithInput(
-  args: string[],
-  cwd: string,
-  input: string,
-): Promise<{ code: number; stdout: string; stderr: string }> {
+function runCliWithInput({
+  args,
+  cwd,
+  input,
+}: {
+  args: string[];
+  cwd: string;
+  input: string;
+}): Promise<{ code: number; stdout: string; stderr: string }> {
   const cli = join(inject("builtRoot"), "dist", "cli.js");
-  return new Promise((resolve, reject) => {
+  return new Promise((...[resolve, reject]) => {
     const child = spawn(process.execPath, [cli, ...args], { cwd });
     let stdout = "";
     let stderr = "";
@@ -741,7 +823,13 @@ const RECORDS_YAML = [
 ].join("\n");
 
 /** フォルダの中のファイルの一覧と中身（変わっていないことを確認する） */
-async function folderSnapshot(dir: string, paths: string[]): Promise<string[]> {
+async function folderSnapshot({
+  dir,
+  paths,
+}: {
+  dir: string;
+  paths: string[];
+}): Promise<string[]> {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
 }
 
@@ -754,7 +842,13 @@ const DOCS_CONFIG = [
 ].join("\n");
 
 /** フォルダの中のファイルの中身を、名前の順に返却する（変わっていないことを確認する） */
-async function snapshotFiles(dir: string, paths: string[]): Promise<string[]> {
+async function snapshotFiles({
+  dir,
+  paths,
+}: {
+  dir: string;
+  paths: string[];
+}): Promise<string[]> {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
 }
 
@@ -779,19 +873,22 @@ const mapLines = (options: {
 /** `docs/a.mark.md` だけを索引に持つフォルダを作る */
 async function createMapDir(a: string[], config = ""): Promise<string> {
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const base = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${base}${config}`,
-    "docs/a.mark.md": a.join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: a",
-      "    path: docs/a.mark.md",
-      "    title: A",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${base}${config}`,
+      "docs/a.mark.md": a.join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: a",
+        "    path: docs/a.mark.md",
+        "    title: A",
+        "",
+      ].join("\n"),
+    },
   });
   return dir;
 }
@@ -802,11 +899,14 @@ const MAP_FILES = ["mdmark.config.yaml", "index.yaml", "docs/a.mark.md"];
 test("test_normal_when_text", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const paths = ["mdmark.config.yaml", "theme.css"];
-  const before = await folderSnapshot(dir, paths);
+  const before = await folderSnapshot({ dir, paths });
   const markdown = [
-    ...diagramLines("chart", JSON.parse(REPLY_TIME_TEXT)),
+    ...diagramLines({
+      directive: "chart",
+      definition: JSON.parse(REPLY_TIME_TEXT),
+    }),
     "",
     '<!-- table: {"kind": "data"} -->',
     "",
@@ -818,23 +918,30 @@ test("test_normal_when_text", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await runCliWithInput(["check", "--text", "-"], dir, markdown);
+  const result = await runCliWithInput({
+    args: ["check", "--text", "-"],
+    cwd: dir,
+    input: markdown,
+  });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["ずれ 0 件"]);
-  expect(await folderSnapshot(dir, paths)).toEqual(before);
+  expect(await folderSnapshot({ dir, paths })).toEqual(before);
 });
 
 // 文字列を描いたときの記載の警告を、行を指すずれにして終了コード 1 で終わる（正常系（文字列に記載の警告がある））
 test("test_normal_when_text_warnings", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const { render } = (await import(
     pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href
   )) as { render: (markdown: string) => string };
   // 実行
-  const result = await runCli(["check", "--text", WARNINGS_MARKDOWN], dir);
+  const result = await runCli({
+    args: ["check", "--text", WARNINGS_MARKDOWN],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -854,7 +961,7 @@ test("test_normal_when_text_warnings", async () => {
 test("test_normal_when_text_unknown_mark_args", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const markdown = [
     '<!-- table: {"kind": "data", "features": {"unknown": {}}, "widht": {"説明": {}}} -->',
     "",
@@ -877,7 +984,10 @@ test("test_normal_when_text_unknown_mark_args", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await runCli(["check", "--text", markdown], dir);
+  const result = await runCli({
+    args: ["check", "--text", markdown],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -903,17 +1013,17 @@ test("test_normal_when_text_unknown_mark_args", async () => {
 test("test_normal_when_yaml_key", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
-  await writeFiles(dir, { "records.yaml": RECORDS_YAML });
+  await runCli({ args: ["init", dir], cwd: dir });
+  await writeFiles({ root: dir, files: { "records.yaml": RECORDS_YAML } });
   // 実行
-  const first = await runCli(
-    ["check", "--file", "records.yaml", "--key", "items[0].body"],
-    dir,
-  );
-  const second = await runCli(
-    ["check", "--file", "records.yaml", "--key", "items[1].body"],
-    dir,
-  );
+  const first = await runCli({
+    args: ["check", "--file", "records.yaml", "--key", "items[0].body"],
+    cwd: dir,
+  });
+  const second = await runCli({
+    args: ["check", "--file", "records.yaml", "--key", "items[1].body"],
+    cwd: dir,
+  });
   // 検証
   expect(first.code).toBe(1);
   const marks = linesOf(first.stdout).filter((line) =>
@@ -930,23 +1040,26 @@ test("test_normal_when_yaml_key", async () => {
 test("test_normal_when_text_extension_mark", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
-  await appendConfig(dir, ["extensions: [extensions/note-card.js]"]);
-  await writeFiles(dir, {
-    "extensions/note-card.js": [
-      "export default {",
-      '  name: "note-card",',
-      '  directive: "note-card",',
-      "  load: async () => ({ draw() {} }),",
-      "};",
-      "",
-    ].join("\n"),
+  await runCli({ args: ["init", dir], cwd: dir });
+  await appendConfig({ dir, lines: ["extensions: [extensions/note-card.js]"] });
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/note-card.js": [
+        "export default {",
+        '  name: "note-card",',
+        '  directive: "note-card",',
+        "  load: async () => ({ draw() {} }),",
+        "};",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(
-    ["check", "--text", "<!-- note-card -->\n\n<!-- tabz -->\n"],
-    dir,
-  );
+  const result = await runCli({
+    args: ["check", "--text", "<!-- note-card -->\n\n<!-- tabz -->\n"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -960,13 +1073,13 @@ test("test_normal_when_text_extension_mark", async () => {
 test("test_error_when_key_missing", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
-  await writeFiles(dir, { "records.yaml": RECORDS_YAML });
+  await runCli({ args: ["init", dir], cwd: dir });
+  await writeFiles({ root: dir, files: { "records.yaml": RECORDS_YAML } });
   // 実行
-  const result = await runCli(
-    ["check", "--file", "records.yaml", "--key", "items[5].body"],
-    dir,
-  );
+  const result = await runCli({
+    args: ["check", "--file", "records.yaml", "--key", "items[5].body"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("records.yaml");
@@ -1002,10 +1115,10 @@ test("test_normal_when_include_targets_missing", async () => {
       "## 実行\n\n実行の段落\n\n## 片付け {#cleanup}\n\n片付けの段落\n",
     "src/app.ts": "1\n2\n3\n4\n5\n",
   };
-  await writeFiles(dir, files);
-  const before = await snapshotFiles(dir, Object.keys(files));
+  await writeFiles({ root: dir, files });
+  const before = await snapshotFiles({ dir, paths: Object.keys(files) });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1033,7 +1146,9 @@ test("test_normal_when_include_targets_missing", async () => {
       line,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 3 件");
-  expect(await snapshotFiles(dir, Object.keys(files))).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: Object.keys(files) })).toEqual(
+    before,
+  );
 });
 
 // 循環する取り込みを include_circular、設定ファイルのフォルダの外を指す取り込みを include_target_missing にする（正常系（取り込みが循環する・フォルダの外を指す））
@@ -1059,10 +1174,13 @@ test("test_normal_when_include_circular_or_outside", async () => {
     "root/docs/b.mark.md": '# B\n<!-- include: {"path": "a.mark.md"} -->\n',
     "outside.md": '<!-- include: {"path": "nowhere.md"} -->\n',
   };
-  await writeFiles(parent, files);
-  const before = await snapshotFiles(parent, Object.keys(files));
+  await writeFiles({ root: parent, files });
+  const before = await snapshotFiles({
+    dir: parent,
+    paths: Object.keys(files),
+  });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1077,7 +1195,9 @@ test("test_normal_when_include_circular_or_outside", async () => {
   expect(outside).toContain("../../outside.md");
   expect(outside).toContain("設定ファイルのフォルダの外");
   expect(lines.some((line) => line.includes("nowhere.md"))).toBe(false);
-  expect(await snapshotFiles(parent, Object.keys(files))).toEqual(before);
+  expect(
+    await snapshotFiles({ dir: parent, paths: Object.keys(files) }),
+  ).toEqual(before);
 });
 
 // 設定の tooltips.diagramPlacement が top・bottom でないとき、schema のずれにする（正常系（図のツールチップの位置に誤った値がある））
@@ -1092,13 +1212,18 @@ test("test_normal_when_diagram_placement_invalid", async () => {
     [topDir, "top"],
     [bottomDir, "bottom"],
   ] as const) {
-    await appendConfig(dir, ["tooltips:", `  diagramPlacement: ${value}`]);
+    await appendConfig({
+      dir,
+      lines: ["tooltips:", `  diagramPlacement: ${value}`],
+    });
   }
   const before = await snapshot(invalidDir);
   // 実行
-  const invalid = await runCli(["check"], invalidDir);
+  const invalid = await runCli({ args: ["check"], cwd: invalidDir });
   const valid = await Promise.all(
-    [topDir, bottomDir, omittedDir].map((dir) => runCli(["check"], dir)),
+    [topDir, bottomDir, omittedDir].map((dir) =>
+      runCli({ args: ["check"], cwd: dir }),
+    ),
   );
   // 検証
   expect(invalid.code).toBe(1);
@@ -1135,25 +1260,29 @@ test("test_normal_when_map_data_drift", async () => {
   ];
   expect(a.indexOf("<!-- map -->") + 1).toBe(20);
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
-  const at = (line: number, kind: string) =>
+  const at = ({ line, kind }: { line: number; kind: string }) =>
     lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
   expect(
     a.indexOf(drift.find((item) => item.startsWith("<!-- map-data")) ?? "") + 1,
   ).toBe(10);
-  expect(at(10, "map_unknown_ref")).toHaveLength(1);
-  expect(at(10, "map_unknown_ref")[0]).toContain("notes.ghost");
-  expect(at(10, "map_unknown_key")).toHaveLength(1);
-  expect(at(10, "map_unknown_key")[0]).toContain("layuot");
-  expect(at(10, "map_invalid_value")).toHaveLength(1);
-  expect(at(10, "map_invalid_value")[0]).toContain("walkthroughs[0].text");
-  expect(at(10, "map_invalid_value")[0]).toContain("--");
-  expect(at(10, "map_invalid_value")[0]).toContain("Unicode エスケープ");
+  expect(at({ line: 10, kind: "map_unknown_ref" })).toHaveLength(1);
+  expect(at({ line: 10, kind: "map_unknown_ref" })[0]).toContain("notes.ghost");
+  expect(at({ line: 10, kind: "map_unknown_key" })).toHaveLength(1);
+  expect(at({ line: 10, kind: "map_unknown_key" })[0]).toContain("layuot");
+  expect(at({ line: 10, kind: "map_invalid_value" })).toHaveLength(1);
+  expect(at({ line: 10, kind: "map_invalid_value" })[0]).toContain(
+    "walkthroughs[0].text",
+  );
+  expect(at({ line: 10, kind: "map_invalid_value" })[0]).toContain("--");
+  expect(at({ line: 10, kind: "map_invalid_value" })[0]).toContain(
+    "Unicode エスケープ",
+  );
   const mark = lines.filter((item) => item.startsWith("docs/a.mark.md:3:"));
   expect(mark).toHaveLength(1);
   expect(mark[0]).toMatch(/^docs\/a\.mark\.md:3: map_unknown_key: .*mdoe/);
@@ -1164,7 +1293,7 @@ test("test_normal_when_map_data_drift", async () => {
     false,
   );
   expect(lines.at(-1)).toBe("ずれ 4 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // ER 図・状態遷移図の map の補足が指す無いテーブル・列・関連・遷移の ID と、groups の誤りをずれにする（正常系（ER 図・状態遷移図の map の補足にずれがある））
@@ -1199,20 +1328,20 @@ test("test_normal_when_map_er_state_data_drift", async () => {
   ];
   expect(a.indexOf("<!-- map -->") + 1).toBe(3);
   expect(a.lastIndexOf("<!-- map -->") + 1).toBe(20);
-  const data = a.flatMap((line, index) =>
+  const data = a.flatMap((...[line, index]) =>
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([10, 27]);
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
-  const at = (line: number, kind: string) =>
+  const at = ({ line, kind }: { line: number; kind: string }) =>
     lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
-  const refs = at(10, "map_unknown_ref");
+  const refs = at({ line: 10, kind: "map_unknown_ref" });
   expect(refs).toHaveLength(3);
   expect(refs.some((item) => item.includes("notes.注文.幽霊"))).toBe(true);
   expect(refs.some((item) => item.includes("notes.r3"))).toBe(true);
@@ -1221,22 +1350,22 @@ test("test_normal_when_map_er_state_data_drift", async () => {
       (item) => item.includes("groups.記録.tables") && item.includes("支払い"),
     ),
   ).toBe(true);
-  const invalid = at(10, "map_invalid_value");
+  const invalid = at({ line: 10, kind: "map_invalid_value" });
   expect(invalid).toHaveLength(1);
   expect(invalid[0]).toContain("明細");
   expect(invalid[0]).toContain("付け直して");
-  const state = at(27, "map_unknown_ref");
+  const state = at({ line: 27, kind: "map_unknown_ref" });
   expect(state).toHaveLength(1);
   expect(state[0]).toContain("notes.t2");
   expect(state[0]).toContain("t{番号}");
   expect(lines.at(-1)).toBe("ずれ 5 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // クラス図・アーキテクチャ図・C4 図の map の補足が指す無い ID をずれにする（正常系（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある））
 test("test_normal_when_map_class_arch_c4_data_drift", async () => {
   // 準備: 範囲の開きのマーカーを 3・20・35・50 行目、補足を 10・27・42・57 行目に置く
-  const range = (mermaid: string[], data: string) => [
+  const range = ({ mermaid, data }: { mermaid: string[]; data: string }) => [
     "<!-- map -->",
     "```mermaid",
     ...mermaid,
@@ -1246,79 +1375,79 @@ test("test_normal_when_map_class_arch_c4_data_drift", async () => {
     "",
     "<!-- /map -->",
   ];
-  const pad = (lines: string[], length: number) => [
+  const pad = ({ lines, length }: { lines: string[]; length: number }) => [
     ...lines,
     ...Array.from({ length: length - lines.length }, () => ""),
   ];
   const a = [
-    ...pad(["# A", ""], 2),
-    ...pad(
-      range(
-        [
+    ...pad({ lines: ["# A", ""], length: 2 }),
+    ...pad({
+      lines: range({
+        mermaid: [
           "classDiagram",
           "  class 図形",
           "  図面 : +名前 string",
           "  図面 --> 図形",
         ],
-        '<!-- map-data: {"version": 1, "notes": {"図面.幽霊": {"text": "無いメンバー"}}} -->',
-      ),
-      17,
-    ),
-    ...pad(
-      range(
-        [
+        data: '<!-- map-data: {"version": 1, "notes": {"図面.幽霊": {"text": "無いメンバー"}}} -->',
+      }),
+      length: 17,
+    }),
+    ...pad({
+      lines: range({
+        mermaid: [
           "architecture-beta",
           "  service api(server)[API]",
           "  service db(database)[DB]",
           "  api:R --> L:db",
         ],
-        '<!-- map-data: {"version": 1, "notes": {"r2": {"text": "無い線"}}} -->',
-      ),
-      15,
-    ),
-    ...pad(
-      range(
-        [
+        data: '<!-- map-data: {"version": 1, "notes": {"r2": {"text": "無い線"}}} -->',
+      }),
+      length: 15,
+    }),
+    ...pad({
+      lines: range({
+        mermaid: [
           "C4Context",
           '  System(store, "注文")',
           '  System_Ext(pay, "決済")',
           '  Rel(store, pay, "決済する")',
         ],
-        '<!-- map-data: {"version": 1, "layout": {"ghost": {"color": "blue"}}} -->',
-      ),
-      15,
-    ),
-    ...range(
-      ["classDiagram", "  class 紙", "  class 印刷", "  紙 --> 印刷"],
-      '<!-- map-data: {"version": 1, "notes": {"紙": {"text": "紙"}, "r1": {"text": "印刷する"}}} -->',
-    ),
+        data: '<!-- map-data: {"version": 1, "layout": {"ghost": {"color": "blue"}}} -->',
+      }),
+      length: 15,
+    }),
+    ...range({
+      mermaid: ["classDiagram", "  class 紙", "  class 印刷", "  紙 --> 印刷"],
+      data: '<!-- map-data: {"version": 1, "notes": {"紙": {"text": "紙"}, "r1": {"text": "印刷する"}}} -->',
+    }),
     "",
   ];
-  const opens = a.flatMap((line, index) =>
+  const opens = a.flatMap((...[line, index]) =>
     line === "<!-- map -->" ? [index + 1] : [],
   );
   expect(opens).toEqual([3, 20, 35, 50]);
-  const data = a.flatMap((line, index) =>
+  const data = a.flatMap((...[line, index]) =>
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([10, 27, 42, 57]);
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
-  const at = (line: number, kind: string) =>
+  const at = ({ line, kind }: { line: number; kind: string }) =>
     lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
-  const classRefs = at(10, "map_unknown_ref");
+  const classRefs = at({ line: 10, kind: "map_unknown_ref" });
   expect(classRefs).toHaveLength(1);
   expect(classRefs[0]).toContain("notes.図面.幽霊");
-  const archRefs = at(27, "map_unknown_ref");
+  const archRefs = at({ line: 27, kind: "map_unknown_ref" });
   expect(archRefs).toHaveLength(1);
   expect(archRefs[0]).toContain("notes.r2");
   expect(archRefs[0]).toContain("r{番号}");
-  const c4Refs = at(42, "map_unknown_ref");
+  const c4Refs = at({ line: 42, kind: "map_unknown_ref" });
   expect(c4Refs).toHaveLength(1);
   expect(c4Refs[0]).toContain("layout.ghost");
   for (const line of [50, 51, 52, 53, 54, 55, 56, 57])
@@ -1327,14 +1456,14 @@ test("test_normal_when_map_class_arch_c4_data_drift", async () => {
       `${line} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 3 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // --text の Markdown の map の範囲の書き方の警告を、警告の項目ごとのずれにする（正常系（文字列の map の書き方の警告））
 test("test_normal_when_text_map_warnings", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const markdown = [
     "<!-- map -->",
     "```mermaid",
@@ -1349,7 +1478,10 @@ test("test_normal_when_text_map_warnings", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await runCli(["check", "--text", markdown], dir);
+  const result = await runCli({
+    args: ["check", "--text", markdown],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1387,9 +1519,9 @@ test("test_normal_when_map_config_drift", async () => {
       "",
     ].join("\n"),
   );
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1414,39 +1546,42 @@ test("test_normal_when_map_config_drift", async () => {
   expect(doc("map_unknown_line")[0]).toContain("back");
   expect(doc("map_unknown_line")[0]).toContain("map.lines");
   expect(lines.at(-1)).toBe("ずれ 5 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // 文書の今の書き方のマーカーを、文書と行を指す legacy_mark の行にして終了コード 1 で終わる（正常系（今の書き方のマーカーがある））
 test("test_normal_when_legacy_mark", async () => {
   // 準備
   const dir = await createCleanDir({ js: true });
-  await appendConfig(dir, ["extensions: [extensions/example.js]"]);
-  await writeFiles(dir, {
-    "a.mark.md": [
-      "# A",
-      "",
-      "<!-- table: data filter=名前 -->",
-      "",
-      "| 名前 |",
-      "| --- |",
-      "| a |",
-      "",
-      "<!-- /table -->",
-      "",
-    ].join("\n"),
-    "b.mark.md": [
-      "<!-- section: closed -->",
-      "",
-      "# B",
-      "",
-      "<!-- greet: 太郎 -->",
-      "",
-    ].join("\n"),
+  await appendConfig({ dir, lines: ["extensions: [extensions/example.js]"] });
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": [
+        "# A",
+        "",
+        "<!-- table: data filter=名前 -->",
+        "",
+        "| 名前 |",
+        "| --- |",
+        "| a |",
+        "",
+        "<!-- /table -->",
+        "",
+      ].join("\n"),
+      "b.mark.md": [
+        "<!-- section: closed -->",
+        "",
+        "# B",
+        "",
+        "<!-- greet: 太郎 -->",
+        "",
+      ].join("\n"),
+    },
   });
   const before = await snapshot(dir);
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1475,37 +1610,40 @@ test("test_normal_when_legacy_mark", async () => {
 test("test_normal_when_mark_options_drift", async () => {
   // 準備
   const dir = await createCleanDir();
-  await writeFiles(dir, {
-    "a.mark.md": [
-      '<!-- code: {"title": "app.ts", "color": "red"} -->',
-      "```ts",
-      "const a = 1;",
-      "```",
-      '<!-- section: {"open": "no"} -->',
-      "",
-      "# A",
-      "",
-      '<!-- table: {"features": {"total": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
-      "",
-      "| 名前 | 数量 |",
-      "| --- | --- |",
-      "| a | 1 |",
-      "",
-      "<!-- /table -->",
-      "",
-      '<!-- map: {"title": "全体の構成", "play": "autoplay", "interval": 3} -->',
-      "",
-      "```mermaid",
-      "flowchart LR",
-      "  A --> B",
-      "```",
-      "",
-      "<!-- /map -->",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "a.mark.md": [
+        '<!-- code: {"title": "app.ts", "color": "red"} -->',
+        "```ts",
+        "const a = 1;",
+        "```",
+        '<!-- section: {"open": "no"} -->',
+        "",
+        "# A",
+        "",
+        '<!-- table: {"features": {"total": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
+        "",
+        "| 名前 | 数量 |",
+        "| --- | --- |",
+        "| a | 1 |",
+        "",
+        "<!-- /table -->",
+        "",
+        '<!-- map: {"title": "全体の構成", "play": "autoplay", "interval": 3} -->',
+        "",
+        "```mermaid",
+        "flowchart LR",
+        "  A --> B",
+        "```",
+        "",
+        "<!-- /map -->",
+        "",
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1538,7 +1676,7 @@ test("test_normal_when_mark_options_drift", async () => {
 test("test_normal_when_text_legacy_mark", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const markdown = [
     "<!-- table: data +total total=数量:sum -->",
     "",
@@ -1554,7 +1692,10 @@ test("test_normal_when_text_legacy_mark", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await runCli(["check", "--text", markdown], dir);
+  const result = await runCli({
+    args: ["check", "--text", markdown],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1570,7 +1711,7 @@ test("test_normal_when_text_legacy_mark", async () => {
 test("test_normal_when_text_mark_args_not_json", async () => {
   // 準備
   const dir = await createTempDir();
-  await runCli(["init", dir], dir);
+  await runCli({ args: ["init", dir], cwd: dir });
   const markdown = [
     '<!-- code: {"title": "app.ts",} -->',
     "```ts",
@@ -1590,7 +1731,10 @@ test("test_normal_when_text_mark_args_not_json", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await runCli(["check", "--text", markdown], dir);
+  const result = await runCli({
+    args: ["check", "--text", markdown],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1645,41 +1789,41 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
     "<!-- /map -->",
     "",
   ];
-  const opens = a.flatMap((line, index) =>
+  const opens = a.flatMap((...[line, index]) =>
     line.startsWith("<!-- map -->") || line.startsWith("<!-- map:")
       ? [index + 1]
       : [],
   );
   expect(opens).toEqual([2, 19, 30]);
-  const data = a.flatMap((line, index) =>
+  const data = a.flatMap((...[line, index]) =>
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([12, 26]);
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
-  const at = (line: number, kind: string) =>
+  const at = ({ line, kind }: { line: number; kind: string }) =>
     lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
-  const unknown = at(12, "map_unknown_ref");
+  const unknown = at({ line: 12, kind: "map_unknown_ref" });
   expect(unknown).toHaveLength(1);
   expect(unknown[0]).toContain("notes.幽霊");
-  const ambiguous = at(12, "map_ambiguous_ref");
+  const ambiguous = at({ line: 12, kind: "map_ambiguous_ref" });
   expect(ambiguous).toHaveLength(1);
   expect(ambiguous[0]).toContain("notes.課題");
   expect(ambiguous[0]).toContain("ID");
-  const entered = at(12, "map_invalid_value");
+  const entered = at({ line: 12, kind: "map_invalid_value" });
   expect(entered).toHaveLength(1);
   expect(entered[0]).toContain("walkthroughs[0].enter");
   expect(entered[0]).toContain("手順から `enter` を削除してください");
-  const arrange = at(2, "map_invalid_value");
+  const arrange = at({ line: 2, kind: "map_invalid_value" });
   expect(arrange).toHaveLength(1);
   expect(arrange[0]).toContain('"tree"');
   expect(arrange[0]).toContain("`tidy`・`radial`");
-  const notMindmap = at(30, "map_invalid_value");
+  const notMindmap = at({ line: 30, kind: "map_invalid_value" });
   expect(notMindmap).toHaveLength(1);
   expect(notMindmap[0]).toContain("マインドマップ（`mindmap`）の図にだけ適用");
   expect(notMindmap[0]).toContain("マーカーから `arrange` を削除してください");
@@ -1689,7 +1833,7 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
       `${line} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 5 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // 軸と格子の配置の図の map の補足が指す無い項目・同じ名前の section・同じ文字の commit をずれにする（正常系（軸と格子の配置の図の map の補足にずれがある））
@@ -1750,35 +1894,35 @@ test("test_normal_when_map_axis_grid_data_drift", async () => {
     "<!-- /map -->",
     "",
   ];
-  const opens = a.flatMap((line, index) =>
+  const opens = a.flatMap((...[line, index]) =>
     line === "<!-- map -->" ? [index + 1] : [],
   );
   expect(opens).toEqual([3, 20, 32, 44]);
-  const data = a.flatMap((line, index) =>
+  const data = a.flatMap((...[line, index]) =>
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([14, 27, 38, 50]);
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
-  const at = (line: number, kind: string) =>
+  const at = ({ line, kind }: { line: number; kind: string }) =>
     lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
-  const ghost = at(14, "map_unknown_ref");
+  const ghost = at({ line: 14, kind: "map_unknown_ref" });
   expect(ghost).toHaveLength(1);
   expect(ghost[0]).toContain("notes.幽霊");
-  const section = at(14, "map_ambiguous_ref");
+  const section = at({ line: 14, kind: "map_ambiguous_ref" });
   expect(section).toHaveLength(1);
   expect(section[0]).toContain("layout.準備");
   expect(section[0]).toContain("section の名前を分け");
-  const commit = at(27, "map_ambiguous_ref");
+  const commit = at({ line: 27, kind: "map_ambiguous_ref" });
   expect(commit).toHaveLength(1);
   expect(commit[0]).toContain("notes.直す");
   expect(commit[0]).toContain("`id:` を記載");
-  const block = at(38, "map_unknown_ref");
+  const block = at({ line: 38, kind: "map_unknown_ref" });
   expect(block).toHaveLength(1);
   expect(block[0]).toContain("layout.ghost");
   for (let line = 44; line <= 52; line += 1)
@@ -1787,7 +1931,7 @@ test("test_normal_when_map_axis_grid_data_drift", async () => {
       `${line} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 4 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // map の flowchart のノードの id: のリンク先はずれにせず、許可しないリンク先だけをずれにする（正常系（map の flowchart のノードが id: のリンク先を持つ））
@@ -1811,9 +1955,9 @@ test("test_normal_when_map_node_id_link_checked", async () => {
   ];
   expect(a[9]).toContain("javascript:");
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1837,7 +1981,7 @@ test("test_normal_when_map_node_id_link_checked", async () => {
       `${line} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 1 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // map の計画した変更の補足にずれがある（正常系）
@@ -1904,9 +2048,9 @@ test("test_normal_when_map_changes_drift", async () => {
   expect(a[26]).toContain('"1"');
   expect(a[39]).toBe("<!-- map -->");
   const dir = await createMapDir(a);
-  const before = await snapshotFiles(dir, MAP_FILES);
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -1931,7 +2075,7 @@ test("test_normal_when_map_changes_drift", async () => {
     false,
   );
   expect(lines.at(-1)).toBe("ずれ 3 件");
-  expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 
 // glossary のマーカーの alias_row が設定の term の行に無いとき、glossary_alias_row_missing のずれを返却する（正常系（用語集の表が無いエイリアスの行を指す））
@@ -1940,34 +2084,37 @@ test("test_normal_when_glossary_alias_row_missing", async () => {
   const dir = await createCleanDir();
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
   const index = await readFile(join(dir, "index.yaml"), "utf8");
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${config}${[
-      "aliases:",
-      "  - id: terms",
-      "    paths: [aliases/terms.yaml]",
-      "    alias_type: term",
-      "    records: terms",
-      "",
-    ].join("\n")}`,
-    "aliases/terms.yaml": [
-      "terms:",
-      "  - id: marker",
-      "    name: マーカー",
-      "    description: HTML コメントで記載する指定",
-      "",
-    ].join("\n"),
-    "a.mark.md": '# A\n\n<!-- glossary: {"alias_row": "terms"} -->\n',
-    "guide.mark.md":
-      '# ガイド\n\n<!-- glossary: {"alias_row": "glossary-terms"} -->\n',
-    "index.yaml": `${index}${[
-      "  - id: guide",
-      "    path: guide.mark.md",
-      "    title: ガイド",
-      "",
-    ].join("\n")}`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${config}${[
+        "aliases:",
+        "  - id: terms",
+        "    paths: [aliases/terms.yaml]",
+        "    alias_type: term",
+        "    records: terms",
+        "",
+      ].join("\n")}`,
+      "aliases/terms.yaml": [
+        "terms:",
+        "  - id: marker",
+        "    name: マーカー",
+        "    description: HTML コメントで記載する指定",
+        "",
+      ].join("\n"),
+      "a.mark.md": '# A\n\n<!-- glossary: {"alias_row": "terms"} -->\n',
+      "guide.mark.md":
+        '# ガイド\n\n<!-- glossary: {"alias_row": "glossary-terms"} -->\n',
+      "index.yaml": `${index}${[
+        "  - id: guide",
+        "    path: guide.mark.md",
+        "    title: ガイド",
+        "",
+      ].join("\n")}`,
+    },
   });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).not.toBe(0);
   const lines = linesOf(result.stdout).filter((line) =>
@@ -2008,11 +2155,11 @@ test("test_normal_when_compare_drift", async () => {
   const a = [...three, ...split];
   expect(a[0]).toBe("<!-- compare -->");
   expect(a[9]).toContain('"split"');
-  await writeFiles(dir, { "a.mark.md": a.join("\n") });
+  await writeFiles({ root: dir, files: { "a.mark.md": a.join("\n") } });
   const files = ["mdmark.config.yaml", "index.yaml", "a.mark.md"];
-  const before = await snapshotFiles(dir, files);
+  const before = await snapshotFiles({ dir, paths: files });
   // 実行
-  const result = await runCli(["check"], dir);
+  const result = await runCli({ args: ["check"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
@@ -2029,5 +2176,5 @@ test("test_normal_when_compare_drift", async () => {
   for (const value of ["split", "tabs", "side-by-side", "inline"])
     expect(mode[0]).toContain(value);
   expect(lines.at(-1)).toBe("ずれ 2 件");
-  expect(await snapshotFiles(dir, files)).toEqual(before);
+  expect(await snapshotFiles({ dir, paths: files })).toEqual(before);
 });

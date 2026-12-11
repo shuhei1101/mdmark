@@ -13,7 +13,7 @@ function open(id: string): Promise<Page> {
 }
 
 /** 要素が持つ属性の名前と、出ているか */
-async function readMedia(page: Page, selector: string) {
+async function readMedia({ page, selector }: { page: Page; selector: string }) {
   return page.evaluate((target) => {
     const element = document.querySelector(target) as HTMLElement;
     const figure = element.closest("figure") as HTMLElement;
@@ -43,7 +43,10 @@ test("test_video", async () => {
   // 準備・実行
   const page = await open("video");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.attributes).toMatchObject({
     controls: "",
     playsinline: "",
@@ -64,7 +67,10 @@ test("test_video_autoplay", async () => {
   // 準備・実行
   const page = await open("video-autoplay");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.attributes).toMatchObject({
     autoplay: "",
     muted: "",
@@ -84,7 +90,10 @@ test("test_video_no_caption", async () => {
   // 準備・実行
   const page = await open("video-no-caption");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.caption).toBeNull();
   expect(media.attributes["aria-label"]).toBe("操作の動画");
 });
@@ -94,7 +103,10 @@ test("test_audio", async () => {
   // 準備・実行
   const page = await open("audio");
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media audio");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media audio",
+  });
   expect(media.attributes).toMatchObject({
     controls: "",
     preload: "metadata",
@@ -113,7 +125,10 @@ test("test_video_print", async () => {
   // 実行
   await page.emulateMedia({ media: "print" });
   // 検証
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.display).toBe("none");
   expect(media.printDisplay).toBe("block");
   expect(media.captionDisplay).not.toBe("none");
@@ -365,7 +380,10 @@ test("test_video_resizable_print", async () => {
   // 検証
   const resize = await readResize(page);
   expect(resize.handleDisplay).toBe("none");
-  const media = await readMedia(page, "figure.mdmark-media video");
+  const media = await readMedia({
+    page,
+    selector: "figure.mdmark-media video",
+  });
   expect(media.printDisplay).toBe("block");
   expect(media.caption).toBe("素材の確認");
 });

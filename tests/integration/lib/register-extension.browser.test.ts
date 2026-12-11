@@ -27,7 +27,7 @@ function distUrl(file: string): string {
 
 /** ビルドした CSS を 1 度だけ読み込む */
 function loadStylesheet(): Promise<void> {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -54,18 +54,28 @@ function createElement(): HTMLElement {
 }
 
 /** 要素に文書を描き、後始末のために戻り値を記録する */
-function mountTracked(
-  built: Built,
-  el: HTMLElement,
-  markdown: string,
-): MountHandle {
-  const handle = built.mount(el, { markdown });
+function mountTracked({
+  built,
+  el,
+  markdown,
+}: {
+  built: Built;
+  el: HTMLElement;
+  markdown: string;
+}): MountHandle {
+  const handle = built.mount({ el, markdown });
   handles.push(handle);
   return handle;
 }
 
 /** 要素の中を CSS セレクタで 1 つ参照する（無ければ失敗する） */
-function find<T extends Element>(el: Element, selector: string): T {
+function find<T extends Element>({
+  el,
+  selector,
+}: {
+  el: Element;
+  selector: string;
+}): T {
   const found = el.querySelector<T>(selector);
   if (!found) {
     throw new Error(`見つからない: ${selector}`);
@@ -129,7 +139,7 @@ test("test_normal", async () => {
   const { extension, load } = createGreet();
   // 実行
   const returned = built.registerExtension(extension);
-  mountTracked(built, el, MARK_MARKDOWN);
+  mountTracked({ built, el, markdown: MARK_MARKDOWN });
   // 検証
   expect(returned).toBeUndefined();
   await vi.waitFor(() => {
@@ -152,7 +162,7 @@ test("test_normal_when_no_mark", async () => {
   const { extension, load } = createGreet();
   built.registerExtension(extension);
   // 実行
-  mountTracked(built, el, "段落\n");
+  mountTracked({ built, el, markdown: "段落\n" });
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   expect(load).not.toHaveBeenCalled();
@@ -170,19 +180,20 @@ test("test_error_when_args_invalid", async () => {
   built.registerExtension(extension);
   // 実行
   expect(() =>
-    mountTracked(
+    mountTracked({
       built,
       el,
-      '前の段落\n\n<!-- greet: {"target": "World", "count": "2"} -->\n\n後の段落\n',
-    ),
+      markdown:
+        '前の段落\n\n<!-- greet: {"target": "World", "count": "2"} -->\n\n後の段落\n',
+    }),
   ).not.toThrow();
   // 検証
   const warning = await vi.waitFor(() =>
-    find<HTMLElement>(el, ".mdmark-syntax-warning"),
+    find<HTMLElement>({ el, selector: ".mdmark-syntax-warning" }),
   );
-  expect(find(warning, ".mdmark-syntax-warning-title").textContent).toBe(
-    "記載の警告",
-  );
+  expect(
+    find({ el: warning, selector: ".mdmark-syntax-warning-title" }).textContent,
+  ).toBe("記載の警告");
   expect(warning.textContent).toContain(
     '<!-- greet: {"target":"World","count":"2"} -->',
   );
@@ -211,15 +222,15 @@ test("test_error_when_legacy_args", async () => {
   built.registerExtension(extension);
   // 実行
   expect(() =>
-    mountTracked(
+    mountTracked({
       built,
       el,
-      "前の段落\n\n<!-- greet: world lang=ja -->\n\n後の段落\n",
-    ),
+      markdown: "前の段落\n\n<!-- greet: world lang=ja -->\n\n後の段落\n",
+    }),
   ).not.toThrow();
   // 検証
   const warning = await vi.waitFor(() =>
-    find<HTMLElement>(el, ".mdmark-syntax-warning"),
+    find<HTMLElement>({ el, selector: ".mdmark-syntax-warning" }),
   );
   const text = warning.textContent ?? "";
   expect(text).toContain("greet");
@@ -245,21 +256,21 @@ test("test_error_when_module_not_found", async () => {
   });
   // 実行
   expect(() =>
-    mountTracked(
+    mountTracked({
       built,
       el,
-      '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
-    ),
+      markdown: '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
+    }),
   ).not.toThrow();
   // 検証
   const notice = await vi.waitFor(() =>
-    find<HTMLElement>(el, ".mdmark-notice"),
+    find<HTMLElement>({ el, selector: ".mdmark-notice" }),
   );
   expect(notice.getAttribute("role")).toBe("status");
-  expect(find(notice, ".mdmark-notice-title").textContent).toBe(
-    "この図を表示できません",
-  );
-  expect(find(notice, "p").textContent).toBe(
+  expect(
+    find({ el: notice, selector: ".mdmark-notice-title" }).textContent,
+  ).toBe("この図を表示できません");
+  expect(find({ el: notice, selector: "p" }).textContent).toBe(
     "表示に使用する拡張（greet）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。",
   );
   expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);
@@ -288,15 +299,15 @@ test("test_error_when_validate_fails", async () => {
   built.registerExtension(extension);
   // 実行
   expect(() =>
-    mountTracked(
+    mountTracked({
       built,
       el,
-      '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
-    ),
+      markdown: '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
+    }),
   ).not.toThrow();
   // 検証
   const notice = await vi.waitFor(() =>
-    find<HTMLElement>(el, ".mdmark-notice"),
+    find<HTMLElement>({ el, selector: ".mdmark-notice" }),
   );
   expect(notice.getAttribute("role")).toBe("status");
   expect(notice.textContent).toContain("greet");
@@ -325,11 +336,11 @@ test("test_error_when_extension_invalid", async () => {
   expect(badDirective).toThrow("directive");
   expect(badSchema).toThrow(TypeError);
   expect(badSchema).toThrow("schema");
-  mountTracked(
+  mountTracked({
     built,
     el,
-    '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
-  );
+    markdown: '前の段落\n\n<!-- greet: {"target": "world"} -->\n\n後の段落\n',
+  });
   expect(el.querySelector("[data-mdmark-slot]")).toBeNull();
   expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);
 });
@@ -354,7 +365,11 @@ test("test_error_when_directive_taken", async () => {
   expect(syntax).toThrow("tree");
   expect(duplicated).toThrow(Error);
   expect(duplicated).toThrow("greet");
-  mountTracked(built, el, '<!-- greet: {"target": "world"} -->\n');
+  mountTracked({
+    built,
+    el,
+    markdown: '<!-- greet: {"target": "world"} -->\n',
+  });
   await vi.waitFor(() => {
     expect(load).toHaveBeenCalledTimes(1);
   });
@@ -394,11 +409,11 @@ test("test_normal_when_definition", async () => {
     schema: schema as unknown as MdmarkExtension["schema"],
   });
   // 実行
-  mountTracked(
+  mountTracked({
     built,
     el,
-    rangeMarkdown(['{"title": "段取り", "items": ["a", "b", "c"]}']),
-  );
+    markdown: rangeMarkdown(['{"title": "段取り", "items": ["a", "b", "c"]}']),
+  });
   // 検証
   await vi.waitFor(() => {
     expect(el.textContent).toContain("段取り 3");
@@ -415,12 +430,13 @@ test("test_error_when_definition_invalid", async () => {
   const { extension, load } = createGreet();
   built.registerExtension(extension);
   // 実行
-  mountTracked(built, el, rangeMarkdown(['{"title": "段取り",']));
+  mountTracked({ built, el, markdown: rangeMarkdown(['{"title": "段取り",']) });
   // 検証
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   });
-  const warning = find(el, ".mdmark-syntax-warning").textContent ?? "";
+  const warning =
+    find({ el, selector: ".mdmark-syntax-warning" }).textContent ?? "";
   expect(warning).toContain("greet");
   expect(warning).toContain("行目");
   expect(load).not.toHaveBeenCalled();
@@ -435,14 +451,18 @@ test("test_error_when_definition_two_blocks", async () => {
   const { extension, load } = createGreet();
   built.registerExtension(extension);
   // 実行
-  mountTracked(built, el, rangeMarkdown(['{"title": "a"}', '{"title": "b"}']));
+  mountTracked({
+    built,
+    el,
+    markdown: rangeMarkdown(['{"title": "a"}', '{"title": "b"}']),
+  });
   // 検証
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   });
-  expect(find(el, ".mdmark-syntax-warning").textContent).toContain(
-    "json のコードブロックが 2 つあります",
-  );
+  expect(
+    find({ el, selector: ".mdmark-syntax-warning" }).textContent,
+  ).toContain("json のコードブロックが 2 つあります");
   expect(load).not.toHaveBeenCalled();
 });
 
@@ -454,13 +474,13 @@ test("test_normal_when_directive_is_diagram_name", async () => {
   const { extension } = createGreet({ directive: "chart" });
   // 実行・検証
   expect(() => built.registerExtension(extension)).not.toThrow();
-  mountTracked(
+  mountTracked({
     built,
     el,
-    '前の段落\n\n<!-- chart: {"target": "world"} -->\n\n後の段落\n',
-  );
+    markdown: '前の段落\n\n<!-- chart: {"target": "world"} -->\n\n後の段落\n',
+  });
   await vi.waitFor(() => {
-    expect(find(el, "[data-mdmark-slot]").textContent).toBe(
+    expect(find({ el, selector: "[data-mdmark-slot]" }).textContent).toBe(
       '{"options":{"target":"world"}}',
     );
   });

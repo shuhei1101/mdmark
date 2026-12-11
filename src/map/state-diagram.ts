@@ -89,14 +89,26 @@ const toDirection = (value: string): Direction =>
   value === "LR" || value === "RL" ? "LR" : "TB";
 
 /** 読めない行の項目 */
-const unreadable = (line: number, raw: string): MapProblem => ({
+const unreadable = ({
+  line,
+  raw,
+}: {
+  line: number;
+  raw: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の stateDiagram-v2 の記法（\`{状態} --> {状態} : {ラベル}\` など）で記載してください。`,
 });
 
 /** 複数行のノートの 1 行を足す。`end note` なら閉じて `undefined` を返却する */
-const continueNote = (note: StateNote, raw: string): StateNote | undefined => {
+const continueNote = ({
+  note,
+  raw,
+}: {
+  note: StateNote;
+  raw: string;
+}): StateNote | undefined => {
   const text = raw.trim();
   if (text === "end note") return undefined;
   note.text = note.text === "" ? text : `${note.text}\n${text}`;
@@ -114,10 +126,13 @@ const unclosedComposite = (open: {
 });
 
 /** 状態の説明を、状態の名前と入れ子の状態のタイトルにする */
-const applyDescriptions = (
-  descriptions: Map<string, string>,
-  target: { states: Map<string, StateNode>; composites: StateComposite[] },
-): void => {
+const applyDescriptions = ({
+  descriptions,
+  target,
+}: {
+  descriptions: Map<string, string>;
+  target: { states: Map<string, StateNode>; composites: StateComposite[] };
+}): void => {
   for (const [id, description] of descriptions) {
     const state = target.states.get(id);
     if (state) state.label = description;
@@ -155,7 +170,13 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     states.set(id, state);
     return state;
   };
-  const endpoint = (token: string, side: "start" | "end"): string => {
+  const endpoint = ({
+    token,
+    side,
+  }: {
+    token: string;
+    side: "start" | "end";
+  }): string => {
     if (token !== "[*]") return ensure(token).id;
     const id = `${side}_${scope() ?? "root"}`;
     if (!states.has(id))
@@ -191,7 +212,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 入れ子の状態を開く行なら、入れ子の状態を足す */
-  const readOpen = (text: string, line: number): boolean => {
+  const readOpen = (...[text, line]: [text: string, line: number]): boolean => {
     const open = OPEN_RE.exec(text);
     if (!open?.[2]) return false;
     const composite: StateComposite = {
@@ -277,8 +298,8 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     const label = move[3]?.trim();
     transitions.push({
       id: `t${transitions.length + 1}`,
-      from: endpoint(move[1], "start"),
-      to: endpoint(move[2], "end"),
+      from: endpoint({ token: move[1], side: "start" }),
+      to: endpoint({ token: move[2], side: "end" }),
       label: label === "" ? undefined : label,
     });
     return true;
@@ -298,9 +319,9 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     readOpen,
     readRegion,
     readNoteOpen,
-    (text, line, raw) => {
+    (...[text, line, raw]) => {
       if (text !== "}") return false;
-      if (!stack.pop()) problems.push(unreadable(line, raw));
+      if (!stack.pop()) problems.push(unreadable({ line, raw }));
       return true;
     },
     readNote,
@@ -310,17 +331,17 @@ export const parseStateDiagram = (source: string): StateDiagram => {
   ];
   for (const [line, raw] of source.split("\n").entries()) {
     if (openNote) {
-      openNote = continueNote(openNote, raw);
+      openNote = continueNote({ note: openNote, raw });
       continue;
     }
     const text = raw.replace(/%%.*$/, "").trim();
     if (line === 0 || text === "" || IGNORED_RE.test(text)) continue;
     if (!readers.some((read) => read(text, line, raw)))
-      problems.push(unreadable(line, raw));
+      problems.push(unreadable({ line, raw }));
   }
   problems.push(...stack.map(unclosedComposite));
   const compositeIds = new Set(composites.map((item) => item.id));
-  applyDescriptions(descriptions, { states, composites });
+  applyDescriptions({ descriptions, target: { states, composites } });
   return {
     direction,
     states: [...states.values()].filter((item) => !compositeIds.has(item.id)),
@@ -342,7 +363,13 @@ export const stateToFlowchart = (
   const compositeIds = new Set(diagram.composites.map((item) => item.id));
   const states = [...diagram.states];
   /** 入れ子の状態の中の開始・終了。無ければ補う */
-  const inner = (composite: string, side: "start" | "end"): string => {
+  const inner = ({
+    composite,
+    side,
+  }: {
+    composite: string;
+    side: "start" | "end";
+  }): string => {
     const id = `${side}_${composite}`;
     if (!states.some((item) => item.id === id))
       states.push({
@@ -363,10 +390,10 @@ export const stateToFlowchart = (
     edges.push({
       id: transition.id,
       from: compositeIds.has(transition.from)
-        ? inner(transition.from, "end")
+        ? inner({ composite: transition.from, side: "end" })
         : transition.from,
       to: compositeIds.has(transition.to)
-        ? inner(transition.to, "start")
+        ? inner({ composite: transition.to, side: "start" })
         : transition.to,
       arrow: "-->",
       both: false,
@@ -420,10 +447,13 @@ export const stateToFlowchart = (
 };
 
 /** 部品『mapの状態遷移図』に指定する形状・同じ状態への遷移と、ノードの大きさ・上に空ける高さの上書き */
-export const statePartInputs = (
-  chart: Flowchart,
-  loops: StateTransition[],
-): {
+export const statePartInputs = ({
+  chart,
+  loops,
+}: {
+  chart: Flowchart;
+  loops: StateTransition[];
+}): {
   shapes: Record<string, MapStateShape>;
   loops: MapStateLoop[];
   overrides: Record<string, MapOverride>;

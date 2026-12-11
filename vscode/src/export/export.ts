@@ -139,26 +139,32 @@ async function embedExportLibraries(options: {
   }
   const config: PreviewConfig = {
     ...rest,
-    ...definedEntry("libraries", embedded.libraries),
-    ...definedEntry("html-scripts", embedded.htmlScripts),
-    ...definedEntry("mermaid", embedded.mermaid),
-    ...definedEntry("syntax", embeddedSyntax.syntax),
+    ...definedEntry({ key: "libraries", value: embedded.libraries }),
+    ...definedEntry({ key: "html-scripts", value: embedded.htmlScripts }),
+    ...definedEntry({ key: "mermaid", value: embedded.mermaid }),
+    ...definedEntry({ key: "syntax", value: embeddedSyntax.syntax }),
   };
   return { config, importMap: embeddedSyntax.imports };
 }
 
 /** 値が `undefined` でなければ `{ [key]: value }`、`undefined` なら空のオブジェクト */
-const definedEntry = <K extends string, V>(
-  key: K,
-  value: V | undefined,
-): Partial<Record<K, V>> =>
+const definedEntry = <K extends string, V>({
+  key,
+  value,
+}: {
+  key: K;
+  value: V | undefined;
+}): Partial<Record<K, V>> =>
   value === undefined ? {} : ({ [key]: value } as Record<K, V>);
 
 /** `theme` の CSS を読み込む。無いか読み込めなければ `undefined` */
-async function readThemeCss(
-  theme: string | undefined,
-  log: ExtensionDeps["log"],
-): Promise<string | undefined> {
+async function readThemeCss({
+  theme,
+  log,
+}: {
+  theme: string | undefined;
+  log: ExtensionDeps["log"];
+}): Promise<string | undefined> {
   if (theme === undefined) {
     return undefined;
   }
@@ -175,10 +181,13 @@ async function readThemeCss(
 }
 
 /** `extensions` をまとめる。まとめられない拡張はログに出して除く */
-async function bundleExportExtensions(
-  paths: string[],
-  deps: ExtensionDeps,
-): Promise<string[]> {
+async function bundleExportExtensions({
+  paths,
+  deps,
+}: {
+  paths: string[];
+  deps: ExtensionDeps;
+}): Promise<string[]> {
   const extensions: string[] = [];
   for (const result of await bundleExtensions({
     paths,
@@ -227,8 +236,8 @@ async function readExportConfig(options: {
   });
   return {
     config,
-    themeCss: await readThemeCss(load.theme, deps.log),
-    extensions: await bundleExportExtensions(load.extensions, deps),
+    themeCss: await readThemeCss({ theme: load.theme, log: deps.log }),
+    extensions: await bundleExportExtensions({ paths: load.extensions, deps }),
     importMap,
     aliases: load.aliases,
     includeRoot:
@@ -320,7 +329,8 @@ export async function exportMarkdown(options: {
       }
     },
   });
-  const { rendered, pureMarkdown } = await renderer.renderForMount(markdown, {
+  const { rendered, pureMarkdown } = await renderer.renderForMount({
+    markdown,
     config,
     includes,
     ...(exported.aliases === undefined ? {} : { aliases: exported.aliases }),

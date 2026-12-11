@@ -143,10 +143,13 @@ type ModalFlow = {
 };
 
 /** 1 つのノードと、そのノードの線と相手のノード */
-export const neighborKept = (
-  edges: Array<{ id: string; from: string; to: string }>,
-  id: string,
-): { nodes: Set<string>; wires: Set<string> } => {
+export const neighborKept = ({
+  edges,
+  id,
+}: {
+  edges: Array<{ id: string; from: string; to: string }>;
+  id: string;
+}): { nodes: Set<string>; wires: Set<string> } => {
   const near = edges.filter((edge) => edge.from === id || edge.to === id);
   return {
     nodes: new Set([id, ...near.flatMap((edge) => [edge.from, edge.to])]),
@@ -155,10 +158,13 @@ export const neighborKept = (
 };
 
 /** 2 つのノードをつなぐ最短の経路に乗る全てのノードと線（つながらなければ 2 つのノードだけ） */
-export const shortestPathKept = (
-  edges: Array<{ id: string; from: string; to: string }>,
-  ends: [string, string],
-): { nodes: Set<string>; wires: Set<string> } => {
+export const shortestPathKept = ({
+  edges,
+  ends,
+}: {
+  edges: Array<{ id: string; from: string; to: string }>;
+  ends: [string, string];
+}): { nodes: Set<string>; wires: Set<string> } => {
   const distances = (start: string): Map<string, number> => {
     const dist = new Map([[start, 0]]);
     const queue = [start];
@@ -200,14 +206,18 @@ export const shortestPathKept = (
 };
 
 /** 補足の layout と状態から、ID ごとの配置の上書きを作る */
-const overridesOf = (
-  data: MapData,
-  state: MapState,
+const overridesOf = ({
+  data,
+  state,
+  measured,
+}: {
+  data: MapData;
+  state: MapState;
   measured: {
     sizes: Record<string, { w: number; h: number }>;
     base?: Record<string, MapOverride> | undefined;
-  },
-): Record<string, MapOverride> => {
+  };
+}): Record<string, MapOverride> => {
   const { sizes, base = {} } = measured;
   const overrides: Record<string, MapOverride> = { ...base };
   for (const [id, entry] of Object.entries(data.layout)) {
@@ -269,10 +279,13 @@ const textMeasurerOf = (
 };
 
 /** 拡張の上書きに、種類の形状が pill のノードの左の余白を重ねる */
-const withPaddings = (
-  paddings: Record<string, MapOverride>,
-  base: Record<string, MapOverride> | undefined,
-): Record<string, MapOverride> => {
+const withPaddings = ({
+  paddings,
+  base,
+}: {
+  paddings: Record<string, MapOverride>;
+  base: Record<string, MapOverride> | undefined;
+}): Record<string, MapOverride> => {
   const merged: Record<string, MapOverride> = { ...base };
   for (const [id, padding] of Object.entries(paddings))
     merged[id] = { ...padding, ...merged[id] };
@@ -280,10 +293,13 @@ const withPaddings = (
 };
 
 /** 種類の形状が pill のノードの、左の余白の上書き */
-const pillPaddings = (
-  chart: Flowchart,
-  kinds: Record<string, MapKind>,
-): Record<string, MapOverride> =>
+const pillPaddings = ({
+  chart,
+  kinds,
+}: {
+  chart: Flowchart;
+  kinds: Record<string, MapKind>;
+}): Record<string, MapOverride> =>
   Object.fromEntries(
     chart.nodes
       .filter((node) => {
@@ -303,7 +319,13 @@ export const termsOf = (
     : (JSON.parse(range.dataset.mapTerms) as Record<string, string>);
 
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
-export const replaceTips = (figure: HTMLElement, tips: string): void => {
+export const replaceTips = ({
+  figure,
+  tips,
+}: {
+  figure: HTMLElement;
+  tips: string;
+}): void => {
   const box = figure.querySelector<HTMLElement>(".mdmark-diagram-box");
   if (!box) return;
   for (const tip of box.querySelectorAll(":scope > .mdmark-diagram-tip"))
@@ -313,7 +335,13 @@ export const replaceTips = (figure: HTMLElement, tips: string): void => {
 };
 
 /** 強調するノードどうしの線 */
-const wiresBetween = (layout: MapLayout, nodes: string[]): string[] => {
+const wiresBetween = ({
+  layout,
+  nodes,
+}: {
+  layout: MapLayout;
+  nodes: string[];
+}): string[] => {
   const set = new Set(nodes);
   return layout.wires
     .filter((wire) => set.has(wire.from) && set.has(wire.to))
@@ -321,12 +349,23 @@ const wiresBetween = (layout: MapLayout, nodes: string[]): string[] => {
 };
 
 /** グループの親（無ければ undefined） */
-const parentOf = (chart: Flowchart, id: string): string | undefined =>
+const parentOf = ({
+  chart,
+  id,
+}: {
+  chart: Flowchart;
+  id: string;
+}): string | undefined =>
   chart.groups.find((group) => group.id === id)?.parent ?? undefined;
 
 /** 図の枠の `id` の頭。全画面のモーダルの図は、元の図と描き直しても `id` が重ならない頭にする */
-const frameIdOf = (index: number, modal: boolean): string =>
-  modal ? `map-${index}-modal` : `map-${index}`;
+const frameIdOf = ({
+  index,
+  modal,
+}: {
+  index: number;
+  modal: boolean;
+}): string => (modal ? `map-${index}-modal` : `map-${index}`);
 
 /** 絶対配置でなく、`display` が `none` でない子要素 */
 const inFlowChildren = (element: HTMLElement): Element[] =>
@@ -360,7 +399,7 @@ const contentOverflow = (element: HTMLElement): number => {
     style.paddingBottom,
     style.borderTopWidth,
     style.borderBottomWidth,
-  ].reduce((sum, value) => sum + Number.parseFloat(value), 0);
+  ].reduce((...[sum, value]) => sum + Number.parseFloat(value), 0);
   return bottom - top + frame - element.offsetHeight;
 };
 
@@ -377,7 +416,13 @@ export const prefersReducedMotion = (): boolean =>
 
 /** 範囲の図の番号・Mermaid・補足を読む（拡張が読んだ図があればそれを使う） */
 /** 補足の layout の collapsed と、Mermaid の `{ID}@{ view: collapsed }` の、閉じて始めるグループ */
-const initialCollapsed = (data: MapData, chart: Flowchart): string[] => [
+const initialCollapsed = ({
+  data,
+  chart,
+}: {
+  data: MapData;
+  chart: Flowchart;
+}): string[] => [
   ...new Set([
     ...Object.entries(data.layout)
       .filter(([, entry]) => entry.collapsed === true)
@@ -402,10 +447,13 @@ const mapStylesOf = (chart: Flowchart): MapMermaidStyles | undefined => {
   };
 };
 
-const readFlowRange = (
-  range: HTMLElement,
-  extension: MapFlowExtension | undefined,
-): { index: number; chart: Flowchart; data: MapData } => {
+const readFlowRange = ({
+  range,
+  extension,
+}: {
+  range: HTMLElement;
+  extension: MapFlowExtension | undefined;
+}): { index: number; chart: Flowchart; data: MapData } => {
   const source = range.querySelector("code")?.textContent ?? "";
   return {
     index: Number(range.dataset.map ?? "1"),
@@ -417,20 +465,26 @@ const readFlowRange = (
 };
 
 /** 元の図の範囲か、全画面のモーダルに付け直すときは元の図で読み取った定義 */
-const flowSourceOf = (
-  range: HTMLElement,
+const flowSourceOf = ({
+  range,
+  context,
+}: {
+  range: HTMLElement;
   context: {
     extension: MapFlowExtension | undefined;
     modal: ModalFlow | undefined;
-  },
-): { index: number; chart: Flowchart; data: MapData } =>
-  context.modal ?? readFlowRange(range, context.extension);
+  };
+}): { index: number; chart: Flowchart; data: MapData } =>
+  context.modal ?? readFlowRange({ range, extension: context.extension });
 
 /** 全画面のモーダルに複製した図に、一覧の表示と書き出すボタンを付け直す */
-const mountModalFrame = (
-  modal: ModalFlow,
-  listItems: Parameters<typeof attachMapList>[1]["items"],
-): {
+const mountModalFrame = ({
+  modal,
+  listItems,
+}: {
+  modal: ModalFlow;
+  listItems: Parameters<typeof attachMapList>[0]["options"]["items"];
+}): {
   figure: HTMLElement;
   detachList: () => void;
   detachDiagrams: () => void;
@@ -439,11 +493,17 @@ const mountModalFrame = (
   const { figure } = modal;
   const title = () =>
     figure.querySelector(".mdmark-diagram-title")?.textContent ?? undefined;
-  const detachList = attachMapList(figure, {
-    label: () => `${title() ?? ""}の一覧`,
-    items: listItems,
+  const detachList = attachMapList({
+    range: figure,
+    options: {
+      label: () => `${title() ?? ""}の一覧`,
+      items: listItems,
+    },
   });
-  const detachExport = attachMapExport(figure, { index: modal.index, title });
+  const detachExport = attachMapExport({
+    range: figure,
+    options: { index: modal.index, title },
+  });
   return {
     figure,
     detachList: () => {
@@ -456,29 +516,38 @@ const mountModalFrame = (
 };
 
 /** 図の枠を描いて一覧の表示と拡大・縮小・全画面を付ける。全画面のモーダルに付け直すときは、複製した図をそのまま使う */
-const mountFlowFrame = (
-  range: HTMLElement,
+const mountFlowFrame = ({
+  range,
+  context,
+}: {
+  range: HTMLElement;
   context: {
     modal: ModalFlow | undefined;
-    frame: Parameters<typeof renderDiagramFrame>[0];
-    body: () => Parameters<typeof renderDiagramFrame>[1];
-    listItems: Parameters<typeof attachMapList>[1]["items"];
+    frame: Parameters<typeof renderDiagramFrame>[0]["frame"];
+    body: () => Parameters<typeof renderDiagramFrame>[0]["body"];
+    listItems: Parameters<typeof attachMapList>[0]["options"]["items"];
     placement: TooltipPlacement;
     attachModal: AttachModal;
-  },
-): {
+  };
+}): {
   figure: HTMLElement;
   detachList: () => void;
   detachDiagrams: () => void;
   linkOwners: () => void;
 } => {
   const { modal } = context;
-  if (modal) return mountModalFrame(modal, context.listItems);
-  range.innerHTML = renderDiagramFrame(context.frame, context.body());
-  const detachList = attachMapList(range, {
-    label: () =>
-      `${range.querySelector(".mdmark-diagram-title")?.textContent ?? ""}の一覧`,
-    items: context.listItems,
+  if (modal) return mountModalFrame({ modal, listItems: context.listItems });
+  range.innerHTML = renderDiagramFrame({
+    frame: context.frame,
+    body: context.body(),
+  });
+  const detachList = attachMapList({
+    range,
+    options: {
+      label: () =>
+        `${range.querySelector(".mdmark-diagram-title")?.textContent ?? ""}の一覧`,
+      items: context.listItems,
+    },
   });
   linkAnnotationOwners(range);
   const figure = range.querySelector<HTMLElement>("figure") as HTMLElement;
@@ -497,10 +566,13 @@ const mountFlowFrame = (
 };
 
 /** 補足の layout の ID ごとの値（値を持たない ID は除く） */
-const layoutValues = (
-  data: MapData,
-  key: "line" | "color",
-): Record<string, string> =>
+const layoutValues = ({
+  data,
+  key,
+}: {
+  data: MapData;
+  key: "line" | "color";
+}): Record<string, string> =>
   Object.fromEntries(
     Object.entries(data.layout).flatMap(([id, entry]) => {
       const value = entry[key];
@@ -534,14 +606,20 @@ const keptOf = (context: {
       wires: new Set([pointed.id]),
     };
   if (selected.size > 0)
-    return selectionOf?.(selected) ?? selectedKept(layout, selected);
+    return selectionOf?.(selected) ?? selectedKept({ layout, selected });
   return focus === undefined
     ? undefined
     : { nodes: new Set(focus.nodes), wires: new Set(focus.wires) };
 };
 
 /** 選んだノードと、そのノードの線（1 つなら出入りする線、2 つ以上なら選んだノードどうしの線） */
-const selectedKept = (layout: MapLayout, selected: Set<string>): Kept => ({
+const selectedKept = ({
+  layout,
+  selected,
+}: {
+  layout: MapLayout;
+  selected: Set<string>;
+}): Kept => ({
   nodes: selected,
   wires: new Set(
     layout.wires
@@ -555,10 +633,13 @@ const selectedKept = (layout: MapLayout, selected: Set<string>): Kept => ({
 });
 
 /** ノードの要素に、選択と薄くするクラス・スクリーンリーダー向けの名前を当てる */
-const emphasizeNodes = (
-  stage: HTMLElement,
-  context: { selected: Set<string>; kept: Kept | undefined },
-): void => {
+const emphasizeNodes = ({
+  stage,
+  context,
+}: {
+  stage: HTMLElement;
+  context: { selected: Set<string>; kept: Kept | undefined };
+}): void => {
   const { selected, kept } = context;
   for (const element of stage.querySelectorAll<Element>(
     ".mdmark-diagram-node[data-node]",
@@ -577,7 +658,7 @@ const emphasizeNodes = (
       const change = element.querySelector(":scope > .mdmark-map-change");
       focusable.setAttribute(
         "aria-label",
-        `${selectableName(`${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected.has(id))}${change === null ? "" : `、${change.textContent ?? ""}`}`,
+        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent ?? ""}`}`,
       );
     }
     element.classList.toggle(
@@ -588,7 +669,13 @@ const emphasizeNodes = (
 };
 
 /** 線とラベルの要素に、薄くするクラスを当てる */
-const emphasizeWires = (stage: HTMLElement, kept: Kept | undefined): void => {
+const emphasizeWires = ({
+  stage,
+  kept,
+}: {
+  stage: HTMLElement;
+  kept: Kept | undefined;
+}): void => {
   for (const element of stage.querySelectorAll<Element>(
     ".mdmark-diagram-wire[data-wire], .mdmark-diagram-label[data-wire], [data-wire-mark]",
   )) {
@@ -702,11 +789,14 @@ const suppressNextClick = (node: string): void => {
 };
 
 /** 点に一番近い線の区間を動かせる向きのポインター（横の区間は上下、縦の区間は左右） */
-const segmentCursor = (
-  wire: MapLayout["wires"][number],
-  point: [number, number],
-): string => {
-  const segment = nearestSegment(wire, point);
+const segmentCursor = ({
+  wire,
+  point,
+}: {
+  wire: MapLayout["wires"][number];
+  point: [number, number];
+}): string => {
+  const segment = nearestSegment({ wire, point });
   if (segment === undefined) return "";
   const a = wire.points[segment];
   const b = wire.points[segment + 1];
@@ -736,27 +826,36 @@ const bandModeOf = (
 });
 
 /** 強調するノードと線（線を指定しなければ、ノードどうしの線） */
-const focusOf = (
-  layout: MapLayout,
-  target: { nodes: string[]; wires: string[] },
-): { nodes: string[]; wires: string[] } => ({
+const focusOf = ({
+  layout,
+  target,
+}: {
+  layout: MapLayout;
+  target: { nodes: string[]; wires: string[] };
+}): { nodes: string[]; wires: string[] } => ({
   nodes: target.nodes,
   wires:
-    target.wires.length > 0 ? target.wires : wiresBetween(layout, target.nodes),
+    target.wires.length > 0
+      ? target.wires
+      : wiresBetween({ layout, nodes: target.nodes }),
 });
 
 /** 閉じたグループの中のノードを最も外の閉じたグループに、描いていない線を両端を同じく付け替えた描いた線にする */
-const visibleTargetOf = (
-  context: { chart: Flowchart; layout: MapLayout; collapsed: string[] },
-  target: { nodes: string[]; wires: string[] },
-): { nodes: string[]; wires: string[] } => {
+const visibleTargetOf = ({
+  context,
+  target,
+}: {
+  context: { chart: Flowchart; layout: MapLayout; collapsed: string[] };
+  target: { nodes: string[]; wires: string[] };
+}): { nodes: string[]; wires: string[] } => {
   const { chart, layout } = context;
   const closed = new Set(context.collapsed);
   const visible = (id: string): string => {
     let shown = id;
     let at =
-      chart.nodes.find((node) => node.id === id)?.parent ?? parentOf(chart, id);
-    for (; at !== undefined; at = parentOf(chart, at))
+      chart.nodes.find((node) => node.id === id)?.parent ??
+      parentOf({ chart, id });
+    for (; at !== undefined; at = parentOf({ chart, id: at }))
       if (closed.has(at)) shown = at;
     return shown;
   };
@@ -775,10 +874,13 @@ const visibleTargetOf = (
 };
 
 /** 補足の changes のうち、図のノード・グループ・線の ID を指すものだけを残す（列・メンバーと無い ID を除く） */
-const changesOf = (
-  chart: Flowchart,
-  data: MapData,
-): Record<string, MapChange> => {
+const changesOf = ({
+  chart,
+  data,
+}: {
+  chart: Flowchart;
+  data: MapData;
+}): Record<string, MapChange> => {
   const ids = new Set([
     ...chart.nodes.map((node) => node.id),
     ...chart.groups.map((group) => group.id),
@@ -792,10 +894,13 @@ const changesOf = (
 };
 
 /** ノードの Mermaid のクラスから、設定の map.kinds の種類の名前を返却する（無ければ undefined） */
-const kindLabelOf = (
-  chart: Flowchart,
-  target: { id: string; kinds: Record<string, MapKind> },
-): string | undefined => {
+const kindLabelOf = ({
+  chart,
+  target,
+}: {
+  chart: Flowchart;
+  target: { id: string; kinds: Record<string, MapKind> };
+}): string | undefined => {
   const classes =
     chart.nodes.find((node) => node.id === target.id)?.classes ?? [];
   for (const name of classes) {
@@ -806,9 +911,13 @@ const kindLabelOf = (
 };
 
 /** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける */
-export const attachMapFlow = (
-  range: HTMLElement,
-  config: ResolvedConfig,
+export const attachMapFlow = ({
+  range,
+  config,
+  options,
+}: {
+  range: HTMLElement;
+  config: ResolvedConfig;
   options: {
     args: MapArgs;
     onWalk?: () => void;
@@ -820,12 +929,15 @@ export const attachMapFlow = (
     modal?: ModalFlow;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
-  },
-): MapFlowHandle => {
+  };
+}): MapFlowHandle => {
   const { args, onWalk, extension, resolveIdLink, onNodeClick, modal } =
     options;
   const states = mapStatesOr(options.states);
-  const { index, chart, data } = flowSourceOf(range, { extension, modal });
+  const { index, chart, data } = flowSourceOf({
+    range,
+    context: { extension, modal },
+  });
   const kinds = { ...config.map.kinds, ...extension?.kinds };
   const lines = { ...config.map.lines, ...extension?.lines };
   const ids = new Set([
@@ -839,7 +951,7 @@ export const attachMapFlow = (
       ids,
       urlState: config.map.url_state,
       focus: args.focus,
-      collapsed: initialCollapsed(data, chart),
+      collapsed: initialCollapsed({ data, chart }),
       states,
       location,
     }),
@@ -851,42 +963,46 @@ export const attachMapFlow = (
     links: chart.links,
     idLinks: { mode: "resolve", resolveIdLink },
   }).allowed;
-  const wireLines = layoutValues(data, "line");
-  const colors = layoutValues(data, "color");
-  const changes = changesOf(chart, data);
+  const wireLines = layoutValues({ data, key: "line" });
+  const colors = layoutValues({ data, key: "color" });
+  const changes = changesOf({ chart, data });
   const sizes: Record<string, { w: number; h: number }> = {};
   const measurer = textMeasurerOf(range);
   const { measureText } = measurer;
-  const paddings = pillPaddings(chart, kinds);
+  const paddings = pillPaddings({ chart, kinds });
   let focus: { nodes: string[]; wires: string[] } | undefined;
   /** 指している線の ID */
   let hovered: string | undefined;
   /** 状態から自動配置し、拡張があれば線を引き直し、同じ区間の線を並べる */
   const placeOnce = (spread: number) => {
-    const placed = layoutMap(
+    const placed = layoutMap({
       chart,
-      { collapsed: state.collapsed, entered: state.entered },
-      {
-        overrides: overridesOf(data, state, {
-          sizes,
-          base: withPaddings(
-            paddings,
-            extension?.overrides?.({
-              collapsed: new Set(state.collapsed),
-              widths: Object.fromEntries(
-                Object.entries(data.layout).flatMap(([id, entry]) =>
-                  entry.width === undefined ? [] : [[id, entry.width]],
+      view: { collapsed: state.collapsed, entered: state.entered },
+      options: {
+        overrides: overridesOf({
+          data,
+          state,
+          measured: {
+            sizes,
+            base: withPaddings({
+              paddings,
+              base: extension?.overrides?.({
+                collapsed: new Set(state.collapsed),
+                widths: Object.fromEntries(
+                  Object.entries(data.layout).flatMap(([id, entry]) =>
+                    entry.width === undefined ? [] : [[id, entry.width]],
+                  ),
                 ),
-              ),
-              measureText,
+                measureText,
+              }),
             }),
-          ),
+          },
         }),
         nodeFit: config.map.node_fit,
         spread,
         measureText,
       },
-    );
+    });
     const rewired: MapLayout = extension?.rewire
       ? {
           ...placed,
@@ -908,7 +1024,7 @@ export const attachMapFlow = (
   let layout: MapLayout = place();
   /** 帯で今出している手順の番号 */
   let currentStep: number | undefined;
-  const frameId = frameIdOf(index, modal !== undefined);
+  const frameId = frameIdOf({ index, modal: modal !== undefined });
   const tools = () => [
     {
       name: "back",
@@ -925,7 +1041,7 @@ export const attachMapFlow = (
   ];
   const terms = termsOf(range);
   const body = () => {
-    const applied = applyWireShifts(layout, state);
+    const applied = applyWireShifts({ layout, state });
     const shown = { ...layout, wires: applied.wires };
     const packets: MapPacketMark[] = [];
     const part = (extension?.render ?? renderMapFlow)({
@@ -960,44 +1076,54 @@ export const attachMapFlow = (
   };
   /** 全画面のモーダルの図に操作を付け直し、閉じたら元の図を共有する状態から再配置する */
   const attachModal: AttachModal = (modalFigure) => {
-    const handle = attachMapFlow(range, config, {
-      ...options,
-      states,
-      modal: { figure: modalFigure, index, chart, data },
+    const handle = attachMapFlow({
+      range,
+      config,
+      options: {
+        ...options,
+        states,
+        modal: { figure: modalFigure, index, chart, data },
+      },
     });
     return () => {
       handle.destroy();
       reloadShared();
     };
   };
-  const mounted = mountFlowFrame(range, {
-    modal,
-    frame: {
-      kind: "map",
-      title: args.title ?? extension?.title ?? "",
-      legend: [],
-      wide: true,
-      // 等倍より縮めず、収まらない分は図の枠の中で横にスクロールする
-      fitMin: 1,
-      tools: tools(),
-      exportable: true,
-      listable: true,
-      id: frameId,
+  const mounted = mountFlowFrame({
+    range,
+    context: {
+      modal,
+      frame: {
+        kind: "map",
+        title: args.title ?? extension?.title ?? "",
+        legend: [],
+        wide: true,
+        // 等倍より縮めず、収まらない分は図の枠の中で横にスクロールする
+        fitMin: 1,
+        tools: tools(),
+        exportable: true,
+        listable: true,
+        id: frameId,
+      },
+      body,
+      listItems: () =>
+        flowListItems({
+          chart,
+          notes,
+          changes,
+          kindLabel: (id) => kindLabelOf({ chart, target: { id, kinds } }),
+        }),
+      placement: config.tooltips.diagramPlacement,
+      attachModal,
     },
-    body,
-    listItems: () =>
-      flowListItems({
-        chart,
-        notes,
-        changes,
-        kindLabel: (id) => kindLabelOf(chart, { id, kinds }),
-      }),
-    placement: config.tooltips.diagramPlacement,
-    attachModal,
   });
   const { figure, detachList, detachDiagrams } = mounted;
   // シーケンス図の再生を自動で進めている間に、送り手と受け手のノードへ表示する枠をスクロールする
-  const follower = createFollow(figure, prefersReducedMotion());
+  const follower = createFollow({
+    figure,
+    reducedMotion: prefersReducedMotion(),
+  });
 
   const save = () =>
     writeMapState({
@@ -1054,7 +1180,7 @@ export const attachMapFlow = (
       sizer.style.width = `${part.width}px`;
       sizer.style.height = `${part.height}px`;
     }
-    replaceTips(figure, part.tips);
+    replaceTips({ figure, tips: part.tips });
     mounted.linkOwners();
   };
   /** 状態から配置し直して、図の中身とツールを描き直す */
@@ -1115,13 +1241,16 @@ export const attachMapFlow = (
       focus,
       selectionOf: extension?.selectionOf,
     });
-    emphasizeNodes(stage, { selected, kept });
-    emphasizeWires(stage, kept);
+    emphasizeNodes({ stage, context: { selected, kept } });
+    emphasizeWires({ stage, kept });
     const layer = stage.querySelector(".map-packets");
     if (layer)
-      layer.innerHTML = renderMapPackets(
-        {
-          layout: { ...layout, wires: applyWireShifts(layout, state).wires },
+      layer.innerHTML = renderMapPackets({
+        args: {
+          layout: {
+            ...layout,
+            wires: applyWireShifts({ layout, state }).wires,
+          },
           kinds,
           lines,
           wireLines,
@@ -1129,8 +1258,8 @@ export const attachMapFlow = (
           styles,
           packetStyle: config.map.packets,
         },
-        packetsOf(kept?.wires ?? []),
-      );
+        marks: packetsOf(kept?.wires ?? []),
+      });
     const reset = figure.querySelector<HTMLButtonElement>(
       '[data-tool="reset"]',
     );
@@ -1187,13 +1316,13 @@ export const attachMapFlow = (
         for (
           let at: string | undefined = group.id;
           at;
-          at = parentOf(chart, at)
+          at = parentOf({ chart, id: at })
         )
           if (at === id) return true;
         return false;
       })
       .map((group) => group.id);
-  const toggleGroup = (id: string, all: boolean) => {
+  const toggleGroup = ({ id, all }: { id: string; all: boolean }) => {
     const targets = all ? groupsUnder(id) : [id];
     const closing = !state.collapsed.includes(id);
     const set = new Set(state.collapsed);
@@ -1223,7 +1352,7 @@ export const attachMapFlow = (
   /** ツールのボタンの操作 */
   const runTool = (name: string | undefined) => {
     if (name === "back" && state.entered !== undefined)
-      change({ ...state, entered: parentOf(chart, state.entered) });
+      change({ ...state, entered: parentOf({ chart, id: state.entered }) });
     else if (name === "expandAll") change({ ...state, collapsed: [] });
     else if (name === "collapseAll")
       change({
@@ -1244,10 +1373,16 @@ export const attachMapFlow = (
       });
   };
   /** グループとノードの中身の開閉のボタンなら開閉し、`true` を返却する */
-  const clickToggle = (target: Element | undefined, all: boolean) => {
+  const clickToggle = ({
+    target,
+    all,
+  }: {
+    target: Element | undefined;
+    all: boolean;
+  }) => {
     const toggle = target?.closest<HTMLElement>("[data-group-toggle]");
     if (toggle) {
-      toggleGroup(toggle.dataset.groupToggle ?? "", all);
+      toggleGroup({ id: toggle.dataset.groupToggle ?? "", all });
       return true;
     }
     const own = target?.closest<HTMLElement>("[data-node-toggle]");
@@ -1257,7 +1392,7 @@ export const attachMapFlow = (
   };
   const onClick = (event: MouseEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
-    if (clickToggle(target, event.shiftKey)) return;
+    if (clickToggle({ target, all: event.shiftKey })) return;
     const enter = target?.closest<HTMLElement>("[data-group-enter]");
     if (enter) {
       change({ ...state, entered: enter.dataset.groupEnter, selected: [] });
@@ -1315,7 +1450,7 @@ export const attachMapFlow = (
     let moved = true;
     startDrag({
       event,
-      layout: { ...layout, wires: applyWireShifts(layout, state).wires },
+      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
       state,
       scale: stageScale(),
       pointOf: stagePoint,
@@ -1347,13 +1482,16 @@ export const attachMapFlow = (
     ArrowDown: [0, 1],
   };
   /** Alt + 矢印キーで動かす（Shift も押すと大きく） */
-  const moveWithKey = (
-    keyTarget: KeyTarget,
-    key: { arrow: [number, number]; large: boolean },
-  ) => {
+  const moveWithKey = ({
+    keyTarget,
+    key,
+  }: {
+    keyTarget: KeyTarget;
+    key: { arrow: [number, number]; large: boolean };
+  }) => {
     const step = key.large ? KEY_MOVE_PX_LARGE : KEY_MOVE_PX;
     const next = moveByKey({
-      layout: { ...layout, wires: applyWireShifts(layout, state).wires },
+      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
       state,
       target: keyTarget,
       dx: key.arrow[0] * step,
@@ -1364,10 +1502,13 @@ export const attachMapFlow = (
     figure.querySelector<HTMLElement>(keyTarget.selector)?.focus();
   };
   /** グループの角で矢印キーを押して大きさを変える（Shift も押すと大きく） */
-  const resizeWithKey = (
-    group: string,
-    key: { arrow: [number, number]; large: boolean },
-  ) => {
+  const resizeWithKey = ({
+    group,
+    key,
+  }: {
+    group: string;
+    key: { arrow: [number, number]; large: boolean };
+  }) => {
     const step = key.large ? KEY_MOVE_PX_LARGE : KEY_MOVE_PX;
     const next = resizeByKey({
       layout,
@@ -1385,15 +1526,27 @@ export const attachMapFlow = (
       ?.focus();
   };
   /** Enter・Space でノードを、Enter で線の両端を選ぶ（リンクの Enter はリンクを開く）。選んだら `true` を返却する */
-  const selectWithKey = (keyTarget: KeyTarget, event: KeyboardEvent) => {
+  const selectWithKey = ({
+    keyTarget,
+    event,
+  }: {
+    keyTarget: KeyTarget;
+    event: KeyboardEvent;
+  }) => {
     const { key } = event;
     if (key === "Enter" && keyTarget.linked) return false;
     if (key !== "Enter" && !(key === " " && keyTarget.node)) return false;
-    selectKeyTarget(keyTarget, event);
+    selectKeyTarget({ keyTarget, event });
     return true;
   };
   /** キーで操作するノードか、線の両端を選び、フォーカスし直す */
-  const selectKeyTarget = (keyTarget: KeyTarget, event: KeyboardEvent) => {
+  const selectKeyTarget = ({
+    keyTarget,
+    event,
+  }: {
+    keyTarget: KeyTarget;
+    event: KeyboardEvent;
+  }) => {
     if (keyTarget.node) {
       select([keyTarget.node]);
       onNodeClick?.(keyTarget.node);
@@ -1406,7 +1559,7 @@ export const attachMapFlow = (
   const escapeWithKey = (): boolean => {
     if (state.selected.length > 0) changeSelection([]);
     else if (state.entered !== undefined)
-      change({ ...state, entered: parentOf(chart, state.entered) });
+      change({ ...state, entered: parentOf({ chart, id: state.entered }) });
     else return false;
     return true;
   };
@@ -1414,10 +1567,13 @@ export const attachMapFlow = (
   const tipOpen = () =>
     figure.querySelector(".mdmark-diagram-tip:not([hidden])") !== null;
   /** 矢印キーでグループの大きさを変えるか、Alt + 矢印キーで動かす。扱ったら `true` を返却する */
-  const arrowWithKey = (
-    element: Element | undefined,
-    event: KeyboardEvent,
-  ): boolean => {
+  const arrowWithKey = ({
+    element,
+    event,
+  }: {
+    element: Element | undefined;
+    event: KeyboardEvent;
+  }): boolean => {
     const arrow = ARROWS[event.key];
     if (!arrow) return false;
     const key = { arrow, large: event.shiftKey };
@@ -1426,8 +1582,8 @@ export const attachMapFlow = (
       ?.closest("[data-group]")
       ?.getAttribute("data-group");
     const keyTarget = keyTargetOf(element);
-    if (corner) resizeWithKey(corner, key);
-    else if (keyTarget && event.altKey) moveWithKey(keyTarget, key);
+    if (corner) resizeWithKey({ group: corner, key });
+    else if (keyTarget && event.altKey) moveWithKey({ keyTarget, key });
     else return false;
     event.preventDefault();
     return true;
@@ -1439,9 +1595,9 @@ export const attachMapFlow = (
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const element = event.target instanceof Element ? event.target : undefined;
-    if (arrowWithKey(element, event)) return;
+    if (arrowWithKey({ element, event })) return;
     const keyTarget = keyTargetOf(element);
-    if (keyTarget && selectWithKey(keyTarget, event)) return;
+    if (keyTarget && selectWithKey({ keyTarget, event })) return;
     escapeKey(event);
   };
   // 線の区間の上では、区間を動かせる向きのポインターにする（横の区間は上下、縦の区間は左右）
@@ -1449,10 +1605,12 @@ export const attachMapFlow = (
     const target = event.target instanceof Element ? event.target : undefined;
     const hit = target?.closest<SVGPathElement>(".map-wire-hit[data-wire]");
     if (!hit) return;
-    const wire = applyWireShifts(layout, state).wires.find(
+    const wire = applyWireShifts({ layout, state }).wires.find(
       (item) => item.id === hit.dataset.wire,
     );
-    hit.style.cursor = wire ? segmentCursor(wire, stagePoint(event)) : "";
+    hit.style.cursor = wire
+      ? segmentCursor({ wire, point: stagePoint(event) })
+      : "";
   };
   const onPointerOver = (event: PointerEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
@@ -1498,7 +1656,13 @@ export const attachMapFlow = (
   /** 案内を始めたときに中へ入っていたグループ（停止で戻す） */
   let walkFrom: { entered: string | undefined } | undefined;
   /** 案内の手順を当てる。始めたら外からの強調を解き、止めたら始めたときのグループへ戻す */
-  const applyStep = (step: BandStep | undefined, steps: BandStep[]) => {
+  const applyStep = ({
+    step,
+    steps,
+  }: {
+    step: BandStep | undefined;
+    steps: BandStep[];
+  }) => {
     currentStep = step === undefined ? undefined : steps.indexOf(step);
     if (step === undefined) {
       leaveWalk();
@@ -1509,10 +1673,13 @@ export const attachMapFlow = (
       // 手順の enter のグループへ入り、enter を持たない手順は案内を始めた段の図で出す
       const entered = step.enter ?? walkFrom.entered;
       if (entered !== state.entered) state = { ...state, entered };
-      focus = focusOf(
+      focus = focusOf({
         layout,
-        visibleTargetOf({ chart, layout, collapsed: state.collapsed }, step),
-      );
+        target: visibleTargetOf({
+          context: { chart, layout, collapsed: state.collapsed },
+          target: step,
+        }),
+      });
     }
     refresh();
   };
@@ -1531,7 +1698,7 @@ export const attachMapFlow = (
       ...bandModeOf(extension),
       steps,
       apply: (step) => {
-        applyStep(step, steps);
+        applyStep({ step, steps });
       },
       onStep: (step) => {
         follower.resume();
@@ -1543,7 +1710,7 @@ export const attachMapFlow = (
   return {
     focus: (target) => {
       band?.stop();
-      focus = focusOf(layout, target);
+      focus = focusOf({ layout, target });
       emphasize();
     },
     clearFocus: () => {

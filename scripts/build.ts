@@ -81,7 +81,13 @@ function headShortSha(root: string): string {
 }
 
 /** `--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する。`--develop` があれば `+develop.{短縮 SHA}` を添える */
-export function resolveVersion(argv: string[], root: string): string {
+export function resolveVersion({
+  argv,
+  root,
+}: {
+  argv: string[];
+  root: string;
+}): string {
   const index = argv.indexOf(VERSION_OPTION);
   const version =
     index >= 0
@@ -140,10 +146,13 @@ export async function emitDeclarations(root: string): Promise<void> {
 }
 
 /** ビュー・コメント・map の部品のモジュール `src/views/index.ts`・`src/comments/index.ts`・`src/map/index.ts` を `dist/view.js`・`dist/comments.js`・`dist/map.js` にまとめる。使用する関数はそれぞれのファイルにまとめ、`dist/index.js` は読み込まない。ソースが無ければ何も書き込まない */
-async function buildParts(
-  version: string,
-  root: string,
-): Promise<Record<string, number>> {
+async function buildParts({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<Record<string, number>> {
   const entryPoints = [
     { in: "src/views/index.ts", out: "view" },
     { in: "src/comments/index.ts", out: "comments" },
@@ -174,10 +183,13 @@ async function buildParts(
 }
 
 /** 書き出した HTML の起動の処理 `src/viewer/index.ts` と `src/viewer/viewer.css` を `dist/viewer.js` と `dist/viewer.css` にまとめる。ソースが無ければ何も書き込まない */
-async function buildViewer(
-  version: string,
-  root: string,
-): Promise<Record<string, number>> {
+async function buildViewer({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<Record<string, number>> {
   const entryPoints = [
     { in: "src/viewer/index.ts", out: "viewer" },
     { in: "src/viewer/viewer.css", out: "viewer" },
@@ -207,10 +219,13 @@ async function buildViewer(
 }
 
 /** CLI の `src/cli/main.ts` を Node で動く `dist/cli.js` にまとめる（`yaml` と `esbuild` はまとめない）。出力のパスとバイト数と、ライセンスを記載するための esbuild の出力を返却する。ソースが無ければ何も書き込まず、出力を持たない */
-async function buildCli(
-  version: string,
-  root: string,
-): Promise<{ outputs: Record<string, number>; metafile?: Metafile }> {
+async function buildCli({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<{ outputs: Record<string, number>; metafile?: Metafile }> {
   if (!existsSync(join(root, "src", "cli", "main.ts"))) {
     return { outputs: {} };
   }
@@ -262,10 +277,13 @@ export async function unreleasedMigrationFolders(options: {
 }
 
 /** `src/render/legacy-marks.ts` を、依存を含めて Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `marker-json.mjs` を持つ出していないバージョンのフォルダごとに `legacy-marks.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込み、書き込んだ `legacy-marks.js` のパスを返却する。ソースが無ければ何も書き込まない（今の書き方を読む処理を消した後も、書き込み済みのファイルで移行の手順が動く） */
-export async function buildLegacyMarks(
-  version: string,
-  root: string,
-): Promise<string[]> {
+export async function buildLegacyMarks({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<string[]> {
   const migrations = join(root, "migrations");
   if (
     !existsSync(join(root, "src", "render", "legacy-marks.ts")) ||
@@ -302,10 +320,13 @@ export async function buildLegacyMarks(
 }
 
 /** `src/map/convert.ts` の `convertRetiredDiagrams`・`convertRetiredEr` と、拡張の `directive` と設定を読み込む `loadExtensionDirectives`・`loadConfig` を、Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `retired-diagrams.mjs` か `retired-er.mjs` を持つ出していないバージョンのフォルダごとに `retired-diagrams.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込み、書き込んだ `retired-diagrams.js` のパスを返却する。ソースが無ければ何も書き込まない（廃止の前の定義を読む処理を消した後も、書き込み済みのファイルで移行の手順が動く） */
-export async function buildRetiredDiagrams(
-  version: string,
-  root: string,
-): Promise<string[]> {
+export async function buildRetiredDiagrams({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<string[]> {
   const migrations = join(root, "migrations");
   if (
     !existsSync(join(root, "src", "map", "convert.ts")) ||
@@ -366,10 +387,13 @@ export async function buildRetiredDiagrams(
 }
 
 /** esbuild で `src/index.ts` と `src/index.css` を、バージョンを埋めた `dist/` にまとめ、型定義を書き込み、配布物と CLI にまとめた依存のライセンスを書き込む */
-export async function buildDist(
-  version: string,
-  root: string,
-): Promise<Record<string, number>> {
+export async function buildDist({
+  version,
+  root,
+}: {
+  version: string;
+  root: string;
+}): Promise<Record<string, number>> {
   const result = await build({
     absWorkingDir: root,
     entryPoints: ["src/index.ts", "src/index.css"],
@@ -392,12 +416,12 @@ export async function buildDist(
       output.bytes,
     ]),
   );
-  Object.assign(outputs, await buildParts(version, root));
-  Object.assign(outputs, await buildViewer(version, root));
-  const cli = await buildCli(version, root);
+  Object.assign(outputs, await buildParts({ version, root }));
+  Object.assign(outputs, await buildViewer({ version, root }));
+  const cli = await buildCli({ version, root });
   Object.assign(outputs, cli.outputs);
-  await buildLegacyMarks(version, root);
-  await buildRetiredDiagrams(version, root);
+  await buildLegacyMarks({ version, root });
+  await buildRetiredDiagrams({ version, root });
   await writeThirdPartyLicenses({
     metafiles: [result.metafile, ...(cli.metafile ? [cli.metafile] : [])],
     root,
@@ -410,10 +434,13 @@ export async function buildDist(
 }
 
 /** 出力ファイルのうち `UNSIZED_OUTPUTS` に無く上限を超えたものを返却する */
-export function findTooLargeOutputs(
-  outputs: Record<string, number>,
-  maxBytes: number,
-): Array<{ path: string; bytes: number }> {
+export function findTooLargeOutputs({
+  outputs,
+  maxBytes,
+}: {
+  outputs: Record<string, number>;
+  maxBytes: number;
+}): Array<{ path: string; bytes: number }> {
   return Object.entries(outputs)
     .filter(
       ([path, bytes]) => !UNSIZED_OUTPUTS.includes(path) && bytes > maxBytes,
@@ -430,13 +457,17 @@ function reportProblems(problems: string[]): boolean {
 }
 
 /** `dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドする。どれかで問題があれば `false` を返却する */
-async function buildAndCheck(
-  version: string,
-  root: string,
-  maxBytes: number,
-): Promise<boolean> {
-  const outputs = await buildDist(version, root);
-  const tooLarge = findTooLargeOutputs(outputs, maxBytes);
+async function buildAndCheck({
+  version,
+  root,
+  maxBytes,
+}: {
+  version: string;
+  root: string;
+  maxBytes: number;
+}): Promise<boolean> {
+  const outputs = await buildDist({ version, root });
+  const tooLarge = findTooLargeOutputs({ outputs, maxBytes });
   const sized = reportProblems(
     tooLarge.map(
       ({ path, bytes }) =>
@@ -488,29 +519,32 @@ export function writeConfigFeatures(root: string): boolean {
 }
 
 /** 前回の `dist/` とプラグインの生成物を削除してから、バージョンを決めて検査し、設定の JSON Schema の `features` を機能の定義から書き込み、移行の手順を点検し、`dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドし、終了コードを返却する */
-export async function main(
-  argv: string[],
-  options: {
-    root: string;
-    maxBytes: number;
-  } = {
+export async function main({
+  argv,
+  options = {
     root: process.cwd(),
     maxBytes: MAX_DIST_FILE_BYTES,
   },
-): Promise<0 | 1> {
+}: {
+  argv: string[];
+  options?: {
+    root: string;
+    maxBytes: number;
+  };
+}): Promise<0 | 1> {
   const { root, maxBytes } = options;
   const distDir = join(root, "dist");
   // 失敗したときに前回の配布物が残らないよう、最初に削除する
   rmSync(distDir, { recursive: true, force: true });
   removePluginOutputs(root);
   try {
-    const version = resolveVersion(argv, root);
+    const version = resolveVersion({ argv, root });
     writeConfigFeatures(root);
     // 移行の手順の配置漏れは、配布物を書き込む前に止める
     const migrated = reportProblems(
       await checkMigrations({ root, version: releaseVersionOf(version) }),
     );
-    if (migrated && (await buildAndCheck(version, root, maxBytes))) {
+    if (migrated && (await buildAndCheck({ version, root, maxBytes }))) {
       return 0;
     }
   } catch (error) {
@@ -523,5 +557,5 @@ export async function main(
 
 // `node scripts/build.ts` で入口として実行されたときだけ実行する
 if (import.meta.main) {
-  process.exitCode = await main(process.argv.slice(2));
+  process.exitCode = await main({ argv: process.argv.slice(2) });
 }

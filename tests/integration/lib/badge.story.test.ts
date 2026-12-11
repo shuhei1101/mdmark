@@ -52,23 +52,23 @@ test("test_long", async () => {
 });
 
 /** 色のバッジの面と文字の色と、色のプリセットの値 */
-async function readColored(page: Page, color: string) {
+async function readColored({ page, color }: { page: Page; color: string }) {
   const badge = await page.locator(".mdmark-badge").evaluate((element) => ({
     dataColor: element.getAttribute("data-color"),
     background: getComputedStyle(element).backgroundColor,
     text: getComputedStyle(element).color,
   }));
   const preset = {
-    bg: await resolveColorIn(
+    bg: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-bg)`,
-    ),
-    text: await resolveColorIn(
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-bg)`,
+    }),
+    text: await resolveColorIn({
       page,
-      ".mdmark",
-      `var(--mdmark-color-accent-${color}-text)`,
-    ),
+      selector: ".mdmark",
+      expression: `var(--mdmark-color-accent-${color}-text)`,
+    }),
   };
   return { badge, preset };
 }
@@ -81,13 +81,13 @@ test("test_colored", async () => {
   await expect(page.locator(".mdmark-badge").innerText()).resolves.toBe(
     "要確認",
   );
-  const { badge, preset } = await readColored(page, "red");
+  const { badge, preset } = await readColored({ page, color: "red" });
   expect(badge.dataColor).toBe("red");
   expect(badge.background).toBe(preset.bg);
   expect(badge.text).toBe(preset.text);
-  expect(contrastRatio(badge.text, badge.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: badge.text, second: badge.background }),
+  ).toBeGreaterThanOrEqual(4.5);
 });
 
 // 暗い配色の色のバッジは、暗い配色の色のプリセットで描く（ColoredDark）
@@ -98,17 +98,17 @@ test("test_colored_dark", async () => {
   await expect(
     page.locator(".mdmark").getAttribute("class"),
   ).resolves.toContain("mdmark-theme-dark");
-  const { badge, preset } = await readColored(page, "green");
+  const { badge, preset } = await readColored({ page, color: "green" });
   expect(badge.background).toBe(preset.bg);
   expect(badge.text).toBe(preset.text);
-  expect(contrastRatio(badge.text, badge.background)).toBeGreaterThanOrEqual(
-    4.5,
-  );
+  expect(
+    contrastRatio({ first: badge.text, second: badge.background }),
+  ).toBeGreaterThanOrEqual(4.5);
   // 明るい配色の値と違う
-  const light = await resolveLightColor(
+  const light = await resolveLightColor({
     page,
-    "var(--mdmark-color-accent-green-bg)",
-  );
+    expression: "var(--mdmark-color-accent-green-bg)",
+  });
   expect(badge.background).not.toBe(light);
 });
 

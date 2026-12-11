@@ -92,30 +92,30 @@ function toLines(options: {
   let dels: string[] = [];
   let adds: string[] = [];
   const flush = (): void => {
-    const pairs = dels.map((text, position) => {
+    const pairs = dels.map((...[text, position]) => {
       const added = adds[position];
       return added === undefined
         ? undefined
         : engine.words({ before: text, after: added, segmenter });
     });
-    dels.forEach((text, position) => {
+    dels.forEach((...[text, position]) => {
       const words = pairs[position];
       out.push({
         kind: "del",
         parts:
           words === undefined
             ? [{ text, changed: false }]
-            : partsOf(words, "removed"),
+            : partsOf({ changes: words, side: "removed" }),
       });
     });
-    adds.forEach((text, position) => {
+    adds.forEach((...[text, position]) => {
       const words = pairs[position];
       out.push({
         kind: "add",
         parts:
           words === undefined
             ? [{ text, changed: false }]
-            : partsOf(words, "added"),
+            : partsOf({ changes: words, side: "added" }),
       });
     });
     dels = [];
@@ -138,7 +138,13 @@ function toLines(options: {
 }
 
 /** 単語ごとの比較の結果から、片側（削除した側は `removed`、追加した側は `added`）の切れの並びを作る */
-function partsOf(changes: DiffChange[], side: "removed" | "added"): DiffPart[] {
+function partsOf({
+  changes,
+  side,
+}: {
+  changes: DiffChange[];
+  side: "removed" | "added";
+}): DiffPart[] {
   const other = side === "removed" ? "added" : "removed";
   return changes
     .filter((change) => !change[other])
@@ -252,7 +258,13 @@ function withBlankLines(options: {
 }): DiffChange[] {
   const { changes, before, after } = options;
   const out: DiffChange[] = [];
-  const push = (value: string, kind: "same" | "del" | "add"): void => {
+  const push = ({
+    value,
+    kind,
+  }: {
+    value: string;
+    kind: "same" | "del" | "add";
+  }): void => {
     out.push({
       value: `${value}\n`,
       added: kind === "add",
@@ -260,18 +272,28 @@ function withBlankLines(options: {
     });
   };
   /** 削除・追加の行と、その後ろの空白だけの行を同じ種類で並べる */
-  const pushWithBlanks = (
-    text: string,
-    kind: "del" | "add",
-    blanks: string[] | undefined,
-  ): void => {
-    push(text, kind);
+  const pushWithBlanks = ({
+    text,
+    kind,
+    blanks,
+  }: {
+    text: string;
+    kind: "del" | "add";
+    blanks: string[] | undefined;
+  }): void => {
+    push({ value: text, kind });
     for (const blank of blanks ?? []) {
-      push(blank, kind);
+      push({ value: blank, kind });
     }
   };
   /** 同じ行（か先頭）の後ろの空白だけの行を前から順に対にする */
-  const pairBlanks = (beforeLine: number, afterLine: number): void => {
+  const pairBlanks = ({
+    beforeLine,
+    afterLine,
+  }: {
+    beforeLine: number;
+    afterLine: number;
+  }): void => {
     const dels = before.blanks.get(beforeLine) ?? [];
     const adds = after.blanks.get(afterLine) ?? [];
     for (
@@ -282,33 +304,41 @@ function withBlankLines(options: {
       const del = dels[index];
       const add = adds[index];
       if (del !== undefined && del === add) {
-        push(del, "same");
+        push({ value: del, kind: "same" });
         continue;
       }
       if (del !== undefined) {
-        push(del, "del");
+        push({ value: del, kind: "del" });
       }
       if (add !== undefined) {
-        push(add, "add");
+        push({ value: add, kind: "add" });
       }
     }
   };
   let beforeLine = -1;
   let afterLine = -1;
-  pairBlanks(beforeLine, afterLine);
+  pairBlanks({ beforeLine, afterLine });
   for (const change of changes) {
     for (const text of splitLines(change.value)) {
       if (change.removed) {
         beforeLine += 1;
-        pushWithBlanks(text, "del", before.blanks.get(beforeLine));
+        pushWithBlanks({
+          text,
+          kind: "del",
+          blanks: before.blanks.get(beforeLine),
+        });
       } else if (change.added) {
         afterLine += 1;
-        pushWithBlanks(text, "add", after.blanks.get(afterLine));
+        pushWithBlanks({
+          text,
+          kind: "add",
+          blanks: after.blanks.get(afterLine),
+        });
       } else {
         beforeLine += 1;
         afterLine += 1;
-        push(text, "same");
-        pairBlanks(beforeLine, afterLine);
+        push({ value: text, kind: "same" });
+        pairBlanks({ beforeLine, afterLine });
       }
     }
   }

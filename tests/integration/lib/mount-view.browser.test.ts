@@ -33,7 +33,7 @@ function blockedDistUrl(file: string): string {
 
 /** ビルドした CSS を 1 度だけ読み込む */
 function loadStylesheet(): Promise<void> {
-  stylesheetLoaded ??= new Promise((resolve, reject) => {
+  stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
@@ -60,12 +60,15 @@ function createElement(): HTMLElement {
 }
 
 /** ビューを描き、後始末のために戻り値を記録する */
-async function mountViewTracked(
-  el: HTMLElement,
-  opts: Parameters<Built["mountView"]>[1],
-): Promise<MdmarkViewHandle> {
+async function mountViewTracked({
+  el,
+  opts,
+}: {
+  el: HTMLElement;
+  opts: Omit<Parameters<Built["mountView"]>[0], "el">;
+}): Promise<MdmarkViewHandle> {
   const { mountView } = await loadBuilt();
-  const handle = await mountView(el, opts);
+  const handle = await mountView({ el, ...opts });
   handles.push(handle);
   return handle;
 }
@@ -92,7 +95,13 @@ function columnIcons(el: Element): string[] {
 }
 
 /** 切り替えのボタンを返却する */
-function switchButton(el: Element, mode: "board" | "table"): HTMLButtonElement {
+function switchButton({
+  el,
+  mode,
+}: {
+  el: Element;
+  mode: "board" | "table";
+}): HTMLButtonElement {
   const button = el.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -110,7 +119,7 @@ function visibleRows(el: Element): number {
 }
 
 /** 絞り込みのボタンで担当の列のドロワーを開き、ラベルの文字に合う候補を選ぶ */
-function chooseOption(el: Element, text: string): void {
+function chooseOption({ el, text }: { el: Element; text: string }): void {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...el.querySelectorAll("label")].find((candidate) =>
     candidate.textContent?.includes(text),
@@ -124,13 +133,13 @@ function trackDocumentListeners(): { balance: (type: string) => number } {
   const add = document.addEventListener.bind(document);
   const remove = document.removeEventListener.bind(document);
   vi.spyOn(document, "addEventListener").mockImplementation(
-    (type: string, ...rest: unknown[]) => {
+    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) + 1);
       (add as (...args: unknown[]) => void)(type, ...rest);
     },
   );
   vi.spyOn(document, "removeEventListener").mockImplementation(
-    (type: string, ...rest: unknown[]) => {
+    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) - 1);
       (remove as (...args: unknown[]) => void)(type, ...rest);
     },
@@ -153,10 +162,13 @@ test("test_normal", async () => {
   // 準備
   const el = createElement();
   // 実行
-  const handle = await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
+  const handle = await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+    },
   });
   // 検証
   expect(el.querySelectorAll(":scope > .mdmark > .mdmark-view")).toHaveLength(
@@ -167,7 +179,7 @@ test("test_normal", async () => {
   expect(el.textContent).toContain("<script>alert(1)</script>設計");
   expect(el.querySelector("script")).toBeNull();
   // 実行
-  const tableButton = switchButton(el, "table");
+  const tableButton = switchButton({ el, mode: "table" });
   tableButton.click();
   // 検証
   expect(visibleRows(el)).toBe(5);
@@ -193,31 +205,34 @@ test("test_normal", async () => {
 test("test_normal_when_filtered", async () => {
   // 準備
   const el = createElement();
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
-    default: "table",
-    filter: { 担当: "select" },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+      filter: { 担当: "select" },
+    },
   });
   // 検証
   const buttons = el.querySelectorAll("thead th button.mdmark-filter");
   expect(buttons).toHaveLength(1);
   expect(buttons[0]?.closest("th")?.cellIndex).toBe(2);
   // 実行
-  chooseOption(el, "佐藤");
+  chooseOption({ el, text: "佐藤" });
   // 検証
   expect(visibleRows(el)).toBe(2);
   expect(el.querySelector("button.mdmark-filter")?.className).toContain(
     "is-active",
   );
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ el, mode: "board" }).click();
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(5);
   expect(columnCounts(el)).toEqual(["2", "2", "1"]);
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ el, mode: "table" }).click();
   // 検証
   expect(visibleRows(el)).toBe(2);
 });
@@ -227,11 +242,14 @@ test("test_normal_when_icons_overridden", async () => {
   // 準備
   const el = createElement();
   // 実行
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: [...ITEMS, { タイトル: "受付の確認", 状態: "受付", 担当: "佐藤" }],
-    group: "状態",
-    icons: { 未着手: "inbox", 完了: "archive" },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: [...ITEMS, { タイトル: "受付の確認", 状態: "受付", 担当: "佐藤" }],
+      group: "状態",
+      icons: { 未着手: "inbox", 完了: "archive" },
+    },
   });
   // 検証
   expect(columnNames(el)).toEqual(["未着手", "進行中", "完了", "受付"]);
@@ -259,14 +277,14 @@ test("test_normal_when_called_from_extension", async () => {
     name: "tasks",
     directive: "tasks",
     load: async () => ({
-      draw: async (slot, value) => {
+      draw: async ({ slot, value }) => {
         const definition = value.definition as {
           columns: string[];
           items: Record<string, string>[];
           group: string;
           filter: Record<string, "select">;
         };
-        await built.mountView(slot, definition);
+        await built.mountView({ el: slot, ...definition });
       },
     }),
   });
@@ -288,15 +306,15 @@ test("test_normal_when_called_from_extension", async () => {
   ].join("\n");
   const listeners = trackDocumentListeners();
   // 実行
-  const handle: MountHandle = built.mount(el, { markdown });
+  const handle: MountHandle = built.mount({ el, markdown });
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-view")).not.toBeNull();
   });
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(3);
   // 実行
-  switchButton(el, "table").click();
-  chooseOption(el, "鈴木");
+  switchButton({ el, mode: "table" }).click();
+  chooseOption({ el, text: "鈴木" });
   // 検証
   expect(visibleRows(el)).toBe(1);
   // 実行
@@ -315,16 +333,16 @@ test("test_error_when_arguments_invalid", async () => {
   el.textContent = "前の中身";
   // 実行・検証
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: "なし" as never }),
   ).toThrow(TypeError);
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: "なし" as never }),
   ).toThrow("items");
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: ITEMS, group: "優先度" }),
+    mountView({ el, columns: COLUMNS, items: ITEMS, group: "優先度" }),
   ).toThrow(TypeError);
   expect(() =>
-    mountView(el, { columns: COLUMNS, items: ITEMS, group: "優先度" }),
+    mountView({ el, columns: COLUMNS, items: ITEMS, group: "優先度" }),
   ).toThrow("group");
   expect(el.textContent).toBe("前の中身");
 });
@@ -339,7 +357,8 @@ test("test_error_when_module_unavailable", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   // 実行
-  const mounting = blocked.mountView(el, {
+  const mounting = blocked.mountView({
+    el,
     columns: COLUMNS,
     items: ITEMS,
     group: "状態",
@@ -359,12 +378,15 @@ test("test_error_when_module_unavailable", async () => {
 test("test_normal_when_sort_order_specified", async () => {
   // 準備
   const el = createElement();
-  await mountViewTracked(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
-    default: "table",
-    sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+  await mountViewTracked({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+      sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+    },
   });
   const stateHead = el.querySelectorAll<HTMLElement>(
     ".mdmark-view-table thead th",
@@ -383,7 +405,7 @@ test("test_normal_when_sort_order_specified", async () => {
   ].map((cell) => cell.textContent?.trim() ?? "");
   expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ el, mode: "board" }).click();
   // 検証
   expect(columnNames(el)).toEqual(["未着手", "進行中", "完了"]);
 });

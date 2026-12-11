@@ -25,12 +25,13 @@ function elementFrom<T extends Element>(html: string): T {
 
 /** `root` の中の拡大のボタンを文書の順に並べ、今の配色で隠れている図の中のものを除いて返却する */
 export function collectLightboxImages(root: HTMLElement): HTMLButtonElement[] {
-  return ownedElements<HTMLButtonElement>(root, OPENER_SELECTOR).filter(
-    (opener) => {
-      const figure = opener.closest("figure");
-      return figure === null || getComputedStyle(figure).display !== "none";
-    },
-  );
+  return ownedElements<HTMLButtonElement>({
+    root,
+    selector: OPENER_SELECTOR,
+  }).filter((opener) => {
+    const figure = opener.closest("figure");
+    return figure === null || getComputedStyle(figure).display !== "none";
+  });
 }
 
 /** 本文の画像を包む `figure` のキャプションの文字。無ければ空 */
@@ -41,10 +42,13 @@ function captionOf(source: HTMLImageElement | null): string {
 }
 
 /** 本文の画像の URL・代替テキスト・キャプションを、拡大の画像とキャプションに写す */
-function copyImage(
-  source: HTMLImageElement | null,
-  target: { img: HTMLImageElement; caption: HTMLElement },
-): void {
+function copyImage({
+  source,
+  target,
+}: {
+  source: HTMLImageElement | null;
+  target: { img: HTMLImageElement; caption: HTMLElement };
+}): void {
   const { img, caption } = target;
   img.src = source?.currentSrc || source?.src || "";
   img.alt = source?.alt ?? "";
@@ -58,10 +62,10 @@ export function attachLightbox(root: HTMLElement): () => void {
   const controller = new AbortController();
   const wrapped: Array<{ opener: HTMLButtonElement; img: HTMLImageElement }> =
     [];
-  for (const img of ownedElements<HTMLImageElement>(
+  for (const img of ownedElements<HTMLImageElement>({
     root,
-    LIGHTBOX_IMAGE_SELECTOR,
-  )) {
+    selector: LIGHTBOX_IMAGE_SELECTOR,
+  })) {
     const opener = elementFrom<HTMLButtonElement>(
       renderImageOpener({
         alt: img.alt,
@@ -118,7 +122,10 @@ export function attachLightbox(root: HTMLElement): () => void {
       zoom = undefined;
       sizer.removeAttribute("style");
       img.removeAttribute("style");
-      copyImage(items[index]?.querySelector("img") ?? null, { img, caption });
+      copyImage({
+        source: items[index]?.querySelector("img") ?? null,
+        target: { img, caption },
+      });
       if (count) {
         count.textContent = `${index + 1} / ${items.length}`;
       }
@@ -145,7 +152,7 @@ export function attachLightbox(root: HTMLElement): () => void {
             size,
             tools: head,
             keyTargets: [stage, head],
-            onChange: (scale, fit) => {
+            onChange: (...[scale, fit]) => {
               view.scale = scale;
               view.fit = fit;
               const zoomed = scale > fit + ZOOM_EPSILON;
@@ -253,7 +260,7 @@ export function attachLightbox(root: HTMLElement): () => void {
       if (
         opener &&
         root.contains(opener) &&
-        ownsElement(root, opener) &&
+        ownsElement({ root, element: opener }) &&
         closeOpen === undefined
       ) {
         open(opener);

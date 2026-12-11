@@ -11,16 +11,20 @@ afterAll(holder.close);
 const WIDE = { width: 1280, height: 800 };
 
 /** 右側の目次の中の要素の computed style の値を返却する */
-function styleOf(
-  page: Page,
-  selector: string,
-  property: string,
-): Promise<string> {
+function styleOf({
+  page,
+  selector,
+  property,
+}: {
+  page: Page;
+  selector: string;
+  property: string;
+}): Promise<string> {
   return page
     .locator(selector)
     .first()
     .evaluate(
-      (element, name) => getComputedStyle(element).getPropertyValue(name),
+      (...[element, name]) => getComputedStyle(element).getPropertyValue(name),
       property,
     );
 }
@@ -58,14 +62,14 @@ test("test_hover_rail", async () => {
   await expect(
     page.locator(".mdmark-side-toc-rail").getAttribute("aria-hidden"),
   ).resolves.toBe("true");
-  await expect(styleOf(page, ".mdmark-side-toc-rail", "display")).resolves.toBe(
-    "flex",
-  );
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "opacity"),
+    styleOf({ page, selector: ".mdmark-side-toc-rail", property: "display" }),
+  ).resolves.toBe("flex");
+  await expect(
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "opacity" }),
   ).resolves.toBe("0");
   await expect(
-    styleOf(page, ".mdmark-side-toc-toggle", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-toggle", property: "display" }),
   ).resolves.toBe("none");
   // 階層が深い線ほど短い
   const widths = await page
@@ -85,7 +89,7 @@ test("test_hover_shown", async () => {
   await page.locator(".mdmark-side-toc-rail").hover({ force: true });
   // 検証
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "opacity"),
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "opacity" }),
   ).resolves.toBe("1");
   await expect(panelInViewport(page)).resolves.toBe(true);
   await expect(currentIds(page)).resolves.toEqual(["使用方法"]);
@@ -100,10 +104,14 @@ test("test_hover_shown", async () => {
   ]);
   await expect(page.locator(".mdmark-side-toc-title").count()).resolves.toBe(0);
   await expect(
-    styleOf(page, ".mdmark-side-toc-pin-off", "display"),
+    styleOf({
+      page,
+      selector: ".mdmark-side-toc-pin-off",
+      property: "display",
+    }),
   ).resolves.not.toBe("none");
   await expect(
-    styleOf(page, ".mdmark-side-toc-pin-on", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-pin-on", property: "display" }),
   ).resolves.toBe("none");
   await expect(
     page
@@ -122,10 +130,10 @@ test("test_hover_pinned", async () => {
     page.locator(".mdmark-side-toc-pin").getAttribute("aria-pressed"),
   ).resolves.toBe("true");
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "opacity"),
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "opacity" }),
   ).resolves.toBe("1");
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "position"),
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "position" }),
   ).resolves.toBe("fixed");
   // 本文の列の右端が目次の枠の左端より左にある
   const edges = await page.evaluate(() => ({
@@ -137,20 +145,28 @@ test("test_hover_pinned", async () => {
         .left ?? 0,
   }));
   expect(edges.content).toBeLessThan(edges.panel);
-  await expect(styleOf(page, ".mdmark-side-toc-rail", "display")).resolves.toBe(
-    "none",
-  );
+  await expect(
+    styleOf({ page, selector: ".mdmark-side-toc-rail", property: "display" }),
+  ).resolves.toBe("none");
   await expect(currentIds(page)).resolves.toEqual(["使用方法"]);
   await expect(panelInViewport(page)).resolves.toBe(true);
   // ピン止めした後: 押した後のアイコン（実線の右の列）と選択中の背景
   await expect(
-    styleOf(page, ".mdmark-side-toc-pin-on", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-pin-on", property: "display" }),
   ).resolves.not.toBe("none");
   await expect(
-    styleOf(page, ".mdmark-side-toc-pin-off", "display"),
+    styleOf({
+      page,
+      selector: ".mdmark-side-toc-pin-off",
+      property: "display",
+    }),
   ).resolves.toBe("none");
   await expect(
-    styleOf(page, ".mdmark-side-toc-pin", "background-color"),
+    styleOf({
+      page,
+      selector: ".mdmark-side-toc-pin",
+      property: "background-color",
+    }),
   ).resolves.toBe("rgb(230, 243, 241)");
 });
 
@@ -163,14 +179,14 @@ test("test_fixed_closed", async () => {
   await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("false");
   await expect(toggle.getAttribute("aria-label")).resolves.toBe("目次を表示");
   await expect(
-    styleOf(page, ".mdmark-side-toc-toggle", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-toggle", property: "display" }),
   ).resolves.not.toBe("none");
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "display" }),
   ).resolves.toBe("none");
-  await expect(styleOf(page, ".mdmark-side-toc-rail", "display")).resolves.toBe(
-    "none",
-  );
+  await expect(
+    styleOf({ page, selector: ".mdmark-side-toc-rail", property: "display" }),
+  ).resolves.toBe("none");
 });
 
 // fixed でサイドバーを開くと、今いるセクションの項目をハイライトする（FixedOpen）
@@ -182,12 +198,12 @@ test("test_fixed_open", async () => {
     page.locator(".mdmark-side-toc-toggle").getAttribute("aria-expanded"),
   ).resolves.toBe("true");
   await expect(
-    styleOf(page, ".mdmark-side-toc-panel", "display"),
+    styleOf({ page, selector: ".mdmark-side-toc-panel", property: "display" }),
   ).resolves.toBe("flex");
   await expect(currentIds(page)).resolves.toEqual(["前提"]);
-  await expect(styleOf(page, ".mdmark-side-toc-pin", "display")).resolves.toBe(
-    "none",
-  );
+  await expect(
+    styleOf({ page, selector: ".mdmark-side-toc-pin", property: "display" }),
+  ).resolves.toBe("none");
   await expect(
     page.locator('.mdmark-side-toc nav[aria-label="右側の目次"]').count(),
   ).resolves.toBe(1);
@@ -250,21 +266,21 @@ test("test_hover_changed", async () => {
       .locator('.mdmark-side-toc-list a[data-heading-id="steps"]')
       .getAttribute("aria-label"),
   ).resolves.toBe("手順（変更）");
-  const warning = await styleOf(
+  const warning = await styleOf({
     page,
-    ".mdmark-side-toc-changed",
-    "background-color",
-  );
+    selector: ".mdmark-side-toc-changed",
+    property: "background-color",
+  });
   const bars = await page
     .locator(".mdmark-side-toc-bar")
     .evaluateAll((items) =>
       items.map((bar) => getComputedStyle(bar).backgroundColor),
     );
-  const link = await styleOf(
+  const link = await styleOf({
     page,
-    ".mdmark-side-toc-bar[data-current]",
-    "background-color",
-  );
+    selector: ".mdmark-side-toc-bar[data-current]",
+    property: "background-color",
+  });
   // 線の並び: 文書（変更）・前提・手順（変更・今いる）・準備・追加した節（変更）
   expect(bars[0]).toBe(warning);
   expect(bars[1]).not.toBe(warning);
@@ -357,10 +373,18 @@ test("test_markdown_buttons", async () => {
     .boundingBox();
   expect(box?.width).toBe(box?.height);
   await expect(
-    styleOf(page, ".mdmark-markdown-button", "border-top-style"),
+    styleOf({
+      page,
+      selector: ".mdmark-markdown-button",
+      property: "border-top-style",
+    }),
   ).resolves.toBe("solid");
   await expect(
-    styleOf(page, '.mdmark-side-toc-markdown [role="status"]', "position"),
+    styleOf({
+      page,
+      selector: '.mdmark-side-toc-markdown [role="status"]',
+      property: "position",
+    }),
   ).resolves.toBe("absolute");
   await expect(page.locator(".mdmark-copy-panel").count()).resolves.toBe(0);
   await expect(pageOverflows(page)).resolves.toBe(false);

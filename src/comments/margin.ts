@@ -31,8 +31,8 @@ export function layoutMarkers(options: {
 }): Array<{ center: number; indexes: number[] }> {
   const { lines, markerSize } = options;
   const order = lines
-    .map((line, index) => ({ line, index }))
-    .sort((a, b) => a.line.top - b.line.top);
+    .map((...[line, index]) => ({ line, index }))
+    .sort((...[a, b]) => a.line.top - b.line.top);
   // 上端の近い行を、まとまりの最初の行と比べて 1 つにまとめる
   const groups: Array<{ first: Line; indexes: number[] }> = [];
   for (const { line, index } of order) {
@@ -55,10 +55,13 @@ export function layoutMarkers(options: {
 }
 
 /** マーカーを包む `hidden` の祖先のうち、いちばん外側の要素を返却する */
-function outermostHidden(
-  mark: HTMLElement,
-  content: HTMLElement,
-): HTMLElement | undefined {
+function outermostHidden({
+  mark,
+  content,
+}: {
+  mark: HTMLElement;
+  content: HTMLElement;
+}): HTMLElement | undefined {
   let found: HTMLElement | undefined;
   for (
     let el = mark.parentElement;
@@ -73,10 +76,13 @@ function outermostHidden(
 }
 
 /** 閉じた要素を `aria-controls` で指す開くボタンを返却する */
-function openerOf(
-  hidden: HTMLElement,
-  content: HTMLElement,
-): HTMLElement | undefined {
+function openerOf({
+  hidden,
+  content,
+}: {
+  hidden: HTMLElement;
+  content: HTMLElement;
+}): HTMLElement | undefined {
   if (hidden.id === "") {
     return undefined;
   }
@@ -115,11 +121,11 @@ export function attachMarginMarkers(options: {
     [
       ...content.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
     ].flatMap((mark): Anchor[] => {
-      const hidden = outermostHidden(mark, content);
+      const hidden = outermostHidden({ mark, content });
       if (!hidden) {
         return [{ mark, target: mark }];
       }
-      const opener = openerOf(hidden, content);
+      const opener = openerOf({ hidden, content });
       return opener
         ? [{ mark, target: opener, closed: closedKindOf(hidden) }]
         : [];
@@ -128,11 +134,11 @@ export function attachMarginMarkers(options: {
   /** 閉じた中を外側から開き、マーカーを画面の中ほどまでスクロールして押す */
   const jump = (mark: HTMLElement): void => {
     for (let depth = 0; depth < MAX_OPEN_DEPTH; depth += 1) {
-      const hidden = outermostHidden(mark, content);
+      const hidden = outermostHidden({ mark, content });
       if (!hidden) {
         break;
       }
-      openerOf(hidden, content)?.click();
+      openerOf({ hidden, content })?.click();
     }
     mark.scrollIntoView({ block: "center" });
     mark.click();

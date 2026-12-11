@@ -17,7 +17,13 @@ const normalizePath = (path: string): string => {
 };
 
 /** ライブラリ本体の `resolveIncludePath` と同じ解き方で、マーカーを記載した文書のフォルダを基準に、取り込み先を開いている Markdown のフォルダからのパスにする（拡張機能は単独でまとめるため、ライブラリ本体を読み込まない） */
-const includeKey = (from: string, written: string): string => {
+const includeKey = ({
+  from,
+  written,
+}: {
+  from: string;
+  written: string;
+}): string => {
   const hash = written.indexOf("#");
   const path = hash < 0 ? written : written.slice(0, hash);
   const slash = from.lastIndexOf("/");
@@ -50,10 +56,13 @@ const targetOf = (written: string): string | undefined => {
 };
 
 /** フェンスの行の後の、開いているコードブロックのフェンス（閉じたら `undefined`） */
-const fenceAfter = (
-  fence: string | undefined,
-  opening: string,
-): string | undefined => {
+const fenceAfter = ({
+  fence,
+  opening,
+}: {
+  fence: string | undefined;
+  opening: string;
+}): string | undefined => {
   if (fence === undefined) {
     return opening;
   }
@@ -69,7 +78,7 @@ const findMarkers = (markdown: string): string[] => {
   for (const line of markdown.split(/\r?\n/)) {
     const opening = FENCE_PATTERN.exec(line)?.[1];
     if (opening !== undefined) {
-      fence = fenceAfter(fence, opening);
+      fence = fenceAfter({ fence, opening });
       continue;
     }
     const written =
@@ -83,7 +92,13 @@ const findMarkers = (markdown: string): string[] => {
 };
 
 /** `inner` が `root` の中のパスか */
-const isInside = (root: string, inner: string): boolean => {
+const isInside = ({
+  root,
+  inner,
+}: {
+  root: string;
+  inner: string;
+}): boolean => {
   const path = relative(root, inner);
   return (
     path === "" ||
@@ -107,15 +122,21 @@ export const readIncludes = async (options: {
   const includes: Record<string, string> = {};
   const paths: string[] = [];
   const visited = new Set<string>();
-  const visit = async (text: string, from: string): Promise<void> => {
+  const visit = async ({
+    text,
+    from,
+  }: {
+    text: string;
+    from: string;
+  }): Promise<void> => {
     for (const written of findMarkers(text)) {
-      const key = includeKey(from, written);
+      const key = includeKey({ from, written });
       if (visited.has(key)) {
         continue;
       }
       visited.add(key);
       const file = resolve(baseDir, key);
-      if (!isInside(root, file)) {
+      if (!isInside({ root, inner: file })) {
         continue;
       }
       const content = await readFile(file);
@@ -125,10 +146,10 @@ export const readIncludes = async (options: {
       includes[key] = content;
       paths.push(file);
       if (/\.(?:md|markdown)$/i.test(key)) {
-        await visit(content, key);
+        await visit({ text: content, from: key });
       }
     }
   };
-  await visit(markdown, "");
+  await visit({ text: markdown, from: "" });
   return { includes, paths };
 };

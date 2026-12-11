@@ -164,10 +164,13 @@ function syntaxEntry(syntax: ViewerEmbeds["syntax"]): {
 }
 
 /** 範囲のスクリプトの表の引数。範囲のスクリプトは、範囲のコードの文字を鍵に、CommonJS のコードを包んだ関数で既定のエクスポートを返却する（無いときは空） */
-function htmlScriptsArgument(
-  htmlScripts: ViewerEmbeds["htmlScripts"],
-  hideTraces: boolean | undefined,
-): string {
+function htmlScriptsArgument({
+  htmlScripts,
+  hideTraces,
+}: {
+  htmlScripts: ViewerEmbeds["htmlScripts"];
+  hideTraces: boolean | undefined;
+}): string {
   if (!htmlScripts?.length) {
     return "";
   }
@@ -232,10 +235,10 @@ export function createViewerEntry(options: {
     .map(([name, path]) => `${literal(name)}: ${lazy(path)}`)
     .join(", ");
   const extensions = embeds.extensions.map(lazy).join(", ");
-  const htmlScripts = htmlScriptsArgument(
-    embeds.htmlScripts,
-    options.hideTraces,
-  );
+  const htmlScripts = htmlScriptsArgument({
+    htmlScripts: embeds.htmlScripts,
+    hideTraces: options.hideTraces,
+  });
   const mermaid = embeds.mermaid ? ", mermaid: mermaidModule" : "";
   lines.push(
     `startViewer(document, { parts: ${parts.argument}${syntax.argument}${mermaid}, libraries: { ${libraries} }, extensions: [${extensions}]${htmlScripts} });`,
@@ -333,16 +336,20 @@ function absoluteImageWarnings(markdown: string): string[] {
 }
 
 /** Markdown の画像の相対パス（画像の属性の `poster=` を含む）を、文書のフォルダか `assetsRoot` で探して読み込んだ `data:` URL に替える（フラグメントは後ろに残す）。`assets` を指定したときは `mdmark-asset:{キー}` に替え、`data:` URL を `assets` に入れる。動画・音声は替えない。読み込めない画像は記載したまま残して警告に、絶対 URL の画像は読み込まずに残して警告にする */
-export async function inlineImages(
-  markdown: string,
-  docFile: string,
-  options: {
+export async function inlineImages({
+  markdown,
+  docFile,
+  options = {},
+}: {
+  markdown: string;
+  docFile: string;
+  options?: {
     /** `assets.root` の絶対パス */
     assetsRoot?: string | undefined;
     /** `build` が文書をまたいで共有する、埋めた画像のファイルからキーと `data:` URL を参照する表 */
     assets?: Map<string, { key: string; url: string }>;
-  } = {},
-): Promise<{ markdown: string; warnings: string[] }> {
+  };
+}): Promise<{ markdown: string; warnings: string[] }> {
   const warnings = absoluteImageWarnings(markdown);
   // 同じ `src` は 1 回だけ読み込む
   const urls = new Map<string, string | undefined>();
@@ -405,9 +412,12 @@ async function readImage(target: {
     );
     return undefined;
   }
-  const file = await resolveAssetFile(src, {
-    docDir: dirname(docFile),
-    assetsRoot: options.assetsRoot,
+  const file = await resolveAssetFile({
+    src,
+    options: {
+      docDir: dirname(docFile),
+      assetsRoot: options.assetsRoot,
+    },
   });
   const shared = file === undefined ? undefined : options.assets?.get(file);
   if (shared) {
@@ -443,11 +453,15 @@ function decodeHref(href: string): string {
 }
 
 /** 文書の相対リンクのうち、`.md` を指してまとめる文書に無いものを、記載したままの `href` で記載した順に返却する */
-export function findOutsideLinks(
-  markdown: string,
-  docPath: string,
-  paths: ReadonlySet<string>,
-): string[] {
+export function findOutsideLinks({
+  markdown,
+  docPath,
+  paths,
+}: {
+  markdown: string;
+  docPath: string;
+  paths: ReadonlySet<string>;
+}): string[] {
   const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
   const outside = new Set<string>();
   for (const token of tokens) {
@@ -456,7 +470,7 @@ export function findOutsideLinks(
       if (typeof href !== "string" || href.startsWith("#")) {
         continue;
       }
-      const target = resolveLink(docPath, href);
+      const target = resolveLink({ fromPath: docPath, href });
       if (
         target !== undefined &&
         extname(target) === ".md" &&

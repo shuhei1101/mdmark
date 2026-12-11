@@ -75,7 +75,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 function recordingModule() {
   const record = { draws: 0, detaches: 0 };
   const module = {
-    drawView: (el: HTMLElement) => {
+    drawView: ({ el }: { el: HTMLElement }) => {
       record.draws += 1;
       el.replaceChildren(document.createElement("div"));
       return () => {
@@ -431,7 +431,7 @@ async function recordDrawView() {
     loader: async () => ({
       ...views,
       drawView: (...args: Parameters<typeof views.drawView>) => {
-        calls.push(args[2] as Record<string, unknown> | undefined);
+        calls.push(args[0].hooks as Record<string, unknown> | undefined);
         return views.drawView(...args);
       },
     }),
@@ -562,7 +562,7 @@ test("test_render_now_when_sort_order", async () => {
     loader: async () => ({
       ...views,
       drawView: (...args: Parameters<typeof views.drawView>) => {
-        opts.push(args[1] as Record<string, unknown>);
+        opts.push(args[0].opts as Record<string, unknown>);
         return views.drawView(...args);
       },
     }),

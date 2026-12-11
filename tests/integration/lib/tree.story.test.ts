@@ -39,7 +39,13 @@ function expandedStates(page: Page): Promise<Array<string | null>> {
 }
 
 /** 名前の文字の項目が見えているか */
-function nameVisible(page: Page, text: string): Promise<boolean> {
+function nameVisible({
+  page,
+  text,
+}: {
+  page: Page;
+  text: string;
+}): Promise<boolean> {
   return page
     .locator(".mdmark-tree-name", { hasText: text })
     .first()
@@ -57,7 +63,7 @@ test("test_basic", async () => {
   await expect(list.locator("li.mdmark-tree-file").count()).resolves.toBe(2);
   await expect(page.locator(".mdmark-code-bar").count()).resolves.toBe(0);
   await expect(page.locator("#storybook-root button").count()).resolves.toBe(0);
-  await expect(nameVisible(page, "index.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "index.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["mdmark/"]?.mask).toContain("data:image/svg+xml");
   expect(icons["package.json"]?.mask).toContain("data:image/svg+xml");
@@ -80,7 +86,7 @@ test("test_interactive", async () => {
       .getAttribute("aria-label"),
   ).resolves.toBe("コピー");
   await expect(expandedStates(page)).resolves.toEqual(["true", "true"]);
-  await expect(nameVisible(page, "index.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "index.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["mdmark/"]?.mask).toBe(icons["src/"]?.mask);
 });
@@ -91,7 +97,7 @@ test("test_open_all", async () => {
   const page = await open("open-all");
   // 検証
   await expect(expandedStates(page)).resolves.toEqual(["true", "true", "true"]);
-  await expect(nameVisible(page, "tree.ts")).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "tree.ts" })).resolves.toBe(true);
   const icons = await iconsOf(page);
   expect(icons["app/"]?.mask).toBe(icons["parts/"]?.mask);
 });
@@ -106,8 +112,8 @@ test("test_open_root", async () => {
     "false",
     "false",
   ]);
-  await expect(nameVisible(page, "src/")).resolves.toBe(true);
-  await expect(nameVisible(page, "parts/")).resolves.toBe(false);
+  await expect(nameVisible({ page, text: "src/" })).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "parts/" })).resolves.toBe(false);
   const icons = await iconsOf(page);
   expect(icons["app/"]?.mask).not.toBe(icons["src/"]?.mask);
 });
@@ -122,8 +128,8 @@ test("test_open_levels", async () => {
     "true",
     "false",
   ]);
-  await expect(nameVisible(page, "parts/")).resolves.toBe(true);
-  await expect(nameVisible(page, "tree.ts")).resolves.toBe(false);
+  await expect(nameVisible({ page, text: "parts/" })).resolves.toBe(true);
+  await expect(nameVisible({ page, text: "tree.ts" })).resolves.toBe(false);
 });
 
 // 注釈が全ての行で同じ位置の列に一致し、名前から注釈まで点線でつながり、# を出さない。注釈の中のコード・太字・バッジを描く（Notes）

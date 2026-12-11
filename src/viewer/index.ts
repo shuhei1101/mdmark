@@ -17,15 +17,18 @@ function readPayload(doc: Document): ExportPayload {
 }
 
 /** 書き出した HTML を起動する: 埋めた中身を読み込み、まとめたモジュールと拡張を用意してから、1 文書は描く先の要素に描き、まとめた HTML は画面を起動する。CLI がまとめる入口のモジュールが呼ぶ */
-export async function startViewer(
-  doc: Document,
-  embedded: EmbeddedModules,
-): Promise<void> {
+export async function startViewer({
+  doc,
+  embedded,
+}: {
+  doc: Document;
+  embedded: EmbeddedModules;
+}): Promise<void> {
   const payload = readPayload(doc);
-  await prepareModules(embedded);
+  await prepareModules({ embedded });
   const config = payload.config;
   if (payload.kind === "bundle") {
-    startBundle(doc, payload, config);
+    startBundle({ doc, payload, config });
     return;
   }
   const target = doc.querySelector<HTMLElement>("article.mdmark");
@@ -33,10 +36,11 @@ export async function startViewer(
   if (!target || !entry) {
     throw new Error("描く先の要素か文書がありません");
   }
-  mount(target, {
+  mount({
+    el: target,
     ...renderedOptions({ payload, doc: entry }),
     config,
-    ...knowledgeOptions(payload, entry.docId),
+    ...knowledgeOptions({ payload, docId: entry.docId }),
     ...(payload.icons ? { icons: payload.icons } : {}),
     documentKey: entry.path,
   });

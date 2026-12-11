@@ -150,7 +150,7 @@ ${themeStyle}${importMap}</head>
 import { mount${options.extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(options.distJs)};
 const main = document.querySelector("main");
 const data = JSON.parse(document.getElementById("mdmark-data").textContent);${register}
-mount(main, { rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${options.aliases === undefined ? "" : ", aliases: data.aliases"}${options.documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${options.print ? PRINT_SCRIPT : ""}
+mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${options.aliases === undefined ? "" : ", aliases: data.aliases"}${options.documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${options.print ? PRINT_SCRIPT : ""}
 </script>
 </body>
 </html>

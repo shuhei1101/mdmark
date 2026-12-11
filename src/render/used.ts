@@ -8,10 +8,13 @@ import { renderDocument } from "./index.ts";
 import { MARK_PATTERN } from "./marks.ts";
 
 /** 文書の Markdown からマーカーの名前を取得し、対応表にあるものだけを返却する */
-export function usedLibraryMarks(
-  markdowns: string[],
-  libraries: Record<string, string>,
-): Set<string> {
+export function usedLibraryMarks({
+  markdowns,
+  libraries,
+}: {
+  markdowns: string[];
+  libraries: Record<string, string>;
+}): Set<string> {
   const marks = new Set<string>();
   for (const markdown of markdowns) {
     for (const match of markdown.matchAll(MARK_PATTERN)) {
@@ -56,7 +59,7 @@ export function usesMermaid(options: {
   config: MdmarkConfig;
 }): boolean {
   const config = resolveConfig({ config: options.config });
-  return options.markdowns.some((markdown, position) => {
+  return options.markdowns.some((...[markdown, position]) => {
     const { html } = renderDocument({
       markdown,
       config,

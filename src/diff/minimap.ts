@@ -50,7 +50,13 @@ function clamp(ratio: number): number {
 }
 
 /** スクロール先のスクロールの要素に、帯を 1 本だけ作る。page はスクロール先が画面全体か */
-function createEntry(target: HTMLElement, page: boolean): Entry {
+function createEntry({
+  target,
+  page,
+}: {
+  target: HTMLElement;
+  page: boolean;
+}): Entry {
   const band = parseElement(
     renderDiffMinimap({ marks: [], view: { top: 0, height: 1 } }),
   );
@@ -87,7 +93,13 @@ function createEntry(target: HTMLElement, page: boolean): Entry {
   };
 
   /** スクロール先の中での縦の位置（px）を、スクロール先の全体に対する割合にする */
-  const ratioOf = (element: Element, edge: "top" | "bottom"): number => {
+  const ratioOf = ({
+    element,
+    edge,
+  }: {
+    element: Element;
+    edge: "top" | "bottom";
+  }): number => {
     const rect = element.getBoundingClientRect();
     const origin = page
       ? 0
@@ -122,10 +134,13 @@ function createEntry(target: HTMLElement, page: boolean): Entry {
         if (shown === null) {
           continue;
         }
-        addMark(marks, {
-          kind: line.dataset.kind === "del" ? "del" : "add",
-          top: ratioOf(shown, "top"),
-          bottom: ratioOf(shown, "bottom"),
+        addMark({
+          marks,
+          line: {
+            kind: line.dataset.kind === "del" ? "del" : "add",
+            top: ratioOf({ element: shown, edge: "top" }),
+            bottom: ratioOf({ element: shown, edge: "bottom" }),
+          },
         });
       }
     }
@@ -223,10 +238,13 @@ function createEntry(target: HTMLElement, page: boolean): Entry {
 }
 
 /** 行のマーカーを並びに追加する。直前のマーカーと同じ種類で続いていれば、直前のマーカーを伸ばす */
-function addMark(
-  marks: DiffMinimapMark[],
-  line: { kind: "del" | "add"; top: number; bottom: number },
-): void {
+function addMark({
+  marks,
+  line,
+}: {
+  marks: DiffMinimapMark[];
+  line: { kind: "del" | "add"; top: number; bottom: number };
+}): void {
   const { kind, top, bottom } = line;
   const last = marks.at(-1);
   if (last?.kind === kind && top <= last.top + last.height + MERGE_TOLERANCE) {
@@ -239,7 +257,7 @@ function addMark(
 /** 差分の行の並びのスクロール先（一番近いスクロールする祖先、無ければ画面）の右端に、帯を 1 本だけ配置してマーカーと今見えている範囲の枠を並べ、押す・押したまま動かすで送信する。同じスクロール先の 2 つ目以降の差分は同じ帯にマーカーを追加する。返却する関数でこの行を帯から除外し、行が無くなったら帯と受け取りを解除する */
 export function attachMinimap(lines: HTMLElement): () => void {
   const { target, page } = findScrollContainer(lines);
-  const entry = minimaps.get(target) ?? createEntry(target, page);
+  const entry = minimaps.get(target) ?? createEntry({ target, page });
   minimaps.set(target, entry);
   entry.lines.add(lines);
   entry.sync();

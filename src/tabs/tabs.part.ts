@@ -50,13 +50,13 @@ export function renderTabs(options: {
   const tablist = mounted
     ? `<div class="mdmark-tablist" role="tablist">${titles
         .map(
-          (title, index) =>
+          (...[title, index]) =>
             `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml(id)}-tab-${index}" aria-controls="${escapeHtml(id)}-panel-${index}" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}">${withoutLinks(title)}</button>`,
         )
         .join("")}</div>`
     : "";
   const body = panels
-    .map((panel, index) => {
+    .map((...[panel, index]) => {
       const attributes = mounted
         ? ` role="tabpanel" id="${escapeHtml(id)}-panel-${index}" aria-labelledby="${escapeHtml(id)}-tab-${index}"${index === selected ? "" : " hidden"}`
         : "";

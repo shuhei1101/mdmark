@@ -37,15 +37,18 @@ type Segment = {
 };
 
 /** 図の全体が表示する枠に収まる倍率。100% を超えない */
-export function fitScale(
-  content: { width: number; height: number },
-  box: { width: number; height: number },
-): number {
+export function fitScale({
+  content,
+  box,
+}: {
+  content: { width: number; height: number };
+  box: { width: number; height: number };
+}): number {
   return Math.min(1, box.width / content.width, box.height / content.height);
 }
 
 /** 点 `from` から `to` への区間を読み込む */
-function segmentOf(from: Point, to: Point): Segment {
+function segmentOf({ from, to }: { from: Point; to: Point }): Segment {
   const horizontal = from[1] === to[1];
   const start = horizontal ? from[0] : from[1];
   const end = horizontal ? to[0] : to[1];
@@ -59,7 +62,7 @@ function segmentOf(from: Point, to: Point): Segment {
 }
 
 /** 2 つの区間が同じ向きで、同じ線の上で重なるか */
-function overlaps(a: Segment, b: Segment): boolean {
+function overlaps({ a, b }: { a: Segment; b: Segment }): boolean {
   return (
     a.horizontal === b.horizontal &&
     a.direction === b.direction &&
@@ -80,14 +83,16 @@ function offsetOverlaps(wires: MdmarkDiagramWire[]): Map<string, Point[]> {
       if (!from || !to) {
         continue;
       }
-      let segment = segmentOf(from, to);
-      const count = placed.filter((other) => overlaps(segment, other)).length;
+      let segment = segmentOf({ from, to });
+      const count = placed.filter((other) =>
+        overlaps({ a: segment, b: other }),
+      ).length;
       if (count > 0) {
         // 横の区間は y を、縦の区間は x をずらす。区間の両端の点が動くので、つながる区間は伸び縮みする
         const axis = segment.horizontal ? 1 : 0;
         from[axis] += count * OVERLAP_OFFSET;
         to[axis] += count * OVERLAP_OFFSET;
-        segment = segmentOf(from, to);
+        segment = segmentOf({ from, to });
       }
       placed.push(segment);
     }
@@ -110,7 +115,13 @@ function segmentsOf(points: Point[]): Array<{ from: Point; to: Point }> {
 }
 
 /** 横の区間が縦の区間と交わるか。端の点どうしが接するものは交差にしない */
-function crossesVertical(segment: Segment, vertical: Segment): boolean {
+function crossesVertical({
+  segment,
+  vertical,
+}: {
+  segment: Segment;
+  vertical: Segment;
+}): boolean {
   const x = vertical.fixed;
   return (
     x > segment.low + JUMP_RADIUS &&
@@ -121,19 +132,23 @@ function crossesVertical(segment: Segment, vertical: Segment): boolean {
 }
 
 /** 横の区間 `segment` が、ほかの線の縦の区間と交わる x を集める。端の点どうしが接するものは交差にしない */
-function crossings(
-  segment: Segment,
-  owner: string,
-  all: Map<string, Point[]>,
-): number[] {
+function crossings({
+  segment,
+  owner,
+  all,
+}: {
+  segment: Segment;
+  owner: string;
+  all: Map<string, Point[]>;
+}): number[] {
   const xs: number[] = [];
   for (const [id, points] of all) {
     if (id === owner) {
       continue;
     }
     for (const { from, to } of segmentsOf(points)) {
-      const vertical = segmentOf(from, to);
-      if (!vertical.horizontal && crossesVertical(segment, vertical)) {
+      const vertical = segmentOf({ from, to });
+      if (!vertical.horizontal && crossesVertical({ segment, vertical })) {
         xs.push(vertical.fixed);
       }
     }
@@ -142,19 +157,23 @@ function crossings(
 }
 
 /** 線の 1 つの区間の svg のパスを返却する。横の区間はほかの線の縦の区間と交わる点に半円の弧を入れる */
-function segmentPath(
-  pair: { from: Point; to: Point },
-  owner: string,
-  all: Map<string, Point[]>,
-): string {
+function segmentPath({
+  pair,
+  owner,
+  all,
+}: {
+  pair: { from: Point; to: Point };
+  owner: string;
+  all: Map<string, Point[]>;
+}): string {
   const { from, to } = pair;
-  const segment = segmentOf(from, to);
+  const segment = segmentOf({ from, to });
   let path = "";
   if (segment.horizontal && segment.direction !== 0) {
     const direction = segment.direction;
     // 進む向きの順に飛び越える。右へも左へも上へふくらませる
-    const xs = crossings(segment, owner, all).sort(
-      (a, b) => (a - b) * direction,
+    const xs = crossings({ segment, owner, all }).sort(
+      (...[a, b]) => (a - b) * direction,
     );
     const sweep = direction > 0 ? 1 : 0;
     for (const x of xs) {
@@ -175,7 +194,7 @@ export function jumpPaths(wires: MdmarkDiagramWire[]): Map<string, string> {
     }
     let path = `M${first[0]},${first[1]}`;
     for (const pair of segmentsOf(points)) {
-      path += segmentPath(pair, id, shifted);
+      path += segmentPath({ pair, owner: id, all: shifted });
     }
     paths.set(id, path);
   }
@@ -221,7 +240,7 @@ export function stackSeries(
   const positive: number[] = [];
   const negative: number[] = [];
   return series.map((points) =>
-    points.map((value, index) => {
+    points.map((...[value, index]) => {
       const totals = value >= 0 ? positive : negative;
       const from = totals[index] ?? 0;
       const to = tidy(from + value);

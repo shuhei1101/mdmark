@@ -32,7 +32,13 @@ const BaseElement: typeof HTMLElement =
     : HTMLElement;
 
 /** 部品の定義を `directive` のマーカーの範囲の Markdown にする */
-const directiveMarkdown = (directive: DiagramDirective, json: string): string =>
+const directiveMarkdown = ({
+  directive,
+  json,
+}: {
+  directive: DiagramDirective;
+  json: string;
+}): string =>
   [
     `<!-- ${directive} -->`,
     "",
@@ -95,7 +101,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
       return;
     }
     const json = JSON.stringify(this.#definition) ?? "";
-    const result = readDefinition(this.directive, [json]);
+    const result = readDefinition({
+      directive: this.directive,
+      blocks: [json],
+    });
     if (!result.ok) {
       this.#detach?.();
       this.#detach = undefined;
@@ -114,7 +123,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
   }
 
   /** 図の枠と図の部品を描いて操作を付け、前の図の枠の高さと拡大の倍率を戻す */
-  #draw(json: string, definition: Definition): void {
+  #draw(...[json, definition]: [json: string, definition: Definition]): void {
     const previous = this.querySelector<HTMLElement>(
       ".mdmark-diagram-viewport",
     );
@@ -122,7 +131,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
     const ratio = previous ? zoomControlOf(previous)?.ratio() : undefined;
     this.#detach?.();
     const root = this.#container(
-      render(directiveMarkdown(this.directive, json)),
+      render({
+        markdown: directiveMarkdown({ directive: this.directive, json }),
+      }),
     );
     this.replaceChildren(root);
     const detachers = [
@@ -150,8 +161,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
 
   /** 図の部品に固有の操作を付け、解除する関数を返却する */
   protected attachPart(
-    _root: HTMLElement,
-    _definition: Definition,
+    ...[_root, _definition]: [_root: HTMLElement, _definition: Definition]
   ): () => void {
     return () => {};
   }
@@ -175,18 +185,24 @@ export class MdmarkParamGraphElement extends DiagramElement<MdmarkParamDefinitio
   protected readonly directive = "param";
 
   protected override attachPart(
-    root: HTMLElement,
-    definition: MdmarkParamDefinition,
+    ...[root, definition]: [
+      root: HTMLElement,
+      definition: MdmarkParamDefinition,
+    ]
   ): () => void {
-    return attachParams(root, [definition], {
-      onChange: (key, value) => {
-        this.dispatchEvent(
-          new CustomEvent<MdmarkParamChangeDetail>("mdmark-param-change", {
-            detail: { key, value },
-            bubbles: true,
-            composed: true,
-          }),
-        );
+    return attachParams({
+      root,
+      definitions: [definition],
+      options: {
+        onChange: (...[key, value]) => {
+          this.dispatchEvent(
+            new CustomEvent<MdmarkParamChangeDetail>("mdmark-param-change", {
+              detail: { key, value },
+              bubbles: true,
+              composed: true,
+            }),
+          );
+        },
       },
     });
   }

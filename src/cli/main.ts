@@ -101,18 +101,18 @@ type CommandContext = {
 /** コマンドの名前から、動かす関数を参照する表 */
 const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
   init: ({ values, rest, root, io }) =>
-    runInit(
-      {
+    runInit({
+      options: {
         dir: resolve(io.cwd, rest[0] ?? "."),
         js: values.js === true,
         templatesDir: join(root, "templates"),
         version: cliVersion(),
       },
       io,
-    ),
+    }),
   check: async ({ values, io }) =>
-    runCheck(
-      {
+    runCheck({
+      options: {
         config: values.config,
         base: values.base,
         text: values.text === STDIN_TEXT ? await readStdin() : values.text,
@@ -120,14 +120,14 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
         key: values.key,
       },
       io,
-    ),
+    }),
   export: ({ values, rest, root, io }) => {
     const file = rest[0];
     if (file === undefined) {
       throw new CliError("export には書き出す文書のパスが要ります。");
     }
-    return runExport(
-      {
+    return runExport({
+      options: {
         file,
         out: values.out,
         config: values.config,
@@ -135,35 +135,35 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
         keepTraces: values["keep-traces"] === true,
       },
       io,
-    );
+    });
   },
   "export-markdown": ({ values, rest, root, io }) => {
     const file = rest[0];
     if (file === undefined) {
       throw new CliError("export-markdown には書き出す文書のパスが要ります。");
     }
-    return runExportMarkdown(
-      {
+    return runExportMarkdown({
+      options: {
         file,
         out: values.out,
         config: values.config,
         distDir: join(root, "dist"),
       },
       io,
-    );
+    });
   },
   build: ({ values, root, io }) =>
-    runBuild(
-      {
+    runBuild({
+      options: {
         config: values.config,
         distDir: join(root, "dist"),
         keepTraces: values["keep-traces"] === true,
       },
       io,
-    ),
+    }),
   upgrade: ({ values, root, io, ask }) =>
-    runUpgrade(
-      {
+    runUpgrade({
+      options: {
         config: values.config,
         settings: values.settings === true,
         plan: values.plan === true,
@@ -174,7 +174,7 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
       },
       io,
       ask,
-    ),
+    }),
   serve: ({ root, io }) => {
     // SIGINT と SIGTERM を、常駐サーバーを止める合図にする
     const controller = new AbortController();
@@ -192,11 +192,15 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
 };
 
 /** 最初の引数のコマンド名で `init`・`check`・`export`・`export-markdown`・`build`・`upgrade`・`serve` を呼び分け、終了コードを返却する */
-export async function main(
-  argv: string[],
-  io: CliIo,
-  ask: Prompter,
-): Promise<0 | 1> {
+export async function main({
+  argv,
+  io,
+  ask,
+}: {
+  argv: string[];
+  io: CliIo;
+  ask: Prompter;
+}): Promise<0 | 1> {
   try {
     const { values, positionals } = parseArgs({
       args: argv,
@@ -233,16 +237,16 @@ export async function main(
 
 // `node dist/cli.js` などで入口として実行されたときだけ実行する
 if (import.meta.main) {
-  process.exitCode = await main(
-    process.argv.slice(2),
-    {
+  process.exitCode = await main({
+    argv: process.argv.slice(2),
+    io: {
       cwd: process.cwd(),
       stdout: (line) => console.log(line),
       stderr: (line) => console.error(line),
     },
-    createLinePrompter({
+    ask: createLinePrompter({
       input: process.stdin,
       write: (line) => console.error(line),
     }),
-  );
+  });
 }

@@ -17,17 +17,20 @@ export type SequenceView = {
 };
 
 /** 並び順・閉じたブロック・中だけを描くブロックから、表示する参加者と行を返す */
-export const sequenceRows = (
-  sequence: Sequence,
-  view: SequenceView,
-): { participants: string[]; rows: SequenceRow[]; headRows: number } => {
+export const sequenceRows = ({
+  sequence,
+  view,
+}: {
+  sequence: Sequence;
+  view: SequenceView;
+}): { participants: string[]; rows: SequenceRow[]; headRows: number } => {
   const entered =
     view.entered === undefined ? undefined : sequence.fragments[view.entered];
   const inScope = (message: number) =>
     entered === undefined ||
     (message >= entered.start && message < entered.end);
   const used = new Set<string>();
-  sequence.messages.forEach((message, index) => {
+  sequence.messages.forEach((...[message, index]) => {
     if (inScope(index)) {
       used.add(message.from);
       used.add(message.to);
@@ -48,7 +51,7 @@ export const sequenceRows = (
   /** メッセージを含む最も外側の閉じたブロック（中だけを描くブロックの外は数えない） */
   const closedOf = (message: number): number | undefined => {
     let found: number | undefined;
-    sequence.fragments.forEach((fragment, index) => {
+    sequence.fragments.forEach((...[fragment, index]) => {
       if (!collapsed.has(index) || index === view.entered) return;
       if (message < fragment.start || message >= fragment.end) return;
       if (outsideEntered(fragment)) return;
@@ -61,13 +64,13 @@ export const sequenceRows = (
   };
   const rows: SequenceRow[] = [];
   const emitted = new Set<number>();
-  sequence.messages.forEach((_message, index) => {
+  sequence.messages.forEach((...[_message, index]) => {
     if (!inScope(index)) return;
     for (const [n, note] of sequence.notes.entries()) {
       if (note.after === index)
         rows.push({ kind: "gap" }, { kind: "note", note: n });
     }
-    sequence.fragments.forEach((fragment, f) => {
+    sequence.fragments.forEach((...[fragment, f]) => {
       if (
         fragment.start !== index ||
         collapsed.has(f) ||
@@ -76,7 +79,7 @@ export const sequenceRows = (
         return;
       if (f !== view.entered && outsideEntered(fragment)) return;
       rows.push({ kind: "gap" }, { kind: "fragment", fragment: f });
-      fragment.sections.forEach((section, s) => {
+      fragment.sections.forEach((...[section, s]) => {
         if (s > 0 && section.start === index)
           rows.push(
             { kind: "gap" },
@@ -84,9 +87,9 @@ export const sequenceRows = (
           );
       });
     });
-    sequence.fragments.forEach((fragment, f) => {
+    sequence.fragments.forEach((...[fragment, f]) => {
       if (collapsed.has(f) || closedOf(index) !== undefined) return;
-      fragment.sections.forEach((section, s) => {
+      fragment.sections.forEach((...[section, s]) => {
         if (s > 0 && section.start === index && fragment.start !== index)
           rows.push(
             { kind: "gap" },
@@ -103,7 +106,7 @@ export const sequenceRows = (
           fragment === undefined
             ? 0
             : sequence.messages.filter(
-                (_m, i) =>
+                (...[_m, i]) =>
                   i >= fragment.start && i < fragment.end && inScope(i),
               ).length;
         rows.push({ kind: "collapsed", fragment: closed, count });

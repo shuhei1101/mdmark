@@ -41,7 +41,13 @@ function controlledList(toggle: Element): HTMLElement | null {
 }
 
 /** フォルダを開く・閉じる。閉じた入れ子の `ul` は `hidden="until-found"` にして、ページ内検索が中を見つけられるようにする */
-export function setFolderOpen(toggle: Element, open: boolean): void {
+export function setFolderOpen({
+  toggle,
+  open,
+}: {
+  toggle: Element;
+  open: boolean;
+}): void {
   toggle.setAttribute("aria-expanded", String(open));
   const list = controlledList(toggle);
   if (open) {
@@ -52,21 +58,33 @@ export function setFolderOpen(toggle: Element, open: boolean): void {
 }
 
 /** 押したフォルダを開閉する。`deep` が真なら、入れ子のフォルダも同じ向きにする */
-function toggleFolder(toggle: Element, deep: boolean): void {
+function toggleFolder({
+  toggle,
+  deep,
+}: {
+  toggle: Element;
+  deep: boolean;
+}): void {
   const open = toggle.getAttribute("aria-expanded") !== "true";
-  setFolderOpen(toggle, open);
+  setFolderOpen({ toggle, open });
   if (!deep) {
     return;
   }
   for (const inner of controlledList(toggle)?.querySelectorAll(
     ".mdmark-tree-toggle",
   ) ?? []) {
-    setFolderOpen(inner, open);
+    setFolderOpen({ toggle: inner, open });
   }
 }
 
 /** リストの中の要素の、ルートを 0 とした深さ（入れ子の `ul` の数）を返却する */
-function depthOf(element: Element, list: Element): number {
+function depthOf({
+  element,
+  list,
+}: {
+  element: Element;
+  list: Element;
+}): number {
   let depth = 0;
   for (
     let parent = element.parentElement;
@@ -95,10 +113,13 @@ function nestedIndent(list: HTMLElement): number {
 }
 
 /** 行の名前の文字の幅（「ほかにもある」はスクリーンリーダーの文だけなので 0） */
-function nameWidth(
-  row: HTMLElement,
-  context: CanvasRenderingContext2D,
-): number {
+function nameWidth({
+  row,
+  context,
+}: {
+  row: HTMLElement;
+  context: CanvasRenderingContext2D;
+}): number {
   if (row.closest(".mdmark-tree-more")) {
     return 0;
   }
@@ -112,10 +133,13 @@ function headKind(head: Element | null): "toggle" | "plain" {
 }
 
 /** 見えている行の名前の塊の幅から文字の幅（注釈を持つ行は注釈の前の間も）を引き、名前の塊の種類ごとに文字の前の幅を求める */
-function measureLeads(
-  rows: HTMLElement[],
-  measure: { textWidth: (row: HTMLElement) => number; gap: number },
-): Map<string, number> {
+function measureLeads({
+  rows,
+  measure,
+}: {
+  rows: HTMLElement[];
+  measure: { textWidth: (row: HTMLElement) => number; gap: number };
+}): Map<string, number> {
   const leads = new Map<string, number>();
   for (const row of rows) {
     const head = row.firstElementChild;
@@ -139,7 +163,13 @@ function measureLeads(
 }
 
 /** 注釈の左端を、注釈を持つ全ての行で同じ位置にそろえる値（`--mdmark-tree-note-start`・`--mdmark-tree-indent` と各行の `--mdmark-tree-depth`）を `tree` に入れ、取り除く関数を返却する */
-function alignNotes(tree: HTMLElement, list: HTMLElement): () => void {
+function alignNotes({
+  tree,
+  list,
+}: {
+  tree: HTMLElement;
+  list: HTMLElement;
+}): () => void {
   const rows = [...list.querySelectorAll<HTMLElement>(".mdmark-tree-row")];
   const noted = rows.filter((row) =>
     row.querySelector(":scope > .mdmark-tree-note"),
@@ -159,17 +189,20 @@ function alignNotes(tree: HTMLElement, list: HTMLElement): () => void {
   const em = Number.parseFloat(style.fontSize);
   const indent = nestedIndent(list);
   const context = measureContext;
-  const textWidth = (row: HTMLElement): number => nameWidth(row, context);
+  const textWidth = (row: HTMLElement): number => nameWidth({ row, context });
   // 注釈の列の最小の幅を削除してから、見えている行の名前の塊の幅（山形・アイコンを含む）から文字の幅を参照して、名前の塊の種類ごとに文字の前の幅を求める
   tree.style.removeProperty("--mdmark-tree-note-start");
-  const leads = measureLeads(rows, { textWidth, gap: NOTE_GAP_EM * em });
+  const leads = measureLeads({
+    rows,
+    measure: { textWidth, gap: NOTE_GAP_EM * em },
+  });
   /** 行の名前の塊の、文字の前の幅 */
   const leadOf = (row: HTMLElement): number =>
     leads.get(headKind(row.firstElementChild)) ?? [...leads.values()][0] ?? 0;
   tree.style.setProperty("--mdmark-tree-indent", `${indent}px`);
   let widest = 0;
   for (const row of noted) {
-    const depth = depthOf(row, list);
+    const depth = depthOf({ element: row, list });
     row.style.setProperty("--mdmark-tree-depth", String(depth));
     widest = Math.max(
       widest,
@@ -184,16 +217,20 @@ function alignNotes(tree: HTMLElement, list: HTMLElement): () => void {
 export function alignFileTreeNotes(tree: HTMLElement): void {
   const list = tree.querySelector<HTMLElement>(":scope > .mdmark-tree-list");
   if (list) {
-    alignNotes(tree, list);
+    alignNotes({ tree, list });
   }
 }
 
 /** ファイルツリー 1 つに、帯・開閉のボタン・コピーを付け、取り除く関数を返却する */
-function attachTree(
-  tree: HTMLElement,
-  root: HTMLElement,
-  states: PartStates | undefined,
-): () => void {
+function attachTree({
+  tree,
+  root,
+  states,
+}: {
+  tree: HTMLElement;
+  root: HTMLElement;
+  states: PartStates | undefined;
+}): () => void {
   const list = tree.querySelector<HTMLElement>(":scope > .mdmark-tree-list");
   if (!list) {
     return () => {};
@@ -251,7 +288,7 @@ function attachTree(
   // フォルダの名前を開閉のボタンで包み、開く階層より深いフォルダを閉じる
   list
     .querySelectorAll<HTMLElement>("li.mdmark-tree-folder")
-    .forEach((folder, index) => {
+    .forEach((...[folder, index]) => {
       const nested = folder.querySelector<HTMLElement>(":scope > ul");
       const name = folder.querySelector<HTMLElement>(
         ":scope > .mdmark-tree-row > .mdmark-tree-name",
@@ -267,18 +304,18 @@ function attachTree(
       button.setAttribute("aria-controls", nested.id);
       row.insertBefore(button, name);
       button.append(name);
-      setFolderOpen(
-        button,
-        startOpen({
+      setFolderOpen({
+        toggle: button,
+        open: startOpen({
           states,
           key: keyOf(button),
           marker,
-          markerOpen: folderOpenByDefault(
-            depthOf(folder, list),
-            tree.dataset.open,
-          ),
+          markerOpen: folderOpenByDefault({
+            depth: depthOf({ element: folder, list }),
+            open: tree.dataset.open,
+          }),
         }),
-      );
+      });
       cleanups.push(() => {
         row.insertBefore(name, button);
         button.remove();
@@ -294,7 +331,7 @@ function attachTree(
         ? event.target.closest(".mdmark-tree-toggle")
         : null;
     if (toggle && list.contains(toggle)) {
-      toggleFolder(toggle, event.shiftKey);
+      toggleFolder({ toggle, deep: event.shiftKey });
       record(toggle);
       if (event.shiftKey) {
         for (const inner of controlledList(toggle)?.querySelectorAll(
@@ -322,7 +359,7 @@ function attachTree(
               ?.querySelector(":scope > .mdmark-tree-row > .mdmark-tree-toggle")
           : null;
       if (toggle) {
-        setFolderOpen(toggle, true);
+        setFolderOpen({ toggle, open: true });
       }
     }
   };
@@ -407,11 +444,11 @@ function attachTree(
   });
 
   // 注釈の列: 書体を読み込み終えてからももう一度測る
-  let resetNotes = alignNotes(tree, list);
+  let resetNotes = alignNotes({ tree, list });
   void document.fonts?.ready.then(() => {
     if (!detached) {
       resetNotes();
-      resetNotes = alignNotes(tree, list);
+      resetNotes = alignNotes({ tree, list });
     }
   });
   cleanups.push(() => resetNotes());
@@ -425,13 +462,17 @@ function attachTree(
 }
 
 /** 描いた要素の中のファイルツリーに、帯とコピーのボタン・フォルダの開閉・注釈の列の位置を付け、まとめて削除して `render` の出した状態に戻す関数を返却する */
-export function attachFileTrees(
-  root: HTMLElement,
-  states?: PartStates,
-): () => void {
-  const detachers = ownedElements<HTMLElement>(root, "div.mdmark-tree").map(
-    (tree) => attachTree(tree, root, states),
-  );
+export function attachFileTrees({
+  root,
+  states,
+}: {
+  root: HTMLElement;
+  states?: PartStates;
+}): () => void {
+  const detachers = ownedElements<HTMLElement>({
+    root,
+    selector: "div.mdmark-tree",
+  }).map((tree) => attachTree({ tree, root, states }));
   return () => {
     for (const detach of detachers.reverse()) {
       detach();

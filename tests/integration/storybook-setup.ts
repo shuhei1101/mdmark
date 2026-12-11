@@ -66,11 +66,15 @@ async function findFreePorts(count: number): Promise<number[]> {
 }
 
 /** 子プロセスを自分のプロセスグループで発生させ、出力を集める */
-function start(
-  command: string,
-  args: string[],
-  env: Record<string, string>,
-): { child: ChildProcess; output: () => string } {
+function start({
+  command,
+  args,
+  env,
+}: {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+}): { child: ChildProcess; output: () => string } {
   const chunks: string[] = [];
   const child = spawn(command, args, {
     cwd: REPO_ROOT,
@@ -91,10 +95,13 @@ function stop(child: ChildProcess): void {
 }
 
 /** Storybook の索引が 200 を返却するまで待つ。子プロセスが先に終わったら出力を添えて失敗する */
-async function waitUntilReady(
-  url: string,
-  storybook: { child: ChildProcess; output: () => string },
-): Promise<void> {
+async function waitUntilReady({
+  url,
+  storybook,
+}: {
+  url: string;
+  storybook: { child: ChildProcess; output: () => string };
+}): Promise<void> {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (storybook.child.exitCode !== null) {
@@ -116,12 +123,16 @@ async function waitUntilReady(
 async function startOnce(): Promise<{ url: string; stopAll: () => void }> {
   const [renderPort, storybookPort] = await findFreePorts(2);
   const url = `http://${HOST}:${storybookPort}`;
-  const render = start(process.execPath, ["scripts/storybook-render.ts"], {
-    RENDER_PORT: String(renderPort),
+  const render = start({
+    command: process.execPath,
+    args: ["scripts/storybook-render.ts"],
+    env: {
+      RENDER_PORT: String(renderPort),
+    },
   });
-  const storybook = start(
-    "npx",
-    [
+  const storybook = start({
+    command: "npx",
+    args: [
       "storybook",
       "dev",
       "--ci",
@@ -132,14 +143,14 @@ async function startOnce(): Promise<{ url: string; stopAll: () => void }> {
       "-p",
       String(storybookPort),
     ],
-    { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
-  );
+    env: { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
+  });
   const stopAll = () => {
     stop(storybook.child);
     stop(render.child);
   };
   try {
-    await waitUntilReady(url, storybook);
+    await waitUntilReady({ url, storybook });
   } catch (error) {
     stopAll();
     throw error;
@@ -166,11 +177,11 @@ async function startBrowserServer(
   storybookUrl: string,
 ): Promise<{ wsEndpoint: string; stop: () => void }> {
   // Vitest が読み込んだ globalSetup の中で Playwright を呼ぶと、Playwright が取るスタックトレースを vite の module runner が読めずに失敗するため、別のプロセスで起動する
-  const server = start(
-    process.execPath,
-    ["tests/integration/browser-server.ts", storybookUrl],
-    {},
-  );
+  const server = start({
+    command: process.execPath,
+    args: ["tests/integration/browser-server.ts", storybookUrl],
+    env: {},
+  });
   const deadline = Date.now() + BROWSER_READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const line = server

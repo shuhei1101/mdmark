@@ -68,10 +68,13 @@ const API_TARGET = {
 };
 
 /** 一致の行・始まり・終わりで本文を切り出した文字 */
-function cut(
-  body: string,
-  match: Pick<MdmarkMatch, "line" | "start" | "end">,
-): string {
+function cut({
+  body,
+  match,
+}: {
+  body: string;
+  match: Pick<MdmarkMatch, "line" | "start" | "end">;
+}): string {
   return (body.split("\n")[match.line - 1] ?? "").slice(match.start, match.end);
 }
 
@@ -117,7 +120,7 @@ test("test_normal", async () => {
     end: 23,
   });
   for (const match of inGuide) {
-    expect(cut(guide, match)).toBe(match.text);
+    expect(cut({ body: guide, match })).toBe(match.text);
   }
   // 文書自身の別名 `公開関数` は一致にならない
   expect(matches.byDocument.api?.map((match) => match.id)).toEqual(["ws"]);
@@ -215,7 +218,7 @@ test("test_normal_when_embedded_html_and_diagram", async () => {
   ]);
   expect(inGuide.map((match) => match.line)).toEqual([6, 16]);
   for (const match of inGuide) {
-    expect(cut(guide, match)).toBe(match.text);
+    expect(cut({ body: guide, match })).toBe(match.text);
   }
   expect(matches.targets).toEqual([WS_TARGET]);
 });
@@ -266,10 +269,12 @@ test("test_normal_when_escaped_text", async () => {
   ]);
   // 本文に記載したままの範囲を切り出すと、実体参照を戻したときに `text` と同じになる
   for (const match of inGuide) {
-    expect(cut(guide, match).replaceAll("&amp;", "&")).toBe(match.text);
+    expect(cut({ body: guide, match }).replaceAll("&amp;", "&")).toBe(
+      match.text,
+    );
   }
   const ab = inGuide.find((match) => match.id === "ab");
-  expect(ab && cut(guide, ab)).toBe("A&amp;B");
+  expect(ab && cut({ body: guide, match: ab })).toBe("A&amp;B");
   // 表の 2 つのセルの一致は、同じ行のそれぞれのセルの位置を指す
   const cells = inGuide.filter((match) => match.line === 13);
   expect(cells.map((match) => [match.text, match.start, match.end])).toEqual([
@@ -357,7 +362,7 @@ test("test_normal_when_avoided_term", async () => {
   ]);
   for (const match of avoided) {
     expect(match).toMatchObject({ ...WS_TARGET, text: "作業場" });
-    expect(cut(guide, match)).toBe("作業場");
+    expect(cut({ body: guide, match })).toBe("作業場");
   }
   // byDocument はやめた言い方を一致にしない
   expect(matches.byDocument.guide?.map((match) => match.text)).toEqual([
@@ -387,7 +392,7 @@ test("test_normal_when_notation_differs", async () => {
   });
   // 検証
   const found = matches.byDocument.guide ?? [];
-  expect(found.map((match) => cut(guide, match))).toEqual([
+  expect(found.map((match) => cut({ body: guide, match }))).toEqual([
     "ﾜｰｸｽﾍﾟｰｽ",
     "ＷＳ",
     "ws",
@@ -413,7 +418,9 @@ test("test_normal_when_notation_differs", async () => {
     text: "workplace",
     line: 3,
   });
-  expect(cut(guide, avoided[0] as MdmarkMatch)).toBe("WorkPlace");
+  expect(cut({ body: guide, match: avoided[0] as MdmarkMatch })).toBe(
+    "WorkPlace",
+  );
   expect(matches.targets).toEqual([WS_TARGET]);
 });
 
@@ -493,7 +500,7 @@ test("test_normal_when_aliases", async () => {
       description: "ライブラリ本体の単体テストを流す",
       text: "単体テスト",
     });
-    expect(cut(guide, match)).toBe("単体テスト");
+    expect(cut({ body: guide, match })).toBe("単体テスト");
   }
   expect(matches.targets.map((target) => target.id)).toEqual(["unit-test"]);
   const avoided = matches.avoided.guide ?? [];
@@ -541,7 +548,7 @@ function tableHeavyMarkdown(): string {
       "<!-- /table -->",
       "",
     ].join("\n");
-  return Array.from({ length: 16 }, (_, index) => table(index)).join("\n");
+  return Array.from({ length: 16 }, (...[_, index]) => table(index)).join("\n");
 }
 
 /** `no` 番目の単語（5〜20 文字のかなと漢字の後ろに 3 桁の連番） */
@@ -549,7 +556,7 @@ function word(no: number): string {
   const length = 5 + (no % 16);
   const head = Array.from(
     { length },
-    (_, at) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
+    (...[_, at]) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
   ).join("");
   return `${head}${String(no).padStart(3, "0")}`;
 }
@@ -558,7 +565,7 @@ function word(no: number): string {
 test("test_normal_when_many_documents_and_terms", async () => {
   // 準備
   const { collectMatches } = await loadBuilt();
-  const numbers = Array.from({ length: WORD_COUNT }, (_, at) => at + 1);
+  const numbers = Array.from({ length: WORD_COUNT }, (...[_, at]) => at + 1);
   const index: MdmarkIndex = {
     schema: 2,
     docs: [

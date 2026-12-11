@@ -116,14 +116,12 @@ export type MdmarkColumnsChange = {
 
 /** `mount` の戻り値 */
 export type MountHandle = {
-  /** 本文だけを再描画する。設定は `mount` に指定したものを使用する。`options.baseMarkdown` を指定すると比較元を差し替え、`null` で削除する。`options.includes` を指定すると取り込む文書の表を差し替える。`destroy` の後は何もしない */
-  update: (
-    markdown: string,
-    options?: {
-      baseMarkdown?: string | null;
-      includes?: Record<string, string>;
-    },
-  ) => void;
+  /** 本文だけを再描画する。設定は `mount` に指定したものを使用する。`baseMarkdown` を指定すると比較元を差し替え、`null` で削除する。`includes` を指定すると取り込む文書の表を差し替える。`destroy` の後は何もしない */
+  update: (options: {
+    markdown: string;
+    baseMarkdown?: string | null;
+    includes?: Record<string, string>;
+  }) => void;
   /** 要素の中を空にして class `mdmark` とテーマの属性を削除し、印刷の受け取りを解除する。2 回目以降は何もしない */
   destroy: () => void;
   /** 本文を再描画せずにコメントを再読み込みし、マーカーをもう一度付けてから解決する。コメントを付けていないときと `destroy` の後は解決する */
@@ -368,11 +366,14 @@ type MountStates = {
 };
 
 /** 部品の状態の記録を作る。文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で作り、記録が変わるたびに記載する（片付けた後は記載しない）。それ以外はその `mount` の中だけの記録にする */
-const createMountStates = (
-  documentKey: unknown,
-  isDestroyed: () => boolean,
-): MountStates => {
-  const states = createStoredStates(documentKey, isDestroyed);
+const createMountStates = ({
+  documentKey,
+  isDestroyed,
+}: {
+  documentKey: unknown;
+  isDestroyed: () => boolean;
+}): MountStates => {
+  const states = createStoredStates({ documentKey, isDestroyed });
   if (states === undefined) {
     return {
       sectionStates: new Map(),
@@ -389,10 +390,13 @@ const createMountStates = (
 };
 
 /** 文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で記録を作り、記録が変わるたびに記載する。片付けた後は記載しない */
-const createStoredStates = (
-  documentKey: unknown,
-  isDestroyed: () => boolean,
-): DocumentStates | undefined => {
+const createStoredStates = ({
+  documentKey,
+  isDestroyed,
+}: {
+  documentKey: unknown;
+  isDestroyed: () => boolean;
+}): DocumentStates | undefined => {
   if (typeof documentKey !== "string" || documentKey === "") {
     return undefined;
   }
@@ -415,7 +419,10 @@ const createStoredStates = (
 };
 
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
-export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
+export function mount(
+  options: MountOptions & { el: HTMLElement },
+): MountHandle {
+  const { el, ...opts } = options;
   const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
     opts;
   checkRendered(opts);
@@ -428,7 +435,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         "commentStore を指定するときは docId も指定してください",
       );
     }
-    checkCommentStore(commentStore, "commentStore");
+    checkCommentStore({ store: commentStore, name: "commentStore" });
   }
   checkBaseMarkdown(opts.baseMarkdown);
   checkCallbacks(opts);
@@ -458,7 +465,10 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   // 右側の目次の状態（`mount` ごとに 1 つ。再描画でも保つ）
   const sideTocState: SideTocState = { open: false, pinned: false };
   // 読者が変えた部品の状態の記録（`mount` ごとに 1 つ。再描画でも保ち、文書のキーがあれば sessionStorage にも保つ）
-  const mountStates = createMountStates(opts.documentKey, () => destroyed);
+  const mountStates = createMountStates({
+    documentKey: opts.documentKey,
+    isDestroyed: () => destroyed,
+  });
   // 読者が開閉したセクションの開閉の記録
   const { sectionStates } = mountStates;
   // 読者が開閉した部品の開閉の記録
@@ -475,10 +485,13 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   const warned = { missingStore: false };
 
   /** Markdown を、この `mount` の設定（`drawn` を指定したときはその設定）・索引・取り込む文書で描く */
-  const renderMarkdown = (
-    markdown: string,
-    drawn: ResolvedConfig = config,
-  ): RenderedDocument =>
+  const renderMarkdown = ({
+    markdown,
+    drawn = config,
+  }: {
+    markdown: string;
+    drawn?: ResolvedConfig;
+  }): RenderedDocument =>
     renderDocument({
       markdown,
       config: drawn,
@@ -511,7 +524,8 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       drawColoredBlocks({
         after: markdown,
         before: from,
-        render: (source) => renderMarkdown(source, withFrontmatter).html,
+        render: (source) =>
+          renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
         frontmatter: rendered.features.frontmatter === true,
       }),
     );
@@ -541,7 +555,8 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         : () => Promise.resolve({ markdown: pure, warnings: [] });
     }
     return () =>
-      toPureMarkdown(markdown, {
+      toPureMarkdown({
+        markdown,
         config: opts.config,
         index: opts.index,
         docId: opts.docId,
@@ -549,10 +564,13 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       });
   };
   /** 右側の目次を付け、以降の操作と部品を付ける本文の列を返却する。コメントの余白の列を本文の列の右に配置するため、右側の目次が包んでいなければ本文の列に包む */
-  const layoutBody = (
-    drawn: ResolvedConfig,
-    markdown: string | undefined,
-  ): { body: HTMLElement; aside: HTMLElement | undefined } => {
+  const layoutBody = ({
+    drawn,
+    markdown,
+  }: {
+    drawn: ResolvedConfig;
+    markdown: string | undefined;
+  }): { body: HTMLElement; aside: HTMLElement | undefined } => {
     const pureMarkdown = pureMarkdownOf(markdown);
     const sideToc =
       features["side-toc"] === true
@@ -580,7 +598,13 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     return { body: content, aside };
   };
   /** まとめていない名前のアイコンを読み込む。読み込みの完了は待たない */
-  const loadIcons = (body: HTMLElement, isCurrent: () => boolean): void => {
+  const loadIcons = ({
+    body,
+    isCurrent,
+  }: {
+    body: HTMLElement;
+    isCurrent: () => boolean;
+  }): void => {
     void loadInlineIcons({
       root: body,
       icons: opts.icons ?? {},
@@ -595,7 +619,13 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     });
   };
   /** 範囲のスクリプトを動かす。読み込みの完了は待たない。解決する前に再描画したときは、解決したときに片付ける */
-  const startScripts = (body: HTMLElement, isCurrent: () => boolean): void => {
+  const startScripts = ({
+    body,
+    isCurrent,
+  }: {
+    body: HTMLElement;
+    isCurrent: () => boolean;
+  }): void => {
     void runHtmlScripts({
       root: body,
       url: config.htmlScripts.url,
@@ -618,7 +648,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   }): void => {
     const { body, rendered, drawn, isCurrent } = target;
     if (features.icon === true) {
-      loadIcons(body, isCurrent);
+      loadIcons({ body, isCurrent });
     }
     // 読み込みの完了は待たない
     void loadLibraries({
@@ -648,7 +678,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       }).detach;
     }
     if (features["html-scripts"] === true) {
-      startScripts(body, isCurrent);
+      startScripts({ body, isCurrent });
     }
   };
   /** 差分の出し方に合わせて差分を付ける。`blocks` で比較元が無く、色分けせずに描いたときだけ、比べる 2 つの本文を取り出して描き直す（取り出しの完了は待たない） */
@@ -673,7 +703,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         open: diffMode === "open",
         controls: opts.diffControls !== false,
         layout: diffMode === "side-by-side" ? "side-by-side" : "lines",
-        renderMarkdown: (markdown) => renderMarkdown(markdown).html,
+        renderMarkdown: (markdown) => renderMarkdown({ markdown }).html,
       });
       return;
     }
@@ -685,7 +715,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         return;
       }
       if (pair.kind === "pair" && pair.before !== pair.after) {
-        draw(pair.after, pair.before, fromUpdate);
+        draw({ markdown: pair.after, coloredFrom: pair.before, fromUpdate });
       } else if (pair.kind === "failed") {
         body.prepend(
           parseElement(renderNotice({ name: docId, source: "diff-blocks" })),
@@ -695,11 +725,15 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   };
 
   /** 文書を描く。`markdown` が無いときは `opts.rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
-  const draw = (
-    markdown: string | undefined,
-    coloredFrom?: string,
+  const draw = ({
+    markdown,
+    coloredFrom,
     fromUpdate = false,
-  ): void => {
+  }: {
+    markdown: string | undefined;
+    coloredFrom?: string;
+    fromUpdate?: boolean;
+  }): void => {
     generation += 1;
     const current = generation;
     const isCurrent = (): boolean => !destroyed && generation === current;
@@ -714,7 +748,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     const rendered =
       markdown === undefined
         ? (opts.rendered as MdmarkRendered)
-        : renderMarkdown(markdown);
+        : renderMarkdown({ markdown });
     if (markdown === undefined) {
       el.innerHTML = rendered.html;
     } else {
@@ -724,7 +758,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     const drawn = applyPageSettings({ config, page: rendered.page });
     applyAppearance(drawn);
     features = rendered.features;
-    const { body, aside } = layoutBody(drawn, markdown);
+    const { body, aside } = layoutBody({ drawn, markdown });
     detachers.interactions = attachInteractions({
       root: body,
       features,
@@ -762,15 +796,19 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     detachers.parts = () => attached.detach();
     // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
     if (features.code === true) {
-      detachers.previews = attachCodePreviews(body, (target, source) => {
-        previewTargets.add(target);
-        const nested = mount(target, {
-          ...previewOptions,
-          markdown: source,
-          config: previewConfig,
-          ...(includes ? { includes } : {}),
-        });
-        return () => nested.destroy();
+      detachers.previews = attachCodePreviews({
+        root: body,
+        renderPreview: (...[target, source]) => {
+          previewTargets.add(target);
+          const nested = mount({
+            el: target,
+            ...previewOptions,
+            markdown: source,
+            config: previewConfig,
+            ...(includes ? { includes } : {}),
+          });
+          return () => nested.destroy();
+        },
       });
     }
     startDiff({ body, aside, from, fromUpdate, isCurrent });
@@ -780,26 +818,24 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     }
   };
 
-  draw(opts.rendered === undefined ? opts.markdown : undefined);
+  draw({ markdown: opts.rendered === undefined ? opts.markdown : undefined });
   const detachPrint = attachPrint({
     root: el,
     isEnabled: () => features[PRINT_FEATURE] === true,
   });
   const handle: MountHandle = {
-    update: (markdown, options) => {
+    update: ({ markdown, ...options }) => {
       if (destroyed) {
         return;
       }
-      if (options !== undefined) {
-        checkBaseMarkdown(options.baseMarkdown);
-        if (options.baseMarkdown !== undefined) {
-          base = options.baseMarkdown ?? undefined;
-        }
-        if (options.includes !== undefined) {
-          includes = options.includes;
-        }
+      checkBaseMarkdown(options.baseMarkdown);
+      if (options.baseMarkdown !== undefined) {
+        base = options.baseMarkdown ?? undefined;
       }
-      draw(markdown, undefined, true);
+      if (options.includes !== undefined) {
+        includes = options.includes;
+      }
+      draw({ markdown, fromUpdate: true });
     },
     destroy: () => {
       if (destroyed) {
@@ -856,9 +892,9 @@ export type RenderForMountOptions = {
 
 /** `mount` が `opts.markdown` を描くのと同じ処理で描き、`opts.rendered` に指定する描いた結果と `opts.pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
 export async function renderForMount(
-  markdown: string,
-  opts: RenderForMountOptions = {},
+  options: RenderForMountOptions & { markdown: string },
 ): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> {
+  const { markdown, ...opts } = options;
   if (typeof markdown !== "string") {
     throw new TypeError(
       "renderForMount の markdown は文字列で指定してください",
@@ -876,7 +912,8 @@ export async function renderForMount(
     icons: opts.icons,
     path: opts.path,
   });
-  const pure = await toPureMarkdown(markdown, {
+  const pure = await toPureMarkdown({
+    markdown,
     config,
     index,
     docId,

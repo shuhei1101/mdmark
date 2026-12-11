@@ -25,7 +25,13 @@ export type VersionDecision =
 export type FetchLatestVersion = () => Promise<string | undefined>;
 
 /** `candidate` が `current` より新しいか（メジャー・マイナー・パッチの順に数で比べる） */
-function isNewer(candidate: number[], current: number[]): boolean {
+function isNewer({
+  candidate,
+  current,
+}: {
+  candidate: number[];
+  current: number[];
+}): boolean {
   for (let index = 0; index < candidate.length; index += 1) {
     if (candidate[index] !== current[index]) {
       return (candidate[index] ?? 0) > (current[index] ?? 0);
@@ -43,7 +49,10 @@ export function pickLatestVersion(names: string[]): string | undefined {
       continue;
     }
     const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
-    if (latest === undefined || isNewer(parts, latest.parts)) {
+    if (
+      latest === undefined ||
+      isNewer({ candidate: parts, current: latest.parts })
+    ) {
       latest = { name, parts };
     }
   }

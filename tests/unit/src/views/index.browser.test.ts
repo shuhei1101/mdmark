@@ -143,7 +143,7 @@ test("test_draw_view_when_sort_order", async () => {
         group: "状態",
         default: "table",
         sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
-      } as Parameters<typeof drawView>[1],
+      } as Parameters<typeof drawView>[0]["opts"],
     }),
   );
   const wrapper = el.querySelector<HTMLElement>(
@@ -326,7 +326,7 @@ test("test_draw_view_when_card_rendered", async () => {
         renderCard: starCard,
         selected: "T2",
         onItemClick: (key: string) => clicked.push(key),
-      } as Parameters<typeof drawView>[2],
+      } as Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
@@ -450,7 +450,9 @@ test("test_select_view_item", async () => {
         group: "状態",
         filter: { 状態: "select" },
       },
-      hooks: { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
+      hooks: { keys: KEYS, selected: "T2" } as Parameters<
+        typeof drawView
+      >[0]["hooks"],
     }),
   );
   switchButton(el, "table").click();
@@ -498,7 +500,7 @@ test("test_draw_view_when_board_options", async () => {
         viewSwitch: false,
         filterDrawer: false,
         stacked: true,
-      } as Parameters<typeof drawView>[2],
+      } as Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   // 検証
@@ -565,7 +567,7 @@ async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
     drawView({
       el,
       opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
-      hooks: hooks as Parameters<typeof drawView>[2],
+      hooks: hooks as Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   return el;
@@ -657,9 +659,7 @@ test("test_attach_board_drag_scroll", async () => {
 test("test_set_view_stacked", async () => {
   // 準備
   const views = await loadViews();
-  const { setViewStacked } = views as unknown as {
-    setViewStacked: (el: HTMLElement, stacked: boolean) => void;
-  };
+  const { setViewStacked } = views;
   const el = createHost();
   detachers.push(
     views.drawView({
@@ -674,9 +674,9 @@ test("test_set_view_stacked", async () => {
   )[1];
   second?.focus();
   // 実行
-  setViewStacked(el, true);
+  setViewStacked({ el, stacked: true });
   const stacked = board?.classList.contains("is-stacked");
-  setViewStacked(el, false);
+  setViewStacked({ el, stacked: false });
   // 検証
   expect(stacked).toBe(true);
   expect(board?.classList.contains("is-stacked")).toBe(false);

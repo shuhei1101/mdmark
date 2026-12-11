@@ -58,11 +58,15 @@ function extensionOf(href: string): string {
 }
 
 /** リンク先の拡張子が添付の種類にあれば `file`、`http`・`https` の URL なら `link` のカードの指定を返却する。カードにしないリンクは `undefined` */
-export function cardOf(
-  href: string,
-  text: string,
-  autolinked: boolean,
-): CardSpec | undefined {
+export function cardOf({
+  href,
+  text,
+  autolinked,
+}: {
+  href: string;
+  text: string;
+  autolinked: boolean;
+}): CardSpec | undefined {
   if (href.startsWith("#")) {
     return undefined;
   }
@@ -122,12 +126,16 @@ function cardSpecOf(
   if (autolinked && !WEB_URL_PATTERN.test(link.text)) {
     return undefined;
   }
-  return cardOf(String(link.open.attrGet("href") ?? ""), link.text, autolinked);
+  return cardOf({
+    href: String(link.open.attrGet("href") ?? ""),
+    text: link.text,
+    autolinked,
+  });
 }
 
 /** `cards` がオンなら、リンク 1 つだけの段落のうちカードになるものを、リンクと添付のカードに置き換える */
 export function buildCards(state: StateCore): void {
-  if (!featureOn(state, "cards")) {
+  if (!featureOn({ state, name: "cards" })) {
     return;
   }
   const tokens = state.tokens;
@@ -145,7 +153,7 @@ export function buildCards(state: StateCore): void {
       out.push(token);
       continue;
     }
-    out.push(ownBlock(state, renderCard(spec), token));
+    out.push(ownBlock({ state, html: renderCard(spec), source: token }));
     index += 2;
   }
   state.tokens = out;

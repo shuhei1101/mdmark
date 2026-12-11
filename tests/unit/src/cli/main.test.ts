@@ -119,8 +119,10 @@ test("test_main_when_export_markdown", async () => {
   expect(code).toBe(0);
   expect(runExportMarkdown).toHaveBeenCalledTimes(1);
   expect(runExportMarkdown.mock.calls[0]?.[0]).toMatchObject({
-    file: "guide.md",
-    out: "out",
+    options: {
+      file: "guide.md",
+      out: "out",
+    },
   });
   vi.doUnmock("../../../../src/cli/export-markdown.ts");
   vi.resetModules();

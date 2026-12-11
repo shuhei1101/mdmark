@@ -20,7 +20,13 @@ async function openMermaid(id: string): Promise<Page> {
 }
 
 /** 描く先の中で `value` の色を計算済みの色（`rgb(…)`）にする */
-function resolvedColor(page: Page, value: string): Promise<string> {
+function resolvedColor({
+  page,
+  value,
+}: {
+  page: Page;
+  value: string;
+}): Promise<string> {
   return page.evaluate((color) => {
     const root = document.querySelector(".mdmark") as HTMLElement;
     const probe = document.createElement("span");
@@ -33,11 +39,15 @@ function resolvedColor(page: Page, value: string): Promise<string> {
 }
 
 /** 画面に出ている mermaid の SVG の中の、セレクタに該当する最初の要素の計算済みのスタイルの値 */
-function shapeStyle(
-  page: Page,
-  selector: string,
-  property: "fill" | "stroke" | "filter" | "fillOpacity",
-): Promise<string> {
+function shapeStyle({
+  page,
+  selector,
+  property,
+}: {
+  page: Page;
+  selector: string;
+  property: "fill" | "stroke" | "filter" | "fillOpacity";
+}): Promise<string> {
   return page.evaluate(
     ({ selector, property }) => {
       const svg = [
@@ -62,13 +72,19 @@ test("test_flowchart", async () => {
     page.locator(".mdmark-mermaid svg .flowchartTitleText").count(),
   ).resolves.toBe(0);
   const node = "g.node rect.label-container, g.node rect";
-  await expect(shapeStyle(page, node, "fill")).resolves.toBe(
-    await resolvedColor(page, "var(--mdmark-color-surface)"),
+  await expect(
+    shapeStyle({ page, selector: node, property: "fill" }),
+  ).resolves.toBe(
+    await resolvedColor({ page, value: "var(--mdmark-color-surface)" }),
   );
-  const stroke = await shapeStyle(page, node, "stroke");
-  expect(stroke).toBe(await resolvedColor(page, "var(--mdmark-color-border)"));
+  const stroke = await shapeStyle({ page, selector: node, property: "stroke" });
+  expect(stroke).toBe(
+    await resolvedColor({ page, value: "var(--mdmark-color-border)" }),
+  );
   expect(stroke.startsWith("url(")).toBe(false);
-  await expect(shapeStyle(page, node, "filter")).resolves.toBe("none");
+  await expect(
+    shapeStyle({ page, selector: node, property: "filter" }),
+  ).resolves.toBe("none");
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
@@ -86,9 +102,17 @@ test("test_sequence", async () => {
     page.locator(".mdmark-mermaid svg g.actor-man > circle").count(),
   ).resolves.toBe(0);
   await expect(
-    shapeStyle(page, "svg.mdmark-mermaid-actor path", "stroke"),
-  ).resolves.toBe(await resolvedColor(page, "var(--mdmark-color-text)"));
-  await expect(shapeStyle(page, "rect.actor", "filter")).resolves.toBe("none");
+    shapeStyle({
+      page,
+      selector: "svg.mdmark-mermaid-actor path",
+      property: "stroke",
+    }),
+  ).resolves.toBe(
+    await resolvedColor({ page, value: "var(--mdmark-color-text)" }),
+  );
+  await expect(
+    shapeStyle({ page, selector: "rect.actor", property: "filter" }),
+  ).resolves.toBe("none");
 });
 
 // タイトルが無いクラス図（Class）
@@ -107,16 +131,21 @@ test("test_state", async () => {
   // 準備・実行
   const page = await openMermaid("state");
   // 検証
-  const text = await resolvedColor(page, "var(--mdmark-color-text)");
+  const text = await resolvedColor({ page, value: "var(--mdmark-color-text)" });
   await expect(
-    shapeStyle(page, 'g.node.default[id*="_end-"] > g:last-child path', "fill"),
+    shapeStyle({
+      page,
+      selector: 'g.node.default[id*="_end-"] > g:last-child path',
+      property: "fill",
+    }),
   ).resolves.toBe(text);
   await expect(
-    shapeStyle(
+    shapeStyle({
       page,
-      'g.node.default[id*="_start-"] circle, g.node.default[id*="_start-"] path',
-      "fill",
-    ),
+      selector:
+        'g.node.default[id*="_start-"] circle, g.node.default[id*="_start-"] path',
+      property: "fill",
+    }),
   ).resolves.toBe(text);
 });
 
@@ -173,12 +202,12 @@ test("test_pie", async () => {
     ].map((slice) => getComputedStyle(slice).fill),
   );
   expect(fills[0]).toBe(
-    await resolvedColor(page, "var(--mdmark-color-series-1)"),
+    await resolvedColor({ page, value: "var(--mdmark-color-series-1)" }),
   );
   expect(new Set(fills).size).toBe(fills.length);
-  await expect(shapeStyle(page, "path.pieCircle", "fillOpacity")).resolves.toBe(
-    "1",
-  );
+  await expect(
+    shapeStyle({ page, selector: "path.pieCircle", property: "fillOpacity" }),
+  ).resolves.toBe("1");
 });
 
 // 暗い配色の図と印刷のための明るい配色の図を並べ、画面では暗い配色の図だけを出す（DarkWithPrint）
@@ -219,7 +248,10 @@ test("test_node_link", async () => {
   await expect(link.count()).resolves.toBe(1);
   await expect(link.getAttribute("href")).resolves.toBe("./設計書.md");
   await expect(link.getAttribute("target")).resolves.toBeNull();
-  const linkColor = await resolvedColor(page, "var(--mdmark-color-link)");
+  const linkColor = await resolvedColor({
+    page,
+    value: "var(--mdmark-color-link)",
+  });
   const label = await page.evaluate(() => {
     const text = document.querySelector(
       ".mdmark-mermaid > svg a.mdmark-diagram-node-link :is(span, p, text)",

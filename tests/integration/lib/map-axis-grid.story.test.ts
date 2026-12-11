@@ -35,7 +35,7 @@ function itemsOf(page: Page) {
 }
 
 /** data-node の項目 */
-async function itemOf(page: Page, id: string) {
+async function itemOf({ page, id }: { page: Page; id: string }) {
   const item = (await itemsOf(page)).find((entry) => entry.id === id);
   if (!item) throw new Error(`項目 ${id} が無い`);
   return item;
@@ -54,7 +54,7 @@ async function expectNoOverlap(page: Page) {
   const items = (await itemsOf(page)).filter((item) => item.shape !== "space");
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
 }
 
 // section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（Gantt）
@@ -69,8 +69,8 @@ test("test_gantt", async () => {
   await expect(
     page.locator(".map-axis-item .mdmark-diagram-info").count(),
   ).resolves.toBe(2);
-  const req = await itemOf(page, "req");
-  const des = await itemOf(page, "des");
+  const req = await itemOf({ page, id: "req" });
+  const des = await itemOf({ page, id: "des" });
   expect(Math.abs(des.left - req.right)).toBeLessThan(1);
   await expectNoOverlap(page);
 });
@@ -111,8 +111,8 @@ test("test_journey", async () => {
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(7);
-  const open = await itemOf(page, "文書を開く");
-  const fix = await itemOf(page, "ずれを直す");
+  const open = await itemOf({ page, id: "文書を開く" });
+  const fix = await itemOf({ page, id: "ずれを直す" });
   expect(open.top).toBeLessThan(fix.top);
   await expect(page.locator("button[data-map-actor]").count()).resolves.toBe(3);
   await expectNoOverlap(page);
@@ -130,8 +130,8 @@ test("test_block", async () => {
   await expect(page.locator('path[data-wire="arrow"]').count()).resolves.toBe(
     3,
   );
-  const pageItem = await itemOf(page, "page");
-  const cdn = await itemOf(page, "cdn");
+  const pageItem = await itemOf({ page, id: "page" });
+  const cdn = await itemOf({ page, id: "cdn" });
   expect(pageItem.right - pageItem.left).toBeGreaterThan(
     (cdn.right - cdn.left) * 2,
   );
@@ -145,7 +145,7 @@ test("test_gantt_collapsed", async () => {
   const ticks = await open.locator(".map-axis-tick").count();
   const page = await openStory("gantt-collapsed");
   // 検証
-  const dev = await itemOf(page, "開発");
+  const dev = await itemOf({ page, id: "開発" });
   expect(dev.shape).toBe("collapsed");
   expect(dev.text.replace(/\s+/g, "")).toContain("開発（タスク2件）");
   await expect(page.locator(".map-axis-tick").count()).resolves.toBe(ticks);
@@ -160,12 +160,12 @@ test("test_gantt_collapsed", async () => {
 test("test_timeline_collapsed", async () => {
   // 準備・実行
   const open = await openStory("timeline");
-  const before = (await itemOf(open, "2026-08")).left;
+  const before = (await itemOf({ page: open, id: "2026-08" })).left;
   const page = await openStory("timeline-collapsed");
   // 検証
-  const closed = await itemOf(page, "記法を作る");
+  const closed = await itemOf({ page, id: "記法を作る" });
   expect(closed.text).toContain("（期間 2 件）");
-  expect((await itemOf(page, "2026-08")).left).toBeLessThan(before);
+  expect((await itemOf({ page, id: "2026-08" })).left).toBeLessThan(before);
   await expectNoOverlap(page);
 });
 
@@ -174,8 +174,8 @@ test("test_journey_collapsed", async () => {
   // 準備・実行
   const page = await openStory("journey-collapsed");
   // 検証
-  const closed = await itemOf(page, "点検する");
-  const two = await itemOf(page, "記法を調べる");
+  const closed = await itemOf({ page, id: "点検する" });
+  const two = await itemOf({ page, id: "記法を調べる" });
   expect(closed.shape).toBe("collapsed");
   expect(Math.abs(closed.top - two.top)).toBeLessThan(1);
   const style = await page
@@ -188,16 +188,16 @@ test("test_journey_collapsed", async () => {
 test("test_block_collapsed", async () => {
   // 準備・実行
   const open = await openStory("block");
-  const doc = (await itemOf(open, "doc")).left;
+  const doc = (await itemOf({ page: open, id: "doc" })).left;
   const page = await openStory("block-collapsed");
   // 検証
-  const core = await itemOf(page, "core");
+  const core = await itemOf({ page, id: "core" });
   expect(core.text.replace(/\s+/g, "")).toContain("core（ブロック2件）");
-  const mdmark = await itemOf(page, "mdmark");
+  const mdmark = await itemOf({ page, id: "mdmark" });
   expect(
     Math.abs(core.bottom - core.top - (mdmark.bottom - mdmark.top)),
   ).toBeLessThan(1);
-  expect((await itemOf(page, "doc")).left).toBe(doc);
+  expect((await itemOf({ page, id: "doc" })).left).toBe(doc);
 });
 
 // 2 つ目の準備の中へ入ると、その section の 2 つのタスクと道筋を描き、日付の軸が縮む（GanttEntered）
@@ -287,7 +287,7 @@ test("test_colored", async () => {
   // 準備・実行
   const page = await openStory("colored");
   // 検証
-  const closed = await itemOf(page, "公開");
+  const closed = await itemOf({ page, id: "公開" });
   expect(closed.shape).toBe("collapsed");
   expect((await itemsOf(page)).map((item) => item.id)).not.toContain("rel");
 });

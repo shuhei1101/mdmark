@@ -87,14 +87,17 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
     // 列の幅は行内のコードを区切った後に測る
     wrapTableCodes(root);
     detachers.push(
-      attachTables(root, {
-        onColumnsChange: context.onColumnsChange,
-        pinMode: context.pinMode,
-        pinDefault: context.pinDefault,
-        longColumnMin: context.longColumnMin,
-        partStates,
-        followHash: context.followHash,
-        sortFilterStates: context.tableStates,
+      attachTables({
+        root,
+        options: {
+          onColumnsChange: context.onColumnsChange,
+          pinMode: context.pinMode,
+          pinDefault: context.pinDefault,
+          longColumnMin: context.longColumnMin,
+          partStates,
+          followHash: context.followHash,
+          sortFilterStates: context.tableStates,
+        },
       }),
     );
   }
@@ -109,14 +112,19 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
   }
   if (features.tabs === true) {
     detachers.push(
-      attachTabs(root, {
-        followHash: context.followHash,
-        states: context.tabStates,
+      attachTabs({
+        root,
+        options: {
+          followHash: context.followHash,
+          states: context.tabStates,
+        },
       }),
     );
   }
   if (features.compare === true) {
-    detachers.push(attachCompare(root, { attach: context.attachContent }));
+    detachers.push(
+      attachCompare({ root, options: { attach: context.attachContent } }),
+    );
   }
   return detachers;
 }
@@ -127,10 +135,10 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
   const detachers: Array<() => void> = [];
   if (features.code === true) {
     detachers.push(attachCodeCopy(root));
-    detachers.push(attachCodeFolds(root, partStates));
+    detachers.push(attachCodeFolds({ root, states: partStates }));
   }
   if (features.tree === true) {
-    detachers.push(attachFileTrees(root, partStates));
+    detachers.push(attachFileTrees({ root, states: partStates }));
   }
   if (features.code === true || features.tree === true) {
     detachers.push(
@@ -149,7 +157,9 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
         heights: context.diagramHeights,
       }),
     );
-    detachers.push(attachParams(root, context.paramDefinitions));
+    detachers.push(
+      attachParams({ root, definitions: context.paramDefinitions }),
+    );
   }
   if (features.footnotes === true || features.annotations === true) {
     detachers.push(attachFootnotes({ root, placement }));
@@ -171,7 +181,9 @@ function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
     detachers.push(attachMediaRatios({ root }));
   }
   if (features.media === true) {
-    detachers.push(attachMediaModal(root, context.mediaAutoplay));
+    detachers.push(
+      attachMediaModal({ root, mediaAutoplay: context.mediaAutoplay }),
+    );
     if (features["media-resize"] === true) {
       detachers.push(attachMediaResizes({ root, widths: context.mediaWidths }));
     }
@@ -187,10 +199,10 @@ function attachMedia(context: InteractionContext): Array<() => void> {
     detachers.push(attachEmbeddedHtml(root));
     // ヒントのマーカーと中身は、`hints` がオンのときだけ `render` が出す。操作もオンのときだけ付ける
     if (features.hints === true) {
-      for (const embedded of ownedElements<HTMLElement>(
+      for (const embedded of ownedElements<HTMLElement>({
         root,
-        "div.mdmark-html",
-      )) {
+        selector: "div.mdmark-html",
+      })) {
         detachers.push(
           attachDiagramTips({
             figure: embedded,

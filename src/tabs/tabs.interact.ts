@@ -93,10 +93,13 @@ function tabRecord(options: {
 }
 
 /** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
-export function attachTabGroup(
-  tabs: HTMLElement,
-  record?: { root: HTMLElement; states: TabStates },
-): () => void {
+export function attachTabGroup({
+  tabs,
+  record,
+}: {
+  tabs: HTMLElement;
+  record?: { root: HTMLElement; states: TabStates };
+}): () => void {
   tabsCounter += 1;
   const base = `mdmark-tabs-${tabsCounter}`;
   const panels = [
@@ -105,7 +108,7 @@ export function attachTabGroup(
   const tablist = document.createElement("div");
   tablist.className = "mdmark-tablist";
   tablist.setAttribute("role", "tablist");
-  const buttons = panels.map((panel, index) => {
+  const buttons = panels.map((...[panel, index]) => {
     const title = panel.querySelector(":scope > .mdmark-tab-title");
     const button = document.createElement("button");
     button.className = "mdmark-tab";
@@ -135,8 +138,14 @@ export function attachTabGroup(
   const recorder = tabRecord({ tabs, titles, record });
 
   /** タブを選び、選んだタブの中身だけを出す。`focus` が真ならフォーカスも移す */
-  const select = (selected: number, focus: boolean): void => {
-    buttons.forEach((button, index) => {
+  const select = ({
+    selected,
+    focus,
+  }: {
+    selected: number;
+    focus: boolean;
+  }): void => {
+    buttons.forEach((...[button, index]) => {
       button.setAttribute("aria-selected", String(index === selected));
       button.tabIndex = index === selected ? 0 : -1;
       panels[index]?.toggleAttribute("hidden", index !== selected);
@@ -152,7 +161,7 @@ export function attachTabGroup(
   const choose = (selected: number): void => {
     const pressed = buttons[selected];
     const before = pressed?.getBoundingClientRect().top;
-    select(selected, true);
+    select({ selected, focus: true });
     const name = titles[selected];
     if (name !== undefined) {
       if (group !== undefined) {
@@ -213,11 +222,11 @@ export function attachTabGroup(
   tablist.addEventListener("keydown", onKeydown);
   // 組を持つタブは残したタブ名のタブ、組の無いタブは記録したタブ名のタブ（無ければ 1 つ目）を選ぶ。描いたときの選択は残さない
   const saved = group === undefined ? recorder.recorded : loadTabChoice(group);
-  select(Math.max(0, titles.indexOf(saved ?? "")), false);
+  select({ selected: Math.max(0, titles.indexOf(saved ?? "")), focus: false });
   tabPanelSelectors.set(tabs, (panel) => {
     const position = panels.indexOf(panel);
     if (position >= 0) {
-      select(position, false);
+      select({ selected: position, focus: false });
     }
   });
   if (group !== undefined) {
@@ -225,7 +234,7 @@ export function attachTabGroup(
     tabSelectors.set(tabs, (name) => {
       const position = titles.indexOf(name);
       if (position >= 0) {
-        select(position, false);
+        select({ selected: position, focus: false });
       }
     });
   }
@@ -244,7 +253,13 @@ export function attachTabGroup(
 }
 
 /** 端のボタンの幅（ボタンが無いか `hidden` なら 0） */
-function scrollButtonWidth(tablist: HTMLElement, dir: "start" | "end"): number {
+function scrollButtonWidth({
+  tablist,
+  dir,
+}: {
+  tablist: HTMLElement;
+  dir: "start" | "end";
+}): number {
   return (
     tablist.parentElement?.querySelector<HTMLElement>(
       `:scope > .mdmark-tablist-scroll[data-dir="${dir}"]`,
@@ -262,8 +277,8 @@ export function revealSelectedTab(tablist: HTMLElement): void {
   }
   const list = tablist.getBoundingClientRect();
   const tab = selected.getBoundingClientRect();
-  const left = list.left + scrollButtonWidth(tablist, "start");
-  const right = list.right - scrollButtonWidth(tablist, "end");
+  const left = list.left + scrollButtonWidth({ tablist, dir: "start" });
+  const right = list.right - scrollButtonWidth({ tablist, dir: "end" });
   const tabs = tablist.querySelectorAll(':scope > [role="tab"]');
   if (tab.left < left) {
     // 最初のタブは並びの端（余白を含む）まで動かし、その側のボタンを消す
@@ -353,19 +368,27 @@ export function revealTabTarget(target: Element): void {
 }
 
 /** 各 `mdmark-tabs` の頭にタブの並びを配置し、中身を `role="tabpanel"` にして 1 つ目（組を持つなら残したタブ名のタブ）を選ぶ。URL の `#ID` が選ばれていない中身の中を指すときは、残したタブ名より先にそのタブを選んで要素へ移る。タブの並びを取り除き、中身を `render` の構造に戻す関数を返却する */
-export function attachTabs(
-  root: HTMLElement,
-  options: {
+export function attachTabs({
+  root,
+  options = {},
+}: {
+  root: HTMLElement;
+  options?: {
     /** URL の `#ID` を追うか。`false` なら `#ID` の指すタブを選ばない（既定 `true`） */
     followHash?: boolean;
     /** 組の無いタブの選択の記録（省くと記録しない） */
     states?: TabStates;
-  } = {},
-): () => void {
+  };
+}): () => void {
   const { states } = options;
-  const detachers = ownedElements<HTMLElement>(root, ".mdmark-tabs").map(
-    (tabs) =>
-      attachTabGroup(tabs, states === undefined ? undefined : { root, states }),
+  const detachers = ownedElements<HTMLElement>({
+    root,
+    selector: ".mdmark-tabs",
+  }).map((tabs) =>
+    attachTabGroup({
+      tabs,
+      record: states === undefined ? undefined : { root, states },
+    }),
   );
   const id = options.followHash === false ? "" : rowIdFromHash(location.hash);
   const target = id

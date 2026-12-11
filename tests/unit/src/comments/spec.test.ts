@@ -18,19 +18,24 @@ test("test_check_comment_options_when_invalid", async () => {
   const { checkCommentOptions } = await loadSpec();
   const el = new HTMLElement();
   const store = { load: async () => [], save: async () => ({}) };
-  const cases: Array<{ el: unknown; opts: unknown; name: string }> = [
+  const cases: Array<{
+    el: unknown;
+    opts: Record<string, unknown>;
+    name: string;
+  }> = [
     { el: {}, opts: { store, docId: "panel-setup" }, name: "el" },
     {
       el,
       opts: { store: { load: async () => [] }, docId: "panel-setup" },
-      name: "opts.store",
+      name: "store",
     },
-    { el, opts: { store, docId: "" }, name: "opts.docId" },
+    { el, opts: { store, docId: "" }, name: "docId" },
   ];
   // 実行・検証
   for (const { el: target, opts, name } of cases) {
-    expect(() => checkCommentOptions(target, opts)).toThrow(TypeError);
-    expect(() => checkCommentOptions(target, opts)).toThrow(name);
+    const options = { el: target, ...opts };
+    expect(() => checkCommentOptions(options)).toThrow(TypeError);
+    expect(() => checkCommentOptions(options)).toThrow(name);
   }
 });
 
@@ -40,14 +45,14 @@ test("test_check_comment_options_when_match_ignore", async () => {
   const { checkCommentOptions } = await loadSpec();
   const el = new HTMLElement();
   const store = { load: async () => [], save: async () => ({}) };
-  const cases: unknown[] = [
+  const cases: Record<string, unknown>[] = [
     { store, docId: "panel-setup" },
     { store, docId: "panel-setup", matchIgnore: "「」" },
     { store, docId: "panel-setup", matchIgnore: "" },
   ];
   // 実行・検証
   for (const opts of cases) {
-    expect(() => checkCommentOptions(el, opts)).not.toThrow();
+    expect(() => checkCommentOptions({ el, ...opts })).not.toThrow();
   }
 });
 
@@ -59,8 +64,8 @@ test("test_check_comment_options_when_match_ignore_invalid", async () => {
   const store = { load: async () => [], save: async () => ({}) };
   const opts = { store, docId: "panel-setup", matchIgnore: 1 };
   // 実行・検証
-  expect(() => checkCommentOptions(el, opts)).toThrow(TypeError);
-  expect(() => checkCommentOptions(el, opts)).toThrow("opts.matchIgnore");
+  expect(() => checkCommentOptions({ el, ...opts })).toThrow(TypeError);
+  expect(() => checkCommentOptions({ el, ...opts })).toThrow("matchIgnore");
 });
 
 // 構造の合う値と合わない値を見分ける（正常系）

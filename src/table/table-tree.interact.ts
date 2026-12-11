@@ -44,7 +44,13 @@ function nameOf(row: HTMLTableRowElement): string {
 }
 
 /** 行の開閉のボタン（子を持たない行は同じ幅の空き）を、最後の罫線の後か先頭に配置する */
-function insertToggle(cell: HTMLElement, row: HTMLTableRowElement): Element[] {
+function insertToggle({
+  cell,
+  row,
+}: {
+  cell: HTMLElement;
+  row: HTMLTableRowElement;
+}): Element[] {
   const guides = cell.querySelectorAll(".mdmark-tree-guide");
   const anchor = guides[guides.length - 1] ?? null;
   let element: Element | null;
@@ -99,17 +105,20 @@ function insertTipAndCopy(options: {
 }
 
 /** 行に開閉のボタン・パスのツールチップ・コピーのボタンを配置し、ツールチップの出し入れを付ける。元に戻す関数を返却する（名前の無い行は何もしない） */
-function attachRowTools(
-  row: HTMLTableRowElement,
-  tipId: string,
-): (() => void) | undefined {
+function attachRowTools({
+  row,
+  tipId,
+}: {
+  row: HTMLTableRowElement;
+  tipId: string;
+}): (() => void) | undefined {
   const cell = row.querySelector<HTMLElement>(".mdmark-tree-cell");
   const name = cell?.querySelector<HTMLElement>(".mdmark-tree-name");
   if (!cell || !name) {
     return undefined;
   }
   const added = [
-    ...insertToggle(cell, row),
+    ...insertToggle({ cell, row }),
     ...insertTipAndCopy({ cell, name, path: row.dataset.path ?? "", tipId }),
   ];
   const tip = added.find((element) => element.id === tipId) as HTMLElement;
@@ -143,7 +152,13 @@ function attachRowTools(
 }
 
 /** 行の名前の中の該当した単語にマーカーを付ける。単語が空なら、名前をマーカーの無い文字に戻す */
-function markTreeHit(row: HTMLTableRowElement, word: string): void {
+function markTreeHit({
+  row,
+  word,
+}: {
+  row: HTMLTableRowElement;
+  word: string;
+}): void {
   const name = row.querySelector<HTMLElement>(".mdmark-tree-name");
   if (!name) {
     return;
@@ -162,7 +177,13 @@ function markTreeHit(row: HTMLTableRowElement, word: string): void {
 }
 
 /** 行の開閉のボタンの `aria-expanded` と名前（`aria-label`・`title`）を、開いているかに合わせる */
-function labelToggle(row: HTMLTableRowElement, expanded: boolean): void {
+function labelToggle({
+  row,
+  expanded,
+}: {
+  row: HTMLTableRowElement;
+  expanded: boolean;
+}): void {
   const toggle = row.querySelector<HTMLButtonElement>(
     "button.mdmark-tree-toggle",
   );
@@ -183,10 +204,13 @@ function foldablePaths(rows: HTMLTableRowElement[]): string[] {
 }
 
 /** 選んだ行と同じ親の行と、その子孫の行の、選んだ行の深さの罫線を強調する */
-function activateGuides(
-  rows: HTMLTableRowElement[],
-  selected: HTMLTableRowElement,
-): void {
+function activateGuides({
+  rows,
+  selected,
+}: {
+  rows: HTMLTableRowElement[];
+  selected: HTMLTableRowElement;
+}): void {
   const parent = selected.dataset.parent ?? "";
   const depth = Number(selected.dataset.depth ?? 0);
   const siblings = rows.filter((row) => row.dataset.parent === parent);
@@ -258,10 +282,13 @@ function attachExampleBar(options: {
 }
 
 /** 階層の表の行の開閉の記録の鍵の頭。記録しないときは空 */
-function treeStateBase(
-  wrapper: HTMLElement,
-  states: PartStates | undefined,
-): string {
+function treeStateBase({
+  wrapper,
+  states,
+}: {
+  wrapper: HTMLElement;
+  states: PartStates | undefined;
+}): string {
   if (states === undefined) {
     return "";
   }
@@ -282,7 +309,7 @@ export function attachTableTree(options: {
 }): TableTreeHandle {
   const { wrapper, states } = options;
   /** 行の記録の鍵 */
-  const base = treeStateBase(wrapper, states);
+  const base = treeStateBase({ wrapper, states });
   const keyOf = (path: string): string => `${base}|${path}`;
   const rows = [
     ...wrapper.querySelectorAll<HTMLTableRowElement>(
@@ -295,10 +322,10 @@ export function attachTableTree(options: {
 
   // ─── ボタンとツールチップ ───
   for (const [index, row] of rows.entries()) {
-    const cleanup = attachRowTools(
+    const cleanup = attachRowTools({
       row,
-      `${wrapper.id || "mdmark-tree"}-tip-${index}`,
-    );
+      tipId: `${wrapper.id || "mdmark-tree"}-tip-${index}`,
+    });
     if (cleanup) {
       cleanups.push(cleanup);
     }
@@ -336,17 +363,23 @@ export function attachTableTree(options: {
     }
   };
   /** 行の表示・畳んだ印・該当した単語のマーカーを決め、表示したかを返却する */
-  const showRow = (
-    row: HTMLTableRowElement,
-    result: ReturnType<typeof filterTreeRows>,
-  ): boolean => {
+  const showRow = ({
+    row,
+    result,
+  }: {
+    row: HTMLTableRowElement;
+    result: ReturnType<typeof filterTreeRows>;
+  }): boolean => {
     const path = row.dataset.path ?? "";
     const folded = word === "" && hiddenByFold(row);
     const visible =
       matches(row) && (word === "" ? !folded : result.keep.has(path));
     row.hidden = !visible;
     row.toggleAttribute(TREE_FOLDED_ATTRIBUTE, folded && matches(row));
-    markTreeHit(row, word === "" || !result.hits.has(path) ? "" : word);
+    markTreeHit({
+      row,
+      word: word === "" || !result.hits.has(path) ? "" : word,
+    });
     return visible;
   };
   const refresh: TableTreeHandle["refresh"] = (next) => {
@@ -360,12 +393,12 @@ export function attachTableTree(options: {
     });
     let shown = 0;
     for (const row of rows) {
-      if (showRow(row, result) && !row.classList.contains("is-virtual")) {
+      if (showRow({ row, result }) && !row.classList.contains("is-virtual")) {
         shown += 1;
       }
     }
     for (const row of rows) {
-      labelToggle(row, !collapsed.has(row.dataset.path ?? ""));
+      labelToggle({ row, expanded: !collapsed.has(row.dataset.path ?? "") });
     }
     return shown;
   };
@@ -386,11 +419,15 @@ export function attachTableTree(options: {
     }
   };
   /** 行の子孫を畳む・開く。`deep` なら入れ子の行も同じにする */
-  const setFolded = (
-    row: HTMLTableRowElement,
-    fold: boolean,
-    deep: boolean,
-  ): void => {
+  const setFolded = ({
+    row,
+    fold,
+    deep,
+  }: {
+    row: HTMLTableRowElement;
+    fold: boolean;
+    deep: boolean;
+  }): void => {
     const path = row.dataset.path ?? "";
     const targets = deep
       ? [path, ...foldablePaths(descendantsOf(path))]
@@ -405,7 +442,13 @@ export function attachTableTree(options: {
     refresh({ word, matches });
   };
   /** 読者が変えた行の開閉を記録する（`deep` なら子孫の子を持つ行も） */
-  const record = (row: HTMLTableRowElement, deep: boolean): void => {
+  const record = ({
+    row,
+    deep,
+  }: {
+    row: HTMLTableRowElement;
+    deep: boolean;
+  }): void => {
     const path = row.dataset.path ?? "";
     const targets = deep
       ? [path, ...foldablePaths(descendantsOf(path))]
@@ -451,7 +494,7 @@ export function attachTableTree(options: {
     }
     selected = next;
     if (next) {
-      activateGuides(rows, next);
+      activateGuides({ rows, selected: next });
     }
     linkExample(next?.dataset.path);
   };
@@ -471,12 +514,12 @@ export function attachTableTree(options: {
     if (toggle) {
       const expanded = toggle.getAttribute("aria-expanded") === "true";
       const deep = (event as MouseEvent).shiftKey === true;
-      setFolded(row, expanded, deep);
-      record(row, deep);
+      setFolded({ row, fold: expanded, deep });
+      record({ row, deep });
       return;
     }
     if (copy) {
-      void copyPath(row, copy);
+      void copyPath({ row, button: copy });
       return;
     }
     if (target.closest("button, a, input")) {
@@ -485,10 +528,13 @@ export function attachTableTree(options: {
     select(row);
   };
   /** 全体のパスをクリップボードへコピーし、結果を 2 秒出す */
-  const copyPath = async (
-    row: HTMLTableRowElement,
-    button: HTMLButtonElement,
-  ): Promise<void> => {
+  const copyPath = async ({
+    row,
+    button,
+  }: {
+    row: HTMLTableRowElement;
+    button: HTMLButtonElement;
+  }): Promise<void> => {
     const status = button.querySelector<HTMLElement>(
       ".mdmark-tree-copy-status",
     );

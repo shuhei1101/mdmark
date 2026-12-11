@@ -16,7 +16,7 @@ import { type ExportMode, exportMarkdown } from "./export/export.ts";
 import type { Logger } from "./log.ts";
 import type { AxeViolation, InspectedElement } from "./messages.ts";
 import { DIST_BASE } from "./preview/html.ts";
-import { PreviewManager } from "./preview/manager.ts";
+import { createPreviewManager } from "./preview/manager.ts";
 import { readSettings } from "./settings.ts";
 import { TAGS_URL } from "./version.ts";
 import { baseDirOf } from "./workspace.ts";
@@ -24,10 +24,10 @@ import { baseDirOf } from "./workspace.ts";
 /** テストのときの戻り値: 結合テストが Webview の DOM を確認するインターフェース */
 export type TestApi = {
   /** 最後に表に出たパネルの要素を調べる */
-  inspectPreview: (
-    selector: string,
-    play?: boolean,
-  ) => Promise<InspectedElement[]>;
+  inspectPreview: (args: {
+    selector: string;
+    play?: boolean;
+  }) => Promise<InspectedElement[]>;
   /** 最後に表に出たパネルを axe で検査する */
   auditPreview: () => Promise<AxeViolation[]>;
   /** `globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`） */
@@ -78,7 +78,7 @@ export function activate(context: ExtensionContext): TestApi | undefined {
   };
   // コンテキストキー `mdmark.previewOpen` に最後に入れた値
   let previewOpen = false;
-  const manager = new PreviewManager({
+  const manager = createPreviewManager({
     deps,
     onPanelsChange: () => {
       previewOpen = manager.count > 0;
@@ -155,7 +155,8 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     workspace.onDidChangeConfiguration((event) => {
       manager.handleConfigChange({
         kind: "setting",
-        affects: (section, scope) => event.affectsConfiguration(section, scope),
+        affects: (...[section, scope]) =>
+          event.affectsConfiguration(section, scope),
       });
     }),
     window.onDidChangeTextEditorVisibleRanges((event) => {
@@ -172,7 +173,7 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     return undefined;
   }
   return {
-    inspectPreview: (selector, play) => manager.inspectPreview(selector, play),
+    inspectPreview: (args) => manager.inspectPreview(args),
     auditPreview: () => manager.auditPreview(),
     readPreviewZoom: () => context.globalState.get(PREVIEW_ZOOM_KEY),
     writePreviewZoom: async (value) => {

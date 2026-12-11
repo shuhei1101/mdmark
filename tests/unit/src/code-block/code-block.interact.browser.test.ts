@@ -215,7 +215,7 @@ test("test_attach_code_copy_when_file_tree", async () => {
       import.meta.url,
     ).href
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   // 実行
   detachers.push(attachCodeCopy(root));
   // 検証
@@ -274,7 +274,7 @@ async function attachTrees(root: HTMLElement): Promise<void> {
       import.meta.url,
     ).href
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
 }
 
 // 押したブロックだけを切り替える（正常系）

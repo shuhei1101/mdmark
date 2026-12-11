@@ -18,7 +18,13 @@ function open(id: string): Promise<Page> {
 }
 
 /** 入力欄の枠が `role="dialog"` で、タイトルに選んだ文字を出すことを確認する */
-async function expectFrame(page: Page, quote: string): Promise<void> {
+async function expectFrame({
+  page,
+  quote,
+}: {
+  page: Page;
+  quote: string;
+}): Promise<void> {
   const form = page.locator(".mdmark-comment-form");
   await expect(form.getAttribute("role")).resolves.toBe("dialog");
   await expect(form.getAttribute("aria-label")).resolves.toBe("コメント追加");
@@ -37,7 +43,7 @@ test("test_idle", async () => {
   // 準備・実行
   const page = await open("idle");
   // 検証
-  await expectFrame(page, "テーマの変数");
+  await expectFrame({ page, quote: "テーマの変数" });
   await expect(page.locator("textarea").inputValue()).resolves.toBe("");
   await expect(alertVisible(page)).resolves.toBe(false);
   await expect(page.locator("button.is-primary").innerText()).resolves.toBe(
@@ -56,11 +62,14 @@ test("test_idle", async () => {
     color: getComputedStyle(button).color,
   }));
   save.color = toRgb(save.color);
-  const text = await resolveColor(page, "var(--mdmark-color-text)");
+  const text = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-text)",
+  });
   expect(save).toEqual({
     background: text,
     border: text,
-    color: await resolveColor(page, "var(--mdmark-color-bg)"),
+    color: await resolveColor({ page, expression: "var(--mdmark-color-bg)" }),
   });
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
@@ -70,7 +79,7 @@ test("test_typed", async () => {
   // 準備・実行
   const page = await open("typed");
   // 検証
-  await expectFrame(page, "テーマの変数");
+  await expectFrame({ page, quote: "テーマの変数" });
   await expect(page.locator("textarea").inputValue()).resolves.toBe(
     "変数の名前を一覧にしてほしい",
   );

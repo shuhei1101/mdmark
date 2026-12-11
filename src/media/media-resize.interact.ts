@@ -217,11 +217,11 @@ export const attachMediaResizes = (options: {
 }): (() => void) => {
   const { root, widths } = options;
   const cleanups: Array<() => void> = [];
-  const videos = ownedElements<HTMLVideoElement>(
+  const videos = ownedElements<HTMLVideoElement>({
     root,
-    "figure.mdmark-media > video",
-  );
-  videos.forEach((video, index) => {
+    selector: "figure.mdmark-media > video",
+  });
+  videos.forEach((...[video, index]) => {
     const figure = video.parentElement;
     if (!figure) {
       return;

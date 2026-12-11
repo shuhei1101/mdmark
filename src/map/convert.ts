@@ -277,11 +277,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 値の並びの要素ごとに、文字の項目が揃っているかを確かめ、無ければ読めない理由を返却する */
-const missingText = (
-  items: unknown,
-  path: string,
-  keys: string[],
-): string | undefined => {
+const missingText = ({
+  items,
+  path,
+  keys,
+}: {
+  items: unknown;
+  path: string;
+  keys: string[];
+}): string | undefined => {
   if (!Array.isArray(items)) {
     return `${path} が配列ではありません`;
   }
@@ -299,10 +303,13 @@ const missingText = (
 };
 
 /** 線・メッセージの端が、ノード・相手の `id` を指しているかを確かめる */
-const missingEnd = (
-  links: Array<{ from: string; to: string; id?: unknown }>,
-  target: { ids: Set<string>; noun: string; owner: string },
-): string | undefined => {
+const missingEnd = ({
+  links,
+  target,
+}: {
+  links: Array<{ from: string; to: string; id?: unknown }>;
+  target: { ids: Set<string>; noun: string; owner: string };
+}): string | undefined => {
   const { ids, noun, owner } = target;
   for (const [index, link] of links.entries()) {
     const end = [link.from, link.to].find((item) => !ids.has(item));
@@ -324,8 +331,16 @@ type RetiredRead =
 /** フロー図の定義の誤り（無ければ `undefined`） */
 const flowProblem = (source: Record<string, unknown>): string | undefined => {
   const problem =
-    missingText(source.nodes, "nodes", ["id", "kind", "name"]) ??
-    missingText(source.wires, "wires", ["from", "to", "line"]);
+    missingText({
+      items: source.nodes,
+      path: "nodes",
+      keys: ["id", "kind", "name"],
+    }) ??
+    missingText({
+      items: source.wires,
+      path: "wires",
+      keys: ["from", "to", "line"],
+    });
   if (problem !== undefined) return problem;
   const definition = source as RetiredFlowDefinition;
   const node = definition.nodes.find(
@@ -339,10 +354,13 @@ const flowProblem = (source: Record<string, unknown>): string | undefined => {
   );
   if (wire)
     return `線の種類 ${wire.line} は使用できません。使用できる種類は flow・${Object.keys(RETIRED_LINE_STYLES).join("・")} です`;
-  return missingEnd(definition.wires, {
-    ids: new Set(definition.nodes.map((item) => item.id)),
-    noun: "ノード",
-    owner: "線",
+  return missingEnd({
+    links: definition.wires,
+    target: {
+      ids: new Set(definition.nodes.map((item) => item.id)),
+      noun: "ノード",
+      owner: "線",
+    },
   });
 };
 
@@ -351,22 +369,38 @@ const sequenceProblem = (
   source: Record<string, unknown>,
 ): string | undefined => {
   const problem =
-    missingText(source.participants, "participants", ["id", "name"]) ??
-    missingText(source.steps, "steps", ["from", "to", "label"]);
+    missingText({
+      items: source.participants,
+      path: "participants",
+      keys: ["id", "name"],
+    }) ??
+    missingText({
+      items: source.steps,
+      path: "steps",
+      keys: ["from", "to", "label"],
+    });
   if (problem !== undefined) return problem;
   const definition = source as RetiredSequenceDefinition;
-  return missingEnd(definition.steps, {
-    ids: new Set(definition.participants.map((participant) => participant.id)),
-    noun: "相手",
-    owner: "メッセージ",
+  return missingEnd({
+    links: definition.steps,
+    target: {
+      ids: new Set(
+        definition.participants.map((participant) => participant.id),
+      ),
+      noun: "相手",
+      owner: "メッセージ",
+    },
   });
 };
 
 /** JSON として読めない定義の理由 */
-const unparsedReason = (
-  name: string,
-  parsed: { line: number; after: string; missing: string },
-): string => {
+const unparsedReason = ({
+  name,
+  parsed,
+}: {
+  name: string;
+  parsed: { line: number; after: string; missing: string };
+}): string => {
   const where = `${parsed.line} 行目の ${parsed.after} の後`;
   return parsed.missing === ""
     ? `${name}の部品の定義を JSON として読み込めません（${where}が読み込めません）`
@@ -374,10 +408,13 @@ const unparsedReason = (
 };
 
 /** 範囲の `json` のコードブロックを読み、廃止した図の定義の必須の項目と線の端の `id` を確かめる */
-export const readRetiredDefinition = (
-  directive: "flow" | "sequence",
-  blocks: string[],
-): RetiredRead => {
+export const readRetiredDefinition = ({
+  directive,
+  blocks,
+}: {
+  directive: "flow" | "sequence";
+  blocks: string[];
+}): RetiredRead => {
   const name = DIRECTIVE_NAMES[directive];
   const [block] = blocks;
   if (blocks.length !== 1 || block === undefined) {
@@ -387,7 +424,8 @@ export const readRetiredDefinition = (
     };
   }
   const parsed = parseDefinitionJson(block);
-  if (!parsed.ok) return { ok: false, reason: unparsedReason(name, parsed) };
+  if (!parsed.ok)
+    return { ok: false, reason: unparsedReason({ name, parsed }) };
   const source = parsed.value;
   const problem = !isRecord(source)
     ? "定義がオブジェクトではありません"
@@ -406,10 +444,13 @@ export const readRetiredDefinition = (
 };
 
 /** map で読めない ID と予約語の ID を、ほかの ID と重ならない `{頭}{番号}` に置き換える対応を作る */
-const replaceIds = (
-  ids: string[],
-  prefix: string,
-): { map: Map<string, string>; dropped: string[] } => {
+const replaceIds = ({
+  ids,
+  prefix,
+}: {
+  ids: string[];
+  prefix: string;
+}): { map: Map<string, string>; dropped: string[] } => {
   const taken = new Set(ids);
   const map = new Map<string, string>();
   const dropped: string[] = [];
@@ -449,11 +490,15 @@ const headDropped = (definition: {
 ];
 
 /** map の範囲の行（マーカー・mermaid のブロック・補足） */
-const mapRangeLines = (
-  title: string | undefined,
-  mermaid: string[],
-  data: Record<string, unknown>,
-): string[] => [
+const mapRangeLines = ({
+  title,
+  mermaid,
+  data,
+}: {
+  title: string | undefined;
+  mermaid: string[];
+  data: Record<string, unknown>;
+}): string[] => [
   title === undefined
     ? "<!-- map -->"
     : `<!-- map: ${inlineJson({ title })} -->`,
@@ -490,7 +535,13 @@ type FlowContext = {
 };
 
 /** ノードの mermaid の行（種類を `kinds` に足す） */
-const flowNodeLine = (context: FlowContext, node: RetiredNode): string => {
+const flowNodeLine = ({
+  context,
+  node,
+}: {
+  context: FlowContext;
+  node: RetiredNode;
+}): string => {
   const style =
     RETIRED_KIND_STYLES[node.kind as keyof typeof RETIRED_KIND_STYLES];
   if (!context.kinds.includes(node.kind)) context.kinds.push(node.kind);
@@ -503,10 +554,13 @@ const flowNodeLine = (context: FlowContext, node: RetiredNode): string => {
 };
 
 /** ノードが入るレーン */
-const flowLaneOf = (
-  lanes: RetiredLane[],
-  node: RetiredNode,
-): RetiredLane | undefined => {
+const flowLaneOf = ({
+  lanes,
+  node,
+}: {
+  lanes: RetiredLane[];
+  node: RetiredNode;
+}): RetiredLane | undefined => {
   const { y } = node;
   if (y === undefined) return undefined;
   return lanes.find((lane) => y >= lane.y && y < lane.y + lane.h);
@@ -532,20 +586,20 @@ const flowNodeLines = (context: FlowContext): string[] => {
   for (const lane of lanes) {
     out.push(`${pad(depth)}subgraph ${lane.id}["${flowText(lane.label)}"]`);
     for (const node of inside.filter(
-      (item) => flowLaneOf(lanes, item) === lane,
+      (item) => flowLaneOf({ lanes, node: item }) === lane,
     )) {
-      out.push(`${pad(depth + 1)}${flowNodeLine(context, node)}`);
+      out.push(`${pad(depth + 1)}${flowNodeLine({ context, node })}`);
     }
     out.push(`${pad(depth)}end`);
   }
   for (const node of inside.filter(
-    (item) => flowLaneOf(lanes, item) === undefined,
+    (item) => flowLaneOf({ lanes, node: item }) === undefined,
   )) {
-    out.push(`${pad(depth)}${flowNodeLine(context, node)}`);
+    out.push(`${pad(depth)}${flowNodeLine({ context, node })}`);
   }
   if (definition.frame) out.push(`${pad(1)}end`);
   for (const node of outside)
-    out.push(`${pad(1)}${flowNodeLine(context, node)}`);
+    out.push(`${pad(1)}${flowNodeLine({ context, node })}`);
   return out;
 };
 
@@ -595,10 +649,13 @@ const flowWireLines = (
 };
 
 /** 枠とレーンのグループの ID を、ノードの ID と重ならないように付ける */
-const flowGroupsOf = (
-  definition: RetiredFlowDefinition,
-  context: { nodeIds: Set<string>; note: FlowContext["note"] },
-): { frameId: string | undefined; lanes: RetiredLane[] } => {
+const flowGroupsOf = ({
+  definition,
+  context,
+}: {
+  definition: RetiredFlowDefinition;
+  context: { nodeIds: Set<string>; note: FlowContext["note"] };
+}): { frameId: string | undefined; lanes: RetiredLane[] } => {
   const { nodeIds, note } = context;
   const groupId = (base: string): string => {
     let id = base;
@@ -608,7 +665,7 @@ const flowGroupsOf = (
   };
   const frameId = definition.frame ? groupId("frame") : undefined;
   if (definition.frame && frameId) note(frameId, definition.frame.hint);
-  const lanes = (definition.lanes ?? []).map((lane, index) => {
+  const lanes = (definition.lanes ?? []).map((...[lane, index]) => {
     const id = groupId(`lane${index + 1}`);
     note(id, lane.hint);
     return { ...lane, id };
@@ -625,18 +682,21 @@ export const flowToMap = (
   lineKinds: string[];
   dropped: string[];
 } => {
-  const replaced = replaceIds(
-    definition.nodes.map((node) => node.id),
-    "n",
-  );
+  const replaced = replaceIds({
+    ids: definition.nodes.map((node) => node.id),
+    prefix: "n",
+  });
   const idOf = (id: string): string => replaced.map.get(id) ?? id;
   const notes: Record<string, { text: string }> = {};
-  const note = (id: string, text: string | undefined) => {
+  const note = (...[id, text]: [id: string, text: string | undefined]) => {
     if (text !== undefined && text !== "") notes[id] = { text };
   };
-  const groups = flowGroupsOf(definition, {
-    nodeIds: new Set(replaced.map.values()),
-    note,
+  const groups = flowGroupsOf({
+    definition,
+    context: {
+      nodeIds: new Set(replaced.map.values()),
+      note,
+    },
   });
   const context: FlowContext = {
     definition,
@@ -657,7 +717,7 @@ export const flowToMap = (
   if (Object.keys(notes).length > 0) data.notes = notes;
   if (Object.keys(wires.layout).length > 0) data.layout = wires.layout;
   return {
-    lines: mapRangeLines(definition.title, mermaid, data),
+    lines: mapRangeLines({ title: definition.title, mermaid, data }),
     kinds: context.kinds,
     lineKinds: wires.lineKinds,
     dropped: [...headDropped(definition), ...replaced.dropped],
@@ -668,10 +728,10 @@ export const flowToMap = (
 export const sequenceToMap = (
   definition: RetiredSequenceDefinition,
 ): { lines: string[]; dropped: string[] } => {
-  const replaced = replaceIds(
-    definition.participants.map((participant) => participant.id),
-    "p",
-  );
+  const replaced = replaceIds({
+    ids: definition.participants.map((participant) => participant.id),
+    prefix: "p",
+  });
   const idOf = (id: string): string => replaced.map.get(id) ?? id;
   const mermaid = ["sequenceDiagram"];
   for (const participant of definition.participants) {
@@ -684,7 +744,7 @@ export const sequenceToMap = (
     mermaid.push(`  loop ${sequenceText(definition.loop.label)}`);
   }
   const notes: Record<string, { text: string }> = {};
-  definition.steps.forEach((step, index) => {
+  definition.steps.forEach((...[step, index]) => {
     const arrow = step.reply ? "-->>" : "->>";
     mermaid.push(
       `${indent}${idOf(step.from)}${arrow}${idOf(step.to)}: ${sequenceText(step.label)}`,
@@ -697,11 +757,11 @@ export const sequenceToMap = (
     mermaid.push("  end");
   }
   return {
-    lines: mapRangeLines(
-      definition.title,
+    lines: mapRangeLines({
+      title: definition.title,
       mermaid,
-      Object.keys(notes).length > 0 ? { notes } : {},
-    ),
+      data: Object.keys(notes).length > 0 ? { notes } : {},
+    }),
     dropped: [...headDropped(definition), ...replaced.dropped],
   };
 };
@@ -711,13 +771,16 @@ const reasonOf = (item: string): string =>
   item.startsWith("id ") ? ID_REASON : NO_TARGET_REASON;
 
 /** フロー図を map の範囲の行にし、使ったノードと線の種類を設定に足す */
-const convertFlow = (
-  definition: RetiredFlowDefinition,
+const convertFlow = ({
+  definition,
+  styles,
+}: {
+  definition: RetiredFlowDefinition;
   styles: {
     kinds: Record<string, MapKind>;
     lineStyles: Record<string, MapLine>;
-  },
-): { lines: string[]; dropped: string[] } => {
+  };
+}): { lines: string[]; dropped: string[] } => {
   const flow = flowToMap(definition);
   for (const kind of flow.kinds) {
     const { mermaid: _mermaid, ...style } =
@@ -733,10 +796,13 @@ const convertFlow = (
 };
 
 /** 書き換える廃止した範囲の名前（`flow`・`sequence` のほかと、`skip` の名前は `undefined`） */
-const retiredNameOf = (
-  directive: string,
-  skip: Set<string>,
-): "flow" | "sequence" | undefined =>
+const retiredNameOf = ({
+  directive,
+  skip,
+}: {
+  directive: string;
+  skip: Set<string>;
+}): "flow" | "sequence" | undefined =>
   (directive === "flow" || directive === "sequence") && !skip.has(directive)
     ? directive
     : undefined;
@@ -755,9 +821,12 @@ export const convertRetiredDiagrams = (options: {
   const replacements: Array<{ start: number; end: number; lines: string[] }> =
     [];
   for (const found of findDiagramBlocks(markdown)) {
-    const name = retiredNameOf(found.directive, skip);
+    const name = retiredNameOf({ directive: found.directive, skip });
     if (name === undefined) continue;
-    const read = readRetiredDefinition(name, found.blocks);
+    const read = readRetiredDefinition({
+      directive: name,
+      blocks: found.blocks,
+    });
     if (!read.ok) {
       report.push({
         line: found.line,
@@ -769,9 +838,12 @@ export const convertRetiredDiagrams = (options: {
     }
     const converted =
       name === "flow"
-        ? convertFlow(read.definition as RetiredFlowDefinition, {
-            kinds,
-            lineStyles,
+        ? convertFlow({
+            definition: read.definition as RetiredFlowDefinition,
+            styles: {
+              kinds,
+              lineStyles,
+            },
           })
         : sequenceToMap(read.definition as RetiredSequenceDefinition);
     for (const item of converted.dropped) {
@@ -820,21 +892,26 @@ const erColumnsProblem = (
   tables: RetiredErDefinition["tables"],
 ): string | undefined => {
   for (const [index, table] of tables.entries()) {
-    const problem = missingText(table.columns, `tables[${index}].columns`, [
-      "name",
-      "type",
-    ]);
+    const problem = missingText({
+      items: table.columns,
+      path: `tables[${index}].columns`,
+      keys: ["name", "type"],
+    });
     if (problem !== undefined) return problem;
   }
   return undefined;
 };
 
 /** 関係 1 つの端のテーブルと列と多重度の誤り（無ければ `undefined`） */
-const erRelationProblem = (
-  relation: RetiredErDefinition["relations"][number],
-  name: string,
-  tables: Map<string, RetiredErDefinition["tables"][number]>,
-): string | undefined => {
+const erRelationProblem = ({
+  relation,
+  name,
+  tables,
+}: {
+  relation: RetiredErDefinition["relations"][number];
+  name: string;
+  tables: Map<string, RetiredErDefinition["tables"][number]>;
+}): string | undefined => {
   for (const [id, column] of [
     [relation.from, relation.fromColumn],
     [relation.to, relation.toColumn],
@@ -856,25 +933,26 @@ const erRelationProblem = (
 /** ER 図の定義の誤り（無ければ `undefined`） */
 const erProblem = (source: Record<string, unknown>): string | undefined => {
   const problem =
-    missingText(source.tables, "tables", ["id", "name"]) ??
-    missingText(source.relations, "relations", [
-      "from",
-      "fromColumn",
-      "fromCard",
-      "to",
-      "toColumn",
-      "toCard",
-    ]) ??
+    missingText({
+      items: source.tables,
+      path: "tables",
+      keys: ["id", "name"],
+    }) ??
+    missingText({
+      items: source.relations,
+      path: "relations",
+      keys: ["from", "fromColumn", "fromCard", "to", "toColumn", "toCard"],
+    }) ??
     erColumnsProblem((source as RetiredErDefinition).tables);
   if (problem !== undefined) return problem;
   const definition = source as RetiredErDefinition;
   const tables = new Map(definition.tables.map((table) => [table.id, table]));
   for (const [index, relation] of definition.relations.entries()) {
-    const found = erRelationProblem(
+    const found = erRelationProblem({
       relation,
-      relation.label ?? `${index + 1} 番目`,
+      name: relation.label ?? `${index + 1} 番目`,
       tables,
-    );
+    });
     if (found !== undefined) return found;
   }
   return undefined;
@@ -894,7 +972,8 @@ export const readRetiredErDefinition = (
     };
   }
   const parsed = parseDefinitionJson(block);
-  if (!parsed.ok) return { ok: false, reason: unparsedReason(ER_NAME, parsed) };
+  if (!parsed.ok)
+    return { ok: false, reason: unparsedReason({ name: ER_NAME, parsed }) };
   const source = parsed.value;
   const problem = isRecord(source)
     ? erProblem(source)
@@ -908,8 +987,15 @@ export const readRetiredErDefinition = (
 };
 
 /** map の ER 図に記載できない値の理由 */
-const unwritable = (what: string, value: string, rule: string): string =>
-  `${what}「${value}」は map の ER 図に記載できません（${rule}）`;
+const unwritable = ({
+  what,
+  value,
+  rule,
+}: {
+  what: string;
+  value: string;
+  rule: string;
+}): string => `${what}「${value}」は map の ER 図に記載できません（${rule}）`;
 
 /** テーブルの列の型・名前・説明のうち、記載できない値の理由（無ければ `undefined`） */
 const erColumnUnwritable = (
@@ -920,24 +1006,31 @@ const erColumnUnwritable = (
     ["列の名前", unwrapTerms(column.name)],
   ] as const) {
     if (value === "" || /\s/.test(value))
-      return unwritable(what, value, "空白を含められません");
+      return unwritable({ what, value, rule: "空白を含められません" });
   }
   return column.desc?.includes('"')
-    ? unwritable("列の説明", column.desc, '" を含められません')
+    ? unwritable({
+        what: "列の説明",
+        value: column.desc,
+        rule: '" を含められません',
+      })
     : undefined;
 };
 
 /** テーブルの物理名の記載できない値か重なりの理由（無ければ `undefined`。物理名を `names` に追加する） */
-const erTableNameUnwritable = (
-  name: string,
-  names: Set<string>,
-): string | undefined => {
+const erTableNameUnwritable = ({
+  name,
+  names,
+}: {
+  name: string;
+  names: Set<string>;
+}): string | undefined => {
   if (name === "" || ER_NAME_UNWRITABLE.test(name))
-    return unwritable(
-      "テーブルの物理名",
-      name,
-      '空白・{・}・:・"・| を含められません',
-    );
+    return unwritable({
+      what: "テーブルの物理名",
+      value: name,
+      rule: '空白・{・}・:・"・| を含められません',
+    });
   if (names.has(name))
     return `物理名 ${name} のテーブルが 2 つ以上あります。map の ER 図はテーブルを物理名で区別するため、物理名を分けてください`;
   names.add(name);
@@ -949,7 +1042,7 @@ const erUnwritable = (definition: RetiredErDefinition): string | undefined => {
   const names = new Set<string>();
   for (const table of definition.tables) {
     const found =
-      erTableNameUnwritable(unwrapTerms(table.name), names) ??
+      erTableNameUnwritable({ name: unwrapTerms(table.name), names }) ??
       table.columns.map(erColumnUnwritable).find((item) => item !== undefined);
     if (found !== undefined) return found;
   }
@@ -958,7 +1051,11 @@ const erUnwritable = (definition: RetiredErDefinition): string | undefined => {
   )?.label;
   return label === undefined
     ? undefined
-    : unwritable("関係のラベル", label, '" を含められません');
+    : unwritable({
+        what: "関係のラベル",
+        value: label,
+        rule: '" を含められません',
+      });
 };
 
 /** テーブル・列の写さない値（テーブルの種類と色、列の NOT NULL）の項目 */
@@ -993,10 +1090,13 @@ const erTableLines = (
 ];
 
 /** テーブル 1 つの補足の説明（テーブルの論理名と概要・列の説明）を `notes` に追加する */
-const addErNotes = (
-  table: RetiredErDefinition["tables"][number],
-  notes: Record<string, { text: string }>,
-): void => {
+const addErNotes = ({
+  table,
+  notes,
+}: {
+  table: RetiredErDefinition["tables"][number];
+  notes: Record<string, { text: string }>;
+}): void => {
   const name = unwrapTerms(table.name);
   const text = [table.label, table.desc]
     .filter((item): item is string => item !== undefined && item !== "")
@@ -1012,20 +1112,26 @@ const addErNotes = (
 };
 
 /** 関係 1 つの erDiagram の行 */
-const erRelationLine = (
-  relation: RetiredErDefinition["relations"][number],
-  nameOf: Map<string, string>,
-): string => {
+const erRelationLine = ({
+  relation,
+  nameOf,
+}: {
+  relation: RetiredErDefinition["relations"][number];
+  nameOf: Map<string, string>;
+}): string => {
   const marks = (card: string) =>
     ER_CARDINALITY_MARKS[card as keyof typeof ER_CARDINALITY_MARKS];
   return `  ${nameOf.get(relation.from)} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${nameOf.get(relation.to)} : "${unwrapTerms(relation.label ?? "")}"`;
 };
 
 /** ER 図の定義を map の範囲の行にする。記載できない値か物理名の重なりがあれば、書き換えずに理由を返却する */
-export const erToMap = (
-  definition: RetiredErDefinition,
-  line: number,
-):
+export const erToMap = ({
+  definition,
+  line,
+}: {
+  definition: RetiredErDefinition;
+  line: number;
+}):
   | { ok: true; lines: string[]; report: ConvertReportLine[] }
   | { ok: false; reason: string } => {
   const reason = erUnwritable(definition);
@@ -1036,21 +1142,23 @@ export const erToMap = (
   const notes: Record<string, { text: string }> = {};
   const layout: Record<string, { collapsed: true }> = {};
   for (const table of definition.tables) {
-    addErNotes(table, notes);
+    addErNotes({ table, notes });
     if (table.folded === true)
       layout[unwrapTerms(table.name)] = { collapsed: true };
   }
   const mermaid = [
     "erDiagram",
     ...definition.tables.flatMap(erTableLines),
-    ...definition.relations.map((relation) => erRelationLine(relation, nameOf)),
+    ...definition.relations.map((relation) =>
+      erRelationLine({ relation, nameOf }),
+    ),
   ];
   const data: Record<string, unknown> = {};
   if (Object.keys(notes).length > 0) data.notes = notes;
   if (Object.keys(layout).length > 0) data.layout = layout;
   return {
     ok: true,
-    lines: mapRangeLines(definition.title, mermaid, data),
+    lines: mapRangeLines({ title: definition.title, mermaid, data }),
     report: [...headDropped(definition), ...erDropped(definition)].map(
       (item) => ({ line, name: "er", item, reason: NO_TARGET_REASON }),
     ),
@@ -1073,7 +1181,7 @@ export const convertRetiredEr = (options: {
     if (found.directive !== "er") continue;
     const read = readRetiredErDefinition(found.blocks);
     const converted = read.ok
-      ? erToMap(read.definition, found.line)
+      ? erToMap({ definition: read.definition, line: found.line })
       : ({ ok: false, reason: read.reason } as const);
     if (!converted.ok) {
       report.push({

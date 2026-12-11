@@ -49,7 +49,13 @@ export function markdownOutDir(file: string): { name: string; dir: string } {
 }
 
 /** 図の場所に入れる Markdown の行。`chart`・`param` はタイトル・画像・系列が 2 つ以上のときの系列の行、埋め込んだ HTML は画像だけ */
-function figureLines(figure: MdmarkFigure, name: string): string {
+function figureLines({
+  figure,
+  name,
+}: {
+  figure: MdmarkFigure;
+  name: string;
+}): string {
   const alt = figure.title ?? `図 ${figure.index}`;
   const image = `![${alt}](${IMAGES_DIR}/${name})`;
   if (figure.kind === "html") {
@@ -70,7 +76,11 @@ export async function registerConfigExtensions(
   const warnings: string[] = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
     const where = `extensions[${position}] の ${path}`;
-    const bundled = await bundleModule(path, loaded.dir, { build });
+    const bundled = await bundleModule({
+      entry: path,
+      baseDir: loaded.dir,
+      deps: { build },
+    });
     if ("error" in bundled) {
       warnings.push(
         `${where} を読み込めないため、その拡張のマーカーを取り除きました（${bundled.error}）`,
@@ -111,7 +121,8 @@ export async function exportMarkdownFiles(options: {
   });
   const images: ImageFile[] = [];
   const svgWarnings: string[] = [];
-  const result = await toPureMarkdown(source, {
+  const result = await toPureMarkdown({
+    markdown: source,
     config: loaded.config as MdmarkConfig,
     includes,
     figure: async (figure) => {
@@ -125,7 +136,7 @@ export async function exportMarkdownFiles(options: {
       svgWarnings.push(
         ...found.map((warning) => `図 ${figure.index}: ${warning}`),
       );
-      return figureLines(figure, name);
+      return figureLines({ figure, name });
     },
   });
   return {
@@ -188,7 +199,10 @@ export async function writeMarkdownFiles(options: {
 }
 
 /** 設定と文書を読み込み、Markdown と SVG を書き込んで、警告と書き出したファイルを出す */
-export async function runExportMarkdown(
+export async function runExportMarkdown({
+  options,
+  io,
+}: {
   options: {
     /** 書き出す文書のパス */
     file: string;
@@ -198,10 +212,10 @@ export async function runExportMarkdown(
     config?: string | undefined;
     /** `dist/` の場所 */
     distDir: string;
-  },
-  io: CliIo,
-): Promise<0> {
-  const loaded = await requireConfig(io.cwd, options.config);
+  };
+  io: CliIo;
+}): Promise<0> {
+  const loaded = await requireConfig({ cwd: io.cwd, explicit: options.config });
   const file = resolve(io.cwd, options.file);
   try {
     await readFile(file);

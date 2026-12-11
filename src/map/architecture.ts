@@ -68,14 +68,20 @@ const EDGE_RE = new RegExp(
 const IGNORED_RE = /^(accTitle|accDescr|title)\b/;
 
 /** 読めない行の項目 */
-const invalid = (line: number, message: string): MapProblem => ({
+const invalid = ({
+  line,
+  message,
+}: {
+  line: number;
+  message: string;
+}): MapProblem => ({
   kind: "map_invalid",
   line,
   message,
 });
 
 /** 読めない行の項目の文 */
-const unreadableText = (line: number, raw: string): string =>
+const unreadableText = ({ line, raw }: { line: number; raw: string }): string =>
   `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の architecture-beta の記法（\`{ID}:R --> L:{ID}\` など）で記載してください。`;
 
 /** 対応表に無い外部のアイコン集の名前の項目の文 */
@@ -83,7 +89,7 @@ const unknownIconText = (icon: string): string =>
   `アイコン \`${icon}\` は描けないため、既定のアイコンで描いています。対応表にある名前（\`fa:user\`・\`logos:aws-s3\` など）を記載してください。`;
 
 /** 知らないアイコンの項目の文 */
-const iconText = (line: number, icon: string): string =>
+const iconText = ({ line, icon }: { line: number; icon: string }): string =>
   `${line + 1} 行目のアイコン \`${icon}\` は描けません。\`cloud\`・\`database\`・\`disk\`・\`internet\`・\`server\` のどれかにしてください。`;
 
 /** アイコンの名前（組み込みの 5 種類と `:` を含む名前。ほかは `undefined`） */
@@ -94,27 +100,42 @@ const iconOf = (name: string | undefined): ArchIcon | undefined =>
     : undefined;
 
 /** 矢じりを付ける端 */
-const headOf = (tail: boolean, head: boolean): ArchEdge["head"] => {
+const headOf = ({
+  tail,
+  head,
+}: {
+  tail: boolean;
+  head: boolean;
+}): ArchEdge["head"] => {
   if (tail && head) return "both";
   if (head) return "end";
   return tail ? "start" : "none";
 };
 
 /** 記載したアイコンの名前の項目を足す。知らない名前は `map_invalid`、対応表に無い外部のアイコン集の名前は同じ名前を 1 件だけ `map_unknown_icon` にする */
-const checkIcon = (
-  diagram: ArchitectureDiagram,
+const checkIcon = ({
+  diagram,
+  item,
+}: {
+  diagram: ArchitectureDiagram;
   item: {
     written: string | undefined;
     icon: ArchIcon | undefined;
     line: number;
-  },
-): void => {
+  };
+}): void => {
   const { written, icon, line } = item;
   if (written !== undefined && icon === undefined) {
-    diagram.problems.push(invalid(line, iconText(line, written)));
+    diagram.problems.push(
+      invalid({ line, message: iconText({ line, icon: written }) }),
+    );
     return;
   }
-  if (icon === undefined || !icon.includes(":") || lucideIconOf(icon).known)
+  if (
+    icon === undefined ||
+    !icon.includes(":") ||
+    lucideIconOf({ name: icon }).known
+  )
     return;
   const reported = diagram.problems.some(
     (problem) =>
@@ -130,14 +151,17 @@ const checkIcon = (
 };
 
 /** group・service の行を読む。読めた行なら `true` */
-const readItem = (
-  diagram: ArchitectureDiagram,
-  context: { text: string; line: number },
-): boolean => {
+const readItem = ({
+  diagram,
+  context,
+}: {
+  diagram: ArchitectureDiagram;
+  context: { text: string; line: number };
+}): boolean => {
   const match = ITEM_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
   const icon = iconOf(match[3]);
-  checkIcon(diagram, { written: match[3], icon, line: context.line });
+  checkIcon({ diagram, item: { written: match[3], icon, line: context.line } });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],
@@ -157,7 +181,13 @@ const readItem = (
 };
 
 /** 線の行を読む。読めた行なら `true` */
-const readEdge = (diagram: ArchitectureDiagram, text: string): boolean => {
+const readEdge = ({
+  diagram,
+  text,
+}: {
+  diagram: ArchitectureDiagram;
+  text: string;
+}): boolean => {
   const match = EDGE_RE.exec(text);
   if (!match?.[1] || !match[3] || !match[6] || !match[7]) return false;
   diagram.edges.push({
@@ -168,31 +198,40 @@ const readEdge = (diagram: ArchitectureDiagram, text: string): boolean => {
     to: match[7],
     toSide: SIDES[match[6] as keyof typeof SIDES],
     toGroup: match[8] !== undefined,
-    head: headOf(match[4] === "<", match[5] === ">"),
+    head: headOf({ tail: match[4] === "<", head: match[5] === ">" }),
   });
   return true;
 };
 
 /** `in` が無い group を指す行の項目 */
-const parentProblems = (
-  diagram: ArchitectureDiagram,
-  lines: Map<string, number>,
-): MapProblem[] => {
+const parentProblems = ({
+  diagram,
+  lines,
+}: {
+  diagram: ArchitectureDiagram;
+  lines: Map<string, number>;
+}): MapProblem[] => {
   const groups = new Set(diagram.groups.map((group) => group.id));
   return [...diagram.groups, ...diagram.services].flatMap((item) => {
     if (item.parent === undefined || groups.has(item.parent)) return [];
     const line = lines.get(item.id) ?? 0;
     return [
-      invalid(
+      invalid({
         line,
-        `${line + 1} 行目の \`in ${item.parent}\` が指す group がありません。group の ID を修正してください。`,
-      ),
+        message: `${line + 1} 行目の \`in ${item.parent}\` が指す group がありません。group の ID を修正してください。`,
+      }),
     ];
   });
 };
 
 /** `align row|column {ID} …` の行を読む。読めた行なら `true` */
-const readAlign = (diagram: ArchitectureDiagram, text: string): boolean => {
+const readAlign = ({
+  diagram,
+  text,
+}: {
+  diagram: ArchitectureDiagram;
+  text: string;
+}): boolean => {
   const align = ALIGN_RE.exec(text);
   if (!align?.[1] || !align[2]) return false;
   diagram.aligns.push({
@@ -203,7 +242,13 @@ const readAlign = (diagram: ArchitectureDiagram, text: string): boolean => {
 };
 
 /** junction の行を読む。読めた行なら `true` */
-const readJunction = (diagram: ArchitectureDiagram, text: string): boolean => {
+const readJunction = ({
+  diagram,
+  text,
+}: {
+  diagram: ArchitectureDiagram;
+  text: string;
+}): boolean => {
   const junction = JUNCTION_RE.exec(text);
   if (!junction?.[1]) return false;
   diagram.services.push({
@@ -231,16 +276,18 @@ export const parseArchitecture = (source: string): ArchitectureDiagram => {
     if (line === 0 || text === "" || IGNORED_RE.test(text)) continue;
     const count = diagram.groups.length + diagram.services.length;
     if (
-      !readAlign(diagram, text) &&
-      !readJunction(diagram, text) &&
-      !readItem(diagram, { text, line }) &&
-      !readEdge(diagram, text)
+      !readAlign({ diagram, text }) &&
+      !readJunction({ diagram, text }) &&
+      !readItem({ diagram, context: { text, line } }) &&
+      !readEdge({ diagram, text })
     )
-      diagram.problems.push(invalid(line, unreadableText(line, raw)));
+      diagram.problems.push(
+        invalid({ line, message: unreadableText({ line, raw }) }),
+      );
     const added = [...diagram.groups, ...diagram.services].slice(count);
     for (const item of added) lines.set(item.id, line);
   }
-  diagram.problems.push(...parentProblems(diagram, lines));
+  diagram.problems.push(...parentProblems({ diagram, lines }));
   return diagram;
 };
 
@@ -266,7 +313,7 @@ export const architectureToFlowchart = (
   for (const service of diagram.services)
     if (service.icon?.includes(":") === true)
       kinds[`mdmark-arch-${service.icon}`] = {
-        icon: lucideIconOf(service.icon).icon,
+        icon: lucideIconOf({ name: service.icon }).icon,
         shape: "rounded",
       };
   const nodes: FlowNode[] = diagram.services.map((service) => ({
@@ -325,7 +372,7 @@ export const architectureToFlowchart = (
     };
   });
   // `align column` は同じ段（左から右の図の同じ列）、`align row` は段の中の同じ並びにそろえる
-  diagram.aligns.forEach((align, index) => {
+  diagram.aligns.forEach((...[align, index]) => {
     const [first, ...rest] = align.ids;
     if (first === undefined) return;
     for (const id of rest)

@@ -121,7 +121,15 @@ function isIdCode(code: number): boolean {
 }
 
 /** `pos` の `[` から始まる ID の閉じの `]` の位置を返却する。空・使用できない文字を含む・閉じが無いときは `-1` */
-function idEnd(src: string, pos: number, max: number): number {
+function idEnd({
+  src,
+  pos,
+  max,
+}: {
+  src: string;
+  pos: number;
+  max: number;
+}): number {
   for (let at = pos + 1; at < max; at++) {
     const code = src.charCodeAt(at);
     if (code === CLOSE_BRACKET) {
@@ -140,10 +148,13 @@ type BlockRuleArgs = Parameters<
 >;
 
 /** 行頭の注記の定義の始まりと、閉じの `]`・行末の位置（定義でなければ `undefined`。字下げ 4 以上はコードブロック） */
-function findDefinition(
-  state: StateBlock,
-  startLine: number,
-): { start: number; close: number; max: number } | undefined {
+function findDefinition({
+  state,
+  startLine,
+}: {
+  state: StateBlock;
+  startLine: number;
+}): { start: number; close: number; max: number } | undefined {
   const src = state.src;
   const start = (state.bMarks[startLine] ?? 0) + (state.tShift[startLine] ?? 0);
   const max = state.eMarks[startLine] ?? 0;
@@ -156,7 +167,7 @@ function findDefinition(
   ) {
     return undefined;
   }
-  const close = idEnd(src, start + 1, max);
+  const close = idEnd({ src, pos: start + 1, max });
   if (close < 0 || src.charCodeAt(close + 1) !== COLON) {
     return undefined;
   }
@@ -164,10 +175,13 @@ function findDefinition(
 }
 
 /** `pos` から行末まで空白を飛ばし、飛ばした後の位置と字下げの幅を返却する */
-function skipIndent(
-  src: string,
-  from: { pos: number; max: number; offset: number },
-): { pos: number; offset: number } {
+function skipIndent({
+  src,
+  from,
+}: {
+  src: string;
+  from: { pos: number; max: number; offset: number };
+}): { pos: number; offset: number } {
   let { pos, offset } = from;
   while (pos < from.max) {
     const code = src.charCodeAt(pos);
@@ -184,26 +198,32 @@ function skipIndent(
 }
 
 /** `:` の後ろの空白を飛ばし、その後ろを字下げ 4 の本文の 1 行目として、続く行までを解析する */
-function tokenizeBody(
-  state: StateBlock,
+function tokenizeBody({
+  state,
+  range,
+}: {
+  state: StateBlock;
   range: {
     startLine: number;
     endLine: number;
     start: number;
     afterColon: number;
     max: number;
-  },
-): void {
+  };
+}): void {
   const { startLine, endLine, start, afterColon, max } = range;
   const oldBMark = state.bMarks[startLine] ?? 0;
   const oldTShift = state.tShift[startLine] ?? 0;
   const oldSCount = state.sCount[startLine] ?? 0;
   const oldParentType = state.parentType;
   const initial = oldSCount + afterColon - start;
-  const { pos, offset } = skipIndent(state.src, {
-    pos: afterColon,
-    max,
-    offset: initial,
+  const { pos, offset } = skipIndent({
+    src: state.src,
+    from: {
+      pos: afterColon,
+      max,
+      offset: initial,
+    },
   });
   state.tShift[startLine] = pos - afterColon;
   state.sCount[startLine] = offset - initial;
@@ -225,7 +245,7 @@ function tokenizeBody(
 /** 行頭の `※[ID]:` を注記の定義として読み込み、字下げ 4 で続く行までを本文として囲む */
 export function readAnnotationDefinition(...args: BlockRuleArgs): boolean {
   const [state, startLine, endLine, silent] = args;
-  const found = findDefinition(state, startLine);
+  const found = findDefinition({ state, startLine });
   if (!found) {
     return false;
   }
@@ -250,7 +270,10 @@ export function readAnnotationDefinition(...args: BlockRuleArgs): boolean {
     source: `${src.slice(start, afterColon)} `,
   } satisfies DefinitionMeta;
   open.map = [startLine, startLine];
-  tokenizeBody(state, { startLine, endLine, start, afterColon, max });
+  tokenizeBody({
+    state,
+    range: { startLine, endLine, start, afterColon, max },
+  });
   open.map = [startLine, state.line];
   state.push(DEF_CLOSE, "", -1);
   return true;
@@ -258,14 +281,13 @@ export function readAnnotationDefinition(...args: BlockRuleArgs): boolean {
 
 /** `[` の位置で、直前の文字が `※` のときだけ `[ID]` を注記の参照として読み込む（リンクになる `[ID]` は先に `link` が読み込む） */
 export function readAnnotationReference(
-  state: StateInline,
-  silent: boolean,
+  ...[state, silent]: [state: StateInline, silent: boolean]
 ): boolean {
   const { src, pos: start, posMax: max } = state;
   if (src.charCodeAt(start) !== OPEN_BRACKET || !state.pending.endsWith(MARK)) {
     return false;
   }
-  const close = idEnd(src, start, max);
+  const close = idEnd({ src, pos: start, max });
   if (close < 0) {
     return false;
   }
@@ -309,20 +331,26 @@ function restoreReferences(state: StateCore): void {
       continue;
     }
     token.children = token.children.map((child) =>
-      child.type === REF ? textToken(state, child) : child,
+      child.type === REF ? textToken({ state, ref: child }) : child,
     );
   }
 }
 
 /** 参照のトークンを、記載した文字のトークンにする */
-function textToken(state: StateCore, ref: Token): Token {
+function textToken({ state, ref }: { state: StateCore; ref: Token }): Token {
   const text = new state.Token("text", "", 0);
   text.content = (ref.meta as ReferenceMeta).source;
   return text;
 }
 
 /** 番号の無い ID に次の番号を振り、番号を返却する */
-function numberOf(annotations: AnnotationState, id: string): number {
+function numberOf({
+  annotations,
+  id,
+}: {
+  annotations: AnnotationState;
+  id: string;
+}): number {
   let at = annotations.order.indexOf(id);
   if (at < 0) {
     at = annotations.order.length;
@@ -337,14 +365,14 @@ function mapRangesOf(
   state: StateCore,
 ): Map<number, { number: number; close: number }> {
   const ranges = new Map<number, { number: number; close: number }>();
-  if (!featureOn(state, MAP_MARK)) {
+  if (!featureOn({ state, name: MAP_MARK })) {
     return ranges;
   }
   let number = 0;
-  for (const { open, close } of outermostRanges(
-    pairRanges(state.tokens, MAP_MARK),
-    state.tokens.length,
-  )) {
+  for (const { open, close } of outermostRanges({
+    pairs: pairRanges({ tokens: state.tokens, name: MAP_MARK }),
+    length: state.tokens.length,
+  })) {
     // 図の通し番号は buildMapRanges と同じく、閉じのある範囲を数える
     if (close === -1) {
       continue;
@@ -377,9 +405,9 @@ function collectInline(options: {
     if (!annotations.definitions.has(meta.id)) {
       undefinedRefs.push(meta.id);
       afterRef = false;
-      return textToken(state, child);
+      return textToken({ state, ref: child });
     }
-    const number = numberOf(annotations, meta.id);
+    const number = numberOf({ annotations, id: meta.id });
     const refs = annotations.refs.get(meta.id) ?? [];
     meta.number = number;
     meta.refIndex = refs.length;
@@ -403,12 +431,15 @@ function collectMapRange(options: {
     .map((token) => markOf(token))
     .find((mark) => mark?.name === DATA_MARK);
   for (const [element, ids] of mapNoteAnnotations(data?.rest)) {
-    const owner = noteOwnerId(`${NOTE_OWNER_PREFIX}${range.number}-`, element);
+    const owner = noteOwnerId({
+      prefix: `${NOTE_OWNER_PREFIX}${range.number}-`,
+      elementId: element,
+    });
     for (const id of ids) {
       if (!annotations.definitions.has(id)) {
         continue;
       }
-      numberOf(annotations, id);
+      numberOf({ annotations, id });
       annotations.refs.get(id)?.push({ href: `#${owner}`, owner });
     }
   }
@@ -441,7 +472,7 @@ function duplicateWarning(id: string): SyntaxWarning {
 /** 機能がオンなら、本文と map の補足の参照に最初に参照した順の番号を振り、参照と定義が合わないものに記載の警告を配置する。オフなら参照を記載した文字に戻す */
 export function collectAnnotations(state: StateCore): void {
   const env = envOf(state);
-  if (!featureOn(state, FEATURE)) {
+  if (!featureOn({ state, name: FEATURE })) {
     restoreReferences(state);
     delete env.mdmarkAnnotations;
     return;
@@ -449,7 +480,7 @@ export function collectAnnotations(state: StateCore): void {
   const annotations = annotationStateOf(env);
   const ranges = mapRangesOf(state);
   const inserts: Array<{ at: number; token: Token }> = [];
-  state.tokens.forEach((token, index) => {
+  state.tokens.forEach((...[token, index]) => {
     const range = ranges.get(index);
     if (range !== undefined) {
       collectMapRange({
@@ -464,12 +495,15 @@ export function collectAnnotations(state: StateCore): void {
     }
     const undefinedRefs: string[] = [];
     collectInline({ state, inline: token, annotations, undefinedRefs });
-    const at = blockStartOf(state.tokens, index);
+    const at = blockStartOf({ tokens: state.tokens, index });
     for (const id of undefinedRefs) {
-      inserts.push({ at, token: warningBlock(state, undefinedWarning(id)) });
+      inserts.push({
+        at,
+        token: warningBlock({ state, warning: undefinedWarning(id) }),
+      });
     }
   });
-  state.tokens.forEach((token, index) => {
+  state.tokens.forEach((...[token, index]) => {
     if (token.type !== DEF_OPEN) {
       return;
     }
@@ -477,17 +511,25 @@ export function collectAnnotations(state: StateCore): void {
     if (!meta.first) {
       inserts.push({
         at: index,
-        token: warningBlock(state, duplicateWarning(meta.id), token),
+        token: warningBlock({
+          state,
+          warning: duplicateWarning(meta.id),
+          source: token,
+        }),
       });
     } else if (!annotations.order.includes(meta.id)) {
       inserts.push({
         at: index,
-        token: warningBlock(state, unusedWarning(meta.id), token),
+        token: warningBlock({
+          state,
+          warning: unusedWarning(meta.id),
+          source: token,
+        }),
       });
     }
   });
   // 位置の順に並べ、後ろから差し込んで位置をずらさない（同じ位置は記録した順に並べる）
-  const sorted = [...inserts].sort((a, b) => a.at - b.at);
+  const sorted = [...inserts].sort((...[a, b]) => a.at - b.at);
   for (const { at, token } of sorted.reverse()) {
     state.tokens.splice(at, 0, token);
   }
@@ -506,7 +548,7 @@ export function buildAnnotationList(state: StateCore): void {
 /** 全てのコアルールを経由した定義の囲みを本文から取り除き、ID ごとの最初の定義の本文を記録する。機能がオフなら、定義の頭の文字を段落に戻して記載した位置に残す */
 export function takeAnnotationDefinitions(state: StateCore): void {
   const annotations = envOf(state).mdmarkAnnotations;
-  const enabled = featureOn(state, FEATURE);
+  const enabled = featureOn({ state, name: FEATURE });
   const out: Token[] = [];
   for (let index = 0; index < state.tokens.length; index++) {
     const token = state.tokens[index];
@@ -517,11 +559,14 @@ export function takeAnnotationDefinitions(state: StateCore): void {
       out.push(token);
       continue;
     }
-    const close = findDefinitionClose(state.tokens, index);
+    const close = findDefinitionClose({
+      tokens: state.tokens,
+      openIndex: index,
+    });
     const meta = token.meta as DefinitionMeta;
     const inner = state.tokens.slice(index + 1, close);
     if (!enabled) {
-      out.push(...restoreDefinition(state, meta.source, inner));
+      out.push(...restoreDefinition({ state, source: meta.source, inner }));
     } else if (meta.first) {
       const definition = annotations?.definitions.get(meta.id);
       if (definition !== undefined) {
@@ -534,12 +579,26 @@ export function takeAnnotationDefinitions(state: StateCore): void {
 }
 
 /** 注記 1 つの定義の本文のトークン */
-function definitionTokens(env: RenderEnv, id: string): Token[] {
+function definitionTokens({
+  env,
+  id,
+}: {
+  env: RenderEnv;
+  id: string;
+}): Token[] {
   return env.mdmarkAnnotations?.definitions.get(id)?.tokens ?? [];
 }
 
 /** 本文の参照のトークンを、マーカーとツールチップの HTML にする */
-function renderReference(md: MarkdownIt, token: Token, env: RenderEnv): string {
+function renderReference({
+  md,
+  token,
+  env,
+}: {
+  md: MarkdownIt;
+  token: Token;
+  env: RenderEnv;
+}): string {
   const { id, number, refIndex, afterRef } = token.meta as ReferenceMeta;
   if (number === undefined) {
     throw new Error(`注記の番号が無い: ${id}`);
@@ -547,7 +606,7 @@ function renderReference(md: MarkdownIt, token: Token, env: RenderEnv): string {
   const { bodies } = definitionBodies({
     md,
     env,
-    tokens: definitionTokens(env, id),
+    tokens: definitionTokens({ env, id }),
   });
   const html = renderFootnoteRef({
     kind: "annotation",
@@ -556,21 +615,21 @@ function renderReference(md: MarkdownIt, token: Token, env: RenderEnv): string {
     afterRef: afterRef ?? false,
     bodies,
   });
-  return markOwnAroundBodies(html, bodies, env.nonce);
+  return markOwnAroundBodies({ html, fills: bodies, nonce: env.nonce });
 }
 
 /** 注記の一覧の HTML にする */
-function renderList(md: MarkdownIt, env: RenderEnv): string {
+function renderList({ md, env }: { md: MarkdownIt; env: RenderEnv }): string {
   const annotations = env.mdmarkAnnotations;
   return renderDefinitionList({
     md,
     env,
     kind: "annotation",
-    items: (annotations?.order ?? []).map((id, index) => {
+    items: (annotations?.order ?? []).map((...[id, index]) => {
       const refs = annotations?.refs.get(id) ?? [];
       return {
         number: index + 1,
-        tokens: definitionTokens(env, id),
+        tokens: definitionTokens({ env, id }),
         refCount: refs.length,
         refs,
       };
@@ -595,7 +654,7 @@ export function useAnnotations(parser: MarkdownIt): void {
   );
   parser.renderer.rules[LIST] = (
     ...[_tokens, _index, _options, env]: Parameters<RendererRule>
-  ) => renderList(parser, env as RenderEnv);
+  ) => renderList({ md: parser, env: env as RenderEnv });
   parser.renderer.rules[REF] = (
     ...[tokens, index, _options, env]: Parameters<RendererRule>
   ) => {
@@ -603,6 +662,6 @@ export function useAnnotations(parser: MarkdownIt): void {
     if (token === undefined) {
       throw new Error("注記の参照のトークンが無い");
     }
-    return renderReference(parser, token, env as RenderEnv);
+    return renderReference({ md: parser, token, env: env as RenderEnv });
   };
 }

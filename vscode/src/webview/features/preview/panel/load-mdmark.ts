@@ -2,31 +2,29 @@ import type { DiffSource } from "./diff-source.ts";
 
 /** `mount` の戻り値 */
 export type MountHandle = {
-  update: (
-    markdown: string,
-    options?: { includes?: Record<string, string> },
-  ) => void;
+  update: (options: {
+    markdown: string;
+    includes?: Record<string, string>;
+  }) => void;
   destroy: () => void;
 };
 
 /** `import()` で読み込んだ mdmark の配布物のうち、Webview が使用するもの。`diffModes` を持たない前のバージョンもある */
 export type Mdmark = {
-  mount: (
-    element: HTMLElement,
-    options: {
-      markdown: string;
-      config?: unknown;
-      diffSource?: DiffSource;
-      docId?: string;
-      diffMode?: "blocks";
-      /** 取り込む文書の表（前のバージョンは読み込まない） */
-      includes?: Record<string, string>;
-      /** 設定の `aliases` から作ったエイリアス（前のバージョンは読み込まない） */
-      aliases?: unknown[];
-      /** 読者が変えた部品の状態を保つ文書のキー（前のバージョンは読み込まない） */
-      documentKey?: string;
-    },
-  ) => MountHandle;
+  mount: (options: {
+    el: HTMLElement;
+    markdown: string;
+    config?: unknown;
+    diffSource?: DiffSource;
+    docId?: string;
+    diffMode?: "blocks";
+    /** 取り込む文書の表（前のバージョンは読み込まない） */
+    includes?: Record<string, string>;
+    /** 設定の `aliases` から作ったエイリアス（前のバージョンは読み込まない） */
+    aliases?: unknown[];
+    /** 読者が変えた部品の状態を保つ文書のキー（前のバージョンは読み込まない） */
+    documentKey?: string;
+  }) => MountHandle;
   diffModes?: unknown;
   /** 拡張を登録する。配布物を読み込んだ後、`mount` の前に呼ぶ */
   registerExtension?: (extension: unknown) => void;

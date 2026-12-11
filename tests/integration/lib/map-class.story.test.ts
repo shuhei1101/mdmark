@@ -22,7 +22,13 @@ function openStory(id: string, viewport = WIDE): Promise<Page> {
 }
 
 /** 要素の矩形（ページの座標） */
-function rectOf(page: Page, selector: string): Promise<Box> {
+function rectOf({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box> {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -69,7 +75,7 @@ async function expectNoOverlap(page: Page): Promise<void> {
     );
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
-      expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
 }
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
@@ -105,9 +111,12 @@ test("test_default", async () => {
   await expect(
     page.locator('[data-node="note_1"] .mdmark-diagram-node-kind').innerText(),
   ).resolves.toContain("ノート");
-  const group = await rectOf(page, '.map-group[data-group="形状"]');
+  const group = await rectOf({
+    page,
+    selector: '.map-group[data-group="形状"]',
+  });
   for (const id of ["図形", "基本図形", "円"]) {
-    const box = await rectOf(page, `[data-node="${id}"]`);
+    const box = await rectOf({ page, selector: `[data-node="${id}"]` });
     expect(box.left >= group.left && box.right <= group.right, id).toBe(true);
   }
 });
@@ -145,11 +154,11 @@ test("test_namespace_collapsed", async () => {
   // 準備・実行
   const page = await openStory("namespace-collapsed");
   // 検証
-  await expectCountBelowTitle(
+  await expectCountBelowTitle({
     page,
-    '.map-closed-group[data-group="形状"]',
-    "クラス 3 件",
-  );
+    selector: '.map-closed-group[data-group="形状"]',
+    text: "クラス 3 件",
+  });
 });
 
 // 「図面」と「円」を選ぶと、2 本の最短の経路のクラスと関係のほかが薄い（PathSelected）
@@ -238,7 +247,13 @@ test("test_linked_class", async () => {
 });
 
 /** セレクタに当たる全ての要素の矩形（ページの座標） */
-function rectsOf(page: Page, selector: string): Promise<Box[]> {
+function rectsOf({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<Box[]> {
   return page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -253,8 +268,17 @@ function rectsOf(page: Page, selector: string): Promise<Box[]> {
 }
 
 /** クラスのメンバーの文字が、行とクラスのノードの中に収まる */
-async function expectMembersInside(page: Page, id: string): Promise<void> {
-  const node = await rectOf(page, `.mdmark-diagram-node[data-node="${id}"]`);
+async function expectMembersInside({
+  page,
+  id,
+}: {
+  page: Page;
+  id: string;
+}): Promise<void> {
+  const node = await rectOf({
+    page,
+    selector: `.mdmark-diagram-node[data-node="${id}"]`,
+  });
   const rows = await page
     .locator(`[data-node="${id}"] .map-class-member`)
     .evaluateAll((elements) =>
@@ -281,21 +305,28 @@ test("test_long_members", async () => {
   // 検証
   await expectNoOverlap(page);
   for (const id of ["検索", "時間範囲", "設定"])
-    await expectMembersInside(page, id);
+    await expectMembersInside({ page, id });
   const texts = await page.locator(".map-class-text").allTextContents();
   expect(texts).toContain("時間範囲(期間) tuple<int, int>");
   expect(texts).toContain("対応: dict<str, list<int>>");
-  const setting = await rectOf(page, '.mdmark-diagram-node[data-node="設定"]');
+  const setting = await rectOf({
+    page,
+    selector: '.mdmark-diagram-node[data-node="設定"]',
+  });
   expect(setting.right - setting.left).toBeCloseTo(320, 0);
   const avoid = [
-    ...(await rectsOf(page, ".mdmark-diagram-node[data-node]")),
-    ...(await rectsOf(page, '[data-group="変換"] .map-group-head')),
+    ...(await rectsOf({ page, selector: ".mdmark-diagram-node[data-node]" })),
+    ...(await rectsOf({
+      page,
+      selector: '[data-group="変換"] .map-group-head',
+    })),
   ];
-  const labels = await rectsOf(page, "text.map-class-label");
+  const labels = await rectsOf({ page, selector: "text.map-class-label" });
   expect(labels).toHaveLength(3);
   for (const [i, label] of labels.entries()) {
-    for (const other of avoid) expect(overlaps(label, other)).toBe(false);
+    for (const other of avoid)
+      expect(overlaps({ a: label, b: other })).toBe(false);
     for (const other of labels.slice(i + 1))
-      expect(overlaps(label, other)).toBe(false);
+      expect(overlaps({ a: label, b: other })).toBe(false);
   }
 });

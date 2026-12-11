@@ -159,7 +159,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** 文字列のキーの値を確かめ、合わなければ理由を返却する。空にできるキーだけ空文字を受ける */
-function checkString(key: string, value: unknown): string | undefined {
+function checkString({
+  key,
+  value,
+}: {
+  key: string;
+  value: unknown;
+}): string | undefined {
   if (typeof value !== "string") {
     return `${key} は文字列にします`;
   }
@@ -169,11 +175,15 @@ function checkString(key: string, value: unknown): string | undefined {
 }
 
 /** 値が型に合うか。合わなければ理由を返却する */
-function checkType(
-  key: string,
-  value: unknown,
-  shape: KeyShape,
-): string | undefined {
+function checkType({
+  key,
+  value,
+  shape,
+}: {
+  key: string;
+  value: unknown;
+  shape: KeyShape;
+}): string | undefined {
   if (shape.type === "integer") {
     return Number.isInteger(value) ? undefined : `${key} は整数にします`;
   }
@@ -184,7 +194,7 @@ function checkType(
     return typeof value === "boolean" ? undefined : `${key} は真偽値にします`;
   }
   if (shape.type === "string") {
-    return checkString(key, value);
+    return checkString({ key, value });
   }
   const ok =
     Array.isArray(value) &&
@@ -204,7 +214,7 @@ function checkDocTags(options: {
     return false;
   }
   let valid = true;
-  value.forEach((tag, position) => {
+  value.forEach((...[tag, position]) => {
     const tagWhere = `${where}[${position}]`;
     if (typeof tag === "string") {
       if (tag === "") {
@@ -246,7 +256,7 @@ function checkDocRelated(options: {
     return false;
   }
   let valid = true;
-  value.forEach((related, position) => {
+  value.forEach((...[related, position]) => {
     const relatedWhere = `${where}[${position}]`;
     if (typeof related === "string") {
       if (related === "") {
@@ -314,7 +324,7 @@ function checkKey(options: {
   if (shape.type === "doc_related") {
     return checkDocRelated({ value, where, problems });
   }
-  const message = checkType(key, value, shape);
+  const message = checkType({ key, value, shape });
   if (message) {
     problems.push({ where, message });
   }
@@ -369,7 +379,7 @@ function checkList<Item>(options: {
     unique.map((key) => [key, new Set()]),
   );
   const items: Item[] = [];
-  list.forEach((item, position) => {
+  list.forEach((...[item, position]) => {
     const where = `${name}[${position}]`;
     if (!checkItem({ item, shape, where, problems })) {
       return;

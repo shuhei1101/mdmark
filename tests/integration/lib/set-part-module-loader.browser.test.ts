@@ -107,11 +107,15 @@ const createElement = (): HTMLElement => {
 };
 
 /** `console.error` の呼び出しに、部品の名前と条件に合うエラーがあるか */
-const reportedError = (
-  calls: unknown[][],
-  name: PartName | "mermaid",
-  matches: (error: Error) => boolean,
-): boolean =>
+const reportedError = ({
+  calls,
+  name,
+  matches,
+}: {
+  calls: unknown[][];
+  name: PartName | "mermaid";
+  matches: (error: Error) => boolean;
+}): boolean =>
   calls.some(
     (args) =>
       args.includes(name) &&
@@ -119,14 +123,18 @@ const reportedError = (
   );
 
 /** mount が同期で投げないことを確かめて描き、後始末のために戻り値を記録する */
-const mountWithoutThrow = (
-  mdmark: Built,
-  el: HTMLElement,
-  markdown: string,
-): void => {
+const mountWithoutThrow = ({
+  mdmark,
+  el,
+  markdown,
+}: {
+  mdmark: Built;
+  el: HTMLElement;
+  markdown: string;
+}): void => {
   let handle: MountHandle | undefined;
   expect(() => {
-    handle = mdmark.mount(el, { markdown });
+    handle = mdmark.mount({ el, markdown });
   }).not.toThrow();
   if (handle) handles.push(handle);
 };
@@ -157,12 +165,13 @@ test("test_normal", async () => {
   const el = createElement();
   // 実行
   const results = [
-    mdmark.setPartModuleLoader("map", loaders.map),
-    mdmark.setPartModuleLoader("view", loaders.view),
-    mdmark.setPartModuleLoader("comments", loaders.comments),
+    mdmark.setPartModuleLoader({ name: "map", loader: loaders.map }),
+    mdmark.setPartModuleLoader({ name: "view", loader: loaders.view }),
+    mdmark.setPartModuleLoader({ name: "comments", loader: loaders.comments }),
   ];
   handles.push(
-    mdmark.mount(el, {
+    mdmark.mount({
+      el,
       markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n\n${PARAGRAPH}\n`,
       docId: "embedded",
       commentStore: {
@@ -197,9 +206,9 @@ test("test_normal_when_partially_set", async () => {
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader("view", async () => view);
+  mdmark.setPartModuleLoader({ name: "view", loader: async () => view });
   handles.push(
-    mdmark.mount(el, { markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n` }),
+    mdmark.mount({ el, markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n` }),
   );
   // 検証
   await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
@@ -220,17 +229,24 @@ test("test_error_when_loader_rejects", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader("map", () => Promise.reject(new Error("missing")));
-  mountWithoutThrow(mdmark, el, `${MAP_MARKDOWN}\n${PARAGRAPH}\n`);
+  mdmark.setPartModuleLoader({
+    name: "map",
+    loader: () => Promise.reject(new Error("missing")),
+  });
+  mountWithoutThrow({
+    mdmark,
+    el,
+    markdown: `${MAP_MARKDOWN}\n${PARAGRAPH}\n`,
+  });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
   await vi.waitFor(() =>
     expect(
-      reportedError(
-        error.mock.calls,
-        "map",
-        (reason) => reason.message === "missing",
-      ),
+      reportedError({
+        calls: error.mock.calls,
+        name: "map",
+        matches: (reason) => reason.message === "missing",
+      }),
     ).toBe(true),
   );
 });
@@ -242,15 +258,21 @@ test("test_error_when_shape_mismatch", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader("view", async () => ({}));
-  mountWithoutThrow(mdmark, el, `${VIEW_MARKDOWN}\n\n${PARAGRAPH}\n`);
+  mdmark.setPartModuleLoader({ name: "view", loader: async () => ({}) });
+  mountWithoutThrow({
+    mdmark,
+    el,
+    markdown: `${VIEW_MARKDOWN}\n\n${PARAGRAPH}\n`,
+  });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
   await vi.waitFor(() =>
     expect(
-      reportedError(error.mock.calls, "view", (reason) =>
-        reason.message.includes("drawView"),
-      ),
+      reportedError({
+        calls: error.mock.calls,
+        name: "view",
+        matches: (reason) => reason.message.includes("drawView"),
+      }),
     ).toBe(true),
   );
 });
@@ -263,16 +285,21 @@ test("test_error_when_url_unresolvable", async () => {
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
-  mountWithoutThrow(mdmark, el, `${MAP_MARKDOWN}\n${PARAGRAPH}\n`);
+  mountWithoutThrow({
+    mdmark,
+    el,
+    markdown: `${MAP_MARKDOWN}\n${PARAGRAPH}\n`,
+  });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
   await vi.waitFor(() =>
     expect(
-      reportedError(
-        error.mock.calls,
-        "map",
-        (reason) => reason instanceof TypeError && reason.cause === "map.js",
-      ),
+      reportedError({
+        calls: error.mock.calls,
+        name: "map",
+        matches: (reason) =>
+          reason instanceof TypeError && reason.cause === "map.js",
+      }),
     ).toBe(true),
   );
   expect(partRequests()).toEqual({ map: 0, view: 0, comments: 0 });
@@ -294,7 +321,7 @@ test("test_error_when_args_invalid", async () => {
   expect(() => set("chart", async () => ({}))).toThrow(/name/);
   expect(() => set("map", "map.js")).toThrow(TypeError);
   expect(() => set("map", "map.js")).toThrow(/loader/);
-  handles.push(mdmark.mount(el, { markdown: MAP_MARKDOWN }));
+  handles.push(mdmark.mount({ el, markdown: MAP_MARKDOWN }));
   await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
     timeout: MAP_WAIT_MS,
   });
@@ -311,9 +338,9 @@ test("test_normal_when_mermaid_set", async () => {
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader("mermaid", loader);
+  mdmark.setPartModuleLoader({ name: "mermaid", loader });
   handles.push(
-    mdmark.mount(el, { markdown: `${PIE_MARKDOWN}\n\n${PARAGRAPH}\n` }),
+    mdmark.mount({ el, markdown: `${PIE_MARKDOWN}\n\n${PARAGRAPH}\n` }),
   );
   // 検証
   await vi.waitFor(
@@ -338,8 +365,12 @@ test("test_error_when_mermaid_loader_fails", async () => {
     performance.clearResourceTimings();
     const el = createElement();
     // 実行
-    mdmark.setPartModuleLoader("mermaid", loader);
-    mountWithoutThrow(mdmark, el, `${PIE_MARKDOWN}\n\n${PARAGRAPH}\n`);
+    mdmark.setPartModuleLoader({ name: "mermaid", loader });
+    mountWithoutThrow({
+      mdmark,
+      el,
+      markdown: `${PIE_MARKDOWN}\n\n${PARAGRAPH}\n`,
+    });
     // 検証
     expect(el.textContent).toContain(PARAGRAPH);
     await vi.waitFor(() => {
@@ -349,7 +380,13 @@ test("test_error_when_mermaid_loader_fails", async () => {
         block?.previousElementSibling?.classList.contains("mdmark-notice"),
       ).toBe(true);
     });
-    expect(reportedError(error.mock.calls, "mermaid", () => true)).toBe(true);
+    expect(
+      reportedError({
+        calls: error.mock.calls,
+        name: "mermaid",
+        matches: () => true,
+      }),
+    ).toBe(true);
     expect(el.querySelector(MERMAID_FIGURE)).toBeNull();
     expect(mermaidUrlRequests()).toBe(0);
     error.mockRestore();

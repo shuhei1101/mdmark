@@ -71,7 +71,13 @@ type StyleReading = {
 };
 
 /** `classDef` の行（読んだら true） */
-const readClassDef = (reading: StyleReading, text: string): boolean => {
+const readClassDef = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = CLASS_DEF_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   for (const name of ids(match[1]))
@@ -83,7 +89,13 @@ const readClassDef = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `style` の行（読んだら true） */
-const readStyle = (reading: StyleReading, text: string): boolean => {
+const readStyle = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = STYLE_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   reading.styled[match[1]] = {
@@ -95,7 +107,13 @@ const readStyle = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `linkStyle` の行（読んだら true） */
-const readLinkStyle = (reading: StyleReading, text: string): boolean => {
+const readLinkStyle = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): boolean => {
   const match = LINK_STYLE_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
   const { stroke, color } = readColors(match[2]);
@@ -116,11 +134,15 @@ const readLinkStyle = (reading: StyleReading, text: string): boolean => {
 };
 
 /** `class`・`cssClass` の行のクラスを当てる（`class` の行なら true） */
-const readClassLine = (
-  reading: StyleReading,
-  text: string,
-  classTarget: "class" | "cssClass",
-): boolean => {
+const readClassLine = ({
+  reading,
+  text,
+  classTarget,
+}: {
+  reading: StyleReading;
+  text: string;
+  classTarget: "class" | "cssClass";
+}): boolean => {
   const match =
     classTarget === "cssClass" ? CSS_CLASS_RE.exec(text) : CLASS_RE.exec(text);
   if (!match?.[1] || !match[2]) return false;
@@ -132,7 +154,13 @@ const readClassLine = (
 };
 
 /** 行の中の `{ID}:::{クラス}` と、ノードと線の文の ID を拾う */
-const readShorthand = (reading: StyleReading, text: string): void => {
+const readShorthand = ({
+  reading,
+  text,
+}: {
+  reading: StyleReading;
+  text: string;
+}): void => {
   for (const match of text.matchAll(SHORTHAND_RE)) {
     if (match[1] && match[2]) {
       reading.applied.push({ id: match[1], className: match[2] });
@@ -177,13 +205,13 @@ export const readMermaidStyles = (options: {
     const text = raw.replace(/%%.*$/, "").trim();
     if (
       text === "" ||
-      readClassDef(reading, text) ||
-      readStyle(reading, text) ||
-      readLinkStyle(reading, text) ||
-      readClassLine(reading, text, options.classTarget)
+      readClassDef({ reading, text }) ||
+      readStyle({ reading, text }) ||
+      readLinkStyle({ reading, text }) ||
+      readClassLine({ reading, text, classTarget: options.classTarget })
     )
       continue;
-    readShorthand(reading, text);
+    readShorthand({ reading, text });
   }
   return {
     nodes: nodeStylesOf(reading),

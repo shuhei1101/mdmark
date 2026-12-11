@@ -31,7 +31,13 @@ function isReadRow(
 }
 
 /** glob の並びに該当したファイル（重なりを除き、glob の順） */
-async function filesOf(dir: string, patterns: string[]): Promise<string[]> {
+async function filesOf({
+  dir,
+  patterns,
+}: {
+  dir: string;
+  patterns: string[];
+}): Promise<string[]> {
   const files: string[] = [];
   for (const pattern of patterns) {
     for (const file of await globFiles({ cwd: dir, pattern, exclude: [] })) {
@@ -93,7 +99,7 @@ export async function loadAliases(loaded: LoadedConfig): Promise<{
     const patterns = row.paths.filter(
       (path): path is string => typeof path === "string",
     );
-    const files = await filesOf(loaded.dir, patterns);
+    const files = await filesOf({ dir: loaded.dir, patterns });
     if (files.length === 0) {
       readIssues.push({
         file: configName,

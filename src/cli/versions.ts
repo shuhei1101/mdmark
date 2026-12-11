@@ -15,7 +15,7 @@ export function parseVersion(
 }
 
 /** 2 つのバージョンを MAJOR・MINOR・PATCH の順に数として比べ、`a` が古ければ -1、同じなら 0、新しければ 1 を返却する */
-export function compareVersions(a: string, b: string): -1 | 0 | 1 {
+export function compareVersions(...[a, b]: [a: string, b: string]): -1 | 0 | 1 {
   const left = parseVersion(a);
   const right = parseVersion(b);
   if (!left || !right) {

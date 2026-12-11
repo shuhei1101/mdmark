@@ -85,32 +85,35 @@ const GUIDE = [
 /** 見本のフォルダを作る: 設定（`theme`・`index`・`extensions`・`libraries`）と、文書 `guide.md`・`api.md` */
 async function createSampleDir(): Promise<string> {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: index.yaml",
-      "theme: theme.css",
-      "extensions: [extensions/greet.js]",
-      "libraries:",
-      "  test-lib: lib/test-lib.js",
-      "",
-    ].join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: guide",
-      "    path: guide.md",
-      "    title: ガイド",
-      "  - id: api",
-      "    path: api.md",
-      "    title: API",
-      "",
-    ].join("\n"),
-    "theme.css": THEME_SOURCE,
-    "extensions/greet.js": GREET_SOURCE,
-    "lib/test-lib.js": TEST_LIB_SOURCE,
-    "guide.md": GUIDE,
-    "api.md": "# API\n\n[ガイド](guide.md)\n",
-    "img/a.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: index.yaml",
+        "theme: theme.css",
+        "extensions: [extensions/greet.js]",
+        "libraries:",
+        "  test-lib: lib/test-lib.js",
+        "",
+      ].join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: guide",
+        "    path: guide.md",
+        "    title: ガイド",
+        "  - id: api",
+        "    path: api.md",
+        "    title: API",
+        "",
+      ].join("\n"),
+      "theme.css": THEME_SOURCE,
+      "extensions/greet.js": GREET_SOURCE,
+      "lib/test-lib.js": TEST_LIB_SOURCE,
+      "guide.md": GUIDE,
+      "api.md": "# API\n\n[ガイド](guide.md)\n",
+      "img/a.png": PNG_BYTES,
+    },
   });
   return dir;
 }
@@ -120,7 +123,7 @@ test("test_normal", async () => {
   // 準備
   const dir = await createSampleDir();
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["書き出した: guide.html"]);
@@ -170,13 +173,16 @@ test("test_normal", async () => {
 test("test_normal_when_unreadable_assets", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "libraries:\n  test-lib: lib/missing.js\n",
-    "guide.md":
-      '# ガイド\n\n<!-- test-lib: {"items": ["a"]} -->\n\n![図](img/missing.png)\n\n本文のほかの部分\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "libraries:\n  test-lib: lib/missing.js\n",
+      "guide.md":
+        '# ガイド\n\n<!-- test-lib: {"items": ["a"]} -->\n\n![図](img/missing.png)\n\n本文のほかの部分\n',
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(existsSync(join(dir, "guide.html"))).toBe(true);
@@ -202,12 +208,15 @@ test("test_normal_when_unreadable_assets", async () => {
 test("test_error_when_config_invalid", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "libraries: chart.js\n",
-    "guide.md": "# ガイド\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "libraries: chart.js\n",
+      "guide.md": "# ガイド\n",
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("libraries");
@@ -220,7 +229,7 @@ test("test_error_when_document_missing", async () => {
   // 準備
   const dir = await createSampleDir();
   // 実行
-  const result = await runCli(["export", "missing.md"], dir);
+  const result = await runCli({ args: ["export", "missing.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("missing.md");
@@ -231,12 +240,12 @@ test("test_error_when_document_missing", async () => {
 test("test_error_when_output_unwritable", async () => {
   // 準備
   const dir = await createSampleDir();
-  await writeFiles(dir, { blocked: "ファイル\n" });
+  await writeFiles({ root: dir, files: { blocked: "ファイル\n" } });
   // 実行
-  const result = await runCli(
-    ["export", "guide.md", "--out", "blocked/guide.html"],
-    dir,
-  );
+  const result = await runCli({
+    args: ["export", "guide.md", "--out", "blocked/guide.html"],
+    cwd: dir,
+  });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("blocked/guide.html");
@@ -249,43 +258,49 @@ test("test_error_when_output_unwritable", async () => {
 test("test_normal_when_tooltip_placement", async () => {
   // 準備
   const dir = await createTempDir();
-  const filler = Array.from({ length: 40 }, (_, i) => `詰め物の段落 ${i}\n`);
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: index.yaml",
-      "tooltips:",
-      "  placement: bottom",
-      "  diagramPlacement: top",
-      "",
-    ].join("\n"),
-    "index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: guide",
-      "    path: guide.md",
-      "    title: ガイド",
-      "terms:",
-      "  - id: index",
-      "    term: 索引",
-      "    meaning: 文書と用語を並べた YAML のファイル",
-      "",
-    ].join("\n"),
-    "guide.md": [
-      "# ガイド",
-      "",
-      ...filler,
-      "## 2 つ目のセクション",
-      "",
-      "索引を読み込む。",
-      "",
-      ...filler,
-      ...TOOLTIP_MAP_ER,
-      "",
-      ...filler,
-    ].join("\n"),
+  const filler = Array.from(
+    { length: 40 },
+    (...[_, i]) => `詰め物の段落 ${i}\n`,
+  );
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: index.yaml",
+        "tooltips:",
+        "  placement: bottom",
+        "  diagramPlacement: top",
+        "",
+      ].join("\n"),
+      "index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: guide",
+        "    path: guide.md",
+        "    title: ガイド",
+        "terms:",
+        "  - id: index",
+        "    term: 索引",
+        "    meaning: 文書と用語を並べた YAML のファイル",
+        "",
+      ].join("\n"),
+      "guide.md": [
+        "# ガイド",
+        "",
+        ...filler,
+        "## 2 つ目のセクション",
+        "",
+        "索引を読み込む。",
+        "",
+        ...filler,
+        ...TOOLTIP_MAP_ER,
+        "",
+        ...filler,
+      ].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const { page } = await browser.openHtml(join(dir, "guide.html"));
@@ -353,25 +368,28 @@ test("test_normal_when_syntax_highlighted", async () => {
   expect(vendor["vendor/highlightjs/es/languages/yaml.min.js"]).toContain(
     'name:"YAML"',
   );
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "syntax:\n  url: vendor/highlightjs/es/\n",
-    "guide.md": [
-      "# ガイド",
-      "",
-      "```ts",
-      "const count: number = 1;",
-      "```",
-      "",
-      "```python",
-      "def greet(name):",
-      "    return name",
-      "```",
-      "",
-    ].join("\n"),
-    ...vendor,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "syntax:\n  url: vendor/highlightjs/es/\n",
+      "guide.md": [
+        "# ガイド",
+        "",
+        "```ts",
+        "const count: number = 1;",
+        "```",
+        "",
+        "```python",
+        "def greet(name):",
+        "    return name",
+        "```",
+        "",
+      ].join("\n"),
+      ...vendor,
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toBe("");
@@ -440,13 +458,16 @@ function embeddedAliasIds(html: string): string[] {
 test("test_normal_when_aliases", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${ALIAS_CONFIG_LINES.join("\n")}\n`,
-    "guide.md": "# ガイド\n\nテストを実行する、開発サーバーを使用する。\n",
-    ...ALIAS_RECORD_FILES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${ALIAS_CONFIG_LINES.join("\n")}\n`,
+      "guide.md": "# ガイド\n\nテストを実行する、開発サーバーを使用する。\n",
+      ...ALIAS_RECORD_FILES,
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const warnings = linesOf(result.stderr);
@@ -479,12 +500,15 @@ test("test_normal_when_aliases", async () => {
 test("test_normal_when_color_theme", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "colorTheme: theme-slate\n",
-    "guide.md": "# ガイド\n\n[リンク](https://example.com/) を含む段落。\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "colorTheme: theme-slate\n",
+      "guide.md": "# ガイド\n\n[リンク](https://example.com/) を含む段落。\n",
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const { page } = await browser.openHtml(join(dir, "guide.html"));
@@ -502,12 +526,15 @@ test("test_normal_when_color_theme", async () => {
 test("test_normal_when_param_copy_label", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "labels:\n  paramCopy: コピー\n",
-    "guide.md": `# ガイド\n\n${wrapDirective("param", STRENGTH_TEXT)}`,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "labels:\n  paramCopy: コピー\n",
+      "guide.md": `# ガイド\n\n${wrapDirective("param", STRENGTH_TEXT)}`,
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const { page } = await browser.openHtml(join(dir, "guide.html"));
@@ -522,37 +549,40 @@ test("test_normal_when_media_embedded", async () => {
   // 準備
   const dir = await createTempDir();
   const media = await readMediaSamples();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "assets:\n  root: assets\n",
-    "docs/guide.md": [
-      "# ガイド",
-      "",
-      "![グラフ](images/chart.png)",
-      "",
-      "![暗い構成](images/dark.png#only-dark)",
-      "",
-      "![ビルド](images/build.gif)",
-      "",
-      "![操作](media/demo.mp4){poster=images/poster.png}",
-      "",
-      "![スクリーンリーダー](media/voice.mp3)",
-      "",
-      "![ロゴ](images/logo.png)",
-      "",
-      "[仕様書](files/spec.pdf)",
-      "",
-    ].join("\n"),
-    "docs/images/chart.png": PNG_BYTES,
-    "docs/images/dark.png": PNG_BYTES,
-    "docs/images/build.gif": media.gif,
-    "docs/images/poster.png": PNG_BYTES,
-    "docs/media/demo.mp4": media.mp4,
-    "docs/media/voice.mp3": media.mp3,
-    "docs/files/spec.pdf": "%PDF-1.4\n",
-    "assets/images/logo.png": PNG_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "assets:\n  root: assets\n",
+      "docs/guide.md": [
+        "# ガイド",
+        "",
+        "![グラフ](images/chart.png)",
+        "",
+        "![暗い構成](images/dark.png#only-dark)",
+        "",
+        "![ビルド](images/build.gif)",
+        "",
+        "![操作](media/demo.mp4){poster=images/poster.png}",
+        "",
+        "![スクリーンリーダー](media/voice.mp3)",
+        "",
+        "![ロゴ](images/logo.png)",
+        "",
+        "[仕様書](files/spec.pdf)",
+        "",
+      ].join("\n"),
+      "docs/images/chart.png": PNG_BYTES,
+      "docs/images/dark.png": PNG_BYTES,
+      "docs/images/build.gif": media.gif,
+      "docs/images/poster.png": PNG_BYTES,
+      "docs/media/demo.mp4": media.mp4,
+      "docs/media/voice.mp3": media.mp3,
+      "docs/files/spec.pdf": "%PDF-1.4\n",
+      "assets/images/logo.png": PNG_BYTES,
+    },
   });
   // 実行
-  const result = await runCli(["export", "docs/guide.md"], dir);
+  const result = await runCli({ args: ["export", "docs/guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["書き出した: docs/guide.html"]);
@@ -611,14 +641,17 @@ test("test_error_when_media_copy_unwritable", async () => {
   // 準備
   const dir = await createTempDir();
   const media = await readMediaSamples();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "assets:\n  root: .\n",
-    "guide.md": "# ガイド\n\n![操作](media/demo.mp4)\n",
-    "media/demo.mp4": media.mp4,
-    guide_files: "ファイル\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "assets:\n  root: .\n",
+      "guide.md": "# ガイド\n\n![操作](media/demo.mp4)\n",
+      "media/demo.mp4": media.mp4,
+      guide_files: "ファイル\n",
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("guide_files");
@@ -635,40 +668,43 @@ const BROKEN_SOURCE =
 test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "extensions: [extensions/broken.js, extensions/greet.js]",
-      "libraries:",
-      "  test-lib: lib/test-lib.js",
-      "  missing-lib: lib/missing-lib.js",
-      "syntax:",
-      "  url: vendor/highlightjs/es/",
-      "",
-    ].join("\n"),
-    "extensions/greet.js": GREET_WITH_IMPORT_SOURCE,
-    "extensions/greet-text.js": 'export const TEXT = "読み込んだ";\n',
-    "extensions/broken.js": BROKEN_SOURCE,
-    "lib/test-lib.js": TEST_LIB_SOURCE,
-    "guide.md": [
-      "# ガイド",
-      "",
-      '<!-- greet: {"target": "世界"} -->',
-      "",
-      VIEW_SOURCE,
-      "",
-      '<!-- test-lib: {"items": ["a"]} -->',
-      "",
-      '<!-- missing-lib: {"items": ["b"]} -->',
-      "",
-      "```ts",
-      "const count: number = 1;",
-      "```",
-      "",
-    ].join("\n"),
-    ...(await readHighlightVendor()),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "extensions: [extensions/broken.js, extensions/greet.js]",
+        "libraries:",
+        "  test-lib: lib/test-lib.js",
+        "  missing-lib: lib/missing-lib.js",
+        "syntax:",
+        "  url: vendor/highlightjs/es/",
+        "",
+      ].join("\n"),
+      "extensions/greet.js": GREET_WITH_IMPORT_SOURCE,
+      "extensions/greet-text.js": 'export const TEXT = "読み込んだ";\n',
+      "extensions/broken.js": BROKEN_SOURCE,
+      "lib/test-lib.js": TEST_LIB_SOURCE,
+      "guide.md": [
+        "# ガイド",
+        "",
+        '<!-- greet: {"target": "世界"} -->',
+        "",
+        VIEW_SOURCE,
+        "",
+        '<!-- test-lib: {"items": ["a"]} -->',
+        "",
+        '<!-- missing-lib: {"items": ["b"]} -->',
+        "",
+        "```ts",
+        "const count: number = 1;",
+        "```",
+        "",
+      ].join("\n"),
+      ...(await readHighlightVendor()),
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toContain("missing-lib");
@@ -704,43 +740,46 @@ test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
 /** 1〜12 行目に `const v{行} = {行};` を持つ `src/app.ts` の本文 */
 const APP_TS = Array.from(
   { length: 12 },
-  (_, index) => `const v${index + 1} = ${index + 1};`,
+  (...[_, index]) => `const v${index + 1} = ${index + 1};`,
 ).join("\n");
 
 // 取り込む文書とまとめていない名前のアイコンの形状を埋め、開いたときに外へ要求せずに描く（正常系（取り込みとアイコンを埋める））
 test("test_normal_when_includes_and_icons", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features: {}\n",
-    "docs/guide.md": [
-      "# 案内",
-      "",
-      "## `icon:sailboat` 航海 `icon:no-such-icon`",
-      "",
-      '<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->',
-      "",
-      '<!-- include: {"path": "../src/app.ts", "lines": {"from": 3, "to": 5}} -->',
-      "",
-      '<!-- include: {"path": "missing.md"} -->',
-      "",
-    ].join("\n"),
-    "docs/共通/手順.md": [
-      "## 準備",
-      "",
-      "準備の段落",
-      "",
-      "## 実行",
-      "",
-      "実行の段落",
-      "",
-      '<!-- include: {"path": "../../src/app.ts", "heading": "L1"} -->',
-      "",
-    ].join("\n"),
-    "src/app.ts": APP_TS,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features: {}\n",
+      "docs/guide.md": [
+        "# 案内",
+        "",
+        "## `icon:sailboat` 航海 `icon:no-such-icon`",
+        "",
+        '<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->',
+        "",
+        '<!-- include: {"path": "../src/app.ts", "lines": {"from": 3, "to": 5}} -->',
+        "",
+        '<!-- include: {"path": "missing.md"} -->',
+        "",
+      ].join("\n"),
+      "docs/共通/手順.md": [
+        "## 準備",
+        "",
+        "準備の段落",
+        "",
+        "## 実行",
+        "",
+        "実行の段落",
+        "",
+        '<!-- include: {"path": "../../src/app.ts", "heading": "L1"} -->',
+        "",
+      ].join("\n"),
+      "src/app.ts": APP_TS,
+    },
   });
   // 実行
-  const result = await runCli(["export", "docs/guide.md"], dir);
+  const result = await runCli({ args: ["export", "docs/guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const stderr = linesOf(result.stderr);
@@ -812,12 +851,17 @@ const RANGE_SCRIPT_DOC = [
 test("test_normal_when_range_scripts", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": ["features:", "  html-scripts: true", ""].join("\n"),
-    "guide.md": ["# ガイド", "", RANGE_SCRIPT_DOC].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": ["features:", "  html-scripts: true", ""].join(
+        "\n",
+      ),
+      "guide.md": ["# ガイド", "", RANGE_SCRIPT_DOC].join("\n"),
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const html = await readFile(join(dir, "guide.html"), "utf8");
@@ -872,7 +916,7 @@ test("test_normal_when_cascaded", async () => {
       "",
     ].join("\n"),
   };
-  await writeFiles(dir, settingsFiles);
+  await writeFiles({ root: dir, files: settingsFiles });
   const settings = join(dir, "settings", "settings.yaml");
   const before = await Promise.all(
     [
@@ -882,13 +926,13 @@ test("test_normal_when_cascaded", async () => {
     ].map((path) => readFile(path, "utf8")),
   );
   // 実行
-  const result = await runCli(
-    ["export", "guide.md"],
-    join(dir, "work", "docs"),
-    {
+  const result = await runCli({
+    args: ["export", "guide.md"],
+    cwd: join(dir, "work", "docs"),
+    env: {
       MDMARK_CONFIG: settings,
     },
-  );
+  });
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["書き出した: guide.html"]);
@@ -928,13 +972,20 @@ test("test_error_when_settings_unreadable", async () => {
   // 準備
   const dir = await createSampleDir();
   const settingsDir = await createTempDir();
-  await writeFiles(settingsDir, {
-    "settings.yaml": "features:\n  callout: false\nlibraries: [a, b}\n",
+  await writeFiles({
+    root: settingsDir,
+    files: {
+      "settings.yaml": "features:\n  callout: false\nlibraries: [a, b}\n",
+    },
   });
   const settings = join(settingsDir, "settings.yaml");
   // 実行
-  const result = await runCli(["export", "guide.md"], dir, {
-    MDMARK_CONFIG: settings,
+  const result = await runCli({
+    args: ["export", "guide.md"],
+    cwd: dir,
+    env: {
+      MDMARK_CONFIG: settings,
+    },
   });
   // 検証
   expect(result.code).toBe(1);
@@ -949,25 +1000,28 @@ test("test_normal_when_mermaid_embedded", async () => {
   // 準備
   const dir = await createTempDir();
   await copyMermaidVendor(dir);
-  await writeFiles(dir, {
-    "mdmark.config.yaml":
-      "mermaid:\n  url: vendor/mermaid/mermaid.esm.min.mjs\n",
-    "guide.md": [
-      '<!-- features: {"map": false} -->',
-      "",
-      "# ガイド",
-      "",
-      "```mermaid",
-      "flowchart LR",
-      "  A[受付] --> B[回答]",
-      "```",
-      "",
-    ].join("\n"),
-    "plain.md": "# 段落\n\n本文だけ。\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml":
+        "mermaid:\n  url: vendor/mermaid/mermaid.esm.min.mjs\n",
+      "guide.md": [
+        '<!-- features: {"map": false} -->',
+        "",
+        "# ガイド",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        "  A[受付] --> B[回答]",
+        "```",
+        "",
+      ].join("\n"),
+      "plain.md": "# 段落\n\n本文だけ。\n",
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
-  const plain = await runCli(["export", "plain.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
+  const plain = await runCli({ args: ["export", "plain.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   expect(plain.code).toBe(0);
@@ -995,12 +1049,15 @@ test("test_normal_when_mermaid_embedded", async () => {
 test("test_normal_when_map_config", async () => {
   // 準備
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": MAP_STORE_CONFIG,
-    "guide.md": mapStoreDoc("ガイド"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": MAP_STORE_CONFIG,
+      "guide.md": mapStoreDoc("ガイド"),
+    },
   });
   // 実行
-  const result = await runCli(["export", "guide.md"], dir);
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
   const { page, externalRequests } = await browser.openHtml(
@@ -1024,12 +1081,15 @@ async function exportBothTraces(): Promise<{
 }> {
   const dir = await createTempDir();
   await copyMermaidVendor(dir);
-  await writeFiles(dir, TRACES_FILES);
-  const hidden = await runCli(["export", "mdmark-intro.md"], dir);
-  const kept = await runCli(
-    ["export", "mdmark-intro.md", "--out", "kept.html", "--keep-traces"],
-    dir,
-  );
+  await writeFiles({ root: dir, files: TRACES_FILES });
+  const hidden = await runCli({
+    args: ["export", "mdmark-intro.md"],
+    cwd: dir,
+  });
+  const kept = await runCli({
+    args: ["export", "mdmark-intro.md", "--out", "kept.html", "--keep-traces"],
+    cwd: dir,
+  });
   return { dir, hidden, kept };
 }
 
