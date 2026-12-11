@@ -41,3 +41,9 @@ confirmations:
     approver: shuhei1101
     commit: d15bd8f5
     thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009977
+  - topic: 2 つの文を比べるマーカーの名前
+    decision: '`compare`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882008440
