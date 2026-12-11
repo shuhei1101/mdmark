@@ -964,7 +964,7 @@ files:
       - to: CMP-472-38
         type: implements
   - path: diagram/diagram.part.ts
-    description: モジュール構成『ライブラリ本体 / 図』のうち「図の枠・map の構成図のノードと線・グラフ・ER 図・図のツールチップ・凡例」を受け持つ。図の部品の描き方や操作を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 図』のうち「図の枠・map の構成図のノードと線・グラフ・図のツールチップ・凡例」を受け持つ。図の部品の描き方や操作を変えるときに参照する。
     tags: [topic:図, tool:svg]
     related:
       - to: MOD-472-172

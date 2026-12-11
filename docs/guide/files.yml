@@ -188,7 +188,7 @@ files:
       values: [mdmark]
     visibility: public
     category: 使用方法
-    description: HTML の用途と、部品の定義を記載してフロー図・シーケンス図・グラフ・ER 図を描く手順を説明し、文書に図を描くときに参照する。
+    description: HTML の用途と、部品の定義を記載してグラフ・操作できる部品を描く手順を説明し、文書に図を描くときに参照する。
     tags: [topic:図, topic:部品, topic:ガイド, action:描画]
   - path: 図を描く-操作できる部品を作る.md
     id: guide-diagram-interactive-parts
