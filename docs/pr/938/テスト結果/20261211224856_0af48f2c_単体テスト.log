@@ -1,0 +1,10 @@
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/refactor-lint-typescript-style-violations
+
+
+ Test Files  359 passed (359)
+      Tests  3345 passed (3345)
+   Start at  22:33:24
+   Duration  30.84s (worker 85%, tests 10%, import 4%, transform 1%)
+
+rc=0

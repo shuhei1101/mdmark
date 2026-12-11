@@ -1,4 +1,3 @@
-$ npm run check
 
 > check
 > npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode
@@ -26,6 +25,34 @@ tests/unit/src/tree/tree.syntax.test.ts:259:3 lint/style/useTemplate  FIXABLE  �
         259 │ + ··`\`\`\`${language}`,
     260 260 │     ...lines,
     261 261 │     "```",
+  
+
+src/map/map.part.ts:4284:3 lint/correctness/noUnusedFunctionParameters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This parameter collapsed is unused.
+  
+    4282 │   layout,
+    4283 │   edges,
+  > 4284 │   collapsed,
+         │   ^^^^^^^^^
+    4285 │   ends,
+    4286 │ }: {
+  
+  i Unused parameters might be the result of an incomplete refactoring.
+  
+
+src/map/map.part.ts:4501:14 lint/correctness/noUnusedFunctionParameters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This parameter nodePartsArg is unused.
+  
+    4499 │   collapsedTag,
+    4500 │   shapes,
+  > 4501 │   nodeParts: nodePartsArg,
+         │              ^^^^^^^^^^^^
+    4502 │   keep,
+    4503 │   changes,
+  
+  i Unused parameters might be the result of an incomplete refactoring.
   
 
 tests/integration/lib/diagram-frame.story.test.ts:3:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
@@ -194,8 +221,8 @@ tests/integration/vscode/config-band.story.test.ts:2:8 lint/correctness/noUnused
       4   3 │   
   
 
-Checked 1068 files in 1210ms. No fixes applied.
-Found 7 warnings.
+Checked 1068 files in 1298ms. No fixes applied.
+Found 9 warnings.
 Found 1 info.
 
 > lint:eslint
@@ -209,10 +236,3 @@ Found 1 info.
 > typecheck:vscode
 > tsc --noEmit -p vscode
 
-exit=0
-
-$ cat tools/eslint/eslint-suppressions.json
-{
-}
-$ grep -rn "eslint-disable" src scripts plugin tests vscode/src vscode/scripts vscode/tests .storybook --include=*.ts --include=*.tsx
-tests/unit/scripts/baseline.test.ts:277:    "// eslint-disable-next-line foo/bar",
