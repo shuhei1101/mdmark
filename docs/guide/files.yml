@@ -133,7 +133,7 @@ files:
     visibility: public
     category: 使用方法
     description: 注意書き・タブ・ステップ・ファイルツリー・バッジ・脚注・目次・セクションの開閉などを記載する手順を説明し、本文を部品で組むときに参照する。
-    tags: [topic:部品, topic:構文, topic:注意書き, topic:タブ, topic:ツリー, topic:ガイド]
+    tags: [topic:部品, topic:構文, topic:注意書き, topic:タブ, topic:ツリー, topic:ガイド, topic:差分]
   - path: 記載する-索引と用語集を記載する.mark.md
     id: guide-write-glossary
     name: 索引と用語集を記載する
