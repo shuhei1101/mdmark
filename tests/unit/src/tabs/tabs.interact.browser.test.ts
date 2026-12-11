@@ -739,7 +739,7 @@ test("test_attach_tablist_scroll", async () => {
         addListener: () => undefined,
         removeListener: () => undefined,
         dispatchEvent: () => false,
-      }) as MediaQueryList,
+      }) satisfies MediaQueryList,
   );
   const { attachTablistScroll } = await loadTabs();
   const root = createRootFromHtml(overflowTablistHtml(0));

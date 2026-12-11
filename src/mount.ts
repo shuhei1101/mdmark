@@ -422,6 +422,99 @@ const createStoredStates = ({
 export const mount = (
   options: MountOptions & { el: HTMLElement },
 ): MountHandle => {
+  /** 文書を描く。`markdown` が無いときは `opts.rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
+  const draw = ({
+    markdown,
+    coloredFrom,
+    fromUpdate = false,
+  }: {
+    markdown: string | undefined;
+    coloredFrom?: string;
+    fromUpdate?: boolean;
+  }): void => {
+    generation += 1;
+    const current = generation;
+    const isCurrent = (): boolean => !destroyed && generation === current;
+    detachAll(detachers);
+    parts = undefined;
+    // 比較元があって本文と違うときは、比較元と比べて色分けする
+    const from =
+      markdown === undefined
+        ? undefined
+        : (coloredFrom ??
+          (base !== undefined && base !== markdown ? base : undefined));
+    const rendered =
+      markdown === undefined
+        ? (opts.rendered as MdmarkRendered)
+        : renderMarkdown({ markdown });
+    if (markdown === undefined) {
+      el.innerHTML = rendered.html;
+    } else {
+      paint({ rendered: rendered as RenderedDocument, markdown, from });
+    }
+    // 文書の page のマーカーを、既定を適用した設定に重ねてこの描画の設定にする
+    const drawn = applyPageSettings({ config, page: rendered.page });
+    applyAppearance(drawn);
+    features = rendered.features;
+    const { body, aside } = layoutBody({ drawn, markdown });
+    detachers.interactions = attachInteractions({
+      root: body,
+      features,
+      paramDefinitions: rendered.paramDefinitions,
+      placement: config.tooltips.placement,
+      diagramPlacement: config.tooltips.diagramPlacement,
+      pinMode: config.table.pin,
+      pinDefault: config.table.pinDefault,
+      codeWrap: config.code.wrap,
+      longColumnMin: config.table.longColumnMin,
+      onColumnsChange,
+      mediaAutoplay,
+      sectionStates,
+      partStates,
+      ...mountStates.stored,
+      diagramHeights: mountStates.diagramHeights,
+      mediaWidths: mountStates.mediaWidths,
+      revealHash: !fromUpdate,
+      followHash: !previewTargets.has(el),
+    });
+    startLoading({ body, rendered, drawn, isCurrent });
+    const attached = attachParts({
+      root: body,
+      features,
+      commentStore,
+      docId,
+      isCurrent,
+      warned,
+      config: drawn,
+      resolveIdLink: opts.resolveIdLink,
+      icons: opts.icons,
+      mapStates: mountStates.mapStates,
+    });
+    parts = attached;
+    detachers.parts = () => attached.detach();
+    // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
+    if (features.code === true) {
+      detachers.previews = attachCodePreviews({
+        root: body,
+        renderPreview: (...[target, source]) => {
+          previewTargets.add(target);
+          const nested = mount({
+            el: target,
+            ...previewOptions,
+            markdown: source,
+            config: previewConfig,
+            ...(includes ? { includes } : {}),
+          });
+          return () => nested.destroy();
+        },
+      });
+    }
+    startDiff({ body, aside, from, fromUpdate, isCurrent });
+    // 描くたびにもう一度付け、スクロールする場所をもう一度決める
+    if (features["back-to-top"] === true) {
+      detachers.backToTop = attachBackToTop({ el, content: body });
+    }
+  };
   const { el, ...opts } = options;
   const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
     opts;
@@ -722,100 +815,6 @@ export const mount = (
         );
       }
     });
-  };
-
-  /** 文書を描く。`markdown` が無いときは `opts.rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
-  const draw = ({
-    markdown,
-    coloredFrom,
-    fromUpdate = false,
-  }: {
-    markdown: string | undefined;
-    coloredFrom?: string;
-    fromUpdate?: boolean;
-  }): void => {
-    generation += 1;
-    const current = generation;
-    const isCurrent = (): boolean => !destroyed && generation === current;
-    detachAll(detachers);
-    parts = undefined;
-    // 比較元があって本文と違うときは、比較元と比べて色分けする
-    const from =
-      markdown === undefined
-        ? undefined
-        : (coloredFrom ??
-          (base !== undefined && base !== markdown ? base : undefined));
-    const rendered =
-      markdown === undefined
-        ? (opts.rendered as MdmarkRendered)
-        : renderMarkdown({ markdown });
-    if (markdown === undefined) {
-      el.innerHTML = rendered.html;
-    } else {
-      paint({ rendered: rendered as RenderedDocument, markdown, from });
-    }
-    // 文書の page のマーカーを、既定を適用した設定に重ねてこの描画の設定にする
-    const drawn = applyPageSettings({ config, page: rendered.page });
-    applyAppearance(drawn);
-    features = rendered.features;
-    const { body, aside } = layoutBody({ drawn, markdown });
-    detachers.interactions = attachInteractions({
-      root: body,
-      features,
-      paramDefinitions: rendered.paramDefinitions,
-      placement: config.tooltips.placement,
-      diagramPlacement: config.tooltips.diagramPlacement,
-      pinMode: config.table.pin,
-      pinDefault: config.table.pinDefault,
-      codeWrap: config.code.wrap,
-      longColumnMin: config.table.longColumnMin,
-      onColumnsChange,
-      mediaAutoplay,
-      sectionStates,
-      partStates,
-      ...mountStates.stored,
-      diagramHeights: mountStates.diagramHeights,
-      mediaWidths: mountStates.mediaWidths,
-      revealHash: !fromUpdate,
-      followHash: !previewTargets.has(el),
-    });
-    startLoading({ body, rendered, drawn, isCurrent });
-    const attached = attachParts({
-      root: body,
-      features,
-      commentStore,
-      docId,
-      isCurrent,
-      warned,
-      config: drawn,
-      resolveIdLink: opts.resolveIdLink,
-      icons: opts.icons,
-      mapStates: mountStates.mapStates,
-    });
-    parts = attached;
-    detachers.parts = () => attached.detach();
-    // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
-    if (features.code === true) {
-      detachers.previews = attachCodePreviews({
-        root: body,
-        renderPreview: (...[target, source]) => {
-          previewTargets.add(target);
-          const nested = mount({
-            el: target,
-            ...previewOptions,
-            markdown: source,
-            config: previewConfig,
-            ...(includes ? { includes } : {}),
-          });
-          return () => nested.destroy();
-        },
-      });
-    }
-    startDiff({ body, aside, from, fromUpdate, isCurrent });
-    // 描くたびにもう一度付け、スクロールする場所をもう一度決める
-    if (features["back-to-top"] === true) {
-      detachers.backToTop = attachBackToTop({ el, content: body });
-    }
   };
 
   draw({ markdown: opts.rendered === undefined ? opts.markdown : undefined });

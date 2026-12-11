@@ -2068,7 +2068,7 @@ const checkStickyRows = async (mode: "timeline" | "script"): Promise<void> => {
     vi.spyOn(CSS, "supports").mockImplementation(((...args: string[]) =>
       args[0]?.includes("animation-timeline")
         ? false
-        : supports(...args)) as typeof CSS.supports);
+        : supports(...args)) satisfies typeof CSS.supports);
   }
   const el = createElement();
   el.style.width = "600px";
@@ -2219,7 +2219,7 @@ const mockNoTimeline = (): void => {
   vi.spyOn(CSS, "supports").mockImplementation(((...args: string[]) =>
     args[0]?.includes("animation-timeline")
       ? false
-      : supports(...args)) as typeof CSS.supports);
+      : supports(...args)) satisfies typeof CSS.supports);
 };
 
 /** 画面の上端に高さ 48px の固定のヘッダーを、その下に高さ 600px の縦にスクロールする区画を配置し、区画の中の描く先の要素を返却する */
@@ -4652,7 +4652,7 @@ test("test_normal_when_diagram_tooltip", async () => {
     el,
     opts: {
       markdown: `${TOOLTIP_MAP}\n図の外の意思決定モデル。\n`,
-      config: { map: MAP_CONFIG } as Omit<
+      config: { map: MAP_CONFIG } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -8984,7 +8984,7 @@ test("test_normal_when_side_toc_not_placed", async () => {
     createElement(),
     createElement(),
     createElement(),
-  ] as [HTMLElement, HTMLElement, HTMLElement];
+  ] satisfies [HTMLElement, HTMLElement, HTMLElement];
   // 実行
   await mountTracked({ el: plain, opts: { markdown: "段落だけ\n" } });
   await mountTracked({
@@ -15638,6 +15638,12 @@ const REORDER_PINNED_MARKDOWN = [
 
 // each の表は、留めているかを列が持ったまま動かし、テーブル設定の一覧を留めた列で分けない（正常系）
 test("test_normal_when_reordered_with_pinned_columns", async () => {
+  // 実行: 名前を型の下へドラッグする
+  const item = (column: number) =>
+    find<HTMLElement>({
+      el: panel,
+      selector: `.mdmark-table-settings-item[data-column="${column}"]`,
+    });
   // 準備
   const el = createElement();
   el.style.width = "320px";
@@ -15657,12 +15663,6 @@ test("test_normal_when_reordered_with_pinned_columns", async () => {
       (item) => Number(item.dataset.column),
     ),
   ).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-  // 実行: 名前を型の下へドラッグする
-  const item = (column: number) =>
-    find<HTMLElement>({
-      el: panel,
-      selector: `.mdmark-table-settings-item[data-column="${column}"]`,
-    });
   await userEvent.dragAndDrop(grip(0), item(1), {
     targetPosition: { x: 4, y: item(1).offsetHeight - 2 },
   });
@@ -15974,7 +15974,7 @@ test("test_normal_when_diagram_placement_top", async () => {
         tooltips: { diagramPlacement: "top", placement: "bottom" },
         features: { "side-toc": false },
         map: MAP_CONFIG,
-      } as Omit<Parameters<Built["mount"]>[0], "el">["config"],
+      } satisfies Omit<Parameters<Built["mount"]>[0], "el">["config"],
     },
   });
   await waitPlacementMap(el);
@@ -20232,7 +20232,7 @@ const mapWirePoints = ({
       selector: `.mdmark-diagram-wire[data-wire="${id}"]`,
     }).getAttribute("d") ?? "";
   return [...d.matchAll(/[ML](-?[\d.]+)[ ,](-?[\d.]+)/g)].map(
-    (match) => [Number(match[1]), Number(match[2])] as [number, number],
+    (match) => [Number(match[1]), Number(match[2])] satisfies [number, number],
   );
 };
 
@@ -20295,7 +20295,7 @@ const mountMap = async ({
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG, ...config } as Omit<
+      config: { map: MAP_CONFIG, ...config } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -20329,7 +20329,7 @@ const remountMap = async ({
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG, ...config } as Omit<
+      config: { map: MAP_CONFIG, ...config } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -20903,7 +20903,7 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG } as Omit<
+      config: { map: MAP_CONFIG } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -20942,7 +20942,7 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG } as Omit<
+      config: { map: MAP_CONFIG } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -20965,7 +20965,7 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG } as Omit<
+      config: { map: MAP_CONFIG } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -21734,17 +21734,19 @@ const expectWireRoutedAround = async (
     figure: lFigure(),
     id: "c",
   }).getBoundingClientRect();
-  expect(Math.abs((last[0] as number) - targetAfter.right)).toBeLessThanOrEqual(
-    12,
-  );
+  expect(
+    Math.abs((last[0] satisfies number) - targetAfter.right),
+  ).toBeLessThanOrEqual(12);
   expect(last[1]).toBeGreaterThan(targetAfter.top);
   expect(last[1]).toBeLessThan(targetAfter.bottom);
   expect(
-    lPoints.some(([x]) => Math.abs((x as number) - (target.right + 40)) <= 1),
+    lPoints.some(
+      ([x]) => Math.abs((x satisfies number) - (target.right + 40)) <= 1,
+    ),
   ).toBe(true);
   for (let index = 1; index < lPoints.length; index++) {
-    const [x0, y0] = lPoints[index - 1] as number[];
-    const [x1, y1] = lPoints[index] as number[];
+    const [x0, y0] = lPoints[index - 1] satisfies number[];
+    const [x1, y1] = lPoints[index] satisfies number[];
     expect(x0 === x1 || y0 === y1).toBe(true);
   }
 };
@@ -21848,7 +21850,10 @@ test("test_normal_when_map_items_moved", async () => {
   const points = (path: SVGPathElement) =>
     [
       ...(path.getAttribute("d") ?? "").matchAll(/[ML]([\d.]+)[ ,]([\d.]+)/g),
-    ].map((match) => [Number(match[1]), Number(match[2])] as [number, number]);
+    ].map(
+      (match) =>
+        [Number(match[1]), Number(match[2])] satisfies [number, number],
+    );
   const bentWire = wires.find((path) => points(path).length >= 4);
   expect(bentWire).toBeDefined();
   const id = bentWire?.dataset.wire ?? "";
@@ -21889,7 +21894,7 @@ test("test_normal_when_map_items_moved", async () => {
     }),
   );
   const axis = horizontal ? 1 : 0;
-  expect((after[middle] as [number, number])[axis] - a[axis]).toBe(12);
+  expect((after[middle] satisfies [number, number])[axis] - a[axis]).toBe(12);
   // 実行: シーケンス図の 5 人目の参加者を 2 人目の位置へドラッグする
   const order = () =>
     [...seq().querySelectorAll<HTMLElement>(".map-participant")].map(
@@ -22692,7 +22697,7 @@ test("test_normal_when_map_terms", async () => {
     el,
     opts: {
       markdown,
-      config: { map: MAP_CONFIG } as Omit<
+      config: { map: MAP_CONFIG } satisfies Omit<
         Parameters<Built["mount"]>[0],
         "el"
       >["config"],
@@ -22864,7 +22869,7 @@ const mapWireOverlaps = (figure: Element): string[] => {
       .slice(1)
       .map((...[end, index]) => ({
         wire: path.dataset.wire ?? "",
-        from: points[index] as readonly [number, number],
+        from: points[index] satisfies readonly [number, number],
         to: end,
         index,
       }))
@@ -23745,7 +23750,10 @@ test("test_normal_when_map_class_drawn", async () => {
     (endShape(wire) as SVGGraphicsElement).getBoundingClientRect(),
   );
   expect(
-    mapOverlaps({ a: diamonds[0] as DOMRect, b: diamonds[1] as DOMRect }),
+    mapOverlaps({
+      a: diamonds[0] satisfies DOMRect,
+      b: diamonds[1] satisfies DOMRect,
+    }),
   ).toBe(false);
   const cards = [
     ...figure.querySelectorAll('.map-class-card[data-wire-mark="r7"]'),
@@ -26532,7 +26540,7 @@ const expectMindmapTidy = (figure: HTMLElement): void => {
       expect(child.left, children[i]).toBeGreaterThan(parentX);
     for (const [i, below] of boxes.slice(1).entries())
       expect(below.top, children[i + 1]).toBeGreaterThan(
-        (boxes[i] as DOMRect).bottom,
+        (boxes[i] satisfies DOMRect).bottom,
       );
     const spans = mindmapDescendants(parent).map(boxOf);
     const top = Math.min(...spans.map((box) => box.top));
@@ -28070,7 +28078,7 @@ test("test_normal_when_map_node_id_link_resolved", async () => {
       markdown,
       config: { map: MAP_CONFIG },
       resolveIdLink,
-    } as Omit<Parameters<Built["mount"]>[0], "el">,
+    } satisfies Omit<Parameters<Built["mount"]>[0], "el">,
   });
   const figure = await vi.waitFor(
     () =>
@@ -28159,7 +28167,7 @@ test("test_normal_when_class_node_id_link_resolved", async () => {
         markdown,
         config: { map: MAP_CONFIG },
         resolveIdLink,
-      } as Omit<Parameters<Built["mount"]>[0], "el">,
+      } satisfies Omit<Parameters<Built["mount"]>[0], "el">,
     });
     const figure = await vi.waitFor(
       () =>
@@ -29071,7 +29079,7 @@ test("test_normal_when_map_exported", async () => {
     "図 2.svg",
   ]);
   // 検証: SVG の大きさと中身
-  const svg = await (saved[0] as { blob: Blob }).blob.text();
+  const svg = await (saved[0] satisfies { blob: Blob }).blob.text();
   expect(width).toBeGreaterThan(0);
   expect(svg).toContain(`width="${size.width}"`);
   expect(svg).toContain(`height="${size.height}"`);
@@ -29085,7 +29093,7 @@ test("test_normal_when_map_exported", async () => {
   expect(svg).not.toContain("図を書き出す");
   expect(svg).not.toContain("記載の警告");
   // 検証: PNG は 2 倍の大きさ
-  const png = await createImageBitmap((saved[1] as { blob: Blob }).blob);
+  const png = await createImageBitmap((saved[1] satisfies { blob: Blob }).blob);
   expect([png.width, png.height]).toEqual([size.width * 2, size.height * 2]);
   // 検証: 倍率・位置・選択が変わらず、ページの外へ要求しない
   expect(mapViewState(figure())).toBe(before);
@@ -29413,7 +29421,10 @@ test("test_error_when_rendered_invalid", async () => {
   const { rendered } = await renderedOf({ markdown: "# 手引き\n" });
   // 実行・検証
   expect(() =>
-    mount({ el: empty, ...({} as Omit<Parameters<Built["mount"]>[0], "el">) }),
+    mount({
+      el: empty,
+      ...({} satisfies Omit<Parameters<Built["mount"]>[0], "el">),
+    }),
   ).toThrow(TypeError);
   expect(() => mount({ el: mixed, rendered, baseMarkdown: "# 前\n" })).toThrow(
     TypeError,
@@ -29934,7 +29945,7 @@ test("test_normal_when_wrap_default_from_config", async () => {
       config: {
         features: { syntax: false },
         code: { wrap: true },
-      } as Omit<Parameters<Built["mount"]>[0], "el">["config"],
+      } satisfies Omit<Parameters<Built["mount"]>[0], "el">["config"],
     },
   });
   // 検証
@@ -29964,7 +29975,10 @@ test("test_normal_when_wrap_default_from_config", async () => {
       el: other,
       opts: {
         markdown,
-        config: config as Omit<Parameters<Built["mount"]>[0], "el">["config"],
+        config: config satisfies Omit<
+          Parameters<Built["mount"]>[0],
+          "el"
+        >["config"],
       },
     });
     expect(wrapStatesOf(other).map((state) => state.pressed)).toEqual([

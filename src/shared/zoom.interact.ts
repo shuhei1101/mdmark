@@ -196,6 +196,70 @@ export const attachZoom = (options: {
   /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
   wheelToScroller?: boolean;
 }): ZoomControl => {
+  /** 倍率の文字とスクリーンリーダー向けの名前を合わせる */
+  const showZoomText = (scale: number): void => {
+    if (!zoomText) {
+      return;
+    }
+    const base = percentBase === "fit" ? state.fit : 1;
+    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
+    zoomText.setAttribute(
+      "aria-label",
+      `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
+    );
+  };
+  /** 押したボタンが押せなくなったときは、フォーカスを表示する枠へ移して失わせない */
+  const keepFocus = (): void => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLButtonElement &&
+      tools.contains(active) &&
+      active.disabled
+    ) {
+      viewport.focus({ preventScroll: true });
+    }
+  };
+
+  /** 中身の座標の矩形の中心 */
+  const centerOf = (rect: FocusRect): { x: number; y: number } => ({
+    x: rect.x + rect.width / 2,
+    y: rect.y + rect.height / 2,
+  });
+
+  /** 倍率 `target` と、表示する枠の中央に来る中身の座標 `to` へ、`duration` ミリ秒かけて移す */
+  const moveTo = ({
+    target,
+    to,
+    duration,
+  }: {
+    target: number;
+    to: { x: number; y: number };
+    duration: number;
+  }): void => {
+    if (duration <= 0) {
+      place({ scale: target, cx: to.x, cy: to.y });
+      return;
+    }
+    const from = {
+      scale: state.scale,
+      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
+      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
+    };
+    const start = performance.now();
+    const step = (now: number): void => {
+      const progress = Math.min(1, (now - start) / duration);
+      // 始めと終わりをゆるやかにする
+      const eased =
+        progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
+      place({
+        scale: from.scale + (target - from.scale) * eased,
+        cx: from.x + (to.x - from.x) * eased,
+        cy: from.y + (to.y - from.y) * eased,
+      });
+      moving = progress < 1 ? requestAnimationFrame(step) : undefined;
+    };
+    moving = requestAnimationFrame(step);
+  };
   const {
     viewport,
     content,
@@ -282,29 +346,6 @@ export const attachZoom = (options: {
         size.height * scale <= viewport.clientHeight + 1,
     );
     keepFocus();
-  };
-  /** 倍率の文字とスクリーンリーダー向けの名前を合わせる */
-  const showZoomText = (scale: number): void => {
-    if (!zoomText) {
-      return;
-    }
-    const base = percentBase === "fit" ? state.fit : 1;
-    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
-    zoomText.setAttribute(
-      "aria-label",
-      `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
-    );
-  };
-  /** 押したボタンが押せなくなったときは、フォーカスを表示する枠へ移して失わせない */
-  const keepFocus = (): void => {
-    const active = document.activeElement;
-    if (
-      active instanceof HTMLButtonElement &&
-      tools.contains(active) &&
-      active.disabled
-    ) {
-      viewport.focus({ preventScroll: true });
-    }
   };
 
   /** 全体が収まる倍率と位置に戻す */
@@ -414,6 +455,11 @@ export const attachZoom = (options: {
   // 動かした後の次の 1 回の `click` を止める受け取り（リンク先を開かない）
   let releaseClick: (() => void) | undefined;
   const suppressNextClick = (): void => {
+    const release = (): void => {
+      window.removeEventListener("click", onClick, true);
+      clearTimeout(timer);
+      releaseClick = undefined;
+    };
     releaseClick?.();
     const onClick = (event: MouseEvent): void => {
       event.preventDefault();
@@ -421,11 +467,6 @@ export const attachZoom = (options: {
       release();
     };
     const timer = setTimeout(() => release(), 0);
-    const release = (): void => {
-      window.removeEventListener("click", onClick, true);
-      clearTimeout(timer);
-      releaseClick = undefined;
-    };
     window.addEventListener("click", onClick, true);
     releaseClick = release;
   };
@@ -644,47 +685,6 @@ export const attachZoom = (options: {
     );
     const target = Math.min(ceil(), Math.max(state.fit, fit));
     moveTo({ target, to: centerOf(rect), duration });
-  };
-
-  /** 中身の座標の矩形の中心 */
-  const centerOf = (rect: FocusRect): { x: number; y: number } => ({
-    x: rect.x + rect.width / 2,
-    y: rect.y + rect.height / 2,
-  });
-
-  /** 倍率 `target` と、表示する枠の中央に来る中身の座標 `to` へ、`duration` ミリ秒かけて移す */
-  const moveTo = ({
-    target,
-    to,
-    duration,
-  }: {
-    target: number;
-    to: { x: number; y: number };
-    duration: number;
-  }): void => {
-    if (duration <= 0) {
-      place({ scale: target, cx: to.x, cy: to.y });
-      return;
-    }
-    const from = {
-      scale: state.scale,
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
-    };
-    const start = performance.now();
-    const step = (now: number): void => {
-      const progress = Math.min(1, (now - start) / duration);
-      // 始めと終わりをゆるやかにする
-      const eased =
-        progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
-      place({
-        scale: from.scale + (target - from.scale) * eased,
-        cx: from.x + (to.x - from.x) * eased,
-        cy: from.y + (to.y - from.y) * eased,
-      });
-      moving = progress < 1 ? requestAnimationFrame(step) : undefined;
-    };
-    moving = requestAnimationFrame(step);
   };
 
   /** 中身の座標の矩形の全体が表示する枠に見えているか */

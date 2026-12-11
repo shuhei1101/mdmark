@@ -45,7 +45,7 @@ export type MarkNote = {
 /** 共通のオブジェクトを `$defs` に持たせたマーカーのスキーマ */
 const withCommon = (schema: MarkSchema): MarkSchema => ({
   ...schema,
-  $defs: (commonSchema as MarkSchema).$defs ?? {},
+  $defs: (commonSchema satisfies MarkSchema).$defs ?? {},
 });
 
 /** マーカーの名前から JSON Schema を参照する表 */
@@ -53,7 +53,7 @@ export const MARK_SCHEMAS: Readonly<Record<string, MarkSchema>> =
   Object.fromEntries(
     Object.entries(MARK_DEFINITIONS).flatMap(([name, definition]) =>
       "schema" in definition
-        ? [[name, withCommon(definition.schema as MarkSchema)]]
+        ? [[name, withCommon(definition.schema satisfies MarkSchema)]]
         : [],
     ),
   );

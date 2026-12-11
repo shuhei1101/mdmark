@@ -445,9 +445,11 @@ const toAlias = ({
   extra: { row: string; details: MdmarkAliasDetail[] | undefined };
 }): MdmarkAlias => {
   const text = (key: (typeof ALIAS_KEYS)[number]): string | undefined =>
-    typeof values[key] === "string" ? (values[key] as string) : undefined;
+    typeof values[key] === "string"
+      ? (values[key] satisfies string)
+      : undefined;
   const list = (key: (typeof ALIAS_KEYS)[number]): string[] | undefined =>
-    Array.isArray(values[key]) ? (values[key] as string[]) : undefined;
+    Array.isArray(values[key]) ? (values[key] satisfies string[]) : undefined;
   const alias: MdmarkAlias = {
     alias_type: aliasType,
     id: values.id as string,

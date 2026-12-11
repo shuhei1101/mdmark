@@ -75,7 +75,9 @@ const items = (): MdmarkViewItem[] => [
 /** 正常系と同じ指定を代入した <mdmark-view> を描く */
 const drawView = async (): Promise<ViewElement> => {
   await loadBuilt();
-  const element = place(document.createElement("mdmark-view") as ViewElement);
+  const element = place(
+    document.createElement("mdmark-view") satisfies ViewElement,
+  );
   element.columns = ["タイトル", "状態", "担当"];
   element.items = items();
   element.group = "状態";
@@ -210,7 +212,9 @@ test("test_error_when_data_invalid", async () => {
       },
     ];
   for (const { assign, name } of cases) {
-    const element = place(document.createElement("mdmark-view") as ViewElement);
+    const element = place(
+      document.createElement("mdmark-view") satisfies ViewElement,
+    );
     element.columns = ["タイトル", "状態", "担当"];
     // 実行
     expect(() => assign(element)).not.toThrow();
@@ -241,7 +245,7 @@ test("test_normal_when_card_rendered", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       renderCard?: (item: MdmarkViewItem) => Node | string;
       selected?: string;
     },
@@ -336,7 +340,7 @@ test("test_normal_when_columns_ordered", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       order?: string[];
       columnEmptyText?: Record<string, string>;
     },
@@ -372,7 +376,7 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-view") as ViewElement & {
+    document.createElement("mdmark-view") satisfies ViewElement & {
       viewSwitch?: boolean;
       filterDrawer?: boolean;
       stackMaxWidth?: number;
@@ -484,7 +488,7 @@ test("test_normal_when_board_dragged", async () => {
     dragScroll: boolean | undefined,
   ): Promise<{ element: ViewElement; board: HTMLElement; keys: string[] }> => {
     const element = place(
-      document.createElement("mdmark-view") as ViewElement & {
+      document.createElement("mdmark-view") satisfies ViewElement & {
         dragScroll?: boolean;
       },
     );
@@ -584,7 +588,9 @@ const sortHead = ({
 test("test_normal_when_sort_order_specified", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-view") as ViewElement);
+  const element = place(
+    document.createElement("mdmark-view") satisfies ViewElement,
+  );
   Object.assign(element, {
     columns: ["名前", "状態"],
     items: sortOrderItems(),
@@ -618,7 +624,9 @@ test("test_error_when_sort_order_invalid", async () => {
     { 優先度: { 高: 1 } },
   ];
   for (const sortOrder of cases) {
-    const element = place(document.createElement("mdmark-view") as ViewElement);
+    const element = place(
+      document.createElement("mdmark-view") satisfies ViewElement,
+    );
     // 実行
     expect(() =>
       Object.assign(element, {

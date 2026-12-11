@@ -108,7 +108,9 @@ test("test_render_media_opener", async () => {
       innerHtml({ html: video, needle: 'class="mdmark-media-open-label"' }),
     ),
   ).toBe("素材 1");
-  expect(audio).toContain(iconSvg("volume-2" as Parameters<typeof iconSvg>[0]));
+  expect(audio).toContain(
+    iconSvg("volume-2" satisfies Parameters<typeof iconSvg>[0]),
+  );
   for (const html of [video, audio]) {
     expect(html).not.toMatch(/<(video|audio)\b/);
     expect(html).not.toContain("mdmark-media-inline-figure");

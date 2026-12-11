@@ -342,7 +342,8 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
             /[ML](-?[\d.]+)[ ,](-?[\d.]+)/g,
           ),
         ].map(
-          (match) => [Number(match[1]), Number(match[2])] as [number, number],
+          (match) =>
+            [Number(match[1]), Number(match[2])] satisfies [number, number],
         );
       const ends = new Map<string, number>();
       for (const points of paths.map(pointsOf))
@@ -357,7 +358,7 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
           .slice(1)
           .map((...[to, index]) => ({
             wire: path.getAttribute("data-wire") ?? "",
-            from: points[index] as [number, number],
+            from: points[index] satisfies [number, number],
             to,
             index,
           }))

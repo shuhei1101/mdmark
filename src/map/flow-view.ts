@@ -932,6 +932,125 @@ export const attachMapFlow = ({
     states?: Map<string, Partial<MapState>>;
   };
 }): MapFlowHandle => {
+  /** 文書の状態の記録から元の図と共有する状態を読み直して再配置する（全画面を閉じた後） */
+  const reloadShared = () => {
+    const fresh = readMapState({
+      index,
+      ids,
+      urlState: false,
+      focus: undefined,
+      collapsed: state.collapsed,
+      states,
+      location,
+    });
+    change({
+      ...state,
+      collapsed: fresh.collapsed,
+      positions: fresh.positions,
+      wireShifts: fresh.wireShifts,
+      attachments: fresh.attachments,
+      groupSizes: fresh.groupSizes,
+    });
+  };
+  const observeNodes = () => {
+    if (!resizeObserver) return;
+    resizeObserver.disconnect();
+    for (const element of figure.querySelectorAll(
+      ".mdmark-diagram-stage > .mdmark-diagram-node:is([data-node], .map-closed-group)",
+    ))
+      resizeObserver.observe(element);
+  };
+  const change = (next: MapState) => {
+    state = next;
+    save();
+    refresh();
+  };
+  /** 選択と強調を、描いた要素のクラスとデータの印で当て直す（ノードと線の要素は差し替えない）。線を指している間はその線を、次に選択、次に外からの強調を当てる */
+  const emphasize = () => {
+    const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
+    if (!stage) return;
+    const selected = new Set(state.selected);
+    const kept = keptOf({
+      layout,
+      hovered,
+      selected,
+      focus,
+      selectionOf: extension?.selectionOf,
+    });
+    emphasizeNodes({ stage, context: { selected, kept } });
+    emphasizeWires({ stage, kept });
+    const layer = stage.querySelector(".map-packets");
+    if (layer)
+      layer.innerHTML = renderMapPackets({
+        args: {
+          layout: {
+            ...layout,
+            wires: applyWireShifts({ layout, state }).wires,
+          },
+          kinds,
+          lines,
+          wireLines,
+          colors,
+          styles,
+          packetStyle: config.map.packets,
+        },
+        marks: packetsOf(kept?.wires ?? []),
+      });
+    const reset = figure.querySelector<HTMLButtonElement>(
+      '[data-tool="reset"]',
+    );
+    if (reset) reset.disabled = resetDisabled(state);
+    extension?.afterRender?.(figure, layout, {
+      selected,
+      step: currentStep,
+    });
+  };
+  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す */
+  const measure = () => {
+    let changed = false;
+    const measured = [
+      ...layout.nodes.map((node) => ({ item: node, attribute: "data-node" })),
+      ...layout.groups
+        .filter((group) => group.collapsed)
+        .map((group) => ({ item: group, attribute: "data-group" })),
+    ];
+    for (const { item, attribute } of measured) {
+      const element = figure.querySelector<HTMLElement>(
+        `.mdmark-diagram-node[${attribute}="${CSS.escape(item.id)}"]`,
+      );
+      if (!element) continue;
+      // 中身が上下の余白の内側に入る高さに足りない分を、高さに追加する
+      const over = Math.ceil(contentOverflow(element));
+      if (over > 1) {
+        sizes[item.id] = { w: item.w, h: item.h + over };
+        changed = true;
+      }
+    }
+    if (changed) refresh();
+  };
+  /** キーで操作するノードか、線の両端を選び、フォーカスし直す */
+  const selectKeyTarget = ({
+    keyTarget,
+    event,
+  }: {
+    keyTarget: KeyTarget;
+    event: KeyboardEvent;
+  }) => {
+    if (keyTarget.node) {
+      select([keyTarget.node]);
+      onNodeClick?.(keyTarget.node);
+    } else if (keyTarget.wire) selectWire(keyTarget.wire);
+    else return;
+    event.preventDefault();
+    figure.querySelector<HTMLElement>(keyTarget.selector)?.focus();
+  };
+  /** 案内を止めたら、案内を始めたときに中へ入っていたグループへ戻す */
+  const leaveWalk = () => {
+    if (walkFrom === undefined) return;
+    state = { ...state, entered: walkFrom.entered };
+    walkFrom = undefined;
+    save();
+  };
   const { args, onWalk, extension, resolveIdLink, onNodeClick, modal } =
     options;
   const states = mapStatesOr(options.states);
@@ -1136,26 +1255,6 @@ export const attachMapFlow = ({
       location,
       scope: modal ? "modal" : "page",
     });
-  /** 文書の状態の記録から元の図と共有する状態を読み直して再配置する（全画面を閉じた後） */
-  const reloadShared = () => {
-    const fresh = readMapState({
-      index,
-      ids,
-      urlState: false,
-      focus: undefined,
-      collapsed: state.collapsed,
-      states,
-      location,
-    });
-    change({
-      ...state,
-      collapsed: fresh.collapsed,
-      positions: fresh.positions,
-      wireShifts: fresh.wireShifts,
-      attachments: fresh.attachments,
-      groupSizes: fresh.groupSizes,
-    });
-  };
   /** 図の中身を描き直す */
   const drawStage = () => {
     const part = body();
@@ -1199,19 +1298,6 @@ export const attachMapFlow = ({
   };
   /** ノードの大きさの変化（文字の読み込みなど）を見て、測り直す */
   const resizeObserver = resizeObserverOf(() => measure());
-  const observeNodes = () => {
-    if (!resizeObserver) return;
-    resizeObserver.disconnect();
-    for (const element of figure.querySelectorAll(
-      ".mdmark-diagram-stage > .mdmark-diagram-node:is([data-node], .map-closed-group)",
-    ))
-      resizeObserver.observe(element);
-  };
-  const change = (next: MapState) => {
-    state = next;
-    save();
-    refresh();
-  };
   /** 線の上に流すデータの印（補足の layout の packet の色と形状。両向きの線は両方へ） */
   const packetsOf = (wires: Iterable<string>): MapPacketMark[] =>
     [...wires].flatMap((id) => {
@@ -1230,74 +1316,11 @@ export const attachMapFlow = ({
         },
       ];
     });
-  /** 選択と強調を、描いた要素のクラスとデータの印で当て直す（ノードと線の要素は差し替えない）。線を指している間はその線を、次に選択、次に外からの強調を当てる */
-  const emphasize = () => {
-    const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
-    if (!stage) return;
-    const selected = new Set(state.selected);
-    const kept = keptOf({
-      layout,
-      hovered,
-      selected,
-      focus,
-      selectionOf: extension?.selectionOf,
-    });
-    emphasizeNodes({ stage, context: { selected, kept } });
-    emphasizeWires({ stage, kept });
-    const layer = stage.querySelector(".map-packets");
-    if (layer)
-      layer.innerHTML = renderMapPackets({
-        args: {
-          layout: {
-            ...layout,
-            wires: applyWireShifts({ layout, state }).wires,
-          },
-          kinds,
-          lines,
-          wireLines,
-          colors,
-          styles,
-          packetStyle: config.map.packets,
-        },
-        marks: packetsOf(kept?.wires ?? []),
-      });
-    const reset = figure.querySelector<HTMLButtonElement>(
-      '[data-tool="reset"]',
-    );
-    if (reset) reset.disabled = resetDisabled(state);
-    extension?.afterRender?.(figure, layout, {
-      selected,
-      step: currentStep,
-    });
-  };
   /** 選択だけを変える（配置し直さない） */
   const changeSelection = (selected: string[]) => {
     state = { ...state, selected };
     save();
     emphasize();
-  };
-  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す */
-  const measure = () => {
-    let changed = false;
-    const measured = [
-      ...layout.nodes.map((node) => ({ item: node, attribute: "data-node" })),
-      ...layout.groups
-        .filter((group) => group.collapsed)
-        .map((group) => ({ item: group, attribute: "data-group" })),
-    ];
-    for (const { item, attribute } of measured) {
-      const element = figure.querySelector<HTMLElement>(
-        `.mdmark-diagram-node[${attribute}="${CSS.escape(item.id)}"]`,
-      );
-      if (!element) continue;
-      // 中身が上下の余白の内側に入る高さに足りない分を、高さに追加する
-      const over = Math.ceil(contentOverflow(element));
-      if (over > 1) {
-        sizes[item.id] = { w: item.w, h: item.h + over };
-        changed = true;
-      }
-    }
-    if (changed) refresh();
   };
   measure();
   observeNodes();
@@ -1540,22 +1563,6 @@ export const attachMapFlow = ({
     selectKeyTarget({ keyTarget, event });
     return true;
   };
-  /** キーで操作するノードか、線の両端を選び、フォーカスし直す */
-  const selectKeyTarget = ({
-    keyTarget,
-    event,
-  }: {
-    keyTarget: KeyTarget;
-    event: KeyboardEvent;
-  }) => {
-    if (keyTarget.node) {
-      select([keyTarget.node]);
-      onNodeClick?.(keyTarget.node);
-    } else if (keyTarget.wire) selectWire(keyTarget.wire);
-    else return;
-    event.preventDefault();
-    figure.querySelector<HTMLElement>(keyTarget.selector)?.focus();
-  };
   /** Escape で選択を外し、選んでいなければ外へ戻る */
   const escapeWithKey = (): boolean => {
     if (state.selected.length > 0) changeSelection([]);
@@ -1683,13 +1690,6 @@ export const attachMapFlow = ({
       });
     }
     refresh();
-  };
-  /** 案内を止めたら、案内を始めたときに中へ入っていたグループへ戻す */
-  const leaveWalk = () => {
-    if (walkFrom === undefined) return;
-    state = { ...state, entered: walkFrom.entered };
-    walkFrom = undefined;
-    save();
   };
   const walkthroughs = extension?.walkthroughs ?? data.walkthroughs;
   if (walkthroughs.length > 0) {

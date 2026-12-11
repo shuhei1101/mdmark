@@ -326,7 +326,7 @@ const comparableOf = ({
   }
   if (key === "tags") {
     return new Set(
-      (value as NonNullable<FrontmatterMetadata["tags"]>).map((tag) =>
+      (value satisfies NonNullable<FrontmatterMetadata["tags"]>).map((tag) =>
         typeof tag === "string"
           ? `${tag}\0false`
           : `${tag.name}\0${tag.main === true}`,

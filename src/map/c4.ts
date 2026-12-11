@@ -469,7 +469,7 @@ export const c4ToFlowchart = (
     const name = label === undefined ? base : `${base}--${element.id}`;
     if (label !== undefined)
       kinds[name] = {
-        ...MAP_C4_KINDS[base as keyof typeof MAP_C4_KINDS],
+        ...MAP_C4_KINDS[base satisfies keyof typeof MAP_C4_KINDS],
         label,
       };
     return {

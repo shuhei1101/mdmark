@@ -44,6 +44,82 @@ export const attachCommentActions = (options: {
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
 }): { cancel: () => boolean } => {
+  /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
+  const waitEdit = async ({
+    current,
+    request,
+  }: {
+    current: OpenItem;
+    request: { draft: string; call: () => Promise<unknown>; body: string };
+  }): Promise<void> => {
+    const edit = editOf({ current, draft: request.draft });
+    busy = true;
+    redraw({
+      id: current.id,
+      props: { body: current.body, edit: edit("saving") },
+    });
+    const saved = await runStore({
+      call: request.call,
+      failure: {
+        message: "コメントを修正できません",
+        action: "update",
+        id: current.id,
+      },
+    });
+    if (!isActive()) {
+      return;
+    }
+    busy = false;
+    if (!saved) {
+      focusField(
+        redraw({
+          id: current.id,
+          props: { body: current.body, edit: edit("failed") },
+        }),
+      );
+      return;
+    }
+    open = undefined;
+    onUpdated(current.id, request.body);
+    redraw({ id: current.id, props: { body: request.body } })
+      ?.querySelector<HTMLElement>('[data-action="edit"]')
+      ?.focus();
+  };
+  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す */
+  const removeItem = (id: string): void => {
+    const item = itemOf(id);
+    const next = item?.nextElementSibling ?? item?.previousElementSibling;
+    item?.remove();
+    next?.querySelector<HTMLElement>("button")?.focus();
+  };
+  /** ボタンの `data-action` の操作を、そのコメントに行う */
+  const runAction = ({
+    action,
+    id,
+  }: {
+    action: string | undefined;
+    id: string;
+  }): void => {
+    switch (action) {
+      case "edit":
+        openEdit(id);
+        break;
+      case "remove":
+        openConfirm(id);
+        break;
+      case "cancel-edit":
+        close("edit");
+        break;
+      case "cancel-remove":
+        close("remove");
+        break;
+      case "confirm-remove":
+        if (open?.kind === "confirm" && open.id === id) {
+          void confirmRemove(open);
+        }
+        break;
+    }
+  };
   const {
     bubble,
     store,
@@ -226,47 +302,6 @@ export const attachCommentActions = (options: {
       },
     });
   };
-  /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
-  const waitEdit = async ({
-    current,
-    request,
-  }: {
-    current: OpenItem;
-    request: { draft: string; call: () => Promise<unknown>; body: string };
-  }): Promise<void> => {
-    const edit = editOf({ current, draft: request.draft });
-    busy = true;
-    redraw({
-      id: current.id,
-      props: { body: current.body, edit: edit("saving") },
-    });
-    const saved = await runStore({
-      call: request.call,
-      failure: {
-        message: "コメントを修正できません",
-        action: "update",
-        id: current.id,
-      },
-    });
-    if (!isActive()) {
-      return;
-    }
-    busy = false;
-    if (!saved) {
-      focusField(
-        redraw({
-          id: current.id,
-          props: { body: current.body, edit: edit("failed") },
-        }),
-      );
-      return;
-    }
-    open = undefined;
-    onUpdated(current.id, request.body);
-    redraw({ id: current.id, props: { body: request.body } })
-      ?.querySelector<HTMLElement>('[data-action="edit"]')
-      ?.focus();
-  };
 
   // ─── 削除 ───
   /** そのコメントの下に削除の確認を出す */
@@ -327,13 +362,6 @@ export const attachCommentActions = (options: {
       removeItem(current.id);
     }
   };
-  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す */
-  const removeItem = (id: string): void => {
-    const item = itemOf(id);
-    const next = item?.nextElementSibling ?? item?.previousElementSibling;
-    item?.remove();
-    next?.querySelector<HTMLElement>("button")?.focus();
-  };
 
   // ─── 受け取り ───
   const onClick = (event: Event): void => {
@@ -349,34 +377,6 @@ export const attachCommentActions = (options: {
       return;
     }
     runAction({ action: button.dataset.action, id });
-  };
-  /** ボタンの `data-action` の操作を、そのコメントに行う */
-  const runAction = ({
-    action,
-    id,
-  }: {
-    action: string | undefined;
-    id: string;
-  }): void => {
-    switch (action) {
-      case "edit":
-        openEdit(id);
-        break;
-      case "remove":
-        openConfirm(id);
-        break;
-      case "cancel-edit":
-        close("edit");
-        break;
-      case "cancel-remove":
-        close("remove");
-        break;
-      case "confirm-remove":
-        if (open?.kind === "confirm" && open.id === id) {
-          void confirmRemove(open);
-        }
-        break;
-    }
   };
   const onSubmit = (event: Event): void => {
     event.preventDefault();

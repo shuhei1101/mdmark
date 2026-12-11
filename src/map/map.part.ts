@@ -107,8 +107,8 @@ const polyline = (points: Array<[number, number]>) => ({
       (...[sum, [x, y], index]) =>
         sum +
         Math.hypot(
-          x - (points[index] as [number, number])[0],
-          y - (points[index] as [number, number])[1],
+          x - (points[index] satisfies [number, number])[0],
+          y - (points[index] satisfies [number, number])[1],
         ),
       0,
     ),
@@ -1167,7 +1167,7 @@ const wireHitBands = ({
   const segments = points
     .slice(1)
     .map((...[point, index]): [Point, Point] => [
-      points[index] as Point,
+      points[index] satisfies Point,
       point,
     ]);
   const lengths = segments.map(
@@ -1199,7 +1199,7 @@ const renderWireHits = (context: {
   const hits = layout.wires
     .map(
       (wire) =>
-        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points as Point[], focus: `${ownerIdAttribute({ annotations, elementId: wire.id })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
+        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], focus: `${ownerIdAttribute({ annotations, elementId: wire.id })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
     )
     .join("");
   return `<svg class="map-wire-hits" width="${layout.width}" height="${layout.height}">${hits}</svg>`;
@@ -2379,7 +2379,7 @@ export const rewireMapEr = (args: {
     const ends = args.ends?.[wire.id];
     const fromY = yOf({ node: from, column: fromColumn });
     let points = reanchor({
-      points: wire.points as Point[],
+      points: wire.points satisfies Point[],
       rect: from,
       y: fromY,
       side: sideOf(ends?.from),
@@ -2402,8 +2402,8 @@ export const rewireMapEr = (args: {
 /** 両端の区間を除いた最も長い区間（無ければ全体） */
 const longestInner = (points: Point[]): [Point, Point] => {
   let best: [Point, Point] = [
-    points[0] as Point,
-    points[points.length - 1] as Point,
+    points[0] satisfies Point,
+    points[points.length - 1] satisfies Point,
   ];
   let length = -1;
   for (let at = 1; at < points.length - 2; at++) {
@@ -2441,11 +2441,27 @@ const fanoutMarkOf = ({
   points: Point[];
   avoid: Rect[];
 }): Point => {
+  /** 区間の位置 t の、ラベルの反対側（`away`）かラベルの側の点 */
+  const at = (
+    ...[[a, b], t, away]: [arg0: [Point, Point], t: number, away: boolean]
+  ): Point => {
+    const x = a[0] + (b[0] - a[0]) * t;
+    const y = a[1] + (b[1] - a[1]) * t;
+    const gap = away ? MAP_ER.fanoutGap : -MAP_ER.fanoutGap;
+    return a[0] === b[0] ? [x - gap, y] : [x, y + gap];
+  };
   const inner = points.slice(1, -1);
   const segments: Array<[Point, Point]> =
     inner.length >= 2
-      ? inner.slice(0, -1).map((...[a, at]) => [a, inner[at + 1] as Point])
-      : [[points[0] as Point, points[points.length - 1] as Point]];
+      ? inner
+          .slice(0, -1)
+          .map((...[a, at]) => [a, inner[at + 1] satisfies Point])
+      : [
+          [
+            points[0] satisfies Point,
+            points[points.length - 1] satisfies Point,
+          ],
+        ];
   segments.sort(
     (...[[a, b], [c, d]]) =>
       Math.hypot(d[0] - c[0], d[1] - c[1]) -
@@ -2460,21 +2476,12 @@ const fanoutMarkOf = ({
         y + half <= rect.y ||
         rect.y + rect.h <= y - half,
     );
-  /** 区間の位置 t の、ラベルの反対側（`away`）かラベルの側の点 */
-  const at = (
-    ...[[a, b], t, away]: [arg0: [Point, Point], t: number, away: boolean]
-  ): Point => {
-    const x = a[0] + (b[0] - a[0]) * t;
-    const y = a[1] + (b[1] - a[1]) * t;
-    const gap = away ? MAP_ER.fanoutGap : -MAP_ER.fanoutGap;
-    return a[0] === b[0] ? [x - gap, y] : [x, y + gap];
-  };
   const candidates = [true, false].flatMap((away) =>
     segments.flatMap((segment) =>
       [0.5, 0.25, 0.75].map((t) => at(segment, t, away)),
     ),
   );
-  return candidates.find(free) ?? (candidates[0] as Point);
+  return candidates.find(free) ?? (candidates[0] satisfies Point);
 };
 
 /** 配置した文字の左端・ベースライン・幅 */
@@ -2507,15 +2514,15 @@ const erEnds = ({
   const points: Point[] = wire.points;
   return [
     [
-      points[0] as Point,
-      points[1] as Point,
+      points[0] satisfies Point,
+      points[1] satisfies Point,
       wire.from === relation.from
         ? relation.fromCardinality
         : relation.toCardinality,
     ],
     [
-      points[points.length - 1] as Point,
-      points[points.length - 2] as Point,
+      points[points.length - 1] satisfies Point,
+      points[points.length - 2] satisfies Point,
       wire.to === relation.to
         ? relation.toCardinality
         : relation.fromCardinality,
@@ -2691,7 +2698,10 @@ export const renderMapErFanouts = (args: {
     .flatMap((...[fanout, index]) => {
       const wire = args.layout.wires.find((item) => item.id === fanout.wire);
       if (!wire || wire.points.length < 2) return [];
-      const mark = fanoutMarkOf({ points: wire.points as Point[], avoid });
+      const mark = fanoutMarkOf({
+        points: wire.points satisfies Point[],
+        avoid,
+      });
       const owner = `fanout:${index}`;
       const tip = tips.add({
         kind: "wire",
@@ -3265,8 +3275,15 @@ const classLabelPlace = ({
   const inner = points.slice(1, -1);
   const segments: Array<[Point, Point]> =
     inner.length >= 2
-      ? inner.slice(0, -1).map((...[a, at]) => [a, inner[at + 1] as Point])
-      : [[points[0] as Point, points[points.length - 1] as Point]];
+      ? inner
+          .slice(0, -1)
+          .map((...[a, at]) => [a, inner[at + 1] satisfies Point])
+      : [
+          [
+            points[0] satisfies Point,
+            points[points.length - 1] satisfies Point,
+          ],
+        ];
   segments.sort(
     (...[[a, b], [c, d]]) =>
       Math.hypot(d[0] - c[0], d[1] - c[1]) -
@@ -3282,24 +3299,24 @@ const classLabelPlace = ({
       const options = vertical
         ? [
             {
-              at: [x + gap, y + 4] as Point,
+              at: [x + gap, y + 4] satisfies Point,
               left: x + gap,
               anchor: "start" as const,
             },
             {
-              at: [x - gap, y + 4] as Point,
+              at: [x - gap, y + 4] satisfies Point,
               left: x - gap - width,
               anchor: "end" as const,
             },
           ]
         : [
             {
-              at: [x, y - gap] as Point,
+              at: [x, y - gap] satisfies Point,
               left: x - width / 2,
               anchor: "middle" as const,
             },
             {
-              at: [x, y + gap + MAP_ER.labelLine - 4] as Point,
+              at: [x, y + gap + MAP_ER.labelLine - 4] satisfies Point,
               left: x - width / 2,
               anchor: "middle" as const,
             },
@@ -3328,7 +3345,8 @@ export const renderMapClassEnds = (args: {
   dim: ReadonlySet<string>;
 }): string => {
   const pointsOf = (id: string): Point[] =>
-    (args.layout.wires.find((item) => item.id === id)?.points ?? []) as Point[];
+    (args.layout.wires.find((item) => item.id === id)?.points ??
+      []) satisfies Point[];
   const cardinalities: PlacedText[] = [];
   const labels: PlacedText[] = [];
   // ラベルが避ける、クラス・ノートのノードとグループのタイトルの行
@@ -3528,16 +3546,16 @@ const sideAnchor = ({
 }): { at: Point; out: Point } => {
   const { x, y, w, h } = rect;
   const at: Point = {
-    top: [x + w / 2, y] as Point,
-    right: [x + w, y + h / 2] as Point,
-    bottom: [x + w / 2, y + h] as Point,
-    left: [x, y + h / 2] as Point,
+    top: [x + w / 2, y] satisfies Point,
+    right: [x + w, y + h / 2] satisfies Point,
+    bottom: [x + w / 2, y + h] satisfies Point,
+    left: [x, y + h / 2] satisfies Point,
   }[side];
   const out: Point = {
-    top: [at[0], at[1] - MAP_ARCH.endOut] as Point,
-    right: [at[0] + MAP_ARCH.endOut, at[1]] as Point,
-    bottom: [at[0], at[1] + MAP_ARCH.endOut] as Point,
-    left: [at[0] - MAP_ARCH.endOut, at[1]] as Point,
+    top: [at[0], at[1] - MAP_ARCH.endOut] satisfies Point,
+    right: [at[0] + MAP_ARCH.endOut, at[1]] satisfies Point,
+    bottom: [at[0], at[1] + MAP_ARCH.endOut] satisfies Point,
+    left: [at[0] - MAP_ARCH.endOut, at[1]] satisfies Point,
   }[side];
   return { at, out };
 };
@@ -3584,7 +3602,7 @@ const elbow = ({
         !segmentInside([a.out, corner], rect) &&
         !segmentInside([corner, b.out], rect),
     );
-  return [candidates.find(clear) ?? (candidates[0] as Point)];
+  return [candidates.find(clear) ?? (candidates[0] satisfies Point)];
 };
 
 /** 縦か横の区間が、矩形の内側（辺を除く）を通るか */
@@ -3652,7 +3670,7 @@ export const rewireMapArchitecture = (args: {
       const owner = group ? node.ancestors[0] : undefined;
       return (
         layout.groups.find((item) => item.id === owner) ??
-        (node as { x: number; y: number; w: number; h: number })
+        (node satisfies { x: number; y: number; w: number; h: number })
       );
     }
     return layout.groups.find((item) => item.id === id);

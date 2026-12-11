@@ -432,7 +432,7 @@ const recordDrawView = async () => {
     loader: async () => ({
       ...views,
       drawView: (...args: Parameters<typeof views.drawView>) => {
-        calls.push(args[0].hooks as Record<string, unknown> | undefined);
+        calls.push(args[0].hooks satisfies Record<string, unknown> | undefined);
         return views.drawView(...args);
       },
     }),
@@ -563,7 +563,7 @@ test("test_render_now_when_sort_order", async () => {
     loader: async () => ({
       ...views,
       drawView: (...args: Parameters<typeof views.drawView>) => {
-        opts.push(args[0].opts as Record<string, unknown>);
+        opts.push(args[0].opts satisfies Record<string, unknown>);
         return views.drawView(...args);
       },
     }),

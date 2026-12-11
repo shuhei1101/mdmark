@@ -132,7 +132,7 @@ test("test_load_diff_pair_when_single", async () => {
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
     override: {},
-    revisions: [REVISIONS[0] as DiffRevision],
+    revisions: [REVISIONS[0] satisfies DiffRevision],
   });
   // 実行
   const pair = await loadDiffPair({ source, docId: "guide" });

@@ -648,6 +648,25 @@ const attachMapIcons = ({
   root: HTMLElement;
   icons: Record<string, MdmarkIconNode>;
 }): (() => void) => {
+  /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
+  const writable = (element: HTMLElement): boolean =>
+    alive && element.isConnected && element.childElementCount === 0;
+  /** Lucide に無い名前を、範囲ごとに名前ごとに 1 件だけ図の前の記載の警告にする */
+  const warnMissing = ({
+    element,
+    name,
+  }: {
+    element: HTMLElement;
+    name: string;
+  }): void => {
+    const range = element.closest<HTMLElement>("div.mdmark-map");
+    if (!range) return;
+    const names = warned.get(range) ?? new Set<string>();
+    warned.set(range, names);
+    if (names.has(name)) return;
+    names.add(name);
+    addWarnings({ range, messages: [missingMapIconMessage(name)] });
+  };
   const lookups = new Map<string, IconLookup>();
   const warned = new WeakMap<HTMLElement, Set<string>>();
   let alive = true;
@@ -681,25 +700,6 @@ const attachMapIcons = ({
       element.innerHTML = iconNodeSvg(shape);
       if (node === undefined) warnMissing({ element, name });
     });
-  };
-  /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
-  const writable = (element: HTMLElement): boolean =>
-    alive && element.isConnected && element.childElementCount === 0;
-  /** Lucide に無い名前を、範囲ごとに名前ごとに 1 件だけ図の前の記載の警告にする */
-  const warnMissing = ({
-    element,
-    name,
-  }: {
-    element: HTMLElement;
-    name: string;
-  }): void => {
-    const range = element.closest<HTMLElement>("div.mdmark-map");
-    if (!range) return;
-    const names = warned.get(range) ?? new Set<string>();
-    warned.set(range, names);
-    if (names.has(name)) return;
-    names.add(name);
-    addWarnings({ range, messages: [missingMapIconMessage(name)] });
   };
   const scan = (): void => {
     for (const element of root.querySelectorAll<HTMLElement>(

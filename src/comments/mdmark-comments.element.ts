@@ -119,7 +119,7 @@ const isElementClass = (value: unknown): value is typeof HTMLElement =>
   typeof value === "function";
 
 /** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
-const emptyBase: unknown = function () {};
+const emptyBase: unknown = () => {};
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =

@@ -762,11 +762,14 @@ test("test_validate_config_when_map_invalid", async () => {
   // 検証
   expect(unknown.issues).toEqual([]);
   expect(
-    (unknown.config as { map?: { kinds?: Record<string, { shape?: string }> } })
-      .map?.kinds?.store?.shape,
+    (
+      unknown.config satisfies {
+        map?: { kinds?: Record<string, { shape?: string }> };
+      }
+    ).map?.kinds?.store?.shape,
   ).toBe("hexagon");
   expect(notObject.issues.map((issue) => issue.where)).toEqual(["map"]);
-  expect((notObject.config as { map?: unknown }).map).toBeUndefined();
+  expect((notObject.config satisfies { map?: unknown }).map).toBeUndefined();
 });
 
 // 文字列でない colorTheme を schema のずれにして落とし、知らない名前はそのまま残す（正常系）

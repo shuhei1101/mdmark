@@ -133,12 +133,29 @@ export const emptyMapData = (): MapData => ({
 export const jsonPaths = (
   source: string,
 ): { lines: Map<string, number>; hyphens: Set<string> } => {
+  const value = (path: string): void => {
+    skip();
+    const char = source[at];
+    if (char === "{" || char === "[") {
+      container({ char, path });
+    } else if (char === '"') {
+      const start = at;
+      readString();
+      if (source.slice(start, at).includes("--")) hyphens.add(path);
+    } else {
+      while (
+        at < source.length &&
+        !/[,\]}\s]/.test(source[at] satisfies string)
+      )
+        at += 1;
+    }
+  };
   const lines = new Map<string, number>();
   const hyphens = new Set<string>();
   let at = 0;
   let line = 0;
   const skip = () => {
-    while (at < source.length && /\s/.test(source[at] as string)) {
+    while (at < source.length && /\s/.test(source[at] satisfies string)) {
       if (source[at] === "\n") line += 1;
       at += 1;
     }
@@ -187,20 +204,6 @@ export const jsonPaths = (
       skip();
     }
     at += 1;
-  };
-  const value = (path: string): void => {
-    skip();
-    const char = source[at];
-    if (char === "{" || char === "[") {
-      container({ char, path });
-    } else if (char === '"') {
-      const start = at;
-      readString();
-      if (source.slice(start, at).includes("--")) hyphens.add(path);
-    } else {
-      while (at < source.length && !/[,\]}\s]/.test(source[at] as string))
-        at += 1;
-    }
   };
   value("");
   return { lines, hyphens };
@@ -463,7 +466,7 @@ const readVia = ({
     readPoint({ reader, value: item, path: `${path}[${i}]` }),
   );
   return points.every((item) => item !== undefined)
-    ? (points as Array<{ x: number; y: number }>)
+    ? (points satisfies Array<{ x: number; y: number }>)
     : undefined;
 };
 

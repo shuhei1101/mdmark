@@ -228,7 +228,7 @@ test("test_check_comment_list_when_invalid", async () => {
   badDate[0] = {
     ...badDate[0],
     createdAt: "not-a-date",
-  } as (typeof badDate)[0];
+  } satisfies (typeof badDate)[0];
   // 実行
   const names = [
     checkCommentList(
@@ -377,7 +377,10 @@ test("test_render_now_when_invalid", async () => {
   await loadElement();
   const element = createList();
   const duplicated = comments();
-  duplicated[1] = { ...duplicated[1], id: "c-1" } as (typeof duplicated)[1];
+  duplicated[1] = {
+    ...duplicated[1],
+    id: "c-1",
+  } satisfies (typeof duplicated)[1];
   const notices: string[] = [];
   // 実行
   for (const assign of [

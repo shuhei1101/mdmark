@@ -75,7 +75,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
     }
     ids.add(revision.id);
   });
-  return value as DiffRevision[];
+  return value satisfies DiffRevision[];
 };
 
 /** `opts.diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */

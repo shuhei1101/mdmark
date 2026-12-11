@@ -150,7 +150,7 @@ test("test_draw_view_when_sort_order", async () => {
         group: "状態",
         default: "table",
         sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
-      } as Parameters<typeof drawView>[0]["opts"],
+      } satisfies Parameters<typeof drawView>[0]["opts"],
     }),
   );
   const wrapper = el.querySelector<HTMLElement>(
@@ -339,7 +339,7 @@ test("test_draw_view_when_card_rendered", async () => {
         renderCard: starCard,
         selected: "T2",
         onItemClick: (key: string) => clicked.push(key),
-      } as Parameters<typeof drawView>[0]["hooks"],
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   boardCard({ el, key: "T1" })
@@ -368,7 +368,7 @@ const slotView = async (): Promise<HTMLElement> => {
       keys: KEYS.slice(0, 3),
       cardSlots: true,
       id: "slot-view",
-    } as Parameters<typeof renderView>[0]),
+    } satisfies Parameters<typeof renderView>[0]),
   );
   const view = el.querySelector<HTMLElement>(".mdmark-view");
   if (!view) {
@@ -477,7 +477,7 @@ test("test_select_view_item", async () => {
         group: "状態",
         filter: { 状態: "select" },
       },
-      hooks: { keys: KEYS, selected: "T2" } as Parameters<
+      hooks: { keys: KEYS, selected: "T2" } satisfies Parameters<
         typeof drawView
       >[0]["hooks"],
     }),
@@ -529,7 +529,7 @@ test("test_draw_view_when_board_options", async () => {
         viewSwitch: false,
         filterDrawer: false,
         stacked: true,
-      } as Parameters<typeof drawView>[0]["hooks"],
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   // 検証
@@ -618,7 +618,7 @@ const wideBoard = async (
     drawView({
       el,
       opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
-      hooks: hooks as Parameters<typeof drawView>[0]["hooks"],
+      hooks: hooks satisfies Parameters<typeof drawView>[0]["hooks"],
     }),
   );
   return el;

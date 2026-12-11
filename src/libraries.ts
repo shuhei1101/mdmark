@@ -53,6 +53,50 @@ export const loadLibraries = async (options: {
   /** 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する */
   definitions?: unknown[];
 }): Promise<void> => {
+  /** 拡張のマーカーの場所 1 つを描かせる: 引数を検査し、合えば `load` で読み込んで `draw` を呼ぶ */
+  const drawExtension = async (target: {
+    slot: HTMLElement;
+    root: HTMLElement;
+    extension: MdmarkExtension;
+    argsText: string;
+    options: Record<string, unknown>;
+  }): Promise<void> => {
+    const { slot, extension, argsText, options } = target;
+    const value: MdmarkMarkArgs = { options };
+    // 範囲で記載したマーカーだけが部品の定義を持つ
+    const definitionIndex = slot.getAttribute("data-mdmark-definition");
+    if (definitionIndex !== null && Number(definitionIndex) in definitions) {
+      value.definition = definitions[Number(definitionIndex)];
+    }
+    try {
+      const warning = await argsWarning({ extension, value, argsText });
+      if (warning !== undefined) {
+        if (isCurrent()) {
+          replaceSlot({ root, slot, html: warning });
+        }
+        return;
+      }
+      const module = await cached({
+        cache: extensionModules,
+        key: extension.directive,
+        load: () => extension.load(),
+      });
+      await callDraw({ module, args: { slot, value } });
+      if (isCurrent()) {
+        markDrawn(slot);
+      }
+    } catch (error) {
+      if (!isCurrent()) {
+        return;
+      }
+      console.error("拡張を読み込めない", extension.name, error);
+      replaceSlot({
+        root,
+        slot,
+        html: renderNotice({ name: extension.name, source: "extension" }),
+      });
+    }
+  };
   const {
     root,
     libraries,
@@ -108,51 +152,6 @@ export const loadLibraries = async (options: {
       }
     }),
   );
-
-  /** 拡張のマーカーの場所 1 つを描かせる: 引数を検査し、合えば `load` で読み込んで `draw` を呼ぶ */
-  const drawExtension = async (target: {
-    slot: HTMLElement;
-    root: HTMLElement;
-    extension: MdmarkExtension;
-    argsText: string;
-    options: Record<string, unknown>;
-  }): Promise<void> => {
-    const { slot, extension, argsText, options } = target;
-    const value: MdmarkMarkArgs = { options };
-    // 範囲で記載したマーカーだけが部品の定義を持つ
-    const definitionIndex = slot.getAttribute("data-mdmark-definition");
-    if (definitionIndex !== null && Number(definitionIndex) in definitions) {
-      value.definition = definitions[Number(definitionIndex)];
-    }
-    try {
-      const warning = await argsWarning({ extension, value, argsText });
-      if (warning !== undefined) {
-        if (isCurrent()) {
-          replaceSlot({ root, slot, html: warning });
-        }
-        return;
-      }
-      const module = await cached({
-        cache: extensionModules,
-        key: extension.directive,
-        load: () => extension.load(),
-      });
-      await callDraw({ module, args: { slot, value } });
-      if (isCurrent()) {
-        markDrawn(slot);
-      }
-    } catch (error) {
-      if (!isCurrent()) {
-        return;
-      }
-      console.error("拡張を読み込めない", extension.name, error);
-      replaceSlot({
-        root,
-        slot,
-        html: renderNotice({ name: extension.name, source: "extension" }),
-      });
-    }
-  };
 };
 
 /** 同じ鍵のモジュールは 1 回だけ読み込む */

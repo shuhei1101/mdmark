@@ -37,7 +37,7 @@ export const restoreAssets = ({
   return markdown.replace(
     ASSET_PATTERN,
     (...[found, key]: [found: string, key: string]) =>
-      Object.hasOwn(assets, key) ? (assets[key] as string) : found,
+      Object.hasOwn(assets, key) ? (assets[key] satisfies string) : found,
   );
 };
 
@@ -97,6 +97,24 @@ export const startBundle = ({
   payload: ExportPayload;
   config: MdmarkConfig;
 }): void => {
+  /** 見出しを指していればそこへ、文書だけが替わったときは頭へ移し、文書を移ったらタイトルへフォーカスを移す（開いた直後は移さない） */
+  const moveToHeading = (options: {
+    heading: string | null | undefined;
+    switched: boolean;
+    initial: boolean;
+  }): void => {
+    const { heading, switched, initial } = options;
+    const target = heading ? doc.getElementById(heading) : null;
+    if (target) {
+      target.scrollIntoView();
+    } else if (switched) {
+      win.scrollTo(0, 0);
+    }
+    // 文書を移ったら、スクリーンリーダーとキーボードの位置を文書のタイトルへ移す（開いた直後は移さない）
+    if (switched && !initial) {
+      focusTitle(target !== null);
+    }
+  };
   const win = doc.defaultView ?? window;
   const side = requireElement<HTMLElement>({
     parent: doc,
@@ -240,25 +258,6 @@ export const startBundle = ({
       return;
     }
     moveToHeading({ heading, switched, initial });
-  };
-
-  /** 見出しを指していればそこへ、文書だけが替わったときは頭へ移し、文書を移ったらタイトルへフォーカスを移す（開いた直後は移さない） */
-  const moveToHeading = (options: {
-    heading: string | null | undefined;
-    switched: boolean;
-    initial: boolean;
-  }): void => {
-    const { heading, switched, initial } = options;
-    const target = heading ? doc.getElementById(heading) : null;
-    if (target) {
-      target.scrollIntoView();
-    } else if (switched) {
-      win.scrollTo(0, 0);
-    }
-    // 文書を移ったら、スクリーンリーダーとキーボードの位置を文書のタイトルへ移す（開いた直後は移さない）
-    if (switched && !initial) {
-      focusTitle(target !== null);
-    }
   };
 
   // 文書を離れる前に、今の項目へ表示の状態を保存する（戻る・進むでは `popstate` の時点で、移り先の項目はまだ描いていない）

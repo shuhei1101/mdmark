@@ -1798,7 +1798,7 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
   const html = renderTableSettings({
     ...options,
     narrowHidden: [2, 3],
-  } as Parameters<typeof renderTableSettings>[0]);
+  } satisfies Parameters<typeof renderTableSettings>[0]);
   const plain = renderTableSettings(options);
   // 検証
   const items = findTags({ html, needle: "mdmark-table-settings-item" });

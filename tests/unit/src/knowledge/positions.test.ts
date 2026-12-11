@@ -119,10 +119,14 @@ test("test_inline_offsets", async () => {
   const [inline] = inlineTokens(body);
   expect(inline).toBeDefined();
   // 実行
-  const aligned = inlineOffsets({ body, inline: inline as Token, start: 0 });
+  const aligned = inlineOffsets({
+    body,
+    inline: inline satisfies Token,
+    start: 0,
+  });
   // 検証
   // コード・リンクの文字は照合してよい子に入らず、位置も返らない
-  const positions = matchableChildren(inline as Token);
+  const positions = matchableChildren(inline satisfies Token);
   expect([...aligned.byChild.keys()]).toEqual(positions);
   expect(positions).toHaveLength(2);
   // 地の文の子の各文字が、本文の同じ文字を指す
@@ -134,9 +138,9 @@ test("test_inline_offsets", async () => {
     });
   }
   // 地の文の `ワークスペース` は、本文の最後の綴りを指す
-  const last = aligned.byChild.get(positions[1] as number) ?? [];
+  const last = aligned.byChild.get(positions[1] satisfies number) ?? [];
   const found = findWords({
-    text: childContent({ inline, position: positions[1] as number }),
+    text: childContent({ inline, position: positions[1] satisfies number }),
     words: ["ワークスペース"],
   });
   expect(found).toHaveLength(1);

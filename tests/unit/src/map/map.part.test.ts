@@ -105,7 +105,7 @@ test("test_render_map_flow_when_keyboard", async () => {
     expect(focused).toHaveLength(1);
     expect(focused[0]).toContain('role="button"');
     // 最も長い区間（長さが同じときは先の区間）の帯
-    expect(bands.indexOf(focused[0] as string)).toBe(
+    expect(bands.indexOf(focused[0] satisfies string)).toBe(
       lengths.indexOf(Math.max(...lengths)),
     );
   }
@@ -138,7 +138,7 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
           [0, 40],
           [100, 40],
           [100, 60],
-        ] as Array<[number, number]>,
+        ] satisfies Array<[number, number]>,
       },
     ],
   };
@@ -232,7 +232,7 @@ test("test_render_map_sequence_when_wire_hit_segments", async () => {
   });
   const owners = bands.filter((band) => band.includes("data-tip-owner"));
   expect(owners).toHaveLength(1);
-  expect(bands.indexOf(owners[0] as string)).toBe(
+  expect(bands.indexOf(owners[0] satisfies string)).toBe(
     lengths.indexOf(Math.max(...lengths)),
   );
 });
@@ -2633,7 +2633,7 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
           [132, 100],
           [132, 300],
           [164, 300],
-        ] as Array<[number, number]>,
+        ] satisfies Array<[number, number]>,
       },
     ],
   };

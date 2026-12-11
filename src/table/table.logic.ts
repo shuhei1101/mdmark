@@ -76,7 +76,7 @@ const sortNumberOf = ({
   const numbers = cell.values
     .map((value) => value.trim())
     .filter((value) => Object.hasOwn(order, value))
-    .map((value) => order[value] as number);
+    .map((value) => order[value] satisfies number);
   return numbers.length ? Math.min(...numbers) : undefined;
 };
 

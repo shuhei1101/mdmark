@@ -52,6 +52,23 @@ export const attachTableSettings = (options: {
   /** 列を動かした後に呼ぶ */
   onReorder: (order: number[]) => void;
 }): (() => void) => {
+  /** 項目を、同じ範囲の上（`before`）か下（`after`）の隣の列と入れ替える */
+  const moveByKey = ({
+    item,
+    side,
+  }: {
+    item: HTMLElement;
+    side: "before" | "after";
+  }): void => {
+    const neighbor = neighborOf({ item, side });
+    if (neighbor) {
+      move({
+        column: Number(item.dataset.column),
+        target: Number(neighbor.dataset.column),
+        side,
+      });
+    }
+  };
   const { wrapper, table, onReorder } = options;
   const panel = [...wrapper.children].find((child) =>
     child.classList.contains("mdmark-table-settings"),
@@ -209,23 +226,6 @@ export const attachTableSettings = (options: {
       canMoveColumn({ from: placeOf(item), to: placeOf(neighbor) })
       ? neighbor
       : undefined;
-  };
-  /** 項目を、同じ範囲の上（`before`）か下（`after`）の隣の列と入れ替える */
-  const moveByKey = ({
-    item,
-    side,
-  }: {
-    item: HTMLElement;
-    side: "before" | "after";
-  }): void => {
-    const neighbor = neighborOf({ item, side });
-    if (neighbor) {
-      move({
-        column: Number(item.dataset.column),
-        target: Number(neighbor.dataset.column),
-        side,
-      });
-    }
   };
 
   list.addEventListener("dragstart", onDragStart);

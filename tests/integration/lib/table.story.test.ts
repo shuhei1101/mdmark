@@ -3189,7 +3189,11 @@ test("test_pinned_over_terms", async () => {
     );
     const terms = [...document.querySelectorAll(".mdmark-term-wrap")];
     if (!pinned) {
-      return { terms: terms.length, behind: false, covered: [] as boolean[] };
+      return {
+        terms: terms.length,
+        behind: false,
+        covered: [] satisfies boolean[],
+      };
     }
     const box = pinned.getBoundingClientRect();
     const behind = terms.some(

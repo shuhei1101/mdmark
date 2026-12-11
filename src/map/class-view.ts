@@ -88,11 +88,14 @@ export const attachMapClass = ({
         selectionOf: (selected) => {
           const picked = [...selected].filter((id) => classIds.has(id));
           if (picked.length === 1)
-            return neighborKept({ edges: relations, id: picked[0] as string });
+            return neighborKept({
+              edges: relations,
+              id: picked[0] satisfies string,
+            });
           if (picked.length !== 2) return undefined;
           return shortestPathKept({
             edges: relations,
-            ends: [picked[0] as string, picked[1] as string],
+            ends: [picked[0] satisfies string, picked[1] satisfies string],
           });
         },
       },

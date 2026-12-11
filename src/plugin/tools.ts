@@ -322,7 +322,7 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runBuildSite({
-        args: args as { config?: string; keep_traces?: boolean },
+        args: args satisfies { config?: string; keep_traces?: boolean },
         context,
       }),
   },
@@ -360,7 +360,7 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runCheckTool({
-        args: args as {
+        args: args satisfies {
           config?: string;
           base?: string;
           text?: string;

@@ -214,7 +214,7 @@ export const buildCardGrid = (state: StateCore): void => {
         warningBlock({
           state,
           warning: {
-            mark: (mark as Mark).raw,
+            mark: (mark satisfies Mark).raw,
             message:
               "で囲めるのはリスト 1 つです。カードの格子にせずに、中身を記載したとおりに表示しています。",
           },

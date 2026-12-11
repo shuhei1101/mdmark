@@ -671,7 +671,7 @@ const handleHtml = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   const markers = lines.map(readMarker);
   if (markers.every((marker) => marker !== undefined)) {
     for (const marker of markers) {
-      applyMarker({ state, marker: marker as Marker });
+      applyMarker({ state, marker: marker satisfies Marker });
     }
     return;
   }

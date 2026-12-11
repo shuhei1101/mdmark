@@ -51,7 +51,11 @@ export const readMediaSamples = async (): Promise<{
       readFile(join(MEDIA_SAMPLE_DIR, name)),
     ),
   );
-  return { mp4: mp4 as Buffer, mp3: mp3 as Buffer, gif: gif as Buffer };
+  return {
+    mp4: mp4 satisfies Buffer,
+    mp3: mp3 satisfies Buffer,
+    gif: gif satisfies Buffer,
+  };
 };
 
 /** 外部ライブラリの代役: `draw` でマーカーの場所の文字を `drawn:` と `options.items` を `,` で結んだものにする */

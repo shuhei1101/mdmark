@@ -70,7 +70,8 @@ const nameOf = ({
     : state.md.renderer.renderInline(
         (inline.children ?? []).filter(
           (child) =>
-            (child.meta as { role?: string } | null)?.role !== "heading-anchor",
+            (child.meta satisfies { role?: string } | null)?.role !==
+            "heading-anchor",
         ),
         state.md.options,
         state.env,

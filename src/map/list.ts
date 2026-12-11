@@ -19,6 +19,12 @@ const GROUP_KIND = "グループ";
 
 /** 構成図の読み取った図から、グループを子を持つ項目、ノードを項目にした入れ子の一覧の項目を Mermaid の記載順で作る */
 export const flowListItems = (input: FlowListInput): MapListItem[] => {
+  const childrenOf = (parent: string | undefined): MapListItem[] =>
+    [...parentOf.entries()]
+      .filter(([, owner]) => owner === parent)
+      .map(([id]) => id)
+      .sort((...[a, b]) => firstOf(a) - firstOf(b))
+      .map(itemOf);
   const { chart, notes, changes, kindLabel } = input;
   const nameOf = new Map<string, string>([
     ...chart.groups.map((group) => [group.id, group.title] as const),
@@ -60,12 +66,6 @@ export const flowListItems = (input: FlowListInput): MapListItem[] => {
       children,
     };
   };
-  const childrenOf = (parent: string | undefined): MapListItem[] =>
-    [...parentOf.entries()]
-      .filter(([, owner]) => owner === parent)
-      .map(([id]) => id)
-      .sort((...[a, b]) => firstOf(a) - firstOf(b))
-      .map(itemOf);
   return childrenOf(undefined);
 };
 

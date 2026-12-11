@@ -53,6 +53,94 @@ export const createPreviewManager = (options: {
   deps: ExtensionDeps;
   onPanelsChange?: () => void;
 }) => {
+  /** キーのパネルがあれば表に出す。差分でないパネルは文書に替えて開く列へ、差分のパネルは今の列のまま出す。パネルが無ければ false */
+  const showExisting = async (options: {
+    key: string | undefined;
+    document: TextDocument;
+    column: OpenColumn;
+  }): Promise<boolean> => {
+    const { key, document, column } = options;
+    if (key === undefined) {
+      if (preview === undefined) {
+        return false;
+      }
+      lastActive = preview;
+      // reveal に ViewColumn.Active を指定してもパネルは今の列から移らないため、アクティブなタブグループの列に解決する
+      await preview.show({
+        document,
+        column:
+          column === ViewColumn.Active
+            ? window.tabGroups.activeTabGroup.viewColumn
+            : column,
+      });
+      return true;
+    }
+    const existing = diffPanels.get(key);
+    if (existing === undefined) {
+      return false;
+    }
+    lastActive = existing;
+    existing.reveal();
+    return true;
+  };
+  /** 変更がこのパネルの Markdown に影響するか */
+  const affects = ({
+    change,
+    panel,
+  }: {
+    change: ConfigChange;
+    panel: PreviewPanel;
+  }): boolean => {
+    if (change.kind === "setting") {
+      return (
+        change.affects("mdmark.configPath", panel.scope) ||
+        change.affects("mdmark.preview.theme", panel.scope) ||
+        change.affects("mdmark.colorTheme", panel.scope)
+      );
+    }
+    if (panel.watched.includes(change.path)) {
+      return true;
+    }
+    // まだ重ねていない上のフォルダの設定ファイルが作られた・変わった
+    if (basename(change.path) !== CONFIG_FILE) {
+      return false;
+    }
+    const rel = relative(dirname(change.path), panel.scope.fsPath);
+    return !rel.startsWith("..");
+  };
+  /** 各パネルの `watched` の和に合わせて、ファイルごとの `FileSystemWatcher` を張り替える。ワークスペースの中の `mdmark.config.yaml` は拡張機能の入口の見張りに任せる（1 回の保存で 2 回当てない） */
+  const syncWatchers = (): void => {
+    const wanted = new Set(
+      panels()
+        .flatMap((panel) => panel.watched)
+        .filter(
+          (path) =>
+            basename(path) !== CONFIG_FILE ||
+            workspace.getWorkspaceFolder(Uri.file(path)) === undefined,
+        ),
+    );
+    for (const [path, watcher] of watchers) {
+      if (!wanted.has(path)) {
+        watcher.dispose();
+        watchers.delete(path);
+      }
+    }
+    for (const path of wanted) {
+      if (watchers.has(path)) {
+        continue;
+      }
+      const watcher = workspace.createFileSystemWatcher(
+        new RelativePattern(Uri.file(dirname(path)), basename(path)),
+      );
+      const notify = () => {
+        handleConfigChange({ kind: "file", path });
+      };
+      watcher.onDidCreate(notify);
+      watcher.onDidChange(notify);
+      watcher.onDidDelete(notify);
+      watchers.set(path, watcher);
+    }
+  };
   /** 差分でないパネル。開いている間は 1 つだけで、アクティブなエディタの Markdown を描く */
   let preview: PreviewPanel | undefined;
   /** パネルのキー（変更前と変更後の組）→ 差分のパネル */
@@ -189,36 +277,6 @@ export const createPreviewManager = (options: {
     onPanelsChange();
     await panel.load();
   };
-  /** キーのパネルがあれば表に出す。差分でないパネルは文書に替えて開く列へ、差分のパネルは今の列のまま出す。パネルが無ければ false */
-  const showExisting = async (options: {
-    key: string | undefined;
-    document: TextDocument;
-    column: OpenColumn;
-  }): Promise<boolean> => {
-    const { key, document, column } = options;
-    if (key === undefined) {
-      if (preview === undefined) {
-        return false;
-      }
-      lastActive = preview;
-      // reveal に ViewColumn.Active を指定してもパネルは今の列から移らないため、アクティブなタブグループの列に解決する
-      await preview.show({
-        document,
-        column:
-          column === ViewColumn.Active
-            ? window.tabGroups.activeTabGroup.viewColumn
-            : column,
-      });
-      return true;
-    }
-    const existing = diffPanels.get(key);
-    if (existing === undefined) {
-      return false;
-    }
-    lastActive = existing;
-    existing.reveal();
-    return true;
-  };
   /** 対象のパネルを再読み込みする。フォーカスのあるパネル、無ければ差分でないパネル。差分でないパネルは、指定された対象の Markdown が描いている Markdown と違えば先にその Markdown に替える。パネルが無ければ何もしない */
   const refresh = async (uri?: Uri): Promise<void> => {
     const focused = panels().find((panel) => panel.active);
@@ -313,64 +371,6 @@ export const createPreviewManager = (options: {
       void panel.applyConfigChange(
         change.kind === "file" ? change.path : undefined,
       );
-    }
-  };
-  /** 変更がこのパネルの Markdown に影響するか */
-  const affects = ({
-    change,
-    panel,
-  }: {
-    change: ConfigChange;
-    panel: PreviewPanel;
-  }): boolean => {
-    if (change.kind === "setting") {
-      return (
-        change.affects("mdmark.configPath", panel.scope) ||
-        change.affects("mdmark.preview.theme", panel.scope) ||
-        change.affects("mdmark.colorTheme", panel.scope)
-      );
-    }
-    if (panel.watched.includes(change.path)) {
-      return true;
-    }
-    // まだ重ねていない上のフォルダの設定ファイルが作られた・変わった
-    if (basename(change.path) !== CONFIG_FILE) {
-      return false;
-    }
-    const rel = relative(dirname(change.path), panel.scope.fsPath);
-    return !rel.startsWith("..");
-  };
-  /** 各パネルの `watched` の和に合わせて、ファイルごとの `FileSystemWatcher` を張り替える。ワークスペースの中の `mdmark.config.yaml` は拡張機能の入口の見張りに任せる（1 回の保存で 2 回当てない） */
-  const syncWatchers = (): void => {
-    const wanted = new Set(
-      panels()
-        .flatMap((panel) => panel.watched)
-        .filter(
-          (path) =>
-            basename(path) !== CONFIG_FILE ||
-            workspace.getWorkspaceFolder(Uri.file(path)) === undefined,
-        ),
-    );
-    for (const [path, watcher] of watchers) {
-      if (!wanted.has(path)) {
-        watcher.dispose();
-        watchers.delete(path);
-      }
-    }
-    for (const path of wanted) {
-      if (watchers.has(path)) {
-        continue;
-      }
-      const watcher = workspace.createFileSystemWatcher(
-        new RelativePattern(Uri.file(dirname(path)), basename(path)),
-      );
-      const notify = () => {
-        handleConfigChange({ kind: "file", path });
-      };
-      watcher.onDidCreate(notify);
-      watcher.onDidChange(notify);
-      watcher.onDidDelete(notify);
-      watchers.set(path, watcher);
     }
   };
   /** エディタの見えている範囲を、その文書のパネルに指定する */

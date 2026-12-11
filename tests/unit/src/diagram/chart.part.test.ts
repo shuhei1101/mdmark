@@ -38,7 +38,7 @@ const chartOf = (
     scope: "10 月",
     updated: "2026-11-03",
     ...rest,
-  } as MdmarkChartDefinition;
+  } satisfies MdmarkChartDefinition;
 };
 
 /** 系列 `n` の `<g data-series>` の中身（無ければ空） */
@@ -431,18 +431,20 @@ test("test_chart_item_text", async () => {
     type: "scatter",
     x: { label: "文字数" },
     y: { label: "分" },
-  } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
   const bubble = chartOf({
     type: "bubble",
     x: { label: "文字数" },
     y: { label: "分" },
     size: { label: "件数" },
-  } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
   const pie = chartOf({
     type: "pie",
     unit: " 件",
-  } as Partial<MdmarkChartDefinition>);
-  const line = chartOf({ type: "line" } as Partial<MdmarkChartDefinition>);
+  } satisfies Partial<MdmarkChartDefinition>);
+  const line = chartOf({
+    type: "line",
+  } satisfies Partial<MdmarkChartDefinition>);
   // 実行
   const texts = [
     chartItemText({ type: "line", tick: "2月", value: 38, definition: line }),

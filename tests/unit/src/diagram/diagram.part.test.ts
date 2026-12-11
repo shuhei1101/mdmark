@@ -93,7 +93,7 @@ const threeNodes = (
       points: [
         [204 + index * 240, 76],
         [264 + index * 240, 76],
-      ] as Array<[number, number]>,
+      ] satisfies Array<[number, number]>,
       label: `線${index + 1}`,
       style: {},
     };
@@ -870,7 +870,7 @@ test("test_render_diagram_frame_when_raw", async () => {
     "flowchart LR\n  screen[<b>画面</b>] --> api[API]\n  api --> cache[(キャッシュ)]";
   // 実行
   const shown = renderDiagramFrame({
-    frame: rawFrame({ rawShown: true, rawSource: source }) as Parameters<
+    frame: rawFrame({ rawShown: true, rawSource: source }) satisfies Parameters<
       typeof renderDiagramFrame
     >[0]["frame"],
     body: BODY,
@@ -879,7 +879,7 @@ test("test_render_diagram_frame_when_raw", async () => {
     frame: rawFrame({
       rawShown: false,
       rawSource: "flowchart LR\n  screen[画面] --> api[API]",
-    }) as Parameters<typeof renderDiagramFrame>[0]["frame"],
+    }) satisfies Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: BODY,
   });
   // 検証
@@ -921,7 +921,7 @@ test("test_render_diagram_frame_when_diff_legend", async () => {
   };
   // 実行
   const html = renderDiagramFrame({
-    frame: frame as Parameters<typeof renderDiagramFrame>[0]["frame"],
+    frame: frame satisfies Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: BODY,
   });
   // 検証

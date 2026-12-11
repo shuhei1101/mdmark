@@ -410,7 +410,7 @@ export const findWords = ({
   starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += (folded[position] as string).length;
+    head += (folded[position] satisfies string).length;
   });
   const found: Array<{ start: number; end: number; word: string }> = [];
   let skipTo = 0;

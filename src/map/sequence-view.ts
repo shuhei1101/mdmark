@@ -315,6 +315,70 @@ export const attachMapSequence = ({
     states?: Map<string, Partial<MapState>>;
   };
 }): MapSequenceHandle => {
+  const redraw = () => {
+    const { html, tips, rows } = view();
+    // 開閉・中だけを描くで再生するメッセージが変わったら、帯の手順を差し替えて再生を止める
+    const next = shownMessages(rows);
+    if (band && next.join(",") !== shown.join(",")) {
+      shown = next;
+      band.update(stepsOf(shown));
+      if (current !== undefined) {
+        current = undefined;
+        onStep?.(undefined);
+        refresh();
+        return;
+      }
+    }
+    const { width, height } = sizeOf(html);
+    const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
+    const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
+    if (stage) {
+      stage.innerHTML = html;
+      stage.style.width = `${width}px`;
+      stage.style.height = `${height}px`;
+    }
+    if (sizer) {
+      sizer.style.width = `${width}px`;
+      sizer.style.height = `${height}px`;
+    }
+    replaceTips({ figure, tips });
+    linkAnnotationOwners(range);
+    for (const item of tools()) {
+      const button = figure.querySelector<HTMLButtonElement>(
+        `[data-tool="${item.name}"]`,
+      );
+      if (button) button.disabled = item.disabled === true;
+    }
+  };
+  /** 指している間だけの強調を外す */
+  const clearHover = () => {
+    for (const layer of figure.querySelectorAll(".map-packets-hover"))
+      layer.remove();
+    for (const element of figure.querySelectorAll(`.${HOVER_DIM_CLASS}`))
+      element.classList.remove("map-dim", HOVER_DIM_CLASS);
+  };
+  /** 再生で進めるメッセージ（閉じたブロックと、中だけを描くブロックの外のメッセージを除く） */
+  const shownMessages = (rows: ReturnType<typeof sequenceRows>): number[] =>
+    rows.rows.flatMap((row) => (row.kind === "message" ? [row.message] : []));
+  const stepsOf = (messages: number[]) =>
+    messages.flatMap((at) => {
+      const message = sequence.messages[at];
+      if (!message) return [];
+      return [
+        {
+          title: message.text,
+          text: [
+            `${sequence.participants.find((item) => item.id === message.from)?.label ?? message.from} → ${sequence.participants.find((item) => item.id === message.to)?.label ?? message.to}`,
+            data.notes[String(at + 1)]?.text ?? "",
+          ]
+            .filter((line) => line !== "")
+            .join("\n"),
+          nodes: [message.from, message.to],
+          wires: [String(at)],
+          enter: undefined,
+        },
+      ];
+    });
   const { args, onStep, follow } = options;
   const states = mapStatesOr(options.states);
   const { index, sequence, data } = readSequenceRange(range);
@@ -451,41 +515,6 @@ export const attachMapSequence = ({
   const refresh = () => {
     redraw();
   };
-  const redraw = () => {
-    const { html, tips, rows } = view();
-    // 開閉・中だけを描くで再生するメッセージが変わったら、帯の手順を差し替えて再生を止める
-    const next = shownMessages(rows);
-    if (band && next.join(",") !== shown.join(",")) {
-      shown = next;
-      band.update(stepsOf(shown));
-      if (current !== undefined) {
-        current = undefined;
-        onStep?.(undefined);
-        refresh();
-        return;
-      }
-    }
-    const { width, height } = sizeOf(html);
-    const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
-    const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
-    if (stage) {
-      stage.innerHTML = html;
-      stage.style.width = `${width}px`;
-      stage.style.height = `${height}px`;
-    }
-    if (sizer) {
-      sizer.style.width = `${width}px`;
-      sizer.style.height = `${height}px`;
-    }
-    replaceTips({ figure, tips });
-    linkAnnotationOwners(range);
-    for (const item of tools()) {
-      const button = figure.querySelector<HTMLButtonElement>(
-        `[data-tool="${item.name}"]`,
-      );
-      if (button) button.disabled = item.disabled === true;
-    }
-  };
   /** ポインターがいる参加者（選択中・再生中も記録し、同じ参加者の外へ出るまで強調を付け直さない） */
   let pointed: string | undefined;
   const change = (next: MapState) => {
@@ -599,7 +628,10 @@ export const attachMapSequence = ({
     const at = list.indexOf(id);
     const to = at + step;
     if (to < 0 || to >= list.length) return;
-    [list[at], list[to]] = [list[to] as string, list[at] as string];
+    [list[at], list[to]] = [
+      list[to] satisfies string,
+      list[at] satisfies string,
+    ];
     change({ ...state, order: list });
     figure
       .querySelector<HTMLElement>(
@@ -637,6 +669,18 @@ export const attachMapSequence = ({
   };
   /** 参加者の箱の名前の文字の外を押したまま左右へ動かし（4px 動くまでは押した扱い）、離した位置に最も近い列へ移す */
   const onPointerDown = (event: PointerEvent) => {
+    // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、並び順を変えずに戻す
+    const onCancel = () => release();
+    const onUp = () => {
+      release();
+      if (!dragging) return;
+      suppressClick = true;
+      if (to === at) return;
+      const next = [...list];
+      next.splice(at, 1);
+      next.splice(to, 0, id);
+      change({ ...state, order: next });
+    };
     const pressed =
       state.entered === undefined ? pressedHeadOf(event) : undefined;
     if (!pressed) return;
@@ -685,28 +729,9 @@ export const attachMapSequence = ({
       marker?.remove();
       reordering = false;
     };
-    // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、並び順を変えずに戻す
-    const onCancel = () => release();
-    const onUp = () => {
-      release();
-      if (!dragging) return;
-      suppressClick = true;
-      if (to === at) return;
-      const next = [...list];
-      next.splice(at, 1);
-      next.splice(to, 0, id);
-      change({ ...state, order: next });
-    };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
-  };
-  /** 指している間だけの強調を外す */
-  const clearHover = () => {
-    for (const layer of figure.querySelectorAll(".map-packets-hover"))
-      layer.remove();
-    for (const element of figure.querySelectorAll(`.${HOVER_DIM_CLASS}`))
-      element.classList.remove("map-dim", HOVER_DIM_CLASS);
   };
   /** 選択・再生・並べ替えの間は、ポインターの強調を出さない */
   const hoverBlocked = () =>
@@ -787,29 +812,7 @@ export const attachMapSequence = ({
   figure.addEventListener("pointerout", onPointerOut);
 
   let band: BandHandle | undefined;
-  /** 再生で進めるメッセージ（閉じたブロックと、中だけを描くブロックの外のメッセージを除く） */
-  const shownMessages = (rows: ReturnType<typeof sequenceRows>): number[] =>
-    rows.rows.flatMap((row) => (row.kind === "message" ? [row.message] : []));
   let shown = shownMessages(first.rows);
-  const stepsOf = (messages: number[]) =>
-    messages.flatMap((at) => {
-      const message = sequence.messages[at];
-      if (!message) return [];
-      return [
-        {
-          title: message.text,
-          text: [
-            `${sequence.participants.find((item) => item.id === message.from)?.label ?? message.from} → ${sequence.participants.find((item) => item.id === message.to)?.label ?? message.to}`,
-            data.notes[String(at + 1)]?.text ?? "",
-          ]
-            .filter((line) => line !== "")
-            .join("\n"),
-          nodes: [message.from, message.to],
-          wires: [String(at)],
-          enter: undefined,
-        },
-      ];
-    });
   if (sequence.messages.length > 0) {
     band = attachBand({
       figure,

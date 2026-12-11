@@ -85,94 +85,6 @@ export const createPreviewPanel = (options: {
   zoom: () => number;
   onWatchedChange?: () => void;
 }) => {
-  /** VS Code のパネル */
-  let webviewPanel: WebviewPanel;
-  /** 描いている Markdown（差分のパネルは変更後の文書）。差分でないパネルでは、描く Markdown を替えると替わる */
-  let document: TextDocument;
-  /** 差分のパネルの変更前の文書。通常のパネルでは `undefined` */
-  let original: TextDocument | undefined;
-  /** 設定のスコープ・設定ファイルの基準のフォルダを決める URI。差分の変更後が `git:` などの URI でも、ファイルの場所で決める。描く Markdown を替えると替わる */
-  let fileUri: Uri;
-  /** 拡張機能の共通の依存 */
-  let deps: ExtensionDeps;
-  /** 最後に読み込めた設定（`libraries` は Webview で読み込める URL に修正した値。読み込めたことが無ければ `{}`） */
-  let config: PreviewConfig = {};
-  /** 取り込みの根のフォルダ（設定ファイルのフォルダ。無ければ Markdown のフォルダ） */
-  let includeRoot: string | undefined;
-  /** 前回の `render` で読み込んだ取り込む文書のパス */
-  let includePaths: string[] = [];
-  /** `config` の `libraries` の URL を修正する前の値（CSP に入れる origin の元） */
-  let rawLibraries: MdmarkConfig["libraries"];
-  /** 設定ファイルに書き込んだままの `html-scripts`（CSP の origin に使用する） */
-  let rawHtmlScripts: MdmarkConfig["html-scripts"];
-  /** 設定ファイルに書き込んだままの `mermaid`（CSP の origin に使用する） */
-  let rawMermaid: MdmarkConfig["mermaid"];
-  /** 設定ファイルに書き込んだままの `syntax`（CSP の origin に使用する） */
-  let rawSyntax: MdmarkConfig["syntax"];
-  /** 今の HTML の CSP に入れた `libraries` の origin（`load` が記載する）。設定ファイルを再読み込みした後の origin と比べ、違えば HTML をもう一度入れる */
-  let cspLibraryOrigins: string[] = [];
-  /** 設定ファイルを読み込めていないときの読み込めない行 */
-  let configProblem: ConfigProblem | undefined;
-  /** 前に使用した設定があるか */
-  let configUsed = false;
-  /** 最も近い設定ファイル */
-  let nearest: string | undefined;
-  /** 見張るファイル（重ねた設定ファイル・`theme`・`extensions`・`aliases` の行の `paths` に該当した YAML・記載した `mdmark.configPath` のファイル・端末の設定） */
-  let watched: string[] = [];
-  /** 最後に使用したエイリアス。読み込めない設定ファイルがあるときは前に使用したエイリアスを残す */
-  let aliases: MdmarkAlias[] | undefined;
-  /** 再読み込みした `theme`・`extensions` の絶対パス */
-  let wanted: { theme?: string | undefined; extensions: string[] } = {
-    extensions: [],
-  };
-  /** 今の HTML に入れた `theme` と、`extensions` の絶対パス・中身の SHA-256・まとめて記載したファイル */
-  let embedded: {
-    theme?: string | undefined;
-    extensions: Array<{ path: string; hash: string; file?: string }>;
-  } = { extensions: [] };
-  /** `theme` の CSS を替えた回数（`link` の URL に付けて再読み込みさせる） */
-  let themeVersion = 0;
-  /** 見張るファイルが変わったときに呼ぶ関数 */
-  let onWatchedChange: () => void;
-  /** 再描画するまでの待ち。待つ間に変更が来たらもう一度始める */
-  let timer: NodeJS.Timeout | undefined;
-  /** 今の HTML の Webview から `ready` を受けたか */
-  let ready = false;
-  /** 今の倍率を返却する関数（`PreviewManager` が持つ倍率） */
-  let zoom: () => number;
-  /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
-  let loadToken = 0;
-  /** エディタを動かした直後の通知を捨てる判定 */
-  const scrollGuard = createEditorScrollGuard();
-  /** `inspect` の `id` → 結果を指定する関数（テストのときだけ使用する） */
-  const pendingInspects = new Map<
-    number,
-    (elements: InspectedElement[]) => void
-  >();
-  /** 最後に HTML へ入れた配布物のバージョンと `index.js` の URL（決められなかったときは `undefined`） */
-  let loaded: { version: string; distJs: string } | undefined;
-  /** `axe` の `id` → 結果を指定する関数（テストのときだけ使用する） */
-  const pendingAudits = new Map<number, (violations: AxeViolation[]) => void>();
-  /** 次の `inspect`・`axe` の `id` */
-  let nextInspectId = 1;
-  /** 設定ファイルの `assets.root` の絶対パス（無ければ `undefined`） */
-  let assetsRoot: string | undefined;
-  /** `localResourceRoots` に加えたフォルダ（もう一度入れるときに削除する） */
-  let addedResourceRoots: string[] = [];
-  /** 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか */
-  let syncEditorOnRendered = false;
-  /** 今の列のまま表に出す */
-  const reveal = (): void => {
-    webviewPanel.reveal();
-  };
-  /** 指定した Markdown が描いている Markdown と違えば替え、指定した列で表に出す */
-  const show = async (options: {
-    document: TextDocument;
-    column: ViewColumn;
-  }): Promise<void> => {
-    webviewPanel.reveal(options.column);
-    await switchDocument(options.document);
-  };
   /** 差分でないパネルが描く Markdown を替える。同じ Markdown なら何もしない */
   const switchDocument = async (next: TextDocument): Promise<void> => {
     if (next.uri.toString() === document.uri.toString()) {
@@ -203,12 +115,6 @@ export const createPreviewPanel = (options: {
     }
     if (await reloadConfig()) {
       renderNow();
-    }
-  };
-  /** `ready` を受けていれば倍率を送信する。受けていなければ `ready` を受けたときに保持した倍率を送信する */
-  const applyZoom = (level: number): void => {
-    if (ready) {
-      void post({ type: "zoom", level });
     }
   };
   /** 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき） */
@@ -477,23 +383,6 @@ export const createPreviewPanel = (options: {
       entry.file === undefined ? [] : [entry.file],
     );
   };
-  /** 設定を再読み込みして変更を適用する。`libraries` の origin の集まり・`extensions`・`theme` のパスが変われば HTML をもう一度入れ、`theme` のファイルだけが変われば `theme` を送信し、それ以外は待たずに送信する。読み込めない設定ファイルがあれば送信しない */
-  const applyConfigChange = async (path?: string): Promise<void> => {
-    if (!(await reloadConfig())) {
-      return;
-    }
-    if (needsHtmlReload(path)) {
-      await load();
-      return;
-    }
-    if (path !== undefined && path === wanted.theme) {
-      themeVersion += 1;
-      const href = webviewPanel.webview.asWebviewUri(Uri.file(path)).toString();
-      void post({ type: "theme", href: `${href}?v=${themeVersion}` });
-      return;
-    }
-    renderNow();
-  };
   /** `libraries` の origin の集まり・`extensions`（変わったファイルが拡張なら中身も）・`theme` のパスが今の HTML と違うか */
   const needsHtmlReload = (path: string | undefined): boolean => {
     const next = libraryOrigins({
@@ -521,15 +410,6 @@ export const createPreviewPanel = (options: {
       void post({ type: "configOk" });
     }
   };
-  /** 待ちをもう一度始め、`mdmark.preview.updateDelayMs` 後に送信する */
-  const scheduleRender = (): void => {
-    clearTimeout(timer);
-    const configuration = workspace.getConfiguration("mdmark", fileUri);
-    const settings = readSettings((key) => configuration.get(key));
-    timer = setTimeout(() => {
-      renderNow();
-    }, settings.updateDelayMs);
-  };
   /** 待ちを削除し、パネルが見えていて `ready` を受けていれば、その時点の全文・`config` を `mdmark.colorTheme` で上書きした設定・配色で `render` を送信する。見えていなければ送信しない */
   const renderNow = (): void => {
     clearTimeout(timer);
@@ -538,10 +418,6 @@ export const createPreviewPanel = (options: {
       return;
     }
     void postRender();
-  };
-  /** 前回の `render` で読み込んだ取り込む文書に `path` が入っているか */
-  const readsInclude = (path: string): boolean => {
-    return includePaths.includes(path);
   };
   /** 取り込む文書を再読み込みし、全文・設定・配色と一緒に `render` を送信する */
   const postRender = async (): Promise<void> => {
@@ -579,34 +455,6 @@ export const createPreviewPanel = (options: {
       }),
       theme: settings.theme,
     });
-  };
-  /** Webview のメッセージを `type` ごとに処理する */
-  const handleMessage = async (message: WebviewMessage): Promise<void> => {
-    switch (message.type) {
-      case "ready":
-        onReady();
-        return;
-      case "revealLine":
-        revealEditorLine(message.line);
-        return;
-      case "openLink":
-        await openLink(message.href);
-        return;
-      case "reload":
-        await load();
-        return;
-      case "openConfig":
-        await openConfig();
-        return;
-      case "resolveAssets":
-        await resolveAssets({ id: message.id, paths: message.paths });
-        return;
-      case "openAsset":
-        await openAsset(message.path);
-        return;
-      default:
-        handleReply(message);
-    }
   };
   /** テストの問い合わせの返事と、描いた結果の知らせを処理する */
   const handleReply = (message: WebviewMessage): void => {
@@ -800,6 +648,162 @@ export const createPreviewPanel = (options: {
     }
     await commands.executeCommand("vscode.open", uri);
   };
+  /** Webview にメッセージを送信する */
+  const post = (message: HostMessage): Thenable<boolean> => {
+    return webviewPanel.webview.postMessage(message);
+  };
+  /** VS Code のパネル */
+  let webviewPanel: WebviewPanel;
+  /** 描いている Markdown（差分のパネルは変更後の文書）。差分でないパネルでは、描く Markdown を替えると替わる */
+  let document: TextDocument;
+  /** 差分のパネルの変更前の文書。通常のパネルでは `undefined` */
+  let original: TextDocument | undefined;
+  /** 設定のスコープ・設定ファイルの基準のフォルダを決める URI。差分の変更後が `git:` などの URI でも、ファイルの場所で決める。描く Markdown を替えると替わる */
+  let fileUri: Uri;
+  /** 拡張機能の共通の依存 */
+  let deps: ExtensionDeps;
+  /** 最後に読み込めた設定（`libraries` は Webview で読み込める URL に修正した値。読み込めたことが無ければ `{}`） */
+  let config: PreviewConfig = {};
+  /** 取り込みの根のフォルダ（設定ファイルのフォルダ。無ければ Markdown のフォルダ） */
+  let includeRoot: string | undefined;
+  /** 前回の `render` で読み込んだ取り込む文書のパス */
+  let includePaths: string[] = [];
+  /** `config` の `libraries` の URL を修正する前の値（CSP に入れる origin の元） */
+  let rawLibraries: MdmarkConfig["libraries"];
+  /** 設定ファイルに書き込んだままの `html-scripts`（CSP の origin に使用する） */
+  let rawHtmlScripts: MdmarkConfig["html-scripts"];
+  /** 設定ファイルに書き込んだままの `mermaid`（CSP の origin に使用する） */
+  let rawMermaid: MdmarkConfig["mermaid"];
+  /** 設定ファイルに書き込んだままの `syntax`（CSP の origin に使用する） */
+  let rawSyntax: MdmarkConfig["syntax"];
+  /** 今の HTML の CSP に入れた `libraries` の origin（`load` が記載する）。設定ファイルを再読み込みした後の origin と比べ、違えば HTML をもう一度入れる */
+  let cspLibraryOrigins: string[] = [];
+  /** 設定ファイルを読み込めていないときの読み込めない行 */
+  let configProblem: ConfigProblem | undefined;
+  /** 前に使用した設定があるか */
+  let configUsed = false;
+  /** 最も近い設定ファイル */
+  let nearest: string | undefined;
+  /** 見張るファイル（重ねた設定ファイル・`theme`・`extensions`・`aliases` の行の `paths` に該当した YAML・記載した `mdmark.configPath` のファイル・端末の設定） */
+  let watched: string[] = [];
+  /** 最後に使用したエイリアス。読み込めない設定ファイルがあるときは前に使用したエイリアスを残す */
+  let aliases: MdmarkAlias[] | undefined;
+  /** 再読み込みした `theme`・`extensions` の絶対パス */
+  let wanted: { theme?: string | undefined; extensions: string[] } = {
+    extensions: [],
+  };
+  /** 今の HTML に入れた `theme` と、`extensions` の絶対パス・中身の SHA-256・まとめて記載したファイル */
+  let embedded: {
+    theme?: string | undefined;
+    extensions: Array<{ path: string; hash: string; file?: string }>;
+  } = { extensions: [] };
+  /** `theme` の CSS を替えた回数（`link` の URL に付けて再読み込みさせる） */
+  let themeVersion = 0;
+  /** 見張るファイルが変わったときに呼ぶ関数 */
+  let onWatchedChange: () => void;
+  /** 再描画するまでの待ち。待つ間に変更が来たらもう一度始める */
+  let timer: NodeJS.Timeout | undefined;
+  /** 今の HTML の Webview から `ready` を受けたか */
+  let ready = false;
+  /** 今の倍率を返却する関数（`PreviewManager` が持つ倍率） */
+  let zoom: () => number;
+  /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
+  let loadToken = 0;
+  /** エディタを動かした直後の通知を捨てる判定 */
+  const scrollGuard = createEditorScrollGuard();
+  /** `inspect` の `id` → 結果を指定する関数（テストのときだけ使用する） */
+  const pendingInspects = new Map<
+    number,
+    (elements: InspectedElement[]) => void
+  >();
+  /** 最後に HTML へ入れた配布物のバージョンと `index.js` の URL（決められなかったときは `undefined`） */
+  let loaded: { version: string; distJs: string } | undefined;
+  /** `axe` の `id` → 結果を指定する関数（テストのときだけ使用する） */
+  const pendingAudits = new Map<number, (violations: AxeViolation[]) => void>();
+  /** 次の `inspect`・`axe` の `id` */
+  let nextInspectId = 1;
+  /** 設定ファイルの `assets.root` の絶対パス（無ければ `undefined`） */
+  let assetsRoot: string | undefined;
+  /** `localResourceRoots` に加えたフォルダ（もう一度入れるときに削除する） */
+  let addedResourceRoots: string[] = [];
+  /** 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか */
+  let syncEditorOnRendered = false;
+  /** 今の列のまま表に出す */
+  const reveal = (): void => {
+    webviewPanel.reveal();
+  };
+  /** 指定した Markdown が描いている Markdown と違えば替え、指定した列で表に出す */
+  const show = async (options: {
+    document: TextDocument;
+    column: ViewColumn;
+  }): Promise<void> => {
+    webviewPanel.reveal(options.column);
+    await switchDocument(options.document);
+  };
+  /** `ready` を受けていれば倍率を送信する。受けていなければ `ready` を受けたときに保持した倍率を送信する */
+  const applyZoom = (level: number): void => {
+    if (ready) {
+      void post({ type: "zoom", level });
+    }
+  };
+  /** 設定を再読み込みして変更を適用する。`libraries` の origin の集まり・`extensions`・`theme` のパスが変われば HTML をもう一度入れ、`theme` のファイルだけが変われば `theme` を送信し、それ以外は待たずに送信する。読み込めない設定ファイルがあれば送信しない */
+  const applyConfigChange = async (path?: string): Promise<void> => {
+    if (!(await reloadConfig())) {
+      return;
+    }
+    if (needsHtmlReload(path)) {
+      await load();
+      return;
+    }
+    if (path !== undefined && path === wanted.theme) {
+      themeVersion += 1;
+      const href = webviewPanel.webview.asWebviewUri(Uri.file(path)).toString();
+      void post({ type: "theme", href: `${href}?v=${themeVersion}` });
+      return;
+    }
+    renderNow();
+  };
+  /** 待ちをもう一度始め、`mdmark.preview.updateDelayMs` 後に送信する */
+  const scheduleRender = (): void => {
+    clearTimeout(timer);
+    const configuration = workspace.getConfiguration("mdmark", fileUri);
+    const settings = readSettings((key) => configuration.get(key));
+    timer = setTimeout(() => {
+      renderNow();
+    }, settings.updateDelayMs);
+  };
+  /** 前回の `render` で読み込んだ取り込む文書に `path` が入っているか */
+  const readsInclude = (path: string): boolean => {
+    return includePaths.includes(path);
+  };
+  /** Webview のメッセージを `type` ごとに処理する */
+  const handleMessage = async (message: WebviewMessage): Promise<void> => {
+    switch (message.type) {
+      case "ready":
+        onReady();
+        return;
+      case "revealLine":
+        revealEditorLine(message.line);
+        return;
+      case "openLink":
+        await openLink(message.href);
+        return;
+      case "reload":
+        await load();
+        return;
+      case "openConfig":
+        await openConfig();
+        return;
+      case "resolveAssets":
+        await resolveAssets({ id: message.id, paths: message.paths });
+        return;
+      case "openAsset":
+        await openAsset(message.path);
+        return;
+      default:
+        handleReply(message);
+    }
+  };
   /** エディタの見えている範囲が変わったとき、自分が動かした通知でなければ、設定がオンのときに先頭の行を `scrollToLine` で送信する */
   const syncFromEditor = (range: { start: number; end: number }): void => {
     const configuration = workspace.getConfiguration("mdmark", fileUri);
@@ -849,10 +853,6 @@ export const createPreviewPanel = (options: {
       });
       void post({ type: "axe", id });
     });
-  };
-  /** Webview にメッセージを送信する */
-  const post = (message: HostMessage): Thenable<boolean> => {
-    return webviewPanel.webview.postMessage(message);
   };
 
   webviewPanel = options.webviewPanel;

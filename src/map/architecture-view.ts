@@ -110,12 +110,12 @@ export const attachMapArchitecture = ({
           if (picked.length === 1)
             return neighborKept({
               edges: chart.edges,
-              id: picked[0] as string,
+              id: picked[0] satisfies string,
             });
           if (picked.length !== 2) return undefined;
           return shortestPathKept({
             edges: chart.edges,
-            ends: [picked[0] as string, picked[1] as string],
+            ends: [picked[0] satisfies string, picked[1] satisfies string],
           });
         },
       },

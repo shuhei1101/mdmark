@@ -181,7 +181,7 @@ export const attachMarginMarkers = (options: {
     // まとまりを決めてからマーカーを描き、描いたマーカーの高さで重なりを回避する
     const groups = layoutMarkers({ lines, markerSize: 0 });
     const markers = groups.map(({ indexes }) => {
-      const group = indexes.map((index) => anchors[index] as Anchor);
+      const group = indexes.map((index) => anchors[index] satisfies Anchor);
       const [first] = group as [Anchor, ...Anchor[]];
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({

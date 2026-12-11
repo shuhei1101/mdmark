@@ -123,7 +123,7 @@ export const exportMarkdownFiles = async (options: {
   const svgWarnings: string[] = [];
   const result = await toPureMarkdown({
     markdown: source,
-    config: loaded.config as MdmarkConfig,
+    config: loaded.config satisfies MdmarkConfig,
     includes,
     figure: async (figure) => {
       const { svg, warnings: found } = await figureToSvg({

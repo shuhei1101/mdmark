@@ -372,7 +372,7 @@ export const validateSteps = ({
     validateStep({ item, where: `steps[${index}]`, problem });
   }
   return {
-    steps: problems.length === 0 ? (steps as MigrationStep[]) : [],
+    steps: problems.length === 0 ? (steps satisfies MigrationStep[]) : [],
     problems,
   };
 };

@@ -403,14 +403,14 @@ test("test_attach_interactions_when_code_wrap", async () => {
       ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
-    } as Parameters<typeof attachInteractions>[0]),
+    } satisfies Parameters<typeof attachInteractions>[0]),
     attachInteractions({
       root: off.root,
       features: { ...off.features, code: false, tree: false },
       ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
-    } as Parameters<typeof attachInteractions>[0]),
+    } satisfies Parameters<typeof attachInteractions>[0]),
   );
   // 検証: オンではどの帯にもボタンがあり押した状態
   const bars = on.root.querySelectorAll(".mdmark-code-bar");

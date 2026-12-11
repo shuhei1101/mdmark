@@ -151,8 +151,8 @@ export const loadDiffPair = async (options: {
   }
   return {
     kind: "pair",
-    before: texts[0] as string,
-    after: texts[1] as string,
+    before: texts[0] satisfies string,
+    after: texts[1] satisfies string,
   };
 };
 
@@ -626,6 +626,13 @@ const collectRemovals = (options: {
   isRemoved: (range: BlockRange) => boolean;
   chunkOf: (range: BlockRange) => number;
 }): Removal[] => {
+  const visit = (parent: ParentNode): void => {
+    for (const child of [...parent.children]) {
+      if (child instanceof HTMLElement && !child.matches(SECTION_BODY)) {
+        visitChild(child);
+      }
+    }
+  };
   const { root, ranges, byElement, isRemoved, chunkOf } = options;
   const result: Removal[] = [];
   /** 要素の中のブロックが全て消えたか */
@@ -714,13 +721,6 @@ const collectRemovals = (options: {
       visitTable({ table: child, range });
     } else if (range !== undefined && isRemoved(range)) {
       push({ elements: [child], unit: "block", range });
-    }
-  };
-  const visit = (parent: ParentNode): void => {
-    for (const child of [...parent.children]) {
-      if (child instanceof HTMLElement && !child.matches(SECTION_BODY)) {
-        visitChild(child);
-      }
     }
   };
   visit(root);

@@ -321,7 +321,7 @@ test("test_attach_mermaid_when_loader_set", async () => {
   const { setPartModuleLoader } = await freshPartModules();
   setEmbeddedMermaid({});
   const mermaid = await importMermaid();
-  const loader = vi.fn(async () => mermaid as Record<string, unknown>);
+  const loader = vi.fn(async () => mermaid satisfies Record<string, unknown>);
   setPartModuleLoader({ name: "mermaid", loader });
   const root = createMermaidRoot();
   const importModule = vi.fn<SyntaxImport>(importMermaid);

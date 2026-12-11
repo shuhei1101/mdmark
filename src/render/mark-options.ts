@@ -14,6 +14,45 @@ export const isMarkOptions = (value: unknown): value is MarkOptions =>
 
 /** JSON として読めない最初の位置（0 から）を探す。最後まで読めて足りないときは文字の数 */
 const jsonErrorIndex = (text: string): number => {
+  const container = ({
+    close,
+    keyed,
+  }: {
+    close: string;
+    keyed: boolean;
+  }): void => {
+    index++;
+    skip();
+    if (text[index] === close) {
+      index++;
+      return;
+    }
+    for (;;) {
+      skip();
+      if (keyed) {
+        if (text[index] !== '"') {
+          fail(index);
+        }
+        string();
+        skip();
+        if (text[index] !== ":") {
+          fail(index);
+        }
+        index++;
+      }
+      value();
+      skip();
+      if (text[index] === ",") {
+        index++;
+        continue;
+      }
+      if (text[index] === close) {
+        index++;
+        return;
+      }
+      fail(index);
+    }
+  };
   let index = 0;
   const fail = (at: number): never => {
     throw at;
@@ -65,45 +104,6 @@ const jsonErrorIndex = (text: string): number => {
       literal("null");
     } else {
       number();
-    }
-  };
-  const container = ({
-    close,
-    keyed,
-  }: {
-    close: string;
-    keyed: boolean;
-  }): void => {
-    index++;
-    skip();
-    if (text[index] === close) {
-      index++;
-      return;
-    }
-    for (;;) {
-      skip();
-      if (keyed) {
-        if (text[index] !== '"') {
-          fail(index);
-        }
-        string();
-        skip();
-        if (text[index] !== ":") {
-          fail(index);
-        }
-        index++;
-      }
-      value();
-      skip();
-      if (text[index] === ",") {
-        index++;
-        continue;
-      }
-      if (text[index] === close) {
-        index++;
-        return;
-      }
-      fail(index);
     }
   };
   try {

@@ -346,7 +346,7 @@ const attachmentOf = ({
   ends: { from: Rect | undefined; to: Rect | undefined };
 }): MapState["attachments"][string] => {
   const fromSide = ends.from
-    ? sideOf({ rect: ends.from, point: points[0] as [number, number] })
+    ? sideOf({ rect: ends.from, point: points[0] satisfies [number, number] })
     : undefined;
   const toSide = ends.to
     ? sideOf({ rect: ends.to, point: points.at(-1) as [number, number] })
@@ -620,6 +620,15 @@ export const startDrag = (options: {
   /** ポインターの位置を図の中身の座標にする（線の区間を data-segment で指さないときに使う） */
   pointOf?: (event: PointerEvent) => [number, number];
 }): void => {
+  const up = () => {
+    release();
+    if (!moved) onClick();
+  };
+  // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、動かした分を押した時点の状態に戻す
+  const cancel = () => {
+    release();
+    if (moved) onMove(options.state);
+  };
   const { event, layout, onMove, onClick } = options;
   const scale = options.scale ?? 1;
   const target = dragTargetOf({
@@ -655,15 +664,6 @@ export const startDrag = (options: {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
-  };
-  const up = () => {
-    release();
-    if (!moved) onClick();
-  };
-  // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、動かした分を押した時点の状態に戻す
-  const cancel = () => {
-    release();
-    if (moved) onMove(options.state);
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
@@ -771,8 +771,8 @@ export const nearestSegment = ({
   for (let index = 0; index < wire.points.length - 1; index += 1) {
     const distance = segmentDistance(
       [
-        wire.points[index] as [number, number],
-        wire.points[index + 1] as [number, number],
+        wire.points[index] satisfies [number, number],
+        wire.points[index + 1] satisfies [number, number],
       ],
       point,
     );

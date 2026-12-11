@@ -200,7 +200,7 @@ const tokenizeBody = ({
   state.sCount[startLine] = offset - initial;
   state.bMarks[startLine] = afterColon;
   state.blkIndent += CONTINUATION_INDENT;
-  state.parentType = "footnote" as typeof state.parentType;
+  state.parentType = "footnote" satisfies typeof state.parentType;
   const sCount = state.sCount[startLine] ?? 0;
   if (sCount < state.blkIndent) {
     state.sCount[startLine] = sCount + state.blkIndent;

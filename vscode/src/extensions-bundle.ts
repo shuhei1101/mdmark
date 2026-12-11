@@ -44,7 +44,7 @@ export const bundleExtensions = async (options: {
       baseDir: dirname(path),
       deps: {
         fetchText,
-        build: esbuild.build as BuildFunction,
+        build: esbuild.build satisfies BuildFunction,
       },
     });
     results.push({ path, ...result });

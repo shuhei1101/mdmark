@@ -13,7 +13,7 @@ import { renderDoc } from "../../helpers/render.ts";
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
 vi.mock("../../../../src/map/layout.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof LayoutModule>();
-  const separate = (actual as Record<string, unknown>).separateWires as
+  const separate = (actual satisfies Record<string, unknown>).separateWires as
     | ((layout: unknown) => unknown)
     | undefined;
   return {
@@ -430,8 +430,11 @@ test("test_attach_map_flow_when_crowded", async () => {
   // 検証
   expect(layoutMap.mock.calls.length).toBeGreaterThanOrEqual(2);
   expect(
-    (layoutMap.mock.calls[1]?.[0]?.options as { spread?: number } | undefined)
-      ?.spread,
+    (
+      layoutMap.mock.calls[1]?.[0]?.options satisfies
+        | { spread?: number }
+        | undefined
+    )?.spread,
   ).toBe(16);
   const first = (
     layoutMap.mock.results[1]?.value as {

@@ -171,7 +171,7 @@ test("test_render_view_when_selected", async () => {
     keys: ["T1", "T2", "T3"],
     selected: "T2",
     id: "story-view",
-  } as Parameters<typeof renderView>[0]);
+  } satisfies Parameters<typeof renderView>[0]);
   // 検証
   expect(selectedKeys(html).sort()).toEqual(["li:T2", "tr:T2"]);
 });
@@ -188,7 +188,7 @@ test("test_render_view_when_selected_unknown", async () => {
     keys: ["T1", "T2", "T3"],
     selected: "X",
     id: "story-view",
-  } as Parameters<typeof renderView>[0]);
+  } satisfies Parameters<typeof renderView>[0]);
   // 検証
   expect(html).not.toContain("aria-selected");
   expect(html).not.toContain("aria-current");
@@ -206,9 +206,10 @@ test("test_render_view_board_when_card_slots", async () => {
     keys: ["T1", "T2", "T3"],
   };
   // 実行
-  const slots = renderViewBoard({ ...base, cardSlots: true } as Parameters<
-    typeof renderViewBoard
-  >[0]);
+  const slots = renderViewBoard({
+    ...base,
+    cardSlots: true,
+  } satisfies Parameters<typeof renderViewBoard>[0]);
   const plain = renderViewBoard(base);
   // 検証
   const cards = matches({ text: slots, pattern: /<li\b[^>]*>[\s\S]*?<\/li>/g });
@@ -256,7 +257,7 @@ test("test_render_view_when_no_controls", async () => {
     viewSwitch: false,
     filterDrawer: false,
     id: "story-view",
-  } as Parameters<typeof renderView>[0]);
+  } satisfies Parameters<typeof renderView>[0]);
   // 検証
   expect(html).not.toContain("mdmark-view-switch");
   expect(html).not.toMatch(/class="mdmark-filter( [^"]*)?"/);
@@ -278,7 +279,7 @@ test("test_render_view_when_sort_order", async () => {
     mode: "table",
     id: "story-view",
     sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
-  } as Parameters<typeof renderView>[0]);
+  } satisfies Parameters<typeof renderView>[0]);
   // 検証
   const table = findTag({ html, needle: 'class="mdmark-table"' });
   expect(table).toContain(
@@ -297,12 +298,15 @@ test("test_render_view_board_when_ordered", async () => {
     ...base,
     order: ["未着手", "保留", "進行中", "確認待ち", "完了"],
     columnEmptyText: { 保留: "保留中の項目はありません" },
-  } as Props);
-  const withExtra = renderViewBoard({ ...base, order: ["完了"] } as Props);
+  } satisfies Props);
+  const withExtra = renderViewBoard({
+    ...base,
+    order: ["完了"],
+  } satisfies Props);
   const duplicated = renderViewBoard({
     ...base,
     order: ["完了", "未着手", "完了"],
-  } as Props);
+  } satisfies Props);
   // 検証
   expect(columnNames(withEmpty)).toEqual([
     "未着手",
@@ -332,7 +336,7 @@ test("test_render_view_board_when_stacked_and_drag_scroll", async () => {
     ...base,
     stacked: true,
     dragScroll: true,
-  } as Parameters<typeof renderViewBoard>[0]);
+  } satisfies Parameters<typeof renderViewBoard>[0]);
   const off = renderViewBoard(base);
   // 検証
   const board = findTag({ html: on, needle: "mdmark-view-board" });

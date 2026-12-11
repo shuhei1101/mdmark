@@ -358,7 +358,7 @@ test("test_mount_when_extension_definition", async () => {
   const received: unknown[] = [];
   const load = vi.fn(async () => ({
     draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
-      const { definition } = value as { definition?: unknown };
+      const { definition } = value satisfies { definition?: unknown };
       received.push(definition);
       const { title, items } = definition as { title: string; items: string[] };
       slot.textContent = `${title} ${items.length}`;
@@ -1450,7 +1450,7 @@ declare global {
 // reloadComments・focusComment を今の描画の部品に任せ、destroy の後は呼ばない（正常系）
 test("test_mount_when_comments_delegated", async () => {
   // 準備
-  const recorder = { reload: 0, focus: [] as string[] };
+  const recorder = { reload: 0, focus: [] satisfies string[] };
   globalThis.__mdmarkMountCommentsTest = recorder;
   const { partModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
@@ -2019,12 +2019,12 @@ test("test_mount_when_rendered_invalid", async () => {
     return undefined;
   };
   const emptyError = errorOf(() =>
-    mount({ el: empty, ...({} as MountOptions) }),
+    mount({ el: empty, ...({} satisfies MountOptions) }),
   );
   const mixedError = errorOf(() =>
     mount({
       el: mixed,
-      ...({ rendered, baseMarkdown: "# 前\n" } as MountOptions),
+      ...({ rendered, baseMarkdown: "# 前\n" } satisfies MountOptions),
     }),
   );
   expect(emptyError).toBeInstanceOf(TypeError);
@@ -2096,7 +2096,7 @@ test("test_mount_when_code_wrap_given", async () => {
     el,
     opts: {
       markdown,
-      config: { code: { wrap: true } } as MountOptions["config"],
+      config: { code: { wrap: true } } satisfies MountOptions["config"],
     },
   });
   const states = (): [boolean, string | null] => {

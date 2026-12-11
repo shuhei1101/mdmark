@@ -29,8 +29,9 @@ const parse = async (
 
 /** 解析の環境の注記の状態 */
 const annotationsOf = (env: RenderEnv): AnnotationState => {
-  const state = (env as RenderEnv & { mdmarkAnnotations?: AnnotationState })
-    .mdmarkAnnotations;
+  const state = (
+    env satisfies RenderEnv & { mdmarkAnnotations?: AnnotationState }
+  ).mdmarkAnnotations;
   if (state === undefined) {
     throw new Error("注記の状態が無い");
   }
@@ -197,7 +198,7 @@ test("test_read_annotation_reference", async () => {
   );
   expect(refs).toHaveLength(1);
   expect(refs[0]?.meta?.id).toBe("cond");
-  const before = children[children.indexOf(refs[0] as Token) - 1];
+  const before = children[children.indexOf(refs[0] satisfies Token) - 1];
   expect(before?.type).toBe("text");
   expect(before?.content).toBe("判定する");
 });

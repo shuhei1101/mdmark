@@ -37,7 +37,7 @@ const BASE_OPTIONS = {
   scriptUri: "vscode-webview://x/media/preview.js",
   styleUri: "vscode-webview://x/media/preview.css",
   configPath: "mdmark.config.yaml",
-  extensions: [] as string[],
+  extensions: [] satisfies string[],
 };
 
 // バージョン付きの URL を組む（正常系）

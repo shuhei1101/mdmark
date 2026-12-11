@@ -704,7 +704,7 @@ const termRowIds = (aliasRows: unknown): Set<string> => {
       (row as Record<string, unknown>).enabled !== false &&
       typeof (row as Record<string, unknown>).id === "string"
     ) {
-      ids.add((row as Record<string, string>).id as string);
+      ids.add((row as Record<string, string>).id satisfies string);
     }
   }
   return ids;

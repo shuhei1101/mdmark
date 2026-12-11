@@ -117,7 +117,7 @@ export const resolvePacketMark = (options: {
   const { index, wire, style, override, sourceColor, colored } = options;
   const shape =
     override?.shape ??
-    (PACKET_SHAPES[index % PACKET_SHAPES.length] as PacketShape);
+    (PACKET_SHAPES[index % PACKET_SHAPES.length] satisfies PacketShape);
   const color =
     override?.color ??
     (colored ? (sourceColor ?? PACKET_GRAY) : paletteColor((index % 5) + 1));
@@ -126,7 +126,7 @@ export const resolvePacketMark = (options: {
     chosen === "random"
       ? (SOLID_FILLS[
           packetHash(`${wire}:fill`) % SOLID_FILLS.length
-        ] as PacketMark["fill"])
+        ] satisfies PacketMark["fill"])
       : chosen;
   const hash = packetHash(wire);
   return {

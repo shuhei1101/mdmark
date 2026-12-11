@@ -186,6 +186,59 @@ export const attachDiff = (options: {
   /** 前と後の本文を文書と同じ描き方で描いた HTML を返却する関数 */
   renderMarkdown?: (markdown: string) => string;
 }): (() => void) => {
+  /** 前と後を文書と同じ描き方で描いて向かい合う行にし、左右に並べる差分を描く（ミニマップと数の文は付けない） */
+  const renderSideBySide = (target: {
+    texts: [string, string];
+    pair: [DiffRevision, DiffRevision];
+    result: HTMLElement;
+    render: (markdown: string) => string;
+  }): void => {
+    const { texts, pair, result, render } = target;
+    const sides = texts.map((markdown) => {
+      const template = document.createElement("template");
+      template.innerHTML = render(markdown);
+      return { root: template.content, markdown };
+    }) as [
+      { root: DocumentFragment; markdown: string },
+      { root: DocumentFragment; markdown: string },
+    ];
+    const rows = pairSideBySide({
+      before: sides[0],
+      after: sides[1],
+      segmenter: createSegmenter(),
+    });
+    if (rows.every((row) => row.kind === "same")) {
+      result.innerHTML = renderDiffMessage({ kind: "same" });
+      return;
+    }
+    result.innerHTML = renderDiffSideBySide({
+      before: { label: describeRevision(pair[0]) },
+      after: { label: describeRevision(pair[1]) },
+      rows,
+      idPrefix: panelId,
+    });
+    // 隠した本文と、広い幅の前の列・後の列と、狭い幅の並びの `id` を重ならせない（列ごとに付け、列の中で別のセルを指す参照もそろえる）
+    result
+      .querySelectorAll<HTMLElement>(".mdmark-diff-pair-col")
+      .forEach((...[column, side]) => {
+        scopeIds({
+          root: column,
+          prefix: `${panelId}-${side === 0 ? "before" : "after"}-`,
+        });
+      });
+    const stacked = result.querySelector<HTMLElement>(
+      ".mdmark-diff-pair-stacked",
+    );
+    if (stacked !== null) {
+      scopeIds({ root: stacked, prefix: `${panelId}-stacked-` });
+    }
+    const { attach } = renderHtml("");
+    for (const layout of result.querySelectorAll<HTMLElement>(
+      ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
+    )) {
+      detachPreviews.push(attach(layout));
+    }
+  };
   const {
     root,
     source,
@@ -343,8 +396,8 @@ export const attachDiff = (options: {
       return;
     }
     const diff = computeDiff({
-      before: texts[0] as string,
-      after: texts[1] as string,
+      before: texts[0] satisfies string,
+      after: texts[1] satisfies string,
       segmenter: createSegmenter(),
     });
     if (diff.counts.del === 0 && diff.counts.add === 0) {
@@ -365,60 +418,6 @@ export const attachDiff = (options: {
     const lines = result.querySelector<HTMLElement>(".mdmark-diff-lines");
     if (lines !== null) {
       detachMinimap = attachMinimap(lines);
-    }
-  };
-
-  /** 前と後を文書と同じ描き方で描いて向かい合う行にし、左右に並べる差分を描く（ミニマップと数の文は付けない） */
-  const renderSideBySide = (target: {
-    texts: [string, string];
-    pair: [DiffRevision, DiffRevision];
-    result: HTMLElement;
-    render: (markdown: string) => string;
-  }): void => {
-    const { texts, pair, result, render } = target;
-    const sides = texts.map((markdown) => {
-      const template = document.createElement("template");
-      template.innerHTML = render(markdown);
-      return { root: template.content, markdown };
-    }) as [
-      { root: DocumentFragment; markdown: string },
-      { root: DocumentFragment; markdown: string },
-    ];
-    const rows = pairSideBySide({
-      before: sides[0],
-      after: sides[1],
-      segmenter: createSegmenter(),
-    });
-    if (rows.every((row) => row.kind === "same")) {
-      result.innerHTML = renderDiffMessage({ kind: "same" });
-      return;
-    }
-    result.innerHTML = renderDiffSideBySide({
-      before: { label: describeRevision(pair[0]) },
-      after: { label: describeRevision(pair[1]) },
-      rows,
-      idPrefix: panelId,
-    });
-    // 隠した本文と、広い幅の前の列・後の列と、狭い幅の並びの `id` を重ならせない（列ごとに付け、列の中で別のセルを指す参照もそろえる）
-    result
-      .querySelectorAll<HTMLElement>(".mdmark-diff-pair-col")
-      .forEach((...[column, side]) => {
-        scopeIds({
-          root: column,
-          prefix: `${panelId}-${side === 0 ? "before" : "after"}-`,
-        });
-      });
-    const stacked = result.querySelector<HTMLElement>(
-      ".mdmark-diff-pair-stacked",
-    );
-    if (stacked !== null) {
-      scopeIds({ root: stacked, prefix: `${panelId}-stacked-` });
-    }
-    const { attach } = renderHtml("");
-    for (const layout of result.querySelectorAll<HTMLElement>(
-      ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
-    )) {
-      detachPreviews.push(attach(layout));
     }
   };
 

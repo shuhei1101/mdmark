@@ -520,7 +520,7 @@ const createLockedTable = async (): Promise<{
     pressable: true,
     editable: [2],
     lockedRows: [1],
-  } as Parameters<typeof renderTable>[0]);
+  } satisfies Parameters<typeof renderTable>[0]);
   const root = createRootFromHtml(html);
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {
@@ -742,7 +742,9 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
   detachers.push(
     attachTableRows({
       wrapper,
-      handlers: handlers as Parameters<typeof attachTableRows>[0]["handlers"],
+      handlers: handlers satisfies Parameters<
+        typeof attachTableRows
+      >[0]["handlers"],
     }),
   );
   const selection = (input: HTMLInputElement | null | undefined) => [

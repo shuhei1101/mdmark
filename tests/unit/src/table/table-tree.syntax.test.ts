@@ -64,13 +64,15 @@ test("test_decorate_tree_table", () => {
   ]);
   for (const index of [0, 3]) {
     const classes =
-      attr({ tag: rows[index] as string, name: "class" })?.split(/\s+/) ?? [];
+      attr({ tag: rows[index] satisfies string, name: "class" })?.split(
+        /\s+/,
+      ) ?? [];
     expect(classes).toEqual(
       expect.arrayContaining(["mdmark-tree-row", "is-virtual", "has-children"]),
     );
   }
-  expect(attr({ tag: rows[4] as string, name: "data-depth" })).toBe("1");
-  expect(attr({ tag: rows[4] as string, name: "data-parent" })).toBe(
+  expect(attr({ tag: rows[4] satisfies string, name: "data-depth" })).toBe("1");
+  expect(attr({ tag: rows[4] satisfies string, name: "data-parent" })).toBe(
     "aliases[]",
   );
   expect(findTag({ html, needle: 'class="mdmark-table"' })).toMatch(

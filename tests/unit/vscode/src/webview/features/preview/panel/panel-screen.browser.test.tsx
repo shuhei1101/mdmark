@@ -49,7 +49,7 @@ const createBoot = (
     version: "v0.7.0",
     status: undefined,
     configPath: "mdmark.config.yaml",
-    extensions: [] as string[],
+    extensions: [] satisfies string[],
     test: false,
     ...overrides,
   };

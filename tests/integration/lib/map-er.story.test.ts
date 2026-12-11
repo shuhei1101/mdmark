@@ -65,7 +65,7 @@ const boxesOf = ({
       elements.map((element) => {
         const box = element.getBoundingClientRect();
         return {
-          id: element.getAttribute(name as string) ?? "",
+          id: element.getAttribute(name satisfies string) ?? "",
           left: box.left,
           top: box.top,
           right: box.right,

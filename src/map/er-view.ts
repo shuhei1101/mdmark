@@ -111,8 +111,8 @@ export const attachMapEr = ({
           if (picked.length !== 2) return undefined;
           const path = erFanouts({
             relations: er.relations,
-            a: picked[0] as string,
-            b: picked[1] as string,
+            a: picked[0] satisfies string,
+            b: picked[1] satisfies string,
           });
           if (!path) return { nodes: new Set(picked), wires: new Set() };
           fanouts = path.fanouts.map((item) => ({

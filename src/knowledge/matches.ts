@@ -118,7 +118,7 @@ const lineIndexOf = ({
   let high = lineStarts.length - 1;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if ((lineStarts[middle] as number) <= offset) {
+    if ((lineStarts[middle] satisfies number) <= offset) {
       low = middle;
     } else {
       high = middle - 1;
@@ -245,7 +245,7 @@ export const embeddedHtmlMatches = (options: {
         found.push({
           word: dictionary.written.get(word.word) ?? word.word,
           key: word.word,
-          offset: block.from + (aligned.offsets[word.start] as number),
+          offset: block.from + (aligned.offsets[word.start] satisfies number),
           end:
             block.from +
             wordEnd({ body: masked, offsets: aligned.offsets, end: word.end }),
@@ -370,8 +370,8 @@ const definitionTerms = (options: {
       found.push({
         word: dictionary.written.get(normalizeWord(word)) ?? word,
         key: normalizeWord(word),
-        offset: base + (string.starts[first] as number),
-        end: base + (string.ends[last] as number),
+        offset: base + (string.starts[first] satisfies number),
+        end: base + (string.ends[last] satisfies number),
         termOnly: true,
       });
     }
@@ -432,7 +432,7 @@ export const diagramTermMatches = (options: {
     const source = body.slice(block.from, block.to);
     for (const part of source.matchAll(new RegExp(PART_PATTERN))) {
       // 廃止した図の要素は描かないため、照合しない
-      if (isRetiredDiagram((part[1] as string).toLowerCase())) {
+      if (isRetiredDiagram((part[1] satisfies string).toLowerCase())) {
         continue;
       }
       const definition: string = part[2];
@@ -482,7 +482,10 @@ const mermaidTexts = ({
   const declared = /^(\s*(?:participant|actor)\s+\S+\s+as\s+)(.*)$/.exec(line);
   if (declared) {
     return [
-      { start: (declared[1] as string).length, text: declared[2] as string },
+      {
+        start: (declared[1] satisfies string).length,
+        text: declared[2] satisfies string,
+      },
     ];
   }
   if (SEQUENCE_KEYWORDS.test(line)) {
@@ -603,7 +606,7 @@ const wordMatches = (options: {
   return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
     key: word.word,
-    offset: offsets[word.start] as number,
+    offset: offsets[word.start] satisfies number,
     end: wordEnd({ body, offsets, end: word.end }),
   }));
 };

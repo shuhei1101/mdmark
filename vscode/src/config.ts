@@ -155,7 +155,7 @@ const pickPreviewConfig = (config: Record<string, unknown>): PreviewConfig => {
       picked[key] = value;
     }
   }
-  return picked as PreviewConfig;
+  return picked satisfies PreviewConfig;
 };
 
 /** ライブラリ本体の `loadLayeredConfig` で設定を重ねて読み込み、`ConfigLoad` にする。設定ファイルが 1 つも無ければ端末の設定だけで返却する */

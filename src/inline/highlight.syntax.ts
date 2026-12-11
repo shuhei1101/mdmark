@@ -44,7 +44,7 @@ const tokenizeHighlight = (
       end: -1,
       open: scanned.can_open,
       close: scanned.can_close,
-    } as Delimiter);
+    } satisfies Delimiter);
   }
   state.pos += scanned.length;
   return true;
@@ -104,7 +104,7 @@ const moveLoneEquals = ({
       swap + 1 < state.tokens.length
     ) {
       const current: Token = state.tokens[swap];
-      state.tokens[swap] = state.tokens[swap + 1] as Token;
+      state.tokens[swap] = state.tokens[swap + 1] satisfies Token;
       state.tokens[swap + 1] = current;
       swap += 1;
     }

@@ -195,7 +195,7 @@ export const pairListItems = (options: {
         rows.push({
           kind: "change",
           unit: "block",
-          before: wrapBefore(pending[pairAt] as number),
+          before: wrapBefore(pending[pairAt] satisfies number),
           after: wrapAfter(afterIndex),
         });
         pending = pending.slice(pairAt + 1);

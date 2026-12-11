@@ -364,6 +364,94 @@ export const attachComments = async (options: {
   /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
   onSelectionAction?: SelectionActionHandler;
 }): Promise<CommentsController> => {
+  /** 保存の関数を呼び、保存できたコメントを返却する。保存できなければエラーを出して `undefined` */
+  const saveComment = async ({
+    range,
+    body,
+  }: {
+    range: Range;
+    body: string;
+  }): Promise<MdmarkComment | undefined> => {
+    try {
+      const saved: unknown = await store.save({
+        docId,
+        comment: draftFromRange({ root, range, body }),
+      });
+      if (!isComment(saved)) {
+        throw new Error("save が返却した値がコメントの構造に合いません");
+      }
+      return saved;
+    } catch (error) {
+      console.error("[mdmark] コメントを保存できません", "save", docId, error);
+      return undefined;
+    }
+  };
+  /** キャンセルか Esc で入力欄を閉じ、ボタンへフォーカスを戻す。捨てないと回答したときは残す */
+  const cancelForm = (): void => {
+    if (!closeForm(false)) {
+      return;
+    }
+    setButtonsHidden(false);
+    if (pending) {
+      placeButton(pending.getBoundingClientRect());
+    }
+    addButton.focus();
+  };
+
+  // ─── 修正と削除の反映 ───
+  /** 修正できたコメントの本文を、記録したコメントとマーカーに付いたコメントで書き換える */
+  const onUpdated = (...[id, body]: [id: string, body: string]): void => {
+    const replace = (comment: MdmarkComment): MdmarkComment =>
+      comment.id === id ? { ...comment, body } : comment;
+    comments = comments.map(replace);
+    for (const [mark, list] of marked) {
+      marked.set(mark, list.map(replace));
+    }
+  };
+  /** 削除できたコメントを除き、コメントが残らないマーカーは削除する。同じマーカーにコメントが残るかを返却する */
+  const onRemoved = (id: string): boolean => {
+    comments = comments.filter((comment) => comment.id !== id);
+    let remains = true;
+    for (const [mark, list] of [...marked]) {
+      if (!list.some((comment) => comment.id === id)) {
+        continue;
+      }
+      const rest = list.filter((comment) => comment.id !== id);
+      if (rest.length > 0) {
+        marked.set(mark, rest);
+        continue;
+      }
+      // 開いている吹き出しのマーカーなら閉じ、フォーカスを移す先のブロックを記録してからマーカーを削除する
+      remains = false;
+      const wasOpen = open?.kind === "bubble" && open.returnTo === mark;
+      if (wasOpen) {
+        closeBubble(false);
+      }
+      const block = mark.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS);
+      marked.delete(mark);
+      mark.replaceWith(...mark.childNodes);
+      if (wasOpen && block) {
+        block.setAttribute("tabindex", "-1");
+        block.focus({ preventScroll: true });
+      }
+    }
+    root.normalize();
+    return remains;
+  };
+  /** ボタンと並びを隠し、選んだ範囲を `quoted` に記録して箇所を返却する。隠した後の続けた押下では `undefined` */
+  const takeQuote = (): Omit<MdmarkCommentDraft, "body"> | undefined => {
+    if (!pending || addButton.hidden) {
+      return undefined;
+    }
+    setButtonsHidden(true);
+    quoted = pending;
+    const { quote, prefix, suffix } = draftFromRange({
+      root,
+      range: pending,
+      body: "",
+    });
+    return { quote, prefix, suffix };
+  };
   const {
     root,
     store,
@@ -650,28 +738,6 @@ export const attachComments = async (options: {
     );
     mark?.[0].focus();
   };
-  /** 保存の関数を呼び、保存できたコメントを返却する。保存できなければエラーを出して `undefined` */
-  const saveComment = async ({
-    range,
-    body,
-  }: {
-    range: Range;
-    body: string;
-  }): Promise<MdmarkComment | undefined> => {
-    try {
-      const saved: unknown = await store.save({
-        docId,
-        comment: draftFromRange({ root, range, body }),
-      });
-      if (!isComment(saved)) {
-        throw new Error("save が返却した値がコメントの構造に合いません");
-      }
-      return saved;
-    } catch (error) {
-      console.error("[mdmark] コメントを保存できません", "save", docId, error);
-      return undefined;
-    }
-  };
   /** 選んだ範囲の下に入力欄を開く */
   const openForm = (range: Range): void => {
     if (open?.kind === "bubble") {
@@ -709,17 +775,6 @@ export const attachComments = async (options: {
       event.preventDefault();
       void save({ form, range });
     });
-  };
-  /** キャンセルか Esc で入力欄を閉じ、ボタンへフォーカスを戻す。捨てないと回答したときは残す */
-  const cancelForm = (): void => {
-    if (!closeForm(false)) {
-      return;
-    }
-    setButtonsHidden(false);
-    if (pending) {
-      placeButton(pending.getBoundingClientRect());
-    }
-    addButton.focus();
   };
 
   // ─── 吹き出し ───
@@ -774,47 +829,6 @@ export const attachComments = async (options: {
       });
     }
     bubble.focus();
-  };
-
-  // ─── 修正と削除の反映 ───
-  /** 修正できたコメントの本文を、記録したコメントとマーカーに付いたコメントで書き換える */
-  const onUpdated = (...[id, body]: [id: string, body: string]): void => {
-    const replace = (comment: MdmarkComment): MdmarkComment =>
-      comment.id === id ? { ...comment, body } : comment;
-    comments = comments.map(replace);
-    for (const [mark, list] of marked) {
-      marked.set(mark, list.map(replace));
-    }
-  };
-  /** 削除できたコメントを除き、コメントが残らないマーカーは削除する。同じマーカーにコメントが残るかを返却する */
-  const onRemoved = (id: string): boolean => {
-    comments = comments.filter((comment) => comment.id !== id);
-    let remains = true;
-    for (const [mark, list] of [...marked]) {
-      if (!list.some((comment) => comment.id === id)) {
-        continue;
-      }
-      const rest = list.filter((comment) => comment.id !== id);
-      if (rest.length > 0) {
-        marked.set(mark, rest);
-        continue;
-      }
-      // 開いている吹き出しのマーカーなら閉じ、フォーカスを移す先のブロックを記録してからマーカーを削除する
-      remains = false;
-      const wasOpen = open?.kind === "bubble" && open.returnTo === mark;
-      if (wasOpen) {
-        closeBubble(false);
-      }
-      const block = mark.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS);
-      marked.delete(mark);
-      mark.replaceWith(...mark.childNodes);
-      if (wasOpen && block) {
-        block.setAttribute("tabindex", "-1");
-        block.focus({ preventScroll: true });
-      }
-    }
-    root.normalize();
-    return remains;
   };
 
   // ─── 受け取り ───
@@ -880,20 +894,6 @@ export const attachComments = async (options: {
       return;
     }
     openForm(pending);
-  };
-  /** ボタンと並びを隠し、選んだ範囲を `quoted` に記録して箇所を返却する。隠した後の続けた押下では `undefined` */
-  const takeQuote = (): Omit<MdmarkCommentDraft, "body"> | undefined => {
-    if (!pending || addButton.hidden) {
-      return undefined;
-    }
-    setButtonsHidden(true);
-    quoted = pending;
-    const { quote, prefix, suffix } = draftFromRange({
-      root,
-      range: pending,
-      body: "",
-    });
-    return { quote, prefix, suffix };
   };
   /** 選んだ箇所のボタンの押下（Enter・Space を含む）で、押したボタンの `id` と選んだ箇所を 1 回だけ通知する */
   const onAction = (id: string): void => {

@@ -1269,9 +1269,10 @@ test("test_normal_when_array_values_given", async () => {
     selector: ".mdmark-sort",
   }).click();
   const joined = shownKeys(element).map((key) =>
-    ((data.find((row) => row.key === key)?.values.tags ?? []) as string[]).join(
-      ", ",
-    ),
+    (
+      (data.find((row) => row.key === key)?.values.tags ??
+        []) satisfies string[]
+    ).join(", "),
   );
   expect(joined).toEqual(
     [...joined].sort((...[a, b]) => b.localeCompare(a, "ja")),

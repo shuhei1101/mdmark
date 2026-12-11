@@ -98,7 +98,9 @@ const must = <T>({
 test("test_normal", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   const ids: string[] = [];
   element.addEventListener("mdmark-node-click", (event) => {
     ids.push((event as CustomEvent<MdmarkNodeClickDetail>).detail.id);
@@ -203,7 +205,9 @@ test("test_error_when_data_invalid", async () => {
       },
     ];
   for (const { assign, name } of cases) {
-    const element = place(document.createElement("mdmark-map") as MapElement);
+    const element = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
     // 実行
     expect(() => assign(element)).not.toThrow();
     await settled(element);
@@ -243,7 +247,9 @@ const changed = ({
 test("test_normal_when_diff_given", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   // 実行
   element.source = DIFF_SOURCE;
   element.options = { title: "全体の構成", before: DIFF_BEFORE };
@@ -269,7 +275,9 @@ test("test_normal_when_diff_given", async () => {
   expect(legend.querySelector('[data-sample="change-added"]')).not.toBeNull();
   expect(legend.querySelector('[data-sample="change-removed"]')).not.toBeNull();
   // 実行: 種類が違う before
-  const other = place(document.createElement("mdmark-map") as MapElement);
+  const other = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   other.source = DIFF_SOURCE;
   other.options = { before: "sequenceDiagram\n  A->>B: 呼ぶ\n" };
   await settled(other);
@@ -318,7 +326,9 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   await loadBuilt();
   const spacer = document.createElement("div");
   spacer.style.height = "2000px";
-  const element = place(document.createElement("mdmark-map") as MapElement);
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   element.after(spacer);
   element.source = SOURCE;
   element.options = { title: "全体の構成", raw: true, wheelZoom: true };
@@ -378,7 +388,9 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   expect(prevented).toBe(true);
   expect(window.scrollY).toBe(scrollY);
   // 実行・検証: raw・wheelZoom を省いた要素
-  const plain = place(document.createElement("mdmark-map") as MapElement);
+  const plain = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
   plain.source = SOURCE;
   plain.options = { title: "全体の構成" };
   await settled(plain);
@@ -463,7 +475,9 @@ test(
     await loadBuilt();
     const restore = await serveMermaidLocally();
     try {
-      const element = place(document.createElement("mdmark-map") as MapElement);
+      const element = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       // 実行
       element.source =
         'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -565,7 +579,7 @@ test(
     try {
       for (const source of [SOURCE, TALL_SOURCE]) {
         const element = place(
-          document.createElement("mdmark-map") as MapElement,
+          document.createElement("mdmark-map") satisfies MapElement,
         );
         element.style.width = "800px";
         element.style.height = "600px";
@@ -619,11 +633,15 @@ test(
       expect(stageScaleIn(tall)).toBeCloseTo(zoomed, 5);
 
       // 実行: 高さを指定しない要素と fill を省いた要素
-      const loose = place(document.createElement("mdmark-map") as MapElement);
+      const loose = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       loose.style.width = "800px";
       loose.source = TALL_SOURCE;
       loose.options = { fill: true };
-      const plain = place(document.createElement("mdmark-map") as MapElement);
+      const plain = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       plain.style.width = "800px";
       plain.source = TALL_SOURCE;
       // 検証
@@ -635,7 +653,9 @@ test(
       expect(stageScaleIn(loose)).toBeCloseTo(stageScaleIn(plain), 5);
 
       // 実行: map が描かない種類
-      const pie = place(document.createElement("mdmark-map") as MapElement);
+      const pie = place(
+        document.createElement("mdmark-map") satisfies MapElement,
+      );
       pie.style.width = "800px";
       pie.style.height = "600px";
       pie.source = 'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';

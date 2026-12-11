@@ -199,7 +199,12 @@ const readNarrowHide = (
     .flatMap((item) => {
       const [column, maxWidth] = item.split(":").map(Number);
       return Number.isInteger(column) && Number.isInteger(maxWidth)
-        ? [{ column: column as number, maxWidth: maxWidth as number }]
+        ? [
+            {
+              column: column satisfies number,
+              maxWidth: maxWidth satisfies number,
+            },
+          ]
         : [];
     });
 };
@@ -956,6 +961,117 @@ const attachTable = ({
     narrowTarget: HTMLElement;
   };
 }): (() => void) => {
+  /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
+  const closeDrawer = (returnFocus: boolean): void => {
+    if (!openState) {
+      return;
+    }
+    const { drawer, button } = openState;
+    openState = undefined;
+    drawer.hidden = true;
+    if (drawer === menuPanel) {
+      closeSubmenus();
+    }
+    button.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", onPointerDown);
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("scroll", onScrollOrResize, true);
+    window.removeEventListener("resize", onScrollOrResize);
+    if (returnFocus) {
+      button.focus();
+    }
+  };
+  /** 件数と集計の行を、表示している行に合わせる */
+  const updateSummary = (): void => {
+    updateCount();
+    renderTotals();
+  };
+  /** 表のメニューの項目を押したときの動き。テーブル設定は表のメニューを閉じてパネルを開き、集計・コピーは中のメニューを開閉する。元の CSV を表示は表のメニューを閉じる（切り替えは `attachCsvRaw`） */
+  const chooseMenuItem = (item: HTMLElement): void => {
+    const action = item.dataset.action;
+    if (action === "settings" && menu && menuButton) {
+      closeDrawer(false);
+      openDrawer({ drawer: menu, button: menuButton });
+      // ボタンの aria-expanded は、ボタンが指す表のメニューの開閉だけを表す
+      menuButton.setAttribute("aria-expanded", "false");
+    } else if (action === "totals" && totalsMenu) {
+      toggleSubmenu({ submenu: totalsMenu, item });
+    } else if (action === "copy" && copyMenu) {
+      toggleSubmenu({ submenu: copyMenu, item });
+    } else if (action === "raw") {
+      closeDrawer(false);
+    }
+  };
+  /** 表のメニューの中の集計・コピーの形式のメニューを開閉する（同時に開くのは 1 つ） */
+  const toggleSubmenu = ({
+    submenu,
+    item,
+  }: {
+    submenu: HTMLElement;
+    item: HTMLElement;
+  }): void => {
+    const opening = submenu.hidden;
+    closeSubmenus();
+    if (!opening) {
+      item.focus();
+      return;
+    }
+    submenu.hidden = false;
+    item.setAttribute("aria-expanded", "true");
+    submenu
+      .querySelector<HTMLElement>("input:not(:disabled), .mdmark-copy-format")
+      ?.focus({ preventScroll: true });
+    if (openState && menuButton) {
+      placeDrawer({ drawer: openState.drawer, button: menuButton });
+    }
+  };
+  /** 表のメニューの中のメニューを全て閉じる */
+  const closeSubmenus = (): void => {
+    for (const submenu of submenus) {
+      submenu.hidden = true;
+    }
+    for (const item of ownElements<HTMLElement>({
+      wrapper,
+      selector: ".mdmark-table-menu-item[aria-expanded]",
+    })) {
+      item.setAttribute("aria-expanded", "false");
+    }
+  };
+  /** 帯のメニューがあれば開く・閉じ、メニューがあるかを返却する */
+  const menuAction = ({
+    menuElement,
+    button,
+  }: {
+    menuElement: HTMLElement | null;
+    button: HTMLElement;
+  }): boolean => {
+    if (menuElement) {
+      toggleMenu({ menuElement, button });
+    }
+    return menuElement !== null;
+  };
+  /** 帯のメニューを開く・閉じる */
+  const toggleMenu = ({
+    menuElement,
+    button,
+  }: {
+    menuElement: HTMLElement;
+    button: HTMLElement;
+  }): void => {
+    if (menuElement.hidden) {
+      openDrawer({ drawer: menuElement, button });
+    } else {
+      closeDrawer(false);
+    }
+  };
+  /** 隠している列の見出しを列の順に並べて通知する */
+  const notifyHidden = (): void => {
+    notifyColumns?.(
+      [...hiddenColumns]
+        .sort((...[a, b]) => a - b)
+        .map((column) => labels[column] ?? ""),
+    );
+  };
   const {
     notifyColumns,
     pinMode,
@@ -1484,26 +1600,6 @@ const attachTable = ({
       placeDrawer({ drawer: openState.drawer, button: openState.button });
     }
   };
-  /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
-  const closeDrawer = (returnFocus: boolean): void => {
-    if (!openState) {
-      return;
-    }
-    const { drawer, button } = openState;
-    openState = undefined;
-    drawer.hidden = true;
-    if (drawer === menuPanel) {
-      closeSubmenus();
-    }
-    button.setAttribute("aria-expanded", "false");
-    document.removeEventListener("pointerdown", onPointerDown);
-    document.removeEventListener("keydown", onKeyDown);
-    document.removeEventListener("scroll", onScrollOrResize, true);
-    window.removeEventListener("resize", onScrollOrResize);
-    if (returnFocus) {
-      button.focus();
-    }
-  };
   /** ドロワーを開いてボタンの下に配置し、最初の入力欄へフォーカスを移す。ほかのドロワーは閉じる */
   const openDrawer = ({
     drawer,
@@ -1752,11 +1848,6 @@ const attachTable = ({
     if (pinned.length > 0) {
       pinColumns(pinned);
     }
-  };
-  /** 件数と集計の行を、表示している行に合わせる */
-  const updateSummary = (): void => {
-    updateCount();
-    renderTotals();
   };
   cleanups.push(() => table.tFoot?.remove());
 
@@ -2161,84 +2252,6 @@ const attachTable = ({
       }
     }
   };
-  /** 表のメニューの項目を押したときの動き。テーブル設定は表のメニューを閉じてパネルを開き、集計・コピーは中のメニューを開閉する。元の CSV を表示は表のメニューを閉じる（切り替えは `attachCsvRaw`） */
-  const chooseMenuItem = (item: HTMLElement): void => {
-    const action = item.dataset.action;
-    if (action === "settings" && menu && menuButton) {
-      closeDrawer(false);
-      openDrawer({ drawer: menu, button: menuButton });
-      // ボタンの aria-expanded は、ボタンが指す表のメニューの開閉だけを表す
-      menuButton.setAttribute("aria-expanded", "false");
-    } else if (action === "totals" && totalsMenu) {
-      toggleSubmenu({ submenu: totalsMenu, item });
-    } else if (action === "copy" && copyMenu) {
-      toggleSubmenu({ submenu: copyMenu, item });
-    } else if (action === "raw") {
-      closeDrawer(false);
-    }
-  };
-  /** 表のメニューの中の集計・コピーの形式のメニューを開閉する（同時に開くのは 1 つ） */
-  const toggleSubmenu = ({
-    submenu,
-    item,
-  }: {
-    submenu: HTMLElement;
-    item: HTMLElement;
-  }): void => {
-    const opening = submenu.hidden;
-    closeSubmenus();
-    if (!opening) {
-      item.focus();
-      return;
-    }
-    submenu.hidden = false;
-    item.setAttribute("aria-expanded", "true");
-    submenu
-      .querySelector<HTMLElement>("input:not(:disabled), .mdmark-copy-format")
-      ?.focus({ preventScroll: true });
-    if (openState && menuButton) {
-      placeDrawer({ drawer: openState.drawer, button: menuButton });
-    }
-  };
-  /** 表のメニューの中のメニューを全て閉じる */
-  const closeSubmenus = (): void => {
-    for (const submenu of submenus) {
-      submenu.hidden = true;
-    }
-    for (const item of ownElements<HTMLElement>({
-      wrapper,
-      selector: ".mdmark-table-menu-item[aria-expanded]",
-    })) {
-      item.setAttribute("aria-expanded", "false");
-    }
-  };
-  /** 帯のメニューがあれば開く・閉じ、メニューがあるかを返却する */
-  const menuAction = ({
-    menuElement,
-    button,
-  }: {
-    menuElement: HTMLElement | null;
-    button: HTMLElement;
-  }): boolean => {
-    if (menuElement) {
-      toggleMenu({ menuElement, button });
-    }
-    return menuElement !== null;
-  };
-  /** 帯のメニューを開く・閉じる */
-  const toggleMenu = ({
-    menuElement,
-    button,
-  }: {
-    menuElement: HTMLElement;
-    button: HTMLElement;
-  }): void => {
-    if (menuElement.hidden) {
-      openDrawer({ drawer: menuElement, button });
-    } else {
-      closeDrawer(false);
-    }
-  };
   /** 手でコピーさせるパネルの中の Esc で、パネルを閉じる */
   const onPanelKeyDown = (event: KeyboardEvent): void => {
     if (
@@ -2249,14 +2262,6 @@ const attachTable = ({
     ) {
       closeCopyPanel(true);
     }
-  };
-  /** 隠している列の見出しを列の順に並べて通知する */
-  const notifyHidden = (): void => {
-    notifyColumns?.(
-      [...hiddenColumns]
-        .sort((...[a, b]) => a - b)
-        .map((column) => labels[column] ?? ""),
-    );
   };
   /** 集計のメニューのチェックボックスに合わせて計算の行を出す・隠す */
   const onChange = (event: Event): void => {

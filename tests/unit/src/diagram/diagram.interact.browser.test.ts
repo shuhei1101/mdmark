@@ -677,7 +677,7 @@ const framedFigure = ({
       legend: [],
       id,
       ...extra,
-    } as Parameters<typeof renderDiagramFrame>[0]["frame"],
+    } satisfies Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: renderMermaidDiagram({ svg, width: 1100, height: 400 }),
   });
 };

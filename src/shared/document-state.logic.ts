@@ -186,7 +186,7 @@ const recordOr = (value: unknown): Record<string, unknown> =>
 
 /** オブジェクトの図の状態 */
 const toMapState = (value: Record<string, unknown>): Partial<MapState> =>
-  value as Partial<MapState>;
+  value satisfies Partial<MapState>;
 
 /** 値が正の整数の要素だけを残す */
 const pickSizes = (record: Record<string, unknown>): Record<string, number> =>

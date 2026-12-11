@@ -33,8 +33,8 @@ const USAGE =
 
 /** `$ref` のファイル名から、まとめた Schema を返却する */
 const SCHEMAS: Record<string, JsonSchema> = {
-  "mdmark.config.schema.json": configSchema as JsonSchema,
-  "mdmark.settings.schema.json": settingsSchema as JsonSchema,
+  "mdmark.config.schema.json": configSchema satisfies JsonSchema,
+  "mdmark.settings.schema.json": settingsSchema satisfies JsonSchema,
 };
 
 /** `$ref` をまとめた Schema に解決する */

@@ -32,6 +32,43 @@ export const attachDiagramTips = (options: {
   closeOpen: () => boolean;
   detach: () => void;
 } => {
+  /** 埋め込んだ HTML のヒントのツールチップを、画面に対して持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
+  const placeHint = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
+    const a = anchor.getBoundingClientRect();
+    const { width, height } = tip.getBoundingClientRect();
+    const above = tipSideOf({ a, height }) === "top";
+    const left = Math.max(
+      VIEWPORT_MARGIN_PX,
+      Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
+    );
+    tip.style.left = `${left}px`;
+    tip.style.top = `${above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX}px`;
+  };
+
+  // 開いている間だけ受け取る。印刷の前は閉じる（紙には出さない）
+  const watch = (): void => {
+    document.addEventListener("keydown", onKeydown);
+    document.addEventListener("pointerdown", onPointerdown, { capture: true });
+    // 横にスクロールする埋め込んだ HTML の中のスクロールも受けるため、キャプチャーフェーズで受ける
+    window.addEventListener("scroll", follow, { capture: true, passive: true });
+    window.addEventListener("resize", follow);
+    window.addEventListener("beforeprint", close);
+  };
+  const unwatch = (): void => {
+    document.removeEventListener("keydown", onKeydown);
+    document.removeEventListener("pointerdown", onPointerdown, {
+      capture: true,
+    });
+    window.removeEventListener("scroll", follow, { capture: true });
+    window.removeEventListener("resize", follow);
+    window.removeEventListener("beforeprint", close);
+  };
   const { figure, placement } = options;
   const embedded = figure.classList.contains("mdmark-html");
   const box = figure.querySelector<HTMLElement>(".mdmark-diagram-box");
@@ -112,25 +149,6 @@ export const attachDiagramTips = (options: {
     );
     tip.style.left = `${left - b.left}px`;
     tip.style.top = `${(above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX) - b.top}px`;
-  };
-
-  /** 埋め込んだ HTML のヒントのツールチップを、画面に対して持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-  const placeHint = ({
-    tip,
-    anchor,
-  }: {
-    tip: HTMLElement;
-    anchor: HTMLElement;
-  }): void => {
-    const a = anchor.getBoundingClientRect();
-    const { width, height } = tip.getBoundingClientRect();
-    const above = tipSideOf({ a, height }) === "top";
-    const left = Math.max(
-      VIEWPORT_MARGIN_PX,
-      Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
-    );
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX}px`;
   };
 
   /** ツールチップを閉じ、持ち主の線の強調を解除する */
@@ -305,25 +323,6 @@ export const attachDiagramTips = (options: {
     }
   };
   viewport?.addEventListener("scroll", follow, { passive: true, signal });
-
-  // 開いている間だけ受け取る。印刷の前は閉じる（紙には出さない）
-  const watch = (): void => {
-    document.addEventListener("keydown", onKeydown);
-    document.addEventListener("pointerdown", onPointerdown, { capture: true });
-    // 横にスクロールする埋め込んだ HTML の中のスクロールも受けるため、キャプチャーフェーズで受ける
-    window.addEventListener("scroll", follow, { capture: true, passive: true });
-    window.addEventListener("resize", follow);
-    window.addEventListener("beforeprint", close);
-  };
-  const unwatch = (): void => {
-    document.removeEventListener("keydown", onKeydown);
-    document.removeEventListener("pointerdown", onPointerdown, {
-      capture: true,
-    });
-    window.removeEventListener("scroll", follow, { capture: true });
-    window.removeEventListener("resize", follow);
-    window.removeEventListener("beforeprint", close);
-  };
 
   return {
     closeOpen: () => {

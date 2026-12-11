@@ -34,7 +34,7 @@ const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
         typeof item[1] === "object" &&
         item[1] !== null,
     )
-    ? (node as MdmarkIconNode)
+    ? (node satisfies MdmarkIconNode)
     : undefined;
 };
 

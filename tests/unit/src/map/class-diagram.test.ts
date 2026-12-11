@@ -80,6 +80,7 @@ test("test_parse_class_diagram_when_unclosed", async () => {
 
 // ノード・グループ・線（正常系）
 test("test_class_to_flowchart", async () => {
+  const node = (id: string) => chart.nodes.find((item) => item.id === id);
   // 準備
   const { parseClassDiagram, classToFlowchart } = await loadClass();
   // 実行
@@ -89,7 +90,6 @@ test("test_class_to_flowchart", async () => {
   expect(chart.groups.map((item) => item.id)).toEqual(["形状"]);
   expect(chart.nodes.filter((node) => node.parent === "形状")).toHaveLength(3);
   expect(chart.edges).toHaveLength(8);
-  const node = (id: string) => chart.nodes.find((item) => item.id === id);
   expect(node("一覧")?.label).toBe("一覧<T>");
   const edge = (id: string) => chart.edges.find((item) => item.id === id);
   expect(edge("r1")?.from).toBe("基本図形");

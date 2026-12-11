@@ -899,7 +899,7 @@ test("test_shared_side", async () => {
         ].map((match) => [Number(match[1]), Number(match[2])]);
         return {
           id: path.getAttribute("data-wire") ?? "",
-          start: points[0] as number[],
+          start: points[0] satisfies number[],
           end: points.at(-1) as number[],
         };
       }),
@@ -922,7 +922,9 @@ test("test_shared_side", async () => {
     const sorted = [...along].sort((...[a, b]) => a - b);
     expect(new Set(sorted).size).toBe(sorted.length);
     for (const [index, value] of sorted.slice(1).entries())
-      expect(value - (sorted[index] as number)).toBeGreaterThanOrEqual(15.5);
+      expect(value - (sorted[index] satisfies number)).toBeGreaterThanOrEqual(
+        15.5,
+      );
   }
   await expect(mapWireOverlaps(page)).resolves.toEqual([]);
   await expect(pageOverflows(page)).resolves.toBe(false);

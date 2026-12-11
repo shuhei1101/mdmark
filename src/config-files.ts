@@ -320,7 +320,7 @@ export const validateConfig = ({
       delete config[key];
     }
   }
-  return { config: config as CliConfig, issues };
+  return { config: config satisfies CliConfig, issues };
 };
 
 /** 設定の `map` を検める。オブジェクトでなければ `schema` のずれを追加して `false` を返却する（値はここでは拒まず設定に残し、`mdmark check` が点検する） */
@@ -737,7 +737,7 @@ const validateCheck = (
     return validateCheck(rest, file, issues);
   }
   if (value.ignore === undefined) {
-    return value as CheckConfig;
+    return value satisfies CheckConfig;
   }
   if (!Array.isArray(value.ignore)) {
     issues.push(
@@ -749,7 +749,7 @@ const validateCheck = (
     );
     const rest = { ...value };
     delete rest.ignore;
-    return rest as CheckConfig;
+    return rest satisfies CheckConfig;
   }
   const ignore: string[] = [];
   for (const [position, name] of value.ignore.entries()) {
@@ -932,7 +932,7 @@ const mapNestedPath = <T>({
   if (!isRecord(value) || typeof value[key] !== "string") {
     return undefined;
   }
-  return { ...value, [key]: map(value[key]) } as T;
+  return { ...value, [key]: map(value[key]) } satisfies T;
 };
 
 /** `build` のパスを `map` で写す */
@@ -1010,7 +1010,7 @@ const mapConfigPaths = ({
         name,
         typeof url === "string" ? map(url) : url,
       ]),
-    ) as CliConfig["libraries"];
+    ) satisfies CliConfig["libraries"];
   }
   const nested: Record<string, unknown> = result;
   for (const [key, pathKey] of NESTED_PATH_KEYS) {

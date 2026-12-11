@@ -307,6 +307,25 @@ export const attachTableTree = (options: {
   /** 部品の開閉の記録（省くと記録しない） */
   states?: PartStates;
 }): TableTreeHandle => {
+  /** 全体のパスをクリップボードへコピーし、結果を 2 秒出す */
+  const copyPath = async ({
+    row,
+    button,
+  }: {
+    row: HTMLTableRowElement;
+    button: HTMLButtonElement;
+  }): Promise<void> => {
+    const status = button.querySelector<HTMLElement>(
+      ".mdmark-tree-copy-status",
+    );
+    const done = await copyText(row.dataset.path ?? "");
+    if (status) {
+      status.textContent = done ? "コピーしました" : "コピーできませんでした";
+      setTimeout(() => {
+        status.textContent = "";
+      }, COPIED_NOTICE_MS);
+    }
+  };
   const { wrapper, states } = options;
   /** 行の記録の鍵 */
   const base = treeStateBase({ wrapper, states });
@@ -526,25 +545,6 @@ export const attachTableTree = (options: {
       return;
     }
     select(row);
-  };
-  /** 全体のパスをクリップボードへコピーし、結果を 2 秒出す */
-  const copyPath = async ({
-    row,
-    button,
-  }: {
-    row: HTMLTableRowElement;
-    button: HTMLButtonElement;
-  }): Promise<void> => {
-    const status = button.querySelector<HTMLElement>(
-      ".mdmark-tree-copy-status",
-    );
-    const done = await copyText(row.dataset.path ?? "");
-    if (status) {
-      status.textContent = done ? "コピーしました" : "コピーできませんでした";
-      setTimeout(() => {
-        status.textContent = "";
-      }, COPIED_NOTICE_MS);
-    }
   };
   wrapper.addEventListener("click", onClick);
   cleanups.push(() => wrapper.removeEventListener("click", onClick));

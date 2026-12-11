@@ -263,7 +263,7 @@ test("test_mark_defaults_keys_in_schema", async () => {
       continue;
     }
     const properties = Object.keys(
-      (definition.schema as { properties?: object }).properties ?? {},
+      (definition.schema satisfies { properties?: object }).properties ?? {},
     );
     for (const key of Object.keys(
       markDefaults(name as keyof typeof MARK_DEFINITIONS),

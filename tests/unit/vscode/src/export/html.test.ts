@@ -9,7 +9,7 @@ const BUILD_OPTIONS = {
   distJs: "https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.js",
   distCss: "https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.css",
   baseHref: "file:///ws/docs/",
-  extensions: [] as string[],
+  extensions: [] satisfies string[],
 };
 
 /** 描いた結果と純粋な Markdown（`buildExportHtml` の `rendered`・`pureMarkdown`） */

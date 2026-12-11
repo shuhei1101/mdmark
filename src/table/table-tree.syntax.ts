@@ -306,7 +306,7 @@ const treeRowTokens = ({
     required: isRequired,
   });
   const trOpen = source
-    ? (tokens[source.open] as Token)
+    ? (tokens[source.open] satisfies Token)
     : new state.Token("tr_open", "tr", 1);
   if (!source) {
     trOpen.level = level;
@@ -335,7 +335,7 @@ const treeRowTokens = ({
     attribute: { name: "data-depth", value: String(plan.depth), nonce },
   });
   const trClose = source
-    ? (tokens[source.close] as Token)
+    ? (tokens[source.close] satisfies Token)
     : new state.Token("tr_close", "tr", -1);
   trClose.level = level;
   return [trOpen, ...cellsOut, trClose];
@@ -426,7 +426,7 @@ const findHeading = ({
     (...[token, index]) =>
       token.type === "heading_open" &&
       tokens[index + 1]?.type === "inline" &&
-      textOf(tokens[index + 1] as Token).trim() === text,
+      textOf(tokens[index + 1] satisfies Token).trim() === text,
   );
 };
 
@@ -505,7 +505,9 @@ const findRole = ({
 }): number => {
   const { from, step, role } = search;
   for (let index = from; index >= 0 && index < tokens.length; index += step) {
-    if ((tokens[index]?.meta as { role?: string } | null)?.role === role) {
+    if (
+      (tokens[index]?.meta satisfies { role?: string } | null)?.role === role
+    ) {
       return index;
     }
   }

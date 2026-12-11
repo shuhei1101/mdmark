@@ -89,7 +89,7 @@ export const readFrontmatterMetadata = (
     normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems
       .length === 0
   ) {
-    metadata.tags = tags as (string | MdmarkIndexDocTag)[];
+    metadata.tags = tags satisfies (string | MdmarkIndexDocTag)[];
   }
   return metadata;
 };

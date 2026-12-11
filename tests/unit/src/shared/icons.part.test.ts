@@ -63,7 +63,7 @@ test("test_icon_svg", async () => {
   // 準備
   const { iconSvg } = await loadIcons();
   // 実行
-  const svg = iconSvg("plus" as IconName);
+  const svg = iconSvg("plus" satisfies IconName);
   // 検証
   expect(svg).toContain('viewBox="0 0 24 24"');
   expect(svg).toContain('d="M5 12h14"');
@@ -87,9 +87,9 @@ test("test_icon_svg_when_sanitized", async () => {
     expect(shapeOf(sanitized), name).toEqual(shapeOf(owned));
   }
   expect(
-    shapeOf(markOwn({ html: iconSvg("database" as IconName), nonce })),
+    shapeOf(markOwn({ html: iconSvg("database" satisfies IconName), nonce })),
   ).toContain("ellipse:cx,cy,rx,ry");
   expect(
-    shapeOf(markOwn({ html: iconSvg("copy" as IconName), nonce })),
+    shapeOf(markOwn({ html: iconSvg("copy" satisfies IconName), nonce })),
   ).toContain("rect:height,rx,ry,width,x,y");
 });

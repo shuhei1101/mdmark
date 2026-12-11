@@ -81,7 +81,7 @@ const importAsBlob = async <T>(file: string): Promise<T> => {
   const url = URL.createObjectURL(
     new Blob([source], { type: "text/javascript" }),
   );
-  return import(/* @vite-ignore */ url) as Promise<T>;
+  return import(/* @vite-ignore */ url) satisfies Promise<T>;
 };
 
 /** 部品の配布ファイルを開発サーバーへ要求した回数を数える */

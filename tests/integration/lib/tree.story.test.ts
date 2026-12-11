@@ -237,7 +237,9 @@ test("test_deep", async () => {
       names.map((name) => name.getBoundingClientRect().left),
     );
   for (let i = 1; i < lefts.length; i++) {
-    expect(lefts[i] as number).toBeGreaterThan(lefts[i - 1] as number);
+    expect(lefts[i] satisfies number).toBeGreaterThan(
+      lefts[i - 1] satisfies number,
+    );
   }
 });
 

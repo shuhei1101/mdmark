@@ -63,7 +63,7 @@ const requiredMessage = ({
   where: string;
 }): string => {
   const name = String(
-    (error.params as Record<string, unknown>).missingProperty,
+    (error.params satisfies Record<string, unknown>).missingProperty,
   );
   const child = (
     error.parentSchema as

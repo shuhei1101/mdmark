@@ -55,7 +55,7 @@ const endsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
       ?.match(/-?\d+(\.\d+)?/g)
       ?.map(Number) ?? [];
   return {
-    start: [numbers[0], numbers[1]] as [number, number],
+    start: [numbers[0], numbers[1]] satisfies [number, number],
     end: [numbers.at(-2), numbers.at(-1)] as [number, number],
   };
 };

@@ -93,14 +93,14 @@ const pairBrackets = (pieces: Piece[]): Map<number, number> => {
       let found = opens.length - 1;
       while (
         found >= 0 &&
-        (pieces[opens[found] as number] as { level: number }).level !==
+        (pieces[opens[found] satisfies number] as { level: number }).level !==
           piece.level
       ) {
         found -= 1;
       }
       if (found >= 0) {
         const [openAt] = opens.splice(found);
-        pairs.set(openAt as number, index);
+        pairs.set(openAt satisfies number, index);
       }
     }
   }
@@ -181,7 +181,7 @@ const colorChildren = ({
     pieces,
     pairs,
     closes: new Map([...pairs].map(([open, close]) => [close, open])),
-    unknown: [] as string[],
+    unknown: [] satisfies string[],
   };
   const children: Token[] = [];
   for (const [at, piece] of pieces.entries()) {

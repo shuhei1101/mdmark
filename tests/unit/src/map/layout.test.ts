@@ -686,7 +686,7 @@ const corridorXs = (wires: Array<{ points: Point[] }>): number[] =>
           Math.max(previous[1], p[1]) > 0
         );
       });
-      return (wire.points[k] as Point)[0];
+      return (wire.points[k] satisfies Point)[0];
     })
     .sort((...[a, b]) => a - b);
 
@@ -970,13 +970,13 @@ test("test_spread_wire_ends_when_short_side", async () => {
   // 実行
   const result = spreadWireEnds(layout);
   // 検証
-  const starts = result.map((wire) => (wire.points[0] as Point)[0]);
+  const starts = result.map((wire) => (wire.points[0] satisfies Point)[0]);
   expect(starts).toEqual([6, 18, 30, 42]);
   for (const wire of result) {
     const start: Point = wire.points[0];
     expect(start[0]).toBeGreaterThanOrEqual(0);
     expect(start[0]).toBeLessThanOrEqual(48);
-    expect((wire.points[1] as Point)[0]).toBe(start[0]);
+    expect((wire.points[1] satisfies Point)[0]).toBe(start[0]);
     expect(orthogonal(wire.points)).toBe(true);
   }
 });
@@ -1097,7 +1097,7 @@ const expectFacingEnds = ({
     const to = layout.nodes.find((node) => node.id === wire.to) as Rect;
     const obstacles = obstaclesOf({ layout, wire });
     const ends: Array<[Rect, Rect, [number, number]]> = [
-      [from, to, wire.points[0] as [number, number]],
+      [from, to, wire.points[0] satisfies [number, number]],
       [to, from, wire.points.at(-1) as [number, number]],
     ];
     for (const [self, other, point] of ends) {
@@ -1152,9 +1152,10 @@ test("test_route_wires_when_facing_side", async () => {
     const target = layout.nodes.find((node) => node.id === id) as Rect;
     const wire = layout.wires.find((item) => item.to === id);
     const points = wire?.points ?? [];
-    expect(sideAt({ rect: a, point: points[0] as [number, number] }), id).toBe(
-      "bottom",
-    );
+    expect(
+      sideAt({ rect: a, point: points[0] satisfies [number, number] }),
+      id,
+    ).toBe("bottom");
     expect(
       sideAt({ rect: target, point: points.at(-1) as [number, number] }),
       id,
@@ -1181,7 +1182,7 @@ test("test_route_wires_when_facing_side_blocked", async () => {
   for (const [k, point] of points.slice(1).entries()) {
     expect(
       segmentCrosses({
-        a: points[k] as [number, number],
+        a: points[k] satisfies [number, number],
         b: point,
         r: reserved,
       }),
@@ -1208,7 +1209,7 @@ test("test_route_wires_when_sides_horizontal", async () => {
   const a = stacked.nodes.find((node) => node.id === "A") as Rect;
   const b = stacked.nodes.find((node) => node.id === "B") as Rect;
   const points = stacked.wires[0]?.points ?? [];
-  expect(sideAt({ rect: a, point: points[0] as [number, number] })).toBe(
+  expect(sideAt({ rect: a, point: points[0] satisfies [number, number] })).toBe(
     "right",
   );
   expect(sideAt({ rect: b, point: points.at(-1) as [number, number] })).toBe(
@@ -1219,7 +1220,7 @@ test("test_route_wires_when_sides_horizontal", async () => {
     const from = diagonal.nodes.find((node) => node.id === wire.from) as Rect;
     const to = diagonal.nodes.find((node) => node.id === wire.to) as Rect;
     expect(
-      sideAt({ rect: from, point: wire.points[0] as [number, number] }),
+      sideAt({ rect: from, point: wire.points[0] satisfies [number, number] }),
       wire.to,
     ).toBe(facingSide({ self: from, other: to, horizontal: true }));
     expect(

@@ -248,6 +248,18 @@ const updateShift = ({
 
 /** `root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
 export const attachStickyRows = (root: HTMLElement): (() => void) => {
+  const updateAll = (): void => {
+    for (const table of tables) {
+      const mode = chooseMode(table);
+      if (mode === "timeline") {
+        updateTimelineRange(table);
+      } else {
+        const stickyTop = readStickyTop(table);
+        stickyTops.set(table, stickyTop);
+        updateShift({ table, stickyTop });
+      }
+    }
+  };
   const timelineSupported = CSS.supports(TIMELINE_SUPPORT);
   const tables = ownedElements<HTMLTableElement>({
     root,
@@ -284,18 +296,6 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
       menuWrapperOf(table)?.setAttribute(STICKY_MENU_ATTRIBUTE, mode);
     }
     return mode;
-  };
-  const updateAll = (): void => {
-    for (const table of tables) {
-      const mode = chooseMode(table);
-      if (mode === "timeline") {
-        updateTimelineRange(table);
-      } else {
-        const stickyTop = readStickyTop(table);
-        stickyTops.set(table, stickyTop);
-        updateShift({ table, stickyTop });
-      }
-    }
   };
   for (const table of tables) {
     observer.observe(table);

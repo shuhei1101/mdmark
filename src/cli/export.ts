@@ -527,7 +527,7 @@ const payloadConfig = ({
       Object.entries(picked).filter(([, value]) => value !== undefined),
     ),
     libraries: Object.fromEntries(libraryNames.map((name) => [name, name])),
-  } as ExportPayload["config"];
+  } satisfies ExportPayload["config"];
 };
 
 /** 値を持つときだけ、キーと値の組（空のオブジェクトは持たないものとする） */

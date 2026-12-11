@@ -46,6 +46,11 @@ const attachCodeBlock = ({
   root: HTMLElement;
   states: PartStates | undefined;
 }): (() => void) => {
+  /** 畳む範囲の最初と最後の行番号（1 から） */
+  const rangeOf = (index: number) => ({
+    from: index + 2,
+    to: index + 1 + (foldLines[index] ?? 0),
+  });
   codeCounter += 1;
   const base = `mdmark-code-${codeCounter}`;
   const lines = [
@@ -133,11 +138,6 @@ const attachCodeBlock = ({
   // 開閉のボタンの列の幅を取る class
   pre?.classList.add("mdmark-code-foldable");
   const toggles = new Map<number, HTMLButtonElement>();
-  /** 畳む範囲の最初と最後の行番号（1 から） */
-  const rangeOf = (index: number) => ({
-    from: index + 2,
-    to: index + 1 + (foldLines[index] ?? 0),
-  });
   /** 行の畳んだ状態を、ボタン・`⋯`・行の `hidden` に適用する */
   const apply = (): void => {
     const hidden = hiddenLinesOf({ foldLines, folded });

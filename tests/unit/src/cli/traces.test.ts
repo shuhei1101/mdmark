@@ -48,7 +48,7 @@ test("test_hide_payload", async () => {
   const hidden = hidePayload(payload);
   // 検証
   expect(
-    (hidden.config as { mermaid?: { theme?: string } }).mermaid?.theme,
+    (hidden.config satisfies { mermaid?: { theme?: string } }).mermaid?.theme,
   ).toBe("zq");
   expect(hidden.docs[0]?.title).toBe("mdmark の紹介");
   expect(hidden.docs[0]?.path).toBe("mdmark-intro.md");

@@ -416,7 +416,7 @@ const maskTag: Masker = (...[html, at, { hidden, open }]) => {
   if (!tag) {
     return undefined;
   }
-  const name = (tag[2] as string).toLowerCase();
+  const name = (tag[2] satisfies string).toLowerCase();
   const end = at + tag[0].length;
   hidden.fill(1, at, end);
   if (tag[1] === "/") {

@@ -109,7 +109,8 @@ export const hideRenderedHtml = (html: string): string =>
     .replace(TAG_PATTERN, (...tag: string[]) => {
       const [, slash = "", name = "", rest = ""] = tag;
       const attributes = rest.replace(ATTRIBUTE_PATTERN, (...attribute) => {
-        const [, attr = "", equals = "", value = ""] = attribute as string[];
+        const [, attr = "", equals = "", value = ""] =
+          attribute satisfies string[];
         const hidden =
           value === ""
             ? ""
