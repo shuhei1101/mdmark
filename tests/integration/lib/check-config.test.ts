@@ -1980,3 +1980,54 @@ test("test_normal_when_glossary_alias_row_missing", async () => {
     linesOf(result.stdout).some((line) => line.startsWith("a.mark.md:")),
   ).toBe(false);
 });
+
+// 文が 2 つでない compare の範囲を compare_text_count、知らない mode を mark_option_invalid のずれにして終了コード 1 で終わる（正常系（2 つの文を比べる範囲に記載の誤りがある））
+test("test_normal_when_compare_drift", async () => {
+  // 準備: 1 行目から見出しが 3 つの範囲、10 行目から知らない mode の範囲を置く
+  const dir = await createCleanDir();
+  const three = [
+    "<!-- compare -->",
+    "### 現状",
+    "現状の段落",
+    "### 今後",
+    "今後の段落",
+    "### 案",
+    "案の段落",
+    "<!-- /compare -->",
+    "",
+  ];
+  const split = [
+    '<!-- compare: {"mode": "split"} -->',
+    "### 現状",
+    "現状の段落",
+    "### 今後",
+    "今後の段落",
+    "<!-- /compare -->",
+    "",
+  ];
+  const a = [...three, ...split];
+  expect(a[0]).toBe("<!-- compare -->");
+  expect(a[9]).toContain('"split"');
+  await writeFiles(dir, { "a.mark.md": a.join("\n") });
+  const files = ["mdmark.config.yaml", "index.yaml", "a.mark.md"];
+  const before = await snapshotFiles(dir, files);
+  // 実行
+  const result = await runCli(["check"], dir);
+  // 検証
+  expect(result.code).toBe(1);
+  const lines = linesOf(result.stdout);
+  const count = lines.filter((line) =>
+    line.startsWith("a.mark.md:1: compare_text_count:"),
+  );
+  expect(count).toHaveLength(1);
+  expect(count[0]).toContain("3");
+  expect(count[0]).toContain("2 つの文");
+  const mode = lines.filter((line) =>
+    line.startsWith("a.mark.md:10: mark_option_invalid:"),
+  );
+  expect(mode).toHaveLength(1);
+  for (const value of ["split", "tabs", "side-by-side", "inline"])
+    expect(mode[0]).toContain(value);
+  expect(lines.at(-1)).toBe("ずれ 2 件");
+  expect(await snapshotFiles(dir, files)).toEqual(before);
+});

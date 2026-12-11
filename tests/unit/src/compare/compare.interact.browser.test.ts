@@ -137,12 +137,39 @@ test("test_attach_compare_when_narrow", async () => {
   // 実行
   root.style.width = "390px";
   await vi.waitFor(() => expect(hasInline(root)).toBe(true));
+  const narrow = root
+    .querySelector(".mdmark-compare")
+    ?.hasAttribute("data-narrow");
   root.style.width = "1280px";
   // 検証
   await vi.waitFor(() =>
     expect(root.querySelector(".mdmark-diff-pair")).not.toBeNull(),
   );
   expect(modeButton(root, "横並び").getAttribute("aria-pressed")).toBe("true");
+  expect(narrow).toBe(true);
+  expect(
+    root.querySelector(".mdmark-compare")?.hasAttribute("data-narrow"),
+  ).toBe(false);
+  expect(isVisible(modeButton(root, "横並び"))).toBe(true);
+});
+
+// タブの見せ方は狭い幅にしても描き直さず、data-narrow で横並びのボタンを隠す（正常系）
+test("test_attach_compare_when_narrow_tabs", async () => {
+  // 準備
+  const root = createCompareRoot("tabs", 1280);
+  await attach(root);
+  const before = root.querySelector(".mdmark-compare");
+  // 実行
+  root.style.width = "390px";
+  // 検証
+  await vi.waitFor(() =>
+    expect(
+      root.querySelector(".mdmark-compare")?.hasAttribute("data-narrow"),
+    ).toBe(true),
+  );
+  expect(root.querySelector(".mdmark-compare")).toBe(before);
+  expect(isVisible(modeButton(root, "横並び"))).toBe(false);
+  expect(modeButton(root, "タブ").getAttribute("aria-pressed")).toBe("true");
 });
 
 // 狭い幅の横並びを印刷の前後で切り替える（正常系）

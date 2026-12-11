@@ -186,6 +186,24 @@ test("test_render_compare_when_side_by_side", async () => {
   expect(html).toContain("data-print-pair");
 });
 
+// 描く先が狭いときは範囲に data-narrow を付ける（正常系）
+test("test_render_compare_when_narrow", async () => {
+  // 準備
+  const { renderCompare } = await loadPart();
+  const options = {
+    names: NAMES,
+    texts: TEXTS,
+    shown: "tabs" as const,
+    selected: 0,
+  };
+  // 実行
+  const narrow = renderCompare({ ...options, narrow: true });
+  const wide = renderCompare(options);
+  // 検証
+  expect(findTag(narrow, 'class="mdmark-compare"')).toContain("data-narrow");
+  expect(findTag(wide, 'class="mdmark-compare"')).not.toContain("data-narrow");
+});
+
 // インラインは凡例を読み上げない記号で出し、書き換えた組は削除の後に追加を並べる（正常系）
 test("test_render_compare_when_inline", async () => {
   // 準備

@@ -5644,3 +5644,174 @@ test("test_normal_when_view_sort_order", async () => {
     html.match(/<div class="mdmark-syntax-warning" role="note">/g),
   ).toHaveLength(1);
 });
+
+/** 2 つの文を比べる範囲を `marker` で囲んだ Markdown（`### 現状`・`### 今後` の下に箇条書き） */
+function compareRange(marker: string): string {
+  return [
+    marker,
+    "",
+    "### 現状",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 2 回",
+    "- 保存は手動",
+    "",
+    "### 今後",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 1 回",
+    "- 通知を出す",
+    "",
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+}
+
+/** 正規表現（`g` 付き）の 1 つ目のグループを、合った順に並べて返却する */
+function firstGroups(text: string, pattern: RegExp): string[] {
+  return [...text.matchAll(pattern)].map((match) => match[1] ?? "");
+}
+
+/** 範囲の中の文ごとの名前を並べて返却する */
+function compareNames(html: string): string[] {
+  return firstGroups(html, /<p class="mdmark-compare-name">([^<]*)<\/p>/g);
+}
+
+// compare の範囲を、最初の見出しの階層で 2 つの文に分け、名前と中身の組を 2 つ持つ要素にする（正常系（2 つの文を比べる範囲））
+test("test_normal_when_compare", async () => {
+  // 準備
+  const render = await loadRender();
+  const markdown = [
+    compareRange('<!-- compare: {"mode": "side-by-side"} -->'),
+    compareRange("<!-- compare -->"),
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証
+  expect(
+    startTags(html, "div").filter((tag) =>
+      tag.includes('class="mdmark-compare"'),
+    ),
+  ).toEqual([
+    '<div class="mdmark-compare" data-mode="side-by-side">',
+    '<div class="mdmark-compare" data-mode="tabs">',
+  ]);
+  const ranges = html.split('<div class="mdmark-compare" ').slice(1);
+  for (const range of ranges) {
+    expect(compareNames(range)).toEqual(["現状", "今後"]);
+    const texts = range.split('<div class="mdmark-compare-text"').slice(1);
+    expect(texts).toHaveLength(2);
+    expect(plainText(texts[0] ?? "")).toContain("書き込みは 2 回");
+    expect(plainText(texts[1] ?? "")).toContain("通知を出す");
+  }
+  expect(html).not.toContain("<h3");
+  expect(html).not.toContain("<!--");
+  expect(html).not.toContain("mdmark-syntax-warning");
+});
+
+// collapse を持つ compare の範囲を、collapse.title か 2 つの文の名前から作った見出しの details に入れる（正常系（2 つの文を比べる範囲を折り畳む））
+test("test_normal_when_compare_folded", async () => {
+  // 準備
+  const render = await loadRender();
+  const range = (marker: string): string =>
+    [
+      marker,
+      "",
+      "### 変更前",
+      "",
+      "設定を 1 つのファイルから読み込む。",
+      "",
+      "### 変更後",
+      "",
+      "設定を 2 つのファイルから読み込む。",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n");
+  const markdown = [
+    range('<!-- compare: {"collapse": {"open": false}} -->'),
+    range(
+      '<!-- compare: {"collapse": {"open": true, "title": "設定の読み込み"}} -->',
+    ),
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証
+  const details = html.split("<details").slice(1);
+  expect(details).toHaveLength(2);
+  const [closed, opened] = details;
+  expect(closed).toMatch(/^ class="mdmark-collapsible">/);
+  expect(closed).toContain("<summary>比較（変更前・変更後）</summary>");
+  expect(closed).toContain('<div class="mdmark-compare" data-mode="tabs">');
+  expect(opened).toMatch(/^ class="mdmark-collapsible" open>/);
+  expect(opened).toContain("<summary>設定の読み込み</summary>");
+  expect(opened).toContain('<div class="mdmark-compare" data-mode="tabs">');
+  expect(html).not.toContain("mdmark-syntax-warning");
+});
+
+// 文が 2 つでない範囲は記載の警告と中身を記載した順に、知らない mode は記載の警告と tabs の範囲にする（正常系（2 つの文を比べる範囲の記載の誤り））
+test("test_normal_when_compare_invalid", async () => {
+  // 準備
+  const render = await loadRender();
+  const markdown = [
+    "<!-- compare -->",
+    "",
+    "### 現状",
+    "",
+    "現状の段落",
+    "",
+    "<!-- /compare -->",
+    "",
+    "<!-- compare -->",
+    "",
+    "### 現状",
+    "",
+    "現状の段落",
+    "",
+    "### 今後",
+    "",
+    "今後の段落",
+    "",
+    "### 案",
+    "",
+    "案の段落",
+    "",
+    "<!-- /compare -->",
+    "",
+    compareRange('<!-- compare: {"mode": "split"} -->'),
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証
+  const warnings = html.split('<div class="mdmark-syntax-warning"').slice(1);
+  expect(warnings).toHaveLength(3);
+  const [one, three, mode] = warnings.map((warning) =>
+    plainText(warning.slice(0, warning.indexOf("</div>"))),
+  );
+  expect(one).toContain("1");
+  expect(one).toContain("2 つの文");
+  expect(three).toContain("3");
+  expect(three).toContain("2 つの文");
+  for (const value of ["split", "tabs", "side-by-side", "inline"]) {
+    expect(mode).toContain(value);
+  }
+  // 1 つ目と 2 つ目の範囲は、警告の後ろに h3 と本文を記載した順に出し、比べる範囲にしない
+  const firstTwo = html.slice(
+    0,
+    html.lastIndexOf('<div class="mdmark-syntax-warning"'),
+  );
+  expect(
+    firstGroups(firstTwo, /<h3[^>]*>([\s\S]*?)<\/h3>/g).map(plainText),
+  ).toEqual(["現状", "現状", "今後", "案"]);
+  expect(
+    firstGroups(firstTwo, /<p>([^<]*)<\/p>/g).filter((text) =>
+      text.endsWith("の段落"),
+    ),
+  ).toEqual(["現状の段落", "現状の段落", "今後の段落", "案の段落"]);
+  expect(firstTwo).not.toContain("mdmark-compare");
+  // 3 つ目の範囲は警告の後ろの比べる範囲を tabs にする
+  const last = html.slice(
+    html.lastIndexOf('<div class="mdmark-syntax-warning"'),
+  );
+  expect(last).toContain('<div class="mdmark-compare" data-mode="tabs">');
+});

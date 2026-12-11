@@ -160,3 +160,59 @@ test("test_dark", async () => {
     await resolveColor(page, "var(--mdmark-color-diff-add-bg)"),
   );
 });
+
+// before.heading・after.heading を指定すると、左の列の見出しが変更前、右が変更後になり、中身は Wide と同じ（Headings）
+test("test_headings", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-diffsidebyside--headings", WIDE);
+  // 検証
+  const [before, after] = await columns(page);
+  if (!before || !after) throw new Error("列が 2 つ無い");
+  expect([before.head, after.head]).toEqual(["変更前", "変更後"]);
+  expect(before.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "del",
+    "del",
+    "same",
+    "gap",
+  ]);
+  expect(after.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "add",
+    "gap",
+    "same",
+    "add",
+  ]);
+});
+
+// 描く先の幅 390px で printPair を true にし、印刷の媒体で出すと、狭い幅の並びに切り替わらず 2 列のまま（PrintPairNarrow）
+test("test_print_pair_narrow", async () => {
+  // 準備
+  const page = await holder.openStory(
+    "parts-diffsidebyside--print-pair-narrow",
+    {
+      width: 390,
+      height: 844,
+    },
+  );
+  await expect(shown(page)).resolves.toEqual({ pair: false, stacked: true });
+  // 実行
+  await page.emulateMedia({ media: "print" });
+  // 検証
+  await expect(shown(page)).resolves.toEqual({ pair: true, stacked: false });
+  const { before, after } = await pairColumns(page);
+  expect(before.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "del",
+    "del",
+    "same",
+    "gap",
+  ]);
+  expect(after.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "add",
+    "gap",
+    "same",
+    "add",
+  ]);
+});
