@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createIo,
   readPayload,
@@ -337,13 +338,15 @@ test("test_build_site_without_markdown", async () => {
   const result = await buildSite({ cwd: dir, distDir });
   // 検証
   const payload = readPayload(await readFile(result.out, "utf8"));
-  const docs = payload.docs as unknown as Array<
-    Record<string, unknown> & {
-      path: string;
-      rendered: { html: string; page: { scheme?: string } };
-      pureMarkdown: string;
-    }
-  >;
+  const docs = unchecked<
+    Array<
+      Record<string, unknown> & {
+        path: string;
+        rendered: { html: string; page: { scheme?: string } };
+        pureMarkdown: string;
+      }
+    >
+  >(payload.docs);
   expect(docs).toHaveLength(2);
   for (const doc of docs) {
     expect(doc).not.toHaveProperty("markdown");

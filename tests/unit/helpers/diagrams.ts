@@ -1,4 +1,5 @@
 import sample from "../../../docs/guide/図を描く-見本.mark.md?raw";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_TEXT } from "./retired-diagrams.ts";
 
 export {
@@ -29,7 +30,7 @@ export const STRENGTH_TEXT: string = block("knob");
 
 /** 定義の JSON を読み込んだ値 */
 export const parsed = <T>(text: string): T => {
-  return JSON.parse(text) as T;
+  return unchecked<T>(JSON.parse(text));
 };
 
 /** 部品のマーカーで囲んだ文書にする */

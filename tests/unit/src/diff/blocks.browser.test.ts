@@ -3,6 +3,7 @@ import { resolveConfig } from "../../../../src/config.ts";
 import type * as BlocksModule from "../../../../src/diff/blocks.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ブロックの色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -175,7 +176,7 @@ test("test_load_diff_pair_when_revisions_invalid", async () => {
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
     override: {
-      revisions: async () => ({}) as unknown as DiffRevision[],
+      revisions: async () => unchecked<DiffRevision[]>({}),
     },
   });
   // 実行
@@ -394,7 +395,7 @@ test("test_color_diff_blocks_when_section_deleted", async () => {
   // 検証
   const dels = [...colored.querySelectorAll('[data-kind="del"]')];
   expect(dels).toHaveLength(1);
-  const [del] = dels as [Element];
+  const [del] = unchecked<[Element]>(dels);
   expect(del.querySelector("h2")).not.toBeNull();
   expect(del.querySelectorAll("p")).toHaveLength(2);
   expect(del.querySelector("h2")?.hasAttribute("id")).toBe(false);

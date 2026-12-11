@@ -3,6 +3,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Metafile } from "esbuild";
 import { expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** プラグインのビルドを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -239,8 +240,8 @@ test("test_write_plugin_licenses_when_embedded_license_missing", async () => {
   );
   // 検証
   expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toContain("ajv");
-  expect((error as Error).message).toContain("scripts/licenses/ajv.txt");
+  expect(unchecked<Error>(error).message).toContain("ajv");
+  expect(unchecked<Error>(error).message).toContain("scripts/licenses/ajv.txt");
 });
 
 // 生成物だけを削除する（正常系）

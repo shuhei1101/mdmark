@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { TableOptions } from "../../../../src/table/table.part.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   findTag,
   findTags,
@@ -1525,7 +1526,7 @@ test("test_render_add_row", async () => {
 
 /** 部品設計の状態 RowOptions の引数 */
 const rowOptionsArgs = () =>
-  ({
+  unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態", "担当", "更新日"],
@@ -1541,7 +1542,7 @@ const rowOptionsArgs = () =>
     lockedRows: [1],
     rowClasses: ["", "", "is-withdrawn", ""],
     cellClasses: [{ row: 3, column: 2, className: "is-dirty" }],
-  }) as unknown as TableOptions;
+  });
 
 /** 部品設計の状態 AddInput の `addInput` */
 const addInputArgs = ({ key, error }: { key: string; error: string }) => ({
@@ -1571,12 +1572,12 @@ const cellTagOf = ({ row, column }: { row: string; column: number }): string =>
 test("test_render_table_when_row_options", async () => {
   // 準備
   const { renderTable } = await loadTable();
-  const selectedArgs = {
+  const selectedArgs = unchecked<TableOptions>({
     ...rowOptionsArgs(),
     rows: rowOptionsArgs().rows?.slice(0, 3),
     rowKeys: ["t-1", "t-2", "t-3"],
     selectedRow: 1,
-  } as unknown as TableOptions;
+  });
   // 実行
   const rows = bodyRowsOf(renderTable(rowOptionsArgs()));
   const selected = bodyRowsOf(renderTable(selectedArgs));
@@ -1604,7 +1605,7 @@ test("test_render_table_when_array_columns", async () => {
     values
       .map((value) => `<span class="mdmark-cell-chip">${value}</span>`)
       .join("");
-  const args = {
+  const args = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
@@ -1619,7 +1620,7 @@ test("test_render_table_when_array_columns", async () => {
     filterValues: [{ column: 4, values: ["設計", "表"], match: "all" }],
     openFilter: 4,
     arrayColumns: [4],
-  } as unknown as TableOptions;
+  });
   // 実行
   const html = renderTable(args);
   // 検証
@@ -1641,7 +1642,7 @@ test("test_render_table_when_array_columns", async () => {
 test("test_render_table_when_add_input", async () => {
   // 準備
   const { renderTable } = await loadTable();
-  const args = {
+  const args = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態", "担当", "更新日"],
@@ -1652,7 +1653,7 @@ test("test_render_table_when_add_input", async () => {
     rowKeys: ["t-1", "t-2"],
     addRow: true,
     addInput: addInputArgs({ key: "t-6", error: "" }),
-  } as unknown as TableOptions;
+  });
   // 実行
   const html = renderTable(args);
   // 検証
@@ -1718,7 +1719,7 @@ test("test_render_table_when_column_display_options", async () => {
   // 準備
   const { renderTable } = await loadTable();
   const columns = ["タイトル", "状態", "担当", "更新日"];
-  const narrow = {
+  const narrow = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter", "columns"],
     columns,
@@ -1731,8 +1732,8 @@ test("test_render_table_when_column_display_options", async () => {
       { column: 3, maxWidth: 767 },
     ],
     narrowHidden: [2, 3],
-  } as unknown as TableOptions;
-  const top = {
+  });
+  const top = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns,
@@ -1746,7 +1747,7 @@ test("test_render_table_when_column_display_options", async () => {
       ],
     ],
     valignTop: [0, 1, 2, 3],
-  } as unknown as TableOptions;
+  });
   // 実行
   const narrowHtml = renderTable(narrow);
   const topHtml = renderTable(top);
@@ -1785,7 +1786,7 @@ test("test_render_table_when_column_display_options", async () => {
 test("test_render_table_settings_when_narrow_hidden", async () => {
   // 準備
   const { renderTableSettings } = await loadTable();
-  const options = {
+  const options = unchecked<Parameters<typeof renderTableSettings>[0]>({
     id: "t1",
     columns: ["タイトル", "状態", "担当", "更新日"],
     order: [0, 1, 2, 3],
@@ -1793,7 +1794,7 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
     features: ["columns"],
     groups: [undefined, undefined, undefined, undefined],
     pinned: 0,
-  } as unknown as Parameters<typeof renderTableSettings>[0];
+  });
   // 実行
   const html = renderTableSettings({
     ...options,
@@ -1834,16 +1835,18 @@ test("test_render_plain_table_when_valign_top", async () => {
   // 準備
   const { renderPlainTable } = await loadTable();
   // 実行
-  const html = renderPlainTable({
-    kind: "data",
-    features: ["sort"],
-    columns: ["タイトル", "状態", "担当"],
-    rows: [
-      ["設計", "未着手", "佐藤"],
-      ["実装", "進行中", "鈴木"],
-    ],
-    valignTop: [0, 2],
-  } as unknown as TableOptions);
+  const html = renderPlainTable(
+    unchecked<TableOptions>({
+      kind: "data",
+      features: ["sort"],
+      columns: ["タイトル", "状態", "担当"],
+      rows: [
+        ["設計", "未着手", "佐藤"],
+        ["実装", "進行中", "鈴木"],
+      ],
+      valignTop: [0, 2],
+    }),
+  );
   // 検証
   const tds = startTags(html).filter((tag) => tag.startsWith("<td"));
   expect(tds).toHaveLength(6);
@@ -1882,7 +1885,7 @@ const drawerOptions = (html: string): (string | undefined)[] => {
 test("test_render_table_when_array_values_rendered", async () => {
   // 準備
   const { renderTable } = await loadTable();
-  const args = {
+  const args = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
@@ -1928,7 +1931,7 @@ test("test_render_table_when_array_values_rendered", async () => {
       { 4: [] },
       { 4: ["設計", "表", "図"] },
     ],
-  } as unknown as TableOptions;
+  });
   // 実行
   const html = renderTable(args);
   // 検証
@@ -1949,7 +1952,7 @@ test("test_render_table_when_array_values_rendered", async () => {
 test("test_render_table_when_filter_options", async () => {
   // 準備
   const { renderTable } = await loadTable();
-  const args = {
+  const args = unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態"],
@@ -1968,7 +1971,7 @@ test("test_render_table_when_filter_options", async () => {
       },
     ],
     openFilter: 1,
-  } as unknown as TableOptions;
+  });
   // 実行
   const html = renderTable(args);
   // 検証
@@ -2043,7 +2046,7 @@ test("test_render_table_when_sort_order", async () => {
     sortOrder: { 1: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 } },
   };
   const render = (extra: Record<string, unknown>) =>
-    renderTable({ ...base, ...extra } as unknown as TableOptions);
+    renderTable(unchecked<TableOptions>({ ...base, ...extra }));
   // 実行
   const descending = render({
     sort: { column: 1, direction: "descending" },

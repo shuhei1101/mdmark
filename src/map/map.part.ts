@@ -2,7 +2,6 @@ import type {
   MdmarkDiagramNode,
   MdmarkDiagramWire,
   MdmarkFlowDefinition,
-  MdmarkMermaidShape,
 } from "../diagram/definition.ts";
 import {
   createTips,
@@ -20,7 +19,7 @@ import {
 import { NOTE_OWNER_PREFIX, noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
-import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { iconNodeSvg, } from "../shared/icon-node.logic.ts";
 import { bundledIconNode, iconSvg } from "../shared/icons.part.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type {

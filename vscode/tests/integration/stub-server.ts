@@ -6,6 +6,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { unchecked } from "../../../tests/unchecked.ts";
 
 /** 配布物の拡張子ごとの `Content-Type` */
 const CONTENT_TYPES: Record<string, string> = {
@@ -46,7 +47,7 @@ type Stub = {
 const readJson = async (request: IncomingMessage): Promise<unknown> => {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
-    chunks.push(chunk as Buffer);
+    chunks.push(unchecked<Buffer>(chunk));
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 };
@@ -194,12 +195,12 @@ export const createStubServer = ({
       return;
     }
     if (path === "/mode" && request.method === "PUT") {
-      stub.mode = (await readJson(request)) as Mode;
+      stub.mode = unchecked<Mode>(await readJson(request));
       sendJson({ response, body: stub.mode });
       return;
     }
     if (path === "/tags" && request.method === "PUT") {
-      stub.tags = (await readJson(request)) as string[];
+      stub.tags = unchecked<string[]>(await readJson(request));
       sendJson({ response, body: stub.tags });
       return;
     }

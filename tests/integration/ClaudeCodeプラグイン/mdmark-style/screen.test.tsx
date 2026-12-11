@@ -1,4 +1,5 @@
 import { type Engine, expect, test } from "claude-code/testing";
+import { unchecked } from "../../../unchecked.ts";
 import {
   allTexts,
   DOCUMENT_PARTS_REPLY,
@@ -67,9 +68,11 @@ const mount = ({
     surface: options.surface,
     component: options.component,
     viewport: { columns: 88, rows: 40 },
-    props: (options.component === "UserMessage"
-      ? { text: options.text, origin: { kind: "composer" } }
-      : { text: options.text, isFirstOfReply: true }) as never,
+    props: unchecked<never>(
+      options.component === "UserMessage"
+        ? { text: options.text, origin: { kind: "composer" } }
+        : { text: options.text, isFirstOfReply: true },
+    ),
   });
 
 /** 用語集を指定した設定ファイルと用語集のファイル */
@@ -179,7 +182,9 @@ test("test_term_elements", async (...[$, on]) => {
         (await ui.find({ type: "Text", text: /^\[1\] WS: / }))?.props.dimColor,
       ).toBe(true);
     }
-    const band = (await message.drawn()) as { props?: Record<string, unknown> };
+    const band = unchecked<{ props?: Record<string, unknown> }>(
+      await message.drawn(),
+    );
     expect(band.props?.backgroundColor).toBe("#3a3a3a");
     expect(await message.find({ type: "Text", text: "❯" })).toBeDefined();
     await reply.unmount();
@@ -246,7 +251,7 @@ test("test_user_band_when_light_theme", async (...[$, on]) => {
     },
   });
   // 検証
-  const band = (await ui.drawn()) as { props?: Record<string, unknown> };
+  const band = unchecked<{ props?: Record<string, unknown> }>(await ui.drawn());
   expect(band.props?.backgroundColor).toBe("#f0f0f0");
   await ui.unmount();
 });

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { DiffSource } from "../../../../../../../../src/diff/source.ts";
+import { unchecked } from "../../../../../../../unchecked.ts";
 import {
   createMdmark,
   createRoot,
@@ -42,8 +43,9 @@ const createView = async ({
     ...(mdmark === undefined
       ? {}
       : {
-          mdmark: mdmark as Parameters<typeof createDocumentView>[0]["mdmark"] &
-            object,
+          mdmark: unchecked<
+            Parameters<typeof createDocumentView>[0]["mdmark"] & object
+          >(mdmark),
         }),
     ...options,
   });
@@ -273,7 +275,8 @@ test("test_render_when_switched_back", async () => {
   expect(record.mount).toHaveBeenCalledTimes(3);
   expect(
     record.mount.mock.calls.map(
-      (call: unknown[]) => (call[0] as { documentKey?: string }).documentKey,
+      (call: unknown[]) =>
+        unchecked<{ documentKey?: string }>(call[0]).documentKey,
     ),
   ).toEqual(["file:///a.md", "file:///b.md", "file:///a.md"]);
   expect(record.destroy).toHaveBeenCalledTimes(2);
@@ -467,8 +470,9 @@ test("test_audit", async () => {
     expect(violations).toEqual([
       { id: "color-contrast", impact: "serious", targets: ["#a"] },
     ]);
-    const runs = (globalThis as { __mdmarkAxeRuns?: unknown[] })
-      .__mdmarkAxeRuns;
+    const runs = unchecked<{ __mdmarkAxeRuns?: unknown[] }>(
+      globalThis,
+    ).__mdmarkAxeRuns;
     expect(runs).toEqual([{ include: [root], exclude: [element] }]);
   } finally {
     script.remove();

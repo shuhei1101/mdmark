@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type * as CommentListPartModule from "../../../../src/comments/comment-list.part.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   findTag,
   findTags,
@@ -207,15 +208,19 @@ test("test_render_comment_list_when_unanchored", async () => {
   const { renderCommentList } = await loadCommentList();
   const comments = [...COMMENTS, UNANCHORED];
   // 実行
-  const unanchored = renderCommentList({
-    comments,
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
-  const titled = renderCommentList({
-    comments,
-    unanchoredTitle: "スレッドへの返信",
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
+  const unanchored = renderCommentList(
+    unchecked<CommentListProps>({
+      comments,
+      id: "story-comment-list",
+    }),
+  );
+  const titled = renderCommentList(
+    unchecked<CommentListProps>({
+      comments,
+      unanchoredTitle: "スレッドへの返信",
+      id: "story-comment-list",
+    }),
+  );
   // 検証
   const first =
     findTags({ html: unanchored, needle: "mdmark-comment-list-doc" })[0] ?? "";
@@ -246,13 +251,15 @@ test("test_render_comment_list_when_removed", async () => {
   // 準備
   const { renderCommentList } = await loadCommentList();
   // 実行
-  const html = renderCommentList({
-    comments: COMMENTS,
-    actions: ACTIONS,
-    selected: ["c-1", "c-3"],
-    removed: ["c-3"],
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
+  const html = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: COMMENTS,
+      actions: ACTIONS,
+      selected: ["c-1", "c-3"],
+      removed: ["c-3"],
+      id: "story-comment-list",
+    }),
+  );
   // 検証
   const item = itemOf({ html, id: "c-3" });
   expect(findTag({ html: item, needle: "<li" })).toContain("is-removed");
@@ -274,22 +281,28 @@ test("test_render_comment_list_when_slots", async () => {
   const { renderCommentList } = await loadCommentList();
   const slots = { leadSlots: true, bodySlots: true, footerSlots: true };
   // 実行
-  const all = renderCommentList({
-    comments: COMMENTS,
-    id: "story-comment-list",
-    ...slots,
-  } as unknown as CommentListProps);
-  const removed = renderCommentList({
-    comments: COMMENTS,
-    removed: ["c-3"],
-    id: "story-comment-list",
-    ...slots,
-  } as unknown as CommentListProps);
-  const footerOnly = renderCommentList({
-    comments: COMMENTS,
-    footerSlots: true,
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
+  const all = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: COMMENTS,
+      id: "story-comment-list",
+      ...slots,
+    }),
+  );
+  const removed = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: COMMENTS,
+      removed: ["c-3"],
+      id: "story-comment-list",
+      ...slots,
+    }),
+  );
+  const footerOnly = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: COMMENTS,
+      footerSlots: true,
+      id: "story-comment-list",
+    }),
+  );
   // 検証
   for (const id of ["c-1", "c-2", "c-3"]) {
     const item = itemOf({ html: all, id });
@@ -380,25 +393,31 @@ test("test_render_comment_list_when_location", async () => {
   // 準備
   const { renderCommentList } = await loadCommentList();
   // 実行
-  const located = renderCommentList({
-    comments: LOCATED,
-    quoteLines: 2,
-    removed: ["c-3"],
-    unanchoredTitle: "スレッドへの返信",
-    actions: ACTIONS,
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
-  const editing = renderCommentList({
-    comments: LOCATED.slice(2, 4),
-    quoteLines: 2,
-    editing: { id: "c-1", value: "バージョンを固定した URL の例を追加する" },
-    actions: ACTIONS,
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
-  const unclamped = renderCommentList({
-    comments: LOCATED,
-    id: "story-comment-list",
-  } as unknown as CommentListProps);
+  const located = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: LOCATED,
+      quoteLines: 2,
+      removed: ["c-3"],
+      unanchoredTitle: "スレッドへの返信",
+      actions: ACTIONS,
+      id: "story-comment-list",
+    }),
+  );
+  const editing = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: LOCATED.slice(2, 4),
+      quoteLines: 2,
+      editing: { id: "c-1", value: "バージョンを固定した URL の例を追加する" },
+      actions: ACTIONS,
+      id: "story-comment-list",
+    }),
+  );
+  const unclamped = renderCommentList(
+    unchecked<CommentListProps>({
+      comments: LOCATED,
+      id: "story-comment-list",
+    }),
+  );
   // 検証
   const root = findTag({ html: located, needle: 'class="mdmark-comment-list' });
   expect(root).toContain("has-quote-lines");

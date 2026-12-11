@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../unchecked.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -906,10 +907,12 @@ test("test_shared_side", async () => {
       }),
     );
   // 同じノードの同じ辺の端（hub の同じ x か同じ y に並ぶ端）をまとめ、2 本以上の辺ごとに確かめる
-  const hubEnds = ends.flatMap((wire) => [
-    ...(wire.id.startsWith("hub->") ? [wire.start] : []),
-    ...(wire.id.endsWith("->hub") ? [wire.end] : []),
-  ]) as Array<[number, number]>;
+  const hubEnds = unchecked<Array<[number, number]>>(
+    ends.flatMap((wire) => [
+      ...(wire.id.startsWith("hub->") ? [wire.start] : []),
+      ...(wire.id.endsWith("->hub") ? [wire.end] : []),
+    ]),
+  );
   expect(hubEnds).toHaveLength(6);
   const sides = new Map<string, number[]>();
   for (const [x, y] of hubEnds) {

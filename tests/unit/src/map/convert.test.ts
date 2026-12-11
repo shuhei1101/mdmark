@@ -3,6 +3,7 @@ import { parseMapData } from "../../../../src/map/data.ts";
 import { parseErDiagram } from "../../../../src/map/er.ts";
 import { parseFlowchart } from "../../../../src/map/flowchart.ts";
 import { parseSequence } from "../../../../src/map/sequence.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   erText,
   shopEr,
@@ -233,7 +234,7 @@ test("test_flow_to_map", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(read.definition as never);
+  const result = flowToMap(unchecked<never>(read.definition));
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const chart = parseFlowchart(mermaid);
@@ -277,7 +278,7 @@ test("test_flow_to_map_when_judgement", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(read.definition as never);
+  const result = flowToMap(unchecked<never>(read.definition));
   // 検証
   const chart = parseFlowchart(rangeParts(result.lines).mermaid);
   const shapeOf = (id: string) =>
@@ -321,7 +322,7 @@ test("test_flow_to_map_when_id_unreadable", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(read.definition as never);
+  const result = flowToMap(unchecked<never>(read.definition));
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const chart = parseFlowchart(mermaid);
@@ -354,7 +355,7 @@ test("test_flow_to_map_when_name_has_symbols", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(read.definition as never);
+  const result = flowToMap(unchecked<never>(read.definition));
   // 検証
   const chart = parseFlowchart(rangeParts(result.lines).mermaid);
   expect(chart.problems).toEqual([]);
@@ -371,7 +372,7 @@ test("test_sequence_to_map", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = sequenceToMap(read.definition as never);
+  const result = sequenceToMap(unchecked<never>(read.definition));
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const sequence = parseSequence(mermaid);
@@ -418,7 +419,7 @@ test("test_sequence_to_map_when_id_unreadable", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = sequenceToMap(read.definition as never);
+  const result = sequenceToMap(unchecked<never>(read.definition));
   // 検証
   const sequence = parseSequence(rangeParts(result.lines).mermaid);
   expect(sequence.problems).toEqual([]);

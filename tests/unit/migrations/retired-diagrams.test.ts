@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { parse } from "yaml";
 import type { convertRetiredDiagrams } from "../../../src/map/convert.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 import {
   RETIRED_DOCUMENT,
@@ -120,7 +121,9 @@ test("test_migrate_retired_diagrams", async () => {
     map: { kinds: unknown; lines: unknown };
   } = parse(text);
   expect(text.startsWith(CONFIG)).toBe(true);
-  expect(config.build).toEqual((parse(CONFIG) as { build: unknown }).build);
+  expect(config.build).toEqual(
+    unchecked<{ build: unknown }>(parse(CONFIG)).build,
+  );
   expect(config.map.kinds).toEqual(RETIRED_KINDS);
   expect(config.map.lines).toEqual(RETIRED_LINES);
   expect(result.changed).toEqual(["docs/reply.md", "notes/extra.md"]);

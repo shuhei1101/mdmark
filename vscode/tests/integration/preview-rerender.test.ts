@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import { unchecked } from "../../../tests/unchecked.ts";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
 import {
   audit,
@@ -347,7 +348,8 @@ suite("プレビューを再描画する", () => {
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
     assert.ok(sent[0]?.markdown.startsWith("# 見出し 3"));
-    const sentAt = record.sentAt[record.sent.indexOf(sent[0] as never)] ?? 0;
+    const sentAt =
+      record.sentAt[record.sent.indexOf(unchecked<never>(sent[0]))] ?? 0;
     assert.ok(
       sentAt - lastEdit >= SETTING_DEFAULTS.updateDelayMs - TIMER_TOLERANCE_MS,
       `最後の書き換えから ${sentAt - lastEdit} ms`,
@@ -483,10 +485,8 @@ suite("プレビューを再描画する", () => {
     const node = '[data-diagram="map"] .mdmark-diagram-node[data-node="doc"]';
     // 最後に送信した render の store の形状
     const lastShape = () =>
-      (
-        renders(record).at(-1)?.config.map as
-          | { kinds?: { store?: { shape?: string } } }
-          | undefined
+      unchecked<{ kinds?: { store?: { shape?: string } } } | undefined>(
+        renders(record).at(-1)?.config.map,
       )?.kinds?.store?.shape;
     // 実行
     await writeFixture({
@@ -1163,10 +1163,9 @@ suite("プレビューを再描画する", () => {
         vscode.Uri.file(join(workspaceDir(), "config", "libs", "my-lib.js")),
       )
       .toString();
-    const libraries = renders(record)[0]?.config.libraries as Record<
-      string,
-      string
-    >;
+    const libraries = unchecked<Record<string, string>>(
+      renders(record)[0]?.config.libraries,
+    );
     assert.strictEqual(libraries["my-lib"], expected);
     await waitFor({
       condition: async () =>
@@ -1276,7 +1275,7 @@ suite("プレビューを再描画する", () => {
       library.listen(0, "127.0.0.1", resolve),
     );
     try {
-      const origin = `http://127.0.0.1:${(library.address() as AddressInfo).port}`;
+      const origin = `http://127.0.0.1:${unchecked<AddressInfo>(library.address()).port}`;
       await writeFixture({
         relative: "guide.md",
         content: '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',

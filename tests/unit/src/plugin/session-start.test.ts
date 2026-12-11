@@ -4,6 +4,7 @@ import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** SessionStart のフックを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSessionStart = () =>
@@ -30,14 +31,14 @@ const listen = async (): Promise<number> => {
   const server = createServer();
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return (server.address() as AddressInfo).port;
+  return unchecked<AddressInfo>(server.address()).port;
 };
 
 /** 空いたポートを取って閉じ、待ち受けていないポートを返却する */
 const closedPort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(server.address());
   await new Promise<void>((resolve) => server.close(() => resolve()));
   return port;
 };

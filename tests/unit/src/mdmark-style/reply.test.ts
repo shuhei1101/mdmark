@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createFakeEngine,
   FAKE_ELEMENTS,
@@ -270,7 +271,7 @@ const wsMark = ({ line, start }: { line: number; start: number }) => ({
 /** 下線を付けた Text の文字 */
 const underlined = (node: unknown) =>
   findNodes({
-    node: node as FakeNode,
+    node: unchecked<FakeNode>(node),
     match: (n) => n.type === "Text" && n.props.underline === true,
   }).map(textOf);
 
@@ -329,13 +330,13 @@ test("test_render_fold", async () => {
   const draw = () =>
     renderFold({ key: "fold-test-1", title: "用語", body, context });
   // 実行
-  const closed = draw() as FakeNode;
+  const closed = unchecked<FakeNode>(draw());
   const [button] = findNodes({
     node: closed,
     match: (n) => n.type === "Button",
   });
   await pressButton(button);
-  const opened = draw() as FakeNode;
+  const opened = unchecked<FakeNode>(draw());
   // 検証
   expect(button?.props.label).toBe("▸ 用語");
   expect(textOf(closed)).not.toContain("中身");
@@ -501,7 +502,7 @@ test("test_render_block_table_when_inline_marks", async () => {
   const $ = createFakeEngine();
   const borders = (node: unknown) =>
     findNodes({
-      node: node as FakeNode,
+      node: unchecked<FakeNode>(node),
       match: (n) => n.type === "Text" && textOf(n).includes("─"),
     }).map(textOf);
   // 実行

@@ -34,7 +34,6 @@ import {
   isSortOrder,
   TOTAL_CALCS,
   TOTAL_LABELS,
-  type TotalCalc,
 } from "./table.logic.ts";
 import {
   isCheckValue,

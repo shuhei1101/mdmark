@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 
 /** 描画のインターフェースのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRender = () => import("../../../scripts/storybook-render.ts");
@@ -50,7 +51,7 @@ const listen = async (server: Server): Promise<number> => {
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  return (server.address() as AddressInfo).port;
+  return unchecked<AddressInfo>(server.address()).port;
 };
 
 /** 標準エラーへの出力を集め、集めた文字列を返却する関数を返却する */

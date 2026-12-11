@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
+import { unchecked } from "../../../tests/unchecked.ts";
 import {
   EXTENSION_ID,
   installMessages,
@@ -20,7 +21,7 @@ const OPEN_SETTINGS_COMMAND = "workbench.action.openSettings";
 suite("設定を開く", () => {
   /** 設定画面を開くコマンドに指定された引数 */
   const calls: unknown[][] = [];
-  const target = vscode.commands as unknown as Record<string, unknown>;
+  const target = unchecked<Record<string, unknown>>(vscode.commands);
   let original: typeof vscode.commands.executeCommand;
 
   suiteSetup(() => {

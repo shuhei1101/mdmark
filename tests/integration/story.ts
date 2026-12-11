@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
+import { unchecked } from "../unchecked.ts";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
 
@@ -396,15 +397,13 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: {
-          run: (...args: [context: Element, options: object]) => Promise<{
-            violations: Array<{ nodes: Array<{ target: string[] }> }>;
-          }>;
-        };
-      }
-    ).axe;
+    const axe = unchecked<{
+      axe: {
+        run: (...args: [context: Element, options: object]) => Promise<{
+          violations: Array<{ nodes: Array<{ target: string[] }> }>;
+        }>;
+      };
+    }>(window).axe;
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
     const result = await axe.run(stage, {
@@ -413,7 +412,7 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
     return result.violations.flatMap((violation) =>
       violation.nodes.map(
         (node) =>
-          `${node.target.join(" ")} ${(node as unknown as { failureSummary?: string }).failureSummary ?? ""}`,
+          `${node.target.join(" ")} ${(unchecked<{ failureSummary?: string }>(node)).failureSummary ?? ""}`,
       ),
     );
   });

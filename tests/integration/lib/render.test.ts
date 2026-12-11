@@ -8,6 +8,7 @@ import type {
   MdmarkIndex,
   MdmarkReferences,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_COUNT_TEXT,
   LENGTH_TIME_TEXT,
@@ -674,7 +675,7 @@ test("test_normal_when_table_feature_errors", async () => {
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(3);
-  const [a, b, c] = wrappers as [string, string, string];
+  const [a, b, c] = unchecked<[string, string, string]>(wrappers);
   const wrapperTag = (part: string): string => part.slice(0, part.indexOf(">"));
   // 表 A: 読み込めた計算だけを当て、隠す列は適用しない
   expect(wrapperTag(a)).toContain('data-total="2:avg"');
@@ -995,7 +996,7 @@ test("test_normal_when_table_column_errors", async () => {
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(4);
-  const [a, b, c, d] = wrappers as [string, string, string, string];
+  const [a, b, c, d] = unchecked<[string, string, string, string]>(wrappers);
   const wrapperTag = (part: string): string => part.slice(0, part.indexOf(">"));
   // 表 A: 広く取る列だけを当て、表に無い列名を 1 つの警告に出す
   expect(findTags({ html: a, needle: "mdmark-wide" })).toHaveLength(2);

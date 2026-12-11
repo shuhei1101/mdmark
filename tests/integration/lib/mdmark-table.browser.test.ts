@@ -10,6 +10,7 @@ import type {
   MdmarkTableState,
 } from "../../../src/index.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {
@@ -870,7 +871,7 @@ test("test_error_when_sort_order_invalid", async () => {
     const assignInvalid = () =>
       Object.assign(element, {
         columns: columns({
-          state: { sortOrder: sortOrder as Record<string, number> },
+          state: { sortOrder: unchecked<Record<string, number>>(sortOrder) },
         }),
         rows: rows(),
         features: features(),
@@ -982,7 +983,9 @@ test("test_normal_when_row_focused", async () => {
       features: features(),
     },
   });
-  const table = element as TableElement & { focusRow: (key: string) => void };
+  const table = unchecked<TableElement & { focusRow: (key: string) => void }>(
+    element,
+  );
   // 実行
   table.focusRow("R5");
   await new Promise((resolve) => requestAnimationFrame(resolve));

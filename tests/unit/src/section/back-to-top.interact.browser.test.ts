@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** 先頭へ戻るボタンの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -80,14 +81,13 @@ const avoidedRight = (obstacle: HTMLElement): string => {
 
 /** `matchMedia` を、動きを減らす設定に該当するかを決めた偽物に替える */
 const fakeReducedMotion = (reduce: boolean): void => {
-  window.matchMedia = vi.fn(
-    (query: string) =>
-      ({
-        matches: reduce && query === "(prefers-reduced-motion: reduce)",
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
+  window.matchMedia = vi.fn((query: string) =>
+    unchecked<MediaQueryList>({
+      matches: reduce && query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
   );
 };
 
@@ -195,8 +195,8 @@ test("test_attach_back_to_top_when_pressed", async () => {
   fakeReducedMotion(false);
   findButton(el).click();
   // 検証
-  const calls = scrollTo.mock.calls.map(
-    (call) => call[0] as unknown as ScrollToOptions,
+  const calls = scrollTo.mock.calls.map((call) =>
+    unchecked<ScrollToOptions>(call[0]),
   );
   expect(calls).toEqual([
     { top: expectedTop, behavior: "auto" },

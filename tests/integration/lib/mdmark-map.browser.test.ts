@@ -2,6 +2,7 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkNodeClickDetail } from "../../../src/index.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -439,12 +440,12 @@ const toBase64 = (buffer: ArrayBuffer): string => {
 
 /** jsDelivr の mermaid への要求を、結合テストの開発サーバーが配る同じ版の mermaid に差し替える。返却する関数で差し替えを削除する */
 const serveMermaidLocally = async (): Promise<() => Promise<void>> => {
-  const session = cdp() as unknown as CdpSession;
+  const session = unchecked<CdpSession>(cdp());
   session.on("Fetch.requestPaused", (params: unknown) => {
-    const { requestId, request } = params as {
+    const { requestId, request } = unchecked<{
       requestId: string;
       request: { url: string };
-    };
+    }>(params);
     const rest = request.url.slice(MERMAID_CDN.length);
     void fetch(`/fixtures/mermaid/map/${rest}`)
       .then((response) => response.arrayBuffer())

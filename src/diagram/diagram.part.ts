@@ -2,7 +2,7 @@ import { renderCodeRaw } from "../code-block/code-block.part.ts";
 import { noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
-import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { iconNodeSvg, } from "../shared/icon-node.logic.ts";
 import {
   bundledIconNode,
   type IconName,

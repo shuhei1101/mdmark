@@ -1,6 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkParamChangeDetail } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 操作できる部品のカスタム要素のプロパティ */
 type ParamElement = HTMLElement & { definition?: unknown };
@@ -71,7 +72,7 @@ const rateDefinition = (): Record<string, unknown> => ({
 const drawParam = async () => {
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-param-graph") as ParamElement,
+    unchecked<ParamElement>(document.createElement("mdmark-param-graph")),
   );
   const changes: MdmarkParamChangeDetail[] = [];
   element.addEventListener("mdmark-param-change", (event) => {
@@ -117,10 +118,10 @@ test("test_error_when_definition_invalid", async () => {
   // 準備
   await loadBuilt();
   const element = place(
-    document.createElement("mdmark-param-graph") as ParamElement,
+    unchecked<ParamElement>(document.createElement("mdmark-param-graph")),
   );
   const definition = rateDefinition();
-  const table = { ...(definition.table as Record<string, unknown>) };
+  const table = { ...unchecked<Record<string, unknown>>(definition.table) };
   delete table["10"];
   // 実行
   expect(() => {

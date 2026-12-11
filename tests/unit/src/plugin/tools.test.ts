@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ToolDefinition } from "../../../../src/plugin/tools.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeDist, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, setUpChangeTogetherRepository } from "../../helpers/git.ts";
 
@@ -16,7 +17,7 @@ const createTempDir = useTempDirs();
 
 /** ツールの結果のテキストを並べる */
 const textsOf = (result: { content: unknown[] }): string[] => {
-  return (result.content as { type: string; text: string }[]).map(
+  return unchecked<{ type: string; text: string }[]>(result.content).map(
     (item) => item.text,
   );
 };
@@ -182,10 +183,9 @@ test("test_call_tool_when_project_dir", async () => {
   // 検証
   expect(result.isError).toBeFalsy();
   expect(run).toHaveBeenCalledTimes(1);
-  const [args, context] = run.mock.calls[0] as unknown as [
-    Record<string, unknown>,
-    { projectDir: string },
-  ];
+  const [args, context] = unchecked<
+    [Record<string, unknown>, { projectDir: string }]
+  >(run.mock.calls[0]);
   expect(args).toEqual({ config: "a.yaml" });
   expect(context.projectDir).toBe(projectDir);
 });
@@ -410,7 +410,7 @@ test("test_run_check_tool", async () => {
   // 実行
   const result = await runCheckTool({ args: {}, context });
   // 検証
-  const issues = result.json?.issues as { kind: string }[];
+  const issues = unchecked<{ kind: string }[]>(result.json?.issues);
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
     1,
   );
@@ -450,7 +450,7 @@ test("test_run_check_tool_when_base_unknown", async () => {
     context,
   }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toBe((cli as Error).message);
+  expect(unchecked<Error>(error).message).toBe(unchecked<Error>(cli).message);
 });
 
 // text と file・key で mdmark check と同じずれを返却する（正常系）
@@ -484,13 +484,17 @@ test("test_run_check_tool_when_text_and_key", async () => {
   });
   // 検証
   const pick = (result: typeof byText) =>
-    (
-      (result.json?.issues ?? []) as {
+    unchecked<
+      {
         file: string;
         where: string;
         kind: string;
       }[]
-    ).map(({ file, where, kind }) => ({ file, where, kind }));
+    >(result.json?.issues ?? []).map(({ file, where, kind }) => ({
+      file,
+      where,
+      kind,
+    }));
   expect(pick(byText)).toEqual([
     { file: "-", where: "3", kind: "unknown_mark" },
   ]);

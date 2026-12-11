@@ -1,6 +1,7 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, commitAll, git, initRepository } from "../../helpers/git.ts";
 
@@ -76,8 +77,8 @@ test("test_changed_paths_since_when_ref_unknown", async () => {
   }).catch((caught: unknown) => caught);
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toContain("no-such-ref");
-  expect((error as Error).message).toContain("fetch-depth");
+  expect(unchecked<Error>(error).message).toContain("no-such-ref");
+  expect(unchecked<Error>(error).message).toContain("fetch-depth");
 });
 
 // git のリポジトリの中に無いフォルダは CliError にする（異常系）
@@ -94,7 +95,7 @@ test("test_changed_paths_since_when_not_repository", async () => {
   }).catch((caught: unknown) => caught);
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect((error as Error).message).toContain("main");
+  expect(unchecked<Error>(error).message).toContain("main");
 });
 
 // `-` で始まる ref を git の引数に指定しない（異常系）

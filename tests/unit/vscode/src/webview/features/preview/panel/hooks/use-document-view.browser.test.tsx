@@ -1,5 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
+import { unchecked } from "../../../../../../../../unchecked.ts";
 import { createMdmark, renderMessage } from "../../../../webview-helpers.ts";
 
 /** 描いた文書の hook を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -28,11 +29,11 @@ test("test_use_document_view", async () => {
   rerender(<Probe />);
   rerender(<Probe />);
   // 実行
-  const view = views[0] as {
+  const view = unchecked<{
     useMdmark: (value: never) => void;
     render: (message: ReturnType<typeof renderMessage>) => void;
-  };
-  view.useMdmark(mdmark as never);
+  }>(views[0]);
+  view.useMdmark(unchecked<never>(mdmark));
   view.render(renderMessage({ markdown: "# 本文" }));
   rerender(<Probe />);
   rerender(<Probe />);

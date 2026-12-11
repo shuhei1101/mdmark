@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { Mark } from "../../../../src/render/marks.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { parseWithRules } from "../../helpers/core-rules.ts";
 import { findTag, findTags, innerHtml } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -15,7 +16,7 @@ const galleryMark = async (markdown: string) => {
   if (mark === undefined) {
     throw new Error("ギャラリーのマーカーが無い");
   }
-  return mark.meta as Mark;
+  return unchecked<Mark>(mark.meta);
 };
 
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */

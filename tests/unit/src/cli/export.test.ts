@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createIo,
   useTempDirs,
@@ -867,9 +868,11 @@ test("test_prepare_embeds_without_markdown", async () => {
     out: join(dir, "guide.html"),
   });
   // 検証
-  const doc = result.payload.docs[0] as unknown as Record<string, unknown> & {
-    rendered: { html: string };
-  };
+  const doc = unchecked<
+    Record<string, unknown> & {
+      rendered: { html: string };
+    }
+  >(result.payload.docs[0]);
   expect(doc).not.toHaveProperty("markdown");
   expect(doc.rendered.html).toMatch(/src="data:image\/png;base64,[^"\s]+"/);
   expect(doc.rendered.html).toContain("取り込んだ文。");

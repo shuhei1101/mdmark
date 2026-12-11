@@ -11,6 +11,7 @@ import {
 } from "@modelcontextprotocol/client";
 import type { McpHttpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** HTTP の待ち受けを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadHttp = () => import("../../../../src/plugin/http.ts");
@@ -34,7 +35,7 @@ afterEach(async () => {
 const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = probe.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(probe.address());
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;
 };
@@ -51,7 +52,7 @@ const listen = async (
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  port = (server.address() as AddressInfo).port;
+  port = unchecked<AddressInfo>(server.address()).port;
   return port;
 };
 
@@ -61,7 +62,7 @@ const createHandler = (): {
   fetch: ReturnType<typeof vi.fn>;
 } => {
   const fetch = vi.fn(async () => new Response("ok", { status: 200 }));
-  return { handler: { fetch } as unknown as McpHttpHandler, fetch };
+  return { handler: unchecked<McpHttpHandler>({ fetch }), fetch };
 };
 
 // localhost の /mcp はハンドラーへ指定する（正常系）

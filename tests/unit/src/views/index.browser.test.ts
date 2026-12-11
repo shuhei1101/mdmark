@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as IndexModule from "../../../../src/views/index.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -362,7 +363,7 @@ const slotView = async (): Promise<HTMLElement> => {
     renderView({
       columns: COLUMNS,
       items: ITEMS.map((item) =>
-        COLUMNS.map((column) => item[column as keyof typeof item]),
+        COLUMNS.map((column) => item[unchecked<keyof typeof item>(column)]),
       ),
       group: "状態",
       keys: KEYS.slice(0, 3),
@@ -438,7 +439,7 @@ test("test_fill_card_slots_when_failed", async () => {
     if (item.key === "T1") {
       throw new Error("描けない");
     }
-    return (item.key === "T2" ? 3 : starCard(item)) as unknown as Node;
+    return unchecked<Node>(item.key === "T2" ? 3 : starCard(item));
   };
   // 実行
   fillCardSlots({
@@ -488,7 +489,7 @@ test("test_select_view_item", async () => {
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
     (candidate) => candidate.textContent?.includes("未着手"),
   );
-  (label?.control as HTMLInputElement | undefined)?.click();
+  unchecked<HTMLInputElement | undefined>(label?.control)?.click();
   const row = el.querySelector<HTMLElement>(
     '.mdmark-view-table tr[data-key="T3"]',
   );
@@ -664,12 +665,12 @@ test("test_draw_view_when_drag_scroll", async () => {
 // 背景のドラッグだけでスクロールし、しきい値以下の動きはドラッグにしない（正常系）
 test("test_attach_board_drag_scroll", async () => {
   // 準備
-  const views = (await loadViews()) as unknown as {
+  const views = unchecked<{
     attachBoardDragScroll: (board: HTMLElement) => {
       detach: () => void;
       wasDragged: () => boolean;
     };
-  };
+  }>(await loadViews());
   const el = await wideBoard({});
   const board = el.querySelector<HTMLElement>(".mdmark-view-board");
   if (!board) {

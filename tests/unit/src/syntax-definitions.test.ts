@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { unchecked } from "../../unchecked.ts";
 
 /** 記法・機能の定義を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDefinitions = () => import("../../../src/syntax-definitions.ts");
@@ -14,7 +15,7 @@ const readRepoFile = (path: string) => readFile(join(ROOT, path), "utf8");
 
 /** 設計書の YAML を読み込む */
 const readYaml = async (path: string): Promise<Record<string, unknown>> =>
-  parse(await readRepoFile(path)) as Record<string, unknown>;
+  unchecked<Record<string, unknown>>(parse(await readRepoFile(path)));
 
 /** 設計書の行 */
 type DesignRow = { key: string; default?: unknown; description?: unknown };
@@ -94,7 +95,7 @@ test("test_feature_defaults_match_config_design", async () => {
   // 準備
   const { featureDefaults } = await loadDefinitions();
   const design = await readYaml("docs/config/CFG-472-3.yaml");
-  const rows = (design.settings as DesignRow[]).filter((row) =>
+  const rows = unchecked<DesignRow[]>(design.settings).filter((row) =>
     /^features\.[^.]+$/.test(row.key),
   );
   const expected = Object.fromEntries(
@@ -209,7 +210,9 @@ test("test_syntax_mark_features_match_guide", async () => {
   const listed = Object.fromEntries(
     Object.entries(features).filter(
       ([name]) =>
-        !(RETIRED_DIAGRAM_DIRECTIVES as readonly string[]).includes(name),
+        !unchecked<readonly string[]>(RETIRED_DIAGRAM_DIRECTIVES).includes(
+          name,
+        ),
     ),
   );
   expect(listed).toEqual(expected);
@@ -266,7 +269,7 @@ test("test_mark_defaults_keys_in_schema", async () => {
       (definition.schema satisfies { properties?: object }).properties ?? {},
     );
     for (const key of Object.keys(
-      markDefaults(name as keyof typeof MARK_DEFINITIONS),
+      markDefaults(unchecked<keyof typeof MARK_DEFINITIONS>(name)),
     )) {
       expect(properties, `${name}.${key}`).toContain(key);
     }
@@ -284,13 +287,15 @@ test("test_mark_defaults_match_data_design", async () => {
     if (!String(data.lead).includes("マーカー 1 つの設定")) {
       continue;
     }
-    const table = String((data.refs as string[])[0]).match(
+    const table = String(unchecked<string[]>(data.refs)[0]).match(
       /#tables\[([^\]]+)\]/,
     )?.[1];
     const name = (table ?? "").replaceAll("_", "-");
     expect(Object.keys(MARK_DEFINITIONS), name).toContain(name);
-    const defaults = markDefaults(name as keyof typeof MARK_DEFINITIONS);
-    const fixed = fixedOmittedValues(data.fields as DesignRow[]);
+    const defaults = markDefaults(
+      unchecked<keyof typeof MARK_DEFINITIONS>(name),
+    );
+    const fixed = fixedOmittedValues(unchecked<DesignRow[]>(data.fields));
     for (const [key, value] of Object.entries(fixed)) {
       expect(defaults[key], `${name}.${key}`).toEqual(value);
     }

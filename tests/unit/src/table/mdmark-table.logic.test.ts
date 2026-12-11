@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 表のカスタム要素の指定の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLogic = () => import("../../../../src/table/mdmark-table.logic.ts");
@@ -108,12 +109,12 @@ test("test_check_table_spec_when_value_invalid", async () => {
   const withObject = rows();
   withObject[0] = {
     key: "R1",
-    values: { ...withObject[0].values, owner: {} as unknown as string },
+    values: { ...withObject[0].values, owner: unchecked<string>({}) },
   };
   const withNaN = rows();
   withNaN[0] = {
     key: "R1",
-    values: { ...withNaN[0].values, owner: Number.NaN as unknown as string },
+    values: { ...withNaN[0].values, owner: unchecked<string>(Number.NaN) },
   };
   // 実行
   const objectIssue = checkTableSpec({
@@ -136,7 +137,7 @@ test("test_check_table_spec_when_first_column_hidden", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const hidden = columns();
-  hidden[0] = { ...hidden[0], hidden: true } as (typeof hidden)[0];
+  hidden[0] = unchecked<(typeof hidden)[0]>({ ...hidden[0], hidden: true });
   // 実行
   const issue = checkTableSpec({
     columns: hidden,
@@ -303,11 +304,11 @@ test("test_check_table_spec_when_row_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const editable = rowOptionsSpec();
-  (editable.rows[1] as Record<string, unknown>).editable = "no";
+  unchecked<Record<string, unknown>>(editable.rows[1]).editable = "no";
   const numbers = rowOptionsSpec();
-  (numbers.rows[0].values as Record<string, unknown>).tags = [1, 2];
+  unchecked<Record<string, unknown>>(numbers.rows[0].values).tags = [1, 2];
   const validate = rowOptionsSpec();
-  (validate.features.add as Record<string, unknown>).validateKey = "T-";
+  unchecked<Record<string, unknown>>(validate.features.add).validateKey = "T-";
   // 実行
   const paths = [editable, numbers, validate].map(
     (spec) => checkTableSpec(spec)?.path,
@@ -334,7 +335,7 @@ test("test_to_table_options_when_row_options", async () => {
         editable: true,
       },
     ],
-    rows: [
+    rows: unchecked<MdmarkTableRow[]>([
       { key: "R1", values: { title: "a", tags: ["設計"] } },
       { key: "R2", values: { title: "b", tags: [] }, editable: false },
       { key: "R3", values: { title: "c" }, className: "is-withdrawn" },
@@ -343,7 +344,7 @@ test("test_to_table_options_when_row_options", async () => {
         values: { title: "d" },
         cellClassNames: { owner: "is-dirty", gone: "x" },
       },
-    ] as MdmarkTableRow[],
+    ]),
     features: undefined,
   };
   // 実行
@@ -663,12 +664,14 @@ test("test_check_table_spec_when_edit_caret", async () => {
     duplicateKeyMessage: "{key} はすでにあります",
   };
   // 実行
-  const valid = checkTableSpec({
-    columns: caretColumns("select"),
-    rows: rows(),
-    features: { add: messages },
-    editCaret: "pointer",
-  } as Spec);
+  const valid = checkTableSpec(
+    unchecked<Spec>({
+      columns: caretColumns("select"),
+      rows: rows(),
+      features: { add: messages },
+      editCaret: "pointer",
+    }),
+  );
   const paths = [
     {
       columns: columns(),
@@ -682,7 +685,7 @@ test("test_check_table_spec_when_edit_caret", async () => {
       rows: rows(),
       features: { add: { ...messages, duplicateKeyMessage: "" } },
     },
-  ].map((spec) => checkTableSpec(spec as Spec)?.path);
+  ].map((spec) => checkTableSpec(unchecked<Spec>(spec))?.path);
   // 検証
   expect(valid).toBeUndefined();
   expect(paths).toEqual([
@@ -703,13 +706,15 @@ test("test_check_new_row_key_when_messages_given", async () => {
   ];
   // 実行
   const messages = ["", "T-3", "$&"].map((key) =>
-    checkNewRowKey({
-      key,
-      values: {},
-      rows: existing,
-      emptyKeyMessage: "ID を入力してください",
-      duplicateKeyMessage: "{key} はすでにあります（{key}）",
-    } as Options),
+    checkNewRowKey(
+      unchecked<Options>({
+        key,
+        values: {},
+        rows: existing,
+        emptyKeyMessage: "ID を入力してください",
+        duplicateKeyMessage: "{key} はすでにあります（{key}）",
+      }),
+    ),
   );
   // 検証
   expect(messages).toEqual([
@@ -756,13 +761,13 @@ test("test_to_table_options_when_filter_options", async () => {
         render: ({ value }: { value: unknown }) => String(value),
       },
     ],
-    rows: [
+    rows: unchecked<MdmarkTableRow[]>([
       {
         key: "R1",
         values: { state: "未着手", memo: "x", tags: ["設計", "表"] },
       },
       { key: "R2", values: { state: "完了", memo: "y", tags: null } },
-    ] as MdmarkTableRow[],
+    ]),
     features: undefined,
   };
   // 実行

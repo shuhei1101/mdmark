@@ -7,7 +7,6 @@ import {
   resolve,
   sep,
 } from "node:path";
-import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import {
   isMarkdownPath,

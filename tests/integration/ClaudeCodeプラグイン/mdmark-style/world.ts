@@ -1,5 +1,6 @@
 import type { On } from "claude-code";
 import { mock } from "claude-code/testing";
+import { unchecked } from "../../../unchecked.ts";
 
 /** プラグインの名前 */
 export const PLUGIN = "mdmark-style";
@@ -166,7 +167,7 @@ export const nodesOf = ({
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return [];
   }
-  const drawn = node as DrawnNode;
+  const drawn = unchecked<DrawnNode>(node);
   return [
     ...(match(drawn) ? [drawn] : []),
     ...(drawn.children ?? []).flatMap((child) =>
@@ -183,7 +184,7 @@ export const textOf = (node: unknown): string => {
   if (typeof node !== "object" || node === null) {
     return "";
   }
-  return ((node as DrawnNode).children ?? []).map(textOf).join("");
+  return (unchecked<DrawnNode>(node).children ?? []).map(textOf).join("");
 };
 
 /** 行の詳細・ステップ・ファイルツリー・行内の記法・縦に並べる範囲・図と表の番号を持つ返答 */
@@ -274,10 +275,10 @@ export const allTexts = (node: unknown): string[] => {
   if (typeof node !== "object" || node === null) {
     return [];
   }
-  const { props = {}, children = [] } = node as {
+  const { props = {}, children = [] } = unchecked<{
     props?: Record<string, unknown>;
     children?: unknown[];
-  };
+  }>(node);
   const own = [props.text, props.source, props.label].filter(
     (value): value is string => typeof value === "string",
   );

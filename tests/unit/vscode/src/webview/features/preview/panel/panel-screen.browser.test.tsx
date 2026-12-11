@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import type { WebviewMessage } from "../../../../../../../../vscode/src/messages.ts";
 import { createFakeVsCodeApi } from "../../../../../../../../vscode/src/webview/testing/fake-vscode-api.ts";
 import { handlers } from "../../../../../../../../vscode/src/webview/testing/msw/handlers.ts";
+import { unchecked } from "../../../../../../../unchecked.ts";
 import { test } from "../../../msw-test.ts";
 import {
   createMdmark,
@@ -93,7 +94,11 @@ test("test_panel_screen_when_rendered", async () => {
   const { mdmark, record } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -139,7 +144,7 @@ test("test_panel_screen_when_slow", async () => {
   });
   const loading = boot.root.querySelector("h1")?.textContent;
   await act(async () => {
-    resolveLoad(mdmark as never);
+    resolveLoad(unchecked<never>(mdmark));
   });
   vi.useRealTimers();
   await waitReady(api.posted);
@@ -211,7 +216,11 @@ test("test_panel_screen_when_diff_unsupported", async () => {
   const { mdmark, record } = createMdmark({ diffModes: undefined });
   const boot = createBoot({ version: "v0.8.0" });
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -266,7 +275,11 @@ test("test_panel_screen_when_config_error", async () => {
   const { mdmark, record } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -326,7 +339,7 @@ test("test_panel_screen_when_extensions", async () => {
   const { mdmark } = createMdmark();
   const order: string[] = [];
   const registerExtension = vi.fn((extension: unknown) => {
-    order.push(`register:${(extension as { name: string }).name}`);
+    order.push(`register:${unchecked<{ name: string }>(extension).name}`);
   });
   const originalPost = api.postMessage.bind(api);
   vi.spyOn(api, "postMessage").mockImplementation((message) => {
@@ -346,7 +359,7 @@ test("test_panel_screen_when_extensions", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => ({ ...mdmark, registerExtension }) as never}
+      load={async () => unchecked<never>({ ...mdmark, registerExtension })}
       importModule={importModule}
     />,
     { container: boot.root },
@@ -372,7 +385,11 @@ test("test_panel_screen_when_theme", async () => {
   document.head.append(link);
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -402,7 +419,7 @@ test("test_panel_screen_when_state_saved", async () => {
       boot={boot}
       api={api}
       savedState={{ line: 20.5, uri: "file:///a.md" }}
-      load={async () => mdmark as never}
+      load={async () => unchecked<never>(mdmark)}
     />,
     { container: boot.root },
   );
@@ -436,7 +453,11 @@ test("test_panel_screen_when_zoom", async () => {
   const { mdmark } = createMdmark();
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -469,7 +490,11 @@ test("test_panel_screen_when_assets", async () => {
   };
   const boot = createBoot();
   render(
-    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    <PanelScreen
+      boot={boot}
+      api={api}
+      load={async () => unchecked<never>(mdmark)}
+    />,
     { container: boot.root },
   );
   await waitReady(api.posted);
@@ -512,7 +537,11 @@ test("test_panel_screen_when_inspect", async () => {
     const api = createFakeVsCodeApi();
     const boot = createBoot({ test: testMode });
     const { unmount } = render(
-      <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+      <PanelScreen
+        boot={boot}
+        api={api}
+        load={async () => unchecked<never>(mdmark)}
+      />,
       { container: boot.root },
     );
     await waitReady(api.posted);
@@ -544,7 +573,11 @@ test("test_panel_screen_when_csp_violation", async () => {
     const api = createFakeVsCodeApi();
     const boot = createBoot({ test: testMode });
     const { unmount } = render(
-      <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+      <PanelScreen
+        boot={boot}
+        api={api}
+        load={async () => unchecked<never>(mdmark)}
+      />,
       { container: boot.root },
     );
     await waitReady(api.posted);

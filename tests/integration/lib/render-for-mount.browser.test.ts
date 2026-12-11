@@ -1,5 +1,6 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 
 type Built = typeof IndexModule;
@@ -90,6 +91,6 @@ test("test_error_when_markdown_not_string", async () => {
   const { renderForMount } = await loadBuilt();
   // 実行・検証
   await expect(
-    renderForMount({ markdown: null as unknown as string }),
+    renderForMount({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });

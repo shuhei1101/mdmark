@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   findTag,
   findTags,
@@ -171,7 +172,7 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
     "x",
     "y",
   ]);
-  const [one, two, three] = bands as [string, string, string];
+  const [one, two, three] = unchecked<[string, string, string]>(bands);
   expect(two).toContain('tabindex="0"');
   expect(two).toContain('role="button"');
   expect(two).toMatch(/aria-label="[^"]+"/);
@@ -1957,12 +1958,14 @@ const atSide = ({
   side: "top" | "right" | "bottom" | "left";
 }) => {
   if (!point || !rect) return false;
-  const expected = {
-    top: [rect.x + rect.w / 2, rect.y],
-    right: [rect.x + rect.w, rect.y + rect.h / 2],
-    bottom: [rect.x + rect.w / 2, rect.y + rect.h],
-    left: [rect.x, rect.y + rect.h / 2],
-  }[side] as [number, number];
+  const expected = unchecked<[number, number]>(
+    {
+      top: [rect.x + rect.w / 2, rect.y],
+      right: [rect.x + rect.w, rect.y + rect.h / 2],
+      bottom: [rect.x + rect.w / 2, rect.y + rect.h],
+      left: [rect.x, rect.y + rect.h / 2],
+    }[side],
+  );
   return (
     Math.abs(point[0] - expected[0]) < 1 && Math.abs(point[1] - expected[1]) < 1
   );

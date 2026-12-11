@@ -17,8 +17,6 @@ import {
   type DiagramDirective,
   definitionWarning,
   isParamDefinition,
-  type MdmarkChartDefinition,
-  type MdmarkParamDefinition,
   RETIRED_DIAGRAM_DIRECTIVES,
   type RetiredDiagramDirective,
   readDefinition,
@@ -120,11 +118,9 @@ const openDiagramDirective = (
 
 /** 読み込んだ定義を、図か操作できる部品の HTML にする。操作できる部品の定義は文書の環境に追加する */
 const diagramHtml = ({
-  directive,
   definition,
   context,
 }: {
-  directive: DiagramDirective;
   definition: NonNullable<ReturnType<typeof readDefinition>["definition"]>;
   context: DiagramContext;
 }): string => {
@@ -176,7 +172,7 @@ const diagramToken = ({
   }
   const block = ownBlock({
     state,
-    html: diagramHtml({ directive, definition, context }),
+    html: diagramHtml({ definition, context }),
     source: token,
   });
   block.meta = {

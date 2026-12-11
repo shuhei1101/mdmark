@@ -2,6 +2,7 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkViewHandle, MountHandle } from "../../../src/index.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = typeof IndexModule;
 
@@ -136,13 +137,13 @@ const trackDocumentListeners = (): { balance: (type: string) => number } => {
   vi.spyOn(document, "addEventListener").mockImplementation(
     (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) + 1);
-      (add as (...args: unknown[]) => void)(type, ...rest);
+      unchecked<(...args: unknown[]) => void>(add)(type, ...rest);
     },
   );
   vi.spyOn(document, "removeEventListener").mockImplementation(
     (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
       counts.set(type, (counts.get(type) ?? 0) - 1);
-      (remove as (...args: unknown[]) => void)(type, ...rest);
+      unchecked<(...args: unknown[]) => void>(remove)(type, ...rest);
     },
   );
   return { balance: (type) => counts.get(type) ?? 0 };
@@ -279,12 +280,12 @@ test("test_normal_when_called_from_extension", async () => {
     directive: "tasks",
     load: async () => ({
       draw: async ({ slot, value }) => {
-        const definition = value.definition as {
+        const definition = unchecked<{
           columns: string[];
           items: Record<string, string>[];
           group: string;
           filter: Record<string, "select">;
-        };
+        }>(value.definition);
         await built.mountView({ el: slot, ...definition });
       },
     }),
@@ -334,10 +335,10 @@ test("test_error_when_arguments_invalid", async () => {
   el.textContent = "前の中身";
   // 実行・検証
   expect(() =>
-    mountView({ el, columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: unchecked<never>("なし") }),
   ).toThrow(TypeError);
   expect(() =>
-    mountView({ el, columns: COLUMNS, items: "なし" as never }),
+    mountView({ el, columns: COLUMNS, items: unchecked<never>("なし") }),
   ).toThrow("items");
   expect(() =>
     mountView({ el, columns: COLUMNS, items: ITEMS, group: "優先度" }),

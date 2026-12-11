@@ -4,6 +4,7 @@ import { readFile, rm } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
+import { unchecked } from "../../../tests/unchecked.ts";
 import { REPO_ROOT } from "./helpers.ts";
 
 const execFileAsync = promisify(execFile);
@@ -43,7 +44,11 @@ const runScript = async ({
     );
     return { code: 0, stdout, stderr };
   } catch (error) {
-    const failed = error as { code?: number; stdout?: string; stderr?: string };
+    const failed = unchecked<{
+      code?: number;
+      stdout?: string;
+      stderr?: string;
+    }>(error);
     return {
       code: failed.code ?? -1,
       stdout: failed.stdout ?? "",

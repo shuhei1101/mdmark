@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { resolveConfig } from "../../../../src/config.ts";
 import type { ImageAttributes } from "../../../../src/media/image.syntax.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { flattenTokens, parseWithRules } from "../../helpers/core-rules.ts";
 import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -171,7 +172,7 @@ test("test_read_images_when_unreadable", async () => {
     expect(warning).toContain(text);
   }
   expect(
-    (tokens[0]?.meta?.mdmarkImage as ImageAttributes | undefined)?.align,
+    unchecked<ImageAttributes | undefined>(tokens[0]?.meta?.mdmarkImage)?.align,
   ).toBe("center");
 });
 
@@ -360,9 +361,9 @@ test("test_read_images_when_table_cell", async () => {
   const tokens = await imageTokens({ markdown });
   // 検証
   const meta = (src: string) =>
-    tokens.find((token) => token.attrGet("src") === src)?.meta?.mdmarkImage as
-      | ImageAttributes
-      | undefined;
+    unchecked<ImageAttributes | undefined>(
+      tokens.find((token) => token.attrGet("src") === src)?.meta?.mdmarkImage,
+    );
   expect(meta("m1.mp4")?.opener).toBe(true);
   expect(meta("chart.png")?.opener).toBe(false);
 });
@@ -382,7 +383,7 @@ test("test_read_images_when_opener_unreadable", async () => {
   // 検証
   for (const token of tokens) {
     expect(
-      (token.meta?.mdmarkImage as ImageAttributes | undefined)?.opener,
+      unchecked<ImageAttributes | undefined>(token.meta?.mdmarkImage)?.opener,
     ).toBe(false);
   }
   const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });

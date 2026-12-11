@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { unchecked } from "../../../../unchecked.ts";
 
 /** 縦に追加したブロックの高さ（px） */
 export const BLOCK_HEIGHT = 100;
@@ -38,7 +39,7 @@ export const createMdmark = (
   });
   return {
     mdmark: {
-      mount: mount as never,
+      mount: unchecked<never>(mount),
       diffModes: "diffModes" in options ? options.diffModes : ["blocks"],
     },
     record: { mount, update, destroy, elements },

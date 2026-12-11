@@ -2,6 +2,7 @@ import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
 import type { ResolvedConfig } from "../../../../src/config.ts";
 import type { RenderEnv } from "../../../../src/render/parser.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { createEnv } from "../../helpers/env.ts";
 import { stripSourceLine } from "../../helpers/source-line.ts";
 
@@ -226,9 +227,9 @@ test("test_take_marks_when_invalid_options", async () => {
   const section = tokens.find(
     (token) =>
       token.type === "mdmark_mark" &&
-      (token.meta as { name?: string }).name === "section",
+      unchecked<{ name?: string }>(token.meta).name === "section",
   );
-  const meta = section?.meta as { options?: unknown } | undefined;
+  const meta = unchecked<{ options?: unknown } | undefined>(section?.meta);
   expect(meta?.options).toEqual({});
 });
 

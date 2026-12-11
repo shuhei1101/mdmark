@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { MdmarkMarkArgs } from "../../../../src/extensions.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
 import {
   parsed,
@@ -207,7 +208,7 @@ test("test_to_pure_markdown_when_markdown_not_string", async () => {
   const { toPureMarkdown } = await loadPureMarkdown();
   // 実行・検証
   await expect(
-    toPureMarkdown({ markdown: null as unknown as string }),
+    toPureMarkdown({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });
 

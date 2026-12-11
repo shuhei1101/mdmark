@@ -1,4 +1,5 @@
 import { type Engine, expect, test } from "claude-code/testing";
+import { unchecked } from "../../../unchecked.ts";
 import {
   GLOSSARY_CONFIG,
   GLOSSARY_FILES,
@@ -26,7 +27,7 @@ const mountMessage = ({ $, text }: { $: Engine; text: string }) =>
     component: "UserMessage",
     requestId: "msg_02",
     viewport: { columns: 88, rows: 40 },
-    props: { text, origin: { kind: "composer" } } as never,
+    props: unchecked<never>({ text, origin: { kind: "composer" } }),
   });
 
 /** 下線を付けた Text の文字 */
@@ -71,7 +72,7 @@ test("test_normal", async (...[$, on]) => {
     "[2] WS: 話し合いの記録を配置するフォルダ",
     "[3] エイリアス: 文書を指す別の名前",
   ]);
-  const band = (await ui.drawn()) as { props?: Record<string, unknown> };
+  const band = unchecked<{ props?: Record<string, unknown> }>(await ui.drawn());
   expect(band.props?.backgroundColor).toBe("#3a3a3a");
   await ui.unmount();
 });

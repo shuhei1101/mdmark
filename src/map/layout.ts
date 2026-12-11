@@ -7,7 +7,6 @@ import type {
   Flowchart,
   FlowEnd,
   FlowNode,
-  FlowShape,
 } from "./flowchart.ts";
 
 /** 描いた文書の CSS の `.mdmark-diagram-node` と同じ文字の大きさ（px）・行の高さの倍率・余白（px）。`padRight` は map のノードが右上の i と開閉の山形の分だけ右に空ける幅、`padPill` は種類の形状が `pill` のノードの左の余白、`border` はノードの枠線の幅。CSS を修正したときは合わせて修正する */

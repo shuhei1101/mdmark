@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { LibraryEntry } from "../../../src/config.ts";
 import type { MdmarkExtension } from "../../../src/extensions.ts";
 import type { ImportModule, LibraryModule } from "../../../src/libraries.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 読み込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLibraries = () => import("../../../src/libraries.ts");
@@ -198,7 +199,9 @@ test("test_load_libraries_when_draw_missing", async () => {
   const { renderEmbed } = await loadEmbed();
   const { renderNotice } = await loadNotice();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
-  const importModule = vi.fn<ImportModule>(async () => ({}) as LibraryModule);
+  const importModule = vi.fn<ImportModule>(async () =>
+    unchecked<LibraryModule>({}),
+  );
   const errorSpy = spyConsoleError();
   // 実行
   await load({

@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 部品の木のノード（テストで組み立てた `h` の結果） */
 export type FakeNode = {
@@ -26,7 +27,7 @@ export const fakeH = (
 
 /** テストの間だけ、mod の環境の `h` を置き換える */
 export const installH = (): void => {
-  (globalThis as { h?: unknown }).h = fakeH;
+  unchecked<{ h?: unknown }>(globalThis).h = fakeH;
 };
 
 /** `$.ui.resolve` が返却する部品（名前の文字列で代用する） */
@@ -49,7 +50,7 @@ export const findNodes = ({
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return [];
   }
-  const current = node as FakeNode;
+  const current = unchecked<FakeNode>(node);
   const below = current.children.flatMap((child) =>
     findNodes({ node: child, match }),
   );
@@ -64,7 +65,7 @@ export const textOf = (node: unknown): string => {
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return "";
   }
-  const current = node as FakeNode;
+  const current = unchecked<FakeNode>(node);
   const own = ["label", "source", "text"]
     .map((key) => current.props[key])
     .filter((value): value is string => typeof value === "string")

@@ -5,6 +5,7 @@ import type * as DictionaryModule from "../../../../src/knowledge/dictionary.ts"
 import { buildDictionary } from "../../../../src/knowledge/dictionary.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import { parseDocument } from "../../../../src/knowledge/references.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { glossaryDocument } from "../../helpers/index-fixtures.ts";
 
 // 辞書を作った回数を数えるため、元の関数を包む
@@ -470,14 +471,14 @@ test("test_collect_matches_when_invalid_index", async () => {
   // 準備
   const { collectMatches } = await loadMatches();
   // `meaning` を持たない用語 `マーカー` と、`path` を持たない文書 `broken` を追加した索引
-  const index = {
+  const index = unchecked<MdmarkIndex>({
     schema: 2,
     docs: [
       ...MATCH_INDEX.docs,
       { id: "broken", title: "壊れた", aliases: ["壊れた文書"] },
     ],
     terms: [...(MATCH_INDEX.terms ?? []), { id: "mark", term: "印" }],
-  } as unknown as MdmarkIndex;
+  });
   const documents = {
     "使い方/guide.md": "# 使い方\n\nWS・印・壊れた文書を並べる。\n",
   };
@@ -747,13 +748,13 @@ test("test_collect_matches_when_aliases", async () => {
       replacement: "ワークスペース",
     },
     // `env` は `buildAliases` を経由せずに指定されても照合しない
-    {
+    unchecked<MdmarkAlias>({
       alias_type: "env",
       id: "dev-server",
       name: "開発サーバー",
       aliases: [],
       url: "http://127.0.0.1:8767/",
-    } as unknown as MdmarkAlias,
+    }),
   ];
   const documents = {
     "使い方/guide.md":

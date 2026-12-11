@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** ミニマップを付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -152,7 +153,7 @@ test("test_attach_minimap_when_pressed", async () => {
   pressBand({ band: band as HTMLElement, ratio: 0.8 });
   // 検証
   expect(scrollTo).toHaveBeenCalled();
-  const options = scrollTo.mock.calls.at(-1)?.[0] as ScrollToOptions;
+  const options = unchecked<ScrollToOptions>(scrollTo.mock.calls.at(-1)?.[0]);
   const total = document.documentElement.scrollHeight;
   expect(options.top).toBeGreaterThan(total / 2);
   expect(options.top).toBeLessThan(total);
@@ -241,7 +242,7 @@ test("test_attach_minimap_when_theme_overridden", async () => {
       }
     },
   };
-  window.matchMedia = vi.fn(() => fakeQuery as unknown as MediaQueryList);
+  window.matchMedia = vi.fn(() => unchecked<MediaQueryList>(fakeQuery));
   const style = place({
     element: document.createElement("style"),
     parent: document.head,

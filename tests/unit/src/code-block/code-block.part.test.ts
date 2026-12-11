@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 
 /** コードブロックの部品を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -650,6 +651,6 @@ test("test_render_code_wrap_toggle", async () => {
     expect(attrOf({ tag: button, name: "title" })).toBe("画面の端で折り返す");
     const inner = innerHtml({ html, needle: "mdmark-code-wrap-toggle" });
     expect(plainText(inner)).toBe("");
-    expect(inner).toContain(iconSvg("wrap-text" as never));
+    expect(inner).toContain(iconSvg(unchecked<never>("wrap-text")));
   }
 });

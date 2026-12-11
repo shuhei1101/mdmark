@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import { ARCH, ARCH_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -40,9 +41,11 @@ const setUp = async () => {
 
 /** 要素の配置の矩形（style の left・top・width・height） */
 const rectOf = (element: HTMLElement | null) => {
-  const [x, y, w, h] = ["left", "top", "width", "height"].map((key) =>
-    Number.parseFloat(element?.style.getPropertyValue(key) ?? ""),
-  ) as [number, number, number, number];
+  const [x, y, w, h] = unchecked<[number, number, number, number]>(
+    ["left", "top", "width", "height"].map((key) =>
+      Number.parseFloat(element?.style.getPropertyValue(key) ?? ""),
+    ),
+  );
   return { x, y, w, h };
 };
 
@@ -56,7 +59,7 @@ const endsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
       ?.map(Number) ?? [];
   return {
     start: [numbers[0], numbers[1]] satisfies [number, number],
-    end: [numbers.at(-2), numbers.at(-1)] as [number, number],
+    end: unchecked<[number, number]>([numbers.at(-2), numbers.at(-1)]),
   };
 };
 
@@ -70,12 +73,14 @@ const atMiddleOf = ({
   rect: { x: number; y: number; w: number; h: number };
   side: "top" | "right" | "bottom" | "left";
 }) => {
-  const expected = {
-    top: [rect.x + rect.w / 2, rect.y],
-    right: [rect.x + rect.w, rect.y + rect.h / 2],
-    bottom: [rect.x + rect.w / 2, rect.y + rect.h],
-    left: [rect.x, rect.y + rect.h / 2],
-  }[side] as [number, number];
+  const expected = unchecked<[number, number]>(
+    {
+      top: [rect.x + rect.w / 2, rect.y],
+      right: [rect.x + rect.w, rect.y + rect.h / 2],
+      bottom: [rect.x + rect.w / 2, rect.y + rect.h],
+      left: [rect.x, rect.y + rect.h / 2],
+    }[side],
+  );
   return (
     Math.abs(point[0] - expected[0]) < 2 && Math.abs(point[1] - expected[1]) < 2
   );

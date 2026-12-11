@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
   addStyles,
@@ -3369,8 +3370,9 @@ test("test_restore_table_state", async () => {
       .map((row) => row.children[1]?.textContent),
   ).toEqual(["進行中", "進行中"]);
   expect(
-    (second.root.querySelectorAll("thead th")[2] as HTMLElement | undefined)
-      ?.hidden,
+    unchecked<HTMLElement | undefined>(
+      second.root.querySelectorAll("thead th")[2],
+    )?.hidden,
   ).toBe(true);
 });
 
@@ -3531,10 +3533,12 @@ const arrayTable = async (
     arrayColumns: [4],
   };
   const root = createRootFromHtml(
-    renderTable({
-      ...tableOptions,
-      body: renderPlainTable(tableOptions),
-    } as Parameters<typeof renderTable>[0]),
+    renderTable(
+      unchecked<Parameters<typeof renderTable>[0]>({
+        ...tableOptions,
+        body: renderPlainTable(tableOptions),
+      }),
+    ),
   );
   detachers.push(attachTables({ root, options }));
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
@@ -3698,10 +3702,14 @@ const narrowTable = async (
     ],
   };
   const root = createRootFromHtml(
-    renderTable({
-      ...tableOptions,
-      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
-    } as Parameters<typeof renderTable>[0]),
+    renderTable(
+      unchecked<Parameters<typeof renderTable>[0]>({
+        ...tableOptions,
+        body: renderPlainTable(
+          unchecked<Parameters<typeof renderTable>[0]>(tableOptions),
+        ),
+      }),
+    ),
   );
   setRootWidth({ root, width: 900 });
   detachers.push(
@@ -3849,10 +3857,14 @@ test("test_restore_table_state_when_narrow_hidden", async () => {
     ],
   };
   const root = createRootFromHtml(
-    renderTable({
-      ...tableOptions,
-      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
-    } as Parameters<typeof renderTable>[0]),
+    renderTable(
+      unchecked<Parameters<typeof renderTable>[0]>({
+        ...tableOptions,
+        body: renderPlainTable(
+          unchecked<Parameters<typeof renderTable>[0]>(tableOptions),
+        ),
+      }),
+    ),
   );
   setRootWidth({ root, width: 390 });
   detachers.push(attachTables({ root, options: { narrowTarget: root } }));
@@ -3924,10 +3936,14 @@ test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
     ],
   };
   const root = createRootFromHtml(
-    renderTable({
-      ...tableOptions,
-      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
-    } as Parameters<typeof renderTable>[0]),
+    renderTable(
+      unchecked<Parameters<typeof renderTable>[0]>({
+        ...tableOptions,
+        body: renderPlainTable(
+          unchecked<Parameters<typeof renderTable>[0]>(tableOptions),
+        ),
+      }),
+    ),
   );
   setRootWidth({ root, width: 900 });
   const target = document.createElement("div");
@@ -4104,7 +4120,7 @@ const attachedTable = async (
     "../../../../src/table/table.part.ts"
   );
   const { attachTables } = await loadTables();
-  const options = tableOptions as Parameters<typeof renderTable>[0];
+  const options = unchecked<Parameters<typeof renderTable>[0]>(tableOptions);
   // 記法の表と同じく、操作を付ける前の表を囲みの中に配置する
   const root = createRootFromHtml(
     renderTable({ ...options, body: renderPlainTable(options) }),
@@ -4386,7 +4402,7 @@ test("test_attach_tables_when_sort_order_array_or_invalid", async () => {
     "../../../../src/table/table.part.ts"
   );
   const { attachTables } = await loadTables();
-  const options = {
+  const options = unchecked<Parameters<typeof renderTable>[0]>({
     kind: "data",
     features: ["sort", "pin", "filter"],
     columns: ["名前", "状態"],
@@ -4401,7 +4417,7 @@ test("test_attach_tables_when_sort_order_array_or_invalid", async () => {
       { 1: ["停止中"] },
       { 1: ["完了"] },
     ],
-  } as unknown as Parameters<typeof renderTable>[0];
+  });
   const arrayRoot = createRootFromHtml(
     renderTable({ ...options, body: renderPlainTable(options) }),
   );

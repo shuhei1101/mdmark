@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import {
   createFakeEngine,
   FAKE_ELEMENTS,
@@ -67,7 +68,7 @@ const renderBody = (blocks: { markdown?: string }[]) =>
 /** 子孫の Text のうち、文字が一致するもの */
 const textNodes = ({ node, text }: { node: unknown; text: string }) =>
   findNodes({
-    node: node as FakeNode,
+    node: unchecked<FakeNode>(node),
     match: (n) => n.type === "Text" && textOf(n).trim() === text,
   });
 
@@ -196,7 +197,7 @@ test("test_render_stack_tabs", async () => {
     match: (n) =>
       n.type === "Box" &&
       n.props.paddingLeft === 2 &&
-      n.children.some((child) => (child as FakeNode).type === "Body"),
+      n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
   });
   expect(indented).toHaveLength(2);
   expect(findNodes({ node, match: (n) => n.type === "Button" })).toEqual([]);
@@ -239,7 +240,7 @@ test("test_render_stack_compare", async () => {
     match: (n) =>
       n.type === "Box" &&
       n.props.paddingLeft === 2 &&
-      n.children.some((child) => (child as FakeNode).type === "Body"),
+      n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
   });
   expect(indented).toHaveLength(2);
 });
@@ -284,7 +285,7 @@ test("test_render_row_detail", async () => {
   const body = () => fakeH("Body", null, "りんごは青森県から届く。");
   // 実行
   const closed = renderRowDetail({ key, body, context: contextOf($) });
-  await pressButton(closed.toggle as FakeNode);
+  await pressButton(unchecked<FakeNode>(closed.toggle));
   const opened = renderRowDetail({ key, body, context: contextOf($) });
   // 検証
   expect(textOf(closed.toggle)).toContain("[ ▸ ]");

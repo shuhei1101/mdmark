@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
+import { unchecked } from "../../unchecked.ts";
 import {
   contrastRatio,
   countColorPixels,
@@ -2390,15 +2391,13 @@ const tableAxeViolations = async ({
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
-    const axe = (
-      window as unknown as {
-        axe: {
-          run: (...args: [context: Element, options: object]) => Promise<{
-            violations: Array<{ nodes: Array<{ target: string[] }> }>;
-          }>;
-        };
-      }
-    ).axe;
+    const axe = unchecked<{
+      axe: {
+        run: (...args: [context: Element, options: object]) => Promise<{
+          violations: Array<{ nodes: Array<{ target: string[] }> }>;
+        }>;
+      };
+    }>(window).axe;
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
     const result = await axe.run(table, {
@@ -2901,7 +2900,8 @@ test("test_array_values_rendered", async () => {
   const cells = await bodyRowLocator(page).evaluateAll((rows) =>
     rows.map((row) => ({
       chips: row.children[4]?.querySelectorAll("span.mdmark-cell-chip").length,
-      values: (row.children[4] as HTMLElement | undefined)?.dataset.values,
+      values: unchecked<HTMLElement | undefined>(row.children[4])?.dataset
+        .values,
     })),
   );
   expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);

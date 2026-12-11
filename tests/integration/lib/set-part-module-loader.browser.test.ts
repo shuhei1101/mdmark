@@ -1,6 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkComment, MountHandle } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import { mapRange } from "../../unit/helpers/map.ts";
 
 type Built = typeof IndexModule;
@@ -75,9 +76,9 @@ const distUrl = (file: string): string =>
 
 /** ビルドした配布物のファイルの中身を Blob の URL にして読み込む（読み込むたびに別のモジュールになる）。中身は開発サーバーが書き換えない `?raw` で受け取る */
 const importAsBlob = async <T>(file: string): Promise<T> => {
-  const { default: source } = (await import(
-    /* @vite-ignore */ `${distUrl(file)}?raw`
-  )) as { default: string };
+  const { default: source } = unchecked<{ default: string }>(
+    await import(/* @vite-ignore */ `${distUrl(file)}?raw`),
+  );
   const url = URL.createObjectURL(
     new Blob([source], { type: "text/javascript" }),
   );
@@ -312,9 +313,9 @@ test("test_error_when_args_invalid", async () => {
   const mdmark: Built = await import(
     /* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`
   );
-  const set = mdmark.setPartModuleLoader as (
-    ...args: [name: unknown, loader: unknown]
-  ) => void;
+  const set = unchecked<(...args: [name: unknown, loader: unknown]) => void>(
+    mdmark.setPartModuleLoader,
+  );
   const el = createElement();
   // 実行・検証
   expect(() => set("chart", async () => ({}))).toThrow(TypeError);

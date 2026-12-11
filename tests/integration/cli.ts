@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, afterEach, beforeAll, inject } from "vitest";
+import { unchecked } from "../unchecked.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -150,7 +151,11 @@ export const runCli = async ({
     );
     return { code: 0, stdout, stderr };
   } catch (error) {
-    const failed = error as { code?: number; stdout?: string; stderr?: string };
+    const failed = unchecked<{
+      code?: number;
+      stdout?: string;
+      stderr?: string;
+    }>(error);
     return {
       code: failed.code ?? -1,
       stdout: failed.stdout ?? "",
@@ -381,12 +386,12 @@ export const openWithCsp = async ({
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  const { port } = server.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(server.address());
   const page = await browser.newPage({
     viewport: { width: 1200, height: 800 },
   });
   await page.addInitScript(() => {
-    const store = globalThis as unknown as { __violations: string[] };
+    const store = unchecked<{ __violations: string[] }>(globalThis);
     store.__violations = [];
     document.addEventListener("securitypolicyviolation", (event) => {
       store.__violations.push(`${event.violatedDirective} ${event.blockedURI}`);
@@ -412,8 +417,7 @@ export const openWithCsp = async ({
     page,
     violations: () =>
       page.evaluate(
-        () =>
-          (globalThis as unknown as { __violations: string[] }).__violations,
+        () => unchecked<{ __violations: string[] }>(globalThis).__violations,
       ),
     inlineUrlScripts: () => inlineUrls,
     consoleErrors: () => errors,

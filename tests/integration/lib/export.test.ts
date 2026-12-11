@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 import {
   copyMermaidVendor,
@@ -1175,14 +1176,14 @@ test("test_normal_when_traces_kept", async () => {
   expect(html).toContain(":root{--mdmark-version:");
   expect(html).toContain('id="mdmark-payload"');
   expect(html).toContain("<!-- lucide");
-  const doc = (
+  const doc = unchecked<{
+    docs: Array<Record<string, unknown> & { rendered: { html: string } }>;
+  }>(
     JSON.parse(
       /<script type="application\/json" id="mdmark-payload">([\s\S]*?)<\/script>/.exec(
         html,
       )?.[1] ?? "{}",
-    ) as {
-      docs: Array<Record<string, unknown> & { rendered: { html: string } }>;
-    }
+    ),
   ).docs[0];
   expect(doc).not.toHaveProperty("markdown");
   expect(doc?.rendered.html).toMatch(/class="[^"]*\bmdmark-/);

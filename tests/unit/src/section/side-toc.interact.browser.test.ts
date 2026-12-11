@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { SideTocState } from "../../../../src/section/side-toc.interact.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { wrapHtml } from "../../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
@@ -1187,7 +1188,7 @@ test("test_attach_side_toc_when_markdown_exported", async () => {
   // 準備
   const blobs: Blob[] = [];
   vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
-    blobs.push(blob as Blob);
+    blobs.push(unchecked<Blob>(blob));
     return "blob:mdmark-test";
   });
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});

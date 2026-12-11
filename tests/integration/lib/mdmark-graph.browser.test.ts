@@ -1,4 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 
 /** グラフのカスタム要素のプロパティ */
 type GraphElement = HTMLElement & { definition?: unknown };
@@ -75,7 +76,9 @@ const pointCount = (element: HTMLElement): number =>
 test("test_normal", async () => {
   // 準備
   await loadBuilt();
-  const element = place(document.createElement("mdmark-graph") as GraphElement);
+  const element = place(
+    unchecked<GraphElement>(document.createElement("mdmark-graph")),
+  );
   // 実行
   element.definition = lineDefinition(5);
   await vi.waitFor(() =>
@@ -113,7 +116,7 @@ test("test_error_when_definition_invalid", async () => {
   ];
   for (const definition of cases) {
     const element = place(
-      document.createElement("mdmark-graph") as GraphElement,
+      unchecked<GraphElement>(document.createElement("mdmark-graph")),
     );
     // 実行
     expect(() => {

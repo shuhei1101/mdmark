@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 表のカスタム要素の行とセルの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -773,13 +774,13 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
 // 指定ごとに全て選ぶ・位置に配置する・末尾に配置する（正常系）
 test("test_place_caret", async () => {
   // 準備
-  const { placeCaret } = (await loadRows()) as unknown as {
+  const { placeCaret } = unchecked<{
     placeCaret: (options: {
       input: HTMLInputElement;
       mode: "select" | "pointer";
       offset?: number;
     }) => void;
-  };
+  }>(await loadRows());
   const cases: Array<{ mode: "select" | "pointer"; offset?: number }> = [
     { mode: "select" },
     { mode: "pointer", offset: 2 },
@@ -804,13 +805,13 @@ test("test_place_caret", async () => {
 // 文字の間を押した位置はその番号、右の余白は undefined（正常系）
 test("test_caret_offset_at", async () => {
   // 準備
-  const { caretOffsetAt } = (await loadRows()) as unknown as {
+  const { caretOffsetAt } = unchecked<{
     caretOffsetAt: (options: {
       cell: HTMLTableCellElement;
       x: number;
       y: number;
     }) => number | undefined;
-  };
+  }>(await loadRows());
   const { root } = await createCaretTable();
   const cell = cellAt({ root, row: 1, column: 1 }) as HTMLTableCellElement;
   // 実行

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { renderDoc } from "../helpers/render.ts";
 
@@ -276,7 +277,7 @@ test("test_wrap_range_script", async () => {
   // 準備
   const { wrapRangeScript, HTML_SCRIPTS_REGISTRY } = await loadHtmlScripts();
   const registered: Array<{ index: number; run: unknown }> = [];
-  const registry = window as unknown as Record<string, unknown>;
+  const registry = unchecked<Record<string, unknown>>(window);
   registry[HTML_SCRIPTS_REGISTRY] = (
     ...[index, run]: [index: number, run: unknown]
   ) => {
@@ -299,9 +300,9 @@ test("test_wrap_range_script", async () => {
   expect(registered).toHaveLength(1);
   expect(registered[0]?.index).toBe(2);
   const exports: { default?: () => string } = {};
-  const run = registered[0]?.run as (
-    ...args: [m: unknown, e: unknown, r: unknown]
-  ) => void;
+  const run = unchecked<
+    (...args: [m: unknown, e: unknown, r: unknown]) => void
+  >(registered[0]?.run);
   run({ exports }, exports, () => {
     throw new Error("require は使用できない");
   });

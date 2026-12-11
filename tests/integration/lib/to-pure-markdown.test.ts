@@ -7,6 +7,7 @@ import type {
   PureMarkdownOptions,
   PureMarkdownResult,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
 import {
   parsed,
@@ -209,9 +210,9 @@ test("test_error_when_markdown_not_string", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
   // 実行・検証
-  await expect(
-    toPureMarkdown(null as unknown as string),
-  ).rejects.toBeInstanceOf(TypeError);
+  await expect(toPureMarkdown(unchecked<string>(null))).rejects.toBeInstanceOf(
+    TypeError,
+  );
 });
 
 // 見出しの {#名前} を取り除き、目次のリンク先を名前にする（正常系（見出しの名前））

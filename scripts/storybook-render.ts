@@ -41,7 +41,6 @@ import {
   type CompareMode,
   renderCompare,
 } from "../src/compare/compare.part.ts";
-import type { CompareRow } from "../src/compare/rows.ts";
 import type { SideTocMode } from "../src/config.ts";
 import {
   type DiagramDirective,
@@ -69,7 +68,6 @@ import {
 } from "../src/diff/diff-minimap.part.ts";
 import {
   renderDiffSideBySide,
-  type SideBySideRow,
 } from "../src/diff/diff-side-by-side.part.ts";
 import { renderDiffToggle } from "../src/diff/diff-toggle.part.ts";
 import { renderRevisionPicker } from "../src/diff/revision-picker.part.ts";
@@ -170,8 +168,6 @@ import {
   DEFAULT_PACKET_STYLE,
   PACKET_FILLS,
   PACKET_PALETTES,
-  type PacketFill,
-  type PacketPalette,
 } from "../src/map/packet.ts";
 import { parseSequence } from "../src/map/sequence.ts";
 import { sequenceRows } from "../src/map/sequence-rows.ts";

@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import { unchecked } from "../../../tests/unchecked.ts";
 import {
   audit,
   CODE_WRAP_MEDIA_CONFIG,
@@ -205,7 +206,7 @@ const startTranspilerServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(server.address());
   return {
     url: `http://127.0.0.1:${port}/babel.mjs`,
     requests: () => count,
@@ -250,7 +251,7 @@ const startMermaidServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+  const { port } = unchecked<AddressInfo>(server.address());
   return {
     url: `http://127.0.0.1:${port}${prefix}mermaid.esm.min.mjs`,
     requests: () => count,

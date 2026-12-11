@@ -7,6 +7,7 @@ import type {
   MdmarkMatch,
   MdmarkMatches,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = {
   collectMatches: (input: {
@@ -418,7 +419,7 @@ test("test_normal_when_notation_differs", async () => {
     text: "workplace",
     line: 3,
   });
-  expect(cut({ body: guide, match: avoided[0] as MdmarkMatch })).toBe(
+  expect(cut({ body: guide, match: unchecked<MdmarkMatch>(avoided[0]) })).toBe(
     "WorkPlace",
   );
   expect(matches.targets).toEqual([WS_TARGET]);
@@ -429,14 +430,14 @@ test("test_normal_when_invalid_index", async () => {
   // 準備
   const { collectMatches } = await loadBuilt();
   // `meaning` を持たない用語 `マーカー` と、`path` を持たない文書 `broken` を追加した索引
-  const index = {
+  const index = unchecked<MdmarkIndex>({
     schema: 2,
     docs: [
       ...INDEX.docs,
       { id: "broken", title: "壊れた", aliases: ["壊れた文書"] },
     ],
     terms: [...(INDEX.terms ?? []), { id: "mark", term: "印" }],
-  } as unknown as MdmarkIndex;
+  });
   const documents = {
     "使い方/guide.md": "# 使い方\n\nWS・印・壊れた文書を並べる。\n",
   };
@@ -458,7 +459,7 @@ test("test_normal_when_aliases", async () => {
     schema: 2,
     docs: [{ id: "guide", path: "guide.md", title: "使い方" }],
   };
-  const aliases = [
+  const aliases = unchecked<MdmarkAlias[]>([
     {
       alias_type: "command",
       id: "unit-test",
@@ -481,7 +482,7 @@ test("test_normal_when_aliases", async () => {
       aliases: [],
       url: "http://127.0.0.1:8767/",
     },
-  ] as unknown as MdmarkAlias[];
+  ]);
   const guide =
     "# 使い方\n\n単体テストを流し、単体テストをもう一度流す。作業場と開発サーバーは使わない。\n";
   const documents = { "guide.md": guide };

@@ -5,7 +5,6 @@ import { bundleModule } from "../bundle-module.ts";
 import type { MdmarkConfig } from "../config.ts";
 import {
   isMdmarkExtension,
-  type MdmarkExtension,
   registerExtension,
   resetExtensions,
 } from "../extensions.ts";
@@ -13,7 +12,7 @@ import {
   type MdmarkFigure,
   toPureMarkdown,
 } from "../markdown/pure-markdown.ts";
-import { defined, isRecord } from "../shared/narrow.logic.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { importBundledCode } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { requireConfig } from "./config.ts";

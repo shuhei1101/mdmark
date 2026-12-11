@@ -6,6 +6,7 @@ import type {
   MdmarkExtensionModule,
   MountHandle,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = typeof IndexModule;
 
@@ -218,9 +219,9 @@ test("test_error_when_legacy_args", async () => {
   const el = createElement();
   const validate = vi.fn(INVALID_ARGS_SCHEMA["~standard"].validate);
   const { extension, load } = createGreet({
-    schema: {
+    schema: unchecked<MdmarkExtension["schema"]>({
       "~standard": { ...INVALID_ARGS_SCHEMA["~standard"], validate },
-    } as unknown as MdmarkExtension["schema"],
+    }),
   });
   built.registerExtension(extension);
   // 実行
@@ -333,7 +334,7 @@ test("test_error_when_extension_invalid", async () => {
   const badSchema = () =>
     built.registerExtension({
       ...extension,
-      schema: {} as unknown as MdmarkExtension["schema"],
+      schema: unchecked<MdmarkExtension["schema"]>({}),
     });
   expect(badDirective).toThrow(TypeError);
   expect(badDirective).toThrow("directive");
@@ -409,7 +410,7 @@ test("test_normal_when_definition", async () => {
     name: "greet",
     directive: "greet",
     load,
-    schema: schema as unknown as MdmarkExtension["schema"],
+    schema: unchecked<MdmarkExtension["schema"]>(schema),
   });
   // 実行
   mountTracked({

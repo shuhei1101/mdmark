@@ -17,7 +17,6 @@ import {
 } from "../shared/tokens.syntax.ts";
 import {
   FILTER_KINDS,
-  type FilterKind,
   isSortOrder,
 } from "../table/table.logic.ts";
 import type { TableFilter } from "../table/table.part.ts";

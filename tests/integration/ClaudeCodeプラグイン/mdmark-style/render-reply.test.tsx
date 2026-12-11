@@ -1,4 +1,5 @@
 import { type Engine, expect, test } from "claude-code/testing";
+import { unchecked } from "../../../unchecked.ts";
 import {
   allTexts,
   CONFIG_PATH,
@@ -74,11 +75,15 @@ const headerCells = async ({
   key: string;
 }) => {
   const table = await ui.find({ type: "Box", key });
-  const header = table?.children[1] as { children?: unknown[] } | undefined;
-  return (header?.children ?? []) as {
-    props?: Record<string, unknown>;
-    children: unknown[];
-  }[];
+  const header = unchecked<{ children?: unknown[] } | undefined>(
+    table?.children[1],
+  );
+  return unchecked<
+    {
+      props?: Record<string, unknown>;
+      children: unknown[];
+    }[]
+  >(header?.children ?? []);
 };
 
 // 表・注意書き・見出し・コードブロックを共通スタイルで描き、マーカーを削除する（正常系）

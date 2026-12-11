@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type { MdmarkIndex, MdmarkReferences } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = {
   collectReferences: (input: {
@@ -131,13 +132,13 @@ test("test_normal_when_glossary_table", async () => {
 test("test_normal_when_invalid_index", async () => {
   // 準備
   const { collectReferences } = await loadBuilt();
-  const index = {
+  const index = unchecked<MdmarkIndex>({
     ...INDEX,
     docs: [
       ...INDEX.docs,
       { id: "broken", title: "壊れた文書", related: ["arch"] },
     ],
-  } as unknown as MdmarkIndex;
+  });
   // 実行
   const references = collectReferences({ index, documents: DOCUMENTS });
   // 検証

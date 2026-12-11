@@ -4,6 +4,7 @@ import type {
   MdmarkComment,
   MdmarkCommentsHandle,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = typeof IndexModule;
 
@@ -305,18 +306,28 @@ test("test_error_when_arguments_invalid", async () => {
   const store = createStore();
   // 実行・検証
   expect(() =>
-    mountComments({ el, store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: unchecked<never>(loadOnly), docId: DOC_ID }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments({ el, store: loadOnly as never, docId: DOC_ID }),
+    mountComments({ el, store: unchecked<never>(loadOnly), docId: DOC_ID }),
   ).toThrow("store");
   expect(() => mountComments({ el, store, docId: "" })).toThrow(TypeError);
   expect(() => mountComments({ el, store, docId: "" })).toThrow("docId");
   expect(() =>
-    mountComments({ el, store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({
+      el,
+      store,
+      docId: DOC_ID,
+      matchIgnore: unchecked<never>(1),
+    }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments({ el, store, docId: DOC_ID, matchIgnore: 1 as never }),
+    mountComments({
+      el,
+      store,
+      docId: DOC_ID,
+      matchIgnore: unchecked<never>(1),
+    }),
   ).toThrow("matchIgnore");
   expect(loadOnly.load).not.toHaveBeenCalled();
   expect(store.load).not.toHaveBeenCalled();

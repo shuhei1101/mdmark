@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
 import { createBuiltRoot } from "../../../tests/integration/built-root.ts";
+import { unchecked } from "../../../tests/unchecked.ts";
 import { createStubServer } from "./stub-server.ts";
 
 /** 結合テストを実行する VS Code: 対応する下限と、その時点の stable */
@@ -21,7 +22,7 @@ const listen = async (server: Server): Promise<number> => {
   await new Promise<void>((resolveListen) => {
     server.listen(0, "127.0.0.1", resolveListen);
   });
-  return (server.address() as AddressInfo).port;
+  return unchecked<AddressInfo>(server.address()).port;
 };
 
 /** 代役の配信（このブランチでビルドした mdmark の配布物とタグ一覧）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */

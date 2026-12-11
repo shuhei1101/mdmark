@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type * as MdmarkViewElementModule from "../../../../src/views/mdmark-view.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -274,10 +275,10 @@ test("test_define_view_element", async () => {
     undefined,
     class extends HTMLElement {},
   ];
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn(() => registered.shift()),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineViewElement(registry);
   defineViewElement(registry);

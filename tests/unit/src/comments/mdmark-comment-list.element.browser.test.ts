@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type * as MdmarkCommentListElementModule from "../../../../src/comments/mdmark-comment-list.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** コメントの一覧のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
@@ -280,10 +281,10 @@ test("test_define_comment_list_element", async () => {
       registered = elementClass;
     },
   );
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: () => registered,
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineCommentListElement(registry);
   registered = class extends HTMLElement {};
@@ -660,10 +661,10 @@ test("test_check_comment_list_when_options_invalid", async () => {
     spec: ReturnType<typeof listSpec>,
   ) => { name: string } | undefined = checkCommentList;
   const noTitle = comments();
-  noTitle[0] = {
+  noTitle[0] = unchecked<(typeof noTitle)[0]>({
     ...noTitle[0],
     docTitle: undefined,
-  } as unknown as (typeof noTitle)[0];
+  });
   // 実行
   const names = [
     check(listSpec({ comments: noTitle })),
@@ -1053,10 +1054,10 @@ test("test_check_comment_list_when_location_invalid", async () => {
     spec: ReturnType<typeof listSpec> & { quoteLines: unknown },
   ) => { name: string } | undefined = checkCommentList;
   const numbered = comments();
-  numbered[0] = {
+  numbered[0] = unchecked<(typeof numbered)[0]>({
     ...numbered[0],
     location: 1,
-  } as unknown as (typeof numbered)[0];
+  });
   // 実行
   const names = [
     check({ ...listSpec({ comments: numbered }), quoteLines: undefined }),

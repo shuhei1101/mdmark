@@ -3,6 +3,7 @@ import { FOCUS_MS } from "../../../../src/map/band.ts";
 import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -14,14 +15,14 @@ import { renderDoc } from "../../helpers/render.ts";
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
 vi.mock("../../../../src/map/layout.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof LayoutModule>();
-  const separate = (actual satisfies Record<string, unknown>).separateWires as
-    | ((layout: unknown) => unknown)
-    | undefined;
+  const separate: unknown = Reflect.get(actual, "separateWires");
   return {
     ...actual,
     layoutMap: vi.fn(actual.layoutMap),
-    separateWires: vi.fn((layout: { wires: unknown[] }) =>
-      separate ? separate(layout) : { wires: layout.wires, crowded: 0 },
+    separateWires: vi.fn((layout: { wires: unknown[] }): unknown =>
+      typeof separate === "function"
+        ? Reflect.apply(separate, actual, [layout])
+        : { wires: layout.wires, crowded: 0 },
     ),
   };
 });
@@ -238,10 +239,10 @@ test("test_attach_map_flow_when_follow", async () => {
   const { zoomControlOf } = await import(
     "../../../../src/shared/zoom.interact.ts"
   );
-  const handle = handles.at(-1) as unknown as {
+  const handle = unchecked<{
     follow: (nodes: string[]) => void;
     resumeFollow: () => void;
-  };
+  }>(handles.at(-1));
   const viewport = root.querySelector(
     ".mdmark-diagram-viewport",
   ) as HTMLElement;
@@ -401,11 +402,9 @@ test("test_attach_map_flow_when_crowded", async () => {
   const layout = await loadLayout();
   const layoutMap = vi.mocked(layout.layoutMap);
   const separateWires = vi.mocked(
-    (
-      layout as unknown as {
-        separateWires: (value: { wires: Array<{ id: string }> }) => unknown;
-      }
-    ).separateWires,
+    unchecked<{
+      separateWires: (value: { wires: Array<{ id: string }> }) => unknown;
+    }>(layout).separateWires,
   );
   layoutMap.mockClear();
   separateWires.mockClear();
@@ -437,11 +436,9 @@ test("test_attach_map_flow_when_crowded", async () => {
         | undefined
     )?.spread,
   ).toBe(16);
-  const first = (
-    layoutMap.mock.results[1]?.value as {
-      wires: Array<{ id: string }>;
-    }
-  )?.wires[0]?.id;
+  const first = unchecked<{
+    wires: Array<{ id: string }>;
+  }>(layoutMap.mock.results[1]?.value)?.wires[0]?.id;
   const band = root.querySelector(
     `.map-wire-hit[data-wire="${CSS.escape(first ?? "")}"] .map-wire-hit-segment`,
   );
@@ -558,7 +555,7 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
     function (this: Element) {
       return this.matches('[data-node="mount"]')
         ? (this as HTMLElement).clientHeight
-        : (original.get?.call(this) as number);
+        : unchecked<number>(original.get?.call(this));
     },
   );
   // 実行
@@ -756,8 +753,8 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
   vi.spyOn(
     CanvasRenderingContext2D.prototype,
     "measureText",
-  ).mockImplementation(
-    (text: string) => ({ width: [...text].length * 20 }) as TextMetrics,
+  ).mockImplementation((text: string) =>
+    unchecked<TextMetrics>({ width: [...text].length * 20 }),
   );
   resolveReady(document.fonts);
   await ready;

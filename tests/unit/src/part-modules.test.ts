@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 部品のモジュールを読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPartModules = () => import("../../../src/part-modules.ts");
@@ -57,8 +58,8 @@ test("test_load_part_module_when_shape_mismatch", async () => {
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toContain("attachComments");
-  expect((error as Error).cause).toBe(importModule.mock.calls[0]?.[0]);
+  expect(unchecked<Error>(error).message).toContain("attachComments");
+  expect(unchecked<Error>(error).cause).toBe(importModule.mock.calls[0]?.[0]);
 });
 
 // 読み込めないモジュールは元のエラーで reject し、次も再読み込みしない（異常系）
@@ -102,7 +103,7 @@ test("test_load_part_module_when_url_unresolvable", async () => {
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(TypeError);
-  expect((error as Error).cause).toBe("map.js");
+  expect(unchecked<Error>(error).cause).toBe("map.js");
   expect(importModule).not.toHaveBeenCalled();
 });
 
@@ -110,10 +111,10 @@ test("test_load_part_module_when_url_unresolvable", async () => {
 test("test_set_part_module_loader_when_args_invalid", async () => {
   // 準備
   const { setPartModuleLoader, partModuleLoaders } = await freshPartModules();
-  const set = setPartModuleLoader as (params: {
-    name: unknown;
-    loader: unknown;
-  }) => void;
+  const set =
+    unchecked<(params: { name: unknown; loader: unknown }) => void>(
+      setPartModuleLoader,
+    );
   // 実行・検証
   expect(() => set({ name: "chart", loader: async () => MAP_MODULE })).toThrow(
     TypeError,

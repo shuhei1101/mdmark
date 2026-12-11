@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterEach, expect, test } from "vitest";
 import { stringify } from "yaml";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** MCP サーバーの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -94,7 +95,7 @@ test("test_create_mcp_server_when_arguments_invalid", async () => {
   });
   // 検証
   expect(result.isError).toBe(true);
-  const text = (result.content as { type: string; text: string }[])
+  const text = unchecked<{ type: string; text: string }[]>(result.content)
     .map((item) => item.text)
     .join("\n");
   expect(text).not.toContain("Input validation error");

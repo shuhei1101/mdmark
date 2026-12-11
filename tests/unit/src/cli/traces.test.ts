@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import type { PayloadView } from "../../helpers/cli.ts";
 
 /** mdmark の痕跡を隠す処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -20,10 +21,10 @@ test("test_hide_names", async () => {
 test("test_hide_payload", async () => {
   // 準備
   const { hidePayload } = await loadTraces();
-  const index = {
+  const index = unchecked<PayloadView["index"]>({
     docs: [{ id: "intro", path: "mdmark-intro.md", title: "mdmark の紹介" }],
     terms: [{ term: "mdmark", description: "文書を描くライブラリ" }],
-  } as unknown as PayloadView["index"];
+  });
   const payload: PayloadView = {
     kind: "document",
     config: { mermaid: { theme: "mdmark" } },

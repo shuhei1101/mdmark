@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach } from "vitest";
 import type { ExportPayload } from "../../../src/cli/html.ts";
 import type { Prompter } from "../../../src/cli/prompt.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** テストが指定する CLI の入出力 */
 export type TestIo = {
@@ -98,7 +99,7 @@ export const readPayload = (html: string): PayloadView => {
   if (!match?.[1]) {
     throw new Error("#mdmark-payload（隠した書き出しは #zq-payload）が無い");
   }
-  return JSON.parse(match[1]) as PayloadView;
+  return unchecked<PayloadView>(JSON.parse(match[1]));
 };
 
 /** 中身を短くした dist/ を配置し、そのフォルダの絶対パスを返却する */

@@ -1,6 +1,7 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createFakeVsCodeApi } from "../../../../../../../../../vscode/src/webview/testing/fake-vscode-api.ts";
+import { unchecked } from "../../../../../../../../unchecked.ts";
 import {
   createMdmark,
   nextFrames,
@@ -48,7 +49,7 @@ test("test_use_scroll_sync", async () => {
   document.body.append(root, spacer);
   placed.push(root, spacer);
   const { mdmark } = createMdmark();
-  const view = createDocumentView({ root, mdmark: mdmark as never });
+  const view = createDocumentView({ root, mdmark: unchecked<never>(mdmark) });
   view.attach(element);
   renderHook(() => useScrollSync({ view, api }));
   // 実行: 描く前のスクロールの通知

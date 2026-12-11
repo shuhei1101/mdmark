@@ -4,6 +4,7 @@ import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
 import type { PartName } from "../../../src/part-modules.ts";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
@@ -360,7 +361,9 @@ test("test_mount_when_extension_definition", async () => {
     draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
       const { definition } = value satisfies { definition?: unknown };
       received.push(definition);
-      const { title, items } = definition as { title: string; items: string[] };
+      const { title, items } = unchecked<{ title: string; items: string[] }>(
+        definition,
+      );
       slot.textContent = `${title} ${items.length}`;
     },
   }));
@@ -993,7 +996,7 @@ test("test_mount_when_diff_controls_hidden", async () => {
       markdown: "# 見出し",
       docId: "guide",
       diffSource: invalid.source,
-      diffControls: "no" as unknown as boolean,
+      diffControls: unchecked<boolean>("no"),
     },
   });
   // 検証
@@ -1295,18 +1298,18 @@ test("test_mount_when_base_not_string", async () => {
   const handle = await mountTracked({ el: updated, opts: { markdown: "# A" } });
   // 実行・検証: mount
   expect(() =>
-    mount({ el, markdown: "# A", baseMarkdown: 1 as unknown as string }),
+    mount({ el, markdown: "# A", baseMarkdown: unchecked<string>(1) }),
   ).toThrow(TypeError);
   expect(() =>
-    mount({ el, markdown: "# A", baseMarkdown: 1 as unknown as string }),
+    mount({ el, markdown: "# A", baseMarkdown: unchecked<string>(1) }),
   ).toThrow("baseMarkdown");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
   // 実行・検証: update
   expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: 1 as unknown as string }),
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
   ).toThrow(TypeError);
   expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: 1 as unknown as string }),
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
   ).toThrow("baseMarkdown");
   expect(updated.querySelector("h1")?.textContent).toBe("A");
 });
@@ -1319,7 +1322,7 @@ test("test_mount_when_columns_callback_not_function", async () => {
   el.innerHTML = "<p>前の中身</p>";
   const opts = {
     markdown: "# A",
-    onColumnsChange: "x" as unknown as MountOptions["onColumnsChange"],
+    onColumnsChange: unchecked<MountOptions["onColumnsChange"]>("x"),
   };
   // 実行・検証
   expect(() => mount({ el, ...opts })).toThrow(TypeError);
@@ -1372,7 +1375,7 @@ test("test_mount_when_media_autoplay_not_function", async () => {
   el.innerHTML = "<p>前の中身</p>";
   const opts = {
     markdown: "# A",
-    mediaAutoplay: false as unknown as MountOptions["mediaAutoplay"],
+    mediaAutoplay: unchecked<MountOptions["mediaAutoplay"]>(false),
   };
   // 実行・検証
   expect(() => mount({ el, ...opts })).toThrow(TypeError);
@@ -1416,7 +1419,7 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
   const { mount } = await loadMount();
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
-  const commentStore = {
+  const commentStore = unchecked<MountOptions["commentStore"]>({
     load: async () => [],
     save: async () => ({
       id: "c1",
@@ -1426,7 +1429,7 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
       body: "b",
     }),
     update: 1,
-  } as unknown as MountOptions["commentStore"];
+  });
   // 実行・検証
   expect(() =>
     mount({ el, markdown: "# A", docId: "guide", commentStore }),
@@ -2028,11 +2031,11 @@ test("test_mount_when_rendered_invalid", async () => {
     }),
   );
   expect(emptyError).toBeInstanceOf(TypeError);
-  expect((emptyError as Error).message).toMatch(/markdown/);
-  expect((emptyError as Error).message).toMatch(/rendered/);
+  expect(unchecked<Error>(emptyError).message).toMatch(/markdown/);
+  expect(unchecked<Error>(emptyError).message).toMatch(/rendered/);
   expect(mixedError).toBeInstanceOf(TypeError);
-  expect((mixedError as Error).message).toMatch(/rendered/);
-  expect((mixedError as Error).message).toMatch(/baseMarkdown/);
+  expect(unchecked<Error>(mixedError).message).toMatch(/rendered/);
+  expect(unchecked<Error>(mixedError).message).toMatch(/baseMarkdown/);
   expect(empty.innerHTML).toBe("");
   expect(mixed.innerHTML).toBe("");
 });
@@ -2083,7 +2086,7 @@ test("test_render_for_mount_when_not_string", async () => {
   const { renderForMount } = await loadMount();
   // 実行・検証
   await expect(
-    renderForMount({ markdown: null as unknown as string }),
+    renderForMount({ markdown: unchecked<string>(null) }),
   ).rejects.toBeInstanceOf(TypeError);
 });
 

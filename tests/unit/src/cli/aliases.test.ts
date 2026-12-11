@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import type * as AliasesModule from "../../../../src/cli/aliases.ts";
 import type { LoadedConfig } from "../../../../src/cli/config.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** 設定の aliases の YAML を読み込む処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
@@ -39,11 +40,11 @@ const createLoaded = ({
   dir: string;
   config: Record<string, unknown>;
 }) => {
-  return {
+  return unchecked<LoadedConfig>({
     path: join(dir, "mdmark.config.yaml"),
     dir,
     config,
-  } as unknown as LoadedConfig;
+  });
 };
 
 // 行の paths の YAML を読み込んでエイリアスを作る（正常系）

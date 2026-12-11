@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_SEQ_TEXT,
   INQUIRY_TEXT,
@@ -940,9 +941,11 @@ test("test_normal_when_text_warnings", async () => {
   // 準備
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
-  const { render } = (await import(
-    pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href
-  )) as { render: (markdown: string) => string };
+  const { render } = unchecked<{ render: (markdown: string) => string }>(
+    await import(
+      pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href
+    ),
+  );
   // 実行
   const result = await runCli({
     args: ["check", "--text", WARNINGS_MARKDOWN],

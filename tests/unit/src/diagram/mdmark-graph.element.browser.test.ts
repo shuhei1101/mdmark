@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   parsed,
   REPLY_TIME_TEXT,
@@ -53,7 +54,10 @@ const rateDefinition = (): Record<string, unknown> => {
   const definition = parsed<Record<string, unknown>>(STRENGTH_TEXT);
   return {
     ...definition,
-    knob: { ...(definition.knob as Record<string, unknown>), key: "rate" },
+    knob: {
+      ...unchecked<Record<string, unknown>>(definition.knob),
+      key: "rate",
+    },
   };
 };
 
@@ -153,12 +157,12 @@ test("test_define_graph_elements", async () => {
   // 準備
   const { defineGraphElements, MdmarkParamGraphElement } = await loadElement();
   const define = vi.fn();
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn((name: string) =>
       name === "mdmark-graph" ? class extends HTMLElement {} : undefined,
     ),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineGraphElements(registry);
   // 検証

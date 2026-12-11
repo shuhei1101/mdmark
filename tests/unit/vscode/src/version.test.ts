@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 読み込むバージョンの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadVersion = () => import("../../../../vscode/src/version.ts");
@@ -95,7 +96,7 @@ test("test_fetch_latest_version", async () => {
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -115,7 +116,7 @@ test("test_fetch_latest_version_when_rate_limited", async () => {
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -145,7 +146,7 @@ test("test_fetch_latest_version_when_timeout", async () => {
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 50,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
@@ -164,7 +165,7 @@ test("test_fetch_latest_version_when_no_tag", async () => {
   const latest = await fetchLatestVersion({
     url: FIRST_URL,
     timeoutMs: 3000,
-    fetch: fetchMock as unknown as typeof fetch,
+    fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証

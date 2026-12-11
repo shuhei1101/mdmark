@@ -4,6 +4,7 @@ import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterEach, inject } from "vitest";
+import { unchecked } from "../unchecked.ts";
 import { useTempDirs } from "./cli.ts";
 import { findFreePort } from "./plugin.ts";
 
@@ -34,7 +35,9 @@ export const HAS_SYSTEMD = (() => {
     execFileSync("systemctl", ["--user", "is-system-running"]);
     return true;
   } catch (error) {
-    const stdout = String((error as { stdout?: unknown }).stdout ?? "").trim();
+    const stdout = String(
+      unchecked<{ stdout?: unknown }>(error).stdout ?? "",
+    ).trim();
     return ["running", "degraded", "starting"].includes(stdout);
   }
 })();
@@ -85,7 +88,7 @@ const isolatedEnv = (env: Record<string, string>): Record<string, string> => {
   const merged: Record<string, string | undefined> = { ...process.env, ...env };
   delete merged.TMUX;
   delete merged.TMUX_PANE;
-  return merged as Record<string, string>;
+  return unchecked<Record<string, string>>(merged);
 };
 
 /** 一時の端末の tmux サーバーで tmux を実行し、終了コードと標準出力を返却する */

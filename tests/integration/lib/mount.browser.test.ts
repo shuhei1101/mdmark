@@ -10,9 +10,10 @@ import type {
   MountHandle,
 } from "../../../src/index.ts";
 import { leafHeight } from "../../../src/map/layout.ts";
-import { defined } from "../../../src/shared/narrow.logic.ts";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
+import { unchecked } from "../../unchecked.ts";
 import {
   ADDED_CHART_DEFINITIONS,
   INQUIRY_COUNT_TEXT,
@@ -404,7 +405,7 @@ test("test_normal_when_retired_diagram", async () => {
 test("test_normal_when_script_in_markdown", async () => {
   // 準備
   const el = createElement();
-  const ran = window as unknown as { __ran?: boolean };
+  const ran = unchecked<{ __ran?: boolean }>(window);
   ran.__ran = false;
   const markdown = [
     "<script>window.__ran = true</script>",
@@ -1587,9 +1588,9 @@ test("test_normal_when_table_row_linked", async () => {
       ].join("\n"),
     },
   });
-  const [first, second] = [
+  const [first, second] = unchecked<[HTMLElement, HTMLElement]>([
     ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
-  ] as [HTMLElement, HTMLElement];
+  ]);
   const targets = (): string[] =>
     [...el.querySelectorAll<HTMLElement>("tr[data-target]")].map(
       (row) => row.id,
@@ -1744,9 +1745,9 @@ test("test_normal_when_table_pinned", async () => {
     "",
   ].join("\n");
   await mountTracked({ el, opts: { markdown } });
-  const [wide, narrow] = [
+  const [wide, narrow] = unchecked<[HTMLElement, HTMLElement]>([
     ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
-  ] as [HTMLElement, HTMLElement];
+  ]);
   const widePins =
     wide.querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
   // 実行・検証: はみ出す表の各列にだけボタンが出る
@@ -1873,9 +1874,9 @@ test("test_normal_when_table_pin_and_wide", async () => {
     "",
   ].join("\n");
   await mountTracked({ el, opts: { markdown } });
-  const [noPin, pinned, pinnedTwo] = [
-    ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
-  ] as [HTMLElement, HTMLElement, HTMLElement];
+  const [noPin, pinned, pinnedTwo] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >([...el.querySelectorAll<HTMLElement>(".mdmark-table")]);
   const table = pinned.querySelector("table") as HTMLTableElement;
   const firstRow = table.tBodies[0]?.rows[0] as HTMLTableRowElement;
   const positions = () =>
@@ -2515,10 +2516,9 @@ test("test_normal_when_code_copied", async () => {
       config: { features: { syntax: false } },
     },
   });
-  const [tsButton, plainButton] = codeCopyButtons(el) as [
-    HTMLButtonElement,
-    HTMLButtonElement,
-  ];
+  const [tsButton, plainButton] = unchecked<
+    [HTMLButtonElement, HTMLButtonElement]
+  >(codeCopyButtons(el));
   // 検証: ファイルツリーに描いた tree のコードブロックにはボタンが無い
   expect(codeCopyButtons(el)).toHaveLength(2);
   expect(
@@ -2593,7 +2593,7 @@ test("test_normal_when_code_copy_denied", async () => {
       config: { features: { syntax: false } },
     },
   });
-  const [button] = codeCopyButtons(el) as [HTMLButtonElement];
+  const [button] = unchecked<[HTMLButtonElement]>(codeCopyButtons(el));
   const status = (): string =>
     find({
       el: button.closest(".mdmark-code") as Element,
@@ -2694,11 +2694,8 @@ test("test_normal_when_markdown_code_previewed", async () => {
   const blocks = [...el.querySelectorAll(".mdmark-code")].filter(
     (block) => !block.parentElement?.closest(".mdmark-code-preview"),
   );
-  const [markdownBlock, mdBlock, tsBlock] = blocks as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [markdownBlock, mdBlock, tsBlock] =
+    unchecked<[HTMLElement, HTMLElement, HTMLElement]>(blocks);
   const md = previewParts(markdownBlock);
   // 検証: markdown と md は描いた結果を出し、中に見出し・注意書き・表があり、pre を隠す
   for (const block of [markdownBlock, mdBlock]) {
@@ -2801,9 +2798,11 @@ test("test_normal_when_markdown_code_raw_by_marker", async () => {
   const el = createElement();
   // 実行
   await mountTracked({ el, opts: { markdown } });
-  const [marked, plain] = [...el.querySelectorAll(".mdmark-code")].filter(
-    (block) => !block.parentElement?.closest(".mdmark-code-preview"),
-  ) as [HTMLElement, HTMLElement];
+  const [marked, plain] = unchecked<[HTMLElement, HTMLElement]>(
+    [...el.querySelectorAll(".mdmark-code")].filter(
+      (block) => !block.parentElement?.closest(".mdmark-code-preview"),
+    ),
+  );
   const parts = previewParts(marked);
   // 検証: マーカーの付いたコードブロックは元の Markdown を出し、描いた結果は中身を持たずに隠れている
   expect(isShown(parts.pre)).toBe(true);
@@ -3759,7 +3758,7 @@ test("test_normal_when_avoided_term", async () => {
     "作業場",
   ]);
   // 用語は破線の下線のまま、最初の `作業場` だけがマーカーになる
-  const [workspace, avoided] = terms as [HTMLElement, HTMLElement];
+  const [workspace, avoided] = unchecked<[HTMLElement, HTMLElement]>(terms);
   expect(workspace.classList.contains("mdmark-term-avoided")).toBe(false);
   expect(getComputedStyle(workspace).textDecorationStyle).toBe("dashed");
   expect(avoided.classList.contains("mdmark-term-avoided")).toBe(true);
@@ -3840,11 +3839,8 @@ test("test_normal_when_notation_differs", async () => {
     "ws",
     "WorkPlace",
   ]);
-  const [first, second, avoided] = body as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [first, second, avoided] =
+    unchecked<[HTMLElement, HTMLElement, HTMLElement]>(body);
   for (const term of [first, second]) {
     expect(term.classList.contains("mdmark-term-avoided")).toBe(false);
     term.focus();
@@ -4548,7 +4544,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
       added.push(type);
       return addListener(
         type,
-        ...(rest as [EventListenerOrEventListenerObject]),
+        ...unchecked<[EventListenerOrEventListenerObject]>(rest),
       );
     },
   );
@@ -4562,7 +4558,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
       removed.push(type);
       return removeListener(
         type,
-        ...(rest as [EventListenerOrEventListenerObject]),
+        ...unchecked<[EventListenerOrEventListenerObject]>(rest),
       );
     },
   );
@@ -5441,7 +5437,7 @@ const createDiffSource = ({
     contentCalls: [],
     revisions: async (docId) => {
       source.revisionsCalls.push(docId);
-      return revisions as DiffRevision[];
+      return unchecked<DiffRevision[]>(revisions);
     },
     content: async (target) => {
       source.contentCalls.push(target);
@@ -6215,7 +6211,7 @@ test("test_normal_when_diff_controls_hidden", async () => {
       markdown: "# ガイド\n\n本文の段落。\n",
       docId: "guide",
       diffSource: otherSource,
-      diffControls: "no" as unknown as boolean,
+      diffControls: unchecked<boolean>("no"),
     },
   });
   expect(diffToggle(other).getAttribute("aria-expanded")).toBe("false");
@@ -6296,7 +6292,7 @@ test("test_normal_when_side_by_side", async () => {
   // 検証: 2 つの列が、前と後の列の見出しを指す
   const columns = [...wide.querySelectorAll("section.mdmark-diff-pair-col")];
   expect(columns).toHaveLength(2);
-  const [before, after] = columns as [Element, Element];
+  const [before, after] = unchecked<[Element, Element]>(columns);
   const headOf = (column: Element) =>
     document.getElementById(column.getAttribute("aria-labelledby") ?? "")
       ?.textContent ?? "";
@@ -6761,7 +6757,7 @@ test("test_error_when_unknown_diff_mode", async () => {
         markdown: "# ガイド\n\n本文の段落。\n",
         docId: "guide",
         diffSource: source,
-        diffMode: "inline" as never,
+        diffMode: unchecked<never>("inline"),
       },
     }),
   ).resolves.toBeDefined();
@@ -7656,7 +7652,7 @@ test("test_normal_when_tooltip_above", async () => {
   });
   await waitPlacementMap(el);
   const { terms, label, mark } = placementOwners(el);
-  const [firstTerm, sectionTerm] = terms as [HTMLElement, HTMLElement];
+  const [firstTerm, sectionTerm] = unchecked<[HTMLElement, HTMLElement]>(terms);
   // 実行・検証: 2 つ目のセクションの用語は、単語の上に出る
   const section = await hoverAndMeasure({
     owner: sectionTerm,
@@ -7712,11 +7708,8 @@ test("test_normal_when_tooltip_placement_bottom", async () => {
   });
   await waitPlacementMap(el);
   const { terms, label, mark } = placementOwners(el);
-  const [, sectionTerm, tailTerm] = terms as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [, sectionTerm, tailTerm] =
+    unchecked<[HTMLElement, HTMLElement, HTMLElement]>(terms);
   // 実行・検証: 2 つ目のセクションの用語・テーブルの説明のボタン・ヒントのマーカーは、持ち主の下に出る
   for (const owner of [sectionTerm, label, mark]) {
     const rects = await hoverAndMeasure({ owner, block: "center" });
@@ -9121,7 +9114,7 @@ const pageTopOf = (el: HTMLElement): number => {
 const scrollToCalls = (spy: {
   mock: { calls: unknown[][] };
 }): ScrollToOptions[] => {
-  return spy.mock.calls.map((call) => call[0] as ScrollToOptions);
+  return spy.mock.calls.map((call) => unchecked<ScrollToOptions>(call[0]));
 };
 
 /** 本文の列の中で最初にフォーカスできる要素 */
@@ -9537,7 +9530,7 @@ test("test_normal_when_back_to_top_not_placed", async () => {
 
 /** 使用できないエイリアス（`env` を含む）を、型の検査にかけずに `aliases` へ指定する構造にする */
 const rawAliases = (aliases: unknown[]): MdmarkAlias[] => {
-  return aliases as MdmarkAlias[];
+  return unchecked<MdmarkAlias[]>(aliases);
 };
 
 /** ツールチップの区分の見出しの文字を並べて返却する */
@@ -9851,7 +9844,7 @@ test("test_normal_when_avoid_alias", async () => {
     find<HTMLElement>({ el, selector: "code" }).closest(".mdmark-term"),
   ).toBeNull();
   // 作業場: 「代わりの用語」の下に置き換え先だけが出る
-  const [workplace, branch] = terms as [HTMLElement, HTMLElement];
+  const [workplace, branch] = unchecked<[HTMLElement, HTMLElement]>(terms);
   workplace.focus();
   const workplaceTip = tipInWrap(workplace);
   expect(isOpen(workplaceTip)).toBe(true);
@@ -10155,9 +10148,9 @@ test("test_normal_when_tree_folders_toggled", async () => {
       ].join("\n"),
     },
   });
-  const [all, second, first] = [
-    ...el.querySelectorAll<HTMLElement>(".mdmark-tree"),
-  ] as [HTMLElement, HTMLElement, HTMLElement];
+  const [all, second, first] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >([...el.querySelectorAll<HTMLElement>(".mdmark-tree")]);
   const names = ["app/", "src/", "parts/"];
   // 検証: mount の直後
   for (const toggle of first.querySelectorAll<HTMLButtonElement>(
@@ -10404,9 +10397,9 @@ test("test_normal_when_folded_tabs_and_steps_opened", async () => {
       ].join("\n"),
     },
   });
-  const [tabsFold, stepsFold] = [
-    ...el.querySelectorAll<HTMLDetailsElement>("details.mdmark-collapsible"),
-  ] as [HTMLDetailsElement, HTMLDetailsElement];
+  const [tabsFold, stepsFold] = unchecked<
+    [HTMLDetailsElement, HTMLDetailsElement]
+  >([...el.querySelectorAll<HTMLDetailsElement>("details.mdmark-collapsible")]);
   // 検証: mount の直後は見出しだけが見える
   expect(tabsFold.open).toBe(false);
   expect(stepsFold.open).toBe(false);
@@ -10425,9 +10418,9 @@ test("test_normal_when_folded_tabs_and_steps_opened", async () => {
   expect(isVisible(find({ el: tabsFold, selector: '[role="tablist"]' }))).toBe(
     true,
   );
-  const [uv, pip] = [
+  const [uv, pip] = unchecked<[HTMLElement, HTMLElement]>([
     ...tabsFold.querySelectorAll<HTMLElement>('[role="tab"]'),
-  ] as [HTMLElement, HTMLElement];
+  ]);
   expect(uv.getAttribute("aria-selected")).toBe("true");
   expect(isVisible(find({ el: tabsFold, selector: '[role="tabpanel"]' }))).toBe(
     true,
@@ -10540,9 +10533,11 @@ const lightboxState = (el: HTMLElement): { src: string; count: string } => {
 // 画像を押すと全画面のダイアログで拡大し、前後に切り替え、Esc と背景で閉じて押した画像へフォーカスを戻す（正常系）
 test("test_normal_when_lightbox_opened", async () => {
   // 準備
-  const [a, b, c] = ["#0f766e", "#b45309", "#6d28d9"].map((color) =>
-    pngUrl({ width: 320, height: 200, color }),
-  ) as [string, string, string];
+  const [a, b, c] = unchecked<[string, string, string]>(
+    ["#0f766e", "#b45309", "#6d28d9"].map((color) =>
+      pngUrl({ width: 320, height: 200, color }),
+    ),
+  );
   const el = createElement();
   await mountTracked({
     el,
@@ -10855,14 +10850,14 @@ test("test_error_when_media_autoplay_not_function", async () => {
     mount({
       el,
       markdown: AUTOPLAY_MARKDOWN,
-      mediaAutoplay: false as unknown as () => boolean,
+      mediaAutoplay: unchecked<() => boolean>(false),
     }),
   ).toThrow(TypeError);
   expect(() =>
     mount({
       el,
       markdown: AUTOPLAY_MARKDOWN,
-      mediaAutoplay: false as unknown as () => boolean,
+      mediaAutoplay: unchecked<() => boolean>(false),
     }),
   ).toThrow(/mediaAutoplay/);
   expect(el.innerHTML).toBe("");
@@ -10871,9 +10866,11 @@ test("test_error_when_media_autoplay_not_function", async () => {
 // 音声の再生のボタンで開いたダイアログを背景で閉じ、画像のライトボックスの切り替えの並びに動画・音声を含めない（正常系）
 test("test_normal_when_media_modal_audio", async () => {
   // 準備
-  const [a, b] = ["#0f766e", "#b45309"].map((color) =>
-    pngUrl({ width: 320, height: 200, color }),
-  ) as [string, string];
+  const [a, b] = unchecked<[string, string]>(
+    ["#0f766e", "#b45309"].map((color) =>
+      pngUrl({ width: 320, height: 200, color }),
+    ),
+  );
   const el = createElement();
   await mountTracked({
     el,
@@ -11120,9 +11117,11 @@ test("test_normal_when_lightbox_pinched", async () => {
 // nolightbox の画像を拡大のボタンで包まず、切り替えの並びから除外する（正常系）
 test("test_normal_when_nolightbox", async () => {
   // 準備
-  const [a, b, c] = ["#0f766e", "#b45309", "#6d28d9"].map((color) =>
-    pngUrl({ width: 320, height: 200, color }),
-  ) as [string, string, string];
+  const [a, b, c] = unchecked<[string, string, string]>(
+    ["#0f766e", "#b45309", "#6d28d9"].map((color) =>
+      pngUrl({ width: 320, height: 200, color }),
+    ),
+  );
   const el = createElement();
   await mountTracked({
     el,
@@ -12218,7 +12217,7 @@ test("test_error_when_base_not_string", async () => {
   const el = createElement();
   // 実行・検証: mount
   expect(() =>
-    mount({ el, markdown: BASE_TARGET, baseMarkdown: 1 as unknown as string }),
+    mount({ el, markdown: BASE_TARGET, baseMarkdown: unchecked<string>(1) }),
   ).toThrow(/baseMarkdown/);
   expect(el.innerHTML).toBe("");
   expect(el.classList.contains("mdmark")).toBe(false);
@@ -12228,13 +12227,13 @@ test("test_error_when_base_not_string", async () => {
   expect(() =>
     handle.update({
       markdown: BASE_TARGET,
-      baseMarkdown: 1 as unknown as string,
+      baseMarkdown: unchecked<string>(1),
     }),
   ).toThrow(TypeError);
   expect(() =>
     handle.update({
       markdown: BASE_TARGET,
-      baseMarkdown: 1 as unknown as string,
+      baseMarkdown: unchecked<string>(1),
     }),
   ).toThrow(/baseMarkdown/);
   expect(el.innerHTML).toBe(before);
@@ -12883,9 +12882,11 @@ test("test_normal_when_merged_table_sorted", async () => {
   // 実行: 分類の絞り込みで A を選ぶ
   find<HTMLButtonElement>({ el, selector: "button.mdmark-filter" }).click();
   const drawer = find<HTMLElement>({ el, selector: ".mdmark-filter-drawer" });
-  const choiceA = [...drawer.querySelectorAll("label")].find(
-    (label) => label.textContent?.trim() === "A",
-  )?.control as HTMLInputElement | undefined;
+  const choiceA = unchecked<HTMLInputElement | undefined>(
+    [...drawer.querySelectorAll("label")].find(
+      (label) => label.textContent?.trim() === "A",
+    )?.control,
+  );
   choiceA?.click();
   // 検証: A の 2 行を出し、分類をもう一度結合する
   const visible = [...el.querySelectorAll<HTMLTableRowElement>("tbody tr")]
@@ -13291,10 +13292,10 @@ test("test_normal_when_code_fold_column_hovered", async () => {
     },
   });
   const lines = codeLines(el);
-  const [first, second] = [foldToggle(lines[0]), foldToggle(lines[1])] as [
-    HTMLButtonElement,
-    HTMLButtonElement,
-  ];
+  const [first, second] = unchecked<[HTMLButtonElement, HTMLButtonElement]>([
+    foldToggle(lines[0]),
+    foldToggle(lines[1]),
+  ]);
   // 検証: ポインターをコードブロックの外に置くと出さず、ボタンは行番号の右
   const away = createElement();
   away.textContent = "コードブロックの外";
@@ -13377,7 +13378,7 @@ const hoverNoneOpacity = (selector: string): string | undefined => {
       ) {
         return rule.style.opacity;
       }
-      const children = (rule as CSSGroupingRule).cssRules;
+      const children = unchecked<CSSGroupingRule>(rule).cssRules;
       if (children) {
         const found = visit({ rules: children, inHoverNone: hoverNone });
         if (found !== undefined) {
@@ -14481,19 +14482,16 @@ test("test_normal_when_wrap", async () => {
       },
     });
     const pres = [...el.querySelectorAll<HTMLElement>(".mdmark-code pre")];
-    const [wrapped, unwrapped, json] = pres as [
-      HTMLElement,
-      HTMLElement,
-      HTMLElement,
-    ];
+    const [wrapped, unwrapped, json] =
+      unchecked<[HTMLElement, HTMLElement, HTMLElement]>(pres);
     // 検証: wrap のコードブロックは枠の中で折り返し、行番号は各行の頭に出る
     expect(wrapped.scrollWidth).toBeLessThanOrEqual(wrapped.clientWidth);
     const lines = [
       ...wrapped.querySelectorAll<HTMLElement>(".mdmark-code-line"),
     ];
-    const [first, second, third] = lines.map(
-      (line) => line.getBoundingClientRect().height,
-    ) as [number, number, number];
+    const [first, second, third] = unchecked<[number, number, number]>(
+      lines.map((line) => line.getBoundingClientRect().height),
+    );
     expect(second).toBeGreaterThanOrEqual(first * 2);
     expect(third).toBeLessThan(first * 2);
     expect(getComputedStyle(lines[2] as HTMLElement, "::before").top).toBe(
@@ -14513,9 +14511,9 @@ test("test_normal_when_wrap", async () => {
     expect(jsonLefts()).toEqual(withHost);
     host.disabled = false;
     // 検証: wrap のツリーは名前と注釈を名前の頭に統一して折り返す
-    const [wrapTree, plainTree] = [
+    const [wrapTree, plainTree] = unchecked<[HTMLElement, HTMLElement]>([
       ...el.querySelectorAll<HTMLElement>(".mdmark-tree"),
-    ] as [HTMLElement, HTMLElement];
+    ]);
     const wrapList = find<HTMLElement>({
       el: wrapTree,
       selector: ".mdmark-tree-list",
@@ -14596,13 +14594,13 @@ const LUCIDE_PROBE_DEADLINE_MS = 5_000;
 const stubLucide = async (
   respond: NonNullable<typeof lucideResponder>,
 ): Promise<{ requests: string[]; restore: () => Promise<void> }> => {
-  const session = cdp() as unknown as CdpSession;
+  const session = unchecked<CdpSession>(cdp());
   lucideResponder = respond;
   lucideRequests.length = 0;
   if (!lucideListening) {
     lucideListening = true;
     session.on("Fetch.requestPaused", (params: unknown) => {
-      const { requestId, request } = params as PausedRequest;
+      const { requestId, request } = unchecked<PausedRequest>(params);
       if (request.url.startsWith(LUCIDE_PROBE_URL)) {
         lucideProbes += 1;
         void session.send("Fetch.fulfillRequest", {
@@ -16002,7 +16000,7 @@ test("test_normal_when_diagram_placement_top", async () => {
         ),
       ];
       expect(maps).toHaveLength(3);
-      return maps as [HTMLElement, HTMLElement, HTMLElement];
+      return unchecked<[HTMLElement, HTMLElement, HTMLElement]>(maps);
     },
     { timeout: MAP_WAIT_MS },
   );
@@ -16068,13 +16066,9 @@ test("test_normal_when_chart_item_tooltip", async () => {
     ),
   ].join("\n");
   await mountTracked({ el, opts: { markdown } });
-  const [line, bar, pie, scatter, ...added] = diagramFiguresOf(el) as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    ...HTMLElement[],
-  ];
+  const [line, bar, pie, scatter, ...added] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]]
+  >(diagramFiguresOf(el));
   expect(added).toHaveLength(8);
   // 実行・検証: 折れ線の 2 つ目の点の上で、系列の名前・横の目盛り・値を出し、項目の下に配置する
   const point = itemOwners(line)[1] as HTMLElement;
@@ -17949,7 +17943,7 @@ test("test_normal_when_block_spacing", async () => {
       const blocks = spacingBlocks(el);
       const pair = `${before.name} → ${after.name}`;
       expect(blocks, pair).toHaveLength(2);
-      const [first, second] = blocks as [HTMLElement, HTMLElement];
+      const [first, second] = unchecked<[HTMLElement, HTMLElement]>(blocks);
       const gap = gapBetween({ before: first, after: second });
       const label = `${pair}: ${gap}px`;
       if (before.name === "区切り線" || after.name === "区切り線") {
@@ -18951,9 +18945,9 @@ test("test_normal_when_table_menu_opened", async () => {
       // 準備
       const el = createElement();
       await mountTracked({ el, opts: { markdown: TABLE_MENU_MARKDOWN } });
-      const [first, second, third] = [
-        ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
-      ] as [HTMLElement, HTMLElement, HTMLElement];
+      const [first, second, third] = unchecked<
+        [HTMLElement, HTMLElement, HTMLElement]
+      >([...el.querySelectorAll<HTMLElement>(".mdmark-table")]);
       const button = tableMenuButton(first);
       const lastHead = (table: Element): HTMLElement =>
         [...table.querySelectorAll<HTMLElement>("thead tr:last-child th")].at(
@@ -19093,11 +19087,12 @@ test("test_normal_when_column_resized", async () => {
     resizeTable('{"kind": "plain"}'),
   ].join("\n");
   await mountTracked({ el, opts: { markdown } });
-  const [first, off, plain] = [
-    ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
-  ] as [HTMLElement, HTMLElement, HTMLElement];
+  const [first, off, plain] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >([...el.querySelectorAll<HTMLElement>(".mdmark-table")]);
   const { heads, handles } = resizeParts(first);
-  const [nameHandle, noteHandle] = handles as [HTMLElement, HTMLElement];
+  const [nameHandle, noteHandle] =
+    unchecked<[HTMLElement, HTMLElement]>(handles);
   // 検証: つまみの属性
   for (const handle of handles) {
     expect(handle.getAttribute("role")).toBe("separator");
@@ -19203,14 +19198,16 @@ test("test_normal_when_column_wider_than_visible_width", async () => {
       // 準備: 説明の列が長文の列になり、表が描く先の要素からはみ出す 2 列 3 行の表
       const el = createElement();
       el.style.width = "390px";
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: markedTableMarkdown({
-          mark: '{"kind": "data"}',
-          columns: ["名前", "説明"],
-          rows: [1, 2, 3].map((no) => [`名前${no}`, fullWidth(30)]),
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: markedTableMarkdown({
+            mark: '{"kind": "data"}',
+            columns: ["名前", "説明"],
+            rows: [1, 2, 3].map((no) => [`名前${no}`, fullWidth(30)]),
+          }),
         }),
-      })) as [HTMLElement];
+      );
       const scroller = find<HTMLElement>({
         el: wrapper,
         selector: ".mdmark-table-scroll",
@@ -19283,7 +19280,7 @@ test("test_normal_when_rendered_before_attached", async () => {
         for (const value of values) {
           expect(Number.isInteger(value)).toBe(true);
         }
-        const [min, now, max] = values as [number, number, number];
+        const [min, now, max] = unchecked<[number, number, number]>(values);
         expect(min).toBeLessThanOrEqual(now);
         expect(now).toBeLessThanOrEqual(max);
       }
@@ -19399,11 +19396,8 @@ test("test_normal_when_cell_content_stays_in_column", async () => {
           }),
         ].join("\n"),
       });
-      const [, data, wide] = wrappers as [
-        HTMLElement,
-        HTMLElement,
-        HTMLElement,
-      ];
+      const [, data, wide] =
+        unchecked<[HTMLElement, HTMLElement, HTMLElement]>(wrappers);
       // 検証: 描いた直後、どの表のセルの中身もはみ出さない
       for (const wrapper of wrappers) {
         expect(overflowingCells(wrapper)).toEqual([]);
@@ -20208,7 +20202,7 @@ const expectMapErWiresNearAndClear = (figure: Element): void => {
     "path.mdmark-diagram-wire[data-wire]",
   )) {
     const points = mapWirePoints({ figure, id: wire.dataset.wire ?? "" });
-    const ends = [points[0], points.at(-1)] as Array<[number, number]>;
+    const ends = unchecked<Array<[number, number]>>([points[0], points.at(-1)]);
     for (const rect of rects.filter(
       (item) => !ends.some((end) => touches({ rect: item, point: end })),
     )) {
@@ -22719,11 +22713,11 @@ test("test_normal_when_map_terms", async () => {
       ).toHaveLength(2),
     { timeout: MAP_WAIT_MS },
   );
-  const [flow, seq] = [
+  const [flow, seq] = unchecked<[HTMLElement, HTMLElement]>([
     ...el.querySelectorAll<HTMLElement>(
       'figure.mdmark-diagram[data-diagram="map"]',
     ),
-  ] as [HTMLElement, HTMLElement];
+  ]);
   // 検証: ノードの名前の中の用語
   const name = find<HTMLElement>({
     el: mapNode({ figure: flow, id: "data" }),
@@ -22903,8 +22897,8 @@ const mapWireOverlaps = (figure: Element): string[] => {
       Math.min(s.from[axis], s.to[axis]),
       Math.max(s.from[axis], s.to[axis]),
     ];
-    const [aMin, aMax] = range(a) as [number, number];
-    const [bMin, bMax] = range(b) as [number, number];
+    const [aMin, aMax] = unchecked<[number, number]>(range(a));
+    const [bMin, bMax] = unchecked<[number, number]>(range(b));
     return Math.min(aMax, bMax) - Math.max(aMin, bMin);
   };
   const pairs = new Set<string>();
@@ -23628,12 +23622,14 @@ const atSideMiddle = ({
   box: DOMRect;
   side: "top" | "right" | "bottom" | "left";
 }): boolean => {
-  const expected = {
-    top: [box.left + box.width / 2, box.top],
-    right: [box.right, box.top + box.height / 2],
-    bottom: [box.left + box.width / 2, box.bottom],
-    left: [box.left, box.top + box.height / 2],
-  }[side] as [number, number];
+  const expected = unchecked<[number, number]>(
+    {
+      top: [box.left + box.width / 2, box.top],
+      right: [box.right, box.top + box.height / 2],
+      bottom: [box.left + box.width / 2, box.bottom],
+      left: [box.left, box.top + box.height / 2],
+    }[side],
+  );
   return (
     Math.abs(point.x - expected[0]) <= 2 && Math.abs(point.y - expected[1]) <= 2
   );
@@ -24254,13 +24250,9 @@ test("test_normal_when_map_c4_other_kinds_drawn", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(5), {
     timeout: MAP_WAIT_MS,
   });
-  const [container, component, dynamic, deployment, unreadable] = figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [container, component, dynamic, deployment, unreadable] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement]
+  >(figures());
   // 検証: タイトルは Mermaid の title で、mermaid のライブラリを読まない
   expect(
     figures().map(
@@ -24424,11 +24416,9 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(3), {
     timeout: MAP_WAIT_MS,
   });
-  const [play, walk, container] = figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [play, walk, container] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >(figures());
   const bandOf = (figure: HTMLElement) =>
     (figure.parentElement as HTMLElement).querySelector<HTMLElement>(
       ".map-band",
@@ -24927,10 +24917,12 @@ test("test_normal_when_column_widths_fit_content", async () => {
     run: async () => {
       // 準備・実行
       const el = createElement();
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: contentTableMarkdown(),
-      })) as [HTMLElement];
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: contentTableMarkdown(),
+        }),
+      );
       // 検証: No・状態・更新日・名前の列は 1 行
       for (const column of [0, 1, 2, 3]) {
         for (const cell of columnCells({ el: wrapper, column })) {
@@ -24983,17 +24975,19 @@ test("test_normal_when_long_column_fits", async () => {
       // 準備・実行
       const el = createElement();
       el.style.width = "1000px";
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: markedTableMarkdown({
-          mark: '{"kind": "data"}',
-          columns: ["名前", "説明"],
-          rows: [20, 22, 24].map((...[count, index]) => [
-            `名前${index + 1}あ`,
-            fullWidth(count),
-          ]),
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: markedTableMarkdown({
+            mark: '{"kind": "data"}',
+            columns: ["名前", "説明"],
+            rows: [20, 22, 24].map((...[count, index]) => [
+              `名前${index + 1}あ`,
+              fullWidth(count),
+            ]),
+          }),
         }),
-      })) as [HTMLElement];
+      );
       // 検証
       for (const cell of columnCells({ el: wrapper, column: 1 }).slice(1)) {
         expect(textLineCount(cell)).toBe(1);
@@ -25016,14 +25010,16 @@ test("test_normal_when_two_long_columns", async () => {
       // 準備・実行
       const el = createElement();
       const notes = [fullWidth(20), fullWidth(24)];
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: markedTableMarkdown({
-          mark: '{"kind": "data"}',
-          columns: ["名前", "説明", "備考"],
-          rows: notes.map((note) => ["あいう", fullWidth(120), note]),
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: markedTableMarkdown({
+            mark: '{"kind": "data"}',
+            columns: ["名前", "説明", "備考"],
+            rows: notes.map((note) => ["あいう", fullWidth(120), note]),
+          }),
         }),
-      })) as [HTMLElement];
+      );
       // 検証: 備考の列は最も長い行の幅で 1 行
       const heads = headCellsOf(wrapper);
       const noteCells = columnCells({ el: wrapper, column: 2 }).slice(1);
@@ -25111,10 +25107,12 @@ test("test_normal_when_table_scrolls_in_narrow_width", async () => {
       // 準備・実行
       const el = createElement();
       const many = Array.from({ length: 12 }, (...[_, i]) => `列${i + 1}`);
-      const [first, second] = (await mountAutoTables({
-        el,
-        markdown: `${LONG_NOTE_TABLE_MARKDOWN}\n${dataTableMarkdown(many)}`,
-      })) as [HTMLElement, HTMLElement];
+      const [first, second] = unchecked<[HTMLElement, HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: `${LONG_NOTE_TABLE_MARKDOWN}\n${dataTableMarkdown(many)}`,
+        }),
+      );
       // 検証: 説明・備考の列は 45em で折り返す
       const heads = headCellsOf(first);
       for (const column of [1, 2]) {
@@ -25164,18 +25162,20 @@ test("test_normal_when_column_width_range_specified", async () => {
       // 準備・実行
       const el = createElement();
       el.style.width = "1000px";
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: markedTableMarkdown({
-          mark: '{"kind": "data", "columns": {"説明": {"width": {"min": 20, "max": 30}}, "名前": {"width": {"mode": "nowrap"}}}}',
-          columns: ["名前", "説明", "備考"],
-          rows: [1, 2, 3].map(() => [
-            fullWidth(30),
-            fullWidth(200),
-            fullWidth(4),
-          ]),
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: markedTableMarkdown({
+            mark: '{"kind": "data", "columns": {"説明": {"width": {"min": 20, "max": 30}}, "名前": {"width": {"mode": "nowrap"}}}}',
+            columns: ["名前", "説明", "備考"],
+            rows: [1, 2, 3].map(() => [
+              fullWidth(30),
+              fullWidth(200),
+              fullWidth(4),
+            ]),
+          }),
         }),
-      })) as [HTMLElement];
+      );
       // 検証
       const head = headCellsOf(wrapper)[1] as HTMLElement;
       const width = head.getBoundingClientRect().width;
@@ -25211,12 +25211,14 @@ test("test_normal_when_column_widths_recalculated_on_resize", async () => {
       );
       const el = createElement();
       el.style.width = "1280px";
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: contentTableMarkdown(
-          '{"kind": "data", "features": {"columns": {}}, "columns": {"状態": {"filter": {}}}}',
-        ),
-      })) as [HTMLElement];
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: contentTableMarkdown(
+            '{"kind": "data", "features": {"columns": {}}, "columns": {"状態": {"filter": {}}}}',
+          ),
+        }),
+      );
       const heads = headCellsOf(wrapper);
       const widths = () =>
         heads.map((head) => head.getBoundingClientRect().width);
@@ -25317,13 +25319,15 @@ test("test_normal_when_long_column_min_configured", async () => {
       ] as const) {
         // 準備・実行
         const el = createElement();
-        const [wrapper] = (await mountAutoTables({
-          el,
-          markdown: LONG_NOTE_TABLE_MARKDOWN,
-          config: {
-            table: { long_column_min: value },
-          },
-        })) as [HTMLElement];
+        const [wrapper] = unchecked<[HTMLElement]>(
+          await mountAutoTables({
+            el,
+            markdown: LONG_NOTE_TABLE_MARKDOWN,
+            config: {
+              table: { long_column_min: value },
+            },
+          }),
+        );
         // 検証
         const heads = headCellsOf(wrapper);
         for (const column of [1, 2]) {
@@ -25458,10 +25462,14 @@ test("test_normal_when_column_width_ignores_hidden_tips", async () => {
         ).toBe(true);
       });
       // 検証: 用語と脚注の参照を描いている
-      const [head, turnCell, confirmCell] = columnCells({
-        el: wrapper,
-        column: 0,
-      }) as [HTMLElement, HTMLElement, HTMLElement];
+      const [head, turnCell, confirmCell] = unchecked<
+        [HTMLElement, HTMLElement, HTMLElement]
+      >(
+        columnCells({
+          el: wrapper,
+          column: 0,
+        }),
+      );
       expect(find({ el: turnCell, selector: ".mdmark-term" }).textContent).toBe(
         "ターン",
       );
@@ -25586,10 +25594,12 @@ test("test_normal_when_last_column_not_collapsed", async () => {
     run: async () => {
       // 準備・実行
       const el = createElement();
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: FOLD_TABLE_MARKDOWN,
-      })) as [HTMLElement];
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: FOLD_TABLE_MARKDOWN,
+        }),
+      );
       // 検証: 3 列の見出しとセルが表示され、行に開閉のボタンが無い
       for (const column of [0, 1, 2]) {
         for (const cell of columnCells({ el: wrapper, column })) {
@@ -25636,18 +25646,20 @@ test("test_normal_when_row_detail_in_narrow_width", async () => {
     run: async () => {
       // 準備・実行
       const el = createElement();
-      const [wrapper] = (await mountAutoTables({
-        el,
-        markdown: [
-          FOLD_TABLE_MARKDOWN,
-          '<!-- row-detail: {"at": 2} -->',
-          "",
-          "行の詳細の段落",
-          "",
-          "<!-- /row-detail -->",
-          "",
-        ].join("\n"),
-      })) as [HTMLElement];
+      const [wrapper] = unchecked<[HTMLElement]>(
+        await mountAutoTables({
+          el,
+          markdown: [
+            FOLD_TABLE_MARKDOWN,
+            '<!-- row-detail: {"at": 2} -->',
+            "",
+            "行の詳細の段落",
+            "",
+            "<!-- /row-detail -->",
+            "",
+          ].join("\n"),
+        }),
+      );
       // 検証: 説明の列が表示され、開閉のボタンは 2 行目に 1 つだけ
       for (const cell of columnCells({ el: wrapper, column: 2 })) {
         expect(isShown(cell)).toBe(true);
@@ -25911,7 +25923,9 @@ test("test_normal_when_map_hints_off", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(3), {
     timeout: MAP_WAIT_MS,
   });
-  const [flow, seq, map] = figures() as [HTMLElement, HTMLElement, HTMLElement];
+  const [flow, seq, map] = unchecked<[HTMLElement, HTMLElement, HTMLElement]>(
+    figures(),
+  );
   // 検証: ノードとグループのタイトル・マインドマップの項目の説明のマーカーが無く、線とメッセージの押せる帯は aria-describedby を持たない
   expect(flow.querySelector(".mdmark-diagram-info")).toBeNull();
   expect(map.querySelector(".map-mindmap-item")).not.toBeNull();
@@ -27059,7 +27073,7 @@ test("test_error_when_map_arrange_invalid", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(2), {
     timeout: MAP_WAIT_MS,
   });
-  const [mind, flow] = figures() as [HTMLElement, HTMLElement];
+  const [mind, flow] = unchecked<[HTMLElement, HTMLElement]>(figures());
   const warnings = [
     ...el.querySelectorAll<HTMLElement>(".mdmark-syntax-warning"),
   ];
@@ -27238,7 +27252,7 @@ test("test_normal_when_map_gantt_drawn", async () => {
   const { el, figures } = await mountMap({
     markdown: `${axisGridRange({ mermaid: MAP_GANTT, data: MAP_GANTT_DATA })}\n${axisGridRange({ mermaid: off })}`,
   });
-  const [figure, noToday] = figures() as [HTMLElement, HTMLElement];
+  const [figure, noToday] = unchecked<[HTMLElement, HTMLElement]>(figures());
   // 検証: タイトル・mermaid を読み込まない・書き方の警告が無い
   expect(
     find({ el: figure, selector: ".mdmark-diagram-title" }).textContent,
@@ -27720,21 +27734,17 @@ test("test_normal_when_map_axis_grid_layout", async () => {
     const item = axisItem({ figure, key });
     return { left: item.style.left, top: item.style.top };
   };
-  const [p0, p1, p2] = plain.figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [p0, p1, p2] = unchecked<[HTMLElement, HTMLElement, HTMLElement]>(
+    plain.figures(),
+  );
   const tst = position({ figure: p0, key: "tst" });
   const doc = position({ figure: p1, key: "doc" });
   const axis = position({ figure: p2, key: "axis" });
   // 実行
   const { el, figures } = await mountMap({ markdown });
-  const [gantt, block, git] = figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [gantt, block, git] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >(figures());
   // 検証: 閉じた状態と色
   expect(axisKeys(gantt)).toContain("公開");
   expect(axisKeys(block)).toContain("core");
@@ -28398,7 +28408,9 @@ test("test_normal_when_map_wrapped_node_names_drawn", async () => {
     },
   });
   await vi.waitFor(() => expect(figures()).toHaveLength(2));
-  const [flowFigure, stateFigure] = figures() as [HTMLElement, HTMLElement];
+  const [flowFigure, stateFigure] = unchecked<[HTMLElement, HTMLElement]>(
+    figures(),
+  );
   const nodes = [
     mapNode({ figure: flowFigure, id: "total" }),
     mapNode({ figure: stateFigure, id: "支払い待ち" }),
@@ -28489,11 +28501,9 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
     },
   });
   await vi.waitFor(() => expect(figures()).toHaveLength(3));
-  const [flowFigure, stateFigure, classFigure] = figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [flowFigure, stateFigure, classFigure] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >(figures());
   const lineHeight = 14 * 1.35;
   /** 左の余白・右の余白 28px・左右の枠線 1.5px ずつ */
   const widthOf = ({ node, padLeft }: { node: HTMLElement; padLeft: number }) =>
@@ -28655,7 +28665,7 @@ test("test_normal_when_markdown_exported", async () => {
   const { toPureMarkdown } = await loadBuilt();
   const blobs: Blob[] = [];
   vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
-    blobs.push(blob as Blob);
+    blobs.push(unchecked<Blob>(blob));
     return "blob:mdmark-test";
   });
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
@@ -28779,8 +28789,8 @@ test("test_normal_when_markdown_buttons_off", async () => {
 /** 構成図の補足（`DATA`）に、キーを足した補足の JSON */
 const mapDataWith = (extra: Record<string, unknown>): string => {
   const data: Record<string, unknown> = JSON.parse(MAP_DATA);
-  const layout = (data.layout ?? {}) as Record<string, unknown>;
-  const extraLayout = (extra.layout ?? {}) as Record<string, unknown>;
+  const layout = unchecked<Record<string, unknown>>(data.layout ?? {});
+  const extraLayout = unchecked<Record<string, unknown>>(extra.layout ?? {});
   return JSON.stringify({
     ...data,
     ...extra,
@@ -28810,8 +28820,8 @@ const captureMapDownloads = (): Array<{ name: string; blob: Blob }> => {
   const blobs = new Map<string, Blob>();
   const create = URL.createObjectURL.bind(URL);
   vi.spyOn(URL, "createObjectURL").mockImplementation((object) => {
-    const url = create(object as Blob);
-    blobs.set(url, object as Blob);
+    const url = create(unchecked<Blob>(object));
+    blobs.set(url, unchecked<Blob>(object));
     return url;
   });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
@@ -28892,7 +28902,7 @@ test("test_normal_when_map_planned_changes", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(2), {
     timeout: MAP_WAIT_MS,
   });
-  const [flow, sequence] = figures() as [HTMLElement, HTMLElement];
+  const [flow, sequence] = unchecked<[HTMLElement, HTMLElement]>(figures());
   const node = (id: string) =>
     find<HTMLElement>({
       el: flow,
@@ -29109,7 +29119,8 @@ test("test_normal_when_map_list_view", async () => {
   const data = mapDataWith({
     changes: { mount: { type: "added" } },
     notes: {
-      ...(JSON.parse(MAP_DATA) as { notes: Record<string, unknown> }).notes,
+      ...unchecked<{ notes: Record<string, unknown> }>(JSON.parse(MAP_DATA))
+        .notes,
       mount: { text: "設定と Markdown を受け取る" },
     },
   });
@@ -29119,11 +29130,9 @@ test("test_normal_when_map_list_view", async () => {
   await vi.waitFor(() => expect(figures()).toHaveLength(3), {
     timeout: MAP_WAIT_MS,
   });
-  const [flow, sequence, gantt] = figures() as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
+  const [flow, sequence, gantt] = unchecked<
+    [HTMLElement, HTMLElement, HTMLElement]
+  >(figures());
   const headings = el.querySelectorAll("h1, h2, h3, h4, h5, h6").length;
   // 検証: 構成図とシーケンス図にだけ一覧の表示のボタン
   for (const figure of [flow, sequence]) {

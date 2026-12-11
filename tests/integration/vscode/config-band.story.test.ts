@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -67,7 +68,7 @@ test("test_default_when_keyboard", async () => {
   // 準備
   const page = await holder.openStory("vscode-configband--default");
   await page.evaluate(() => {
-    const target = window as unknown as { __clicks: number };
+    const target = unchecked<{ __clicks: number }>(window);
     target.__clicks = 0;
     document
       .querySelector('[data-action="openConfig"]')
@@ -82,7 +83,7 @@ test("test_default_when_keyboard", async () => {
   const result = await page.evaluate(() => ({
     action: (document.activeElement as HTMLElement).dataset.action,
     outline: getComputedStyle(document.activeElement as Element).outlineStyle,
-    clicks: (window as unknown as { __clicks: number }).__clicks,
+    clicks: unchecked<{ __clicks: number }>(window).__clicks,
   }));
   expect(result.action).toBe("openConfig");
   expect(result.outline).not.toBe("none");

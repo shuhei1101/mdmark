@@ -27,6 +27,18 @@ type NoStepsEntry = {
   sha256: string;
 };
 
+/** 行の値が文字列の `version`・`schema`・`sha256` を持てば、その 3 つの行 */
+const noStepsEntryOf = (
+  item: Record<string, unknown>,
+): NoStepsEntry | undefined => {
+  const { version, schema, sha256 } = item;
+  return typeof version === "string" &&
+    typeof schema === "string" &&
+    typeof sha256 === "string"
+    ? { version, schema, sha256 }
+    : undefined;
+};
+
 /** 値が連想配列（`null`・配列を除くオブジェクト）か */
 const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -172,14 +184,9 @@ const readNoStepsEntries = ({
     for (const [at, message] of found) {
       problem({ where: at, message });
     }
-    const { version, schema, sha256 } = item;
-    if (
-      found.length === 0 &&
-      typeof version === "string" &&
-      typeof schema === "string" &&
-      typeof sha256 === "string"
-    ) {
-      entries.push({ version, schema, sha256 });
+    const entry = noStepsEntryOf(item);
+    if (found.length === 0 && entry !== undefined) {
+      entries.push(entry);
     }
   }
   return { entries, problems };

@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { type PayloadView, readPayload } from "../../helpers/cli.ts";
 
 /** HTML の組み立てを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -121,9 +122,9 @@ test("test_assemble_html_when_traces_hidden", async () => {
       }),
     ],
     entry: "mdmark-intro.md",
-    icons: {
+    icons: unchecked<PayloadView["icons"]>({
       bird: [["path", { d: "M0 0" }]],
-    } as unknown as PayloadView["icons"],
+    }),
   };
   // 実行
   const html = assembleHtml({
@@ -160,9 +161,11 @@ test("test_assemble_html_without_markdown", async () => {
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
-  const embedded = readPayload(html) as unknown as Record<string, unknown> & {
-    docs: Array<Record<string, unknown>>;
-  };
+  const embedded = unchecked<
+    Record<string, unknown> & {
+      docs: Array<Record<string, unknown>>;
+    }
+  >(readPayload(html));
   expect(embedded.docs[0]).not.toHaveProperty("markdown");
   expect(embedded.docs[0]).toMatchObject({
     rendered: { html: "<h1>タイトル</h1>" },

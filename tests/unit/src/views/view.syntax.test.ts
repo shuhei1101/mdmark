@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { findTag, findTags, outerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -68,7 +69,9 @@ test("test_build_views_when_group_missing", () => {
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf('class="mdmark-view"'),
   );
-  const spec = readViewSpec(html) as { mode: string; boardDisabled: string };
+  const spec = unchecked<{ mode: string; boardDisabled: string }>(
+    readViewSpec(html),
+  );
   expect(spec.mode).toBe("table");
   expect(spec.boardDisabled).not.toBe("");
   expect(warning).toContain(`id="${spec.boardDisabled}"`);

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** GIF の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -43,7 +44,7 @@ const waitForToggle = async (root: ParentNode): Promise<HTMLButtonElement> => {
 
 /** `prefers-reduced-motion: reduce` だけに合う `matchMedia` に替える */
 const emulateReducedMotion = (): void => {
-  window.matchMedia = ((query: string) => ({
+  window.matchMedia = unchecked<typeof window.matchMedia>((query: string) => ({
     matches: query.includes("prefers-reduced-motion: reduce"),
     media: query,
     onchange: null,
@@ -52,7 +53,7 @@ const emulateReducedMotion = (): void => {
     addListener: () => {},
     removeListener: () => {},
     dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  }));
 };
 
 // 包んでボタンで止める・再生する（正常系）

@@ -5,6 +5,7 @@ import type {
   MdmarkMarkArgs,
 } from "../../../src/extensions.ts";
 import type { StandardSchemaV1 } from "../../../src/standard-schema.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** 拡張の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadExtensions = () => import("../../../src/extensions.ts");
@@ -52,20 +53,22 @@ test("test_register_extension_when_invalid", async () => {
   const invalids: Array<[unknown, string]> = [
     [createExtension({ directive: "Greet!" }), "directive"],
     [
-      createExtension({ load: "x" as unknown as MdmarkExtension["load"] }),
+      createExtension({ load: unchecked<MdmarkExtension["load"]>("x") }),
       "load",
     ],
     [
-      createExtension({ schema: {} as unknown as MdmarkExtension["schema"] }),
+      createExtension({ schema: unchecked<MdmarkExtension["schema"]>({}) }),
       "schema",
     ],
   ];
   // 実行・検証
   for (const [extension, word] of invalids) {
-    expect(() => registerExtension(extension as MdmarkExtension)).toThrow(
-      TypeError,
-    );
-    expect(() => registerExtension(extension as MdmarkExtension)).toThrow(word);
+    expect(() =>
+      registerExtension(unchecked<MdmarkExtension>(extension)),
+    ).toThrow(TypeError);
+    expect(() =>
+      registerExtension(unchecked<MdmarkExtension>(extension)),
+    ).toThrow(word);
   }
   expect(extensionFor("greet")).toBeUndefined();
   expect(extensionFor("Greet!")).toBeUndefined();
@@ -109,7 +112,7 @@ const catchError = (fn: () => void): Error | undefined => {
   try {
     fn();
   } catch (error) {
-    return error as Error;
+    return unchecked<Error>(error);
   }
   return undefined;
 };
@@ -206,7 +209,7 @@ test("test_register_extension_when_to_markdown_invalid", async () => {
   // 準備
   const { registerExtension, extensionFor } = await loadExtensions();
   const extension = createExtension({
-    toMarkdown: "x" as unknown as MdmarkExtension["toMarkdown"],
+    toMarkdown: unchecked<MdmarkExtension["toMarkdown"]>("x"),
   });
   // 実行・検証
   expect(() => registerExtension(extension)).toThrow(TypeError);

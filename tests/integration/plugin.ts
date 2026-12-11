@@ -7,6 +7,7 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { afterEach, inject } from "vitest";
+import { unchecked } from "../unchecked.ts";
 import { NO_SETTINGS } from "./cli.ts";
 
 /** ツールを呼んだ結果 */
@@ -108,7 +109,7 @@ export const copyBuiltPackage = async (destination: string): Promise<void> => {
 const childEnv = (
   overrides: Record<string, string>,
 ): Record<string, string> => {
-  const env = { ...(process.env as Record<string, string>) };
+  const env = { ...unchecked<Record<string, string>>(process.env) };
   for (const name of LEAKING_ENV) {
     delete env[name];
   }
@@ -164,10 +165,10 @@ const runHook = async (options: {
   const hooks = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
   );
-  const { command, args } = hooks.hooks[event][options.index ?? 0].hooks[0] as {
+  const { command, args } = unchecked<{
     command: string;
     args: string[];
-  };
+  }>(hooks.hooks[event][options.index ?? 0].hooks[0]);
   const expanded = args.map((arg) =>
     // biome-ignore lint/suspicious/noTemplateCurlyInString: プラグインの定義に記載されたプレースホルダそのもの
     arg.replaceAll("${CLAUDE_PLUGIN_ROOT}", pluginDir),
@@ -381,7 +382,7 @@ export const callTool = async ({
     arguments:
       projectDir === undefined ? args : { ...args, project_dir: projectDir },
   });
-  const content = result.content as { type: string; text: string }[];
+  const content = unchecked<{ type: string; text: string }[]>(result.content);
   return {
     isError: result.isError === true,
     texts: content.map((item) => item.text),

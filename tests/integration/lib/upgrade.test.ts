@@ -17,6 +17,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
 import {
   RETIRED_DOCUMENT,
@@ -169,7 +170,7 @@ const runUpgrade = ({
       [join(pkg, "dist", "cli.js"), "upgrade", ...(options.args ?? [])],
       { cwd: options.cwd, env: { ...process.env, ...options.env } },
       (...[error, stdout, stderr]) => {
-        const failed = error as { code?: number } | null;
+        const failed = unchecked<{ code?: number } | null>(error);
         resolveResult({
           code: failed ? (failed.code ?? -1) : 0,
           stdout,
@@ -929,9 +930,9 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
     ),
   ).toBe(true);
   // 書き換えた文書を描くと map の範囲になり、記載の警告が無い
-  const { render } = (await import(
-    pathToFileURL(join(pkg, "dist", "index.js")).href
-  )) as { render: (markdown: string) => string };
+  const { render } = unchecked<{ render: (markdown: string) => string }>(
+    await import(pathToFileURL(join(pkg, "dist", "index.js")).href),
+  );
   const html = render(await read("docs/a.md"));
   expect(html.match(/class="mdmark-map"/g)).toHaveLength(3);
   expect(html).not.toContain("mdmark-syntax-warning");
@@ -1012,9 +1013,9 @@ test("test_normal_when_retired_er_migrated", async () => {
     report.filter((line) => /^docs\/b\.md:3: er: 範囲: .*payments/.test(line)),
   ).toHaveLength(1);
   // 書き換えた文書を描くと map の ER 図になり、記載の警告が無い
-  const { render } = (await import(
-    pathToFileURL(join(pkg, "dist", "index.js")).href
-  )) as { render: (markdown: string) => string };
+  const { render } = unchecked<{ render: (markdown: string) => string }>(
+    await import(pathToFileURL(join(pkg, "dist", "index.js")).href),
+  );
   const html = render(await read("docs/a.md"));
   expect(html.match(/class="mdmark-map"/g)).toHaveLength(1);
   expect(html).not.toContain("mdmark-syntax-warning");
@@ -1245,16 +1246,14 @@ test("test_normal_when_document_marks_migrated", async () => {
       "lib/test-lib.js": TEST_LIB_SOURCE,
     },
   });
-  const { render } = (await import(
-    pathToFileURL(join(pkg, "dist", "index.js")).href
-  )) as {
+  const { render } = unchecked<{
     render: (
       ...args: [
         markdown: string,
         opts?: { config?: unknown; includes?: Record<string, string> },
       ]
     ) => string;
-  };
+  }>(await import(pathToFileURL(join(pkg, "dist", "index.js")).href));
   const config = { libraries: { "test-lib": "lib/test-lib.js" } };
   /** 取り込む文書の表（b.md の include の取り込み先） */
   const includes = {

@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** 表のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -390,7 +391,9 @@ test("test_render_now_when_events", async () => {
   );
   wrapper.addEventListener("mdmark-row-add", adds);
   // 実行
-  (bodyRows(element)[2]?.children[0] as HTMLElement | undefined)?.click();
+  unchecked<HTMLElement | undefined>(
+    bodyRows(element)[2]?.children[0],
+  )?.click();
   element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
   // 検証
   expect(clicks).toHaveBeenCalledTimes(1);
@@ -407,10 +410,10 @@ test("test_define_table_element", async () => {
     undefined,
     class extends HTMLElement {},
   ];
-  const registry = {
+  const registry = unchecked<CustomElementRegistry>({
     get: vi.fn(() => registered.shift()),
     define,
-  } as unknown as CustomElementRegistry;
+  });
   // 実行
   defineTableElement(registry);
   defineTableElement(registry);
@@ -459,7 +462,7 @@ test("test_render_now_when_state_assigned", async () => {
   sortButton({ element, column: 0 }).click();
   // 検証
   expect(details).toHaveLength(1);
-  expect(Object.keys(details[0] as object).sort()).toEqual(
+  expect(Object.keys(unchecked<object>(details[0])).sort()).toEqual(
     ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
   );
 });

@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -440,7 +441,9 @@ test("test_resized", async () => {
     ].map((selector) =>
       page
         .locator(selector)
-        .evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect),
+        .evaluate((node) =>
+          unchecked<DOMRect>(node.getBoundingClientRect().toJSON()),
+        ),
     ),
   );
   const strip = {
