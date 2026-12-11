@@ -5320,3 +5320,27 @@ files:
   tags:
   - topic:pr
   - pr:928
+- path: 928/要件.mark.md
+  name: 'PR #928 要件と変更箇所の由来'
+  description: 'PR #928「2 つの文をタブ・横並び・重ねた差分で切り替える部品を追加し、マインドマップの短い項目名の折り返しとテストの全件実行の Chromium の OS の依存の導入を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:928
+- path: 928/ライブラリ本体.mark.md
+  name: 'PR #928 ライブラリ本体の計画書'
+  description: 'PR #928「2 つの文をタブ・横並び・重ねた差分で切り替える部品を追加し、マインドマップの短い項目名の折り返しとテストの全件実行の Chromium の OS の依存の導入を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:928
+- path: 928/mdmark-style.mark.md
+  name: 'PR #928 mdmark-styleの計画書'
+  description: 'PR #928「2 つの文をタブ・横並び・重ねた差分で切り替える部品を追加し、マインドマップの短い項目名の折り返しとテストの全件実行の Chromium の OS の依存の導入を修正する」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:928
+- path: 928/Claude Code プラグイン.mark.md
+  name: 'PR #928 Claude Code プラグインの計画書'
+  description: 'PR #928「2 つの文をタブ・横並び・重ねた差分で切り替える部品を追加し、マインドマップの短い項目名の折り返しとテストの全件実行の Chromium の OS の依存の導入を修正する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:928

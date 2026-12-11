@@ -1,0 +1,83 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が全てあり、棚卸しは要らない
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 新規の記法は既存の範囲のマーカーと src/diff の比べ方の組み合わせ、#925 は測り方の修正、#926 は導入の手順の修正で、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 利用者のつなぎの流れは変わらず、変わるのは単一ユースケースの中の振る舞いだけ
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: docs/design-policy.md があり、変更は見た目の方向を変えない（判定フローチャート『モック要否』の Q4 が YES）
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 が NO）
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+    note: '#918 の 2 つの文を比べるシナリオ（新規）と、印刷・機能のオン・オフ・純粋な Markdown・点検のシナリオへの追加。#925 は SC-472-8 の振る舞いを変えない'
+  - process: モック作成
+    status: todo
+    note: '#918 の 2 つの文を比べる部品（3 つの見せ方・切り替えのボタン・コードブロックと表の色分けの単位）。判定フローチャート『モック要否』の Q3 が YES。#925・#926 は見た目を決める余地が無い'
+  - process: データ設計
+    status: todo
+    note: '#918 の記法のマーカーの設定（DATA・ER・schemas/marks）と設定の features。設定のスキーマを変えるため移行の手順か no-steps の行を配置する'
+  - process: インターフェース定義設計
+    status: todo
+    note: IF-472-34・35（新規の記法の描画と切り替え・印刷）・IF-472-39（点検）・IF-472-48（純粋な Markdown）・IF-472-44（#926 の Chromium の OS の依存の導入）
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: エージェントフロー・LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルを使用しない（判定フローチャート『精度評価をするか』の Q1 が NO）
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: 部品設計
+    status: todo
+    note: '#918 の新規の部品（3 つの見せ方・切り替え）。#925 は CMP-649-1 の項目の大きさの記述が測り方に触れていれば合わせる'
+  - process: 画面設計
+    status: skipped
+    reason: 増える UI 項目（2 つの文を比べる部品の切り替えのボタン）は部品設計（docs/component）が持つ。画面設計（docs/screen）の画面の項目と操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-11T00:31:36.131225+00:00'
+  - process: モジュール構成設計
+    status: todo
+    note: '#918 の記法のモジュールと登録先（marks・mark-schema・extensions・config・parser・interact・print・pure-blocks・diff・mdmark-style）・#925 の MOD-649-3'
+  - process: ドキュメント修正
+    status: todo
+    note: 記法・本文を部品で組む・用語集・機能をオン・オフする・印刷する・変更履歴の対象、テスト実行方法 TP-472-1（#926 で前提が変わる場合）
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
