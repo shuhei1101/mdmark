@@ -1534,7 +1534,7 @@ const mapFlowStoryColors = ({
 /** 図の枠のストーリーの種類 `map` の中の図（引数 `source` が `flow` は構成図、`gantt` はガントチャート、それ以外はシーケンス図） */
 const mapFrameStory = (args: PartArgs): string => {
   if (args.source === "flow")
-    return (PART_RENDERERS["map-flow"] as (args: PartArgs) => string)({
+    return PART_RENDERERS["map-flow"]({
       ...args,
       source: undefined,
     });
@@ -1656,7 +1656,7 @@ type MapStoryRaw = Pick<
 /** ストーリーの引数 `legend`・`rawable`・`rawShown`・`rawSource` から、図の枠の凡例と Raw を決める */
 const mapStoryRaw = (args: PartArgs): MapStoryRaw => ({
   ...(Array.isArray(args.legend) && args.legend.length > 0
-    ? { legend: args.legend as Array<{ sample: string; label: string }> }
+    ? { legend: args.legend }
     : {}),
   ...(args.rawable === true ? { rawable: true } : {}),
   ...(args.rawShown === true ? { rawShown: true } : {}),
@@ -2160,9 +2160,7 @@ const commentListProps = (
 ): Parameters<typeof renderCommentList>[0] => ({
   comments: args.comments as CommentListEntry[],
   selected: jsonList(args.selected),
-  ...(Array.isArray(args.actions)
-    ? { actions: args.actions as Array<{ key: string; label: string }> }
-    : {}),
+  ...(Array.isArray(args.actions) ? { actions: args.actions } : {}),
   ...(typeof args.editing === "object" && args.editing !== null
     ? { editing: args.editing as { id: string; value: string } }
     : {}),
@@ -2251,8 +2249,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       selected.length === 2
         ? erFanouts({
             relations: er.relations,
-            a: selected[0] as string,
-            b: selected[1] as string,
+            a: selected[0],
+            b: selected[1],
           })
         : undefined;
     const part = renderMapErDiagram({
@@ -2360,7 +2358,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       selected.length === 2
         ? shortestPathKept({
             edges: chart.edges.filter((edge) => !edge.to.startsWith("note_")),
-            ends: [selected[0] as string, selected[1] as string],
+            ends: [selected[0], selected[1]],
           })
         : undefined;
     const placed = layoutMap({
@@ -2419,7 +2417,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     // 1 つの service を選んだときは、線と相手を残す（mount の attachMapArchitecture の選び方）
     const near =
       selected.length === 1
-        ? neighborKept({ edges: chart.edges, id: selected[0] as string })
+        ? neighborKept({ edges: chart.edges, id: selected[0] })
         : undefined;
     const layout = {
       ...placed,
@@ -2649,7 +2647,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           ? { heading: args.afterHeading }
           : {}),
       },
-      rows: Array.isArray(args.rows) ? (args.rows as SideBySideRow[]) : [],
+      rows: Array.isArray(args.rows) ? args.rows : [],
       idPrefix: "story-diff-pair",
       printPair: args.printPair === true,
     })}</div>`,
@@ -2657,13 +2655,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   compare: (args) =>
     `<div style="container: mdmark / inline-size">${renderCompare({
       names: args.names as string[],
-      texts: Array.isArray(args.texts)
-        ? (args.texts as string[])
-        : COMPARE_SAMPLE_TEXTS,
+      texts: Array.isArray(args.texts) ? args.texts : COMPARE_SAMPLE_TEXTS,
       ...(args.mode === undefined ? {} : { mode: args.mode as CompareMode }),
       ...(args.shown === undefined ? {} : { shown: args.shown as CompareMode }),
       ...(typeof args.selected === "number" ? { selected: args.selected } : {}),
-      rows: Array.isArray(args.rows) ? (args.rows as CompareRow[]) : [],
+      rows: Array.isArray(args.rows) ? args.rows : [],
       idPrefix: "story-compare",
       collapse: args.collapse as "none" | "closed" | "open" | undefined,
       ...(typeof args.title === "string" ? { title: args.title } : {}),

@@ -1133,11 +1133,11 @@ const createHeap = (): Heap => {
       length += 1;
       while (i > 0) {
         const p = (i - 1) >> 1;
-        if ((costs[p] as number) <= cost) {
+        if (costs[p] <= cost) {
           break;
         }
-        costs[i] = costs[p] as number;
-        values[i] = values[p] as number;
+        costs[i] = costs[p];
+        values[i] = values[p];
         i = p;
       }
       costs[i] = cost;
@@ -1158,13 +1158,12 @@ const createHeap = (): Heap => {
           break;
         }
         const r = l + 1;
-        const m =
-          r < length && (costs[r] as number) < (costs[l] as number) ? r : l;
-        if ((costs[m] as number) >= cost) {
+        const m = r < length && costs[r] < costs[l] ? r : l;
+        if (costs[m] >= cost) {
           break;
         }
-        costs[i] = costs[m] as number;
-        values[i] = values[m] as number;
+        costs[i] = costs[m];
+        values[i] = values[m];
         i = m;
       }
       costs[i] = cost;
@@ -1336,7 +1335,7 @@ const cellsOf = ({
   const maskAt = new Uint8Array(total);
   for (let point = 0; point < total; point++) {
     const cell = cellOf({
-      list: grid.inside[point] as number[],
+      list: grid.inside[point],
       ancestry: {
         allowed,
         lca,
@@ -1487,10 +1486,10 @@ const heuristicOf = ({
   const { grid, cells } = routing;
   const { center } = leg;
   return (point) => {
-    const count = bitCount((cells.maskAt[point] as number) ^ leg.mask);
+    const count = bitCount(cells.maskAt[point] ^ leg.mask);
     const distance =
-      Math.abs((grid.xs[point % grid.nx] as number) - center.x) +
-      Math.abs((grid.ys[Math.floor(point / grid.nx)] as number) - center.y) -
+      Math.abs(grid.xs[point % grid.nx] - center.x) +
+      Math.abs(grid.ys[Math.floor(point / grid.nx)] - center.y) -
       center.w / 2 -
       center.h / 2;
     return Math.max(0, distance) + count * MAP_LAYOUT.borderCost;
@@ -1525,8 +1524,8 @@ const visitSteps = ({
   const i = point % nx;
   const j = Math.floor(point / nx);
   for (let d = 0; d < 4; d++) {
-    const ni = i + (DX[d] as number);
-    const nj = j + (DY[d] as number);
+    const ni = i + DX[d];
+    const nj = j + DY[d];
     const next = nj * nx + ni;
     if (
       d === ((dir + 2) & 3) ||
@@ -1538,13 +1537,10 @@ const visitSteps = ({
     ) {
       continue;
     }
-    const length =
-      Math.abs((xs[ni] as number) - (xs[i] as number)) +
-      Math.abs((ys[nj] as number) - (ys[j] as number));
+    const length = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]);
     const cross =
-      bitCount(
-        (cells.maskAt[point] as number) ^ (cells.maskAt[next] as number),
-      ) * MAP_LAYOUT.borderCost;
+      bitCount(cells.maskAt[point] ^ cells.maskAt[next]) *
+      MAP_LAYOUT.borderCost;
     const reuse = reuseCost({ routing, step: { point, next, d } });
     visit(
       next * 4 + d,
@@ -1562,15 +1558,11 @@ const pathOf = ({
   trace: { reached: number; back: Int32Array };
 }): Array<[number, number]> => {
   const path: Array<[number, number]> = [];
-  for (
-    let state = trace.reached;
-    state >= 0;
-    state = trace.back[state] as number
-  ) {
+  for (let state = trace.reached; state >= 0; state = trace.back[state]) {
     const point = state >> 2;
     path.unshift([
-      grid.xs[point % grid.nx] as number,
-      grid.ys[Math.floor(point / grid.nx)] as number,
+      grid.xs[point % grid.nx],
+      grid.ys[Math.floor(point / grid.nx)],
     ]);
   }
   return path;
@@ -1594,7 +1586,7 @@ const search = ({
   for (const start of leg.from) {
     const state = start.point * 4 + start.dir;
     const cost = start.cost ?? 0;
-    if (cost >= (best[state] as number)) continue;
+    if (cost >= best[state]) continue;
     best[state] = cost;
     heap.push(cost + heuristic(start.point), state);
   }
@@ -1602,10 +1594,10 @@ const search = ({
   let current = -1;
   const relax = (...[next, cost]: [next: number, cost: number]): void => {
     const nextCost =
-      (best[current] as number) +
+      best[current] +
       cost +
       (leg.to.has(next >> 2) ? arrive(next >> 2, next & 3) : 0);
-    if (nextCost < (best[next] as number)) {
+    if (nextCost < best[next]) {
       best[next] = nextCost;
       back[next] = current;
       heap.push(nextCost + heuristic(next >> 2), next);
@@ -1639,7 +1631,7 @@ const legsOf = ({
   return [
     ...via.map(([x, y]) => ({
       to: new Set([pointIndex({ grid, point: [x, y] })]),
-      mask: cells.maskAt[pointIndex({ grid, point: [x, y] })] as number,
+      mask: cells.maskAt[pointIndex({ grid, point: [x, y] })],
       center: { x, y, w: 0, h: 0 },
     })),
     {
@@ -1650,8 +1642,7 @@ const legsOf = ({
         const inward = (goal.dir + 2) & 3;
         return goal.cost + (dir === inward ? 0 : MAP_LAYOUT.bendCost);
       },
-      mask:
-        goals[0] === undefined ? 0 : (cells.maskAt[goals[0].point] as number),
+      mask: goals[0] === undefined ? 0 : cells.maskAt[goals[0].point],
       center: {
         x: target.x + target.w / 2,
         y: target.y + target.h / 2,
@@ -1724,7 +1715,7 @@ const markUsed = ({
 }): void => {
   const { used, path } = context;
   for (const [k, [x, y]] of path.slice(1).entries()) {
-    const [px, py] = path[k] as [number, number];
+    const [px, py] = path[k];
     const i = grid.xIndex.get(Math.min(x, px));
     const j = grid.yIndex.get(Math.min(y, py));
     if (i === undefined || j === undefined) continue;
@@ -2198,7 +2189,7 @@ const segmentsOf = (wires: PlacedWire[]): Segment[] => {
   return wires.flatMap((...[{ points }, wire]) =>
     points.slice(1).flatMap((...[q, index]) => {
       if (isSharedEnd({ points, context: { index, shared } })) return [];
-      const segment = segmentOf([points[index] as [number, number], q], {
+      const segment = segmentOf([points[index], q], {
         wire,
         index,
       });
@@ -2382,14 +2373,14 @@ export const separateWires = (
     const cross = bundle.axis === 0 ? 1 : 0;
     for (const member of bundle.members) {
       const value = first + order.indexOf(member.wire) * MAP_LAYOUT.wireGap;
-      const points = (wires[member.wire] as PlacedWire).points;
-      (points[member.index] as [number, number])[cross] = value;
-      (points[member.index + 1] as [number, number])[cross] = value;
+      const points = wires[member.wire].points;
+      points[member.index][cross] = value;
+      points[member.index + 1][cross] = value;
     }
   }
   return {
     wires: wires.map((...[wire, k]) =>
-      keepEnds({ wire, original: (layout.wires[k] as PlacedWire).points }),
+      keepEnds({ wire, original: layout.wires[k].points }),
     ),
     crowded,
   };
@@ -2455,8 +2446,8 @@ const moveEnd = ({
     return head ? result : result.reverse();
   }
   const result = ordered.map((point): [number, number] => [point[0], point[1]]);
-  (result[0] as [number, number])[axis] = target;
-  (result[1] as [number, number])[axis] = target;
+  result[0][axis] = target;
+  result[1][axis] = target;
   return head ? result : result.reverse();
 };
 
@@ -2518,7 +2509,7 @@ export const spreadWireEnds = (layout: MapLayout): MapLayout["wires"] => {
     if (ends.length < 2) continue;
     const sorted = [...ends].sort((...[a, b]) => a.order - b.order);
     const first: WireEnd = sorted[0];
-    const points = (wires[first.wire] as PlacedWire).points;
+    const points = wires[first.wire].points;
     const origin = defined(first.head ? points[0] : points.at(-1));
     const span = sideSpanOf({
       nodes: layout.nodes,

@@ -524,7 +524,7 @@ export const stub = {
   },
   /** 受けた要求の経路 */
   async requests(): Promise<string[]> {
-    return (await fetch(`${STUB_ORIGIN}/requests`)).json() as Promise<string[]>;
+    return (await fetch(`${STUB_ORIGIN}/requests`)).json();
   },
   /** 受けた要求を空にする */
   async clear(): Promise<void> {
@@ -532,9 +532,7 @@ export const stub = {
   },
   /** `/tags` の要求ごとの、受けた時刻と接続を閉じられた時刻 */
   async tagRequests(): Promise<TagRequestTiming[]> {
-    return (await fetch(`${STUB_ORIGIN}/tag-requests`)).json() as Promise<
-      TagRequestTiming[]
-    >;
+    return (await fetch(`${STUB_ORIGIN}/tag-requests`)).json();
   },
 };
 
@@ -696,9 +694,7 @@ export const installMessages = (): void => {
     messages.info.push(message);
     const options = rest.find((item) => typeof item === "object");
     messages.infoOptions.push(options);
-    messages.infoItems.push(
-      rest.filter((item) => typeof item === "string") as string[],
-    );
+    messages.infoItems.push(rest.filter((item) => typeof item === "string"));
     return Promise.resolve(messages.answer);
   };
   target.showErrorMessage = (message: string) => {
