@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:35:54.973753+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: tools/eslint/eslint.config.js・scripts/eslint.ts の修正と、除外の一覧の作成
+    updated_by: planner
+    updated_at: '2026-12-11T08:43:05.991387+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: lint の設定と起動の引数の変更で、結合テストの対象になるエンドポイントを変えない。npm run check の実行で確認する
