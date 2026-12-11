@@ -193,6 +193,9 @@ const attachOne = (options: {
     return chosen === "side-by-side" && isNarrow(root) ? "inline" : chosen;
   };
 
+  /** 見せ方のボタンを持つ状態で、描く先の幅が狭いか（印刷では狭い幅の並びにしない） */
+  const narrowNow = (): boolean => !printing && isNarrow(root);
+
   /** 中身の操作と、タブの並びの操作を削除する */
   const clear = () => {
     detachContent?.();
@@ -209,7 +212,9 @@ const attachOne = (options: {
         texts: source.texts,
         ...(source.sources === undefined ? {} : { sources: source.sources }),
         mode: source.mode,
-        ...(next === undefined ? {} : { shown: next, rows, idPrefix }),
+        ...(next === undefined
+          ? {}
+          : { shown: next, rows, idPrefix, narrow: narrowNow() }),
       }),
     );
     element.replaceWith(replaced);
@@ -270,6 +275,8 @@ const attachOne = (options: {
     const next = shownNow();
     if (next !== shown) {
       render(next);
+    } else if (next !== undefined) {
+      element.toggleAttribute("data-narrow", narrowNow());
     }
   });
 
@@ -289,7 +296,7 @@ const attachOne = (options: {
   };
 };
 
-/** 各 `mdmark-compare` を見せ方のボタンを持つ状態で描き直し、見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替えを付ける。監視と受け取りを削除し、範囲を `render` の構造に戻す関数を返却する */
+/** 各 `mdmark-compare` を見せ方のボタンを持つ状態で描き直し、見せ方の切り替え・狭い幅での切り替え（`data-narrow`）・印刷の前後の切り替えを付ける。監視と受け取りを削除し、範囲を `render` の構造に戻す関数を返却する */
 export const attachCompare = (
   root: HTMLElement,
   options: { attach: AttachContent },

@@ -161,7 +161,14 @@ const renderShown = (options: {
   }
 };
 
-/** 部品設計『2つの文を比べる』の HTML を返却する。`shown` が無ければ 2 つの文を名前つきで順に出し、`shown` があれば見せ方のバーとその見せ方の中身を出す。`collapse` が `closed`・`open` なら折り畳みに入れる */
+/** 範囲の要素の `data-shown`・`data-narrow` の属性 */
+const rootAttributes = (
+  shown: CompareMode | undefined,
+  narrow: boolean,
+): string =>
+  `${shown === undefined ? "" : ` data-shown="${shown}"`}${narrow ? " data-narrow" : ""}`;
+
+/** 部品設計『2つの文を比べる』の HTML を返却する。`shown` が無ければ 2 つの文を名前つきで順に出し、`shown` があれば見せ方のバーとその見せ方の中身を出す。`narrow` なら `data-narrow` を付ける。`collapse` が `closed`・`open` なら折り畳みに入れる */
 export const renderCompare = (options: {
   /** 文ごとの名前の行内の HTML（エスケープ済み） */
   names: string[];
@@ -183,6 +190,8 @@ export const renderCompare = (options: {
   collapse?: "none" | "closed" | "open";
   /** 折り畳みの見出し（既定は `比較（{名前を・で並べたもの}）`） */
   title?: string;
+  /** 描く先の幅が狭いか（真なら横並びのボタンを出さず、タブの見せ方の切り替えをタブ名の並びの上の行へ移す） */
+  narrow?: boolean;
 }): string => {
   const {
     names,
@@ -195,6 +204,7 @@ export const renderCompare = (options: {
     idPrefix = "mdmark-compare",
     collapse = "none",
     title,
+    narrow = false,
   } = options;
   const textElements = (hidden: boolean): string =>
     texts
@@ -222,8 +232,7 @@ export const renderCompare = (options: {
     const kept = sources === undefined ? "" : textElements(true);
     inner = `<div class="mdmark-compare-bar"><div class="mdmark-compare-lead">${lead}</div>${renderModeButtons(shown)}</div><div class="mdmark-compare-body">${body}</div>${kept}`;
   }
-  const shownAttribute = shown === undefined ? "" : ` data-shown="${shown}"`;
-  const compare = `<div class="mdmark-compare" data-mode="${mode}"${shownAttribute}>${inner}</div>`;
+  const compare = `<div class="mdmark-compare" data-mode="${mode}"${rootAttributes(shown, narrow)}>${inner}</div>`;
   if (collapse === "none") {
     return compare;
   }

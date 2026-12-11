@@ -7241,19 +7241,21 @@
       );
     }
 
+    /* 空きの行は中身が空でも、反対の列の文字の行と同じ高さにする */
+    .mdmark-compare tr[aria-hidden="true"] > td:first-child::after,
     .mdmark-compare
       .mdmark-code-line[aria-hidden="true"]
       .mdmark-code-text::after {
       content: "\200b";
     }
 
-    /* 描く先が狭いとき: 横並びのボタンを出さず、見せ方の切り替えをタブ名の並びの上の行へ移してタブ名の並びに幅全体を使わせる */
-    @container mdmark (width < 48rem) {
+    /* 描く先が狭いとき（`mount` が描く先の幅で `data-narrow` を付ける）: 横並びのボタンを出さず、見せ方の切り替えをタブ名の並びの上の行へ移してタブ名の並びに幅全体を使わせる */
+    .mdmark-compare[data-narrow] {
       .mdmark-compare-mode[data-mode="side-by-side"] {
         display: none;
       }
 
-      .mdmark-compare[data-shown="tabs"] {
+      &[data-shown="tabs"] {
         .mdmark-compare-modes {
           order: -1;
           margin-block-end: 0;

@@ -205,6 +205,7 @@ export const Narrow: Story = {
     shown: "inline",
     rows: ROWS,
     frameWidth: "390px",
+    narrow: true,
   },
 };
 
@@ -217,6 +218,7 @@ export const NarrowLongNames: Story = {
     shown: "tabs",
     selected: 0,
     frameWidth: "390px",
+    narrow: true,
   },
 };
 

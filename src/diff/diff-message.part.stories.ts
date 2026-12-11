@@ -31,3 +31,9 @@ export const LoadingSpinner: Story = {
   parameters: { server: { id: "diff-message" } },
   args: { kind: "loading", spinner: true },
 };
+
+export const Identical: Story = {
+  name: "Identical",
+  parameters: { server: { id: "diff-message" } },
+  args: { kind: "identical" },
+};

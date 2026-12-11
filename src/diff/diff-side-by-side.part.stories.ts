@@ -57,3 +57,20 @@ export const Dark: Story = {
   parameters: { server: { id: "diff-side-by-side" } },
   args: { rows: JSON.stringify(ROWS), frameWidth: "1280px", scheme: "dark" },
 };
+
+export const Headings: Story = {
+  name: "Headings",
+  parameters: { server: { id: "diff-side-by-side" } },
+  args: {
+    rows: JSON.stringify(ROWS),
+    frameWidth: "1280px",
+    beforeHeading: "変更前",
+    afterHeading: "変更後",
+  },
+};
+
+export const PrintPairNarrow: Story = {
+  name: "PrintPairNarrow",
+  parameters: { server: { id: "diff-side-by-side" } },
+  args: { rows: JSON.stringify(ROWS), frameWidth: "390px", printPair: true },
+};

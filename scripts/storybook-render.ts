@@ -2476,10 +2476,19 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     `<div style="container: mdmark / inline-size">${renderDiffSideBySide({
       before: {
         label: String(args.beforeLabel ?? "2026/10/19 16:40 件数を修正する"),
+        ...(typeof args.beforeHeading === "string"
+          ? { heading: args.beforeHeading }
+          : {}),
       },
-      after: { label: String(args.afterLabel ?? "2026/10/20 11:05 追加する") },
+      after: {
+        label: String(args.afterLabel ?? "2026/10/20 11:05 追加する"),
+        ...(typeof args.afterHeading === "string"
+          ? { heading: args.afterHeading }
+          : {}),
+      },
       rows: Array.isArray(args.rows) ? (args.rows as SideBySideRow[]) : [],
       idPrefix: "story-diff-pair",
+      printPair: args.printPair === true,
     })}</div>`,
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   compare: (args) =>
@@ -2495,6 +2504,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       idPrefix: "story-compare",
       collapse: args.collapse as "none" | "closed" | "open" | undefined,
       ...(typeof args.title === "string" ? { title: args.title } : {}),
+      narrow: args.narrow === true,
     })}</div>`,
   "diff-blocks": (args) => {
     const unit = args.unit as "block" | "item" | "row";
@@ -2514,7 +2524,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "diff-message": (args) =>
     renderDiffMessage({
-      kind: args.kind as "same" | "single" | "loading",
+      kind: args.kind as "same" | "single" | "loading" | "identical",
       spinner: args.spinner === true,
     }),
   "syntax-warning": (args) =>
