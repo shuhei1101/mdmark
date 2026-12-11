@@ -1,0 +1,49 @@
+id: ER-928-1
+visibility: internal
+title: 'ER 図: 2 つの文を比べるマーカーの設定'
+lead: '`<!-- compare: {JSON のオブジェクト} -->` の名前の後ろに記載する、2 つの文を比べるマーカーの設定の構造。'
+tables:
+  - name: compare
+    title: 2 つの文を比べる
+    source: DATA-928-1#
+    datastore: JSON
+    access: 全件
+    scale: ~1
+    summary: 2 つの文を比べるマーカー 1 つの設定
+    columns:
+      - name: mode
+        title: 既定の見せ方
+        source: DATA-928-1#fields[mode]
+        type: string
+        check: '`tabs`・`side-by-side`・`inline` のどれか'
+        default: '"tabs"'
+        description: 描いた直後の見せ方
+        example: '"side-by-side"'
+        enum_values: "'tabs'（タブ）/ 'side-by-side'（横並び）/ 'inline'（インライン）"
+      - name: collapse
+        title: 共通のオブジェクトの折り畳み
+        source: DATA-928-1#fields[collapse]
+        type: object
+        description: 共通のオブジェクトの折り畳み
+        example: '{"open": true}'
+notes:
+  見本: |-
+    ```html
+    <!-- compare: {"mode": "side-by-side"} -->
+
+    ### 変更前
+
+    設定は起動のときに 1 回だけ読み込みます。
+
+    ### 変更後
+
+    設定は起動のときと、ファイルを保存したときに読み込みます。
+
+    <!-- /compare -->
+    ```
+  2 つの文の区切り方: |-
+    範囲の中で最初に出る見出しの階層で区切り、その階層の見出しの文字を文の名前にする（タブのマーカーと同じ）。名前にした見出しは本文の見出しとして扱わず、セクションの開閉・目次に出さない。
+    区切った文が 2 つでない範囲は記載の警告にし、範囲の中身を区切らずに描く。
+refs:
+  - ER-477-1#
+  - ER-477-3#

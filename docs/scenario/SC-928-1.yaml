@@ -116,7 +116,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: コードブロックと表を比べる Markdown
-        description: '`<!-- compare: {"mode": "unified"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下にそれぞれ 5 行の言語 `yaml` のコードブロックと 3 行の表を持つ文書'
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下にそれぞれ 5 行の言語 `yaml` のコードブロックと 3 行の表を持つ文書'
         notes: '`今後` は、コードブロックの 3 行めだけを書き換え、表の 2 行めの 1 つのセルだけを書き換えたもの'
       - name: Mock
         description: 正常シナリオと同じ。色分けのライブラリの本体と `yaml` のモジュールも、jsDelivr と同じパスで返却する手元の応答に差し替える
@@ -175,7 +175,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 同じ 2 つの文を持つ Markdown
-        description: '`<!-- compare: {"mode": "unified"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下に同じ段落を持つ文書'
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下に同じ段落を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -231,7 +231,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない見せ方を持つ Markdown
-        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、正常シナリオと同じ 2 つの見出しと箇条書きを囲んだ文書'
+        description: '`<!-- compare: {"mode": "split"} -->` 〜 `<!-- /compare -->` で、正常シナリオと同じ 2 つの見出しと箇条書きを囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -250,7 +250,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 範囲の上に、`inline` を読み込めないことと、記載できる値 `tabs`・`side-by-side`・`unified` を記載した記載の警告がある
+      - 範囲の上に、`split` を読み込めないことと、記載できる値 `tabs`・`side-by-side`・`inline` を記載した記載の警告がある
       - '`タブ` の見せ方で描かれ、ほかの 2 つの見せ方へ切り替えられる'
     test: test_error_when_unknown_mode
 test_file: tests/e2e/単一ユースケース/2つの文を見せ方を切り替えて比べる.spec.ts
@@ -259,7 +259,7 @@ refs:
   - SC-472-55#
 notes:
   未確定の値: |-
-    マーカーの名前 `compare` と見せ方の値 `tabs`・`side-by-side`・`unified` は要件の推奨の案で、データ設計でユーザーへ確認して確定する。
+    マーカーの名前 `compare` と見せ方の値 `tabs`・`side-by-side`・`inline` は要件の推奨の案で、データ設計でユーザーへ確認して確定する。
     2 つの文の区切り方は `tabs` と同じ見出しで区切る案で記載し、データ設計で確定する。
     印刷での見せ方は案 A（選んでいる見せ方で印刷する）で記載し、インターフェース定義設計で確定する。
 tags:

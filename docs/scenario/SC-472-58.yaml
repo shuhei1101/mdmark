@@ -501,7 +501,7 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: compare の範囲を持つ Markdown
-        description: '見せ方を記載しない `<!-- compare -->` の範囲と `<!-- compare: {"mode": "side-by-side"} -->` の範囲と `<!-- compare: {"mode": "unified"} -->` の範囲を並べた文書。どれも `### 現状`・`### 今後` の下に、項目を 1 つ書き換えた箇条書きを持つ'
+        description: '見せ方を記載しない `<!-- compare -->` の範囲と `<!-- compare: {"mode": "side-by-side"} -->` の範囲と `<!-- compare: {"mode": "inline"} -->` の範囲を並べた文書。どれも `### 現状`・`### 今後` の下に、項目を 1 つ書き換えた箇条書きを持つ'
       - name: Mock
         description: 正常シナリオと同じ。印刷の終わりは、媒体を `screen` に戻して印刷の後のイベントを送信することで代える
     flow: |-

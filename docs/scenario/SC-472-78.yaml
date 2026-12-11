@@ -749,7 +749,7 @@ scenarios:
   - name: 正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）
     setup:
       - name: compare の記載の誤りを持つフォルダ
-        description: '正常シナリオのフォルダの 1 つ目の文書に、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ `<!-- compare -->` の範囲と、`<!-- compare: {"mode": "inline"} -->` で 2 つの見出しを囲んだ範囲を記載したもの'
+        description: '正常シナリオのフォルダの 1 つ目の文書に、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ `<!-- compare -->` の範囲と、`<!-- compare: {"mode": "split"} -->` で 2 つの見出しを囲んだ範囲を記載したもの'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -771,7 +771,7 @@ scenarios:
       <!-- /map -->
     expected:
       - 3 つの見出しの範囲のマーカーの行を指し、文の数と、比べられるのが 2 つの文であることを内容に記載した行がある
-      - '`inline` の範囲のマーカーの行を指し、記載できる値 `tabs`・`side-by-side`・`unified` を内容に記載した行がある'
+      - '`split` の範囲のマーカーの行を指し、記載できる値 `tabs`・`side-by-side`・`inline` を内容に記載した行がある'
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_compare_drift

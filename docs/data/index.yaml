@@ -64,6 +64,8 @@ items:
   summary: アプリの画面がコメントの一覧のカスタム要素に指定するコメント・操作・空の表示の文言
 - page: DATA-472-26.yaml
   summary: タブ
+- page: DATA-928-1.yaml
+  summary: 2 つの文を比べる
 - page: DATA-472-27.yaml
   summary: ステップ
 - page: DATA-472-28.yaml

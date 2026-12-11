@@ -1087,6 +1087,15 @@ settings:
     refs:
       - IF-472-34#constraints[動画と音声]
       - IF-472-35#constraints[ページの設定のマーカー]
+  - key: features.compare
+    title: 2 つの文を比べる機能
+    file: mdmark.config.yaml
+    type: boolean
+    required: false
+    default: 'true'
+    description: '`<!-- compare -->` の範囲を、見出しで区切った 2 つの文をタブ・横並び・インラインで切り替えて比べる部品にする。オフのときは範囲の中身をそのまま描く'
+    reload: reload
+    status: planned
 refs:
   - IF-472-35#
 tags:
