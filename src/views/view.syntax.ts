@@ -73,14 +73,19 @@ const readGroupColumn = ({
 };
 
 /** ボードの列の見出しのアイコンの上書き（列に無い値は読み込めない項目にする） */
-const readIcons = (context: {
+const readIcons = ({
+  column,
+  cells,
+  values,
+  groupName,
+  items,
+}: {
   column: number;
   cells: string[][];
   values: Record<string, unknown>;
   groupName: unknown;
   items: WarningItem[];
 }): Record<string, ViewIconName> => {
-  const { column, cells, values, groupName, items } = context;
   const icons: Record<string, ViewIconName> = {};
   const present = [...new Set(cells.map((row) => (row[column] ?? "").trim()))];
   for (const [value, settings] of Object.entries(values)) {
@@ -98,12 +103,15 @@ const readIcons = (context: {
 };
 
 /** 表形式で絞り込みを付ける列（表に無い列名は読み込めない項目にする） */
-const readViewFilters = (context: {
+const readViewFilters = ({
+  mark,
+  headers,
+  items,
+}: {
   mark: Mark;
   headers: string[];
   items: WarningItem[];
 }): TableFilter[] => {
-  const { mark, headers, items } = context;
   const filters: TableFilter[] = [];
   const columns = isObject(mark.options.columns) ? mark.options.columns : {};
   for (const [name, settings] of Object.entries(columns)) {
@@ -128,11 +136,13 @@ const readViewFilters = (context: {
 };
 
 /** 表形式で並べ替えを付け外しする列（`columns.{列名}.sort`。表に無い列名は `readViewFilters` が警告にする） */
-const readViewSorts = (context: {
+const readViewSorts = ({
+  mark,
+  headers,
+}: {
   mark: Mark;
   headers: string[];
 }): TableSpec["sorts"] => {
-  const { mark, headers } = context;
   const sorts: TableSpec["sorts"] = [];
   const columns = isObject(mark.options.columns) ? mark.options.columns : {};
   for (const [name, settings] of Object.entries(columns)) {
@@ -146,11 +156,13 @@ const readViewSorts = (context: {
 };
 
 /** 表形式の値ごとの並べ替えの順の列と組（`columns.{列名}.sort_order`。読み込めない組は `validateMarkOptions` が警告にして取り除き、表に無い列名は `readViewFilters` が警告にする） */
-const readViewSortOrders = (context: {
+const readViewSortOrders = ({
+  mark,
+  headers,
+}: {
   mark: Mark;
   headers: string[];
 }): TableSpec["sortOrders"] => {
-  const { mark, headers } = context;
   const sortOrders: TableSpec["sortOrders"] = [];
   const columns = isObject(mark.options.columns) ? mark.options.columns : {};
   for (const [name, settings] of Object.entries(columns)) {

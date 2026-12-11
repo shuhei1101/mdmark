@@ -602,14 +602,19 @@ const resetDisabled = (state: MapState): boolean =>
 type Kept = { nodes: Set<string>; wires: Set<string> };
 
 /** 線を指している間はその線を、次に選択、次に外からの強調を残す */
-const keptOf = (context: {
+const keptOf = ({
+  layout,
+  hovered,
+  selected,
+  focus,
+  selectionOf,
+}: {
   layout: MapLayout;
   hovered: string | undefined;
   selected: Set<string>;
   focus: { nodes: string[]; wires: string[] } | undefined;
   selectionOf: MapFlowExtension["selectionOf"];
 }): Kept | undefined => {
-  const { layout, hovered, selected, focus, selectionOf } = context;
   const pointed = layout.wires.find((wire) => wire.id === hovered);
   if (pointed)
     return {

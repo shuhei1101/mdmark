@@ -37,12 +37,16 @@ const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** `v{X}.{Y}.{Z}` の配布物: 保存先の `index.js` が無いときだけ取得して保存する */
-const saveRelease = async (context: {
+const saveRelease = async ({
+  dir,
+  fetchText,
+  url,
+}: {
   dir: string;
   url: string;
   fetchText: (url: string) => Promise<string>;
 }): Promise<{ file: string } | { reason: string }> => {
-  const file = join(context.dir, "index.js");
+  const file = join(dir, "index.js");
   try {
     await readFile(file, "utf8");
     return { file };
@@ -50,8 +54,8 @@ const saveRelease = async (context: {
     // 保存していないので取得する
   }
   try {
-    const code = await context.fetchText(context.url);
-    await mkdir(context.dir, { recursive: true });
+    const code = await fetchText(url);
+    await mkdir(dir, { recursive: true });
     await writeFile(file, code, "utf8");
     return { file };
   } catch (error) {
@@ -61,24 +65,28 @@ const saveRelease = async (context: {
 };
 
 /** `develop` の配布物: 呼ぶたびに取得し、内容ごとのファイルに保存して、同じフォルダのほかの `.js` を削除する（`import()` が前に読み込んだモジュールを返却しないようにする） */
-const saveLatest = async (context: {
+const saveLatest = async ({
+  fetchText,
+  url,
+  dir,
+}: {
   dir: string;
   url: string;
   fetchText: (url: string) => Promise<string>;
 }): Promise<{ file: string } | { reason: string }> => {
   let code: string;
   try {
-    code = await context.fetchText(context.url);
+    code = await fetchText(url);
   } catch (error) {
     return { reason: reasonOf(error) };
   }
   const name = `${createHash("sha256").update(code).digest("hex").slice(0, 16)}.js`;
-  const file = join(context.dir, name);
-  await mkdir(context.dir, { recursive: true });
+  const file = join(dir, name);
+  await mkdir(dir, { recursive: true });
   await writeFile(file, code, "utf8");
-  for (const other of await readdir(context.dir)) {
+  for (const other of await readdir(dir)) {
     if (other !== name && other.endsWith(".js"))
-      await rm(join(context.dir, other), { force: true });
+      await rm(join(dir, other), { force: true });
   }
   return { file };
 };

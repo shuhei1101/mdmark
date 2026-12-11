@@ -1023,14 +1023,21 @@ const pinLocals = ({
 };
 
 /** 固定していない要素を 1 回ずつ押し出す。どれかを動かしたら `true` を返却する */
-const pushApart = (context: {
+const pushApart = ({
+  locals,
+  fixed,
+  vertical,
+}: {
   locals: Local[];
   fixed: Local[];
   vertical: boolean;
 }): boolean => {
   let moved = false;
-  for (const local of context.locals) {
-    if (!context.fixed.includes(local) && pushLocal({ local, context }))
+  for (const local of locals) {
+    if (
+      !fixed.includes(local) &&
+      pushLocal({ local, context: { locals, fixed, vertical } })
+    )
       moved = true;
   }
   return moved;
@@ -2494,13 +2501,17 @@ const wireEndGroups = (wires: PlacedWire[]): WireEnd[][] => {
 };
 
 /** 並べた端の位置。`wireGap` の間隔が辺に収まらないときは、辺の長さを端の数で等分した位置 */
-const endTargetOf = (context: {
+const endTargetOf = ({
+  origin,
+  span,
+  index,
+  count,
+}: {
   origin: number;
   span: { start: number; length: number } | undefined;
   index: number;
   count: number;
 }): number => {
-  const { origin, span, index, count } = context;
   const gap = MAP_LAYOUT.wireGap;
   if (span !== undefined && gap * count > span.length)
     return span.start + (span.length * (index + 0.5)) / count;

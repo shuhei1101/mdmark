@@ -786,13 +786,17 @@ const flowWireTip = ({
 };
 
 /** ラベルを持たない線の説明とまとめた元の線、注記だけを持つ線の、線の押せる帯を持ち主にしたツールチップと、ツールチップを持つ線 */
-const flowWireTips = (context: {
+const flowWireTips = ({
+  args,
+  mapId,
+  wires,
+  wireName,
+}: {
   args: MapFlowArgs;
   mapId: string;
   wires: MdmarkDiagramWire[];
   wireName: (wire: MapWire) => string;
 }): { tips: TipList; tipped: Set<string> } => {
-  const { args, mapId, wires, wireName } = context;
   const tips = createTips(`${mapId}-wire`);
   const tipped = new Set<string>();
   for (const wire of wires) {
@@ -1091,12 +1095,15 @@ const groupFrame = (title: string): string =>
   `${["is-left", "is-right", "is-bottom"].map((side) => `<div class="map-group-bar ${side}" data-drag-owner aria-hidden="true"></div>`).join("")}<button class="map-group-resize" type="button" data-drag-owner aria-label="${escapeHtml(`${title}の大きさを変える`)}" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="ドラッグでグループの大きさを変える">${GROUP_RESIZE_ICON}</button>`;
 
 /** 開いたグループ 1 つの面とタイトルの行 */
-const renderOpenGroup = (context: {
+const renderOpenGroup = ({
+  args,
+  group,
+  groupMark,
+}: {
   args: MapFlowArgs;
   group: MapGroup;
   groupMark: GroupMark;
 }): string => {
-  const { args, group, groupMark } = context;
   const current = group.id === args.entered;
   // 中へ入ったグループと薄く残したグループのほかは、タイトルの行の帯をドラッグして動かせる
   const movable = !current && !group.faded;
@@ -1192,13 +1199,17 @@ const wireHitBands = ({
 };
 
 /** 線を押す・指す場所: 線ごとの `g` に、区間ごとの透明の帯を並べる（区間の移動にも使う） */
-const renderWireHits = (context: {
+const renderWireHits = ({
+  layout,
+  annotations,
+  tipped,
+  wireName,
+}: {
   layout: MapLayout;
   annotations: DiagramAnnotations | undefined;
   tipped: Set<string>;
   wireName: (wire: MapWire) => string;
 }): string => {
-  const { layout, annotations, tipped, wireName } = context;
   const hits = layout.wires
     .map(
       (wire) =>

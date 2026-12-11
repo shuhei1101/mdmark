@@ -243,7 +243,12 @@ export const attachTableRows = ({
     wrapper.querySelector<HTMLElement>(".mdmark-table-add-input");
 
   /** 入力行を、行のキーと値と誤りの文言で描き直す（`focus` の要素へフォーカスを戻す） */
-  const drawAddInput = (state: {
+  const drawAddInput = ({
+    key,
+    values,
+    error,
+    focus,
+  }: {
     key: string;
     values: string[];
     error: string;
@@ -258,22 +263,22 @@ export const attachTableRows = ({
     const html = renderAddInput({
       id: config.id,
       keyTitle: config.keyTitle,
-      key: state.key,
+      key,
       fields: config.fields.map((...[field, index]) => ({
         label: field.title,
-        value: state.values[index] ?? "",
+        value: values[index] ?? "",
       })),
-      error: state.error,
+      error,
     });
     area.insertAdjacentHTML("afterend", html);
     area.remove();
     const target =
-      state.focus === "key"
+      focus === "key"
         ? addInputOf()?.querySelector<HTMLInputElement>(".mdmark-table-add-key")
-        : state.focus === undefined
+        : focus === undefined
           ? undefined
           : addInputOf()?.querySelector<HTMLInputElement>(
-              `input[data-field="${state.focus}"]`,
+              `input[data-field="${focus}"]`,
             );
     target?.focus();
   };
