@@ -48,6 +48,28 @@ jobs:
         with:
           node-version: 24
 
+      # apt の参照先に Ubuntu のアーカイブが無いイメージでも、同じ参照先から OS のライブラリを入れる
+      - name: Ubuntu の apt のリポジトリを有効にする
+        run: |
+          if apt-cache policy | grep -q 'ubuntu.com'; then
+            exit 0
+          fi
+          . /etc/os-release
+          sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+          Types: deb
+          URIs: http://archive.ubuntu.com/ubuntu
+          Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: http://security.ubuntu.com/ubuntu
+          Suites: ${VERSION_CODENAME}-security
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          sudo apt-get update
+
       # 作業ブランチの実行は develop のキャッシュを復元する
       - name: 依存とブラウザを復元する
         id: restore
@@ -186,6 +208,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+
+      # apt の参照先に Ubuntu のアーカイブが無いイメージでも、同じ参照先から OS のライブラリを入れる
+      - name: Ubuntu の apt のリポジトリを有効にする
+        run: |
+          if apt-cache policy | grep -q 'ubuntu.com'; then
+            exit 0
+          fi
+          . /etc/os-release
+          sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+          Types: deb
+          URIs: http://archive.ubuntu.com/ubuntu
+          Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: http://security.ubuntu.com/ubuntu
+          Suites: ${VERSION_CODENAME}-security
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          sudo apt-get update
 
       - name: 依存と Chromium を入れる
         if: steps.restore.outputs.cache-hit != 'true'
