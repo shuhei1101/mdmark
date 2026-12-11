@@ -23,3 +23,21 @@ confirmations:
     approver: shuhei1101
     commit:
     thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881879228
+  - topic: 既定の見せ方 mode の値
+    decision: '`tabs`・`side-by-side`・`inline`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009047
+  - topic: 2 つの文の区切り方と名前の記載方法
+    decision: タブと同じく、範囲の中の最初の見出しの階層で区切り、見出しの文字を名前にする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009552
+  - topic: 折り畳みの既定の見出し
+    decision: '`比較（{2 つの文の名前を・で並べたもの}）`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009977
