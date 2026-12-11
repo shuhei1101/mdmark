@@ -1,58 +1,8 @@
-import codeSchema from "../../schemas/marks/code.schema.json" with {
-  type: "json",
-};
 import commonSchema from "../../schemas/marks/common.schema.json" with {
   type: "json",
 };
-import compareSchema from "../../schemas/marks/compare.schema.json" with {
-  type: "json",
-};
-import detailsSchema from "../../schemas/marks/details.schema.json" with {
-  type: "json",
-};
-import featuresSchema from "../../schemas/marks/features.schema.json" with {
-  type: "json",
-};
-import figSchema from "../../schemas/marks/fig.schema.json" with {
-  type: "json",
-};
-import gallerySchema from "../../schemas/marks/gallery.schema.json" with {
-  type: "json",
-};
-import glossarySchema from "../../schemas/marks/glossary.schema.json" with {
-  type: "json",
-};
-import includeSchema from "../../schemas/marks/include.schema.json" with {
-  type: "json",
-};
-import pageSchema from "../../schemas/marks/page.schema.json" with {
-  type: "json",
-};
-import rowDetailSchema from "../../schemas/marks/row-detail.schema.json" with {
-  type: "json",
-};
-import sectionSchema from "../../schemas/marks/section.schema.json" with {
-  type: "json",
-};
-import stepsSchema from "../../schemas/marks/steps.schema.json" with {
-  type: "json",
-};
-import tableSchema from "../../schemas/marks/table.schema.json" with {
-  type: "json",
-};
-import tabsSchema from "../../schemas/marks/tabs.schema.json" with {
-  type: "json",
-};
-import treeSchema from "../../schemas/marks/tree.schema.json" with {
-  type: "json",
-};
-import viewSchema from "../../schemas/marks/view.schema.json" with {
-  type: "json",
-};
-import wideSchema from "../../schemas/marks/wide.schema.json" with {
-  type: "json",
-};
 import { DEFAULT_FEATURES } from "../config.ts";
+import { MARK_DEFINITIONS } from "../syntax-definitions.ts";
 import { isMarkOptions, type MarkOptions } from "./mark-options.ts";
 
 /** 検証が参照する JSON Schema のキーワードだけを持つスキーマ */
@@ -99,25 +49,14 @@ const withCommon = (schema: MarkSchema): MarkSchema => ({
 });
 
 /** マーカーの名前から JSON Schema を参照する表 */
-export const MARK_SCHEMAS: Readonly<Record<string, MarkSchema>> = {
-  code: withCommon(codeSchema as MarkSchema),
-  compare: withCommon(compareSchema as MarkSchema),
-  details: withCommon(detailsSchema as MarkSchema),
-  features: withCommon(featuresSchema as MarkSchema),
-  fig: withCommon(figSchema as MarkSchema),
-  gallery: withCommon(gallerySchema as MarkSchema),
-  glossary: withCommon(glossarySchema as MarkSchema),
-  include: withCommon(includeSchema as MarkSchema),
-  page: withCommon(pageSchema as MarkSchema),
-  "row-detail": withCommon(rowDetailSchema as MarkSchema),
-  section: withCommon(sectionSchema as MarkSchema),
-  steps: withCommon(stepsSchema as MarkSchema),
-  table: withCommon(tableSchema as MarkSchema),
-  tabs: withCommon(tabsSchema as MarkSchema),
-  tree: withCommon(treeSchema as MarkSchema),
-  view: withCommon(viewSchema as MarkSchema),
-  wide: withCommon(wideSchema as MarkSchema),
-};
+export const MARK_SCHEMAS: Readonly<Record<string, MarkSchema>> =
+  Object.fromEntries(
+    Object.entries(MARK_DEFINITIONS).flatMap(([name, definition]) =>
+      "schema" in definition
+        ? [[name, withCommon(definition.schema as MarkSchema)]]
+        : [],
+    ),
+  );
 
 /** 検証で取り除いた値の印 */
 const REMOVED = Symbol("removed");

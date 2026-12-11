@@ -5,8 +5,12 @@ import type { MarkOptions } from "../render/mark-options.ts";
 import type { Mark } from "../render/marks.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { featureOn, markOf, ownBlock } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import { type CodeLine, renderCodeBlock } from "./code-block.part.ts";
 import { foldLinesOf, measureIndents } from "./code-fold.logic.ts";
+
+/** コードブロックの飾りのマーカーの引数の既定 */
+const codeDefaults = markDefaults("code");
 
 /** コードの行のマーカーの名前から、行の種類を参照する */
 const LINE_MARK_KINDS: Readonly<Record<string, NonNullable<CodeLine["kind"]>>> =
@@ -126,9 +130,12 @@ export function readCodeSpec(options: {
     title: typeof spec.title === "string" ? spec.title : "",
     lineNumbers: lines !== undefined,
     lineStart,
-    wrap: spec.wrap === true,
-    raw: spec.raw === true,
-    treeWarning: spec.tree_warning !== false,
+    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
+    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
+    treeWarning:
+      typeof spec.tree_warning === "boolean"
+        ? spec.tree_warning
+        : codeDefaults.tree_warning,
     highlights,
     folds,
     warnings,

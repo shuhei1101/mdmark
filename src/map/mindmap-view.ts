@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import {
   linkAnnotationOwners,
   type MapAnnotation,
@@ -292,7 +293,7 @@ export const attachMapMindmap = (
     frameId: `map-${index}`,
     terms: termsOf(range),
     hints: config.features.hints === true,
-    arrange: args.arrange ?? "tidy",
+    arrange: args.arrange ?? markDefaults("map").arrange,
   };
   // クエリの map-n と記録の entered は使用しない
   const read = readMapState({

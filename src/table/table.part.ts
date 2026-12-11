@@ -8,6 +8,7 @@ import {
   compareCells,
   compareSortCells,
   computeTotal,
+  DEFAULT_TABLE_PIN_MODE,
   type FilterKind,
   type FilterValue,
   findUnreadableTotals,
@@ -457,7 +458,7 @@ function renderPinButton(parts: {
     pinVisible = false,
     pinPressed = false,
     pinUnpinned = false,
-    pinMode = "each",
+    pinMode = DEFAULT_TABLE_PIN_MODE,
   } = options;
   const pinLabel = pinButtonLabel({
     label: escapedLabel,
@@ -1340,7 +1341,7 @@ function pinStateOf(options: TableOptions): PinState {
     pinnedEdge += 1;
   }
   return {
-    pinMode: options.pinMode ?? "each",
+    pinMode: options.pinMode ?? DEFAULT_TABLE_PIN_MODE,
     pinned,
     unpinned,
     pinnedEdge,

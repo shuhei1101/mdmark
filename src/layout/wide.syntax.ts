@@ -11,6 +11,7 @@ import {
   markOf,
   tabBoundaryBlock,
 } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import { renderWide } from "./wide.part.ts";
 
 /** `wide` がオンなら、`<!-- wide -->`（`closed` で `narrow`）〜 `<!-- /wide -->` を wide の範囲で囲む。`closed` 以外の引数はスキップした引数にする。範囲の中の wide のマーカーは取り除く */
@@ -57,7 +58,11 @@ const wideOpen = (
   if (close === -1) {
     return [warningBlock(state, unclosedWarning(mark))];
   }
-  const rangeState = mark.options.open === false ? "narrow" : "wide";
+  const opened =
+    typeof mark.options.open === "boolean"
+      ? mark.options.open
+      : markDefaults("wide").open;
+  const rangeState = opened ? "wide" : "narrow";
   const [head = ""] = splitSlots(
     renderWide({ body: SLOT_MARKER, state: rangeState, toggle: false }),
   );

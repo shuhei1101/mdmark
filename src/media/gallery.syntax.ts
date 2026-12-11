@@ -13,6 +13,7 @@ import {
   markOf,
   ownBlock,
 } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import { renderGallery } from "./gallery.part.ts";
 import {
   IMAGE_ATTRIBUTE_NAMES,
@@ -21,7 +22,11 @@ import {
 } from "./image.syntax.ts";
 
 /** `columns` に記載できる列の数の範囲と、省いたときの数 */
-export const GALLERY_COLS = { min: 1, max: 6, default: 2 } as const;
+export const GALLERY_COLS = {
+  min: 1,
+  max: 6,
+  default: markDefaults("gallery").columns,
+} as const;
 
 /** 番号を付けたギャラリーの画像に、範囲の中の順に付ける文字 */
 export const SUBFIGURE_LETTERS = "abcdefghijklmnopqrstuvwxyz";

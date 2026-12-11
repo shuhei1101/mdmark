@@ -8,6 +8,7 @@ import type { Mark } from "../render/marks.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn, markOf, ownBlock } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import { renderTree, type TreeNode } from "./tree.part.ts";
 
 export type { TreeNode };
@@ -103,7 +104,10 @@ export function readTreeOptions(mark: Mark): { open?: string; wrap: boolean } {
   const { depth, wrap } = mark.options;
   const open =
     depth === "all" || typeof depth === "number" ? String(depth) : undefined;
-  return { ...(open === undefined ? {} : { open }), wrap: wrap === true };
+  return {
+    ...(open === undefined ? {} : { open }),
+    wrap: typeof wrap === "boolean" ? wrap : markDefaults("tree").wrap,
+  };
 }
 
 /** 注釈の Markdown を、行内の要素だけの HTML にする。注釈に記載した生の HTML は文字にする（mdmark が出したバッジなどの要素だけ残す） */

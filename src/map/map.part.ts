@@ -78,6 +78,9 @@ export type MapPacketMark = {
   fill?: PacketFill | undefined;
 };
 
+/** 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。シーケンス図は後ろに `-seq` を付ける */
+export const DEFAULT_MAP_ID = "map";
+
 /** 線の既定の色 */
 const LINE_FILL = "var(--mdmark-color-diagram-line)";
 
@@ -482,7 +485,7 @@ export const selectableName = (name: string, selected: boolean): string =>
 
 /** 図の番号（`map-{図の通し番号}`）から、注記の持ち主の `id` の頭 */
 export const noteOwnerPrefix = (id: string | undefined): string =>
-  `${NOTE_OWNER_PREFIX}${(id ?? "map").replace(/^map-/, "")}-`;
+  `${NOTE_OWNER_PREFIX}${(id ?? DEFAULT_MAP_ID).replace(/^map-/, "")}-`;
 
 /** 構成図の要素の名前を引く関数 */
 type FlowNames = {
@@ -1015,7 +1018,7 @@ const renderWireHits = (context: {
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
 export const renderMapFlow = (args: MapFlowArgs): MapPart => {
   const { layout } = args;
-  const mapId = args.id ?? "map";
+  const mapId = args.id ?? DEFAULT_MAP_ID;
   const hints = args.hints !== false;
   // `hints` がオフなら、説明と注記のツールチップとマーカーの元を渡さない（注記の持ち主の `id` は要素そのものに付ける）
   const tipArgs: MapFlowArgs = hints
@@ -1240,7 +1243,7 @@ const seqRelated = (
 export const renderMapSequence = (args: MapSequenceArgs): MapPart => {
   const context = seqContextOf(args);
   const { rows, participants } = args;
-  const noteTips = createTips(`${args.id ?? "map"}-seq-note`);
+  const noteTips = createTips(`${args.id ?? DEFAULT_MAP_ID}-seq-note`);
   const width = context.lastX + MAP_SEQ.headW / 2 + MAP_SEQ.pad * 4;
   const height =
     seqRowY(Math.max(0, rows.length - 1)) + MAP_SEQ.rowH + MAP_SEQ.pad;
@@ -1296,7 +1299,7 @@ const seqContextOf = (args: MapSequenceArgs): SeqContext => {
   return {
     args,
     packetStyle: args.packetStyle ?? DEFAULT_PACKET_STYLE,
-    id: args.id ?? "map-seq",
+    id: args.id ?? `${DEFAULT_MAP_ID}-seq`,
     x: new Map(
       participants.map((name, index) => [
         name,
@@ -1307,7 +1310,7 @@ const seqContextOf = (args: MapSequenceArgs): SeqContext => {
       MAP_SEQ.firstX + Math.max(0, participants.length - 1) * MAP_SEQ.colGap,
     selected,
     rowOfMessage,
-    marker: termMarker(args.terms, `${args.id ?? "map"}-seq`),
+    marker: termMarker(args.terms, `${args.id ?? DEFAULT_MAP_ID}-seq`),
     dimByPlay: args.focus !== undefined && selected.size === 0,
     focusEnds:
       args.focus === undefined
@@ -2343,7 +2346,7 @@ export type MapErArgs = MapFlowArgs & {
 
 /** 部品『mapのER図』の HTML。構成図の部品のテーブルのノードに列の行と開閉のボタンを入れ、関連の多重度・ラベルと行が増える関連のマーカーを重ねる */
 export const renderMapErDiagram = (args: MapErArgs): MapPart => {
-  const id = args.id ?? "map";
+  const id = args.id ?? DEFAULT_MAP_ID;
   const shown = new Set(
     args.layout.nodes.filter((node) => !node.faded).map((node) => node.id),
   );
@@ -2978,7 +2981,7 @@ export type MapClassArgs = MapFlowArgs & {
 
 /** 部品『mapのクラス図』の HTML。クラスのノードに注釈・メンバーの区画・開閉のボタンを入れ、関係の端の形・多重度・ラベルを重ねる */
 export const renderMapClassDiagram = (args: MapClassArgs): MapPart => {
-  const id = args.id ?? "map";
+  const id = args.id ?? DEFAULT_MAP_ID;
   const shown = new Set(
     args.layout.nodes.filter((node) => !node.faded).map((node) => node.id),
   );
@@ -3342,7 +3345,7 @@ export type MapC4Args = MapFlowArgs & {
 /** 部品『mapのC4図』の HTML。要素の名前の下に説明を入れ、境界を破線の枠にしてタイトルの後ろに種類を付ける */
 export const renderMapC4Diagram = (args: MapC4Args): MapPart => {
   // 説明の中の用語は、名前と同じ下線とツールチップにする
-  const marker = termMarker(args.terms, `${args.id ?? "map"}-c4`);
+  const marker = termMarker(args.terms, `${args.id ?? DEFAULT_MAP_ID}-c4`);
   const nodeParts: Record<string, MapNodePart> = {};
   for (const [id, text] of Object.entries(args.descriptions)) {
     if (text === "") continue;

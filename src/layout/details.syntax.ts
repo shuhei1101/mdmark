@@ -11,14 +11,15 @@ import {
   markOf,
   tabBoundaryBlock,
 } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 
 /** タイトルを行内の Markdown として描く解析器（記法のコアルールを持たない） */
 const titleParser = new MarkdownIt();
 
 /** `details` のマーカーの `title` が空の文字か無いときのタイトル。mdmark-style の `blocks.ts` も参照する */
-export const DEFAULT_DETAILS_TITLE = "詳細";
+export const DEFAULT_DETAILS_TITLE: string = markDefaults("details").title;
 
-/** マーカーの設定の `title`（空の文字か省くと `DEFAULT_DETAILS_TITLE`）と `open`（省くと `false`）を読み込む */
+/** マーカーの設定の `title`（空の文字か省くと `DEFAULT_DETAILS_TITLE`）と `open`（省くと既定）を読み込む */
 export const readDetailsOptions = (
   options: MarkOptions,
 ): { title: string; open: boolean } => ({
@@ -26,7 +27,10 @@ export const readDetailsOptions = (
     typeof options.title === "string" && options.title !== ""
       ? options.title
       : DEFAULT_DETAILS_TITLE,
-  open: options.open === true,
+  open:
+    typeof options.open === "boolean"
+      ? options.open
+      : markDefaults("details").open,
 });
 
 /** `details` がオンなら、`<!-- details: … -->` 〜 `<!-- /details -->` を開閉する `details` にする。閉じのマーカーが無いときは警告を差し込んで囲まない */

@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { build, type Metafile } from "esbuild";
 import { releaseVersionOf } from "../src/cli/versions.ts";
+import { FEATURE_DEFINITIONS } from "../src/syntax-definitions.ts";
 import { findBaselineViolations } from "./baseline.ts";
 import {
   buildPlugin,
@@ -460,6 +461,33 @@ async function buildAndCheck(
 }
 
 /** 前回の `dist/` とプラグインの生成物を削除してから、バージョンを決めて検査し、移行の手順を点検し、`dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドし、終了コードを返却する */
+/** 設定の JSON Schema の `features` の機能ごとの説明と既定を、機能の定義の並びで置き換える。書き換えたら `true`、中身が変わらないか Schema が無いときは `false` */
+export function writeConfigFeatures(root: string): boolean {
+  const path = join(root, "schemas", "mdmark.config.schema.json");
+  if (!existsSync(path)) {
+    return false;
+  }
+  const before = readFileSync(path, "utf8");
+  const schema = JSON.parse(before);
+  const features = schema.properties.features;
+  const definitions = Object.entries(FEATURE_DEFINITIONS);
+  features.properties = Object.fromEntries(
+    definitions.map(([name, definition]) => [
+      name,
+      { type: "boolean", description: definition.description },
+    ]),
+  );
+  features.default = Object.fromEntries(
+    definitions.map(([name, definition]) => [name, definition.default]),
+  );
+  const after = `${JSON.stringify(schema, null, 2)}\n`;
+  if (after === before) {
+    return false;
+  }
+  writeFileSync(path, after);
+  return true;
+}
+
 export async function main(
   argv: string[],
   options: {
@@ -477,6 +505,7 @@ export async function main(
   removePluginOutputs(root);
   try {
     const version = resolveVersion(argv, root);
+    writeConfigFeatures(root);
     // 移行の手順の配置漏れは、配布物を書き込む前に止める
     const migrated = reportProblems(
       await checkMigrations({ root, version: releaseVersionOf(version) }),

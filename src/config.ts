@@ -5,7 +5,11 @@ import {
   type PacketStyle,
 } from "./map/packet.ts";
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
-import { DEFAULT_LONG_COLUMN_MIN_EM } from "./table/table.logic.ts";
+import { featureDefaults } from "./syntax-definitions.ts";
+import {
+  DEFAULT_LONG_COLUMN_MIN_EM,
+  DEFAULT_TABLE_PIN_MODE,
+} from "./table/table.logic.ts";
 
 /** 利用側が `opts.config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
@@ -184,58 +188,7 @@ export const DEFAULT_LABELS: { paramCopy: string } = {
 };
 
 /** このバージョンが知っている機能とその既定 */
-export const DEFAULT_FEATURES: Record<string, boolean> = {
-  print: true,
-  table: true,
-  callout: true,
-  tabs: true,
-  steps: true,
-  tree: true,
-  badge: true,
-  footnotes: true,
-  annotations: true,
-  code: true,
-  syntax: true,
-  toc: true,
-  anchors: true,
-  sections: true,
-  "row-details": true,
-  figures: true,
-  diagrams: true,
-  "diagram-resize": true,
-  glossary: true,
-  backlinks: true,
-  html: true,
-  hints: true,
-  mermaid: true,
-  views: true,
-  comments: false,
-  "html-scripts": false,
-  "side-toc": true,
-  "back-to-top": true,
-  "markdown-buttons": true,
-  "text-color": true,
-  images: true,
-  gallery: true,
-  lightbox: true,
-  media: true,
-  "media-resize": true,
-  gif: true,
-  cards: true,
-  icon: true,
-  columns: true,
-  highlight: true,
-  kbd: true,
-  details: true,
-  pagebreak: true,
-  include: true,
-  wide: true,
-  csv: true,
-  "card-grid": true,
-  frontmatter: false,
-  map: true,
-  compare: true,
-};
+export const DEFAULT_FEATURES: Record<string, boolean> = featureDefaults();
 
 /** 設定の `syntax.url` が無いときに読み込む highlight.js の `es/` フォルダの URL。バージョンを固定する */
 export const DEFAULT_SYNTAX_URL =
@@ -349,7 +302,7 @@ function resolveTable(table: MdmarkConfig["table"]): ResolvedConfig["table"] {
     Number.isFinite(requestedMin) &&
     requestedMin > 0;
   return {
-    pin: table?.pin === "through" ? "through" : "each",
+    pin: table?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
     pinDefault: table?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
   };

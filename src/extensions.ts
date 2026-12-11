@@ -1,5 +1,6 @@
 import { MARK_NAME_PATTERN } from "./config.ts";
 import type { StandardSchemaV1 } from "./standard-schema.ts";
+import { reservedDirectives } from "./syntax-definitions.ts";
 
 /** マーカーの引数。拡張の `schema` と `draw` が受け取る */
 export type MdmarkMarkArgs = {
@@ -39,19 +40,8 @@ export type WarningItem = {
   message: string;
 };
 
-/** 拡張に使用できないマーカーの名前: `features` と記法のマーカー */
-export const RESERVED_DIRECTIVES: ReadonlySet<string> = new Set([
-  "features",
-  "table",
-  "tabs",
-  "steps",
-  "section",
-  "row-detail",
-  "fig",
-  "toc",
-  "glossary",
-  "compare",
-]);
+/** 拡張に使用できないマーカーの名前: 図の部品を除く記法・機能・ページのマーカー */
+export const RESERVED_DIRECTIVES: ReadonlySet<string> = reservedDirectives();
 
 /** 拡張の登録表: `directive` から拡張を参照する。ページに 1 つ */
 const extensions = new Map<string, MdmarkExtension>();

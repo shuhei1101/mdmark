@@ -9,6 +9,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { INTERACTION_SETTINGS } from "../../helpers/interact.ts";
 
 /** 右側の目次の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSideToc = () =>
@@ -473,7 +474,14 @@ test("test_attach_side_toc_when_heading_in_unselected_tab", async () => {
       "",
     ].join("\n"),
   );
-  track(attachInteractions({ root, features, placement: "top" }));
+  track(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   const result = attachSideToc({
     el: root,
     mode: "hover",

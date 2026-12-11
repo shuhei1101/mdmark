@@ -10,6 +10,11 @@ import {
   warningBlock,
 } from "../shared/syntax-warning.syntax.ts";
 import {
+  legacyExamples,
+  overridableMarks,
+  syntaxMarkFeatures,
+} from "../syntax-definitions.ts";
+import {
   hasUnclosedString,
   type MarkOptions,
   readMarkArgs,
@@ -34,61 +39,14 @@ export const FEATURES_MARK = "features";
 export const PAGE_MARK = "page";
 
 /** 記法のマーカーの名前から、その記法の機能の名前を参照する */
-export const SYNTAX_MARKS: Readonly<Record<string, string>> = {
-  table: "table",
-  tabs: "tabs",
-  steps: "steps",
-  tree: "tree",
-  section: "sections",
-  "row-detail": "row-details",
-  fig: "figures",
-  toc: "toc",
-  glossary: "glossary",
-  view: "views",
-  flow: "diagrams",
-  sequence: "diagrams",
-  chart: "diagrams",
-  param: "diagrams",
-  er: "diagrams",
-  html: "html",
-  code: "code",
-  gallery: "gallery",
-  columns: "columns",
-  column: "columns",
-  details: "details",
-  pagebreak: "pagebreak",
-  include: "include",
-  wide: "wide",
-  cards: "card-grid",
-  map: "map",
-  "map-data": "map",
-  compare: "compare",
-};
+export const SYNTAX_MARKS: Readonly<Record<string, string>> =
+  syntaxMarkFeatures();
 
 /** 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->` */
-const LEGACY_EXAMPLES: Readonly<Record<string, string>> = {
-  table: '<!-- table: {"kind": "data"} -->',
-  tabs: '<!-- tabs: {"group": "os"} -->',
-  compare: '<!-- compare: {"mode": "side-by-side"} -->',
-  steps: '<!-- steps: {"collapse": {"open": true}} -->',
-  tree: '<!-- tree: {"depth": 2} -->',
-  section: '<!-- section: {"open": false} -->',
-  "row-detail": '<!-- row-detail: {"at": 1} -->',
-  fig: '<!-- fig: {"id": "flow"} -->',
-  glossary:
-    '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
-  view: '<!-- view: {"board": {"group": {"column": "状態"}}} -->',
-  code: '<!-- code: {"title": "app.ts"} -->',
-  gallery: '<!-- gallery: {"columns": 3} -->',
-  details: '<!-- details: {"title": "補足"} -->',
-  include: '<!-- include: {"path": "a.md"} -->',
-  wide: '<!-- wide: {"open": false} -->',
-  features: '<!-- features: {"toc": false} -->',
-  page: '<!-- page: {"scheme": "dark"} -->',
-};
+const LEGACY_EXAMPLES: Readonly<Record<string, string>> = legacyExamples();
 
 /** 図の部品のマーカーの名前。同じ名前の拡張と対応表が先に使用される */
-const DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
+const DIAGRAM_MARKS = overridableMarks();
 
 /** マーカーのトークンの type */
 export const MARK_TOKEN = "mdmark_mark";
@@ -376,7 +334,7 @@ function soleSyntaxMark(content: string, env: RenderEnv): Mark | undefined {
     return undefined;
   }
   const overridden =
-    DIAGRAM_MARKS.includes(mark.name) &&
+    DIAGRAM_MARKS.has(mark.name) &&
     (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
   return overridden ? undefined : mark;
 }
