@@ -29,7 +29,7 @@ notes:
 
     整形とリポジトリ全体の lint は今と同じ Biome（`biome check .`）が受け持ち、ESLint は Biome に無い複雑さと記載方法の規則を `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に、React・アクセシビリティ・import の向き・Tailwind の規則を Webview に適用する。
     配布物の対応ブラウザの下限の確認（`eslint-plugin-compat`）は今と同じく `scripts/baseline.ts` が ESLint の `Linter` を直接呼ぶ（この設定を読み込まない）。
-  除外の一覧: 記載方法の規則を適用した時点の既存の違反は、ESLint の除外の一覧 `tools/eslint/eslint-suppressions.json`（ファイルと規則ごとの件数）に入れて git で管理する。ESLint は一覧の件数を超える違反だけを報告し、一覧より違反が減ったファイルが残ると失敗する（`--pass-on-unpruned-suppressions` を指定しない）。違反を修正した作業は `npm run lint:eslint -- --prune-suppressions` で一覧の件数を減らして同じ commit に入れる。規則を追加したときだけ `--suppress-rule` でその規則の違反を一覧に加え、他の規則の件数を増やさない。一覧は ESLint が書き出す形式のまま持ち、Biome の検査と整形の対象から除外する
+  除外の一覧: 記載方法の規則を適用した時点の既存の違反は、ESLint の除外の一覧 `tools/eslint/eslint-suppressions.json`（ファイルと規則ごとの件数）に入れて git で管理する。ESLint は一覧の件数を超える違反だけを報告し、一覧より違反が減ったファイルが残ると失敗する（`--pass-on-unpruned-suppressions` を指定しない）。違反を修正した作業は `npm run lint:eslint -- --prune-suppressions` で一覧の件数を減らして同じ commit に入れる。規則を追加したときだけ `--suppress-rule` でその規則の違反を一覧に加え、他の規則の件数を増やさない。一覧はリポジトリの直下からのパスで照合するため、違反を持つファイルを改名・移動・分割する作業は、同じ commit で一覧の更新前のパスの行を更新後のパスへ移す（分割は件数を分け、規則ごとの合計を増やさない）。一覧は ESLint が書き出す形式のまま持ち、Biome の検査と整形の対象から除外する
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |

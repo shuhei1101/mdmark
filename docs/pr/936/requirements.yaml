@@ -7,7 +7,7 @@ use_cases:
 docs:
   - page: docs/library/LIB-472-12.yaml
     new: false
-    change: コマンド `eslint -c tools/eslint/eslint.config.js --max-warnings 0` の purpose に、全ての TypeScript に記載方法の規則（func-style・型の断定・クラス・max-params）を適用することと、除外の一覧の指定を追加する。同梱プラグインの typescript-eslint の purpose に consistent-type-assertions を追加する
+    change: コマンド `eslint -c tools/eslint/eslint.config.js --max-warnings 0` の purpose に、全ての TypeScript に記載方法の規則（func-style・no-restricted-syntax の enum・interface・クラス・型の断定・max-params）を適用することと、除外の一覧の指定を追加する。同梱プラグインの typescript-eslint（no-non-null-assertion・no-explicit-any・consistent-type-imports）と eslint-plugin-import-x（no-default-export）の purpose を、Webview だけでなく全ての TypeScript に適用する内容に修正する
     status: todo
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
@@ -15,11 +15,15 @@ docs:
     status: todo
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
-    change: 違反を修正した後に除外の一覧の件数を減らすコマンド（--prune-suppressions）と、規則を追加したときに一覧を再作成するコマンドを検査の分類に追加する
+    change: 違反を修正した後に除外の一覧の件数を減らすコマンド（--prune-suppressions）と、規則を追加したときにその規則の違反を一覧に加えるコマンド（--suppress-rule）、違反を持つファイルを改名・移動・分割したときに一覧の行を更新後のパスへ移す手順を検査の分類に追加する
     status: todo
   - page: files.yaml
     new: false
     change: tools/eslint/eslint.config.js の行の description に記載方法の規則を追加し、除外の一覧のファイルの行を追加する
+    status: todo
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: tools/eslint/ のフォルダの contents を全ての TypeScript の ESLint の設定に修正し、除外の一覧 eslint-suppressions.json のファイルを追加する
     status: todo
 scope_out:
   - item: 除外の一覧に入れた既存の違反（function 宣言・型の断定・クラス・位置の引数など）の修正
