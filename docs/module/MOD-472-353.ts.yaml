@@ -28,7 +28,7 @@ constants:
     container: src/mdmark-style/blocks.ts
     usecase: ClaudeCodeの返答を共通スタイルで描く
     summary: '`stack` のブロックにする範囲のマーカーの名前'
-    value: '["tabs", "columns", "cards", "wide", "view"]'
+    value: '["tabs", "columns", "cards", "wide", "view", "compare"]'
     refs:
       - IF-472-45#constraints[縦に並べる範囲]
     status: planned
@@ -73,8 +73,8 @@ data_models:
         type: '{ lines: { rule: string; name: string; note?: string }[] }'
         description: '`kind` が `tree` のとき。行ごとの罫線・名前・`#` を除いた注釈'
       - name: stack
-        type: '{ kind: "tabs" | "columns" | "cards" | "wide" | "view"; sections: { title?: string; body: ReplyBlock[] }[] }'
-        description: '`kind` が `stack` のとき。`title` はタブ名（タブだけ）'
+        type: '{ kind: "tabs" | "columns" | "cards" | "wide" | "view" | "compare"; sections: { title?: string; body: ReplyBlock[] }[] }'
+        description: '`kind` が `stack` のとき。`title` はタブ名・2 つの文の名前（タブと 2 つの文を比べる範囲だけ）'
     status: planned
 functions:
   - name: splitBlocks
@@ -101,7 +101,7 @@ functions:
       4. `parts.fold` が偽のときは `fold` を作らず、中身のブロックをその位置に並べる
       5. `steps` の範囲の最初の番号付きリストを、項目ごとのブロックの並びを持つ `steps` にする（`parts.steps` が偽なら番号付きリストの `markdown`）
       6. 言語 `tree` のコードブロックと、ライブラリ本体の `countTreeLines` が `PLAIN_TREE_MIN_LINES` 以上の言語が `tree` でないコードブロック（言語が `PLAIN_TREE_EXCLUDED_LANGUAGES` のものと、直前の `code` のマーカーの `tree_warning` が `false` のものを除く）を、ライブラリ本体の `parseTree` に注釈をそのまま返却する `renderNote`（`(note) => note`）を指定して解釈する。入れ子の `TreeNode` を行の順にたどり、各行の `rule` を階層と兄弟の有無から `│   `・`├── `・`└── ` で再作成する（ASCII の罫線も同じ文字で描く）。`parseTree` が行番号を返却するときと、字下げ（`│   `・`|   `・空白 4 つ）の後ろに罫線（`├── `・`└── `・`|-- `・`` `-- ``）が無い行があるときは、記載した言語の `code` にする（`parts.tree` が偽なら `code`）
-      7. `tabs`・`columns`・`cards`・`wide`・`view` の範囲を、区切りごとのブロックの並びを持つ `stack` にする。タブは範囲の中で最初に出る見出しの階層で区切りその文字を `title` に、段組みは `column` のマーカーで区切り、カードは項目を `タイトル — 説明` の箇条書きの `markdown` にする（`parts.stack` が偽ならマーカーを除いた中身をその位置に並べる）
+      7. `tabs`・`columns`・`cards`・`wide`・`view`・`compare` の範囲を、区切りごとのブロックの並びを持つ `stack` にする。タブと 2 つの文を比べる範囲は範囲の中で最初に出る見出しの階層で区切りその文字を `title` に、段組みは `column` のマーカーで区切り、カードは項目を `タイトル — 説明` の箇条書きの `markdown` にする（`parts.stack` が偽ならマーカーを除いた中身をその位置に並べる）
       8. `parts.figure` が真のとき、`markdown` の本文と表のセルの `[文字](#fig-{ID})` のリンクの文字を、手順 2 で控えた `表 {番号}` に替える（控えに無い `id` は替えない）
     unit_tests:
       - name: test_split_blocks

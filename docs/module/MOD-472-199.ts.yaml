@@ -12,7 +12,7 @@ functions:
     scope: internal
     args:
       - name: options
-        type: '{ kind: "same" | "single" | "loading"; spinner?: boolean }'
+        type: '{ kind: "same" | "single" | "loading" | "identical"; spinner?: boolean }'
         required: true
         description: 部品設計の引数
     returns:
@@ -22,9 +22,9 @@ functions:
       - name: test_render_diff_message
         case: 正常
         summary: 種類ごとの文を出す
-        condition: '`same`・`single`・`loading`（`spinner: true`）'
+        condition: '`same`・`single`・`loading`（`spinner: true`）・`identical`'
         mock: なし
-        expected: 部品設計の文を出し、`loading` は `role` を持たず回る表示が `aria-hidden`
+        expected: 部品設計の文を出し（`identical` は `差分なし`）、`loading` は `role` を持たず回る表示が `aria-hidden`
     refs:
       - CMP-472-44#
 lead: '差分の状態の文の HTML を受け持ち、差分の状態の文言を変えるときに参照する。'

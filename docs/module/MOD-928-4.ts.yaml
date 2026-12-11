@@ -1,0 +1,152 @@
+id: MOD-928-4
+visibility: internal
+title: ライブラリ本体 / 2つの文を比べる / rows.ts
+lead: 2 つの文を描いた中身を、横並びとインラインで出す向かい合う組の並びにする比べ方を受け持ち、2 つの文の比べ方や色を付ける単位を変えるときに参照する。
+test_files:
+  - tests/unit/src/compare/rows.browser.test.ts
+data_models:
+  - name: CompareRow
+    title: 向かい合う 1 組のブロック
+    container: src/compare/rows.ts
+    role: DTO
+    summary: 部品設計『2つの文を比べる』の `rows` の 1 要素
+    properties:
+      - name: kind
+        type: '"same" | "change" | "add" | "del"'
+        description: 組の種類
+      - name: unit
+        type: '"block" | "line" | "row"'
+        description: 比べた単位
+      - name: before
+        type: string | undefined
+        description: 1 つ目の文のブロックの HTML
+      - name: after
+        type: string | undefined
+        description: 2 つ目の文のブロックの HTML
+      - name: merged
+        type: string | undefined
+        description: '`unit` が `line`・`row` の `change` で、2 つの文の行を 1 つにまとめた HTML'
+functions:
+  - name: pairCompareRows
+    title: 2 つの文を向かい合う組にする
+    container: src/compare/rows.ts
+    kind: 関数
+    scope: internal
+    summary: 2 つの文を `pairSideBySide` でブロックの組にし、`change` の組をリストは項目、コードブロックは行、表は行の単位に分け直す
+    description: |-
+      `pairSideBySide` の組は `unit` を `block` にする。
+      `change` の組の 2 つのブロックがどちらもリストなら `pairListItems`、どちらもコードブロック（`pre`）なら `pairCodeLines`、どちらも表なら `pairTableRows` の組に置き換え、それ以外はそのまま残す。
+    args:
+      - name: options
+        type: '{ before: { root: ParentNode; markdown: string }; after: { root: ParentNode; markdown: string }; segmenter: Intl.Segmenter | undefined; engine?: DiffEngine }'
+        required: true
+        description: 1 つ目・2 つ目の文の描いた中身と中身の Markdown（`data-source-line` は中身の Markdown の行）。`pairSideBySide` と同じ
+    returns:
+      type: CompareRow[]
+      description: 2 つ目の文の順に並べた組
+    callees:
+      - MOD-472-191#functions[pairSideBySide]
+      - '#functions[pairListItems]'
+      - '#functions[pairCodeLines]'
+      - '#functions[pairTableRows]'
+    unit_tests:
+      - name: test_pair_compare_rows
+        case: 正常
+        summary: 書き換えたリストを項目の組にする
+        condition: 部品設計の `SideBySide` の 2 つの文
+        mock: なし
+        expected: '`same`・`change`・`del`・`add` の順で、どれも `unit` が `block`'
+      - name: test_pair_compare_rows_when_code_and_table
+        case: 正常
+        summary: 書き換えたコードブロックと表を行の単位にする
+        condition: 部品設計の `CodeAndTable` の 2 つの文
+        mock: なし
+        expected: '`unit` が `line` の `change` と `unit` が `row` の `change` があり、どちらも `merged` を持つ'
+      - name: test_pair_compare_rows_when_identical
+        case: 正常
+        summary: 同じ 2 つの文は全て same
+        condition: 同じ段落の 2 つの文
+        mock: なし
+        expected: '`kind` が `same` の組が 1 つだけ'
+  - name: pairListItems
+    title: リストを項目の組にする
+    container: src/compare/rows.ts
+    kind: 関数
+    scope: internal
+    summary: 2 つのリストの項目の文字を 1 項目 1 行にして `computeDiff` で比べ、`isRewrite` で書き換えの対を `change`、残りを `same`・`add`・`del` にする
+    description: 項目は元のリストと同じタグ（`ul`・`ol`。`ol` は `start` を元の番号にする）で 1 つずつ包み、`before`・`after` にする。削除の項目は 1 つ目の文で直前にあった項目の組の後ろに配置する。
+    args:
+      - name: options
+        type: '{ before: HTMLElement; after: HTMLElement; segmenter: Intl.Segmenter | undefined; engine: DiffEngine }'
+        required: true
+        description: 2 つのリストの要素
+    returns:
+      type: CompareRow[]
+      description: '`unit` が `block` の組'
+    callees:
+      - MOD-472-190#functions[computeDiff]
+      - MOD-472-191#functions[isRewrite]
+    unit_tests:
+      - name: test_pair_list_items
+        case: 正常
+        summary: 書き換え・削除・追加の項目を組にする
+        condition: '`A`・`B`・`C` の項目と、`A`・単語を書き換えた `B`・`D` の項目'
+        mock: なし
+        expected: '`same`（A）・`change`（B）・`del`（C）・`add`（D）の順で、各 `before`・`after` が `<ul>` で包んだ `li` 1 つ'
+  - name: pairCodeLines
+    title: コードブロックを行の単位の組にする
+    container: src/compare/rows.ts
+    kind: 関数
+    scope: internal
+    summary: 2 つのコードブロックの `span.mdmark-code-line` の文字を `computeDiff` で比べ、`unit` が `line` の `change` の組を 1 つ返却する
+    description: |-
+      `before` は 1 つ目のコードブロックを複製し、削除した行に `data-kind="del"` を付け、2 つ目だけにある行の位置に `aria-hidden` の空きの行を入れる。
+      `after` は 2 つ目を複製し、追加した行に `data-kind="add"` を付け、1 つ目だけにある行の位置に空きの行を入れる。
+      `merged` は 2 つ目を複製し、削除した行を追加した行の前に配置して、どちらも `data-kind` を付ける。
+      行に `data-kind` を持つ `pre` には、コードブロックの行のマーカーと同じく class `mdmark-code-signs` を付ける。
+    args:
+      - name: options
+        type: '{ before: HTMLElement; after: HTMLElement; engine: DiffEngine }'
+        required: true
+        description: 2 つのコードブロックの要素
+    returns:
+      type: CompareRow
+      description: '`unit` が `line`、`kind` が `change` の組'
+    callees:
+      - MOD-472-190#functions[computeDiff]
+    unit_tests:
+      - name: test_pair_code_lines
+        case: 正常
+        summary: 変えた行だけに data-kind を付ける
+        condition: 5 行の `yaml` のコードブロックと、3 行目を書き換えたコードブロック
+        mock: なし
+        expected: '`before` は 3 行目が `data-kind="del"` で空きの行が 1 つ、`after` は 3 行目が `data-kind="add"` で空きの行が 1 つ、`merged` は 6 行で `del` の行が `add` の行の前。空きの行は `aria-hidden="true"`'
+  - name: pairTableRows
+    title: 表を行の単位の組にする
+    container: src/compare/rows.ts
+    kind: 関数
+    scope: internal
+    summary: 2 つの表の `tbody > tr` の文字を `computeDiff` で比べ、`unit` が `row` の `change` の組を 1 つ返却する
+    description: '`pairCodeLines` と同じく、`before`・`after` は変えた行に `data-kind` を付け、反対の表だけにある行の位置に `aria-hidden` の空きの行（列の数の空のセル）を入れる。`merged` は 2 つ目を複製し、削除した行を追加した行の前に配置する。変えた行の色は部品設計『差分のブロック』の表の行の色にする。'
+    args:
+      - name: options
+        type: '{ before: HTMLElement; after: HTMLElement; engine: DiffEngine }'
+        required: true
+        description: 2 つの表の要素
+    returns:
+      type: CompareRow
+      description: '`unit` が `row`、`kind` が `change` の組'
+    callees:
+      - MOD-472-190#functions[computeDiff]
+    unit_tests:
+      - name: test_pair_table_rows
+        case: 正常
+        summary: 変えた行だけに data-kind を付ける
+        condition: 3 行の表と、2 行目の 1 つのセルを書き換えた表
+        mock: なし
+        expected: '`before` は 2 行目が `data-kind="del"`、`after` は 2 行目が `data-kind="add"` で、`merged` は 4 行で `del` の行が `add` の行の前'
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:dom
+  - name: action:描画

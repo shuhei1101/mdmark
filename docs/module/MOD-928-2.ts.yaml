@@ -1,0 +1,126 @@
+id: MOD-928-2
+visibility: internal
+title: ライブラリ本体 / 2つの文を比べる / compare.syntax.ts
+lead: 2 つの文を比べる範囲の区切りとマーカーの読み取りを受け持ち、2 つの文を比べる記法や出力する HTML を変えるときに参照する。
+test_files:
+  - tests/unit/src/compare/compare.syntax.test.ts
+functions:
+  - name: buildCompare
+    title: 2 つの文を比べる範囲を区切る
+    container: src/compare/compare.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: コアルール。`compare` がオンなら、`compare` の範囲を見出しで 2 つの文に区切って部品『2つの文を比べる』（`shown` 無し）にする
+    description: |-
+      範囲の閉じは `findClose` で探し、閉じが無ければ文書の終わりまでを範囲にする。
+      範囲を `splitCompareTexts` で区切り、文が 2 つでなければ範囲の前に `pushWarning` で記載の警告（文の数と、比べられるのは 2 つの文であること）を差し込み、見出しと中身をそのまま残す。
+      2 つなら区切りの見出しのトークンを取り除き、見出しの `inline` のトークンを `state.md.renderer.renderInline` で HTML にした名前と、見出しを除いた中身を部品へ指定する。
+      文ごとに、中身の Markdown の元の行（`state.src` の行）と開始の行（0 から）を `sources` として部品へ指定する。
+      マーカーの設定は `readCompareOptions` で読み込み、`mode` と折り畳みの指定（`collapse`・`title`）を部品へ指定する。
+    args:
+      - name: state
+        type: StateCore
+        required: true
+        description: markdown-it の状態
+    side_effects: '`state.tokens` を書き換える'
+    callees:
+      - '#functions[readCompareOptions]'
+      - '#functions[splitCompareTexts]'
+      - MOD-928-3#functions[renderCompare]
+      - MOD-472-213#functions[pushWarning]
+      - MOD-647-2#functions[findClose]
+    unit_tests:
+      - name: test_build_compare
+        case: 正常
+        summary: 見出しごとの 2 つの文に区切る
+        condition: '`### 変更前` と箇条書き、`### 変更後` と箇条書きを囲んだ `<!-- compare -->` の範囲'
+        mock: なし
+        expected: '`<div class="mdmark-compare" data-mode="tabs">` の中に `mdmark-compare-text` が 2 つあり、名前が `変更前`・`変更後`で、`<h3` と記載の警告が無い'
+      - name: test_build_compare_when_three_texts
+        case: 異常
+        summary: 文が 2 つでない範囲は警告と中身にする
+        condition: '`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ範囲'
+        mock: なし
+        expected: 範囲の前に文の数 `3` を含む記載の警告が 1 つあり、`mdmark-compare` が無く、`<h3` が 3 つ残る
+      - name: test_build_compare_when_unknown_mode
+        case: 異常
+        summary: 知らない見せ方は警告にして既定の見せ方で描く
+        condition: '`<!-- compare: {"mode": "split"} -->` で `### 現状`・`### 今後` を囲んだ範囲'
+        mock: なし
+        expected: 範囲の前に `split` と `tabs`・`side-by-side`・`inline` を含む記載の警告が 1 つあり、`data-mode="tabs"` の `mdmark-compare` がある
+      - name: test_build_compare_when_collapsed
+        case: 正常
+        summary: closed の範囲を名前の見出しの折り畳みに入れる
+        condition: '`<!-- compare: {"collapse": {"open": false}} -->` で `### 変更前`・`### 変更後` を囲んだ範囲'
+        mock: なし
+        expected: '`open` を持たない `<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary>` の中に `mdmark-compare` がある'
+      - name: test_build_compare_when_sources
+        case: 正常
+        summary: 文ごとに中身の Markdown と開始の行を部品へ指定する
+        condition: 3 行目から `### 変更前`・段落 `A & B`、`### 変更後`・段落 `C` を囲んだ範囲
+        mock: なし
+        expected: 1 つ目の `mdmark-compare-text` の `data-source` が `A &amp; B` を持ち、`data-source-line` が `4`。2 つ目の `data-source-line` が `6`
+  - name: readCompareOptions
+    title: 2 つの文を比べるマーカーの指定を読み込む
+    container: src/compare/compare.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: マーカーの設定（`validateMarkOptions` を経た値）から `mode`（無ければ `tabs`）を読み込み、`collapse` を `readCollapse` で読み込む
+    args:
+      - name: mark
+        type: Mark
+        required: true
+        description: 2 つの文を比べる範囲の開きのマーカー
+    returns:
+      type: '{ mode: CompareMode; collapse: "none" | "closed" | "open"; title?: string }'
+      description: 既定の見せ方と折り畳みの指定
+    callees:
+      - MOD-472-270#functions[readCollapse]
+    unit_tests:
+      - name: test_read_compare_options
+        case: 正常
+        summary: mode と折り畳みを読み込む
+        condition: '`<!-- compare: {"mode": "inline", "collapse": {"open": true, "title": "設定の読み込み"}} -->`'
+        mock: なし
+        expected: '`mode` が `inline`、`collapse` が `open`、`title` が `設定の読み込み`'
+      - name: test_read_compare_options_when_none
+        case: 正常
+        summary: 引数が無ければタブで折り畳まない
+        condition: '`<!-- compare -->`'
+        mock: なし
+        expected: '`mode` が `tabs`、`collapse` が `none`'
+  - name: splitCompareTexts
+    title: 2 つの文を比べる範囲を文に区切る
+    container: src/compare/compare.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: 範囲のトークンの中で最初に出る見出しの階層の `heading_open` の位置を、区切りとして返却する。`buildCompare` と点検の `checkCompares` が使用する
+    description: 範囲の中の別のマーカーの範囲の中の見出しも数える（タブと同じく、最初に出る見出しの階層だけで区切る）。
+    args:
+      - name: options
+        type: '{ tokens: Token[]; from: number; to: number }'
+        required: true
+        description: トークンの並びと、範囲の中身の最初の位置と閉じの位置（閉じを含まない）
+    returns:
+      type: number[]
+      description: 区切りの見出しの `heading_open` の位置。見出しが無ければ空
+    unit_tests:
+      - name: test_split_compare_texts
+        case: 正常
+        summary: 最初に出る見出しの階層だけで区切る
+        condition: '`### 変更前`・`#### 補足`・段落、`### 変更後`・段落の範囲'
+        mock: なし
+        expected: '`### 変更前` と `### 変更後` の 2 つの位置'
+      - name: test_split_compare_texts_when_no_heading
+        case: 正常
+        summary: 見出しが無ければ空
+        condition: 段落だけの範囲
+        mock: なし
+        expected: 空
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:markdown
+  - name: topic:構文
+  - name: tool:markdown-it
+  - name: action:読み取り

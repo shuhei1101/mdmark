@@ -16,6 +16,7 @@ functions:
       | 機能 | 呼ぶ関数 |
       | --- | --- |
       | 記法の機能 | `attachSections`・`attachTables`・`attachTabs` の順 |
+      | `compare` | `attachCompare`（`attachTabs` の後。`attach` は描き直した中身に同じ操作を付ける） |
       | `table` | `wrapTableCodes(root)` の後に `attachTables`。`attachStickyRows` は `table` のオン・オフによらず、`attachTables` の後（オフなら `attachTables` を呼ばずに）呼ぶ |
       | `code` | `attachCodeCopy` と `attachCodeFolds` |
       | `tree` | `attachFileTrees` |
@@ -59,6 +60,7 @@ functions:
       - MOD-805-2#functions[attachMediaResizes]
       - MOD-855-1#functions[attachMediaRatios]
       - MOD-898-2#functions[wrapTableCodes]
+      - MOD-928-5#functions[attachCompare]
     unit_tests:
       - name: test_attach_interactions
         case: 正常

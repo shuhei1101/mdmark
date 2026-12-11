@@ -101,6 +101,12 @@ functions:
         condition: '`kind` が `columns` で 2 つの区切り'
         mock: '`h`'
         expected: 見出しの Text が無く、中身が記載した順に縦に並ぶ
+      - name: test_render_stack_compare
+        case: 正常
+        summary: 2 つの文の名前の見出しと字下げ
+        condition: '`kind` が `compare` で、`変更前`・`変更後` の 2 つの区切り'
+        mock: '`h`'
+        expected: '`変更前`・`変更後` が `heading` の色の太字の Text で、中身の Box が `paddingLeft: 2` を持つ'
     callees:
       - MOD-472-359#functions[styleColor]
     refs:

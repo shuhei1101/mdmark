@@ -1,0 +1,89 @@
+id: MOD-928-5
+visibility: internal
+title: ライブラリ本体 / 2つの文を比べる / compare.interact.ts
+lead: 2 つの文を比べる範囲の見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替えを受け持ち、2 つの文を比べる範囲の操作を変えるときに参照する。
+test_files:
+  - tests/unit/src/compare/compare.interact.browser.test.ts
+constants:
+  - name: COMPARE_NARROW_REM
+    title: 横並びを出さない幅
+    container: src/compare/compare.interact.ts
+    summary: 描く先の幅がこの値（rem）未満の間、横並びをインラインで出す。CSS の `@container mdmark (width < 48rem)` と同じ値
+    value: '48'
+functions:
+  - name: attachCompare
+    title: 2 つの文を比べる範囲に操作を付ける
+    container: src/compare/compare.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 各 `mdmark-compare` を見せ方のボタンを持つ状態で描き直し、見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替えを付ける
+    description: |-
+      1. 各 `mdmark-compare` の `mdmark-compare-text` から名前・中身・`data-source`・`data-source-line` を読み込み、`data-mode` を読者が選んだ見せ方の初期値にする
+      2. 中身の複製の `data-source-line` から開始の行を減算して文の中の行にし、`pairCompareRows` で組を作る（範囲ごとに 1 回だけ作る）
+      3. 出す見せ方は、描く先の幅が `COMPARE_NARROW_REM` 未満で読者が横並びを選んでいるときはインライン、それ以外は読者が選んだ見せ方にする。`renderCompare` に `shown` と組と `idPrefix`（範囲の通し番号）を指定して描き直し、横並びとインラインの中身の 2 つの文に `scopeIds`（`prefix` は `{idPrefix}-before-`・`{idPrefix}-after-`）を付け、タブの見せ方は `attachTabs`（`followHash: false`）を付ける。描き直した中身に `attach` を呼び、前の中身の `attach` が返却した関数を呼ぶ
+      4. 見せ方のボタンを押すと、読者が選んだ見せ方をそのボタンにして手順 3 をし、フォーカスを押したボタンに保つ。ボタンにフォーカスがあるときの左右の矢印は隣のボタンへフォーカスを移す（押さない）
+      5. `ResizeObserver` で描く先の幅を監視し、出す見せ方が変わるときだけ手順 3 をする
+      6. `beforeprint` で、狭い幅のためにインラインで出している横並びの範囲を横並びで描き直し、`afterprint` で戻す。タブの見せ方の印刷は `attachPrint` がタブの中身を広げる
+
+      読者が選んだ見せ方は描き直すまで保持し、保存しない。
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: 描いた要素
+      - name: options
+        type: '{ attach: (element: HTMLElement) => () => void }'
+        required: true
+        description: 描き直した中身に、本文と同じ記法の操作を付けて削除する関数を返却する関数
+    returns:
+      type: () => void
+      description: 監視と受け取りを削除し、範囲を `render` の構造に戻す関数
+    callees:
+      - MOD-928-4#functions[pairCompareRows]
+      - MOD-928-3#functions[renderCompare]
+      - MOD-472-220#functions[attachTabs]
+      - MOD-472-192#functions[scopeIds]
+    unit_tests:
+      - name: test_attach_compare
+        case: 正常
+        summary: マーカーの mode の見せ方でボタンを付ける
+        condition: '`data-mode="side-by-side"` の範囲を 1280px の幅で描いた要素'
+        mock: Chromium の `document`（`.browser.test.ts` で実行する）
+        expected: '`横並び` のボタンが `aria-pressed="true"` で、`mdmark-diff-pair` がある'
+      - name: test_attach_compare_when_switched
+        case: 正常
+        summary: ボタンで見せ方を切り替え、フォーカスを保つ
+        condition: タブの見せ方の範囲で `インライン` のボタンを押す
+        mock: Chromium の `document`
+        expected: '`インライン` のボタンが `aria-pressed="true"` でフォーカスを持ち、削除と追加のブロックがある'
+      - name: test_attach_compare_when_arrow_key
+        case: 正常
+        summary: 矢印のキーはフォーカスだけを移す
+        condition: '`タブ` のボタンにフォーカスがあるときに右の矢印を押す'
+        mock: Chromium の `document`
+        expected: '`横並び` のボタンがフォーカスを持ち、`タブ` のボタンが `aria-pressed="true"` のまま'
+      - name: test_attach_compare_when_narrow
+        case: 正常
+        summary: 狭い幅では横並びをインラインで出し、幅を戻すと横並びに戻す
+        condition: 横並びを選んだ範囲の描く先の幅を 390px にしてから 1280px に戻す
+        mock: Chromium の `document`
+        expected: 390px ではインラインの中身があり、1280px に戻すと `横並び` のボタンが `aria-pressed="true"`
+      - name: test_attach_compare_when_print_narrow
+        case: 正常
+        summary: 狭い幅の横並びを印刷の前後で切り替える
+        condition: 390px の幅で横並びを選んだ範囲に `beforeprint` と `afterprint` を送信する
+        mock: Chromium の `document`
+        expected: '`beforeprint` の後は `mdmark-diff-pair` があり、`afterprint` の後はインラインの中身に戻る'
+      - name: test_attach_compare_when_detached
+        case: 正常
+        summary: 削除する関数で render の構造に戻す
+        condition: 付けた後に返却した関数を呼ぶ
+        mock: Chromium の `document`
+        expected: '`mdmark-compare-bar` が無く、`mdmark-compare-text` が 2 つ見える'
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:dom
+  - name: topic:イベント
+  - name: action:操作
+  - name: action:切り替え
