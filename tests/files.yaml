@@ -2808,6 +2808,9 @@ files:
   - path: unit/src/shared/part-states.interact.browser.test.ts
     description: 'src/shared/part-states.interact.ts を確認するブラウザで実行する単体テスト。part-states.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest]
+  - path: unit/src/shared/own-scope.interact.browser.test.ts
+    description: 'src/shared/own-scope.interact.ts を確認するブラウザで実行する単体テスト。own-scope.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/shared/scroller.interact.browser.test.ts
     description: 'src/shared/scroller.interact.ts（「要素をスクロールする一番近い祖先の要素を見つける（先頭へ戻るボタンと差分のミニマップが使用する）」）を確認するブラウザで実行する単体テスト。scroller.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]

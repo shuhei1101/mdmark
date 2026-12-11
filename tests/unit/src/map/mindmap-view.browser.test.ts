@@ -152,6 +152,30 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   }
 });
 
+// 縮小した図で、項目の幅を図の中の大きさで測る（正常系）
+test("test_attach_map_mindmap_when_scaled", async () => {
+  // 準備
+  addStyles();
+  const style = document.createElement("style");
+  style.textContent =
+    ".mdmark-map { transform: scale(0.5); transform-origin: 0 0; }";
+  document.head.append(style);
+  try {
+    // 実行
+    const root = await setUp(MINDMAP_DATA, 1280);
+    // 検証
+    const item = itemOf(root, "人手が足りない") as HTMLElement;
+    const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+    const placedWidth = item.offsetWidth;
+    const placedNameHeight = name.offsetHeight;
+    item.style.width = "";
+    expect(placedWidth).toBeGreaterThanOrEqual(item.offsetWidth);
+    expect(placedNameHeight).toBe(name.offsetHeight);
+  } finally {
+    style.remove();
+  }
+});
+
 // 枝を閉じる（正常系）
 test("test_attach_map_mindmap_when_toggled", async () => {
   // 準備
