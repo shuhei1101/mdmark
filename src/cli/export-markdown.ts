@@ -12,7 +12,7 @@ import {
   type MdmarkFigure,
   toPureMarkdown,
 } from "../markdown/pure-markdown.ts";
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { importBundledCode } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { requireConfig } from "./config.ts";

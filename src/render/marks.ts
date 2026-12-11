@@ -9,6 +9,7 @@ import {
   type SyntaxWarning,
   warningBlock,
 } from "../shared/syntax-warning.syntax.ts";
+import { envOf } from "../shared/tokens.syntax.ts";
 import {
   legacyExamples,
   overridableMarks,
@@ -454,7 +455,7 @@ const ownHtmlBlock = ({
 }): Token => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
-  token.content = markOwn({ html, nonce: (state.env as RenderEnv).nonce });
+  token.content = markOwn({ html, nonce: envOf(state).nonce });
   return token;
 };
 
@@ -499,7 +500,7 @@ const extensionSlot = (options: {
   line?: number | undefined;
 }): Token => {
   const { state, mark, fences, extensionName, line } = options;
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   const read = readFence({ fences, extensionName });
   if (!read.ok) {
     return warningBlock({
@@ -529,7 +530,7 @@ const extensionSlot = (options: {
 
 /** 範囲で記載したマーカーのうち、登録した拡張のマーカーは `json` のコードブロックを定義として読み込んでマーカーの場所の要素 1 つ（コードブロックが 2 つ以上なら記載の警告）にし、登録していないマーカーは中身が `json` のコードブロックだけなら中身ごと取り除く。範囲の中身は出力に残さない */
 const takeDefinitionRanges = (state: StateCore): void => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
@@ -631,7 +632,7 @@ const takePageMark = ({
   state: StateCore;
   page: { token: Token; mark: Mark; atTop: boolean };
 }): Token => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   const { token, mark, atTop } = page;
   const line = token.map?.[0];
   if (line !== undefined) {
@@ -702,7 +703,7 @@ const takeSyntaxMark = ({
   state: StateCore;
   block: { token: Token; line: number | undefined; out: Token[] };
 }): boolean => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   const { token, line, out } = block;
   const mark = soleSyntaxMark({ content: token.content, env });
   if (!mark) {
@@ -755,7 +756,7 @@ const replaceInlineMarks = ({
 
 /** マーカーを取得し、`features` は設定を環境へ追加し、`page` は文書の先頭なら環境へ追加し、対応表と拡張の名前はマーカーの場所の要素にし、記法のマーカーはマーカーのトークンにし、それ以外は取り除く。引数の誤りは記載の警告にしてマーカーの前に差し込み、注記を記録する */
 export const takeMarks = (state: StateCore): void => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   splitEarlyClosedMarks(state);
   takeDefinitionRanges(state);
   takePageMarks(state);
@@ -789,7 +790,7 @@ export const takeMarks = (state: StateCore): void => {
 
 /** `takeMarks` の後に、設定の `features` に文書の `features` のマーカーを重ねて `env.features` に入れる */
 export const resolveDocumentFeatures = (state: StateCore): void => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   env.features = resolveFeatures({
     defaults: env.defaults,
     marks: env.featureOptions,
@@ -798,7 +799,7 @@ export const resolveDocumentFeatures = (state: StateCore): void => {
 
 /** `takeMarks` が取得した先頭の page のマーカーの設定を記載した順に重ねて `env.page` に入れる */
 export const resolvePageSettings = (state: StateCore): void => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   env.page = readPageSettings(
     (env.pageOptions ?? []).map((mark) => mark.options),
   );

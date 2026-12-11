@@ -1,3 +1,4 @@
+import { entryOf } from "../src/shared/narrow.logic.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
@@ -976,8 +977,9 @@ const storyIconSvg = (name: string): string | undefined => {
     (...[_, __, c]: [_: string, __: string, c: string]) => c.toUpperCase(),
   );
   const node =
-    bundledIconNode(name) ?? (lucideIcons as Record<string, unknown>)[pascal];
-  return node === undefined ? undefined : iconNodeSvg(node as MdmarkIconNode);
+    bundledIconNode(name) ??
+    entryOf({ table: lucideIcons, key: pascal });
+  return node === undefined ? undefined : iconNodeSvg(node);
 };
 
 /** ストーリーで余白のマーカーを重ねる本文の段落 */

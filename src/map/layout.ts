@@ -1,4 +1,5 @@
-import { defined } from "../shared/defined.logic.ts";
+import type { MdmarkMermaidShape } from "../diagram/definition.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
   Direction,
@@ -141,7 +142,7 @@ export type PlacedNode = Rect & {
   /** Mermaid のクラス（設定の map.kinds を引く） */
   classes?: string[];
   /** Mermaid の記法で指定した、map の種類の形状に無い形状（`[/ /]`・`(((`　`)))`・`@{ shape: doc }` など） */
-  shape?: FlowShape;
+  shape?: MdmarkMermaidShape;
   /** `@{ icon: … }` に記載したアイコンの名前 */
   icon?: string;
   /** `@{ img: … }` に記載した画像の URL */
@@ -158,7 +159,7 @@ const placedNodeExtras = (
   const { shape, icon, img } = source;
   return {
     classes: source.classes,
-    ...(MERMAID_ONLY_SHAPES.includes(shape) ? { shape } : {}),
+    ...(oneOf(MERMAID_ONLY_SHAPES)(shape) ? { shape } : {}),
     ...(icon === undefined ? {} : { icon }),
     ...(img === undefined ? {} : { img }),
     ...(shape === "rhombus" ? { decision: true } : {}),
@@ -166,7 +167,7 @@ const placedNodeExtras = (
 };
 
 /** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
-export const MERMAID_ONLY_SHAPES: readonly FlowShape[] = [
+export const MERMAID_ONLY_SHAPES: readonly MdmarkMermaidShape[] = [
   "lean-right",
   "lean-left",
   "trapezoid",
@@ -701,8 +702,8 @@ const forwardLinksOf = ({
   ids: string[];
   links: Array<RankLink>;
 }): Array<RankLink> => {
-  const out = new Map(
-    ids.map((id) => [id, [] as Array<{ to: string; length?: number }>]),
+  const out = new Map<string, Array<{ to: string; length?: number }>>(
+    ids.map((id) => [id, []]),
   );
   for (const [from, to, length] of links) {
     out.get(from)?.push(length === undefined ? { to } : { to, length });
@@ -1909,7 +1910,10 @@ const routeEdges = ({
         ...box,
         lines: [],
         faded: false,
-        ancestors: (box as Partial<InnerLeaf>).ancestors ?? [],
+        ancestors:
+          "ancestors" in box && Array.isArray(box.ancestors)
+            ? box.ancestors
+            : [],
         collapsed: false,
         title: "",
       },
@@ -2431,7 +2435,8 @@ const moveEnd = ({
 }): Array<[number, number]> => {
   const { head, axis, target } = end;
   const ordered = head ? points : [...points].reverse();
-  const [first, second] = ordered as [[number, number], [number, number]];
+  const first = defined(ordered[0]);
+  const second = defined(ordered[1]);
   if (ordered.length === 2) {
     const cross = axis === 0 ? 1 : 0;
     const middle = (first[cross] + second[cross]) / 2;

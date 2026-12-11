@@ -1,6 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import type { Mark } from "../render/marks.ts";
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,

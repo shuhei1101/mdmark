@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { defined } from "../../../../src/shared/defined.logic.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   findTag,
   findTags,

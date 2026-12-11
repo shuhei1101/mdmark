@@ -10,7 +10,7 @@ import type {
   MountHandle,
 } from "../../../src/index.ts";
 import { leafHeight } from "../../../src/map/layout.ts";
-import { defined } from "../../../src/shared/defined.logic.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
 import {

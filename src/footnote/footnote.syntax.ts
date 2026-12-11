@@ -7,8 +7,14 @@ import type {
   Token,
 } from "markdown-it";
 import type { RenderEnv } from "../render/parser.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { markOwn, SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
-import { envOf, featureOn } from "../shared/tokens.syntax.ts";
+import {
+  envOf,
+  featureOn,
+  metaOf,
+  renderEnvOf,
+} from "../shared/tokens.syntax.ts";
 import {
   FOOTNOTE_BODY_OPEN,
   type FootnoteBackRef,
@@ -73,8 +79,22 @@ export type FootnoteState = {
 /** 定義の囲みの開きの `meta` */
 type DefinitionMeta = { key: string; first: boolean; source: string };
 
+/** 脚注の定義の `meta` か */
+const isDefinitionMeta = (meta: unknown): meta is DefinitionMeta =>
+  isRecord(meta) &&
+  typeof meta.key === "string" &&
+  typeof meta.first === "boolean" &&
+  typeof meta.source === "string";
+
 /** 本文の参照の `meta` */
 type ReferenceMeta = { id: number; refIndex: number; source: string };
+
+/** 本文の参照の `meta` か */
+const isReferenceMeta = (meta: unknown): meta is ReferenceMeta =>
+  isRecord(meta) &&
+  typeof meta.id === "number" &&
+  typeof meta.refIndex === "number" &&
+  typeof meta.source === "string";
 
 /** 解析の環境の脚注の状態を返却する。無ければ作る */
 const footnoteStateOf = (env: RenderEnv): FootnoteState => {
@@ -227,7 +247,7 @@ export const readFootnoteDefinition = (...args: BlockRuleArgs): boolean => {
   const src = state.src;
   const afterColon = close + 2;
   const key = state.md.utils.normalizeReference(src.slice(start + 2, close));
-  const footnotes = footnoteStateOf(state.env as RenderEnv);
+  const footnotes = footnoteStateOf(renderEnvOf(state.env));
   const first = !footnotes.definitions.has(key);
   if (first) {
     footnotes.definitions.set(key, null);
@@ -258,7 +278,7 @@ const pushReference = ({
   id: number;
   source: string;
 }): void => {
-  const footnotes = footnoteStateOf(state.env as RenderEnv);
+  const footnotes = footnoteStateOf(renderEnvOf(state.env));
   const note = footnotes.notes[id];
   if (note === undefined) {
     throw new Error(`脚注の番号が無い: ${id}`);
@@ -288,7 +308,7 @@ export const readFootnoteReference = (
     return false;
   }
   const key = state.md.utils.normalizeReference(src.slice(start + 2, close));
-  const footnotes = (state.env as RenderEnv).mdmarkFootnotes;
+  const footnotes = renderEnvOf(state.env).mdmarkFootnotes;
   if (!footnotes?.definitions.has(key)) {
     return false;
   }
@@ -322,7 +342,7 @@ export const readInlineFootnote = (
     return false;
   }
   if (!silent) {
-    const footnotes = footnoteStateOf(state.env as RenderEnv);
+    const footnotes = footnoteStateOf(renderEnvOf(state.env));
     const inline: Token[] = [];
     state.md.inline.parse(
       src.slice(start + 2, close),
@@ -408,7 +428,7 @@ const restoreReferences = ({
         return child;
       }
       const text = new state.Token("text", "", 0);
-      text.content = (child.meta as ReferenceMeta).source;
+      text.content = metaOf({ token: child, is: isReferenceMeta }).source;
       return text;
     });
   }
@@ -443,7 +463,7 @@ export const collectFootnotes = (state: StateCore): void => {
       tokens: state.tokens,
       openIndex: index,
     });
-    const meta = token.meta as DefinitionMeta;
+    const meta = metaOf({ token, is: isDefinitionMeta });
     out.push(
       ...restoreDefinition({
         state,
@@ -501,7 +521,7 @@ export const outsideFootnoteDefinitions = (tokens: Token[]): Token[] => {
 
 /** 全てのコアルールを経由した定義の囲みを本文から取り除き、ラベルごとの最初の定義を記録する */
 export const takeFootnoteDefinitions = (state: StateCore): void => {
-  const footnotes = envOf(state).mdmarkFootnotes;
+  const footnotes = renderEnvOf(state.env).mdmarkFootnotes;
   if (footnotes === undefined) {
     return;
   }
@@ -519,7 +539,7 @@ export const takeFootnoteDefinitions = (state: StateCore): void => {
       tokens: state.tokens,
       openIndex: index,
     });
-    const meta = token.meta as DefinitionMeta;
+    const meta = metaOf({ token, is: isDefinitionMeta });
     if (meta.first) {
       footnotes.definitions.set(meta.key, state.tokens.slice(index + 1, close));
     }
@@ -626,7 +646,7 @@ const renderReference = ({
   token: Token;
   env: RenderEnv;
 }): string => {
-  const { id, refIndex } = token.meta as ReferenceMeta;
+  const { id, refIndex } = metaOf({ token, is: isReferenceMeta });
   const note = env.mdmarkFootnotes?.notes[id];
   if (note === undefined) {
     throw new Error(`脚注の番号が無い: ${id}`);
@@ -728,7 +748,7 @@ export const useFootnotes = (parser: MarkdownIt): void => {
   );
   parser.renderer.rules[LIST] = (
     ...[_tokens, _index, _options, env]: Parameters<RendererRule>
-  ) => renderList({ md: parser, env: env as RenderEnv });
+  ) => renderList({ md: parser, env: renderEnvOf(env) });
   parser.renderer.rules[REF] = (
     ...[tokens, index, _options, env]: Parameters<RendererRule>
   ) => {
@@ -736,6 +756,6 @@ export const useFootnotes = (parser: MarkdownIt): void => {
     if (token === undefined) {
       throw new Error("脚注の参照のトークンが無い");
     }
-    return renderReference({ md: parser, token, env: env as RenderEnv });
+    return renderReference({ md: parser, token, env: renderEnvOf(env) });
   };
 };

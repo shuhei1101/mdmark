@@ -12,11 +12,18 @@ import {
   outermostRanges,
   pairRanges,
 } from "../shared/blocks.syntax.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   type SyntaxWarning,
   warningBlock,
 } from "../shared/syntax-warning.syntax.ts";
-import { envOf, featureOn, markOf } from "../shared/tokens.syntax.ts";
+import {
+  envOf,
+  featureOn,
+  markOf,
+  metaOf,
+  renderEnvOf,
+} from "../shared/tokens.syntax.ts";
 import {
   type FootnoteBackRef,
   NOTE_OWNER_PREFIX,
@@ -89,6 +96,13 @@ export type AnnotationState = {
 /** 定義の囲みの開きの `meta` */
 type DefinitionMeta = { id: string; first: boolean; source: string };
 
+/** 注記の定義の `meta` か */
+const isDefinitionMeta = (meta: unknown): meta is DefinitionMeta =>
+  isRecord(meta) &&
+  typeof meta.id === "string" &&
+  typeof meta.first === "boolean" &&
+  typeof meta.source === "string";
+
 /** 本文の参照の `meta`（番号は `collectAnnotations` が入れる） */
 type ReferenceMeta = {
   id: string;
@@ -97,6 +111,12 @@ type ReferenceMeta = {
   refIndex?: number;
   afterRef?: boolean;
 };
+
+/** 本文の参照の `meta` か */
+const isReferenceMeta = (meta: unknown): meta is ReferenceMeta =>
+  isRecord(meta) &&
+  typeof meta.id === "string" &&
+  typeof meta.source === "string";
 
 /** 解析の環境の注記の状態を返却する。無ければ作る */
 const annotationStateOf = (env: RenderEnv): AnnotationState => {
@@ -256,7 +276,7 @@ export const readAnnotationDefinition = (...args: BlockRuleArgs): boolean => {
   const src = state.src;
   const afterColon = close + 2;
   const id = src.slice(start + 2, close);
-  const annotations = annotationStateOf(state.env as RenderEnv);
+  const annotations = annotationStateOf(renderEnvOf(state.env));
   const first = !annotations.definitions.has(id);
   if (first) {
     annotations.definitions.set(id, { tokens: [], line: startLine + 1 });
@@ -312,12 +332,12 @@ export const mapNoteAnnotations = (
     // 補足の JSON の誤りは map の点検が警告にする
     return [];
   }
-  const notes = (data as { notes?: unknown } | null)?.notes;
+  const notes = isRecord(data) ? data.notes : undefined;
   if (typeof notes !== "object" || notes === null) {
     return [];
   }
   return Object.entries(notes).flatMap(([element, note]) => {
-    const ids = (note as { annotations?: unknown } | null)?.annotations;
+    const ids = isRecord(note) ? note.annotations : undefined;
     return Array.isArray(ids)
       ? [[element, ids.filter((id): id is string => typeof id === "string")]]
       : [];
@@ -339,7 +359,7 @@ const restoreReferences = (state: StateCore): void => {
 /** 参照のトークンを、記載した文字のトークンにする */
 const textToken = ({ state, ref }: { state: StateCore; ref: Token }): Token => {
   const text = new state.Token("text", "", 0);
-  text.content = (ref.meta as ReferenceMeta).source;
+  text.content = metaOf({ token: ref, is: isReferenceMeta }).source;
   return text;
 };
 
@@ -401,7 +421,7 @@ const collectInline = (options: {
       afterRef = false;
       return child;
     }
-    const meta = child.meta as ReferenceMeta;
+    const meta = metaOf({ token: child, is: isReferenceMeta });
     if (!annotations.definitions.has(meta.id)) {
       undefinedRefs.push(meta.id);
       afterRef = false;
@@ -507,7 +527,7 @@ export const collectAnnotations = (state: StateCore): void => {
     if (token.type !== DEF_OPEN) {
       return;
     }
-    const meta = token.meta as DefinitionMeta;
+    const meta = metaOf({ token, is: isDefinitionMeta });
     if (!meta.first) {
       inserts.push({
         at: index,
@@ -563,7 +583,7 @@ export const takeAnnotationDefinitions = (state: StateCore): void => {
       tokens: state.tokens,
       openIndex: index,
     });
-    const meta = token.meta as DefinitionMeta;
+    const meta = metaOf({ token, is: isDefinitionMeta });
     const inner = state.tokens.slice(index + 1, close);
     if (!enabled) {
       out.push(...restoreDefinition({ state, source: meta.source, inner }));
@@ -599,7 +619,10 @@ const renderReference = ({
   token: Token;
   env: RenderEnv;
 }): string => {
-  const { id, number, refIndex, afterRef } = token.meta as ReferenceMeta;
+  const { id, number, refIndex, afterRef } = metaOf({
+    token,
+    is: isReferenceMeta,
+  });
   if (number === undefined) {
     throw new Error(`注記の番号が無い: ${id}`);
   }
@@ -660,7 +683,7 @@ export const useAnnotations = (parser: MarkdownIt): void => {
   );
   parser.renderer.rules[LIST] = (
     ...[_tokens, _index, _options, env]: Parameters<RendererRule>
-  ) => renderList({ md: parser, env: env as RenderEnv });
+  ) => renderList({ md: parser, env: renderEnvOf(env) });
   parser.renderer.rules[REF] = (
     ...[tokens, index, _options, env]: Parameters<RendererRule>
   ) => {
@@ -668,6 +691,6 @@ export const useAnnotations = (parser: MarkdownIt): void => {
     if (token === undefined) {
       throw new Error("注記の参照のトークンが無い");
     }
-    return renderReference({ md: parser, token, env: env as RenderEnv });
+    return renderReference({ md: parser, token, env: renderEnvOf(env) });
   };
 };

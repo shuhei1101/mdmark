@@ -1,4 +1,4 @@
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import {
   LABEL_METRICS,

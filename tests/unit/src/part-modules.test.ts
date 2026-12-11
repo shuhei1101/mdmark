@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { defined } from "../../../src/shared/defined.logic.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** 部品のモジュールを読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPartModules = () => import("../../../src/part-modules.ts");

@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { defined } from "../../../src/shared/defined.logic.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import {
   type Box,
   createBrowserHolder,

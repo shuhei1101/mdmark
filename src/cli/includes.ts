@@ -18,7 +18,7 @@ import {
 } from "../render/includes.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN } from "../render/marks.ts";
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 
 /** 取り込めない include のマーカー 1 つ */
 export type IncludeProblem = {

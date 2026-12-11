@@ -1,5 +1,6 @@
 import { parseDefinitionJson } from "../diagram/definition.ts";
 import { findDiagramBlocks } from "../diagram/diagram.syntax.ts";
+import { defined, entryOf } from "../shared/narrow.logic.ts";
 import type { MapKind, MapLine } from "./spec.ts";
 
 /** 廃止したフロー図の定義（変換が参照する項目だけ） */
@@ -328,21 +329,31 @@ type RetiredRead =
     }
   | { ok: false; reason: string };
 
+/** フロー図の定義の必須の項目の誤り（無ければ `undefined`） */
+const flowShapeProblem = (
+  source: Record<string, unknown>,
+): string | undefined =>
+  missingText({
+    items: source.nodes,
+    path: "nodes",
+    keys: ["id", "kind", "name"],
+  }) ??
+  missingText({
+    items: source.wires,
+    path: "wires",
+    keys: ["from", "to", "line"],
+  });
+
+/** フロー図の定義の必須の項目がそろっているか */
+const isRetiredFlow = (
+  source: Record<string, unknown>,
+): source is Record<string, unknown> & RetiredFlowDefinition =>
+  flowShapeProblem(source) === undefined;
+
 /** フロー図の定義の誤り（無ければ `undefined`） */
 const flowProblem = (source: Record<string, unknown>): string | undefined => {
-  const problem =
-    missingText({
-      items: source.nodes,
-      path: "nodes",
-      keys: ["id", "kind", "name"],
-    }) ??
-    missingText({
-      items: source.wires,
-      path: "wires",
-      keys: ["from", "to", "line"],
-    });
-  if (problem !== undefined) return problem;
-  const definition = source as RetiredFlowDefinition;
+  if (!isRetiredFlow(source)) return flowShapeProblem(source);
+  const definition = source;
   const node = definition.nodes.find(
     (item) => !Object.hasOwn(RETIRED_KIND_STYLES, item.kind),
   );
@@ -364,23 +375,33 @@ const flowProblem = (source: Record<string, unknown>): string | undefined => {
   });
 };
 
+/** シーケンス図の定義の必須の項目の誤り（無ければ `undefined`） */
+const sequenceShapeProblem = (
+  source: Record<string, unknown>,
+): string | undefined =>
+  missingText({
+    items: source.participants,
+    path: "participants",
+    keys: ["id", "name"],
+  }) ??
+  missingText({
+    items: source.steps,
+    path: "steps",
+    keys: ["from", "to", "label"],
+  });
+
+/** シーケンス図の定義の必須の項目がそろっているか */
+const isRetiredSequence = (
+  source: Record<string, unknown>,
+): source is Record<string, unknown> & RetiredSequenceDefinition =>
+  sequenceShapeProblem(source) === undefined;
+
 /** シーケンス図の定義の誤り（無ければ `undefined`） */
 const sequenceProblem = (
   source: Record<string, unknown>,
 ): string | undefined => {
-  const problem =
-    missingText({
-      items: source.participants,
-      path: "participants",
-      keys: ["id", "name"],
-    }) ??
-    missingText({
-      items: source.steps,
-      path: "steps",
-      keys: ["from", "to", "label"],
-    });
-  if (problem !== undefined) return problem;
-  const definition = source as RetiredSequenceDefinition;
+  if (!isRetiredSequence(source)) return sequenceShapeProblem(source);
+  const definition = source;
   return missingEnd({
     links: definition.steps,
     target: {
@@ -432,14 +453,16 @@ export const readRetiredDefinition = ({
     : directive === "flow"
       ? flowProblem(source)
       : sequenceProblem(source);
-  if (problem !== undefined)
-    return {
-      ok: false,
-      reason: `${name}の部品の定義を読み込めません。${problem}`,
-    };
+  if (
+    problem === undefined &&
+    isRecord(source) &&
+    (isRetiredFlow(source) || isRetiredSequence(source))
+  ) {
+    return { ok: true, definition: source };
+  }
   return {
-    ok: true,
-    definition: source as RetiredFlowDefinition | RetiredSequenceDefinition,
+    ok: false,
+    reason: `${name}の部品の定義を読み込めません。${problem ?? ""}`,
   };
 };
 
@@ -542,8 +565,9 @@ const flowNodeLine = ({
   context: FlowContext;
   node: RetiredNode;
 }): string => {
-  const style =
-    RETIRED_KIND_STYLES[node.kind as keyof typeof RETIRED_KIND_STYLES];
+  const style = defined(
+    entryOf({ table: RETIRED_KIND_STYLES, key: node.kind }),
+  );
   if (!context.kinds.includes(node.kind)) context.kinds.push(node.kind);
   const half = style.mermaid.length / 2;
   const label =
@@ -783,13 +807,14 @@ const convertFlow = ({
 }): { lines: string[]; dropped: string[] } => {
   const flow = flowToMap(definition);
   for (const kind of flow.kinds) {
-    const { mermaid: _mermaid, ...style } =
-      RETIRED_KIND_STYLES[kind as keyof typeof RETIRED_KIND_STYLES];
+    const { mermaid: _mermaid, ...style } = defined(
+      entryOf({ table: RETIRED_KIND_STYLES, key: kind }),
+    );
     styles.kinds[kind] = { ...style };
   }
   for (const kind of flow.lineKinds) {
     styles.lineStyles[kind] = {
-      ...RETIRED_LINE_STYLES[kind as keyof typeof RETIRED_LINE_STYLES],
+      ...defined(entryOf({ table: RETIRED_LINE_STYLES, key: kind })),
     };
   }
   return flow;
@@ -836,16 +861,17 @@ export const convertRetiredDiagrams = (options: {
       });
       continue;
     }
+    const definition = read.definition;
     const converted =
-      name === "flow"
+      "nodes" in definition
         ? convertFlow({
-            definition: read.definition as RetiredFlowDefinition,
+            definition,
             styles: {
               kinds,
               lineStyles,
             },
           })
-        : sequenceToMap(read.definition as RetiredSequenceDefinition);
+        : sequenceToMap(definition);
     for (const item of converted.dropped) {
       report.push({ line: found.line, name, item, reason: reasonOf(item) });
     }
@@ -930,8 +956,10 @@ const erRelationProblem = ({
     : `関係 ${name} の多重度 ${card} は使用できません。使用できる多重度は ${Object.keys(ER_CARDINALITY_MARKS).join("・")} です`;
 };
 
-/** ER 図の定義の誤り（無ければ `undefined`） */
-const erProblem = (source: Record<string, unknown>): string | undefined => {
+/** ER 図の定義の必須の項目の誤り（無ければ `undefined`） */
+const erShapeProblem = (
+  source: Record<string, unknown>,
+): string | undefined => {
   const problem =
     missingText({
       items: source.tables,
@@ -942,10 +970,23 @@ const erProblem = (source: Record<string, unknown>): string | undefined => {
       items: source.relations,
       path: "relations",
       keys: ["from", "fromColumn", "fromCard", "to", "toColumn", "toCard"],
-    }) ??
-    erColumnsProblem((source as RetiredErDefinition).tables);
+    });
   if (problem !== undefined) return problem;
-  const definition = source as RetiredErDefinition;
+  return undefined;
+};
+
+/** ER 図の定義の必須の項目がそろっているか */
+const isRetiredEr = (
+  source: Record<string, unknown>,
+): source is Record<string, unknown> & RetiredErDefinition =>
+  erShapeProblem(source) === undefined;
+
+/** ER 図の定義の誤り（無ければ `undefined`） */
+const erProblem = (source: Record<string, unknown>): string | undefined => {
+  if (!isRetiredEr(source)) return erShapeProblem(source);
+  const definition = source;
+  const columns = erColumnsProblem(definition.tables);
+  if (columns !== undefined) return columns;
   const tables = new Map(definition.tables.map((table) => [table.id, table]));
   for (const [index, relation] of definition.relations.entries()) {
     const found = erRelationProblem({
@@ -978,12 +1019,13 @@ export const readRetiredErDefinition = (
   const problem = isRecord(source)
     ? erProblem(source)
     : "定義がオブジェクトではありません";
-  if (problem !== undefined)
-    return {
-      ok: false,
-      reason: `${ER_NAME}の部品の定義を読み込めません。${problem}`,
-    };
-  return { ok: true, definition: source as RetiredErDefinition };
+  if (problem === undefined && isRecord(source) && isRetiredEr(source)) {
+    return { ok: true, definition: source };
+  }
+  return {
+    ok: false,
+    reason: `${ER_NAME}の部品の定義を読み込めません。${problem ?? ""}`,
+  };
 };
 
 /** map の ER 図に記載できない値の理由 */
@@ -1120,7 +1162,7 @@ const erRelationLine = ({
   nameOf: Map<string, string>;
 }): string => {
   const marks = (card: string) =>
-    ER_CARDINALITY_MARKS[card as keyof typeof ER_CARDINALITY_MARKS];
+    defined(entryOf({ table: ER_CARDINALITY_MARKS, key: card }));
   return `  ${nameOf.get(relation.from)} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${nameOf.get(relation.to)} : "${unwrapTerms(relation.label ?? "")}"`;
 };
 

@@ -63,7 +63,7 @@ type IconCollector = {
 const createIconCollector = (): IconCollector => {
   const icons: Record<string, MdmarkIconNode> = {};
   const missing = new Set<string>();
-  const table = lucideIcons as unknown as Record<string, MdmarkIconNode>;
+  const table: Record<string, MdmarkIconNode> = lucideIcons;
   const take = (name: string): boolean => {
     if (
       !ICON_NAME_PATTERN.test(name) ||

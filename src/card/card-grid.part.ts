@@ -28,7 +28,7 @@ const renderIcon = ({
   icons: Record<string, MdmarkIconNode> | undefined;
 }): string => {
   const node =
-    (bundledIconNode(name) as MdmarkIconNode | undefined) ??
+    bundledIconNode(name) ??
     (icons && Object.hasOwn(icons, name) ? icons[name] : undefined);
   return renderInlineIcon({ name, node }).replace(
     INLINE_ICON_CLASS,

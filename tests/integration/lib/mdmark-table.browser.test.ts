@@ -9,7 +9,7 @@ import type {
   MdmarkTableRowClickDetail,
   MdmarkTableState,
 } from "../../../src/index.ts";
-import { defined } from "../../../src/shared/defined.logic.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {

@@ -43,7 +43,6 @@ import {
   attachSideToc,
   type SideTocState,
 } from "./section/side-toc.interact.ts";
-import { defined } from "./shared/defined.logic.ts";
 import {
   createDocumentStates,
   DOCUMENT_STATE_LIMIT,
@@ -54,6 +53,7 @@ import {
   writeDocumentState,
 } from "./shared/document-state.logic.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
+import { defined } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import type { PartStates } from "./shared/part-states.interact.ts";
 

@@ -65,7 +65,7 @@ export const resolveActionIcons = async (options: {
       names.map(async (name): Promise<[string, string | undefined | false]> => {
         const bundled = bundledIconNode(name);
         if (bundled !== undefined) {
-          return [name, iconNodeSvg(bundled as MdmarkIconNode)];
+          return [name, iconNodeSvg(bundled)];
         }
         const result = await findIconNode({
           name,

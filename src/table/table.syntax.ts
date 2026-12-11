@@ -4,8 +4,8 @@ import type { MarkOptions } from "../render/mark-options.ts";
 import type { Mark } from "../render/marks.ts";
 import { slugBase } from "../section/heading.syntax.ts";
 import { readCollapse } from "../shared/collapse.logic.ts";
-import type { ColorName } from "../shared/colors.logic.ts";
-import { defined } from "../shared/defined.logic.ts";
+import { type ColorName, isColorName } from "../shared/colors.logic.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import { markOwn, SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -32,6 +32,7 @@ import {
   findUnreadableTotals,
   isCompactCellText,
   isSortOrder,
+  TOTAL_CALCS,
   TOTAL_LABELS,
   type TotalCalc,
 } from "./table.logic.ts";
@@ -174,6 +175,9 @@ const COLUMN_FEATURES: Readonly<Record<string, TableFeature>> = {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** CSV から作った表の `table_open` が持つ `meta`（markdown-it は `meta` を `any` で持つ） */
+const csvMetaOf = (token: Token): Partial<CsvTableMeta> | null => token.meta;
+
 /** 機能の設定から、表の機能と、削除した機能・機能を足す関数 */
 const featureSetOf = ({
   spec,
@@ -201,8 +205,8 @@ const featureSetOf = ({
     }
   };
   for (const name of Object.keys(featureSettings)) {
-    if (TABLE_FEATURES.includes(name as TableFeature)) {
-      add(name as TableFeature);
+    if (oneOf(TABLE_FEATURES)(name)) {
+      add(name);
     }
   }
   return { features, disabled, add };
@@ -244,9 +248,7 @@ const readFilterSetting = (
   }
   const type = settings.filter.type;
   specs.filters.push(
-    typeof type === "string"
-      ? { column, kind: type as FilterKind }
-      : { column },
+    oneOf(FILTER_KINDS)(type) ? { column, kind: type } : { column },
   );
 };
 
@@ -281,8 +283,8 @@ const readTotalSetting = (
     const duplicated = specs.totals.some(
       (total) => total.column === column && total.calc === calc,
     );
-    if (typeof calc === "string" && !duplicated) {
-      specs.totals.push({ column, calc: calc as TotalCalc });
+    if (oneOf(TOTAL_CALCS)(calc) && !duplicated) {
+      specs.totals.push({ column, calc });
     }
   }
 };
@@ -538,7 +540,8 @@ const readTree = (options: {
     return {};
   }
   const columnOf = (key: string): number | undefined => {
-    const name = (spec[key] as { column?: unknown } | undefined)?.column;
+    const entry = spec[key];
+    const name = isObject(entry) ? entry.column : undefined;
     if (typeof name !== "string") {
       return undefined;
     }
@@ -560,7 +563,7 @@ const readTree = (options: {
   if (tree === undefined) {
     return {};
   }
-  const heading = (spec.example as { heading?: unknown } | undefined)?.heading;
+  const heading = isObject(spec.example) ? spec.example.heading : undefined;
   return {
     tree,
     treeType: columnOf("type"),
@@ -597,8 +600,8 @@ const readHighlights = ({
     highlight.push({
       column,
       color:
-        typeof color === "string"
-          ? (color as ColorName)
+        typeof color === "string" && isColorName(color)
+          ? color
           : DEFAULT_HIGHLIGHT_COLOR,
     });
   }
@@ -651,9 +654,13 @@ const rowColorRange = ({
     return undefined;
   }
   const { rowCount } = context;
-  const at = item.at as number | { from: number; to?: number };
+  const at = item.at;
   const [from, to] =
-    typeof at === "number" ? [at, at] : [at.from, at.to ?? at.from];
+    typeof at === "number"
+      ? [at, at]
+      : isObject(at) && typeof at.from === "number"
+        ? [at.from, typeof at.to === "number" ? at.to : at.from]
+        : [Number.NaN, Number.NaN];
   if (from >= 1 && to >= from && to <= rowCount) {
     return [from, to];
   }
@@ -673,9 +680,14 @@ const readRowColor = ({
   item: unknown;
   context: { headers: string[]; rowCount: number; warnings: WarningItem[] };
 }): RowColorRule | undefined => {
-  if (!isObject(item) || typeof item.color !== "string") {
+  if (
+    !isObject(item) ||
+    typeof item.color !== "string" ||
+    !isColorName(item.color)
+  ) {
     return undefined;
   }
+  const color = item.color;
   // `column` と `value` の片方だけの要素は当てない（注記は `takeMarks` が記録する）
   if ((typeof item.column === "string") !== (typeof item.value === "string")) {
     return undefined;
@@ -688,7 +700,7 @@ const readRowColor = ({
   if (range === null || (range === undefined && position === undefined)) {
     return undefined;
   }
-  return { color: item.color as ColorName, position, value: item.value, range };
+  return { color, position, value: item.value, range };
 };
 
 /** 行の色の指定を、本文の行のセルの文字で照らして行ごとの色にする */
@@ -1260,7 +1272,7 @@ export const headersOf = ({
     if (token?.type === "tr_open") {
       headers = [];
     } else if (token?.type === "th_open" && tokens[index + 1]) {
-      headers.push(textOf(tokens[index + 1] as Token));
+      headers.push(textOf(defined(tokens[index + 1])));
     }
   }
   return headers;
@@ -1689,7 +1701,8 @@ const tableSpecOf = ({
 }): { spec: TableSpec; mergeColumns: number[] } => {
   const { state, tokens, dropped } = context;
   const { token, index, range } = table;
-  const viewSpec = (token.meta as { tableSpec?: TableSpec } | null)?.tableSpec;
+  const meta: { tableSpec?: TableSpec } | null = token.meta;
+  const viewSpec = meta?.tableSpec;
   if (viewSpec) {
     return { spec: viewSpec, mergeColumns: [] };
   }
@@ -1779,7 +1792,7 @@ const tableOptionsOf = ({
       spec.sortOrders.map(({ column, order }) => [column, order]),
     ),
     body: SLOT_MARKER,
-    rawCsv: (token.meta as Partial<CsvTableMeta> | null)?.rawCsv,
+    rawCsv: csvMetaOf(token)?.rawCsv,
   };
 };
 
@@ -1959,7 +1972,8 @@ const decorateTreeTables = ({
 }): void => {
   for (let index = tokens.length - 1; index >= 0; index--) {
     const token = tokens[index];
-    const treeSpec = (token?.meta as { treeSpec?: TableSpec } | null)?.treeSpec;
+    const treeMeta: { treeSpec?: TableSpec } | null | undefined = token?.meta;
+    const treeSpec = treeMeta?.treeSpec;
     if (token?.type === "table_open" && treeSpec) {
       decorateTreeTable({
         state,

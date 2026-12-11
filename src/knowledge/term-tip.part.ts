@@ -1,6 +1,6 @@
-import { defined } from "../shared/defined.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import type { MdmarkAlias } from "./aliases.ts";
 
 /** コマンドのコピーのボタンの状態 */

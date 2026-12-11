@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { defined } from "../../../../src/shared/defined.logic.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRootFromHtml,

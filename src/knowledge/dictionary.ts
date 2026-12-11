@@ -1,5 +1,5 @@
 import type { Token } from "markdown-it";
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { type MdmarkAlias, usableAliases } from "./aliases.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";

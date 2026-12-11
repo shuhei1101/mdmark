@@ -2,7 +2,7 @@ import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
 import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
-import { defined } from "../../../../src/shared/defined.logic.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRootFromHtml,

@@ -556,7 +556,7 @@ const kindIcon = (icon: string | undefined): string => {
   }
   const bundled = bundledIconNode(icon);
   return bundled
-    ? iconNodeSvg(bundled as unknown as MdmarkIconNode)
+    ? iconNodeSvg(bundled)
     : `<span class="mdmark-map-icon" data-icon="${escapeHtml(icon)}" aria-hidden="true"></span>`;
 };
 

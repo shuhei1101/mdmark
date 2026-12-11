@@ -1,4 +1,4 @@
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 /** 書き出す図の形式 */
 export type MapExportFormat = "svg" | "png";
 

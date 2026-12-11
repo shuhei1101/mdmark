@@ -20,7 +20,9 @@ export const iconSvgOf = (body: string): string => {
 };
 
 /** Lucide の IconNode（要素の名前と属性の並び） */
-export type MdmarkIconNode = Array<[string, Record<string, string>]>;
+export type MdmarkIconNode = Array<
+  [string, Record<string, string | number | undefined>]
+>;
 
 /** svg に残す要素 */
 const ALLOWED_ELEMENTS = new Set([
@@ -58,11 +60,11 @@ export const iconNodeSvg = (node: MdmarkIconNode): string => {
     .filter(([tag]) => ALLOWED_ELEMENTS.has(tag))
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
-        .filter(
-          ([name, value]) =>
-            ALLOWED_ATTRIBUTES.has(name) && typeof value === "string",
+        .flatMap(([name, value]) =>
+          ALLOWED_ATTRIBUTES.has(name) && typeof value === "string"
+            ? [` ${name}="${escapeHtml(value)}"`]
+            : [],
         )
-        .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
         .join("");
       return `<${tag}${attrs}></${tag}>`;
     })

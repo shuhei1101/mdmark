@@ -34,7 +34,18 @@ export class PromptError extends Error {
 type Node = Template["parsed"]["body"][number];
 
 /** 子のノードを読むために、ノードを辞書として扱う */
-type AnyNode = Node & Record<string, unknown>;
+type AnyNode = { type: string } & Record<string, unknown>;
+
+/** 構文木のノードか（`type` を持つオブジェクトか） */
+const isNode = (value: unknown): value is AnyNode =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  typeof value.type === "string";
+
+/** 例外の文 */
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 /** 本文の変数として扱わない組み込みの名前 */
 const BUILTIN_NAMES = new Set(["true", "false", "none"]);
@@ -60,7 +71,8 @@ const visitAll = ({
 }: {
   nodes: unknown;
   scope: ReadonlySet<string>;
-}): Visit[] => (nodes as unknown[]).map((node) => ({ node, scope }));
+}): Visit[] =>
+  Array.isArray(nodes) ? nodes.map((node) => ({ node, scope })) : [];
 
 /** フィルタが `length` か確かめる */
 const assertFilter = ({
@@ -70,8 +82,12 @@ const assertFilter = ({
   node: AnyNode;
   promptId: string;
 }): void => {
-  const filter = node.filter as AnyNode;
-  if (filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
+  const { filter } = node;
+  if (
+    !isNode(filter) ||
+    filter.type !== "Identifier" ||
+    filter.value !== ALLOWED_FILTER
+  ) {
     throw new PromptError(
       `プロンプト ${promptId} に使用しないフィルタがあります（使用できるのは ${ALLOWED_FILTER} だけです）`,
     );
@@ -86,13 +102,17 @@ const loopVariable = ({
   node: AnyNode;
   promptId: string;
 }): string => {
-  const loopvar = node.loopvar as AnyNode;
-  if (loopvar.type !== "Identifier") {
+  const { loopvar } = node;
+  if (
+    !isNode(loopvar) ||
+    loopvar.type !== "Identifier" ||
+    typeof loopvar.value !== "string"
+  ) {
     throw new PromptError(
       `プロンプト ${promptId} の for のループ変数は 1 つの名前にしてください`,
     );
   }
-  return loopvar.value as string;
+  return loopvar.value;
 };
 
 /** 使用する構文（変数・文字列・数・属性・length・比較・論理演算・if・for）のノードの子 */
@@ -139,15 +159,17 @@ const collectUndefinedNames = (options: {
   const missing = new Set<string>();
   const pending: Visit[] = [{ node: program, scope: new Set() }];
   for (let visit = pending.pop(); visit !== undefined; visit = pending.pop()) {
-    const node = visit.node as AnyNode;
-    const childrenOf = CHILDREN_OF[node.type];
-    if (childrenOf === undefined) {
+    const { node } = visit;
+    const childrenOf = isNode(node) ? CHILDREN_OF[node.type] : undefined;
+    if (!isNode(node) || childrenOf === undefined) {
       throw new PromptError(
-        `プロンプト ${promptId} に使用しない構文 ${node.type} があります`,
+        `プロンプト ${promptId} に使用しない構文 ${isNode(node) ? node.type : String(node)} があります`,
       );
     }
     const name =
-      node.type === "Identifier" ? (node.value as string) : undefined;
+      node.type === "Identifier" && typeof node.value === "string"
+        ? node.value
+        : undefined;
     if (
       name !== undefined &&
       !visit.scope.has(name) &&
@@ -173,7 +195,7 @@ const parseChecked = (options: {
     template = new Template(source);
   } catch (error) {
     throw new PromptError(
-      `プロンプト ${promptId} の Jinja を解析できません: ${(error as Error).message}`,
+      `プロンプト ${promptId} の Jinja を解析できません: ${messageOf(error)}`,
     );
   }
   const missing = collectUndefinedNames({
@@ -230,6 +252,48 @@ const evaluateWhen = (options: {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** プロンプトファイルの種類 */
+const PROMPT_KINDS: readonly string[] = ["instructions", "tool", "hook"];
+
+/** 部品の本文の並びか */
+const isPromptTexts = (value: unknown): value is PromptPart["texts"] =>
+  Array.isArray(value) &&
+  value.every(
+    (text) =>
+      isRecord(text) &&
+      typeof text.lang === "string" &&
+      typeof text.text === "string",
+  );
+
+/** プロンプトファイルの部品か */
+const isPromptPart = (value: unknown): value is PromptPart =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  (value.when === undefined || typeof value.when === "string") &&
+  isPromptTexts(value.texts);
+
+/** 変数の定義か */
+const isPromptVars = (value: unknown): value is PromptFile["vars"] =>
+  value === undefined ||
+  (isRecord(value) &&
+    Object.values(value).every(
+      (definition) =>
+        isRecord(definition) &&
+        (definition.required === undefined ||
+          typeof definition.required === "boolean"),
+    ));
+
+/** 読み込んだ YAML がプロンプトファイルの形か */
+const isPromptFile = (value: unknown): value is PromptFile =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.kind === "string" &&
+  PROMPT_KINDS.includes(value.kind) &&
+  typeof value.lang === "string" &&
+  isPromptVars(value.vars) &&
+  Array.isArray(value.parts) &&
+  value.parts.every(isPromptPart);
+
 /** `{root}/content/prompts/{id}.yaml` を読み込み、実行時に要る確認をして返却する */
 export const loadPrompt = async (options: {
   root: string;
@@ -242,7 +306,7 @@ export const loadPrompt = async (options: {
     raw = await readFile(join(root, relative), "utf8");
   } catch (error) {
     throw new PromptError(
-      `プロンプトファイル ${relative} を読み込めません: ${(error as Error).message}`,
+      `プロンプトファイル ${relative} を読み込めません: ${messageOf(error)}`,
     );
   }
   const value: unknown = parse(raw);
@@ -256,7 +320,12 @@ export const loadPrompt = async (options: {
       `プロンプトファイル ${relative} の id がパスと一致しません: ${String(value.id)}`,
     );
   }
-  const prompt = value as PromptFile;
+  if (!isPromptFile(value)) {
+    throw new PromptError(
+      `プロンプトファイル ${relative} の kind・lang・vars・parts の形が違います`,
+    );
+  }
+  const prompt = value;
   for (const part of prompt.parts) {
     const langs = part.texts.map((text) => text.lang);
     if (!langs.includes(prompt.lang)) {

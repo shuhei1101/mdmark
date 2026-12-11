@@ -19,10 +19,10 @@ import {
 } from "../diagram/diagram.part.ts";
 import { NOTE_OWNER_PREFIX, noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
-import { defined } from "../shared/defined.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
 import { bundledIconNode, iconSvg } from "../shared/icons.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import type {
   AxisGrid,
   AxisGridItem,
@@ -665,7 +665,7 @@ const flowNodeStyle = ({
     label: note ? STATE_SHAPE_NAMES.note : kind.label,
     icon: nodeIcon({ node, kindIcon: kind.icon }),
     // layoutMap は map の種類の形状に無い Mermaid の形状だけを持たせる
-    shape: (node.shape as MdmarkMermaidShape | undefined) ?? kind.shape,
+    shape: node.shape ?? kind.shape,
     color: args.colors?.[node.id] ?? kind.color,
     ...mermaidPaint({ painted: args.styles?.nodes[node.id], changed }),
   };
@@ -2087,7 +2087,7 @@ const seqHeadKind = (kind: MapKind | undefined): string => {
   const icon =
     kind?.icon === undefined
       ? ""
-      : `<span class="mdmark-map-icon" data-icon="${escapeHtml(kind.icon)}" aria-hidden="true">${bundled ? iconNodeSvg(bundled as unknown as MdmarkIconNode) : ""}</span>`;
+      : `<span class="mdmark-map-icon" data-icon="${escapeHtml(kind.icon)}" aria-hidden="true">${bundled ? iconNodeSvg(bundled) : ""}</span>`;
   const tag =
     kind?.label === undefined ? "" : `<span>${escapeHtml(kind.label)}</span>`;
   return `<span class="mdmark-diagram-node-kind${icon === "" && tag === "" ? " is-empty" : ""}">${icon}${tag}</span>`;
@@ -3434,7 +3434,9 @@ export const renderMapClassDiagram = (args: MapClassArgs): MapPart => {
   const nodeParts: Record<string, MapNodePart> = {};
   for (const [index, node] of args.classes.entries()) {
     if (!shown.has(node.id)) continue;
-    const memberNotes = (source: Record<string, unknown> | undefined) =>
+    const memberNotes = <T,>(
+      source: Record<string, T> | undefined,
+    ): Record<string, T> =>
       Object.fromEntries(
         Object.entries(source ?? {}).flatMap(([key, value]) =>
           key.startsWith(`${node.id}.`)
@@ -3444,12 +3446,9 @@ export const renderMapClassDiagram = (args: MapClassArgs): MapPart => {
       );
     const part = renderMapClassMembers({
       node,
-      notes: memberNotes(args.notes) as Record<string, string>,
+      notes: memberNotes(args.notes),
       collapsed: args.collapsed.includes(node.id),
-      annotations: memberNotes(args.annotations) as Record<
-        string,
-        DiagramAnnotation[]
-      >,
+      annotations: memberNotes(args.annotations),
       ownerPrefix: noteOwnerPrefix(args.id),
       hints: args.hints,
       id: `${id}-class-${index}`,
@@ -3705,7 +3704,7 @@ const archIconHtml = (name: string | undefined): string => {
   if (name === undefined) return "";
   const node = bundledIconNode(name);
   return node
-    ? iconNodeSvg(node as unknown as MdmarkIconNode)
+    ? iconNodeSvg(node)
     : `<span class="mdmark-map-icon" data-icon="${escapeHtml(name)}" aria-hidden="true"></span>`;
 };
 

@@ -58,6 +58,7 @@ import {
   type CollectedWarning,
   collectWarningsRule,
 } from "../shared/syntax-warning.syntax.ts";
+import { envOf } from "../shared/tokens.syntax.ts";
 import { buildSteps } from "../steps/steps.syntax.ts";
 import { buildCsvTables } from "../table/csv.syntax.ts";
 import { attachRowDetails } from "../table/row-detail.syntax.ts";
@@ -251,7 +252,7 @@ const OWN_START_TAG = /^<([a-zA-Z][a-zA-Z0-9-]*)(?= data-mdmark-own=")/;
 
 /** ブロックの開始のトークンに、Markdown で始まる行の番号（0 始まり）を `data-source-line` で付ける */
 export const markSourceLines = (state: StateCore): void => {
-  const nonce = (state.env as RenderEnv).nonce;
+  const nonce = envOf(state).nonce;
   for (const token of state.tokens) {
     if (!token.block || !token.map) {
       continue;
@@ -384,7 +385,7 @@ export const findMarkTexts = (markdown: string): FoundMark[] => {
 
 /** コアルール: 本文のリンクの `id:` で始まるリンク先を、利用側の関数が返却した URL に置き換える（返却しなければそのままにし、`sanitize` が落とす） */
 const resolveIdLinks = (state: StateCore): void => {
-  const env = state.env as RenderEnv;
+  const env = envOf(state);
   for (const token of state.tokens) {
     for (const child of token.children ?? []) {
       if (child.type !== "link_open") continue;

@@ -25,7 +25,7 @@ const iconNodeOf = ({
   name: string;
   icons: Record<string, MdmarkIconNode> | undefined;
 }): MdmarkIconNode | undefined =>
-  (bundledIconNode(name) as MdmarkIconNode | undefined) ??
+  bundledIconNode(name) ??
   (icons && Object.hasOwn(icons, name) ? icons[name] : undefined);
 
 /** 行内のコード 1 つを、頭が `icon:` で名前の記載方法に合えば行内のアイコンにする。合わない名前は警告を返却する */

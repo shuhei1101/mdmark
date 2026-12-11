@@ -1,4 +1,4 @@
-import { defined } from "../shared/defined.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import {
   MAP_LAYOUT,
   type MapLayout,

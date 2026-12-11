@@ -1,3 +1,4 @@
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 /** map の構成図のノード */
 export type MdmarkDiagramNode = {
   /** 線が端に指す id */
@@ -316,7 +317,8 @@ export const parseDefinitionJson = (
   | { ok: true; value: unknown }
   | { ok: false; line: number; after: string; missing: string } => {
   try {
-    return { ok: true, value: JSON.parse(text) as unknown };
+    const value: unknown = JSON.parse(text);
+    return { ok: true, value };
   } catch (error) {
     const position = errorPosition({ error, length: text.length });
     // 読み込めた部分は、読み込めなかった位置の手前の空白を除いた終わりまで
@@ -401,8 +403,9 @@ const asObject = ({
   path: string;
   problems: Problems;
 }): Record<string, unknown> | undefined => {
-  return problems.expect({ value, type: "オブジェクト", path })
-    ? (value as Record<string, unknown>)
+  return problems.expect({ value, type: "オブジェクト", path }) &&
+    isRecord(value)
+    ? value
     : undefined;
 };
 
@@ -416,8 +419,8 @@ const asArray = ({
   path: string;
   problems: Problems;
 }): unknown[] | undefined => {
-  return problems.expect({ value, type: "配列", path })
-    ? (value as unknown[])
+  return problems.expect({ value, type: "配列", path }) && Array.isArray(value)
+    ? value
     : undefined;
 };
 
@@ -508,10 +511,11 @@ const checkRangeAxis = ({
   if (!numbers.every(Boolean)) {
     return;
   }
-  if ((y.min as number) >= (y.max as number)) {
+  const { min, max, step } = y;
+  if (typeof min === "number" && typeof max === "number" && min >= max) {
     problems.add("y.min が y.max 以上です。min は max より小さくしてください");
   }
-  if ((y.step as number) <= 0) {
+  if (typeof step === "number" && step <= 0) {
     problems.add("y.step が 0 以下です。step は正の数にしてください");
   }
 };
@@ -626,13 +630,14 @@ const checkYAxis = ({
   const numbers = ["min", "max", "step"].map((name) =>
     problems.expect({ value: y[name], type: "数", path: `${key}.${name}` }),
   );
+  const { min, max, step } = y;
   if (numbers.every(Boolean)) {
-    if ((y.min as number) >= (y.max as number)) {
+    if (typeof min === "number" && typeof max === "number" && min >= max) {
       problems.add(
         `${key}.min が ${key}.max 以上です。min は max より小さくしてください`,
       );
     }
-    if ((y.step as number) <= 0) {
+    if (typeof step === "number" && step <= 0) {
       problems.add(`${key}.step が 0 以下です。step は正の数にしてください`);
     }
   }
@@ -729,7 +734,8 @@ const checkPieItems = ({
         type: "数",
         path: `項目「${name}」の value`,
       }) &&
-      (item.value as number) <= 0
+      typeof item.value === "number" &&
+      item.value <= 0
     ) {
       problems.add(
         `項目「${name}」の value が 0 以下です。value は 0 より大きい数にしてください`,
@@ -744,10 +750,7 @@ const checkChart = (
 ): void => {
   checkHead({ source, problems });
   const type = source.type ?? "line";
-  if (
-    typeof type !== "string" ||
-    !(CHART_TYPES as readonly string[]).includes(type)
-  ) {
+  if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
       `グラフの種類 ${String(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
     );
@@ -878,15 +881,17 @@ const checkKnob = ({
   const numbers = ["min", "max", "step", "value"].map((key) =>
     problems.expect({ value: knob[key], type: "数", path: `knob.${key}` }),
   );
-  if (!numbers.every(Boolean)) {
+  const { min, max, step, value } = knob;
+  if (
+    !numbers.every(Boolean) ||
+    typeof min !== "number" ||
+    typeof max !== "number" ||
+    typeof step !== "number" ||
+    typeof value !== "number"
+  ) {
     return undefined;
   }
-  const checked = knob as {
-    min: number;
-    max: number;
-    step: number;
-    value: number;
-  };
+  const checked = { min, max, step, value };
   if (checked.min >= checked.max) {
     problems.add(
       "knob.min が knob.max 以上です。min は max より小さくしてください",
@@ -965,6 +970,23 @@ const CHECKERS: Record<
   param: checkParam,
 };
 
+/** 定義を種類ごとの構造で確認し、読み込めない箇所が無いときだけ `MdmarkDefinition` と判定する関数を作る。読み込めない箇所は `problems` に追加する */
+const isCheckedDefinition =
+  ({
+    directive,
+    problems,
+  }: {
+    directive: DiagramDirective;
+    problems: Problems;
+  }) =>
+  (value: unknown): value is MdmarkDefinition => {
+    const source = asObject({ value, path: "定義", problems });
+    if (source) {
+      CHECKERS[directive](source, problems);
+    }
+    return problems.list.length === 0;
+  };
+
 /** マーカーの範囲の `json` のコードブロックを読み込み、種類ごとの構造を確認する。読み込めない箇所は記載の警告の文にして返却する */
 export const readDefinition = ({
   directive,
@@ -996,18 +1018,11 @@ export const readDefinition = ({
     };
   }
   const problems = createProblems();
-  const source = asObject({ value: parsed.value, path: "定義", problems });
-  if (source) {
-    CHECKERS[directive](source, problems);
-  }
-  if (problems.list.length > 0) {
+  const definition = parsed.value;
+  if (!isCheckedDefinition({ directive, problems })(definition)) {
     return { ok: false, problems: problems.list };
   }
-  return {
-    ok: true,
-    definition: parsed.value as MdmarkDefinition,
-    problems: [],
-  };
+  return { ok: true, definition, problems: [] };
 };
 
 /** 読み込めない定義の記載の警告の本文と項目。読み込めない箇所が 2 つ以上あるときは、1 つ目を本文に記載し、残りを項目に並べる */

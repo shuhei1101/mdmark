@@ -1,7 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkNodeClickDetail } from "../../../src/index.ts";
-import { defined } from "../../../src/shared/defined.logic.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
