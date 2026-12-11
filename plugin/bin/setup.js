@@ -14843,6 +14843,12 @@ var mdmark_config_schema_default = {
           type: "boolean",
           default: true
         },
+        compare: {
+          title: "2 \u3064\u306E\u6587\u3092\u6BD4\u3079\u308B\u6A5F\u80FD",
+          description: "`<!-- compare -->` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u3057\u3001\u30BF\u30D6\u30FB\u6A2A\u4E26\u3073\u30FB\u30A4\u30F3\u30E9\u30A4\u30F3\u306E\u898B\u305B\u65B9\u3067\u6BD4\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u305D\u306E\u307E\u307E\u63CF\u304F\u3002",
+          type: "boolean",
+          default: true
+        },
         steps: {
           title: "\u30B9\u30C6\u30C3\u30D7\u306E\u6A5F\u80FD",
           description: "`<!-- steps -->` \u306E\u7BC4\u56F2\u306E\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u3092\u624B\u9806\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u306E\u307E\u307E\u63CF\u304F\u3002",
@@ -15099,7 +15105,8 @@ var mdmark_config_schema_default = {
         media: true,
         gif: true,
         cards: true,
-        "card-grid": true
+        "card-grid": true,
+        compare: true
       }
     },
     index: {
@@ -41202,7 +41209,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.2869f72"),
+    version: localVersionOf("v0.15.0+develop.cfeedc2"),
     run: runExternal,
     stdout: (line) => console.log(line),
     stderr: (line) => console.error(line)

@@ -50674,11 +50674,11 @@ function validateMcpParamHeaders(declarations, args, headers) {
     if (!((decl2.type === "integer" || decl2.type === "number") && CANONICAL_DECIMAL.test(decoded) && typeof bodyRaw === "number" ? Number(decoded) === bodyRaw : decoded === bodyString)) return paramHeaderMismatchRejection("param-header-mismatch", headerKey, `the ${headerKey} header decodes to ${JSON.stringify(decoded)} but the body carries ${pathName(decl2.path)}=${JSON.stringify(bodyRaw)}`);
   }
 }
-function paramHeaderMismatchRejection(cell, header, body) {
+function paramHeaderMismatchRejection(cell2, header, body) {
   return {
     kind: "reject",
     rung: "param-header-validation",
-    cell,
+    cell: cell2,
     httpStatus: 400,
     code: HEADER_MISMATCH_ERROR_CODE,
     message: `Bad Request: the request headers and body disagree: ${body}`,
@@ -50780,11 +50780,11 @@ function httpStatusForErrorCode(code2, origin) {
   if (origin === "in-band") return code2 === ProtocolErrorCode.MissingRequiredClientCapability ? 400 : 200;
   return LADDER_ERROR_HTTP_STATUS[code2] ?? 400;
 }
-function rejection(rung, cell, httpStatus, error2, settled) {
+function rejection(rung, cell2, httpStatus, error2, settled) {
   return {
     kind: "reject",
     rung,
-    cell,
+    cell: cell2,
     httpStatus,
     code: error2.code,
     message: error2.message,
@@ -50792,8 +50792,8 @@ function rejection(rung, cell, httpStatus, error2, settled) {
     settled
   };
 }
-function crossCheckMismatch(cell, header, body, rung = "era-classification") {
-  return rejection(rung, cell, 400, new ProtocolError(HEADER_MISMATCH_ERROR_CODE, `Bad Request: the request headers and body disagree: ${body}`, { mismatch: {
+function crossCheckMismatch(cell2, header, body, rung = "era-classification") {
+  return rejection(rung, cell2, 400, new ProtocolError(HEADER_MISMATCH_ERROR_CODE, `Bad Request: the request headers and body disagree: ${body}`, { mismatch: {
     header,
     body
   } }), true);
@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.2869f72";
+  return "v0.15.0+develop.cfeedc2";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -66815,8 +66815,8 @@ function isSortOrder(value) {
   }
   return Object.values(value).every((number4) => Number.isInteger(number4));
 }
-function sortNumberOf(cell, order) {
-  const numbers = cell.values.map((value) => value.trim()).filter((value) => Object.hasOwn(order, value)).map((value) => order[value]);
+function sortNumberOf(cell2, order) {
+  const numbers = cell2.values.map((value) => value.trim()).filter((value) => Object.hasOwn(order, value)).map((value) => order[value]);
   return numbers.length ? Math.min(...numbers) : void 0;
 }
 function compareSortCells(a, b, options) {
@@ -66844,21 +66844,21 @@ function toIsoDate(text2) {
   const [, year, month, day2] = match;
   return `${year}-${month?.padStart(2, "0")}-${day2?.padStart(2, "0")}`;
 }
-function matchesFilter(cell, kind, value) {
+function matchesFilter(cell2, kind, value) {
   if (kind === "select") {
-    return !value.values?.length || value.values.includes(cell);
+    return !value.values?.length || value.values.includes(cell2);
   }
   if (kind === "text") {
-    return !value.text || cell.toLowerCase().includes(value.text.toLowerCase());
+    return !value.text || cell2.toLowerCase().includes(value.text.toLowerCase());
   }
-  return matchesDateRange(cell, value);
+  return matchesDateRange(cell2, value);
 }
-function matchesDateRange(cell, value) {
+function matchesDateRange(cell2, value) {
   const { from, to } = value;
   if (!from && !to) {
     return true;
   }
-  const date4 = toIsoDate(cell);
+  const date4 = toIsoDate(cell2);
   if (date4 === void 0) {
     return false;
   }
@@ -66875,7 +66875,7 @@ var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 function computeTotal(cells, calc) {
   if (calc === "count") {
     return totalFormat.format(
-      cells.filter((cell) => cell.trim() !== "").length
+      cells.filter((cell2) => cell2.trim() !== "").length
     );
   }
   const numbers = cells.map(parseNumberCell).filter((value) => value !== void 0);
@@ -66894,9 +66894,9 @@ function findUnreadableTotals(options) {
     }
     const values = /* @__PURE__ */ new Set();
     for (const row2 of rows) {
-      const cell = row2[column] ?? "";
-      if (cell.trim() !== "" && parseNumberCell(cell) === void 0) {
-        values.add(cell);
+      const cell2 = row2[column] ?? "";
+      if (cell2.trim() !== "" && parseNumberCell(cell2) === void 0) {
+        values.add(cell2);
       }
     }
     if (values.size > 0) {
@@ -66906,11 +66906,11 @@ function findUnreadableTotals(options) {
   return found;
 }
 function fillGrid(grid, at) {
-  const { row: row2, cell, column, span } = at;
+  const { row: row2, cell: cell2, column, span } = at;
   const end = Math.min(grid.length, row2 + span.rowSpan);
   for (const line of grid.slice(row2, end)) {
     for (let c = column; c < column + span.colSpan; c++) {
-      line[c] = { row: row2, cell, colSpan: span.colSpan };
+      line[c] = { row: row2, cell: cell2, colSpan: span.colSpan };
     }
   }
 }
@@ -66918,11 +66918,11 @@ function bottomHeadCells(rows) {
   const grid = rows.map(() => []);
   for (const [row2, cells] of rows.entries()) {
     let column = 0;
-    for (const [cell, span] of cells.entries()) {
+    for (const [cell2, span] of cells.entries()) {
       while (grid[row2]?.[column]) {
         column += 1;
       }
-      fillGrid(grid, { row: row2, cell, column, span });
+      fillGrid(grid, { row: row2, cell: cell2, column, span });
       column += span.colSpan;
     }
   }
@@ -66967,9 +66967,9 @@ var CHECK_TEXT = /^[✓✔]$/;
 var isCompactCellText = (text2) => text2 === "" || NUMBER_TEXT.test(text2) || DATE_TEXT.test(text2) || CHECK_TEXT.test(text2);
 var isLongLine = (line) => [...line].length >= LONG_COLUMN_CHARS;
 var findLongColumns = (columns) => columns.flatMap((column, index) => {
-  const allCompact = column.cells.length > 0 && column.cells.every((cell) => cell.compact);
+  const allCompact = column.cells.length > 0 && column.cells.every((cell2) => cell2.compact);
   const longCell = column.cells.some(
-    (cell) => !cell.compact && cell.lines.some(isLongLine)
+    (cell2) => !cell2.compact && cell2.lines.some(isLongLine)
   );
   return !allCompact && (column.head.some(isLongLine) || longCell) ? [index] : [];
 });
@@ -67066,7 +67066,8 @@ var DEFAULT_FEATURES = {
   csv: true,
   "card-grid": true,
   frontmatter: false,
-  map: true
+  map: true,
+  compare: true
 };
 var DEFAULT_SYNTAX_URL = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/";
 var DEFAULT_HTML_SCRIPTS_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm";
@@ -73368,7 +73369,8 @@ var RESERVED_DIRECTIVES = /* @__PURE__ */ new Set([
   "row-detail",
   "fig",
   "toc",
-  "glossary"
+  "glossary",
+  "compare"
 ]);
 var extensions = /* @__PURE__ */ new Map();
 function shapeError(extension) {
@@ -73882,6 +73884,21 @@ var common_schema_default = {
       additionalProperties: false
     }
   }
+};
+
+// schemas/marks/compare.schema.json
+var compare_schema_default = {
+  $id: "compare.schema.json",
+  type: "object",
+  properties: {
+    mode: {
+      enum: ["tabs", "side-by-side", "inline"]
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
 };
 
 // schemas/marks/details.schema.json
@@ -74442,6 +74459,7 @@ var withCommon = (schema) => ({
 });
 var MARK_SCHEMAS = {
   code: withCommon(code_schema_default),
+  compare: withCommon(compare_schema_default),
   details: withCommon(details_schema_default),
   features: withCommon(features_schema_default),
   fig: withCommon(fig_schema_default),
@@ -74876,11 +74894,13 @@ var SYNTAX_MARKS = {
   wide: "wide",
   cards: "card-grid",
   map: "map",
-  "map-data": "map"
+  "map-data": "map",
+  compare: "compare"
 };
 var LEGACY_EXAMPLES = {
   table: '<!-- table: {"kind": "data"} -->',
   tabs: '<!-- tabs: {"group": "os"} -->',
+  compare: '<!-- compare: {"mode": "side-by-side"} -->',
   steps: '<!-- steps: {"collapse": {"open": true}} -->',
   tree: '<!-- tree: {"depth": 2} -->',
   section: '<!-- section: {"open": false} -->',
@@ -76020,8 +76040,8 @@ function matchableChildren(inline2) {
 
 // src/knowledge/glossary.syntax.ts
 var ALIAS_SEPARATOR = /[、,]/;
-function splitCell(cell) {
-  return cell.split(ALIAS_SEPARATOR).map((word) => word.trim()).filter(Boolean);
+function splitCell(cell2) {
+  return cell2.split(ALIAS_SEPARATOR).map((word) => word.trim()).filter(Boolean);
 }
 function readStructure(reader, token) {
   switch (token.type) {
@@ -78428,9 +78448,9 @@ function renderTableBody(options, id) {
   }
   const drawers = [];
   const headCell = (column, index) => {
-    const cell = renderHeadCell(context, { column, index });
-    drawers.push(cell.drawer);
-    return cell.html;
+    const cell2 = renderHeadCell(context, { column, index });
+    drawers.push(cell2.drawer);
+    return cell2.html;
   };
   const head = options.headRows ? renderHeadRows(options.headRows, columns, headCell) : `<tr>${columns.map(headCell).join("")}</tr>`;
   const order = sortedIndexes(options);
@@ -78519,19 +78539,19 @@ function rowClassAttribute(options, rowIndex, pressable) {
   ];
   return classes.length > 0 ? ` class="${escapeHtml2(classes.join(" "))}"` : "";
 }
-function cellExtraClasses(options, cell) {
-  return (options.cellClasses ?? []).filter((item) => item.row === cell.rowIndex && item.column === cell.column).flatMap((item) => item.className.split(/\s+/).filter(Boolean));
+function cellExtraClasses(options, cell2) {
+  return (options.cellClasses ?? []).filter((item) => item.row === cell2.rowIndex && item.column === cell2.column).flatMap((item) => item.className.split(/\s+/).filter(Boolean));
 }
-function editableClasses(options, cell) {
-  const { column, editing, rowIndex } = cell;
+function editableClasses(options, cell2) {
+  const { column, editing, rowIndex } = cell2;
   if (!(options.editable ?? []).includes(column) || rowIndex !== void 0 && (options.lockedRows ?? []).includes(rowIndex)) {
     return [];
   }
   return editing ? ["mdmark-cell-editable", "mdmark-cell-editing"] : ["mdmark-cell-editable"];
 }
-function editingValue(context, cell) {
+function editingValue(context, cell2) {
   const editing = context.options.editing;
-  return editing && editing.row === cell.rowIndex && editing.column === cell.index ? editing.value : void 0;
+  return editing && editing.row === cell2.rowIndex && editing.column === cell2.index ? editing.value : void 0;
 }
 function valignClasses(context, column) {
   return column >= context.rowHeader && context.valignTop.has(column) ? ["mdmark-cell-top"] : [];
@@ -78566,10 +78586,10 @@ function cellClass(context, column, extra = []) {
   return `${names2.length > 0 ? ` class="${names2.join(" ")}"` : ""}${colorAttribute}`;
 }
 var HEAD_TOOL_FEATURES = ["sort", "filter", "pin", "resize"];
-function renderHeadCell(context, cell) {
+function renderHeadCell(context, cell2) {
   const { options } = context;
-  const { column, index } = cell;
-  const tools = renderTableTools(headToolsOptions(context, cell));
+  const { column, index } = cell2;
+  const tools = renderTableTools(headToolsOptions(context, cell2));
   const sorted = options.sort?.column === index ? ` aria-sort="${options.sort.direction}"` : "";
   const header = HEAD_TOOL_FEATURES.some(
     (feature) => options.features.includes(feature)
@@ -78583,9 +78603,9 @@ function renderHeadCell(context, cell) {
     drawer: tools.drawer
   };
 }
-function headToolsOptions(context, cell) {
+function headToolsOptions(context, cell2) {
   const { options, filters, values, rows } = context;
-  const { column, index } = cell;
+  const { column, index } = cell2;
   const filter2 = filters.find((candidate) => candidate.column === index);
   const value = values.find((candidate) => candidate.column === index);
   return {
@@ -78662,8 +78682,8 @@ function orderFilterCandidates(input) {
   const rest2 = values.filter((value) => !known.has(value)).sort((a, b) => compareCells(a, b));
   return [...new Set(listed), ...rest2];
 }
-function cellFilterValues(context, cell) {
-  const { row: row2, rowIndex, column } = cell;
+function cellFilterValues(context, cell2) {
+  const { row: row2, rowIndex, column } = cell2;
   const html = row2[column] ?? "";
   if (!(context.options.arrayColumns ?? []).includes(column)) {
     return [plainText2(html)];
@@ -78745,10 +78765,10 @@ function rowAttributes(context, row2) {
   const colorAttribute = rowColor ? ` data-color="${rowColor}"` : "";
   return `${idAttribute}${target}${colorAttribute}${rowKeyAttributes(context.options, row2.rowIndex)}`;
 }
-function renderBodyCell(context, cell) {
-  const { index } = cell;
-  const editing = editingValue(context, cell);
-  const { content, valueAttribute } = editing === void 0 ? bodyCellContent(context, cell) : {
+function renderBodyCell(context, cell2) {
+  const { index } = cell2;
+  const editing = editingValue(context, cell2);
+  const { content, valueAttribute } = editing === void 0 ? bodyCellContent(context, cell2) : {
     content: renderCellEditor({
       value: editing,
       label: cellEditorLabel(
@@ -78759,16 +78779,16 @@ function renderBodyCell(context, cell) {
     }),
     valueAttribute: ""
   };
-  const { spanAttribute, mergedHidden } = mergeAttributes(context, cell);
+  const { spanAttribute, mergedHidden } = mergeAttributes(context, cell2);
   const classes = cellClass(context, index, [
     ...spanAttribute ? ["is-merged"] : [],
     ...editableClasses(context.options, {
       column: index,
       editing: editing !== void 0,
-      rowIndex: cell.rowIndex
+      rowIndex: cell2.rowIndex
     }),
     ...cellExtraClasses(context.options, {
-      rowIndex: cell.rowIndex,
+      rowIndex: cell2.rowIndex,
       column: index
     }),
     ...valignClasses(context, index)
@@ -78776,7 +78796,7 @@ function renderBodyCell(context, cell) {
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
   const values = arrayValuesAttribute(context.options, {
-    rowIndex: cell.rowIndex,
+    rowIndex: cell2.rowIndex,
     column: index
   });
   return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml2(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
@@ -78791,8 +78811,8 @@ function arrayValuesAttribute(options, place) {
   });
   return values ? ` data-values="${escapeHtml2(JSON.stringify(values))}"` : "";
 }
-function bodyCellContent(context, cell) {
-  const { text: text2, index, link: link2 } = cell;
+function bodyCellContent(context, cell2) {
+  const { text: text2, index, link: link2 } = cell2;
   const checkValue = context.checkColumns.has(index) && isCheckValue(text2) ? text2 : void 0;
   const content = checkValue ? renderCheckCell(checkValue) : text2;
   const valueAttribute = checkValue ? ` data-value="${checkValue}"` : "";
@@ -78809,8 +78829,8 @@ function bodyCellContent(context, cell) {
     valueAttribute
   };
 }
-function mergeAttributes(context, cell) {
-  const { index, spans } = cell;
+function mergeAttributes(context, cell2) {
+  const { index, spans } = cell2;
   const merge2 = context.mergeColumns.indexOf(index);
   const span = merge2 >= 0 ? spans?.[merge2] : void 0;
   return {
@@ -78911,16 +78931,16 @@ function headGroupsOf(headRows) {
   const bottom = headRows.length - 1;
   const columns = Math.max(
     ...headRows.flatMap(
-      (row2) => row2.map((cell) => cell.column + (cell.colspan ?? 1))
+      (row2) => row2.map((cell2) => cell2.column + (cell2.colspan ?? 1))
     )
   );
   return Array.from({ length: columns }, (_, column) => {
     for (let row2 = bottom - 1; row2 >= 0; row2 -= 1) {
-      const cell = headRows[row2]?.find(
+      const cell2 = headRows[row2]?.find(
         (candidate) => (candidate.colspan ?? 1) > 1 && candidate.column <= column && column < candidate.column + (candidate.colspan ?? 1) && row2 + (candidate.rowspan ?? 1) - 1 < bottom
       );
-      if (cell) {
-        return `${row2}:${cell.column}`;
+      if (cell2) {
+        return `${row2}:${cell2.column}`;
       }
     }
     return void 0;
@@ -78929,9 +78949,9 @@ function headGroupsOf(headRows) {
 function headGroupLabelsOf(headRows) {
   const labels = {};
   headRows.forEach((row2, index) => {
-    for (const cell of row2) {
-      if ((cell.colspan ?? 1) > 1) {
-        labels[`${index}:${cell.column}`] = plainText2(cell.html);
+    for (const cell2 of row2) {
+      if ((cell2.colspan ?? 1) > 1) {
+        labels[`${index}:${cell2.column}`] = plainText2(cell2.html);
       }
     }
   });
@@ -79078,8 +79098,8 @@ function markTreeHit(key, word) {
     }
   );
 }
-function renderTreeCell(context, cell) {
-  const { column, row: row2, key } = cell;
+function renderTreeCell(context, cell2) {
+  const { column, row: row2, key } = cell2;
   const { options } = context;
   if (column === context.tree) {
     return `<td class="mdmark-tree-key">${key}</td>`;
@@ -79117,28 +79137,28 @@ function renderTreeExample(options) {
 function renderHeadRows(headRows, columns, headCell) {
   const bottom = bottomHeadCells(
     headRows.map(
-      (cells) => cells.map((cell) => ({
-        rowSpan: cell.rowspan ?? 1,
-        colSpan: cell.colspan ?? 1
+      (cells) => cells.map((cell2) => ({
+        rowSpan: cell2.rowspan ?? 1,
+        colSpan: cell2.colspan ?? 1
       }))
     )
   );
   return headRows.map((cells, row2) => {
-    const html = cells.map((cell, index) => {
+    const html = cells.map((cell2, index) => {
       const column = bottom.findIndex(
         (item) => item?.row === row2 && item.cell === index
       );
-      const rowspan = cell.rowspan ?? 1;
-      const colspan = cell.colspan ?? 1;
+      const rowspan = cell2.rowspan ?? 1;
+      const colspan = cell2.colspan ?? 1;
       const spans = `${rowspan > 1 ? ` rowspan="${rowspan}"` : ""}${colspan > 1 ? ` colspan="${colspan}"` : ""}`;
       const scope = colspan > 1 ? "colgroup" : "col";
       if (column >= 0) {
-        return headCell(columns[column] ?? cell.html, column).replace(
+        return headCell(columns[column] ?? cell2.html, column).replace(
           "<th",
           `<th${spans} scope="${scope}"`
         );
       }
-      return `<th${spans} scope="${scope}">${escapeHtml2(plainText2(cell.html))}</th>`;
+      return `<th${spans} scope="${scope}">${escapeHtml2(plainText2(cell2.html))}</th>`;
     }).join("");
     return `<tr>${html}</tr>`;
   }).join("");
@@ -79303,10 +79323,10 @@ function planUp(options) {
     return "\u4E0A\u306E\u30BB\u30EB\u3068\u7D50\u5408\u3059\u308B\u3068\u77E9\u5F62\u306B\u306A\u3089\u306A\u3044\u305F\u3081\u7D50\u5408\u3067\u304D\u307E\u305B\u3093";
   }
   source.rowspan += 1;
-  const cell = cells[row2]?.[column];
-  if (cell) {
-    cell.merged = "up";
-    cell.source = [sourceRow, sourceColumn];
+  const cell2 = cells[row2]?.[column];
+  if (cell2) {
+    cell2.merged = "up";
+    cell2.source = [sourceRow, sourceColumn];
   }
   return void 0;
 }
@@ -79321,10 +79341,10 @@ function planLeft(options) {
     return "\u5DE6\u306E\u30BB\u30EB\u3068\u7D50\u5408\u3059\u308B\u3068\u77E9\u5F62\u306B\u306A\u3089\u306A\u3044\u305F\u3081\u7D50\u5408\u3067\u304D\u307E\u305B\u3093";
   }
   source.colspan += 1;
-  const cell = cells[row2]?.[column];
-  if (cell) {
-    cell.merged = "left";
-    cell.source = [sourceRow, sourceColumn];
+  const cell2 = cells[row2]?.[column];
+  if (cell2) {
+    cell2.merged = "left";
+    cell2.source = [sourceRow, sourceColumn];
   }
   return void 0;
 }
@@ -79335,8 +79355,8 @@ function headerGroupsOf(options) {
   return Array.from({ length: columns }, (_, column) => {
     for (let row2 = bottom - 1; row2 >= 0; row2 -= 1) {
       const cells = plan.cells[row2] ?? [];
-      for (const [start, cell] of cells.entries()) {
-        const covers = cell.merged === void 0 && cell.colspan > 1 && start <= column && column < start + cell.colspan && row2 + cell.rowspan - 1 < bottom;
+      for (const [start, cell2] of cells.entries()) {
+        const covers = cell2.merged === void 0 && cell2.colspan > 1 && start <= column && column < start + cell2.colspan && row2 + cell2.rowspan - 1 < bottom;
         if (covers) {
           return `${row2}:${start}`;
         }
@@ -79402,8 +79422,8 @@ function collectRows(tokens, start, end) {
   const { head, body, bodyOpen, bodyClose } = walk2;
   return { head, body, bodyOpen, bodyClose };
 }
-function cellText(tokens, cell) {
-  const inline2 = cell ? tokens[cell.open + 1] : void 0;
+function cellText(tokens, cell2) {
+  const inline2 = cell2 ? tokens[cell2.open + 1] : void 0;
   return inline2?.type === "inline" ? textOf(inline2).trim() : "";
 }
 function inlineHtml(context, html) {
@@ -79421,18 +79441,18 @@ function droppedHeadCells(head, required2) {
     return dropped;
   }
   for (const row2 of head) {
-    const cell = row2.cells[required2];
-    for (let index = cell?.open ?? 0; cell && index <= cell.close; index++) {
+    const cell2 = row2.cells[required2];
+    for (let index = cell2?.open ?? 0; cell2 && index <= cell2.close; index++) {
       dropped.add(index);
     }
   }
   return dropped;
 }
-function decorateSourceCell(context, cell) {
+function decorateSourceCell(context, cell2) {
   const { tokens, tree, spec, nonce } = context;
-  const { column, keyHtml } = cell;
-  const open2 = tokens[cell.open];
-  const inline2 = tokens[cell.open + 1];
+  const { column, keyHtml } = cell2;
+  const open2 = tokens[cell2.open];
+  const inline2 = tokens[cell2.open + 1];
   if (inline2?.type !== "inline") {
     return;
   }
@@ -79454,16 +79474,16 @@ function decorateSourceCell(context, cell) {
 function sourceCells(context, row2) {
   const { tokens, required: required2 } = context;
   const out = [];
-  for (const [column, cell] of row2.source.cells.entries()) {
+  for (const [column, cell2] of row2.source.cells.entries()) {
     if (column === required2) {
       continue;
     }
     decorateSourceCell(context, {
       column,
-      open: cell.open,
+      open: cell2.open,
       keyHtml: row2.keyHtml
     });
-    out.push(...tokens.slice(cell.open, cell.close + 1));
+    out.push(...tokens.slice(cell2.open, cell2.close + 1));
   }
   return out;
 }
@@ -80150,8 +80170,8 @@ function applyTableColors(state, tableOpen, colors) {
     }
   });
 }
-function renderCheckValue(state, cell) {
-  const { token, inline: inline2, nonce } = cell;
+function renderCheckValue(state, cell2) {
+  const { token, inline: inline2, nonce } = cell2;
   const text2 = inline2?.type === "inline" ? textOf(inline2).trim() : "";
   if (!inline2 || !isCheckValue(text2)) {
     return;
@@ -80367,16 +80387,16 @@ function columnLinesOf(tokens, tableOpen) {
       else head.length = 0;
       return;
     }
-    const cell = cellLinesOf(tokens[index + 1]);
-    if (inBody) body.at(-1)?.push(cell);
-    else head[column] = cell.lines;
+    const cell2 = cellLinesOf(tokens[index + 1]);
+    if (inBody) body.at(-1)?.push(cell2);
+    else head[column] = cell2.lines;
   });
   const count = Math.max(head.length, ...body.map((row2) => row2.length));
   return Array.from({ length: count }, (_, index) => ({
     head: head[index] ?? [],
     cells: body.flatMap((row2) => {
-      const cell = row2[index];
-      return cell ? [cell] : [];
+      const cell2 = row2[index];
+      return cell2 ? [cell2] : [];
     })
   }));
 }
@@ -80429,9 +80449,9 @@ function addCellIndex(rows, token) {
   if (type !== "th_close" && type !== "td_close") {
     return;
   }
-  const cell = rows.at(-1)?.cells.at(-1);
-  if (cell) {
-    cell.close = index;
+  const cell2 = rows.at(-1)?.cells.at(-1);
+  if (cell2) {
+    cell2.close = index;
   }
 }
 function rowCellsOf(tokens, tableOpen) {
@@ -80474,10 +80494,10 @@ function moveRowsToHead(tokens, tableOpen, count) {
   const moved = tokens.splice(tbodyOpen + 1, end - tbodyOpen);
   tokens.splice(theadClose, 0, ...moved);
   for (const row2 of rowCellsOf(tokens, tableOpen).filter((r) => r.head)) {
-    for (const cell of row2.cells) {
-      const open2 = tokens[cell.open];
+    for (const cell2 of row2.cells) {
+      const open2 = tokens[cell2.open];
       if (open2?.type === "td_open") {
-        toHeadCell(open2, tokens[cell.close]);
+        toHeadCell(open2, tokens[cell2.close]);
         open2.attrs = (open2.attrs ?? []).filter(
           ([name]) => name !== "data-label"
         );
@@ -80487,8 +80507,8 @@ function moveRowsToHead(tokens, tableOpen, count) {
 }
 function rowTextsOf(tokens, rows) {
   return rows.map(
-    (row2) => row2.cells.map((cell) => {
-      const inline2 = tokens[cell.open + 1];
+    (row2) => row2.cells.map((cell2) => {
+      const inline2 = tokens[cell2.open + 1];
       return inline2?.type === "inline" ? textOf(inline2) : "";
     })
   );
@@ -80497,8 +80517,8 @@ function relabelBodyCells(tokens, context) {
   const head = rowCellsOf(tokens, context.tableOpen).filter((row2) => row2.head);
   const labels = headLabelsOf(rowTextsOf(tokens, head));
   for (const row2 of context.rows.filter((r) => !r.head)) {
-    for (const [column, cell] of row2.cells.entries()) {
-      tokens[cell.open]?.attrSet("data-label", labels[column] ?? "");
+    for (const [column, cell2] of row2.cells.entries()) {
+      tokens[cell2.open]?.attrSet("data-label", labels[column] ?? "");
     }
   }
 }
@@ -80507,8 +80527,8 @@ function markHeaderGroups(tokens, context) {
   const groups = headerGroupsOf({ head: texts.slice(0, headRows), plan });
   const bottom = rows[headRows - 1];
   for (const [column, group] of groups.entries()) {
-    const cell = bottom?.cells[column];
-    const open2 = cell ? tokens[cell.open] : void 0;
+    const cell2 = bottom?.cells[column];
+    const open2 = cell2 ? tokens[cell2.open] : void 0;
     if (open2 && group !== void 0) {
       open2.attrSet("data-group", group);
       open2.attrSet("data-mdmark-own", nonce);
@@ -80519,9 +80539,9 @@ function setOwn2(token, attribute) {
   token.attrSet(attribute.name, attribute.value);
   token.attrSet("data-mdmark-own", attribute.nonce);
 }
-function hideMergedCell(context, cell) {
+function hideMergedCell(context, cell2) {
   const { tokens, rows, nonce } = context;
-  const { open: open2, inline: inline2, planned } = cell;
+  const { open: open2, inline: inline2, planned } = cell2;
   const [sourceRow, sourceColumn] = planned.source;
   const source = rows[sourceRow]?.cells[sourceColumn];
   const from = source ? tokens[source.open + 1] : void 0;
@@ -80532,9 +80552,9 @@ function hideMergedCell(context, cell) {
   setOwn2(open2, { name: "data-merge", value: planned.merged, nonce });
   setOwn2(open2, { name: "hidden", value: "hidden", nonce });
 }
-function setSpans(context, cell) {
+function setSpans(context, cell2) {
   const { spec, nonce } = context;
-  const { open: open2, head, planned } = cell;
+  const { open: open2, head, planned } = cell2;
   if (planned.rowspan > 1) {
     setOwn2(open2, { name: "rowspan", value: String(planned.rowspan), nonce });
   }
@@ -80551,10 +80571,10 @@ function setSpans(context, cell) {
 }
 function applyPlannedCell(context, place) {
   const { tokens, spec, dropped, nonce } = context;
-  const { row: row2, column, cell, planned } = place;
-  const open2 = tokens[cell.open];
+  const { row: row2, column, cell: cell2, planned } = place;
+  const open2 = tokens[cell2.open];
   if (row2.head && planned.merged) {
-    for (let index = cell.open; index <= cell.close; index++) {
+    for (let index = cell2.open; index <= cell2.close; index++) {
       const token = tokens[index];
       if (token) {
         dropped.add(token);
@@ -80563,14 +80583,14 @@ function applyPlannedCell(context, place) {
     return;
   }
   if (!row2.head && column < spec.rowHeader) {
-    toHeadCell(open2, tokens[cell.close]);
+    toHeadCell(open2, tokens[cell2.close]);
     open2.attrs = [["scope", "row"], ...open2.attrs ?? []];
     open2.attrSet("data-mdmark-own", nonce);
   }
   if (planned.merged && planned.source) {
     hideMergedCell(context, {
       open: open2,
-      inline: tokens[cell.open + 1],
+      inline: tokens[cell2.open + 1],
       planned
     });
     return;
@@ -80601,10 +80621,10 @@ function mergeTableCells(options) {
   }
   const context = { tokens, rows, spec, dropped, nonce };
   for (const [r, row2] of rows.entries()) {
-    for (const [column, cell] of row2.cells.entries()) {
+    for (const [column, cell2] of row2.cells.entries()) {
       const planned = plan.cells[r]?.[column];
-      if (tokens[cell.open] && planned) {
-        applyPlannedCell(context, { row: row2, column, cell, planned });
+      if (tokens[cell2.open] && planned) {
+        applyPlannedCell(context, { row: row2, column, cell: cell2, planned });
       }
     }
   }
@@ -81208,7 +81228,7 @@ function opensOf(parts, media) {
   return opener || parts.includes("modal") || kind === "video" && poster && parts.includes("thumbnail");
 }
 function readImageAttributes(text2, kind, position) {
-  const { inline: inline2, opener = false, cell = false } = position;
+  const { inline: inline2, opener = false, cell: cell2 = false } = position;
   const attributes = {
     kind,
     lightbox: true,
@@ -81231,7 +81251,7 @@ function readImageAttributes(text2, kind, position) {
       kind,
       inline: inline2,
       opener: attributes.opener,
-      cell
+      cell: cell2
     });
     if (unreadable8) {
       attributes.items.push(unreadable8);
@@ -81277,7 +81297,7 @@ function takeAttributeText(next) {
   return found[1] ?? "";
 }
 function readImage(state, image2) {
-  const { children, position, sole, images, cell } = image2;
+  const { children, position, sole, images, cell: cell2 } = image2;
   const child = children[position];
   const kind = kindOf(state, String(child.attrGet("src") ?? ""));
   const inline2 = child !== sole && !isSoleWithAttributes(children, position);
@@ -81285,8 +81305,8 @@ function readImage(state, image2) {
   const media = kind === "video" || kind === "audio";
   const attributes = readImageAttributes(text2, kind, {
     inline: inline2,
-    opener: cell && media,
-    cell: cell && !media
+    opener: cell2 && media,
+    cell: cell2 && !media
   });
   child.meta = { ...child.meta ?? {}, mdmarkImage: attributes };
   markImageToken(state, {
@@ -81309,16 +81329,16 @@ function markImageToken(state, image2) {
 function readImages(state) {
   const images = featureOn(state, "images");
   const warnings = [];
-  let cell = false;
+  let cell2 = false;
   for (const [index, token] of state.tokens.entries()) {
-    cell = cellStateOf(token, cell);
+    cell2 = cellStateOf(token, cell2);
     const children = token.children;
     if (token.type !== "inline" || !children) {
       continue;
     }
     const sole = soleImageOf(token);
     const items = children.flatMap(
-      (child, position) => child.type === "image" ? readImage(state, { children, position, sole, images, cell }) : []
+      (child, position) => child.type === "image" ? readImage(state, { children, position, sole, images, cell: cell2 }) : []
     );
     token.children = children.filter(
       (child) => !(child.type === "text" && child.content === "")
@@ -81499,8 +81519,8 @@ function openerInline(state, image2, kind) {
   return token;
 }
 function buildCellOpenersIn(state, options) {
-  const { token, cell, media } = options;
-  if (cell && media && token.type === "inline") {
+  const { token, cell: cell2, media } = options;
+  if (cell2 && media && token.type === "inline") {
     buildCellOpeners(state, token);
   }
 }
@@ -81533,13 +81553,13 @@ function buildImageFigures(state) {
   }
   const tokens = state.tokens;
   const out = [];
-  let cell = false;
+  let cell2 = false;
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
-    cell = cellStateOf(token, cell);
+    cell2 = cellStateOf(token, cell2);
     const inline2 = tokens[index + 1];
     const close = tokens[index + 2];
-    buildCellOpenersIn(state, { token, cell, media: features.media });
+    buildCellOpenersIn(state, { token, cell: cell2, media: features.media });
     if (token.type !== "paragraph_open" || inline2?.type !== "inline") {
       out.push(token);
       continue;
@@ -84112,6 +84132,349 @@ function buildCodeBlocks(state) {
   }
   state.tokens = out;
 }
+
+// src/diff/diff-blocks.part.ts
+var BLOCK_CLASS = "mdmark-diff-block";
+var NAMES = { add: "\u8FFD\u52A0:", del: "\u524A\u9664:" };
+var SIGNS = { add: "+", del: "\u2212" };
+var ROW_START_TAG = /^<(li|tr)\b([^>]*)>/;
+var FIRST_CELL_START_TAG = /<(?:td|th)\b[^>]*>/;
+var LINE_AND_ID = /\s(?:data-source-line|id)="[^"]*"/g;
+function renderMarks(kind) {
+  return `<span class="mdmark-visually-hidden">${NAMES[kind]}</span><span class="mdmark-diff-block-sign" aria-hidden="true">${SIGNS[kind]}</span>`;
+}
+function addClassAndKind(attributes, kind) {
+  const withClass = /\sclass="/.test(attributes) ? attributes.replace(/(\sclass=")([^"]*)"/, `$1$2 ${BLOCK_CLASS}"`) : `${attributes} class="${BLOCK_CLASS}"`;
+  return `${withClass} data-kind="${kind}"`;
+}
+function renderDiffBlock(options) {
+  const { kind, unit } = options;
+  const html = kind === "del" ? options.html.replace(LINE_AND_ID, "") : options.html;
+  const marks = renderMarks(kind);
+  if (unit === "block") {
+    return `<div class="${BLOCK_CLASS}" data-kind="${kind}">${marks}${html}</div>`;
+  }
+  const withStartTag = html.replace(
+    ROW_START_TAG,
+    (_match, name, attributes) => `<${name}${addClassAndKind(attributes, kind)}>${unit === "item" ? marks : ""}`
+  );
+  if (unit === "item") {
+    return withStartTag;
+  }
+  return withStartTag.replace(
+    FIRST_CELL_START_TAG,
+    (cell2) => `${cell2}${marks}`
+  );
+}
+
+// src/diff/diff-message.part.ts
+var MESSAGES = {
+  same: "\u9078\u3093\u3060 2 \u3064\u306E\u30EA\u30D3\u30B8\u30E7\u30F3\u306E\u672C\u6587\u306B\u3001\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
+  single: "\u3053\u306E\u6587\u66F8\u306E\u30EA\u30D3\u30B8\u30E7\u30F3\u306F 1 \u3064\u3060\u3051\u306E\u305F\u3081\u3001\u6BD4\u8F03\u5BFE\u8C61\u306E\u30EA\u30D3\u30B8\u30E7\u30F3\u304C\u3042\u308A\u307E\u305B\u3093\u3002",
+  loading: "\u5909\u66F4\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059",
+  identical: "\u5DEE\u5206\u306A\u3057"
+};
+function renderDiffMessage(options) {
+  const { kind, spinner = false } = options;
+  if (kind !== "loading") {
+    return `<p class="mdmark-diff-empty">${MESSAGES[kind]}</p>`;
+  }
+  const mark = spinner ? '<span class="mdmark-diff-spinner" aria-hidden="true"></span>' : "";
+  return `<div class="mdmark-diff-loading">${mark}${MESSAGES.loading}</div>`;
+}
+
+// src/diff/diff-side-by-side.part.ts
+var SOURCE_LINE = /\sdata-source-line="[^"]*"/g;
+var GAP = '<div class="mdmark-diff-pair-gap" aria-hidden="true"></div>';
+var cell = (html) => `<div class="mdmark-diff-pair-cell">${html}</div>`;
+function beforeCell(row2) {
+  if (row2.kind === "add") return GAP;
+  if (row2.kind === "same") return (row2.before ?? "").replace(SOURCE_LINE, "");
+  return renderDiffBlock({
+    kind: "del",
+    unit: "block",
+    html: row2.before ?? ""
+  });
+}
+function afterCell(row2) {
+  if (row2.kind === "del") return GAP;
+  if (row2.kind === "same") return row2.after ?? "";
+  return renderDiffBlock({ kind: "add", unit: "block", html: row2.after ?? "" });
+}
+var headingOf = (side, prefix) => side.heading ?? escapeHtml2(`${prefix}: ${side.label}`);
+function renderDiffSideBySide(options) {
+  const { rows, idPrefix, printPair = false } = options;
+  const beforeName = headingOf(options.before, "\u524D");
+  const afterName = headingOf(options.after, "\u5F8C");
+  const column = (side, name, content) => {
+    const id = escapeHtml2(`${idPrefix}-${side}`);
+    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row2) => cell(content(row2))).join("")}</section>`;
+  };
+  const label = (name) => `<p class="mdmark-diff-pair-label">${name}</p>`;
+  const stacked = rows.map((row2) => {
+    if (row2.kind === "same") return row2.after ?? "";
+    const parts = [];
+    if (row2.kind !== "add") parts.push(label(beforeName), beforeCell(row2));
+    if (row2.kind !== "del") parts.push(label(afterName), afterCell(row2));
+    return parts.join("");
+  }).join("");
+  const print = printPair ? " data-print-pair" : "";
+  return `<div class="mdmark-diff-pair"${print}>${column("before", beforeName, beforeCell)}${column("after", afterName, afterCell)}</div><div class="mdmark-diff-pair-stacked"${print}>${stacked}</div>`;
+}
+
+// src/compare/compare.part.ts
+var COMPARE_MODES = ["tabs", "side-by-side", "inline"];
+var MODE_LABELS = {
+  tabs: "\u30BF\u30D6",
+  "side-by-side": "\u6A2A\u4E26\u3073",
+  inline: "\u30A4\u30F3\u30E9\u30A4\u30F3"
+};
+var plainText3 = (html) => html.replace(/<[^>]*>/g, "").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+var renderText = (options) => {
+  const { name, text: text2, source, hidden } = options;
+  const attributes = source === void 0 ? "" : ` data-source="${escapeHtml2(source.markdown)}" data-source-line="${source.line}"`;
+  return `<div class="mdmark-compare-text"${attributes}${hidden ? " hidden" : ""}><p class="mdmark-compare-name">${name}</p>${text2}</div>`;
+};
+var renderModeButtons = (shown) => `<div class="mdmark-compare-modes" role="group" aria-label="\u898B\u305B\u65B9">${COMPARE_MODES.map(
+  (mode) => `<button class="mdmark-compare-mode" type="button" data-mode="${mode}" aria-pressed="${mode === shown}">${MODE_LABELS[mode]}</button>`
+).join("")}</div>`;
+var renderLegend = (names2) => `<span class="mdmark-compare-legend" data-kind="del"><span class="mdmark-compare-legend-sign" aria-hidden="true">\u2212</span>${names2[0] ?? ""}</span><span class="mdmark-compare-legend" data-kind="add"><span class="mdmark-compare-legend-sign" aria-hidden="true">+</span>${names2[1] ?? ""}</span>`;
+var renderInline3 = (rows) => rows.map((row2) => {
+  if (row2.kind === "same") return row2.after ?? "";
+  if (row2.unit !== "block") return row2.merged ?? "";
+  const parts = [];
+  if (row2.kind !== "add") {
+    parts.push(
+      renderDiffBlock({
+        kind: "del",
+        unit: "block",
+        html: row2.before ?? ""
+      })
+    );
+  }
+  if (row2.kind !== "del") {
+    parts.push(
+      renderDiffBlock({
+        kind: "add",
+        unit: "block",
+        html: row2.after ?? ""
+      })
+    );
+  }
+  return parts.join("");
+}).join("");
+var renderIdentical = (rows) => `${renderDiffMessage({ kind: "identical" })}${renderInline3(rows)}`;
+var renderSideBySide = (options) => {
+  const { names: names2, rows, idPrefix } = options;
+  const side = (name) => ({ label: plainText3(name), heading: name });
+  return renderDiffSideBySide({
+    before: side(names2[0] ?? ""),
+    after: side(names2[1] ?? ""),
+    rows: rows.map(({ kind, before, after }) => ({
+      kind,
+      ...before === void 0 ? {} : { before },
+      ...after === void 0 ? {} : { after }
+    })),
+    idPrefix,
+    printPair: true
+  });
+};
+var TABLIST = /<div class="mdmark-tablist" role="tablist">[\s\S]*?<\/div>/;
+var renderTabsShown = (options) => {
+  const { names: names2, texts, selected, idPrefix } = options;
+  const tabs = renderTabs({
+    id: idPrefix,
+    titles: names2,
+    panels: texts,
+    ...selected === void 0 ? {} : { selected }
+  });
+  const lead = TABLIST.exec(tabs)?.[0] ?? "";
+  return { lead, body: tabs.replace(lead, "") };
+};
+var renderShown = (options) => {
+  const { names: names2, texts, shown, selected, rows, idPrefix } = options;
+  const identical = rows.length > 0 && rows.every((row2) => row2.kind === "same");
+  switch (shown) {
+    case "tabs":
+      return renderTabsShown({ names: names2, texts, selected, idPrefix });
+    case "side-by-side":
+      return {
+        lead: "",
+        body: identical ? renderIdentical(rows) : renderSideBySide({ names: names2, rows, idPrefix })
+      };
+    case "inline":
+      return {
+        lead: renderLegend(names2),
+        body: identical ? renderIdentical(rows) : renderInline3(rows)
+      };
+    default:
+      return shown;
+  }
+};
+var rootAttributes = (shown, narrow) => `${shown === void 0 ? "" : ` data-shown="${shown}"`}${narrow ? " data-narrow" : ""}`;
+var renderCompare = (options) => {
+  const {
+    names: names2,
+    texts,
+    sources,
+    mode = "tabs",
+    shown,
+    selected,
+    rows = [],
+    idPrefix = "mdmark-compare",
+    collapse = "none",
+    title,
+    narrow = false
+  } = options;
+  const textElements = (hidden) => texts.map(
+    (text2, index) => renderText({
+      name: names2[index] ?? "",
+      text: text2,
+      source: sources?.[index],
+      hidden
+    })
+  ).join("");
+  let inner;
+  if (shown === void 0) {
+    inner = textElements(false);
+  } else {
+    const { lead, body } = renderShown({
+      names: names2,
+      texts,
+      shown,
+      selected,
+      rows,
+      idPrefix
+    });
+    const kept2 = sources === void 0 ? "" : textElements(true);
+    inner = `<div class="mdmark-compare-bar"><div class="mdmark-compare-lead">${lead}</div>${renderModeButtons(shown)}</div><div class="mdmark-compare-body">${body}</div>${kept2}`;
+  }
+  const compare = `<div class="mdmark-compare" data-mode="${mode}"${rootAttributes(shown, narrow)}>${inner}</div>`;
+  if (collapse === "none") {
+    return compare;
+  }
+  return renderCollapsible({
+    title: title ?? `\u6BD4\u8F03\uFF08${names2.map(plainText3).join("\u30FB")}\uFF09`,
+    open: collapse === "open",
+    body: compare
+  });
+};
+
+// src/compare/compare.syntax.ts
+var COMPARE_MARK = "compare";
+var COMPARE_TEXT_COUNT = 2;
+var isCompareMode = (value) => COMPARE_MODES.some((mode) => mode === value);
+var readCompareOptions = (mark) => {
+  const { collapse, title } = readCollapse(mark.options);
+  const mode = isCompareMode(mark.options.mode) ? mark.options.mode : "tabs";
+  return { mode, collapse, ...title === void 0 ? {} : { title } };
+};
+var splitCompareTexts = (options) => {
+  const { tokens, from, to } = options;
+  const positions = [];
+  let first;
+  for (let index = from; index < to; index++) {
+    const token = tokens[index];
+    if (token?.type !== "heading_open") {
+      continue;
+    }
+    first ??= token;
+    if (token.tag === first.tag && token.level === first.level) {
+      positions.push(index);
+    }
+  }
+  return positions;
+};
+var nameOf2 = (state, inline2) => inline2 === void 0 ? "" : state.md.renderer.renderInline(
+  (inline2.children ?? []).filter(
+    (child) => child.meta?.role !== "heading-anchor"
+  ),
+  state.md.options,
+  state.env
+);
+var sourcesOf = (options) => {
+  const { state, tokens, positions, end } = options;
+  const lines = state.src.split("\n");
+  const sources = positions.map((position, index) => {
+    const start = tokens[position]?.map?.[1];
+    const next = positions[index + 1];
+    const stop = next === void 0 ? end ?? lines.length : tokens[next]?.map?.[0];
+    return start === void 0 || stop === void 0 ? void 0 : { markdown: lines.slice(start, stop).join("\n"), line: start };
+  });
+  return sources.every((source) => source !== void 0) ? sources : void 0;
+};
+var compareTokens = (state, range2) => {
+  const { open: open2, mark, content, end } = range2;
+  const positions = splitCompareTexts({
+    tokens: content,
+    from: 0,
+    to: content.length
+  });
+  if (positions.length !== COMPARE_TEXT_COUNT) {
+    return [
+      warningBlock(
+        state,
+        {
+          message: `\`<!-- compare -->\` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F\u6587\u304C ${positions.length} \u3064\u3042\u308A\u307E\u3059\u3002\u6BD4\u3079\u3089\u308C\u308B\u306E\u306F 2 \u3064\u306E\u6587\u3067\u3059\u3002\u6BD4\u3079\u308B\u6587\u3054\u3068\u306B\u898B\u51FA\u3057\uFF08\`### \u5909\u66F4\u524D\`\u30FB\`### \u5909\u66F4\u5F8C\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7BC4\u56F2\u306E\u4E2D\u8EAB\u306F\u305D\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+        },
+        open2
+      ),
+      ...content
+    ];
+  }
+  const env = envOf(state);
+  const ids2 = new Set(
+    positions.map((position) => content[position]?.attrGet("id"))
+  );
+  env.headings = env.headings.filter((heading2) => !ids2.has(heading2.id));
+  const sources = sourcesOf({ state, tokens: content, positions, end });
+  const pieces = renderCompare({
+    names: positions.map((position) => nameOf2(state, content[position + 1])),
+    texts: positions.map(() => SLOT_MARKER),
+    ...sources === void 0 ? {} : { sources },
+    ...readCompareOptions(mark)
+  }).split(SLOT_MARKER);
+  const out = content.slice(0, positions[0]);
+  positions.forEach((position, index) => {
+    out.push(
+      ownBlock(state, pieces[index] ?? "", index === 0 ? open2 : void 0)
+    );
+    const next = positions[index + 1] ?? content.length;
+    out.push(...content.slice(position + 3, next));
+  });
+  out.push(ownBlock(state, pieces[positions.length] ?? ""));
+  return out;
+};
+var closeOf2 = (tokens, openIndex) => {
+  const index = findClose(tokens, openIndex, COMPARE_MARK);
+  return index < 0 ? { index: tokens.length, line: void 0 } : { index, line: tokens[index]?.map?.[0] };
+};
+var buildCompare = (state) => {
+  if (!featureOn(state, COMPARE_MARK)) {
+    return;
+  }
+  const tokens = state.tokens;
+  const out = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    const mark = markOf(token);
+    if (token === void 0 || mark?.name !== COMPARE_MARK || mark.closing) {
+      if (token !== void 0) out.push(token);
+      continue;
+    }
+    const close = closeOf2(tokens, index);
+    out.push(
+      ...compareTokens(state, {
+        open: token,
+        mark,
+        content: tokens.slice(index + 1, close.index),
+        end: close.line
+      })
+    );
+    index = close.index;
+  }
+  state.tokens = out;
+};
 
 // src/shared/colors.logic.ts
 var COLOR_NAMES = [
@@ -87454,7 +87817,7 @@ function buildGallery(state) {
 }
 
 // src/section/section.part.ts
-function plainText3(html) {
+function plainText4(html) {
   return html.replace(/<[^>]*>/g, "");
 }
 function renderSection2(options) {
@@ -87469,7 +87832,7 @@ function renderSection2(options) {
   } = options;
   const escapedId = escapeHtml2(id);
   const heading2 = toggle ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${open2}" aria-controls="section-${escapedId}">${title}</button>` : title;
-  const anchorHtml = anchor2 ? `<a class="mdmark-anchor" href="#${escapedId}" aria-label="\u300C${plainText3(title)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>` : "";
+  const anchorHtml = anchor2 ? `<a class="mdmark-anchor" href="#${escapedId}" aria-label="\u300C${plainText4(title)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>` : "";
   const hidden = toggle && !open2 ? ' hidden="until-found"' : "";
   return `<h${level} class="mdmark-heading" id="${escapedId}">${heading2}${anchorHtml}</h${level}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open2 ? "open" : "closed"}"${hidden}>${body}</div>`;
 }
@@ -89081,6 +89444,7 @@ function createParser() {
     ["mdmark_build_csv_tables", buildCsvTables],
     ["mdmark_decorate_tables", decorateTables],
     ["mdmark_build_tabs", buildTabs],
+    ["mdmark_build_compare", buildCompare],
     ["mdmark_build_steps", buildSteps],
     ["mdmark_build_callouts", buildCallouts],
     ["mdmark_build_file_trees", buildFileTrees],
@@ -96415,6 +96779,45 @@ function checkMaps(documents, config3) {
   }
   return issues;
 }
+var findCompareRanges = (markdown) => {
+  const tokens = new MarkdownItCallable({ html: true }).parse(markdown, {});
+  const markAt = (index) => {
+    const token = tokens[index];
+    return token?.type === "html_block" ? onlyMark(token.content, "compare") : void 0;
+  };
+  const ranges = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const open2 = markAt(index);
+    if (!open2 || open2.closing) continue;
+    let close = index + 1;
+    while (close < tokens.length && markAt(close)?.closing !== true) {
+      close += 1;
+    }
+    const count = splitCompareTexts({
+      tokens,
+      from: index + 1,
+      to: close
+    }).length;
+    ranges.push({ line: (tokens[index]?.map?.[0] ?? 0) + 1, count });
+    index = close;
+  }
+  return ranges;
+};
+function checkCompares(documents, config3) {
+  return documents.flatMap((document3) => {
+    const { features } = renderDocument({
+      markdown: document3.markdown,
+      config: config3
+    });
+    if (features.compare === false) return [];
+    return findCompareRanges(document3.markdown).filter(({ count }) => count !== COMPARE_TEXT_COUNT).map(({ line, count }) => ({
+      file: document3.path,
+      where: String(line),
+      kind: "compare_text_count",
+      message: `2 \u3064\u306E\u6587\u3092\u6BD4\u3079\u308B\u7BC4\u56F2\u306E\u6587\u304C ${count} \u3064\u3067\u3059\u3002\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    }));
+  });
+}
 function checkDiagrams(documents, directives) {
   const issues = [];
   for (const document3 of documents) {
@@ -96526,6 +96929,7 @@ async function collectCheckIssues(path, options = {}) {
     (issue2) => checkMarks || issue2.kind !== "retired_diagram"
   );
   const maps2 = checkMaps(documents, resolveConfig({ config: config3 }));
+  const compares = checkCompares(documents, resolveConfig({ config: config3 }));
   const glossaryRows = checkGlossaryAliasRows({
     documents,
     aliasRows: config3.aliases
@@ -96558,6 +96962,7 @@ async function collectCheckIssues(path, options = {}) {
     ...includes,
     ...diagrams,
     ...maps2,
+    ...compares,
     ...plainMarkdown,
     ...glossaryRows
   ];
@@ -96958,9 +97363,9 @@ function estimateTable(table2) {
   const rows = findAll2(table2, (e) => e.name === "tr");
   const columns = [];
   for (const row2 of rows) {
-    row2.children.filter(isTag2).forEach((cell, index) => {
-      const bold = cell.name === "th" ? 1.05 : 1;
-      const width = Math.max(FONT * 6, textWidth2(textOf3(cell).trim()) * bold) + FONT * 1.8 + 1;
+    row2.children.filter(isTag2).forEach((cell2, index) => {
+      const bold = cell2.name === "th" ? 1.05 : 1;
+      const width = Math.max(FONT * 6, textWidth2(textOf3(cell2).trim()) * bold) + FONT * 1.8 + 1;
       columns[index] = Math.max(columns[index] ?? 0, width);
     });
   }
@@ -99102,7 +99507,7 @@ var HEADER_PATTERN = /^\|\s*バージョン\s*\|\s*PR\s*\|\s*変更\s*\|\s*$/;
 var LINK_TEXT_PATTERN = /^\[([^\]]*)\]/;
 function splitCells(line) {
   const body = line.trim().replace(/^\|/, "").replace(/\|$/, "");
-  return body.split(/(?<!\\)\|/).map((cell) => cell.trim());
+  return body.split(/(?<!\\)\|/).map((cell2) => cell2.trim());
 }
 function rowOf(line) {
   const [version2 = "", pr = "", change = ""] = splitCells(line);

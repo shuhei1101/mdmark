@@ -17510,7 +17510,8 @@ var DEFAULT_FEATURES = {
   csv: true,
   "card-grid": true,
   frontmatter: false,
-  map: true
+  map: true,
+  compare: true
 };
 var DEFAULT_SYNTAX_URL = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/";
 var DEFAULT_HTML_SCRIPTS_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm";
@@ -17994,6 +17995,21 @@ var common_schema_default = {
       additionalProperties: false
     }
   }
+};
+
+// schemas/marks/compare.schema.json
+var compare_schema_default = {
+  $id: "compare.schema.json",
+  type: "object",
+  properties: {
+    mode: {
+      enum: ["tabs", "side-by-side", "inline"]
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
 };
 
 // schemas/marks/details.schema.json
@@ -18554,6 +18570,7 @@ var withCommon = (schema4) => ({
 });
 var MARK_SCHEMAS = {
   code: withCommon(code_schema_default),
+  compare: withCommon(compare_schema_default),
   details: withCommon(details_schema_default),
   features: withCommon(features_schema_default),
   fig: withCommon(fig_schema_default),
@@ -18963,11 +18980,13 @@ var SYNTAX_MARKS = {
   wide: "wide",
   cards: "card-grid",
   map: "map",
-  "map-data": "map"
+  "map-data": "map",
+  compare: "compare"
 };
 var LEGACY_EXAMPLES = {
   table: '<!-- table: {"kind": "data"} -->',
   tabs: '<!-- tabs: {"group": "os"} -->',
+  compare: '<!-- compare: {"mode": "side-by-side"} -->',
   steps: '<!-- steps: {"collapse": {"open": true}} -->',
   tree: '<!-- tree: {"depth": 2} -->',
   section: '<!-- section: {"open": false} -->',
@@ -20489,7 +20508,8 @@ var STACK_MARKERS = [
   "columns",
   "cards",
   "wide",
-  "view"
+  "view",
+  "compare"
 ];
 var MD = new MarkdownItCallable({ html: true });
 var MARKER_LINE = /^<!--\s*(\/?[\w-]+)\s*(?::\s*([\s\S]*?))?\s*-->$/;
@@ -20616,7 +20636,7 @@ var cardBlock = (block2) => {
 };
 var closeStack = (state, frame) => {
   const kind = frame.stack ?? "wide";
-  const sections = kind === "tabs" ? tabSections(frame.body) : kind === "columns" ? columnSections(frame.body, frame.cuts ?? []) : [{ body: kind === "cards" ? frame.body.map(cardBlock) : frame.body }];
+  const sections = kind === "tabs" || kind === "compare" ? tabSections(frame.body) : kind === "columns" ? columnSections(frame.body, frame.cuts ?? []) : [{ body: kind === "cards" ? frame.body.map(cardBlock) : frame.body }];
   push(state, {
     kind: "stack",
     line: frame.body[0]?.line ?? 0,

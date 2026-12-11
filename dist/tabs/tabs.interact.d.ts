@@ -12,6 +12,11 @@ export declare function saveTabChoice(choice: {
     group: string;
     name: string;
 }): void;
+/** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
+export declare function attachTabGroup(tabs: HTMLElement, record?: {
+    root: HTMLElement;
+    states: TabStates;
+}): () => void;
 /** 並びの選んだタブのボタンが見える範囲（左右から端のボタンの幅を除いた範囲）の外にあれば、並びの横のスクロール位置だけを動かして全体を入れる（最初・最後のタブは並びの端まで動かす）。配置が無い（`clientWidth` が 0）ときは何もしない */
 export declare function revealSelectedTab(tablist: HTMLElement): void;
 /** 並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタンを出す。外す関数を返却する */
