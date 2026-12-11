@@ -73,3 +73,6 @@ scope_out:
   - item: 設定・マーカーの引数に由来しない内部の値の `??` の代替（src/bundle-module.ts の `TS_LOADERS[...] ?? "js"`・src/diagram/diagram.part.ts の `MAP_TOOL_ICONS[...] ?? "ellipsis"` など、表に無いキーの代替）
     reason: 設定・記法の定義が持つ既定の複製ではなく、表の引き当ての代替で 1 か所にしか無いため対応しない
     plan: none
+  - item: ガイド『CLI』の `diagram_invalid`・`retired_diagram` の行と、ガイド『点検する』の点検の項目の `er` の扱い
+    reason: 関連ドキュメントと実装の一致（`RETIRED_DIAGRAM_DIRECTIVES`）から外れているが、記法・機能の定義をまとめる今回の要望に含まれない
+    plan: '#932'
