@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T01:42:49.842383+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-472-34・35（新規の記法の描画と切り替え・印刷）・IF-472-39（点検）・IF-472-48（純粋な Markdown）・IF-472-44（#926 の Chromium の OS の依存の導入）
+    updated_by: planner
+    updated_at: '2026-12-11T02:51:17.111419+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
