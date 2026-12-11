@@ -24,9 +24,12 @@ const readColumns = async (page: Page) => {
 // 2 列を等しい幅で横に並べる（Two）
 test("test_two", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-layoutcolumns--two", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-layoutcolumns--two",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   const [left, right] = await readColumns(page);
@@ -40,9 +43,12 @@ test("test_two", async () => {
 // 3 列を等しい幅で横に並べる（Three）
 test("test_three", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-layoutcolumns--three", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-layoutcolumns--three",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   const columns = await readColumns(page);
@@ -53,9 +59,12 @@ test("test_three", async () => {
 // 描く先の要素が 390px のときは縦に並べる（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-layoutcolumns--narrow", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-layoutcolumns--narrow",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   const [left, right] = await readColumns(page);

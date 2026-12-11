@@ -11,7 +11,7 @@ import {
   DEFAULT_TABLE_PIN_MODE,
 } from "./table/table.logic.ts";
 
-/** 利用側が `opts.config` に指定する設定。他のキーを持っていても読み込まない */
+/** 利用側が `config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
   /** 機能のオン・オフの既定 */
   features?: Record<string, boolean>;

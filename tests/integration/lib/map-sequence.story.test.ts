@@ -20,7 +20,7 @@ const WIDE = { width: 1280, height: 1200 };
 
 /** map のシーケンス図のストーリーを開く */
 const openSequence = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-mapsequence--${id}`, WIDE);
+  return holder.openStory({ id: `parts-mapsequence--${id}`, viewport: WIDE });
 };
 
 /** 参加者の ID を左から並べる */

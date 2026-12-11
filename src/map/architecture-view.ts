@@ -94,7 +94,7 @@ export const attachMapArchitecture = ({
         kinds,
         overrides: () => overrides,
         collapsedTag: (group) => `service ${servicesUnder(group)} 件`,
-        rewire: (...[layout, view]) =>
+        rewire: ({ layout, view }) =>
           rewireMapArchitecture({
             layout,
             edges: diagram.edges,

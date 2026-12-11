@@ -42,7 +42,7 @@ const setUp = async (options: { count?: number; width?: number } = {}) => {
           ? undefined
           : steps.indexOf(unchecked<(typeof steps)[number]>(step)),
       ),
-    onStep: (...[_step, index]) => stepped.push(index),
+    onStep: ({ index }) => stepped.push(index),
   });
   const segment = (index: number) =>
     root.querySelectorAll<HTMLElement>(".map-band-seg")[index] as HTMLElement;
@@ -280,8 +280,8 @@ test("test_create_follow_when_reduced_motion", async () => {
   follow.reveal(["n1", "n2"]);
   detach();
   // 検証
-  expect(centerRect).toHaveBeenCalledWith(
-    { x: 100, y: 50, width: 260, height: 130 },
-    { duration: 0 },
-  );
+  expect(centerRect).toHaveBeenCalledWith({
+    rect: { x: 100, y: 50, width: 260, height: 130 },
+    options: { duration: 0 },
+  });
 });

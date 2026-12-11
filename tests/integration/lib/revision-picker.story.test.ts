@@ -37,7 +37,7 @@ const readSelect = async ({
 // 3 つのリビジョンを新しい順に並べ、一番新しいものとその 1 つ前を選ぶ（Normal）
 test("test_normal", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-revisionpicker--normal");
+  const page = await holder.openStory({ id: "parts-revisionpicker--normal" });
   // 検証
   const before = await readSelect({ page, label: "前のリビジョン" });
   const after = await readSelect({ page, label: "後のリビジョン" });
@@ -58,7 +58,9 @@ test("test_normal", async () => {
 // 前に r2 を選んだとき、後の欄では r2 と r1 を選べない（BeforeSelected）
 test("test_before_selected", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-revisionpicker--before-selected");
+  const page = await holder.openStory({
+    id: "parts-revisionpicker--before-selected",
+  });
   // 検証
   const after = await readSelect({ page, label: "後のリビジョン" });
   expect(after.disabled).toEqual(["r2", "r1"]);
@@ -70,7 +72,7 @@ test("test_before_selected", async () => {
 // label と author が無いリビジョンは日時だけを出し、長い項目は欄の中で切る（Sparse）
 test("test_sparse", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-revisionpicker--sparse");
+  const page = await holder.openStory({ id: "parts-revisionpicker--sparse" });
   // 検証
   const before = await readSelect({ page, label: "前のリビジョン" });
   expect(before.texts[1]).toBe("2026/10/18 09:12");

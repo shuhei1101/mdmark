@@ -200,7 +200,7 @@ export const attachMapC4 = ({
               walkthroughs: playback,
               bandMode: "playback" as const,
               bandUnit: "relation" as const,
-              afterRender: (...[figure, layout, view]) => {
+              afterRender: ({ figure, layout, view }) => {
                 const step =
                   view.step === undefined ? undefined : playback[view.step];
                 const edge = chart.edges.find(

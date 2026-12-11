@@ -67,7 +67,7 @@ export const scrollParentOf = (element: HTMLElement): Element => {
 };
 
 /** 倍率が変わったときに呼ぶ関数 */
-export type ZoomChange = (...args: [zoom: number, fit: number]) => void;
+export type ZoomChange = (args: { zoom: number; fit: number }) => void;
 
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
@@ -78,12 +78,12 @@ export type ZoomControl = {
   /** 今の倍率と位置を保ったまま、全体が収まる倍率とボタンの状態をもう一度求める */
   refit(): void;
   /** 中身の座標の矩形と周りの余白が表示する枠に収まる倍率と位置へ、`duration` ミリ秒かけて移す */
-  focusRect(
-    rect: FocusRect,
-    options: { margin: number; duration: number },
-  ): void;
+  focusRect(args: {
+    rect: FocusRect;
+    options: { margin: number; duration: number };
+  }): void;
   /** 倍率を変えずに、中身の座標の矩形の中心が表示する枠の中央に来る位置へ `duration` ミリ秒かけて移す。全体が収まる倍率で矩形が見えていれば移さない */
-  centerRect(rect: FocusRect, options: { duration: number }): void;
+  centerRect(args: { rect: FocusRect; options: { duration: number } }): void;
   /** 中身の大きさを差し替え、全体が収まる倍率に対する今の倍率の比（倍率の文字）を保つ */
   resize(next: { width: number; height: number }): void;
   /** 全体が収まる倍率に対する今の倍率の比を返却する */
@@ -329,7 +329,7 @@ export const attachZoom = (options: {
     content.style.setProperty("--mdmark-zoom", String(scale));
     sizer.style.width = `${size.width * scale}px`;
     sizer.style.height = `${size.height * scale}px`;
-    onChange?.(scale, state.fit);
+    onChange?.({ zoom: scale, fit: state.fit });
     showZoomText(scale);
     const out = button("out");
     const zoomIn = button("in");
@@ -672,12 +672,13 @@ export const attachZoom = (options: {
     viewport.scrollTop = cy * scale - viewport.clientHeight / 2;
   };
 
-  const focusRect = (
-    ...[rect, { margin, duration }]: [
-      rect: FocusRect,
-      arg1: { margin: number; duration: number },
-    ]
-  ): void => {
+  const focusRect = ({
+    rect,
+    options: { margin, duration },
+  }: {
+    rect: FocusRect;
+    options: { margin: number; duration: number };
+  }): void => {
     stopMoving();
     const fit = Math.min(
       (viewport.clientWidth - margin * 2) / Math.max(rect.width, 1),
@@ -701,9 +702,13 @@ export const attachZoom = (options: {
     );
   };
 
-  const centerRect = (
-    ...[rect, { duration }]: [rect: FocusRect, arg1: { duration: number }]
-  ): void => {
+  const centerRect = ({
+    rect,
+    options: { duration },
+  }: {
+    rect: FocusRect;
+    options: { duration: number };
+  }): void => {
     stopMoving();
     if (state.atFit && isVisible(rect)) {
       return;

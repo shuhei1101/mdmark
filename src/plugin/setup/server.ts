@@ -29,14 +29,16 @@ import {
 } from "./systemd.ts";
 
 /** コマンドと引数を受け、終了コードと標準出力を返却する */
-export type RunCommand = (
-  ...args: [command: string, args: string[]]
-) => Promise<{ code: number; stdout: string }>;
+export type RunCommand = (args: {
+  command: string;
+  args: string[];
+}) => Promise<{ code: number; stdout: string }>;
 
 /** ファイルを書き込む */
-export type WriteTextFile = (
-  ...args: [path: string, data: string]
-) => Promise<void>;
+export type WriteTextFile = (args: {
+  path: string;
+  data: string;
+}) => Promise<void>;
 
 /** 待つ */
 export type Sleep = (ms: number) => Promise<void>;
@@ -150,16 +152,19 @@ const readJournalTail = async (options: {
   unit: string;
 }): Promise<string> =>
   (
-    await options.run("journalctl", [
-      "--user",
-      "-u",
-      options.unit,
-      "-n",
-      String(LOG_TAIL_LINES),
-      "--no-pager",
-      "-o",
-      "cat",
-    ])
+    await options.run({
+      command: "journalctl",
+      args: [
+        "--user",
+        "-u",
+        options.unit,
+        "-n",
+        String(LOG_TAIL_LINES),
+        "--no-pager",
+        "-o",
+        "cat",
+      ],
+    })
   ).stdout.trimEnd();
 
 /** 今の unit のファイルを読み込む。無ければ `undefined` */
@@ -341,10 +346,12 @@ const startWithSystemd = async (
     await writeUnitFile({ ...options, unitPath, content });
     changes.push("unit_written");
   }
-  await run(
-    "systemctl",
-    active ? ["--user", "restart", unit] : ["--user", "enable", "--now", unit],
-  );
+  await run({
+    command: "systemctl",
+    args: active
+      ? ["--user", "restart", unit]
+      : ["--user", "enable", "--now", unit],
+  });
   const waited = await waitForListening({
     port: paths.port,
     timeoutSec: readTimeoutSec(options.env),
@@ -374,7 +381,7 @@ const isUnitRunning = async (options: {
   const active = state.activeState === "active";
   if (active && same && listening) {
     if (!state.enabled) {
-      await run("systemctl", ["--user", "enable", unit]);
+      await run({ command: "systemctl", args: ["--user", "enable", unit] });
     }
     return true;
   }
@@ -395,8 +402,11 @@ const writeUnitFile = async (options: {
   run: RunCommand;
 }): Promise<void> => {
   await mkdir(dirname(options.unitPath), { recursive: true });
-  await options.writeFile(options.unitPath, options.content);
-  await options.run("systemctl", ["--user", "daemon-reload"]);
+  await options.writeFile({ path: options.unitPath, data: options.content });
+  await options.run({
+    command: "systemctl",
+    args: ["--user", "daemon-reload"],
+  });
 };
 
 /** systemd へ移すときに、tmux のセッションで動いていれば閉じてポートが空くのを待つ。閉じたかを返却する */
@@ -405,7 +415,7 @@ const closeTmuxSession = async (options: LaunchOptions): Promise<boolean> => {
   if (!options.migrate || !(await hasSession({ run, session }))) {
     return false;
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   await waitForPortReleased({ port: paths.port, sleep });
   return true;
 };
@@ -417,7 +427,10 @@ const failSystemdStart = async (options: {
   unit: string;
 }): Promise<never> => {
   const { waited, run, unit } = options;
-  await run("systemctl", ["--user", "disable", "--now", unit]);
+  await run({
+    command: "systemctl",
+    args: ["--user", "disable", "--now", unit],
+  });
   const journal = await readJournalTail({ run, unit });
   if (waited === "exited") {
     throw new SetupError({
@@ -452,7 +465,7 @@ const startWithTmux = async (
     if (await listening()) {
       return { result: "already_running", changes, launcher: "tmux" };
     }
-    await run("tmux", ["kill-session", "-t", `=${session}`]);
+    await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
     result = "restarted";
   }
   if (await listening()) {
@@ -462,9 +475,9 @@ const startWithTmux = async (
     });
   }
   await mkdir(paths.stateDir, { recursive: true });
-  await run(
-    "tmux",
-    buildTmuxArgs({
+  await run({
+    command: "tmux",
+    args: buildTmuxArgs({
       session,
       port: paths.port,
       settingsPath: paths.settingsPath,
@@ -472,7 +485,7 @@ const startWithTmux = async (
       logPath: paths.logPath,
       command: options.command,
     }),
-  );
+  });
   const waited = await waitForListening({
     port: paths.port,
     timeoutSec: readTimeoutSec(options.env),
@@ -493,7 +506,10 @@ const settleUnit = async (
   const state = await readUnitState({ run, unit });
   const active = state.activeState === "active";
   if (options.migrate && (active || state.enabled)) {
-    await run("systemctl", ["--user", "disable", "--now", unit]);
+    await run({
+      command: "systemctl",
+      args: ["--user", "disable", "--now", unit],
+    });
     await waitForPortReleased({ port: paths.port, sleep });
     return "disabled";
   }
@@ -516,7 +532,7 @@ const failTmuxStart = async (options: {
       message: `mdmark serve が終わりました。${logPath} の末尾:\n${await readLogTail(logPath)}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
     });
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   throw new SetupError({
     message: `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
     exitCode: 3,

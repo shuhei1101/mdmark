@@ -195,9 +195,13 @@ export const writeFiles = async ({
 };
 
 /** フォルダで git を 1 回呼び、標準出力を返却する */
-export const git = async (
-  ...[cwd, ...args]: [cwd: string, ...args: string[]]
-): Promise<string> => {
+export const git = async ({
+  cwd,
+  args,
+}: {
+  cwd: string;
+  args: string[];
+}): Promise<string> => {
   const { stdout } = await execFileAsync("git", args, { cwd });
   return stdout;
 };
@@ -243,19 +247,19 @@ export const createChangeTogetherDir = async (
       "index.yaml": CHANGE_TOGETHER_INDEX,
     },
   });
-  await git(dir, "init", "-q");
-  await git(dir, "config", "user.email", "test@example.com");
-  await git(dir, "config", "user.name", "test");
-  await git(dir, "config", "commit.gpgsign", "false");
-  await git(dir, "add", "-A");
-  await git(dir, "commit", "-q", "-m", "最初のコミット");
-  await git(dir, "tag", BASE_TAG);
+  await git({ cwd: dir, args: ["init", "-q"] });
+  await git({ cwd: dir, args: ["config", "user.email", "test@example.com"] });
+  await git({ cwd: dir, args: ["config", "user.name", "test"] });
+  await git({ cwd: dir, args: ["config", "commit.gpgsign", "false"] });
+  await git({ cwd: dir, args: ["add", "-A"] });
+  await git({ cwd: dir, args: ["commit", "-q", "-m", "最初のコミット"] });
+  await git({ cwd: dir, args: ["tag", BASE_TAG] });
   await writeFiles({
     root: dir,
     files: { "a.mark.md": "# A\n\n書き換えた。\n" },
   });
-  await git(dir, "add", "-A");
-  await git(dir, "commit", "-q", "-m", "a を書き換える");
+  await git({ cwd: dir, args: ["add", "-A"] });
+  await git({ cwd: dir, args: ["commit", "-q", "-m", "a を書き換える"] });
   return dir;
 };
 
@@ -276,12 +280,14 @@ export type OpenedHtml = {
 export const useBrowser = (
   createTempDir: () => Promise<string>,
 ): {
-  openHtml: (
-    ...args: [htmlFile: string, size?: { width: number; height: number }]
-  ) => Promise<OpenedHtml>;
-  openWithFiles: (
-    ...args: [htmlFile: string, filesDir: string]
-  ) => Promise<OpenedHtml>;
+  openHtml: (args: {
+    htmlFile: string;
+    size?: { width: number; height: number };
+  }) => Promise<OpenedHtml>;
+  openWithFiles: (args: {
+    htmlFile: string;
+    filesDir: string;
+  }) => Promise<OpenedHtml>;
   openWithCsp: (htmlFile: string) => Promise<CspOpenedHtml>;
 } => {
   let browser: Browser | undefined;
@@ -298,7 +304,7 @@ export const useBrowser = (
       }
       return openWithCsp({ browser, htmlFile });
     },
-    openHtml: async (...[htmlFile, size = { width: 1200, height: 800 }]) => {
+    openHtml: async ({ htmlFile, size = { width: 1200, height: 800 } }) => {
       if (!browser) {
         throw new Error("ブラウザを起動していない");
       }
@@ -319,7 +325,7 @@ export const useBrowser = (
       return { page, externalRequests: () => requests };
     },
     // HTML と隣のコピー先のフォルダだけを空のフォルダへコピーして開き、コピー先の下への要求も外への要求に数えない
-    openWithFiles: async (...[htmlFile, filesDir]) => {
+    openWithFiles: async ({ htmlFile, filesDir }) => {
       if (!browser) {
         throw new Error("ブラウザを起動していない");
       }

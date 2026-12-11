@@ -133,9 +133,15 @@ const BUILD_RULES: BuildRule[] = [
 ];
 
 /** `build` の構造を検め、合うときだけ `build` を返却する。合わないところは `issues` に追加する */
-const validateBuild = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): BuildConfig | undefined => {
+const validateBuild = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): BuildConfig | undefined => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -166,12 +172,10 @@ const isBuildConfig = (value: Record<string, unknown>): value is BuildConfig =>
 type KeyChecked = { value: unknown } | undefined;
 
 /** 設定のキー 1 つの値を検める。合わないところは `at.issues` に追加する */
-type KeyValidator = (
-  ...args: [
-    value: unknown,
-    at: { key: string; file: string; issues: CheckIssue[] },
-  ]
-) => KeyChecked;
+type KeyValidator = (args: {
+  value: unknown;
+  at: { key: string; file: string; issues: CheckIssue[] };
+}) => KeyChecked;
 
 /** 値が型に合えば残し、合わなければ `message` を通知して取り除く検め方 */
 const typed = ({
@@ -181,7 +185,7 @@ const typed = ({
   test: (value: unknown) => boolean;
   message: string;
 }): KeyValidator => {
-  return (...[value, { key, file, issues }]) => {
+  return ({ value, at: { key, file, issues } }) => {
     if (test(value)) {
       return { value };
     }
@@ -192,28 +196,32 @@ const typed = ({
 
 /** 真偽を返却する検め方から、合えば値をそのまま残す検め方を作る */
 const kept = (
-  valid: (
-    ...args: [value: unknown, file: string, issues: CheckIssue[]]
-  ) => boolean,
+  valid: (args: {
+    value: unknown;
+    file: string;
+    issues: CheckIssue[];
+  }) => boolean,
 ): KeyValidator => {
-  return (...[value, { file, issues }]) =>
-    valid(value, file, issues) ? { value } : undefined;
+  return ({ value, at: { file, issues } }) =>
+    valid({ value, file, issues }) ? { value } : undefined;
 };
 
 /** 合うときだけ検めた値を返却する検め方から、検めた値に置き換える検め方を作る */
 const replaced = (
-  validate: (
-    ...args: [value: unknown, file: string, issues: CheckIssue[]]
-  ) => unknown,
+  validate: (args: {
+    value: unknown;
+    file: string;
+    issues: CheckIssue[];
+  }) => unknown,
 ): KeyValidator => {
-  return (...[value, { file, issues }]) => {
-    const checked = validate(value, file, issues);
+  return ({ value, at: { file, issues } }) => {
+    const checked = validate({ value, file, issues });
     return checked === undefined ? undefined : { value: checked };
   };
 };
 
 /** `features` を検め、真偽の機能だけを残す */
-const validateFeatures: KeyValidator = (...[value, { file, issues }]) => {
+const validateFeatures: KeyValidator = ({ value, at: { file, issues } }) => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -242,7 +250,7 @@ const validateFeatures: KeyValidator = (...[value, { file, issues }]) => {
 };
 
 /** `libraries` を検め、マーカーの名前と URL の行だけを残す */
-const validateLibraries: KeyValidator = (...[value, { file, issues }]) => {
+const validateLibraries: KeyValidator = ({ value, at: { file, issues } }) => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -271,7 +279,7 @@ const validateLibraries: KeyValidator = (...[value, { file, issues }]) => {
 };
 
 /** `aliases` を検め、Schema に合わない行を `null` にした並びにする */
-const validateAliases: KeyValidator = (...[value, { file, issues }]) => {
+const validateAliases: KeyValidator = ({ value, at: { file, issues } }) => {
   if (!Array.isArray(value)) {
     issues.push(
       schemaIssue({
@@ -318,7 +326,7 @@ export const validateConfig = ({
     if (raw[key] === undefined) {
       continue;
     }
-    const checked = validate(raw[key], { key, file, issues });
+    const checked = validate({ value: raw[key], at: { key, file, issues } });
     if (checked) {
       config[key] = checked.value;
     } else {
@@ -329,9 +337,15 @@ export const validateConfig = ({
 };
 
 /** 設定の `map` を検める。オブジェクトでなければ `schema` のずれを追加して `false` を返却する（値はここでは拒まず設定に残し、`mdmark check` が点検する） */
-const isValidMap = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidMap = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (isRecord(value)) return true;
   issues.push(
     schemaIssue({
@@ -345,9 +359,15 @@ const isValidMap = (
 };
 
 /** 設定の `tooltips` を検める。キーと値の構造でなければ、`placement`・`diagramPlacement` が `top` と `bottom` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
-const isValidTooltips = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidTooltips = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -381,9 +401,15 @@ const isValidTooltips = (
 };
 
 /** 設定の `labels` を検める。キーと値の構造でなければ、`paramCopy` が空でない文字列でなければ、`schema` のずれを追加して `false` を返却する（知らないキーは拒まない） */
-const isValidLabels = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidLabels = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -411,9 +437,15 @@ const isValidLabels = (
 };
 
 /** 設定の `side-toc` を検める。キーと値の構造でなければ、`mode` が `hover` と `fixed` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
-const isValidSideToc = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidSideToc = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -442,9 +474,15 @@ const isValidSideToc = (
 };
 
 /** 設定の `media` を検める。キーと値の構造でなければ、`width`・`max-height` が `MEDIA_PERCENT_PATTERN` に合う文字列でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidMedia = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidMedia = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -478,9 +516,15 @@ const isValidMedia = (
 };
 
 /** 設定の `code` を検める。キーと値の構造でなければ、`wrap` が真偽値でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidCode = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidCode = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -505,9 +549,15 @@ const isValidCode = (
 };
 
 /** 設定の `table` を検める。キーと値の構造でなければ、`pin` が `each` と `through` のどちらでもなければ、`pin_default` が真偽値でなければ、`long_column_min` が 0 より大きい有限の数でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidTable = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidTable = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -577,9 +627,15 @@ const isValidPinDefault = ({
 };
 
 /** 設定の `assets` を検める。キーと値の構造でなければ、`root` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidAssets = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidAssets = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -605,9 +661,15 @@ const isValidAssets = (
 };
 
 /** 設定の `syntax` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidSyntax = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidSyntax = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -633,9 +695,15 @@ const isValidSyntax = (
 };
 
 /** 設定の `html-scripts` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-const isValidHtmlScripts = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidHtmlScripts = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -661,9 +729,15 @@ const isValidHtmlScripts = (
 };
 
 /** 設定の `mermaid` を検める。キーと値の構造でなければ、`url`・`theme` が文字列でなければ、`themeVariables` がキーと値の構造でなければ、`schema` のずれを追加して `false` を返却する。`theme` の知らない名前は拒まない */
-const isValidMermaid = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean => {
+const isValidMermaid = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -712,9 +786,15 @@ const isValidMermaid = (
 };
 
 /** 設定の `check` を検める。オブジェクトでなければ `schema` のずれにして `undefined` を返却し、`ignore` はマーカーの名前の書式に合う値だけを残し、真偽値でない `suggestMarkExtension` を落とす */
-const validateCheck = (
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): CheckConfig | undefined => {
+const validateCheck = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): CheckConfig | undefined => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -739,7 +819,7 @@ const validateCheck = (
     );
     const rest = { ...value };
     delete rest.suggestMarkExtension;
-    return validateCheck(rest, file, issues);
+    return validateCheck({ value: rest, file, issues });
   }
   if (value.ignore === undefined) {
     return value satisfies CheckConfig;

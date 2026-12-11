@@ -85,7 +85,7 @@ const createHandlers = (options: { editResult?: boolean } = {}) => {
     onCellEdit: vi.fn(() => options.editResult ?? true),
     onRowAdd: vi.fn<() => void>(),
     renderCell: vi.fn(),
-    valueOf: (...[key, column]: [key: string, column: number]) =>
+    valueOf: ({ key, column }: { key: string; column: number }) =>
       values[key]?.[column] ?? null,
   };
 };
@@ -736,7 +736,7 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
   const { root, wrapper } = await createCaretTable();
   const handlers = {
     ...createHandlers(),
-    valueOf: (...[key, column]: [key: string, column: number]) =>
+    valueOf: ({ key, column }: { key: string; column: number }) =>
       caretValues[key]?.[column] ?? null,
     editCaretOf: (column: number) => (column === 1 ? "pointer" : "select"),
   };

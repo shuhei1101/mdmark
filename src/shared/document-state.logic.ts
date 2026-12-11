@@ -71,7 +71,7 @@ const KEPT_PART_KINDS = new Set([
 export const documentStateKey = (options: {
   /** ページの `location.pathname` */
   pathname: string;
-  /** `mount` の `opts.documentKey` */
+  /** `mount` の `documentKey` */
   documentKey: string;
 }): string =>
   `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([options.pathname, options.documentKey])}`;

@@ -102,7 +102,11 @@ test("test_render_reply_when_disabled", async () => {
   });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent({ text: "## 見出し" }), next);
+  const node = await renderReply({
+    $,
+    e: replyEvent({ text: "## 見出し" }),
+    next,
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -116,7 +120,7 @@ test("test_render_reply_when_over_limit", async () => {
   const rows = Array.from({ length: 10_000 }, (...[_, i]) => `| ${i} | x |`);
   const text = ["| a | b |", "| --- | --- |", ...rows].join("\n");
   // 実行
-  const node = await renderReply($, replyEvent({ text }), next);
+  const node = await renderReply({ $, e: replyEvent({ text }), next });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -128,7 +132,7 @@ test("test_render_reply_when_settings_broken", async () => {
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent({ text: "## a" }), next);
+  const node = await renderReply({ $, e: replyEvent({ text: "## a" }), next });
   // 検証
   expect(node).toBe(ENGINE_NODE);
   expect($.ui.log).toHaveBeenCalledTimes(1);
@@ -366,14 +370,14 @@ test("test_render_fold_when_other_block", async () => {
   const first = replyEvent({ text: blockOf("一つ目"), requestId: "same" });
   const second = replyEvent({ text: blockOf("二つ目"), requestId: "same" });
   // 実行
-  const drawnFirst = await renderReply($, first, next);
+  const drawnFirst = await renderReply({ $, e: first, next });
   const [button] = findNodes({
     node: drawnFirst,
     match: (n) => n.type === "Button",
   });
   await pressButton(button);
-  const againFirst = await renderReply($, first, next);
-  const againSecond = await renderReply($, second, next);
+  const againFirst = await renderReply({ $, e: first, next });
+  const againSecond = await renderReply({ $, e: second, next });
   // 検証
   expect(textOf(againFirst)).toContain("一つ目の中身");
   expect(textOf(againSecond)).not.toContain("二つ目の中身");

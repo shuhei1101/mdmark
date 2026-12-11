@@ -189,9 +189,11 @@ type InlineContext = {
 };
 
 /** 子 1 つを本文へ当て、当て終えた位置を返却する */
-type Advance = (
-  ...args: [child: Token, cursor: number, context: InlineContext]
-) => number;
+type Advance = (args: {
+  child: Token;
+  cursor: number;
+  context: InlineContext;
+}) => number;
 
 /** `[`・`(` で始まるリンク先・参照の名前を飛ばした位置 */
 const skipDestination = ({
@@ -239,7 +241,7 @@ const codeClose = ({
 };
 
 /** 行内のコード: 同じ長さのバッククォートの連なりが閉じ */
-const advanceCode: Advance = (...[child, cursor, { body }]) => {
+const advanceCode: Advance = ({ child, cursor, context: { body } }) => {
   const open = body.indexOf(child.markup, cursor);
   if (open < 0) {
     return cursor;
@@ -252,7 +254,7 @@ const advanceCode: Advance = (...[child, cursor, { body }]) => {
 };
 
 /** リンクの開き: 自動リンクは `<`、リンクは `[` の次へ（自動で付けたリンクは本文に記号が無い） */
-const advanceLinkOpen: Advance = (...[child, cursor, { body }]) => {
+const advanceLinkOpen: Advance = ({ child, cursor, context: { body } }) => {
   if (child.markup === "autolink") {
     return Math.max(cursor, body.indexOf("<", cursor) + 1);
   }
@@ -263,7 +265,7 @@ const advanceLinkOpen: Advance = (...[child, cursor, { body }]) => {
 };
 
 /** リンクの閉じ: 自動リンクの `>`、リンクの `]` とリンク先・参照の名前の次へ */
-const advanceLinkClose: Advance = (...[child, cursor, { body }]) => {
+const advanceLinkClose: Advance = ({ child, cursor, context: { body } }) => {
   if (child.markup === "linkify") {
     return cursor;
   }
@@ -275,7 +277,7 @@ const advanceLinkClose: Advance = (...[child, cursor, { body }]) => {
 };
 
 /** 画像: `![…]` とリンク先・参照の名前の次へ */
-const advanceImage: Advance = (...[_, cursor, { body }]) => {
+const advanceImage: Advance = ({ cursor, context: { body } }) => {
   const open = body.indexOf("![", cursor);
   if (open < 0) {
     return cursor;
@@ -287,7 +289,7 @@ const advanceImage: Advance = (...[_, cursor, { body }]) => {
 };
 
 /** 改行: 次の行の中身から始める（その行の頭の記号を飛ばす） */
-const advanceBreak: Advance = (...[_, cursor, { body, first, lines }]) => {
+const advanceBreak: Advance = ({ cursor, context: { body, first, lines } }) => {
   const newline = body.indexOf("\n", cursor);
   const next = newline < 0 ? body.length : newline + 1;
   const passed = body.slice(first, next).split("\n").length - 1;
@@ -295,13 +297,13 @@ const advanceBreak: Advance = (...[_, cursor, { body, first, lines }]) => {
 };
 
 /** 行内の HTML: 同じ文字の次へ */
-const advanceHtml: Advance = (...[child, cursor, { body }]) => {
+const advanceHtml: Advance = ({ child, cursor, context: { body } }) => {
   const at = body.indexOf(child.content, cursor);
   return at >= 0 ? at + child.content.length : cursor;
 };
 
 /** 強調などの記号: 本文の位置から記号が始まれば、その次へ */
-const advanceMarkup: Advance = (...[child, cursor, { body }]) =>
+const advanceMarkup: Advance = ({ child, cursor, context: { body } }) =>
   child.markup !== "" && body.startsWith(child.markup, cursor)
     ? cursor + child.markup.length
     : cursor;
@@ -332,11 +334,11 @@ export const inlineOffsets = (options: {
   let cursor = first;
   (inline.children ?? []).forEach((...[child, position]) => {
     if (child.type !== "text") {
-      cursor = (ADVANCES.get(child.type) ?? advanceMarkup)(
+      cursor = (ADVANCES.get(child.type) ?? advanceMarkup)({
         child,
         cursor,
         context,
-      );
+      });
       return;
     }
     const aligned = alignText({ body, cursor, text: child.content });
@@ -381,12 +383,14 @@ const elementEnd = ({
 type MaskState = { hidden: Uint8Array; open: string[] };
 
 /** 位置から始まる範囲を伏せ、伏せた次の位置を返却する。範囲が始まらなければ `undefined` */
-type Masker = (
-  ...args: [html: string, at: number, state: MaskState]
-) => number | undefined;
+type Masker = (args: {
+  html: string;
+  at: number;
+  state: MaskState;
+}) => number | undefined;
 
 /** コメントを伏せる */
-const maskComment: Masker = (...[html, at, { hidden }]) => {
+const maskComment: Masker = ({ html, at, state: { hidden } }) => {
   if (!html.startsWith("<!--", at)) {
     return undefined;
   }
@@ -399,7 +403,7 @@ const maskComment: Masker = (...[html, at, { hidden }]) => {
 /** 正規表現が位置から一致する範囲を伏せる */
 const maskPattern =
   (pattern: RegExp): Masker =>
-  (...[html, at, { hidden }]) => {
+  ({ html, at, state: { hidden } }) => {
     pattern.lastIndex = at;
     const found = pattern.exec(html);
     if (!found) {
@@ -410,7 +414,7 @@ const maskPattern =
   };
 
 /** タグを伏せる。閉じタグは同じ名前の一番内側の開いている要素までを閉じ、中身ごと落ちる要素は開きから閉じまでを伏せる */
-const maskTag: Masker = (...[html, at, { hidden, open }]) => {
+const maskTag: Masker = ({ html, at, state: { hidden, open } }) => {
   TAG_PATTERN.lastIndex = at;
   const tag = TAG_PATTERN.exec(html);
   if (!tag) {
@@ -457,7 +461,7 @@ const maskMarkup = ({
   state: MaskState;
 }): number | undefined => {
   for (const mask of MASKERS) {
-    const next = mask(html, at, state);
+    const next = mask({ html, at, state });
     if (next !== undefined) {
       return next;
     }

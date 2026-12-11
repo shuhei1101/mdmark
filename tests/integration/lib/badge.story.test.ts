@@ -16,7 +16,7 @@ afterAll(holder.close);
 // 文中の札は、線で囲んだ角丸の札で、文言をそのまま出す（Inline）
 test("test_inline", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--inline");
+  const page = await holder.openStory({ id: "parts-badge--inline" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   await expect(badge.innerText()).resolves.toBe("v0.2.0");
@@ -36,7 +36,7 @@ test("test_inline", async () => {
 // 文言が長く行の幅を超えても、札の中で折り返し、横スクロールが出ない（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--long");
+  const page = await holder.openStory({ id: "parts-badge--long" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   const layout = await badge.evaluate((element) => {
@@ -76,7 +76,7 @@ const readColored = async ({ page, color }: { page: Page; color: string }) => {
 // 色のバッジは、面の薄い色と文字の色で描く（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored");
+  const page = await holder.openStory({ id: "parts-badge--colored" });
   // 検証
   await expect(page.locator(".mdmark-badge").innerText()).resolves.toBe(
     "要確認",
@@ -93,7 +93,7 @@ test("test_colored", async () => {
 // 暗い配色の色のバッジは、暗い配色の色のプリセットで描く（ColoredDark）
 test("test_colored_dark", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored-dark");
+  const page = await holder.openStory({ id: "parts-badge--colored-dark" });
   // 検証
   await expect(
     page.locator(".mdmark").getAttribute("class"),
@@ -115,7 +115,7 @@ test("test_colored_dark", async () => {
 // 色のバッジの文言が長いときも、札の中で折り返し、横スクロールが出ない（ColoredLong）
 test("test_colored_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-badge--colored-long");
+  const page = await holder.openStory({ id: "parts-badge--colored-long" });
   // 検証
   const badge = page.locator(".mdmark-badge");
   await expect(badge.getAttribute("data-color")).resolves.toBe("yellow");

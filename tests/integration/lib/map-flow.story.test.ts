@@ -31,7 +31,7 @@ const openMap = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-mapflow--${id}`, viewport);
+  return holder.openStory({ id: `parts-mapflow--${id}`, viewport });
 };
 
 /** ノード・線・グループの要素の、薄くしたか・強調したか・選んだか */

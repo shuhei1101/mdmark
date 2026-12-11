@@ -8,7 +8,7 @@ afterAll(holder.close);
 
 /** 帯とマーカーと枠の位置 */
 const readBand = async (id: string) => {
-  const page = await holder.openStory(id);
+  const page = await holder.openStory({ id });
   const info = await page.evaluate(() => {
     const band = document.querySelector(".mdmark-diff-minimap") as HTMLElement;
     const bandRect = band.getBoundingClientRect();

@@ -93,7 +93,7 @@ const exportData = (options: {
   };
 };
 
-/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `opts.aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `opts.documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
+/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
 export const buildExportHtml = (options: {
   /** 配布物の `renderForMount` で描いた結果（元の Markdown は受け取らない） */
   rendered: MdmarkRendered;
@@ -119,7 +119,7 @@ export const buildExportHtml = (options: {
   importMap?: Record<string, string> | undefined;
   /** 設定の `aliases` から作ったエイリアス。無いときは JSON にも `mount` にも指定しない */
   aliases?: MdmarkAlias[] | undefined;
-  /** `mount` の `opts.documentKey`（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。無いときは JSON にも `mount` にも指定しない */
+  /** `mount` の `documentKey`（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。無いときは JSON にも `mount` にも指定しない */
   documentKey?: string | undefined;
 }): string => {
   const data = escapeScriptJson(exportData(options));

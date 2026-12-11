@@ -1972,12 +1972,13 @@ const atSide = ({
 };
 
 /** 線分（前の点から次の点まで）が矩形の中を通るか */
-const crossesRect = (
-  ...[[point, previous], rect]: [
-    arg0: [[number, number], [number, number]],
-    rect: { x: number; y: number; w: number; h: number },
-  ]
-) => {
+const crossesRect = ({
+  segment: [point, previous],
+  rect,
+}: {
+  segment: [[number, number], [number, number]];
+  rect: { x: number; y: number; w: number; h: number };
+}) => {
   const [left, right] = [
     Math.min(point[0], previous[0]),
     Math.max(point[0], previous[0]),
@@ -2025,7 +2026,7 @@ test("test_rewire_map_architecture", async () => {
   for (const [index, point] of r2.slice(1).entries()) {
     const previous: [number, number] = r2[index];
     expect(
-      crossesRect([point, previous], api),
+      crossesRect({ segment: [point, previous], rect: api }),
       `r2 の ${index + 1} 本目の区間`,
     ).toBe(false);
   }

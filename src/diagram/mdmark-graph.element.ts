@@ -134,12 +134,12 @@ abstract class DiagramElement<Definition> extends BaseElement {
     }
     const { definition } = result;
     if (definition !== undefined && this.isOwnDefinition(definition)) {
-      this.#draw(json, definition);
+      this.#draw({ json, definition });
     }
   }
 
   /** 図の枠と図の部品を描いて操作を付け、前の図の枠の高さと拡大の倍率を戻す */
-  #draw(...[json, definition]: [json: string, definition: Definition]): void {
+  #draw({ json, definition }: { json: string; definition: Definition }): void {
     const previous = this.querySelector<HTMLElement>(
       ".mdmark-diagram-viewport",
     );
@@ -157,7 +157,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
         root,
         placement: resolveConfig({}).tooltips.diagramPlacement,
       }),
-      this.attachPart(root, definition),
+      this.attachPart({ root, definition }),
     ];
     const viewport = root.querySelector<HTMLElement>(
       ".mdmark-diagram-viewport",
@@ -176,9 +176,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
   }
 
   /** 図の部品に固有の操作を付け、解除する関数を返却する */
-  protected attachPart(
-    ...[_root, _definition]: [_root: HTMLElement, _definition: Definition]
-  ): () => void {
+  protected attachPart(_args: {
+    root: HTMLElement;
+    definition: Definition;
+  }): () => void {
     return () => {};
   }
 
@@ -210,17 +211,18 @@ export class MdmarkParamGraphElement extends DiagramElement<MdmarkParamDefinitio
     return isParamDefinition(definition);
   }
 
-  protected override attachPart(
-    ...[root, definition]: [
-      root: HTMLElement,
-      definition: MdmarkParamDefinition,
-    ]
-  ): () => void {
+  protected override attachPart({
+    root,
+    definition,
+  }: {
+    root: HTMLElement;
+    definition: MdmarkParamDefinition;
+  }): () => void {
     return attachParams({
       root,
       definitions: [definition],
       options: {
-        onChange: (...[key, value]) => {
+        onChange: ({ key, value }) => {
           this.dispatchEvent(
             new CustomEvent<MdmarkParamChangeDetail>("mdmark-param-change", {
               detail: { key, value },

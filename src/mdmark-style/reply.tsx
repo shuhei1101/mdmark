@@ -106,9 +106,13 @@ export const renderFold = (options: {
 };
 
 /** 表の罫線の 1 行 */
-const ruleLine = (
-  ...[widths, [left, middle, right]]: [widths: number[], arg1: string[]]
-): string =>
+const ruleLine = ({
+  widths,
+  corners: [left, middle, right],
+}: {
+  widths: number[];
+  corners: string[];
+}): string =>
   `${left}${widths.map((width) => "─".repeat(width + 2)).join(middle)}${right}`;
 
 /** 表の行（折り返したセル）を、行ごとの文字列にする */
@@ -333,19 +337,27 @@ const renderTable = ({
     table.figure === undefined
       ? undefined
       : h(Text, { key: "figure", dimColor: true }, `表 ${table.figure}`),
-    h(Text, { key: "top", color: border }, ruleLine(widths, ["┌", "┬", "┐"])),
+    h(
+      Text,
+      { key: "top", color: border },
+      ruleLine({ widths, corners: ["┌", "┬", "┐"] }),
+    ),
     ...rowNodes({
       key: "head",
       raw: table.header,
       shownCells: shown({ row: table.header, rowIndex: undefined }),
       bold,
     }),
-    h(Text, { key: "sep", color: border }, ruleLine(widths, ["├", "┼", "┤"])),
+    h(
+      Text,
+      { key: "sep", color: border },
+      ruleLine({ widths, corners: ["├", "┼", "┤"] }),
+    ),
     ...bodyLines,
     h(
       Text,
       { key: "bottom", color: border },
-      ruleLine(widths, ["└", "┴", "┘"]),
+      ruleLine({ widths, corners: ["└", "┴", "┘"] }),
     ),
   ];
   const total =
@@ -671,13 +683,15 @@ export const countTree = (
 };
 
 /** `AssistantMessage` の `ui.render` で、設定と用語集を読み込み、ブロックを部品の木にして返却する */
-export const renderReply = async (
-  ...[$, e, next]: [
-    $: RenderEngine,
-    e: RenderEvent,
-    next: (e: RenderEvent) => Promise<UiNode>,
-  ]
-): Promise<UiNode> => {
+export const renderReply = async ({
+  $,
+  e,
+  next,
+}: {
+  $: RenderEngine;
+  e: RenderEvent;
+  next: (e: RenderEvent) => Promise<UiNode>;
+}): Promise<UiNode> => {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);

@@ -42,30 +42,30 @@ type RowWalk = {
 };
 
 /** セルの開きの位置を記録する */
-const openCell = (...[walk, index]: [walk: RowWalk, index: number]): void => {
+const openCell = ({ walk, index }: { walk: RowWalk; index: number }): void => {
   walk.cellOpen = index;
 };
 
 /** 読んでいる行にセルを足す */
-const closeCell = (...[walk, index]: [walk: RowWalk, index: number]): void => {
+const closeCell = ({ walk, index }: { walk: RowWalk; index: number }): void => {
   walk.row?.cells.push({ open: walk.cellOpen, close: index });
 };
 
 /** トークンの種類ごとの、行を集める手順 */
 const ROW_STEPS: Readonly<
-  Record<string, (...args: [walk: RowWalk, index: number]) => void>
+  Record<string, (args: { walk: RowWalk; index: number }) => void>
 > = {
-  tbody_open: (...[walk, index]) => {
+  tbody_open: ({ walk, index }) => {
     walk.inBody = true;
     walk.bodyOpen = index;
   },
-  tbody_close: (...[walk, index]) => {
+  tbody_close: ({ walk, index }) => {
     walk.bodyClose = index;
   },
-  tr_open: (...[walk, index]) => {
+  tr_open: ({ walk, index }) => {
     walk.row = { open: index, close: index, cells: [] };
   },
-  tr_close: (...[walk, index]) => {
+  tr_close: ({ walk, index }) => {
     if (walk.row) {
       walk.row.close = index;
       (walk.inBody ? walk.body : walk.head).push(walk.row);
@@ -111,7 +111,7 @@ const collectRows = ({
       depth -= 1;
     }
     if (type !== undefined && depth === 0 && Object.hasOwn(ROW_STEPS, type)) {
-      ROW_STEPS[type]?.(walk, index);
+      ROW_STEPS[type]?.({ walk, index });
     }
   }
   const { head, body, bodyOpen, bodyClose } = walk;

@@ -31,7 +31,7 @@ const createChangedRepository = async (): Promise<string> => {
   });
   await initRepository(dir);
   await commitAll({ dir, message: "最初のコミット" });
-  await git(dir, "tag", BASE_TAG);
+  await git({ cwd: dir, args: ["tag", BASE_TAG] });
   await writeFiles({
     root: dir,
     files: { "docs/a.md": "# A\n\n書き換えた。\n" },

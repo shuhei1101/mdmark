@@ -121,7 +121,7 @@ export const attachMapState = ({
             wires: new Set(near.map((edge) => edge.id)),
           };
         },
-        afterRender: (...[figure, layout, view]) => {
+        afterRender: ({ figure, layout, view }) => {
           const old = figure.querySelector(".map-state-loops");
           if (!old) return;
           const step =

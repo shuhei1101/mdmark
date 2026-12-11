@@ -741,12 +741,13 @@ const moveWireByKey = ({
 };
 
 /** 区間から点までの直角の向きの距離（点が区間の範囲の外なら `undefined`） */
-const segmentDistance = (
-  ...[[a, b], point]: [
-    arg0: [[number, number], [number, number]],
-    point: [number, number],
-  ]
-): number | undefined => {
+const segmentDistance = ({
+  segment: [a, b],
+  point,
+}: {
+  segment: [[number, number], [number, number]];
+  point: [number, number];
+}): number | undefined => {
   const horizontal = a[1] === b[1];
   const along = horizontal ? 0 : 1;
   const across = horizontal ? 1 : 0;
@@ -767,13 +768,13 @@ export const nearestSegment = ({
   if (!point) return undefined;
   let best: { index: number; distance: number } | undefined;
   for (let index = 0; index < wire.points.length - 1; index += 1) {
-    const distance = segmentDistance(
-      [
+    const distance = segmentDistance({
+      segment: [
         wire.points[index] satisfies [number, number],
         wire.points[index + 1] satisfies [number, number],
       ],
       point,
-    );
+    });
     if (
       distance !== undefined &&
       (best === undefined || distance < best.distance)

@@ -80,13 +80,15 @@ const STATE = {
 };
 
 /** 要素をドラッグする（pointerdown → move → up） */
-const drag = (
-  ...[target, { dx, dy }, start = { x: 50, y: 50 }]: [
-    target: Element,
-    arg1: { dx: number; dy: number },
-    start?: { x: number; y: number },
-  ]
-) => {
+const drag = ({
+  target,
+  delta: { dx, dy },
+  start = { x: 50, y: 50 },
+}: {
+  target: Element;
+  delta: { dx: number; dy: number };
+  start?: { x: number; y: number };
+}) => {
   const base = { bubbles: true, pointerId: 1, button: 0 };
   const down = new PointerEvent("pointerdown", {
     ...base,
@@ -137,7 +139,7 @@ test("test_start_drag_when_click", async () => {
   // 準備
   const { target, moves, clicks } = await setUp('[data-node="A"]');
   // 実行
-  drag(target, { dx: 3, dy: 0 });
+  drag({ target, delta: { dx: 3, dy: 0 } });
   // 検証
   expect(clicks).toHaveLength(1);
   expect(moves).toHaveLength(0);
@@ -148,7 +150,7 @@ test("test_start_drag_when_node", async () => {
   // 準備
   const { target, moves } = await setUp('[data-node="A"]');
   // 実行
-  drag(target, { dx: 0, dy: 40 });
+  drag({ target, delta: { dx: 0, dy: 40 } });
   // 検証: 位置は親の中身の左上（最上位は図の余白の内側 24, 24）からの座標
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
@@ -162,7 +164,7 @@ test("test_start_drag_when_blocked", async () => {
   // 準備
   const { target, moves } = await setUp('[data-node="A"]');
   // 実行: B の上端（160）との間が 10px になる位置（A の下端 150）まで動かす
-  drag(target, { dx: 0, dy: 66 });
+  drag({ target, delta: { dx: 0, dy: 66 } });
   // 検証: 間が 16px の位置（A の図の y が 84。親の中身からは 60）で止まる
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
@@ -175,7 +177,7 @@ test("test_start_drag_when_reattach", async () => {
   // 準備
   const { target, moves } = await setUp(".map-wire-hit");
   // 実行: C の下を通る真ん中の区間（y が 140）を、C の上（y が 24 より上）まで動かす
-  drag(target, { dx: 0, dy: -150 }, { x: 280, y: 140 });
+  drag({ target, delta: { dx: 0, dy: -150 }, start: { x: 280, y: 140 } });
   // 検証
   const last = unchecked<{
     wireShifts: Record<string, Array<{ segment: number; offset: number }>>;
@@ -347,7 +349,7 @@ test("test_start_drag_when_group_corner", async () => {
   // 準備
   const { target, moves } = await setUpGroup(".map-group-resize");
   // 実行
-  drag(target, { dx: 40, dy: 40 });
+  drag({ target, delta: { dx: 40, dy: 40 } });
   // 検証
   const last = unchecked<{
     groupSizes?: Record<string, { w: number; h: number }>;
@@ -362,7 +364,7 @@ test("test_start_drag_when_group_edge", async () => {
   // 準備
   const { target, moves } = await setUpGroup(".map-group-bar.is-left");
   // 実行
-  drag(target, { dx: 30, dy: 0 });
+  drag({ target, delta: { dx: 30, dy: 0 } });
   // 検証: 中のノードはグループの中身の左上からの座標のまま、グループが 30 動く
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;

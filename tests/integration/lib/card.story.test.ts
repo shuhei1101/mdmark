@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** カードのストーリーを開き、カードの中身を返却する */
 const open = async (id: string) => {
-  const page = await holder.openStory(`parts-card--${id}`);
+  const page = await holder.openStory({ id: `parts-card--${id}` });
   return { page, card: await readCard(page) };
 };
 

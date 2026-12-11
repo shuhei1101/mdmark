@@ -8,7 +8,7 @@ afterAll(holder.close);
 
 /** ボタンの属性と、線・地の色 */
 const readToggle = async (id: string) => {
-  const page = await holder.openStory(id);
+  const page = await holder.openStory({ id });
   const button = page.locator(".mdmark-diff-toggle");
   const info = await button.evaluate((element) => {
     const computed = getComputedStyle(element);

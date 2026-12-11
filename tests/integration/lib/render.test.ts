@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkAlias,
   MdmarkConfig,
@@ -64,25 +65,7 @@ import {
   REFERENCES,
 } from "./index-render.ts";
 
-type Built = {
-  render: (
-    ...args: [
-      markdown: string,
-      opts?: {
-        config?: MdmarkConfig;
-        index?: MdmarkIndex;
-        docId?: string;
-        references?: MdmarkReferences;
-        aliases?: MdmarkAlias[];
-        includes?: Record<string, string>;
-        icons?: Record<string, Array<[string, Record<string, string>]>>;
-        resolveIdLink?: (ref: string) => string | undefined;
-        path?: string;
-      },
-    ]
-  ) => string;
-  registerExtension: (extension: MdmarkExtension) => void;
-};
+type Built = Pick<typeof IndexModule, "render" | "registerExtension">;
 
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
@@ -98,7 +81,7 @@ const loadRawRender = async (): Promise<Built["render"]> => {
 /** ビルドした配布物を Node で読み込み、元の行番号の属性を取り除いた出力を返却する `render` を返却する。元の行番号以外の出力を比べるテストが使用する */
 const loadRender = async (): Promise<Built["render"]> => {
   const render = await loadRawRender();
-  return (...[markdown, opts]) => stripSourceLine(render(markdown, opts));
+  return (options) => stripSourceLine(render(options));
 };
 
 /** HTML 文字列の中の、指定した要素の開始タグを全て返却する */
@@ -136,7 +119,7 @@ test("test_normal", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(typeof document).toBe("undefined");
   for (const expected of [
@@ -179,7 +162,7 @@ test("test_normal_when_gfm_extensions", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const items = html.split("<li").slice(1);
   expect(items).toHaveLength(2);
@@ -219,7 +202,7 @@ test("test_normal_when_marks_and_scripts", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   for (const dropped of [
     "<!--",
@@ -249,7 +232,7 @@ test("test_normal_when_library_mark", async () => {
     libraries: { "test-lib": "https://example.invalid/test-lib.js" },
   };
   // 実行
-  const html = render(markdown, { config });
+  const html = render({ markdown, config });
   // 検証
   expect(html).toContain(
     '<div class="mdmark-embed" data-mdmark-slot="test-lib" data-mdmark-args="{&quot;label&quot;:&quot;a b&quot;,&quot;size&quot;:2}" role="status">図を読み込んでいます</div>',
@@ -334,7 +317,7 @@ test("test_normal_when_syntax", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(
     /<nav class="mdmark-toc" aria-label="目次">[\s\S]*<a href="#補足">補足<\/a>[\s\S]*<\/nav>/,
@@ -393,7 +376,7 @@ test("test_normal_when_headings", async () => {
   const render = await loadRender();
   const markdown = "# Hello, World!\n\n## 使用方法\n\n## 使用方法\n";
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const ids = [...html.matchAll(/<h[1-6][^>]*\sid="([^"]*)"/g)].map(
     (match) => match[1],
@@ -427,7 +410,7 @@ test("test_normal_when_heading_named", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証: ID は名前を先に付け、文字から作る ID は重ならないようにずらす
   const ids = [...html.matchAll(/<h2[^>]*\sid="([^"]*)"/g)].map(
     (match) => match[1],
@@ -480,7 +463,7 @@ test("test_normal_when_syntax_features_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("<table");
   expect(html).not.toContain("mdmark-table");
@@ -532,7 +515,7 @@ test("test_normal_when_syntax_errors", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(
     html.match(/<div class="mdmark-syntax-warning" role="note">/g),
@@ -590,7 +573,7 @@ test("test_normal_when_table_resize", async () => {
     ...marked('{"kind": "plain"}'),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const features = [
     ...html.matchAll(
@@ -626,7 +609,7 @@ test("test_normal_when_table_features", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(
     /<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize count columns total copy rowlink"[^>]*data-hide="1"[^>]*data-total="2:sum"/,
@@ -671,7 +654,7 @@ test("test_normal_when_table_feature_errors", async () => {
     ...table,
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(3);
@@ -733,7 +716,7 @@ test("test_normal_when_table_columns_specified", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証: 囲みの属性
   const [first = "", second = ""] = html
     .split('<div class="mdmark-table"')
@@ -805,7 +788,7 @@ test("test_normal_when_table_long_columns", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const start = html.indexOf('<div class="mdmark-table"');
   const wrapper = html.slice(start, html.indexOf(">", start));
@@ -844,7 +827,7 @@ test("test_normal_when_table_sort_columns", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrappers = [...html.matchAll(/<div class="mdmark-table"[^>]*>/g)].map(
     (match) => match[0],
@@ -895,7 +878,7 @@ test("test_normal_when_table_sort_order", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const parts = html.split('<div class="mdmark-table"');
   expect(parts).toHaveLength(5);
@@ -953,7 +936,7 @@ test("test_normal_when_view_sort_columns", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrappers = [...html.matchAll(/<div class="mdmark-table"[^>]*>/g)].map(
     (match) => match[0],
@@ -992,7 +975,7 @@ test("test_normal_when_table_column_errors", async () => {
     ...table,
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(4);
@@ -1051,7 +1034,7 @@ test("test_normal_when_raw_html_imitates_syntax", async () => {
   const markdown =
     '<div class="mdmark-tabs" data-kind="data"><p id="fig-x" class="markdown-alert">偽り</p></div>\n';
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("偽り");
   for (const absent of [
@@ -1079,7 +1062,7 @@ test("test_normal_when_extension_mark", async () => {
   const markdown =
     '前の段落\n\n<!-- greet: {"target": "world", "lang": "ja"} -->\n\n後の段落\n';
   // 実行
-  const html = stripSourceLine(render(markdown));
+  const html = stripSourceLine(render({ markdown }));
   // 検証
   expect(html).toContain(
     '<div class="mdmark-embed" data-mdmark-slot="greet" data-mdmark-args="{&quot;target&quot;:&quot;world&quot;,&quot;lang&quot;:&quot;ja&quot;}" role="status">図を読み込んでいます</div>',
@@ -1093,7 +1076,8 @@ test("test_normal_when_index", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(MARKDOWN, {
+  const html = render({
+    markdown: MARKDOWN,
     index: INDEX,
     docId: DOC_ID,
     references: REFERENCES,
@@ -1110,7 +1094,8 @@ test("test_normal_when_avoided_term", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(AVOID_MARKDOWN, {
+  const html = render({
+    markdown: AVOID_MARKDOWN,
     index: AVOID_INDEX,
     docId: AVOID_DOC_ID,
   });
@@ -1166,7 +1151,10 @@ test("test_normal_when_no_intl_segmenter", async () => {
       ],
     };
     // 実行
-    const html = built.render("ワークスペースを WSL に配置する\n", { index });
+    const html = built.render({
+      markdown: "ワークスペースを WSL に配置する\n",
+      index,
+    });
     // 検証
     expect(
       matches({ text: html, pattern: /class="mdmark-term"/g }),
@@ -1196,7 +1184,7 @@ test("test_normal_when_diagram", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const figures = diagramFigures(html);
   expect(figures).toHaveLength(2);
@@ -1257,7 +1245,7 @@ test("test_normal_when_diagram_invalid", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const warnings = [
     ...html.matchAll(
@@ -1292,7 +1280,7 @@ test("test_normal_when_retired_diagram", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const warnings = [
     ...html.matchAll(
@@ -1323,7 +1311,7 @@ test("test_normal_when_diagram_feature_disabled", async () => {
   const render = await loadRender();
   const markdown = `<!-- features: {"diagrams": false} -->\n\n${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}`;
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain('<code class="language-json"');
   expect(diagramFigures(html)).toHaveLength(0);
@@ -1341,7 +1329,7 @@ test("test_normal_when_diagram_sanitized", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(
     /role="tooltip"[^>]*hidden="hidden"|hidden="hidden"[^>]*role="tooltip"/,
@@ -1372,7 +1360,7 @@ test("test_normal_when_extension_definition", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(`${one}\n${two}`);
+  const html = render({ markdown: `${one}\n${two}` });
   // 検証
   expect(html).toContain('data-mdmark-slot="plan"');
   expect(html).not.toContain("段取り");
@@ -1417,7 +1405,7 @@ test("test_normal_when_embedded_html", async () => {
   const outside = ["```html", "<p>範囲の外</p>", "```", ""].join("\n");
   const markdown = `${wrapHtml({ html: EMBEDDED_BODY })}\n${outside}`;
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(/<div class="mdmark-html">\s*<div style=/);
   expect(html).not.toMatch(
@@ -1469,8 +1457,8 @@ test("test_normal_when_html_and_hints_disabled", async () => {
   const diagramHints = `<!-- features: {"hints": false} -->\n\n${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}`;
   const hintsOff = `${wrapHtml({ html: EMBEDDED_BODY })}\n${diagramHints}`;
   // 実行
-  const offHtml = render(htmlOff);
-  const offHints = render(hintsOff);
+  const offHtml = render({ markdown: htmlOff });
+  const offHints = render({ markdown: hintsOff });
   // 検証
   expect(offHtml).toMatch(/<pre[^>]*><code class="language-html"[^>]*>/);
   expect(offHtml).not.toContain("mdmark-html");
@@ -1510,7 +1498,7 @@ test("test_normal_when_embedded_html_invalid", async () => {
   });
   const markdown = [none, two, broken, "後ろの段落", ""].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(
     matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
@@ -1536,7 +1524,7 @@ test("test_normal_when_chart_types", async () => {
     wrapDirective({ directive: "chart", json: LENGTH_TIME_TEXT }),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [bar = "", pie = "", scatter = ""] = html
     .split('<figure class="mdmark-diagram"')
@@ -1601,8 +1589,9 @@ test("test_normal_when_view_marked", async () => {
   ].join("\n");
   const markdown = `<!-- view: {"board": {"group": {"column": "状態"}, "values": {"未着手": {"icon": "inbox"}}}, "initial": "table", "columns": {"担当": {"filter": {}}}} -->\n\n${table}\n\n<!-- /view -->\n`;
   // 実行
-  const html = render(markdown);
-  const withoutViews = render(markdown, {
+  const html = render({ markdown });
+  const withoutViews = render({
+    markdown,
     config: { features: { views: false } },
   });
   // 検証
@@ -1675,7 +1664,7 @@ test("test_normal_when_code_block_decorated", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [first = "", second = "", third = ""] = codeBlocks(html);
   expect(html).toContain('<figure class="mdmark-code"');
@@ -1739,7 +1728,7 @@ test("test_normal_when_code_block_labeled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [
     python = "",
@@ -1794,7 +1783,7 @@ test("test_normal_when_badge_empty", async () => {
   const render = await loadRender();
   const markdown = "`badge:` と `badge: ` と `badge:v1`\n";
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("<code>badge:</code>");
   expect(html).toContain("<code>badge: </code>");
@@ -1822,7 +1811,7 @@ test("test_normal_when_total_cell_not_number", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(1);
@@ -1860,7 +1849,7 @@ test("test_normal_when_code_block_syntax_invalid", async () => {
     ...block(["const a = 1;"]),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(4);
@@ -1911,7 +1900,7 @@ test("test_normal_when_code_block_feature_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain('<pre tabindex="0" aria-label="コード: ts">');
   expect(html).not.toContain("mdmark-code");
@@ -1944,7 +1933,7 @@ test("test_normal_when_source_lines", async () => {
   // 準備
   const render = await loadRawRender();
   // 実行
-  const html = render(SOURCE_LINE_MARKDOWN);
+  const html = render({ markdown: SOURCE_LINE_MARKDOWN });
   // 検証
   const lineOf = ({
     tag,
@@ -1999,7 +1988,7 @@ test("test_normal_when_h1_sections", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(/<h1 class="mdmark-heading" id="手引き">/);
   expect(html).toMatch(/<h1 class="mdmark-heading" id="付録">/);
@@ -2024,7 +2013,7 @@ test("test_normal_when_aliases", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(ALIAS_MARKDOWN, { aliases: ALIASES });
+  const html = render({ markdown: ALIAS_MARKDOWN, aliases: ALIASES });
   // 検証
   expect(typeof document).toBe("undefined");
   expect(html).toBe(ALIAS_EXPECTED_HTML);
@@ -2113,7 +2102,7 @@ test("test_normal_when_syntax_folded", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = stripSourceLine(render(markdown));
+  const html = stripSourceLine(render({ markdown }));
   // 検証
   expect(html).toContain(
     '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
@@ -2166,7 +2155,7 @@ test("test_normal_when_tree_annotated", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = stripSourceLine(render(markdown));
+  const html = stripSourceLine(render({ markdown }));
   // 検証
   const trees = html.split('<div class="mdmark-tree"').slice(1);
   expect(trees).toHaveLength(2);
@@ -2258,7 +2247,7 @@ test("test_normal_when_fold_and_tree_errors", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = stripSourceLine(render(markdown));
+  const html = stripSourceLine(render({ markdown }));
   // 検証
   const warnings = warningBodies(html);
   expect(warnings).toHaveLength(3);
@@ -2325,7 +2314,7 @@ test("test_normal_when_named_colors", async () => {
     "`badge:red:要確認` と `badge:v1:beta` と [決め手の 1 文]{color=blue}",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(findTags({ html, needle: "mdmark-col-highlight" })).toHaveLength(4);
   for (const tag of findTags({ html, needle: "mdmark-col-highlight" })) {
@@ -2367,7 +2356,7 @@ test("test_normal_when_color_unknown", async () => {
     "[決め手の 1 文]{color=pink}",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(2);
@@ -2409,7 +2398,7 @@ test("test_normal_when_image_attributes", async () => {
     "押す前に ![アイコン](icon.png){width=16} を確認する。",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const figures = startTags({ html, tagName: "figure" });
   expect(figures).toHaveLength(3);
@@ -2450,7 +2439,7 @@ test("test_normal_when_image_attribute_invalid", async () => {
     "押す前に ![アイコン](icon.png){align=left} を確認する。",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(2);
@@ -2504,9 +2493,9 @@ test("test_normal_when_media_max_height", async () => {
     return html.slice(start, html.indexOf(">", start) + 1);
   };
   // 実行
-  const first = render(body, { config });
-  const second = render(paged, { config });
-  const third = render(body);
+  const first = render({ markdown: body, config });
+  const second = render({ markdown: paged, config });
+  const third = render({ markdown: body });
   // 検証: 1 回目は属性の無い動画と画像が設定の 60dvh、属性の動画が 40dvh
   expect(figureOf({ html: first, src: "clip.mp4" })).toContain(
     "--mdmark-media-max-height: 60dvh",
@@ -2575,7 +2564,7 @@ test("test_normal_when_media_open_button", async () => {
     "![操作](demo2.mp4)",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証: 表のセルの中の動画と音声とサムネイル
   const m1 = findTag({ html, needle: 'data-media-src="m1.mp4"' });
   expect(m1).toContain('class="mdmark-media-open"');
@@ -2646,7 +2635,7 @@ test("test_error_when_modal_attribute_unreadable", async () => {
     "| ![素材 1](m1.mp4){align=right} |",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証: 記載の警告
   const boxes = warnings(html);
   expect(boxes).toHaveLength(5);
@@ -2705,7 +2694,7 @@ test("test_normal_when_gallery", async () => {
     "[図](#fig-shots) を確認する。",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const outer = innerHtml({ html, needle: 'id="fig-shots"' });
   expect(findTag({ html, needle: 'id="fig-shots"' })).toBe(
@@ -2744,7 +2733,7 @@ test("test_normal_when_video_audio_gif", async () => {
     "![ビルド](build.gif)",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(findTag({ html, needle: "mdmark-media" })).toBe(
     '<figure class="mdmark-figure mdmark-media" data-fixed-width style="--mdmark-image-width: 480px">',
@@ -2809,7 +2798,7 @@ test("test_normal_when_cards", async () => {
     "詳しくは https://example.com/docs を確認する。",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const cards = html.match(/<a class="mdmark-card"[\s\S]*?<\/a>/g) ?? [];
   expect(cards).toHaveLength(3);
@@ -2851,9 +2840,9 @@ test("test_normal_when_default_video_width", async () => {
   const marked = `<!-- page: {"media": {"width": "80%"}} -->\n\n${markdown}`;
   const config = { media: { width: "50%" } };
   // 実行
-  const first = render(markdown, { config });
-  const second = render(marked, { config });
-  const third = render(markdown);
+  const first = render({ markdown, config });
+  const second = render({ markdown: marked, config });
+  const third = render({ markdown });
   // 検証
   const videoFigures = (html: string) =>
     startTags({ html, tagName: "figure" }).filter((tag) =>
@@ -2877,7 +2866,7 @@ test("test_normal_when_default_video_width", async () => {
   expect(videoFigures(third)[0]).toBe(
     '<figure class="mdmark-figure mdmark-media">',
   );
-  expect(third).toBe(render(markdown, { config: {} }));
+  expect(third).toBe(render({ markdown, config: {} }));
 });
 
 // 文書のマーカーで削除した新しい記法を、普通の Markdown として描く（正常系）
@@ -2894,7 +2883,7 @@ test("test_normal_when_media_features_disabled", async () => {
     "https://example.com/docs",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-color");
   expect(html).toContain("<p>[決め手の 1 文]{color=blue}</p>");
@@ -3022,7 +3011,7 @@ test("test_normal_when_table_cells_merged", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [merged = "", plain = ""] = html
     .split('<div class="mdmark-table"')
@@ -3075,7 +3064,7 @@ test("test_normal_when_table_merge_invalid", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [box = ""] = warnings(html).map(plainText);
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
@@ -3116,7 +3105,7 @@ test("test_normal_when_callout_titled_and_nested", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain(
     '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p><p>タイトルを付けた本文</p>',
@@ -3165,7 +3154,7 @@ test("test_normal_when_tabs_nested", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(nestedTabs(true));
+  const html = render({ markdown: nestedTabs(true) });
   // 検証
   expect(html).toMatch(
     /^<div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">macOS<\/p><div class="mdmark-tabs">/,
@@ -3194,7 +3183,7 @@ test("test_normal_when_nested_tabs_unclosed", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(nestedTabs(false));
+  const html = render({ markdown: nestedTabs(false) });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(1);
@@ -3286,7 +3275,7 @@ test("test_normal_when_chart_types_added", async () => {
     chartBlock(lineChart(6)),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const figures = chartFigures(html);
   expect(figures).toHaveLength(9);
@@ -3349,7 +3338,7 @@ test("test_normal_when_chart_series_too_many", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [series = "", items = ""] = warnings(html).map(plainText);
   expect(series).toContain("系列が 7 つ");
@@ -3374,7 +3363,7 @@ test("test_normal_when_embedded_chart_types_added", async () => {
     chartBlock(COMBO_CHART),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const normalized = (pattern: RegExp): string[] =>
     matches({ text: html, pattern }).map((part) =>
@@ -3407,7 +3396,7 @@ test("test_normal_when_code_focus_error_warning", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [pre = ""] = startTags({ html, tagName: "pre" });
   expect(pre).toContain('class="mdmark-code-lines mdmark-code-has-focus"');
@@ -3460,7 +3449,7 @@ test("test_normal_when_code_foldable", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [yaml = "", json = ""] = codeBlocks(html);
   const [a = "", b = "", c = "", d = ""] = codeLineTags(yaml);
@@ -3499,7 +3488,7 @@ test("test_normal_when_code_fold_invalid", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warnings(html);
   expect(boxes).toHaveLength(1);
@@ -3540,7 +3529,7 @@ test("test_normal_when_footnotes", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(FOOTNOTES_MARKDOWN);
+  const html = render({ markdown: FOOTNOTES_MARKDOWN });
   // 検証
   const [first = "", second = ""] = html.split("</p>");
   const firstLink = findTag({ html: first, needle: "mdmark-fn-link" });
@@ -3603,7 +3592,7 @@ test("test_normal_when_footnotes_matched", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const refs = findTags({ html, needle: "mdmark-fn-link" }).map(
     (tag) => /id="([^"]*)"/.exec(tag)?.[1],
@@ -3646,7 +3635,7 @@ test("test_normal_when_footnotes_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("<p>出典がある[^src] と ^[補足]。</p>");
   expect(html).not.toContain("<a ");
@@ -3681,7 +3670,7 @@ test("test_normal_when_annotations", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(ANNOTATIONS_MARKDOWN);
+  const html = render({ markdown: ANNOTATIONS_MARKDOWN });
   // 検証
   const [paragraph = "", table = ""] =
     html.split("</table>")[0]?.split("<table") ?? [];
@@ -3753,7 +3742,7 @@ test("test_error_when_annotations_mismatch", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const warnings = matches({
     text: html,
@@ -3795,7 +3784,7 @@ test("test_normal_when_annotations_and_link_references", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(findTags({ html, needle: "mdmark-note-ref" })).toHaveLength(1);
   expect(html).toContain('id="mdmark-noteref-1-0"');
@@ -3828,7 +3817,7 @@ test("test_normal_when_annotations_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("<p>判定する※[cond]。</p>");
   expect(html).toContain("<p>※[cond]: 条件の補足</p>");
@@ -3875,7 +3864,7 @@ test("test_normal_when_wrap", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const pres = startTags({ html, tagName: "pre" });
   const classOf = (tag: string) =>
@@ -3954,7 +3943,7 @@ test("test_normal_when_inline_notations", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(
     innerHtml({
@@ -3997,7 +3986,7 @@ test("test_normal_when_icon_nodes", async () => {
     ],
   };
   // 実行
-  const html = render("`icon:sailboat`\n", { icons });
+  const html = render({ markdown: "`icon:sailboat`\n", icons });
   // 検証
   const icon = innerHtml({ html, needle: 'data-icon="sailboat"' });
   expect(icon).toContain("<svg");
@@ -4053,7 +4042,7 @@ test("test_normal_when_block_notations", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(findTag({ html, needle: "mdmark-layout-columns" })).toBe(
     '<div class="mdmark-layout-columns" data-count="2">',
@@ -4099,7 +4088,7 @@ test("test_normal_when_includes", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, { includes });
+  const html = render({ markdown, includes });
   // 検証
   expect(findTag({ html, needle: "mdmark-include" })).toBe(
     '<div class="mdmark-include" data-include="共通/手順.md">',
@@ -4175,7 +4164,7 @@ test("test_normal_when_named_heading_included", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, { includes });
+  const html = render({ markdown, includes });
   // 検証
   const named = innerHtml({ html, needle: 'data-include="資料.md#c-memo"' });
   expect(named).toMatch(/<h3[^>]*>[\s\S]*メモ/);
@@ -4217,8 +4206,8 @@ test("test_normal_when_include_errors", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, { includes });
-  const without = render(markdown);
+  const html = render({ markdown, includes });
+  const without = render({ markdown });
   // 検証
   const warnings = html
     .split('<div class="mdmark-syntax-warning" role="note">')
@@ -4273,7 +4262,7 @@ test("test_normal_when_csv", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrappers = findTags({ html, needle: 'class="mdmark-table"' });
   expect(wrappers[0]).toBe(
@@ -4372,7 +4361,7 @@ test("test_normal_when_new_syntax_errors", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const warnings = html
     .split('<div class="mdmark-syntax-warning" role="note">')
@@ -4443,7 +4432,10 @@ test("test_normal_when_new_syntax_disabled", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, { includes: { "part.md": "取り込んだ段落" } });
+  const html = render({
+    markdown,
+    includes: { "part.md": "取り込んだ段落" },
+  });
   // 検証
   expect(html).toContain("<code>icon:check</code>");
   expect(html).toContain("<code>kbd:Ctrl+C</code>");
@@ -4484,7 +4476,7 @@ test("test_normal_when_table_reorder", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const wrapper = findTag({ html, needle: 'class="mdmark-table"' });
   expect(wrapper).toMatch(/data-features="[^"]*\breorder\b[^"]*"/);
@@ -4561,7 +4553,7 @@ test("test_normal_when_table_tree", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(treeMarkdown());
+  const html = render({ markdown: treeMarkdown() });
   // 検証
   const rows = treeRowTags(html);
   expect(rows.map((tag) => /data-path="([^"]*)"/.exec(tag)?.[1])).toEqual([
@@ -4654,7 +4646,7 @@ test("test_normal_when_table_tree_example", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const layout = innerHtml({ html, needle: 'class="mdmark-tree-layout"' });
   expect(layout).toContain('class="mdmark-table"');
@@ -4704,7 +4696,7 @@ test("test_normal_when_table_tree_invalid", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const parts = html.split('<div class="mdmark-syntax-warning" role="note">');
   expect(parts).toHaveLength(4);
@@ -4758,7 +4750,8 @@ test("test_normal_when_range_scripts", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(RANGE_MARKDOWN, {
+  const html = render({
+    markdown: RANGE_MARKDOWN,
     config: { features: { "html-scripts": true } },
   });
   // 検証
@@ -4799,7 +4792,7 @@ test("test_normal_when_range_scripts_off", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(RANGE_MARKDOWN);
+  const html = render({ markdown: RANGE_MARKDOWN });
   // 検証
   const inner = innerHtml({ html, needle: 'class="mdmark-html"' });
   expect(inner).not.toContain("<style");
@@ -4835,7 +4828,8 @@ test("test_normal_when_range_scripts_both_languages", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, {
+  const html = render({
+    markdown,
     config: { features: { "html-scripts": true } },
   });
   // 検証
@@ -4880,8 +4874,8 @@ test("test_normal_when_page_marker_and_card_grid", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
-  const middleHtml = render(middle);
+  const html = render({ markdown });
+  const middleHtml = render({ markdown: middle });
   // 検証
   expect(html).not.toContain("page:");
   expect(html).not.toContain("mdmark-syntax-warning");
@@ -4933,8 +4927,10 @@ test("test_normal_when_mermaid_code_block", async () => {
     "",
   ].join("\n");
   // 実行
-  const enabled = render(block);
-  const disabled = render(`<!-- features: {"mermaid": false} -->\n\n${block}`);
+  const enabled = render({ markdown: block });
+  const disabled = render({
+    markdown: `<!-- features: {"mermaid": false} -->\n\n${block}`,
+  });
   // 検証
   expect(findTag({ html: enabled, needle: 'class="mdmark-code"' })).toContain(
     "data-mdmark-mermaid",
@@ -4972,7 +4968,7 @@ test("test_normal_when_frontmatter", async () => {
   // 準備
   const render = await loadRawRender();
   // 実行
-  const html = render(FRONTMATTER_MARKDOWN);
+  const html = render({ markdown: FRONTMATTER_MARKDOWN });
   // 検証
   for (const text of ["title: テスト", "tags: [a, b]", "<hr", "<h2"]) {
     expect(html).not.toContain(text);
@@ -4987,7 +4983,8 @@ test("test_normal_when_frontmatter_enabled", async () => {
   // 準備
   const render = await loadRawRender();
   // 実行
-  const html = render(FRONTMATTER_MARKDOWN, {
+  const html = render({
+    markdown: FRONTMATTER_MARKDOWN,
     config: { features: { frontmatter: true } },
   });
   // 検証
@@ -5021,7 +5018,8 @@ test("test_normal_when_frontmatter_unclosed", async () => {
   const render = await loadRender();
   const markdown = ["---", "", "段落", "", "## 見出し", ""].join("\n");
   // 実行
-  const html = render(markdown, {
+  const html = render({
+    markdown,
     config: { features: { frontmatter: true } },
   });
   // 検証
@@ -5056,7 +5054,8 @@ test("test_normal_when_included_has_frontmatter", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, {
+  const html = render({
+    markdown,
     config: { features: { frontmatter: true } },
     includes,
   });
@@ -5094,7 +5093,7 @@ test("test_normal_when_map_range", async () => {
     mapRange({ mermaid: MAP_C4_DEPLOYMENT }),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const ranges = findTags({ html, needle: 'class="mdmark-map"' });
   expect(ranges).toHaveLength(13);
@@ -5136,7 +5135,7 @@ test("test_normal_when_map_range", async () => {
   expect(html).not.toContain("-->");
   expect(html).not.toContain("<svg");
   expect(html).not.toContain("mdmark-diagram");
-  expect(render(markdown)).toBe(html);
+  expect(render({ markdown })).toBe(html);
 });
 
 // map の範囲の形の誤りを書き方の警告にし、印の知らないキーは無視する（正常系（map の書き方の誤り））
@@ -5162,7 +5161,7 @@ test("test_normal_when_map_written_wrongly", async () => {
     .map((...[part, index]) => `段落 P${index + 1}\n\n${part}`)
     .join("\n");
   // 実行
-  const html = render(`${markdown}\n段落 END\n`);
+  const html = render({ markdown: `${markdown}\n段落 END\n` });
   // 検証: 範囲ごとに切り分ける
   const pieces = html.split(/<p[^>]*>段落 P\d<\/p>/).slice(1);
   expect(pieces).toHaveLength(6);
@@ -5228,9 +5227,9 @@ test("test_normal_when_map_disabled", async () => {
   // 準備
   const render = await loadRender();
   // 実行
-  const html = render(
-    `<!-- features: {"map": false} -->\n\n${mapRange({ mermaid: MAP_FLOW, data: MAP_DATA })}`,
-  );
+  const html = render({
+    markdown: `<!-- features: {"map": false} -->\n\n${mapRange({ mermaid: MAP_FLOW, data: MAP_DATA })}`,
+  });
   // 検証
   expect(findTags({ html, needle: 'class="mdmark-map"' })).toHaveLength(0);
   expect(findTag({ html, needle: 'class="mdmark-code"' })).toContain(
@@ -5267,7 +5266,7 @@ test("test_normal_when_legacy_embed_args", async () => {
     libraries: { "test-lib": "https://example.invalid/test-lib.js" },
   };
   // 実行
-  const html = stripSourceLine(render(markdown, { config }));
+  const html = stripSourceLine(render({ markdown, config }));
   // 検証
   expect(html).not.toContain("mdmark-embed");
   const boxes = warningBodies(html).map(plainText);
@@ -5335,8 +5334,8 @@ test("test_normal_when_legacy_marks", async () => {
     details: "<!-- details -->",
   });
   // 実行
-  const legacyHtml = render(legacy);
-  const bareHtml = render(bare);
+  const legacyHtml = render({ markdown: legacy });
+  const bareHtml = render({ markdown: bare });
   // 検証
   const warnings =
     legacyHtml.match(/<div class="mdmark-syntax-warning"[^>]*>.*?<\/div>/gs) ??
@@ -5389,8 +5388,8 @@ test("test_normal_when_multiline_mark_args", async () => {
     ...table,
   ].join("\n");
   // 実行
-  const multilineHtml = render(multiline);
-  const oneLineHtml = render(oneLine);
+  const multilineHtml = render({ markdown: multiline });
+  const oneLineHtml = render({ markdown: oneLine });
   // 検証
   expect(multilineHtml).toBe(oneLineHtml);
   expect(multilineHtml).toContain('data-total="1:sum"');
@@ -5426,7 +5425,7 @@ test("test_normal_when_mark_args_not_json", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const boxes = warningBodies(html);
   expect(boxes).toHaveLength(3);
@@ -5463,7 +5462,7 @@ test("test_normal_when_line_start", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(codeTitles(html)).toEqual(["src/app.ts の抜粋"]);
   const lines = codeLineTags(codeBlocks(html)[0] ?? "");
@@ -5500,7 +5499,7 @@ test("test_normal_when_include_lines_not_allowed", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown, { includes });
+  const html = render({ markdown, includes });
   // 検証
   expect(html).not.toContain("mdmark-include");
   const [markdownLines = "", both = "", ...rest] =
@@ -5527,7 +5526,7 @@ test("test_normal_when_board_value_icons", async () => {
   ].join("\n");
   const markdown = `<!-- view: {"board": {"group": {"column": "状態"}, "values": {"未着手": {"icon": "inbox"}, "保留": {"icon": "flag"}}}} -->\n\n${table}\n\n<!-- /view -->\n`;
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const [view] = startTags({ html, tagName: "div" }).filter((tag) =>
     tag.includes("mdmark-view"),
@@ -5590,7 +5589,7 @@ test("test_normal_when_tree_lines_without_tree_language", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証: 警告とコードブロック・ファイルツリーを出る順に並べる
   const order = [
     ...html.matchAll(
@@ -5651,8 +5650,8 @@ test("test_normal_when_id_link_resolved", async () => {
       ? `https://docs.example.com/${href.slice("id:".length)}`
       : undefined;
   // 実行
-  const html = render(markdown, { resolveIdLink });
-  const without = render(markdown);
+  const html = render({ markdown, resolveIdLink });
+  const without = render({ markdown });
   // 検証
   const anchor = ({ source, text }: { source: string; text: string }) =>
     [...source.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)].find(
@@ -5713,7 +5712,8 @@ test("test_normal_when_glossary_alias_row", async () => {
   const markdown =
     '<!-- glossary: {"alias_row": "terms"} -->\n\nマークを記載する。\n';
   // 実行
-  const html = render(markdown, {
+  const html = render({
+    markdown,
     aliases: ALIAS_ROW_ALIASES,
     path: "docs/guide/用語集.mark.md",
   });
@@ -5753,7 +5753,7 @@ test("test_normal_when_glossary_alias_row_missing", async () => {
   const markdown =
     '<!-- glossary: {"alias_row": "glossary-terms"} -->\n\n後の段落。\n';
   // 実行
-  const html = render(markdown, { aliases: ALIAS_ROW_ALIASES });
+  const html = render({ markdown, aliases: ALIAS_ROW_ALIASES });
   // 検証
   expect(html).not.toContain("<table");
   const warnings = warningBodies(html);
@@ -5790,7 +5790,7 @@ test("test_normal_when_tabs_wrap_specified", async () => {
     )
     .join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const opens = html.match(/<div class="mdmark-tabs"[^>]*>/g);
   expect(opens).toEqual([
@@ -5849,7 +5849,7 @@ test("test_normal_when_view_sort_order", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const parts = html.split('<div class="mdmark-view"');
   expect(parts).toHaveLength(3);
@@ -5926,7 +5926,7 @@ test("test_normal_when_compare", async () => {
     compareRange("<!-- compare -->"),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(
     startTags({ html, tagName: "div" }).filter((tag) =>
@@ -5975,7 +5975,7 @@ test("test_normal_when_compare_folded", async () => {
     ),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const details = html.split("<details").slice(1);
   expect(details).toHaveLength(2);
@@ -6021,7 +6021,7 @@ test("test_normal_when_compare_invalid", async () => {
     compareRange('<!-- compare: {"mode": "split"} -->'),
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   const warnings = html.split('<div class="mdmark-syntax-warning"').slice(1);
   expect(warnings).toHaveLength(3);

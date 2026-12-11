@@ -35,13 +35,13 @@ export type MdmarkGlossaryEntry = {
   avoid?: string[] | undefined;
 };
 
-/** `collectReferences` が返却し、`mount`・`render` の `opts.references` が受け取る参照の表 */
+/** `collectReferences` が返却し、`mount`・`render` の `references` が受け取る参照の表 */
 export type MdmarkReferences = {
   /** 文書の `id` から、その文書を参照している文書の `id` の並び */
   backlinks: Record<string, string[]>;
   /** 各文書の用語集の表から入れた用語 */
   glossary: MdmarkGlossaryEntry[];
-  /** 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`opts.index` の `docs` を使用する */
+  /** 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`index` の `docs` を使用する */
   docs?: MdmarkIndexDoc[] | undefined;
 };
 
@@ -282,7 +282,7 @@ const matchedAliases = ({
   }
   forEachInline({
     tokens,
-    callback: (inline) => {
+    callback: ({ inline }) => {
       for (const position of matchableChildren(inline)) {
         const content = inline.children?.[position]?.content ?? "";
         for (const found of findWords({ text: content, words: aliases })) {

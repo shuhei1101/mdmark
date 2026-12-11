@@ -283,9 +283,13 @@ const readInside = ({
 };
 
 /** 関係の行なら、関係を足す */
-const readRelation = (
-  ...[reading, text]: [reading: ClassReading, text: string]
-): boolean => {
+const readRelation = ({
+  reading,
+  text,
+}: {
+  reading: ClassReading;
+  text: string;
+}): boolean => {
   const match = RELATION_RE.exec(text);
   if (!match?.[1] || !match[5] || !match[8]) return false;
   const left = LEFT_ENDS[match[4] ?? ""];
@@ -357,9 +361,9 @@ const applyClassTail = ({
 
 /** 行の読み方（先に当たった読み方で読む） */
 const READERS: Array<
-  (...args: [reading: ClassReading, text: string, line: number]) => boolean
+  (args: { reading: ClassReading; text: string; line: number }) => boolean
 > = [
-  (...[reading, text, line]) => {
+  ({ reading, text, line }) => {
     const match = NAMESPACE_RE.exec(text);
     if (!match?.[1]) return false;
     if (!reading.namespaces.includes(match[1]))
@@ -371,7 +375,7 @@ const READERS: Array<
     reading.spaces.push({ id: match[1], line });
     return true;
   },
-  (...[reading, text, line]) => {
+  ({ reading, text, line }) => {
     const match = CLASS_OPEN_RE.exec(text);
     if (!match?.[1]) return false;
     const item = ensureClass({ reading, raw: match[1], generic: match[2] });
@@ -379,7 +383,7 @@ const READERS: Array<
     reading.open = { item, line };
     return true;
   },
-  (...[reading, text]) => {
+  ({ reading, text }) => {
     const match = CLASS_RE.exec(text);
     if (!match?.[1]) return false;
     applyClassTail({
@@ -391,13 +395,13 @@ const READERS: Array<
     });
     return true;
   },
-  (...[reading, text]) => {
+  ({ reading, text }) => {
     const match = ANNOTATION_RE.exec(text);
     if (!match?.[1] || !match[2]) return false;
     ensureClass({ reading, raw: match[2] }).annotation = match[1];
     return true;
   },
-  (...[reading, text]) => {
+  ({ reading, text }) => {
     const match = NOTE_RE.exec(text);
     if (!match || match[2] === undefined) return false;
     reading.notes.push({
@@ -411,13 +415,13 @@ const READERS: Array<
     return true;
   },
   readRelation,
-  (...[reading, text]) => {
+  ({ reading, text }) => {
     const match = MEMBER_RE.exec(text);
     if (!match?.[1] || !match[2]) return false;
     ensureClass({ reading, raw: match[1] }).members.push(parseMember(match[2]));
     return true;
   },
-  (...[reading, text]) => {
+  ({ reading, text }) => {
     if (text !== "}" || reading.spaces.length === 0) return false;
     reading.spaces.pop();
     return true;
@@ -481,7 +485,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
       continue;
     }
     if (IGNORED_RE.test(text)) continue;
-    if (!READERS.some((read) => read(reading, text, line)))
+    if (!READERS.some((read) => read({ reading, text, line })))
       problems.push(unreadable({ line, raw }));
   }
   problems.push(...unclosedProblems(reading));

@@ -1,6 +1,6 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
-import { unchecked } from "../../../tests/unchecked.ts";
+import { unchecked } from "../unchecked.ts";
 import { EXTENSION_ID } from "./helpers.ts";
 
 /** コマンドの ID と表示名 */

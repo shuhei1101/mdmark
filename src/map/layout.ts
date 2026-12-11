@@ -1110,7 +1110,7 @@ const layoutBox = ({
 };
 
 type Heap = {
-  push: (...args: [cost: number, value: number]) => void;
+  push: (args: { cost: number; value: number }) => void;
   pop: () => number | undefined;
   size: () => number;
 };
@@ -1120,7 +1120,7 @@ const createHeap = (): Heap => {
   let values = new Int32Array(1024);
   let length = 0;
   return {
-    push: (...[cost, value]) => {
+    push: ({ cost, value }) => {
       if (length === costs.length) {
         const nextCosts = new Float64Array(length * 2);
         nextCosts.set(costs);
@@ -1472,7 +1472,7 @@ type Leg = {
   mask: number;
   center: { x: number; y: number; w: number; h: number };
   /** 着く点へ向き dir で着いたときに加える重み（無ければ 0） */
-  arrive?: (...args: [point: number, dir: number]) => number;
+  arrive?: (args: { point: number; dir: number }) => number;
 };
 
 /** 残りの距離と、まだ出入りしていない祖先の枠の数（どちらも少なく見積もる） */
@@ -1515,7 +1515,7 @@ const visitSteps = ({
 }: {
   routing: Routing;
   state: number;
-  visit: (...args: [next: number, cost: number]) => void;
+  visit: (args: { next: number; cost: number }) => void;
 }): void => {
   const { grid, cells } = routing;
   const { xs, ys, nx, ny } = grid;
@@ -1542,10 +1542,10 @@ const visitSteps = ({
       bitCount(cells.maskAt[point] ^ cells.maskAt[next]) *
       MAP_LAYOUT.borderCost;
     const reuse = reuseCost({ routing, step: { point, next, d } });
-    visit(
-      next * 4 + d,
-      length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
-    );
+    visit({
+      next: next * 4 + d,
+      cost: length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
+    });
   }
 };
 
@@ -1588,19 +1588,19 @@ const search = ({
     const cost = start.cost ?? 0;
     if (cost >= best[state]) continue;
     best[state] = cost;
-    heap.push(cost + heuristic(start.point), state);
+    heap.push({ cost: cost + heuristic(start.point), value: state });
   }
   const arrive = leg.arrive ?? (() => 0);
   let current = -1;
-  const relax = (...[next, cost]: [next: number, cost: number]): void => {
+  const relax = ({ next, cost }: { next: number; cost: number }): void => {
     const nextCost =
       best[current] +
       cost +
-      (leg.to.has(next >> 2) ? arrive(next >> 2, next & 3) : 0);
+      (leg.to.has(next >> 2) ? arrive({ point: next >> 2, dir: next & 3 }) : 0);
     if (nextCost < best[next]) {
       best[next] = nextCost;
       back[next] = current;
-      heap.push(nextCost + heuristic(next >> 2), next);
+      heap.push({ cost: nextCost + heuristic(next >> 2), value: next });
     }
   };
   let reached = -1;
@@ -1636,7 +1636,7 @@ const legsOf = ({
     })),
     {
       to: new Set(goals.map((goal) => goal.point)),
-      arrive: (...[point, dir]: [point: number, dir: number]): number => {
+      arrive: ({ point, dir }: { point: number; dir: number }): number => {
         const goal = goals.find((item) => item.point === point);
         if (goal === undefined) return 0;
         const inward = (goal.dir + 2) & 3;
@@ -2150,12 +2150,13 @@ const endCountsOf = (wires: PlacedWire[]): Map<string, number> => {
 };
 
 /** 2 点の間の縦か横の区間（斜め・長さ 0 は undefined） */
-const segmentOf = (
-  ...[[p, q], at]: [
-    arg0: [[number, number], [number, number]],
-    at: { wire: number; index: number },
-  ]
-): Segment | undefined => {
+const segmentOf = ({
+  segment: [p, q],
+  at,
+}: {
+  segment: [[number, number], [number, number]];
+  at: { wire: number; index: number };
+}): Segment | undefined => {
   if (p[0] === q[0] && p[1] === q[1]) return undefined;
   if (p[1] !== q[1] && p[0] !== q[0]) return undefined;
   const axis = p[1] === q[1] ? 0 : 1;
@@ -2192,9 +2193,12 @@ const segmentsOf = (wires: PlacedWire[]): Segment[] => {
   return wires.flatMap((...[{ points }, wire]) =>
     points.slice(1).flatMap((...[q, index]) => {
       if (isSharedEnd({ points, context: { index, shared } })) return [];
-      const segment = segmentOf([points[index], q], {
-        wire,
-        index,
+      const segment = segmentOf({
+        segment: [points[index], q],
+        at: {
+          wire,
+          index,
+        },
       });
       return segment ? [segment] : [];
     }),

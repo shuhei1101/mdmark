@@ -1330,16 +1330,20 @@ const renderTableBody = ({
   }
   const drawers: string[] = [];
   /** 列の見出しのセル（ボタンを付けるときは、ドロワーを `drawers` に足す） */
-  const headCell = (
-    ...[column, index]: [column: string, index: number]
-  ): string => {
+  const headCell = ({
+    column,
+    index,
+  }: {
+    column: string;
+    index: number;
+  }): string => {
     const cell = renderHeadCell({ context, cell: { column, index } });
     drawers.push(cell.drawer);
     return cell.html;
   };
   const head = options.headRows
     ? renderHeadRows({ headRows: options.headRows, columns, headCell })
-    : `<tr>${columns.map(headCell).join("")}</tr>`;
+    : `<tr>${columns.map((...[column, index]) => headCell({ column, index })).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter((rowIndex) =>
     rowMatches({ context, row: rows[rowIndex] ?? [], rowIndex }),
@@ -2559,7 +2563,7 @@ const renderHeadRows = ({
 }: {
   headRows: TableHeadCell[][];
   columns: string[];
-  headCell: (...args: [column: string, index: number]) => string;
+  headCell: (args: { column: string; index: number }) => string;
 }): string => {
   const bottom = bottomHeadCells(
     headRows.map((cells) =>
@@ -2582,10 +2586,10 @@ const renderHeadRows = ({
           const scope = colspan > 1 ? "colgroup" : "col";
           if (column >= 0) {
             // 列のボタンを持つセルに、セルの結合の属性を追加する
-            return headCell(columns[column] ?? cell.html, column).replace(
-              "<th",
-              `<th${spans} scope="${scope}"`,
-            );
+            return headCell({
+              column: columns[column] ?? cell.html,
+              index: column,
+            }).replace("<th", `<th${spans} scope="${scope}"`);
           }
           return `<th${spans} scope="${scope}">${escapeHtml(plainText(cell.html))}</th>`;
         })

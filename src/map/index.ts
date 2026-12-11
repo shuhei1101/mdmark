@@ -89,12 +89,10 @@ type SequenceEntry = {
   range: HTMLElement;
   playsOver: number | undefined;
   source: string;
-  attach: (
-    ...args: [
-      onStep: (message: number | undefined) => void,
-      follow: (message: number) => void,
-    ]
-  ) => void;
+  attach: (args: {
+    onStep: (message: number | undefined) => void;
+    follow: (message: number) => void;
+  }) => void;
   /** 構成図の上を強調しているか */
   driving: boolean;
   clear: () => void;
@@ -331,7 +329,7 @@ const sequenceEntry = ({
     source: source.mermaid ?? "",
     driving: false,
     clear: () => {},
-    attach: (...[onStep, follow]) => {
+    attach: ({ onStep, follow }) => {
       const handle = attachMapSequence({
         range,
         config: context.config,
@@ -408,8 +406,8 @@ const linkSequence = ({
   /** 構成図に無い相手のメッセージか */
   const outside = (item: SequenceMessage): boolean =>
     missing.has(item.from) || missing.has(item.to);
-  entry.attach(
-    (message) => {
+  entry.attach({
+    onStep: (message) => {
       const flow = targetOf();
       if (!flow) return;
       const item =
@@ -424,14 +422,14 @@ const linkSequence = ({
       }
     },
     // メッセージへ移ったら、構成図の図の枠の中も送り手と受け手のノードが収まる倍率と位置へ移す（構成図に無い相手のメッセージは除く）
-    (message) => {
+    follow: (message) => {
       const item = sequence.messages[message];
       if (item === undefined || outside(item)) return;
       const target = targetOf();
       target?.resumeFollow();
       target?.follow([item.from, item.to]);
     },
-  );
+  });
   // plays_over で指した構成図に無い参加者を、シーケンス図の前の書き方の警告にする
   const ids =
     entry.playsOver === undefined
@@ -462,7 +460,7 @@ export type MapHooks = {
   raw?: boolean | undefined;
   /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
   wheelZoom?: boolean | undefined;
-  /** `mount` の `opts.icons`。まとめていない名前の図のアイコンを先にここから探す */
+  /** `mount` の `icons`。まとめていない名前の図のアイコンを先にここから探す */
   icons?: Record<string, MdmarkIconNode> | undefined;
   /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
   states?: Map<string, Partial<MapState>> | undefined;

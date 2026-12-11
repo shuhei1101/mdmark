@@ -159,7 +159,7 @@ const isFilled = (value: unknown): value is string => {
 type StepCheck = {
   item: Record<string, unknown>;
   where: string;
-  problem: (...args: [where: string, message: string]) => void;
+  problem: (args: { where: string; message: string }) => void;
   /** 空でない文字列の必須のプロパティを検める */
   requireString: (key: string) => void;
   /** `file` が設定か索引を指すことを検める */
@@ -174,10 +174,10 @@ const checkSetDefault = (check: StepCheck): void => {
   const hasValue = "value" in item;
   const hasAsk = item.ask !== undefined;
   if (hasValue === hasAsk) {
-    problem(
-      `${where}.value`,
-      "value か ask のどちらか 1 つだけを記載してください。",
-    );
+    problem({
+      where: `${where}.value`,
+      message: "value か ask のどちらか 1 つだけを記載してください。",
+    });
   }
   if (hasAsk) {
     requireString("ask");
@@ -191,18 +191,18 @@ const checkMapValues = (check: StepCheck): void => {
   requireString("key");
   const mapping = item.mapping;
   if (!isRecord(mapping)) {
-    problem(
-      `${where}.mapping`,
-      "mapping は元の値と新しい値の表で記載してください。",
-    );
+    problem({
+      where: `${where}.mapping`,
+      message: "mapping は元の値と新しい値の表で記載してください。",
+    });
     return;
   }
   for (const [from, to] of Object.entries(mapping)) {
     if (typeof to === "string" && Object.hasOwn(mapping, to)) {
-      problem(
-        `${where}.mapping`,
-        `${from} の新しい値 ${to} が元の値にもあります。もう一度適用しても変わらないよう、新しい値は元の値にしないでください。`,
-      );
+      problem({
+        where: `${where}.mapping`,
+        message: `${from} の新しい値 ${to} が元の値にもあります。もう一度適用しても変わらないよう、新しい値は元の値にしないでください。`,
+      });
     }
   }
 };
@@ -213,10 +213,11 @@ const checkReplaceMark = (check: StepCheck): void => {
   requireString("from");
   requireString("to");
   if (isFilled(item.from) && isFilled(item.to) && item.to.includes(item.from)) {
-    problem(
-      `${where}.to`,
-      "to が from を含みます。もう一度適用しても変わらないよう、to は from を含まないようにしてください。",
-    );
+    problem({
+      where: `${where}.to`,
+      message:
+        "to が from を含みます。もう一度適用しても変わらないよう、to は from を含まないようにしてください。",
+    });
   }
 };
 
@@ -229,10 +230,10 @@ const checkCall = (check: StepCheck): void => {
     isFilled(script) &&
     !SCRIPT_EXTENSIONS.some((extension) => script.endsWith(extension))
   ) {
-    problem(
-      `${where}.script`,
-      `script の拡張子は ${SCRIPT_EXTENSIONS.join(" か ")} で記載してください。TypeScript は JavaScript にしたものを配置します。`,
-    );
+    problem({
+      where: `${where}.script`,
+      message: `script の拡張子は ${SCRIPT_EXTENSIONS.join(" か ")} で記載してください。TypeScript は JavaScript にしたものを配置します。`,
+    });
   }
   const files = item.files;
   const valid =
@@ -242,10 +243,11 @@ const checkCall = (check: StepCheck): void => {
       (file) => typeof file === "string" && CALL_FILES.includes(file),
     );
   if (!valid) {
-    problem(
-      `${where}.files`,
-      "files は config・index・documents のうち 1 つ以上の並びで記載してください。",
-    );
+    problem({
+      where: `${where}.files`,
+      message:
+        "files は config・index・documents のうち 1 つ以上の並びで記載してください。",
+    });
   }
 };
 
@@ -273,24 +275,24 @@ const checkCommonKeys = ({
 }): void => {
   const { item, where, problem } = check;
   if (!isFilled(item.description)) {
-    problem(
-      `${where}.description`,
-      "description は空でない文字列で記載してください。",
-    );
+    problem({
+      where: `${where}.description`,
+      message: "description は空でない文字列で記載してください。",
+    });
   }
   if (item.destructive !== undefined && typeof item.destructive !== "boolean") {
-    problem(
-      `${where}.destructive`,
-      "destructive は true か false で記載してください。",
-    );
+    problem({
+      where: `${where}.destructive`,
+      message: "destructive は true か false で記載してください。",
+    });
   }
   const allowed: string[] = [...COMMON_KEYS, ...STEP_KEYS[op]];
   for (const key of Object.keys(item)) {
     if (!allowed.includes(key)) {
-      problem(
-        `${where}.${key}`,
-        `${op} が持たないキーです。削除してください。`,
-      );
+      problem({
+        where: `${where}.${key}`,
+        message: `${op} が持たないキーです。削除してください。`,
+      });
     }
   }
 };
@@ -303,18 +305,19 @@ const validateStep = ({
 }: {
   item: unknown;
   where: string;
-  problem: (...args: [where: string, message: string]) => void;
+  problem: (args: { where: string; message: string }) => void;
 }): void => {
   if (!isRecord(item)) {
-    problem(where, "手順はキーと値で記載してください。");
+    problem({ where, message: "手順はキーと値で記載してください。" });
     return;
   }
   const op = item.op;
   if (typeof op !== "string" || !isStepOp(op)) {
-    problem(
-      `${where}.op`,
-      "op は rename_key・set_default・map_values・replace_mark・call のどれかで記載してください。",
-    );
+    problem({
+      where: `${where}.op`,
+      message:
+        "op は rename_key・set_default・map_values・replace_mark・call のどれかで記載してください。",
+    });
     return;
   }
   const kind = op;
@@ -324,18 +327,18 @@ const validateStep = ({
     problem,
     requireString: (key) => {
       if (!isFilled(item[key])) {
-        problem(
-          `${where}.${key}`,
-          `${key} は空でない文字列で記載してください。`,
-        );
+        problem({
+          where: `${where}.${key}`,
+          message: `${key} は空でない文字列で記載してください。`,
+        });
       }
     },
     requireStepFile: () => {
       if (typeof item.file !== "string" || !STEP_FILES.includes(item.file)) {
-        problem(
-          `${where}.file`,
-          "file は config か index で記載してください。",
-        );
+        problem({
+          where: `${where}.file`,
+          message: "file は config か index で記載してください。",
+        });
       }
     },
   };
@@ -355,21 +358,27 @@ export const validateSteps = ({
   problems: string[];
 } => {
   const problems: string[] = [];
-  const problem = (...[where, message]: [where: string, message: string]) => {
+  const problem = ({ where, message }: { where: string; message: string }) => {
     problems.push(`${file}: ${where}: ${message}`);
   };
   if (!isRecord(raw)) {
-    problem("steps", "steps の並びを記載してください。");
+    problem({ where: "steps", message: "steps の並びを記載してください。" });
     return { steps: [], problems };
   }
   for (const key of Object.keys(raw)) {
     if (key !== "steps") {
-      problem(key, "steps 以外のキーは記載できません。削除してください。");
+      problem({
+        where: key,
+        message: "steps 以外のキーは記載できません。削除してください。",
+      });
     }
   }
   const steps = raw.steps;
   if (!Array.isArray(steps)) {
-    problem("steps", "steps は手順の並びで記載してください。");
+    problem({
+      where: "steps",
+      message: "steps は手順の並びで記載してください。",
+    });
     return { steps: [], problems };
   }
   for (const [index, item] of steps.entries()) {
@@ -449,10 +458,10 @@ export const loadMigrationVersions = async (options: {
     .filter(
       (name) =>
         VERSION_PATTERN.test(name) &&
-        compareVersions(name, options.from) > 0 &&
-        compareVersions(name, options.to) <= 0,
+        compareVersions({ a: name, b: options.from }) > 0 &&
+        compareVersions({ a: name, b: options.to }) <= 0,
     )
-    .sort(compareVersions);
+    .sort((...[a, b]) => compareVersions({ a, b }));
   const loaded: MigrationVersion[] = [];
   const problems: string[] = [];
   for (const version of versions) {

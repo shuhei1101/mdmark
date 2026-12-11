@@ -84,7 +84,7 @@ const convertFirst = async ({
   features = {},
 }: {
   markdown: string;
-  features?: {};
+  features?: Record<string, boolean>;
 }) => {
   const { splitPureBlocks, convertPureBlock } = await loadBlocks();
   const [block] = splitPureBlocks({ markdown, features });

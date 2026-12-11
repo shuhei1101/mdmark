@@ -189,9 +189,13 @@ export class MdmarkTableElement extends BaseElement {
   }
 
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する */
-  #stateToApply(
-    ...[columns, valid]: [columns: MdmarkTableColumn[], valid: boolean]
-  ): TableState | undefined {
+  #stateToApply({
+    columns,
+    valid,
+  }: {
+    columns: MdmarkTableColumn[];
+    valid: boolean;
+  }): TableState | undefined {
     const previous = this.querySelector<HTMLElement>(".mdmark-table");
     if (this.#assignedState && valid) {
       return toInternalState({
@@ -220,7 +224,10 @@ export class MdmarkTableElement extends BaseElement {
       state: this.#assignedState,
       editCaret: this.#editCaret,
     });
-    const state = this.#stateToApply(this.#columns, issue === undefined);
+    const state = this.#stateToApply({
+      columns: this.#columns,
+      valid: issue === undefined,
+    });
     this.#detach?.();
     this.#detach = undefined;
     if (issue) {
@@ -367,9 +374,13 @@ export class MdmarkTableElement extends BaseElement {
   /** 行とセルの操作の通知先（要素のイベントを送信する） */
   #handlers(spec: TableSpec) {
     const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
-    const readValue = (
-      ...[key, column]: [key: string, column: number]
-    ): MdmarkTableValue | string[] => {
+    const readValue = ({
+      key,
+      column,
+    }: {
+      key: string;
+      column: number;
+    }): MdmarkTableValue | string[] => {
       const columnKey = spec.columns[column]?.key ?? "";
       const edited = this.#edits.get(editKey({ row: key, column: columnKey }));
       return edited ?? rowOf.get(key)?.values[columnKey] ?? null;
@@ -411,17 +422,19 @@ export class MdmarkTableElement extends BaseElement {
         );
       },
       addInput: this.#addInput(spec),
-      renderCell: (
-        ...[cell, key, column]: [
-          cell: HTMLTableCellElement,
-          key: string,
-          column: number,
-        ]
-      ) => {
+      renderCell: ({
+        cell,
+        key,
+        column,
+      }: {
+        cell: HTMLTableCellElement;
+        key: string;
+        column: number;
+      }) => {
         const definition = spec.columns[column];
         const row = rowOf.get(key);
         if (definition?.render && row) {
-          const value = readValue(key, column);
+          const value = readValue({ key, column });
           renderCellContent({
             cell,
             column: definition,

@@ -62,7 +62,7 @@ export const chartItemText = (item: ChartItem): string => {
 /** グラフの項目のツールチップを集める入れ物 */
 type ItemTips = {
   /** ツールチップを追加し、項目に付ける属性（先頭に空白）を返却する */
-  attrs: (...args: [label: string, value: string]) => string;
+  attrs: (args: { label: string; value: string }) => string;
   /** 追加したツールチップの HTML */
   html: () => string;
 };
@@ -71,7 +71,7 @@ type ItemTips = {
 const createItemTips = (prefix: string): ItemTips => {
   const rendered: string[] = [];
   return {
-    attrs: (...[label, value]) => {
+    attrs: ({ label, value }) => {
       const n = rendered.length + 1;
       const id = `${prefix}-tip-${n}`;
       const owner = `item:${n}`;
@@ -487,7 +487,10 @@ const tickedAttrs = ({
   item: { name: string; position: number; value: number };
 }): string => {
   const { name, position, value } = item;
-  return input.tips.attrs(name, `${input.ticks[position] ?? ""}: ${value}`);
+  return input.tips.attrs({
+    label: name,
+    value: `${input.ticks[position] ?? ""}: ${value}`,
+  });
 };
 
 /** 目盛りの軸のグラフのスクリーンリーダー: 系列ごとに目盛りと値を並べる */
@@ -914,7 +917,7 @@ const pieChart = (options: {
       sweep,
     });
     svg.push(
-      `<g data-series="${n}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${n})"${tips.attrs(item.name, `${item.value}${unit}（${percents[index]}%）`)}></path></g>`,
+      `<g data-series="${n}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${n})"${tips.attrs({ label: item.name, value: `${item.value}${unit}（${percents[index]}%）` })}></path></g>`,
     );
     const middle = angle + sweep / 2;
     const lx = cx + (radius + labelGap) * Math.cos(middle);
@@ -1075,14 +1078,14 @@ const scatterChart = ({
   series.forEach((...[entry, index]) => {
     const n = index + 1;
     const marks = entry.points.map(([x = 0, y = 0, size = 0]) => {
-      const attrs = tips.attrs(
-        entry.name,
-        chartItemText({
+      const attrs = tips.attrs({
+        label: entry.name,
+        value: chartItemText({
           type: bubble ? "bubble" : "scatter",
           point: [x, y, size],
           definition,
         }),
-      );
+      });
       if (!bubble) {
         return (
           pointSvg({
@@ -1226,7 +1229,11 @@ const comboChart = ({
     entry: MdmarkChartSeries;
     position: number;
     value: number;
-  }) => tips.attrs(entry.name, `${ticks[position] ?? ""}: ${value}`);
+  }) =>
+    tips.attrs({
+      label: entry.name,
+      value: `${ticks[position] ?? ""}: ${value}`,
+    });
   const lines: string[] = [];
   series.forEach((...[entry, index]) => {
     const n = index + 1;

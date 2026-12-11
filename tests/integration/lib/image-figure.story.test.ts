@@ -8,7 +8,7 @@ afterAll(holder.close);
 
 /** 画像の図のストーリーを開き、図と中の要素の位置を返却する */
 const open = async (id: string) => {
-  const page = await holder.openStory(`parts-imagefigure--${id}`);
+  const page = await holder.openStory({ id: `parts-imagefigure--${id}` });
   const layout = await page.evaluate(() => {
     const root = document.querySelector(".mdmark") as HTMLElement;
     const figure = root.querySelector("figure.mdmark-image") as HTMLElement;

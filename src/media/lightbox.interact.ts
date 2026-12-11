@@ -166,7 +166,7 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
             size,
             tools: head,
             keyTargets: [stage, head],
-            onChange: (...[scale, fit]) => {
+            onChange: ({ zoom: scale, fit }) => {
               view.scale = scale;
               view.fit = fit;
               const zoomed = scale > fit + ZOOM_EPSILON;

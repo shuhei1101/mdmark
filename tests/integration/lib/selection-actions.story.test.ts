@@ -26,7 +26,7 @@ const open = ({
   id: string;
   viewport?: Viewport;
 }): Promise<Page> =>
-  holder.openStory(`parts-selectionactions--${id}`, viewport);
+  holder.openStory({ id: `parts-selectionactions--${id}`, viewport });
 
 /** コメントのボタンと選んだ箇所のボタンの位置・名前・中身・外観 */
 const measure = (page: Page) =>

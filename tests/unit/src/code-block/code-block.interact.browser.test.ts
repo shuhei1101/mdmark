@@ -281,7 +281,7 @@ test("test_attach_code_wraps", async () => {
   const { attachCodeWraps } = await loadCodeBlocks();
   const { root } = createRoot(WRAP_DOC);
   await attachTrees(root);
-  detachers.push(attachCodeWraps(root, { defaultWrap: false }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: false } }));
   const toggles = wrapToggles(root);
   const before = toggles.map((toggle) => toggle.getAttribute("aria-pressed"));
   // 実行
@@ -315,7 +315,7 @@ test("test_attach_code_wraps_when_default_wrap", async () => {
   );
   await attachTrees(root);
   // 実行
-  detachers.push(attachCodeWraps(root, { defaultWrap: true }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: true } }));
   // 検証
   expect(wrapStates(root)).toEqual([true, true]);
   expect(
@@ -330,9 +330,12 @@ test("test_attach_code_wraps_when_updated", async () => {
   const partStates: PartStates = new Map();
   const first = createRoot(WRAP_DOC);
   await attachTrees(first.root);
-  const detach = attachCodeWraps(first.root, {
-    defaultWrap: false,
-    partStates,
+  const detach = attachCodeWraps({
+    root: first.root,
+    options: {
+      defaultWrap: false,
+      partStates,
+    },
   });
   wrapToggles(first.root)[0]?.click();
   detach();
@@ -341,7 +344,10 @@ test("test_attach_code_wraps_when_updated", async () => {
   const second = createRoot(WRAP_DOC);
   await attachTrees(second.root);
   detachers.push(
-    attachCodeWraps(second.root, { defaultWrap: false, partStates }),
+    attachCodeWraps({
+      root: second.root,
+      options: { defaultWrap: false, partStates },
+    }),
   );
   // 検証: 1 つ目は押した後の状態、ほかは描いた直後の状態
   expect(wrapStates(second.root)).toEqual([false, false, false]);
@@ -359,7 +365,7 @@ test("test_attach_code_wraps_when_order", async () => {
   const { root } = createRoot(tsBlock(["const a = 1;"]));
   detachers.push(attachCodeCopy(root));
   // 実行
-  detachers.push(attachCodeWraps(root, { defaultWrap: false }));
+  detachers.push(attachCodeWraps({ root, options: { defaultWrap: false } }));
   // 検証
   const meta = root.querySelector(".mdmark-code-bar .mdmark-code-meta");
   const buttons = [...(meta?.querySelectorAll("button") ?? [])].map(

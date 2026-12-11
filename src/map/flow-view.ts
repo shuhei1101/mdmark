@@ -105,19 +105,18 @@ export type MapFlowExtension = {
   /** 全て閉じるで閉じる、グループのほかの ID（ER 図のテーブル） */
   collapsibles?: string[];
   /** 自動配置の後に、線の経路を引き直す */
-  rewire?: (
-    ...args: [layout: MapLayout, view: { collapsed: string[] }]
-  ) => MapLayout["wires"];
+  rewire?: (args: {
+    layout: MapLayout;
+    view: { collapsed: string[] };
+  }) => MapLayout["wires"];
   /** renderMapFlow の代わりに図の中身を描く部品 */
   render?: (args: MapFlowArgs) => MapPart;
   /** 強調を当てた後に呼ぶ（行が増える関連のマーカー・同じ状態への遷移を描き直す） */
-  afterRender?: (
-    ...args: [
-      figure: HTMLElement,
-      layout: MapLayout,
-      view: { selected: Set<string>; step: number | undefined },
-    ]
-  ) => void;
+  afterRender?: (args: {
+    figure: HTMLElement;
+    layout: MapLayout;
+    view: { selected: Set<string>; step: number | undefined };
+  }) => void;
   /** 選んだノードから残すノードと線（undefined なら構成図の選び方） */
   selectionOf?: (
     selected: Set<string>,
@@ -1011,9 +1010,13 @@ export const attachMapFlow = ({
       '[data-tool="reset"]',
     );
     if (reset) reset.disabled = resetDisabled(state);
-    extension?.afterRender?.(figure, layout, {
-      selected,
-      step: currentStep,
+    extension?.afterRender?.({
+      figure,
+      layout,
+      view: {
+        selected,
+        step: currentStep,
+      },
     });
   };
   /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す */
@@ -1137,7 +1140,10 @@ export const attachMapFlow = ({
     const rewired: MapLayout = extension?.rewire
       ? {
           ...placed,
-          wires: extension.rewire(placed, { collapsed: state.collapsed }),
+          wires: extension.rewire({
+            layout: placed,
+            view: { collapsed: state.collapsed },
+          }),
         }
       : placed;
     const ported = { ...rewired, wires: spreadWireEnds(rewired) };
@@ -1206,7 +1212,7 @@ export const attachMapFlow = ({
     };
   };
   /** 全画面のモーダルの図に操作を付け直し、閉じたら元の図を共有する状態から再配置する */
-  const attachModal: AttachModal = (modalFigure) => {
+  const attachModal: AttachModal = ({ modal: modalFigure }) => {
     const handle = attachMapFlow({
       range,
       config,
@@ -1712,7 +1718,7 @@ export const attachMapFlow = ({
       apply: (step) => {
         applyStep({ step, steps });
       },
-      onStep: (step) => {
+      onStep: ({ step }) => {
         follower.resume();
         follower.reveal(step.nodes);
       },

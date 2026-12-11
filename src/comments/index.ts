@@ -400,7 +400,7 @@ export const attachComments = async (options: {
 
   // ─── 修正と削除の反映 ───
   /** 修正できたコメントの本文を、記録したコメントとマーカーに付いたコメントで書き換える */
-  const onUpdated = (...[id, body]: [id: string, body: string]): void => {
+  const onUpdated = ({ id, body }: { id: string; body: string }): void => {
     const replace = (comment: MdmarkComment): MdmarkComment =>
       comment.id === id ? { ...comment, body } : comment;
     comments = comments.map(replace);

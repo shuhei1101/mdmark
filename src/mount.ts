@@ -423,7 +423,7 @@ const createStoredStates = ({
 export const mount = (
   options: MountOptions & { el: HTMLElement },
 ): MountHandle => {
-  /** 文書を描く。`markdown` が無いときは `opts.rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
+  /** 文書を描く。`markdown` が無いときは `rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
   const draw = ({
     markdown,
     coloredFrom,
@@ -497,7 +497,7 @@ export const mount = (
     if (features.code === true) {
       detachers.previews = attachCodePreviews({
         root: body,
-        renderPreview: (...[target, source]) => {
+        renderPreview: ({ el: target, markdown: source }) => {
           previewTargets.add(target);
           const nested = mount({
             el: target,
@@ -638,7 +638,7 @@ export const mount = (
     }
     lastTocMode = drawn.sideToc.mode;
   };
-  /** Markdown のコピーとエクスポートのボタンが使用する純粋な Markdown を作る関数。描いた結果から描いたときは `opts.pureMarkdown`（無ければボタンを配置しない） */
+  /** Markdown のコピーとエクスポートのボタンが使用する純粋な Markdown を作る関数。描いた結果から描いたときは `pureMarkdown`（無ければボタンを配置しない） */
   const pureMarkdownOf = (
     markdown: string | undefined,
   ): (() => Promise<PureMarkdownResult>) | undefined => {
@@ -890,7 +890,7 @@ export type RenderForMountOptions = {
   path?: string;
 };
 
-/** `mount` が `opts.markdown` を描くのと同じ処理で描き、`opts.rendered` に指定する描いた結果と `opts.pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
+/** `mount` が `markdown` を描くのと同じ処理で描き、`rendered` に指定する描いた結果と `pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
 export const renderForMount = async (
   options: RenderForMountOptions & { markdown: string },
 ): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> => {

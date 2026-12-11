@@ -290,7 +290,8 @@ const markdownWarnings = (options: {
   file: string;
 }): CheckIssue[] => {
   const { markdown, config, file } = options;
-  return collectWarnings(markdown, {
+  return collectWarnings({
+    markdown,
     config: {
       ...(config.features ? { features: config.features } : {}),
       ...(config.libraries ? { libraries: config.libraries } : {}),

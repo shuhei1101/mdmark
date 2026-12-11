@@ -60,9 +60,11 @@ const ALLOWED_FILTER = "length";
 type Visit = { node: unknown; scope: ReadonlySet<string> };
 
 /** ノードの子と、子の中で使用できるループ変数を返却する */
-type ChildrenOf = (
-  ...args: [node: AnyNode, scope: ReadonlySet<string>, promptId: string]
-) => Visit[];
+type ChildrenOf = (args: {
+  node: AnyNode;
+  scope: ReadonlySet<string>;
+  promptId: string;
+}) => Visit[];
 
 /** ノードの並びを、同じループ変数でたどる子にする */
 const visitAll = ({
@@ -117,29 +119,29 @@ const loopVariable = ({
 
 /** 使用する構文（変数・文字列・数・属性・length・比較・論理演算・if・for）のノードの子 */
 const CHILDREN_OF: Record<string, ChildrenOf> = {
-  Program: (...[node, scope]) => visitAll({ nodes: node.body, scope }),
+  Program: ({ node, scope }) => visitAll({ nodes: node.body, scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
-  MemberExpression: (...[node, scope]) => [
+  MemberExpression: ({ node, scope }) => [
     { node: node.object, scope },
     ...(node.computed === true ? [{ node: node.property, scope }] : []),
   ],
-  FilterExpression: (...[node, scope, promptId]) => {
+  FilterExpression: ({ node, scope, promptId }) => {
     assertFilter({ node, promptId });
     return [{ node: node.operand, scope }];
   },
-  BinaryExpression: (...[node, scope]) => [
+  BinaryExpression: ({ node, scope }) => [
     { node: node.left, scope },
     { node: node.right, scope },
   ],
-  UnaryExpression: (...[node, scope]) => [{ node: node.argument, scope }],
-  If: (...[node, scope]) => [
+  UnaryExpression: ({ node, scope }) => [{ node: node.argument, scope }],
+  If: ({ node, scope }) => [
     { node: node.test, scope },
     ...visitAll({ nodes: node.body, scope }),
     ...visitAll({ nodes: node.alternate, scope }),
   ],
-  For: (...[node, scope, promptId]) => [
+  For: ({ node, scope, promptId }) => [
     { node: node.iterable, scope },
     ...visitAll({
       nodes: node.body,
@@ -192,7 +194,7 @@ const collectUndefinedNames = (options: {
     ) {
       missing.add(name);
     }
-    pending.push(...childrenOf(node, visit.scope, promptId));
+    pending.push(...childrenOf({ node, scope: visit.scope, promptId }));
   }
   return [...missing].sort();
 };

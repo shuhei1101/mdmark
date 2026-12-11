@@ -58,9 +58,10 @@ export type ToolDefinition = {
   /** 引数の構造。`tools/list` に JSON Schema として出し、引数を検査するものにも使用する */
   inputSchema: ToolInputSchema;
   /** 検査を通った引数で処理し、結果を返却する。利用者に見せる誤りは `CliError` を投げる */
-  run: (
-    ...args: [args: Record<string, unknown>, context: ToolContext]
-  ) => Promise<ToolOutput>;
+  run: (args: {
+    args: Record<string, unknown>;
+    context: ToolContext;
+  }) => Promise<ToolOutput>;
   /** `tools/list` に出すツールの annotations。インターフェース定義の `read_only`・`destructive` から導く */
   annotations:
     | { readOnlyHint: true }
@@ -102,12 +103,13 @@ export const runExportHtml = async ({
 };
 
 /** 文書を Markdown に書き出す: 作業のフォルダを基準に `mdmark export-markdown` と同じ処理で書き出し、Markdown と SVG の絶対パスと警告を返却する */
-export const runExportMarkdown = async (
-  ...[args, context]: [
-    args: { file: string; out?: string; config?: string },
-    context: ToolContext,
-  ]
-): Promise<ToolOutput> => {
+export const runExportMarkdown = async ({
+  args,
+  context,
+}: {
+  args: { file: string; out?: string; config?: string };
+  context: ToolContext;
+}): Promise<ToolOutput> => {
   const loaded = await requireConfig({
     cwd: context.projectDir,
     explicit: args.config,
@@ -328,7 +330,7 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file"],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
+    run: ({ args, context }) =>
       runExportHtml({
         args: {
           file: requiredText({ args, key: "file" }),
@@ -356,15 +358,15 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file"],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
-      runExportMarkdown(
-        {
+    run: ({ args, context }) =>
+      runExportMarkdown({
+        args: {
           file: requiredText({ args, key: "file" }),
           out: optionalText({ args, key: "out" }),
           config: optionalText({ args, key: "config" }),
         },
         context,
-      ),
+      }),
   },
   {
     name: "build_site",
@@ -378,7 +380,7 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
+    run: ({ args, context }) =>
       runBuildSite({
         args: {
           config: optionalText({ args, key: "config" }),
@@ -419,7 +421,7 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
+    run: ({ args, context }) =>
       runCheckTool({
         args: {
           config: optionalText({ args, key: "config" }),
@@ -440,7 +442,7 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: (...[_args, context]) => runListTemplates(context),
+    run: ({ context }) => runListTemplates(context),
     annotations: { readOnlyHint: true },
   },
   {
@@ -479,7 +481,7 @@ export const TOOLS: ToolDefinition[] = [
       required: ["file", "name", "description"],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
+    run: ({ args, context }) =>
       runAddTemplate({
         args: {
           file: requiredText({ args, key: "file" }),
@@ -516,7 +518,7 @@ export const TOOLS: ToolDefinition[] = [
       required: ["name"],
       additionalProperties: false,
     },
-    run: (...[args, context]) =>
+    run: ({ args, context }) =>
       runApplyTemplate({
         args: {
           name: requiredText({ args, key: "name" }),
@@ -566,7 +568,7 @@ export const callTool = async (options: {
     return failure(mismatch);
   }
   try {
-    const output = await tool.run(args, { ...roots, projectDir });
+    const output = await tool.run({ args, context: { ...roots, projectDir } });
     return { content: [{ type: "text", text: JSON.stringify(output.json) }] };
   } catch (error) {
     if (error instanceof CliError) {

@@ -142,10 +142,16 @@ const attachBlocks = (context: InteractionContext): Array<() => void> => {
   }
   if (features.code === true || features.tree === true) {
     detachers.push(
-      attachCodeWraps(root, {
-        defaultWrap: context.codeWrap,
-        partStates,
-        blocks: { code: features.code === true, tree: features.tree === true },
+      attachCodeWraps({
+        root,
+        options: {
+          defaultWrap: context.codeWrap,
+          partStates,
+          blocks: {
+            code: features.code === true,
+            tree: features.tree === true,
+          },
+        },
       }),
     );
   }

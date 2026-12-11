@@ -443,7 +443,7 @@ export const forEachInline = ({
   callback,
 }: {
   tokens: Token[];
-  callback: (...args: [inline: Token, section: number]) => void;
+  callback: (args: { inline: Token; section: number }) => void;
 }): void => {
   let section = 0;
   let inHeading = false;
@@ -456,7 +456,7 @@ export const forEachInline = ({
     } else if (token.type === "heading_close") {
       inHeading = false;
     } else if (token.type === "inline" && !inHeading) {
-      callback(token, section);
+      callback({ inline: token, section });
     }
   }
 };

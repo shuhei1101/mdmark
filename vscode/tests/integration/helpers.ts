@@ -16,13 +16,13 @@ import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import * as vscode from "vscode";
-import { unchecked } from "../../../tests/unchecked.ts";
 import type {
   AxeViolation,
   HostMessage,
   InspectedElement,
   WebviewMessage,
 } from "../../src/messages.ts";
+import { unchecked } from "../unchecked.ts";
 import type { TagRequestTiming } from "./stub-server.ts";
 
 /** 拡張機能の ID */
@@ -812,7 +812,7 @@ export const git = async ({
 
 /** VS Code の Git 拡張の API のうち、テストが使用するもの */
 type GitApi = {
-  toGitUri: (...args: [uri: vscode.Uri, ref: string]) => vscode.Uri;
+  toGitUri: (args: { uri: vscode.Uri; ref: string }) => vscode.Uri;
   openRepository: (root: vscode.Uri) => Promise<unknown>;
 };
 
@@ -878,7 +878,7 @@ export const gitUri = async ({
   file: vscode.Uri;
   ref: string;
 }): Promise<vscode.Uri> => {
-  return (await gitApi()).toGitUri(file, ref);
+  return (await gitApi()).toGitUri({ uri: file, ref });
 };
 
 /** 2 つの URI の差分ビューを開き、アクティブなタブが差分ビューになるまで待つ */

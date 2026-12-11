@@ -347,7 +347,7 @@ test("test_open_diagram_dialog_when_attach_modal", async () => {
     attachDiagrams({
       root,
       placement: "top",
-      attachModal: (...[modal, source]) => {
+      attachModal: ({ modal, source }) => {
         calls.push({ modal, source });
         return () => {
           detached += 1;

@@ -43,8 +43,8 @@ const inRange = ({
   range: { from: string; to: string };
 }): boolean => {
   return (
-    compareVersions(version, range.from) > 0 &&
-    compareVersions(version, range.to) <= 0
+    compareVersions({ a: version, b: range.from }) > 0 &&
+    compareVersions({ a: version, b: range.to }) <= 0
   );
 };
 

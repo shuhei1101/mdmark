@@ -249,7 +249,7 @@ export class MdmarkMapElement extends BaseElement {
     const renderId = this.#renders;
     this.#markFill(this.#source);
     if (this.#drawsMermaid(this.#source)) {
-      this.#drawMermaid(this.#source, renderId);
+      this.#drawMermaid({ source: this.#source, renderId });
       return;
     }
     const markdown = this.#markdownOrNotice(this.#source);
@@ -323,9 +323,13 @@ export class MdmarkMapElement extends BaseElement {
   }
 
   /** map が描かない種類の `source` を、mermaid のコードブロックを描くときと同じ部品と図の枠で描く（ノードの押下は送信しない） */
-  #drawMermaid(
-    ...[source, renderId]: [source: string, renderId: number]
-  ): void {
+  #drawMermaid({
+    source,
+    renderId,
+  }: {
+    source: string;
+    renderId: number;
+  }): void {
     this.#detach?.();
     const config = resolveConfig({});
     const root = this.#container(render({ markdown: fencedMermaid(source) }));
@@ -355,7 +359,7 @@ export class MdmarkMapElement extends BaseElement {
       data: this.#data,
       settings: this.#options,
     });
-    const warning = collectWarnings(markdown)[0];
+    const warning = collectWarnings({ markdown })[0];
     if (warning) {
       this.#showNotice({
         name: /補足/.test(warning.message) ? "data" : "source",

@@ -15,7 +15,7 @@ const openList = ({
   id: string;
   viewport?: { width: number; height: number };
 }) => {
-  return holder.openStory(`parts-maplist--${id}`, viewport);
+  return holder.openStory({ id: `parts-maplist--${id}`, viewport });
 };
 
 /** 一覧の項目の ID・階層・開閉・名前（DOM の順） */

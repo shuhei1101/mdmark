@@ -33,9 +33,12 @@ const readWide = async (page: Page) => {
 // 広げた状態は、ボタンに縮めるアイコンだけを出す（Wide）
 test("test_wide", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-wide--wide", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-wide--wide",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   const wide = await readWide(page);
@@ -53,9 +56,12 @@ test("test_wide", async () => {
 // 本文の幅にした状態は、ボタンに広げるアイコンだけを出す（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-wide--narrow", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-wide--narrow",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   await expect(readWide(page)).resolves.toMatchObject({
@@ -70,9 +76,12 @@ test("test_narrow", async () => {
 // render が出す範囲は、ボタンを持たない（NoToggle）
 test("test_no_toggle", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-wide--no-toggle", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-wide--no-toggle",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   await expect(page.locator(".mdmark-wide-toggle").count()).resolves.toBe(0);
@@ -84,9 +93,12 @@ test("test_no_toggle", async () => {
 // 描く先の要素が 390px のときは、入らない分を範囲の中で横にスクロールさせ、文書を広げない（SmallScreen）
 test("test_small_screen", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-wide--small-screen", {
-    width: 1000,
-    height: 400,
+  const page = await holder.openStory({
+    id: "parts-wide--small-screen",
+    viewport: {
+      width: 1000,
+      height: 400,
+    },
   });
   // 検証
   const overflow = await page

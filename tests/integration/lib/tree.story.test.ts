@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** ファイルツリーのストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-filetree--${id}`);
+  return holder.openStory({ id: `parts-filetree--${id}` });
 };
 
 /** 項目の名前の `::before`（アイコン）の `mask-image` と色を、名前の文字ごとに返却する */
@@ -295,9 +295,12 @@ test("test_copy_failed", async () => {
 // wrap の長い名前を名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出し、横スクロールを出さない（Wrap）
 test("test_wrap", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-filetree--wrap", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-filetree--wrap",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const result = await page.locator("ul.mdmark-tree-list").evaluate((list) => {
@@ -348,7 +351,9 @@ const treeBarLayout = (page: Page) => {
 const codeBarLayout = async (): Promise<
   Awaited<ReturnType<typeof treeBarLayout>>
 > => {
-  const page = await holder.openStory("parts-codeblock--language-label");
+  const page = await holder.openStory({
+    id: "parts-codeblock--language-label",
+  });
   return page.locator(".mdmark-code > .mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const copy = bar
@@ -420,9 +425,12 @@ test("test_plain_no_language", async () => {
 // wrap を持ち注釈を持つフォルダが続くツリーは、狭い幅でもフォルダの名前を 1 文字ずつに折らず、注釈を名前と重ねない（WrapNotes）
 test("test_wrap_notes", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-filetree--wrap-notes", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-filetree--wrap-notes",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   // 検証
   const rows = await page

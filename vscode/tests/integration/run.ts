@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
 import { createBuiltRoot } from "../../../tests/integration/built-root.ts";
-import { unchecked } from "../../../tests/unchecked.ts";
+import { unchecked } from "../unchecked.ts";
 import { createStubServer } from "./stub-server.ts";
 
 /** 結合テストを実行する VS Code: 対応する下限と、その時点の stable */

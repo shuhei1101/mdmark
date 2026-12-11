@@ -56,7 +56,10 @@ const panelInViewport = (page: Page): Promise<boolean> => {
 // 右端に見出しの数の線だけを出し、目次は隠す（HoverRail）
 test("test_hover_rail", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--hover-rail", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--hover-rail",
+    viewport: WIDE,
+  });
   // 検証
   await expect(page.locator(".mdmark-side-toc-bar").count()).resolves.toBe(4);
   await expect(
@@ -84,7 +87,10 @@ test("test_hover_rail", async () => {
 // ポインターを乗せると目次が画面の中に出て、今いるセクションの項目と線がハイライトされる（HoverShown）
 test("test_hover_shown", async () => {
   // 準備
-  const page = await holder.openStory("parts-sidetoc--hover-shown", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--hover-shown",
+    viewport: WIDE,
+  });
   // 実行: ポインターを乗せると開いた目次が右端の線を覆うため、乗せた後に線が最も手前にあるかは確認しない
   await page.locator(".mdmark-side-toc-rail").hover({ force: true });
   // 検証
@@ -124,7 +130,10 @@ test("test_hover_shown", async () => {
 // ピン止めすると、線を隠し、目次を同じ位置に出し続け、本文の列を目次の左へ空ける（HoverPinned）
 test("test_hover_pinned", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--hover-pinned", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--hover-pinned",
+    viewport: WIDE,
+  });
   // 検証
   await expect(
     page.locator(".mdmark-side-toc-pin").getAttribute("aria-pressed"),
@@ -173,7 +182,10 @@ test("test_hover_pinned", async () => {
 // fixed でサイドバーを閉じると、目次を出すボタンだけを出す（FixedClosed）
 test("test_fixed_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--fixed-closed", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--fixed-closed",
+    viewport: WIDE,
+  });
   // 検証
   const toggle = page.locator(".mdmark-side-toc-toggle");
   await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("false");
@@ -192,7 +204,10 @@ test("test_fixed_closed", async () => {
 // fixed でサイドバーを開くと、今いるセクションの項目をハイライトする（FixedOpen）
 test("test_fixed_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--fixed-open", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--fixed-open",
+    viewport: WIDE,
+  });
   // 検証
   await expect(
     page.locator(".mdmark-side-toc-toggle").getAttribute("aria-expanded"),
@@ -213,7 +228,10 @@ test("test_fixed_open", async () => {
 // sections がオフなら、すべて展開・すべて折りたたむのボタンが無い（WithoutSections）
 test("test_without_sections", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--without-sections", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--without-sections",
+    viewport: WIDE,
+  });
   // 検証
   await expect(page.locator("[data-fold-all]").count()).resolves.toBe(0);
   await expect(headChildren(page)).resolves.toEqual([
@@ -228,7 +246,10 @@ test("test_without_sections", async () => {
 // 見出しが長いと、項目が折り返し、画面から溢れない（LongHeading）
 test("test_long_heading", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--long-heading", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--long-heading",
+    viewport: WIDE,
+  });
   // 検証
   const heights = await page
     .locator(".mdmark-side-toc-list a")
@@ -258,7 +279,10 @@ const changedIds = (page: Page): Promise<(string | null)[]> => {
 // 変わったセクションの項目に変更のマーカー、線に橙を出し、今いるセクションの線は今いるセクションの色を優先する（HoverChanged）
 test("test_hover_changed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--hover-changed", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--hover-changed",
+    viewport: WIDE,
+  });
   // 検証
   await expect(changedIds(page)).resolves.toEqual(["doc", "steps", "added"]);
   await expect(
@@ -292,7 +316,10 @@ test("test_hover_changed", async () => {
 // fixed のサイドバーの変わったセクションの項目の右端に変更のマーカーを出す（FixedChanged）
 test("test_fixed_changed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--fixed-changed", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--fixed-changed",
+    viewport: WIDE,
+  });
   // 検証
   await expect(changedIds(page)).resolves.toEqual(["doc", "steps", "added"]);
   const rightGap = await page
@@ -318,10 +345,10 @@ test("test_fixed_changed", async () => {
 // 長い見出しが折り返しても、変更のマーカーが文字と重ならず、画面から溢れない（LongHeadingChanged）
 test("test_long_heading_changed", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-sidetoc--long-heading-changed",
-    WIDE,
-  );
+  const page = await holder.openStory({
+    id: "parts-sidetoc--long-heading-changed",
+    viewport: WIDE,
+  });
   // 検証
   const overlap = await page
     .locator('.mdmark-side-toc-list a[data-heading-id="long"]')
@@ -357,7 +384,10 @@ const copyIcon = (page: Page): Promise<string> => {
 // 頭にすべて展開・すべて折りたたむ・Markdown でコピー・Markdown でエクスポートを並べ、線で囲んだ正方形のボタンにする（MarkdownButtons）
 test("test_markdown_buttons", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-sidetoc--markdown-buttons", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--markdown-buttons",
+    viewport: WIDE,
+  });
   // 検証
   await expect(headChildren(page)).resolves.toEqual([
     "mdmark-side-toc-actions",
@@ -393,10 +423,16 @@ test("test_markdown_buttons", async () => {
 // コピーした後はアイコンだけを変え、見える通知を出さない（MarkdownCopied）
 test("test_markdown_copied", async () => {
   // 準備
-  const idle = await holder.openStory("parts-sidetoc--markdown-buttons", WIDE);
+  const idle = await holder.openStory({
+    id: "parts-sidetoc--markdown-buttons",
+    viewport: WIDE,
+  });
   const idleIcon = await copyIcon(idle);
   // 実行
-  const page = await holder.openStory("parts-sidetoc--markdown-copied", WIDE);
+  const page = await holder.openStory({
+    id: "parts-sidetoc--markdown-copied",
+    viewport: WIDE,
+  });
   // 検証
   await expect(copyIcon(page)).resolves.not.toBe(idleIcon);
   await expect(page.locator(".mdmark-copy-panel").count()).resolves.toBe(0);
@@ -409,10 +445,10 @@ test("test_markdown_copied", async () => {
 // コピーできなかった後は、頭の下に理由と Markdown のパネルを出す（MarkdownCopyFailed）
 test("test_markdown_copy_failed", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-sidetoc--markdown-copy-failed",
-    WIDE,
-  );
+  const page = await holder.openStory({
+    id: "parts-sidetoc--markdown-copy-failed",
+    viewport: WIDE,
+  });
   // 検証
   await expect(
     page
@@ -432,10 +468,10 @@ test("test_markdown_copy_failed", async () => {
 // markdown-buttons がオフなら、頭に Markdown のボタンが無い（WithoutMarkdownButtons）
 test("test_without_markdown_buttons", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-sidetoc--without-markdown-buttons",
-    WIDE,
-  );
+  const page = await holder.openStory({
+    id: "parts-sidetoc--without-markdown-buttons",
+    viewport: WIDE,
+  });
   // 検証
   await expect(headChildren(page)).resolves.toEqual([
     "mdmark-side-toc-actions",

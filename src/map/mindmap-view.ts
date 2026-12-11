@@ -508,7 +508,7 @@ export const attachMapMindmap = ({
       figure,
       mode: "walkthrough",
       steps,
-      onStep: (step) => {
+      onStep: ({ step }) => {
         follower.resume();
         follower.reveal(step.nodes);
       },

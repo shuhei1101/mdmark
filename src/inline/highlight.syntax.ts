@@ -17,9 +17,13 @@ const COLOR_LIST = COLOR_NAMES.map((name) => `\`${name}\``).join("・");
 type Delimiter = StateInline["delimiters"][number];
 
 /** 行内のルール: `==` の並びを区切りとして記録する（2 つずつ組にし、余りの 1 つは文字にする） */
-const tokenizeHighlight = (
-  ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean => {
+const tokenizeHighlight = ({
+  state,
+  silent,
+}: {
+  state: StateInline;
+  silent: boolean;
+}): boolean => {
   const start = state.pos;
   if (silent || state.src.charCodeAt(start) !== EQUALS) {
     return false;
@@ -240,7 +244,9 @@ const finishHighlights = (state: StateCore): void => {
 
 /** markdown-it に、`==` で囲んだ文字を蛍光ペンにする行内のルールと、機能と色を適用するコアルールを追加する */
 export const useHighlight = (md: MarkdownIt): void => {
-  md.inline.ruler.before("emphasis", "mdmark_highlight", tokenizeHighlight);
+  md.inline.ruler.before("emphasis", "mdmark_highlight", (...[state, silent]) =>
+    tokenizeHighlight({ state, silent }),
+  );
   md.inline.ruler2.before("emphasis", "mdmark_highlight", postProcessHighlight);
   // 取り込んだ文書の蛍光ペンにも適用するため、取り込みの後に配置する
   md.core.ruler.after(

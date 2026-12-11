@@ -106,9 +106,7 @@ test("test_read_unit_state", async () => {
   // 準備
   const { readUnitState } = await loadSystemd();
   const calls: string[][] = [];
-  const run = async (
-    ...[_command, args]: [_command: string, args: string[]]
-  ) => {
+  const run = async ({ args }: { command: string; args: string[] }) => {
     calls.push(args);
     return {
       code: 0,

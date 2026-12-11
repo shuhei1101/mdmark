@@ -105,9 +105,13 @@ const dropDataUrls = ({
 };
 
 /** `tabindex` があれば 0 にする */
-const fixTabindex = (
-  ...[tagName, attribs]: [tagName: string, attribs: Record<string, string>]
-): sanitizeHtml.Tag => {
+const fixTabindex = ({
+  tagName,
+  attribs,
+}: {
+  tagName: string;
+  attribs: Record<string, string>;
+}): sanitizeHtml.Tag => {
   const next = { ...attribs };
   if (next.tabindex !== undefined) {
     next.tabindex = "0";
@@ -116,15 +120,15 @@ const fixTabindex = (
 };
 
 /** `pre`・`table` か（単語の `tabindex` と `aria-label` は mdmark が出した要素だけが持つ） */
-const isPreOrTable = (tagName: string): boolean =>
+const isPreOrTable = ({ tagName }: { tagName: string }): boolean =>
   tagName === "pre" || tagName === "table";
 
 /** 名前ごとの、文書に記載した生の HTML に残す属性の判定 */
 const ATTRIBUTE_KEEPERS: Readonly<
-  Record<string, (...args: [tagName: string, value: string]) => boolean>
+  Record<string, (args: { tagName: string; value: string }) => boolean>
 > = {
   // 外部ライブラリのマーカーの場所の `status` だけを残す
-  role: (...[tagName, value]) => tagName === "div" && value === "status",
+  role: ({ tagName, value }) => tagName === "div" && value === "status",
   "aria-label": isPreOrTable,
   tabindex: isPreOrTable,
   [SOURCE_LINE_ATTRIBUTE]: () => true,
@@ -186,7 +190,7 @@ const keepsAttribute = ({
     ? ATTRIBUTE_KEEPERS[name]
     : undefined;
   if (keeper) {
-    return keeper(tagName, value);
+    return keeper({ tagName, value });
   }
   return name.startsWith("data-")
     ? keepsDataAttribute({ tagName, name })
@@ -784,8 +788,8 @@ export const sanitize = ({
         }
         return { tagName, attribs: next };
       },
-      pre: fixTabindex,
-      table: fixTabindex,
+      pre: (...[tagName, attribs]) => fixTabindex({ tagName, attribs }),
+      table: (...[tagName, attribs]) => fixTabindex({ tagName, attribs }),
     },
   });
 };

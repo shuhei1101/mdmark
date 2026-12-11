@@ -177,7 +177,7 @@ test("test_collect_warnings", async () => {
   expect(lines[19]).toBe("<!-- tabz -->");
   expect(lines[21]).toBe('<!-- code: {"highlight": [9]} -->');
   // 実行
-  const warnings = collectWarnings(WARNINGS_MARKDOWN);
+  const warnings = collectWarnings({ markdown: WARNINGS_MARKDOWN });
   // 検証
   expect(warnings.map(({ line, kind }) => ({ line, kind }))).toEqual([
     { line: 1, kind: "retired_diagram" },
@@ -208,7 +208,7 @@ test("test_collect_warnings_when_clean", async () => {
     "<!-- /table -->",
   ].join("\n");
   // 実行
-  const warnings = collectWarnings(markdown);
+  const warnings = collectWarnings({ markdown });
   // 検証
   expect(warnings).toEqual([]);
 });

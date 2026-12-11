@@ -623,7 +623,7 @@ const paragraphMatches = (options: {
   let previous: { line: number; end: number } | undefined;
   forEachInline({
     tokens,
-    callback: (inline) => {
+    callback: ({ inline }) => {
       const line = inline.map?.[0] ?? 0;
       // 同じ行から始まる行内のトークン（表のセル）は、前のセルを当て終えた位置から始める
       const start =

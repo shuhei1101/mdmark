@@ -160,7 +160,7 @@ export const activate = (context: ExtensionContext): TestApi | undefined => {
     workspace.onDidChangeConfiguration((event) => {
       manager.handleConfigChange({
         kind: "setting",
-        affects: (...[section, scope]) =>
+        affects: ({ section, scope }) =>
           event.affectsConfiguration(section, scope),
       });
     }),

@@ -18,7 +18,7 @@ const openStory = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-mapaxisgrid--${id}`, viewport);
+  return holder.openStory({ id: `parts-mapaxisgrid--${id}`, viewport });
 };
 
 /** 描いた項目の data-node・形状・矩形・薄くしたか・中の文字 */

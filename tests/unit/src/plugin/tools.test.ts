@@ -183,8 +183,8 @@ test("test_call_tool_when_project_dir", async () => {
   // 検証
   expect(result.isError).toBeFalsy();
   expect(run).toHaveBeenCalledTimes(1);
-  const [args, context] = unchecked<
-    [Record<string, unknown>, { projectDir: string }]
+  const [{ args, context }] = unchecked<
+    [{ args: Record<string, unknown>; context: { projectDir: string } }]
   >(run.mock.calls[0]);
   expect(args).toEqual({ config: "a.yaml" });
   expect(context.projectDir).toBe(projectDir);
@@ -617,7 +617,10 @@ test("test_run_export_markdown_tool", async () => {
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runExportMarkdown({ file: "guide.mark.md" }, context);
+  const result = await runExportMarkdown({
+    args: { file: "guide.mark.md" },
+    context,
+  });
   await runCli({
     options: { file: "guide.mark.md", distDir: context.distDir },
     io: {

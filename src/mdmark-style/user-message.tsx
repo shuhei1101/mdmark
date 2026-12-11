@@ -345,13 +345,15 @@ export const termMarksOf = async ({
 };
 
 /** `UserMessage` の `ui.render` で、描き換える条件を満たすときだけ、行頭の `❯` と用語のマーカー付きの本文を背景の帯の Box で描く */
-export const renderUserMessage = async (
-  ...[$, e, next]: [
-    $: RenderEngine,
-    e: RenderEvent,
-    next: (e: RenderEvent) => Promise<UiNode>,
-  ]
-): Promise<UiNode> => {
+export const renderUserMessage = async ({
+  $,
+  e,
+  next,
+}: {
+  $: RenderEngine;
+  e: RenderEvent;
+  next: (e: RenderEvent) => Promise<UiNode>;
+}): Promise<UiNode> => {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);

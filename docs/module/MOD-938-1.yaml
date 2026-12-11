@@ -1,0 +1,132 @@
+id: MOD-938-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / narrow.logic.ts
+lead: 外部から来た値と型が広い値を、型の断定を使用せずに絞る処理を受け持ち、値の確認方法を変えるときに参照する。
+test_files:
+  - tests/unit/src/shared/narrow.logic.test.ts
+functions:
+  - name: defined
+    title: 値があることを確認する
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`null` でも `undefined` でもない値をそのまま返却する。どちらかなら、作りの誤りとして例外を投げる。非 null の断定（`!`）の代わりに使用する'
+    args:
+      - name: value
+        type: T | null | undefined
+        required: true
+        description: あるはずの値
+    returns:
+      type: T
+      description: 受けた値
+    exceptions:
+      - name: Error
+        condition: '`value` が `null` か `undefined`（本文 `値がありません`）'
+    unit_tests:
+      - name: test_defined
+        case: 正常
+        summary: null でも undefined でもない値をそのまま返却する
+        condition: '`0`・空の文字・`false`・`{ a: 1 }`'
+        mock: なし
+        expected: 受けた値と同じ 4 つ
+      - name: test_defined_when_missing
+        case: 異常
+        summary: null と undefined は例外を投げる
+        condition: '`null`・`undefined`'
+        mock: なし
+        expected: どちらも本文 `値がありません` の例外
+  - name: isRecord
+    title: オブジェクトか
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 配列でない `null` 以外のオブジェクトかを返却する。JSON・YAML・利用側から来た値のキーを参照する前に確認する
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: value is Record<string, unknown>
+      description: 配列でない `null` 以外のオブジェクトなら `true`
+    unit_tests:
+      - name: test_is_record
+        case: 正常
+        summary: 配列と null を除くオブジェクトだけを真にする
+        condition: '`{}`・`{ a: 1 }`・`[]`・`null`・`"a"`・`1`・`undefined`'
+        mock: なし
+        expected: '`true`・`true`・`false`・`false`・`false`・`false`・`false`'
+  - name: oneOf
+    title: 並びのどれかかを確認する関数を作る
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 受けた並びのどれかと一致する（`===`）かを返却する型の判定の関数を作る。`as const` の並びから導いた文字のリテラルの和の型へ絞るときに使用する
+    args:
+      - name: values
+        type: readonly T[]
+        required: true
+        description: 許可する値の並び
+    returns:
+      type: '(value: unknown) => value is T'
+      description: 値が `values` のどれかなら `true` を返却する関数
+    unit_tests:
+      - name: test_one_of
+        case: 正常
+        summary: 並びにある値だけを真にする
+        condition: '`["hover", "fixed"]` から作った関数に `hover`・`fixed`・`Hover`・空の文字・`1`・`undefined`'
+        mock: なし
+        expected: '`true`・`true`・`false`・`false`・`false`・`false`'
+  - name: entryOf
+    title: 対応表の自身のキーの値
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 対応表が自身のキーとして持つ値を返却する。継承したキー（`toString` など）と無いキーは `undefined` にする。文書や設定に記載された名前で対応表を参照するときに使用する
+    args:
+      - name: params
+        type: '{ table: Readonly<Record<string, V>>; key: string }'
+        required: true
+        description: 引数をまとめたオブジェクト
+      - name: params.table
+        type: Readonly<Record<string, V>>
+        required: true
+        description: 対応表
+      - name: params.key
+        type: string
+        required: true
+        description: 参照する名前
+    returns:
+      type: V | undefined
+      description: 自身のキーの値。無ければ `undefined`
+    unit_tests:
+      - name: test_entry_of
+        case: 正常
+        summary: 自身のキーの値を返却し、無いキーと継承したキーは undefined にする
+        condition: '`{ blue: "#00f", red: "#f00" }` を `blue`・`green`・`toString`・`__proto__` で参照する'
+        mock: なし
+        expected: '`#00f`・`undefined`・`undefined`・`undefined`'
+  - name: errorCodeOf
+    title: 例外の code
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 例外がオブジェクトなら `code`（Node の `ErrnoException` の `ENOENT` など）を返却する
+    args:
+      - name: error
+        type: unknown
+        required: true
+        description: 捕まえた例外
+    returns:
+      type: unknown
+      description: '`code` の値。オブジェクトでない例外と `code` の無い例外は `undefined`'
+    unit_tests:
+      - name: test_error_code_of
+        case: 正常
+        summary: 例外の code を返却し、オブジェクトでない例外は undefined にする
+        condition: '`code` が `ENOENT` の `Error`・`code` の無い `Error`・文字 `ENOENT`・`null`'
+        mock: なし
+        expected: '`ENOENT`・`undefined`・`undefined`・`undefined`'
+tags:
+  - name: topic:型
+  - name: action:検証

@@ -475,43 +475,43 @@ const readVia = ({
 /** layout のキーごとの値の読み方 */
 const LAYOUT_FIELD_READERS: Record<
   string,
-  (...args: [reader: DataReader, field: unknown, at: string]) => MapLayoutEntry
+  (args: { reader: DataReader; field: unknown; at: string }) => MapLayoutEntry
 > = {
-  align: (...[reader, field, at]) => ({
+  align: ({ reader, field, at }) => ({
     align: readText({ reader, value: field, path: at }),
   }),
-  color: (...[reader, field, at]) => ({
+  color: ({ reader, field, at }) => ({
     color: readText({ reader, value: field, path: at }),
   }),
-  line: (...[reader, field, at]) => ({
+  line: ({ reader, field, at }) => ({
     line: readText({ reader, value: field, path: at }),
   }),
-  order: (...[reader, field, at]) => ({
+  order: ({ reader, field, at }) => ({
     order: readNumber({ reader, value: field, path: at }),
   }),
-  width: (...[reader, field, at]) => ({
+  width: ({ reader, field, at }) => ({
     width: readNumber({ reader, value: field, path: at }),
   }),
-  justify: (...[reader, field, at]) => ({
+  justify: ({ reader, field, at }) => ({
     justify: readChoice({
       reader,
       value: field,
       place: { path: at, choices: JUSTIFIES },
     }),
   }),
-  pos: (...[reader, field, at]) => ({
+  pos: ({ reader, field, at }) => ({
     pos: readPoint({ reader, value: field, path: at }),
   }),
-  packet: (...[reader, field, at]) => ({
+  packet: ({ reader, field, at }) => ({
     packet: readPacket({ reader, value: field, path: at }),
   }),
-  ends: (...[reader, field, at]) => ({
+  ends: ({ reader, field, at }) => ({
     ends: readEnds({ reader, value: field, path: at }),
   }),
-  via: (...[reader, field, at]) => ({
+  via: ({ reader, field, at }) => ({
     via: readVia({ reader, value: field, path: at }),
   }),
-  collapsed: (...[reader, field, at]) => {
+  collapsed: ({ reader, field, at }) => {
     if (typeof field === "boolean") return { collapsed: field };
     invalid({ reader, path: at, expected: "真偽値" });
     return {};
@@ -533,7 +533,7 @@ const readLayoutEntry = ({
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
       const read: (typeof LAYOUT_FIELD_READERS)[string] =
         LAYOUT_FIELD_READERS[name];
-      Object.assign(entry, read(reader, field, `${path}.${name}`));
+      Object.assign(entry, read({ reader, field, at: `${path}.${name}` }));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
   for (const [key, field] of Object.entries(entry))

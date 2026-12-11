@@ -3,9 +3,11 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 /** 子プロセスを `cwd` で起動し、終了コードを返却する */
-export type RunCommand = (
-  ...args: [command: string, args: string[], cwd: string]
-) => Promise<number>;
+export type RunCommand = (args: {
+  command: string;
+  args: string[];
+  cwd: string;
+}) => Promise<number>;
 
 /** `tools/eslint/` の ESLint が入っているかを確認するファイル（作業ツリーの直下から） */
 const ESLINT_PACKAGE = "tools/eslint/node_modules/eslint/package.json";
@@ -20,7 +22,7 @@ const ESLINT_CONFIG = "tools/eslint/eslint.config.js";
 const ESLINT_SUPPRESSIONS = "tools/eslint/eslint-suppressions.json";
 
 /** 入出力を引き継いで子プロセスを起動し、終了コードを返却する */
-const runInherited: RunCommand = (...[command, args, cwd]) =>
+const runInherited: RunCommand = ({ command, args, cwd }) =>
   new Promise((...[resolve, reject]) => {
     const child = spawn(command, args, { cwd, stdio: "inherit" });
     child.on("error", reject);
@@ -40,18 +42,18 @@ export const runEslint = async ({
 }): Promise<number> => {
   const { root, run } = options;
   if (!existsSync(join(root, ESLINT_PACKAGE))) {
-    const installed = await run(
-      "npm",
-      ["ci", "--prefix", "tools/eslint"],
-      root,
-    );
+    const installed = await run({
+      command: "npm",
+      args: ["ci", "--prefix", "tools/eslint"],
+      cwd: root,
+    });
     if (installed !== 0) {
       return installed;
     }
   }
-  return run(
-    process.execPath,
-    [
+  return run({
+    command: process.execPath,
+    args: [
       ESLINT_BIN,
       "-c",
       ESLINT_CONFIG,
@@ -61,8 +63,8 @@ export const runEslint = async ({
       "0",
       ...argv,
     ],
-    root,
-  );
+    cwd: root,
+  });
 };
 
 // `node scripts/eslint.ts` で入口として実行されたときだけ実行する

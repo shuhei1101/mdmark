@@ -18,7 +18,7 @@ const open = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-lightbox--${id}`, viewport);
+  return holder.openStory({ id: `parts-lightbox--${id}`, viewport });
 };
 
 /** 帯のボタンの押せるかと出ているか */

@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** 動画と音声のストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-media--${id}`);
+  return holder.openStory({ id: `parts-media--${id}` });
 };
 
 /** 要素が持つ属性の名前と、出ているか */

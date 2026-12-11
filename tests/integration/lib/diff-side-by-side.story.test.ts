@@ -90,7 +90,10 @@ const expectAligned = async (page: Page): Promise<void> => {
 // 広い幅の 2 列に、変えていないブロックと書き換えたブロックを同じ高さで向かい合わせ、対の無い向かいに斜線の空きを入れる（Wide）
 test("test_wide", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffsidebyside--wide", WIDE);
+  const page = await holder.openStory({
+    id: "parts-diffsidebyside--wide",
+    viewport: WIDE,
+  });
   // 検証
   await expect(shown(page)).resolves.toEqual({ pair: true, stacked: false });
   await expectAligned(page);
@@ -105,7 +108,10 @@ test("test_wide", async () => {
 // 右の追加した段落が長いと、向かいの空きが段落の高さに合わせて伸びる（LongBlock）
 test("test_long_block", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffsidebyside--long-block", WIDE);
+  const page = await holder.openStory({
+    id: "parts-diffsidebyside--long-block",
+    viewport: WIDE,
+  });
   // 検証
   const { before, after } = await pairColumns(page);
   const added = after.cells.at(-1);
@@ -119,7 +125,7 @@ test("test_long_block", async () => {
 // 幅 390px では 1 列で、変えたブロックだけ前の見出しと削除の色の下に後の見出しと追加の色を並べ、変えていないブロックは 1 回だけ出す（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffsidebyside--narrow");
+  const page = await holder.openStory({ id: "parts-diffsidebyside--narrow" });
   // 検証
   await expect(shown(page)).resolves.toEqual({ pair: false, stacked: true });
   const order = await page
@@ -149,7 +155,10 @@ test("test_narrow", async () => {
 // ダークの配色でも、Wide と同じ並びで差分のブロックの色を使用する（Dark）
 test("test_dark", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffsidebyside--dark", WIDE);
+  const page = await holder.openStory({
+    id: "parts-diffsidebyside--dark",
+    viewport: WIDE,
+  });
   // 検証
   await expectAligned(page);
   const actual = await page
@@ -164,7 +173,10 @@ test("test_dark", async () => {
 // before.heading・after.heading を指定すると、左の列の見出しが変更前、右が変更後になり、中身は Wide と同じ（Headings）
 test("test_headings", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffsidebyside--headings", WIDE);
+  const page = await holder.openStory({
+    id: "parts-diffsidebyside--headings",
+    viewport: WIDE,
+  });
   // 検証
   const [before, after] = await columns(page);
   if (!before || !after) throw new Error("列が 2 つ無い");
@@ -188,13 +200,13 @@ test("test_headings", async () => {
 // 描く先の幅 390px で printPair を true にし、印刷の媒体で出すと、狭い幅の並びに切り替わらず 2 列のまま（PrintPairNarrow）
 test("test_print_pair_narrow", async () => {
   // 準備
-  const page = await holder.openStory(
-    "parts-diffsidebyside--print-pair-narrow",
-    {
+  const page = await holder.openStory({
+    id: "parts-diffsidebyside--print-pair-narrow",
+    viewport: {
       width: 390,
       height: 844,
     },
-  );
+  });
   await expect(shown(page)).resolves.toEqual({ pair: false, stacked: true });
   // 実行
   await page.emulateMedia({ media: "print" });

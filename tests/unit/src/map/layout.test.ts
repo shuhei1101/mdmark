@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { MapOverride, MapView } from "../../../../src/map/layout.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { FLOW } from "../../helpers/map.ts";
 
@@ -35,21 +36,19 @@ const segmentCrosses = ({
 };
 
 /** 構成図を読んで配置する */
-const laid = async (
-  ...[
-    view = {},
-    overrides = {},
-    { nodeFit = "height", source = FLOW, measureText } = {},
-  ]: [
-    view?: {},
-    overrides?: {},
-    arg2?: {
-      nodeFit?: "height" | "width";
-      source?: string;
-      measureText?: (text: string) => number;
-    },
-  ]
-) => {
+const laid = async ({
+  view = {},
+  overrides = {},
+  setup: { nodeFit = "height", source = FLOW, measureText } = {},
+}: {
+  view?: Partial<MapView>;
+  overrides?: Record<string, MapOverride>;
+  setup?: {
+    nodeFit?: "height" | "width";
+    source?: string;
+    measureText?: (text: string) => number;
+  };
+}) => {
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const { parseFlowchart } = await loadFlowchart();
   return layoutMap({
@@ -66,7 +65,7 @@ const laid = async (
 // 重なりと横切りが無い（正常系）
 test("test_layout_map", async () => {
   // 準備・実行
-  const layout = await laid();
+  const layout = await laid({});
   // 検証
   const items = [...layout.nodes, ...layout.groups];
   for (const [i, a] of items.entries()) {
@@ -101,7 +100,7 @@ test("test_layout_map", async () => {
 // 中へ入る（正常系）
 test("test_layout_map_when_entered", async () => {
   // 準備・実行
-  const layout = await laid({ entered: "read" });
+  const layout = await laid({ view: { entered: "read" } });
   // 検証
   const read = defined(layout.groups.find((group) => group.id === "read"));
   for (const node of layout.nodes) {
@@ -117,7 +116,7 @@ test("test_layout_map_when_entered", async () => {
 // 閉じる（正常系）
 test("test_layout_map_when_collapsed", async () => {
   // 準備・実行
-  const layout = await laid({ collapsed: ["store"] });
+  const layout = await laid({ view: { collapsed: ["store"] } });
   // 検証
   expect(layout.groups.find((group) => group.id === "store")?.collapsed).toBe(
     true,
@@ -136,14 +135,14 @@ test("test_layout_map_when_collapsed", async () => {
 // 上書き（正常系）
 test("test_layout_map_when_overrides", async () => {
   // 準備・実行
-  const layout = await laid(
-    {},
-    {
+  const layout = await laid({
+    view: {},
+    overrides: {
       mermaid: { align: "marker" },
       data: { order: -1 },
       frame: { pos: { x: 0, y: 0 } },
     },
-  );
+  });
   // 検証
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const lib = defined(layout.groups.find((group) => group.id === "lib"));
@@ -163,7 +162,10 @@ test("test_layout_map_when_overrides", async () => {
 // 測った大きさ（正常系）
 test("test_layout_map_when_measured_size", async () => {
   // 準備・実行
-  const layout = await laid({}, { mount: { size: { w: 300, h: 90 } } });
+  const layout = await laid({
+    view: {},
+    overrides: { mount: { size: { w: 300, h: 90 } } },
+  });
   // 検証
   expect(layout.nodes.find((node) => node.id === "mount")).toMatchObject({
     w: 300,
@@ -176,11 +178,11 @@ test("test_layout_map_when_node_fit_width", async () => {
   // 準備
   const long = "あ".repeat(30);
   // 実行
-  const layout = await laid(
-    {},
-    {},
-    { nodeFit: "width", source: `flowchart LR\n  A["${long}"] --> B\n` },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: { nodeFit: "width", source: `flowchart LR\n  A["${long}"] --> B\n` },
+  });
   // 検証
   const node = defined(layout.nodes.find((item) => item.id === "A"));
   expect(node.w).toBeGreaterThan(220);
@@ -190,11 +192,14 @@ test("test_layout_map_when_node_fit_width", async () => {
 // 矩形を避ける（正常系）
 test("test_route_wires", async () => {
   // 準備・実行
-  const layout = await laid(
-    {},
-    { B: { align: "A" }, C: { align: "A" } },
-    { nodeFit: "height", source: "flowchart LR\n  A --> B --> C\n  A --> C\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { B: { align: "A" }, C: { align: "A" } },
+    setup: {
+      nodeFit: "height",
+      source: "flowchart LR\n  A --> B --> C\n  A --> C\n",
+    },
+  });
   // 検証
   const b = defined(layout.nodes.find((node) => node.id === "B"));
   const wire = layout.wires.find(
@@ -214,15 +219,15 @@ test("test_route_wires", async () => {
 // 祖先の枠の出入り（正常系）
 test("test_route_wires_when_nested", async () => {
   // 準備・実行
-  const layout = await laid(
-    {},
-    {},
-    {
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: {
       nodeFit: "height",
       source:
         "flowchart LR\n  subgraph g [g]\n    A\n  end\n  subgraph h [h]\n    B\n  end\n  A --> B\n",
     },
-  );
+  });
   // 検証
   const wire = layout.wires[0];
   for (const id of ["g", "h"]) {
@@ -244,16 +249,16 @@ test("test_layout_map_when_justify", async () => {
   const source =
     "flowchart TB\n  subgraph g [g]\n    A --> B\n    A --> C\n    A --> D\n  end\n";
   // 実行
-  const start = await laid(
-    {},
-    { A: { justify: "start" } },
-    { nodeFit: "height", source },
-  );
-  const end = await laid(
-    {},
-    { A: { justify: "end" } },
-    { nodeFit: "height", source },
-  );
+  const start = await laid({
+    view: {},
+    overrides: { A: { justify: "start" } },
+    setup: { nodeFit: "height", source },
+  });
+  const end = await laid({
+    view: {},
+    overrides: { A: { justify: "end" } },
+    setup: { nodeFit: "height", source },
+  });
   // 検証（グループの中身の左右の端はグループの内側の余白 24px の内側）
   const left = defined(start.groups.find((item) => item.id === "g"));
   const a1 = defined(start.nodes.find((item) => item.id === "A"));
@@ -266,11 +271,11 @@ test("test_layout_map_when_justify", async () => {
 // 端の辺（正常系）
 test("test_route_wires_when_ends", async () => {
   // 準備・実行
-  const layout = await laid(
-    {},
-    { "A->B": { ends: { from: "bottom", to: "top" } } },
-    { nodeFit: "height", source: "flowchart LR\n  A --> B\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { "A->B": { ends: { from: "bottom", to: "top" } } },
+    setup: { nodeFit: "height", source: "flowchart LR\n  A --> B\n" },
+  });
   // 検証
   const a = defined(layout.nodes.find((node) => node.id === "A"));
   const b = defined(layout.nodes.find((node) => node.id === "B"));
@@ -288,11 +293,11 @@ test("test_route_wires_when_ends", async () => {
 // 経由点（正常系）
 test("test_route_wires_when_via", async () => {
   // 準備・実行（図の全体の中身の左上は図の外の余白 24px の内側）
-  const layout = await laid(
-    {},
-    { "A->B": { via: [{ x: 240, y: 300 }] } },
-    { nodeFit: "height", source: "flowchart LR\n  A --> B\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { "A->B": { via: [{ x: 240, y: 300 }] } },
+    setup: { nodeFit: "height", source: "flowchart LR\n  A --> B\n" },
+  });
   // 検証
   const points = layout.wires[0]?.points ?? [];
   expect(points).toContainEqual([264, 324]);
@@ -311,11 +316,11 @@ test("test_layout_map_when_name_fits_with_right_padding", async () => {
   // 準備
   const { leafHeight } = await loadLayout();
   // 実行
-  const layout = await laid(
-    {},
-    {},
-    { source: "flowchart LR\n  A[データベース層]\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: { source: "flowchart LR\n  A[データベース層]\n" },
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(132);
@@ -329,11 +334,11 @@ test("test_layout_map_when_name_wraps_with_right_padding", async () => {
   const { leafHeight } = await loadLayout();
   const name = "あ".repeat(14);
   // 実行
-  const layout = await laid(
-    {},
-    {},
-    { nodeFit: "height", source: `flowchart LR\n  A[${name}]\n` },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: { nodeFit: "height", source: `flowchart LR\n  A[${name}]\n` },
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(220);
@@ -347,11 +352,11 @@ test("test_layout_map_when_width_with_right_padding", async () => {
   const { leafHeight } = await loadLayout();
   const name = "あ".repeat(13);
   // 実行
-  const layout = await laid(
-    {},
-    { A: { width: 200 } },
-    { source: `flowchart LR\n  A[${name}]\n` },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { A: { width: 200 } },
+    setup: { source: `flowchart LR\n  A[${name}]\n` },
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(200);
@@ -377,11 +382,14 @@ test("test_layout_map_when_measured_text_width", async () => {
   // 準備
   const { leafHeight } = await loadLayout();
   // 実行
-  const layout = await laid(
-    {},
-    {},
-    { source: "flowchart LR\n  A[Markdown]\n", measureText: perChar(12) },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: {
+      source: "flowchart LR\n  A[Markdown]\n",
+      measureText: perChar(12),
+    },
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(137);
@@ -395,15 +403,15 @@ test("test_layout_map_when_measured_text_wraps", async () => {
   const { leafHeight } = await loadLayout();
   const name = "a".repeat(20);
   // 実行
-  const layout = await laid(
-    {},
-    {},
-    {
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: {
       nodeFit: "height",
       source: `flowchart LR\n  A[${name}]\n`,
       measureText: perChar(12),
     },
-  );
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(220);
@@ -414,11 +422,11 @@ test("test_layout_map_when_measured_text_wraps", async () => {
 // pill の左の余白（正常系）
 test("test_layout_map_when_pill_padding", async () => {
   // 準備・実行
-  const layout = await laid(
-    {},
-    { A: { padLeft: 16 } },
-    { source: "flowchart LR\n  A[利用側のページ]\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { A: { padLeft: 16 } },
+    setup: { source: "flowchart LR\n  A[利用側のページ]\n" },
+  });
   // 検証
   const node = layout.nodes.find((item) => item.id === "A");
   expect(node?.w).toBe(138);
@@ -448,7 +456,7 @@ test("test_estimate_text_width", async () => {
 // 閉じたグループのノードの数（正常系）
 test("test_layout_map_when_collapsed_count", async () => {
   // 準備・実行
-  const layout = await laid({ collapsed: ["read", "lib"] });
+  const layout = await laid({ view: { collapsed: ["read", "lib"] } });
   // 検証
   const lib = layout.groups.find((group) => group.id === "lib");
   expect(lib?.collapsed).toBe(true);
@@ -460,9 +468,9 @@ test("test_layout_map_when_collapsed_count", async () => {
 // ノードの上に空ける高さ（正常系）
 test("test_layout_map_when_above", async () => {
   // 準備
-  const plain = await laid();
+  const plain = await laid({});
   // 実行
-  const layout = await laid({}, { mount: { above: 40 } });
+  const layout = await laid({ view: {}, overrides: { mount: { above: 40 } } });
   // 検証
   const before = defined(plain.nodes.find((node) => node.id === "mount"));
   const node = defined(layout.nodes.find((item) => item.id === "mount"));
@@ -480,15 +488,15 @@ test("test_layout_map_when_rankless", async () => {
   // 準備
   const source = "flowchart LR\n  a[a]\n  b[b]\n  a --- b\n";
   // 実行
-  const layout = await laid(
-    {},
-    {
+  const layout = await laid({
+    view: {},
+    overrides: {
       "a->b": { rankless: true },
       a: { order: 0 },
       b: { align: "a", order: 1 },
     },
-    { nodeFit: "height", source },
-  );
+    setup: { nodeFit: "height", source },
+  });
   // 検証
   const a = defined(layout.nodes.find((node) => node.id === "a"));
   const b = defined(layout.nodes.find((node) => node.id === "b"));
@@ -502,10 +510,10 @@ test("test_layout_map_when_rankless", async () => {
 // 閉じたグループの高さ（正常系）
 test("test_layout_map_when_collapsed_height", async () => {
   // 準備・実行（測った大きさの高さ 30px は、2 つの行が収まる高さに満たない）
-  const layout = await laid(
-    { collapsed: ["store"] },
-    { store: { size: { w: 120, h: 30 } } },
-  );
+  const layout = await laid({
+    view: { collapsed: ["store"] },
+    overrides: { store: { size: { w: 120, h: 30 } } },
+  });
   // 検証（タイトルの行 36px + 数の行 17px + 余白 上下 6px + 二重の枠線 6px）
   const store = layout.groups.find((group) => group.id === "store");
   expect(store?.collapsed).toBe(true);
@@ -601,10 +609,10 @@ test("test_route_wires_when_used", async () => {
   const saved = weights.usedCost;
   // 実行
   weights.usedCost = 0;
-  const free = await laid({}, {}, options);
+  const free = await laid({ view: {}, overrides: {}, setup: options });
   if (saved === undefined) delete weights.usedCost;
   else weights.usedCost = saved;
-  const used = await laid({}, {}, options);
+  const used = await laid({ view: {}, overrides: {}, setup: options });
   // 検証
   expect(totalOverlap(used.wires)).toBeLessThan(totalOverlap(free.wires));
 });
@@ -1142,11 +1150,14 @@ const expectNoCrossing = ({
 // 向いた辺につなぐ（正常系）
 test("test_route_wires_when_facing_side", async () => {
   // 準備・実行（ラベルが 1 文字のノードは幅の下限 120）
-  const layout = await laid(
-    {},
-    {},
-    { nodeFit: "height", source: "flowchart TB\n  A --> B\n  A --> C\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: {},
+    setup: {
+      nodeFit: "height",
+      source: "flowchart TB\n  A --> B\n  A --> C\n",
+    },
+  });
   // 検証
   const a = defined(layout.nodes.find((node) => node.id === "A"));
   for (const id of ["B", "C"]) {
@@ -1166,11 +1177,11 @@ test("test_route_wires_when_facing_side", async () => {
 // 向いた辺の出入り口が通れない（正常系）
 test("test_route_wires_when_facing_side_blocked", async () => {
   // 準備・実行（B の上に空けた場所が、B の上の辺の出入り口をふさぐ）
-  const layout = await laid(
-    {},
-    { B: { above: 40 } },
-    { nodeFit: "height", source: "flowchart TB\n  A --> B\n" },
-  );
+  const layout = await laid({
+    view: {},
+    overrides: { B: { above: 40 } },
+    setup: { nodeFit: "height", source: "flowchart TB\n  A --> B\n" },
+  });
   // 検証
   const b = defined(layout.nodes.find((node) => node.id === "B"));
   const wire = layout.wires[0];
@@ -1195,16 +1206,19 @@ test("test_route_wires_when_sides_horizontal", async () => {
   // 準備
   const sides = { sides: "horizontal" as const };
   // 実行
-  const stacked = await laid(
-    {},
-    { A: sides, B: sides },
-    { nodeFit: "height", source: "flowchart TB\n  A --> B\n" },
-  );
-  const diagonal = await laid(
-    {},
-    { A: sides, B: sides, C: sides },
-    { nodeFit: "height", source: "flowchart TB\n  A --> B\n  A --> C\n" },
-  );
+  const stacked = await laid({
+    view: {},
+    overrides: { A: sides, B: sides },
+    setup: { nodeFit: "height", source: "flowchart TB\n  A --> B\n" },
+  });
+  const diagonal = await laid({
+    view: {},
+    overrides: { A: sides, B: sides, C: sides },
+    setup: {
+      nodeFit: "height",
+      source: "flowchart TB\n  A --> B\n  A --> C\n",
+    },
+  });
   // 検証（上下に並ぶ 2 つは両端とも右の辺）
   const a = defined(stacked.nodes.find((node) => node.id === "A"));
   const b = defined(stacked.nodes.find((node) => node.id === "B"));
@@ -1242,7 +1256,11 @@ test("test_route_wires_when_placement_patterns", async () => {
   };
   for (const [label, source] of Object.entries(patterns)) {
     // 実行
-    const layout = await laid({}, {}, { nodeFit: "height", source });
+    const layout = await laid({
+      view: {},
+      overrides: {},
+      setup: { nodeFit: "height", source },
+    });
     // 検証
     expectFacingEnds({ layout, label });
     expectNoCrossing({ layout, label });
@@ -1250,12 +1268,13 @@ test("test_route_wires_when_placement_patterns", async () => {
 });
 
 /** 縦横の折れ線が点を通るか（区間の端を含む） */
-const passesPoint = (
-  ...[points, [px, py]]: [
-    points: Array<[number, number]>,
-    arg1: [number, number],
-  ]
-): boolean =>
+const passesPoint = ({
+  points,
+  arg1: [px, py],
+}: {
+  points: Array<[number, number]>;
+  arg1: [number, number];
+}): boolean =>
   points.slice(1).some((...[point, k]) => {
     const previous: [number, number] = points[k];
     const between = ({ v, a, b }: { v: number; a: number; b: number }) =>
@@ -1268,15 +1287,15 @@ const passesPoint = (
 // 両端以外のノードの出入り口の点を通らない（正常系）
 test("test_route_wires_when_foreign_port", async () => {
   // 準備・実行（M から B への最短の経路の 1 つが、D の左の辺の出入り口の点を通る配置）
-  const layout = await laid(
-    {},
-    {
+  const layout = await laid({
+    view: {},
+    overrides: {
       M: { pos: { x: 0, y: 100 } },
       D: { pos: { x: 168, y: 100 } },
       B: { pos: { x: 400, y: 0 } },
     },
-    { nodeFit: "height", source: "flowchart LR\n  M --> B\n  D\n" },
-  );
+    setup: { nodeFit: "height", source: "flowchart LR\n  M --> B\n  D\n" },
+  });
   // 検証
   const d = defined(layout.nodes.find((node) => node.id === "D"));
   const ports = (["top", "right", "bottom", "left"] as const).map((side) =>
@@ -1284,7 +1303,10 @@ test("test_route_wires_when_foreign_port", async () => {
   );
   const points = layout.wires.find((wire) => wire.id === "M->B")?.points ?? [];
   for (const port of ports) {
-    expect(passesPoint(points, port), `D の出入り口の点 (${port})`).toBe(false);
+    expect(
+      passesPoint({ points, arg1: port }),
+      `D の出入り口の点 (${port})`,
+    ).toBe(false);
   }
 });
 

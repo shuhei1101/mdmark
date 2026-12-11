@@ -20,7 +20,7 @@ const open = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-commentlist--${id}`, viewport);
+  return holder.openStory({ id: `parts-commentlist--${id}`, viewport });
 };
 
 /** 選択のバーの件数・すべて選択の状態・操作のボタンの押せるか */

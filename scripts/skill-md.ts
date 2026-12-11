@@ -64,9 +64,13 @@ const withCommand = ({
 };
 
 /** 工程 1 つを番号付きの箇条書きの 1 項目にする */
-const renderStep = (
-  ...[step, index]: [step: FlowStep, index: number]
-): string => {
+const renderStep = ({
+  step,
+  index,
+}: {
+  step: FlowStep;
+  index: number;
+}): string => {
   const [first = "", ...rest] = withCommand({
     step,
     command: commandLine(step.calls ?? []),
@@ -135,7 +139,7 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
   };
   const steps = (Array.isArray(flow.steps) ? flow.steps : [])
     .filter(isFlowStep)
-    .map(renderStep);
+    .map((...[step, index]) => renderStep({ step, index }));
   const sections = [
     `# ${String(flow.title)}`,
     ...(args.length > 0

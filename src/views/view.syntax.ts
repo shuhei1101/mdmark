@@ -15,10 +15,7 @@ import {
   markOf,
   ownBlock,
 } from "../shared/tokens.syntax.ts";
-import {
-  FILTER_KINDS,
-  isSortOrder,
-} from "../table/table.logic.ts";
+import { FILTER_KINDS, isSortOrder } from "../table/table.logic.ts";
 import type { TableFilter } from "../table/table.part.ts";
 import {
   bodyCellsOf,

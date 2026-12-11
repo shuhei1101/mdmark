@@ -79,19 +79,21 @@ const requiredMessage = ({
 /** Schema のキーワードごとの、ずれの文言の作り方（`label` は場所の `title` を括弧で囲んだもの） */
 const KEYWORD_MESSAGES: Record<
   string,
-  (
-    ...args: [where: string, label: string, params: Record<string, unknown>]
-  ) => string
+  (args: {
+    where: string;
+    label: string;
+    params: Record<string, unknown>;
+  }) => string
 > = {
-  type: (...[where, label, params]) =>
+  type: ({ where, label, params }) =>
     `\`${where}\`${label}は${TYPE_NAMES[String(params.type)] ?? String(params.type)}にしてください。`,
-  minLength: (...[where, label]) =>
+  minLength: ({ where, label }) =>
     `\`${where}\`${label}が空です。記載してください。`,
-  minItems: (...[where, label]) =>
+  minItems: ({ where, label }) =>
     `\`${where}\`${label}が空です。記載してください。`,
-  enum: (...[where, label, params]) =>
+  enum: ({ where, label, params }) =>
     `\`${where}\`${label}は ${Array.isArray(params.allowedValues) ? params.allowedValues.join("・") : ""} のどれかにしてください。`,
-  additionalProperties: (...[where, _, params]) =>
+  additionalProperties: ({ where, params }) =>
     `\`${where}\` の \`${String(params.additionalProperty)}\` は記載できません。削除してください。`,
 };
 
@@ -113,7 +115,7 @@ const messageOf = ({
     ? KEYWORD_MESSAGES[error.keyword]
     : undefined;
   return message
-    ? message(where, label, params)
+    ? message({ where, label, params })
     : `\`${where}\`${label}が Schema に合いません（${error.message ?? ""}）。`;
 };
 

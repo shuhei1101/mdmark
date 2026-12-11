@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** mermaid の図のストーリーを開き、全体が収まる倍率を当て終えるまで待つ */
 const openMermaid = async (id: string): Promise<Page> => {
-  const page = await holder.openStory(`parts-mermaiddiagram--${id}`);
+  const page = await holder.openStory({ id: `parts-mermaiddiagram--${id}` });
   await page.waitForFunction(() =>
     (
       document.querySelector<HTMLElement>(".mdmark-diagram-stage")?.style
@@ -163,9 +163,12 @@ test("test_er", async () => {
 // 720px で描いたガントチャートを、狭い枠では倍率の下限 0.75 で止め、収まらない分を枠の中で動かす（Gantt）
 test("test_gantt", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-mermaiddiagram--gantt", {
-    width: 390,
-    height: 844,
+  const page = await holder.openStory({
+    id: "parts-mermaiddiagram--gantt",
+    viewport: {
+      width: 390,
+      height: 844,
+    },
   });
   await page.waitForFunction(() =>
     (

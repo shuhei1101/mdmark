@@ -21,7 +21,7 @@ const openCompare = ({
   name: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-compare--${name}`, viewport);
+  return holder.openStory({ id: `parts-compare--${name}`, viewport });
 };
 
 /** 表示している見せ方のボタンの文言と `aria-pressed` */

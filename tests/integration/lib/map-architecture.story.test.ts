@@ -24,7 +24,7 @@ const openStory = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-maparchitecture--${id}`, viewport);
+  return holder.openStory({ id: `parts-maparchitecture--${id}`, viewport });
 };
 
 /** 要素の矩形（ページの座標） */

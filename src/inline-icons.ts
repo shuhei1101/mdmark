@@ -72,7 +72,7 @@ const blockOf = ({
 export const findIconNode = async (options: {
   /** アイコンの名前 */
   name: string;
-  /** `opts.icons`（`<mdmark-comments>` は空のオブジェクト） */
+  /** `icons`（`<mdmark-comments>` は空のオブジェクト） */
   icons: Record<string, MdmarkIconNode>;
   /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
   importModule?: ImportIconModule;
@@ -133,7 +133,7 @@ const revertIcons = (options: {
 export const loadInlineIcons = async (options: {
   /** 描く先の要素 */
   root: HTMLElement;
-  /** `opts.icons` */
+  /** `icons` */
   icons: Record<string, MdmarkIconNode>;
   /** 描いた文書がまだ今のものか。`import()`・`HEAD` の後に偽なら DOM に触れずに戻る */
   isCurrent: () => boolean;

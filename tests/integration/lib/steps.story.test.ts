@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 3 つの手順に、丸で囲んだ番号を付ける（Basic）
 test("test_basic", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-steps--basic");
+  const page = await holder.openStory({ id: "parts-steps--basic" });
   // 検証
   const steps = page.locator("ol.mdmark-steps");
   await expect(steps.locator("> li").count()).resolves.toBe(3);
@@ -30,7 +30,7 @@ test("test_basic", async () => {
 // 手順の中のコードブロックと入れ子のリストを持ち、入れ子の番号付きリストは手順にしない（Rich）
 test("test_rich", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-steps--rich");
+  const page = await holder.openStory({ id: "parts-steps--rich" });
   // 検証
   await expect(page.locator("ol.mdmark-steps").count()).resolves.toBe(1);
   await expect(
@@ -46,7 +46,7 @@ test("test_rich", async () => {
 // 項目の文が長く折り返しても、線が項目の高さに合わせて伸びる（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-steps--long");
+  const page = await holder.openStory({ id: "parts-steps--long" });
   // 検証
   const first = page.locator("ol.mdmark-steps > li").first();
   const line = await first.evaluate((element) => {
@@ -65,7 +65,7 @@ test("test_long", async () => {
 // 閉じたステップは、見出し「手順（3 ステップ）」だけが見える（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-steps--closed");
+  const page = await holder.openStory({ id: "parts-steps--closed" });
   // 検証
   const details = page.locator("details.mdmark-collapsible");
   await expect(
@@ -82,7 +82,7 @@ test("test_closed", async () => {
 // 開いたステップに title= を付けると、見出し「準備」の下に番号と項目が見える（OpenTitle）
 test("test_open_title", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-steps--open-title");
+  const page = await holder.openStory({ id: "parts-steps--open-title" });
   // 検証
   const details = page.locator("details.mdmark-collapsible");
   await expect(

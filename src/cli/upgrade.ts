@@ -553,7 +553,7 @@ export const runUpgrade = async ({
   const target = releaseVersionOf(options.cliVersion);
   io.stdout(`手元のバージョン: ${local}`);
   io.stdout(`目標のバージョン: ${target}`);
-  const order = compareVersions(local, target);
+  const order = compareVersions({ a: local, b: target });
   if (order > 0) {
     throw new CliError(
       `手元のバージョン ${local} はこの mdmark（${target}）より新しいです。npx github:shuhei1101/mdmark#${local} upgrade のように、手元のバージョン以上の mdmark で呼んでください。`,

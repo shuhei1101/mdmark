@@ -1,8 +1,8 @@
 import { isRecord } from "../shared/narrow.logic.ts";
-/** `mount` の `opts.diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
+/** `mount` の `diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
 export const diffModes = ["button", "open", "blocks", "side-by-side"] as const;
 
-/** `mount` の `opts.diffMode` の値 */
+/** `mount` の `diffMode` の値 */
 export type DiffMode = (typeof diffModes)[number];
 
 /** 文書の変更の 1 回分 */
@@ -79,7 +79,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
   return value satisfies DiffRevision[];
 };
 
-/** `opts.diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
+/** `diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
 export const normalizeDiffMode = (value: unknown): DiffMode => {
   return diffModes.find((mode) => mode === value) ?? "button";
 };

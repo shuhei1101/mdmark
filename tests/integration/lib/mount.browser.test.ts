@@ -6520,7 +6520,7 @@ test("test_normal_when_diff_blocks", async () => {
   expect(dels.some((del) => del.textContent?.includes("差分を確認する"))).toBe(
     false,
   );
-  // 検証: h1・h2・表・セクションの中身は包まれず、`data-source-line` は `opts.markdown` の行番号のまま
+  // 検証: h1・h2・表・セクションの中身は包まれず、`data-source-line` は `markdown` の行番号のまま
   for (const selector of [
     "h1",
     "h2",
@@ -14568,8 +14568,8 @@ type PausedRequest = {
 
 /** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
 type CdpSession = {
-  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
-  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
+  send: (args: { method: string; params?: unknown }) => Promise<unknown>;
+  on: (args: { event: string; handler: (params: unknown) => void }) => void;
 };
 
 /** jsDelivr の Lucide のアイコンへの要求に回答する関数（`stubLucide` が差し替える） */
@@ -14599,41 +14599,56 @@ const stubLucide = async (
   lucideRequests.length = 0;
   if (!lucideListening) {
     lucideListening = true;
-    session.on("Fetch.requestPaused", (params: unknown) => {
-      const { requestId, request } = unchecked<PausedRequest>(params);
-      if (request.url.startsWith(LUCIDE_PROBE_URL)) {
-        lucideProbes += 1;
-        void session.send("Fetch.fulfillRequest", {
-          requestId,
-          responseCode: 204,
-          responseHeaders: [
-            { name: "Access-Control-Allow-Origin", value: "*" },
-          ],
+    session.on({
+      event: "Fetch.requestPaused",
+      handler: (params: unknown) => {
+        const { requestId, request } = unchecked<PausedRequest>(params);
+        if (request.url.startsWith(LUCIDE_PROBE_URL)) {
+          lucideProbes += 1;
+          void session.send({
+            method: "Fetch.fulfillRequest",
+            params: {
+              requestId,
+              responseCode: 204,
+              responseHeaders: [
+                { name: "Access-Control-Allow-Origin", value: "*" },
+              ],
+            },
+          });
+          return;
+        }
+        lucideRequests.push(`${request.method} ${request.url}`);
+        const answer = lucideResponder?.(request) ?? "fail";
+        if (answer === "fail") {
+          void session.send({
+            method: "Fetch.failRequest",
+            params: {
+              requestId,
+              errorReason: "Failed",
+            },
+          });
+          return;
+        }
+        void session.send({
+          method: "Fetch.fulfillRequest",
+          params: {
+            requestId,
+            responseCode: answer.status,
+            responseHeaders: [
+              { name: "Content-Type", value: "text/javascript" },
+              { name: "Access-Control-Allow-Origin", value: "*" },
+            ],
+            body: btoa(answer.body ?? ""),
+          },
         });
-        return;
-      }
-      lucideRequests.push(`${request.method} ${request.url}`);
-      const answer = lucideResponder?.(request) ?? "fail";
-      if (answer === "fail") {
-        void session.send("Fetch.failRequest", {
-          requestId,
-          errorReason: "Failed",
-        });
-        return;
-      }
-      void session.send("Fetch.fulfillRequest", {
-        requestId,
-        responseCode: answer.status,
-        responseHeaders: [
-          { name: "Content-Type", value: "text/javascript" },
-          { name: "Access-Control-Allow-Origin", value: "*" },
-        ],
-        body: btoa(answer.body ?? ""),
-      });
+      },
     });
   }
-  await session.send("Fetch.enable", {
-    patterns: [{ urlPattern: "https://cdn.jsdelivr.net/npm/lucide@*" }],
+  await session.send({
+    method: "Fetch.enable",
+    params: {
+      patterns: [{ urlPattern: "https://cdn.jsdelivr.net/npm/lucide@*" }],
+    },
   });
   // Fetch.enable の応答の後も、続く要求が差し替えを通らずに jsDelivr へ出ることがあるため、確かめる要求を受けるまで送り直す
   const probes = lucideProbes;
@@ -14651,7 +14666,7 @@ const stubLucide = async (
     requests: lucideRequests,
     restore: async () => {
       lucideResponder = undefined;
-      await session.send("Fetch.disable");
+      await session.send({ method: "Fetch.disable" });
     },
   };
 };

@@ -33,13 +33,16 @@ export type TableRowHandlers = {
   /** 行の追加 */
   onRowAdd: () => void;
   /** 編集を確定したセルをもう一度描く */
-  renderCell: (
-    ...args: [cell: HTMLTableCellElement, key: string, column: number]
-  ) => void;
+  renderCell: (args: {
+    cell: HTMLTableCellElement;
+    key: string;
+    column: number;
+  }) => void;
   /** 編集する前の値 */
-  valueOf: (
-    ...args: [key: string, column: number]
-  ) => MdmarkTableValue | string[];
+  valueOf: (args: {
+    key: string;
+    column: number;
+  }) => MdmarkTableValue | string[];
   /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
   addInput?:
     | {
@@ -164,7 +167,7 @@ export const attachTableRows = ({
     }
     const current = editing;
     const key = current.row.dataset.key ?? "";
-    const oldValue = handlers.valueOf(key, current.column);
+    const oldValue = handlers.valueOf({ key, column: current.column });
     const value = current.input.value;
     if (value === cellText(oldValue)) {
       restore();
@@ -180,7 +183,11 @@ export const attachTableRows = ({
         current.cell.classList.remove("mdmark-cell-editing");
         current.cell.dataset.value = value;
         current.cell.textContent = value;
-        handlers.renderCell(current.cell, key, current.column);
+        handlers.renderCell({
+          cell: current.cell,
+          key,
+          column: current.column,
+        });
       } else {
         restore();
       }
@@ -214,7 +221,7 @@ export const attachTableRows = ({
     const offset = pointerOffset({ cell, mode, point });
     cell.classList.add("mdmark-cell-editing");
     cell.innerHTML = renderCellEditor({
-      value: cellText(handlers.valueOf(key, column)),
+      value: cellText(handlers.valueOf({ key, column })),
       label: cellEditorLabel({
         column: headOf({ wrapper, column: positionOf(cell) }).label,
         rowNumber: rows.indexOf(row) + 1,
@@ -524,7 +531,7 @@ export const focusRowByKey = ({
   return true;
 };
 
-/** セル 1 つの中身を `render(value, row)` の返却値に置き換える（例外のときは値を文字で出す） */
+/** セル 1 つの中身を `render({ value, row })` の返却値に置き換える（例外のときは値を文字で出す） */
 export const renderCellContent = (options: {
   cell: HTMLTableCellElement;
   column: MdmarkTableColumn;
@@ -559,7 +566,7 @@ export const renderCellContent = (options: {
   }
 };
 
-/** `render` を持つ列のセルに `data-value` を付け、中身を `render(value, row)` の返却値に置き換える */
+/** `render` を持つ列のセルに `data-value` を付け、中身を `render({ value, row })` の返却値に置き換える */
 export const applyCellRenderers = ({
   wrapper,
   spec,

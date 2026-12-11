@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_SEQ_TEXT,
@@ -384,7 +385,7 @@ test("test_normal_when_base_given", async () => {
   // 準備
   const dir = await createChangeTogetherDir(createTempDir);
   const before = await snapshot(dir);
-  const head = await git(dir, "rev-parse", "HEAD");
+  const head = await git({ cwd: dir, args: ["rev-parse", "HEAD"] });
   // 実行
   const result = await runCli({
     args: ["check", "--base", BASE_TAG],
@@ -405,7 +406,7 @@ test("test_normal_when_base_given", async () => {
   expect(withoutBase.code).toBe(0);
   expect(linesOf(withoutBase.stdout)).toEqual(["ずれ 0 件"]);
   expect(await snapshot(dir)).toEqual(before);
-  expect(await git(dir, "rev-parse", "HEAD")).toBe(head);
+  expect(await git({ cwd: dir, args: ["rev-parse", "HEAD"] })).toBe(head);
 });
 
 // merge-base を参照できない --base は、参照できないことと修正方法を示して終わる（異常系（比べる基準を参照できない））
@@ -941,7 +942,7 @@ test("test_normal_when_text_warnings", async () => {
   // 準備
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
-  const { render } = unchecked<{ render: (markdown: string) => string }>(
+  const { render } = unchecked<Pick<typeof IndexModule, "render">>(
     await import(
       pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href
     ),
@@ -959,7 +960,10 @@ test("test_normal_when_text_warnings", async () => {
   expect(lines[1]).toMatch(/^-:20: unknown_mark: /);
   expect(lines[2]).toMatch(/^-:22: syntax_warning: /);
   expect(lines.at(-1)).toBe("ずれ 3 件");
-  const rendered = plainText(render(WARNINGS_MARKDOWN)).replace(/\s+/g, "");
+  const rendered = plainText(render({ markdown: WARNINGS_MARKDOWN })).replace(
+    /\s+/g,
+    "",
+  );
   for (const line of [lines[0], lines[2]]) {
     const message = (line ?? "").replace(/^-:\d+: \w+: /, "");
     expect(rendered).toContain(message.replace(/\s+/g, ""));

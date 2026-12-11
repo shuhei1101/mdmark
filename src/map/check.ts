@@ -444,7 +444,7 @@ type DataContext = {
   /** 補足の中のパスの行を、範囲の開きのマーカーからの行にする */
   lineOf: (path: string) => number | undefined;
   /** 補足の `path` が指す `id` が Mermaid に無ければ、項目を足す */
-  ref: (...args: [path: string, id: string | undefined]) => void;
+  ref: (args: { path: string; id: string | undefined }) => void;
   problems: MapProblem[];
 };
 
@@ -518,8 +518,8 @@ const checkLayout = (context: DataContext): void => {
   const { found, data, config, lineOf, ref, problems } = context;
   const lineNames = new Set<string>();
   for (const [id, entry] of Object.entries(data.layout)) {
-    ref(`layout.${id}`, id);
-    ref(`layout.${id}.align`, entry.align);
+    ref({ path: `layout.${id}`, id });
+    ref({ path: `layout.${id}.align`, id: entry.align });
     if (
       context.kind !== "mindmap" &&
       found.ids.has(id) &&
@@ -703,7 +703,7 @@ const changeProblems = (context: DataContext): MapProblem[] => {
         line: lineOf(`changes.${id}`),
         message: `補足の \`changes.${id}\` は列・メンバーを指しています。\`changes\` はノード・グループ・線の ID で記載してください。`,
       });
-    else ref(`changes.${id}`, id);
+    else ref({ path: `changes.${id}`, id });
   }
   return out;
 };
@@ -765,7 +765,7 @@ export const collectMapProblems = ({
       ? undefined
       : local + range.dataLine;
   };
-  const ref = (...[path, id]: [path: string, id: string | undefined]) => {
+  const ref = ({ path, id }: { path: string; id: string | undefined }) => {
     if (id !== undefined && found.ambiguous.has(id)) {
       problems.push(
         ambiguousProblem({
@@ -794,7 +794,7 @@ export const collectMapProblems = ({
     ref,
     problems,
   };
-  for (const id of Object.keys(data.notes)) ref(`notes.${id}`, id);
+  for (const id of Object.keys(data.notes)) ref({ path: `notes.${id}`, id });
   problems.push(
     ...annotationProblems({ context, annotationIds: range.annotationIds }),
   );
@@ -802,9 +802,12 @@ export const collectMapProblems = ({
     problems.push(...groupProblems({ data, tables: found.tables, lineOf }));
   problems.push(...reservedIdProblems(context));
   data.walkthroughs.forEach((...[step, index]) => {
-    for (const id of step.nodes) ref(`walkthroughs[${index}].nodes`, id);
-    for (const id of step.edges ?? []) ref(`walkthroughs[${index}].edges`, id);
-    if (kind !== "mindmap") ref(`walkthroughs[${index}].enter`, step.enter);
+    for (const id of step.nodes)
+      ref({ path: `walkthroughs[${index}].nodes`, id });
+    for (const id of step.edges ?? [])
+      ref({ path: `walkthroughs[${index}].edges`, id });
+    if (kind !== "mindmap")
+      ref({ path: `walkthroughs[${index}].enter`, id: step.enter });
     else if (step.enter !== undefined)
       problems.push({
         kind: "map_invalid_value",

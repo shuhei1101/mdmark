@@ -42,7 +42,9 @@ const marks = async (page: Page): Promise<{ name: string; sign: string }> => {
 // 単語を書き換えた段落と追加した段落は、追加の地の色と左の余白の + で出し、スクリーンリーダー向けの名前を持つ（AddParagraph）
 test("test_add_paragraph", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--add-paragraph");
+  const page = await holder.openStory({
+    id: "parts-diffblocks--add-paragraph",
+  });
   // 検証
   const block = page.locator(`div${BLOCK}`);
   await expect(block.getAttribute("data-kind")).resolves.toBe("add");
@@ -71,7 +73,9 @@ test("test_add_paragraph", async () => {
 // 削除した段落は、削除の地の色と左の余白の − で出し、行番号を持たない（DelParagraph）
 test("test_del_paragraph", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--del-paragraph");
+  const page = await holder.openStory({
+    id: "parts-diffblocks--del-paragraph",
+  });
   // 検証
   await expect(
     page.locator(`div${BLOCK}`).getAttribute("data-kind"),
@@ -87,7 +91,7 @@ test("test_del_paragraph", async () => {
 // 追加した見出しは、見出しの文字の大きさのまま追加の色を適用する（AddHeading）
 test("test_add_heading", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--add-heading");
+  const page = await holder.openStory({ id: "parts-diffblocks--add-heading" });
   // 検証
   await expect(marks(page)).resolves.toEqual({ name: "追加:", sign: "+" });
   const { actual, expected } = await backgrounds({ page, kind: "add" });
@@ -108,7 +112,9 @@ test("test_add_heading", async () => {
 // 表の削除した行は、tr に class を付け、1 つ目のセルの先頭にスクリーンリーダーの `削除:` と − を配置する（TableRowDel）
 test("test_table_row_del", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--table-row-del");
+  const page = await holder.openStory({
+    id: "parts-diffblocks--table-row-del",
+  });
   // 検証
   const row = page.locator(`tr${BLOCK}`);
   await expect(row.getAttribute("data-kind")).resolves.toBe("del");
@@ -127,7 +133,9 @@ test("test_table_row_del", async () => {
 // 番号付きリストの削除した項目は、番号を出さず、後ろの項目の番号を進めない（ListItemDel）
 test("test_list_item_del", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--list-item-del");
+  const page = await holder.openStory({
+    id: "parts-diffblocks--list-item-del",
+  });
   // 検証
   const item = page.locator(`li${BLOCK}`);
   await expect(item.getAttribute("data-kind")).resolves.toBe("del");
@@ -158,9 +166,9 @@ test("test_list_item_del", async () => {
 // 2 行目に折り返す追加した項目でも、左の余白の + は項目の 1 行目の高さにある（ListItemAddWrapped）
 test("test_list_item_add_wrapped", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-diffblocks--list-item-add-wrapped",
-  );
+  const page = await holder.openStory({
+    id: "parts-diffblocks--list-item-add-wrapped",
+  });
   // 検証
   const item = page.locator(`li${BLOCK}`);
   await expect(item.getAttribute("data-kind")).resolves.toBe("add");
@@ -190,7 +198,7 @@ test("test_list_item_add_wrapped", async () => {
 // 追加したコードブロックは、コードブロックの地の色を変えず、外側に追加の色を適用する（CodeBlock）
 test("test_code_block", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--code-block");
+  const page = await holder.openStory({ id: "parts-diffblocks--code-block" });
   // 検証
   const { actual, expected } = await backgrounds({ page, kind: "add" });
   expect(actual).toBe(expected);
@@ -203,7 +211,7 @@ test("test_code_block", async () => {
 // 削除した注意書きは、注意書きの色を変えず、外側に削除の色を適用する（Callout）
 test("test_callout", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--callout");
+  const page = await holder.openStory({ id: "parts-diffblocks--callout" });
   // 検証
   const { actual, expected } = await backgrounds({ page, kind: "del" });
   expect(actual).toBe(expected);
@@ -219,7 +227,7 @@ test("test_callout", async () => {
 // 長い URL を持つ追加の段落は、ブロックの中で折り返し、横スクロールを出さない（LongUrl）
 test("test_long_url", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffblocks--long-url");
+  const page = await holder.openStory({ id: "parts-diffblocks--long-url" });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const fits = await page

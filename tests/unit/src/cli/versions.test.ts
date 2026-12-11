@@ -32,9 +32,9 @@ test("test_compare_versions", async () => {
   // 準備
   const { compareVersions } = await loadModule();
   // 実行・検証
-  expect(compareVersions("v0.10.0", "v0.9.9")).toBe(1);
-  expect(compareVersions("v1.0.0", "v1.0.0")).toBe(0);
-  expect(compareVersions("v0.3.0", "v0.4.0")).toBe(-1);
+  expect(compareVersions({ a: "v0.10.0", b: "v0.9.9" })).toBe(1);
+  expect(compareVersions({ a: "v1.0.0", b: "v1.0.0" })).toBe(0);
+  expect(compareVersions({ a: "v0.3.0", b: "v0.4.0" })).toBe(-1);
 });
 
 // ビルドが埋めたバージョンを返却する（正常系）

@@ -26,7 +26,7 @@ const openState = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-mapstate--${id}`, viewport);
+  return holder.openStory({ id: `parts-mapstate--${id}`, viewport });
 };
 
 /** 要素の矩形（ページの座標） */

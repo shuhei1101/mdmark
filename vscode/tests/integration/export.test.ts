@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import playwright from "playwright";
 import * as vscode from "vscode";
-import { unchecked } from "../../../tests/unchecked.ts";
+import { unchecked } from "../unchecked.ts";
 import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,

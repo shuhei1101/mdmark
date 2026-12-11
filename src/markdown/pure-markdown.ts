@@ -29,7 +29,7 @@ import {
 } from "./pure-blocks.logic.ts";
 import { convertPureInline } from "./pure-inline.logic.ts";
 
-/** `opts.figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
+/** `figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
 export type MdmarkFigure = {
   /** 図の種類 */
   kind: "chart" | "param" | "html";
@@ -48,7 +48,7 @@ export type FigureToMarkdown = (
   figure: MdmarkFigure,
 ) => string | undefined | Promise<string | undefined>;
 
-/** `toPureMarkdown` の `opts` */
+/** `toPureMarkdown` の引数のうち `markdown` 以外 */
 export type PureMarkdownOptions = {
   /** 設定。`features` だけを使用する */
   config?: MdmarkConfig | undefined;
@@ -361,7 +361,7 @@ export const figureOf = (options: {
   };
 };
 
-/** 図のブロックを、`opts.figure` の戻り値（無ければ空）にする */
+/** 図のブロックを、`figure` の戻り値（無ければ空）にする */
 const convertFigure = async ({
   block,
   context,
@@ -638,9 +638,7 @@ export const toPureMarkdown = async (
     );
   }
   if (opts.figure !== undefined && typeof opts.figure !== "function") {
-    throw new TypeError(
-      "toPureMarkdown: opts.figure は関数で指定してください。",
-    );
+    throw new TypeError("toPureMarkdown: figure は関数で指定してください。");
   }
   const { body, content } = splitFrontmatter(markdown);
   const features = featuresOf({ markdown: body, config: opts.config });

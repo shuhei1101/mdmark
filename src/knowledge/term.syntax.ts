@@ -230,7 +230,7 @@ export const termsRule = (state: StateCore): void => {
   // 脚注の定義の中身には用語の下線を付けない
   forEachInline({
     tokens: outsideFootnoteDefinitions(state.tokens),
-    callback: (...[inline, section]) => {
+    callback: ({ inline, section }) => {
       if (section !== seenSection) {
         seenSection = section;
         seen = { terms: new Set(), docs: new Set(), avoided: new Set() };

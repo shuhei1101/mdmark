@@ -17,7 +17,7 @@ const open = async ({
   id: string;
   viewport?: { width: number; height: number };
 }) => {
-  const page = await holder.openStory(`parts-gallery--${id}`, viewport);
+  const page = await holder.openStory({ id: `parts-gallery--${id}`, viewport });
   const layout = await page.evaluate(() => {
     const grid = document.querySelector(".mdmark-gallery-grid") as HTMLElement;
     const figures = [...grid.querySelectorAll(":scope > figure.mdmark-image")];

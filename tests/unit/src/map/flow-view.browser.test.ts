@@ -462,12 +462,13 @@ const inFlowChildren = (element: Element): Element[] =>
  * 選んだノードの中身の上端と下端を、上下の枠線と余白を除いた内側の上端・下端から、指定した量だけ外へずらした位置に描かれたことにする。
  * 最初の子要素のマージンの上端が内側の上端より `above` 上、最後の子要素のマージンの下端が内側の下端より `below` 下になる
  */
-const placeContent = (
-  ...[selector, { above, below }]: [
-    selector: string,
-    arg1: { above: number; below: number },
-  ]
-) => {
+const placeContent = ({
+  selector,
+  margins: { above, below },
+}: {
+  selector: string;
+  margins: { above: number; below: number };
+}) => {
   const original = Element.prototype.getBoundingClientRect;
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
@@ -531,9 +532,12 @@ test("test_attach_map_flow_when_closed_group_measured", async () => {
   // 準備（store を閉じた状態を保ち、閉じたグループの中身が入る高さをノードの高さより 10px 大きくする）
   await clearLayoutCalls();
   states.set("1", { collapsed: ["store"] });
-  placeContent('.map-closed-group[data-group="store"]', {
-    above: 0,
-    below: 10,
+  placeContent({
+    selector: '.map-closed-group[data-group="store"]',
+    margins: {
+      above: 0,
+      below: 10,
+    },
   });
   // 実行
   await setUp();
@@ -547,7 +551,10 @@ test("test_attach_map_flow_when_closed_group_measured", async () => {
 test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
   // 準備（mount の名前の下端を下の余白へ 6px 食い込ませ、scrollHeight はあふれていない値にする）
   await clearLayoutCalls();
-  placeContent('[data-node="mount"]', { above: 0, below: 6 });
+  placeContent({
+    selector: '[data-node="mount"]',
+    margins: { above: 0, below: 6 },
+  });
   const original = defined(
     Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight"),
   );
@@ -570,7 +577,10 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
 test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
   // 準備（全てのノードの中身の下端を、内側の下端より 2px 上にする）
   await clearLayoutCalls();
-  placeContent(".mdmark-diagram-node", { above: 0, below: -2 });
+  placeContent({
+    selector: ".mdmark-diagram-node",
+    margins: { above: 0, below: -2 },
+  });
   // 実行
   await setUp();
   // 検証
@@ -582,7 +592,10 @@ test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
 test("test_attach_map_flow_when_centered_content_overflows", async () => {
   // 準備（user の名前を、内側の上端と下端からそれぞれ 10px はみ出させる）
   await clearLayoutCalls();
-  placeContent('[data-node="user"]', { above: 10, below: 10 });
+  placeContent({
+    selector: '[data-node="user"]',
+    margins: { above: 10, below: 10 },
+  });
   // 実行
   await setUp();
   // 検証
@@ -650,7 +663,10 @@ test("test_attach_map_flow_when_kind_row_hidden", async () => {
     ".mdmark-diagram-node-hit { position: absolute; } .mdmark-diagram-node-kind { display: none; }";
   document.head.append(style);
   onTestFinished(() => style.remove());
-  placeContent(".mdmark-diagram-node", { above: 0, below: -2 });
+  placeContent({
+    selector: ".mdmark-diagram-node",
+    margins: { above: 0, below: -2 },
+  });
   // 実行
   await setUp();
   // 検証

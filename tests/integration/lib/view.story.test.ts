@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** ビューのストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-view--${id}`);
+  return holder.openStory({ id: `parts-view--${id}` });
 };
 
 /** ボードの列の見出しの値を、並びの順に返却する */
@@ -395,7 +395,10 @@ const NARROW_VIEW = { width: 390, height: 844 };
 // stacked のボードを幅 390px で開く（Stacked）
 test("test_stacked", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-view--stacked", NARROW_VIEW);
+  const page = await holder.openStory({
+    id: "parts-view--stacked",
+    viewport: NARROW_VIEW,
+  });
   // 検証
   await expect(pageOverflows(page)).resolves.toBe(false);
   const layout = await page.evaluate(() => {
@@ -426,9 +429,12 @@ test("test_stacked", async () => {
 // dragScroll の、幅からはみ出す 6 列のボードを幅 800px で開く（DragScroll）
 test("test_drag_scroll", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-view--drag-scroll", {
-    width: 800,
-    height: 600,
+  const page = await holder.openStory({
+    id: "parts-view--drag-scroll",
+    viewport: {
+      width: 800,
+      height: 600,
+    },
   });
   // 検証
   const state = await page.evaluate(() => {

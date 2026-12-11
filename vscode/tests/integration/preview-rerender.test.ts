@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { unchecked } from "../../../tests/unchecked.ts";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
+import { unchecked } from "../unchecked.ts";
 import {
   audit,
   blockAtTop,

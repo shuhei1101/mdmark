@@ -16,7 +16,7 @@ const expectKind = async ({
   kind: string;
   title: string;
 }): Promise<void> => {
-  const page = await holder.openStory(`parts-callout--${id}`);
+  const page = await holder.openStory({ id: `parts-callout--${id}` });
   const alert = page.locator(`.markdown-alert-${kind}`);
   await expect(alert.count()).resolves.toBe(1);
   const heading = alert.locator(".markdown-alert-title");
@@ -75,7 +75,7 @@ test("test_caution", () =>
 // 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--collapsed");
+  const page = await holder.openStory({ id: "parts-callout--collapsed" });
   // 検証
   const alert = page.locator("details.markdown-alert");
   await expect(
@@ -94,7 +94,9 @@ test("test_collapsed", async () => {
 // 閉じた注意書きを開くと、本文が出る（CollapsedOpened）
 test("test_collapsed_opened", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--collapsed-opened");
+  const page = await holder.openStory({
+    id: "parts-callout--collapsed-opened",
+  });
   // 検証
   const alert = page.locator("details.markdown-alert");
   await expect(
@@ -106,7 +108,7 @@ test("test_collapsed_opened", async () => {
 // 本文に複数の段落とコードブロックを持っても、枠の中に収まる（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--long");
+  const page = await holder.openStory({ id: "parts-callout--long" });
   // 検証
   const alert = page.locator(".markdown-alert");
   await expect(alert.locator("p").count()).resolves.toBeGreaterThanOrEqual(3);
@@ -123,7 +125,7 @@ test("test_long", async () => {
 // タイトルを持つ注意書きは、種類の名前の代わりにタイトルを出し、種類はスクリーンリーダーの文字とアイコンで示す（Titled）
 test("test_titled", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--titled");
+  const page = await holder.openStory({ id: "parts-callout--titled" });
   // 検証
   const heading = page.locator(".markdown-alert-tip .markdown-alert-title");
   // 種類の名前はスクリーンリーダーにだけ残し、見える文字はタイトル
@@ -147,7 +149,9 @@ test("test_titled", async () => {
 // タイトルを持つ閉じた注意書きは、閉じた状態でタイトルだけを出す（TitledCollapsed）
 test("test_titled_collapsed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--titled-collapsed");
+  const page = await holder.openStory({
+    id: "parts-callout--titled-collapsed",
+  });
   // 検証
   const alert = page.locator("details.markdown-alert-warning");
   await expect(
@@ -165,7 +169,7 @@ test("test_titled_collapsed", async () => {
 // `+` の折り畳みは開いた状態で描き、タイトルを押すと閉じる（OpenPlus）
 test("test_open_plus", async () => {
   // 準備
-  const page = await holder.openStory("parts-callout--open-plus");
+  const page = await holder.openStory({ id: "parts-callout--open-plus" });
   const alert = page.locator("details.markdown-alert-warning");
   // 検証: 開いた状態
   await expect(
@@ -183,7 +187,7 @@ test("test_open_plus", async () => {
 // 入れ子の注意書きは、外側の本文の中に同じ外観の枠で収まる（Nested）
 test("test_nested", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-callout--nested");
+  const page = await holder.openStory({ id: "parts-callout--nested" });
   // 検証
   const outer = page.locator(".mdmark > .markdown-alert-warning");
   const inner = outer.locator(":scope > .markdown-alert-note");

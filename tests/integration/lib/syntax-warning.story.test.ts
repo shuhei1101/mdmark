@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** 記載の警告のストーリーを開く */
 const open = async (id: string) => {
-  const page = await holder.openStory(`parts-syntaxwarning--${id}`);
+  const page = await holder.openStory({ id: `parts-syntaxwarning--${id}` });
   return { page, warning: page.locator(".mdmark-syntax-warning") };
 };
 

@@ -2137,13 +2137,14 @@ const attachTable = ({
   /** 押した要素の selector と、その要素での動き。動きが偽を返却したら、次の selector を探す */
   const clickActions: Array<{
     selector: string;
-    run: (
-      ...args: [element: HTMLElement, cell: HTMLTableCellElement | null]
-    ) => boolean;
+    run: (args: {
+      element: HTMLElement;
+      cell: HTMLTableCellElement | null;
+    }) => boolean;
   }> = [
     {
       selector: ".mdmark-sort",
-      run: (...[_, cell]) => {
+      run: ({ cell }) => {
         if (cell) {
           sortBy(cell);
           notifyState();
@@ -2153,14 +2154,14 @@ const attachTable = ({
     },
     {
       selector: ".mdmark-filter",
-      run: (filter) => {
+      run: ({ element: filter }) => {
         toggleFilterDrawer(filter);
         return true;
       },
     },
     {
       selector: ".mdmark-pin",
-      run: (...[_, cell]) => {
+      run: ({ cell }) => {
         if (cell) {
           pinColumns(
             togglePinnedColumn({
@@ -2176,7 +2177,7 @@ const attachTable = ({
     },
     {
       selector: ".mdmark-filter-clear",
-      run: (clear) => {
+      run: ({ element: clear }) => {
         const drawer = clear.closest<HTMLElement>(".mdmark-filter-drawer");
         if (drawer) {
           clearDrawer(drawer);
@@ -2188,25 +2189,26 @@ const attachTable = ({
     },
     {
       selector: ".mdmark-filter-match-button",
-      run: (button) => {
+      run: ({ element: button }) => {
         chooseMatch(button);
         return true;
       },
     },
     {
       selector: "button.mdmark-table-menu",
-      run: (button) => menuAction({ menuElement: menuPanel, button }),
+      run: ({ element: button }) =>
+        menuAction({ menuElement: menuPanel, button }),
     },
     {
       selector: ".mdmark-table-menu-item",
-      run: (item) => {
+      run: ({ element: item }) => {
         chooseMenuItem(item);
         return true;
       },
     },
     {
       selector: ".mdmark-table-settings-eye",
-      run: (eye) => {
+      run: ({ element: eye }) => {
         const button = eye as HTMLButtonElement;
         if (!button.disabled) {
           toggleColumn(button);
@@ -2217,7 +2219,7 @@ const attachTable = ({
 
     {
       selector: ".mdmark-copy-format",
-      run: (copyFormat) => {
+      run: ({ element: copyFormat }) => {
         closeDrawer(true);
         void copyTable(
           copyFormat.dataset.format === "tsv" ? "tsv" : "markdown",
@@ -2234,7 +2236,7 @@ const attachTable = ({
     },
     {
       selector: ".mdmark-row-anchor",
-      run: (anchor) => {
+      run: ({ element: anchor }) => {
         void copyRowLink(anchor as HTMLAnchorElement);
         return true;
       },
@@ -2248,7 +2250,7 @@ const attachTable = ({
     const cell = target.closest<HTMLTableCellElement>("th");
     for (const { selector, run } of clickActions) {
       const element = target.closest<HTMLElement>(selector);
-      if (element && run(element, cell)) {
+      if (element && run({ element, cell })) {
         return;
       }
     }

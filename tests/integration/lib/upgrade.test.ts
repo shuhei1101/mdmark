@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
+import type * as IndexModule from "../../../src/index.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
@@ -930,13 +931,13 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
     ),
   ).toBe(true);
   // 書き換えた文書を描くと map の範囲になり、記載の警告が無い
-  const { render } = unchecked<{ render: (markdown: string) => string }>(
+  const { render } = unchecked<Pick<typeof IndexModule, "render">>(
     await import(pathToFileURL(join(pkg, "dist", "index.js")).href),
   );
-  const html = render(await read("docs/a.md"));
+  const html = render({ markdown: await read("docs/a.md") });
   expect(html.match(/class="mdmark-map"/g)).toHaveLength(3);
   expect(html).not.toContain("mdmark-syntax-warning");
-  const hyphenHtml = render(converted);
+  const hyphenHtml = render({ markdown: converted });
   expect(hyphenHtml).toContain('class="mdmark-map"');
   expect(hyphenHtml).not.toContain("mdmark-syntax-warning");
 });
@@ -1013,10 +1014,10 @@ test("test_normal_when_retired_er_migrated", async () => {
     report.filter((line) => /^docs\/b\.md:3: er: 範囲: .*payments/.test(line)),
   ).toHaveLength(1);
   // 書き換えた文書を描くと map の ER 図になり、記載の警告が無い
-  const { render } = unchecked<{ render: (markdown: string) => string }>(
+  const { render } = unchecked<Pick<typeof IndexModule, "render">>(
     await import(pathToFileURL(join(pkg, "dist", "index.js")).href),
   );
-  const html = render(await read("docs/a.md"));
+  const html = render({ markdown: await read("docs/a.md") });
   expect(html.match(/class="mdmark-map"/g)).toHaveLength(1);
   expect(html).not.toContain("mdmark-syntax-warning");
 });
@@ -1246,14 +1247,9 @@ test("test_normal_when_document_marks_migrated", async () => {
       "lib/test-lib.js": TEST_LIB_SOURCE,
     },
   });
-  const { render } = unchecked<{
-    render: (
-      ...args: [
-        markdown: string,
-        opts?: { config?: unknown; includes?: Record<string, string> },
-      ]
-    ) => string;
-  }>(await import(pathToFileURL(join(pkg, "dist", "index.js")).href));
+  const { render } = unchecked<Pick<typeof IndexModule, "render">>(
+    await import(pathToFileURL(join(pkg, "dist", "index.js")).href),
+  );
   const config = { libraries: { "test-lib": "lib/test-lib.js" } };
   /** 取り込む文書の表（b.md の include の取り込み先） */
   const includes = {
@@ -1264,7 +1260,7 @@ test("test_normal_when_document_marks_migrated", async () => {
   };
   /** 描いた文字列の記載の警告 */
   const warningsOf = (markdown: string): string[] =>
-    render(markdown, { config, includes }).match(
+    render({ markdown, config, includes }).match(
       /<div[^>]*class="mdmark-syntax-warning"[\s\S]*?<\/div>/g,
     ) ?? [];
   // 実行

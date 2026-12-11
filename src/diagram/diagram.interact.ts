@@ -270,7 +270,7 @@ const attachFill = (options: {
   /** CSS が決める残りの高さで描いている間（`data-fill-fallback` を持たない間）は真 */
   filling: () => boolean;
   /** 要素の大きさが変わるたびに確認し直して `onChange` を呼ぶ（付けたときも 1 回呼ぶ） */
-  observe: (...args: [onChange: () => void, signal: AbortSignal]) => void;
+  observe: (args: { onChange: () => void; signal: AbortSignal }) => void;
 } => {
   const { figure, viewport, modal } = options;
   const host = modal
@@ -302,7 +302,7 @@ const attachFill = (options: {
   return {
     enabled: true,
     filling: () => !figure.hasAttribute("data-fill-fallback"),
-    observe: (...[onChange, signal]) => {
+    observe: ({ onChange, signal }) => {
       const observer = new ResizeObserver(() => {
         check();
         onChange();
@@ -369,7 +369,7 @@ const attachView = ({
   };
 
   /** 倍率が変わったとき: 文書の中では表示する枠の高さを合わせ、相手の名前の行をもう一度留める */
-  const onChange = (...[zoom, fit]: [zoom: number, fit: number]): void => {
+  const onChange = ({ zoom, fit }: { zoom: number; fit: number }): void => {
     scale = zoom;
     if (sizesViewport()) {
       // 全体が収まる倍率では、高さを全体が収まる高さと `--mdmark-diagram-max-height` の小さいほうにする
@@ -451,7 +451,7 @@ const attachView = ({
     }
   }
 
-  fill.observe(() => zoom.refit(), controller.signal);
+  fill.observe({ onChange: () => zoom.refit(), signal: controller.signal });
 
   attachPanelToggle({ figure, signal: controller.signal });
   attachWheelZoom({ figure, viewport, zoom, signal: controller.signal });
@@ -497,9 +497,10 @@ const prepareModalFigure = (figure: HTMLElement): HTMLElement => {
 };
 
 /** 全画面のモーダルに複製した図（modal）に、元の図（source）の部品の操作を付け直し、解除する関数を返す */
-export type AttachModal = (
-  ...args: [modal: HTMLElement, source: HTMLElement]
-) => () => void;
+export type AttachModal = (args: {
+  modal: HTMLElement;
+  source: HTMLElement;
+}) => () => void;
 
 /** 図を全画面のモーダルで開き、開いた全画面を閉じる関数を返却する。閉じるボタンか Esc で閉じたら、付けた操作と監視を解除して `dialog` を削除し、フォーカスを全画面のボタンへ戻す */
 export const openDiagramDialog = (options: {
@@ -534,7 +535,10 @@ export const openDiagramDialog = (options: {
       onPanStart: () => tips.closeOpen(),
     },
   });
-  const detachModal = options.attachModal?.(modalFigure, figure);
+  const detachModal = options.attachModal?.({
+    modal: modalFigure,
+    source: figure,
+  });
   const heading = modalFigure.querySelector(".mdmark-diagram-head");
   if (heading) {
     dialog.setAttribute("aria-labelledby", heading.id);

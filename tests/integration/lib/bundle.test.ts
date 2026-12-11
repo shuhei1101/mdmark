@@ -111,9 +111,9 @@ test("test_normal", async () => {
     "書き出した: dist/docs.html（文書 3 件）",
   ]);
   expect(result.stderr).toBe("");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await expect(page.locator("article.zq h1").textContent()).resolves.toContain(
     "入口",
@@ -169,7 +169,9 @@ test("test_normal_when_link_outside_bundle", async () => {
       (line) => line.includes("README.md") && line.includes("下書き/メモ.md"),
     ),
   ).toBe(true);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   const href = await page.locator("article p a").first().getAttribute("href");
   expect(decodeURI(href ?? "")).toBe("下書き/メモ.md");
@@ -273,9 +275,9 @@ test("test_normal_when_aliases", async () => {
   const html = await readFile(join(dir, "dist", "docs.html"), "utf8");
   expect(html).not.toContain("http://127.0.0.1:8767/");
   expect(html).not.toContain("dev-server");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   // 1 つ目の文書: コマンドの名前だけに下線が付き、ツールチップに npm test が出る
   await page.waitForSelector("article .zq-term");
   await expect(
@@ -326,7 +328,9 @@ test("test_normal_when_color_theme", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.emulateMedia({ colorScheme: "light" });
   const readBackground = () =>
     page.evaluate(() => {
@@ -370,9 +374,9 @@ test("test_normal_when_page_settings_per_document", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.emulateMedia({ colorScheme: "light" });
   const readRoot = () =>
     page.evaluate(() => {
@@ -467,10 +471,10 @@ test("test_normal_when_media_embedded", async () => {
   expect(
     existsSync(join(dir, "dist", "docs_files", "sub", "media", "voice.mp3")),
   ).toBe(true);
-  const { page, externalRequests } = await browser.openWithFiles(
-    join(dir, "dist", "docs.html"),
-    join(dir, "dist", "docs_files"),
-  );
+  const { page, externalRequests } = await browser.openWithFiles({
+    htmlFile: join(dir, "dist", "docs.html"),
+    filesDir: join(dir, "dist", "docs_files"),
+  });
   const ready = async (selector: string) => {
     await page.waitForSelector(`article ${selector}`);
     await page.waitForFunction(
@@ -610,9 +614,9 @@ test("test_normal_when_includes_and_icons", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.waitForSelector('.zq-inline-icon[data-icon="sailboat"] svg');
   const includes = await page.locator("article .zq-include").allTextContents();
@@ -748,9 +752,9 @@ test("test_normal_when_mermaid_embedded", async () => {
   // 検証
   expect(result.code).toBe(0);
   const html = await readFile(join(dir, "dist", "docs.html"), "utf8");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForSelector(
@@ -834,10 +838,10 @@ test("test_normal_when_back_forward_restore_scroll", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "dist", "docs.html"),
-    { width: 1280, height: 800 },
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: { width: 1280, height: 800 },
+  });
   await waitForTitle({ page, title: "A" });
   await expect(page.evaluate(() => history.scrollRestoration)).resolves.toBe(
     "manual",
@@ -874,9 +878,12 @@ test("test_normal_when_reload_restore_scroll", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
   await waitForTitle({ page, title: "A" });
   await page.evaluate(() => window.scrollTo(0, 3000));
@@ -944,9 +951,12 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
   await waitForTitle({ page, title: "A" });
   await page.locator("article .zq-section-toggle", { hasText: "導入" }).click();
@@ -1023,9 +1033,12 @@ test("test_normal_when_session_storage_unavailable", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"), {
-    width: 1280,
-    height: 800,
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: {
+      width: 1280,
+      height: 800,
+    },
   });
   await page.addInitScript(() => {
     Object.defineProperty(window, "sessionStorage", {
@@ -1109,7 +1122,9 @@ test("test_normal_when_switch_clears_map_query", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.evaluate(() => sessionStorage.clear());
   const url = new URL(page.url());
   url.search = "?keep=1";
@@ -1172,7 +1187,9 @@ test("test_normal_when_map_state_per_document", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await waitForTitle({ page, title: "A" });
@@ -1232,7 +1249,9 @@ test("test_normal_when_map_config", async () => {
   const result = await runCli({ args: ["build"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+  });
   await waitForTitle({ page, title: "A" });
   const expected = {
     label: "保存先",

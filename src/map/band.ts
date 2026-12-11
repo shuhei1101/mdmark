@@ -111,15 +111,15 @@ export const createFollow = ({
       const top = Math.min(...rects.map((r) => r.top));
       const right = Math.max(...rects.map((r) => r.right));
       const bottom = Math.max(...rects.map((r) => r.bottom));
-      zoom.centerRect(
-        {
+      zoom.centerRect({
+        rect: {
           x: (left - base.left) / scale,
           y: (top - base.top) / scale,
           width: (right - left) / scale,
           height: (bottom - top) / scale,
         },
-        { duration: reducedMotion ? 0 : FOCUS_MS },
-      );
+        options: { duration: reducedMotion ? 0 : FOCUS_MS },
+      });
     },
     resume: () => {
       follow = true;
@@ -140,7 +140,7 @@ export const attachBand = (options: {
   steps: BandStep[];
   apply: (step: BandStep | undefined) => void;
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
-  onStep?: (...args: [step: BandStep, index: number]) => void;
+  onStep?: (args: { step: BandStep; index: number }) => void;
   label?: string;
 }): BandHandle => {
   const { figure, mode, apply } = options;
@@ -204,14 +204,17 @@ export const attachBand = (options: {
     const step = steps[next];
     apply(step);
     render();
-    if (step) options.onStep?.(step, next);
+    if (step) options.onStep?.({ step, index: next });
   };
   const stop = () => {
     index = undefined;
     apply(undefined);
     render();
     if (viewport && shown)
-      zoomControlOf(viewport)?.focusRect(shown, { margin: 0, duration: 0 });
+      zoomControlOf(viewport)?.focusRect({
+        rect: shown,
+        options: { margin: 0, duration: 0 },
+      });
     shown = undefined;
   };
   /** 前の手順の位置（始めていないか先頭なら最後） */

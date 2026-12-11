@@ -24,7 +24,7 @@ export type ViewPartModule = {
 
 /** ビューのカスタム要素だけが `drawView` に指定する、項目を押せるようにする指定 */
 export type ViewHooks = {
-  /** 項目ごとのキー（`opts.items` と同じ並び） */
+  /** 項目ごとのキー（`items` と同じ並び） */
   keys?: string[] | undefined;
   /** ボードの項目か表形式の行を押したときに、その項目のキーで呼ぶ */
   onItemClick?: ((key: string) => void) | undefined;

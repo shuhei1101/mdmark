@@ -146,11 +146,15 @@ const renderedOf = (env: RenderEnv): Omit<RenderedDocument, "html"> => {
 };
 
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
-export const collectWarnings = (
-  ...[markdown, opts = {}]: [markdown: string, opts?: { config?: MdmarkConfig }]
-): CollectedWarning[] => {
-  const config = resolveConfig({ config: opts.config });
-  return renderDocument({ markdown, config }).warnings;
+export const collectWarnings = ({
+  markdown,
+  config,
+}: {
+  markdown: string;
+  config?: MdmarkConfig;
+}): CollectedWarning[] => {
+  const resolved = resolveConfig({ config });
+  return renderDocument({ markdown, config: resolved }).warnings;
 };
 
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */

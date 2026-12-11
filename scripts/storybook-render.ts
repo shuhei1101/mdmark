@@ -66,9 +66,7 @@ import {
   type DiffMinimapMark,
   renderDiffMinimap,
 } from "../src/diff/diff-minimap.part.ts";
-import {
-  renderDiffSideBySide,
-} from "../src/diff/diff-side-by-side.part.ts";
+import { renderDiffSideBySide } from "../src/diff/diff-side-by-side.part.ts";
 import { renderDiffToggle } from "../src/diff/diff-toggle.part.ts";
 import { renderRevisionPicker } from "../src/diff/revision-picker.part.ts";
 import { renderEmbeddedHtml } from "../src/embedded-html/embedded-html.part.ts";

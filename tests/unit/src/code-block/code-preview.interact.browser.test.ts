@@ -44,7 +44,7 @@ const setUp = async ({
   renderPreview,
 }: {
   html: string;
-  renderPreview: (...args: [el: HTMLElement, markdown: string]) => () => void;
+  renderPreview: (args: { el: HTMLElement; markdown: string }) => () => void;
 }) => {
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
@@ -58,7 +58,7 @@ const setUp = async ({
 /** 描いた結果の要素に HTML を入れる `renderPreview` */
 const renderInto =
   ({ html, calls }: { html: string; calls: string[] }) =>
-  (...[el, markdown]: [el: HTMLElement, markdown: string]): (() => void) => {
+  ({ el, markdown }: { el: HTMLElement; markdown: string }): (() => void) => {
     calls.push(markdown);
     el.innerHTML = html;
     return () => {};
@@ -170,7 +170,7 @@ test("test_attach_code_previews_when_detached", async () => {
   const cleanup = vi.fn();
   const { root, detach } = await setUp({
     html: codeBlock({ source: "# 見出し" }),
-    renderPreview: (el) => {
+    renderPreview: ({ el }) => {
       el.innerHTML = "<h1>見出し</h1>";
       return cleanup;
     },
@@ -190,14 +190,18 @@ test("test_attach_code_previews_when_nested_raw", async () => {
   // 準備
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
-  const renderNested = (
-    ...[el, markdown]: [el: HTMLElement, markdown: string]
-  ): (() => void) => {
+  const renderNested = ({
+    el,
+    markdown,
+  }: {
+    el: HTMLElement;
+    markdown: string;
+  }): (() => void) => {
     el.innerHTML = `<h2 id="x">${markdown}</h2>${codeBlock({ source: "## x", options: { raw: true } })}`;
     const detachCopy = attachCodeCopy(el);
     const detachPreviews = attachCodePreviews({
       root: el,
-      renderPreview: (inner) => {
+      renderPreview: ({ el: inner }) => {
         inner.innerHTML = '<h2 id="x">x</h2>';
         return () => {};
       },

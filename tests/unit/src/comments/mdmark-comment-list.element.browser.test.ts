@@ -272,12 +272,12 @@ test("test_define_comment_list_element", async () => {
     await loadElement();
   let registered: CustomElementConstructor | undefined;
   const define = vi.fn(
-    (
-      ...[_name, elementClass]: [
-        _name: string,
-        elementClass: CustomElementConstructor,
-      ]
-    ) => {
+    ({
+      elementClass,
+    }: {
+      name: string;
+      elementClass: CustomElementConstructor;
+    }) => {
       registered = elementClass;
     },
   );

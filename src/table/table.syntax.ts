@@ -238,9 +238,13 @@ type ColumnContext = {
 };
 
 /** `filter` の列を絞り込む列にする（`type` を省いた列は種類を持たない） */
-const readFilterSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readFilterSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings, on } = context;
   if (!isObject(settings.filter) || !on("filter")) {
     return;
@@ -252,9 +256,13 @@ const readFilterSetting = (
 };
 
 /** `hidden` の列を既定で隠す（先頭の列は隠さずに警告にする） */
-const readHiddenSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readHiddenSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, name, settings, on } = context;
   if (settings.hidden !== true || !on("hidden")) {
     return;
@@ -270,9 +278,13 @@ const readHiddenSetting = (
 };
 
 /** `total` の計算を集計に足す（同じ列の同じ計算は 1 つ） */
-const readTotalSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readTotalSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings, on } = context;
   if (!Array.isArray(settings.total) || !on("total")) {
     return;
@@ -289,9 +301,13 @@ const readTotalSetting = (
 };
 
 /** `pinned` の列を留める列か、既定で留める列から除く列にする */
-const readPinnedSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readPinnedSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings, on, add } = context;
   if (settings.pinned === true && on("pinned")) {
     add("pin");
@@ -302,9 +318,13 @@ const readPinnedSetting = (
 };
 
 /** `width` の列の幅を読み込む */
-const readWidthSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readWidthSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings } = context;
   if (!isObject(settings.width)) {
     return;
@@ -319,9 +339,13 @@ const readWidthSetting = (
 };
 
 /** `format.type` が `check` の列を真偽値の列にする */
-const readCheckSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readCheckSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings } = context;
   if (isObject(settings.format) && settings.format.type === "check") {
     specs.check.push(column);
@@ -329,9 +353,13 @@ const readCheckSetting = (
 };
 
 /** `sort` の列の並べ替えの指定を読み込む（`true` なら並べ替えの機能を足す） */
-const readSortSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readSortSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings, add, disabled } = context;
   if (typeof settings.sort !== "boolean" || disabled.has("sort")) {
     return;
@@ -343,9 +371,13 @@ const readSortSetting = (
 };
 
 /** `sort_order` の列の値ごとの並べ替えの順の組を読み込む（`sort` の機能を足さない） */
-const readSortOrderSetting = (
-  ...[specs, context]: [specs: ColumnSpecs, context: ColumnContext]
-): void => {
+const readSortOrderSetting = ({
+  specs,
+  context,
+}: {
+  specs: ColumnSpecs;
+  context: ColumnContext;
+}): void => {
   const { column, settings } = context;
   if (isSortOrder(settings.sort_order)) {
     specs.sortOrders.push({ column, order: settings.sort_order });
@@ -402,7 +434,8 @@ const readColumns = ({
       return feature === undefined || !disabled.has(feature);
     };
     const columnContext = { column, name, settings, on, add, disabled };
-    for (const read of COLUMN_SETTING_READERS) read(specs, columnContext);
+    for (const read of COLUMN_SETTING_READERS)
+      read({ specs, context: columnContext });
   }
 };
 
@@ -765,12 +798,10 @@ const visitCells = ({
 }: {
   tokens: Token[];
   tableOpen: number;
-  visit: (
-    ...args: [
-      token: Token,
-      place: { index: number; row: number; column: number; inBody: boolean },
-    ]
-  ) => void;
+  visit: (args: {
+    token: Token;
+    place: { index: number; row: number; column: number; inBody: boolean };
+  }) => void;
 }): void => {
   let inBody = false;
   let row = -1;
@@ -785,9 +816,9 @@ const visitCells = ({
     } else if (token.type === "tr_open") {
       column = 0;
       row += inBody ? 1 : 0;
-      visit(token, { index, row, column: -1, inBody });
+      visit({ token, place: { index, row, column: -1, inBody } });
     } else if (isCellOpen(token)) {
-      visit(token, { index, row, column, inBody });
+      visit({ token, place: { index, row, column, inBody } });
       column += 1;
     }
   }
@@ -810,7 +841,7 @@ const applyTableColors = ({
   visitCells({
     tokens: state.tokens,
     tableOpen,
-    visit: (...[token, { row, column, inBody }]) => {
+    visit: ({ token, place: { row, column, inBody } }) => {
       if (token.type === "tr_open") {
         const color = inBody ? colors.rows[row] : null;
         if (color) {
@@ -869,7 +900,7 @@ const applyColumnStyles = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (...[token, { index, column, inBody }]) => {
+    visit: ({ token, place: { index, column, inBody } }) => {
       if (token.type === "tr_open") {
         return;
       }
@@ -977,7 +1008,7 @@ const linkRows = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (...[token, { index, inBody }]) => {
+    visit: ({ token, place: { index, inBody } }) => {
       if (!inBody || token.type !== "tr_open") {
         return;
       }
@@ -1063,34 +1094,32 @@ type AttributeWalk = {
 /** トークンの種類ごとの、名前を付け・見出しを写す手順 */
 const ATTRIBUTE_STEPS: Record<
   string,
-  (
-    ...args: [
-      walk: AttributeWalk,
-      at: { token: Token; next: Token | undefined },
-    ]
-  ) => void
+  (args: {
+    walk: AttributeWalk;
+    at: { token: Token; next: Token | undefined };
+  }) => void
 > = {
-  heading_open: (...[walk, { next }]) => {
+  heading_open: ({ walk, at: { next } }) => {
     walk.heading = next ? textOf(next) : "";
   },
-  table_open: (...[walk, { token }]) => {
+  table_open: ({ walk, at: { token } }) => {
     token.attrSet("tabindex", "0");
     token.attrSet("aria-label", walk.heading ? `表: ${walk.heading}` : "表");
     walk.outers.push({ headers: walk.headers, column: walk.column });
     walk.headers = [];
   },
-  table_close: (walk) => {
+  table_close: ({ walk }) => {
     const outer = walk.outers.pop() ?? { headers: [], column: 0 };
     walk.headers = outer.headers;
     walk.column = outer.column;
   },
-  tr_open: (walk) => {
+  tr_open: ({ walk }) => {
     walk.column = 0;
   },
-  th_open: (...[walk, { next }]) => {
+  th_open: ({ walk, at: { next } }) => {
     walk.headers.push(next ? textOf(next) : "");
   },
-  td_open: (...[walk, { token }]) => {
+  td_open: ({ walk, at: { token } }) => {
     token.attrSet("data-label", walk.headers[walk.column] ?? "");
     walk.column += 1;
   },
@@ -1110,7 +1139,10 @@ const decorateAttributes = (state: StateCore): void => {
     if (!token || !Object.hasOwn(ATTRIBUTE_STEPS, token.type)) {
       continue;
     }
-    ATTRIBUTE_STEPS[token.type]?.(walk, { token, next: tokens[index + 1] });
+    ATTRIBUTE_STEPS[token.type]?.({
+      walk,
+      at: { token, next: tokens[index + 1] },
+    });
   }
 };
 
@@ -1190,7 +1222,7 @@ export const columnLinesOf = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (...[token, { index, column, inBody }]) => {
+    visit: ({ token, place: { index, column, inBody } }) => {
       if (token.type === "tr_open") {
         if (inBody) body.push([]);
         else head.length = 0;
@@ -1223,7 +1255,7 @@ export const bodyCellsOf = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (...[token, { index, inBody }]) => {
+    visit: ({ token, place: { index, inBody } }) => {
       if (!inBody) {
         return;
       }

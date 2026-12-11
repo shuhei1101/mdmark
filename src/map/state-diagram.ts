@@ -189,7 +189,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return id;
   };
   /** `direction` の行なら、開いた入れ子の状態か図の向きにする */
-  const readDirection = (text: string): boolean => {
+  const readDirection = ({ text }: { text: string }): boolean => {
     const dir = DIRECTION_RE.exec(text);
     if (!dir?.[1]) return false;
     const current = stack.at(-1)?.composite;
@@ -198,21 +198,27 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 状態の名前の行なら、名前を付ける */
-  const readAlias = (text: string): boolean => {
+  const readAlias = ({ text }: { text: string }): boolean => {
     const alias = ALIAS_RE.exec(text);
     if (!alias?.[1] || !alias[2]) return false;
     ensure(alias[2]).label = alias[1];
     return true;
   };
   /** 分岐の行なら、状態を分岐にする */
-  const readChoice = (text: string): boolean => {
+  const readChoice = ({ text }: { text: string }): boolean => {
     const choice = CHOICE_RE.exec(text);
     if (!choice?.[1]) return false;
     ensure(choice[1]).kind = choice[2] === "choice" ? "choice" : "fork";
     return true;
   };
   /** 入れ子の状態を開く行なら、入れ子の状態を足す */
-  const readOpen = (...[text, line]: [text: string, line: number]): boolean => {
+  const readOpen = ({
+    text,
+    line,
+  }: {
+    text: string;
+    line: number;
+  }): boolean => {
     const open = OPEN_RE.exec(text);
     if (!open?.[2]) return false;
     const composite: StateComposite = {
@@ -226,7 +232,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 並行の区切り `--` なら、入れ子の状態の中を名前の無いまとまりに分ける */
-  const readRegion = (text: string): boolean => {
+  const readRegion = ({ text }: { text: string }): boolean => {
     const top = stack.at(-1);
     if (text !== "--" || !top) return false;
     const parent = top.composite.id;
@@ -254,7 +260,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 状態の説明の行なら、説明を状態の名前にする */
-  const readDescription = (text: string): boolean => {
+  const readDescription = ({ text }: { text: string }): boolean => {
     const found = DESCRIPTION_RE.exec(text);
     if (!found?.[1] || !found[2]) return false;
     ensure(found[1]);
@@ -267,7 +273,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 複数行のノートを開く */
-  const readNoteOpen = (text: string): boolean => {
+  const readNoteOpen = ({ text }: { text: string }): boolean => {
     const found = NOTE_OPEN_RE.exec(text);
     if (!found?.[1] || !found[2]) return false;
     openNote = {
@@ -280,7 +286,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 注記の行なら、注記を足す */
-  const readNote = (text: string): boolean => {
+  const readNote = ({ text }: { text: string }): boolean => {
     const note = NOTE_RE.exec(text);
     if (!note?.[1] || !note[2] || !note[3]) return false;
     notes.push({
@@ -292,7 +298,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 遷移の行なら、遷移を足す */
-  const readMove = (text: string): boolean => {
+  const readMove = ({ text }: { text: string }): boolean => {
     const move = MOVE_RE.exec(text);
     if (!move?.[1] || !move[2]) return false;
     const label = move[3]?.trim();
@@ -305,7 +311,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 状態の宣言の行なら、入れ子の中の状態の宣言は、外で先に出た状態もその入れ子の状態の中へ移す */
-  const readDeclare = (text: string): boolean => {
+  const readDeclare = ({ text }: { text: string }): boolean => {
     const declared = DECLARE_RE.exec(text);
     if (!declared?.[1]) return false;
     ensure(declared[1]).parent = scope();
@@ -313,7 +319,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
   };
   /** 行の読み方（先に当たった読み方で読む。`}` は入れ子の状態を閉じる） */
   const readers: Array<
-    (...args: [text: string, line: number, raw: string]) => boolean
+    (args: { text: string; line: number; raw: string }) => boolean
   > = [
     readDirection,
     readAlias,
@@ -321,7 +327,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     readOpen,
     readRegion,
     readNoteOpen,
-    (...[text, line, raw]) => {
+    ({ text, line, raw }) => {
       if (text !== "}") return false;
       if (!stack.pop()) problems.push(unreadable({ line, raw }));
       return true;
@@ -338,7 +344,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     }
     const text = raw.replace(/%%.*$/, "").trim();
     if (line === 0 || text === "" || IGNORED_RE.test(text)) continue;
-    if (!readers.some((read) => read(text, line, raw)))
+    if (!readers.some((read) => read({ text, line, raw })))
       problems.push(unreadable({ line, raw }));
   }
   problems.push(...stack.map(unclosedComposite));

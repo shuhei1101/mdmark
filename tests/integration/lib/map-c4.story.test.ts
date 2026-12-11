@@ -23,7 +23,7 @@ const openStory = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-mapc4--${id}`, viewport);
+  return holder.openStory({ id: `parts-mapc4--${id}`, viewport });
 };
 
 /** ノードと線の、薄くしたか */

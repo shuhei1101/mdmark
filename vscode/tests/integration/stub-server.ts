@@ -6,7 +6,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import { extname, join, normalize } from "node:path";
-import { unchecked } from "../../../tests/unchecked.ts";
+import { unchecked } from "../unchecked.ts";
 
 /** 配布物の拡張子ごとの `Content-Type` */
 const CONTENT_TYPES: Record<string, string> = {
@@ -117,12 +117,13 @@ const serveDist = async ({
 };
 
 /** タグ一覧の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・タグの一覧） */
-const serveTags = (
-  ...[stub, { request, response }]: [
-    stub: Stub,
-    arg1: { request: IncomingMessage; response: ServerResponse },
-  ]
-): void => {
+const serveTags = ({
+  stub,
+  exchange: { request, response },
+}: {
+  stub: Stub;
+  exchange: { request: IncomingMessage; response: ServerResponse };
+}): void => {
   stub.requests.push("/tags");
   const received = performance.now();
   const timing: TagRequestTiming = {
@@ -147,17 +148,18 @@ const serveTags = (
 };
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
-const serveDistRequest = async (
-  ...[stub, { request, response, path, distDir }]: [
-    stub: Stub,
-    arg1: {
-      request: IncomingMessage;
-      response: ServerResponse;
-      path: string;
-      distDir: string;
-    },
-  ]
-): Promise<void> => {
+const serveDistRequest = async ({
+  stub,
+  exchange: { request, response, path, distDir },
+}: {
+  stub: Stub;
+  exchange: {
+    request: IncomingMessage;
+    response: ServerResponse;
+    path: string;
+    distDir: string;
+  };
+}): Promise<void> => {
   stub.requests.push(path);
   if (stub.mode.dist === "drop") {
     request.socket.destroy();
@@ -205,9 +207,12 @@ export const createStubServer = ({
       return;
     }
     if (path === "/tags") {
-      serveTags(stub, { request, response });
+      serveTags({ stub, exchange: { request, response } });
       return;
     }
-    await serveDistRequest(stub, { request, response, path, distDir });
+    await serveDistRequest({
+      stub,
+      exchange: { request, response, path, distDir },
+    });
   });
 };

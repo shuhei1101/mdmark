@@ -18,7 +18,7 @@ const open = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-cardgrid--${id}`, viewport);
+  return holder.openStory({ id: `parts-cardgrid--${id}`, viewport });
 };
 
 /** カードごとの要素・文字・位置と、格子の列の数 */

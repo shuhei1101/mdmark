@@ -129,9 +129,9 @@ test("test_normal", async () => {
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["書き出した: guide.html"]);
   expect(result.stderr).toBe("");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.waitForSelector("[data-zq-slot]:not(:empty)");
   await page.waitForFunction(() =>
@@ -190,9 +190,9 @@ test("test_normal_when_unreadable_assets", async () => {
   const warnings = linesOf(result.stderr);
   expect(warnings.some((line) => line.includes("img/missing.png"))).toBe(true);
   expect(warnings.some((line) => line.includes("test-lib"))).toBe(true);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector(".zq-notice");
   await expect(page.locator(".zq-notice").count()).resolves.toBe(1);
   await expect(page.locator("article p").allTextContents()).resolves.toContain(
@@ -304,7 +304,9 @@ test("test_normal_when_tooltip_placement", async () => {
   const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "guide.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector(".zq-term");
   // 持ち主を画面の中ほどへスクロールし、ポインターを乗せる
   const term = page.locator(".zq-term");
@@ -396,9 +398,9 @@ test("test_normal_when_syntax_highlighted", async () => {
   expect(result.stderr).toBe("");
   const html = await readFile(join(dir, "guide.html"), "utf8");
   expect(html).not.toContain('name:"YAML"');
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.waitForSelector('article code.language-ts span[class^="hljs-"]');
   await page.waitForSelector(
@@ -481,9 +483,9 @@ test("test_normal_when_aliases", async () => {
   expect(html).not.toContain("dev-server");
   expect(embeddedAliasIds(html)).toEqual(["run-test"]);
   // 開いた文書: コマンドの名前に下線が付き、ツールチップにコマンドとコピーのボタンが出る
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector(".zq-term");
   await expect(page.locator(".zq-term").allTextContents()).resolves.toEqual([
     "テストを実行する",
@@ -512,7 +514,9 @@ test("test_normal_when_color_theme", async () => {
   const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "guide.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.emulateMedia({ colorScheme: "light" });
   await page.waitForSelector(".zq");
   const background = await page.evaluate(() => {
@@ -538,7 +542,9 @@ test("test_normal_when_param_copy_label", async () => {
   const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page } = await browser.openHtml(join(dir, "guide.html"));
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   const button = page.locator("button.zq-param-copy");
   await button.waitFor();
   expect(await button.textContent()).toBe("コピー");
@@ -600,10 +606,10 @@ test("test_normal_when_media_embedded", async () => {
     ),
   ).toEqual(media.mp3);
   expect(existsSync(join(dir, "docs", "guide_files", "files"))).toBe(false);
-  const { page, externalRequests } = await browser.openWithFiles(
-    join(dir, "docs", "guide.html"),
-    join(dir, "docs", "guide_files"),
-  );
+  const { page, externalRequests } = await browser.openWithFiles({
+    htmlFile: join(dir, "docs", "guide.html"),
+    filesDir: join(dir, "docs", "guide_files"),
+  });
   await page.waitForSelector("article.zq figure.zq-media video");
   const embedded = await page.evaluate(() => {
     const src = (alt: string) =>
@@ -787,7 +793,7 @@ test("test_normal_when_includes_and_icons", async () => {
   expect(stderr.some((line) => line.includes("missing.md"))).toBe(true);
   expect(stderr.some((line) => line.includes("no-such-icon"))).toBe(true);
   const htmlFile = join(dir, "docs", "guide.html");
-  const { page, externalRequests } = await browser.openHtml(htmlFile);
+  const { page, externalRequests } = await browser.openHtml({ htmlFile });
   await page.waitForSelector("article.zq h1");
   await page.waitForSelector('.zq-inline-icon[data-icon="sailboat"] svg');
   const article = page.locator("article.zq");
@@ -937,9 +943,9 @@ test("test_normal_when_cascaded", async () => {
   // 検証
   expect(result.code).toBe(0);
   expect(linesOf(result.stdout)).toEqual(["書き出した: guide.html"]);
-  const { page } = await browser.openHtml(
-    join(dir, "work", "docs", "guide.html"),
-  );
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "work", "docs", "guide.html"),
+  });
   await page.waitForSelector("article.zq h1");
   await page.waitForFunction(
     () => document.querySelector("[data-zq-slot]")?.textContent !== "",
@@ -1033,9 +1039,9 @@ test("test_normal_when_mermaid_embedded", async () => {
   );
   expect(plainHtml.length).toBeLessThan(html.length - 1_000_000);
   expect(plainHtml).not.toContain("mermaidModule");
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="mermaid"] .zq-mermaid > svg',
     {
@@ -1061,9 +1067,9 @@ test("test_normal_when_map_config", async () => {
   const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
   // 検証
   expect(result.code).toBe(0);
-  const { page, externalRequests } = await browser.openHtml(
-    join(dir, "guide.html"),
-  );
+  const { page, externalRequests } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
   await expect(readMapStore(page)).resolves.toEqual({
     label: "保存先",
     shape: "rect",

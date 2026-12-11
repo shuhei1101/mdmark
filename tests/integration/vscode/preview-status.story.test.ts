@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 配布物を読み込み終えていないとき、回るマーカーとタイトル「mdmark を読み込んでいます」を出す（Loading）
 test("test_loading", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-previewstatus--loading");
+  const page = await holder.openStory({ id: "vscode-previewstatus--loading" });
   // 検証
   const status = page.locator(".mdmark-preview-loading");
   await expect(status.getAttribute("role")).resolves.toBe("status");
@@ -24,7 +24,7 @@ test("test_loading", async () => {
 // 動きを減らす設定のとき、回るマーカーは 6 秒で 1 回転にゆっくり回す（Loading）
 test("test_loading_when_reduced_motion", async () => {
   // 準備
-  const page = await holder.openStory("vscode-previewstatus--loading");
+  const page = await holder.openStory({ id: "vscode-previewstatus--loading" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   // 実行
   const durations = await page.evaluate(
@@ -42,7 +42,7 @@ test("test_loading_when_reduced_motion", async () => {
 // 配布物を読み込めないとき、理由と「リロード」を出す（Offline）
 test("test_offline", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-previewstatus--offline");
+  const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
   // 検証
   const notice = page.locator(".mdmark-preview-notice");
   await expect(notice.getAttribute("role")).resolves.toBe("status");
@@ -60,7 +60,7 @@ test("test_offline", async () => {
 // 「リロード」は Tab で届き、フォーカスの輪郭を出す（Offline）
 test("test_offline_when_keyboard_focus", async () => {
   // 準備
-  const page = await holder.openStory("vscode-previewstatus--offline");
+  const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
   // 実行
   await page.keyboard.press("Tab");
   // 検証
@@ -80,7 +80,7 @@ test("test_offline_when_keyboard_focus", async () => {
 // 枠の地と文字はエディタの地と文字、線と警告のアイコンは警告の線の色のトークンで変えられる（Offline）
 test("test_offline_when_color_overridden", async () => {
   // 準備
-  const page = await holder.openStory("vscode-previewstatus--offline");
+  const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
   await page.addStyleTag({
     content:
       ":root { --background: rgb(1, 2, 3); --warning-border: rgb(4, 5, 6); --foreground: rgb(7, 8, 9); --primary: rgb(10, 11, 12); }",
@@ -117,7 +117,9 @@ test("test_offline_when_color_overridden", async () => {
 // 指定したバージョンが無いとき、設定を修正する文を出す（VersionMissing）
 test("test_version_missing", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-previewstatus--version-missing");
+  const page = await holder.openStory({
+    id: "vscode-previewstatus--version-missing",
+  });
   // 検証
   const notice = page.locator(".mdmark-preview-notice");
   await expect(notice.locator("p").innerText()).resolves.toBe(
@@ -136,9 +138,9 @@ test("test_version_missing", async () => {
 // バージョンの文字が長くても、枠の中で折り返し、横にスクロールしない（VersionMissingLong）
 test("test_version_missing_long", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "vscode-previewstatus--version-missing-long",
-  );
+  const page = await holder.openStory({
+    id: "vscode-previewstatus--version-missing-long",
+  });
   // 検証
   const layout = await page.evaluate(() => {
     const notice = document.querySelector(".mdmark-preview-notice");
@@ -161,9 +163,9 @@ test("test_version_missing_long", async () => {
 // バージョンを決められないとき、取得できなかった理由とネットワークの確認を伝える（VersionUndecidable）
 test("test_version_undecidable", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "vscode-previewstatus--version-undecidable",
-  );
+  const page = await holder.openStory({
+    id: "vscode-previewstatus--version-undecidable",
+  });
   // 検証
   const notice = page.locator(".mdmark-preview-notice");
   await expect(notice.locator("p").innerText()).resolves.toBe(
@@ -175,7 +177,9 @@ test("test_version_undecidable", async () => {
 // 差分に対応しないバージョンを読み込んだとき、読み込んだバージョンと修正方法を伝え、「リロード」を出す（DiffUnsupported）
 test("test_diff_unsupported", async () => {
   // 準備・実行
-  const page = await holder.openStory("vscode-previewstatus--diff-unsupported");
+  const page = await holder.openStory({
+    id: "vscode-previewstatus--diff-unsupported",
+  });
   // 検証
   const notice = page.locator(".mdmark-preview-notice");
   await expect(notice.getAttribute("role")).resolves.toBe("status");

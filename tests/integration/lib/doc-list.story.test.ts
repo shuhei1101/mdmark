@@ -24,7 +24,7 @@ const currentPaths = (page: Page): Promise<(string | null)[]> => {
 // フォルダの無い文書を先に、フォルダごとに 1 階層の見出しでまとめ、開いている文書を示す（Grouped）
 test("test_grouped", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-doclist--grouped");
+  const page = await holder.openStory({ id: "parts-doclist--grouped" });
   // 検証
   const nav = page.locator("nav.mdmark-doc-list");
   await expect(nav.getAttribute("aria-label")).resolves.toBe("文書の一覧");
@@ -63,7 +63,7 @@ test("test_grouped", async () => {
 // フォルダの無い文書だけのとき、見出しを配置しない（Flat）
 test("test_flat", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-doclist--flat");
+  const page = await holder.openStory({ id: "parts-doclist--flat" });
   // 検証
   await expect(folderHeadings(page)).resolves.toEqual([]);
   await expect(
@@ -75,7 +75,7 @@ test("test_flat", async () => {
 // タイトルとフォルダのパスが長くても、一覧の幅で折り返して横にはみ出さない（LongText）
 test("test_long_text", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-doclist--long-text");
+  const page = await holder.openStory({ id: "parts-doclist--long-text" });
   // 検証
   await expect(folderHeadings(page)).resolves.toEqual([
     "使い方/カスタマイズ/テーマ/層の外の CSS",
@@ -89,7 +89,7 @@ test("test_long_text", async () => {
 // 文書が多くても、全ての文書をフォルダごとに並べる（Many）
 test("test_many", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-doclist--many");
+  const page = await holder.openStory({ id: "parts-doclist--many" });
   // 検証
   await expect(page.locator(".mdmark-doc-list a").count()).resolves.toBe(14);
   await expect(folderHeadings(page)).resolves.toEqual([

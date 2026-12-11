@@ -558,7 +558,7 @@ type FlowContext = {
   /** 元の ID から map の ID */
   idOf: (id: string) => string;
   /** 説明を補足の notes に足す（空なら足さない） */
-  note: (...args: [id: string, text: string | undefined]) => void;
+  note: (args: { id: string; text: string | undefined }) => void;
   /** 写したノードの種類 */
   kinds: string[];
   /** 枠のグループの ID */
@@ -676,7 +676,7 @@ const flowWireLines = (
       layout[edgeId] = { line: wire.line };
       if (!lineKinds.includes(wire.line)) lineKinds.push(wire.line);
     }
-    note(edgeId, wire.tip);
+    note({ id: edgeId, text: wire.tip });
   }
   return { lines, layout, lineKinds };
 };
@@ -697,10 +697,11 @@ const flowGroupsOf = ({
     return id;
   };
   const frameId = definition.frame ? groupId("frame") : undefined;
-  if (definition.frame && frameId) note(frameId, definition.frame.hint);
+  if (definition.frame && frameId)
+    note({ id: frameId, text: definition.frame.hint });
   const lanes = (definition.lanes ?? []).map((...[lane, index]) => {
     const id = groupId(`lane${index + 1}`);
-    note(id, lane.hint);
+    note({ id, text: lane.hint });
     return { ...lane, id };
   });
   return { frameId, lanes };
@@ -721,7 +722,7 @@ export const flowToMap = (
   });
   const idOf = (id: string): string => replaced.map.get(id) ?? id;
   const notes: Record<string, { text: string }> = {};
-  const note = (...[id, text]: [id: string, text: string | undefined]) => {
+  const note = ({ id, text }: { id: string; text: string | undefined }) => {
     if (text !== undefined && text !== "") notes[id] = { text };
   };
   const groups = flowGroupsOf({
@@ -739,7 +740,8 @@ export const flowToMap = (
     ...groups,
   };
   const mermaid = ["flowchart TB", ...flowNodeLines(context)];
-  for (const node of definition.nodes) note(idOf(node.id), flowNodeNote(node));
+  for (const node of definition.nodes)
+    note({ id: idOf(node.id), text: flowNodeNote(node) });
   const wires = flowWireLines(context);
   mermaid.push(...wires.lines);
   for (const node of definition.nodes) {

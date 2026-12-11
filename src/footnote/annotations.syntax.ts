@@ -300,9 +300,13 @@ export const readAnnotationDefinition = (...args: BlockRuleArgs): boolean => {
 };
 
 /** `[` の位置で、直前の文字が `※` のときだけ `[ID]` を注記の参照として読み込む（リンクになる `[ID]` は先に `link` が読み込む） */
-export const readAnnotationReference = (
-  ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean => {
+export const readAnnotationReference = ({
+  state,
+  silent,
+}: {
+  state: StateInline;
+  silent: boolean;
+}): boolean => {
   const { src, pos: start, posMax: max } = state;
   if (src.charCodeAt(start) !== OPEN_BRACKET || !state.pending.endsWith(MARK)) {
     return false;
@@ -679,7 +683,7 @@ export const useAnnotations = (parser: MarkdownIt): void => {
   parser.inline.ruler.after(
     "mdmark_footnote_ref",
     "mdmark_annotation_ref",
-    readAnnotationReference,
+    (...[state, silent]) => readAnnotationReference({ state, silent }),
   );
   parser.renderer.rules[LIST] = (
     ...[_tokens, _index, _options, env]: Parameters<RendererRule>

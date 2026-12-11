@@ -1,11 +1,7 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
-import {
-  createBrowserHolder,
-  overlaps,
-  pageOverflows,
-} from "../story.ts";
+import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -23,7 +19,7 @@ const openStory = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-mapmindmap--${id}`, viewport);
+  return holder.openStory({ id: `parts-mapmindmap--${id}`, viewport });
 };
 
 /** 描いた項目の data-node と矩形と薄くしたか */

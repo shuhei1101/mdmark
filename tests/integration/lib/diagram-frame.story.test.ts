@@ -16,7 +16,7 @@ const openFrame = async ({
   id: string;
   fitted: boolean;
 }): Promise<Page> => {
-  const page = await holder.openStory(`parts-diagramframe--${id}`);
+  const page = await holder.openStory({ id: `parts-diagramframe--${id}` });
   if (fitted) {
     await page.waitForFunction(() =>
       (
@@ -668,13 +668,13 @@ test("test_map_list_view", async () => {
 test("test_map_list_view_narrow", async () => {
   // 準備・実行
   // 幅 390px の置き場所（ストーリーの枠）とページの余白が収まる画面で開く
-  const page = await holder.openStory(
-    "parts-diagramframe--map-list-view-narrow",
-    {
+  const page = await holder.openStory({
+    id: "parts-diagramframe--map-list-view-narrow",
+    viewport: {
       width: 480,
       height: 844,
     },
-  );
+  });
   // 検証
   const first = await boxOf({ page, selector: '[role="treeitem"]' });
   const tools = await boxOf({ page, selector: ".mdmark-diagram-tools" });

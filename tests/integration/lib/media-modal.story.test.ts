@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** 再生のダイアログのストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-mediamodal--${id}`);
+  return holder.openStory({ id: `parts-mediamodal--${id}` });
 };
 
 /** 再生のダイアログのタイトル・キャプション・閉じるボタン・再生の要素 */

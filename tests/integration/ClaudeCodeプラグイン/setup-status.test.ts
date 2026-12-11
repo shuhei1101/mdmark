@@ -64,7 +64,8 @@ test.skipIf(!HAS_TMUX)(
     expect(status.server.session_exists).toBe(true);
     expect(status.server.listening).toBe(true);
     expect(
-      (await tmux(terminal, ["has-session", "-t", "=mdmark-test"])).code,
+      (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-test"] }))
+        .code,
     ).toBe(0);
   },
   60_000,

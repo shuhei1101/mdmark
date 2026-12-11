@@ -92,7 +92,7 @@ const isolatedEnv = (env: Record<string, string>): Record<string, string> => {
 };
 
 /** 一時の端末の tmux サーバーで tmux を実行し、終了コードと標準出力を返却する */
-const runTmux = (...[terminal, args]: [terminal: Terminal, args: string[]]) =>
+const runTmux = ({ terminal, args }: { terminal: Terminal; args: string[] }) =>
   new Promise<{ code: number; stdout: string }>((resolve) => {
     execFile(
       "tmux",
@@ -107,9 +107,10 @@ const runTmux = (...[terminal, args]: [terminal: Terminal, args: string[]]) =>
 /** テストごとに一時の端末を作り、終わったらその tmux サーバーのセッションを 1 つずつ閉じる */
 export const useTerminals = (): {
   createTerminal: (extra?: Record<string, string>) => Promise<Terminal>;
-  tmux: (
-    ...args: [terminal: Terminal, args: string[]]
-  ) => Promise<{ code: number; stdout: string }>;
+  tmux: (args: {
+    terminal: Terminal;
+    args: string[];
+  }) => Promise<{ code: number; stdout: string }>;
 } => {
   const createTempDir = useTempDirs();
   const created: Terminal[] = [];
@@ -118,13 +119,12 @@ export const useTerminals = (): {
       if (!HAS_TMUX) {
         continue;
       }
-      const { stdout } = await runTmux(terminal, [
-        "list-sessions",
-        "-F",
-        "#{session_name}",
-      ]);
+      const { stdout } = await runTmux({
+        terminal,
+        args: ["list-sessions", "-F", "#{session_name}"],
+      });
       for (const name of stdout.split("\n").filter(Boolean)) {
-        await runTmux(terminal, ["kill-session", "-t", `=${name}`]);
+        await runTmux({ terminal, args: ["kill-session", "-t", `=${name}`] });
       }
     }
   });

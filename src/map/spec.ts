@@ -99,7 +99,7 @@ const parseJson = (text: string): unknown => {
 type MapArgReader = {
   /** 読めないときの項目に出す、記載できる値 */
   expected: string;
-  read: (...args: [item: unknown, args: MapArgs]) => boolean;
+  read: (args: { item: unknown; args: MapArgs }) => boolean;
   /** 読めないときの項目（無ければ `expected` で作る） */
   invalid?: (item: unknown) => MapProblem;
 };
@@ -124,7 +124,7 @@ const isCollapseArg = (
 const MAP_ARG_READERS = {
   title: {
     expected: "空でない文字",
-    read: (...[item, args]) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.title = item;
       return true;
@@ -132,7 +132,7 @@ const MAP_ARG_READERS = {
   },
   focus: {
     expected: "空でない文字",
-    read: (...[item, args]) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.focus = item;
       return true;
@@ -140,7 +140,7 @@ const MAP_ARG_READERS = {
   },
   collapse: {
     expected: ' `{"open": false, "title": "見出し"}` の構造',
-    read: (...[item, args]) => {
+    read: ({ item, args }) => {
       if (!isCollapseArg(item)) return false;
       args.collapse = {
         open: item.open === true,
@@ -151,7 +151,7 @@ const MAP_ARG_READERS = {
   },
   arrange: {
     expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("・"),
-    read: (...[item, args]) => {
+    read: ({ item, args }) => {
       if (!isMindmapArrange(item)) return false;
       args.arrange = item;
       return true;
@@ -204,7 +204,7 @@ export const parseMapArgs = (
       unknownKeys.push(key);
       continue;
     }
-    if (reader.read(item, args)) known[key] = item;
+    if (reader.read({ item, args })) known[key] = item;
     else
       problems.push(
         reader.invalid?.(item) ??

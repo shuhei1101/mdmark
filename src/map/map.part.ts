@@ -19,7 +19,7 @@ import {
 import { NOTE_OWNER_PREFIX, noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
-import { iconNodeSvg, } from "../shared/icon-node.logic.ts";
+import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode, iconSvg } from "../shared/icons.part.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type {
@@ -1060,7 +1060,7 @@ const groupTint = ({ args, id }: { args: MapFlowArgs; id: string }): string => {
 };
 
 /** グループのタイトルの右に配置する説明のマーカー */
-type GroupMark = (...args: [id: string, title: string]) => string;
+type GroupMark = (args: { id: string; title: string }) => string;
 
 /** 構成図のグループ 1 つ */
 type MapGroup = MapLayout["groups"][number];
@@ -1101,7 +1101,7 @@ const renderOpenGroup = (context: {
   const bar = movable
     ? `<div class="map-group-bar" data-drag-owner tabindex="0" role="button" aria-label="${escapeHtml(`${group.title}を動かす`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" title="ドラッグでグループを動かす"></div>`
     : "";
-  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark(group.id, group.title)}</div>${movable ? groupFrame(group.title) : ""}</div>`;
+  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
 };
 
 /** 閉じたグループの名前の後ろの文字（無ければ「ノード {数} 件」） */
@@ -1132,7 +1132,7 @@ const renderClosedGroups = ({
     .filter((group) => group.collapsed)
     .map(
       (group) =>
-        `<div class="mdmark-diagram-node map-closed-group${group.faded ? " map-faded" : ""}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px"><div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: false })}${groupTitle({ group, current: false, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark(group.id, group.title)}</div>${closedCount({ args, group })}</div>`,
+        `<div class="mdmark-diagram-node map-closed-group${group.faded ? " map-faded" : ""}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px"><div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: false })}${groupTitle({ group, current: false, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${closedCount({ args, group })}</div>`,
     )
     .join("");
 
@@ -1259,7 +1259,7 @@ export const renderMapFlow = (args: MapFlowArgs): MapPart => {
   });
   // 説明を持つグループは、タイトルの右にノードと同じマーカーを配置する
   const groupTips = createTips(`${mapId}-group`);
-  const groupMark: GroupMark = (...[id, title]) =>
+  const groupMark: GroupMark = ({ id, title }) =>
     groupInfo({
       hint: tipArgs.notes?.[id],
       label: title,
@@ -2442,9 +2442,15 @@ const fanoutMarkOf = ({
   avoid: Rect[];
 }): Point => {
   /** 区間の位置 t の、ラベルの反対側（`away`）かラベルの側の点 */
-  const at = (
-    ...[[a, b], t, away]: [arg0: [Point, Point], t: number, away: boolean]
-  ): Point => {
+  const at = ({
+    segment: [a, b],
+    t,
+    away,
+  }: {
+    segment: [Point, Point];
+    t: number;
+    away: boolean;
+  }): Point => {
     const x = a[0] + (b[0] - a[0]) * t;
     const y = a[1] + (b[1] - a[1]) * t;
     const gap = away ? MAP_ER.fanoutGap : -MAP_ER.fanoutGap;
@@ -2478,7 +2484,7 @@ const fanoutMarkOf = ({
     );
   const candidates = [true, false].flatMap((away) =>
     segments.flatMap((segment) =>
-      [0.5, 0.25, 0.75].map((t) => at(segment, t, away)),
+      [0.5, 0.25, 0.75].map((t) => at({ segment, t, away })),
     ),
   );
   return candidates.find(free) ?? (candidates[0] satisfies Point);
@@ -3598,16 +3604,20 @@ const elbow = ({
   const clear = (corner: Point) =>
     [a.rect, b.rect].every(
       (rect) =>
-        !segmentInside([a.out, corner], rect) &&
-        !segmentInside([corner, b.out], rect),
+        !segmentInside({ segment: [a.out, corner], rect }) &&
+        !segmentInside({ segment: [corner, b.out], rect }),
     );
   return [candidates.find(clear) ?? (candidates[0] satisfies Point)];
 };
 
 /** 縦か横の区間が、矩形の内側（辺を除く）を通るか */
-const segmentInside = (
-  ...[[p, q], rect]: [arg0: [Point, Point], rect: Rect]
-): boolean => {
+const segmentInside = ({
+  segment: [p, q],
+  rect,
+}: {
+  segment: [Point, Point];
+  rect: Rect;
+}): boolean => {
   const [left, right] = [Math.min(p[0], q[0]), Math.max(p[0], q[0])];
   const [top, bottom] = [Math.min(p[1], q[1]), Math.max(p[1], q[1])];
   return (
@@ -4259,9 +4269,13 @@ const axisGridKept = (args: MapAxisGridArgs): Set<string> | undefined => {
 };
 
 /** 薄くする項目と線の class（残す項目の外なら付ける） */
-const axisGridDim = (
-  ...[context, ...keys]: [context: AxisGridContext, ...keys: string[]]
-): string =>
+const axisGridDim = ({
+  context,
+  keys,
+}: {
+  context: AxisGridContext;
+  keys: string[];
+}): string =>
   context.kept !== undefined && !keys.some((key) => context.kept?.has(key))
     ? " map-dim"
     : "";
@@ -4394,7 +4408,7 @@ const renderAxisGridCollapsed = ({
     context.args.grid.kind === "journey"
       ? axisGridFace(placedScore({ context, members }))
       : "";
-  return `<div class="mdmark-diagram-node map-axis-item map-axis-collapsed${axisGridDim(context, placed.stateKey, ...members)}" data-node="${escapeHtml(placed.stateKey)}" data-shape="collapsed" data-kind="${context.args.grid.kind}" style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: placed.stateKey, name: `${section.label}${count}` } })}${face}<span class="mdmark-diagram-node-name">${escapeHtml(section.label)}</span><span class="map-axis-count">${escapeHtml(count)}</span>${axisGridInfo({ context, item: { stateKey: placed.stateKey, label: section.label } })}</div>`;
+  return `<div class="mdmark-diagram-node map-axis-item map-axis-collapsed${axisGridDim({ context, keys: [placed.stateKey, ...members] })}" data-node="${escapeHtml(placed.stateKey)}" data-shape="collapsed" data-kind="${context.args.grid.kind}" style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: placed.stateKey, name: `${section.label}${count}` } })}${face}<span class="mdmark-diagram-node-name">${escapeHtml(section.label)}</span><span class="map-axis-count">${escapeHtml(count)}</span>${axisGridInfo({ context, item: { stateKey: placed.stateKey, label: section.label } })}</div>`;
 };
 
 /** 閉じたジャーニーの section の点数の平均 */
@@ -4445,7 +4459,7 @@ const renderAxisGridItem = ({
     .join(" ");
   const face =
     item.detail.kind === "journey" ? axisGridFace(item.detail.score) : "";
-  return `<div class="${classes}${axisGridTags(item)}${axisGridDim(context, item.stateKey)}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-kind="${args.grid.kind}"${selected ? " data-selected" : ""} style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: item.stateKey, name } })}${face}<span class="mdmark-diagram-node-name">${context.marker.render(name)}</span>${axisGridInfo({ context, item: { stateKey: item.stateKey, label: name } })}</div>`;
+  return `<div class="${classes}${axisGridTags(item)}${axisGridDim({ context, keys: [item.stateKey] })}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-kind="${args.grid.kind}"${selected ? " data-selected" : ""} style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: item.stateKey, name } })}${face}<span class="mdmark-diagram-node-name">${context.marker.render(name)}</span>${axisGridInfo({ context, item: { stateKey: item.stateKey, label: name } })}</div>`;
 };
 
 /** section・入れ子のブロックの開閉と中へ入るボタン（中へ入った section には付けない） */
@@ -4554,7 +4568,7 @@ const axisGridLabel = ({
   placed: AxisGridPlacement;
 }): string => {
   const { grid, layout } = context.args;
-  const dim = axisGridDim(context, item.stateKey);
+  const dim = axisGridDim({ context, keys: [item.stateKey] });
   const detail = item.detail;
   if (detail.kind === "gantt")
     return `<span class="map-axis-name${dim}" aria-hidden="true" style="left:${layout.ticks.length === 0 ? 0 : 40}px;top:${placed.y + placed.height / 2 - 9}px">${escapeHtml(item.label)}</span>`;
@@ -4617,7 +4631,7 @@ const renderAxisGridWires = (context: AxisGridContext): string => {
   const lanes = layout.lanes
     .map(
       (lane) =>
-        `<path class="map-axis-lane${axisGridDim(context, ...lane.members)}" data-lane="${lane.kind}" d="${lane.d}"${colored(lane.color)}></path>`,
+        `<path class="map-axis-lane${axisGridDim({ context, keys: [...lane.members] })}" data-lane="${lane.kind}" d="${lane.d}"${colored(lane.color)}></path>`,
     )
     .join("");
   const wires = layout.links
@@ -4627,8 +4641,8 @@ const renderAxisGridWires = (context: AxisGridContext): string => {
           ? ` marker-end="url(#${context.args.id}-axis-arrow)"`
           : "";
       const dim =
-        axisGridDim(context, wire.from) !== "" ||
-        axisGridDim(context, wire.to) !== ""
+        axisGridDim({ context, keys: [wire.from] }) !== "" ||
+        axisGridDim({ context, keys: [wire.to] }) !== ""
           ? " map-dim"
           : "";
       return `<path class="map-axis-wire${dim}" data-wire="${wire.kind}" d="${wire.d}"${arrow}${colored(wire.color)}></path>`;
@@ -4652,7 +4666,7 @@ const axisWireLabel = ({
 }): string => {
   const label = wire.label;
   if (label === undefined) return "";
-  const dim = axisGridDim(context, wire.from, wire.to);
+  const dim = axisGridDim({ context, keys: [wire.from, wire.to] });
   const at = besideLabelAt({ points: pathPoints(wire.d), text: label.text });
   return at === undefined
     ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${label.x - 28}px;top:${label.y - 20}px">${escapeHtml(label.text)}</span>`

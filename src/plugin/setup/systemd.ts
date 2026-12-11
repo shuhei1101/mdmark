@@ -19,7 +19,9 @@ export type UnitState = {
 /** systemd --user が使えるか。終了コードは見ない（`degraded` でも 0 以外、`systemctl` が無いと標準出力が空） */
 export const hasSystemd = async (run: RunCommand): Promise<boolean> =>
   SYSTEMD_USABLE_STATES.includes(
-    (await run("systemctl", ["--user", "is-system-running"])).stdout.trim(),
+    (
+      await run({ command: "systemctl", args: ["--user", "is-system-running"] })
+    ).stdout.trim(),
   );
 
 /** unit のファイルに記載する値の `\`・`"` を `\` で、`%` を `%%` で打ち消す */
@@ -80,21 +82,24 @@ export const readUnitState = async (options: {
   run: RunCommand;
   unit: string;
 }): Promise<UnitState> => {
-  const { stdout } = await options.run("systemctl", [
-    "--user",
-    "show",
-    "-p",
-    "ActiveState",
-    "-p",
-    "SubState",
-    "-p",
-    "NRestarts",
-    "-p",
-    "MainPID",
-    "-p",
-    "UnitFileState",
-    `${options.unit}.service`,
-  ]);
+  const { stdout } = await options.run({
+    command: "systemctl",
+    args: [
+      "--user",
+      "show",
+      "-p",
+      "ActiveState",
+      "-p",
+      "SubState",
+      "-p",
+      "NRestarts",
+      "-p",
+      "MainPID",
+      "-p",
+      "UnitFileState",
+      `${options.unit}.service`,
+    ],
+  });
   const values = new Map(
     stdout
       .split("\n")

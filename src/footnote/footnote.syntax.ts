@@ -293,9 +293,13 @@ const pushReference = ({
 };
 
 /** `[^ラベル]` を、定義のあるラベルのときだけ本文の参照として読み込む */
-export const readFootnoteReference = (
-  ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean => {
+export const readFootnoteReference = ({
+  state,
+  silent,
+}: {
+  state: StateInline;
+  silent: boolean;
+}): boolean => {
   const { src, pos: start, posMax: max } = state;
   if (
     src.charCodeAt(start) !== OPEN_BRACKET ||
@@ -327,9 +331,13 @@ export const readFootnoteReference = (
 };
 
 /** `^[中身]` を行内の脚注として読み込み、中身を行内の Markdown として解析する */
-export const readInlineFootnote = (
-  ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean => {
+export const readInlineFootnote = ({
+  state,
+  silent,
+}: {
+  state: StateInline;
+  silent: boolean;
+}): boolean => {
   const { src, pos: start } = state;
   if (
     src.charCodeAt(start) !== CARET ||
@@ -739,12 +747,12 @@ export const useFootnotes = (parser: MarkdownIt): void => {
   parser.inline.ruler.after(
     "image",
     "mdmark_footnote_inline",
-    readInlineFootnote,
+    (...[state, silent]) => readInlineFootnote({ state, silent }),
   );
   parser.inline.ruler.after(
     "mdmark_footnote_inline",
     "mdmark_footnote_ref",
-    readFootnoteReference,
+    (...[state, silent]) => readFootnoteReference({ state, silent }),
   );
   parser.renderer.rules[LIST] = (
     ...[_tokens, _index, _options, env]: Parameters<RendererRule>

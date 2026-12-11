@@ -17,7 +17,7 @@ export type Viewport = { width: number; height: number };
 export const createBrowserHolder = (): {
   launch: () => Promise<void>;
   close: () => Promise<void>;
-  openStory: (...args: [id: string, viewport?: Viewport]) => Promise<Page>;
+  openStory: (args: { id: string; viewport?: Viewport }) => Promise<Page>;
 } => {
   let browser: Browser | undefined;
   return {
@@ -32,7 +32,7 @@ export const createBrowserHolder = (): {
       await browser?.close();
     },
     // ストーリーを単独で開き、部品が描かれるまで待つ。開いたページはテストの終わりに閉じる
-    openStory: async (...[id, viewport = VIEWPORT]) => {
+    openStory: async ({ id, viewport = VIEWPORT }) => {
       if (!browser) {
         throw new Error("ブラウザに接続していない");
       }
@@ -399,15 +399,18 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
   return page.evaluate(async () => {
     const axe = unchecked<{
       axe: {
-        run: (...args: [context: Element, options: object]) => Promise<{
+        run: (args: { context: Element; options: object }) => Promise<{
           violations: Array<{ nodes: Array<{ target: string[] }> }>;
         }>;
       };
     }>(window).axe;
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
-    const result = await axe.run(stage, {
-      runOnly: { type: "rule", values: ["target-size"] },
+    const result = await axe.run({
+      context: stage,
+      options: {
+        runOnly: { type: "rule", values: ["target-size"] },
+      },
     });
     return result.violations.flatMap((violation) =>
       violation.nodes.map(

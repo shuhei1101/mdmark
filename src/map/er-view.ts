@@ -82,7 +82,7 @@ export const attachMapEr = ({
           const relation = er.relations.find((one) => one.id === id);
           return relation ? erPacketDirection(relation) : "forward";
         },
-        rewire: (...[layout, view]) =>
+        rewire: ({ layout, view }) =>
           rewireMapEr({
             layout,
             tables,
@@ -125,7 +125,7 @@ export const attachMapEr = ({
             wires: new Set(path.relations),
           };
         },
-        afterRender: (...[figure, layout, view]) => {
+        afterRender: ({ figure, layout, view }) => {
           const stage = figure.querySelector(".mdmark-diagram-stage");
           const box = figure.querySelector(".mdmark-diagram-box");
           if (!stage || !box) return;

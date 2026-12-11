@@ -26,7 +26,7 @@ const openEr = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-maper--${id}`, viewport);
+  return holder.openStory({ id: `parts-maper--${id}`, viewport });
 };
 
 /** 矩形の並びのどの 2 つも重ならないことを確かめる（失敗のメッセージは `nameOf` の名前の対） */

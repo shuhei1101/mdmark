@@ -279,7 +279,7 @@ const press = ({ target, key }: { target: Element; key: string }): void => {
 /** 表のメニューのテーブル設定を開き、記載した順の列の位置の項目の要素を返却する関数を返却する */
 const openSettings = (
   element: Element,
-): ((...args: [column: number, selector: string]) => HTMLElement) => {
+): ((args: { column: number; selector: string }) => HTMLElement) => {
   find<HTMLButtonElement>({
     root: element,
     selector: "button.mdmark-table-menu",
@@ -292,7 +292,7 @@ const openSettings = (
     root: element,
     selector: ".mdmark-table-settings",
   });
-  return (...[column, selector]) =>
+  return ({ column, selector }) =>
     find<HTMLElement>({
       root: panel,
       selector: `.mdmark-table-settings-item[data-column="${column}"] ${selector}`,
@@ -419,9 +419,12 @@ test("test_normal", async () => {
   expect(headOf({ element, key: "owner" }).offsetWidth).toBeGreaterThan(before);
   // 実行・検証: テーブル設定で更新日を隠し、担当を状態の前へ動かす
   const control = openSettings(element);
-  control(3, ".mdmark-table-settings-eye").click();
+  control({ column: 3, selector: ".mdmark-table-settings-eye" }).click();
   expect(shownColumnKeys(element)).toEqual(["title", "state", "owner"]);
-  press({ target: control(2, ".mdmark-table-settings-grip"), key: "ArrowUp" });
+  press({
+    target: control({ column: 2, selector: ".mdmark-table-settings-grip" }),
+    key: "ArrowUp",
+  });
   expect(shownColumnKeys(element)).toEqual(["title", "owner", "state"]);
   const firstRow = bodyRows(element).find((row) => !row.hidden);
   const shownCells = [...(firstRow?.cells ?? [])].filter(
@@ -1156,7 +1159,10 @@ test("test_normal_when_state_restored", async () => {
     root: headOf({ element: first, key: "owner" }),
     selector: ".mdmark-pin",
   }).click();
-  openSettings(first)(3, ".mdmark-table-settings-eye").click();
+  openSettings(first)({
+    column: 3,
+    selector: ".mdmark-table-settings-eye",
+  }).click();
   dragResizeHandle({
     handle: find<HTMLElement>({
       root: headOf({ element: first, key: "owner" }),
@@ -1590,12 +1596,21 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   const item = openSettings(element);
   for (const column of [2, 3]) {
     expect(
-      (item(column, ".mdmark-table-settings-eye") as HTMLButtonElement)
-        .disabled,
+      (
+        item({
+          column,
+          selector: ".mdmark-table-settings-eye",
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(true);
   }
   expect(
-    (item(1, ".mdmark-table-settings-eye") as HTMLButtonElement).disabled,
+    (
+      item({
+        column: 1,
+        selector: ".mdmark-table-settings-eye",
+      }) as HTMLButtonElement
+    ).disabled,
   ).toBe(false);
   expect(
     find({

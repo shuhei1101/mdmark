@@ -11,9 +11,9 @@ export type IndexOptions = {
   docId?: string;
   references?: MdmarkReferences;
   aliases?: MdmarkAlias[];
-  /** 取り込む文書の表（`render` の `opts.includes`） */
+  /** 取り込む文書の表（`render` の `includes`） */
   includes?: Record<string, string>;
-  /** まとめていない名前のアイコンの形状の表（`render` の `opts.icons`） */
+  /** まとめていない名前のアイコンの形状の表（`render` の `icons`） */
   icons?: Record<string, Array<[string, Record<string, string>]>>;
 };
 

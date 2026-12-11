@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** コメントの吹き出しのストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-commentbubble--${id}`);
+  return holder.openStory({ id: `parts-commentbubble--${id}` });
 };
 
 /** 吹き出しの枠が `role="dialog"` で、閉じるボタンを持つことを確認する */
@@ -87,9 +87,12 @@ test("test_narrow_viewport", async () => {
     "remove-failed",
   ]) {
     // 準備・実行
-    const page = await holder.openStory(`parts-commentbubble--${id}`, {
-      width: 390,
-      height: 844,
+    const page = await holder.openStory({
+      id: `parts-commentbubble--${id}`,
+      viewport: {
+        width: 390,
+        height: 844,
+      },
     });
     // 検証
     await expect(pageOverflows(page), id).resolves.toBe(false);

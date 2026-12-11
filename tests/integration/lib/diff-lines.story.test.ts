@@ -8,7 +8,7 @@ afterAll(holder.close);
 
 /** 行の種類ごとの地の色と、行頭のマーカー */
 const readLines = async (id: string) => {
-  const page = await holder.openStory(id);
+  const page = await holder.openStory({ id });
   const info = await page.evaluate(() => {
     const kinds = (kind: string) => [
       ...document.querySelectorAll(`.mdmark-diff-line[data-kind="${kind}"]`),

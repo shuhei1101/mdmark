@@ -131,7 +131,7 @@ test("test_to_pure_markdown_when_heading_named", async () => {
   expect(result.markdown).not.toContain("{#");
 });
 
-// opts.figure の戻り値を図の場所に入れる（正常系）
+// figure の戻り値を図の場所に入れる（正常系）
 test("test_to_pure_markdown_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
@@ -218,7 +218,7 @@ const firstFigureBlock = async ({
   features = {},
 }: {
   markdown: string;
-  features?: {};
+  features?: Record<string, boolean>;
 }) => {
   const { splitPureBlocks } = await loadBlocks();
   const block = splitPureBlocks({ markdown, features }).find(

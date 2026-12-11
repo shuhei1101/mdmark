@@ -11,7 +11,7 @@ let attachCounter = 0;
 /** 操作できる部品の操作を付けるときの指定 */
 export type ParamOptions = {
   /** 操作できる部品のカスタム要素だけが指定する。スライダーの `input` ごとに、グラフを描き直した後で `knob.key` と今の値で呼ぶ */
-  onChange?: ((...args: [key: string, value: number]) => void) | undefined;
+  onChange?: ((args: { key: string; value: number }) => void) | undefined;
 };
 
 /** 操作できる部品 1 つに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付け、削除する関数を返却する */
@@ -90,7 +90,7 @@ const attachParam = ({
       // 値を変えたら前の通知は古くなる
       clearStatus();
       redraw();
-      options.onChange?.(definition.knob.key, value);
+      options.onChange?.({ key: definition.knob.key, value });
     },
     { signal },
   );

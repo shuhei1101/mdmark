@@ -41,15 +41,19 @@ export type TerminalStatus = {
 
 /** tmux があるか（`tmux -V` が成功するか） */
 export const hasTmux = async (run: RunCommand): Promise<boolean> =>
-  (await run("tmux", ["-V"])).code === 0;
+  (await run({ command: "tmux", args: ["-V"] })).code === 0;
 
 /** そのセッション名の tmux のセッションがあるか */
 export const hasSession = async (options: {
   run: RunCommand;
   session: string;
 }): Promise<boolean> =>
-  (await options.run("tmux", ["has-session", "-t", `=${options.session}`]))
-    .code === 0;
+  (
+    await options.run({
+      command: "tmux",
+      args: ["has-session", "-t", `=${options.session}`],
+    })
+  ).code === 0;
 
 /** 端末の設定のパス・既定のパス・あるか・バージョン・入れる版 */
 const settingsStatus = (options: {

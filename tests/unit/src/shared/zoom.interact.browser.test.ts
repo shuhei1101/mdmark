@@ -31,7 +31,7 @@ const setUp = async ({
   onChange,
   percentBase,
 }: {
-  onChange?: (...args: [zoom: number, fit: number]) => void;
+  onChange?: (args: { zoom: number; fit: number }) => void;
   percentBase?: "fit" | "content";
 } = {}) => {
   const { attachZoom } = await loadZoom();
@@ -95,7 +95,7 @@ test("test_attach_zoom", async () => {
   await userEvent.keyboard("0");
   // 検証
   expect(zoomText(root)).toBe("55%");
-  const zooms = onChange.mock.calls.map(([zoom]) => Math.round(zoom * 100));
+  const zooms = onChange.mock.calls.map(([{ zoom }]) => Math.round(zoom * 100));
   expect(zooms).toEqual(expect.arrayContaining([68, 55]));
 });
 
@@ -317,7 +317,7 @@ test("test_attach_zoom_when_refit", async () => {
     size: { width: 500, height: 1600 },
     tools,
     fitHeight: () => useHeight,
-    onChange: (value) => {
+    onChange: ({ zoom: value }) => {
       zooms.push(value);
     },
   });
@@ -364,10 +364,10 @@ test("test_attach_zoom_when_focus_rect", async () => {
   // 準備
   const { viewport, zoom, scale } = await setUpFocus();
   // 実行
-  zoom.focusRect(
-    { x: 500, y: 300, width: 200, height: 100 },
-    { margin: 32, duration: 0 },
-  );
+  zoom.focusRect({
+    rect: { x: 500, y: 300, width: 200, height: 100 },
+    options: { margin: 32, duration: 0 },
+  });
   // 検証
   expect(scale()).toBeCloseTo(2.5, 2);
   expect(viewport.scrollLeft + 300).toBeCloseTo(600 * 2.5, -1);
@@ -379,10 +379,10 @@ test("test_attach_zoom_when_focus_rect_wide", async () => {
   // 準備
   const { zoom, scale } = await setUpFocus();
   // 実行
-  zoom.focusRect(
-    { x: 0, y: 0, width: 1200, height: 800 },
-    { margin: 32, duration: 0 },
-  );
+  zoom.focusRect({
+    rect: { x: 0, y: 0, width: 1200, height: 800 },
+    options: { margin: 32, duration: 0 },
+  });
   // 検証
   expect(scale()).toBeCloseTo(zoom.fit(), 3);
 });
@@ -401,10 +401,10 @@ test("test_attach_zoom_when_focus_rect_animated", async () => {
   const { viewport, zoom, scale } = await setUpFocus();
   const start = scale();
   // 実行
-  zoom.focusRect(
-    { x: 500, y: 300, width: 200, height: 100 },
-    { margin: 32, duration: 300 },
-  );
+  zoom.focusRect({
+    rect: { x: 500, y: 300, width: 200, height: 100 },
+    options: { margin: 32, duration: 300 },
+  });
   vi.advanceTimersByTime(150);
   const middle = scale();
   viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
@@ -432,10 +432,10 @@ test("test_attach_zoom_when_focus_rect_other_click", async () => {
   const other = document.createElement("span");
   tools.append(other);
   // 実行
-  zoom.focusRect(
-    { x: 500, y: 300, width: 200, height: 100 },
-    { margin: 32, duration: 300 },
-  );
+  zoom.focusRect({
+    rect: { x: 500, y: 300, width: 200, height: 100 },
+    options: { margin: 32, duration: 300 },
+  });
   vi.advanceTimersByTime(150);
   other.click();
   vi.advanceTimersByTime(300);
@@ -763,17 +763,15 @@ test("test_scroll_parent_of", async () => {
 
 /** 余白 32 で幅 536・高さ 336 の矩形へ移し、倍率を 1 にする */
 const zoomToOne = (zoom: {
-  focusRect: (
-    ...args: [
-      rect: { x: number; y: number; width: number; height: number },
-      options: { margin: number; duration: number },
-    ]
-  ) => void;
+  focusRect: (args: {
+    rect: { x: number; y: number; width: number; height: number };
+    options: { margin: number; duration: number };
+  }) => void;
 }): void => {
-  zoom.focusRect(
-    { x: 0, y: 0, width: 536, height: 336 },
-    { margin: 32, duration: 0 },
-  );
+  zoom.focusRect({
+    rect: { x: 0, y: 0, width: 536, height: 336 },
+    options: { margin: 32, duration: 0 },
+  });
 };
 
 // 倍率を変えずに矩形を中央へ移す（正常系）
@@ -782,7 +780,10 @@ test("test_attach_zoom_when_center_rect", async () => {
   const { viewport, zoom, scale } = await setUpFocus();
   zoomToOne(zoom);
   // 実行
-  zoom.centerRect({ x: 550, y: 350, width: 100, height: 100 }, { duration: 0 });
+  zoom.centerRect({
+    rect: { x: 550, y: 350, width: 100, height: 100 },
+    options: { duration: 0 },
+  });
   // 検証
   expect(scale()).toBeCloseTo(1, 3);
   expect(viewport.scrollLeft).toBeCloseTo(600 - viewport.clientWidth / 2, 0);
@@ -794,7 +795,10 @@ test("test_attach_zoom_when_center_rect_at_fit", async () => {
   // 準備
   const { viewport, zoom, scale } = await setUpFocus();
   // 実行
-  zoom.centerRect({ x: 900, y: 600, width: 100, height: 100 }, { duration: 0 });
+  zoom.centerRect({
+    rect: { x: 900, y: 600, width: 100, height: 100 },
+    options: { duration: 0 },
+  });
   // 検証
   expect(scale()).toBeCloseTo(0.5, 3);
   expect(viewport.scrollLeft).toBe(0);
@@ -806,9 +810,15 @@ test("test_attach_zoom_when_center_rect_at_fit_hidden", async () => {
   // 準備
   const { viewport, zoom, scale } = await setUpFocus({ fitMin: 1 });
   // 実行
-  zoom.centerRect({ x: 100, y: 100, width: 100, height: 100 }, { duration: 0 });
+  zoom.centerRect({
+    rect: { x: 100, y: 100, width: 100, height: 100 },
+    options: { duration: 0 },
+  });
   const first = { left: viewport.scrollLeft, top: viewport.scrollTop };
-  zoom.centerRect({ x: 900, y: 600, width: 100, height: 100 }, { duration: 0 });
+  zoom.centerRect({
+    rect: { x: 900, y: 600, width: 100, height: 100 },
+    options: { duration: 0 },
+  });
   // 検証
   expect(first).toEqual({ left: 0, top: 0 });
   expect(scale()).toBeCloseTo(1, 3);

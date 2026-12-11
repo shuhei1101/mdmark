@@ -13,7 +13,7 @@ afterAll(holder.close);
 
 /** 文字の色のストーリーを開き、文字の色・太さ・地の色と色のプリセットの値を返却する */
 const open = async ({ id, color }: { id: string; color: string }) => {
-  const page = await holder.openStory(`parts-textcolor--${id}`);
+  const page = await holder.openStory({ id: `parts-textcolor--${id}` });
   const span = page.locator("span.mdmark-color");
   const computed = await span.evaluate((element) => {
     const computed = getComputedStyle(element);

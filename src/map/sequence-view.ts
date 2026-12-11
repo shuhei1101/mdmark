@@ -825,7 +825,7 @@ export const attachMapSequence = ({
         refresh();
         onStep?.(current);
       },
-      onStep: (step) => {
+      onStep: ({ step }) => {
         const message = Number(step.wires[0] ?? Number.NaN);
         if (Number.isNaN(message)) return;
         follower.resume();

@@ -6,7 +6,7 @@ import {
   missingIconMessage,
 } from "../inline-icons.ts";
 import { loadPartModule } from "../part-modules.ts";
-import { iconNodeSvg, } from "../shared/icon-node.logic.ts";
+import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
@@ -320,10 +320,10 @@ export class MdmarkCommentsElement extends BaseElement {
     }
     const resolved = resolveActionIcons({ actions });
     const [controller] = await Promise.all([
-      this.#attachModule(
-        [...this.#comments],
-        resolved.then(({ buttons }) => buttons),
-      ),
+      this.#attachModule({
+        comments: [...this.#comments],
+        buttonsPromise: resolved.then(({ buttons }) => buttons),
+      }),
       resolved.then(({ missing }) => {
         if (attach === this.#attaches) {
           this.#showMissingIcons(missing);
@@ -367,12 +367,13 @@ export class MdmarkCommentsElement extends BaseElement {
   }
 
   /** コメントの部品のモジュールを読み込み、イベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。読み込めなければ通知ブロックを配置して `undefined` を返却する */
-  async #attachModule(
-    ...[comments, buttonsPromise]: [
-      comments: MdmarkComment[],
-      buttonsPromise: Promise<ResolvedAction[]>,
-    ]
-  ): Promise<CommentsController | undefined> {
+  async #attachModule({
+    comments,
+    buttonsPromise,
+  }: {
+    comments: MdmarkComment[];
+    buttonsPromise: Promise<ResolvedAction[]>;
+  }): Promise<CommentsController | undefined> {
     try {
       const [{ module }, buttons] = await Promise.all([
         loadPartModule({ name: "comments" }),

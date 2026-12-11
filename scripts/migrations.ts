@@ -97,7 +97,9 @@ export const versionTags = async (root: string): Promise<string[]> => {
 export const latestVersionTag = async (
   root: string,
 ): Promise<string | undefined> => {
-  return (await versionTags(root)).sort(compareVersions).at(-1);
+  return (await versionTags(root))
+    .sort((...[a, b]) => compareVersions({ a, b }))
+    .at(-1);
 };
 
 /** `no-steps.yaml` の 1 行の構造の誤りを、場所と文の組で返却する */
@@ -293,7 +295,7 @@ export const checkMigrations = async (options: {
   if (tag === undefined) {
     return problems;
   }
-  const order = compareVersions(version, tag);
+  const order = compareVersions({ a: version, b: tag });
   // 比べるバージョンがタグより古ければ、スキーマは比べない
   if (order < 0) {
     return problems;

@@ -38,7 +38,7 @@ export const attachCommentActions = (options: {
   /** 付けたコメントがまだ削除されていないか */
   isActive: () => boolean;
   /** 修正できたときに通知する */
-  onUpdated: (...args: [id: string, body: string]) => void;
+  onUpdated: (args: { id: string; body: string }) => void;
   /** 削除できたときに通知し、同じマーカーにコメントが残るかを受け取る */
   onRemoved: (id: string) => boolean;
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
@@ -80,7 +80,7 @@ export const attachCommentActions = (options: {
       return;
     }
     open = undefined;
-    onUpdated(current.id, request.body);
+    onUpdated({ id: current.id, body: request.body });
     redraw({ id: current.id, props: { body: request.body } })
       ?.querySelector<HTMLElement>('[data-action="edit"]')
       ?.focus();

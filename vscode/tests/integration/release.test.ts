@@ -4,7 +4,7 @@ import { readFile, rm } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
-import { unchecked } from "../../../tests/unchecked.ts";
+import { unchecked } from "../unchecked.ts";
 import { REPO_ROOT } from "./helpers.ts";
 
 const execFileAsync = promisify(execFile);

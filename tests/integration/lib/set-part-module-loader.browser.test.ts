@@ -313,15 +313,19 @@ test("test_error_when_args_invalid", async () => {
   const mdmark: Built = await import(
     /* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`
   );
-  const set = unchecked<(...args: [name: unknown, loader: unknown]) => void>(
+  const set = unchecked<(args: { name: unknown; loader: unknown }) => void>(
     mdmark.setPartModuleLoader,
   );
   const el = createElement();
   // 実行・検証
-  expect(() => set("chart", async () => ({}))).toThrow(TypeError);
-  expect(() => set("chart", async () => ({}))).toThrow(/name/);
-  expect(() => set("map", "map.js")).toThrow(TypeError);
-  expect(() => set("map", "map.js")).toThrow(/loader/);
+  expect(() => set({ name: "chart", loader: async () => ({}) })).toThrow(
+    TypeError,
+  );
+  expect(() => set({ name: "chart", loader: async () => ({}) })).toThrow(
+    /name/,
+  );
+  expect(() => set({ name: "map", loader: "map.js" })).toThrow(TypeError);
+  expect(() => set({ name: "map", loader: "map.js" })).toThrow(/loader/);
   handles.push(mdmark.mount({ el, markdown: MAP_MARKDOWN }));
   await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
     timeout: MAP_WAIT_MS,

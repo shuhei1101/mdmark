@@ -144,12 +144,13 @@ const openerOnly = (attribute: AttributePart): Unreadable => ({
 });
 
 /** `width=` を幅にする */
-const readWidthAttribute = (
-  ...[attributes, attribute]: [
-    attributes: ImageAttributes,
-    attribute: AttributePart,
-  ]
-): Unreadable | undefined => {
+const readWidthAttribute = ({
+  attributes,
+  attribute,
+}: {
+  attributes: ImageAttributes;
+  attribute: AttributePart;
+}): Unreadable | undefined => {
   if (attribute.value === undefined) {
     return unusable(attribute);
   }
@@ -168,12 +169,13 @@ const readWidthAttribute = (
 };
 
 /** `max-height=` を高さの上限にする（音声・表のセルの中の画像・再生のボタンには記載できない） */
-const readMaxHeightAttribute = (
-  ...[attributes, attribute]: [
-    attributes: ImageAttributes,
-    attribute: AttributePart,
-  ]
-): Unreadable | undefined => {
+const readMaxHeightAttribute = ({
+  attributes,
+  attribute,
+}: {
+  attributes: ImageAttributes;
+  attribute: AttributePart;
+}): Unreadable | undefined => {
   if (attribute.value === undefined) {
     return unusable(attribute);
   }
@@ -202,12 +204,13 @@ const readMaxHeightAttribute = (
 };
 
 /** `align=` を配置にする（文の中の画像には記載できない） */
-const readAlignAttribute = (
-  ...[attributes, attribute]: [
-    attributes: ImageAttributes,
-    attribute: AttributePart,
-  ]
-): Unreadable | undefined => {
+const readAlignAttribute = ({
+  attributes,
+  attribute,
+}: {
+  attributes: ImageAttributes;
+  attribute: AttributePart;
+}): Unreadable | undefined => {
   const { name, value, inline, part } = attribute;
   if (attribute.opener) {
     return openerOnly(attribute);
@@ -230,12 +233,13 @@ const readAlignAttribute = (
 };
 
 /** 値を持たない属性（`autoplay`・`muted`・`loop`）を当てる */
-const readFlagAttribute = (
-  ...[attributes, attribute]: [
-    attributes: ImageAttributes,
-    attribute: AttributePart,
-  ]
-): Unreadable | undefined => {
+const readFlagAttribute = ({
+  attributes,
+  attribute,
+}: {
+  attributes: ImageAttributes;
+  attribute: AttributePart;
+}): Unreadable | undefined => {
   const { part } = attribute;
   if (part !== "autoplay" && part !== "muted" && part !== "loop") {
     return unusable(attribute);
@@ -248,15 +252,16 @@ const readFlagAttribute = (
 const ATTRIBUTE_READERS: Readonly<
   Record<
     string,
-    (
-      ...args: [attributes: ImageAttributes, attribute: AttributePart]
-    ) => Unreadable | undefined
+    (args: {
+      attributes: ImageAttributes;
+      attribute: AttributePart;
+    }) => Unreadable | undefined
   >
 > = {
   width: readWidthAttribute,
   "max-height": readMaxHeightAttribute,
   align: readAlignAttribute,
-  nolightbox: (...[attributes, attribute]) => {
+  nolightbox: ({ attributes, attribute }) => {
     if (attribute.part !== "nolightbox") {
       return unusable(attribute);
     }
@@ -266,14 +271,14 @@ const ATTRIBUTE_READERS: Readonly<
   autoplay: readFlagAttribute,
   muted: readFlagAttribute,
   loop: readFlagAttribute,
-  modal: (...[attributes, attribute]) => {
+  modal: ({ attributes, attribute }) => {
     if (attribute.part !== "modal") {
       return unusable(attribute);
     }
     attributes.modal = true;
     return undefined;
   },
-  thumbnail: (...[attributes, attribute]) => {
+  thumbnail: ({ attributes, attribute }) => {
     if (attribute.part === "thumbnail" && attribute.kind === "video") {
       attributes.thumbnail = true;
       return undefined;
@@ -283,7 +288,7 @@ const ATTRIBUTE_READERS: Readonly<
       message: "`poster` を記載した動画にだけ記載できる属性です。",
     };
   },
-  poster: (...[attributes, attribute]) => {
+  poster: ({ attributes, attribute }) => {
     if (attribute.kind === "video" && attribute.value) {
       attributes.poster = attribute.value;
       return undefined;
@@ -311,7 +316,7 @@ const readAttribute = ({
   const read = Object.hasOwn(ATTRIBUTE_READERS, name)
     ? ATTRIBUTE_READERS[name]
     : undefined;
-  return read ? read(attributes, attribute) : unusable(attribute);
+  return read ? read({ attributes, attribute }) : unusable(attribute);
 };
 
 /** 記載した属性の並びで、再生のボタンにするか（引数 `opener` か、読み込める `modal`・`thumbnail` を持つ） */

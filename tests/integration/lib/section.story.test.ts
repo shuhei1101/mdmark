@@ -17,7 +17,7 @@ const markTransform = (page: PlaywrightModule.Page): Promise<string> => {
 // 開いたセクションは、開いた向きのマーカーを持ち、見出しを指すとアンカーが出る（Open）
 test("test_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--open");
+  const page = await holder.openStory({ id: "parts-section--open" });
   // 検証
   const toggle = page.locator(".mdmark-section-toggle");
   await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("true");
@@ -38,7 +38,7 @@ test("test_open", async () => {
 // 閉じたセクションは、中身が隠れ、開閉のマーカーが閉じた向きになる（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--closed");
+  const page = await holder.openStory({ id: "parts-section--closed" });
   // 検証
   const toggle = page.locator(".mdmark-section-toggle");
   await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("false");
@@ -54,7 +54,7 @@ test("test_closed", async () => {
 // h4 のセクションは、h4 の見出しを持つ（Level4）
 test("test_level_4", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--level-4");
+  const page = await holder.openStory({ id: "parts-section--level-4" });
   // 検証
   await expect(page.locator("h4.mdmark-heading").count()).resolves.toBe(1);
 });
@@ -62,7 +62,7 @@ test("test_level_4", async () => {
 // h1 のセクションは、h2 のセクションと同じ開閉のボタンとアンカーを持つ（Level1）
 test("test_level_1", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--level-1");
+  const page = await holder.openStory({ id: "parts-section--level-1" });
   // 検証
   await expect(page.locator("h1.mdmark-heading").count()).resolves.toBe(1);
   await expect(
@@ -75,7 +75,7 @@ test("test_level_1", async () => {
 // 見出しが長く折り返しても、開閉のマーカーとアンカーが見出しの文字に重ならない（LongTitle）
 test("test_long_title", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--long-title");
+  const page = await holder.openStory({ id: "parts-section--long-title" });
   // 検証
   const overlap = await page.locator(".mdmark-heading").evaluate((heading) => {
     const text = heading.querySelector(".mdmark-section-toggle");
@@ -101,7 +101,7 @@ test("test_long_title", async () => {
 // render が出した状態は、開閉のボタンが無く、閉じたセクションの中身も読み込める（Unmounted）
 test("test_unmounted", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-section--unmounted");
+  const page = await holder.openStory({ id: "parts-section--unmounted" });
   // 検証
   await expect(page.locator("#storybook-root button").count()).resolves.toBe(0);
   const body = page.locator(".mdmark-section-body");

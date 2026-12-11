@@ -20,7 +20,7 @@ const readMark = async (page: Page) => {
 // 色を指定しない蛍光ペンは、本文の文字の色のまま黄色の面を敷く（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-highlight--default");
+  const page = await holder.openStory({ id: "parts-highlight--default" });
   // 検証
   const mark = await readMark(page);
   expect(mark.color).toBe(mark.paragraph);
@@ -32,8 +32,10 @@ test("test_default", async () => {
 // 色の名前の面にする（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-highlight--colored");
-  const defaultPage = await holder.openStory("parts-highlight--default");
+  const page = await holder.openStory({ id: "parts-highlight--colored" });
+  const defaultPage = await holder.openStory({
+    id: "parts-highlight--default",
+  });
   // 検証
   const colored = await readMark(page);
   const plain = await readMark(defaultPage);
@@ -46,7 +48,7 @@ test("test_colored", async () => {
 // 行をまたぐ長い中身は、行ごとに面を敷く（Long）
 test("test_long", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-highlight--long");
+  const page = await holder.openStory({ id: "parts-highlight--long" });
   // 検証
   const mark = await readMark(page);
   expect(mark.rects).toBeGreaterThan(1);
@@ -56,7 +58,7 @@ test("test_long", async () => {
 // 暗い配色でも、文字と面のコントラストを保つ（Dark）
 test("test_dark", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-highlight--dark");
+  const page = await holder.openStory({ id: "parts-highlight--dark" });
   // 検証
   const mark = await readMark(page);
   expect(

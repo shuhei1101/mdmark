@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** コメントのマーカーのストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-commentmark--${id}`);
+  return holder.openStory({ id: `parts-commentmark--${id}` });
 };
 
 /** マーカーの下線の種類を返却する */

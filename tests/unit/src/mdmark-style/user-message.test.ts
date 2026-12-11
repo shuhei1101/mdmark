@@ -71,11 +71,11 @@ test("test_render_user_message", async () => {
   const $ = createFakeEngine({ files: FILES });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderUserMessage(
+  const node = await renderUserMessage({
     $,
-    userEvent({ text: "WS を作る" }),
+    e: userEvent({ text: "WS を作る" }),
     next,
-  );
+  });
   // 検証
   const band = findNodes({
     node,
@@ -111,11 +111,11 @@ test("test_render_user_message_when_no_term", async () => {
   const $ = createFakeEngine({ files: FILES });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderUserMessage(
+  const node = await renderUserMessage({
     $,
-    userEvent({ text: "用語の無い文" }),
+    e: userEvent({ text: "用語の無い文" }),
     next,
-  );
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -127,11 +127,11 @@ test("test_render_user_message_when_not_composer", async () => {
   const $ = createFakeEngine({ files: FILES });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderUserMessage(
+  const node = await renderUserMessage({
     $,
-    userEvent({ text: "WS を作る", origin: "hook" }),
+    e: userEvent({ text: "WS を作る", origin: "hook" }),
     next,
-  );
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -145,11 +145,11 @@ test("test_render_user_message_when_glossary_unreadable", async () => {
   });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderUserMessage(
+  const node = await renderUserMessage({
     $,
-    userEvent({ text: "WS を作る" }),
+    e: userEvent({ text: "WS を作る" }),
     next,
-  );
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
   expect($.ui.log).toHaveBeenCalledTimes(1);
@@ -163,11 +163,11 @@ test("test_render_user_message_when_settings_broken", async () => {
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderUserMessage(
+  const node = await renderUserMessage({
     $,
-    userEvent({ text: "WS を作る" }),
+    e: userEvent({ text: "WS を作る" }),
     next,
-  );
+  });
   // 検証
   expect(node).toBe(ENGINE_NODE);
   expect($.ui.log).toHaveBeenCalledTimes(1);

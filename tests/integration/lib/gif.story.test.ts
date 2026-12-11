@@ -9,7 +9,7 @@ afterAll(holder.close);
 
 /** GIF のストーリーを開き、ボタン・画像・canvas の状態を返却する */
 const open = async (id: string) => {
-  const page = await holder.openStory(`parts-gif--${id}`);
+  const page = await holder.openStory({ id: `parts-gif--${id}` });
   await page
     .locator(".mdmark-gif img")
     .evaluate((image) => (image as HTMLImageElement).decode());

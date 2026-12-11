@@ -159,7 +159,7 @@ export const findAvoidedTerms = (options: {
   const found: Array<{ line: number; word: string }> = [];
   forEachInline({
     tokens,
-    callback: (inline) => {
+    callback: ({ inline }) => {
       // 解析器の開始行は 0 から数えるため、1 を追加して行番号にする
       const start = (inline.map?.[0] ?? rows.get(inline) ?? 0) + 1;
       const children = inline.children ?? [];

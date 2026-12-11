@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 選んだ 2 つの本文に変更が無いとき、その文を出す（Same）
 test("test_same", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffmessage--same");
+  const page = await holder.openStory({ id: "parts-diffmessage--same" });
   // 検証
   await expect(page.locator(".mdmark-diff-empty").innerText()).resolves.toBe(
     "選んだ 2 つのリビジョンの本文に、変更はありません。",
@@ -19,7 +19,7 @@ test("test_same", async () => {
 // リビジョンが 1 つだけのとき、比較対象が無いことを出す（Single）
 test("test_single", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffmessage--single");
+  const page = await holder.openStory({ id: "parts-diffmessage--single" });
   // 検証
   await expect(page.locator(".mdmark-diff-empty").innerText()).resolves.toBe(
     "この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。",
@@ -29,7 +29,7 @@ test("test_single", async () => {
 
 /** 読み込み中のブロックの線の種類と、スクリーンリーダーの属性 */
 const readLoading = async (id: string) => {
-  const page = await holder.openStory(id);
+  const page = await holder.openStory({ id });
   const info = await page.evaluate(() => {
     const box = document.querySelector(".mdmark-diff-loading") as HTMLElement;
     const spinner = box.querySelector(".mdmark-diff-spinner");
@@ -81,7 +81,7 @@ test("test_loading_spinner", async () => {
 // compare の範囲の 2 つの文に変更が無いとき、差分なしを出す（Identical）
 test("test_identical", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffmessage--identical");
+  const page = await holder.openStory({ id: "parts-diffmessage--identical" });
   // 検証
   await expect(page.locator(".mdmark-diff-empty").innerText()).resolves.toBe(
     "差分なし",

@@ -769,9 +769,13 @@ const checkPieItems = ({
 };
 
 /** グラフの定義を確認する */
-const checkChart = (
-  ...[source, problems]: [source: Record<string, unknown>, problems: Problems]
-): void => {
+const checkChart = ({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): void => {
   checkHead({ source, problems });
   const type = source.type ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
@@ -955,9 +959,13 @@ const checkKnobValues = ({
 };
 
 /** 操作できる部品の定義を確認する */
-const checkParam = (
-  ...[source, problems]: [source: Record<string, unknown>, problems: Problems]
-): void => {
+const checkParam = ({
+  source,
+  problems,
+}: {
+  source: Record<string, unknown>;
+  problems: Problems;
+}): void => {
   problems.expect({ value: source.title, type: "文字", path: "title" });
   const knobSource = asObject({ value: source.knob, path: "knob", problems });
   const knob = knobSource
@@ -988,7 +996,7 @@ const checkParam = (
 /** 種類ごとの構造の確認 */
 const CHECKERS: Record<
   DiagramDirective,
-  (...args: [source: Record<string, unknown>, problems: Problems]) => void
+  (args: { source: Record<string, unknown>; problems: Problems }) => void
 > = {
   chart: checkChart,
   param: checkParam,
@@ -1006,7 +1014,7 @@ const isCheckedDefinition =
   (value: unknown): value is MdmarkDefinition => {
     const source = asObject({ value, path: "定義", problems });
     if (source) {
-      CHECKERS[directive](source, problems);
+      CHECKERS[directive]({ source, problems });
     }
     return problems.list.length === 0;
   };

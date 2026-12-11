@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 色を付けたノード 2 つを横に並べ、押しても何も起きないボタンを持つ。拡大・縮小のボタンは無い（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-embeddedhtml--default");
+  const page = await holder.openStory({ id: "parts-embeddedhtml--default" });
   // 検証
   const tops = await page
     .locator(".mdmark-html > div > div")
@@ -31,7 +31,7 @@ test("test_default", async () => {
 // 見出しと段落の間にグラフを配置し、グラフだけに図の枠のボタンがある（WithChart）
 test("test_with_chart", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-embeddedhtml--with-chart");
+  const page = await holder.openStory({ id: "parts-embeddedhtml--with-chart" });
   // 検証
   await expect(
     page.locator(".mdmark-html figure.mdmark-diagram").count(),
@@ -52,7 +52,7 @@ test("test_with_chart", async () => {
 // 列より広い HTML は、中で横にスクロールし、キーボードで動かせるようフォーカスできる（Wide）
 test("test_wide", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-embeddedhtml--wide");
+  const page = await holder.openStory({ id: "parts-embeddedhtml--wide" });
   // 検証
   const embedded = page.locator(".mdmark-html");
   await expect(embedded.getAttribute("tabindex")).resolves.toBe("0");
@@ -67,7 +67,9 @@ test("test_wide", async () => {
 // 範囲の css で範囲のノードだけの背景を変え、ts を実行しない template に入れる（WithRangeCss）
 test("test_with_range_css", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-embeddedhtml--with-range-css");
+  const page = await holder.openStory({
+    id: "parts-embeddedhtml--with-range-css",
+  });
   // 検証
   const backgrounds = await page
     .locator(".mdmark-html .box")
@@ -99,9 +101,9 @@ test("test_with_range_css", async () => {
 // 根の要素が class is-open を持つと、範囲の css がノードを出す（RangeScriptOpened）
 test("test_range_script_opened", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-embeddedhtml--range-script-opened",
-  );
+  const page = await holder.openStory({
+    id: "parts-embeddedhtml--range-script-opened",
+  });
   // 検証
   await expect(
     page.locator('.mdmark-html[data-html-scope="0"] .box').isVisible(),

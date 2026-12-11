@@ -141,7 +141,7 @@ test("test_attach_comment_actions_when_edited", async () => {
     id: "c1",
     body: "修正した本文",
   });
-  expect(onUpdated).toHaveBeenCalledWith("c1", "修正した本文");
+  expect(onUpdated).toHaveBeenCalledWith({ id: "c1", body: "修正した本文" });
   const first = items(bubble)[0];
   expect(
     find({ parent: first, selector: ".mdmark-comment-body" }).textContent,

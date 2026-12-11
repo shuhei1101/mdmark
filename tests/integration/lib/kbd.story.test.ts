@@ -27,7 +27,7 @@ const readKey = async (page: Page) => {
 // キー 1 つを、下端を太くした枠で描く（Single）
 test("test_single", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-kbd--single");
+  const page = await holder.openStory({ id: "parts-kbd--single" });
   // 検証
   await expect(page.locator(".mdmark-kbd").allInnerTexts()).resolves.toEqual([
     "Enter",
@@ -40,7 +40,7 @@ test("test_single", async () => {
 // キーの組み合わせを + でつなぐ（Combo）
 test("test_combo", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-kbd--combo");
+  const page = await holder.openStory({ id: "parts-kbd--combo" });
   // 検証
   await expect(page.locator(".mdmark-kbd").allInnerTexts()).resolves.toEqual([
     "Ctrl",
@@ -53,7 +53,7 @@ test("test_combo", async () => {
 // + のキーを、つなぐ + と分けて描く（PlusKey）
 test("test_plus_key", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-kbd--plus-key");
+  const page = await holder.openStory({ id: "parts-kbd--plus-key" });
   // 検証
   await expect(page.locator(".mdmark-kbd").allInnerTexts()).resolves.toEqual([
     "Ctrl",
@@ -65,7 +65,7 @@ test("test_plus_key", async () => {
 // 暗い配色でも、キーの文字と面のコントラストを保つ（Dark）
 test("test_dark", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-kbd--dark");
+  const page = await holder.openStory({ id: "parts-kbd--dark" });
   // 検証
   const key = await readKey(page);
   expect(

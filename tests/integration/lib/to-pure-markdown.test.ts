@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkExtension,
   MdmarkFigure,
@@ -15,12 +16,7 @@ import {
   wrapDirective,
 } from "../../unit/helpers/diagrams.ts";
 
-type Built = {
-  toPureMarkdown: (
-    ...args: [markdown: string, opts?: PureMarkdownOptions]
-  ) => Promise<PureMarkdownResult>;
-  registerExtension: (extension: MdmarkExtension) => void;
-};
+type Built = Pick<typeof IndexModule, "toPureMarkdown" | "registerExtension">;
 
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
@@ -73,7 +69,7 @@ test("test_normal", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
   // 実行
-  const { markdown, warnings } = await toPureMarkdown(DOCUMENT);
+  const { markdown, warnings } = await toPureMarkdown({ markdown: DOCUMENT });
   // 検証
   expect(markdown).not.toContain("<!--");
   expect(markdown).not.toMatch(/<script|<div/);
@@ -103,7 +99,10 @@ test("test_normal_when_figure_given", async () => {
     STRENGTH_TEXT,
   );
   // 実行
-  const { markdown } = await toPureMarkdown(DOCUMENT, { figure });
+  const { markdown } = await toPureMarkdown({
+    markdown: DOCUMENT,
+    figure,
+  });
   // 検証
   expect(figure.mock.calls.map(([f]) => [f.kind, f.index])).toEqual([
     ["chart", 1],
@@ -156,7 +155,7 @@ test("test_normal_when_extension_marks", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await toPureMarkdown(markdown);
+  const result = await toPureMarkdown({ markdown });
   // 検証
   expect(result.markdown).toContain("**world**");
   expect(result.markdown).not.toContain("hidden");
@@ -169,7 +168,7 @@ test("test_normal_when_extension_marks", async () => {
   expect(load).not.toHaveBeenCalled();
 });
 
-// 範囲のスクリプトを除いた HTML を opts.figure に渡し、警告に入れる（正常系（書き出せない中身を持つ埋め込んだ HTML））
+// 範囲のスクリプトを除いた HTML を figure に渡し、警告に入れる（正常系（書き出せない中身を持つ埋め込んだ HTML））
 test("test_normal_when_unexportable_contents", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
@@ -189,7 +188,8 @@ test("test_normal_when_unexportable_contents", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await toPureMarkdown(markdown, {
+  const result = await toPureMarkdown({
+    markdown,
     config: { features: { "html-scripts": true } },
     figure: (f) => {
       htmls.push(f.html);
@@ -210,9 +210,9 @@ test("test_error_when_markdown_not_string", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
   // 実行・検証
-  await expect(toPureMarkdown(unchecked<string>(null))).rejects.toBeInstanceOf(
-    TypeError,
-  );
+  await expect(
+    toPureMarkdown({ markdown: unchecked<string>(null) }),
+  ).rejects.toBeInstanceOf(TypeError);
 });
 
 // 見出しの {#名前} を取り除き、目次のリンク先を名前にする（正常系（見出しの名前））
@@ -230,7 +230,7 @@ test("test_normal_when_heading_named", async () => {
     "",
   ].join("\n");
   // 実行
-  const { markdown } = await toPureMarkdown(document);
+  const { markdown } = await toPureMarkdown({ markdown: document });
   // 検証
   const headings = markdown
     .split("\n")
@@ -262,7 +262,7 @@ test("test_normal_when_compare", async () => {
     "",
   ].join("\n");
   // 実行
-  const { markdown, warnings } = await toPureMarkdown(document);
+  const { markdown, warnings } = await toPureMarkdown({ markdown: document });
   // 検証
   expect(markdown).not.toContain("<!--");
   const kept = markdown

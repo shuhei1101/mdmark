@@ -391,7 +391,7 @@ const expandTokens = (options: {
   });
 };
 
-/** `include` がオンなら、include のマーカーを `opts.includes` の中身に置き換える（オフのマーカーは `dropMarks` が取り除く） */
+/** `include` がオンなら、include のマーカーを `includes` の中身に置き換える（オフのマーカーは `dropMarks` が取り除く） */
 export const expandIncludes = (state: StateCore): void => {
   if (!featureOn({ state, name: "include" })) {
     return;

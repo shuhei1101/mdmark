@@ -8,7 +8,7 @@ afterAll(holder.close);
 
 /** 再生できない動画・音声の通知のストーリーを開く */
 const open = async (id: string) => {
-  const page = await holder.openStory(`vscode-mediaerror--${id}`);
+  const page = await holder.openStory({ id: `vscode-mediaerror--${id}` });
   return { page, notice: page.locator(".mdmark-notice") };
 };
 

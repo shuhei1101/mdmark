@@ -27,7 +27,7 @@ const open = ({
   id: string;
   viewport?: { width: number; height: number };
 }): Promise<Page> => {
-  return holder.openStory(`parts-table--${id}`, viewport);
+  return holder.openStory({ id: `parts-table--${id}`, viewport });
 };
 
 /** 表の本文の行の指定した列の文字を、上から並べて返却する（隠れた行も含む） */
@@ -1013,9 +1013,12 @@ test("test_columns_menu_open", async () => {
 // 集計の行を表の末尾に出す（Totals）
 test("test_totals", async () => {
   // 準備・実行: 表が画面に収まる高さにする（集計の行を画面の下端に留めず、元の位置で線を測る）
-  const page = await holder.openStory("parts-table--totals", {
-    width: 480,
-    height: 800,
+  const page = await holder.openStory({
+    id: "parts-table--totals",
+    viewport: {
+      width: 480,
+      height: 800,
+    },
   });
   // 検証
   await expect(totalRows(page)).resolves.toEqual([
@@ -1399,7 +1402,10 @@ test("test_fits_content", async () => {
 // 長文の説明の列だけを折り返し、ほかの列は最も長い行の幅で 1 行に収める（AutoWidth）
 test("test_auto_width", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-table--auto-width", WIDE_VIEWPORT);
+  const page = await holder.openStory({
+    id: "parts-table--auto-width",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const layout = await widthLayout(page);
   expectWidths({ actual: layout.heads, expected: [60, 90, 112, 78, 92, 713] });
@@ -1415,10 +1421,10 @@ test("test_auto_width", async () => {
 // 長文の列が 2 つある表は、1 行で収まる備考の列を 1 行のまま、説明の列を折り返す（TwoLongColumns）
 test("test_two_long_columns", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-table--two-long-columns",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-table--two-long-columns",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   const layout = await widthLayout(page);
   expectWidths({ actual: layout.heads, expected: [82, 740, 323] });
@@ -1443,10 +1449,10 @@ test("test_narrow_scroll", async () => {
 // width.min・width.max を記載した説明の列を、記載した範囲の幅で折り返す（WidthRange）
 test("test_width_range", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-table--width-range",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-table--width-range",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   await expect(
     page.locator(".mdmark-table").getAttribute("data-width"),
@@ -1461,10 +1467,10 @@ test("test_width_range", async () => {
 // filter.type を省いた長文の説明の列は、文字で絞り込むドロワーを開く（LongColumnTextFilter）
 test("test_long_column_text_filter", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-table--long-column-text-filter",
-    WIDE_VIEWPORT,
-  );
+  const page = await holder.openStory({
+    id: "parts-table--long-column-text-filter",
+    viewport: WIDE_VIEWPORT,
+  });
   // 検証
   await expect(
     page.locator(".mdmark-table").getAttribute("data-filter"),
@@ -2393,15 +2399,18 @@ const tableAxeViolations = async ({
   return page.evaluate(async (ruleId) => {
     const axe = unchecked<{
       axe: {
-        run: (...args: [context: Element, options: object]) => Promise<{
+        run: (args: { context: Element; options: object }) => Promise<{
           violations: Array<{ nodes: Array<{ target: string[] }> }>;
         }>;
       };
     }>(window).axe;
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
-    const result = await axe.run(table, {
-      runOnly: { type: "rule", values: [ruleId] },
+    const result = await axe.run({
+      context: table,
+      options: {
+        runOnly: { type: "rule", values: [ruleId] },
+      },
     });
     return result.violations.flatMap((violation) =>
       violation.nodes.map((node) => node.target.join(" ")),
@@ -2584,9 +2593,12 @@ const boxesOverlap = ({
 // 見出し行の右上の表のメニューを開くと、件数と「テーブル設定」「集計」「表をコピー」の項目を並べ、ボタンは最後の列のつまみの左にある（TableMenuOpen）
 test("test_table_menu_open", async () => {
   // 準備・実行: 表がはみ出さない幅で開く（はみ出す表は TableMenuOverflow）
-  const page = await holder.openStory("parts-table--table-menu-open", {
-    width: 800,
-    height: 600,
+  const page = await holder.openStory({
+    id: "parts-table--table-menu-open",
+    viewport: {
+      width: 800,
+      height: 600,
+    },
   });
   await waitForMenuPlaced(page);
   // 検証: メニューの中身

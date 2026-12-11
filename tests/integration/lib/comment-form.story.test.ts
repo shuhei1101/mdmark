@@ -14,7 +14,7 @@ afterAll(holder.close);
 
 /** コメントの入力欄のストーリーを開く */
 const open = (id: string): Promise<Page> => {
-  return holder.openStory(`parts-commentform--${id}`);
+  return holder.openStory({ id: `parts-commentform--${id}` });
 };
 
 /** 入力欄の枠が `role="dialog"` で、タイトルに選んだ文字を出すことを確認する */
@@ -165,9 +165,12 @@ test("test_narrow_viewport", async () => {
     "long-quote",
   ]) {
     // 準備・実行
-    const page = await holder.openStory(`parts-commentform--${id}`, {
-      width: 390,
-      height: 844,
+    const page = await holder.openStory({
+      id: `parts-commentform--${id}`,
+      viewport: {
+        width: 390,
+        height: 844,
+      },
     });
     // 検証
     await expect(pageOverflows(page), id).resolves.toBe(false);

@@ -32,7 +32,7 @@ export type ConfigChange =
   | { kind: "file"; path: string }
   | {
       kind: "setting";
-      affects: (...args: [section: string, scope: Uri]) => boolean;
+      affects: (args: { section: string; scope: Uri }) => boolean;
     };
 
 /** アクティブなタブが差分ビューなら、変更前と変更後の URI を返却する */
@@ -93,9 +93,12 @@ export const createPreviewManager = (options: {
   }): boolean => {
     if (change.kind === "setting") {
       return (
-        change.affects("mdmark.configPath", panel.scope) ||
-        change.affects("mdmark.preview.theme", panel.scope) ||
-        change.affects("mdmark.colorTheme", panel.scope)
+        change.affects({ section: "mdmark.configPath", scope: panel.scope }) ||
+        change.affects({
+          section: "mdmark.preview.theme",
+          scope: panel.scope,
+        }) ||
+        change.affects({ section: "mdmark.colorTheme", scope: panel.scope })
       );
     }
     if (panel.watched.includes(change.path)) {

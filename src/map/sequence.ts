@@ -188,7 +188,7 @@ const unreadable = ({
 type LineAt = { line: number; raw: string; blockName?: string | undefined };
 
 /** 行を読み、読んだら `true` を返却する */
-type LineReader = (...args: [text: string, where: LineAt]) => boolean;
+type LineReader = (args: { text: string; where: LineAt }) => boolean;
 
 /** ノートの置き場所 */
 const notePlacementOf = (where: string): SequenceNote["placement"] => {
@@ -251,7 +251,7 @@ export const parseSequence = (source: string): Sequence => {
     problems.push(unreadable({ line: where.line, raw: where.raw }));
   };
   /** `box` の行なら、参加者のまとまりを開く */
-  const readBox: LineReader = (text) => {
+  const readBox: LineReader = ({ text }) => {
     const boxLine = /^box\b\s*(.*)$/.exec(text);
     if (!boxLine) return false;
     const rest = boxLine[1] ?? "";
@@ -267,7 +267,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `participant`・`actor` の行なら、参加者を足す */
-  const readDecl: LineReader = (text) => {
+  const readDecl: LineReader = ({ text }) => {
     const decl = DECL_RE.exec(text);
     if (!decl?.[1] || !decl[2]) return false;
     const type = declAttribute({ body: decl[3], key: "type" });
@@ -283,7 +283,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** ブロックを開く行なら、ブロックを足す（rect の名前は直前の `%% block:` のコメント） */
-  const readFragment: LineReader = (...[text, where]) => {
+  const readFragment: LineReader = ({ text, where }) => {
     const fragment = FRAGMENT_RE.exec(text);
     const kind = fragment?.[1];
     if (!fragment || !oneOf(SEQUENCE_FRAGMENT_KINDS)(kind)) return false;
@@ -304,7 +304,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** 区間の行なら、開いたブロックに区間を足す */
-  const readSection: LineReader = (...[text, where]) => {
+  const readSection: LineReader = ({ text, where }) => {
     const section = SECTION_RE.exec(text);
     if (!section) return false;
     const current = open.at(-1);
@@ -317,7 +317,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `end` の行なら、参加者のまとまりかブロックを閉じる */
-  const readEnd: LineReader = (...[text, where]) => {
+  const readEnd: LineReader = ({ text, where }) => {
     if (text !== "end") return false;
     if (box && open.length === 0) {
       box = undefined;
@@ -329,7 +329,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** `activate`・`deactivate` の行なら、活性化を始める・終える */
-  const readToggle: LineReader = (...[text, where]) => {
+  const readToggle: LineReader = ({ text, where }) => {
     const toggle = TOGGLE_RE.exec(text);
     if (!toggle?.[2]) return false;
     ensure(toggle[2]);
@@ -339,7 +339,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** ノートの行なら、ノートを足す */
-  const readNote: LineReader = (text) => {
+  const readNote: LineReader = ({ text }) => {
     const note = NOTE_RE.exec(text);
     if (!note?.[1] || !note[2]) return false;
     const of = note[2].split(",").map((id) => id.trim());
@@ -353,7 +353,7 @@ export const parseSequence = (source: string): Sequence => {
     return true;
   };
   /** メッセージの行なら、メッセージを足し、`+`・`-` の活性化を始める・終える */
-  const readMessage: LineReader = (...[text, where]) => {
+  const readMessage: LineReader = ({ text, where }) => {
     const message = MESSAGE_RE.exec(text);
     const arrow = arrowOf(message);
     if (!message?.[1] || !message[6] || arrow === undefined) return false;
@@ -378,7 +378,7 @@ export const parseSequence = (source: string): Sequence => {
   const readers: LineReader[] = [
     readBox,
     readDecl,
-    (text) => IGNORED_RE.test(text),
+    ({ text }) => IGNORED_RE.test(text),
     readFragment,
     readSection,
     readEnd,
@@ -404,7 +404,7 @@ export const parseSequence = (source: string): Sequence => {
         continue;
       }
       const where = { line, raw: text, blockName };
-      if (!readers.some((read) => read(text, where))) fail(where);
+      if (!readers.some((read) => read({ text, where }))) fail(where);
     }
   });
   for (const item of open) {

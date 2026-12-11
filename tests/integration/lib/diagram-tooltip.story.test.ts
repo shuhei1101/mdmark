@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 閉じているツールチップは見えず、持ち主だけが見える（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--closed");
+  const page = await holder.openStory({ id: "parts-diagramtooltip--closed" });
   // 検証
   await expect(page.locator('[role="tooltip"]').isVisible()).resolves.toBe(
     false,
@@ -22,7 +22,7 @@ test("test_closed", async () => {
 // 線の入力の詳細を開いた状態は、タイトルと詳細を出し、横にはみ出さない（Wire）
 test("test_wire", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--wire");
+  const page = await holder.openStory({ id: "parts-diagramtooltip--wire" });
   // 検証
   const tip = page.locator('[role="tooltip"]');
   await expect(tip.isVisible()).resolves.toBe(true);
@@ -33,7 +33,7 @@ test("test_wire", async () => {
 // 用語を開いた状態は、本文の用語と同じ破線の下線で意味を出し、横にはみ出さない（Term）
 test("test_term", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--term");
+  const page = await holder.openStory({ id: "parts-diagramtooltip--term" });
   // 検証
   await expect(page.locator('[role="tooltip"]').innerText()).resolves.toContain(
     "選択肢から選ぶ",
@@ -48,7 +48,7 @@ test("test_term", async () => {
 // ノードの hint を開いた状態は、見出しを持たず文だけを出し、横にはみ出さない（Hint）
 test("test_hint", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--hint");
+  const page = await holder.openStory({ id: "parts-diagramtooltip--hint" });
   // 検証
   const tip = page.locator('[role="tooltip"]');
   await expect(tip.isVisible()).resolves.toBe(true);
@@ -78,7 +78,7 @@ test("test_hint", async () => {
 // 折れ線の点のツールチップを開いた状態は、点の下に系列の名前と `{横の目盛り}: {値}` を出す（Item）
 test("test_item", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--item");
+  const page = await holder.openStory({ id: "parts-diagramtooltip--item" });
   // 検証
   const tip = page.locator('[role="tooltip"]:not([hidden])');
   await expect(tip.count()).resolves.toBe(1);
@@ -99,7 +99,9 @@ test("test_item", async () => {
 // システムの枠のタイトルのマーカーで hint を開いた状態は、マーカーの下に文だけを出す（GroupHint）
 test("test_group_hint", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--group-hint");
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--group-hint",
+  });
   // 検証
   const tip = page.locator('[role="tooltip"]:not([hidden])');
   await expect(tip.count()).resolves.toBe(1);
@@ -125,7 +127,9 @@ test("test_group_hint", async () => {
 // ノードの説明の下に、線で分けた注記の区分（見出し `注記 1` と本文）を出す（Annotation）
 test("test_annotation", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diagramtooltip--annotation");
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--annotation",
+  });
   // 検証
   const sections = page.locator('[role="tooltip"] .mdmark-term-tip-section');
   await expect(sections.count()).resolves.toBe(2);
@@ -146,9 +150,9 @@ test("test_annotation", async () => {
 // 説明を持たず注記だけを持つ線は、注記の区分だけを出す（AnnotationOnlyWire）
 test("test_annotation_only_wire", async () => {
   // 準備・実行
-  const page = await holder.openStory(
-    "parts-diagramtooltip--annotation-only-wire",
-  );
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--annotation-only-wire",
+  });
   // 検証
   const sections = page.locator('[role="tooltip"] .mdmark-term-tip-section');
   await expect(sections.count()).resolves.toBe(1);

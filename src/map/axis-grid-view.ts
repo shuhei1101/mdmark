@@ -692,7 +692,7 @@ export const attachMapAxisGrid = ({
       mode: plan.mode,
       unit: PLAYBACK_UNITS[grid.kind],
       steps: plan.steps,
-      onStep: (step) => {
+      onStep: ({ step }) => {
         follower.resume();
         follower.reveal(step.nodes);
       },

@@ -42,13 +42,15 @@ const findFreePort = async (): Promise<number> => {
 
 /** 要求を受ける関数で 127.0.0.1 の空いているポートを待ち受けるサーバーを起動し、ポートを返却する */
 const listen = async (
-  onRequest: (
-    ...args: [req: IncomingMessage, res: ServerResponse, port: number]
-  ) => void | Promise<void>,
+  onRequest: (args: {
+    req: IncomingMessage;
+    res: ServerResponse;
+    port: number;
+  }) => void | Promise<void>,
 ): Promise<number> => {
   let port = 0;
   const server = createServer((...[req, res]) => {
-    void onRequest(req, res, port);
+    void onRequest({ req, res, port });
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -129,7 +131,7 @@ test("test_route_request_when_origin_not_localhost", async () => {
 test("test_to_request", async () => {
   // 準備
   const { toRequest } = await loadHttp();
-  const port = await listen(async (...[req, res, listening]) => {
+  const port = await listen(async ({ req, res, port: listening }) => {
     const request = toRequest({ req, port: listening });
     res.end(
       JSON.stringify({
@@ -157,7 +159,7 @@ test("test_to_request", async () => {
 test("test_write_response", async () => {
   // 準備
   const { writeResponse } = await loadHttp();
-  const port = await listen(async (...[_req, res]) => {
+  const port = await listen(async ({ res }) => {
     await writeResponse({
       response: new Response("ok", { status: 202, headers: { "x-a": "1" } }),
       res,
@@ -209,7 +211,7 @@ test("test_run_serve_when_port_in_use", async () => {
   // 準備
   const { runServe } = await loadHttp();
   const packageDir = process.cwd();
-  const port = await listen((...[_req, res]) => {
+  const port = await listen(({ res }) => {
     res.end();
   });
   const stderr: string[] = [];

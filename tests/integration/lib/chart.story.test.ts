@@ -10,7 +10,7 @@ afterAll(holder.close);
 // 系列 2 つ・点 5 つずつを、色と線の模様と点の形状の組で描く（TwoSeries）
 test("test_two_series", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--two-series");
+  const page = await holder.openStory({ id: "parts-chart--two-series" });
   // 検証
   await expect(
     page.locator("svg[role=img] path.mdmark-diagram-series").count(),
@@ -24,7 +24,7 @@ test("test_two_series", async () => {
 // 系列 4 つは、線の模様と色が全て違う（FourSeries）
 test("test_four_series", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--four-series");
+  const page = await holder.openStory({ id: "parts-chart--four-series" });
   // 検証
   const styles = await page
     .locator("svg[role=img] path.mdmark-diagram-series")
@@ -41,7 +41,7 @@ test("test_four_series", async () => {
 // 定義を読み込めないときは、図の代わりに記載の警告を出す（Invalid）
 test("test_invalid", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--invalid");
+  const page = await holder.openStory({ id: "parts-chart--invalid" });
   // 検証
   await expect(
     page.locator(".mdmark-syntax-warning").innerText(),
@@ -76,7 +76,7 @@ const patternKinds = (page: Page): Promise<string[]> => {
 // 棒は、系列ごとに違う塗りの模様で描き、縦の軸をデータから切る（Bar）
 test("test_bar", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--bar");
+  const page = await holder.openStory({ id: "parts-chart--bar" });
   // 検証
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-bar").count(),
@@ -104,7 +104,7 @@ test("test_bar", async () => {
 // 棒の系列 4 つは、塗りの模様（塗りつぶし・斜線・点・格子）と色が全て違う（BarFour）
 test("test_bar_four", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--bar-four");
+  const page = await holder.openStory({ id: "parts-chart--bar-four" });
   // 検証
   // 塗りの模様は系列の上限の 6 つ分を定義に配置し、描いた 4 つの系列は先頭の 4 つを使用する
   const kinds = (await patternKinds(page)).slice(0, 4);
@@ -124,7 +124,7 @@ test("test_bar_four", async () => {
 // 円は、扇形の外に整数の割合を出し、凡例に項目の名前と値を出し、扇形を地の色の隙間で分ける（Pie）
 test("test_pie", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--pie");
+  const page = await holder.openStory({ id: "parts-chart--pie" });
   // 検証
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-slice").count(),
@@ -160,7 +160,7 @@ test("test_pie", async () => {
 // 散布図は、横と縦の両方を数値の軸にし、系列を色と点の形状（丸・四角）で分ける（Scatter）
 test("test_scatter", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--scatter");
+  const page = await holder.openStory({ id: "parts-chart--scatter" });
   // 検証
   await expect(
     page
@@ -205,7 +205,7 @@ const fillsOf = ({
 // 系列 6 つは、線の色と模様の組が全て違い、5 つ目と 6 つ目の点を逆三角と十字で描く（SixSeries）
 test("test_six_series", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--six-series");
+  const page = await holder.openStory({ id: "parts-chart--six-series" });
   // 検証
   const styles = await page
     .locator("svg[role=img] path.mdmark-diagram-series")
@@ -249,7 +249,7 @@ test("test_six_series", async () => {
 // 面は、折れ線の下を系列ごとの塗りで面にし、折れ線と点も描く（Area）
 test("test_area", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--area");
+  const page = await holder.openStory({ id: "parts-chart--area" });
   // 検証
   await expect(
     fillsOf({ page, selector: ".mdmark-diagram-area" }),
@@ -268,7 +268,7 @@ test("test_area", async () => {
 // 積み上げの面は、系列の面を下の系列の上端に重ね、系列ごとの塗りの模様で分ける（StackedArea）
 test("test_stacked_area", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--stacked-area");
+  const page = await holder.openStory({ id: "parts-chart--stacked-area" });
   // 検証
   const areas = page.locator("svg[role=img] .mdmark-diagram-stacked-area");
   await expect(areas.count()).resolves.toBe(3);
@@ -301,7 +301,7 @@ const expectStackTouches = (stack: Array<{ y: number; height: number }>) => {
 // 積み上げの棒は、項目ごとに系列を 1 本に追加し、棒の上に合計を出す（StackedBar）
 test("test_stacked_bar", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--stacked-bar");
+  const page = await holder.openStory({ id: "parts-chart--stacked-bar" });
   // 検証
   const bars = await page
     .locator("svg[role=img] g[data-series] > .mdmark-diagram-bar")
@@ -331,7 +331,7 @@ test("test_stacked_bar", async () => {
 // 横棒は、項目の名前を左に並べ、値を横の長さで出す（HorizontalBar）
 test("test_horizontal_bar", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--horizontal-bar");
+  const page = await holder.openStory({ id: "parts-chart--horizontal-bar" });
   // 検証
   const bars = await page
     .locator("svg[role=img] g[data-series] > .mdmark-diagram-bar")
@@ -367,7 +367,7 @@ test("test_horizontal_bar", async () => {
 // ドーナツは、中を空けた扇形の外に割合を出し、中央に合計と単位を出す（Donut）
 test("test_donut", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--donut");
+  const page = await holder.openStory({ id: "parts-chart--donut" });
   // 検証
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-slice").count(),
@@ -393,7 +393,7 @@ test("test_donut", async () => {
 // レーダーは、軸 5 つを放射状に引き、系列を色と塗りの多角形で描く（Radar）
 test("test_radar", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--radar");
+  const page = await holder.openStory({ id: "parts-chart--radar" });
   // 検証
   await expect(
     page.locator("svg[role=img] .mdmark-diagram-axis").count(),
@@ -424,7 +424,7 @@ test("test_radar", async () => {
 // バブルは、点の 3 つ目の値に面積が比例する円を描き、凡例に円の面積の見本を出す（Bubble）
 test("test_bubble", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--bubble");
+  const page = await holder.openStory({ id: "parts-chart--bubble" });
   // 検証
   const radii = await page
     .locator("svg[role=img] .mdmark-diagram-bubble")
@@ -449,7 +449,7 @@ test("test_bubble", async () => {
 // 組み合わせは、棒の系列を棒、折れ線の系列を折れ線で描き、右の軸の系列を凡例に添えて示す（Combo）
 test("test_combo", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--combo");
+  const page = await holder.openStory({ id: "parts-chart--combo" });
   // 検証
   await expect(
     page.locator("svg[role=img] g[data-series] > .mdmark-diagram-bar").count(),
@@ -475,7 +475,7 @@ test("test_combo", async () => {
 // 系列が 7 つの定義は、図の代わりに系列の数と上限を記載した記載の警告を出す（TooManySeries）
 test("test_too_many_series", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--too-many-series");
+  const page = await holder.openStory({ id: "parts-chart--too-many-series" });
   // 検証
   const warning = await page.locator(".mdmark-syntax-warning").innerText();
   expect(warning).toContain("系列が 7 つです");
@@ -486,7 +486,7 @@ test("test_too_many_series", async () => {
 // 折れ線の点にフォーカスした状態は、点を輪で示し、点の下にその項目のツールチップを出す（ItemFocused）
 test("test_item_focused", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-chart--item-focused");
+  const page = await holder.openStory({ id: "parts-chart--item-focused" });
   await page.waitForFunction(() =>
     document.activeElement?.classList.contains("mdmark-diagram-item-hit"),
   );

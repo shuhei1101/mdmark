@@ -428,9 +428,13 @@ const rawOf = ({
 };
 
 /** `markdown` のブロックを追加する（空なら追加しない） */
-const pushMarkdown = (
-  ...[state, chunk]: [state: State, chunk: Chunk]
-): void => {
+const pushMarkdown = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const { line, lines } = rawOf({ state, chunk });
   if (lines.length === 0) {
     return;
@@ -490,7 +494,7 @@ const openFrame = ({
   });
 
 /** 単独の行のマーカー 1 つを読み込む処理 */
-type MarkerHandler = (...args: [state: State, marker: Marker]) => void;
+type MarkerHandler = (args: { state: State; marker: Marker }) => void;
 
 /** 今開いている範囲が `kind` なら閉じる */
 const closeIfTop =
@@ -501,7 +505,7 @@ const closeIfTop =
     kind: Frame["kind"];
     stack?: StackKind;
   }): MarkerHandler =>
-  (state) => {
+  ({ state }) => {
     const top = state.frames.at(-1);
     if (top?.kind === kind && (stack === undefined || top.stack === stack)) {
       closeFrame(state);
@@ -513,7 +517,7 @@ const stackHandlers = STACK_MARKERS.flatMap(
   (name): [string, MarkerHandler][] => [
     [
       name,
-      (state) => {
+      ({ state }) => {
         if (state.parts.stack) {
           openFrame({ state, frame: { kind: "stack", stack: name, cuts: [] } });
         }
@@ -527,19 +531,19 @@ const stackHandlers = STACK_MARKERS.flatMap(
 const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   [
     "table",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       state.pendingTable = tableKindOf(marker.args);
     },
   ],
   [
     "code",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       state.pendingCode = jsonArgsOf(marker.args) ?? {};
     },
   ],
   [
     "details",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       if (state.parts.fold) {
         const title = jsonArgsOf(marker.args)?.title;
         openFrame({
@@ -559,7 +563,7 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   ["/details", closeIfTop({ kind: "details" })],
   [
     "section",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       if (state.parts.fold) {
         openSection({ state, args: marker.args });
       }
@@ -567,7 +571,7 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   ],
   [
     "fig",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       if (state.parts.figure) {
         const id = argOf({ args: marker.args, key: "id" });
         state.pendingFigure = typeof id === "string" ? id : "";
@@ -576,7 +580,7 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   ],
   [
     "row-detail",
-    (...[state, marker]) => {
+    ({ state, marker }) => {
       const last = currentList(state).at(-1);
       const at = argOf({ args: marker.args, key: "at" });
       openFrame({
@@ -594,19 +598,19 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   ["/row-detail", closeIfTop({ kind: "row-detail" })],
   [
     "steps",
-    (state) => {
+    ({ state }) => {
       state.inSteps = state.parts.steps;
     },
   ],
   [
     "/steps",
-    (state) => {
+    ({ state }) => {
       state.inSteps = false;
     },
   ],
   [
     "column",
-    (state) => {
+    ({ state }) => {
       const top = state.frames.at(-1);
       if (top?.stack === "columns") {
         top.cuts?.push(top.body.length);
@@ -624,7 +628,7 @@ const applyMarker = ({
   state: State;
   marker: Marker;
 }): void => {
-  MARKER_HANDLERS.get(marker.name)?.(state, marker);
+  MARKER_HANDLERS.get(marker.name)?.({ state, marker });
 };
 
 /** JSON の `open` が `false` の `section` のマーカーの直前の見出しから、閉じたセクションを開く */
@@ -664,7 +668,7 @@ const closeSections = ({
 };
 
 /** html_block の塊を、マーカーか markdown として扱う */
-const handleHtml = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
+const handleHtml = ({ state, chunk }: { state: State; chunk: Chunk }): void => {
   const text = chunk.tokens[0]?.content ?? "";
   const lines = text.split("\n").filter((line) => line.trim() !== "");
   const markers = lines.map(readMarker);
@@ -674,7 +678,7 @@ const handleHtml = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
     }
     return;
   }
-  pushMarkdown(state, chunk);
+  pushMarkdown({ state, chunk });
 };
 
 /** 見出しの階層 */
@@ -689,13 +693,17 @@ const headingLevelOf = (
 };
 
 /** 見出しの塊 */
-const handleHeading = (
-  ...[state, chunk]: [state: State, chunk: Chunk]
-): void => {
+const handleHeading = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const level = headingLevelOf(chunk.tokens[0]);
   closeSections({ state, level });
   if (!state.parts.heading) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const text = stripInlineMarkers(chunk.tokens[1]?.content ?? "").trim();
@@ -737,11 +745,17 @@ const readTable = (tokens: Token[]) => {
 };
 
 /** 表の塊 */
-const handleTable = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
+const handleTable = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const kind = state.pendingTable ?? "default";
   state.pendingTable = undefined;
   if (!state.parts.table) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const { rows, align } = readTable(chunk.tokens);
@@ -898,7 +912,13 @@ const isPlainTree = (options: {
   countTreeLines(options.source) >= PLAIN_TREE_MIN_LINES;
 
 /** コードブロックの塊 */
-const handleFence = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
+const handleFence = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const pending = state.pendingCode;
   state.pendingCode = undefined;
   const token = chunk.tokens[0];
@@ -920,7 +940,7 @@ const handleFence = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
     return;
   }
   if (!state.parts.code) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const lines = source.split("\n").map((...[text, index]) => {
@@ -968,11 +988,17 @@ const calloutHeadOf = ({
 };
 
 /** 引用の塊。1 行目が `[!種類]` なら注意書きにする */
-const handleQuote = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
+const handleQuote = ({
+  state,
+  chunk,
+}: {
+  state: State;
+  chunk: Chunk;
+}): void => {
   const lines = state.lines.slice(chunk.start, chunk.end);
   const head = calloutHeadOf({ line: lines[0] ?? "", parts: state.parts });
   if (head === undefined) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const { type, closed, title } = head;
@@ -1060,7 +1086,7 @@ const handleSteps = ({
 /** 塊の最初のトークンの種類ごとの処理。無い種類は `markdown` にする */
 const CHUNK_HANDLERS = new Map<
   string,
-  (...args: [state: State, chunk: Chunk]) => void
+  (args: { state: State; chunk: Chunk }) => void
 >([
   ["html_block", handleHtml],
   ["heading_open", handleHeading],
@@ -1086,7 +1112,7 @@ const handleChunk = ({
     handleSteps({ state, chunk });
     return;
   }
-  (CHUNK_HANDLERS.get(type) ?? pushMarkdown)(state, chunk);
+  (CHUNK_HANDLERS.get(type) ?? pushMarkdown)({ state, chunk });
 };
 
 /** 開閉の範囲の数え方を共有して、本文をブロックに分ける */

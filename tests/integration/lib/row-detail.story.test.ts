@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 閉じた行の詳細は、開閉のボタンだけが見える（Closed）
 test("test_closed", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-rowdetail--closed");
+  const page = await holder.openStory({ id: "parts-rowdetail--closed" });
   // 検証
   const button = page.locator("button.mdmark-row-toggle");
   await expect(button.getAttribute("aria-expanded")).resolves.toBe("false");
@@ -24,7 +24,7 @@ test("test_closed", async () => {
 // 開いた行の詳細は、行の下に詳細が表の幅いっぱいに出る（Open）
 test("test_open", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-rowdetail--open");
+  const page = await holder.openStory({ id: "parts-rowdetail--open" });
   // 検証
   await expect(
     page.locator("button.mdmark-row-toggle").getAttribute("aria-expanded"),

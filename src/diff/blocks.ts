@@ -952,9 +952,9 @@ type PairContext = {
   /** 後のブロックの変えていない行を範囲に持つ前のブロック */
   ownersOf: (range: BlockRange) => BlockRange[];
   /** ブロックが属する変えた塊の番号（無ければ -1） */
-  chunkOf: (...args: [range: BlockRange, side: "before" | "after"]) => number;
+  chunkOf: (args: { range: BlockRange; side: "before" | "after" }) => number;
   /** 2 つのブロックの文字が書き換えか */
-  rewritten: (...args: [before: BlockRange, after: BlockRange]) => boolean;
+  rewritten: (args: { before: BlockRange; after: BlockRange }) => boolean;
 };
 
 /** 前と後の Markdown を行で比べ、左右に並べるブロックと判定の関数を用意する */
@@ -1007,14 +1007,14 @@ const pairContext = (options: {
         lines.added.has(line),
       ) || regrouped.has(range),
     ownersOf,
-    chunkOf: (...[range, side]) => {
+    chunkOf: ({ range, side }) => {
       const chunks = side === "before" ? lines.chunkBefore : lines.chunkAfter;
       const line = contentLines({ texts: texts[side], range }).find((l) =>
         chunks.has(l),
       );
       return line === undefined ? -1 : (chunks.get(line) ?? -1);
     },
-    rewritten: (...[from, to]) =>
+    rewritten: ({ before: from, after: to }) =>
       isRewrite({
         before: from.element.textContent ?? "",
         after: to.element.textContent ?? "",
@@ -1039,14 +1039,15 @@ const counterpartOf = ({
   if (owner !== undefined || owners.length > 0 || !context.isAdded(range)) {
     return owner;
   }
-  const chunk = context.chunkOf(range, "after");
+  const chunk = context.chunkOf({ range, side: "after" });
   const candidate = context.beforeRanges.find(
     (item) =>
       !used.has(item) &&
       chunk !== -1 &&
-      context.chunkOf(item, "before") === chunk,
+      context.chunkOf({ range: item, side: "before" }) === chunk,
   );
-  return candidate !== undefined && context.rewritten(candidate, range)
+  return candidate !== undefined &&
+    context.rewritten({ before: candidate, after: range })
     ? candidate
     : undefined;
 };

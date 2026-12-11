@@ -9,7 +9,7 @@ afterAll(holder.close);
 // 変えた範囲を既定のソースの色分けで出し、右端に「HTML」のラベルを配置する（Source）
 test("test_source", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--source");
+  const page = await holder.openStory({ id: "parts-diffhtml--source" });
   // 検証
   await expect(
     page.locator(".mdmark-diff-html-label").innerText(),
@@ -54,7 +54,7 @@ const sidesOf = async (page: Awaited<ReturnType<typeof holder.openStory>>) => {
 // プレビューで前と後を横に並べる（PreviewSide）
 test("test_preview_side", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--preview-side");
+  const page = await holder.openStory({ id: "parts-diffhtml--preview-side" });
   await page.setViewportSize({ width: 900, height: 600 });
   // 検証
   const sides = await sidesOf(page);
@@ -73,7 +73,7 @@ test("test_preview_side", async () => {
 // プレビューで前と後を縦に並べる（PreviewStack）
 test("test_preview_stack", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--preview-stack");
+  const page = await holder.openStory({ id: "parts-diffhtml--preview-stack" });
   await page.setViewportSize({ width: 900, height: 600 });
   // 検証
   const sides = await sidesOf(page);
@@ -86,7 +86,7 @@ test("test_preview_stack", async () => {
 // 後にだけある範囲のプレビューは、前の側にそのことを出す（OneSide）
 test("test_one_side", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--one-side");
+  const page = await holder.openStory({ id: "parts-diffhtml--one-side" });
   // 検証
   await expect(page.locator(".mdmark-diff-absent").innerText()).resolves.toBe(
     "前のリビジョンには、この範囲がありません",
@@ -99,7 +99,7 @@ test("test_one_side", async () => {
 // 変えていない範囲は、「HTML」のラベルだけの見出しで、切り替えを持たない（Unchanged）
 test("test_unchanged", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--unchanged");
+  const page = await holder.openStory({ id: "parts-diffhtml--unchanged" });
   // 検証
   await expect(
     page.locator(".mdmark-diff-html-label").innerText(),
@@ -114,7 +114,7 @@ test("test_unchanged", async () => {
 // スクリプトとイベントの属性を落としたプレビューを出す（ScriptDropped）
 test("test_script_dropped", async () => {
   // 準備・実行
-  const page = await holder.openStory("parts-diffhtml--script-dropped");
+  const page = await holder.openStory({ id: "parts-diffhtml--script-dropped" });
   // 検証
   await expect(page.locator(".mdmark-diff-side script").count()).resolves.toBe(
     0,
