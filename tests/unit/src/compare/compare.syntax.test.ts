@@ -55,7 +55,7 @@ test("test_build_compare_when_three_texts", () => {
   // 実行
   const { html } = renderDoc(markdown);
   // 検証
-  const warnings = findTags(html, "mdmark-syntax-warning");
+  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
   expect(warnings).toHaveLength(1);
   const warning = html.slice(0, html.indexOf("<h3"));
   expect(plainText(warning)).toContain("3");
@@ -73,7 +73,7 @@ test("test_build_compare_when_unknown_mode", () => {
   // 実行
   const { html } = renderDoc(markdown);
   // 検証
-  expect(findTags(html, "mdmark-syntax-warning")).toHaveLength(1);
+  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(1);
   const warning = plainText(html.slice(0, html.indexOf("mdmark-compare")));
   for (const word of ["split", "tabs", "side-by-side", "inline"]) {
     expect(warning).toContain(word);
