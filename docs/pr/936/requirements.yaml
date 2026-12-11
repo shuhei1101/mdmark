@@ -19,12 +19,16 @@ docs:
     updated_at: '2026-12-11T08:30:31.850532+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
-    change: 違反を修正した後に除外の一覧の件数を減らすコマンド（--prune-suppressions）と、規則を追加したときにその規則の違反を一覧に加えるコマンド（--suppress-rule）、違反を持つファイルを改名・移動・分割したときに一覧の行を更新後のパスへ移す手順を検査の分類に追加する
-    status: todo
+    change: 違反を修正した後に除外の一覧の件数を減らすコマンド（--prune-suppressions）と、規則を追加したときにその規則の違反を一覧に加えるコマンド（--suppress-rule）、違反を持つファイルを改名・移動・分割したときに一覧の行を更新後のパスへ移す手順をビルド・生成の分類に追加する（スキーマで静的検査の分類はコマンドを持たない）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T08:41:25.237913+00:00'
   - page: files.yaml
     new: false
     change: tools/eslint/eslint.config.js の行の description に記載方法の規則を追加し、除外の一覧のファイルの行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T08:41:25.237913+00:00'
   - page: docs/layout/LAY-472-1.yaml
     new: false
     change: tools/eslint/ のフォルダの contents を全ての TypeScript の ESLint の設定に修正し、除外の一覧 eslint-suppressions.json のファイルを追加する

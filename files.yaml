@@ -92,6 +92,13 @@ files:
     related:
       - to: TP-472-1
         type: see_also
+  - path: tools/eslint/eslint-suppressions.json
+    visibility: internal
+    description: ESLint の既存の違反をファイルと規則ごとの件数で固定する除外の一覧を受け持つ。違反を修正したときと、ファイルを改名・移動・分割したときに参照する。
+    tags: [topic:lint, tool:eslint]
+    related:
+      - to: CMD-472-1
+        type: see_also
   - path: tools/eslint/package.json
     visibility: internal
     description: ESLint と規則のプラグインの依存を、ライブラリ本体の依存と分けて受け持つ。ESLint の依存を追加・更新するときに参照する。
