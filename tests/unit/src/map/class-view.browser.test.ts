@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { defined } from "../../../../src/shared/defined.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -298,7 +299,7 @@ test("test_attach_map_class_when_long_members", async () => {
     ...root.querySelectorAll<SVGTextElement>("text.map-class-label"),
   ].find((item) => item.textContent === "ASGI アプリの生成");
   expect(label).toBeDefined();
-  const box = label?.getBoundingClientRect() as DOMRect;
+  const box = defined(label?.getBoundingClientRect());
   for (const node of root.querySelectorAll<HTMLElement>("[data-node]")) {
     expect(overlaps({ a: box, b: node.getBoundingClientRect() })).toBe(false);
   }

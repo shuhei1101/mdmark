@@ -2,6 +2,7 @@ import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
 import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
+import { defined } from "../../../../src/shared/defined.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -550,10 +551,9 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
   // 準備（mount の名前の下端を下の余白へ 6px 食い込ませ、scrollHeight はあふれていない値にする）
   await clearLayoutCalls();
   placeContent('[data-node="mount"]', { above: 0, below: 6 });
-  const original = Object.getOwnPropertyDescriptor(
-    Element.prototype,
-    "scrollHeight",
-  ) as PropertyDescriptor;
+  const original = defined(
+    Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight"),
+  );
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(
     function (this: Element) {
       return this.matches('[data-node="mount"]')
@@ -1071,7 +1071,7 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
   const ends = [
     ...(path.getAttribute("d") ?? "").matchAll(/([\d.]+)[ ,]([\d.]+)/g),
   ];
-  const last = ends.at(-1) as RegExpMatchArray;
+  const last = defined(ends.at(-1));
   const c = root.querySelector(
     '.mdmark-diagram-node[data-node="c"]',
   ) as HTMLElement;

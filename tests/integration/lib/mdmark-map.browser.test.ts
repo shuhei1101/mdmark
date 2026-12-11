@@ -1,6 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkNodeClickDetail } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/defined.logic.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -611,7 +612,7 @@ test(
         ).toBeNull();
       }
       // 実行: 縦長の図の要素の高さを 400px に変える
-      const tall = placed.at(-1)?.querySelector("mdmark-map") as MapElement;
+      const tall = defined(placed.at(-1)?.querySelector("mdmark-map"));
       const before = stageScaleIn(tall);
       tall.style.height = "400px";
       // 検証

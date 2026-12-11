@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
 import type { MdmarkAlias } from "./aliases.ts";
@@ -210,7 +211,7 @@ const renderAliasTip = (options: {
     alias.description !== undefined && alias.description !== "";
   let body = `<span class="mdmark-term-tip-name">${escapeHtml(alias.name)}</span>`;
   if (hasDescription) {
-    body += `<span class="mdmark-term-tip-meaning" id="${meaningId}">${escapeHtml(alias.description as string)}</span>`;
+    body += `<span class="mdmark-term-tip-meaning" id="${meaningId}">${escapeHtml(defined(alias.description))}</span>`;
   }
   const kind = renderAliasKind({ alias, copy, word });
   body += kind.body;

@@ -19,6 +19,7 @@ import {
 } from "../diagram/diagram.part.ts";
 import { NOTE_OWNER_PREFIX, noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
+import { defined } from "../shared/defined.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
 import { bundledIconNode, iconSvg } from "../shared/icons.part.ts";
@@ -3164,8 +3165,8 @@ const wireEndOf = ({
   points: Point[];
   at: "from" | "to";
 }): { tip: Point; dir: Point } => {
-  const tip = (at === "from" ? points[0] : points.at(-1)) as Point;
-  const next = (at === "from" ? points[1] : points.at(-2)) as Point;
+  const tip = defined(at === "from" ? points[0] : points.at(-1));
+  const next = defined(at === "from" ? points[1] : points.at(-2));
   const length = Math.hypot(next[0] - tip[0], next[1] - tip[1]) || 1;
   return {
     tip,

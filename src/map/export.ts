@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.logic.ts";
 /** 書き出す図の形式 */
 export type MapExportFormat = "svg" | "png";
 
@@ -98,7 +99,7 @@ const createDefaultStyles = (): DefaultStyles => {
     "position:fixed;left:-10000px;top:0;width:10px;height:10px;border:0;visibility:hidden";
   document.body.append(frame);
   const doc = frame.contentDocument as Document;
-  const view = frame.contentWindow as Window;
+  const view = defined(frame.contentWindow);
   const svgRoot = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
   doc.body.append(svgRoot);
   const cache = new Map<string, CSSStyleDeclaration>();

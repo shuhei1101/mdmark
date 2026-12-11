@@ -1,4 +1,5 @@
 import type { Token } from "markdown-it";
+import { defined } from "../shared/defined.logic.ts";
 import { type MdmarkAlias, usableAliases } from "./aliases.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";
@@ -428,8 +429,8 @@ export const findWords = ({
           originals.has(from + candidate.length),
       );
     if (key !== undefined) {
-      const end = originals.get(from + key.length) as number;
-      found.push({ start, end, word: passed.get(key) as string });
+      const end = defined(originals.get(from + key.length));
+      found.push({ start, end, word: defined(passed.get(key)) });
       skipTo = end;
     }
   });

@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { defined } from "../../../../src/shared/defined.logic.ts";
 import {
   findTag,
   findTags,
@@ -2016,7 +2017,7 @@ test("test_rewire_map_architecture", async () => {
   ).toBe(true);
   // 補足の ends で上の辺へ入る r2 は、どの区間も「API サーバー」の矩形の中を通らない
   const r2 = wire("r2")?.points ?? [];
-  const api = node("api") as { x: number; y: number; w: number; h: number };
+  const api = defined(node("api"));
   expect(atSide({ point: r2.at(-1), rect: api, side: "top" })).toBe(true);
   for (const [index, point] of r2.slice(1).entries()) {
     const previous: [number, number] = r2[index];

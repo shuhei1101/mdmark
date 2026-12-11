@@ -12,6 +12,7 @@ import {
   type MdmarkFigure,
   toPureMarkdown,
 } from "../markdown/pure-markdown.ts";
+import { defined } from "../shared/defined.logic.ts";
 import { importBundledCode } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { requireConfig } from "./config.ts";
@@ -91,7 +92,7 @@ export const registerConfigExtensions = async (
       const module = (await importBundledCode(bundled.code)) as {
         default?: MdmarkExtension;
       } | null;
-      registerExtension(module?.default as MdmarkExtension);
+      registerExtension(defined(module?.default));
     } catch (error) {
       warnings.push(
         `${where} を登録できないため、その拡張のマーカーを取り除きました（${reasonOf(error)}）`,

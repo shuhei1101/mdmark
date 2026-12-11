@@ -43,6 +43,7 @@ import {
   attachSideToc,
   type SideTocState,
 } from "./section/side-toc.interact.ts";
+import { defined } from "./shared/defined.logic.ts";
 import {
   createDocumentStates,
   DOCUMENT_STATE_LIMIT,
@@ -445,7 +446,7 @@ export const mount = (
           (base !== undefined && base !== markdown ? base : undefined));
     const rendered =
       markdown === undefined
-        ? (opts.rendered as MdmarkRendered)
+        ? defined(opts.rendered)
         : renderMarkdown({ markdown });
     if (markdown === undefined) {
       el.innerHTML = rendered.html;

@@ -10,6 +10,7 @@ import type {
   MountHandle,
 } from "../../../src/index.ts";
 import { leafHeight } from "../../../src/map/layout.ts";
+import { defined } from "../../../src/shared/defined.logic.ts";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
 import {
@@ -5520,8 +5521,9 @@ const isDisabled = ({
   select: HTMLSelectElement;
   value: string;
 }): boolean => {
-  return [...select.options].find((option) => option.value === value)
-    ?.disabled as boolean;
+  return defined(
+    [...select.options].find((option) => option.value === value)?.disabled,
+  );
 };
 
 // 取り出し元を指定して描き、「変更表示」で一番新しい 2 つのリビジョンの差分を出す（正常系）
@@ -21729,7 +21731,7 @@ const expectWireRoutedAround = async (
     lStage.getBoundingClientRect().left + x * scale,
     lStage.getBoundingClientRect().top + y * scale,
   ]);
-  const last = lPoints.at(-1) as number[];
+  const last = defined(lPoints.at(-1));
   const targetAfter = mapNode({
     figure: lFigure(),
     id: "c",
@@ -24200,7 +24202,7 @@ const mapWiresThrough = (figure: Element): string[] => {
       return ctm ? new DOMPoint(point.x, point.y).matrixTransform(ctm) : point;
     });
     const first: DOMPoint = points[0];
-    const last = points.at(-1) as DOMPoint;
+    const last = defined(points.at(-1));
     const ends = nodes
       .map((node) => node.getBoundingClientRect())
       .filter((box) =>

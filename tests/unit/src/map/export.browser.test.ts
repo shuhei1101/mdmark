@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/defined.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -201,7 +202,7 @@ test("test_export_map_png", async () => {
   const blob = await exportMapPng({ svg, width: 300, height: 200 });
   // 検証
   expect(blob?.type).toBe("image/png");
-  const bitmap = await createImageBitmap(blob as Blob);
+  const bitmap = await createImageBitmap(defined(blob));
   expect([bitmap.width, bitmap.height]).toEqual([600, 400]);
 });
 

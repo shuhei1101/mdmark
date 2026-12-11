@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/defined.logic.ts";
 import {
   type Box,
   createBrowserHolder,
@@ -56,7 +57,7 @@ test("test_default", async () => {
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
       expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
-  const root = items.find((item) => item.id === "root") as Box;
+  const root = defined(items.find((item) => item.id === "root"));
   for (const item of items.filter((item) => item.id !== "root"))
     expect(item.left, item.id).toBeGreaterThan(root.left);
   await expect(
@@ -82,10 +83,10 @@ test("test_radial", async () => {
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(14);
-  const root = items.find((item) => item.id === "root") as Box;
+  const root = defined(items.find((item) => item.id === "root"));
   const center = (root.left + root.right) / 2;
   const right = ["a1", "体制", "予算", "スケジュール"].filter((id) => {
-    const box = items.find((item) => item.id === id) as Box;
+    const box = defined(items.find((item) => item.id === id));
     return box.left > center;
   });
   expect(right).toHaveLength(2);

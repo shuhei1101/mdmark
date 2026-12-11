@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
   Direction,
@@ -363,7 +364,7 @@ const visibleOfView = ({
     const ancestors = chain(nodeId).reverse();
     if (!inEntered(nodeId)) {
       // 入った箱の外は、入った箱を含まない最も外側の要素に畳んで薄く残す
-      const enterChain = chain(enter as string);
+      const enterChain = chain(defined(enter));
       const outer = ancestors.find(
         (box) => box !== enter && !enterChain.includes(box),
       );
@@ -925,24 +926,21 @@ const placeRows = ({
   const cross = (item: ViewItem): number => (vertical ? item.w : item.h);
   const rowCross = rows.map(
     (row) =>
-      row.reduce((...[sum, id]) => sum + cross(byId.get(id) as ViewItem), 0) +
+      row.reduce((...[sum, id]) => sum + cross(defined(byId.get(id))), 0) +
       Math.max(0, row.length - 1) * gapItem,
   );
   const widest = Math.max(0, ...rowCross);
   const locals: Local[] = [];
   let along = 0;
   rows.forEach((...[row, index]) => {
-    const depth = Math.max(
-      0,
-      ...row.map((id) => main(byId.get(id) as ViewItem)),
-    );
+    const depth = Math.max(0, ...row.map((id) => main(defined(byId.get(id)))));
     // 寄せる: 段の中の最初の指定に合わせる（既定は中央）
     const justify = row
       .map((id) => overrides[id]?.justify)
       .find((value) => value !== undefined);
     let at = justifyStart({ justify, room: widest - (rowCross[index] ?? 0) });
     for (const id of row) {
-      const item = byId.get(id) as ViewItem;
+      const item = defined(byId.get(id));
       const offset = (depth - main(item)) / 2;
       const p = vertical
         ? { x: at, y: along + offset }
@@ -1012,7 +1010,7 @@ const pinLocals = ({
     (local) => overrides[local.item.id]?.pos !== undefined,
   );
   for (const local of fixed) {
-    const pos = overrides[local.item.id]?.pos as { x: number; y: number };
+    const pos = defined(overrides[local.item.id]?.pos);
     // 固定の位置はノードの左上。ノードの左と上に空ける分だけずらして配置する
     local.x = pos.x - (local.item.kind === "leaf" ? local.item.aside : 0);
     local.y = pos.y - (local.item.kind === "leaf" ? local.item.above : 0);
@@ -1272,7 +1270,7 @@ const pointIndex = ({
   grid: Grid;
   point: [number, number];
 }): number =>
-  (grid.yIndex.get(y) as number) * grid.nx + (grid.xIndex.get(x) as number);
+  defined(grid.yIndex.get(y)) * grid.nx + defined(grid.xIndex.get(x));
 
 /** 立っているビットの数 */
 const bitCount = (value: number): number => {
@@ -1332,7 +1330,7 @@ const cellsOf = ({
     common[0] === undefined ? undefined : grid.indexOfRect.get(common[0]);
   const crossing = [...from, ...to]
     .filter((id) => !common.includes(id))
-    .map((id) => grid.indexOfRect.get(id) as number);
+    .map((id) => defined(grid.indexOfRect.get(id)));
   const total = grid.nx * grid.ny;
   const blockedAt = new Uint8Array(total);
   const maskAt = new Uint8Array(total);
@@ -1615,7 +1613,7 @@ const search = ({
   };
   let reached = -1;
   while (heap.size() > 0) {
-    current = heap.pop() as number;
+    current = defined(heap.pop());
     if (leg.to.has(current >> 2)) {
       reached = current;
       break;
@@ -1785,8 +1783,7 @@ const routeEdge = ({
 }): PlacedWire => {
   const { leaves, overrides, grid } = context;
   const endOf = (id: string): InnerLeaf =>
-    leaves.find((leaf) => leaf.id === id) ??
-    (context.groupEnds.get(id) as InnerLeaf);
+    leaves.find((leaf) => leaf.id === id) ?? defined(context.groupEnds.get(id));
   const source = endOf(edge.from);
   const target = endOf(edge.to);
   const cells = cellsOf({
@@ -2471,9 +2468,8 @@ const farPointOf = ({
   points: Array<[number, number]>;
   head: boolean;
 }): [number, number] => {
-  if (points.length >= 3)
-    return (head ? points[2] : points.at(-3)) as [number, number];
-  return (head ? points.at(-1) : points[0]) as [number, number];
+  if (points.length >= 3) return defined(head ? points[2] : points.at(-3));
+  return defined(head ? points.at(-1) : points[0]);
 };
 
 /** 線の両端を、端の点と辺の向きごとに集める */
@@ -2482,8 +2478,8 @@ const wireEndGroups = (wires: PlacedWire[]): WireEnd[][] => {
   wires.forEach((...[{ points }, wire]) => {
     if (points.length < 2) return;
     for (const head of [true, false]) {
-      const end = (head ? points[0] : points.at(-1)) as [number, number];
-      const next = (head ? points[1] : points.at(-2)) as [number, number];
+      const end = defined(head ? points[0] : points.at(-1));
+      const next = defined(head ? points[1] : points.at(-2));
       if (end[0] === next[0] && end[1] === next[1]) continue;
       // 端の区間が縦なら横の辺（x に沿って並べる）、横なら縦の辺
       const axis: 0 | 1 = end[0] === next[0] ? 0 : 1;
@@ -2523,7 +2519,7 @@ export const spreadWireEnds = (layout: MapLayout): MapLayout["wires"] => {
     const sorted = [...ends].sort((...[a, b]) => a.order - b.order);
     const first: WireEnd = sorted[0];
     const points = (wires[first.wire] as PlacedWire).points;
-    const origin = (first.head ? points[0] : points.at(-1)) as [number, number];
+    const origin = defined(first.head ? points[0] : points.at(-1));
     const span = sideSpanOf({
       nodes: layout.nodes,
       end: origin,

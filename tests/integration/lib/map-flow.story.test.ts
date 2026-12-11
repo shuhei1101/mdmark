@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/defined.logic.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -900,7 +901,7 @@ test("test_shared_side", async () => {
         return {
           id: path.getAttribute("data-wire") ?? "",
           start: points[0] satisfies number[],
-          end: points.at(-1) as number[],
+          end: defined(points.at(-1)),
         };
       }),
     );

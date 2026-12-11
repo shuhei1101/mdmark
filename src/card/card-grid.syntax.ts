@@ -1,6 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import { ICON_NAME_PATTERN } from "../inline/inline-icon.syntax.ts";
 import type { Mark } from "../render/marks.ts";
+import { defined } from "../shared/defined.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import {
@@ -133,7 +134,7 @@ const cardGridBlock = ({
     const hasDescription =
       item.description !== undefined && item.description !== "";
     if (hasDescription) {
-      slots.push(item.description as string);
+      slots.push(defined(item.description));
     }
     return {
       ...item,

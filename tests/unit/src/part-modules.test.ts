@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { defined } from "../../../src/shared/defined.logic.ts";
 
 /** 部品のモジュールを読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPartModules = () => import("../../../src/part-modules.ts");
@@ -96,7 +97,7 @@ test("test_load_part_module_when_url_unresolvable", async () => {
     });
   }).not.toThrow();
   // 検証
-  const error: unknown = await (loading as Promise<unknown>).then(
+  const error: unknown = await defined(loading).then(
     () => undefined,
     (reason: unknown) => reason,
   );

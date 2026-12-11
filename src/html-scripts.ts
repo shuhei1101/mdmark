@@ -1,3 +1,4 @@
+import { defined } from "./shared/defined.logic.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
 /** 範囲のコードを CommonJS に変える変換のライブラリ */
@@ -298,7 +299,7 @@ const runTemplate = (options: {
   const loaded = embedded
     ? exportEmbedded({ embedded, code, lang })
     : exportTranspiled({
-        transpiler: transpiler as Transpiler,
+        transpiler: defined(transpiler),
         code,
         lang,
         index,

@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.logic.ts";
 import {
   MAP_LAYOUT,
   type MapLayout,
@@ -269,12 +270,9 @@ const fixEnd = ({
 }): { points: Array<[number, number]>; around: boolean } => {
   if (!rect || points.length < 3) return { points, around: false };
   let body = points.slice(0, -1);
-  while (
-    body.length > 1 &&
-    inside({ rect, point: body.at(-1) as [number, number] })
-  )
+  while (body.length > 1 && inside({ rect, point: defined(body.at(-1)) }))
     body = body.slice(0, -1);
-  const last = body.at(-1) as [number, number];
+  const last = defined(body.at(-1));
   const end = enterFrom({ rect, point: last });
   return end
     ? { points: [...body, end], around: false }
@@ -349,7 +347,7 @@ const attachmentOf = ({
     ? sideOf({ rect: ends.from, point: points[0] satisfies [number, number] })
     : undefined;
   const toSide = ends.to
-    ? sideOf({ rect: ends.to, point: points.at(-1) as [number, number] })
+    ? sideOf({ rect: ends.to, point: defined(points.at(-1)) })
     : undefined;
   return {
     ...(fromSide ? { from: fromSide } : {}),

@@ -5,6 +5,7 @@ import type { Mark } from "../render/marks.ts";
 import { slugBase } from "../section/heading.syntax.ts";
 import { readCollapse } from "../shared/collapse.logic.ts";
 import type { ColorName } from "../shared/colors.logic.ts";
+import { defined } from "../shared/defined.logic.ts";
 import { markOwn, SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -1471,7 +1472,7 @@ const hideMergedCell = ({
 }): void => {
   const { tokens, rows, nonce } = context;
   const { open, inline, planned } = cell;
-  const [sourceRow, sourceColumn] = planned.source as [number, number];
+  const [sourceRow, sourceColumn] = defined(planned.source);
   const source = rows[sourceRow]?.cells[sourceColumn];
   const from = source ? tokens[source.open + 1] : undefined;
   if (from?.type === "inline" && inline?.type === "inline") {
@@ -1480,7 +1481,7 @@ const hideMergedCell = ({
   }
   setOwn({
     token: open,
-    attribute: { name: "data-merge", value: planned.merged as string, nonce },
+    attribute: { name: "data-merge", value: defined(planned.merged), nonce },
   });
   // 値の無い属性は落とされるため、属性の名前を値にする
   setOwn({

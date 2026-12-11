@@ -18,6 +18,7 @@ import {
 } from "../render/includes.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN } from "../render/marks.ts";
+import { defined } from "../shared/defined.logic.ts";
 
 /** 取り込めない include のマーカー 1 つ */
 export type IncludeProblem = {
@@ -120,7 +121,7 @@ const headingLines = ({
     return null;
   }
   const start = section[0]?.map?.[0] ?? 0;
-  const next = tokens[tokens.indexOf(section.at(-1) as Token) + 1];
+  const next = tokens[tokens.indexOf(defined(section.at(-1))) + 1];
   const end = next?.map?.[0] ?? markdown.split("\n").length;
   return { start, end };
 };

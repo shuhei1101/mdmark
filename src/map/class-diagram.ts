@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import {
   LABEL_METRICS,
@@ -171,7 +172,7 @@ const genericText = (text: string): string => {
         next === ")" ||
         /\s/.test(next));
     if (closes) {
-      chars[open.pop() as number] = "<";
+      chars[defined(open.pop())] = "<";
       chars[at] = ">";
     } else open.push(at);
   }

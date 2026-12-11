@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/defined.logic.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** ドラッグを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -573,9 +574,9 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   expect(
     sideOn({ rect: a as never, point: points[0] satisfies [number, number] }),
   ).toBe("right");
-  expect(
-    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
-  ).toBe("bottom");
+  expect(sideOn({ rect: c as never, point: defined(points.at(-1)) })).toBe(
+    "bottom",
+  );
   expect(orthogonal(points)).toBe(true);
 });
 
@@ -594,9 +595,9 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   // 検証
   const points: Array<[number, number]> = wires[0]?.points;
   const c = layout.nodes[1];
-  expect(
-    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
-  ).toBe("right");
+  expect(sideOn({ rect: c as never, point: defined(points.at(-1)) })).toBe(
+    "right",
+  );
   // 回り込んだ端は記録しない（次に描くときも自動配置の経路にずらしを当てる）
   expect(attachments["A->C"]?.to).toBeUndefined();
   expect(points.some(([x, y]) => x === 450 && y < 230)).toBe(true);
@@ -622,7 +623,7 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
     sideOn({ rect: a as never, point: points[0] satisfies [number, number] }),
   ).toBeDefined();
   expect(
-    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
+    sideOn({ rect: c as never, point: defined(points.at(-1)) }),
   ).toBeDefined();
 });
 

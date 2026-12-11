@@ -1,5 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import type { Mark } from "../render/marks.ts";
+import { defined } from "../shared/defined.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -177,14 +178,14 @@ const rangeReplacements = ({
   range: ColumnsRange;
 }): Array<[number, Token[]]> => {
   const tokens = state.tokens;
-  const mark = markOf(tokens[range.open]) as Mark;
+  const mark = defined(markOf(tokens[range.open]));
   const nested = range.nested.map((index): [number, Token[]] => [
     index,
     [
       warningBlock({
         state,
         warning: {
-          mark: (markOf(tokens[index]) as Mark).raw,
+          mark: defined(markOf(tokens[index])).raw,
           message:
             "の columns の範囲は、columns の範囲の中に入れ子にできません。内側の範囲は横に並べずに、中身を記載した順に表示しています。",
         },

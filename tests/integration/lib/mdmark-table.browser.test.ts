@@ -9,6 +9,7 @@ import type {
   MdmarkTableRowClickDetail,
   MdmarkTableState,
 } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/defined.logic.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {
@@ -1163,7 +1164,7 @@ test("test_normal_when_state_restored", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(states).toHaveLength(5);
-  const last = states.at(-1) as MdmarkTableState;
+  const last = defined(states.at(-1));
   expect(Object.keys(last).sort()).toEqual(
     ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
   );
