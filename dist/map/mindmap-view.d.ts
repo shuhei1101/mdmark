@@ -6,7 +6,7 @@ export type MapMindmapHandle = {
     /** 時計と操作を外す */
     destroy: () => void;
 };
-/** `mindmap` を読み取って木の配置で描き、枝の開閉・中へ入る・項目の選択・案内と、状態の保存・ツールチップ・拡大と縮小を付ける */
+/** `mindmap` を読み取って木の配置で描き、枝の開閉・項目の選択・案内と、状態の保存・ツールチップ・拡大と縮小を付ける */
 export declare const attachMapMindmap: (range: HTMLElement, config: ResolvedConfig, options: {
     args: MapArgs;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */

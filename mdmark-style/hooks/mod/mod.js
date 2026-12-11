@@ -20189,6 +20189,54 @@ function matchableChildren(inline2) {
   return positions;
 }
 
+// src/map/spec.ts
+var MAP_MINDMAP_ARRANGES = ["tidy", "radial"];
+var isRecord4 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var isMindmapArrange = (item) => MAP_MINDMAP_ARRANGES.includes(item);
+var isNonEmptyText = (item) => typeof item === "string" && item !== "";
+var isCollapseArg = (item) => isRecord4(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
+var MAP_ARG_READERS = {
+  title: {
+    expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
+    read: (item, args) => {
+      if (!isNonEmptyText(item)) return false;
+      args.title = item;
+      return true;
+    }
+  },
+  focus: {
+    expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
+    read: (item, args) => {
+      if (!isNonEmptyText(item)) return false;
+      args.focus = item;
+      return true;
+    }
+  },
+  collapse: {
+    expected: ' `{"open": false, "title": "\u898B\u51FA\u3057"}` \u306E\u69CB\u9020',
+    read: (item, args) => {
+      if (!isCollapseArg(item)) return false;
+      args.collapse = {
+        open: item.open === true,
+        title: typeof item.title === "string" ? item.title : void 0
+      };
+      return true;
+    }
+  },
+  arrange: {
+    expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("\u30FB"),
+    read: (item, args) => {
+      if (!isMindmapArrange(item)) return false;
+      args.arrange = item;
+      return true;
+    },
+    invalid: (item) => ({
+      kind: "map_invalid_value",
+      message: `\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570 \`arrange\` \u306E\u5024 \`${JSON.stringify(item)}\` \u306F\u8AAD\u3081\u307E\u305B\u3093\u3002${MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("\u30FB")} \u306E\u3069\u308C\u304B\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u914D\u7F6E \`tidy\` \u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+    })
+  }
+};
+
 // src/code-block/code-block.syntax.ts
 function readLineNumbers(options) {
   const { key, entries, lineStart, lineCount, warnings } = options;
@@ -21929,7 +21977,7 @@ var DOC_RELATED_SHAPE = {
 };
 var EMPTY_ALLOWED = /* @__PURE__ */ new Set(["description"]);
 var CURRENT_SCHEMA = 2;
-function isRecord4(value) {
+function isRecord5(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function checkString(key, value) {
@@ -21973,7 +22021,7 @@ function checkDocTags(options) {
       }
       return;
     }
-    if (!isRecord4(tag)) {
+    if (!isRecord5(tag)) {
       problems.push({
         where: tagWhere,
         message: "tags \u306E\u8981\u7D20\u306F\u30BF\u30B0\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u304B\u3001name \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
@@ -22006,7 +22054,7 @@ function checkDocRelated(options) {
       }
       return;
     }
-    if (!isRecord4(related)) {
+    if (!isRecord5(related)) {
       problems.push({
         where: relatedWhere,
         message: "related \u306E\u8981\u7D20\u306F\u6587\u66F8\u306E id \u306E\u6587\u5B57\u5217\u304B\u3001to\u30FBtype\u30FBwhen \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
@@ -22055,7 +22103,7 @@ function checkKey(options) {
 }
 function checkItem(options) {
   const { item, shape, where, problems } = options;
-  if (!isRecord4(item)) {
+  if (!isRecord5(item)) {
     problems.push({ where, message: `${where} \u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059` });
     return false;
   }
@@ -22113,7 +22161,7 @@ function checkList(options) {
 function normalizeIndex(value) {
   const problems = [];
   const index = { schema: CURRENT_SCHEMA, docs: [] };
-  if (!isRecord4(value)) {
+  if (!isRecord5(value)) {
     problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
     return { index, problems };
   }

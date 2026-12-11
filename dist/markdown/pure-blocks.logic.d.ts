@@ -29,18 +29,18 @@ export declare function splitPureBlocks(options: {
     /** 機能のオン・オフ（無い機能はオン） */
     features: Record<string, boolean>;
 }): PureBlock[];
+/** 目次に使用する文書の見出し（`text` は `{#名前}` を除いた文字、`name` は見出しの名前） */
+export type PureHeading = {
+    level: number;
+    text: string;
+    name?: string;
+};
 /** `text`・`fence`・`html`・`mark` のブロックを、純粋な Markdown の行にする（行内は呼ぶ側が変換する） */
 export declare function convertPureBlock(options: {
     /** ブロック */
     block: PureBlock;
     /** 目次に使用する文書の見出し */
-    headings: Array<{
-        level: number;
-        text: string;
-    }>;
+    headings: PureHeading[];
 }): string[];
-/** h2〜h3 の見出しを、見出しのアンカーへのリンクの入れ子の箇条書きにする */
-export declare function tocList(headings: Array<{
-    level: number;
-    text: string;
-}>): string[];
+/** h2〜h3 の見出しを、見出しの名前（無ければ見出しのアンカー）へのリンクの入れ子の箇条書きにする */
+export declare function tocList(headings: PureHeading[]): string[];

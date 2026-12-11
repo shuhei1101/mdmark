@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.2419a4a";
+  return "v0.15.0+develop.2869f72";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -77688,18 +77688,64 @@ function slugify2(text2, used) {
   used.set(base, count + 1);
   return `${base}-${count + 1}`;
 }
-function assignHeadingIds(state) {
-  const env = envOf(state);
-  const used = /* @__PURE__ */ new Map();
+var HEADING_NAME_PATTERN = /^(.*\S)\s+\{#([^\s}]+)\}$/su;
+var splitHeadingName = (text2) => {
+  const match = HEADING_NAME_PATTERN.exec(text2);
+  const [, rest2, name] = match ?? [];
+  return rest2 !== void 0 && name !== void 0 ? { text: rest2, name } : { text: text2 };
+};
+var removeHeadingName = (inline2) => {
+  const pattern = /\s+\{#[^\s}]+\}$/u;
+  inline2.content = inline2.content.replace(pattern, "");
+  const last = inline2.children?.at(-1);
+  if (last?.type === "text") {
+    last.content = last.content.replace(pattern, "");
+  }
+};
+var collectHeadings = (state) => {
   const tokens = outsideFootnoteDefinitions(state.tokens);
+  const entries = [];
   for (let index = 0; index < tokens.length; index++) {
     const open2 = tokens[index];
     const inline2 = tokens[index + 1];
     if (open2?.type !== "heading_open" || inline2?.type !== "inline") {
       continue;
     }
-    const text2 = textOf(inline2);
-    const id = slugify2(text2, used);
+    const { text: text2, name } = splitHeadingName(textOf(inline2));
+    if (name !== void 0) {
+      removeHeadingName(inline2);
+    }
+    entries.push({ open: open2, inline: inline2, text: text2, name, idName: name });
+  }
+  return entries;
+};
+var dropDuplicatedNames = (entries) => {
+  const names2 = /* @__PURE__ */ new Set();
+  const duplicated = [];
+  for (const entry of entries) {
+    if (entry.name === void 0) {
+      continue;
+    }
+    if (names2.has(entry.name)) {
+      entry.idName = void 0;
+      duplicated.push(entry);
+    } else {
+      names2.add(entry.name);
+    }
+  }
+  return duplicated;
+};
+function assignHeadingIds(state) {
+  const env = envOf(state);
+  const entries = collectHeadings(state);
+  const duplicated = dropDuplicatedNames(entries);
+  const used = new Map(
+    entries.flatMap(
+      (entry) => entry.idName === void 0 ? [] : [[entry.idName, 0]]
+    )
+  );
+  for (const { open: open2, inline: inline2, text: text2, idName } of entries) {
+    const id = idName ?? slugify2(text2, used);
     open2.attrSet("id", id);
     open2.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open2.tag.slice(1)), id, text: text2 });
@@ -77712,6 +77758,13 @@ function assignHeadingIds(state) {
       anchor2.meta = { role: "heading-anchor" };
       inline2.children?.push(anchor2);
     }
+  }
+  for (const entry of duplicated.reverse()) {
+    pushWarning(state, state.tokens.indexOf(entry.open), {
+      mark: `{#${entry.name}}`,
+      message: `\u898B\u51FA\u3057\u306E\u540D\u524D \`${entry.name}\` \u304C\u307B\u304B\u306E\u898B\u51FA\u3057\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u5225\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+      source: entry.open
+    });
   }
 }
 
@@ -83069,7 +83122,8 @@ var splitMermaidTitle = (source) => {
 var mermaidKindName = (kind) => Object.hasOwn(MERMAID_KIND_NAMES, kind) ? MERMAID_KIND_NAMES[kind] ?? "\u56F3" : "\u56F3";
 
 // src/map/spec.ts
-var MAP_ARG_KEYS = ["title", "focus", "collapse"];
+var MAP_ARG_KEYS = ["title", "focus", "collapse", "arrange"];
+var MAP_MINDMAP_ARRANGES = ["tidy", "radial"];
 var RETIRED_MAP_ARG_KEYS = ["play", "interval"];
 var invalidArg = (key, expected) => ({
   kind: "map_invalid_value",
@@ -83083,6 +83137,7 @@ var parseJson = (text2) => {
     return void 0;
   }
 };
+var isMindmapArrange = (item) => MAP_MINDMAP_ARRANGES.includes(item);
 var isNonEmptyText = (item) => typeof item === "string" && item !== "";
 var isCollapseArg = (item) => isRecord7(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
 var MAP_ARG_READERS = {
@@ -83112,6 +83167,18 @@ var MAP_ARG_READERS = {
       };
       return true;
     }
+  },
+  arrange: {
+    expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("\u30FB"),
+    read: (item, args) => {
+      if (!isMindmapArrange(item)) return false;
+      args.arrange = item;
+      return true;
+    },
+    invalid: (item) => ({
+      kind: "map_invalid_value",
+      message: `\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570 \`arrange\` \u306E\u5024 \`${JSON.stringify(item)}\` \u306F\u8AAD\u3081\u307E\u305B\u3093\u3002${MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("\u30FB")} \u306E\u3069\u308C\u304B\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u914D\u7F6E \`tidy\` \u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+    })
   }
 };
 var parseMapArgs = (source) => {
@@ -83147,7 +83214,8 @@ var parseMapArgs = (source) => {
     }
     const reader = MAP_ARG_READERS[key];
     if (reader.read(item, args)) known[key] = item;
-    else problems.push(invalidArg(key, reader.expected));
+    else
+      problems.push(reader.invalid?.(item) ?? invalidArg(key, reader.expected));
   }
   return { args, normalized: JSON.stringify(known), problems, unknownKeys };
 };
@@ -83209,6 +83277,17 @@ var plainMapSourceOf = (source) => {
     mainBranchName: mermaidMainBranchOf(source)
   };
 };
+var ARRANGE_NOT_MINDMAP = {
+  kind: "map_invalid_value",
+  message: "\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570 `arrange` \u306F\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\uFF08`mindmap`\uFF09\u306E\u56F3\u306B\u3060\u3051\u9069\u7528\u3057\u307E\u3059\u3002\u30DE\u30FC\u30AB\u30FC\u304B\u3089 `arrange` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+};
+var withoutArrange = (parsed) => {
+  const { arrange: _arrange, ...args } = parsed.args;
+  const { arrange: _written, ...normalized } = JSON.parse(
+    parsed.normalized
+  );
+  return { ...parsed, args, normalized: JSON.stringify(normalized) };
+};
 var collectMapStructure = (range2) => {
   const parsedArgs = parseMapArgs(range2.args);
   const problems = [...parsedArgs.problems];
@@ -83233,6 +83312,13 @@ var collectMapStructure = (range2) => {
       kind: "map_invalid",
       message: `\u3053\u306E\u7248\u306E map \u3067\u63CF\u3051\u308B\u56F3\u306E\u7A2E\u985E\u306F \`flowchart\`\u30FB\`sequenceDiagram\`\u30FB\`erDiagram\`\u30FB\`stateDiagram-v2\`\u30FB\`classDiagram\`\u30FB\`architecture-beta\`\u30FB\`C4Context\`\u30FB\`C4Container\`\u30FB\`C4Component\`\u30FB\`C4Dynamic\`\u30FB\`C4Deployment\`\u30FB\`mindmap\`\u30FB\`gantt\`\u30FB\`timeline\`\u30FB\`gitGraph\`\u30FB\`journey\`\u30FB\`block-beta\` \u3067\u3059\u3002\`${first}\` \u306E\u56F3\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002`
     });
+  }
+  if (kind !== "mindmap" && parsedArgs.args.arrange !== void 0) {
+    return {
+      problems: [...problems, ARRANGE_NOT_MINDMAP],
+      kind,
+      args: withoutArrange(parsedArgs)
+    };
   }
   return { problems, kind, args: parsedArgs };
 };
@@ -88616,9 +88702,14 @@ var writtenOf = (options) => {
   return path;
 };
 var selectHeadingSection = (tokens, id) => {
-  const start = tokens.findIndex(
-    (token, index) => token.type === "heading_open" && slugBase(tokens[index + 1]?.content ?? "") === id
+  const headingAt = (token, index) => token.type === "heading_open" ? splitHeadingName(tokens[index + 1]?.content ?? "") : void 0;
+  const byName = tokens.findIndex(
+    (token, index) => headingAt(token, index)?.name === id
   );
+  const start = byName >= 0 ? byName : tokens.findIndex((token, index) => {
+    const heading2 = headingAt(token, index);
+    return heading2 !== void 0 && slugBase(heading2.text) === id;
+  });
   if (start < 0) {
     return null;
   }
@@ -90161,11 +90252,17 @@ function convertMark(block2, headings) {
   const fences = convertFences(inner);
   return title === "" ? fences : [`**${title}**`, "", ...fences];
 }
+var ATX_HEADING_PATTERN = /^( {0,3}#{1,6}[ \t]+)(.*)$/u;
+var dropHeadingName = (line) => {
+  const match = ATX_HEADING_PATTERN.exec(line);
+  const [, marks, text2] = match ?? [];
+  return marks === void 0 || text2 === void 0 ? line : `${marks}${splitHeadingName(text2).text}`;
+};
 function convertPureBlock(options) {
   const { block: block2, headings } = options;
   switch (block2.kind) {
     case "text":
-      return block2.lines;
+      return block2.lines.map(dropHeadingName);
     case "fence":
       return convertFence(block2.lines);
     case "html":
@@ -90185,10 +90282,18 @@ function convertPureBlock(options) {
   }
 }
 function tocList(headings) {
-  const used = /* @__PURE__ */ new Map();
+  const names2 = /* @__PURE__ */ new Set();
+  const idNames = headings.map(({ name }) => {
+    if (name === void 0 || names2.has(name)) {
+      return void 0;
+    }
+    names2.add(name);
+    return name;
+  });
+  const used = new Map(Array.from(names2, (name) => [name, 0]));
   const lines = [];
-  for (const { level, text: text2 } of headings) {
-    const anchor2 = slugify2(text2, used);
+  for (const [index, { level, text: text2 }] of headings.entries()) {
+    const anchor2 = idNames[index] ?? slugify2(text2, used);
     if (level < TOC_LEVELS.min || level > TOC_LEVELS.max) {
       continue;
     }
@@ -90327,12 +90432,14 @@ function headingsOf(markdown, features) {
     if (token.type !== "heading_open" || inline2?.type !== "inline") {
       return [];
     }
+    const { text: written, name } = splitHeadingName(inline2.content);
     const text2 = convertPureInline({
-      line: inline2.content,
+      line: written,
       numbers: /* @__PURE__ */ new Map(),
       features
     }).trim();
-    return [{ level: Number(token.tag.slice(1)), text: text2 }];
+    const level = Number(token.tag.slice(1));
+    return [name === void 0 ? { level, text: text2 } : { level, text: text2, name }];
   });
 }
 function figIdOf(block2) {
@@ -90513,16 +90620,22 @@ async function convertExtension(block2, context) {
 function headingSection(text2, id) {
   const tokens = parse8(text2);
   const lines = text2.split("\n");
-  const headings = tokens.flatMap(
-    (token, index) => token.type === "heading_open" && token.map ? [
+  const headings = tokens.flatMap((token, index) => {
+    if (token.type !== "heading_open" || !token.map) {
+      return [];
+    }
+    const heading2 = splitHeadingName(tokens[index + 1]?.content ?? "");
+    return [
       {
         level: Number(token.tag.slice(1)),
         start: token.map[0],
-        id: slugBase(tokens[index + 1]?.content ?? "")
+        name: heading2.name,
+        id: slugBase(heading2.text)
       }
-    ] : []
-  );
-  const position = headings.findIndex((heading2) => heading2.id === id);
+    ];
+  });
+  const byName = headings.findIndex((heading2) => heading2.name === id);
+  const position = byName >= 0 ? byName : headings.findIndex((heading2) => heading2.id === id);
   const found = headings[position];
   if (found === void 0) {
     return void 0;
@@ -90608,7 +90721,10 @@ async function convertMarkBlock(block2, context) {
 async function convertBlock(block2, context) {
   const { mark } = block2;
   if (block2.kind === "text") {
-    return convertLines(block2.lines, context);
+    return convertLines(
+      convertPureBlock({ block: block2, headings: context.headings }),
+      context
+    );
   }
   if (mark === void 0) {
     return convertPureBlock({ block: block2, headings: context.headings });
@@ -95261,7 +95377,13 @@ var collectMapProblems = (range2, config3, options) => {
   data.walkthroughs.forEach((step2, index) => {
     for (const id of step2.nodes) ref(`walkthroughs[${index}].nodes`, id);
     for (const id of step2.edges ?? []) ref(`walkthroughs[${index}].edges`, id);
-    ref(`walkthroughs[${index}].enter`, step2.enter);
+    if (kind !== "mindmap") ref(`walkthroughs[${index}].enter`, step2.enter);
+    else if (step2.enter !== void 0)
+      problems.push({
+        kind: "map_invalid_value",
+        line: lineOf(`walkthroughs[${index}].enter`),
+        message: `\u88DC\u8DB3\u306E \`walkthroughs[${index}].enter\` \u306F\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u306E\u307E\u307E\u6848\u5185\u3057\u307E\u3059\u3002\u624B\u9806\u304B\u3089 \`enter\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      });
   });
   problems.push(...changeProblems(context));
   checkLayout(context);

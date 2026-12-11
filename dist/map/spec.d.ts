@@ -41,9 +41,15 @@ export type MapArgs = {
         open: boolean;
         title: string | undefined;
     } | undefined;
+    /** マインドマップの配置（無ければ `tidy`） */
+    arrange?: MapMindmapArrange | undefined;
 };
 /** マーカーの JSON のオブジェクトで読むキー */
-export declare const MAP_ARG_KEYS: readonly ["title", "focus", "collapse"];
+export declare const MAP_ARG_KEYS: readonly ["title", "focus", "collapse", "arrange"];
+/** マーカーの `arrange` に記載できる値 */
+export declare const MAP_MINDMAP_ARRANGES: readonly ["tidy", "radial"];
+/** マーカーの `arrange` で選ぶマインドマップの配置 */
+export type MapMindmapArrange = (typeof MAP_MINDMAP_ARRANGES)[number];
 /** 読まずに map_retired_key の項目にするマーカーのキー */
 export declare const RETIRED_MAP_ARG_KEYS: readonly ["play", "interval"];
 /** マーカーの引数の文字を JSON のオブジェクトとして読み、知っているキーだけを MapArgs にする */

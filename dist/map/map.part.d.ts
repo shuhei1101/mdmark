@@ -9,7 +9,7 @@ import type { MindmapLayout } from "./mindmap-layout.ts";
 import { type PacketFill, type PacketShape, type PacketStyle } from "./packet.ts";
 import { type Sequence } from "./sequence.ts";
 import type { SequenceRow } from "./sequence-rows.ts";
-import type { MapKind, MapLine } from "./spec.ts";
+import type { MapKind, MapLine, MapMindmapArrange } from "./spec.ts";
 /** 線の上を流れるデータの印。color は色の名前か line・source・target（省く・知らない値は線の番号の色）、shape・fill を省くと線の番号と設定で決める */
 export type MapPacketMark = {
     wire: string;
@@ -501,7 +501,6 @@ export type MapMindmapArgs = {
     /** 補足の `layout` の `color` を持つ項目（その色の面も付ける） */
     filled: ReadonlySet<string>;
     collapsed: string[];
-    entered: string | undefined;
     selected: string | undefined;
     focus: {
         nodes: string[];
@@ -511,8 +510,10 @@ export type MapMindmapArgs = {
     hints?: boolean | undefined;
     id: string;
     terms?: Record<string, string> | undefined;
+    /** `tree` を求めた配置 */
+    arrange: MapMindmapArrange;
 };
-/** 部品『mapのマインドマップ』の HTML。項目・持ち手・枝の曲線・中へ入ったときの道筋を描く */
+/** 部品『mapのマインドマップ』の HTML。項目・項目の中の開閉のボタン・枝の曲線を描く */
 export declare const renderMapMindmap: (args: MapMindmapArgs) => MapPart;
 /** 部品『mapの軸と格子の配置の図』の引数。項目は `stateKey` で指す */
 export type MapAxisGridArgs = {
