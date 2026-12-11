@@ -783,7 +783,7 @@ items:
 - page: MOD-472-33.yaml
   summary: 配布物の入口の JavaScript と CSS。JavaScript は公開関数と公開の型を export し、CSS は描いた文書の外観を `@layer mdmark` に入れて持つ。
 - page: MOD-472-34.yaml
-  summary: 図の部品（グラフ・ER 図・操作できる部品）の定義の型と確認し、廃止した `flow`・`sequence` の範囲の扱い、線の形状の計算、部品の HTML、記法のコアルール、`mount` が付ける拡大・縮小・移動・全画面・ツールチップ・写す操作。定義から HTML までは DOM を使用せず Node でも動き、操作はブラウザでだけ動く。
+  summary: 図の部品（グラフ・操作できる部品）の定義の型と確認し、廃止した `flow`・`sequence`・`er` の範囲の扱い、線の形状の計算、部品の HTML、記法のコアルール、`mount` が付ける拡大・縮小・移動・全画面・ツールチップ・写す操作。定義から HTML までは DOM を使用せず Node でも動き、操作はブラウザでだけ動く。
 - page: MOD-472-35.yaml
   summary: '`mount` に指定した取り出し元から 2 つのリビジョンの本文を受け、行と単語を比べて描き、ミニマップでスクロールする処理と、描いた文書のブロックを追加と削除の色で塗り分ける処理と、その部品の HTML。ブラウザでだけ動く（部品の HTML と比較は Node でも動く）。'
 - page: MOD-472-36.yaml

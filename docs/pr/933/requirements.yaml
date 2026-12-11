@@ -13,47 +13,75 @@ docs:
   - page: docs/guide/CLI.mark.md
     new: false
     change: '`diagram_invalid` の行から `er` を除き、`retired_diagram` の行の廃止した図の範囲に `er` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/guide/書き出す-点検する.mark.md
     new: false
     change: 点検の項目の部品の定義を読み込むマーカーから `er` を除き、廃止した図の範囲に `er` を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/guide/図を描く-描いた図を確認する.mark.md
     new: false
     change: '`mdmark check` で見つかる廃止した図の範囲に `er` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/interface/IF-472-39.ts.yaml
     new: false
     change: 出力の `kind` の説明の `retired_diagram` の廃止した図の範囲に `er` を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/interface/IF-472-36.ts.yaml
     new: false
     change: 制約「照合する範囲」の図の部品の範囲から `er` を除く
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/scenario/SC-472-78.yaml
     new: false
     change: 冒頭リードと成功時の保証の廃止した図の範囲に `er` を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/scenario/SC-472-43.yaml
     new: false
     change: 最低限の保証の廃止した図の範囲に `er` を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/scenario/index.yaml
     new: false
     change: SC-472-43 の行の要約の描く図から ER 図を除き、廃止した図の範囲に er を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/scenario/README.md
     new: false
     change: SC-472-43 の行の概要を index.yaml の要約に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/module/index.yaml
     new: false
     change: MOD-472-34 の行の要約の図の部品から ER 図を除き、廃止した図の範囲に `er` を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
   - page: docs/module/README.md
     new: false
     change: MOD-472-34 の行の概要を index.yaml の要約に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
+  - page: docs/guide/files.yml
+    new: false
+    change: ガイド『図を描く』の行の description で描く図をグラフ・操作できる部品にし、フロー図・シーケンス図・ER 図を除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T07:35:15.660783+00:00'
 scope_out:
   - item: '`mdmark upgrade` の移行の手順の記述（ガイド『Mermaidと補足で図を描く』・IF-472-28・SC-472-27・SC-477-2・MOD-477-5・MOD-477-6・`src/map/convert.ts` のコメント）の `flow`・`sequence`'
     reason: '`flow`・`sequence` を map の範囲へ書き換える手順の記述で、`er` は書き換えずに移行の報告に挙げるため、`er` が無いことが実装と合っている'
