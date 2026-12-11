@@ -551,10 +551,9 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定の `features` は 2 つの文を比べる記法の機能を記載しない（既定のオン）
+        notes: 設定の `features.compare` は記載しない（既定のオン）
       - name: 記法を解除する Markdown
-        description: '先頭に 2 つの文を比べる記法の機能を解除する `<!-- features: {...} -->` を持ち、`<!-- compare -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の段落を囲んだ文書'
-        notes: 機能名はデータ設計で決める
+        description: '先頭に `<!-- features: {"compare": false} -->` を持ち、`<!-- compare -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の段落を囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

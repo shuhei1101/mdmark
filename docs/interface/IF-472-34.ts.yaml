@@ -3412,6 +3412,92 @@ flows:
     test: test_normal_when_named_heading_included
     refs:
       - SC-472-12#scenarios[正常シナリオ（名前を付けた見出しを取り込む）]
+  - name: 正常系（2 つの文を比べる範囲）
+    summary: compare の範囲を、最初の見出しの階層で 2 つの文に分け、名前と中身の組を 2 つ持つ要素にする（見せ方のボタンと差分の色は `mount` が付ける）
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: compare の範囲を持つ Markdown
+        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の箇条書きを囲んだ範囲と、`<!-- compare -->` 〜 `<!-- /compare -->` で同じ中身を囲んだ範囲を並べた文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: 範囲の最初の見出しの階層で 2 つの文に分ける
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`div.mdmark-compare` が 2 つあり、1 つ目の `data-mode` が `side-by-side`、2 つ目が `tabs`'
+      - それぞれの `div.mdmark-compare` の直下に、名前 `現状`・`今後` のタイトルと箇条書きを持つ文の要素が記載した順に 2 つある
+      - 文字列に `<h3` と `<!--` と `mdmark-syntax-warning` が無い
+    test: test_normal_when_compare
+    refs:
+      - SC-928-1#scenarios[正常シナリオ]
+  - name: 正常系（2 つの文を比べる範囲を折り畳む）
+    summary: '`collapse` を持つ compare の範囲を、`collapse.title` か 2 つの文の名前から作った見出しの `details` に入れる'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 折り畳みを持つ Markdown
+        description: '`<!-- compare: {"collapse": {"open": false}} -->` と `<!-- compare: {"collapse": {"open": true, "title": "設定の読み込み"}} -->` の範囲を並べ、どちらも `### 変更前`・`### 変更後` とそれぞれの下の段落を囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: collapse の open と title を読み込む
+        M->>M: 範囲を details に入れ、見出しを collapse.title か 2 つの文の名前から作る
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の範囲が `<details class="mdmark-collapsible">` の中の `div.mdmark-compare` になり、`details` が `open` を持たず、`<summary>比較（変更前・変更後）</summary>` を持つ
+      - 2 つ目の範囲の `details` が `open` を持ち、`<summary>設定の読み込み</summary>` を持つ
+      - 文字列に `mdmark-syntax-warning` が無い
+    test: test_normal_when_compare_folded
+  - name: 正常系（2 つの文を比べる範囲の記載の誤り）
+    summary: 文が 2 つでない範囲は記載の警告と中身を記載した順に、知らない `mode` は記載の警告と `tabs` の範囲にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 記載の誤りを持つ Markdown
+        description: '`### 現状` の見出し 1 つだけを囲んだ compare の範囲、`### 現状`・`### 今後`・`### 案` を囲んだ compare の範囲、`<!-- compare: {"mode": "split"} -->` で `### 現状`・`### 今後` を囲んだ範囲を並べた文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: 文の数と mode の値を確認する
+        M-->>C: 記載の警告を持つ HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目と 2 つ目の範囲の場所に、文の数（`1`・`3`）と比べられるのが 2 つの文であることを本文に持つ `mdmark-syntax-warning` があり、その後ろに範囲の中の `h3` と本文が記載した順にあって、`div.mdmark-compare` にならない
+      - 3 つ目の範囲の場所に、`split` と `tabs`・`side-by-side`・`inline` を本文に持つ `mdmark-syntax-warning` があり、その後ろの `div.mdmark-compare` の `data-mode` が `tabs`
+    test: test_normal_when_compare_invalid
+    refs:
+      - SC-928-1#scenarios[異常シナリオ（文が 2 つでない）]
+      - SC-928-1#scenarios[異常シナリオ（知らない見せ方）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
