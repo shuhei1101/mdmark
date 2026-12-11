@@ -240,6 +240,20 @@ functions:
       3. 形状があれば `iconNodeSvg` で svg にして返却し、無ければ `undefined` を返却する
     callees:
       - MOD-589-3#functions[iconNodeSvg]
+  - name: storyValue
+    title: ストーリーの値を部品の引数の型で受ける
+    container: scripts/storybook-render.ts
+    summary: ストーリーの `args` の値を、構造を検めずに部品の引数の型 `T` として返却する。値はリポジトリの `*.stories.ts` が部品の引数の型のとおりに記載するため、常に真の型の判定で受ける信頼の境界にする
+    kind: 関数
+    scope: internal
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: ストーリーの `args` の値
+    returns:
+      type: T
+      description: 受けた値
 lead: '部品の HTML と CSS を返却する HTTP サーバーを受け持ち、Storybook で部品を確認する仕組みを変えるときに参照する。'
 tags:
   - name: topic:ストーリー

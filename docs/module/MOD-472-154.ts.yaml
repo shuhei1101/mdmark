@@ -176,6 +176,20 @@ functions:
         expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`'
     refs:
       - IF-797-1#exceptions
+  - name: isViewSpec
+    title: ビューの指定の構造か
+    container: src/views/spec.ts
+    kind: 関数
+    scope: internal
+    summary: '`data-view` に埋めた JSON の値が `ViewSpec` の構造（`group` が `null` か数・`mode` が `board` か `table`・`boardDisabled` が文字・`icons` の値が使用できるアイコンの名前）かを返却する。型の断定の代わりに、描いたビューの指定を戻すときに確認する'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: '`data-view` を JSON として読み込んだ値'
+    returns:
+      type: value is ViewSpec
+      description: '`ViewSpec` の構造なら `true`'
 lead: 'ビューの公開の型・使用できるアイコン・引数の検査を受け持ち、ビューの部品の引数を変えるときに参照する。'
 tags:
   - name: topic:ビュー

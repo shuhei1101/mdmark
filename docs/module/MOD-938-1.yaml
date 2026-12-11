@@ -130,3 +130,5 @@ functions:
 tags:
   - name: topic:型
   - name: action:検証
+notes:
+  再利用と新規作成の判定: '探した単語: `isRecord`・`defined`・`hasOwn`・`code`・`includes`。見つかった候補: `src/config.ts`・`src/views/spec.ts`・`src/map/spec.ts` など 11 のファイルがそれぞれ非公開の `isRecord` を持つが、共通の置き場は無い。判定: 型の断定（`as`・`!`）をなくすために全体で使用するので `src/shared/` に新規作成する。既にある非公開の `isRecord` はこの作業では置き換えない'

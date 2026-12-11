@@ -340,3 +340,9 @@ tags:
   - name: topic:map
   - name: topic:図
   - name: action:読み取り
+constants:
+  - name: AXIS_GRID_KIND_NAMES
+    title: 軸と格子の配置の図の種類の並び
+    container: src/map/axis-grid.ts
+    summary: '`AxisGridKind` の値の並び（`readonly AxisGridKind[]`）。属性やストーリーの引数から来た文字を `oneOf` で種類へ絞るときに使用する'
+    value: '`["gantt", "timeline", "gitGraph", "journey", "block"]`'

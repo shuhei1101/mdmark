@@ -222,6 +222,20 @@ functions:
         condition: '`path` が `["options"]` と、`path` が無い issue'
         mock: なし
         expected: どちらもラベルが空で、本文が `message`
+  - name: isMdmarkExtension
+    title: 拡張の構造か
+    container: src/extensions.ts
+    kind: 関数
+    scope: internal
+    summary: 読み込んだモジュールの値が `registerExtension` に渡せる拡張の構造（文字の `name`・文字の `directive`・関数の `load` を持つオブジェクト）かを返却する。型の断定の代わりに、ビュワーと CLI が拡張のモジュールを読み込んだ後に確認する
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 拡張のモジュールの `default`
+    returns:
+      type: value is MdmarkExtension
+      description: 拡張の構造なら `true`。項目ごとの詳しい検査は `registerExtension` がする
 lead: '拡張の登録表と登録の関数・引数の検査を受け持ち、拡張の登録や引数の検査を変えるときに参照する。'
 tags:
   - name: topic:スキーマ
