@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
   addStyles,
@@ -23,6 +24,16 @@ async function termHtml(): Promise<string> {
     meaning: "話し合いの記録を配置するフォルダ",
   });
 }
+
+/** ポインターを画面の右下の単語の無い位置へ移す（前のテストが残したポインターの位置で単語に `:hover` が該当しないようにする） */
+const movePointerToCorner = async (): Promise<void> => {
+  const corner = document.createElement("div");
+  corner.style.cssText =
+    "position: fixed; right: 0; bottom: 0; width: 8px; height: 8px";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
+};
 
 /** 今フォーカスのある要素にキーを押す */
 function press(key: string): void {
@@ -118,6 +129,7 @@ test("test_attach_term_tips_when_no_room_above", async () => {
   ) {
     throw new Error("用語のツールチップが描かれていない");
   }
+  await movePointerToCorner();
   // 実行: 画面の中ほどの単語にフォーカスする
   middleTerm.focus();
   // 検証: 単語の上に配置し、is-below を付けない
