@@ -38,7 +38,7 @@ docs:
 scope_out:
   - item: 除外の一覧に入れた既存の違反（function 宣言・型の断定・クラス・位置の引数など）の修正
     reason: Issue の要望が、既存の違反を一度に修正せず、触ったファイルから順に修正して除外を減らす方針のため。除外の一覧はこの作業 PR が作る
-    plan: to_file
+    plan: '#937'
   - item: 規約『TypeScript のスタイル』のうち機械で判定できない項目（satisfies での確認・never での網羅・戻り値の導出・依存の注入・関数型エイリアスの契約・generics の範囲）
     reason: ESLint・Biome の規則で判定できない
     plan: none
