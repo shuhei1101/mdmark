@@ -34,7 +34,7 @@ const matchingClose = ({
 }): number => {
   let depth = 0;
   for (let index = start; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     if (match.isOpen(token)) {
       depth += 1;
     } else if (match.isClose(token)) {

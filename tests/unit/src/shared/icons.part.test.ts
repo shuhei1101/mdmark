@@ -5,7 +5,7 @@ import type { IconName } from "../../../../src/shared/icons.part.ts";
 const loadIcons = () => import("../../../../src/shared/icons.part.ts");
 
 /** 外部ライブラリ『lucide』の一覧のうち図と記法で使用するアイコンの名前 */
-const ICON_NAMES = [
+const ICON_NAMES: IconName[] = [
   "plus",
   "minus",
   "rotate-ccw",
@@ -44,7 +44,7 @@ const ICON_NAMES = [
   "file",
   "folder",
   "menu",
-] as IconName[];
+];
 
 /** 開始タグの名前と属性の名前を、現れた順の `タグ:属性,属性` の並びにする */
 const shapeOf = (html: string): string[] => {

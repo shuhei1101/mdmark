@@ -63,7 +63,7 @@ type ViewElement = HTMLElement & {
 
 /** ページに配置した <mdmark-view> */
 const createView = (parent: HTMLElement = document.body): ViewElement => {
-  const element = document.createElement("mdmark-view") as ViewElement;
+  const element: ViewElement = document.createElement("mdmark-view");
   parent.append(element);
   elements.push(element);
   return element;
@@ -104,7 +104,7 @@ const shownKeys = (element: HTMLElement): string[] => {
 test("test_connected_callback_when_upgraded", async () => {
   // 準備
   const { MdmarkViewElement } = await loadElement();
-  const element = document.createElement("mdmark-view-upgrade") as ViewElement;
+  const element: ViewElement = document.createElement("mdmark-view-upgrade");
   element.columns = columns();
   element.items = items();
   document.body.append(element);
@@ -308,7 +308,7 @@ const starCard = (item: { key: string }) => {
 test("test_render_now_when_card_rendered", async () => {
   // 準備
   await loadElement();
-  const element = createView() as CardViewElement;
+  const element: CardViewElement = createView();
   const clicked = vi.fn();
   element.addEventListener("mdmark-item-click", clicked);
   // 実行
@@ -355,7 +355,7 @@ test("test_render_now_when_selected_reassigned", async () => {
       },
     }),
   });
-  const element = createView() as CardViewElement;
+  const element: CardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -386,7 +386,7 @@ test("test_render_now_when_selected_reassigned", async () => {
 test("test_render_now_when_render_card_invalid", async () => {
   // 準備
   await loadElement();
-  const element = createView() as CardViewElement;
+  const element: CardViewElement = createView();
   element.columns = columns();
   element.items = items();
   // 実行
@@ -445,7 +445,7 @@ test("test_render_now_when_board_options", async () => {
   // 準備
   await loadElement();
   const calls = await recordDrawView();
-  const element = createView() as BoardViewElement;
+  const element: BoardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -483,7 +483,7 @@ test("test_render_now_when_board_options", async () => {
 test("test_render_now_when_element_options_invalid", async () => {
   // 準備
   await loadElement();
-  const element = createView() as BoardViewElement;
+  const element: BoardViewElement = createView();
   element.columns = columns();
   element.items = items();
   element.group = "状態";
@@ -517,7 +517,7 @@ test("test_apply_stacked_when_resized", async () => {
   wrapper.style.width = "800px";
   document.body.append(wrapper);
   elements.push(wrapper);
-  const element = createView(wrapper) as BoardViewElement;
+  const element: BoardViewElement = createView(wrapper);
   element.style.display = "block";
   element.columns = columns();
   element.items = items();
@@ -568,7 +568,7 @@ test("test_render_now_when_sort_order", async () => {
       },
     }),
   });
-  const element = createView() as ViewElement & { sortOrder?: unknown };
+  const element: ViewElement & { sortOrder?: unknown } = createView();
   element.columns = columns();
   element.items = items();
   // 実行

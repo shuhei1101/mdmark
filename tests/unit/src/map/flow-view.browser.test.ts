@@ -506,13 +506,13 @@ type Overrides = Record<string, { size?: { h: number } }>;
 const measuredHeights = async (id: string) => {
   const layout = await loadLayout();
   const { results, calls } = vi.mocked(layout.layoutMap).mock;
-  const first = (results[0]?.value ?? { nodes: [], groups: [] }) as {
+  const first: {
     nodes: Placed;
     groups: Placed;
-  };
-  const second = (calls[1]?.[0]?.options ?? { overrides: {} }) as {
+  } = results[0]?.value ?? { nodes: [], groups: [] };
+  const second: {
     overrides: Overrides;
-  };
+  } = calls[1]?.[0]?.options ?? { overrides: {} };
   const placed = [...first.nodes, ...first.groups].find(
     (item) => item.id === id,
   );

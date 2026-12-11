@@ -78,7 +78,7 @@ suite("設定ファイルを開く", () => {
     );
     const text = await readFixture("mdmark.config.yaml");
     assert.ok(text.includes("# features:") && text.includes("# libraries:"));
-    const parsed = parse(text) as Record<string, unknown> | null;
+    const parsed: Record<string, unknown> | null = parse(text);
     assert.ok(
       parsed === null || (!("features" in parsed) && !("libraries" in parsed)),
     );

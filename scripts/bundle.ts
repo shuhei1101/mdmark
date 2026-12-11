@@ -14,9 +14,9 @@ export const NODE_BANNER = [
 ].join("\n");
 /** まとめるときに `define` で埋める値: mdmark のバージョンと、まとめる lucide のバージョン（mdmark の `package.json` の `dependencies`。まとめる場所 `root` によらない） */
 export const bundleDefines = (version: string): Record<string, string> => {
-  const manifest = JSON.parse(
+  const manifest: { dependencies?: Record<string, string> } = JSON.parse(
     readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
-  ) as { dependencies?: Record<string, string> };
+  );
   return {
     __MDMARK_VERSION__: JSON.stringify(version),
     __MDMARK_LUCIDE_VERSION__: JSON.stringify(

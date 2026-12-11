@@ -135,13 +135,11 @@ test("test_compute_diff_when_html", async () => {
   // 実行
   const result = computeDiff({ before, after, segmenter: undefined });
   // 検証
-  const htmlBlocks = result.blocks.filter(
-    (block) => block.type === "html",
-  ) as (Block & {
+  const htmlBlocks: (Block & {
     changed: boolean;
     before: string | null;
     after: string | null;
-  })[];
+  })[] = result.blocks.filter((block) => block.type === "html");
   expect(htmlBlocks).toHaveLength(3);
   expect(htmlBlocks.map((block) => block.changed)).toEqual([true, false, true]);
   expect(htmlBlocks[0]?.before).toContain("120");

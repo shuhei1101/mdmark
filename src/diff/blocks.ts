@@ -133,7 +133,7 @@ export const loadDiffPair = async (options: {
   const texts: string[] = [];
   let failed = false;
   settled.forEach((...[item, position]) => {
-    const revision = pair[position] as DiffRevision;
+    const revision: DiffRevision = pair[position];
     if (item.status === "rejected" || typeof item.value !== "string") {
       failed = true;
       console.error(

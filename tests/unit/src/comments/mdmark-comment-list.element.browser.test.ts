@@ -72,7 +72,7 @@ type ListElement = HTMLElement & {
 
 /** ページに配置した <mdmark-comment-list> */
 const createList = (): ListElement => {
-  const element = document.createElement("mdmark-comment-list") as ListElement;
+  const element: ListElement = document.createElement("mdmark-comment-list");
   document.body.append(element);
   elements.push(element);
   return element;
@@ -300,9 +300,9 @@ test("test_define_comment_list_element", async () => {
 test("test_connected_callback_when_upgraded", async () => {
   // 準備
   const { MdmarkCommentListElement } = await loadElement();
-  const element = document.createElement(
+  const element: ListElement = document.createElement(
     "mdmark-comment-list-upgrade",
-  ) as ListElement;
+  );
   element.comments = comments();
   document.body.append(element);
   elements.push(element);
@@ -653,9 +653,9 @@ const restoreButtonOf = ({
 test("test_check_comment_list_when_options_invalid", async () => {
   // 準備
   const { checkCommentList } = await loadElement();
-  const check = checkCommentList as (
+  const check: (
     spec: ReturnType<typeof listSpec>,
-  ) => { name: string } | undefined;
+  ) => { name: string } | undefined = checkCommentList;
   const noTitle = comments();
   noTitle[0] = {
     ...noTitle[0],
@@ -680,7 +680,7 @@ test("test_check_comment_list_when_options_invalid", async () => {
 // 元に戻す行に変わった行と戻った行へフォーカスを移し、ほかの行の選択を保つ（正常系）
 test("test_render_now_when_removed", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   checkboxOf({ element, id: "c-1" }).click();
   await flush();
   checkboxOf({ element, id: "c-3" }).click();
@@ -708,7 +708,7 @@ test("test_render_now_when_removed", async () => {
 // removed の代入はほかの行の修正中の入力欄を保つ（正常系）
 test("test_render_now_when_removed_while_editing", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   buttonIn({ item: itemOf({ element, id: "c-2" }), label: "修正" }).click();
   await flush();
   // 実行
@@ -726,7 +726,7 @@ test("test_render_now_when_removed_while_editing", async () => {
 // externalForm の要素は修正のボタンで入力欄を開かずに要求を送信する（正常系）
 test("test_handle_click_when_external_form", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   element.externalForm = true;
   await flush();
   const requests = record({ element, type: "mdmark-comment-edit-request" });
@@ -743,7 +743,7 @@ test("test_handle_click_when_external_form", async () => {
 // 元に戻すを押すと送信し、一覧は変えない（正常系）
 test("test_handle_click_when_restore", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   element.removed = ["c-3"];
   await flush();
   const restores = record({ element, type: "mdmark-comment-restore" });
@@ -773,7 +773,7 @@ const buttonRenderer = (className: string) => (comment: { id: string }) => {
 // スロットの中の押下では箇所へ移らず選択も変えない（正常系）
 test("test_handle_click_in_slot", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   element.renderRowLead = buttonRenderer("app-lead");
   element.renderRowFooter = buttonRenderer("app-footer");
   element.renderBody = buttonRenderer("app-body");
@@ -813,7 +813,7 @@ const formRenderer = (comment: { id: string }) => {
 // スロットの中の入力欄・チェックボックスは修正の保存・選択・Esc の対象にしない（正常系）
 test("test_handle_change_and_keydown_in_slot", async () => {
   // 準備
-  const element = (await drawnList()) as AppListElement;
+  const element: AppListElement = await drawnList();
   element.renderRowLead = formRenderer;
   await flush();
   const edits = record({ element, type: "mdmark-comment-edit" });
@@ -876,7 +876,7 @@ test("test_handle_change_and_keydown_in_slot", async () => {
 test("test_fill_slots", async () => {
   // 準備
   await loadElement();
-  const element = createList() as AppListElement;
+  const element: AppListElement = createList();
   const leadArgs: string[] = [];
   const bodyArgs: string[] = [];
   element.comments = comments();
@@ -924,7 +924,7 @@ test("test_fill_slots_when_function_failed", async () => {
   // 準備
   await loadElement();
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-  const element = createList() as AppListElement;
+  const element: AppListElement = createList();
   const failure = new Error("本文を描けません");
   // 実行
   const assign = () => {
@@ -1004,7 +1004,7 @@ const locationOf = ({
 test("test_render_now_when_location_and_quote_lines", async () => {
   // 準備
   await loadElement();
-  const element = createList() as LocatedListElement;
+  const element: LocatedListElement = createList();
   element.style.width = "800px";
   const located = locatedComments();
   // 実行
@@ -1046,9 +1046,9 @@ test("test_render_now_when_location_and_quote_lines", async () => {
 test("test_check_comment_list_when_location_invalid", async () => {
   // 準備
   const { checkCommentList } = await loadElement();
-  const check = checkCommentList as (
+  const check: (
     spec: ReturnType<typeof listSpec> & { quoteLines: unknown },
-  ) => { name: string } | undefined;
+  ) => { name: string } | undefined = checkCommentList;
   const numbered = comments();
   numbered[0] = {
     ...numbered[0],

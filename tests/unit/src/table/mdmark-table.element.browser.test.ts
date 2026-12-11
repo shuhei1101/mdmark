@@ -87,7 +87,7 @@ type TableElement = HTMLElement & {
 
 /** ページに配置した <mdmark-table> */
 const createTable = (): TableElement => {
-  const element = document.createElement("mdmark-table") as TableElement;
+  const element: TableElement = document.createElement("mdmark-table");
   document.body.append(element);
   elements.push(element);
   return element;
@@ -152,9 +152,7 @@ const filterState = ({
 test("test_connected_callback_when_upgraded", async () => {
   // 準備
   const { MdmarkTableElement } = await loadElement();
-  const element = document.createElement(
-    "mdmark-table-upgrade",
-  ) as TableElement;
+  const element: TableElement = document.createElement("mdmark-table-upgrade");
   element.columns = columns();
   element.rows = rows();
   document.body.append(element);
@@ -379,7 +377,7 @@ test("test_render_now_when_events", async () => {
   const wrapper = document.createElement("div");
   document.body.append(wrapper);
   elements.push(wrapper);
-  const element = document.createElement("mdmark-table") as TableElement;
+  const element: TableElement = document.createElement("mdmark-table");
   wrapper.append(element);
   element.columns = columns();
   element.rows = rows();
@@ -441,7 +439,7 @@ const assignedState = () => ({
 test("test_render_now_when_state_assigned", async () => {
   // 準備
   await loadElement();
-  const element = createTable() as StatefulTable;
+  const element: StatefulTable = createTable();
   const details: unknown[] = [];
   element.addEventListener("mdmark-table-state", (event) => {
     details.push((event as CustomEvent).detail);
@@ -626,7 +624,7 @@ test("test_render_now_when_validate_key_throws", async () => {
 test("test_focus_row", async () => {
   // 準備
   await loadElement();
-  const element = createTable() as StatefulTable;
+  const element: StatefulTable = createTable();
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
@@ -674,7 +672,7 @@ const clickBefore = ({
 test("test_render_now_when_edit_caret", async () => {
   // 準備
   await loadElement();
-  const element = createTable() as TableElement & { editCaret?: unknown };
+  const element: TableElement & { editCaret?: unknown } = createTable();
   element.editCaret = "select";
   element.columns = columns().map((column) =>
     column.key === "owner"

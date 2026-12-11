@@ -164,12 +164,12 @@ const alternativeKeysOf = ({
 test("test_normalize_index_matches_json_schema", async () => {
   // 準備
   const { INDEX_SHAPE } = await loadShape();
-  const schema = JSON.parse(
+  const schema: IndexSchema = JSON.parse(
     readFileSync(
       new URL("../../../../schemas/mdmark.index.schema.json", import.meta.url),
       "utf8",
     ),
-  ) as IndexSchema;
+  );
   // 実行
   const root = shapeOf(schema);
   const doc = shapeOf(schema.properties.docs.items);

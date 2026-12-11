@@ -60,9 +60,9 @@ export const readMapState = (options: {
   location: Pick<Location, "search">;
 }): MapState => {
   // 記録の値を複製して読み、図の状態と記録が同じオブジェクトを共有しないようにする
-  const stored = structuredClone(
+  const stored: Partial<MapState> = structuredClone(
     objectOr(options.states.get(String(options.index))),
-  ) as Partial<MapState>;
+  );
   const known = (id: unknown): id is string =>
     typeof id === "string" && options.ids.has(id);
   const list = (value: unknown): string[] =>

@@ -202,7 +202,7 @@ const decorateSourceCell = ({
 }): void => {
   const { tokens, tree, spec, nonce } = context;
   const { column, keyHtml } = cell;
-  const open = tokens[cell.open] as Token;
+  const open: Token = tokens[cell.open];
   const inline = tokens[cell.open + 1];
   if (inline?.type !== "inline") {
     return;
@@ -619,7 +619,7 @@ const placeTreeExample = ({
 const treeExampleOf = (
   token: Token | undefined,
 ): { meta: TreeTableMeta; example: string } | undefined => {
-  const meta = token?.meta as TreeTableMeta | null | undefined;
+  const meta: TreeTableMeta | null | undefined = token?.meta;
   const example = meta?.treeSpec?.example;
   if (token?.type !== "table_open" || !meta || example === undefined) {
     return undefined;

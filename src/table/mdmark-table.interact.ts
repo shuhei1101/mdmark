@@ -628,12 +628,12 @@ const caretPointAt = ({
   x: number;
   y: number;
 }): CaretPoint | undefined => {
-  const doc = document as Document & {
+  const doc: Document & {
     caretPositionFromPoint?: (
       ...args: [x: number, y: number]
     ) => { offsetNode: Node; offset: number } | null;
     caretRangeFromPoint?: (...args: [x: number, y: number]) => Range | null;
-  };
+  } = document;
   if (typeof doc.caretPositionFromPoint === "function") {
     const position = doc.caretPositionFromPoint(x, y);
     return position

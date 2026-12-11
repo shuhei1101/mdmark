@@ -200,9 +200,9 @@ test("test_normal", async () => {
 // 指定しなかった部品は dist/index.js の隣の配布ファイルから読み込む（正常系）
 test("test_normal_when_partially_set", async () => {
   // 準備
-  const mdmark = (await import(
+  const mdmark: Built = await import(
     /* @vite-ignore */ `${distUrl("index.js")}?case=partially-set`
-  )) as Built;
+  );
   const view = await importAsBlob<PartModule>("view.js");
   performance.clearResourceTimings();
   const el = createElement();
@@ -309,9 +309,9 @@ test("test_error_when_url_unresolvable", async () => {
 // 名前か関数が誤っている呼び出しは記録せずに TypeError を投げる（異常系）
 test("test_error_when_args_invalid", async () => {
   // 準備
-  const mdmark = (await import(
+  const mdmark: Built = await import(
     /* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`
-  )) as Built;
+  );
   const set = mdmark.setPartModuleLoader as (
     ...args: [name: unknown, loader: unknown]
   ) => void;
@@ -331,9 +331,9 @@ test("test_error_when_args_invalid", async () => {
 test("test_normal_when_mermaid_set", async () => {
   // 準備
   const mdmark = await importAsBlob<Built>("index.js");
-  const mermaid = (await import(
+  const mermaid: PartModule = await import(
     /* @vite-ignore */ MERMAID_MODULE_URL
-  )) as PartModule;
+  );
   const loader = vi.fn(async () => mermaid);
   performance.clearResourceTimings();
   const el = createElement();

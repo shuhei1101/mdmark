@@ -89,8 +89,8 @@ const wordEnd = (options: {
   end: number;
 }): number => {
   const { body, offsets } = options;
-  const previous = offsets[options.end - 1] as number;
-  let end = offsets[options.end] as number;
+  const previous: number = offsets[options.end - 1];
+  let end: number = offsets[options.end];
   while (end > previous + 1 && body[end - 1] === "\r") {
     end -= 1;
   }
@@ -279,7 +279,7 @@ const decodeJsonChar = ({
   decoded: string;
   length: number;
 } => {
-  const char = raw[position] as string;
+  const char: string = raw[position];
   if (char !== "\\") {
     return { decoded: char, length: 1 };
   }
@@ -360,7 +360,7 @@ const definitionTerms = (options: {
   const found: Found[] = [];
   for (const string of jsonStrings(raw)) {
     for (const match of string.text.matchAll(/\{\{(.+?)\}\}/g)) {
-      const word = match[1] as string;
+      const word: string = match[1];
       const meaning = dictionary.term(word)?.meaning;
       if (meaning === undefined || meaning === "") {
         continue;
@@ -435,7 +435,7 @@ export const diagramTermMatches = (options: {
       if (isRetiredDiagram((part[1] as string).toLowerCase())) {
         continue;
       }
-      const definition = part[2] as string;
+      const definition: string = part[2];
       found.push(
         ...definitionTerms({
           raw: definition,
@@ -474,7 +474,7 @@ const mermaidTexts = ({
     }
     return [...line.matchAll(FLOW_LABEL)].flatMap((match) => {
       const index = match.slice(1).findIndex((group) => group !== undefined);
-      const text = match[index + 1] as string;
+      const text: string = match[index + 1];
       const open = match[0].indexOf(text);
       return [{ start: match.index + open, text }];
     });
@@ -648,7 +648,7 @@ const locate = (options: {
 } => {
   const { found, lineStarts } = options;
   const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
-  const lineStart = lineStarts[lineIndex] as number;
+  const lineStart: number = lineStarts[lineIndex];
   return {
     text: found.word,
     line: lineIndex + 1,

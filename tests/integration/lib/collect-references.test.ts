@@ -188,13 +188,13 @@ test("test_normal_when_frontmatter", async () => {
 test("test_normal_when_frontmatter_metadata", async () => {
   // 準備
   const { collectReferences } = await loadBuilt();
-  const index = {
+  const index: MdmarkIndex = {
     ...INDEX,
     docs: [
       { id: "arch", path: "設計/arch.md" },
       ...INDEX.docs.filter((doc) => doc.id !== "arch"),
     ],
-  } as MdmarkIndex;
+  };
   const documents: Record<string, string> = {
     "設計/arch.md": [
       "---",

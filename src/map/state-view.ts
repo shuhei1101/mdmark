@@ -107,7 +107,7 @@ export const attachMapState = ({
             (id) => kinds.get(id) === "state",
           );
           if (picked.length !== 1) return undefined;
-          const only = picked[0] as string;
+          const only: string = picked[0];
           const near = chart.edges.filter(
             (edge) =>
               !edge.id.startsWith("n") &&

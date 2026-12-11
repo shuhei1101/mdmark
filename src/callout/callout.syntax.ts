@@ -81,7 +81,7 @@ const removeTitleLine = ({
   tokens: Token[];
   openIndex: number;
 }): Token[] => {
-  const inline = tokens[openIndex + 2] as Token;
+  const inline: Token = tokens[openIndex + 2];
   const children = inline.children ?? [];
   const lineEnd = children.findIndex((child) => child.type === "softbreak");
   // 1 行目と、その後の改行を削除する

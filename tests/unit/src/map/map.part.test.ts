@@ -126,7 +126,7 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
   // 準備（区間の長さが 40・100・20 の線 1 本）
   const { renderMapFlow } = await loadParts();
   const args = await flowArgs();
-  const first = args.layout.wires[0] as (typeof args.layout.wires)[number];
+  const first: (typeof args.layout.wires)[number] = args.layout.wires[0];
   const layout = {
     ...args.layout,
     wires: [
@@ -2006,7 +2006,7 @@ test("test_rewire_map_architecture", async () => {
   );
   for (const item of layout.wires) {
     for (const [index, point] of item.points.slice(1).entries()) {
-      const previous = item.points[index] as [number, number];
+      const previous: [number, number] = item.points[index];
       expect(point[0] === previous[0] || point[1] === previous[1]).toBe(true);
     }
   }
@@ -2019,7 +2019,7 @@ test("test_rewire_map_architecture", async () => {
   const api = node("api") as { x: number; y: number; w: number; h: number };
   expect(atSide({ point: r2.at(-1), rect: api, side: "top" })).toBe(true);
   for (const [index, point] of r2.slice(1).entries()) {
-    const previous = r2[index] as [number, number];
+    const previous: [number, number] = r2[index];
     expect(
       crossesRect([point, previous], api),
       `r2 の ${index + 1} 本目の区間`,
@@ -2676,7 +2676,7 @@ const polylineEntersRect = ({
   const inside = ({ x, y }: { x: number; y: number }) =>
     x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
   return points.slice(1).some((...[point, k]) => {
-    const previous = points[k] as [number, number];
+    const previous: [number, number] = points[k];
     for (let step = 0; step <= 20; step += 1) {
       const x = previous[0] + ((point[0] - previous[0]) * step) / 20;
       const y = previous[1] + ((point[1] - previous[1]) * step) / 20;

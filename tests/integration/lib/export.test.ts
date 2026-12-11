@@ -448,9 +448,9 @@ const embeddedAliasIds = (html: string): string[] => {
   const payload = /<script[^>]*id="zq-payload"[^>]*>([\s\S]*?)<\/script>/.exec(
     html,
   )?.[1];
-  const parsed = JSON.parse(payload ?? "{}") as {
+  const parsed: {
     aliases?: Array<{ id: string }>;
-  };
+  } = JSON.parse(payload ?? "{}");
   return (parsed.aliases ?? []).map((alias) => alias.id);
 };
 

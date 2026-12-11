@@ -64,7 +64,7 @@ export const tabBoundaryBlock = (options: {
 export const tabBoundaryOf = (
   token: Token | undefined,
 ): TabBoundary | undefined => {
-  const meta = token?.meta as Record<string, unknown> | null | undefined;
+  const meta: Record<string, unknown> | null | undefined = token?.meta;
   return token?.type === "html_block"
     ? (meta?.[TAB_BOUNDARY_KEY] as TabBoundary | undefined)
     : undefined;

@@ -136,7 +136,7 @@ const placeTable = async (
 ): Promise<TableElement> => {
   await loadBuilt();
   const container = document.createElement("div");
-  const element = document.createElement("mdmark-table") as TableElement;
+  const element: TableElement = document.createElement("mdmark-table");
   if (options.display !== false) {
     element.style.display = "block";
   }
@@ -792,9 +792,9 @@ const stateOptions = (element: Element): string[] => {
 // sortOrder を持つ列を押すと番号の順に並べ、state.sort で描いた直後も同じ順にする（正常系（値ごとの並べ替えの順））
 test("test_normal_when_sort_order_specified", async () => {
   // 準備
-  const element = (await placeTable()) as TableElement & {
+  const element: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable();
   const plain = await placeTable();
   await assign({
     element,
@@ -1130,9 +1130,9 @@ test("test_normal_when_state_restored", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const first = await placeTable();
-  const second = (await placeTable()) as TableElement & {
+  const second: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable();
   const spec = {
     columns: columns(),
     rows: rows(),
@@ -1542,9 +1542,9 @@ const shortRows = (): MdmarkTableRow[] =>
 // 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う（正常系（狭い幅で列を隠す））
 test("test_normal_when_columns_hidden_by_width", async () => {
   // 準備: 要素は `.mdmark` の外に配置し、`display` を指定しない
-  const element = (await placeTable({ display: false })) as TableElement & {
+  const element: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable({ display: false });
   await assign({
     element,
     spec: {
@@ -1617,9 +1617,9 @@ test("test_normal_when_columns_hidden_by_width", async () => {
 // 並べ替えをオフにした列だけ並べ替えのボタンを出さず、その列を指す状態の並べ替えも無視する（正常系（列ごとに並べ替えをオフにする））
 test("test_normal_when_column_sort_disabled", async () => {
   // 準備
-  const element = (await placeTable()) as TableElement & {
+  const element: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable();
   const actions: MdmarkTableColumn = {
     key: "actions",
     title: "操作",
@@ -2086,9 +2086,9 @@ test("test_normal_when_key_messages_given", async () => {
 test("test_normal_when_array_column_rendered", async () => {
   // 準備
   const first = await placeTable();
-  const second = (await placeTable()) as TableElement & {
+  const second: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable();
   const tags = [["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]];
   const states = ["完了", "blocked", "未着手", "archived", "進行中"];
   const data = rows().map((...[row, index]) => ({
@@ -2209,9 +2209,9 @@ test("test_normal_when_array_column_rendered", async () => {
 // columns[].pinned で描いた直後にピン止めし、state.pinned を代入するとその値だけでピン止めの列を決める（正常系（表の状態のピン止めを列の定義より優先する））
 test("test_normal_when_state_pinned_overrides_column", async () => {
   // 準備
-  const element = (await placeTable()) as TableElement & {
+  const element: TableElement & {
     state?: MdmarkTableState;
-  };
+  } = await placeTable();
   const states = recordStates(element);
   const pressedKeys = (): string[] =>
     ["title", "state", "owner", "updated"].filter(

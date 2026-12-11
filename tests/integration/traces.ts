@@ -135,9 +135,9 @@ export const reportTraces = (html: string): TraceReport => {
   if (!match?.[2]) {
     throw new Error("#zq-payload が無い");
   }
-  const payload = JSON.parse(match[2]) as Record<string, unknown> & {
+  const payload: Record<string, unknown> & {
     docs: Array<{ rendered: { html: string }; pureMarkdown: string }>;
-  };
+  } = JSON.parse(match[2]);
   const {
     index: _index,
     references: _references,

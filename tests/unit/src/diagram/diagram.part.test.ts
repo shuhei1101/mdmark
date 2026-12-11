@@ -421,7 +421,7 @@ test("test_legend_for_when_chart_types_added", async () => {
   // 準備
   const { legendFor } = await loadDiagram();
   const base = { title: "タイトル", scope: "範囲", updated: "2026-11-03" };
-  const combo = {
+  const combo: MdmarkChartDefinition = {
     ...base,
     type: "combo",
     x: { label: "月", ticks: ["1", "2"] },
@@ -431,16 +431,16 @@ test("test_legend_for_when_chart_types_added", async () => {
       { name: "件数", points: [1, 2], as: "bar" },
       { name: "割合", points: [3, 4], as: "line", axis: "y2" },
     ],
-  } as MdmarkChartDefinition;
-  const bubble = {
+  };
+  const bubble: MdmarkChartDefinition = {
     ...base,
     type: "bubble",
     x: { label: "横" },
     y: { label: "縦" },
     size: { label: "件数" },
     series: [{ name: "問い合わせ", points: [[1, 2, 3]] }],
-  } as MdmarkChartDefinition;
-  const donut = {
+  };
+  const donut: MdmarkChartDefinition = {
     ...base,
     type: "donut",
     unit: " 件",
@@ -448,7 +448,7 @@ test("test_legend_for_when_chart_types_added", async () => {
       { name: "回答した", value: 186 },
       { name: "回した", value: 92 },
     ],
-  } as MdmarkChartDefinition;
+  };
   // 実行
   const comboLabels = legendFor(combo).map((item) => item.label);
   const bubbleLabels = legendFor(bubble).map((item) => item.label);

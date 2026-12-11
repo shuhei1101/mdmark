@@ -261,13 +261,13 @@ test("test_render_document_when_references_docs", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "arch", path: "arch.md", title: "アーキテクチャ" },
       { id: "api", path: "api.md" },
     ],
-  } as MdmarkIndex;
+  };
   const references = {
     backlinks: { arch: ["api"] },
     glossary: [],
@@ -295,13 +295,13 @@ test("test_render_document_when_index_title_missing", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "arch", path: "arch.md", title: "アーキテクチャ" },
       { id: "api", path: "api.md", related: ["arch"] },
     ],
-  } as MdmarkIndex;
+  };
   // 実行
   const { html } = renderDocument({
     markdown: "# アーキテクチャ\n\n本文\n",
@@ -317,7 +317,7 @@ test("test_render_document_when_index_title_missing", async () => {
 test("test_render_document_with_path", async () => {
   // 準備
   const { renderDocument } = await loadRender();
-  const aliases = [
+  const aliases: MdmarkAlias[] = [
     {
       alias_type: "term",
       row: "terms",
@@ -327,7 +327,7 @@ test("test_render_document_with_path", async () => {
       description: "HTML コメントで記載する指定",
       details: [{ title: "a", href: "docs/guide/a.md" }],
     },
-  ] as MdmarkAlias[];
+  ];
   // 実行
   const { html } = renderDocument({
     markdown: '<!-- glossary: {"alias_row": "terms"} -->\n',

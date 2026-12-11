@@ -86,7 +86,7 @@ type CommentsElement = HTMLElement & {
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
 const createComments = (): CommentsElement => {
-  const element = document.createElement("mdmark-comments") as CommentsElement;
+  const element: CommentsElement = document.createElement("mdmark-comments");
   element.innerHTML = `<p>${TEXT}</p>`;
   document.body.append(element);
   elements.push(element);

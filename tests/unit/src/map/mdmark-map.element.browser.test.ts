@@ -54,7 +54,7 @@ type MapElement = HTMLElement & {
 
 /** ページに配置した <mdmark-map> */
 const createMap = (): MapElement => {
-  const element = document.createElement("mdmark-map") as MapElement;
+  const element: MapElement = document.createElement("mdmark-map");
   document.body.append(element);
   elements.push(element);
   return element;

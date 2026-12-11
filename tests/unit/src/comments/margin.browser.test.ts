@@ -66,7 +66,7 @@ const lineCenter = ({
   content: HTMLElement;
 }): number => {
   const margin = content.nextElementSibling as HTMLElement;
-  const rect = target.getClientRects()[0] as DOMRect;
+  const rect: DOMRect = target.getClientRects()[0];
   return rect.top - margin.getBoundingClientRect().top + rect.height / 2;
 };
 

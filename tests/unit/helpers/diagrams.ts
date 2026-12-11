@@ -113,10 +113,10 @@ export const WARNINGS_MARKDOWN: string = (() => {
 
 /** 見本のフロー図に、システムの枠と LLM の層の `hint` を加えた定義（モックの `inquiry-groups`）の JSON */
 export const INQUIRY_GROUPS_TEXT: string = (() => {
-  const definition = JSON.parse(INQUIRY_TEXT) as {
+  const definition: {
     frame: Record<string, unknown>;
     lanes: Array<Record<string, unknown>>;
-  };
+  } = JSON.parse(INQUIRY_TEXT);
   definition.frame = {
     ...definition.frame,
     hint: "メールの受け取りから返信までを受け持つ範囲",

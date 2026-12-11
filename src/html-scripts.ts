@@ -64,9 +64,9 @@ export const loadTranspiler = (options: {
   }
   const loading = importModule(url).then((module) => {
     const exports = module as { default?: unknown } | undefined;
-    const library = (exports?.default ?? exports) as
+    const library:
       | (Partial<Transpiler> & { disableScriptTags?: () => void })
-      | undefined;
+      | undefined = exports?.default ?? exports;
     if (typeof library?.transform !== "function") {
       throw new Error(`変換のライブラリに transform がありません: ${url}`);
     }

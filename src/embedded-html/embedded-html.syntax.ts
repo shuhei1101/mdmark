@@ -575,7 +575,7 @@ export const buildEmbeddedHtml = (state: StateCore): void => {
   // 範囲のスクリプトを適用する範囲の、文書の中の通し番号
   let scope = 0;
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     const mark = openHtmlMark(token);
     if (!mark) {
       out.push(token);

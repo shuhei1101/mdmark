@@ -312,7 +312,7 @@ export const attachDiff = (options: {
     const failed: DiffRevision[] = [];
     const texts: string[] = [];
     settled.forEach((...[item, position]) => {
-      const revision = pair[position] as DiffRevision;
+      const revision: DiffRevision = pair[position];
       if (item.status === "rejected" || typeof item.value !== "string") {
         failed.push(revision);
         console.error(

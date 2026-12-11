@@ -198,7 +198,7 @@ export const loadConfig = async (options: {
     isFile,
     explicitName: "mdmark.configPath",
   });
-  const config = layered.config as Record<string, unknown>;
+  const config: Record<string, unknown> = layered.config;
   const first = layered.issues[0];
   const problem: ConfigProblem | undefined = layered.unreadable
     ? { ...layered.unreadable }

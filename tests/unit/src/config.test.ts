@@ -392,7 +392,7 @@ test("test_resolve_config_when_html_scripts_url_given", async () => {
 test("test_resolve_config_when_diagram_placement_given", async () => {
   // 準備
   const { resolveConfig } = await loadConfig();
-  const top = { tooltips: { diagramPlacement: "top" } } as MdmarkConfig;
+  const top: MdmarkConfig = { tooltips: { diagramPlacement: "top" } };
   const unknown = {
     tooltips: { diagramPlacement: "left" },
   } as unknown as MdmarkConfig;

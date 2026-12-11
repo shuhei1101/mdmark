@@ -356,15 +356,15 @@ const columnMismatches = ({
 test("test_mark_schemas_match_er", async () => {
   // 準備
   const { MARK_SCHEMAS } = await loadMarkSchema();
-  const schemas = MARK_SCHEMAS as Record<string, SchemaNode>;
+  const schemas: Record<string, SchemaNode> = MARK_SCHEMAS;
   const files = readdirSync(ER_DIR).filter((file) =>
     /^ER-477-\d+\.yaml$/.test(file),
   );
   // 実行
   const mismatches = files.flatMap((file) => {
-    const er = parse(readFileSync(join(ER_DIR, file), "utf8")) as {
+    const er: {
       tables: { name: string; columns: ErColumn[] }[];
-    };
+    } = parse(readFileSync(join(ER_DIR, file), "utf8"));
     return er.tables.flatMap((table) => {
       const name = table.name.replaceAll("_", "-");
       const schema = schemas[name];

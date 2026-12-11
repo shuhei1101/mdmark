@@ -82,7 +82,7 @@ const readItem = ({
     (...[child, index]) => index > openIndex && child.type === "link_close",
   );
   if (openIndex >= 0 && closeIndex > openIndex) {
-    const open = rest[openIndex] as Token;
+    const open: Token = rest[openIndex];
     const inner = rest.slice(openIndex + 1, closeIndex);
     const autolinked = AUTOLINK_MARKUPS.includes(open.markup);
     const title = autolinked
@@ -201,7 +201,7 @@ export const buildCardGrid = (state: StateCore): void => {
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     const mark = markOf(token);
     if (mark?.name !== "cards" || mark.closing) {
       out.push(token);

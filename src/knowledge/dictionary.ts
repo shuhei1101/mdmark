@@ -377,7 +377,7 @@ const wordTableOf = (words: string[]): WordTable => {
   for (const key of [...passed.keys()].sort(
     (...[a, b]) => b.length - a.length,
   )) {
-    const head = key[0] as string;
+    const head: string = key[0];
     byHead.set(head, [...(byHead.get(head) ?? []), key]);
   }
   const table = { passed, byHead };
@@ -418,7 +418,7 @@ export const findWords = ({
     if (start < skipTo) {
       return;
     }
-    const from = heads[position] as number;
+    const from: number = heads[position];
     // その位置の文字で始まる単語だけを長い順に比べる
     const key = byHead
       .get(normalized[from] ?? "")

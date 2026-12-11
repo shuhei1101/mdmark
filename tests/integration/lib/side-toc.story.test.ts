@@ -299,7 +299,7 @@ test("test_fixed_changed", async () => {
     .locator('.mdmark-side-toc-list a[data-heading-id="steps"]')
     .evaluate((link) => {
       const marker = link.querySelector(".mdmark-side-toc-changed");
-      const right = (marker?.getBoundingClientRect().right ?? 0) as number;
+      const right: number = marker?.getBoundingClientRect().right ?? 0;
       const style = getComputedStyle(link);
       return (
         link.getBoundingClientRect().right -

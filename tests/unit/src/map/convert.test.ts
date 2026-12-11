@@ -193,9 +193,9 @@ test("test_read_retired_definition", async () => {
 test("test_read_retired_definition_when_wire_end_missing", async () => {
   // 準備
   const { readRetiredDefinition } = await loadConvert();
-  const definition = JSON.parse(INQUIRY_TEXT) as {
+  const definition: {
     wires: Array<Record<string, unknown>>;
-  };
+  } = JSON.parse(INQUIRY_TEXT);
   definition.wires = definition.wires.map((wire) =>
     wire.id === "w-mail" ? { ...wire, to: "recieve" } : wire,
   );
@@ -213,9 +213,9 @@ test("test_read_retired_definition_when_wire_end_missing", async () => {
 test("test_flow_to_map", async () => {
   // 準備
   const { flowToMap, readRetiredDefinition } = await loadConvert();
-  const source = JSON.parse(INQUIRY_TEXT) as {
+  const source: {
     nodes: Array<Record<string, unknown>>;
-  };
+  } = JSON.parse(INQUIRY_TEXT);
   source.nodes.push({
     id: "spec",
     kind: "external",

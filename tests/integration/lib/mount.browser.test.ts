@@ -2064,7 +2064,7 @@ const cellBox = (cell: Element): { left: number; width: number } => {
 const checkStickyRows = async (mode: "timeline" | "script"): Promise<void> => {
   if (mode === "script") {
     // `animation-timeline` を持たないブラウザの代わりに、その問い合わせだけを偽にする
-    const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
+    const supports: (...args: string[]) => boolean = CSS.supports.bind(CSS);
     vi.spyOn(CSS, "supports").mockImplementation(((...args: string[]) =>
       args[0]?.includes("animation-timeline")
         ? false
@@ -2215,7 +2215,7 @@ test("test_normal_when_table_header_stuck", async () => {
 
 /** `animation-timeline` を持たないブラウザの代わりに、その問い合わせだけを偽にする */
 const mockNoTimeline = (): void => {
-  const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
+  const supports: (...args: string[]) => boolean = CSS.supports.bind(CSS);
   vi.spyOn(CSS, "supports").mockImplementation(((...args: string[]) =>
     args[0]?.includes("animation-timeline")
       ? false
@@ -16120,10 +16120,10 @@ test("test_normal_when_chart_item_tooltip", async () => {
     owner.focus();
     const tip = tipOf(owner);
     expect(tip.hidden, String(index)).toBe(false);
-    const definition = ADDED_CHART_DEFINITIONS[index] as {
+    const definition: {
       series?: Array<{ name: string }>;
       items?: Array<{ name: string }>;
-    };
+    } = ADDED_CHART_DEFINITIONS[index];
     const names = [
       ...(definition.series ?? []),
       ...(definition.items ?? []),
@@ -20250,7 +20250,7 @@ const mapPolylineEntersRect = ({
     y > rect.y + 0.5 &&
     y < rect.y + rect.h - 0.5;
   return points.slice(1).some((...[point, k]) => {
-    const previous = points[k] as [number, number];
+    const previous: [number, number] = points[k];
     for (let step = 0; step <= 20; step += 1) {
       const x = previous[0] + ((point[0] - previous[0]) * step) / 20;
       const y = previous[1] + ((point[1] - previous[1]) * step) / 20;
@@ -21858,8 +21858,8 @@ test("test_normal_when_map_items_moved", async () => {
   });
   const before = points(bentWire as SVGPathElement);
   const middle = Math.floor((before.length - 2) / 2);
-  const a = before[middle] as [number, number];
-  const b = before[middle + 1] as [number, number];
+  const a: [number, number] = before[middle];
+  const b: [number, number] = before[middle + 1];
   const horizontal = a[1] === b[1];
   const stage = find<HTMLElement>({
     el: flow(),
@@ -24191,7 +24191,7 @@ const mapWiresThrough = (figure: Element): string[] => {
       const point = path.getPointAtLength((length * i) / 20);
       return ctm ? new DOMPoint(point.x, point.y).matrixTransform(ctm) : point;
     });
-    const first = points[0] as DOMPoint;
+    const first: DOMPoint = points[0];
     const last = points.at(-1) as DOMPoint;
     const ends = nodes
       .map((node) => node.getBoundingClientRect())
@@ -28768,7 +28768,7 @@ test("test_normal_when_markdown_buttons_off", async () => {
 
 /** 構成図の補足（`DATA`）に、キーを足した補足の JSON */
 const mapDataWith = (extra: Record<string, unknown>): string => {
-  const data = JSON.parse(MAP_DATA) as Record<string, unknown>;
+  const data: Record<string, unknown> = JSON.parse(MAP_DATA);
   const layout = (data.layout ?? {}) as Record<string, unknown>;
   const extraLayout = (extra.layout ?? {}) as Record<string, unknown>;
   return JSON.stringify({

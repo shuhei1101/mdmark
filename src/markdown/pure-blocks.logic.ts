@@ -189,7 +189,7 @@ const markBlock = (options: {
   features: Record<string, boolean>;
 }): { block: PureBlock; next: number } => {
   const { ranges, index, lines, features } = options;
-  const first = ranges[index] as Range;
+  const first: Range = ranges[index];
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
   let last = head.closing
     ? index
@@ -242,7 +242,7 @@ export const splitPureBlocks = (options: {
   const blocks: PureBlock[] = [];
   let index = 0;
   while (index < ranges.length) {
-    const range = ranges[index] as Range;
+    const range: Range = ranges[index];
     if (leadingMark(range)) {
       const { block, next } = markBlock({ ranges, index, lines, features });
       blocks.push(block);

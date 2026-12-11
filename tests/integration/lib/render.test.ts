@@ -3989,12 +3989,12 @@ test("test_normal_when_inline_notations", async () => {
 test("test_normal_when_icon_nodes", async () => {
   // 準備
   const render = await loadRender();
-  const icons = {
+  const icons: Record<string, Array<[string, Record<string, string>]>> = {
     sailboat: [
       ["path", { d: "M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z" }],
       ["path", { d: "M21 14 10 2 3 14h18Z", onclick: "x" }],
     ],
-  } as Record<string, Array<[string, Record<string, string>]>>;
+  };
   // 実行
   const html = render("`icon:sailboat`\n", { icons });
   // 検証
@@ -5671,7 +5671,7 @@ test("test_normal_when_id_link_resolved", async () => {
 });
 
 /** 行 `terms` の term のエイリアス 2 件（マーカー・機能）と、行 `docs` の doc のエイリアス 1 件 */
-const ALIAS_ROW_ALIASES = [
+const ALIAS_ROW_ALIASES: MdmarkAlias[] = [
   {
     alias_type: "term",
     row: "terms",
@@ -5703,7 +5703,7 @@ const ALIAS_ROW_ALIASES = [
     aliases: [],
     description: "使用方法の文書",
   },
-] as MdmarkAlias[];
+];
 
 // alias_row のマーカーの場所に、その行の term のエイリアスから用語集の表を描く（正常系）
 test("test_normal_when_glossary_alias_row", async () => {

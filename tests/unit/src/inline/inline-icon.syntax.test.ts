@@ -42,10 +42,9 @@ test("test_build_inline_icons_when_invalid_name", () => {
 test("test_build_inline_icons_when_icon_nodes", () => {
   // 準備
   const markdown = "`icon:sailboat`\n";
-  const icons = { sailboat: [["path", { d: "M22 18H2" }]] } as Record<
-    string,
-    Array<[string, Record<string, string>]>
-  >;
+  const icons: Record<string, Array<[string, Record<string, string>]>> = {
+    sailboat: [["path", { d: "M22 18H2" }]],
+  };
   // 実行
   const { html } = renderDoc({
     markdown,

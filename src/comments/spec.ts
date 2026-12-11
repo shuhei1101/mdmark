@@ -82,9 +82,8 @@ export const checkCommentStore = ({
   store: unknown;
   name: string;
 }): void => {
-  const record = (store ?? {}) as Partial<
-    Record<keyof MdmarkCommentStore, unknown>
-  >;
+  const record: Partial<Record<keyof MdmarkCommentStore, unknown>> =
+    store ?? {};
   if (typeof record.load !== "function" || typeof record.save !== "function") {
     throw new TypeError(
       `${name} は load と save の関数を持つオブジェクトで指定してください`,

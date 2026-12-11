@@ -36,11 +36,12 @@ type MigrateRetiredDiagrams = (options: {
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateRetiredDiagrams =
   async (): Promise<MigrateRetiredDiagrams> => {
-    const module = (await import(
-      /* @vite-ignore */ pathToFileURL(
-        join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
-      ).href
-    )) as { migrateRetiredDiagrams: MigrateRetiredDiagrams };
+    const module: { migrateRetiredDiagrams: MigrateRetiredDiagrams } =
+      await import(
+        /* @vite-ignore */ pathToFileURL(
+          join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+        ).href
+      );
     return module.migrateRetiredDiagrams;
   };
 
@@ -114,10 +115,10 @@ test("test_migrate_retired_diagrams", async () => {
     );
   }
   const text = await readFile(folder.configPath, "utf8");
-  const config = parse(text) as {
+  const config: {
     build: unknown;
     map: { kinds: unknown; lines: unknown };
-  };
+  } = parse(text);
   expect(text.startsWith(CONFIG)).toBe(true);
   expect(config.build).toEqual((parse(CONFIG) as { build: unknown }).build);
   expect(config.map.kinds).toEqual(RETIRED_KINDS);
@@ -143,9 +144,9 @@ test("test_migrate_retired_diagrams_when_kind_defined", async () => {
   // 実行
   await migrateRetiredDiagrams({ ...folder, convert });
   // 検証
-  const config = parse(await readFile(folder.configPath, "utf8")) as {
+  const config: {
     map: { kinds: Record<string, unknown> };
-  };
+  } = parse(await readFile(folder.configPath, "utf8"));
   expect(config.map.kinds.llm).toEqual({ label: "AI" });
   expect(config.map.kinds.script).toEqual(RETIRED_KINDS.script);
 });
@@ -209,11 +210,11 @@ test("test_migrate_retired_diagrams_when_bundled", async () => {
   // 準備
   const migrateRetiredDiagrams = await loadMigrateRetiredDiagrams();
   const convert = await loadConvert();
-  const bundled = (await import(
+  const bundled: { convertRetiredDiagrams: Convert } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
     ).href
-  )) as { convertRetiredDiagrams: Convert };
+  );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();
   // 実行

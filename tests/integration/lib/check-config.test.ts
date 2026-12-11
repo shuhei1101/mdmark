@@ -655,10 +655,10 @@ test("test_normal_when_diagram_drift", async () => {
   // 準備
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
-  const chart = JSON.parse(REPLY_TIME_TEXT) as {
+  const chart: {
     x: { ticks: string[] };
     series: Array<{ points: number[] }>;
-  };
+  } = JSON.parse(REPLY_TIME_TEXT);
   chart.x.ticks = chart.x.ticks.slice(0, 4);
   chart.series = chart.series.map((series) => ({
     ...series,

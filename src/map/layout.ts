@@ -1149,10 +1149,10 @@ const createHeap = (): Heap => {
       if (length === 0) {
         return undefined;
       }
-      const top = values[0] as number;
+      const top: number = values[0];
       length -= 1;
-      const cost = costs[length] as number;
-      const value = values[length] as number;
+      const cost: number = costs[length];
+      const value: number = values[length];
       let i = 0;
       for (;;) {
         const l = i * 2 + 1;
@@ -2307,7 +2307,7 @@ const keepEnd = ({
   original: { end: [number, number]; next: [number, number] };
 }): Array<[number, number]> => {
   const { end, next } = original;
-  const moved = points[0] as [number, number];
+  const moved: [number, number] = points[0];
   if (moved[0] === end[0] && moved[1] === end[1]) return points;
   // 端点を含む区間が伸びる向き（0 は横、1 は縦）と、端点から離れる向き
   const axis = end[1] === next[1] ? 0 : 1;
@@ -2361,7 +2361,7 @@ export const separateWires = (
   for (const bundle of bundlesOf(segmentsOf(wires))) {
     const skipped = new Set(
       bundle.members.flatMap((member) => {
-        const wire = wires[member.wire] as PlacedWire;
+        const wire: PlacedWire = wires[member.wire];
         return [wire.from, wire.to].flatMap((id) => [
           id,
           ...(ancestorsOf.get(id) ?? []),
@@ -2521,7 +2521,7 @@ export const spreadWireEnds = (layout: MapLayout): MapLayout["wires"] => {
   for (const ends of wireEndGroups(wires)) {
     if (ends.length < 2) continue;
     const sorted = [...ends].sort((...[a, b]) => a.order - b.order);
-    const first = sorted[0] as WireEnd;
+    const first: WireEnd = sorted[0];
     const points = (wires[first.wire] as PlacedWire).points;
     const origin = (first.head ? points[0] : points.at(-1)) as [number, number];
     const span = sideSpanOf({
@@ -2530,7 +2530,7 @@ export const spreadWireEnds = (layout: MapLayout): MapLayout["wires"] => {
       axis: first.axis,
     });
     sorted.forEach((...[end, index]) => {
-      const wire = wires[end.wire] as PlacedWire;
+      const wire: PlacedWire = wires[end.wire];
       wire.points = moveEnd({
         points: wire.points,
         end: {

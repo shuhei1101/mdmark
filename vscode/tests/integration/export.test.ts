@@ -285,11 +285,11 @@ suite("HTML に書き出す", () => {
     );
     assert.ok(!source.includes("原本だけの目印 6"));
     assert.ok(!source.includes("<!-- map"));
-    const data = JSON.parse(
+    const data: Record<string, unknown> = JSON.parse(
       source.match(
         /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
       )?.[1] ?? "{}",
-    ) as Record<string, unknown>;
+    );
     assert.ok(!("markdown" in data));
     assert.ok("rendered" in data);
     assert.ok("pureMarkdown" in data);

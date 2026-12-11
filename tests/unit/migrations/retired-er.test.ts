@@ -34,11 +34,11 @@ type MigrateRetiredEr = (options: {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateRetiredEr = async (): Promise<MigrateRetiredEr> => {
-  const module = (await import(
+  const module: { migrateRetiredEr: MigrateRetiredEr } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
     ).href
-  )) as { migrateRetiredEr: MigrateRetiredEr };
+  );
   return module.migrateRetiredEr;
 };
 
@@ -177,11 +177,11 @@ test("test_migrate_retired_er_when_bundled", async () => {
   // 準備
   const migrateRetiredEr = await loadMigrateRetiredEr();
   const convert = await loadConvert();
-  const bundled = (await import(
+  const bundled: { convertRetiredEr: Convert } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
     ).href
-  )) as { convertRetiredEr: Convert };
+  );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();
   // 実行

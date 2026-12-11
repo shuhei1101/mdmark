@@ -174,9 +174,7 @@ export const loadGlossary = async ({
 }): Promise<Glossary> => {
   const { configPath } = options;
   const raw = await readYaml({ $, path: configPath });
-  const config = (
-    typeof raw === "object" && raw !== null ? raw : {}
-  ) as CliConfig;
+  const config: CliConfig = typeof raw === "object" && raw !== null ? raw : {};
   const configDir = dirOf(configPath);
   if (typeof config.index !== "string") {
     throw new GlossaryError(

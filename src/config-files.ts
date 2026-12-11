@@ -1012,7 +1012,7 @@ const mapConfigPaths = ({
       ]),
     ) as CliConfig["libraries"];
   }
-  const nested = result as Record<string, unknown>;
+  const nested: Record<string, unknown> = result;
   for (const [key, pathKey] of NESTED_PATH_KEYS) {
     const mapped = mapNestedPath({ value: config[key], key: pathKey, map });
     if (mapped !== undefined) {

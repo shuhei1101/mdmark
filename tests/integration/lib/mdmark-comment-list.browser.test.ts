@@ -108,9 +108,9 @@ const actions = (): MdmarkCommentListAction[] => [
 const placeList = async (): Promise<CommentListElement> => {
   await loadBuilt();
   const wrapper = document.createElement("div");
-  const element = document.createElement(
+  const element: CommentListElement = document.createElement(
     "mdmark-comment-list",
-  ) as CommentListElement;
+  );
   element.style.display = "block";
   element.style.width = `${LIST_WIDTH}px`;
   const after = document.createElement("p");

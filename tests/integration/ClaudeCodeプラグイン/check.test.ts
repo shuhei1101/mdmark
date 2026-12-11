@@ -104,7 +104,7 @@ test("test_normal_when_drift", async () => {
   const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
+  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
   expect(
     issues.map((issue) => `${issue.file}:${issue.where}:${issue.kind}`),
   ).toEqual([
@@ -142,7 +142,7 @@ test("test_normal_when_base_given", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
+  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
     file: "b.mark.md",
@@ -196,7 +196,7 @@ test("test_normal_when_plain_md_has_marks", async () => {
   const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
+  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
     file: "b.md",
@@ -276,8 +276,8 @@ test("test_normal_when_text_and_key", async () => {
   // 検証
   expect(byText.isError).toBe(false);
   expect(byKey.isError).toBe(false);
-  const textIssues = JSON.parse(byText.texts[0] ?? "").issues as Issue[];
-  const keyIssues = JSON.parse(byKey.texts[0] ?? "").issues as Issue[];
+  const textIssues: Issue[] = JSON.parse(byText.texts[0] ?? "").issues;
+  const keyIssues: Issue[] = JSON.parse(byKey.texts[0] ?? "").issues;
   expect(
     textIssues.map(({ file, where, kind }) => ({ file, where, kind })),
   ).toEqual([{ file: "-", where: "3", kind: "unknown_mark" }]);
@@ -333,7 +333,7 @@ test("test_normal_when_include_targets_missing", async () => {
   const check = tools.find((tool) => tool.name === "check");
   expect(check?.description).toContain("include のマーカーの取り込み先");
   expect(result.isError).toBe(false);
-  const issues = JSON.parse(result.texts[0] ?? "").issues as Issue[];
+  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
   expect(
     issues.filter((issue) => issue.kind === "include_target_missing"),
   ).toHaveLength(3);

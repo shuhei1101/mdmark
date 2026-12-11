@@ -497,7 +497,7 @@ test("test_draw_mermaid_diagram", async () => {
   expect(scope.querySelectorAll("svg[id]")).toHaveLength(1);
   expect(scope.querySelector(".mdmark-mermaid-print")).toBeNull();
   expect(initialize).toHaveBeenCalledTimes(1);
-  const config = initialize.mock.calls[0]?.[0] as Record<string, unknown>;
+  const config: Record<string, unknown> = initialize.mock.calls[0]?.[0];
   expect(config.startOnLoad).toBe(false);
   expect(config.securityLevel).toBe("strict");
   expect(config.theme).toBe("base");
@@ -564,7 +564,7 @@ test("test_draw_mermaid_diagram_when_theme_configured", async () => {
   // 実行
   await drawMermaidDiagram(options);
   // 検証
-  const called = initialize.mock.calls[0]?.[0] as Record<string, unknown>;
+  const called: Record<string, unknown> = initialize.mock.calls[0]?.[0];
   expect(called.theme).toBe("neutral");
   expect(called.themeVariables).toEqual({
     primaryColor: "#e0f2f1",

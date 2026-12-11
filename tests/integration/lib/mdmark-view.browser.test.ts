@@ -613,10 +613,10 @@ test("test_normal_when_sort_order_specified", async () => {
 test("test_error_when_sort_order_invalid", async () => {
   // 準備
   await loadBuilt();
-  const cases = [
+  const cases: unknown[] = [
     { 状態: { 未着手: 1, 完了: "4" } },
     { 優先度: { 高: 1 } },
-  ] as unknown[];
+  ];
   for (const sortOrder of cases) {
     const element = place(document.createElement("mdmark-view") as ViewElement);
     // 実行

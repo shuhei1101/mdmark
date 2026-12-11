@@ -74,7 +74,7 @@ const alignStep = (options: {
   if (at >= body.length) {
     return { offsets: [body.length], at, position: position + 1 };
   }
-  const char = text[position] as string;
+  const char: string = text[position];
   // エスケープ（`\*`）は 2 文字で 1 文字
   if (body[at] === "\\" && body[at + 1] === char) {
     return { offsets: [at], at: at + 2, position: position + 1 };

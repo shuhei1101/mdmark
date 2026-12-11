@@ -90,10 +90,8 @@ export const writeClaudeEnv = async (options: {
   value: string;
 }): Promise<boolean> => {
   const text = await readIfExists(options.path);
-  const settings = (text === undefined ? {} : JSON.parse(text)) as Record<
-    string,
-    unknown
-  >;
+  const settings: Record<string, unknown> =
+    text === undefined ? {} : JSON.parse(text);
   const env = (settings.env ?? {}) as Record<string, unknown>;
   if (env[options.key] === options.value) {
     return false;

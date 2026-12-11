@@ -598,13 +598,13 @@ test("test_to_table_options_when_column_display_options", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const specColumns = [
+  const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
     { ...title, verticalAlign: "top" },
     { ...state, hideMaxWidth: 767, verticalAlign: "top" },
     { ...owner, hideMaxWidth: 767, verticalAlign: "middle" },
     updated,
     { key: "actions", title: "操作", sortable: false },
-  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
+  ];
   // 実行
   const options = toTableOptions({
     spec: {
@@ -812,12 +812,12 @@ test("test_to_table_options_when_sort_order", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const specColumns = [
+  const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
     title,
     { ...state, sortOrder: { 未着手: 1, 完了: 4 } },
     owner,
     updated,
-  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
+  ];
   // 実行
   const options = toTableOptions({
     spec: {
@@ -843,11 +843,11 @@ test("test_to_table_options_when_state_pinned", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
-  const spec = {
+  const spec: Parameters<typeof toTableOptions>[0]["spec"] = {
     columns: [{ ...title, pinned: true }, state, owner, updated],
     rows: rows(),
     features: undefined,
-  } as Parameters<typeof toTableOptions>[0]["spec"];
+  };
   // 実行
   const owned = toTableOptions({ spec, pinned: ["owner"] });
   const none = toTableOptions({ spec, pinned: [] });

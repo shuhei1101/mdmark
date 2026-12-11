@@ -922,9 +922,8 @@ export const watchChildProcesses = (): {
   fromExtension: () => number;
   stop: () => void;
 } => {
-  const childProcess = createRequire(import.meta.url)(
-    "node:child_process",
-  ) as Record<string, (...args: unknown[]) => unknown>;
+  const childProcess: Record<string, (...args: unknown[]) => unknown> =
+    createRequire(import.meta.url)("node:child_process");
   const names = [
     "spawn",
     "exec",

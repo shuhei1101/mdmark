@@ -1722,7 +1722,7 @@ const noteSpan = ({
   note: SequenceNote;
   xs: number[];
 }): [number, number] => {
-  const first = xs[0] as number;
+  const first: number = xs[0];
   if (note.placement === "left") return [first - 170, first - 16];
   if (note.placement === "right") return [first + 16, first + 170];
   return [Math.min(...xs) - 60, Math.max(...xs) + 60];
@@ -2407,8 +2407,8 @@ const longestInner = (points: Point[]): [Point, Point] => {
   ];
   let length = -1;
   for (let at = 1; at < points.length - 2; at++) {
-    const a = points[at] as Point;
-    const b = points[at + 1] as Point;
+    const a: Point = points[at];
+    const b: Point = points[at + 1];
     const size = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (size > length) {
       length = size;
@@ -2504,7 +2504,7 @@ const erEnds = ({
   wire: MapLayout["wires"][number];
   relation: MapErRelation;
 }): Array<[Point, Point, string]> => {
-  const points = wire.points as Point[];
+  const points: Point[] = wire.points;
   return [
     [
       points[0] as Point,
@@ -2601,7 +2601,7 @@ const placeErMarks = ({
   const labels: PlacedText[] = [];
   for (const wire of layout.wires) {
     const relation = byId.get(wire.id);
-    const points = wire.points as Point[];
+    const points: Point[] = wire.points;
     if (!relation || points.length < 2) continue;
     for (const [[x, y], [nx], value] of erEnds({ wire, relation })) {
       const { at, right } = placeCardinality({

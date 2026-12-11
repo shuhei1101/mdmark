@@ -292,7 +292,7 @@ export const buildMapRanges = (state: StateCore): void => {
   };
   for (const { open, close } of ranges) {
     pushOutside(tokens.slice(cursor, open));
-    const openToken = tokens[open] as Token;
+    const openToken: Token = tokens[open];
     const mark = markOf(openToken);
     if (close === -1 || mark === undefined) {
       if (mark)

@@ -81,9 +81,9 @@ suite("拡張機能の配布物を作る", () => {
   test("test_normal", async function () {
     this.timeout(PACKAGE_TIMEOUT_MS + 10000);
     // 準備
-    const manifest = JSON.parse(
+    const manifest: { version: string } = JSON.parse(
       await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
-    ) as { version: string };
+    );
     assert.strictEqual(manifest.version, "0.3.2");
     // 実行
     const check = await runScript({
@@ -95,9 +95,9 @@ suite("拡張機能の配布物を作る", () => {
     assert.strictEqual(check.code, 0);
     assert.strictEqual(packaged.code, 0, packaged.stderr);
     const files = await listVsix(vsix);
-    const packageJson = JSON.parse(
+    const packageJson: { version: string; icon: string } = JSON.parse(
       await readVsix({ path: vsix, name: "extension/package.json" }),
-    ) as { version: string; icon: string };
+    );
     assert.strictEqual(packageJson.version, "0.3.2");
     assert.ok(files.includes(`extension/${packageJson.icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
@@ -117,11 +117,11 @@ suite("拡張機能の配布物を作る", () => {
       join(REPO_ROOT, ".github", "workflows", "vscode-release.yml"),
       "utf8",
     );
-    const workflow = parse(workflowText) as {
+    const workflow: {
       on: { push: { tags: string[] } };
       permissions: { contents: string; "id-token": string };
       jobs: { release: { steps: { name?: string; run?: string }[] } };
-    };
+    } = parse(workflowText);
     assert.deepStrictEqual(workflow.on.push.tags, ["vscode-v*"]);
     assert.strictEqual(workflow.permissions.contents, "write");
     assert.strictEqual(workflow.permissions["id-token"], "write");

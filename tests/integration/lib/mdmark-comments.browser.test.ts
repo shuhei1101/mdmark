@@ -68,7 +68,7 @@ const place = <T extends HTMLElement>(element: T): T => {
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> を配置する */
 const createComments = async (): Promise<CommentsElement> => {
   await loadBuilt();
-  const element = document.createElement("mdmark-comments") as CommentsElement;
+  const element: CommentsElement = document.createElement("mdmark-comments");
   element.innerHTML = `<p>${TEXT}</p>`;
   return place(element);
 };
@@ -408,9 +408,7 @@ test("test_normal_when_match_ignored", async () => {
     { id: "c-3", quote: "「」", prefix: "", suffix: "", body: "" },
   ];
   const [ignored, plain] = ["「」", undefined].map((matchIgnore) => {
-    const element = document.createElement(
-      "mdmark-comments",
-    ) as CommentsElement;
+    const element: CommentsElement = document.createElement("mdmark-comments");
     element.innerHTML = html;
     place(element);
     if (matchIgnore !== undefined) {

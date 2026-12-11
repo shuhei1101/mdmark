@@ -450,7 +450,7 @@ const readImage = ({
   };
 }): WarningItem[] => {
   const { children, position, sole, images, cell } = image;
-  const child = children[position] as Token;
+  const child: Token = children[position];
   const kind = kindOf({ state, src: String(child.attrGet("src") ?? "") });
   const inline =
     child !== sole && !isSoleWithAttributes({ children, position });
@@ -916,7 +916,7 @@ export const buildImageFigures = (state: StateCore): void => {
   const out: Token[] = [];
   let cell = false;
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     cell = cellStateOf({ token, current: cell });
     const inline = tokens[index + 1];
     const close = tokens[index + 2];

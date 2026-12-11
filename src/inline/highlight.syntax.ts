@@ -103,7 +103,7 @@ const moveLoneEquals = ({
       state.tokens[swap + 1]?.type === "mark_close" &&
       swap + 1 < state.tokens.length
     ) {
-      const current = state.tokens[swap] as Token;
+      const current: Token = state.tokens[swap];
       state.tokens[swap] = state.tokens[swap + 1] as Token;
       state.tokens[swap + 1] = current;
       swap += 1;

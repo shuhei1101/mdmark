@@ -13,11 +13,11 @@ type MigrateAliasRows = (options: {
 
 /** `alias-rows.mjs` を持つ移行の手順のフォルダから読み込む */
 const loadMigrateAliasRows = async (): Promise<MigrateAliasRows> => {
-  const module = (await import(
+  const module: { migrateAliasRows: MigrateAliasRows } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: "alias-rows.mjs" }), "alias-rows.mjs"),
     ).href
-  )) as { migrateAliasRows: MigrateAliasRows };
+  );
   return module.migrateAliasRows;
 };
 
@@ -69,7 +69,7 @@ test("test_migrate_alias_rows", async () => {
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
   expect(result).toEqual({ changed: true, notices: [], problems: [] });
-  const config = doc.toJS() as { aliases: Record<string, unknown>[] };
+  const config: { aliases: Record<string, unknown>[] } = doc.toJS();
   expect(config.aliases[0]).toEqual({
     id: "terms",
     paths: ["terms/*.yaml"],
@@ -102,7 +102,7 @@ test("test_migrate_alias_rows_when_custom_value", async () => {
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
-  const config = doc.toJS() as { aliases: Record<string, unknown>[] };
+  const config: { aliases: Record<string, unknown>[] } = doc.toJS();
   expect(config.aliases[0]).toEqual({
     id: "tests",
     paths: ["tests/*.yaml"],

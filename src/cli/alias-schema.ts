@@ -105,7 +105,7 @@ const messageOf = ({
   }
   const title = titleOf(error);
   const label = title === "" ? "" : `（${title}）`;
-  const params = error.params as Record<string, unknown>;
+  const params: Record<string, unknown> = error.params;
   const message = Object.hasOwn(KEYWORD_MESSAGES, error.keyword)
     ? KEYWORD_MESSAGES[error.keyword]
     : undefined;

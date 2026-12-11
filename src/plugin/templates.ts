@@ -92,7 +92,7 @@ const describeKeyError = ({
   error: SchemaError;
   base: string;
 }): string | undefined => {
-  const params = error.params as Record<string, unknown>;
+  const params: Record<string, unknown> = error.params;
   const join = (key: unknown) =>
     [base, String(key)].filter((part) => part !== "").join(".");
   if (error.keyword === "required") {

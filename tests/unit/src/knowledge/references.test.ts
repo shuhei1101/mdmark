@@ -148,13 +148,13 @@ test("test_parse_document_when_frontmatter", async () => {
 });
 
 /** `arch` の行を `id`・`path` だけにした索引（インターフェース定義『参照の表を作る』の「正常系（フロントマターのメタデータ）」） */
-const FRONTMATTER_INDEX = {
+const FRONTMATTER_INDEX: MdmarkIndex = {
   ...ARCH_INDEX,
   docs: [
     { id: "arch", path: "設計/arch.md" },
     ...ARCH_INDEX.docs.filter((doc) => doc.id !== "arch"),
   ],
-} as MdmarkIndex;
+};
 
 /** フロントマターを持つ本文と、索引に無い `note.md`（`title` を持つ）・`draft.md`（フロントマター無し） */
 const FRONTMATTER_DOCUMENTS: Record<string, string> = {
@@ -339,13 +339,13 @@ test("test_supplement_index_docs_when_id_conflicts", async () => {
 test("test_supplement_index_docs_when_no_title", async () => {
   // 準備
   const { supplementIndexDocs } = await loadReferences();
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "guide", path: "使い方/guide.md" },
       { id: "faq", path: "faq.md" },
     ],
-  } as MdmarkIndex;
+  };
   // 実行
   const { docs } = supplementIndexDocs({
     index,

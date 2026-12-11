@@ -84,7 +84,7 @@ const buildStepsAt = ({
     return index;
   }
   const listStart = index + 1 + listIndex;
-  const list = tokens[listStart] as Token;
+  const list: Token = tokens[listStart];
   list.attrJoin("class", "mdmark-steps");
   list.attrSet("data-mdmark-own", envOf(state).nonce);
   if (collapse === "none") {

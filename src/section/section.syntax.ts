@@ -111,7 +111,7 @@ const readHeading = ({
   tokens: Token[];
   index: number;
 }): number => {
-  const token = tokens[index] as Token;
+  const token: Token = tokens[index];
   const level = Number(token.tag.slice(1));
   closeDeeper({ writer, level });
   const inline = tokens[index + 1];
@@ -137,7 +137,7 @@ export const wrapSections = (state: StateCore): void => {
   const tokens = state.tokens;
   const writer: SectionWriter = { state, out: [], levels: [], tabBases: [] };
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     const boundary = tabBoundaryOf(token);
     if (boundary !== undefined) {
       readTabBoundary({ writer, boundary });

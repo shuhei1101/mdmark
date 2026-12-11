@@ -475,9 +475,9 @@ test("test_bundle_viewer_when_html_comment_open", async () => {
   // 検証
   expect(script).not.toContain("<!--");
   await writeFiles({ root: dir, files: { "out.mjs": script } });
-  const evaluated = (await import(
+  const evaluated: { value: string } = await import(
     /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
-  )) as { value: string };
+  );
   expect(evaluated.value).toBe("<!-- <script>");
 });
 
@@ -500,9 +500,9 @@ test("test_bundle_viewer_when_traces_hidden", async () => {
   expect(script).toContain("__zqHtmlScript");
   expect(script).not.toContain("__mdmarkHtmlScript");
   await writeFiles({ root: dir, files: { "out.mjs": script } });
-  const evaluated = (await import(
+  const evaluated: { table: Map<string, unknown> } = await import(
     /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
-  )) as { table: Map<string, unknown> };
+  );
   expect([...evaluated.table.keys()]).toEqual(["window.__mdmarkOpened = true"]);
 });
 

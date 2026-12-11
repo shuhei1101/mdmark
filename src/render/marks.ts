@@ -578,7 +578,7 @@ const takeDefinitionRange = ({
   };
 }): number => {
   const { tokens, index, mark, extension, out } = range;
-  const token = tokens[index] as Token;
+  const token: Token = tokens[index];
   const closeIndex = closeOf({ tokens, index, mark });
   const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
   const fences = inner.filter(isJsonFence);

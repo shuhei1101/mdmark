@@ -844,13 +844,13 @@ test("test_collect_matches_when_diagram_term_is_alias_word", async () => {
 test("test_collect_matches_when_frontmatter_metadata", async () => {
   // 準備
   const { collectMatches } = await loadMatches();
-  const index = {
+  const index: MdmarkIndex = {
     schema: 2,
     docs: [
       { id: "api", path: "api.md" },
       { id: "arch", path: "arch.md", title: "アーキテクチャ" },
     ],
-  } as MdmarkIndex;
+  };
   const documents = {
     "api.md": "---\ntitle: 公開関数の一覧\naliases: [公開関数]\n---\n\n本文\n",
     "arch.md": "# アーキテクチャ\n\n公開関数を使用する。\n",

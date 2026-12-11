@@ -567,7 +567,7 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
     },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(points.some(([x, y]) => x === 380 && y < 230)).toBe(true);
   expect(
@@ -592,7 +592,7 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
     },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const c = layout.nodes[1];
   expect(
     sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
@@ -616,7 +616,7 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
     },
   });
   // 検証
-  const points = wires[0]?.points as Array<[number, number]>;
+  const points: Array<[number, number]> = wires[0]?.points;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(
     sideOn({ rect: a as never, point: points[0] as [number, number] }),

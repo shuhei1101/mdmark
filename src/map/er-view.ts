@@ -96,7 +96,7 @@ export const attachMapEr = ({
           fanouts = [];
           const picked = [...selected];
           if (picked.length === 1) {
-            const only = picked[0] as string;
+            const only: string = picked[0];
             const near = er.relations.filter(
               (item) => item.from === only || item.to === only,
             );

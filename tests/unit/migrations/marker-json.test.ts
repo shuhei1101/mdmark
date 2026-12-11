@@ -24,21 +24,21 @@ type MigrateDocumentMarks = (options: {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateDocumentMarks = async (): Promise<MigrateDocumentMarks> => {
-  const module = (await import(
+  const module: { migrateDocumentMarks: MigrateDocumentMarks } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
     ).href
-  )) as { migrateDocumentMarks: MigrateDocumentMarks };
+  );
   return module.migrateDocumentMarks;
 };
 
 /** スクリプトと同じフォルダにまとめた書き換えの処理を読み込む */
 const loadRewriteLegacyMarks = async (): Promise<RewriteLegacyMarks> => {
-  const module = (await import(
+  const module: { rewriteLegacyMarks: RewriteLegacyMarks } = await import(
     /* @vite-ignore */ pathToFileURL(
       join(migrationsDirOf({ script: SCRIPT }), "legacy-marks.js"),
     ).href
-  )) as { rewriteLegacyMarks: RewriteLegacyMarks };
+  );
   return module.rewriteLegacyMarks;
 };
 

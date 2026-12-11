@@ -93,7 +93,7 @@ test("test_render_when_config_changed", async () => {
   // 検証
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
-  const secondCall = record.mount.mock.calls[1] as unknown[];
+  const secondCall: unknown[] = record.mount.mock.calls[1];
   expect(secondCall[0]).toMatchObject({ config });
   expect(record.destroy.mock.invocationCallOrder[0]).toBeLessThan(
     record.mount.mock.invocationCallOrder[1] ?? 0,
@@ -119,11 +119,11 @@ test("test_render_when_aliases_changed", async () => {
   // 実行
   view.render({ ...renderMessage({ markdown: "# レンダリング" }), aliases });
   // 検証
-  const firstCall = record.mount.mock.calls[0] as unknown[];
+  const firstCall: unknown[] = record.mount.mock.calls[0];
   expect(firstCall[0]).not.toHaveProperty("aliases");
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
-  const secondCall = record.mount.mock.calls[1] as unknown[];
+  const secondCall: unknown[] = record.mount.mock.calls[1];
   expect(secondCall[0]).toMatchObject({ aliases });
   expect(record.update).not.toHaveBeenCalled();
 });
@@ -157,9 +157,9 @@ test("test_render_when_diff", async () => {
   /** `update` が呼ばれた時点の取り出し元の全文（変更後・変更前） */
   let contentsAtUpdate: Promise<string[]> | undefined;
   record.update.mockImplementation(() => {
-    const options = record.mount.mock.calls[0]?.[0] as {
+    const options: {
       diffSource: DiffSource;
-    };
+    } = record.mount.mock.calls[0]?.[0];
     contentsAtUpdate = Promise.all(
       ["modified", "original"].map((revisionId) =>
         options.diffSource.content({ docId: "diff", revisionId }),
@@ -169,11 +169,11 @@ test("test_render_when_diff", async () => {
   // 実行: 1 回目
   view.render(renderMessage({ markdown: "A2", options: { previous: "A1" } }));
   // 検証
-  const options = record.mount.mock.calls[0]?.[0] as {
+  const options: {
     docId: string;
     diffMode: string;
     diffSource: DiffSource;
-  };
+  } = record.mount.mock.calls[0]?.[0];
   expect(options).toMatchObject({ docId: "diff", diffMode: "blocks" });
   const revisions = await options.diffSource.revisions("diff");
   expect(revisions.map((revision) => revision.id)).toEqual([

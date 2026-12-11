@@ -190,7 +190,7 @@ export const buildGallery = (state: StateCore): void => {
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index] as Token;
+    const token: Token = tokens[index];
     const mark = markOf(token);
     if (mark?.name !== "gallery" || mark.closing) {
       out.push(token);

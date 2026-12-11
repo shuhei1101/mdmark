@@ -526,9 +526,8 @@ const readLayoutEntry = ({
   const entry: MapLayoutEntry = {};
   for (const [name, field] of Object.entries(value)) {
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
-      const read = LAYOUT_FIELD_READERS[
-        name
-      ] as (typeof LAYOUT_FIELD_READERS)[string];
+      const read: (typeof LAYOUT_FIELD_READERS)[string] =
+        LAYOUT_FIELD_READERS[name];
       Object.assign(entry, read(reader, field, `${path}.${name}`));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }

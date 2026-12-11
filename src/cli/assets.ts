@@ -107,7 +107,7 @@ const imageSources = ({
   children: Token[];
   position: number;
 }): Array<{ src: string; kind: AssetRef["kind"] }> => {
-  const child = children[position] as Token;
+  const child: Token = children[position];
   const src = String(child.attrGet("src") ?? "");
   const next = children[position + 1];
   const poster =
@@ -126,7 +126,7 @@ const childSources = ({
   children: Token[];
   position: number;
 }): Array<{ src: string; kind: AssetRef["kind"] }> => {
-  const child = children[position] as Token;
+  const child: Token = children[position];
   if (child.type === "image") {
     return imageSources({ children, position });
   }

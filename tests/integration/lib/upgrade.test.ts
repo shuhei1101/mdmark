@@ -896,11 +896,11 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
   expect(data).toContain("コンテナの中・-\\u002dmcp-config");
   expect(data).not.toContain("--mcp-config");
   const configText = await read("mdmark.config.yaml");
-  const config = parse(configText) as {
+  const config: {
     version: string;
     legacy: number;
     map: { kinds: unknown; lines: unknown };
-  };
+  } = parse(configText);
   expect(config.version).toBe("v0.5.0");
   expect(config.legacy).toBe(1);
   expect(configText).toContain("# mdmark の設定");

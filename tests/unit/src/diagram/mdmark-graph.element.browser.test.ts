@@ -39,7 +39,7 @@ type GraphElement = HTMLElement & { definition?: unknown };
 
 /** ページに配置した要素 */
 const createElement = (name: "mdmark-graph" | "mdmark-param-graph") => {
-  const element = document.createElement(name) as GraphElement;
+  const element: GraphElement = document.createElement(name);
   document.body.append(element);
   elements.push(element);
   return element;
