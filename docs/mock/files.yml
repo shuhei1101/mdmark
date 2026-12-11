@@ -1437,6 +1437,22 @@ files:
     visibility: internal
     description: '部品『差分のブロック』のモック: 前のリビジョンを左・後のリビジョンを右に描いてブロックを向かい合わせる差分の広い幅の見本と、狭い幅の案 A（縦に並べる）・案 B（横にスクロールする）、追加した箇条書きの項目の記号の位置の今と修正後を並べる。左右に並べる差分の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:差分]
+  - path: components/compare/index.html
+    visibility: internal
+    description: '部品『compare』のモック: 範囲の中の 2 つの文を、タブ・横並び・重ねるの見せ方の切り替えで比べる見本と、キーボードの操作、コードブロックの色分けの単位の案 A（ブロックの単位）・案 B（行の単位）、2 つの文が同じとき・狭い幅・長い・多い・空のデータ・記載の警告・印刷を並べる。2 つの文を比べる部品の見た目を決めるときに参照する。'
+    tags: [topic:モック, topic:差分]
+  - path: components/compare/style.css
+    visibility: internal
+    description: '部品『compare』のモックの CSS: 見せ方の切り替えのボタン・重ねるの凡例・行の単位で色分けするコードブロックと表・カタログの並びを持つ。モックの見た目を修正するときに参照する。'
+    tags: [topic:モック, topic:差分]
+  - path: components/compare/app.js
+    visibility: internal
+    description: '部品『compare』のモックのスクリプト: 見本の 2 つの文を見せ方ごとに描き、見せ方のボタン・タブ・矢印キーの操作で再描画する。モックの操作を修正するときに参照する。'
+    tags: [topic:モック, topic:差分]
+  - path: components/compare/samples.js
+    visibility: internal
+    description: '部品『compare』のモックの見本の文: 通常・コードブロックと表・同じ・長い・多い・空の 2 つの文を持つ。見本の文を修正するときに参照する。'
+    tags: [topic:モック, topic:差分]
   - path: components/side-toc-pin-position/index.html
     visibility: internal
     description: '部品『右側の目次』のモック: hover の出し方でピン止めのボタンを押す前と、押した後の今と修正後の目次のブロックの位置を、描く先の要素が画面の幅いっぱいのときと画面より狭いときで並べる。ピン止めの前後の目次の位置を確認するときに参照する。'
