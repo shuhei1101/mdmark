@@ -70,8 +70,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T00:31:36.131225+00:00'
   - process: 部品設計
-    status: todo
-    note: '#918 の新規の部品（3 つの見せ方・切り替え）。見せ方のボタンの role を決めたら、同じ工程で SC-928-1 のキーボードのケースの期待値を `aria-pressed` か `aria-checked` の 1 つに書き換える。#925 は CMP-649-1 の項目の大きさの記述が測り方に触れていれば合わせる'
+    status: done
+    note: '#918 の新規の部品 CMP-928-1（3 つの見せ方・切り替え）と、CMP-472-67 の `before.heading`・`after.heading`、CMP-472-44 の `identical`。見せ方のボタンは `aria-pressed` に決定し、SC-928-1・IF-472-35 の期待値を 1 つにした。#925 は CMP-649-1 が既に「描くフォントで測った名前の幅」と記載しており、変更なし'
+    updated_by: planner
+    updated_at: '2026-12-11T03:13:31.907237+00:00'
   - process: 画面設計
     status: skipped
     reason: 増える UI 項目（2 つの文を比べる部品の切り替えのボタン）は部品設計（docs/component）が持つ。画面設計（docs/screen）の画面の項目と操作は変わらない
