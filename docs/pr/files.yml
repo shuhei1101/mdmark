@@ -5428,3 +5428,15 @@ files:
   tags:
   - topic:pr
   - pr:936
+- path: 936/要件.mark.md
+  name: 'PR #936 要件と変更箇所の由来'
+  description: 'PR #936「TypeScript のスタイルの規約（関数の記載方法・型の断定・クラス・引数）を ESLint で全ての TypeScript に適用し、既存の違反を除外の一覧で固定する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:936
+- path: 936/ライブラリ本体.mark.md
+  name: 'PR #936 ライブラリ本体の計画書'
+  description: 'PR #936「TypeScript のスタイルの規約（関数の記載方法・型の断定・クラス・引数）を ESLint で全ての TypeScript に適用し、既存の違反を除外の一覧で固定する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:936

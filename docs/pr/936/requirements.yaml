@@ -1,0 +1,30 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-5.yaml
+    impact: none
+    detail: 開発の lint の設定と起動の引数だけを変え、配布物・依存・lifecycle のスクリプトは変えないため、GitHub の参照から入れて CLI を起動する流れは変わらない
+    depends_on: []
+docs:
+  - page: docs/library/LIB-472-12.yaml
+    new: false
+    change: コマンド `eslint -c tools/eslint/eslint.config.js --max-warnings 0` の purpose に、全ての TypeScript に記載方法の規則（func-style・型の断定・クラス・max-params）を適用することと、除外の一覧の指定を追加する。同梱プラグインの typescript-eslint の purpose に consistent-type-assertions を追加する
+    status: todo
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: lint の説明に、記載方法の規則の適用範囲と除外の一覧を超える新規の違反だけで失敗することを追加する
+    status: todo
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 違反を修正した後に除外の一覧の件数を減らすコマンド（--prune-suppressions）と、規則を追加したときに一覧を再作成するコマンドを検査の分類に追加する
+    status: todo
+  - page: files.yaml
+    new: false
+    change: tools/eslint/eslint.config.js の行の description に記載方法の規則を追加し、除外の一覧のファイルの行を追加する
+    status: todo
+scope_out:
+  - item: 除外の一覧に入れた既存の違反（function 宣言・型の断定・クラス・位置の引数など）の修正
+    reason: Issue の要望が、既存の違反を一度に修正せず、触ったファイルから順に修正して除外を減らす方針のため。除外の一覧はこの作業 PR が作る
+    plan: to_file
+  - item: 規約『TypeScript のスタイル』のうち機械で判定できない項目（satisfies での確認・never での網羅・戻り値の導出・依存の注入・関数型エイリアスの契約・generics の範囲）
+    reason: ESLint・Biome の規則で判定できない
+    plan: none
