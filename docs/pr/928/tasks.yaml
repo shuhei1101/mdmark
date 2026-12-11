@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T00:31:36.131225+00:00'
   - process: モジュール構成設計
-    status: todo
-    note: '#918 の記法のモジュールと登録先（marks・mark-schema・extensions・config・parser・interact・print・pure-blocks・diff・mdmark-style）・#925 の MOD-649-3'
+    status: done
+    note: '#918 の新規の MOD-928-1〜5（compare.syntax・compare.part・rows・compare.interact）と、登録先（marks・extensions・config・parser・interact・pure-blocks・check・diff の左右に並べる差分と状態の文・index.css・mdmark-style）。#925 は MOD-649-3 の測り方を getBoundingClientRect の切り上げにした。mark-schema・print・pairSideBySide は名前で参照する・変えずに使用するため変更なし'
+    updated_by: planner
+    updated_at: '2026-12-11T03:36:18.230446+00:00'
   - process: ドキュメント修正
     status: todo
     note: 記法・本文を部品で組む・用語集・機能をオン・オフする・印刷する・変更履歴の対象、CLI・点検するのずれの種類の一覧（`compare_text_count`）、テスト実行方法 TP-472-1（#926 で前提が変わる場合）
