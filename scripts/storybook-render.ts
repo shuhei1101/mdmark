@@ -37,6 +37,11 @@ import {
   type CommentListEntry,
   renderCommentList,
 } from "../src/comments/comment-list.part.ts";
+import {
+  type CompareMode,
+  renderCompare,
+} from "../src/compare/compare.part.ts";
+import type { CompareRow } from "../src/compare/rows.ts";
 import type { SideTocMode } from "../src/config.ts";
 import {
   type DiagramDirective,
@@ -2033,6 +2038,12 @@ const commentListProps = (
 const STORY_COMMENT_ROW_STYLE =
   "<style>.story-badge { max-width: 100%; padding: 0 6px; border-radius: 8px; overflow-wrap: anywhere; background: var(--mdmark-color-current-bg); color: var(--mdmark-color-muted); font-size: 12px; } .story-comment-body { overflow-wrap: anywhere; white-space: pre-line; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; } .story-more { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--mdmark-color-link); font: inherit; font-size: 13px; } .story-warn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--mdmark-color-muted); font-size: 12px; } .story-warn button { min-height: 32px; padding: 0 10px; border: 1px solid var(--mdmark-color-border); border-radius: 6px; background: var(--mdmark-color-bg-opaque); color: var(--mdmark-color-text); font: inherit; font-size: 13px; }</style>";
 
+/** 2 つの文を比べる部品の見本の文: 変更前は 3 項目、変更後は 2 項目めを書き換え、3 項目めを削除し、末尾に 1 項目を追加した箇条書き */
+const COMPARE_SAMPLE_TEXTS = [
+  "<ul><li>読み込みは 1 回</li><li>書き込みは 2 回</li><li>保存は手動</li></ul>",
+  "<ul><li>読み込みは 1 回</li><li>書き込みは 1 回</li><li>通知を出す</li></ul>",
+];
+
 /** コメントの一覧の差し込みのストーリーで、空の行の頭・本文・本文の下にアプリの見本の中身を入れる */
 const fillStoryCommentRows = (
   html: string,
@@ -2469,6 +2480,21 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       after: { label: String(args.afterLabel ?? "2026/10/20 11:05 追加する") },
       rows: Array.isArray(args.rows) ? (args.rows as SideBySideRow[]) : [],
       idPrefix: "story-diff-pair",
+    })}</div>`,
+  // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
+  compare: (args) =>
+    `<div style="container: mdmark / inline-size">${renderCompare({
+      names: args.names as string[],
+      texts: Array.isArray(args.texts)
+        ? (args.texts as string[])
+        : COMPARE_SAMPLE_TEXTS,
+      ...(args.mode === undefined ? {} : { mode: args.mode as CompareMode }),
+      ...(args.shown === undefined ? {} : { shown: args.shown as CompareMode }),
+      ...(typeof args.selected === "number" ? { selected: args.selected } : {}),
+      rows: Array.isArray(args.rows) ? (args.rows as CompareRow[]) : [],
+      idPrefix: "story-compare",
+      collapse: args.collapse as "none" | "closed" | "open" | undefined,
+      ...(typeof args.title === "string" ? { title: args.title } : {}),
     })}</div>`,
   "diff-blocks": (args) => {
     const unit = args.unit as "block" | "item" | "row";

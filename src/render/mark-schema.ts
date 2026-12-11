@@ -4,6 +4,9 @@ import codeSchema from "../../schemas/marks/code.schema.json" with {
 import commonSchema from "../../schemas/marks/common.schema.json" with {
   type: "json",
 };
+import compareSchema from "../../schemas/marks/compare.schema.json" with {
+  type: "json",
+};
 import detailsSchema from "../../schemas/marks/details.schema.json" with {
   type: "json",
 };
@@ -98,6 +101,7 @@ const withCommon = (schema: MarkSchema): MarkSchema => ({
 /** マーカーの名前から JSON Schema を参照する表 */
 export const MARK_SCHEMAS: Readonly<Record<string, MarkSchema>> = {
   code: withCommon(codeSchema as MarkSchema),
+  compare: withCommon(compareSchema as MarkSchema),
   details: withCommon(detailsSchema as MarkSchema),
   features: withCommon(featuresSchema as MarkSchema),
   fig: withCommon(figSchema as MarkSchema),

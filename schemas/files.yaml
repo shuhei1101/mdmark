@@ -48,6 +48,12 @@ files:
     related:
       - to: ER-477-1
         type: implements
+  - path: marks/compare.schema.json
+    description: 2 つの文を比べる範囲のマーカーの設定の JSON Schema。描く処理と点検がマーカーの設定を検証するときに読み込む
+    tags: [topic:マーカー, topic:スキーマ]
+    related:
+      - to: ER-928-1
+        type: implements
   - path: marks/details.schema.json
     description: details の範囲のマーカーの設定の JSON Schema。描く処理と点検がマーカーの設定を検証するときに読み込む
     tags: [topic:マーカー, topic:スキーマ]

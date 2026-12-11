@@ -1,0 +1,13 @@
+{
+  "$id": "compare.schema.json",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": ["tabs", "side-by-side", "inline"]
+    },
+    "collapse": {
+      "$ref": "common.schema.json#/$defs/collapse"
+    }
+  },
+  "additionalProperties": false
+}

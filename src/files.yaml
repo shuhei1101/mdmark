@@ -2353,6 +2353,38 @@ files:
     related:
       - to: MOD-472-359
         type: implements
+  - path: compare/compare.syntax.ts
+    description: モジュール構成『ライブラリ本体 / 2つの文を比べる』のうち「2 つの文を比べる範囲の区切りとマーカーの読み取り」を受け持つ。記法の記載方法や出力する HTML を変えるときに参照する。
+    tags: [topic:markdown, topic:構文, tool:markdown-it, topic:差分]
+    related:
+      - to: MOD-928-2
+        type: implements
+  - path: compare/compare.part.ts
+    description: モジュール構成『ライブラリ本体 / 2つの文を比べる』のうち「2 つの文を比べる部品の renderCompare」を受け持つ。部品が返却する HTML を変えるときに参照する。
+    tags: [topic:部品, tool:html, topic:差分]
+    related:
+      - to: MOD-928-3
+        type: implements
+      - to: CMP-928-1
+        type: implements
+  - path: compare/compare.part.stories.ts
+    description: 部品設計『2つの文を比べる』の状態ごとの Storybook のストーリーを並べる。部品の状態を追加・変更するときに参照する。
+    tags: [topic:ストーリー, tool:storybook, topic:部品, topic:差分]
+    related:
+      - to: CMP-928-1
+        type: implements
+  - path: compare/rows.ts
+    description: モジュール構成『ライブラリ本体 / 2つの文を比べる』のうち「2 つの文を向かい合う組にする比べ方」を受け持つ。2 つの文の比べ方や色を付ける単位を変えるときに参照する。
+    tags: [topic:dom, topic:差分]
+    related:
+      - to: MOD-928-4
+        type: implements
+  - path: compare/compare.interact.ts
+    description: モジュール構成『ライブラリ本体 / 2つの文を比べる』のうち「見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替え」を受け持つ。描いた文書での読者の操作を変えるときに参照する。
+    tags: [topic:dom, topic:イベント, topic:差分]
+    related:
+      - to: MOD-928-5
+        type: implements
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

@@ -36,27 +36,37 @@ function afterCell(row: SideBySideRow): string {
   return renderDiffBlock({ kind: "add", unit: "block", html: row.after ?? "" });
 }
 
-/** 部品設計『左右に並べる差分』の HTML 文字列を返却する。広い幅の 2 列と狭い幅の 1 列の 2 つの並びを描き、CSS がどちらかを隠す */
+/** 列の見出しの文字の HTML: `heading`（行内の HTML）があればそのまま、無ければ `{頭}: {label}` をエスケープした文字 */
+const headingOf = (
+  side: { label: string; heading?: string },
+  prefix: string,
+): string => side.heading ?? escapeHtml(`${prefix}: ${side.label}`);
+
+/** 部品設計『左右に並べる差分』の HTML 文字列を返却する。広い幅の 2 列と狭い幅の 1 列の 2 つの並びを描き、CSS がどちらかを隠す。`printPair` が真なら、印刷では描く先が狭くても 2 列を出す */
 export function renderDiffSideBySide(options: {
-  before: { label: string };
-  after: { label: string };
+  /** `heading` は列の見出しの文字（行内の HTML）。省くと `前: {label}` */
+  before: { label: string; heading?: string };
+  /** `heading` は列の見出しの文字（行内の HTML）。省くと `後: {label}` */
+  after: { label: string; heading?: string };
   rows: SideBySideRow[];
   /** 列の見出しの `id` の頭（差分の場所の `id`） */
   idPrefix: string;
+  /** 印刷で 2 列の並びを出すか（既定 `false`） */
+  printPair?: boolean;
 }): string {
-  const { rows, idPrefix } = options;
-  const beforeName = `前: ${options.before.label}`;
-  const afterName = `後: ${options.after.label}`;
+  const { rows, idPrefix, printPair = false } = options;
+  const beforeName = headingOf(options.before, "前");
+  const afterName = headingOf(options.after, "後");
   const column = (
     side: "before" | "after",
     name: string,
     content: (row: SideBySideRow) => string,
   ): string => {
     const id = escapeHtml(`${idPrefix}-${side}`);
-    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}">${escapeHtml(name)}</div>${rows.map((row) => cell(content(row))).join("")}</section>`;
+    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row) => cell(content(row))).join("")}</section>`;
   };
   const label = (name: string): string =>
-    `<p class="mdmark-diff-pair-label">${escapeHtml(name)}</p>`;
+    `<p class="mdmark-diff-pair-label">${name}</p>`;
   const stacked = rows
     .map((row) => {
       if (row.kind === "same") return row.after ?? "";
@@ -66,5 +76,6 @@ export function renderDiffSideBySide(options: {
       return parts.join("");
     })
     .join("");
-  return `<div class="mdmark-diff-pair">${column("before", beforeName, beforeCell)}${column("after", afterName, afterCell)}</div><div class="mdmark-diff-pair-stacked">${stacked}</div>`;
+  const print = printPair ? " data-print-pair" : "";
+  return `<div class="mdmark-diff-pair"${print}>${column("before", beforeName, beforeCell)}${column("after", afterName, afterCell)}</div><div class="mdmark-diff-pair-stacked"${print}>${stacked}</div>`;
 }

@@ -6,6 +6,10 @@ import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { bundleModule } from "../bundle-module.ts";
 import {
+  COMPARE_TEXT_COUNT,
+  splitCompareTexts,
+} from "../compare/compare.syntax.ts";
+import {
   COLOR_SCHEMES,
   COLOR_THEMES,
   MARK_NAME_PATTERN,
@@ -85,6 +89,7 @@ export type CheckIssue = {
     | "annotation_undefined"
     | "annotation_unused"
     | "annotation_duplicate"
+    | "compare_text_count"
     | MapProblem["kind"]
     | "alias_no_files"
     | "alias_unreadable"
@@ -819,6 +824,58 @@ export function checkMaps(
   return issues;
 }
 
+/** 文書の `compare` の範囲ごとに、開きのマーカーの行（1 から）と、見出しで区切った文の数を返却する */
+const findCompareRanges = (
+  markdown: string,
+): Array<{ line: number; count: number }> => {
+  const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
+  const markAt = (index: number) => {
+    const token = tokens[index];
+    return token?.type === "html_block"
+      ? onlyMark(token.content, "compare")
+      : undefined;
+  };
+  const ranges: Array<{ line: number; count: number }> = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const open = markAt(index);
+    if (!open || open.closing) continue;
+    let close = index + 1;
+    while (close < tokens.length && markAt(close)?.closing !== true) {
+      close += 1;
+    }
+    const count = splitCompareTexts({
+      tokens,
+      from: index + 1,
+      to: close,
+    }).length;
+    ranges.push({ line: (tokens[index]?.map?.[0] ?? 0) + 1, count });
+    index = close;
+  }
+  return ranges;
+};
+
+/** 文書ごとに `compare` の範囲を見出しで区切り、文が 2 つでない範囲を 1 つにつき 1 件の `compare_text_count` のずれにする。`compare` がオフの文書は点検しない */
+export function checkCompares(
+  documents: Array<{ path: string; markdown: string }>,
+  config: ResolvedConfig,
+): CheckIssue[] {
+  return documents.flatMap((document) => {
+    const { features } = renderDocument({
+      markdown: document.markdown,
+      config,
+    });
+    if (features.compare === false) return [];
+    return findCompareRanges(document.markdown)
+      .filter(({ count }) => count !== COMPARE_TEXT_COUNT)
+      .map(({ line, count }) => ({
+        file: document.path,
+        where: String(line),
+        kind: "compare_text_count" as const,
+        message: `2 つの文を比べる範囲の文が ${count} つです。見出しで区切った 2 つの文に修正してください。`,
+      }));
+  });
+}
+
 /** 文書ごとに図の部品の範囲を読み込み、拡張の `directive` に無い廃止した図の範囲を 1 件の `retired_diagram`、読み込めない定義を 1 件の `diagram_invalid` にする。拡張の `directive` の範囲は点検しない。並びは文書の順、同じ文書の中は行の順 */
 export function checkDiagrams(
   documents: Array<{ path: string; markdown: string }>,
@@ -968,6 +1025,7 @@ export async function collectCheckIssues(
     (issue) => checkMarks || issue.kind !== "retired_diagram",
   );
   const maps = checkMaps(documents, resolveConfig({ config }));
+  const compares = checkCompares(documents, resolveConfig({ config }));
   const glossaryRows = checkGlossaryAliasRows({
     documents,
     aliasRows: config.aliases,
@@ -1003,6 +1061,7 @@ export async function collectCheckIssues(
     ...includes,
     ...diagrams,
     ...maps,
+    ...compares,
     ...plainMarkdown,
     ...glossaryRows,
   ];
