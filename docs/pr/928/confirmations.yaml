@@ -47,3 +47,9 @@ confirmations:
     approver: shuhei1101
     commit: d15bd8f5
     thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882008440
+  - topic: 2 つの文を比べる範囲の印刷での見せ方
+    decision: 読者が選んでいる見せ方で印刷する。タブは 2 つの文を名前の見出しつきで順に出し、横並びは左右の 2 列のまま出す（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: c4555eda
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882500191
