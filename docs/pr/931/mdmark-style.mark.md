@@ -16,4 +16,10 @@
 
 ## テスト結果
 
-未実施
+### 単体
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/unit/src/syntax-definitions.test.ts` | `test_syntax_mark_features_match_style_handlers` | 追加 | ✅ | `MARKER_HANDLERS`・`STACK_MARKERS` のマーカーの名前が定義のマーカーにあることを確認する。全件の結果は計画書『ライブラリ本体』の `## テスト結果` |
+
+`src/mdmark-style/` は変えていないため、結合テストは実行しない
