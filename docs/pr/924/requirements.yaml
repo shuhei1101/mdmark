@@ -104,3 +104,6 @@ scope_out:
   - item: マインドマップの項目に番号（「1.」「1.1」）を自動で振る
     reason: '#919 が番号は文書に記載すると定めている'
     plan: none
+  - item: マインドマップの、枠に収まる短い項目の名前が 2 行に折り返す（`src/map/mindmap-view.ts` の `measureItems` が整数に丸めた幅で測る）
+    reason: develop でも起きる既存の表示の不具合で、#923 の子 Issue の要望に含まれない
+    plan: '#925'
