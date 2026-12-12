@@ -887,3 +887,4 @@ tags:
   - name: topic:イベント
   - name: topic:api
   - name: tool:javascript
+  - name: topic:ページネーション
