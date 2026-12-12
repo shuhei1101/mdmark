@@ -1,0 +1,34 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面が 1 ページの行数を指定すると、絞り込み・並べ替えの後の全行がページで区切られ、利用者が表の下の前へ・次へでページを移る。今のページは表の状態として通知され、代入した状態で描かれる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を並べ替え・絞り込みして目当ての行を探し、行を押して編集する流れは変わらない。表の描く行と行のフォーカスの処理を変えるため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 1 ページの行数を指定してページで区切る手順と、ページを移ったときの表の状態の通知・`focusRow` で別のページの行へ移る振る舞いを追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-table>` のプロパティの一覧に 1 ページの行数を、表の状態のキーに今のページを追加し、`focusRow` の説明にページを移る振る舞いを追加する'
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語『表の状態』の説明に今のページを、用語『表のカスタム要素』の説明にページで区切って描けることを追加する
+    status: todo
+scope_out:
+  - item: Markdown の表のマーカーで囲んだ表・ビューの表形式のビュー（`<mdmark-view>`）をページで区切ること
+    reason: 要望は表のカスタム要素 `<mdmark-table>` の機能。マーカーの表とビューは別の指定（表のマーカー・ビューのマーカーの Schema）を持つ
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: release を master へ入れるときに release の作業で記載する
+    plan: none
+  - item: AI Monitor の連絡ボードの画面（shuhei1101/ai-monitor#2013）でページネーションを使用すること
+    reason: 使用する側のリポジトリの作業で、この変更を含むバージョンのリリースの後に shuhei1101/ai-monitor#3982 で行う
+    plan: none
