@@ -457,13 +457,13 @@ test("test_render_now_when_state_assigned", async () => {
   expect(readImmediately).toEqual(assignedState());
   expect(details).toHaveLength(0);
   expect(shownKeys(element)).toEqual(["R2", "R3"]);
-  expect(element.state).toEqual(assignedState());
+  expect(element.state).toEqual({ ...assignedState(), page: 1 });
   // 実行
   sortButton({ element, column: 0 }).click();
   // 検証
   expect(details).toHaveLength(1);
   expect(Object.keys(unchecked<object>(details[0])).sort()).toEqual(
-    ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
+    ["filters", "hidden", "order", "page", "pinned", "sort", "widths"].sort(),
   );
 });
 
@@ -745,4 +745,108 @@ test("test_render_now_when_key_messages_given", async () => {
     "R1 はすでにあります",
   ]);
   expect(details).toHaveLength(0);
+});
+
+/** 1 ページの行数を持つ要素 */
+type PagedTable = StatefulTable & { pageSize?: unknown };
+
+/** ページの操作の `{今} / {全}` の文字 */
+const pagerPage = (element: HTMLElement): string =>
+  (
+    element.querySelector('.mdmark-table-pager-page [aria-hidden="true"]')
+      ?.textContent ?? ""
+  ).trim();
+
+/** mdmark-table-state の detail を記録する */
+const recordStates = (element: HTMLElement): Array<{ page?: unknown }> => {
+  const details: Array<{ page?: unknown }> = [];
+  element.addEventListener("mdmark-table-state", (event) => {
+    details.push((event as CustomEvent<{ page?: unknown }>).detail);
+  });
+  return details;
+};
+
+// 行のデータと 1 ページの行数を指定し直すと、今のページを保つ・合わせる・1 に戻し、変わったときだけ mdmark-table-state を送信する（正常系）
+test("test_render_now_when_paged", async () => {
+  // 準備
+  await loadElement();
+  const element: PagedTable = createTable();
+  const details = recordStates(element);
+  element.columns = columns();
+  element.rows = rows();
+  element.pageSize = 2;
+  element.state = { page: 3 };
+  await flush();
+  const drawn = pagerPage(element);
+  const sixth = {
+    key: "R6",
+    values: { title: "追加", state: "未着手", owner: "佐藤", updated: null },
+  };
+  // 実行
+  element.rows = [...rows(), sixth];
+  await flush();
+  // 検証
+  expect(drawn).toBe("3 / 3");
+  expect(pagerPage(element)).toBe("3 / 3");
+  expect(details).toHaveLength(0);
+  // 実行
+  element.rows = rows().slice(0, 4);
+  await flush();
+  // 検証
+  expect(pagerPage(element)).toBe("2 / 2");
+  expect(details.map((detail) => detail.page)).toEqual([2]);
+  // 実行
+  element.pageSize = 3;
+  await flush();
+  // 検証
+  expect(pagerPage(element)).toBe("1 / 2");
+  expect(details.map((detail) => detail.page)).toEqual([2, 1]);
+});
+
+// 誤った pageSize は例外を投げずに通知ブロックを描き、null で区切りを解除する（異常系）
+test("test_render_now_when_page_size_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element: PagedTable = createTable();
+  element.columns = columns();
+  element.rows = rows();
+  // 実行
+  const assign = () => {
+    element.pageSize = 0;
+  };
+  expect(assign).not.toThrow();
+  await flush();
+  const noticeHtml = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  element.pageSize = null;
+  await flush();
+  // 検証
+  expect(noticeHtml).toContain("<code>pageSize</code>");
+  expect(
+    bodyRows(element).filter(
+      (row) => !row.hidden && !row.classList.contains("is-page-hidden"),
+    ),
+  ).toHaveLength(5);
+  expect(element.querySelector(".mdmark-table-pager")).toBeNull();
+});
+
+// 別のページの行はそのページへ移って mdmark-table-state を 1 回送信する（正常系）
+test("test_focus_row_when_other_page", async () => {
+  // 準備
+  await loadElement();
+  const element: PagedTable = createTable();
+  const details = recordStates(element);
+  element.columns = columns();
+  element.rows = rows().map((...[row, index]) => ({
+    ...row,
+    key: `T-${index + 1}`,
+  }));
+  element.pageSize = 2;
+  await flush();
+  // 実行
+  element.focusRow?.("T-5");
+  // 検証
+  expect(document.activeElement).toBe(
+    element.querySelector('tr[data-key="T-5"]'),
+  );
+  expect(details.map((detail) => detail.page)).toEqual([3]);
 });

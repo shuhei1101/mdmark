@@ -821,3 +821,87 @@ test("test_caret_offset_at", async () => {
   expect(between).toBe(2);
   expect(blank).toBeUndefined();
 });
+
+/** 1 ページ 2 行で区切る 5 行（行のキーは T-1〜T-5）の表に、表の操作と行とセルの操作を付けた要素と、その中の表の囲み */
+const createPagedTable = async (
+  onStateChange?: () => void,
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
+  const { renderPlainTable, renderTable } = await loadPart();
+  const { attachTables } = await import(
+    "../../../../src/table/table.interact.ts"
+  );
+  const { attachTableRows } = await loadRows();
+  const keys = ["T-1", "T-2", "T-3", "T-4", "T-5"];
+  const options = unchecked<Parameters<typeof renderTable>[0]>({
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態"],
+    rows: keys.map((key) => [key, "未着手"]),
+    columnKeys: ["title", "state"],
+    rowKeys: keys,
+    pressable: true,
+    pager: { page: 1, pageSize: 2, total: 5 },
+  });
+  const root = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
+  detachers.push(attachTables({ root, options: { onStateChange } }));
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
+  return { root, wrapper };
+};
+
+/** ページの操作の `{今} / {全}` の文字 */
+const pagerPage = (root: HTMLElement): string =>
+  (
+    root.querySelector('.mdmark-table-pager-page [aria-hidden="true"]')
+      ?.textContent ?? ""
+  ).trim();
+
+// ↑↓ を今のページの行の中で動かし、ページを移ると移ったページの最初の行を tabindex="0" にする（正常系）
+test("test_attach_table_rows_when_paged", async () => {
+  // 準備
+  const { root } = await createPagedTable();
+  const row = (key: string) =>
+    root.querySelector<HTMLTableRowElement>(`tr[data-key="${key}"]`);
+  row("T-1")?.focus();
+  // 実行
+  press({ target: document.activeElement ?? root, key: "ArrowDown" });
+  press({ target: document.activeElement ?? root, key: "ArrowDown" });
+  // 検証
+  expect(document.activeElement).toBe(row("T-2"));
+  // 実行
+  root
+    .querySelector<HTMLButtonElement>(
+      '.mdmark-table-pager button[data-action="next"]',
+    )
+    ?.click();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  expect(row("T-3")?.tabIndex).toBe(0);
+  expect(
+    bodyRows(root)
+      .filter((candidate) => candidate !== row("T-3"))
+      .map((candidate) => candidate.tabIndex),
+  ).toEqual([-1, -1, -1, -1]);
+});
+
+// 別のページの行はその行のページへ移ってからフォーカスを移す（正常系）
+test("test_focus_row_by_key_when_other_page", async () => {
+  // 準備
+  const { focusRowByKey } = await loadRows();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await createPagedTable(onStateChange);
+  // 実行
+  const moved = focusRowByKey({ wrapper, key: "T-5" });
+  // 検証
+  const target = root.querySelector('tr[data-key="T-5"]');
+  expect(moved).toBe(true);
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(document.activeElement).toBe(target);
+  expect(target?.getAttribute("tabindex")).toBe("0");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});

@@ -457,6 +457,7 @@ test("test_to_public_state", async () => {
     hidden: ["updated"],
     order: ["owner", "title", "state", "updated"],
     widths: { owner: 10 },
+    page: 1,
   });
 });
 
@@ -859,4 +860,64 @@ test("test_to_table_options_when_state_pinned", async () => {
   // 検証
   expect(owned.pin).toEqual([2]);
   expect(none).not.toHaveProperty("pin");
+});
+
+// 1 以上の整数でない pageSize を誤りにし、省いた値と null は誤りにしない（異常系）
+test("test_check_table_spec_when_page_size_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const check = (pageSize: unknown) =>
+    checkTableSpec({
+      columns: columns(),
+      rows: rows(),
+      features: undefined,
+      pageSize,
+    })?.path;
+  // 実行
+  const invalid = [0, -1, 1.5, "50"].map(check);
+  const valid = [50, null, undefined].map(check);
+  // 検証
+  expect(invalid).toEqual(["pageSize", "pageSize", "pageSize", "pageSize"]);
+  expect(valid).toEqual([undefined, undefined, undefined]);
+});
+
+// 1 以上の整数でない page を誤りにする（異常系）
+test("test_check_table_state_when_page_invalid", async () => {
+  // 準備
+  const { checkTableState } = await loadLogic();
+  // 実行
+  const paths = [
+    checkTableState({ page: 0 })?.path,
+    checkTableState({ page: 2.5 })?.path,
+    checkTableState({ page: 3 })?.path,
+  ];
+  // 検証
+  expect(paths).toEqual(["state.page", "state.page", undefined]);
+});
+
+// 1 ページの行数からページの操作の引数を作り、全ての行を入れる（正常系）
+test("test_to_table_options_when_page_size", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const spec = {
+    columns: columns(),
+    rows: [1, 2, 3, 4, 5].map((index) => ({
+      key: `R${index}`,
+      values: { title: `項目 ${index}` },
+    })),
+    features: undefined,
+  };
+  // 実行
+  const paged = toTableOptions(
+    unchecked<Parameters<typeof toTableOptions>[0]>({ spec, pageSize: 2 }),
+  );
+  const plain = toTableOptions({ spec });
+  // 検証
+  expect(unchecked<{ pager?: unknown }>(paged).pager).toEqual({
+    page: 1,
+    pageSize: 2,
+    total: 5,
+  });
+  expect(paged.rows).toHaveLength(5);
+  expect(plain).not.toHaveProperty("pager");
 });

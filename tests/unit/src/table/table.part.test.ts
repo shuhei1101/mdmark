@@ -2078,3 +2078,131 @@ test("test_render_table_when_sort_order", async () => {
   expect(sortOrderOf(noSort)).toBeUndefined();
   expect(sortOrderOf(withoutSort)).toBeUndefined();
 });
+
+// ページの操作を表を囲む要素の末尾に配置する（正常系）
+test("test_render_table_when_pager", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const base = {
+    kind: "data",
+    features: ["sort"],
+    columns: ["タイトル", "状態"],
+    rows: [
+      ["R1", "未着手"],
+      ["R2", "進行中"],
+    ],
+    addRow: true,
+  };
+  // 実行
+  const paged = renderTable(
+    unchecked<TableOptions>({
+      ...base,
+      pager: { page: 2, pageSize: 2, total: 5 },
+    }),
+  );
+  const plain = renderTable(unchecked<TableOptions>(base));
+  // 検証
+  const pager = outerHtml({
+    html: paged,
+    needle: 'class="mdmark-table-pager"',
+  });
+  expect(
+    findTag({ html: paged, needle: 'class="mdmark-table-pager"' }),
+  ).toContain('data-page="2"');
+  expect(paged.endsWith(`${pager}</div>`)).toBe(true);
+  expect(paged.indexOf(pager)).toBeGreaterThan(
+    paged.indexOf('<div class="mdmark-table-scroll"'),
+  );
+  expect(paged.indexOf(pager)).toBeGreaterThan(
+    paged.indexOf('<div class="mdmark-table-add"'),
+  );
+  expect(plain).not.toContain("mdmark-table-pager");
+});
+
+/** ページの操作の前へ・次へのボタンの開始タグ */
+const pagerButtonTag = ({
+  html,
+  action,
+}: {
+  html: string;
+  action: "prev" | "next";
+}): string => findTag({ html, needle: `data-action="${action}"` });
+
+/** ページの操作の範囲・番号・視覚的に隠した文字 */
+const pagerTexts = (
+  html: string,
+): { range: string; page: string; hidden: string } => ({
+  range: plainText(
+    outerHtml({ html, needle: 'class="mdmark-table-pager-range"' }),
+  ).trim(),
+  page: plainText(
+    outerHtml({
+      html: outerHtml({ html, needle: 'class="mdmark-table-pager-page"' }),
+      needle: 'aria-hidden="true"',
+    }),
+  ).trim(),
+  hidden: plainText(
+    outerHtml({
+      html: outerHtml({ html, needle: 'class="mdmark-table-pager-page"' }),
+      needle: 'class="mdmark-visually-hidden"',
+    }),
+  ).trim(),
+});
+
+// 件数と範囲・ページの番号・押せない前へを描く（正常系）
+test("test_render_table_pager", async () => {
+  // 準備
+  const { renderTablePager } = await loadTable();
+  // 実行
+  const html = renderTablePager({ page: 1, pageSize: 50, total: 500 });
+  // 検証
+  const root = findTag({ html, needle: 'class="mdmark-table-pager"' });
+  expect(root).toContain('role="group"');
+  expect(root).toContain('aria-label="表のページ"');
+  expect(root).toContain('data-page="1"');
+  expect(root).toContain('data-page-size="50"');
+  expect(pagerTexts(html)).toEqual({
+    range: "500 件中 1〜50 件",
+    page: "1 / 10",
+    hidden: "10 ページ中 1 ページ目",
+  });
+  expect(pagerButtonTag({ html, action: "prev" })).toContain(
+    'aria-disabled="true"',
+  );
+  expect(pagerButtonTag({ html, action: "next" })).toContain(
+    'aria-disabled="false"',
+  );
+});
+
+// 0 行は範囲を 0 件にし、前へ・次へを押せなくする（正常系）
+test("test_render_table_pager_when_empty", async () => {
+  // 準備
+  const { renderTablePager } = await loadTable();
+  // 実行
+  const html = renderTablePager({ page: 1, pageSize: 2, total: 0 });
+  // 検証
+  const texts = pagerTexts(html);
+  expect(texts.range).toBe("0 件");
+  expect(texts.page).toBe("1 / 1");
+  expect(pagerButtonTag({ html, action: "prev" })).toContain(
+    'aria-disabled="true"',
+  );
+  expect(pagerButtonTag({ html, action: "next" })).toContain(
+    'aria-disabled="true"',
+  );
+});
+
+// 数を 3 桁ごとに区切り、最後のページの次へを押せなくする（正常系）
+test("test_render_table_pager_when_large", async () => {
+  // 準備
+  const { renderTablePager } = await loadTable();
+  // 実行
+  const html = renderTablePager({ page: 13, pageSize: 1000, total: 12345 });
+  // 検証
+  const texts = pagerTexts(html);
+  expect(texts.range).toBe("12,345 件中 12,001〜12,345 件");
+  expect(texts.page).toBe("13 / 13");
+  expect(pagerButtonTag({ html, action: "next" })).toContain(
+    'aria-disabled="true"',
+  );
+});

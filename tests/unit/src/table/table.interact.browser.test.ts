@@ -3399,6 +3399,7 @@ test("test_restore_table_state_when_column_removed", async () => {
         order: [],
         widths: [],
         pinned: [],
+        page: 1,
       },
     });
   // 検証
@@ -3892,6 +3893,7 @@ test("test_restore_table_state_when_narrow_hidden", async () => {
       order: ["title", "state", "owner", "updated"],
       widths: [{ key: "updated", width: 200 }],
       pinned: [],
+      page: 1,
     },
   });
   await vi.waitFor(() => {
@@ -4460,4 +4462,273 @@ test("test_attach_tables_when_sort_order_array_or_invalid", async () => {
     "10",
     "2",
   ]);
+});
+
+// 全ページ数と今のページの行の範囲を返却する（正常系）
+test("test_table_page_range", async () => {
+  // 準備
+  const { tablePageRange } = await loadLogic();
+  // 実行
+  const ranges = [
+    tablePageRange({ total: 5, pageSize: 2, page: 1 }),
+    tablePageRange({ total: 5, pageSize: 2, page: 3 }),
+    tablePageRange({ total: 500, pageSize: 50, page: 2 }),
+  ];
+  // 検証
+  expect(ranges).toEqual([
+    { page: 1, pages: 3, first: 1, last: 2 },
+    { page: 3, pages: 3, first: 5, last: 5 },
+    { page: 2, pages: 10, first: 51, last: 100 },
+  ]);
+});
+
+// 範囲の外のページを収め、0 行は 1 ページにする（正常系）
+test("test_table_page_range_when_clamped", async () => {
+  // 準備
+  const { tablePageRange } = await loadLogic();
+  // 実行
+  const over = tablePageRange({ total: 5, pageSize: 2, page: 9 });
+  const under = tablePageRange({ total: 5, pageSize: 2, page: 0 });
+  const empty = tablePageRange({ total: 0, pageSize: 2, page: 3 });
+  // 検証
+  expect(over).toEqual({ page: 3, pages: 3, first: 5, last: 5 });
+  expect(under.page).toBe(1);
+  expect(empty).toEqual({ page: 1, pages: 1, first: 0, last: 0 });
+});
+
+/** 1 ページ 2 行で区切る 3 列・5 行（タイトルは R1〜R5）の表を描き、表の操作を付けた要素 */
+const pagedTable = async (
+  onStateChange?: () => void,
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const options = unchecked<Parameters<typeof renderTable>[0]>({
+    kind: "data",
+    features: ["sort", "filter", "count"],
+    columns: ["タイトル", "状態", "更新日"],
+    columnKeys: ["title", "state", "updated"],
+    rows: [
+      ["R1", "レビュー中", "2026-11-20"],
+      ["R2", "完了", "2026-11-22"],
+      ["R3", "レビュー中", "2026-11-18"],
+      ["R4", "未着手", "2026-11-15"],
+      ["R5", "レビュー中", "2026-11-21"],
+    ],
+    filters: [{ column: 1, kind: "select" }],
+    pager: { page: 1, pageSize: 2, total: 5 },
+  });
+  const root = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
+  detachers.push(attachTables({ root, options: { onStateChange } }));
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  return { root, wrapper };
+};
+
+/** 今のページに出ている本文の行のタイトルを、並んだ順に返却する */
+const pageTitles = (root: HTMLElement): string[] => {
+  return bodyRows(root)
+    .filter((row) => !row.hidden && !row.classList.contains("is-page-hidden"))
+    .map((row) => row.cells[0]?.textContent ?? "");
+};
+
+/** ページの操作の前へ・次へのボタン */
+const pagerButton = ({
+  root,
+  action,
+}: {
+  root: HTMLElement;
+  action: "prev" | "next";
+}): HTMLButtonElement => {
+  return findButton({
+    root,
+    selector: `.mdmark-table-pager button[data-action="${action}"]`,
+  });
+};
+
+/** ページの操作の範囲の文字 */
+const pagerRange = (root: HTMLElement): string => {
+  return (
+    root.querySelector(".mdmark-table-pager-range")?.textContent ?? ""
+  ).trim();
+};
+
+/** ページの操作の `{今} / {全}` の文字 */
+const pagerPage = (root: HTMLElement): string => {
+  return (
+    root.querySelector('.mdmark-table-pager-page [aria-hidden="true"]')
+      ?.textContent ?? ""
+  ).trim();
+};
+
+/** タイトルの行を返却する */
+const rowOf = ({
+  root,
+  title,
+}: {
+  root: HTMLElement;
+  title: string;
+}): HTMLTableRowElement => {
+  const row = bodyRows(root).find(
+    (candidate) => candidate.cells[0]?.textContent === title,
+  );
+  if (!row) {
+    throw new Error(`行がありません: ${title}`);
+  }
+  return row;
+};
+
+// 絞り込み・並べ替えの後の行をページで区切り、前へ・次へでページを移る（正常系）
+test("test_attach_tables_when_paged", async () => {
+  // 準備
+  const onStateChange = vi.fn();
+  const { root } = await pagedTable(onStateChange);
+  const first = pageTitles(root);
+  const firstRange = pagerRange(root);
+  const next = pagerButton({ root, action: "next" });
+  next.focus();
+  // 実行
+  next.click();
+  next.click();
+  // 検証
+  expect(first).toEqual(["R1", "R2"]);
+  expect(firstRange).toBe("5 件中 1〜2 件");
+  expect(pageTitles(root)).toEqual(["R5"]);
+  expect(pagerRange(root)).toBe("5 件中 5〜5 件");
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(next.getAttribute("aria-disabled")).toBe("true");
+  expect(document.activeElement).toBe(next);
+  // 実行
+  next.click();
+  // 検証
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(pageTitles(root)).toEqual(["R5"]);
+  // 実行
+  pagerButton({ root, action: "prev" }).click();
+  // 検証
+  expect(pagerPage(root)).toBe("2 / 3");
+  expect(pageTitles(root)).toEqual(["R3", "R4"]);
+  expect(onStateChange).toHaveBeenCalledTimes(3);
+  expect(countText(root)).toBe("5 / 5 件を表示");
+});
+
+// 絞り込み・並べ替えを変えると 1 ページ目に戻し、状態の通知を 1 回にまとめる（正常系）
+test("test_attach_tables_when_page_reset", async () => {
+  // 準備
+  const onStateChange = vi.fn();
+  const { root } = await pagedTable(onStateChange);
+  pagerButton({ root, action: "next" }).click();
+  const callsBeforeSort = onStateChange.mock.calls.length;
+  // 実行: 更新日を降順に並べる
+  root
+    .querySelectorAll("thead th")[2]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  // 検証
+  expect(pageTitles(root)).toEqual(["R2", "R5"]);
+  expect(pagerPage(root)).toBe("1 / 3");
+  expect(onStateChange.mock.calls.length - callsBeforeSort).toBe(1);
+  // 実行: 2 ページ目に移ってから レビュー中 で絞り込む
+  pagerButton({ root, action: "next" }).click();
+  const { drawer } = openDrawer(root);
+  findCheckbox({ drawer, text: "レビュー中" }).click();
+  // 検証
+  expect(pageTitles(root)).toEqual(["R5", "R1"]);
+  expect(pagerRange(root)).toBe("3 件中 1〜2 件");
+  expect(pagerPage(root)).toBe("1 / 2");
+});
+
+// 今のページを記録する（正常系）
+test("test_capture_table_state_when_paged", async () => {
+  // 準備
+  const { captureTableState } = await loadTables();
+  const paged = await pagedTable();
+  const plain = await keyedTable(keyedColumns);
+  pagerButton({ root: paged.root, action: "next" }).click();
+  // 実行
+  const pagedState = captureTableState(paged.wrapper);
+  const plainState = captureTableState(plain.wrapper);
+  // 検証
+  expect(pagedState.page).toBe(2);
+  expect(plainState.page).toBe(1);
+});
+
+// 絞り込みと今のページを戻し、全ページ数を超えるページは最後のページに合わせる（正常系）
+test("test_restore_table_state_when_paged", async () => {
+  // 準備
+  const { restoreTableState } = await loadTables();
+  const onStateChange = vi.fn();
+  const sorted = await pagedTable(onStateChange);
+  const over = await pagedTable(onStateChange);
+  const empty = {
+    filters: [],
+    hidden: [],
+    order: [],
+    widths: [],
+    pinned: [],
+  };
+  // 実行
+  restoreTableState({
+    wrapper: sorted.wrapper,
+    state: {
+      ...empty,
+      sort: { key: "updated", direction: "descending" },
+      page: 2,
+    },
+  });
+  restoreTableState({
+    wrapper: over.wrapper,
+    state: { ...empty, sort: undefined, page: 9 },
+  });
+  // 検証
+  expect(pageTitles(sorted.root)).toEqual(["R1", "R3"]);
+  expect(pagerPage(sorted.root)).toBe("2 / 3");
+  expect(pageTitles(over.root)).toEqual(["R5"]);
+  expect(pagerPage(over.root)).toBe("3 / 3");
+  expect(onStateChange).not.toHaveBeenCalled();
+});
+
+// 別のページの行のページへ移り、今のページの行では何もしない（正常系）
+test("test_reveal_table_row", async () => {
+  // 準備
+  const { revealTableRow } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await pagedTable(onStateChange);
+  const row = rowOf({ root, title: "R5" });
+  // 実行
+  const moved = revealTableRow({ wrapper, row });
+  // 検証
+  expect(moved).toBe(true);
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(row.classList.contains("is-page-hidden")).toBe(false);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  // 実行
+  const again = revealTableRow({ wrapper, row });
+  // 検証
+  expect(again).toBe(true);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// 絞り込みで隠れた行ではページを変えない（異常系）
+test("test_reveal_table_row_when_filtered", async () => {
+  // 準備
+  const { revealTableRow } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await pagedTable(onStateChange);
+  const { drawer } = openDrawer(root);
+  findCheckbox({ drawer, text: "完了" }).click();
+  const row = rowOf({ root, title: "R5" });
+  const page = pagerPage(root);
+  const calls = onStateChange.mock.calls.length;
+  // 実行
+  const moved = revealTableRow({ wrapper, row });
+  // 検証
+  expect(moved).toBe(false);
+  expect(pagerPage(root)).toBe(page);
+  expect(onStateChange).toHaveBeenCalledTimes(calls);
 });
