@@ -2415,8 +2415,10 @@ test("test_normal_when_paged", async () => {
     range: "3 件中 1〜2 件",
     page: "1 / 2",
   });
-  // 実行・検証: 空の行を指定し直す
   await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(states.at(-1)?.filters).toEqual({ state: ["レビュー中"] });
+  expect(states.at(-1)?.page).toBe(1);
+  // 実行・検証: 空の行を指定し直す
   const beforeEmpty = states.length;
   await assign({ element, spec: { rows: [] } });
   expect(pagerText(element)).toEqual({ range: "0 件", page: "1 / 1" });
