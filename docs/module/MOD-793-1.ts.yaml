@@ -192,7 +192,6 @@ functions:
       3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数、`emptyKeyMessage`・`duplicateKeyMessage` は省くか空でない文字列
       3-2. `state` は `checkTableState` で確認する
       3-3. `editCaret` は省くか `select`・`pointer`
-
       3-4. `pageSize` は `undefined`・`null` か 1 以上の整数（`Number.isInteger`。文字列の数は誤り）
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
@@ -322,8 +321,7 @@ functions:
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
       3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
-
-      5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }` にする（絞り込み・今のページは `attachTables` と `restoreTableState` が適用する）。`rows` には区切る前の全ての行を入れる
+      5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }` にする（描いた直後は絞り込みが無いため、`rows.length` が絞り込みを適用した後の行の数になる。絞り込み・今のページは `attachTables` と `restoreTableState` が適用し、`total` を書き換える）。`rows` には区切る前の全ての行を入れる
     unit_tests:
       - name: test_to_table_options
         case: 正常
@@ -427,7 +425,6 @@ functions:
       3. `pinned`・`hidden`・`order` は省くか文字列の配列、`widths` は省くか値が正の有限の数のオブジェクト
       4. `filters` は省くかオブジェクトで、値は文字列の配列・文字列・`from`・`to` が文字列のオブジェクト・`values` が文字列の配列で `match` が `any`・`all` のオブジェクトのどれか
       4-2. `page` は省くか 1 以上の整数（`Number.isInteger`）。`pageSize` の有無によらず確認する
-
       5. 合わない最初の指定の名前を `state.sort.direction` の形式で `path` に入れる
     unit_tests:
       - name: test_check_table_state

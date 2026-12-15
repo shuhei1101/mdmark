@@ -59,7 +59,6 @@ functions:
 
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
 
-
       ページの操作（`div.mdmark-table-pager`）を持つ表は、付けたときと絞り込み・並べ替えを適用するたびに、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行を今の並びで `data-page-size` 行ずつに区切り、`tablePageRange` で決めた今のページの外の行とその行の詳細の行に class `is-page-hidden` を付ける（ページの中の行からは解除する）。
       件数・集計の行・コピー・絞り込みの候補は `is-page-hidden` を参照せず区切る前の行で作り、`data-merge-columns` の縦の結合は今のページの行で決める。
       区切るたびに、ページの操作の範囲・`{今} / {全}`・視覚的に隠した文字・`data-page`・前へと次への `aria-disabled` を書き換える（ボタンの要素は置き換えず、フォーカスを保つ）。
@@ -607,7 +606,7 @@ functions:
       description: 移った後に行が `hidden` と `is-page-hidden` のどちらも持たないか。絞り込みで隠れた行はページを変えず `false`
     process: |-
       1. 行が `hidden` を持つなら `false` を返却する。`is-page-hidden` を持たなければ `true` を返却する
-      2. `attachTables` が `div.mdmark-table` ごとに記録したページを変える関数を取り出し、`hidden` を持たない本文の行の今の並びでの行の位置を `data-page-size` で割ったページへ移る（記録が無ければ `false`）。移ったら `onStateChange` を 1 回呼ぶ
+      2. `attachTables` が `div.mdmark-table` ごとに記録したページを変える関数を取り出し、`attachTables` の区切り方と同じく、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行の今の並びでの行の位置を `data-page-size` で割ったページへ移る（記録が無ければ `false`）。移ったら `onStateChange` を 1 回呼ぶ
       3. `true` を返却する
     unit_tests:
       - name: test_reveal_table_row
