@@ -21,7 +21,9 @@ docs:
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語『表の状態』の説明に今のページを、用語『表のカスタム要素』の説明にページで区切って描けることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T09:41:29.001629+00:00'
 scope_out:
   - item: Markdown の表のマーカーで囲んだ表・ビューの表形式のビュー（`<mdmark-view>`）をページで区切ること
     reason: 要望は表のカスタム要素 `<mdmark-table>` の機能。マーカーの表とビューは別の指定（表のマーカー・ビューのマーカーの Schema）を持つ
