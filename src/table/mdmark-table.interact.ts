@@ -5,6 +5,7 @@ import {
   type MdmarkTableRow,
   type MdmarkTableValue,
 } from "./mdmark-table.logic.ts";
+import { revealTableRow } from "./table.interact.ts";
 import {
   cellEditorLabel,
   renderAddInput,
@@ -77,13 +78,18 @@ type Editing = {
   input: HTMLInputElement;
 };
 
-/** 表示している本文の行 */
+/** 押せる本文の行 */
+const pressableRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
+  ...wrapper.querySelectorAll<HTMLTableRowElement>(
+    "tbody tr.mdmark-row-pressable",
+  ),
+];
+
+/** 表示している本文の行（絞り込みで隠れた行と今のページの外の行を除く） */
 const shownRows = (wrapper: HTMLElement): HTMLTableRowElement[] =>
-  [
-    ...wrapper.querySelectorAll<HTMLTableRowElement>(
-      "tbody tr.mdmark-row-pressable",
-    ),
-  ].filter((row) => !row.hidden);
+  pressableRows(wrapper).filter(
+    (row) => !row.hidden && !row.classList.contains("is-page-hidden"),
+  );
 
 /** `tabindex="0"` にする行を 1 つにする */
 const setFocusRow = ({
@@ -497,7 +503,7 @@ export const attachTableRows = ({
   if (tbody) {
     observer.observe(tbody, {
       attributes: true,
-      attributeFilter: ["hidden"],
+      attributeFilter: ["hidden", "class"],
       subtree: true,
       childList: true,
     });
@@ -516,7 +522,7 @@ export const attachTableRows = ({
   };
 };
 
-/** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
+/** `data-key` が `key` の行をその行のページへ移してからフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと絞り込みで隠れた行は何もしない） */
 export const focusRowByKey = ({
   wrapper,
   key,
@@ -524,10 +530,10 @@ export const focusRowByKey = ({
   wrapper: HTMLElement;
   key: string;
 }): boolean => {
-  const row = shownRows(wrapper).find(
+  const row = pressableRows(wrapper).find(
     (candidate) => candidate.dataset.key === key,
   );
-  if (!row) {
+  if (!row || !revealTableRow({ wrapper, row })) {
     return false;
   }
   setFocusRow({ wrapper, target: row });

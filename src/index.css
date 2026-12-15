@@ -2344,6 +2344,118 @@
       }
     }
 
+    /* 今のページの外の行とその行の詳細の行 */
+    .mdmark-table tr.is-page-hidden {
+      display: none;
+    }
+
+    /* ページの操作: 表の下で、左に件数と範囲、右に前へ・{今} / {全}・次へを並べる。収まらない幅ではページの移動を次の行の右に送る */
+    .mdmark-table-pager {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      container-type: inline-size;
+      color: var(--mdmark-color-text);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .mdmark-table-pager-range {
+      margin: 0;
+      color: var(--mdmark-color-muted);
+      white-space: nowrap;
+    }
+    .mdmark-table-pager-nav {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .mdmark-table-pager-page {
+      min-width: 4ch;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* 前へ・次へ: 行追加のボタンと同じ寸法。押せないときはフォーカスできるまま、破線の枠と淡い文字で示す */
+    .mdmark-table-pager-button {
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 4px 12px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 6px;
+      background: var(--mdmark-color-bg);
+      color: var(--mdmark-color-text);
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+
+      & svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+
+      &:not([aria-disabled="true"]):hover {
+        background: var(--mdmark-color-current-bg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: 2px;
+      }
+
+      &[aria-disabled="true"] {
+        border-style: dashed;
+        background: transparent;
+        color: var(--mdmark-color-muted);
+        cursor: not-allowed;
+      }
+    }
+    .mdmark-table-pager-tip {
+      display: none;
+    }
+
+    /* 表の幅が 30rem 未満: 前へ・次へをアイコンだけにし、文字は読み上げとツールチップに残す */
+    @container (width < 30rem) {
+      .mdmark-table-pager-button {
+        padding: 4px;
+      }
+      .mdmark-table-pager-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .mdmark-table-pager-button:is(:hover, :focus-visible)
+        .mdmark-table-pager-tip {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        z-index: 1;
+        display: block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--mdmark-color-text);
+        color: var(--mdmark-color-bg);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        transform: translateX(-50%);
+      }
+    }
+
     /* 表のメニューのボタンを重ねる表の入れ物: ボタンの位置の基準にする */
     .mdmark-table:has(button.mdmark-table-menu) {
       position: relative;
@@ -4341,6 +4453,11 @@
 
   /* 印刷のとき: 紙の幅いっぱいに使用し、ダークの配色を削除し、図表を切らず、リンクの URL を併記する */
   @media print {
+    /* ページの操作: 紙では押せないため出さない */
+    .mdmark-table-pager {
+      display: none;
+    }
+
     /* 描く先の要素: 地の色と余白を削除する */
     .mdmark {
       max-width: none;

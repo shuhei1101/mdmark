@@ -61,6 +61,7 @@ const PROPERTIES = [
   "features",
   "state",
   "editCaret",
+  "pageSize",
 ] as const;
 
 /** 編集した値の上書きのキー */
@@ -94,6 +95,19 @@ export class MdmarkTableElement extends BaseElement {
   /** 代入されて、まだ表に当てていない表の状態 */
   #assignedState: MdmarkTableState | undefined;
   #editCaret: MdmarkTableEditCaret | undefined;
+  #pageSize: number | null | undefined;
+  /** 前の描画で使用した `pageSize`（指定し直したかを判定する） */
+  #renderedPageSize: number | null | undefined;
+
+  /** 1 ページの行数。`undefined`・`null` は区切らない */
+  get pageSize(): number | null | undefined {
+    return this.#pageSize;
+  }
+
+  set pageSize(value: number | null | undefined) {
+    this.#pageSize = value;
+    this.scheduleRender();
+  }
 
   /** 編集を始めたときの入力位置（列の `editCaret` が優先。既定 `select`） */
   get editCaret(): MdmarkTableEditCaret | undefined {
@@ -188,23 +202,35 @@ export class MdmarkTableElement extends BaseElement {
     queueMicrotask(() => this.renderNow());
   }
 
-  /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する */
+  /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
   #stateToApply({
     columns,
     valid,
   }: {
     columns: MdmarkTableColumn[];
     valid: boolean;
-  }): TableState | undefined {
+  }): { state: TableState | undefined; previousPage?: number } {
     const previous = this.querySelector<HTMLElement>(".mdmark-table");
     if (this.#assignedState && valid) {
-      return toInternalState({
-        state: this.#assignedState,
-        columns,
-        emPx: this.#emPx(),
-      });
+      return {
+        state: toInternalState({
+          state: this.#assignedState,
+          columns,
+          emPx: this.#emPx(),
+        }),
+      };
     }
-    return previous ? captureTableState(previous) : undefined;
+    if (!previous) {
+      return { state: undefined };
+    }
+    const state = captureTableState(previous);
+    return {
+      state:
+        this.#pageSize === this.#renderedPageSize
+          ? state
+          : { ...state, page: 1 },
+      previousPage: state.page,
+    };
   }
 
   /** 指定を確認して、表か通知ブロックを描く */
@@ -223,8 +249,9 @@ export class MdmarkTableElement extends BaseElement {
       features: this.#features,
       state: this.#assignedState,
       editCaret: this.#editCaret,
+      pageSize: this.#pageSize,
     });
-    const state = this.#stateToApply({
+    const { state, previousPage } = this.#stateToApply({
       columns: this.#columns,
       valid: issue === undefined,
     });
@@ -248,7 +275,11 @@ export class MdmarkTableElement extends BaseElement {
       features: this.#features,
     };
     const options = withColumnsFeature({
-      options: toTableOptions({ spec, pinned: state?.pinned }),
+      options: toTableOptions({
+        spec,
+        pinned: state?.pinned,
+        pageSize: this.#pageSize ?? undefined,
+      }),
       state,
     });
     const root = this.#container(
@@ -276,6 +307,13 @@ export class MdmarkTableElement extends BaseElement {
       restoreTableState({ wrapper, state });
     }
     this.#assignedState = undefined;
+    this.#renderedPageSize = this.#pageSize;
+    if (
+      previousPage !== undefined &&
+      captureTableState(wrapper).page !== previousPage
+    ) {
+      this.#sendState(wrapper);
+    }
     this.#detach = () => {
       for (const detach of detachers.reverse()) {
         detach();

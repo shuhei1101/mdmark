@@ -27,6 +27,7 @@ import {
   TOTAL_CALCS,
   TOTAL_LABELS,
   type TotalCalc,
+  tablePageRange,
   tableToMarkdown,
   tableToTsv,
   togglePinnedColumn,
@@ -43,6 +44,7 @@ import {
   renderNarrowHiddenNote,
   renderTableMenu,
   renderTableMenuButtonContent,
+  renderTablePager,
   renderTableTools,
   renderTotalRows,
   type TableTotal,
@@ -330,6 +332,22 @@ const bodyRows = (table: HTMLTableElement): HTMLTableRowElement[] => {
       !row.classList.contains("mdmark-table-empty"),
   );
 };
+
+/** 今のページの外の行とその行の詳細の行に付ける class */
+const PAGE_HIDDEN_CLASS = "is-page-hidden";
+
+/** ページの操作を持つ表の、ページを変える関数と行のページへ移る関数（`div.mdmark-table` ごと） */
+const pageControls = new WeakMap<
+  HTMLElement,
+  {
+    setPage: (page: number) => void;
+    revealRow: (row: HTMLTableRowElement) => boolean;
+  }
+>();
+
+/** ページで区切る本文の行（絞り込みで隠れた行を除く）を今の並びで返却する */
+const pageableRows = (table: HTMLTableElement): HTMLTableRowElement[] =>
+  bodyRows(table).filter((row) => !row.hidden);
 
 /** 囲みの中の要素のうち、その囲み自身の表に属するもの（中の表の囲みの要素を除く）を返却する */
 const ownElements = <T extends Element>({
@@ -1209,7 +1227,9 @@ const attachTable = ({
     if (mergeColumns.length === 0) {
       return;
     }
-    const shownRows = bodyRows(table).filter((row) => !row.hidden);
+    const shownRows = bodyRows(table).filter(
+      (row) => !row.hidden && !row.classList.contains(PAGE_HIDDEN_CLASS),
+    );
     const spans = mergeSpans({
       values: shownRows.map((row) =>
         mergeColumns.map((column) => cellText({ row, column })),
@@ -1238,6 +1258,70 @@ const attachTable = ({
       });
     });
   };
+
+  // ─── ページで区切る ───
+  // 階層の表は区切らない
+  const pager = tree
+    ? null
+    : ownElement<HTMLElement>({ wrapper, selector: ".mdmark-table-pager" });
+  const pageSize = Number(pager?.dataset.pageSize ?? 1);
+  let page = Number(pager?.dataset.page ?? 1);
+  /** 今のページの外の行とその行の詳細の行に `is-page-hidden` を付け、ページの操作の範囲・番号・前へと次へを書き換える（ボタンの要素は置き換えない） */
+  const applyPage = (): void => {
+    if (!pager) {
+      return;
+    }
+    const rows = pageableRows(table);
+    const range = tablePageRange({ total: rows.length, pageSize, page });
+    page = range.page;
+    const inPage = new Set(rows.slice(range.first - 1, range.last));
+    for (const row of originalRows) {
+      const outside = !row.hidden && !inPage.has(row);
+      for (const element of [row, ...detailsOf(row)]) {
+        element.classList.toggle(PAGE_HIDDEN_CLASS, outside);
+      }
+    }
+    const template = document.createElement("template");
+    template.innerHTML = renderTablePager({
+      page,
+      pageSize,
+      total: rows.length,
+    });
+    const fresh = template.content.firstElementChild;
+    pager.dataset.page = String(page);
+    for (const selector of [
+      ".mdmark-table-pager-range",
+      ".mdmark-table-pager-page",
+    ]) {
+      const current = pager.querySelector(selector);
+      const next = fresh?.querySelector(selector);
+      if (current && next && current.innerHTML !== next.innerHTML) {
+        current.innerHTML = next.innerHTML;
+      }
+    }
+    for (const button of pager.querySelectorAll<HTMLElement>(
+      ".mdmark-table-pager-button",
+    )) {
+      const disabled = fresh
+        ?.querySelector(
+          `.mdmark-table-pager-button[data-action="${button.dataset.action}"]`,
+        )
+        ?.getAttribute("aria-disabled");
+      button.setAttribute("aria-disabled", disabled ?? "true");
+    }
+  };
+  /** 今のページを変えて区切り直す（全ページ数の外のページは収める） */
+  const setPage = (next: number): void => {
+    page = next;
+    applyPage();
+    applyMerges();
+  };
+  /** 絞り込み・並べ替えを適用した後に 1 ページ目へ戻して区切り直す */
+  const resetPage = (): void => {
+    page = 1;
+    applyPage();
+  };
+  applyPage();
   applyMerges();
 
   // ─── 見出しのボタンとドロワー ───
@@ -1413,6 +1497,7 @@ const attachTable = ({
         direction: other === cell ? direction : "none",
       });
     }
+    resetPage();
     applyMerges();
   };
 
@@ -1531,6 +1616,7 @@ const attachTable = ({
       ? filterTree({ handle: tree, values })
       : filterRows(values);
     empty.hidden = shown > 0;
+    resetPage();
     applyMerges();
     updateSummary();
   };
@@ -2184,6 +2270,16 @@ const attachTable = ({
     }) => boolean;
   }> = [
     {
+      selector: ".mdmark-table-pager-button",
+      run: ({ element: button }) => {
+        if (button.getAttribute("aria-disabled") !== "true") {
+          setPage(page + (button.dataset.action === "next" ? 1 : -1));
+          notifyState();
+        }
+        return true;
+      },
+    },
+    {
       selector: ".mdmark-sort",
       run: ({ cell }) => {
         if (cell) {
@@ -2459,6 +2555,20 @@ const attachTable = ({
   if (followRows) {
     revealRow();
   }
+  if (pager) {
+    pageControls.set(wrapper, {
+      setPage,
+      revealRow: (row) => {
+        const position = pageableRows(table).indexOf(row);
+        if (position === -1) {
+          return false;
+        }
+        setPage(Math.floor(position / pageSize) + 1);
+        notifyState();
+        return true;
+      },
+    });
+  }
   cleanups.push(() => {
     tree?.detach();
     closeDrawer(false);
@@ -2476,8 +2586,12 @@ const attachTable = ({
       drawer.remove();
     }
     empty.remove();
+    pageControls.delete(wrapper);
     for (const row of originalRows) {
       row.hidden = false;
+      for (const element of [row, ...detailsOf(row)]) {
+        element.classList.remove(PAGE_HIDDEN_CLASS);
+      }
       tbody?.append(row, ...detailsOf(row));
     }
     pinColumns([]);
@@ -2545,7 +2659,7 @@ export const attachTables = ({
     narrowTarget?: HTMLElement | undefined;
     /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
     followHash?: boolean | undefined;
-    /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
+    /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わった後に呼ぶ */
     onStateChange?: (() => void) | undefined;
     /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
     sortFilterStates?: TableSortFilterStates | undefined;
@@ -2629,6 +2743,8 @@ export type TableState = {
   widths: Array<{ key: string; width: number }>;
   /** ピン止めのボタンが押された列 */
   pinned: string[];
+  /** 今のページ（1 始まり）。ページの操作を持たない表は `1` */
+  page: number;
 };
 
 /** 最下段の見出しのセル（今の並び） */
@@ -2822,6 +2938,10 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
       .filter((head) => head.classList.contains("is-resized"))
       .map((head) => ({ key: keyOf(head), width: head.offsetWidth })),
     pinned: heads.filter(pressed).map(keyOf),
+    page: Number(
+      ownElement<HTMLElement>({ wrapper, selector: ".mdmark-table-pager" })
+        ?.dataset.page ?? 1,
+    ),
   };
 };
 
@@ -3120,4 +3240,22 @@ const applyTableState = ({
   restorePins({ wrapper, state });
   restoreFilters({ wrapper, state, original });
   restoreSort({ wrapper, sort: state.sort });
+  pageControls.get(wrapper)?.setPage(state.page);
+};
+
+/** 行が今のページの外にあるとき、その行のページへ移って `onStateChange` を 1 回呼ぶ。移った後に行が表示されているかを返却する（絞り込みで隠れた行はページを変えず `false`） */
+export const revealTableRow = ({
+  wrapper,
+  row,
+}: {
+  wrapper: HTMLElement;
+  row: HTMLTableRowElement;
+}): boolean => {
+  if (row.hidden) {
+    return false;
+  }
+  if (!row.classList.contains(PAGE_HIDDEN_CLASS)) {
+    return true;
+  }
+  return pageControls.get(wrapper)?.revealRow(row) ?? false;
 };
