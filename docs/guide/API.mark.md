@@ -957,7 +957,7 @@ table.features = { count: {}, add: {} };
 | `features.add.duplicateKeyMessage` | `string` |  | 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を全て入力したキーに置き換える |
 | `editCaret` | `"select" \| "pointer"` |  | 編集を始めたときの入力位置。`select`（既定）は値を全て選び、`pointer` は押した位置の文字の間に配置する |
 | `state` | `MdmarkTableState` |  | 表の状態（`sort`・`filters`・`pinned`・`hidden`・`order`・`widths`・`page`）。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する。`page` は 1 から数える今のページで、最後のページより大きいときは最後のページで描く |
-| `pageSize` | `number \| null` |  | 1 ページの行数（1 以上の整数）。絞り込みと並べ替えの後の行を区切り、表の下にページの操作を配置する。省くか `null` なら全ての行を描く。指定し直すと 1 ページ目に戻る |
+| `pageSize` | `number \| null` |  | 1 ページの行数（1 以上の整数）。絞り込みと並べ替えの後の行を区切り、表の下にページの操作を配置する。省くか `null` なら全ての行を描く。別の値に変えると 1 ページ目に戻る |
 
 <!-- /table -->
 
