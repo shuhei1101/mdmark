@@ -31,6 +31,7 @@
   text-align: center;
   white-space: nowrap;
 }
+/* 読み上げ専用の文字（{全} ページ中 {今} ページ目）。崩れの検出の clipped-text-without-full-text が出るが、見える {今} / {全} が同じ値を表すため修正しない */
 .pager-940-sr {
   position: absolute;
   width: 1px;
