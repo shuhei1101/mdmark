@@ -70,7 +70,7 @@ functions:
       description: 受け取りを解除し、編集中のセルを取り消す関数
     side_effects: '`wrapper` に `click`・`keydown`・`focusout` を付け、行の `tabindex` とセルの中身を書き換える'
     process: |-
-      1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）
+      1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`
@@ -150,6 +150,12 @@ functions:
         condition: '`editCaretOf` が `owner` の列だけ `pointer` を返却する。`R2` の `owner`（`鈴木太郎`）の `鈴木` と `太郎` の間を押し、Esc の後に行で F2、Esc の後に `select` の列のセルを押す'
         mock: なし（ブラウザ）
         expected: 入力欄の `selectionStart`・`selectionEnd` が `2`・`2`、`4`・`4`、`0`・値の長さ
+      - name: test_attach_table_rows_when_paged
+        case: 正常
+        summary: ↑↓ を今のページの行の中で動かし、ページを移ると移ったページの最初の行を tabindex="0" にする
+        condition: '`pager` が `pageSize` 2 の 5 行の表に `attachTables` と `attachTableRows` を付け、1 行目にフォーカスして ↓ を 2 回押し、次へを押す'
+        mock: なし（ブラウザ）
+        expected: ↓ 2 回の後も 2 行目がフォーカスを持つ（3 行目へ移らない）。次への後は 3 行目が `tabindex="0"` で、ほかの行が `-1`
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
@@ -221,7 +227,7 @@ functions:
     container: src/table/mdmark-table.interact.ts
     kind: 関数
     scope: public
-    summary: 表示している行のうち `data-key` が `key` の行を `tabindex="0"`（ほかを `-1`）にし、画面に入るまでスクロールしてフォーカスを移す
+    summary: 本文の行のうち `data-key` が `key` の行を `revealTableRow` でその行のページへ移してから、`tabindex="0"`（ほかを `-1`）にし、画面に入るまでスクロールしてフォーカスを移す
     args:
       - name: params
         type: '{ wrapper: HTMLElement; key: string }'
@@ -237,7 +243,7 @@ functions:
         description: 行のキー
     returns:
       type: boolean
-      description: フォーカスを移したか。無いキーと隠れた行は `false` で何もしない
+      description: フォーカスを移したか。無いキーと絞り込みで隠れた行（`revealTableRow` が `false`）は `false` で何もしない
     side_effects: '行の `tabindex` を書き換え、`scrollIntoView({ block: "nearest" })` と `focus()` を呼ぶ'
     unit_tests:
       - name: test_focus_row_by_key
@@ -252,8 +258,17 @@ functions:
         condition: '`X` と、絞り込みで隠した `T-2` で呼ぶ'
         mock: なし（ブラウザ）
         expected: どちらも戻り値が `false` で、フォーカスと `tabindex` が変わらない
+      - name: test_focus_row_by_key_when_other_page
+        case: 正常
+        summary: 別のページの行はその行のページへ移ってからフォーカスを移す
+        condition: '`pager` が `pageSize` 2 の 5 行の表に `attachTables`（`onStateChange` を記録する関数）と `attachTableRows` を付け、1 ページ目で `T-5` で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 戻り値が `true`、`3 / 3` に移り `T-5` の行がフォーカスと `tabindex="0"` を持つ。`onStateChange` が 1 回
     refs:
       - IF-793-1#constraints[行ごとの指定]
+      - IF-793-1#flows[正常系（別のページの行へフォーカスを移す）]
+    callees:
+      - MOD-472-228#functions[revealTableRow]
   - name: placeCaret
     title: 入力位置を配置する
     container: src/table/mdmark-table.interact.ts

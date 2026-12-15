@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type {
   MdmarkTableCellEditDetail,
   MdmarkTableColumn,
@@ -159,7 +159,13 @@ const assign = async ({
   spec,
 }: {
   element: TableElement;
-  spec: { columns?: unknown; rows?: unknown; features?: unknown };
+  spec: {
+    columns?: unknown;
+    rows?: unknown;
+    features?: unknown;
+    pageSize?: unknown;
+    state?: unknown;
+  };
 }): Promise<void> => {
   Object.assign(element, spec);
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1177,7 +1183,7 @@ test("test_normal_when_state_restored", async () => {
   expect(states).toHaveLength(5);
   const last = defined(states.at(-1));
   expect(Object.keys(last).sort()).toEqual(
-    ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
+    ["filters", "hidden", "order", "page", "pinned", "sort", "widths"].sort(),
   );
   // 実行: 2 つ目の要素に代入する
   second.state = last;
@@ -2274,4 +2280,392 @@ test("test_normal_when_state_pinned_overrides_column", async () => {
   // 検証
   expect(pressedKeys()).toEqual([]);
   expect(states).toEqual([]);
+});
+
+/** ページで区切る表のプロパティ */
+type PagedElement = TableElement & {
+  pageSize?: unknown;
+  state?: MdmarkTableState;
+  focusRow: (key: string) => void;
+};
+
+/** 状態の値が上から `レビュー中`・`完了`・`レビュー中`・`未着手`・`レビュー中` の 5 行 */
+const pagedRows = (): MdmarkTableRow[] => {
+  const states = ["レビュー中", "完了", "レビュー中", "未着手", "レビュー中"];
+  return rows().map((...[row, index]) => ({
+    ...row,
+    values: { ...row.values, state: states[index] ?? null },
+  }));
+};
+
+/** 今のページに表示している本文の行のキー */
+const pagedKeys = (element: Element): string[] =>
+  bodyRows(element)
+    .filter((row) => !row.hidden && !row.classList.contains("is-page-hidden"))
+    .map((row) => row.dataset.key ?? "");
+
+/** 表の下のページの操作 */
+const pagerOf = (element: Element): HTMLElement =>
+  find<HTMLElement>({ root: element, selector: ".mdmark-table-pager" });
+
+/** ページの操作の件数の範囲（`{全} 件中 {先頭}〜{末尾} 件`）と、目に見えるページ番号（`{今} / {全}`） */
+const pagerText = (element: Element): { range: string; page: string } => ({
+  range:
+    find({
+      root: pagerOf(element),
+      selector: ".mdmark-table-pager-range",
+    }).textContent ?? "",
+  page:
+    find({
+      root: pagerOf(element),
+      selector: '.mdmark-table-pager-page > [aria-hidden="true"]',
+    }).textContent ?? "",
+});
+
+/** ページの操作の前へ（`prev`）・次へ（`next`）のボタン */
+const pagerButton = ({
+  element,
+  action,
+}: {
+  element: Element;
+  action: "prev" | "next";
+}): HTMLButtonElement =>
+  find<HTMLButtonElement>({
+    root: pagerOf(element),
+    selector: `.mdmark-table-pager-button[data-action="${action}"]`,
+  });
+
+/** ボタンの読み上げの名前（`aria-hidden="true"` の子孫を除いた文字） */
+const spokenName = (button: Element): string => {
+  const copy = button.cloneNode(true) as Element;
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
+    hidden.remove();
+  }
+  return copy.textContent?.trim() ?? "";
+};
+
+// 1 ページの行数で絞り込み・並べ替えの後の行を区切り、表の下の前へ・次へでページを移り、移るたびに表の状態のイベントを送信する（正常系（ページで区切る））
+test("test_normal_when_paged", async () => {
+  // 準備
+  const element: PagedElement = unchecked<PagedElement>(await placeTable());
+  const states = recordStates(element);
+  // 実行
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: pagedRows(),
+      features: features({ sort: {} }),
+      pageSize: 2,
+    },
+  });
+  // 検証: 描いた直後は 1 ページ目
+  expect(pagedKeys(element)).toEqual(["R1", "R2"]);
+  expect(pagerOf(element).getAttribute("role")).toBe("group");
+  expect(pagerOf(element).getAttribute("aria-label")).toBe("表のページ");
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 1〜2 件",
+    page: "1 / 3",
+  });
+  expect(
+    pagerButton({ element, action: "prev" }).getAttribute("aria-disabled"),
+  ).toBe("true");
+  // 実行・検証: 次へを 2 回押す
+  const next = pagerButton({ element, action: "next" });
+  next.focus();
+  next.click();
+  expect(pagedKeys(element)).toEqual(["R3", "R4"]);
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 3〜4 件",
+    page: "2 / 3",
+  });
+  expect(states.map((state) => state.page)).toEqual([2]);
+  next.click();
+  expect(pagedKeys(element)).toEqual(["R5"]);
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 5〜5 件",
+    page: "3 / 3",
+  });
+  expect(next.getAttribute("aria-disabled")).toBe("true");
+  expect(document.activeElement).toBe(next);
+  // 実行・検証: 前へを押す
+  pagerButton({ element, action: "prev" }).click();
+  expect(pagedKeys(element)).toEqual(["R3", "R4"]);
+  expect(pagerText(element).page).toBe("2 / 3");
+  // 検証: 件数は区切る前の全行で数える
+  expect(countText(element)).toBe("5 / 5 件");
+  // 実行・検証: 更新日で並べ替えると 1 ページ目に戻る
+  const beforeSort = states.length;
+  find<HTMLButtonElement>({
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(pagedKeys(element)).toEqual(["R2", "R5"]);
+  expect(pagerText(element).page).toBe("1 / 3");
+  expect(states).toHaveLength(beforeSort + 1);
+  expect(states.at(-1)?.sort).toEqual({ key: "updated", direction: "desc" });
+  expect(states.at(-1)?.page).toBe(1);
+  // 実行・検証: 2 ページ目で絞り込むと 1 ページ目に戻る
+  pagerButton({ element, action: "next" }).click();
+  expect(pagerText(element).page).toBe("2 / 3");
+  filterState({ element, value: "レビュー中" });
+  expect(pagedKeys(element)).toEqual(["R5", "R1"]);
+  expect(pagerText(element)).toEqual({
+    range: "3 件中 1〜2 件",
+    page: "1 / 2",
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(states.at(-1)?.filters).toEqual({ state: ["レビュー中"] });
+  expect(states.at(-1)?.page).toBe(1);
+  // 実行・検証: 空の行を指定し直す
+  const beforeEmpty = states.length;
+  await assign({ element, spec: { rows: [] } });
+  expect(pagerText(element)).toEqual({ range: "0 件", page: "1 / 1" });
+  for (const action of ["prev", "next"] as const) {
+    expect(pagerButton({ element, action }).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+  }
+  expect(states).toHaveLength(beforeEmpty);
+  // 実行・検証: aria-disabled の前へ・次へを押しても何も変わらない
+  for (const action of ["prev", "next"] as const) {
+    pagerButton({ element, action }).click();
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(pagerText(element)).toEqual({ range: "0 件", page: "1 / 1" });
+  expect(states).toHaveLength(beforeEmpty);
+});
+
+// 代入した state.page のページで描き、rows と pageSize を指定し直したときに今のページを保つ・合わせる・1 に戻す（正常系（ページを表の状態で戻す））
+test("test_normal_when_page_restored", async () => {
+  // 準備
+  const first = unchecked<PagedElement>(await placeTable());
+  const second = unchecked<PagedElement>(await placeTable());
+  const firstStates = recordStates(first);
+  const secondStates = recordStates(second);
+  const spec = {
+    columns: columns(),
+    rows: pagedRows(),
+    features: features({ sort: {} }),
+    pageSize: 2,
+  };
+  // 実行
+  await assign({ element: first, spec: { ...spec, state: { page: 3 } } });
+  await assign({ element: second, spec: { ...spec, state: { page: 9 } } });
+  // 検証: 代入したページ（全ページ数を超えたら最後のページ）で描く
+  expect(pagedKeys(first)).toEqual(["R5"]);
+  expect(pagerText(first)).toEqual({ range: "5 件中 5〜5 件", page: "3 / 3" });
+  expect(pagerText(second).page).toBe("3 / 3");
+  expect(second.state?.page).toBe(3);
+  expect(firstStates).toEqual([]);
+  expect(secondStates).toEqual([]);
+  // 実行・検証: 6 行で指定し直すと今のページを保つ
+  const sixth: MdmarkTableRow = {
+    key: "R6",
+    values: {
+      title: "6 行目",
+      state: "完了",
+      owner: "田中",
+      updated: "2026-11-10",
+    },
+  };
+  await assign({ element: first, spec: { rows: [...pagedRows(), sixth] } });
+  expect(pagerText(first)).toEqual({ range: "6 件中 5〜6 件", page: "3 / 3" });
+  expect(firstStates).toEqual([]);
+  // 実行・検証: 4 行で指定し直すと最後のページに合わせる
+  await assign({ element: first, spec: { rows: pagedRows().slice(0, 4) } });
+  expect(pagedKeys(first)).toEqual(["R3", "R4"]);
+  expect(pagerText(first)).toEqual({ range: "4 件中 3〜4 件", page: "2 / 2" });
+  expect(firstStates.map((state) => state.page)).toEqual([2]);
+  // 実行・検証: pageSize を指定し直すと 1 ページ目に戻す
+  await assign({ element: first, spec: { pageSize: 3 } });
+  expect(pagerText(first)).toEqual({ range: "4 件中 1〜3 件", page: "1 / 2" });
+  expect(firstStates.map((state) => state.page)).toEqual([2, 1]);
+});
+
+// focusRow(key) の行が別のページにあるときは、その行のページへ移ってからフォーカスを移す（正常系（別のページの行へフォーカスを移す））
+test("test_normal_when_row_on_other_page_focused", async () => {
+  // 準備
+  const element = unchecked<PagedElement>(await placeTable());
+  await assign({
+    element,
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: features(),
+      pageSize: 2,
+    },
+  });
+  const states = recordStates(element);
+  const rowOf = (key: string): HTMLTableRowElement | undefined =>
+    bodyRows(element).find((row) => row.dataset.key === key);
+  // 実行
+  element.focusRow("R5");
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  expect(pagerText(element).page).toBe("3 / 3");
+  expect(document.activeElement).toBe(rowOf("R5"));
+  expect(rowOf("R5")?.getAttribute("tabindex")).toBe("0");
+  expect(states.map((state) => state.page)).toEqual([3]);
+  // 実行・検証: 今のページの行はページを移らずにフォーカスを移す
+  pagerButton({ element, action: "prev" }).focus();
+  element.focusRow("R5");
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(document.activeElement).toBe(rowOf("R5"));
+  expect(pagerText(element).page).toBe("3 / 3");
+  expect(states).toHaveLength(1);
+  // 実行・検証: 無いキーはページ・スクロール・フォーカスを変えない
+  const scroll = { x: window.scrollX, y: window.scrollY };
+  const focusMissing = () => element.focusRow("X");
+  expect(focusMissing).not.toThrow();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(pagerText(element).page).toBe("3 / 3");
+  expect({ x: window.scrollX, y: window.scrollY }).toEqual(scroll);
+  expect(document.activeElement).toBe(rowOf("R5"));
+  expect(states).toHaveLength(1);
+});
+
+// どの幅でもページの操作の文字を折り返さずに要素の幅に収め、表が横にスクロールしてもページの操作は一緒にスクロールしない（正常系（狭い幅でページの操作を描く））
+test("test_normal_when_pager_narrow", async () => {
+  // 準備
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  const manyRows: MdmarkTableRow[] = Array.from(
+    { length: 500 },
+    (...[, index]) => ({
+      key: `R${index + 1}`,
+      values: {
+        title: "長".repeat(LONG_TITLE_LENGTH),
+        state: "未着手",
+        owner: "佐藤",
+        updated: "2026-11-20",
+      },
+    }),
+  );
+  try {
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 800],
+    ] as const) {
+      await page.viewport(width, height);
+      const element = await placeTable();
+      element.style.removeProperty("width");
+      // 実行
+      await assign({
+        element,
+        spec: {
+          columns: columns(),
+          rows: manyRows,
+          features: features(),
+          pageSize: 50,
+        },
+      });
+      // 検証: 文字を折り返さずに要素の中に収める
+      const pager = pagerOf(element);
+      expect(pagerText(element), `${width}`).toEqual({
+        range: "500 件中 1〜50 件",
+        page: "1 / 10",
+      });
+      const fontSize = Number.parseFloat(getComputedStyle(pager).fontSize);
+      for (const selector of [
+        ".mdmark-table-pager-range",
+        '.mdmark-table-pager-page > [aria-hidden="true"]',
+      ]) {
+        expect(
+          find({ root: pager, selector }).getBoundingClientRect().height,
+          `${width} ${selector}`,
+        ).toBeLessThan(fontSize * 2);
+      }
+      for (const action of ["prev", "next"] as const) {
+        const button = pagerButton({ element, action });
+        expect(
+          button.getBoundingClientRect().height,
+          `${width} ${action}`,
+        ).toBeLessThan(fontSize * 3);
+      }
+      const box = element.getBoundingClientRect();
+      const pagerBox = pager.getBoundingClientRect();
+      expect(pagerBox.left).toBeGreaterThanOrEqual(box.left - 1);
+      expect(pagerBox.right).toBeLessThanOrEqual(box.right + 1);
+      // 検証: 読み上げの名前
+      expect(spokenName(pagerButton({ element, action: "prev" }))).toBe("前へ");
+      expect(spokenName(pagerButton({ element, action: "next" }))).toBe("次へ");
+      expect(
+        find({
+          root: pager,
+          selector: ".mdmark-table-pager-page .mdmark-visually-hidden",
+        }).textContent,
+      ).toBe("10 ページ中 1 ページ目");
+      // 実行・検証: 表を横にスクロールしてもページの操作は動かない
+      if (width === 390) {
+        const scroller = find<HTMLElement>({
+          root: element,
+          selector: ".mdmark-table-scroll",
+        });
+        expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+        scroller.scrollLeft = scroller.scrollWidth;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        expect(scroller.scrollLeft).toBeGreaterThan(0);
+        expect(pager.getBoundingClientRect().left).toBe(pagerBox.left);
+      }
+      // 実行・検証: 次へにフォーカスして Enter を押す
+      pagerButton({ element, action: "next" }).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(pagerText(element)).toEqual({
+        range: "500 件中 51〜100 件",
+        page: "2 / 10",
+      });
+      element.parentElement?.remove();
+    }
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+});
+
+// 1 以上の整数でない pageSize・state.page は、例外を投げずに要素の中へ誤りの通知ブロックを配置する（異常系（読み込めない 1 ページの行数））
+test("test_error_when_page_size_invalid", async () => {
+  // 準備
+  const invalid: Array<{ extra: Record<string, unknown>; name: string }> = [
+    { extra: { pageSize: 0 }, name: "pageSize" },
+    { extra: { pageSize: -1 }, name: "pageSize" },
+    { extra: { pageSize: 1.5 }, name: "pageSize" },
+    { extra: { pageSize: "50" }, name: "pageSize" },
+    { extra: { pageSize: 2, state: { page: 0 } }, name: "state.page" },
+  ];
+  for (const { extra, name } of invalid) {
+    const element = await placeTable();
+    // 実行
+    const assignInvalid = () =>
+      Object.assign(element, {
+        columns: columns(),
+        rows: rows(),
+        features: features(),
+        ...extra,
+      });
+    expect(assignInvalid).not.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // 検証
+    const notice = find<HTMLElement>({
+      root: element,
+      selector: ".mdmark-notice",
+    });
+    expect(notice.getAttribute("role")).toBe("status");
+    expect(notice.textContent).toContain("この表を表示できません");
+    expect(
+      [...notice.querySelectorAll("code")].map((code) => code.textContent),
+    ).toContain(name);
+    expect(element.querySelector("table")).toBeNull();
+    expect(element.querySelector(".mdmark-table-pager")).toBeNull();
+    const after = element.nextElementSibling as HTMLElement;
+    expect(after.textContent).toBe("後ろの段落");
+    expect(after.getBoundingClientRect().height).toBeGreaterThan(0);
+  }
+  // 実行・検証: pageSize を持たない表は全行を描き、ページの操作を配置しない
+  const plain = await placeTable();
+  await assign({
+    element: plain,
+    spec: { columns: columns(), rows: rows(), features: features() },
+  });
+  expect(pagedKeys(plain)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(plain.querySelector(".mdmark-table-pager")).toBeNull();
 });

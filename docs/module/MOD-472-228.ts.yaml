@@ -58,6 +58,14 @@ functions:
       `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込みが変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters` とマーカーを鍵へ書き込む。列のキーが重なる表（見出しの文字が同じ列を持つ表）は、鍵へ書き込まず、付けたときに記録も戻さない。
 
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
+
+      ページの操作（`div.mdmark-table-pager`）を持つ表は、付けたときと絞り込み・並べ替えを適用するたびに、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行を今の並びで `data-page-size` 行ずつに区切り、`tablePageRange` で決めた今のページの外の行とその行の詳細の行に class `is-page-hidden` を付ける（ページの中の行からは解除する）。
+      件数・集計の行・コピー・絞り込みの候補は `is-page-hidden` を参照せず区切る前の行で作り、`data-merge-columns` の縦の結合は今のページの行で決める。
+      区切るたびに、ページの操作の範囲・`{今} / {全}`・視覚的に隠した文字・`data-page`・前へと次への `aria-disabled` を書き換える（ボタンの要素は置き換えず、フォーカスを保つ）。
+      `aria-disabled` が `true` でない前へ・次への `click` は今のページを 1 つ前・後ろにしてもう一度区切り、`onStateChange` を呼ぶ。
+      絞り込み・並べ替えを適用したときは 1 ページ目に戻す（`onStateChange` はその操作の 1 回だけ）。
+      ページを変える関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`restoreTableState`・`revealTableRow` が使用する。
+      階層の表（`data-tree`）は区切らない。
     args:
       - name: params
         type: '{ root: HTMLElement; options?: { onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates } }'
@@ -70,7 +78,7 @@ functions:
       - name: params.options
         type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates }'
         required: false
-        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
+        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）・今のページが変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
     returns:
       type: () => void
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
@@ -420,6 +428,18 @@ functions:
         condition: '`data-array-columns="1"` で状態のセルの `data-values` が `["完了","未着手"]`・`["停止中"]`・`["完了"]` の 3 行の表を、前と同じ `data-sort-order` で 2 回押す。別に、値が `10`・`2`・`33` の列に `data-sort-order="{"` を持つ表を 1 回押す'
         mock: なし
         expected: 値の配列の表は昇順で 1 行目・2 行目・3 行目の順。読み込めない属性の表は `33,10,2` の順
+      - name: test_attach_tables_when_paged
+        case: 正常
+        summary: 絞り込み・並べ替えの後の行をページで区切り、前へ・次へでページを移る
+        condition: '`features` に `sort`・`filter`・`count` を持ち `pager` が `{ page: 1, pageSize: 2, total: 5 }` の 5 行の表に、`onStateChange` を記録する関数を指定して付ける。次へにフォーカスして 2 回押し、もう 1 回押してから前へを押す'
+        mock: なし（ブラウザ）
+        expected: 付けた直後は 1・2 行目だけが `is-page-hidden` を持たず `5 件中 1〜2 件`。次へ 2 回で 5 行目だけと `5 件中 5〜5 件`・`3 / 3`・次へが `aria-disabled="true"` でフォーカスを持ったまま。押せない次へでは変わらず、前へで `2 / 3`。`onStateChange` は 3 回。表のメニューの件数は `5 / 5 件を表示` のまま
+      - name: test_attach_tables_when_page_reset
+        case: 正常
+        summary: 絞り込み・並べ替えを変えると 1 ページ目に戻し、状態の通知を 1 回にまとめる
+        condition: '`test_attach_tables_when_paged` の表で 2 ページ目に移ってから列の見出しで並べ替え、もう一度 2 ページ目に移ってから 3 行が該当する値で絞り込む'
+        mock: なし（ブラウザ）
+        expected: 並べ替えると並べた順の先頭 2 行と `1 / 3` になり、その操作で `onStateChange` が 1 回。絞り込むと 3 行の先頭 2 行と `3 件中 1〜2 件`・`1 / 2`
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]
@@ -432,7 +452,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は見出しの列名（並べ替えのボタン `button.mdmark-sort` か `span.mdmark-th-label`）の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
+    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止め・今のページ（`div.mdmark-table-pager` の `data-page`。無ければ `1`）を `TableState` にする。`data-column-key` を持たない列は見出しの列名（並べ替えのボタン `button.mdmark-sort` か `span.mdmark-th-label`）の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
     args:
       - name: wrapper
         type: HTMLElement
@@ -460,6 +480,12 @@ functions:
         condition: '`data-column-key` を持たない表で、`値` の列を降順に並べ替える'
         mock: なし（ブラウザ）
         expected: '`sort` が `{ key: "値", direction: "descending" }`'
+      - name: test_capture_table_state_when_paged
+        case: 正常
+        summary: 今のページを記録する
+        condition: '`pager` が `{ page: 1, pageSize: 2, total: 5 }` の 5 行の表で次へを 1 回押す。ページの操作を持たない表も記録する'
+        mock: なし（ブラウザ）
+        expected: '`page` が `2`。ページの操作を持たない表は `1`'
     refs:
       - IF-793-1#constraints[描き直し]
   - name: restoreTableState
@@ -467,7 +493,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替えの順）で適用する。列の表示を適用しても `onColumnsChange` は通知しない'
+    summary: '`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替え → 今のページの順）で適用する。今のページはページの操作を持つ表だけに適用し、全ページ数を超える値は最後のページに合わせる。列の表示を適用しても `onColumnsChange` は通知しない'
     args:
       - name: params
         type: '{ wrapper: HTMLElement; state: TableState }'
@@ -503,6 +529,12 @@ functions:
         condition: '`test_attach_tables_when_narrow_hidden` の表に `resize` を加えて幅 390px の `narrowTarget` の中で付け、付けた直後（`ResizeObserver` の通知の前）に `hidden: ["owner"]`・`widths: [{ key: "updated", width: 200 }]` の状態を戻し、更新日の列が狭い幅で隠れた後に幅を 900px にする'
         mock: なし（ブラウザ）
         expected: 900px にした後、担当の列のセルが `hidden` を持ち、更新日の列の見出しの `offsetWidth` が 200px（差が 8px 以内）
+      - name: test_restore_table_state_when_paged
+        case: 正常
+        summary: 絞り込みと今のページを戻し、全ページ数を超えるページは最後のページに合わせる
+        condition: '`pager` が `pageSize` 2 の 5 行の表 2 つに、`onStateChange` を記録する関数を指定して付け、`page` 2 と並べ替えを持つ状態、`page` 9 の状態をそれぞれ戻す'
+        mock: なし（ブラウザ）
+        expected: 1 つ目は並べ替えた順の 3・4 行目だけが `is-page-hidden` を持たず `2 / 3`、2 つ目は 5 行目だけで `3 / 3`。`onStateChange` は呼ばれない
     refs:
       - IF-793-1#constraints[描き直し]
   - name: placeTableMenuButton
@@ -550,6 +582,48 @@ functions:
     returns:
       type: void
       description: なし
+  - name: revealTableRow
+    title: 行のページへ移る
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行が今のページの外で `is-page-hidden` を持つとき、その行のページへ移って `onStateChange` を 1 回呼ぶ。行が表示されているかを返却する
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; row: HTMLTableRowElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`attachTables` を付けた `div.mdmark-table`'
+      - name: params.row
+        type: HTMLTableRowElement
+        required: true
+        description: 表の本文の行
+    returns:
+      type: boolean
+      description: 移った後に行が `hidden` と `is-page-hidden` のどちらも持たないか。絞り込みで隠れた行はページを変えず `false`
+    process: |-
+      1. 行が `hidden` を持つなら `false` を返却する。`is-page-hidden` を持たなければ `true` を返却する
+      2. `attachTables` が `div.mdmark-table` ごとに記録したページを変える関数を取り出し、`attachTables` の区切り方と同じく、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行の今の並びでの行の位置を `data-page-size` で割ったページへ移る（記録が無ければ `false`）。移ったら `onStateChange` を 1 回呼ぶ
+      3. `true` を返却する
+    unit_tests:
+      - name: test_reveal_table_row
+        case: 正常
+        summary: 別のページの行のページへ移り、今のページの行では何もしない
+        condition: '`pager` が `pageSize` 2 の 5 行の表に `onStateChange` を記録する関数を指定して付け、5 行目、続けて 5 行目で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 1 回目は `true` で `3 / 3` に移り 5 行目が `is-page-hidden` を持たず、`onStateChange` が 1 回。2 回目は `true` で `onStateChange` は増えない
+      - name: test_reveal_table_row_when_filtered
+        case: 異常
+        summary: 絞り込みで隠れた行ではページを変えない
+        condition: '`test_reveal_table_row` の表で 5 行目を絞り込みで隠してから 5 行目で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`false` で、ページも `onStateChange` の回数も変わらない'
+    refs:
+      - IF-793-1#constraints[ページで区切る]
+      - IF-793-1#flows[正常系（別のページの行へフォーカスを移す）]
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -585,6 +659,9 @@ data_models:
       - name: pinned
         type: string[]
         description: ピン止めのボタンが `aria-pressed="true"` の列
+      - name: page
+        type: number
+        description: 今のページ（1 始まり）。ページの操作（`div.mdmark-table-pager`）を持たない表は `1`
   - name: TableSortFilterStates
     title: 表の並べ替えと絞り込みの記録
     container: src/table/table.interact.ts
@@ -608,3 +685,5 @@ notes:
     | `notifyState`・`restoringTables`（内部の関数と集まり） | 通知・onColumnsChange・state | `onColumnsChange` の通知 | 別に新規作成する。`onColumnsChange` は列の表示だけの通知で、並べ替え・絞り込み・幅の変更と、`restoreTableState` の適用中に通知しない区別を持たない |
     | `applyNarrowHidden`・`readNarrowHide`（内部の関数）、`attachTables` の `narrowTarget` | 隠す・hide・幅・ResizeObserver・data-hide | `hideColumnCells`・`updateEyeButton`・`readColumnList`・`readTableSpec`・ピン止めの `ResizeObserver` | `updateEyeButton`・`hideColumnCells` は既存を広げる（狭い幅で隠した列の集まりを引数に加え、目のアイコンの名前と `colSpan` の数に入れる。列の表示という同じ知識）。セルの class の付け外しは別に新規作成する（`hideColumnCells` は利用者が隠した列の `hidden` を入れ、表の状態に入る列と分けるため）。`data-narrow-hide` の `{位置}:{maxWidth}` の読み取りは、`readColumnList` が位置だけの並びを取り出すため別に新規作成する。幅を測る要素はピン止めの `ResizeObserver`（表と囲み）と違う要素を対象にするため、別の `ResizeObserver` にする |
     | `dragHandle`（内部の関数） | 幅・つまみ・ドラッグ・pointer | 列の幅のつまみのドラッグの処理（`attachColumnResize`） | 新規作成する。`restoreTableState` で記録した幅へ戻すとき、つまみに `pointerdown`・`pointermove`・`pointerup` を送信し、利用者の操作と同じ処理で幅を入れる（届かないときは ←・→ キーで戻す） |
+    | `is-page-hidden`（今のページの外の行の class） | 隠す・hidden・ページ・page | 絞り込みの `hidden`・狭い幅の `is-narrow-hidden` | 別に新規作成する。`hidden` は件数・集計・コピーが絞り込みの結果として数えるため、ページの外の行に使用すると区切る前の行で数えられない。`is-narrow-hidden` は列のセルに付く狭い幅の列の隠し方 |
+    | `revealTableRow`・ページを変える関数の `WeakMap` | 行へ移る・reveal・scroll・ページ | 行へのリンクの `revealTarget`・`restoreTableState` の操作と同じ処理で戻す方法（`pressKey`） | 別に新規作成する。`revealTarget` は絞り込みを解除して行を強調する処理で、絞り込みで隠れた行で何もしない `focusRow` と振る舞いが違う。前へ・次へを繰り返し押して戻す方法は、戻すページの数だけ区切る処理が走るため、ページをそのまま変える関数を記録する |

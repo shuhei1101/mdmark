@@ -130,6 +130,8 @@ export type MdmarkTableState = {
   order?: string[];
   /** 利用者が変えた列の幅（em） */
   widths?: Record<string, number>;
+  /** 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する */
+  page?: number;
 };
 
 /** 行のキーが空のときに入力欄の下に出す誤りの文言 */
@@ -705,6 +707,19 @@ const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
     : undefined;
 };
 
+/** 1 以上の整数か */
+const isPositiveInteger = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 1;
+
+/** `state.page` を確認する（省いた値は誤りにしない） */
+const pageStateIssue = (page: unknown): TableSpecIssue | undefined =>
+  page === undefined || isPositiveInteger(page)
+    ? undefined
+    : issueOf({
+        path: "state.page",
+        reason: " に 1 以上の整数を指定してください。",
+      });
+
 /** `state` の構造を確認し、最初に見つけた誤りを返却する。無い列のキーは誤りにしない */
 export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   if (state === undefined) {
@@ -713,7 +728,7 @@ export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   if (!isObject(state)) {
     return stateIssue("state");
   }
-  const sortIssue = sortStateIssue(state.sort);
+  const sortIssue = sortStateIssue(state.sort) ?? pageStateIssue(state.page);
   if (sortIssue) {
     return sortIssue;
   }
@@ -749,6 +764,7 @@ export const checkTableSpec = (spec: {
   features: unknown;
   state?: unknown;
   editCaret?: unknown;
+  pageSize?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
@@ -759,6 +775,14 @@ export const checkTableSpec = (spec: {
     : issueOf({
         path: "editCaret",
         reason: " に `select` か `pointer` を指定してください。",
+      })) ??
+  (spec.pageSize === undefined ||
+  spec.pageSize === null ||
+  isPositiveInteger(spec.pageSize)
+    ? undefined
+    : issueOf({
+        path: "pageSize",
+        reason: " に 1 以上の整数を指定してください。",
       }));
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
@@ -877,6 +901,7 @@ export const toInternalState = ({
         .filter((column) => column.pinned === true)
         .map((column) => column.key)
     ).filter(known),
+    page: state.page ?? 1,
   };
 };
 
@@ -926,6 +951,7 @@ export const toPublicState = ({
         Math.round((entry.width / emPx) * 100) / 100,
       ]),
     ),
+    page: state.page,
   };
 };
 
@@ -1029,9 +1055,12 @@ const arrayValueOf = (value: unknown): string[] => {
 export const toTableOptions = ({
   spec,
   pinned,
+  pageSize,
 }: {
   spec: TableSpec;
   pinned?: string[] | undefined;
+  /** 1 ページの行数（省くと区切らない） */
+  pageSize?: number | undefined;
 }): TableOptions => {
   const { columns, rows } = spec;
   const features = featuresOf({ spec, pinned });
@@ -1150,5 +1179,8 @@ export const toTableOptions = ({
     lockedRows: rows.flatMap((...[row, index]) =>
       row.editable === false ? [index] : [],
     ),
+    ...(pageSize === undefined
+      ? {}
+      : { pager: { page: 1, pageSize, total: rows.length } }),
   };
 };

@@ -791,3 +791,30 @@ export const moveColumn = ({
   rest.splice(side === "before" ? at : at + 1, 0, column);
   return rest;
 };
+
+/** 区切る前の行の数・1 ページの行数・望むページから、全ページ数・1〜全ページ数に収めた今のページ・今のページの先頭と末尾の行の番号（1 始まり。0 行はどちらも 0）を返却する */
+export const tablePageRange = ({
+  total,
+  pageSize,
+  page,
+}: {
+  /** 絞り込みを適用した後で、区切る前の行の数 */
+  total: number;
+  /** 1 ページの行数 */
+  pageSize: number;
+  /** 望むページ（1 始まり） */
+  page: number;
+}): { page: number; pages: number; first: number; last: number } => {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(pages, Math.max(1, page));
+  if (total === 0) {
+    return { page: current, pages, first: 0, last: 0 };
+  }
+  const first = (current - 1) * pageSize + 1;
+  return {
+    page: current,
+    pages,
+    first,
+    last: Math.min(total, current * pageSize),
+  };
+};

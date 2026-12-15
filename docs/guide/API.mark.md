@@ -956,13 +956,14 @@ table.features = { count: {}, add: {} };
 | `features.add.emptyKeyMessage` | `string` |  | 行のキーが空のときに部品の文言の代わりに出す文言 |
 | `features.add.duplicateKeyMessage` | `string` |  | 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を全て入力したキーに置き換える |
 | `editCaret` | `"select" \| "pointer"` |  | 編集を始めたときの入力位置。`select`（既定）は値を全て選び、`pointer` は押した位置の文字の間に配置する |
-| `state` | `MdmarkTableState` |  | 表の状態（`sort`・`filters`・`pinned`・`hidden`・`order`・`widths`）。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する |
+| `state` | `MdmarkTableState` |  | 表の状態（`sort`・`filters`・`pinned`・`hidden`・`order`・`widths`・`page`）。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する。`page` は 1 から数える今のページで、最後のページより大きいときは最後のページで描く |
+| `pageSize` | `number \| null` |  | 1 ページの行数（1 以上の整数）。絞り込みと並べ替えの後の行を区切り、表の下にページの操作を配置する。省くか `null` なら全ての行を描く。別の値に変えると 1 ページ目に戻る |
 
 <!-- /table -->
 
 | メソッド | 引数 | 説明 |
 | --- | --- | --- |
-| `focusRow(key)` | `key: string` | その行を画面に入るまでスクロールし、行へフォーカスを移す。無いキーと絞り込みで隠れた行は何もしない |
+| `focusRow(key)` | `key: string` | その行を画面に入るまでスクロールし、行へフォーカスを移す。行が別のページにあるときは、そのページへ移って `mdmark-table-state` を送信する。無いキーと絞り込みで隠れた行は何もしない |
 
 ### レスポンス
 
@@ -974,7 +975,7 @@ table.features = { count: {}, add: {} };
 | `mdmark-row-click` | `{ key }` | 行を押した |
 | `mdmark-cell-edit` | `{ key, column, oldValue, value }` | セルの編集を確定した。`cancelable` で、`preventDefault()` するとセルを前の値に戻す |
 | `mdmark-row-add` | `{}`（`features.add.keyTitle` を持つ表は `{ key, values }`） | 行の追加を求めた。`cancelable` で、`preventDefault()` すると行のキーの入力行を閉じずに残す |
-| `mdmark-table-state` | `MdmarkTableState` | 利用者の操作で表の状態が変わった。`state` の代入と `columns`・`rows`・`features` の代入では送信しない |
+| `mdmark-table-state` | `MdmarkTableState` | 利用者の操作で表の状態が変わった（ページを移ったときを含む）。`state` の代入では送信しない。`columns`・`features` の代入では送信せず、`rows`・`pageSize` の代入は今のページが変わったときだけ送信する |
 
 型 `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
 

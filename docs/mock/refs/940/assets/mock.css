@@ -1,0 +1,138 @@
+/* #940 のモックだけの規則: 表の下のページの操作（ページャー）の案 A・B */
+
+/* ページャーの共通: 項目ごとの文字は折り返さず、収まらない幅では項目の単位で次の行へ送る */
+.pager-940 {
+  container-type: inline-size;
+  margin-top: 8px;
+  color: var(--mdmark-color-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.pager-940-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pager-940-range {
+  margin: 0;
+  color: var(--mdmark-color-muted);
+  white-space: nowrap;
+}
+.pager-940-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+}
+.pager-940-page {
+  min-width: 4ch;
+  text-align: center;
+  white-space: nowrap;
+}
+/* 読み上げ専用の文字（{全} ページ中 {今} ページ目）。崩れの検出の clipped-text-without-full-text が出るが、見える {今} / {全} が同じ値を表すため修正しない */
+.pager-940-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 前へ・次へ: 「行追加」のボタン（.mdmark-table-add-button）と同じ外観 */
+.pager-940-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  background: var(--mdmark-color-bg);
+  color: var(--mdmark-color-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  & svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  &:not([aria-disabled="true"]):is(:hover, .mock-hover) {
+    background: var(--mdmark-color-current-bg);
+  }
+  &:focus-visible,
+  &.mock-focus {
+    outline: 2px solid var(--mdmark-color-link);
+    outline-offset: 2px;
+  }
+  /* 押せないとき: フォーカスできるまま、面を消して淡い文字で示す（フォーカスの枠は薄めない） */
+  &[aria-disabled="true"] {
+    border-style: dashed;
+    background: transparent;
+    color: var(--mdmark-color-muted);
+    cursor: not-allowed;
+  }
+}
+
+/* 狭い幅（表の幅が 30rem 未満）: 前へ・次へをアイコンだけにし、文言は読み上げとツールチップに残す */
+.pager-940-tip {
+  display: none;
+}
+@container (width < 30rem) {
+  .pager-940-button {
+    padding: 4px;
+  }
+  .pager-940-button .pager-940-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pager-940-button:is(:hover, :focus-visible, .mock-tip) .pager-940-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    z-index: 1;
+    display: block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--mdmark-color-text);
+    color: var(--mdmark-color-bg);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+}
+
+/* 案 A: 次の行へ送ったときも、ページの移動は右に寄せる */
+.pager-940.is-a .pager-940-nav {
+  margin-left: auto;
+}
+
+/* 案 B: 前へ・{今} / {全}・次へを中央に並べ、その下に件数と範囲を出す */
+.pager-940.is-b .pager-940-inner {
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+}
+
+/* アプリの画面の幅を 390px にした場所（狭い幅の見本） */
+.app-slot.narrow-940 {
+  width: min(366px, 100%);
+}
+
+/* カタログの説明文の 1 行の長さを抑える */
+.catalog p.state-note {
+  max-width: 75ch;
+}

@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="../../refs/795/assets/mock.css">
   <!-- #839 の行ごとの指定・行のキーの入力・配列の値の列の規則 -->
   <link rel="stylesheet" href="../../refs/839/assets/mock.css">
+  <!-- #940 の表の下のページの操作の規則 -->
+  <link rel="stylesheet" href="../../refs/940/assets/mock.css">
 </head>
 <body class="mdmark-theme-light">
   <div class="mock-bar" role="navigation" aria-label="モックの切り替え">
@@ -20,6 +22,14 @@
       <span>配色</span>
       <a data-scene-scheme="light">明るい</a>
       <a data-scene-scheme="dark">暗い</a>
+    </div>
+    <div class="mock-bar-group">
+      <span>ページの操作のデータ</span>
+      <a data-scene-data="normal">通常</a>
+      <a data-scene-data="long">長い</a>
+      <a data-scene-data="many">多い</a>
+      <a data-scene-data="over">上限を超える</a>
+      <a data-scene-data="empty">空</a>
     </div>
   </div>
   <header class="host-bar">利用側のアプリ</header>
@@ -87,8 +97,35 @@
     <h2>入力欄を返却する列（#835）</h2>
     <p class="state-note">列の幅を指定せず、<code>render</code> が入力欄・選択欄を返却する列。列の幅は入力欄・選択欄が収まる幅に見積もる。表が横にはみ出すかどうかの境目の幅でも、表示・ピン止め・列の幅の変更でページが応答する</p>
     <div class="app-slot" data-scene-839="input-cells"></div>
+    <h2 id="pager">ページの操作（#940。案 A に決定）</h2>
+    <p class="state-note">1 ページの行数を指定した表は、絞り込みと並べ替えの後の行を 1 ページの行数で区切って描き、表の下に件数と範囲・前へ・<code>{今} / {全}</code>・次へを出す。見本は 5 行を 1 ページ 2 行で区切った表で、前へ・次へは押して動く（モックではアプリが 1 ページ分の行を指定して描くため、並べ替えと絞り込みはページの中だけで動く）。件数・ページ番号は桁区切りで出す。押せない前へ・次へはフォーカスできるまま淡い色で示す</p>
+    <div class="choice-grid">
+      <section>
+        <h3>案 A: 左に件数と範囲、右に前へ・{今} / {全}・次へを 1 行に並べる（推奨）</h3>
+        <p class="state-note">1 ページ目: 前へは押せない</p>
+        <div class="app-slot" data-scene-940="a-first"></div>
+        <p class="state-note">途中のページ（2 ページ目）: 前へにポインターを乗せた状態</p>
+        <div class="app-slot" data-scene-940="a-middle"></div>
+        <p class="state-note">最後のページ: 次へで移った後、次へは押せなくなり、フォーカスは次へに残る</p>
+        <div class="app-slot" data-scene-940="a-last"></div>
+        <p class="state-note">行が 0 件: <code>0 件</code>・<code>1 / 1</code> を出し、前へ・次へを押せない</p>
+        <div class="app-slot" data-scene-940="a-empty"></div>
+        <p class="state-note">狭い幅（表の幅が 30rem 未満。見本は幅 390 の画面の表）: 前へ・次へをアイコンだけにし、文言は読み上げの名前とツールチップに残す。1 行に収まらないときは、件数と範囲・ページの移動の単位で次の行へ送り、それぞれの文字は折り返さない</p>
+        <div class="app-slot narrow-940" data-scene-940="a-narrow"></div>
+        <p class="state-note">狭い幅で前へにポインターを乗せた・フォーカスした状態のツールチップ</p>
+        <div class="app-slot narrow-940" data-scene-940="a-narrow-tip"></div>
+      </section>
+      <section>
+        <h3>案 B: 中央に前へ・{今} / {全}・次へ、その下に件数と範囲を 2 行で並べる</h3>
+        <p class="state-note">途中のページ（2 ページ目）</p>
+        <div class="app-slot" data-scene-940="b-middle"></div>
+        <p class="state-note">狭い幅（見本は幅 390 の画面の表）</p>
+        <div class="app-slot narrow-940" data-scene-940="b-narrow"></div>
+      </section>
+    </div>
   </main>
   <script type="module" src="../../refs/795/assets/scene.js"></script>
   <script type="module" src="../../refs/839/assets/table-scene.js"></script>
+  <script type="module" src="../../refs/940/assets/pager-scene.js"></script>
 </body>
 </html>

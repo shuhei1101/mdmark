@@ -1280,6 +1280,55 @@ export const AddRow: Story = {
   },
 };
 
+export const Paged: Story = {
+  name: "Paged",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["列の幅を広げる","レビュー中","佐藤","2026-11-20"],["狭い幅で列を隠す","完了","鈴木","2026-11-28"]]',
+    pager: '{"page":1,"pageSize":2,"total":5}',
+  },
+};
+
+export const PagedLast: Story = {
+  name: "PagedLast",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["ページで区切る","レビュー中","田中","2026-12-10"]]',
+    pager: '{"page":3,"pageSize":2,"total":5}',
+  },
+};
+
+export const PagedEmpty: Story = {
+  name: "PagedEmpty",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: "[]",
+    pager: '{"page":1,"pageSize":2,"total":0}',
+  },
+};
+
+export const PagedPhone: Story = {
+  name: "PagedPhone",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["列の幅を広げる","レビュー中","佐藤","2026-11-20"],["狭い幅で列を隠す","完了","鈴木","2026-11-28"]]',
+    overflow: true,
+    pager: '{"page":1,"pageSize":50,"total":500}',
+  },
+};
+
 export const RowOptions: Story = {
   name: "RowOptions",
   parameters: { server: { id: "table" } },

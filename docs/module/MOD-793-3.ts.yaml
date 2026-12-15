@@ -102,6 +102,14 @@ classes:
         type: MdmarkTableEditCaret | undefined
         access: public
         description: 編集を始めたときの入力位置。省くと `select`。代入すると `scheduleRender` を呼ぶ
+      - name: pageSize
+        type: number | null | undefined
+        access: public
+        description: 1 ページの行数。代入すると `scheduleRender` を呼ぶ。`undefined`・`null` は区切らない
+      - name: renderedPageSize
+        type: number | null | undefined
+        access: private
+        description: 前の描画で使用した `pageSize`。`pageSize` を指定し直したかを判定する
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -155,10 +163,10 @@ classes:
         side_effects: 要素の中身を書き換え、操作を付ける。`mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add` を送信する関数をつなぐ
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`rows` のどちらかが `undefined` なら何もしない
-          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を戻す状態にし、`detach` を呼ぶ。`emPx` は要素の `font-size` の px
-          3. `checkTableSpec`（`editCaret` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
-          4. `edits` を重ねた行のデータと戻す状態の `pinned`（戻す状態が無ければ指定しない）で `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`、`narrowTarget` は要素自身。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState({ wrapper, state })` で戻して `assignedState` を `undefined` にする。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を戻す状態にし、`detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
+          3. `checkTableSpec`（`editCaret`・`pageSize` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
+          4. `edits` を重ねた行のデータと戻す状態の `pinned`（戻す状態が無ければ指定しない）と `pageSize`（`null` は指定しない）で `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
+          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`、`narrowTarget` は要素自身。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState({ wrapper, state })` で戻して `assignedState` を `undefined` にし、`renderedPageSize` を今の `pageSize` にする。前の表から戻したとき、`captureTableState(wrapper).page` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
           6. `features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、`hidden` が `true` でなく `addInput` が `false` でない列のキーと列名を `columns` の順に並べる。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
         unit_tests:
           - name: test_render_now
@@ -233,6 +241,18 @@ classes:
             condition: '`features.add` が `{ keyTitle: "ID", emptyKeyMessage: "ID を入力してください", duplicateKeyMessage: "{key} はすでにあります" }`。空のまま「追加」を押し、`R1` を入れて「追加」を押す'
             mock: なし（ブラウザ）
             expected: 誤りの文言が `ID を入力してください`・`R1 はすでにあります` の順に出て、`mdmark-row-add` が届かない
+          - name: test_render_now_when_paged
+            case: 正常
+            summary: 行のデータと 1 ページの行数を指定し直すと、今のページを保つ・合わせる・1 に戻し、変わったときだけ mdmark-table-state を送信する
+            condition: '`pageSize` 2・5 行・`state` が `{ page: 3 }` で描き、`mdmark-table-state` を記録する。`rows` を 6 行、4 行の順に指定し直し、`pageSize` を 3 にする'
+            mock: なし（ブラウザ）
+            expected: 描いた直後と 6 行の後は `3 / 3` でイベント無し。4 行の後は `2 / 2` で `detail.page` が `2` のイベントが 1 回。`pageSize` 3 の後は `1 / 2` で `detail.page` が `1` のイベントが 1 回
+          - name: test_render_now_when_page_size_invalid
+            case: 異常
+            summary: 誤った pageSize は例外を投げずに通知ブロックを描き、null で区切りを解除する
+            condition: '`pageSize` に `0` を代入し、続けて `null` を代入する'
+            mock: なし（ブラウザ）
+            expected: 代入が例外を投げず、1 回目の後は本文に `<code>pageSize</code>` の通知ブロック、2 回目の後は全ての行を描き `div.mdmark-table-pager` が無い
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
@@ -266,6 +286,12 @@ classes:
             condition: 描いた要素で `focusRow("T-4")`、続けて `focusRow("X")` を呼ぶ
             mock: なし（ブラウザ）
             expected: '`T-4` の行がフォーカスを持ち、`focusRow("X")` は例外を投げずフォーカスも動かない'
+          - name: test_focus_row_when_other_page
+            case: 正常
+            summary: 別のページの行はそのページへ移って mdmark-table-state を 1 回送信する
+            condition: '`pageSize` 2・5 行で描いた要素で `focusRow("T-5")` を呼ぶ'
+            mock: なし（ブラウザ）
+            expected: '`T-5` の行がフォーカスを持ち、`detail.page` が `3` の `mdmark-table-state` が 1 回届く'
         callees:
           - MOD-793-2#functions[focusRowByKey]
         refs:
@@ -308,3 +334,4 @@ notes:
     | --- | --- | --- | --- |
     | `MdmarkTableRowAddDetail` | イベントの値・detail・行の追加 | `MdmarkTableRowClickDetail` | 別に新規作成する。行の押下は行のキーだけを持ち、入力欄の値を持たない |
     | `focusRow`（メソッド） | 行・フォーカス | `focusRowByKey`（`mdmark-table.interact.ts`） | 既存を使用する。要素のメソッドは描いた表を指定して呼ぶだけにする |
+    | `pageSize`・`renderedPageSize`（プロパティ） | ページ・page・行数・size | `features.count`（件数）・`state` | 別に新規作成する。`features` は機能のオン・オフとその設定で、行数の数を持たない（データ設計で要素のプロパティに決定）。`state` は利用者が変える状態で、アプリが決める 1 ページの行数と意味が違う |

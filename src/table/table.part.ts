@@ -17,6 +17,7 @@ import {
   TOTAL_CALCS,
   TOTAL_LABELS,
   type TotalCalc,
+  tablePageRange,
 } from "./table.logic.ts";
 import {
   planTreeRows,
@@ -238,6 +239,8 @@ export type TableOptions = {
   selectedRow?: number;
   /** 開いている行の追加の入力行 */
   addInput?: TableAddInput;
+  /** 表の下に配置するページの操作（今のページ・1 ページの行数・区切る前の行の数） */
+  pager?: TablePager;
   /** 本文のセルが値の配列の列の位置 */
   arrayColumns?: number[];
   /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
@@ -1635,6 +1638,38 @@ const addRowArea = ({ addInput, addRow }: TableOptions): string => {
     return renderAddInput(addInput);
   }
   return addRow ? renderAddRow() : "";
+};
+
+/** 表の下に配置するページの操作の値 */
+type TablePager = {
+  /** 今のページ（1 始まり） */
+  page: number;
+  /** 1 ページの行数 */
+  pageSize: number;
+  /** 絞り込みを適用した後で、区切る前の行の数 */
+  total: number;
+};
+
+/** 数を 3 桁ごとに `,` で区切る */
+const groupDigits = (value: number): string => value.toLocaleString("en-US");
+
+/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する */
+export const renderTablePager = ({
+  page,
+  pageSize,
+  total,
+}: TablePager): string => {
+  const range = tablePageRange({ total, pageSize, page });
+  const rangeText =
+    total === 0
+      ? "0 件"
+      : `${groupDigits(total)} 件中 ${groupDigits(range.first)}〜${groupDigits(range.last)} 件`;
+  const current = groupDigits(range.page);
+  const pages = groupDigits(range.pages);
+  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${range.page <= 1}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button>`;
+  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${range.page >= range.pages}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>${iconSvg("chevron-right")}</button>`;
+  const position = `<span class="mdmark-table-pager-page"><span aria-hidden="true">${current} / ${pages}</span><span class="mdmark-visually-hidden">${pages} ページ中 ${current} ページ目</span></span>`;
+  return `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="${range.page}" data-page-size="${pageSize}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
 };
 
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
@@ -3245,6 +3280,7 @@ export const renderTable = ({
   addInput,
   arrayColumns,
   arrayValues,
+  pager,
 }: TableOptions): string => {
   if (tree !== undefined && rows !== undefined) {
     return renderTreeTable({
@@ -3484,6 +3520,7 @@ export const renderTable = ({
       addInput,
       arrayColumns,
       arrayValues,
+      pager,
     }),
   });
   if (rawCsv === undefined) {
@@ -3900,9 +3937,11 @@ const tableContent = ({
   addInput,
   arrayColumns,
   arrayValues,
+  pager,
 }: TableOptions): string => {
+  const pagerHtml = pager ? renderTablePager(pager) : "";
   return body === undefined
-    ? renderTableBody({
+    ? `${renderTableBody({
         options: {
           body,
           id,
@@ -3981,8 +4020,8 @@ const tableContent = ({
           arrayValues,
         },
         id: id ?? "mdmark-table",
-      })
-    : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+      })}${pagerHtml}`
+    : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 
 /** 表を畳むときは、表の中身を `details` で包む */

@@ -1544,6 +1544,18 @@ files:
     visibility: internal
     description: '#839 のモックの動き: 配布物が登録した <mdmark-table> を描き、行ごとの指定・行へのフォーカス・行のキーの入力・配列の値の列・入力欄の列をモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
     tags: [topic:モック, topic:表]
+  - path: refs/940/index.md
+    visibility: internal
+    description: '#940（表のカスタム要素のページネーション）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/940/assets/mock.css
+    visibility: internal
+    description: '#940 のモックの規則: 表の下のページの操作（件数と範囲・前へ・ページ番号・次へ）の案 A・B と、狭い幅のアイコンだけのボタンとツールチップ。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, topic:表, topic:ページネーション, tool:css]
+  - path: refs/940/assets/pager-scene.js
+    visibility: internal
+    description: '#940 のモックの動き: 配布物が登録した <mdmark-table> に 1 ページ分の行を指定し、表の下のページの操作を重ねて前へ・次へで動かす。データの量の場面（長い・多い・上限を超える・空）を URL のクエリで選ぶ。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, topic:表, topic:ページネーション, tool:javascript]
   - path: refs/866/index.md
     visibility: internal
     description: '#866（カスタム要素への指定の追加と浮く部品・留まる部品の背景）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
@@ -1598,7 +1610,7 @@ files:
     tags: [topic:モック, topic:表]
   - path: components/mdmark-table/index.html
     visibility: internal
-    description: '部品『表』のモック: アプリの画面が <mdmark-table> に列の定義と行のデータを指定して描いた表の、通常・押せる行・セルの編集の案 A（部品が入力欄を描く）と案 B（アプリが描く）・行の追加・セルの中身の差し替え・データの誤りの状態を並べる。表のカスタム要素の見せ方を決めるときに参照する。'
+    description: '部品『表』のモック: アプリの画面が <mdmark-table> に列の定義と行のデータを指定して描いた表の、通常・押せる行・セルの編集の案 A（部品が入力欄を描く）と案 B（アプリが描く）・行の追加・セルの中身の差し替え・データの誤り・表の下のページの操作の案 A と案 B の状態を並べる。表のカスタム要素の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/924/index.md
     visibility: internal

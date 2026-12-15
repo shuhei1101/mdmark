@@ -1,0 +1,511 @@
+$ npx vitest run --project 'unit*' tests/unit/src/table/table.interact.browser.test.ts tests/unit/src/table/table.part.test.ts tests/unit/src/table/mdmark-table.logic.test.ts tests/unit/src/table/mdmark-table.interact.browser.test.ts tests/unit/src/table/mdmark-table.element.browser.test.ts
+# 単体テスト作成の Red の確認（commit fe969eb）。fail の 22 件は全て実装が無いこと（renderTablePager・tablePageRange・revealTableRow が無い、pager を描かない、pageSize・state.page を確認しない、表の状態に page が無い）による。実装の前から pass したテストは無い（変更したテストは全て fail）
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination
+
+ ❯ |unit| tests/unit/src/table/mdmark-table.logic.test.ts (36 tests | 4 failed) 576ms
+   × test_to_public_state 8ms
+   × test_check_table_spec_when_page_size_invalid 1ms
+   × test_check_table_state_when_page_invalid 0ms
+   × test_to_table_options_when_page_size 0ms
+ ❯ |unit| tests/unit/src/table/table.part.test.ts (66 tests | 4 failed) 260ms
+   × test_render_table_when_pager 5ms
+   × test_render_table_pager 0ms
+   × test_render_table_pager_when_empty 0ms
+   × test_render_table_pager_when_large 0ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts (20 tests | 2 failed) 257ms
+   × test_attach_table_rows_when_paged 115ms
+   × test_focus_row_by_key_when_other_page 67ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts (20 tests | 4 failed) 668ms
+   × test_render_now_when_state_assigned 105ms
+   × test_render_now_when_paged 128ms
+   × test_render_now_when_page_size_invalid 74ms
+   × test_focus_row_when_other_page 65ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (114 tests | 8 failed) 2605ms
+   × test_table_page_range 115ms
+   × test_table_page_range_when_clamped 49ms
+   × test_attach_tables_when_paged 69ms
+   × test_attach_tables_when_page_reset 69ms
+   × test_capture_table_state_when_paged 86ms
+   × test_restore_table_state_when_paged 75ms
+   × test_reveal_table_row 66ms
+   × test_reveal_table_row_when_filtered 67ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_to_public_state
+AssertionError: expected { Object (sort, filters, ...) } to deeply equal { Object (sort, filters, ...) }
+
+- Expected
++ Received
+
+@@ -11,11 +11,10 @@
+      "owner",
+      "title",
+      "state",
+      "updated",
+    ],
+-   "page": 1,
+    "pinned": [
+      "title",
+    ],
+    "sort": {
+      "direction": "desc",
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:453:17
+    451|   const state = toPublicState({ state: internal, emPx: 16 });
+    452|   // 検証
+    453|   expect(state).toEqual({
+       |                 ^
+    454|     sort: { key: "updated", direction: "desc" },
+    455|     filters: { state: ["進行中"] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_spec_when_page_size_invalid
+AssertionError: expected [ undefined, undefined, …(2) ] to deeply equal [ 'pageSize', 'pageSize', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "pageSize",
+-   "pageSize",
+-   "pageSize",
+-   "pageSize",
++   undefined,
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:880:19
+    878|   const valid = [50, null, undefined].map(check);
+    879|   // 検証
+    880|   expect(invalid).toEqual(["pageSize", "pageSize", "pageSize", "pageSi…
+       |                   ^
+    881|   expect(valid).toEqual([undefined, undefined, undefined]);
+    882| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_state_when_page_invalid
+AssertionError: expected [ undefined, undefined, undefined ] to deeply equal [ 'state.page', 'state.page', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "state.page",
+-   "state.page",
++   undefined,
++   undefined,
+    undefined,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:895:17
+    893|   ];
+    894|   // 検証
+    895|   expect(paths).toEqual(["state.page", "state.page", undefined]);
+       |                 ^
+    896| });
+    897|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_to_table_options_when_page_size
+AssertionError: expected undefined to deeply equal { page: 1, pageSize: 2, total: 5 }
+
+- Expected:
+{
+  "page": 1,
+  "pageSize": 2,
+  "total": 5,
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:916:55
+    914|   const plain = toTableOptions({ spec });
+    915|   // 検証
+    916|   expect(unchecked<{ pager?: unknown }>(paged).pager).toEqual({
+       |                                                       ^
+    917|     page: 1,
+    918|     pageSize: 2,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_pager
+Error: 開始タグが無い: class="mdmark-table-pager"
+ ❯ findTag tests/unit/helpers/html.ts:16:11
+     14|   const tag = startTags(html).find((candidate) => candidate.includes(n…
+     15|   if (tag === undefined) {
+     16|     throw new Error(`開始タグが無い: ${needle}`);
+       |           ^
+     17|   }
+     18|   return tag;
+ ❯ outerHtml tests/unit/helpers/html.ts:72:15
+ ❯ tests/unit/src/table/table.part.test.ts:2105:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager
+TypeError: renderTablePager is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:2157:16
+    2155|   const { renderTablePager } = await loadTable();
+    2156|   // 実行
+    2157|   const html = renderTablePager({ page: 1, pageSize: 50, total: 500 });
+       |                ^
+    2158|   // 検証
+    2159|   const root = findTag({ html, needle: 'class="mdmark-table-pager"' });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager_when_empty
+TypeError: renderTablePager is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:2182:16
+    2180|   const { renderTablePager } = await loadTable();
+    2181|   // 実行
+    2182|   const html = renderTablePager({ page: 1, pageSize: 2, total: 0 });
+       |                ^
+    2183|   // 検証
+    2184|   const texts = pagerTexts(html);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager_when_large
+TypeError: renderTablePager is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:2200:16
+    2198|   const { renderTablePager } = await loadTable();
+    2199|   // 実行
+    2200|   const html = renderTablePager({ page: 13, pageSize: 1000, total: 123…
+       |                ^
+    2201|   // 検証
+    2202|   const texts = pagerTexts(html);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_state_assigned
+AssertionError: expected { Object (sort, filters, ...) } to deeply equal { Object (sort, filters, ...) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_state_assigned.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -11,11 +11,10 @@[39m
+[2m      "title",[22m
+[2m      "state",[22m
+[2m      "owner",[22m
+[2m      "updated",[22m
+[2m    ],[22m
+[32m-   "page": 1,[39m
+[2m    "pinned": [[22m
+[2m      "title",[22m
+[2m    ],[22m
+[2m    "sort": {[22m
+[2m      "direction": "desc",[22m
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:460:25
+    458|   expect(details).toHaveLength(0);
+    459|   expect(shownKeys(element)).toEqual(["R2", "R3"]);
+    460|   expect(element.state).toEqual({ ...assignedState(), page: 1 });
+       |                         ^
+    461|   // 実行
+    462|   sortButton({ element, column: 0 }).click();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_paged
+AssertionError: expected '' to be '3 / 3' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_paged.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3 / 3[39m
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:789:17
+    787|   await flush();
+    788|   // 検証
+    789|   expect(drawn).toBe("3 / 3");
+       |                 ^
+    790|   expect(pagerPage(element)).toBe("3 / 3");
+    791|   expect(details).toHaveLength(0);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_page_size_invalid
+AssertionError: expected '' to contain '<code>pageSize</code>'
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_page_size_invalid.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- <code>pageSize</code>[39m
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:823:22
+    821|   await flush();
+    822|   // 検証
+    823|   expect(noticeHtml).toContain("<code>pageSize</code>");
+       |                      ^
+    824|   expect(
+    825|     bodyRows(element).filter(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_focus_row_when_other_page
+AssertionError: expected [] to deeply equal [ 3 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_focus_row_when_other_page.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   3,[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:851:48
+    849|     element.querySelector('tr[data-key="T-5"]'),
+    850|   );
+    851|   expect(details.map((detail) => detail.page)).toEqual([3]);
+       |                                                ^
+    852| });
+    853|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_attach_table_rows_when_paged
+AssertionError: expected <tr data-key="T-3" …(2)>…(2)</tr> to be <tr data-key="T-2" …(2)>…(2)</tr> // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_attach_table_rows_when_paged.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,15 +1,15 @@[39m
+[2m  <tr[22m
+[2m    class="mdmark-row-pressable"[22m
+[32m-   data-key="T-2"[39m
+[32m-   tabindex="-1"[39m
+[31m+   data-key="T-3"[39m
+[31m+   tabindex="0"[39m
+[2m  >[22m
+[2m    <td[22m
+[2m      data-col="0"[22m
+[2m      data-label="タイトル"[22m
+[2m    >[22m
+[32m-     T-2[39m
+[31m+     T-3[39m
+[2m    </td>[22m
+[2m    <td[22m
+[2m      data-col="1"[22m
+[2m      data-label="状態"[22m
+[2m    >[22m
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:875:34
+    873|   press({ target: document.activeElement ?? root, key: "ArrowDown" });
+    874|   // 検証
+    875|   expect(document.activeElement).toBe(row("T-2"));
+       |                                  ^
+    876|   // 実行
+    877|   root
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_focus_row_by_key_when_other_page
+AssertionError: expected '' to be '3 / 3' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_focus_row_by_key_when_other_page.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3 / 3[39m
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:903:27
+    901|   const target = root.querySelector('tr[data-key="T-5"]');
+    902|   expect(moved).toBe(true);
+    903|   expect(pagerPage(root)).toBe("3 / 3");
+       |                           ^
+    904|   expect(document.activeElement).toBe(target);
+    905|   expect(target?.getAttribute("tabindex")).toBe("0");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_page_range
+TypeError: tablePageRange is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_table_page_range.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4473:5
+    4471|   // 実行
+    4472|   const ranges = [
+    4473|     tablePageRange({ total: 5, pageSize: 2, page: 1 }),
+       |     ^
+    4474|     tablePageRange({ total: 5, pageSize: 2, page: 3 }),
+    4475|     tablePageRange({ total: 500, pageSize: 50, page: 2 }),
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_page_range_when_clamped
+TypeError: tablePageRange is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_table_page_range_when_clamped.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4490:16
+    4488|   const { tablePageRange } = await loadLogic();
+    4489|   // 実行
+    4490|   const over = tablePageRange({ total: 5, pageSize: 2, page: 9 });
+       |                ^
+    4491|   const under = tablePageRange({ total: 5, pageSize: 2, page: 0 });
+    4492|   const empty = tablePageRange({ total: 0, pageSize: 2, page: 3 });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_paged
+Error: ボタンが無い: .mdmark-table-pager button[data-action="next"]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_paged.png
+
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:210:11
+    208|   const button = root.querySelector<HTMLButtonElement>(selector);
+    209|   if (!button) {
+    210|     throw new Error(`ボタンが無い: ${selector}`);
+       |           ^
+    211|   }
+    212|   return button;
+ ❯ pagerButton tests/unit/src/table/table.interact.browser.test.ts:4548:10
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4593:16
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_page_reset
+Error: ボタンが無い: .mdmark-table-pager button[data-action="next"]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_page_reset.png
+
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:210:11
+    208|   const button = root.querySelector<HTMLButtonElement>(selector);
+    209|   if (!button) {
+    210|     throw new Error(`ボタンが無い: ${selector}`);
+       |           ^
+    211|   }
+    212|   return button;
+ ❯ pagerButton tests/unit/src/table/table.interact.browser.test.ts:4548:10
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4625:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_paged
+Error: ボタンが無い: .mdmark-table-pager button[data-action="next"]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_capture_table_state_when_paged.png
+
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:210:11
+    208|   const button = root.querySelector<HTMLButtonElement>(selector);
+    209|   if (!button) {
+    210|     throw new Error(`ボタンが無い: ${selector}`);
+       |           ^
+    211|   }
+    212|   return button;
+ ❯ pagerButton tests/unit/src/table/table.interact.browser.test.ts:4548:10
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4652:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_when_paged
+AssertionError: expected [ 'R2', 'R5', 'R1', 'R3', 'R4' ] to deeply equal [ 'R1', 'R3' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_when_paged.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "R2",[39m
+[31m+   "R5",[39m
+[2m    "R1",[22m
+[2m    "R3",[22m
+[31m+   "R4",[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4689:35
+    4687|   });
+    4688|   // 検証
+    4689|   expect(pageTitles(sorted.root)).toEqual(["R1", "R3"]);
+       |                                   ^
+    4690|   expect(pagerPage(sorted.root)).toBe("2 / 3");
+    4691|   expect(pageTitles(over.root)).toEqual(["R5"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_reveal_table_row
+TypeError: revealTableRow is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_reveal_table_row.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4704:17
+    4702|   const row = rowOf({ root, title: "R5" });
+    4703|   // 実行
+    4704|   const moved = revealTableRow({ wrapper, row });
+       |                 ^
+    4705|   // 検証
+    4706|   expect(moved).toBe(true);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_reveal_table_row_when_filtered
+TypeError: revealTableRow is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_reveal_table_row_when_filtered.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4729:17
+    4727|   const calls = onStateChange.mock.calls.length;
+    4728|   // 実行
+    4729|   const moved = revealTableRow({ wrapper, row });
+       |                 ^
+    4730|   // 検証
+    4731|   expect(moved).toBe(false);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=90886b75:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/22]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  22 failed | 234 passed (256)
+   Start at  19:30:32
+   Duration  4.87s (tests 45%, worker 34%, import 11%, transform 10%)
+

@@ -849,6 +849,48 @@ functions:
         condition: '`order` が `{"未着手": 1, "完了": 4}` で、番号の無い `b` と `a`、`values` が `["完了", "未着手"]` のセルと `[" 完了 "]` のセル、`order` 無しの `10` と `2` を `direction` が `1` で比べる'
         mock: なし
         expected: '`b` と `a` は正、値の配列のセルどうしは負、`10` と `2` は正'
+  - name: tablePageRange
+    title: ページの範囲を計算する
+    container: src/table/table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 区切る前の行の数・1 ページの行数・望むページから、全ページ数・最後のページに合わせた今のページ・今のページの先頭と末尾の行の番号を返却する
+    args:
+      - name: params
+        type: '{ total: number; pageSize: number; page: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.total
+        type: number
+        required: true
+        description: 絞り込みを適用した後で、区切る前の行の数（0 以上の整数）
+      - name: params.pageSize
+        type: number
+        required: true
+        description: 1 ページの行数（1 以上の整数）
+      - name: params.page
+        type: number
+        required: true
+        description: 望むページ（1 始まり）。全ページ数を超えるときは最後のページ、1 未満のときは 1 にする
+    returns:
+      type: '{ page: number; pages: number; first: number; last: number }'
+      description: '`pages` は全ページ数（`total` を `pageSize` で割って切り上げた数。`total` が 0 のときは 1）、`page` は 1〜`pages` に収めたページ、`first`・`last` は今のページの先頭と末尾の行の番号（1 始まり。`total` が 0 のときはどちらも 0）'
+    unit_tests:
+      - name: test_table_page_range
+        case: 正常
+        summary: 全ページ数と今のページの行の範囲を返却する
+        condition: '`total` 5・`pageSize` 2 で `page` 1・3、`total` 500・`pageSize` 50 で `page` 2'
+        mock: なし
+        expected: '`{ page: 1, pages: 3, first: 1, last: 2 }`・`{ page: 3, pages: 3, first: 5, last: 5 }`・`{ page: 2, pages: 10, first: 51, last: 100 }`'
+      - name: test_table_page_range_when_clamped
+        case: 正常
+        summary: 範囲の外のページを収め、0 行は 1 ページにする
+        condition: '`total` 5・`pageSize` 2 で `page` 9 と `0`、`total` 0・`pageSize` 2 で `page` 3'
+        mock: なし
+        expected: '`page` 9 は `{ page: 3, pages: 3, first: 5, last: 5 }`、`0` は `page` が `1`。`total` 0 は `{ page: 1, pages: 1, first: 0, last: 0 }`'
+    refs:
+      - IF-793-1#constraints[ページで区切る]
+      - CMP-472-61#args[pager]
 lead: '表の並べ替え・絞り込み・集計・コピーの計算を受け持ち、表の操作の計算を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -865,3 +907,4 @@ notes:
     | --- | --- | --- | --- |
     | `SortCell`・`compareSortCells` | 並べ替え・sort・compare・順・order・比べる | `compareCells`・`orderFilterCandidates`（`table.part.ts`） | 別に新規作成する。`compareCells` に順の番号と向きの引数を加えて広げると、番号の無いセルを向きによらず後ろにする分岐の引数が増え、文字の比べ方だけを使用する呼び出し元（絞り込みの候補の並び）にも不要な引数が付く。`orderFilterCandidates` は `options` の順を先に並べる候補の並べ方で、値ごとの並べ替えの順は絞り込みの選択肢の並びに使用しない（要件）ため意味が違う。`compareCells` はそのまま使用する |
     | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |
+    | `tablePageRange` | ページ・page・範囲・range・切り上げ・ceil | 無し（`Math.ceil` の使用は図の寸法の計算だけ） | 別に新規作成する。切り上げ・0 行・最後のページに合わせる境界を DOM を持たない計算にし、Node の単体テストで確認する |

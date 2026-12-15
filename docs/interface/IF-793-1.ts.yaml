@@ -321,7 +321,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths` の全てのキーを持つ
+      - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths`・`page` の全てのキーを持つ
       - 列の幅のつまみのドラッグでは、離したときに 1 回だけ届く
       - 2 つ目の要素に代入すると、行の順・残った行・ピン止めの列・表示している列・担当の列の幅が 1 つ目の要素と同じになり、`mdmark-table-state` は届かない
       - 2 つ目の要素の `state` を読み取ると、代入した値と同じキーと値を返却する
@@ -712,8 +712,169 @@ flows:
     test: test_normal_when_state_pinned_overrides_column
     refs:
       - SC-793-2#scenarios[正常シナリオ（表の状態のピン止めを列の定義より優先する）]
+  - name: 正常系（ページで区切る）
+    summary: 1 ページの行数で絞り込み・並べ替えの後の行を区切り、表の下の前へ・次へでページを移り、移るたびに表の状態のイベントを送信する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features` に `sort: {}` を加え、`pageSize` に `2` を指定する。`mdmark-table-state` を受けて `detail` を配列に記録する'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ 4 列と 5 行。`state` の値は上から `レビュー中`・`完了`・`レビュー中`・`未着手`・`レビュー中`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: pageSize 2 と columns・rows を指定する
+        T->>A: 1 ページ目の 2 行とページの操作
+        A->>T: 次へを 2 回押し、前へを押す
+        T-->>A: mdmark-table-state（page: 2・3・2）
+        A->>T: 更新日の見出しを押す
+        T-->>A: mdmark-table-state（sort・page: 1）
+        A->>T: 次へを押し、状態を レビュー中 で絞り込む
+        T-->>A: mdmark-table-state（filters・page: 1）
+        A->>T: rows に空の配列を指定し直す
+        T->>A: 0 件のページの操作
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後は `R1`・`R2` の 2 行だけを描き、表の下のグループ（`role="group"`・`aria-label` が `表のページ`）に `5 件中 1〜2 件`・前へ・`1 / 3`・次へが出る。前へは `aria-disabled="true"`
+      - 次へを押すと `R3`・`R4` と `5 件中 3〜4 件`・`2 / 3` になり、`detail.page` が `2` の `mdmark-table-state` が 1 回届く。もう一度押すと `R5` だけと `5 件中 5〜5 件`・`3 / 3` になり、次へが `aria-disabled="true"` でフォーカスを持ったまま残る
+      - 3 ページ目で前へを押すと `R3`・`R4` と `2 / 3` に戻る
+      - 表のメニューのボタンの `aria-label` の件数は、区切る前の全行で数えた `5 / 5 件` のまま
+      - '更新日の見出しを押すと、5 行を更新日の順に並べた先頭の 2 行と `1 / 3` になり、`mdmark-table-state` が `sort` と `page: 1` を持って 1 回だけ届く'
+      - 2 ページ目で状態を `レビュー中` で絞り込むと、3 行の先頭の 2 行と `3 件中 1〜2 件`・`1 / 2` になる
+      - '`rows` に空の配列を指定し直すと、`0 件`・`1 / 1` になり、前へ・次へが `aria-disabled="true"`。`mdmark-table-state` は届かない'
+      - '`aria-disabled="true"` の前へ・次へを押しても、ページも行も変わらずイベントも届かない'
+    test: test_normal_when_paged
+  - name: 正常系（ページを表の状態で戻す）
+    summary: 代入した `state.page` のページで描き、`rows` と `pageSize` を指定し直したときに今のページを保つ・合わせる・1 に戻す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（ページで区切る）と同じ `<mdmark-table>` を 2 つ持つ。`mdmark-table-state` を表ごとに配列に記録する
+      - name: 表の状態
+        description: '1 つ目の表に `{ page: 3 }`、2 つ目の表に `{ page: 9 }` の `state` を代入する'
+      - name: 列の定義と行のデータ
+        description: 正常系（ページで区切る）と同じ 5 行
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: state（page: 3 / page: 9）を代入する
+        T->>A: 3 ページ目の表
+        A->>T: 1 つ目の表の rows を 6 行にして指定し直す
+        T->>A: 3 ページ目のままの表
+        A->>T: rows を 4 行にして指定し直す
+        T-->>A: mdmark-table-state（page: 2）
+        A->>T: pageSize に 3 を指定し直す
+        T-->>A: mdmark-table-state（page: 1）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の表は描いた直後から `R5` だけと `5 件中 5〜5 件`・`3 / 3` を描く
+      - 2 つ目の表は最後のページ（`3 / 3`）で描き、`state` を読み取ると `page` が `3`。どちらの表にも `mdmark-table-state` は届かない
+      - 1 つ目の表の `rows` を 6 行で指定し直すと、`6 件中 5〜6 件`・`3 / 3` のまま描き直し、`mdmark-table-state` は届かない
+      - '`rows` を 4 行で指定し直すと、最後のページに合わせて `R3`・`R4` と `4 件中 3〜4 件`・`2 / 2` になり、`detail.page` が `2` の `mdmark-table-state` が 1 回届く'
+      - 続けて `pageSize` に `3` を指定し直すと、`4 件中 1〜3 件`・`1 / 2` になり、`detail.page` が `1` の `mdmark-table-state` が 1 回届く
+    test: test_normal_when_page_restored
+  - name: 正常系（別のページの行へフォーカスを移す）
+    summary: '`focusRow(key)` の行が別のページにあるときは、その行のページへ移ってからフォーカスを移す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（行へフォーカスを移す）と同じ。`pageSize` に `2` を指定し、`mdmark-table-state` を配列に記録する
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。行のキーは上から `R1`〜`R5`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: focusRow("R5")
+        T-->>A: mdmark-table-state（page: 3）
+        T->>A: 3 ページ目で R5 がフォーカスを持つ
+        A->>T: 今のページの行のキーで focusRow を呼ぶ
+        A->>T: focusRow("X")
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 ページ目で `focusRow("R5")` を呼ぶと、`3 / 3` に移って `R5` の行が `document.activeElement` で `tabindex="0"` になり、`detail.page` が `3` の `mdmark-table-state` が 1 回届く
+      - 今のページにある行のキーで呼ぶと、ページを移らずにその行へフォーカスを移し、`mdmark-table-state` は届かない
+      - '`focusRow("X")` は例外を投げず、ページ・スクロール・フォーカスを変えない'
+    test: test_normal_when_row_on_other_page_focused
+  - name: 正常系（狭い幅でページの操作を描く）
+    summary: どの幅でもページの操作の文字を折り返さずに要素の幅に収め、表が横にスクロールしてもページの操作は一緒にスクロールしない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（ページで区切る）と同じ。`<mdmark-table>` の幅は画面の幅と同じ（利用側の CSS で幅を指定しない）。画面の幅は 390px と 1280px
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ 4 列と 500 行。`pageSize` に `50` を指定する
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: pageSize 50 と 500 行を指定する
+        T->>A: 1 ページ目の 50 行とページの操作
+        A->>T: 次へにフォーカスして Enter を押す
+        T->>A: 2 ページ目の 50 行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 幅 390px と 1280px のどちらでも、`500 件中 1〜50 件`・前へ・次へ・`1 / 10` のそれぞれの要素の高さが 1 行分で、ページの操作の矩形が `<mdmark-table>` の矩形の中にある
+      - 幅 390px で表を横にスクロールしても、ページの操作の矩形の位置が変わらない
+      - 次へにフォーカスして Enter を押すと `500 件中 51〜100 件`・`2 / 10` になる
+      - 前へ・次へのボタンの読み上げの名前が `前へ`・`次へ`。`1 / 10` は `aria-hidden="true"` で、`10 ページ中 1 ページ目` を視覚的に隠した文字で持つ
+    test: test_normal_when_pager_narrow
+  - name: 異常系（読み込めない 1 ページの行数）
+    summary: 1 以上の整数でない `pageSize`・`state.page` は、例外を投げずに要素の中へ誤りの通知ブロックを配置する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
+      - name: 誤った指定
+        description: '`pageSize` に `0`・`-1`・`1.5`・`"50"` を指定する 4 通りと、`pageSize` に `2`・`state` に `{ page: 0 }` を指定する 1 通り'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 誤った pageSize・state.page を指定する
+        T->>T: 指定を確認する
+        T->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 通りとも、プロパティの代入が例外を投げない
+      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この表を表示できません`。本文が、`pageSize` の 4 通りは `pageSize`、`state` の 1 通りは `state.page` を `code` 要素で持つ
+      - 要素の中に `table` とページの操作が無く、後ろの段落が表示されている
+      - '`pageSize` を持たない表は全行を描き、表の下にページの操作を配置しない'
+    test: test_error_when_page_size_invalid
 idempotent: true
-side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
+side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
   - SC-793-2#
   - SC-793-1#
@@ -852,7 +1013,7 @@ request:
     required: false
     default: なし（列の定義と既定の状態で描く）
     location: argument
-    description: 表の状態（要素のプロパティ）。キーと意味はデータ『表のカスタム要素の指定』の `state`。代入するとその状態にして描き直し、読み取ると今の状態を全てのキーで返却する
+    description: 表の状態（要素のプロパティ）。キーと意味はデータ『表のカスタム要素の指定』の `state`。代入するとその状態にして描き直し、読み取ると今の状態を全てのキー（`page` を含む）で返却する
     notes: 代入では `mdmark-table-state` を送信しない。読み取った値は写しで、書き換えても表は変わらない
     example: '{ "sort": { "key": "updated", "direction": "desc" }, "filters": { "state": ["進行中"] }, "pinned": ["title"] }'
   - name: focusRow(key)
@@ -860,7 +1021,7 @@ request:
     required: false
     default: なし（メソッド）
     location: argument
-    description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。無いキーと、絞り込みで隠れた行のキーは何もしない
+    description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。`pageSize` を持つ表で行が別のページにあるときは、その行のページへ移ってからフォーカスを移す。無いキーと、絞り込みで隠れた行のキーは何もしない
     example: R5
   - name: columns[].hideMaxWidth
     type: number
@@ -931,6 +1092,24 @@ request:
     description: 列の値をキー、並べ替えの順の番号を値にした組。並べ方は制約「値ごとの並べ替えの順」
     constraints: 値は整数。`columns[].sortable` が `false` の列では参照しない
     example: '{ "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 }'
+  - name: pageSize
+    type: number
+    required: false
+    default: なし（区切らずに全行を描き、表の下のページの操作を配置しない）
+    location: argument
+    description: 1 ページの行数（要素のプロパティ）。指定すると、絞り込み・並べ替えを適用した後の行をこの行数で区切り、今のページの行だけを描いて、表の下にページの操作を配置する。キーと意味はデータ『表のカスタム要素の指定』の `pageSize`
+    constraints: 1 以上の整数
+    notes: 指定し直すと 1 ページ目に戻る（制約「ページで区切る」）。`undefined`・`null` を代入すると区切りを解除する
+    example: '50'
+  - name: state.page
+    type: number
+    required: false
+    default: '`1`'
+    location: argument
+    description: 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する
+    constraints: 1 以上の整数。全ページ数を超える値は最後のページに合わせる
+    notes: '`pageSize` を持たない表では描くページに使用せず、`state` を読み取ると `1`。値の検査（1 以上の整数）は `pageSize` の有無によらず行い、通らなければ通知ブロックを出す'
+    example: '3'
 request_example: |-
   ```json
   {
@@ -975,14 +1154,18 @@ response:
     notes: '`features.add.keyTitle` を持たないときは含めない'
   - name: mdmark-table-state.detail
     type: MdmarkTableState
-    description: 利用者の操作（並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅）で変わった後の状態。データ『表のカスタム要素の指定』の `state` と同じキーと構造で、全てのキーを持つ
+    description: 利用者の操作（並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・ページの移動）と、制約「ページで区切る」の今のページの変化で変わった後の状態。データ『表のカスタム要素の指定』の `state` と同じキーと構造で、全てのキーを持つ
     notes: 列の幅のつまみのドラッグは、離したときに 1 回だけ送信する
+  - name: mdmark-table-state.detail.page
+    type: number
+    description: 操作の後の今のページ（1 始まり）
+    notes: '`pageSize` を持たない表では `1`'
 response_notes: 4 つのイベントは `<mdmark-table>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-cell-edit` と `mdmark-row-add` は `cancelable` で、受け取った側が `preventDefault()` すると、`mdmark-cell-edit` はセルを前の値に戻し、`mdmark-row-add` は行の追加の入力行を閉じずに残す。戻さなければ、`rows` を指定し直すまでセルに変更後の値を出し、並べ替えと絞り込みもその値で動く
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -998,9 +1181,9 @@ constraints:
   - item: 値の出し方
     constraint: 列名と行の値は文字として出し、HTML として解釈しない。数値は `String(value)` で出し、並べ替えでは数値どうしを数の大きさで比べる
   - item: 描き直し
-    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止めは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す'
+    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す'
   - item: 行の押下
-    constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する
+    constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する
   - item: セルの編集
     constraint: 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ
   - item: 行の追加
@@ -1009,7 +1192,7 @@ constraints:
     constraint: '`render` が例外を投げたか `Node`・文字列でない値を返却したときは、そのセルに値を文字で出し、元のエラーを `console.error` に出す'
   - item: 行の数
     constraint: 制限なし
-    notes: 全ての行を描き、行の仮想化はしない。数千行までの一覧を想定する
+    notes: '`pageSize` を持たない表は全ての行を描き、行の仮想化はしない。数千行までの一覧を想定する'
   - item: 片付け
     constraint: 要素をページから取り除くと、`document` の受け取りを解除する。ページへ戻すと、保持しているプロパティで描き直す
   - item: 対応ブラウザ
@@ -1027,7 +1210,7 @@ constraints:
     constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言（制約「キーの誤りの文言」の指定が無いとき）は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
   - item: 表の状態
     constraint: |-
-      利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
+      利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（制約「ページで区切る」の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
       `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
@@ -1050,6 +1233,9 @@ constraints:
   - item: 値ごとの並べ替えの順
     constraint: '`columns[].sortOrder` を持つ列で並べ替えるときは、行の値を文字にした値に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。値が文字列の配列のセルは、値のうち最も小さい番号で比べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（`null` と列のキーが無い値を含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows` の順のままにする。`state.sort` で描いた直後の並びも同じ比べ方にする。絞り込みの選択肢の並びは変えない'
     notes: マーカーの表の `data-sort-order`（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）と同じ比べ方
+  - item: ページで区切る
+    constraint: '`pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。`{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。`rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない'
+    notes: 表のメニューの件数は、区切る前の行の数で数える
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
