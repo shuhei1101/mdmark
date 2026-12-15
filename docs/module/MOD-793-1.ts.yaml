@@ -151,10 +151,14 @@ data_models:
       - name: widths
         type: Record<string, number> | undefined
         description: 利用者が変えた列の幅（em）
+      - name: page
+        type: number | undefined
+        description: 今のページ（1 始まり）。`pageSize` を持たない表では描くページに使用せず、読み取ると `1`
     refs:
       - DATA-793-1#fields[state]
       - IF-793-1#request[state]
       - IF-793-1#response[mdmark-table-state.detail]
+      - IF-793-1#request[state.page]
 constants:
   - name: TABLE_ELEMENT_FEATURES
     title: 受け付ける機能
@@ -176,7 +180,7 @@ functions:
     summary: '`columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する。誤りが無ければ `undefined`'
     args:
       - name: spec
-        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown; editCaret: unknown }'
+        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown; editCaret: unknown; pageSize: unknown }'
         required: true
         description: 要素に代入された値（`features` は未指定なら `undefined`）
     returns:
@@ -188,6 +192,8 @@ functions:
       3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数、`emptyKeyMessage`・`duplicateKeyMessage` は省くか空でない文字列
       3-2. `state` は `checkTableState` で確認する
       3-3. `editCaret` は省くか `select`・`pointer`
+
+      3-4. `pageSize` は `undefined`・`null` か 1 以上の整数（`Number.isInteger`。文字列の数は誤り）
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
       - name: test_check_table_spec
@@ -286,6 +292,12 @@ functions:
         condition: '`columns[1].sortOrder` が `{"未着手": 1, "完了": 4}`・`{"完了": "4"}`・`["完了"]`・`{"完了": 1.5}` の 4 通り'
         mock: なし
         expected: 1 つ目は `undefined`、ほかは `path` が `columns[1].sortOrder`
+      - name: test_check_table_spec_when_page_size_invalid
+        case: 異常
+        summary: 1 以上の整数でない pageSize を誤りにし、省いた値と null は誤りにしない
+        condition: '`pageSize` が `0`・`-1`・`1.5`・`"50"` の 4 通りと、`50`・`null`・`undefined` の 3 通り'
+        mock: なし
+        expected: 4 通りは `path` が `pageSize`、3 通りは `undefined`
     refs:
       - IF-793-1#exceptions
     callees:
@@ -298,9 +310,9 @@ functions:
     summary: 確認済みの指定を `renderTable` の引数にする
     args:
       - name: options
-        type: '{ spec: TableSpec; pinned?: string[] }'
+        type: '{ spec: TableSpec; pinned?: string[]; pageSize?: number }'
         required: true
-        description: '確認済みの指定と、ピン止めする列のキー（戻す状態の `pinned`。無ければ列の定義の `pinned`）'
+        description: '確認済みの指定と、ピン止めする列のキー（戻す状態の `pinned`。無ければ列の定義の `pinned`）と 1 ページの行数（要素の `pageSize`。`null` は省く）'
     returns:
       type: TableOptions
       description: 表の部品の引数
@@ -310,6 +322,8 @@ functions:
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
       3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
+
+      5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }` にする（絞り込み・今のページは `attachTables` と `restoreTableState` が適用する）。`rows` には区切る前の全ての行を入れる
     unit_tests:
       - name: test_to_table_options
         case: 正常
@@ -359,6 +373,12 @@ functions:
         condition: '2 列目 `state` が `sortOrder: {"未着手": 1, "完了": 4}`。別のケースで `features` が `{ sort: { enabled: false } }`'
         mock: なし
         expected: '`sortOrder` が `{ "1": { "未着手": 1, "完了": 4 } }`。`sort` を除いたケースは `sortOrder` のキーを持たない'
+      - name: test_to_table_options_when_page_size
+        case: 正常
+        summary: 1 ページの行数からページの操作の引数を作り、全ての行を入れる
+        condition: 5 行の指定を `pageSize` 2 と、`pageSize` を省いて変換する
+        mock: なし
+        expected: '`pageSize` 2 は `pager` が `{ page: 1, pageSize: 2, total: 5 }` で `rows` が 5 行。省いたときは `pager` を持たない'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
@@ -406,6 +426,8 @@ functions:
       2. `sort` は省くか `null` か `key` が文字列で `direction` が `asc`・`desc` のオブジェクト
       3. `pinned`・`hidden`・`order` は省くか文字列の配列、`widths` は省くか値が正の有限の数のオブジェクト
       4. `filters` は省くかオブジェクトで、値は文字列の配列・文字列・`from`・`to` が文字列のオブジェクト・`values` が文字列の配列で `match` が `any`・`all` のオブジェクトのどれか
+      4-2. `page` は省くか 1 以上の整数（`Number.isInteger`）。`pageSize` の有無によらず確認する
+
       5. 合わない最初の指定の名前を `state.sort.direction` の形式で `path` に入れる
     unit_tests:
       - name: test_check_table_state
@@ -420,6 +442,12 @@ functions:
         condition: '`sort.direction` が `up` の状態と、`widths.title` が `0` の状態'
         mock: なし
         expected: '`path` が `state.sort.direction`・`state.widths.title`'
+      - name: test_check_table_state_when_page_invalid
+        case: 異常
+        summary: 1 以上の整数でない page を誤りにする
+        condition: '`page` が `0`・`2.5` の状態と、`page` が `3` の状態'
+        mock: なし
+        expected: '`0`・`2.5` は `path` が `state.page`、`3` は `undefined`'
     refs:
       - DATA-793-1#fields[state]
       - IF-793-1#exceptions
@@ -442,6 +470,7 @@ functions:
       2. `widths` を `emPx` を掛けた px にする
       3. `filters` は `select` の配列を `{ values }`、`text` を `{ text }`、`date` を `{ from, to }`、配列の値の列を `{ values, match }` にする
       4. 無い列のキーと `filter` を持たない列の絞り込みを除き、`order` に無い列を末尾に `columns` の順で加える
+      5. `page` はそのまま入れ、省いたときは `1` にする（全ページ数に合わせるのは `restoreTableState`）
     unit_tests:
       - name: test_to_internal_state
         case: 正常
@@ -452,6 +481,7 @@ functions:
     refs:
       - IF-793-1#constraints[表の状態]
       - MOD-472-228#data_models[TableState]
+      - IF-793-1#request[state.page]
   - name: toPublicState
     title: 操作の状態を表の状態にする
     container: src/table/mdmark-table.logic.ts
@@ -465,7 +495,7 @@ functions:
         description: 記録した操作の状態と1em の px
     returns:
       type: Required<MdmarkTableState>
-      description: '`sort` は並べ替えていなければ `null`。`widths` は小数第 2 位で丸めた em'
+      description: '`sort` は並べ替えていなければ `null`。`widths` は小数第 2 位で丸めた em。`page` は `TableState` の `page`（ページの操作を持たない表は `1`）'
     unit_tests:
       - name: test_to_public_state
         case: 正常

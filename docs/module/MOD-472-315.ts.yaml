@@ -66,7 +66,7 @@ functions:
       - name: options
         type: TableOptions
         required: true
-        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。省くと `DEFAULT_TABLE_PIN_MODE`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`sortOrder`（列の位置をキー、値と順の番号の組を値にしたオブジェクト。`data-sort-order` に JSON で写す。`features` に `sort` が無い表では写さず、`noSort` の列を除く。写す列が無ければ属性を付けない）・`narrowHide`（`{ column, maxWidth }` の並び。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。空なら属性を付けない）・`narrowHidden`（狭い幅で隠している列の位置。Storybook の状態の引数）・`valignTop`（`data-valign-top` に写す上揃えの列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
+        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。省くと `DEFAULT_TABLE_PIN_MODE`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`sortOrder`（列の位置をキー、値と順の番号の組を値にしたオブジェクト。`data-sort-order` に JSON で写す。`features` に `sort` が無い表では写さず、`noSort` の列を除く。写す列が無ければ属性を付けない）・`narrowHide`（`{ column, maxWidth }` の並び。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。空なら属性を付けない）・`narrowHidden`（狭い幅で隠している列の位置。Storybook の状態の引数）・`valignTop`（`data-valign-top` に写す上揃えの列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・`pager`（`{ page, pageSize, total }`。`renderTablePager` の HTML を表を囲む要素の末尾（横にスクロールする要素と行追加のボタンの後ろ）に配置する。省くと配置しない）・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
     returns:
       type: string
       description: '`<div class="mdmark-table"` で始まる HTML'
@@ -232,6 +232,12 @@ functions:
         condition: '部品設計の `SortOrderDescending`・`SortOrderAscending` と、`SortOrderDescending` に `noSort: [1]` を加えたもの、`features` から `sort` を除いたもの'
         mock: なし
         expected: 降順と昇順の囲みが `data-sort-order` に `{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}` を持ち、行の順が降順は `R1`・`R4`・`R5`・`R3`・`R6`・`R2`、昇順は `R3`・`R6`・`R5`・`R4`・`R1`・`R2`。`noSort` を加えた囲みと `sort` を除いた囲みは `data-sort-order` を持たない
+      - name: test_render_table_when_pager
+        case: 正常
+        summary: ページの操作を表を囲む要素の末尾に配置する
+        condition: '`features` に `sort`・`addRow` を `true`・`pager` を `{ page: 2, pageSize: 2, total: 5 }` にした表と、`pager` を省いた表'
+        mock: なし
+        expected: 1 つ目の表は囲む要素の最後の子が `div.mdmark-table-pager`（`data-page="2"`）で、`div.mdmark-table-scroll` と `div.mdmark-table-add` の後ろにある。`pager` を省いた表は `div.mdmark-table-pager` を持たない
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
@@ -786,6 +792,61 @@ functions:
         expected: '`["b","a"]`'
     refs:
       - CMP-472-61#args[filters[].options]
+  - name: renderTablePager
+    title: ページの操作を描く
+    container: src/table/table.part.ts
+    kind: 関数
+    scope: internal
+    summary: 表の下に配置するページの操作（`div.mdmark-table-pager`）の HTML を返却する
+    args:
+      - name: params
+        type: '{ page: number; pageSize: number; total: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.page
+        type: number
+        required: true
+        description: 今のページ（1 始まり）
+      - name: params.pageSize
+        type: number
+        required: true
+        description: 1 ページの行数
+      - name: params.total
+        type: number
+        required: true
+        description: 絞り込みを適用した後で、区切る前の行の数
+    returns:
+      type: string
+      description: ページの操作の HTML
+    process: |-
+      1. `tablePageRange({ total, pageSize, page })` で今のページ・全ページ数・先頭と末尾の行の番号を決める
+      2. 部品設計の注記「ページの操作」の HTML に、`div.mdmark-table-pager` の `data-page`（今のページ）・`data-page-size`（`pageSize`）を付けて返却する。前へ・次へのアイコンは `iconSvg` の `chevron-left`・`chevron-right`（`aria-hidden`）
+      3. 数は `toLocaleString("en-US")` で 3 桁ごとに `,` で区切る。`total` が 0 のときは範囲を `0 件` にする
+    unit_tests:
+      - name: test_render_table_pager
+        case: 正常
+        summary: 件数と範囲・ページの番号・押せない前へを描く
+        condition: '`page` 1・`pageSize` 50・`total` 500'
+        mock: なし
+        expected: '`div.mdmark-table-pager` が `role="group"`・`aria-label="表のページ"`・`data-page="1"`・`data-page-size="50"` を持ち、範囲が `500 件中 1〜50 件`、`aria-hidden` の番号が `1 / 10`、視覚的に隠した文字が `10 ページ中 1 ページ目`。前へは `aria-disabled="true"`、次へは `aria-disabled="false"`'
+      - name: test_render_table_pager_when_empty
+        case: 正常
+        summary: 0 行は範囲を 0 件にし、前へ・次へを押せなくする
+        condition: '`page` 1・`pageSize` 2・`total` 0'
+        mock: なし
+        expected: 範囲が `0 件`、番号が `1 / 1`、前へ・次へが `aria-disabled="true"`
+      - name: test_render_table_pager_when_large
+        case: 正常
+        summary: 数を 3 桁ごとに区切り、最後のページの次へを押せなくする
+        condition: '`page` 13・`pageSize` 1000・`total` 12345'
+        mock: なし
+        expected: 範囲が `12,345 件中 12,001〜12,345 件`、番号が `13 / 13`、次へが `aria-disabled="true"`
+    callees:
+      - MOD-472-218#functions[tablePageRange]
+    refs:
+      - CMP-472-61#args[pager]
+      - CMP-472-61#notes
+      - IF-793-1#constraints[ページで区切る]
 lead: '表・表の上のバー・集計の行・コピーのパネル・畳んだ列の HTML を受け持ち、表の部品の外観を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -804,3 +865,4 @@ notes:
     | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |
     | `orderFilterCandidates`（export） | 並び・順・options・候補・compare | `compareCells`（`table.logic.ts`）・候補の集め方（`cellFilterValues`） | 新規作成する。`compareCells` は 2 つの値の比べ方で、`options` の順を先に並べる並べ方を持たない。`compareCells` はそのまま使用する。`table.interact.ts` も同じ並べ方を使用するため export する |
     | `renderTable` の `options.sortOrder` | sort・並べ替え・順・noSort・data- | `options.noSort`（`data-no-sort`）・`options.filters`（`data-filter`） | 別に新規作成する。`noSort` は並べ替えのボタンを付けない列の位置、`filters` は絞り込みの種類で、値ごとの番号の組と意味が違う。属性へ JSON で出力する構造は `data-filter` と同じにする |
+    | `renderTablePager`・`TableOptions` の `pager` | ページ・page・pager・前へ・次へ・件数 | `renderAddRow`（行追加のボタン）・`renderTableMenu` の件数（`count`） | 別に新規作成する。`renderAddRow` は引数を持たない 1 つのボタンで、範囲・ページの番号・押せない状態を持たない。件数は絞り込みの件数で、今のページの範囲と意味が違う。前へ・次へのアイコンは `iconSvg` を使用する |

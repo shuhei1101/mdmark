@@ -2181,7 +2181,7 @@ args:
     type: object
     required: false
     default: なし（ページの操作を配置しない）
-    description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）。`rows` には今のページの行だけを指定し、区切るのは `<mdmark-table>`。構造と外観は注記「ページの操作」
+    description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）。`rows` には区切る前の行を指定し、今のページの外の行は表の操作が class `is-page-hidden` で隠す。構造と外観は注記「ページの操作」
     status: planned
   - name: pager.page
     type: integer
@@ -2521,7 +2521,7 @@ notes:
     見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
   行内のコードの折り返し: '`mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、部分の間に `<wbr>` を配置する（`<code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>`）。`code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない'
   ページの操作: |-
-    `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。
+    `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="{今}" data-page-size="{1 ページの行数}"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。
 
     外観は確認ログの決定の案 A（モックは `docs/mock/components/mdmark-table/` の「ページの操作」）。
 

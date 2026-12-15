@@ -507,6 +507,12 @@ styles:
       - class_name: .mdmark .mdmark-compare と .mdmark-compare-bar・.mdmark-compare-modes・.mdmark-compare-body・.mdmark-compare-name・.mdmark-compare-text
         target: 2 つの文を比べる範囲
         value: 部品設計（2つの文を比べる）の HTML に適用する規則。`docs/mock/components/compare/` のモックの CSS から取る。見せ方のボタンはビューの切り替えと同じ外観にし、`[data-narrow]`（`mount` が描く先の幅 48rem 未満で付ける）では横並びのボタンを隠し、見せ方の切り替えをタブ名の並びの上の行へ移し、タブ名の並びに幅全体を使用させて 2 つのタブ名で幅を分け合い、タブの中で折り返す。`.mdmark-compare .mdmark-diff-pair` の列の間は `3rem`（色の面が列の外へ広がる左 `1.75rem`・右 `0.75rem` に `0.5rem` を追加した値）。バーは左に `.mdmark-compare-lead`（タブの並びか凡例）、右に見せ方のボタンを並べる。`aria-hidden` の空きの行（表の行・コードブロックの行）は、中身が空でも反対の列の文字の行と同じ高さにする（1 つ目のセルと `.mdmark-code-text` の `::after` に `\200b` を出す）。`@media print` では `.mdmark-compare-modes` を隠し（タブの見せ方は `beforeprint` でバーを持たない状態に描き直すため、タブの並びは印刷に出ない。インラインの凡例は残す）、`[data-print-pair]` の左右に並べる差分は描く先の幅によらず 2 列の並びを出して狭い幅の並びを隠す
+      - class_name: .mdmark-table-pager・.mdmark-table-pager-range・.mdmark-table-pager-nav・.mdmark-table-pager-button・.mdmark-table-pager-page・.mdmark-table-pager-label・.mdmark-table-pager-tip
+        target: 表の下のページの操作
+        value: '部品設計（表）の注記「ページの操作」の外観の表の値を適用する。値はモック `docs/mock/refs/940/assets/mock.css` の `.pager-940` と案 A（`.pager-940.is-a`）の規則から取る（`.pager-940-sr` は `.mdmark-visually-hidden` を使用する）。表の幅 30rem 未満は `.mdmark-table-pager` の `@container (width < 30rem)` で切り替える。`@media print` では `.mdmark-table-pager` を `display: none` にする'
+      - class_name: .mdmark-table tr.is-page-hidden
+        target: 今のページの外の行とその行の詳細の行
+        value: '`display: none`。印刷でも隠す'
     refs:
       - SCR-472-4#
       - CMP-472-65#
@@ -514,6 +520,7 @@ styles:
       - CMP-472-58#
       - CMP-472-57#
       - CMP-834-1#args[quoteLines]
+      - CMP-472-61#notes
 lead: '描いた文書と記法の CSS を受け持ち、配布物の CSS のエントリーポイントを変えるときに参照する。'
 tags:
   - name: topic:api
