@@ -1108,7 +1108,7 @@ request:
     location: argument
     description: 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する
     constraints: 1 以上の整数。全ページ数を超える値は最後のページに合わせる
-    notes: '`pageSize` を持たない表では参照せず、`state` を読み取ると `1`'
+    notes: '`pageSize` を持たない表では描くページに使用せず、`state` を読み取ると `1`。値の検査（1 以上の整数）は `pageSize` の有無によらず行い、通らなければ通知ブロックを出す'
     example: '3'
 request_example: |-
   ```json

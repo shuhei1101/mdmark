@@ -1707,6 +1707,61 @@ states:
         value: '["名前","コード"]'
       - name: rows
         value: '[["列の幅","<code class=\"mdmark-code-wrap\"><span class=\"mdmark-code-wrap-part\">table.long_column_min_width_em_</span><wbr><span class=\"mdmark-code-wrap-part\">value</span></code>"]]'
+  - name: Paged
+    description: 5 行を 1 ページ 2 行で区切った 1 ページ目。表の下の左に `5 件中 1〜2 件`、右に前へ・`1 / 3`・次へを 1 行に並べ、前へは `aria-disabled="true"` の破線の枠線
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["列の幅を広げる","レビュー中","佐藤","2026-11-20"],["狭い幅で列を隠す","完了","鈴木","2026-11-28"]]'
+      - name: pager
+        value: '{"page":1,"pageSize":2,"total":5}'
+  - name: PagedLast
+    description: 最後のページ（3 ページ目）。`5 件中 5〜5 件`・`3 / 3` で、次へが `aria-disabled="true"`
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["ページで区切る","レビュー中","田中","2026-12-10"]]'
+      - name: pager
+        value: '{"page":3,"pageSize":2,"total":5}'
+  - name: PagedEmpty
+    description: 行が 0 件。表は空で、ページの操作は `0 件`・`1 / 1` で前へ・次へがどちらも `aria-disabled="true"`
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[]'
+      - name: pager
+        value: '{"page":1,"pageSize":2,"total":0}'
+  - name: PagedPhone
+    description: 画面の幅 390px（表の幅が 30rem 未満）で 500 行を 50 行ずつに区切った 1 ページ目。表は横にスクロールし、ページの操作は要素の幅に収まる。前へ・次へはアイコンだけで、`500 件中 1〜50 件`・`1 / 10` のどの文字も折り返さない
+    viewport: mobile
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["列の幅を広げる","レビュー中","佐藤","2026-11-20"],["狭い幅で列を隠す","完了","鈴木","2026-11-28"]]'
+      - name: overflow
+        value: 'true'
+      - name: pager
+        value: '{"page":1,"pageSize":50,"total":500}'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2122,6 +2177,30 @@ args:
     default: '{}'
     enabled_when: '`features` に `sort` を含むとき'
     description: 値ごとの並べ替えの順を持つ列（`data-sort-order`）。列の位置をキー、値と整数の番号の組を値にする。`render` が `columns.{列名}.sort_order` から、`<mdmark-table>` が `columns[].sortOrder` から決めて写す（`noSort` の列は持たない）。`mount` はこの列を、昇順は番号の小さい順、降順は番号の大きい順に並べ、番号の無い値を向きによらず後ろに並べる（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）。見出しの外観と絞り込みの候補の並びは変えない
+  - name: pager
+    type: object
+    required: false
+    default: なし（ページの操作を配置しない）
+    description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）。`rows` には今のページの行だけを指定し、区切るのは `<mdmark-table>`。構造と外観は注記「ページの操作」
+    status: planned
+  - name: pager.page
+    type: integer
+    required: true
+    choices: 1 以上、全ページ数以下
+    description: 今のページ（1 始まり）
+    status: planned
+  - name: pager.pageSize
+    type: integer
+    required: true
+    choices: 1 以上
+    description: 1 ページの行数。全ページ数は `pager.total` をこの数で割って切り上げた数（`pager.total` が 0 のときは 1）
+    status: planned
+  - name: pager.total
+    type: integer
+    required: true
+    choices: 0 以上
+    description: 絞り込みを適用した後で、区切る前の行の数
+    status: planned
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2231,6 +2310,10 @@ events:
     when: 配列の値の列の絞り込みのドロワーで「どれかを含む」「全てを含む」を押す
     value: 押したボタンの `data-match`
     description: '`mount` が `filterValues[].match` を入れて行の絞り込みをやり直す'
+  - name: ページを移る
+    when: '`aria-disabled="true"` でない前へ・次へを押すか、フォーカスして Enter・Space を押す。`aria-disabled="true"` のボタンでは発火しない'
+    value: 移った先のページ（押したボタンの `data-action` の `prev`・`next`）
+    description: '`<mdmark-table>` が今のページを 1 つ前・後ろへ変えて今のページの行で描き直し、`mdmark-table-state` を送信する。フォーカスは押したボタンに残す'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -2301,6 +2384,7 @@ accessibility:
     - 選択中の行は `aria-selected="true"` と面の色・枠線で示し、色だけに頼らない
     - 配列の値の列の絞り込みの方法のボタンは、押した状態を `aria-pressed` で伝える
     - 狭い幅で隠した列のテーブル設定の目のアイコンは `disabled` で、`「{列名}」は幅が狭いため隠れています` をスクリーンリーダー向けの名前に持ち、理由をパネルの案内に出す。利用者が隠した列の目のアイコン（押せる `eye-off`）とは、`disabled` と名前で見分けられる
+    - ページの操作は `role="group"`・`aria-label="表のページ"` で、前へ・次へは表の幅が狭くアイコンだけのときも画面に出さない文字で `前へ`・`次へ` を名前に持つ。移れないボタンは `disabled` にせず `aria-disabled="true"` にしてタブの順に残し、破線の枠線でも示して色だけに頼らない。`{今} / {全}` は `aria-hidden` にして、画面に出さない `{全} ページ中 {今} ページ目` で伝え、件数と範囲は `aria-live="polite"` でページを移ったことを伝える。押せる幅は 32px 四方以上
 refs:
   - to: IF-472-34
     type: references
@@ -2430,11 +2514,28 @@ notes:
     | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
     | 候補の並び（`filters[].options`） | 並び・順・options・候補 | 絞り込み（`filters`）・列の順（`order`） | 既存を広げる。`select` の絞り込みの候補の作り方で、`filters` と同じ知識。`order` は列の並びで意味が違う |
     | 配列の値（`arrayValues`・`td[data-values]`） | 値・value・data-value・配列 | セルの値（`td[data-value]`）・チップ（`span.mdmark-cell-chip`） | 別に新規作成する。`data-value` は並べ替えと編集の 1 つの文字で、値を `, ` でつないだ文字を持つため要素を区切れない。チップはセルの中身で、`render` で差し替わる |
+
+    | ページの操作（`pager`・`div.mdmark-table-pager`） | ページ・page・pager・前へ・次へ・件数 | 行追加のボタン（`addRow`）・件数（`count`） | 別に新規作成する。前へ・次への外観は行追加のボタンと同じ値にする。`count` は表のメニューに出す絞り込みの件数で、今のページの範囲とは意味が違う |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
   留まる部品の重なり: |-
     本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
     見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
   行内のコードの折り返し: '`mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、部分の間に `<wbr>` を配置する（`<code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>`）。`code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない'
+  ページの操作: |-
+    `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。
+
+    外観は確認ログの決定の案 A（モックは `docs/mock/components/mdmark-table/` の「ページの操作」）。
+
+    | 箇所 | 外観 |
+    | --- | --- |
+    | 並び | `.mdmark-table-pager` は `container-type: inline-size` で上の余白 8px、文字 0.8125rem・`tabular-nums`。中は `flex`・`flex-wrap: wrap`・間隔 8px 16px・`justify-content: space-between` で、左に件数と範囲、右に `.mdmark-table-pager-nav`（`flex-wrap: nowrap`・間隔 8px・`margin-left: auto`） |
+    | 件数と範囲 | `--mdmark-color-muted`・`white-space: nowrap` |
+    | `{今} / {全}` | 最小の幅 4ch・中央揃え・`white-space: nowrap` |
+    | 前へ・次へ | 行追加のボタンと同じ外観（高さ・幅 32px 以上、左右の余白 12px、`--mdmark-color-border` の 1px の枠線、角丸 6px、面 `--mdmark-color-bg`、アイコン 16px と文字の間隔 4px、`white-space: nowrap`）。ポインターを乗せると面を `--mdmark-color-current-bg`。フォーカスは 2px の `--mdmark-color-link` の外側の枠線（`outline-offset: 2px`） |
+    | 押せない前へ・次へ | `aria-disabled="true"` で、枠線を破線・面を透明・文字を `--mdmark-color-muted`・`cursor: not-allowed`。フォーカスの枠線は薄めない |
+    | 表の幅が 30rem 未満（`@container (width < 30rem)`） | 前へ・次へは左右の余白を 4px にしてアイコンだけにし、`.mdmark-table-pager-label` を画面に出さない文字にする。ポインターを乗せるかフォーカスしたときだけ、ボタンの上に `.mdmark-table-pager-tip`（面 `--mdmark-color-text`・文字 `--mdmark-color-bg`・0.75rem・角丸 4px）を出す |
+
+    幅は描く先の要素（`<mdmark-table>`）の幅に従い、表が横にスクロールしてもページの操作は動かない。どの項目も文字を折り返さず、収まらない幅ではページの移動を件数と範囲の下の行に配置する。印刷ではページの操作を出さない
 tags:
   - name: topic:テーブル
     main: true
