@@ -349,6 +349,104 @@ const pageControls = new WeakMap<
 const pageableRows = (table: HTMLTableElement): HTMLTableRowElement[] =>
   bodyRows(table).filter((row) => !row.hidden);
 
+/** 今のページの外の行とその行の詳細の行に `is-page-hidden` を付ける（絞り込みで隠れた行には付けない） */
+const markPageRows = ({
+  rows,
+  inPage,
+}: {
+  rows: HTMLTableRowElement[];
+  inPage: Set<HTMLTableRowElement>;
+}): void => {
+  for (const row of rows) {
+    const outside = !row.hidden && !inPage.has(row);
+    for (const element of [row, ...detailsOf(row)]) {
+      element.classList.toggle(PAGE_HIDDEN_CLASS, outside);
+    }
+  }
+};
+
+/** ページの操作の範囲・番号・`data-page`・前へと次への `aria-disabled` を書き換える（ボタンの要素は置き換えず、フォーカスを保つ） */
+const updatePager = ({
+  pager,
+  value,
+}: {
+  pager: HTMLElement;
+  value: Parameters<typeof renderTablePager>[0];
+}): void => {
+  const template = document.createElement("template");
+  template.innerHTML = renderTablePager(value);
+  const fresh = template.content.firstElementChild;
+  pager.dataset.page = String(value.page);
+  for (const selector of [
+    ".mdmark-table-pager-range",
+    ".mdmark-table-pager-page",
+  ]) {
+    const current = pager.querySelector(selector);
+    const next = fresh?.querySelector(selector);
+    if (current && next && current.innerHTML !== next.innerHTML) {
+      current.innerHTML = next.innerHTML;
+    }
+  }
+  for (const button of pager.querySelectorAll<HTMLElement>(
+    ".mdmark-table-pager-button",
+  )) {
+    const disabled = fresh
+      ?.querySelector(
+        `.mdmark-table-pager-button[data-action="${button.dataset.action}"]`,
+      )
+      ?.getAttribute("aria-disabled");
+    button.setAttribute("aria-disabled", disabled ?? "true");
+  }
+};
+
+/** 表の今のページと、今のページで区切り直す関数 */
+type Paging = {
+  /** 1 ページの行数 */
+  pageSize: number;
+  /** 今のページ */
+  current: () => number;
+  /** 望むページ（全ページ数の外は収める）で区切り直す */
+  apply: (page: number) => void;
+};
+
+/** ページの操作の `data-page`・`data-page-size` から今のページを持ち、区切り直す関数を作る。ページの操作が無い表と階層の表は何もしない関数にする */
+const createPaging = ({
+  table,
+  pager,
+  tree,
+  originalRows,
+}: {
+  table: HTMLTableElement;
+  pager: HTMLElement | null;
+  /** 階層の表か */
+  tree: boolean;
+  originalRows: HTMLTableRowElement[];
+}): Paging => {
+  if (!pager || tree) {
+    return { pageSize: 1, current: () => 1, apply: () => undefined };
+  }
+  const pageSize = Number(pager.dataset.pageSize);
+  let page = Number(pager.dataset.page);
+  return {
+    pageSize,
+    current: () => page,
+    apply: (next) => {
+      const rows = pageableRows(table);
+      const range = tablePageRange({
+        total: rows.length,
+        pageSize,
+        page: next,
+      });
+      page = range.page;
+      markPageRows({
+        rows: originalRows,
+        inPage: new Set(rows.slice(range.first - 1, range.last)),
+      });
+      updatePager({ pager, value: { page, pageSize, total: rows.length } });
+    },
+  };
+};
+
 /** 囲みの中の要素のうち、その囲み自身の表に属するもの（中の表の囲みの要素を除く）を返却する */
 const ownElements = <T extends Element>({
   wrapper,
@@ -1259,69 +1357,26 @@ const attachTable = ({
     });
   };
 
-  // ─── ページで区切る ───
-  // 階層の表は区切らない
-  const pager = tree
-    ? null
-    : ownElement<HTMLElement>({ wrapper, selector: ".mdmark-table-pager" });
-  const pageSize = Number(pager?.dataset.pageSize ?? 1);
-  let page = Number(pager?.dataset.page ?? 1);
-  /** 今のページの外の行とその行の詳細の行に `is-page-hidden` を付け、ページの操作の範囲・番号・前へと次へを書き換える（ボタンの要素は置き換えない） */
-  const applyPage = (): void => {
-    if (!pager) {
-      return;
-    }
-    const rows = pageableRows(table);
-    const range = tablePageRange({ total: rows.length, pageSize, page });
-    page = range.page;
-    const inPage = new Set(rows.slice(range.first - 1, range.last));
-    for (const row of originalRows) {
-      const outside = !row.hidden && !inPage.has(row);
-      for (const element of [row, ...detailsOf(row)]) {
-        element.classList.toggle(PAGE_HIDDEN_CLASS, outside);
-      }
-    }
-    const template = document.createElement("template");
-    template.innerHTML = renderTablePager({
-      page,
-      pageSize,
-      total: rows.length,
-    });
-    const fresh = template.content.firstElementChild;
-    pager.dataset.page = String(page);
-    for (const selector of [
-      ".mdmark-table-pager-range",
-      ".mdmark-table-pager-page",
-    ]) {
-      const current = pager.querySelector(selector);
-      const next = fresh?.querySelector(selector);
-      if (current && next && current.innerHTML !== next.innerHTML) {
-        current.innerHTML = next.innerHTML;
-      }
-    }
-    for (const button of pager.querySelectorAll<HTMLElement>(
-      ".mdmark-table-pager-button",
-    )) {
-      const disabled = fresh
-        ?.querySelector(
-          `.mdmark-table-pager-button[data-action="${button.dataset.action}"]`,
-        )
-        ?.getAttribute("aria-disabled");
-      button.setAttribute("aria-disabled", disabled ?? "true");
-    }
-  };
+  // ─── ページで区切る（階層の表は区切らない） ───
+  const paging = createPaging({
+    table,
+    pager: ownElement<HTMLElement>({
+      wrapper,
+      selector: ".mdmark-table-pager",
+    }),
+    tree: tree !== undefined,
+    originalRows,
+  });
   /** 今のページを変えて区切り直す（全ページ数の外のページは収める） */
   const setPage = (next: number): void => {
-    page = next;
-    applyPage();
+    paging.apply(next);
     applyMerges();
   };
   /** 絞り込み・並べ替えを適用した後に 1 ページ目へ戻して区切り直す */
   const resetPage = (): void => {
-    page = 1;
-    applyPage();
+    paging.apply(1);
   };
-  applyPage();
+  paging.apply(paging.current());
   applyMerges();
 
   // ─── 見出しのボタンとドロワー ───
@@ -2273,7 +2328,9 @@ const attachTable = ({
       selector: ".mdmark-table-pager-button",
       run: ({ element: button }) => {
         if (button.getAttribute("aria-disabled") !== "true") {
-          setPage(page + (button.dataset.action === "next" ? 1 : -1));
+          setPage(
+            paging.current() + (button.dataset.action === "next" ? 1 : -1),
+          );
           notifyState();
         }
         return true;
@@ -2555,20 +2612,18 @@ const attachTable = ({
   if (followRows) {
     revealRow();
   }
-  if (pager) {
-    pageControls.set(wrapper, {
-      setPage,
-      revealRow: (row) => {
-        const position = pageableRows(table).indexOf(row);
-        if (position === -1) {
-          return false;
-        }
-        setPage(Math.floor(position / pageSize) + 1);
-        notifyState();
-        return true;
-      },
-    });
-  }
+  pageControls.set(wrapper, {
+    setPage,
+    revealRow: (row) => {
+      const position = pageableRows(table).indexOf(row);
+      if (position === -1) {
+        return false;
+      }
+      setPage(Math.floor(position / paging.pageSize) + 1);
+      notifyState();
+      return true;
+    },
+  });
   cleanups.push(() => {
     tree?.detach();
     closeDrawer(false);

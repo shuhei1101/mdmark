@@ -1641,7 +1641,7 @@ const addRowArea = ({ addInput, addRow }: TableOptions): string => {
 };
 
 /** 表の下に配置するページの操作の値 */
-export type TablePager = {
+type TablePager = {
   /** 今のページ（1 始まり） */
   page: number;
   /** 1 ページの行数 */

@@ -306,6 +306,22 @@ export class MdmarkTableElement extends BaseElement {
     if (state) {
       restoreTableState({ wrapper, state });
     }
+    this.#afterRender({ wrapper, previousPage });
+    this.#detach = () => {
+      for (const detach of detachers.reverse()) {
+        detach();
+      }
+    };
+  }
+
+  /** 描いた後に、代入した状態と使用した `pageSize` を記録し、描いていた表から戻して今のページが変わったら `mdmark-table-state` を送信する */
+  #afterRender({
+    wrapper,
+    previousPage,
+  }: {
+    wrapper: HTMLElement;
+    previousPage: number | undefined;
+  }): void {
     this.#assignedState = undefined;
     this.#renderedPageSize = this.#pageSize;
     if (
@@ -314,11 +330,6 @@ export class MdmarkTableElement extends BaseElement {
     ) {
       this.#sendState(wrapper);
     }
-    this.#detach = () => {
-      for (const detach of detachers.reverse()) {
-        detach();
-      }
-    };
   }
 
   /** 要素の 1em の px */

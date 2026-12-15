@@ -711,6 +711,15 @@ const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
 const isPositiveInteger = (value: unknown): value is number =>
   Number.isInteger(value) && Number(value) >= 1;
 
+/** `state.page` を確認する（省いた値は誤りにしない） */
+const pageStateIssue = (page: unknown): TableSpecIssue | undefined =>
+  page === undefined || isPositiveInteger(page)
+    ? undefined
+    : issueOf({
+        path: "state.page",
+        reason: " に 1 以上の整数を指定してください。",
+      });
+
 /** `state` の構造を確認し、最初に見つけた誤りを返却する。無い列のキーは誤りにしない */
 export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   if (state === undefined) {
@@ -719,15 +728,9 @@ export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   if (!isObject(state)) {
     return stateIssue("state");
   }
-  const sortIssue = sortStateIssue(state.sort);
+  const sortIssue = sortStateIssue(state.sort) ?? pageStateIssue(state.page);
   if (sortIssue) {
     return sortIssue;
-  }
-  if (state.page !== undefined && !isPositiveInteger(state.page)) {
-    return issueOf({
-      path: "state.page",
-      reason: " に 1 以上の整数を指定してください。",
-    });
   }
   const list = (["pinned", "hidden", "order"] as const).find(
     (name) => state[name] !== undefined && !isTextArray(state[name]),
