@@ -321,7 +321,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths` の全てのキーを持つ
+      - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths`・`page` の全てのキーを持つ
       - 列の幅のつまみのドラッグでは、離したときに 1 回だけ届く
       - 2 つ目の要素に代入すると、行の順・残った行・ピン止めの列・表示している列・担当の列の幅が 1 つ目の要素と同じになり、`mdmark-table-state` は届かない
       - 2 つ目の要素の `state` を読み取ると、代入した値と同じキーと値を返却する

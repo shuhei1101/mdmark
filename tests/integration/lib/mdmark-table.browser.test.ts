@@ -1183,7 +1183,7 @@ test("test_normal_when_state_restored", async () => {
   expect(states).toHaveLength(5);
   const last = defined(states.at(-1));
   expect(Object.keys(last).sort()).toEqual(
-    ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
+    ["filters", "hidden", "order", "page", "pinned", "sort", "widths"].sort(),
   );
   // 実行: 2 つ目の要素に代入する
   second.state = last;
