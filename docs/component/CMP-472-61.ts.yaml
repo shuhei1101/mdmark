@@ -1747,7 +1747,7 @@ states:
       - name: pager
         value: '{"page":1,"pageSize":2,"total":0}'
   - name: PagedPhone
-    description: 画面の幅 390px（表の幅が 30rem 未満）で 500 行を 50 行ずつに区切った 1 ページ目。表は横にスクロールし、ページの操作は要素の幅に収まる。前へ・次へはアイコンだけで、`500 件中 1〜50 件`・`1 / 10` のどの文字も折り返さない
+    description: 画面の幅 390px（表の幅が 30rem 未満）で 500 行を 50 行ずつに区切った 1 ページ目。表は横にスクロールし、ページの操作は要素の幅に収まる。前へ・次へはアイコンだけで、`500 件中 1〜50 件`・`1 / 10` のどの文字も折り返さない。ページの操作の最も長い文字を確認する状態のため、`rows` は今のページの 50 行のうち先頭の 2 行だけを指定する
     viewport: mobile
     args:
       - name: kind
@@ -2312,7 +2312,7 @@ events:
     description: '`mount` が `filterValues[].match` を入れて行の絞り込みをやり直す'
   - name: ページを移る
     when: '`aria-disabled="true"` でない前へ・次へを押すか、フォーカスして Enter・Space を押す。`aria-disabled="true"` のボタンでは発火しない'
-    value: 移った先のページ（押したボタンの `data-action` の `prev`・`next`）
+    value: 押したボタンの `data-action`（`prev`・`next`）
     description: '`<mdmark-table>` が今のページを 1 つ前・後ろへ変えて今のページの行で描き直し、`mdmark-table-state` を送信する。フォーカスは押したボタンに残す'
 css_properties:
   - name: --mdmark-color-bg-opaque
@@ -2514,7 +2514,6 @@ notes:
     | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
     | 候補の並び（`filters[].options`） | 並び・順・options・候補 | 絞り込み（`filters`）・列の順（`order`） | 既存を広げる。`select` の絞り込みの候補の作り方で、`filters` と同じ知識。`order` は列の並びで意味が違う |
     | 配列の値（`arrayValues`・`td[data-values]`） | 値・value・data-value・配列 | セルの値（`td[data-value]`）・チップ（`span.mdmark-cell-chip`） | 別に新規作成する。`data-value` は並べ替えと編集の 1 つの文字で、値を `, ` でつないだ文字を持つため要素を区切れない。チップはセルの中身で、`render` で差し替わる |
-
     | ページの操作（`pager`・`div.mdmark-table-pager`） | ページ・page・pager・前へ・次へ・件数 | 行追加のボタン（`addRow`）・件数（`count`） | 別に新規作成する。前へ・次への外観は行追加のボタンと同じ値にする。`count` は表のメニューに出す絞り込みの件数で、今のページの範囲とは意味が違う |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
   留まる部品の重なり: |-
