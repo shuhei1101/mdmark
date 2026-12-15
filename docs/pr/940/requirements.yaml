@@ -13,11 +13,15 @@ docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 1 ページの行数を指定してページで区切る手順と、ページを移ったときの表の状態の通知・`focusRow` で別のページの行へ移る振る舞いを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T10:21:56.508650+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-table>` のプロパティの一覧に 1 ページの行数を、表の状態のキーに今のページを追加し、`focusRow` の説明にページを移る振る舞いを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T10:21:56.508650+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語『表の状態』の説明に今のページを、用語『表のカスタム要素』の説明にページで区切って描けることを追加する
