@@ -31,6 +31,14 @@
   text-align: center;
   white-space: nowrap;
 }
+.pager-940-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* 前へ・次へ: 「行追加」のボタン（.mdmark-table-add-button）と同じ外観 */
 .pager-940-button {

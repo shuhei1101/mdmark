@@ -35,3 +35,6 @@ scope_out:
   - item: '部品『表』のモック（`docs/mock/components/mdmark-table/index.html`）の #795 の場面（通常〜データの誤り）が、`docs/mock/refs/795/assets/scene.js` の `mount` の呼び出しで `markdown か rendered を指定してください` の誤りになり描かれないこと'
     reason: '今の配布物の `mount` の引数でモックが描けない不具合で、今回の要望（ページネーション）に含まれない。#795 はマージ済みで、表のカスタム要素の見本は #839 と #940 の場面で描く'
     plan: none
+  - item: '部品『表』のモックの #839 の入力欄の列の場面（`docs/mock/refs/839/assets/table-scene.js` の `input-cells`）の削除のアイコン（`.cl-icon`）と、390x844 の見出しの入力欄で axe の `target-size`（押せる領域が 24px に満たない）が出ること'
+    reason: '規約『操作とアクセシビリティ』の「押す部品は 24 x 24 CSS px 以上」から外れる #839 の場面で、今回の要望（ページネーション）に含まれない。#839 はマージ済みのモックで、部品の実装ではない'
+    plan: none

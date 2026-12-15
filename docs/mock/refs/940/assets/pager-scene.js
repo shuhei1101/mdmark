@@ -110,7 +110,8 @@ async function drawPaged(slot, { data = DATA[dataName], page = 1, layout = "a", 
     const last = Math.min(first + data.size, data.total);
     element.rows = Array.from({ length: last - first }, (_, i) => data.row(first + i));
     range.textContent = data.total === 0 ? "0 件" : `${format(data.total)} 件中 ${format(first + 1)}〜${format(last)} 件`;
-    current.textContent = `${format(page)} / ${format(pages)}`;
+    // 見える文字は {今} / {全}、読み上げは「{全} ページ中 {今} ページ目」
+    current.innerHTML = `<span aria-hidden="true">${format(page)} / ${format(pages)}</span><span class="pager-940-sr">${format(pages)} ページ中 ${format(page)} ページ目</span>`;
     prev.setAttribute("aria-disabled", String(page === 1));
     next.setAttribute("aria-disabled", String(page === pages));
   };
