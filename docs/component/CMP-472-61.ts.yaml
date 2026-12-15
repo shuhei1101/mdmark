@@ -2182,25 +2182,21 @@ args:
     required: false
     default: なし（ページの操作を配置しない）
     description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）。`rows` には区切る前の行を指定し、今のページの外の行は表の操作が class `is-page-hidden` で隠す。構造と外観は注記「ページの操作」
-    status: planned
   - name: pager.page
     type: integer
     required: true
     choices: 1 以上、全ページ数以下
     description: 今のページ（1 始まり）
-    status: planned
   - name: pager.pageSize
     type: integer
     required: true
     choices: 1 以上
     description: 1 ページの行数。全ページ数は `pager.total` をこの数で割って切り上げた数（`pager.total` が 0 のときは 1）
-    status: planned
   - name: pager.total
     type: integer
     required: true
     choices: 0 以上
     description: 絞り込みを適用した後で、区切る前の行の数
-    status: planned
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
