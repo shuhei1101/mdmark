@@ -2349,9 +2349,10 @@
       display: none;
     }
 
-    /* ページの操作: 表の下で、左に件数と範囲、右に前へ・{今} / {全}・次へを並べる。収まらない幅ではページの移動を次の行の右に送る */
+    /* ページの操作: 表の下で描く先の要素の幅いっぱいに広げ、左に件数と範囲、右に前へ・{今} / {全}・次へを並べる。収まらない幅ではページの移動を次の行の右に送る */
     .mdmark-table-pager {
       display: flex;
+      justify-self: stretch;
       flex-wrap: wrap;
       gap: 8px 16px;
       align-items: center;
