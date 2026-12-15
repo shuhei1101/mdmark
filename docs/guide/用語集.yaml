@@ -1064,7 +1064,7 @@ terms:
   description: 件数・テーブル設定・集計・表のコピー・元の CSV の表示の機能を持つ表の、見出し行の右上のボタンで開くメニュー。先頭に件数を出し、機能の項目を並べる。表の上にバーを配置しないので、表の高さを増やさない
 - id: table-state
   name: 表の状態
-  description: 表のカスタム要素の `state` と `mdmark-table-state` の値。並べ替え（`sort`）・絞り込み（`filters`）・ピン止め（`pinned`）・列の表示（`hidden`）・列の並び（`order`）・列の幅（`widths`）を持ち、アプリが保存して次に描くときに戻す
+  description: 表のカスタム要素の `state` と `mdmark-table-state` の値。並べ替え（`sort`）・絞り込み（`filters`）・ピン止め（`pinned`）・列の表示（`hidden`）・列の並び（`order`）・列の幅（`widths`）・今のページ（`page`）を持ち、アプリが保存して次に描くときに戻す
   details:
   - title: 表をカスタム要素で使用する
     href: ./カスタマイズ-表をカスタム要素で使用する.mark.md#表の状態を保存して戻す
