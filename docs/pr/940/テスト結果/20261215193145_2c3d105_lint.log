@@ -1,0 +1,42 @@
+$ (rc=0; npx biome check tests/unit/src/table || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; exit $rc)
+# 単体テスト作成の lint。biome・ESLint の違反は無い。tsc の誤りは、実装が無いこと（tablePageRange・revealTableRow・renderTablePager・TableState.page・checkTableSpec の pageSize が無い）によるものと、vscode/src/extensions-bundle.ts の esbuild-wasm の型（この worktree で vscode の依存を入れていない。変更の前からある）
+Checked 20 files in 78ms. No fixes applied.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 6s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/table/mdmark-table.logic.test.ts(874,7): error TS2353: Object literal may only specify known properties, and 'pageSize' does not exist in type '{ columns: unknown; rows: unknown; features: unknown; state?: unknown; editCaret?: unknown; }'.
+tests/unit/src/table/table.interact.browser.test.ts(3402,9): error TS2353: Object literal may only specify known properties, and 'page' does not exist in type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(3896,7): error TS2353: Object literal may only specify known properties, and 'page' does not exist in type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(4470,11): error TS2339: Property 'tablePageRange' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.logic")'.
+tests/unit/src/table/table.interact.browser.test.ts(4488,11): error TS2339: Property 'tablePageRange' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.logic")'.
+tests/unit/src/table/table.interact.browser.test.ts(4657,21): error TS2339: Property 'page' does not exist on type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(4658,21): error TS2339: Property 'page' does not exist on type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(4681,7): error TS2353: Object literal may only specify known properties, and 'page' does not exist in type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(4686,41): error TS2353: Object literal may only specify known properties, and 'page' does not exist in type 'TableState'.
+tests/unit/src/table/table.interact.browser.test.ts(4699,11): error TS2339: Property 'revealTableRow' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.interact")'.
+tests/unit/src/table/table.interact.browser.test.ts(4720,11): error TS2339: Property 'revealTableRow' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.interact")'.
+tests/unit/src/table/table.part.test.ts(2155,11): error TS2339: Property 'renderTablePager' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.part")'.
+tests/unit/src/table/table.part.test.ts(2180,11): error TS2339: Property 'renderTablePager' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.part")'.
+tests/unit/src/table/table.part.test.ts(2198,11): error TS2339: Property 'renderTablePager' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-mdmark-table-pagination/src/table/table.part")'.
+vscode/src/extensions-bundle.ts(3,26): error TS2307: Cannot find module 'esbuild-wasm/lib/browser.js' or its corresponding type declarations.
