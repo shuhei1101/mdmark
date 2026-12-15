@@ -55,7 +55,7 @@ export declare const attachTableRows: ({ wrapper, handlers, }: {
     wrapper: HTMLElement;
     handlers: TableRowHandlers;
 }) => (() => void);
-/** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
+/** `data-key` が `key` の行をその行のページへ移してからフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと絞り込みで隠れた行は何もしない） */
 export declare const focusRowByKey: ({ wrapper, key, }: {
     wrapper: HTMLElement;
     key: string;

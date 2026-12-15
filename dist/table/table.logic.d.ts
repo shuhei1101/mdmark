@@ -281,3 +281,17 @@ export declare const moveColumn: ({ order, column, target, side, }: {
     /** `target` の前か後ろか */
     side: "before" | "after";
 }) => number[];
+/** 区切る前の行の数・1 ページの行数・望むページから、全ページ数・1〜全ページ数に収めた今のページ・今のページの先頭と末尾の行の番号（1 始まり。0 行はどちらも 0）を返却する */
+export declare const tablePageRange: ({ total, pageSize, page, }: {
+    /** 絞り込みを適用した後で、区切る前の行の数 */
+    total: number;
+    /** 1 ページの行数 */
+    pageSize: number;
+    /** 望むページ（1 始まり） */
+    page: number;
+}) => {
+    page: number;
+    pages: number;
+    first: number;
+    last: number;
+};

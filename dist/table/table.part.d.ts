@@ -236,6 +236,8 @@ export type TableOptions = {
     selectedRow?: number;
     /** 開いている行の追加の入力行 */
     addInput?: TableAddInput;
+    /** 表の下に配置するページの操作（今のページ・1 ページの行数・区切る前の行の数） */
+    pager?: TablePager;
     /** 本文のセルが値の配列の列の位置 */
     arrayColumns?: number[];
     /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
@@ -529,6 +531,17 @@ export declare const renderCellEditor: ({ hintId: hintIdOption, value, label, }:
 }) => string;
 /** 開いている行の追加の入力行の HTML を返却する */
 export declare const renderAddInput: ({ id, error: errorArg, keyTitle, key, fields: fieldsArg, }: TableAddInput) => string;
+/** 表の下に配置するページの操作の値 */
+type TablePager = {
+    /** 今のページ（1 始まり） */
+    page: number;
+    /** 1 ページの行数 */
+    pageSize: number;
+    /** 絞り込みを適用した後で、区切る前の行の数 */
+    total: number;
+};
+/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する */
+export declare const renderTablePager: ({ page, pageSize, total, }: TablePager) => string;
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
 export declare const renderAddRow: () => string;
 /** 編集中のセルの入力欄の名前（`{列名}（{行の番号} 行目）を編集する`） */
@@ -549,6 +562,7 @@ export declare const matchesArrayFilter: ({ chips, value, }: {
     value: FilterValue;
 }) => boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
-export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
+export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, pager, }: TableOptions) => string;
 /** 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表の HTML を返却する（`<mdmark-table>` が `renderTable` の `body` に指定する） */
 export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
+export {};

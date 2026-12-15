@@ -25,7 +25,7 @@ export declare const attachTables: ({ root, options, }: {
         narrowTarget?: HTMLElement | undefined;
         /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
         followHash?: boolean | undefined;
-        /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
+        /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わった後に呼ぶ */
         onStateChange?: (() => void) | undefined;
         /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
         sortFilterStates?: TableSortFilterStates | undefined;
@@ -54,6 +54,8 @@ export type TableState = {
     }>;
     /** ピン止めのボタンが押された列 */
     pinned: string[];
+    /** 今のページ（1 始まり）。ページの操作を持たない表は `1` */
+    page: number;
 };
 /** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<string, {
@@ -71,3 +73,8 @@ export declare const restoreTableState: ({ wrapper, state, }: {
     wrapper: HTMLElement;
     state: TableState;
 }) => void;
+/** 行が今のページの外にあるとき、その行のページへ移って `onStateChange` を 1 回呼ぶ。移った後に行が表示されているかを返却する（絞り込みで隠れた行はページを変えず `false`） */
+export declare const revealTableRow: ({ wrapper, row, }: {
+    wrapper: HTMLElement;
+    row: HTMLTableRowElement;
+}) => boolean;

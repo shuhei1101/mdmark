@@ -66854,7 +66854,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.15.0+develop.af115b2";
+  return "v0.15.0+develop.8833d9c";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -68107,6 +68107,24 @@ var findNoSortColumns = ({
   return [...columns].sort((...[a, b]) => a - b);
 };
 var defaultFilterKind = (long) => long ? "text" : "select";
+var tablePageRange = ({
+  total,
+  pageSize,
+  page
+}) => {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(pages, Math.max(1, page));
+  if (total === 0) {
+    return { page: current, pages, first: 0, last: 0 };
+  }
+  const first = (current - 1) * pageSize + 1;
+  return {
+    page: current,
+    pages,
+    first,
+    last: Math.min(total, current * pageSize)
+  };
+};
 
 // src/config.ts
 var MDMARK_CONFIG_KEY_SET = {
@@ -80252,6 +80270,21 @@ var addRowArea = ({ addInput, addRow }) => {
   }
   return addRow ? renderAddRow() : "";
 };
+var groupDigits = (value) => value.toLocaleString("en-US");
+var renderTablePager = ({
+  page,
+  pageSize,
+  total
+}) => {
+  const range2 = tablePageRange({ total, pageSize, page });
+  const rangeText = total === 0 ? "0 \u4EF6" : `${groupDigits(total)} \u4EF6\u4E2D ${groupDigits(range2.first)}\u301C${groupDigits(range2.last)} \u4EF6`;
+  const current = groupDigits(range2.page);
+  const pages = groupDigits(range2.pages);
+  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${range2.page <= 1}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">\u524D\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u524D\u3078</span></button>`;
+  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${range2.page >= range2.pages}"><span class="mdmark-table-pager-label">\u6B21\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u6B21\u3078</span>${iconSvg("chevron-right")}</button>`;
+  const position = `<span class="mdmark-table-pager-page"><span aria-hidden="true">${current} / ${pages}</span><span class="mdmark-visually-hidden">${pages} \u30DA\u30FC\u30B8\u4E2D ${current} \u30DA\u30FC\u30B8\u76EE</span></span>`;
+  return `<div class="mdmark-table-pager" role="group" aria-label="\u8868\u306E\u30DA\u30FC\u30B8" data-page="${range2.page}" data-page-size="${pageSize}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
+};
 var renderAddRow = () => {
   return `<div class="mdmark-table-add"><button class="mdmark-table-add-button" type="button">${iconSvg("plus")}\u884C\u8FFD\u52A0</button></div>`;
 };
@@ -81404,7 +81437,8 @@ var renderTable = ({
   selectedRow,
   addInput,
   arrayColumns,
-  arrayValues
+  arrayValues,
+  pager
 }) => {
   if (tree !== void 0 && rows !== void 0) {
     return renderTreeTable({
@@ -81643,7 +81677,8 @@ var renderTable = ({
       selectedRow,
       addInput,
       arrayColumns,
-      arrayValues
+      arrayValues,
+      pager
     })
   });
   if (rawCsv === void 0) {
@@ -82033,9 +82068,11 @@ var tableContent = ({
   selectedRow,
   addInput,
   arrayColumns,
-  arrayValues
+  arrayValues,
+  pager
 }) => {
-  return body === void 0 ? renderTableBody({
+  const pagerHtml = pager ? renderTablePager(pager) : "";
+  return body === void 0 ? `${renderTableBody({
     options: {
       body,
       id,
@@ -82114,7 +82151,7 @@ var tableContent = ({
       arrayValues
     },
     id: id ?? "mdmark-table"
-  }) : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 var wrapCollapse = ({
   options,

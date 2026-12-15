@@ -113,6 +113,8 @@ export type MdmarkTableState = {
     order?: string[];
     /** 利用者が変えた列の幅（em） */
     widths?: Record<string, number>;
+    /** 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する */
+    page?: number;
 };
 /** 行のキーが空のときに入力欄の下に出す誤りの文言 */
 export declare const EMPTY_ROW_KEY_MESSAGE = "\u884C\u306E\u30AD\u30FC\u304C\u7A7A\u306E\u305F\u3081\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u884C\u306E\u30AD\u30FC\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
@@ -138,6 +140,7 @@ export declare const checkTableSpec: (spec: {
     features: unknown;
     state?: unknown;
     editCaret?: unknown;
+    pageSize?: unknown;
 }) => TableSpecIssue | undefined;
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export declare const cellText: (value: MdmarkTableValue | string[] | undefined) => string;
@@ -164,7 +167,9 @@ export declare const toPublicState: ({ state, emPx, }: {
     emPx: number;
 }) => Required<MdmarkTableState>;
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export declare const toTableOptions: ({ spec, pinned, }: {
+export declare const toTableOptions: ({ spec, pinned, pageSize, }: {
     spec: TableSpec;
     pinned?: string[] | undefined;
+    /** 1 ページの行数（省くと区切らない） */
+    pageSize?: number | undefined;
 }) => TableOptions;

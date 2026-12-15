@@ -20,6 +20,9 @@ declare const BaseElement: typeof HTMLElement;
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */
 export declare class MdmarkTableElement extends BaseElement {
     #private;
+    /** 1 ページの行数。`undefined`・`null` は区切らない */
+    get pageSize(): number | null | undefined;
+    set pageSize(value: number | null | undefined);
     /** 編集を始めたときの入力位置（列の `editCaret` が優先。既定 `select`） */
     get editCaret(): MdmarkTableEditCaret | undefined;
     set editCaret(value: MdmarkTableEditCaret | undefined);
