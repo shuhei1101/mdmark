@@ -157,6 +157,7 @@ const runCommand = async ({
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
     case undefined:
+      throw new SetupError({ message: USAGE });
     default:
       throw new SetupError({ message: USAGE });
   }

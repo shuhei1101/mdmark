@@ -151,6 +151,7 @@ const exampleOfType = ({
     case "boolean":
       return false;
     case undefined:
+      return null;
     default:
       return null;
   }
@@ -222,6 +223,7 @@ const expectedOfType = (resolved: MarkSchema): string => {
     case "boolean":
       return "`true` か `false`";
     case undefined:
+      return "値";
     default:
       return "値";
   }
@@ -270,7 +272,6 @@ const matchesType = ({
       return typeof value === "string";
     case "boolean":
       return typeof value === "boolean";
-    case undefined:
     default:
       return false;
   }
