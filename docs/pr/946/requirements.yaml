@@ -24,5 +24,13 @@ docs:
   - page: docs/guide/書き出す-雛形を配置する.md
     new: false
     change: JavaScript の雛形の型の点検の手順を、ほかのガイドと同じ「dist/ の index.d.ts と、それが読み込む .d.ts を mdmark/ に配置」にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:39:47.272342+00:00'
+  - page: docs/guide/図を描く-固有の部品とCSSを適用する.md
+    new: false
+    change: JavaScript の拡張のコード例の先頭のコメントを、同じページの手順と同じ「dist/ の index.d.ts と、それが読み込む .d.ts を ../mdmark/ に配置」にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:39:50.935668+00:00'
 scope_out: []
