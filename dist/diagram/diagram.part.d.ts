@@ -95,9 +95,9 @@ export type DiagramTip = {
     /** グラフの項目の値の文（`item` のとき） */
     value?: string;
     /** 線の詳細 */
-    tip?: string;
+    tip?: string | undefined;
     /** ノード・グループの説明か `data-hint` の文 */
-    hint?: string;
+    hint?: string | undefined;
     /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
     owner?: string;
     /** 開いているか */
@@ -168,7 +168,7 @@ export declare const renderFlow: ({ definition, id, options, }: {
     options: {
         hints: boolean;
         lookup?: TermLookup;
-        annotations?: DiagramAnnotations;
+        annotations?: DiagramAnnotations | undefined;
         /** 線の SVG の後、ノードの前に置く HTML（データの印の層） */
         underNodes?: string;
     };

@@ -50,7 +50,7 @@ export declare const locateComments: ({ text, comments, matchIgnore, }: {
     /** 読み込んだコメント */
     comments: MdmarkComment[];
     /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
-    matchIgnore?: string;
+    matchIgnore?: string | undefined;
 }) => {
     anchors: CommentAnchor[];
     orphans: MdmarkComment[];

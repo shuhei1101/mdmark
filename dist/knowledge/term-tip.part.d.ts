@@ -34,18 +34,18 @@ export declare const renderTermTip: ({ text, id, meaning, docs, replacement, ali
     /** ツールチップの要素の `id` */
     id: string;
     /** 「用語」に出す意味。空なら「用語」の区分を出さない */
-    meaning?: string;
+    meaning?: string | undefined;
     /** 「関連文書」に並べる文書。空なら「関連文書」の区分を出さない */
-    docs?: TermTipDoc[];
+    docs?: TermTipDoc[] | undefined;
     /** `text` がやめた言い方のときの代わりの用語。`meaning` が無ければ意味を配置しない */
     replacement?: {
         term: string;
         meaning?: string;
-    };
+    } | undefined;
     /** `text` が一致したエイリアス。指定すると種類ごとの区分を出し、`meaning`・`docs` は使用しない */
-    alias?: MdmarkAlias;
+    alias?: MdmarkAlias | undefined;
     /** コマンドのコピーのボタンの状態（`mount` が付けた状態）。省くと `idle` */
-    copy?: TermTipCopyState;
+    copy?: TermTipCopyState | undefined;
     /** 単語の下に開いた外観にするか。ストーリーが下に開いた状態を出すために使用し、`render` は指定しない */
     below?: boolean;
 }) => string;

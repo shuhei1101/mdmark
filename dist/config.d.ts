@@ -191,7 +191,7 @@ export declare const DEFAULT_MEDIA_MAX_HEIGHT = "80%";
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
 export declare const resolveConfig: ({ config, defaultLibraries, }: {
     /** 利用側の設定 */
-    config?: MdmarkConfig;
+    config?: MdmarkConfig | undefined;
     /** 既定の対応表（単体テストで差し替える） */
     defaultLibraries?: Record<string, LibraryEntry>;
 }) => ResolvedConfig;

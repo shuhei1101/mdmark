@@ -389,12 +389,12 @@ export declare const MARK_DEFINITIONS: {
                                     };
                                     at: {
                                         anyOf: ({
-                                            $ref?: undefined;
+                                            $ref?: never;
                                             type: string;
                                             minimum: number;
                                         } | {
-                                            type?: undefined;
-                                            minimum?: undefined;
+                                            type?: never;
+                                            minimum?: never;
                                             $ref: string;
                                         })[];
                                     };
@@ -498,11 +498,11 @@ export declare const MARK_DEFINITIONS: {
             properties: {
                 depth: {
                     anyOf: ({
-                        minimum?: undefined;
+                        minimum?: never;
                         type: string;
                         enum: string[];
                     } | {
-                        enum?: undefined;
+                        enum?: never;
                         type: string;
                         minimum: number;
                     })[];
@@ -732,10 +732,10 @@ export declare const MARK_DEFINITIONS: {
                         anyOf: ({
                             type: string;
                             minimum: number;
-                            $ref?: undefined;
+                            $ref?: never;
                         } | {
-                            type?: undefined;
-                            minimum?: undefined;
+                            type?: never;
+                            minimum?: never;
                             $ref: string;
                         })[];
                     };
@@ -744,12 +744,12 @@ export declare const MARK_DEFINITIONS: {
                     type: string;
                     items: {
                         anyOf: ({
-                            $ref?: undefined;
+                            $ref?: never;
                             type: string;
                             minimum: number;
                         } | {
-                            type?: undefined;
-                            minimum?: undefined;
+                            type?: never;
+                            minimum?: never;
                             $ref: string;
                         })[];
                     };

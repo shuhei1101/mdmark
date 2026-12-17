@@ -10,7 +10,7 @@ export type AnnotationWarningKind = "annotation_undefined" | "annotation_unused"
 /** 記載の警告に指定する値 */
 export type SyntaxWarning = {
     /** 読み込めない指定を記載したマーカーの文字 */
-    mark?: string;
+    mark?: string | undefined;
     /** 本文 */
     message: string;
     /** 項目 */
@@ -41,14 +41,14 @@ export declare const pushWarning: ({ state, index, warning, }: {
     state: StateCore;
     index: number;
     warning: SyntaxWarning & {
-        source?: Token;
+        source?: Token | undefined;
     };
 }) => void;
 /** 記載の警告の `html_block` を作る（差し込む位置を呼ぶ側が決めるとき）。`source` は `pushWarning` と同じ */
 export declare const warningBlock: ({ state, warning, source, }: {
     state: StateCore;
     warning: SyntaxWarning;
-    source?: Token;
+    source?: Token | undefined;
 }) => Token;
 /** 集めた記載の警告 1 つ（元の行番号は 1 から） */
 export type CollectedWarning = {

@@ -17,23 +17,23 @@ export declare const renderSideToc: ({ headings, mode, sections, markdownButtons
     /** 文書の頭からの h1・h2・h3 */
     headings: SideTocHeading[];
     /** 出し方（既定 `hover`） */
-    mode?: SideTocMode;
+    mode?: SideTocMode | undefined;
     /** すべて展開・すべて折りたたむのボタンを配置するか（既定 `true`） */
-    sections?: boolean;
+    sections?: boolean | undefined;
     /** Markdown でコピー・Markdown でエクスポートのボタンを配置するか（既定 `true`） */
-    markdownButtons?: boolean;
+    markdownButtons?: boolean | undefined;
     /** Markdown でコピーの状態（既定 `idle`） */
-    markdownCopy?: MarkdownCopyState;
+    markdownCopy?: MarkdownCopyState | undefined;
     /** コピーできなかった理由 */
-    markdownCopyReason?: string;
+    markdownCopyReason?: string | undefined;
     /** コピーできなかったときにパネルへ入れる Markdown */
-    markdownText?: string;
+    markdownText?: string | undefined;
     /** 目次を出しているか（既定 `false`） */
-    open?: boolean;
+    open?: boolean | undefined;
     /** ピン止めしているか（既定 `false`） */
-    pinned?: boolean;
+    pinned?: boolean | undefined;
     /** 今いるセクションの見出しの ID */
-    current?: string;
+    current?: string | undefined;
     /** パネルの ID */
     panelId?: string;
 }) => string;

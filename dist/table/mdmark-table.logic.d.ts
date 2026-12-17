@@ -24,7 +24,7 @@ export type MdmarkTableColumn = {
         mode?: "auto" | "wrap" | "nowrap";
         min?: number;
         max?: number;
-    };
+    } | undefined;
     /** 編集できる列 */
     editable?: boolean;
     /** セルの中身の描き方 */

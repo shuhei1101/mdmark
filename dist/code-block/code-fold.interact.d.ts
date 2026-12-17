@@ -9,5 +9,5 @@ export declare const setCodeFoldOpen: ({ toggle, open, }: {
 /** `data-fold-lines` の行を持つコードブロックに、行の開閉のボタン・`⋯`・縦線の範囲を付け、削除する関数を返却する */
 export declare const attachCodeFolds: ({ root, states, }: {
     root: HTMLElement;
-    states?: PartStates;
+    states?: PartStates | undefined;
 }) => (() => void);

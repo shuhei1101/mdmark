@@ -19,7 +19,7 @@ export declare const featureOn: ({ state, name, }: {
 export declare const ownBlock: ({ state, html, source, }: {
     state: StateCore;
     html: string;
-    source?: Token;
+    source?: Token | undefined;
 }) => Token;
 /** タブの中身の境目: タブの先頭（`start`）・中身の間（`between`）・タブの終わり（`end`） */
 export type TabBoundary = "start" | "between" | "end";

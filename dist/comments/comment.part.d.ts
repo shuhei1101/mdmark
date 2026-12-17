@@ -28,9 +28,9 @@ export declare const renderCommentForm: ({ quote, body, state, id, }: {
     /** 選んだ文字 */
     quote: string;
     /** 本文の欄に入っている文字 */
-    body?: string;
+    body?: string | undefined;
     /** 入力欄の状態（既定 `idle`） */
-    state?: CommentFormState;
+    state?: CommentFormState | undefined;
     /** 入力欄の要素の `id` の頭 */
     id: string;
 }) => string;
@@ -48,21 +48,21 @@ export declare const renderCommentItem: ({ body, id, canEdit, canRemove, edit, c
     /** コメントの本文 */
     body: string;
     /** コメントの `id` */
-    id?: string;
+    id?: string | undefined;
     /** 「編集」を配置するか */
-    canEdit?: boolean;
+    canEdit?: boolean | undefined;
     /** 「削除」を配置するか */
-    canRemove?: boolean;
+    canRemove?: boolean | undefined;
     /** 入力欄にするときの本文の欄の文字・状態・通知を指す `id` */
     edit?: {
         draft: string;
         state: CommentFormState;
         fieldId: string;
-    };
+    } | undefined;
     /** 削除の確認を出すときの状態 */
     confirm?: {
         state: CommentRemoveState;
-    };
+    } | undefined;
 }) => string;
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
 export declare const renderCommentBubble: ({ quote, bodies, ids, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
@@ -77,15 +77,15 @@ export declare const renderCommentBubble: ({ quote, bodies, ids, canEdit, canRem
     /** 「削除」を配置するか */
     canRemove?: boolean;
     /** 入力欄にするコメントの位置 */
-    editIndex?: number;
+    editIndex?: number | undefined;
     /** 入力欄の本文の欄の文字（既定はそのコメントの本文） */
-    draft?: string;
+    draft?: string | undefined;
     /** 入力欄の状態（既定 `idle`） */
-    editState?: CommentFormState;
+    editState?: CommentFormState | undefined;
     /** 削除の確認を出すコメントの位置 */
-    confirmIndex?: number;
+    confirmIndex?: number | undefined;
     /** 削除の確認の状態（既定 `idle`） */
-    removeState?: CommentRemoveState;
+    removeState?: CommentRemoveState | undefined;
     /** 本文の欄の通知を指す `id` の頭（既定 `mdmark-comment-edit`） */
     id?: string;
 }) => string;

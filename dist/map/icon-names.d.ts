@@ -9,7 +9,7 @@ export declare const MAP_DECISION_ICON = "split";
 /** Mermaid に記載したアイコンの名前を、描く Lucide のアイコンの名前と、対応表で引けたかにする。`lucideNames` は点検だけが指定し、`:` を含まない名前が Lucide にあるかを確かめる */
 export declare const lucideIconOf: ({ name, lucideNames, }: {
     name: string;
-    lucideNames?: ReadonlySet<string>;
+    lucideNames?: ReadonlySet<string> | undefined;
 }) => {
     icon: string;
     known: boolean;

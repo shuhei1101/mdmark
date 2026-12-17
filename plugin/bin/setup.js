@@ -15916,7 +15916,7 @@ var aliases_schema_default = {
 
 // src/shared/narrow.logic.ts
 var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var errorCodeOf = (error2) => isRecord(error2) ? error2.code : void 0;
+var errorCodeOf = (error2) => isRecord(error2) ? error2["code"] : void 0;
 
 // src/cli/alias-schema.ts
 var TYPE_NAMES = {
@@ -15945,28 +15945,28 @@ var whereOf = (pointer) => {
 };
 var titleOf = (error2) => {
   const parent = error2.parentSchema;
-  return isRecord(parent) && typeof parent.title === "string" ? parent.title : "";
+  return isRecord(parent) && typeof parent["title"] === "string" ? parent["title"] : "";
 };
 var requiredMessage = ({
   error: error2,
   where
 }) => {
   const name = String(
-    error2.params.missingProperty
+    error2.params["missingProperty"]
   );
   const parent = error2.parentSchema;
-  const properties = isRecord(parent) ? parent.properties : void 0;
+  const properties = isRecord(parent) ? parent["properties"] : void 0;
   const property = isRecord(properties) ? properties[name] : void 0;
-  const title = isRecord(property) ? property.title : void 0;
+  const title = isRecord(property) ? property["title"] : void 0;
   const child = typeof title === "string" ? title : void 0;
   return `\`${where}\` \u306B \`${name}\`${child === void 0 ? "" : `\uFF08${child}\uFF09`}\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
 };
 var KEYWORD_MESSAGES = {
-  type: ({ where, label, params }) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params.type)] ?? String(params.type)}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  type: ({ where, label, params }) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params["type"])] ?? String(params["type"])}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
   minLength: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
   minItems: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  enum: ({ where, label, params }) => `\`${where}\`${label}\u306F ${Array.isArray(params.allowedValues) ? params.allowedValues.join("\u30FB") : ""} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  additionalProperties: ({ where, params }) => `\`${where}\` \u306E \`${String(params.additionalProperty)}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  enum: ({ where, label, params }) => `\`${where}\`${label}\u306F ${Array.isArray(params["allowedValues"]) ? params["allowedValues"].join("\u30FB") : ""} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  additionalProperties: ({ where, params }) => `\`${where}\` \u306E \`${String(params["additionalProperty"])}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 };
 var messageOf = ({
   error: error2,
@@ -16517,7 +16517,7 @@ var isValidLabels = ({
     );
     return false;
   }
-  if (value.paramCopy !== void 0 && (typeof value.paramCopy !== "string" || value.paramCopy === "")) {
+  if (value["paramCopy"] !== void 0 && (typeof value["paramCopy"] !== "string" || value["paramCopy"] === "")) {
     issues.push(
       schemaIssue({
         file,
@@ -16544,7 +16544,7 @@ var isValidSideToc = ({
     );
     return false;
   }
-  if (value.mode !== void 0 && value.mode !== "hover" && value.mode !== "fixed") {
+  if (value["mode"] !== void 0 && value["mode"] !== "hover" && value["mode"] !== "fixed") {
     issues.push(
       schemaIssue({
         file,
@@ -16604,7 +16604,7 @@ var isValidCode = ({
     );
     return false;
   }
-  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
+  if (value["wrap"] !== void 0 && typeof value["wrap"] !== "boolean") {
     issues.push(
       schemaIssue({
         file,
@@ -16631,7 +16631,7 @@ var isValidTable = ({
     );
     return false;
   }
-  if (value.pin !== void 0 && value.pin !== "each" && value.pin !== "through") {
+  if (value["pin"] !== void 0 && value["pin"] !== "each" && value["pin"] !== "through") {
     issues.push(
       schemaIssue({
         file,
@@ -16641,10 +16641,10 @@ var isValidTable = ({
     );
     return false;
   }
-  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
+  if (!isValidPinDefault({ value: value["pin_default"], file, issues })) {
     return false;
   }
-  const min = value.long_column_min;
+  const min = value["long_column_min"];
   if (min !== void 0 && (typeof min !== "number" || !Number.isFinite(min) || min <= 0)) {
     issues.push(
       schemaIssue({
@@ -16689,7 +16689,7 @@ var isValidAssets = ({
     );
     return false;
   }
-  if (value.root !== void 0 && typeof value.root !== "string") {
+  if (value["root"] !== void 0 && typeof value["root"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -16716,7 +16716,7 @@ var isValidSyntax = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -16743,7 +16743,7 @@ var isValidHtmlScripts = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -16770,7 +16770,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -16780,7 +16780,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.theme !== void 0 && typeof value.theme !== "string") {
+  if (value["theme"] !== void 0 && typeof value["theme"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -16790,7 +16790,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.themeVariables !== void 0 && !isRecord(value.themeVariables)) {
+  if (value["themeVariables"] !== void 0 && !isRecord(value["themeVariables"])) {
     issues.push(
       schemaIssue({
         file,
@@ -16817,7 +16817,7 @@ var validateCheck = ({
     );
     return void 0;
   }
-  if (value.suggestMarkExtension !== void 0 && typeof value.suggestMarkExtension !== "boolean") {
+  if (value["suggestMarkExtension"] !== void 0 && typeof value["suggestMarkExtension"] !== "boolean") {
     issues.push(
       schemaIssue({
         file,
@@ -16826,13 +16826,13 @@ var validateCheck = ({
       })
     );
     const rest = { ...value };
-    delete rest.suggestMarkExtension;
+    delete rest["suggestMarkExtension"];
     return validateCheck({ value: rest, file, issues });
   }
-  if (value.ignore === void 0) {
+  if (value["ignore"] === void 0) {
     return value;
   }
-  if (!Array.isArray(value.ignore)) {
+  if (!Array.isArray(value["ignore"])) {
     issues.push(
       schemaIssue({
         file,
@@ -16841,11 +16841,11 @@ var validateCheck = ({
       })
     );
     const rest = { ...value };
-    delete rest.ignore;
+    delete rest["ignore"];
     return rest;
   }
   const ignore = [];
-  for (const [position, name] of value.ignore.entries()) {
+  for (const [position, name] of value["ignore"].entries()) {
     if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
       ignore.push(name);
     } else {
@@ -16927,10 +16927,10 @@ var resolveSettingsPath = ({
   env,
   home
 }) => {
-  if (env.MDMARK_CONFIG) {
-    return env.MDMARK_CONFIG;
+  if (env["MDMARK_CONFIG"]) {
+    return env["MDMARK_CONFIG"];
   }
-  const base = env.XDG_CONFIG_HOME || join(home, ".config");
+  const base = env["XDG_CONFIG_HOME"] || join(home, ".config");
   return join(base, "mdmark", SETTINGS_FILE);
 };
 var TMUX_SESSION_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -16938,10 +16938,10 @@ var validateServeKeys = ({
   raw,
   file
 }) => {
-  if (raw.serve === void 0) {
+  if (raw["serve"] === void 0) {
     return [];
   }
-  if (!isRecord(raw.serve)) {
+  if (!isRecord(raw["serve"])) {
     return [
       schemaIssue({
         file,
@@ -16950,7 +16950,7 @@ var validateServeKeys = ({
       })
     ];
   }
-  const session = raw.serve.tmuxSession;
+  const session = raw["serve"]["tmuxSession"];
   if (session !== void 0 && (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))) {
     return [
       schemaIssue({
@@ -16970,10 +16970,10 @@ var validateSettingsKeys = ({
     return [];
   }
   const serveIssues = validateServeKeys({ raw, file });
-  if (raw.config === void 0) {
+  if (raw["config"] === void 0) {
     return serveIssues;
   }
-  if (!isRecord(raw.config)) {
+  if (!isRecord(raw["config"])) {
     return [
       ...serveIssues,
       schemaIssue({
@@ -16985,7 +16985,7 @@ var validateSettingsKeys = ({
   }
   const issues = [...serveIssues];
   for (const key of ["cascade", "applyToExport"]) {
-    const value = raw.config[key];
+    const value = raw["config"][key];
     if (value !== void 0 && typeof value !== "boolean") {
       issues.push(
         schemaIssue({
@@ -17053,7 +17053,7 @@ var expandHome = ({
   home
 }) => value === "~" || value.startsWith("~/") ? join2(home, value.slice(1)) : value;
 var resolveSetupPaths = (env) => {
-  const home = env.HOME || homedir();
+  const home = env["HOME"] || homedir();
   const expanded = (name) => {
     const value = env[name];
     return value ? expandHome({ value, home }) : void 0;
@@ -17078,7 +17078,7 @@ var readServeValue = ({
   settings,
   key
 }) => {
-  const serve = settings?.serve;
+  const serve = settings?.["serve"];
   return isRecord(serve) ? serve[key] : void 0;
 };
 var readSessionName = (settings) => {
@@ -17097,8 +17097,8 @@ var resolveUnitPath = ({
   env,
   unit
 }) => {
-  const home = env.HOME || homedir();
-  const config2 = env.XDG_CONFIG_HOME ? expandHome({ value: env.XDG_CONFIG_HOME, home }) : join2(home, ".config");
+  const home = env["HOME"] || homedir();
+  const config2 = env["XDG_CONFIG_HOME"] ? expandHome({ value: env["XDG_CONFIG_HOME"], home }) : join2(home, ".config");
   return join2(config2, "systemd", "user", `${unit}.service`);
 };
 var parseYaml = ({ text, path }) => {
@@ -40944,7 +40944,7 @@ var settingsStatus = ({
   settings,
   targetVersion
 }) => {
-  const version2 = settings?.raw.version;
+  const version2 = settings?.raw["version"];
   return {
     path: paths.settingsPath,
     default_path: paths.defaultPath,
@@ -41097,7 +41097,7 @@ var isExecutable = (file) => {
   }
 };
 var readTimeoutSec = (env) => {
-  const value = env.MDMARK_START_TIMEOUT_SEC;
+  const value = env["MDMARK_START_TIMEOUT_SEC"];
   if (value === void 0 || value === "") {
     return START_TIMEOUT_SEC;
   }
@@ -41201,7 +41201,7 @@ var startWithSystemd = async ({
     port: paths.port,
     settingsPath: paths.settingsPath,
     stateDir: paths.stateDir,
-    path: buildUnitPathEnv({ path: env.PATH, isExecutable }),
+    path: buildUnitPathEnv({ path: env["PATH"], isExecutable }),
     command
   });
   const same = await readUnitFile(unitPath) === content;
@@ -41450,7 +41450,7 @@ var startServer = async ({
   writeFile: writeFile3
 }) => {
   const paths = resolveSetupPaths(env);
-  const command = env.MDMARK_SERVE_COMMAND || `npx -y github:shuhei1101/mdmark#${version2} serve`;
+  const command = env["MDMARK_SERVE_COMMAND"] || `npx -y github:shuhei1101/mdmark#${version2} serve`;
   const settings = await readYamlFile({
     path: paths.settingsPath,
     readFile: (path) => readFile2(path, "utf8")
@@ -41554,11 +41554,11 @@ var writeClaudeEnv = async ({
 }) => {
   const text = await readIfExists(path);
   const settings = text === void 0 ? {} : JSON.parse(text);
-  const env = isRecord(settings.env) ? settings.env : {};
+  const env = isRecord(settings["env"]) ? settings["env"] : {};
   if (env[key] === value) {
     return false;
   }
-  settings.env = { ...env, [key]: value };
+  settings["env"] = { ...env, [key]: value };
   await mkdir2(dirname3(path), { recursive: true });
   await writeFile(path, `${JSON.stringify(settings, null, 2)}
 `);
@@ -41781,7 +41781,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.8833d9c"),
+    version: localVersionOf("v0.15.0+develop.3099278"),
     run: runExternal,
     stdout: (line) => console.log(line),
     stderr: (line) => console.error(line)

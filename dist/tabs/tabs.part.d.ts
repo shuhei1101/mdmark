@@ -7,13 +7,13 @@ export declare const renderTabs: ({ id, titles, panels, selected, group, wrap, c
     /** タブごとの中身の HTML（`SLOT_MARKER` を指定できる） */
     panels: string[];
     /** 選んだタブの位置（0 から） */
-    selected?: number;
+    selected?: number | undefined;
     /** タブの組の名前 */
-    group?: string;
+    group?: string | undefined;
     /** タブ名の並びを折り返すか（既定 `false`） */
     wrap?: boolean;
     /** 折り畳みに入れるかと既定の開閉（既定 `none`） */
-    collapse?: "none" | "closed" | "open";
+    collapse?: "none" | "closed" | "open" | undefined;
     /** 折り畳みの見出し（既定は `タブ（{タブ名を・で並べたもの}）`） */
-    title?: string;
+    title?: string | undefined;
 }) => string;

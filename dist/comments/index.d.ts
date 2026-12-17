@@ -62,5 +62,5 @@ export declare const attachComments: ({ root, store, docId, reveal, margin, clos
         svg?: string;
     }>;
     /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
-    onSelectionAction?: SelectionActionHandler;
+    onSelectionAction?: SelectionActionHandler | undefined;
 }) => Promise<CommentsController>;

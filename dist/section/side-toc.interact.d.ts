@@ -37,7 +37,7 @@ export declare const attachSideToc: ({ el, mode, sections, state, pureMarkdown, 
     /** Markdown でコピー・Markdown でエクスポートのボタンを出すか（`pureMarkdown` が無ければ出さない） */
     markdownButtons?: boolean;
     /** 描いている Markdown を純粋な Markdown に変換する関数 */
-    pureMarkdown?: () => Promise<PureMarkdownResult>;
+    pureMarkdown?: (() => Promise<PureMarkdownResult>) | undefined;
     /** `mount` が保つ状態 */
     state: SideTocState;
 }) => {

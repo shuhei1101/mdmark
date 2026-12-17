@@ -7,8 +7,8 @@ export type MapAnnotation = {
 export declare const readMapAnnotations: ({ range, notes, }: {
     range: HTMLElement;
     notes: Record<string, {
-        text?: string;
-        annotations?: string[];
+        text?: string | undefined;
+        annotations?: string[] | undefined;
     }>;
 }) => Record<string, MapAnnotation[]>;
 /** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる */

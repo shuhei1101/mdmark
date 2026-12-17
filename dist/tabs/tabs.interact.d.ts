@@ -18,7 +18,7 @@ export declare const attachTabGroup: ({ tabs, record, }: {
     record?: {
         root: HTMLElement;
         states: TabStates;
-    };
+    } | undefined;
 }) => (() => void);
 /** 並びの選んだタブのボタンが見える範囲（左右から端のボタンの幅を除いた範囲）の外にあれば、並びの横のスクロール位置だけを動かして全体を入れる（最初・最後のタブは並びの端まで動かす）。配置が無い（`clientWidth` が 0）ときは何もしない */
 export declare const revealSelectedTab: (tablist: HTMLElement) => void;
@@ -33,6 +33,6 @@ export declare const attachTabs: ({ root, options, }: {
         /** URL の `#ID` を追うか。`false` なら `#ID` の指すタブを選ばない（既定 `true`） */
         followHash?: boolean;
         /** 組の無いタブの選択の記録（省くと記録しない） */
-        states?: TabStates;
+        states?: TabStates | undefined;
     };
 }) => (() => void);

@@ -22,7 +22,7 @@ export declare const renderParam: ({ definition, state, }: {
         value?: number;
         copy?: CopyState;
         id: string;
-        copyLabel?: string;
+        copyLabel?: string | undefined;
         resizable?: boolean;
     };
 }) => string;

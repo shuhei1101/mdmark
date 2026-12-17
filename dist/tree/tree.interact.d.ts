@@ -9,5 +9,5 @@ export declare const alignFileTreeNotes: (tree: HTMLElement) => void;
 /** 描いた要素の中のファイルツリーに、帯とコピーのボタン・フォルダの開閉・注釈の列の位置を付け、まとめて削除して `render` の出した状態に戻す関数を返却する */
 export declare const attachFileTrees: ({ root, states, }: {
     root: HTMLElement;
-    states?: PartStates;
+    states?: PartStates | undefined;
 }) => (() => void);

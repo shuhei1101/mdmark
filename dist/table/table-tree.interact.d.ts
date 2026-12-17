@@ -19,5 +19,5 @@ export declare const attachTableTree: ({ wrapper, states, }: {
     /** ツールチップを出す場所 */
     placement: TooltipPlacement;
     /** 部品の開閉の記録（省くと記録しない） */
-    states?: PartStates;
+    states?: PartStates | undefined;
 }) => TableTreeHandle;

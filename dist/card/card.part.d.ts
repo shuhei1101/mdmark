@@ -9,5 +9,5 @@ export declare const renderCard: ({ kind, href, title, fileKind, }: {
     /** タイトル */
     title: string;
     /** 添付の種類（`file` のとき） */
-    fileKind?: AttachmentKind;
+    fileKind?: AttachmentKind | undefined;
 }) => string;

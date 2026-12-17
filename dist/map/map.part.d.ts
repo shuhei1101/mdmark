@@ -458,7 +458,7 @@ export declare const MAP_ARCH: {
     readonly endOut: 16;
 };
 /** アーキテクチャ図の線を、指定の辺の中ほどから外へ出た 2 点を直角につなぐ経路に引き直す */
-export declare const rewireMapArchitecture: ({ layout, edges, collapsed, ends, }: {
+export declare const rewireMapArchitecture: ({ layout, edges, ends, }: {
     layout: MapLayout;
     edges: MapArchEdge[];
     collapsed: string[];
@@ -507,7 +507,7 @@ export type MapC4Args = MapFlowArgs & {
     reversed: string[];
 };
 /** 部品『mapのC4図』の HTML。要素の名前の下に説明を入れ、境界を破線の枠にしてタイトルの後ろに種類を付ける */
-export declare const renderMapC4Diagram: ({ terms, id: idArg, descriptions, reversed: reversedArg, layout: layoutArg, boundaries, externals, kinds, lines, wireLines, notes, annotations, hints, links, colors, collapsed, entered, selected, focus, packets, dragging, collapsedTag, shapes, nodeParts: nodePartsArg, keep, changes, styles, packetStyle, }: MapC4Args) => MapPart;
+export declare const renderMapC4Diagram: ({ terms, id: idArg, descriptions, reversed: reversedArg, layout: layoutArg, boundaries, externals, kinds, lines, wireLines, notes, annotations, hints, links, colors, collapsed, entered, selected, focus, packets, dragging, collapsedTag, shapes, keep, changes, styles, packetStyle, }: MapC4Args) => MapPart;
 /** 部品『mapのマインドマップ』の引数。項目は `stateKey` で指す */
 export type MapMindmapArgs = {
     mindmap: Mindmap;

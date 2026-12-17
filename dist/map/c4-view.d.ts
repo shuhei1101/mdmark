@@ -9,7 +9,7 @@ export declare const attachMapC4: ({ range, config, options, }: {
     config: ResolvedConfig;
     options: {
         args: MapArgs;
-        resolveIdLink?: ResolveIdLink;
+        resolveIdLink?: ResolveIdLink | undefined;
         /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
         states?: Map<string, Partial<MapState>>;
     };

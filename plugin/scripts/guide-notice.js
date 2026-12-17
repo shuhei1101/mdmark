@@ -10844,7 +10844,7 @@ var assertFilter = ({
   promptId
 }) => {
   const { filter } = node;
-  if (!isNode(filter) || filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
+  if (!isNode(filter) || filter.type !== "Identifier" || filter["value"] !== ALLOWED_FILTER) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306B\u4F7F\u7528\u3057\u306A\u3044\u30D5\u30A3\u30EB\u30BF\u304C\u3042\u308A\u307E\u3059\uFF08\u4F7F\u7528\u3067\u304D\u308B\u306E\u306F ${ALLOWED_FILTER} \u3060\u3051\u3067\u3059\uFF09`
     );
@@ -10855,43 +10855,43 @@ var loopVariable = ({
   promptId
 }) => {
   const { loopvar } = node;
-  if (!isNode(loopvar) || loopvar.type !== "Identifier" || typeof loopvar.value !== "string") {
+  if (!isNode(loopvar) || loopvar.type !== "Identifier" || typeof loopvar["value"] !== "string") {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306E for \u306E\u30EB\u30FC\u30D7\u5909\u6570\u306F 1 \u3064\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
-  return loopvar.value;
+  return loopvar["value"];
 };
 var CHILDREN_OF = {
-  Program: ({ node, scope }) => visitAll({ nodes: node.body, scope }),
+  Program: ({ node, scope }) => visitAll({ nodes: node["body"], scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
   MemberExpression: ({ node, scope }) => [
-    { node: node.object, scope },
-    ...node.computed === true ? [{ node: node.property, scope }] : []
+    { node: node["object"], scope },
+    ...node["computed"] === true ? [{ node: node["property"], scope }] : []
   ],
   FilterExpression: ({ node, scope, promptId }) => {
     assertFilter({ node, promptId });
-    return [{ node: node.operand, scope }];
+    return [{ node: node["operand"], scope }];
   },
   BinaryExpression: ({ node, scope }) => [
-    { node: node.left, scope },
-    { node: node.right, scope }
+    { node: node["left"], scope },
+    { node: node["right"], scope }
   ],
-  UnaryExpression: ({ node, scope }) => [{ node: node.argument, scope }],
+  UnaryExpression: ({ node, scope }) => [{ node: node["argument"], scope }],
   If: ({ node, scope }) => [
-    { node: node.test, scope },
-    ...visitAll({ nodes: node.body, scope }),
-    ...visitAll({ nodes: node.alternate, scope })
+    { node: node["test"], scope },
+    ...visitAll({ nodes: node["body"], scope }),
+    ...visitAll({ nodes: node["alternate"], scope })
   ],
   For: ({ node, scope, promptId }) => [
-    { node: node.iterable, scope },
+    { node: node["iterable"], scope },
     ...visitAll({
-      nodes: node.body,
+      nodes: node["body"],
       scope: /* @__PURE__ */ new Set([...scope, LOOP_NAME, loopVariable({ node, promptId })])
     }),
-    ...visitAll({ nodes: node.defaultBlock, scope })
+    ...visitAll({ nodes: node["defaultBlock"], scope })
   ]
 };
 var usedNode = ({
@@ -10906,7 +10906,7 @@ var usedNode = ({
   }
   return { node, childrenOf };
 };
-var identifierName = (node) => node.type === "Identifier" && typeof node.value === "string" ? node.value : void 0;
+var identifierName = (node) => node.type === "Identifier" && typeof node["value"] === "string" ? node["value"] : void 0;
 var collectUndefinedNames = ({
   program,
   defined,
@@ -10979,13 +10979,13 @@ var evaluateWhen = ({
 };
 var PROMPT_KINDS = ["instructions", "tool", "hook"];
 var isPromptTexts = (value) => Array.isArray(value) && value.every(
-  (text) => isRecord(text) && typeof text.lang === "string" && typeof text.text === "string"
+  (text) => isRecord(text) && typeof text["lang"] === "string" && typeof text["text"] === "string"
 );
-var isPromptPart = (value) => isRecord(value) && typeof value.id === "string" && (value.when === void 0 || typeof value.when === "string") && isPromptTexts(value.texts);
+var isPromptPart = (value) => isRecord(value) && typeof value["id"] === "string" && (value["when"] === void 0 || typeof value["when"] === "string") && isPromptTexts(value["texts"]);
 var isPromptVars = (value) => value === void 0 || isRecord(value) && Object.values(value).every(
-  (definition) => isRecord(definition) && (definition.required === void 0 || typeof definition.required === "boolean")
+  (definition) => isRecord(definition) && (definition["required"] === void 0 || typeof definition["required"] === "boolean")
 );
-var isPromptFile = (value) => isRecord(value) && typeof value.id === "string" && typeof value.kind === "string" && PROMPT_KINDS.includes(value.kind) && typeof value.lang === "string" && isPromptVars(value.vars) && Array.isArray(value.parts) && value.parts.every(isPromptPart);
+var isPromptFile = (value) => isRecord(value) && typeof value["id"] === "string" && typeof value["kind"] === "string" && PROMPT_KINDS.includes(value["kind"]) && typeof value["lang"] === "string" && isPromptVars(value["vars"]) && Array.isArray(value["parts"]) && value["parts"].every(isPromptPart);
 var loadPrompt = async ({
   root,
   id
@@ -11000,14 +11000,14 @@ var loadPrompt = async ({
     );
   }
   const value = (0, import_yaml.parse)(raw);
-  if (!isRecord(value) || !Array.isArray(value.parts)) {
+  if (!isRecord(value) || !Array.isArray(value["parts"])) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u306B parts \u304C\u3042\u308A\u307E\u305B\u3093`
     );
   }
-  if (value.id !== id) {
+  if (value["id"] !== id) {
     throw new PromptError(
-      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u306E id \u304C\u30D1\u30B9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093: ${String(value.id)}`
+      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u306E id \u304C\u30D1\u30B9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093: ${String(value["id"])}`
     );
   }
   if (!isPromptFile(value)) {
@@ -11096,7 +11096,7 @@ var noticeHead = ({
   prompt
 }) => {
   if (hook_event_name === "PreToolUse") {
-    const path = isRecord(tool_input) ? tool_input.file_path : void 0;
+    const path = isRecord(tool_input) ? tool_input["file_path"] : void 0;
     if (typeof path === "string" && isMarkMarkdown(path)) {
       return { trigger: "file", fileName: basename(path) };
     }

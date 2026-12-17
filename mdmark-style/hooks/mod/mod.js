@@ -12266,13 +12266,13 @@ var overlay = ({
     targets: [...base2.targets]
   };
   overlayFlags({ next, layer, where });
-  overlayTargets({ next, value: layer.targets, where });
-  overlayParts({ next, value: layer.parts, where });
-  if (layer.glossary !== void 0) {
-    if (typeof layer.glossary !== "string" || layer.glossary === "") {
+  overlayTargets({ next, value: layer["targets"], where });
+  overlayParts({ next, value: layer["parts"], where });
+  if (layer["glossary"] !== void 0) {
+    if (typeof layer["glossary"] !== "string" || layer["glossary"] === "") {
       throw keyError({ where: `${where}.glossary`, expected: "\u30D1\u30B9\u306E\u6587\u5B57\u5217" });
     }
-    next.glossary = resolveGlossary(layer.glossary);
+    next.glossary = resolveGlossary(layer["glossary"]);
   }
   return next;
 };
@@ -12312,16 +12312,16 @@ var mergeSettings = ({
   };
   let settings = overlay({
     base: DEFAULT_SETTINGS,
-    layer: raw.global,
+    layer: raw["global"],
     where: "global",
     resolveGlossary: resolveFrom(configDir)
   });
-  if (raw.projects !== void 0 && !Array.isArray(raw.projects)) {
+  if (raw["projects"] !== void 0 && !Array.isArray(raw["projects"])) {
     throw keyError({ where: "projects", expected: "\u4E26\u3073" });
   }
-  const projects = Array.isArray(raw.projects) ? raw.projects : [];
+  const projects = Array.isArray(raw["projects"]) ? raw["projects"] : [];
   for (const [position, project] of projects.entries()) {
-    if (!isRecord(project) || !matches({ match: project.match, projectRoot })) {
+    if (!isRecord(project) || !matches({ match: project["match"], projectRoot })) {
       continue;
     }
     const { match: _match, ...layer } = project;
@@ -18656,46 +18656,46 @@ var oneOf2 = ({
 var recordEntries = (value) => Object.entries(isRecord(value) ? value : {});
 var resolveMapKind = (kind) => {
   const entry = {};
-  if (typeof kind.label === "string") entry.label = kind.label;
-  if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf2({ list: MAP_SHAPES, value: kind.shape });
+  if (typeof kind["label"] === "string") entry.label = kind["label"];
+  if (typeof kind["icon"] === "string") entry.icon = kind["icon"];
+  const shape = oneOf2({ list: MAP_SHAPES, value: kind["shape"] });
   if (shape) entry.shape = shape;
-  if (typeof kind.color === "string") entry.color = kind.color;
+  if (typeof kind["color"] === "string") entry.color = kind["color"];
   return entry;
 };
 var resolveMapLine = (line) => {
   const entry = {};
-  const dash = oneOf2({ list: MAP_DASHES, value: line.dash });
+  const dash = oneOf2({ list: MAP_DASHES, value: line["dash"] });
   if (dash) entry.dash = dash;
-  const width = oneOf2({ list: MAP_WIDTHS, value: line.width });
+  const width = oneOf2({ list: MAP_WIDTHS, value: line["width"] });
   if (width) entry.width = width;
-  const head = oneOf2({ list: MAP_HEADS, value: line.head });
+  const head = oneOf2({ list: MAP_HEADS, value: line["head"] });
   if (head) entry.head = head;
-  if (typeof line.color === "string") entry.color = line.color;
+  if (typeof line["color"] === "string") entry.color = line["color"];
   return entry;
 };
 var resolveMapConfig = (value) => {
   const map3 = isRecord(value) ? value : {};
   const kinds = {};
-  for (const [name, kind] of recordEntries(map3.kinds)) {
+  for (const [name, kind] of recordEntries(map3["kinds"])) {
     if (isRecord(kind)) kinds[name] = resolveMapKind(kind);
   }
   const lines = {};
-  for (const [name, line] of recordEntries(map3.lines)) {
+  for (const [name, line] of recordEntries(map3["lines"])) {
     if (isRecord(line)) lines[name] = resolveMapLine(line);
   }
   return {
-    node_fit: map3.node_fit === "width" ? "width" : "height",
-    url_state: typeof map3.url_state === "boolean" ? map3.url_state : true,
+    node_fit: map3["node_fit"] === "width" ? "width" : "height",
+    url_state: typeof map3["url_state"] === "boolean" ? map3["url_state"] : true,
     kinds,
     lines,
-    packets: resolvePacketStyle(map3.packets)
+    packets: resolvePacketStyle(map3["packets"])
   };
 };
 var resolvePacketStyle = (value) => {
   const packets = isRecord(value) ? value : {};
-  const fill = PACKET_FILLS.find((item) => item === packets.fill);
-  const palette = PACKET_PALETTES.find((item) => item === packets.palette);
+  const fill = PACKET_FILLS.find((item) => item === packets["fill"]);
+  const palette = PACKET_PALETTES.find((item) => item === packets["palette"]);
   return {
     fill: fill ?? DEFAULT_PACKET_STYLE.fill,
     palette: palette ?? DEFAULT_PACKET_STYLE.palette
@@ -19349,11 +19349,11 @@ var COLUMN_FEATURES = {
 };
 var unappliedTableNotes = (options) => {
   const notes = [];
-  const features = isMarkOptions(options.features) ? options.features : {};
+  const features = isMarkOptions(options["features"]) ? options["features"] : {};
   const disabled = new Set(
-    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value.enabled === false).map(([name]) => name)
+    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value["enabled"] === false).map(([name]) => name)
   );
-  const columns = isMarkOptions(options.columns) ? options.columns : {};
+  const columns = isMarkOptions(options["columns"]) ? options["columns"] : {};
   for (const [column, settings] of Object.entries(columns)) {
     if (!isMarkOptions(settings)) {
       continue;
@@ -19368,15 +19368,15 @@ var unappliedTableNotes = (options) => {
       }
     }
   }
-  const rows = isMarkOptions(options.rows) ? options.rows : {};
-  const colors = Array.isArray(rows.colors) ? rows.colors : [];
+  const rows = isMarkOptions(options["rows"]) ? options["rows"] : {};
+  const colors = Array.isArray(rows["colors"]) ? rows["colors"] : [];
   colors.forEach((...[item, index]) => {
     if (!isMarkOptions(item)) {
       return;
     }
-    const hasColumn = item.column !== void 0;
-    const hasValue = item.value !== void 0;
-    if (hasColumn !== hasValue || !hasColumn && item.at === void 0) {
+    const hasColumn = item["column"] !== void 0;
+    const hasValue = item["value"] !== void 0;
+    if (hasColumn !== hasValue || !hasColumn && item["at"] === void 0) {
       notes.push({
         kind: "mark_option_unapplied",
         message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
@@ -19771,7 +19771,7 @@ var takeDefinitionRange = ({
   range
 }) => {
   const { tokens, index, mark, extension, out } = range;
-  const token = tokens[index];
+  const token = defined(tokens[index]);
   const closeIndex = closeOf({ tokens, index, mark });
   const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
   const fences = inner.filter(isJsonFence);
@@ -19957,7 +19957,7 @@ var resolveDocumentFeatures = (state) => {
 };
 
 // src/shared/tokens.syntax.ts
-var isRenderEnv = (env) => isRecord(env) && isRecord(env.libraries) && isRecord(env.defaults) && Array.isArray(env.featureOptions) && isRecord(env.features) && Array.isArray(env.headings) && typeof env.nonce === "string" && Array.isArray(env.ownGlossary) && Array.isArray(env.markNotes);
+var isRenderEnv = (env) => isRecord(env) && isRecord(env["libraries"]) && isRecord(env["defaults"]) && Array.isArray(env["featureOptions"]) && isRecord(env["features"]) && Array.isArray(env["headings"]) && typeof env["nonce"] === "string" && Array.isArray(env["ownGlossary"]) && Array.isArray(env["markNotes"]);
 var renderEnvOf = (env) => {
   if (!isRenderEnv(env)) {
     throw new Error("mdmark \u306E\u63CF\u753B\u304C\u6307\u5B9A\u3057\u305F env \u3067\u306F\u3042\u308A\u307E\u305B\u3093");
@@ -19994,7 +19994,7 @@ var ownBlock = ({
   token.content = markOwn({ html, nonce: envOf(state).nonce });
   return token;
 };
-var isMark = (meta) => isRecord(meta) && typeof meta.name === "string" && typeof meta.raw === "string" && typeof meta.closing === "boolean";
+var isMark = (meta) => isRecord(meta) && typeof meta["name"] === "string" && typeof meta["raw"] === "string" && typeof meta["closing"] === "boolean";
 var markOf = (token) => {
   return token?.type === MARK_TOKEN ? metaOf({ token, is: isMark }) : void 0;
 };
@@ -20242,11 +20242,13 @@ var usableType = ({
   item,
   seen
 }) => {
-  const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
+  const type = ALIAS_TYPES.find(
+    (candidate) => candidate === item["alias_type"]
+  );
   if (type === void 0 || type === "env") {
     return void 0;
   }
-  if (!isFilled(item.id) || !isFilled(item.name) || seen.has(item.id)) {
+  if (!isFilled(item["id"]) || !isFilled(item["name"]) || seen.has(item["id"])) {
     return void 0;
   }
   return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key])) ? type : void 0;
@@ -20260,8 +20262,8 @@ var toUsableAlias = ({
     alias_type: type,
     id: item.id,
     name: item.name,
-    aliases: list2(item.aliases),
-    avoid: list2(item.avoid)
+    aliases: list2(item["aliases"]),
+    avoid: list2(item["avoid"])
   };
   for (const key of [
     "description",
@@ -20278,20 +20280,20 @@ var toUsableAlias = ({
       alias[key] = value;
     }
   }
-  if (Array.isArray(item.related)) {
-    alias.related = list2(item.related);
+  if (Array.isArray(item["related"])) {
+    alias.related = list2(item["related"]);
   }
-  if (typeof item.row === "string") {
-    alias.row = item.row;
+  if (typeof item["row"] === "string") {
+    alias.row = item["row"];
   }
-  const details = Array.isArray(item.details) ? item.details.filter(isDetail) : [];
+  const details = Array.isArray(item["details"]) ? item["details"].filter(isDetail) : [];
   if (details.length > 0) {
     alias.details = details;
   }
   return alias;
 };
 var isDetail = (value) => {
-  return isRecord(value) && isFilled(value.title) && isFilled(value.href);
+  return isRecord(value) && isFilled(value["title"]) && isFilled(value["href"]);
 };
 var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 var normalizePath = (path) => {
@@ -20403,7 +20405,7 @@ var columnOf = ({ row, key }) => {
   return isFilled(column) ? column : key;
 };
 var isEnabledRow = (row) => {
-  return isRecord(row) && isFilled(row.id) && Array.isArray(row.paths) && typeof row.alias_type === "string" && row.enabled !== false;
+  return isRecord(row) && isFilled(row["id"]) && Array.isArray(row["paths"]) && typeof row["alias_type"] === "string" && row["enabled"] !== false;
 };
 var acceptRow = ({
   build,
@@ -20438,9 +20440,9 @@ var acceptRow = ({
   return {
     id: row.id,
     aliasType,
-    metadata: isRecord(row.metadata) ? row.metadata : {},
-    recordsKey: isFilled(row.records) ? row.records : void 0,
-    bodyFile: isFilled(row.body_file) ? row.body_file : void 0
+    metadata: isRecord(row["metadata"]) ? row["metadata"] : {},
+    recordsKey: isFilled(row["records"]) ? row["records"] : void 0,
+    bodyFile: isFilled(row["body_file"]) ? row["body_file"] : void 0
   };
 };
 var recordsOf = ({
@@ -20491,7 +20493,7 @@ var takeRecord = ({
   at
 }) => {
   const { source, record, path } = at;
-  const fallbackName = row.recordsKey === void 0 ? baseName(source.path) : toText(record.id) ?? "";
+  const fallbackName = row.recordsKey === void 0 ? baseName(source.path) : toText(record["id"]) ?? "";
   const { values, missing } = readAliasRecord({
     record,
     metadata: row.metadata,
@@ -20776,13 +20778,13 @@ var buildDictionary = ({
     avoided: /* @__PURE__ */ new Map(),
     written: /* @__PURE__ */ new Map()
   };
-  if (features.glossary !== false) {
+  if (features["glossary"] !== false) {
     addGlossary({
       maps,
       sources: { index, docId, ownGlossary, references, usable }
     });
   }
-  if (features.backlinks !== false) {
+  if (features["backlinks"] !== false) {
     addDocAliases({ maps, index, docId });
   }
   const words = [.../* @__PURE__ */ new Set([...maps.terms.keys(), ...maps.docs.keys()])].sort(
@@ -20822,7 +20824,7 @@ var wordTableOf = (words) => {
   for (const key of [...passed.keys()].sort(
     (...[a, b]) => b.length - a.length
   )) {
-    const head = key[0];
+    const head = defined(key[0]);
     byHead.set(head, [...byHead.get(head) ?? [], key]);
   }
   const table2 = { passed, byHead };
@@ -20845,7 +20847,7 @@ var findWords = ({
   starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += folded[position].length;
+    head += defined(folded[position]).length;
   });
   const found = [];
   let skipTo = 0;
@@ -20853,7 +20855,7 @@ var findWords = ({
     if (start < skipTo) {
       return;
     }
-    const from = heads[position];
+    const from = defined(heads[position]);
     const key = byHead.get(normalized[from] ?? "")?.find(
       (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
     );
@@ -20892,7 +20894,7 @@ var matchableChildren = (inline2) => {
       linkDepth += 1;
     } else if (child.type === "link_close") {
       linkDepth -= 1;
-    } else if (child.type === "text" && linkDepth === 0 && child.meta?.mdmarkNoTerms !== true) {
+    } else if (child.type === "text" && linkDepth === 0 && child.meta?.["mdmarkNoTerms"] !== true) {
       positions.push(position);
     }
   });
@@ -20903,7 +20905,7 @@ var matchableChildren = (inline2) => {
 var MAP_MINDMAP_ARRANGES = ["tidy", "radial"];
 var isMindmapArrange = (item) => oneOf(MAP_MINDMAP_ARRANGES)(item);
 var isNonEmptyText = (item) => typeof item === "string" && item !== "";
-var isCollapseArg = (item) => isRecord(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
+var isCollapseArg = (item) => isRecord(item) && (item["open"] === void 0 || typeof item["open"] === "boolean") && (item["title"] === void 0 || typeof item["title"] === "string");
 var MAP_ARG_READERS = {
   title: {
     expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
@@ -20990,29 +20992,29 @@ var readCodeSpec = ({
 }) => {
   const warnings = [];
   const { lines } = spec;
-  const start = isRecord(lines) ? lines.start : void 0;
+  const start = isRecord(lines) ? lines["start"] : void 0;
   const lineStart = typeof start === "number" ? start : 1;
   const highlights = readLineNumbers({
     key: "highlight",
-    entries: spec.highlight,
+    entries: spec["highlight"],
     lineStart,
     lineCount,
     warnings
   });
   const folds = readLineNumbers({
     key: "fold",
-    entries: spec.fold,
+    entries: spec["fold"],
     lineStart,
     lineCount,
     warnings
   });
   return {
-    title: typeof spec.title === "string" ? spec.title : "",
+    title: typeof spec["title"] === "string" ? spec["title"] : "",
     lineNumbers: lines !== void 0,
     lineStart,
-    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
-    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
-    treeWarning: typeof spec.tree_warning === "boolean" ? spec.tree_warning : codeDefaults.tree_warning,
+    wrap: typeof spec["wrap"] === "boolean" ? spec["wrap"] : codeDefaults.wrap,
+    raw: typeof spec["raw"] === "boolean" ? spec["raw"] : codeDefaults.raw,
+    treeWarning: typeof spec["tree_warning"] === "boolean" ? spec["tree_warning"] : codeDefaults.tree_warning,
     highlights,
     folds,
     warnings
@@ -21031,7 +21033,7 @@ var endRow = (reader) => {
   reader.value = "";
 };
 var readQuoted = (reader) => {
-  const char = reader.text[reader.at];
+  const char = defined(reader.text[reader.at]);
   if (char === '"' && reader.text[reader.at + 1] === '"') {
     reader.value += '"';
     reader.at += 2;
@@ -21045,7 +21047,7 @@ var readQuoted = (reader) => {
   reader.at += 1;
 };
 var readPlain = (reader) => {
-  const char = reader.text[reader.at];
+  const char = defined(reader.text[reader.at]);
   if (char === '"') {
     reader.quoted = true;
   } else if (char === ",") {
@@ -21514,7 +21516,7 @@ var MARKER_HANDLERS = new Map([
     "details",
     ({ state, marker }) => {
       if (state.parts.fold) {
-        const title = jsonArgsOf(marker.args)?.title;
+        const title = jsonArgsOf(marker.args)?.["title"];
         openFrame({
           state,
           frame: {
@@ -21590,7 +21592,7 @@ var applyMarker = ({
   MARKER_HANDLERS.get(marker.name)?.({ state, marker });
 };
 var openSection = ({ state, args }) => {
-  const closed = jsonArgsOf(args)?.open === false;
+  const closed = jsonArgsOf(args)?.["open"] === false;
   const list2 = currentList(state);
   const heading2 = list2.at(-1);
   if (!closed || heading2?.kind !== "heading" || heading2.heading === void 0) {
@@ -22750,7 +22752,7 @@ var normalizeIndex = (value) => {
     problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
     return { index, problems };
   }
-  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
+  if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
       message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
@@ -22770,16 +22772,16 @@ var normalizeIndex = (value) => {
     }
   }
   index.docs = checkTop({
-    list: value.docs,
+    list: value["docs"],
     name: "docs",
     shape: INDEX_SHAPE.doc,
     unique: ["id", "path"],
     required: true,
     problems
   });
-  if (value.terms !== void 0) {
+  if (value["terms"] !== void 0) {
     index.terms = checkTop({
-      list: value.terms,
+      list: value["terms"],
       name: "terms",
       shape: INDEX_SHAPE.term,
       unique: ["id"],
@@ -22869,8 +22871,8 @@ var dropDataUrls = ({
   if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
     delete attribs[imageAttribute];
   }
-  if (MEDIA_TAGS.has(tagName) && attribs.src?.startsWith("data:")) {
-    delete attribs.src;
+  if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
+    delete attribs["src"];
   }
 };
 var isPreOrTable = ({ tagName }) => tagName === "pre" || tagName === "table";
@@ -23125,14 +23127,14 @@ var sanitizeEmbedded = ({
           return { tagName, attribs: embeddedCheckbox(attribs) };
         }
         const next = { ...attribs };
-        const style = filterEmbeddedStyle(attribs.style ?? "");
+        const style = filterEmbeddedStyle(attribs["style"] ?? "");
         if (style === "") {
-          delete next.style;
+          delete next["style"];
         } else {
-          next.style = style;
+          next["style"] = style;
         }
         if (tagName === "button") {
-          next.type = "button";
+          next["type"] = "button";
         }
         delete next[KEEP_CLASS_ATTRIBUTE];
         if (keepClasses) {
@@ -23149,21 +23151,21 @@ var sanitizeEmbedded = ({
 };
 var embeddedCheckbox = (attribs) => {
   const checkbox = { type: "checkbox", disabled: "" };
-  if (attribs.checked !== void 0) {
-    checkbox.checked = "";
+  if (attribs["checked"] !== void 0) {
+    checkbox["checked"] = "";
   }
   return checkbox;
 };
 var keepAuthorClasses = (next) => {
-  if (next.class === void 0) {
+  if (next["class"] === void 0) {
     return;
   }
-  const classes = next.class.split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
+  const classes = next["class"].split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
   if (classes.length > 0) {
-    next.class = classes.join(" ");
+    next["class"] = classes.join(" ");
     next[KEEP_CLASS_ATTRIBUTE] = "";
   } else {
-    delete next.class;
+    delete next["class"];
   }
 };
 
@@ -23216,7 +23218,7 @@ var alignStep = ({
   if (at >= body.length) {
     return { offsets: [body.length], at, position: position + 1 };
   }
-  const char = text2[position];
+  const char = defined(text2[position]);
   if (body[at] === "\\" && body[at + 1] === char) {
     return { offsets: [at], at: at + 2, position: position + 1 };
   }
@@ -23465,7 +23467,7 @@ var maskTag = ({ html, at, state: { hidden, open } }) => {
   if (!tag) {
     return void 0;
   }
-  const name = tag[2].toLowerCase();
+  const name = defined(tag[2]).toLowerCase();
   const end = at + tag[0].length;
   hidden.fill(1, at, end);
   if (tag[1] === "/") {
@@ -23637,7 +23639,7 @@ var columnPositions = ({
   let problem;
   for (const [argName, required] of GLOSSARY_COLUMNS) {
     const arg = spec[argName];
-    const name = isRecord(arg) ? arg.column : void 0;
+    const name = isRecord(arg) ? arg["column"] : void 0;
     if (typeof name !== "string" || name === "") {
       if (required) {
         problem ??= "";
@@ -23819,7 +23821,7 @@ var aliasGlossaryTokens = ({
   state
 }) => {
   const env = envOf(state);
-  const row = String(spec.alias_row);
+  const row = String(spec["alias_row"]);
   const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
   const aliases = usableAliases(env.aliases ?? []).filter(
     (alias) => alias.alias_type === "term" && alias.row === row
@@ -23937,11 +23939,11 @@ var readFrontmatterMetadata = (value) => {
   }
   const record = value;
   const metadata = {};
-  if (isFilledString(record.title)) {
-    metadata.title = record.title;
+  if (isFilledString(record["title"])) {
+    metadata.title = record["title"];
   }
-  if (isFilledString(record.description)) {
-    metadata.description = record.description;
+  if (isFilledString(record["description"])) {
+    metadata.description = record["description"];
   }
   const { aliases, tags } = record;
   if (Array.isArray(aliases) && aliases.every(isFilledString)) {
@@ -24057,8 +24059,8 @@ var wordEnd = ({
   offsets,
   end: endOption
 }) => {
-  const previous = offsets[endOption - 1];
-  let end = offsets[endOption];
+  const previous = defined(offsets[endOption - 1]);
+  let end = defined(offsets[endOption]);
   while (end > previous + 1 && body[end - 1] === "\r") {
     end -= 1;
   }
@@ -24079,7 +24081,7 @@ var lineIndexOf = ({
   let high = lineStarts.length - 1;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (lineStarts[middle] <= offset) {
+    if (defined(lineStarts[middle]) <= offset) {
       low = middle;
     } else {
       high = middle - 1;
@@ -24189,7 +24191,7 @@ var embeddedHtmlMatches = ({
         found.push({
           word: dictionary.written.get(word.word) ?? word.word,
           key: word.word,
-          offset: block2.from + aligned.offsets[word.start],
+          offset: block2.from + defined(aligned.offsets[word.start]),
           end: block2.from + wordEnd({ body: masked, offsets: aligned.offsets, end: word.end })
         });
       }
@@ -24211,7 +24213,7 @@ var decodeJsonChar = ({
   raw,
   position
 }) => {
-  const char = raw[position];
+  const char = defined(raw[position]);
   if (char !== "\\") {
     return { decoded: char, length: 1 };
   }
@@ -24272,7 +24274,7 @@ var definitionTerms = ({
   const found = [];
   for (const string2 of jsonStrings(raw)) {
     for (const match of string2.text.matchAll(/\{\{(.+?)\}\}/g)) {
-      const word = match[1];
+      const word = defined(match[1]);
       const meaning = dictionary.term(word)?.meaning;
       if (meaning === void 0 || meaning === "") {
         continue;
@@ -24282,8 +24284,8 @@ var definitionTerms = ({
       found.push({
         word: dictionary.written.get(normalizeWord(word)) ?? word,
         key: normalizeWord(word),
-        offset: base2 + string2.starts[first],
-        end: base2 + string2.ends[last],
+        offset: base2 + defined(string2.starts[first]),
+        end: base2 + defined(string2.ends[last]),
         termOnly: true
       });
     }
@@ -24337,10 +24339,10 @@ var diagramTermMatches = ({
     }
     const source = body.slice(block2.from, block2.to);
     for (const part of source.matchAll(new RegExp(PART_PATTERN))) {
-      if (isRetiredDiagram(part[1].toLowerCase())) {
+      if (isRetiredDiagram(defined(part[1]).toLowerCase())) {
         continue;
       }
-      const definition = part[2];
+      const definition = defined(part[2]);
       found.push(
         ...definitionTerms({
           raw: definition,
@@ -24365,7 +24367,7 @@ var mermaidTexts = ({
     }
     return [...line.matchAll(FLOW_LABEL)].flatMap((match) => {
       const index = match.slice(1).findIndex((group) => group !== void 0);
-      const text2 = match[index + 1];
+      const text2 = defined(match[index + 1]);
       const open = match[0].indexOf(text2);
       return [{ start: match.index + open, text: text2 }];
     });
@@ -24374,8 +24376,8 @@ var mermaidTexts = ({
   if (declared) {
     return [
       {
-        start: declared[1].length,
-        text: declared[2]
+        start: defined(declared[1]).length,
+        text: defined(declared[2])
       }
     ];
   }
@@ -24477,7 +24479,7 @@ var wordMatches = ({
   return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
     key: word.word,
-    offset: offsets[word.start],
+    offset: defined(offsets[word.start]),
     end: wordEnd({ body, offsets, end: word.end })
   }));
 };
@@ -24509,7 +24511,7 @@ var locate = ({
   lineStarts
 }) => {
   const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
-  const lineStart = lineStarts[lineIndex];
+  const lineStart = defined(lineStarts[lineIndex]);
   return {
     text: found.word,
     line: lineIndex + 1,
@@ -24584,12 +24586,12 @@ var documentFound = ({
     return [];
   }
   const { tokens, features } = parsed;
-  const html = features.html === true;
+  const html = features["html"] === true;
   const found = [
     ...paragraphMatches({ body, tokens, dictionary, lineStarts }),
     ...html ? embeddedHtmlMatches({ body, tokens, dictionary }) : [],
-    ...features.diagrams === true ? diagramTermMatches({ body, tokens, dictionary, html }) : [],
-    ...features.map === true ? mapTermMatches({ body, tokens, dictionary }) : []
+    ...features["diagrams"] === true ? diagramTermMatches({ body, tokens, dictionary, html }) : [],
+    ...features["map"] === true ? mapTermMatches({ body, tokens, dictionary }) : []
   ];
   return found.sort((...[a, b]) => a.offset - b.offset);
 };
@@ -24647,7 +24649,7 @@ var avoidedMatchesOf = ({
     tokens: parsed.tokens,
     dictionary,
     lineStarts,
-    html: parsed.features.html === true
+    html: parsed.features["html"] === true
   }).sort((...[a, b]) => a.offset - b.offset);
   return foundAvoided.flatMap((item) => {
     const target = avoidedTargetOf({
@@ -24701,7 +24703,7 @@ var collectMatches = ({
   for (const { doc, body, parsed } of scanned) {
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable = ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features.glossary !== false}|${parsed.features.backlinks !== false}`;
+    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
     const dictionary = (sharable ? shared.get(sharedKey) : void 0) ?? buildDictionary({
       index,
       ...sharable ? {} : { docId: doc.id },

@@ -62613,12 +62613,12 @@ var entryOf = ({
   table: table2,
   key
 }) => Object.hasOwn(table2, key) ? table2[key] : void 0;
-var errorCodeOf = (error2) => isRecord(error2) ? error2.code : void 0;
+var errorCodeOf = (error2) => isRecord(error2) ? error2["code"] : void 0;
 
 // src/plugin/arguments.ts
 var ACCEPT_ALL_VALIDATOR = {
   getValidator: () => {
-    const acceptAll = (input) => true;
+    const acceptAll = (_input) => true;
     return (input) => acceptAll(input) ? { valid: true, data: input, errorMessage: void 0 } : { valid: false, data: void 0, errorMessage: "" };
   }
 };
@@ -66207,7 +66207,7 @@ var assertFilter = ({
   promptId
 }) => {
   const { filter: filter2 } = node2;
-  if (!isNode(filter2) || filter2.type !== "Identifier" || filter2.value !== ALLOWED_FILTER) {
+  if (!isNode(filter2) || filter2.type !== "Identifier" || filter2["value"] !== ALLOWED_FILTER) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306B\u4F7F\u7528\u3057\u306A\u3044\u30D5\u30A3\u30EB\u30BF\u304C\u3042\u308A\u307E\u3059\uFF08\u4F7F\u7528\u3067\u304D\u308B\u306E\u306F ${ALLOWED_FILTER} \u3060\u3051\u3067\u3059\uFF09`
     );
@@ -66218,43 +66218,43 @@ var loopVariable = ({
   promptId
 }) => {
   const { loopvar } = node2;
-  if (!isNode(loopvar) || loopvar.type !== "Identifier" || typeof loopvar.value !== "string") {
+  if (!isNode(loopvar) || loopvar.type !== "Identifier" || typeof loopvar["value"] !== "string") {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306E for \u306E\u30EB\u30FC\u30D7\u5909\u6570\u306F 1 \u3064\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
-  return loopvar.value;
+  return loopvar["value"];
 };
 var CHILDREN_OF = {
-  Program: ({ node: node2, scope }) => visitAll({ nodes: node2.body, scope }),
+  Program: ({ node: node2, scope }) => visitAll({ nodes: node2["body"], scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
   MemberExpression: ({ node: node2, scope }) => [
-    { node: node2.object, scope },
-    ...node2.computed === true ? [{ node: node2.property, scope }] : []
+    { node: node2["object"], scope },
+    ...node2["computed"] === true ? [{ node: node2["property"], scope }] : []
   ],
   FilterExpression: ({ node: node2, scope, promptId }) => {
     assertFilter({ node: node2, promptId });
-    return [{ node: node2.operand, scope }];
+    return [{ node: node2["operand"], scope }];
   },
   BinaryExpression: ({ node: node2, scope }) => [
-    { node: node2.left, scope },
-    { node: node2.right, scope }
+    { node: node2["left"], scope },
+    { node: node2["right"], scope }
   ],
-  UnaryExpression: ({ node: node2, scope }) => [{ node: node2.argument, scope }],
+  UnaryExpression: ({ node: node2, scope }) => [{ node: node2["argument"], scope }],
   If: ({ node: node2, scope }) => [
-    { node: node2.test, scope },
-    ...visitAll({ nodes: node2.body, scope }),
-    ...visitAll({ nodes: node2.alternate, scope })
+    { node: node2["test"], scope },
+    ...visitAll({ nodes: node2["body"], scope }),
+    ...visitAll({ nodes: node2["alternate"], scope })
   ],
   For: ({ node: node2, scope, promptId }) => [
-    { node: node2.iterable, scope },
+    { node: node2["iterable"], scope },
     ...visitAll({
-      nodes: node2.body,
+      nodes: node2["body"],
       scope: /* @__PURE__ */ new Set([...scope, LOOP_NAME, loopVariable({ node: node2, promptId })])
     }),
-    ...visitAll({ nodes: node2.defaultBlock, scope })
+    ...visitAll({ nodes: node2["defaultBlock"], scope })
   ]
 };
 var usedNode = ({
@@ -66269,7 +66269,7 @@ var usedNode = ({
   }
   return { node: node2, childrenOf };
 };
-var identifierName = (node2) => node2.type === "Identifier" && typeof node2.value === "string" ? node2.value : void 0;
+var identifierName = (node2) => node2.type === "Identifier" && typeof node2["value"] === "string" ? node2["value"] : void 0;
 var collectUndefinedNames = ({
   program,
   defined: defined2,
@@ -66342,13 +66342,13 @@ var evaluateWhen = ({
 };
 var PROMPT_KINDS = ["instructions", "tool", "hook"];
 var isPromptTexts = (value) => Array.isArray(value) && value.every(
-  (text2) => isRecord(text2) && typeof text2.lang === "string" && typeof text2.text === "string"
+  (text2) => isRecord(text2) && typeof text2["lang"] === "string" && typeof text2["text"] === "string"
 );
-var isPromptPart = (value) => isRecord(value) && typeof value.id === "string" && (value.when === void 0 || typeof value.when === "string") && isPromptTexts(value.texts);
+var isPromptPart = (value) => isRecord(value) && typeof value["id"] === "string" && (value["when"] === void 0 || typeof value["when"] === "string") && isPromptTexts(value["texts"]);
 var isPromptVars = (value) => value === void 0 || isRecord(value) && Object.values(value).every(
-  (definition) => isRecord(definition) && (definition.required === void 0 || typeof definition.required === "boolean")
+  (definition) => isRecord(definition) && (definition["required"] === void 0 || typeof definition["required"] === "boolean")
 );
-var isPromptFile = (value) => isRecord(value) && typeof value.id === "string" && typeof value.kind === "string" && PROMPT_KINDS.includes(value.kind) && typeof value.lang === "string" && isPromptVars(value.vars) && Array.isArray(value.parts) && value.parts.every(isPromptPart);
+var isPromptFile = (value) => isRecord(value) && typeof value["id"] === "string" && typeof value["kind"] === "string" && PROMPT_KINDS.includes(value["kind"]) && typeof value["lang"] === "string" && isPromptVars(value["vars"]) && Array.isArray(value["parts"]) && value["parts"].every(isPromptPart);
 var loadPrompt = async ({
   root: root2,
   id
@@ -66363,14 +66363,14 @@ var loadPrompt = async ({
     );
   }
   const value = parse3(raw);
-  if (!isRecord(value) || !Array.isArray(value.parts)) {
+  if (!isRecord(value) || !Array.isArray(value["parts"])) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative15} \u306B parts \u304C\u3042\u308A\u307E\u305B\u3093`
     );
   }
-  if (value.id !== id) {
+  if (value["id"] !== id) {
     throw new PromptError(
-      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative15} \u306E id \u304C\u30D1\u30B9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093: ${String(value.id)}`
+      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative15} \u306E id \u304C\u30D1\u30B9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093: ${String(value["id"])}`
     );
   }
   if (!isPromptFile(value)) {
@@ -66749,28 +66749,28 @@ var whereOf = (pointer) => {
 };
 var titleOf = (error2) => {
   const parent = error2.parentSchema;
-  return isRecord(parent) && typeof parent.title === "string" ? parent.title : "";
+  return isRecord(parent) && typeof parent["title"] === "string" ? parent["title"] : "";
 };
 var requiredMessage = ({
   error: error2,
   where
 }) => {
   const name = String(
-    error2.params.missingProperty
+    error2.params["missingProperty"]
   );
   const parent = error2.parentSchema;
-  const properties = isRecord(parent) ? parent.properties : void 0;
+  const properties = isRecord(parent) ? parent["properties"] : void 0;
   const property = isRecord(properties) ? properties[name] : void 0;
-  const title = isRecord(property) ? property.title : void 0;
+  const title = isRecord(property) ? property["title"] : void 0;
   const child = typeof title === "string" ? title : void 0;
   return `\`${where}\` \u306B \`${name}\`${child === void 0 ? "" : `\uFF08${child}\uFF09`}\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
 };
 var KEYWORD_MESSAGES = {
-  type: ({ where, label, params }) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params.type)] ?? String(params.type)}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  type: ({ where, label, params }) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params["type"])] ?? String(params["type"])}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
   minLength: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
   minItems: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  enum: ({ where, label, params }) => `\`${where}\`${label}\u306F ${Array.isArray(params.allowedValues) ? params.allowedValues.join("\u30FB") : ""} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  additionalProperties: ({ where, params }) => `\`${where}\` \u306E \`${String(params.additionalProperty)}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  enum: ({ where, label, params }) => `\`${where}\`${label}\u306F ${Array.isArray(params["allowedValues"]) ? params["allowedValues"].join("\u30FB") : ""} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  additionalProperties: ({ where, params }) => `\`${where}\` \u306E \`${String(params["additionalProperty"])}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 };
 var messageOf2 = ({
   error: error2,
@@ -66854,7 +66854,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.15.0+develop.8833d9c";
+  return "v0.15.0+develop.3099278";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -67914,7 +67914,7 @@ var sortNumberOf = ({
   cell: cell2,
   order
 }) => {
-  const numbers = cell2.values.map((value) => value.trim()).filter((value) => Object.hasOwn(order, value)).map((value) => order[value]);
+  const numbers = cell2.values.map((value) => value.trim()).filter((value) => Object.hasOwn(order, value)).map((value) => defined(order[value]));
   return numbers.length ? Math.min(...numbers) : void 0;
 };
 var compareSortCells = ({
@@ -68309,46 +68309,46 @@ var oneOf2 = ({
 var recordEntries = (value) => Object.entries(isRecord(value) ? value : {});
 var resolveMapKind = (kind) => {
   const entry = {};
-  if (typeof kind.label === "string") entry.label = kind.label;
-  if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf2({ list: MAP_SHAPES, value: kind.shape });
+  if (typeof kind["label"] === "string") entry.label = kind["label"];
+  if (typeof kind["icon"] === "string") entry.icon = kind["icon"];
+  const shape = oneOf2({ list: MAP_SHAPES, value: kind["shape"] });
   if (shape) entry.shape = shape;
-  if (typeof kind.color === "string") entry.color = kind.color;
+  if (typeof kind["color"] === "string") entry.color = kind["color"];
   return entry;
 };
 var resolveMapLine = (line) => {
   const entry = {};
-  const dash = oneOf2({ list: MAP_DASHES, value: line.dash });
+  const dash = oneOf2({ list: MAP_DASHES, value: line["dash"] });
   if (dash) entry.dash = dash;
-  const width = oneOf2({ list: MAP_WIDTHS, value: line.width });
+  const width = oneOf2({ list: MAP_WIDTHS, value: line["width"] });
   if (width) entry.width = width;
-  const head = oneOf2({ list: MAP_HEADS, value: line.head });
+  const head = oneOf2({ list: MAP_HEADS, value: line["head"] });
   if (head) entry.head = head;
-  if (typeof line.color === "string") entry.color = line.color;
+  if (typeof line["color"] === "string") entry.color = line["color"];
   return entry;
 };
 var resolveMapConfig = (value) => {
   const map = isRecord(value) ? value : {};
   const kinds = {};
-  for (const [name, kind] of recordEntries(map.kinds)) {
+  for (const [name, kind] of recordEntries(map["kinds"])) {
     if (isRecord(kind)) kinds[name] = resolveMapKind(kind);
   }
   const lines = {};
-  for (const [name, line] of recordEntries(map.lines)) {
+  for (const [name, line] of recordEntries(map["lines"])) {
     if (isRecord(line)) lines[name] = resolveMapLine(line);
   }
   return {
-    node_fit: map.node_fit === "width" ? "width" : "height",
-    url_state: typeof map.url_state === "boolean" ? map.url_state : true,
+    node_fit: map["node_fit"] === "width" ? "width" : "height",
+    url_state: typeof map["url_state"] === "boolean" ? map["url_state"] : true,
     kinds,
     lines,
-    packets: resolvePacketStyle(map.packets)
+    packets: resolvePacketStyle(map["packets"])
   };
 };
 var resolvePacketStyle = (value) => {
   const packets = isRecord(value) ? value : {};
-  const fill = PACKET_FILLS.find((item) => item === packets.fill);
-  const palette = PACKET_PALETTES.find((item) => item === packets.palette);
+  const fill = PACKET_FILLS.find((item) => item === packets["fill"]);
+  const palette = PACKET_PALETTES.find((item) => item === packets["palette"]);
   return {
     fill: fill ?? DEFAULT_PACKET_STYLE.fill,
     palette: palette ?? DEFAULT_PACKET_STYLE.palette
@@ -68610,7 +68610,7 @@ var isValidLabels = ({
     );
     return false;
   }
-  if (value.paramCopy !== void 0 && (typeof value.paramCopy !== "string" || value.paramCopy === "")) {
+  if (value["paramCopy"] !== void 0 && (typeof value["paramCopy"] !== "string" || value["paramCopy"] === "")) {
     issues.push(
       schemaIssue({
         file,
@@ -68637,7 +68637,7 @@ var isValidSideToc = ({
     );
     return false;
   }
-  if (value.mode !== void 0 && value.mode !== "hover" && value.mode !== "fixed") {
+  if (value["mode"] !== void 0 && value["mode"] !== "hover" && value["mode"] !== "fixed") {
     issues.push(
       schemaIssue({
         file,
@@ -68697,7 +68697,7 @@ var isValidCode = ({
     );
     return false;
   }
-  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
+  if (value["wrap"] !== void 0 && typeof value["wrap"] !== "boolean") {
     issues.push(
       schemaIssue({
         file,
@@ -68724,7 +68724,7 @@ var isValidTable = ({
     );
     return false;
   }
-  if (value.pin !== void 0 && value.pin !== "each" && value.pin !== "through") {
+  if (value["pin"] !== void 0 && value["pin"] !== "each" && value["pin"] !== "through") {
     issues.push(
       schemaIssue({
         file,
@@ -68734,10 +68734,10 @@ var isValidTable = ({
     );
     return false;
   }
-  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
+  if (!isValidPinDefault({ value: value["pin_default"], file, issues })) {
     return false;
   }
-  const min = value.long_column_min;
+  const min = value["long_column_min"];
   if (min !== void 0 && (typeof min !== "number" || !Number.isFinite(min) || min <= 0)) {
     issues.push(
       schemaIssue({
@@ -68782,7 +68782,7 @@ var isValidAssets = ({
     );
     return false;
   }
-  if (value.root !== void 0 && typeof value.root !== "string") {
+  if (value["root"] !== void 0 && typeof value["root"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -68809,7 +68809,7 @@ var isValidSyntax = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -68836,7 +68836,7 @@ var isValidHtmlScripts = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -68863,7 +68863,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.url !== void 0 && typeof value.url !== "string") {
+  if (value["url"] !== void 0 && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -68873,7 +68873,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.theme !== void 0 && typeof value.theme !== "string") {
+  if (value["theme"] !== void 0 && typeof value["theme"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -68883,7 +68883,7 @@ var isValidMermaid = ({
     );
     return false;
   }
-  if (value.themeVariables !== void 0 && !isRecord(value.themeVariables)) {
+  if (value["themeVariables"] !== void 0 && !isRecord(value["themeVariables"])) {
     issues.push(
       schemaIssue({
         file,
@@ -68910,7 +68910,7 @@ var validateCheck = ({
     );
     return void 0;
   }
-  if (value.suggestMarkExtension !== void 0 && typeof value.suggestMarkExtension !== "boolean") {
+  if (value["suggestMarkExtension"] !== void 0 && typeof value["suggestMarkExtension"] !== "boolean") {
     issues.push(
       schemaIssue({
         file,
@@ -68919,13 +68919,13 @@ var validateCheck = ({
       })
     );
     const rest2 = { ...value };
-    delete rest2.suggestMarkExtension;
+    delete rest2["suggestMarkExtension"];
     return validateCheck({ value: rest2, file, issues });
   }
-  if (value.ignore === void 0) {
+  if (value["ignore"] === void 0) {
     return value;
   }
-  if (!Array.isArray(value.ignore)) {
+  if (!Array.isArray(value["ignore"])) {
     issues.push(
       schemaIssue({
         file,
@@ -68934,11 +68934,11 @@ var validateCheck = ({
       })
     );
     const rest2 = { ...value };
-    delete rest2.ignore;
+    delete rest2["ignore"];
     return rest2;
   }
   const ignore = [];
-  for (const [position, name] of value.ignore.entries()) {
+  for (const [position, name] of value["ignore"].entries()) {
     if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
       ignore.push(name);
     } else {
@@ -69025,10 +69025,10 @@ var resolveSettingsPath = ({
   env,
   home
 }) => {
-  if (env.MDMARK_CONFIG) {
-    return env.MDMARK_CONFIG;
+  if (env["MDMARK_CONFIG"]) {
+    return env["MDMARK_CONFIG"];
   }
-  const base = env.XDG_CONFIG_HOME || join2(home, ".config");
+  const base = env["XDG_CONFIG_HOME"] || join2(home, ".config");
   return join2(base, "mdmark", SETTINGS_FILE);
 };
 var findConfigChain = async ({
@@ -69089,9 +69089,9 @@ var mapAliasPaths = ({
   map
 }) => {
   return rows.map(
-    (row2) => isRecord(row2) && Array.isArray(row2.paths) ? {
+    (row2) => isRecord(row2) && Array.isArray(row2["paths"]) ? {
       ...row2,
-      paths: row2.paths.map(
+      paths: row2["paths"].map(
         (path) => typeof path === "string" ? map(path) : path
       )
     } : row2
@@ -69205,10 +69205,10 @@ var validateServeKeys = ({
   raw,
   file
 }) => {
-  if (raw.serve === void 0) {
+  if (raw["serve"] === void 0) {
     return [];
   }
-  if (!isRecord(raw.serve)) {
+  if (!isRecord(raw["serve"])) {
     return [
       schemaIssue({
         file,
@@ -69217,7 +69217,7 @@ var validateServeKeys = ({
       })
     ];
   }
-  const session = raw.serve.tmuxSession;
+  const session = raw["serve"]["tmuxSession"];
   if (session !== void 0 && (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))) {
     return [
       schemaIssue({
@@ -69237,10 +69237,10 @@ var validateSettingsKeys = ({
     return [];
   }
   const serveIssues = validateServeKeys({ raw, file });
-  if (raw.config === void 0) {
+  if (raw["config"] === void 0) {
     return serveIssues;
   }
-  if (!isRecord(raw.config)) {
+  if (!isRecord(raw["config"])) {
     return [
       ...serveIssues,
       schemaIssue({
@@ -69252,7 +69252,7 @@ var validateSettingsKeys = ({
   }
   const issues = [...serveIssues];
   for (const key of ["cascade", "applyToExport"]) {
-    const value = raw.config[key];
+    const value = raw["config"][key];
     if (value !== void 0 && typeof value !== "boolean") {
       issues.push(
         schemaIssue({
@@ -69354,9 +69354,9 @@ var loadLayeredConfig = async ({
   const settingsPath = resolveSettingsPath({ env, home });
   const settings = await take({ path: settingsPath, layer: "settings" });
   const settingsRaw = settings && isRecord(settings.raw) ? settings.raw : {};
-  const switches = isRecord(settingsRaw.config) ? settingsRaw.config : {};
-  const cascade = switches.cascade === true;
-  const applyToExport = switches.applyToExport !== false;
+  const switches = isRecord(settingsRaw["config"]) ? settingsRaw["config"] : {};
+  const cascade = switches["cascade"] === true;
+  const applyToExport = switches["applyToExport"] !== false;
   if (settings) {
     const config3 = { ...settings.config };
     Reflect.deleteProperty(config3, "config");
@@ -74318,8 +74318,8 @@ var checkAxes = ({
   source,
   problems
 }) => {
-  const x = asObject({ value: source.x, path: "x", problems });
-  const y = asObject({ value: source.y, path: "y", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
+  const y = asObject({ value: source["y"], path: "y", problems });
   const tickCount = x ? checkTicksAxis({ x, problems }) : void 0;
   if (y) {
     checkRangeAxis({ y, problems });
@@ -74330,8 +74330,8 @@ var checkTicksAxis = ({
   x,
   problems
 }) => {
-  problems.expect({ value: x.label, type: "\u6587\u5B57", path: "x.label" });
-  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
+  problems.expect({ value: x["label"], type: "\u6587\u5B57", path: "x.label" });
+  const ticks = asArray({ value: x["ticks"], path: "x.ticks", problems });
   if (!ticks) {
     return void 0;
   }
@@ -74352,7 +74352,7 @@ var checkRangeAxis = ({
   y,
   problems
 }) => {
-  problems.expect({ value: y.label, type: "\u6587\u5B57", path: "y.label" });
+  problems.expect({ value: y["label"], type: "\u6587\u5B57", path: "y.label" });
   const numbers = ["min", "max", "step"].map(
     (key) => problems.expect({ value: y[key], type: "\u6570", path: `y.${key}` })
   );
@@ -74392,12 +74392,12 @@ var checkTickAxis = ({
   minTicks,
   problems
 }) => {
-  const x = asObject({ value: source.x, path: "x", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
   if (!x) {
     return void 0;
   }
-  problems.expect({ value: x.label, type: "\u6587\u5B57", path: "x.label" });
-  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
+  problems.expect({ value: x["label"], type: "\u6587\u5B57", path: "x.label" });
+  const ticks = asArray({ value: x["ticks"], path: "x.ticks", problems });
   if (!ticks) {
     return void 0;
   }
@@ -74418,12 +74418,12 @@ var checkNumericXAxis = ({
   source,
   problems
 }) => {
-  const x = asObject({ value: source.x, path: "x", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
   if (!x) {
     return;
   }
-  problems.expect({ value: x.label, type: "\u6587\u5B57", path: "x.label" });
-  if (x.ticks !== void 0) {
+  problems.expect({ value: x["label"], type: "\u6587\u5B57", path: "x.label" });
+  if (x["ticks"] !== void 0) {
     problems.add(
       "\u6563\u5E03\u56F3\u306E x \u306F\u6570\u5024\u306E\u8EF8\u306A\u306E\u3067\u3001ticks \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002ticks \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044"
     );
@@ -74438,7 +74438,7 @@ var checkYAxis = ({
   if (!y) {
     return;
   }
-  problems.expect({ value: y.label, type: "\u6587\u5B57", path: `${key}.label` });
+  problems.expect({ value: y["label"], type: "\u6587\u5B57", path: `${key}.label` });
   const given = ["min", "max", "step"].filter((name) => y[name] !== void 0);
   if (given.length === 0) {
     return;
@@ -74493,16 +74493,16 @@ var checkComboSeries = ({
   at
 }) => {
   const { label, problems } = at;
-  if (entry.as !== void 0 && entry.as !== "line" && entry.as !== "bar") {
+  if (entry["as"] !== void 0 && entry["as"] !== "line" && entry["as"] !== "bar") {
     problems.add(
-      `${label}\u306E as ${String(entry.as)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002as \u306F line\u30FBbar \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `${label}\u306E as ${String(entry["as"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002as \u306F line\u30FBbar \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
-  if (entry.axis !== void 0 && entry.axis !== "y" && entry.axis !== "y2") {
+  if (entry["axis"] !== void 0 && entry["axis"] !== "y" && entry["axis"] !== "y2") {
     problems.add(
-      `${label}\u306E axis ${String(entry.axis)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002axis \u306F y\u30FBy2 \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `${label}\u306E axis ${String(entry["axis"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002axis \u306F y\u30FBy2 \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
-  } else if (entry.axis === "y2" && !hasY2) {
+  } else if (entry["axis"] === "y2" && !hasY2) {
     problems.add(
       `${label}\u306E axis \u304C y2 \u3067\u3059\u304C\u3001y2 \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u53F3\u306E\u7E26\u306E\u8EF8\u3092 y2 \u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
@@ -74512,8 +74512,8 @@ var checkPieItems = ({
   source,
   problems
 }) => {
-  checkOptionalText({ value: source.unit, path: "unit", problems });
-  const items = asArray({ value: source.items, path: "items", problems });
+  checkOptionalText({ value: source["unit"], path: "unit", problems });
+  const items = asArray({ value: source["items"], path: "items", problems });
   if (!items) {
     return;
   }
@@ -74527,17 +74527,17 @@ var checkPieItems = ({
     if (!item) {
       return;
     }
-    const name = typeof item.name === "string" ? item.name : `${index + 1} \u3064\u76EE`;
+    const name = typeof item["name"] === "string" ? item["name"] : `${index + 1} \u3064\u76EE`;
     problems.expect({
-      value: item.name,
+      value: item["name"],
       type: "\u6587\u5B57",
       path: `items[${index}].name`
     });
     if (problems.expect({
-      value: item.value,
+      value: item["value"],
       type: "\u6570",
       path: `\u9805\u76EE\u300C${name}\u300D\u306E value`
-    }) && typeof item.value === "number" && item.value <= 0) {
+    }) && typeof item["value"] === "number" && item["value"] <= 0) {
       problems.add(
         `\u9805\u76EE\u300C${name}\u300D\u306E value \u304C 0 \u4EE5\u4E0B\u3067\u3059\u3002value \u306F 0 \u3088\u308A\u5927\u304D\u3044\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044`
       );
@@ -74549,7 +74549,7 @@ var checkChart = ({
   problems
 }) => {
   checkHead({ source, problems });
-  const type = source.type ?? "line";
+  const type = source["type"] ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
       `\u30B0\u30E9\u30D5\u306E\u7A2E\u985E ${String(type)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u7A2E\u985E\u306F ${CHART_TYPES.join("\u30FB")} \u3067\u3059`
@@ -74561,7 +74561,7 @@ var checkChart = ({
     return;
   }
   const tickCount = checkChartAxes({ source, type, problems });
-  const series = asArray({ value: source.series, path: "series", problems });
+  const series = asArray({ value: source["series"], path: "series", problems });
   if (!series) {
     return;
   }
@@ -74579,7 +74579,7 @@ var checkChart = ({
         chart: {
           type,
           tickCount,
-          hasY2: source.y2 !== void 0,
+          hasY2: source["y2"] !== void 0,
           problems
         }
       });
@@ -74602,13 +74602,17 @@ var checkChartAxes = ({
     });
   }
   checkYAxis({ source, problems });
-  if (type === "combo" && source.y2 !== void 0) {
+  if (type === "combo" && source["y2"] !== void 0) {
     checkYAxis({ source, problems, key: "y2" });
   }
   if (type === "bubble") {
-    const size = asObject({ value: source.size, path: "size", problems });
+    const size = asObject({ value: source["size"], path: "size", problems });
     if (size) {
-      problems.expect({ value: size.label, type: "\u6587\u5B57", path: "size.label" });
+      problems.expect({
+        value: size["label"],
+        type: "\u6587\u5B57",
+        path: "size.label"
+      });
     }
   }
   return tickCount;
@@ -74619,17 +74623,17 @@ var checkChartSeries = ({
   chart
 }) => {
   const { type, tickCount, hasY2, problems } = chart;
-  const name = typeof entry.name === "string" ? entry.name : `${index + 1} \u3064\u76EE`;
+  const name = typeof entry["name"] === "string" ? entry["name"] : `${index + 1} \u3064\u76EE`;
   problems.expect({
-    value: entry.name,
+    value: entry["name"],
     type: "\u6587\u5B57",
     path: `series[${index}].name`
   });
   const at = { label: `\u7CFB\u5217\u300C${name}\u300D`, problems };
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
-    checkTupleList({ points: entry.points, bubble: type === "bubble", at });
+    checkTupleList({ points: entry["points"], bubble: type === "bubble", at });
   } else {
-    checkPointList({ points: entry.points, tickCount, at });
+    checkPointList({ points: entry["points"], tickCount, at });
   }
   if (type === "combo") {
     checkComboSeries({ entry, hasY2, at });
@@ -74647,8 +74651,8 @@ var checkKnob = ({
   knob,
   problems
 }) => {
-  problems.expect({ value: knob.key, type: "\u6587\u5B57", path: "knob.key" });
-  problems.expect({ value: knob.label, type: "\u6587\u5B57", path: "knob.label" });
+  problems.expect({ value: knob["key"], type: "\u6587\u5B57", path: "knob.key" });
+  problems.expect({ value: knob["label"], type: "\u6587\u5B57", path: "knob.label" });
   const numbers = ["min", "max", "step", "value"].map(
     (key) => problems.expect({ value: knob[key], type: "\u6570", path: `knob.${key}` })
   );
@@ -74692,16 +74696,20 @@ var checkParam = ({
   source,
   problems
 }) => {
-  problems.expect({ value: source.title, type: "\u6587\u5B57", path: "title" });
-  const knobSource = asObject({ value: source.knob, path: "knob", problems });
+  problems.expect({ value: source["title"], type: "\u6587\u5B57", path: "title" });
+  const knobSource = asObject({
+    value: source["knob"],
+    path: "knob",
+    problems
+  });
   const knob = knobSource ? checkKnob({ knob: knobSource, problems }) : void 0;
-  const chart = asObject({ value: source.chart, path: "chart", problems });
+  const chart = asObject({ value: source["chart"], path: "chart", problems });
   let tickCount;
   if (chart) {
     checkHead({ source: chart, problems });
     tickCount = checkAxes({ source: chart, problems });
   }
-  const table2 = asObject({ value: source.table, path: "table", problems });
+  const table2 = asObject({ value: source["table"], path: "table", problems });
   if (!table2) {
     return;
   }
@@ -74802,7 +74810,7 @@ var optionalShapeError = (extension) => {
   }
   return void 0;
 };
-var isMdmarkExtension = (value) => isRecord(value) && typeof value.name === "string" && typeof value.directive === "string" && typeof value.load === "function";
+var isMdmarkExtension = (value) => isRecord(value) && typeof value["name"] === "string" && typeof value["directive"] === "string" && typeof value["load"] === "function";
 var registerExtension = (extension) => {
   const error2 = shapeError(extension);
   if (error2 !== void 0) {
@@ -74889,7 +74897,7 @@ var renderSyntaxWarning = ({
 };
 
 // src/shared/tokens.syntax.ts
-var isRenderEnv = (env) => isRecord(env) && isRecord(env.libraries) && isRecord(env.defaults) && Array.isArray(env.featureOptions) && isRecord(env.features) && Array.isArray(env.headings) && typeof env.nonce === "string" && Array.isArray(env.ownGlossary) && Array.isArray(env.markNotes);
+var isRenderEnv = (env) => isRecord(env) && isRecord(env["libraries"]) && isRecord(env["defaults"]) && Array.isArray(env["featureOptions"]) && isRecord(env["features"]) && Array.isArray(env["headings"]) && typeof env["nonce"] === "string" && Array.isArray(env["ownGlossary"]) && Array.isArray(env["markNotes"]);
 var renderEnvOf = (env) => {
   if (!isRenderEnv(env)) {
     throw new Error("mdmark \u306E\u63CF\u753B\u304C\u6307\u5B9A\u3057\u305F env \u3067\u306F\u3042\u308A\u307E\u305B\u3093");
@@ -74946,7 +74954,7 @@ var tabBoundaryOf = (token) => {
   const boundary = isRecord(meta2) ? meta2[TAB_BOUNDARY_KEY] : void 0;
   return token?.type === "html_block" && (boundary === "start" || boundary === "between" || boundary === "end") ? boundary : void 0;
 };
-var isMark = (meta2) => isRecord(meta2) && typeof meta2.name === "string" && typeof meta2.raw === "string" && typeof meta2.closing === "boolean";
+var isMark = (meta2) => isRecord(meta2) && typeof meta2["name"] === "string" && typeof meta2["raw"] === "string" && typeof meta2["closing"] === "boolean";
 var markOf = (token) => {
   return token?.type === MARK_TOKEN ? metaOf({ token, is: isMark }) : void 0;
 };
@@ -74983,9 +74991,9 @@ var textOf = (token) => {
 };
 
 // src/shared/syntax-warning.syntax.ts
-var isWarningMeta = (value) => isRecord(value) && typeof value.kind === "string" && typeof value.message === "string";
+var isWarningMeta = (value) => isRecord(value) && typeof value["kind"] === "string" && typeof value["message"] === "string";
 var warningOf = (token) => {
-  const warning = token.meta?.warning;
+  const warning = token.meta?.["warning"];
   if (!isWarningMeta(warning)) {
     throw new Error("\u8B66\u544A\u306E\u30C8\u30FC\u30AF\u30F3\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
   }
@@ -75712,11 +75720,11 @@ var COLUMN_FEATURES = {
 };
 var unappliedTableNotes = (options) => {
   const notes = [];
-  const features = isMarkOptions(options.features) ? options.features : {};
+  const features = isMarkOptions(options["features"]) ? options["features"] : {};
   const disabled = new Set(
-    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value.enabled === false).map(([name]) => name)
+    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value["enabled"] === false).map(([name]) => name)
   );
-  const columns = isMarkOptions(options.columns) ? options.columns : {};
+  const columns = isMarkOptions(options["columns"]) ? options["columns"] : {};
   for (const [column, settings] of Object.entries(columns)) {
     if (!isMarkOptions(settings)) {
       continue;
@@ -75731,15 +75739,15 @@ var unappliedTableNotes = (options) => {
       }
     }
   }
-  const rows = isMarkOptions(options.rows) ? options.rows : {};
-  const colors = Array.isArray(rows.colors) ? rows.colors : [];
+  const rows = isMarkOptions(options["rows"]) ? options["rows"] : {};
+  const colors = Array.isArray(rows["colors"]) ? rows["colors"] : [];
   colors.forEach((...[item, index]) => {
     if (!isMarkOptions(item)) {
       return;
     }
-    const hasColumn = item.column !== void 0;
-    const hasValue = item.value !== void 0;
-    if (hasColumn !== hasValue || !hasColumn && item.at === void 0) {
+    const hasColumn = item["column"] !== void 0;
+    const hasValue = item["value"] !== void 0;
+    if (hasColumn !== hasValue || !hasColumn && item["at"] === void 0) {
       notes.push({
         kind: "mark_option_unapplied",
         message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
@@ -75805,7 +75813,7 @@ var readPageSettings = (options) => {
     if (oneOf(COLOR_THEMES)(theme)) {
       settings.theme = theme;
     }
-    const mode = isRecord(toc) ? toc.mode : void 0;
+    const mode = isRecord(toc) ? toc["mode"] : void 0;
     if (oneOf(SIDE_TOC_MODES)(mode)) {
       settings.toc = mode;
     }
@@ -76168,7 +76176,7 @@ var takeDefinitionRange = ({
   range: range2
 }) => {
   const { tokens, index, mark, extension, out } = range2;
-  const token = tokens[index];
+  const token = defined(tokens[index]);
   const closeIndex = closeOf({ tokens, index, mark });
   const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
   const fences = inner.filter(isJsonFence);
@@ -76517,11 +76525,13 @@ var usableType = ({
   item,
   seen
 }) => {
-  const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
+  const type = ALIAS_TYPES.find(
+    (candidate) => candidate === item["alias_type"]
+  );
   if (type === void 0 || type === "env") {
     return void 0;
   }
-  if (!isFilled(item.id) || !isFilled(item.name) || seen.has(item.id)) {
+  if (!isFilled(item["id"]) || !isFilled(item["name"]) || seen.has(item["id"])) {
     return void 0;
   }
   return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key])) ? type : void 0;
@@ -76535,8 +76545,8 @@ var toUsableAlias = ({
     alias_type: type,
     id: item.id,
     name: item.name,
-    aliases: list3(item.aliases),
-    avoid: list3(item.avoid)
+    aliases: list3(item["aliases"]),
+    avoid: list3(item["avoid"])
   };
   for (const key of [
     "description",
@@ -76553,20 +76563,20 @@ var toUsableAlias = ({
       alias[key] = value;
     }
   }
-  if (Array.isArray(item.related)) {
-    alias.related = list3(item.related);
+  if (Array.isArray(item["related"])) {
+    alias.related = list3(item["related"]);
   }
-  if (typeof item.row === "string") {
-    alias.row = item.row;
+  if (typeof item["row"] === "string") {
+    alias.row = item["row"];
   }
-  const details = Array.isArray(item.details) ? item.details.filter(isDetail) : [];
+  const details = Array.isArray(item["details"]) ? item["details"].filter(isDetail) : [];
   if (details.length > 0) {
     alias.details = details;
   }
   return alias;
 };
 var isDetail = (value) => {
-  return isRecord(value) && isFilled(value.title) && isFilled(value.href);
+  return isRecord(value) && isFilled(value["title"]) && isFilled(value["href"]);
 };
 var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 var normalizePath2 = (path) => {
@@ -76678,7 +76688,7 @@ var columnOf = ({ row: row2, key }) => {
   return isFilled(column) ? column : key;
 };
 var isEnabledRow = (row2) => {
-  return isRecord(row2) && isFilled(row2.id) && Array.isArray(row2.paths) && typeof row2.alias_type === "string" && row2.enabled !== false;
+  return isRecord(row2) && isFilled(row2["id"]) && Array.isArray(row2["paths"]) && typeof row2["alias_type"] === "string" && row2["enabled"] !== false;
 };
 var acceptRow = ({
   build: build6,
@@ -76713,9 +76723,9 @@ var acceptRow = ({
   return {
     id: row2.id,
     aliasType,
-    metadata: isRecord(row2.metadata) ? row2.metadata : {},
-    recordsKey: isFilled(row2.records) ? row2.records : void 0,
-    bodyFile: isFilled(row2.body_file) ? row2.body_file : void 0
+    metadata: isRecord(row2["metadata"]) ? row2["metadata"] : {},
+    recordsKey: isFilled(row2["records"]) ? row2["records"] : void 0,
+    bodyFile: isFilled(row2["body_file"]) ? row2["body_file"] : void 0
   };
 };
 var recordsOf = ({
@@ -76766,7 +76776,7 @@ var takeRecord = ({
   at
 }) => {
   const { source, record: record2, path } = at;
-  const fallbackName = row2.recordsKey === void 0 ? baseName(source.path) : toText(record2.id) ?? "";
+  const fallbackName = row2.recordsKey === void 0 ? baseName(source.path) : toText(record2["id"]) ?? "";
   const { values, missing } = readAliasRecord({
     record: record2,
     metadata: row2.metadata,
@@ -77051,13 +77061,13 @@ var buildDictionary = ({
     avoided: /* @__PURE__ */ new Map(),
     written: /* @__PURE__ */ new Map()
   };
-  if (features.glossary !== false) {
+  if (features["glossary"] !== false) {
     addGlossary({
       maps: maps2,
       sources: { index, docId, ownGlossary, references, usable }
     });
   }
-  if (features.backlinks !== false) {
+  if (features["backlinks"] !== false) {
     addDocAliases({ maps: maps2, index, docId });
   }
   const words = [.../* @__PURE__ */ new Set([...maps2.terms.keys(), ...maps2.docs.keys()])].sort(
@@ -77097,7 +77107,7 @@ var wordTableOf = (words) => {
   for (const key of [...passed.keys()].sort(
     (...[a, b]) => b.length - a.length
   )) {
-    const head = key[0];
+    const head = defined(key[0]);
     byHead.set(head, [...byHead.get(head) ?? [], key]);
   }
   const table2 = { passed, byHead };
@@ -77120,7 +77130,7 @@ var findWords = ({
   starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += folded[position].length;
+    head += defined(folded[position]).length;
   });
   const found = [];
   let skipTo = 0;
@@ -77128,7 +77138,7 @@ var findWords = ({
     if (start < skipTo) {
       return;
     }
-    const from = heads[position];
+    const from = defined(heads[position]);
     const key = byHead.get(normalized[from] ?? "")?.find(
       (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
     );
@@ -77167,7 +77177,7 @@ var matchableChildren = (inline2) => {
       linkDepth += 1;
     } else if (child.type === "link_close") {
       linkDepth -= 1;
-    } else if (child.type === "text" && linkDepth === 0 && child.meta?.mdmarkNoTerms !== true) {
+    } else if (child.type === "text" && linkDepth === 0 && child.meta?.["mdmarkNoTerms"] !== true) {
       positions.push(position);
     }
   });
@@ -77255,7 +77265,7 @@ var columnPositions = ({
   let problem;
   for (const [argName, required2] of GLOSSARY_COLUMNS) {
     const arg = spec[argName];
-    const name = isRecord(arg) ? arg.column : void 0;
+    const name = isRecord(arg) ? arg["column"] : void 0;
     if (typeof name !== "string" || name === "") {
       if (required2) {
         problem ??= "";
@@ -77437,7 +77447,7 @@ var aliasGlossaryTokens = ({
   state
 }) => {
   const env = envOf(state);
-  const row2 = String(spec.alias_row);
+  const row2 = String(spec["alias_row"]);
   const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
   const aliases = usableAliases(env.aliases ?? []).filter(
     (alias) => alias.alias_type === "term" && alias.row === row2
@@ -77800,7 +77810,7 @@ var normalizeIndex = (value) => {
     problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
     return { index, problems };
   }
-  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
+  if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
       message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
@@ -77820,16 +77830,16 @@ var normalizeIndex = (value) => {
     }
   }
   index.docs = checkTop({
-    list: value.docs,
+    list: value["docs"],
     name: "docs",
     shape: INDEX_SHAPE.doc,
     unique: ["id", "path"],
     required: true,
     problems
   });
-  if (value.terms !== void 0) {
+  if (value["terms"] !== void 0) {
     index.terms = checkTop({
-      list: value.terms,
+      list: value["terms"],
       name: "terms",
       shape: INDEX_SHAPE.term,
       unique: ["id"],
@@ -77877,11 +77887,11 @@ var readFrontmatterMetadata = (value) => {
   }
   const record2 = value;
   const metadata = {};
-  if (isFilledString(record2.title)) {
-    metadata.title = record2.title;
+  if (isFilledString(record2["title"])) {
+    metadata.title = record2["title"];
   }
-  if (isFilledString(record2.description)) {
-    metadata.description = record2.description;
+  if (isFilledString(record2["description"])) {
+    metadata.description = record2["description"];
   }
   const { aliases, tags } = record2;
   if (Array.isArray(aliases) && aliases.every(isFilledString)) {
@@ -78526,8 +78536,8 @@ var COLON = 58;
 var SPACE = 32;
 var TAB = 9;
 var NEWLINE2 = 10;
-var isDefinitionMeta = (meta2) => isRecord(meta2) && typeof meta2.key === "string" && typeof meta2.first === "boolean" && typeof meta2.source === "string";
-var isReferenceMeta = (meta2) => isRecord(meta2) && typeof meta2.id === "number" && typeof meta2.refIndex === "number" && typeof meta2.source === "string";
+var isDefinitionMeta = (meta2) => isRecord(meta2) && typeof meta2["key"] === "string" && typeof meta2["first"] === "boolean" && typeof meta2["source"] === "string";
+var isReferenceMeta = (meta2) => isRecord(meta2) && typeof meta2["id"] === "number" && typeof meta2["refIndex"] === "number" && typeof meta2["source"] === "string";
 var footnoteStateOf = (env) => {
   env.mdmarkFootnotes ??= {
     definitions: /* @__PURE__ */ new Map(),
@@ -79153,12 +79163,12 @@ var assignHeadingIds = (state) => {
 
 // src/shared/collapse.logic.ts
 var readCollapse = (options) => {
-  if (options.collapse === void 0) {
+  if (options["collapse"] === void 0) {
     return { collapse: "none" };
   }
-  const collapse = isRecord(options.collapse) ? options.collapse : {};
-  const title = typeof collapse.title === "string" && collapse.title !== "" ? collapse.title : void 0;
-  return { collapse: collapse.open === true ? "open" : "closed", title };
+  const collapse = isRecord(options["collapse"]) ? options["collapse"] : {};
+  const title = typeof collapse["title"] === "string" && collapse["title"] !== "" ? collapse["title"] : void 0;
+  return { collapse: collapse["open"] === true ? "open" : "closed", title };
 };
 
 // src/shared/colors.logic.ts
@@ -82413,7 +82423,7 @@ var decorateSourceCell = ({
 }) => {
   const { tokens, tree, spec, nonce } = context;
   const { column, keyHtml } = cell2;
-  const open2 = tokens[cell2.open];
+  const open2 = defined(tokens[cell2.open]);
   const inline2 = tokens[cell2.open + 1];
   if (inline2?.type !== "inline") {
     return;
@@ -82498,12 +82508,12 @@ var treeRowTokens = ({
     depth: plan.depth,
     required: isRequired
   });
-  const trOpen = source ? tokens[source.open] : new state.Token("tr_open", "tr", 1);
+  const trOpen = source ? defined(tokens[source.open]) : new state.Token("tr_open", "tr", 1);
   if (!source) {
-    trOpen.level = level;
+    defined(trOpen).level = level;
   }
   const cellsOut = source ? sourceCells({ context, row: { source, keyHtml } }) : virtualCells({ context, keyHtml });
-  trOpen.attrJoin(
+  defined(trOpen).attrJoin(
     "class",
     [
       "mdmark-tree-row",
@@ -82512,20 +82522,20 @@ var treeRowTokens = ({
     ].join(" ")
   );
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-path", value: plan.path, nonce }
   });
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-parent", value: plan.parent, nonce }
   });
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-depth", value: String(plan.depth), nonce }
   });
-  const trClose = source ? tokens[source.close] : new state.Token("tr_close", "tr", -1);
-  trClose.level = level;
-  return [trOpen, ...cellsOut, trClose];
+  const trClose = source ? defined(tokens[source.close]) : new state.Token("tr_close", "tr", -1);
+  defined(trClose).level = level;
+  return [defined(trOpen), ...cellsOut, defined(trClose)];
 };
 var treeContextOf2 = ({
   state,
@@ -82589,7 +82599,7 @@ var findHeading = ({
   text: text2
 }) => {
   return tokens.findIndex(
-    (...[token, index]) => token.type === "heading_open" && tokens[index + 1]?.type === "inline" && textOf(tokens[index + 1]).trim() === text2
+    (...[token, index]) => token.type === "heading_open" && tokens[index + 1]?.type === "inline" && textOf(defined(tokens[index + 1])).trim() === text2
   );
 };
 var tabsAfterHeading = ({
@@ -82647,7 +82657,7 @@ var findRole = ({
 }) => {
   const { from, step: step2, role } = search;
   for (let index = from; index >= 0 && index < tokens.length; index += step2) {
-    if (tokens[index]?.meta?.role === role) {
+    if (tokens[index]?.meta?.["role"] === role) {
       return index;
     }
   }
@@ -82817,9 +82827,9 @@ var featureSetOf = ({
   spec,
   kind
 }) => {
-  const featureSettings = isObject2(spec.features) ? spec.features : {};
+  const featureSettings = isObject2(spec["features"]) ? spec["features"] : {};
   const disabled = new Set(
-    Object.entries(featureSettings).filter(([, value]) => isObject2(value) && value.enabled === false).map(([name]) => name)
+    Object.entries(featureSettings).filter(([, value]) => isObject2(value) && value["enabled"] === false).map(([name]) => name)
   );
   const features = TABLE_KINDS[kind].filter(
     (name) => !disabled.has(name)
@@ -82841,10 +82851,10 @@ var readFilterSetting = ({
   context
 }) => {
   const { column, settings, on } = context;
-  if (!isObject2(settings.filter) || !on("filter")) {
+  if (!isObject2(settings["filter"]) || !on("filter")) {
     return;
   }
-  const type = settings.filter.type;
+  const type = settings["filter"]["type"];
   specs.filters.push(
     oneOf(FILTER_KINDS)(type) ? { column, kind: type } : { column }
   );
@@ -82854,7 +82864,7 @@ var readHiddenSetting = ({
   context
 }) => {
   const { column, name, settings, on } = context;
-  if (settings.hidden !== true || !on("hidden")) {
+  if (settings["hidden"] !== true || !on("hidden")) {
     return;
   }
   if (column === 0) {
@@ -82871,11 +82881,11 @@ var readTotalSetting = ({
   context
 }) => {
   const { column, settings, on } = context;
-  if (!Array.isArray(settings.total) || !on("total")) {
+  if (!Array.isArray(settings["total"]) || !on("total")) {
     return;
   }
-  for (const item of settings.total) {
-    const calc = isObject2(item) ? item.calc : void 0;
+  for (const item of settings["total"]) {
+    const calc = isObject2(item) ? item["calc"] : void 0;
     const duplicated = specs.totals.some(
       (total) => total.column === column && total.calc === calc
     );
@@ -82889,10 +82899,10 @@ var readPinnedSetting = ({
   context
 }) => {
   const { column, settings, on, add } = context;
-  if (settings.pinned === true && on("pinned")) {
+  if (settings["pinned"] === true && on("pinned")) {
     add("pin");
     specs.pinned.push(column);
-  } else if (settings.pinned === false) {
+  } else if (settings["pinned"] === false) {
     specs.unpinned.push(column);
   }
 };
@@ -82901,10 +82911,10 @@ var readWidthSetting = ({
   context
 }) => {
   const { column, settings } = context;
-  if (!isObject2(settings.width)) {
+  if (!isObject2(settings["width"])) {
     return;
   }
-  const { mode, min, max } = settings.width;
+  const { mode, min, max } = settings["width"];
   specs.widths.push({
     column,
     mode: mode === "nowrap" ? "nowrap" : "auto",
@@ -82917,7 +82927,7 @@ var readCheckSetting = ({
   context
 }) => {
   const { column, settings } = context;
-  if (isObject2(settings.format) && settings.format.type === "check") {
+  if (isObject2(settings["format"]) && settings["format"]["type"] === "check") {
     specs.check.push(column);
   }
 };
@@ -82926,21 +82936,21 @@ var readSortSetting = ({
   context
 }) => {
   const { column, settings, add, disabled } = context;
-  if (typeof settings.sort !== "boolean" || disabled.has("sort")) {
+  if (typeof settings["sort"] !== "boolean" || disabled.has("sort")) {
     return;
   }
-  if (settings.sort) {
+  if (settings["sort"]) {
     add("sort");
   }
-  specs.sorts.push({ column, sort: settings.sort });
+  specs.sorts.push({ column, sort: settings["sort"] });
 };
 var readSortOrderSetting = ({
   specs,
   context
 }) => {
   const { column, settings } = context;
-  if (isSortOrder(settings.sort_order)) {
-    specs.sortOrders.push({ column, order: settings.sort_order });
+  if (isSortOrder(settings["sort_order"])) {
+    specs.sortOrders.push({ column, order: settings["sort_order"] });
   }
 };
 var COLUMN_SETTING_READERS = [
@@ -82958,7 +82968,7 @@ var readColumns = ({
   context
 }) => {
   const { spec, headers, disabled, add } = context;
-  const columns = isObject2(spec.columns) ? spec.columns : {};
+  const columns = isObject2(spec["columns"]) ? spec["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
     if (!isObject2(settings)) {
       continue;
@@ -82989,15 +82999,15 @@ var readHeadRows = ({
   header,
   context
 }) => {
-  if (typeof header.rows !== "number") {
+  if (typeof header["rows"] !== "number") {
     return 1;
   }
-  if (header.rows < context.rowCount) {
-    return header.rows;
+  if (header["rows"] < context.rowCount) {
+    return header["rows"];
   }
   context.warnings.push({
     label: "header.rows",
-    message: `\`${header.rows}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021 \u4EE5\u4E0A\u3067\u8868\u306E\u884C\u306E\u6570\uFF08${context.rowCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 1 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
+    message: `\`${header["rows"]}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021 \u4EE5\u4E0A\u3067\u8868\u306E\u884C\u306E\u6570\uFF08${context.rowCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 1 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
   });
   return 1;
 };
@@ -83005,19 +83015,19 @@ var readRowHeader = ({
   header,
   context
 }) => {
-  if (typeof header.columns !== "number") {
+  if (typeof header["columns"] !== "number") {
     return 0;
   }
-  if (header.columns < context.columnCount) {
-    return header.columns;
+  if (header["columns"] < context.columnCount) {
+    return header["columns"];
   }
   context.warnings.push({
     label: "header.columns",
-    message: `\`${header.columns}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30020 \u4EE5\u4E0A\u3067\u8868\u306E\u5217\u306E\u6570\uFF08${context.columnCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 0 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
+    message: `\`${header["columns"]}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30020 \u4EE5\u4E0A\u3067\u8868\u306E\u5217\u306E\u6570\uFF08${context.columnCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 0 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
   });
   return 0;
 };
-var tableKindOf = (spec) => spec.kind === "data" || spec.kind === "plain" ? spec.kind : "default";
+var tableKindOf = (spec) => spec["kind"] === "data" || spec["kind"] === "plain" ? spec["kind"] : "default";
 var readTableSpec = ({
   options,
   headers,
@@ -83040,7 +83050,7 @@ var readTableSpec = ({
     warnings
   };
   readColumns({ specs, context: { spec, headers, disabled, add } });
-  const header = isObject2(spec.header) ? spec.header : {};
+  const header = isObject2(spec["header"]) ? spec["header"] : {};
   const headRows = readHeadRows({ header, context: { rowCount, warnings } });
   const rowHeader = readRowHeader({
     header,
@@ -83050,7 +83060,7 @@ var readTableSpec = ({
     }
   });
   const tree = readTree({
-    tree: isObject2(spec.tree) ? spec.tree : void 0,
+    tree: isObject2(spec["tree"]) ? spec["tree"] : void 0,
     headers,
     warnings
   });
@@ -83090,7 +83100,7 @@ var readTree = ({
   }
   const columnOf2 = (key) => {
     const entry = spec[key];
-    const name = isObject2(entry) ? entry.column : void 0;
+    const name = isObject2(entry) ? entry["column"] : void 0;
     if (typeof name !== "string") {
       return void 0;
     }
@@ -83110,7 +83120,7 @@ var readTree = ({
   if (tree === void 0) {
     return {};
   }
-  const heading2 = isObject2(spec.example) ? spec.example.heading : void 0;
+  const heading2 = isObject2(spec["example"]) ? spec["example"]["heading"] : void 0;
   return {
     tree,
     treeType: columnOf2("type"),
@@ -83125,9 +83135,9 @@ var readHighlights = ({
 }) => {
   const { headers, warnings } = context;
   const highlight = [];
-  const columns = isObject2(spec.columns) ? spec.columns : {};
+  const columns = isObject2(spec["columns"]) ? spec["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
-    if (!isObject2(settings) || !isObject2(settings.highlight)) {
+    if (!isObject2(settings) || !isObject2(settings["highlight"])) {
       continue;
     }
     const column = headers.indexOf(name);
@@ -83138,7 +83148,7 @@ var readHighlights = ({
       });
       continue;
     }
-    const color = settings.highlight.color;
+    const color = settings["highlight"]["color"];
     highlight.push({
       column,
       color: typeof color === "string" && isColorName(color) ? color : DEFAULT_HIGHLIGHT_COLOR
@@ -83150,20 +83160,20 @@ var rowColorColumn = ({
   item,
   context
 }) => {
-  if (typeof item.column !== "string") {
+  if (typeof item["column"] !== "string") {
     return void 0;
   }
-  const position = context.headers.indexOf(item.column);
+  const position = context.headers.indexOf(item["column"]);
   if (position >= 0) {
     return position;
   }
   context.warnings.push({
     ...unknownColumn({
       path: "rows.colors",
-      name: item.column,
+      name: item["column"],
       headers: context.headers
     }),
-    label: item.column
+    label: item["column"]
   });
   return null;
 };
@@ -83171,12 +83181,12 @@ var rowColorRange = ({
   item,
   context
 }) => {
-  if (item.at === void 0) {
+  if (item["at"] === void 0) {
     return void 0;
   }
   const { rowCount } = context;
-  const at = item.at;
-  const [from, to] = typeof at === "number" ? [at, at] : isObject2(at) && typeof at.from === "number" ? [at.from, typeof at.to === "number" ? at.to : at.from] : [Number.NaN, Number.NaN];
+  const at = item["at"];
+  const [from, to] = typeof at === "number" ? [at, at] : isObject2(at) && typeof at["from"] === "number" ? [at["from"], typeof at["to"] === "number" ? at["to"] : at["from"]] : [Number.NaN, Number.NaN];
   if (from >= 1 && to >= from && to <= rowCount) {
     return [from, to];
   }
@@ -83191,11 +83201,11 @@ var readRowColor = ({
   item,
   context
 }) => {
-  if (!isObject2(item) || typeof item.color !== "string" || !isColorName(item.color)) {
+  if (!isObject2(item) || typeof item["color"] !== "string" || !isColorName(item["color"])) {
     return void 0;
   }
-  const color = item.color;
-  if (typeof item.column === "string" !== (typeof item.value === "string")) {
+  const color = item["color"];
+  if (typeof item["column"] === "string" !== (typeof item["value"] === "string")) {
     return void 0;
   }
   const position = rowColorColumn({ item, context });
@@ -83206,7 +83216,7 @@ var readRowColor = ({
   if (range2 === null || range2 === void 0 && position === void 0) {
     return void 0;
   }
-  return { color, position, value: item.value, range: range2 };
+  return { color, position, value: item["value"], range: range2 };
 };
 var applyRowColor = ({
   rows,
@@ -83231,8 +83241,8 @@ var readTableColors = ({
   const warnings = [];
   const highlight = readHighlights({ spec, context: { headers, warnings } });
   const rows = cells.map(() => null);
-  const rowSpec = isObject2(spec.rows) ? spec.rows : {};
-  const colors = Array.isArray(rowSpec.colors) ? rowSpec.colors : [];
+  const rowSpec = isObject2(spec["rows"]) ? spec["rows"] : {};
+  const colors = Array.isArray(rowSpec["colors"]) ? rowSpec["colors"] : [];
   for (const item of colors) {
     const rule2 = readRowColor({
       item,
@@ -83811,7 +83821,7 @@ var applyPlannedCell = ({
 }) => {
   const { tokens, spec, dropped, nonce } = context;
   const { row: row2, column, cell: cell2, planned } = place;
-  const open2 = tokens[cell2.open];
+  const open2 = defined(tokens[cell2.open]);
   if (row2.head && planned.merged) {
     for (let index = cell2.open; index <= cell2.close; index++) {
       const token = tokens[index];
@@ -84621,9 +84631,9 @@ var readImageAttributes = ({
   }
   return attributes;
 };
-var isImageAttributes = (value) => isRecord(value) && typeof value.kind === "string" && typeof value.lightbox === "boolean";
+var isImageAttributes = (value) => isRecord(value) && typeof value["kind"] === "string" && typeof value["lightbox"] === "boolean";
 var imageAttributesOf = (token) => {
-  const attributes = token.meta?.mdmarkImage;
+  const attributes = token.meta?.["mdmarkImage"];
   return isImageAttributes(attributes) ? attributes : void 0;
 };
 var soleImageOf = (inline2) => {
@@ -84658,7 +84668,7 @@ var readImage = ({
   image: image2
 }) => {
   const { children, position, sole, images, cell: cell2 } = image2;
-  const child = children[position];
+  const child = defined(children[position]);
   const kind = kindOf({ state, src: String(child.attrGet("src") ?? "") });
   const inline2 = child !== sole && !isSoleWithAttributes({ children, position });
   const text2 = images ? takeAttributeText(children[position + 1]) : "";
@@ -84987,7 +84997,7 @@ var buildImageFigures = (state) => {
   const out = [];
   let cell2 = false;
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     cell2 = cellStateOf({ token, current: cell2 });
     const inline2 = tokens[index + 1];
     const close = tokens[index + 2];
@@ -85085,7 +85095,7 @@ var removeTitleLine = ({
   tokens,
   openIndex
 }) => {
-  const inline2 = tokens[openIndex + 2];
+  const inline2 = defined(tokens[openIndex + 2]);
   const children = inline2.children ?? [];
   const lineEnd2 = children.findIndex((child) => child.type === "softbreak");
   inline2.children = lineEnd2 < 0 ? [] : children.slice(lineEnd2 + 1);
@@ -85239,7 +85249,7 @@ var buildCards = (state) => {
   const out = [];
   let definitionDepth = 0;
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     definitionDepth += definitionStep(token);
     const spec = token.type === "paragraph_open" && definitionDepth === 0 ? cardSpecOf(tokens[index + 1]) : void 0;
     if (!spec) {
@@ -85475,8 +85485,8 @@ var dropDataUrls = ({
   if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
     delete attribs[imageAttribute];
   }
-  if (MEDIA_TAGS.has(tagName) && attribs.src?.startsWith("data:")) {
-    delete attribs.src;
+  if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
+    delete attribs["src"];
   }
 };
 var fixTabindex = ({
@@ -85484,8 +85494,8 @@ var fixTabindex = ({
   attribs
 }) => {
   const next = { ...attribs };
-  if (next.tabindex !== void 0) {
-    next.tabindex = "0";
+  if (next["tabindex"] !== void 0) {
+    next["tabindex"] = "0";
   }
   return { tagName, attribs: next };
 };
@@ -85542,7 +85552,7 @@ var dropSyntaxAttributes = ({
         (name2) => !SYNTAX_CLASS_PATTERN.test(name2) || RAW_CLASS_PATTERN.test(name2)
       );
       if (classes.length) {
-        next.class = classes.join(" ");
+        next["class"] = classes.join(" ");
       }
     } else if (keepsAttribute({ tagName, name, value })) {
       next[name] = value;
@@ -85865,14 +85875,14 @@ var sanitizeEmbedded = ({
           return { tagName, attribs: embeddedCheckbox(attribs) };
         }
         const next = { ...attribs };
-        const style = filterEmbeddedStyle(attribs.style ?? "");
+        const style = filterEmbeddedStyle(attribs["style"] ?? "");
         if (style === "") {
-          delete next.style;
+          delete next["style"];
         } else {
-          next.style = style;
+          next["style"] = style;
         }
         if (tagName === "button") {
-          next.type = "button";
+          next["type"] = "button";
         }
         delete next[KEEP_CLASS_ATTRIBUTE];
         if (keepClasses) {
@@ -85889,21 +85899,21 @@ var sanitizeEmbedded = ({
 };
 var embeddedCheckbox = (attribs) => {
   const checkbox = { type: "checkbox", disabled: "" };
-  if (attribs.checked !== void 0) {
-    checkbox.checked = "";
+  if (attribs["checked"] !== void 0) {
+    checkbox["checked"] = "";
   }
   return checkbox;
 };
 var keepAuthorClasses = (next) => {
-  if (next.class === void 0) {
+  if (next["class"] === void 0) {
     return;
   }
-  const classes = next.class.split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
+  const classes = next["class"].split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
   if (classes.length > 0) {
-    next.class = classes.join(" ");
+    next["class"] = classes.join(" ");
     next[KEEP_CLASS_ATTRIBUTE] = "";
   } else {
-    delete next.class;
+    delete next["class"];
   }
 };
 var isAllowedClass = ({
@@ -85922,14 +85932,14 @@ var filterClasses = ({
   next,
   tagName
 }) => {
-  if (next.class === void 0) {
+  if (next["class"] === void 0) {
     return;
   }
-  const classes = next.class.split(/\s+/).filter((name) => name !== "" && isAllowedClass({ tagName, name }));
+  const classes = next["class"].split(/\s+/).filter((name) => name !== "" && isAllowedClass({ tagName, name }));
   if (classes.length > 0) {
-    next.class = classes.join(" ");
+    next["class"] = classes.join(" ");
   } else {
-    delete next.class;
+    delete next["class"];
   }
 };
 var dropInvalidSourceLine = (next) => {
@@ -85944,7 +85954,7 @@ var addAlignClass = ({
 }) => {
   const align = TEXT_ALIGN_PATTERN.exec(style)?.[1];
   if (align && ALIGN_VALUES.includes(align)) {
-    next.class = [next.class, `mdmark-align-${align}`].filter(Boolean).join(" ");
+    next["class"] = [next["class"], `mdmark-align-${align}`].filter(Boolean).join(" ");
   }
 };
 var isDocumentOnlyTag = (tagName) => {
@@ -85971,12 +85981,12 @@ var sanitize = ({
         }
         dropInvalidSourceLine(next);
         dropDataUrls({ tagName, attribs: next });
-        addAlignClass({ next, style: attribs.style ?? "" });
-        const kept2 = own2 ? ownStyle(attribs.style ?? "") : "";
+        addAlignClass({ next, style: attribs["style"] ?? "" });
+        const kept2 = own2 ? ownStyle(attribs["style"] ?? "") : "";
         if (kept2 === "") {
-          delete next.style;
+          delete next["style"];
         } else {
-          next.style = kept2;
+          next["style"] = kept2;
         }
         if (!own2 && isDocumentOnlyTag(tagName)) {
           next[DROP_ATTRIBUTE] = "1";
@@ -85985,12 +85995,12 @@ var sanitize = ({
       },
       // 入力欄: 常に無効のチェックボックスにし、元の属性からは `checked` だけを引き継ぐ。図の部品が出したスライダーはそのまま残す
       input: (...[tagName, attribs]) => {
-        if (attribs[OWN_ATTRIBUTE] === nonce && attribs.type === "range") {
+        if (attribs[OWN_ATTRIBUTE] === nonce && attribs["type"] === "range") {
           return { tagName, attribs };
         }
         const next = { type: "checkbox", disabled: "" };
-        if (attribs.checked !== void 0) {
-          next.checked = "";
+        if (attribs["checked"] !== void 0) {
+          next["checked"] = "";
         }
         return { tagName, attribs: next };
       },
@@ -86075,7 +86085,7 @@ var readItem = ({
     (...[child, index]) => index > openIndex && child.type === "link_close"
   );
   if (openIndex >= 0 && closeIndex > openIndex) {
-    const open2 = rest2[openIndex];
+    const open2 = defined(rest2[openIndex]);
     const inner = rest2.slice(openIndex + 1, closeIndex);
     const autolinked = AUTOLINK_MARKUPS2.includes(open2.markup);
     const title = autolinked ? renderInline2({ state, children: inner }).replace(SCHEME_PATTERN2, "") : renderInline2({ state, children: inner });
@@ -86169,7 +86179,7 @@ var buildCardGrid = (state) => {
   const tokens = state.tokens;
   const out = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     const mark = markOf(token);
     if (mark?.name !== "cards" || mark.closing) {
       out.push(token);
@@ -86227,8 +86237,8 @@ var UPPER_A = 65;
 var UPPER_Z = 90;
 var LOWER_A = 97;
 var LOWER_Z = 122;
-var isDefinitionMeta2 = (meta2) => isRecord(meta2) && typeof meta2.id === "string" && typeof meta2.first === "boolean" && typeof meta2.source === "string";
-var isReferenceMeta2 = (meta2) => isRecord(meta2) && typeof meta2.id === "string" && typeof meta2.source === "string";
+var isDefinitionMeta2 = (meta2) => isRecord(meta2) && typeof meta2["id"] === "string" && typeof meta2["first"] === "boolean" && typeof meta2["source"] === "string";
+var isReferenceMeta2 = (meta2) => isRecord(meta2) && typeof meta2["id"] === "string" && typeof meta2["source"] === "string";
 var annotationStateOf = (env) => {
   env.mdmarkAnnotations ??= {
     definitions: /* @__PURE__ */ new Map(),
@@ -86391,12 +86401,12 @@ var mapNoteAnnotations = (rest2) => {
   } catch {
     return [];
   }
-  const notes = isRecord(data) ? data.notes : void 0;
+  const notes = isRecord(data) ? data["notes"] : void 0;
   if (typeof notes !== "object" || notes === null) {
     return [];
   }
   return Object.entries(notes).flatMap(([element, note]) => {
-    const ids2 = isRecord(note) ? note.annotations : void 0;
+    const ids2 = isRecord(note) ? note["annotations"] : void 0;
     return Array.isArray(ids2) ? [[element, ids2.filter((id) => typeof id === "string")]] : [];
   });
 };
@@ -86769,7 +86779,7 @@ var parseJson = (text2) => {
 };
 var isMindmapArrange = (item) => oneOf(MAP_MINDMAP_ARRANGES)(item);
 var isNonEmptyText = (item) => typeof item === "string" && item !== "";
-var isCollapseArg = (item) => isRecord(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
+var isCollapseArg = (item) => isRecord(item) && (item["open"] === void 0 || typeof item["open"] === "boolean") && (item["title"] === void 0 || typeof item["title"] === "string");
 var MAP_ARG_READERS = {
   title: {
     expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
@@ -87153,7 +87163,7 @@ var buildMapRanges = (state) => {
   };
   for (const { open: open2, close } of ranges) {
     pushOutside(tokens.slice(cursor, open2));
-    const openToken = tokens[open2];
+    const openToken = defined(tokens[open2]);
     const mark = markOf(openToken);
     if (close === -1 || mark === void 0) {
       if (mark)
@@ -87569,29 +87579,29 @@ var readCodeSpec = ({
 }) => {
   const warnings = [];
   const { lines } = spec;
-  const start = isRecord(lines) ? lines.start : void 0;
+  const start = isRecord(lines) ? lines["start"] : void 0;
   const lineStart = typeof start === "number" ? start : 1;
   const highlights = readLineNumbers({
     key: "highlight",
-    entries: spec.highlight,
+    entries: spec["highlight"],
     lineStart,
     lineCount,
     warnings
   });
   const folds = readLineNumbers({
     key: "fold",
-    entries: spec.fold,
+    entries: spec["fold"],
     lineStart,
     lineCount,
     warnings
   });
   return {
-    title: typeof spec.title === "string" ? spec.title : "",
+    title: typeof spec["title"] === "string" ? spec["title"] : "",
     lineNumbers: lines !== void 0,
     lineStart,
-    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
-    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
-    treeWarning: typeof spec.tree_warning === "boolean" ? spec.tree_warning : codeDefaults.tree_warning,
+    wrap: typeof spec["wrap"] === "boolean" ? spec["wrap"] : codeDefaults.wrap,
+    raw: typeof spec["raw"] === "boolean" ? spec["raw"] : codeDefaults.raw,
+    treeWarning: typeof spec["tree_warning"] === "boolean" ? spec["tree_warning"] : codeDefaults.tree_warning,
     highlights,
     folds,
     warnings
@@ -88191,7 +88201,7 @@ var COMPARE_TEXT_COUNT = 2;
 var isCompareMode = (value) => COMPARE_MODES.some((mode) => mode === value);
 var readCompareOptions = (mark) => {
   const { collapse, title } = readCollapse(mark.options);
-  const mode = isCompareMode(mark.options.mode) ? mark.options.mode : "tabs";
+  const mode = isCompareMode(mark.options["mode"]) ? mark.options["mode"] : "tabs";
   return { mode, collapse, ...title === void 0 ? {} : { title } };
 };
 var splitCompareTexts = ({
@@ -88218,7 +88228,7 @@ var nameOf2 = ({
   inline: inline2
 }) => inline2 === void 0 ? "" : state.md.renderer.renderInline(
   (inline2.children ?? []).filter(
-    (child) => child.meta?.role !== "heading-anchor"
+    (child) => child.meta?.["role"] !== "heading-anchor"
   ),
   state.md.options,
   state.env
@@ -90248,7 +90258,7 @@ var termSegments = ({
 };
 var termsRule = (state) => {
   const env = envOf(state);
-  if (env.features.glossary !== true && env.features.backlinks !== true) {
+  if (env.features["glossary"] !== true && env.features["backlinks"] !== true) {
     return;
   }
   const dictionary = buildDictionary({
@@ -90733,7 +90743,7 @@ var applyHints = ({
 };
 var termsFilter = (state) => {
   const env = envOf(state);
-  if (env.features.glossary !== true && env.features.backlinks !== true) {
+  if (env.features["glossary"] !== true && env.features["backlinks"] !== true) {
     return (text2) => text2;
   }
   const dictionary = buildDictionary({
@@ -90878,7 +90888,7 @@ var buildEmbeddedHtml = (state) => {
   const scripting = featureOn({ state, name: "html-scripts" });
   let scope = 0;
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     const mark = openHtmlMark(token);
     if (!mark) {
       out.push(token);
@@ -90941,7 +90951,7 @@ var matchingClose = ({
 }) => {
   let depth = 0;
   for (let index = start; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     if (match.isOpen(token)) {
       depth += 1;
     } else if (match.isClose(token)) {
@@ -90981,9 +90991,9 @@ var tableTarget = ({
   start
 }) => {
   const first = tokens[start];
-  const match = first?.meta?.role === "table-open" ? {
-    isOpen: (token) => token.meta?.role === "table-open",
-    isClose: (token) => token.meta?.role === "table-close"
+  const match = first?.meta?.["role"] === "table-open" ? {
+    isOpen: (token) => token.meta?.["role"] === "table-open",
+    isClose: (token) => token.meta?.["role"] === "table-close"
   } : first?.type === "table_open" ? {
     isOpen: (token) => token.type === "table_open",
     isClose: (token) => token.type === "table_close"
@@ -91066,7 +91076,7 @@ var figMarkTarget = ({
   if (mark?.name !== "fig" || mark.closing) {
     return void 0;
   }
-  const id = mark.options.id;
+  const id = mark.options["id"];
   if (typeof id !== "string" || id === "") {
     return void 0;
   }
@@ -91357,8 +91367,8 @@ var moveLoneEquals = ({
   for (const at of lone.reverse()) {
     let swap = at;
     while (state.tokens[swap + 1]?.type === "mark_close" && swap + 1 < state.tokens.length) {
-      const current = state.tokens[swap];
-      state.tokens[swap] = state.tokens[swap + 1];
+      const current = defined(state.tokens[swap]);
+      state.tokens[swap] = defined(state.tokens[swap + 1]);
       state.tokens[swap + 1] = current;
       swap += 1;
     }
@@ -91612,7 +91622,7 @@ var pairBrackets = (pieces) => {
       }
       if (found >= 0) {
         const [openAt] = opens.splice(found);
-        pairs.set(openAt, index);
+        pairs.set(defined(openAt), index);
       }
     }
   }
@@ -91779,8 +91789,8 @@ var backlinksRule = (state) => {
 var titleParser = new MarkdownItCallable();
 var DEFAULT_DETAILS_TITLE = markDefaults("details").title;
 var readDetailsOptions = (options) => ({
-  title: typeof options.title === "string" && options.title !== "" ? options.title : DEFAULT_DETAILS_TITLE,
-  open: typeof options.open === "boolean" ? options.open : markDefaults("details").open
+  title: typeof options["title"] === "string" && options["title"] !== "" ? options["title"] : DEFAULT_DETAILS_TITLE,
+  open: typeof options["open"] === "boolean" ? options["open"] : markDefaults("details").open
 });
 var buildDetailsRanges = (state) => {
   if (!featureOn({ state, name: "details" })) {
@@ -92054,7 +92064,7 @@ var wideOpen = ({
   if (close === -1) {
     return [warningBlock({ state, warning: unclosedWarning(mark) })];
   }
-  const opened = typeof mark.options.open === "boolean" ? mark.options.open : markDefaults("wide").open;
+  const opened = typeof mark.options["open"] === "boolean" ? mark.options["open"] : markDefaults("wide").open;
   const rangeState = opened ? "wide" : "narrow";
   const [head = ""] = splitSlots(
     renderWide({ body: SLOT_MARKER, state: rangeState, toggle: false })
@@ -92139,8 +92149,8 @@ var maxHeightWarning = ({
   };
 };
 var galleryFigureOf = (meta2) => {
-  const figure = isRecord(meta2) ? meta2.figure : void 0;
-  if (!isRecord(figure) || typeof figure.number !== "number") {
+  const figure = isRecord(meta2) ? meta2["figure"] : void 0;
+  if (!isRecord(figure) || typeof figure["number"] !== "number") {
     return void 0;
   }
   const { id, number: number4 } = figure;
@@ -92213,7 +92223,7 @@ var buildGallery = (state) => {
   const tokens = state.tokens;
   const out = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     const mark = markOf(token);
     if (mark?.name !== "gallery" || mark.closing) {
       out.push(token);
@@ -92302,7 +92312,7 @@ var openSection = ({
     level,
     id: String(token.attrGet("id") ?? ""),
     title: TITLE_MARKER,
-    open: typeof section?.options.open === "boolean" ? section.options.open : markDefaults("section").open,
+    open: typeof section?.options["open"] === "boolean" ? section.options["open"] : markDefaults("section").open,
     toggle: false,
     anchor: false,
     body: SLOT_MARKER
@@ -92321,7 +92331,7 @@ var readHeading = ({
   tokens,
   index
 }) => {
-  const token = tokens[index];
+  const token = defined(tokens[index]);
   const level = Number(token.tag.slice(1));
   closeDeeper({ writer, level });
   const inline2 = tokens[index + 1];
@@ -92345,7 +92355,7 @@ var wrapSections = (state) => {
   const tokens = state.tokens;
   const writer = { state, out: [], levels: [], tabBases: [] };
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+    const token = defined(tokens[index]);
     const boundary = tabBoundaryOf(token);
     if (boundary !== void 0) {
       readTabBoundary({ writer, boundary });
@@ -92462,7 +92472,7 @@ var buildStepsAt = ({
     return index;
   }
   const listStart = index + 1 + listIndex;
-  const list3 = tokens[listStart];
+  const list3 = defined(tokens[listStart]);
   list3.attrJoin("class", "mdmark-steps");
   list3.attrSet("data-mdmark-own", envOf(state).nonce);
   if (collapse === "none") {
@@ -92510,7 +92520,7 @@ var endRow = (reader) => {
   reader.value = "";
 };
 var readQuoted = (reader) => {
-  const char = reader.text[reader.at];
+  const char = defined(reader.text[reader.at]);
   if (char === '"' && reader.text[reader.at + 1] === '"') {
     reader.value += '"';
     reader.at += 2;
@@ -92524,7 +92534,7 @@ var readQuoted = (reader) => {
   reader.at += 1;
 };
 var readPlain = (reader) => {
-  const char = reader.text[reader.at];
+  const char = defined(reader.text[reader.at]);
   if (char === '"') {
     reader.quoted = true;
   } else if (char === ",") {
@@ -92783,7 +92793,7 @@ var attachRowDetail = ({
     name: "row-detail"
   });
   const end = closeIndex < 0 ? tokens.length : closeIndex;
-  const row2 = Number(mark.options.at);
+  const row2 = Number(mark.options["at"]);
   const target = Number.isInteger(row2) ? table2.rows[row2 - 1] : void 0;
   edits.removed.add(position);
   const warnings = [];
@@ -92822,7 +92832,7 @@ var attachRowDetail = ({
         state,
         warning: {
           mark: mark.raw,
-          message: `\u306E at \u306E ${String(mark.options.at ?? "")} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306F ${table2.rows.length} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${table2.rows.length} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u8A73\u7D30\u306F\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+          message: `\u306E at \u306E ${String(mark.options["at"] ?? "")} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306F ${table2.rows.length} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${table2.rows.length} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u8A73\u7D30\u306F\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
         },
         source: tokens[position]
       })
@@ -92888,10 +92898,10 @@ var attachRowDetails = (state) => {
 // src/tabs/tabs.syntax.ts
 var readTabsOptions = (mark) => {
   const { collapse, title } = readCollapse(mark.options);
-  const group = typeof mark.options.group === "string" ? mark.options.group : void 0;
+  const group = typeof mark.options["group"] === "string" ? mark.options["group"] : void 0;
   return {
     ...group === void 0 ? {} : { group },
-    wrap: typeof mark.options.wrap === "boolean" ? mark.options.wrap : markDefaults("tabs").wrap,
+    wrap: typeof mark.options["wrap"] === "boolean" ? mark.options["wrap"] : markDefaults("tabs").wrap,
     collapse,
     ...title === void 0 ? {} : { title }
   };
@@ -92973,7 +92983,7 @@ var tabTitleOf = ({
   }
   return state.md.renderer.renderInline(
     (inline2.children ?? []).filter(
-      (child) => child.meta?.role !== "heading-anchor"
+      (child) => child.meta?.["role"] !== "heading-anchor"
     ),
     state.md.options,
     state.env
@@ -93468,7 +93478,7 @@ var readIcons = ({
   const icons2 = {};
   const present = [...new Set(cells.map((row2) => (row2[column] ?? "").trim()))];
   for (const [value, settings] of Object.entries(values)) {
-    const icon = isObject3(settings) ? settings.icon : void 0;
+    const icon = isObject3(settings) ? settings["icon"] : void 0;
     if (!present.includes(value)) {
       items.push({
         label: `board.values.${value}`,
@@ -93486,7 +93496,7 @@ var readViewFilters = ({
   items
 }) => {
   const filters = [];
-  const columns = isObject3(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject3(mark.options["columns"]) ? mark.options["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
     const column = headers.indexOf(name);
     if (column < 0) {
@@ -93496,13 +93506,13 @@ var readViewFilters = ({
       });
       continue;
     }
-    const filter2 = isObject3(settings) ? settings.filter : void 0;
+    const filter2 = isObject3(settings) ? settings["filter"] : void 0;
     if (!isObject3(filter2)) {
       continue;
     }
     filters.push({
       column,
-      kind: oneOf(FILTER_KINDS)(filter2.type) ? filter2.type : "select"
+      kind: oneOf(FILTER_KINDS)(filter2["type"]) ? filter2["type"] : "select"
     });
   }
   return filters;
@@ -93512,9 +93522,9 @@ var readViewSorts = ({
   headers
 }) => {
   const sorts = [];
-  const columns = isObject3(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject3(mark.options["columns"]) ? mark.options["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
-    const sort = isObject3(settings) ? settings.sort : void 0;
+    const sort = isObject3(settings) ? settings["sort"] : void 0;
     const column = headers.indexOf(name);
     if (typeof sort === "boolean" && column >= 0) {
       sorts.push({ column, sort });
@@ -93527,9 +93537,9 @@ var readViewSortOrders = ({
   headers
 }) => {
   const sortOrders = [];
-  const columns = isObject3(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject3(mark.options["columns"]) ? mark.options["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
-    const order = isObject3(settings) ? settings.sort_order : void 0;
+    const order = isObject3(settings) ? settings["sort_order"] : void 0;
     const column = headers.indexOf(name);
     if (isSortOrder(order) && column >= 0) {
       sortOrders.push({ column, order });
@@ -93567,8 +93577,8 @@ var readView = ({
 }) => {
   const items = [];
   const warnings = [];
-  const board = isObject3(mark.options.board) ? mark.options.board : void 0;
-  const groupName = isObject3(board?.group) ? board.group.column : void 0;
+  const board = isObject3(mark.options["board"]) ? mark.options["board"] : void 0;
+  const groupName = isObject3(board?.["group"]) ? board["group"]["column"] : void 0;
   const { group, boardDisabled } = readGroupColumn({
     state,
     context: {
@@ -93581,13 +93591,13 @@ var readView = ({
   const icons2 = group === null ? {} : readIcons({
     column: group,
     cells,
-    values: isObject3(board?.values) ? board.values : {},
+    values: isObject3(board?.["values"]) ? board["values"] : {},
     groupName,
     items
   });
   const filters = readViewFilters({ mark, headers, items });
   const sorts = readViewSorts({ mark, headers });
-  const mode = group !== null && mark.options.initial !== "table" ? "board" : "table";
+  const mode = group !== null && mark.options["initial"] !== "table" ? "board" : "table";
   warnings.push(...warningsOf2({ mark: mark.raw, warnings: items }));
   return {
     tableSpec: viewTableSpec({
@@ -93707,14 +93717,14 @@ var resolveIncludePath = ({
   return { key, target: { kind: "heading", id: fragment } };
 };
 var writtenOf = (options) => {
-  const path = typeof options.path === "string" ? options.path : "";
-  if (typeof options.heading === "string") {
-    return `${path}#${options.heading}`;
+  const path = typeof options["path"] === "string" ? options["path"] : "";
+  if (typeof options["heading"] === "string") {
+    return `${path}#${options["heading"]}`;
   }
-  const lines = isRecord(options.lines) ? options.lines : void 0;
-  if (typeof lines?.from === "number") {
-    const to = typeof lines.to === "number" ? lines.to : lines.from;
-    return `${path}#L${lines.from}-L${to}`;
+  const lines = isRecord(options["lines"]) ? options["lines"] : void 0;
+  if (typeof lines?.["from"] === "number") {
+    const to = typeof lines["to"] === "number" ? lines["to"] : lines["from"];
+    return `${path}#L${lines["from"]}-L${to}`;
   }
   return path;
 };
@@ -93810,10 +93820,10 @@ var specProblem = ({
   key,
   chain
 }) => {
-  if (spec.lines !== void 0 && spec.heading !== void 0) {
+  if (spec["lines"] !== void 0 && spec["heading"] !== void 0) {
     return "\u306E `heading` \u3068 `lines` \u306F\u540C\u6642\u306B\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u3069\u3061\u3089\u304B 1 \u3064\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u5834\u6240\u3067\u306F\u53D6\u308A\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002";
   }
-  if (spec.lines !== void 0 && isMarkdownPath(key)) {
+  if (spec["lines"] !== void 0 && isMarkdownPath(key)) {
     return "\u306E `lines` \u306F Markdown \u4EE5\u5916\u306E\u30D5\u30A1\u30A4\u30EB\u306B\u3060\u3051\u8A18\u8F09\u3067\u304D\u307E\u3059\u3002Markdown \u306E\u30D5\u30A1\u30A4\u30EB\u306F `heading` \u3067\u898B\u51FA\u3057\u3092\u6307\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u5834\u6240\u3067\u306F\u53D6\u308A\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002";
   }
   if (chain.includes(key)) {
@@ -94199,10 +94209,10 @@ var createParser = () => {
   useAnnotations(parser5);
   useHighlight(parser5);
   parser5.renderer.rules[MARK_TOKEN] = () => "";
-  parser5.renderer.rules.s_open = () => "<del>";
-  parser5.renderer.rules.s_close = () => "</del>";
-  const renderFence2 = parser5.renderer.rules.fence;
-  parser5.renderer.rules.fence = (...args) => {
+  parser5.renderer.rules["s_open"] = () => "<del>";
+  parser5.renderer.rules["s_close"] = () => "</del>";
+  const renderFence2 = parser5.renderer.rules["fence"];
+  parser5.renderer.rules["fence"] = (...args) => {
     const [tokens, index] = args;
     const language = tokens[index]?.info.trim().split(/\s+/)[0] ?? "";
     const label = language ? `\u30B3\u30FC\u30C9: ${language}` : "\u30B3\u30FC\u30C9";
@@ -94448,7 +94458,7 @@ var imageSources = ({
   children,
   position
 }) => {
-  const child = children[position];
+  const child = defined(children[position]);
   const src = String(child.attrGet("src") ?? "");
   const next = children[position + 1];
   const poster = next?.type === "text" ? POSTER_PATTERN.exec(next.content)?.[1] : void 0;
@@ -94461,7 +94471,7 @@ var childSources = ({
   children,
   position
 }) => {
-  const child = children[position];
+  const child = defined(children[position]);
   if (child.type === "image") {
     return imageSources({ children, position });
   }
@@ -95374,7 +95384,7 @@ var markBlock = ({
   lines,
   features
 }) => {
-  const first = ranges[index];
+  const first = defined(ranges[index]);
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
   let last = head.closing ? index : closingIndex({ ranges, from: index, name: head.name });
   if (last < 0) {
@@ -95414,7 +95424,7 @@ var splitPureBlocks = ({
   const blocks = [];
   let index = 0;
   while (index < ranges.length) {
-    const range2 = ranges[index];
+    const range2 = defined(ranges[index]);
     if (leadingMark(range2)) {
       const { block: block2, next } = markBlock({ ranges, index, lines, features });
       blocks.push(block2);
@@ -95495,7 +95505,7 @@ var convertMark = ({
   if (name !== "code") {
     return inner;
   }
-  const title = typeof options.title === "string" ? options.title : "";
+  const title = typeof options["title"] === "string" ? options["title"] : "";
   const fences = convertFences(inner);
   return title === "" ? fences : [`**${title}**`, "", ...fences];
 };
@@ -95723,7 +95733,7 @@ var headingsOf = ({
   });
 };
 var figIdOf = (block2) => {
-  const id = block2.mark?.options.id;
+  const id = block2.mark?.options["id"];
   const fig = block2.kind === "mark" && !block2.off && block2.mark?.name === "fig";
   return fig && typeof id === "string" && id !== "" ? id : void 0;
 };
@@ -96035,7 +96045,7 @@ var convertMarkBlock = async ({
     return convertInclude({ block: block2, context });
   }
   if (name === "fig") {
-    const id = typeof options.id === "string" ? `fig-${options.id}` : "";
+    const id = typeof options["id"] === "string" ? `fig-${options["id"]}` : "";
     const label = context.numbers.get(id);
     return label === void 0 ? [] : [`**${label}**`];
   }
@@ -96178,7 +96188,7 @@ import { readFile as readFile6 } from "node:fs/promises";
 import { basename as basename3, join as join6 } from "node:path";
 import { parse as parse9, YAMLParseError as YAMLParseError3 } from "yaml";
 var isReadRowAfter = (rowIds) => (row2) => {
-  return isRecord(row2) && row2.enabled !== false && typeof row2.id === "string" && row2.id !== "" && Array.isArray(row2.paths) && !rowIds.has(row2.id);
+  return isRecord(row2) && row2["enabled"] !== false && typeof row2["id"] === "string" && row2["id"] !== "" && Array.isArray(row2["paths"]) && !rowIds.has(row2["id"]);
 };
 var filesOf = async ({
   dir,
@@ -96661,8 +96671,8 @@ var checkIndex = ({
     frontmatter
   });
   const index = { ...normalized, docs: supplemented.docs };
-  const rawDocs = isRecord(indexArg) ? indexArg.docs : void 0;
-  const terms = isRecord(indexArg) ? indexArg.terms : void 0;
+  const rawDocs = isRecord(indexArg) ? indexArg["docs"] : void 0;
+  const terms = isRecord(indexArg) ? indexArg["terms"] : void 0;
   const rawTerms = Array.isArray(terms) ? terms : [];
   const rawPositionOf = (doc) => Array.isArray(rawDocs) ? rawDocs.indexOf(doc) : -1;
   const positionOf = (doc) => {
@@ -96941,7 +96951,7 @@ var readShorthand = ({
 };
 var nodeStylesOf = (reading) => {
   const nodes = {};
-  const base = reading.classDefs.default;
+  const base = reading.classDefs["default"];
   if (base) for (const id of reading.seen) nodes[id] = { ...base };
   for (const { id, className } of reading.applied) {
     const def = reading.classDefs[className];
@@ -97113,12 +97123,12 @@ var datePattern = (format3) => {
   return { re: new RegExp(`^${pattern}$`), fields };
 };
 var yearOf = (value) => {
-  if (value.year !== void 0) return value.year;
-  return value.year2 === void 0 ? 1970 : 2e3 + value.year2;
+  if (value["year"] !== void 0) return value["year"];
+  return value["year2"] === void 0 ? 1970 : 2e3 + value["year2"];
 };
 var dateOfFields = (value) => {
-  if (value.unix !== void 0) return new Date(value.unix * 1e3);
-  if (value.unixMs !== void 0) return new Date(value.unixMs);
+  if (value["unix"] !== void 0) return new Date(value["unix"] * 1e3);
+  if (value["unixMs"] !== void 0) return new Date(value["unixMs"]);
   const year = yearOf(value);
   const v = {
     month: 1,
@@ -98215,8 +98225,8 @@ var nodeLabel = (label) => decodeEntities(plainMarkdownLabel(label).replace(/<br
 var readAttributeShape = (body) => {
   const values = readAttributes(body);
   return {
-    label: nodeLabel(values.label ?? ""),
-    shape: FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect",
+    label: nodeLabel(values["label"] ?? ""),
+    shape: FLOW_SHAPE_NAMES[values["shape"] ?? ""] ?? "rect",
     ...pictureOf(values)
   };
 };
@@ -98551,7 +98561,7 @@ var parseFlowchart = (source) => {
     if (!match?.[1]) return false;
     const values = readAttributes(match[2] ?? "");
     const keys = Object.keys(values);
-    if (values.view === "collapsed" && groupIds.has(match[1])) {
+    if (values["view"] === "collapsed" && groupIds.has(match[1])) {
       collapsed.push(match[1]);
       return true;
     }
@@ -99703,7 +99713,7 @@ var jsonPaths = (source) => {
       readString();
       if (source.slice(start, at).includes("--")) hyphens.add(path);
     } else {
-      while (at < source.length && !/[,\]}\s]/.test(source[at]))
+      while (at < source.length && !/[,\]}\s]/.test(defined(source[at])))
         at += 1;
     }
   };
@@ -99712,7 +99722,7 @@ var jsonPaths = (source) => {
   let at = 0;
   let line = 0;
   const skip = () => {
-    while (at < source.length && /\s/.test(source[at])) {
+    while (at < source.length && /\s/.test(defined(source[at]))) {
       if (source[at] === "\n") line += 1;
       at += 1;
     }
@@ -99848,8 +99858,8 @@ var readPoint = ({
     invalid2({ reader, path, expected: ' `{"x", "y"}` ' });
     return void 0;
   }
-  const x = readNumber({ reader, value: value.x, path: `${path}.x` });
-  const y = readNumber({ reader, value: value.y, path: `${path}.y` });
+  const x = readNumber({ reader, value: value["x"], path: `${path}.x` });
+  const y = readNumber({ reader, value: value["y"], path: `${path}.y` });
   return x === void 0 || y === void 0 ? void 0 : { x, y };
 };
 var readChoice = ({
@@ -99889,7 +99899,7 @@ var readEnds = ({
     }
     const side = readChoice({
       reader,
-      value: item.side,
+      value: item["side"],
       place: {
         path: `${path}.${end}.side`,
         choices: SIDES2
@@ -99910,21 +99920,25 @@ var readPacket = ({
     return void 0;
   }
   const out = {};
-  if (value.color !== void 0)
-    out.color = readText({ reader, value: value.color, path: `${path}.color` });
-  if (value.shape !== void 0)
+  if (value["color"] !== void 0)
+    out.color = readText({
+      reader,
+      value: value["color"],
+      path: `${path}.color`
+    });
+  if (value["shape"] !== void 0)
     out.shape = readChoice({
       reader,
-      value: value.shape,
+      value: value["shape"],
       place: {
         path: `${path}.shape`,
         choices: [...PACKET_SHAPES]
       }
     });
-  if (value.fill !== void 0)
+  if (value["fill"] !== void 0)
     out.fill = readChoice({
       reader,
-      value: value.fill,
+      value: value["fill"],
       place: {
         path: `${path}.fill`,
         choices: [...PACKET_FILLS]
@@ -99995,7 +100009,9 @@ var readLayoutEntry = ({
   const entry = {};
   for (const [name, field] of Object.entries(value)) {
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
-      const read = LAYOUT_FIELD_READERS[name];
+      const read = defined(
+        LAYOUT_FIELD_READERS[name]
+      );
       Object.assign(entry, read({ reader, field, at: `${path}.${name}` }));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
@@ -100056,7 +100072,7 @@ var readNote = ({
     invalid2({ reader, path, expected: ' `{"text": \u8AAC\u660E\u306E\u6587}` ' });
     return void 0;
   }
-  if (note.text === void 0 && note.annotations === void 0) {
+  if (note["text"] === void 0 && note["annotations"] === void 0) {
     invalid2({
       reader,
       path,
@@ -100065,13 +100081,17 @@ var readNote = ({
     return void 0;
   }
   const parsed = {};
-  if (note.text !== void 0) {
-    const body = readText({ reader, value: note.text, path: `${path}.text` });
+  if (note["text"] !== void 0) {
+    const body = readText({
+      reader,
+      value: note["text"],
+      path: `${path}.text`
+    });
     if (body === void 0) return void 0;
     parsed.text = body;
   }
-  if (note.annotations === void 0) return parsed;
-  const ids2 = note.annotations;
+  if (note["annotations"] === void 0) return parsed;
+  const ids2 = note["annotations"];
   if (!Array.isArray(ids2) || !ids2.every((item) => typeof item === "string")) {
     invalid2({
       reader,
@@ -100138,11 +100158,13 @@ var readGroupFields = ({
 }) => {
   const out = {};
   for (const [name, field] of Object.entries(group)) {
-    if (name === "title")
-      out.title = readText({ reader, value: field, path: `${path}.title` });
-    else if (name === "tables")
-      out.tables = readIds({ reader, value: field, path: `${path}.tables` });
-    else if (name === "parent")
+    if (name === "title") {
+      const title = readText({ reader, value: field, path: `${path}.title` });
+      if (title !== void 0) out.title = title;
+    } else if (name === "tables") {
+      const tables = readIds({ reader, value: field, path: `${path}.tables` });
+      if (tables !== void 0) out.tables = tables;
+    } else if (name === "parent")
       out.parent = readText({ reader, value: field, path: `${path}.parent` });
     else unknownKey({ reader, item: { path, key: name, keys: GROUP_KEYS } });
   }
@@ -100158,9 +100180,9 @@ var readGroup2 = ({
     return void 0;
   }
   const { title, tables, parent } = readGroupFields({ reader, group, path });
-  if (title === void 0 && group.title === void 0)
+  if (title === void 0 && group["title"] === void 0)
     invalid2({ reader, path: `${path}.title`, expected: "\u6587\u5B57" });
-  if (tables === void 0 && group.tables === void 0)
+  if (tables === void 0 && group["tables"] === void 0)
     invalid2({ reader, path: `${path}.tables`, expected: "\u30C6\u30FC\u30D6\u30EB\u540D\u306E\u914D\u5217" });
   if (title === void 0 || tables === void 0) return void 0;
   return { title, tables, parent };
@@ -100205,7 +100227,7 @@ var readChange = ({
       });
     else unknownKey({ reader, item: { path, key: name, keys: CHANGE_KEYS } });
   }
-  if (type === void 0 && value.type === void 0)
+  if (type === void 0 && value["type"] === void 0)
     invalid2({
       reader,
       path: `${path}.type`,
@@ -101448,7 +101470,7 @@ var checkMapConfig = (map) => {
   const { kinds } = map;
   if (!isRecord(kinds)) return issues;
   for (const [name, kind] of Object.entries(kinds)) {
-    const icon = isRecord(kind) ? kind.icon : void 0;
+    const icon = isRecord(kind) ? kind["icon"] : void 0;
     if (typeof icon === "string" && !lucideIconNames().has(icon)) {
       issues.push({
         key: `map.kinds.${name}.icon`,
@@ -101488,7 +101510,7 @@ var runGit = async ({
     if (errorCodeOf(error2) === "ENOENT") {
       throw unresolvableBase({ base, reason: "git \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093" });
     }
-    const stderr = isRecord(error2) ? error2.stderr : void 0;
+    const stderr = isRecord(error2) ? error2["stderr"] : void 0;
     const message = error2 instanceof Error ? error2.message : String(error2);
     const reason = (typeof stderr === "string" ? stderr : message).trim().split("\n")[0];
     throw unresolvableBase({ base, reason: reason || "git \u304C\u5931\u6557\u3057\u307E\u3057\u305F" });
@@ -102191,8 +102213,8 @@ var readExtensionDirective = async ({
       message: `\`${where}\` \u306E \`${path}\` \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u8AAD\u307F\u8FBC\u307F\u306E\u6642\u70B9\u3067\u30D6\u30E9\u30A6\u30B6\u306E API \u3092\u4F7F\u7528\u3059\u308B\u51E6\u7406\u306F\u3001\`load\` \u306E\u4E2D\u3078\u79FB\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     };
   }
-  const exported = isRecord(module) ? module.default : void 0;
-  const directive = isRecord(exported) ? exported.directive : void 0;
+  const exported = isRecord(module) ? module["default"] : void 0;
+  const directive = isRecord(exported) ? exported["directive"] : void 0;
   return typeof directive === "string" && MARK_NAME_PATTERN.test(directive) ? { directive } : {
     message: `\`${where}\` \u306E \`${path}\` \u306E\u65E2\u5B9A\u306E\u66F8\u304D\u51FA\u3057\u306B \`directive\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308B\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3092 \`directive\` \u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
   };
@@ -102289,10 +102311,10 @@ var checkMapValues = ({
   };
   check2({
     where: "map.node_fit",
-    item: value.node_fit,
+    item: value["node_fit"],
     allowed: MAP_ENUMS.node_fit
   });
-  if (value.url_state !== void 0 && typeof value.url_state !== "boolean")
+  if (value["url_state"] !== void 0 && typeof value["url_state"] !== "boolean")
     issues.push({
       file,
       where: "map.url_state",
@@ -102466,8 +102488,8 @@ var markIssues = ({
 var termRowIds = (aliasRows) => {
   const ids2 = /* @__PURE__ */ new Set();
   for (const row2 of Array.isArray(aliasRows) ? aliasRows : []) {
-    if (isRecord(row2) && row2.alias_type === "term" && row2.enabled !== false && typeof row2.id === "string") {
-      ids2.add(row2.id);
+    if (isRecord(row2) && row2["alias_type"] === "term" && row2["enabled"] !== false && typeof row2["id"] === "string") {
+      ids2.add(row2["id"]);
     }
   }
   return ids2;
@@ -102484,7 +102506,7 @@ var checkGlossaryAliasRows = ({
         continue;
       }
       const read = readMarkArgs(mark.args);
-      const row2 = read.kind === "json" ? read.options.alias_row : void 0;
+      const row2 = read.kind === "json" ? read.options["alias_row"] : void 0;
       if (typeof row2 !== "string" || ids2.has(row2)) {
         continue;
       }
@@ -102602,8 +102624,8 @@ var checkMaps = ({
       markdown: document3.markdown,
       config: config3
     });
-    if (features.map === false) continue;
-    const annotations = features.annotations === false ? void 0 : new Set(annotationIds);
+    if (features["map"] === false) continue;
+    const annotations = features["annotations"] === false ? void 0 : new Set(annotationIds);
     for (const { line, range: range2 } of findMapRanges(document3.markdown)) {
       for (const problem of collectMapProblems({
         range: { ...range2, annotationIds: annotations },
@@ -102658,7 +102680,7 @@ var checkCompares = ({
       markdown: document3.markdown,
       config: config3
     });
-    if (features.compare === false) return [];
+    if (features["compare"] === false) return [];
     return findCompareRanges(document3.markdown).filter(({ count }) => count !== COMPARE_TEXT_COUNT).map(({ line, count }) => ({
       file: document3.path,
       where: String(line),
@@ -103122,7 +103144,7 @@ var pruneCss = ({
 .mdmark{padding:0!important;max-width:none!important;border-radius:0!important}`;
 };
 var classesOf = (element) => {
-  return (element.attribs.class ?? "").split(/\s+/).filter(Boolean);
+  return (element.attribs["class"] ?? "").split(/\s+/).filter(Boolean);
 };
 var walk = ({
   node: node2,
@@ -103183,7 +103205,7 @@ var toXml = (node2) => {
     node: node2,
     visit: (element) => {
       if (element.name === "svg") {
-        element.attribs.xmlns = "http://www.w3.org/2000/svg";
+        element.attribs["xmlns"] = "http://www.w3.org/2000/svg";
       }
       for (const [lower, name] of Object.entries(SVG_ATTRIBUTES)) {
         const value = element.attribs[lower];
@@ -103209,9 +103231,9 @@ var svgFile = ({
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
 };
 var svgSize = (svg) => {
-  const box = (svg.attribs.viewbox ?? svg.attribs.viewBox ?? "").split(/[\s,]+/).map(Number);
-  const w = Number(svg.attribs.width ?? box[2] ?? 0);
-  const h = Number(svg.attribs.height ?? box[3] ?? 0);
+  const box = (svg.attribs["viewbox"] ?? svg.attribs["viewBox"] ?? "").split(/[\s,]+/).map(Number);
+  const w = Number(svg.attribs["width"] ?? box[2] ?? 0);
+  const h = Number(svg.attribs["height"] ?? box[3] ?? 0);
   return { w: Number.isFinite(w) ? w : 0, h: Number.isFinite(h) ? h : 0 };
 };
 var chartToSvg = ({ root: root2, css }) => {
@@ -103240,7 +103262,7 @@ var embedImage = async ({
   img,
   baseDir
 }) => {
-  const src = img.attribs.src ?? "";
+  const src = img.attribs["src"] ?? "";
   if (src.startsWith("data:")) {
     return [];
   }
@@ -103256,11 +103278,11 @@ var embedImage = async ({
     removeNode(img);
     return [`\u753B\u50CF ${src} \u3092\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u305F\u3081\u53D6\u308A\u9664\u304D\u307E\u3057\u305F`];
   }
-  img.attribs.src = `data:${type};base64,${buffer.toString("base64")}`;
+  img.attribs["src"] = `data:${type};base64,${buffer.toString("base64")}`;
   const size = pngSize(buffer);
   if (size !== void 0) {
-    img.attribs.width ??= String(size.w);
-    img.attribs.height ??= String(size.h);
+    img.attribs["width"] ??= String(size.w);
+    img.attribs["height"] ??= String(size.h);
   }
   return [];
 };
@@ -103334,9 +103356,9 @@ var boxOf = ({
   for (const name of classesOf(element)) {
     Object.assign(decls, scoped.get(name));
   }
-  Object.assign(decls, parseDecls(element.attribs.style ?? ""));
-  const edge = (px(decls.padding) + px(decls.border ?? decls["border-width"])) * 2;
-  return { x: edge, y: edge, margin: px(decls.margin) * 2 };
+  Object.assign(decls, parseDecls(element.attribs["style"] ?? ""));
+  const edge = (px(decls["padding"]) + px(decls["border"] ?? decls["border-width"])) * 2;
+  return { x: edge, y: edge, margin: px(decls["margin"]) * 2 };
 };
 var estimateDiagram = ({
   figure,
@@ -103349,7 +103371,7 @@ var estimateDiagram = ({
   const legend = findAll2({ root: figure, test: (e) => e.name === "li" }).length > 0 ? LINE + FONT * 0.8 : 0;
   return {
     w: maxWidth,
-    h: FONT * 2 + LINE + FONT * 0.6 + Number(wires?.attribs.height ?? 0) + legend
+    h: FONT * 2 + LINE + FONT * 0.6 + Number(wires?.attribs["height"] ?? 0) + legend
   };
 };
 var leafSize = ({
@@ -103368,8 +103390,8 @@ var leafSize = ({
   }
   if (node2.name === "img") {
     return {
-      w: Number(node2.attribs.width ?? 0),
-      h: Number(node2.attribs.height ?? 0) + FONT * 0.6
+      w: Number(node2.attribs["width"] ?? 0),
+      h: Number(node2.attribs["height"] ?? 0) + FONT * 0.6
     };
   }
   if (node2.name === "figure" && classesOf(node2).includes("mdmark-diagram")) {
@@ -103389,7 +103411,7 @@ var stackSize = ({
   const flush = () => {
     if (inline2 > 0) {
       if (inline2 + FONT <= inner) {
-        node2.attribs.style = `${node2.attribs.style ?? ""};white-space:nowrap`;
+        node2.attribs["style"] = `${node2.attribs["style"] ?? ""};white-space:nowrap`;
         inline2 += FONT;
       }
       w = Math.max(w, Math.min(inline2, inner));
@@ -103515,7 +103537,7 @@ var registerConfigExtensions = async (loaded) => {
     }
     try {
       const module = await importBundledCode(bundled.code);
-      const extension = isRecord(module) ? module.default : void 0;
+      const extension = isRecord(module) ? module["default"] : void 0;
       if (!isMdmarkExtension(extension)) {
         throw new Error("\u65E2\u5B9A\u306E\u66F8\u304D\u51FA\u3057\u304C\u62E1\u5F35\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
       }
@@ -104665,10 +104687,10 @@ var describeKeyError = ({
   const params = error2.params;
   const join19 = (key) => [base, String(key)].filter((part) => part !== "").join(".");
   if (error2.keyword === "required") {
-    return `${join19(params.missingProperty)} \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`;
+    return `${join19(params["missingProperty"])} \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`;
   }
   if (error2.keyword === "additionalProperties") {
-    return `${join19(params.additionalProperty)} \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044`;
+    return `${join19(params["additionalProperty"])} \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044`;
   }
   return void 0;
 };
@@ -104683,7 +104705,7 @@ var describeSchemaError = ({
   }
   const where = base === "" ? "(\u6700\u4E0A\u4F4D)" : base;
   const parent = error2?.parentSchema;
-  const description = isRecord(parent) && typeof parent.description === "string" ? parent.description : "\u7D22\u5F15\u306E\u6C7A\u307E\u308A\u306B\u5408\u3046\u5024\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+  const description = isRecord(parent) && typeof parent["description"] === "string" ? parent["description"] : "\u7D22\u5F15\u306E\u6C7A\u307E\u308A\u306B\u5408\u3046\u5024\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
   const reason = `\u306E\u5024 ${JSON.stringify(error2?.data)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002${description}`.replace(
     /。$/,
     ""
@@ -105381,7 +105403,7 @@ var createMcpServer = ({
     server.registerTool(
       tool.name,
       {
-        description: prompts.descriptions[tool.name],
+        description: defined(prompts.descriptions[tool.name]),
         inputSchema: fromJsonSchema2(tool.inputSchema, ACCEPT_ALL_VALIDATOR),
         annotations: tool.annotations
       },
@@ -105432,7 +105454,7 @@ var expandHome = ({
   home
 }) => value === "~" || value.startsWith("~/") ? join12(home, value.slice(1)) : value;
 var resolveSetupPaths = (env) => {
-  const home = env.HOME || homedir4();
+  const home = env["HOME"] || homedir4();
   const expanded = (name) => {
     const value = env[name];
     return value ? expandHome({ value, home }) : void 0;
@@ -105457,7 +105479,7 @@ var readServeValue = ({
   settings,
   key
 }) => {
-  const serve = settings?.serve;
+  const serve = settings?.["serve"];
   return isRecord(serve) ? serve[key] : void 0;
 };
 var readSessionName = (settings) => {
@@ -105528,7 +105550,7 @@ var readServeSettings = async (env) => {
 var readServeLocation = async (env) => {
   const settings = await readServeSettings(env);
   return describeServerLocation({
-    launcher: env.MDMARK_LAUNCHER,
+    launcher: env["MDMARK_LAUNCHER"],
     unit: readUnitName(settings),
     session: readSessionName(settings)
   });
@@ -105973,7 +105995,7 @@ var checkSetDefault = (check2) => {
   requireStepFile();
   requireString("key");
   const hasValue = "value" in item;
-  const hasAsk = item.ask !== void 0;
+  const hasAsk = item["ask"] !== void 0;
   if (hasValue === hasAsk) {
     problem({
       where: `${where}.value`,
@@ -105988,7 +106010,7 @@ var checkMapValues2 = (check2) => {
   const { item, where, problem, requireString, requireStepFile } = check2;
   requireStepFile();
   requireString("key");
-  const mapping = item.mapping;
+  const mapping = item["mapping"];
   if (!isRecord(mapping)) {
     problem({
       where: `${where}.mapping`,
@@ -106009,7 +106031,7 @@ var checkReplaceMark = (check2) => {
   const { item, where, problem, requireString } = check2;
   requireString("from");
   requireString("to");
-  if (isFilled2(item.from) && isFilled2(item.to) && item.to.includes(item.from)) {
+  if (isFilled2(item["from"]) && isFilled2(item["to"]) && item["to"].includes(item["from"])) {
     problem({
       where: `${where}.to`,
       message: "to \u304C from \u3092\u542B\u307F\u307E\u3059\u3002\u3082\u3046\u4E00\u5EA6\u9069\u7528\u3057\u3066\u3082\u5909\u308F\u3089\u306A\u3044\u3088\u3046\u3001to \u306F from \u3092\u542B\u307E\u306A\u3044\u3088\u3046\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
@@ -106019,14 +106041,14 @@ var checkReplaceMark = (check2) => {
 var checkCall = (check2) => {
   const { item, where, problem, requireString } = check2;
   requireString("script");
-  const script = item.script;
+  const script = item["script"];
   if (isFilled2(script) && !SCRIPT_EXTENSIONS.some((extension) => script.endsWith(extension))) {
     problem({
       where: `${where}.script`,
       message: `script \u306E\u62E1\u5F35\u5B50\u306F ${SCRIPT_EXTENSIONS.join(" \u304B ")} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002TypeScript \u306F JavaScript \u306B\u3057\u305F\u3082\u306E\u3092\u914D\u7F6E\u3057\u307E\u3059\u3002`
     });
   }
-  const files = item.files;
+  const files = item["files"];
   const valid = Array.isArray(files) && files.length > 0 && files.every(
     (file) => typeof file === "string" && CALL_FILES.includes(file)
   );
@@ -106053,13 +106075,13 @@ var checkCommonKeys = ({
   op
 }) => {
   const { item, where, problem } = check2;
-  if (!isFilled2(item.description)) {
+  if (!isFilled2(item["description"])) {
     problem({
       where: `${where}.description`,
       message: "description \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     });
   }
-  if (item.destructive !== void 0 && typeof item.destructive !== "boolean") {
+  if (item["destructive"] !== void 0 && typeof item["destructive"] !== "boolean") {
     problem({
       where: `${where}.destructive`,
       message: "destructive \u306F true \u304B false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
@@ -106084,7 +106106,7 @@ var validateStep = ({
     problem({ where, message: "\u624B\u9806\u306F\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002" });
     return;
   }
-  const op = item.op;
+  const op = item["op"];
   if (typeof op !== "string" || !isStepOp(op)) {
     problem({
       where: `${where}.op`,
@@ -106106,7 +106128,7 @@ var validateStep = ({
       }
     },
     requireStepFile: () => {
-      if (typeof item.file !== "string" || !STEP_FILES.includes(item.file)) {
+      if (typeof item["file"] !== "string" || !STEP_FILES.includes(item["file"])) {
         problem({
           where: `${where}.file`,
           message: "file \u306F config \u304B index \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
@@ -106137,7 +106159,7 @@ var validateSteps = ({
       });
     }
   }
-  const steps = raw.steps;
+  const steps = raw["steps"];
   if (!Array.isArray(steps)) {
     problem({
       where: "steps",
@@ -106384,8 +106406,8 @@ var runCallStep = async ({
     );
     return outputLines(stdout);
   } catch (error2) {
-    onStderr(isRecord(error2) ? outputLines(error2.stderr) : []);
-    const code2 = isRecord(error2) && typeof error2.code === "number" ? `\u7D42\u4E86\u30B3\u30FC\u30C9 ${error2.code} \u3067\u7D42\u308F\u308A\u307E\u3057\u305F` : reasonOf5(error2);
+    onStderr(isRecord(error2) ? outputLines(error2["stderr"]) : []);
+    const code2 = isRecord(error2) && typeof error2["code"] === "number" ? `\u7D42\u4E86\u30B3\u30FC\u30C9 ${error2["code"]} \u3067\u7D42\u308F\u308A\u307E\u3057\u305F` : reasonOf5(error2);
     throw new Error(`\u30B9\u30AF\u30EA\u30D7\u30C8 ${step2.script} \u304C${code2}`);
   }
 };
@@ -106542,12 +106564,12 @@ var scriptBuildDocuments = async ({
 }) => {
   const settings = isRecord(build6) ? build6 : {};
   const excluded = new Set(
-    await globPaths({ dir, patterns: stringsOf(settings.exclude) })
+    await globPaths({ dir, patterns: stringsOf(settings["exclude"]) })
   );
   const found = [];
   for (const path of await globPaths({
     dir,
-    patterns: stringsOf(settings.include)
+    patterns: stringsOf(settings["include"])
   })) {
     const absolute = resolve17(dir, path);
     if (!excluded.has(path) && await isFile4(absolute)) {
@@ -106572,10 +106594,10 @@ var scriptIndexDocuments = async ({
   }
   const indexPath = resolve17(dir, index);
   const read = await readRawIndex(indexPath);
-  const docs = isRecord(read) && Array.isArray(read.docs) ? read.docs : [];
+  const docs = isRecord(read) && Array.isArray(read["docs"]) ? read["docs"] : [];
   const found = [];
   for (const doc of docs) {
-    const path = isRecord(doc) ? doc.path : void 0;
+    const path = isRecord(doc) ? doc["path"] : void 0;
     if (typeof path !== "string") {
       continue;
     }
@@ -106593,8 +106615,8 @@ var collectScriptDocuments = async ({
   const settings = isRecord(raw) ? raw : {};
   return [
     .../* @__PURE__ */ new Set([
-      ...await scriptBuildDocuments({ dir, build: settings.build }),
-      ...await scriptIndexDocuments({ dir, index: settings.index })
+      ...await scriptBuildDocuments({ dir, build: settings["build"] }),
+      ...await scriptIndexDocuments({ dir, index: settings["index"] })
     ])
   ];
 };
@@ -106717,7 +106739,7 @@ var localVersion = async ({
   raw,
   ask
 }) => {
-  const value = isRecord(raw) && raw.version !== void 0 ? raw.version : await askRequired({ ask, question: VERSION_QUESTION });
+  const value = isRecord(raw) && raw["version"] !== void 0 ? raw["version"] : await askRequired({ ask, question: VERSION_QUESTION });
   if (value === DEVELOP_VERSION) {
     throw new CliError(
       `\u624B\u5143\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u304C ${DEVELOP_VERSION} \u306E\u305F\u3081\u3001\u79FB\u884C\u306E\u624B\u9806\u3092\u9078\u3079\u307E\u305B\u3093\u3002\u8A2D\u5B9A\u306E version \u306B\u4ECA\u306E\u6587\u66F8\u304C\u5408\u308F\u305B\u3066\u3042\u308B\u30D0\u30FC\u30B8\u30E7\u30F3\u3092 v{MAJOR}.{MINOR}.{PATCH} \u3067\u8A18\u8F09\u3057\u3066\u304B\u3089\u3001\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
