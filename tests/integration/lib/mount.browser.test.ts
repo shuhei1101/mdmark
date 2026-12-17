@@ -74,6 +74,7 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
+import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
 import {
   ALIAS_EXPECTED_HTML,
@@ -23239,8 +23240,14 @@ const wireDimmed = ({ figure, id }: { figure: Element; id: string }): boolean =>
 // map の ER 図を描く（正常系）
 test("test_normal_when_map_er_drawn", async () => {
   // 準備・実行（分類「記録」の説明を補足の notes に追加する）
-  const data = JSON.parse(MAP_ER_DATA);
-  data.notes.記録 = { text: "注文に付く記録" };
+  const parsed = recordAt({ value: JSON.parse(MAP_ER_DATA), path: [] });
+  const data = {
+    ...parsed,
+    notes: {
+      ...recordAt({ value: parsed, path: ["notes"] }),
+      記録: { text: "注文に付く記録" },
+    },
+  };
   const { figures } = await mountMap({
     markdown: mapRange({
       args: '{"title": "記録の構造"}',
@@ -24804,7 +24811,7 @@ test("test_normal_when_map_class_arch_c4_toggled", async () => {
   const classData = JSON.stringify({
     ...JSON.parse(MAP_CLASS_DATA),
     layout: {
-      ...JSON.parse(MAP_CLASS_DATA).layout,
+      ...recordAt({ value: JSON.parse(MAP_CLASS_DATA), path: ["layout"] }),
       基本図形: { collapsed: true },
     },
   });
@@ -28033,8 +28040,10 @@ test("test_normal_when_map_block_toggled", async () => {
 // 軸と格子の配置の図で補足の layout の色と閉じた状態だけを適用し、座標と並び順は書き方の警告にする（正常系（map の軸と格子の配置の図に補足の layout を適用する））
 test("test_normal_when_map_axis_grid_layout", async () => {
   // 準備
-  const gitData = JSON.parse(MAP_GIT_GRAPH_DATA);
-  gitData.layout = { axis: { color: "red", order: 1 } };
+  const gitData = {
+    ...recordAt({ value: JSON.parse(MAP_GIT_GRAPH_DATA), path: [] }),
+    layout: { axis: { color: "red", order: 1 } },
+  };
   const markdown = [
     axisGridRange({ mermaid: MAP_GANTT, data: MAP_GANTT_LAYOUT_DATA }),
     axisGridRange({ mermaid: MAP_BLOCK, data: MAP_BLOCK_LAYOUT_DATA }),
@@ -28249,8 +28258,10 @@ test("test_normal_when_map_git_block_selected", async () => {
 // map の時系列の図を再生する（正常系（map の時系列の図を再生する））
 test("test_normal_when_map_time_series_played", async () => {
   // 準備
-  const walk = JSON.parse(MAP_GANTT_DATA);
-  walk.walkthroughs = [{ title: "設計", text: "設計を見る", nodes: ["des"] }];
+  const walk = {
+    ...recordAt({ value: JSON.parse(MAP_GANTT_DATA), path: [] }),
+    walkthroughs: [{ title: "設計", text: "設計を見る", nodes: ["des"] }],
+  };
   const { figures } = await mountMap({
     markdown: [
       axisGridRange({ mermaid: MAP_GANTT, data: MAP_GANTT_DATA }),

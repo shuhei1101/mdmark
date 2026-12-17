@@ -2,6 +2,7 @@ import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -99,7 +100,7 @@ test("test_default", async () => {
     expect(box.right).toBeLessThan(lib.right);
     expect(box.bottom).toBeLessThan(lib.bottom);
   }
-  const fills = await page
+  const fills: unknown = await page
     .locator(".map-group")
     .evaluateAll((elements) =>
       Object.fromEntries(
@@ -109,8 +110,12 @@ test("test_default", async () => {
         ]),
       ),
     );
-  expect(fills.read).not.toBe("rgba(0, 0, 0, 0)");
-  expect(fills.read).not.toBe(fills.place);
+  expect(valueAt({ value: fills, path: ["read"] })).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(valueAt({ value: fills, path: ["read"] })).not.toBe(
+    valueAt({ value: fills, path: ["place"] }),
+  );
   await expect(page.locator(".mdmark-diagram-legend li").count()).resolves.toBe(
     0,
   );

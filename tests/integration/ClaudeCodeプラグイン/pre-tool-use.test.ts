@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs } from "../cli.ts";
 import { builtPluginDir, runPreToolUseHook } from "../plugin.ts";
 
@@ -23,14 +24,31 @@ test("test_normal", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const output = JSON.parse(result.stdout);
-  expect(output.hookSpecificOutput.hookEventName).toBe("PreToolUse");
-  expect(output.hookSpecificOutput.permissionDecision).toBe("allow");
-  expect(output.hookSpecificOutput.permissionDecisionReason).toEqual(
-    expect.any(String),
-  );
-  expect(output.hookSpecificOutput.permissionDecisionReason).not.toBe("");
-  expect(output.hookSpecificOutput.updatedInput).toEqual({
+  const output: unknown = JSON.parse(result.stdout);
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("PreToolUse");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecision"],
+    }),
+  ).toBe("allow");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecisionReason"],
+    }),
+  ).toEqual(expect.any(String));
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecisionReason"],
+    }),
+  ).not.toBe("");
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "updatedInput"] }),
+  ).toEqual({
     config: "docs/mdmark.config.yaml",
     project_dir: projectDir,
   });

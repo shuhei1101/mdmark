@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { valueAt } from "../../../../value-at.ts";
 
 /** 書き出す HTML の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadHtml = () => import("../../../../../vscode/src/export/html.ts");
@@ -90,9 +91,9 @@ test("test_build_export_html", async () => {
   );
   expect(json).not.toBeNull();
   expect(json?.[1]).not.toContain("<");
-  expect(JSON.parse(json?.[1] ?? "").rendered.html).toBe(
-    "<h1>タイトル</h1></script>",
-  );
+  expect(
+    valueAt({ value: JSON.parse(json?.[1] ?? ""), path: ["rendered", "html"] }),
+  ).toBe("<h1>タイトル</h1></script>");
   const module = html.match(
     /<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/,
   );
@@ -220,7 +221,9 @@ test("test_build_export_html_when_aliases", async () => {
   const readModule = (text: string) =>
     text.match(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/)?.[1] ??
     "";
-  expect(readJson(html).aliases).toEqual(aliases);
+  expect(valueAt({ value: readJson(html), path: ["aliases"] })).toEqual(
+    aliases,
+  );
   expect(readModule(html)).toContain("aliases: data.aliases");
   expect(readJson(plain)).not.toHaveProperty("aliases");
   expect(readModule(plain)).not.toContain("aliases");
@@ -242,9 +245,11 @@ test("test_build_export_html_when_rendered", async () => {
       /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
     )?.[1] ?? "";
   expect(json).not.toContain("<");
-  const data = JSON.parse(json);
-  expect(data.rendered.html).toBe("<p>a</script><b>b</b></p>");
-  expect(data.pureMarkdown).toBe("a");
+  const data: unknown = JSON.parse(json);
+  expect(valueAt({ value: data, path: ["rendered", "html"] })).toBe(
+    "<p>a</script><b>b</b></p>",
+  );
+  expect(valueAt({ value: data, path: ["pureMarkdown"] })).toBe("a");
   expect(data).not.toHaveProperty("markdown");
   const module =
     html.match(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/)?.[1] ??

@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MdmarkParamDefinition } from "../../../../src/diagram/definition.ts";
+import { valueAt } from "../../../value-at.ts";
 import {
   parsed,
   STRENGTH_TEXT,
@@ -84,7 +85,12 @@ test("test_attach_params", async () => {
     expect(root.textContent).toContain("クリップボードにコピーしました");
   });
   expect(root.querySelector("output")?.textContent).toBe("8");
-  expect(JSON.parse(written[0] ?? "{}").strength.value).toBe(8);
+  expect(
+    valueAt({
+      value: JSON.parse(written[0] ?? "{}"),
+      path: ["strength", "value"],
+    }),
+  ).toBe(8);
 });
 
 // 拒まれたら、選んで写せる JSON を出す（異常系）
@@ -106,5 +112,7 @@ test("test_attach_params_when_clipboard_denied", async () => {
     expect(fallback?.hidden).toBe(false);
   });
   const text = root.querySelector("pre")?.textContent ?? "";
-  expect(JSON.parse(text).strength.value).toBe(8);
+  expect(
+    valueAt({ value: JSON.parse(text), path: ["strength", "value"] }),
+  ).toBe(8);
 });

@@ -114,7 +114,7 @@ test("test_build_map_ranges_when_terms", () => {
   // 検証
   const attr =
     on.match(/<div class="mdmark-map"[^>]*data-map-terms="([^"]*)"/)?.[1] ?? "";
-  const terms = JSON.parse(
+  const terms: unknown = JSON.parse(
     attr.replaceAll("&quot;", '"').replaceAll("&amp;", "&"),
   );
   expect(terms).toEqual({ 補足: "map の範囲の上書きと説明" });

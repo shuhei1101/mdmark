@@ -8,6 +8,7 @@ import {
 } from "@modelcontextprotocol/client";
 import { afterEach, inject } from "vitest";
 import { unchecked } from "../unchecked.ts";
+import { listAt, valueAt } from "../value-at.ts";
 import { NO_SETTINGS } from "./cli.ts";
 
 /** ツールを呼んだ結果 */
@@ -179,13 +180,13 @@ const runHook = async ({
   env: Record<string, string>;
   input: string;
 }): Promise<HookResult> => {
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
   );
   const { command, args } = unchecked<{
     command: string;
     args: string[];
-  }>(hooks.hooks[event][index ?? 0].hooks[0]);
+  }>(valueAt({ value: hooks, path: ["hooks", event, index ?? 0, "hooks", 0] }));
   const expanded = args.map((arg) =>
     // biome-ignore lint/suspicious/noTemplateCurlyInString: プラグインの定義に記載されたプレースホルダそのもの
     arg.replaceAll("${CLAUDE_PLUGIN_ROOT}", pluginDir),
@@ -226,13 +227,14 @@ export const runGuideNoticeHook = async ({
   env: Record<string, string>;
   input: string;
 }): Promise<HookResult> => {
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
   );
   const index =
     event === "PreToolUse"
-      ? hooks.hooks.PreToolUse.findIndex(
-          (entry: { matcher?: string }) => entry.matcher === "Write|Edit",
+      ? listAt({ value: hooks, path: ["hooks", "PreToolUse"] }).findIndex(
+          (entry) =>
+            valueAt({ value: entry, path: ["matcher"] }) === "Write|Edit",
         )
       : 0;
   return runHook({ pluginDir, event, env, input, index });

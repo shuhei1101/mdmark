@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { textAt, valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { callTool, useMcpServers } from "../plugin.ts";
 
@@ -82,7 +83,9 @@ test("test_normal_when_overwriting", async () => {
   // 検証
   expect(result.isError).toBe(false);
   expect(await readFile(join(work, "brand.css"), "utf8")).toBe(BRAND_CSS);
-  expect(JSON.parse(result.texts[0] ?? "").replaced).toBe(true);
+  expect(
+    valueAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["replaced"] }),
+  ).toBe(true);
 });
 
 // 指定したフォルダへ配置し、theme を上の設定ファイルのフォルダからの相対パスにする（正常系（dir を指定する））
@@ -101,10 +104,14 @@ test("test_normal_when_dir_given", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const json = JSON.parse(result.texts[0] ?? "");
-  expect(json.path).toBe(join(work, "styles", "brand.css"));
-  expect(json.theme).toBe("./styles/brand.css");
-  expect(await readFile(json.path, "utf8")).toBe(BRAND_CSS);
+  const json: unknown = JSON.parse(result.texts[0] ?? "");
+  expect(valueAt({ value: json, path: ["path"] })).toBe(
+    join(work, "styles", "brand.css"),
+  );
+  expect(valueAt({ value: json, path: ["theme"] })).toBe("./styles/brand.css");
+  expect(await readFile(textAt({ value: json, path: ["path"] }), "utf8")).toBe(
+    BRAND_CSS,
+  );
   expect(existsSync(join(work, "brand.css"))).toBe(false);
 });
 

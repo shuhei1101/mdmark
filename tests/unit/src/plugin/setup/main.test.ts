@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { valueAt } from "../../../../value-at.ts";
 import { useTempDirs } from "../../../helpers/cli.ts";
 
 /** setup.js の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -30,7 +31,12 @@ test("test_run_setup", async () => {
   // 検証
   expect(code).toBe(0);
   expect(stdout).toHaveLength(1);
-  expect(JSON.parse(stdout[0] ?? "").tmux.available).toBe(false);
+  expect(
+    valueAt({
+      value: JSON.parse(stdout[0] ?? ""),
+      path: ["tmux", "available"],
+    }),
+  ).toBe(false);
 });
 
 // 知らないサブコマンドは 1（異常系）

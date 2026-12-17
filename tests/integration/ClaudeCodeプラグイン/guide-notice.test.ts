@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs } from "../cli.ts";
 import { builtPluginDir, runGuideNoticeHook } from "../plugin.ts";
 
@@ -80,13 +81,25 @@ test("test_normal", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const output = JSON.parse(result.stdout);
-  expect(output.hookSpecificOutput.hookEventName).toBe("PreToolUse");
-  expect(output.hookSpecificOutput.additionalContext).toBe(
-    `a.mark.md は mdmark の記法で記載する文書。${NOTICE_BODY}`,
-  );
-  expect(output.hookSpecificOutput.permissionDecision).toBeUndefined();
-  expect(output.hookSpecificOutput.updatedInput).toBeUndefined();
+  const output: unknown = JSON.parse(result.stdout);
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("PreToolUse");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(`a.mark.md は mdmark の記法で記載する文書。${NOTICE_BODY}`);
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecision"],
+    }),
+  ).toBeUndefined();
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "updatedInput"] }),
+  ).toBeUndefined();
   expect(await listNames(dir)).toEqual(["s1"]);
 });
 
@@ -158,12 +171,17 @@ test("test_normal_when_prompt_asks_mdmark", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const output = JSON.parse(result.stdout);
-  expect(output.hookSpecificOutput.hookEventName).toBe("UserPromptSubmit");
-  expect(output.hookSpecificOutput.additionalContext).toBe(
-    `利用者が mdmark で記載するよう指示した。${NOTICE_BODY}`,
-  );
-  expect(output.decision).toBeUndefined();
+  const output: unknown = JSON.parse(result.stdout);
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("UserPromptSubmit");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(`利用者が mdmark で記載するよう指示した。${NOTICE_BODY}`);
+  expect(valueAt({ value: output, path: ["decision"] })).toBeUndefined();
   expect(await listNames(dir)).toEqual(["s3"]);
 });
 
@@ -252,9 +270,12 @@ test("test_normal_when_compacted", async () => {
   // 検証
   expect(compacted.code).toBe(0);
   expect(compacted.stdout).toBe("");
-  expect(JSON.parse(again.stdout).hookSpecificOutput.additionalContext).toBe(
-    `a.mark.md は mdmark の記法で記載する文書。${NOTICE_BODY}`,
-  );
+  expect(
+    valueAt({
+      value: JSON.parse(again.stdout),
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(`a.mark.md は mdmark の記法で記載する文書。${NOTICE_BODY}`);
   expect(unknown.code).toBe(0);
   expect(unknown.stdout).toBe("");
 });

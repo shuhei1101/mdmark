@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { recordAt } from "../../value-at.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -362,9 +363,9 @@ test("test_playing", async () => {
   // 準備・実行
   const page = await openSequence("playing");
   // 検証
-  const dims = await messageDims(page);
+  const dims: unknown = await messageDims(page);
   expect(
-    Object.entries(dims)
+    Object.entries(recordAt({ value: dims, path: [] }))
       .filter(([, dim]) => !dim)
       .map(([message]) => message),
   ).toEqual(["2"]);

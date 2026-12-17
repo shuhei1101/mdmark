@@ -18,6 +18,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type { Metafile } from "esbuild";
 import { afterEach, expect, test, vi } from "vitest";
+import { recordAt, valueAt } from "../../value-at.ts";
 
 /** ビルドのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBuild = () => import("../../../scripts/build.ts");
@@ -1201,22 +1202,31 @@ test("test_write_config_features", async () => {
   const written = writeConfigFeatures(root);
   // 検証
   expect(written).toBe(true);
-  const schema = JSON.parse(
+  const schema: unknown = JSON.parse(
     await readFile(join(root, "schemas", "mdmark.config.schema.json"), "utf8"),
   );
-  const features = schema.properties.features;
-  expect(Object.keys(features.properties)).toEqual(
-    Object.keys(FEATURE_DEFINITIONS),
-  );
+  const features: unknown = valueAt({
+    value: schema,
+    path: ["properties", "features"],
+  });
+  expect(
+    Object.keys(recordAt({ value: features, path: ["properties"] })),
+  ).toEqual(Object.keys(FEATURE_DEFINITIONS));
   for (const [name, definition] of Object.entries(FEATURE_DEFINITIONS)) {
-    expect(features.properties[name]).toEqual({
+    expect(valueAt({ value: features, path: ["properties", name] })).toEqual({
       type: "boolean",
       description: definition.description,
     });
-    expect(features.default[name]).toBe(definition.default);
+    expect(valueAt({ value: features, path: ["default", name] })).toBe(
+      definition.default,
+    );
   }
-  expect(features.additionalProperties).toBe(false);
-  expect(schema.properties.version).toEqual({ type: "string" });
+  expect(valueAt({ value: features, path: ["additionalProperties"] })).toBe(
+    false,
+  );
+  expect(valueAt({ value: schema, path: ["properties", "version"] })).toEqual({
+    type: "string",
+  });
 });
 
 // 同じ中身なら設定の JSON Schema に書き込まない（正常系）

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { runSetupScript } from "../plugin.ts";
 import { useTerminals } from "../terminal.ts";
@@ -11,10 +12,9 @@ const createTempDir = useTempDirs();
 /** keys の結果を、キーから行を参照する表にする */
 const byKey = (stdout: string) =>
   new Map(
-    unchecked<Array<{ key: string }>>(JSON.parse(stdout).keys).map((entry) => [
-      entry.key,
-      unchecked<Record<string, unknown>>(entry),
-    ]),
+    unchecked<Array<{ key: string }>>(
+      valueAt({ value: JSON.parse(stdout), path: ["keys"] }),
+    ).map((entry) => [entry.key, unchecked<Record<string, unknown>>(entry)]),
   );
 
 // 端末の設定のキーごとに、今の値・既定・説明を返却する（正常系）

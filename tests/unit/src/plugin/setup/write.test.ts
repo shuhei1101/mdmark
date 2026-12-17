@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { valueAt } from "../../../../value-at.ts";
 import { useTempDirs, writeFiles } from "../../../helpers/cli.ts";
 
 /** 書き込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -69,13 +70,17 @@ test("test_write_settings", async () => {
     sets: ["features.table=false"],
   });
   // 検証
-  const settings = parse(await readFile(terminal.settingsPath, "utf8"));
-  expect(settings.version).toBe("v0.10.0");
-  expect(settings.features.table).toBe(false);
-  const claude = JSON.parse(
+  const settings: unknown = parse(
+    await readFile(terminal.settingsPath, "utf8"),
+  );
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.10.0");
+  expect(valueAt({ value: settings, path: ["features", "table"] })).toBe(false);
+  const claude: unknown = JSON.parse(
     await readFile(terminal.claudeSettingsPath, "utf8"),
   );
-  expect(claude.env.MDMARK_CONFIG).toBe(terminal.settingsPath);
+  expect(valueAt({ value: claude, path: ["env", "MDMARK_CONFIG"] })).toBe(
+    terminal.settingsPath,
+  );
   expect(result.written).toEqual(
     expect.arrayContaining([
       terminal.settingsPath,
@@ -132,9 +137,11 @@ test("test_write_settings_when_comment", async () => {
   const after = await readFile(terminal.settingsPath, "utf8");
   expect(after).toContain("# 手元の端末の設定");
   expect(after).toContain("  callout: false");
-  const settings = parse(after);
-  expect(settings.version).toBe("v0.9.0");
-  expect(settings.serve.tmuxSession).toBe("x");
+  const settings: unknown = parse(after);
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.9.0");
+  expect(valueAt({ value: settings, path: ["serve", "tmuxSession"] })).toBe(
+    "x",
+  );
 });
 
 // ほかのキーを残して env を書き込む（正常系）
@@ -157,9 +164,12 @@ test("test_write_claude_env", async () => {
   });
   // 検証
   expect(written).toBe(true);
-  const after = JSON.parse(await readFile(path, "utf8"));
-  expect(after.env).toEqual({ A: "1", MDMARK_CONFIG: "/p" });
-  expect(after.model).toBe("x");
+  const after: unknown = JSON.parse(await readFile(path, "utf8"));
+  expect(valueAt({ value: after, path: ["env"] })).toEqual({
+    A: "1",
+    MDMARK_CONFIG: "/p",
+  });
+  expect(valueAt({ value: after, path: ["model"] })).toBe("x");
 });
 
 // 同じ値なら書き込まない（正常系）
@@ -200,9 +210,11 @@ test("test_write_config", async () => {
     sets: ["features.callout=false"],
   });
   // 検証
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(config.version).toBe("v0.10.0");
-  expect(config.features.callout).toBe(false);
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.10.0");
+  expect(valueAt({ value: config, path: ["features", "callout"] })).toBe(false);
 });
 
 // 端末の設定だけのキーは書き込まない（異常系）

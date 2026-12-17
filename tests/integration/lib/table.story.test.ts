@@ -753,7 +753,7 @@ test("test_pinned_under_merged_header", async () => {
   );
   expect(headPositions.find((cell) => cell.text === "既定")?.sticky).toBe(true);
   // ボタンは見出しの行の順に並ぶので、列の名前で引く
-  const pressed = Object.fromEntries(
+  const pressed: unknown = Object.fromEntries(
     await page
       .locator("#storybook-root thead button.mdmark-pin")
       .evaluateAll((buttons) =>

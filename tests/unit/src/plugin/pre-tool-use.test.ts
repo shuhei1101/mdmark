@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { textAt, valueAt } from "../../../value-at.ts";
 
 /** PreToolUse のフックを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPreToolUse = () => import("../../../../src/plugin/pre-tool-use.ts");
@@ -31,13 +32,25 @@ test("test_run_pre_tool_use", async () => {
   // 検証
   expect(code).toBe(0);
   expect(stdout).toHaveLength(1);
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.hookEventName).toBe("PreToolUse");
-  expect(output.hookSpecificOutput.permissionDecision).toBe("allow");
-  expect(output.hookSpecificOutput.permissionDecisionReason).toBe(
-    PERMISSION_DECISION_REASON,
-  );
-  expect(output.hookSpecificOutput.updatedInput).toEqual({
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("PreToolUse");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecision"],
+    }),
+  ).toBe("allow");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecisionReason"],
+    }),
+  ).toBe(PERMISSION_DECISION_REASON);
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "updatedInput"] }),
+  ).toEqual({
     config: "a.yaml",
     project_dir: "/work",
   });
@@ -55,8 +68,13 @@ test("test_run_pre_tool_use_when_project_dir_given", async () => {
     stdout: (line) => stdout.push(line),
   });
   // 検証
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.updatedInput.project_dir).toBe("/work");
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "updatedInput", "project_dir"],
+    }),
+  ).toBe("/work");
 });
 
 // 環境変数が無ければ何も書き込まない（正常系）
@@ -80,14 +98,17 @@ test("test_run_pre_tool_use_when_matcher", async () => {
   // 準備
   const { PROJECT_DIR_TOOLS, TOOL_NAME_PREFIX } = await loadPreToolUse();
   const { TOOLS } = await loadTools();
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(
       join(process.cwd(), "plugin", "hooks", "hooks.json"),
       "utf8",
     ),
   );
   // 実行
-  const matcher: string = hooks.hooks.PreToolUse[0].matcher;
+  const matcher = textAt({
+    value: hooks,
+    path: ["hooks", "PreToolUse", 0, "matcher"],
+  });
   // 検証
   expect(matcher).toBe(
     PROJECT_DIR_TOOLS.map((name) => `${TOOL_NAME_PREFIX}${name}`).join("|"),

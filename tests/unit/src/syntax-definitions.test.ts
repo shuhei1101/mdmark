@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { unchecked } from "../../unchecked.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 
 /** 記法・機能の定義を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDefinitions = () => import("../../../src/syntax-definitions.ts");
@@ -114,17 +115,24 @@ test("test_feature_defaults_match_config_design", async () => {
 test("test_feature_defaults_match_config_schema", async () => {
   // 準備
   const { featureDefaults, FEATURE_DEFINITIONS } = await loadDefinitions();
-  const schema = JSON.parse(
+  const schema: unknown = JSON.parse(
     await readRepoFile("schemas/mdmark.config.schema.json"),
   );
-  const features = schema.properties.features;
+  const features: unknown = valueAt({
+    value: schema,
+    path: ["properties", "features"],
+  });
   // 実行
   const defaults = featureDefaults();
   // 検証
-  expect(Object.keys(features.properties)).toEqual(Object.keys(defaults));
-  expect(features.default).toEqual(defaults);
+  expect(
+    Object.keys(recordAt({ value: features, path: ["properties"] })),
+  ).toEqual(Object.keys(defaults));
+  expect(valueAt({ value: features, path: ["default"] })).toEqual(defaults);
   for (const [name, definition] of Object.entries(FEATURE_DEFINITIONS)) {
-    expect(features.properties[name].description).toBe(definition.description);
+    expect(
+      valueAt({ value: features, path: ["properties", name, "description"] }),
+    ).toBe(definition.description);
   }
 });
 

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { INQUIRY_COUNT_TEXT } from "../../unit/helpers/charts.ts";
 import { wrapDirective } from "../../unit/helpers/diagrams.ts";
+import { textAt, valueAt } from "../../value-at.ts";
 import { runCli, useTempDirs, writeFiles } from "../cli.ts";
 import { callTool, useMcpServers } from "../plugin.ts";
 
@@ -42,18 +43,22 @@ test("test_normal", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const json = JSON.parse(result.texts[0] ?? "");
-  expect(json.out).toBe(join(dir, "guide-markdown", "guide.md"));
-  expect(json.images).toEqual([
+  const json: unknown = JSON.parse(result.texts[0] ?? "");
+  expect(valueAt({ value: json, path: ["out"] })).toBe(
+    join(dir, "guide-markdown", "guide.md"),
+  );
+  expect(valueAt({ value: json, path: ["images"] })).toEqual([
     join(dir, "guide-markdown", "images", "figure-1.svg"),
   ]);
-  expect(existsSync(json.out)).toBe(true);
+  expect(existsSync(textAt({ value: json, path: ["out"] }))).toBe(true);
   // 同じ文書で実行した mdmark export-markdown の Markdown と SVG と中身が同じ
   await runCli({ args: ["export-markdown", "guide.mark.md"], cwd: cliDir });
-  expect(await readFile(json.out, "utf8")).toBe(
+  expect(await readFile(textAt({ value: json, path: ["out"] }), "utf8")).toBe(
     await readFile(join(cliDir, "guide-markdown", "guide.md"), "utf8"),
   );
-  expect(await readFile(json.images[0], "utf8")).toBe(
+  expect(
+    await readFile(textAt({ value: json, path: ["images", 0] }), "utf8"),
+  ).toBe(
     await readFile(
       join(cliDir, "guide-markdown", "images", "figure-1.svg"),
       "utf8",

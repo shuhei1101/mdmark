@@ -32,6 +32,7 @@ import {
   RETIRED_ER_LINE,
   RETIRED_ER_REPORT_ITEMS,
 } from "../../unit/helpers/retired-er-document.ts";
+import { valueAt } from "../../value-at.ts";
 import {
   type CliResult,
   GREET_SOURCE,
@@ -318,10 +319,10 @@ test("test_normal", async () => {
   // 検証
   expect(result.code).toBe(0);
   const work = await readWork(dir);
-  const config = parse(work.config);
-  expect(config.renamed).toBe(1);
-  expect(config.legacy).toBeUndefined();
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse(work.config);
+  expect(valueAt({ value: config, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: config, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
   expect(work.config).toContain("# mdmark の設定");
   expect(work.config).toContain("renamed: 1 # 古いキー");
   expect(work.config).toContain('include: ["docs/*.md"]');
@@ -376,10 +377,10 @@ test("test_normal_when_settings", async () => {
   expect(result.code).toBe(0);
   const after = await readFile(settingsPath, "utf8");
   expect(after).toContain("# 端末の設定");
-  const settings = parse(after);
-  expect(settings.renamed).toBe(1);
-  expect(settings.legacy).toBeUndefined();
-  expect(settings.version).toBe("v0.5.0");
+  const settings: unknown = parse(after);
+  expect(valueAt({ value: settings, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: settings, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.5.0");
   const backup = linesOf(result.stdout).find((line) =>
     line.startsWith("コピー: "),
   );
@@ -446,9 +447,11 @@ test("test_normal_when_value_asked", async () => {
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toContain("書き出す HTML のタイトルを入れてください");
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(config.title).toBe("設計の文書");
-  expect(config.version).toBe("v0.4.0");
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: config, path: ["title"] })).toBe("設計の文書");
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.4.0");
 });
 
 // 設定に version が無いと手元のバージョンを聞き、適用した後に version を追加する（正常系）
@@ -468,7 +471,7 @@ test("test_normal_when_version_missing", async () => {
   expect(result.code).toBe(0);
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
   expect(Object.keys(parse(config))[0]).toBe("version");
-  expect(parse(config).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(config), path: ["version"] })).toBe("v0.5.0");
   const expected = await readWork(reference);
   const actual = await readWork(dir);
   const withoutVersion = (text: string) => text.replace(/^version: .*\n/m, "");
@@ -513,7 +516,9 @@ test("test_normal_when_destructive_with_yes", async () => {
   expect(result.stderr).not.toContain("壊す手順を適用してよいですか");
   const work = await readWork(dir);
   expect(work.a).toBe("# A\n\n<!-- callout -->\n");
-  expect(parse(work.config).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.5.0",
+  );
 });
 
 // 手順が既に該当した設定・文書に同じ手順を適用しても中身が変わらない（正常系）
@@ -591,12 +596,20 @@ test("test_normal_when_tag_vocabulary_dropped", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const index = parse(await readFile(join(dir, "docs", "index.yaml"), "utf8"));
-  expect(index.schema).toBe(2);
-  expect("tags" in index).toBe(false);
-  expect(index.docs[0].tags).toEqual(["topic:mcp"]);
-  expect(index.docs[1].tags).toEqual(["topic:mcp"]);
-  expect(parse((await readWork(dir)).config).version).toBe("v0.5.0");
+  const index: unknown = parse(
+    await readFile(join(dir, "docs", "index.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: index, path: ["schema"] })).toBe(2);
+  expect(index).not.toHaveProperty("tags");
+  expect(valueAt({ value: index, path: ["docs", 0, "tags"] })).toEqual([
+    "topic:mcp",
+  ]);
+  expect(valueAt({ value: index, path: ["docs", 1, "tags"] })).toEqual([
+    "topic:mcp",
+  ]);
+  expect(
+    valueAt({ value: parse((await readWork(dir)).config), path: ["version"] }),
+  ).toBe("v0.5.0");
 });
 
 // 壊す手順の確認に y 以外を回答すると、何も書き換えずに終わる（異常系）
@@ -808,7 +821,9 @@ test("test_error_when_diagram_drift", async () => {
   expect(invalid).toContain("売上");
   const work = await readWork(dir);
   expect(work.config).toBe(OLD_CONFIG);
-  expect(parse(work.config).version).toBe("v0.3.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.3.0",
+  );
   expect(work.a).toBe(a);
   expect(work.b).toBe(WORK_FILES["docs/b.md"]);
 });
@@ -1000,7 +1015,9 @@ test("test_normal_when_retired_er_migrated", async () => {
   expect(await read("docs/a.md")).toBe(RETIRED_ER_DOCUMENT_CONVERTED);
   expect(await read("docs/b.md")).toBe(unconvertible);
   const configText = await read("mdmark.config.yaml");
-  expect(parse(configText).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(configText), path: ["version"] })).toBe(
+    "v0.5.0",
+  );
   expect(configText.replace(/^version: .*$/m, "")).toBe(
     configBefore.replace(/^version: .*$/m, ""),
   );
@@ -1117,7 +1134,12 @@ test("test_normal_when_retired_map_options_migrated", async () => {
         ),
       ),
   ).toBe(true);
-  expect(parse(await read("mdmark.config.yaml")).version).toBe("v0.5.0");
+  expect(
+    valueAt({
+      value: parse(await read("mdmark.config.yaml")),
+      path: ["version"],
+    }),
+  ).toBe("v0.5.0");
   // 手元のバージョンを戻してもう一度適用しても、文書が変わらない
   const configPath = join(dir, "mdmark.config.yaml");
   await writeFile(
@@ -1323,7 +1345,12 @@ test("test_normal_when_document_marks_migrated", async () => {
   const remaining = warningsOf(c);
   expect(remaining).toHaveLength(1);
   expect(remaining[0]).toContain("&lt;!-- test-lib: a b --&gt;");
-  expect(parse(await read("mdmark.config.yaml")).version).toBe("v0.5.0");
+  expect(
+    valueAt({
+      value: parse(await read("mdmark.config.yaml")),
+      path: ["version"],
+    }),
+  ).toBe("v0.5.0");
 });
 
 // 手元が develop なら手順を選ばずに止める（異常系（手元のバージョンが develop））
@@ -1355,8 +1382,8 @@ test("test_normal_when_cli_built_from_develop", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const config = parse((await readWork(dir)).config);
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse((await readWork(dir)).config);
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
 });
 
 // develop のビルドは migrations/next/ に手順があれば止める（異常系（develop のビルドで出していない手順がある））
@@ -1509,7 +1536,9 @@ test("test_error_when_index_points_outside", async () => {
   const work = await readWork(dir);
   expect(work.a).toBe(WORK_FILES["docs/a.md"]);
   expect(work.b).toBe(WORK_FILES["docs/b.md"]);
-  expect(parse(work.config).version).toBe("v0.3.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.3.0",
+  );
   const backups = await readdir(join(dir, ".mdmark", "backup"));
   expect(backups).toHaveLength(1);
   expect(

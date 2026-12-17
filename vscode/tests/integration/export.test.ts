@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import playwright from "playwright";
 import * as vscode from "vscode";
 import { unchecked } from "../unchecked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,
@@ -901,7 +902,13 @@ suite("PDF に印刷", () => {
     const exported = await openExported({ path, setup: recordPrint });
     try {
       await exported.page.waitForFunction(
-        () => Number(Reflect.get(window, "__prints")?.length) > 0,
+        () =>
+          Number(
+            valueAt({
+              value: Reflect.get(window, "__prints"),
+              path: ["length"],
+            }),
+          ) > 0,
       );
       await sleep(500);
       const calls = await prints(exported.page);

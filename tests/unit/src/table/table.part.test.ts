@@ -688,7 +688,7 @@ test("test_render_table_when_totals_hidden", async () => {
     needle: "<tr",
   });
   expect(rows).toHaveLength(3);
-  const hidden = Object.fromEntries(
+  const hidden: unknown = Object.fromEntries(
     rows.map((row) => [
       /data-total-kind="([^"]*)"/.exec(row)?.[1],
       /\shidden\b/.test(row),

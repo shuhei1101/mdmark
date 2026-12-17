@@ -2709,7 +2709,8 @@ test("test_rewire_map_er_when_near_side", async () => {
   const { rewireMapEr } = await loadParts();
   const { ER, ER_DATA } = await import("../../helpers/map.ts");
   const er = parseErDiagram(ER);
-  const groups = JSON.parse(ER_DATA).groups;
+  const { parseMapData } = await import("../../../../src/map/data.ts");
+  const { groups } = parseMapData(ER_DATA).data;
   const tables = er.tables.map((table) => ({
     name: table.name,
     columns: table.columns,

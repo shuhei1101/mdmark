@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type * as StateModule from "../../../../src/map/state.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { writeMapState } from "../../../../src/map/state.ts";
+import { recordAt } from "../../../value-at.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -248,8 +249,14 @@ test("test_attach_map_mindmap_when_selected", async () => {
 // 補足の layout と同じ文字のキー（正常系）
 test("test_attach_map_mindmap_when_layout", async () => {
   // 準備
-  const data = JSON.parse(MINDMAP_LAYOUT_DATA);
-  data.notes.課題 = { text: "どちらの課題か決まらない" };
+  const parsed = recordAt({ value: JSON.parse(MINDMAP_LAYOUT_DATA), path: [] });
+  const data = {
+    ...parsed,
+    notes: {
+      ...recordAt({ value: parsed, path: ["notes"] }),
+      課題: { text: "どちらの課題か決まらない" },
+    },
+  };
   // 実行
   const root = await setUp({ data: JSON.stringify(data) });
   const { parseMindmap } = await loadMindmap();

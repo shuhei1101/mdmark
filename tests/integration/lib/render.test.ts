@@ -44,6 +44,7 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
+import { valueAt } from "../../value-at.ts";
 import {
   ALIAS_EXPECTED_HTML,
   ALIAS_MARKDOWN,
@@ -5527,7 +5528,12 @@ test("test_normal_when_board_value_icons", async () => {
     tag.includes("mdmark-view"),
   );
   const data = /data-view="([^"]*)"/.exec(view ?? "")?.[1] ?? "";
-  expect(JSON.parse(data.replaceAll("&quot;", '"')).icons).toEqual({
+  expect(
+    valueAt({
+      value: JSON.parse(data.replaceAll("&quot;", '"')),
+      path: ["icons"],
+    }),
+  ).toEqual({
     未着手: "inbox",
   });
   const [box = "", ...rest] = warningBodies(html).map(plainText);

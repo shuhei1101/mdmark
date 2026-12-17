@@ -239,7 +239,7 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   await placeSkeleton();
   history.replaceState(null, "", "#/b.md");
   startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
-  const before = history.state?.mdmarkEntry;
+  const before: unknown = history.state?.mdmarkEntry;
   const link = document.querySelector<HTMLAnchorElement>(
     '.mdmark-bundle-main .mdmark-toc a[href^="#/b.md#"]',
   );

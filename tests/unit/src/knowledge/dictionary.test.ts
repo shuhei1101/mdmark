@@ -588,7 +588,7 @@ test("test_find_words_without_intl_segmenter", async () => {
     const { findWords } = await loadFreshDictionary(
       "without-intl-segmenter-find-words",
     );
-    const found = findWords({
+    const found: unknown = findWords({
       text: "ワークスペースをWSLに置く",
       words: ["ワークスペース", "WS"],
     });
@@ -604,7 +604,7 @@ test("test_word_starts_without_intl_segmenter", async () => {
     const { wordStarts } = await loadFreshDictionary(
       "without-intl-segmenter-word-starts",
     );
-    const starts = wordStarts("印刷をWSL2で😀見る");
+    const starts: unknown = wordStarts("印刷をWSL2で😀見る");
     // 検証
     expect(starts).toEqual([0, 1, 2, 3, 7, 8, 10, 11]);
   });
@@ -617,7 +617,7 @@ test("test_word_starts_without_intl_segmenter_when_fullwidth", async () => {
     const { wordStarts } = await loadFreshDictionary(
       "without-intl-segmenter-word-starts-fullwidth",
     );
-    const starts = wordStarts("ＷＳＬ2を見る");
+    const starts: unknown = wordStarts("ＷＳＬ2を見る");
     // 検証
     expect(starts).toEqual([0, 4, 5, 6]);
   });

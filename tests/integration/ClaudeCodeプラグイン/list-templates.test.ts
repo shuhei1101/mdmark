@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { callTool, useMcpServers } from "../plugin.ts";
 
@@ -51,7 +52,9 @@ test("test_normal", async () => {
   const result = await callTool({ client, name: "list_templates", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  expect(JSON.parse(result.texts[0] ?? "").templates).toEqual([
+  expect(
+    valueAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["templates"] }),
+  ).toEqual([
     {
       name: "brand",
       description: "見出しを社の色にする",
@@ -76,7 +79,9 @@ test("test_normal_when_folder_missing", async () => {
   const result = await callTool({ client, name: "list_templates", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  expect(JSON.parse(result.texts[0] ?? "").templates).toEqual([]);
+  expect(
+    valueAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["templates"] }),
+  ).toEqual([]);
   expect(existsSync(templatesDir)).toBe(false);
 });
 

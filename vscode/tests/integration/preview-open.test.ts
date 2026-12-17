@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import { unchecked } from "../unchecked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   audit,
   CODE_WRAP_MEDIA_CONFIG,
@@ -1205,16 +1206,20 @@ suite("プレビューを開く", () => {
     // 検証
     assert.strictEqual(recordedPanels().length, 0);
     assert.strictEqual(await tagRequestCount(), 0);
-    const manifest = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON;
+    const manifest: unknown =
+      vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON;
     assert.ok(
-      JSON.stringify(manifest.contributes.menus["editor/title"]).includes(
-        "editorLangId == markdown",
-      ),
+      JSON.stringify(
+        valueAt({
+          value: manifest,
+          path: ["contributes", "menus", "editor/title"],
+        }),
+      ).includes("editorLangId == markdown"),
     );
     assert.ok(
-      JSON.stringify(manifest.contributes.keybindings).includes(
-        "editorLangId == markdown",
-      ),
+      JSON.stringify(
+        valueAt({ value: manifest, path: ["contributes", "keybindings"] }),
+      ).includes("editorLangId == markdown"),
     );
   });
   // 動画・音声のパスを、文書のフォルダかアセットのルートにあるファイルの Webview の URL に替える
@@ -1273,15 +1278,23 @@ suite("プレビューを開く", () => {
     }).catch(() => undefined);
     assert.deepStrictEqual(await readSources(), expected);
     // 再生してから 1 秒後: 動画は進み、音声は読み込めている
-    const played = Object.fromEntries(
+    const played: unknown = Object.fromEntries(
       (await inspect({ selector: "audio, video", play: true })).map(
         (element) => [element.attributes["aria-label"], element],
       ),
     );
-    const videoTime = played.動画?.currentTime ?? 0;
+    const videoTime = Number(
+      valueAt({ value: played, path: ["動画", "currentTime"] }) ?? 0,
+    );
     assert.ok(videoTime >= 0.5, `動画: ${videoTime}`);
-    assert.strictEqual(played.音声?.readyState, 4);
-    assert.strictEqual(played.導入?.readyState, 4);
+    assert.strictEqual(
+      valueAt({ value: played, path: ["音声", "readyState"] }),
+      4,
+    );
+    assert.strictEqual(
+      valueAt({ value: played, path: ["導入", "readyState"] }),
+      4,
+    );
     assert.strictEqual(
       (await inspect({ selector: ".mdmark-notice" })).length,
       0,
