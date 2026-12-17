@@ -1357,7 +1357,7 @@ export const attachMapFlow = ({
   let destroyed = false;
   void document.fonts?.ready.then(() => {
     if (destroyed || !measurer.remeasure()) return;
-    for (const id of Object.keys(sizes)) delete sizes[id];
+    for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
     refresh();
   });
   // 保った選択の強調と印を、初めに描いた図にも当てる
@@ -1396,7 +1396,7 @@ export const attachMapFlow = ({
   };
   /** ノードの中身の開閉（ER 図のテーブルの列）。測った大きさを捨てて配置し直す */
   const toggleNode = (id: string) => {
-    delete sizes[id];
+    Reflect.deleteProperty(sizes, id);
     const set = new Set(state.collapsed);
     if (set.has(id)) set.delete(id);
     else set.add(id);

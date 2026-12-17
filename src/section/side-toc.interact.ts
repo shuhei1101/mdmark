@@ -73,7 +73,9 @@ const MARKDOWN_TYPE = "text/markdown;charset=utf-8";
 
 /** 最初の h1 の文字から、エクスポートのファイルの名前を作る */
 export const markdownFileName = (heading: string | undefined): string => {
-  const name = [...(heading ?? "").replace(UNSAFE_FILE_NAME_PATTERN, "_")]
+  const name = Array.from(
+    (heading ?? "").replace(UNSAFE_FILE_NAME_PATTERN, "_"),
+  )
     .map((char) => {
       const code = char.codePointAt(0) ?? 0;
       return code < CONTROL_CHAR_LIMIT || code === DELETE_CHAR ? "_" : char;

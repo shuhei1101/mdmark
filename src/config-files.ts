@@ -325,7 +325,7 @@ export const validateConfig = ({
     if (checked) {
       config[key] = checked.value;
     } else {
-      delete config[key];
+      Reflect.deleteProperty(config, key);
     }
   }
   return { config: config satisfies CliConfig, issues };

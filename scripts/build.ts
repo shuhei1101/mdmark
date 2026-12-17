@@ -505,16 +505,20 @@ export const writeConfigFeatures = (root: string): boolean => {
     return false;
   }
   const before = readFileSync(path, "utf8");
-  const schema = JSON.parse(before);
-  const features = schema.properties.features;
+  const schema: unknown = JSON.parse(before);
+  const properties = isRecord(schema) ? schema["properties"] : undefined;
+  const features = isRecord(properties) ? properties["features"] : undefined;
+  if (!isRecord(features)) {
+    throw new Error(`${path} に properties.features がありません`);
+  }
   const definitions = Object.entries(FEATURE_DEFINITIONS);
-  features.properties = Object.fromEntries(
+  features["properties"] = Object.fromEntries(
     definitions.map(([name, definition]) => [
       name,
       { type: "boolean", description: definition.description },
     ]),
   );
-  features.default = Object.fromEntries(
+  features["default"] = Object.fromEntries(
     definitions.map(([name, definition]) => [name, definition.default]),
   );
   const after = `${JSON.stringify(schema, null, 2)}\n`;

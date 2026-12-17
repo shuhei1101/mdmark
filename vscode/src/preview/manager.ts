@@ -155,9 +155,9 @@ export const createPreviewManager = ({
   /** パネルのキー（変更前と変更後の組）→ 差分のパネル */
   const diffPanels = new Map<string, PreviewPanel>();
   /** 拡張機能の共通の依存 */
-  let deps: ExtensionDeps;
+  const deps: ExtensionDeps = depsOption;
   /** パネルの数が変わったときに呼ぶ関数 */
-  let onPanelsChange: () => void;
+  const onPanelsChange: () => void = onPanelsChangeOption ?? (() => {});
   /** 最後に表に出たパネル */
   let lastActive: PreviewPanel | undefined;
   /** 見張るファイル → その `FileSystemWatcher`（各パネルの `watched` の和） */
@@ -420,8 +420,6 @@ export const createPreviewManager = ({
     return panel.audit();
   };
 
-  deps = depsOption;
-  onPanelsChange = onPanelsChangeOption ?? (() => {});
   zoom = normalizeZoom(deps.context.globalState.get(PREVIEW_ZOOM_KEY));
 
   return {

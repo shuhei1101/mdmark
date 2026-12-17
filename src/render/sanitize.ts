@@ -97,7 +97,7 @@ const dropDataUrls = ({
     imageAttribute !== undefined &&
     isForbiddenDataUrl(attribs[imageAttribute])
   ) {
-    delete attribs[imageAttribute];
+    Reflect.deleteProperty(attribs, imageAttribute);
   }
   if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
     delete attribs["src"];
@@ -622,7 +622,7 @@ export const sanitizeEmbedded = ({
         if (tagName === "button") {
           next["type"] = "button";
         }
-        delete next[KEEP_CLASS_ATTRIBUTE];
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
         if (keepClasses) {
           keepAuthorClasses(next);
         }
@@ -709,7 +709,7 @@ const filterClasses = ({
 const dropInvalidSourceLine = (next: Record<string, string>): void => {
   const line = next[SOURCE_LINE_ATTRIBUTE];
   if (line !== undefined && !SOURCE_LINE_PATTERN.test(line)) {
-    delete next[SOURCE_LINE_ATTRIBUTE];
+    Reflect.deleteProperty(next, SOURCE_LINE_ATTRIBUTE);
   }
 };
 
@@ -757,9 +757,9 @@ export const sanitize = ({
         const next = own
           ? { ...attribs }
           : dropSyntaxAttributes({ tagName, attribs });
-        delete next[OWN_ATTRIBUTE];
+        Reflect.deleteProperty(next, OWN_ATTRIBUTE);
         const keepClass = own && attribs[KEEP_CLASS_ATTRIBUTE] !== undefined;
-        delete next[KEEP_CLASS_ATTRIBUTE];
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
         if (!keepClass) {
           filterClasses({ next, tagName });
         }

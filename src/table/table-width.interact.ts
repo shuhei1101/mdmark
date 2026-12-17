@@ -68,7 +68,7 @@ const narrowWrappedCodes = (clone: HTMLElement): void => {
     let longest = "";
     for (const part of code.querySelectorAll(".mdmark-code-wrap-part")) {
       const text = part.textContent ?? "";
-      if ([...text].length > [...longest].length) {
+      if (Array.from(text).length > Array.from(longest).length) {
         longest = text;
       }
     }

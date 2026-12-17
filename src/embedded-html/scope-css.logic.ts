@@ -34,7 +34,7 @@ const stripComments = (css: string): string => {
   while (index < css.length) {
     const next = skipQuoted({ css, start: index });
     if (next === index) {
-      result += css[index];
+      result += css.charAt(index);
       index += 1;
     } else {
       result += css.startsWith("/*", index) ? " " : css.slice(index, next);

@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MdmarkRendered } from "../../../src/mount.ts";
+import { isRecord } from "../../../src/shared/narrow.logic.ts";
 import { distUrl } from "../preview/html.ts";
 
 /** 配布物の公開関数 `renderForMount`（インターフェース定義『書き出す文書を描く』） */
@@ -124,8 +125,10 @@ export const loadDistRenderer = async ({
   const file = saved.file;
   // 拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
   const specifier = pathToFileURL(file).href;
-  const module: Record<string, unknown> = await import(specifier);
-  const renderForMount = module["renderForMount"];
+  const module: unknown = await import(specifier);
+  const renderForMount = isRecord(module)
+    ? module["renderForMount"]
+    : undefined;
   if (!isRenderForMount(renderForMount)) return { kind: "unsupported" };
   return { kind: "ok", renderForMount };
 };

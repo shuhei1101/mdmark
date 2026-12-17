@@ -358,16 +358,12 @@ functions:
     summary: '`mdmark serve` のプロセスの環境変数からテンプレートのフォルダを決め、一覧を返却する'
     scope: public
     is_async: true
-    args:
-      - name: context
-        type: ToolContext
-        required: true
-        description: ツールの前提
+    args: []
     returns:
       type: Promise<ToolOutput>
       description: '`json` が `{ templates }`'
     process: |-
-      1. `resolveTemplatesDir`（`env` は `process.env`、`home` は `os.homedir()`）でテンプレートのフォルダを決める
+      1. `resolveTemplatesDir`（`env` は `process.env`、`home` は `os.homedir()`）でテンプレートのフォルダを決める。ツールの前提（`ToolContext`）は使用しないため受けない
       2. `listTemplates` の結果を `templates` で返却する
     unit_tests:
       - name: test_run_list_templates

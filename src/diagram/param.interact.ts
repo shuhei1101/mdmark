@@ -109,16 +109,20 @@ const attachParam = ({
     code.textContent = json;
   };
 
+  /** 今の値をクリップボードへ写し、写せたかを知らせる */
+  const copyValue = async (): Promise<void> => {
+    const json = paramJson({ knob: definition.knob, value });
+    try {
+      await navigator.clipboard.writeText(json);
+      notify({ state: "copied", json });
+    } catch {
+      notify({ state: "failed", json });
+    }
+  };
   copyButton.addEventListener(
     "click",
-    async () => {
-      const json = paramJson({ knob: definition.knob, value });
-      try {
-        await navigator.clipboard.writeText(json);
-        notify({ state: "copied", json });
-      } catch {
-        notify({ state: "failed", json });
-      }
+    () => {
+      void copyValue();
     },
     { signal },
   );

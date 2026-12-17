@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { build, type Metafile } from "esbuild";
 import { parse } from "yaml";
 import { type GuideEntry, parseGuideIndex } from "../src/plugin/guide.ts";
-import { isRecord } from "../src/shared/narrow.logic.ts";
+import { arrayOf, isRecord, isString } from "../src/shared/narrow.logic.ts";
 import {
   bundleDefines,
   listBundledPackages,
@@ -97,6 +97,14 @@ export const checkGuideSource = async ({
 };
 
 /** まとめた入力のソースマップの `sources` から、パッケージの配布物に取り込まれた別のパッケージの名前を、名前の順に返却する。まとめたパッケージ自身は含めない */
+/** source map の `sources`（文字の並びでなければ空） */
+const mapSourcesOf = (mapPath: string): string[] => {
+  const map: unknown = JSON.parse(readFileSync(mapPath, "utf8"));
+  return isRecord(map) && arrayOf(isString)(map["sources"])
+    ? map["sources"]
+    : [];
+};
+
 export const listEmbeddedPackages = ({
   metafile,
   root,
@@ -116,10 +124,7 @@ export const listEmbeddedPackages = ({
     if (!existsSync(mapPath)) {
       continue;
     }
-    const { sources = [] }: { sources?: string[] } = JSON.parse(
-      readFileSync(mapPath, "utf8"),
-    );
-    for (const source of sources) {
+    for (const source of mapSourcesOf(mapPath)) {
       const index = source.lastIndexOf(NODE_MODULES_SEGMENT);
       if (index < 0) {
         continue;

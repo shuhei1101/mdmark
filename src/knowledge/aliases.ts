@@ -632,7 +632,7 @@ const recordsOf = ({
     });
     return undefined;
   }
-  return list.map((...[record, position]) => ({
+  return list.map((...[record, position]: [unknown, number]) => ({
     record,
     path: `${recordsKey}[${String(position)}]`,
   }));

@@ -514,7 +514,6 @@ const stubSettingsDir = async (): Promise<string> => {
 test("test_run_list_templates", async () => {
   // 準備
   const { runListTemplates } = await loadTools();
-  const context = await createContext();
   const templatesDir = await stubSettingsDir();
   await writeFiles({
     root: templatesDir,
@@ -525,7 +524,7 @@ test("test_run_list_templates", async () => {
     },
   });
   // 実行
-  const result = await runListTemplates(context);
+  const result = await runListTemplates();
   // 検証
   expect(result.json["templates"]).toEqual([
     {

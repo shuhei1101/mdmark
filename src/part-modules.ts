@@ -207,7 +207,7 @@ export const setPartModuleLoader = ({
 }): void => {
   if (!PART_LOADER_NAMES.includes(name)) {
     throw new TypeError(
-      `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${String(name)}`,
+      `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${name}`,
     );
   }
   if (typeof loader !== "function") {

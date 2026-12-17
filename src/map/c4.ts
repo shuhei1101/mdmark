@@ -1,4 +1,4 @@
-import { oneOf } from "../shared/narrow.logic.ts";
+import { entryOf, oneOf } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import type { MapOverride } from "./layout.ts";
 import { mapC4BoundaryTitle, mapClosedGroupSize } from "./map.part.ts";
@@ -113,7 +113,7 @@ const C4_LABELS = {
 } as const;
 
 /** C4 図のノードの種類（設定の map.kinds に重ねる。キーは設定と重ならない名前） */
-export const MAP_C4_KINDS = {
+export const MAP_C4_KINDS: Readonly<Record<string, MapKind>> = {
   "mdmark-c4-person": {
     label: C4_LABELS.person,
     icon: "user",
@@ -149,27 +149,30 @@ export const MAP_C4_KINDS = {
     color: "gray",
   },
   ...Object.fromEntries(
-    (["container", "component"] as const).flatMap((base) =>
-      (
-        [
-          ["", { shape: "rect" }],
-          ["_db", { icon: "database", shape: "rect" }],
-          ["_queue", { shape: "pill" }],
-        ] as const
-      ).flatMap(([suffix, look]) => [
-        [`mdmark-c4-${base}${suffix}`, { label: C4_LABELS[base], ...look }],
-        [
-          `mdmark-c4-${base}${suffix}-ext`,
-          {
-            label: C4_LABELS[base].replace("[", "[External "),
-            ...look,
-            color: "gray",
-          },
-        ],
-      ]),
+    (["container", "component"] as const).flatMap(
+      (base): Array<[string, MapKind]> =>
+        (
+          [
+            ["", { shape: "rect" }],
+            ["_db", { icon: "database", shape: "rect" }],
+            ["_queue", { shape: "pill" }],
+          ] as const
+        ).flatMap(
+          ([suffix, look]): Array<[string, MapKind]> => [
+            [`mdmark-c4-${base}${suffix}`, { label: C4_LABELS[base], ...look }],
+            [
+              `mdmark-c4-${base}${suffix}-ext`,
+              {
+                label: C4_LABELS[base].replace("[", "[External "),
+                ...look,
+                color: "gray",
+              },
+            ],
+          ],
+        ),
     ),
   ),
-} satisfies Record<string, MapKind>;
+};
 
 /** 技術の引数を持つ要素の種類の行（`[Container: Node.js]`） */
 const kindLabelOf = (element: C4Element): string | undefined => {
@@ -470,7 +473,7 @@ export const c4ToFlowchart = (
     const name = label === undefined ? base : `${base}--${element.id}`;
     if (label !== undefined)
       kinds[name] = {
-        ...MAP_C4_KINDS[base satisfies keyof typeof MAP_C4_KINDS],
+        ...entryOf({ table: MAP_C4_KINDS, key: base }),
         label,
       };
     return {

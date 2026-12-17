@@ -352,6 +352,28 @@ const validateStep = ({
   STEP_CHECKS[kind](check);
 };
 
+/** `validateStep` で確かめ、ずれが無ければ手順として受ける判定の関数を作る */
+const stepGuard =
+  ({
+    where,
+    problem,
+  }: {
+    where: string;
+    problem: (args: { where: string; message: string }) => void;
+  }) =>
+  (item: unknown): item is MigrationStep => {
+    let found = 0;
+    validateStep({
+      item,
+      where,
+      problem: (args) => {
+        found += 1;
+        problem(args);
+      },
+    });
+    return found === 0;
+  };
+
 /** 読み込んだ `steps.yaml` を `schemas/mdmark.steps.schema.json` と同じ構造で検め、構造の合う手順と、合わないところ 1 つ 1 文を返却する */
 export const validateSteps = ({
   raw,
@@ -387,11 +409,14 @@ export const validateSteps = ({
     });
     return { steps: [], problems };
   }
+  const checked: MigrationStep[] = [];
   for (const [index, item] of steps.entries()) {
-    validateStep({ item, where: `steps[${String(index)}]`, problem });
+    if (stepGuard({ where: `steps[${String(index)}]`, problem })(item)) {
+      checked.push(item);
+    }
   }
   return {
-    steps: problems.length === 0 ? (steps satisfies MigrationStep[]) : [],
+    steps: problems.length === 0 ? checked : [],
     problems,
   };
 };
@@ -623,7 +648,9 @@ const stepTouches = (
         index: step.files.includes("index"),
         documents: step.files.includes("documents"),
       };
-    default:
+    case "map_values":
+    case "rename_key":
+    case "set_default":
       return { index: step.file === "index", documents: false };
   }
 };
@@ -787,7 +814,9 @@ export const applyStep = async ({
             stderrLines = lines;
           },
         });
-      default:
+      case "map_values":
+      case "rename_key":
+      case "set_default":
         await editStepYaml({ step, target });
         return [];
     }

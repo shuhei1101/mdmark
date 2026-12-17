@@ -65,6 +65,12 @@ const isFilledString = (value: unknown): value is string => {
   return typeof value === "string" && value !== "";
 };
 
+/** 索引の `docs[].tags` と同じ検査を通るタグの並びか */
+const isIndexTags = (value: unknown): value is (string | MdmarkIndexDocTag)[] =>
+  Array.isArray(value) &&
+  normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags: value }] })
+    .problems.length === 0;
+
 /** 呼ぶ側が解析したフロントマターの値から、`title`・`description`・`aliases`・`tags` のうち型の合うキーだけを取り出す */
 export const readFrontmatterMetadata = (
   value: unknown,
@@ -85,12 +91,8 @@ export const readFrontmatterMetadata = (
     metadata.aliases = aliases;
   }
   // タグの要素は、索引の `docs[].tags` と同じ検査で確かめる
-  if (
-    Array.isArray(tags) &&
-    normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems
-      .length === 0
-  ) {
-    metadata.tags = tags satisfies (string | MdmarkIndexDocTag)[];
+  if (isIndexTags(tags)) {
+    metadata.tags = tags;
   }
   return metadata;
 };

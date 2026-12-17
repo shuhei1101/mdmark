@@ -59,7 +59,7 @@ const shapeError = (extension: MdmarkExtension): string | undefined => {
     typeof extension.directive !== "string" ||
     !MARK_NAME_PATTERN.test(extension.directive)
   ) {
-    return `directive がマーカーの名前の書式に合わない: ${String(extension.directive)}`;
+    return `directive がマーカーの名前の書式に合わない: ${extension.directive}`;
   }
   if (typeof extension.load !== "function") {
     return "load が関数でない";

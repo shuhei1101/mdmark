@@ -137,7 +137,7 @@ const columnsBoundaries = ({
   const tokens = state.tokens;
   const count = range.separators.length + 1;
   const pieces = splitSlots(
-    renderLayoutColumns({ columns: Array(count).fill(SLOT_MARKER) }),
+    renderLayoutColumns({ columns: Array<string>(count).fill(SLOT_MARKER) }),
   );
   const boundary = ({
     index,

@@ -604,7 +604,7 @@ export type ColumnLines = {
 
 /** 行の文字数（コードポイントの数）が `LONG_COLUMN_CHARS` 以上か */
 const isLongLine = (line: string): boolean =>
-  [...line].length >= LONG_COLUMN_CHARS;
+  Array.from(line).length >= LONG_COLUMN_CHARS;
 
 /** 本文のセルが全て短い値でなく、見出しか本文のセルの行のどれかが `LONG_COLUMN_CHARS` 文字以上の列の位置を、小さい順に返却する */
 export const findLongColumns = (columns: ColumnLines[]): number[] =>

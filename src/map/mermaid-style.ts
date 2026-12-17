@@ -184,7 +184,7 @@ const nodeStylesOf = (
   for (const [id, colors] of Object.entries(reading.styled))
     nodes[id] = { ...nodes[id], ...colors };
   for (const [id, colors] of Object.entries(nodes))
-    if (Object.keys(colors).length === 0) delete nodes[id];
+    if (Object.keys(colors).length === 0) Reflect.deleteProperty(nodes, id);
   return nodes;
 };
 

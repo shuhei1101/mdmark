@@ -1,4 +1,9 @@
-import { isRecord } from "../shared/narrow.logic.ts";
+import {
+  isRecord,
+  isString,
+  objectOf,
+  orUndefined,
+} from "../shared/narrow.logic.ts";
 /** `mount` の `diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
 export const diffModes = ["button", "open", "blocks", "side-by-side"] as const;
 
@@ -32,6 +37,12 @@ export type DiffSource = {
   /** そのリビジョンの Markdown を返却する */
   content: (target: DiffContentTarget) => Promise<string>;
 };
+
+/** 検めた後のリビジョンの構造か */
+const isDiffRevision = objectOf({
+  required: { id: isString, at: isString },
+  optional: { label: orUndefined(isString), author: orUndefined(isString) },
+});
 
 /** 値が任意の文字列の項目として正しいか（無いか文字列） */
 const isOptionalString = (value: unknown): boolean => {
@@ -76,7 +87,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
     }
     ids.add(revision["id"]);
   });
-  return value satisfies DiffRevision[];
+  return value.filter(isDiffRevision);
 };
 
 /** `diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */

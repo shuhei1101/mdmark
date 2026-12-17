@@ -36,7 +36,7 @@ export const wrapTableCodes = (root: HTMLElement): void => {
       (node) => node.nodeType === Node.TEXT_NODE,
     );
     const text = code.textContent ?? "";
-    if (!onlyText || [...text].length <= max) {
+    if (!onlyText || Array.from(text).length <= max) {
       continue;
     }
     const nodes = codeWrapParts({ text, start, max }).flatMap(

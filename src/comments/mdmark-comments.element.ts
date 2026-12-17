@@ -20,6 +20,10 @@ import {
   type MdmarkSelectionAction,
 } from "./spec.ts";
 
+/** 要素のイベントの名前 `K` の `detail` の型 */
+type EventDetail<K extends keyof HTMLElementEventMap> =
+  HTMLElementEventMap[K] extends CustomEvent<infer D> ? D : never;
+
 /** コメントの編集のイベントの値 */
 export type MdmarkCommentEditDetail = {
   /** 編集したコメントの `id` */
@@ -431,15 +435,21 @@ export class MdmarkCommentsElement extends BaseElement {
 
   /** `load` は指定されたコメントを返却し、保存・修正・削除はそれぞれのイベントを送信する読み込みと保存の関数 */
   #store(comments: MdmarkComment[]): MdmarkCommentStore {
-    const send = <T>({ type, detail }: { type: string; detail: T }): void => {
+    const send = <K extends keyof HTMLElementEventMap>({
+      type,
+      detail,
+    }: {
+      type: K;
+      detail: EventDetail<K>;
+    }): void => {
       this.dispatchEvent(
-        new CustomEvent<T>(type, { detail, bubbles: true, composed: true }),
+        new CustomEvent(type, { detail, bubbles: true, composed: true }),
       );
     };
     return {
       load: () => Promise.resolve(comments),
       save: ({ comment }) => {
-        send<MdmarkCommentDraft>({
+        send({
           type: "mdmark-comment-save",
           detail: comment,
         });
@@ -448,7 +458,7 @@ export class MdmarkCommentsElement extends BaseElement {
       ...(this.#editable
         ? {
             update: ({ id, body }: { id: string; body: string }) => {
-              send<MdmarkCommentEditDetail>({
+              send({
                 type: "mdmark-comment-edit",
                 detail: {
                   id,
@@ -462,7 +472,7 @@ export class MdmarkCommentsElement extends BaseElement {
       ...(this.#removable
         ? {
             remove: ({ id }: { id: string }) => {
-              send<MdmarkCommentRemoveDetail>({
+              send({
                 type: "mdmark-comment-remove",
                 detail: { id },
               });

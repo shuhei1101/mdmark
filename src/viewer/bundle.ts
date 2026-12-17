@@ -48,12 +48,15 @@ export const restoreAssets = ({
 const requireElement = <T extends Element>({
   parent,
   selector,
+  type,
 }: {
   parent: ParentNode;
   selector: string;
+  /** 参照する要素の種類（`instanceof` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const element = parent.querySelector<T>(selector);
-  if (!element) {
+  const element = parent.querySelector(selector);
+  if (!(element instanceof type)) {
     throw new Error(`画面の要素がありません: ${selector}`);
   }
   return element;
@@ -122,31 +125,38 @@ export const startBundle = ({
     }
   };
   const win = doc.defaultView ?? window;
-  const side = requireElement<HTMLElement>({
+  const side = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: ".mdmark-bundle-side",
   });
-  const panel = requireElement<HTMLDialogElement>({
+  const panel = requireElement({
+    type: HTMLDialogElement,
     parent: doc,
     selector: ".mdmark-bundle-panel",
   });
-  const panelBody = requireElement<HTMLElement>({
+  const panelBody = requireElement({
+    type: HTMLElement,
     parent: panel,
     selector: "[data-panel-body]",
   });
-  const openButton = requireElement<HTMLButtonElement>({
+  const openButton = requireElement({
+    type: HTMLButtonElement,
     parent: doc,
     selector: "[data-panel-open]",
   });
-  const closeButton = requireElement<HTMLButtonElement>({
+  const closeButton = requireElement({
+    type: HTMLButtonElement,
     parent: panel,
     selector: "[data-panel-close]",
   });
-  const barTitle = requireElement<HTMLElement>({
+  const barTitle = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: "[data-bar-title]",
   });
-  const view = requireElement<HTMLElement>({
+  const view = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: "[data-doc-view]",
   });

@@ -75,7 +75,7 @@ const visitAll = ({
   nodes: unknown;
   scope: ReadonlySet<string>;
 }): Visit[] =>
-  Array.isArray(nodes) ? nodes.map((node) => ({ node, scope })) : [];
+  Array.isArray(nodes) ? nodes.map((node: unknown) => ({ node, scope })) : [];
 
 /** フィルタが `length` か確かめる */
 const assertFilter = ({

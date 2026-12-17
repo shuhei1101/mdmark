@@ -249,7 +249,7 @@ const previewConfigOf = (config: MdmarkConfig | undefined): MdmarkConfig => {
 const detachAll = (detachers: Detachers): void => {
   for (const key of DETACH_ORDER) {
     const detach = detachers[key];
-    delete detachers[key];
+    Reflect.deleteProperty(detachers, key);
     detach?.();
   }
 };

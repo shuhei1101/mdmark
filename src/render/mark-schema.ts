@@ -150,6 +150,7 @@ const exampleOfType = ({
       return Math.max(resolved.minimum ?? 1, 1);
     case "boolean":
       return false;
+    case undefined:
     default:
       return null;
   }
@@ -220,6 +221,7 @@ const expectedOfType = (resolved: MarkSchema): string => {
         : "数";
     case "boolean":
       return "`true` か `false`";
+    case undefined:
     default:
       return "値";
   }
@@ -268,6 +270,7 @@ const matchesType = ({
       return typeof value === "string";
     case "boolean":
       return typeof value === "boolean";
+    case undefined:
     default:
       return false;
   }
@@ -561,7 +564,7 @@ export const validateMarkOptions = ({
     // 機能のマーカーのキーは、設定の `features` の機能の名前に照らす
     for (const key of Object.keys(checked)) {
       if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
-        delete checked[key];
+        Reflect.deleteProperty(checked, key);
         result.unknownKeys.push(key);
       }
     }

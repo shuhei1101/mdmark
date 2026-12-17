@@ -126,11 +126,18 @@ export const toRequest = ({
   const chunks = req[Symbol.asyncIterator]();
   const body = new ReadableStream<Uint8Array>({
     pull: async (controller) => {
-      const { value, done } = await chunks.next();
-      if (done === true) {
+      const next: IteratorResult<unknown> = await chunks.next();
+      if (next.done === true) {
         controller.close();
       } else {
-        controller.enqueue(value);
+        // 要求の本文は Buffer（Uint8Array）の塊で届く
+        controller.enqueue(
+          next.value instanceof Uint8Array
+            ? next.value
+            : new TextEncoder().encode(
+                typeof next.value === "string" ? next.value : "",
+              ),
+        );
       }
     },
     cancel: () => {

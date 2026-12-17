@@ -190,12 +190,12 @@ const loadLibraryModule = ({
 };
 
 /** モジュールの `draw` を呼ぶ。`draw` が関数でなければ例外を投げる */
-const callDraw = async <T extends { slot: HTMLElement }>({
+const callDraw = async ({
   module,
   args,
 }: {
   module: { draw?: unknown };
-  args: T;
+  args: { slot: HTMLElement } & Record<string, unknown>;
 }): Promise<void> => {
   const { draw } = module;
   if (typeof draw !== "function") {

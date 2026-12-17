@@ -1196,12 +1196,14 @@ const cellPartOf = (
 const cellLinesOf = (
   inline: Token | undefined,
 ): { lines: string[]; compact: boolean } => {
-  const parts: string[] = [""];
+  const parts: string[] = [];
+  let current = "";
   let onlyCode = true;
   let hasCode = false;
   for (const child of inline?.children ?? []) {
     if (isBreakToken(child)) {
-      parts.push("");
+      parts.push(current);
+      current = "";
       continue;
     }
     const part = cellPartOf(child);
@@ -1209,8 +1211,9 @@ const cellLinesOf = (
     if (!part.code && !part.blank) {
       onlyCode = false;
     }
-    parts[parts.length - 1] += part.text;
+    current += part.text;
   }
+  parts.push(current);
   const lines = parts
     .flatMap((part) => part.split(BREAK_IN_TEXT))
     .map((line) => line.trim())

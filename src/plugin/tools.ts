@@ -210,9 +210,7 @@ const templatesDir = (): string =>
   resolveTemplatesDir({ env: process.env, home: homedir() });
 
 /** CSS のテンプレートの一覧を返却する: テンプレートのフォルダの索引の行を、CSS の絶対パスを付けて返却する */
-export const runListTemplates = async (
-  _context: ToolContext,
-): Promise<ToolOutput> => {
+export const runListTemplates = async (): Promise<ToolOutput> => {
   return { json: { templates: await listTemplates(templatesDir()) } };
 };
 
@@ -451,7 +449,7 @@ export const TOOLS: ToolDefinition[] = [
       required: [],
       additionalProperties: false,
     },
-    run: ({ context }) => runListTemplates(context),
+    run: () => runListTemplates(),
     annotations: { readOnlyHint: true },
   },
   {

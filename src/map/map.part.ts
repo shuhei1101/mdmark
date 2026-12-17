@@ -459,7 +459,7 @@ const markTerms = ({
   while (at < text.length) {
     const word = words.find((item) => text.startsWith(item, at));
     if (word === undefined) {
-      out += text[at];
+      out += text.charAt(at);
       at += 1;
     } else {
       out += `{{${word}}}`;
@@ -492,7 +492,7 @@ const markTipTerms = ({
           text.startsWith(escapeHtml(item), at),
         );
         if (word === undefined) {
-          out += text[at];
+          out += text.charAt(at);
           at += 1;
           continue;
         }
@@ -1956,7 +1956,8 @@ const renderSeqRow = ({
       return renderSectionRow({ context, place: { row, at } });
     case "note":
       return renderNoteRow({ context, place: { note: row.note, at } });
-    default:
+    case "gap":
+    case "message":
       return EMPTY_ROW;
   }
 };
@@ -3512,7 +3513,7 @@ const isWideChar = (char: string): boolean => {
 
 /** メンバーの等幅の文字の幅の見積もり（全角を `charWide`、半角を `charNarrow`） */
 export const mapClassTextWidth = (text: string): number =>
-  [...text].reduce(
+  Array.from(text).reduce(
     (...[sum, char]) =>
       sum + (isWideChar(char) ? MAP_CLASS.charWide : MAP_CLASS.charNarrow),
     0,
@@ -4973,7 +4974,8 @@ const axisGridItemKept = ({
     }
     case "journey":
       return [key];
-    default:
+    case "block":
+    case "gantt":
       return [
         key,
         ...grid.links.flatMap((link) =>

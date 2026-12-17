@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metafile, Plugin } from "esbuild";
+import { isRecord, isString, objectOf } from "../src/shared/narrow.logic.ts";
 
 /** 利用側のブラウザが読み込む JS のまとめの target（esbuild に指定するブラウザのバージョン） */
 export const BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
@@ -12,15 +13,24 @@ export const NODE_BANNER = [
   'import { createRequire as __createRequire } from "node:module";',
   "const require = __createRequire(import.meta.url);",
 ].join("\n");
+/** `package.json` の `version`・`license` を持つか */
+const isPackageLicense = objectOf({
+  required: { version: isString, license: isString },
+});
+
 /** まとめるときに `define` で埋める値: mdmark のバージョンと、まとめる lucide のバージョン（mdmark の `package.json` の `dependencies`。まとめる場所 `root` によらない） */
 export const bundleDefines = (version: string): Record<string, string> => {
-  const manifest: { dependencies?: Record<string, string> } = JSON.parse(
+  const manifest: unknown = JSON.parse(
     readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
   );
+  const dependencies = isRecord(manifest)
+    ? manifest["dependencies"]
+    : undefined;
+  const lucide = isRecord(dependencies) ? dependencies["lucide"] : undefined;
   return {
     __MDMARK_VERSION__: JSON.stringify(version),
     __MDMARK_LUCIDE_VERSION__: JSON.stringify(
-      manifest.dependencies?.["lucide"] ?? "",
+      typeof lucide === "string" ? lucide : "",
     ),
   };
 };
@@ -66,9 +76,12 @@ export const readLicenseBlock = ({
   name: string;
 }): string => {
   const dir = join(root, "node_modules", name);
-  const pkg: { version: string; license: string } = JSON.parse(
+  const pkg: unknown = JSON.parse(
     readFileSync(join(dir, "package.json"), "utf8"),
   );
+  if (!isPackageLicense(pkg)) {
+    throw new Error(`package.json に version・license が無い: ${name}`);
+  }
   const licenseFile = readdirSync(dir).find((file) =>
     LICENSE_FILE_PATTERN.test(file),
   );

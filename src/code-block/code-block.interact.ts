@@ -82,7 +82,7 @@ export const attachCodeCopy = (root: HTMLElement): (() => void) => {
     }
   }
   const timers = new Map<Element, ReturnType<typeof setTimeout>>();
-  const onClick = async (event: Event): Promise<void> => {
+  const copyOnClick = async (event: Event): Promise<void> => {
     const button = findCopyButton(event.target);
     const meta = button?.closest(".mdmark-code-meta");
     const block = button?.closest(".mdmark-code");
@@ -101,6 +101,10 @@ export const attachCodeCopy = (root: HTMLElement): (() => void) => {
     } else {
       setState({ meta, state: "failed" });
     }
+  };
+  /** 押したボタンの写しを始める（写し終えるのは待たない） */
+  const onClick = (event: Event): void => {
+    void copyOnClick(event);
   };
   root.addEventListener("click", onClick);
   return () => {

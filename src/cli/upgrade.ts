@@ -425,7 +425,8 @@ const assertNoUnreleasedSteps = async ({
     join(packageDir, "migrations", "next", "steps.yaml"),
     "utf8",
   ).catch(() => undefined);
-  const steps = text === undefined ? undefined : parse(text)?.steps;
+  const parsed: unknown = text === undefined ? undefined : parse(text);
+  const steps = isRecord(parsed) ? parsed["steps"] : undefined;
   if (Array.isArray(steps) && steps.length > 0) {
     throw new CliError(
       `この develop のビルド（${cliVersion}）は、出していないバージョンの移行の手順を持ちます。npx github:shuhei1101/mdmark#${releaseVersionOf(cliVersion)} upgrade のように、タグを指定した mdmark で呼んでください。`,

@@ -14,7 +14,7 @@ export const splitKeys = (text: string): string[] => {
   const keys: string[] = [];
   let current = "";
   for (let at = 0; at < text.length; at++) {
-    const char = text[at];
+    const char = text.charAt(at);
     if (char !== "+") {
       current += char;
       continue;

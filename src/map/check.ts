@@ -1,4 +1,4 @@
-import { isRecord } from "../shared/narrow.logic.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { parseArchitecture } from "./architecture.ts";
 import { type AxisGrid, parseAxisGrid } from "./axis-grid.ts";
 import { parseC4 } from "./c4.ts";
@@ -402,6 +402,15 @@ const sequenceIds = ({
 };
 
 /** 図の種類ごとに Mermaid を読み、ID を集める */
+/** C4 の図の種類か */
+const isC4Kind = oneOf([
+  "C4Context",
+  "C4Container",
+  "C4Component",
+  "C4Dynamic",
+  "C4Deployment",
+] as const);
+
 export const mermaidIdsOf = ({
   kind,
   source,
@@ -416,7 +425,7 @@ export const mermaidIdsOf = ({
 }): MermaidIds => {
   const { mermaid, line, data, idLinks } = source;
   if (isAxisGridKind(kind)) return axisGridIds({ kind, mermaid, line });
-  if (kind.startsWith("C4")) return c4Ids({ mermaid, line });
+  if (isC4Kind(kind)) return c4Ids({ mermaid, line });
   switch (kind) {
     case "flowchart":
       return flowchartIds({ mermaid, line, idLinks });
@@ -430,7 +439,7 @@ export const mermaidIdsOf = ({
       return architectureIds({ mermaid, line });
     case "mindmap":
       return mindmapIds({ mermaid, line });
-    default:
+    case "sequenceDiagram":
       return sequenceIds({ mermaid, line });
   }
 };

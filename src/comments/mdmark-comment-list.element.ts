@@ -1,7 +1,10 @@
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderCommentList } from "./comment-list.part.ts";
-import type { MdmarkCommentEditDetail } from "./mdmark-comments.element.ts";
+
+/** 要素のイベントの名前 `K` の `detail` の型 */
+type EventDetail<K extends keyof HTMLElementEventMap> =
+  HTMLElementEventMap[K] extends CustomEvent<infer D> ? D : never;
 
 /** 一覧のコメント（`comments` の要素） */
 export type MdmarkCommentListItem = {
@@ -688,7 +691,7 @@ export class MdmarkCommentListElement extends BaseElement {
     }
     const restore = target.closest<HTMLButtonElement>("button[data-restore]");
     if (restore) {
-      this.#send<MdmarkCommentRestoreDetail>({
+      this.#send({
         type: "mdmark-comment-restore",
         detail: {
           id: restore.dataset["restore"] ?? "",
@@ -703,7 +706,7 @@ export class MdmarkCommentListElement extends BaseElement {
   #handleItemClick(target: Element): void {
     const main = target.closest<HTMLElement>(".mdmark-comment-list-main");
     if (main) {
-      this.#send<MdmarkCommentLocateDetail>({
+      this.#send({
         type: "mdmark-comment-locate",
         detail: {
           id: main.dataset["id"] ?? "",
@@ -713,7 +716,7 @@ export class MdmarkCommentListElement extends BaseElement {
     }
     const action = target.closest<HTMLButtonElement>("button[data-action]");
     if (action) {
-      this.#send<MdmarkCommentsActionDetail>({
+      this.#send({
         type: "mdmark-comments-action",
         detail: {
           action: action.dataset["action"] ?? "",
@@ -739,7 +742,7 @@ export class MdmarkCommentListElement extends BaseElement {
     }
     const kind = button.dataset["itemAction"];
     if (kind === "edit" && this.#externalForm) {
-      this.#send<MdmarkCommentEditRequestDetail>({
+      this.#send({
         type: "mdmark-comment-edit-request",
         detail: { id },
       });
@@ -751,7 +754,7 @@ export class MdmarkCommentListElement extends BaseElement {
     } else if (kind === "cancel") {
       this.#cancel(id);
     } else if (kind === "delete") {
-      this.#send<MdmarkCommentDeleteDetail>({
+      this.#send({
         type: "mdmark-comment-delete",
         detail: { id },
       });
@@ -787,7 +790,7 @@ export class MdmarkCommentListElement extends BaseElement {
       this.#selected = all.filter((entry) => chosen.has(entry));
     }
     this.renderNow();
-    this.#send<MdmarkCommentsSelectDetail>({
+    this.#send({
       type: "mdmark-comments-select",
       detail: {
         ids: this.selected,
@@ -820,7 +823,7 @@ export class MdmarkCommentListElement extends BaseElement {
         `${EDITOR_SELECTOR}[data-id="${CSS.escape(item.id)}"]`,
       )?.value ?? "";
     if (value !== this.#bodyOf(item)) {
-      const accepted = this.#send<MdmarkCommentEditDetail>({
+      const accepted = this.#send({
         type: "mdmark-comment-edit",
         detail: { id: item.id, body: value },
         cancelable: true,
@@ -843,17 +846,17 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   /** 要素から `CustomEvent` を送信し、取り消されなかったかを返却する */
-  #send<T>({
+  #send<K extends keyof HTMLElementEventMap>({
     type,
     detail,
     cancelable = false,
   }: {
-    type: string;
-    detail: T;
+    type: K;
+    detail: EventDetail<K>;
     cancelable?: boolean;
   }): boolean {
     return this.dispatchEvent(
-      new CustomEvent<T>(type, {
+      new CustomEvent(type, {
         detail,
         bubbles: true,
         composed: true,

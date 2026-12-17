@@ -334,7 +334,7 @@ export const attachTermTips = ({
   };
   /** コマンドのコピーのボタン: 同じ区分のコマンドをクリップボードへ書き込み、ボタンとスクリーンリーダー向けの要素で通知する */
   const copyTimers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
-  const onCopyClick = async (event: Event): Promise<void> => {
+  const copyOnClick = async (event: Event): Promise<void> => {
     const button =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>("button.mdmark-term-tip-copy")
@@ -357,6 +357,10 @@ export const attachTermTips = ({
     } else {
       setCopyState({ button, state: "failed" });
     }
+  };
+  /** 押したボタンのコマンドの写しを始める（写し終えるのは待たない） */
+  const onCopyClick = (event: Event): void => {
+    void copyOnClick(event);
   };
   root.addEventListener("click", onCopyClick);
   document.addEventListener("keydown", onKeydown);

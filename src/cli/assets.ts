@@ -82,7 +82,7 @@ const lineFinder = (
   lineOf: (offset: number) => number;
 } => {
   const lineStarts = [0];
-  for (const [index, char] of [...markdown].entries()) {
+  for (const [index, char] of Array.from(markdown).entries()) {
     if (char === "\n") {
       lineStarts.push(index + 1);
     }

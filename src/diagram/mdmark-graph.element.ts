@@ -178,12 +178,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
   }
 
   /** 図の部品に固有の操作を付け、解除する関数を返却する */
-  protected attachPart(_args: {
+  protected abstract attachPart(args: {
     root: HTMLElement;
     definition: Definition;
-  }): () => void {
-    return () => {};
-  }
+  }): () => void;
 
   /** class `mdmark` の要素に HTML を入れて返却する */
   #container(html: string): HTMLElement {
@@ -201,6 +199,11 @@ export class MdmarkGraphElement extends DiagramElement<MdmarkChartDefinition> {
     definition: MdmarkDefinition,
   ): definition is MdmarkChartDefinition {
     return !isParamDefinition(definition);
+  }
+
+  /** グラフは固有の操作を持たない */
+  protected attachPart(): () => void {
+    return () => {};
   }
 }
 

@@ -50,7 +50,7 @@ const nameOf = (entry: CommentListEntry): string => {
   if (entry.quote !== undefined) {
     return entry.quote;
   }
-  const chars = [...entry.body];
+  const chars = Array.from(entry.body);
   return chars.length > LABEL_LENGTH
     ? `${chars.slice(0, LABEL_LENGTH).join("")}…`
     : entry.body;

@@ -1,5 +1,5 @@
 import type { MdmarkMermaidShape } from "../diagram/definition.ts";
-import { defined, oneOf } from "../shared/narrow.logic.ts";
+import { arrayOf, defined, isString, oneOf } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
   Direction,
@@ -229,7 +229,7 @@ export type MeasureText = (text: string) => number;
 
 /** 全角を名前の文字の大きさ、半角を 0.6 倍の幅とみなした 1 行の幅（描くフォントを測れない呼び出しが使用する） */
 export const estimateTextWidth: MeasureText = (text) =>
-  [...text].reduce(
+  Array.from(text).reduce(
     (...[sum, char]) => sum + (isWide(char) ? 1 : 0.6) * LABEL_METRICS.nameSize,
     0,
   );
@@ -1924,7 +1924,7 @@ const routeEdges = ({
         lines: [],
         faded: false,
         ancestors:
-          "ancestors" in box && Array.isArray(box.ancestors)
+          "ancestors" in box && arrayOf(isString)(box.ancestors)
             ? box.ancestors
             : [],
         collapsed: false,

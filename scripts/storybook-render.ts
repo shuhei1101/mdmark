@@ -857,6 +857,21 @@ const isColumnWidths = arrayOf(
 /** 数の並びか */
 const isNumbers = arrayOf(isNumber);
 
+/** 差分の 2 列の行（`SideBySideRow`）か */
+const isSideBySideRow = objectOf({
+  required: { kind: oneOf(["same", "change", "add", "del"] as const) },
+  optional: { before: isString, after: isString },
+});
+
+/** 比べた行（`CompareRow`）か */
+const isCompareRow = objectOf({
+  required: {
+    kind: oneOf(["same", "change", "add", "del"] as const),
+    unit: oneOf(["block", "line", "row"] as const),
+  },
+  optional: { before: isString, after: isString, merged: isString },
+});
+
 /** `TableOptions` か */
 const isTableOptions = objectOf({
   required: { features: arrayOf(isString) },
@@ -1729,7 +1744,7 @@ const mindmapStorySize = ({
   label: string;
   shape: string;
 }) => {
-  const text = [...label].reduce(
+  const text = Array.from(label).reduce(
     (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
     0,
   );
@@ -2157,7 +2172,14 @@ type MapStoryRaw = Pick<
 /** ストーリーの引数 `legend`・`rawable`・`rawShown`・`rawSource` から、図の枠の凡例と Raw を決める */
 const mapStoryRaw = (args: PartArgs): MapStoryRaw => ({
   ...(Array.isArray(args["legend"]) && args["legend"].length > 0
-    ? { legend: args["legend"] }
+    ? {
+        legend: storyValue({
+          value: args["legend"],
+          is: arrayOf(
+            objectOf({ required: { sample: isString, label: isString } }),
+          ),
+        }),
+      }
     : {}),
   ...(args["rawable"] === true ? { rawable: true } : {}),
   ...(args["rawShown"] === true ? { rawShown: true } : {}),
@@ -2680,7 +2702,16 @@ const commentListProps = (
     is: arrayOf(isCommentListEntry),
   }),
   selected: jsonList(args["selected"]),
-  ...(Array.isArray(args["actions"]) ? { actions: args["actions"] } : {}),
+  ...(Array.isArray(args["actions"])
+    ? {
+        actions: storyValue({
+          value: args["actions"],
+          is: arrayOf(
+            objectOf({ required: { key: isString, label: isString } }),
+          ),
+        }),
+      }
+    : {}),
   ...(typeof args["editing"] === "object" && args["editing"] !== null
     ? {
         editing: storyValue({
@@ -3216,7 +3247,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           ? { heading: args["afterHeading"] }
           : {}),
       },
-      rows: Array.isArray(args["rows"]) ? args["rows"] : [],
+      rows: Array.isArray(args["rows"])
+        ? storyValue({ value: args["rows"], is: arrayOf(isSideBySideRow) })
+        : [],
       idPrefix: "story-diff-pair",
       printPair: args["printPair"] === true,
     })}</div>`,
@@ -3225,7 +3258,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     `<div style="container: mdmark / inline-size">${renderCompare({
       names: storyValue({ value: args["names"], is: arrayOf(isString) }),
       texts: Array.isArray(args["texts"])
-        ? args["texts"]
+        ? storyValue({ value: args["texts"], is: arrayOf(isString) })
         : COMPARE_SAMPLE_TEXTS,
       ...(args["mode"] === undefined
         ? {}
@@ -3243,7 +3276,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ...(typeof args["selected"] === "number"
         ? { selected: args["selected"] }
         : {}),
-      rows: Array.isArray(args["rows"]) ? args["rows"] : [],
+      rows: Array.isArray(args["rows"])
+        ? storyValue({ value: args["rows"], is: arrayOf(isCompareRow) })
+        : [],
       idPrefix: "story-compare",
       collapse: storyValue({
         value: args["collapse"],

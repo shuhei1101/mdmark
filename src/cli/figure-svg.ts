@@ -352,7 +352,7 @@ const toXml = (node: AnyNode): string => {
       for (const [lower, name] of Object.entries(SVG_ATTRIBUTES)) {
         const value = element.attribs[lower];
         if (value !== undefined) {
-          delete element.attribs[lower];
+          Reflect.deleteProperty(element.attribs, lower);
           element.attribs[name] = value;
         }
       }

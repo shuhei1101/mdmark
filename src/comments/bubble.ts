@@ -126,6 +126,8 @@ export const attachCommentActions = ({
           void confirmRemove(open);
         }
         break;
+      case undefined:
+        break;
     }
   };
   const canEdit = typeof store.update === "function";

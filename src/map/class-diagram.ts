@@ -159,7 +159,7 @@ const splitSign = (
  * それ以外を開きにし、組になった開きを `<` にする（組にならない開きは `~` のまま）
  */
 const genericText = (text: string): string => {
-  const chars = [...text];
+  const chars = Array.from(text);
   const open: number[] = [];
   for (const [at, char] of chars.entries()) {
     if (char !== "~") continue;

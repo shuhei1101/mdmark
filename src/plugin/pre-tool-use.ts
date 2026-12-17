@@ -61,8 +61,14 @@ export const runPreToolUse = ({
 // まとめた `plugin/scripts/pre-tool-use.js` を入口として実行されたときだけ、標準入力を読み込み切って実行する
 if (import.meta.main) {
   const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk);
+  const input: AsyncIterable<unknown> = process.stdin;
+  for await (const chunk of input) {
+    // 標準入力は文字列を指定しなければ Buffer の塊で届く
+    chunks.push(
+      typeof chunk === "string" || chunk instanceof Uint8Array
+        ? Buffer.from(chunk)
+        : Buffer.alloc(0),
+    );
   }
   process.exitCode = runPreToolUse({
     env: process.env,

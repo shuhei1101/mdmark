@@ -151,7 +151,7 @@ const hasUnknownItem = ({
   return (
     allowed !== undefined &&
     Array.isArray(value) &&
-    value.some((item) => !allowed.includes(item))
+    value.some((item: unknown) => !allowed.some((entry) => entry === item))
   );
 };
 

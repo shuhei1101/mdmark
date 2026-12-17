@@ -733,7 +733,7 @@ export const attachMap = ({
     flowIds: new Map(),
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
-    states: hooks.states ?? new Map(),
+    states: hooks.states ?? new Map<string, Partial<MapState>>(),
   };
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const source = range.querySelector("code")?.textContent ?? "";

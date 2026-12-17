@@ -191,7 +191,7 @@ const stripWithColumns = ({
   let from = 0;
   const keep = (end: number) => {
     for (let at = from; at < end; at += 1) {
-      text += line[at];
+      text += line.charAt(at);
       columns.push(at + shift);
     }
   };
@@ -453,7 +453,8 @@ const pushMarkdown = ({
 /** `table` のマーカーの JSON の引数から種類を読む。読めなければ既定 */
 const tableKindOf = (args: string): TableKind => {
   try {
-    const kind: unknown = JSON.parse(args)?.kind;
+    const parsed: unknown = JSON.parse(args);
+    const kind = isRecord(parsed) ? parsed["kind"] : undefined;
     return kind === "data" || kind === "plain" ? kind : "default";
   } catch {
     return "default";
