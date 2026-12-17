@@ -36,7 +36,9 @@ def main(argv: list[str]) -> int:
     kinds = common.allowed_kinds(row)
     # 配信元の設定に direct_commit が無い: 登録する種類を決められない（マージの前）
     if not kinds:
-        return fail("前提確認", f"{common.TARGET} の配信元の設定に direct_commit.kinds がありません")
+        return fail(
+            "前提確認", f"{common.TARGET} の配信元の設定に direct_commit.kinds がありません"
+        )
     try:
         status, body = common.request("GET", "/settings/sources")
     except RuntimeError as error:
@@ -57,15 +59,23 @@ def main(argv: list[str]) -> int:
 
     # 適用: 今の値を記録 → 送信
     backup = common.SETTINGS.with_name(f"{common.BACKUP_PREFIX}{datetime.now():%Y%m%d-%H%M%S}.json")
-    backup.write_text(json.dumps({"write_api_kinds": current}, ensure_ascii=False), encoding="utf-8")
+    backup.write_text(
+        json.dumps({"write_api_kinds": current}, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"退避: changed（{backup}）")
     status, result = common.request(
         "PATCH",
         f"/settings/sources/{common.TARGET}",
-        {"expectedVersion": body["version"], "source": {"direct_commit": {"write_api_kinds": kinds}}},
+        {
+            "expectedVersion": body["version"],
+            "source": {"direct_commit": {"write_api_kinds": kinds}},
+        },
     )
     if status != 200:
-        return fail("直コミットできる種類の登録", f"PATCH /settings/sources/{common.TARGET}: {status} {result}")
+        return fail(
+            "直コミットできる種類の登録",
+            f"PATCH /settings/sources/{common.TARGET}: {status} {result}",
+        )
     print("直コミットできる種類の登録: changed")
     return 0
 

@@ -12,5 +12,7 @@ with open(TARGET, encoding="utf-8") as f:
 if NEW in text and OLD not in text and os.path.isfile(NEW):
     print(f"mdmark の config: ok（{NEW}）")
     sys.exit(0)
-print(f"mdmark の config: failed（新しいパスの有無 {NEW in text}・古いパスの有無 {OLD in text}・ファイルの有無 {os.path.isfile(NEW)}）")
+print(
+    f"mdmark の config: failed（新しいパスの有無 {NEW in text}・古いパスの有無 {OLD in text}・ファイルの有無 {os.path.isfile(NEW)}）"
+)
 sys.exit(1)

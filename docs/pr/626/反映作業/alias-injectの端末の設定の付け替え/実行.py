@@ -24,7 +24,9 @@ if not os.path.isfile(TARGET):
     sys.exit(1)
 if not dry_run and not os.path.isfile(NEW):
     print("前提確認: failed")
-    print(f"develop の worktree に project-index.yaml が無い（作業 PR のマージと worktree の更新の後に実行する）: {NEW}")
+    print(
+        f"develop の worktree に project-index.yaml が無い（作業 PR のマージと worktree の更新の後に実行する）: {NEW}"
+    )
     sys.exit(1)
 print("前提確認: ok")
 
@@ -40,7 +42,9 @@ if count != 1:
     print(f"書き換える行の数が 1 でない: {count}")
     sys.exit(1)
 after = before.replace(OLD, NEW)
-sys.stdout.writelines(difflib.unified_diff(before.splitlines(True), after.splitlines(True), TARGET, TARGET))
+sys.stdout.writelines(
+    difflib.unified_diff(before.splitlines(True), after.splitlines(True), TARGET, TARGET)
+)
 if dry_run:
     print("config の書き換え: changed")
     sys.exit(0)

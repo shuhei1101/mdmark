@@ -79,6 +79,14 @@ def missing_kinds(doc: object) -> list[str]:
     mapping = doc.get("map") if isinstance(doc, dict) else None
     kinds = mapping.get("kinds") if isinstance(mapping, dict) else None
     lines = mapping.get("lines") if isinstance(mapping, dict) else None
-    names = [name for name, value in KINDS.items() if not isinstance(kinds, dict) or kinds.get(name) != value]
-    names += [name for name, value in LINES.items() if not isinstance(lines, dict) or lines.get(name) != value]
+    names = [
+        name
+        for name, value in KINDS.items()
+        if not isinstance(kinds, dict) or kinds.get(name) != value
+    ]
+    names += [
+        name
+        for name, value in LINES.items()
+        if not isinstance(lines, dict) or lines.get(name) != value
+    ]
     return names

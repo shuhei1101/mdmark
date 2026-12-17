@@ -12,7 +12,7 @@ constants:
       - key: dependency-groups.dev
         value: '`basedpyright`・`ruff`（バージョンは `uv.lock` で固定する）'
       - key: tool.ruff
-        value: '`line-length = 100`・`target-version = "py314"`'
+        value: '`line-length = 100`・`target-version = "py314"`・`include = ["docs/pr/**/*.py"]`（指定しないと `ruff format` が Python でないファイルを含む 1,407 ファイルを対象にする）'
       - key: tool.ruff.lint.select
         value: 規約の雛形の `select` から、preview でしか動かない `PLC2701`・`PLW1514` と、`banned-api` を持たないため働かない `TID251` を除いたもの（`ANN`・`PGH003`・`FBT` を含む）
       - key: tool.ruff.lint.ignore

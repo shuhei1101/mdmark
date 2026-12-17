@@ -1,8 +1,10 @@
 """配布先のリポジトリの docs/rules.yaml を直下の rules.yaml へ移し、rule の相対パスを移した先から辿れる形に直す。"""
+
 from __future__ import annotations
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 import os as _os, sys as _sys  # noqa: E401, E402
+
 if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
     _sys.argv.insert(1, _os.getcwd())
 
@@ -60,7 +62,9 @@ def main() -> int:
     # 計画（--dry-run もここを通る）
     before = old.read_text(encoding="utf-8")
     after = plan(before)
-    sys.stdout.writelines(difflib.unified_diff(before.splitlines(True), after.splitlines(True), str(old), str(new)))
+    sys.stdout.writelines(
+        difflib.unified_diff(before.splitlines(True), after.splitlines(True), str(old), str(new))
+    )
     if dry_run:
         print("索引の移動: changed")
         return 0
@@ -71,7 +75,11 @@ def main() -> int:
         print("検証: failed")
         return 1
     print("検証: ok")
-    result = subprocess.run(["git", "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"], capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"],
+        capture_output=True,
+        text=True,
+    )
     if result.returncode != 0:
         print("索引の移動: failed")
         return 1

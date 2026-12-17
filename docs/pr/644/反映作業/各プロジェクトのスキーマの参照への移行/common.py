@@ -49,7 +49,9 @@ COPIES = {
 }
 # コピーを置くフォルダ（`docs/` へ移したリポジトリと、`dev/` が残るリポジトリ）
 COPY_DIRS = ("schemas", "dev/テンプレート")
-SCHEMA_LINE = re.compile(r"^(?P<indent>\s*)schema: (?P<path>(?:schemas|dev/テンプレート)/(?P<name>[^/\s]+)\.schema\.yaml)\s*$")
+SCHEMA_LINE = re.compile(
+    r"^(?P<indent>\s*)schema: (?P<path>(?:schemas|dev/テンプレート)/(?P<name>[^/\s]+)\.schema\.yaml)\s*$"
+)
 
 
 # mdmark は配信元の定義を project-index.yaml に改名している
@@ -124,7 +126,12 @@ def knowledge_clone():
             in_knowledge = stripped == f"- id: {SOURCE}"
         elif in_knowledge and stripped.startswith("- /"):
             folder = Path(stripped[2:]).parent
-            result = subprocess.run(["git", "-C", str(folder), "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
+            result = subprocess.run(
+                ["git", "-C", str(folder), "rev-parse", "--show-toplevel"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
             return Path(result.stdout.strip()) if result.returncode == 0 else None
     return None
 

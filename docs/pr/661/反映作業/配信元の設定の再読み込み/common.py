@@ -15,12 +15,20 @@ CONFIG_FILE = DEVELOP_WORKTREE / "project-index.yaml"
 
 def call_admin(tool: str, arguments: dict) -> str:
     body = json.dumps(
-        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": tool, "arguments": arguments},
+        }
     ).encode()
     request = urllib.request.Request(
         ADMIN_MCP,
         data=body,
-        headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+        },
     )
     with urllib.request.urlopen(request, timeout=120) as response:
         result = json.load(response)

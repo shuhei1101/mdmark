@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """配信元の登録が触る端末の設定と dev-docs の管理の MCP に、読み取りだけでつながるかを確かめる。"""
+
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ def main() -> int:
     try:
         yaml.safe_load(SETTINGS.read_text(encoding="utf-8"))
         print("端末の設定の読み取り: ok")
-    except (OSError, yaml.YAMLError):
+    except OSError, yaml.YAMLError:
         print("端末の設定の読み取り: failed")
         failed = True
     try:

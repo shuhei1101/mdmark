@@ -3,7 +3,17 @@
 import subprocess
 import sys
 
-from _common import ISSUE, LABEL, PROJECT, REPO, REQUEST_HEADING, SECTION, TITLE, request_posted, row_remains
+from _common import (
+    ISSUE,
+    LABEL,
+    PROJECT,
+    REPO,
+    REQUEST_HEADING,
+    SECTION,
+    TITLE,
+    request_posted,
+    row_remains,
+)
 
 # 前提確認
 args = sys.argv[1:]

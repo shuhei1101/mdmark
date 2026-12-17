@@ -11,9 +11,7 @@ from typing import Any
 # project-index の端末の設定
 TERMINAL_SETTINGS = Path.home() / ".config/project-index/settings.yaml"
 # 端末の設定の配信元 mdmark の config が指す、develop の worktree の配信元の設定
-SOURCE_CONFIG = Path(
-    "/home/shuhei2441/repo/mdmark/.claude/worktrees/develop/project-index.yaml"
-)
+SOURCE_CONFIG = Path("/home/shuhei2441/repo/mdmark/.claude/worktrees/develop/project-index.yaml")
 SOURCE_ID = "mdmark"
 # 配信元の設定に追加した PR ドキュメントの Markdown の行
 KIND = "files_pr"
@@ -32,9 +30,7 @@ PROTOCOL_VERSION = "2025-06-18"
 
 def _port() -> int:
     """端末の設定の最上位の port を返却する（無ければ project-index の既定のポート）。"""
-    match = re.search(
-        r"^port:\s*(\d+)\s*$", TERMINAL_SETTINGS.read_text(encoding="utf-8"), re.M
-    )
+    match = re.search(r"^port:\s*(\d+)\s*$", TERMINAL_SETTINGS.read_text(encoding="utf-8"), re.M)
     return int(match.group(1)) if match else DEFAULT_PORT
 
 
@@ -58,9 +54,7 @@ def _post(
     }
     if session_id:
         headers["mcp-session-id"] = session_id
-    request = urllib.request.Request(
-        url, data=json.dumps(body).encode(), headers=headers
-    )
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
     with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
         new_session_id = response.headers.get("mcp-session-id") or session_id
         content_type = response.headers.get("Content-Type") or ""
@@ -68,9 +62,7 @@ def _post(
     # SSE で返却されたときは最後の data 行を応答の JSON にする
     if "text/event-stream" in content_type:
         data_lines = [
-            line[len("data:") :].strip()
-            for line in text.splitlines()
-            if line.startswith("data:")
+            line[len("data:") :].strip() for line in text.splitlines() if line.startswith("data:")
         ]
         text = data_lines[-1] if data_lines else ""
     return (json.loads(text) if text.strip() else None), new_session_id

@@ -2,6 +2,7 @@
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 import os as _os, sys as _sys  # noqa: E401, E402
+
 if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
     _sys.argv.insert(1, _os.getcwd())
 
@@ -25,7 +26,12 @@ knowledge = knowledge_clone()
 if knowledge is None:
     fail("knowledge のクローン", "端末の project-index の設定に knowledge の配信元がありません")
 print("knowledge のクローン: ok")
-result = subprocess.run(["git", "-C", str(knowledge), "rev-parse", "--verify", f"{REF}^{{commit}}"], capture_output=True, text=True, check=False)
+result = subprocess.run(
+    ["git", "-C", str(knowledge), "rev-parse", "--verify", f"{REF}^{{commit}}"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
 if result.returncode != 0:
     fail("knowledge のタグ", result.stderr)
 print("knowledge のタグ: ok")

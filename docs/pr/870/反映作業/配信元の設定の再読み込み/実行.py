@@ -27,9 +27,7 @@ def reload() -> int:
         print("配信元の設定の再読み込み: failed")
         print(f"reload: {error}")
         return 1
-    errors = [
-        row for row in content.get("not_served", []) if row.get("id") == SOURCE_ID
-    ]
+    errors = [row for row in content.get("not_served", []) if row.get("id") == SOURCE_ID]
     # 配信元 mdmark が検証に失敗して配信から外れた: 違反を出して止める
     if errors:
         print("配信元の設定の再読み込み: failed")

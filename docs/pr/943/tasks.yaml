@@ -85,10 +85,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T14:31:40.530493+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: TP-472-1・CMD-472-1・LIB-472-12・LIB-472-30・LAY-472-1 と basedpyright・ruff の外部ライブラリ
+    status: done
+    note: TP-472-1・LIB-472-12・LIB-472-37・LIB-472-38・LAY-472-1 を修正した。CMD-472-1・LIB-472-30 は実装でコマンドを走らせてから「開発コマンドの記入」「関連ドキュメントの修正」で記載する
+    updated_by: planner
+    updated_at: '2026-12-17T14:53:39.726382+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: skipped
+    reason: 設定ファイル（tsconfig・eslint.config.js・package.json・pyproject.toml）だけを変え、単体テストを持つ関数（MOD-472-252 の runEslint など）の振る舞いを変えない。tsc の違反の修正も型の記載だけで振る舞いを変えないため、既存の単体テストの全件実行で確認する
+    updated_by: planner
+    updated_at: '2026-12-17T14:53:39.726382+00:00'
   - process: 実装
     status: todo
   - process: 結合テスト作成

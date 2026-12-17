@@ -8,7 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import CONFIG_FILE, DEV_DOCS_URL, SOURCE_CONFIG_URL  # noqa: E402
 
 failed = False
-for name, url in [("project-index の配信元 mdmark", SOURCE_CONFIG_URL), ("dev-docs の画面", DEV_DOCS_URL)]:
+for name, url in [
+    ("project-index の配信元 mdmark", SOURCE_CONFIG_URL),
+    ("dev-docs の画面", DEV_DOCS_URL),
+]:
     try:
         with urllib.request.urlopen(url, timeout=30) as response:
             print(f"{name}: ok" if response.status == 200 else f"{name}: failed")

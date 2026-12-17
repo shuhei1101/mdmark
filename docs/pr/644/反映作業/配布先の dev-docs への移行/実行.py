@@ -6,6 +6,7 @@ mdmark では配信元の定義を project-index.yaml に改名し、project-ind
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 import os as _os, sys as _sys  # noqa: E401, E402
+
 if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
     _sys.argv.insert(1, _os.getcwd())
 
@@ -16,7 +17,10 @@ from pathlib import Path
 
 import yaml
 
-SETTINGS = (Path.home() / ".config/project-index/settings.yaml", Path.home() / ".config/dev-docs/settings.yaml")
+SETTINGS = (
+    Path.home() / ".config/project-index/settings.yaml",
+    Path.home() / ".config/dev-docs/settings.yaml",
+)
 CONFIG_NAMES = ("project-index.yaml", "dev-docs.yaml")
 AI_MONITOR_SETTINGS = Path.home() / ".config/ai-monitor/settings.yaml"
 REMOVED_TOOLS = (
@@ -38,7 +42,10 @@ def main() -> int:
         return 1
     try:
         top = subprocess.run(
-            ["git", "-C", sys.argv[1], "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True
+            ["git", "-C", sys.argv[1], "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
     except subprocess.CalledProcessError:
         print("前提確認: failed（リポジトリでない）")
@@ -70,7 +77,11 @@ def main() -> int:
     settings_text = AI_MONITOR_SETTINGS.read_text(encoding="utf-8")
     left = [name for name in REMOVED_TOOLS if name in settings_text]
     if left:
-        print("共通設定の撤去した設計書のツール: failed（agents[].mcp_tools から外す: " + ", ".join(left) + "）")
+        print(
+            "共通設定の撤去した設計書のツール: failed（agents[].mcp_tools から外す: "
+            + ", ".join(left)
+            + "）"
+        )
         status = 1
     else:
         print("共通設定の撤去した設計書のツール: ok")

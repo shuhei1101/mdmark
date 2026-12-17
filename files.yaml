@@ -103,6 +103,28 @@ files:
     visibility: internal
     description: ESLint と規則のプラグインの依存を、ライブラリ本体の依存と分けて受け持つ。ESLint の依存を追加・更新するときに参照する。
     tags: [topic:依存, tool:eslint, tool:npm]
+  - path: pyproject.toml
+    visibility: internal
+    description: docs/pr/ の Python のスクリプトを検査する ruff・basedpyright の設定と開発の依存を受け持つ。Python の lint・型検査の規則や既存の違反の除外を変えるときに参照する。
+    tags: [topic:lint, topic:型検査, tool:ruff, tool:basedpyright, tool:uv]
+    related:
+      - to: MOD-472-374
+        type: see_also
+  - path: uv.lock
+    visibility: internal
+    description: pyproject.toml の開発の依存（ruff・basedpyright）のバージョンを固定するロックを受け持つ。Python の検査の依存を追加・更新するときに参照する。
+    tags: [topic:依存, tool:uv]
+  - path: .python-version
+    visibility: internal
+    description: uv が Python の検査に使用する Python のバージョンを受け持つ。Python のバージョンを上げるときに参照する。
+    tags: [topic:バージョン, tool:uv]
+  - path: .basedpyright/baseline.json
+    visibility: internal
+    description: basedpyright の既存の違反をファイルと規則ごとに記録したベースラインを受け持つ。Python の型の違反を修正したときと、スクリプトを改名・移動したときに参照する。
+    tags: [topic:型検査, tool:basedpyright]
+    related:
+      - to: CMD-472-1
+        type: see_also
   - path: .claude-plugin/marketplace.json
     visibility: internal
     description: このリポジトリを Claude Code のマーケットプレイスとして追加したときに出す、プラグイン mdmark の一覧を受け持つ。プラグインの入れ方や説明を変えるときに参照する。

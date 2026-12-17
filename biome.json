@@ -23,6 +23,8 @@
       "!node_modules",
       "!package-lock.json",
       "!tools/eslint/eslint-suppressions.json",
+      "!.basedpyright/baseline.json",
+      "!.venv",
       "!.vitest"
     ]
   },

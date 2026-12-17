@@ -61,7 +61,7 @@ MAPPING = {
     "docs/template/フェーズ索引.md": "docs/template/template-phase-index.yaml",
     "docs/template/プロジェクトのエージェント定義.md": "docs/template/template-project-agents.yaml",
     "docs/template/情報収集Issue.md": "docs/template/template-inbox-issue.yaml",
-    "docs/template/連絡ボード.md": "docs/template/template-notice-board.yaml"
+    "docs/template/連絡ボード.md": "docs/template/template-notice-board.yaml",
 }
 
 
