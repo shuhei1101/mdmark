@@ -1,0 +1,1 @@
+# mdmark init の拡張の雛形の draw を MdmarkExtensionModule の引数の形に合わせ、雛形の型検査を結合テストで確認する

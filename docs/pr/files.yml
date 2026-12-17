@@ -5518,3 +5518,9 @@ files:
   tags:
   - topic:pr
   - pr:943
+- path: 946/README.md
+  name: 'PR #946 目次と概要'
+  description: 'PR #946「mdmark init の拡張の雛形の draw を MdmarkExtensionModule の引数の形に合わせ、雛形の型検査を結合テストで確認する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:946
