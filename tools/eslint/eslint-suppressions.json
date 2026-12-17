@@ -48,9 +48,6 @@
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 6
     },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -91,9 +88,6 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -110,11 +104,6 @@
   },
   "src/cli/embed.ts": {
     "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    }
-  },
-  "src/cli/export.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
@@ -404,9 +393,6 @@
     }
   },
   "src/map/convert.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 3
     }
@@ -497,11 +483,6 @@
       "count": 1
     }
   },
-  "src/map/structure.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "src/mdmark-style/blocks.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -517,9 +498,6 @@
     }
   },
   "src/mdmark-style/settings.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -1094,14 +1072,6 @@
   "tests/integration/lib/mdmark-comment-list.browser.test.ts": {
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/mdmark-graph.browser.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "tests/integration/lib/mdmark-table.browser.test.ts": {
@@ -1270,9 +1240,6 @@
   "tests/integration/traces.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 6
     }
   },
   "tests/unchecked.ts": {
@@ -1293,11 +1260,6 @@
       "count": 1
     },
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
-  "tests/unit/helpers/er.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
@@ -1369,11 +1331,6 @@
       "count": 4
     }
   },
-  "tests/unit/src/cli/alias-schema.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "tests/unit/src/cli/check.test.ts": {
     "@typescript-eslint/require-await": {
       "count": 1
@@ -1388,9 +1345,6 @@
     }
   },
   "tests/unit/src/cli/export.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     }
@@ -1451,11 +1405,6 @@
       "count": 1
     }
   },
-  "tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "tests/unit/src/comments/mdmark-comments.element.browser.test.ts": {
     "@typescript-eslint/no-unsafe-return": {
       "count": 2
@@ -1474,9 +1423,6 @@
   },
   "tests/unit/src/diagram/mdmark-graph.element.browser.test.ts": {
     "@typescript-eslint/no-unsafe-return": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
@@ -1638,11 +1584,6 @@
       "count": 13
     }
   },
-  "tests/unit/src/plugin/guide.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "tests/unit/src/plugin/http.test.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
@@ -1777,9 +1718,6 @@
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
     },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 5
     }
@@ -1874,20 +1812,12 @@
       "count": 1
     }
   },
-  "vscode/src/config.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "vscode/src/export/dist.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     }
   },
   "vscode/src/export/embed.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
