@@ -286,6 +286,35 @@ functions:
         condition: '`required` が `{ id: isString }`、`optional` が `{ n: isNumber, m: orUndefined(isNumber) }` の関数に `{ id: "a" }`・`{ id: "a", n: 1 }`・`{ id: "a", n: undefined }`・`{ id: "a", m: undefined }`・`{ id: "a", n: "1" }`・`{ n: 1 }`・`{ id: 1 }`・`["a"]`'
         mock: なし
         expected: '`true`・`true`・`false`・`true`・`false`・`false`・`false`・`false`'
+  - name: splitKey
+    title: オブジェクトから 1 つのキーを分ける
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`value` を、`key` の値（`picked`）と、`key` を除いた残りのキーを持つ新しいオブジェクト（`rest`）に分けて返却する。キーを 1 つ除いたオブジェクトを作るときに、使用しない束縛（`{ key: _x, ...rest }`）を作らずに使用する。2 つ以上のキーを除くときは、`rest` をもう一度指定する'
+    args:
+      - name: params
+        type: '{ value: T; key: K }'
+        required: true
+        description: 引数をまとめたオブジェクト（`T` はオブジェクトの型、`K` は `T` のキー）
+      - name: params.value
+        type: T
+        required: true
+        description: 分けるオブジェクト。変更しない
+      - name: params.key
+        type: K
+        required: true
+        description: 分けるキー
+    returns:
+      type: '{ picked: T[K]; rest: Omit<T, K> }'
+      description: '`key` の値と、`key` を除いたオブジェクト'
+    unit_tests:
+      - name: test_split_key
+        case: 正常
+        summary: キーの値と、キーを除いた新しいオブジェクトに分ける
+        condition: '`{ a: 1, b: "x", c: true }` を `b` で分ける'
+        mock: なし
+        expected: '`picked` が `"x"`、`rest` が `{ a: 1, c: true }` で、元のオブジェクトは `{ a: 1, b: "x", c: true }` のまま'
 tags:
   - name: topic:型
   - name: action:検証
@@ -303,4 +332,5 @@ notes:
     | `orUndefined` | `orUndefined`・`optional`・`=== undefined \|\|` | 共通の関数は無い | 新規作成する。`\| undefined` を持つストーリーの値の判定に要る |
     | `objectOf` | `objectOf`・`hasShape`・`isShape`・`hasOwn` | `src/knowledge/aliases.ts` の `isDetail`・`src/comments/spec.ts` の `isComment` など、型ごとにキーを確認する非公開・公開の関数があるが、キーと判定の関数の対応表から作る共通の関数は無い | 新規作成する。既存の型ごとの関数は確認の中身（必須のキーの検査と警告の文）が違うため置き換えない |
 
+    | `splitKey` | `omit`・`without`・`splitKey`・`...rest } =` | 共通の関数は無く、`src/`・`scripts/`・`vscode/src/`・`tests/` の 20 か所以上が `{ key: _x, ...rest }` で使用しない束縛を作ってキーを除く | 新規作成する。使用しない束縛は `no-unused-vars`（`strictTypeChecked` の既定で `ignoreRestSiblings` を持たない）に当たるため、キーの値も返却して束縛を使用する形にし、各箇所を置き換える |
     <!-- /table -->
