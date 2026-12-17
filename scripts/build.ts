@@ -107,7 +107,7 @@ export const resolveVersion = ({
 };
 
 /** まとめたパッケージと、その中に取り込まれたパッケージの名前・バージョン・ライセンス・ライセンスの本文を、名前の順に `outfile` に書き込む。複数の `metafile` で同じパッケージは 1 回だけ記載する */
-export const writeThirdPartyLicenses = async ({
+export const writeThirdPartyLicenses = ({
   metafiles,
   root,
   outfile,
@@ -118,7 +118,7 @@ export const writeThirdPartyLicenses = async ({
   root: string;
   /** 書き込むファイルの `root` からのパス */
   outfile: string;
-}): Promise<void> => {
+}): void => {
   const bundled = new Set(metafiles.flatMap(listBundledPackages));
   const embedded = new Set(
     metafiles.flatMap((metafile) => listEmbeddedPackages({ metafile, root })),
@@ -317,7 +317,7 @@ export const buildLegacyMarks = async ({
       metafile: true,
       logLevel: "silent",
     });
-    await writeThirdPartyLicenses({
+    writeThirdPartyLicenses({
       metafiles: [result.metafile],
       root,
       outfile: `${folder}/${LICENSES_FILE}`,
@@ -384,7 +384,7 @@ export const buildRetiredDiagrams = async ({
             logLevel: "silent",
           })
         : undefined;
-    await writeThirdPartyLicenses({
+    writeThirdPartyLicenses({
       metafiles: [result.metafile, ...(legacy ? [legacy.metafile] : [])],
       root,
       outfile: `${folder}/${LICENSES_FILE}`,
@@ -429,7 +429,7 @@ export const buildDist = async ({
   Object.assign(outputs, cli.outputs);
   await buildLegacyMarks({ version, root });
   await buildRetiredDiagrams({ version, root });
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [result.metafile, ...(cli.metafile ? [cli.metafile] : [])],
     root,
     outfile: `dist/${LICENSES_FILE}`,
