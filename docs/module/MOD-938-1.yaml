@@ -260,7 +260,7 @@ functions:
     container: src/shared/narrow.logic.ts
     kind: 関数
     scope: internal
-    summary: '`isRecord` が真で、`required` の全てのキーの値がそのキーの判定の関数で真になり、`optional` のキーは無いか `undefined` かそのキーの判定の関数で真になるかを返却する型の判定の関数を作る。`required`・`optional` に無いキーは確認しない'
+    summary: '`isRecord` が真で、`required` の全てのキーを自身のキーとして持ってその値がそのキーの判定の関数で真になり、`optional` のキーは自身のキーとして無いかその値がそのキーの判定の関数で真になるかを返却する型の判定の関数を作る。`exactOptionalPropertyTypes` のもとで、絞った型の省略できるキーに `undefined` を含めないため、`undefined` を認めるキーは `orUndefined` の判定の関数を指定する。`required`・`optional` に無いキーは確認しない'
     args:
       - name: params
         type: '{ required: R; optional?: O }'
@@ -275,7 +275,7 @@ functions:
         required: false
         description: 省略できるキーと、その値の型の判定の関数
     returns:
-      type: '(value: unknown) => value is { [K in keyof R]: Guarded<R[K]> } & { [K in keyof O]?: Guarded<O[K]> | undefined }'
+      type: '(value: unknown) => value is { [K in keyof R]: Guarded<R[K]> } & { [K in keyof O]?: Guarded<O[K]> }'
       description: 判定を満たせば `true` を返却する関数（`Guarded<F>` は判定の関数 `F` が絞る型）
     callees:
       - '#functions[isRecord]'
@@ -283,9 +283,9 @@ functions:
       - name: test_object_of
         case: 正常
         summary: 必ず持つキーと省略できるキーの値を確認する
-        condition: '`required` が `{ id: isString }`、`optional` が `{ n: isNumber }` の関数に `{ id: "a" }`・`{ id: "a", n: 1 }`・`{ id: "a", n: undefined }`・`{ id: "a", n: "1" }`・`{ n: 1 }`・`{ id: 1 }`・`["a"]`'
+        condition: '`required` が `{ id: isString }`、`optional` が `{ n: isNumber, m: orUndefined(isNumber) }` の関数に `{ id: "a" }`・`{ id: "a", n: 1 }`・`{ id: "a", n: undefined }`・`{ id: "a", m: undefined }`・`{ id: "a", n: "1" }`・`{ n: 1 }`・`{ id: 1 }`・`["a"]`'
         mock: なし
-        expected: '`true`・`true`・`true`・`false`・`false`・`false`・`false`'
+        expected: '`true`・`true`・`false`・`true`・`false`・`false`・`false`・`false`'
 tags:
   - name: topic:型
   - name: action:検証

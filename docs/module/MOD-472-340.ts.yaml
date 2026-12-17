@@ -677,7 +677,7 @@ notes:
   storyValue に指定する判定の関数: |-
     `scripts/storybook-render.ts` の `storyValue`・`jsonObject`・`sampleDefinition` の呼び出しの型ごとに、指定する判定の関数を次のとおりにする。
     `src/` に同じ型の判定の関数があればそれを使用し、無い型はこのファイルに作る。作る判定の関数は型の全てのキー（省略できるキーは、あれば値）を確認し、`isRecord` だけで型を断定しない。
-    `| undefined` を持つ型は、表の判定の関数を `orUndefined` に指定する。
+    `| undefined` を持つ型と、`| undefined` を持つ省略できるキーは、表の判定の関数を `orUndefined` に指定する。`| undefined` を持たない省略できるキーは、`objectOf` の `optional` に判定の関数をそのまま指定する（`exactOptionalPropertyTypes`）。
 
     <!-- table: {"kind": "data"} -->
 
