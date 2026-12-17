@@ -5,12 +5,23 @@ mdmark では配信元の定義を project-index.yaml に改名し、project-ind
 """
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import cast
 
 import yaml
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
@@ -41,7 +52,7 @@ def main() -> int:
         return 1
     try:
         top = subprocess.run(
-            ["git", "-C", sys.argv[1], "rev-parse", "--show-toplevel"],
+            [command_path("git"), "-C", sys.argv[1], "rev-parse", "--show-toplevel"],
             capture_output=True,
             text=True,
             check=True,

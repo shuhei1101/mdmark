@@ -1,8 +1,19 @@
 """用語集の表で名前を変えた用語に、変える前の名前を別名として加える。"""
 
 import pathlib
+import shutil
 import subprocess
 import sys
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 # 用語集の表の行の最少の列の数
 MIN_COLUMNS = 4
@@ -10,7 +21,7 @@ MIN_COLUMNS = 4
 p = pathlib.Path("docs/リファレンス/用語集.md")
 new = p.read_text(encoding="utf-8").split("\n")
 base = subprocess.run(
-    ["git", "show", "7a9367dd:docs/リファレンス/用語集.md"],
+    [command_path("git"), "show", "7a9367dd:docs/リファレンス/用語集.md"],
     capture_output=True,
     text=True,
     check=False,

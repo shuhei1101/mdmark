@@ -11,6 +11,7 @@ from _common import (
     REQUEST_HEADING,
     SECTION,
     TITLE,
+    command_path,
     request_posted,
     row_remains,
 )
@@ -42,6 +43,10 @@ if dry_run:
     sys.exit(0)
 
 # 適用
-subprocess.run(["gh", "issue", "comment", str(ISSUE), "-R", REPO, "--body", body], check=True)
-subprocess.run(["gh", "issue", "edit", str(ISSUE), "-R", REPO, "--add-label", LABEL], check=True)
+subprocess.run(
+    [command_path("gh"), "issue", "comment", str(ISSUE), "-R", REPO, "--body", body], check=True
+)
+subprocess.run(
+    [command_path("gh"), "issue", "edit", str(ISSUE), "-R", REPO, "--add-label", LABEL], check=True
+)
 print("削除の依頼: changed")

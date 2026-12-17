@@ -1,9 +1,20 @@
 """配布先のエージェント統合への追従が使う、書き換え先と退避先と agent_context.yaml の書き換え。"""
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import TypeGuard
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 AGENT_CONTEXT = "agent_context.yaml"
 # 割り当て直す先（implementer・designer は planner、operator は tester）
@@ -36,7 +47,7 @@ def as_list(value: object) -> list[object]:
 def backup_dir(repo: Path) -> Path:
     """退避先を返す。worktree でも書ける git のディレクトリ（worktree なら .git/worktrees/{名前}）の配下に置く。"""
     git_dir = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+        [command_path("git"), "-C", str(repo), "rev-parse", "--absolute-git-dir"],
         capture_output=True,
         text=True,
         check=True,

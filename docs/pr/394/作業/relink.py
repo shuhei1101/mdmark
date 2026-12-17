@@ -2,8 +2,19 @@
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 rows = [
     line.rstrip("\n").split("\t")
@@ -26,7 +37,7 @@ stem_re = re.compile(
     "(" + "|".join(re.escape(s) for s in sorted(stems, key=len, reverse=True)) + r")(?=[./#])"
 )
 files = subprocess.run(
-    ["git", "ls-files"], capture_output=True, text=True, check=False
+    [command_path("git"), "ls-files"], capture_output=True, text=True, check=False
 ).stdout.split("\n")
 skip = ("dev/pr/", "dev/mock/refs/", "docs/_theme/", "node_modules", "dist/", "package-lock.json")
 changed = 0

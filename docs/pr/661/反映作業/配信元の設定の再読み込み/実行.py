@@ -8,6 +8,7 @@ from common import (
     DEVELOP_WORKTREE,
     as_dict,
     call_admin,
+    command_path,
     file_tab_titles,
     load_json,
     served_tab_titles,
@@ -21,9 +22,18 @@ if args not in ([], ["--dry-run"]):
     print("前提確認: failed")
     print(f"受け付けない引数: {args}", file=sys.stderr)
     sys.exit(1)
-subprocess.run(["git", "-C", str(DEVELOP_WORKTREE), "fetch", "origin", "--quiet"], check=True)
+subprocess.run(
+    [command_path("git"), "-C", str(DEVELOP_WORKTREE), "fetch", "origin", "--quiet"], check=True
+)
 behind = subprocess.run(
-    ["git", "-C", str(DEVELOP_WORKTREE), "rev-list", "--count", "HEAD..origin/develop"],
+    [
+        command_path("git"),
+        "-C",
+        str(DEVELOP_WORKTREE),
+        "rev-list",
+        "--count",
+        "HEAD..origin/develop",
+    ],
     check=True,
     capture_output=True,
     text=True,
@@ -48,7 +58,7 @@ if dry_run:
 # 適用
 if behind != "0":
     result = subprocess.run(
-        ["git", "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
+        [command_path("git"), "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
         capture_output=True,
         text=True,
         check=False,

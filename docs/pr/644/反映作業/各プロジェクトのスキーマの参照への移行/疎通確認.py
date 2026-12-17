@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 
-from common import REF, config_path, fail, knowledge_clone, parse_args
+from common import REF, command_path, config_path, fail, knowledge_clone, parse_args
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
@@ -23,7 +23,7 @@ if knowledge is None:
     fail("knowledge のクローン", "端末の project-index の設定に knowledge の配信元がありません")
 print("knowledge のクローン: ok")
 result = subprocess.run(
-    ["git", "-C", str(knowledge), "rev-parse", "--verify", f"{REF}^{{commit}}"],
+    [command_path("git"), "-C", str(knowledge), "rev-parse", "--verify", f"{REF}^{{commit}}"],
     capture_output=True,
     text=True,
     check=False,

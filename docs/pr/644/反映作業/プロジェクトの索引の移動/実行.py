@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import yaml
+from command import command_path
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
@@ -74,7 +75,7 @@ def main() -> int:
         return 1
     print("検証: ok")
     result = subprocess.run(
-        ["git", "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"],
+        [command_path("git"), "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"],
         capture_output=True,
         text=True,
     )

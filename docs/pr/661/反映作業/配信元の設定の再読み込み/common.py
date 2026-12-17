@@ -2,11 +2,22 @@
 
 import http.client
 import json
+import shutil
 import urllib.parse
 from pathlib import Path
 from typing import TypeGuard, cast
 
 import yaml
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 ADMIN_MCP = "http://127.0.0.1:8786/_admin/mcp"
 SOURCE_CONFIG_URL = "http://127.0.0.1:8786/sources/mdmark/config"

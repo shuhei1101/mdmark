@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 from typing import cast
 
+from command import command_path
+
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
     sys.argv.insert(1, os.getcwd())
@@ -23,7 +25,14 @@ def main() -> int:
     """旧い環境変数の有無と、projects の match の有無を出す。"""
     repo = Path(sys.argv[1]).resolve()
     common_dir = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        [
+            command_path("git"),
+            "-C",
+            str(repo),
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+        ],
         check=True,
         capture_output=True,
         text=True,

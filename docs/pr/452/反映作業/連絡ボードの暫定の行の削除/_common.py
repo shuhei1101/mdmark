@@ -1,9 +1,20 @@
 """連絡ボードの暫定の行の削除の 3 本のスクリプトが共通で使う固定値と読み取り。"""
 
+import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
 from typing import cast
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 REPO = "shuhei1101/mdmark"
 ISSUE = 373
@@ -38,7 +49,7 @@ def request_posted() -> bool:
     """起点 Issue に依頼のコメントを投稿済みかを返す。"""
     bodies = subprocess.run(
         [
-            "gh",
+            command_path("gh"),
             "issue",
             "view",
             str(ISSUE),

@@ -2,11 +2,21 @@
 
 import pathlib
 import re
+import shutil
 import subprocess
 import urllib.parse
 from typing import cast
 
 import yaml
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
 
 
 def slug(t: str) -> str:
@@ -33,7 +43,7 @@ def headings(text: str) -> list[str]:
 files = [
     f
     for f in subprocess.run(
-        ["git", "ls-files"], capture_output=True, text=True, check=False
+        [command_path("git"), "ls-files"], capture_output=True, text=True, check=False
     ).stdout.split("\n")
     if f and not f.startswith(("dev/pr/", "dev/mock/refs/", "docs/_theme/"))
 ]

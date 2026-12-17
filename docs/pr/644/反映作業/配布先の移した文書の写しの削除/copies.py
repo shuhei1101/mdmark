@@ -5,8 +5,19 @@
 
 import posixpath
 import re
+import shutil
 import subprocess
 from pathlib import Path
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 LIST = Path(__file__).resolve().parent / "対象一覧.tsv"
 INDEXES = ("rules.yaml", "docs/rules.yaml")
@@ -30,7 +41,7 @@ def targets() -> dict[str, set[str]]:
 def backup_dir(repo: Path) -> Path:
     """退避先を返す。worktree でも書ける git のディレクトリ（worktree なら .git/worktrees/{名前}）の配下に置く。"""
     git_dir = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+        [command_path("git"), "-C", str(repo), "rev-parse", "--absolute-git-dir"],
         capture_output=True,
         text=True,
         check=True,
@@ -41,7 +52,10 @@ def backup_dir(repo: Path) -> Path:
 def blob_hash(file: Path) -> str:
     """ファイルの git の blob のハッシュを返す。"""
     return subprocess.run(
-        ["git", "hash-object", "--", str(file)], capture_output=True, text=True, check=True
+        [command_path("git"), "hash-object", "--", str(file)],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
 
 

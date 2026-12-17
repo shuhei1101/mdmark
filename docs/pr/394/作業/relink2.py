@@ -2,12 +2,23 @@
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import urllib.parse
 from typing import TypeGuard, cast
 
 import yaml
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 rows = [
     line.rstrip("\n").split("\t")
@@ -22,14 +33,16 @@ NAME_KEYS = ("name", "item", "title")
 
 def git_lines(*args: str) -> list[str]:
     """git の出力の空でない行。"""
-    out = subprocess.run(["git", *args], capture_output=True, text=True, check=False).stdout
+    out = subprocess.run(
+        [command_path("git"), *args], capture_output=True, text=True, check=False
+    ).stdout
     return [f for f in out.split("\n") if f]
 
 
 def base_text(path: str) -> str | None:
     old = new2old.get(path, path)
     r = subprocess.run(
-        ["git", "show", f"{BASE}:{old}"], capture_output=True, text=True, check=False
+        [command_path("git"), "show", f"{BASE}:{old}"], capture_output=True, text=True, check=False
     )
     return r.stdout if r.returncode == 0 else None
 

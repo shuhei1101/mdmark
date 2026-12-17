@@ -1,10 +1,21 @@
 """配布先のデータの設計書の作成の共通の定義。"""
 
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import NoReturn, TypeGuard
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 ER_DIR = Path("docs/er")
 DATA_DIR = Path("docs/data")
@@ -77,7 +88,15 @@ def er_schema_ref(dev_docs: object) -> object:
 def dirty_paths(root: Path, paths: list[Path]) -> list[str]:
     """`paths`（リポジトリの直下からの相対パス）のうち、未 commit の変更があるものを返す。"""
     r = subprocess.run(
-        ["git", "-C", str(root), "status", "--porcelain", "--", *[str(p) for p in paths]],
+        [
+            command_path("git"),
+            "-C",
+            str(root),
+            "status",
+            "--porcelain",
+            "--",
+            *[str(p) for p in paths],
+        ],
         capture_output=True,
         text=True,
         check=True,
@@ -96,7 +115,7 @@ def ignored_rule(root: Path) -> str | None:
     """`docs/data/` のファイルを除外する .gitignore の行を返す（除外されなければ None）。"""
     probe = str(DATA_DIR / "probe.yaml")
     r = subprocess.run(
-        ["git", "-C", str(root), "check-ignore", "-v", "--no-index", probe],
+        [command_path("git"), "-C", str(root), "check-ignore", "-v", "--no-index", probe],
         capture_output=True,
         text=True,
         check=False,

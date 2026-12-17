@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from command import command_path
+
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
     sys.argv.insert(1, os.getcwd())
@@ -17,7 +19,9 @@ def main() -> int:
         return 1
     repo = Path(sys.argv[1])
     result = subprocess.run(
-        ["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True
+        [command_path("git"), "-C", str(repo), "status", "--porcelain"],
+        capture_output=True,
+        text=True,
     )
     print(f"配布先のリポジトリ: {'ok' if result.returncode == 0 else 'failed'}")
     old, new = repo / "docs" / "rules.yaml", repo / "rules.yaml"

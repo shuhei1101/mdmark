@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 
-from common import DATA_DIR, DEV_DOCS, ER_DIR, fail, parse_args
+from common import DATA_DIR, DEV_DOCS, ER_DIR, command_path, fail, parse_args
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
@@ -18,13 +18,15 @@ print("前提確認: ok")
 targets = [str(ER_DIR), str(DEV_DOCS), str(DATA_DIR)]
 for target in targets:
     tracked = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--", target], capture_output=True, text=True
+        [command_path("git"), "-C", str(root), "ls-files", "--", target],
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if not tracked:
         print(f"{target} の書き戻し: skipped")
         continue
     r = subprocess.run(
-        ["git", "-C", str(root), "restore", "--staged", "--worktree", "--", target],
+        [command_path("git"), "-C", str(root), "restore", "--staged", "--worktree", "--", target],
         capture_output=True,
         text=True,
     )
@@ -32,7 +34,7 @@ for target in targets:
         fail(f"{target} の書き戻し", r.stderr)
     print(f"{target} の書き戻し: changed")
 r = subprocess.run(
-    ["git", "-C", str(root), "clean", "-f", "--", str(DATA_DIR)],
+    [command_path("git"), "-C", str(root), "clean", "-f", "--", str(DATA_DIR)],
     capture_output=True,
     text=True,
 )

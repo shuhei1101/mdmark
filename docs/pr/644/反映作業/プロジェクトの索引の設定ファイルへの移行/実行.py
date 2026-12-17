@@ -13,6 +13,8 @@ import tempfile
 from pathlib import Path
 from typing import TypeGuard, cast
 
+from command import command_path
+
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
     sys.argv.insert(1, os.getcwd())
@@ -62,7 +64,14 @@ def write_atomic(path: Path, text: str) -> None:
 def clone_root(repo: Path) -> Path:
     """worktree を含め、クローン本体の直下を返す（rule-inject は worktree を本体のパスで当てる）。"""
     common_dir = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        [
+            command_path("git"),
+            "-C",
+            str(repo),
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+        ],
         check=True,
         capture_output=True,
         text=True,
@@ -149,9 +158,11 @@ def apply(*, repo: Path, settings_json: Path, new_yaml: str, new_json: str) -> N
         )
         write_atomic(RULE_INJECT_SETTINGS, new_yaml)
     write_atomic(settings_json, new_json)
-    subprocess.run(["git", "-C", str(repo), "add", str(SETTINGS_JSON)], check=True)
+    subprocess.run([command_path("git"), "-C", str(repo), "add", str(SETTINGS_JSON)], check=True)
     subprocess.run(
-        ["git", "-C", str(repo), "commit", "-m", COMMIT_SUBJECT], check=True, capture_output=True
+        [command_path("git"), "-C", str(repo), "commit", "-m", COMMIT_SUBJECT],
+        check=True,
+        capture_output=True,
     )
 
 

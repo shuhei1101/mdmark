@@ -2,12 +2,23 @@
 
 import io
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import NoReturn, Protocol, TypeGuard, cast
 
 from ruamel.yaml import YAML
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 # 対象のファイル（対象のリポジトリの直下からのパス）
 TARGET = "mdmark.config.yaml"
@@ -62,7 +73,7 @@ def repo_from_args(argv: list[str], *, allow_dry_run: bool) -> tuple[Path, bool]
         fail("前提確認", f"引数: {argv[1:]}")
     repo = Path(args[0] if args else os.getcwd()).resolve()
     result = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--show-toplevel"],
+        [command_path("git"), "-C", str(repo), "rev-parse", "--show-toplevel"],
         capture_output=True,
         text=True,
         check=False,

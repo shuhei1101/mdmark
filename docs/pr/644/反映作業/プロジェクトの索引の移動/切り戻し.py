@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from command import command_path
+
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 if not sys.argv[1:] or sys.argv[1].startswith("--"):
     sys.argv.insert(1, os.getcwd())
@@ -33,7 +35,7 @@ def main() -> int:
         match = RULE_LINE.match(line)
         lines.append(f"{match.group(1)}{restore(match.group(2))}\n" if match else line)
     result = subprocess.run(
-        ["git", "-C", str(repo), "mv", "rules.yaml", "docs/rules.yaml"],
+        [command_path("git"), "-C", str(repo), "mv", "rules.yaml", "docs/rules.yaml"],
         capture_output=True,
         text=True,
         check=False,

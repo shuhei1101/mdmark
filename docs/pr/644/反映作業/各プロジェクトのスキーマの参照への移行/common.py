@@ -2,10 +2,21 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import NoReturn
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
 
 # mdmark の project-index.yaml のほかの設計書の行が指す版に揃える
 REF = "design-schemas/v8.4.0"
@@ -129,7 +140,7 @@ def knowledge_clone() -> Path | None:
         elif in_knowledge and stripped.startswith("- /"):
             folder = Path(stripped[2:]).parent
             result = subprocess.run(
-                ["git", "-C", str(folder), "rev-parse", "--show-toplevel"],
+                [command_path("git"), "-C", str(folder), "rev-parse", "--show-toplevel"],
                 capture_output=True,
                 text=True,
                 check=False,

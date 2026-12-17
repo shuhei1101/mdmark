@@ -4,7 +4,7 @@ import sqlite3
 import subprocess
 import sys
 
-from _common import ISSUE, PLAN_DB, REPO, row_remains
+from _common import ISSUE, PLAN_DB, REPO, command_path, row_remains
 
 failed = False
 # 連絡ボードの表を読めるか
@@ -16,7 +16,8 @@ except sqlite3.Error as error:
     failed = True
 # 起点 Issue を読めるか
 result = subprocess.run(
-    ["gh", "issue", "view", str(ISSUE), "-R", REPO, "--json", "number"], capture_output=True
+    [command_path("gh"), "issue", "view", str(ISSUE), "-R", REPO, "--json", "number"],
+    capture_output=True,
 )
 print(f"GitHub の起点 Issue #{ISSUE}: {'ok' if result.returncode == 0 else 'failed'}")
 failed = failed or result.returncode != 0
