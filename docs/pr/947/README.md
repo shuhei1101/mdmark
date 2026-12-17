@@ -1,0 +1,1 @@
+# ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす
