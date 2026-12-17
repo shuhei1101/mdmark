@@ -85,10 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T16:29:35.286980+00:00'
   - process: ドキュメント修正
-    status: skipped
-    reason: ガイド・リファレンスは既に draw({ slot, value }) で記載しており、更新ドキュメントが無い
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-17T16:29:35.286980+00:00'
+    updated_at: '2026-12-17T16:39:05.401336+00:00'
+    note: ガイド『雛形を配置する』の JavaScript の雛形の型の点検の手順（dist/index.d.ts だけを配置する記載）を、ほかのガイドと同じ記載にする
   - process: 単体テスト作成
     status: skipped
     reason: src のコードを変えない。雛形の型検査は IF-472-42 の結合テストで確認する

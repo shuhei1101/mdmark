@@ -21,4 +21,8 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-17T16:31:48.796860+00:00'
+  - page: docs/guide/書き出す-雛形を配置する.md
+    new: false
+    change: JavaScript の雛形の型の点検の手順を、ほかのガイドと同じ「dist/ の index.d.ts と、それが読み込む .d.ts を mdmark/ に配置」にする
+    status: todo
 scope_out: []
