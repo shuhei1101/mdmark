@@ -91,7 +91,7 @@ tasks:
     updated_at: '2026-12-17T17:12:21.785530+00:00'
   - process: 単体テスト作成
     status: todo
-    note: MOD-938-1 に追加した isString・arrayOf・recordOf の単体テストを追加し、writeThirdPartyLicenses の既存の単体テストの呼び出しを同期に書き換える
+    note: MOD-938-1 に追加した isString・isNumber・isBoolean・arrayOf・recordOf・orUndefined・objectOf の単体テストを追加し、writeThirdPartyLicenses の既存の単体テストの呼び出しを同期に書き換える
   - process: 実装
     status: todo
   - process: 結合テスト作成
