@@ -1878,6 +1878,10 @@ entries:
       - type: file
         name: baseline.json
         contents: 既存の違反をファイルと規則ごとに記録した basedpyright のベースライン
+        generated_from:
+          path: pyproject.toml
+          command: CMD-472-1#categories[静的検査]
+          tracked: '`basedpyright --baselinemode=lock` が既存の違反と照合する'
 gitignore:
   - pattern: docs/generated/
     reason: AI Monitor が YAML の設計書から生成する Markdown（生成物）

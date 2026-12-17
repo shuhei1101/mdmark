@@ -21,7 +21,9 @@ dependency_scope: 開発のみ
 adoption: 採用
 upstream: astral-sh/ruff
 verification:
-  state: 未確認
+  state: 済
+  date: '2026-12-17'
+  detail: 0.17.7 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、`MOD-472-374` の `select`・`ignore` を記載した `pyproject.toml` を配置して `ruff check --statistics .` を実行した。935 件（`T201` 372・`E702` 84・`ANN001` 83 など）を規則ごとに報告し、preview でしか動かない `PLC2701`・`PLW1514` は「has no effect because preview is not enabled」の警告を出した
 license: MIT（商用利用可）
 docs_url: https://docs.astral.sh/ruff/
 install: |-
@@ -30,5 +32,6 @@ install: |-
   ```
 tags:
   - name: tool:ruff
+    main: true
+  - name: scope:python
   - name: topic:lint
-  - name: topic:python

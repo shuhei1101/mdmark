@@ -32,13 +32,13 @@ docs:
     change: 検証の記録と tsc のコマンドの用途を、追加する 8 つのオプションを持つ設定に合わせる
     status: todo
   - page: docs/library/LIB-472-37.yaml
-    new: false
+    new: true
     change: 外部ライブラリ『basedpyright』を新規作成する
     status: done
     updated_by: planner
     updated_at: '2026-12-17T14:31:36.761449+00:00'
   - page: docs/library/LIB-472-38.yaml
-    new: false
+    new: true
     change: 外部ライブラリ『ruff』を新規作成する
     status: done
     updated_by: planner
