@@ -1,7 +1,6 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
-import { defined } from "../../src/shared/narrow.logic.ts";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
 
@@ -339,6 +338,13 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
   return page
     .locator("path.mdmark-diagram-wire[data-wire]")
     .evaluateAll((paths) => {
+      // ブラウザで実行する関数のため、テストの import（defined）を参照できない
+      const must = <T>(value: T | undefined): T => {
+        if (value === undefined) {
+          throw new Error("値がありません");
+        }
+        return value;
+      };
       type Segment = {
         wire: string;
         from: [number, number];
@@ -366,13 +372,13 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
           .slice(1)
           .map((...[to, index]) => ({
             wire: path.getAttribute("data-wire") ?? "",
-            from: defined(points[index]) satisfies [number, number],
+            from: must(points[index]) satisfies [number, number],
             to,
             index,
           }))
           .filter(
             (segment) =>
-              !(segment.index === 0 && sharedEnd(defined(segment.from))) &&
+              !(segment.index === 0 && sharedEnd(must(segment.from))) &&
               !(segment.index === last && sharedEnd(segment.to)),
           );
       });
@@ -385,12 +391,11 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
         const axis = axisOf(a);
         if (axis === undefined || axis !== axisOf(b)) return 0;
         const other = 1 - axis;
-        if (Math.abs(defined(a.from[other]) - defined(b.from[other])) > 0.5)
-          return 0;
+        if (Math.abs(must(a.from[other]) - must(b.from[other])) > 0.5) return 0;
         const low = (s: Segment) =>
-          Math.min(defined(s.from[axis]), defined(s.to[axis]));
+          Math.min(must(s.from[axis]), must(s.to[axis]));
         const high = (s: Segment) =>
-          Math.max(defined(s.from[axis]), defined(s.to[axis]));
+          Math.max(must(s.from[axis]), must(s.to[axis]));
         return Math.min(high(a), high(b)) - Math.max(low(a), low(b));
       };
       const pairs = new Set<string>();

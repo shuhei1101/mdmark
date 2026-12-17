@@ -901,7 +901,7 @@ test("test_shared_side", async () => {
         ].map((match) => [Number(match[1]), Number(match[2])]);
         return {
           id: path.getAttribute("data-wire") ?? "",
-          start: defined(points[0]) satisfies number[],
+          start: points[0] ?? [],
           end: points.at(-1) ?? [],
         };
       }),
