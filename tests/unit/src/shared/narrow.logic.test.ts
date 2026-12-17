@@ -142,15 +142,16 @@ test("test_or_undefined", async () => {
 // 必ず持つキーと省略できるキーの値を確認する（正常系）
 test("test_object_of", async () => {
   // 準備
-  const { objectOf, isString, isNumber } = await loadNarrow();
+  const { objectOf, isString, isNumber, orUndefined } = await loadNarrow();
   const isEntry = objectOf({
     required: { id: isString },
-    optional: { n: isNumber },
+    optional: { n: isNumber, m: orUndefined(isNumber) },
   });
   const values = [
     { id: "a" },
     { id: "a", n: 1 },
     { id: "a", n: undefined },
+    { id: "a", m: undefined },
     { id: "a", n: "1" },
     { n: 1 },
     { id: 1 },
@@ -159,5 +160,14 @@ test("test_object_of", async () => {
   // 実行
   const results = values.map((value) => isEntry(value));
   // 検証
-  expect(results).toEqual([true, true, true, false, false, false, false]);
+  expect(results).toEqual([
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ]);
 });
