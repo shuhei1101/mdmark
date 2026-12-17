@@ -16,6 +16,8 @@ items:
   summary: ライブラリ本体 / バージョンを上げる / drop-tag-vocabulary.mjs
 - page: MOD-472-251.json.yaml
   summary: ライブラリ本体 / 検査 / package.json
+- page: MOD-472-374.toml.yaml
+  summary: ライブラリ本体 / 検査 / pyproject.toml
 - page: MOD-472-165.ts.yaml
   summary: ライブラリ本体 / ビルド / baseline.ts
 - page: MOD-472-14.ts.yaml

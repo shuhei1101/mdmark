@@ -8,11 +8,11 @@ constants:
     summary: '`export default` する Flat Config の配列。除外するファイルと規則のまとまりごとの対象を持つ'
     description: |-
       `basePath` をリポジトリの直下にし、`ignores` で `**/node_modules/**`・`**/dist/**`・JavaScript（`**/*.{js,mjs,cjs}`）を除外する。
-      複雑さと記載方法の規則のまとまりの `files` は `src/**/*.ts`・`scripts/**/*.ts`・`vscode/src/**/*.{ts,tsx}`・`vscode/scripts/**/*.ts`・`plugin/**/*.ts`・`tests/**/*.{ts,tsx}`・`vscode/tests/**/*.{ts,tsx}`、他の規則のまとまりの `files` は `vscode/src/webview/**/*.{ts,tsx}`（ストーリーと `testing/` を含む）。
+      複雑さと記載方法の規則のまとまりの `files` は `src/**/*.ts`・`scripts/**/*.ts`・`vscode/src/**/*.{ts,tsx}`・`vscode/scripts/**/*.ts`・`plugin/**/*.ts`・`tests/**/*.{ts,tsx}`・`vscode/tests/**/*.{ts,tsx}`、型の情報を使用する規則のまとまりの `files` は複雑さと記載方法と同じで、`ignores` で `tests/integration/ClaudeCodeプラグイン/mdmark-style/**`（tsconfig の対象外）を除く。他の規則のまとまりの `files` は `vscode/src/webview/**/*.{ts,tsx}`（ストーリーと `testing/` を含む）。
       Webview のまとまりは、複雑さと記載方法のまとまりの規則を上書きしない
     entries:
       - key: 型の情報
-        value: 'Webview だけ。typescript-eslint の `recommendedTypeChecked`、`parserOptions.projectService: true`、`@typescript-eslint/no-deprecated`'
+        value: '全ての TypeScript（型の情報を使用する規則のまとまり）。typescript-eslint の `strictTypeChecked`（`@typescript-eslint/no-deprecated` を含む）、`parserOptions.projectService: true`、`@typescript-eslint/switch-exhaustiveness-check`、`@typescript-eslint/consistent-type-assertions`（`assertionStyle: "as"`・`objectLiteralTypeAssertions: "never"`）。Webview のまとまりは `recommendedTypeChecked` と `no-deprecated` を持たない'
       - key: React
         value: '`eslint-plugin-react-hooks` の `recommended-latest`（React Compiler の規則を含む）'
       - key: アクセシビリティ

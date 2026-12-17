@@ -1,0 +1,49 @@
+id: LIB-472-37
+visibility: internal
+title: basedpyright
+kind: CLI
+version:
+  current: 1.40.2
+  latest: 1.40.2
+  checked_on: '2026-12-17'
+  source: uv.lock
+  pinning: 完全一致
+catalogs:
+  - name: コマンド
+    version: 1.40.2
+    entries:
+      - name: basedpyright --baselinemode=lock
+        kind: コマンド
+        purpose: '`pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
+      - name: basedpyright --writebaseline
+        kind: コマンド
+        purpose: 今の違反を `.basedpyright/baseline.json` に書き出す
+  - name: 設定
+    version: 1.40.2
+    entries:
+      - name: reportExplicitAny
+        kind: 設定
+        purpose: 型引数の中を含む、明示した `Any` を報告する
+      - name: reportAny
+        kind: 設定
+        purpose: ライブラリなどから流れ込む `Any` を報告する
+      - name: reportIgnoreCommentWithoutRule
+        kind: 設定
+        purpose: 規則を指定しない抑止のコメントを報告する
+lead: pyright をもとに、`Any` の検知と既存の違反のベースラインを加えた Python の型検査の CLI。
+purl: pkg:pypi/basedpyright@1.40.2
+dependency_scope: 開発のみ
+adoption: 採用
+upstream: DetachHead/basedpyright
+verification:
+  state: 未確認
+license: MIT（商用利用可）
+docs_url: https://docs.basedpyright.com/
+install: |-
+  ```bash
+  uv add --dev basedpyright==1.40.2
+  ```
+tags:
+  - name: tool:basedpyright
+  - name: topic:型
+  - name: topic:python

@@ -11,11 +11,20 @@ constants:
         value: '`node scripts/eslint.ts`（引数はそのまま ESLint へ指定する。`tools/eslint/` の ESLint が無ければ入れてから起動する）'
       - key: typecheck:vscode
         value: '`tsc --noEmit -p vscode`'
+      - key: lint:py
+        value: '`uv run ruff check`'
+      - key: typecheck:py
+        value: '`uv run basedpyright --baselinemode=lock`'
       - key: check
-        value: '`npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode`'
+        value: '`npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode && npm run lint:py && npm run typecheck:py`'
     status: planned
 lead: '検査の npm scripts を受け持ち、リポジトリの検査のコマンドを変えるときに参照する。'
 tags:
   - name: topic:検査
     main: true
   - name: action:検査
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `lint:py`・`typecheck:py` | lint・typecheck・check・ruff・basedpyright | `lint`（Biome）・`typecheck`（ルートの tsc）・`check` | `check` は既存を広げて 2 つを加える。`lint`・`typecheck` は Biome・tsc の起動で入力と出力が違うため、Python の 2 つは別に新規作成する |
