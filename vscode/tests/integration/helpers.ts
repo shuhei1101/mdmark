@@ -33,7 +33,7 @@ export const REPO_ROOT = resolve(import.meta.dirname, "..", "..", "..");
 
 /** 代役の配信の origin（配布物の配信元と同じ） */
 export const STUB_ORIGIN = new URL(
-  process.env.MDMARK_VSCODE_DIST_BASE ?? "http://127.0.0.1:0",
+  process.env["MDMARK_VSCODE_DIST_BASE"] ?? "http://127.0.0.1:0",
 ).origin;
 
 /** 代役の配信が配布物を返却する経路 `/mdmark@{バージョン}/dist/{ファイル}` */
@@ -218,7 +218,7 @@ export const scrollIntoViewInPreview = ({
 /** 描く先を包む要素の CSS の `zoom` の値（指定が無ければ `undefined`） */
 export const previewZoomStyle = async (): Promise<string | undefined> => {
   const [root] = await inspect({ selector: "#mdmark-preview" });
-  return /zoom:\s*([\d.]+)/.exec(root?.attributes.style ?? "")?.[1];
+  return /zoom:\s*([\d.]+)/.exec(root?.attributes["style"] ?? "")?.[1];
 };
 
 /** Webview の要素の中央で押したまま横に `dx` 動かして離す（`injectClickRelay` が追加したスクリプトが受ける） */
@@ -540,7 +540,7 @@ export const stub = {
 
 /** 拡張機能の出力チャネル `mdmark` を VS Code が記載するログファイル（`{ユーザーデータ}/logs/{起動}/window*\/exthost/{拡張機能の ID}/mdmark.log`）のうち、最後に記載されたもの。見つからなければ `undefined` */
 const extensionLogPath = async (): Promise<string | undefined> => {
-  const userDataDir = process.env.MDMARK_TEST_USER_DATA_DIR;
+  const userDataDir = process.env["MDMARK_TEST_USER_DATA_DIR"];
   if (userDataDir === undefined) {
     return undefined;
   }
@@ -691,7 +691,7 @@ export const installMessages = (): void => {
   }
   messagesInstalled = true;
   const target = unchecked<Record<string, unknown>>(vscode.window);
-  target.showInformationMessage = (...args: unknown[]) => {
+  target["showInformationMessage"] = (...args: unknown[]) => {
     const [message, ...rest] = unchecked<[string, ...unknown[]]>(args);
     messages.info.push(message);
     const options = rest.find((item) => typeof item === "object");
@@ -699,7 +699,7 @@ export const installMessages = (): void => {
     messages.infoItems.push(rest.filter((item) => typeof item === "string"));
     return Promise.resolve(messages.answer);
   };
-  target.showErrorMessage = (message: string) => {
+  target["showErrorMessage"] = (message: string) => {
     messages.error.push(message);
     return Promise.resolve(undefined);
   };
@@ -725,7 +725,7 @@ export const installOpenExternal = (): void => {
     return;
   }
   openInstalled = true;
-  unchecked<Record<string, unknown>>(vscode.env).openExternal = (
+  unchecked<Record<string, unknown>>(vscode.env)["openExternal"] = (
     target: vscode.Uri,
   ) => {
     opened.push(target.toString());

@@ -464,7 +464,7 @@ test("test_attach_diagrams_when_figures_given", async () => {
   if (other === undefined || floored === undefined) {
     throw new Error("図が 2 つ無い");
   }
-  floored.dataset.fitMin = "0.75";
+  floored.dataset["fitMin"] = "0.75";
   // 実行
   detachers.push(
     attachDiagrams({ root, placement: "bottom", figures: [floored] }),
@@ -485,7 +485,7 @@ const createSequenceRoot = (): HTMLElement => {
   root.style.setProperty("--mdmark-diagram-max-height", "400px");
   root.style.setProperty("--mdmark-sticky-top", "48px");
   const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");
-  if (figure) figure.dataset.diagram = "map";
+  if (figure) figure.dataset["diagram"] = "map";
   root
     .querySelector(".mdmark-diagram-stage")
     ?.insertAdjacentHTML(
@@ -771,7 +771,7 @@ const createFillHost = ({
   const root = createTallDiagramRoot();
   root.style.removeProperty("width");
   const host = document.createElement(tag);
-  host.dataset.fill = "";
+  host.dataset["fill"] = "";
   host.style.width = `${size.width}px`;
   if (size.height !== undefined) {
     host.style.height = `${size.height}px`;
@@ -927,7 +927,7 @@ test("test_attach_diagrams_when_fill_with_fit_min", async () => {
     tag: "mdmark-map",
     size: { width: 800, height: 600 },
   });
-  figureOf(root).dataset.fitMin = "1";
+  figureOf(root).dataset["fitMin"] = "1";
   // 実行
   detachers.push(attachDiagrams({ root, placement: "top" }));
   // 検証

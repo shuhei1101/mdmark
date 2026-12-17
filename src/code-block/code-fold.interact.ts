@@ -57,16 +57,16 @@ const attachCodeBlock = ({
     ...code.querySelectorAll<HTMLElement>(":scope > .mdmark-code-line"),
   ];
   const foldLines = lines.map((line) =>
-    line.dataset.foldLines === undefined
+    line.dataset["foldLines"] === undefined
       ? undefined
-      : Number(line.dataset.foldLines),
+      : Number(line.dataset["foldLines"]),
   );
   const indents = lines.map((line) =>
-    line.dataset.indent === undefined ? 0 : Number(line.dataset.indent),
+    line.dataset["indent"] === undefined ? 0 : Number(line.dataset["indent"]),
   );
   const folded = lines.map(
     (...[line, index]) =>
-      line.dataset.folded === "true" && foldLines[index] !== undefined,
+      line.dataset["folded"] === "true" && foldLines[index] !== undefined,
   );
   const pre = code.parentElement;
   /** コードブロックの記録の鍵（`pre` が無いか記録しないときは無し） */

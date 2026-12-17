@@ -484,12 +484,12 @@ export const attachSideToc = ({
     } else if (foldAll) {
       foldAllSections({
         root: content,
-        open: foldAll.dataset.foldAll === "open",
+        open: foldAll.dataset["foldAll"] === "open",
       });
       requestUpdate();
     } else if (link) {
       // 呼ぶ側が href を書き換えても参照できるよう、見出しは data-heading-id で参照する
-      const id = link.dataset.headingId;
+      const id = link.dataset["headingId"];
       const target = targets.find((heading) => heading.id === id);
       // 既定の動き（URL の # を変える）は止めず、URL が同じでもセクションを開いて移る
       if (target) {
@@ -646,7 +646,7 @@ const attachMarkdownButtons = ({
       return;
     }
     const action =
-      event.target.closest<HTMLElement>("[data-markdown]")?.dataset.markdown;
+      event.target.closest<HTMLElement>("[data-markdown]")?.dataset["markdown"];
     const run =
       action === "copy" ? onCopy : action === "export" ? onExport : undefined;
     // 変換の失敗（図を描く処理の例外など）はページへ出さず、コンソールに出す

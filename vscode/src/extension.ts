@@ -49,7 +49,7 @@ const TAGS_URL_ENV = "MDMARK_VSCODE_TAGS_URL";
 /** コマンドの引数の URI。エディタのタイトルのボタンからは VS Code が文書の URI を指定する */
 /** コマンドの引数が `Uri` か（`fsPath` を持つオブジェクトか） */
 const isUri = (value: unknown): value is Uri =>
-  isRecord(value) && typeof value.fsPath === "string";
+  isRecord(value) && typeof value["fsPath"] === "string";
 
 const uriArgument = (value: unknown): Uri | undefined => {
   return isUri(value) ? value : undefined;

@@ -163,7 +163,7 @@ test("test_take_marks_when_legacy_syntax_mark", async () => {
     source: "legacy",
     problems: [],
   });
-  expect(tableMark?.meta?.options).toEqual({});
+  expect(tableMark?.meta?.["options"]).toEqual({});
   const tableWarnings = tableTokens.filter((token) =>
     token.content.includes("mdmark-syntax-warning"),
   );

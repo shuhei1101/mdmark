@@ -54,7 +54,7 @@ export const collectAnchors = ({
   ].filter((element) => element.closest(CLOSED_BODY) === null);
   for (const element of elements) {
     const rect = element.getBoundingClientRect();
-    const line = Number(element.dataset.sourceLine);
+    const line = Number(element.dataset["sourceLine"]);
     const top = (rect.top - origin) * scale + scroller.scrollTop;
     const last = anchors.at(-1);
     if (

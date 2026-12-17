@@ -82,7 +82,7 @@ export const attachDiagramTips = ({
     embedded
       ? []
       : [...figure.querySelectorAll<HTMLElement>(".mdmark-diagram-tip")].map(
-          (tip) => [tip.dataset.tipFor ?? "", tip],
+          (tip) => [tip.dataset["tipFor"] ?? "", tip],
         ),
   );
   // 埋め込んだ HTML のヒントの持ち主（ツールチップを配置する基準にもなる）
@@ -261,7 +261,7 @@ export const attachDiagramTips = ({
   for (const owner of embedded
     ? []
     : figure.querySelectorAll<HTMLElement>("[data-tip-owner]")) {
-    bind({ owner, name: owner.dataset.tipOwner ?? "" });
+    bind({ owner, name: owner.dataset["tipOwner"] ?? "" });
   }
   // 埋め込んだ HTML のヒント: ツールチップの `id` を、ページの中で一意な値にもう一度振って持ち主と結ぶ
   if (embedded) {

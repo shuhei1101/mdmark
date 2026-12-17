@@ -107,7 +107,7 @@ const noStepsEntryProblems = ({
   where: string;
 }): Array<[string, string]> => {
   const problems: Array<[string, string]> = [];
-  const version = item.version;
+  const version = item["version"];
   if (
     version !== "next" &&
     !(typeof version === "string" && VERSION_PATTERN.test(version))
@@ -118,21 +118,24 @@ const noStepsEntryProblems = ({
     ]);
   }
   if (
-    typeof item.schema !== "string" ||
-    !CHECKED_SCHEMAS.includes(item.schema)
+    typeof item["schema"] !== "string" ||
+    !CHECKED_SCHEMAS.includes(item["schema"])
   ) {
     problems.push([
       `${where}.schema`,
       `schema は ${CHECKED_SCHEMAS.join(" か ")} で記載してください。`,
     ]);
   }
-  if (typeof item.sha256 !== "string" || !SHA256_PATTERN.test(item.sha256)) {
+  if (
+    typeof item["sha256"] !== "string" ||
+    !SHA256_PATTERN.test(item["sha256"])
+  ) {
     problems.push([
       `${where}.sha256`,
       "sha256 は 64 桁の小文字の 16 進数で記載してください。",
     ]);
   }
-  if (typeof item.reason !== "string" || item.reason === "") {
+  if (typeof item["reason"] !== "string" || item["reason"] === "") {
     problems.push([
       `${where}.reason`,
       "reason は手順が要らない理由を空でない文字列で記載してください。",
@@ -156,7 +159,7 @@ const readNoStepsEntries = ({
   const problem = ({ where, message }: { where: string; message: string }) => {
     problems.push(`${label}: ${where}: ${message}`);
   };
-  if (!isRecord(raw) || !Array.isArray(raw.entries)) {
+  if (!isRecord(raw) || !Array.isArray(raw["entries"])) {
     problem({
       where: "entries",
       message: "entries の並びを記載してください。",
@@ -172,7 +175,7 @@ const readNoStepsEntries = ({
     }
   }
   const entries: NoStepsEntry[] = [];
-  for (const [index, item] of raw.entries.entries()) {
+  for (const [index, item] of raw["entries"].entries()) {
     const where = `entries[${index}]`;
     if (!isRecord(item)) {
       problem({ where, message: "行はキーと値で記載してください。" });

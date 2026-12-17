@@ -53,13 +53,13 @@ test("test_architecture_to_flowchart", async () => {
   // 実行
   const { chart, overrides } = architectureToFlowchart(parseArchitecture(ARCH));
   // 検証
-  expect(overrides.r3?.rankless).toBe(true);
-  expect(overrides.worker?.align).toBe("api");
-  expect(overrides.worker?.order ?? 0).toBeGreaterThan(
-    overrides.api?.order ?? 0,
+  expect(overrides["r3"]?.rankless).toBe(true);
+  expect(overrides["worker"]?.align).toBe("api");
+  expect(overrides["worker"]?.order ?? 0).toBeGreaterThan(
+    overrides["api"]?.order ?? 0,
   );
   expect(chart.edges.find((item) => item.id === "r1")?.from).toBe("web");
-  expect(overrides.hub?.size).toEqual({ w: 16, h: 16 });
+  expect(overrides["hub"]?.size).toEqual({ w: 16, h: 16 });
 });
 
 // mermaid の公式の記法の例の align と接頭辞のアイコンを読み取る（正常系）

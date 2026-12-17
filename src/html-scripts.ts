@@ -8,7 +8,7 @@ export type Transpiler = {
 
 /** 読み込んだ値が `transform` を持つ変換のライブラリか */
 const isTranspiler = (value: unknown): value is Transpiler =>
-  isRecord(value) && typeof value.transform === "function";
+  isRecord(value) && typeof value["transform"] === "function";
 
 /** モジュールを読み込む関数 */
 export type ImportModule = (url: string) => Promise<unknown>;
@@ -71,7 +71,9 @@ export const loadTranspiler = ({
     return cached;
   }
   const loading = importModule(url).then((module) => {
-    const library = isRecord(module) ? (module.default ?? module) : undefined;
+    const library = isRecord(module)
+      ? (module["default"] ?? module)
+      : undefined;
     if (!isTranspiler(library)) {
       throw new Error(`変換のライブラリに transform がありません: ${url}`);
     }
@@ -244,7 +246,7 @@ const exportTranspiled = ({
     lang,
     run: () => {
       run(module, module.exports, rejectRequire);
-      return module.exports.default;
+      return module.exports["default"];
     },
   });
 };
@@ -322,7 +324,7 @@ const runTemplate = ({
   transpiler: Transpiler | undefined;
 }): (() => void) | undefined => {
   const scope = template.parentElement as HTMLElement;
-  const lang: ScriptLanguage = template.dataset.lang === "js" ? "js" : "ts";
+  const lang: ScriptLanguage = template.dataset["lang"] === "js" ? "js" : "ts";
   const code = template.content.textContent ?? "";
   // 既定のエクスポートを得て、範囲の根の要素で呼ぶ
   const loaded = embedded

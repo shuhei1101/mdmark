@@ -399,14 +399,14 @@ export const readImageAttributes = ({
 /** `readImages` が `meta.mdmarkImage` に配置した属性か */
 const isImageAttributes = (value: unknown): value is ImageAttributes =>
   isRecord(value) &&
-  typeof value.kind === "string" &&
-  typeof value.lightbox === "boolean";
+  typeof value["kind"] === "string" &&
+  typeof value["lightbox"] === "boolean";
 
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
 export const imageAttributesOf = (
   token: Token,
 ): ImageAttributes | undefined => {
-  const attributes = token.meta?.mdmarkImage;
+  const attributes = token.meta?.["mdmarkImage"];
   return isImageAttributes(attributes) ? attributes : undefined;
 };
 

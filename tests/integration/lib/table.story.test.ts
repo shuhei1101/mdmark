@@ -1949,7 +1949,7 @@ const settingsNames = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-table-settings-item")
     .evaluateAll((items) =>
-      items.map((item) => (item as HTMLElement).dataset.name ?? ""),
+      items.map((item) => (item as HTMLElement).dataset["name"] ?? ""),
     );
 };
 
@@ -2140,7 +2140,7 @@ test("test_reordered", async () => {
   const order = await page
     .locator("#storybook-root tbody tr:first-child td")
     .evaluateAll((cells) =>
-      cells.map((cell) => (cell as HTMLElement).dataset.label),
+      cells.map((cell) => (cell as HTMLElement).dataset["label"]),
     );
   expect(order).toEqual(["説明", "名前", "既定", "型"]);
   await expect(settingsNames(page)).resolves.toEqual([
@@ -2183,7 +2183,7 @@ const shownTreePaths = (page: Page): Promise<string[]> => {
     .evaluateAll((rows) =>
       rows
         .filter((row) => !(row as HTMLElement).hidden)
-        .map((row) => (row as HTMLElement).dataset.path ?? ""),
+        .map((row) => (row as HTMLElement).dataset["path"] ?? ""),
     );
 };
 
@@ -2277,7 +2277,7 @@ test("test_tree_selected", async () => {
             .querySelector(".mdmark-tree-guide")
             ?.classList.contains("is-active"),
         )
-        .map((row) => (row as HTMLElement).dataset.path),
+        .map((row) => (row as HTMLElement).dataset["path"]),
     );
   expect(active).toEqual(["features.table", "features.html"]);
   const [activeColor, otherColor] = await page.evaluate(() =>
@@ -3038,7 +3038,7 @@ test("test_narrow_hidden_settings_open", async () => {
   const items = page.locator(".mdmark-table-settings-item");
   await expect(
     items.evaluateAll((list) =>
-      list.map((item) => (item as HTMLElement).dataset.column),
+      list.map((item) => (item as HTMLElement).dataset["column"]),
     ),
   ).resolves.toEqual(["0", "1", "2", "3"]);
   const eyes = await page

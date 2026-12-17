@@ -56,7 +56,7 @@ const measure = (page: Page) =>
       return {
         ...box(button),
         type: button.getAttribute("type"),
-        id: button.dataset.actionId,
+        id: button.dataset["actionId"],
         label: button.getAttribute("aria-label"),
         title: button.getAttribute("title"),
         text: button.textContent ?? "",
@@ -141,7 +141,7 @@ test("test_default_focus", async () => {
     const active = document.activeElement as HTMLElement | null;
     const style = active ? getComputedStyle(active) : null;
     return {
-      id: active?.dataset.actionId,
+      id: active?.dataset["actionId"],
       outlineStyle: style?.outlineStyle,
       outlineWidth: style?.outlineWidth,
       outlineOffset: style?.outlineOffset,
@@ -164,7 +164,7 @@ test("test_default_focus", async () => {
   // 検証
   await expect(
     page.evaluate(
-      () => (document.activeElement as HTMLElement | null)?.dataset.actionId,
+      () => (document.activeElement as HTMLElement | null)?.dataset["actionId"],
     ),
   ).resolves.toBe("translate");
 });

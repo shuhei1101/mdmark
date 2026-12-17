@@ -414,8 +414,8 @@ export const attachAutoColumnWidths = ({
 } => {
   const { wrapper, scroller, headCells, longColumnMin, onApply, onDecided } =
     options;
-  const long = readLongColumns(wrapper.dataset.long);
-  const ranges = readWidthRanges(wrapper.dataset.width);
+  const long = readLongColumns(wrapper.dataset["long"]);
+  const ranges = readWidthRanges(wrapper.dataset["width"]);
   // 元の列の位置ごとの測った値。隠していて測れなかった列は、表示したときに測る
   const measures = new Map<number, ColumnMeasure>();
   // 元の列の位置ごとの、見出しの中身が収まる外側の幅（px）。列の最小の幅の下限にする

@@ -103,7 +103,7 @@ test("test_render_steps", async () => {
   }
   const bars = textNodes({ node, text: "│" });
   expect(bars).toHaveLength(1);
-  expect(bars[0]?.props.color).toBe(
+  expect(bars[0]?.props["color"]).toBe(
     styleColor({ name: "border", theme: "dark" }),
   );
 });
@@ -136,7 +136,7 @@ test("test_render_tree", async () => {
   ];
   expect(notes).toHaveLength(2);
   for (const note of notes) {
-    expect(note.props.dimColor).toBe(true);
+    expect(note.props["dimColor"]).toBe(true);
   }
   const rules = findNodes({
     node,
@@ -144,7 +144,7 @@ test("test_render_tree", async () => {
   });
   expect(rules).toHaveLength(2);
   for (const rule of rules) {
-    expect(rule.props.dimColor).toBe(true);
+    expect(rule.props["dimColor"]).toBe(true);
   }
   const lines = findNodes({
     node,
@@ -196,7 +196,7 @@ test("test_render_stack_tabs", async () => {
     node,
     match: (n) =>
       n.type === "Box" &&
-      n.props.paddingLeft === 2 &&
+      n.props["paddingLeft"] === 2 &&
       n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
   });
   expect(indented).toHaveLength(2);
@@ -239,7 +239,7 @@ test("test_render_stack_compare", async () => {
     node,
     match: (n) =>
       n.type === "Box" &&
-      n.props.paddingLeft === 2 &&
+      n.props["paddingLeft"] === 2 &&
       n.children.some((child) => unchecked<FakeNode>(child).type === "Body"),
   });
   expect(indented).toHaveLength(2);
@@ -267,7 +267,7 @@ test("test_render_stack_columns", async () => {
   expect(
     findNodes({
       node,
-      match: (n) => n.type === "Text" && n.props.bold === true,
+      match: (n) => n.type === "Text" && n.props["bold"] === true,
     }),
   ).toEqual([]);
   const bodies = findNodes({ node, match: (n) => n.type === "Body" }).map(

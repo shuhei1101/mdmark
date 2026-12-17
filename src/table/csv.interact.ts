@@ -37,9 +37,9 @@ const showRaw = ({
   );
   const menuButton = menuButtonOf(wrapper);
   if (shown) {
-    wrapper.dataset.view = "raw";
+    wrapper.dataset["view"] = "raw";
   } else {
-    delete wrapper.dataset.view;
+    delete wrapper.dataset["view"];
   }
   if (table) {
     tableBlockOf(table).hidden = shown;
@@ -71,7 +71,7 @@ export const attachCsvRaw = (root: HTMLElement): (() => void) => {
     }
     raw.insertAdjacentHTML(
       "afterend",
-      renderRawToggle(wrapper.dataset.view === "raw"),
+      renderRawToggle(wrapper.dataset["view"] === "raw"),
     );
     if (raw.nextElementSibling) {
       added.push(raw.nextElementSibling);

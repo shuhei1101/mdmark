@@ -49,12 +49,12 @@ test("test_read_map_annotations", async () => {
   });
   // 検証
   expect(Object.keys(annotations)).toEqual(["judge"]);
-  expect(annotations.judge?.map((item) => item.number)).toEqual([1, 2]);
-  expect(annotations.judge?.[0]?.html).toBe(
+  expect(annotations["judge"]?.map((item) => item.number)).toEqual([1, 2]);
+  expect(annotations["judge"]?.[0]?.html).toBe(
     "条件の 1 段落目。<br>条件の <b>2 段落目</b>。",
   );
-  expect(annotations.judge?.[0]?.html).not.toContain("mdmark-fn-back");
-  expect(annotations.judge?.[1]?.html).toBe("画像の補足。");
+  expect(annotations["judge"]?.[0]?.html).not.toContain("mdmark-fn-back");
+  expect(annotations["judge"]?.[1]?.html).toBe("画像の補足。");
 });
 
 // 振り替えた戻るリンクの行き先に持ち主の id を合わせる（正常系）

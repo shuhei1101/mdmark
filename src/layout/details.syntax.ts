@@ -24,12 +24,12 @@ export const readDetailsOptions = (
   options: MarkOptions,
 ): { title: string; open: boolean } => ({
   title:
-    typeof options.title === "string" && options.title !== ""
-      ? options.title
+    typeof options["title"] === "string" && options["title"] !== ""
+      ? options["title"]
       : DEFAULT_DETAILS_TITLE,
   open:
-    typeof options.open === "boolean"
-      ? options.open
+    typeof options["open"] === "boolean"
+      ? options["open"]
       : markDefaults("details").open,
 });
 

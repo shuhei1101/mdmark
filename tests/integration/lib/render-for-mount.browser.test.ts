@@ -70,7 +70,7 @@ test("test_normal", async () => {
     expect(text).not.toContain("原本だけの目印");
     expect(text).not.toContain("<!-- table");
   }
-  expect(rendered.features.print).toBe(false);
+  expect(rendered.features["print"]).toBe(false);
   expect(rendered.paramDefinitions).toHaveLength(1);
   const fromRendered = createElement();
   const fromMarkdown = createElement();

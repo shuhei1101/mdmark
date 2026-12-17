@@ -355,14 +355,14 @@ const datePattern = (format: string): { re: RegExp; fields: string[] } => {
 
 /** 読み取った値の年（4 桁が無ければ 2 桁の年を 2000 年代、どちらも無ければ 1970） */
 const yearOf = (value: Record<string, number>): number => {
-  if (value.year !== undefined) return value.year;
-  return value.year2 === undefined ? 1970 : 2000 + value.year2;
+  if (value["year"] !== undefined) return value["year"];
+  return value["year2"] === undefined ? 1970 : 2000 + value["year2"];
 };
 
 /** 読み取った値から UTC の日時を作る（読み取れなければ undefined） */
 const dateOfFields = (value: Record<string, number>): Date | undefined => {
-  if (value.unix !== undefined) return new Date(value.unix * 1000);
-  if (value.unixMs !== undefined) return new Date(value.unixMs);
+  if (value["unix"] !== undefined) return new Date(value["unix"] * 1000);
+  if (value["unixMs"] !== undefined) return new Date(value["unixMs"]);
   const year = yearOf(value);
   const v = {
     month: 1,

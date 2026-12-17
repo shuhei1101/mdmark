@@ -62,7 +62,7 @@ test("test_video", async () => {
     playsinline: "",
     "aria-label": "素材 2",
   });
-  expect(modal.attributes.poster).toBeTruthy();
+  expect(modal.attributes["poster"]).toBeTruthy();
   expect(modal.title).toBe("素材 2");
   expect(modal.caption).toBe("操作の画面");
   expect(modal.closeLabel).toBe("再生を閉じる");
@@ -86,7 +86,7 @@ test("test_audio", async () => {
   // 検証
   const modal = await readModal(page);
   expect(modal.tag).toBe("audio");
-  expect(modal.attributes.playsinline).toBeUndefined();
+  expect(modal.attributes["playsinline"]).toBeUndefined();
   expect(modal.caption).toBe("読み上げの見本");
 });
 
@@ -163,7 +163,7 @@ test("test_no_autoplay", async () => {
     "aria-label": "素材 2",
   });
   expect(modal.attributes).not.toHaveProperty("autoplay");
-  expect(modal.attributes.poster).toBeTruthy();
+  expect(modal.attributes["poster"]).toBeTruthy();
   expect(modal.title).toBe("素材 2");
   expect(modal.caption).toBe("操作の画面");
 });

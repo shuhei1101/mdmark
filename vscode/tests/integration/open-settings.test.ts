@@ -33,7 +33,8 @@ suite("設定を開く", () => {
     calls.length = 0;
     original = vscode.commands.executeCommand;
     // 設定画面を開くコマンドだけ、引数を記録して解決する代役にする（ほかのコマンドは元のものを呼ぶ）
-    target.executeCommand = (
+    // 設定画面を開くコマンドだけ、引数を記録して解決する代役にする（ほかのコマンドは元のものを呼ぶ）
+    target["executeCommand"] = (
       ...[command, ...args]: [command: string, ...args: unknown[]]
     ) => {
       if (command === OPEN_SETTINGS_COMMAND) {
@@ -44,7 +45,7 @@ suite("設定を開く", () => {
     };
   });
   teardown(async () => {
-    target.executeCommand = original;
+    target["executeCommand"] = original;
     await resetEnvironment();
   });
 

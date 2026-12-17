@@ -92,7 +92,7 @@ const sourcePathOf = ({
     ...root.querySelectorAll<HTMLButtonElement>(
       `button.mdmark-media-open[${SOURCE_ATTRIBUTE}]`,
     ),
-  ].find((button) => button.dataset.mediaSrc === src);
+  ].find((button) => button.dataset["mediaSrc"] === src);
   return opener?.getAttribute(SOURCE_ATTRIBUTE) ?? src;
 };
 

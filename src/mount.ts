@@ -517,7 +517,7 @@ export const mount = ({
     parts = attached;
     detachers.parts = () => attached.detach();
     // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
-    if (features.code === true) {
+    if (features["code"] === true) {
       detachers.previews = attachCodePreviews({
         root: body,
         renderPreview: ({ el: target, markdown: source }) => {
@@ -642,7 +642,7 @@ export const mount = ({
         before: from,
         render: (source) =>
           renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
-        frontmatter: rendered.features.frontmatter === true,
+        frontmatter: rendered.features["frontmatter"] === true,
       }),
     );
   };
@@ -693,7 +693,7 @@ export const mount = ({
         ? attachSideToc({
             el,
             mode: drawn.sideToc.mode,
-            sections: features.sections === true,
+            sections: features["sections"] === true,
             markdownButtons: features["markdown-buttons"] === true,
             pureMarkdown,
             state: sideTocState,
@@ -703,7 +703,7 @@ export const mount = ({
     const body = sideToc?.content ?? el;
     const aside = sideToc?.aside;
     const comments =
-      features.comments === true &&
+      features["comments"] === true &&
       commentStore !== undefined &&
       docId !== undefined;
     if (!comments || body !== el) {
@@ -763,7 +763,7 @@ export const mount = ({
     isCurrent: () => boolean;
   }): void => {
     const { body, rendered, drawn, isCurrent } = target;
-    if (features.icon === true) {
+    if (features["icon"] === true) {
       loadIcons({ body, isCurrent });
     }
     // 読み込みの完了は待たない
@@ -781,7 +781,7 @@ export const mount = ({
       modules: syntaxModules,
     });
     // mermaid のコードブロックがあるときだけ読み込む。マーカーの場所を取得した後に読み込み中のブロックを配置する。描き終えるのは待たない
-    if (features.mermaid === true) {
+    if (features["mermaid"] === true) {
       detachers.mermaid = attachMermaid({
         root: body,
         scope: el,

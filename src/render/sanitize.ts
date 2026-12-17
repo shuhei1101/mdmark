@@ -99,8 +99,8 @@ const dropDataUrls = ({
   ) {
     delete attribs[imageAttribute];
   }
-  if (MEDIA_TAGS.has(tagName) && attribs.src?.startsWith("data:")) {
-    delete attribs.src;
+  if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
+    delete attribs["src"];
   }
 };
 
@@ -113,8 +113,8 @@ const fixTabindex = ({
   attribs: Record<string, string>;
 }): sanitizeHtml.Tag => {
   const next = { ...attribs };
-  if (next.tabindex !== undefined) {
-    next.tabindex = "0";
+  if (next["tabindex"] !== undefined) {
+    next["tabindex"] = "0";
   }
   return { tagName, attribs: next };
 };
@@ -215,7 +215,7 @@ const dropSyntaxAttributes = ({
             !SYNTAX_CLASS_PATTERN.test(name) || RAW_CLASS_PATTERN.test(name),
         );
       if (classes.length) {
-        next.class = classes.join(" ");
+        next["class"] = classes.join(" ");
       }
     } else if (keepsAttribute({ tagName, name, value })) {
       next[name] = value;
@@ -613,14 +613,14 @@ export const sanitizeEmbedded = ({
           return { tagName, attribs: embeddedCheckbox(attribs) };
         }
         const next = { ...attribs };
-        const style = filterEmbeddedStyle(attribs.style ?? "");
+        const style = filterEmbeddedStyle(attribs["style"] ?? "");
         if (style === "") {
-          delete next.style;
+          delete next["style"];
         } else {
-          next.style = style;
+          next["style"] = style;
         }
         if (tagName === "button") {
-          next.type = "button";
+          next["type"] = "button";
         }
         delete next[KEEP_CLASS_ATTRIBUTE];
         if (keepClasses) {
@@ -642,25 +642,25 @@ const embeddedCheckbox = (
   attribs: Record<string, string>,
 ): Record<string, string> => {
   const checkbox: Record<string, string> = { type: "checkbox", disabled: "" };
-  if (attribs.checked !== undefined) {
-    checkbox.checked = "";
+  if (attribs["checked"] !== undefined) {
+    checkbox["checked"] = "";
   }
   return checkbox;
 };
 
 /** 記載した人の class を、記法の class を除いて残し、残したことを示す属性を付ける */
 const keepAuthorClasses = (next: Record<string, string>): void => {
-  if (next.class === undefined) {
+  if (next["class"] === undefined) {
     return;
   }
-  const classes = next.class
+  const classes = next["class"]
     .split(/\s+/)
     .filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
   if (classes.length > 0) {
-    next.class = classes.join(" ");
+    next["class"] = classes.join(" ");
     next[KEEP_CLASS_ATTRIBUTE] = "";
   } else {
-    delete next.class;
+    delete next["class"];
   }
 };
 
@@ -692,16 +692,16 @@ const filterClasses = ({
   next: Record<string, string>;
   tagName: string;
 }): void => {
-  if (next.class === undefined) {
+  if (next["class"] === undefined) {
     return;
   }
-  const classes = next.class
+  const classes = next["class"]
     .split(/\s+/)
     .filter((name) => name !== "" && isAllowedClass({ tagName, name }));
   if (classes.length > 0) {
-    next.class = classes.join(" ");
+    next["class"] = classes.join(" ");
   } else {
-    delete next.class;
+    delete next["class"];
   }
 };
 
@@ -723,7 +723,7 @@ const addAlignClass = ({
 }): void => {
   const align = TEXT_ALIGN_PATTERN.exec(style)?.[1];
   if (align && ALIGN_VALUES.includes(align)) {
-    next.class = [next.class, `mdmark-align-${align}`]
+    next["class"] = [next["class"], `mdmark-align-${align}`]
       .filter(Boolean)
       .join(" ");
   }
@@ -766,13 +766,13 @@ export const sanitize = ({
         dropInvalidSourceLine(next);
         // `data:` URL は、画像の構造のものだけ残す
         dropDataUrls({ tagName, attribs: next });
-        addAlignClass({ next, style: attribs.style ?? "" });
+        addAlignClass({ next, style: attribs["style"] ?? "" });
         // `style` は、mdmark が出した要素のものだけを残す: 図の部品の位置・大きさ・倍率か、埋め込んだ HTML の許した宣言
-        const kept = own ? ownStyle(attribs.style ?? "") : "";
+        const kept = own ? ownStyle(attribs["style"] ?? "") : "";
         if (kept === "") {
-          delete next.style;
+          delete next["style"];
         } else {
-          next.style = kept;
+          next["style"] = kept;
         }
         if (!own && isDocumentOnlyTag(tagName)) {
           next[DROP_ATTRIBUTE] = "1";
@@ -781,12 +781,12 @@ export const sanitize = ({
       },
       // 入力欄: 常に無効のチェックボックスにし、元の属性からは `checked` だけを引き継ぐ。図の部品が出したスライダーはそのまま残す
       input: (...[tagName, attribs]) => {
-        if (attribs[OWN_ATTRIBUTE] === nonce && attribs.type === "range") {
+        if (attribs[OWN_ATTRIBUTE] === nonce && attribs["type"] === "range") {
           return { tagName, attribs };
         }
         const next: Record<string, string> = { type: "checkbox", disabled: "" };
-        if (attribs.checked !== undefined) {
-          next.checked = "";
+        if (attribs["checked"] !== undefined) {
+          next["checked"] = "";
         }
         return { tagName, attribs: next };
       },

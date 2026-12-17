@@ -45,7 +45,7 @@ const targetOf = (written: string): string | undefined => {
   }
   try {
     const value: unknown = JSON.parse(written);
-    const path = isRecord(value) ? value.path : undefined;
+    const path = isRecord(value) ? value["path"] : undefined;
     return typeof path === "string" ? path : undefined;
   } catch {
     // 読めない引数は、描くときに記載の警告になり取り込まない

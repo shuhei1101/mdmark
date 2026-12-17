@@ -26,12 +26,14 @@ export const readTabsOptions = (
 } => {
   const { collapse, title } = readCollapse(mark.options);
   const group =
-    typeof mark.options.group === "string" ? mark.options.group : undefined;
+    typeof mark.options["group"] === "string"
+      ? mark.options["group"]
+      : undefined;
   return {
     ...(group === undefined ? {} : { group }),
     wrap:
-      typeof mark.options.wrap === "boolean"
-        ? mark.options.wrap
+      typeof mark.options["wrap"] === "boolean"
+        ? mark.options["wrap"]
         : markDefaults("tabs").wrap,
     collapse,
     ...(title === undefined ? {} : { title }),
@@ -136,7 +138,7 @@ const tabTitleOf = ({
   return state.md.renderer.renderInline(
     (inline.children ?? []).filter(
       (child) =>
-        (child.meta satisfies { role?: string } | null)?.role !==
+        (child.meta satisfies { role?: string } | null)?.["role"] !==
         "heading-anchor",
     ),
     state.md.options,

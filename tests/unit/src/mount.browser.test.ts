@@ -1542,7 +1542,7 @@ test("test_mount_when_range_scripts", async () => {
       [
         `${RANGE_SCRIPT_CODE}\n`,
         () => (root: HTMLElement) => {
-          root.dataset.ran = "1";
+          root.dataset["ran"] = "1";
           return () => {
             destroyed += 1;
           };
@@ -1576,7 +1576,7 @@ test("test_mount_when_range_scripts", async () => {
     });
     await vi.waitFor(() => {
       expect(
-        el.querySelector<HTMLElement>("div.mdmark-html")?.dataset.ran,
+        el.querySelector<HTMLElement>("div.mdmark-html")?.dataset["ran"],
       ).toBe("1");
     });
     // 実行・検証: 再描画する前に呼ぶ
@@ -1584,7 +1584,7 @@ test("test_mount_when_range_scripts", async () => {
     expect(destroyed).toBe(1);
     await vi.waitFor(() => {
       expect(
-        el.querySelector<HTMLElement>("div.mdmark-html")?.dataset.ran,
+        el.querySelector<HTMLElement>("div.mdmark-html")?.dataset["ran"],
       ).toBe("1");
     });
     // 実行・検証: 片付けで呼ぶ
@@ -2072,7 +2072,7 @@ test("test_render_for_mount", async () => {
     "page",
     "paramDefinitions",
   ]);
-  expect(rendered.features.print).toBe(false);
+  expect(rendered.features["print"]).toBe(false);
   expect(rendered.paramDefinitions).toHaveLength(1);
   for (const text of [rendered.html, pureMarkdown]) {
     expect(text).not.toContain("原本だけの目印");

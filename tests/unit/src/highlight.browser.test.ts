@@ -82,7 +82,7 @@ const coloredCodes = (root: HTMLElement): HTMLElement[] =>
 /** 行の数と `data-line` を並べた文字 */
 const lineShape = (root: HTMLElement): string[] =>
   [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")].map(
-    (line) => line.dataset.line ?? "",
+    (line) => line.dataset["line"] ?? "",
   );
 
 afterEach(() => {
@@ -328,5 +328,5 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   const lines = [
     ...diffCode.querySelectorAll<HTMLElement>(".mdmark-code-line"),
   ];
-  expect(lines[1].dataset.kind).toBe("add");
+  expect(lines[1].dataset["kind"]).toBe("add");
 });

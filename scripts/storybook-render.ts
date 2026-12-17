@@ -502,8 +502,8 @@ const storyMarker = ({
   focus?: string;
 }): string => {
   const height =
-    typeof args.height === "number"
-      ? ` data-story-height="${args.height}"`
+    typeof args["height"] === "number"
+      ? ` data-story-height="${args["height"]}"`
       : "";
   const target = focus === undefined ? "" : ` data-story-focus="${focus}"`;
   return `<span hidden data-story-fit${height}${target}></span>`;
@@ -547,7 +547,7 @@ const invalidDefinition = ({
 
 /** `zoom` を指定しないストーリーは、描いた直後に全体が収まる倍率にするマーカーを追加する */
 const fitted = ({ html, args }: { html: string; args: PartArgs }): string => {
-  return typeof args.zoom === "number" ? html : html + DIAGRAM_FIT_MARKER;
+  return typeof args["zoom"] === "number" ? html : html + DIAGRAM_FIT_MARKER;
 };
 
 /** 種類 `mermaid` の図の枠のストーリー。`svg` は見本の名前、`maxHeight` は表示する枠の高さの上限（`--mdmark-diagram-max-height`）を縮め、縦に長い図を枠で切る。`fill` は `data-fill` を持つ `mdmark-map` の要素（高さは `fillHeight`）で包む */
@@ -555,25 +555,25 @@ const mermaidFrameStory = (args: PartArgs): string => {
   const frame = fitted({
     html:
       renderMermaidStory({
-        svg: typeof args.svg === "string" ? args.svg : "flowchart",
-        title: typeof args.title === "string" ? args.title : "",
+        svg: typeof args["svg"] === "string" ? args["svg"] : "flowchart",
+        title: typeof args["title"] === "string" ? args["title"] : "",
       }) ?? "",
     args,
   });
   const placed =
-    args.fill === true
+    args["fill"] === true
       ? fillHost({ html: `<div class="mdmark">${frame}</div>`, args })
       : frame;
-  return typeof args.maxHeight === "number"
-    ? `<div style="--mdmark-diagram-max-height: ${args.maxHeight}px">${placed}</div>`
+  return typeof args["maxHeight"] === "number"
+    ? `<div style="--mdmark-diagram-max-height: ${args["maxHeight"]}px">${placed}</div>`
     : placed;
 };
 
 /** `data-fill` を持つ `mdmark-map` の要素（カスタム要素は登録しない）で包む。`fillHeight` が数なら要素の高さにする */
 const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
   const height =
-    typeof args.fillHeight === "number"
-      ? ` style="height: ${args.fillHeight}px"`
+    typeof args["fillHeight"] === "number"
+      ? ` style="height: ${args["fillHeight"]}px"`
       : "";
   return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
 };
@@ -589,11 +589,11 @@ const diagramArgs = (
   panelOpen?: boolean;
 } => {
   return {
-    ...(args.resizable === false ? { resizable: false } : {}),
-    ...(args.panelOpen === true ? { panelOpen: true } : {}),
-    ...(typeof args.zoom === "number" ? { zoom: args.zoom } : {}),
-    ...(typeof args.fit === "number" ? { fit: args.fit } : {}),
-    ...(args.modal === true ? { modal: true } : {}),
+    ...(args["resizable"] === false ? { resizable: false } : {}),
+    ...(args["panelOpen"] === true ? { panelOpen: true } : {}),
+    ...(typeof args["zoom"] === "number" ? { zoom: args["zoom"] } : {}),
+    ...(typeof args["fit"] === "number" ? { fit: args["fit"] } : {}),
+    ...(args["modal"] === true ? { modal: true } : {}),
   };
 };
 
@@ -686,11 +686,11 @@ const SAMPLE_MEDIA_TYPES: Record<string, string> = {
 
 /** リサイズハンドルを持つ動画のストーリーに、ハンドルの状態のマーカーを付ける（preview がハンドルを付けて状態にする） */
 const mediaResizeMarker = (args: Record<string, unknown>): string => {
-  if (args.resizable !== true) {
+  if (args["resizable"] !== true) {
     return "";
   }
   const state =
-    typeof args.resizeState === "string" ? args.resizeState : "idle";
+    typeof args["resizeState"] === "string" ? args["resizeState"] : "idle";
   return `<span data-story-media-resize="${escapeHtml(state)}" hidden></span>`;
 };
 
@@ -737,27 +737,31 @@ const NUMBERED_GALLERY_SAMPLES = [
 const storyImageSize = (
   args: PartArgs,
 ): { caption?: string; width?: string; maxHeight?: string } => ({
-  ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
-  ...(args.width === undefined ? {} : { width: String(args.width) }),
-  ...(args.maxHeight === undefined
+  ...(args["caption"] === undefined
     ? {}
-    : { maxHeight: String(args.maxHeight) }),
+    : { caption: String(args["caption"]) }),
+  ...(args["width"] === undefined ? {} : { width: String(args["width"]) }),
+  ...(args["maxHeight"] === undefined
+    ? {}
+    : { maxHeight: String(args["maxHeight"]) }),
 });
 
 /** 画像の図のストーリーの引数から、見本の画像を適用した画像の図を描く */
 const storyImageFigure = (args: PartArgs): string => {
-  const align = storyValue<"left" | "center" | "right" | undefined>(args.align);
+  const align = storyValue<"left" | "center" | "right" | undefined>(
+    args["align"],
+  );
   const html = renderImageFigure({
-    src: sampleMedia(args.src),
-    alt: String(args.alt ?? ""),
+    src: sampleMedia(args["src"]),
+    alt: String(args["alt"] ?? ""),
     ...storyImageSize(args),
     ...(align === undefined ? {} : { align }),
-    lightbox: args.lightbox !== false,
-    ...(args.only === undefined
+    lightbox: args["lightbox"] !== false,
+    ...(args["only"] === undefined
       ? {}
-      : { only: storyValue<"light" | "dark">(args.only) }),
-    ...(args.id === undefined ? {} : { id: String(args.id) }),
-    ...(args.label === undefined ? {} : { label: String(args.label) }),
+      : { only: storyValue<"light" | "dark">(args["only"]) }),
+    ...(args["id"] === undefined ? {} : { id: String(args["id"]) }),
+    ...(args["label"] === undefined ? {} : { label: String(args["label"]) }),
   });
   return align === "left" || align === "right"
     ? `${html}${WRAP_PARAGRAPH}`
@@ -794,17 +798,19 @@ const storyGallery = ({
 
 /** ライトボックスのストーリー: 閉じた `dialog` を開いた状態で文書の中に配置し、倍率を掛けた大きさで画像を描く */
 const storyLightbox = (args: PartArgs): string => {
-  const zoom = typeof args.zoom === "number" ? args.zoom : undefined;
+  const zoom = typeof args["zoom"] === "number" ? args["zoom"] : undefined;
   const html = renderLightbox({
-    src: sampleMedia(args.src),
-    alt: String(args.alt ?? ""),
-    ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
-    index: Number(args.index),
-    total: Number(args.total),
+    src: sampleMedia(args["src"]),
+    alt: String(args["alt"] ?? ""),
+    ...(args["caption"] === undefined
+      ? {}
+      : { caption: String(args["caption"]) }),
+    index: Number(args["index"]),
+    total: Number(args["total"]),
     ...(zoom === undefined ? {} : { zoom }),
   });
   const scale = zoom ?? 1;
-  const size = sampleImageSize(args.src);
+  const size = sampleImageSize(args["src"]);
   return html
     .replace(
       '<dialog class="mdmark-lightbox"',
@@ -842,11 +848,11 @@ const sampleImageSize = (src: unknown): { width: number; height: number } => {
 
 /** 本文の文字の色のストーリー: 文字の中の `[文字](URL)` をリンクにする */
 const storyTextColor = (args: PartArgs): string => {
-  const text = String(args.text ?? "").replace(
+  const text = String(args["text"] ?? "").replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2">$1</a>',
   );
-  return `<p>${renderTextColor({ color: storyValue<ColorName>(args.color), text })}</p>`;
+  return `<p>${renderTextColor({ color: storyValue<ColorName>(args["color"]), text })}</p>`;
 };
 
 /** 中身を持つ部品の中身: ストーリーの引数 `body` があればそれ、無ければ見本 */
@@ -857,7 +863,7 @@ const bodyOf = ({
   args: PartArgs;
   sample: string;
 }): string => {
-  return typeof args.body === "string" ? args.body : sample;
+  return typeof args["body"] === "string" ? args["body"] : sample;
 };
 
 // 差分のストーリーの見本: 行の差分に使用する前と後の Markdown
@@ -933,7 +939,7 @@ const storyDiff = ({
 
 /** 差分の行のストーリー */
 const storyDiffLines = (args: PartArgs): string => {
-  const sample = String(args.sample);
+  const sample = String(args["sample"]);
   const [before, after] =
     sample === "long"
       ? [DIFF_LONG_BEFORE, DIFF_LONG_AFTER]
@@ -966,7 +972,7 @@ const storyDiffLines = (args: PartArgs): string => {
 /** 埋め込んだ HTML の差分のストーリー */
 const storyDiffHtml = (args: PartArgs): string => {
   const sample =
-    DIFF_HTML_SAMPLES[String(args.sample)] ?? DIFF_HTML_SAMPLES.table;
+    DIFF_HTML_SAMPLES[String(args["sample"])] ?? DIFF_HTML_SAMPLES["table"];
   const result = storyDiff({
     before: sample?.before ?? "",
     after: sample?.after ?? "",
@@ -982,8 +988,8 @@ const storyDiffHtml = (args: PartArgs): string => {
       : { label, html: sanitizeEmbedded({ html, onText: (text) => text }) };
   return renderDiffHtml({
     changed: block.changed,
-    view: args.view === "rendered" ? "rendered" : "source",
-    sides: args.sides === "stack" ? "stack" : "side",
+    view: args["view"] === "rendered" ? "rendered" : "source",
+    sides: args["sides"] === "stack" ? "stack" : "side",
     lines: renderDiffLines({
       blocks: [{ type: "lines", lines: block.lines }],
       sides: "side",
@@ -1015,14 +1021,14 @@ const STATIC_POPOVER_STYLE =
 // 部品の id から、部品の関数を呼ぶ表
 /** 範囲のスクリプトと CSS のストーリー: 通し番号 `scope` の範囲に、根の要素の中に限った `css` の `style` と、実行しない `script` の `template` を配置し、範囲の外に同じ class のノードを持つ範囲を続ける。`opened` のときは根の要素に class `is-open` を付ける */
 const rangeScopeStory = (args: PartArgs): string => {
-  const scope = Number(args.scope);
-  const css = typeof args.css === "string" ? args.css : "";
+  const scope = Number(args["scope"]);
+  const css = typeof args["css"] === "string" ? args["css"] : "";
   // 問い合わせの値は JSON として読み込んだ後に届く
   const script =
-    typeof args.script === "object" && args.script !== null
-      ? storyValue<{ lang: string; code: string }>(args.script)
+    typeof args["script"] === "object" && args["script"] !== null
+      ? storyValue<{ lang: string; code: string }>(args["script"])
       : undefined;
-  const opened = args.opened === true ? " is-open" : "";
+  const opened = args["opened"] === true ? " is-open" : "";
   const style =
     css === ""
       ? ""
@@ -1368,29 +1374,31 @@ const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
 
 /** 案内の帯のストーリーの再生の単位（引数に無いか知らない値なら message） */
 const bandUnitOf = (args: PartArgs): MapBandUnit => {
-  return args.unit === "transition" ||
-    args.unit === "task" ||
-    args.unit === "period" ||
-    args.unit === "commit" ||
-    args.unit === "relation"
-    ? args.unit
+  return args["unit"] === "transition" ||
+    args["unit"] === "task" ||
+    args["unit"] === "period" ||
+    args["unit"] === "commit" ||
+    args["unit"] === "relation"
+    ? args["unit"]
     : "message";
 };
 
 /** 案内の帯のストーリーの手順ごとのタイトル（引数に無ければ「手順 {番号}」を手順の数だけ並べる） */
 const bandTitlesOf = (args: PartArgs): string[] => {
-  if (Array.isArray(args.titles)) return args.titles.map(String);
-  const total = typeof args.total === "number" ? args.total : 4;
+  if (Array.isArray(args["titles"])) return args["titles"].map(String);
+  const total = typeof args["total"] === "number" ? args["total"] : 4;
   return Array.from({ length: total }, (...[_, i]) => `手順 ${i + 1}`);
 };
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
 const mapAxisGridStory = (args: PartArgs): string => {
-  const kind = oneOf(AXIS_GRID_KIND_NAMES)(args.kind) ? args.kind : "gantt";
+  const kind = oneOf(AXIS_GRID_KIND_NAMES)(args["kind"])
+    ? args["kind"]
+    : "gantt";
   const sample = AXIS_GRID_SAMPLES[kind];
   const grid = parseAxisGrid({ kind, source: sample.source });
   const { data } = parseMapData(
-    kind === "gantt" && args.layout === "colored"
+    kind === "gantt" && args["layout"] === "colored"
       ? MAP_GANTT_LAYOUT_DATA
       : sample.data,
   );
@@ -1404,13 +1412,13 @@ const mapAxisGridStory = (args: PartArgs): string => {
     ...Object.entries(layout).flatMap(([key, entry]) =>
       entry.collapsed === true ? [key] : [],
     ),
-    ...jsonList(args.collapsed),
+    ...jsonList(args["collapsed"]),
   ];
   const entered =
-    typeof args.entered === "string" && args.entered !== ""
-      ? args.entered
+    typeof args["entered"] === "string" && args["entered"] !== ""
+      ? args["entered"]
       : undefined;
-  const selected = jsonObject<AxisGridSelection>(args.selected);
+  const selected = jsonObject<AxisGridSelection>(args["selected"]);
   const placed = layoutAxisGrid({
     grid,
     entered,
@@ -1426,10 +1434,10 @@ const mapAxisGridStory = (args: PartArgs): string => {
     collapsed,
     entered,
     selected,
-    focus: jsonObject<{ nodes: string[] }>(args.focus),
+    focus: jsonObject<{ nodes: string[] }>(args["focus"]),
     notes: noteTexts(axisGridKeyed({ grid, values: data.notes })),
     annotations: {},
-    hints: hintsOf(args.hints),
+    hints: hintsOf(args["hints"]),
     id: "story-map-axis-grid",
     terms: undefined,
   });
@@ -1554,30 +1562,32 @@ const mapFlowStoryColors = ({
 
 /** 図の枠のストーリーの種類 `map` の中の図（引数 `source` が `flow` は構成図、`gantt` はガントチャート、それ以外はシーケンス図） */
 const mapFrameStory = (args: PartArgs): string => {
-  if (args.source === "flow")
+  if (args["source"] === "flow")
     return PART_RENDERERS["map-flow"]({
       ...args,
       source: undefined,
     });
-  if (args.source === "gantt")
+  if (args["source"] === "gantt")
     return mapAxisGridStory({ ...args, kind: "gantt" });
   return mapSequenceStory(args);
 };
 
 /** ストーリーの引数 `narrow` があれば、幅 390px の置き場所に入れる */
 const narrowed = ({ html, args }: { html: string; args: PartArgs }): string =>
-  args.narrow === true ? `<div style="inline-size:390px">${html}</div>` : html;
+  args["narrow"] === true
+    ? `<div style="inline-size:390px">${html}</div>`
+    : html;
 
 /** map の部品を図の枠に入れる（`frame` は部品の大きさと、パネルのツール・開いているか） */
 /** コードブロックのストーリーのコピーのボタンの状態（折り返しのボタンのストーリーは、ボタンを入れる帯の右の塊を出すため `idle`） */
 const storyCopyState = (
   args: PartArgs,
 ): { copyState?: "idle" | "copied" | "failed" } => {
-  if (typeof args.copyState === "string")
+  if (typeof args["copyState"] === "string")
     return {
-      copyState: storyValue<"idle" | "copied" | "failed">(args.copyState),
+      copyState: storyValue<"idle" | "copied" | "failed">(args["copyState"]),
     };
-  return args.wrapToggle === true || args.wrapHovered === true
+  return args["wrapToggle"] === true || args["wrapHovered"] === true
     ? { copyState: "idle" }
     : {};
 };
@@ -1590,10 +1600,10 @@ const withStoryWrapToggle = ({
   html: string;
   args: PartArgs;
 }): string => {
-  if (args.wrapToggle !== true && args.wrapHovered !== true) return html;
-  const toggle = renderCodeWrapToggle({ pressed: args.wrap === true });
+  if (args["wrapToggle"] !== true && args["wrapHovered"] !== true) return html;
+  const toggle = renderCodeWrapToggle({ pressed: args["wrap"] === true });
   const styled =
-    args.wrapHovered === true
+    args["wrapHovered"] === true
       ? toggle.replace(
           'class="mdmark-code-wrap-toggle"',
           'class="mdmark-code-wrap-toggle" style="border-color:var(--mdmark-color-border)"',
@@ -1678,12 +1688,14 @@ type MapStoryRaw = Pick<
 
 /** ストーリーの引数 `legend`・`rawable`・`rawShown`・`rawSource` から、図の枠の凡例と Raw を決める */
 const mapStoryRaw = (args: PartArgs): MapStoryRaw => ({
-  ...(Array.isArray(args.legend) && args.legend.length > 0
-    ? { legend: args.legend }
+  ...(Array.isArray(args["legend"]) && args["legend"].length > 0
+    ? { legend: args["legend"] }
     : {}),
-  ...(args.rawable === true ? { rawable: true } : {}),
-  ...(args.rawShown === true ? { rawShown: true } : {}),
-  ...(typeof args.rawSource === "string" ? { rawSource: args.rawSource } : {}),
+  ...(args["rawable"] === true ? { rawable: true } : {}),
+  ...(args["rawShown"] === true ? { rawShown: true } : {}),
+  ...(typeof args["rawSource"] === "string"
+    ? { rawSource: args["rawSource"] }
+    : {}),
 });
 
 /** 図の枠に指定する凡例と Raw（指定の無いキーは持たない） */
@@ -1696,22 +1708,22 @@ const mapFrameRaw = (frame: MapStoryRaw): MapStoryRaw => ({
 
 /** ストーリーの引数 `exportable`・`exportOpen`・`exportFailed`・`listable`・`listView`・`list` から、図の枠の書き出しと一覧の表示を決める */
 const mapStoryExtras = (args: PartArgs): MapStoryExtras => ({
-  ...(args.exportable === true ? { exportable: true } : {}),
-  ...(args.exportOpen === true ? { exportOpen: true } : {}),
-  ...(args.exportFailed === true
+  ...(args["exportable"] === true ? { exportable: true } : {}),
+  ...(args["exportOpen"] === true ? { exportOpen: true } : {}),
+  ...(args["exportFailed"] === true
     ? {
         exportStatus:
           "この大きさの図は PNG にできません。SVG で書き出してください。",
       }
     : {}),
-  ...(args.listable === true ? { listable: true } : {}),
+  ...(args["listable"] === true ? { listable: true } : {}),
   ...mapStoryRaw(args),
-  ...(args.listView === true
+  ...(args["listView"] === true
     ? {
         listView: true,
         list: renderMapList({
           label: "全体の構成の一覧",
-          items: mapStoryListItems(args.list),
+          items: mapStoryListItems(args["list"]),
         }),
       }
     : {}),
@@ -1742,19 +1754,19 @@ const sequenceSourceOf = (source: unknown): string =>
 
 /** 部品『mapのシーケンス図』のストーリー（`source` で見本、`title` で図の枠のタイトルを選ぶ） */
 const mapSequenceStory = (args: PartArgs): string => {
-  const sequence = parseSequence(sequenceSourceOf(args.source));
-  const collapsed = jsonList(args.collapsed).map(Number);
+  const sequence = parseSequence(sequenceSourceOf(args["source"]));
+  const collapsed = jsonList(args["collapsed"]).map(Number);
   // 問い合わせの値は数に読み替わって届く
   const entered =
-    args.entered === undefined || args.entered === ""
+    args["entered"] === undefined || args["entered"] === ""
       ? undefined
-      : Number(args.entered);
+      : Number(args["entered"]);
   const rows = sequenceRows({
     sequence,
     view: {
       order:
-        jsonList(args.order).length > 0
-          ? jsonList(args.order)
+        jsonList(args["order"]).length > 0
+          ? jsonList(args["order"])
           : sequence.participants.map((item) => item.id),
       collapsed,
       entered,
@@ -1766,12 +1778,12 @@ const mapSequenceStory = (args: PartArgs): string => {
     participants: rows.participants,
     collapsed,
     entered,
-    selected: jsonList(args.selected),
-    focus: jsonObject<{ message: number }>(args.focus),
+    selected: jsonList(args["selected"]),
+    focus: jsonObject<{ message: number }>(args["focus"]),
     id: "story-map-seq",
-    notes: jsonObject<Record<string, string>>(args.notes),
-    terms: jsonObject<Record<string, string>>(args.terms),
-    hints: hintsOf(args.hints),
+    notes: jsonObject<Record<string, string>>(args["notes"]),
+    terms: jsonObject<Record<string, string>>(args["terms"]),
+    hints: hintsOf(args["hints"]),
     // actor の参加者は、設定の map.kinds.actor が無いときの既定の種類（mount の attachMapSequence と同じ）
     kinds: Object.fromEntries(
       sequence.participants
@@ -1784,7 +1796,7 @@ const mapSequenceStory = (args: PartArgs): string => {
     /<svg[^>]*\sheight="([\d.]+)"/.exec(part.html)?.[1] ?? 0,
   );
   const framed = mapFrame({
-    title: typeof args.title === "string" ? args.title : "文書を描くまで",
+    title: typeof args["title"] === "string" ? args["title"] : "文書を描くまで",
     part,
     frame: {
       width,
@@ -1806,27 +1818,27 @@ const mapStoryPanel = ({
   tools?: Array<{ name: string; label: string; disabled?: boolean }>;
   panelOpen?: boolean;
 } & MapStoryExtras => ({
-  ...(args.mapTools === true ? { tools: mapStoryTools(entered) } : {}),
-  ...(args.panelOpen === true ? { panelOpen: true } : {}),
+  ...(args["mapTools"] === true ? { tools: mapStoryTools(entered) } : {}),
+  ...(args["panelOpen"] === true ? { panelOpen: true } : {}),
   ...mapStoryExtras(args),
 });
 
 /** 見本のグラフの部品の定義を、引数の見本・種類・系列の数から選ぶ */
 const chartStoryDefinition = (args: PartArgs): MdmarkChartDefinition => {
-  if (typeof args.sample === "string") {
-    return mockChart(args.sample);
+  if (typeof args["sample"] === "string") {
+    return mockChart(args["sample"]);
   }
-  if (args.type === "bar") {
-    return args.series === 4 ? BAR_FOUR_SAMPLE : BAR_SAMPLE;
+  if (args["type"] === "bar") {
+    return args["series"] === 4 ? BAR_FOUR_SAMPLE : BAR_SAMPLE;
   }
-  if (args.type === "pie") {
+  if (args["type"] === "pie") {
     return PIE_SAMPLE;
   }
-  if (args.type === "scatter") {
+  if (args["type"] === "scatter") {
     return SCATTER_SAMPLE;
   }
   const definition = sampleDefinition<MdmarkChartDefinition>("reply-time");
-  if (args.series === 4) {
+  if (args["series"] === 4) {
     // 色と模様の組の全てを見せるため、見本の 2 つの系列に 2 つ追加する
     definition.series?.push(
       { name: "夜間", points: [20, 18, 25, 16, 22] },
@@ -1845,14 +1857,14 @@ const annotatedTipStory = ({
   open: boolean;
 }): string => {
   // 注記の区分を持つツールチップ: ノードのマーカーか、注記だけを持つ線の押せる帯の上に出す
-  const hint = args.kind === "hint";
+  const hint = args["kind"] === "hint";
   const tip = renderDiagramTip({
     id: "story-tip",
     kind: hint ? "hint" : "wire",
     label: hint ? "判定" : "判定 → 次の工程",
-    ...(typeof args.hint === "string" ? { hint: args.hint } : {}),
+    ...(typeof args["hint"] === "string" ? { hint: args["hint"] } : {}),
     annotations: storyValue<Array<{ number: number; html: string }>>(
-      args.annotations,
+      args["annotations"],
     ),
     open,
   }).replace(
@@ -1875,7 +1887,7 @@ const itemOrGroupTipStory = ({
 }): string => {
   // 折れ線の点・map の構成図のグループのタイトルのマーカーで開いた状態: 持ち主の下に出す
   const tip = (
-    args.kind === "item"
+    args["kind"] === "item"
       ? renderDiagramTip({
           id: "story-tip",
           kind: "item",
@@ -1895,7 +1907,7 @@ const itemOrGroupTipStory = ({
     'role="tooltip" style="position:absolute;inset-block-start:3rem;inset-inline-start:0.5rem"',
   );
   const owner =
-    args.kind === "item"
+    args["kind"] === "item"
       ? '<svg width="40" height="40" aria-hidden="true"><circle class="mdmark-diagram-item-hit" cx="20" cy="20" r="12" tabindex="0" aria-describedby="story-tip"></circle></svg>'
       : '<div class="map-group-head"><button class="map-group-title" type="button">記法の読み取り</button><button class="mdmark-diagram-info mdmark-diagram-group-info" type="button" aria-label="「記法の読み取り」の説明" aria-describedby="story-tip">i</button></div>';
   return `<div style="padding-block-end:${open ? "8rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
@@ -1903,19 +1915,20 @@ const itemOrGroupTipStory = ({
 
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
-  const entered = typeof args.entered === "string" ? args.entered : undefined;
-  const collapsed = jsonList(args.collapsed);
+  const entered =
+    typeof args["entered"] === "string" ? args["entered"] : undefined;
+  const collapsed = jsonList(args["collapsed"]);
   const { data } = parseMapData(MAP_DATA);
-  const changes = jsonObject<Record<string, MapChange>>(args.changes);
+  const changes = jsonObject<Record<string, MapChange>>(args["changes"]);
   const chart = parseFlowchart(
-    mapFlowStorySource({ source: args.source, changes }),
+    mapFlowStorySource({ source: args["source"], changes }),
   );
   const placed = layoutMap({
     chart,
     view: { collapsed, entered },
     options: {
       overrides: mapFlowStoryOverrides(args),
-      nodeFit: args.node_fit === "width" ? "width" : "height",
+      nodeFit: args["node_fit"] === "width" ? "width" : "height",
       measureText: estimateTextWidth,
     },
   });
@@ -1925,13 +1938,13 @@ const mapFlowStory = (args: PartArgs): string => {
     wires: separateWires({ ...placed, wires: spreadWireEnds(placed) }).wires,
   };
   const layout =
-    args.source === "route" && args.moved === true
+    args["source"] === "route" && args["moved"] === true
       ? { ...separated, wires: routeAfterDrag(separated) }
       : separated;
-  const focus = jsonObject<{ nodes: string[]; wires: string[] }>(args.focus);
-  const selected = jsonList(args.selected);
+  const focus = jsonObject<{ nodes: string[]; wires: string[] }>(args["focus"]);
+  const selected = jsonList(args["selected"]);
   const html = mapFrame({
-    title: typeof args.title === "string" ? args.title : "全体の構成",
+    title: typeof args["title"] === "string" ? args["title"] : "全体の構成",
     part: renderMapFlow({
       layout,
       kinds: MAP_CONFIG.kinds,
@@ -1943,14 +1956,14 @@ const mapFlowStory = (args: PartArgs): string => {
         "wire-ends",
         "icons-shapes",
         "decision",
-      ].includes(String(args.source))
+      ].includes(String(args["source"]))
         ? {}
         : {
             ...noteTexts(data.notes),
-            ...jsonObject<Record<string, string>>(args.notes),
+            ...jsonObject<Record<string, string>>(args["notes"]),
           },
-      links: jsonObject<Record<string, string>>(args.links),
-      hints: hintsOf(args.hints),
+      links: jsonObject<Record<string, string>>(args["links"]),
+      hints: hintsOf(args["hints"]),
       collapsed,
       entered,
       selected,
@@ -1996,8 +2009,8 @@ const finishFlowStory = ({
   args: PartArgs;
   html: string;
 }): string => {
-  if (args.source === "decision") return fillStoryMapIcons(html);
-  if (args.source !== "icons-shapes") return html;
+  if (args["source"] === "decision") return fillStoryMapIcons(html);
+  if (args["source"] !== "icons-shapes") return html;
   const broken = new RegExp(
     `<img class="mdmark-diagram-node-img" src="${STORY_BROKEN_NODE_IMAGE}"[^>]*>`,
   );
@@ -2006,7 +2019,7 @@ const finishFlowStory = ({
 
 /** 構成図のストーリーの見本の Mermaid（計画した変更は持たない見本だけ） */
 const chartSource = (args: PartArgs): string =>
-  mapFlowStorySource({ source: args.source, changes: undefined });
+  mapFlowStorySource({ source: args["source"], changes: undefined });
 
 /** 図の枠の中が空のアイコンの場所に形状を入れる（`attachMap` が開いたときに入れる形状。ストーリーは配布物にまとめたアイコンと lucide のパッケージから入れる） */
 const fillStoryMapIcons = (html: string): string =>
@@ -2040,11 +2053,11 @@ const mapIconWarning = (mermaid: string): string => {
 
 /** ストーリーの引数 `packet_fills`・`packet_palettes` が `all` なら塗り方・色合いごとの図を並べ、それ以外は 1 つの図 */
 const mapFlowStories = (args: PartArgs): string => {
-  if (args.packet_fills === "all")
+  if (args["packet_fills"] === "all")
     return PACKET_FILLS.map((fill) =>
       mapFlowStory({ ...args, packet_fill: fill, title: `塗り方 ${fill}` }),
     ).join("");
-  if (args.packet_palettes === "all")
+  if (args["packet_palettes"] === "all")
     return PACKET_PALETTES.map((palette) =>
       mapFlowStory({
         ...args,
@@ -2057,18 +2070,18 @@ const mapFlowStories = (args: PartArgs): string => {
 
 /** ストーリーの引数 `packet_fill`・`packet_palette` の塗り方と色合い（一覧に無い値は既定） */
 const mapFlowStoryPacketStyle = (args: PartArgs) => ({
-  fill: oneOf(PACKET_FILLS)(args.packet_fill)
-    ? args.packet_fill
+  fill: oneOf(PACKET_FILLS)(args["packet_fill"])
+    ? args["packet_fill"]
     : DEFAULT_PACKET_STYLE.fill,
-  palette: oneOf(PACKET_PALETTES)(args.packet_palette)
-    ? args.packet_palette
+  palette: oneOf(PACKET_PALETTES)(args["packet_palette"])
+    ? args["packet_palette"]
     : DEFAULT_PACKET_STYLE.palette,
 });
 
 /** 構成図のストーリーの配置の上書き（`route` は L 字の線の図の位置と端、`ends` は mount->marker の端） */
 const mapFlowStoryOverrides = (args: PartArgs): Record<string, MapOverride> => {
-  if (args.source === "route") return MAP_FLOW_ROUTE_OVERRIDES;
-  const ends = jsonObject(args.ends);
+  if (args["source"] === "route") return MAP_FLOW_ROUTE_OVERRIDES;
+  const ends = jsonObject(args["ends"]);
   return ends === undefined
     ? {}
     : { "mount->marker": { ends: storyValue<MapOverride["ends"]>(ends) } };
@@ -2107,14 +2120,14 @@ const plainTipStory = ({
   args: PartArgs;
   open: boolean;
 }): string => {
-  const kind = args.kind === "hint" ? "hint" : "wire";
+  const kind = args["kind"] === "hint" ? "hint" : "wire";
   const tip =
-    args.term === true
+    args["term"] === true
       ? renderDiagramTip({
           id: "story-tip",
           kind: "wire",
           label: "用語",
-          tip: SAMPLE_TERMS.意思決定モデル ?? "",
+          tip: SAMPLE_TERMS["意思決定モデル"] ?? "",
           open,
         })
       : renderDiagramTip({
@@ -2133,7 +2146,7 @@ const plainTipStory = ({
       )
     : tip;
   const owner =
-    args.term === true
+    args["term"] === true
       ? '<span class="mdmark-term" tabindex="0" aria-describedby="story-tip">意思決定モデル</span>'
       : kind === "hint"
         ? '<button class="mdmark-diagram-info" type="button" aria-label="「窓口の MCP」の説明" aria-describedby="story-tip">i</button>'
@@ -2178,23 +2191,23 @@ const fillStoryCards = ({
 const commentListProps = (
   args: PartArgs,
 ): Parameters<typeof renderCommentList>[0] => ({
-  comments: storyValue<CommentListEntry[]>(args.comments),
-  selected: jsonList(args.selected),
-  ...(Array.isArray(args.actions) ? { actions: args.actions } : {}),
-  ...(typeof args.editing === "object" && args.editing !== null
-    ? { editing: storyValue<{ id: string; value: string }>(args.editing) }
+  comments: storyValue<CommentListEntry[]>(args["comments"]),
+  selected: jsonList(args["selected"]),
+  ...(Array.isArray(args["actions"]) ? { actions: args["actions"] } : {}),
+  ...(typeof args["editing"] === "object" && args["editing"] !== null
+    ? { editing: storyValue<{ id: string; value: string }>(args["editing"]) }
     : {}),
-  ...(typeof args.unanchoredTitle === "string"
-    ? { unanchoredTitle: args.unanchoredTitle }
+  ...(typeof args["unanchoredTitle"] === "string"
+    ? { unanchoredTitle: args["unanchoredTitle"] }
     : {}),
-  removed: jsonList(args.removed),
-  leadSlots: args.leadSlots === true,
-  bodySlots: args.bodySlots === true,
-  footerSlots: args.footerSlots === true,
-  ...(typeof args.quoteLines === "number"
-    ? { quoteLines: args.quoteLines }
+  removed: jsonList(args["removed"]),
+  leadSlots: args["leadSlots"] === true,
+  bodySlots: args["bodySlots"] === true,
+  footerSlots: args["footerSlots"] === true,
+  ...(typeof args["quoteLines"] === "number"
+    ? { quoteLines: args["quoteLines"] }
     : {}),
-  id: String(args.id ?? ""),
+  id: String(args["id"] ?? ""),
 });
 
 /** コメントの一覧の行の差し込みのストーリーのアプリの外観（モック `docs/mock/refs/866/` の場面 `app-rows`） */
@@ -2241,10 +2254,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-er": (args) => {
     const er = parseErDiagram(MAP_ER);
     const { data } = parseMapData(MAP_ER_DATA);
-    const collapsed = jsonList(args.collapsed);
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
-    const selected = jsonList(args.selected);
-    const fanouts = jsonObject<MapErFanout[]>(args.fanouts) ?? [];
+    const collapsed = jsonList(args["collapsed"]);
+    const entered =
+      typeof args["entered"] === "string" ? args["entered"] : undefined;
+    const selected = jsonList(args["selected"]);
+    const fanouts = jsonObject<MapErFanout[]>(args["fanouts"]) ?? [];
     const relations = erPartRelations(er);
     const tables = er.tables.map((table) => ({
       name: table.name,
@@ -2299,7 +2313,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     });
     const frame = mapFrame({ title: "記録の構造", part, frame: layout });
     // 行が増える関連のマーカーにフォーカスしたストーリーは、図の操作を付けてから最初のマーカーにフォーカスする
-    return args.focusFanout === true
+    return args["focusFanout"] === true
       ? frame + storyMarker({ args, focus: "button.map-er-fanout" })
       : frame;
   },
@@ -2309,7 +2323,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       wrapped: MAP_STATE_WRAPPED,
       measured: MAP_STATE_MEASURED,
     };
-    const sample = samples[String(args.sample)];
+    const sample = samples[String(args["sample"])];
     const wrapped = sample !== undefined;
     const diagram = parseStateDiagram(sample ?? MAP_STATE);
     const { data } = parseMapData(wrapped ? "{}" : MAP_STATE_DATA);
@@ -2318,8 +2332,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       chart,
       loops: selfLoops,
     });
-    const collapsed = jsonList(args.collapsed);
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
+    const collapsed = jsonList(args["collapsed"]);
+    const entered =
+      typeof args["entered"] === "string" ? args["entered"] : undefined;
     const layout = layoutMap({
       chart,
       view: { collapsed, entered },
@@ -2332,8 +2347,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       notes: noteTexts(data.notes),
       collapsed,
       entered,
-      selected: jsonList(args.selected),
-      focus: jsonObject<{ nodes: string[]; wires: string[] }>(args.focus),
+      selected: jsonList(args["selected"]),
+      focus: jsonObject<{ nodes: string[]; wires: string[] }>(args["focus"]),
       packets: [],
       dragging: undefined,
       id: "story-map-state",
@@ -2346,8 +2361,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "map-class": (args) => {
     // `sample` が `long` なら長いメンバーとラベルのクラス図、`measured` なら `map.node_fit` が `width` の半角の名前のクラスとノート
-    const long = args.sample === "long";
-    const measured = args.sample === "measured";
+    const long = args["sample"] === "long";
+    const measured = args["sample"] === "measured";
     const diagram = parseClassDiagram(
       measured ? MAP_CLASS_MEASURED : long ? MAP_LONG_CLASS : MAP_CLASS,
     );
@@ -2355,8 +2370,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       measured ? "{}" : long ? MAP_LONG_CLASS_DATA : MAP_CLASS_DATA,
     );
     const nodeFit = measured ? "width" : "height";
-    const collapsed = jsonList(args.collapsed);
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
+    const collapsed = jsonList(args["collapsed"]);
+    const entered =
+      typeof args["entered"] === "string" ? args["entered"] : undefined;
     const widths = Object.fromEntries(
       Object.entries(data.layout).flatMap(([id, entry]) =>
         entry.width === undefined ? [] : [[id, entry.width]],
@@ -2372,7 +2388,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       },
     });
     const chart = classToFlowchart(diagram);
-    const selected = jsonList(args.selected);
+    const selected = jsonList(args["selected"]);
     // 2 つのクラスを選んだときは、つなぐ最短の経路を残す（mount の attachMapClass の選び方）
     const path =
       selected.length === 2
@@ -2396,8 +2412,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       kinds: MAP_CLASS_KINDS,
       lines: {},
       notes: noteTexts(data.notes),
-      links: jsonObject<Record<string, string>>(args.links),
-      hints: args.hints !== false,
+      links: jsonObject<Record<string, string>>(args["links"]),
+      hints: args["hints"] !== false,
       collapsed,
       entered,
       selected,
@@ -2417,11 +2433,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return mapFrame({ title: "型の構成", part, frame: layout });
   },
   "map-architecture": (args) => {
-    const external = args.source === "external-icon";
+    const external = args["source"] === "external-icon";
     const diagram = parseArchitecture(external ? MAP_ARCH_EXTERNAL : MAP_ARCH);
     const { data } = parseMapData(MAP_ARCH_DATA);
-    const collapsed = jsonList(args.collapsed);
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
+    const collapsed = jsonList(args["collapsed"]);
+    const entered =
+      typeof args["entered"] === "string" ? args["entered"] : undefined;
     const { chart, overrides, kinds } = architectureToFlowchart(diagram);
     const placed = layoutMap({
       chart,
@@ -2433,7 +2450,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         entry.ends === undefined ? [] : [[id, entry.ends]],
       ),
     );
-    const selected = jsonList(args.selected);
+    const selected = jsonList(args["selected"]);
     // 1 つの service を選んだときは、線と相手を残す（mount の attachMapArchitecture の選び方）
     const near =
       selected.length === 1
@@ -2493,11 +2510,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     })}${fillStoryMapIcons(mapFrame({ title: "配置の構成", part, frame: layout }))}`;
   },
   "map-c4": (args) => {
-    const sample = C4_SAMPLES[String(args.kind ?? "")] ?? C4_SAMPLES.context;
+    const sample =
+      C4_SAMPLES[String(args["kind"] ?? "")] ?? C4_SAMPLES["context"];
     const diagram = parseC4(sample.mermaid);
     const { data } = parseMapData(sample.data);
-    const collapsed = jsonList(args.collapsed);
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
+    const collapsed = jsonList(args["collapsed"]);
+    const entered =
+      typeof args["entered"] === "string" ? args["entered"] : undefined;
     const { chart, overrides, reversed, kinds } = c4ToFlowchart(diagram);
     const placed = layoutMap({
       chart,
@@ -2517,10 +2536,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         )?.id ?? id
       );
     };
-    const focus = jsonObject<{ nodes: string[]; wires: string[] }>(args.focus);
+    const focus = jsonObject<{ nodes: string[]; wires: string[] }>(
+      args["focus"],
+    );
     const packets =
       jsonObject<Array<{ wire: string; direction: "forward" | "both" }>>(
-        args.packets,
+        args["packets"],
       ) ?? [];
     const part = renderMapC4Diagram({
       layout,
@@ -2529,7 +2550,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       notes: noteTexts(data.notes),
       collapsed,
       entered,
-      selected: jsonList(args.selected),
+      selected: jsonList(args["selected"]),
       focus:
         focus === undefined
           ? undefined
@@ -2562,16 +2583,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     narrowed({
       html: renderMapList({
         label: "全体の構成の一覧",
-        items: mapStoryListItems(args.list),
-        collapsed: jsonList(args.collapsed),
-        focused: typeof args.focused === "string" ? args.focused : undefined,
+        items: mapStoryListItems(args["list"]),
+        collapsed: jsonList(args["collapsed"]),
+        focused:
+          typeof args["focused"] === "string" ? args["focused"] : undefined,
       }),
       args,
     }),
   "map-mindmap": (args) => {
     const mindmap = parseMindmap(MAP_MINDMAP);
     const { data } = parseMapData(
-      args.layout === "colored" ? MAP_MINDMAP_LAYOUT_DATA : MAP_MINDMAP_DATA,
+      args["layout"] === "colored" ? MAP_MINDMAP_LAYOUT_DATA : MAP_MINDMAP_DATA,
     );
     const layout = mindmapKeyed({ mindmap, values: data.layout });
     const colors = Object.fromEntries(
@@ -2580,12 +2602,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ),
     );
     const collapsed = [
-      ...jsonList(args.collapsed),
+      ...jsonList(args["collapsed"]),
       ...Object.entries(layout).flatMap(([key, entry]) =>
         entry.collapsed === true ? [key] : [],
       ),
     ];
-    const arrange = args.arrange === "radial" ? "radial" : "tidy";
+    const arrange = args["arrange"] === "radial" ? "radial" : "tidy";
     const tree = layoutMindmap({
       mindmap,
       arrange,
@@ -2604,11 +2626,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       tree,
       filled: new Set(Object.keys(colors)),
       collapsed,
-      selected: typeof args.selected === "string" ? args.selected : undefined,
-      focus: jsonObject<{ nodes: string[] }>(args.focus),
+      selected:
+        typeof args["selected"] === "string" ? args["selected"] : undefined,
+      focus: jsonObject<{ nodes: string[] }>(args["focus"]),
       notes: noteTexts(mindmapKeyed({ mindmap, values: data.notes })),
       annotations: {},
-      hints: hintsOf(args.hints),
+      hints: hintsOf(args["hints"]),
       id: "story-map-mindmap",
       terms: undefined,
       arrange,
@@ -2618,85 +2641,89 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-axis-grid": mapAxisGridStory,
   "map-band": (args) =>
     renderMapBand({
-      mode: args.mode === "playback" ? "playback" : "walkthrough",
+      mode: args["mode"] === "playback" ? "playback" : "walkthrough",
       unit: bandUnitOf(args),
-      total: typeof args.total === "number" ? args.total : 4,
-      index: typeof args.index === "number" ? args.index : undefined,
+      total: typeof args["total"] === "number" ? args["total"] : 4,
+      index: typeof args["index"] === "number" ? args["index"] : undefined,
       titles: bandTitlesOf(args),
-      title: typeof args.title === "string" ? args.title : "",
-      text: typeof args.text === "string" ? args.text : "",
-      playing: args.playing === true,
+      title: typeof args["title"] === "string" ? args["title"] : "",
+      text: typeof args["text"] === "string" ? args["text"] : "",
+      playing: args["playing"] === true,
       label: "全体の構成の案内",
     }),
   "diff-toggle": (args) =>
     renderDiffToggle({
-      controls: String(args.controls ?? ""),
-      expanded: args.expanded === true,
+      controls: String(args["controls"] ?? ""),
+      expanded: args["expanded"] === true,
     }),
   "revision-picker": (args) =>
     renderRevisionPicker({
       revisions: storyValue<
         Parameters<typeof renderRevisionPicker>[0]["revisions"]
-      >(args.revisions),
-      before: String(args.before),
-      after: String(args.after),
-      ...(args.counts === undefined
+      >(args["revisions"]),
+      before: String(args["before"]),
+      after: String(args["after"]),
+      ...(args["counts"] === undefined
         ? {}
-        : { counts: storyValue<{ del: number; add: number }>(args.counts) }),
+        : { counts: storyValue<{ del: number; add: number }>(args["counts"]) }),
       idPrefix: "story-picker",
     }),
   "diff-lines": storyDiffLines,
   "diff-html": storyDiffHtml,
   "diff-minimap": (args) =>
     renderDiffMinimap({
-      marks: storyValue<DiffMinimapMark[]>(args.marks),
-      view: storyValue<{ top: number; height: number }>(args.view),
+      marks: storyValue<DiffMinimapMark[]>(args["marks"]),
+      view: storyValue<{ top: number; height: number }>(args["view"]),
     }),
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   "diff-side-by-side": (args) =>
     `<div style="container: mdmark / inline-size">${renderDiffSideBySide({
       before: {
-        label: String(args.beforeLabel ?? "2026/10/19 16:40 件数を修正する"),
-        ...(typeof args.beforeHeading === "string"
-          ? { heading: args.beforeHeading }
+        label: String(args["beforeLabel"] ?? "2026/10/19 16:40 件数を修正する"),
+        ...(typeof args["beforeHeading"] === "string"
+          ? { heading: args["beforeHeading"] }
           : {}),
       },
       after: {
-        label: String(args.afterLabel ?? "2026/10/20 11:05 追加する"),
-        ...(typeof args.afterHeading === "string"
-          ? { heading: args.afterHeading }
+        label: String(args["afterLabel"] ?? "2026/10/20 11:05 追加する"),
+        ...(typeof args["afterHeading"] === "string"
+          ? { heading: args["afterHeading"] }
           : {}),
       },
-      rows: Array.isArray(args.rows) ? args.rows : [],
+      rows: Array.isArray(args["rows"]) ? args["rows"] : [],
       idPrefix: "story-diff-pair",
-      printPair: args.printPair === true,
+      printPair: args["printPair"] === true,
     })}</div>`,
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   compare: (args) =>
     `<div style="container: mdmark / inline-size">${renderCompare({
-      names: storyValue<string[]>(args.names),
-      texts: Array.isArray(args.texts) ? args.texts : COMPARE_SAMPLE_TEXTS,
-      ...(args.mode === undefined
+      names: storyValue<string[]>(args["names"]),
+      texts: Array.isArray(args["texts"])
+        ? args["texts"]
+        : COMPARE_SAMPLE_TEXTS,
+      ...(args["mode"] === undefined
         ? {}
-        : { mode: storyValue<CompareMode>(args.mode) }),
-      ...(args.shown === undefined
+        : { mode: storyValue<CompareMode>(args["mode"]) }),
+      ...(args["shown"] === undefined
         ? {}
-        : { shown: storyValue<CompareMode>(args.shown) }),
-      ...(typeof args.selected === "number" ? { selected: args.selected } : {}),
-      rows: Array.isArray(args.rows) ? args.rows : [],
+        : { shown: storyValue<CompareMode>(args["shown"]) }),
+      ...(typeof args["selected"] === "number"
+        ? { selected: args["selected"] }
+        : {}),
+      rows: Array.isArray(args["rows"]) ? args["rows"] : [],
       idPrefix: "story-compare",
       collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args.collapse,
+        args["collapse"],
       ),
-      ...(typeof args.title === "string" ? { title: args.title } : {}),
-      narrow: args.narrow === true,
+      ...(typeof args["title"] === "string" ? { title: args["title"] } : {}),
+      narrow: args["narrow"] === true,
     })}</div>`,
   "diff-blocks": (args) => {
-    const unit = storyValue<"block" | "item" | "row">(args.unit);
+    const unit = storyValue<"block" | "item" | "row">(args["unit"]);
     const html = renderDiffBlock({
-      kind: storyValue<"add" | "del">(args.kind),
+      kind: storyValue<"add" | "del">(args["kind"]),
       unit,
-      html: String(args.html ?? ""),
+      html: String(args["html"] ?? ""),
     });
     // 項目と行はリスト・表の中に、ブロックは前後の段落の間に配置し、変えていないブロックと文字の位置が一致することを見せる
     if (unit === "item") {
@@ -2709,30 +2736,32 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "diff-message": (args) =>
     renderDiffMessage({
-      kind: storyValue<"same" | "single" | "loading" | "identical">(args.kind),
-      spinner: args.spinner === true,
+      kind: storyValue<"same" | "single" | "loading" | "identical">(
+        args["kind"],
+      ),
+      spinner: args["spinner"] === true,
     }),
   "syntax-warning": (args) =>
     renderSyntaxWarning({
-      mark: optionalText(args.mark),
-      message: String(args.message ?? ""),
-      items: storyValue<WarningItem[] | undefined>(args.items),
+      mark: optionalText(args["mark"]),
+      message: String(args["message"] ?? ""),
+      items: storyValue<WarningItem[] | undefined>(args["items"]),
     }),
   "term-tip": (args) => {
     const html = renderTermTip({
-      text: String(args.text ?? ""),
-      id: String(args.id ?? ""),
-      meaning: optionalText(args.meaning),
-      docs: storyValue<TermTipDoc[] | undefined>(args.docs),
+      text: String(args["text"] ?? ""),
+      id: String(args["id"] ?? ""),
+      meaning: optionalText(args["meaning"]),
+      docs: storyValue<TermTipDoc[] | undefined>(args["docs"]),
       replacement: storyValue<{ term: string; meaning?: string } | undefined>(
-        args.replacement,
+        args["replacement"],
       ),
-      alias: storyValue<MdmarkAlias | undefined>(args.alias),
-      copy: storyValue<TermTipCopyState | undefined>(args.copy),
-      below: args.below === true,
+      alias: storyValue<MdmarkAlias | undefined>(args["alias"]),
+      copy: storyValue<TermTipCopyState | undefined>(args["copy"]),
+      below: args["below"] === true,
     });
     // 開いた状態を見せるストーリーは、単語の枠に `is-open` を付け、ツールチップの上と下に余白を取る
-    const open = args.open === true;
+    const open = args["open"] === true;
     const wrap = open
       ? html.replace(
           'class="mdmark-term-wrap',
@@ -2744,8 +2773,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   backlinks: (args) =>
     renderBacklinks({
-      id: String(args.id ?? ""),
-      docs: storyValue<Array<{ title: string; href: string }>>(args.docs),
+      id: String(args["id"] ?? ""),
+      docs: storyValue<Array<{ title: string; href: string }>>(args["docs"]),
     }),
   table: (args) => {
     // 結合する相手の無い `^^`・`<<` は、記法と同じ記載の警告を表の前に配置する
@@ -2766,18 +2795,18 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   view: (args) => {
     const html = renderView(storyValue<Parameters<typeof renderView>[0]>(args));
-    return args.cardSlots === true
-      ? fillStoryCards({ html, items: storyValue<string[][]>(args.items) })
+    return args["cardSlots"] === true
+      ? fillStoryCards({ html, items: storyValue<string[][]>(args["items"]) })
       : html;
   },
   "comment-list": (args) => {
     const html = renderCommentList(commentListProps(args));
-    return args.leadSlots === true ||
-      args.bodySlots === true ||
-      args.footerSlots === true
+    return args["leadSlots"] === true ||
+      args["bodySlots"] === true ||
+      args["footerSlots"] === true
       ? fillStoryCommentRows({
           html,
-          comments: storyValue<CommentListEntry[]>(args.comments),
+          comments: storyValue<CommentListEntry[]>(args["comments"]),
         })
       : html;
   },
@@ -2786,75 +2815,79 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "selection-actions": (args) => {
     const actions = storyValue<
       Array<{ id: string; label: string; icon: string }>
-    >(args.actions ?? []).map((action) => {
+    >(args["actions"] ?? []).map((action) => {
       const svg = storyIconSvg(action.icon);
       return svg === undefined ? action : { ...action, svg };
     });
-    const wrapped = args.wrapped === true;
+    const wrapped = args["wrapped"] === true;
     return `<style>.mdmark-comment-add,.mdmark-selection-actions{position:static}</style><div style="display:flex;flex-direction:${wrapped ? "column" : "row"};align-items:flex-start;gap:4px">${renderCommentButton()}${renderSelectionActions({ actions, wrapped })}</div>`;
   },
   "comment-form": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentForm({
-      quote: String(args.quote ?? ""),
-      body: optionalText(args.body),
-      state: storyValue<CommentFormState | undefined>(args.state),
-      id: String(args.id ?? ""),
+      quote: String(args["quote"] ?? ""),
+      body: optionalText(args["body"]),
+      state: storyValue<CommentFormState | undefined>(args["state"]),
+      id: String(args["id"] ?? ""),
     }),
   "comment-mark": (args) =>
     `<p>本文の<span>${renderCommentMark({
-      text: String(args.text ?? ""),
-      expanded: args.expanded === true,
-      focused: args.focused === true,
+      text: String(args["text"] ?? ""),
+      expanded: args["expanded"] === true,
+      focused: args["focused"] === true,
     })}</span>を読み込む。</p>`,
   "comment-bubble": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentBubble({
-      quote: String(args.quote ?? ""),
-      bodies: storyValue<string[]>(args.bodies),
-      canEdit: args.canEdit === true,
-      canRemove: args.canRemove === true,
+      quote: String(args["quote"] ?? ""),
+      bodies: storyValue<string[]>(args["bodies"]),
+      canEdit: args["canEdit"] === true,
+      canRemove: args["canRemove"] === true,
       editIndex:
-        typeof args.editIndex === "number" ? args.editIndex : undefined,
-      draft: typeof args.draft === "string" ? args.draft : undefined,
-      editState: storyValue<CommentFormState | undefined>(args.editState),
+        typeof args["editIndex"] === "number" ? args["editIndex"] : undefined,
+      draft: typeof args["draft"] === "string" ? args["draft"] : undefined,
+      editState: storyValue<CommentFormState | undefined>(args["editState"]),
       confirmIndex:
-        typeof args.confirmIndex === "number" ? args.confirmIndex : undefined,
-      removeState: storyValue<CommentRemoveState | undefined>(args.removeState),
+        typeof args["confirmIndex"] === "number"
+          ? args["confirmIndex"]
+          : undefined,
+      removeState: storyValue<CommentRemoveState | undefined>(
+        args["removeState"],
+      ),
     }),
   // 余白のマーカーは余白の列に重ねて配置するため、余白の列の縦の中ほどに配置する
   "comment-marker": (args) =>
     `<div class="mdmark-comment-margin" style="block-size: 3rem">${renderCommentMarker(
       {
-        quote: String(args.quote ?? ""),
-        count: args.count === undefined ? 1 : Number(args.count),
-        current: args.current === true,
-        ...(args.closed === undefined
+        quote: String(args["quote"] ?? ""),
+        count: args["count"] === undefined ? 1 : Number(args["count"]),
+        current: args["current"] === true,
+        ...(args["closed"] === undefined
           ? {}
-          : { closed: storyValue<CommentClosedKind>(args.closed) }),
+          : { closed: storyValue<CommentClosedKind>(args["closed"]) }),
       },
     ).replace("<button ", '<button style="top: 50%" ')}</div>`,
   // 狭い幅で本文の列の右端に重ねた余白のマーカー: 本文の 1 行目の高さに配置する
   "comment-marker-overlaid": (args) =>
     `<div class="mdmark" data-comment-margin="overlay"><div class="mdmark-content"><p>${OVERLAID_PARAGRAPH}</p></div><div class="mdmark-comment-margin">${renderCommentMarker(
-      { quote: String(args.quote ?? "") },
+      { quote: String(args["quote"] ?? "") },
     ).replace("<button ", '<button style="top: 0.9em" ')}</div></div>`,
   "comment-orphans": (args) =>
     renderCommentOrphans({
       comments: storyValue<Array<{ quote: string; body: string }>>(
-        args.comments,
+        args["comments"],
       ),
-      id: String(args.id ?? ""),
+      id: String(args["id"] ?? ""),
     }),
   callout: (args) =>
     renderCallout({
-      kind: storyValue<CalloutKind>(args.kind),
-      collapsed: optionalFlag(args.collapsed),
-      open: optionalFlag(args.open),
-      title: optionalText(args.title),
+      kind: storyValue<CalloutKind>(args["kind"]),
+      collapsed: optionalFlag(args["collapsed"]),
+      open: optionalFlag(args["open"]),
+      title: optionalText(args["title"]),
       // 入れ子のストーリーは、本文の段落の後ろに補足の注意書きを配置する
       body:
-        args.nested === true
+        args["nested"] === true
           ? `<p>設定を書き換える前に、今の設定のバックアップを取ってください。</p>${renderCallout(
               {
                 kind: "note",
@@ -2864,13 +2897,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           : bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   tabs: (args) => {
-    const titles = storyValue<string[]>(args.titles);
+    const titles = storyValue<string[]>(args["titles"]);
     return renderTabs({
       id: "story",
       titles,
       panels: titles.map((...[title, index]) =>
         // 入れ子のストーリーは、2 つ目の中身に内側のタブを配置する
-        args.nested === true && index === 1
+        // 入れ子のストーリーは、2 つ目の中身に内側のタブを配置する
+        args["nested"] === true && index === 1
           ? renderTabs({
               id: "story-inner",
               titles: ["PowerShell", "WSL"],
@@ -2881,60 +2915,60 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
             })
           : `<p>${title} の中身の見本です。</p>`,
       ),
-      selected: optionalNumber(args.selected),
-      group: optionalText(args.group),
-      wrap: args.wrap === true,
+      selected: optionalNumber(args["selected"]),
+      group: optionalText(args["group"]),
+      wrap: args["wrap"] === true,
       collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args.collapse,
+        args["collapse"],
       ),
-      title: optionalText(args.title),
+      title: optionalText(args["title"]),
     });
   },
   steps: (args) =>
     renderSteps({
-      items: storyValue<string[]>(args.items),
+      items: storyValue<string[]>(args["items"]),
       collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args.collapse,
+        args["collapse"],
       ),
-      title: optionalText(args.title),
+      title: optionalText(args["title"]),
     }),
   tree: (args) =>
     renderTree({
-      nodes: storyValue<TreeNode[]>(args.nodes),
-      source: String(args.source ?? ""),
-      open: args.open === undefined ? undefined : String(args.open),
-      interactive: args.interactive === true,
-      copyState: storyValue<"idle" | "copied" | undefined>(args.copyState),
-      copyFallback: args.copyFallback === true,
-      wrap: args.wrap === true,
-      ...(args.language === undefined
+      nodes: storyValue<TreeNode[]>(args["nodes"]),
+      source: String(args["source"] ?? ""),
+      open: args["open"] === undefined ? undefined : String(args["open"]),
+      interactive: args["interactive"] === true,
+      copyState: storyValue<"idle" | "copied" | undefined>(args["copyState"]),
+      copyFallback: args["copyFallback"] === true,
+      wrap: args["wrap"] === true,
+      ...(args["language"] === undefined
         ? {}
-        : { language: String(args.language).replace(/^""$/, "") }),
+        : { language: String(args["language"]).replace(/^""$/, "") }),
     }),
   badge: (args) =>
     renderBadge({
-      label: String(args.label ?? ""),
-      ...(args.color === undefined
+      label: String(args["label"] ?? ""),
+      ...(args["color"] === undefined
         ? {}
-        : { color: storyValue<ColorName>(args.color) }),
+        : { color: storyValue<ColorName>(args["color"]) }),
     }),
   "footnote-ref": (args) => {
     const html = renderFootnoteRef({
-      number: Number(args.number),
-      refIndex: args.refIndex === undefined ? 0 : Number(args.refIndex),
-      bodies: storyValue<string[]>(args.bodies),
-      below: args.below === true,
-      kind: args.kind === "annotation" ? "annotation" : "footnote",
-      afterRef: args.afterRef === true,
+      number: Number(args["number"]),
+      refIndex: args["refIndex"] === undefined ? 0 : Number(args["refIndex"]),
+      bodies: storyValue<string[]>(args["bodies"]),
+      below: args["below"] === true,
+      kind: args["kind"] === "annotation" ? "annotation" : "footnote",
+      afterRef: args["afterRef"] === true,
     });
     // 開いた状態を見せるストーリーは、番号に `is-open` を付け、ツールチップの上と下に余白を取る
-    const open = args.open === true;
+    const open = args["open"] === true;
     const ref = open
       ? html.replace('class="mdmark-fn-ref', 'class="mdmark-fn-ref is-open')
       : html;
     // 脚注の番号の直後に続く注記の参照は、前に脚注の番号を並べる
     const before =
-      args.afterRef === true
+      args["afterRef"] === true
         ? renderFootnoteRef({ number: 1, bodies: ["保存の期間の補足。"] })
         : "";
     const space = open ? "12rem" : "0";
@@ -2949,53 +2983,53 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           refCount: number;
           refs?: Array<{ href: string; owner?: string }>;
         }>
-      >(args.items),
-      open: args.open === true,
-      kind: args.kind === "annotation" ? "annotation" : "footnote",
+      >(args["items"]),
+      open: args["open"] === true,
+      kind: args["kind"] === "annotation" ? "annotation" : "footnote",
     }),
   "text-color": storyTextColor,
   "inline-icon": (args) => {
     const icon = renderInlineIcon({
-      name: String(args.name ?? ""),
-      node: storyValue<MdmarkIconNode | undefined>(args.node),
+      name: String(args["name"] ?? ""),
+      node: storyValue<MdmarkIconNode | undefined>(args["node"]),
     });
-    return args.heading === true
+    return args["heading"] === true
       ? `<h2>${icon}はじめに</h2>`
       : `<p>保存した${icon}内容を確認する。</p>`;
   },
   kbd: (args) =>
-    `<p>${renderKbd({ keys: storyValue<string[]>(args.keys) })} を押す。</p>`,
+    `<p>${renderKbd({ keys: storyValue<string[]>(args["keys"]) })} を押す。</p>`,
   highlight: (args) =>
     `<p>本文の中の${renderHighlight({
-      html: String(args.html ?? ""),
-      ...(args.color === undefined
+      html: String(args["html"] ?? ""),
+      ...(args["color"] === undefined
         ? {}
-        : { color: storyValue<ColorName>(args.color) }),
+        : { color: storyValue<ColorName>(args["color"]) }),
     })}を目立たせる。</p>`,
   "layout-columns": (args) =>
-    renderLayoutColumns({ columns: storyValue<string[]>(args.columns) }),
+    renderLayoutColumns({ columns: storyValue<string[]>(args["columns"]) }),
   "details-range": (args) =>
     renderCollapsible({
-      title: String(args.title ?? ""),
-      open: args.open === true,
-      body: String(args.html ?? ""),
+      title: String(args["title"] ?? ""),
+      open: args["open"] === true,
+      body: String(args["html"] ?? ""),
     }),
   frontmatter: (args) =>
     renderFrontmatter({
-      body: String(args.body ?? ""),
-      open: args.open === true,
+      body: String(args["body"] ?? ""),
+      open: args["open"] === true,
     }),
   wide: (args) =>
     `<p>範囲の前の段落</p>${renderWide({
-      body: String(args.html ?? ""),
-      state: args.state === "narrow" ? "narrow" : "wide",
-      toggle: args.toggle === true,
+      body: String(args["html"] ?? ""),
+      state: args["state"] === "narrow" ? "narrow" : "wide",
+      toggle: args["toggle"] === true,
     })}`,
   "image-figure": storyImageFigure,
   gallery: (args) => {
-    const cols = Number(args.cols ?? GALLERY_DEFAULT_COLS);
+    const cols = Number(args["cols"] ?? GALLERY_DEFAULT_COLS);
     // 番号を付けたギャラリーは、図表の番号の図に入れて全体の番号を下に出す
-    return args.numbered === true
+    return args["numbered"] === true
       ? renderFigure({
           kind: "image",
           id: "schemes",
@@ -3008,41 +3042,47 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   lightbox: storyLightbox,
   media: (args) =>
     renderMedia({
-      kind: storyValue<"video" | "audio">(args.kind),
-      src: sampleMedia(args.src),
-      alt: String(args.alt ?? ""),
-      ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
-      ...(args.width === undefined ? {} : { width: String(args.width) }),
-      ...(args.poster === undefined
+      kind: storyValue<"video" | "audio">(args["kind"]),
+      src: sampleMedia(args["src"]),
+      alt: String(args["alt"] ?? ""),
+      ...(args["caption"] === undefined
         ? {}
-        : { poster: sampleMedia(args.poster) }),
-      autoplay: args.autoplay === true,
-      loop: args.loop === true,
+        : { caption: String(args["caption"]) }),
+      ...(args["width"] === undefined ? {} : { width: String(args["width"]) }),
+      ...(args["poster"] === undefined
+        ? {}
+        : { poster: sampleMedia(args["poster"]) }),
+      autoplay: args["autoplay"] === true,
+      loop: args["loop"] === true,
     }) + mediaResizeMarker(args),
   "media-opener": (args) =>
     renderMediaOpener({
-      kind: storyValue<"video" | "audio">(args.kind),
-      src: sampleMedia(args.src),
-      alt: String(args.alt ?? ""),
-      ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
-      ...(args.poster === undefined
+      kind: storyValue<"video" | "audio">(args["kind"]),
+      src: sampleMedia(args["src"]),
+      alt: String(args["alt"] ?? ""),
+      ...(args["caption"] === undefined
         ? {}
-        : { poster: sampleMedia(args.poster) }),
-      opener: args.opener === "thumbnail" ? "thumbnail" : "button",
-      inline: args.inline === true,
+        : { caption: String(args["caption"]) }),
+      ...(args["poster"] === undefined
+        ? {}
+        : { poster: sampleMedia(args["poster"]) }),
+      opener: args["opener"] === "thumbnail" ? "thumbnail" : "button",
+      inline: args["inline"] === true,
     }),
   // ライトボックスと同じく、開いた状態を文書の流れの中に描く
   "media-modal": (args) =>
     renderMediaModal({
       id: "story-media-modal",
-      kind: storyValue<"video" | "audio">(args.kind),
-      src: sampleMedia(args.src),
-      label: String(args.label ?? ""),
-      ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
-      ...(args.poster === undefined
+      kind: storyValue<"video" | "audio">(args["kind"]),
+      src: sampleMedia(args["src"]),
+      label: String(args["label"] ?? ""),
+      ...(args["caption"] === undefined
         ? {}
-        : { poster: sampleMedia(args.poster) }),
-      ...(args.autoplay === false ? { autoplay: false } : {}),
+        : { caption: String(args["caption"]) }),
+      ...(args["poster"] === undefined
+        ? {}
+        : { poster: sampleMedia(args["poster"]) }),
+      ...(args["autoplay"] === false ? { autoplay: false } : {}),
     }).replace(
       '<dialog class="mdmark-media-modal"',
       '<dialog open class="mdmark-media-modal" style="position: static; width: 100%; height: 26rem"',
@@ -3050,121 +3090,123 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   // 文書と同じく画像の図の中に配置する（`mount` は図の中の `img` を包む）
   gif: (args) =>
     `<figure class="mdmark-figure mdmark-image">${renderGif({
-      src: sampleMedia(args.src),
-      alt: String(args.alt ?? ""),
-      paused: args.paused === true,
-      lightbox: args.lightbox !== false,
+      src: sampleMedia(args["src"]),
+      alt: String(args["alt"] ?? ""),
+      paused: args["paused"] === true,
+      lightbox: args["lightbox"] !== false,
     })}</figure>`,
   card: (args) =>
     renderCard({
-      kind: storyValue<"link" | "file">(args.kind),
-      href: String(args.href ?? ""),
-      title: String(args.title ?? ""),
-      ...(args.fileKind === undefined
+      kind: storyValue<"link" | "file">(args["kind"]),
+      href: String(args["href"] ?? ""),
+      title: String(args["title"] ?? ""),
+      ...(args["fileKind"] === undefined
         ? {}
-        : { fileKind: storyValue<AttachmentKind>(args.fileKind) }),
+        : { fileKind: storyValue<AttachmentKind>(args["fileKind"]) }),
     }),
   // 配布物に入れないアイコンは、記法のアイコンと同じく Lucide の構造を指定する
   "card-grid": (args) => {
     return renderCardGrid({
-      items: storyValue<CardGridItem[]>(args.items),
+      items: storyValue<CardGridItem[]>(args["items"]),
       icons: CARD_GRID_ICONS,
     });
   },
   "media-error": (args) =>
     renderMediaError({
-      kind: storyValue<"video" | "audio">(args.kind),
-      format: String(args.format ?? ""),
-      path: String(args.path ?? ""),
+      kind: storyValue<"video" | "audio">(args["kind"]),
+      format: String(args["format"] ?? ""),
+      path: String(args["path"] ?? ""),
     }),
   "code-block": (args) => {
-    const language = String(args.language ?? "");
-    const lines = storyValue<CodeLine[]>(args.lines);
+    const language = String(args["language"] ?? "");
+    const lines = storyValue<CodeLine[]>(args["lines"]);
     const html = renderCodeBlock({
       language,
-      title: String(args.title ?? ""),
-      lineNumbers: args.lineNumbers === true,
-      ...(typeof args.lineStart === "number"
-        ? { lineStart: args.lineStart }
+      title: String(args["title"] ?? ""),
+      lineNumbers: args["lineNumbers"] === true,
+      ...(typeof args["lineStart"] === "number"
+        ? { lineStart: args["lineStart"] }
         : {}),
-      wrap: args.wrap === true,
+      wrap: args["wrap"] === true,
       lines,
-      ...(typeof args.fileName === "string" ? { fileName: args.fileName } : {}),
-      ...(typeof args.syntax === "string" ? { syntax: args.syntax } : {}),
+      ...(typeof args["fileName"] === "string"
+        ? { fileName: args["fileName"] }
+        : {}),
+      ...(typeof args["syntax"] === "string" ? { syntax: args["syntax"] } : {}),
       ...storyCopyState(args),
       // 畳める行を持つストーリーは、`mount` が付ける開閉のボタンと `⋯` を配置した状態で出す
       foldButtons: lines.some((line) => line.foldLines !== undefined),
-      foldColumnHovered: args.foldColumnHovered === true,
+      foldColumnHovered: args["foldColumnHovered"] === true,
       // 言語 markdown のストーリーは、`mount` が付ける Raw のボタンと、中身を `render` で描いた結果を配置した状態で出す
-      ...(args.preview === "rendered" || args.preview === "raw"
+      ...(args["preview"] === "rendered" || args["preview"] === "raw"
         ? {
             markdown: true,
-            preview: args.preview,
+            preview: args["preview"],
             previewHtml: `<div class="mdmark">${render({ markdown: lines.map((line) => line.text).join("\n") })}</div>`,
           }
         : {}),
     });
     const withToggle = withStoryWrapToggle({ html, args });
-    return args.highlight === true
+    return args["highlight"] === true
       ? highlightCodeBlock({ html: withToggle, language, lines })
       : withToggle;
   },
   toc: (args) =>
-    renderToc({ headings: storyValue<TocHeading[]>(args.headings) }),
+    renderToc({ headings: storyValue<TocHeading[]>(args["headings"]) }),
   "back-to-top": (args) =>
-    renderBackToTop({ hidden: optionalFlag(args.hidden) }),
+    renderBackToTop({ hidden: optionalFlag(args["hidden"]) }),
   "side-toc": (args) =>
     // 本文の列を左に配置し、右側の目次を描く先の要素の右端に配置する（`mount` が描く並びと同じ）
     // hover の出し方でピン止めしたときは、attachSideToc が入れる本文の列の空け方（描く先の要素の右端から目次の枠の左端までと間隔）を入れる
-    `<div class="mdmark-content"${args.pinned === true && (args.mode ?? "hover") === "hover" ? ' style="--mdmark-side-toc-pinned-space: calc(15rem + var(--mdmark-space))"' : ""}>${SAMPLE_BODY}</div>${renderSideToc(
+    `<div class="mdmark-content"${args["pinned"] === true && (args["mode"] ?? "hover") === "hover" ? ' style="--mdmark-side-toc-pinned-space: calc(15rem + var(--mdmark-space))"' : ""}>${SAMPLE_BODY}</div>${renderSideToc(
       {
-        headings: storyValue<SideTocHeading[]>(args.headings),
-        mode: storyValue<SideTocMode | undefined>(args.mode),
-        sections: optionalFlag(args.sections),
-        markdownButtons: optionalFlag(args.markdownButtons),
+        headings: storyValue<SideTocHeading[]>(args["headings"]),
+        mode: storyValue<SideTocMode | undefined>(args["mode"]),
+        sections: optionalFlag(args["sections"]),
+        markdownButtons: optionalFlag(args["markdownButtons"]),
         markdownCopy: storyValue<MarkdownCopyState | undefined>(
-          args.markdownCopy,
+          args["markdownCopy"],
         ),
-        markdownCopyReason: optionalText(args.markdownCopyReason),
-        markdownText: optionalText(args.markdownText),
-        open: optionalFlag(args.open),
-        pinned: optionalFlag(args.pinned),
-        current: optionalText(args.current),
+        markdownCopyReason: optionalText(args["markdownCopyReason"]),
+        markdownText: optionalText(args["markdownText"]),
+        open: optionalFlag(args["open"]),
+        pinned: optionalFlag(args["pinned"]),
+        current: optionalText(args["current"]),
       },
     )}`,
   section: (args) =>
     renderSection({
-      level: storyValue<1 | 2 | 3 | 4>(args.level),
-      id: String(args.id),
-      title: String(args.title),
-      open: optionalFlag(args.open),
-      toggle: optionalFlag(args.toggle),
+      level: storyValue<1 | 2 | 3 | 4>(args["level"]),
+      id: String(args["id"]),
+      title: String(args["title"]),
+      open: optionalFlag(args["open"]),
+      toggle: optionalFlag(args["toggle"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   "row-detail": (args) => {
-    const columns = Number(args.columns);
+    const columns = Number(args["columns"]);
     const { row, toggle } = renderRowDetail({
       id: "story-detail",
-      row: Number(args.row),
+      row: Number(args["row"]),
       columns,
-      label: String(args.label),
-      open: optionalFlag(args.open),
+      label: String(args["label"]),
+      open: optionalFlag(args["open"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     });
-    const head = `<td><span class="mdmark-row-head">${toggle}${String(args.label)}</span></td>`;
+    const head = `<td><span class="mdmark-row-head">${toggle}${String(args["label"])}</span></td>`;
     const cells = Array.from({ length: columns - 1 }, () => "<td>値</td>");
     return `<table><tbody><tr>${head}${cells.join("")}</tr>${row}</tbody></table>`;
   },
   "doc-list": (args) =>
     renderDocList({
-      docs: storyValue<DocListItem[]>(args.docs),
-      current: optionalText(args.current),
+      docs: storyValue<DocListItem[]>(args["docs"]),
+      current: optionalText(args["current"]),
     }),
   "diagram-frame": (args) => {
-    if (args.kind === "map") {
+    if (args["kind"] === "map") {
       return narrowed({ html: mapFrameStory(args), args });
     }
-    if (args.kind === "mermaid") {
+    if (args["kind"] === "mermaid") {
       return mermaidFrameStory(args);
     }
     const html = renderDiagram({
@@ -3175,29 +3217,31 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     });
     const resized = html;
     const frame =
-      typeof args.height === "number" || args.focusResize === true
+      typeof args["height"] === "number" || args["focusResize"] === true
         ? resized +
           storyMarker({
             args,
             focus:
-              args.focusResize === true ? ".mdmark-diagram-resize" : undefined,
+              args["focusResize"] === true
+                ? ".mdmark-diagram-resize"
+                : undefined,
           })
         : fitted({ html: resized, args });
-    if (args.surface !== true) {
+    if (args["surface"] !== true) {
       return frame;
     }
     // 全画面は mount と同じく面の子の mdmark-diagram-dialog に描き、画面全体に配置する
     const body =
-      args.modal === true
+      args["modal"] === true
         ? `<dialog class="mdmark-diagram-dialog" open="open" style="position:fixed;inset:0">${frame}</dialog>`
         : frame;
     return `<div class="story-framed-surface" style="${FRAMED_SURFACE_STYLE}">${body}</div>`;
   },
   chart: (args) => {
-    if (args.invalid === true) {
+    if (args["invalid"] === true) {
       return invalidDefinition({ directive: "chart", name: "reply-time" });
     }
-    if (args.tooMany === true) {
+    if (args["tooMany"] === true) {
       return tooManySeriesDefinition();
     }
     const chart = renderDiagram({
@@ -3205,16 +3249,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       definition: chartStoryDefinition(args),
       id: "story-chart",
     });
-    return args.focusItem === true
+    return args["focusItem"] === true
       ? chart + storyMarker({ args, focus: ".mdmark-diagram-item-hit" })
       : fitted({ html: chart, args });
   },
   "diagram-tooltip": (args) => {
-    const open = args.open === true;
-    if (args.annotations !== undefined) {
+    const open = args["open"] === true;
+    if (args["annotations"] !== undefined) {
       return annotatedTipStory({ args, open });
     }
-    if (args.kind === "item" || args.group === true) {
+    if (args["kind"] === "item" || args["group"] === true) {
       return itemOrGroupTipStory({ args, open });
     }
     return plainTipStory({ args, open });
@@ -3222,12 +3266,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   hint: (args) =>
     renderHint({
       text: HINT_TEXT,
-      placement: (args.placement === "inline"
+      placement: (args["placement"] === "inline"
         ? "inline"
         : "block") satisfies HintPlacement,
-      open: args.open === true,
+      open: args["open"] === true,
       // 記載した人が地の色を付けたブロックの要素: マーカーが地の色の上でも判読できる
-      ...(args.colored === true
+      ...(args["colored"] === true
         ? {
             style:
               "padding:1rem;background:#1f6feb;color:#fff;border-radius:6px",
@@ -3243,16 +3287,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const boxes =
       '<div style="display:flex;gap:12px"><div style="padding:12px;border:1px solid var(--mdmark-color-border);color:var(--mdmark-color-link)">受け取り</div><div style="padding:12px;border:1px solid var(--mdmark-color-border);color:var(--mdmark-color-link)">分類</div></div><p><button type="button">押しても何も起きない</button></p>';
     const html =
-      args.chart === true
+      args["chart"] === true
         ? `<h3>窓口ごとの問い合わせの件数</h3>${chart}<p>見出しと段落の間のグラフだけに、図のボタンがある。</p>`
-        : args.wide === true
+        : args["wide"] === true
           ? '<div style="width:900px;padding:12px;border:1px solid var(--mdmark-color-border)">列より広い HTML。中で横にスクロールする。</div>'
           : boxes;
-    if (args.scope !== undefined) {
+    if (args["scope"] !== undefined) {
       return rangeScopeStory(args);
     }
-    const embedded = renderEmbeddedHtml({ html, wide: args.wide === true });
-    return args.chart === true ? fitted({ html: embedded, args }) : embedded;
+    const embedded = renderEmbeddedHtml({ html, wide: args["wide"] === true });
+    return args["chart"] === true ? fitted({ html: embedded, args }) : embedded;
   },
   param: (args) =>
     fitted({
@@ -3260,12 +3304,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         definition: sampleDefinition<MdmarkParamDefinition>("strength"),
         state: {
           id: "story-param",
-          ...(typeof args.value === "number" ? { value: args.value } : {}),
-          ...(args.copy === undefined
+          ...(typeof args["value"] === "number"
+            ? { value: args["value"] }
+            : {}),
+          ...(args["copy"] === undefined
             ? {}
-            : { copy: storyValue<CopyState>(args.copy) }),
-          ...(typeof args.copyLabel === "string"
-            ? { copyLabel: args.copyLabel }
+            : { copy: storyValue<CopyState>(args["copy"]) }),
+          ...(typeof args["copyLabel"] === "string"
+            ? { copyLabel: args["copyLabel"] }
             : {}),
         },
       }),
@@ -3273,16 +3319,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   figure: (args) =>
     renderFigure({
-      kind: storyValue<"image" | "table">(args.kind),
-      id: optionalText(args.id),
-      number: Number(args.number),
-      caption: optionalText(args.caption),
+      kind: storyValue<"image" | "table">(args["kind"]),
+      id: optionalText(args["id"]),
+      number: Number(args["number"]),
+      caption: optionalText(args["caption"]),
       body:
-        args.body === "gallery"
+        args["body"] === "gallery"
           ? storyGallery({ cols: GALLERY_DEFAULT_COLS, numbered: true })
           : bodyOf({
               args,
-              sample: args.kind === "table" ? SAMPLE_TABLE : SAMPLE_IMAGE,
+              sample: args["kind"] === "table" ? SAMPLE_TABLE : SAMPLE_IMAGE,
             }),
     }),
 };
@@ -3414,18 +3460,18 @@ export const renderPart = ({
   }
   // `scheme` が `dark` のストーリーは暗い配色で、`frameWidth` を持つストーリーはその幅の要素で包んで描く（描く先の要素の幅を超えない）
   const className =
-    args.scheme === "dark" ? "mdmark mdmark-theme-dark" : "mdmark";
+    args["scheme"] === "dark" ? "mdmark mdmark-theme-dark" : "mdmark";
   const html = renderer(args);
   const framed =
-    typeof args.frameWidth === "string"
-      ? `<div style="width: ${args.frameWidth}; max-width: 100%">${html}</div>`
+    typeof args["frameWidth"] === "string"
+      ? `<div style="width: ${args["frameWidth"]}; max-width: 100%">${html}</div>`
       : html;
   // `scrollLeft` を持つストーリーは、表を描いた後にその量だけ横にスクロールする（`.storybook/preview.tsx`）
   const scroll =
-    typeof args.scrollLeft === "number"
-      ? ` data-story-scroll-left="${args.scrollLeft}"`
+    typeof args["scrollLeft"] === "number"
+      ? ` data-story-scroll-left="${args["scrollLeft"]}"`
       : "";
-  if (args.transparentBg !== true) {
+  if (args["transparentBg"] !== true) {
     return `<div class="${className}"${scroll}>${framed}</div>`;
   }
   // `transparentBg` のストーリーは、利用側が `--mdmark-color-bg` を透明にした描く先の要素を、縞模様のページの上に描く
@@ -3519,10 +3565,10 @@ export const createRenderServer = ({
 
 /** 環境変数 `RENDER_PORT` のポートで、`RENDER_HOST` に描画のインターフェースを待ち受ける */
 export const main = (): void => {
-  const port = Number(process.env.RENDER_PORT);
+  const port = Number(process.env["RENDER_PORT"]);
   if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
     console.error(
-      `RENDER_PORT は ${MIN_PORT}〜${MAX_PORT} の整数にする: ${process.env.RENDER_PORT}`,
+      `RENDER_PORT は ${MIN_PORT}〜${MAX_PORT} の整数にする: ${process.env["RENDER_PORT"]}`,
     );
     process.exitCode = 1;
     return;

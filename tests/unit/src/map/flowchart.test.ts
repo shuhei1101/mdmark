@@ -340,9 +340,15 @@ test("test_parse_flowchart_when_styles", async () => {
   const chart = parseFlowchart(source);
   // 検証
   expect(chart.problems).toEqual([]);
-  expect(chart.styles.nodes.A).toEqual({ fill: "#f9f", stroke: "#c3c" });
-  expect(chart.styles.nodes.D).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
-  expect(chart.styles.nodes.E).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
+  expect(chart.styles.nodes["A"]).toEqual({ fill: "#f9f", stroke: "#c3c" });
+  expect(chart.styles.nodes["D"]).toEqual({
+    fill: "#ffe08a",
+    stroke: "#b8860b",
+  });
+  expect(chart.styles.nodes["E"]).toEqual({
+    fill: "#ffe08a",
+    stroke: "#b8860b",
+  });
   expect(chart.styles.wires[1]).toEqual({ stroke: "#d33" });
 });
 
@@ -374,7 +380,7 @@ test("test_parse_flowchart_when_semicolon_in_line", async () => {
   );
   // 検証
   expect(chart.edges.map((edge) => edge.id)).toEqual(["A->B", "B->C"]);
-  expect(chart.styles.nodes.A).toEqual({ fill: "#f9f" });
+  expect(chart.styles.nodes["A"]).toEqual({ fill: "#f9f" });
   expect(chart.problems).toEqual([]);
 });
 

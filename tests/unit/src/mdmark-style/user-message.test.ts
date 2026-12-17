@@ -81,7 +81,7 @@ test("test_render_user_message", async () => {
     node,
     match: (n) =>
       n.type === "Box" &&
-      n.props.backgroundColor ===
+      n.props["backgroundColor"] ===
         styleColor({ name: "userBand", theme: "dark" }),
   });
   expect(band).toHaveLength(1);
@@ -89,7 +89,7 @@ test("test_render_user_message", async () => {
   expect(
     findNodes({
       node,
-      match: (n) => n.type === "Text" && n.props.underline === true,
+      match: (n) => n.type === "Text" && n.props["underline"] === true,
     }).map(textOf),
   ).toEqual(["WS"]);
   expect(textOf(node)).toContain("[1]");
@@ -97,8 +97,8 @@ test("test_render_user_message", async () => {
     node,
     match: (n) =>
       n.type === "Box" &&
-      n.props.display === "none" &&
-      JSON.stringify(n.props.hover) === JSON.stringify({ display: "flex" }),
+      n.props["display"] === "none" &&
+      JSON.stringify(n.props["hover"]) === JSON.stringify({ display: "flex" }),
   });
   expect(cards).toHaveLength(1);
   expect(textOf(node)).toContain("[1] WS: 話し合いの記録を配置するフォルダ");
@@ -205,11 +205,11 @@ test("test_render_term_text", async () => {
     node,
     match: (n) => n.type === "Box" && "key" in n.props,
   });
-  expect(new Set(keyed.map((n) => n.props.key)).size).toBe(2);
+  expect(new Set(keyed.map((n) => n.props["key"])).size).toBe(2);
   for (const box of keyed) {
     const cards = findNodes({
       node: box,
-      match: (n) => n.props.position === "absolute",
+      match: (n) => n.props["position"] === "absolute",
     });
     expect(cards).toHaveLength(1);
   }
@@ -235,12 +235,12 @@ test("test_render_term_text_when_card_off", async () => {
   expect(
     findNodes({
       node,
-      match: (n) => n.type === "Text" && n.props.underline === true,
+      match: (n) => n.type === "Text" && n.props["underline"] === true,
     }),
   ).toHaveLength(1);
   expect(textOf(node)).toContain("[1]");
   expect(
-    findNodes({ node, match: (n) => n.props.position === "absolute" }),
+    findNodes({ node, match: (n) => n.props["position"] === "absolute" }),
   ).toEqual([]);
 });
 
@@ -281,9 +281,9 @@ test("test_render_term_text_when_inline_marks", async () => {
   expect(textNode("決め手")?.props).toEqual(
     expect.objectContaining({ backgroundColor: color("accentYellowBg") }),
   );
-  expect(textNode("[Ctrl]")?.props.bold).toBe(true);
-  expect(textNode("[C]")?.props.bold).toBe(true);
-  expect(textNode("+")?.props.dimColor).toBe(true);
+  expect(textNode("[Ctrl]")?.props["bold"]).toBe(true);
+  expect(textNode("[C]")?.props["bold"]).toBe(true);
+  expect(textNode("+")?.props["dimColor"]).toBe(true);
   expect(textOf(node)).not.toContain("badge:");
   expect(textOf(node)).not.toContain("==");
 });

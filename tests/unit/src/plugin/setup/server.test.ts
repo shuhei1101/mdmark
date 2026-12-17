@@ -83,7 +83,7 @@ const createTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const home = await createTempDir();
   const env: NodeJS.ProcessEnv = {
     HOME: home,
-    PATH: process.env.PATH,
+    PATH: process.env["PATH"],
     MDMARK_CONFIG: join(home, "settings.yaml"),
     MDMARK_STATE_DIR: join(home, "state"),
     MDMARK_PORT: String(await findFreePort()),
@@ -155,7 +155,7 @@ test.skipIf(!hasTmux)(
     expect(result.launcher).toBe("tmux");
     expect(result.changes).toEqual([]);
     expect(result.session).toBe("mdmark-mcp");
-    expect(result.url).toBe(`http://127.0.0.1:${env.MDMARK_PORT}/mcp`);
+    expect(result.url).toBe(`http://127.0.0.1:${env["MDMARK_PORT"]}/mcp`);
     // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
     expect(result.tools).toEqual(
       expect.arrayContaining(["build_site", "check", "export_html"]),
@@ -183,7 +183,7 @@ test("test_start_server_when_launcher_missing", async () => {
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 2 });
-  await expect(result).rejects.toThrow(`MDMARK_PORT=${env.MDMARK_PORT}`);
+  await expect(result).rejects.toThrow(`MDMARK_PORT=${env["MDMARK_PORT"]}`);
   await expect(result).rejects.toThrow("serve");
 });
 
@@ -498,7 +498,7 @@ test("test_wait_for_listening", async () => {
 /** systemd --user が使える端末の環境変数と、unit の名前 */
 const createSystemdTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const { home, env } = await createTerminal(extra);
-  env.XDG_CONFIG_HOME = join(home, "config");
+  env["XDG_CONFIG_HOME"] = join(home, "config");
   await writeFiles({
     root: home,
     files: {
@@ -513,7 +513,7 @@ test("test_start_with_systemd", async () => {
   // 準備
   const { startServer } = await loadServer();
   const { env, unit } = await createSystemdTerminal();
-  const port = Number(env.MDMARK_PORT);
+  const port = Number(env["MDMARK_PORT"]);
   let active = false;
   const { run, indexOf } = createFakeCommands(async ({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
@@ -563,7 +563,7 @@ test("test_start_with_systemd", async () => {
   expect(reload).toBeGreaterThanOrEqual(0);
   expect(enable).toBeGreaterThan(reload);
   const unitFile = await readFile(
-    join(env.XDG_CONFIG_HOME ?? "", "systemd", "user", `${unit}.service`),
+    join(env["XDG_CONFIG_HOME"] ?? "", "systemd", "user", `${unit}.service`),
     "utf8",
   );
   expect(unitFile).toContain(`Environment="MDMARK_PORT=${port}"`);
@@ -574,7 +574,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   // 準備
   const { startServer } = await loadServer();
   const { env, unit } = await createSystemdTerminal();
-  const port = Number(env.MDMARK_PORT);
+  const port = Number(env["MDMARK_PORT"]);
   let active = false;
   const { run, has } = createFakeCommands(async ({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
@@ -608,7 +608,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   // 実行
   const result = await startServer({
     ...options,
-    env: { ...env, PATH: `/extra/bin:${env.PATH}` },
+    env: { ...env, PATH: `/extra/bin:${env["PATH"]}` },
     writeFile: write,
   });
   // 検証
@@ -758,7 +758,7 @@ test("test_start_with_tmux_when_migrating", async () => {
         "serve:\n  launcher: tmux\n  systemdUnit: mdmark-test-u\n",
     },
   });
-  const port = Number(env.MDMARK_PORT);
+  const port = Number(env["MDMARK_PORT"]);
   let active = true;
   let session = false;
   const { run, indexOf } = createFakeCommands(
@@ -810,7 +810,7 @@ test("test_start_with_tmux_when_unit_running", async () => {
   // 準備
   const { startServer } = await loadServer();
   const { env } = await createTerminal();
-  cleanups.push(await serveMcp(Number(env.MDMARK_PORT)));
+  cleanups.push(await serveMcp(Number(env["MDMARK_PORT"])));
   const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 0, stdout: "running\n" };

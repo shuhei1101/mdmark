@@ -79,11 +79,11 @@ export type ViewSpec = {
 /** `data-view` に埋めた値が `ViewSpec` の構造か */
 export const isViewSpec = (value: unknown): value is ViewSpec =>
   isRecord(value) &&
-  (value.group === null || typeof value.group === "number") &&
-  (value.mode === "board" || value.mode === "table") &&
-  typeof value.boardDisabled === "string" &&
-  isRecord(value.icons) &&
-  Object.values(value.icons).every(
+  (value["group"] === null || typeof value["group"] === "number") &&
+  (value["mode"] === "board" || value["mode"] === "table") &&
+  typeof value["boardDisabled"] === "string" &&
+  isRecord(value["icons"]) &&
+  Object.values(value["icons"]).every(
     (icon) => typeof icon === "string" && isViewIconName(icon),
   );
 
@@ -216,7 +216,7 @@ export const checkViewOptions: (
       `filter は、columns のどれかをキーに ${FILTER_KINDS.join("・")} のどれかを値にしたオブジェクトで指定してください`,
     );
   }
-  if (!isModeOption({ mode: opts.default, group })) {
+  if (!isModeOption({ mode: opts["default"], group })) {
     throw new TypeError(
       "default は board か table で指定してください（board は group があるときだけ）",
     );
@@ -226,7 +226,7 @@ export const checkViewOptions: (
       `icons は、値からアイコンの名前を参照するオブジェクトで指定してください。使用できるアイコンは ${VIEW_ICON_NAMES.join("・")} です`,
     );
   }
-  if (!isSortOrderOption({ sortOrder: opts.sortOrder, names: columns })) {
+  if (!isSortOrderOption({ sortOrder: opts["sortOrder"], names: columns })) {
     throw new TypeError(
       "sortOrder は、columns のどれかをキーに、値をキー・整数の番号を値にしたオブジェクトを値にしたオブジェクトで指定してください",
     );

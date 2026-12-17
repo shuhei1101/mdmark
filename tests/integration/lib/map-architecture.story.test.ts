@@ -209,8 +209,8 @@ test("test_external_icon", async () => {
         ]),
       ),
     );
-  expect(icons.fn).toEqual({ icon: "zap", svg: true });
-  expect(icons.x).toEqual({ icon: "box", svg: true });
+  expect(icons["fn"]).toEqual({ icon: "zap", svg: true });
+  expect(icons["x"]).toEqual({ icon: "box", svg: true });
   const warning = page.locator(".mdmark-syntax-warning");
   await expect(warning.textContent()).resolves.toContain("logos:no-such-icon");
   await expect(warning.textContent()).resolves.not.toContain(

@@ -558,9 +558,9 @@ test("test_panel_screen_when_inspect", async () => {
     unmount();
   }
   // 検証
-  expect(results.true).toHaveLength(1);
-  expect(results.true?.[0]).toMatchObject({ type: "inspected", id: 7 });
-  expect(results.false).toEqual([]);
+  expect(results["true"]).toHaveLength(1);
+  expect(results["true"]?.[0]).toMatchObject({ type: "inspected", id: 7 });
+  expect(results["false"]).toEqual([]);
 });
 
 // テストのときだけ CSP の違反の件数を html 要素に記載する（正常系）
@@ -581,21 +581,21 @@ test("test_panel_screen_when_csp_violation", async () => {
       { container: boot.root },
     );
     await waitReady(api.posted);
-    const drawn = document.documentElement.dataset.mdmarkCspViolations;
+    const drawn = document.documentElement.dataset["mdmarkCspViolations"];
     // 実行
     for (let count = 0; count < 2; count += 1) {
       document.dispatchEvent(new Event("securitypolicyviolation"));
     }
     results[String(testMode)] = [
       drawn,
-      document.documentElement.dataset.mdmarkCspViolations,
+      document.documentElement.dataset["mdmarkCspViolations"],
     ];
     unmount();
-    delete document.documentElement.dataset.mdmarkCspViolations;
+    delete document.documentElement.dataset["mdmarkCspViolations"];
   }
   // 検証
-  expect(results.true).toEqual(["0", "2"]);
-  expect(results.false).toEqual([undefined, undefined]);
+  expect(results["true"]).toEqual(["0", "2"]);
+  expect(results["false"]).toEqual([undefined, undefined]);
 });
 
 // 拡張機能のメッセージでない message を処理しない（正常系）

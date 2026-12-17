@@ -394,7 +394,7 @@ const applyHints = ({
 /** 中の文字の用語に下線を付ける関数を作る。`glossary` と `backlinks` が両方オフ・辞書が空なら、文字のままにする */
 const termsFilter = (state: StateCore): ((text: string) => string) => {
   const env = envOf(state);
-  if (env.features.glossary !== true && env.features.backlinks !== true) {
+  if (env.features["glossary"] !== true && env.features["backlinks"] !== true) {
     return (text) => text;
   }
   const dictionary = buildDictionary({

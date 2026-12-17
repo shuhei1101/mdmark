@@ -67,7 +67,7 @@ const syncTabGroup = ({
   for (const other of document.querySelectorAll<HTMLElement>(
     ".mdmark-tabs[data-group]",
   )) {
-    if (other !== tabs && other.dataset.group === group) {
+    if (other !== tabs && other.dataset["group"] === group) {
       tabSelectors.get(other)?.(name);
     }
   }
@@ -86,7 +86,7 @@ const tabRecord = ({
   /** 鍵の基準の要素と記録 */
   record: { root: HTMLElement; states: TabStates } | undefined;
 }): { recorded: string | undefined; save: (name: string) => void } => {
-  if (record === undefined || tabs.dataset.group !== undefined) {
+  if (record === undefined || tabs.dataset["group"] !== undefined) {
     return { recorded: undefined, save: () => undefined };
   }
   // タブ名の並びが同じときだけ記録した選択を戻す
@@ -143,7 +143,7 @@ export const attachTabGroup = ({
   const scrollable = !tabs.hasAttribute("data-wrap");
   const detachScroll = scrollable ? attachTablistScroll(tablist) : undefined;
   const titles = buttons.map((button) => button.textContent ?? "");
-  const group = tabs.dataset.group;
+  const group = tabs.dataset["group"];
   const recorder = tabRecord({ tabs, titles, record });
 
   /** タブを選び、選んだタブの中身だけを出す。`focus` が真ならフォーカスも移す */
@@ -311,7 +311,7 @@ export const attachTablistScroll = (tablist: HTMLElement): (() => void) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "mdmark-tablist-scroll";
-    button.dataset.dir = dir;
+    button.dataset["dir"] = dir;
     button.tabIndex = -1;
     button.setAttribute("aria-hidden", "true");
     button.innerHTML = iconSvg(

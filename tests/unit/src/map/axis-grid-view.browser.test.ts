@@ -118,7 +118,7 @@ test("test_attach_map_axis_grid", async () => {
   );
   expect(figures).toHaveLength(5);
   const kinds = [...root.querySelectorAll<HTMLElement>(".mdmark-map")].map(
-    (range) => range.dataset.mapKind,
+    (range) => range.dataset["mapKind"],
   );
   expect(kinds).toEqual(["gantt", "timeline", "gitGraph", "journey", "block"]);
   expect(
@@ -270,7 +270,9 @@ test("test_attach_map_axis_grid_when_played", async () => {
     git.closest(".mdmark-map")?.querySelector(".map-band-title")?.textContent,
   ).toBe("develop · c6");
   for (const item of git.querySelectorAll<HTMLElement>(".map-axis-item")) {
-    expect(item.classList.contains("map-dim")).toBe(item.dataset.node !== "c6");
+    expect(item.classList.contains("map-dim")).toBe(
+      item.dataset["node"] !== "c6",
+    );
   }
   // 実行・検証: 閉じた「公開」の中のタスクは「公開」を強調する
   figureOf({ root, order: 2 })
@@ -280,7 +282,7 @@ test("test_attach_map_axis_grid_when_played", async () => {
   const gantt = figureOf({ root, order: 2 });
   for (const item of gantt.querySelectorAll<HTMLElement>(".map-axis-item")) {
     expect(item.classList.contains("map-dim")).toBe(
-      item.dataset.node !== "公開",
+      item.dataset["node"] !== "公開",
     );
   }
 });

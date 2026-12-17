@@ -471,8 +471,8 @@ const checkAxes = ({
   source: Record<string, unknown>;
   problems: Problems;
 }): number | undefined => {
-  const x = asObject({ value: source.x, path: "x", problems });
-  const y = asObject({ value: source.y, path: "y", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
+  const y = asObject({ value: source["y"], path: "y", problems });
   const tickCount = x ? checkTicksAxis({ x, problems }) : undefined;
   if (y) {
     checkRangeAxis({ y, problems });
@@ -488,8 +488,8 @@ const checkTicksAxis = ({
   x: Record<string, unknown>;
   problems: Problems;
 }): number | undefined => {
-  problems.expect({ value: x.label, type: "文字", path: "x.label" });
-  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
+  problems.expect({ value: x["label"], type: "文字", path: "x.label" });
+  const ticks = asArray({ value: x["ticks"], path: "x.ticks", problems });
   if (!ticks) {
     return undefined;
   }
@@ -515,7 +515,7 @@ const checkRangeAxis = ({
   y: Record<string, unknown>;
   problems: Problems;
 }): void => {
-  problems.expect({ value: y.label, type: "文字", path: "y.label" });
+  problems.expect({ value: y["label"], type: "文字", path: "y.label" });
   const numbers = ["min", "max", "step"].map((key) =>
     problems.expect({ value: y[key], type: "数", path: `y.${key}` }),
   );
@@ -570,12 +570,12 @@ const checkTickAxis = ({
   minTicks: number;
   problems: Problems;
 }): number | undefined => {
-  const x = asObject({ value: source.x, path: "x", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
   if (!x) {
     return undefined;
   }
-  problems.expect({ value: x.label, type: "文字", path: "x.label" });
-  const ticks = asArray({ value: x.ticks, path: "x.ticks", problems });
+  problems.expect({ value: x["label"], type: "文字", path: "x.label" });
+  const ticks = asArray({ value: x["ticks"], path: "x.ticks", problems });
   if (!ticks) {
     return undefined;
   }
@@ -601,12 +601,12 @@ const checkNumericXAxis = ({
   source: Record<string, unknown>;
   problems: Problems;
 }): void => {
-  const x = asObject({ value: source.x, path: "x", problems });
+  const x = asObject({ value: source["x"], path: "x", problems });
   if (!x) {
     return;
   }
-  problems.expect({ value: x.label, type: "文字", path: "x.label" });
-  if (x.ticks !== undefined) {
+  problems.expect({ value: x["label"], type: "文字", path: "x.label" });
+  if (x["ticks"] !== undefined) {
     problems.add(
       "散布図の x は数値の軸なので、ticks は記載できません。ticks を削除してください",
     );
@@ -627,7 +627,7 @@ const checkYAxis = ({
   if (!y) {
     return;
   }
-  problems.expect({ value: y.label, type: "文字", path: `${key}.label` });
+  problems.expect({ value: y["label"], type: "文字", path: `${key}.label` });
   const given = ["min", "max", "step"].filter((name) => y[name] !== undefined);
   if (given.length === 0) {
     return;
@@ -706,16 +706,24 @@ const checkComboSeries = ({
   at: CheckAt;
 }): void => {
   const { label, problems } = at;
-  if (entry.as !== undefined && entry.as !== "line" && entry.as !== "bar") {
+  if (
+    entry["as"] !== undefined &&
+    entry["as"] !== "line" &&
+    entry["as"] !== "bar"
+  ) {
     problems.add(
-      `${label}の as ${String(entry.as)} は使用できません。as は line・bar のどちらかで記載してください`,
+      `${label}の as ${String(entry["as"])} は使用できません。as は line・bar のどちらかで記載してください`,
     );
   }
-  if (entry.axis !== undefined && entry.axis !== "y" && entry.axis !== "y2") {
+  if (
+    entry["axis"] !== undefined &&
+    entry["axis"] !== "y" &&
+    entry["axis"] !== "y2"
+  ) {
     problems.add(
-      `${label}の axis ${String(entry.axis)} は使用できません。axis は y・y2 のどちらかで記載してください`,
+      `${label}の axis ${String(entry["axis"])} は使用できません。axis は y・y2 のどちらかで記載してください`,
     );
-  } else if (entry.axis === "y2" && !hasY2) {
+  } else if (entry["axis"] === "y2" && !hasY2) {
     problems.add(
       `${label}の axis が y2 ですが、y2 がありません。右の縦の軸を y2 に記載してください`,
     );
@@ -730,8 +738,8 @@ const checkPieItems = ({
   source: Record<string, unknown>;
   problems: Problems;
 }): void => {
-  checkOptionalText({ value: source.unit, path: "unit", problems });
-  const items = asArray({ value: source.items, path: "items", problems });
+  checkOptionalText({ value: source["unit"], path: "unit", problems });
+  const items = asArray({ value: source["items"], path: "items", problems });
   if (!items) {
     return;
   }
@@ -746,20 +754,20 @@ const checkPieItems = ({
       return;
     }
     const name =
-      typeof item.name === "string" ? item.name : `${index + 1} つ目`;
+      typeof item["name"] === "string" ? item["name"] : `${index + 1} つ目`;
     problems.expect({
-      value: item.name,
+      value: item["name"],
       type: "文字",
       path: `items[${index}].name`,
     });
     if (
       problems.expect({
-        value: item.value,
+        value: item["value"],
         type: "数",
         path: `項目「${name}」の value`,
       }) &&
-      typeof item.value === "number" &&
-      item.value <= 0
+      typeof item["value"] === "number" &&
+      item["value"] <= 0
     ) {
       problems.add(
         `項目「${name}」の value が 0 以下です。value は 0 より大きい数にしてください`,
@@ -777,7 +785,7 @@ const checkChart = ({
   problems: Problems;
 }): void => {
   checkHead({ source, problems });
-  const type = source.type ?? "line";
+  const type = source["type"] ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
       `グラフの種類 ${String(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
@@ -789,7 +797,7 @@ const checkChart = ({
     return;
   }
   const tickCount = checkChartAxes({ source, type, problems });
-  const series = asArray({ value: source.series, path: "series", problems });
+  const series = asArray({ value: source["series"], path: "series", problems });
   if (!series) {
     return;
   }
@@ -807,7 +815,7 @@ const checkChart = ({
         chart: {
           type,
           tickCount,
-          hasY2: source.y2 !== undefined,
+          hasY2: source["y2"] !== undefined,
           problems,
         },
       });
@@ -836,13 +844,17 @@ const checkChartAxes = ({
     });
   }
   checkYAxis({ source, problems });
-  if (type === "combo" && source.y2 !== undefined) {
+  if (type === "combo" && source["y2"] !== undefined) {
     checkYAxis({ source, problems, key: "y2" });
   }
   if (type === "bubble") {
-    const size = asObject({ value: source.size, path: "size", problems });
+    const size = asObject({ value: source["size"], path: "size", problems });
     if (size) {
-      problems.expect({ value: size.label, type: "文字", path: "size.label" });
+      problems.expect({
+        value: size["label"],
+        type: "文字",
+        path: "size.label",
+      });
     }
   }
   return tickCount;
@@ -865,17 +877,17 @@ const checkChartSeries = ({
 }): void => {
   const { type, tickCount, hasY2, problems } = chart;
   const name =
-    typeof entry.name === "string" ? entry.name : `${index + 1} つ目`;
+    typeof entry["name"] === "string" ? entry["name"] : `${index + 1} つ目`;
   problems.expect({
-    value: entry.name,
+    value: entry["name"],
     type: "文字",
     path: `series[${index}].name`,
   });
   const at = { label: `系列「${name}」`, problems };
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
-    checkTupleList({ points: entry.points, bubble: type === "bubble", at });
+    checkTupleList({ points: entry["points"], bubble: type === "bubble", at });
   } else {
-    checkPointList({ points: entry.points, tickCount, at });
+    checkPointList({ points: entry["points"], tickCount, at });
   }
   if (type === "combo") {
     checkComboSeries({ entry, hasY2, at });
@@ -904,8 +916,8 @@ const checkKnob = ({
   knob: Record<string, unknown>;
   problems: Problems;
 }): { min: number; max: number; step: number; value: number } | undefined => {
-  problems.expect({ value: knob.key, type: "文字", path: "knob.key" });
-  problems.expect({ value: knob.label, type: "文字", path: "knob.label" });
+  problems.expect({ value: knob["key"], type: "文字", path: "knob.key" });
+  problems.expect({ value: knob["label"], type: "文字", path: "knob.label" });
   const numbers = ["min", "max", "step", "value"].map((key) =>
     problems.expect({ value: knob[key], type: "数", path: `knob.${key}` }),
   );
@@ -966,18 +978,22 @@ const checkParam = ({
   source: Record<string, unknown>;
   problems: Problems;
 }): void => {
-  problems.expect({ value: source.title, type: "文字", path: "title" });
-  const knobSource = asObject({ value: source.knob, path: "knob", problems });
+  problems.expect({ value: source["title"], type: "文字", path: "title" });
+  const knobSource = asObject({
+    value: source["knob"],
+    path: "knob",
+    problems,
+  });
   const knob = knobSource
     ? checkKnob({ knob: knobSource, problems })
     : undefined;
-  const chart = asObject({ value: source.chart, path: "chart", problems });
+  const chart = asObject({ value: source["chart"], path: "chart", problems });
   let tickCount: number | undefined;
   if (chart) {
     checkHead({ source: chart, problems });
     tickCount = checkAxes({ source: chart, problems });
   }
-  const table = asObject({ value: source.table, path: "table", problems });
+  const table = asObject({ value: source["table"], path: "table", problems });
   if (!table) {
     return;
   }

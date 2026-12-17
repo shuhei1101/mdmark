@@ -49,7 +49,7 @@ test("test_attach_wide_toggles", async () => {
   buttons[0]?.click();
   // 検証
   expect(before).toEqual(["true", "false"]);
-  expect(ranges[0]?.dataset.state).toBe("narrow");
+  expect(ranges[0]?.dataset["state"]).toBe("narrow");
   expect(buttons[0]?.getAttribute("aria-pressed")).toBe("false");
 });
 

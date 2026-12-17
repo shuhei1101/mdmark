@@ -141,7 +141,7 @@ test("test_attach_media_errors_when_modal", async () => {
   const button = root.querySelector("button.mdmark-media-open") as HTMLElement;
   const dialog = document.createElement("dialog");
   dialog.className = "mdmark-media-modal";
-  dialog.innerHTML = `<div class="mdmark-media-modal-stage"><video src="${button.dataset.mediaSrc}"></video></div>`;
+  dialog.innerHTML = `<div class="mdmark-media-modal-stage"><video src="${button.dataset["mediaSrc"]}"></video></div>`;
   root.append(dialog);
   const stage = dialog.querySelector(".mdmark-media-modal-stage") as Element;
   // 実行

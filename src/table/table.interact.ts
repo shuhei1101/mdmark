@@ -160,7 +160,7 @@ const readSortOrders = (
 
 /** 値の配列のセルの値（`data-values` があればその値、無ければチップの文字） */
 const arrayCellValues = (cell: HTMLElement | undefined): string[] => {
-  const raw = cell?.dataset.values;
+  const raw = cell?.dataset["values"];
   if (raw !== undefined) {
     try {
       const parsed: unknown = JSON.parse(raw);
@@ -223,7 +223,7 @@ const markNarrowHiddenCells = ({
   for (const row of table.rows) {
     [...row.cells].forEach((...[cell, index]) => {
       const column =
-        cell.dataset.col === undefined ? index : Number(cell.dataset.col);
+        cell.dataset["col"] === undefined ? index : Number(cell.dataset["col"]);
       cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
     });
   }
@@ -376,7 +376,7 @@ const updatePager = ({
   const template = document.createElement("template");
   template.innerHTML = renderTablePager(value);
   const fresh = template.content.firstElementChild;
-  pager.dataset.page = String(value.page);
+  pager.dataset["page"] = String(value.page);
   for (const selector of [
     ".mdmark-table-pager-range",
     ".mdmark-table-pager-page",
@@ -392,7 +392,7 @@ const updatePager = ({
   )) {
     const disabled = fresh
       ?.querySelector(
-        `.mdmark-table-pager-button[data-action="${button.dataset.action}"]`,
+        `.mdmark-table-pager-button[data-action="${button.dataset["action"]}"]`,
       )
       ?.getAttribute("aria-disabled");
     button.setAttribute("aria-disabled", disabled ?? "true");
@@ -425,8 +425,8 @@ const createPaging = ({
   if (!pager || tree) {
     return { pageSize: 1, current: () => 1, apply: () => undefined };
   }
-  const pageSize = Number(pager.dataset.pageSize);
-  let page = Number(pager.dataset.page);
+  const pageSize = Number(pager.dataset["pageSize"]);
+  let page = Number(pager.dataset["page"]);
   return {
     pageSize,
     current: () => page,
@@ -549,7 +549,7 @@ const initialPinned = ({
   if (!features.includes("pin")) {
     return [];
   }
-  const pin = readColumnList(wrapper.dataset.pin);
+  const pin = readColumnList(wrapper.dataset["pin"]);
   const rowHeadCount = [...(originalRows[0]?.cells ?? [])].findIndex(
     (cell) => !(cell.tagName === "TH" && cell.scope === "row"),
   );
@@ -558,7 +558,7 @@ const initialPinned = ({
     rowHeadCount,
     mode,
     pinDefault,
-    unpin: readColumnList(wrapper.dataset.unpin),
+    unpin: readColumnList(wrapper.dataset["unpin"]),
   });
 };
 
@@ -630,7 +630,7 @@ const markEdgeCell = ({
   headColumns: Map<HTMLTableCellElement, number>;
   edges: PinnedEdges;
 }): void => {
-  const first = Number(cell.dataset.col);
+  const first = Number(cell.dataset["col"]);
   const last = first + (headColumns.has(cell) ? cell.colSpan : 1) - 1;
   const isPinned = cell.classList.contains("is-pinned-col");
   cell.classList.toggle(
@@ -681,7 +681,9 @@ const pinCell = ({
   mode: TablePinMode;
 }): void => {
   const first =
-    cell.dataset.col === undefined ? cell.cellIndex : Number(cell.dataset.col);
+    cell.dataset["col"] === undefined
+      ? cell.cellIndex
+      : Number(cell.dataset["col"]);
   const covered = Array.from({ length: span }, (...[_, i]) => first + i);
   const isPinned =
     applied.size > 0 && covered.every((column) => applied.has(column));
@@ -747,7 +749,7 @@ const hideColumnCells = ({
     }
     [...row.cells].forEach((...[cell, index]) => {
       const column =
-        cell.dataset.col === undefined ? index : Number(cell.dataset.col);
+        cell.dataset["col"] === undefined ? index : Number(cell.dataset["col"]);
       cell.hidden = hiddenColumns.has(column);
     });
   }
@@ -764,12 +766,12 @@ const updateEyeButton = ({
   narrowHidden: Set<number>;
 }): void => {
   const item = eye.closest<HTMLElement>(".mdmark-table-settings-item");
-  const column = Number(item?.dataset.column);
+  const column = Number(item?.dataset["column"]);
   if (narrowHidden.has(column)) {
     eye.removeAttribute("aria-pressed");
     eye.setAttribute(
       "aria-label",
-      narrowHiddenEyeLabel(item?.dataset.name ?? ""),
+      narrowHiddenEyeLabel(item?.dataset["name"] ?? ""),
     );
     eye.innerHTML = iconSvg("eye-off");
     eye.disabled = true;
@@ -779,7 +781,7 @@ const updateEyeButton = ({
   eye.setAttribute("aria-pressed", String(hidden));
   eye.setAttribute(
     "aria-label",
-    `「${item?.dataset.name ?? ""}」を${hidden ? "表示" : "隠す"}`,
+    `「${item?.dataset["name"] ?? ""}」を${hidden ? "表示" : "隠す"}`,
   );
   eye.innerHTML = iconSvg(hidden ? "eye-off" : "eye");
   eye.disabled = column === 0;
@@ -827,22 +829,24 @@ const readTableSpec = (
   totalSpecs: ReturnType<typeof readTotalSpecs>;
 } => {
   const { dataset } = wrapper;
-  const features = (dataset.features ?? "").split(/\s+/).filter(Boolean);
+  const features = (dataset["features"] ?? "").split(/\s+/).filter(Boolean);
   return {
     features,
-    filterKinds: readFilterKinds(dataset.filter),
-    filterMatches: readFilterMatches(dataset.filter),
-    filterOptions: readFilterOptions(dataset.filterOptions),
-    arrayColumns: new Set(readColumnList(dataset.arrayColumns)),
+    filterKinds: readFilterKinds(dataset["filter"]),
+    filterMatches: readFilterMatches(dataset["filter"]),
+    filterOptions: readFilterOptions(dataset["filterOptions"]),
+    arrayColumns: new Set(readColumnList(dataset["arrayColumns"])),
     // 並べ替えを付けない列（長文の列と `columns.{列名}.sort` の `false`）
-    noSort: new Set(readColumnList(dataset.noSort)),
-    sortOrders: readSortOrders(dataset.sortOrder),
-    mergeColumns: readColumnList(dataset.mergeColumns),
+    noSort: new Set(readColumnList(dataset["noSort"])),
+    sortOrders: readSortOrders(dataset["sortOrder"]),
+    mergeColumns: readColumnList(dataset["mergeColumns"]),
     hiddenColumns: new Set(
-      features.includes("columns") ? readColumnList(dataset.hide) : [],
+      features.includes("columns") ? readColumnList(dataset["hide"]) : [],
     ),
-    narrowHide: readNarrowHide(dataset.narrowHide),
-    totalSpecs: features.includes("total") ? readTotalSpecs(dataset.total) : [],
+    narrowHide: readNarrowHide(dataset["narrowHide"]),
+    totalSpecs: features.includes("total")
+      ? readTotalSpecs(dataset["total"])
+      : [],
   };
 };
 
@@ -856,11 +860,11 @@ const numberCells = ({
 }): void => {
   for (const row of rows) {
     [...row.cells].forEach((...[cell, column]) => {
-      cell.dataset.col = String(column);
+      cell.dataset["col"] = String(column);
     });
   }
   for (const [cell, column] of headColumns) {
-    cell.dataset.col = String(column);
+    cell.dataset["col"] = String(column);
   }
 };
 
@@ -872,11 +876,11 @@ const treeOf = ({
   wrapper: HTMLElement;
   partStates: PartStates | undefined;
 }): { treeColumn: number | undefined; tree: TableTreeHandle | undefined } => {
-  if (wrapper.dataset.tree === undefined) {
+  if (wrapper.dataset["tree"] === undefined) {
     return { treeColumn: undefined, tree: undefined };
   }
   return {
-    treeColumn: Number(wrapper.dataset.tree),
+    treeColumn: Number(wrapper.dataset["tree"]),
     tree: attachTableTree({ wrapper, placement: "top", states: partStates }),
   };
 };
@@ -937,7 +941,7 @@ const insertHeadTools = ({
     wrapper,
     selector: ".mdmark-filter-drawer",
   })) {
-    drawers.set(Number(drawer.dataset.column), drawer);
+    drawers.set(Number(drawer.dataset["column"]), drawer);
   }
   return drawers;
 };
@@ -1004,7 +1008,7 @@ const barPinnedCount = ({
   mode: TablePinMode;
   pinDefault: boolean;
 }): number => {
-  if (mode !== "through" || wrapper.dataset.pin === undefined) {
+  if (mode !== "through" || wrapper.dataset["pin"] === undefined) {
     return 0;
   }
   return initialPinned({ mode, wrapper, features, originalRows, pinDefault })
@@ -1146,7 +1150,7 @@ const attachTable = ({
   };
   /** 表のメニューの項目を押したときの動き。テーブル設定は表のメニューを閉じてパネルを開き、集計・コピーは中のメニューを開閉する。元の CSV を表示は表のメニューを閉じる（切り替えは `attachCsvRaw`） */
   const chooseMenuItem = (item: HTMLElement): void => {
-    const action = item.dataset.action;
+    const action = item.dataset["action"];
     if (action === "settings" && menu && menuButton) {
       closeDrawer(false);
       openDrawer({ drawer: menu, button: menuButton });
@@ -1416,7 +1420,7 @@ const attachTable = ({
   // ─── 表のメニューとテーブル設定のパネル ───
   // 今の列の順（元の列の位置の並び）。覚えず、再描画すると Markdown に記載した順に戻る
   let order = labels.map((...[_, column]) => column);
-  const groups = headCells.map((cell) => cell.dataset.group);
+  const groups = headCells.map((cell) => cell.dataset["group"]);
   const menuParts = renderTableMenu({
     id,
     features,
@@ -1435,7 +1439,7 @@ const attachTable = ({
       mode: pinMode,
       pinDefault,
     }),
-    raw: wrapper.dataset.source === "csv",
+    raw: wrapper.dataset["source"] === "csv",
   });
   cleanups.push(insertTableMenu({ wrapper, scroller, parts: menuParts }));
   const menuButton = ownElement<HTMLElement>({
@@ -2016,7 +2020,7 @@ const attachTable = ({
     // 列の配置は、本文のセルから写す
     for (const footRow of table.tFoot?.rows ?? []) {
       [...footRow.cells].forEach((...[cell, index]) => {
-        cell.dataset.col = String(index);
+        cell.dataset["col"] = String(index);
         const source = originalRows[0]
           ? cellAt({ row: originalRows[0], column: index })
           : undefined;
@@ -2048,7 +2052,7 @@ const attachTable = ({
       shownCalcs.delete(calc);
     }
     for (const footRow of table.tFoot?.rows ?? []) {
-      footRow.hidden = !oneOf([...shownCalcs])(footRow.dataset.totalKind);
+      footRow.hidden = !oneOf([...shownCalcs])(footRow.dataset["totalKind"]);
     }
     const hiding = totalSpecs
       .map((total) => total.calc)
@@ -2143,7 +2147,7 @@ const attachTable = ({
   /** 表のメニューのボタンにコピーの結果のアイコンを適用する */
   const setCopyState = (state: CopyState): void => {
     if (menuButton) {
-      menuButton.dataset.state = state;
+      menuButton.dataset["state"] = state;
       menuButton.innerHTML = renderTableMenuButtonContent({
         copyState: state,
         hidden: hiddenColumns.size,
@@ -2176,7 +2180,7 @@ const attachTable = ({
       column: number;
     }): string =>
       column === treeColumn
-        ? (row.dataset.path ?? "")
+        ? (row.dataset["path"] ?? "")
         : cellText({ row, column });
     const rows = [
       columns.map((column) => labels[column] ?? ""),
@@ -2262,7 +2266,7 @@ const attachTable = ({
     }
     clearTimeout(noticeTimers.get(notice));
     const copied = await copyText(anchor.href);
-    notice.dataset.state = copied ? "copied" : "failed";
+    notice.dataset["state"] = copied ? "copied" : "failed";
     notice.innerHTML = copied
       ? `${iconSvg("check")}リンクをコピーしました`
       : `${iconSvg("circle-alert")}リンクをコピーできませんでした`;
@@ -2270,7 +2274,7 @@ const attachTable = ({
       notice,
       setTimeout(() => {
         notice.textContent = "";
-        delete notice.dataset.state;
+        delete notice.dataset["state"];
       }, COPIED_NOTICE_MS),
     );
   };
@@ -2303,7 +2307,9 @@ const attachTable = ({
   /** 列の表示のメニューの目のボタンで、列を隠す・出す */
   const toggleColumn = (eye: HTMLButtonElement): void => {
     const column = Number(
-      eye.closest<HTMLElement>(".mdmark-table-settings-item")?.dataset.column,
+      eye.closest<HTMLElement>(".mdmark-table-settings-item")?.dataset[
+        "column"
+      ],
     );
     if (hiddenColumns.has(column)) {
       hiddenColumns.delete(column);
@@ -2329,7 +2335,7 @@ const attachTable = ({
       run: ({ element: button }) => {
         if (button.getAttribute("aria-disabled") !== "true") {
           setPage(
-            paging.current() + (button.dataset.action === "next" ? 1 : -1),
+            paging.current() + (button.dataset["action"] === "next" ? 1 : -1),
           );
           notifyState();
         }
@@ -2416,7 +2422,7 @@ const attachTable = ({
       run: ({ element: copyFormat }) => {
         closeDrawer(true);
         void copyTable(
-          copyFormat.dataset.format === "tsv" ? "tsv" : "markdown",
+          copyFormat.dataset["format"] === "tsv" ? "tsv" : "markdown",
         );
         return true;
       },
@@ -2739,7 +2745,7 @@ export const attachTables = ({
       continue;
     }
     const counted =
-      (wrapper.dataset.features ?? "").split(/\s+/).includes("columns") &&
+      (wrapper.dataset["features"] ?? "").split(/\s+/).includes("columns") &&
       wrapper.closest('.mdmark-diff-block[data-kind="del"]') === null;
     const tableIndex = columnsIndex;
     if (counted) {
@@ -2809,7 +2815,7 @@ const keyedHeads = (wrapper: HTMLElement): HTMLTableCellElement[] => [
 
 /** 見出しのセルの列のキー（`data-column-key` が無ければ、前後の空白を除いた見出しの列名） */
 const keyOf = (head: HTMLTableCellElement | undefined): string =>
-  head?.dataset.columnKey ??
+  head?.dataset["columnKey"] ??
   head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent?.trim() ??
   "";
 
@@ -2887,7 +2893,7 @@ const keysByOriginal = (wrapper: HTMLElement): string[] => {
   }
   const keys: string[] = [];
   for (const [position, item] of items.entries()) {
-    keys[Number(item.dataset.column)] = keyOf(heads[position]);
+    keys[Number(item.dataset["column"])] = keyOf(heads[position]);
   }
   return keys;
 };
@@ -2908,7 +2914,7 @@ const inputValues = ({
 const pressedMatch = (drawer: HTMLElement): "any" | "all" | undefined => {
   const match = drawer.querySelector<HTMLElement>(
     '.mdmark-filter-match [aria-pressed="true"]',
-  )?.dataset.match;
+  )?.dataset["match"];
   return match === "any" || match === "all" ? match : undefined;
 };
 
@@ -2945,7 +2951,7 @@ const selectDrawerValue = (
 const drawerValue = (
   drawer: HTMLElement,
 ): Omit<FilterValue, "column"> | undefined => {
-  const kind = drawer.dataset.filterKind;
+  const kind = drawer.dataset["filterKind"];
   if (kind === "select") {
     return selectDrawerValue(drawer);
   }
@@ -2978,7 +2984,7 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
       ".mdmark-filter-drawer[data-column]",
     ),
   ].flatMap((drawer) => {
-    const key = original[Number(drawer.dataset.column)];
+    const key = original[Number(drawer.dataset["column"])];
     const value = drawerValue(drawer);
     return key && value ? [{ key, value }] : [];
   });
@@ -2995,7 +3001,7 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
     pinned: heads.filter(pressed).map(keyOf),
     page: Number(
       ownElement<HTMLElement>({ wrapper, selector: ".mdmark-table-pager" })
-        ?.dataset.page ?? 1,
+        ?.dataset["page"] ?? 1,
     ),
   };
 };

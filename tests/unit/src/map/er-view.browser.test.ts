@@ -67,7 +67,7 @@ test("test_attach_map_er", async () => {
   expect(order.querySelectorAll(".map-er-column")).toHaveLength(8);
   const { MAP_ER } = await loadParts();
   const rows = [...order.querySelectorAll<HTMLElement>(".map-er-column")];
-  const index = rows.findIndex((row) => row.dataset.column === "顧客ID");
+  const index = rows.findIndex((row) => row.dataset["column"] === "顧客ID");
   // 列の行の位置は部品の寸法で決まる（単体テストの環境では map の CSS が当たらないため、DOM の位置で比べない）
   const rowMiddle =
     Number.parseFloat(order.style.top) +

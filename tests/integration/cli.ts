@@ -513,8 +513,8 @@ export const readMapStore = async (
     );
     return {
       label: node?.querySelector(".zq-diagram-node-kind")?.textContent ?? "",
-      shape: node?.dataset.shape,
-      color: node?.dataset.color,
+      shape: node?.dataset["shape"],
+      color: node?.dataset["color"],
       dash:
         document
           .querySelector('article .zq-diagram-wire[data-wire="doc->read"]')

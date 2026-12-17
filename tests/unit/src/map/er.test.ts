@@ -181,8 +181,8 @@ test("test_parse_er_diagram_when_mermaid_syntax", async () => {
   expect(diagram.groups.find((group) => group.id === "id1")?.title).toBe(
     "title 1",
   );
-  expect(diagram.styles.nodes.PERSON?.stroke).toBe("#f00");
-  expect(diagram.styles.nodes.id2?.fill).toBe("#f9f");
+  expect(diagram.styles.nodes["PERSON"]?.stroke).toBe("#f00");
+  expect(diagram.styles.nodes["id2"]?.fill).toBe("#f9f");
 });
 
 // 両端の多重度ごとのデータの印の向き（正常系）

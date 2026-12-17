@@ -42,15 +42,15 @@ const attachStoryDiagrams = async (): Promise<void> => {
     const title =
       root.querySelector(".mdmark-diagram-title")?.textContent ?? "";
     const heights = new Map<string, number>();
-    if (marker.dataset.storyHeight) {
-      heights.set(`0:${title}`, Number(marker.dataset.storyHeight));
+    if (marker.dataset["storyHeight"]) {
+      heights.set(`0:${title}`, Number(marker.dataset["storyHeight"]));
     }
     const { attachDiagrams } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/diagram.js`
     );
     attachDiagrams({ root, placement: "bottom", heights });
-    if (marker.dataset.storyFocus) {
-      root.querySelector<HTMLElement>(marker.dataset.storyFocus)?.focus();
+    if (marker.dataset["storyFocus"]) {
+      root.querySelector<HTMLElement>(marker.dataset["storyFocus"])?.focus();
     }
   }
 };
@@ -79,7 +79,7 @@ const attachStoryMediaResizes = async (): Promise<void> => {
     const handle = root.querySelector<HTMLButtonElement>(
       ".mdmark-media-resize",
     );
-    if (marker.dataset.storyMediaResize === "focus") {
+    if (marker.dataset["storyMediaResize"] === "focus") {
       handle?.focus();
     }
   }
@@ -151,7 +151,7 @@ const attachStoryTables = async (): Promise<void> => {
       }
       const scrollLeft = wrapper.closest<HTMLElement>(
         "[data-story-scroll-left]",
-      )?.dataset.storyScrollLeft;
+      )?.dataset["storyScrollLeft"];
       if (scrollLeft !== undefined && scroller) {
         scroller.scrollLeft = Number(scrollLeft);
       }

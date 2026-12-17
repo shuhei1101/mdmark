@@ -93,9 +93,9 @@ const isViewState = (value: unknown): value is ViewState => {
   }
   const record = value;
   return (
-    typeof record.path === "string" &&
-    typeof record.x === "number" &&
-    typeof record.y === "number"
+    typeof record["path"] === "string" &&
+    typeof record["x"] === "number" &&
+    typeof record["y"] === "number"
   );
 };
 

@@ -15,7 +15,7 @@ test("test_collect_icon_nodes", async () => {
   const result = collectIconNodes({ markdowns });
   // 検証
   expect(Object.keys(result.icons)).toEqual(["sailboat"]);
-  expect(result.icons.sailboat?.[0]?.[0]).toBe("path");
+  expect(result.icons["sailboat"]?.[0]?.[0]).toBe("path");
   expect(result.missing).toEqual(["no-such-icon"]);
 });
 
@@ -54,6 +54,6 @@ test("test_collect_icon_nodes_when_map", async () => {
   expect(Object.keys(result.icons).sort()).toEqual(
     ["archive", "box", "cog", "zap"].sort(),
   );
-  expect(result.icons.split).toBeUndefined();
+  expect(result.icons["split"]).toBeUndefined();
   expect(result.missing).toEqual([]);
 });

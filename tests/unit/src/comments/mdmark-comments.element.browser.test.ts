@@ -490,7 +490,7 @@ test("test_attach_now_when_selection_action_pressed", async () => {
   expect(add?.nextElementSibling?.matches(".mdmark-selection-actions")).toBe(
     true,
   );
-  expect(button?.dataset.actionId).toBe("ask");
+  expect(button?.dataset["actionId"]).toBe("ask");
   expect(button?.querySelector("svg")).not.toBeNull();
   expect(actions).toEqual([
     { id: "ask", quote: "導入の手順", prefix: "", suffix: "を整える。" },
@@ -516,7 +516,7 @@ test("test_attach_now_when_selection_actions_invalid", async () => {
   // 検証
   await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
   expect(noticeNames(element)).toEqual(["selectionActions[0].id"]);
-  expect(visibleActions()[0]?.dataset.actionId).toBe("ask");
+  expect(visibleActions()[0]?.dataset["actionId"]).toBe("ask");
 });
 
 // 両方の誤りは comments・selectionActions の順に通知ブロックを配置し、操作を付けない（異常系）
@@ -552,7 +552,7 @@ test("test_attach_now_when_selection_actions_reassigned", async () => {
   selectHead(element);
   // 検証
   await vi.waitFor(() => expect(visibleActions()).toHaveLength(2));
-  expect(visibleActions().map((button) => button.dataset.actionId)).toEqual([
+  expect(visibleActions().map((button) => button.dataset["actionId"])).toEqual([
     "translate",
     "ask",
   ]);

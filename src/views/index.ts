@@ -79,15 +79,18 @@ const attachSwitch = ({
     for (const button of view.querySelectorAll<HTMLButtonElement>(
       ".mdmark-view-switch-item",
     )) {
-      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset["mode"] === mode),
+      );
     }
   };
   const onClick = (event: Event): void => {
     const button = (event.target as Element).closest<HTMLButtonElement>(
       ".mdmark-view-switch-item",
     );
-    if (button && !button.disabled && button.dataset.mode) {
-      show(button.dataset.mode);
+    if (button && !button.disabled && button.dataset["mode"]) {
+      show(button.dataset["mode"]);
     }
   };
   show(modeOption);
@@ -148,7 +151,7 @@ const attachBoardItems = ({
       !wasDragged() &&
       !(event.target as Element).closest(INTERACTIVE)
     ) {
-      onItemClick(card.dataset.key ?? "");
+      onItemClick(card.dataset["key"] ?? "");
     }
   };
   const onKeydown = (event: KeyboardEvent): void => {
@@ -158,7 +161,7 @@ const attachBoardItems = ({
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      onItemClick(card.dataset.key ?? "");
+      onItemClick(card.dataset["key"] ?? "");
       return;
     }
     const next = nextCard({
@@ -471,7 +474,7 @@ export const fillCardSlots = ({
   for (const slot of view.querySelectorAll<HTMLElement>(
     ".mdmark-view-card-body",
   )) {
-    const key = slot.dataset.key ?? "";
+    const key = slot.dataset["key"] ?? "";
     const index = keys.indexOf(key);
     const values = items[index] ?? {};
     const fallback = (problem: unknown): void => {
@@ -511,7 +514,7 @@ export const selectViewItem = ({
   ];
   for (const [selector, attribute] of targets) {
     for (const item of el.querySelectorAll<HTMLElement>(selector)) {
-      if (key !== undefined && item.dataset.key === key) {
+      if (key !== undefined && item.dataset["key"] === key) {
         item.setAttribute(attribute, "true");
       } else {
         item.removeAttribute(attribute);
@@ -523,7 +526,7 @@ export const selectViewItem = ({
 /** `data-view` を `ViewSpec` として読み込む。読み込めなければ `undefined` */
 const readSpec = (view: HTMLElement): ViewSpec | undefined => {
   try {
-    const spec: unknown = JSON.parse(view.dataset.view ?? "");
+    const spec: unknown = JSON.parse(view.dataset["view"] ?? "");
     return isViewSpec(spec) ? spec : undefined;
   } catch {
     return undefined;

@@ -110,7 +110,7 @@ const bodyRows = (element: HTMLElement): HTMLTableRowElement[] => {
 const shownKeys = (element: HTMLElement): string[] => {
   return bodyRows(element)
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 };
 
 /** 列の見出しの並べ替えのボタン */
@@ -229,7 +229,7 @@ test("test_render_now", async () => {
     element.querySelector('div.mdmark-table[data-kind="data"]'),
   ).not.toBeNull();
   expect(bodyRows(element)).toHaveLength(5);
-  expect(bodyRows(element).every((row) => row.dataset.key)).toBe(true);
+  expect(bodyRows(element).every((row) => row.dataset["key"])).toBe(true);
 });
 
 // 誤った指定は例外を投げずに通知ブロックを描く（異常系）
@@ -360,7 +360,7 @@ test("test_render_now_when_cell_edit_after_reorder", async () => {
   }
   // 検証
   expect(
-    element.querySelectorAll<HTMLElement>("thead th")[1]?.dataset.columnKey,
+    element.querySelectorAll<HTMLElement>("thead th")[1]?.dataset["columnKey"],
   ).toBe("owner");
   expect(started).toBe("鈴木");
   expect(events[0]?.detail).toEqual({
@@ -691,7 +691,7 @@ test("test_render_now_when_edit_caret", async () => {
   );
   await flush();
   const cellOf = ({ key, column }: { key: string; column: number }) => {
-    const row = bodyRows(element).find((tr) => tr.dataset.key === key);
+    const row = bodyRows(element).find((tr) => tr.dataset["key"] === key);
     const cell = row?.children[column];
     if (!(cell instanceof HTMLElement)) {
       throw new Error("セルがありません");

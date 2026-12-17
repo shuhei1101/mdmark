@@ -44,7 +44,7 @@ export const HAS_SYSTEMD = (() => {
 
 /** user のマネージャーが unit のファイルを読む `XDG_CONFIG_HOME`（テストを実行している手元の値） */
 export const USER_CONFIG_HOME =
-  process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
+  process.env["XDG_CONFIG_HOME"] || join(homedir(), ".config");
 
 /** systemctl --user を実行し、終了コードと標準出力を返却する */
 export const systemctl = (args: string[]) =>
@@ -86,8 +86,8 @@ export const useTestUnits = (): {
 /** `TMUX`・`TMUX_PANE` を削除した環境。あると tmux は `TMUX_TMPDIR` を確認せず、テストを実行している手元の tmux サーバーにつなぐ */
 const isolatedEnv = (env: Record<string, string>): Record<string, string> => {
   const merged: Record<string, string | undefined> = { ...process.env, ...env };
-  delete merged.TMUX;
-  delete merged.TMUX_PANE;
+  delete merged["TMUX"];
+  delete merged["TMUX_PANE"];
   return unchecked<Record<string, string>>(merged);
 };
 

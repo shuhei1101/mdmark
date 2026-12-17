@@ -178,7 +178,7 @@ test("test_render_block_table_when_desktop", async () => {
   // 検証
   const scrolled = findNodes({
     node,
-    match: (n) => n.props.overflowX === "scroll",
+    match: (n) => n.props["overflowX"] === "scroll",
   });
   expect(scrolled).toHaveLength(1);
   const rowLine = findNodes({ node, match: (n) => n.type === "Text" })
@@ -220,7 +220,7 @@ test("test_render_block_code", async () => {
   expect(textOf(node)).toContain("ts");
   const [button] = findNodes({
     node,
-    match: (n) => n.type === "Button" && n.props.label === "コピー",
+    match: (n) => n.type === "Button" && n.props["label"] === "コピー",
   });
   expect(button).toBeDefined();
   await pressButton(button);
@@ -252,7 +252,7 @@ test("test_render_block_callout", async () => {
     node,
     match: (n) => n.type === "Text" && textOf(n).includes("┃"),
   });
-  expect(bar[0]?.props.color).toBe(color);
+  expect(bar[0]?.props["color"]).toBe(color);
   const label = findNodes({
     node,
     match: (n) => n.type === "Text" && textOf(n) === "WARNING",
@@ -276,7 +276,7 @@ const wsMark = ({ line, start }: { line: number; start: number }) => ({
 const underlined = (node: unknown) =>
   findNodes({
     node: unchecked<FakeNode>(node),
-    match: (n) => n.type === "Text" && n.props.underline === true,
+    match: (n) => n.type === "Text" && n.props["underline"] === true,
   }).map(textOf);
 
 // 注意書きの中の用語に下線を付ける（正常系）
@@ -342,11 +342,12 @@ test("test_render_fold", async () => {
   await pressButton(button);
   const opened = unchecked<FakeNode>(draw());
   // 検証
-  expect(button?.props.label).toBe("▸ 用語");
+  expect(button?.props["label"]).toBe("▸ 用語");
   expect(textOf(closed)).not.toContain("中身");
   expect(
-    findNodes({ node: opened, match: (n) => n.type === "Button" })[0]?.props
-      .label,
+    findNodes({ node: opened, match: (n) => n.type === "Button" })[0]?.props[
+      "label"
+    ],
   ).toBe("▾ 用語");
   expect(textOf(opened)).toContain("中身");
   expect($.ui.invalidate).toHaveBeenCalledTimes(1);
@@ -491,7 +492,7 @@ test("test_render_block_when_inline_marks", async () => {
     node,
     match: (n) =>
       n.type === "Text" &&
-      n.props.backgroundColor ===
+      n.props["backgroundColor"] ===
         styleColor({ name: "accentGreenBg", theme: "dark" }),
   });
   expect(badges.map((badge) => textOf(badge).trim())).toEqual(["完了"]);
@@ -531,7 +532,7 @@ test("test_render_block_table_when_inline_marks", async () => {
     node,
     match: (n) =>
       n.type === "Text" &&
-      n.props.backgroundColor ===
+      n.props["backgroundColor"] ===
         styleColor({ name: "accentGreenBg", theme: "dark" }),
   });
   expect(badges.map(textOf)).toEqual([" 完了 "]);
@@ -540,7 +541,7 @@ test("test_render_block_table_when_inline_marks", async () => {
   const keys = findNodes({
     node: heading,
     match: (n) =>
-      n.type === "Text" && n.props.bold === true && textOf(n) === "[Ctrl]",
+      n.type === "Text" && n.props["bold"] === true && textOf(n) === "[Ctrl]",
   });
   expect(keys).toHaveLength(1);
 });

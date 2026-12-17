@@ -74,10 +74,10 @@ test("test_run_html_scripts", async () => {
     importModule: importBabel,
   });
   // 検証
-  expect(scopes[0]?.dataset.ran).toBe("1");
-  expect(scopes[0]?.dataset.destroyed).toBeUndefined();
+  expect(scopes[0]?.dataset["ran"]).toBe("1");
+  expect(scopes[0]?.dataset["destroyed"]).toBeUndefined();
   destroy();
-  expect(scopes[0]?.dataset.destroyed).toBe("1");
+  expect(scopes[0]?.dataset["destroyed"]).toBe("1");
   expect(document.head.querySelectorAll("script")).toHaveLength(scriptsBefore);
   expect(HTML_SCRIPTS_REGISTRY in window).toBe(false);
 });
@@ -101,7 +101,7 @@ test("test_run_html_scripts_when_js", async () => {
     importModule: importBabel,
   });
   // 検証
-  expect(scopes[0]?.dataset.x).toBe("1");
+  expect(scopes[0]?.dataset["x"]).toBe("1");
 });
 
 // 関数でない既定のエクスポート・例外・構文エラーの範囲の前に記載の警告を配置し、次の範囲を動かす（異常系）
@@ -141,7 +141,7 @@ test("test_run_html_scripts_when_invalid", async () => {
     ),
   ).toBe(false);
   expect(root.querySelectorAll(".mdmark-syntax-warning")).toHaveLength(3);
-  expect(scopes[3]?.dataset.ran).toBe("1");
+  expect(scopes[3]?.dataset["ran"]).toBe("1");
   expect(consoleError).toHaveBeenCalledTimes(3);
 });
 
@@ -174,7 +174,7 @@ test("test_run_html_scripts_when_transpiler_unavailable", async () => {
     expect(
       scope.previousElementSibling?.classList.contains("mdmark-notice"),
     ).toBe(true);
-    expect(scope.dataset.ran).toBeUndefined();
+    expect(scope.dataset["ran"]).toBeUndefined();
   }
   expect(root.querySelectorAll(".mdmark-notice")).toHaveLength(2);
 });
@@ -187,7 +187,7 @@ test("test_run_html_scripts_when_embedded", async () => {
   // 準備
   const { runHtmlScripts, setEmbeddedHtmlScripts } = await loadHtmlScripts();
   const call = vi.fn((root: HTMLElement) => {
-    root.dataset.ran = "1";
+    root.dataset["ran"] = "1";
   });
   setEmbeddedHtmlScripts(new Map([[`${EMBEDDED_CODE}\n`, () => call]]));
   const importModule = vi.fn(importBabel);
@@ -206,7 +206,7 @@ test("test_run_html_scripts_when_embedded", async () => {
   // 検証
   expect(call).toHaveBeenCalledTimes(1);
   expect(call).toHaveBeenCalledWith(scopes[0]);
-  expect(scopes[0]?.dataset.ran).toBe("1");
+  expect(scopes[0]?.dataset["ran"]).toBe("1");
   expect(importModule).not.toHaveBeenCalled();
   expect(append).not.toHaveBeenCalled();
 });
@@ -227,7 +227,7 @@ test("test_run_html_scripts_when_stale", async () => {
     importModule: importBabel,
   });
   // 検証
-  expect(scopes[0]?.dataset.ran).toBeUndefined();
+  expect(scopes[0]?.dataset["ran"]).toBeUndefined();
 });
 
 // 1 回だけ読み込み、`disableScriptTags` を呼ぶ（正常系）

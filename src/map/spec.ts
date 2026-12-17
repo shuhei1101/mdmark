@@ -114,8 +114,8 @@ const isCollapseArg = (
   item: unknown,
 ): item is { open?: boolean; title?: string } =>
   isRecord(item) &&
-  (item.open === undefined || typeof item.open === "boolean") &&
-  (item.title === undefined || typeof item.title === "string");
+  (item["open"] === undefined || typeof item["open"] === "boolean") &&
+  (item["title"] === undefined || typeof item["title"] === "string");
 
 /** キーごとのマーカーの引数の読み方 */
 const MAP_ARG_READERS = {

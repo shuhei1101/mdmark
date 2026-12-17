@@ -84,8 +84,8 @@ const openSection = ({
     id: String(token.attrGet("id") ?? ""),
     title: TITLE_MARKER,
     open:
-      typeof section?.options.open === "boolean"
-        ? section.options.open
+      typeof section?.options["open"] === "boolean"
+        ? section.options["open"]
         : markDefaults("section").open,
     toggle: false,
     anchor: false,

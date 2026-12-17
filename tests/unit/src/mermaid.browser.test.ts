@@ -501,12 +501,14 @@ test("test_draw_mermaid_diagram", async () => {
   expect(scope.querySelector(".mdmark-mermaid-print")).toBeNull();
   expect(initialize).toHaveBeenCalledTimes(1);
   const config: Record<string, unknown> = initialize.mock.calls[0]?.[0];
-  expect(config.startOnLoad).toBe(false);
-  expect(config.securityLevel).toBe("strict");
-  expect(config.theme).toBe("base");
-  const variables = unchecked<Record<string, unknown>>(config.themeVariables);
-  expect(variables.useGradient).toBe(false);
-  expect(variables.dropShadow).toBe("none");
+  expect(config["startOnLoad"]).toBe(false);
+  expect(config["securityLevel"]).toBe("strict");
+  expect(config["theme"]).toBe("base");
+  const variables = unchecked<Record<string, unknown>>(
+    config["themeVariables"],
+  );
+  expect(variables["useGradient"]).toBe(false);
+  expect(variables["dropShadow"]).toBe("none");
   for (const shape of scope.querySelectorAll<SVGElement>(
     "g.node rect, g.node path",
   )) {
@@ -546,7 +548,7 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
   const second = unchecked<{
     themeVariables: Record<string, unknown>;
   }>(initialize.mock.calls[1]?.[0]);
-  expect(second.themeVariables.primaryColor).toBe(lightSurface);
+  expect(second.themeVariables["primaryColor"]).toBe(lightSurface);
 });
 
 // mermaid のテーマを選び、変数を重ね、固定の値は変えさせない（正常系）
@@ -568,8 +570,8 @@ test("test_draw_mermaid_diagram_when_theme_configured", async () => {
   await drawMermaidDiagram(options);
   // 検証
   const called: Record<string, unknown> = initialize.mock.calls[0]?.[0];
-  expect(called.theme).toBe("neutral");
-  expect(called.themeVariables).toEqual({
+  expect(called["theme"]).toBe("neutral");
+  expect(called["themeVariables"]).toEqual({
     primaryColor: "#e0f2f1",
     useGradient: false,
     dropShadow: "none",
@@ -759,13 +761,13 @@ test("test_mermaid_theme_variables", async () => {
   for (const key of Object.keys(MERMAID_THEME_COLORS)) {
     expect(variables[key]).toMatch(/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/);
   }
-  expect(variables.primaryColor).toBe(
+  expect(variables["primaryColor"]).toBe(
     rgbToHex(computedColor({ scope, value: "var(--mdmark-color-surface)" })),
   );
-  expect(variables.useGradient).toBe(false);
-  expect(variables.dropShadow).toBe("none");
-  expect(variables.pieOpacity).toBe("1");
-  expect(variables.fontFamily).toBe(
+  expect(variables["useGradient"]).toBe(false);
+  expect(variables["dropShadow"]).toBe("none");
+  expect(variables["pieOpacity"]).toBe("1");
+  expect(variables["fontFamily"]).toBe(
     getComputedStyle(scope).getPropertyValue("--mdmark-font-body").trim(),
   );
 });

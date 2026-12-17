@@ -286,7 +286,7 @@ test("test_attach_map_flow_when_drag_cancelled", async () => {
   window.dispatchEvent(new PointerEvent("pointermove", point(80)));
   window.dispatchEvent(new PointerEvent("pointerup", point(80)));
   // 検証
-  expect(saved().positions?.mount).toBeUndefined();
+  expect(saved().positions?.["mount"]).toBeUndefined();
   expect(afterMove).toBe(before);
   expect(
     root.querySelector<HTMLElement>('[data-node="mount"]')?.style.cssText,

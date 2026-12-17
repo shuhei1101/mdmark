@@ -296,7 +296,7 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
   }
   const item = element.closest<HTMLElement>(".map-axis-item");
   if (!element.matches(".mdmark-diagram-node-hit") || !item) return undefined;
-  return `.map-axis-item[data-node="${CSS.escape(item.dataset.node ?? "")}"] > .mdmark-diagram-node-hit`;
+  return `.map-axis-item[data-node="${CSS.escape(item.dataset["node"] ?? "")}"] > .mdmark-diagram-node-hit`;
 };
 
 /** ツールのボタン */
@@ -404,15 +404,15 @@ const fillLegend = ({
 
 /** 範囲の図の番号・Mermaid・補足を読む */
 const readAxisGridRange = (range: HTMLElement) => {
-  const named = range.dataset.mapKind;
+  const named = range.dataset["mapKind"];
   const kind = oneOf(AXIS_GRID_KIND_NAMES)(named) ? named : "gantt";
   return {
-    index: Number(range.dataset.map ?? "1"),
+    index: Number(range.dataset["map"] ?? "1"),
     // 範囲の外の図は front matter を除いた本文のため、範囲の `data-map-main-branch` を最初のブランチの名前にする
     grid: parseAxisGrid({
       kind,
       source: range.querySelector("code")?.textContent ?? "",
-      mainBranchName: range.dataset.mapMainBranch,
+      mainBranchName: range.dataset["mapMainBranch"],
     }),
     data: parseMapData(
       range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
@@ -460,7 +460,7 @@ export const attachMapAxisGrid = ({
     }),
     frameId: `map-${index}`,
     terms: termsOf(range),
-    hints: config.features.hints === true,
+    hints: config.features["hints"] === true,
     today: (options.today ?? localToday)(),
   };
   let state: MapState = {
@@ -647,16 +647,16 @@ export const attachMapAxisGrid = ({
       run(value);
       return true;
     }
-    if (button.dataset.tool === undefined || button.disabled) return false;
-    runTool(button.dataset.tool);
+    if (button.dataset["tool"] === undefined || button.disabled) return false;
+    runTool(button.dataset["tool"]);
     return true;
   };
   /** 押せる要素の項目の `stateKey`（閉じた section の項目は undefined） */
   const hitKey = (target: Element | undefined): string | undefined => {
     if (!target?.matches(".mdmark-diagram-node-hit")) return undefined;
     const item = target.closest<HTMLElement>(".map-axis-item");
-    if (!item || item.dataset.shape === "collapsed") return undefined;
-    return item.dataset.node;
+    if (!item || item.dataset["shape"] === "collapsed") return undefined;
+    return item.dataset["node"];
   };
   const onClick = (event: MouseEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;

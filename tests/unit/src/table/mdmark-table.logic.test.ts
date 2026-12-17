@@ -304,11 +304,12 @@ test("test_check_table_spec_when_row_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const editable = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(editable.rows[1]).editable = "no";
+  unchecked<Record<string, unknown>>(editable.rows[1])["editable"] = "no";
   const numbers = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(numbers.rows[0].values).tags = [1, 2];
+  unchecked<Record<string, unknown>>(numbers.rows[0].values)["tags"] = [1, 2];
   const validate = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(validate.features.add).validateKey = "T-";
+  unchecked<Record<string, unknown>>(validate.features.add)["validateKey"] =
+    "T-";
   // 実行
   const paths = [editable, numbers, validate].map(
     (spec) => checkTableSpec(spec)?.path,

@@ -844,7 +844,7 @@ export const checkMapConfig = (
   const { kinds } = map;
   if (!isRecord(kinds)) return issues;
   for (const [name, kind] of Object.entries(kinds)) {
-    const icon = isRecord(kind) ? kind.icon : undefined;
+    const icon = isRecord(kind) ? kind["icon"] : undefined;
     if (typeof icon === "string" && !lucideIconNames().has(icon)) {
       issues.push({
         key: `map.kinds.${name}.icon`,

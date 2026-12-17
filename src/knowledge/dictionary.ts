@@ -324,13 +324,13 @@ export const buildDictionary = ({
     avoided: new Map(),
     written: new Map(),
   };
-  if (features.glossary !== false) {
+  if (features["glossary"] !== false) {
     addGlossary({
       maps,
       sources: { index, docId, ownGlossary, references, usable },
     });
   }
-  if (features.backlinks !== false) {
+  if (features["backlinks"] !== false) {
     addDocAliases({ maps, index, docId });
   }
   const words = [...new Set([...maps.terms.keys(), ...maps.docs.keys()])].sort(
@@ -479,7 +479,7 @@ export const matchableChildren = (inline: Token): number[] => {
     } else if (
       child.type === "text" &&
       linkDepth === 0 &&
-      child.meta?.mdmarkNoTerms !== true
+      child.meta?.["mdmarkNoTerms"] !== true
     ) {
       positions.push(position);
     }

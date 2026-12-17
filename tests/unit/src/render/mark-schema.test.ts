@@ -52,12 +52,12 @@ const resolveRef = ({
   node: SchemaNode;
   root: SchemaNode;
 }): SchemaNode => {
-  const ref = node.$ref;
+  const ref = node["$ref"];
   if (typeof ref !== "string") {
     return node;
   }
   const name = ref.replace(/^.*#\/\$defs\//, "");
-  const defs = root.$defs;
+  const defs = root["$defs"];
   if (!isRecord(defs) || !isRecord(defs[name])) {
     throw new Error(`$ref を解けません: ${ref}`);
   }
@@ -73,8 +73,8 @@ const alternativesOf = ({
   root: SchemaNode;
 }): SchemaNode[] => {
   const resolved = resolveRef({ node, root });
-  return Array.isArray(resolved.anyOf)
-    ? resolved.anyOf
+  return Array.isArray(resolved["anyOf"])
+    ? resolved["anyOf"]
         .filter(isRecord)
         .map((item) => resolveRef({ node: item, root }))
     : [resolved];
@@ -93,21 +93,23 @@ const childOf = ({
   segment: string;
 }): { next: SchemaNode | undefined; owner?: SchemaNode } => {
   if (segment === "[]") {
-    return { next: isRecord(candidate.items) ? candidate.items : undefined };
+    return {
+      next: isRecord(candidate["items"]) ? candidate["items"] : undefined,
+    };
   }
   if (segment.startsWith("{")) {
-    if (isRecord(candidate.additionalProperties)) {
-      return { next: candidate.additionalProperties };
+    if (isRecord(candidate["additionalProperties"])) {
+      return { next: candidate["additionalProperties"] };
     }
     // 名前を列挙したオブジェクト（表の `features`）は最初の名前の節で照らす
     return {
-      next: isRecord(candidate.properties)
-        ? Object.values(candidate.properties).find(isRecord)
+      next: isRecord(candidate["properties"])
+        ? Object.values(candidate["properties"]).find(isRecord)
         : undefined,
     };
   }
-  const named = isRecord(candidate.properties)
-    ? candidate.properties[segment]
+  const named = isRecord(candidate["properties"])
+    ? candidate["properties"][segment]
     : undefined;
   return isRecord(named)
     ? { next: named, owner: candidate }
@@ -148,7 +150,7 @@ const typesOf = ({
   root: SchemaNode;
 }): string[] =>
   alternativesOf({ node, root })
-    .map((item) => item.type)
+    .map((item) => item["type"])
     .filter((type): type is string => typeof type === "string")
     .sort();
 
@@ -161,7 +163,7 @@ const enumOf = ({
   root: SchemaNode;
 }): string[] =>
   alternativesOf({ node, root })
-    .flatMap((item) => (Array.isArray(item.enum) ? item.enum : []))
+    .flatMap((item) => (Array.isArray(item["enum"]) ? item["enum"] : []))
     .map(String)
     .sort();
 
@@ -337,8 +339,8 @@ const columnMismatches = ({
       `${name}: ${column.name} の選べる値 ${values} と ER 図の ${erEnum}`,
     );
   }
-  const required = Array.isArray(found.parent.required)
-    ? found.parent.required.includes(found.key)
+  const required = Array.isArray(found.parent["required"])
+    ? found.parent["required"].includes(found.key)
     : false;
   const isNamedKey = !found.key.startsWith("{") && found.key !== "[]";
   if (isNamedKey && required !== Boolean(column.not_null)) {

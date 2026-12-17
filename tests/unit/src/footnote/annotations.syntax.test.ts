@@ -197,7 +197,7 @@ test("test_read_annotation_reference", async () => {
     (token) => token.type === "mdmark_annotation_ref",
   );
   expect(refs).toHaveLength(1);
-  expect(refs[0]?.meta?.id).toBe("cond");
+  expect(refs[0]?.meta?.["id"]).toBe("cond");
   const before = children[children.indexOf(refs[0] satisfies Token) - 1];
   expect(before?.type).toBe("text");
   expect(before?.content).toBe("判定する");

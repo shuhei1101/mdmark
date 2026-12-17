@@ -137,7 +137,7 @@ const createEntry = ({
         addMark({
           marks,
           line: {
-            kind: line.dataset.kind === "del" ? "del" : "add",
+            kind: line.dataset["kind"] === "del" ? "del" : "add",
             top: ratioOf({ element: shown, edge: "top" }),
             bottom: ratioOf({ element: shown, edge: "bottom" }),
           },

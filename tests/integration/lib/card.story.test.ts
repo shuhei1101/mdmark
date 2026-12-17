@@ -22,8 +22,8 @@ const readCard = (page: Page) => {
       card.querySelector(selector)?.textContent ?? null;
     return {
       cards: document.querySelectorAll(".mdmark a").length,
-      kind: card.dataset.card ?? null,
-      fileKind: card.dataset.fileKind ?? null,
+      kind: card.dataset["card"] ?? null,
+      fileKind: card.dataset["fileKind"] ?? null,
       href: card.getAttribute("href"),
       title: text(".mdmark-card-title"),
       domain: text(".mdmark-card-domain"),

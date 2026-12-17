@@ -235,13 +235,13 @@ const overlay = ({
     targets: [...base.targets],
   };
   overlayFlags({ next, layer, where });
-  overlayTargets({ next, value: layer.targets, where });
-  overlayParts({ next, value: layer.parts, where });
-  if (layer.glossary !== undefined) {
-    if (typeof layer.glossary !== "string" || layer.glossary === "") {
+  overlayTargets({ next, value: layer["targets"], where });
+  overlayParts({ next, value: layer["parts"], where });
+  if (layer["glossary"] !== undefined) {
+    if (typeof layer["glossary"] !== "string" || layer["glossary"] === "") {
       throw keyError({ where: `${where}.glossary`, expected: "パスの文字列" });
     }
-    next.glossary = resolveGlossary(layer.glossary);
+    next.glossary = resolveGlossary(layer["glossary"]);
   }
   return next;
 };
@@ -295,16 +295,21 @@ export const mergeSettings = ({
   };
   let settings = overlay({
     base: DEFAULT_SETTINGS,
-    layer: raw.global,
+    layer: raw["global"],
     where: "global",
     resolveGlossary: resolveFrom(configDir),
   });
-  if (raw.projects !== undefined && !Array.isArray(raw.projects)) {
+  if (raw["projects"] !== undefined && !Array.isArray(raw["projects"])) {
     throw keyError({ where: "projects", expected: "並び" });
   }
-  const projects: unknown[] = Array.isArray(raw.projects) ? raw.projects : [];
+  const projects: unknown[] = Array.isArray(raw["projects"])
+    ? raw["projects"]
+    : [];
   for (const [position, project] of projects.entries()) {
-    if (!isRecord(project) || !matches({ match: project.match, projectRoot })) {
+    if (
+      !isRecord(project) ||
+      !matches({ match: project["match"], projectRoot })
+    ) {
       continue;
     }
     const { match: _match, ...layer } = project;

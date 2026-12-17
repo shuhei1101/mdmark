@@ -175,7 +175,7 @@ const nodeStylesOf = (
   reading: StyleReading,
 ): Record<string, MermaidNodeStyle> => {
   const nodes: Record<string, MermaidNodeStyle> = {};
-  const base = reading.classDefs.default;
+  const base = reading.classDefs["default"];
   if (base) for (const id of reading.seen) nodes[id] = { ...base };
   for (const { id, className } of reading.applied) {
     const def = reading.classDefs[className];

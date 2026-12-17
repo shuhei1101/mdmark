@@ -266,7 +266,7 @@ export const pruneCss = ({
 
 /** 要素の class の並び */
 const classesOf = (element: Element): string[] => {
-  return (element.attribs.class ?? "").split(/\s+/).filter(Boolean);
+  return (element.attribs["class"] ?? "").split(/\s+/).filter(Boolean);
 };
 
 /** 木の要素を順にたどる */
@@ -347,7 +347,7 @@ const toXml = (node: AnyNode): string => {
     node,
     visit: (element) => {
       if (element.name === "svg") {
-        element.attribs.xmlns = "http://www.w3.org/2000/svg";
+        element.attribs["xmlns"] = "http://www.w3.org/2000/svg";
       }
       for (const [lower, name] of Object.entries(SVG_ATTRIBUTES)) {
         const value = element.attribs[lower];
@@ -382,11 +382,11 @@ const svgFile = ({
 
 /** グラフの svg の幅と高さ。属性が無ければ `viewBox` から参照する */
 const svgSize = (svg: Element): Size => {
-  const box = (svg.attribs.viewbox ?? svg.attribs.viewBox ?? "")
+  const box = (svg.attribs["viewbox"] ?? svg.attribs["viewBox"] ?? "")
     .split(/[\s,]+/)
     .map(Number);
-  const w = Number(svg.attribs.width ?? box[2] ?? 0);
-  const h = Number(svg.attribs.height ?? box[3] ?? 0);
+  const w = Number(svg.attribs["width"] ?? box[2] ?? 0);
+  const h = Number(svg.attribs["height"] ?? box[3] ?? 0);
   return { w: Number.isFinite(w) ? w : 0, h: Number.isFinite(h) ? h : 0 };
 };
 
@@ -427,7 +427,7 @@ const embedImage = async ({
   img: Element;
   baseDir: string;
 }): Promise<string[]> => {
-  const src = img.attribs.src ?? "";
+  const src = img.attribs["src"] ?? "";
   if (src.startsWith("data:")) {
     return [];
   }
@@ -443,11 +443,11 @@ const embedImage = async ({
     removeNode(img);
     return [`画像 ${src} を読み込めないため取り除きました`];
   }
-  img.attribs.src = `data:${type};base64,${buffer.toString("base64")}`;
+  img.attribs["src"] = `data:${type};base64,${buffer.toString("base64")}`;
   const size = pngSize(buffer);
   if (size !== undefined) {
-    img.attribs.width ??= String(size.w);
-    img.attribs.height ??= String(size.h);
+    img.attribs["width"] ??= String(size.w);
+    img.attribs["height"] ??= String(size.h);
   }
   return [];
 };
@@ -554,10 +554,10 @@ const boxOf = ({
   for (const name of classesOf(element)) {
     Object.assign(decls, scoped.get(name));
   }
-  Object.assign(decls, parseDecls(element.attribs.style ?? ""));
+  Object.assign(decls, parseDecls(element.attribs["style"] ?? ""));
   const edge =
-    (px(decls.padding) + px(decls.border ?? decls["border-width"])) * 2;
-  return { x: edge, y: edge, margin: px(decls.margin) * 2 };
+    (px(decls["padding"]) + px(decls["border"] ?? decls["border-width"])) * 2;
+  return { x: edge, y: edge, margin: px(decls["margin"]) * 2 };
 };
 
 /** 範囲の中のグラフの図: 上下の余白・タイトル・タイトルとの間・グラフ・凡例 */
@@ -583,7 +583,7 @@ const estimateDiagram = ({
       FONT * 2 +
       LINE +
       FONT * 0.6 +
-      Number(wires?.attribs.height ?? 0) +
+      Number(wires?.attribs["height"] ?? 0) +
       legend,
   };
 };
@@ -610,8 +610,8 @@ const leafSize = ({
   }
   if (node.name === "img") {
     return {
-      w: Number(node.attribs.width ?? 0),
-      h: Number(node.attribs.height ?? 0) + FONT * 0.6,
+      w: Number(node.attribs["width"] ?? 0),
+      h: Number(node.attribs["height"] ?? 0) + FONT * 0.6,
     };
   }
   if (node.name === "figure" && classesOf(node).includes("mdmark-diagram")) {
@@ -638,7 +638,8 @@ const stackSize = ({
     if (inline > 0) {
       // 1 行に収まる見積もりの行は、表示する側のフォントの幅の違いで折り返して切れないよう、折り返さず 1 文字の幅を余らせる
       if (inline + FONT <= inner) {
-        node.attribs.style = `${node.attribs.style ?? ""};white-space:nowrap`;
+        node.attribs["style"] =
+          `${node.attribs["style"] ?? ""};white-space:nowrap`;
         inline += FONT;
       }
       w = Math.max(w, Math.min(inline, inner));

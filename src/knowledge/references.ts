@@ -74,11 +74,11 @@ export const readFrontmatterMetadata = (
   }
   const record = value;
   const metadata: FrontmatterMetadata = {};
-  if (isFilledString(record.title)) {
-    metadata.title = record.title;
+  if (isFilledString(record["title"])) {
+    metadata.title = record["title"];
   }
-  if (isFilledString(record.description)) {
-    metadata.description = record.description;
+  if (isFilledString(record["description"])) {
+    metadata.description = record["description"];
   }
   const { aliases, tags } = record;
   if (Array.isArray(aliases) && aliases.every(isFilledString)) {

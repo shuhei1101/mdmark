@@ -216,9 +216,9 @@ export const loadConfig = async ({
     : first
       ? { path: first.file, settingKey: first.where, message: first.message }
       : undefined;
-  const assets = config.assets;
+  const assets = config["assets"];
   const aliasResult =
-    config.aliases !== undefined
+    config["aliases"] !== undefined
       ? await loadConfigAliases({
           layered,
           settingsPath: resolveSettingsPath({ env, home }),
@@ -226,17 +226,17 @@ export const loadConfig = async ({
       : { aliases: undefined, issues: [], files: [] };
   return {
     config: pickPreviewConfig(config),
-    theme: typeof config.theme === "string" ? config.theme : undefined,
-    extensions: Array.isArray(config.extensions)
-      ? config.extensions.filter(
+    theme: typeof config["theme"] === "string" ? config["theme"] : undefined,
+    extensions: Array.isArray(config["extensions"])
+      ? config["extensions"].filter(
           (path): path is string => typeof path === "string",
         )
       : [],
     files: layered.files.map((file) => file.path),
     nearest: layered.nearest,
     assetsRoot:
-      isMap(assets) && typeof assets.root === "string"
-        ? assets.root
+      isMap(assets) && typeof assets["root"] === "string"
+        ? assets["root"]
         : undefined,
     problem,
     aliases: aliasResult.aliases,

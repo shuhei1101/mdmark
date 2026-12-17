@@ -84,7 +84,7 @@ test("test_default_when_keyboard", async () => {
   await page.keyboard.press("Enter");
   // 検証
   const result = await page.evaluate(() => ({
-    action: (document.activeElement as HTMLElement).dataset.action,
+    action: (document.activeElement as HTMLElement).dataset["action"],
     outline: getComputedStyle(document.activeElement as Element).outlineStyle,
     clicks: Number(Reflect.get(window, "__clicks")),
   }));

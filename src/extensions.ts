@@ -87,9 +87,9 @@ const optionalShapeError = (extension: MdmarkExtension): string | undefined => {
 /** 読み込んだ値が `registerExtension` に渡せる拡張の形か（名前・マーカーの名前・`load` を持つか） */
 export const isMdmarkExtension = (value: unknown): value is MdmarkExtension =>
   isRecord(value) &&
-  typeof value.name === "string" &&
-  typeof value.directive === "string" &&
-  typeof value.load === "function";
+  typeof value["name"] === "string" &&
+  typeof value["directive"] === "string" &&
+  typeof value["load"] === "function";
 
 /** 拡張の構造を確認して登録表に追加する。合わない項目があれば `TypeError`、名前が重なれば `Error` を投げて登録しない */
 export const registerExtension = (extension: MdmarkExtension): void => {

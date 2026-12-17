@@ -439,7 +439,7 @@ export const normalizeIndex = (
     return { index, problems };
   }
   // 最上位のキー: バージョン・必須の欠け・知らないキー
-  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
+  if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
       message: `schema は ${CURRENT_SCHEMA} にします。古いバージョンの索引は mdmark upgrade で移してください`,
@@ -460,16 +460,16 @@ export const normalizeIndex = (
     }
   }
   index.docs = checkTop<MdmarkIndexDoc>({
-    list: value.docs,
+    list: value["docs"],
     name: "docs",
     shape: INDEX_SHAPE.doc,
     unique: ["id", "path"],
     required: true,
     problems,
   });
-  if (value.terms !== undefined) {
+  if (value["terms"] !== undefined) {
     index.terms = checkTop<MdmarkIndexTerm>({
-      list: value.terms,
+      list: value["terms"],
       name: "terms",
       shape: INDEX_SHAPE.term,
       unique: ["id"],

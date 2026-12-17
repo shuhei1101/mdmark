@@ -203,7 +203,7 @@ const isExecutable = (file: string): boolean => {
 
 /** 待ち受けを待つ上限の秒数を読み込む */
 const readTimeoutSec = (env: NodeJS.ProcessEnv): number => {
-  const value = env.MDMARK_START_TIMEOUT_SEC;
+  const value = env["MDMARK_START_TIMEOUT_SEC"];
   if (value === undefined || value === "") {
     return START_TIMEOUT_SEC;
   }
@@ -358,7 +358,7 @@ const startWithSystemd = async ({
     port: paths.port,
     settingsPath: paths.settingsPath,
     stateDir: paths.stateDir,
-    path: buildUnitPathEnv({ path: env.PATH, isExecutable }),
+    path: buildUnitPathEnv({ path: env["PATH"], isExecutable }),
     command,
   });
   const same = (await readUnitFile(unitPath)) === content;
@@ -654,7 +654,7 @@ export const startServer = async ({
 }): Promise<StartResult> => {
   const paths = resolveSetupPaths(env);
   const command =
-    env.MDMARK_SERVE_COMMAND ||
+    env["MDMARK_SERVE_COMMAND"] ||
     `npx -y github:shuhei1101/mdmark#${version} serve`;
   const settings = await readYamlFile({
     path: paths.settingsPath,

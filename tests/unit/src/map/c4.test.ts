@@ -64,10 +64,10 @@ test("test_c4_to_flowchart", async () => {
   // 実行
   const { chart, overrides } = c4ToFlowchart(parseC4(C4));
   // 検証
-  expect(overrides.r3?.rankless).toBe(true);
-  expect(overrides.stock?.align).toBe("store");
-  expect(overrides.stock?.order ?? 0).toBeGreaterThan(
-    overrides.store?.order ?? 0,
+  expect(overrides["r3"]?.rankless).toBe(true);
+  expect(overrides["stock"]?.align).toBe("store");
+  expect(overrides["stock"]?.order ?? 0).toBeGreaterThan(
+    overrides["store"]?.order ?? 0,
   );
   const edge = (id: string) => chart.edges.find((item) => item.id === id);
   expect(edge("r1")?.label).toBe("注文する [HTTPS]");
@@ -191,9 +191,9 @@ test("test_c4_to_flowchart_when_deployment", async () => {
   expect(chart.groups.find((group) => group.id === "cloud")?.title).toBe(
     "クラウド［AWS］",
   );
-  expect(overrides.dbnode?.align).toBe("app");
-  expect(overrides.dbnode?.order ?? 0).toBeGreaterThan(
-    overrides.app?.order ?? 0,
+  expect(overrides["dbnode"]?.align).toBe("app");
+  expect(overrides["dbnode"]?.order ?? 0).toBeGreaterThan(
+    overrides["app"]?.order ?? 0,
   );
 });
 

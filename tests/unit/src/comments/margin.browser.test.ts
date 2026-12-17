@@ -136,7 +136,7 @@ test("test_attach_margin_markers_when_closed", async () => {
   await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
   // 検証
   const [marker] = markersOf(content);
-  expect(marker?.dataset.closed).toBe("section");
+  expect(marker?.dataset["closed"]).toBe("section");
   expect(Number.parseFloat(marker?.style.top ?? "")).toBeCloseTo(
     lineCenter({ target: opener, content }),
     0,

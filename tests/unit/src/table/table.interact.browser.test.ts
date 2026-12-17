@@ -1514,12 +1514,12 @@ test("test_attach_tables_when_copied", async () => {
   expect(writeText).toHaveBeenCalledWith(
     "名前\t更新日\nりんご\t2026-10-01\nりんご飴\t2026-10-20",
   );
-  expect(button.dataset.state).toBe("copied");
+  expect(button.dataset["state"]).toBe("copied");
   expect(button.innerHTML).toContain(await iconBody("check"));
   expect(statusText(root)).toBe("TSVをコピーしました");
   // 実行・検証: 2 秒たつとボタンが戻る
   await vi.advanceTimersByTimeAsync(2000);
-  expect(button.dataset.state).toBe("idle");
+  expect(button.dataset["state"]).toBe("idle");
 });
 
 // Markdown の表の形式で写す（正常系）
@@ -1615,9 +1615,9 @@ test("test_attach_tables_when_copy_denied", async () => {
   await vi.advanceTimersByTimeAsync(0);
   // 検証: 失敗が残り、2 秒たっても戻らず、表を包む要素の直前にパネルが出る
   try {
-    expect(button.dataset.state).toBe("failed");
+    expect(button.dataset["state"]).toBe("failed");
     await vi.advanceTimersByTimeAsync(2000);
-    expect(button.dataset.state).toBe("failed");
+    expect(button.dataset["state"]).toBe("failed");
     const panel = root.querySelector<HTMLElement>(".mdmark-copy-panel");
     expect(panel).not.toBeNull();
     expect(
@@ -1871,7 +1871,7 @@ test("test_attach_tables_when_row_link_copied", async () => {
     1,
     `${base}#${encodeURIComponent("みかん")}`,
   );
-  expect(noticeOf("みかん").dataset.state).toBe("copied");
+  expect(noticeOf("みかん").dataset["state"]).toBe("copied");
   expect(noticeOf("みかん").textContent).toBe("リンクをコピーしました");
   expect(rowOf("みかん").hasAttribute("data-target")).toBe(true);
   // 実行: 2 つ目の表の行のリンクを押す（拒まれる）
@@ -1881,7 +1881,7 @@ test("test_attach_tables_when_row_link_copied", async () => {
   }).click();
   await vi.advanceTimersByTimeAsync(0);
   // 検証: 書き込めなかったことを通知し、行へは移る
-  expect(noticeOf("もも").dataset.state).toBe("failed");
+  expect(noticeOf("もも").dataset["state"]).toBe("failed");
   expect(noticeOf("もも").textContent).toBe("リンクをコピーできませんでした");
   expect(rowOf("もも").hasAttribute("data-target")).toBe(true);
   // 実行・検証: 2 秒たつと通知が空になり、状態も削除される
@@ -2860,7 +2860,7 @@ test("test_attach_tables_when_columns_notified", async () => {
   const wrappers = [...root.querySelectorAll<HTMLElement>(".mdmark-table")];
   const deleted = document.createElement("div");
   deleted.className = "mdmark-diff-block";
-  deleted.dataset.kind = "del";
+  deleted.dataset["kind"] = "del";
   wrappers[0]?.before(deleted);
   deleted.append(wrappers[0] as HTMLElement);
   const third = wrappers[2];
@@ -3106,7 +3106,7 @@ test("test_attach_tables_when_column_resized", async () => {
   if (!table || !scroll) {
     throw new Error("表が無い");
   }
-  expect(table.dataset.features?.split(" ")).toContain("resize");
+  expect(table.dataset["features"]?.split(" ")).toContain("resize");
   await vi.waitFor(() => {
     expect(pins[2]?.hasAttribute("hidden")).toBe(false);
   });
@@ -3175,7 +3175,7 @@ test("test_attach_tables_when_auto_width", async () => {
   if (!wrapper || !table || !scroller) {
     throw new Error("表が無い");
   }
-  expect(wrapper.dataset.long).toBe("2");
+  expect(wrapper.dataset["long"]).toBe("2");
   await vi.waitFor(() => {
     expect(table.hasAttribute("data-auto-width")).toBe(true);
   });
@@ -3292,7 +3292,7 @@ const keyedTable = async (
     features: ["sort", "pin", "filter", "columns"],
     columns: columns.map((column) => column.title),
     columnKeys: columns.map((column) => column.key),
-    rows: values.title.map((...[_, row]) =>
+    rows: values["title"].map((...[_, row]) =>
       columns.map((column) => values[column.key]?.[row] ?? ""),
     ),
     filters: columns.flatMap((...[column, index]) =>

@@ -567,7 +567,7 @@ export const attachDiff = ({
       other.setAttribute("aria-pressed", String(other === button));
     }
     for (const pane of range.querySelectorAll<HTMLElement>("[data-pane]")) {
-      pane.hidden = pane.dataset.pane !== button.dataset.view;
+      pane.hidden = pane.dataset["pane"] !== button.dataset["view"];
     }
   };
 

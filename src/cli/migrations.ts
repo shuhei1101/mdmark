@@ -168,7 +168,7 @@ const checkSetDefault = (check: StepCheck): void => {
   requireStepFile();
   requireString("key");
   const hasValue = "value" in item;
-  const hasAsk = item.ask !== undefined;
+  const hasAsk = item["ask"] !== undefined;
   if (hasValue === hasAsk) {
     problem({
       where: `${where}.value`,
@@ -185,7 +185,7 @@ const checkMapValues = (check: StepCheck): void => {
   const { item, where, problem, requireString, requireStepFile } = check;
   requireStepFile();
   requireString("key");
-  const mapping = item.mapping;
+  const mapping = item["mapping"];
   if (!isRecord(mapping)) {
     problem({
       where: `${where}.mapping`,
@@ -208,7 +208,11 @@ const checkReplaceMark = (check: StepCheck): void => {
   const { item, where, problem, requireString } = check;
   requireString("from");
   requireString("to");
-  if (isFilled(item.from) && isFilled(item.to) && item.to.includes(item.from)) {
+  if (
+    isFilled(item["from"]) &&
+    isFilled(item["to"]) &&
+    item["to"].includes(item["from"])
+  ) {
     problem({
       where: `${where}.to`,
       message:
@@ -221,7 +225,7 @@ const checkReplaceMark = (check: StepCheck): void => {
 const checkCall = (check: StepCheck): void => {
   const { item, where, problem, requireString } = check;
   requireString("script");
-  const script = item.script;
+  const script = item["script"];
   if (
     isFilled(script) &&
     !SCRIPT_EXTENSIONS.some((extension) => script.endsWith(extension))
@@ -231,7 +235,7 @@ const checkCall = (check: StepCheck): void => {
       message: `script の拡張子は ${SCRIPT_EXTENSIONS.join(" か ")} で記載してください。TypeScript は JavaScript にしたものを配置します。`,
     });
   }
-  const files = item.files;
+  const files = item["files"];
   const valid =
     Array.isArray(files) &&
     files.length > 0 &&
@@ -270,13 +274,16 @@ const checkCommonKeys = ({
   op: keyof typeof STEP_KEYS;
 }): void => {
   const { item, where, problem } = check;
-  if (!isFilled(item.description)) {
+  if (!isFilled(item["description"])) {
     problem({
       where: `${where}.description`,
       message: "description は空でない文字列で記載してください。",
     });
   }
-  if (item.destructive !== undefined && typeof item.destructive !== "boolean") {
+  if (
+    item["destructive"] !== undefined &&
+    typeof item["destructive"] !== "boolean"
+  ) {
     problem({
       where: `${where}.destructive`,
       message: "destructive は true か false で記載してください。",
@@ -307,7 +314,7 @@ const validateStep = ({
     problem({ where, message: "手順はキーと値で記載してください。" });
     return;
   }
-  const op = item.op;
+  const op = item["op"];
   if (typeof op !== "string" || !isStepOp(op)) {
     problem({
       where: `${where}.op`,
@@ -330,7 +337,10 @@ const validateStep = ({
       }
     },
     requireStepFile: () => {
-      if (typeof item.file !== "string" || !STEP_FILES.includes(item.file)) {
+      if (
+        typeof item["file"] !== "string" ||
+        !STEP_FILES.includes(item["file"])
+      ) {
         problem({
           where: `${where}.file`,
           message: "file は config か index で記載してください。",
@@ -369,7 +379,7 @@ export const validateSteps = ({
       });
     }
   }
-  const steps = raw.steps;
+  const steps = raw["steps"];
   if (!Array.isArray(steps)) {
     problem({
       where: "steps",
@@ -707,10 +717,10 @@ const runCallStep = async ({
     );
     return outputLines(stdout);
   } catch (error) {
-    onStderr(isRecord(error) ? outputLines(error.stderr) : []);
+    onStderr(isRecord(error) ? outputLines(error["stderr"]) : []);
     const code =
-      isRecord(error) && typeof error.code === "number"
-        ? `終了コード ${error.code} で終わりました`
+      isRecord(error) && typeof error["code"] === "number"
+        ? `終了コード ${error["code"]} で終わりました`
         : reasonOf(error);
     throw new Error(`スクリプト ${step.script} が${code}`);
   }

@@ -95,7 +95,7 @@ const rowOf = ({
 }): HTMLTableRowElement => {
   const row = [
     ...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
-  ].find((candidate) => candidate.dataset.path === path);
+  ].find((candidate) => candidate.dataset["path"] === path);
   if (!row) {
     throw new Error(`行が無い: ${path}`);
   }
@@ -106,7 +106,7 @@ const rowOf = ({
 const shownPaths = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row")]
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.path ?? "");
+    .map((row) => row.dataset["path"] ?? "");
 };
 
 // 開閉のボタンで子孫を畳み、Shift で入れ子もまとめて開閉する（正常系）

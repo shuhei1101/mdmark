@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import type { StorybookConfig } from "@storybook/react-vite";
 
 // 環境変数 `STORYBOOK_ALLOWED_HOSTS` をカンマで区切ったもの（無ければ持たない）
-const allowedHosts = process.env.STORYBOOK_ALLOWED_HOSTS?.split(",");
+const allowedHosts = process.env["STORYBOOK_ALLOWED_HOSTS"]?.split(",");
 
 /** 部品の HTML を返却する描画のインターフェース（scripts/storybook-render.ts）の origin */
-const renderOrigin = process.env.RENDER_ORIGIN;
+const renderOrigin = process.env["RENDER_ORIGIN"];
 if (renderOrigin === undefined) {
   throw new Error(
     "RENDER_ORIGIN が無い（描画のインターフェースの origin を指定する）",

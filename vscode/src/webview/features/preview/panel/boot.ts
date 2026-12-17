@@ -21,15 +21,15 @@ export type PreviewBoot = {
 /** 描く先を包む要素の `data-*` からパネルの始め方を読み込む */
 export const readBoot = (root: HTMLElement): PreviewBoot => ({
   root,
-  distJs: root.dataset.distJs,
-  version: root.dataset.version,
+  distJs: root.dataset["distJs"],
+  version: root.dataset["version"],
   status:
-    root.dataset.status === "versionUndecidable"
+    root.dataset["status"] === "versionUndecidable"
       ? "versionUndecidable"
       : undefined,
-  configPath: root.dataset.configPath ?? "",
-  extensions: readExtensions(root.dataset.extensions),
-  test: root.dataset.test !== undefined,
+  configPath: root.dataset["configPath"] ?? "",
+  extensions: readExtensions(root.dataset["extensions"]),
+  test: root.dataset["test"] !== undefined,
 });
 
 /** `data-extensions` を JSON の文字列の配列として読み込む。無い・読み込めない・文字列の配列でないときは空 */

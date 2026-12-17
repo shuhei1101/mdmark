@@ -23,5 +23,5 @@ export const visibleText = (element: Element): string => {
 
 /** 表のセルの値を返却する。`data-value` を持てばその値、無ければ `visibleText` の文字 */
 export const cellValue = (cell: HTMLTableCellElement): string => {
-  return cell.dataset.value ?? visibleText(cell);
+  return cell.dataset["value"] ?? visibleText(cell);
 };

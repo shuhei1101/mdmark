@@ -20,7 +20,7 @@ test("test_render_hint_markup", async () => {
   });
   // 検証
   expect(block.placement).toBe("block");
-  expect(block.attributes.class).toContain("mdmark-hint-block");
+  expect(block.attributes["class"]).toContain("mdmark-hint-block");
   expect(block.inside).toContain("mdmark-hint-mark");
   expect(block.inside).toContain('aria-label="説明"');
   expect(block.inside).toContain('aria-describedby="mdmark-hint-1"');
@@ -28,8 +28,8 @@ test("test_render_hint_markup", async () => {
   expect(block.after).toMatch(/\bhidden\b/);
   expect(block.after).toContain('id="mdmark-hint-1"');
   expect(inline.placement).toBe("inline");
-  expect(inline.attributes.class).toContain("mdmark-hint-inline");
-  expect(inline.attributes.tabindex).toBe("0");
+  expect(inline.attributes["class"]).toContain("mdmark-hint-inline");
+  expect(inline.attributes["tabindex"]).toBe("0");
   expect(inline.attributes["aria-describedby"]).toBe("mdmark-hint-2");
   expect(inline.inside).toBe("");
   expect(inline.after).toContain('role="tooltip"');

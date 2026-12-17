@@ -793,7 +793,7 @@ test("test_map_diff_legend", async () => {
     .locator(".mdmark-diagram-legend .mdmark-diagram-legend-change")
     .evaluateAll((samples) =>
       samples.map((sample) => ({
-        change: (sample as HTMLElement).dataset.change,
+        change: (sample as HTMLElement).dataset["change"],
         label: sample.parentElement?.textContent?.trim(),
         style: getComputedStyle(sample).borderTopStyle,
       })),

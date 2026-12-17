@@ -770,7 +770,7 @@ const buttonRenderer = (className: string) => (comment: { id: string }) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = className;
-  button.dataset.comment = comment.id;
+  button.dataset["comment"] = comment.id;
   return button;
 };
 
@@ -804,12 +804,12 @@ const formRenderer = (comment: { id: string }) => {
   const form = document.createElement("span");
   const textarea = document.createElement("textarea");
   textarea.className = "app-note";
-  textarea.dataset.comment = comment.id;
+  textarea.dataset["comment"] = comment.id;
   textarea.value = `アプリの入力欄 ${comment.id}`;
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.className = "app-check";
-  checkbox.dataset.comment = comment.id;
+  checkbox.dataset["comment"] = comment.id;
   form.append(textarea, checkbox);
   return form;
 };

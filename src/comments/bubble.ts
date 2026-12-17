@@ -375,7 +375,7 @@ export const attachCommentActions = ({
     if (!button || !id || busy) {
       return;
     }
-    runAction({ action: button.dataset.action, id });
+    runAction({ action: button.dataset["action"], id });
   };
   const onSubmit = (event: Event): void => {
     event.preventDefault();

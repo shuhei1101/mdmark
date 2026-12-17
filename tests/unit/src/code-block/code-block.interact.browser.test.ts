@@ -60,13 +60,13 @@ test("test_attach_code_copy", async () => {
   // 検証: 末尾の改行を除いたコードを 1 回写し、コピーしたことを通知する
   expect(writeText).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith("const a = 1;\nconst b = 2;");
-  expect(button.dataset.state).toBe("copied");
+  expect(button.dataset["state"]).toBe("copied");
   expect(root.querySelector(".mdmark-code-status")?.textContent).toBe(
     "コードをコピーしました",
   );
   // 実行・検証: 2 秒たつとボタンが戻る
   await vi.advanceTimersByTimeAsync(2000);
-  expect(button.dataset.state).toBe("idle");
+  expect(button.dataset["state"]).toBe("idle");
 });
 
 // 削除した行を除いて写す（正常系）
@@ -112,16 +112,16 @@ test("test_attach_code_copy_when_denied", async () => {
     // 実行・検証: 1 回目は失敗が残り、2 秒たっても戻らない
     button.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(button.dataset.state).toBe("failed");
+    expect(button.dataset["state"]).toBe("failed");
     expect(root.querySelector(".mdmark-code-status")?.textContent).toBe(
       "コードをコピーできませんでした",
     );
     await vi.advanceTimersByTimeAsync(2000);
-    expect(button.dataset.state).toBe("failed");
+    expect(button.dataset["state"]).toBe("failed");
     // 実行・検証: もう一度押して記載できるとコピーしたことを通知する
     button.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(button.dataset.state).toBe("copied");
+    expect(button.dataset["state"]).toBe("copied");
     expect(rejections).toHaveLength(0);
   } finally {
     window.removeEventListener("unhandledrejection", onRejection);

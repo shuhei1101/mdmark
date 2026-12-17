@@ -67,7 +67,7 @@ const markCurrentDoc = ({
   for (const link of doc.querySelectorAll<HTMLAnchorElement>(
     ".mdmark-doc-list a",
   )) {
-    if (link.dataset.docPath === path) {
+    if (link.dataset["docPath"] === path) {
       link.setAttribute(CURRENT_ATTRIBUTE, "page");
     } else {
       link.removeAttribute(CURRENT_ATTRIBUTE);

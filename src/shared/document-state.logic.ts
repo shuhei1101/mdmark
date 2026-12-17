@@ -100,16 +100,16 @@ const pickEntries = <Value>({
 
 /** 開閉の記録の値として読み込む */
 const toOpenState = (value: Record<string, unknown>): OpenState | undefined =>
-  typeof value.open === "boolean" && typeof value.marker === "string"
-    ? { open: value.open, marker: value.marker }
+  typeof value["open"] === "boolean" && typeof value["marker"] === "string"
+    ? { open: value["open"], marker: value["marker"] }
     : undefined;
 
 /** タブの選択の記録の値として読み込む */
 const toTabState = (
   value: Record<string, unknown>,
 ): { name: string; marker: string } | undefined =>
-  typeof value.name === "string" && typeof value.marker === "string"
-    ? { name: value.name, marker: value.marker }
+  typeof value["name"] === "string" && typeof value["marker"] === "string"
+    ? { name: value["name"], marker: value["marker"] }
     : undefined;
 
 /** 表の並べ替えと絞り込みの記録の値として読み込む */
@@ -124,9 +124,9 @@ const toTableState = (
 const isTableState = (
   value: Record<string, unknown>,
 ): value is Record<string, unknown> & TableSortFilterState =>
-  typeof value.marker === "string" &&
-  Array.isArray(value.filters) &&
-  (value.sort === undefined || isRecord(value.sort));
+  typeof value["marker"] === "string" &&
+  Array.isArray(value["filters"]) &&
+  (value["sort"] === undefined || isRecord(value["sort"]));
 
 /** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
 export const readDocumentState = ({
@@ -159,18 +159,18 @@ export const readDocumentState = ({
   }
   if (
     !isRecord(parsed) ||
-    !isRecord(parsed.sections) ||
-    !isRecord(parsed.parts) ||
-    !isRecord(parsed.tabs) ||
-    !isRecord(parsed.tables)
+    !isRecord(parsed["sections"]) ||
+    !isRecord(parsed["parts"]) ||
+    !isRecord(parsed["tabs"]) ||
+    !isRecord(parsed["tables"])
   ) {
     return undefined;
   }
   return {
-    sections: pickEntries({ record: parsed.sections, accept: toOpenState }),
-    parts: pickEntries({ record: parsed.parts, accept: toOpenState }),
-    tabs: pickEntries({ record: parsed.tabs, accept: toTabState }),
-    tables: pickEntries({ record: parsed.tables, accept: toTableState }),
+    sections: pickEntries({ record: parsed["sections"], accept: toOpenState }),
+    parts: pickEntries({ record: parsed["parts"], accept: toOpenState }),
+    tabs: pickEntries({ record: parsed["tabs"], accept: toTabState }),
+    tables: pickEntries({ record: parsed["tables"], accept: toTableState }),
     ...readOptionalRecords(parsed),
   };
 };
@@ -179,9 +179,9 @@ export const readDocumentState = ({
 const readOptionalRecords = (
   parsed: Record<string, unknown>,
 ): Pick<DocumentState, "maps" | "diagramHeights" | "mediaWidths"> => ({
-  maps: pickEntries({ record: recordOr(parsed.maps), accept: toMapState }),
-  diagramHeights: pickSizes(recordOr(parsed.diagramHeights)),
-  mediaWidths: pickSizes(recordOr(parsed.mediaWidths)),
+  maps: pickEntries({ record: recordOr(parsed["maps"]), accept: toMapState }),
+  diagramHeights: pickSizes(recordOr(parsed["diagramHeights"])),
+  mediaWidths: pickSizes(recordOr(parsed["mediaWidths"])),
 });
 
 /** 配列でないオブジェクトならその値、ほかは空のオブジェクト */

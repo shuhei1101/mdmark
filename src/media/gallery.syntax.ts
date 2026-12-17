@@ -114,8 +114,8 @@ const maxHeightWarning = ({
 /** 番号を指定されていれば、図表の番号の部品の前と後ろの HTML を返却する。指定が無ければ両方とも空 */
 /** ギャラリーのトークンの `meta` が持つ図の番号（`figure` のマーカーで囲んでいなければ `undefined`） */
 const galleryFigureOf = (meta: unknown): GalleryFigure | undefined => {
-  const figure = isRecord(meta) ? meta.figure : undefined;
-  if (!isRecord(figure) || typeof figure.number !== "number") {
+  const figure = isRecord(meta) ? meta["figure"] : undefined;
+  if (!isRecord(figure) || typeof figure["number"] !== "number") {
     return undefined;
   }
   const { id, number } = figure;

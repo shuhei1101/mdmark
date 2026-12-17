@@ -148,7 +148,7 @@ const columnPositions = ({
   let problem: string | undefined;
   for (const [argName, required] of GLOSSARY_COLUMNS) {
     const arg = spec[argName];
-    const name = isRecord(arg) ? arg.column : undefined;
+    const name = isRecord(arg) ? arg["column"] : undefined;
     if (typeof name !== "string" || name === "") {
       if (required) {
         problem ??= "";
@@ -411,7 +411,7 @@ export const aliasGlossaryTokens = ({
   state: StateCore;
 }): { tokens: Token[]; warning?: string } => {
   const env = envOf(state);
-  const row = String(spec.alias_row);
+  const row = String(spec["alias_row"]);
   const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
   const aliases = usableAliases(env.aliases ?? []).filter(
     (alias) => alias.alias_type === "term" && alias.row === row,

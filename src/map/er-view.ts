@@ -64,7 +64,7 @@ export const attachMapEr = ({
       }
       return false;
     }).length;
-  const frameId = `map-${range.dataset.map ?? "1"}`;
+  const frameId = `map-${range.dataset["map"] ?? "1"}`;
   let fanouts: MapErFanout[] = [];
   return attachMapFlow({
     range,

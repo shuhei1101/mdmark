@@ -155,8 +155,8 @@ test("test_start_drag_when_node", async () => {
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
   }>(moves.at(-1));
-  expect(last.positions.A).toEqual({ x: 0, y: 40 });
-  expect(last.positions.C).toEqual({ x: 276, y: 0 });
+  expect(last.positions["A"]).toEqual({ x: 0, y: 40 });
+  expect(last.positions["C"]).toEqual({ x: 276, y: 0 });
 });
 
 // 近づけすぎ（正常系）
@@ -169,7 +169,7 @@ test("test_start_drag_when_blocked", async () => {
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
   }>(moves.at(-1));
-  expect(last.positions.A?.y).toBe(60);
+  expect(last.positions["A"]?.y).toBe(60);
 });
 
 // つなぎ替え（正常系）
@@ -203,7 +203,7 @@ test("test_move_by_key_when_node", async () => {
     dy: 8,
   });
   // 検証
-  expect(next?.positions.A).toEqual({ x: 0, y: 8 });
+  expect(next?.positions["A"]).toEqual({ x: 0, y: 8 });
 });
 
 // 線の真ん中の区間（正常系）
@@ -355,8 +355,8 @@ test("test_start_drag_when_group_corner", async () => {
     groupSizes?: Record<string, { w: number; h: number }>;
     positions: Record<string, { x: number; y: number }>;
   }>(moves.at(-1));
-  expect(last.groupSizes?.page).toEqual({ w: 208, h: 184 });
-  expect(last.positions.A ?? { x: 0, y: 0 }).toEqual({ x: 0, y: 0 });
+  expect(last.groupSizes?.["page"]).toEqual({ w: 208, h: 184 });
+  expect(last.positions["A"] ?? { x: 0, y: 0 }).toEqual({ x: 0, y: 0 });
 });
 
 // グループの縁で動かす（正常系）
@@ -369,8 +369,8 @@ test("test_start_drag_when_group_edge", async () => {
   const last = unchecked<{
     positions: Record<string, { x: number; y: number }>;
   }>(moves.at(-1));
-  expect(last.positions.page).toEqual({ x: 30, y: 0 });
-  expect(last.positions.A).toEqual({ x: 0, y: 0 });
+  expect(last.positions["page"]).toEqual({ x: 30, y: 0 });
+  expect(last.positions["A"]).toEqual({ x: 0, y: 0 });
 });
 
 // 広げる（正常系）
@@ -386,7 +386,7 @@ test("test_resize_by_key", async () => {
     dh: 32,
   });
   // 検証
-  expect(next?.groupSizes?.page).toEqual({ w: 176, h: 176 });
+  expect(next?.groupSizes?.["page"]).toEqual({ w: 176, h: 176 });
 });
 
 // 中身より小さくしない（正常系）
@@ -418,7 +418,7 @@ test("test_resize_by_key_when_blocked", async () => {
     dh: 0,
   });
   // 検証: 間が 16px になる手前まで
-  expect(next?.groupSizes?.page).toEqual({ w: 172, h: 144 });
+  expect(next?.groupSizes?.["page"]).toEqual({ w: 172, h: 144 });
 });
 
 // マウスではポインターを捕まえる（正常系）

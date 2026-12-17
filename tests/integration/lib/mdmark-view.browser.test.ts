@@ -96,7 +96,7 @@ const shownKeys = (element: HTMLElement): string[] =>
     ),
   ]
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 
 /** 表形式に切り替える */
 const showTable = (element: HTMLElement): void => {
@@ -265,7 +265,7 @@ test("test_normal_when_card_rendered", async () => {
     const card = document.createElement("div");
     card.className = "app-card";
     const title = document.createElement("span");
-    title.textContent = String(item.values.タイトル);
+    title.textContent = String(item.values["タイトル"]);
     const star = document.createElement("button");
     star.type = "button";
     star.className = "app-star";
@@ -291,13 +291,13 @@ test("test_normal_when_card_rendered", async () => {
       ...element.querySelectorAll<HTMLElement>(
         '.mdmark-view-card[aria-current="true"]',
       ),
-    ].map((card) => card.dataset.key ?? "");
+    ].map((card) => card.dataset["key"] ?? "");
   const selectedRows = (): string[] =>
     [
       ...element.querySelectorAll<HTMLElement>(
         '.mdmark-view-table tr[aria-selected="true"]',
       ),
-    ].map((row) => row.dataset.key ?? "");
+    ].map((row) => row.dataset["key"] ?? "");
   // 検証: 差し替えたカード
   for (const item of items()) {
     expect(cardOf(item.key).querySelectorAll("div.app-card")).toHaveLength(1);
@@ -346,7 +346,7 @@ test("test_normal_when_columns_ordered", async () => {
     },
   );
   const withHold = [
-    ...items().filter((item) => item.values.状態 !== "進行中"),
+    ...items().filter((item) => item.values["状態"] !== "進行中"),
     { key: "T6", values: { タイトル: "待機", 状態: "保留", 担当: "田中" } },
   ];
   // 実行

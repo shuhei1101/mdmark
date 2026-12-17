@@ -413,8 +413,8 @@ type ShapeRead = {
 const readAttributeShape = (body: string): ShapeRead => {
   const values = readAttributes(body);
   return {
-    label: nodeLabel(values.label ?? ""),
-    shape: FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect",
+    label: nodeLabel(values["label"] ?? ""),
+    shape: FLOW_SHAPE_NAMES[values["shape"] ?? ""] ?? "rect",
     ...pictureOf(values),
   };
 };
@@ -871,7 +871,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     if (!match?.[1]) return false;
     const values = readAttributes(match[2] ?? "");
     const keys = Object.keys(values);
-    if (values.view === "collapsed" && groupIds.has(match[1])) {
+    if (values["view"] === "collapsed" && groupIds.has(match[1])) {
       collapsed.push(match[1]);
       return true;
     }

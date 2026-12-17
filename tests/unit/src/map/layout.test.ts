@@ -606,12 +606,13 @@ test("test_route_wires_when_used", async () => {
     "flowchart LR\n  subgraph A [A]\n    a1\n    a2\n    a3\n  end\n  subgraph B [B]\n    b1\n    b2\n    b3\n  end\n  a1 --> b3\n  a2 --> b1\n  a3 --> b2\n";
   const options = { nodeFit: "height" as const, source };
   const weights: Record<string, number> = MAP_LAYOUT;
-  const saved = weights.usedCost;
+  const saved = weights["usedCost"];
   // 実行
-  weights.usedCost = 0;
+  // 実行
+  weights["usedCost"] = 0;
   const free = await laid({ view: {}, overrides: {}, setup: options });
-  if (saved === undefined) delete weights.usedCost;
-  else weights.usedCost = saved;
+  if (saved === undefined) delete weights["usedCost"];
+  else weights["usedCost"] = saved;
   const used = await laid({ view: {}, overrides: {}, setup: options });
   // 検証
   expect(totalOverlap(used.wires)).toBeLessThan(totalOverlap(free.wires));

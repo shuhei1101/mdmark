@@ -242,7 +242,7 @@ export const attachParts = ({
     }
   };
 
-  if (features.views === true && root.querySelector("div.mdmark-view")) {
+  if (features["views"] === true && root.querySelector("div.mdmark-view")) {
     loadPartModule({ name: "view" })
       .then(({ module }) => {
         if (!active()) {
@@ -257,7 +257,7 @@ export const attachParts = ({
       .catch((error: unknown) => report({ name: "view", error }));
   }
   if (
-    features.map === true &&
+    features["map"] === true &&
     config !== undefined &&
     root.querySelector("div.mdmark-map")
   ) {
@@ -283,7 +283,7 @@ export const attachParts = ({
         report({ name: "map", error });
       });
   }
-  if (features.comments === true) {
+  if (features["comments"] === true) {
     if (commentStore === undefined || docId === undefined) {
       if (!warned.missingStore) {
         warned.missingStore = true;

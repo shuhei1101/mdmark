@@ -163,12 +163,12 @@ const scriptBuildDocuments = async ({
 }): Promise<string[]> => {
   const settings = isRecord(build) ? build : {};
   const excluded = new Set(
-    await globPaths({ dir, patterns: stringsOf(settings.exclude) }),
+    await globPaths({ dir, patterns: stringsOf(settings["exclude"]) }),
   );
   const found: string[] = [];
   for (const path of await globPaths({
     dir,
-    patterns: stringsOf(settings.include),
+    patterns: stringsOf(settings["include"]),
   })) {
     const absolute = resolve(dir, path);
     // glob はフォルダも返却するため、ファイルだけを残す
@@ -201,10 +201,11 @@ const scriptIndexDocuments = async ({
   }
   const indexPath = resolve(dir, index);
   const read = await readRawIndex(indexPath);
-  const docs = isRecord(read) && Array.isArray(read.docs) ? read.docs : [];
+  const docs =
+    isRecord(read) && Array.isArray(read["docs"]) ? read["docs"] : [];
   const found: string[] = [];
   for (const doc of docs) {
-    const path = isRecord(doc) ? doc.path : undefined;
+    const path = isRecord(doc) ? doc["path"] : undefined;
     if (typeof path !== "string") {
       continue;
     }
@@ -227,8 +228,8 @@ export const collectScriptDocuments = async ({
   const settings = isRecord(raw) ? raw : {};
   return [
     ...new Set([
-      ...(await scriptBuildDocuments({ dir, build: settings.build })),
-      ...(await scriptIndexDocuments({ dir, index: settings.index })),
+      ...(await scriptBuildDocuments({ dir, build: settings["build"] })),
+      ...(await scriptIndexDocuments({ dir, index: settings["index"] })),
     ]),
   ];
 };
@@ -398,8 +399,8 @@ const localVersion = async ({
   ask: Prompter;
 }): Promise<string> => {
   const value =
-    isRecord(raw) && raw.version !== undefined
-      ? raw.version
+    isRecord(raw) && raw["version"] !== undefined
+      ? raw["version"]
       : await askRequired({ ask, question: VERSION_QUESTION });
   if (value === DEVELOP_VERSION) {
     throw new CliError(

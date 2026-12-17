@@ -317,11 +317,17 @@ const usableType = ({
   item: Record<string, unknown>;
   seen: Set<string>;
 }): MdmarkAliasType | undefined => {
-  const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
+  const type = ALIAS_TYPES.find(
+    (candidate) => candidate === item["alias_type"],
+  );
   if (type === undefined || type === "env") {
     return undefined;
   }
-  if (!isFilled(item.id) || !isFilled(item.name) || seen.has(item.id)) {
+  if (
+    !isFilled(item["id"]) ||
+    !isFilled(item["name"]) ||
+    seen.has(item["id"])
+  ) {
     return undefined;
   }
   return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key]))
@@ -343,8 +349,8 @@ const toUsableAlias = ({
     alias_type: type,
     id: item.id,
     name: item.name,
-    aliases: list(item.aliases),
-    avoid: list(item.avoid),
+    aliases: list(item["aliases"]),
+    avoid: list(item["avoid"]),
   };
   for (const key of [
     "description",
@@ -361,14 +367,14 @@ const toUsableAlias = ({
       alias[key] = value;
     }
   }
-  if (Array.isArray(item.related)) {
-    alias.related = list(item.related);
+  if (Array.isArray(item["related"])) {
+    alias.related = list(item["related"]);
   }
-  if (typeof item.row === "string") {
-    alias.row = item.row;
+  if (typeof item["row"] === "string") {
+    alias.row = item["row"];
   }
-  const details = Array.isArray(item.details)
-    ? item.details.filter(isDetail)
+  const details = Array.isArray(item["details"])
+    ? item["details"].filter(isDetail)
     : [];
   if (details.length > 0) {
     alias.details = details;
@@ -378,7 +384,7 @@ const toUsableAlias = ({
 
 /** 空でない文字列の `title` と `href` を持つ詳細のページか */
 const isDetail = (value: unknown): value is MdmarkAliasDetail => {
-  return isRecord(value) && isFilled(value.title) && isFilled(value.href);
+  return isRecord(value) && isFilled(value["title"]) && isFilled(value["href"]);
 };
 
 /** スキームで始まる URL か */
@@ -551,10 +557,10 @@ const isEnabledRow = (
 } => {
   return (
     isRecord(row) &&
-    isFilled(row.id) &&
-    Array.isArray(row.paths) &&
-    typeof row.alias_type === "string" &&
-    row.enabled !== false
+    isFilled(row["id"]) &&
+    Array.isArray(row["paths"]) &&
+    typeof row["alias_type"] === "string" &&
+    row["enabled"] !== false
   );
 };
 
@@ -596,9 +602,9 @@ const acceptRow = ({
   return {
     id: row.id,
     aliasType,
-    metadata: isRecord(row.metadata) ? row.metadata : {},
-    recordsKey: isFilled(row.records) ? row.records : undefined,
-    bodyFile: isFilled(row.body_file) ? row.body_file : undefined,
+    metadata: isRecord(row["metadata"]) ? row["metadata"] : {},
+    recordsKey: isFilled(row["records"]) ? row["records"] : undefined,
+    bodyFile: isFilled(row["body_file"]) ? row["body_file"] : undefined,
   };
 };
 
@@ -678,7 +684,7 @@ const takeRecord = ({
   const fallbackName =
     row.recordsKey === undefined
       ? baseName(source.path)
-      : (toText(record.id) ?? "");
+      : (toText(record["id"]) ?? "");
   const { values, missing } = readAliasRecord({
     record,
     metadata: row.metadata,

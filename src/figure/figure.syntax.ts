@@ -108,10 +108,10 @@ const tableTarget = ({
 }): FigureTarget | undefined => {
   const first = tokens[start];
   const match =
-    first?.meta?.role === "table-open"
+    first?.meta?.["role"] === "table-open"
       ? {
-          isOpen: (token: Token) => token.meta?.role === "table-open",
-          isClose: (token: Token) => token.meta?.role === "table-close",
+          isOpen: (token: Token) => token.meta?.["role"] === "table-open",
+          isClose: (token: Token) => token.meta?.["role"] === "table-close",
         }
       : first?.type === "table_open"
         ? {
@@ -226,7 +226,7 @@ const figMarkTarget = ({
   if (mark?.name !== "fig" || mark.closing) {
     return undefined;
   }
-  const id = mark.options.id;
+  const id = mark.options["id"];
   if (typeof id !== "string" || id === "") {
     return undefined;
   }

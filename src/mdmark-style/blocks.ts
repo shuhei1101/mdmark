@@ -545,7 +545,7 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
     "details",
     ({ state, marker }) => {
       if (state.parts.fold) {
-        const title = jsonArgsOf(marker.args)?.title;
+        const title = jsonArgsOf(marker.args)?.["title"];
         openFrame({
           state,
           frame: {
@@ -633,7 +633,7 @@ const applyMarker = ({
 
 /** JSON の `open` が `false` の `section` のマーカーの直前の見出しから、閉じたセクションを開く */
 const openSection = ({ state, args }: { state: State; args: string }): void => {
-  const closed = jsonArgsOf(args)?.open === false;
+  const closed = jsonArgsOf(args)?.["open"] === false;
   const list = currentList(state);
   const heading = list.at(-1);
   if (!closed || heading?.kind !== "heading" || heading.heading === undefined) {

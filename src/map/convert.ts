@@ -330,12 +330,12 @@ const flowShapeProblem = (
   source: Record<string, unknown>,
 ): string | undefined =>
   missingText({
-    items: source.nodes,
+    items: source["nodes"],
     path: "nodes",
     keys: ["id", "kind", "name"],
   }) ??
   missingText({
-    items: source.wires,
+    items: source["wires"],
     path: "wires",
     keys: ["from", "to", "line"],
   });
@@ -376,12 +376,12 @@ const sequenceShapeProblem = (
   source: Record<string, unknown>,
 ): string | undefined =>
   missingText({
-    items: source.participants,
+    items: source["participants"],
     path: "participants",
     keys: ["id", "name"],
   }) ??
   missingText({
-    items: source.steps,
+    items: source["steps"],
     path: "steps",
     keys: ["from", "to", "label"],
   });
@@ -745,8 +745,8 @@ export const flowToMap = (
       mermaid.push(`${pad(1)}click ${idOf(node.id)} "${node.href}"`);
   }
   const data: Record<string, unknown> = {};
-  if (Object.keys(notes).length > 0) data.notes = notes;
-  if (Object.keys(wires.layout).length > 0) data.layout = wires.layout;
+  if (Object.keys(notes).length > 0) data["notes"] = notes;
+  if (Object.keys(wires.layout).length > 0) data["layout"] = wires.layout;
   return {
     lines: mapRangeLines({ title: definition.title, mermaid, data }),
     kinds: context.kinds,
@@ -971,12 +971,12 @@ const erShapeProblem = (
 ): string | undefined => {
   const problem =
     missingText({
-      items: source.tables,
+      items: source["tables"],
       path: "tables",
       keys: ["id", "name"],
     }) ??
     missingText({
-      items: source.relations,
+      items: source["relations"],
       path: "relations",
       keys: ["from", "fromColumn", "fromCard", "to", "toColumn", "toCard"],
     });
@@ -1205,8 +1205,8 @@ export const erToMap = ({
     ),
   ];
   const data: Record<string, unknown> = {};
-  if (Object.keys(notes).length > 0) data.notes = notes;
-  if (Object.keys(layout).length > 0) data.layout = layout;
+  if (Object.keys(notes).length > 0) data["notes"] = notes;
+  if (Object.keys(layout).length > 0) data["layout"] = layout;
   return {
     ok: true,
     lines: mapRangeLines({ title: definition.title, mermaid, data }),

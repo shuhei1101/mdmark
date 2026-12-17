@@ -25,7 +25,7 @@ const createLines = ({
   for (let index = 0; index < count; index += 1) {
     const line = document.createElement("div");
     line.className = "mdmark-diff-line";
-    line.dataset.kind = kinds[index] ?? "same";
+    line.dataset["kind"] = kinds[index] ?? "same";
     line.style.height = `${LINE_HEIGHT}px`;
     line.textContent = `行 ${index}`;
     lines.append(line);

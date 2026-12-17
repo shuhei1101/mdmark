@@ -325,9 +325,9 @@ const textRecordOf = (value: unknown): Record<string, string> =>
 export const termsOf = (
   range: HTMLElement,
 ): Record<string, string> | undefined =>
-  range.dataset.mapTerms === undefined
+  range.dataset["mapTerms"] === undefined
     ? undefined
-    : textRecordOf(JSON.parse(range.dataset.mapTerms));
+    : textRecordOf(JSON.parse(range.dataset["mapTerms"]));
 
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
 export const replaceTips = ({
@@ -467,7 +467,7 @@ const readFlowRange = ({
 }): { index: number; chart: Flowchart; data: MapData } => {
   const source = range.querySelector("code")?.textContent ?? "";
   return {
-    index: Number(range.dataset.map ?? "1"),
+    index: Number(range.dataset["map"] ?? "1"),
     chart: extension?.chart ?? parseFlowchart(source),
     data: parseMapData(
       range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
@@ -1193,7 +1193,7 @@ export const attachMapFlow = ({
       wireLines,
       notes,
       annotations,
-      hints: config.features.hints === true,
+      hints: config.features["hints"] === true,
       links,
       colors,
       collapsed: state.collapsed,
@@ -1428,12 +1428,12 @@ export const attachMapFlow = ({
   }) => {
     const toggle = target?.closest<HTMLElement>("[data-group-toggle]");
     if (toggle) {
-      toggleGroup({ id: toggle.dataset.groupToggle ?? "", all });
+      toggleGroup({ id: toggle.dataset["groupToggle"] ?? "", all });
       return true;
     }
     const own = target?.closest<HTMLElement>("[data-node-toggle]");
     if (!own) return false;
-    toggleNode(own.dataset.nodeToggle ?? "");
+    toggleNode(own.dataset["nodeToggle"] ?? "");
     return true;
   };
   const onClick = (event: MouseEvent) => {
@@ -1441,11 +1441,11 @@ export const attachMapFlow = ({
     if (clickToggle({ target, all: event.shiftKey })) return;
     const enter = target?.closest<HTMLElement>("[data-group-enter]");
     if (enter) {
-      change({ ...state, entered: enter.dataset.groupEnter, selected: [] });
+      change({ ...state, entered: enter.dataset["groupEnter"], selected: [] });
       return;
     }
     const tool = target?.closest<HTMLButtonElement>("[data-tool]");
-    if (tool && !tool.disabled) runTool(tool.dataset.tool);
+    if (tool && !tool.disabled) runTool(tool.dataset["tool"]);
   };
   /** 図の中身の倍率と、ポインターの位置の図の中身の座標 */
   const stageScale = (): number => {
@@ -1636,7 +1636,7 @@ export const attachMapFlow = ({
     const hit = target?.closest<SVGPathElement>(".map-wire-hit[data-wire]");
     if (!hit) return;
     const wire = applyWireShifts({ layout, state }).wires.find(
-      (item) => item.id === hit.dataset.wire,
+      (item) => item.id === hit.dataset["wire"],
     );
     hit.style.cursor = wire
       ? segmentCursor({ wire, point: stagePoint(event) })

@@ -20,7 +20,10 @@ export const useLinkClicks = (api: VsCodeApi): void => {
       const opener = target?.closest<HTMLElement>('[data-action="openAsset"]');
       if (opener) {
         stop(event);
-        api.postMessage({ type: "openAsset", path: opener.dataset.path ?? "" });
+        api.postMessage({
+          type: "openAsset",
+          path: opener.dataset["path"] ?? "",
+        });
         return;
       }
       const link = target?.closest("a[href]");

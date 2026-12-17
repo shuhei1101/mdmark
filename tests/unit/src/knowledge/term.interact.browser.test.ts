@@ -197,12 +197,12 @@ test("test_attach_term_tips_copy_command", async () => {
   // 検証: 記載して、コピーしたことをボタンとスクリーンリーダー向けの要素で通知し、ツールチップを開いたままにする
   expect(writeText).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith("npm run test:unit");
-  expect(button.dataset.state).toBe("copied");
+  expect(button.dataset["state"]).toBe("copied");
   expect(button.textContent).toContain("コピーしました");
   expect(status.textContent).toBe("コマンドをコピーしました");
   expect(wrap.classList.contains("is-open")).toBe(true);
   await vi.advanceTimersByTimeAsync(2000);
-  expect(button.dataset.state).toBe("idle");
+  expect(button.dataset["state"]).toBe("idle");
   expect(button.textContent).toContain("コピー");
   expect(button.textContent).not.toContain("コピーしました");
   expect(status.textContent).toBe("");
@@ -235,7 +235,7 @@ test("test_attach_term_tips_copy_command_denied", async () => {
   await vi.advanceTimersByTimeAsync(2000);
   window.removeEventListener("unhandledrejection", onRejection);
   // 検証: 失敗の通知が 2 秒たっても残り、未処理の例外が無い
-  expect(button?.dataset.state).toBe("failed");
+  expect(button?.dataset["state"]).toBe("failed");
   expect(button?.textContent).toContain("コピーできませんでした");
   expect(status?.textContent).toBe("コマンドをコピーできませんでした");
   expect(rejections).toHaveLength(0);

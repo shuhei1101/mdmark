@@ -35,7 +35,7 @@ test("test_normal", async () => {
   // 検証
   expect(result.code).toBe(0);
   const keys = byKey(result.stdout);
-  expect(keys.get("features.table")?.current).toBe(false);
+  expect(keys.get("features.table")?.["current"]).toBe(false);
   for (const key of [
     "config.cascade",
     "serve.tmuxSession",
@@ -66,8 +66,8 @@ test("test_normal_when_config", async () => {
   // 検証
   expect(result.code).toBe(0);
   const keys = byKey(result.stdout);
-  expect(keys.get("features.table")?.current).toBeNull();
-  expect(keys.get("features.table")?.inherited).toBe(false);
+  expect(keys.get("features.table")?.["current"]).toBeNull();
+  expect(keys.get("features.table")?.["inherited"]).toBe(false);
   expect(keys.has("config.cascade")).toBe(false);
   expect(keys.has("serve.tmuxSession")).toBe(false);
   expect(keys.has("serve.launcher")).toBe(false);

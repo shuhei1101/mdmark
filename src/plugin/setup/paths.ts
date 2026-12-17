@@ -59,7 +59,7 @@ const expandHome = ({
 
 /** 環境変数から、端末の設定・状態の配置場所・ログ・settings.json のパスとポートを決める */
 export const resolveSetupPaths = (env: NodeJS.ProcessEnv): SetupPaths => {
-  const home = env.HOME || homedir();
+  const home = env["HOME"] || homedir();
   const expanded = (name: string) => {
     const value = env[name];
     return value ? expandHome({ value, home }) : undefined;
@@ -91,7 +91,7 @@ const readServeValue = ({
   settings: Record<string, unknown> | undefined;
   key: string;
 }): unknown => {
-  const serve = settings?.serve;
+  const serve = settings?.["serve"];
   return isRecord(serve) ? serve[key] : undefined;
 };
 
@@ -127,9 +127,9 @@ export const resolveUnitPath = ({
   env: NodeJS.ProcessEnv;
   unit: string;
 }): string => {
-  const home = env.HOME || homedir();
-  const config = env.XDG_CONFIG_HOME
-    ? expandHome({ value: env.XDG_CONFIG_HOME, home })
+  const home = env["HOME"] || homedir();
+  const config = env["XDG_CONFIG_HOME"]
+    ? expandHome({ value: env["XDG_CONFIG_HOME"], home })
     : join(home, ".config");
   return join(config, "systemd", "user", `${unit}.service`);
 };

@@ -36,8 +36,8 @@ if (import.meta.main) {
   const packagePath = join(import.meta.dirname, "..", "package.json");
   const manifest: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
   const version =
-    isRecord(manifest) && typeof manifest.version === "string"
-      ? manifest.version
+    isRecord(manifest) && typeof manifest["version"] === "string"
+      ? manifest["version"]
       : "";
   const result = checkReleaseTag({ tag: process.argv[2] ?? "", version });
   if (!result.ok) {

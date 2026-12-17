@@ -155,7 +155,7 @@ const setCopyState = ({
   button: HTMLElement;
   state: TermTipCopyState;
 }): void => {
-  button.dataset.state = state;
+  button.dataset["state"] = state;
   button.innerHTML = renderTermTipCopy(state);
   const status = button
     .closest(".mdmark-term-tip-section")

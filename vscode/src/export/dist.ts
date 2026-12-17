@@ -125,7 +125,7 @@ export const loadDistRenderer = async ({
   // 拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
   const specifier = pathToFileURL(file).href;
   const module: Record<string, unknown> = await import(specifier);
-  const renderForMount = module.renderForMount;
+  const renderForMount = module["renderForMount"];
   if (!isRenderForMount(renderForMount)) return { kind: "unsupported" };
   return { kind: "ok", renderForMount };
 };

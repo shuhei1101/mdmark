@@ -73,7 +73,7 @@ const attachSection = ({
   button.setAttribute("aria-controls", body.id);
   button.append(...[...heading.childNodes].filter((node) => node !== anchor));
   heading.prepend(button);
-  const marker = body.dataset.section ?? "open";
+  const marker = body.dataset["section"] ?? "open";
   /** 読者が変えた開閉を記録へ書く */
   const remember = (open: boolean): void => {
     states?.set(body.id, { open, marker });
@@ -288,7 +288,7 @@ const rowDetailKey = ({
   const base =
     tableKeys.get(table) ?? partKey({ root, part: table, kind: "row-detail" });
   tableKeys.set(table, base);
-  return `${base}|${details[0]?.dataset.row ?? ""}`;
+  return `${base}|${details[0]?.dataset["row"] ?? ""}`;
 };
 
 /** 詳細を持つ行 1 つに開閉のボタンを配置し、記録のとおりに開閉する。元に戻す関数を返却する */

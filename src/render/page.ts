@@ -37,7 +37,7 @@ export const readPageSettings = (options: MarkOptions[]): PageSettings => {
     if (oneOf(COLOR_THEMES)(theme)) {
       settings.theme = theme;
     }
-    const mode = isRecord(toc) ? toc.mode : undefined;
+    const mode = isRecord(toc) ? toc["mode"] : undefined;
     if (oneOf(SIDE_TOC_MODES)(mode)) {
       settings.toc = mode;
     }

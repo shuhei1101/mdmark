@@ -113,9 +113,9 @@ test("test_attach_map_list_when_keyboard", async () => {
   group.focus();
   press({ target: group, key: "ArrowLeft" });
   expect(group.getAttribute("aria-expanded")).toBe("false");
-  expect(visibleItems(range).some((item) => item.dataset.id === "mount")).toBe(
-    false,
-  );
+  expect(
+    visibleItems(range).some((item) => item.dataset["id"] === "mount"),
+  ).toBe(false);
   press({ target: group, key: "ArrowRight" });
   expect(group.getAttribute("aria-expanded")).toBe("true");
   press({ target: group, key: "End" });

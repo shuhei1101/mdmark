@@ -27,4 +27,4 @@ export const entryOf = <V>({
 
 /** 例外の `code`（Node の `ErrnoException` の `ENOENT` など。無ければ `undefined`） */
 export const errorCodeOf = (error: unknown): unknown =>
-  isRecord(error) ? error.code : undefined;
+  isRecord(error) ? error["code"] : undefined;

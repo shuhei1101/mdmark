@@ -25,11 +25,11 @@ export type TableTreeHandle = {
 
 /** 行の計画を DOM の行から作る */
 const planOf = (row: HTMLTableRowElement): TreeRowPlan => {
-  const path = row.dataset.path ?? "";
+  const path = row.dataset["path"] ?? "";
   return {
     path,
-    parent: row.dataset.parent ?? "",
-    depth: Number(row.dataset.depth ?? 0),
+    parent: row.dataset["parent"] ?? "",
+    depth: Number(row.dataset["depth"] ?? 0),
     name: row.querySelector(".mdmark-tree-name")?.textContent ?? "",
     virtual: row.classList.contains("is-virtual"),
     hasChildren: row.classList.contains("has-children"),
@@ -58,7 +58,7 @@ const insertToggle = ({
     const template = document.createElement("template");
     template.innerHTML = renderTreeTools({
       kind: "toggle",
-      path: row.dataset.path ?? "",
+      path: row.dataset["path"] ?? "",
       expanded: true,
     });
     element = template.content.firstElementChild;
@@ -123,7 +123,7 @@ const attachRowTools = ({
   }
   const added = [
     ...insertToggle({ cell, row }),
-    ...insertTipAndCopy({ cell, name, path: row.dataset.path ?? "", tipId }),
+    ...insertTipAndCopy({ cell, name, path: row.dataset["path"] ?? "", tipId }),
   ];
   const tip = added.find((element) => element.id === tipId) as HTMLElement;
   const show = (): void => {
@@ -195,7 +195,7 @@ const labelToggle = ({
     return;
   }
   toggle.setAttribute("aria-expanded", String(expanded));
-  const label = `${row.dataset.path ?? ""} を${expanded ? "畳む" : "開く"}`;
+  const label = `${row.dataset["path"] ?? ""} を${expanded ? "畳む" : "開く"}`;
   toggle.setAttribute("aria-label", label);
   toggle.title = label;
 };
@@ -204,7 +204,7 @@ const labelToggle = ({
 const foldablePaths = (rows: HTMLTableRowElement[]): string[] => {
   return rows
     .filter((row) => row.classList.contains("has-children"))
-    .map((row) => row.dataset.path ?? "");
+    .map((row) => row.dataset["path"] ?? "");
 };
 
 /** 選んだ行と同じ親の行と、その子孫の行の、選んだ行の深さの罫線を強調する */
@@ -215,15 +215,15 @@ const activateGuides = ({
   rows: HTMLTableRowElement[];
   selected: HTMLTableRowElement;
 }): void => {
-  const parent = selected.dataset.parent ?? "";
-  const depth = Number(selected.dataset.depth ?? 0);
-  const siblings = rows.filter((row) => row.dataset.parent === parent);
+  const parent = selected.dataset["parent"] ?? "";
+  const depth = Number(selected.dataset["depth"] ?? 0);
+  const siblings = rows.filter((row) => row.dataset["parent"] === parent);
   const scope = rows.filter((candidate) => {
-    const path = candidate.dataset.path ?? "";
+    const path = candidate.dataset["path"] ?? "";
     return (
-      candidate.dataset.parent === parent ||
+      candidate.dataset["parent"] === parent ||
       siblings.some((sibling) =>
-        path.startsWith(`${sibling.dataset.path ?? ""}.`),
+        path.startsWith(`${sibling.dataset["path"] ?? ""}.`),
       )
     );
   });
@@ -330,7 +330,7 @@ export const attachTableTree = ({
     const status = button.querySelector<HTMLElement>(
       ".mdmark-tree-copy-status",
     );
-    const done = await copyText(row.dataset.path ?? "");
+    const done = await copyText(row.dataset["path"] ?? "");
     if (status) {
       status.textContent = done ? "コピーしました" : "コピーできませんでした";
       setTimeout(() => {
@@ -348,7 +348,7 @@ export const attachTableTree = ({
   ];
   const cleanups: Array<() => void> = [];
   const descendantsOf = (path: string): HTMLTableRowElement[] =>
-    rows.filter((row) => (row.dataset.path ?? "").startsWith(`${path}.`));
+    rows.filter((row) => (row.dataset["path"] ?? "").startsWith(`${path}.`));
 
   // ─── ボタンとツールチップ ───
   for (const [index, row] of rows.entries()) {
@@ -365,13 +365,13 @@ export const attachTableTree = ({
   /** 祖先のどれかが畳まれているか */
   const collapsed = new Set<string>();
   const hiddenByFold = (row: HTMLTableRowElement): boolean => {
-    let parent = row.dataset.parent ?? "";
+    let parent = row.dataset["parent"] ?? "";
     while (parent !== "") {
       if (collapsed.has(parent)) {
         return true;
       }
       parent =
-        rows.find((r) => r.dataset.path === parent)?.dataset.parent ?? "";
+        rows.find((r) => r.dataset["path"] === parent)?.dataset["parent"] ?? "";
     }
     return false;
   };
@@ -400,7 +400,7 @@ export const attachTableTree = ({
     row: HTMLTableRowElement;
     result: ReturnType<typeof filterTreeRows>;
   }): boolean => {
-    const path = row.dataset.path ?? "";
+    const path = row.dataset["path"] ?? "";
     const folded = word === "" && hiddenByFold(row);
     const visible =
       matches(row) && (word === "" ? !folded : result.keep.has(path));
@@ -428,7 +428,7 @@ export const attachTableTree = ({
       }
     }
     for (const row of rows) {
-      labelToggle({ row, expanded: !collapsed.has(row.dataset.path ?? "") });
+      labelToggle({ row, expanded: !collapsed.has(row.dataset["path"] ?? "") });
     }
     return shown;
   };
@@ -458,7 +458,7 @@ export const attachTableTree = ({
     fold: boolean;
     deep: boolean;
   }): void => {
-    const path = row.dataset.path ?? "";
+    const path = row.dataset["path"] ?? "";
     const targets = deep
       ? [path, ...foldablePaths(descendantsOf(path))]
       : [path];
@@ -479,7 +479,7 @@ export const attachTableTree = ({
     row: HTMLTableRowElement;
     deep: boolean;
   }): void => {
-    const path = row.dataset.path ?? "";
+    const path = row.dataset["path"] ?? "";
     const targets = deep
       ? [path, ...foldablePaths(descendantsOf(path))]
       : [path];
@@ -508,7 +508,7 @@ export const attachTableTree = ({
       const shown = line.closest('[role="tabpanel"]')?.hasAttribute("hidden");
       line.classList.toggle(
         "is-linked",
-        path !== undefined && line.dataset.path === path && shown !== true,
+        path !== undefined && line.dataset["path"] === path && shown !== true,
       );
     }
   };
@@ -526,7 +526,7 @@ export const attachTableTree = ({
     if (next) {
       activateGuides({ rows, selected: next });
     }
-    linkExample(next?.dataset.path);
+    linkExample(next?.dataset["path"]);
   };
   for (const row of rows) {
     row.setAttribute("aria-selected", "false");
@@ -566,7 +566,7 @@ export const attachTableTree = ({
       ".mdmark-yaml-line[data-path]",
     );
     const row = rows.find(
-      (candidate) => candidate.dataset.path === line?.dataset.path,
+      (candidate) => candidate.dataset["path"] === line?.dataset["path"],
     );
     if (row && row !== selected) {
       select(row);
@@ -576,7 +576,7 @@ export const attachTableTree = ({
     example.addEventListener("click", onExampleClick);
     // タブを切り替えたら、開いたタブの見本にマーカーをもう一度付ける
     const panels = new MutationObserver(() => {
-      linkExample(selected?.dataset.path);
+      linkExample(selected?.dataset["path"]);
     });
     panels.observe(example, {
       subtree: true,

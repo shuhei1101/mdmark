@@ -31,7 +31,7 @@ export const createMdmark = (
     elements.push(element);
     for (let line = 0; line < BLOCK_COUNT; line += 1) {
       const block = document.createElement("div");
-      block.dataset.sourceLine = String(line);
+      block.dataset["sourceLine"] = String(line);
       block.style.height = `${BLOCK_HEIGHT}px`;
       element.append(block);
     }
@@ -119,7 +119,7 @@ export const createRoot = ({
 }): HTMLElement => {
   const root = document.createElement("div");
   root.id = "mdmark-preview";
-  root.dataset.configPath = "mdmark.config.yaml";
+  root.dataset["configPath"] = "mdmark.config.yaml";
   Object.assign(root.dataset, dataset);
   document.body.append(root);
   placed.push(root);

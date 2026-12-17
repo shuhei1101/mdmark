@@ -131,7 +131,7 @@ test("test_read_images", async () => {
   const tokens = await imageTokens({ markdown });
   const { html } = renderDoc({ markdown });
   // 検証
-  expect(tokens[0]?.meta?.mdmarkImage).toMatchObject({
+  expect(tokens[0]?.meta?.["mdmarkImage"]).toMatchObject({
     width: "300px",
     align: "center",
   });
@@ -172,7 +172,8 @@ test("test_read_images_when_unreadable", async () => {
     expect(warning).toContain(text);
   }
   expect(
-    unchecked<ImageAttributes | undefined>(tokens[0]?.meta?.mdmarkImage)?.align,
+    unchecked<ImageAttributes | undefined>(tokens[0]?.meta?.["mdmarkImage"])
+      ?.align,
   ).toBe("center");
 });
 
@@ -362,7 +363,9 @@ test("test_read_images_when_table_cell", async () => {
   // 検証
   const meta = (src: string) =>
     unchecked<ImageAttributes | undefined>(
-      tokens.find((token) => token.attrGet("src") === src)?.meta?.mdmarkImage,
+      tokens.find((token) => token.attrGet("src") === src)?.meta?.[
+        "mdmarkImage"
+      ],
     );
   expect(meta("m1.mp4")?.opener).toBe(true);
   expect(meta("chart.png")?.opener).toBe(false);
@@ -383,7 +386,8 @@ test("test_read_images_when_opener_unreadable", async () => {
   // 検証
   for (const token of tokens) {
     expect(
-      unchecked<ImageAttributes | undefined>(token.meta?.mdmarkImage)?.opener,
+      unchecked<ImageAttributes | undefined>(token.meta?.["mdmarkImage"])
+        ?.opener,
     ).toBe(false);
   }
   const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });

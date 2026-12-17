@@ -70,7 +70,7 @@ export const runSessionStart = async ({
       await writePrompt({
         root,
         id: PROMPT_PORT_INVALID,
-        vars: { value: env.MDMARK_PORT ?? "" },
+        vars: { value: env["MDMARK_PORT"] ?? "" },
         stdout,
       });
       return 0;

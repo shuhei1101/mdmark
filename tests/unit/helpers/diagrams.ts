@@ -123,7 +123,7 @@ export const INQUIRY_GROUPS_TEXT: string = (() => {
     hint: "メールの受け取りから返信までを受け持つ範囲",
   };
   definition.lanes = definition.lanes.map((lane) =>
-    lane.kind === "llm"
+    lane["kind"] === "llm"
       ? { ...lane, hint: "返信の種類を選び、下書きを作成する" }
       : lane,
   );

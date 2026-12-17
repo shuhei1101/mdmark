@@ -131,7 +131,7 @@ test("test_normal_when_extension_marks", async () => {
     name: "太字の拡張",
     directive: "pure-bold",
     load,
-    toMarkdown: (value) => `**${String(value.options.target)}**`,
+    toMarkdown: (value) => `**${String(value.options["target"])}**`,
   });
   registerExtension({
     name: "フックの無い拡張",

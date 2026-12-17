@@ -68,7 +68,7 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
   // 閉じたセクションの中の行へは、`attachTables` が行へ送信する前に `attachSections` がセクションを開いておく
-  const sections = features.sections === true;
+  const sections = features["sections"] === true;
   const rowDetails = features["row-details"] === true;
   if (sections || rowDetails) {
     detachers.push(
@@ -83,7 +83,7 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
       }),
     );
   }
-  if (features.table === true) {
+  if (features["table"] === true) {
     // 列の幅は行内のコードを区切った後に測る
     wrapTableCodes(root);
     detachers.push(
@@ -104,13 +104,13 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
   // 見出し行は表の機能のオン・オフによらず、全ての表で留める
   detachers.push(attachStickyRows(root));
   // RAW のボタンは、表の操作の帯ができてからその帯に追加する
-  if (features.csv === true) {
+  if (features["csv"] === true) {
     detachers.push(attachCsvRaw(root));
   }
-  if (features.wide === true) {
+  if (features["wide"] === true) {
     detachers.push(attachWideToggles(root));
   }
-  if (features.tabs === true) {
+  if (features["tabs"] === true) {
     detachers.push(
       attachTabs({
         root,
@@ -121,7 +121,7 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
       }),
     );
   }
-  if (features.compare === true) {
+  if (features["compare"] === true) {
     detachers.push(
       attachCompare({ root, options: { attach: context.attachContent } }),
     );
@@ -133,14 +133,14 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
 const attachBlocks = (context: InteractionContext): Array<() => void> => {
   const { root, features, placement, partStates } = context;
   const detachers: Array<() => void> = [];
-  if (features.code === true) {
+  if (features["code"] === true) {
     detachers.push(attachCodeCopy(root));
     detachers.push(attachCodeFolds({ root, states: partStates }));
   }
-  if (features.tree === true) {
+  if (features["tree"] === true) {
     detachers.push(attachFileTrees({ root, states: partStates }));
   }
-  if (features.code === true || features.tree === true) {
+  if (features["code"] === true || features["tree"] === true) {
     detachers.push(
       attachCodeWraps({
         root,
@@ -148,14 +148,14 @@ const attachBlocks = (context: InteractionContext): Array<() => void> => {
           defaultWrap: context.codeWrap,
           partStates,
           blocks: {
-            code: features.code === true,
-            tree: features.tree === true,
+            code: features["code"] === true,
+            tree: features["tree"] === true,
           },
         },
       }),
     );
   }
-  if (features.diagrams === true) {
+  if (features["diagrams"] === true) {
     detachers.push(
       attachDiagrams({
         root,
@@ -167,10 +167,10 @@ const attachBlocks = (context: InteractionContext): Array<() => void> => {
       attachParams({ root, definitions: context.paramDefinitions }),
     );
   }
-  if (features.footnotes === true || features.annotations === true) {
+  if (features["footnotes"] === true || features["annotations"] === true) {
     detachers.push(attachFootnotes({ root, placement }));
   }
-  if (features.glossary === true || features.backlinks === true) {
+  if (features["glossary"] === true || features["backlinks"] === true) {
     detachers.push(attachTermTips({ root, placement }));
   }
   return detachers;
@@ -182,13 +182,13 @@ const attachImagesAndVideos = (
 ): Array<() => void> => {
   const { root, features } = context;
   const detachers: Array<() => void> = [];
-  if (features.lightbox === true) {
+  if (features["lightbox"] === true) {
     detachers.push(attachLightbox(root));
   }
-  if (features.images === true || features.media === true) {
+  if (features["images"] === true || features["media"] === true) {
     detachers.push(attachMediaRatios({ root }));
   }
-  if (features.media === true) {
+  if (features["media"] === true) {
     detachers.push(
       attachMediaModal({ root, mediaAutoplay: context.mediaAutoplay }),
     );
@@ -203,10 +203,10 @@ const attachImagesAndVideos = (
 const attachMedia = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
-  if (features.html === true) {
+  if (features["html"] === true) {
     detachers.push(attachEmbeddedHtml(root));
     // ヒントのマーカーと中身は、`hints` がオンのときだけ `render` が出す。操作もオンのときだけ付ける
-    if (features.hints === true) {
+    if (features["hints"] === true) {
       for (const embedded of ownedElements<HTMLElement>({
         root,
         selector: "div.mdmark-html",
@@ -225,7 +225,7 @@ const attachMedia = (context: InteractionContext): Array<() => void> => {
     detachers.push(attachDetailsStates({ root, states: partStates }));
   }
   // GIF の包みは拡大のボタンごと包むため、拡大の後に付ける
-  if (features.gif === true) {
+  if (features["gif"] === true) {
     detachers.push(attachGifs(root));
   }
   return detachers;

@@ -187,18 +187,17 @@ test("test_normalize_index_matches_json_schema", async () => {
     expect(object.additionalProperties).toBe(false);
   }
   // 文書のタグの要素は、文字列か `name` が必須で `main` を持つオブジェクト
-  expect(docProperties.tags?.items).toMatchObject({
+  expect(docProperties["tags"]?.items).toMatchObject({
     anyOf: [
       { type: "string" },
       { type: "object", required: ["name"], additionalProperties: false },
     ],
   });
-  expect(alternativeKeysOf({ property: docProperties.tags, at: 1 })).toEqual([
-    "name",
-    "main",
-  ]);
+  expect(alternativeKeysOf({ property: docProperties["tags"], at: 1 })).toEqual(
+    ["name", "main"],
+  );
   // 文書の関連の要素は、文字列か `to`・`type`・`when` が必須で `paths` を持つオブジェクトで、件数の上限を配置しない
-  expect(docProperties.related?.items).toMatchObject({
+  expect(docProperties["related"]?.items).toMatchObject({
     anyOf: [
       { type: "string" },
       {
@@ -219,10 +218,10 @@ test("test_normalize_index_matches_json_schema", async () => {
       },
     ],
   });
-  expect(alternativeKeysOf({ property: docProperties.related, at: 1 })).toEqual(
-    ["to", "type", "when", "paths"],
-  );
-  expect(docProperties.related?.maxItems).toBeUndefined();
+  expect(
+    alternativeKeysOf({ property: docProperties["related"], at: 1 }),
+  ).toEqual(["to", "type", "when", "paths"]);
+  expect(docProperties["related"]?.maxItems).toBeUndefined();
 });
 
 // 文字列・オブジェクトの文書のタグをそのまま返却する（正常系）

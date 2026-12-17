@@ -595,8 +595,8 @@ export const checkIndex = ({
   });
   const index: MdmarkIndex = { ...normalized, docs: supplemented.docs };
   // 検査で除かれる前の `docs` の並びでの位置を、ずれの場所に使用する（補った文書は元の文書の位置）
-  const rawDocs = isRecord(indexArg) ? indexArg.docs : undefined;
-  const terms = isRecord(indexArg) ? indexArg.terms : undefined;
+  const rawDocs = isRecord(indexArg) ? indexArg["docs"] : undefined;
+  const terms = isRecord(indexArg) ? indexArg["terms"] : undefined;
   const rawTerms: unknown[] = Array.isArray(terms) ? terms : [];
   const rawPositionOf = (doc: MdmarkIndexDoc): number =>
     Array.isArray(rawDocs) ? rawDocs.indexOf(doc) : -1;

@@ -426,7 +426,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     body: [],
   };
   const renderRowLead = (comment: MdmarkCommentListItem): Node => {
-    calls.lead?.push(comment);
+    calls["lead"]?.push(comment);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "app-lead";
@@ -434,7 +434,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     return button;
   };
   const renderRowFooter = (comment: MdmarkCommentListItem): Node => {
-    calls.footer?.push(comment);
+    calls["footer"]?.push(comment);
     const footer = document.createElement("div");
     footer.className = "app-footer";
     const button = document.createElement("button");
@@ -444,7 +444,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     return footer;
   };
   const renderBody = (comment: MdmarkCommentListItem): Node => {
-    calls.body?.push(comment);
+    calls["body"]?.push(comment);
     const details = document.createElement("details");
     details.className = "app-body";
     const summary = document.createElement("summary");

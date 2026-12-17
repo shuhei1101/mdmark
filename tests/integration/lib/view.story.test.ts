@@ -288,7 +288,7 @@ test("test_board_selected", async () => {
     page
       .locator('.mdmark-view-card[aria-current="true"]')
       .evaluateAll((cards) =>
-        cards.map((card) => (card as HTMLElement).dataset.key),
+        cards.map((card) => (card as HTMLElement).dataset["key"]),
       ),
   ).resolves.toEqual(["T2"]);
   const [selected, other] = await page.evaluate(() =>
@@ -311,7 +311,7 @@ test("test_table_selected", async () => {
     page
       .locator('.mdmark-view-table tr[aria-selected="true"]')
       .evaluateAll((rows) =>
-        rows.map((row) => (row as HTMLElement).dataset.key),
+        rows.map((row) => (row as HTMLElement).dataset["key"]),
       ),
   ).resolves.toEqual(["T2"]);
   const [selected, other] = await page.evaluate(() =>

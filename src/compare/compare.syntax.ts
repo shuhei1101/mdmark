@@ -31,7 +31,9 @@ export const readCompareOptions = (
   mark: Mark,
 ): { mode: CompareMode; collapse: CollapseMode; title?: string } => {
   const { collapse, title } = readCollapse(mark.options);
-  const mode = isCompareMode(mark.options.mode) ? mark.options.mode : "tabs";
+  const mode = isCompareMode(mark.options["mode"])
+    ? mark.options["mode"]
+    : "tabs";
   return { mode, collapse, ...(title === undefined ? {} : { title }) };
 };
 
@@ -73,7 +75,7 @@ const nameOf = ({
     : state.md.renderer.renderInline(
         (inline.children ?? []).filter(
           (child) =>
-            (child.meta satisfies { role?: string } | null)?.role !==
+            (child.meta satisfies { role?: string } | null)?.["role"] !==
             "heading-anchor",
         ),
         state.md.options,

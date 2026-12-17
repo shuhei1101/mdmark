@@ -26,10 +26,10 @@ test("test_read_mermaid_styles", async () => {
     classTarget: "class",
   });
   // 検証
-  expect(styles.nodes.A).toEqual({ fill: "#f9f", stroke: "#c3c" });
-  expect(styles.nodes.D).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
-  expect(styles.nodes.E).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
-  expect(styles.nodes.B).toEqual({ fill: "rgb(255,0,0)" });
+  expect(styles.nodes["A"]).toEqual({ fill: "#f9f", stroke: "#c3c" });
+  expect(styles.nodes["D"]).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
+  expect(styles.nodes["E"]).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
+  expect(styles.nodes["B"]).toEqual({ fill: "rgb(255,0,0)" });
   expect(styles.wires[1]).toEqual({ stroke: "#d33" });
 });
 
@@ -49,8 +49,8 @@ test("test_read_mermaid_styles_when_ignored", async () => {
     classTarget: "class",
   });
   // 検証
-  expect(styles.nodes.A).toEqual({ fill: "#eee" });
-  expect(styles.nodes.B).toEqual({ fill: "#eee" });
+  expect(styles.nodes["A"]).toEqual({ fill: "#eee" });
+  expect(styles.nodes["B"]).toEqual({ fill: "#eee" });
   expect(styles.defaultWire).toEqual({ stroke: "#999" });
 });
 

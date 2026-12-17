@@ -119,9 +119,9 @@ test("test_render_view_board_icons", async () => {
   expect(heads).toHaveLength(3);
   expect(heads[0]).toContain(VIEW_ICON_PATHS["circle-dashed"]);
   expect(heads[0]).not.toContain(VIEW_ICON_PATHS["circle-dot"]);
-  expect(heads[1]).toContain(VIEW_ICON_PATHS.archive);
+  expect(heads[1]).toContain(VIEW_ICON_PATHS["archive"]);
   expect(heads[1]).not.toContain(VIEW_ICON_PATHS["circle-check"]);
-  expect(heads[2]).toContain(VIEW_ICON_PATHS.circle);
+  expect(heads[2]).toContain(VIEW_ICON_PATHS["circle"]);
   expect(heads[2]).not.toContain(VIEW_ICON_PATHS["circle-dashed"]);
 });
 

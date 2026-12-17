@@ -67,7 +67,7 @@ export const prepareModules = async ({
     // 評価で例外を投げる・登録できない拡張は飛ばし、ほかの拡張と描画は続ける（マーカーは知らないマーカーとして取り除かれる）
     try {
       const module: unknown = await load();
-      const extension = isRecord(module) ? module.default : undefined;
+      const extension = isRecord(module) ? module["default"] : undefined;
       if (!isMdmarkExtension(extension)) {
         throw new TypeError("既定の書き出しが拡張ではありません");
       }

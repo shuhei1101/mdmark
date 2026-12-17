@@ -67,8 +67,8 @@ const wideOpen = ({
     return [warningBlock({ state, warning: unclosedWarning(mark) })];
   }
   const opened =
-    typeof mark.options.open === "boolean"
-      ? mark.options.open
+    typeof mark.options["open"] === "boolean"
+      ? mark.options["open"]
       : markDefaults("wide").open;
   const rangeState = opened ? "wide" : "narrow";
   const [head = ""] = splitSlots(

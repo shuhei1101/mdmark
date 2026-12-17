@@ -351,7 +351,7 @@ const convertMark = ({
   if (name !== "code") {
     return inner;
   }
-  const title = typeof options.title === "string" ? options.title : "";
+  const title = typeof options["title"] === "string" ? options["title"] : "";
   const fences = convertFences(inner);
   return title === "" ? fences : [`**${title}**`, "", ...fences];
 };

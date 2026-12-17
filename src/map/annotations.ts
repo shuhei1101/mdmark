@@ -10,7 +10,7 @@ const scopeOf = (range: HTMLElement): ParentNode =>
 
 /** 範囲の `data-map-annotations` の、注記の ID から番号への対応（無ければ空） */
 const numbersOf = (range: HTMLElement): Record<string, number> => {
-  const raw = range.dataset.mapAnnotations;
+  const raw = range.dataset["mapAnnotations"];
   if (raw === undefined) return {};
   const parsed: unknown = JSON.parse(raw);
   if (!isRecord(parsed)) return {};

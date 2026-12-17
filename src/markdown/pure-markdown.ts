@@ -165,7 +165,7 @@ const headingsOf = ({
 
 /** 機能がオンの `fig` のマーカーの ID。それ以外のブロックは `undefined` */
 const figIdOf = (block: PureBlock): string | undefined => {
-  const id = block.mark?.options.id;
+  const id = block.mark?.options["id"];
   const fig = block.kind === "mark" && !block.off && block.mark?.name === "fig";
   return fig && typeof id === "string" && id !== "" ? id : undefined;
 };
@@ -562,7 +562,7 @@ const convertMarkBlock = async ({
     return convertInclude({ block, context });
   }
   if (name === "fig") {
-    const id = typeof options.id === "string" ? `fig-${options.id}` : "";
+    const id = typeof options["id"] === "string" ? `fig-${options["id"]}` : "";
     const label = context.numbers.get(id);
     return label === undefined ? [] : [`**${label}**`];
   }

@@ -130,7 +130,7 @@ const measureItems = (stage: HTMLElement): Map<string, Size> => {
   for (const element of stage.querySelectorAll<HTMLElement>(
     ".map-mindmap-item",
   )) {
-    const key = element.dataset.node ?? "";
+    const key = element.dataset["node"] ?? "";
     const width = element.style.width;
     const minHeight = element.style.minHeight;
     element.style.width = "";
@@ -145,7 +145,9 @@ const measureItems = (stage: HTMLElement): Map<string, Size> => {
     const side = Math.max(size.width, size.height);
     sizes.set(
       key,
-      element.dataset.shape === "circle" ? { width: side, height: side } : size,
+      element.dataset["shape"] === "circle"
+        ? { width: side, height: side }
+        : size,
     );
   }
   return sizes;
@@ -180,7 +182,7 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
   }
   const item = element.closest<HTMLElement>(".map-mindmap-item");
   if (!element.matches(".mdmark-diagram-node-hit") || !item) return undefined;
-  return `.map-mindmap-item[data-node="${CSS.escape(item.dataset.node ?? "")}"] > .mdmark-diagram-node-hit`;
+  return `.map-mindmap-item[data-node="${CSS.escape(item.dataset["node"] ?? "")}"] > .mdmark-diagram-node-hit`;
 };
 
 /** 根の子孫のうち、子を持つ項目の `stateKey` */
@@ -199,7 +201,7 @@ const collapsibleKeys = (mindmap: Mindmap): string[] => {
 
 /** 範囲の図の番号・Mermaid・補足を読む */
 const readMindmapRange = (range: HTMLElement) => ({
-  index: Number(range.dataset.map ?? "1"),
+  index: Number(range.dataset["map"] ?? "1"),
   mindmap: parseMindmap(range.querySelector("code")?.textContent ?? ""),
   data: parseMapData(
     range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
@@ -329,7 +331,7 @@ export const attachMapMindmap = ({
     annotations: readMapAnnotations({ range, notes }),
     frameId: `map-${index}`,
     terms: termsOf(range),
-    hints: config.features.hints === true,
+    hints: config.features["hints"] === true,
     arrange: args.arrange ?? markDefaults("map").arrange,
   };
   // クエリの map-n と記録の entered は使用しない
@@ -468,12 +470,12 @@ export const attachMapMindmap = ({
   const clickControl = (target: Element | undefined): boolean => {
     const toggle = target?.closest<HTMLElement>("[data-mindmap-toggle]");
     if (toggle) {
-      toggleCollapsed(toggle.dataset.mindmapToggle ?? "");
+      toggleCollapsed(toggle.dataset["mindmapToggle"] ?? "");
       return true;
     }
     const tool = target?.closest<HTMLButtonElement>("[data-tool]");
     if (!tool || tool.disabled) return false;
-    runTool(tool.dataset.tool);
+    runTool(tool.dataset["tool"]);
     return true;
   };
   const onClick = (event: MouseEvent) => {
@@ -482,7 +484,8 @@ export const attachMapMindmap = ({
     if (clickControl(target)) return;
     pressed = null;
     if (!target || !selectsItem(target)) return;
-    const key = target.closest<HTMLElement>(".map-mindmap-item")?.dataset.node;
+    const key =
+      target.closest<HTMLElement>(".map-mindmap-item")?.dataset["node"];
     if (key !== undefined) toggleSelected(key);
   };
   const onKeyDown = (event: KeyboardEvent) => {
@@ -493,7 +496,8 @@ export const attachMapMindmap = ({
     }
     if (event.key !== "Enter" && event.key !== " ") return;
     if (!target?.matches(".mdmark-diagram-node-hit")) return;
-    const key = target.closest<HTMLElement>(".map-mindmap-item")?.dataset.node;
+    const key =
+      target.closest<HTMLElement>(".map-mindmap-item")?.dataset["node"];
     if (key === undefined) return;
     event.preventDefault();
     toggleSelected(key);

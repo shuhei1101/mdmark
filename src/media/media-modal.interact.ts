@@ -42,17 +42,17 @@ const modalHtmlOf = ({
   modalCount += 1;
   return renderMediaModal({
     id: `mdmark-media-modal-${modalCount}`,
-    kind: dataset.mediaKind === "audio" ? "audio" : "video",
-    src: dataset.mediaSrc ?? "",
+    kind: dataset["mediaKind"] === "audio" ? "audio" : "video",
+    src: dataset["mediaSrc"] ?? "",
     label: labelOf(opener),
-    ...(dataset.mediaCaption === undefined
+    ...(dataset["mediaCaption"] === undefined
       ? {}
-      : { caption: dataset.mediaCaption }),
-    ...(dataset.mediaPoster === undefined
+      : { caption: dataset["mediaCaption"] }),
+    ...(dataset["mediaPoster"] === undefined
       ? {}
-      : { poster: dataset.mediaPoster }),
-    muted: dataset.mediaMuted !== undefined,
-    loop: dataset.mediaLoop !== undefined,
+      : { poster: dataset["mediaPoster"] }),
+    muted: dataset["mediaMuted"] !== undefined,
+    loop: dataset["mediaLoop"] !== undefined,
     autoplay,
   });
 };

@@ -16,8 +16,8 @@ test("test_clear_git_local_env", () => {
   clearGitLocalEnv();
 
   // 検証
-  expect(process.env.GIT_DIR).toBeUndefined();
-  expect(process.env.GIT_COMMON_DIR).toBeUndefined();
-  expect(process.env.GIT_INDEX_FILE).toBeUndefined();
-  expect(process.env.GIT_AUTHOR_NAME).toBe("author");
+  expect(process.env["GIT_DIR"]).toBeUndefined();
+  expect(process.env["GIT_COMMON_DIR"]).toBeUndefined();
+  expect(process.env["GIT_INDEX_FILE"]).toBeUndefined();
+  expect(process.env["GIT_AUTHOR_NAME"]).toBe("author");
 });

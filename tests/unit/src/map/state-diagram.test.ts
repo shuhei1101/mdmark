@@ -95,5 +95,8 @@ test("test_parse_state_diagram_when_mermaid_syntax", async () => {
     (composite) => composite.parent === "Active",
   );
   expect(regions).toHaveLength(2);
-  expect(diagram.styles.nodes.Crash).toEqual({ fill: "#f00", color: "#fff" });
+  expect(diagram.styles.nodes["Crash"]).toEqual({
+    fill: "#f00",
+    color: "#fff",
+  });
 });

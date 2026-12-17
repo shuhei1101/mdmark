@@ -1042,7 +1042,7 @@ suite("プレビューを開く", () => {
     // 検証
     const [image] = await inspect({ selector: "img" });
     assert.strictEqual(image?.naturalWidth, 0);
-    assert.strictEqual(image?.attributes.alt, "外の画像");
+    assert.strictEqual(image?.attributes["alt"], "外の画像");
     assert.ok(
       (await inspect({ selector: "h1" })).some((item) =>
         item.text.includes("見出し"),
@@ -1138,7 +1138,7 @@ suite("プレビューを開く", () => {
       `読み込み中が ${Math.round(shownAfter)} ms で出た`,
     );
     const [loading] = await inspect({ selector: ".mdmark-preview-loading" });
-    assert.strictEqual(loading?.attributes.role, "status");
+    assert.strictEqual(loading?.attributes["role"], "status");
     assert.ok(loading?.text.includes("mdmark を読み込んでいます"));
     assert.strictEqual(
       (await inspect({ selector: '.mdmark-preview-loading svg[role="img"]' }))
@@ -1261,7 +1261,7 @@ suite("プレビューを開く", () => {
       Object.fromEntries(
         (await inspect({ selector: "audio, video" })).map((element) => [
           element.attributes["aria-label"],
-          element.attributes.src,
+          element.attributes["src"],
         ]),
       );
     await waitFor({
@@ -1340,7 +1340,7 @@ suite("プレビューを開く", () => {
       selector: "dialog.mdmark-media-modal video",
       play: true,
     });
-    assert.strictEqual(video?.attributes.src, url);
+    assert.strictEqual(video?.attributes["src"], url);
     const time = video?.currentTime ?? 0;
     assert.ok(time >= 0.5, `動画: ${time}`);
     assert.strictEqual(

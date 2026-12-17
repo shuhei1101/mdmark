@@ -398,7 +398,7 @@ test("test_normal_when_retired_diagram", async () => {
     ...el.querySelectorAll<HTMLElement>("figure.mdmark-diagram"),
   ];
   expect(figures).toHaveLength(1);
-  expect(figures[0]?.dataset.diagram).toBe("chart");
+  expect(figures[0]?.dataset["diagram"]).toBe("chart");
 });
 
 // 文書に記載したスクリプトを落として描き、実行しない（正常系）
@@ -863,7 +863,7 @@ test("test_normal_when_long_column_not_sortable", async () => {
   const heads = [...el.querySelectorAll<HTMLElement>("thead th")];
   // 検証
   expect(
-    find<HTMLElement>({ el, selector: ".mdmark-table" }).dataset.noSort,
+    find<HTMLElement>({ el, selector: ".mdmark-table" }).dataset["noSort"],
   ).toBe("2");
   expect(heads[2]?.querySelector("button.mdmark-sort")).toBeNull();
   expect(heads[2]?.querySelector("span.mdmark-th-label")?.textContent).toBe(
@@ -1122,7 +1122,7 @@ const labelInNameViolations = async (element: Element): Promise<string[]> => {
 /** 集計の行の計算の種類を、上から並べて返却する */
 const totalKinds = (el: Element): Array<string | undefined> => {
   return [...el.querySelectorAll<HTMLElement>("tfoot tr")].map(
-    (row) => row.dataset.totalKind,
+    (row) => row.dataset["totalKind"],
   );
 };
 
@@ -1130,7 +1130,7 @@ const totalKinds = (el: Element): Array<string | undefined> => {
 const totalRowTexts = (el: Element): Record<string, string[]> => {
   return Object.fromEntries(
     [...el.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map((row) => [
-      row.dataset.totalKind ?? "",
+      row.dataset["totalKind"] ?? "",
       [...row.cells].map((cell) =>
         (cell.textContent ?? "").replace(/\s+/g, ""),
       ),
@@ -1288,7 +1288,7 @@ test("test_normal_when_totals_selected", async () => {
   const hiddenKinds = (): Array<string | undefined> =>
     [...el.querySelectorAll<HTMLElement>("tfoot tr")]
       .filter((row) => row.hasAttribute("hidden"))
-      .map((row) => row.dataset.totalKind);
+      .map((row) => row.dataset["totalKind"]);
   // 実行・検証: 表のメニューの「集計」を押す
   const toggle = chooseTableMenuItem({ table: el, action: "totals" });
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -1472,7 +1472,7 @@ test("test_normal_when_table_copied_as_markdown", async () => {
   );
   const button = tableMenuButton(el);
   await vi.waitFor(() => {
-    expect(button.dataset.state).toBe("copied");
+    expect(button.dataset["state"]).toBe("copied");
   });
   expect(statusText(el)).toContain("Markdown の表");
   expect(statusText(el)).toContain("コピーしました");
@@ -1531,7 +1531,7 @@ test("test_normal_when_table_copy_denied", async () => {
     expect(textarea.selectionStart).toBe(0);
     expect(textarea.selectionEnd).toBe(textarea.value.length);
     expect(document.activeElement).toBe(textarea);
-    expect(button.dataset.state).toBe("failed");
+    expect(button.dataset["state"]).toBe("failed");
     expect(statusText(el)).toContain("コピーできませんでした");
     expect(statusText(el)).toContain("手動でコピー");
     expect(rejections).toHaveLength(0);
@@ -2727,7 +2727,7 @@ test("test_normal_when_markdown_code_previewed", async () => {
   expect(new Set(ids).size).toBe(ids.length);
   const tocIds = [
     ...el.querySelectorAll<HTMLElement>(".mdmark-side-toc-list a"),
-  ].map((link) => link.dataset.headingId ?? link.getAttribute("href"));
+  ].map((link) => link.dataset["headingId"] ?? link.getAttribute("href"));
   expect(tocIds.some((id) => String(id).includes("mdmark-preview-"))).toBe(
     false,
   );
@@ -3326,7 +3326,7 @@ test("test_normal_when_parts_kept_on_update", async () => {
   const treeRow = (path: string): HTMLTableRowElement => {
     const found = [
       ...el.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
-    ].find((row) => row.dataset.path === path);
+    ].find((row) => row.dataset["path"] === path);
     if (!found) {
       throw new Error(`行が無い: ${path}`);
     }
@@ -10272,14 +10272,14 @@ test("test_normal_when_tree_copied", async () => {
   // 検証
   expect(writeText).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith(COPY_TREE_LINES.join("\n"));
-  expect(button.dataset.state).toBe("copied");
+  expect(button.dataset["state"]).toBe("copied");
   expect(button.getAttribute("aria-label")).toBe("コピーしました");
   expect(find({ el: tree, selector: '[role="status"]' }).textContent).toContain(
     "コピーしました",
   );
   // 実行・検証: 2 秒たつとボタンが戻る
   await vi.advanceTimersByTimeAsync(2000);
-  expect(button.dataset.state).toBe("idle");
+  expect(button.dataset["state"]).toBe("idle");
   expect(button.getAttribute("aria-label")).toBe("コピー");
 });
 
@@ -11005,7 +11005,7 @@ test("test_normal_when_lightbox_zoomed", async () => {
   const zoomButton = find({ el: dialog, selector: '[data-tool="fit"]' });
   const toolLabels = () =>
     [...dialog.querySelectorAll<HTMLButtonElement>("button[data-tool]")].map(
-      (tool) => tool.dataset.tool,
+      (tool) => tool.dataset["tool"],
     );
   const fit = Math.min(1, stage.clientWidth / 1600, stage.clientHeight / 1000);
   // 検証: 収まる倍率で出す
@@ -11069,7 +11069,7 @@ test("test_normal_when_lightbox_pinched", async () => {
       const toolNames = () =>
         [...dialog.querySelectorAll<HTMLButtonElement>("button[data-tool]")]
           .filter((tool) => tool.getClientRects().length > 0)
-          .map((tool) => tool.dataset.tool);
+          .map((tool) => tool.dataset["tool"]);
       const opened = toolNames();
       const head = find<HTMLElement>({
         el: dialog,
@@ -11753,7 +11753,7 @@ test("test_normal_when_margin_marker_in_closed", async () => {
       expect(Math.abs(marginRect.top - contentRect.top)).toBeLessThanOrEqual(1);
       expect(marginRect.left).toBeGreaterThan(contentRect.right);
       const sectionMarker = markerOf({ el, quote: "閉じた箇所" });
-      expect(sectionMarker.dataset.closed).toBe("section");
+      expect(sectionMarker.dataset["closed"]).toBe("section");
       expect(sectionMarker.getAttribute("aria-label")).toBe(
         "コメント 「閉じた箇所」（閉じたセクションの中）",
       );
@@ -11766,7 +11766,7 @@ test("test_normal_when_margin_marker_in_closed", async () => {
         Math.abs(markerMiddle(sectionMarker) - lineMiddle(sectionOpener)),
       ).toBeLessThanOrEqual(1);
       const tabMarker = markerOf({ el, quote: "タブの箇所" });
-      expect(tabMarker.dataset.closed).toBe("tab");
+      expect(tabMarker.dataset["closed"]).toBe("tab");
       const tab = openerOfMark({
         el,
         mark: commentMarkOf({ el, quote: "タブの箇所" }),
@@ -11777,7 +11777,7 @@ test("test_normal_when_margin_marker_in_closed", async () => {
         Math.abs(markerMiddle(tabMarker) - lineMiddle(tab)),
       ).toBeLessThanOrEqual(1);
       const rowMarker = markerOf({ el, quote: "行の箇所" });
-      expect(rowMarker.dataset.closed).toBe("row");
+      expect(rowMarker.dataset["closed"]).toBe("row");
       const rowToggle = openerOfMark({
         el,
         mark: commentMarkOf({ el, quote: "行の箇所" }),
@@ -12130,7 +12130,7 @@ const changedTocIds = (el: HTMLElement): string[] => {
     ...el.querySelectorAll<HTMLAnchorElement>(
       ".mdmark-side-toc-list a[data-changed]",
     ),
-  ].map((link) => link.dataset.headingId ?? "");
+  ].map((link) => link.dataset["headingId"] ?? "");
 };
 
 // 色分けしたブロックを持つセクションと祖先の項目と線に変更のマーカーを付け、比較元を解除すると消す（正常系）
@@ -12167,7 +12167,7 @@ test("test_normal_when_side_toc_marked", async () => {
   const bars = [...el.querySelectorAll(".mdmark-side-toc-bar")];
   const ids = [
     ...el.querySelectorAll<HTMLAnchorElement>(".mdmark-side-toc-list a"),
-  ].map((item) => item.dataset.headingId ?? "");
+  ].map((item) => item.dataset["headingId"] ?? "");
   expect(
     bars
       .map((...[bar, index]) =>
@@ -13243,7 +13243,7 @@ test("test_normal_when_code_guide_hovered", async () => {
   for (const line of lines.slice(1, 4)) {
     expect(
       getComputedStyle(line).getPropertyValue("--mdmark-code-level").trim(),
-    ).toBe(line.dataset.indent);
+    ).toBe(line.dataset["indent"]);
   }
   // 実行: 3 行目にポインターを乗せる
   await userEvent.hover(
@@ -15021,7 +15021,7 @@ test("test_normal_when_csv_raw_toggled", async () => {
     ...wrapper.querySelectorAll<HTMLElement>("button.mdmark-table-menu-item"),
   ];
   // 検証: 描いた直後
-  expect(items.at(-1)?.dataset.action).toBe("raw");
+  expect(items.at(-1)?.dataset["action"]).toBe("raw");
   expect(items.at(-1)?.textContent?.trim()).toBe("元の CSV を表示");
   expect(wrapper.querySelector(".mdmark-table-bar")).toBeNull();
   expect(isPainted(raw)).toBe(false);
@@ -15363,7 +15363,7 @@ const headAndRowTexts = (table: Element): string[][] => {
 const settingsNames = (panel: Element): string[] => {
   return [
     ...panel.querySelectorAll<HTMLElement>(".mdmark-table-settings-item"),
-  ].map((item) => item.dataset.name ?? "");
+  ].map((item) => item.dataset["name"] ?? "");
 };
 
 // テーブル設定の一覧のつまみで列を動かし、目のアイコンで列を隠す（正常系）
@@ -15386,7 +15386,7 @@ test("test_normal_when_columns_reordered", async () => {
       }
       const columnOrder = () =>
         [...table.querySelectorAll<HTMLElement>("tbody tr:first-child td")].map(
-          (cell) => Number(cell.dataset.col),
+          (cell) => Number(cell.dataset["col"]),
         );
       // 実行・検証: 表のメニューのテーブル設定を押す
       const toggle = tableMenuButton(table);
@@ -15412,7 +15412,7 @@ test("test_normal_when_columns_reordered", async () => {
       expect(columnOrder()).toEqual([3, 0, 1, 2]);
       expect(
         [...table.querySelectorAll<HTMLElement>("thead th")].map((th) =>
-          Number(th.dataset.col),
+          Number(th.dataset["col"]),
         ),
       ).toEqual([3, 0, 1, 2]);
       expect(settingsNames(panel)).toEqual(["説明", "名前", "型", "既定"]);
@@ -15459,7 +15459,7 @@ test("test_normal_when_columns_reordered", async () => {
       expect(
         [
           ...redrawn.querySelectorAll<HTMLElement>("tbody tr:first-child td"),
-        ].map((cell) => Number(cell.dataset.col)),
+        ].map((cell) => Number(cell.dataset["col"])),
       ).toEqual([0, 1, 2, 3]);
       expect(headAndRowTexts(redrawn)[1]).toEqual([
         "features.table",
@@ -15501,11 +15501,11 @@ test("test_normal_when_reordered_within_groups", async () => {
   const secondHead = () =>
     [...table.querySelectorAll<HTMLElement>("thead tr")]
       .flatMap((row) => [...row.children] as HTMLElement[])
-      .filter((cell) => cell.dataset.col !== undefined)
+      .filter((cell) => cell.dataset["col"] !== undefined)
       .map((cell) => cell.textContent?.trim() ?? "");
   const order = () =>
     [...table.querySelectorAll<HTMLElement>("tbody tr:first-child td")].map(
-      (cell) => Number(cell.dataset.col),
+      (cell) => Number(cell.dataset["col"]),
     );
   const { panel, grip } = openTableSettings(table);
   // 検証: 一覧の分け方
@@ -15669,7 +15669,7 @@ test("test_normal_when_reordered_with_pinned_columns", async () => {
   );
   expect(
     [...panel.querySelectorAll<HTMLElement>(".mdmark-table-settings-item")].map(
-      (item) => Number(item.dataset.column),
+      (item) => Number(item.dataset["column"]),
     ),
   ).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   await userEvent.dragAndDrop(grip(0), item(1), {
@@ -16368,7 +16368,7 @@ test("test_normal_when_diagram_resized", async () => {
   await userEvent.keyboard("0");
   // mermaid の図は、収まる倍率の下限（data-fit-min）を下回らない
   const fit = Math.max(
-    Number(figure.dataset.fitMin ?? 0),
+    Number(figure.dataset["fitMin"] ?? 0),
     Math.min(
       viewport.clientWidth / size.width,
       viewport.clientHeight / size.height,
@@ -16796,7 +16796,7 @@ const treeRow = ({
 }): HTMLTableRowElement => {
   const row = [
     ...el.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
-  ].find((candidate) => candidate.dataset.path === path);
+  ].find((candidate) => candidate.dataset["path"] === path);
   if (!row) {
     throw new Error(`行が無い: ${path}`);
   }
@@ -16807,7 +16807,7 @@ const treeRow = ({
 const shownTreePaths = (el: Element): string[] => {
   return [...el.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row")]
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.path ?? "");
+    .map((row) => row.dataset["path"] ?? "");
 };
 
 /** パスの行の開閉のボタン */
@@ -16859,7 +16859,9 @@ test("test_normal_when_tree", async () => {
   const toggles = [
     ...el.querySelectorAll<HTMLButtonElement>("button.mdmark-tree-toggle"),
   ];
-  expect(toggles.map((button) => button.closest("tr")?.dataset.path)).toEqual([
+  expect(
+    toggles.map((button) => button.closest("tr")?.dataset["path"]),
+  ).toEqual([
     "features",
     "aliases[]",
     "aliases[].metadata",
@@ -16992,7 +16994,7 @@ test("test_normal_when_tree_row_selected", async () => {
             .querySelector(".mdmark-tree-guide")
             ?.classList.contains("is-active") === true,
       )
-      .map((row) => (row as HTMLElement).dataset.path);
+      .map((row) => (row as HTMLElement).dataset["path"]);
   // 実行・検証: features.html の行を押す
   const row = treeRow({ el, path: "features.html" });
   find<HTMLElement>({ el: row, selector: "td:last-child" }).click();
@@ -17414,7 +17416,7 @@ test("test_error_when_transpiler_unavailable", async () => {
     expect(
       scope.previousElementSibling?.classList.contains("mdmark-notice"),
     ).toBe(true);
-    expect(scope.dataset.ran).toBeUndefined();
+    expect(scope.dataset["ran"]).toBeUndefined();
     expect(scope.querySelector(".box")?.textContent).toBe("ノード");
   }
   expect(el.querySelectorAll('.mdmark-notice[role="status"]')).toHaveLength(2);
@@ -19913,8 +19915,8 @@ test("test_normal_when_unmarked_table_sorted", async () => {
     expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false),
   );
   // 検証: 既定の種類で、並べ替えのボタンがあり、絞り込みのボタンと表の上の帯が無い
-  expect(table.dataset.kind).toBe("default");
-  expect(table.dataset.features).toBe("sort pin resize");
+  expect(table.dataset["kind"]).toBe("default");
+  expect(table.dataset["features"]).toBe("sort pin resize");
   expect(
     heads.every((head) => head.querySelector("button.mdmark-sort") !== null),
   ).toBe(true);
@@ -20215,14 +20217,14 @@ const expectMapErWiresNearAndClear = (figure: Element): void => {
   for (const wire of figure.querySelectorAll<SVGPathElement>(
     "path.mdmark-diagram-wire[data-wire]",
   )) {
-    const points = mapWirePoints({ figure, id: wire.dataset.wire ?? "" });
+    const points = mapWirePoints({ figure, id: wire.dataset["wire"] ?? "" });
     const ends = unchecked<Array<[number, number]>>([points[0], points.at(-1)]);
     for (const rect of rects.filter(
       (item) => !ends.some((end) => touches({ rect: item, point: end })),
     )) {
       expect(
         mapPolylineEntersRect({ points, rect }),
-        `${wire.dataset.wire} が ${rect.id} を横切る`,
+        `${wire.dataset["wire"]} が ${rect.id} を横切る`,
       ).toBe(false);
     }
   }
@@ -20712,7 +20714,7 @@ test("test_normal_when_map_flowchart_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset.node} と ${b.dataset.node}`,
+        `${a.dataset["node"]} と ${b.dataset["node"]}`,
       ).toBe(false);
     }
     // 名前がノードに収まり、種類の行がノードの左上にある
@@ -20745,14 +20747,15 @@ test("test_normal_when_map_flowchart_drawn", async () => {
     el: figure,
     selector: '[data-node="index"]',
   });
-  expect(store.dataset.shape).toBe("cylinder");
+  expect(store.dataset["shape"]).toBe("cylinder");
   expect(store.querySelector(".mdmark-diagram-node-kind")?.textContent).toBe(
     "保存先",
   );
   expect(store.querySelector(".mdmark-diagram-node-kind svg")).not.toBeNull();
   expect(
-    find<HTMLElement>({ el: figure, selector: '[data-node="user"]' }).dataset
-      .shape,
+    find<HTMLElement>({ el: figure, selector: '[data-node="user"]' }).dataset[
+      "shape"
+    ],
   ).toBe("pill");
   expect(figure.querySelector(".mdmark-diagram-legend li")).toBeNull();
   // 検証: 線の模様・太さ・矢じり
@@ -20778,7 +20781,7 @@ test("test_normal_when_map_flowchart_drawn", async () => {
       '.mdmark-diagram-tools-group[data-group="map"] [data-tool]',
     ),
   ];
-  expect(tools.map((tool) => tool.dataset.tool)).toEqual([
+  expect(tools.map((tool) => tool.dataset["tool"])).toEqual([
     "list",
     "back",
     "expandAll",
@@ -20901,8 +20904,8 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     ...figure().querySelectorAll<SVGPathElement>(
       ".mdmark-diagram-wire[data-wire]",
     ),
-  ].filter((path) => path.dataset.wire?.includes("store"));
-  expect(toStore.map((path) => path.dataset.wire).sort()).toEqual([
+  ].filter((path) => path.dataset["wire"]?.includes("store"));
+  expect(toStore.map((path) => path.dataset["wire"]).sort()).toEqual([
     "store->data",
     "store->marker",
   ]);
@@ -21346,7 +21349,11 @@ test("test_normal_when_map_sequence_played", async () => {
   const tabs = [
     ...seq().querySelectorAll<HTMLElement>(".map-seq-fragment-tab"),
   ];
-  expect(tabs.map((tab) => tab.dataset.kind)).toEqual(["rect", "loop", "alt"]);
+  expect(tabs.map((tab) => tab.dataset["kind"])).toEqual([
+    "rect",
+    "loop",
+    "alt",
+  ]);
   expect(itemAt({ items: tabs, index: 0 }).textContent).toContain(
     "描く前の準備",
   );
@@ -21538,7 +21545,7 @@ test("test_normal_when_map_items_selected", async () => {
   pressMap({ target: hit("mount->marker"), dx: 3, dy: 0 });
   expect(
     [...flow().querySelectorAll<HTMLElement>(".is-selected")]
-      .map((node) => node.dataset.node)
+      .map((node) => node.dataset["node"])
       .sort(),
   ).toEqual(["marker", "mount"]);
   // 検証: 名前の文字の上を押しても選択は変わらず、名前の文字は選べて種類の行の文字は選べない
@@ -21610,7 +21617,7 @@ test("test_normal_when_map_items_selected", async () => {
   }).dispatchEvent(new MouseEvent("click", { bubbles: true }));
   expect(
     [...seq().querySelectorAll<HTMLElement>(".map-participant.is-selected")]
-      .map((node) => node.dataset.participant)
+      .map((node) => node.dataset["participant"])
       .sort(),
   ).toEqual(["marker", "mount"]);
   find<HTMLButtonElement>({
@@ -21866,7 +21873,7 @@ test("test_normal_when_map_items_moved", async () => {
     );
   const bentWire = wires.find((path) => points(path).length >= 4);
   expect(bentWire).toBeDefined();
-  const id = bentWire?.dataset.wire ?? "";
+  const id = bentWire?.dataset["wire"] ?? "";
   const bent = find<SVGGElement>({
     el: flow(),
     selector: `.map-wire-hit[data-wire="${id}"]`,
@@ -21908,7 +21915,7 @@ test("test_normal_when_map_items_moved", async () => {
   // 実行: シーケンス図の 5 人目の参加者を 2 人目の位置へドラッグする
   const order = () =>
     [...seq().querySelectorAll<HTMLElement>(".map-participant")].map(
-      (head) => head.dataset.participant,
+      (head) => head.dataset["participant"],
     );
   expect(order()).toEqual(["user", "mount", "marker", "mermaid", "layout"]);
   const fifth = find<HTMLElement>({
@@ -22196,7 +22203,7 @@ test("test_normal_when_map_sequence_blocks_toggled", async () => {
       ...figure.querySelectorAll<HTMLButtonElement>(
         '.mdmark-diagram-tools-group[data-group="map"] [data-tool]',
       ),
-    ].map((tool) => tool.dataset.tool);
+    ].map((tool) => tool.dataset["tool"]);
   expect(names(seq())).toEqual(names(figures()[0] as HTMLElement));
   expect(
     find<HTMLButtonElement>({ el: seq(), selector: '[data-tool="back"]' })
@@ -22246,7 +22253,7 @@ test("test_normal_when_map_sequence_blocks_toggled", async () => {
   expect(current.querySelector("button")).toBeNull();
   expect(
     [...seq().querySelectorAll<HTMLElement>(".map-participant")].map(
-      (head) => head.dataset.participant,
+      (head) => head.dataset["participant"],
     ),
   ).toEqual(["mount", "marker", "mermaid", "layout"]);
   expect(new URLSearchParams(location.search).get("map-2")).toBe("1");
@@ -22582,7 +22589,7 @@ test("test_normal_when_map_config_names_missing", async () => {
       selector: ".mdmark-diagram-node-kind",
     }).classList.contains("is-empty"),
   ).toBe(true);
-  expect(queue.dataset.shape).toBe("rounded");
+  expect(queue.dataset["shape"]).toBe("rounded");
   const back = find<SVGPathElement>({
     el: figure,
     selector: '.mdmark-diagram-wire[data-wire="layout->route"]',
@@ -22768,7 +22775,7 @@ test("test_normal_when_map_terms", async () => {
   // 検証: 説明の中の用語は、フォーカスを持たない下線と、末尾の意味の行
   const noteTip = [
     ...flow.querySelectorAll<HTMLElement>(".mdmark-diagram-tip"),
-  ].find((tip) => tip.dataset.tipFor === "node:layout") as HTMLElement;
+  ].find((tip) => tip.dataset["tipFor"] === "node:layout") as HTMLElement;
   const plain = find<HTMLElement>({ el: noteTip, selector: ".mdmark-term" });
   expect(plain.textContent).toBe("補足");
   expect(plain.hasAttribute("tabindex")).toBe(false);
@@ -22878,7 +22885,7 @@ const mapWireOverlaps = (figure: Element): string[] => {
     return points
       .slice(1)
       .map((...[end, index]) => ({
-        wire: path.dataset.wire ?? "",
+        wire: path.dataset["wire"] ?? "",
         from: points[index] satisfies readonly [number, number],
         to: end,
         index,
@@ -23014,7 +23021,7 @@ test("test_normal_when_map_er_drawn", async () => {
       ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
     ),
   ];
-  expect(nodes.map((node) => node.dataset.node).sort()).toEqual(
+  expect(nodes.map((node) => node.dataset["node"]).sort()).toEqual(
     ["支払い", "明細", "注文", "商品", "顧客"].sort(),
   );
   for (const [i, a] of nodes.entries()) {
@@ -23024,12 +23031,12 @@ test("test_normal_when_map_er_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset.node} と ${b.dataset.node}`,
+        `${a.dataset["node"]} と ${b.dataset["node"]}`,
       ).toBe(false);
     expect(a.querySelectorAll(".map-er-column").length).toBeGreaterThan(0);
     expect(
       find({ el: a, selector: ".mdmark-diagram-node-name" }).textContent,
-    ).toBe(a.dataset.node);
+    ).toBe(a.dataset["node"]);
   }
   const order = mapNode({ figure, id: "注文" });
   expect(order.querySelectorAll(".map-er-column")).toHaveLength(8);
@@ -23065,8 +23072,8 @@ test("test_normal_when_map_er_drawn", async () => {
       rect.right <= box.right &&
       rect.top >= box.top &&
       rect.bottom <= box.bottom;
-    expect(inside, node.dataset.node).toBe(
-      ["注文", "明細", "支払い"].includes(node.dataset.node ?? ""),
+    expect(inside, node.dataset["node"]).toBe(
+      ["注文", "明細", "支払い"].includes(node.dataset["node"] ?? ""),
     );
   }
   // 検証: 「顧客」→「注文」の端が、「注文」の左右の辺の列 顧客ID の行の高さにある。矢じりを持たない
@@ -23248,13 +23255,13 @@ test("test_normal_when_map_state_played", async () => {
   // 検証: 外の状態から「実行中」とその中へ入る遷移を含め、同じ向きの区間が同じ直線の上で重ならない
   expect(mapWireOverlaps(figure())).toEqual([]);
   // 検証: 開始・終了・分岐の形状と、as で付けた名前
-  expect(mapNode({ figure: figure(), id: "start_root" }).dataset.shape).toBe(
+  expect(mapNode({ figure: figure(), id: "start_root" }).dataset["shape"]).toBe(
     "start",
   );
-  expect(mapNode({ figure: figure(), id: "end_root" }).dataset.shape).toBe(
+  expect(mapNode({ figure: figure(), id: "end_root" }).dataset["shape"]).toBe(
     "end",
   );
-  expect(mapNode({ figure: figure(), id: "判定" }).dataset.shape).toBe(
+  expect(mapNode({ figure: figure(), id: "判定" }).dataset["shape"]).toBe(
     "choice",
   );
   expect(
@@ -23517,7 +23524,7 @@ test("test_normal_when_map_er_state_toggled", async () => {
   const into = [
     ...er().querySelectorAll<SVGPathElement>(".mdmark-diagram-wire[data-wire]"),
   ]
-    .map((path) => path.dataset.wire ?? "")
+    .map((path) => path.dataset["wire"] ?? "")
     .filter((id) => id.includes("記録"));
   expect(into.sort()).toEqual(["記録->商品", "顧客->記録"].sort());
   // 実行・検証: 全て開く・全て閉じるは、テーブルの列と分類の両方に適用される
@@ -23547,7 +23554,7 @@ test("test_normal_when_map_er_state_toggled", async () => {
     ...state().querySelectorAll<HTMLElement>(
       ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]:not(.map-faded)",
     ),
-  ].map((node) => node.dataset.node);
+  ].map((node) => node.dataset["node"]);
   expect(shown.sort()).toEqual(
     ["start_実行中", "準備", "処理", "end_実行中"].sort(),
   );
@@ -23738,7 +23745,7 @@ test("test_normal_when_map_class_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset.node} と ${b.dataset.node}`,
+        `${a.dataset["node"]} と ${b.dataset["node"]}`,
       ).toBe(false);
   // 検証: 関係の線は矢じりを持たず、端の形・破線・多重度・ラベル
   for (const id of ["r1", "r2", "r3", "r4", "r5", "r6", "r7"])
@@ -23806,7 +23813,7 @@ test("test_normal_when_map_class_drawn", async () => {
     }).getAttribute("stroke-dasharray"),
   ).toBeTruthy();
   expect(
-    mapNode({ figure, id: "一覧" }).dataset.color ??
+    mapNode({ figure, id: "一覧" }).dataset["color"] ??
       mapNode({ figure, id: "一覧" }).getAttribute("style"),
   ).toContain("green");
   // 図の中身の左上は、どのノード・グループよりも左上
@@ -24240,7 +24247,7 @@ const mapWiresThrough = (figure: Element): string[] => {
           others.some((box) => inside({ box, x: point.x, y: point.y })),
         )
     )
-      through.push(path.dataset.wire ?? "");
+      through.push(path.dataset["wire"] ?? "");
   }
   return through;
 };
@@ -24619,7 +24626,7 @@ test("test_normal_when_map_class_arch_c4_toggled", async () => {
   const into = [
     ...c4().querySelectorAll<SVGPathElement>(".mdmark-diagram-wire[data-wire]"),
   ]
-    .map((path) => path.dataset.wire ?? "")
+    .map((path) => path.dataset["wire"] ?? "")
     .filter((id) => id.includes("shop"));
   expect(new Set(into).size).toBe(into.length);
   expect(into.length).toBeGreaterThan(0);
@@ -24718,7 +24725,7 @@ test("test_normal_when_map_architecture_c4_selected", async () => {
   });
   expect(
     [...c4().querySelectorAll<HTMLElement>("[data-node][data-selected]")]
-      .map((node) => node.dataset.node)
+      .map((node) => node.dataset["node"])
       .sort(),
   ).toEqual(["orders", "store"].sort());
   find<HTMLButtonElement>({
@@ -26357,7 +26364,7 @@ test(
     expect(top("K") - top("J")).toBeGreaterThan((top("R") - top("Q")) * 1.5);
     expect(
       ["L", "M", "N", "O", "P"].map(
-        (id) => mapNode({ figure, id }).dataset.shape,
+        (id) => mapNode({ figure, id }).dataset["shape"],
       ),
     ).toEqual(["lean-right", "lean-left", "trapezoid", "double-circle", "doc"]);
   },
@@ -26517,7 +26524,7 @@ const mindmapHit = ({
 /** マインドマップの描いた項目の data-node */
 const mindmapKeys = (figure: Element): string[] =>
   [...figure.querySelectorAll<HTMLElement>(".map-mindmap-item")].map(
-    (item) => item.dataset.node ?? "",
+    (item) => item.dataset["node"] ?? "",
   );
 
 /** マインドマップの子を持つ項目に、項目の枠線の内側の名前の前に 24px 四方の開閉のボタンがあり、中へ入るボタンが無い */
@@ -26601,7 +26608,7 @@ test("test_normal_when_map_mindmap_drawn", async () => {
   // 検証: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並びの縦の中央
   expectMindmapTidy(figure);
   // 検証: 形状
-  const shape = (key: string) => mapNode({ figure, id: key }).dataset.shape;
+  const shape = (key: string) => mapNode({ figure, id: key }).dataset["shape"];
   expect(
     [
       "a1",
@@ -26647,7 +26654,7 @@ test("test_normal_when_map_mindmap_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset.node} と ${b.dataset.node}`,
+        `${a.dataset["node"]} と ${b.dataset["node"]}`,
       ).toBe(false);
   const long = mapNode({
     figure,
@@ -27208,13 +27215,13 @@ const axisHit = ({
 const axisKept = (figure: Element): string[] =>
   [...figure.querySelectorAll<HTMLElement>(".map-axis-item")]
     .filter((item) => !mapDimmed(item))
-    .map((item) => item.dataset.node ?? "")
+    .map((item) => item.dataset["node"] ?? "")
     .sort();
 
 /** 軸と格子の配置の図の、描いた項目の data-node */
 const axisKeys = (figure: Element): string[] =>
   [...figure.querySelectorAll<HTMLElement>(".map-axis-item")].map(
-    (item) => item.dataset.node ?? "",
+    (item) => item.dataset["node"] ?? "",
   );
 
 /** 要素の矩形 */
@@ -27292,7 +27299,7 @@ test("test_normal_when_map_gantt_drawn", async () => {
   expect(
     axisItem({ figure, key: "imp" }).classList.contains("map-axis-crit"),
   ).toBe(true);
-  expect(axisItem({ figure, key: "rel" }).dataset.shape).toBe("milestone");
+  expect(axisItem({ figure, key: "rel" }).dataset["shape"]).toBe("milestone");
   const color = (key: string) =>
     axisItem({ figure, key }).style.getPropertyValue("--map-axis-color");
   expect(color("req")).not.toBe(color("imp"));
@@ -27353,7 +27360,7 @@ test("test_normal_when_map_timeline_drawn", async () => {
   expect(tops[2]).toBeGreaterThan(tops[1] ?? 0);
   // 検証: section の枠に期間が入り、2026-04 はどの枠にも入らない
   const frames = [...figure.querySelectorAll<HTMLElement>(".map-axis-frame")];
-  expect(frames.map((frame) => frame.dataset.section)).toEqual([
+  expect(frames.map((frame) => frame.dataset["section"])).toEqual([
     "記法を作る",
     "図を広げる",
   ]);
@@ -27375,7 +27382,7 @@ test("test_normal_when_map_timeline_drawn", async () => {
     for (const b of items.slice(i + 1))
       expect(
         mapOverlaps({ a: rectOf(a), b: rectOf(b) }),
-        `${a.dataset.node} と ${b.dataset.node}`,
+        `${a.dataset["node"]} と ${b.dataset["node"]}`,
       ).toBe(false);
   // 検証: 説明のマーカー
   for (const key of ["2026-08", "マインドマップ"])
@@ -27399,7 +27406,7 @@ test("test_normal_when_map_git_graph_drawn", async () => {
   const branches = [
     ...figure.querySelectorAll<HTMLButtonElement>("[data-map-branch]"),
   ];
-  expect(branches.map((button) => button.dataset.mapBranch)).toEqual([
+  expect(branches.map((button) => button.dataset["mapBranch"])).toEqual([
     "main",
     "develop",
     "feat",
@@ -27430,7 +27437,7 @@ test("test_normal_when_map_git_graph_drawn", async () => {
   expect(captions).toContain("map");
   expect(captions).toContain("← map");
   expect(figure.querySelector(".map-axis-tag")?.textContent).toBe("v0.10.0");
-  expect(axisItem({ figure, key: "axis" }).dataset.shape).toBe("highlight");
+  expect(axisItem({ figure, key: "axis" }).dataset["shape"]).toBe("highlight");
   expect(
     figure.querySelectorAll('.map-axis-item[data-shape="merge"]'),
   ).toHaveLength(2);
@@ -27494,7 +27501,7 @@ test("test_normal_when_map_journey_drawn", async () => {
   const legend = [
     ...figure.querySelectorAll<HTMLButtonElement>("button[data-map-actor]"),
   ];
-  expect(legend.map((button) => button.dataset.mapActor)).toEqual([
+  expect(legend.map((button) => button.dataset["mapActor"])).toEqual([
     "作成者",
     "AI",
     "読者",
@@ -27542,10 +27549,10 @@ test("test_normal_when_map_block_drawn", async () => {
     }).textContent,
   ).toBe("core");
   // 検証: 形状
-  expect(axisItem({ figure, key: "mdmark" }).dataset.shape).toBe("circle");
-  expect(axisItem({ figure, key: "cdn" }).dataset.shape).toBe("cylinder");
-  expect(axisItem({ figure, key: "cache" }).dataset.shape).toBe("cylinder");
-  expect(axisItem({ figure, key: "layout" }).dataset.shape).toBe("rounded");
+  expect(axisItem({ figure, key: "mdmark" }).dataset["shape"]).toBe("circle");
+  expect(axisItem({ figure, key: "cdn" }).dataset["shape"]).toBe("cylinder");
+  expect(axisItem({ figure, key: "cache" }).dataset["shape"]).toBe("cylinder");
+  expect(axisItem({ figure, key: "layout" }).dataset["shape"]).toBe("rounded");
   // 検証: 3 本の線が矢じりを持ち、描くのラベルがある
   const wires = [
     ...figure.querySelectorAll<SVGPathElement>('path[data-wire="arrow"]'),
@@ -28056,7 +28063,7 @@ test(
     ]);
     expect(
       [...el.querySelectorAll<HTMLElement>(".mdmark-map")].map(
-        (range) => range.dataset.mapKind,
+        (range) => range.dataset["mapKind"],
       ),
     ).toEqual(["gantt", "timeline", "gitGraph", "journey", "block"]);
     expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
@@ -28529,8 +28536,8 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
     // 検証: どのノードも名前（ノートは文）が 1 行で、文字の矩形の高さが描いた 1 行の高さ以下
     for (const node of [doc, user, reading, renderer, note]) {
       const name = nameBox(node);
-      expect(name.lines, node.dataset.node).toBe(1);
-      expect(name.text.height, node.dataset.node).toBeLessThanOrEqual(
+      expect(name.lines, node.dataset["node"]).toBe(1);
+      expect(name.text.height, node.dataset["node"]).toBeLessThanOrEqual(
         lineHeight + 0.5,
       );
     }
@@ -28540,7 +28547,7 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
         Math.abs(
           node.getBoundingClientRect().width - widthOf({ node, padLeft: 10 }),
         ),
-        node.dataset.node,
+        node.dataset["node"],
       ).toBeLessThanOrEqual(1);
     // 検証: pill のノードは左の余白 16px で見積もり、名前の左端がノードの左端から 17px 以上右にある
     expect(
@@ -28565,9 +28572,10 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
     // 検証: 名前（ノートは文）の最後の行の下から下の余白までの空きが、1 行の高さより小さい
     for (const node of [doc, user, reading, note]) {
       const name = nameBox(node);
-      expect(name.paddingTop - name.lastBottom, node.dataset.node).toBeLessThan(
-        lineHeight,
-      );
+      expect(
+        name.paddingTop - name.lastBottom,
+        node.dataset["node"],
+      ).toBeLessThan(lineHeight);
     }
   });
 });
@@ -28637,8 +28645,8 @@ test("test_normal_when_markdown_copied", async () => {
   expect(
     [...head.querySelectorAll("button")].map(
       (button) =>
-        button.dataset.foldAll ??
-        button.dataset.markdown ??
+        button.dataset["foldAll"] ??
+        button.dataset["markdown"] ??
         (button.classList.contains("mdmark-side-toc-pin") ? "pin" : ""),
     ),
   ).toEqual(["open", "close", "copy", "export", "pin"]);
@@ -28798,8 +28806,8 @@ test("test_normal_when_markdown_buttons_off", async () => {
 /** 構成図の補足（`DATA`）に、キーを足した補足の JSON */
 const mapDataWith = (extra: Record<string, unknown>): string => {
   const data: Record<string, unknown> = JSON.parse(MAP_DATA);
-  const layout = unchecked<Record<string, unknown>>(data.layout ?? {});
-  const extraLayout = unchecked<Record<string, unknown>>(extra.layout ?? {});
+  const layout = unchecked<Record<string, unknown>>(data["layout"] ?? {});
+  const extraLayout = unchecked<Record<string, unknown>>(extra["layout"] ?? {});
   return JSON.stringify({
     ...data,
     ...extra,
@@ -28854,7 +28862,7 @@ const mapViewState = (figure: HTMLElement): string => {
     left: viewport.scrollLeft,
     top: viewport.scrollTop,
     selected: [...figure.querySelectorAll("[data-selected]")].map(
-      (node) => (node as HTMLElement).dataset.node,
+      (node) => (node as HTMLElement).dataset["node"],
     ),
   });
 };
@@ -28976,7 +28984,7 @@ test("test_normal_when_map_planned_changes", async () => {
         a: frame.getBoundingClientRect(),
         b: other.getBoundingClientRect(),
       }),
-      other.dataset.node,
+      other.dataset["node"],
     ).toBe(false);
   }
   // 検証: バッジとスクリーンリーダー向けの名前
@@ -29632,7 +29640,7 @@ test("test_normal_when_map_fullscreen", async () => {
   hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
   expect(modal.querySelectorAll(".map-dim").length).toBeGreaterThan(0);
   expect(
-    modal.querySelectorAll(`.map-packet[data-wire="${hit.dataset.wire}"]`)
+    modal.querySelectorAll(`.map-packet[data-wire="${hit.dataset["wire"]}"]`)
       .length,
   ).toBeGreaterThan(0);
   hit.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));

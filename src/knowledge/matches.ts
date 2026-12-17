@@ -795,14 +795,14 @@ const documentFound = ({
     return [];
   }
   const { tokens, features } = parsed;
-  const html = features.html === true;
+  const html = features["html"] === true;
   const found = [
     ...paragraphMatches({ body, tokens, dictionary, lineStarts }),
     ...(html ? embeddedHtmlMatches({ body, tokens, dictionary }) : []),
-    ...(features.diagrams === true
+    ...(features["diagrams"] === true
       ? diagramTermMatches({ body, tokens, dictionary, html })
       : []),
-    ...(features.map === true
+    ...(features["map"] === true
       ? mapTermMatches({ body, tokens, dictionary })
       : []),
   ];
@@ -898,7 +898,7 @@ const avoidedMatchesOf = ({
     tokens: parsed.tokens,
     dictionary,
     lineStarts,
-    html: parsed.features.html === true,
+    html: parsed.features["html"] === true,
   }).sort((...[a, b]) => a.offset - b.offset);
   return foundAvoided.flatMap((item) => {
     const target = avoidedTargetOf({
@@ -972,7 +972,7 @@ export const collectMatches = ({
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable =
       ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features.glossary !== false}|${parsed.features.backlinks !== false}`;
+    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
     const dictionary =
       (sharable ? shared.get(sharedKey) : undefined) ??
       buildDictionary({

@@ -11,7 +11,8 @@ const loadGallery = () => import("../../../../src/media/gallery.syntax.ts");
 /** 文書の最初のギャラリーのマーカーを返却する */
 const galleryMark = async (markdown: string) => {
   const mark = parseWithRules({ markdown, rules: [] }).find(
-    (token) => token.type === "mdmark_mark" && token.meta?.name === "gallery",
+    (token) =>
+      token.type === "mdmark_mark" && token.meta?.["name"] === "gallery",
   );
   if (mark === undefined) {
     throw new Error("ギャラリーのマーカーが無い");

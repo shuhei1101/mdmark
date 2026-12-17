@@ -450,7 +450,7 @@ export const attachMapExport = ({
       return;
     }
     const item = target.closest<HTMLElement>("[data-export]");
-    const format = item?.dataset.export;
+    const format = item?.dataset["export"];
     if (format === "svg" || format === "png") void exportAs(format);
   };
   const onKey = (event: KeyboardEvent) => {

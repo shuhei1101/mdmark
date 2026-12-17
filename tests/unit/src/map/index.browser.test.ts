@@ -258,8 +258,8 @@ test("test_attach_map_when_axis_grid", async () => {
   expect(
     figures.map(
       (figure) =>
-        figure.closest<HTMLElement>(".mdmark-map")?.dataset.mapKind ??
-        figure.dataset.mapKind,
+        figure.closest<HTMLElement>(".mdmark-map")?.dataset["mapKind"] ??
+        figure.dataset["mapKind"],
     ),
   ).toEqual(["gantt", "timeline", "gitGraph", "journey", "block", "gantt"]);
   expect(root.querySelectorAll("[data-mdmark-mermaid]")).toHaveLength(0);
