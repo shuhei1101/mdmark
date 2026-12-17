@@ -32,7 +32,7 @@ flows:
       - '`mdmark.config.yaml` と `index.yaml` が設定と索引の JSON Schema に合う'
       - '`mdmark.config.yaml` の `version` が、ビルドした CLI に埋めたバージョン'
       - 標準出力に `配置した:` の行が 6 つ、雛形の並びで出る
-      - 配置したフォルダに、ビルドした `dist/index.d.ts` を `mdmark/index.d.ts` として配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0
+      - 配置したフォルダに、ビルドした `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0
     test: test_normal
   - name: 正常系（JavaScript を指定する）
     summary: '`--js` で JavaScript の拡張の雛形を配置する'
@@ -61,7 +61,7 @@ flows:
       - '`extensions/example.js` と `tsconfig.json` があり、`extensions/example.ts`・`package.json` が無い'
       - '`extensions/example.js` の 1 行目が `// @ts-check` で、JSDoc の `@type` が `MdmarkExtension` を指す'
       - '`tsconfig.json` の `compilerOptions` が `allowJs`・`checkJs`・`noEmit` を `true` で持つ'
-      - 配置したフォルダに、ビルドした `dist/index.d.ts` を `mdmark/index.d.ts` として配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0。`example.js` の `draw` に `slot.textContent = value.args.length` のように型に合わない行を追加すると、そのファイルと行を出して終了コードが 0 以外
+      - 配置したフォルダに、ビルドした `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0。`example.js` の `draw` に `slot.textContent = value.args.length` のように型に合わない行を追加すると、そのファイルと行を出して終了コードが 0 以外
       - '`mdmark.config.yaml`・`theme.css`・`index.yaml` が正常系と同じ中身'
     test: test_normal_when_javascript
   - name: 正常系（既にあるファイルがある）
@@ -187,7 +187,7 @@ exceptions:
 constraints:
   - item: 配置する雛形
     constraint: '`mdmark.config.yaml`（`version`・`index`・`theme`・`build` を記載した設定）・`theme.css`（CSS 変数を上書きする例）・`index.yaml`（文書と用語が 0 件の索引）・`extensions/example.ts`（`registerExtension` に指定する拡張を既定の export にする例）・`tsconfig.json`・`package.json`（拡張の型の検査と JavaScript への変換のコマンド）。`--js` のときは、`extensions/example.js`（先頭に `// @ts-check` を配置し、JSDoc の `@type` で `../mdmark/index.js` の `MdmarkExtension` を付けた同じ例）と、JavaScript を変換せずに点検する `tsconfig.json`（`allowJs`・`checkJs`・`noEmit`・`strict` で `extensions` を含める）を配置し、`package.json` を配置しない'
-    notes: 並びはこの順。中身の原本は `templates/`（`--js` の `tsconfig.json` は `templates/js/tsconfig.json`）。型は、使用するバージョンの `dist/index.d.ts` を `mdmark/` に配置して読み込む（TypeScript の雛形と同じ）
+    notes: 並びはこの順。中身の原本は `templates/`（`--js` の `tsconfig.json` は `templates/js/tsconfig.json`）。型は、使用するバージョンの `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置して読み込む（TypeScript の雛形と同じ）
   - item: 上書き
     constraint: 既にあるファイルは中身を読み込まず、配置せずに一覧に出す。上書きの指定は持たない
   - item: 配置した設定と索引の構造
