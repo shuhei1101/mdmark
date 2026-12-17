@@ -91,13 +91,15 @@ tasks:
     updated_at: '2026-12-17T14:53:39.726382+00:00'
   - process: 単体テスト作成
     status: skipped
-    reason: 設定ファイル（tsconfig・eslint.config.js・package.json・pyproject.toml）だけを変え、単体テストを持つ関数（MOD-472-252 の runEslint など）の振る舞いを変えない。tsc の違反の修正も型の記載だけで振る舞いを変えないため、既存の単体テストの全件実行で確認する
+    reason: 設定ファイル（tsconfig・eslint.config.js・package.json・pyproject.toml）を変え、単体テストを持つ関数の設計を変えない。tsc の違反の修正は型の記載と、取り出した要素を既存の defined で受けるもの（値がある場合の振る舞いは変わらない）で、既存の単体テストの全件実行で確認する
     updated_by: planner
     updated_at: '2026-12-17T14:53:39.726382+00:00'
   - process: 実装
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:48:26.925959+00:00'
   - process: 結合テスト作成
     status: skipped
-    reason: 結合テストを追加しない。雛形の tsconfig は既存の SC-472-79・SC-472-83 の結合テストを実装の工程で実行して確認する
+    reason: 結合テストを追加しない。SC-472-79・SC-472-83 のテストは E2E（tests/e2e/）で今は無いため、雛形の型検査は実装の工程で型定義を書き出して手で確認した（ライブラリ本体の計画書の `## テスト結果`）
     updated_by: planner
     updated_at: '2026-12-17T14:18:09.678704+00:00'
