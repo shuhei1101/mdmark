@@ -1,0 +1,22 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-79.yaml
+    impact: run_only
+    detail: JavaScript の雛形の拡張の例が、配布物の型定義に対する点検で誤り 0 件になる。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-83.yaml
+    impact: run_only
+    detail: 配置する拡張の例の中身が変わる。配置するファイルと手順は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-93.yaml
+    impact: run_only
+    detail: 雛形に固有の部品を追加して型で点検する流れの起点の例が変わる。シナリオの記述は変わらない
+    depends_on: []
+docs:
+  - page: docs/interface/IF-472-42.ts.yaml
+    new: false
+    change: test_normal の expected に、配布物の型定義を配置した TypeScript の雛形で tsc --noEmit が誤り 0 件・終了コード 0 になる行を追加する
+    status: todo
+scope_out: []
