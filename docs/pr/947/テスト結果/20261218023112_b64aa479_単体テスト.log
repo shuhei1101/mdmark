@@ -1,0 +1,166 @@
+$ npm run test:unit
+# Red: fail は実装の無いこと（narrow.logic の 7 件の関数が未定義・writeThirdPartyLicenses が async のまま例外を Promise で返す）によるものだけ。
+# 実装の前から pass した test_write_third_party_licenses・test_write_third_party_licenses_when_embedded は、writeThirdPartyLicenses の本体が writeFileSync で同期に書き込み終える既存の振る舞い（scripts/build.ts:110-133、commit 245edac9 の時点）による
+
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/refactor-lint-fix-recorded-type-violations
+
+ ❯ |unit| tests/unit/scripts/build.test.ts (38 tests | 1 failed) 7944ms
+   × test_write_third_party_licenses_when_license_missing 11ms
+ ❯ |unit| tests/unit/src/shared/narrow.logic.test.ts (13 tests | 7 failed) 13ms
+   × test_is_string 4ms
+   × test_is_number 1ms
+   × test_is_boolean 0ms
+   × test_array_of 0ms
+   × test_record_of 0ms
+   × test_or_undefined 0ms
+   × test_object_of 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_write_third_party_licenses_when_license_missing
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/unit/scripts/build.test.ts:935:6
+    933|       outfile: "dist/THIRD_PARTY_LICENSES.txt",
+    934|     });
+    935|   }).toThrow("ライセンスの本文が無い: b");
+       |      ^
+    936| });
+    937|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_is_string
+TypeError: isString is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:79:41
+     77|   const values = ["a", "", 1, null, ["a"]];
+     78|   // 実行
+     79|   const results = values.map((value) => isString(value));
+       |                                         ^
+     80|   // 検証
+     81|   expect(results).toEqual([true, true, false, false, false]);
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:79:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_is_number
+TypeError: isNumber is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:90:41
+     88|   const values = [0, 1.5, Number.NaN, "1", null];
+     89|   // 実行
+     90|   const results = values.map((value) => isNumber(value));
+       |                                         ^
+     91|   // 検証
+     92|   expect(results).toEqual([true, true, false, false, false]);
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:90:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_is_boolean
+TypeError: isBoolean is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:101:41
+     99|   const values = [true, false, "true", 0, undefined];
+    100|   // 実行
+    101|   const results = values.map((value) => isBoolean(value));
+       |                                         ^
+    102|   // 検証
+    103|   expect(results).toEqual([true, true, false, false, false]);
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:101:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_array_of
+TypeError: arrayOf is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:110:21
+    108|   // 準備
+    109|   const { arrayOf, isString } = await loadNarrow();
+    110|   const isStrings = arrayOf(isString);
+       |                     ^
+    111|   const values = [["a", "b"], [], ["a", 1], "a", { 0: "a" }];
+    112|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_record_of
+TypeError: recordOf is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:122:26
+    120|   // 準備
+    121|   const { recordOf, isString } = await loadNarrow();
+    122|   const isStringRecord = recordOf(isString);
+       |                          ^
+    123|   const values = [{ a: "x" }, {}, { a: 1 }, ["x"], null];
+    124|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_or_undefined
+TypeError: orUndefined is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:134:28
+    132|   // 準備
+    133|   const { orUndefined, isString } = await loadNarrow();
+    134|   const isOptionalString = orUndefined(isString);
+       |                            ^
+    135|   const values = [undefined, "a", null, 1];
+    136|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |unit| tests/unit/src/shared/narrow.logic.test.ts > test_object_of
+TypeError: objectOf is not a function
+ ❯ tests/unit/src/shared/narrow.logic.test.ts:146:19
+    144|   // 準備
+    145|   const { objectOf, isString, isNumber } = await loadNarrow();
+    146|   const isEntry = objectOf({
+       |                   ^
+    147|     required: { id: isString },
+    148|     optional: { n: isNumber },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: ライセンスの本文が無い: b
+ ❯ readLicenseBlock scripts/bundle.ts:76:11
+     74|   );
+     75|   if (!licenseFile) {
+     76|     throw new Error(`ライセンスの本文が無い: ${name}`);
+       |           ^
+     77|   }
+     78|   const text = readFileSync(join(dir, licenseFile), "utf8");
+ ❯ scripts/build.ts:129:9
+ ❯ writeThirdPartyLicenses scripts/build.ts:127:24
+ ❯ tests/unit/scripts/build.test.ts:930:5
+ ❯ Proxy.assertThrows node_modules/chai/index.js:2877:5
+ ❯ Proxy.methodWrapper node_modules/chai/index.js:1737:25
+ ❯ Proxy.<anonymous> node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2006:12
+ ❯ Proxy.overwritingMethodWrapper node_modules/chai/index.js:1796:33
+ ❯ Proxy.<anonymous> node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2303:114
+
+This error originated in "tests/unit/scripts/build.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "test_write_third_party_licenses_when_license_missing". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  2 failed | 357 passed (359)
+      Tests  8 failed | 3364 passed (3372)
+     Errors  1 error
+   Start at  02:30:38
+   Duration  28.09s (worker 83%, tests 10%, import 5%, transform 2%)
+
