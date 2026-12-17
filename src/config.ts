@@ -374,7 +374,7 @@ export const resolveConfig = ({
   defaultLibraries = DEFAULT_LIBRARIES,
 }: {
   /** 利用側の設定 */
-  config?: MdmarkConfig;
+  config?: MdmarkConfig | undefined;
   /** 既定の対応表（単体テストで差し替える） */
   defaultLibraries?: Record<string, LibraryEntry>;
 }): ResolvedConfig => {

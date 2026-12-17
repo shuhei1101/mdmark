@@ -60,9 +60,9 @@ export const renderCommentForm = ({
   /** 選んだ文字 */
   quote: string;
   /** 本文の欄に入っている文字 */
-  body?: string;
+  body?: string | undefined;
   /** 入力欄の状態（既定 `idle`） */
-  state?: CommentFormState;
+  state?: CommentFormState | undefined;
   /** 入力欄の要素の `id` の頭 */
   id: string;
 }): string => {
@@ -189,15 +189,17 @@ export const renderCommentItem = ({
   /** コメントの本文 */
   body: string;
   /** コメントの `id` */
-  id?: string;
+  id?: string | undefined;
   /** 「編集」を配置するか */
-  canEdit?: boolean;
+  canEdit?: boolean | undefined;
   /** 「削除」を配置するか */
-  canRemove?: boolean;
+  canRemove?: boolean | undefined;
   /** 入力欄にするときの本文の欄の文字・状態・通知を指す `id` */
-  edit?: { draft: string; state: CommentFormState; fieldId: string };
+  edit?:
+    | { draft: string; state: CommentFormState; fieldId: string }
+    | undefined;
   /** 削除の確認を出すときの状態 */
-  confirm?: { state: CommentRemoveState };
+  confirm?: { state: CommentRemoveState } | undefined;
 }): string => {
   const idAttribute =
     id === undefined ? "" : ` data-comment-id="${escapeHtml(id)}"`;
@@ -239,15 +241,15 @@ export const renderCommentBubble = ({
   /** 「削除」を配置するか */
   canRemove?: boolean;
   /** 入力欄にするコメントの位置 */
-  editIndex?: number;
+  editIndex?: number | undefined;
   /** 入力欄の本文の欄の文字（既定はそのコメントの本文） */
-  draft?: string;
+  draft?: string | undefined;
   /** 入力欄の状態（既定 `idle`） */
-  editState?: CommentFormState;
+  editState?: CommentFormState | undefined;
   /** 削除の確認を出すコメントの位置 */
-  confirmIndex?: number;
+  confirmIndex?: number | undefined;
   /** 削除の確認の状態（既定 `idle`） */
-  removeState?: CommentRemoveState;
+  removeState?: CommentRemoveState | undefined;
   /** 本文の欄の通知を指す `id` の頭（既定 `mdmark-comment-edit`） */
   id?: string;
 }): string => {

@@ -375,11 +375,11 @@ export const attachSections = ({
   /** 行の詳細の機能 */
   rowDetails: boolean;
   /** セクションの開閉の記録（省くと記録しない） */
-  states?: SectionStates;
+  states?: SectionStates | undefined;
   /** 部品の開閉の記録（省くと記録しない） */
-  partStates?: PartStates;
+  partStates?: PartStates | undefined;
   /** 付けたときに URL の `#ID` で開くか（既定 `true`） */
-  revealHash?: boolean;
+  revealHash?: boolean | undefined;
   /** URL の `#ID` を追うか。`false` なら付けたときも `hashchange` でも開かない（既定 `true`） */
   followHash?: boolean;
 }): (() => void) => {

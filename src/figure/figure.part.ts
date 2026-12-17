@@ -11,11 +11,11 @@ export const renderFigure = ({
   /** 囲むものの種類 */
   kind: "image" | "table";
   /** マーカーに記載した ID */
-  id?: string;
+  id?: string | undefined;
   /** 文書の頭から種類ごとに数えた番号 */
   number: number;
   /** 画像の title（番号の後ろに配置する） */
-  caption?: string;
+  caption?: string | undefined;
   /** 囲む画像か表の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
 }): string => {

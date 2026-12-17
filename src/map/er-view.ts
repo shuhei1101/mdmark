@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { DIAGRAM_REDRAW_EVENT } from "../diagram/diagram.interact.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { parseMapData } from "./data.ts";
 import {
   erColumnNotes,
@@ -31,7 +32,7 @@ export const attachMapEr = ({
   config: ResolvedConfig;
   options: {
     args: MapArgs;
-    resolveIdLink?: ResolveIdLink;
+    resolveIdLink?: ResolveIdLink | undefined;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
@@ -96,7 +97,7 @@ export const attachMapEr = ({
           fanouts = [];
           const picked = [...selected];
           if (picked.length === 1) {
-            const only: string = picked[0];
+            const only: string = defined(picked[0]);
             const near = er.relations.filter(
               (item) => item.from === only || item.to === only,
             );
@@ -111,8 +112,8 @@ export const attachMapEr = ({
           if (picked.length !== 2) return undefined;
           const path = erFanouts({
             relations: er.relations,
-            a: picked[0] satisfies string,
-            b: picked[1] satisfies string,
+            a: defined(picked[0]) satisfies string,
+            b: defined(picked[1]) satisfies string,
           });
           if (!path) return { nodes: new Set(picked), wires: new Set() };
           fanouts = path.fanouts.map((item) => ({

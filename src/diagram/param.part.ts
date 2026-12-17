@@ -70,7 +70,7 @@ export const renderParam = ({
     value?: number;
     copy?: CopyState;
     id: string;
-    copyLabel?: string;
+    copyLabel?: string | undefined;
     resizable?: boolean;
   };
 }): string => {

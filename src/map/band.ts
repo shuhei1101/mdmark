@@ -144,7 +144,7 @@ export const attachBand = ({
   figure: HTMLElement;
   mode: "walkthrough" | "playback";
   /** 再生で進める単位（既定 message。状態遷移図は transition、ガントチャートとジャーニーは task、タイムラインは period、Git グラフは commit） */
-  unit?: MapBandUnit;
+  unit?: MapBandUnit | undefined;
   steps: BandStep[];
   apply: (step: BandStep | undefined) => void;
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */

@@ -84,61 +84,61 @@ export type TableAddInput = {
 /** 表の部品の引数 */
 export type TableOptions = {
   /** 表の種類（既定 `default`） */
-  kind?: TableKind;
+  kind?: TableKind | undefined;
   /** 付ける機能 */
   features: string[];
   /** 列の見出しの HTML。`body` を指定するときは省く */
-  columns?: string[];
+  columns?: string[] | undefined;
   /** 行ごとのセルの HTML。`body` を指定するときは省く */
-  rows?: string[][];
+  rows?: string[][] | undefined;
   /** 絞り込みを付ける列 */
-  filters?: TableFilter[];
+  filters?: TableFilter[] | undefined;
   /** 折り畳みに入れるかと既定の開閉（既定 `none`） */
-  collapse?: "none" | "closed" | "open";
+  collapse?: "none" | "closed" | "open" | undefined;
   /** 折り畳みの見出し（既定は `表（{本文の行の数} 行）`） */
   title?: string | undefined;
   /** `rows` を省いたときの本文の行の数。折り畳みの見出しに使用する */
-  rowCount?: number;
+  rowCount?: number | undefined;
   /** 並べ替えた列と向き */
-  sort?: { column: number; direction: "ascending" | "descending" };
+  sort?: { column: number; direction: "ascending" | "descending" } | undefined;
   /** 表が幅からはみ出しているか。`true` のときだけピン止めのボタンを出す */
-  overflow?: boolean;
+  overflow?: boolean | undefined;
   /** 留める列の位置（小さい順。省くと `rowHeader` の全ての列） */
-  pinned?: number[];
+  pinned?: number[] | undefined;
   /** `pinned` のうち、表の見えている幅に収まらず留めない列の位置 */
-  unpinned?: number[];
+  unpinned?: number[] | undefined;
   /** ピン止めの動き（既定 `each`）。ボタンの名前と押した状態にする列が変わる */
-  pinMode?: TablePinMode;
+  pinMode?: TablePinMode | undefined;
   /** 開いた絞り込みのドロワーの列の位置 */
-  openFilter?: number;
+  openFilter?: number | undefined;
   /** 適用している絞り込み */
-  filterValues?: FilterValue[];
+  filterValues?: FilterValue[] | undefined;
   /** 既定で隠す列の位置（`data-hide`。先頭の列は含まない） */
-  hide?: number[];
+  hide?: number[] | undefined;
   /** 今隠している列の位置（既定は `hide`） */
-  hiddenColumns?: number[];
+  hiddenColumns?: number[] | undefined;
   /** 列の表示のメニューを開いているか */
-  openColumns?: boolean;
+  openColumns?: boolean | undefined;
   /** 表のメニューを開いているか */
-  openMenu?: boolean;
+  openMenu?: boolean | undefined;
   /** 集計する列（`data-total`） */
-  totals?: TableTotal[];
+  totals?: TableTotal[] | undefined;
   /** コピーのボタンの状態（既定 `idle`） */
-  copyState?: CopyState;
+  copyState?: CopyState | undefined;
   /** 本文の行ごとの `id`。行に `id` と行へのリンクを付ける */
-  rowIds?: string[];
+  rowIds?: string[] | undefined;
   /** URL の `#ID` が指す行の位置 */
-  targetRow?: number;
+  targetRow?: number | undefined;
   /** 出している集計の行の計算（既定は `totals` の全ての計算） */
-  shownTotals?: TotalCalc[];
+  shownTotals?: TotalCalc[] | undefined;
   /** 集計のメニューを開いているか */
-  openTotals?: boolean;
+  openTotals?: boolean | undefined;
   /** コピーの形式のメニューを開いているか */
-  openCopy?: boolean;
+  openCopy?: boolean | undefined;
   /** クリップボードに書き込めなかったときに手でコピーさせるパネルの中身 */
-  copyFallback?: { format: CopyFormat; text: string };
+  copyFallback?: { format: CopyFormat; text: string } | undefined;
   /** `targetRow` の行の URL をコピーした結果 */
-  rowLinkNotice?: "copied" | "failed";
+  rowLinkNotice?: "copied" | "failed" | undefined;
   /** 長文の列の位置（`data-long`） */
   long?: number[] | undefined;
   /** 並べ替えを付けない列の位置（`data-no-sort`） */
@@ -156,95 +156,101 @@ export type TableOptions = {
     | Array<{ column: number; min?: number; max?: number }>
     | undefined;
   /** `mount` が自動で決めた列の幅（見出しのセルの外側の幅の px） */
-  autoWidths?: Array<{ column: number; width: number }>;
+  autoWidths?: Array<{ column: number; width: number }> | undefined;
   /** 表の代わりに配置する HTML（`SLOT_MARKER` を指定できる） */
-  body?: string;
+  body?: string | undefined;
   /** ドロワーの `id` の頭（既定 `mdmark-table`）。ビューの中の表のように、文書の中に表が 2 つ以上あるときに重ならない値を指定する */
-  id?: string;
+  id?: string | undefined;
   /** 強調する列の位置と色 */
-  highlight?: Array<{ column: number; color: ColorName }>;
+  highlight?: Array<{ column: number; color: ColorName }> | undefined;
   /** 本文の行ごとの色（色を付けない行は `null`） */
-  rowColors?: Array<ColorName | null>;
+  rowColors?: Array<ColorName | null> | undefined;
   /** `columns.{列名}.pinned` の `true` の列の位置（小さい順。`data-pin` に半角の空白で区切って写す） */
   pin?: number[] | undefined;
   /** `columns.{列名}.pinned` の `false` の列の位置（既定で留める列から除く。`data-unpin` に半角の空白で区切って写す） */
   unpin?: number[] | undefined;
   /** 幅を指定した列と、その列の外側の幅（px） */
-  widths?: Array<{ column: number; width: number }>;
+  widths?: Array<{ column: number; width: number }> | undefined;
   /** つまみをドラッグしている列の位置 */
-  resizing?: number;
+  resizing?: number | undefined;
   /** 折り返さずに広く取る列の位置 */
-  wide?: number[];
+  wide?: number[] | undefined;
   /** 真偽値を ✓ と空欄で出す列の位置（`data-check`） */
-  check?: number[];
+  check?: number[] | undefined;
   /** 階層にするキーの列の位置（`data-tree`） */
   tree?: number | undefined;
   /** 今の列の順（元の列の位置の並び。ストーリーで使用する） */
-  order?: number[];
+  order?: number[] | undefined;
   /** ドラッグしている列と、落とす先の列と向き（ストーリーで使用する） */
-  dragging?: { column: number; target: number; side: "before" | "after" };
+  dragging?:
+    | { column: number; target: number; side: "before" | "after" }
+    | undefined;
   /** 階層の表の型の列の位置 */
-  treeType?: number;
+  treeType?: number | undefined;
   /** 階層の表の必須の列の位置 */
-  treeRequired?: number;
+  treeRequired?: number | undefined;
   /** 階層の表の既定の列の位置 */
-  treeDefault?: number;
+  treeDefault?: number | undefined;
   /** 畳んだ行のパス（ストーリーで使用する） */
-  collapsedPaths?: string[];
+  collapsedPaths?: string[] | undefined;
   /** キーの列の絞り込みの単語（ストーリーで使用する） */
-  treeFilter?: string;
+  treeFilter?: string | undefined;
   /** 選んだ行のパス（ストーリーで使用する） */
-  selectedPath?: string;
+  selectedPath?: string | undefined;
   /** 表の下に配置する YAML の見本（ストーリーで使用する） */
-  example?: {
-    heading: string;
-    tabs: Array<{
-      name: string;
-      lines?: Array<{ text: string; path?: string }>;
-    }>;
-    active?: number;
-    hidden?: boolean;
-  };
+  example?:
+    | {
+        heading: string;
+        tabs: Array<{
+          name: string;
+          lines?: Array<{ text: string; path?: string }>;
+        }>;
+        active?: number;
+        hidden?: boolean;
+      }
+    | undefined;
   /** 見出しの行ごとのセル。指定すると `columns` の代わりに見出しの行をこの行の並びで描く */
-  headRows?: TableHeadCell[][];
+  headRows?: TableHeadCell[][] | undefined;
   /** 本文の各行で `<th scope="row">` にする先頭の列の数（既定 0） */
-  rowHeader?: number;
+  rowHeader?: number | undefined;
   /** 表示している行の隣り合う同じ値を結合する列の位置（小さい順） */
-  mergeColumns?: number[];
+  mergeColumns?: number[] | undefined;
   /** 言語 `csv` のコードブロックから作った表の、記載したとおりの CSV */
   rawCsv?: string | undefined;
   /** 元の CSV を出しているか（既定 `false`） */
-  rawShown?: boolean;
+  rawShown?: boolean | undefined;
   /** 列ごとの列のキー（最下段の `th` の `data-column-key`） */
-  columnKeys?: string[];
+  columnKeys?: string[] | undefined;
   /** 本文の行ごとの行のキー（`tr` の `data-key`） */
-  rowKeys?: string[];
+  rowKeys?: string[] | undefined;
   /** 行を押せる表か（行に `mdmark-row-pressable` と `tabindex` を付ける） */
-  pressable?: boolean;
+  pressable?: boolean | undefined;
   /** `tabindex="0"` にする本文の行の位置（既定は先頭の行） */
-  focusRow?: number;
+  focusRow?: number | undefined;
   /** 編集できる列の位置 */
-  editable?: number[];
+  editable?: number[] | undefined;
   /** 編集しているセル（ストーリーで使用する） */
-  editing?: { row: number; column: number; value: string };
+  editing?: { row: number; column: number; value: string } | undefined;
   /** 表の下の左端に `行追加` のボタンを配置するか */
-  addRow?: boolean;
+  addRow?: boolean | undefined;
   /** 本文の行ごとに `tr` へ付ける class（空の文字は付けない） */
-  rowClasses?: string[];
+  rowClasses?: string[] | undefined;
   /** セルの `td` へ付ける class */
-  cellClasses?: Array<{ row: number; column: number; className: string }>;
+  cellClasses?:
+    | Array<{ row: number; column: number; className: string }>
+    | undefined;
   /** 編集できない本文の行の位置 */
-  lockedRows?: number[];
+  lockedRows?: number[] | undefined;
   /** 選択中の本文の行の位置 */
-  selectedRow?: number;
+  selectedRow?: number | undefined;
   /** 開いている行の追加の入力行 */
-  addInput?: TableAddInput;
+  addInput?: TableAddInput | undefined;
   /** 表の下に配置するページの操作（今のページ・1 ページの行数・区切る前の行の数） */
-  pager?: TablePager;
+  pager?: TablePager | undefined;
   /** 本文のセルが値の配列の列の位置 */
-  arrayColumns?: number[];
+  arrayColumns?: number[] | undefined;
   /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
-  arrayValues?: Array<Record<number, readonly string[]>>;
+  arrayValues?: Array<Record<number, readonly string[]>> | undefined;
 };
 
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */
@@ -274,27 +280,27 @@ export type TableToolsOptions = {
   /** 機能 */
   features: string[];
   /** 並べ替えのボタンにするか（既定 `true`。`false` なら `features` に `sort` があっても列名を文字のままにする） */
-  sortable?: boolean;
+  sortable?: boolean | undefined;
   /** 絞り込み（`select` は候補の値。`match` は値の配列の列の絞り込みの方法） */
   filter?:
     | { kind: FilterKind; values: string[]; match?: "any" | "all" | undefined }
     | undefined;
   /** 絞り込みを適用しているか */
-  active?: boolean;
+  active?: boolean | undefined;
   /** ドロワーを開いているか */
-  open?: boolean;
+  open?: boolean | undefined;
   /** 適用している絞り込み */
   value?: FilterValue | undefined;
   /** ピン止めのボタンを出すか（既定 `false`。`mount` が幅を測って決める） */
-  pinVisible?: boolean;
+  pinVisible?: boolean | undefined;
   /** ピン止めのボタンを押した状態にするか */
-  pinPressed?: boolean;
+  pinPressed?: boolean | undefined;
   /** ピン止めのボタンを、表の見えている幅に収まらず留まっていない状態にするか */
-  pinUnpinned?: boolean;
+  pinUnpinned?: boolean | undefined;
   /** ピン止めの動き（既定 `each`）。ボタンの名前が変わる */
-  pinMode?: TablePinMode;
+  pinMode?: TablePinMode | undefined;
   /** 列の幅のつまみを描く時点の列の幅（px）。無ければ `自動` */
-  width?: number;
+  width?: number | undefined;
 };
 
 /** 列の幅のつまみの、描いた時点の値の属性 */
@@ -846,31 +852,33 @@ export type TableMenuOptions = {
   /** 隠している列の位置 */
   hiddenColumns: number[];
   /** 表のメニューを開いているか（既定 `false`） */
-  openMenu?: boolean;
+  openMenu?: boolean | undefined;
   /** テーブル設定のパネルを開いているか（既定 `false`） */
-  openColumns?: boolean;
+  openColumns?: boolean | undefined;
   /** 今の列の順（既定は元の列の順） */
-  order?: number[];
+  order?: number[] | undefined;
   /** 列ごとの結合した見出しの範囲（既定は全て範囲の外） */
-  groups?: Array<string | undefined>;
+  groups?: Array<string | undefined> | undefined;
   /** 結合した見出しの範囲ごとの見出しの文字 */
-  groupLabels?: Record<string, string>;
+  groupLabels?: Record<string, string> | undefined;
   /** 留めている列の数（既定 0） */
-  pinned?: number;
+  pinned?: number | undefined;
   /** ドラッグしている列と、落とす先の列と向き */
-  dragging?: { column: number; target: number; side: "before" | "after" };
+  dragging?:
+    | { column: number; target: number; side: "before" | "after" }
+    | undefined;
   /** コピーの結果（既定 `idle`） */
-  copyState?: CopyState;
+  copyState?: CopyState | undefined;
   /** 集計する計算 */
-  totals?: TotalCalc[];
+  totals?: TotalCalc[] | undefined;
   /** 出している集計の行の計算（既定は `totals` の全て） */
-  shownTotals?: TotalCalc[];
+  shownTotals?: TotalCalc[] | undefined;
   /** 集計のメニューを開いているか（既定 `false`） */
-  openTotals?: boolean;
+  openTotals?: boolean | undefined;
   /** コピーの形式のメニューを開いているか（既定 `false`） */
-  openCopy?: boolean;
+  openCopy?: boolean | undefined;
   /** CSV の表か（「元の CSV を表示」を並べる） */
-  raw?: boolean;
+  raw?: boolean | undefined;
 };
 
 /** 表のメニューの出す機能と状態 */
@@ -1232,11 +1240,13 @@ export type TableSettingsOptions = {
   /** 列ごとの結合した見出しの範囲 */
   groups: Array<string | undefined>;
   /** 結合した見出しの範囲ごとの見出しの文字 */
-  groupLabels?: Record<string, string>;
+  groupLabels?: Record<string, string> | undefined;
   /** 留めている列の数 */
   pinned: number;
   /** ドラッグしている列と、落とす先の列と向き */
-  dragging?: { column: number; target: number; side: "before" | "after" };
+  dragging?:
+    | { column: number; target: number; side: "before" | "after" }
+    | undefined;
   /** 狭い幅で隠している列の位置 */
   narrowHidden?: number[] | undefined;
 };
@@ -1480,7 +1490,7 @@ export const renderTotalRows = ({
   /** 集計する列と計算と整えた値 */
   totals: Array<TableTotal & { value: string }>;
   /** 出す計算（既定は全て） */
-  shown?: TotalCalc[];
+  shown?: TotalCalc[] | undefined;
   /** 隠している列の位置 */
   hiddenColumns: number[];
   /** 狭い幅で隠している列の位置 */

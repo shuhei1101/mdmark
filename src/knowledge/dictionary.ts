@@ -384,7 +384,7 @@ const wordTableOf = (words: string[]): WordTable => {
   for (const key of [...passed.keys()].sort(
     (...[a, b]) => b.length - a.length,
   )) {
-    const head: string = key[0];
+    const head: string = defined(key[0]);
     byHead.set(head, [...(byHead.get(head) ?? []), key]);
   }
   const table = { passed, byHead };
@@ -417,7 +417,7 @@ export const findWords = ({
   starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += (folded[position] satisfies string).length;
+    head += (defined(folded[position]) satisfies string).length;
   });
   const found: Array<{ start: number; end: number; word: string }> = [];
   let skipTo = 0;
@@ -425,7 +425,7 @@ export const findWords = ({
     if (start < skipTo) {
       return;
     }
-    const from: number = heads[position];
+    const from: number = defined(heads[position]);
     // その位置の文字で始まる単語だけを長い順に比べる
     const key = byHead
       .get(normalized[from] ?? "")

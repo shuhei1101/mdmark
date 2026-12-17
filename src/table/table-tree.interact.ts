@@ -317,7 +317,7 @@ export const attachTableTree = ({
   /** ツールチップを出す場所 */
   placement: TooltipPlacement;
   /** 部品の開閉の記録（省くと記録しない） */
-  states?: PartStates;
+  states?: PartStates | undefined;
 }): TableTreeHandle => {
   /** 全体のパスをクリップボードへコピーし、結果を 2 秒出す */
   const copyPath = async ({

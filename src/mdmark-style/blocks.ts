@@ -145,13 +145,13 @@ type State = {
   frames: Frame[];
   foldCount: { value: number };
   figures: Figures;
-  pendingTable?: TableKind;
+  pendingTable?: TableKind | undefined;
   /** 直前の `fig` のマーカーの `id`（`parts.figure` が真のとき） */
-  pendingFigure?: string;
+  pendingFigure?: string | undefined;
   /** `steps` の範囲の中で、最初の番号付きリストを待っている */
-  inSteps?: boolean;
+  inSteps?: boolean | undefined;
   /** 直前の `code` のマーカーの JSON の引数（今の書き方と JSON として読めない引数は空のオブジェクト） */
-  pendingCode?: MarkOptions;
+  pendingCode?: MarkOptions | undefined;
 };
 
 const MD = new MarkdownIt({ html: true });

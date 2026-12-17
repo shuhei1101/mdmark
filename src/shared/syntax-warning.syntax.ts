@@ -25,7 +25,7 @@ export type AnnotationWarningKind =
 /** 記載の警告に指定する値 */
 export type SyntaxWarning = {
   /** 読み込めない指定を記載したマーカーの文字 */
-  mark?: string;
+  mark?: string | undefined;
   /** 本文 */
   message: string;
   /** 項目 */
@@ -129,7 +129,7 @@ export const pushWarning = ({
 }: {
   state: StateCore;
   index: number;
-  warning: SyntaxWarning & { source?: Token };
+  warning: SyntaxWarning & { source?: Token | undefined };
 }): void => {
   const { source, ...rest } = warning;
   state.tokens.splice(
@@ -147,7 +147,7 @@ export const warningBlock = ({
 }: {
   state: StateCore;
   warning: SyntaxWarning;
-  source?: Token;
+  source?: Token | undefined;
 }) => {
   return makeWarningToken({ state, warning, source });
 };

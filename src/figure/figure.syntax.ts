@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import { DIAGRAM_META } from "../diagram/diagram.syntax.ts";
 import { imageAttributesOf, imageFigureHtml } from "../media/image.syntax.ts";
 import type { Mark } from "../render/marks.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -34,7 +35,7 @@ const matchingClose = ({
 }): number => {
   let depth = 0;
   for (let index = start; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     if (match.isOpen(token)) {
       depth += 1;
     } else if (match.isClose(token)) {

@@ -13,6 +13,7 @@ import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { ATTACHMENT_KINDS } from "../card/card.syntax.ts";
 import { mediaKindOf } from "../media/image.syntax.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import type { CheckIssue } from "./check.ts";
 import { CliError } from "./errors.ts";
 
@@ -107,7 +108,7 @@ const imageSources = ({
   children: Token[];
   position: number;
 }): Array<{ src: string; kind: AssetRef["kind"] }> => {
-  const child: Token = children[position];
+  const child: Token = defined(children[position]);
   const src = String(child.attrGet("src") ?? "");
   const next = children[position + 1];
   const poster =
@@ -126,7 +127,7 @@ const childSources = ({
   children: Token[];
   position: number;
 }): Array<{ src: string; kind: AssetRef["kind"] }> => {
-  const child: Token = children[position];
+  const child: Token = defined(children[position]);
   if (child.type === "image") {
     return imageSources({ children, position });
   }

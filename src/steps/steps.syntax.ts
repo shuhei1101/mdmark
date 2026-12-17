@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import type { Mark } from "../render/marks.ts";
 import { type CollapseMode, readCollapse } from "../shared/collapse.logic.ts";
 import { renderCollapsible } from "../shared/collapsible.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   unclosedWarning,
@@ -84,7 +85,7 @@ const buildStepsAt = ({
     return index;
   }
   const listStart = index + 1 + listIndex;
-  const list: Token = tokens[listStart];
+  const list: Token = defined(tokens[listStart]);
   list.attrJoin("class", "mdmark-steps");
   list.attrSet("data-mdmark-own", envOf(state).nonce);
   if (collapse === "none") {

@@ -74,7 +74,7 @@ export type MountOptions = {
   /** 描く文書の、設定ファイルのフォルダからの相対パス（`render` の `path` と同じ） */
   path?: string;
   /** 利用側の設定。省いたキーには既定を適用する */
-  config?: MdmarkConfig;
+  config?: MdmarkConfig | undefined;
   /** 索引。省くと索引の用語と関連文書を出さない */
   index?: MdmarkIndex;
   /** 描く文書の索引の `id`。索引に無い `id` は省いたのと同じ */
@@ -92,19 +92,19 @@ export type MountOptions = {
   /** 「変更表示」のボタンとリビジョンの選択を配置するか（既定 `true`）。`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す。真偽値でない値は `true` にする。`diffSource` を指定しないときと `diffMode` が `blocks` のときは使用しない */
   diffControls?: boolean;
   /** コメントの読み込みと保存の関数。`comments` の機能がオンのときだけ使用する。指定するときは `docId` も要る */
-  commentStore?: MdmarkCommentStore;
+  commentStore?: MdmarkCommentStore | undefined;
   /** 比較元の Markdown。指定すると、本文の中で比較元から変えたブロックを `blocks` と同じ色で塗り分ける。`null` と省いたときは色分けしない */
   baseMarkdown?: string | null;
   /** `+columns` の表で列の表示を切り替えるたびに呼ぶ */
-  onColumnsChange?: (event: MdmarkColumnsChange) => void;
+  onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
   /** 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。`false` を返すか例外を投げると、再生を始めずに開く。省くと開いたら再生を始める */
-  mediaAutoplay?: () => boolean;
+  mediaAutoplay?: (() => boolean) | undefined;
   /** 取り込む文書の表。キーは描く文書のフォルダからのパス。省くと include のマーカーを取り込み先が無い警告にする */
   includes?: Record<string, string>;
   /** まとめていない名前のアイコンの形状の表。表に無い名前は jsDelivr から読み込む */
   icons?: Record<string, MdmarkIconNode>;
   /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。本文のリンクと map のノードのリンクに使用する。省くと、`id:` のリンク先を許可しないリンク先として扱う */
-  resolveIdLink?: ResolveIdLink;
+  resolveIdLink?: ResolveIdLink | undefined;
 };
 
 /** `onColumnsChange` が受け取る列の表示 */
@@ -213,7 +213,9 @@ const DETACH_ORDER = [
 ] as const;
 
 /** 今の文書に付けたものを片付ける関数 */
-type Detachers = Partial<Record<(typeof DETACH_ORDER)[number], () => void>>;
+type Detachers = Partial<
+  Record<(typeof DETACH_ORDER)[number], (() => void) | undefined>
+>;
 
 /** 言語 markdown のコードブロックの描いた結果を描く mount に、外の文書から引き継ぐ引数 */
 const previewOptionsOf = ({
@@ -897,17 +899,17 @@ export type RenderForMountOptions = {
   /** 利用側の設定。省いたキーには既定を適用する */
   config?: MdmarkConfig;
   /** 索引 */
-  index?: MdmarkIndex;
+  index?: MdmarkIndex | undefined;
   /** 描く文書の索引の `id` */
-  docId?: string;
+  docId?: string | undefined;
   /** 参照の表 */
-  references?: MdmarkReferences;
+  references?: MdmarkReferences | undefined;
   /** エイリアス */
-  aliases?: MdmarkAlias[];
+  aliases?: MdmarkAlias[] | undefined;
   /** 取り込む文書の表。描いた結果と純粋な Markdown の両方に取り込む */
-  includes?: Record<string, string>;
+  includes?: Record<string, string> | undefined;
   /** まとめていない名前のアイコンの形状の表 */
-  icons?: Record<string, MdmarkIconNode>;
+  icons?: Record<string, MdmarkIconNode> | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス */
   path?: string;
 };

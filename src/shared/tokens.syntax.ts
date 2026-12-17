@@ -61,7 +61,7 @@ export const ownBlock = ({
 }: {
   state: StateCore;
   html: string;
-  source?: Token;
+  source?: Token | undefined;
 }): Token => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;

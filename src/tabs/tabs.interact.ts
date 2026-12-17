@@ -107,7 +107,7 @@ export const attachTabGroup = ({
   record,
 }: {
   tabs: HTMLElement;
-  record?: { root: HTMLElement; states: TabStates };
+  record?: { root: HTMLElement; states: TabStates } | undefined;
 }): (() => void) => {
   tabsCounter += 1;
   const base = `mdmark-tabs-${tabsCounter}`;
@@ -388,7 +388,7 @@ export const attachTabs = ({
     /** URL の `#ID` を追うか。`false` なら `#ID` の指すタブを選ばない（既定 `true`） */
     followHash?: boolean;
     /** 組の無いタブの選択の記録（省くと記録しない） */
-    states?: TabStates;
+    states?: TabStates | undefined;
   };
 }): (() => void) => {
   const { states } = options;

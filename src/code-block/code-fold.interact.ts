@@ -339,7 +339,7 @@ export const attachCodeFolds = ({
   states,
 }: {
   root: HTMLElement;
-  states?: PartStates;
+  states?: PartStates | undefined;
 }): (() => void) => {
   const blocks = ownedElements<HTMLElement>({
     root,

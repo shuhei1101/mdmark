@@ -4,6 +4,7 @@ import { extensionFor, RESERVED_DIRECTIVES } from "../extensions.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN, SYNTAX_MARKS } from "../render/marks.ts";
 import { slugify, splitHeadingName } from "../section/heading.syntax.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { overridableMarks } from "../syntax-definitions.ts";
 
 /** マーカーの名前と引数 */
@@ -194,7 +195,7 @@ const markBlock = ({
   lines: string[];
   features: Record<string, boolean>;
 }): { block: PureBlock; next: number } => {
-  const first: Range = ranges[index];
+  const first: Range = defined(ranges[index]);
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
   let last = head.closing
     ? index
@@ -249,7 +250,7 @@ export const splitPureBlocks = ({
   const blocks: PureBlock[] = [];
   let index = 0;
   while (index < ranges.length) {
-    const range: Range = ranges[index];
+    const range: Range = defined(ranges[index]);
     if (leadingMark(range)) {
       const { block, next } = markBlock({ ranges, index, lines, features });
       blocks.push(block);

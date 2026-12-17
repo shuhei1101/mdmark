@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import { setupWorker } from "msw/browser";
 import { mswLoader } from "msw-storybook-addon/csf3";
+import { defined } from "../src/shared/narrow.logic.ts";
 import { withServerHtml } from "./server-html.tsx";
 import { withVsCodeTheme } from "./vscode-theme.tsx";
 
@@ -133,7 +134,7 @@ const attachStoryTables = async (): Promise<void> => {
           options: {
             wrapper,
             scroller,
-            headCells: [...headRows[0].cells],
+            headCells: [...defined(headRows[0]).cells],
             longColumnMin: STORY_LONG_COLUMN_MIN_EM,
             onApply: place,
           },

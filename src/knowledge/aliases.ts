@@ -257,7 +257,7 @@ export const readAliasRecord = ({
   /** 行の `metadata`（無い行は空のオブジェクト） */
   metadata: Record<string, unknown>;
   /** 行の `body_file` */
-  bodyFile?: string;
+  bodyFile?: string | undefined;
   /** `name` が無いときの名前 */
   fallbackName: string;
 }): {

@@ -181,7 +181,7 @@ const FLOW_BASED: Record<
     config: ResolvedConfig;
     options: {
       args: MapArgs;
-      resolveIdLink?: ResolveIdLink;
+      resolveIdLink?: ResolveIdLink | undefined;
       states?: Map<string, Partial<MapState>>;
     };
   }) => MapFlowHandle
@@ -452,7 +452,7 @@ const linkSequence = ({
 /** map の図を付けるときに利用側から受け取る関数 */
 export type MapHooks = {
   /** `mount` の `resolveIdLink`。構成図のノードの `id:` のリンク先を URL に変える */
-  resolveIdLink?: ResolveIdLink;
+  resolveIdLink?: ResolveIdLink | undefined;
   /** map の図のカスタム要素だけが指定する。構成図のノードの押下・Enter で、今の選択と強調に加えてノードの Mermaid の ID で呼ぶ。`mount` は指定しない */
   onNodeClick?: (id: string) => void;
   /** map の図のカスタム要素だけが指定する、変更前の Mermaid。差分を計画した変更として描く */

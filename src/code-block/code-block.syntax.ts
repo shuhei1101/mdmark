@@ -257,7 +257,7 @@ const pushWarnings = ({
   out: Token[];
   state: StateCore;
   options: {
-    mark?: string;
+    mark?: string | undefined;
     line?: number | undefined;
     message: string;
     items: WarningItem[];

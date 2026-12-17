@@ -5,6 +5,7 @@ import { buildDictionary, findWords } from "../knowledge/dictionary.ts";
 import { mermaidKindName, splitMermaidTitle } from "../mermaid-source.ts";
 import { outermostRanges, pairRanges } from "../shared/blocks.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import {
   unclosedWarning,
   warningBlock,
@@ -292,7 +293,7 @@ export const buildMapRanges = (state: StateCore): void => {
   };
   for (const { open, close } of ranges) {
     pushOutside(tokens.slice(cursor, open));
-    const openToken: Token = tokens[open];
+    const openToken: Token = defined(tokens[open]);
     const mark = markOf(openToken);
     if (close === -1 || mark === undefined) {
       if (mark)

@@ -82,7 +82,7 @@ export const attachMediaModal = ({
   mediaAutoplay,
 }: {
   root: HTMLElement;
-  mediaAutoplay?: () => boolean;
+  mediaAutoplay?: (() => boolean) | undefined;
 }): (() => void) => {
   const controller = new AbortController();
   let closeOpen: (() => void) | undefined;

@@ -26,7 +26,9 @@ export type MdmarkTableColumn = {
   /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法、`options` は `select` の候補の並び） */
   filter?: { type?: FilterKind; match?: "any" | "all"; options?: string[] };
   /** 列の幅。意味は表のマーカーの設定の `columns.{列名}.width` */
-  width?: { mode?: "auto" | "wrap" | "nowrap"; min?: number; max?: number };
+  width?:
+    | { mode?: "auto" | "wrap" | "nowrap"; min?: number; max?: number }
+    | undefined;
   /** 編集できる列 */
   editable?: boolean;
   /** セルの中身の描き方 */
@@ -975,7 +977,7 @@ const featuresOf = ({
   pinned,
 }: {
   spec: TableSpec;
-  pinned?: string[];
+  pinned?: string[] | undefined;
 }): string[] => {
   const { columns } = spec;
   const requested = Object.entries(spec.features ?? {});

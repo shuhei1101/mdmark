@@ -1,7 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import { renderFigure } from "../figure/figure.part.ts";
 import type { Mark } from "../render/marks.ts";
-import { isRecord } from "../shared/narrow.logic.ts";
+import { defined, isRecord } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -201,7 +201,7 @@ export const buildGallery = (state: StateCore): void => {
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     const mark = markOf(token);
     if (mark?.name !== "gallery" || mark.closing) {
       out.push(token);

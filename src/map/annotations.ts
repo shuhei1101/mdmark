@@ -36,7 +36,10 @@ export const readMapAnnotations = ({
   notes,
 }: {
   range: HTMLElement;
-  notes: Record<string, { text?: string; annotations?: string[] }>;
+  notes: Record<
+    string,
+    { text?: string | undefined; annotations?: string[] | undefined }
+  >;
 }): Record<string, MapAnnotation[]> => {
   const numbers = numbersOf(range);
   const items = [

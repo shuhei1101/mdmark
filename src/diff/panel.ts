@@ -367,7 +367,7 @@ export const attachDiff = ({
     const failed: DiffRevision[] = [];
     const texts: string[] = [];
     settled.forEach((...[item, position]) => {
-      const revision: DiffRevision = pair[position];
+      const revision: DiffRevision = defined(pair[position]);
       if (item.status === "rejected" || typeof item.value !== "string") {
         failed.push(revision);
         console.error(
@@ -398,8 +398,8 @@ export const attachDiff = ({
       return;
     }
     const diff = computeDiff({
-      before: texts[0] satisfies string,
-      after: texts[1] satisfies string,
+      before: defined(texts[0]) satisfies string,
+      after: defined(texts[1]) satisfies string,
       segmenter: createSegmenter(),
     });
     if (diff.counts.del === 0 && diff.counts.add === 0) {

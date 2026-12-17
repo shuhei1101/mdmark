@@ -6,6 +6,7 @@ import {
   EMBEDDED_NON_TEXT_TAGS,
   TEXT_FILTER_SKIP_TAGS,
 } from "../render/sanitize.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { matchableChildren } from "./dictionary.ts";
 
 /** 実体参照（`&amp;`・`&#x30EF;`・`&#12527;`）を戻す markdown-it の関数 */
@@ -82,7 +83,7 @@ const alignStep = ({
   if (at >= body.length) {
     return { offsets: [body.length], at, position: position + 1 };
   }
-  const char: string = text[position];
+  const char: string = defined(text[position]);
   // エスケープ（`\*`）は 2 文字で 1 文字
   if (body[at] === "\\" && body[at + 1] === char) {
     return { offsets: [at], at: at + 2, position: position + 1 };
@@ -441,7 +442,7 @@ const maskTag: Masker = ({ html, at, state: { hidden, open } }) => {
   if (!tag) {
     return undefined;
   }
-  const name = (tag[2] satisfies string).toLowerCase();
+  const name = (defined(tag[2]) satisfies string).toLowerCase();
   const end = at + tag[0].length;
   hidden.fill(1, at, end);
   if (tag[1] === "/") {

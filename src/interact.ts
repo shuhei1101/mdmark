@@ -262,7 +262,7 @@ export const attachInteractions = ({
   /** 既定を適用した設定の、図・ヒント・グラフの項目のツールチップを出す場所 */
   diagramPlacement: TooltipPlacement;
   /** 描いた操作できる部品の定義。`div.mdmark-param` の並びと同じ順（既定 `[]`） */
-  paramDefinitions?: MdmarkParamDefinition[];
+  paramDefinitions?: MdmarkParamDefinition[] | undefined;
   /** 既定を適用した設定の、表のピン止めの動き */
   pinMode: TablePinMode;
   /** 既定を適用した設定の、描いた直後に既定の列を留めるか */
@@ -270,11 +270,11 @@ export const attachInteractions = ({
   /** 既定を適用した設定の、マーカーの無いコードブロックとファイルツリーを描いた直後に折り返すか */
   codeWrap: boolean;
   /** 既定を適用した設定の、長文の列の最小の幅（em） */
-  longColumnMin?: number;
+  longColumnMin?: number | undefined;
   /** 列の表示を切り替えたときに通知する */
-  onColumnsChange?: (event: MdmarkColumnsChange) => void;
+  onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
   /** 再生のダイアログを開くたびに呼び、再生を始めるかを返却する（省くと開いたら再生を始める） */
-  mediaAutoplay?: () => boolean;
+  mediaAutoplay?: (() => boolean) | undefined;
   /** セクションの開閉の記録（省くと記録しない） */
   sectionStates?: SectionStates;
   /** 部品の開閉の記録（省くと記録しない） */

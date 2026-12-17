@@ -1,4 +1,4 @@
-import { oneOf } from "../shared/narrow.logic.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import {
   PACKET_FILLS,
   PACKET_SHAPES,
@@ -146,7 +146,7 @@ export const jsonPaths = (
     } else {
       while (
         at < source.length &&
-        !/[,\]}\s]/.test(source[at] satisfies string)
+        !/[,\]}\s]/.test(defined(source[at]) satisfies string)
       )
         at += 1;
     }
@@ -156,7 +156,10 @@ export const jsonPaths = (
   let at = 0;
   let line = 0;
   const skip = () => {
-    while (at < source.length && /\s/.test(source[at] satisfies string)) {
+    while (
+      at < source.length &&
+      /\s/.test(defined(source[at]) satisfies string)
+    ) {
       if (source[at] === "\n") line += 1;
       at += 1;
     }
@@ -535,8 +538,9 @@ const readLayoutEntry = ({
   const entry: MapLayoutEntry = {};
   for (const [name, field] of Object.entries(value)) {
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
-      const read: (typeof LAYOUT_FIELD_READERS)[string] =
-        LAYOUT_FIELD_READERS[name];
+      const read: (typeof LAYOUT_FIELD_READERS)[string] = defined(
+        LAYOUT_FIELD_READERS[name],
+      );
       Object.assign(entry, read({ reader, field, at: `${path}.${name}` }));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
@@ -725,11 +729,13 @@ const readGroupFields = ({
 }): Partial<MapGroup> => {
   const out: Partial<MapGroup> = {};
   for (const [name, field] of Object.entries(group)) {
-    if (name === "title")
-      out.title = readText({ reader, value: field, path: `${path}.title` });
-    else if (name === "tables")
-      out.tables = readIds({ reader, value: field, path: `${path}.tables` });
-    else if (name === "parent")
+    if (name === "title") {
+      const title = readText({ reader, value: field, path: `${path}.title` });
+      if (title !== undefined) out.title = title;
+    } else if (name === "tables") {
+      const tables = readIds({ reader, value: field, path: `${path}.tables` });
+      if (tables !== undefined) out.tables = tables;
+    } else if (name === "parent")
       out.parent = readText({ reader, value: field, path: `${path}.parent` });
     else unknownKey({ reader, item: { path, key: name, keys: GROUP_KEYS } });
   }

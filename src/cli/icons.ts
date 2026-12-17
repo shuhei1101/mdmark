@@ -90,7 +90,7 @@ export const collectIconNodes = ({
   mapKinds,
 }: {
   markdowns: string[];
-  mapKinds?: Record<string, MapKind>;
+  mapKinds?: Record<string, MapKind> | undefined;
 }): { icons: Record<string, MdmarkIconNode>; missing: string[] } => {
   const { icons, missing, take } = createIconCollector();
   const inline = markdowns.flatMap((markdown) =>

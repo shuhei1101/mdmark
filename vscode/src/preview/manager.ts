@@ -218,7 +218,7 @@ export const createPreviewManager = ({
     uri,
     column,
   }: {
-    uri?: Uri;
+    uri?: Uri | undefined;
     column: OpenColumn;
   }): Promise<void> => {
     const diff = pickDiffTarget({

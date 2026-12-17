@@ -186,7 +186,7 @@ export const render = ({
   /** まとめていない名前のアイコンの形状の表。省くと、そのアイコンは中が空の要素にする */
   icons?: Record<string, MdmarkIconNode>;
   /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。省くと、`id:` のリンク先を許可しないリンク先として扱う */
-  resolveIdLink?: ResolveIdLink;
+  resolveIdLink?: ResolveIdLink | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string;
 }): string => {

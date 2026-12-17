@@ -174,7 +174,7 @@ export const createDocumentView = ({
   /** 描く先を包む要素（`#mdmark-preview`） */
   root: HTMLElement;
   /** 再作成した Webview が `getState` で読み込んだ状態 */
-  saved?: PreviewState;
+  saved?: PreviewState | undefined;
   /** 読み込んだ配布物（単体テストが指定する） */
   mdmark?: Mdmark;
 }): DocumentView => {

@@ -467,7 +467,7 @@ export const attachFileTrees = ({
   states,
 }: {
   root: HTMLElement;
-  states?: PartStates;
+  states?: PartStates | undefined;
 }): (() => void) => {
   const detachers = ownedElements<HTMLElement>({
     root,

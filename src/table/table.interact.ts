@@ -2,7 +2,7 @@ import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
-import { oneOf } from "../shared/narrow.logic.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
@@ -204,8 +204,8 @@ const readNarrowHide = (
       return Number.isInteger(column) && Number.isInteger(maxWidth)
         ? [
             {
-              column: column satisfies number,
-              maxWidth: maxWidth satisfies number,
+              column: defined(column) satisfies number,
+              maxWidth: defined(maxWidth) satisfies number,
             },
           ]
         : [];

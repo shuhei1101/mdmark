@@ -1598,7 +1598,7 @@ const applyPlannedCell = ({
 }): void => {
   const { tokens, spec, dropped, nonce } = context;
   const { row, column, cell, planned } = place;
-  const open: Token = tokens[cell.open];
+  const open: Token = defined(tokens[cell.open]);
   if (row.head && planned.merged) {
     for (let index = cell.open; index <= cell.close; index++) {
       const token = tokens[index];

@@ -219,7 +219,7 @@ export const renderCompare = ({
   /** 中身の `id` の頭 */
   idPrefix?: string;
   /** 折り畳みに入れるかと既定の開閉（既定 `none`） */
-  collapse?: "none" | "closed" | "open";
+  collapse?: "none" | "closed" | "open" | undefined;
   /** 折り畳みの見出し（既定は `比較（{名前を・で並べたもの}）`） */
   title?: string;
   /** 描く先の幅が狭いか（真なら横並びのボタンを出さず、タブの見せ方の切り替えをタブ名の並びの上の行へ移す） */

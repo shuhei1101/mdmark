@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { type C4Diagram, c4ToFlowchart, MAP_C4_KINDS, parseC4 } from "./c4.ts";
 import { type MapNote, type MapStep, parseMapData } from "./data.ts";
 import {
@@ -146,7 +147,7 @@ export const attachMapC4 = ({
   config: ResolvedConfig;
   options: {
     args: MapArgs;
-    resolveIdLink?: ResolveIdLink;
+    resolveIdLink?: ResolveIdLink | undefined;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
@@ -234,12 +235,15 @@ export const attachMapC4 = ({
           if (picked.length === 1)
             return neighborKept({
               edges: chart.edges,
-              id: picked[0] satisfies string,
+              id: defined(picked[0]) satisfies string,
             });
           if (picked.length !== 2) return undefined;
           return shortestPathKept({
             edges: chart.edges,
-            ends: [picked[0] satisfies string, picked[1] satisfies string],
+            ends: [
+              defined(picked[0]) satisfies string,
+              defined(picked[1]) satisfies string,
+            ],
           });
         },
       },

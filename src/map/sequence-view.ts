@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import { attachBand, type BandHandle, createFollow } from "./band.ts";
 import { noteTexts, parseMapData } from "./data.ts";
@@ -629,8 +630,8 @@ export const attachMapSequence = ({
     const to = at + step;
     if (to < 0 || to >= list.length) return;
     [list[at], list[to]] = [
-      list[to] satisfies string,
-      list[at] satisfies string,
+      defined(list[to]) satisfies string,
+      defined(list[at]) satisfies string,
     ];
     change({ ...state, order: list });
     figure

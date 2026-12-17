@@ -199,7 +199,12 @@ import {
   type MdmarkIconNode,
 } from "../src/shared/icon-node.logic.ts";
 import { bundledIconNode } from "../src/shared/icons.part.ts";
-import { entryOf, isRecord, oneOf } from "../src/shared/narrow.logic.ts";
+import {
+  defined,
+  entryOf,
+  isRecord,
+  oneOf,
+} from "../src/shared/narrow.logic.ts";
 import { renderNotice } from "../src/shared/notice.part.ts";
 import { renderSyntaxWarning } from "../src/shared/syntax-warning.part.ts";
 import { renderSteps } from "../src/steps/steps.part.ts";
@@ -499,7 +504,7 @@ const storyMarker = ({
   focus,
 }: {
   args: PartArgs;
-  focus?: string;
+  focus?: string | undefined;
 }): string => {
   const height =
     typeof args["height"] === "number"
@@ -1563,7 +1568,7 @@ const mapFlowStoryColors = ({
 /** 図の枠のストーリーの種類 `map` の中の図（引数 `source` が `flow` は構成図、`gantt` はガントチャート、それ以外はシーケンス図） */
 const mapFrameStory = (args: PartArgs): string => {
   if (args["source"] === "flow")
-    return PART_RENDERERS["map-flow"]({
+    return defined(PART_RENDERERS["map-flow"])({
       ...args,
       source: undefined,
     });
@@ -2283,8 +2288,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       selected.length === 2
         ? erFanouts({
             relations: er.relations,
-            a: selected[0],
-            b: selected[1],
+            a: defined(selected[0]),
+            b: defined(selected[1]),
           })
         : undefined;
     const part = renderMapErDiagram({
@@ -2394,7 +2399,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       selected.length === 2
         ? shortestPathKept({
             edges: chart.edges.filter((edge) => !edge.to.startsWith("note_")),
-            ends: [selected[0], selected[1]],
+            ends: [defined(selected[0]), defined(selected[1])],
           })
         : undefined;
     const placed = layoutMap({
@@ -2454,7 +2459,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     // 1 つの service を選んだときは、線と相手を残す（mount の attachMapArchitecture の選び方）
     const near =
       selected.length === 1
-        ? neighborKept({ edges: chart.edges, id: selected[0] })
+        ? neighborKept({ edges: chart.edges, id: defined(selected[0]) })
         : undefined;
     const layout = {
       ...placed,
@@ -2512,8 +2517,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-c4": (args) => {
     const sample =
       C4_SAMPLES[String(args["kind"] ?? "")] ?? C4_SAMPLES["context"];
-    const diagram = parseC4(sample.mermaid);
-    const { data } = parseMapData(sample.data);
+    const diagram = parseC4(defined(sample).mermaid);
+    const { data } = parseMapData(defined(sample).data);
     const collapsed = jsonList(args["collapsed"]);
     const entered =
       typeof args["entered"] === "string" ? args["entered"] : undefined;

@@ -259,7 +259,7 @@ const addSection = ({
   section,
 }: {
   state: ParseState;
-  section: { label: string; parentOrder?: number; width?: number };
+  section: { label: string; parentOrder?: number | undefined; width?: number };
 }): number => {
   const order = state.sections.length + 1;
   state.sections.push({
@@ -786,7 +786,12 @@ const addCommit = ({
   commit,
 }: {
   context: GitContext;
-  commit: { command: string; text: string; from?: number; source?: string };
+  commit: {
+    command: string;
+    text: string;
+    from?: number | undefined;
+    source?: string;
+  };
 }): void => {
   const { state, current, text } = { ...context, text: commit.text };
   const id =

@@ -938,9 +938,9 @@ export const attachMapFlow = ({
     args: MapArgs;
     onWalk?: () => void;
     extension?: MapFlowExtension;
-    resolveIdLink?: ResolveIdLink;
+    resolveIdLink?: ResolveIdLink | undefined;
     /** map の図のカスタム要素だけが指定する。ノードを押す・Enter で、選択に加えてノードの ID で呼ぶ */
-    onNodeClick?: (id: string) => void;
+    onNodeClick?: ((id: string) => void) | undefined;
     /** 全画面のモーダルに複製した図と、元の図で読み取った定義（付け直すとき） */
     modal?: ModalFlow;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
