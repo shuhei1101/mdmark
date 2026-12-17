@@ -893,7 +893,7 @@ test("test_write_third_party_licenses", async () => {
     "src/index.ts",
   ]);
   // 実行
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [metafile],
     root,
     outfile: "dist/THIRD_PARTY_LICENSES.txt",
@@ -926,13 +926,13 @@ test("test_write_third_party_licenses_when_license_missing", async () => {
   });
   const metafile = createMetafile(["node_modules/b/index.js"]);
   // 実行・検証
-  await expect(
+  expect(() => {
     writeThirdPartyLicenses({
       metafiles: [metafile],
       root,
       outfile: "dist/THIRD_PARTY_LICENSES.txt",
-    }),
-  ).rejects.toThrow("ライセンスの本文が無い: b");
+    });
+  }).toThrow("ライセンスの本文が無い: b");
 });
 
 // 複数の metafile をまとめ、取り込まれたパッケージの本文も記載する（正常系）
@@ -982,7 +982,7 @@ test("test_write_third_party_licenses_when_embedded", async () => {
     "node_modules/pkg/dist/a.mjs",
   ]);
   // 実行
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [first, second],
     root,
     outfile: "dist/THIRD_PARTY_LICENSES.txt",
