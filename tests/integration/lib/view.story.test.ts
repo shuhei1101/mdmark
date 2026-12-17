@@ -328,7 +328,7 @@ const emptyTexts = (page: Page): Promise<Array<string | null>> => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-view-column")].map((column) => {
       const empty = column.querySelector(".mdmark-view-column-empty");
-      return empty ? (empty.textContent?.trim() ?? "") : null;
+      return empty ? empty.textContent.trim() : null;
     }),
   );
 };

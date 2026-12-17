@@ -37,11 +37,11 @@ const QUIET_MS = 700;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown */
 const longDocument = (prefix = "セクション"): string =>
-  Array.from({ length: SECTIONS }, (...[_, section]) =>
+  Array.from({ length: SECTIONS }, (...[, section]) =>
     [
       `## ${prefix} ${String(section + 1)}`,
       "",
-      ...Array.from({ length: 40 }, (...[_, paragraph]) => [
+      ...Array.from({ length: 40 }, (...[, paragraph]) => [
         `${String(section + 1)}-${String(paragraph + 1)} 段落の本文です。`,
         "",
       ]).flat(),
@@ -273,7 +273,7 @@ suite("プレビューを拡大・縮小する", () => {
       editor.document.uri.toString(),
     );
     assert.strictEqual(
-      vscode.window.activeTextEditor?.viewColumn,
+      vscode.window.activeTextEditor.viewColumn,
       editor.viewColumn,
     );
     const palette = contributes().menus.commandPalette.filter((item) =>

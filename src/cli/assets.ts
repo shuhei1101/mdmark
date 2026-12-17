@@ -169,7 +169,7 @@ const tokenSources = (
   token: Token,
 ): Array<{ src: string; kind: AssetRef["kind"] }> => {
   const children = token.children ?? [];
-  const sources = children.flatMap((...[_, position]) =>
+  const sources = children.flatMap((...[, position]) =>
     childSources({ children, position }),
   );
   if (token.type === "html_block") {

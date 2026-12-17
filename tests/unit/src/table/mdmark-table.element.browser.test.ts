@@ -145,7 +145,7 @@ const filterState = ({
   const checkbox = [
     ...(drawer?.querySelectorAll<HTMLInputElement>("input[type=checkbox]") ??
       []),
-  ].find((input) => input.closest("label")?.textContent?.includes(value));
+  ].find((input) => input.closest("label")?.textContent.includes(value));
   checkbox?.click();
 };
 
@@ -591,7 +591,7 @@ test("test_render_now_when_add_input_skipped", async () => {
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-table-add-input input.mdmark-table-add-value",
     ),
-  ].map((input) => input.closest("label")?.textContent?.trim() ?? "");
+  ].map((input) => input.closest("label")?.textContent.trim() ?? "");
   submitKey({ element, key: "T-6" });
   // 検証
   expect(labels).toEqual(["タイトル", "状態", "担当", "更新日"]);

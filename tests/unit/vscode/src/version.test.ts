@@ -137,8 +137,8 @@ test("test_fetch_latest_version_when_timeout", async () => {
   const log = createLog();
   // 中断の合図が来るまで応えず、合図が来たら reject する
   const fetchMock = vi.fn(
-    (...[_url, init]: [_url: string | URL | Request, init?: RequestInit]) =>
-      new Promise<Response>((...[_resolve, reject]) => {
+    (...[, init]: [_url: string | URL | Request, init?: RequestInit]) =>
+      new Promise<Response>((...[, reject]) => {
         init?.signal?.addEventListener("abort", () => {
           reject(init.signal?.reason);
         });

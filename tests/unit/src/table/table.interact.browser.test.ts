@@ -67,7 +67,7 @@ const findCheckbox = ({
   text: string;
 }): HTMLInputElement => {
   const label = [...drawer.querySelectorAll("label")].find((candidate) =>
-    candidate.textContent?.includes(text),
+    candidate.textContent.includes(text),
   );
   const control = label?.control;
   if (!(control instanceof HTMLInputElement)) {
@@ -133,7 +133,7 @@ const totalRowTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
     (row) =>
       [...row.cells]
-        .map((cell) => (cell.textContent ?? "").replace(/\s+/g, ""))
+        .map((cell) => cell.textContent.replace(/\s+/g, ""))
         .join(""),
   );
 };
@@ -141,7 +141,7 @@ const totalRowTexts = (root: HTMLElement): string[] => {
 /** 集計の行ごとに、セルの文字を空白を除いて返却する */
 const totalRowCells = (root: HTMLElement): string[][] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
-    (row) => [...row.cells].map((cell) => (cell.textContent ?? "").trim()),
+    (row) => [...row.cells].map((cell) => cell.textContent.trim()),
   );
 };
 
@@ -885,7 +885,7 @@ test("test_attach_tables_when_filtered", async () => {
   expect(bodyRows(root).filter((row) => !row.hidden)).toHaveLength(1);
   // 実行・検証: 絞り込みを解除
   const clear = [...drawer.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("絞り込みを解除"),
+    button.textContent.includes("絞り込みを解除"),
   );
   clear?.click();
   expect(bodyRows(root).filter((row) => !row.hidden)).toHaveLength(3);
@@ -933,12 +933,12 @@ const wideTable = ({
 }): string[] => {
   const headers = Array.from(
     { length: count },
-    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const table = [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
-    `| ${headers.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+    `| ${headers.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
     "",
   ];
   return mark ? [mark, "", ...table, "<!-- /table -->", ""] : table;
@@ -1174,14 +1174,14 @@ test("test_attach_tables_when_overflow_after_narrowed", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',
       "",
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+      `| ${names.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -1972,7 +1972,7 @@ test("test_attach_tables_when_nested_table", async () => {
   );
   const wideHeaders = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
@@ -1980,8 +1980,8 @@ test("test_attach_tables_when_nested_table", async () => {
       "",
       `| ${wideHeaders.join(" | ")} |`,
       `| ${wideHeaders.map(() => "---").join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `別${String(i + 1)}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[, i]) => `別${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -2172,7 +2172,7 @@ test("test_attach_tables_when_row_header_pinned", async () => {
   const { attachTables } = await loadTables();
   const headers = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
@@ -2182,8 +2182,8 @@ test("test_attach_tables_when_row_header_pinned", async () => {
       `| ${headers.map(() => "---").join(" | ")} |`,
       ...Array.from(
         { length: 5 },
-        (...[_, row]) =>
-          `| ${headers.map((...[_, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
+        (...[, row]) =>
+          `| ${headers.map((...[, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
       ),
       "",
       "<!-- /table -->",
@@ -2298,7 +2298,7 @@ test("test_attach_tables_when_pinned_through", async () => {
 const evenTable = (): string => {
   const names = Array.from(
     { length: 10 },
-    (...[_, i]) => `列名${String(i + 1)}`,
+    (...[, i]) => `列名${String(i + 1)}`,
   );
   return [
     `| ${names.join(" | ")} |`,
@@ -2440,8 +2440,8 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
-  const values = names.map((...[_, i]) =>
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
+  const values = names.map((...[, i]) =>
     i === 2 ? "とても長い説明の文".repeat(3).slice(0, 30) : "値",
   );
   const { root } = createRoot(
@@ -2543,7 +2543,7 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
   }
   const defaultHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:last-child th"),
-  ].find((cell) => cell.textContent?.includes("既定"));
+  ].find((cell) => cell.textContent.includes("既定"));
   const pin =
     defaultHead?.querySelector<HTMLButtonElement>("button.mdmark-pin");
   await vi.waitFor(() => {
@@ -2563,7 +2563,7 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
   );
   const groupHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"),
-  ].find((cell) => cell.textContent?.includes("設定"));
+  ].find((cell) => cell.textContent.includes("設定"));
   expect(groupHead && getComputedStyle(groupHead).position).not.toBe("sticky");
 });
 
@@ -2962,7 +2962,7 @@ const badgeText = (root: HTMLElement): string | null => {
   const badge = root.querySelector<HTMLElement>(
     "button.mdmark-table-menu .mdmark-table-tool-badge",
   );
-  return badge && !badge.hidden ? (badge.textContent ?? "") : null;
+  return badge && !badge.hidden ? badge.textContent : null;
 };
 
 /** 表のメニューのボタンのスクリーンリーダー向けの名前 */
@@ -3029,7 +3029,7 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
   const { attachTables } = await loadTables();
   const wide = Array.from(
     { length: 12 },
-    (...[_, i]) => `列${String(i + 1)}の見出し`,
+    (...[, i]) => `列${String(i + 1)}の見出し`,
   );
   const { root } = createRoot(
     [
@@ -3045,7 +3045,7 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
       "",
       `| ${wide.join(" | ")} |`,
       `| ${wide.map(() => "---").join(" | ")} |`,
-      `| ${wide.map((...[_, i]) => `値${String(i + 1)}の長い文字`).join(" | ")} |`,
+      `| ${wide.map((...[, i]) => `値${String(i + 1)}の長い文字`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -3135,12 +3135,12 @@ test("test_attach_tables_when_column_resized", async () => {
   );
   const { attachTables } = await loadTables();
   // 列名が短く、留めた 1 列目と 3 列目の幅の合計が見えている幅に収まる 10 列の表
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+      `| ${names.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
     ].join("\n"),
   );
@@ -3342,7 +3342,7 @@ const keyedTable = async (
     features: ["sort", "pin", "filter", "columns"],
     columns: columns.map((column) => column.title),
     columnKeys: columns.map((column) => column.key),
-    rows: defined(values["title"]).map((...[_, row]) =>
+    rows: defined(values["title"]).map((...[, row]) =>
       columns.map((column) => values[column.key]?.[row] ?? ""),
     ),
     filters: columns.flatMap((...[column, index]) =>
@@ -3635,7 +3635,7 @@ test("test_attach_tables_when_array_column_filtered", async () => {
   const { drawer } = openDrawer(root);
   const candidates = [
     ...drawer.querySelectorAll(".mdmark-filter-options label"),
-  ].map((label) => label.textContent?.trim());
+  ].map((label) => label.textContent.trim());
   findCheckbox({ drawer, text: "設計" }).click();
   findCheckbox({ drawer, text: "表" }).click();
   const anyRows = shownTitles(root);
@@ -4208,7 +4208,7 @@ const drawerCandidates = ({
 }): string[] => {
   return [...drawer.querySelectorAll<HTMLElement>(".mdmark-filter-options li")]
     .filter((item) => !shownOnly || !item.hidden)
-    .map((item) => item.textContent?.trim() ?? "");
+    .map((item) => item.textContent.trim());
 };
 
 // チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む（正常系）

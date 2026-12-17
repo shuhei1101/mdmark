@@ -1158,7 +1158,7 @@ const LEGACY_MARK_DOCS = {
     "```ts",
     ...Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${String(index)} = ${String(index)};`,
+      (...[, index]) => `const v${String(index)} = ${String(index)};`,
     ),
     "```",
     "",
@@ -1243,7 +1243,7 @@ test("test_normal_when_document_marks_migrated", async () => {
       ].join("\n"),
       "docs/src/app.ts": Array.from(
         { length: 6 },
-        (...[_, index]) => `const v${String(index)} = ${String(index)};`,
+        (...[, index]) => `const v${String(index)} = ${String(index)};`,
       ).join("\n"),
       "docs/arch.png": "",
       "extensions/greet.js": GREET_SOURCE,
@@ -1258,7 +1258,7 @@ test("test_normal_when_document_marks_migrated", async () => {
   const includes = {
     "src/app.ts": Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${String(index)} = ${String(index)};`,
+      (...[, index]) => `const v${String(index)} = ${String(index)};`,
     ).join("\n"),
   };
   /** 描いた文字列の記載の警告 */

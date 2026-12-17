@@ -119,7 +119,7 @@ const filterOwner = ({
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]",
     ),
-  ].find((input) => input.closest("label")?.textContent?.includes(name));
+  ].find((input) => input.closest("label")?.textContent.includes(name));
   checkbox?.click();
 };
 

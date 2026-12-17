@@ -239,7 +239,7 @@ test("test_normal", async () => {
       find({
         root: doc,
         selector: ".mdmark-comment-list-doc-head",
-      }).textContent?.trim(),
+      }).textContent.trim(),
     ),
   ).toEqual([
     expect.stringMatching(/導入の手順.*2 件/),
@@ -342,10 +342,10 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   expect(located).toHaveLength(2);
   expect(document.activeElement).toBe(textarea);
   expect(
-    itemButton({ element, id: "c-2", action: "save" }).textContent?.trim(),
+    itemButton({ element, id: "c-2", action: "save" }).textContent.trim(),
   ).toBe("保存");
   expect(
-    itemButton({ element, id: "c-2", action: "cancel" }).textContent?.trim(),
+    itemButton({ element, id: "c-2", action: "cancel" }).textContent.trim(),
   ).toBe("キャンセル");
   // 実行・検証: 保存すると修正が届き、新しい本文が出る
   await userEvent.fill(textarea, "例の URL を v0.10.0 にする");
@@ -804,7 +804,7 @@ test("test_normal_when_empty_or_long", async () => {
     },
   });
   // 検証
-  expect(element.textContent?.trim()).toBe("コメントはありません。");
+  expect(element.textContent.trim()).toBe("コメントはありません。");
   expect(element.querySelector(".mdmark-comment-list-bar")).toBeNull();
   expect(element.querySelector("input[type=checkbox]")).toBeNull();
   // 実行: 長い値

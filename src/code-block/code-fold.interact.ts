@@ -196,7 +196,7 @@ const attachCodeBlock = ({
     }
     const controls = Array.from(
       { length: count },
-      (...[_, offset]) => lines[index + 1 + offset]?.id ?? "",
+      (...[, offset]) => lines[index + 1 + offset]?.id ?? "",
     ).join(" ");
     const toggle = elementOf(
       renderCodeFoldToggle({

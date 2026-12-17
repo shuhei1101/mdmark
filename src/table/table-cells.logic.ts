@@ -193,7 +193,7 @@ export const headerGroupsOf = ({
 }): Array<string | undefined> => {
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     // 複数の行が覆うときは最も下の行を選ぶ
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cells = plan.cells[row] ?? [];

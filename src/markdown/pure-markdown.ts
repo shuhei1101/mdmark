@@ -241,7 +241,7 @@ const withoutScripts = (
     }
   }
   return {
-    lines: lines.filter((...[_, index]) => !dropped.has(index)),
+    lines: lines.filter((...[, index]) => !dropped.has(index)),
     removed: dropped.size > 0,
   };
 };

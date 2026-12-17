@@ -63,7 +63,7 @@ const rateDefinition = (): Record<string, unknown> => ({
     y: { label: "反応（%）", min: 0, max: 100, step: 25 },
   },
   table: Object.fromEntries(
-    Array.from({ length: 11 }, (...[_, value]) => [
+    Array.from({ length: 11 }, (...[, value]) => [
       String(value),
       [0, value * 5, value * 10],
     ]),

@@ -341,7 +341,7 @@ const addClass = ({
       `<([a-z]+) class="([^"]*)"([^>]*\\s${attribute}="${regExpValue(id)}")`,
       "g",
     ),
-    (...[_all, ...groups]: [_all: string, ...groups: string[]]) => {
+    (...[, ...groups]: [_all: string, ...groups: string[]]) => {
       const [tag = "", classes = "", rest = ""] = groups;
       return `<${tag} class="${classes} ${name}"${rest}`;
     },
@@ -837,7 +837,7 @@ const markNodeTerms = ({
       new RegExp(
         `(data-node="${regExpValue(node.id)}"[^>]*>[\\s\\S]*?<span class="mdmark-diagram-node-name">)[\\s\\S]*?(</span>)`,
       ),
-      (...[_whole, head, tail]: [_whole: string, head: string, tail: string]) =>
+      (...[, head, tail]: [_whole: string, head: string, tail: string]) =>
         `${head}${marked}${tail}`,
     );
   }
@@ -1645,7 +1645,7 @@ export const renderMapBand = ({
       : "";
   const segments = Array.from(
     { length: total },
-    (...[_, i]) =>
+    (...[, i]) =>
       `<span class="${segClass(i)}" data-index="${String(i)}" title="${escapeHtml(`${String(i + 1)}. ${titles[i] ?? ""}`)}">${fill(i)}</span>`,
   ).join("");
   const valueText = started

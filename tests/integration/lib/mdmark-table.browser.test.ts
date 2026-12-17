@@ -263,7 +263,7 @@ const filterState = ({
   });
   const checkbox = [
     ...drawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
-  ].find((input) => input.closest("label")?.textContent?.includes(value));
+  ].find((input) => input.closest("label")?.textContent.includes(value));
   if (!checkbox) {
     throw new Error(`絞り込みの候補が無い: ${value}`);
   }
@@ -643,7 +643,7 @@ test("test_normal_when_row_added", async () => {
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]:checked",
     ),
-  ].map((input) => input.closest("label")?.textContent?.trim());
+  ].map((input) => input.closest("label")?.textContent.trim());
   expect(checked).toEqual([expect.stringContaining("進行中")]);
 });
 
@@ -1086,7 +1086,7 @@ test("test_normal_when_row_added_with_key", async () => {
     find({
       root: element,
       selector: ".mdmark-table-add-cancel",
-    }).textContent?.trim(),
+    }).textContent.trim(),
   ).toBe("キャンセル");
   // 実行・検証: 空のキー
   await submit();
@@ -1211,7 +1211,7 @@ test("test_normal_when_state_restored", async () => {
   second.state = { ...last, pinned: [...(last.pinned ?? []), "gone"] };
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(second.querySelector(".mdmark-notice")).toBeNull();
-  expect(second.state?.pinned ?? []).not.toContain("gone");
+  expect(second.state.pinned ?? []).not.toContain("gone");
 });
 
 // 値が文字列の配列の列をチップで並べ、どれかを含む・全てを含むで絞り込む（正常系（配列の値の列））
@@ -1729,7 +1729,7 @@ test("test_normal_when_column_sort_disabled", async () => {
   // 検証
   expect(element.querySelector(".mdmark-notice")).toBeNull();
   expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
-  expect(element.state?.sort).toBeNull();
+  expect(element.state.sort).toBeNull();
 });
 
 /** セルの中身の矩形（`top` は先頭の 1 文字の上端。行の高さの違いを含めない） */
@@ -2247,7 +2247,7 @@ test("test_normal_when_array_column_rendered", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(shownKeys(second).sort()).toEqual(["R1", "R2", "R5"]);
-  expect(second.state?.filters?.["tags"]).toEqual({
+  expect(second.state.filters?.["tags"]).toEqual({
     values: ["表"],
     match: "any",
   });
@@ -2293,7 +2293,7 @@ test("test_normal_when_state_pinned_overrides_column", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(pressedKeys()).toEqual([]);
-  expect(element.state?.pinned).toEqual([]);
+  expect(element.state.pinned).toEqual([]);
   // 実行: columns を同じ値で指定し直す
   await assign({ element, spec: { columns: columns() } });
   // 検証
@@ -2329,16 +2329,14 @@ const pagerOf = (element: Element): HTMLElement =>
 
 /** ページの操作の件数の範囲（`{全} 件中 {先頭}〜{末尾} 件`）と、目に見えるページ番号（`{今} / {全}`） */
 const pagerText = (element: Element): { range: string; page: string } => ({
-  range:
-    find({
-      root: pagerOf(element),
-      selector: ".mdmark-table-pager-range",
-    }).textContent ?? "",
-  page:
-    find({
-      root: pagerOf(element),
-      selector: '.mdmark-table-pager-page > [aria-hidden="true"]',
-    }).textContent ?? "",
+  range: find({
+    root: pagerOf(element),
+    selector: ".mdmark-table-pager-range",
+  }).textContent,
+  page: find({
+    root: pagerOf(element),
+    selector: '.mdmark-table-pager-page > [aria-hidden="true"]',
+  }).textContent,
 });
 
 /** ページの操作の前へ（`prev`）・次へ（`next`）のボタン */
@@ -2360,7 +2358,7 @@ const spokenName = (button: Element): string => {
   for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
     hidden.remove();
   }
-  return copy.textContent?.trim() ?? "";
+  return copy.textContent.trim();
 };
 
 // 1 ページの行数で絞り込み・並べ替えの後の行を区切り、表の下の前へ・次へでページを移り、移るたびに表の状態のイベントを送信する（正常系（ページで区切る））

@@ -135,8 +135,8 @@ suite("コマンドと通知の入口", () => {
       (item) => item.command === "mdmark.openSettings",
     );
     assert.strictEqual(command?.icon, "$(gear)");
-    assert.strictEqual(command?.category, "mdmark");
-    assert.strictEqual(command?.title, "設定を開く");
+    assert.strictEqual(command.category, "mdmark");
+    assert.strictEqual(command.title, "設定を開く");
   });
 
   // コマンドパレットに出す条件

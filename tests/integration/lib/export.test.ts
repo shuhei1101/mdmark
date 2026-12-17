@@ -261,7 +261,7 @@ test("test_normal_when_tooltip_placement", async () => {
   const dir = await createTempDir();
   const filler = Array.from(
     { length: 40 },
-    (...[_, i]) => `詰め物の段落 ${String(i)}\n`,
+    (...[, i]) => `詰め物の段落 ${String(i)}\n`,
   );
   await writeFiles({
     root: dir,
@@ -726,7 +726,7 @@ test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
   await page.waitForSelector("article.zq h1");
   await page.waitForFunction(() =>
     [...document.querySelectorAll("article [data-zq-slot]")].some((slot) =>
-      slot.textContent?.startsWith("greet:"),
+      slot.textContent.startsWith("greet:"),
     ),
   );
   await page.waitForSelector("article .zq-view");
@@ -751,7 +751,7 @@ test("test_normal_when_blob_and_dynamic_import_blocked", async () => {
 /** 1〜12 行目に `const v{行} = {行};` を持つ `src/app.ts` の本文 */
 const APP_TS = Array.from(
   { length: 12 },
-  (...[_, index]) => `const v${String(index + 1)} = ${String(index + 1)};`,
+  (...[, index]) => `const v${String(index + 1)} = ${String(index + 1)};`,
 ).join("\n");
 
 // 取り込む文書とまとめていない名前のアイコンの形状を埋め、開いたときに外へ要求せずに描く（正常系（取り込みとアイコンを埋める））
@@ -1117,7 +1117,7 @@ const openTraces = async (file: string) => {
     () =>
       document
         .querySelector("article")
-        ?.textContent?.includes("greet:利用者") === true,
+        ?.textContent.includes("greet:利用者") === true,
   );
   return opened;
 };

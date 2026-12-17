@@ -592,7 +592,7 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
 const overflowTablistHtml = (selected: number): string => {
   const buttons = Array.from(
     { length: 7 },
-    (...[_, index]) =>
+    (...[, index]) =>
       `<button class="mdmark-tab" type="button" role="tab" aria-selected="${String(index === selected)}" tabindex="${String(index === selected ? 0 : -1)}" style="flex: none; width: 100px">第 ${String(index + 1)} 章</button>`,
   ).join("");
   return `<div class="mdmark-tabs"><div class="mdmark-tablist" role="tablist" style="display: flex; flex-wrap: nowrap; overflow-x: auto; width: 320px; padding: 0">${buttons}</div></div>`;
@@ -824,7 +824,7 @@ test("test_attach_tablist_scroll_when_detached", async () => {
 const manyTabsHtml = (attribute: string): string => {
   const panels = Array.from(
     { length: 7 },
-    (...[_, index]) =>
+    (...[, index]) =>
       `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${String(index + 1)} 章 とても長いタブ名</p><p>第 ${String(index + 1)} 章の中身</p></div>`,
   ).join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;

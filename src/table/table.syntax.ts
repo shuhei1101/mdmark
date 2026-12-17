@@ -1246,7 +1246,7 @@ export const columnLinesOf = ({
     },
   });
   const count = Math.max(head.length, ...body.map((row) => row.length));
-  return Array.from({ length: count }, (...[_, index]) => ({
+  return Array.from({ length: count }, (...[, index]) => ({
     head: head[index] ?? [],
     cells: body.flatMap((row) => {
       const cell = row[index];

@@ -286,7 +286,7 @@ test("test_color_diff_blocks", async () => {
   );
   expect(adds[1]?.previousElementSibling).toBe(dels[1]);
   // 検証: 書き換えた段落 A の削除は無い
-  expect(dels.some((del) => del.textContent?.includes("差分を確認する"))).toBe(
+  expect(dels.some((del) => del.textContent.includes("差分を確認する"))).toBe(
     false,
   );
   // 検証: 削除のブロックの中に元の行番号と id が無い
@@ -590,7 +590,7 @@ const expectParagraphNotColored = ({
 }): void => {
   expect(root.querySelectorAll(".mdmark-diff-block")).toHaveLength(1);
   const paragraph = [...root.querySelectorAll("p")].find((p) =>
-    p.textContent?.includes(text),
+    p.textContent.includes(text),
   );
   expect(paragraph).toBeDefined();
   expect(paragraph?.closest(".mdmark-diff-block")).toBeNull();
@@ -766,7 +766,7 @@ test("test_pair_side_by_side", async () => {
   const text = (html: string | undefined) => {
     const holder = document.createElement("div");
     holder.innerHTML = html ?? "";
-    return holder.textContent ?? "";
+    return holder.textContent;
   };
   expect(text(rows[1]?.before)).toContain("文書を描きます");
   expect(text(rows[1]?.after)).toContain("差分を描きます");

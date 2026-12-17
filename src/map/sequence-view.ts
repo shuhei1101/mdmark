@@ -386,7 +386,7 @@ export const attachMapSequence = ({
   const initialOrder = sequence.participants.map((item) => item.id);
   const ids = new Set([
     ...initialOrder,
-    ...sequence.fragments.map((...[_fragment, at]) => String(at)),
+    ...sequence.fragments.map((...[, at]) => String(at)),
   ]);
   let state: MapState = {
     ...emptyMapState(),

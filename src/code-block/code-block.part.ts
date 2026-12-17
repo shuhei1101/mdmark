@@ -256,7 +256,7 @@ const foldOf = ({
 }): { id: string; hidden: boolean; toggle: string; more: string } => {
   const count = line.foldLines ?? 0;
   const range = { from: index + 2, to: index + 1 + count };
-  const controls = Array.from({ length: count }, (...[_, offset]) =>
+  const controls = Array.from({ length: count }, (...[, offset]) =>
     codeLineId({ base: "mdmark-code", index: index + 1 + offset }),
   ).join(" ");
   return {

@@ -519,7 +519,7 @@ const indexTermSites = ({
       wheres: [
         `terms[${String(position)}].term`,
         ...aliases.map(
-          (...[_, alias]) =>
+          (...[, alias]) =>
             `terms[${String(position)}].aliases[${String(alias)}]`,
         ),
       ],

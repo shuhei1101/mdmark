@@ -114,7 +114,7 @@ const findSelect = ({
   labelText: string;
 }): HTMLSelectElement => {
   const label = [...root.querySelectorAll("label")].find(
-    (candidate) => candidate.textContent?.trim() === labelText,
+    (candidate) => candidate.textContent.trim() === labelText,
   );
   const select = label && root.querySelector(`#${CSS.escape(label.htmlFor)}`);
   if (!(select instanceof HTMLSelectElement)) {
@@ -126,7 +126,7 @@ const findSelect = ({
 /** 差分の行の文字を、上から順に返却する */
 const lineTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll(".mdmark-diff-line")].map(
-    (line) => line.textContent ?? "",
+    (line) => line.textContent,
   );
 };
 
@@ -260,9 +260,9 @@ test("test_attach_diff_when_loading", async () => {
   // 実行
   clickToggle(root);
   await vi.advanceTimersByTimeAsync(500);
-  const early = root.textContent ?? "";
+  const early = root.textContent;
   await vi.advanceTimersByTimeAsync(600);
-  const afterOneSecond = root.textContent ?? "";
+  const afterOneSecond = root.textContent;
   const spinnerAtOneSecond = root.querySelector(".mdmark-diff-spinner");
   await vi.advanceTimersByTimeAsync(1000);
   const spinner = root.querySelector(".mdmark-diff-spinner");

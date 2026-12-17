@@ -42,7 +42,7 @@ const createState = (overrides: Partial<SideTocState> = {}): SideTocState => {
 const filler = (count = 30): string => {
   return Array.from(
     { length: count },
-    (...[_, index]) => `段落 ${String(index + 1)}\n`,
+    (...[, index]) => `段落 ${String(index + 1)}\n`,
   ).join("\n");
 };
 

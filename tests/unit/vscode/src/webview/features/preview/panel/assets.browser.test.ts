@@ -151,7 +151,7 @@ test("test_attach_media_errors_when_modal", async () => {
   // 検証
   expect(stage.querySelector("video")).toBeNull();
   const notice = stage.querySelector(".mdmark-notice") as Element;
-  const text = notice.textContent ?? "";
+  const text = notice.textContent;
   expect(text).toContain("webm");
   expect(text).toContain("media/clip.webm");
   expect(text).not.toContain("https://w/");

@@ -400,7 +400,7 @@ export const attachColumnResize = ({
     unfreeze();
   };
   const refreshValues = (): void => {
-    headCells.forEach((...[_, column]) => {
+    headCells.forEach((...[, column]) => {
       updateValues(column);
     });
   };

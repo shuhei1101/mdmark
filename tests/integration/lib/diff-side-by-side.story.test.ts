@@ -133,7 +133,7 @@ test("test_narrow", async () => {
     .evaluate((stacked) =>
       [...stacked.children].map((child) =>
         child.matches(".mdmark-diff-pair-label")
-          ? (child.textContent ?? "").slice(0, 2)
+          ? child.textContent.slice(0, 2)
           : (child.getAttribute("data-kind") ?? child.tagName.toLowerCase()),
       ),
     );

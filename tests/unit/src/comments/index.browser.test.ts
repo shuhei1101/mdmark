@@ -403,7 +403,7 @@ const nextFrame = (): Promise<void> =>
 /** 範囲の中のマーカーの文字を、並んだ順に返却する */
 const markTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll("mark.mdmark-comment-mark")].map(
-    (mark) => mark.textContent ?? "",
+    (mark) => mark.textContent,
   );
 };
 
@@ -813,7 +813,7 @@ test("test_attach_comments_when_quote_reselected", async () => {
 
 /** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
 const selectionActions = (count: number) =>
-  Array.from({ length: count }, (...[_, i]) => ({
+  Array.from({ length: count }, (...[, i]) => ({
     id: `a${String(i)}`,
     label: `ボタン ${String(i)}`,
     icon: "x",
@@ -867,7 +867,7 @@ const showSelectionActions = async ({
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  const [start, end] = range(paragraph.textContent ?? "");
+  const [start, end] = range(paragraph.textContent);
   select({ element: paragraph, start, end });
   await vi.waitFor(() => {
     expect(visibleActions()).toBeDefined();

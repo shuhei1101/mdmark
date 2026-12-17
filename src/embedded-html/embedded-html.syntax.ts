@@ -174,7 +174,7 @@ const takeParts = ({
   const html = source.replace(
     PART_PATTERN,
     (
-      ...[_match, name, text]: [_match: string, name: string, text: string]
+      ...[, name, text]: [_match: string, name: string, text: string]
     ): string => {
       const lower = name.toLowerCase();
       // 廃止した図の要素は、中身ごと落として廃止した図の要素の記載の警告にする

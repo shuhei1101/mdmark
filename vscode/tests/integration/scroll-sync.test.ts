@@ -31,11 +31,11 @@ const SECTION_LINES = 82;
 
 /** 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown */
 const longDocument = (): string => {
-  return Array.from({ length: SECTIONS }, (...[_, section]) =>
+  return Array.from({ length: SECTIONS }, (...[, section]) =>
     [
       `## セクション ${String(section + 1)}`,
       "",
-      ...Array.from({ length: 40 }, (...[_, paragraph]) => [
+      ...Array.from({ length: 40 }, (...[, paragraph]) => [
         `${String(section + 1)}-${String(paragraph + 1)} 段落の本文です。`,
         "",
       ]).flat(),

@@ -140,7 +140,7 @@ export const renderFootnotes = ({
     .map(({ number, html, refCount, refs }) => {
       const targets =
         refs ??
-        Array.from({ length: refCount }, (...[_, index]) => ({
+        Array.from({ length: refCount }, (...[, index]) => ({
           href: `#${names.refId}${String(number)}-${String(index)}`,
         }));
       const backs = targets

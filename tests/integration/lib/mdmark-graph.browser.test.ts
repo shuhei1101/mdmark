@@ -57,13 +57,13 @@ const lineDefinition = (count: number): Record<string, unknown> => ({
   updated: "2026-11-24",
   x: {
     label: "Sprint",
-    ticks: Array.from({ length: count }, (...[_, index]) => String(index + 1)),
+    ticks: Array.from({ length: count }, (...[, index]) => String(index + 1)),
   },
   y: { label: "pt" },
   series: [
     {
       name: "pt",
-      points: Array.from({ length: count }, (...[_, index]) => index + 2),
+      points: Array.from({ length: count }, (...[, index]) => index + 2),
     },
   ],
 });

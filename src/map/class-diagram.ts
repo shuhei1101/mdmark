@@ -235,7 +235,7 @@ const restore = ({
 }): string =>
   text.replace(
     MARK_RE,
-    (...[_whole, at]: [_whole: string, at: string]) =>
+    (...[, at]: [_whole: string, at: string]) =>
       reading.quoted[Number(at)] ?? "",
   );
 
@@ -469,7 +469,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
       .trim()
       .replace(
         QUOTED_NAME_RE,
-        (...[_whole, name]: [_whole: string, name: string]) => {
+        (...[, name]: [_whole: string, name: string]) => {
           reading.quoted.push(name);
           return `\ue000${String(reading.quoted.length - 1)}\ue001`;
         },

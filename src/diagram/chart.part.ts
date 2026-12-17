@@ -769,7 +769,7 @@ const stackedBarChart = ({
     );
     svg.push(`<g data-series="${String(n)}">${bars.join("")}</g>`);
   });
-  ticks.forEach((...[_, position]) => {
+  ticks.forEach((...[, position]) => {
     const values = series.map((entry) => entry.points[position] ?? 0);
     const total = values.reduce((...[sum, value]) => sum + value, 0);
     // 合計は正の値を追加した棒の上端の上に配置する
@@ -1009,7 +1009,7 @@ const radarChart = ({
     if (value === axis.min) {
       continue;
     }
-    const ring = ticks.map((...[_, index]) =>
+    const ring = ticks.map((...[, index]) =>
       at({ index, distance: distanceOf(value) }),
     );
     svg.push(

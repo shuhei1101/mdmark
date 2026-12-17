@@ -796,7 +796,7 @@ test("test_map_diff_legend", async () => {
     .evaluateAll((samples) =>
       samples.map((sample) => ({
         change: (sample as HTMLElement).dataset["change"],
-        label: sample.parentElement?.textContent?.trim(),
+        label: sample.parentElement?.textContent.trim(),
         style: getComputedStyle(sample).borderTopStyle,
       })),
     );

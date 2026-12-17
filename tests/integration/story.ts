@@ -206,7 +206,7 @@ export const textContrastsOf = async ({
     const surfaceOf = (element: Element): string => {
       let surface: Element | null = element;
       let background = channels(getComputedStyle(element).backgroundColor);
-      while (background.alpha === 0 && surface?.parentElement) {
+      while (background.alpha === 0 && surface.parentElement) {
         surface = surface.parentElement;
         background = channels(getComputedStyle(surface).backgroundColor);
       }
@@ -219,7 +219,7 @@ export const textContrastsOf = async ({
     return elements
       .filter((element) => {
         const text = textOf(element);
-        return text.checkVisibility() && text.textContent?.trim() !== "";
+        return text.checkVisibility() && text.textContent.trim() !== "";
       })
       .map((element) => ({
         id: idOf(element),

@@ -744,7 +744,7 @@ test("test_pinned_under_merged_header", async () => {
         "#storybook-root thead th",
       ),
     ].map((cell) => ({
-      text: cell.textContent?.trim() ?? "",
+      text: cell.textContent.trim(),
       sticky: getComputedStyle(cell).position === "sticky",
     })),
   );
@@ -907,7 +907,7 @@ const totalRows = (page: Page): Promise<string[][]> => {
   return page.evaluate(() =>
     [...document.querySelectorAll("#storybook-root tfoot tr")].map((row) =>
       [...row.querySelectorAll("td")].map((cell) =>
-        (cell.textContent ?? "").replace(/\s+/g, ""),
+        cell.textContent.replace(/\s+/g, ""),
       ),
     ),
   );
@@ -1148,7 +1148,7 @@ test("test_totals_menu_open", async () => {
       inputs.map((input) => ({
         value: (input as HTMLInputElement).value,
         checked: (input as HTMLInputElement).checked,
-        label: input.parentElement?.textContent?.trim(),
+        label: input.parentElement?.textContent.trim(),
       })),
     ),
   ).resolves.toEqual([
@@ -2359,11 +2359,11 @@ const toolBoxes = (page: Page) => {
         }
         const rect = button.getBoundingClientRect();
         return {
-          text: (copy.textContent ?? "").trim(),
+          text: copy.textContent.trim(),
           width: rect.width,
           height: rect.height,
           title: button.getAttribute("title"),
-          name: button.getAttribute("aria-label") ?? button.textContent ?? "",
+          name: button.getAttribute("aria-label") ?? button.textContent,
         };
       }),
     );
@@ -2721,7 +2721,7 @@ test("test_long_code_cells", async () => {
           (cell) =>
             (heads[column]?.offsetWidth ?? 0) < Math.floor(contentWidth(cell)),
         )
-        .map((cell) => cell.textContent ?? ""),
+        .map((cell) => cell.textContent),
     );
     const scroller = document.querySelector<HTMLElement>(
       "#storybook-root .mdmark-table-scroll",
@@ -2729,7 +2729,7 @@ test("test_long_code_cells", async () => {
     return {
       overflowing: cells
         .filter((cell) => cell.scrollWidth > cell.clientWidth)
-        .map((cell) => cell.textContent ?? ""),
+        .map((cell) => cell.textContent),
       narrower,
       scrolls: (scroller?.scrollWidth ?? 0) > (scroller?.clientWidth ?? 0),
     };
@@ -2881,7 +2881,7 @@ test("test_array_values", async () => {
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows
       .filter((row) => !(row as HTMLElement).hidden)
-      .map((row) => row.children[0]?.textContent?.trim()),
+      .map((row) => row.children[0]?.textContent.trim()),
   );
   expect(shownTitles).toEqual(["設計", "行を押す"]);
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
@@ -2928,7 +2928,7 @@ test("test_array_values_rendered", async () => {
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows
       .filter((row) => !(row as HTMLElement).hidden)
-      .map((row) => row.children[0]?.textContent?.trim()),
+      .map((row) => row.children[0]?.textContent.trim()),
   );
   expect(shownTitles).toEqual(["設計", "行を押す"]);
   await expect(
@@ -3004,7 +3004,7 @@ const visibleHeadTexts = (page: Page): Promise<string[]> => {
       .filter(
         (head) => !head.hidden && getComputedStyle(head).display !== "none",
       )
-      .map((head) => head.textContent?.trim() ?? ""),
+      .map((head) => head.textContent.trim()),
   );
 };
 

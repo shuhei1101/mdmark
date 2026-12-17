@@ -56,11 +56,11 @@ type DiffView = {
 
 /** 見出しで区切った 10 のセクションを持つ長い Markdown。`edit` が `true` のとき、5 番目のセクションの最初の段落を削除し、8 番目のセクションの末尾に段落を追加する */
 const longDocument = (edit: boolean): string => {
-  return Array.from({ length: 10 }, (...[_, index]) => {
+  return Array.from({ length: 10 }, (...[, index]) => {
     const section = index + 1;
     const paragraphs = Array.from(
       { length: 40 },
-      (...[_, paragraph]) =>
+      (...[, paragraph]) =>
         `${String(section)}-${String(paragraph + 1)} 段落の本文です。`,
     ).filter((text) => !(edit && section === 5 && text.startsWith("5-1 ")));
     if (edit && section === 8) {
@@ -180,7 +180,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       assert.strictEqual(record.options.title, "差分プレビュー guide.md");
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
-      assert.strictEqual(first?.previous, BEFORE_GUIDE);
+      assert.strictEqual(first.previous, BEFORE_GUIDE);
       assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
       assert.ok((await texts(ADDED))[0]?.includes("表の列を増やす案"));
       assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
@@ -231,7 +231,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       assert.strictEqual(record.options.title, "差分プレビュー guide.md");
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
-      assert.strictEqual(first?.previous, BEFORE_GUIDE);
+      assert.strictEqual(first.previous, BEFORE_GUIDE);
       assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
       assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
       assert.strictEqual(watcher.fromExtension(), 0);

@@ -274,7 +274,7 @@ export const renderPackets = (paths: PacketPath[]): string =>
           : [path.direction === "backward"];
       const body = packetBody(mark);
       return ways.flatMap((backward) =>
-        Array.from({ length: count }, (...[_item, index]) => {
+        Array.from({ length: count }, (...[, index]) => {
           const begin = -(seconds * (index / count + mark.offset));
           const motion = `<animateMotion dur="${String(seconds)}s" begin="${String(begin)}s" repeatCount="indefinite" path="${path.d}"${backward ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}></animateMotion>`;
           return `<g class="map-packet" data-shape="${mark.shape}" data-fill="${mark.fill}" aria-hidden="true" style="--packet-color:${mark.color}" ${path.owner}>${body}${motion}</g>`;

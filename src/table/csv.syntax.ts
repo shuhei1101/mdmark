@@ -198,7 +198,7 @@ export const buildCsvTables = (state: StateCore): void => {
       mismatched.push(index + 1);
       return Array.from(
         { length: width },
-        (...[_, column]) => row[column] ?? "",
+        (...[, column]) => row[column] ?? "",
       );
     });
     const tokens = tableTokens({ state, fence: token, rows: fitted });

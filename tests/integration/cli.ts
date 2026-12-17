@@ -383,7 +383,7 @@ export const openWithCsp = async ({
   htmlFile: string;
 }): Promise<CspOpenedHtml> => {
   const html = await readFile(htmlFile);
-  const server = createServer((...[_request, response]) => {
+  const server = createServer((...[, response]) => {
     response.writeHead(200, {
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": STRICT_SCRIPT_CSP,

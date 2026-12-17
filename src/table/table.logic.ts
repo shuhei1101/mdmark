@@ -400,7 +400,7 @@ export const mergeSpans = ({
   for (let row = 1; row < values.length; row++) {
     // 最初に値が変わった列から右は、範囲を切る
     const found = columns.findIndex(
-      (...[_, index]) =>
+      (...[, index]) =>
         values[row]?.[index] !== values[starts[index] ?? 0]?.[index],
     );
     const breakAt = found === -1 ? columns.length : found;
@@ -417,7 +417,7 @@ export const mergeSpans = ({
 
 /** 先頭から `last` までの列の位置を返却する（`last` が負なら空） */
 const columnsThrough = (last: number): number[] =>
-  Array.from({ length: Math.max(0, last + 1) }, (...[_, index]) => index);
+  Array.from({ length: Math.max(0, last + 1) }, (...[, index]) => index);
 
 /** `data-pin` の位置・行見出しの列の数・ピン止めの動きから、描いた直後に留める列の位置を小さい順に返却する */
 export const initialPinnedColumns = ({

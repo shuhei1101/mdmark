@@ -54,7 +54,7 @@ const MARKDOWN = [
 /** 描いた要素の本文（操作の部品が付けた要素を除いた、文字と見出し・表の構造） */
 const bodyOf = (el: Element): string =>
   [...el.querySelectorAll("h1, table, .mdmark-param")]
-    .map((node) => `${node.tagName}:${node.textContent?.trim() ?? ""}`)
+    .map((node) => `${node.tagName}:${node.textContent.trim()}`)
     .join("\n");
 
 // 描いた結果と純粋な Markdown を返却し、元の Markdown のマーカーをどちらにも残さない（正常系）

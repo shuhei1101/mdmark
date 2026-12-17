@@ -144,7 +144,7 @@ test("test_attach_map_c4_when_kinds", async () => {
   const kindRow = ({ root, id }: { root: HTMLElement; id: string }) =>
     root
       .querySelector(`[data-node="${id}"] .mdmark-diagram-node-kind`)
-      ?.textContent?.trim();
+      ?.textContent.trim();
   const groupTitle = ({ root, id }: { root: HTMLElement; id: string }) =>
     root.querySelector(`.map-group[data-group="${id}"] .map-group-title`)
       ?.textContent ?? "";
@@ -265,7 +265,7 @@ test("test_attach_map_c4_when_dynamic_boundary", async () => {
   ).toBe(false);
   const label = () =>
     root.querySelector('.mdmark-diagram-label[data-wire="api->store"]');
-  expect(label()?.textContent?.startsWith("4: ")).toBe(true);
+  expect(label()?.textContent.startsWith("4: ")).toBe(true);
   // 実行・検証: 手順を止めると、出したラベルが無くなる
   root
     .querySelector<HTMLElement>('.map-band [role="slider"]')

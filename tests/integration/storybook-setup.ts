@@ -87,8 +87,8 @@ const start = ({
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  child.stdout?.on("data", (data) => chunks.push(String(data)));
-  child.stderr?.on("data", (data) => chunks.push(String(data)));
+  child.stdout.on("data", (data) => chunks.push(String(data)));
+  child.stderr.on("data", (data) => chunks.push(String(data)));
   return { child, output: () => chunks.join("") };
 };
 

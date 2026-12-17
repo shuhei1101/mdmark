@@ -756,7 +756,7 @@ export const startLibraryServer = async ({
 }): Promise<LibraryServer> => {
   let count = 0;
   const sockets = new Set<NetModule.Socket>();
-  const server: Server = createServer((...[_request, response]) => {
+  const server: Server = createServer((...[, response]) => {
     count += 1;
     if (delayMs === "hang") {
       return;

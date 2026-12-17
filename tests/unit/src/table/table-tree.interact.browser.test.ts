@@ -229,7 +229,7 @@ test("test_attach_table_tree_when_example_hidden", async () => {
   if (!toggle) {
     throw new Error("見本の表示を切り替えるボタンが無い");
   }
-  expect(toggle.textContent?.trim()).toBe("見本を隠す");
+  expect(toggle.textContent.trim()).toBe("見本を隠す");
   // 実行
   toggle.click();
   // 検証
@@ -239,7 +239,7 @@ test("test_attach_table_tree_when_example_hidden", async () => {
       ?.classList.contains("is-example-hidden"),
   ).toBe(true);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  expect(toggle.textContent?.trim()).toBe("見本を表示");
+  expect(toggle.textContent.trim()).toBe("見本を表示");
 });
 
 // 記録した開閉で始め、押した開閉を記録する（正常系）

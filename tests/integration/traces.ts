@@ -178,7 +178,7 @@ export const snapshotDom = async (page: Page): Promise<string[]> => {
       if (element.closest("svg") && element.tagName.toLowerCase() !== "svg") {
         continue;
       }
-      if (element.closest("pre")?.textContent?.includes("-chart>{}")) {
+      if (element.closest("pre")?.textContent.includes("-chart>{}")) {
         continue;
       }
       const style = getComputedStyle(element);

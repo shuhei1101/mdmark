@@ -181,7 +181,7 @@ test("test_default", async () => {
       elements.map((element) => {
         const box = element.getBoundingClientRect();
         return {
-          id: element.textContent ?? "",
+          id: element.textContent,
           left: box.left,
           top: box.top,
           right: box.right,

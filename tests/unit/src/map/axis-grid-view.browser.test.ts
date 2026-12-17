@@ -166,7 +166,7 @@ test("test_attach_map_axis_grid_when_section_toggled", async () => {
     ?.click();
   expect(saved().entered).toBe("s3");
   expect(
-    root.querySelector(".map-axis-trail")?.textContent?.replace(/\s+/g, " "),
+    root.querySelector(".map-axis-trail")?.textContent.replace(/\s+/g, " "),
   ).toContain("全体 › 準備");
   // 実行・検証: Esc で外へ戻る
   pressKey({ target: root.querySelector("figure"), key: "Escape" });

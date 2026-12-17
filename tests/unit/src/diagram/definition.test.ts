@@ -31,7 +31,7 @@ test("test_parse_definition_json_when_unclosed", async () => {
   const { parseDefinitionJson } = await loadDefinition();
   const keys = Array.from(
     { length: 9 },
-    (...[_, i]) => `  "k${String(i)}": ${String(i)},`,
+    (...[, i]) => `  "k${String(i)}": ${String(i)},`,
   );
   const text = ["{", '  "title": "a",', ...keys, '  "label": "本文",'].join(
     "\n",

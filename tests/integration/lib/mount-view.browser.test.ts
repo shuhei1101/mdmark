@@ -80,14 +80,14 @@ const mountViewTracked = async ({
 /** ボードの列の見出しの値を、並びの順に返却する */
 const columnNames = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-name")].map(
-    (name) => name.textContent ?? "",
+    (name) => name.textContent,
   );
 };
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
 const columnCounts = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-count")].map(
-    (count) => count.textContent ?? "",
+    (count) => count.textContent,
   );
 };
 
@@ -126,7 +126,7 @@ const visibleRows = (el: Element): number => {
 const chooseOption = ({ el, text }: { el: Element; text: string }): void => {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...el.querySelectorAll("label")].find((candidate) =>
-    candidate.textContent?.includes(text),
+    candidate.textContent.includes(text),
   );
   (label?.control as HTMLInputElement | null)?.click();
 };
@@ -188,7 +188,7 @@ test("test_normal", async () => {
   // 検証
   expect(visibleRows(el)).toBe(5);
   const heads = [...el.querySelectorAll(".mdmark-view-table thead th")].map(
-    (head) => head.textContent ?? "",
+    (head) => head.textContent,
   );
   expect(heads).toHaveLength(COLUMNS.length);
   for (const [index, name] of COLUMNS.entries()) {
@@ -407,7 +407,7 @@ test("test_normal_when_sort_order_specified", async () => {
   expect(stateHead.getAttribute("aria-sort")).toBe("descending");
   const states = [
     ...el.querySelectorAll(".mdmark-view-table tbody tr td:nth-child(2)"),
-  ].map((cell) => cell.textContent?.trim() ?? "");
+  ].map((cell) => cell.textContent.trim());
   expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
   // 実行
   switchButton({ el, mode: "board" }).click();

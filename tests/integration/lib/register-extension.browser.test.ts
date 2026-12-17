@@ -91,7 +91,7 @@ const find = <T extends Element>({
 
 /** 要素の直下の段落の文字を並べて返却する */
 const paragraphTexts = (el: Element): string[] => {
-  return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent ?? "");
+  return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent);
 };
 
 /** 拡張の代役のモジュールを読み込む（URL は開発サーバーが配るため、Vite に解決させない） */
@@ -207,7 +207,7 @@ test("test_error_when_args_invalid", async () => {
   );
   expect(warning.textContent).toContain("greet");
   const items = [...warning.querySelectorAll("li")].map(
-    (item) => item.textContent ?? "",
+    (item) => item.textContent,
   );
   expect(items).toHaveLength(2);
   expect(items[0]?.startsWith("target:")).toBe(true);
@@ -240,7 +240,7 @@ test("test_error_when_legacy_args", async () => {
   const warning = await vi.waitFor(() =>
     find<HTMLElement>({ el, selector: ".mdmark-syntax-warning" }),
   );
-  const text = warning.textContent ?? "";
+  const text = warning.textContent;
   expect(text).toContain("greet");
   expect(text).toContain("JSON のオブジェクト");
   expect(text).toContain("mdmark upgrade");
@@ -449,8 +449,7 @@ test("test_error_when_definition_invalid", async () => {
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   });
-  const warning =
-    find({ el, selector: ".mdmark-syntax-warning" }).textContent ?? "";
+  const warning = find({ el, selector: ".mdmark-syntax-warning" }).textContent;
   expect(warning).toContain("greet");
   expect(warning).toContain("行目");
   expect(load).not.toHaveBeenCalled();

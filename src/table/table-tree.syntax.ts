@@ -409,7 +409,7 @@ export const decorateTreeTable = ({
   const rest = tokens.slice(bodyEnd + 1, bodyClose);
   const before = tokens
     .slice(start, bodyStart)
-    .filter((...[_, offset]) => !dropped.has(start + offset));
+    .filter((...[, offset]) => !dropped.has(start + offset));
   state.tokens = [
     ...tokens.slice(0, start),
     ...before,
@@ -489,7 +489,7 @@ const linkYamlLines = (html: string): string => {
   let index = 0;
   return html.replace(
     linePattern,
-    (...[_whole, ...groups]: [_whole: string, ...groups: string[]]) => {
+    (...[, ...groups]: [_whole: string, ...groups: string[]]) => {
       const [before = "", after = "", rest = ""] = groups;
       const path = paths[index];
       index += 1;
@@ -556,7 +556,7 @@ const wrapTreeExample = ({
   });
   const asideClose = ownBlock({ state, html: "</aside></div>" });
   const remaining = tokens.filter(
-    (...[_, position]) => position < tabs.from || position > tabs.to,
+    (...[, position]) => position < tabs.from || position > tabs.to,
   );
   const shift = tabs.from < wrapperOpen ? moved.length : 0;
   const open = wrapperOpen - shift;

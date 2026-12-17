@@ -280,7 +280,7 @@ test("test_normalize_index_when_old_schema", async () => {
 test("test_normalize_index_when_related", async () => {
   // 準備
   const { normalizeIndex } = await loadShape();
-  const manyRelated = Array.from({ length: 9 }, (...[_, i]) => ({
+  const manyRelated = Array.from({ length: 9 }, (...[, i]) => ({
     to: `doc${String(i)}`,
     type: "references",
     when: "使用方法を確認するとき",

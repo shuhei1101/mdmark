@@ -61,7 +61,7 @@ const paragraphs = ({
   prefix: string;
   count: number;
 }): string[] => {
-  return Array.from({ length: count }, (...[_, index]) => [
+  return Array.from({ length: count }, (...[, index]) => [
     `${prefix}-${String(index + 1)} 段落の本文です。`,
     "",
   ]).flat();
@@ -157,7 +157,7 @@ const B_HEADER_LINES = 6;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
 const sectionLines = (prefix: string): string[] => {
-  return Array.from({ length: SECTIONS }, (...[_, section]) => [
+  return Array.from({ length: SECTIONS }, (...[, section]) => [
     `## ${prefix} ${String(section + 1)}`,
     "",
     ...paragraphs({ prefix: `${prefix}${String(section + 1)}`, count: 40 }),
@@ -813,7 +813,7 @@ suite("プレビューを再描画する", () => {
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, bMarkdown());
-    assert.deepStrictEqual(render?.config.features, { callout: false });
+    assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
     assert.ok(
@@ -917,7 +917,7 @@ suite("プレビューを再描画する", () => {
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, after);
-    assert.strictEqual(render?.previous, undefined);
+    assert.strictEqual(render.previous, undefined);
     await waitFor({
       condition: () => record.panel.title === "プレビュー guide.md",
       options: {

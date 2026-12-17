@@ -286,7 +286,7 @@ const dropMarkerLines = (lines: string[]): string[] => {
       dropped.add(line);
     }
   }
-  return lines.filter((...[_, index]) => !dropped.has(index));
+  return lines.filter((...[, index]) => !dropped.has(index));
 };
 
 /** コードブロックの行から、飾りの引数と行末の `[!code …]` を除き、言語 `tree` を除外する */

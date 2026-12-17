@@ -556,7 +556,7 @@ const createLongTable = async (): Promise<{
   const { renderTable } = await loadPart();
   const keys = Array.from(
     { length: 30 },
-    (...[_, index]) => `T-${String(index + 1)}`,
+    (...[, index]) => `T-${String(index + 1)}`,
   );
   const html = renderTable({
     kind: "data",

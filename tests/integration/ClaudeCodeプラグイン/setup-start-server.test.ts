@@ -96,7 +96,7 @@ const journal = (unit: string) =>
     execFile(
       "journalctl",
       ["--user", "-u", unit, "--no-pager", "-o", "cat"],
-      (...[_error, stdout]) => {
+      (...[, stdout]) => {
         resolve(String(stdout));
       },
     );

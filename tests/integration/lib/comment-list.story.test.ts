@@ -39,7 +39,7 @@ const barState = (
       count:
         document
           .querySelector(".mdmark-comment-list-count")
-          ?.textContent?.trim() ?? "",
+          ?.textContent.trim() ?? "",
       all: {
         checked: all?.checked ?? false,
         indeterminate: all?.indeterminate ?? false,
@@ -49,7 +49,7 @@ const barState = (
           ".mdmark-comment-list-actions button",
         ),
       ].map((button) => ({
-        label: button.textContent?.trim() ?? "",
+        label: button.textContent.trim(),
         disabled: button.disabled,
       })),
     };
@@ -231,7 +231,7 @@ const unanchoredGroup = (
         group.getAttribute("role") === "group"
           ? group.getAttribute("aria-label")
           : null,
-      head: head ? (head.textContent ?? "").replace(/\s+/g, " ").trim() : null,
+      head: head ? head.textContent.replace(/\s+/g, " ").trim() : null,
       quotes: group.querySelectorAll(".mdmark-comment-quote").length,
       checks: [...group.querySelectorAll("input[type=checkbox]")].map(
         (input) => input.getAttribute("aria-label") ?? "",
@@ -372,7 +372,7 @@ const slotRows = (
     }: {
       row: Element;
       selector: string;
-    }): string => row.querySelector(selector)?.textContent?.trim() ?? "";
+    }): string => row.querySelector(selector)?.textContent.trim() ?? "";
     /** 行の中に要素があるか */
     const has = ({
       root,

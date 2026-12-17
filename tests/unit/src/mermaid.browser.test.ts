@@ -157,10 +157,10 @@ test("test_attach_mermaid", async () => {
     ),
   ];
   expect(figures).toHaveLength(2);
-  expect(figures[0]?.querySelector("figcaption")?.textContent?.trim()).toBe(
+  expect(figures[0]?.querySelector("figcaption")?.textContent.trim()).toBe(
     "問い合わせの受付",
   );
-  expect(figures[1]?.querySelector("figcaption")?.textContent?.trim()).toBe(
+  expect(figures[1]?.querySelector("figcaption")?.textContent.trim()).toBe(
     "シーケンス図",
   );
   expect(root.querySelector(".mdmark-embed")).toBeNull();

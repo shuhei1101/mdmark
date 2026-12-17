@@ -195,7 +195,7 @@ const startTranspilerServer = async (): Promise<{
     "utf8",
   );
   let count = 0;
-  const server = createServer((...[_request, response]) => {
+  const server = createServer((...[, response]) => {
     count += 1;
     response.writeHead(200, {
       "Content-Type": "text/javascript; charset=utf-8",
@@ -265,7 +265,7 @@ const TOOLTIP_SYNTAX_MARKDOWN = [
   "",
   ...Array.from(
     { length: 6 },
-    (...[_, index]) => `段落 ${String(index + 1)}。\n`,
+    (...[, index]) => `段落 ${String(index + 1)}。\n`,
   ),
   "本文に脚注を付ける[^1]。",
   "",
@@ -451,7 +451,7 @@ suite("プレビューを開く", () => {
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.tooltips, { placement: "bottom" });
-    const syntaxUrl = String(config?.syntax?.url ?? "");
+    const syntaxUrl = String(config.syntax?.url ?? "");
     assert.ok(syntaxUrl.endsWith("/hljs/"), syntaxUrl);
     assert.ok(!syntaxUrl.startsWith("./"), syntaxUrl);
     // 検証: 手元の色分けのライブラリで色分けする
@@ -587,8 +587,8 @@ suite("プレビューを開く", () => {
     const aliases = renders(record).at(-1)?.aliases ?? [];
     assert.strictEqual(aliases.length, 1);
     assert.strictEqual(aliases[0]?.alias_type, "term");
-    assert.strictEqual(aliases[0]?.name, "描画");
-    assert.deepStrictEqual(aliases[0]?.aliases, ["レンダリング"]);
+    assert.strictEqual(aliases[0].name, "描画");
+    assert.deepStrictEqual(aliases[0].aliases, ["レンダリング"]);
     const terms = await inspect({ selector: ".mdmark-term" });
     assert.ok(terms.some((term) => term.text === "レンダリング"));
     const tips = await inspect({ selector: '[role="tooltip"]' });
@@ -1045,7 +1045,7 @@ suite("プレビューを開く", () => {
     // 検証
     const [image] = await inspect({ selector: "img" });
     assert.strictEqual(image?.naturalWidth, 0);
-    assert.strictEqual(image?.attributes["alt"], "外の画像");
+    assert.strictEqual(image.attributes["alt"], "外の画像");
     assert.ok(
       (await inspect({ selector: "h1" })).some((item) =>
         item.text.includes("見出し"),
@@ -1142,7 +1142,7 @@ suite("プレビューを開く", () => {
     );
     const [loading] = await inspect({ selector: ".mdmark-preview-loading" });
     assert.strictEqual(loading?.attributes["role"], "status");
-    assert.ok(loading?.text.includes("mdmark を読み込んでいます"));
+    assert.ok(loading.text.includes("mdmark を読み込んでいます"));
     assert.strictEqual(
       (await inspect({ selector: '.mdmark-preview-loading svg[role="img"]' }))
         .length,
@@ -1344,7 +1344,7 @@ suite("プレビューを開く", () => {
       play: true,
     });
     assert.strictEqual(video?.attributes["src"], url);
-    const time = video?.currentTime ?? 0;
+    const time = video.currentTime ?? 0;
     assert.ok(time >= 0.5, `動画: ${String(time)}`);
     assert.strictEqual(
       (await inspect({ selector: ".mdmark-notice" })).length,
@@ -1453,7 +1453,7 @@ suite("プレビューを開く", () => {
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.code, { wrap: true });
-    assert.deepStrictEqual(config?.media, {
+    assert.deepStrictEqual(config.media, {
       width: "50%",
       "max-height": "40%",
     });

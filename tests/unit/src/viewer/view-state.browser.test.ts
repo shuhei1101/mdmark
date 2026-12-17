@@ -42,7 +42,7 @@ const MARKDOWN = [
   "",
   ...Array.from(
     { length: 200 },
-    (...[_, index]) => `段落 ${String(index + 1)}\n`,
+    (...[, index]) => `段落 ${String(index + 1)}\n`,
   ),
 ].join("\n");
 

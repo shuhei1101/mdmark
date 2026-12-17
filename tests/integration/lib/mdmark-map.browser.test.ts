@@ -140,7 +140,7 @@ test("test_normal", async () => {
   await vi.waitFor(() => {
     expect(
       [...figure.querySelectorAll<HTMLElement>('[role="tooltip"]')].some(
-        (tip) => !tip.hidden && tip.textContent?.includes("認証を受け持つ"),
+        (tip) => !tip.hidden && tip.textContent.includes("認証を受け持つ"),
       ),
     ).toBe(true);
   });
@@ -322,7 +322,7 @@ const wheelUp = (target: Element): boolean => {
 const zoomPercent = (figure: Element): number =>
   Number.parseFloat(
     must({ value: figure.querySelector(".mdmark-diagram-zoom"), what: "倍率" })
-      .textContent ?? "",
+      .textContent,
   );
 
 // Raw のボタンで図と記法を切り替え、ホイールで拡大・縮小する（正常系（Raw とホイールの拡大））
@@ -349,7 +349,7 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
     what: "Raw のボタン",
   });
   // 検証: 倍率の前の Raw のボタン
-  expect(raw.textContent?.trim()).toMatch(/^Raw/);
+  expect(raw.textContent.trim()).toMatch(/^Raw/);
   expect(
     raw.compareDocumentPosition(
       must({
@@ -367,7 +367,7 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
     value: figure.querySelector<HTMLElement>("pre.mdmark-diagram-raw"),
     what: "記法",
   });
-  expect(pre.textContent?.trimEnd()).toBe(SOURCE.trimEnd());
+  expect(pre.textContent.trimEnd()).toBe(SOURCE.trimEnd());
   expect(pre.getBoundingClientRect().height).toBeGreaterThan(0);
   const graphic = figure.querySelector<HTMLElement>(
     '.mdmark-diagram-node[data-node="api"]',
@@ -514,7 +514,7 @@ test(
 /** ノード 20 個を一列につないだ縦長の図 */
 const TALL_SOURCE = `flowchart TB\n${Array.from(
   { length: 19 },
-  (...[_, index]) =>
+  (...[, index]) =>
     `  n${String(index)}[項目 ${String(index)}] --> n${String(index + 1)}[項目 ${String(index + 1)}]`,
 ).join("\n")}\n`;
 
@@ -534,7 +534,7 @@ const zoomTextIn = (element: Element): string =>
       'button[aria-label^="倍率"]',
     ),
     what: "倍率のボタン",
-  }).textContent ?? "";
+  }).textContent;
 
 /** 図の中身に掛かる倍率（`transform` の `scale()`） */
 const stageScaleIn = (element: Element): number =>

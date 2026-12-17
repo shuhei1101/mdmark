@@ -438,7 +438,7 @@ test("test_attach_map_flow_when_crowded", async () => {
   ).toBe(16);
   const first = unchecked<{
     wires: Array<{ id: string }>;
-  }>(layoutMap.mock.results[1]?.value)?.wires[0]?.id;
+  }>(layoutMap.mock.results[1]?.value).wires[0]?.id;
   const band = root.querySelector(
     `.map-wire-hit[data-wire="${CSS.escape(first ?? "")}"] .map-wire-hit-segment`,
   );
@@ -847,7 +847,7 @@ test("test_attach_map_flow_when_changes", async () => {
   expect(node("data")?.querySelector(".mdmark-map-change")).toBeNull();
   const warnings = [...root.querySelectorAll(".mdmark-syntax-warning li")];
   expect(
-    warnings.filter((item) => item.textContent?.includes("changes.data")),
+    warnings.filter((item) => item.textContent.includes("changes.data")),
   ).toHaveLength(1);
   const name = node("frame")?.querySelector<HTMLElement>(
     ".mdmark-diagram-node-name",

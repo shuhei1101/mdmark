@@ -169,12 +169,12 @@ test("test_measure_columns_when_rows_limited", async () => {
   // 準備
   addStyles();
   const { measureColumns, MEASURE_ROWS } = await loadTableWidth();
-  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (...[_, index]) =>
+  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (...[, index]) =>
     index === MEASURE_ROWS ? `| ${wide(60)} |` : "| あ |",
   );
   const { root } = createRoot(["| 列 |", "| --- |", ...rows, ""].join("\n"));
   const { table, headCells } = tableParts(root);
-  const lastCell = table.tBodies[0]?.rows[MEASURE_ROWS]?.cells[0];
+  const lastCell = table.tBodies[0]?.rows.item(MEASURE_ROWS)?.cells[0];
   if (!lastCell) {
     throw new Error("201 行目のセルが無い");
   }
@@ -683,7 +683,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
 const plainTable = (count: number): string => {
   const columns = Array.from(
     { length: count },
-    (...[_, index]) => `列 ${String(index + 1)}`,
+    (...[, index]) => `列 ${String(index + 1)}`,
   );
   const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
   return [
@@ -736,7 +736,7 @@ const insertHeadTools = (headCells: HTMLTableCellElement[]): void => {
     cell.innerHTML = renderTableTools({
       id: "t",
       column,
-      label: cell.textContent?.trim() ?? "",
+      label: cell.textContent.trim(),
       features: ["sort", "pin", "resize"],
     }).header;
   });
@@ -1227,7 +1227,7 @@ test("test_measure_columns_when_code_wrapped", async () => {
   const { wrapTableCodes } = await loadCodeWrap();
   const code = Array.from(
     { length: 120 },
-    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+    (...[, i]) => "abcdefghij0123456789"[i % 20],
   ).join("");
   const { root } = createRoot(
     ["| コード |", "| --- |", `| \`${code}\` |`, ""].join("\n"),

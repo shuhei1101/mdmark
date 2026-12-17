@@ -11,14 +11,13 @@ const loadLoadMdmark = () =>
 test("test_classify_load_failure", async () => {
   // 準備
   const { classifyLoadFailure } = await loadLoadMdmark();
-  const fetchMock = vi.fn(
-    (...[_url, _init]: [_url: string, _init?: RequestInit]) =>
-      Promise.resolve(new Response(null, { status: 404 })),
+  const fetchMock = vi.fn<typeof fetch>(() =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   const reason = await classifyLoadFailure({
     url: "https://cdn.jsdelivr.net/gh/x/mdmark@v9.9.9/dist/index.js",
-    fetch: unchecked<typeof fetch>(fetchMock),
+    fetch: fetchMock,
   });
   // 検証
   expect(reason).toBe("versionMissing");

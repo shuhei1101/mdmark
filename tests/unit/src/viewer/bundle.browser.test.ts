@@ -30,7 +30,7 @@ const LONG_PAYLOAD = {
       markdown: [
         "# 文書A",
         "",
-        ...Array.from({ length: 200 }, (...[_, index]) =>
+        ...Array.from({ length: 200 }, (...[, index]) =>
           index === 99 ? "[B へ](b.md)\n" : `段落 ${String(index + 1)}\n`,
         ),
       ].join("\n"),

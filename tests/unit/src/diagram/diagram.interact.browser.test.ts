@@ -149,7 +149,7 @@ const zoomButton = (root: ParentNode): HTMLButtonElement => {
 
 /** 倍率の表示 */
 const zoomText = (root: ParentNode): string => {
-  return zoomButton(root).textContent ?? "";
+  return zoomButton(root).textContent;
 };
 
 /** 図の表示する枠 */

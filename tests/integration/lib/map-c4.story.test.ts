@@ -152,7 +152,7 @@ test("test_dynamic", async () => {
       Object.fromEntries(
         elements.map((element) => [
           element.getAttribute("data-wire"),
-          element.textContent?.trim(),
+          element.textContent.trim(),
         ]),
       ),
     );

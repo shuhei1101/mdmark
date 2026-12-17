@@ -296,7 +296,7 @@ test("test_attach_interactions_when_part_states", async () => {
       "button.mdmark-tree-toggle",
     ),
   ]
-    .find((button) => button.textContent?.trim().startsWith("src/"))
+    .find((button) => button.textContent.trim().startsWith("src/"))
     ?.click();
   const firstDetails = first.root.querySelector<HTMLDetailsElement>(
     "details.mdmark-collapsible",
@@ -326,7 +326,7 @@ test("test_attach_interactions_when_part_states", async () => {
   ).toBe("true");
   expect(
     [...root.querySelectorAll("button.mdmark-tree-toggle")]
-      .find((button) => button.textContent?.trim().startsWith("src/"))
+      .find((button) => button.textContent.trim().startsWith("src/"))
       ?.getAttribute("aria-expanded"),
   ).toBe("false");
   expect(

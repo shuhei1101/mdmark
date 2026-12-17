@@ -691,7 +691,7 @@ const sortedIndexes = ({
   arrayValues,
 }: TableOptions): number[] => {
   const rows = rowsOption ?? [];
-  const indexes = rows.map((...[_, index]) => index);
+  const indexes = rows.map((...[, index]) => index);
   const sort = sortOption;
   if (!sort) {
     return indexes;
@@ -1142,7 +1142,7 @@ const renderSettingsPanel = ({
   return renderTableSettings({
     id,
     columns: labels,
-    order: order ?? labels.map((...[_, index]) => index),
+    order: order ?? labels.map((...[, index]) => index),
     hidden: [...new Set(hiddenColumns)],
     features: features.filter(
       (feature): feature is TableFeature =>
@@ -1505,7 +1505,7 @@ export const renderTotalRows = ({
     totals.some((total) => total.calc === calc),
   ).map((calc) => {
     const own = totals.filter((total) => total.calc === calc);
-    const cells = Array.from({ length: columns }, (...[_, column]) => {
+    const cells = Array.from({ length: columns }, (...[, column]) => {
       const total = own.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
       const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml(labels[column] ?? "")}"`;
@@ -1775,7 +1775,7 @@ const renderTableBody = ({
     renderTableMenu(tableMenuOptionsOf({ context, shown }));
   if (menuParts(rows.length).button !== "") {
     context.menuSpace = lastShownColumn({
-      order: options.order ?? columns.map((...[_, index]) => index),
+      order: options.order ?? columns.map((...[, index]) => index),
       hidden: new Set([...hidden, ...context.narrowHidden]),
     });
   }
@@ -1860,7 +1860,7 @@ const pinStateOf = ({
   const pinned = new Set(
     overflow
       ? (pinnedOption ??
-          Array.from({ length: rowHeader ?? 0 }, (...[_, index]) => index))
+          Array.from({ length: rowHeader ?? 0 }, (...[, index]) => index))
       : [],
   );
   const unpinned = new Set(overflow ? (unpinnedOption ?? []) : []);
@@ -2690,7 +2690,7 @@ const headGroupsOf = (
       row.map((cell) => cell.column + (cell.colspan ?? 1)),
     ),
   );
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cell = headRows[row]?.find(
         (candidate) =>
@@ -2975,7 +2975,7 @@ const treeContextOf = ({
     keep: new Set(
       [...hits].flatMap((path) => [path, ...treeAncestorsOf(path)]),
     ),
-    shownColumns: columns.flatMap((...[_, column]) =>
+    shownColumns: columns.flatMap((...[, column]) =>
       column === required ? [] : [column],
     ),
   };
@@ -3106,7 +3106,7 @@ const activateTreeGuide = ({
 const markTreeHit = ({ key, word }: { key: string; word: string }): string => {
   return key.replace(
     /(<span class="mdmark-tree-name" tabindex="0">)([^<]*)(<\/span>)/,
-    (...[_whole, ...groups]: [_whole: string, ...groups: string[]]) => {
+    (...[, ...groups]: [_whole: string, ...groups: string[]]) => {
       const [open = "", text = "", close = ""] = groups;
       const at = text.toLowerCase().indexOf(word);
       return at < 0

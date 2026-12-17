@@ -686,7 +686,7 @@ const pinCell = ({
     cell.dataset["col"] === undefined
       ? cell.cellIndex
       : Number(cell.dataset["col"]);
-  const covered = Array.from({ length: span }, (...[_, i]) => first + i);
+  const covered = Array.from({ length: span }, (...[, i]) => first + i);
   const isPinned =
     applied.size > 0 && covered.every((column) => applied.has(column));
   cell.classList.toggle("is-pinned-col", isPinned);
@@ -1424,7 +1424,7 @@ const attachTable = ({
 
   // ─── 表のメニューとテーブル設定のパネル ───
   // 今の列の順（元の列の位置の並び）。覚えず、再描画すると Markdown に記載した順に戻る
-  let order = labels.map((...[_, column]) => column);
+  let order = labels.map((...[, column]) => column);
   const groups = headCells.map((cell) => cell.dataset["group"]);
   const menuParts = renderTableMenu({
     id,
@@ -1947,7 +1947,7 @@ const attachTable = ({
   // 数として読み込めないセルを持つ列と計算は、絞り込んでも集計のセルを空にする
   const unreadableTotals = findUnreadableTotals({
     rows: originalRows.map((row) =>
-      labels.map((...[_, column]) => cellText({ row, column })),
+      labels.map((...[, column]) => cellText({ row, column })),
     ),
     totals: totalSpecs,
   });

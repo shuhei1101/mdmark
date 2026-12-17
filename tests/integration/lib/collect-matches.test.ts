@@ -551,7 +551,7 @@ const tableHeavyMarkdown = (): string => {
       "<!-- /table -->",
       "",
     ].join("\n");
-  return Array.from({ length: 16 }, (...[_, index]) => table(index)).join("\n");
+  return Array.from({ length: 16 }, (...[, index]) => table(index)).join("\n");
 };
 
 /** `no` 番目の単語（5〜20 文字のかなと漢字の後ろに 3 桁の連番） */
@@ -559,7 +559,7 @@ const word = (no: number): string => {
   const length = 5 + (no % 16);
   const head = Array.from(
     { length },
-    (...[_, at]) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
+    (...[, at]) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
   ).join("");
   return `${head}${String(no).padStart(3, "0")}`;
 };
@@ -568,7 +568,7 @@ const word = (no: number): string => {
 test("test_normal_when_many_documents_and_terms", async () => {
   // 準備
   const { collectMatches } = await loadBuilt();
-  const numbers = Array.from({ length: WORD_COUNT }, (...[_, at]) => at + 1);
+  const numbers = Array.from({ length: WORD_COUNT }, (...[, at]) => at + 1);
   const index: MdmarkIndex = {
     schema: 2,
     docs: [

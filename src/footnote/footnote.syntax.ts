@@ -764,11 +764,10 @@ export const useFootnotes = (parser: MarkdownIt): void => {
     "mdmark_footnote_ref",
     (...[state, silent]) => readFootnoteReference({ state, silent }),
   );
-  parser.renderer.rules[LIST] = (
-    ...[_tokens, _index, _options, env]: Parameters<RendererRule>
-  ) => renderList({ md: parser, env: renderEnvOf(env) });
+  parser.renderer.rules[LIST] = (...[, , , env]: Parameters<RendererRule>) =>
+    renderList({ md: parser, env: renderEnvOf(env) });
   parser.renderer.rules[REF] = (
-    ...[tokens, index, _options, env]: Parameters<RendererRule>
+    ...[tokens, index, , env]: Parameters<RendererRule>
   ) => {
     const token = tokens[index];
     if (token === undefined) {

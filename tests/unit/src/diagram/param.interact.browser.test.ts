@@ -56,7 +56,7 @@ const copy = async (root: HTMLElement): Promise<void> => {
   const copyButton = [...root.querySelectorAll("button")].find(
     (candidate) =>
       candidate.getAttribute("aria-label")?.includes("コピーする") ||
-      candidate.textContent?.includes("コピーする"),
+      candidate.textContent.includes("コピーする"),
   );
   if (!copyButton) {
     throw new Error("今の値を写すボタンが無い");

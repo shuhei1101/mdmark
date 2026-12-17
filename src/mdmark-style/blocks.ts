@@ -170,7 +170,7 @@ const stripInlineMarkers = (line: string): string =>
   line
     .replace(
       INLINE_MARKER,
-      (...[_match, offset]: [_match: string, offset: number]) =>
+      (...[, offset]: [_match: string, offset: number]) =>
         offset === 0 ? "" : " ",
     )
     .trimEnd();

@@ -65,27 +65,18 @@ export const fixturesPlugin = (): Plugin => {
   return {
     name: "mdmark-fixtures",
     configureServer(server) {
-      server.middlewares.use(
-        "/fixtures/test-lib.js",
-        (...[_request, response]) => {
-          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-          response.end(TEST_LIB_SOURCE);
-        },
-      );
-      server.middlewares.use(
-        "/fixtures/greet.js",
-        (...[_request, response]) => {
-          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-          response.end(GREET_SOURCE);
-        },
-      );
-      server.middlewares.use(
-        "/fixtures/definition.js",
-        (...[_request, response]) => {
-          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-          response.end(DEFINITION_SOURCE);
-        },
-      );
+      server.middlewares.use("/fixtures/test-lib.js", (...[, response]) => {
+        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+        response.end(TEST_LIB_SOURCE);
+      });
+      server.middlewares.use("/fixtures/greet.js", (...[, response]) => {
+        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+        response.end(GREET_SOURCE);
+      });
+      server.middlewares.use("/fixtures/definition.js", (...[, response]) => {
+        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+        response.end(DEFINITION_SOURCE);
+      });
       server.middlewares.use(HIGHLIGHT_PREFIX, (...[request, response]) => {
         const [, name = "", folder = "", ...rest] = pathSegmentsOf(request.url);
         const file = resolve(HIGHLIGHT_ES_ROOT, ...rest);
@@ -137,41 +128,32 @@ export const fixturesPlugin = (): Plugin => {
           },
         );
       });
-      server.middlewares.use(
-        "/fixtures/babel.mjs",
-        (...[_request, response]) => {
-          readFile(BABEL_UMD_PATH, "utf8").then(
-            (body) => {
-              response.setHeader(
-                "Content-Type",
-                "text/javascript; charset=utf-8",
-              );
-              // UMD が `module.exports` に配置するように `module` と `exports` を用意し、既定のエクスポートにする
-              response.end(
-                `const module = { exports: {} };\nconst exports = module.exports;\n${body}\nexport default module.exports;\n`,
-              );
-            },
-            () => {
-              response.statusCode = 404;
-              response.end();
-            },
-          );
-        },
-      );
-      server.middlewares.use(
-        "/fixtures/missing/",
-        (...[_request, response]) => {
-          response.statusCode = 404;
-          response.end();
-        },
-      );
-      server.middlewares.use(
-        "/fixtures/missing.js",
-        (...[_request, response]) => {
-          response.statusCode = 404;
-          response.end();
-        },
-      );
+      server.middlewares.use("/fixtures/babel.mjs", (...[, response]) => {
+        readFile(BABEL_UMD_PATH, "utf8").then(
+          (body) => {
+            response.setHeader(
+              "Content-Type",
+              "text/javascript; charset=utf-8",
+            );
+            // UMD が `module.exports` に配置するように `module` と `exports` を用意し、既定のエクスポートにする
+            response.end(
+              `const module = { exports: {} };\nconst exports = module.exports;\n${body}\nexport default module.exports;\n`,
+            );
+          },
+          () => {
+            response.statusCode = 404;
+            response.end();
+          },
+        );
+      });
+      server.middlewares.use("/fixtures/missing/", (...[, response]) => {
+        response.statusCode = 404;
+        response.end();
+      });
+      server.middlewares.use("/fixtures/missing.js", (...[, response]) => {
+        response.statusCode = 404;
+        response.end();
+      });
       server.middlewares.use(DIST_COPY_PREFIX, (...[request, response]) => {
         const [, name = "", ...rest] = pathSegmentsOf(request.url);
         const file = resolve(`/${rest.join("/")}`);

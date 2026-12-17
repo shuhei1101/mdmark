@@ -386,7 +386,7 @@ test("test_resize_by_key", async () => {
     dh: 32,
   });
   // 検証
-  expect(next?.groupSizes?.["page"]).toEqual({ w: 176, h: 176 });
+  expect(next?.groupSizes["page"]).toEqual({ w: 176, h: 176 });
 });
 
 // 中身より小さくしない（正常系）
@@ -418,7 +418,7 @@ test("test_resize_by_key_when_blocked", async () => {
     dh: 0,
   });
   // 検証: 間が 16px になる手前まで
-  expect(next?.groupSizes?.["page"]).toEqual({ w: 172, h: 144 });
+  expect(next?.groupSizes["page"]).toEqual({ w: 172, h: 144 });
 });
 
 // マウスではポインターを捕まえる（正常系）

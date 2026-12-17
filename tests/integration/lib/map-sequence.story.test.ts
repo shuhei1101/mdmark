@@ -66,7 +66,7 @@ const fragmentTabs = (page: Page) => {
       kind: tab.getAttribute("data-kind"),
       toggle: tab.querySelector("button.map-disclosure") !== null,
       enter: tab.querySelector("button.map-seq-fragment-title") !== null,
-      text: tab.textContent ?? "",
+      text: tab.textContent,
     })),
   );
 };
@@ -186,7 +186,7 @@ test("test_arrows", async () => {
     .locator(".mdmark-diagram-label[data-message]")
     .allInnerTexts();
   expect(labels.map((label) => label.split(" ")[0])).toEqual(
-    Array.from({ length: 10 }, (...[_, index]) => String(index + 1)),
+    Array.from({ length: 10 }, (...[, index]) => String(index + 1)),
   );
 });
 

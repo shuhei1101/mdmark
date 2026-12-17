@@ -399,7 +399,7 @@ const readVideoSize = async (page: Page) => {
   await page.waitForFunction(
     () =>
       (document.querySelector("figure.mdmark-media video") as HTMLVideoElement)
-        ?.readyState >= 1,
+        .readyState >= 1,
   );
   return page.evaluate(() => {
     const video = document.querySelector(

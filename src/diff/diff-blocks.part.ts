@@ -57,7 +57,7 @@ export const renderDiffBlock = ({
   const withStartTag = html.replace(
     ROW_START_TAG,
     (
-      ...[_match, name, attributes]: [
+      ...[, name, attributes]: [
         _match: string,
         name: string,
         attributes: string,

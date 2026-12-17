@@ -251,7 +251,7 @@ test("test_render_now_when_items_reassigned", async () => {
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]",
     ),
-  ].find((input) => input.closest("label")?.textContent?.includes("佐藤"));
+  ].find((input) => input.closest("label")?.textContent.includes("佐藤"));
   checkbox?.click();
   // 実行
   element.items = [

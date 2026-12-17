@@ -2922,7 +2922,7 @@ const lineChart = (count: number): Record<string, unknown> => {
     title: `${String(count)} つの系列`,
     x: { label: "週", ticks: ["1", "2", "3"] },
     y: { label: "件" },
-    series: Array.from({ length: count }, (...[_, index]) => ({
+    series: Array.from({ length: count }, (...[, index]) => ({
       name: `窓口${String(index + 1)}`,
       points: [index, index + 1, index + 2],
     })),
@@ -3320,7 +3320,7 @@ test("test_normal_when_chart_series_too_many", async () => {
   const render = await loadRender();
   const manyItems = {
     ...DONUT_CHART,
-    items: Array.from({ length: 7 }, (...[_, index]) => ({
+    items: Array.from({ length: 7 }, (...[, index]) => ({
       name: `種類${String(index + 1)}`,
       value: index + 1,
     })),
@@ -3898,7 +3898,7 @@ test("test_normal_when_wrap", async () => {
 /** 1〜12 行目に `const v{行} = {行};` を持つ `src/app.ts` の本文 */
 const APP_TS = Array.from(
   { length: 12 },
-  (...[_, index]) => `const v${String(index + 1)} = ${String(index + 1)};`,
+  (...[, index]) => `const v${String(index + 1)} = ${String(index + 1)};`,
 ).join("\n");
 
 /** `共通/手順.md`（準備・実行・片付け。実行の下に表と `../src/app.ts#L1` の取り込み） */
@@ -5307,7 +5307,7 @@ test("test_normal_when_legacy_marks", async () => {
       "```ts",
       ...Array.from(
         { length: 6 },
-        (...[_, index]) => `const v${String(index)} = ${String(index)};`,
+        (...[, index]) => `const v${String(index)} = ${String(index)};`,
       ),
       "```",
       "",

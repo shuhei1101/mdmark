@@ -22,7 +22,7 @@ const galleryMark = (markdown: string) => {
 
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */
 const imageParagraphs = (count: number): string[] => {
-  return Array.from({ length: count }, (...[_, index]) => [
+  return Array.from({ length: count }, (...[, index]) => [
     `![画像 ${String(index + 1)}](img-${String(index + 1)}.png "画像 ${String(index + 1)}")`,
     "",
   ]).flat();

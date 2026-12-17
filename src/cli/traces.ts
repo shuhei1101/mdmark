@@ -182,9 +182,7 @@ export const hideScript = ({
 }): string =>
   hideNames(code).replace(
     HTML_SCRIPT_KEY_PATTERN,
-    (
-      ...[found, _quote, index]: [found: string, _quote: string, index: string]
-    ) => {
+    (...[found, , index]: [found: string, _quote: string, index: string]) => {
       const key = keys[Number(index)];
       return key === undefined ? found : JSON.stringify(key);
     },

@@ -70,7 +70,7 @@ test("test_layout_map", async () => {
   const items = [...layout.nodes, ...layout.groups];
   for (const [i, a] of items.entries()) {
     for (const b of items.slice(i + 1)) {
-      const nested = a.ancestors?.includes(b.id) || b.ancestors?.includes(a.id);
+      const nested = a.ancestors.includes(b.id) || b.ancestors.includes(a.id);
       if (!nested) expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
     }
   }

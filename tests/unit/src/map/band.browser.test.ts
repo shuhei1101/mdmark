@@ -13,7 +13,7 @@ afterEach(() => {
 
 /** 手順の数だけの帯の手順 */
 const stepsOf = (count: number) =>
-  Array.from({ length: count }, (...[_, index]) => ({
+  Array.from({ length: count }, (...[, index]) => ({
     title: `手順 ${String(index + 1)}`,
     text: "",
     nodes: [`n${String(index)}`],

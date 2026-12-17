@@ -96,7 +96,7 @@ const TOOLTIP_SYNTAX_MARKDOWN = [
   "",
   ...Array.from(
     { length: 6 },
-    (...[_, index]) => `段落 ${String(index + 1)}。\n`,
+    (...[, index]) => `段落 ${String(index + 1)}。\n`,
   ),
   "本文に脚注を付ける[^1]。",
   "",
@@ -907,7 +907,7 @@ suite("PDF に印刷", () => {
       const calls = await prints(exported.page);
       assert.strictEqual(calls.length, 1);
       assert.strictEqual(calls[0]?.drawn, 1);
-      assert.deepStrictEqual(calls[0]?.details, [true]);
+      assert.deepStrictEqual(calls[0].details, [true]);
     } finally {
       await exported.close();
     }

@@ -223,7 +223,7 @@ test("test_dense", async () => {
       items.map((item) => Math.round(item.getBoundingClientRect().top)),
     );
   expect(tops).toHaveLength(40);
-  expect(new Set(tops.filter((...[_, index]) => index !== 19)).size).toBe(1);
+  expect(new Set(tops.filter((...[, index]) => index !== 19)).size).toBe(1);
   await expect(arrowButtons(page)).resolves.toHaveLength(2);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

@@ -1446,7 +1446,7 @@ const storyDiffHtml = (args: PartArgs): string => {
 const storyIconSvg = (name: string): string | undefined => {
   const pascal = name.replace(
     /(^|-)([a-z0-9])/g,
-    (...[_, __, c]: [_: string, __: string, c: string]) => c.toUpperCase(),
+    (...[, , c]: [_: string, __: string, c: string]) => c.toUpperCase(),
   );
   const node =
     bundledIconNode(name) ?? entryOf({ table: lucideIcons, key: pascal });
@@ -1838,7 +1838,7 @@ const bandUnitOf = (args: PartArgs): MapBandUnit => {
 const bandTitlesOf = (args: PartArgs): string[] => {
   if (Array.isArray(args["titles"])) return args["titles"].map(String);
   const total = typeof args["total"] === "number" ? args["total"] : 4;
-  return Array.from({ length: total }, (...[_, i]) => `手順 ${String(i + 1)}`);
+  return Array.from({ length: total }, (...[, i]) => `手順 ${String(i + 1)}`);
 };
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
@@ -2657,7 +2657,7 @@ const fillStoryCards = ({
     STORY_CARD_STYLE +
     html.replace(
       /<div class="mdmark-view-card-body" data-key="([^"]*)"><\/div>/g,
-      (...[_, key]: [_: string, key: string]) =>
+      (...[, key]: [_: string, key: string]) =>
         `<div class="mdmark-view-card-body" data-key="${key}"><div class="story-card"><div class="story-card-head"><span><span class="story-card-id">${escapeHtml(key)}</span>${escapeHtml(titles.get(key) ?? "")}</span><button type="button" class="story-card-star" aria-pressed="false" aria-label="お気に入り" title="お気に入り">${STORY_STAR_SVG}</button></div><div class="story-card-tags"><button type="button">設計</button><button type="button">表</button></div></div></div>`,
     )
   );
@@ -2717,7 +2717,7 @@ const fillStoryCommentRows = ({
     STORY_COMMENT_ROW_STYLE +
     html.replace(
       /<div class="mdmark-comment-list-(lead|body|footer)" data-id="([^"]*)"><\/div>/g,
-      (...[_, name, id]: [_: string, name: string, id: string]) => {
+      (...[, name, id]: [_: string, name: string, id: string]) => {
         const open = `<div class="mdmark-comment-list-${name}" data-id="${id}">`;
         if (name === "lead") {
           return `${open}<span class="story-badge">${id === "c-1" ? "反映済み" : "未反映"}</span></div>`;
@@ -4015,13 +4015,13 @@ const highlightCodeBlock = ({
     let index = 0;
     return html.replace(
       textPattern,
-      (...[_, open, close]: [_: string, open: string, close: string]) =>
+      (...[, open, close]: [_: string, open: string, close: string]) =>
         `${open}${colored[index++] ?? ""}${close}`,
     );
   }
   return html.replace(
     /(<code[^>]*>)[\s\S]*?(<\/code>)/,
-    (...[_, open, close]: [_: string, open: string, close: string]) =>
+    (...[, open, close]: [_: string, open: string, close: string]) =>
       `${open}${colored.join("\n")}\n${close}`,
   );
 };

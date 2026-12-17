@@ -694,7 +694,7 @@ const metaButtons = (page: Page) => {
         title: button.getAttribute("title"),
         pressed: button.getAttribute("aria-pressed"),
         type: button.getAttribute("type"),
-        text: button.textContent?.trim() ?? "",
+        text: button.textContent.trim(),
         width: box.width,
         height: box.height,
       };

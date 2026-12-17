@@ -120,7 +120,7 @@ test("test_render_reply_when_over_limit", async () => {
   const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   const rows = Array.from(
     { length: 10_000 },
-    (...[_, i]) => `| ${String(i)} | x |`,
+    (...[, i]) => `| ${String(i)} | x |`,
   );
   const text = ["| a | b |", "| --- | --- |", ...rows].join("\n");
   // 実行

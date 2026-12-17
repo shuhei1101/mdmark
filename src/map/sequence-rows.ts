@@ -64,7 +64,7 @@ export const sequenceRows = ({
   };
   const rows: SequenceRow[] = [];
   const emitted = new Set<number>();
-  sequence.messages.forEach((...[_message, index]) => {
+  sequence.messages.forEach((...[, index]) => {
     if (!inScope(index)) return;
     for (const [n, note] of sequence.notes.entries()) {
       if (note.after === index)
@@ -106,7 +106,7 @@ export const sequenceRows = ({
           fragment === undefined
             ? 0
             : sequence.messages.filter(
-                (...[_m, i]) =>
+                (...[, i]) =>
                   i >= fragment.start && i < fragment.end && inScope(i),
               ).length;
         rows.push({ kind: "collapsed", fragment: closed, count });
