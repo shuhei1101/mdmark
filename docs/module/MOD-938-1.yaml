@@ -192,6 +192,100 @@ functions:
         condition: '`isString` から作った関数に `{ a: "x" }`・`{}`・`{ a: 1 }`・`["x"]`・`null`'
         mock: なし
         expected: '`true`・`true`・`false`・`false`・`false`'
+  - name: isNumber
+    title: 数か
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 値が数（`NaN` を除く）かを返却する
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: value is number
+      description: '`NaN` でない数なら `true`'
+    unit_tests:
+      - name: test_is_number
+        case: 正常
+        summary: NaN を除く数だけを真にする
+        condition: '`0`・`1.5`・`NaN`・`"1"`・`null`'
+        mock: なし
+        expected: '`true`・`true`・`false`・`false`・`false`'
+  - name: isBoolean
+    title: 真偽値か
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 値が真偽値かを返却する
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: value is boolean
+      description: 真偽値なら `true`
+    unit_tests:
+      - name: test_is_boolean
+        case: 正常
+        summary: 真偽値だけを真にする
+        condition: '`true`・`false`・`"true"`・`0`・`undefined`'
+        mock: なし
+        expected: '`true`・`true`・`false`・`false`・`false`'
+  - name: orUndefined
+    title: undefined も認める判定の関数を作る
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`undefined` か、受けた判定の関数で真になるかを返却する型の判定の関数を作る'
+    args:
+      - name: is
+        type: '(value: unknown) => value is T'
+        required: true
+        description: '`undefined` でないときの型の判定の関数'
+    returns:
+      type: '(value: unknown) => value is T | undefined'
+      description: 値が `undefined` か `is` で真なら `true` を返却する関数
+    unit_tests:
+      - name: test_or_undefined
+        case: 正常
+        summary: undefined と判定を満たす値だけを真にする
+        condition: '`isString` から作った関数に `undefined`・`"a"`・`null`・`1`'
+        mock: なし
+        expected: '`true`・`true`・`false`・`false`'
+  - name: objectOf
+    title: キーごとに確認するオブジェクトの判定の関数を作る
+    container: src/shared/narrow.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`isRecord` が真で、`required` の全てのキーの値がそのキーの判定の関数で真になり、`optional` のキーは無いか `undefined` かそのキーの判定の関数で真になるかを返却する型の判定の関数を作る。`required`・`optional` に無いキーは確認しない'
+    args:
+      - name: params
+        type: '{ required: R; optional?: O }'
+        required: true
+        description: '`R`・`O` はキーから型の判定の関数への対応表'
+      - name: params.required
+        type: R
+        required: true
+        description: 必ず持つキーと、その値の型の判定の関数
+      - name: params.optional
+        type: O
+        required: false
+        description: 省略できるキーと、その値の型の判定の関数
+    returns:
+      type: '(value: unknown) => value is { [K in keyof R]: Guarded<R[K]> } & { [K in keyof O]?: Guarded<O[K]> | undefined }'
+      description: 判定を満たせば `true` を返却する関数（`Guarded<F>` は判定の関数 `F` が絞る型）
+    callees:
+      - '#functions[isRecord]'
+    unit_tests:
+      - name: test_object_of
+        case: 正常
+        summary: 必ず持つキーと省略できるキーの値を確認する
+        condition: '`required` が `{ id: isString }`、`optional` が `{ n: isNumber }` の関数に `{ id: "a" }`・`{ id: "a", n: 1 }`・`{ id: "a", n: undefined }`・`{ id: "a", n: "1" }`・`{ n: 1 }`・`{ id: 1 }`・`["a"]`'
+        mock: なし
+        expected: '`true`・`true`・`true`・`false`・`false`・`false`・`false`'
 tags:
   - name: topic:型
   - name: action:検証
@@ -205,5 +299,8 @@ notes:
     | `isString` | `isString`・`typeof value === "string"` | 共通の関数は無く、各ファイルが `typeof` をその場で書く | 新規作成する。`arrayOf`・`recordOf` に指定する判定の関数として要る |
     | `arrayOf` | `isStringArray`・`arrayOf`・`every(` | `src/config-files.ts`・`src/comments/mdmark-comment-list.element.ts` の非公開の `isStringArray` | 既存を広げる。要素の判定を受ける `arrayOf` を新規作成し、2 つの非公開の `isStringArray` を `arrayOf(isString)` に置き換える |
     | `recordOf` | `recordOf`・`isStringRecord`・`Object.values(` | 共通の関数は無い | 新規作成する。`storyValue` に指定する対応表の判定の関数に要る |
+    | `isNumber`・`isBoolean` | `isNumber`・`isBoolean`・`typeof value === "number"`・`typeof value === "boolean"` | 共通の関数は無く、各ファイルが `typeof` をその場で書く | 新規作成する。`objectOf` のキーに指定する判定の関数として要る |
+    | `orUndefined` | `orUndefined`・`optional`・`=== undefined \|\|` | 共通の関数は無い | 新規作成する。`\| undefined` を持つストーリーの値の判定に要る |
+    | `objectOf` | `objectOf`・`hasShape`・`isShape`・`hasOwn` | `src/knowledge/aliases.ts` の `isDetail`・`src/comments/spec.ts` の `isComment` など、型ごとにキーを確認する非公開・公開の関数があるが、キーと判定の関数の対応表から作る共通の関数は無い | 新規作成する。既存の型ごとの関数は確認の中身（必須のキーの検査と警告の文）が違うため置き換えない |
 
     <!-- /table -->
