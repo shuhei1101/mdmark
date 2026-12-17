@@ -504,7 +504,7 @@ export const attachMapSequence = ({
     placement: config.tooltips.diagramPlacement,
     figures: [figure],
   });
-  const save = () =>
+  const save = () => {
     writeMapState({
       index,
       state,
@@ -513,6 +513,7 @@ export const attachMapSequence = ({
       history,
       location,
     });
+  };
   const refresh = () => {
     redraw();
   };
@@ -671,7 +672,9 @@ export const attachMapSequence = ({
   /** 参加者の箱の名前の文字の外を押したまま左右へ動かし（4px 動くまでは押した扱い）、離した位置に最も近い列へ移す */
   const onPointerDown = (event: PointerEvent) => {
     // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、並び順を変えずに戻す
-    const onCancel = () => release();
+    const onCancel = () => {
+      release();
+    };
     const onUp = () => {
       release();
       if (!dragging) return;

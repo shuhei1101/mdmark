@@ -166,7 +166,7 @@ const collapseRange = ({
   if (args.collapse === undefined) return;
   const details = document.createElement("details");
   details.className = "map-collapse";
-  if (args.collapse.open !== false) details.open = true;
+  if (args.collapse.open) details.open = true;
   const summary = document.createElement("summary");
   summary.textContent = args.collapse.title ?? args.title ?? "";
   range.before(details);

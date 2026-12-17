@@ -662,7 +662,9 @@ test("test_attach_map_flow_when_kind_row_hidden", async () => {
   style.textContent =
     ".mdmark-diagram-node-hit { position: absolute; } .mdmark-diagram-node-kind { display: none; }";
   document.head.append(style);
-  onTestFinished(() => style.remove());
+  onTestFinished(() => {
+    style.remove();
+  });
   placeContent({
     selector: ".mdmark-diagram-node",
     margins: { above: 0, below: -2 },
@@ -985,8 +987,7 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   const root = createRootFromHtml(
     renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
   );
-  const doc = (root.querySelector<HTMLElement>(".mdmark") ??
-    root) as HTMLElement;
+  const doc = root.querySelector<HTMLElement>(".mdmark") ?? root;
   doc.style.setProperty("--mdmark-map-packet-gray", "rgb(1, 2, 3)");
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(

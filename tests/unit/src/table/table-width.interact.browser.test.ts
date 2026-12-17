@@ -117,7 +117,11 @@ const expectedWidth = ({
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
 const nextFrames = (): Promise<void> =>
   new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
   });
 
 /** 見出しのセルの `--mdmark-auto-width` を数で返却する（無ければ `NaN`） */

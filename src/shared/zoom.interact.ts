@@ -410,13 +410,25 @@ export const attachZoom = ({
   };
 
   const actions: Record<ZoomAction, () => void> = {
-    in: () => zoomTo(state.scale * ZOOM.step),
-    out: () => zoomTo(state.scale / ZOOM.step),
+    in: () => {
+      zoomTo(state.scale * ZOOM.step);
+    },
+    out: () => {
+      zoomTo(state.scale / ZOOM.step);
+    },
     fit: reset,
-    left: () => pan({ dx: -ZOOM.pan, dy: 0 }),
-    right: () => pan({ dx: ZOOM.pan, dy: 0 }),
-    up: () => pan({ dx: 0, dy: -ZOOM.pan }),
-    down: () => pan({ dx: 0, dy: ZOOM.pan }),
+    left: () => {
+      pan({ dx: -ZOOM.pan, dy: 0 });
+    },
+    right: () => {
+      pan({ dx: ZOOM.pan, dy: 0 });
+    },
+    up: () => {
+      pan({ dx: 0, dy: -ZOOM.pan });
+    },
+    down: () => {
+      pan({ dx: 0, dy: ZOOM.pan });
+    },
   };
   for (const [name, action] of Object.entries(actions)) {
     button(name)?.addEventListener("click", action, { signal });
@@ -474,7 +486,9 @@ export const attachZoom = ({
       event.stopPropagation();
       release();
     };
-    const timer = setTimeout(() => release(), 0);
+    const timer = setTimeout(() => {
+      release();
+    }, 0);
     window.addEventListener("click", onClick, true);
     releaseClick = release;
   };
@@ -604,7 +618,9 @@ export const attachZoom = ({
   viewport.addEventListener("touchend", endPinch, { signal });
   viewport.addEventListener("touchcancel", endPinch, { signal });
   // Safari のジェスチャーでページを拡大させない
-  const preventGesture = (event: Event): void => event.preventDefault();
+  const preventGesture = (event: Event): void => {
+    event.preventDefault();
+  };
   viewport.addEventListener("gesturestart", preventGesture, { signal });
   viewport.addEventListener("gesturechange", preventGesture, { signal });
 

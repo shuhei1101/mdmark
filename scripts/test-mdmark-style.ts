@@ -49,7 +49,9 @@ const runClaude = (args: string[]): Promise<number> =>
   new Promise((...[resolve, reject]) => {
     const child = spawn("claude", args, { stdio: "inherit" });
     child.on("error", reject);
-    child.on("close", (code) => resolve(code ?? 1));
+    child.on("close", (code) => {
+      resolve(code ?? 1);
+    });
   });
 
 /** テストをプラグインの横に並べ、`claude plugin validate` と `claude plugin test` を実行して、一時フォルダを削除する */

@@ -118,5 +118,7 @@ export const attachMediaErrors = (root: HTMLElement): (() => void) => {
   };
   // `error` は伝わらないため、キャプチャで受ける
   root.addEventListener("error", onError, true);
-  return () => root.removeEventListener("error", onError, true);
+  return () => {
+    root.removeEventListener("error", onError, true);
+  };
 };

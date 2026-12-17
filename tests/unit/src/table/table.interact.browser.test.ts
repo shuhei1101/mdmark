@@ -1121,7 +1121,9 @@ test("test_attach_tables_when_attached_after_render", async () => {
   const parent = document.createElement("div");
   parent.style.width = "800px";
   document.body.append(parent);
-  detachers.push(() => parent.remove());
+  detachers.push(() => {
+    parent.remove();
+  });
   const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
   const headCells = [
     ...root.querySelectorAll<HTMLTableCellElement>("thead th"),
@@ -1941,7 +1943,11 @@ const setRootWidth = ({
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
 const nextFrames = (): Promise<void> => {
   return new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
   });
 };
 
@@ -3427,7 +3433,7 @@ test("test_restore_table_state_when_column_removed", async () => {
   const { root, wrapper } = await keyedTable(keyedColumns.slice(0, 3));
   const before = bodyRows(root).map((row) => row.children[0]?.textContent);
   // 実行
-  const call = () =>
+  const call = () => {
     restoreTableState({
       wrapper,
       state: {
@@ -3440,6 +3446,7 @@ test("test_restore_table_state_when_column_removed", async () => {
         page: 1,
       },
     });
+  };
   // 検証
   expect(call).not.toThrow();
   expect(bodyRows(root).map((row) => row.children[0]?.textContent)).toEqual(
@@ -3999,7 +4006,9 @@ test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
   const target = document.createElement("div");
   target.style.width = "900px";
   document.body.append(target);
-  detachers.push(() => target.remove());
+  detachers.push(() => {
+    target.remove();
+  });
   detachers.push(
     attachTables({
       root,

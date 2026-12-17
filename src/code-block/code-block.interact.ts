@@ -94,7 +94,9 @@ export const attachCodeCopy = (root: HTMLElement): (() => void) => {
       setState({ meta, state: "copied" });
       timers.set(
         meta,
-        setTimeout(() => setState({ meta, state: "idle" }), COPIED_NOTICE_MS),
+        setTimeout(() => {
+          setState({ meta, state: "idle" });
+        }, COPIED_NOTICE_MS),
       );
     } else {
       setState({ meta, state: "failed" });

@@ -246,17 +246,27 @@ export const runServe = async ({
   // 要求ごとに MCP サーバーを作る（セッションの状態を持たない）
   const handler = createMcpHandler(
     () => createMcpServer({ roots, version, prompts, stderr }),
-    { onerror: (error) => stderr(`[error] ${error.message}`) },
+    {
+      onerror: (error) => {
+        stderr(`[error] ${error.message}`);
+      },
+    },
   );
   const server = createServer((...[req, res]) => {
     void respond({ handler, req, res, port, stderr });
   });
   const listening = await new Promise<"listening" | "in_use">(
     (...[resolve, reject]) => {
-      server.once("error", (error: NodeJS.ErrnoException) =>
-        error.code === "EADDRINUSE" ? resolve("in_use") : reject(error),
-      );
-      server.listen(port, LISTEN_HOST, () => resolve("listening"));
+      server.once("error", (error: NodeJS.ErrnoException) => {
+        if (error.code === "EADDRINUSE") {
+          resolve("in_use");
+        } else {
+          reject(error);
+        }
+      });
+      server.listen(port, LISTEN_HOST, () => {
+        resolve("listening");
+      });
     },
   );
   if (listening === "in_use") {
@@ -271,10 +281,18 @@ export const runServe = async ({
       resolve();
       return;
     }
-    signal.addEventListener("abort", () => resolve(), { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
   });
   await new Promise<void>((resolve) => {
-    server.close(() => resolve());
+    server.close(() => {
+      resolve();
+    });
     // つないだままの接続（通知の待ち受け）で閉じるのが止まらないようにする
     server.closeAllConnections();
   });

@@ -141,5 +141,10 @@ export const attachDiagramResize = ({
     viewport.style.height = `${restored}px`;
     updateValues(restored);
   }
-  return { restored, detach: () => controller.abort() };
+  return {
+    restored,
+    detach: () => {
+      controller.abort();
+    },
+  };
 };

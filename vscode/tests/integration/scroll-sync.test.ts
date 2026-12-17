@@ -321,9 +321,9 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     assert.strictEqual(await expanded(), "false");
     // 実行: 3 つ目の段落に文字を入力する
     const rendered = renders(record).length;
-    await editor.edit((builder) =>
-      builder.insert(new vscode.Position(lastParagraph, 0), "追記"),
-    );
+    await editor.edit((builder) => {
+      builder.insert(new vscode.Position(lastParagraph, 0), "追記");
+    });
     await waitFor({
       condition: () => renders(record).length > rendered,
       options: {

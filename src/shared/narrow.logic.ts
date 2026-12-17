@@ -65,20 +65,17 @@ export const orUndefined =
   (value: unknown): value is T | undefined =>
     value === undefined || is(value);
 
-/** `objectOf` が作る判定の関数が絞る型 */
-type ObjectOf<
-  R extends Record<string, Guard<unknown>>,
-  O extends Record<string, Guard<unknown>>,
-> = { [K in keyof R]: Guarded<R[K]> } & {
-  [K in keyof O]?: Guarded<O[K]>;
-};
+/** キーから型の判定の関数への対応表 */
+type GuardTable = Record<string, Guard<unknown>>;
+
+/** `objectOf` が作る判定の関数が絞る型（`optional` を指定しないときの `O` は `GuardTable` のままになるため、省略できるキーを持たない） */
+type ObjectOf<R extends GuardTable, O extends GuardTable> = {
+  [K in keyof R]: Guarded<R[K]>;
+} & (string extends keyof O ? unknown : { [K in keyof O]?: Guarded<O[K]> });
 
 /** オブジェクトで、`required` のキーを自身のキーとして持ってその値がそのキーの判定で真になり、`optional` のキーは無いかその値がそのキーの判定で真になるかを確認する関数を作る。`undefined` を認めるキーは `orUndefined` の判定を指定する */
 export const objectOf =
-  <
-    R extends Record<string, Guard<unknown>>,
-    O extends Record<string, Guard<unknown>> = Record<never, Guard<unknown>>,
-  >({
+  <R extends GuardTable, O extends GuardTable>({
     required,
     optional,
   }: {

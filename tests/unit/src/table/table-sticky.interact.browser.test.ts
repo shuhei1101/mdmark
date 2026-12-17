@@ -37,7 +37,11 @@ const longTable = (rows: number): string => {
 
 /** 次の描画の更新を待つ */
 const nextFrame = (): Promise<void> => {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
 };
 
 /** 表の囲みか表自身に入れた CSS 変数の値を返却する（入れていなければ空） */
@@ -199,7 +203,9 @@ test("test_attach_sticky_rows_when_in_scroller", async () => {
     "position: fixed; top: 100px; left: 0; width: 800px; height: 400px; overflow: auto; --mdmark-sticky-top: 40px";
   document.body.append(scroller);
   scroller.append(root);
-  detachers.push(() => scroller.remove());
+  detachers.push(() => {
+    scroller.remove();
+  });
   detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headOffset =

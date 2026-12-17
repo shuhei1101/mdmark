@@ -56,7 +56,13 @@ afterEach(() => {
 /** 次の `hashchange` を待つ */
 const nextHashchange = (): Promise<void> => {
   return new Promise((resolve) => {
-    window.addEventListener("hashchange", () => resolve(), { once: true });
+    window.addEventListener(
+      "hashchange",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
   });
 };
 
@@ -311,9 +317,9 @@ test("test_start_bundle_when_back_to_entry_without_hash", async () => {
   link?.click();
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 実行
-  const back = new Promise((resolve) =>
-    window.addEventListener("popstate", resolve, { once: true }),
-  );
+  const back = new Promise((resolve) => {
+    window.addEventListener("popstate", resolve, { once: true });
+  });
   history.back();
   await back;
   // 検証

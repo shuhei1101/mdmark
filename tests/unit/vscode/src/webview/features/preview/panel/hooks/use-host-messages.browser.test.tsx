@@ -19,7 +19,9 @@ test("test_use_host_messages", async () => {
   const first = vi.fn();
   const second = vi.fn();
   const { rerender, unmount } = renderHook(
-    ({ onMessage }) => useHostMessages(onMessage),
+    ({ onMessage }) => {
+      useHostMessages(onMessage);
+    },
     { initialProps: { onMessage: first } },
   );
   rerender({ onMessage: second });
@@ -38,7 +40,9 @@ test("test_use_host_messages_when_not_object", async () => {
   // 準備
   const { useHostMessages } = await loadHook();
   const onMessage = vi.fn();
-  renderHook(() => useHostMessages(onMessage));
+  renderHook(() => {
+    useHostMessages(onMessage);
+  });
   // 実行
   sendHostMessage(null);
   sendHostMessage("configOk");

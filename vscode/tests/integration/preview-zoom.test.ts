@@ -407,7 +407,7 @@ suite("プレビューを拡大・縮小する", () => {
     // 実行: パネルを閉じ、段階に無い 1.3 にして開き直す
     first.panel.dispose();
     await waitFor({
-      condition: async () => (await previewOpen()) === false,
+      condition: async () => !(await previewOpen()),
       options: {
         message: "パネルを閉じても mdmark.previewOpen が false にならない",
       },

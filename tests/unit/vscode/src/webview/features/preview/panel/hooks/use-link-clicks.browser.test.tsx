@@ -35,7 +35,9 @@ test("test_use_link_clicks", async () => {
   const holder = place(
     '<a href="https://example.com/">外部</a><a href="./other.md">別の文書</a><a href="#末尾">末尾へ</a><h2 id="末尾">末尾</h2>',
   );
-  renderHook(() => useLinkClicks(api));
+  renderHook(() => {
+    useLinkClicks(api);
+  });
   // VS Code の Webview の外枠が window の click でリンクを開くため、window に届いた押下を記録する
   const reachedWindow = vi.fn();
   window.addEventListener("click", reachedWindow);
@@ -63,7 +65,9 @@ test("test_use_link_clicks_when_side_toc", async () => {
   const holder = place(
     '<aside class="mdmark-side-toc"><a href="#注意" data-heading-id="注意">注意</a></aside><h3 id="注意">注意</h3>',
   );
-  renderHook(() => useLinkClicks(api));
+  renderHook(() => {
+    useLinkClicks(api);
+  });
   const aside = holder.querySelector("aside") as HTMLElement;
   const reachedAside = vi.fn();
   const reachedWindow = vi.fn();
@@ -91,7 +95,9 @@ test("test_use_link_clicks_when_open_asset", async () => {
   const holder = place(
     '<a href="#" data-action="openAsset" data-path="media/a.webm">既定のアプリで開く</a>',
   );
-  renderHook(() => useLinkClicks(api));
+  renderHook(() => {
+    useLinkClicks(api);
+  });
   // 実行
   await userEvent.click(holder.querySelector("a") as HTMLElement);
   // 検証

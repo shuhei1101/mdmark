@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
+import type * as MountModule from "../../../src/mount.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
 import type { PartName } from "../../../src/part-modules.ts";
 import { unchecked } from "../../unchecked.ts";
@@ -1305,12 +1306,12 @@ test("test_mount_when_base_not_string", async () => {
   ).toThrow("baseMarkdown");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
   // 実行・検証: update
-  expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
-  ).toThrow(TypeError);
-  expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
-  ).toThrow("baseMarkdown");
+  expect(() => {
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) });
+  }).toThrow(TypeError);
+  expect(() => {
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) });
+  }).toThrow("baseMarkdown");
   expect(updated.querySelector("h1")?.textContent).toBe("A");
 });
 
@@ -1508,21 +1509,31 @@ export async function attachComments() {
 // 文字列・null・undefined は経由する（正常系）
 test("test_check_base_markdown", async () => {
   // 準備
-  const { checkBaseMarkdown } = await loadMount();
+  const checkBaseMarkdown: typeof MountModule.checkBaseMarkdown = (
+    await loadMount()
+  ).checkBaseMarkdown;
   // 実行・検証
   for (const value of ["# A", "", null, undefined]) {
-    expect(() => checkBaseMarkdown(value)).not.toThrow();
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).not.toThrow();
   }
 });
 
 // それ以外は投げる（異常系）
 test("test_check_base_markdown_when_invalid", async () => {
   // 準備
-  const { checkBaseMarkdown } = await loadMount();
+  const checkBaseMarkdown: typeof MountModule.checkBaseMarkdown = (
+    await loadMount()
+  ).checkBaseMarkdown;
   // 実行・検証
   for (const value of [1, {}]) {
-    expect(() => checkBaseMarkdown(value)).toThrow(TypeError);
-    expect(() => checkBaseMarkdown(value)).toThrow("baseMarkdown");
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).toThrow(TypeError);
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).toThrow("baseMarkdown");
   }
 });
 
@@ -1638,13 +1649,23 @@ test(
     ];
     // 実行
     const handle = await mountTracked({ el, opts: { markdown, config } });
-    await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
-      timeout: MERMAID_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => {
+        expect(counts()).toEqual([0, 2]);
+      },
+      {
+        timeout: MERMAID_WAIT_MS,
+      },
+    );
     handle.update({ markdown });
-    await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
-      timeout: MERMAID_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => {
+        expect(counts()).toEqual([0, 2]);
+      },
+      {
+        timeout: MERMAID_WAIT_MS,
+      },
+    );
     // 検証
     expect(counts()).toEqual([0, 2]);
     expect(mermaidLoads).toEqual([]);
@@ -1745,14 +1766,18 @@ test("test_mount_when_view_marked", async () => {
         el,
         opts: { markdown: VIEW_MARKDOWN },
       });
-      await vi.waitFor(() => expect(record.attached).toHaveLength(1));
+      await vi.waitFor(() => {
+        expect(record.attached).toHaveLength(1);
+      });
       // 検証
       expect(record.attached[0]).toBe(el.querySelector("div.mdmark-view"));
       expect(record.detached).toBe(0);
       // 実行
       handle.update({ markdown: "マーカーの無い文書\n" });
       // 検証
-      await vi.waitFor(() => expect(record.detached).toBe(1));
+      await vi.waitFor(() => {
+        expect(record.detached).toBe(1);
+      });
     },
   });
 });
@@ -1778,7 +1803,9 @@ test("test_mount_when_comments_without_side_toc", async () => {
           docId: "doc",
         },
       });
-      await vi.waitFor(() => expect(record.attached).toHaveLength(1));
+      await vi.waitFor(() => {
+        expect(record.attached).toHaveLength(1);
+      });
       // 検証
       const content = el.firstElementChild as HTMLElement;
       expect(content.matches("div.mdmark-content")).toBe(true);
@@ -1961,7 +1988,9 @@ test("test_mount_with_rendered", async () => {
       'button[data-markdown="copy"]',
     );
     copy?.click();
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(1);
+    });
     expect(writeText).toHaveBeenCalledWith(pureMarkdown);
   } finally {
     restoreClipboard();
@@ -2318,11 +2347,11 @@ const operateMapState = async (
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   const resize = el.querySelector<HTMLElement>(
     'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize',
   );
@@ -2414,27 +2443,27 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
   const markdown = MAP_STATE_MARKDOWN.split("```mermaid\npie")[0] ?? "";
   const el = createElement();
   const handle = await mountTracked({ el, opts: { markdown } });
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   // 実行
   handle.update({ markdown });
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   expect(sessionStorage.length).toBe(0);
 });
 

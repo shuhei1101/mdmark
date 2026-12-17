@@ -433,7 +433,9 @@ test("test_fanout_tip", async () => {
   await expect
     .poll(
       async () => {
-        await marker.evaluate((element) => (element as HTMLElement).blur());
+        await marker.evaluate((element) => {
+          (element as HTMLElement).blur();
+        });
         await marker.focus();
         return (await tipOf()).open;
       },

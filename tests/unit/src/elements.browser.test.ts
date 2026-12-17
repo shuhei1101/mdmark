@@ -39,7 +39,9 @@ test("test_define_elements_when_no_registry", async () => {
     configurable: true,
   });
   // 実行
-  const call = () => defineElements();
+  const call = () => {
+    defineElements();
+  };
   // 検証
   try {
     expect(call).not.toThrow();

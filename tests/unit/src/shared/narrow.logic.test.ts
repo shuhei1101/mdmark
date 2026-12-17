@@ -20,7 +20,9 @@ test("test_defined_when_missing", async () => {
   const { defined } = await loadNarrow();
   // 実行・検証
   expect(() => defined(null)).toThrow("値がありません");
-  expect(() => defined(undefined)).toThrow("値がありません");
+  expect(() => {
+    defined(undefined);
+  }).toThrow("値がありません");
 });
 
 // 配列と null を除くオブジェクトだけを真にする（正常系）

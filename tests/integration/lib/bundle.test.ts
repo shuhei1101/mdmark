@@ -855,7 +855,9 @@ test("test_normal_when_back_forward_restore_scroll", async () => {
   await toB.click();
   await waitForTitle({ page, title: "B" });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
-  await page.evaluate(() => window.scrollTo(0, 1000));
+  await page.evaluate(() => {
+    window.scrollTo(0, 1000);
+  });
   await page.goBack();
   await waitForTitle({ page, title: "A" });
   await waitForScrollY({ page, y: leftAt });
@@ -889,7 +891,9 @@ test("test_normal_when_reload_restore_scroll", async () => {
     },
   });
   await waitForTitle({ page, title: "A" });
-  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.evaluate(() => {
+    window.scrollTo(0, 3000);
+  });
   await page.reload();
   await waitForTitle({ page, title: "A" });
   await waitForScrollY({ page, y: 3000 });
@@ -1128,7 +1132,9 @@ test("test_normal_when_switch_clears_map_query", async () => {
   const { page } = await browser.openHtml({
     htmlFile: join(dir, "dist", "docs.html"),
   });
-  await page.evaluate(() => sessionStorage.clear());
+  await page.evaluate(() => {
+    sessionStorage.clear();
+  });
   const url = new URL(page.url());
   url.search = "?keep=1";
   await page.goto(url.href);
@@ -1193,7 +1199,9 @@ test("test_normal_when_map_state_per_document", async () => {
   const { page } = await browser.openHtml({
     htmlFile: join(dir, "dist", "docs.html"),
   });
-  await page.evaluate(() => sessionStorage.clear());
+  await page.evaluate(() => {
+    sessionStorage.clear();
+  });
   await page.reload();
   await waitForTitle({ page, title: "A" });
   /** 図の「配置」が閉じているか（図を描き終えるまで待つ） */
@@ -1346,7 +1354,9 @@ test("test_normal_when_traces_hidden", async () => {
   await page.waitForFunction(
     () => document.querySelector("article h1")?.textContent === "mdmark の紹介",
   );
-  await page.evaluate(() => history.back());
+  await page.evaluate(() => {
+    history.back();
+  });
   await page.waitForFunction(
     () => document.querySelector("article h1")?.textContent === "使い方",
   );

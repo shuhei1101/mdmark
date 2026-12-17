@@ -269,7 +269,9 @@ export const replaceFirstLine = async ({
   text: string;
 }): Promise<void> => {
   const line = editor.document.lineAt(0);
-  await editor.edit((builder) => builder.replace(line.range, text));
+  await editor.edit((builder) => {
+    builder.replace(line.range, text);
+  });
 };
 
 /** エディタの先頭の行が動き終わるまで待ち、その行を返却する（スクロールは少しずつ動く） */
@@ -783,7 +785,9 @@ export const startLibraryServer = async ({
         for (const socket of sockets) {
           socket.destroy();
         }
-        server.close(() => resolveClose());
+        server.close(() => {
+          resolveClose();
+        });
       }),
   };
 };

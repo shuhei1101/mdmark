@@ -62,7 +62,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -132,11 +134,11 @@ const assign = async ({
   spec: Partial<Omit<CommentListElement, keyof HTMLElement>>;
 }): Promise<void> => {
   Object.assign(element, spec);
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.querySelector(".mdmark-comment-list, .mdmark-notice"),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
 };
 
 /** 要素の中を CSS セレクタで 1 つ参照する（無ければ失敗する） */
@@ -267,7 +269,9 @@ test("test_normal", async () => {
   // 実行: c-1 と c-3 を選ぶ
   checkOf({ element, id: "c-1" }).click();
   checkOf({ element, id: "c-3" }).click();
-  await vi.waitFor(() => expect(selects).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(selects).toHaveLength(2);
+  });
   // 検証
   expect(selects.at(-1)?.ids).toEqual(["c-1", "c-3"]);
   expect(
@@ -279,9 +283,13 @@ test("test_normal", async () => {
   expect(pressed).toEqual([{ action: "issue", ids: ["c-1", "c-3"] }]);
   // 実行・検証: すべて選択
   selectAll(element).click();
-  await vi.waitFor(() => expect(selects.at(-1)?.ids).toHaveLength(3));
+  await vi.waitFor(() => {
+    expect(selects.at(-1)?.ids).toHaveLength(3);
+  });
   selectAll(element).click();
-  await vi.waitFor(() => expect(selects.at(-1)?.ids).toEqual([]));
+  await vi.waitFor(() => {
+    expect(selects.at(-1)?.ids).toEqual([]);
+  });
 });
 
 // コメントを押すと箇所への移動、本文を修正して保存すると修正、削除を押すと削除のイベントを送信する（正常系（箇所へ移る・修正する・削除する））
@@ -342,11 +350,11 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   // 実行・検証: 保存すると修正が届き、新しい本文が出る
   await userEvent.fill(textarea, "例の URL を v0.10.0 にする");
   itemButton({ element, id: "c-2", action: "save" }).click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.querySelector("textarea.mdmark-comment-list-textarea"),
-    ).toBeNull(),
-  );
+    ).toBeNull();
+  });
   expect(edited).toEqual([{ id: "c-2", body: "例の URL を v0.10.0 にする" }]);
   expect(
     find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
@@ -361,12 +369,14 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   );
   await userEvent.fill(second, "取り消される本文");
   itemButton({ element, id: "c-2", action: "save" }).click();
-  await vi.waitFor(() => expect(edited).toHaveLength(2));
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
+    expect(edited).toHaveLength(2);
+  });
+  await vi.waitFor(() => {
     expect(
       find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
-    ).toBe("例の URL を v0.10.0 にする"),
-  );
+    ).toBe("例の URL を v0.10.0 にする");
+  });
   // 実行・検証: Esc とキャンセル
   for (const cancel of ["escape", "button"]) {
     itemButton({ element, id: "c-2", action: "edit" }).click();
@@ -382,11 +392,11 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
     } else {
       itemButton({ element, id: "c-2", action: "cancel" }).click();
     }
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(document.activeElement).toBe(
         itemButton({ element, id: "c-2", action: "edit" }),
-      ),
-    );
+      );
+    });
     expect(
       find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
     ).toBe("例の URL を v0.10.0 にする");
@@ -521,9 +531,9 @@ test("test_normal_when_rows_rendered_by_app", async () => {
       },
     });
     // 検証: 本文が文字で出て、元のエラーが出る
-    await vi.waitFor(() =>
-      expect(element.querySelector(".app-body")).toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".app-body")).toBeNull();
+    });
     expect(
       find({ root: rowOf("c-1"), selector: ".mdmark-comment-list-body" })
         .textContent,
@@ -605,18 +615,18 @@ test("test_normal_when_removed_and_unanchored", async () => {
   // 実行: removed を [] で指定し直す
   await assign({ element, spec: { removed: [] } });
   // 検証: 行が戻り、削除のボタンへフォーカスが移る
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(document.activeElement).toBe(
       itemButton({ element, id: "c-3", action: "delete" }),
-    ),
-  );
+    );
+  });
   expect(element.querySelector("button[data-restore]")).toBeNull();
   // 実行: unanchoredTitle を代入する
   await assign({ element, spec: { unanchoredTitle: "スレッドへの返信" } });
   // 検証
-  await vi.waitFor(() =>
-    expect(group().getAttribute("aria-label")).toBe("スレッドへの返信"),
-  );
+  await vi.waitFor(() => {
+    expect(group().getAttribute("aria-label")).toBe("スレッドへの返信");
+  });
   const head = find({
     root: group(),
     selector: ".mdmark-comment-list-doc-head",
@@ -734,9 +744,9 @@ test("test_normal_when_location_and_quote_lines", async () => {
     editorSize.lineHeight * QUOTE_LINES + 1,
   );
   itemButton({ element, id: "c-1", action: "cancel" }).click();
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-comment-list-editor")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-comment-list-editor")).toBeNull();
+  });
   // 実行: 場所と行数を省いて代入し直す
   await assign({
     element,
@@ -746,9 +756,9 @@ test("test_normal_when_location_and_quote_lines", async () => {
     },
   });
   // 検証: 場所を描かず、引用を切らない
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-comment-list-location")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-comment-list-location")).toBeNull();
+  });
   const fullSize = quoteSize(
     find<HTMLElement>({
       root: mainOf({ element, id: "c-1" }),
@@ -819,9 +829,9 @@ test("test_normal_when_empty_or_long", async () => {
       ],
     },
   });
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-comment-list-items")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-comment-list-items")).not.toBeNull();
+  });
   for (const width of [LIST_WIDTH, NARROW_WIDTH]) {
     element.style.width = `${width}px`;
     await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -898,9 +908,9 @@ test("test_error_when_data_invalid", async () => {
     // 実行
     const assignInvalid = () => Object.assign(element, spec);
     expect(assignInvalid).not.toThrow();
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
     // 検証
     const notice = find<HTMLElement>({
       root: element,
@@ -926,9 +936,9 @@ test("test_error_when_data_invalid", async () => {
         quoteLines: undefined,
       },
     });
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).toBeNull();
+    });
     expect(element.querySelector(".mdmark-comment-list")).not.toBeNull();
   }
 });

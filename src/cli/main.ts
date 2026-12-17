@@ -178,8 +178,12 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
   serve: ({ root, io }) => {
     // SIGINT と SIGTERM を、常駐サーバーを止める合図にする
     const controller = new AbortController();
-    process.once("SIGINT", () => controller.abort());
-    process.once("SIGTERM", () => controller.abort());
+    process.once("SIGINT", () => {
+      controller.abort();
+    });
+    process.once("SIGTERM", () => {
+      controller.abort();
+    });
     return runServe({
       env: process.env,
       packageDir: root,
@@ -241,12 +245,18 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     io: {
       cwd: process.cwd(),
-      stdout: (line) => console.log(line),
-      stderr: (line) => console.error(line),
+      stdout: (line) => {
+        console.log(line);
+      },
+      stderr: (line) => {
+        console.error(line);
+      },
     },
     ask: createLinePrompter({
       input: process.stdin,
-      write: (line) => console.error(line),
+      write: (line) => {
+        console.error(line);
+      },
     }),
   });
 }

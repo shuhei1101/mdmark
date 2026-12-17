@@ -199,7 +199,9 @@ export const attachMarginMarkers = ({
         ...(first.closed === undefined ? {} : { closed: first.closed }),
       });
       const button = template.content.firstElementChild as HTMLButtonElement;
-      button.addEventListener("click", () => jump(first.mark));
+      button.addEventListener("click", () => {
+        jump(first.mark);
+      });
       return button;
     });
     // 再作成してもフォーカスを失わないよう、フォーカスのあったマーカーの順番を記録して戻す

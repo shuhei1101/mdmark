@@ -52,7 +52,7 @@ export const attachMediaRatios = ({
     }
     figures.push(figure);
     if (media instanceof HTMLVideoElement) {
-      const apply = (): void =>
+      const apply = (): void => {
         applyRatio({
           figure,
           size: {
@@ -60,6 +60,7 @@ export const attachMediaRatios = ({
             height: media.videoHeight,
           },
         });
+      };
       if (media.readyState >= 1) {
         apply();
       } else {
@@ -67,7 +68,7 @@ export const attachMediaRatios = ({
       }
       continue;
     }
-    const apply = (): void =>
+    const apply = (): void => {
       applyRatio({
         figure,
         size: {
@@ -75,6 +76,7 @@ export const attachMediaRatios = ({
           height: media.naturalHeight,
         },
       });
+    };
     if (media.complete && media.naturalWidth > 0) {
       apply();
     } else {

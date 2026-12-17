@@ -21,9 +21,15 @@ export const isPortListening = ({
       socket.destroy();
       resolve(listening);
     };
-    socket.setTimeout(timeoutMs, () => finish(false));
-    socket.once("connect", () => finish(true));
-    socket.once("error", () => finish(false));
+    socket.setTimeout(timeoutMs, () => {
+      finish(false);
+    });
+    socket.once("connect", () => {
+      finish(true);
+    });
+    socket.once("error", () => {
+      finish(false);
+    });
   });
 
 /** 待ち受けるポートを上書きする環境変数の名前。`plugin/.mcp.json` の `url` も同じ名前で展開する */

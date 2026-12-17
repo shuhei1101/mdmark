@@ -92,7 +92,9 @@ test("test_error_when_port_in_use", async () => {
   const port = await findFreePort();
   const occupant = createServer();
   await new Promise<void>((resolve) =>
-    occupant.listen(port, "127.0.0.1", () => resolve()),
+    occupant.listen(port, "127.0.0.1", () => {
+      resolve();
+    }),
   );
   try {
     // 実行
@@ -106,7 +108,11 @@ test("test_error_when_port_in_use", async () => {
     expect(result.stderr).toContain("~/.claude/settings.json");
     expect(result.stderr).toContain("mdmark serve が既に起動している");
   } finally {
-    await new Promise<void>((resolve) => occupant.close(() => resolve()));
+    await new Promise<void>((resolve) =>
+      occupant.close(() => {
+        resolve();
+      }),
+    );
   }
 });
 

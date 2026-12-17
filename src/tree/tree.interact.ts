@@ -343,7 +343,9 @@ const attachTree = ({
     }
   };
   list.addEventListener("click", onClick);
-  cleanups.push(() => list.removeEventListener("click", onClick));
+  cleanups.push(() => {
+    list.removeEventListener("click", onClick);
+  });
 
   // ページ内検索が閉じたフォルダの中に該当したとき、そのフォルダと外のフォルダを開いた状態にする
   const onBeforeMatch = (event: Event): void => {
@@ -364,7 +366,9 @@ const attachTree = ({
     }
   };
   list.addEventListener("beforematch", onBeforeMatch);
-  cleanups.push(() => list.removeEventListener("beforematch", onBeforeMatch));
+  cleanups.push(() => {
+    list.removeEventListener("beforematch", onBeforeMatch);
+  });
 
   // コピー: 元の罫線のテキストを書き込み、書き込めなければ手でコピーさせるパネルを出す
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -451,7 +455,9 @@ const attachTree = ({
       resetNotes = alignNotes({ tree, list });
     }
   });
-  cleanups.push(() => resetNotes());
+  cleanups.push(() => {
+    resetNotes();
+  });
 
   return () => {
     detached = true;

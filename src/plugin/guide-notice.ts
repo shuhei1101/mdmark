@@ -168,7 +168,9 @@ if (import.meta.main) {
   process.exitCode = await runGuideNotice({
     env: process.env,
     input: await readStdin(),
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
     tmpdir: osTmpdir,
     root: dirname(dirname(fileURLToPath(import.meta.url))),
   });

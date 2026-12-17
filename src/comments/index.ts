@@ -325,8 +325,12 @@ const createSelectionActionRow = (
       row.hidden = hidden;
     },
     focused: () => row.contains(document.activeElement),
-    insertAfter: (button) => button.after(row),
-    place: (button) => placeSelectionActions({ row, button }),
+    insertAfter: (button) => {
+      button.after(row);
+    },
+    place: (button) => {
+      placeSelectionActions({ row, button });
+    },
     listen: ({ onAction, onFocusOut }) => {
       row.addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target : null;
@@ -339,7 +343,9 @@ const createSelectionActionRow = (
       });
       row.addEventListener("focusout", onFocusOut);
     },
-    remove: () => row.remove(),
+    remove: () => {
+      row.remove();
+    },
   };
 };
 
@@ -771,7 +777,9 @@ export const attachComments = async ({
     form.querySelector("textarea")?.focus();
     form
       .querySelector('[data-action="cancel"]')
-      ?.addEventListener("click", () => cancelForm());
+      ?.addEventListener("click", () => {
+        cancelForm();
+      });
     form.querySelector("form")?.addEventListener("submit", (event) => {
       event.preventDefault();
       void save({ form, range });
@@ -817,7 +825,9 @@ export const attachComments = async ({
     placePopover({ element: bubble, rect: mark.getBoundingClientRect() });
     bubble
       .querySelector(".mdmark-comment-close")
-      ?.addEventListener("click", () => closeBubble(true));
+      ?.addEventListener("click", () => {
+        closeBubble(true);
+      });
     if (canEdit || canRemove) {
       actions = attachCommentActions({
         bubble,

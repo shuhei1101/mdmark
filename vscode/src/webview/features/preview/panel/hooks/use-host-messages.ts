@@ -22,6 +22,8 @@ export const useHostMessages = (
       }
     };
     window.addEventListener("message", listener);
-    return () => window.removeEventListener("message", listener);
+    return () => {
+      window.removeEventListener("message", listener);
+    };
   }, []);
 };

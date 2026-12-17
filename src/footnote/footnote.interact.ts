@@ -273,10 +273,22 @@ export const attachFootnotes = ({
       ],
       [
         "pointerdown",
-        (event) => openByTouch({ ref, event: event as PointerEvent }),
+        (event) => {
+          openByTouch({ ref, event: event as PointerEvent });
+        },
       ],
-      ["focusin", () => open(ref)],
-      ["focusout", () => closeLater(ref)],
+      [
+        "focusin",
+        () => {
+          open(ref);
+        },
+      ],
+      [
+        "focusout",
+        () => {
+          closeLater(ref);
+        },
+      ],
     ];
     for (const [type, handler] of handlers) {
       ref.addEventListener(type, handler);

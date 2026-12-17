@@ -807,7 +807,9 @@ const runCliWithInput = ({
       stderr += String(chunk);
     });
     child.on("error", reject);
-    child.on("close", (code) => resolve({ code: code ?? -1, stdout, stderr }));
+    child.on("close", (code) => {
+      resolve({ code: code ?? -1, stdout, stderr });
+    });
     child.stdin.end(input);
   });
 };

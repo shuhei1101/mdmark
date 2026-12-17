@@ -202,11 +202,27 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
       }
     };
 
-    prev?.addEventListener("click", () => go(-1), { signal });
-    next?.addEventListener("click", () => go(1), { signal });
-    dialog
-      .querySelector('[data-tool="close"]')
-      ?.addEventListener("click", () => dialog.close(), { signal });
+    prev?.addEventListener(
+      "click",
+      () => {
+        go(-1);
+      },
+      { signal },
+    );
+    next?.addEventListener(
+      "click",
+      () => {
+        go(1);
+      },
+      { signal },
+    );
+    dialog.querySelector('[data-tool="close"]')?.addEventListener(
+      "click",
+      () => {
+        dialog.close();
+      },
+      { signal },
+    );
     // 全体が収まる倍率のときの左右の矢印キーで送信する。拡大中に動かした矢印キーは送信しない
     dialog.addEventListener(
       "keydown",

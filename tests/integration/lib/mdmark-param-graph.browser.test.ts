@@ -28,7 +28,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -76,12 +78,12 @@ const drawParam = async () => {
   );
   const changes: MdmarkParamChangeDetail[] = [];
   element.addEventListener("mdmark-param-change", (event) => {
-    changes.push((event as CustomEvent<MdmarkParamChangeDetail>).detail);
+    changes.push(event.detail);
   });
   element.definition = rateDefinition();
-  await vi.waitFor(() =>
-    expect(element.querySelector('input[type="range"]')).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector('input[type="range"]')).not.toBeNull();
+  });
   return { element, changes };
 };
 
@@ -128,9 +130,9 @@ test("test_error_when_definition_invalid", async () => {
     element.definition = { ...definition, table };
   }).not.toThrow();
   // 検証
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+  });
   expect(element.querySelector(".mdmark-notice")?.textContent).toContain(
     "この図を表示できません",
   );

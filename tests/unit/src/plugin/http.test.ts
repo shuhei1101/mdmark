@@ -20,14 +20,16 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) =>
-            server.close(() => resolve()).closeAllConnections(),
-          ),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) => {
+          server
+            .close(() => {
+              resolve();
+            })
+            .closeAllConnections();
+        }),
+    ),
   );
 });
 
@@ -36,7 +38,11 @@ const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const { port } = unchecked<AddressInfo>(probe.address());
-  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  await new Promise<void>((resolve) =>
+    probe.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 
@@ -190,9 +196,9 @@ test("test_run_serve", async () => {
     stderr: () => {},
   });
   const url = `http://127.0.0.1:${port}/mcp`;
-  await vi.waitFor(() =>
-    expect(stdout.some((line) => line.includes(url))).toBe(true),
-  );
+  await vi.waitFor(() => {
+    expect(stdout.some((line) => line.includes(url))).toBe(true);
+  });
   const client = new Client({ name: "test", version: "0.0.0" });
   await client.connect(new StreamableHTTPClientTransport(new URL(url)));
   // 実行

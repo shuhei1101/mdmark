@@ -334,7 +334,9 @@ export const startBundle = ({
   panel.addEventListener("close", () => {
     openButton.setAttribute("aria-expanded", "false");
   });
-  closeButton.addEventListener("click", () => panel.close());
+  closeButton.addEventListener("click", () => {
+    panel.close();
+  });
   // パネルで文書を選んだら閉じる（移るのはリンクの `#` の変化に任せる）
   panel.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("a")) {

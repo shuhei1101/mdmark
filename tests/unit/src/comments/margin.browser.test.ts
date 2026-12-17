@@ -49,7 +49,11 @@ const attachTracked = async (content: HTMLElement): Promise<() => void> => {
 
 /** 次の描画のタイミングまで待つ */
 const nextFrame = (): Promise<void> =>
-  new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
 
 /** 余白の列の中のマーカーを返却する */
 const markersOf = (content: HTMLElement): HTMLButtonElement[] => [
@@ -93,7 +97,9 @@ test("test_attach_margin_markers", async () => {
   const clicks = marks.map(countClicks);
   // 実行
   await attachTracked(content);
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(2);
+  });
   // 検証
   expect(content.nextElementSibling?.matches("div.mdmark-comment-margin")).toBe(
     true,
@@ -134,7 +140,9 @@ test("test_attach_margin_markers_when_closed", async () => {
   );
   // 実行
   await attachTracked(content);
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
   // 検証
   const [marker] = markersOf(content);
   expect(marker?.dataset["closed"]).toBe("section");
@@ -170,14 +178,18 @@ test("test_attach_margin_markers_when_changed", async () => {
     `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
   );
   await attachTracked(content);
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
   // 実行
   const paragraph = document.createElement("p");
   paragraph.setAttribute("style", PARAGRAPH_STYLE);
   paragraph.innerHTML = 'テーマの<mark class="mdmark-comment-mark">変数</mark>';
   content.append(paragraph);
   // 検証
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(2);
+  });
   // 実行
   const [first] = markersOf(content);
   content.nextElementSibling?.append(document.createElement("span"));
@@ -194,7 +206,9 @@ test("test_attach_margin_markers_when_detached", async () => {
     `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
   );
   const detach = await attachTracked(content);
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
   // 実行
   detach();
   const paragraph = document.createElement("p");
@@ -281,16 +295,16 @@ test("test_attach_margin_markers_when_narrow", async () => {
   await attachTracked(content);
   await nextFrame();
   // 検証
-  await vi.waitFor(() =>
-    expect(root.getAttribute("data-comment-margin")).toBe("overlay"),
-  );
+  await vi.waitFor(() => {
+    expect(root.getAttribute("data-comment-margin")).toBe("overlay");
+  });
   // 実行
   root.style.width = "1000px";
   await nextFrame();
   // 検証
-  await vi.waitFor(() =>
-    expect(root.hasAttribute("data-comment-margin")).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(root.hasAttribute("data-comment-margin")).toBe(false);
+  });
 });
 
 // しきい値を CSS 変数で変えられる（正常系）
@@ -301,7 +315,9 @@ test("test_attach_margin_markers_when_threshold_changed", async () => {
   root.style.setProperty("--mdmark-comment-margin-overlay-below", "18rem");
   // 実行
   await attachTracked(content);
-  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
   await nextFrame();
   // 検証
   expect(root.hasAttribute("data-comment-margin")).toBe(false);
@@ -309,7 +325,7 @@ test("test_attach_margin_markers_when_threshold_changed", async () => {
   root.style.width = "300px";
   await nextFrame();
   // 検証
-  await vi.waitFor(() =>
-    expect(root.getAttribute("data-comment-margin")).toBe("overlay"),
-  );
+  await vi.waitFor(() => {
+    expect(root.getAttribute("data-comment-margin")).toBe("overlay");
+  });
 });

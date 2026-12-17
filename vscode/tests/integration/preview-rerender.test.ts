@@ -289,7 +289,9 @@ const replaceLine = async ({
   text: string;
 }): Promise<void> => {
   const range = editor.document.lineAt(line).range;
-  await editor.edit((builder) => builder.replace(range, text));
+  await editor.edit((builder) => {
+    builder.replace(range, text);
+  });
 };
 
 /** 設定ファイルを持たず注意書きを持つ Markdown でプレビューを開き、最初の描画を待つ */

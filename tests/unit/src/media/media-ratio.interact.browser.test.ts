@@ -28,7 +28,13 @@ const loaded = (image: HTMLImageElement): Promise<void> =>
   image.complete && image.naturalWidth > 0
     ? Promise.resolve()
     : new Promise((resolve) => {
-        image.addEventListener("load", () => resolve(), { once: true });
+        image.addEventListener(
+          "load",
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
       });
 
 // 読み込んだ画像と動画の縦横の比を図に入れる（正常系）

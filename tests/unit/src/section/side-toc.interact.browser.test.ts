@@ -617,7 +617,9 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
   box.style.cssText =
     "position: fixed; top: 100px; left: 0; width: calc(100% - 40px); height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const { root } = createRoot(longDocument());
   box.append(root);
   // aside の右端に依らないことを確認するため、描く先の要素をスクロールする要素より狭くして左に配置する
@@ -692,11 +694,11 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
     if (!panel || !pin || !content) {
       throw new Error("目次の枠・ピン止めのボタン・本文の列が無い");
     }
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         panelVariable({ aside, name: "--mdmark-side-toc-panel-end" }),
-      ).not.toBe(""),
-    );
+      ).not.toBe("");
+    });
     const before = panel.getBoundingClientRect().right;
     // 実行
     pin.click();
@@ -715,11 +717,11 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
     // 実行: ピン止めを解く
     pin.click();
     // 検証
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         panelVariable({ aside, name: "--mdmark-side-toc-pinned-space" }),
-      ).toBe(""),
-    );
+      ).toBe("");
+    });
     root.remove();
   }
 });
@@ -732,7 +734,9 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   const spacer = document.createElement("div");
   spacer.style.height = "200px";
   document.body.prepend(spacer);
-  track(() => spacer.remove());
+  track(() => {
+    spacer.remove();
+  });
   const { root } = createRoot(longDocument());
   // 広い幅（48rem 以上）にして、右端の線を出す（テストの画面の既定の幅は狭い幅の帯になる）
   root.style.width = "1000px";
@@ -740,7 +744,9 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   const after = document.createElement("div");
   after.style.height = "3000px";
   document.body.append(after);
-  track(() => after.remove());
+  track(() => {
+    after.remove();
+  });
   const result = attachSideToc({
     el: root,
     mode: "hover",
@@ -777,7 +783,9 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   box.style.cssText =
     "position: fixed; top: 100px; left: 0; width: 1000px; height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const before = document.createElement("div");
   before.style.height = "200px";
   const after = document.createElement("div");
@@ -869,7 +877,9 @@ test("test_attach_side_toc_when_hover_edge_avoids_minimap", async () => {
   });
   // 実行・検証: 帯を追加した後は、帯の左端から 8px 左（画面の幅が小数のとき、`clientWidth` の丸めの差が出ないよう帯の左端から決める）
   document.body.append(minimap);
-  track(() => minimap.remove());
+  track(() => {
+    minimap.remove();
+  });
   await vi.waitFor(() => {
     const { left } = minimap.getBoundingClientRect();
     expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
@@ -904,7 +914,9 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
   box.style.cssText =
     "position: fixed; top: 0; left: 0; width: calc(100% + 100px); height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const { root } = createRoot(longDocument());
   box.append(root);
   // 実行

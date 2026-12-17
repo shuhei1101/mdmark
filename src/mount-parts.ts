@@ -254,7 +254,9 @@ export const attachParts = ({
           detachers.push(module.attachView(view));
         }
       })
-      .catch((error: unknown) => report({ name: "view", error }));
+      .catch((error: unknown) => {
+        report({ name: "view", error });
+      });
   }
   if (
     features["map"] === true &&

@@ -138,7 +138,9 @@ test("test_attach_comment_actions_when_edited", async () => {
   type({ item: items(bubble)[0], body: "修正した本文" });
   find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
-  await vi.waitFor(() => expect(onUpdated).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
   expect(store.update).toHaveBeenCalledWith({
     docId: DOC_ID,
     id: "c1",
@@ -183,14 +185,14 @@ test("test_attach_comment_actions_when_update_rejected", async () => {
   // 実行
   find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       items(bubble)[0]?.querySelector('[role="alert"]:not([hidden])')
         ?.textContent,
     ).toBe(
       "コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。",
-    ),
-  );
+    );
+  });
   expect(field(items(bubble)[0]).value).toBe("修正した本文");
   expect(loggedText(spy)).toContain("update");
   expect(loggedText(spy)).toContain(DOC_ID);
@@ -251,7 +253,9 @@ test("test_attach_comment_actions_when_removed", async () => {
   // 実行: 確認の「削除」を押す
   find({ parent: first, selector: ".is-danger" }).click();
   // 検証
-  await vi.waitFor(() => expect(items(bubble)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(items(bubble)).toHaveLength(1);
+  });
   expect(store.remove).toHaveBeenCalledWith({ docId: DOC_ID, id: "c1" });
   expect(onRemoved).toHaveBeenCalledWith("c1");
   expect(document.activeElement).toBe(
@@ -303,11 +307,11 @@ test("test_attach_comment_actions_when_remove_rejected", async () => {
   // 実行
   find({ parent: items(bubble)[0], selector: ".is-danger" }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(items(bubble)[0]?.querySelector('[role="alert"]')?.textContent).toBe(
       "コメントを削除できませんでした。もう一度「削除」を押してください。",
-    ),
-  );
+    );
+  });
   expect(items(bubble)).toHaveLength(2);
   expect(bubble.querySelector(".mdmark-comment-confirm")).not.toBeNull();
   expect(loggedText(spy)).toContain("remove");

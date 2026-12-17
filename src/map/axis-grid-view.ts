@@ -587,10 +587,13 @@ export const attachMapAxisGrid = ({
     change({ ...state, selected: next });
   };
   /** 項目を選ぶ（ブロック図は 2 つまで選べる） */
-  const selectItem = (key: string) =>
-    grid.kind === "block"
-      ? toggleBlockSelected(key)
-      : toggleSelected({ kind: "item", key });
+  const selectItem = (key: string) => {
+    if (grid.kind === "block") {
+      toggleBlockSelected(key);
+    } else {
+      toggleSelected({ kind: "item", key });
+    }
+  };
   /** 1 つ外へ戻る */
   const escapeEntered = () => {
     if (state.entered !== undefined)
@@ -614,27 +617,39 @@ export const attachMapAxisGrid = ({
     else if (name === "reset") change({ ...state, selected: [] });
   };
   /** section を開閉する */
-  const toggleCollapsed = (key: string) =>
+  const toggleCollapsed = (key: string) => {
     change({
       ...state,
       collapsed: state.collapsed.includes(key)
         ? state.collapsed.filter((item) => item !== key)
         : [...state.collapsed, key],
     });
+  };
   /** section の中へ入る */
-  const enterSection = (key: string) =>
+  const enterSection = (key: string) => {
     change({
       ...state,
       entered: key,
       selected: [],
       collapsed: state.collapsed.filter((item) => item !== key),
     });
+  };
   /** ボタンの `data-*` の名前ごとの操作 */
   const controls: Array<[keyof DOMStringMap, (value: string) => void]> = [
     ["mapSectionToggle", toggleCollapsed],
     ["mapSectionEnter", enterSection],
-    ["mapBranch", (key) => toggleSelected({ kind: "branch", key })],
-    ["mapActor", (key) => toggleSelected({ kind: "actor", key })],
+    [
+      "mapBranch",
+      (key) => {
+        toggleSelected({ kind: "branch", key });
+      },
+    ],
+    [
+      "mapActor",
+      (key) => {
+        toggleSelected({ kind: "actor", key });
+      },
+    ],
     ["mapSectionSelect", toggleBlockSelected],
   ];
   /** 開閉・中へ入る・ブランチ・人・ツールのボタンなら操作し、`true` を返却する */

@@ -6,7 +6,6 @@ import type {
   MdmarkTableFeatures,
   MdmarkTableRow,
   MdmarkTableRowAddDetail,
-  MdmarkTableRowClickDetail,
   MdmarkTableState,
 } from "../../../src/index.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
@@ -51,7 +50,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -468,7 +469,7 @@ test("test_normal_when_row_clicked", async () => {
   });
   const keys: string[] = [];
   element.addEventListener("mdmark-row-click", (event) => {
-    keys.push((event as CustomEvent<MdmarkTableRowClickDetail>).detail.key);
+    keys.push(event.detail.key);
   });
   // 実行: 3 行目の状態のセルを押す
   cellOf({ element, rowKey: "R3", columnKey: "state" }).click();
@@ -520,7 +521,7 @@ test("test_normal_when_cell_edited", async () => {
   const edits: MdmarkTableCellEditDetail[] = [];
   const clicks = vi.fn();
   element.addEventListener("mdmark-cell-edit", (event) => {
-    edits.push((event as CustomEvent<MdmarkTableCellEditDetail>).detail);
+    edits.push(event.detail);
   });
   element.addEventListener("mdmark-row-click", clicks);
   // 実行: 2 行目の担当のセルを押す
@@ -765,7 +766,7 @@ test("test_error_when_data_invalid", async () => {
 const recordStates = (element: HTMLElement): MdmarkTableState[] => {
   const states: MdmarkTableState[] = [];
   element.addEventListener("mdmark-table-state", (event) => {
-    states.push((event as CustomEvent<MdmarkTableState>).detail);
+    states.push(event.detail);
   });
   return states;
 };
@@ -923,7 +924,7 @@ test("test_normal_when_row_options_given", async () => {
   });
   const clicks: string[] = [];
   element.addEventListener("mdmark-row-click", (event) => {
-    clicks.push((event as CustomEvent<MdmarkTableRowClickDetail>).detail.key);
+    clicks.push(event.detail.key);
   });
   // 実行
   await assign({
@@ -1016,7 +1017,9 @@ test("test_normal_when_row_focused", async () => {
     "R4",
   );
   // 実行・検証: 無いキーは例外を投げずフォーカスを動かさない
-  const focusMissing = () => table.focusRow("X");
+  const focusMissing = () => {
+    table.focusRow("X");
+  };
   expect(focusMissing).not.toThrow();
   expect((document.activeElement as HTMLElement | null)?.dataset["key"]).toBe(
     "R4",
@@ -1043,7 +1046,7 @@ test("test_normal_when_row_added_with_key", async () => {
   });
   const details: MdmarkTableRowAddDetail[] = [];
   element.addEventListener("mdmark-row-add", (event) => {
-    details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+    details.push(event.detail);
     if (details.length === 1) {
       event.preventDefault();
     }
@@ -1324,7 +1327,12 @@ const watchAutoWidths = (
     attributeFilter: ["style"],
     subtree: true,
   });
-  return { changes: () => count, stop: () => observer.disconnect() };
+  return {
+    changes: () => count,
+    stop: () => {
+      observer.disconnect();
+    },
+  };
 };
 
 /** 要素の幅を変えて描き終えるまで待ち、表が要素の中で横にはみ出すかを返却する */
@@ -1552,7 +1560,11 @@ const visibleCellCount = (element: Element): number =>
 /** `ResizeObserver` の通知と描画を待つ */
 const nextFrames = (): Promise<void> =>
   new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
   });
 
 /** 5 行の行のデータのうち、1・2 行目のタイトルを 20 文字未満にしたもの（タイトルの列を長文の列にしない） */
@@ -1839,7 +1851,7 @@ test("test_normal_when_row_add_skips_columns", async () => {
     const element = await placeTable();
     const details: MdmarkTableRowAddDetail[] = [];
     element.addEventListener("mdmark-row-add", (event) => {
-      details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+      details.push(event.detail);
     });
     await assign({
       element,
@@ -2058,7 +2070,7 @@ test("test_normal_when_key_messages_given", async () => {
   });
   const details: MdmarkTableRowAddDetail[] = [];
   element.addEventListener("mdmark-row-add", (event) => {
-    details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+    details.push(event.detail);
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   const keyInput = () =>
@@ -2523,7 +2535,9 @@ test("test_normal_when_row_on_other_page_focused", async () => {
   expect(states).toHaveLength(1);
   // 実行・検証: 無いキーはページ・スクロール・フォーカスを変えない
   const scroll = { x: window.scrollX, y: window.scrollY };
-  const focusMissing = () => element.focusRow("X");
+  const focusMissing = () => {
+    element.focusRow("X");
+  };
   expect(focusMissing).not.toThrow();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(pagerText(element).page).toBe("3 / 3");

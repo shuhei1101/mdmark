@@ -26,7 +26,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -81,9 +83,9 @@ test("test_normal", async () => {
   );
   // 実行
   element.definition = lineDefinition(5);
-  await vi.waitFor(() =>
-    expect(element.querySelector("figure.mdmark-diagram")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  });
   // 検証: 図の枠（タイトル・表示する枠・凡例・ボタンのパネル）と 5 つの点
   const figure = element.querySelector("figure.mdmark-diagram");
   expect(element.querySelectorAll(":scope > .mdmark")).toHaveLength(1);
@@ -98,9 +100,9 @@ test("test_normal", async () => {
   expect(fivePoints).toBeGreaterThanOrEqual(5);
   // 実行: 項目を 6 つにした定義を指定し直す
   element.definition = lineDefinition(6);
-  await vi.waitFor(() =>
-    expect(pointCount(element)).toBeGreaterThan(fivePoints),
-  );
+  await vi.waitFor(() => {
+    expect(pointCount(element)).toBeGreaterThan(fivePoints);
+  });
   // 検証: 図の枠は 1 つのまま
   expect(element.querySelectorAll("figure.mdmark-diagram")).toHaveLength(1);
 });
@@ -123,9 +125,9 @@ test("test_error_when_definition_invalid", async () => {
       element.definition = definition;
     }).not.toThrow();
     // 検証
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
     const notice = element.querySelector(".mdmark-notice");
     expect(notice?.textContent).toContain("この図を表示できません");
     expect(notice?.innerHTML).toContain("<code>definition</code>");

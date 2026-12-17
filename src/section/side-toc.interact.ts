@@ -109,7 +109,9 @@ const saveMarkdown = ({ text, name }: { text: string; name: string }): void => {
   link.download = name;
   link.click();
   // 保存が始まる前に無効にしないよう、次のタスクで無効にする
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 };
 
 /** パネルの ID に続ける通し番号 */

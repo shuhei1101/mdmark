@@ -256,7 +256,9 @@ const setUpFollow = async (reducedMotion: boolean) => {
     viewport,
     focusRect,
     centerRect,
-    detach: () => zoom.detach(),
+    detach: () => {
+      zoom.detach();
+    },
   };
 };
 

@@ -4079,7 +4079,7 @@ const hideTableOf = (inner: string): string => {
     : inner.replace(/^<table(?=[\s>])/, "<table hidden");
   return hiddenTable.replace(
     /<button class="mdmark-table-menu(?=[\s"])/,
-    (tag) => `${tag.replace("<button", "<button hidden")}`,
+    (tag) => tag.replace("<button", "<button hidden"),
   );
 };
 

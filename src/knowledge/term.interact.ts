@@ -266,10 +266,22 @@ export const attachTermTips = ({
       ],
       [
         "pointerdown",
-        (event) => toggleByTouch({ wrap, event: event as PointerEvent }),
+        (event) => {
+          toggleByTouch({ wrap, event: event as PointerEvent });
+        },
       ],
-      ["focusin", () => open(wrap)],
-      ["focusout", () => closeLater(wrap)],
+      [
+        "focusin",
+        () => {
+          open(wrap);
+        },
+      ],
+      [
+        "focusout",
+        () => {
+          closeLater(wrap);
+        },
+      ],
     ];
     for (const [type, handler] of handlers) {
       wrap.addEventListener(type, handler);
@@ -338,10 +350,9 @@ export const attachTermTips = ({
       setCopyState({ button, state: "copied" });
       copyTimers.set(
         button,
-        setTimeout(
-          () => setCopyState({ button, state: "idle" }),
-          COPIED_NOTICE_MS,
-        ),
+        setTimeout(() => {
+          setCopyState({ button, state: "idle" });
+        }, COPIED_NOTICE_MS),
       );
     } else {
       setCopyState({ button, state: "failed" });

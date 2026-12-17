@@ -322,7 +322,9 @@ test("test_attach_term_tips_when_touch_outside", async () => {
   const button = root.querySelector<HTMLElement>("button.mdmark-term-tip-copy");
   const outside = document.createElement("p");
   document.body.append(outside);
-  detachers.push(() => outside.remove());
+  detachers.push(() => {
+    outside.remove();
+  });
   tap({ wrap, term });
   // 実行: ツールチップの中のコピーのボタン
   button?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));

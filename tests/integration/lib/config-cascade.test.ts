@@ -99,7 +99,10 @@ test("test_normal_when_first_only", async () => {
 test("test_normal_when_settings_not_applied_to_export", async () => {
   // 準備
   const { work, settings } = await createWork(
-    `${CASCADE_SETTINGS.replace("cascade: true", "cascade: true\n  applyToExport: false")}`,
+    CASCADE_SETTINGS.replace(
+      "cascade: true",
+      "cascade: true\n  applyToExport: false",
+    ),
   );
   // 実行
   const layered = await load({

@@ -327,9 +327,9 @@ suite("HTML に書き出す", () => {
     trackFile("out");
     const editor = vscode.window.activeTextEditor;
     assert.ok(editor);
-    await editor.edit((builder) =>
-      builder.replace(editor.document.lineAt(0).range, "# 保存前の見出し"),
-    );
+    await editor.edit((builder) => {
+      builder.replace(editor.document.lineAt(0).range, "# 保存前の見出し");
+    });
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
     // 検証
@@ -742,9 +742,9 @@ suite("ブラウザで開く", () => {
     await openGuide();
     const editor = vscode.window.activeTextEditor;
     assert.ok(editor);
-    await editor.edit((builder) =>
-      builder.replace(editor.document.lineAt(0).range, "# 保存前の見出し"),
-    );
+    await editor.edit((builder) => {
+      builder.replace(editor.document.lineAt(0).range, "# 保存前の見出し");
+    });
     trackFile("docs/guide.html");
     assert.ok(!existsSync(join(workspaceDir(), "docs", "guide.html")));
     // 実行

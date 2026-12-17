@@ -322,7 +322,9 @@ const attachFill = ({
         onChange();
       });
       observer.observe(host);
-      signal.addEventListener("abort", () => observer.disconnect());
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+      });
       onChange();
     },
   };
@@ -465,7 +467,12 @@ const attachView = ({
     }
   }
 
-  fill.observe({ onChange: () => zoom.refit(), signal: controller.signal });
+  fill.observe({
+    onChange: () => {
+      zoom.refit();
+    },
+    signal: controller.signal,
+  });
 
   attachPanelToggle({ figure, signal: controller.signal });
   attachWheelZoom({ figure, viewport, zoom, signal: controller.signal });
@@ -564,7 +571,9 @@ export const openDiagramDialog = ({
   const closeButton = modalFigure.querySelector<HTMLButtonElement>(
     '[data-tool="close"]',
   );
-  closeButton?.addEventListener("click", () => dialog.close());
+  closeButton?.addEventListener("click", () => {
+    dialog.close();
+  });
   // ツールチップを開いている間の Esc は、ツールチップだけを閉じる（close request を発生させない）
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && tips.closeOpen()) {
@@ -621,9 +630,9 @@ export const attachDiagrams = ({
   attachCounter += 1;
   const detachers: Array<() => void> = [];
   root.addEventListener("error", removeBrokenNodeImage, true);
-  detachers.push(() =>
-    root.removeEventListener("error", removeBrokenNodeImage, true),
-  );
+  detachers.push(() => {
+    root.removeEventListener("error", removeBrokenNodeImage, true);
+  });
   // 付ける前に読み込みに失敗した画像も削除する
   for (const image of root.querySelectorAll<HTMLImageElement>(
     "img.mdmark-diagram-node-img",

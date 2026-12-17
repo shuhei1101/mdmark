@@ -343,7 +343,9 @@ test("test_attach_footnotes_when_touch_outside", async () => {
   const inner = root.querySelector<HTMLElement>(".mdmark-fn-tip a");
   const outside = document.createElement("p");
   document.body.append(outside);
-  detachers.push(() => outside.remove());
+  detachers.push(() => {
+    outside.remove();
+  });
   tap({ ref, link });
   // 実行: ツールチップの中のリンク
   inner?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));

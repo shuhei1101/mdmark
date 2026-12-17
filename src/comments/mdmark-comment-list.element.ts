@@ -461,9 +461,15 @@ export class MdmarkCommentListElement extends BaseElement {
         Reflect.set(this, name, value);
       }
     }
-    const onClick = (event: MouseEvent): void => this.handleClick(event);
-    const onChange = (event: Event): void => this.handleChange(event);
-    const onKeydown = (event: KeyboardEvent): void => this.handleKeydown(event);
+    const onClick = (event: MouseEvent): void => {
+      this.handleClick(event);
+    };
+    const onChange = (event: Event): void => {
+      this.handleChange(event);
+    };
+    const onKeydown = (event: KeyboardEvent): void => {
+      this.handleKeydown(event);
+    };
     this.addEventListener("click", onClick);
     this.addEventListener("change", onChange);
     this.addEventListener("keydown", onKeydown);
@@ -487,7 +493,9 @@ export class MdmarkCommentListElement extends BaseElement {
       return;
     }
     this.#pending = true;
-    queueMicrotask(() => this.renderNow());
+    queueMicrotask(() => {
+      this.renderNow();
+    });
   }
 
   /** 指定を確認し、誤りがあれば通知ブロックを、無ければ一覧を描く */

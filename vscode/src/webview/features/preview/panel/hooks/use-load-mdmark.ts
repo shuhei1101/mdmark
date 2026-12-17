@@ -33,7 +33,9 @@ export const useLoadMdmark = ({
     }
     // 削除した後に届いた結果は捨てる
     let active = true;
-    const timer = setTimeout(() => onSlow(), LOADING_DELAY_MS);
+    const timer = setTimeout(() => {
+      onSlow();
+    }, LOADING_DELAY_MS);
     load(distJs).then(
       (mdmark) => {
         if (active) {

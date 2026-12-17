@@ -501,7 +501,9 @@ export const attachTableRows = ({
   };
 
   const tbody = wrapper.querySelector("tbody");
-  const observer = new MutationObserver(() => keepFocusRow(wrapper));
+  const observer = new MutationObserver(() => {
+    keepFocusRow(wrapper);
+  });
   if (tbody) {
     observer.observe(tbody, {
       attributes: true,

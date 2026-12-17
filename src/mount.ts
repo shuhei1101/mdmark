@@ -517,7 +517,9 @@ export const mount = ({
       mapStates: mountStates.mapStates,
     });
     parts = attached;
-    detachers.parts = () => attached.detach();
+    detachers.parts = () => {
+      attached.detach();
+    };
     // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
     if (features["code"] === true) {
       detachers.previews = attachCodePreviews({
@@ -531,7 +533,9 @@ export const mount = ({
             config: previewConfig,
             ...(includes ? { includes } : {}),
           });
-          return () => nested.destroy();
+          return () => {
+            nested.destroy();
+          };
         },
       });
     }
@@ -712,7 +716,9 @@ export const mount = ({
       return { body, aside };
     }
     const content = wrapContent(el);
-    detachers.content = () => content.replaceWith(...content.childNodes);
+    detachers.content = () => {
+      content.replaceWith(...content.childNodes);
+    };
     return { body: content, aside };
   };
   /** まとめていない名前のアイコンを読み込む。読み込みの完了は待たない */

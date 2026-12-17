@@ -135,18 +135,32 @@ const onTreeKey = ({
   const expanded = item.getAttribute("aria-expanded");
   const parent = item.parentElement?.closest<HTMLElement>('[role="treeitem"]');
   const moves: Record<string, () => void> = {
-    ArrowDown: () => moveFocus({ tree, target: items[at + 1] }),
-    ArrowUp: () => moveFocus({ tree, target: items[at - 1] }),
-    Home: () => moveFocus({ tree, target: items[0] }),
-    End: () => moveFocus({ tree, target: items[items.length - 1] }),
-    ArrowRight: () =>
-      expanded === "false"
-        ? setOpen({ item, open: true })
-        : moveFocus({ tree, target: items[at + 1] }),
-    ArrowLeft: () =>
-      expanded === "true"
-        ? setOpen({ item, open: false })
-        : moveFocus({ tree, target: parent ?? undefined }),
+    ArrowDown: () => {
+      moveFocus({ tree, target: items[at + 1] });
+    },
+    ArrowUp: () => {
+      moveFocus({ tree, target: items[at - 1] });
+    },
+    Home: () => {
+      moveFocus({ tree, target: items[0] });
+    },
+    End: () => {
+      moveFocus({ tree, target: items[items.length - 1] });
+    },
+    ArrowRight: () => {
+      if (expanded === "false") {
+        setOpen({ item, open: true });
+      } else {
+        moveFocus({ tree, target: items[at + 1] });
+      }
+    },
+    ArrowLeft: () => {
+      if (expanded === "true") {
+        setOpen({ item, open: false });
+      } else {
+        moveFocus({ tree, target: parent ?? undefined });
+      }
+    },
   };
   const move = moves[event.key];
   if (move === undefined) return;

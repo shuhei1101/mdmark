@@ -67,6 +67,8 @@ if (import.meta.main) {
   process.exitCode = runPreToolUse({
     env: process.env,
     input: Buffer.concat(chunks).toString("utf8"),
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
   });
 }

@@ -220,7 +220,11 @@ if (import.meta.main) {
     pluginRoot: join(import.meta.dirname, ".."),
     version: localVersionOf(__MDMARK_VERSION__),
     run: runExternal,
-    stdout: (line) => console.log(line),
-    stderr: (line) => console.error(line),
+    stdout: (line) => {
+      console.log(line);
+    },
+    stderr: (line) => {
+      console.error(line);
+    },
   });
 }

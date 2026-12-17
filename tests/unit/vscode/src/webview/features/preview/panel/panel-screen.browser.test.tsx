@@ -103,11 +103,11 @@ test("test_panel_screen_when_rendered", async () => {
   );
   await waitReady(api.posted);
   // 実行
-  act(() =>
+  act(() => {
     sendHostMessage(
       renderMessage({ markdown: "# 本文", options: { uri: "file:///b.md" } }),
-    ),
-  );
+    );
+  });
   // 検証
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "rendered" })).toEqual([
@@ -148,7 +148,9 @@ test("test_panel_screen_when_slow", async () => {
   });
   vi.useRealTimers();
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
+  act(() => {
+    sendHostMessage(renderMessage({ markdown: "# 本文" }));
+  });
   // 検証
   expect(loading).toBe("mdmark を読み込んでいます");
   await vi.waitFor(() => {
@@ -225,11 +227,11 @@ test("test_panel_screen_when_diff_unsupported", async () => {
   );
   await waitReady(api.posted);
   // 実行
-  act(() =>
+  act(() => {
     sendHostMessage(
       renderMessage({ markdown: "A2", options: { previous: "A1" } }),
-    ),
-  );
+    );
+  });
   // 検証
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "loadFailed" })).toEqual([
@@ -283,27 +285,29 @@ test("test_panel_screen_when_config_error", async () => {
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
+  act(() => {
+    sendHostMessage(renderMessage({ markdown: "# 本文" }));
+  });
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   // 実行
-  act(() =>
+  act(() => {
     sendHostMessage({
       type: "configError",
       path: "mdmark.config.yaml",
       line: 4,
-    }),
-  );
+    });
+  });
   const afterOne =
     boot.root.querySelector(".mdmark-config-band")?.textContent ?? "";
-  act(() =>
+  act(() => {
     sendHostMessage({
       type: "configError",
       path: "~/.config/mdmark/settings.yaml",
       settingKey: "features.callout",
-    }),
-  );
+    });
+  });
   const bands = boot.root.querySelectorAll(".mdmark-config-band");
   const documentElement = record.elements[0] as HTMLElement;
   const afterTwo = {
@@ -317,7 +321,9 @@ test("test_panel_screen_when_config_error", async () => {
   await userEvent.click(
     screen.getByRole("button", { name: "設定ファイルを開く" }),
   );
-  act(() => sendHostMessage({ type: "configOk" }));
+  act(() => {
+    sendHostMessage({ type: "configOk" });
+  });
   // 検証
   expect(afterOne).toContain("mdmark.config.yaml");
   expect(afterOne).toContain("4 行目");
@@ -393,13 +399,17 @@ test("test_panel_screen_when_theme", async () => {
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
+  act(() => {
+    sendHostMessage(renderMessage({ markdown: "# 本文" }));
+  });
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   const rendered = record.elements.length;
   // 実行
-  act(() => sendHostMessage({ type: "theme", href: "t.css?v=1" }));
+  act(() => {
+    sendHostMessage({ type: "theme", href: "t.css?v=1" });
+  });
   // 検証
   expect(link.getAttribute("href")).toBe("t.css?v=1");
   expect(record.elements.length).toBe(rendered);
@@ -425,11 +435,11 @@ test("test_panel_screen_when_state_saved", async () => {
   );
   await waitReady(api.posted);
   // 実行
-  act(() =>
+  act(() => {
     sendHostMessage(
       renderMessage({ markdown: "# 本文", options: { uri: "file:///a.md" } }),
-    ),
-  );
+    );
+  });
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
@@ -461,12 +471,16 @@ test("test_panel_screen_when_zoom", async () => {
     { container: boot.root },
   );
   await waitReady(api.posted);
-  act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
+  act(() => {
+    sendHostMessage(renderMessage({ markdown: "# 本文" }));
+  });
   await vi.waitFor(() => {
     expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
   });
   // 実行
-  act(() => sendHostMessage({ type: "zoom", level: 1.5 }));
+  act(() => {
+    sendHostMessage({ type: "zoom", level: 1.5 });
+  });
   // 検証
   expect(boot.root.style.zoom).toBe("1.5");
   expect(postedOf({ posted: api.posted, type: "rendered" })).toHaveLength(1);
@@ -484,7 +498,9 @@ test("test_panel_screen_when_assets", async () => {
         '<figure class="mdmark-figure mdmark-media"><video src="m/demo.mp4" controls aria-label="操作"></video></figure>';
       return {
         update: () => undefined,
-        destroy: () => element.replaceChildren(),
+        destroy: () => {
+          element.replaceChildren();
+        },
       };
     },
   };
@@ -499,9 +515,9 @@ test("test_panel_screen_when_assets", async () => {
   );
   await waitReady(api.posted);
   // 実行: 描く
-  act(() =>
-    sendHostMessage(renderMessage({ markdown: "![操作](m/demo.mp4)" })),
-  );
+  act(() => {
+    sendHostMessage(renderMessage({ markdown: "![操作](m/demo.mp4)" }));
+  });
   // 検証: 相対パスを問い合わせる
   const request = await vi.waitFor(() => {
     const [found] = postedOf({ posted: api.posted, type: "resolveAssets" });
@@ -512,13 +528,13 @@ test("test_panel_screen_when_assets", async () => {
   });
   expect(request.paths).toEqual(["m/demo.mp4"]);
   // 実行: 同じ id で URL を返却する
-  act(() =>
+  act(() => {
     sendHostMessage({
       type: "assetsResolved",
       id: request.id,
       urls: { "m/demo.mp4": "https://w/demo.mp4" },
-    }),
-  );
+    });
+  });
   // 検証
   await vi.waitFor(() => {
     expect(boot.root.querySelector("video")?.getAttribute("src")).toBe(
@@ -546,9 +562,9 @@ test("test_panel_screen_when_inspect", async () => {
     );
     await waitReady(api.posted);
     // 実行
-    act(() =>
-      sendHostMessage({ type: "inspect", id: 7, selector: "#mdmark-preview" }),
-    );
+    act(() => {
+      sendHostMessage({ type: "inspect", id: 7, selector: "#mdmark-preview" });
+    });
     await nextFrames();
     await new Promise((resolve) => setTimeout(resolve, 50));
     results[String(testMode)] = postedOf({
@@ -651,7 +667,9 @@ test("test_panel_screen_when_handler_throws", async () => {
     });
     await waitReady(api.posted);
     // 実行
-    act(() => sendHostMessage(renderMessage({ markdown: "# 本文" })));
+    act(() => {
+      sendHostMessage(renderMessage({ markdown: "# 本文" }));
+    });
     // 検証
     const status = await screen.findByRole("status");
     expect(status.textContent).toContain(

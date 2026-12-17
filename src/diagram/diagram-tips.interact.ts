@@ -253,7 +253,13 @@ export const attachDiagramTips = ({
       },
       { signal },
     );
-    owner.addEventListener("focus", () => open(name), { signal });
+    owner.addEventListener(
+      "focus",
+      () => {
+        open(name);
+      },
+      { signal },
+    );
     owner.addEventListener("blur", closeLater, { signal });
   };
 
@@ -285,9 +291,15 @@ export const attachDiagramTips = ({
     });
   }
   for (const tip of tips.values()) {
-    tip.addEventListener("pointerenter", () => clearTimeout(closeTimer), {
-      signal,
-    });
+    tip.addEventListener(
+      "pointerenter",
+      () => {
+        clearTimeout(closeTimer);
+      },
+      {
+        signal,
+      },
+    );
     tip.addEventListener("pointerleave", closeLater, { signal });
   }
 

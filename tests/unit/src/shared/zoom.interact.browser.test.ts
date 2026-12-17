@@ -52,7 +52,9 @@ const setUp = async ({
     ...(onChange ? { onChange } : {}),
     ...(percentBase ? { percentBase } : {}),
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   return { root, tools, viewport, zoom };
 };
 
@@ -262,7 +264,9 @@ test("test_attach_zoom_when_drag_threshold", async () => {
       panStarts += 1;
     },
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   button({ root, name: "拡大" }).click();
   button({ root, name: "拡大" }).click();
   viewport.scrollLeft = 200;
@@ -321,7 +325,9 @@ test("test_attach_zoom_when_refit", async () => {
       zooms.push(value);
     },
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   const fitBefore = zoom.fit();
   const atFitBefore = viewport.hasAttribute("data-at-fit");
   // 実行
@@ -353,7 +359,9 @@ const setUpFocus = async (
     tools,
     ...extra,
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   const scale = () =>
     Number(/scale\(([^)]+)\)/.exec(content.style.transform)?.[1] ?? "1");
   return { root, viewport, zoom, scale };
@@ -513,7 +521,9 @@ test("test_attach_zoom_when_tall_at_fit", async () => {
     tools,
     fitHeight: false,
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   // 検証
   expect(zoomText(root)).toBe("100%");
   expect(viewport.hasAttribute("data-at-fit")).toBe(false);
@@ -612,7 +622,9 @@ test("test_attach_zoom_when_native_touch", async () => {
     tools,
     touchPan: "native",
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   button({ root, name: "拡大" }).click();
   button({ root, name: "拡大" }).click();
   viewport.scrollLeft = 200;
@@ -662,7 +674,9 @@ test("test_attach_zoom_when_wheel", async () => {
     tools,
     wheelToScroller: true,
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   const wheel = (init: WheelEventInit) => {
     const event = new WheelEvent("wheel", {
       bubbles: true,
@@ -707,7 +721,9 @@ test("test_attach_zoom_when_shift_wheel", async () => {
     tools,
     wheelToScroller: true,
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   const wheel = (init: WheelEventInit) => {
     const event = new WheelEvent("wheel", {
       bubbles: true,
@@ -877,7 +893,9 @@ test("test_attach_zoom_when_drag_owner", async () => {
     onPanStart,
     dragOwner: "[data-drag-owner]",
   });
-  detachers.push(() => zoom.detach());
+  detachers.push(() => {
+    zoom.detach();
+  });
   button({ root, name: "拡大" }).click();
   button({ root, name: "拡大" }).click();
   const before = viewport.scrollLeft;

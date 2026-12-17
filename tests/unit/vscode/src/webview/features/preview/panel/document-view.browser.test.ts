@@ -288,9 +288,9 @@ test("test_render_when_not_loaded", async () => {
   // 準備
   const { view } = await createView({ mdmark: undefined });
   // 実行・検証
-  expect(() => view.render(renderMessage({ markdown: "# 本文" }))).toThrow(
-    "mdmark の配布物を読み込む前に render を受けた",
-  );
+  expect(() => {
+    view.render(renderMessage({ markdown: "# 本文" }));
+  }).toThrow("mdmark の配布物を読み込む前に render を受けた");
 });
 
 // 削除すると描画を destroy し、次の render で もう一度 mount する（正常系）

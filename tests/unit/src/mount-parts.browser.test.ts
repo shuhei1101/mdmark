@@ -307,7 +307,9 @@ test("test_attach_parts", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(recorder.attachView).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(recorder.attachView).toHaveLength(2);
+  });
   detach();
   // 検証
   expect(recorder.attachView).toEqual([
@@ -401,7 +403,9 @@ test("test_attach_parts_when_module_unavailable", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+  await vi.waitFor(() => {
+    expect(spy).toHaveBeenCalled();
+  });
   await settle();
   // 検証
   expect(root.innerHTML).toBe(before);
@@ -431,7 +435,9 @@ test("test_attach_parts_when_map_module_unavailable", async () => {
     warned: { missingStore: false },
     config: resolveConfig({}),
   });
-  await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+  await vi.waitFor(() => {
+    expect(spy).toHaveBeenCalled();
+  });
   await settle();
   // 検証
   const maps = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
@@ -573,7 +579,9 @@ test("test_attach_parts_when_comments_reload_after_detach", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(recorder.attachComments).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(recorder.attachComments).toHaveLength(1);
+  });
   // 実行: attachComments の解決の前に削除し、その後に再読み込みする
   handle.detach();
   release();

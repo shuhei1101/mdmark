@@ -59,7 +59,12 @@ const findFreePorts = async (count: number): Promise<number[]> => {
   });
   await Promise.all(
     servers.map(
-      (server) => new Promise<void>((done) => server.close(() => done())),
+      (server) =>
+        new Promise<void>((done) =>
+          server.close(() => {
+            done();
+          }),
+        ),
     ),
   );
   return ports;
@@ -194,7 +199,9 @@ const startBrowserServer = async (
     if (line !== undefined) {
       return {
         wsEndpoint: line.slice(BROWSER_READY_PREFIX.length),
-        stop: () => stop(server.child),
+        stop: () => {
+          stop(server.child);
+        },
       };
     }
     if (server.child.exitCode !== null) {

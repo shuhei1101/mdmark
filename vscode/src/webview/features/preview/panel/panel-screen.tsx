@@ -125,8 +125,9 @@ const useCspViolations = (test: boolean): void => {
       root.dataset["mdmarkCspViolations"] = String(count);
     };
     document.addEventListener("securitypolicyviolation", onViolation);
-    return () =>
+    return () => {
       document.removeEventListener("securitypolicyviolation", onViolation);
+    };
   }, [test]);
 };
 
@@ -197,9 +198,9 @@ export const PanelScreen = ({
     message: Extract<HostMessage, { type: "inspect" | "axe" }>,
   ): void => {
     if (boot.test) {
-      answerTest({ view, api, message }).catch((error: unknown) =>
-        setFailure({ error }),
-      );
+      answerTest({ view, api, message }).catch((error: unknown) => {
+        setFailure({ error });
+      });
     }
   };
 
@@ -240,26 +241,33 @@ export const PanelScreen = ({
   useLinkClicks(api);
   useScrollSync({ view, api });
   useMediaErrors(boot.root);
-  useHostMessages((message) => run(() => onMessage(message)));
+  useHostMessages((message) => {
+    run(() => {
+      onMessage(message);
+    });
+  });
   useLoadMdmark({
     distJs: isUndecidable(boot) ? undefined : boot.distJs,
     load,
     onLoaded: (mdmark) => {
       registerExtensions({ mdmark, urls: boot.extensions, importModule })
-        .then(() =>
+        .then(() => {
           run(() => {
             view.useMdmark(mdmark);
             api.postMessage({ type: "ready" });
-          }),
-        )
-        .catch((error: unknown) => setFailure({ error }));
+          });
+        })
+        .catch((error: unknown) => {
+          setFailure({ error });
+        });
     },
-    onFailed: (reason) =>
+    onFailed: (reason) => {
       run(() => {
         settled.current = true;
         setStatus(statusWithVersion({ state: reason, version: boot.version }));
         api.postMessage({ type: "loadFailed", reason });
-      }),
+      });
+    },
     onSlow: () => {
       // 1 秒未満で描き終えるときに読み込み中が一瞬だけ出ないよう、待ってから出す
       if (!settled.current) {
@@ -274,7 +282,9 @@ export const PanelScreen = ({
         <PreviewStatus
           state={status.state}
           {...(status.version === undefined ? {} : { version: status.version })}
-          onReload={() => api.postMessage({ type: "reload" })}
+          onReload={() => {
+            api.postMessage({ type: "reload" });
+          }}
         />
       )}
       {configError !== undefined &&
@@ -282,13 +292,17 @@ export const PanelScreen = ({
           <ConfigBand
             path={configError.path}
             settingKey={configError.settingKey ?? ""}
-            onOpenConfig={() => api.postMessage({ type: "openConfig" })}
+            onOpenConfig={() => {
+              api.postMessage({ type: "openConfig" });
+            }}
           />
         ) : (
           <ConfigBand
             path={configError.path}
             line={configError.line}
-            onOpenConfig={() => api.postMessage({ type: "openConfig" })}
+            onOpenConfig={() => {
+              api.postMessage({ type: "openConfig" });
+            }}
           />
         ))}
       <div ref={documentRef} hidden={status !== undefined} />

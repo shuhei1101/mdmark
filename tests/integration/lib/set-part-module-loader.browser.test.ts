@@ -184,13 +184,20 @@ test("test_normal", async () => {
     }),
   );
   // 検証
-  await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
-    timeout: MAP_WAIT_MS,
-  });
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull(),
+  await vi.waitFor(
+    () => {
+      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
   );
-  await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
+  });
+  await vi.waitFor(() => {
+    expect(load).toHaveBeenCalledTimes(1);
+  });
   expect(loaders.map).toHaveBeenCalledTimes(1);
   expect(loaders.view).toHaveBeenCalledTimes(1);
   expect(loaders.comments).toHaveBeenCalledTimes(1);
@@ -213,12 +220,17 @@ test("test_normal_when_partially_set", async () => {
     mdmark.mount({ el, markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n` }),
   );
   // 検証
-  await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
-    timeout: MAP_WAIT_MS,
-  });
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull(),
+  await vi.waitFor(
+    () => {
+      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
   );
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
+  });
   const requests = partRequests();
   expect(requests.map).toBeGreaterThan(0);
   expect(requests.view).toBe(0);
@@ -242,15 +254,15 @@ test("test_error_when_loader_rejects", async () => {
   });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       reportedError({
         calls: error.mock.calls,
         name: "map",
         matches: (reason) => reason.message === "missing",
       }),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
 });
 
 // 部品の関数を export しないモジュールを返却した部品は描かず、console.error に出す（異常系）
@@ -268,15 +280,15 @@ test("test_error_when_shape_mismatch", async () => {
   });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       reportedError({
         calls: error.mock.calls,
         name: "view",
         matches: (reason) => reason.message.includes("drawView"),
       }),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
 });
 
 // 配布物を埋めたページで指定しなかった部品は、隣の URL を作れずに描かず、console.error に出してほかを描く（異常系）
@@ -294,7 +306,7 @@ test("test_error_when_url_unresolvable", async () => {
   });
   // 検証
   expect(el.textContent).toContain(PARAGRAPH);
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       reportedError({
         calls: error.mock.calls,
@@ -302,8 +314,8 @@ test("test_error_when_url_unresolvable", async () => {
         matches: (reason) =>
           reason instanceof TypeError && reason.cause === "map.js",
       }),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   expect(partRequests()).toEqual({ map: 0, view: 0, comments: 0 });
 });
 
@@ -318,18 +330,27 @@ test("test_error_when_args_invalid", async () => {
   );
   const el = createElement();
   // 実行・検証
-  expect(() => set({ name: "chart", loader: async () => ({}) })).toThrow(
-    TypeError,
-  );
-  expect(() => set({ name: "chart", loader: async () => ({}) })).toThrow(
-    /name/,
-  );
-  expect(() => set({ name: "map", loader: "map.js" })).toThrow(TypeError);
-  expect(() => set({ name: "map", loader: "map.js" })).toThrow(/loader/);
+  expect(() => {
+    set({ name: "chart", loader: async () => ({}) });
+  }).toThrow(TypeError);
+  expect(() => {
+    set({ name: "chart", loader: async () => ({}) });
+  }).toThrow(/name/);
+  expect(() => {
+    set({ name: "map", loader: "map.js" });
+  }).toThrow(TypeError);
+  expect(() => {
+    set({ name: "map", loader: "map.js" });
+  }).toThrow(/loader/);
   handles.push(mdmark.mount({ el, markdown: MAP_MARKDOWN }));
-  await vi.waitFor(() => expect(el.querySelector(MAP_FIGURE)).not.toBeNull(), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
 });
 
 // 指定した関数で mermaid を読み込み、mermaid.url へ要求せずに mermaid の図を描く（正常系）
@@ -349,7 +370,9 @@ test("test_normal_when_mermaid_set", async () => {
   );
   // 検証
   await vi.waitFor(
-    () => expect(el.querySelector(MERMAID_FIGURE)).not.toBeNull(),
+    () => {
+      expect(el.querySelector(MERMAID_FIGURE)).not.toBeNull();
+    },
     { timeout: MERMAID_WAIT_MS },
   );
   expect(el.querySelector(`${MERMAID_FIGURE} svg`)).not.toBeNull();

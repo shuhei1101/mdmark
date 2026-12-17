@@ -41,7 +41,11 @@ const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const { port } = unchecked<AddressInfo>(probe.address());
-  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  await new Promise<void>((resolve) =>
+    probe.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 
@@ -278,7 +282,12 @@ test("test_start_with_tmux_when_port_taken", async () => {
   const other = createServer();
   await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
   cleanups.push(
-    () => new Promise<void>((resolve) => other.close(() => resolve())),
+    () =>
+      new Promise<void>((resolve) =>
+        other.close(() => {
+          resolve();
+        }),
+      ),
   );
   const { port } = unchecked<AddressInfo>(other.address());
   const { env } = await createTerminal({ MDMARK_PORT: String(port) });
@@ -626,7 +635,12 @@ test("test_start_with_systemd_when_port_taken", async () => {
   const other = createServer();
   await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
   cleanups.push(
-    () => new Promise<void>((resolve) => other.close(() => resolve())),
+    () =>
+      new Promise<void>((resolve) =>
+        other.close(() => {
+          resolve();
+        }),
+      ),
   );
   const { port } = unchecked<AddressInfo>(other.address());
   const { env } = await createSystemdTerminal({ MDMARK_PORT: String(port) });

@@ -295,7 +295,9 @@ const attachNarrowHide = ({
     }
   });
   observer.observe(narrowTarget);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+  };
 };
 
 /** `data-total`（`2:sum 0:count`）から集計する列と計算を読み込む */
@@ -2194,7 +2196,9 @@ const attachTable = ({
     if (await copyText(text)) {
       setCopyState("copied");
       announce(`${name}をコピーしました`);
-      copyTimer = setTimeout(() => setCopyState("idle"), COPIED_NOTICE_MS);
+      copyTimer = setTimeout(() => {
+        setCopyState("idle");
+      }, COPIED_NOTICE_MS);
       return;
     }
     // 書き込めなかったことはボタンで通知し、中身を選択したパネルで手でコピーさせる
@@ -2581,7 +2585,9 @@ const attachTable = ({
             pinned: stuckColumns,
             column,
           }),
-        onWidthWritten: () => autoWidths.refresh(),
+        onWidthWritten: () => {
+          autoWidths.refresh();
+        },
         // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
         onResize: () => {
           autoWidths.refresh();

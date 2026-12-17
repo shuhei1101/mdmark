@@ -33,7 +33,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -329,13 +331,15 @@ test("test_error_when_extension_invalid", async () => {
   const el = createElement();
   const { extension } = createGreet();
   // 実行・検証
-  const badDirective = () =>
+  const badDirective = () => {
     built.registerExtension({ ...extension, directive: "Greet!" });
-  const badSchema = () =>
+  };
+  const badSchema = () => {
     built.registerExtension({
       ...extension,
       schema: unchecked<MdmarkExtension["schema"]>({}),
     });
+  };
   expect(badDirective).toThrow(TypeError);
   expect(badDirective).toThrow("directive");
   expect(badSchema).toThrow(TypeError);
@@ -358,11 +362,15 @@ test("test_error_when_directive_taken", async () => {
   built.registerExtension(extension);
   const second = createGreet();
   // 実行・検証
-  const reserved = () =>
+  const reserved = () => {
     built.registerExtension({ ...second.extension, directive: "table" });
-  const syntax = () =>
+  };
+  const syntax = () => {
     built.registerExtension({ ...second.extension, directive: "tree" });
-  const duplicated = () => built.registerExtension(second.extension);
+  };
+  const duplicated = () => {
+    built.registerExtension(second.extension);
+  };
   expect(reserved).toThrow(Error);
   expect(reserved).toThrow("table");
   expect(syntax).toThrow(Error);
@@ -477,7 +485,9 @@ test("test_normal_when_directive_is_diagram_name", async () => {
   const el = createElement();
   const { extension } = createGreet({ directive: "chart" });
   // 実行・検証
-  expect(() => built.registerExtension(extension)).not.toThrow();
+  expect(() => {
+    built.registerExtension(extension);
+  }).not.toThrow();
   mountTracked({
     built,
     el,

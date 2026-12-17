@@ -60,7 +60,9 @@ export const applyViewState = (target: {
 }): (() => void) => {
   const { view, state } = target;
   const win = view.ownerDocument.defaultView ?? window;
-  const scroll = (): void => win.scrollTo(state.x, state.y);
+  const scroll = (): void => {
+    win.scrollTo(state.x, state.y);
+  };
   scroll();
   const observer = new ResizeObserver(scroll);
   observer.observe(view);

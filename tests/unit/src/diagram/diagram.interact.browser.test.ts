@@ -367,7 +367,9 @@ test("test_open_diagram_dialog_when_attach_modal", async () => {
   expect(detached).toBe(0);
   button({ root: dialog as HTMLElement, name: "全画面を閉じる" }).click();
   // dialog の close イベントは非同期に届く
-  await vi.waitFor(() => expect(detached).toBe(1));
+  await vi.waitFor(() => {
+    expect(detached).toBe(1);
+  });
 });
 
 // ツールチップを開いている間の Esc は、何度でもツールチップだけを閉じる（正常系）
@@ -508,7 +510,9 @@ test("test_attach_diagrams_when_page_scrolled", async () => {
   const spacer = document.createElement("div");
   spacer.style.height = "3000px";
   document.body.append(spacer);
-  detachers.push(() => spacer.remove());
+  detachers.push(() => {
+    spacer.remove();
+  });
   detachers.push(attachDiagrams({ root, placement: "bottom" }));
   const viewport = viewportOf(root);
   const scrollBy = (target: number) => {
@@ -518,9 +522,9 @@ test("test_attach_diagrams_when_page_scrolled", async () => {
   // 実行: 表示する枠の上端を画面の上端より 100px 上に出す
   scrollBy(-100);
   // 検証
-  await vi.waitFor(() =>
-    expect(headsTransform(root)).toBe("translateY(148px)"),
-  );
+  await vi.waitFor(() => {
+    expect(headsTransform(root)).toBe("translateY(148px)");
+  });
   expect(
     root
       .querySelector(".mdmark-diagram-seq-heads")
@@ -529,9 +533,9 @@ test("test_attach_diagrams_when_page_scrolled", async () => {
   // 実行: 表示する枠の下端を画面の上端から 80px の位置にする
   scrollBy(80 - viewport.clientHeight);
   // 検証
-  await vi.waitFor(() =>
-    expect(headsTransform(root)).toBe("translateY(340px)"),
-  );
+  await vi.waitFor(() => {
+    expect(headsTransform(root)).toBe("translateY(340px)");
+  });
   window.scrollTo(0, 0);
 });
 
@@ -557,15 +561,15 @@ test("test_attach_diagrams_when_modal_heads", async () => {
   modalViewport.scrollTop = 120;
   modalViewport.dispatchEvent(new Event("scroll"));
   // 検証（図の座標に直した 120px）
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       Number(
         /translateY\(([\d.]+)px\)/.exec(
           headsTransform(dialog as HTMLDialogElement),
         )?.[1],
       ),
-    ).toBeCloseTo(120 / scale, 2),
-  );
+    ).toBeCloseTo(120 / scale, 2);
+  });
 });
 
 // mermaid の図の文字の上のドラッグは図を動かさない（正常系）
@@ -778,7 +782,9 @@ const createFillHost = ({
   }
   document.body.append(host);
   host.append(root);
-  detachers.push(() => host.remove());
+  detachers.push(() => {
+    host.remove();
+  });
   return { host, root };
 };
 
@@ -838,7 +844,9 @@ test("test_attach_diagrams_when_fill", async () => {
   // 実行: 要素の高さを 400px にする
   host.style.height = "400px";
   // 検証: 倍率が小さくなり、表示は 100% のまま
-  await vi.waitFor(() => expect(stageScale(root)).toBeLessThan(scaleAt600));
+  await vi.waitFor(() => {
+    expect(stageScale(root)).toBeLessThan(scaleAt600);
+  });
   expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
   expect(zoomText(root)).toBe("100%");
   expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
@@ -847,9 +855,9 @@ test("test_attach_diagrams_when_fill", async () => {
   expect(zoomText(root)).toBe("125%");
   host.style.height = "500px";
   // 検証: 拡大した倍率を保つ
-  await vi.waitFor(() =>
-    expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1),
-  );
+  await vi.waitFor(() => {
+    expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
+  });
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(zoomText(root)).toBe("125%");
 });
@@ -872,9 +880,9 @@ test("test_attach_diagrams_when_fill_without_height", async () => {
   // 実行: 要素の高さを 400px にする
   host.style.height = "400px";
   // 検証
-  await vi.waitFor(() =>
-    expect(figure.hasAttribute("data-fill-fallback")).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
+  });
   expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
 });
 

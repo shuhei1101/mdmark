@@ -211,7 +211,9 @@ test("test_export_map_png_when_to_blob_null", async () => {
   // 準備
   const { exportMapPng } = await loadExport();
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
-    (callback: BlobCallback) => callback(null),
+    (callback: BlobCallback) => {
+      callback(null);
+    },
   );
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"></svg>';
@@ -287,7 +289,9 @@ test("test_attach_map_export_when_png_unavailable", async () => {
   const { range } = await setUp();
   const downloads = captureDownloads();
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
-    (callback: BlobCallback) => callback(null),
+    (callback: BlobCallback) => {
+      callback(null);
+    },
   );
   detachers.push(
     attachMapExport({

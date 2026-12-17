@@ -65,7 +65,7 @@ const shouldAutoplay = (
     return true;
   }
   try {
-    return mediaAutoplay() !== false;
+    return mediaAutoplay();
   } catch (error) {
     console.error(
       "[mdmark] 再生の開始の指定が例外を投げました",
@@ -113,9 +113,13 @@ export const attachMediaModal = ({
       }
     };
 
-    dialog
-      .querySelector('[data-tool="close"]')
-      ?.addEventListener("click", () => dialog.close(), { signal });
+    dialog.querySelector('[data-tool="close"]')?.addEventListener(
+      "click",
+      () => {
+        dialog.close();
+      },
+      { signal },
+    );
     // `closedby` を持たないブラウザ: `dialog` 自身（背景）を押したら閉じる
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       dialog.addEventListener(

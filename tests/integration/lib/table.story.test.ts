@@ -1501,7 +1501,9 @@ test("test_sticky_rows", async () => {
       .last()
       .evaluate((el) => el.getBoundingClientRect().bottom);
   // 実行: 表の途中までスクロールする
-  await page.evaluate((top) => window.scrollTo(0, top), tableTop + 300);
+  await page.evaluate((top) => {
+    window.scrollTo(0, top);
+  }, tableTop + 300);
   // 検証
   await expect
     .poll(async () => Math.abs((await headTop()) - 0))
@@ -1524,7 +1526,9 @@ test("test_sticky_rows_plain", async () => {
       .first()
       .evaluate((el) => el.getBoundingClientRect().top);
   // 実行: 表の途中までスクロールする
-  await page.evaluate((top) => window.scrollTo(0, top), tableTop + 300);
+  await page.evaluate((top) => {
+    window.scrollTo(0, top);
+  }, tableTop + 300);
   // 検証
   await expect
     .poll(async () => Math.abs((await headTop()) - 0))

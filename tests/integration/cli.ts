@@ -429,7 +429,9 @@ export const openWithCsp = async ({
     close: async () => {
       await page.close();
       await new Promise<void>((resolve) => {
-        server.close(() => resolve());
+        server.close(() => {
+          resolve();
+        });
       });
     },
   };

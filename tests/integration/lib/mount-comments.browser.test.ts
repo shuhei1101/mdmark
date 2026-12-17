@@ -43,7 +43,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -141,7 +143,9 @@ const openFormAndType = async ({
     throw new Error("段落が無い");
   }
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   visibleButton()?.click();
   const form = document.querySelector(".mdmark-comment-form");
   const field = form?.querySelector("textarea");
@@ -195,9 +199,9 @@ test("test_normal", async () => {
   const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
   expect(store.save).toHaveBeenCalledWith({
     docId: DOC_ID,
@@ -257,11 +261,11 @@ test("test_error_when_save_rejected", async () => {
   // 実行
   submit(form);
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(form.querySelector('[role="alert"]')?.textContent).toContain(
       "コメントを保存できませんでした",
-    ),
-  );
+    );
+  });
   expect(document.querySelector(".mdmark-comment-form")).toBe(form);
   expect(form.querySelector("textarea")?.value).toBe(BODY);
   expect(el.querySelector("mark")).toBeNull();
@@ -290,9 +294,9 @@ test("test_error_when_load_rejected", async () => {
   const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
 });
 
@@ -388,12 +392,16 @@ test("test_normal_when_table_cell_selected", async () => {
   // 実行
   select({ element: cell, start: 0, end: 2 });
   // 検証
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   expect(tableBoxes(table)).toEqual(before);
   // 実行
   window.getSelection()?.removeAllRanges();
   // 検証
-  await vi.waitFor(() => expect(visibleButton()).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeUndefined();
+  });
   expect(tableBoxes(table)).toEqual(before);
 });
 

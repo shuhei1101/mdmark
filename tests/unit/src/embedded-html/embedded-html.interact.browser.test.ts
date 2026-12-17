@@ -61,16 +61,22 @@ test("test_attach_embedded_html", async () => {
   // 実行
   const detach = attachEmbeddedHtml(root);
   // 検証
-  await vi.waitFor(() => expect(isScrolling(wide)).toBe(true));
+  await vi.waitFor(() => {
+    expect(isScrolling(wide)).toBe(true);
+  });
   expect(isPlain(narrow)).toBe(true);
   // 実行: 幅を広げると、どちらも列に収まる
   root.style.width = "1000px";
   // 検証
-  await vi.waitFor(() => expect(isPlain(wide)).toBe(true));
+  await vi.waitFor(() => {
+    expect(isPlain(wide)).toBe(true);
+  });
   expect(isPlain(narrow)).toBe(true);
   // 実行: 幅を戻して広い中身がはみ出してから、削除する
   root.style.width = "600px";
-  await vi.waitFor(() => expect(isScrolling(wide)).toBe(true));
+  await vi.waitFor(() => {
+    expect(isScrolling(wide)).toBe(true);
+  });
   detach();
   // 検証
   expect(isPlain(wide)).toBe(true);

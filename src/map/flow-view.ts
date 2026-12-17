@@ -572,7 +572,9 @@ const mountFlowFrame = ({
     figure,
     detachList,
     detachDiagrams,
-    linkOwners: () => linkAnnotationOwners(range),
+    linkOwners: () => {
+      linkAnnotationOwners(range);
+    },
   };
 };
 
@@ -657,7 +659,7 @@ const emphasizeNodes = ({
   context: { selected: Set<string>; kept: Kept | undefined };
 }): void => {
   const { selected, kept } = context;
-  for (const element of stage.querySelectorAll<Element>(
+  for (const element of stage.querySelectorAll(
     ".mdmark-diagram-node[data-node]",
   )) {
     const id = element.getAttribute("data-node") ?? "";
@@ -692,7 +694,7 @@ const emphasizeWires = ({
   stage: HTMLElement;
   kept: Kept | undefined;
 }): void => {
-  for (const element of stage.querySelectorAll<Element>(
+  for (const element of stage.querySelectorAll(
     ".mdmark-diagram-wire[data-wire], .mdmark-diagram-label[data-wire], [data-wire-mark]",
   )) {
     const id =
@@ -801,7 +803,9 @@ const suppressNextClick = (node: string): void => {
   };
   window.addEventListener("click", suppress, true);
   // click が続かないとき（指を離した場所が別の要素）は、次の操作の click を止めない
-  setTimeout(() => window.removeEventListener("click", suppress, true));
+  setTimeout(() => {
+    window.removeEventListener("click", suppress, true);
+  });
 };
 
 /** 点に一番近い線の区間を動かせる向きのポインター（横の区間は上下、縦の区間は左右） */
@@ -1267,7 +1271,7 @@ export const attachMapFlow = ({
     reducedMotion: prefersReducedMotion(),
   });
 
-  const save = () =>
+  const save = () => {
     writeMapState({
       index,
       state,
@@ -1277,6 +1281,7 @@ export const attachMapFlow = ({
       location,
       scope: modal ? "modal" : "page",
     });
+  };
   /** 図の中身を描き直す */
   const drawStage = () => {
     const part = body();
@@ -1319,7 +1324,9 @@ export const attachMapFlow = ({
     observeNodes();
   };
   /** ノードの大きさの変化（文字の読み込みなど）を見て、測り直す */
-  const resizeObserver = resizeObserverOf(() => measure());
+  const resizeObserver = resizeObserverOf(() => {
+    measure();
+  });
   /** 線の上に流すデータの印（補足の layout の packet の色と形状。両向きの線は両方へ） */
   const packetsOf = (wires: Iterable<string>): MapPacketMark[] =>
     [...wires].flatMap((id) => {

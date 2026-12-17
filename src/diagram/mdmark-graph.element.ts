@@ -104,7 +104,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
       return;
     }
     this.#pending = true;
-    queueMicrotask(() => this.renderNow());
+    queueMicrotask(() => {
+      this.renderNow();
+    });
   }
 
   /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描く */

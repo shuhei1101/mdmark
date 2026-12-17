@@ -19,9 +19,6 @@
     "@typescript-eslint/no-unsafe-member-access": {
       "count": 3
     },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
     }
@@ -31,11 +28,6 @@
       "count": 2
     },
     "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    }
-  },
-  "scripts/eslint.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
       "count": 1
     }
   },
@@ -64,22 +56,14 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
-    "@typescript-eslint/no-unnecessary-type-parameters": {
-      "count": 4
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 6
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 9
+      "count": 8
     },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 23
-    }
-  },
-  "scripts/test-mdmark-style.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "src/bundle-module.ts": {
@@ -190,11 +174,6 @@
       "count": 2
     }
   },
-  "src/cli/main.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    }
-  },
   "src/cli/markdown-check.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
@@ -243,9 +222,6 @@
     }
   },
   "src/code-block/code-block.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-misused-promises": {
       "count": 2
     },
@@ -267,9 +243,6 @@
     }
   },
   "src/code-block/code-fold.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
@@ -309,9 +282,6 @@
     }
   },
   "src/comments/index.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -320,9 +290,6 @@
     }
   },
   "src/comments/margin.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -331,9 +298,6 @@
     }
   },
   "src/comments/mdmark-comment-list.element.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     },
@@ -408,25 +372,16 @@
     }
   },
   "src/diagram/diagram-resize.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
     }
   },
   "src/diagram/diagram-tips.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 6
     }
   },
   "src/diagram/diagram.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 5
     }
@@ -447,9 +402,6 @@
     }
   },
   "src/diagram/mdmark-graph.element.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -458,9 +410,6 @@
     }
   },
   "src/diagram/param.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-misused-promises": {
       "count": 1
     },
@@ -577,9 +526,6 @@
     }
   },
   "src/footnote/footnote.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
     }
@@ -678,9 +624,6 @@
     }
   },
   "src/knowledge/term.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-misused-promises": {
       "count": 2
     },
@@ -737,27 +680,16 @@
     }
   },
   "src/map/axis-grid-view.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 6
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 6
     }
   },
   "src/map/axis-grid.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 5
-    }
-  },
-  "src/map/band.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
     }
   },
   "src/map/c4-view.ts": {
@@ -836,9 +768,6 @@
     }
   },
   "src/map/export.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -850,16 +779,10 @@
     }
   },
   "src/map/flow-view.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-dynamic-delete": {
       "count": 2
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-type-arguments": {
       "count": 2
     },
     "@typescript-eslint/restrict-template-expressions": {
@@ -872,9 +795,6 @@
     }
   },
   "src/map/index.ts": {
-    "@typescript-eslint/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -899,11 +819,6 @@
   "src/map/list.part.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 3
-    }
-  },
-  "src/map/list.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 8
     }
   },
   "src/map/map.part.ts": {
@@ -950,9 +865,6 @@
     }
   },
   "src/map/mindmap-view.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 3
     }
@@ -976,9 +888,6 @@
     }
   },
   "src/map/sequence-view.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
@@ -1081,11 +990,6 @@
       "count": 4
     }
   },
-  "src/media/gif.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/media/gif.part.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
@@ -1097,9 +1001,6 @@
     }
   },
   "src/media/lightbox.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
     }
@@ -1110,19 +1011,8 @@
     }
   },
   "src/media/media-modal.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
-    }
-  },
-  "src/media/media-ratio.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
     }
   },
   "src/media/media-resize.interact.ts": {
@@ -1142,17 +1032,11 @@
     "@typescript-eslint/no-base-to-string": {
       "count": 2
     },
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
   "src/mount.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-dynamic-delete": {
       "count": 1
     },
@@ -1180,9 +1064,6 @@
     }
   },
   "src/plugin/guide-notice.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     }
@@ -1193,9 +1074,6 @@
     }
   },
   "src/plugin/http.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 6
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     },
@@ -1206,15 +1084,7 @@
       "count": 3
     }
   },
-  "src/plugin/port.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    }
-  },
   "src/plugin/pre-tool-use.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     }
@@ -1224,20 +1094,12 @@
       "count": 1
     }
   },
-  "src/plugin/session-start.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/plugin/setup/keys.ts": {
     "@typescript-eslint/no-dynamic-delete": {
       "count": 2
     }
   },
   "src/plugin/setup/main.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1
     }
@@ -1324,20 +1186,12 @@
       "count": 3
     }
   },
-  "src/section/section.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
   "src/section/section.part.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 3
     }
   },
   "src/section/side-toc.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-misused-spread": {
       "count": 1
     },
@@ -1384,9 +1238,6 @@
     }
   },
   "src/shared/zoom.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 8
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -1418,17 +1269,11 @@
     }
   },
   "src/table/mdmark-table.element.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
   },
   "src/table/mdmark-table.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-deprecated": {
       "count": 2
     },
@@ -1490,20 +1335,11 @@
     }
   },
   "src/table/table-sticky.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
   },
   "src/table/table-tree.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -1536,9 +1372,6 @@
     }
   },
   "src/table/table.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
     },
@@ -1570,9 +1403,6 @@
     }
   },
   "src/table/table.part.ts": {
-    "@typescript-eslint/no-unnecessary-template-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 8
     },
@@ -1605,9 +1435,6 @@
     }
   },
   "src/tree/tree.interact.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
     },
@@ -1626,18 +1453,10 @@
     }
   },
   "src/viewer/bundle.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     },
     "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    }
-  },
-  "src/viewer/view-state.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
       "count": 1
     }
   },
@@ -1753,17 +1572,11 @@
     }
   },
   "tests/integration/ClaudeCodeプラグイン/serve.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
   },
   "tests/integration/ClaudeCodeプラグイン/session-start.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 2
     },
@@ -1780,9 +1593,6 @@
     }
   },
   "tests/integration/ClaudeCodeプラグイン/setup-start-server.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
     },
@@ -1824,9 +1634,6 @@
     }
   },
   "tests/integration/cli.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-return": {
       "count": 1
     },
@@ -1858,9 +1665,6 @@
     }
   },
   "tests/integration/lib/bundle.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 13
     },
@@ -1889,9 +1693,6 @@
     }
   },
   "tests/integration/lib/check-config.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
@@ -1948,11 +1749,6 @@
       "count": 3
     }
   },
-  "tests/integration/lib/config-cascade.test.ts": {
-    "@typescript-eslint/no-unnecessary-template-expression": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/diagram-frame.story.test.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -1974,11 +1770,6 @@
       "count": 1
     }
   },
-  "tests/integration/lib/embedded-html.story.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/export-markdown.test.ts": {
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
@@ -1988,9 +1779,6 @@
     }
   },
   "tests/integration/lib/export.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -2061,9 +1849,6 @@
     }
   },
   "tests/integration/lib/map-er.story.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -2119,9 +1904,6 @@
     }
   },
   "tests/integration/lib/mdmark-comment-list.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 17
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 4
     },
@@ -2136,33 +1918,18 @@
     }
   },
   "tests/integration/lib/mdmark-comments.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 18
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 8
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 3
     }
   },
   "tests/integration/lib/mdmark-graph.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
   },
   "tests/integration/lib/mdmark-map.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 10
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 5
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -2172,25 +1939,13 @@
     }
   },
   "tests/integration/lib/mdmark-param-graph.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
   "tests/integration/lib/mdmark-table.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 11
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 7
     },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
@@ -2200,14 +1955,8 @@
     }
   },
   "tests/integration/lib/mdmark-view.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 15
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 3
     },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 5
@@ -2227,9 +1976,6 @@
     }
   },
   "tests/integration/lib/mount-comments.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 7
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
@@ -2244,9 +1990,6 @@
     }
   },
   "tests/integration/lib/mount-view.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 6
     },
@@ -2261,9 +2004,6 @@
     "@typescript-eslint/await-thenable": {
       "count": 1
     },
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 191
-    },
     "@typescript-eslint/no-deprecated": {
       "count": 2
     },
@@ -2271,7 +2011,7 @@
       "count": 116
     },
     "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
@@ -2303,7 +2043,7 @@
   },
   "tests/integration/lib/register-extension.browser.test.ts": {
     "@typescript-eslint/no-confusing-void-expression": {
-      "count": 8
+      "count": 1
     },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 4
@@ -2350,7 +2090,7 @@
   },
   "tests/integration/lib/set-part-module-loader.browser.test.ts": {
     "@typescript-eslint/no-confusing-void-expression": {
-      "count": 17
+      "count": 3
     },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 3
@@ -2363,9 +2103,6 @@
     }
   },
   "tests/integration/lib/table.story.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 12
     },
@@ -2423,9 +2160,6 @@
     }
   },
   "tests/integration/plugin.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-dynamic-delete": {
       "count": 1
     },
@@ -2454,9 +2188,6 @@
     }
   },
   "tests/integration/storybook-setup.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -2525,9 +2256,6 @@
     }
   },
   "tests/unit/helpers/storage.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
     }
@@ -2600,7 +2328,7 @@
       "count": 1
     },
     "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 5
@@ -2697,9 +2425,6 @@
     }
   },
   "tests/unit/src/comments/bubble.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     },
@@ -2708,9 +2433,6 @@
     }
   },
   "tests/unit/src/comments/index.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 14
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -2725,9 +2447,6 @@
     }
   },
   "tests/unit/src/comments/margin.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 10
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -2741,9 +2460,6 @@
     }
   },
   "tests/unit/src/comments/mdmark-comments.element.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 8
-    },
     "@typescript-eslint/no-unsafe-return": {
       "count": 2
     },
@@ -2758,17 +2474,11 @@
     }
   },
   "tests/unit/src/comments/spec.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 9
-    },
     "@typescript-eslint/require-await": {
       "count": 12
     }
   },
   "tests/unit/src/compare/compare.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -2796,15 +2506,7 @@
       "count": 4
     }
   },
-  "tests/unit/src/diagram/diagram-tips.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
   "tests/unit/src/diagram/diagram.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 9
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -2869,16 +2571,8 @@
     }
   },
   "tests/unit/src/elements.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
-    }
-  },
-  "tests/unit/src/embedded-html/embedded-html.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
     }
   },
   "tests/unit/src/embedded-html/scope-css.logic.test.ts": {
@@ -2887,9 +2581,6 @@
     }
   },
   "tests/unit/src/extensions.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 7
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     }
@@ -2900,9 +2591,6 @@
     }
   },
   "tests/unit/src/footnote/footnote.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     }
@@ -2972,16 +2660,8 @@
     }
   },
   "tests/unit/src/knowledge/term.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 2
-    }
-  },
-  "tests/unit/src/layout/wide.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "tests/unit/src/libraries.browser.test.ts": {
@@ -2995,9 +2675,6 @@
     }
   },
   "tests/unit/src/map/band.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
@@ -3036,25 +2713,16 @@
     }
   },
   "tests/unit/src/map/export.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 2
     }
   },
   "tests/unit/src/map/flow-view.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-misused-spread": {
       "count": 1
     },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
     },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
@@ -3096,9 +2764,6 @@
     }
   },
   "tests/unit/src/map/mdmark-map.element.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unsafe-return": {
       "count": 1
     },
@@ -3201,9 +2866,6 @@
     }
   },
   "tests/unit/src/media/media-ratio.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 2
     }
@@ -3231,17 +2893,11 @@
     }
   },
   "tests/unit/src/mount-parts.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/require-await": {
       "count": 6
     }
   },
   "tests/unit/src/mount.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 15
-    },
     "@typescript-eslint/require-await": {
       "count": 30
     },
@@ -3250,9 +2906,6 @@
     }
   },
   "tests/unit/src/part-modules.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     },
@@ -3277,9 +2930,6 @@
     }
   },
   "tests/unit/src/plugin/http.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
@@ -3288,11 +2938,6 @@
     },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 4
-    }
-  },
-  "tests/unit/src/plugin/port.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
     }
   },
   "tests/unit/src/plugin/pre-tool-use.test.ts": {
@@ -3304,9 +2949,6 @@
     }
   },
   "tests/unit/src/plugin/session-start.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 6
     },
@@ -3334,9 +2976,6 @@
     }
   },
   "tests/unit/src/plugin/setup/server.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
     },
@@ -3426,9 +3065,6 @@
     }
   },
   "tests/unit/src/section/side-toc.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 8
-    },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     },
@@ -3442,29 +3078,9 @@
       "count": 13
     }
   },
-  "tests/unit/src/shared/document-state.logic.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
-  "tests/unit/src/shared/narrow.logic.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "tests/unit/src/shared/part-states.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "tests/unit/src/shared/scroller.interact.browser.test.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
-    }
-  },
-  "tests/unit/src/shared/zoom.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 9
     }
   },
   "tests/unit/src/syntax-definitions.test.ts": {
@@ -3536,9 +3152,6 @@
     }
   },
   "tests/unit/src/table/table-sticky.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     },
@@ -3552,9 +3165,6 @@
     }
   },
   "tests/unit/src/table/table-width.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
     },
@@ -3566,9 +3176,6 @@
     }
   },
   "tests/unit/src/table/table.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 10
     },
@@ -3596,9 +3203,6 @@
     }
   },
   "tests/unit/src/tabs/tabs.interact.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/no-deprecated": {
       "count": 2
     },
@@ -3623,9 +3227,6 @@
     }
   },
   "tests/unit/src/viewer/bundle.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
@@ -3639,20 +3240,12 @@
       "count": 1
     }
   },
-  "tests/unit/src/viewer/index.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "tests/unit/src/viewer/modules.test.ts": {
     "@typescript-eslint/require-await": {
       "count": 6
     }
   },
   "tests/unit/src/viewer/view-state.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
@@ -3672,9 +3265,6 @@
     }
   },
   "tests/unit/src/views/mdmark-view.element.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -3683,11 +3273,6 @@
     },
     "@typescript-eslint/require-await": {
       "count": 5
-    }
-  },
-  "tests/unit/src/views/spec.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
     }
   },
   "tests/unit/vscode/src/config.test.ts": {
@@ -3749,34 +3334,13 @@
     }
   },
   "tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 8
     }
   },
-  "tests/unit/vscode/src/webview/features/preview/panel/hooks/use-host-messages.browser.test.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
-  "tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    }
-  },
   "tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
     "@typescript-eslint/require-await": {
       "count": 2
-    }
-  },
-  "tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts": {
@@ -3788,9 +3352,6 @@
     }
   },
   "tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 17
-    },
     "@typescript-eslint/require-await": {
       "count": 13
     }
@@ -3858,39 +3419,9 @@
       "count": 5
     }
   },
-  "vscode/src/webview/app/app.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
-  "vscode/src/webview/features/preview/panel/assets.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "vscode/src/webview/features/preview/panel/document-view.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
-    }
-  },
-  "vscode/src/webview/features/preview/panel/hooks/use-document-view.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "vscode/src/webview/features/preview/panel/hooks/use-host-messages.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "vscode/src/webview/features/preview/panel/panel-screen.tsx": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 10
     }
   },
   "vscode/tests/integration/commands.test.ts": {
@@ -3902,9 +3433,6 @@
     }
   },
   "vscode/tests/integration/export.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -3931,9 +3459,6 @@
     }
   },
   "vscode/tests/integration/helpers.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 3
     },
@@ -4003,9 +3528,6 @@
     }
   },
   "vscode/tests/integration/preview-rerender.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -4017,9 +3539,6 @@
     }
   },
   "vscode/tests/integration/preview-zoom.test.ts": {
-    "@typescript-eslint/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -4050,9 +3569,6 @@
     }
   },
   "vscode/tests/integration/scroll-sync.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     },

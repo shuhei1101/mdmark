@@ -116,14 +116,18 @@ test("test_set_part_module_loader_when_args_invalid", async () => {
       setPartModuleLoader,
     );
   // 実行・検証
-  expect(() => set({ name: "chart", loader: async () => MAP_MODULE })).toThrow(
-    TypeError,
-  );
-  expect(() => set({ name: "chart", loader: async () => MAP_MODULE })).toThrow(
-    /name/,
-  );
-  expect(() => set({ name: "map", loader: "map.js" })).toThrow(TypeError);
-  expect(() => set({ name: "map", loader: "map.js" })).toThrow(/loader/);
+  expect(() => {
+    set({ name: "chart", loader: async () => MAP_MODULE });
+  }).toThrow(TypeError);
+  expect(() => {
+    set({ name: "chart", loader: async () => MAP_MODULE });
+  }).toThrow(/name/);
+  expect(() => {
+    set({ name: "map", loader: "map.js" });
+  }).toThrow(TypeError);
+  expect(() => {
+    set({ name: "map", loader: "map.js" });
+  }).toThrow(/loader/);
   expect(partModuleLoaders.size).toBe(0);
 });
 
@@ -158,7 +162,9 @@ test("test_set_part_module_loader_when_mermaid", async () => {
   const { setPartModuleLoader, partModuleLoaders } = await freshMermaidLoader();
   const loader = async () => MERMAID_MODULE;
   // 実行・検証
-  expect(() => setPartModuleLoader({ name: "mermaid", loader })).not.toThrow();
+  expect(() => {
+    setPartModuleLoader({ name: "mermaid", loader });
+  }).not.toThrow();
   expect(partModuleLoaders.get("mermaid")).toBe(loader);
 });
 

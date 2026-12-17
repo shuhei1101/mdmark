@@ -131,11 +131,11 @@ test("test_attach_now", async () => {
   element.comments = [comment()];
   await flush();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(element.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "導入の手順",
-    ),
-  );
+    );
+  });
   expect(element.querySelector("p")?.textContent).toBe(TEXT);
 });
 
@@ -284,11 +284,11 @@ test("test_attach_now_when_match_ignored", async () => {
   await flush();
   // 検証
   const [first, second] = element.querySelectorAll("p");
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(second?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "手順",
-    ),
-  );
+    );
+  });
   expect(first?.querySelector("mark.mdmark-comment-mark")).toBeNull();
 });
 
@@ -317,9 +317,9 @@ test("test_disconnected_callback", async () => {
   const element = createComments();
   element.comments = [comment()];
   await flush();
-  await vi.waitFor(() =>
-    expect(element.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   // 実行
   element.remove();
   // 検証
@@ -481,7 +481,9 @@ test("test_attach_now_when_selection_action_pressed", async () => {
   await flush();
   // 実行
   selectHead(element);
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   const [button] = visibleActions();
   button?.click();
   button?.click();
@@ -514,7 +516,9 @@ test("test_attach_now_when_selection_actions_invalid", async () => {
   await flush();
   selectHead(element);
   // 検証
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   expect(noticeNames(element)).toEqual(["selectionActions[0].id"]);
   expect(visibleActions()[0]?.dataset["actionId"]).toBe("ask");
 });
@@ -551,7 +555,9 @@ test("test_attach_now_when_selection_actions_reassigned", async () => {
   await flush();
   selectHead(element);
   // 検証
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(2);
+  });
   expect(visibleActions().map((button) => button.dataset["actionId"])).toEqual([
     "translate",
     "ask",
@@ -570,17 +576,19 @@ test("test_attach_now_when_selection_action_icon_missing", async () => {
   ];
   element.comments = [];
   // 実行
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.firstElementChild?.classList.contains("mdmark-syntax-warning"),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   selectHead(element);
   // 検証
   expect(element.firstElementChild?.querySelector("code")?.textContent).toBe(
     "selectionActions[0].icon",
   );
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   const [button] = visibleActions();
   expect(button?.textContent).toBe("A");
   expect(button?.querySelector("svg")).toBeNull();

@@ -124,7 +124,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -334,7 +336,9 @@ test("test_normal_when_destroyed", async () => {
   // 検証
   expect(el.innerHTML).toBe("");
   expect(el.classList.contains("mdmark")).toBe(false);
-  expect(() => sendPrintEvent("beforeprint")).not.toThrow();
+  expect(() => {
+    sendPrintEvent("beforeprint");
+  }).not.toThrow();
 });
 
 // 描いた要素へもう一度 mount を呼ぶと、前の描画を片付けてから描く（正常系）
@@ -2012,7 +2016,11 @@ test("test_normal_when_table_check_column", async () => {
 /** 次の描画を 2 回待つ */
 const nextFrames = (): Promise<void> => {
   return new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
   );
 };
 
@@ -2761,7 +2769,9 @@ test("test_normal_when_markdown_code_previewed", async () => {
   expect([window.scrollX, window.scrollY]).toEqual(page);
   // 実行・検証: 元の Markdown を出しているときのコピーは、記載した Markdown と同じ
   md.copy.click();
-  await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(writeText).toHaveBeenCalledTimes(1);
+  });
   expect(writeText).toHaveBeenNthCalledWith(1, PREVIEW_SOURCE);
   // 実行・検証: Tab でフォーカスして Enter・Space でも切り替わる
   md.raw.focus();
@@ -2776,7 +2786,9 @@ test("test_normal_when_markdown_code_previewed", async () => {
   expect([window.scrollX, window.scrollY]).toEqual(page);
   // 実行・検証: 描いた結果を出しているときのコピーも、記載した Markdown と同じ
   md.copy.click();
-  await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => {
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
   expect(writeText).toHaveBeenNthCalledWith(2, PREVIEW_SOURCE);
 });
 
@@ -3297,9 +3309,9 @@ test("test_normal_when_parts_kept_on_update", async () => {
     return found;
   };
   const clickSummary = async (details: HTMLDetailsElement): Promise<void> => {
-    const toggled = new Promise((resolve) =>
-      details.addEventListener("toggle", resolve, { once: true }),
-    );
+    const toggled = new Promise((resolve) => {
+      details.addEventListener("toggle", resolve, { once: true });
+    });
     details.querySelector("summary")?.click();
     await toggled;
   };
@@ -4139,7 +4151,9 @@ const mountWideMermaid = async (
     el: figure,
     selector: '[role="group"][aria-roledescription="図"]',
   });
-  await vi.waitFor(() => expect(scaleOf(figure)).toBeGreaterThan(0.8));
+  await vi.waitFor(() => {
+    expect(scaleOf(figure)).toBeGreaterThan(0.8);
+  });
   return { el, figure, viewport };
 };
 
@@ -4544,7 +4558,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
       ]
     ) => {
       added.push(type);
-      return addListener(
+      addListener(
         type,
         ...unchecked<[EventListenerOrEventListenerObject]>(rest),
       );
@@ -4558,7 +4572,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
       ]
     ) => {
       removed.push(type);
-      return removeListener(
+      removeListener(
         type,
         ...unchecked<[EventListenerOrEventListenerObject]>(rest),
       );
@@ -5715,7 +5729,9 @@ test("test_normal_when_segmenter_missing", async () => {
   Reflect.deleteProperty(Intl, "Segmenter");
   try {
     // 実行
-    expect(() => diffToggle(el).click()).not.toThrow();
+    expect(() => {
+      diffToggle(el).click();
+    }).not.toThrow();
     await waitForDiffLines(el);
     // 検証: 変わった文字だけが del・ins で囲まれる
     expect(
@@ -5990,7 +6006,9 @@ test("test_error_when_revisions_rejected", async () => {
   });
   const el = await mountDiff({ source });
   // 実行
-  expect(() => diffToggle(el).click()).not.toThrow();
+  expect(() => {
+    diffToggle(el).click();
+  }).not.toThrow();
   // 検証
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-notice")).not.toBeNull();
@@ -6074,7 +6092,9 @@ test("test_error_when_revisions_malformed", async () => {
   const source = createDiffSource({ override: {}, revisions: malformed });
   const el = await mountDiff({ source });
   // 実行
-  expect(() => diffToggle(el).click()).not.toThrow();
+  expect(() => {
+    diffToggle(el).click();
+  }).not.toThrow();
   // 検証
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-notice")).not.toBeNull();
@@ -7079,9 +7099,9 @@ test("test_normal_when_view_drawn", async () => {
     },
   });
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
+  });
   const view = find({ el, selector: ".mdmark-view" });
   expect(
     viewSwitchButton({ el: view, mode: "board" }).getAttribute("aria-pressed"),
@@ -7134,9 +7154,9 @@ test("test_normal_when_view_filtered", async () => {
       ),
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
+  });
   const view = find({ el, selector: ".mdmark-view" });
   // 検証
   const buttons = view.querySelectorAll("thead th button.mdmark-filter");
@@ -7185,9 +7205,9 @@ test("test_normal_when_view_syntax_invalid", async () => {
     },
   });
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
+  });
   const view = find({ el, selector: ".mdmark-view" });
   const warnings = [...el.querySelectorAll(".mdmark-syntax-warning")];
   expect(warnings.length).toBeGreaterThanOrEqual(1);
@@ -7250,20 +7270,28 @@ test("test_normal_when_comment_added", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() => expect(store.load).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(1);
+  });
   expect(store.load).toHaveBeenCalledWith({ docId: "guide" });
   const paragraph = find({ el, selector: "p" });
   // 実行
   selectText({ element: paragraph, start: 9, end: 15 });
   // 検証
-  await vi.waitFor(() => expect(visibleCommentButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleCommentButton()).toBeDefined();
+  });
   // 実行
   window.getSelection()?.removeAllRanges();
   // 検証
-  await vi.waitFor(() => expect(visibleCommentButton()).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(visibleCommentButton()).toBeUndefined();
+  });
   // 実行
   selectText({ element: paragraph, start: 9, end: 15 });
-  await vi.waitFor(() => expect(visibleCommentButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleCommentButton()).toBeDefined();
+  });
   visibleCommentButton()?.click();
   const form = find({ el: document.body, selector: ".mdmark-comment-form" });
   const field = find<HTMLTextAreaElement>({ el: form, selector: "textarea" });
@@ -7271,9 +7299,9 @@ test("test_normal_when_comment_added", async () => {
   field.dispatchEvent(new Event("input", { bubbles: true }));
   find<HTMLButtonElement>({ el: form, selector: ".is-primary" }).click();
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
   expect(store.save).toHaveBeenCalledWith({
     docId: "guide",
@@ -7320,26 +7348,26 @@ test("test_normal_when_comments_reanchored", async () => {
     },
   });
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(el.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "テーマの変数",
-    ),
-  );
+    );
+  });
   // 実行
   handle.update({ markdown: `別の段落\n\n${COMMENT_TEXT}\n` });
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(el.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "テーマの変数",
-    ),
-  );
+    );
+  });
   expect(store.load).toHaveBeenCalledTimes(2);
   // 実行
   handle.update({ markdown: "描いた文書の外観は CSS 変数 で変える。\n" });
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector(".mdmark-comment-orphans")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-comment-orphans")).not.toBeNull();
+  });
   expect(el.querySelector("mark")).toBeNull();
   const orphans = find({ el, selector: ".mdmark-comment-orphans" });
   expect(find({ el, selector: ".mdmark-content" }).lastElementChild).toBe(
@@ -7388,9 +7416,13 @@ test("test_error_when_comment_save_rejected", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() => expect(store.load).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(1);
+  });
   selectText({ element: find({ el, selector: "p" }), start: 10, end: 16 });
-  await vi.waitFor(() => expect(visibleCommentButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleCommentButton()).toBeDefined();
+  });
   visibleCommentButton()?.click();
   const form = find({ el: document.body, selector: ".mdmark-comment-form" });
   const field = find<HTMLTextAreaElement>({ el: form, selector: "textarea" });
@@ -7399,11 +7431,11 @@ test("test_error_when_comment_save_rejected", async () => {
   // 実行
   find<HTMLButtonElement>({ el: form, selector: ".is-primary" }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(find({ el: form, selector: '[role="alert"]' }).textContent).toMatch(
       /^コメントを保存できませんでした。/,
-    ),
-  );
+    );
+  });
   expect(document.querySelector(".mdmark-comment-form")).toBe(form);
   expect(field.value).toBe(COMMENT_BODY);
   expect(el.querySelector("mark")).toBeNull();
@@ -7478,7 +7510,9 @@ test("test_error_when_part_module_unavailable", async () => {
   });
   handles.push(handle);
   // 検証
-  await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => {
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
   await settle();
   expect(spy).toHaveBeenCalledTimes(2);
   expect(
@@ -8163,10 +8197,14 @@ test("test_normal_when_outside_mdmark", async () => {
         commentStore: store,
       },
     });
-    await vi.waitFor(() => expect(store.load).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => {
+      expect(store.load).toHaveBeenCalledTimes(1);
+    });
     // 実行: 段落の文字を選び「コメント」を押す
     selectText({ element: find({ el, selector: "p" }), start: 10, end: 16 });
-    await vi.waitFor(() => expect(visibleCommentButton()).toBeDefined());
+    await vi.waitFor(() => {
+      expect(visibleCommentButton()).toBeDefined();
+    });
     visibleCommentButton()?.click();
     const popover = find<HTMLElement>({
       el: document.body,
@@ -9161,7 +9199,9 @@ test("test_normal_when_back_to_top_pressed", async () => {
       expect(button.hidden).toBe(true);
       // 実行・検証: 画面の高さ分スクロールする
       await scrollPageTo(elTop + clientHeight);
-      await vi.waitFor(() => expect(button.hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(button.hidden).toBe(false);
+      });
       const rect = button.getBoundingClientRect();
       expect(
         Math.abs(clientWidth - rect.right - BACK_TO_TOP_GAP_PX),
@@ -9274,11 +9314,15 @@ test("test_normal_when_back_to_top_in_scroll_container", async () => {
       await nextFrames();
       expect(button.hidden).toBe(true);
       box.scrollTop = 600;
-      await vi.waitFor(() => expect(button.hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(button.hidden).toBe(false);
+      });
       expectAtCorner({ button, box });
       // 実行・検証: 画面全体を 100px スクロールする
       await scrollPageTo(100);
-      await vi.waitFor(() => expectAtCorner({ button, box }));
+      await vi.waitFor(() => {
+        expectAtCorner({ button, box });
+      });
       // 実行: ボタンを押す
       const pageScroll = window.scrollY;
       const expectedTop =
@@ -9288,8 +9332,9 @@ test("test_normal_when_back_to_top_in_scroll_container", async () => {
       await userEvent.click(button);
       // 検証
       await vi.waitFor(
-        () =>
-          expect(Math.abs(box.scrollTop - expectedTop)).toBeLessThanOrEqual(1),
+        () => {
+          expect(Math.abs(box.scrollTop - expectedTop)).toBeLessThanOrEqual(1);
+        },
         { timeout: 5000 },
       );
       expect(window.scrollY).toBe(pageScroll);
@@ -9302,7 +9347,9 @@ test("test_normal_when_back_to_top_in_scroll_container", async () => {
       handle.update({ markdown: BACK_TO_TOP_MARKDOWN });
       box2.scrollTop = 600;
       // 検証
-      await vi.waitFor(() => expect(backToTopOf(el2).hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(backToTopOf(el2).hidden).toBe(false);
+      });
       expectAtCorner({ button: backToTopOf(el2), box: box2 });
     },
   });
@@ -9337,7 +9384,9 @@ test("test_normal_when_back_to_top_avoids_side_parts", async () => {
         },
       });
       await waitForDiffLines(el);
-      await vi.waitFor(() => expect(minimapBands()).toHaveLength(1));
+      await vi.waitFor(() => {
+        expect(minimapBands()).toHaveLength(1);
+      });
       // 実行: 差分の末尾までスクロールする
       await scrollPageToEnd();
       // 検証
@@ -9372,7 +9421,9 @@ test("test_normal_when_back_to_top_avoids_side_parts", async () => {
         commentStore: store,
       },
     });
-    await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(marginMarkers(el)).toHaveLength(1);
+    });
     const button = backToTopOf(el);
     const margin = find<HTMLElement>({
       el,
@@ -9434,7 +9485,9 @@ test("test_normal_when_back_to_top_avoids_side_parts", async () => {
       await scrollPageToEnd();
       // 検証
       const button = backToTopOf(el);
-      await vi.waitFor(() => expect(button.hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(button.hidden).toBe(false);
+      });
       expect(panel.getBoundingClientRect().bottom).toBeLessThan(
         button.getBoundingClientRect().top,
       );
@@ -9473,7 +9526,9 @@ test("test_normal_when_back_to_top_with_reduced_motion", async () => {
       await mountTracked({ el, opts: { markdown: BACK_TO_TOP_MARKDOWN } });
       await scrollPageToEnd();
       const button = backToTopOf(el);
-      await vi.waitFor(() => expect(button.hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(button.hidden).toBe(false);
+      });
       const scrollTo = vi.spyOn(window, "scrollTo");
       // 実行
       await userEvent.click(button);
@@ -9520,7 +9575,9 @@ test("test_normal_when_back_to_top_not_placed", async () => {
       }
       // 実行: 文書の末尾までスクロールしてから、本文を再描画する
       await scrollPageToEnd();
-      await vi.waitFor(() => expect(backToTopOf(el3).hidden).toBe(false));
+      await vi.waitFor(() => {
+        expect(backToTopOf(el3).hidden).toBe(false);
+      });
       handle.update({ markdown: BACK_TO_TOP_MARKDOWN });
       // 検証
       expect(el3.querySelectorAll("button.mdmark-back-to-top")).toHaveLength(1);
@@ -10614,7 +10671,9 @@ test("test_normal_when_lightbox_opened", async () => {
   expect(lightboxState(el)).toEqual({ src: a, count: "1 / 3" });
   // 実行・検証: Esc で閉じ、押した画像へフォーカスを戻す
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(openLightbox(el)).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(openLightbox(el)).toBeUndefined();
+  });
   expect(document.activeElement).toBe(second);
   expect(window.scrollY).toBe(scrollY);
   // 実行・検証: もう一度開き、ダイアログの外の背景を押して閉じる
@@ -10622,7 +10681,9 @@ test("test_normal_when_lightbox_opened", async () => {
   const reopened = openLightbox(el) as HTMLDialogElement;
   expect(reopened).toBeDefined();
   await userEvent.click(reopened, { position: { x: -6, y: -6 }, force: true });
-  await vi.waitFor(() => expect(openLightbox(el)).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(openLightbox(el)).toBeUndefined();
+  });
   expect(document.activeElement).toBe(second);
 });
 
@@ -10696,7 +10757,9 @@ test("test_normal_when_media_modal_opened", async () => {
     expect(video.hasAttribute(name)).toBe(true);
   }
   expect(video.getAttribute("aria-label")).toBe("素材 1");
-  await vi.waitFor(() => expect(video.paused).toBe(false));
+  await vi.waitFor(() => {
+    expect(video.paused).toBe(false);
+  });
   expect(
     find({ el: dialog, selector: ".mdmark-media-modal-title" }).textContent,
   ).toBe("素材 1");
@@ -10717,9 +10780,9 @@ test("test_normal_when_media_modal_opened", async () => {
   ).toBe(SAMPLE_VIDEO_URL);
   // 実行・検証: Esc で閉じ、素材 1 のボタンへフォーカスを戻す
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() =>
-    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull();
+  });
   expect(document.activeElement).toBe(first);
   expect(window.scrollY).toBe(scrollY);
   // 実行: 素材 2 を Enter で開き、閉じるボタンで閉じる
@@ -10735,9 +10798,9 @@ test("test_normal_when_media_modal_opened", async () => {
   expect(close.getAttribute("aria-label")).toBe("再生を閉じる");
   await userEvent.click(close);
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull();
+  });
   expect(document.activeElement).toBe(second);
 });
 
@@ -10791,9 +10854,9 @@ test("test_normal_when_media_autoplay_off", async () => {
   expect(playEvents).toBe(0);
   // 実行・検証: Esc で閉じ、素材 1 のボタンへフォーカスを戻す
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() =>
-    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull();
+  });
   expect(document.activeElement).toBe(opener);
   // 実行: 文書をもう一度描かずに戻り値を true にして開く
   allow = true;
@@ -10803,7 +10866,9 @@ test("test_normal_when_media_autoplay_off", async () => {
   const playing = find<HTMLVideoElement>({ el: reopened, selector: "video" });
   expect(playing.hasAttribute("autoplay")).toBe(true);
   expect(played).toBe(1);
-  await vi.waitFor(() => expect(playing.paused).toBe(false));
+  await vi.waitFor(() => {
+    expect(playing.paused).toBe(false);
+  });
   expect(asked).toBe(2);
 });
 
@@ -10913,9 +10978,9 @@ test("test_normal_when_media_modal_audio", async () => {
   ).toBe("読み上げの見本");
   // 実行・検証: ダイアログの外の背景を押して閉じる
   await userEvent.click(dialog, { position: { x: -6, y: -6 }, force: true });
-  await vi.waitFor(() =>
-    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull();
+  });
   expect(document.activeElement).toBe(voice);
   // 実行・検証: 画像 a のライトボックスは動画・音声を含めずに 2 枚を切り替える
   const [imageA] = el.querySelectorAll<HTMLButtonElement>(
@@ -10926,7 +10991,9 @@ test("test_normal_when_media_modal_audio", async () => {
   await userEvent.keyboard("{ArrowRight}");
   expect(lightboxState(el)).toEqual({ src: b, count: "2 / 2" });
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(openLightbox(el)).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(openLightbox(el)).toBeUndefined();
+  });
 });
 
 // 印刷では再生のボタンのラベルとキャプションを本文の文字で出し、再生のアイコンとダイアログを出さない（正常系）
@@ -11011,9 +11078,9 @@ test("test_normal_when_lightbox_zoomed", async () => {
     );
   const fit = Math.min(1, stage.clientWidth / 1600, stage.clientHeight / 1000);
   // 検証: 収まる倍率で出す
-  await vi.waitFor(() =>
-    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`),
-  );
+  await vi.waitFor(() => {
+    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`);
+  });
   const opened = toolLabels();
   // 実行・検証: + を 2 回押すと 1.25 倍ずつ上がり、上のバーに移動のボタンが無く、並びは開いた直後と同じ
   await userEvent.keyboard("+");
@@ -11033,9 +11100,9 @@ test("test_normal_when_lightbox_zoomed", async () => {
   await userEvent.keyboard("0");
   await userEvent.keyboard("{ArrowRight}");
   expect(lightboxState(el).src).toBe(b);
-  await vi.waitFor(() =>
-    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`),
-  );
+  await vi.waitFor(() => {
+    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`);
+  });
 });
 
 // ライトボックスの画像の上の 2 本の指の間隔の変化を、図と同じ範囲の倍率の変更にし、上のバーのボタンの並びは変えない（正常系）
@@ -11066,7 +11133,9 @@ test("test_normal_when_lightbox_pinched", async () => {
         Number(
           /scale\(([\d.]+)\)/.exec(img.style.transform)?.[1] ?? Number.NaN,
         );
-      await vi.waitFor(() => expect(scale()).toBeGreaterThan(0));
+      await vi.waitFor(() => {
+        expect(scale()).toBeGreaterThan(0);
+      });
       const fit = scale();
       const toolNames = () =>
         [...dialog.querySelectorAll<HTMLButtonElement>("button[data-tool]")]
@@ -11120,7 +11189,9 @@ test("test_normal_when_lightbox_pinched", async () => {
         expect(head.getBoundingClientRect().height).toBe(headHeight);
       });
       await userEvent.keyboard("{Escape}");
-      await vi.waitFor(() => expect(openLightbox(el)).toBeUndefined());
+      await vi.waitFor(() => {
+        expect(openLightbox(el)).toBeUndefined();
+      });
     },
   });
 });
@@ -11582,7 +11653,9 @@ test("test_normal_when_jumped_from_margin_marker", async () => {
       },
     });
     // 検証
-    await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(2));
+    await vi.waitFor(() => {
+      expect(marginMarkers(el)).toHaveLength(2);
+    });
     expect(
       [...el.children].map((child) => `${child.tagName}.${child.className}`),
     ).toEqual([
@@ -11609,55 +11682,55 @@ test("test_normal_when_jumped_from_margin_marker", async () => {
     markerOf({ el, quote: "テーマの変数" }).click();
     // 検証
     const theme = commentMarkOf({ el, quote: "テーマの変数" });
-    await vi.waitFor(() =>
-      expect(theme.getAttribute("aria-expanded")).toBe("true"),
-    );
+    await vi.waitFor(() => {
+      expect(theme.getAttribute("aria-expanded")).toBe("true");
+    });
     const themeRect = theme.getBoundingClientRect();
     expect(themeRect.top).toBeGreaterThanOrEqual(0);
     expect(themeRect.bottom).toBeLessThanOrEqual(window.innerHeight);
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         markerOf({ el, quote: "テーマの変数" }).hasAttribute("data-current"),
-      ).toBe(true),
-    );
+      ).toBe(true);
+    });
     // 実行
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() =>
-      expect(document.querySelector(".mdmark-comment-bubble")).toBeNull(),
-    );
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
+      expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+    });
+    await vi.waitFor(() => {
       expect(
         markerOf({ el, quote: "テーマの変数" }).hasAttribute("data-current"),
-      ).toBe(false),
-    );
+      ).toBe(false);
+    });
     markerOf({ el, quote: "テーマの変数" }).focus();
     await userEvent.keyboard("{Enter}");
     // 検証
-    await vi.waitFor(() =>
-      expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull();
+    });
     expect(theme.getAttribute("aria-expanded")).toBe("true");
     // 実行
     await userEvent.keyboard("{Escape}");
     setElementWidth({ el, width: 360 });
     // 検証
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         Math.abs(
           markerMiddle(markerOf({ el, quote: "テーマの変数" })) -
             lineMiddle(commentMarkOf({ el, quote: "テーマの変数" })),
         ),
-      ).toBeLessThanOrEqual(1),
-    );
+      ).toBeLessThanOrEqual(1);
+    });
     // 実行
     await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
     // 検証
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         getComputedStyle(find({ el, selector: ".mdmark-comment-margin" }))
           .display,
-      ).toBe("none"),
-    );
+      ).toBe("none");
+    });
   } finally {
     await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
     await page.viewport(original.width, original.height);
@@ -11743,7 +11816,9 @@ test("test_normal_when_margin_marker_in_closed", async () => {
         },
       });
       // 検証
-      await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(3));
+      await vi.waitFor(() => {
+        expect(marginMarkers(el)).toHaveLength(3);
+      });
       const content = el.children[0] as HTMLElement;
       const margin = el.children[1] as HTMLElement;
       expect(el.children).toHaveLength(3);
@@ -11793,9 +11868,9 @@ test("test_normal_when_margin_marker_in_closed", async () => {
       sectionMarker.click();
       // 検証
       const closedMark = commentMarkOf({ el, quote: "閉じた箇所" });
-      await vi.waitFor(() =>
-        expect(closedMark.getAttribute("aria-expanded")).toBe("true"),
-      );
+      await vi.waitFor(() => {
+        expect(closedMark.getAttribute("aria-expanded")).toBe("true");
+      });
       expect(sectionOpener.getAttribute("aria-expanded")).toBe("true");
       const closedRect = closedMark.getBoundingClientRect();
       expect(closedRect.top).toBeGreaterThanOrEqual(0);
@@ -12235,18 +12310,18 @@ test("test_error_when_base_not_string", async () => {
   // 実行・検証: update
   const handle = await mountTracked({ el, opts: { markdown: BASE_TARGET } });
   const before = el.innerHTML;
-  expect(() =>
+  expect(() => {
     handle.update({
       markdown: BASE_TARGET,
       baseMarkdown: unchecked<string>(1),
-    }),
-  ).toThrow(TypeError);
-  expect(() =>
+    });
+  }).toThrow(TypeError);
+  expect(() => {
     handle.update({
       markdown: BASE_TARGET,
       baseMarkdown: unchecked<string>(1),
-    }),
-  ).toThrow(/baseMarkdown/);
+    });
+  }).toThrow(/baseMarkdown/);
   expect(el.innerHTML).toBe(before);
 });
 
@@ -12354,7 +12429,9 @@ test("test_error_when_columns_callback_throws", async () => {
   }
   // 実行
   const { eye } = openSettingsOf({ el, index: 0 });
-  expect(() => eye(1).click()).not.toThrow();
+  expect(() => {
+    eye(1).click();
+  }).not.toThrow();
   // 検証
   expect(
     columnCells({ el: table, column: 1 }).every((cell) =>
@@ -12439,9 +12516,9 @@ const mountEditable = async (
       commentStore: store,
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2);
+  });
   return el;
 };
 
@@ -12494,11 +12571,11 @@ test("test_normal_when_comment_edited_and_removed", async () => {
     selector: "button.is-primary",
   }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(bubble.querySelector(".mdmark-comment-body")?.textContent).toBe(
       "書き換えたコメント",
-    ),
-  );
+    );
+  });
   expect(store.update).toHaveBeenCalledTimes(1);
   expect(store.update).toHaveBeenCalledWith({
     docId: "guide",
@@ -12530,9 +12607,9 @@ test("test_normal_when_comment_edited_and_removed", async () => {
     selector: '[data-action="confirm-remove"]',
   }).click();
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(1),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(1);
+  });
   expect(store.remove).toHaveBeenCalledTimes(1);
   expect(store.remove).toHaveBeenCalledWith({ docId: "guide", id: "c2" });
   const paragraph = find<HTMLElement>({ el, selector: "p" });
@@ -12555,9 +12632,9 @@ test("test_normal_when_comment_store_without_edit", async () => {
       commentStore: createCommentStore([THEME_COMMENT]),
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   // 実行
   const bubble = openCommentBubble(commentMark({ el, text: "テーマの変数" }));
   // 検証
@@ -12577,11 +12654,11 @@ test("test_error_when_comment_update_rejected", async () => {
   // 実行
   editAndSave({ bubble, body: "書き換えたコメント" });
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(find({ el: bubble, selector: '[role="alert"]' }).textContent).toBe(
       "コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。",
-    ),
-  );
+    );
+  });
   const failedField = find<HTMLTextAreaElement>({
     el: bubble,
     selector: "textarea",
@@ -12622,11 +12699,11 @@ test("test_error_when_comment_remove_rejected", async () => {
     selector: '[data-action="confirm-remove"]',
   }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(find({ el: bubble, selector: '[role="alert"]' }).textContent).toBe(
       "コメントを削除できませんでした。もう一度「削除」を押してください。",
-    ),
-  );
+    );
+  });
   expect(commentMark({ el, text: "CSS" })).toBeDefined();
   expect(bubble.querySelector(".mdmark-comment-body")?.textContent).toBe(
     "CSS のコメント",
@@ -12669,9 +12746,9 @@ test("test_normal_when_comments_reloaded", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(1),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(1);
+  });
   find<HTMLButtonElement>({ el, selector: "th button.mdmark-sort" }).click();
   expect(columnTexts({ el, column: 0 })).toEqual(["c", "b", "a"]);
   // 実行
@@ -12705,9 +12782,9 @@ test("test_error_when_comments_reload_rejected", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   // 実行・検証
   await expect(handle.reloadComments()).rejects.toBe(error);
   expect(commentMark({ el, text: "テーマの変数" })).toBeDefined();
@@ -12782,9 +12859,9 @@ test("test_normal_when_comment_focused", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2);
+  });
   const head = commentMark({ el, text: "先頭の単語" });
   const tail = commentMark({ el, text: "末尾の単語" });
   expect(tail.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
@@ -14131,7 +14208,9 @@ test("test_normal_when_side_toc_at_scroll_edge", async () => {
             },
           });
           await waitForDiffLines(other);
-          await vi.waitFor(() => expect(minimapBands()).toHaveLength(1));
+          await vi.waitFor(() => {
+            expect(minimapBands()).toHaveLength(1);
+          });
           // 検証: 線とパネルの右端が、ミニマップの帯の左端から 8px 左
           await vi.waitFor(() => {
             const band = (
@@ -14146,7 +14225,9 @@ test("test_normal_when_side_toc_at_scroll_edge", async () => {
           });
           // 実行・検証: スクロールせずに差分を閉じると、帯が削除され、線が 1rem の位置に戻る
           await userEvent.click(diffToggle(other));
-          await vi.waitFor(() => expect(minimapBands()).toHaveLength(0));
+          await vi.waitFor(() => {
+            expect(minimapBands()).toHaveLength(0);
+          });
           await expectAtEdge();
         }
         // 後始末: 次の場合の前に削除する
@@ -14316,7 +14397,9 @@ const LINKED_CLASS_MERMAID = [
 test("test_normal_when_plain_class_node_link_opened", async () => {
   // 準備
   const { el, figures } = await mountMap({ markdown: LINKED_CLASS_MERMAID });
-  await vi.waitFor(() => expect(figures()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(1);
+  });
   const figure = figures()[0] as HTMLElement;
   // 開いた URL を記録し、ページを移らせない（リンク先への遷移の代役）
   const opened: string[] = [];
@@ -14687,13 +14770,13 @@ test("test_normal_when_unbundled_icons", async () => {
     // 実行
     await mountTracked({ el, opts: { markdown: UNBUNDLED_ICONS_MARKDOWN } });
     // 検証
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         el.querySelectorAll(
           '.mdmark-inline-icon[data-icon="sailboat"] svg, .mdmark-inline-icon[data-icon="anchor"] svg',
         ),
-      ).toHaveLength(3),
-    );
+      ).toHaveLength(3);
+    });
     const names = stub.requests.map((line) => line.replace(/^.*\//, ""));
     expect(names.sort()).toEqual(["anchor.mjs", "sailboat.mjs"]);
     expect(stub.requests.every((line) => line.startsWith("GET "))).toBe(true);
@@ -14733,17 +14816,17 @@ test("test_error_when_icon_not_in_lucide", async () => {
       },
     });
     // 検証
-    await vi.waitFor(() =>
-      expect(el.innerHTML).toContain("<code>icon:no-such-icon</code>"),
-    );
+    await vi.waitFor(() => {
+      expect(el.innerHTML).toContain("<code>icon:no-such-icon</code>");
+    });
     const warning = find({ el, selector: ".mdmark-syntax-warning" });
     expect(warning.textContent).toContain("no-such-icon");
     expect(warning.nextElementSibling?.tagName).toBe("P");
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         el.querySelector('.mdmark-inline-icon[data-icon="anchor"] svg'),
-      ).not.toBeNull(),
-    );
+      ).not.toBeNull();
+    });
     expect(el.querySelector(".mdmark-notice")).toBeNull();
   } finally {
     await stub.restore();
@@ -14768,9 +14851,9 @@ test("test_error_when_icons_unreachable", async () => {
       },
     });
     // 検証
-    await vi.waitFor(() =>
-      expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(1),
-    );
+    await vi.waitFor(() => {
+      expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(1);
+    });
     expect(el.innerHTML).toContain("<code>icon:ship</code>");
     expect(el.innerHTML).toContain("<code>icon:compass</code>");
     expect(find({ el, selector: ".mdmark-notice" }).textContent).toContain(
@@ -14845,9 +14928,9 @@ test("test_normal_when_wide_toggled", async () => {
         throw new Error("wide の切り替えのボタンが 2 つ無い");
       }
       const paragraph = find({ el, selector: "p" });
-      await vi.waitFor(() =>
-        expect(widthOf(ranges[0] as Element)).toBeGreaterThan(640),
-      );
+      await vi.waitFor(() => {
+        expect(widthOf(ranges[0] as Element)).toBeGreaterThan(640);
+      });
       // 検証: 描いた直後
       expect(widthOf(ranges[0] as Element)).toBeLessThanOrEqual(1280);
       expect(firstButton.getAttribute("aria-label")).toBe("広げて表示");
@@ -14883,11 +14966,11 @@ test("test_normal_when_wide_toggled", async () => {
       await mountTracked({ el, opts: { markdown: WIDE_MARKDOWN } });
       const range = find<HTMLElement>({ el, selector: ".mdmark-wide-range" });
       // 検証
-      await vi.waitFor(() =>
+      await vi.waitFor(() => {
         expect(
           (range.previousElementSibling as HTMLElement | null)?.hidden,
-        ).toBe(true),
-      );
+        ).toBe(true);
+      });
       expect(widthOf(range)).toBeCloseTo(
         widthOf(find({ el, selector: "p" })),
         0,
@@ -14937,14 +15020,14 @@ test("test_normal_when_wide_with_side_toc", async () => {
       const range = find<HTMLElement>({ el, selector: ".mdmark-wide-range" });
       const paragraph = find({ el, selector: ".mdmark-content p" });
       // 検証
-      await vi.waitFor(() =>
-        expect(widthOf(range)).toBeGreaterThan(widthOf(paragraph)),
-      );
-      await vi.waitFor(() =>
+      await vi.waitFor(() => {
+        expect(widthOf(range)).toBeGreaterThan(widthOf(paragraph));
+      });
+      await vi.waitFor(() => {
         expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(
           panel.getBoundingClientRect().left + 1,
-        ),
-      );
+        );
+      });
       // 実行
       await userEvent.click(linkOf("詳細"));
       // 検証
@@ -15227,9 +15310,9 @@ test("test_normal_when_highlight_with_comments", async () => {
       commentStore: store,
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   const highlights = [
     ...el.querySelectorAll<HTMLElement>("mark.mdmark-highlight"),
   ];
@@ -15245,9 +15328,9 @@ test("test_normal_when_highlight_with_comments", async () => {
   // 実行
   await userEvent.click(commentMarkOf({ el, quote: "テーマの変数" }));
   // 検証
-  await vi.waitFor(() =>
-    expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull();
+  });
   for (const mark of highlights) {
     const style = getComputedStyle(mark);
     expect(
@@ -16032,7 +16115,9 @@ test("test_normal_when_diagram_placement_top", async () => {
     el: seq,
     selector: '.mdmark-diagram-tip[data-tip-for="message:0"]',
   });
-  await vi.waitFor(() => expect(messageTip.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(messageTip.hidden).toBe(false);
+  });
   expect(messageTip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
     message.getBoundingClientRect().top,
   );
@@ -16095,12 +16180,16 @@ test("test_normal_when_chart_item_tooltip", async () => {
   );
   // 実行・検証: 外観の点の外で、クリックを受ける範囲の内側でも同じツールチップを出す
   await userEvent.unhover(point);
-  await vi.waitFor(() => expect(pointTip.hidden).toBe(true));
+  await vi.waitFor(() => {
+    expect(pointTip.hidden).toBe(true);
+  });
   const box = point.getBoundingClientRect();
   await userEvent.hover(point, {
     position: { x: box.width * 0.85, y: box.height / 2 },
   });
-  await vi.waitFor(() => expect(pointTip.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(pointTip.hidden).toBe(false);
+  });
   // 実行・検証: 棒・円の A の扇形・散布図の点
   const cases: Array<[HTMLElement, string[]]> = [
     [itemOwners(bar)[0] as HTMLElement, ["自動返信", "1月: 12"]],
@@ -16147,7 +16236,9 @@ test("test_normal_when_chart_item_tooltip", async () => {
   expect(
     document.getElementById(point.getAttribute("aria-describedby") ?? ""),
   ).toBe(pointTip);
-  await vi.waitFor(() => expect(pointTip.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(pointTip.hidden).toBe(false);
+  });
   await userEvent.keyboard("{Escape}");
   expect(pointTip.hidden).toBe(true);
   expect(document.activeElement).toBe(point);
@@ -16330,7 +16421,9 @@ test("test_normal_when_diagram_resized", async () => {
     Math.abs(barBox.left + barBox.width / 2 - (strip.left + strip.width / 2)),
   ).toBeLessThanOrEqual(1);
   expect(handle.querySelector("svg")).toBeNull();
-  await vi.waitFor(() => expect(scaleOf(figure)).toBeGreaterThan(0));
+  await vi.waitFor(() => {
+    expect(scaleOf(figure)).toBeGreaterThan(0);
+  });
   const opened = viewportHeight(figure);
   const openedScale = scaleOf(figure);
   const openedWidth = viewportOf(figure).clientWidth;
@@ -16460,9 +16553,14 @@ test("test_normal_when_diagram_resize_disabled", async () => {
 /** 図の動画の大きさが分かるまで待つ */
 const waitVideoSize = async (figure: Element): Promise<HTMLVideoElement> => {
   const video = find<HTMLVideoElement>({ el: figure, selector: "video" });
-  await vi.waitFor(() => expect(video.videoWidth).toBeGreaterThan(0), {
-    timeout: 10000,
-  });
+  await vi.waitFor(
+    () => {
+      expect(video.videoWidth).toBeGreaterThan(0);
+    },
+    {
+      timeout: 10000,
+    },
+  );
   return video;
 };
 
@@ -16611,7 +16709,9 @@ const MEDIA_SAMPLE_URL = (name: string): string =>
 /** 画像の読み込みを待つ */
 const waitImageLoaded = async (image: HTMLImageElement): Promise<void> => {
   await vi.waitFor(
-    () => expect(image.complete && image.naturalWidth > 0).toBe(true),
+    () => {
+      expect(image.complete && image.naturalWidth > 0).toBe(true);
+    },
     { timeout: 10000 },
   );
 };
@@ -18223,9 +18323,14 @@ test(
       expect(block.hidden).toBe(true);
     }
     // 検証: 描いた後
-    await vi.waitFor(() => expect(mermaidFigures(el)).toHaveLength(2), {
-      timeout: MERMAID_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => {
+        expect(mermaidFigures(el)).toHaveLength(2);
+      },
+      {
+        timeout: MERMAID_WAIT_MS,
+      },
+    );
     expect(countRequests(mermaidUrl(name))).toBe(1);
     expect(el.querySelector("div.mdmark-code")).toBeNull();
     expect(el.querySelector(".mdmark-embed")).toBeNull();
@@ -18291,9 +18396,14 @@ test(
           config: { mermaid: { url: mermaidUrl(name) } },
         },
       });
-      await vi.waitFor(() => expect(mermaidFigures(el)).toHaveLength(1), {
-        timeout: MERMAID_WAIT_MS,
-      });
+      await vi.waitFor(
+        () => {
+          expect(mermaidFigures(el)).toHaveLength(1);
+        },
+        {
+          timeout: MERMAID_WAIT_MS,
+        },
+      );
       // 実行
       await emulateMermaidMedia({ scheme: "dark" });
       // 検証
@@ -18338,9 +18448,14 @@ test(
           config: { mermaid: { url: mermaidUrl("printed") } },
         },
       });
-      await vi.waitFor(() => expect(mermaidFigures(el)).toHaveLength(1), {
-        timeout: MERMAID_WAIT_MS,
-      });
+      await vi.waitFor(
+        () => {
+          expect(mermaidFigures(el)).toHaveLength(1);
+        },
+        {
+          timeout: MERMAID_WAIT_MS,
+        },
+      );
       const figure = mermaidFigures(el)[0] as HTMLElement;
       // 検証: 画面のメディア
       const screen = visibleMermaidSvgs(figure);
@@ -18371,9 +18486,14 @@ test(
           config: { mermaid: { url: mermaidUrl("printed-light") } },
         },
       });
-      await vi.waitFor(() => expect(mermaidFigures(light)).toHaveLength(1), {
-        timeout: MERMAID_WAIT_MS,
-      });
+      await vi.waitFor(
+        () => {
+          expect(mermaidFigures(light)).toHaveLength(1);
+        },
+        {
+          timeout: MERMAID_WAIT_MS,
+        },
+      );
       expect(
         mermaidFigures(light)[0]?.querySelectorAll(".mdmark-mermaid svg[id]"),
       ).toHaveLength(1);
@@ -18492,9 +18612,9 @@ test("test_error_when_mermaid_not_found", async () => {
     });
     // 検証
     expect(handle).toBeDefined();
-    await vi.waitFor(() =>
-      expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(2),
-    );
+    await vi.waitFor(() => {
+      expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(2);
+    });
     const blocks = [...el.querySelectorAll<HTMLElement>("div.mdmark-code")];
     expect(blocks).toHaveLength(2);
     for (const block of blocks) {
@@ -18623,9 +18743,14 @@ test(
           config: { mermaid: { url: mermaidUrl("node-link") } },
         },
       });
-      await vi.waitFor(() => expect(mermaidFigures(el)).toHaveLength(2), {
-        timeout: MERMAID_WAIT_MS,
-      });
+      await vi.waitFor(
+        () => {
+          expect(mermaidFigures(el)).toHaveLength(2);
+        },
+        {
+          timeout: MERMAID_WAIT_MS,
+        },
+      );
       // 検証: 許可する a は href と class を持ち、target を持たない。許可しない a と関数の行・click の無いノードは a の中に無い
       const expected = [
         ["A", "./a.md"],
@@ -19628,9 +19753,9 @@ test("test_normal_when_pinned_column_resized", async () => {
   const pins = [
     ...table.querySelectorAll<HTMLButtonElement>("button.mdmark-pin"),
   ];
-  await vi.waitFor(() =>
-    expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false);
+  });
   const { heads, handles } = resizeParts(table);
   const firstRow = find<HTMLTableRowElement>({
     el: table,
@@ -19708,9 +19833,9 @@ test("test_normal_when_pinned_columns_exceed_visible_width", async () => {
   const pins = [
     ...table.querySelectorAll<HTMLButtonElement>("button.mdmark-pin"),
   ];
-  await vi.waitFor(() =>
-    expect(itemAt({ items: pins, index: 8 }).hidden).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(itemAt({ items: pins, index: 8 }).hidden).toBe(false);
+  });
   const { heads, handles } = resizeParts(table);
   const firstRow = find<HTMLTableRowElement>({
     el: table,
@@ -19767,7 +19892,9 @@ test("test_normal_when_pinned_columns_exceed_visible_width", async () => {
   expect(Math.round(thirdRect.left)).toBe(Math.round(firstRect.right));
   // 実行・検証: el の幅を広げると、9 列目を右端に留める
   el.style.width = "800px";
-  await vi.waitFor(() => expect(sticky(8)).toBe(true));
+  await vi.waitFor(() => {
+    expect(sticky(8)).toBe(true);
+  });
   expect(ninthCell.style.right).toBe("0px");
   expect(
     itemAt({ items: pins, index: 8 }).classList.contains("is-unpinned"),
@@ -19777,7 +19904,9 @@ test("test_normal_when_pinned_columns_exceed_visible_width", async () => {
   );
   // 実行・検証: el の幅を戻すと、9 列目は再び留まらない
   el.style.width = "390px";
-  await vi.waitFor(() => expect(sticky(8)).toBe(false));
+  await vi.waitFor(() => {
+    expect(sticky(8)).toBe(false);
+  });
   expect(
     itemAt({ items: pins, index: 8 }).classList.contains("is-unpinned"),
   ).toBe(true);
@@ -19796,7 +19925,9 @@ test("test_normal_when_pinned_columns_exceed_visible_width", async () => {
   expect([sticky(0), sticky(2), sticky(8)]).toEqual([true, true, false]);
   // 実行・検証: 3 列目のピン止めをもう一度押すと、1・9 列目を留める
   itemAt({ items: pins, index: 2 }).click();
-  await vi.waitFor(() => expect(sticky(8)).toBe(true));
+  await vi.waitFor(() => {
+    expect(sticky(8)).toBe(true);
+  });
   expect(sticky(0)).toBe(true);
   expect(
     itemAt({ items: pins, index: 8 }).classList.contains("is-unpinned"),
@@ -19823,7 +19954,9 @@ test("test_normal_when_pinned_through_exceed_visible_width", async () => {
   const pins = [
     ...table.querySelectorAll<HTMLButtonElement>("button.mdmark-pin"),
   ];
-  await vi.waitFor(() => expect(pins[2]?.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(pins[2]?.hidden).toBe(false);
+  });
   const firstRow = find<HTMLTableRowElement>({
     el: table,
     selector: "tbody tr",
@@ -19913,9 +20046,9 @@ test("test_normal_when_unmarked_table_sorted", async () => {
   const pins = [
     ...table.querySelectorAll<HTMLButtonElement>("button.mdmark-pin"),
   ];
-  await vi.waitFor(() =>
-    expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false);
+  });
   // 検証: 既定の種類で、並べ替えのボタンがあり、絞り込みのボタンと表の上の帯が無い
   expect(table.dataset["kind"]).toBe("default");
   expect(table.dataset["features"]).toBe("sort pin resize");
@@ -19957,14 +20090,22 @@ test("test_normal_when_unmarked_table_sorted", async () => {
     selector: "button.mdmark-sort",
   });
   await userEvent.hover(thirdSort);
-  await vi.waitFor(() => expect(pinShown(third)).toBe(true));
+  await vi.waitFor(() => {
+    expect(pinShown(third)).toBe(true);
+  });
   await userEvent.unhover(thirdSort);
-  await vi.waitFor(() => expect(pinShown(third)).toBe(false));
+  await vi.waitFor(() => {
+    expect(pinShown(third)).toBe(false);
+  });
   // 実行・検証: 3 列目のピン止めにフォーカスがある間だけ見える
   third.focus();
-  await vi.waitFor(() => expect(pinShown(third)).toBe(true));
+  await vi.waitFor(() => {
+    expect(pinShown(third)).toBe(true);
+  });
   third.blur();
-  await vi.waitFor(() => expect(pinShown(third)).toBe(false));
+  await vi.waitFor(() => {
+    expect(pinShown(third)).toBe(false);
+  });
   // 実行: 1 列目のつまみを左へ大きくドラッグする
   dragResizeHandle({ handle: itemAt({ items: handles, index: 0 }), dx: -5000 });
   // 検証: 見出しの中身が収まる幅で止まる
@@ -19995,9 +20136,9 @@ test.runIf(navigator.maxTouchPoints > 0)(
     const pins = [
       ...table.querySelectorAll<HTMLButtonElement>("button.mdmark-pin"),
     ];
-    await vi.waitFor(() =>
-      expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false),
-    );
+    await vi.waitFor(() => {
+      expect(itemAt({ items: pins, index: 2 }).hidden).toBe(false);
+    });
     // 検証
     expect(itemAt({ items: pins, index: 2 }).getAttribute("aria-pressed")).toBe(
       "false",
@@ -20321,9 +20462,14 @@ const mountMap = async ({
       'figure.mdmark-diagram[data-diagram="map"]',
     ),
   ];
-  await vi.waitFor(() => expect(figures().length).toBeGreaterThan(0), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures().length).toBeGreaterThan(0);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   return { el, figures };
 };
 
@@ -20351,10 +20497,11 @@ const remountMap = async ({
     },
   });
   await vi.waitFor(
-    () =>
+    () => {
       expect(
         el.querySelector('figure.mdmark-diagram[data-diagram="map"]'),
-      ).not.toBeNull(),
+      ).not.toBeNull();
+    },
     { timeout: MAP_WAIT_MS },
   );
 };
@@ -20926,10 +21073,11 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     },
   });
   await vi.waitFor(
-    () =>
+    () => {
       expect(
         el.querySelector('.map-closed-group[data-group="store"]'),
-      ).not.toBeNull(),
+      ).not.toBeNull();
+    },
     { timeout: MAP_WAIT_MS },
   );
   // 実行・検証: Shift で中のグループごと閉じる
@@ -20965,10 +21113,11 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     },
   });
   await vi.waitFor(
-    () =>
+    () => {
       expect(el.querySelector(".map-group-title.is-current")?.textContent).toBe(
         "記法の読み取り",
-      ),
+      );
+    },
     { timeout: MAP_WAIT_MS },
   );
   history.replaceState(null, "", `${location.pathname}?map-1=ghost`);
@@ -20988,7 +21137,9 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     },
   });
   await vi.waitFor(
-    () => expect(el.querySelector("figure.mdmark-diagram")).not.toBeNull(),
+    () => {
+      expect(el.querySelector("figure.mdmark-diagram")).not.toBeNull();
+    },
     { timeout: MAP_WAIT_MS },
   );
   expect(el.querySelector(".map-group-title.is-current")).toBeNull();
@@ -21231,11 +21382,11 @@ test("test_normal_when_map_walkthrough_played", async () => {
   el.style.width = "2400px";
   try {
     await remountMap({ el, markdown });
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(viewport().scrollWidth).toBeLessThanOrEqual(
         viewport().clientWidth,
-      ),
-    );
+      );
+    });
     const placed = () => [
       zoomText(figure()),
       mapScale(figure()),
@@ -21296,11 +21447,11 @@ test("test_normal_when_map_walkthrough_dense", async () => {
     );
   const resize = async (width: number) => {
     el.style.width = `${width}px`;
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         Math.round(figure().getBoundingClientRect().width),
-      ).toBeLessThanOrEqual(width),
-    );
+      ).toBeLessThanOrEqual(width);
+    });
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
   };
@@ -21336,9 +21487,14 @@ test("test_normal_when_map_walkthrough_dense", async () => {
 test("test_normal_when_map_sequence_played", async () => {
   // 準備
   const { figures } = await mountMap({ markdown: MAP_BOTH });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const seq = () => figures()[1] as HTMLElement;
   // 検証: ブロックの枠・タブ・else の破線と見出し・注記・活性化の帯
@@ -21499,9 +21655,14 @@ test("test_normal_when_map_sequence_played", async () => {
 test("test_normal_when_map_items_selected", async () => {
   // 準備
   const { figures } = await mountMap({ markdown: MAP_BOTH });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const seq = () => figures()[1] as HTMLElement;
   const kindOf = ({ figure, id }: { figure: Element; id: string }) =>
@@ -21775,9 +21936,14 @@ const expectWireRoutedAround = async (
 test("test_normal_when_map_items_moved", async () => {
   // 準備
   const { el, figures } = await mountMap({ markdown: MAP_BOTH });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const seq = () => figures()[1] as HTMLElement;
   const box = (id: string) =>
@@ -22037,9 +22203,14 @@ test("test_normal_when_map_items_moved", async () => {
   // 実行・検証: もう一度 mount しても、動かした位置と並び順のまま描かれる
   const kept = box("route");
   await remountMap({ el, markdown: MAP_BOTH });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   expect(Math.abs(box("route").top - kept.top)).toBeLessThanOrEqual(1);
   expect(order()).toEqual(["user", "mount", "layout", "marker", "mermaid"]);
   // 実行・検証: 「配置と選択を元に戻す」で自動配置に戻る
@@ -22064,10 +22235,15 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
     MAP_PACKET_SOURCE,
   ].join("\n");
   const { el, figures } = await mountMap({ markdown });
-  await vi.waitFor(() => expect(figures()).toHaveLength(4), {
-    timeout: MAP_WAIT_MS,
-  });
-  const [variety, label, block, source] = figures() as HTMLElement[];
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(4);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
+  const [variety, label, block, source] = figures();
   // 検証: 線より長いラベルは線の上に置き、線と矢じりに重ならない
   const beside = find<HTMLElement>({
     el: label as HTMLElement,
@@ -22089,13 +22265,14 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
   });
   expect(blockLabel.hasAttribute("data-beside")).toBe(true);
   // 実行: 3 本の線を持つノードを選ぶ
-  const select = ({ figure, id }: { figure: HTMLElement; id: string }) =>
+  const select = ({ figure, id }: { figure: HTMLElement; id: string }) => {
     pressMap({
       target: find<HTMLElement>({
         el: mapNode({ figure, id }),
         selector: ".mdmark-diagram-node-kind",
       }),
     });
+  };
   select({ figure: variety as HTMLElement, id: "hub" });
   // 検証: 線ごとに形状・色・速さが違い、塗り方が tinted で、印はノードと線のラベルの下
   const marks = (figure: HTMLElement) =>
@@ -22174,9 +22351,14 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
       map: { ...MAP_CONFIG, packets: { fill: "glow", palette: "vivid" } },
     },
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(4), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(4);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   // 選んだ状態は保たれるため、印が無いときだけ選ぶ
   if (!(figures()[0] as HTMLElement).querySelector(".map-packet")) {
     select({ figure: figures()[0] as HTMLElement, id: "hub" });
@@ -22197,9 +22379,14 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
 test("test_normal_when_map_sequence_blocks_toggled", async () => {
   // 準備
   const { figures } = await mountMap({ markdown: MAP_BOTH });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const seq = () => figures()[1] as HTMLElement;
   const count = () => seq().querySelectorAll(".map-band-seg").length;
   // 検証: 右上のツールが構成図と同じ並びで、戻るは押せない
@@ -22326,9 +22513,14 @@ test("test_normal_when_diagram_and_frontmatter_kept_on_update", async () => {
   // 準備
   const markdown = frontmatterWithMaps("図の外の段落");
   const { el, figures } = await mountMap({ markdown });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const seq = () => figures()[1] as HTMLElement;
   const frontmatter = () =>
@@ -22454,9 +22646,14 @@ test("test_normal_when_map_args", async () => {
     }),
   ].join("\n\n");
   const { el, figures } = await mountMap({ markdown });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const seq = () => figures()[1] as HTMLElement;
   // 検証: 構成図が閉じた折りたたみに入り、開くと read の中へ入った図
   const details = find<HTMLDetailsElement>({
@@ -22733,10 +22930,11 @@ test("test_normal_when_map_terms", async () => {
     },
   });
   await vi.waitFor(
-    () =>
+    () => {
       expect(
         el.querySelectorAll('figure.mdmark-diagram[data-diagram="map"]'),
-      ).toHaveLength(2),
+      ).toHaveLength(2);
+    },
     { timeout: MAP_WAIT_MS },
   );
   const [flow, seq] = unchecked<[HTMLElement, HTMLElement]>([
@@ -22754,29 +22952,29 @@ test("test_normal_when_map_terms", async () => {
   expect(name.textContent).toBe("補足の検査");
   // 検証: 用語にフォーカスすると、図の枠のツールチップに意味が出る
   term.focus();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       [...flow.querySelectorAll<HTMLElement>(".mdmark-diagram-tip")].some(
         (tip) =>
           !tip.hidden && tip.textContent?.includes("map の範囲の上書きと説明"),
       ),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   term.blur();
   // 検証: ノードの説明のマーカーにフォーカスすると、説明のツールチップが出る
   find<HTMLElement>({
     el: mapNode({ figure: flow, id: "layout" }),
     selector: ".mdmark-diagram-info",
   }).focus();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       [...flow.querySelectorAll<HTMLElement>(".mdmark-diagram-tip")].some(
         (tip) =>
           !tip.hidden &&
           tip.textContent?.includes("内側のグループから配置する"),
       ),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   // 検証: 説明の中の用語は、フォーカスを持たない下線と、末尾の意味の行
   const noteTip = [
     ...flow.querySelectorAll<HTMLElement>(".mdmark-diagram-tip"),
@@ -22991,13 +23189,14 @@ const openTipText = (owner: Element): string | undefined => {
 };
 
 /** ノードの種類の行を押して選ぶ */
-const pressKind = ({ figure, id }: { figure: Element; id: string }): void =>
+const pressKind = ({ figure, id }: { figure: Element; id: string }): void => {
   pressMap({
     target: find({
       el: mapNode({ figure, id }),
       selector: ".mdmark-diagram-node-kind",
     }),
   });
+};
 
 /** 線か、多重度とラベルの文字が薄いか */
 const wireDimmed = ({ figure, id }: { figure: Element; id: string }): boolean =>
@@ -23071,9 +23270,9 @@ test("test_normal_when_map_er_drawn", async () => {
     selector: "button.mdmark-diagram-group-info",
   });
   groupInfo.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(groupInfo)).toContain("注文に付く記録"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(groupInfo)).toContain("注文に付く記録");
+  });
   groupInfo.blur();
   const box = group.getBoundingClientRect();
   for (const node of nodes) {
@@ -23127,16 +23326,18 @@ test("test_normal_when_map_er_drawn", async () => {
     selector: '[data-column="状態"] button.map-er-note',
   });
   state.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(state)).toContain("下書き・確定・発送済み・取り消し"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(state)).toContain("下書き・確定・発送済み・取り消し");
+  });
   state.blur();
   const mail = find<HTMLButtonElement>({
     el: mapNode({ figure, id: "顧客" }),
     selector: '[data-column="メール"] button.map-er-note',
   });
   mail.focus();
-  await vi.waitFor(() => expect(openTipText(mail)).toContain("ログインに使う"));
+  await vi.waitFor(() => {
+    expect(openTipText(mail)).toContain("ログインに使う");
+  });
   mail.blur();
   // 検証: テーブルと関連の説明は、構成図のノード・線と同じツールチップに入る
   const tips = [...figure.querySelectorAll(".mdmark-diagram-tip")].map(
@@ -23169,15 +23370,15 @@ test("test_normal_when_map_er_path_selected", async () => {
     expect(mapDimmed(mapNode({ figure: figure(), id })), id).toBe(false);
   for (const id of ["顧客", "支払い"])
     expect(mapDimmed(mapNode({ figure: figure(), id })), id).toBe(true);
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       dimmedTextContrast(mapNode({ figure: figure(), id: "支払い" })),
-    ).toBeGreaterThanOrEqual(4.5),
-  );
+    ).toBeGreaterThanOrEqual(4.5);
+  });
   expect(
     getComputedStyle(mapNode({ figure: figure(), id: "支払い" })).opacity,
   ).toBe("1");
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       Number(
         getComputedStyle(
@@ -23187,8 +23388,8 @@ test("test_normal_when_map_er_path_selected", async () => {
           }),
         ).opacity,
       ),
-    ).toBeCloseTo(0.25, 2),
-  );
+    ).toBeCloseTo(0.25, 2);
+  });
   expect(wireDimmed({ figure: figure(), id: "r2" })).toBe(false);
   expect(wireDimmed({ figure: figure(), id: "r4" })).toBe(true);
   // 実行: Esc の後に「顧客」と「明細」を押す
@@ -23235,11 +23436,11 @@ test("test_normal_when_map_er_path_selected", async () => {
       button.getAttribute("aria-label") === "顧客 から 注文 で行が増える",
   ) as HTMLButtonElement;
   first.focus();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(openTipText(first)).toContain(
       "顧客 から 注文 へたどると、顧客 の 1 行に 注文 の行が複数つながり",
-    ),
-  );
+    );
+  });
   first.blur();
   // 検証: 列の行を押しても選択は変わらず、列の名前の文字を選べる
   const name = find<HTMLElement>({
@@ -23434,9 +23635,14 @@ test("test_normal_when_map_er_state_walked", async () => {
   const { figures } = await mountMap({
     markdown: `${mapRange({ mermaid: MAP_ER, data: erData })}\n${mapRange({ mermaid: MAP_STATE, data: stateData })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const er = () => figures()[0] as HTMLElement;
   const state = () => figures()[1] as HTMLElement;
   // 検証: 帯は案内の手順の数
@@ -23480,9 +23686,14 @@ test("test_normal_when_map_er_state_toggled", async () => {
   const { figures } = await mountMap({
     markdown: `${mapRange({ mermaid: MAP_ER, data: erData })}\n${MAP_STATE_MARKDOWN}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const er = () => figures()[0] as HTMLElement;
   const state = () => figures()[1] as HTMLElement;
   const toggleOf = (table: string) =>
@@ -23799,18 +24010,18 @@ test("test_normal_when_map_class_drawn", async () => {
     selector: "button.map-class-note",
   });
   memberNote.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(memberNote)).toContain("子のクラスで描き方を決める"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(memberNote)).toContain("子のクラスで描き方を決める");
+  });
   memberNote.blur();
   const classInfo = find<HTMLButtonElement>({
     el: base,
     selector: "button.mdmark-diagram-info",
   });
   classInfo.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(classInfo)).toContain("色を持つ図形の共通の親"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(classInfo)).toContain("色を持つ図形の共通の親");
+  });
   classInfo.blur();
   // 検証: ノートと、補足の layout
   const note = mapNode({ figure, id: "note_1" });
@@ -24059,9 +24270,9 @@ test("test_normal_when_map_architecture_drawn", async () => {
     selector: "button.mdmark-diagram-info",
   });
   info.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(info)).toContain("利用者の要求を受ける"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(info)).toContain("利用者の要求を受ける");
+  });
   info.blur();
   // 図の中身の左上（どのノード・グループよりも左上）から {x: 0, y: 120}
   const origin = (key: "left" | "top") =>
@@ -24175,9 +24386,9 @@ test("test_normal_when_map_c4_drawn", async () => {
     selector: "button.mdmark-diagram-info",
   });
   info.focus();
-  await vi.waitFor(() =>
-    expect(openTipText(info)).toContain("注文の受付から通知までを持つ"),
-  );
+  await vi.waitFor(() => {
+    expect(openTipText(info)).toContain("注文の受付から通知までを持つ");
+  });
   info.blur();
   const shopBox = boundary("shop").getBoundingClientRect();
   expect(rect("orders").left).toBeGreaterThanOrEqual(shopBox.left);
@@ -24279,9 +24490,14 @@ test("test_normal_when_map_c4_other_kinds_drawn", async () => {
       mapRange({ mermaid: MAP_C4_UNREADABLE }),
     ].join("\n"),
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(5), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(5);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [container, component, dynamic, deployment, unreadable] = unchecked<
     [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement]
   >(figures());
@@ -24399,7 +24615,9 @@ test("test_normal_when_map_c4_other_kinds_drawn", async () => {
       selector: "button.mdmark-diagram-info",
     });
     info.focus();
-    await vi.waitFor(() => expect(openTipText(info)).toContain(text));
+    await vi.waitFor(() => {
+      expect(openTipText(info)).toContain(text);
+    });
     info.blur();
   }
   // 検証: 5 つ目の図の前の書き方の警告に、読めない行の行番号と文字があり、読めた要素で描く
@@ -24445,9 +24663,14 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
       mapRange({ mermaid: MAP_C4_CONTAINER, data: MAP_C4_CONTAINER_DATA }),
     ].join("\n"),
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [play, walk, container] = unchecked<
     [HTMLElement, HTMLElement, HTMLElement]
   >(figures());
@@ -24524,13 +24747,13 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
   pressBlank({ figure: play });
   expect(play.querySelectorAll(".map-dim")).toHaveLength(0);
   // 検証: 始めた倍率とスクロールの位置に戻る
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect({
       zoom: zoomText(play),
       left: viewport.scrollLeft,
       top: viewport.scrollTop,
-    }).toEqual(before),
-  );
+    }).toEqual(before);
+  });
   // 実行・検証: 2 つ目の帯は案内の手順 2 つで、右の矢印で手順 1 を強調する
   // 帯は手順へ移るたびに描き直すため、毎回引き直す
   const walkBand = () => bandOf(walk) as HTMLElement;
@@ -24556,9 +24779,14 @@ test("test_normal_when_map_class_arch_c4_toggled", async () => {
   const { figures } = await mountMap({
     markdown: `${mapRange({ args: '{"title": "型の構成"}', mermaid: MAP_CLASS, data: classData })}\n${MAP_ARCH_MARKDOWN}\n${MAP_C4_MARKDOWN}\n${mapRange({ mermaid: MAP_C4_DEPLOYMENT, data: MAP_C4_DEPLOYMENT_DATA })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(4), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(4);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const cls = () => figures()[0] as HTMLElement;
   const arch = () => figures()[1] as HTMLElement;
   const c4 = () => figures()[2] as HTMLElement;
@@ -24705,9 +24933,14 @@ test("test_normal_when_map_architecture_c4_selected", async () => {
   const { figures } = await mountMap({
     markdown: `${MAP_ARCH_MARKDOWN}\n${MAP_C4_MARKDOWN}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const arch = () => figures()[0] as HTMLElement;
   const c4 = () => figures()[1] as HTMLElement;
   // 実行・検証: 「API サーバー」を選ぶ
@@ -24771,9 +25004,14 @@ test("test_normal_when_map_class_arch_walked", async () => {
   const { figures } = await mountMap({
     markdown: `${mapRange({ mermaid: MAP_CLASS, data: classData })}\n${mapRange({ mermaid: MAP_ARCH, data: archData })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const cls = () => figures()[0] as HTMLElement;
   const arch = () => figures()[1] as HTMLElement;
   // 検証: 帯は案内の手順の数
@@ -25882,7 +26120,9 @@ test("test_normal_when_map_annotations", async () => {
     el: figure,
     selector: '.mdmark-diagram-tip[data-tip-for="node:judge"]',
   });
-  await vi.waitFor(() => expect(nodeTip.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(nodeTip.hidden).toBe(false);
+  });
   const sections = [
     ...nodeTip.querySelectorAll<HTMLElement>(".mdmark-term-tip-section"),
   ].map((section) => section.textContent);
@@ -25903,7 +26143,9 @@ test("test_normal_when_map_annotations", async () => {
     el: figure,
     selector: '.mdmark-diagram-tip[data-tip-for="e1"]',
   });
-  await vi.waitFor(() => expect(wireTip.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(wireTip.hidden).toBe(false);
+  });
   expect(
     [...wireTip.querySelectorAll(".mdmark-term-tip-section")].map(
       (section) => section.textContent,
@@ -25925,14 +26167,14 @@ test("test_normal_when_map_annotations", async () => {
   expect(document.activeElement).toBe(
     find({ el: figure, selector: '[data-node="judge"] .mdmark-diagram-info' }),
   );
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       find<HTMLElement>({
         el: figure,
         selector: '.mdmark-diagram-tip[data-tip-for="node:judge"]',
       }).hidden,
-    ).toBe(false),
-  );
+    ).toBe(false);
+  });
 });
 
 // features.hints がオフなら、map の図の説明と注記のツールチップとマーカーを配置せず、ラベルと名前は描き、注記の一覧の戻るリンクは要素そのものへ戻る（正常系（map の図のヒントを削除する））
@@ -25947,9 +26189,14 @@ test("test_normal_when_map_hints_off", async () => {
       features: { hints: false },
     },
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [flow, seq, map] = unchecked<[HTMLElement, HTMLElement, HTMLElement]>(
     figures(),
   );
@@ -26408,11 +26655,12 @@ test(
         },
       });
       await vi.waitFor(
-        () =>
+        () => {
           expect(
             el.querySelectorAll('figure.mdmark-diagram[data-diagram="map"]'),
             path,
-          ).toHaveLength(blocks),
+          ).toHaveLength(blocks);
+        },
         { timeout: MAP_WAIT_MS * 3 },
       );
       // 検証
@@ -27097,9 +27345,14 @@ test("test_error_when_map_arrange_invalid", async () => {
   const { el, figures } = await mountMap({
     markdown: `${mapRange({ args: '{"arrange": "tree"}', mermaid: MAP_MINDMAP, data: MAP_MINDMAP_DATA })}\n${mapRange({ args: '{"arrange": "radial"}', mermaid: MAP_FLOW, data: MAP_DATA })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [mind, flow] = unchecked<[HTMLElement, HTMLElement]>(figures());
   const warnings = [
     ...el.querySelectorAll<HTMLElement>(".mdmark-syntax-warning"),
@@ -28048,10 +28301,11 @@ test(
       },
     });
     await vi.waitFor(
-      () =>
+      () => {
         expect(
           el.querySelectorAll('figure.mdmark-diagram[data-diagram="map"]'),
-        ).toHaveLength(5),
+        ).toHaveLength(5);
+      },
       { timeout: MAP_WAIT_MS },
     );
     // 検証
@@ -28317,7 +28571,9 @@ test("test_normal_when_map_class_long_members_drawn", async () => {
   const { figures } = await mountMap({
     markdown: mapRange({ mermaid: MAP_LONG_CLASS, data: MAP_LONG_CLASS_DATA }),
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(1);
+  });
   const figure = figures()[0] as HTMLElement;
   // 検証: メンバーの型の ~ は <> で描かれる
   const texts = [...figure.querySelectorAll(".map-class-text")].map(
@@ -28434,7 +28690,9 @@ test("test_normal_when_map_wrapped_node_names_drawn", async () => {
       },
     },
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
   const [flowFigure, stateFigure] = unchecked<[HTMLElement, HTMLElement]>(
     figures(),
   );
@@ -28527,7 +28785,9 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
       },
     },
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3));
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(3);
+  });
   const [flowFigure, stateFigure, classFigure] = unchecked<
     [HTMLElement, HTMLElement, HTMLElement]
   >(figures());
@@ -28927,9 +29187,14 @@ test("test_normal_when_map_planned_changes", async () => {
   const { el, figures } = await mountMap({
     markdown: `${mapRange({ mermaid: MAP_FLOW, data })}\n${mapRange({ mermaid: MAP_SEQUENCE, data: sequenceData })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [flow, sequence] = unchecked<[HTMLElement, HTMLElement]>(figures());
   const node = (id: string) =>
     find<HTMLElement>({
@@ -29037,9 +29302,14 @@ test("test_normal_when_map_exported", async () => {
   const { figures } = await mountMap({
     markdown: `${mapRange({ args: '{"title": "全体の構成"}', mermaid: MAP_FLOW, data: MAP_DATA })}\n${mapRange({ mermaid: MAP_FLOW, data: MAP_DATA })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const figure = () => figures()[0] as HTMLElement;
   const stage = () =>
     find<HTMLElement>({ el: figure(), selector: ".mdmark-diagram-stage" });
@@ -29102,16 +29372,25 @@ test("test_normal_when_map_exported", async () => {
   await userEvent.click(
     find({ el: figure(), selector: '[data-export="svg"]' }),
   );
-  await vi.waitFor(() => expect(saved).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(1);
+  });
   await userEvent.click(button);
   await userEvent.click(
     find({ el: figure(), selector: '[data-export="png"]' }),
   );
-  await vi.waitFor(() => expect(saved).toHaveLength(2), { timeout: 5000 });
+  await vi.waitFor(
+    () => {
+      expect(saved).toHaveLength(2);
+    },
+    { timeout: 5000 },
+  );
   const second = figures()[1] as HTMLElement;
   await openMapExport(second);
   await userEvent.click(find({ el: second, selector: '[data-export="svg"]' }));
-  await vi.waitFor(() => expect(saved).toHaveLength(3));
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(3);
+  });
   // 検証: ファイル名
   expect(saved.map((item) => item.name)).toEqual([
     "全体の構成.svg",
@@ -29157,9 +29436,14 @@ test("test_normal_when_map_list_view", async () => {
   const { el, figures } = await mountMap({
     markdown: `# 見出し\n\n${mapRange({ mermaid: MAP_FLOW, data })}\n${mapRange({ mermaid: MAP_SEQUENCE })}\n${axisGridRange({ mermaid: MAP_GANTT, data: MAP_GANTT_DATA })}`,
   });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const [flow, sequence, gantt] = unchecked<
     [HTMLElement, HTMLElement, HTMLElement]
   >(figures());
@@ -29268,7 +29552,9 @@ test("test_error_when_map_png_unavailable", async () => {
   // 準備
   const saved = captureMapDownloads();
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
-    (callback: BlobCallback) => callback(null),
+    (callback: BlobCallback) => {
+      callback(null);
+    },
   );
   const errors: unknown[] = [];
   const onError = (event: ErrorEvent) => errors.push(event.error);
@@ -29293,7 +29579,9 @@ test("test_error_when_map_png_unavailable", async () => {
       el: figure,
       selector: '.mdmark-diagram-export [role="status"]',
     }).textContent ?? "";
-  await vi.waitFor(() => expect(status()).not.toBe(""));
+  await vi.waitFor(() => {
+    expect(status()).not.toBe("");
+  });
   // 検証: 保存せず、開いたまま案内する
   expect(saved).toHaveLength(0);
   expect(button.getAttribute("aria-expanded")).toBe("true");
@@ -29302,7 +29590,9 @@ test("test_error_when_map_png_unavailable", async () => {
   );
   // 実行・検証: 続けて SVG を選ぶと保存して閉じる
   await userEvent.click(find({ el: figure, selector: '[data-export="svg"]' }));
-  await vi.waitFor(() => expect(saved).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(1);
+  });
   expect(saved[0]?.name).toBe("全体の構成.svg");
   expect(button.getAttribute("aria-expanded")).toBe("false");
   // 検証: 例外を投げず、図が変わらない
@@ -29517,9 +29807,14 @@ const nodeAt = ({ figure, id }: { figure: Element; id: string }) => {
 test("test_normal_when_map_group_resized", async () => {
   // 準備
   const { el, figures } = await mountMap({ markdown: MAP_GROUP_SIZES });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const place = groupRect({ figure: flow(), id: "place" });
   const lib = groupRect({ figure: flow(), id: "lib" });
@@ -29603,9 +29898,14 @@ test("test_normal_when_map_group_resized", async () => {
   // 実行: もう一度 mount する
   const kept = groupRect({ figure: flow(), id: "place" });
   await remountMap({ el, markdown: MAP_GROUP_SIZES });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   // 検証: 変えた大きさと動かした位置のまま描く
   expect(groupRect({ figure: flow(), id: "place" })).toEqual(kept);
   // 実行: 「配置と選択を元に戻す」を押す
@@ -29631,9 +29931,14 @@ test("test_normal_when_map_group_resized", async () => {
 test("test_normal_when_map_fullscreen", async () => {
   // 準備
   const { el, figures } = await mountMap({ markdown: MAP_GROUP_SIZES });
-  await vi.waitFor(() => expect(figures()).toHaveLength(3), {
-    timeout: MAP_WAIT_MS,
-  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(3);
+    },
+    {
+      timeout: MAP_WAIT_MS,
+    },
+  );
   const flow = () => figures()[0] as HTMLElement;
   const er = () => figures()[1] as HTMLElement;
   const route = nodeAt({ figure: flow(), id: "route" });
@@ -29735,7 +30040,9 @@ test("test_normal_when_map_fullscreen", async () => {
   info.focus();
   const tip = () =>
     document.getElementById(info.getAttribute("aria-describedby") ?? "");
-  await vi.waitFor(() => expect(tip()?.hidden).toBe(false));
+  await vi.waitFor(() => {
+    expect(tip()?.hidden).toBe(false);
+  });
   await userEvent.keyboard("{Escape}");
   // 検証: 1 回目はツールチップだけを閉じる
   expect(tip()?.hidden).toBe(true);
@@ -29773,7 +30080,9 @@ test("test_normal_when_map_fullscreen", async () => {
     selector: '[data-tool="close"]',
   }).click();
   // 検証: モーダルを閉じ、変えた位置・大きさ・開閉を元の図へ反映する（選択・中へ入った状態・クエリ文字列は反映しない）
-  await vi.waitFor(() => expect(el.querySelector("dialog")).toBeNull());
+  await vi.waitFor(() => {
+    expect(el.querySelector("dialog")).toBeNull();
+  });
   expect(flow().querySelector(".map-group-title.is-current")).toBeNull();
   expect(nodeAt({ figure: flow(), id: "route" }).y).toBe(route.y + 40);
   expect(groupRect({ figure: flow(), id: "store" }).h).toBe(store.h + 24);
@@ -29931,7 +30240,9 @@ test("test_normal_when_wrap_toggled", async () => {
     el,
     selector: ".mdmark-code .mdmark-code-copy",
   }).click();
-  await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(writeText).toHaveBeenCalledTimes(1);
+  });
   expect(writeText.mock.calls[0]?.[0]).toBe(
     `const wrapped = "${"a".repeat(240)}";`,
   );
@@ -29941,7 +30252,9 @@ test("test_normal_when_wrap_toggled", async () => {
     pressed,
   }));
   handle.update({ markdown: WRAP_MARKDOWN });
-  await vi.waitFor(() => expect(toggles()).toHaveLength(3));
+  await vi.waitFor(() => {
+    expect(toggles()).toHaveLength(3);
+  });
   expect(
     wrapStatesOf(el).map(({ wrapped, pressed }) => ({ wrapped, pressed })),
   ).toEqual(before);
@@ -29954,7 +30267,9 @@ test("test_normal_when_wrap_toggled", async () => {
       config: { features: { syntax: false } },
     },
   });
-  await vi.waitFor(() => expect(toggles()).toHaveLength(3));
+  await vi.waitFor(() => {
+    expect(toggles()).toHaveLength(3);
+  });
   expect(wrapStatesOf(el).map((state) => state.pressed)).toEqual([
     "true",
     "false",
@@ -29963,7 +30278,9 @@ test("test_normal_when_wrap_toggled", async () => {
   // 実行・検証: 印刷の媒体では折り返しのボタンを表示しない
   try {
     await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
-    await vi.waitFor(() => expect(isShown(toggles()[0])).toBe(false));
+    await vi.waitFor(() => {
+      expect(isShown(toggles()[0])).toBe(false);
+    });
   } finally {
     await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
   }
@@ -30422,7 +30739,9 @@ const documentKeySizes = async (
   width: number;
 }> => {
   await vi.waitFor(
-    () => expect(el.querySelector('[data-group="lib"]')).not.toBeNull(),
+    () => {
+      expect(el.querySelector('[data-group="lib"]')).not.toBeNull();
+    },
     { timeout: MAP_WAIT_MS },
   );
   const figure = await waitMermaidFigure(el);
@@ -30501,9 +30820,9 @@ const documentKeyParts = (el: HTMLElement) => {
 
 /** details の summary を押し、開閉が終わるまで待つ */
 const toggleDetails = async (details: HTMLDetailsElement): Promise<void> => {
-  const toggled = new Promise((resolve) =>
-    details.addEventListener("toggle", resolve, { once: true }),
-  );
+  const toggled = new Promise((resolve) => {
+    details.addEventListener("toggle", resolve, { once: true });
+  });
   details.querySelector("summary")?.click();
   await toggled;
 };
@@ -30552,11 +30871,11 @@ test("test_normal_when_document_key_restores_states", async () => {
     el,
     selector: '[data-group-toggle="lib"]',
   }).click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   find<HTMLElement>({
     el: await waitMermaidFigure(el),
     selector: ".mdmark-diagram-resize",
@@ -30703,9 +31022,9 @@ test("test_error_when_map_module_not_found", async () => {
   // 実行
   expect(() => handles.push(mdmark.mount({ el, markdown }))).not.toThrow();
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(2),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(2);
+  });
   const codes = [...el.querySelectorAll<HTMLElement>("div.mdmark-code")];
   expect(codes).toHaveLength(2);
   for (const code of codes) {
@@ -30749,9 +31068,9 @@ test("test_normal_when_view_sort_order", async () => {
       ].join("\n"),
     },
   });
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll(".mdmark-view-switch")).toHaveLength(2),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll(".mdmark-view-switch")).toHaveLength(2);
+  });
   const [ordered, plain] = [
     ...el.querySelectorAll<HTMLElement>(".mdmark-view"),
   ];
@@ -30871,10 +31190,12 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
     }
     // 検証: 2 つの要素とも余白の列を本文に重ねる
     for (const el of els) {
-      await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(1));
-      await vi.waitFor(() =>
-        expect(el.getAttribute("data-comment-margin")).toBe("overlay"),
-      );
+      await vi.waitFor(() => {
+        expect(marginMarkers(el)).toHaveLength(1);
+      });
+      await vi.waitFor(() => {
+        expect(el.getAttribute("data-comment-margin")).toBe("overlay");
+      });
       const content = find<HTMLElement>({
         el,
         selector: ":scope > .mdmark-content",
@@ -30904,9 +31225,9 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
     markerOf({ el, quote: "テーマの変数" }).click();
     // 検証: マーカーが画面に入り、吹き出しが開く
     const theme = commentMarkOf({ el, quote: "テーマの変数" });
-    await vi.waitFor(() =>
-      expect(theme.getAttribute("aria-expanded")).toBe("true"),
-    );
+    await vi.waitFor(() => {
+      expect(theme.getAttribute("aria-expanded")).toBe("true");
+    });
     const themeRect = theme.getBoundingClientRect();
     expect(themeRect.top).toBeGreaterThanOrEqual(0);
     expect(themeRect.bottom).toBeLessThanOrEqual(window.innerHeight);
@@ -30914,7 +31235,9 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
     // 検証: 先頭へ戻るボタンは画面の右端と下端から 16px
     await scrollPageToEnd();
     const button = backToTopOf(el);
-    await vi.waitFor(() => expect(button.hidden).toBe(false));
+    await vi.waitFor(() => {
+      expect(button.hidden).toBe(false);
+    });
     const rect = button.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     expect(
@@ -30931,9 +31254,9 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
     await page.viewport(1280, 844);
     setElementWidth({ el, width: 1000 });
     // 検証: 余白の列を戻し、余白のマーカーを余白の列の中に出す
-    await vi.waitFor(() =>
-      expect(el.hasAttribute("data-comment-margin")).toBe(false),
-    );
+    await vi.waitFor(() => {
+      expect(el.hasAttribute("data-comment-margin")).toBe(false);
+    });
     const margin = find<HTMLElement>({
       el,
       selector: ":scope > .mdmark-comment-margin",
@@ -31002,9 +31325,9 @@ test("test_normal_when_table_code_wrapped", async () => {
   // 実行
   await mountTracked({ el, opts: { markdown: LONG_CODE_TABLE_MARKDOWN } });
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelectorAll("td code.mdmark-code-wrap")).toHaveLength(2),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("td code.mdmark-code-wrap")).toHaveLength(2);
+  });
   const codes = [
     ...el.querySelectorAll<HTMLElement>("tbody td:nth-child(2) code"),
   ];

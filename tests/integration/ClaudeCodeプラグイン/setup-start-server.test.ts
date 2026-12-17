@@ -23,12 +23,14 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve();
+          }),
+        ),
+    ),
   );
 });
 
@@ -94,7 +96,9 @@ const journal = (unit: string) =>
     execFile(
       "journalctl",
       ["--user", "-u", unit, "--no-pager", "-o", "cat"],
-      (...[_error, stdout]) => resolve(String(stdout)),
+      (...[_error, stdout]) => {
+        resolve(String(stdout));
+      },
     );
   });
 

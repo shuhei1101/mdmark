@@ -1,9 +1,6 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import type {
-  MdmarkViewItem,
-  MdmarkViewItemClickDetail,
-} from "../../../src/index.ts";
+import type { MdmarkViewItem } from "../../../src/index.ts";
 
 /** ビューのカスタム要素のプロパティ */
 type ViewElement = HTMLElement & {
@@ -35,7 +32,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -82,9 +81,9 @@ const drawView = async (): Promise<ViewElement> => {
   element.items = items();
   element.group = "状態";
   element.filter = { 担当: "select" };
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-view")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view")).not.toBeNull();
+  });
   return element;
 };
 
@@ -143,7 +142,9 @@ test("test_normal", async () => {
   expect(shownKeys(element)).toEqual(["T1", "T4"]);
   // 実行: 項目を指定し直す
   element.items = [...items()];
-  await vi.waitFor(() => expect(shownKeys(element)).toEqual(["T1", "T4"]));
+  await vi.waitFor(() => {
+    expect(shownKeys(element)).toEqual(["T1", "T4"]);
+  });
   // 検証: 表形式と絞り込みの選択が残る
   expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
     false,
@@ -156,7 +157,7 @@ test("test_normal_when_item_clicked", async () => {
   const element = await drawView();
   const keys: string[] = [];
   element.addEventListener("mdmark-item-click", (event) => {
-    keys.push((event as CustomEvent<MdmarkViewItemClickDetail>).detail.key);
+    keys.push(event.detail.key);
   });
   // 実行: ボードの T2 の項目を押す
   element
@@ -217,11 +218,13 @@ test("test_error_when_data_invalid", async () => {
     );
     element.columns = ["タイトル", "状態", "担当"];
     // 実行
-    expect(() => assign(element)).not.toThrow();
+    expect(() => {
+      assign(element);
+    }).not.toThrow();
     // 検証
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
     const notice = element.querySelector(".mdmark-notice");
     expect(notice?.getAttribute("role")).toBe("status");
     expect(notice?.textContent).toContain("この箇所を表示できません");
@@ -233,9 +236,9 @@ test("test_error_when_data_invalid", async () => {
     element.items = items();
     element.group = "状態";
     // 検証
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-view")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-view")).not.toBeNull();
+    });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
   }
 });
@@ -253,7 +256,7 @@ test("test_normal_when_card_rendered", async () => {
   const rendered: MdmarkViewItem[] = [];
   const keys: string[] = [];
   element.addEventListener("mdmark-item-click", (event) => {
-    keys.push((event as CustomEvent<MdmarkViewItemClickDetail>).detail.key);
+    keys.push(event.detail.key);
   });
   // 実行
   element.columns = ["タイトル", "状態", "担当"];
@@ -274,9 +277,9 @@ test("test_normal_when_card_rendered", async () => {
     return card;
   };
   element.selected = "T2";
-  await vi.waitFor(() =>
-    expect(element.querySelectorAll("div.app-card")).toHaveLength(5),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelectorAll("div.app-card")).toHaveLength(5);
+  });
   const cardOf = (key: string): HTMLElement => {
     const card = element.querySelector<HTMLElement>(
       `.mdmark-view-card[data-key="${key}"]`,
@@ -312,7 +315,9 @@ test("test_normal_when_card_rendered", async () => {
   expect(selectedRows()).toEqual(["T2"]);
   // 実行: 選択中を T3 に移す
   element.selected = "T3";
-  await vi.waitFor(() => expect(selectedRows()).toEqual(["T3"]));
+  await vi.waitFor(() => {
+    expect(selectedRows()).toEqual(["T3"]);
+  });
   // 検証: 表示していたビューのまま
   expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
     false,
@@ -355,9 +360,9 @@ test("test_normal_when_columns_ordered", async () => {
   element.group = "状態";
   element.order = ["未着手", "進行中", "完了"];
   element.columnEmptyText = { 進行中: "この工程の項目はありません。" };
-  await vi.waitFor(() =>
-    expect(element.querySelectorAll(".mdmark-view-column")).toHaveLength(4),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelectorAll(".mdmark-view-column")).toHaveLength(4);
+  });
   // 検証: order の順・0 件の列・order に無い値の列
   expect(boardColumns(element)).toEqual([
     { name: "未着手", count: "2", empty: undefined },
@@ -392,9 +397,9 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   element.viewSwitch = false;
   element.filterDrawer = false;
   element.stackMaxWidth = 767;
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-view-board")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
+  });
   const board = (): HTMLElement => {
     const found = element.querySelector<HTMLElement>(".mdmark-view-board");
     if (!found) {
@@ -421,9 +426,9 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   card?.focus();
   element.style.width = "600px";
   // 検証: 縦に 1 列に並び、横のスクロールが無い
-  await vi.waitFor(() =>
-    expect(board().classList.contains("is-stacked")).toBe(true),
-  );
+  await vi.waitFor(() => {
+    expect(board().classList.contains("is-stacked")).toBe(true);
+  });
   const tops = columnTops();
   expect(tops).toEqual([...tops].sort((...[a, b]) => a - b));
   expect(new Set(tops).size).toBe(tops.length);
@@ -432,9 +437,9 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   // 実行: 幅を 1000px に戻す
   element.style.width = "1000px";
   // 検証: 横に並び、フォーカスを持ったまま
-  await vi.waitFor(() =>
-    expect(board().classList.contains("is-stacked")).toBe(false),
-  );
+  await vi.waitFor(() => {
+    expect(board().classList.contains("is-stacked")).toBe(false);
+  });
   expect(new Set(columnTops()).size).toBe(1);
   expect(document.activeElement).toBe(card);
 });
@@ -496,7 +501,7 @@ test("test_normal_when_board_dragged", async () => {
     element.style.width = "600px";
     const keys: string[] = [];
     element.addEventListener("mdmark-item-click", (event) => {
-      keys.push((event as CustomEvent<MdmarkViewItemClickDetail>).detail.key);
+      keys.push(event.detail.key);
     });
     element.columns = ["タイトル", "状態", "担当"];
     element.items = wide();
@@ -504,9 +509,9 @@ test("test_normal_when_board_dragged", async () => {
     if (dragScroll !== undefined) {
       element.dragScroll = dragScroll;
     }
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-view-board")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
+    });
     const board = element.querySelector<HTMLElement>(".mdmark-view-board");
     if (!board) {
       throw new Error("ボードが無い");
@@ -597,9 +602,9 @@ test("test_normal_when_sort_order_specified", async () => {
     default: "table",
     sortOrder: SORT_ORDER,
   });
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-view-table")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view-table")).not.toBeNull();
+  });
   const state = sortHead({ element, index: 1 });
   // 実行・検証: 状態の列の見出しを 2 回押す
   state.button.click();
@@ -637,9 +642,9 @@ test("test_error_when_sort_order_invalid", async () => {
       }),
     ).not.toThrow();
     // 検証
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
     const notice = element.querySelector(".mdmark-notice");
     expect(notice?.textContent).toContain("この箇所を表示できません");
     expect(notice?.innerHTML).toContain("<code>sortOrder</code>");

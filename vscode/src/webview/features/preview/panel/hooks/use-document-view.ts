@@ -19,7 +19,9 @@ export const useDocumentView = ({
         return;
       }
       view.attach(element);
-      return () => view.detach();
+      return () => {
+        view.detach();
+      };
     };
     return { view, documentRef };
   });

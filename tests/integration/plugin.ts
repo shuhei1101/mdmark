@@ -120,10 +120,16 @@ const childEnv = (
 export const findFreePort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) =>
-    server.listen(0, LISTEN_HOST, () => resolve()),
+    server.listen(0, LISTEN_HOST, () => {
+      resolve();
+    }),
   );
   const address = server.address();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
   if (address === null || typeof address === "string") {
     throw new Error("空いているポートを取れなかった");
   }
@@ -152,7 +158,9 @@ const launch = ({
     stderr += chunk.toString("utf8");
   });
   const exited = new Promise<number>((resolve) => {
-    child.once("close", (code) => resolve(code ?? -1));
+    child.once("close", (code) => {
+      resolve(code ?? -1);
+    });
   });
   return { child, stdout: () => stdout, stderr: () => stderr, exited };
 };

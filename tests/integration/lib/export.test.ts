@@ -310,7 +310,9 @@ test("test_normal_when_tooltip_placement", async () => {
   await page.waitForSelector(".zq-term");
   // 持ち主を画面の中ほどへスクロールし、ポインターを乗せる
   const term = page.locator(".zq-term");
-  await term.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await term.evaluate((element) => {
+    element.scrollIntoView({ block: "center" });
+  });
   await term.hover();
   const rects = await page.evaluate(() => {
     const word = document.querySelector(".zq-term");
@@ -324,7 +326,9 @@ test("test_normal_when_tooltip_placement", async () => {
   // map の ER 図のテーブルの説明のマーカーにポインターを乗せると、ツールチップをテーブルの上に出す
   await page.waitForSelector(".zq-diagram .zq-diagram-info");
   const info = page.locator(".zq-diagram .zq-diagram-info");
-  await info.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await info.evaluate((element) => {
+    element.scrollIntoView({ block: "center" });
+  });
   await info.hover();
   const tableRects = await info.evaluate((element) => {
     const tip = document.getElementById(

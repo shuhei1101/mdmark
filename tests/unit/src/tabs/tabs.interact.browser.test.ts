@@ -289,7 +289,9 @@ test("test_save_tab_choice_when_storage_unavailable", async () => {
   const restore = blockLocalStorage();
   try {
     // 実行・検証
-    expect(() => saveTabChoice({ group: "os", name: "Windows" })).not.toThrow();
+    expect(() => {
+      saveTabChoice({ group: "os", name: "Windows" });
+    }).not.toThrow();
     expect(warn).toHaveBeenCalledTimes(1);
   } finally {
     restore();
@@ -368,7 +370,9 @@ test("test_reveal_tab_target_when_outside", async () => {
     throw new Error("見出しが無い");
   }
   // 実行・検証
-  expect(() => revealTabTarget(heading)).not.toThrow();
+  expect(() => {
+    revealTabTarget(heading);
+  }).not.toThrow();
   expect(selectedTitle({ root, index: 0 })).toBe("macOS");
 });
 
@@ -698,7 +702,9 @@ test("test_reveal_selected_tab_when_not_laid_out", async () => {
   holder.innerHTML = overflowTablistHtml(6);
   const tablist = tablistOf(holder);
   // 実行・検証
-  expect(() => revealSelectedTab(tablist)).not.toThrow();
+  expect(() => {
+    revealSelectedTab(tablist);
+  }).not.toThrow();
   expect(tablist.scrollLeft).toBe(0);
 });
 

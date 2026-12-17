@@ -1295,7 +1295,9 @@ const readKind = ({
       const context: GanttContext = { state, section: undefined, tasks: [] };
       const firstWord = eachLine({
         source,
-        read: (line) => readGanttLine({ context, line }),
+        read: (line) => {
+          readGanttLine({ context, line });
+        },
         state,
       });
       addGanttTasks(context);
@@ -1305,7 +1307,9 @@ const readKind = ({
       const context = { state, section: undefined, period: undefined };
       return eachLine({
         source,
-        read: (line) => readTimelineLine({ context, line }),
+        read: (line) => {
+          readTimelineLine({ context, line });
+        },
         state,
       });
     }
@@ -1322,7 +1326,9 @@ const readKind = ({
       };
       return eachLine({
         source,
-        read: (line) => readGitLine({ context, line }),
+        read: (line) => {
+          readGitLine({ context, line });
+        },
         state,
       });
     }
@@ -1330,7 +1336,9 @@ const readKind = ({
       const context = { state, section: undefined };
       return eachLine({
         source,
-        read: (line) => readJourneyLine({ context, line }),
+        read: (line) => {
+          readJourneyLine({ context, line });
+        },
         state,
       });
     }
@@ -1357,7 +1365,9 @@ const readBlock = ({
   const context: BlockContext = { state, stack: [], seen: new Set() };
   const firstWord = eachLine({
     source,
-    read: (line) => readBlockLine({ context, line }),
+    read: (line) => {
+      readBlockLine({ context, line });
+    },
     state,
   });
   for (const order of context.stack) {

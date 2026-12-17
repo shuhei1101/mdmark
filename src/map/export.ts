@@ -118,7 +118,12 @@ const createDefaultStyles = (): DefaultStyles => {
     cache.set(key, style);
     return style;
   };
-  return { of, dispose: () => frame.remove() };
+  return {
+    of,
+    dispose: () => {
+      frame.remove();
+    },
+  };
 };
 
 /** 計算した値の `url()` を、図の中の `#` を指すものは `url('#…')`（属性の中で逃がされない引用符）に戻し、外を指すものがあれば undefined にする */
@@ -353,8 +358,12 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
 const loadImage = (svg: string): Promise<HTMLImageElement> =>
   new Promise((...[resolve, reject]) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("SVG を画像として読み込めません"));
+    image.onload = () => {
+      resolve(image);
+    };
+    image.onerror = () => {
+      reject(new Error("SVG を画像として読み込めません"));
+    };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
 
@@ -376,7 +385,9 @@ export const exportMapPng = async (
   }
   return new Promise((resolve) => {
     try {
-      canvas.toBlob((blob) => resolve(blob), "image/png");
+      canvas.toBlob((blob) => {
+        resolve(blob);
+      }, "image/png");
     } catch {
       resolve(null);
     }
@@ -391,7 +402,9 @@ const save = ({ blob, name }: { blob: Blob; name: string }): void => {
   link.download = name;
   link.click();
   // ダウンロードの開始は非同期のため、URL の解放は次のタスクまで遅らせる
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 };
 
 /** 範囲の図の枠の書き出すボタンに、「SVG」「PNG」の要素の開閉と保存を付け、片付ける関数を返却する */

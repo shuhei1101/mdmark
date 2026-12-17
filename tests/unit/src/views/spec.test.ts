@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type * as ViewSpecModule from "../../../../src/views/spec.ts";
 
 /** ビューの引数の検査を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSpec = () => import("../../../../src/views/spec.ts");
@@ -21,7 +22,9 @@ afterEach(() => {
 // 合う引数では投げない（正常系）
 test("test_check_view_options", async () => {
   // 準備
-  const { checkViewOptions } = await loadSpec();
+  const checkViewOptions: typeof ViewSpecModule.checkViewOptions = (
+    await loadSpec()
+  ).checkViewOptions;
   const el = new HTMLElement();
   const opts = {
     ...VALID,
@@ -32,13 +35,17 @@ test("test_check_view_options", async () => {
     sortOrder: { 状態: { 未着手: 1, 完了: 4 } },
   };
   // 実行・検証
-  expect(() => checkViewOptions({ el, ...opts })).not.toThrow();
+  expect(() => {
+    checkViewOptions({ el, ...opts });
+  }).not.toThrow();
 });
 
 // 合わない引数ごとに名前を含めて投げる（異常系）
 test("test_check_view_options_when_invalid", async () => {
   // 準備
-  const { checkViewOptions } = await loadSpec();
+  const checkViewOptions: typeof ViewSpecModule.checkViewOptions = (
+    await loadSpec()
+  ).checkViewOptions;
   const el = new HTMLElement();
   const cases: Array<{ opts: Record<string, unknown>; name: string }> = [
     { opts: { ...VALID, columns: [] }, name: "columns" },
@@ -71,8 +78,12 @@ test("test_check_view_options_when_invalid", async () => {
   // 実行・検証
   for (const { opts, name } of cases) {
     const options = { el, ...opts };
-    expect(() => checkViewOptions(options)).toThrow(TypeError);
-    expect(() => checkViewOptions(options)).toThrow(name);
+    expect(() => {
+      checkViewOptions(options);
+    }).toThrow(TypeError);
+    expect(() => {
+      checkViewOptions(options);
+    }).toThrow(name);
   }
 });
 

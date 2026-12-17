@@ -207,9 +207,9 @@ const attachCodeBlock = ({
     ) as HTMLButtonElement;
     line.prepend(toggle);
     toggles.set(index, toggle);
-    codeFoldSetters.set(toggle, (open) =>
-      setFolded({ index, value: !open, nested: false }),
-    );
+    codeFoldSetters.set(toggle, (open) => {
+      setFolded({ index, value: !open, nested: false });
+    });
   });
   apply();
 

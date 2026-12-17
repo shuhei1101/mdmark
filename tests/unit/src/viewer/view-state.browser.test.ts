@@ -107,7 +107,11 @@ const growFirstParagraph = ({
 /** ResizeObserver の呼び出しを待つ */
 const nextFrames = () =>
   new Promise<void>((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
   );
 
 // 位置へスクロールし、描いた後に高さが変わっても位置へ合わせる（正常系）

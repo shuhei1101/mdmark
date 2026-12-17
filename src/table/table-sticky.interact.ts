@@ -271,7 +271,9 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
   const modes = new Map<HTMLTableElement, StickyMode>();
   /** 表ごとの留める位置（px）。付けたときと大きさが変わったときだけ求め、スクロールでは保持した値を使用する */
   const stickyTops = new Map<HTMLTableElement, number>();
-  const observer = new ResizeObserver(() => updateAll());
+  const observer = new ResizeObserver(() => {
+    updateAll();
+  });
   const observed = new Set<Element>();
   /** 表の留め方とスクロールする場所を選び直し、留め方が変わった表は前の留め方の CSS 変数を取り除く */
   const chooseMode = (table: HTMLTableElement): StickyMode => {

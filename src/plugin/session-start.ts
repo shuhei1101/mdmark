@@ -88,7 +88,9 @@ export const runSessionStart = async ({
 if (import.meta.main) {
   process.exitCode = await runSessionStart({
     env: process.env,
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
     root: dirname(dirname(fileURLToPath(import.meta.url))),
   });
 }
