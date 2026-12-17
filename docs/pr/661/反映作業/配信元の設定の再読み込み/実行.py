@@ -19,7 +19,9 @@ if args not in ([], ["--dry-run"]):
 subprocess.run(["git", "-C", str(DEVELOP_WORKTREE), "fetch", "origin", "--quiet"], check=True)
 behind = subprocess.run(
     ["git", "-C", str(DEVELOP_WORKTREE), "rev-list", "--count", "HEAD..origin/develop"],
-    check=True, capture_output=True, text=True,
+    check=True,
+    capture_output=True,
+    text=True,
 ).stdout.strip()
 expected = file_tab_titles()
 print("前提確認: ok")
@@ -41,7 +43,9 @@ if dry_run:
 # 適用
 if behind != "0":
     result = subprocess.run(
-        ["git", "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"], capture_output=True, text=True
+        ["git", "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
+        capture_output=True,
+        text=True,
     )
     if result.returncode != 0:
         print("develop の worktree の最新化: failed")
@@ -53,7 +57,11 @@ if not expected:
     print("nav の有無: failed")
     print("develop の worktree の project-index.yaml に nav がありません", file=sys.stderr)
     sys.exit(1)
-check = json.loads(call_admin("check_project", {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"}))
+check = json.loads(
+    call_admin(
+        "check_project", {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"}
+    )
+)
 if check.get("violations"):
     print("check_project: failed")
     print(json.dumps(check["violations"], ensure_ascii=False), file=sys.stderr)

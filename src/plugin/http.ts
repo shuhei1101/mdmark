@@ -71,7 +71,7 @@ const readServeSettings = async (
 const readServeLocation = async (env: NodeJS.ProcessEnv): Promise<string> => {
   const settings = await readServeSettings(env);
   return describeServerLocation({
-    launcher: env.MDMARK_LAUNCHER,
+    launcher: env["MDMARK_LAUNCHER"],
     unit: readUnitName(settings),
     session: readSessionName(settings),
   });

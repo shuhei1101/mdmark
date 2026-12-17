@@ -1,5 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import type { Mark } from "../render/marks.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   featureOn,
@@ -84,8 +85,8 @@ const openSection = ({
     id: String(token.attrGet("id") ?? ""),
     title: TITLE_MARKER,
     open:
-      typeof section?.options.open === "boolean"
-        ? section.options.open
+      typeof section?.options["open"] === "boolean"
+        ? section.options["open"]
         : markDefaults("section").open,
     toggle: false,
     anchor: false,
@@ -111,7 +112,7 @@ const readHeading = ({
   tokens: Token[];
   index: number;
 }): number => {
-  const token: Token = tokens[index];
+  const token: Token = defined(tokens[index]);
   const level = Number(token.tag.slice(1));
   closeDeeper({ writer, level });
   const inline = tokens[index + 1];
@@ -137,7 +138,7 @@ export const wrapSections = (state: StateCore): void => {
   const tokens = state.tokens;
   const writer: SectionWriter = { state, out: [], levels: [], tabBases: [] };
   for (let index = 0; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     const boundary = tabBoundaryOf(token);
     if (boundary !== undefined) {
       readTabBoundary({ writer, boundary });

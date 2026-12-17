@@ -61,8 +61,8 @@ const importByUrl: SyntaxImport = (url) => import(/* @vite-ignore */ url);
 /** 既定のエクスポートが mermaid の構造か */
 const isMermaidModule = (value: unknown): value is MermaidModule =>
   isRecord(value) &&
-  typeof value.initialize === "function" &&
-  typeof value.render === "function";
+  typeof value["initialize"] === "function" &&
+  typeof value["render"] === "function";
 
 /** HTML の最初の要素を作る */
 const elementFromHtml = (html: string): HTMLElement => {
@@ -145,10 +145,11 @@ export const mermaidThemeVariables = ({
       base[key] = cssColorToHex({ scope, name });
     }
     const style = getComputedStyle(scope);
-    base.fontFamily = style.getPropertyValue("--mdmark-font-body").trim();
-    base.fontSize = style.fontSize;
+    base["fontFamily"] = style.getPropertyValue("--mdmark-font-body").trim();
+    base["fontSize"] = style.fontSize;
     // 円グラフの扇形を、凡例と同じ不透明な系列の色で塗る
-    base.pieOpacity = "1";
+    // 円グラフの扇形を、凡例と同じ不透明な系列の色で塗る
+    base["pieOpacity"] = "1";
   }
   return {
     ...base,
@@ -458,7 +459,7 @@ export const attachMermaid = ({
     const byLoader = loadMermaidByLoader();
     if (byLoader !== undefined) {
       try {
-        const loaded = (await byLoader).default;
+        const loaded = (await byLoader)["default"];
         if (isMermaidModule(loaded)) {
           return loaded;
         }

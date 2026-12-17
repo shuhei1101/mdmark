@@ -35,9 +35,9 @@ const SAMPLE_MARKDOWN = `# リリースの手順
 /** パネルのストーリーの引数 */
 type PanelStoryArgs = {
   /** 読み込む配布物の URL。無ければバージョンを決められない */
-  distJs?: string;
+  distJs?: string | undefined;
   /** 読み込むバージョン */
-  version?: string;
+  version?: string | undefined;
   /** 配布物を読み込む関数 */
   load: (url: string) => Promise<Mdmark>;
   /** `ready` を受けた後に送信する拡張機能のメッセージ */

@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { SectionStates } from "../../../../src/section/section.interact.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
@@ -170,10 +171,10 @@ test("test_attach_sections_when_row_detail", async () => {
   );
   expect(toggles).toHaveLength(1);
   const rows = root.querySelectorAll("tbody tr:not(.mdmark-row-detail)");
-  expect(rows[1]?.contains(toggles[0])).toBe(true);
+  expect(rows[1]?.contains(defined(toggles[0]))).toBe(true);
   const detail = root.querySelector<HTMLElement>("tr.mdmark-row-detail");
   expect(detail?.hasAttribute("hidden")).toBe(true);
-  toggles[0].click();
+  defined(toggles[0]).click();
   expect(detail?.hasAttribute("hidden")).toBe(false);
 });
 

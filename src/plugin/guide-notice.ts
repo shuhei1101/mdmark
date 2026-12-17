@@ -39,7 +39,7 @@ export const noticeHead = ({
   prompt,
 }: NoticeInput): NoticeHead | null => {
   if (hook_event_name === "PreToolUse") {
-    const path = isRecord(tool_input) ? tool_input.file_path : undefined;
+    const path = isRecord(tool_input) ? tool_input["file_path"] : undefined;
     if (typeof path === "string" && isMarkMarkdown(path)) {
       return { trigger: "file", fileName: basename(path) };
     }

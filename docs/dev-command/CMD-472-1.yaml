@@ -20,6 +20,7 @@ categories:
   - name: 取り込み後の追従（pull 後）
     prerequisites:
       - Node.js v24
+      - uv（Python の検査の依存を入れるとき。Python 3.14 は uv が取得する）
     commands: |-
       ```bash
       npm ci
@@ -36,11 +37,17 @@ categories:
       ```bash
       npm --prefix vscode ci
       ```
-    effects: '`node_modules/` を `package-lock.json` のとおりに再作成する。`.git/hooks` に Git フックを入れない。`npm ci --prefix tools/eslint` は `tools/eslint/node_modules/` を再作成する（無いままでも `npm run lint:eslint` が起動の前に入れる）'
+
+      Python の検査の依存（`pyproject.toml`・`uv.lock`）が変わった取り込みの後は、ロックのとおりに入れ直す（入れなくても `npm run lint:py`・`npm run typecheck:py` の `uv run` が起動の前に入れる）。
+
+      ```bash
+      uv sync --locked
+      ```
+    effects: '`node_modules/` を `package-lock.json` のとおりに再作成する。`.git/hooks` に Git フックを入れない。`npm ci --prefix tools/eslint` は `tools/eslint/node_modules/` を再作成する（無いままでも `npm run lint:eslint` が起動の前に入れる）。`uv sync --locked` は `.venv/` を `uv.lock` のとおりに作り直し、`pyproject.toml` とロックが合わないと失敗する'
     verification:
       state: 済
       date: '2026-11-08'
-      detail: 'lefthook を除いた作業ツリーで `npm ci` を実行し、終了コード 0 で終わり、`.git/hooks` の pre-commit・pre-push の更新時刻が変わらず、`node_modules/` に lefthook が入らないことを確認した。`tools/eslint/node_modules/` が無いまま `npm run lint:eslint` を実行し、`npm ci --prefix tools/eslint` で入れてから ESLint が終了コード 0 で終わることを確認した。`npm --prefix vscode ci` も終了コード 0 で終わった'
+      detail: 'lefthook を除いた作業ツリーで `npm ci` を実行し、終了コード 0 で終わり、`.git/hooks` の pre-commit・pre-push の更新時刻が変わらず、`node_modules/` に lefthook が入らないことを確認した。`tools/eslint/node_modules/` が無いまま `npm run lint:eslint` を実行し、`npm ci --prefix tools/eslint` で入れてから ESLint が終了コード 0 で終わることを確認した。`npm --prefix vscode ci` も終了コード 0 で終わった。2026-12-18 に `uv sync --locked` が uv 0.10.12 で終了コード 0 で終わり、`.venv/` に basedpyright・ruff が入ることを確認した'
   - name: 依存の追加・更新・削除
     commands: |-
       バージョンを完全一致で固定して追加・更新する。
@@ -54,11 +61,23 @@ categories:
       ```bash
       npm uninstall {パッケージ}
       ```
-    effects: '`package.json` と `package-lock.json` を書き換える'
+
+      Python の検査の依存は、バージョンを完全一致で固定して開発の依存に追加・更新する。
+
+      ```bash
+      uv add --dev {パッケージ}=={バージョン}
+      ```
+
+      削除する。
+
+      ```bash
+      uv remove --dev {パッケージ}
+      ```
+    effects: '`package.json` と `package-lock.json` を書き換える。`uv add`・`uv remove` は `pyproject.toml` と `uv.lock` を書き換える'
     verification:
       state: 済
       date: '2026-10-13'
-      detail: 追加は vitest・esbuild・typescript・@biomejs/biome・@types/node で、削除するのは作業ツリーの記録で `@types/node` を削除し、`package.json` から消えることを確認した
+      detail: 追加は vitest・esbuild・typescript・@biomejs/biome・@types/node で、削除するのは作業ツリーの記録で `@types/node` を削除し、`package.json` から消えることを確認した。2026-12-18 に、`pyproject.toml`・`uv.lock` を一時フォルダにコピーして `uv add --dev pytest==9.0.2` で両方に行が入り、`uv remove --dev pytest` で両方から消えることを確認した
   - name: 起動・停止
     prerequisites:
       - '`npm ci` で依存を入れてある'
@@ -177,10 +196,18 @@ categories:
 
       一覧に行を持つファイルを改名・移動したら、同じ commit で一覧の更新前のパスの行のキーを更新後のパスに書き換える。
       分割したら、更新前の行の件数を分けたファイルの行へ分け、合計を増やさない。
+
+      `docs/pr/` の Python の型の違反を修正したら、basedpyright のベースライン（`.basedpyright/baseline.json`）を書き出して修正と同じ commit に入れる。
+
+      ```bash
+      uv run basedpyright --writebaseline
+      ```
+
+      ruff の違反を修正したら、`pyproject.toml` の `[tool.ruff.lint.per-file-ignores]` のそのファイルの行から違反が無くなった規則を削除し、`npm run lint:py` が通ることを確認する。スクリプトを改名・移動したら、同じ commit でベースラインを書き出し直し、`per-file-ignores` の行のパスを書き換える。
     effects: '`npm run fixtures:mermaid` は `tests/fixtures/mermaid-svg/` の 9 つの SVG を上書きする。
 
 
-      `--prune-suppressions` は除外の一覧から発生しなくなった件数を削除し、`--suppress-rule` は指定した規則の今の違反を一覧に加える。どちらも `tools/eslint/eslint-suppressions.json` だけを書き換える。
+      `--prune-suppressions` は除外の一覧から発生しなくなった件数を削除し、`--suppress-rule` は指定した規則の今の違反を一覧に加える。どちらも `tools/eslint/eslint-suppressions.json` だけを書き換える。`basedpyright --writebaseline` は `.basedpyright/baseline.json` だけを書き換える。
 
       アイコンの書き出しのコマンドは `vscode/icon.png` を上書きする。
 

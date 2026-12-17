@@ -19,7 +19,7 @@ export const renderRowDetail = ({
   /** 行の先頭のセルの文字 */
   label: string;
   /** 詳細が開いているか（既定 `false`） */
-  open?: boolean;
+  open?: boolean | undefined;
   /** 開閉のボタンを付けるか（既定 `true`） */
   toggle?: boolean;
   /** 詳細の中身の HTML（`SLOT_MARKER` を指定できる） */

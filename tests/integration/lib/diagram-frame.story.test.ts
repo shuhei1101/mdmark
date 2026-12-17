@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { unchecked } from "../../unchecked.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -445,12 +445,14 @@ test("test_resized", async () => {
     ),
   );
   const strip = {
-    height: handleBox.height,
-    belowViewport: handleBox.top >= viewportBox.bottom - 1,
-    barWidth: barBox.width,
-    barHeight: barBox.height,
+    height: defined(handleBox).height,
+    belowViewport: defined(handleBox).top >= defined(viewportBox).bottom - 1,
+    barWidth: defined(barBox).width,
+    barHeight: defined(barBox).height,
     barOffset: Math.abs(
-      barBox.left + barBox.width / 2 - (handleBox.left + handleBox.width / 2),
+      defined(barBox).left +
+        defined(barBox).width / 2 -
+        (defined(handleBox).left + defined(handleBox).width / 2),
     ),
   };
   expect(strip.height).toBeGreaterThanOrEqual(24);
@@ -793,7 +795,7 @@ test("test_map_diff_legend", async () => {
     .locator(".mdmark-diagram-legend .mdmark-diagram-legend-change")
     .evaluateAll((samples) =>
       samples.map((sample) => ({
-        change: (sample as HTMLElement).dataset.change,
+        change: (sample as HTMLElement).dataset["change"],
         label: sample.parentElement?.textContent?.trim(),
         style: getComputedStyle(sample).borderTopStyle,
       })),

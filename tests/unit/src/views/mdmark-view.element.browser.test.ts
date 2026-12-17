@@ -98,7 +98,7 @@ const shownKeys = (element: HTMLElement): string[] => {
   ]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 };
 
 // 登録する前に代入したプロパティで描く（正常系）
@@ -176,7 +176,7 @@ test("test_render_now", async () => {
   expect(element.children).toHaveLength(1);
   expect(element.firstElementChild?.classList.contains("mdmark")).toBe(true);
   const cards = [...element.querySelectorAll<HTMLElement>(".mdmark-view-card")];
-  expect(cards.map((card) => card.dataset.key).sort()).toEqual([
+  expect(cards.map((card) => card.dataset["key"]).sort()).toEqual([
     "T1",
     "T2",
     "T3",
@@ -297,7 +297,7 @@ type CardViewElement = ViewElement & {
 const starCard = (item: { key: string }) => {
   const card = document.createElement("div");
   card.className = "app-card";
-  card.dataset.item = item.key;
+  card.dataset["item"] = item.key;
   const star = document.createElement("button");
   star.type = "button";
   star.className = "app-star";
@@ -376,7 +376,7 @@ test("test_render_now_when_selected_reassigned", async () => {
     ...element.querySelectorAll<HTMLElement>(
       '.mdmark-view-table tr[aria-selected="true"]',
     ),
-  ].map((row) => row.dataset.key);
+  ].map((row) => row.dataset["key"]);
   expect(selectedRows).toEqual(["T3"]);
   expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
     false,
@@ -586,7 +586,7 @@ test("test_render_now_when_sort_order", async () => {
     notices.push(element.querySelector(".mdmark-notice")?.innerHTML ?? "");
   }
   // 検証
-  expect(first?.sortOrder).toEqual({ 状態: { 未着手: 1, 完了: 4 } });
+  expect(first?.["sortOrder"]).toEqual({ 状態: { 未着手: 1, 完了: 4 } });
   for (const notice of notices) {
     expect(notice).toContain("この箇所を表示できません");
     expect(notice).toContain("<code>sortOrder</code>");

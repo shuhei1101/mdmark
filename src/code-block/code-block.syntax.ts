@@ -120,31 +120,31 @@ export const readCodeSpec = ({
   const warnings: WarningItem[] = [];
   // `lines` は `true` か `{ start }` で行番号を出す
   const { lines } = spec;
-  const start = isRecord(lines) ? lines.start : undefined;
+  const start = isRecord(lines) ? lines["start"] : undefined;
   const lineStart = typeof start === "number" ? start : 1;
   const highlights = readLineNumbers({
     key: "highlight",
-    entries: spec.highlight,
+    entries: spec["highlight"],
     lineStart,
     lineCount,
     warnings,
   });
   const folds = readLineNumbers({
     key: "fold",
-    entries: spec.fold,
+    entries: spec["fold"],
     lineStart,
     lineCount,
     warnings,
   });
   return {
-    title: typeof spec.title === "string" ? spec.title : "",
+    title: typeof spec["title"] === "string" ? spec["title"] : "",
     lineNumbers: lines !== undefined,
     lineStart,
-    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
-    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
+    wrap: typeof spec["wrap"] === "boolean" ? spec["wrap"] : codeDefaults.wrap,
+    raw: typeof spec["raw"] === "boolean" ? spec["raw"] : codeDefaults.raw,
     treeWarning:
-      typeof spec.tree_warning === "boolean"
-        ? spec.tree_warning
+      typeof spec["tree_warning"] === "boolean"
+        ? spec["tree_warning"]
         : codeDefaults.tree_warning,
     highlights,
     folds,
@@ -257,7 +257,7 @@ const pushWarnings = ({
   out: Token[];
   state: StateCore;
   options: {
-    mark?: string;
+    mark?: string | undefined;
     line?: number | undefined;
     message: string;
     items: WarningItem[];

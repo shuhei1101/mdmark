@@ -103,13 +103,13 @@ export const parseGuideIndex = (
       problems.push({ where: key, message: `\`${key}\` は記載できません` });
     }
   }
-  if (value.schema !== GUIDE_SCHEMA) {
+  if (value["schema"] !== GUIDE_SCHEMA) {
     problems.push({
       where: "schema",
       message: `\`schema\` は ${GUIDE_SCHEMA} にします`,
     });
   }
-  if (!Array.isArray(value.guides)) {
+  if (!Array.isArray(value["guides"])) {
     problems.push({
       where: "guides",
       message: "`guides` は行の並びにします",
@@ -117,7 +117,7 @@ export const parseGuideIndex = (
     return { entries, problems };
   }
   const names = new Set<string>();
-  value.guides.forEach(
+  value["guides"].forEach(
     (...[item, position]: [item: unknown, position: number]) => {
       const where = `guides[${position}]`;
       if (!isRecord(item)) {

@@ -476,11 +476,12 @@ export const createParser = (): MarkdownItParser => {
   // マーカーのトークンは、残っていても何も出さない
   parser.renderer.rules[MARK_TOKEN] = () => "";
   // 取り消し線: markdown-it の `<s>` を GitHub と同じ `<del>` にする
-  parser.renderer.rules.s_open = () => "<del>";
-  parser.renderer.rules.s_close = () => "</del>";
+  // 取り消し線: markdown-it の `<s>` を GitHub と同じ `<del>` にする
+  parser.renderer.rules["s_open"] = () => "<del>";
+  parser.renderer.rules["s_close"] = () => "</del>";
   // コードブロック: `pre` にスクリーンリーダー向けの名前と tabindex を付ける
-  const renderFence = parser.renderer.rules.fence;
-  parser.renderer.rules.fence = (...args) => {
+  const renderFence = parser.renderer.rules["fence"];
+  parser.renderer.rules["fence"] = (...args) => {
     const [tokens, index] = args;
     const language = tokens[index]?.info.trim().split(/\s+/)[0] ?? "";
     const label = language ? `コード: ${language}` : "コード";

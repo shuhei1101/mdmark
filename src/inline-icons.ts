@@ -26,7 +26,7 @@ export const lucideIconUrl = (name: string): string =>
 
 /** 読み込んだモジュールの既定の export が IconNode の構造か */
 const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
-  const node = isRecord(module) ? module.default : undefined;
+  const node = isRecord(module) ? module["default"] : undefined;
   return Array.isArray(node) &&
     node.every(
       (item) =>
@@ -155,7 +155,7 @@ export const loadInlineIcons = async ({
   for (const element of root.querySelectorAll<HTMLElement>(
     "span.mdmark-inline-icon[data-icon]",
   )) {
-    const name = element.dataset.icon ?? "";
+    const name = element.dataset["icon"] ?? "";
     if (element.childElementCount > 0 || name === "") {
       continue;
     }

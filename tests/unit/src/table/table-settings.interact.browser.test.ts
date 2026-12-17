@@ -91,7 +91,7 @@ const rowOrders = (root: HTMLElement): string[][] => {
     ),
   ];
   return [head, ...body].map((row) =>
-    [...(row?.cells ?? [])].map((cell) => cell.dataset.col ?? ""),
+    [...(row?.cells ?? [])].map((cell) => cell.dataset["col"] ?? ""),
   );
 };
 
@@ -109,7 +109,7 @@ const gripOf = ({
   name: string;
 }): HTMLButtonElement => {
   const grip = items(root)
-    .find((item) => item.dataset.name === name)
+    .find((item) => item.dataset["name"] === name)
     ?.querySelector<HTMLButtonElement>(".mdmark-table-settings-grip");
   if (!grip) {
     throw new Error(`つまみが無い: ${name}`);
@@ -129,7 +129,7 @@ const dropOn = ({
   to: string;
   side: "before" | "after";
 }): void => {
-  const target = items(root).find((item) => item.dataset.name === to);
+  const target = items(root).find((item) => item.dataset["name"] === to);
   if (!target) {
     throw new Error(`項目が無い: ${to}`);
   }
@@ -165,7 +165,7 @@ test("test_attach_table_settings_when_dragged", async () => {
   for (const order of rowOrders(root)) {
     expect(order).toEqual(["3", "0", "1", "2"]);
   }
-  expect(items(root).map((item) => item.dataset.column)).toEqual([
+  expect(items(root).map((item) => item.dataset["column"])).toEqual([
     "3",
     "0",
     "1",
@@ -216,14 +216,14 @@ test("test_attach_table_settings_when_hidden", async () => {
     onColumnsChange,
   });
   const eye = items(root)
-    .find((item) => item.dataset.name === "説明")
+    .find((item) => item.dataset["name"] === "説明")
     ?.querySelector<HTMLButtonElement>(".mdmark-table-settings-eye");
   // 実行
   eye?.click();
   // 検証
   const cells = [
     ...root.querySelectorAll<HTMLElement>("thead th, tbody td"),
-  ].filter((cell) => cell.dataset.col === "3");
+  ].filter((cell) => cell.dataset["col"] === "3");
   expect(cells).toHaveLength(4);
   for (const cell of cells) {
     expect(cell.hasAttribute("hidden")).toBe(true);

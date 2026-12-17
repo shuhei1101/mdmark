@@ -10,7 +10,7 @@ constants:
       - key: eslint
         value: '`9.39.5`'
       - key: typescript
-        value: '`6.0.3`（typescript-eslint が型の情報を取るのに使用する。直下の型検査は今と同じ `typescript` 7.0 が受け持つ）'
+        value: '`6.0.3`（typescript-eslint が、型の情報を使用する規則の全ての TypeScript（`src/`・`scripts/`・`vscode/`・`plugin/`・`tests/`）の型の情報を、直下と `vscode/` の tsconfig（`MOD-472-41` の `tsconfig` のオプションを含む）から取るのに使用する。直下の型検査は今と同じ `typescript` 7.0 が受け持つ）'
       - key: typescript-eslint
         value: '`8.72.1`'
       - key: plugin
@@ -19,7 +19,7 @@ constants:
       - LIB-472-12#
       - LIB-472-30#
     status: planned
-lead: 'ESLint の道具の package の定義を受け持ち、Webview の ESLint の依存を変えるときに参照する。'
+lead: 'ESLint の道具の package の定義を受け持ち、全ての TypeScript に適用する ESLint の依存（型の情報を取る TypeScript を含む）を変えるときに参照する。'
 tags:
   - name: topic:検査
     main: true

@@ -1,5 +1,6 @@
 import { isRewrite, pairSideBySide } from "../diff/blocks.ts";
 import { computeDiff, type DiffEngine, jsdiffEngine } from "../diff/compute.ts";
+import { defined } from "../shared/narrow.logic.ts";
 
 /** 向かい合う 1 組のブロック。`before`・`after` は 1 つ目・2 つ目の文のブロックの HTML */
 export type CompareRow = {
@@ -207,7 +208,7 @@ export const pairListItems = ({
         rows.push({
           kind: "change",
           unit: "block",
-          before: wrapBefore(pending[pairAt] satisfies number),
+          before: wrapBefore(defined(pending[pairAt]) satisfies number),
           after: wrapAfter(afterIndex),
         });
         pending = pending.slice(pairAt + 1);

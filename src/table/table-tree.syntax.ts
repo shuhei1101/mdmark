@@ -1,5 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { markOwn } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import {
@@ -202,7 +203,7 @@ const decorateSourceCell = ({
 }): void => {
   const { tokens, tree, spec, nonce } = context;
   const { column, keyHtml } = cell;
-  const open: Token = tokens[cell.open];
+  const open: Token = defined(tokens[cell.open]);
   const inline = tokens[cell.open + 1];
   if (inline?.type !== "inline") {
     return;
@@ -306,15 +307,15 @@ const treeRowTokens = ({
     required: isRequired,
   });
   const trOpen = source
-    ? (tokens[source.open] satisfies Token)
+    ? (defined(tokens[source.open]) satisfies Token)
     : new state.Token("tr_open", "tr", 1);
   if (!source) {
-    trOpen.level = level;
+    defined(trOpen).level = level;
   }
   const cellsOut = source
     ? sourceCells({ context, row: { source, keyHtml } })
     : virtualCells({ context, keyHtml });
-  trOpen.attrJoin(
+  defined(trOpen).attrJoin(
     "class",
     [
       "mdmark-tree-row",
@@ -323,22 +324,22 @@ const treeRowTokens = ({
     ].join(" "),
   );
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-path", value: plan.path, nonce },
   });
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-parent", value: plan.parent, nonce },
   });
   setOwn({
-    token: trOpen,
+    token: defined(trOpen),
     attribute: { name: "data-depth", value: String(plan.depth), nonce },
   });
   const trClose = source
-    ? (tokens[source.close] satisfies Token)
+    ? (defined(tokens[source.close]) satisfies Token)
     : new state.Token("tr_close", "tr", -1);
-  trClose.level = level;
-  return [trOpen, ...cellsOut, trClose];
+  defined(trClose).level = level;
+  return [defined(trOpen), ...cellsOut, defined(trClose)];
 };
 
 /** 階層の表の行を作るときに引く値（行の深さとセルの数は、本文の最初の行に合わせる） */
@@ -430,7 +431,7 @@ const findHeading = ({
     (...[token, index]) =>
       token.type === "heading_open" &&
       tokens[index + 1]?.type === "inline" &&
-      textOf(tokens[index + 1] satisfies Token).trim() === text,
+      textOf(defined(tokens[index + 1]) satisfies Token).trim() === text,
   );
 };
 
@@ -510,7 +511,12 @@ const findRole = ({
   const { from, step, role } = search;
   for (let index = from; index >= 0 && index < tokens.length; index += step) {
     if (
-      (tokens[index]?.meta satisfies { role?: string } | null)?.role === role
+      (
+        tokens[index]?.meta satisfies
+          | { role?: string | undefined }
+          | null
+          | undefined
+      )?.["role"] === role
     ) {
       return index;
     }

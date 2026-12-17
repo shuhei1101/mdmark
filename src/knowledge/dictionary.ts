@@ -324,13 +324,13 @@ export const buildDictionary = ({
     avoided: new Map(),
     written: new Map(),
   };
-  if (features.glossary !== false) {
+  if (features["glossary"] !== false) {
     addGlossary({
       maps,
       sources: { index, docId, ownGlossary, references, usable },
     });
   }
-  if (features.backlinks !== false) {
+  if (features["backlinks"] !== false) {
     addDocAliases({ maps, index, docId });
   }
   const words = [...new Set([...maps.terms.keys(), ...maps.docs.keys()])].sort(
@@ -384,7 +384,7 @@ const wordTableOf = (words: string[]): WordTable => {
   for (const key of [...passed.keys()].sort(
     (...[a, b]) => b.length - a.length,
   )) {
-    const head: string = key[0];
+    const head: string = defined(key[0]);
     byHead.set(head, [...(byHead.get(head) ?? []), key]);
   }
   const table = { passed, byHead };
@@ -417,7 +417,7 @@ export const findWords = ({
   starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
-    head += (folded[position] satisfies string).length;
+    head += (defined(folded[position]) satisfies string).length;
   });
   const found: Array<{ start: number; end: number; word: string }> = [];
   let skipTo = 0;
@@ -425,7 +425,7 @@ export const findWords = ({
     if (start < skipTo) {
       return;
     }
-    const from: number = heads[position];
+    const from: number = defined(heads[position]);
     // その位置の文字で始まる単語だけを長い順に比べる
     const key = byHead
       .get(normalized[from] ?? "")
@@ -479,7 +479,7 @@ export const matchableChildren = (inline: Token): number[] => {
     } else if (
       child.type === "text" &&
       linkDepth === 0 &&
-      child.meta?.mdmarkNoTerms !== true
+      child.meta?.["mdmarkNoTerms"] !== true
     ) {
       positions.push(position);
     }

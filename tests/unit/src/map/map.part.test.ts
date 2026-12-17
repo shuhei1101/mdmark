@@ -107,7 +107,7 @@ test("test_render_map_flow_when_keyboard", async () => {
     expect(focused).toHaveLength(1);
     expect(focused[0]).toContain('role="button"');
     // 最も長い区間（長さが同じときは先の区間）の帯
-    expect(bands.indexOf(focused[0] satisfies string)).toBe(
+    expect(bands.indexOf(defined(focused[0]) satisfies string)).toBe(
       lengths.indexOf(Math.max(...lengths)),
     );
   }
@@ -128,7 +128,9 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
   // 準備（区間の長さが 40・100・20 の線 1 本）
   const { renderMapFlow } = await loadParts();
   const args = await flowArgs();
-  const first: (typeof args.layout.wires)[number] = args.layout.wires[0];
+  const first: (typeof args.layout.wires)[number] = defined(
+    args.layout.wires[0],
+  );
   const layout = {
     ...args.layout,
     wires: [
@@ -234,7 +236,7 @@ test("test_render_map_sequence_when_wire_hit_segments", async () => {
   });
   const owners = bands.filter((band) => band.includes("data-tip-owner"));
   expect(owners).toHaveLength(1);
-  expect(bands.indexOf(owners[0] satisfies string)).toBe(
+  expect(bands.indexOf(defined(owners[0]) satisfies string)).toBe(
     lengths.indexOf(Math.max(...lengths)),
   );
 });
@@ -2011,7 +2013,7 @@ test("test_rewire_map_architecture", async () => {
   );
   for (const item of layout.wires) {
     for (const [index, point] of item.points.slice(1).entries()) {
-      const previous: [number, number] = item.points[index];
+      const previous: [number, number] = defined(item.points[index]);
       expect(point[0] === previous[0] || point[1] === previous[1]).toBe(true);
     }
   }
@@ -2024,7 +2026,7 @@ test("test_rewire_map_architecture", async () => {
   const api = defined(node("api"));
   expect(atSide({ point: r2.at(-1), rect: api, side: "top" })).toBe(true);
   for (const [index, point] of r2.slice(1).entries()) {
-    const previous: [number, number] = r2[index];
+    const previous: [number, number] = defined(r2[index]);
     expect(
       crossesRect({ segment: [point, previous], rect: api }),
       `r2 の ${index + 1} 本目の区間`,
@@ -2688,7 +2690,7 @@ const polylineEntersRect = ({
   const inside = ({ x, y }: { x: number; y: number }) =>
     x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
   return points.slice(1).some((...[point, k]) => {
-    const previous: [number, number] = points[k];
+    const previous: [number, number] = defined(points[k]);
     for (let step = 0; step <= 20; step += 1) {
       const x = previous[0] + ((point[0] - previous[0]) * step) / 20;
       const y = previous[1] + ((point[1] - previous[1]) * step) / 20;

@@ -43,7 +43,7 @@ const sourceOf = (range: HTMLElement): MapRangeSource => {
   const data =
     range.querySelector(".mdmark-map-data")?.textContent ?? undefined;
   return {
-    args: range.dataset.mapArgs ?? "",
+    args: range.dataset["mapArgs"] ?? "",
     mermaid: range.querySelector("code")?.textContent ?? "",
     mermaidCount: 1,
     data,
@@ -133,7 +133,7 @@ const warnRange = ({
   const structure = collectMapStructure(source);
   const known = new Set(structure.problems.map((item) => item.message));
   // render が定義のある注記の ID を入れた範囲だけ、定義の無い注記の参照を確かめる
-  const annotations = range.dataset.mapAnnotations;
+  const annotations = range.dataset["mapAnnotations"];
   addWarnings({
     range,
     messages: collectMapProblems({
@@ -181,7 +181,7 @@ const FLOW_BASED: Record<
     config: ResolvedConfig;
     options: {
       args: MapArgs;
-      resolveIdLink?: ResolveIdLink;
+      resolveIdLink?: ResolveIdLink | undefined;
       states?: Map<string, Partial<MapState>>;
     };
   }) => MapFlowHandle
@@ -214,10 +214,11 @@ const plainProblemsOf = ({
   range: HTMLElement;
   source: MapRangeSource;
 }): string[] =>
-  range.dataset.mapPlain === undefined || !isMapKindName(range.dataset.mapKind)
+  range.dataset["mapPlain"] === undefined ||
+  !isMapKindName(range.dataset["mapKind"])
     ? []
     : collectPlainMapProblems({
-        kind: range.dataset.mapKind,
+        kind: range.dataset["mapKind"],
         mermaid: source.mermaid ?? "",
         line: undefined,
       }).map((item) => item.message);
@@ -251,7 +252,7 @@ const attachRange = ({
 }): void => {
   const { config, destroyers } = context;
   const source = sourceOf(range);
-  if (range.dataset.mapPlain === undefined)
+  if (range.dataset["mapPlain"] === undefined)
     warnRange({
       range,
       context: {
@@ -261,9 +262,9 @@ const attachRange = ({
       },
     });
   const plainProblems = plainProblemsOf({ range, source });
-  const { args } = parseMapArgs(range.dataset.mapArgs ?? "");
+  const { args } = parseMapArgs(range.dataset["mapArgs"] ?? "");
   collapseRange({ range, args });
-  const kind = range.dataset.mapKind ?? "";
+  const kind = range.dataset["mapKind"] ?? "";
   const attach = FLOW_BASED[kind];
   if (kind === "sequenceDiagram") {
     context.sequences.push(
@@ -305,7 +306,7 @@ const attachRange = ({
     attachMapExport({
       range,
       options: {
-        index: Number(range.dataset.map ?? "0"),
+        index: Number(range.dataset["map"] ?? "0"),
         title: () =>
           range.querySelector(".mdmark-diagram-title")?.textContent ??
           undefined,
@@ -357,7 +358,7 @@ const attachFlowRange = ({
   target: { range: HTMLElement; args: MapArgs; source: MapRangeSource };
 }): void => {
   const { range, args, source } = target;
-  const number = Number(range.dataset.map ?? "0");
+  const number = Number(range.dataset["map"] ?? "0");
   // 構成図の案内を始めたら、この構成図の上で再生しているシーケンス図の強調を解く（構成図の強調は残す）
   const handle = attachMapFlow({
     range,
@@ -451,7 +452,7 @@ const linkSequence = ({
 /** map の図を付けるときに利用側から受け取る関数 */
 export type MapHooks = {
   /** `mount` の `resolveIdLink`。構成図のノードの `id:` のリンク先を URL に変える */
-  resolveIdLink?: ResolveIdLink;
+  resolveIdLink?: ResolveIdLink | undefined;
   /** map の図のカスタム要素だけが指定する。構成図のノードの押下・Enter で、今の選択と強調に加えてノードの Mermaid の ID で呼ぶ。`mount` は指定しない */
   onNodeClick?: (id: string) => void;
   /** map の図のカスタム要素だけが指定する、変更前の Mermaid。差分を計画した変更として描く */
@@ -550,7 +551,7 @@ const readDataObject = (text: string): Record<string, unknown> => {
 
 /** 補足の `changes`（オブジェクトでなければ空） */
 const changesOf = (data: Record<string, unknown>): Record<string, unknown> =>
-  isRecord(data.changes) ? data.changes : {};
+  isRecord(data["changes"]) ? data["changes"] : {};
 
 /** 範囲の補足の要素。無ければ隠した `pre.mdmark-map-data` を範囲の末尾に作る */
 const mapDataElementOf = (range: HTMLElement): HTMLElement => {
@@ -623,7 +624,7 @@ const decorateFrame = ({
     '.mdmark-diagram-tools [data-group="zoom"]',
   );
   if (options.raw && zoomGroup) {
-    figure.dataset.rawSource = options.source;
+    figure.dataset["rawSource"] = options.source;
     zoomGroup.insertAdjacentHTML(
       "beforebegin",
       `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: false })}</div>`,
@@ -685,7 +686,7 @@ const attachMapIcons = ({
   };
   /** 中が空のアイコンの場所に形状を入れる */
   const fill = (element: HTMLElement): void => {
-    const name = element.dataset.icon ?? "";
+    const name = element.dataset["icon"] ?? "";
     if (name === "" || element.childElementCount > 0) return;
     void lookup(name).then(async (node) => {
       if (!writable(element)) return;

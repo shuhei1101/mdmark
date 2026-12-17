@@ -2,6 +2,7 @@ import { ASSET_SCHEME, type ExportPayload } from "../cli/html.ts";
 import type { MdmarkConfig } from "../config.ts";
 import { MAP_QUERY_PREFIX } from "../map/state.ts";
 import { type MountHandle, mount } from "../mount.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { renderDocList } from "./doc-list.part.ts";
 import { knowledgeOptions, renderedOptions } from "./options.ts";
 import { DOC_HASH_PREFIX, resolveRoute, rewriteLinks } from "./route.ts";
@@ -37,7 +38,9 @@ export const restoreAssets = ({
   return markdown.replace(
     ASSET_PATTERN,
     (...[found, key]: [found: string, key: string]) =>
-      Object.hasOwn(assets, key) ? (assets[key] satisfies string) : found,
+      Object.hasOwn(assets, key)
+        ? (defined(assets[key]) satisfies string)
+        : found,
   );
 };
 
@@ -67,7 +70,7 @@ const markCurrentDoc = ({
   for (const link of doc.querySelectorAll<HTMLAnchorElement>(
     ".mdmark-doc-list a",
   )) {
-    if (link.dataset.docPath === path) {
+    if (link.dataset["docPath"] === path) {
       link.setAttribute(CURRENT_ATTRIBUTE, "page");
     } else {
       link.removeAttribute(CURRENT_ATTRIBUTE);

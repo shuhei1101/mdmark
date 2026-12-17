@@ -1,4 +1,5 @@
 """配信元の登録のスクリプトが共通で使う、dev-docs の MCP を HTTP で 1 回呼ぶ処理。"""
+
 import json
 import urllib.request
 from pathlib import Path
@@ -27,11 +28,23 @@ def call_tool(url: str, name: str, arguments: dict) -> dict:
     """MCP のツールを 1 回呼び、tools/call の result を返す。"""
     headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
     payloads = [
-        {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-         "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                    "clientInfo": {"name": "pr254", "version": "1"}}},
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "pr254", "version": "1"},
+            },
+        },
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
-        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": name, "arguments": arguments}},
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": arguments},
+        },
     ]
     session_id = None
     response = None

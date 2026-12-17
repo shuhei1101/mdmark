@@ -58,9 +58,9 @@ test("test_normal", async () => {
   // 実行
   const references = collectReferences({ index, documents });
   // 検証
-  expect(references.backlinks.arch).toEqual(["api", "guide"]);
-  expect(references.backlinks.api).toEqual(["arch"]);
-  expect(references.backlinks.guide).toEqual([]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide"]);
+  expect(references.backlinks["api"]).toEqual(["arch"]);
+  expect(references.backlinks["guide"]).toEqual([]);
   expect(references.glossary).toEqual([]);
   expect(index).toEqual(INDEX);
   expect(documents).toEqual(DOCUMENTS);
@@ -74,7 +74,12 @@ test("test_normal_when_alias_notation_differs", async () => {
     ...INDEX,
     docs: INDEX.docs.map((doc) =>
       doc.id === "api"
-        ? { id: doc.id, path: doc.path, title: doc.title, aliases: ["MCP"] }
+        ? {
+            id: doc.id,
+            path: doc.path,
+            ...(doc.title === undefined ? {} : { title: doc.title }),
+            aliases: ["MCP"],
+          }
         : doc,
     ),
   };
@@ -87,7 +92,7 @@ test("test_normal_when_alias_notation_differs", async () => {
   // 実行
   const references = collectReferences({ index, documents });
   // 検証
-  expect(references.backlinks.api).toEqual(["arch", "guide"]);
+  expect(references.backlinks["api"]).toEqual(["arch", "guide"]);
 });
 
 // 各文書の用語集の表から用語を集める（正常系）
@@ -142,7 +147,7 @@ test("test_normal_when_invalid_index", async () => {
   // 実行
   const references = collectReferences({ index, documents: DOCUMENTS });
   // 検証
-  expect(references.backlinks.arch).toEqual(["api", "guide"]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide"]);
   expect(Object.keys(references.backlinks)).not.toContain("broken");
 });
 
@@ -158,7 +163,7 @@ test("test_normal_when_encoded_link", async () => {
   // 実行
   const references = collectReferences({ index: INDEX, documents });
   // 検証
-  expect(references.backlinks.arch).toEqual(["api", "guide"]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide"]);
 });
 
 // 本文の先頭のフロントマターにだけ出る文書の別名とリンクは、被参照に数えない（正常系（フロントマターの別名とリンク））
@@ -181,8 +186,8 @@ test("test_normal_when_frontmatter", async () => {
   // 実行
   const references = collectReferences({ index: INDEX, documents });
   // 検証
-  expect(references.backlinks.api).not.toContain("guide");
-  expect(references.backlinks.arch).toEqual(["api"]);
+  expect(references.backlinks["api"]).not.toContain("guide");
+  expect(references.backlinks["arch"]).toEqual(["api"]);
 });
 
 // 索引に無いキーをフロントマターの値で補い、索引に無くフロントマターに title を持つ文書を加える（正常系）
@@ -243,7 +248,7 @@ test("test_normal_when_frontmatter_metadata", async () => {
     title: "メモ",
   });
   expect(references.docs?.some((doc) => doc.id === "draft.md")).toBe(false);
-  expect(references.backlinks.arch).toEqual(["api", "guide", "note.md"]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide", "note.md"]);
   expect(Object.keys(references.backlinks)).not.toContain("draft.md");
   expect(index).toEqual(indexBefore);
   expect(documents).toEqual(documentsBefore);

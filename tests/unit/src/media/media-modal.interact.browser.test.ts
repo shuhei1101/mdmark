@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -84,7 +85,7 @@ test("test_attach_media_modal", async () => {
   const { root, buttons } = await setup();
   const scrollY = window.scrollY;
   // 実行
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   const dialog = openDialog(root);
   const playedAfterOpen = calls.play;
   await userEvent.keyboard("{Escape}");
@@ -104,7 +105,7 @@ test("test_attach_media_modal_when_closed", async () => {
   // 準備
   const { root, buttons } = await setup();
   // 実行（閉じるボタン）
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   const closeButton = openDialog(root).querySelector<HTMLButtonElement>(
     'button[data-tool="close"]',
   );
@@ -118,7 +119,7 @@ test("test_attach_media_modal_when_closed", async () => {
   });
   expect(document.activeElement).toBe(buttons[0]);
   // 実行（dialog 自身を押す）
-  await userEvent.click(buttons[1]);
+  await userEvent.click(defined(buttons[1]));
   const dialog = openDialog(root);
   dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   dialog.close();
@@ -134,7 +135,7 @@ test("test_attach_media_modal_when_arrow", async () => {
   // 準備
   const { root, buttons } = await setup();
   // 実行
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   await userEvent.keyboard("{ArrowRight}");
   // 検証
   const dialogs = root.querySelectorAll("dialog.mdmark-media-modal");
@@ -148,11 +149,11 @@ test("test_attach_media_modal_when_arrow", async () => {
 test("test_attach_media_modal_when_cleaned_up", async () => {
   // 準備
   const { root, buttons, detach } = await setup();
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   openDialog(root);
   // 実行
   detach();
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   // 検証
   expect(root.querySelector("dialog.mdmark-media-modal")).toBeNull();
 });
@@ -167,7 +168,7 @@ test("test_attach_media_modal_when_autoplay_off", async () => {
     return allow;
   });
   // 実行（指定したまま開く）
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   const firstVideo = openDialog(root).querySelector("video");
   const playedFirst = calls.play;
   await userEvent.keyboard("{Escape}");
@@ -176,7 +177,7 @@ test("test_attach_media_modal_when_autoplay_off", async () => {
   });
   // 実行（指定を解除して開く）
   allow = true;
-  await userEvent.click(buttons[0]);
+  await userEvent.click(defined(buttons[0]));
   const secondVideo = openDialog(root).querySelector("video");
   // 検証
   expect(firstVideo?.hasAttribute("autoplay")).toBe(false);
@@ -204,7 +205,7 @@ test("test_attach_media_modal_when_autoplay_throws", async () => {
   });
   // 実行
   try {
-    await userEvent.click(buttons[0]);
+    await userEvent.click(defined(buttons[0]));
   } finally {
     window.removeEventListener("error", onError);
   }

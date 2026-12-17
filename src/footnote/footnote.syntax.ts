@@ -82,9 +82,9 @@ type DefinitionMeta = { key: string; first: boolean; source: string };
 /** 脚注の定義の `meta` か */
 const isDefinitionMeta = (meta: unknown): meta is DefinitionMeta =>
   isRecord(meta) &&
-  typeof meta.key === "string" &&
-  typeof meta.first === "boolean" &&
-  typeof meta.source === "string";
+  typeof meta["key"] === "string" &&
+  typeof meta["first"] === "boolean" &&
+  typeof meta["source"] === "string";
 
 /** 本文の参照の `meta` */
 type ReferenceMeta = { id: number; refIndex: number; source: string };
@@ -92,9 +92,9 @@ type ReferenceMeta = { id: number; refIndex: number; source: string };
 /** 本文の参照の `meta` か */
 const isReferenceMeta = (meta: unknown): meta is ReferenceMeta =>
   isRecord(meta) &&
-  typeof meta.id === "number" &&
-  typeof meta.refIndex === "number" &&
-  typeof meta.source === "string";
+  typeof meta["id"] === "number" &&
+  typeof meta["refIndex"] === "number" &&
+  typeof meta["source"] === "string";
 
 /** 解析の環境の脚注の状態を返却する。無ければ作る */
 const footnoteStateOf = (env: RenderEnv): FootnoteState => {

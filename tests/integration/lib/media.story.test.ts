@@ -59,8 +59,8 @@ test("test_video", async () => {
     preload: "metadata",
     "aria-label": "プレビューを開く操作",
   });
-  expect(media.attributes.poster).toBeTruthy();
-  expect(media.attributes.autoplay).toBeUndefined();
+  expect(media.attributes["poster"]).toBeTruthy();
+  expect(media.attributes["autoplay"]).toBeUndefined();
   expect(media.display).toBe("block");
   expect(media.caption).toBe("プレビューを開く操作");
   // 印刷用の画像は画面では出さない
@@ -118,7 +118,7 @@ test("test_audio", async () => {
     preload: "metadata",
     "aria-label": "読み上げの見本",
   });
-  expect(media.attributes.playsinline).toBeUndefined();
+  expect(media.attributes["playsinline"]).toBeUndefined();
   expect(media.display).toBe("block");
   expect(media.caption).toBe("読み上げの見本（3 秒）");
   expect(media.printDisplay).toBeNull();

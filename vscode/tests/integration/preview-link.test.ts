@@ -310,7 +310,7 @@ suite("プレビューのリンクを開く", () => {
     // 実行・検証: 外部の URL のノードの上でドラッグすると、ノードを動かして開かない
     const styleOf = async () =>
       (await inspect({ selector: '.mdmark-diagram-node[data-node="web"]' }))[0]
-        ?.attributes.style;
+        ?.attributes["style"];
     const before = await styleOf();
     dragInPreview({ record, selector: linkOf("web"), dx: 100 });
     await sleep(500);

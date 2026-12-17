@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 import type { MapGroup } from "./data.ts";
 import type {
   Direction,
@@ -434,7 +435,7 @@ const distances = ({
   const dist = new Map([[origin, 0]]);
   const queue = [origin];
   for (let at = 0; at < queue.length; at++) {
-    const table: string = queue[at];
+    const table: string = defined(queue[at]);
     const base = dist.get(table) ?? 0;
     for (const relation of relations) {
       const next =

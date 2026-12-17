@@ -33,7 +33,18 @@ def row_remains() -> bool:
 def request_posted() -> bool:
     """起点 Issue に依頼のコメントを投稿済みかを返す。"""
     bodies = subprocess.run(
-        ["gh", "issue", "view", str(ISSUE), "-R", REPO, "--json", "comments", "-q", ".comments[].body"],
+        [
+            "gh",
+            "issue",
+            "view",
+            str(ISSUE),
+            "-R",
+            REPO,
+            "--json",
+            "comments",
+            "-q",
+            ".comments[].body",
+        ],
         check=True,
         capture_output=True,
         text=True,

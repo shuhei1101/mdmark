@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 
@@ -109,12 +110,15 @@ test("test_check_table_spec_when_value_invalid", async () => {
   const withObject = rows();
   withObject[0] = {
     key: "R1",
-    values: { ...withObject[0].values, owner: unchecked<string>({}) },
+    values: { ...defined(withObject[0]).values, owner: unchecked<string>({}) },
   };
   const withNaN = rows();
   withNaN[0] = {
     key: "R1",
-    values: { ...withNaN[0].values, owner: unchecked<string>(Number.NaN) },
+    values: {
+      ...defined(withNaN[0]).values,
+      owner: unchecked<string>(Number.NaN),
+    },
   };
   // 実行
   const objectIssue = checkTableSpec({
@@ -153,7 +157,7 @@ test("test_check_table_spec_when_row_key_duplicated", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const duplicated = rows();
-  duplicated[1] = { ...duplicated[1], key: "R1" };
+  duplicated[1] = { ...defined(duplicated[1]), key: "R1" };
   // 実行
   const issue = checkTableSpec({
     columns: columns(),
@@ -304,11 +308,13 @@ test("test_check_table_spec_when_row_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const editable = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(editable.rows[1]).editable = "no";
+  unchecked<Record<string, unknown>>(editable.rows[1])["editable"] = "no";
   const numbers = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(numbers.rows[0].values).tags = [1, 2];
+  unchecked<Record<string, unknown>>(defined(numbers.rows[0]).values)["tags"] =
+    [1, 2];
   const validate = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(validate.features.add).validateKey = "T-";
+  unchecked<Record<string, unknown>>(validate.features.add)["validateKey"] =
+    "T-";
   // 実行
   const paths = [editable, numbers, validate].map(
     (spec) => checkTableSpec(spec)?.path,
@@ -601,10 +607,10 @@ test("test_to_table_options_when_column_display_options", async () => {
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
   const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
-    { ...title, verticalAlign: "top" },
-    { ...state, hideMaxWidth: 767, verticalAlign: "top" },
-    { ...owner, hideMaxWidth: 767, verticalAlign: "middle" },
-    updated,
+    { ...defined(title), verticalAlign: "top" },
+    { ...defined(state), hideMaxWidth: 767, verticalAlign: "top" },
+    { ...defined(owner), hideMaxWidth: 767, verticalAlign: "middle" },
+    defined(updated),
     { key: "actions", title: "操作", sortable: false },
   ];
   // 実行
@@ -819,10 +825,10 @@ test("test_to_table_options_when_sort_order", async () => {
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
   const specColumns: Parameters<typeof toTableOptions>[0]["spec"]["columns"] = [
-    title,
-    { ...state, sortOrder: { 未着手: 1, 完了: 4 } },
-    owner,
-    updated,
+    defined(title),
+    { ...defined(state), sortOrder: { 未着手: 1, 完了: 4 } },
+    defined(owner),
+    defined(updated),
   ];
   // 実行
   const options = toTableOptions({
@@ -850,7 +856,12 @@ test("test_to_table_options_when_state_pinned", async () => {
   const { toTableOptions } = await loadLogic();
   const [title, state, owner, updated] = columns();
   const spec: Parameters<typeof toTableOptions>[0]["spec"] = {
-    columns: [{ ...title, pinned: true }, state, owner, updated],
+    columns: [
+      { ...defined(title), pinned: true },
+      defined(state),
+      defined(owner),
+      defined(updated),
+    ],
     rows: rows(),
     features: undefined,
   };

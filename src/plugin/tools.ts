@@ -88,7 +88,12 @@ export const runExportHtml = async ({
   args,
   context,
 }: {
-  args: { file: string; out?: string; config?: string; keep_traces?: boolean };
+  args: {
+    file: string;
+    out?: string | undefined;
+    config?: string | undefined;
+    keep_traces?: boolean | undefined;
+  };
   context: ToolContext;
 }): Promise<ToolOutput> => {
   const { out, warnings } = await exportDocument({
@@ -107,7 +112,7 @@ export const runExportMarkdown = async ({
   args,
   context,
 }: {
-  args: { file: string; out?: string; config?: string };
+  args: { file: string; out?: string | undefined; config?: string | undefined };
   context: ToolContext;
 }): Promise<ToolOutput> => {
   const loaded = await requireConfig({
@@ -147,7 +152,7 @@ export const runBuildSite = async ({
   args,
   context,
 }: {
-  args: { config?: string; keep_traces?: boolean };
+  args: { config?: string | undefined; keep_traces?: boolean | undefined };
   context: ToolContext;
 }): Promise<ToolOutput> => {
   const { out, docs, warnings } = await buildSite({
@@ -165,11 +170,11 @@ export const runCheckTool = async ({
   context,
 }: {
   args: {
-    config?: string;
-    base?: string;
-    text?: string;
-    file?: string;
-    key?: string;
+    config?: string | undefined;
+    base?: string | undefined;
+    text?: string | undefined;
+    file?: string | undefined;
+    key?: string | undefined;
   };
   context: ToolContext;
 }): Promise<ToolOutput> => {
@@ -220,8 +225,8 @@ export const runAddTemplate = async ({
     file: string;
     name: string;
     description: string;
-    tags?: string[];
-    overwrite?: boolean;
+    tags?: string[] | undefined;
+    overwrite?: boolean | undefined;
   };
   context: ToolContext;
 }): Promise<ToolOutput> => {
@@ -241,7 +246,11 @@ export const runApplyTemplate = async ({
   args,
   context,
 }: {
-  args: { name: string; dir?: string; overwrite?: boolean };
+  args: {
+    name: string;
+    dir?: string | undefined;
+    overwrite?: boolean | undefined;
+  };
   context: ToolContext;
 }): Promise<ToolOutput> => {
   const result = await applyTemplate({

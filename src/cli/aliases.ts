@@ -19,11 +19,11 @@ const isReadRowAfter =
   ): row is Record<string, unknown> & { id: string; paths: unknown[] } => {
     return (
       isRecord(row) &&
-      row.enabled !== false &&
-      typeof row.id === "string" &&
-      row.id !== "" &&
-      Array.isArray(row.paths) &&
-      !rowIds.has(row.id)
+      row["enabled"] !== false &&
+      typeof row["id"] === "string" &&
+      row["id"] !== "" &&
+      Array.isArray(row["paths"]) &&
+      !rowIds.has(row["id"])
     );
   };
 

@@ -256,10 +256,10 @@ test("test_normal_when_icons_overridden", async () => {
   // 検証
   expect(columnNames(el)).toEqual(["未着手", "進行中", "完了", "受付"]);
   expect(columnIcons(el)).toEqual([
-    VIEW_ICON_PATHS.inbox,
+    VIEW_ICON_PATHS["inbox"],
     VIEW_ICON_PATHS["circle-dot"],
-    VIEW_ICON_PATHS.archive,
-    VIEW_ICON_PATHS.circle,
+    VIEW_ICON_PATHS["archive"],
+    VIEW_ICON_PATHS["circle"],
   ]);
   for (const icon of el.querySelectorAll(".mdmark-view-column-head svg")) {
     expect(icon.getAttribute("aria-hidden")).toBe("true");

@@ -8,7 +8,7 @@ export const renderBackToTop = ({
   hidden: hiddenOption,
 }: {
   /** ボタンを隠しているか */
-  hidden?: boolean;
+  hidden?: boolean | undefined;
 } = {}): string => {
   const hidden = hiddenOption === true ? " hidden" : "";
   return `<button class="mdmark-back-to-top" type="button" aria-label="${BACK_TO_TOP_LABEL}" title="${BACK_TO_TOP_LABEL}"${hidden}>${iconSvg("arrow-up-to-line")}</button>`;

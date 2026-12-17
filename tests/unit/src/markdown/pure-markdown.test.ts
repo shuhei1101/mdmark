@@ -163,7 +163,7 @@ test("test_to_pure_markdown_when_extension_marks", async () => {
     directive: "greet",
     load,
     toMarkdown: (value: MdmarkMarkArgs) =>
-      `**${String(value.options.target)}**`,
+      `**${String(value.options["target"])}**`,
   });
   registerExtension({ name: "無言", directive: "silent", load });
   // 実行

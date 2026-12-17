@@ -5,7 +5,7 @@ const DROP_CLASSES = { before: "is-drop-before", after: "is-drop-after" };
 
 /** 一覧の項目のまとまりの鍵から、列が属する範囲とピン止めの側を返却する */
 const placeOf = (item: HTMLElement): ColumnPlace => {
-  const key = item.dataset.place ?? "";
+  const key = item.dataset["place"] ?? "";
   return {
     group: key === "" || key === "pinned" ? undefined : key,
     pinned: key === "pinned",
@@ -23,12 +23,13 @@ export const reorderRowCells = ({
   const rank = new Map(order.map((...[column, index]) => [column, index]));
   const cells = [...row.cells].filter(
     (cell) =>
-      cell.dataset.col !== undefined && rank.has(Number(cell.dataset.col)),
+      cell.dataset["col"] !== undefined &&
+      rank.has(Number(cell.dataset["col"])),
   );
   const sorted = [...cells].sort(
     (...[a, b]) =>
-      (rank.get(Number(a.dataset.col)) ?? 0) -
-      (rank.get(Number(b.dataset.col)) ?? 0),
+      (rank.get(Number(a.dataset["col"])) ?? 0) -
+      (rank.get(Number(b.dataset["col"])) ?? 0),
   );
   if (sorted.every((...[cell, index]) => cell === cells[index])) {
     return;
@@ -67,8 +68,8 @@ export const attachTableSettings = ({
     const neighbor = neighborOf({ item, side });
     if (neighbor) {
       move({
-        column: Number(item.dataset.column),
-        target: Number(neighbor.dataset.column),
+        column: Number(item.dataset["column"]),
+        target: Number(neighbor.dataset["column"]),
         side,
       });
     }
@@ -87,9 +88,9 @@ export const attachTableSettings = ({
     ...list.querySelectorAll<HTMLElement>(".mdmark-table-settings-item"),
   ];
   const orderOf = (): number[] =>
-    items().map((item) => Number(item.dataset.column));
+    items().map((item) => Number(item.dataset["column"]));
   const itemOf = (column: number): HTMLElement | undefined =>
-    items().find((item) => Number(item.dataset.column) === column);
+    items().find((item) => Number(item.dataset["column"]) === column);
   let dragging: number | undefined;
 
   /** 列 `column` を `target` の前か後ろへ動かし、表のセルと一覧をもう一度並べる */
@@ -155,7 +156,7 @@ export const attachTableSettings = ({
     if (!grip || !item || !list.contains(item)) {
       return;
     }
-    dragging = Number(item.dataset.column);
+    dragging = Number(item.dataset["column"]);
     item.classList.add("is-dragging");
     event.dataTransfer?.setData("text/plain", String(dragging));
     if (event.dataTransfer) {
@@ -178,7 +179,7 @@ export const attachTableSettings = ({
       event.preventDefault();
       move({
         column: dragging,
-        target: Number(target.item.dataset.column),
+        target: Number(target.item.dataset["column"]),
         side: target.side,
       });
     }

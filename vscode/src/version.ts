@@ -95,7 +95,7 @@ const fetchTagPage = async ({
     return undefined;
   }
   const names = body.flatMap((entry: unknown): string[] =>
-    isRecord(entry) && typeof entry.name === "string" ? [entry.name] : [],
+    isRecord(entry) && typeof entry["name"] === "string" ? [entry["name"]] : [],
   );
   return { names, next: nextPageUrl(response.headers.get("Link")) };
 };

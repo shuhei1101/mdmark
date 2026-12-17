@@ -2,6 +2,7 @@
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 import os as _os, sys as _sys  # noqa: E401, E402
+
 if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
     _sys.argv.insert(1, _os.getcwd())
 
@@ -29,7 +30,11 @@ text = config.read_text(encoding="utf-8")
 new_text = rewrite(text)
 targets = copies(root)
 if new_text != text:
-    sys.stdout.writelines(difflib.unified_diff(text.splitlines(True), new_text.splitlines(True), str(config), str(config)))
+    sys.stdout.writelines(
+        difflib.unified_diff(
+            text.splitlines(True), new_text.splitlines(True), str(config), str(config)
+        )
+    )
 for path in targets:
     print(f"削除: {path.relative_to(root)}")
 if new_text == text and not targets:

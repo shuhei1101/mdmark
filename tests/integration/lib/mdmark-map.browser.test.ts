@@ -240,7 +240,7 @@ const changed = ({
 }): string[] => [
   ...new Set(
     [...root.querySelectorAll<HTMLElement>(`[data-change="${change}"]`)]
-      .map((item) => item.dataset.node ?? item.dataset.wire ?? "")
+      .map((item) => item.dataset["node"] ?? item.dataset["wire"] ?? "")
       .filter((name) => name !== ""),
   ),
 ];

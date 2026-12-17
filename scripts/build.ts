@@ -141,8 +141,8 @@ export const emitDeclarations = async (root: string): Promise<void> => {
       { cwd: root },
     );
   } catch (error) {
-    const stdout: unknown = isRecord(error) ? error.stdout : undefined;
-    const stderr: unknown = isRecord(error) ? error.stderr : undefined;
+    const stdout: unknown = isRecord(error) ? error["stdout"] : undefined;
+    const stderr: unknown = isRecord(error) ? error["stderr"] : undefined;
     throw new Error(
       `tsc が失敗した:\n${typeof stdout === "string" ? stdout : ""}${typeof stderr === "string" ? stderr : ""}`,
     );

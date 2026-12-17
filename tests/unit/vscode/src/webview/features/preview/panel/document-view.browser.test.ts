@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { DiffSource } from "../../../../../../../../src/diff/source.ts";
+import { defined } from "../../../../../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../../../../../unchecked.ts";
 import {
   createMdmark,
@@ -95,7 +96,7 @@ test("test_render_when_config_changed", async () => {
   // 検証
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
-  const secondCall: unknown[] = record.mount.mock.calls[1];
+  const secondCall: unknown[] = defined(record.mount.mock.calls[1]);
   expect(secondCall[0]).toMatchObject({ config });
   expect(record.destroy.mock.invocationCallOrder[0]).toBeLessThan(
     record.mount.mock.invocationCallOrder[1] ?? 0,
@@ -121,11 +122,11 @@ test("test_render_when_aliases_changed", async () => {
   // 実行
   view.render({ ...renderMessage({ markdown: "# レンダリング" }), aliases });
   // 検証
-  const firstCall: unknown[] = record.mount.mock.calls[0];
+  const firstCall: unknown[] = defined(record.mount.mock.calls[0]);
   expect(firstCall[0]).not.toHaveProperty("aliases");
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
-  const secondCall: unknown[] = record.mount.mock.calls[1];
+  const secondCall: unknown[] = defined(record.mount.mock.calls[1]);
   expect(secondCall[0]).toMatchObject({ aliases });
   expect(record.update).not.toHaveBeenCalled();
 });

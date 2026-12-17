@@ -9,8 +9,8 @@ type SyntaxModule = { default?: unknown };
 /** 色分けのライブラリの本体か */
 const isHljs = (value: unknown): value is HLJSApi =>
   isRecord(value) &&
-  typeof value.highlightElement === "function" &&
-  typeof value.registerLanguage === "function";
+  typeof value["highlightElement"] === "function" &&
+  typeof value["registerLanguage"] === "function";
 
 /** 言語のモジュールの `default`（言語の定義を返却する関数）か */
 const isLanguageFn = (value: unknown): value is LanguageFn =>

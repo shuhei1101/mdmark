@@ -5,6 +5,7 @@ import {
   DEF_CLOSE,
   DEF_OPEN,
 } from "../footnote/footnote.syntax.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { featureOn, ownBlock } from "../shared/tokens.syntax.ts";
 import { type AttachmentKind, renderCard } from "./card.part.ts";
 
@@ -143,7 +144,7 @@ export const buildCards = (state: StateCore): void => {
   // 脚注と注記の定義の中のリンクは、ツールチップでリンクのまま読み込めるようにカードにしない
   let definitionDepth = 0;
   for (let index = 0; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     definitionDepth += definitionStep(token);
     const spec =
       token.type === "paragraph_open" && definitionDepth === 0

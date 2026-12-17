@@ -206,7 +206,7 @@ export const termSegments = ({
 /** `glossary` か `backlinks` がオンなら、本文の文字を辞書の単語と照合し、該当した単語を単語とツールチップの組に置き換える */
 export const termsRule = (state: StateCore): void => {
   const env = envOf(state);
-  if (env.features.glossary !== true && env.features.backlinks !== true) {
+  if (env.features["glossary"] !== true && env.features["backlinks"] !== true) {
     return;
   }
   const dictionary = buildDictionary({

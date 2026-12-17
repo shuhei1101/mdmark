@@ -189,10 +189,10 @@ const featureSetOf = ({
   disabled: Set<string>;
   add: (name: TableFeature) => void;
 } => {
-  const featureSettings = isObject(spec.features) ? spec.features : {};
+  const featureSettings = isObject(spec["features"]) ? spec["features"] : {};
   const disabled = new Set(
     Object.entries(featureSettings)
-      .filter(([, value]) => isObject(value) && value.enabled === false)
+      .filter(([, value]) => isObject(value) && value["enabled"] === false)
       .map(([name]) => name),
   );
   const features: TableFeature[] = TABLE_KINDS[kind].filter(
@@ -246,10 +246,10 @@ const readFilterSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings, on } = context;
-  if (!isObject(settings.filter) || !on("filter")) {
+  if (!isObject(settings["filter"]) || !on("filter")) {
     return;
   }
-  const type = settings.filter.type;
+  const type = settings["filter"]["type"];
   specs.filters.push(
     oneOf(FILTER_KINDS)(type) ? { column, kind: type } : { column },
   );
@@ -264,7 +264,7 @@ const readHiddenSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, name, settings, on } = context;
-  if (settings.hidden !== true || !on("hidden")) {
+  if (settings["hidden"] !== true || !on("hidden")) {
     return;
   }
   if (column === 0) {
@@ -286,11 +286,11 @@ const readTotalSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings, on } = context;
-  if (!Array.isArray(settings.total) || !on("total")) {
+  if (!Array.isArray(settings["total"]) || !on("total")) {
     return;
   }
-  for (const item of settings.total) {
-    const calc = isObject(item) ? item.calc : undefined;
+  for (const item of settings["total"]) {
+    const calc = isObject(item) ? item["calc"] : undefined;
     const duplicated = specs.totals.some(
       (total) => total.column === column && total.calc === calc,
     );
@@ -309,10 +309,10 @@ const readPinnedSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings, on, add } = context;
-  if (settings.pinned === true && on("pinned")) {
+  if (settings["pinned"] === true && on("pinned")) {
     add("pin");
     specs.pinned.push(column);
-  } else if (settings.pinned === false) {
+  } else if (settings["pinned"] === false) {
     specs.unpinned.push(column);
   }
 };
@@ -326,10 +326,10 @@ const readWidthSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings } = context;
-  if (!isObject(settings.width)) {
+  if (!isObject(settings["width"])) {
     return;
   }
-  const { mode, min, max } = settings.width;
+  const { mode, min, max } = settings["width"];
   specs.widths.push({
     column,
     mode: mode === "nowrap" ? "nowrap" : "auto",
@@ -347,7 +347,7 @@ const readCheckSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings } = context;
-  if (isObject(settings.format) && settings.format.type === "check") {
+  if (isObject(settings["format"]) && settings["format"]["type"] === "check") {
     specs.check.push(column);
   }
 };
@@ -361,13 +361,13 @@ const readSortSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings, add, disabled } = context;
-  if (typeof settings.sort !== "boolean" || disabled.has("sort")) {
+  if (typeof settings["sort"] !== "boolean" || disabled.has("sort")) {
     return;
   }
-  if (settings.sort) {
+  if (settings["sort"]) {
     add("sort");
   }
-  specs.sorts.push({ column, sort: settings.sort });
+  specs.sorts.push({ column, sort: settings["sort"] });
 };
 
 /** `sort_order` の列の値ごとの並べ替えの順の組を読み込む（`sort` の機能を足さない） */
@@ -379,8 +379,8 @@ const readSortOrderSetting = ({
   context: ColumnContext;
 }): void => {
   const { column, settings } = context;
-  if (isSortOrder(settings.sort_order)) {
-    specs.sortOrders.push({ column, order: settings.sort_order });
+  if (isSortOrder(settings["sort_order"])) {
+    specs.sortOrders.push({ column, order: settings["sort_order"] });
   }
 };
 
@@ -410,7 +410,7 @@ const readColumns = ({
   };
 }): void => {
   const { spec, headers, disabled, add } = context;
-  const columns = isObject(spec.columns) ? spec.columns : {};
+  const columns = isObject(spec["columns"]) ? spec["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
     if (!isObject(settings)) {
       continue;
@@ -447,15 +447,15 @@ const readHeadRows = ({
   header: Record<string, unknown>;
   context: { rowCount: number; warnings: WarningItem[] };
 }): number => {
-  if (typeof header.rows !== "number") {
+  if (typeof header["rows"] !== "number") {
     return 1;
   }
-  if (header.rows < context.rowCount) {
-    return header.rows;
+  if (header["rows"] < context.rowCount) {
+    return header["rows"];
   }
   context.warnings.push({
     label: "header.rows",
-    message: `\`${header.rows}\` は使用できません。1 以上で表の行の数（${context.rowCount}）より小さい整数を指定してください。既定の 1 で描いています`,
+    message: `\`${header["rows"]}\` は使用できません。1 以上で表の行の数（${context.rowCount}）より小さい整数を指定してください。既定の 1 で描いています`,
   });
   return 1;
 };
@@ -468,22 +468,24 @@ const readRowHeader = ({
   header: Record<string, unknown>;
   context: { columnCount: number; warnings: WarningItem[] };
 }): number => {
-  if (typeof header.columns !== "number") {
+  if (typeof header["columns"] !== "number") {
     return 0;
   }
-  if (header.columns < context.columnCount) {
-    return header.columns;
+  if (header["columns"] < context.columnCount) {
+    return header["columns"];
   }
   context.warnings.push({
     label: "header.columns",
-    message: `\`${header.columns}\` は使用できません。0 以上で表の列の数（${context.columnCount}）より小さい整数を指定してください。既定の 0 で描いています`,
+    message: `\`${header["columns"]}\` は使用できません。0 以上で表の列の数（${context.columnCount}）より小さい整数を指定してください。既定の 0 で描いています`,
   });
   return 0;
 };
 
 /** 表の種類（`data`・`plain` のほかは `default`） */
 const tableKindOf = (spec: MarkOptions): TableKind =>
-  spec.kind === "data" || spec.kind === "plain" ? spec.kind : "default";
+  spec["kind"] === "data" || spec["kind"] === "plain"
+    ? spec["kind"]
+    : "default";
 
 /** 表のマーカーの設定と表の見出しから `TableSpec` を作る。マーカーが無い表は `default` */
 export const readTableSpec = ({
@@ -512,7 +514,7 @@ export const readTableSpec = ({
     warnings,
   };
   readColumns({ specs, context: { spec, headers, disabled, add } });
-  const header = isObject(spec.header) ? spec.header : {};
+  const header = isObject(spec["header"]) ? spec["header"] : {};
   const headRows = readHeadRows({ header, context: { rowCount, warnings } });
   const rowHeader = readRowHeader({
     header,
@@ -522,7 +524,7 @@ export const readTableSpec = ({
     },
   });
   const tree = readTree({
-    tree: isObject(spec.tree) ? spec.tree : undefined,
+    tree: isObject(spec["tree"]) ? spec["tree"] : undefined,
     headers,
     warnings,
   });
@@ -576,7 +578,7 @@ const readTree = ({
   }
   const columnOf = (key: string): number | undefined => {
     const entry = spec[key];
-    const name = isObject(entry) ? entry.column : undefined;
+    const name = isObject(entry) ? entry["column"] : undefined;
     if (typeof name !== "string") {
       return undefined;
     }
@@ -598,7 +600,9 @@ const readTree = ({
   if (tree === undefined) {
     return {};
   }
-  const heading = isObject(spec.example) ? spec.example.heading : undefined;
+  const heading = isObject(spec["example"])
+    ? spec["example"]["heading"]
+    : undefined;
   return {
     tree,
     treeType: columnOf("type"),
@@ -618,9 +622,9 @@ const readHighlights = ({
 }): TableColors["highlight"] => {
   const { headers, warnings } = context;
   const highlight: TableColors["highlight"] = [];
-  const columns = isObject(spec.columns) ? spec.columns : {};
+  const columns = isObject(spec["columns"]) ? spec["columns"] : {};
   for (const [name, settings] of Object.entries(columns)) {
-    if (!isObject(settings) || !isObject(settings.highlight)) {
+    if (!isObject(settings) || !isObject(settings["highlight"])) {
       continue;
     }
     const column = headers.indexOf(name);
@@ -631,7 +635,7 @@ const readHighlights = ({
       });
       continue;
     }
-    const color = settings.highlight.color;
+    const color = settings["highlight"]["color"];
     highlight.push({
       column,
       color:
@@ -659,20 +663,20 @@ const rowColorColumn = ({
   item: Record<string, unknown>;
   context: { headers: string[]; warnings: WarningItem[] };
 }): number | undefined | null => {
-  if (typeof item.column !== "string") {
+  if (typeof item["column"] !== "string") {
     return undefined;
   }
-  const position = context.headers.indexOf(item.column);
+  const position = context.headers.indexOf(item["column"]);
   if (position >= 0) {
     return position;
   }
   context.warnings.push({
     ...unknownColumn({
       path: "rows.colors",
-      name: item.column,
+      name: item["column"],
       headers: context.headers,
     }),
-    label: item.column,
+    label: item["column"],
   });
   return null;
 };
@@ -685,16 +689,16 @@ const rowColorRange = ({
   item: Record<string, unknown>;
   context: { rowCount: number; warnings: WarningItem[] };
 }): [number, number] | undefined | null => {
-  if (item.at === undefined) {
+  if (item["at"] === undefined) {
     return undefined;
   }
   const { rowCount } = context;
-  const at = item.at;
+  const at = item["at"];
   const [from, to] =
     typeof at === "number"
       ? [at, at]
-      : isObject(at) && typeof at.from === "number"
-        ? [at.from, typeof at.to === "number" ? at.to : at.from]
+      : isObject(at) && typeof at["from"] === "number"
+        ? [at["from"], typeof at["to"] === "number" ? at["to"] : at["from"]]
         : [Number.NaN, Number.NaN];
   if (from >= 1 && to >= from && to <= rowCount) {
     return [from, to];
@@ -717,14 +721,17 @@ const readRowColor = ({
 }): RowColorRule | undefined => {
   if (
     !isObject(item) ||
-    typeof item.color !== "string" ||
-    !isColorName(item.color)
+    typeof item["color"] !== "string" ||
+    !isColorName(item["color"])
   ) {
     return undefined;
   }
-  const color = item.color;
+  const color = item["color"];
   // `column` と `value` の片方だけの要素は当てない（注記は `takeMarks` が記録する）
-  if ((typeof item.column === "string") !== (typeof item.value === "string")) {
+  if (
+    (typeof item["column"] === "string") !==
+    (typeof item["value"] === "string")
+  ) {
     return undefined;
   }
   const position = rowColorColumn({ item, context });
@@ -735,7 +742,7 @@ const readRowColor = ({
   if (range === null || (range === undefined && position === undefined)) {
     return undefined;
   }
-  return { color, position, value: item.value, range };
+  return { color, position, value: item["value"], range };
 };
 
 /** 行の色の指定を、本文の行のセルの文字で照らして行ごとの色にする */
@@ -773,8 +780,8 @@ export const readTableColors = ({
   const warnings: WarningItem[] = [];
   const highlight = readHighlights({ spec, context: { headers, warnings } });
   const rows: TableColors["rows"] = cells.map(() => null);
-  const rowSpec = isObject(spec.rows) ? spec.rows : {};
-  const colors = Array.isArray(rowSpec.colors) ? rowSpec.colors : [];
+  const rowSpec = isObject(spec["rows"]) ? spec["rows"] : {};
+  const colors = Array.isArray(rowSpec["colors"]) ? rowSpec["colors"] : [];
   for (const item of colors) {
     const rule = readRowColor({
       item,
@@ -1591,7 +1598,7 @@ const applyPlannedCell = ({
 }): void => {
   const { tokens, spec, dropped, nonce } = context;
   const { row, column, cell, planned } = place;
-  const open: Token = tokens[cell.open];
+  const open: Token = defined(tokens[cell.open]);
   if (row.head && planned.merged) {
     for (let index = cell.open; index <= cell.close; index++) {
       const token = tokens[index];

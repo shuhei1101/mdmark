@@ -106,7 +106,7 @@ const writeOuterWidth = ({
 }: {
   cell: HTMLElement;
   outer: number;
-  onWritten?: () => void;
+  onWritten?: (() => void) | undefined;
 }): void => {
   const inner = outer - insetOf(cell);
   writeInnerWidth({ cell, inner });

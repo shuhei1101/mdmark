@@ -138,7 +138,7 @@ test("test_resolve_config_when_mermaid_given", async () => {
   };
   expect(results[1]?.mermaid).toEqual(fallback);
   expect(results[2]?.mermaid).toEqual(fallback);
-  expect(results[2]?.features.mermaid).toBe(true);
+  expect(results[2]?.features["mermaid"]).toBe(true);
 });
 
 // 知っている機能の真偽値だけを置き換える（正常系）
@@ -184,7 +184,7 @@ test("test_resolve_config_when_default_library_overridden", async () => {
   // 実行
   const resolved = resolveConfig({ config, defaultLibraries });
   // 検証
-  expect(resolved.libraries.block).toEqual({ url: "/y.js", figure: false });
+  expect(resolved.libraries["block"]).toEqual({ url: "/y.js", figure: false });
 });
 
 // bottom だけを受け、他の値は top にする（正常系）
@@ -466,7 +466,7 @@ test("test_resolve_map_config_when_unknown_values", async () => {
   // 検証
   expect(map.node_fit).toBe("height");
   expect(map.url_state).toBe(true);
-  expect(map.kinds.a).toEqual({ label: "A" });
+  expect(map.kinds["a"]).toEqual({ label: "A" });
 });
 
 // データの印の塗り方と色合い（正常系）

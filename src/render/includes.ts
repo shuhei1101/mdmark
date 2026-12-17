@@ -77,14 +77,14 @@ export const resolveIncludePath = ({
 
 /** 取り込みのマーカーの設定（`path`・`heading`・`lines`）を、`resolveIncludePath` に指定する取り込み先の文字（`パス`・`パス#見出しの ID`・`パス#L開始-L終了`）にする */
 export const writtenOf = (options: Record<string, unknown>): string => {
-  const path = typeof options.path === "string" ? options.path : "";
-  if (typeof options.heading === "string") {
-    return `${path}#${options.heading}`;
+  const path = typeof options["path"] === "string" ? options["path"] : "";
+  if (typeof options["heading"] === "string") {
+    return `${path}#${options["heading"]}`;
   }
-  const lines = isRecord(options.lines) ? options.lines : undefined;
-  if (typeof lines?.from === "number") {
-    const to = typeof lines.to === "number" ? lines.to : lines.from;
-    return `${path}#L${lines.from}-L${to}`;
+  const lines = isRecord(options["lines"]) ? options["lines"] : undefined;
+  if (typeof lines?.["from"] === "number") {
+    const to = typeof lines["to"] === "number" ? lines["to"] : lines["from"];
+    return `${path}#L${lines["from"]}-L${to}`;
   }
   return path;
 };
@@ -232,10 +232,10 @@ const specProblem = ({
   key: string;
   chain: string[];
 }): string | undefined => {
-  if (spec.lines !== undefined && spec.heading !== undefined) {
+  if (spec["lines"] !== undefined && spec["heading"] !== undefined) {
     return "の `heading` と `lines` は同時に記載できません。どちらか 1 つにしてください。この場所では取り込んでいません。";
   }
-  if (spec.lines !== undefined && isMarkdownPath(key)) {
+  if (spec["lines"] !== undefined && isMarkdownPath(key)) {
     return "の `lines` は Markdown 以外のファイルにだけ記載できます。Markdown のファイルは `heading` で見出しを指してください。この場所では取り込んでいません。";
   }
   if (chain.includes(key)) {

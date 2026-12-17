@@ -247,7 +247,7 @@ const ensureClass = ({
 }: {
   reading: ClassReading;
   raw: string;
-  generic?: string;
+  generic?: string | undefined;
 }): ClassItem => {
   const id = restore({ reading, text: raw });
   const found = reading.classes.get(id);

@@ -67,11 +67,11 @@ export const isComment = (value: unknown): value is MdmarkComment => {
   }
   const record = value;
   return (
-    isFilled(record.id) &&
-    isFilled(record.quote) &&
-    typeof record.prefix === "string" &&
-    typeof record.suffix === "string" &&
-    typeof record.body === "string"
+    isFilled(record["id"]) &&
+    isFilled(record["quote"]) &&
+    typeof record["prefix"] === "string" &&
+    typeof record["suffix"] === "string" &&
+    typeof record["body"] === "string"
   );
 };
 

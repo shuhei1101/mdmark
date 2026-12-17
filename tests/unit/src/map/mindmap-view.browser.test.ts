@@ -312,7 +312,7 @@ test("test_attach_map_mindmap_when_walked", async () => {
   const kept = new Set(["root", "体制", issue?.stateKey, "人手が足りない"]);
   for (const item of items) {
     expect(item.classList.contains("map-dim")).toBe(
-      !kept.has(item.dataset.node),
+      !kept.has(item.dataset["node"]),
     );
   }
 });
@@ -350,12 +350,12 @@ test("test_attach_map_mindmap_when_initial_scroll", async () => {
   expect(
     Math.abs(centerY(tidyMeasured.item) - centerY(tidyMeasured.box)),
   ).toBeLessThan(2);
-  expect(tidy.querySelector("figure")?.dataset.fitMin).toBe("1");
+  expect(tidy.querySelector("figure")?.dataset["fitMin"]).toBe("1");
   expect(radialMeasured.viewport.scrollLeft).toBeGreaterThan(0);
   expect(
     Math.abs(centerX(radialMeasured.item) - centerX(radialMeasured.box)),
   ).toBeLessThan(2);
-  expect(radial.querySelector("figure")?.dataset.fitMin).toBe("1");
+  expect(radial.querySelector("figure")?.dataset["fitMin"]).toBe("1");
 });
 
 // 強調する項目の枝を開き、表示する枠に入れて開閉の状態として保つ（正常系）

@@ -119,10 +119,10 @@ const useCspViolations = (test: boolean): void => {
     }
     const root = document.documentElement;
     let count = 0;
-    root.dataset.mdmarkCspViolations = "0";
+    root.dataset["mdmarkCspViolations"] = "0";
     const onViolation = (): void => {
       count += 1;
-      root.dataset.mdmarkCspViolations = String(count);
+      root.dataset["mdmarkCspViolations"] = String(count);
     };
     document.addEventListener("securitypolicyviolation", onViolation);
     return () =>

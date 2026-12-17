@@ -25,7 +25,7 @@ import {
   sanitizeEmbedded,
 } from "../render/sanitize.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
-import { oneOf } from "../shared/narrow.logic.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import { markOwn, SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   unclosedWarning,
@@ -394,7 +394,7 @@ const applyHints = ({
 /** 中の文字の用語に下線を付ける関数を作る。`glossary` と `backlinks` が両方オフ・辞書が空なら、文字のままにする */
 const termsFilter = (state: StateCore): ((text: string) => string) => {
   const env = envOf(state);
-  if (env.features.glossary !== true && env.features.backlinks !== true) {
+  if (env.features["glossary"] !== true && env.features["backlinks"] !== true) {
     return (text) => text;
   }
   const dictionary = buildDictionary({
@@ -588,7 +588,7 @@ export const buildEmbeddedHtml = (state: StateCore): void => {
   // 範囲のスクリプトを適用する範囲の、文書の中の通し番号
   let scope = 0;
   for (let index = 0; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     const mark = openHtmlMark(token);
     if (!mark) {
       out.push(token);

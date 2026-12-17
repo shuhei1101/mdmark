@@ -106,10 +106,10 @@ const describeKeyError = ({
   const join = (key: unknown) =>
     [base, String(key)].filter((part) => part !== "").join(".");
   if (error.keyword === "required") {
-    return `${join(params.missingProperty)} がありません。記載してください`;
+    return `${join(params["missingProperty"])} がありません。記載してください`;
   }
   if (error.keyword === "additionalProperties") {
-    return `${join(params.additionalProperty)} は記載できません。削除してください`;
+    return `${join(params["additionalProperty"])} は記載できません。削除してください`;
   }
   return undefined;
 };
@@ -131,8 +131,8 @@ const describeSchemaError = ({
   const where = base === "" ? "(最上位)" : base;
   const parent: unknown = error?.parentSchema;
   const description =
-    isRecord(parent) && typeof parent.description === "string"
-      ? parent.description
+    isRecord(parent) && typeof parent["description"] === "string"
+      ? parent["description"]
       : "索引の決まりに合う値にしてください。";
   const reason =
     `の値 ${JSON.stringify(error?.data)} は使用できません。${description}`.replace(

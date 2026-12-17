@@ -260,7 +260,7 @@ test("test_parse_axis_grid_when_mermaid_git_and_block", async () => {
   expect(blockGrid.items.find((one) => one.id === "blockArrowId")?.shape).toBe(
     "arrow-right",
   );
-  expect(blockGrid.styles.nodes.A?.fill).toBe("#6e6ce6");
+  expect(blockGrid.styles.nodes["A"]?.fill).toBe("#6e6ce6");
 });
 
 // 範囲の中の Git グラフも %%{init} の mainBranchName を読み取る（正常系）

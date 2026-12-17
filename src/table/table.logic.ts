@@ -1,4 +1,5 @@
 import type { TablePinMode } from "../config.ts";
+import { defined } from "../shared/narrow.logic.ts";
 
 /** 設定の `table.pin` が `through` でないときと、表の部品に `pinMode` を省いたときのピン止めの動き */
 export const DEFAULT_TABLE_PIN_MODE: TablePinMode = "each";
@@ -76,7 +77,7 @@ const sortNumberOf = ({
   const numbers = cell.values
     .map((value) => value.trim())
     .filter((value) => Object.hasOwn(order, value))
-    .map((value) => order[value] satisfies number);
+    .map((value) => defined(order[value]) satisfies number);
   return numbers.length ? Math.min(...numbers) : undefined;
 };
 

@@ -145,13 +145,13 @@ type State = {
   frames: Frame[];
   foldCount: { value: number };
   figures: Figures;
-  pendingTable?: TableKind;
+  pendingTable?: TableKind | undefined;
   /** 直前の `fig` のマーカーの `id`（`parts.figure` が真のとき） */
-  pendingFigure?: string;
+  pendingFigure?: string | undefined;
   /** `steps` の範囲の中で、最初の番号付きリストを待っている */
-  inSteps?: boolean;
+  inSteps?: boolean | undefined;
   /** 直前の `code` のマーカーの JSON の引数（今の書き方と JSON として読めない引数は空のオブジェクト） */
-  pendingCode?: MarkOptions;
+  pendingCode?: MarkOptions | undefined;
 };
 
 const MD = new MarkdownIt({ html: true });
@@ -545,7 +545,7 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
     "details",
     ({ state, marker }) => {
       if (state.parts.fold) {
-        const title = jsonArgsOf(marker.args)?.title;
+        const title = jsonArgsOf(marker.args)?.["title"];
         openFrame({
           state,
           frame: {
@@ -633,7 +633,7 @@ const applyMarker = ({
 
 /** JSON の `open` が `false` の `section` のマーカーの直前の見出しから、閉じたセクションを開く */
 const openSection = ({ state, args }: { state: State; args: string }): void => {
-  const closed = jsonArgsOf(args)?.open === false;
+  const closed = jsonArgsOf(args)?.["open"] === false;
   const list = currentList(state);
   const heading = list.at(-1);
   if (!closed || heading?.kind !== "heading" || heading.heading === undefined) {

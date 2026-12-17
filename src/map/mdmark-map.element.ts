@@ -147,7 +147,10 @@ const checkSpec = ({
 const optionValueIssue = (
   options: Record<string, unknown>,
 ): MapIssue | undefined => {
-  if (options.before !== undefined && typeof options.before !== "string") {
+  if (
+    options["before"] !== undefined &&
+    typeof options["before"] !== "string"
+  ) {
     return {
       name: "options.before",
       reason: "は変更前の Mermaid の文字列で指定してください。",
@@ -160,9 +163,9 @@ const optionValueIssue = (
     return { name: `options.${flag}`, reason: "は真偽値で指定してください。" };
   }
   if (
-    options.unsupported !== undefined &&
-    options.unsupported !== "notice" &&
-    options.unsupported !== "mermaid"
+    options["unsupported"] !== undefined &&
+    options["unsupported"] !== "notice" &&
+    options["unsupported"] !== "mermaid"
   ) {
     return {
       name: "options.unsupported",

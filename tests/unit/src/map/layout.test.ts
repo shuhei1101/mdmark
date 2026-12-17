@@ -87,7 +87,7 @@ test("test_layout_map", async () => {
     ]);
     for (const rect of items.filter((item) => !allowed.has(item.id))) {
       for (const [k, point] of wire.points.slice(1).entries()) {
-        const previous: [number, number] = wire.points[k];
+        const previous: [number, number] = defined(wire.points[k]);
         expect(
           segmentCrosses({ a: previous, b: point, r: rect }),
           `${wire.id} が ${rect.id} を横切る`,
@@ -234,7 +234,7 @@ test("test_route_wires_when_nested", async () => {
     const group = defined(layout.groups.find((item) => item.id === id));
     let crossings = 0;
     for (const [k, point] of (wire?.points ?? []).slice(1).entries()) {
-      const previous: [number, number] = wire?.points[k];
+      const previous: [number, number] = defined(wire?.points[k]);
       const a = strictlyInside({ x: previous[0], y: previous[1], r: group });
       const b = strictlyInside({ x: point[0], y: point[1], r: group });
       if (a !== b) crossings += 1;
@@ -280,8 +280,8 @@ test("test_route_wires_when_ends", async () => {
   const a = defined(layout.nodes.find((node) => node.id === "A"));
   const b = defined(layout.nodes.find((node) => node.id === "B"));
   const points = layout.wires[0]?.points ?? [];
-  const first: [number, number] = points[0];
-  const second: [number, number] = points[1];
+  const first: [number, number] = defined(points[0]);
+  const second: [number, number] = defined(points[1]);
   const beforeLast = defined(points.at(-2));
   const last = defined(points.at(-1));
   expect(first).toEqual([a.x + a.w / 2, a.y + a.h]);
@@ -303,7 +303,7 @@ test("test_route_wires_when_via", async () => {
   expect(points).toContainEqual([264, 324]);
   for (const node of layout.nodes) {
     for (const [k, point] of points.slice(1).entries()) {
-      const previous: [number, number] = points[k];
+      const previous: [number, number] = defined(points[k]);
       const ends = node.id === "A" || node.id === "B";
       if (!ends)
         expect(segmentCrosses({ a: previous, b: point, r: node })).toBe(false);
@@ -563,9 +563,9 @@ type Point = [number, number];
 const collinearOverlap = ({ a, b }: { a: Point[]; b: Point[] }): number => {
   let total = 0;
   for (const [i, p] of a.slice(1).entries()) {
-    const p0: Point = a[i];
+    const p0: Point = defined(a[i]);
     for (const [j, q] of b.slice(1).entries()) {
-      const q0: Point = b[j];
+      const q0: Point = defined(b[j]);
       // 縦の区間どうしは x、横の区間どうしは y が同じときに重なる範囲を測る
       const axis =
         p0[0] === p[0] && q0[0] === q[0] && p0[0] === q0[0]
@@ -606,12 +606,13 @@ test("test_route_wires_when_used", async () => {
     "flowchart LR\n  subgraph A [A]\n    a1\n    a2\n    a3\n  end\n  subgraph B [B]\n    b1\n    b2\n    b3\n  end\n  a1 --> b3\n  a2 --> b1\n  a3 --> b2\n";
   const options = { nodeFit: "height" as const, source };
   const weights: Record<string, number> = MAP_LAYOUT;
-  const saved = weights.usedCost;
+  const saved = weights["usedCost"];
   // 実行
-  weights.usedCost = 0;
+  // 実行
+  weights["usedCost"] = 0;
   const free = await laid({ view: {}, overrides: {}, setup: options });
-  if (saved === undefined) delete weights.usedCost;
-  else weights.usedCost = saved;
+  if (saved === undefined) delete weights["usedCost"];
+  else weights["usedCost"] = saved;
   const used = await laid({ view: {}, overrides: {}, setup: options });
   // 検証
   expect(totalOverlap(used.wires)).toBeLessThan(totalOverlap(free.wires));
@@ -698,14 +699,14 @@ const corridorXs = (wires: Array<{ points: Point[] }>): number[] =>
           Math.max(previous[1], p[1]) > 0
         );
       });
-      return (wire.points[k] satisfies Point)[0];
+      return (defined(wire.points[k]) satisfies Point)[0];
     })
     .sort((...[a, b]) => a - b);
 
 /** 線が縦横の折れ線か */
 const orthogonal = (points: Point[]): boolean =>
   points.slice(1).every((...[p, index]) => {
-    const previous: Point = points[index];
+    const previous: Point = defined(points[index]);
     return previous[0] === p[0] || previous[1] === p[1];
   });
 
@@ -736,7 +737,7 @@ test("test_separate_wires_when_grid_line", async () => {
   expect(corridorXs(result.wires)).toEqual([124, 140, 156]);
   for (const wire of result.wires) {
     for (const [k, point] of wire.points.slice(1).entries()) {
-      const previous: Point = wire.points[k];
+      const previous: Point = defined(wire.points[k]);
       expect(segmentCrosses({ a: previous, b: point, r: left })).toBe(false);
       expect(segmentCrosses({ a: previous, b: point, r: right })).toBe(false);
     }
@@ -840,7 +841,7 @@ test("test_separate_wires_when_end_segment", async () => {
   const result = separateWires(layout);
   // 検証
   for (const [k, wire] of result.wires.entries()) {
-    const original: TestWire = wires[k];
+    const original: TestWire = defined(wires[k]);
     expect(wire.points[0]).toEqual(original.points[0]);
     expect(wire.points.at(-1)).toEqual(original.points.at(-1));
     expect(orthogonal(wire.points)).toBe(true);
@@ -888,11 +889,11 @@ test("test_separate_wires_when_short_end", async () => {
   const result = separateWires(layout);
   // 検証
   for (const [k, wire] of result.wires.entries()) {
-    const original: TestWire = wires[k];
+    const original: TestWire = defined(wires[k]);
     expect(wire.points[0]).toEqual(original.points[0]);
     expect(wire.points.at(-1)).toEqual(original.points.at(-1));
     for (const [i, point] of wire.points.slice(1).entries()) {
-      const previous: Point = wire.points[i];
+      const previous: Point = defined(wire.points[i]);
       expect(point, `${wire.id} の長さ 0 の区間`).not.toEqual(previous);
       const next = wire.points[i + 2];
       if (next === undefined) continue;
@@ -987,13 +988,15 @@ test("test_spread_wire_ends_when_short_side", async () => {
   // 実行
   const result = spreadWireEnds(layout);
   // 検証
-  const starts = result.map((wire) => (wire.points[0] satisfies Point)[0]);
+  const starts = result.map(
+    (wire) => (defined(wire.points[0]) satisfies Point)[0],
+  );
   expect(starts).toEqual([6, 18, 30, 42]);
   for (const wire of result) {
-    const start: Point = wire.points[0];
+    const start: Point = defined(wire.points[0]);
     expect(start[0]).toBeGreaterThanOrEqual(0);
     expect(start[0]).toBeLessThanOrEqual(48);
-    expect((wire.points[1] satisfies Point)[0]).toBe(start[0]);
+    expect((defined(wire.points[1]) satisfies Point)[0]).toBe(start[0]);
     expect(orthogonal(wire.points)).toBe(true);
   }
 });
@@ -1114,7 +1117,7 @@ const expectFacingEnds = ({
     const to = defined(layout.nodes.find((node) => node.id === wire.to));
     const obstacles = obstaclesOf({ layout, wire });
     const ends: Array<[Rect, Rect, [number, number]]> = [
-      [from, to, wire.points[0] satisfies [number, number]],
+      [from, to, defined(wire.points[0]) satisfies [number, number]],
       [to, from, defined(wire.points.at(-1))],
     ];
     for (const [self, other, point] of ends) {
@@ -1144,7 +1147,7 @@ const expectNoCrossing = ({
   for (const wire of layout.wires) {
     const obstacles = obstaclesOf({ layout, wire });
     for (const [k, point] of wire.points.slice(1).entries()) {
-      const previous: [number, number] = wire.points[k];
+      const previous: [number, number] = defined(wire.points[k]);
       for (const rect of obstacles) {
         expect(
           segmentCrosses({ a: previous, b: point, r: rect }),
@@ -1173,7 +1176,7 @@ test("test_route_wires_when_facing_side", async () => {
     const wire = layout.wires.find((item) => item.to === id);
     const points = wire?.points ?? [];
     expect(
-      sideAt({ rect: a, point: points[0] satisfies [number, number] }),
+      sideAt({ rect: a, point: defined(points[0]) satisfies [number, number] }),
       id,
     ).toBe("bottom");
     expect(sideAt({ rect: target, point: defined(points.at(-1)) }), id).toBe(
@@ -1201,7 +1204,7 @@ test("test_route_wires_when_facing_side_blocked", async () => {
   for (const [k, point] of points.slice(1).entries()) {
     expect(
       segmentCrosses({
-        a: points[k] satisfies [number, number],
+        a: defined(points[k]) satisfies [number, number],
         b: point,
         r: reserved,
       }),
@@ -1231,16 +1234,19 @@ test("test_route_wires_when_sides_horizontal", async () => {
   const a = defined(stacked.nodes.find((node) => node.id === "A"));
   const b = defined(stacked.nodes.find((node) => node.id === "B"));
   const points = stacked.wires[0]?.points ?? [];
-  expect(sideAt({ rect: a, point: points[0] satisfies [number, number] })).toBe(
-    "right",
-  );
+  expect(
+    sideAt({ rect: a, point: defined(points[0]) satisfies [number, number] }),
+  ).toBe("right");
   expect(sideAt({ rect: b, point: defined(points.at(-1)) })).toBe("right");
   // 検証（斜めに並ぶ 2 つは左右のうち相手の中心に近い方の辺）
   for (const wire of diagonal.wires) {
     const from = defined(diagonal.nodes.find((node) => node.id === wire.from));
     const to = defined(diagonal.nodes.find((node) => node.id === wire.to));
     expect(
-      sideAt({ rect: from, point: wire.points[0] satisfies [number, number] }),
+      sideAt({
+        rect: from,
+        point: defined(wire.points[0]) satisfies [number, number],
+      }),
       wire.to,
     ).toBe(facingSide({ self: from, other: to, horizontal: true }));
     expect(
@@ -1284,7 +1290,7 @@ const passesPoint = ({
   arg1: [number, number];
 }): boolean =>
   points.slice(1).some((...[point, k]) => {
-    const previous: [number, number] = points[k];
+    const previous: [number, number] = defined(points[k]);
     const between = ({ v, a, b }: { v: number; a: number; b: number }) =>
       v >= Math.min(a, b) && v <= Math.max(a, b);
     if (previous[0] === point[0])

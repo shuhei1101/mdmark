@@ -126,7 +126,7 @@ export const lucideIconOf = ({
   lucideNames,
 }: {
   name: string;
-  lucideNames?: ReadonlySet<string>;
+  lucideNames?: ReadonlySet<string> | undefined;
 }): { icon: string; known: boolean } => {
   const normalized = name.trim().toLowerCase();
   const separator = normalized.indexOf(":");

@@ -3,6 +3,7 @@ import { parseDefinitionJson } from "../diagram/definition.ts";
 import { extensionFor, type WarningItem } from "../extensions.ts";
 import { resolveFeatures } from "../features.ts";
 import { renderEmbed } from "../shared/embed.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { markOwn } from "../shared/own.logic.ts";
 import {
   recordMarkNotes,
@@ -584,7 +585,7 @@ const takeDefinitionRange = ({
   };
 }): number => {
   const { tokens, index, mark, extension, out } = range;
-  const token: Token = tokens[index];
+  const token: Token = defined(tokens[index]);
   const closeIndex = closeOf({ tokens, index, mark });
   const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
   const fences = inner.filter(isJsonFence);

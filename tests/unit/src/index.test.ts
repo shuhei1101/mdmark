@@ -6,7 +6,7 @@ declare global {
 }
 
 afterEach(() => {
-  delete globalThis.__MDMARK_VERSION__;
+  Reflect.deleteProperty(globalThis, "__MDMARK_VERSION__");
 });
 
 // 埋めたバージョンを返却する（正常系）

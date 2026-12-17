@@ -95,7 +95,7 @@ test("test_feature_defaults_match_config_design", async () => {
   // 準備
   const { featureDefaults } = await loadDefinitions();
   const design = await readYaml("docs/config/CFG-472-3.yaml");
-  const rows = unchecked<DesignRow[]>(design.settings).filter((row) =>
+  const rows = unchecked<DesignRow[]>(design["settings"]).filter((row) =>
     /^features\.[^.]+$/.test(row.key),
   );
   const expected = Object.fromEntries(
@@ -284,10 +284,10 @@ test("test_mark_defaults_match_data_design", async () => {
   // 実行・検証
   for (let number = 13; number <= 32; number++) {
     const data = await readYaml(`docs/data/DATA-472-${number}.yaml`);
-    if (!String(data.lead).includes("マーカー 1 つの設定")) {
+    if (!String(data["lead"]).includes("マーカー 1 つの設定")) {
       continue;
     }
-    const table = String(unchecked<string[]>(data.refs)[0]).match(
+    const table = String(unchecked<string[]>(data["refs"])[0]).match(
       /#tables\[([^\]]+)\]/,
     )?.[1];
     const name = (table ?? "").replaceAll("_", "-");
@@ -295,7 +295,7 @@ test("test_mark_defaults_match_data_design", async () => {
     const defaults = markDefaults(
       unchecked<keyof typeof MARK_DEFINITIONS>(name),
     );
-    const fixed = fixedOmittedValues(unchecked<DesignRow[]>(data.fields));
+    const fixed = fixedOmittedValues(unchecked<DesignRow[]>(data["fields"]));
     for (const [key, value] of Object.entries(fixed)) {
       expect(defaults[key], `${name}.${key}`).toEqual(value);
     }

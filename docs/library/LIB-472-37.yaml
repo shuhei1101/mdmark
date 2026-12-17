@@ -1,0 +1,60 @@
+id: LIB-472-37
+visibility: internal
+title: basedpyright
+kind: CLI
+version:
+  current: 1.40.2
+  latest: 1.40.2
+  checked_on: '2026-12-17'
+  source: uv.lock
+  pinning: 完全一致
+catalogs:
+  - name: コマンド
+    version: 1.40.2
+    entries:
+      - name: basedpyright --baselinemode=lock
+        kind: コマンド
+        purpose: '`pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
+      - name: basedpyright --writebaseline
+        kind: コマンド
+        purpose: 今の違反を `.basedpyright/baseline.json` に書き出す
+  - name: 設定
+    version: 1.40.2
+    entries:
+      - name: reportExplicitAny
+        kind: 設定
+        purpose: 型引数の中を含む、明示した `Any` を報告する
+      - name: reportAny
+        kind: 設定
+        purpose: ライブラリなどから流れ込む `Any` を報告する
+      - name: reportIgnoreCommentWithoutRule
+        kind: 設定
+        purpose: 規則を指定しない抑止のコメントを報告する
+lead: pyright をもとに、`Any` の検知と既存の違反のベースラインを加えた Python の型検査の CLI。
+purl: pkg:pypi/basedpyright@1.40.2
+dependency_scope: 開発のみ
+adoption: 採用
+upstream: DetachHead/basedpyright
+verification:
+  state: 済
+  date: '2026-12-17'
+  detail: 1.40.2 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、`MOD-472-374` の `[tool.pyright]` を記載した `pyproject.toml` を配置して実行した。`basedpyright --writebaseline` は 1,493 件を報告して終了コード 1 を返却し、`.basedpyright/baseline.json` を書き出した。続けて `--baselinemode=lock` を 3 通りで実行した。変更しないときは 0 件・終了コード 0、引数 1 つに型を付けて違反を減らすと「baselined errors changed but the baseline file cannot be updated when `--baselinemode=lock` (went down by 3)」で終了コード 3、型の無い関数を追加すると追加した行の 4 件だけを報告して終了コード 1 を返却した
+license: MIT（商用利用可）
+docs_url: https://docs.basedpyright.com/
+install: |-
+  ```bash
+  uv add --dev basedpyright==1.40.2
+  ```
+tags:
+  - name: tool:basedpyright
+    main: true
+  - name: tool:pyright
+  - name: scope:python
+  - name: topic:型検査
+  - name: topic:型
+limitations:
+  - item: '`--baselinemode` の安定性'
+    content: 公式ドキュメントが試験的な機能（experimental）とし、今後のバージョンで互換性の無い変更が入りうる
+    notes: バージョンを `uv.lock` で固定し、上げるときは `--baselinemode=lock` の 3 通りの終了コードを再確認する
+  - item: ベースラインの照合
+    content: ファイル・規則・列で照合するため、ファイルを改名・移動するとベースラインに入れた違反が新規として出る

@@ -416,8 +416,8 @@ const isValidLabels = ({
     return false;
   }
   if (
-    value.paramCopy !== undefined &&
-    (typeof value.paramCopy !== "string" || value.paramCopy === "")
+    value["paramCopy"] !== undefined &&
+    (typeof value["paramCopy"] !== "string" || value["paramCopy"] === "")
   ) {
     issues.push(
       schemaIssue({
@@ -452,9 +452,9 @@ const isValidSideToc = ({
     return false;
   }
   if (
-    value.mode !== undefined &&
-    value.mode !== "hover" &&
-    value.mode !== "fixed"
+    value["mode"] !== undefined &&
+    value["mode"] !== "hover" &&
+    value["mode"] !== "fixed"
   ) {
     issues.push(
       schemaIssue({
@@ -530,7 +530,7 @@ const isValidCode = ({
     );
     return false;
   }
-  if (value.wrap !== undefined && typeof value.wrap !== "boolean") {
+  if (value["wrap"] !== undefined && typeof value["wrap"] !== "boolean") {
     issues.push(
       schemaIssue({
         file,
@@ -564,9 +564,9 @@ const isValidTable = ({
     return false;
   }
   if (
-    value.pin !== undefined &&
-    value.pin !== "each" &&
-    value.pin !== "through"
+    value["pin"] !== undefined &&
+    value["pin"] !== "each" &&
+    value["pin"] !== "through"
   ) {
     issues.push(
       schemaIssue({
@@ -577,10 +577,10 @@ const isValidTable = ({
     );
     return false;
   }
-  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
+  if (!isValidPinDefault({ value: value["pin_default"], file, issues })) {
     return false;
   }
-  const min = value.long_column_min;
+  const min = value["long_column_min"];
   if (
     min !== undefined &&
     (typeof min !== "number" || !Number.isFinite(min) || min <= 0)
@@ -641,7 +641,7 @@ const isValidAssets = ({
     );
     return false;
   }
-  if (value.root !== undefined && typeof value.root !== "string") {
+  if (value["root"] !== undefined && typeof value["root"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -675,7 +675,7 @@ const isValidSyntax = ({
     );
     return false;
   }
-  if (value.url !== undefined && typeof value.url !== "string") {
+  if (value["url"] !== undefined && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -709,7 +709,7 @@ const isValidHtmlScripts = ({
     );
     return false;
   }
-  if (value.url !== undefined && typeof value.url !== "string") {
+  if (value["url"] !== undefined && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -744,7 +744,7 @@ const isValidMermaid = ({
     );
     return false;
   }
-  if (value.url !== undefined && typeof value.url !== "string") {
+  if (value["url"] !== undefined && typeof value["url"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -755,7 +755,7 @@ const isValidMermaid = ({
     );
     return false;
   }
-  if (value.theme !== undefined && typeof value.theme !== "string") {
+  if (value["theme"] !== undefined && typeof value["theme"] !== "string") {
     issues.push(
       schemaIssue({
         file,
@@ -766,7 +766,10 @@ const isValidMermaid = ({
     );
     return false;
   }
-  if (value.themeVariables !== undefined && !isRecord(value.themeVariables)) {
+  if (
+    value["themeVariables"] !== undefined &&
+    !isRecord(value["themeVariables"])
+  ) {
     issues.push(
       schemaIssue({
         file,
@@ -801,8 +804,8 @@ const validateCheck = ({
     return undefined;
   }
   if (
-    value.suggestMarkExtension !== undefined &&
-    typeof value.suggestMarkExtension !== "boolean"
+    value["suggestMarkExtension"] !== undefined &&
+    typeof value["suggestMarkExtension"] !== "boolean"
   ) {
     issues.push(
       schemaIssue({
@@ -813,13 +816,13 @@ const validateCheck = ({
       }),
     );
     const rest = { ...value };
-    delete rest.suggestMarkExtension;
+    delete rest["suggestMarkExtension"];
     return validateCheck({ value: rest, file, issues });
   }
-  if (value.ignore === undefined) {
+  if (value["ignore"] === undefined) {
     return value satisfies CheckConfig;
   }
-  if (!Array.isArray(value.ignore)) {
+  if (!Array.isArray(value["ignore"])) {
     issues.push(
       schemaIssue({
         file,
@@ -828,11 +831,11 @@ const validateCheck = ({
       }),
     );
     const rest = { ...value };
-    delete rest.ignore;
+    delete rest["ignore"];
     return rest satisfies CheckConfig;
   }
   const ignore: string[] = [];
-  for (const [position, name] of value.ignore.entries()) {
+  for (const [position, name] of value["ignore"].entries()) {
     if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
       ignore.push(name);
     } else {
@@ -959,10 +962,10 @@ export const resolveSettingsPath = ({
   env: Record<string, string | undefined>;
   home: string;
 }): string => {
-  if (env.MDMARK_CONFIG) {
-    return env.MDMARK_CONFIG;
+  if (env["MDMARK_CONFIG"]) {
+    return env["MDMARK_CONFIG"];
   }
-  const base = env.XDG_CONFIG_HOME || join(home, ".config");
+  const base = env["XDG_CONFIG_HOME"] || join(home, ".config");
   return join(base, "mdmark", SETTINGS_FILE);
 };
 
@@ -1053,10 +1056,10 @@ const mapAliasPaths = ({
   map: (value: string) => string;
 }): unknown[] => {
   return rows.map((row) =>
-    isRecord(row) && Array.isArray(row.paths)
+    isRecord(row) && Array.isArray(row["paths"])
       ? {
           ...row,
-          paths: row.paths.map((path: unknown) =>
+          paths: row["paths"].map((path: unknown) =>
             typeof path === "string" ? map(path) : path,
           ),
         }
@@ -1214,10 +1217,10 @@ const validateServeKeys = ({
   raw: Record<string, unknown>;
   file: string;
 }): CheckIssue[] => {
-  if (raw.serve === undefined) {
+  if (raw["serve"] === undefined) {
     return [];
   }
-  if (!isRecord(raw.serve)) {
+  if (!isRecord(raw["serve"])) {
     return [
       schemaIssue({
         file,
@@ -1226,7 +1229,7 @@ const validateServeKeys = ({
       }),
     ];
   }
-  const session = raw.serve.tmuxSession;
+  const session = raw["serve"]["tmuxSession"];
   if (
     session !== undefined &&
     (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))
@@ -1255,10 +1258,10 @@ export const validateSettingsKeys = ({
     return [];
   }
   const serveIssues = validateServeKeys({ raw, file });
-  if (raw.config === undefined) {
+  if (raw["config"] === undefined) {
     return serveIssues;
   }
-  if (!isRecord(raw.config)) {
+  if (!isRecord(raw["config"])) {
     return [
       ...serveIssues,
       schemaIssue({
@@ -1271,7 +1274,7 @@ export const validateSettingsKeys = ({
   }
   const issues: CheckIssue[] = [...serveIssues];
   for (const key of ["cascade", "applyToExport"] as const) {
-    const value = raw.config[key];
+    const value = raw["config"][key];
     if (value !== undefined && typeof value !== "boolean") {
       issues.push(
         schemaIssue({
@@ -1417,9 +1420,9 @@ export const loadLayeredConfig = async ({
   const settingsPath = resolveSettingsPath({ env, home });
   const settings = await take({ path: settingsPath, layer: "settings" });
   const settingsRaw = settings && isRecord(settings.raw) ? settings.raw : {};
-  const switches = isRecord(settingsRaw.config) ? settingsRaw.config : {};
-  const cascade = switches.cascade === true;
-  const applyToExport = switches.applyToExport !== false;
+  const switches = isRecord(settingsRaw["config"]) ? settingsRaw["config"] : {};
+  const cascade = switches["cascade"] === true;
+  const applyToExport = switches["applyToExport"] !== false;
   if (settings) {
     const config: CliConfig = { ...settings.config };
     Reflect.deleteProperty(config, "config");

@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type * as MdmarkCommentListElementModule from "../../../../src/comments/mdmark-comment-list.element.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
@@ -227,7 +228,7 @@ test("test_check_comment_list_when_invalid", async () => {
   const { checkCommentList } = await loadElement();
   const badDate = comments();
   badDate[0] = {
-    ...badDate[0],
+    ...defined(badDate[0]),
     createdAt: "not-a-date",
   } satisfies (typeof badDate)[0];
   // 実行
@@ -379,7 +380,7 @@ test("test_render_now_when_invalid", async () => {
   const element = createList();
   const duplicated = comments();
   duplicated[1] = {
-    ...duplicated[1],
+    ...defined(duplicated[1]),
     id: "c-1",
   } satisfies (typeof duplicated)[1];
   const notices: string[] = [];
@@ -662,7 +663,7 @@ test("test_check_comment_list_when_options_invalid", async () => {
   ) => { name: string } | undefined = checkCommentList;
   const noTitle = comments();
   noTitle[0] = unchecked<(typeof noTitle)[0]>({
-    ...noTitle[0],
+    ...defined(noTitle[0]),
     docTitle: undefined,
   });
   // 実行
@@ -770,7 +771,7 @@ const buttonRenderer = (className: string) => (comment: { id: string }) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = className;
-  button.dataset.comment = comment.id;
+  button.dataset["comment"] = comment.id;
   return button;
 };
 
@@ -804,12 +805,12 @@ const formRenderer = (comment: { id: string }) => {
   const form = document.createElement("span");
   const textarea = document.createElement("textarea");
   textarea.className = "app-note";
-  textarea.dataset.comment = comment.id;
+  textarea.dataset["comment"] = comment.id;
   textarea.value = `アプリの入力欄 ${comment.id}`;
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.className = "app-check";
-  checkbox.dataset.comment = comment.id;
+  checkbox.dataset["comment"] = comment.id;
   form.append(textarea, checkbox);
   return form;
 };
@@ -976,15 +977,15 @@ const locatedComments = (): LocatedComment[] => {
   const [first, second, third] = comments();
   return [
     {
-      ...first,
+      ...defined(first),
       location: "<b>準備</b>",
       quote:
         "配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる。".repeat(
           3,
         ),
     },
-    { ...second, location: "手順 › 2 段目" },
-    third,
+    { ...defined(second), location: "手順 › 2 段目" },
+    defined(third),
     {
       id: "c-4",
       location: "スレッド › 返信",
@@ -1055,7 +1056,7 @@ test("test_check_comment_list_when_location_invalid", async () => {
   ) => { name: string } | undefined = checkCommentList;
   const numbered = comments();
   numbered[0] = unchecked<(typeof numbered)[0]>({
-    ...numbered[0],
+    ...defined(numbered[0]),
     location: 1,
   });
   // 実行

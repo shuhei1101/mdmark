@@ -67,7 +67,7 @@ test("test_offline_when_keyboard_focus", async () => {
   const focused = await page.evaluate(() => {
     const active = document.activeElement as HTMLElement;
     return {
-      action: active.dataset.action,
+      action: active.dataset["action"],
       outlineStyle: getComputedStyle(active).outlineStyle,
       outlineWidth: getComputedStyle(active).outlineWidth,
     };

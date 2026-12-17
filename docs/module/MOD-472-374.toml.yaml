@@ -1,0 +1,55 @@
+id: MOD-472-374
+visibility: internal
+title: ライブラリ本体 / 検査 / pyproject.toml
+constants:
+  - name: pythonDevProject
+    title: Python の検査の設定
+    container: pyproject.toml
+    summary: '`docs/pr/` の反映作業と作業の確認のスクリプトを ruff と basedpyright で検査する、配布しない Python のプロジェクトの設定。knowledge の規約『pyproject.toml 標準テンプレート』を原本にし、パッケージ・ビルド・pytest・import-linter のセクションを持たない'
+    entries:
+      - key: project
+        value: '`name = "mdmark-dev"`・`version = "0.0.0"`・`requires-python = ">=3.14"`・`dependencies = []`。`[tool.uv]` の `package = false` でパッケージとしてビルドしない。`.python-version` は `3.14`'
+      - key: dependency-groups.dev
+        value: '`basedpyright`・`ruff`（バージョンは `uv.lock` で固定する）'
+      - key: tool.ruff
+        value: '`line-length = 100`・`target-version = "py314"`・`include = ["docs/pr/**/*.py"]`（指定しないと `ruff format` が Python でないファイルを含む 1,407 ファイルを対象にする）'
+      - key: tool.ruff.lint.select
+        value: 規約の雛形の `select` から、preview でしか動かない `PLC2701`・`PLW1514` と、`banned-api` を持たないため働かない `TID251` を除いたもの（`ANN`・`PGH003`・`FBT` を含む）
+      - key: tool.ruff.lint.ignore
+        value: '`E501`・`RUF001`・`RUF002`・`RUF003`'
+      - key: tool.ruff.lint.per-file-ignores
+        value: '`"docs/pr/**/*.py" = ["T20"]`（反映作業のスクリプトは結果を print で出す）と、既存の違反を持つファイルごとの行（ファイルのパスと、そのファイルが違反する規則のコードの並び）'
+      - key: tool.ruff.format
+        value: '`quote-style = "double"`・`indent-style = "space"`。整形の検査（`ruff format --check`）は除外を持たず、既存のスクリプトは設定を入れる commit で `ruff format` で整形する'
+      - key: tool.pyright
+        value: '`include = ["docs/pr"]`・`typeCheckingMode = "strict"`・`pythonVersion = "3.14"`・`reportExplicitAny`・`reportAny`・`reportIgnoreCommentWithoutRule`・`reportUnnecessaryTypeIgnoreComment`・`reportImplicitOverride`・`reportUnreachable`・`reportMissingTypeStubs` を `"error"`、`enableTypeIgnoreComments = false`'
+    refs:
+      - LIB-472-37#
+      - LIB-472-38#
+  - name: basedpyrightBaseline
+    title: basedpyright のベースライン
+    container: pyproject.toml
+    summary: 設定を入れた時点の basedpyright の既存の違反を、`.basedpyright/baseline.json` にファイルと規則ごとに記録する。`basedpyright --writebaseline` が書き出す形式のまま git で管理する
+    entries:
+      - key: 書き出し
+        value: '`uv run basedpyright --writebaseline`'
+      - key: 照合
+        value: '`uv run basedpyright --baselinemode=lock` が、ベースラインに無い違反と、違反が減ったのにベースラインを更新していないことで失敗する'
+    refs:
+      - LIB-472-37#
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | Python の検査の設定 `pyproject.toml` | pyproject・ruff・basedpyright・pyright・Python | 設計書・コードに Python の検査の設定は無い（`docs/pr/` の Python は設定を持たない） | 新規作成する |
+    | basedpyright のベースライン `.basedpyright/baseline.json` | baseline・ベースライン・除外の一覧・suppress | ESLint の除外の一覧 `tools/eslint/eslint-suppressions.json` | 役割は似ているが、basedpyright は ESLint の一覧の形式を参照できないため別に新規作成する |
+lead: '`docs/pr/` の Python のスクリプトを検査する ruff と basedpyright の設定と、basedpyright の既存の違反のベースラインを受け持ち、Python の検査の規則を変えるときに参照する。'
+tags:
+  - name: topic:検査
+    main: true
+  - name: action:検査
+  - name: tool:basedpyright
+  - name: tool:ruff
+  - name: scope:python
+  - name: topic:型検査
+  - name: topic:型

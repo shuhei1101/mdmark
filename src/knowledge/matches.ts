@@ -8,6 +8,7 @@ import {
   unescapeHtml,
 } from "../embedded-html/embedded-html.syntax.ts";
 import { sanitizeEmbedded } from "../render/sanitize.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { findClose, markOf } from "../shared/tokens.syntax.ts";
 import type { MdmarkAlias, MdmarkAliasType } from "./aliases.ts";
 import {
@@ -92,8 +93,8 @@ const wordEnd = ({
   offsets: number[];
   end: number;
 }): number => {
-  const previous: number = offsets[endOption - 1];
-  let end: number = offsets[endOption];
+  const previous: number = defined(offsets[endOption - 1]);
+  let end: number = defined(offsets[endOption]);
   while (end > previous + 1 && body[end - 1] === "\r") {
     end -= 1;
   }
@@ -121,7 +122,7 @@ const lineIndexOf = ({
   let high = lineStarts.length - 1;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if ((lineStarts[middle] satisfies number) <= offset) {
+    if ((defined(lineStarts[middle]) satisfies number) <= offset) {
       low = middle;
     } else {
       high = middle - 1;
@@ -258,7 +259,9 @@ export const embeddedHtmlMatches = ({
         found.push({
           word: dictionary.written.get(word.word) ?? word.word,
           key: word.word,
-          offset: block.from + (aligned.offsets[word.start] satisfies number),
+          offset:
+            block.from +
+            (defined(aligned.offsets[word.start]) satisfies number),
           end:
             block.from +
             wordEnd({ body: masked, offsets: aligned.offsets, end: word.end }),
@@ -292,7 +295,7 @@ const decodeJsonChar = ({
   decoded: string;
   length: number;
 } => {
-  const char: string = raw[position];
+  const char: string = defined(raw[position]);
   if (char !== "\\") {
     return { decoded: char, length: 1 };
   }
@@ -376,7 +379,7 @@ const definitionTerms = ({
   const found: Found[] = [];
   for (const string of jsonStrings(raw)) {
     for (const match of string.text.matchAll(/\{\{(.+?)\}\}/g)) {
-      const word: string = match[1];
+      const word: string = defined(match[1]);
       const meaning = dictionary.term(word)?.meaning;
       if (meaning === undefined || meaning === "") {
         continue;
@@ -386,8 +389,8 @@ const definitionTerms = ({
       found.push({
         word: dictionary.written.get(normalizeWord(word)) ?? word,
         key: normalizeWord(word),
-        offset: base + (string.starts[first] satisfies number),
-        end: base + (string.ends[last] satisfies number),
+        offset: base + (defined(string.starts[first]) satisfies number),
+        end: base + (defined(string.ends[last]) satisfies number),
         termOnly: true,
       });
     }
@@ -452,10 +455,10 @@ export const diagramTermMatches = ({
     const source = body.slice(block.from, block.to);
     for (const part of source.matchAll(new RegExp(PART_PATTERN))) {
       // 廃止した図の要素は描かないため、照合しない
-      if (isRetiredDiagram((part[1] satisfies string).toLowerCase())) {
+      if (isRetiredDiagram((defined(part[1]) satisfies string).toLowerCase())) {
         continue;
       }
-      const definition: string = part[2];
+      const definition: string = defined(part[2]);
       found.push(
         ...definitionTerms({
           raw: definition,
@@ -494,7 +497,7 @@ const mermaidTexts = ({
     }
     return [...line.matchAll(FLOW_LABEL)].flatMap((match) => {
       const index = match.slice(1).findIndex((group) => group !== undefined);
-      const text: string = match[index + 1];
+      const text: string = defined(match[index + 1]);
       const open = match[0].indexOf(text);
       return [{ start: match.index + open, text }];
     });
@@ -503,8 +506,8 @@ const mermaidTexts = ({
   if (declared) {
     return [
       {
-        start: (declared[1] satisfies string).length,
-        text: declared[2] satisfies string,
+        start: (defined(declared[1]) satisfies string).length,
+        text: defined(declared[2]) satisfies string,
       },
     ];
   }
@@ -639,7 +642,7 @@ const wordMatches = ({
   return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
     key: word.word,
-    offset: offsets[word.start] satisfies number,
+    offset: defined(offsets[word.start]) satisfies number,
     end: wordEnd({ body, offsets, end: word.end }),
   }));
 };
@@ -690,7 +693,7 @@ const locate = ({
   end: number;
 } => {
   const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
-  const lineStart: number = lineStarts[lineIndex];
+  const lineStart: number = defined(lineStarts[lineIndex]);
   return {
     text: found.word,
     line: lineIndex + 1,
@@ -795,14 +798,14 @@ const documentFound = ({
     return [];
   }
   const { tokens, features } = parsed;
-  const html = features.html === true;
+  const html = features["html"] === true;
   const found = [
     ...paragraphMatches({ body, tokens, dictionary, lineStarts }),
     ...(html ? embeddedHtmlMatches({ body, tokens, dictionary }) : []),
-    ...(features.diagrams === true
+    ...(features["diagrams"] === true
       ? diagramTermMatches({ body, tokens, dictionary, html })
       : []),
-    ...(features.map === true
+    ...(features["map"] === true
       ? mapTermMatches({ body, tokens, dictionary })
       : []),
   ];
@@ -898,7 +901,7 @@ const avoidedMatchesOf = ({
     tokens: parsed.tokens,
     dictionary,
     lineStarts,
-    html: parsed.features.html === true,
+    html: parsed.features["html"] === true,
   }).sort((...[a, b]) => a.offset - b.offset);
   return foundAvoided.flatMap((item) => {
     const target = avoidedTargetOf({
@@ -972,7 +975,7 @@ export const collectMatches = ({
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable =
       ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features.glossary !== false}|${parsed.features.backlinks !== false}`;
+    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
     const dictionary =
       (sharable ? shared.get(sharedKey) : undefined) ??
       buildDictionary({

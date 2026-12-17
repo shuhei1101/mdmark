@@ -67,8 +67,8 @@ const pointsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
   const points: Array<[number, number]> = [];
   for (let index = 0; index + 1 < numbers.length; index += 2) {
     points.push([
-      numbers[index] satisfies number,
-      numbers[index + 1] satisfies number,
+      defined(numbers[index]) satisfies number,
+      defined(numbers[index + 1]) satisfies number,
     ]);
   }
   return points;
@@ -152,12 +152,16 @@ test("test_attach_map_class_when_shared_ends", async () => {
   const xs = starts
     .map((point) => point?.[0] ?? Number.NaN)
     .sort((...[a, b]) => a - b);
-  expect(Math.round((xs[1] satisfies number) - (xs[0] satisfies number))).toBe(
-    16,
-  );
-  expect(Math.round((xs[2] satisfies number) - (xs[1] satisfies number))).toBe(
-    16,
-  );
+  expect(
+    Math.round(
+      (defined(xs[1]) satisfies number) - (defined(xs[0]) satisfies number),
+    ),
+  ).toBe(16);
+  expect(
+    Math.round(
+      (defined(xs[2]) satisfies number) - (defined(xs[1]) satisfies number),
+    ),
+  ).toBe(16);
   for (const wire of ["r1", "r2", "r3"]) {
     const [first, second] = pointsOf({ root, wire });
     expect(first?.[0]).toBeCloseTo(second?.[0] ?? Number.NaN, 0);

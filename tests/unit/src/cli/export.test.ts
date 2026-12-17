@@ -149,7 +149,7 @@ test("test_prepare_embeds_when_index", async () => {
     out: join(dir, "guide.html"),
   });
   // 検証
-  expect(result.payload.references?.backlinks.guide).toContain("api");
+  expect(result.payload.references?.backlinks["guide"]).toContain("api");
   expect(
     result.payload.docs.find((doc) => doc.path === "guide.md")?.docId,
   ).toBe("guide");

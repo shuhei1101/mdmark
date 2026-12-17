@@ -286,7 +286,7 @@ const KEYS = ["T1", "T2", "T3", "T4", "T5"];
 const starCard = (item: { key: string; values: Record<string, string> }) => {
   const card = document.createElement("div");
   card.className = "app-card";
-  card.dataset.item = item.key;
+  card.dataset["item"] = item.key;
   const star = document.createElement("button");
   star.type = "button";
   star.className = "app-star";
@@ -320,7 +320,7 @@ const selectedKeys = (el: HTMLElement): string[] => {
     ),
   ].map(
     (element) =>
-      `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
+      `${element.tagName.toLowerCase()}:${element.dataset["key"] ?? ""}`,
   );
 };
 

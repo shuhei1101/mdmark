@@ -29,7 +29,7 @@ export const renderCard = ({
   /** タイトル */
   title: string;
   /** 添付の種類（`file` のとき） */
-  fileKind?: AttachmentKind;
+  fileKind?: AttachmentKind | undefined;
 }): string => {
   const name = fileNameOf(href);
   const domain =

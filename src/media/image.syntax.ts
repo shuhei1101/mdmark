@@ -1,7 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import { DEFAULT_MEDIA_MAX_HEIGHT } from "../config.ts";
 import type { WarningItem } from "../extensions.ts";
-import { isRecord, oneOf } from "../shared/narrow.logic.ts";
+import { defined, isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { markOwn } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn, ownBlock } from "../shared/tokens.syntax.ts";
@@ -399,14 +399,14 @@ export const readImageAttributes = ({
 /** `readImages` が `meta.mdmarkImage` に配置した属性か */
 const isImageAttributes = (value: unknown): value is ImageAttributes =>
   isRecord(value) &&
-  typeof value.kind === "string" &&
-  typeof value.lightbox === "boolean";
+  typeof value["kind"] === "string" &&
+  typeof value["lightbox"] === "boolean";
 
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
 export const imageAttributesOf = (
   token: Token,
 ): ImageAttributes | undefined => {
-  const attributes = token.meta?.mdmarkImage;
+  const attributes = token.meta?.["mdmarkImage"];
   return isImageAttributes(attributes) ? attributes : undefined;
 };
 
@@ -463,7 +463,7 @@ const readImage = ({
   };
 }): WarningItem[] => {
   const { children, position, sole, images, cell } = image;
-  const child: Token = children[position];
+  const child: Token = defined(children[position]);
   const kind = kindOf({ state, src: String(child.attrGet("src") ?? "") });
   const inline =
     child !== sole && !isSoleWithAttributes({ children, position });
@@ -930,7 +930,7 @@ export const buildImageFigures = (state: StateCore): void => {
   const out: Token[] = [];
   let cell = false;
   for (let index = 0; index < tokens.length; index++) {
-    const token: Token = tokens[index];
+    const token: Token = defined(tokens[index]);
     cell = cellStateOf({ token, current: cell });
     const inline = tokens[index + 1];
     const close = tokens[index + 2];

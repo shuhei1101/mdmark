@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableOptions } from "../../../../src/table/table.part.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
@@ -446,22 +447,22 @@ test("test_render_total_rows", async () => {
     ["sum", "avg", "count"],
   );
   // 検証: 合計の行は先頭のセルに名前、集計する列のセルに値
-  const sumCells = findTags({ html: rows[0], needle: "<td" });
+  const sumCells = findTags({ html: defined(rows[0]), needle: "<td" });
   expect(sumCells).toHaveLength(3);
   expect(sumCells[0]).not.toContain("data-total=");
   expect(sumCells[1]).toContain('data-total="sum"');
-  expect(plainText(rows[0])).toContain("合計");
-  expect(plainText(rows[0])).toContain("45");
+  expect(plainText(defined(rows[0]))).toContain("合計");
+  expect(plainText(defined(rows[0]))).toContain("45");
   // 検証: 平均の行の隠した列のセルは hidden
-  const avgCells = findTags({ html: rows[1], needle: "<td" });
+  const avgCells = findTags({ html: defined(rows[1]), needle: "<td" });
   expect(avgCells[2]).toContain('data-total="avg"');
   expect(avgCells[2]).toMatch(/\shidden\b/);
-  expect(plainText(rows[1])).toContain("250");
+  expect(plainText(defined(rows[1]))).toContain("250");
   // 検証: 先頭の列を集計する件数の行は、名前と値を同じセルに配置する
-  const countCells = findTags({ html: rows[2], needle: "<td" });
+  const countCells = findTags({ html: defined(rows[2]), needle: "<td" });
   expect(countCells[0]).toContain('data-total="count"');
-  expect(plainText(rows[2])).toContain("件数");
-  expect(plainText(rows[2])).toContain("4");
+  expect(plainText(defined(rows[2]))).toContain("件数");
+  expect(plainText(defined(rows[2]))).toContain("4");
 });
 
 // 出さない計算の行を隠す（正常系）
@@ -655,8 +656,8 @@ test("test_render_table_when_totals_unreadable", async () => {
     ["sum", "avg"],
   );
   // 検証: 合計の行の数量のセルは空、平均の行の単価のセルは 250
-  expect(plainText(rows[0]).replace("合計", "").trim()).toBe("");
-  expect(plainText(rows[1])).toContain("250");
+  expect(plainText(defined(rows[0])).replace("合計", "").trim()).toBe("");
+  expect(plainText(defined(rows[1]))).toContain("250");
 });
 
 // 出さない計算の集計の行を隠す（正常系）
@@ -765,7 +766,7 @@ test("test_render_table_when_row_link_notice", async () => {
     expect(notice.includes('data-state="copied"')).toBe(index === 1);
   }
   expect(
-    innerHtml({ html: rows[1], needle: "mdmark-row-link-notice" }),
+    innerHtml({ html: defined(rows[1]), needle: "mdmark-row-link-notice" }),
   ).toContain("リンクをコピーしました");
 });
 

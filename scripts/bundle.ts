@@ -20,7 +20,7 @@ export const bundleDefines = (version: string): Record<string, string> => {
   return {
     __MDMARK_VERSION__: JSON.stringify(version),
     __MDMARK_LUCIDE_VERSION__: JSON.stringify(
-      manifest.dependencies?.lucide ?? "",
+      manifest.dependencies?.["lucide"] ?? "",
     ),
   };
 };

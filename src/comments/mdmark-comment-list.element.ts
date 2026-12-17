@@ -152,20 +152,23 @@ const commentsIssue = (comments: unknown): ListIssue | undefined => {
         reason: "は文字列で指定してください。",
       };
     }
-    if (comment.docId !== undefined && typeof comment.docTitle !== "string") {
+    if (
+      comment["docId"] !== undefined &&
+      typeof comment["docTitle"] !== "string"
+    ) {
       return {
         name: `comments[${index}].docTitle`,
         reason:
           "は docId を持つコメントでは文書のタイトルの文字列で指定してください。",
       };
     }
-    if (Number.isNaN(Date.parse(String(comment.createdAt)))) {
+    if (Number.isNaN(Date.parse(String(comment["createdAt"])))) {
       return {
         name: `comments[${index}].createdAt`,
         reason: "は ISO 8601 の日時の文字列で指定してください。",
       };
     }
-    const id = String(comment.id);
+    const id = String(comment["id"]);
     if (ids.has(id)) {
       return {
         name: `comments[${index}].id`,
@@ -202,7 +205,7 @@ const actionsIssue = (actions: unknown): ListIssue | undefined => {
         };
       }
     }
-    const key = String(action.key);
+    const key = String(action["key"]);
     if (keys.has(key)) {
       return {
         name: `actions[${index}].key`,
@@ -581,7 +584,7 @@ export class MdmarkCommentListElement extends BaseElement {
     if (!(active instanceof HTMLElement) || !this.contains(active)) {
       return undefined;
     }
-    return active.closest<HTMLElement>("li[data-id]")?.dataset.id;
+    return active.closest<HTMLElement>("li[data-id]")?.dataset["id"];
   }
 
   /** 行の頭・本文・本文の下の場所ごとに描き方の関数を呼び、返却値を入れる */
@@ -600,7 +603,7 @@ export class MdmarkCommentListElement extends BaseElement {
       for (const slot of this.querySelectorAll<HTMLElement>(
         `div.mdmark-comment-list-${name}[data-id]`,
       )) {
-        const item = byId.get(slot.dataset.id ?? "");
+        const item = byId.get(slot.dataset["id"] ?? "");
         if (!item) {
           continue;
         }
@@ -680,7 +683,7 @@ export class MdmarkCommentListElement extends BaseElement {
       this.#send<MdmarkCommentRestoreDetail>({
         type: "mdmark-comment-restore",
         detail: {
-          id: restore.dataset.restore ?? "",
+          id: restore.dataset["restore"] ?? "",
         },
       });
       return;
@@ -695,7 +698,7 @@ export class MdmarkCommentListElement extends BaseElement {
       this.#send<MdmarkCommentLocateDetail>({
         type: "mdmark-comment-locate",
         detail: {
-          id: main.dataset.id ?? "",
+          id: main.dataset["id"] ?? "",
         },
       });
       return;
@@ -705,7 +708,7 @@ export class MdmarkCommentListElement extends BaseElement {
       this.#send<MdmarkCommentsActionDetail>({
         type: "mdmark-comments-action",
         detail: {
-          action: action.dataset.action ?? "",
+          action: action.dataset["action"] ?? "",
           ids: this.selected,
         },
       });
@@ -721,12 +724,12 @@ export class MdmarkCommentListElement extends BaseElement {
 
   /** コメント 1 件のボタンの修正の開始・保存・取り消し・削除を実行する */
   #runItemAction(button: HTMLButtonElement): void {
-    const id = button.dataset.id ?? "";
+    const id = button.dataset["id"] ?? "";
     const item = this.#comments?.find((entry) => entry.id === id);
     if (!item) {
       return;
     }
-    const kind = button.dataset.itemAction;
+    const kind = button.dataset["itemAction"];
     if (kind === "edit" && this.#externalForm) {
       this.#send<MdmarkCommentEditRequestDetail>({
         type: "mdmark-comment-edit-request",
@@ -766,7 +769,7 @@ export class MdmarkCommentListElement extends BaseElement {
       const chosen = new Set(this.selected);
       this.#selected = all.every((id) => chosen.has(id)) ? [] : all;
     } else {
-      const id = input.dataset.id ?? "";
+      const id = input.dataset["id"] ?? "";
       const chosen = new Set(this.selected);
       if (chosen.has(id)) {
         chosen.delete(id);
@@ -867,8 +870,8 @@ export class MdmarkCommentListElement extends BaseElement {
     ]) {
       if (active.hasAttribute(name)) {
         const extra =
-          name === "data-item-action" && active.dataset.id !== undefined
-            ? `[data-id="${CSS.escape(active.dataset.id)}"]`
+          name === "data-item-action" && active.dataset["id"] !== undefined
+            ? `[data-id="${CSS.escape(active.dataset["id"])}"]`
             : "";
         const value = active.getAttribute(name) ?? "";
         const classSelector = active.classList.contains(

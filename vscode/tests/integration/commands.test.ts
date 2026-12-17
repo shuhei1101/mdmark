@@ -141,7 +141,7 @@ suite("コマンドと通知の入口", () => {
 
   // コマンドパレットに出す条件
   test("test_normal_when_command_palette_conditions", () => {
-    const palette = contributes().menus.commandPalette ?? [];
+    const palette = contributes().menus["commandPalette"] ?? [];
     const conditions = Object.fromEntries(
       palette.map((item) => [item.command, item.when]),
     );

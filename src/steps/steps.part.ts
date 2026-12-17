@@ -12,9 +12,9 @@ export const renderSteps = ({
   /** 最初の番号（既定 1） */
   start?: number;
   /** 折り畳みに入れるかと既定の開閉（既定 `none`） */
-  collapse?: "none" | "closed" | "open";
+  collapse?: "none" | "closed" | "open" | undefined;
   /** 折り畳みの見出し（既定は `手順（{項目の数} ステップ）`） */
-  title?: string;
+  title?: string | undefined;
 }): string => {
   const attribute = start === 1 ? "" : ` start="${start}"`;
   const list = `<ol class="mdmark-steps"${attribute}>${items.map((item) => `<li>${item}</li>`).join("")}</ol>`;

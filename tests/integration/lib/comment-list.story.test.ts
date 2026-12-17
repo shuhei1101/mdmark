@@ -61,7 +61,7 @@ const selectedIds = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-comment-list-items input[type=checkbox]:checked")
     .evaluateAll((inputs) =>
-      inputs.map((input) => (input as HTMLElement).dataset.id ?? ""),
+      inputs.map((input) => (input as HTMLElement).dataset["id"] ?? ""),
     );
 };
 
@@ -388,7 +388,7 @@ const slotRows = (
     ].map((row) => {
       const main = row.querySelector(".mdmark-comment-list-main");
       return {
-        id: row.dataset.id ?? "",
+        id: row.dataset["id"] ?? "",
         lead: has({ root: row, selector: ".mdmark-comment-list-lead > *" }),
         body: textIn({ row, selector: ".mdmark-comment-list-body" }),
         footer: textIn({ row, selector: ".mdmark-comment-list-footer" }),

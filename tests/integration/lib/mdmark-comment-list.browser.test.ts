@@ -11,6 +11,7 @@ import type {
   MdmarkCommentsActionDetail,
   MdmarkCommentsSelectDetail,
 } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** コメントの一覧のカスタム要素のプロパティ */
 type CommentListElement = HTMLElement & {
@@ -426,7 +427,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     body: [],
   };
   const renderRowLead = (comment: MdmarkCommentListItem): Node => {
-    calls.lead?.push(comment);
+    calls["lead"]?.push(comment);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "app-lead";
@@ -434,7 +435,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     return button;
   };
   const renderRowFooter = (comment: MdmarkCommentListItem): Node => {
-    calls.footer?.push(comment);
+    calls["footer"]?.push(comment);
     const footer = document.createElement("div");
     footer.className = "app-footer";
     const button = document.createElement("button");
@@ -444,7 +445,7 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     return footer;
   };
   const renderBody = (comment: MdmarkCommentListItem): Node => {
-    calls.body?.push(comment);
+    calls["body"]?.push(comment);
     const details = document.createElement("details");
     details.className = "app-body";
     const summary = document.createElement("summary");
@@ -654,9 +655,9 @@ test("test_normal_when_location_and_quote_lines", async () => {
   );
   const [first, second, third] = comments();
   const located = (): MdmarkCommentListItem[] => [
-    { ...first, quote: longQuote, location: "<b>準備</b>" },
-    { ...second, location: "手順 › 2 段目" },
-    third,
+    { ...defined(first), quote: longQuote, location: "<b>準備</b>" },
+    { ...defined(second), location: "手順 › 2 段目" },
+    defined(third),
     {
       id: "c-4",
       body: "返信の表記をそろえる",

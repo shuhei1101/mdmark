@@ -25,7 +25,7 @@ export type AnnotationWarningKind =
 /** 記載の警告に指定する値 */
 export type SyntaxWarning = {
   /** 読み込めない指定を記載したマーカーの文字 */
-  mark?: string;
+  mark?: string | undefined;
   /** 本文 */
   message: string;
   /** 項目 */
@@ -59,12 +59,12 @@ export type WarningMeta = {
 /** トークンの `meta` に入れた警告か（mdmark が `makeWarningToken` で入れた値だけを持つ） */
 const isWarningMeta = (value: unknown): value is WarningMeta =>
   isRecord(value) &&
-  typeof value.kind === "string" &&
-  typeof value.message === "string";
+  typeof value["kind"] === "string" &&
+  typeof value["message"] === "string";
 
 /** 警告のトークンが持つ警告（`warningBlock` が作ったトークンから取り出す） */
 export const warningOf = (token: Token): WarningMeta => {
-  const warning = token.meta?.warning;
+  const warning = token.meta?.["warning"];
   if (!isWarningMeta(warning)) {
     throw new Error("警告のトークンではありません");
   }
@@ -129,7 +129,7 @@ export const pushWarning = ({
 }: {
   state: StateCore;
   index: number;
-  warning: SyntaxWarning & { source?: Token };
+  warning: SyntaxWarning & { source?: Token | undefined };
 }): void => {
   const { source, ...rest } = warning;
   state.tokens.splice(
@@ -147,7 +147,7 @@ export const warningBlock = ({
 }: {
   state: StateCore;
   warning: SyntaxWarning;
-  source?: Token;
+  source?: Token | undefined;
 }) => {
   return makeWarningToken({ state, warning, source });
 };

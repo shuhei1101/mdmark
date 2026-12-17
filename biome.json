@@ -23,12 +23,19 @@
       "!node_modules",
       "!package-lock.json",
       "!tools/eslint/eslint-suppressions.json",
+      "!.basedpyright/baseline.json",
+      "!.venv",
       "!.vitest"
     ]
   },
   "linter": {
     "domains": {
       "react": "none"
+    },
+    "rules": {
+      "complexity": {
+        "useLiteralKeys": "off"
+      }
     }
   },
   "formatter": {

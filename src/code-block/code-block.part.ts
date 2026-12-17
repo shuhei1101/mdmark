@@ -104,7 +104,9 @@ const renderLine = ({
 }: {
   line: CodeLine;
   number: number | undefined;
-  fold?: { id: string; hidden: boolean; toggle: string; more: string };
+  fold?:
+    | { id: string; hidden: boolean; toggle: string; more: string }
+    | undefined;
 }): string => {
   const attributes = [
     fold ? ` id="${escapeHtml(fold.id)}"` : "",

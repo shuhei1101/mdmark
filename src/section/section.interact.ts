@@ -73,7 +73,7 @@ const attachSection = ({
   button.setAttribute("aria-controls", body.id);
   button.append(...[...heading.childNodes].filter((node) => node !== anchor));
   heading.prepend(button);
-  const marker = body.dataset.section ?? "open";
+  const marker = body.dataset["section"] ?? "open";
   /** 読者が変えた開閉を記録へ書く */
   const remember = (open: boolean): void => {
     states?.set(body.id, { open, marker });
@@ -288,7 +288,7 @@ const rowDetailKey = ({
   const base =
     tableKeys.get(table) ?? partKey({ root, part: table, kind: "row-detail" });
   tableKeys.set(table, base);
-  return `${base}|${details[0]?.dataset.row ?? ""}`;
+  return `${base}|${details[0]?.dataset["row"] ?? ""}`;
 };
 
 /** 詳細を持つ行 1 つに開閉のボタンを配置し、記録のとおりに開閉する。元に戻す関数を返却する */
@@ -375,11 +375,11 @@ export const attachSections = ({
   /** 行の詳細の機能 */
   rowDetails: boolean;
   /** セクションの開閉の記録（省くと記録しない） */
-  states?: SectionStates;
+  states?: SectionStates | undefined;
   /** 部品の開閉の記録（省くと記録しない） */
-  partStates?: PartStates;
+  partStates?: PartStates | undefined;
   /** 付けたときに URL の `#ID` で開くか（既定 `true`） */
-  revealHash?: boolean;
+  revealHash?: boolean | undefined;
   /** URL の `#ID` を追うか。`false` なら付けたときも `hashchange` でも開かない（既定 `true`） */
   followHash?: boolean;
 }): (() => void) => {

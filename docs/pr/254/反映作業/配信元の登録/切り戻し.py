@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """実行が退避した端末の設定を書き戻し、dev-docs に設定を読み直させる。"""
+
 import shutil
 import sys
 from pathlib import Path

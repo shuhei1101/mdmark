@@ -614,14 +614,14 @@ test("test_normal_when_selection_actions_wrapped", async () => {
     expect(first.getBoundingClientRect().top).toBeGreaterThan(
       add.getBoundingClientRect().bottom,
     );
-    expect(buttons.map((button) => button.dataset.actionId)).toEqual(
+    expect(buttons.map((button) => button.dataset["actionId"])).toEqual(
       actions.map((action) => action.id),
     );
     // 実行・検証: Tab の順が指定の順と同じ
     add.focus();
     for (const action of actions) {
       await userEvent.keyboard("{Tab}");
-      expect((document.activeElement as HTMLElement).dataset.actionId).toBe(
+      expect((document.activeElement as HTMLElement).dataset["actionId"]).toBe(
         action.id,
       );
     }

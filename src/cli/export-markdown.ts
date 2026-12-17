@@ -90,7 +90,7 @@ export const registerConfigExtensions = async (
     }
     try {
       const module: unknown = await importBundledCode(bundled.code);
-      const extension = isRecord(module) ? module.default : undefined;
+      const extension = isRecord(module) ? module["default"] : undefined;
       if (!isMdmarkExtension(extension)) {
         throw new Error("既定の書き出しが拡張ではありません");
       }

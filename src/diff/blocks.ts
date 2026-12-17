@@ -1,4 +1,5 @@
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import {
   computeDiff,
   type DiffEngine,
@@ -135,7 +136,7 @@ export const loadDiffPair = async ({
   const texts: string[] = [];
   let failed = false;
   settled.forEach((...[item, position]) => {
-    const revision: DiffRevision = pair[position];
+    const revision: DiffRevision = defined(pair[position]);
     if (item.status === "rejected" || typeof item.value !== "string") {
       failed = true;
       console.error(
@@ -153,8 +154,8 @@ export const loadDiffPair = async ({
   }
   return {
     kind: "pair",
-    before: texts[0] satisfies string,
-    after: texts[1] satisfies string,
+    before: defined(texts[0]) satisfies string,
+    after: defined(texts[1]) satisfies string,
   };
 };
 
@@ -569,7 +570,7 @@ const colorBodyBlocks = ({
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
-  engine?: DiffEngine;
+  engine?: DiffEngine | undefined;
 }): void => {
   const texts = {
     before: splitSourceLines(before.markdown),
@@ -788,7 +789,7 @@ const insertRemovals = ({
     unit,
   }: {
     line: number;
-    unit?: BlockUnit;
+    unit?: BlockUnit | undefined;
   }): BlockRange | undefined =>
     afterRanges.find(
       (range) =>

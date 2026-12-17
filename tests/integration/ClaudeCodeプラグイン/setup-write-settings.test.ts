@@ -67,7 +67,7 @@ test("test_normal_when_default_path", async () => {
   const terminal = await createTerminal();
   const xdg = await createTempDir();
   const env = { ...terminal.env, XDG_CONFIG_HOME: xdg };
-  delete unchecked<Record<string, string | undefined>>(env).MDMARK_CONFIG;
+  delete unchecked<Record<string, string | undefined>>(env)["MDMARK_CONFIG"];
   // 実行
   const result = await runSetupScript({
     args: ["write-settings"],

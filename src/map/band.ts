@@ -144,7 +144,7 @@ export const attachBand = ({
   figure: HTMLElement;
   mode: "walkthrough" | "playback";
   /** 再生で進める単位（既定 message。状態遷移図は transition、ガントチャートとジャーニーは task、タイムラインは period、Git グラフは commit） */
-  unit?: MapBandUnit;
+  unit?: MapBandUnit | undefined;
   steps: BandStep[];
   apply: (step: BandStep | undefined) => void;
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
@@ -201,7 +201,7 @@ export const attachBand = ({
       label,
     });
     applyDensity();
-    if (active) restoreFocus(active.dataset.dir);
+    if (active) restoreFocus(active.dataset["dir"]);
   };
   // 始めたときに表示していた範囲（停止でその倍率と位置へ戻す）
   let shown: FocusRect | undefined;
@@ -233,10 +233,10 @@ export const attachBand = ({
   /** 押した区切りか矢印のボタンが指す手順（どちらでもなければ無し） */
   const pressedIndex = (target: Element): number | undefined => {
     const segment = target.closest<HTMLElement>(".map-band-seg");
-    if (segment) return Number(segment.dataset.index);
+    if (segment) return Number(segment.dataset["index"]);
     const arrow = target.closest<HTMLElement>('[data-band="step"]');
     if (!arrow) return undefined;
-    return arrow.dataset.dir === "-1" ? prevIndex() : nextIndex();
+    return arrow.dataset["dir"] === "-1" ? prevIndex() : nextIndex();
   };
   const onClick = (event: Event) => {
     if (!(event.target instanceof Element)) return;

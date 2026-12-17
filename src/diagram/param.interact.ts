@@ -45,7 +45,7 @@ const attachParam = ({
   /** 前の通知と選んで写す JSON を削除する */
   const clearStatus = (): void => {
     status.textContent = "";
-    delete status.dataset.state;
+    delete status.dataset["state"];
     fallback.hidden = true;
   };
 
@@ -103,7 +103,7 @@ const attachParam = ({
     state: "copied" | "failed";
     json: string;
   }): void => {
-    status.dataset.state = state;
+    status.dataset["state"] = state;
     status.innerHTML = renderCopyStatus(state);
     fallback.hidden = state === "copied";
     code.textContent = json;
@@ -141,7 +141,8 @@ export const attachParams = ({
   root
     .querySelectorAll<HTMLElement>(".mdmark-param")
     .forEach((...[param, index]) => {
-      const definition = definitions[Number(param.dataset.paramIndex ?? index)];
+      const definition =
+        definitions[Number(param.dataset["paramIndex"] ?? index)];
       if (!definition || !ownsElement({ root, element: param })) {
         return;
       }

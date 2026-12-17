@@ -31,7 +31,7 @@ const codeToCopy = (block: Element): string => {
   const lines = [...code.querySelectorAll<HTMLElement>(".mdmark-code-line")];
   if (lines.length > 0) {
     return lines
-      .filter((line) => line.dataset.kind !== "del")
+      .filter((line) => line.dataset["kind"] !== "del")
       .map((line) => line.querySelector(".mdmark-code-text")?.textContent ?? "")
       .join("\n");
   }
@@ -53,7 +53,7 @@ const setState = ({
   const next = template.content;
   const templateButton = next.querySelector(".mdmark-code-copy");
   if (button && templateButton) {
-    button.dataset.state = state;
+    button.dataset["state"] = state;
     button.innerHTML = templateButton.innerHTML;
     for (const name of ["aria-label", "title"]) {
       button.setAttribute(name, templateButton.getAttribute(name) ?? "");

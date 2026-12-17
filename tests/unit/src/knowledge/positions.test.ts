@@ -6,6 +6,7 @@ import {
   matchableChildren,
 } from "../../../../src/knowledge/dictionary.ts";
 import { parseDocument } from "../../../../src/knowledge/references.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 
 /** 本文の位置の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPositions = () => import("../../../../src/knowledge/positions.ts");
@@ -121,12 +122,12 @@ test("test_inline_offsets", async () => {
   // 実行
   const aligned = inlineOffsets({
     body,
-    inline: inline satisfies Token,
+    inline: defined(inline) satisfies Token,
     start: 0,
   });
   // 検証
   // コード・リンクの文字は照合してよい子に入らず、位置も返らない
-  const positions = matchableChildren(inline satisfies Token);
+  const positions = matchableChildren(defined(inline) satisfies Token);
   expect([...aligned.byChild.keys()]).toEqual(positions);
   expect(positions).toHaveLength(2);
   // 地の文の子の各文字が、本文の同じ文字を指す
@@ -138,9 +139,13 @@ test("test_inline_offsets", async () => {
     });
   }
   // 地の文の `ワークスペース` は、本文の最後の綴りを指す
-  const last = aligned.byChild.get(positions[1] satisfies number) ?? [];
+  const last =
+    aligned.byChild.get(defined(positions[1]) satisfies number) ?? [];
   const found = findWords({
-    text: childContent({ inline, position: positions[1] satisfies number }),
+    text: childContent({
+      inline,
+      position: defined(positions[1]) satisfies number,
+    }),
     words: ["ワークスペース"],
   });
   expect(found).toHaveLength(1);

@@ -89,7 +89,7 @@ const assertFilter = ({
   if (
     !isNode(filter) ||
     filter.type !== "Identifier" ||
-    filter.value !== ALLOWED_FILTER
+    filter["value"] !== ALLOWED_FILTER
   ) {
     throw new PromptError(
       `プロンプト ${promptId} に使用しないフィルタがあります（使用できるのは ${ALLOWED_FILTER} だけです）`,
@@ -109,46 +109,46 @@ const loopVariable = ({
   if (
     !isNode(loopvar) ||
     loopvar.type !== "Identifier" ||
-    typeof loopvar.value !== "string"
+    typeof loopvar["value"] !== "string"
   ) {
     throw new PromptError(
       `プロンプト ${promptId} の for のループ変数は 1 つの名前にしてください`,
     );
   }
-  return loopvar.value;
+  return loopvar["value"];
 };
 
 /** 使用する構文（変数・文字列・数・属性・length・比較・論理演算・if・for）のノードの子 */
 const CHILDREN_OF: Record<string, ChildrenOf> = {
-  Program: ({ node, scope }) => visitAll({ nodes: node.body, scope }),
+  Program: ({ node, scope }) => visitAll({ nodes: node["body"], scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
   MemberExpression: ({ node, scope }) => [
-    { node: node.object, scope },
-    ...(node.computed === true ? [{ node: node.property, scope }] : []),
+    { node: node["object"], scope },
+    ...(node["computed"] === true ? [{ node: node["property"], scope }] : []),
   ],
   FilterExpression: ({ node, scope, promptId }) => {
     assertFilter({ node, promptId });
-    return [{ node: node.operand, scope }];
+    return [{ node: node["operand"], scope }];
   },
   BinaryExpression: ({ node, scope }) => [
-    { node: node.left, scope },
-    { node: node.right, scope },
+    { node: node["left"], scope },
+    { node: node["right"], scope },
   ],
-  UnaryExpression: ({ node, scope }) => [{ node: node.argument, scope }],
+  UnaryExpression: ({ node, scope }) => [{ node: node["argument"], scope }],
   If: ({ node, scope }) => [
-    { node: node.test, scope },
-    ...visitAll({ nodes: node.body, scope }),
-    ...visitAll({ nodes: node.alternate, scope }),
+    { node: node["test"], scope },
+    ...visitAll({ nodes: node["body"], scope }),
+    ...visitAll({ nodes: node["alternate"], scope }),
   ],
   For: ({ node, scope, promptId }) => [
-    { node: node.iterable, scope },
+    { node: node["iterable"], scope },
     ...visitAll({
-      nodes: node.body,
+      nodes: node["body"],
       scope: new Set([...scope, LOOP_NAME, loopVariable({ node, promptId })]),
     }),
-    ...visitAll({ nodes: node.defaultBlock, scope }),
+    ...visitAll({ nodes: node["defaultBlock"], scope }),
   ],
 };
 
@@ -171,8 +171,8 @@ const usedNode = ({
 
 /** 変数のノードの名前（変数でなければ `undefined`） */
 const identifierName = (node: AnyNode): string | undefined =>
-  node.type === "Identifier" && typeof node.value === "string"
-    ? node.value
+  node.type === "Identifier" && typeof node["value"] === "string"
+    ? node["value"]
     : undefined;
 
 /** 構文木から、指定されていない変数の名前を集める。使用しない構文があれば誤りにする */
@@ -283,16 +283,16 @@ const isPromptTexts = (value: unknown): value is PromptPart["texts"] =>
   value.every(
     (text) =>
       isRecord(text) &&
-      typeof text.lang === "string" &&
-      typeof text.text === "string",
+      typeof text["lang"] === "string" &&
+      typeof text["text"] === "string",
   );
 
 /** プロンプトファイルの部品か */
 const isPromptPart = (value: unknown): value is PromptPart =>
   isRecord(value) &&
-  typeof value.id === "string" &&
-  (value.when === undefined || typeof value.when === "string") &&
-  isPromptTexts(value.texts);
+  typeof value["id"] === "string" &&
+  (value["when"] === undefined || typeof value["when"] === "string") &&
+  isPromptTexts(value["texts"]);
 
 /** 変数の定義か */
 const isPromptVars = (value: unknown): value is PromptFile["vars"] =>
@@ -301,20 +301,20 @@ const isPromptVars = (value: unknown): value is PromptFile["vars"] =>
     Object.values(value).every(
       (definition) =>
         isRecord(definition) &&
-        (definition.required === undefined ||
-          typeof definition.required === "boolean"),
+        (definition["required"] === undefined ||
+          typeof definition["required"] === "boolean"),
     ));
 
 /** 読み込んだ YAML がプロンプトファイルの形か */
 const isPromptFile = (value: unknown): value is PromptFile =>
   isRecord(value) &&
-  typeof value.id === "string" &&
-  typeof value.kind === "string" &&
-  PROMPT_KINDS.includes(value.kind) &&
-  typeof value.lang === "string" &&
-  isPromptVars(value.vars) &&
-  Array.isArray(value.parts) &&
-  value.parts.every(isPromptPart);
+  typeof value["id"] === "string" &&
+  typeof value["kind"] === "string" &&
+  PROMPT_KINDS.includes(value["kind"]) &&
+  typeof value["lang"] === "string" &&
+  isPromptVars(value["vars"]) &&
+  Array.isArray(value["parts"]) &&
+  value["parts"].every(isPromptPart);
 
 /** `{root}/content/prompts/{id}.yaml` を読み込み、実行時に要る確認をして返却する */
 export const loadPrompt = async ({
@@ -334,14 +334,14 @@ export const loadPrompt = async ({
     );
   }
   const value: unknown = parse(raw);
-  if (!isRecord(value) || !Array.isArray(value.parts)) {
+  if (!isRecord(value) || !Array.isArray(value["parts"])) {
     throw new PromptError(
       `プロンプトファイル ${relative} に parts がありません`,
     );
   }
-  if (value.id !== id) {
+  if (value["id"] !== id) {
     throw new PromptError(
-      `プロンプトファイル ${relative} の id がパスと一致しません: ${String(value.id)}`,
+      `プロンプトファイル ${relative} の id がパスと一致しません: ${String(value["id"])}`,
     );
   }
   if (!isPromptFile(value)) {

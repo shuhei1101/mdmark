@@ -96,7 +96,7 @@ const shownKeys = (element: HTMLElement): string[] =>
     ),
   ]
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 
 /** 表形式に切り替える */
 const showTable = (element: HTMLElement): void => {
@@ -246,8 +246,8 @@ test("test_normal_when_card_rendered", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      renderCard?: (item: MdmarkViewItem) => Node | string;
-      selected?: string;
+      renderCard?: ((item: MdmarkViewItem) => Node | string) | undefined;
+      selected?: string | undefined;
     },
   );
   const rendered: MdmarkViewItem[] = [];
@@ -265,7 +265,7 @@ test("test_normal_when_card_rendered", async () => {
     const card = document.createElement("div");
     card.className = "app-card";
     const title = document.createElement("span");
-    title.textContent = String(item.values.タイトル);
+    title.textContent = String(item.values["タイトル"]);
     const star = document.createElement("button");
     star.type = "button";
     star.className = "app-star";
@@ -291,13 +291,13 @@ test("test_normal_when_card_rendered", async () => {
       ...element.querySelectorAll<HTMLElement>(
         '.mdmark-view-card[aria-current="true"]',
       ),
-    ].map((card) => card.dataset.key ?? "");
+    ].map((card) => card.dataset["key"] ?? "");
   const selectedRows = (): string[] =>
     [
       ...element.querySelectorAll<HTMLElement>(
         '.mdmark-view-table tr[aria-selected="true"]',
       ),
-    ].map((row) => row.dataset.key ?? "");
+    ].map((row) => row.dataset["key"] ?? "");
   // 検証: 差し替えたカード
   for (const item of items()) {
     expect(cardOf(item.key).querySelectorAll("div.app-card")).toHaveLength(1);
@@ -341,12 +341,12 @@ test("test_normal_when_columns_ordered", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      order?: string[];
-      columnEmptyText?: Record<string, string>;
+      order?: string[] | undefined;
+      columnEmptyText?: Record<string, string> | undefined;
     },
   );
   const withHold = [
-    ...items().filter((item) => item.values.状態 !== "進行中"),
+    ...items().filter((item) => item.values["状態"] !== "進行中"),
     { key: "T6", values: { タイトル: "待機", 状態: "保留", 担当: "田中" } },
   ];
   // 実行
@@ -377,9 +377,9 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      viewSwitch?: boolean;
-      filterDrawer?: boolean;
-      stackMaxWidth?: number;
+      viewSwitch?: boolean | undefined;
+      filterDrawer?: boolean | undefined;
+      stackMaxWidth?: number | undefined;
     },
   );
   element.style.display = "block";
@@ -489,7 +489,7 @@ test("test_normal_when_board_dragged", async () => {
   ): Promise<{ element: ViewElement; board: HTMLElement; keys: string[] }> => {
     const element = place(
       document.createElement("mdmark-view") satisfies ViewElement & {
-        dragScroll?: boolean;
+        dragScroll?: boolean | undefined;
       },
     );
     element.style.display = "block";

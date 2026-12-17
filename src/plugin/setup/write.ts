@@ -100,11 +100,11 @@ export const writeClaudeEnv = async ({
   const text = await readIfExists(path);
   const settings: Record<string, unknown> =
     text === undefined ? {} : JSON.parse(text);
-  const env = isRecord(settings.env) ? settings.env : {};
+  const env = isRecord(settings["env"]) ? settings["env"] : {};
   if (env[key] === value) {
     return false;
   }
-  settings.env = { ...env, [key]: value };
+  settings["env"] = { ...env, [key]: value };
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, `${JSON.stringify(settings, null, 2)}\n`);
   return true;

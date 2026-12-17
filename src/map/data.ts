@@ -1,4 +1,4 @@
-import { oneOf } from "../shared/narrow.logic.ts";
+import { defined, oneOf } from "../shared/narrow.logic.ts";
 import {
   PACKET_FILLS,
   PACKET_SHAPES,
@@ -146,7 +146,7 @@ export const jsonPaths = (
     } else {
       while (
         at < source.length &&
-        !/[,\]}\s]/.test(source[at] satisfies string)
+        !/[,\]}\s]/.test(defined(source[at]) satisfies string)
       )
         at += 1;
     }
@@ -156,7 +156,10 @@ export const jsonPaths = (
   let at = 0;
   let line = 0;
   const skip = () => {
-    while (at < source.length && /\s/.test(source[at] satisfies string)) {
+    while (
+      at < source.length &&
+      /\s/.test(defined(source[at]) satisfies string)
+    ) {
       if (source[at] === "\n") line += 1;
       at += 1;
     }
@@ -347,8 +350,8 @@ const readPoint = ({
     invalid({ reader, path, expected: ' `{"x", "y"}` ' });
     return undefined;
   }
-  const x = readNumber({ reader, value: value.x, path: `${path}.x` });
-  const y = readNumber({ reader, value: value.y, path: `${path}.y` });
+  const x = readNumber({ reader, value: value["x"], path: `${path}.x` });
+  const y = readNumber({ reader, value: value["y"], path: `${path}.y` });
   return x === undefined || y === undefined ? undefined : { x, y };
 };
 
@@ -400,7 +403,7 @@ const readEnds = ({
     }
     const side = readChoice<MapSide>({
       reader,
-      value: item.side,
+      value: item["side"],
       place: {
         path: `${path}.${end}.side`,
         choices: SIDES,
@@ -427,21 +430,25 @@ const readPacket = ({
     return undefined;
   }
   const out: MapPacket = {};
-  if (value.color !== undefined)
-    out.color = readText({ reader, value: value.color, path: `${path}.color` });
-  if (value.shape !== undefined)
+  if (value["color"] !== undefined)
+    out.color = readText({
+      reader,
+      value: value["color"],
+      path: `${path}.color`,
+    });
+  if (value["shape"] !== undefined)
     out.shape = readChoice({
       reader,
-      value: value.shape,
+      value: value["shape"],
       place: {
         path: `${path}.shape`,
         choices: [...PACKET_SHAPES],
       },
     });
-  if (value.fill !== undefined)
+  if (value["fill"] !== undefined)
     out.fill = readChoice({
       reader,
-      value: value.fill,
+      value: value["fill"],
       place: {
         path: `${path}.fill`,
         choices: [...PACKET_FILLS],
@@ -531,8 +538,9 @@ const readLayoutEntry = ({
   const entry: MapLayoutEntry = {};
   for (const [name, field] of Object.entries(value)) {
     if (Object.hasOwn(LAYOUT_FIELD_READERS, name)) {
-      const read: (typeof LAYOUT_FIELD_READERS)[string] =
-        LAYOUT_FIELD_READERS[name];
+      const read: (typeof LAYOUT_FIELD_READERS)[string] = defined(
+        LAYOUT_FIELD_READERS[name],
+      );
       Object.assign(entry, read({ reader, field, at: `${path}.${name}` }));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
@@ -611,7 +619,7 @@ const readNote = ({
     invalid({ reader, path, expected: ' `{"text": 説明の文}` ' });
     return undefined;
   }
-  if (note.text === undefined && note.annotations === undefined) {
+  if (note["text"] === undefined && note["annotations"] === undefined) {
     invalid({
       reader,
       path,
@@ -620,13 +628,17 @@ const readNote = ({
     return undefined;
   }
   const parsed: MapNote = {};
-  if (note.text !== undefined) {
-    const body = readText({ reader, value: note.text, path: `${path}.text` });
+  if (note["text"] !== undefined) {
+    const body = readText({
+      reader,
+      value: note["text"],
+      path: `${path}.text`,
+    });
     if (body === undefined) return undefined;
     parsed.text = body;
   }
-  if (note.annotations === undefined) return parsed;
-  const ids = note.annotations;
+  if (note["annotations"] === undefined) return parsed;
+  const ids = note["annotations"];
   if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) {
     invalid({
       reader,
@@ -717,11 +729,13 @@ const readGroupFields = ({
 }): Partial<MapGroup> => {
   const out: Partial<MapGroup> = {};
   for (const [name, field] of Object.entries(group)) {
-    if (name === "title")
-      out.title = readText({ reader, value: field, path: `${path}.title` });
-    else if (name === "tables")
-      out.tables = readIds({ reader, value: field, path: `${path}.tables` });
-    else if (name === "parent")
+    if (name === "title") {
+      const title = readText({ reader, value: field, path: `${path}.title` });
+      if (title !== undefined) out.title = title;
+    } else if (name === "tables") {
+      const tables = readIds({ reader, value: field, path: `${path}.tables` });
+      if (tables !== undefined) out.tables = tables;
+    } else if (name === "parent")
       out.parent = readText({ reader, value: field, path: `${path}.parent` });
     else unknownKey({ reader, item: { path, key: name, keys: GROUP_KEYS } });
   }
@@ -743,9 +757,9 @@ const readGroup = ({
     return undefined;
   }
   const { title, tables, parent } = readGroupFields({ reader, group, path });
-  if (title === undefined && group.title === undefined)
+  if (title === undefined && group["title"] === undefined)
     invalid({ reader, path: `${path}.title`, expected: "文字" });
-  if (tables === undefined && group.tables === undefined)
+  if (tables === undefined && group["tables"] === undefined)
     invalid({ reader, path: `${path}.tables`, expected: "テーブル名の配列" });
   if (title === undefined || tables === undefined) return undefined;
   return { title, tables, parent };
@@ -802,7 +816,7 @@ const readChange = ({
       });
     else unknownKey({ reader, item: { path, key: name, keys: CHANGE_KEYS } });
   }
-  if (type === undefined && value.type === undefined)
+  if (type === undefined && value["type"] === undefined)
     invalid({
       reader,
       path: `${path}.type`,

@@ -103,7 +103,7 @@ test("test_load_layered_config_when_export_without_settings", async () => {
   expect(layered.files.map((file) => file.path)).toEqual([
     "/w/a/mdmark.config.yaml",
   ]);
-  expect(layered.config.features?.callout).toBeUndefined();
+  expect(layered.config.features?.["callout"]).toBeUndefined();
 });
 
 // 端末の設定が無ければ空の設定として扱う（正常系）
@@ -764,9 +764,9 @@ test("test_validate_config_when_map_invalid", async () => {
   expect(
     (
       unknown.config satisfies {
-        map?: { kinds?: Record<string, { shape?: string }> };
+        map?: { kinds?: Record<string, { shape?: string | undefined }> };
       }
-    ).map?.kinds?.store?.shape,
+    ).map?.kinds?.["store"]?.shape,
   ).toBe("hexagon");
   expect(notObject.issues.map((issue) => issue.where)).toEqual(["map"]);
   expect((notObject.config satisfies { map?: unknown }).map).toBeUndefined();

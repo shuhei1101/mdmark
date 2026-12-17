@@ -249,8 +249,8 @@ test("test_run_export_html", async () => {
   // 実行
   const result = await runExportHtml({ args: { file: "guide.md" }, context });
   // 検証
-  expect(result.json?.out).toBe(`${context.projectDir}/guide.html`);
-  expect(result.json?.warnings).toEqual([]);
+  expect(result.json?.["out"]).toBe(`${context.projectDir}/guide.html`);
+  expect(result.json?.["warnings"]).toEqual([]);
 });
 
 // keep_traces を exportDocument の keepTraces にする（正常系）
@@ -302,7 +302,7 @@ test("test_run_export_html_when_cwd_differs", async () => {
     context,
   });
   // 検証
-  expect(result.json?.out).toBe(`${context.projectDir}/out/a.html`);
+  expect(result.json?.["out"]).toBe(`${context.projectDir}/out/a.html`);
   expect(existsSync(`${context.projectDir}/out/a.html`)).toBe(true);
   expect(existsSync(strayOut)).toBe(false);
 });
@@ -329,8 +329,8 @@ test("test_run_build_site", async () => {
   // 実行
   const result = await runBuildSite({ args: {}, context });
   // 検証
-  expect(result.json?.out).toBe(`${context.projectDir}/dist/docs.html`);
-  expect(result.json?.docs).toBe(2);
+  expect(result.json?.["out"]).toBe(`${context.projectDir}/dist/docs.html`);
+  expect(result.json?.["docs"]).toBe(2);
 });
 
 // keep_traces を buildSite の keepTraces にする（正常系）
@@ -383,7 +383,7 @@ test("test_run_build_site_when_cwd_differs", async () => {
   // 実行
   const result = await runBuildSite({ args: {}, context });
   // 検証
-  expect(result.json?.out).toBe(`${context.projectDir}/site/docs.html`);
+  expect(result.json?.["out"]).toBe(`${context.projectDir}/site/docs.html`);
   expect(existsSync(`${context.projectDir}/site/docs.html`)).toBe(true);
   expect(existsSync(strayOut)).toBe(false);
 });
@@ -410,7 +410,7 @@ test("test_run_check_tool", async () => {
   // 実行
   const result = await runCheckTool({ args: {}, context });
   // 検証
-  const issues = unchecked<{ kind: string }[]>(result.json?.issues);
+  const issues = unchecked<{ kind: string }[]>(result.json?.["issues"]);
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
     1,
   );
@@ -425,10 +425,10 @@ test("test_run_check_tool_when_base_given", async () => {
   // 実行
   const result = await runCheckTool({ args: { base: BASE_TAG }, context });
   // 検証
-  expect(result.json?.issues).toMatchObject([
+  expect(result.json?.["issues"]).toMatchObject([
     { file: "b.md", where: "", kind: "missed_change_together" },
   ]);
-  expect(result.json?.issues).toHaveLength(1);
+  expect(result.json?.["issues"]).toHaveLength(1);
 });
 
 // 参照できない `base` は CliError にする（異常系）
@@ -490,7 +490,7 @@ test("test_run_check_tool_when_text_and_key", async () => {
         where: string;
         kind: string;
       }[]
-    >(result.json?.issues ?? []).map(({ file, where, kind }) => ({
+    >(result.json?.["issues"] ?? []).map(({ file, where, kind }) => ({
       file,
       where,
       kind,
@@ -527,7 +527,7 @@ test("test_run_list_templates", async () => {
   // 実行
   const result = await runListTemplates(context);
   // 検証
-  expect(result.json.templates).toEqual([
+  expect(result.json["templates"]).toEqual([
     {
       name: "brand",
       description: "社の色",
@@ -554,8 +554,8 @@ test("test_run_add_template", async () => {
     context,
   });
   // 検証
-  expect(result.json.path).toBe(join(templatesDir, "brand.css"));
-  expect(result.json.replaced).toBe(false);
+  expect(result.json["path"]).toBe(join(templatesDir, "brand.css"));
+  expect(result.json["replaced"]).toBe(false);
   vi.unstubAllEnvs();
 });
 
@@ -586,7 +586,7 @@ test("test_run_apply_template", async () => {
     context: { ...context, projectDir: join(context.projectDir, "docs") },
   });
   // 検証
-  expect(result.json.theme).toBe("./brand.css");
+  expect(result.json["theme"]).toBe("./brand.css");
   expect(existsSync(join(context.projectDir, "brand.css"))).toBe(true);
   vi.unstubAllEnvs();
 });
@@ -631,8 +631,8 @@ test("test_run_export_markdown_tool", async () => {
   });
   // 検証
   const out = `${context.projectDir}/guide-markdown/guide.md`;
-  expect(result.json?.out).toBe(out);
-  expect(result.json?.images).toEqual([
+  expect(result.json?.["out"]).toBe(out);
+  expect(result.json?.["images"]).toEqual([
     `${context.projectDir}/guide-markdown/images/figure-1.svg`,
   ]);
   expect(await readFile(out, "utf8")).toBe(

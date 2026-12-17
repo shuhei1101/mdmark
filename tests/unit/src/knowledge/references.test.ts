@@ -44,7 +44,7 @@ test("test_collect_references_when_disabled", async () => {
   // 実行
   const references = collectReferences({ index: ARCH_INDEX, documents });
   // 検証
-  expect(references.backlinks.arch).toEqual(["api"]);
+  expect(references.backlinks["arch"]).toEqual(["api"]);
   expect(references.glossary).toEqual([]);
 });
 
@@ -64,7 +64,7 @@ test("test_collect_references_ignores_code_and_headings", async () => {
   // 実行
   const references = collectReferences({ index: ARCH_INDEX, documents });
   // 検証
-  expect(references.backlinks.api).toEqual([]);
+  expect(references.backlinks["api"]).toEqual([]);
 });
 
 // 全角と半角・英字の大文字と小文字だけが違う文書の別名を被参照にする（正常系）
@@ -86,7 +86,7 @@ test("test_collect_references_when_alias_notation_differs", async () => {
   // 実行
   const references = collectReferences({ index, documents });
   // 検証
-  expect(references.backlinks.api).toEqual(["arch", "guide"]);
+  expect(references.backlinks["api"]).toEqual(["arch", "guide"]);
 });
 
 // オブジェクトの関連は `to` を、文字列の関連はその文字列を参照に数える（正常系）
@@ -112,7 +112,7 @@ test("test_collect_references_when_related_objects", async () => {
   // 実行
   const references = collectReferences({ index, documents });
   // 検証
-  expect(references.backlinks.arch).toEqual(["api", "guide"]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide"]);
 });
 
 // フロントマターの中のリンクと用語集の表を読み込まず、後ろの行番号を保つ（正常系）
@@ -214,7 +214,7 @@ test("test_collect_references_when_frontmatter_metadata", async () => {
     title: "メモ",
   });
   expect(references.docs?.some((doc) => doc.id === "draft.md")).toBe(false);
-  expect(references.backlinks.arch).toEqual(["api", "guide", "note.md"]);
+  expect(references.backlinks["arch"]).toEqual(["api", "guide", "note.md"]);
   expect(Object.keys(references.backlinks)).not.toContain("draft.md");
   expect(index).toEqual(FRONTMATTER_INDEX);
   expect(documents).toEqual(FRONTMATTER_DOCUMENTS);

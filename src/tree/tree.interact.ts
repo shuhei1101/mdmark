@@ -235,7 +235,7 @@ const attachTree = ({
   if (!list) {
     return () => {};
   }
-  const source = tree.dataset.source ?? "";
+  const source = tree.dataset["source"] ?? "";
   const prefix = `mdmark-tree-${treeCounter++}`;
   const cleanups: Array<() => void> = [];
   let detached = false;
@@ -243,14 +243,14 @@ const attachTree = ({
   // 帯: 記載した言語とコピーのボタン（部品『コードブロック』の帯と共通）
   list.insertAdjacentHTML(
     "beforebegin",
-    renderTreeBar({ language: tree.dataset.treeLanguage ?? "tree" }),
+    renderTreeBar({ language: tree.dataset["treeLanguage"] ?? "tree" }),
   );
   const bar = tree.querySelector<HTMLElement>(":scope > .mdmark-code-bar");
   const copyButton = bar?.querySelector<HTMLButtonElement>(".mdmark-code-copy");
   const status = bar?.querySelector<HTMLElement>(".mdmark-code-status");
   cleanups.push(() => bar?.remove());
 
-  const marker = tree.dataset.open ?? "";
+  const marker = tree.dataset["open"] ?? "";
   /** フォルダのルートからのパス（`/` でつないだ名前） */
   const pathOf = (folder: Element): string => {
     const names: string[] = [];
@@ -312,7 +312,7 @@ const attachTree = ({
           marker,
           markerOpen: folderOpenByDefault({
             depth: depthOf({ element: folder, list }),
-            open: tree.dataset.open,
+            open: tree.dataset["open"],
           }),
         }),
       });
@@ -371,7 +371,7 @@ const attachTree = ({
   const setCopyState = (state: TreeCopyState): void => {
     if (copyButton) {
       const content = renderTreeCopyContent(state);
-      copyButton.dataset.state = state;
+      copyButton.dataset["state"] = state;
       copyButton.innerHTML = content.html;
       copyButton.setAttribute("aria-label", content.label);
       copyButton.setAttribute("title", content.label);
@@ -467,7 +467,7 @@ export const attachFileTrees = ({
   states,
 }: {
   root: HTMLElement;
-  states?: PartStates;
+  states?: PartStates | undefined;
 }): (() => void) => {
   const detachers = ownedElements<HTMLElement>({
     root,

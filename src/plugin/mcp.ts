@@ -1,4 +1,5 @@
 import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
+import { defined } from "../shared/narrow.logic.ts";
 import { ACCEPT_ALL_VALIDATOR } from "./arguments.ts";
 import { loadPrompt, renderPrompt } from "./prompt.ts";
 import { callTool, type ServerRoots, TOOLS } from "./tools.ts";
@@ -85,7 +86,7 @@ export const createMcpServer = ({
     server.registerTool(
       tool.name,
       {
-        description: prompts.descriptions[tool.name],
+        description: defined(prompts.descriptions[tool.name]),
         inputSchema: fromJsonSchema(tool.inputSchema, ACCEPT_ALL_VALIDATOR),
         annotations: tool.annotations,
       },

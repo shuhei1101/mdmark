@@ -2,13 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
-import type {
-  MdmarkAlias,
-  MdmarkConfig,
-  MdmarkExtension,
-  MdmarkIndex,
-  MdmarkReferences,
-} from "../../../src/index.ts";
+import type { MdmarkAlias, MdmarkIndex } from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_COUNT_TEXT,

@@ -1,5 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import { COLOR_NAMES, isColorName } from "../shared/colors.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { markOwn, SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn } from "../shared/tokens.syntax.ts";
@@ -103,7 +104,7 @@ const pairBrackets = (pieces: Piece[]): Map<number, number> => {
       }
       if (found >= 0) {
         const [openAt] = opens.splice(found);
-        pairs.set(openAt satisfies number, index);
+        pairs.set(defined(openAt) satisfies number, index);
       }
     }
   }

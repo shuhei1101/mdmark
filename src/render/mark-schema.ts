@@ -625,13 +625,15 @@ const COLUMN_FEATURES: Readonly<Record<string, string>> = {
 /** 表のマーカーの、適用しない列の設定と行の色の要素の注記 */
 const unappliedTableNotes = (options: MarkOptions): MarkNote[] => {
   const notes: MarkNote[] = [];
-  const features = isMarkOptions(options.features) ? options.features : {};
+  const features = isMarkOptions(options["features"])
+    ? options["features"]
+    : {};
   const disabled = new Set(
     Object.entries(features)
-      .filter(([, value]) => isMarkOptions(value) && value.enabled === false)
+      .filter(([, value]) => isMarkOptions(value) && value["enabled"] === false)
       .map(([name]) => name),
   );
-  const columns = isMarkOptions(options.columns) ? options.columns : {};
+  const columns = isMarkOptions(options["columns"]) ? options["columns"] : {};
   for (const [column, settings] of Object.entries(columns)) {
     if (!isMarkOptions(settings)) {
       continue;
@@ -646,15 +648,15 @@ const unappliedTableNotes = (options: MarkOptions): MarkNote[] => {
       }
     }
   }
-  const rows = isMarkOptions(options.rows) ? options.rows : {};
-  const colors = Array.isArray(rows.colors) ? rows.colors : [];
+  const rows = isMarkOptions(options["rows"]) ? options["rows"] : {};
+  const colors = Array.isArray(rows["colors"]) ? rows["colors"] : [];
   colors.forEach((...[item, index]) => {
     if (!isMarkOptions(item)) {
       return;
     }
-    const hasColumn = item.column !== undefined;
-    const hasValue = item.value !== undefined;
-    if (hasColumn !== hasValue || (!hasColumn && item.at === undefined)) {
+    const hasColumn = item["column"] !== undefined;
+    const hasValue = item["value"] !== undefined;
+    if (hasColumn !== hasValue || (!hasColumn && item["at"] === undefined)) {
       notes.push({
         kind: "mark_option_unapplied",
         message: `表のマーカーの rows.colors[${index}] は、column と value の両方か at を記載していないため適用していません。column と value を両方記載するか、at を記載してください。`,

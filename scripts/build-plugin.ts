@@ -78,7 +78,7 @@ export const checkGuideSource = async ({
     return `${place}: ${problem.message}`;
   });
   // 行ごとに、指すページが作業ツリーにあるかを確認する
-  const guides = isRecord(raw) ? raw.guides : undefined;
+  const guides = isRecord(raw) ? raw["guides"] : undefined;
   if (Array.isArray(guides)) {
     guides.forEach(
       (

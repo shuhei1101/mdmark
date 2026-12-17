@@ -99,9 +99,9 @@ type DefinitionMeta = { id: string; first: boolean; source: string };
 /** 注記の定義の `meta` か */
 const isDefinitionMeta = (meta: unknown): meta is DefinitionMeta =>
   isRecord(meta) &&
-  typeof meta.id === "string" &&
-  typeof meta.first === "boolean" &&
-  typeof meta.source === "string";
+  typeof meta["id"] === "string" &&
+  typeof meta["first"] === "boolean" &&
+  typeof meta["source"] === "string";
 
 /** 本文の参照の `meta`（番号は `collectAnnotations` が入れる） */
 type ReferenceMeta = {
@@ -115,8 +115,8 @@ type ReferenceMeta = {
 /** 本文の参照の `meta` か */
 const isReferenceMeta = (meta: unknown): meta is ReferenceMeta =>
   isRecord(meta) &&
-  typeof meta.id === "string" &&
-  typeof meta.source === "string";
+  typeof meta["id"] === "string" &&
+  typeof meta["source"] === "string";
 
 /** 解析の環境の注記の状態を返却する。無ければ作る */
 const annotationStateOf = (env: RenderEnv): AnnotationState => {
@@ -336,12 +336,12 @@ export const mapNoteAnnotations = (
     // 補足の JSON の誤りは map の点検が警告にする
     return [];
   }
-  const notes = isRecord(data) ? data.notes : undefined;
+  const notes = isRecord(data) ? data["notes"] : undefined;
   if (typeof notes !== "object" || notes === null) {
     return [];
   }
   return Object.entries(notes).flatMap(([element, note]) => {
-    const ids = isRecord(note) ? note.annotations : undefined;
+    const ids = isRecord(note) ? note["annotations"] : undefined;
     return Array.isArray(ids)
       ? [[element, ids.filter((id): id is string => typeof id === "string")]]
       : [];

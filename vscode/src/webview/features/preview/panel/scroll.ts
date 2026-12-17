@@ -1,3 +1,4 @@
+import { defined } from "../../../../../../src/shared/narrow.logic.ts";
 /** 元の行番号と、スクロールする要素の先頭からの位置 */
 export type Anchor = {
   /** 元の行番号（0 始まり） */
@@ -54,7 +55,7 @@ export const collectAnchors = ({
   ].filter((element) => element.closest(CLOSED_BODY) === null);
   for (const element of elements) {
     const rect = element.getBoundingClientRect();
-    const line = Number(element.dataset.sourceLine);
+    const line = Number(element.dataset["sourceLine"]);
     const top = (rect.top - origin) * scale + scroller.scrollTop;
     const last = anchors.at(-1);
     if (
@@ -80,7 +81,7 @@ const lastIndexOf = ({
   matches: (anchor: Anchor) => boolean;
 }): number => {
   for (let index = anchors.length - 1; index >= 0; index -= 1) {
-    if (matches(anchors[index])) {
+    if (matches(defined(anchors[index]))) {
       return index;
     }
   }
@@ -103,7 +104,7 @@ export const topForLine = ({
     anchors,
     matches: (anchor) => anchor.line <= line,
   });
-  const before = anchors[index];
+  const before = defined(anchors[index]);
   const after = anchors[index + 1];
   if (after === undefined || before.collapsed === true) {
     return before.top;
@@ -128,7 +129,7 @@ export const fractionalLineForTop = ({
     anchors,
     matches: (anchor) => anchor.top <= top,
   });
-  const before = anchors[index];
+  const before = defined(anchors[index]);
   const after = anchors[index + 1];
   if (after === undefined) {
     return before.line;

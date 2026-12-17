@@ -16,7 +16,10 @@ def main() -> int:
     # 記録が無い: 戻す元が無いので止める
     if not backups:
         print("記録した値: failed")
-        print(f"{common.SETTINGS.parent} に {common.BACKUP_PREFIX}*.json がありません", file=sys.stderr)
+        print(
+            f"{common.SETTINGS.parent} に {common.BACKUP_PREFIX}*.json がありません",
+            file=sys.stderr,
+        )
         return 1
     backup = backups[-1]
     kinds = json.loads(backup.read_text(encoding="utf-8"))["write_api_kinds"] or []
@@ -29,7 +32,10 @@ def main() -> int:
     status, result = common.request(
         "PATCH",
         f"/settings/sources/{common.TARGET}",
-        {"expectedVersion": body["version"], "source": {"direct_commit": {"write_api_kinds": kinds}}},
+        {
+            "expectedVersion": body["version"],
+            "source": {"direct_commit": {"write_api_kinds": kinds}},
+        },
     )
     if status != 200:
         print("直コミットできる種類の戻し: failed")

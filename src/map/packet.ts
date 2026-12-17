@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 /** データの印の形状 */
 export type PacketShape = "circle" | "square" | "diamond" | "triangle";
 
@@ -123,16 +124,18 @@ export const resolvePacketMark = ({
 }): PacketMark => {
   const shape =
     override?.shape ??
-    (PACKET_SHAPES[index % PACKET_SHAPES.length] satisfies PacketShape);
+    (defined(
+      PACKET_SHAPES[index % PACKET_SHAPES.length],
+    ) satisfies PacketShape);
   const color =
     override?.color ??
     (colored ? (sourceColor ?? PACKET_GRAY) : paletteColor((index % 5) + 1));
   const chosen = override?.fill ?? style.fill;
   const fill =
     chosen === "random"
-      ? (SOLID_FILLS[
-          packetHash(`${wire}:fill`) % SOLID_FILLS.length
-        ] satisfies PacketMark["fill"])
+      ? (defined(
+          SOLID_FILLS[packetHash(`${wire}:fill`) % SOLID_FILLS.length],
+        ) satisfies PacketMark["fill"])
       : chosen;
   const hash = packetHash(wire);
   return {

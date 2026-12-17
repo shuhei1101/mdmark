@@ -76,26 +76,26 @@ const checkItems = (items: unknown): ViewIssue | undefined => {
   }
   const keys = new Set<string>();
   for (const [index, item] of items.entries()) {
-    if (!isRecord(item) || !isRecord(item.values)) {
+    if (!isRecord(item) || !isRecord(item["values"])) {
       return {
         name: `items[${index}]`,
         reason: "は key と values を持つオブジェクトで指定してください。",
       };
     }
-    if (typeof item.key !== "string" || item.key === "") {
+    if (typeof item["key"] !== "string" || item["key"] === "") {
       return {
         name: `items[${index}].key`,
         reason: "は空でない文字列で指定してください。",
       };
     }
-    if (keys.has(item.key)) {
+    if (keys.has(item["key"])) {
       return {
         name: `items[${index}].key`,
         reason:
           "がほかの項目と重なっています。項目ごとに異なるキーにしてください。",
       };
     }
-    keys.add(item.key);
+    keys.add(item["key"]);
   }
   return undefined;
 };
@@ -535,7 +535,7 @@ export class MdmarkViewElement extends BaseElement {
     }
     const mode = view.querySelector<HTMLElement>(
       '.mdmark-view-switch-item[aria-pressed="true"]',
-    )?.dataset.mode;
+    )?.dataset["mode"];
     const table = view.querySelector<HTMLElement>(
       ".mdmark-view-table .mdmark-table",
     );

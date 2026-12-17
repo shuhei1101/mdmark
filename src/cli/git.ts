@@ -40,7 +40,7 @@ const runGit = async ({
     if (errorCodeOf(error) === "ENOENT") {
       throw unresolvableBase({ base, reason: "git が見つかりません" });
     }
-    const stderr = isRecord(error) ? error.stderr : undefined;
+    const stderr = isRecord(error) ? error["stderr"] : undefined;
     const message = error instanceof Error ? error.message : String(error);
     const reason = (typeof stderr === "string" ? stderr : message)
       .trim()

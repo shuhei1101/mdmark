@@ -89,7 +89,7 @@ const readIcons = ({
   const icons: Record<string, ViewIconName> = {};
   const present = [...new Set(cells.map((row) => (row[column] ?? "").trim()))];
   for (const [value, settings] of Object.entries(values)) {
-    const icon = isObject(settings) ? settings.icon : undefined;
+    const icon = isObject(settings) ? settings["icon"] : undefined;
     if (!present.includes(value)) {
       items.push({
         label: `board.values.${value}`,
@@ -113,7 +113,9 @@ const readViewFilters = ({
   items: WarningItem[];
 }): TableFilter[] => {
   const filters: TableFilter[] = [];
-  const columns = isObject(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject(mark.options["columns"])
+    ? mark.options["columns"]
+    : {};
   for (const [name, settings] of Object.entries(columns)) {
     const column = headers.indexOf(name);
     if (column < 0) {
@@ -123,13 +125,13 @@ const readViewFilters = ({
       });
       continue;
     }
-    const filter = isObject(settings) ? settings.filter : undefined;
+    const filter = isObject(settings) ? settings["filter"] : undefined;
     if (!isObject(filter)) {
       continue;
     }
     filters.push({
       column,
-      kind: oneOf(FILTER_KINDS)(filter.type) ? filter.type : "select",
+      kind: oneOf(FILTER_KINDS)(filter["type"]) ? filter["type"] : "select",
     });
   }
   return filters;
@@ -144,9 +146,11 @@ const readViewSorts = ({
   headers: string[];
 }): TableSpec["sorts"] => {
   const sorts: TableSpec["sorts"] = [];
-  const columns = isObject(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject(mark.options["columns"])
+    ? mark.options["columns"]
+    : {};
   for (const [name, settings] of Object.entries(columns)) {
-    const sort = isObject(settings) ? settings.sort : undefined;
+    const sort = isObject(settings) ? settings["sort"] : undefined;
     const column = headers.indexOf(name);
     if (typeof sort === "boolean" && column >= 0) {
       sorts.push({ column, sort });
@@ -164,9 +168,11 @@ const readViewSortOrders = ({
   headers: string[];
 }): TableSpec["sortOrders"] => {
   const sortOrders: TableSpec["sortOrders"] = [];
-  const columns = isObject(mark.options.columns) ? mark.options.columns : {};
+  const columns = isObject(mark.options["columns"])
+    ? mark.options["columns"]
+    : {};
   for (const [name, settings] of Object.entries(columns)) {
-    const order = isObject(settings) ? settings.sort_order : undefined;
+    const order = isObject(settings) ? settings["sort_order"] : undefined;
     const column = headers.indexOf(name);
     if (isSortOrder(order) && column >= 0) {
       sortOrders.push({ column, order });
@@ -217,8 +223,12 @@ const readView = ({
 }): ViewReading => {
   const items: WarningItem[] = [];
   const warnings: SyntaxWarning[] = [];
-  const board = isObject(mark.options.board) ? mark.options.board : undefined;
-  const groupName = isObject(board?.group) ? board.group.column : undefined;
+  const board = isObject(mark.options["board"])
+    ? mark.options["board"]
+    : undefined;
+  const groupName = isObject(board?.["group"])
+    ? board["group"]["column"]
+    : undefined;
   const { group, boardDisabled } = readGroupColumn({
     state,
     context: {
@@ -234,14 +244,14 @@ const readView = ({
       : readIcons({
           column: group,
           cells,
-          values: isObject(board?.values) ? board.values : {},
+          values: isObject(board?.["values"]) ? board["values"] : {},
           groupName,
           items,
         });
   const filters = readViewFilters({ mark, headers, items });
   const sorts = readViewSorts({ mark, headers });
   const mode =
-    group !== null && mark.options.initial !== "table" ? "board" : "table";
+    group !== null && mark.options["initial"] !== "table" ? "board" : "table";
   warnings.push(...warningsOf({ mark: mark.raw, warnings: items }));
   return {
     tableSpec: viewTableSpec({

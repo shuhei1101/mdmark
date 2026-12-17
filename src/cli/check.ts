@@ -333,8 +333,8 @@ const readExtensionDirective = async ({
       message: `\`${where}\` の \`${path}\` を読み込めません（${reason}）。モジュールの読み込みの時点でブラウザの API を使用する処理は、\`load\` の中へ移してください。`,
     };
   }
-  const exported = isRecord(module) ? module.default : undefined;
-  const directive = isRecord(exported) ? exported.directive : undefined;
+  const exported = isRecord(module) ? module["default"] : undefined;
+  const directive = isRecord(exported) ? exported["directive"] : undefined;
   return typeof directive === "string" && MARK_NAME_PATTERN.test(directive)
     ? { directive }
     : {
@@ -464,10 +464,13 @@ const checkMapValues = ({
   };
   check({
     where: "map.node_fit",
-    item: value.node_fit,
+    item: value["node_fit"],
     allowed: MAP_ENUMS.node_fit,
   });
-  if (value.url_state !== undefined && typeof value.url_state !== "boolean")
+  if (
+    value["url_state"] !== undefined &&
+    typeof value["url_state"] !== "boolean"
+  )
     issues.push({
       file,
       where: "map.url_state",
@@ -706,11 +709,11 @@ const termRowIds = (aliasRows: unknown): Set<string> => {
   for (const row of Array.isArray(aliasRows) ? aliasRows : []) {
     if (
       isRecord(row) &&
-      row.alias_type === "term" &&
-      row.enabled !== false &&
-      typeof row.id === "string"
+      row["alias_type"] === "term" &&
+      row["enabled"] !== false &&
+      typeof row["id"] === "string"
     ) {
-      ids.add(row.id);
+      ids.add(row["id"]);
     }
   }
   return ids;
@@ -734,7 +737,7 @@ export const checkGlossaryAliasRows = ({
         continue;
       }
       const read = readMarkArgs(mark.args);
-      const row = read.kind === "json" ? read.options.alias_row : undefined;
+      const row = read.kind === "json" ? read.options["alias_row"] : undefined;
       if (typeof row !== "string" || ids.has(row)) {
         continue;
       }
@@ -898,10 +901,10 @@ export const checkMaps = ({
       markdown: document.markdown,
       config,
     });
-    if (features.map === false) continue;
+    if (features["map"] === false) continue;
     // 注記の機能がオフの文書は、補足の注記の参照を確かめない
     const annotations =
-      features.annotations === false ? undefined : new Set(annotationIds);
+      features["annotations"] === false ? undefined : new Set(annotationIds);
     for (const { line, range } of findMapRanges(document.markdown)) {
       for (const problem of collectMapProblems({
         range: { ...range, annotationIds: annotations },
@@ -967,7 +970,7 @@ export const checkCompares = ({
       markdown: document.markdown,
       config,
     });
-    if (features.compare === false) return [];
+    if (features["compare"] === false) return [];
     return findCompareRanges(document.markdown)
       .filter(({ count }) => count !== COMPARE_TEXT_COUNT)
       .map(({ line, count }) => ({

@@ -30,9 +30,9 @@ export const renderCallout = ({
   /** 種類 */
   kind: CalloutKind;
   /** 折り畳みか */
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
   /** 折り畳みが開いているか */
-  open?: boolean;
+  open?: boolean | undefined;
   /** タイトルの行内の HTML（エスケープ済み）。指定すると種類の名前はスクリーンリーダーだけにする */
   title?: string | undefined;
   /** 本文の HTML（`SLOT_MARKER` を指定できる） */

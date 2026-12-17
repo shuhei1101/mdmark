@@ -198,7 +198,7 @@ test("test_read_retired_definition_when_wire_end_missing", async () => {
     wires: Array<Record<string, unknown>>;
   } = JSON.parse(INQUIRY_TEXT);
   definition.wires = definition.wires.map((wire) =>
-    wire.id === "w-mail" ? { ...wire, to: "recieve" } : wire,
+    wire["id"] === "w-mail" ? { ...wire, to: "recieve" } : wire,
   );
   // 実行
   const result = readRetiredDefinition({
@@ -255,13 +255,13 @@ test("test_flow_to_map", async () => {
   ]);
   expect(parsed.data.layout["faq->draft"]).toMatchObject({ line: "read" });
   expect(parsed.data.layout["recv->table"]).toMatchObject({ line: "write" });
-  expect(parsed.data.notes.recv?.text).toMatch(
+  expect(parsed.data.notes["recv"]?.text).toMatch(
     /^1 通ずつ読み込む\n入力: 問い合わせのメール/,
   );
   expect(chart.nodes.find((node) => node.id === "classify")).toMatchObject({
     label: "意思決定モデル\n分類",
   });
-  expect(parsed.data.notes.spec).toMatchObject({ text: "仕様の文書" });
+  expect(parsed.data.notes["spec"]).toMatchObject({ text: "仕様の文書" });
   expect(parsed.data.notes["mail->recv"]).toMatchObject({
     text: "件名・本文・送信者のアドレス",
   });
@@ -650,13 +650,13 @@ test("test_er_to_map", async () => {
     ["orders", "1", "order_items", "1..n", "含む"],
     ["products", "1", "order_items", "0..n", "注文される"],
   ]);
-  expect(parsed.data.notes.customers?.text).toBe(
+  expect(parsed.data.notes["customers"]?.text).toBe(
     "顧客\n注文する人。メールアドレスで一意にする",
   );
-  expect(parsed.data.notes.order_items?.text).toBe("注文の明細");
+  expect(parsed.data.notes["order_items"]?.text).toBe("注文の明細");
   expect(parsed.data.notes["orders.customer_id"]?.text).toBe("注文した顧客");
-  expect(parsed.data.layout.orders?.collapsed).toBe(true);
-  expect(parsed.data.layout.customers?.collapsed).toBe(undefined);
+  expect(parsed.data.layout["orders"]?.collapsed).toBe(true);
+  expect(parsed.data.layout["customers"]?.collapsed).toBe(undefined);
 });
 
 // 記法で記載できない値と物理名の重なり（異常系）

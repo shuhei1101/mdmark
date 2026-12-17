@@ -55,7 +55,7 @@ export const attachWideToggles = (root: HTMLElement): (() => void) => {
   for (const range of ranges) {
     range.insertAdjacentHTML(
       "beforebegin",
-      renderWideBar(range.dataset.state !== "narrow"),
+      renderWideBar(range.dataset["state"] !== "narrow"),
     );
     const bar = range.previousElementSibling as HTMLElement;
     bars.push(bar);
@@ -99,8 +99,8 @@ export const attachWideToggles = (root: HTMLElement): (() => void) => {
     if (!button || !range) {
       return;
     }
-    const wide = range.dataset.state === "narrow";
-    range.dataset.state = wide ? "wide" : "narrow";
+    const wide = range.dataset["state"] === "narrow";
+    range.dataset["state"] = wide ? "wide" : "narrow";
     button.setAttribute("aria-pressed", String(wide));
   };
   root.addEventListener("click", onClick);

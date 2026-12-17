@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import { ARCH, ARCH_DATA, mapRange } from "../../helpers/map.ts";
@@ -58,7 +59,10 @@ const endsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
       ?.match(/-?\d+(\.\d+)?/g)
       ?.map(Number) ?? [];
   return {
-    start: [numbers[0], numbers[1]] satisfies [number, number],
+    start: [defined(numbers[0]), defined(numbers[1])] satisfies [
+      number,
+      number,
+    ],
     end: unchecked<[number, number]>([numbers.at(-2), numbers.at(-1)]),
   };
 };

@@ -11,9 +11,9 @@ const PAYLOAD_ID = "mdmark-payload";
 /** 埋めた値が書き出しの中身の構造か（種類・設定・文書の並びを持つか） */
 const isExportPayload = (value: unknown): value is ExportPayload =>
   isRecord(value) &&
-  (value.kind === "document" || value.kind === "bundle") &&
-  isRecord(value.config) &&
-  Array.isArray(value.docs);
+  (value["kind"] === "document" || value["kind"] === "bundle") &&
+  isRecord(value["config"]) &&
+  Array.isArray(value["docs"]);
 
 /** 埋めた中身を読み込む。無ければ例外を投げる */
 const readPayload = (doc: Document): ExportPayload => {

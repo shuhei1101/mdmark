@@ -784,7 +784,7 @@ test("test_styled", async () => {
         }),
       ),
     );
-  expect(nodes.A).toEqual({
+  expect(nodes["A"]).toEqual({
     fill: "rgb(255, 153, 255)",
     stroke: "rgb(204, 51, 204)",
     text: "rgb(0, 0, 0)",
@@ -901,7 +901,7 @@ test("test_shared_side", async () => {
         ].map((match) => [Number(match[1]), Number(match[2])]);
         return {
           id: path.getAttribute("data-wire") ?? "",
-          start: points[0] satisfies number[],
+          start: points[0] ?? [],
           end: points.at(-1) ?? [],
         };
       }),
@@ -926,9 +926,9 @@ test("test_shared_side", async () => {
     const sorted = [...along].sort((...[a, b]) => a - b);
     expect(new Set(sorted).size).toBe(sorted.length);
     for (const [index, value] of sorted.slice(1).entries())
-      expect(value - (sorted[index] satisfies number)).toBeGreaterThanOrEqual(
-        15.5,
-      );
+      expect(
+        value - (defined(sorted[index]) satisfies number),
+      ).toBeGreaterThanOrEqual(15.5);
   }
   await expect(mapWireOverlaps(page)).resolves.toEqual([]);
   await expect(pageOverflows(page)).resolves.toBe(false);
@@ -1220,21 +1220,21 @@ test("test_icons_and_shapes", async () => {
   // 検証
   const facts = await nodeFacts(page);
   // 記載したアイコンを種類の行に描く（`fa:database` は Lucide の database）
-  expect(facts.A?.svg).toBe(true);
+  expect(facts["A"]?.svg).toBe(true);
   // 画像は名前の上に 28px で描き、名前を読み上げの対象にする
-  expect(facts.B?.image).toEqual({ alt: "", height: 28, above: true });
-  expect(facts.B?.label).toBe("ロゴ");
+  expect(facts["B"]?.image).toEqual({ alt: "", height: 28, above: true });
+  expect(facts["B"]?.label).toBe("ロゴ");
   // 円柱の記法と `shape: cyl` は円柱で描く
-  expect(facts.C?.shape).toBe("cylinder");
-  expect(facts.D?.shape).toBe("cylinder");
+  expect(facts["C"]?.shape).toBe("cylinder");
+  expect(facts["D"]?.shape).toBe("cylinder");
   // 対応の無い名前は既定のアイコン（Lucide の box）で描き、図の前に記載の警告がある
-  expect(facts.E?.icon).toBe("box");
-  expect(facts.E?.svg).toBe(true);
+  expect(facts["E"]?.icon).toBe("box");
+  expect(facts["E"]?.svg).toBe(true);
   const warning = page.locator(".mdmark-syntax-warning");
   await expect(warning.textContent()).resolves.toContain("mdi:queue-unknown");
   // 読み込めない画像のノードは名前だけを描く
-  expect(facts.F?.image).toBeNull();
-  expect(facts.F?.label).toBe("読めない画像");
+  expect(facts["F"]?.image).toBeNull();
+  expect(facts["F"]?.label).toBe("読めない画像");
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
@@ -1248,13 +1248,13 @@ test("test_decision_node", async () => {
     expect(facts[id]?.shape, id).toBe("rounded");
     expect(facts[id]?.svg, id).toBe(true);
   }
-  expect(facts.b?.label).toBe("保存先を持つか、分岐");
-  expect(facts.d?.label).toBe(
+  expect(facts["b"]?.label).toBe("保存先を持つか、分岐");
+  expect(facts["d"]?.label).toBe(
     "問い合わせの内容が既存の手順書と保存先のどちらにも当てはまらないか、分岐",
   );
   // 30 文字を超える名前の分岐のノードも、通常のノードの幅の上限に収まる
-  expect(facts.d?.width).toBeLessThanOrEqual(
-    Math.max(facts.a?.width ?? 0, 220),
+  expect(facts["d"]?.width).toBeLessThanOrEqual(
+    Math.max(facts["a"]?.width ?? 0, 220),
   );
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

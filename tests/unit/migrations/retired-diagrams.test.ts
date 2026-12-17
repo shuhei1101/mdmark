@@ -156,8 +156,8 @@ test("test_migrate_retired_diagrams_when_kind_defined", async () => {
   const config: {
     map: { kinds: Record<string, unknown> };
   } = parse(await readFile(folder.configPath, "utf8"));
-  expect(config.map.kinds.llm).toEqual({ label: "AI" });
-  expect(config.map.kinds.script).toEqual(RETIRED_KINDS.script);
+  expect(config.map.kinds["llm"]).toEqual({ label: "AI" });
+  expect(config.map.kinds["script"]).toEqual(RETIRED_KINDS["script"]);
 });
 
 // 拡張の名前の範囲を書き換えない（正常系）

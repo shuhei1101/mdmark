@@ -68,7 +68,7 @@ const settingsStatus = ({
   settings: ReadYaml;
   targetVersion: string;
 }): TerminalStatus["settings"] => {
-  const version = settings?.raw.version;
+  const version = settings?.raw["version"];
   return {
     path: paths.settingsPath,
     default_path: paths.defaultPath,

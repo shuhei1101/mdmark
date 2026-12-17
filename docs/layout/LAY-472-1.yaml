@@ -1850,6 +1850,38 @@ entries:
                       - claude_plugin
                     naming:
                       - '{ツールの名前の _ を - にしたもの}.yaml'
+  - type: file
+    name: pyproject.toml
+    contents: '`docs/pr/` の Python を検査する ruff・basedpyright の設定と開発の依存'
+    content_types:
+      - tool_config
+  - type: file
+    name: uv.lock
+    contents: uv の依存のロック
+    content_types:
+      - tool_config
+    generated_from:
+      path: pyproject.toml
+      command: CMD-472-1#categories[依存の追加・更新・削除]
+      tracked: '`uv run` がロックのバージョンで依存を入れる'
+  - type: file
+    name: .python-version
+    contents: uv が使用する Python のバージョン
+    content_types:
+      - tool_config
+  - type: folder
+    name: .basedpyright
+    contents: basedpyright のベースライン（basedpyright が既定で参照と記録をする場所）
+    content_types:
+      - tool_config
+    children:
+      - type: file
+        name: baseline.json
+        contents: 既存の違反をファイルと規則ごとに記録した basedpyright のベースライン
+        generated_from:
+          path: pyproject.toml
+          command: CMD-472-1#categories[静的検査]
+          tracked: '`basedpyright --baselinemode=lock` が既存の違反と照合する'
 gitignore:
   - pattern: docs/generated/
     reason: AI Monitor が YAML の設計書から生成する Markdown（生成物）
@@ -1873,6 +1905,12 @@ gitignore:
     reason: VS Code 拡張機能のパッケージ（生成物。Release に添える）
   - pattern: plugin/node_modules/
     reason: プラグインの npm の依存
+  - pattern: .venv/
+    reason: uv が作る Python の仮想環境（ロックから再作成できる）
+  - pattern: .ruff_cache/
+    reason: ruff のキャッシュ
+  - pattern: __pycache__/
+    reason: Python のバイトコードのキャッシュ
 refs:
   - ARCH-472-1#
   - CMD-472-1#

@@ -121,7 +121,7 @@ test("test_error_when_definition_invalid", async () => {
     unchecked<ParamElement>(document.createElement("mdmark-param-graph")),
   );
   const definition = rateDefinition();
-  const table = { ...unchecked<Record<string, unknown>>(definition.table) };
+  const table = { ...unchecked<Record<string, unknown>>(definition["table"]) };
   delete table["10"];
   // 実行
   expect(() => {

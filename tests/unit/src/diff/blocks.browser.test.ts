@@ -3,6 +3,7 @@ import { resolveConfig } from "../../../../src/config.ts";
 import type * as BlocksModule from "../../../../src/diff/blocks.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -136,7 +137,7 @@ test("test_load_diff_pair_when_single", async () => {
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
     override: {},
-    revisions: [REVISIONS[0] satisfies DiffRevision],
+    revisions: [defined(REVISIONS[0]) satisfies DiffRevision],
   });
   // 実行
   const pair = await loadDiffPair({ source, docId: "guide" });

@@ -1,6 +1,7 @@
 import type { MarkdownIt, StateCore, StateInline, Token } from "markdown-it";
 import { insertWarningsBeforeBlocks } from "../shared/blocks.syntax.ts";
 import { COLOR_NAMES, isColorName } from "../shared/colors.logic.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import type { SyntaxWarning } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn } from "../shared/tokens.syntax.ts";
 
@@ -107,8 +108,8 @@ const moveLoneEquals = ({
       state.tokens[swap + 1]?.type === "mark_close" &&
       swap + 1 < state.tokens.length
     ) {
-      const current: Token = state.tokens[swap];
-      state.tokens[swap] = state.tokens[swap + 1] satisfies Token;
+      const current: Token = defined(state.tokens[swap]);
+      state.tokens[swap] = defined(state.tokens[swap + 1]) satisfies Token;
       state.tokens[swap + 1] = current;
       swap += 1;
     }

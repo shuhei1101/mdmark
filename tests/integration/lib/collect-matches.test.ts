@@ -99,7 +99,7 @@ test("test_normal", async () => {
   const matches = collectMatches({ index, documents });
   // 検証
   // 見出し・コード・リンクの文字は一致にならず、段落の 4 件が本文の頭からの順に並ぶ
-  const inGuide = matches.byDocument.guide ?? [];
+  const inGuide = matches.byDocument["guide"] ?? [];
   expect(inGuide.map((match) => [match.kind, match.id, match.text])).toEqual([
     ["term", "ws", "ワークスペース"],
     ["term", "ws", "WS"],
@@ -124,12 +124,12 @@ test("test_normal", async () => {
     expect(cut({ body: guide, match })).toBe(match.text);
   }
   // 文書自身の別名 `公開関数` は一致にならない
-  expect(matches.byDocument.api?.map((match) => match.id)).toEqual(["ws"]);
+  expect(matches.byDocument["api"]?.map((match) => match.id)).toEqual(["ws"]);
   // やめた言い方 `作業場` は byDocument に入らず、代わりの用語と位置つきで avoided に入る
-  expect(matches.avoided.guide).toEqual([
+  expect(matches.avoided["guide"]).toEqual([
     { ...WS_TARGET, text: "作業場", line: 3, start: 39, end: 42 },
   ]);
-  expect(matches.avoided.api).toEqual([]);
+  expect(matches.avoided["api"]).toEqual([]);
   expect(matches.targets).toEqual([WS_TARGET, API_TARGET]);
   expect(index).toEqual(AVOID_INDEX);
   expect(documents).toEqual(documentsBefore);
@@ -163,7 +163,7 @@ test("test_normal_when_glossary_table", async () => {
   const matches = collectMatches({ index, documents });
   // 検証
   // `印刷` は単語の区切りが 1 単語なので、その中の `マーカー` は一致にならない
-  expect(matches.byDocument.guide).toEqual([
+  expect(matches.byDocument["guide"]).toEqual([
     {
       kind: "glossary",
       id: "glossary:glossary:印",
@@ -176,7 +176,7 @@ test("test_normal_when_glossary_table", async () => {
     },
   ]);
   // 表の中の `マーカー` は、表を持つ文書の一致にならない
-  expect(matches.byDocument.glossary).toEqual([]);
+  expect(matches.byDocument["glossary"]).toEqual([]);
 });
 
 // 埋め込んだ HTML の文字と、map の範囲のノードの名前も照合し、本文の位置へ戻す（正常系）
@@ -212,7 +212,7 @@ test("test_normal_when_embedded_html_and_diagram", async () => {
   });
   // 検証
   // HTML の段落と map のノードの名前の 2 件で、リンクの文字と文書の別名の `公開関数` は無い
-  const inGuide = matches.byDocument.guide ?? [];
+  const inGuide = matches.byDocument["guide"] ?? [];
   expect(inGuide.map((match) => [match.id, match.text])).toEqual([
     ["ws", "ワークスペース"],
     ["ws", "ワークスペース"],
@@ -257,7 +257,7 @@ test("test_normal_when_escaped_text", async () => {
     documents: { "使い方/guide.md": guide },
   });
   // 検証
-  const inGuide = matches.byDocument.guide ?? [];
+  const inGuide = matches.byDocument["guide"] ?? [];
   expect(inGuide.map((match) => match.text)).toEqual([
     "ワークスペース",
     "WS",
@@ -302,15 +302,15 @@ test("test_normal_when_feature_off", async () => {
   });
   // 検証
   // glossary がオフの guide は、用語を返却せず文書の別名だけを返却する
-  expect(matches.byDocument.guide).toEqual([
+  expect(matches.byDocument["guide"]).toEqual([
     { ...API_TARGET, text: "公開関数", line: 3, start: 8, end: 12 },
   ]);
   // 両方がオフの memo は何も返却しない
-  expect(matches.byDocument.memo).toEqual([]);
+  expect(matches.byDocument["memo"]).toEqual([]);
   expect(matches.targets).toEqual([API_TARGET]);
   // glossary がオフの文書は、やめた言い方も返却しない
-  expect(matches.avoided.guide).toEqual([]);
-  expect(matches.avoided.memo).toEqual([]);
+  expect(matches.avoided["guide"]).toEqual([]);
+  expect(matches.avoided["memo"]).toEqual([]);
 });
 
 // 本文に出たやめた言い方を、代わりの用語と本文の位置つきで avoided に返却する（正常系）
@@ -354,7 +354,7 @@ test("test_normal_when_avoided_term", async () => {
   const matches = collectMatches({ index: AVOID_INDEX, documents });
   // 検証
   // 1 つ目のセクションの 2 件・2 つ目のセクションの 1 件・埋め込んだ HTML の段落の 1 件が本文の頭からの順に並ぶ
-  const avoided = matches.avoided.guide ?? [];
+  const avoided = matches.avoided["guide"] ?? [];
   expect(avoided.map((match) => [match.line, match.start, match.end])).toEqual([
     [3, 0, 3],
     [3, 7, 10],
@@ -366,10 +366,10 @@ test("test_normal_when_avoided_term", async () => {
     expect(cut({ body: guide, match })).toBe("作業場");
   }
   // byDocument はやめた言い方を一致にしない
-  expect(matches.byDocument.guide?.map((match) => match.text)).toEqual([
+  expect(matches.byDocument["guide"]?.map((match) => match.text)).toEqual([
     "ワークスペース",
   ]);
-  expect(matches.avoided.api).toEqual([]);
+  expect(matches.avoided["api"]).toEqual([]);
   expect(matches.targets).toEqual([WS_TARGET]);
 });
 
@@ -392,7 +392,7 @@ test("test_normal_when_notation_differs", async () => {
     documents: { "使い方/guide.md": guide },
   });
   // 検証
-  const found = matches.byDocument.guide ?? [];
+  const found = matches.byDocument["guide"] ?? [];
   expect(found.map((match) => cut({ body: guide, match }))).toEqual([
     "ﾜｰｸｽﾍﾟｰｽ",
     "ＷＳ",
@@ -412,7 +412,7 @@ test("test_normal_when_notation_differs", async () => {
     "WS",
     "WS",
   ]);
-  const avoided = matches.avoided.guide ?? [];
+  const avoided = matches.avoided["guide"] ?? [];
   expect(avoided).toHaveLength(1);
   expect(avoided[0]).toMatchObject({
     ...WS_TARGET,
@@ -447,7 +447,9 @@ test("test_normal_when_invalid_index", async () => {
     matches = collectMatches({ index, documents });
   }).not.toThrow();
   // 検証
-  expect(matches?.byDocument.guide?.map((match) => match.text)).toEqual(["WS"]);
+  expect(matches?.byDocument["guide"]?.map((match) => match.text)).toEqual([
+    "WS",
+  ]);
   expect(matches?.targets.map((target) => target.id)).toEqual(["ws"]);
 });
 
@@ -490,7 +492,7 @@ test("test_normal_when_aliases", async () => {
   // 実行
   const matches = collectMatches({ index, documents, aliases });
   // 検証
-  const inGuide = matches.byDocument.guide ?? [];
+  const inGuide = matches.byDocument["guide"] ?? [];
   expect(inGuide).toHaveLength(2);
   for (const match of inGuide) {
     expect(match).toMatchObject({
@@ -504,7 +506,7 @@ test("test_normal_when_aliases", async () => {
     expect(cut({ body: guide, match })).toBe("単体テスト");
   }
   expect(matches.targets.map((target) => target.id)).toEqual(["unit-test"]);
-  const avoided = matches.avoided.guide ?? [];
+  const avoided = matches.avoided["guide"] ?? [];
   expect(avoided).toHaveLength(1);
   expect(avoided[0]).toMatchObject({
     kind: "alias",

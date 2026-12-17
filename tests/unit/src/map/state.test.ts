@@ -198,7 +198,7 @@ test("test_write_map_state", async () => {
     location: at("?x=1"),
   });
   // 検証
-  expect(states.get(KEY)?.entered).toBe("read");
+  expect(states.get(KEY)?.["entered"]).toBe("read");
   expect(calls).toEqual(["/a.html?x=1&map-1=read"]);
   expect(history.length).toBe(1);
 });
@@ -298,10 +298,10 @@ test("test_write_map_state_when_modal", async () => {
   });
   // 検証
   const saved = states.get(KEY) ?? {};
-  expect(saved.collapsed).toEqual(["store"]);
-  expect(saved.groupSizes).toEqual({ place: { w: 336, h: 274 } });
-  expect(saved.entered).toBe("read");
-  expect(saved.selected).toEqual(["lib"]);
+  expect(saved["collapsed"]).toEqual(["store"]);
+  expect(saved["groupSizes"]).toEqual({ place: { w: 336, h: 274 } });
+  expect(saved["entered"]).toBe("read");
+  expect(saved["selected"]).toEqual(["lib"]);
   expect(calls).toEqual([]);
 });
 
@@ -324,11 +324,11 @@ test("test_read_map_state_when_result_changed", async () => {
   });
   // 実行
   state.collapsed.push("lib");
-  const lib = state.positions.lib;
+  const lib = state.positions["lib"];
   if (lib) lib.x = 99;
   // 検証
-  expect(states.get(KEY)?.collapsed).toEqual(["read"]);
-  expect(states.get(KEY)?.positions).toEqual({ lib: { x: 1, y: 2 } });
+  expect(states.get(KEY)?.["collapsed"]).toEqual(["read"]);
+  expect(states.get(KEY)?.["positions"]).toEqual({ lib: { x: 1, y: 2 } });
 });
 
 // 書いた後に図の状態を変えても記録は変わらない（正常系）
@@ -360,5 +360,5 @@ test("test_write_map_state_when_state_changed_after", async () => {
   // 実行
   state.collapsed.push("lib");
   // 検証
-  expect(states.get(KEY)?.collapsed).toEqual(["read"]);
+  expect(states.get(KEY)?.["collapsed"]).toEqual(["read"]);
 });

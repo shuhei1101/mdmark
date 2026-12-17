@@ -37,7 +37,7 @@ const block = ({
   height: number;
 }): HTMLElement => {
   const element = document.createElement("div");
-  element.dataset.sourceLine = String(line);
+  element.dataset["sourceLine"] = String(line);
   element.style.height = `${height}px`;
   return element;
 };

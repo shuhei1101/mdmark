@@ -29,7 +29,7 @@ const readBand = async (id: string) => {
       marks: marks.map((mark) => {
         const rect = mark.getBoundingClientRect();
         return {
-          kind: mark.dataset.kind,
+          kind: mark.dataset["kind"],
           top: rect.top,
           left: rect.left,
           right: rect.right,

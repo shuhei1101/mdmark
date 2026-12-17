@@ -107,8 +107,8 @@ const polyline = (points: Array<[number, number]>) => ({
       (...[sum, [x, y], index]) =>
         sum +
         Math.hypot(
-          x - (points[index] satisfies [number, number])[0],
-          y - (points[index] satisfies [number, number])[1],
+          x - (defined(points[index]) satisfies [number, number])[0],
+          y - (defined(points[index]) satisfies [number, number])[1],
         ),
       0,
     ),
@@ -255,7 +255,7 @@ const groupTitle = ({
 }: {
   group: { id: string; title: string };
   current: boolean;
-  ownerId?: string;
+  ownerId?: string | undefined;
 }): string => {
   const { id, title } = group;
   const owner = ownerId === undefined ? "" : ` id="${escapeHtml(ownerId)}"`;
@@ -1177,7 +1177,7 @@ const wireHitBands = ({
   const segments = points
     .slice(1)
     .map((...[point, index]): [Point, Point] => [
-      points[index] satisfies Point,
+      defined(points[index]) satisfies Point,
       point,
     ]);
   const lengths = segments.map(
@@ -2068,7 +2068,7 @@ const noteSpan = ({
   note: SequenceNote;
   xs: number[];
 }): [number, number] => {
-  const first: number = xs[0];
+  const first: number = defined(xs[0]);
   if (note.placement === "left") return [first - 170, first - 16];
   if (note.placement === "right") return [first + 16, first + 170];
   return [Math.min(...xs) - 60, Math.max(...xs) + 60];
@@ -2787,13 +2787,13 @@ export const rewireMapEr = ({
 /** 両端の区間を除いた最も長い区間（無ければ全体） */
 const longestInner = (points: Point[]): [Point, Point] => {
   let best: [Point, Point] = [
-    points[0] satisfies Point,
-    points[points.length - 1] satisfies Point,
+    defined(points[0]) satisfies Point,
+    defined(points[points.length - 1]) satisfies Point,
   ];
   let length = -1;
   for (let at = 1; at < points.length - 2; at++) {
-    const a: Point = points[at];
-    const b: Point = points[at + 1];
+    const a: Point = defined(points[at]);
+    const b: Point = defined(points[at + 1]);
     const size = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (size > length) {
       length = size;
@@ -2846,11 +2846,11 @@ const fanoutMarkOf = ({
     inner.length >= 2
       ? inner
           .slice(0, -1)
-          .map((...[a, at]) => [a, inner[at + 1] satisfies Point])
+          .map((...[a, at]) => [a, defined(inner[at + 1]) satisfies Point])
       : [
           [
-            points[0] satisfies Point,
-            points[points.length - 1] satisfies Point,
+            defined(points[0]) satisfies Point,
+            defined(points[points.length - 1]) satisfies Point,
           ],
         ];
   segments.sort(
@@ -2872,7 +2872,7 @@ const fanoutMarkOf = ({
       [0.5, 0.25, 0.75].map((t) => at({ segment, t, away })),
     ),
   );
-  return candidates.find(free) ?? (candidates[0] satisfies Point);
+  return candidates.find(free) ?? (defined(candidates[0]) satisfies Point);
 };
 
 /** 配置した文字の左端・ベースライン・幅 */
@@ -2905,15 +2905,15 @@ const erEnds = ({
   const points: Point[] = wire.points;
   return [
     [
-      points[0] satisfies Point,
-      points[1] satisfies Point,
+      defined(points[0]) satisfies Point,
+      defined(points[1]) satisfies Point,
       wire.from === relation.from
         ? relation.fromCardinality
         : relation.toCardinality,
     ],
     [
-      points[points.length - 1] satisfies Point,
-      points[points.length - 2] satisfies Point,
+      defined(points[points.length - 1]) satisfies Point,
+      defined(points[points.length - 2]) satisfies Point,
       wire.to === relation.to
         ? relation.toCardinality
         : relation.fromCardinality,
@@ -3831,11 +3831,11 @@ const classLabelPlace = ({
     inner.length >= 2
       ? inner
           .slice(0, -1)
-          .map((...[a, at]) => [a, inner[at + 1] satisfies Point])
+          .map((...[a, at]) => [a, defined(inner[at + 1]) satisfies Point])
       : [
           [
-            points[0] satisfies Point,
-            points[points.length - 1] satisfies Point,
+            defined(points[0]) satisfies Point,
+            defined(points[points.length - 1]) satisfies Point,
           ],
         ];
   segments.sort(
@@ -4230,7 +4230,7 @@ const elbow = ({
         !segmentInside({ segment: [a.out, corner], rect }) &&
         !segmentInside({ segment: [corner, b.out], rect }),
     );
-  return [candidates.find(clear) ?? (candidates[0] satisfies Point)];
+  return [candidates.find(clear) ?? (defined(candidates[0]) satisfies Point)];
 };
 
 /** 縦か横の区間が、矩形の内側（辺を除く）を通るか */
@@ -4292,7 +4292,6 @@ const archWireSides = ({
 export const rewireMapArchitecture = ({
   layout,
   edges,
-  collapsed,
   ends,
 }: {
   layout: MapLayout;
@@ -4509,7 +4508,6 @@ export const renderMapC4Diagram = ({
   dragging,
   collapsedTag,
   shapes,
-  nodeParts: nodePartsArg,
   keep,
   changes,
   styles,

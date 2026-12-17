@@ -245,7 +245,7 @@ export const renderTree = ({
   /** 長い項目を折り返すか（既定 `false`） */
   wrap?: boolean | undefined;
   /** コピーのボタンの状態（既定 `idle`） */
-  copyState?: TreeCopyState;
+  copyState?: TreeCopyState | undefined;
   /** クリップボードに書き込めなかったときのパネルを出すか（既定 `false`） */
   copyFallback?: boolean;
   /** `aria-controls` の id の頭（既定 `mdmark-tree`） */

@@ -7,14 +7,14 @@ import { markOwn } from "./own.logic.ts";
 /** markdown-it の `env` が、mdmark の描画が指定した `RenderEnv` か（必須の項目の型で確認する） */
 const isRenderEnv = (env: unknown): env is RenderEnv =>
   isRecord(env) &&
-  isRecord(env.libraries) &&
-  isRecord(env.defaults) &&
-  Array.isArray(env.featureOptions) &&
-  isRecord(env.features) &&
-  Array.isArray(env.headings) &&
-  typeof env.nonce === "string" &&
-  Array.isArray(env.ownGlossary) &&
-  Array.isArray(env.markNotes);
+  isRecord(env["libraries"]) &&
+  isRecord(env["defaults"]) &&
+  Array.isArray(env["featureOptions"]) &&
+  isRecord(env["features"]) &&
+  Array.isArray(env["headings"]) &&
+  typeof env["nonce"] === "string" &&
+  Array.isArray(env["ownGlossary"]) &&
+  Array.isArray(env["markNotes"]);
 
 /** markdown-it の `env` を `RenderEnv` として取り出す。mdmark の描画の外から渡されたときは例外を投げる */
 export const renderEnvOf = (env: unknown): RenderEnv => {
@@ -61,7 +61,7 @@ export const ownBlock = ({
 }: {
   state: StateCore;
   html: string;
-  source?: Token;
+  source?: Token | undefined;
 }): Token => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
@@ -114,9 +114,9 @@ export const tabBoundaryOf = (
 /** トークンの `meta` がマーカーの構造か */
 const isMark = (meta: unknown): meta is Mark =>
   isRecord(meta) &&
-  typeof meta.name === "string" &&
-  typeof meta.raw === "string" &&
-  typeof meta.closing === "boolean";
+  typeof meta["name"] === "string" &&
+  typeof meta["raw"] === "string" &&
+  typeof meta["closing"] === "boolean";
 
 /** マーカーのトークンなら、そのマーカーを返却する */
 export const markOf = (token: Token | undefined): Mark | undefined => {

@@ -1,8 +1,10 @@
 """配布先のリポジトリの直下の rules.yaml を docs/rules.yaml へ戻し、rule の相対パスを docs/ からの形に戻す。"""
+
 from __future__ import annotations
 
 # 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
 import os as _os, sys as _sys  # noqa: E401, E402
+
 if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
     _sys.argv.insert(1, _os.getcwd())
 
@@ -34,7 +36,11 @@ def main() -> int:
     for line in text.splitlines(keepends=True):
         match = RULE_LINE.match(line)
         lines.append(f"{match.group(1)}{restore(match.group(2))}\n" if match else line)
-    result = subprocess.run(["git", "-C", str(repo), "mv", "rules.yaml", "docs/rules.yaml"], capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", "-C", str(repo), "mv", "rules.yaml", "docs/rules.yaml"],
+        capture_output=True,
+        text=True,
+    )
     if result.returncode != 0:
         print("索引の書き戻し: failed")
         return 1

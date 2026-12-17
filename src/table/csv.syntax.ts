@@ -1,4 +1,5 @@
 import type { StateCore, Token } from "markdown-it";
+import { defined } from "../shared/narrow.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { featureOn } from "../shared/tokens.syntax.ts";
 
@@ -25,7 +26,7 @@ const endRow = (reader: CsvReader): void => {
 
 /** 引用符の中の文字を 1 つ読み、次の位置へ進める。`""` は `"` 1 つにする */
 const readQuoted = (reader: CsvReader): void => {
-  const char: string = reader.text[reader.at];
+  const char: string = defined(reader.text[reader.at]);
   if (char === '"' && reader.text[reader.at + 1] === '"') {
     reader.value += '"';
     reader.at += 2;
@@ -41,7 +42,7 @@ const readQuoted = (reader: CsvReader): void => {
 
 /** 引用符の外の文字を 1 つ読み、次の位置へ進める */
 const readPlain = (reader: CsvReader): void => {
-  const char: string = reader.text[reader.at];
+  const char: string = defined(reader.text[reader.at]);
   if (char === '"') {
     reader.quoted = true;
   } else if (char === ",") {

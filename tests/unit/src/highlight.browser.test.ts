@@ -7,6 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { renderCodeBlock } from "../../../src/code-block/code-block.part.ts";
 import type * as HighlightModule from "../../../src/highlight.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ち、ほかのテストも巻き込むため、URL を組んで読み込む） */
@@ -82,7 +83,7 @@ const coloredCodes = (root: HTMLElement): HTMLElement[] =>
 /** 行の数と `data-line` を並べた文字 */
 const lineShape = (root: HTMLElement): string[] =>
   [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")].map(
-    (line) => line.dataset.line ?? "",
+    (line) => line.dataset["line"] ?? "",
   );
 
 afterEach(() => {
@@ -321,12 +322,12 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   expect(urls).toContain(`${location.origin}/hl/languages/diff.min.js`);
   // 検証: dockerfile の命令と、diff の削除した行・追加した行が色分けされる
   const [dockerCode, diffCode] = [...root.querySelectorAll("code")];
-  expect(dockerCode.querySelector("span.hljs-keyword")).not.toBeNull();
-  expect(diffCode.querySelector("span.hljs-deletion")).not.toBeNull();
-  expect(diffCode.querySelector("span.hljs-addition")).not.toBeNull();
+  expect(defined(dockerCode).querySelector("span.hljs-keyword")).not.toBeNull();
+  expect(defined(diffCode).querySelector("span.hljs-deletion")).not.toBeNull();
+  expect(defined(diffCode).querySelector("span.hljs-addition")).not.toBeNull();
   // 検証: 行のマーカーは残る
   const lines = [
-    ...diffCode.querySelectorAll<HTMLElement>(".mdmark-code-line"),
+    ...defined(diffCode).querySelectorAll<HTMLElement>(".mdmark-code-line"),
   ];
-  expect(lines[1].dataset.kind).toBe("add");
+  expect(defined(lines[1]).dataset["kind"]).toBe("add");
 });

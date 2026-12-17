@@ -141,7 +141,7 @@ const tagParams = ({
 }): void => {
   const params = [...root.querySelectorAll<HTMLElement>(".mdmark-param")];
   for (const param of element.querySelectorAll<HTMLElement>(".mdmark-param")) {
-    param.dataset.paramIndex ??= String(params.indexOf(param));
+    param.dataset["paramIndex"] ??= String(params.indexOf(param));
   }
 };
 

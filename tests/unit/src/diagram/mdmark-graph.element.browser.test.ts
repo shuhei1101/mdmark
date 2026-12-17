@@ -55,7 +55,7 @@ const rateDefinition = (): Record<string, unknown> => {
   return {
     ...definition,
     knob: {
-      ...unchecked<Record<string, unknown>>(definition.knob),
+      ...unchecked<Record<string, unknown>>(definition["knob"]),
       key: "rate",
     },
   };

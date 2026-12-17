@@ -344,7 +344,10 @@ const attachmentOf = ({
   ends: { from: Rect | undefined; to: Rect | undefined };
 }): MapState["attachments"][string] => {
   const fromSide = ends.from
-    ? sideOf({ rect: ends.from, point: points[0] satisfies [number, number] })
+    ? sideOf({
+        rect: ends.from,
+        point: defined(points[0]) satisfies [number, number],
+      })
     : undefined;
   const toSide = ends.to
     ? sideOf({ rect: ends.to, point: defined(points.at(-1)) })
@@ -782,8 +785,8 @@ export const nearestSegment = ({
   for (let index = 0; index < wire.points.length - 1; index += 1) {
     const distance = segmentDistance({
       segment: [
-        wire.points[index] satisfies [number, number],
-        wire.points[index + 1] satisfies [number, number],
+        defined(wire.points[index]) satisfies [number, number],
+        defined(wire.points[index + 1]) satisfies [number, number],
       ],
       point,
     });

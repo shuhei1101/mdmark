@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as MarginModule from "../../../../src/comments/margin.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -66,7 +67,7 @@ const lineCenter = ({
   content: HTMLElement;
 }): number => {
   const margin = content.nextElementSibling as HTMLElement;
-  const rect: DOMRect = target.getClientRects()[0];
+  const rect: DOMRect = defined(target.getClientRects()[0]);
   return rect.top - margin.getBoundingClientRect().top + rect.height / 2;
 };
 
@@ -136,7 +137,7 @@ test("test_attach_margin_markers_when_closed", async () => {
   await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
   // 検証
   const [marker] = markersOf(content);
-  expect(marker?.dataset.closed).toBe("section");
+  expect(marker?.dataset["closed"]).toBe("section");
   expect(Number.parseFloat(marker?.style.top ?? "")).toBeCloseTo(
     lineCenter({ target: opener, content }),
     0,

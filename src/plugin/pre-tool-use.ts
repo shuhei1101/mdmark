@@ -42,7 +42,9 @@ export const runPreToolUse = ({
   }
   const parsed: unknown = JSON.parse(input);
   const toolInput =
-    isRecord(parsed) && isRecord(parsed.tool_input) ? parsed.tool_input : {};
+    isRecord(parsed) && isRecord(parsed["tool_input"])
+      ? parsed["tool_input"]
+      : {};
   stdout(
     JSON.stringify({
       hookSpecificOutput: {

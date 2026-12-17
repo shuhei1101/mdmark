@@ -261,7 +261,7 @@ const attachRawToggle = ({
         pre.tabIndex = 0;
         pre.setAttribute("aria-label", "元の記法");
         const code = document.createElement("code");
-        code.textContent = figure.dataset.rawSource ?? "";
+        code.textContent = figure.dataset["rawSource"] ?? "";
         pre.append(code);
         viewport.append(pre);
       }
@@ -395,7 +395,7 @@ const attachView = ({
       }
       // 利用側が高さを変えたときに図の全体が収まる高さまで広げられるよう、上限を今の倍率の図の高さにする（map の図は上限を持たず、ドラッグした分だけ広げる）
       viewport.style.maxHeight =
-        figure.dataset.diagram === "map"
+        figure.dataset["diagram"] === "map"
           ? "none"
           : `${content.height * zoom}px`;
     }
@@ -430,11 +430,11 @@ const attachView = ({
     percentBase: "fit",
     touchPan: "native",
     wheelToScroller: true,
-    ...(figure.dataset.fitMin === undefined
+    ...(figure.dataset["fitMin"] === undefined
       ? {}
       : {
           // 高さいっぱいに描く間は、全体を収めるため下限を使用しない
-          fitMin: () => (filling() ? 0 : Number(figure.dataset.fitMin)),
+          fitMin: () => (filling() ? 0 : Number(figure.dataset["fitMin"])),
         }),
   });
 
@@ -503,7 +503,7 @@ const prepareModalFigure = (figure: HTMLElement): HTMLElement => {
     '[data-tool="fullscreen"]',
   );
   if (opener) {
-    opener.dataset.tool = "close";
+    opener.dataset["tool"] = "close";
     opener.setAttribute("aria-label", "全画面を閉じる");
     opener.innerHTML = iconSvg("x");
   }
@@ -638,7 +638,7 @@ export const attachDiagrams = ({
   // 高さの鍵の通し番号は、後から描かれる map の図を数えない（map の図の範囲を root にしたときは数える）
   const keyed = root.matches("div.mdmark-map")
     ? figures
-    : figures.filter((figure) => figure.dataset.diagram !== "map");
+    : figures.filter((figure) => figure.dataset["diagram"] !== "map");
   figures.forEach((...[figure, index]) => {
     if (targets && !targets.has(figure)) {
       return;

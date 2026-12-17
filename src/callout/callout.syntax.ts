@@ -1,4 +1,5 @@
 import type { StateCore, Token } from "markdown-it";
+import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   featureOn,
@@ -84,7 +85,7 @@ const removeTitleLine = ({
   tokens: Token[];
   openIndex: number;
 }): Token[] => {
-  const inline: Token = tokens[openIndex + 2];
+  const inline: Token = defined(tokens[openIndex + 2]);
   const children = inline.children ?? [];
   const lineEnd = children.findIndex((child) => child.type === "softbreak");
   // 1 行目と、その後の改行を削除する

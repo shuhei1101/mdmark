@@ -374,7 +374,7 @@ export const resolveConfig = ({
   defaultLibraries = DEFAULT_LIBRARIES,
 }: {
   /** 利用側の設定 */
-  config?: MdmarkConfig;
+  config?: MdmarkConfig | undefined;
   /** 既定の対応表（単体テストで差し替える） */
   defaultLibraries?: Record<string, LibraryEntry>;
 }): ResolvedConfig => {
@@ -445,24 +445,24 @@ const recordEntries = (value: unknown): Array<[string, unknown]> =>
 /** 種類の見た目の行から、知っているキーの値だけを取る */
 const resolveMapKind = (kind: Record<string, unknown>): MapKind => {
   const entry: MapKind = {};
-  if (typeof kind.label === "string") entry.label = kind.label;
-  if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf({ list: MAP_SHAPES, value: kind.shape });
+  if (typeof kind["label"] === "string") entry.label = kind["label"];
+  if (typeof kind["icon"] === "string") entry.icon = kind["icon"];
+  const shape = oneOf({ list: MAP_SHAPES, value: kind["shape"] });
   if (shape) entry.shape = shape;
-  if (typeof kind.color === "string") entry.color = kind.color;
+  if (typeof kind["color"] === "string") entry.color = kind["color"];
   return entry;
 };
 
 /** 線の見た目の行から、知っているキーの値だけを取る */
 const resolveMapLine = (line: Record<string, unknown>): MapLine => {
   const entry: MapLine = {};
-  const dash = oneOf({ list: MAP_DASHES, value: line.dash });
+  const dash = oneOf({ list: MAP_DASHES, value: line["dash"] });
   if (dash) entry.dash = dash;
-  const width = oneOf({ list: MAP_WIDTHS, value: line.width });
+  const width = oneOf({ list: MAP_WIDTHS, value: line["width"] });
   if (width) entry.width = width;
-  const head = oneOf({ list: MAP_HEADS, value: line.head });
+  const head = oneOf({ list: MAP_HEADS, value: line["head"] });
   if (head) entry.head = head;
-  if (typeof line.color === "string") entry.color = line.color;
+  if (typeof line["color"] === "string") entry.color = line["color"];
   return entry;
 };
 
@@ -470,27 +470,27 @@ const resolveMapLine = (line: Record<string, unknown>): MapLine => {
 export const resolveMapConfig = (value: unknown): ResolvedMapConfig => {
   const map = isRecord(value) ? value : {};
   const kinds: Record<string, MapKind> = {};
-  for (const [name, kind] of recordEntries(map.kinds)) {
+  for (const [name, kind] of recordEntries(map["kinds"])) {
     if (isRecord(kind)) kinds[name] = resolveMapKind(kind);
   }
   const lines: Record<string, MapLine> = {};
-  for (const [name, line] of recordEntries(map.lines)) {
+  for (const [name, line] of recordEntries(map["lines"])) {
     if (isRecord(line)) lines[name] = resolveMapLine(line);
   }
   return {
-    node_fit: map.node_fit === "width" ? "width" : "height",
-    url_state: typeof map.url_state === "boolean" ? map.url_state : true,
+    node_fit: map["node_fit"] === "width" ? "width" : "height",
+    url_state: typeof map["url_state"] === "boolean" ? map["url_state"] : true,
     kinds,
     lines,
-    packets: resolvePacketStyle(map.packets),
+    packets: resolvePacketStyle(map["packets"]),
   };
 };
 
 /** 設定の map.packets に既定を当てる（塗り方・色合いの一覧に無い値は既定にする） */
 const resolvePacketStyle = (value: unknown): PacketStyle => {
   const packets = isRecord(value) ? value : {};
-  const fill = PACKET_FILLS.find((item) => item === packets.fill);
-  const palette = PACKET_PALETTES.find((item) => item === packets.palette);
+  const fill = PACKET_FILLS.find((item) => item === packets["fill"]);
+  const palette = PACKET_PALETTES.find((item) => item === packets["palette"]);
   return {
     fill: fill ?? DEFAULT_PACKET_STYLE.fill,
     palette: palette ?? DEFAULT_PACKET_STYLE.palette,

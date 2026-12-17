@@ -175,7 +175,7 @@ test("test_attach_table_rows_when_cell_edited", async () => {
     oldValue: "鈴木",
     value: "田中",
   });
-  expect(cellAt({ root, row: 1, column: 2 }).dataset.value).toBe("田中");
+  expect(cellAt({ root, row: 1, column: 2 }).dataset["value"]).toBe("田中");
   expect(cellAt({ root, row: 1, column: 2 }).textContent).toBe("田中");
   expect(handlers.renderCell).toHaveBeenCalledTimes(1);
   expect(handlers.onRowClick).not.toHaveBeenCalled();
@@ -308,7 +308,7 @@ test("test_apply_cell_renderers", async () => {
     cellAt({ root, row: 0, column: 1 }).querySelector("span.app-badge")
       ?.textContent,
   ).toBe("未着手");
-  expect(cellAt({ root, row: 0, column: 1 }).dataset.value).toBe("未着手");
+  expect(cellAt({ root, row: 0, column: 1 }).dataset["value"]).toBe("未着手");
   expect(render).toHaveBeenCalledWith({ value: "未着手", row: spec.rows[0] });
 });
 

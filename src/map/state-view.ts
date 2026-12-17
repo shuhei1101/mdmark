@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { type MapStep, parseMapData } from "./data.ts";
 import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
 import {
@@ -28,7 +29,7 @@ export const attachMapState = ({
   config: ResolvedConfig;
   options: {
     args: MapArgs;
-    resolveIdLink?: ResolveIdLink;
+    resolveIdLink?: ResolveIdLink | undefined;
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
@@ -107,7 +108,7 @@ export const attachMapState = ({
             (id) => kinds.get(id) === "state",
           );
           if (picked.length !== 1) return undefined;
-          const only: string = picked[0];
+          const only: string = defined(picked[0]);
           const near = chart.edges.filter(
             (edge) =>
               !edge.id.startsWith("n") &&

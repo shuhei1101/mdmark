@@ -45,7 +45,8 @@ export const withVsCodeTheme: Decorator = (Story, context) => {
   if (!context.title.startsWith("VSCode/")) {
     return <Story />;
   }
-  const scheme: Scheme = context.globals.scheme === "dark" ? "dark" : "light";
+  const scheme: Scheme =
+    context.globals["scheme"] === "dark" ? "dark" : "light";
   const html = document.documentElement;
   for (const [name, value] of Object.entries(VSCODE_THEME_COLORS[scheme])) {
     html.style.setProperty(name, value);

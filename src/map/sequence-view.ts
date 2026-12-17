@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { defined } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import { attachBand, type BandHandle, createFollow } from "./band.ts";
 import { noteTexts, parseMapData } from "./data.ts";
@@ -38,7 +39,7 @@ export type MapSequenceHandle = {
 
 /** 範囲の図の番号・Mermaid・補足を読む */
 const readSequenceRange = (range: HTMLElement) => ({
-  index: Number(range.dataset.map ?? "1"),
+  index: Number(range.dataset["map"] ?? "1"),
   sequence: parseSequence(range.querySelector("code")?.textContent ?? ""),
   data: parseMapData(
     range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
@@ -97,7 +98,7 @@ const pressedHeadOf = (
 ): { head: HTMLElement; id: string } | undefined => {
   const target = event.target instanceof Element ? event.target : undefined;
   const head = target?.closest<HTMLElement>(".map-participant");
-  const id = head?.dataset.participant;
+  const id = head?.dataset["participant"];
   if (event.button !== 0 || !head || id === undefined) return undefined;
   if (target?.closest(".mdmark-diagram-node-name, button")) return undefined;
   return { head, id };
@@ -258,7 +259,7 @@ const addParticipantPackets = ({
   for (const wire of figure.querySelectorAll<SVGPathElement>(
     "path.mdmark-diagram-wire[data-message]",
   )) {
-    const at = Number(wire.dataset.message);
+    const at = Number(wire.dataset["message"]);
     const message = messages[at];
     if (message?.from !== id && message?.to !== id) continue;
     wire.ownerSVGElement?.append(
@@ -278,7 +279,7 @@ const addParticipantPackets = ({
 const participantAt = (node: EventTarget | null): string | undefined => {
   if (!(node instanceof Element)) return undefined;
   return (
-    node.closest<HTMLElement>(".map-participant")?.dataset.participant ??
+    node.closest<HTMLElement>(".map-participant")?.dataset["participant"] ??
     node.closest(".map-lifeline-hit")?.getAttribute("data-lifeline") ??
     undefined
   );
@@ -409,7 +410,7 @@ export const attachMapSequence = ({
     sequence.participants.map((item) => [
       item.id,
       item.actor
-        ? (config.map.kinds.actor ?? DEFAULT_ACTOR_KIND)
+        ? (config.map.kinds["actor"] ?? DEFAULT_ACTOR_KIND)
         : item.type === undefined
           ? undefined
           : (config.map.kinds[item.type] ?? PARTICIPANT_TYPE_KINDS[item.type]),
@@ -443,7 +444,7 @@ export const attachMapSequence = ({
       terms,
       notes,
       annotations,
-      hints: config.features.hints === true,
+      hints: config.features["hints"] === true,
     });
     return { html: part.html, tips: part.tips, rows };
   };
@@ -580,12 +581,12 @@ export const attachMapSequence = ({
   }) => {
     const toggle = target?.closest<HTMLElement>("[data-fragment-toggle]");
     if (toggle) {
-      toggleFragment({ at: Number(toggle.dataset.fragmentToggle), all });
+      toggleFragment({ at: Number(toggle.dataset["fragmentToggle"]), all });
       return true;
     }
     const enter = target?.closest<HTMLElement>("[data-fragment-enter]");
     if (enter) {
-      const at = enter.dataset.fragmentEnter ?? "";
+      const at = enter.dataset["fragmentEnter"] ?? "";
       change({
         ...state,
         entered: at,
@@ -595,7 +596,7 @@ export const attachMapSequence = ({
     }
     const tool = target?.closest<HTMLButtonElement>("[data-tool]");
     if (!tool || tool.disabled) return false;
-    runTool(tool.dataset.tool);
+    runTool(tool.dataset["tool"]);
     return true;
   };
   /** 参加者の箱の名前の文字の外を押すとその参加者を、メッセージの線を押すと送り手と受け手を選ぶ */
@@ -605,12 +606,12 @@ export const attachMapSequence = ({
       participant?.classList.contains("map-participant") &&
       !target?.closest(".mdmark-diagram-node-name")
     ) {
-      toggleSelected([participant.dataset.participant ?? ""]);
+      toggleSelected([participant.dataset["participant"] ?? ""]);
       return;
     }
     const hit = target?.closest<SVGElement>(".map-wire-hit[data-message]");
     if (!hit) return;
-    const message = sequence.messages[Number(hit.dataset.message)];
+    const message = sequence.messages[Number(hit.dataset["message"])];
     if (message) toggleSelected([message.from, message.to]);
   };
   const onClick = (event: MouseEvent) => {
@@ -629,8 +630,8 @@ export const attachMapSequence = ({
     const to = at + step;
     if (to < 0 || to >= list.length) return;
     [list[at], list[to]] = [
-      list[to] satisfies string,
-      list[at] satisfies string,
+      defined(list[to]) satisfies string,
+      defined(list[at]) satisfies string,
     ];
     change({ ...state, order: list });
     figure
@@ -662,7 +663,7 @@ export const attachMapSequence = ({
   const onKeyDown = (event: KeyboardEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
     const id =
-      target?.closest<HTMLElement>(".map-participant")?.dataset.participant;
+      target?.closest<HTMLElement>(".map-participant")?.dataset["participant"];
     if (id !== undefined && participantKey({ id, event })) return;
     if (event.key === "Escape" && state.selected.length > 0)
       change({ ...state, selected: [] });
@@ -761,7 +762,7 @@ export const attachMapSequence = ({
   // メッセージの線を指している間は、その線にデータの印を流す（選択・再生で流している線には重ねない）
   const hoverMessage = (target: Element | undefined) => {
     const hit = target?.closest<SVGGElement>(".map-wire-hit[data-message]");
-    const at = Number(hit?.dataset.message);
+    const at = Number(hit?.dataset["message"]);
     const message = sequence.messages[at];
     const wire = figure.querySelector<SVGPathElement>(
       `path.mdmark-diagram-wire[data-message="${at}"]`,

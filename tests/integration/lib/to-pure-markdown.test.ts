@@ -2,12 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
-import type {
-  MdmarkExtension,
-  MdmarkFigure,
-  PureMarkdownOptions,
-  PureMarkdownResult,
-} from "../../../src/index.ts";
+import type { MdmarkFigure } from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
 import {
@@ -131,7 +126,7 @@ test("test_normal_when_extension_marks", async () => {
     name: "太字の拡張",
     directive: "pure-bold",
     load,
-    toMarkdown: (value) => `**${String(value.options.target)}**`,
+    toMarkdown: (value) => `**${String(value.options["target"])}**`,
   });
   registerExtension({
     name: "フックの無い拡張",

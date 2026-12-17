@@ -64,15 +64,15 @@ const loadBuilt = async (): Promise<void> => {
 const columns = (
   overrides: Partial<Record<string, Partial<MdmarkTableColumn>>> = {},
 ): MdmarkTableColumn[] => [
-  { key: "title", title: "タイトル", pinned: true, ...overrides.title },
+  { key: "title", title: "タイトル", pinned: true, ...overrides["title"] },
   {
     key: "state",
     title: "状態",
     filter: { type: "select" },
-    ...overrides.state,
+    ...overrides["state"],
   },
-  { key: "owner", title: "担当", ...overrides.owner },
-  { key: "updated", title: "更新日", ...overrides.updated },
+  { key: "owner", title: "担当", ...overrides["owner"] },
+  { key: "updated", title: "更新日", ...overrides["updated"] },
 ];
 
 /** 5 行の行のデータ（1 行目は HTML の文字、2 行目は 200 文字のタイトル） */
@@ -197,7 +197,7 @@ const bodyRows = (element: Element): HTMLTableRowElement[] => [
 const shownKeys = (element: Element): string[] =>
   bodyRows(element)
     .filter((row) => !row.hidden)
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 
 /** 最下段の見出しのセル */
 const heads = (element: Element): HTMLTableCellElement[] => [
@@ -208,7 +208,7 @@ const heads = (element: Element): HTMLTableCellElement[] => [
 const shownColumnKeys = (element: Element): string[] =>
   heads(element)
     .filter((head) => !head.hidden)
-    .map((head) => head.dataset.columnKey ?? "");
+    .map((head) => head.dataset["columnKey"] ?? "");
 
 /** 列のキーの見出しのセル */
 const headOf = ({
@@ -218,7 +218,7 @@ const headOf = ({
   element: Element;
   key: string;
 }): HTMLTableCellElement => {
-  const head = heads(element).find((cell) => cell.dataset.columnKey === key);
+  const head = heads(element).find((cell) => cell.dataset["columnKey"] === key);
   if (!head) {
     throw new Error(`見出しが無い: ${key}`);
   }
@@ -236,7 +236,7 @@ const cellOf = ({
   columnKey: string;
 }): HTMLTableCellElement => {
   const position = heads(element).indexOf(headOf({ element, key: columnKey }));
-  const row = bodyRows(element).find((tr) => tr.dataset.key === rowKey);
+  const row = bodyRows(element).find((tr) => tr.dataset["key"] === rowKey);
   const cell = row?.cells[position];
   if (!cell) {
     throw new Error(`セルが無い: ${rowKey} ${columnKey}`);
@@ -438,7 +438,7 @@ test("test_normal", async () => {
   const shownCells = [...(firstRow?.cells ?? [])].filter(
     (cell) => !cell.hidden,
   );
-  expect(shownCells.map((cell) => cell.dataset.label)).toEqual([
+  expect(shownCells.map((cell) => cell.dataset["label"])).toEqual([
     "タイトル",
     "担当",
     "状態",
@@ -498,7 +498,7 @@ test("test_normal_when_row_clicked", async () => {
   // 検証
   expect(keys).toEqual(["R3", "R4"]);
   expect(focused).toBe(
-    bodyRows(element).find((row) => row.dataset.key === "R4"),
+    bodyRows(element).find((row) => row.dataset["key"] === "R4"),
   );
   expect(
     bodyRows(element).filter((row) => row.getAttribute("tabindex") === "0"),
@@ -544,7 +544,7 @@ test("test_normal_when_cell_edited", async () => {
     cellOf({ element, rowKey: "R2", columnKey: "owner" }).textContent,
   ).toBe("田中");
   // 実行: 3 行目で F2 を押し、入力して Esc を押す
-  const third = bodyRows(element).find((row) => row.dataset.key === "R3");
+  const third = bodyRows(element).find((row) => row.dataset["key"] === "R3");
   third?.focus();
   press({ target: third ?? element, key: "F2" });
   const escaped = find<HTMLInputElement>({
@@ -686,7 +686,7 @@ test("test_normal_when_cell_content_replaced", async () => {
   }).click();
   // 検証: 最初の押下は降順
   const order = shownKeys(element).map(
-    (key) => data.find((row) => row.key === key)?.values.state,
+    (key) => data.find((row) => row.key === key)?.values["state"],
   );
   expect(headOf({ element, key: "state" }).getAttribute("aria-sort")).toBe(
     "descending",
@@ -704,7 +704,7 @@ test("test_normal_when_cell_content_replaced", async () => {
     ),
   ].map((input) => input.value);
   expect(new Set(candidates)).toEqual(
-    new Set(data.map((row) => String(row.values.state))),
+    new Set(data.map((row) => String(row.values["state"]))),
   );
 });
 
@@ -936,7 +936,7 @@ test("test_normal_when_row_options_given", async () => {
   });
   // 検証: 行とセルの class
   const rowOf = (key: string): HTMLTableRowElement => {
-    const row = bodyRows(element).find((tr) => tr.dataset.key === key);
+    const row = bodyRows(element).find((tr) => tr.dataset["key"] === key);
     if (!row) {
       throw new Error(`行が無い: ${key}`);
     }
@@ -1001,7 +1001,7 @@ test("test_normal_when_row_focused", async () => {
   table.focusRow("R5");
   await new Promise((resolve) => requestAnimationFrame(resolve));
   // 検証
-  const fifth = bodyRows(element).find((row) => row.dataset.key === "R5");
+  const fifth = bodyRows(element).find((row) => row.dataset["key"] === "R5");
   expect(document.activeElement).toBe(fifth);
   expect(fifth?.getAttribute("tabindex")).toBe("0");
   const box = element.getBoundingClientRect();
@@ -1012,13 +1012,13 @@ test("test_normal_when_row_focused", async () => {
   );
   // 実行・検証: ↑ で 4 行目へ移る
   press({ target: document.activeElement ?? element, key: "ArrowUp" });
-  expect((document.activeElement as HTMLElement | null)?.dataset.key).toBe(
+  expect((document.activeElement as HTMLElement | null)?.dataset["key"]).toBe(
     "R4",
   );
   // 実行・検証: 無いキーは例外を投げずフォーカスを動かさない
   const focusMissing = () => table.focusRow("X");
   expect(focusMissing).not.toThrow();
-  expect((document.activeElement as HTMLElement | null)?.dataset.key).toBe(
+  expect((document.activeElement as HTMLElement | null)?.dataset["key"]).toBe(
     "R4",
   );
 });
@@ -1119,7 +1119,7 @@ test("test_normal_when_row_added_with_key", async () => {
   await submit();
   expect(details).toHaveLength(1);
   expect(details[0]?.key).toBe("T-6");
-  expect(details[0]?.values?.title).toBe("行のキーを入れる");
+  expect(details[0]?.values?.["title"]).toBe("行のキーを入れる");
   expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
   // 実行・検証: もう一度押すと入力行が閉じる
   await submit();
@@ -1418,7 +1418,13 @@ test("test_normal_when_input_cells_rendered", async () => {
     ["図", "ず", "名詞"],
   ].map((...[[word, reading, part], index]) => ({
     key: `W${index + 1}`,
-    values: { word, reading, part, priority: index + 1, remove: "" },
+    values: {
+      word: defined(word),
+      reading: defined(reading),
+      part: defined(part),
+      priority: index + 1,
+      remove: "",
+    },
   }));
   const outside = document.createElement("button");
   outside.type = "button";
@@ -1535,7 +1541,7 @@ test("test_normal_when_input_cells_rendered", async () => {
 const visibleColumnKeys = (element: Element): string[] =>
   heads(element)
     .filter((head) => !head.hidden && getComputedStyle(head).display !== "none")
-    .map((head) => head.dataset.columnKey ?? "");
+    .map((head) => head.dataset["columnKey"] ?? "");
 
 /** 画面に出している本文の 1 行目のセルの数 */
 const visibleCellCount = (element: Element): number =>
@@ -1697,7 +1703,7 @@ test("test_normal_when_column_sort_disabled", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証: 更新日の順に並ぶ
   const updated = shownKeys(element).map(
-    (key) => rows().find((row) => row.key === key)?.values.updated,
+    (key) => rows().find((row) => row.key === key)?.values["updated"],
   );
   // 1 回目の押下は降順
   expect(updated).toEqual([...updated].map(String).sort().reverse());
@@ -1894,7 +1900,7 @@ test("test_normal_when_row_add_skips_columns", async () => {
     "title",
     "updated",
   ]);
-  expect(skipped.details[0]?.values?.title).toBe("設計");
+  expect(skipped.details[0]?.values?.["title"]).toBe("設計");
   // 実行: 2 つ目の要素で 行追加 を押す
   find<HTMLButtonElement>({
     root: shown.element,
@@ -2015,7 +2021,7 @@ test("test_normal_when_edit_caret_pointer", async () => {
     target: editor({ rowKey: "R2", columnKey: "owner" }),
     key: "Escape",
   });
-  const second = bodyRows(element).find((row) => row.dataset.key === "R2");
+  const second = bodyRows(element).find((row) => row.dataset["key"] === "R2");
   second?.focus();
   press({ target: second ?? element, key: "F2" });
   // 検証
@@ -2228,7 +2234,7 @@ test("test_normal_when_array_column_rendered", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(shownKeys(second).sort()).toEqual(["R1", "R2", "R5"]);
-  expect(second.state?.filters?.tags).toEqual({
+  expect(second.state?.filters?.["tags"]).toEqual({
     values: ["表"],
     match: "any",
   });
@@ -2302,7 +2308,7 @@ const pagedRows = (): MdmarkTableRow[] => {
 const pagedKeys = (element: Element): string[] =>
   bodyRows(element)
     .filter((row) => !row.hidden && !row.classList.contains("is-page-hidden"))
-    .map((row) => row.dataset.key ?? "");
+    .map((row) => row.dataset["key"] ?? "");
 
 /** 表の下のページの操作 */
 const pagerOf = (element: Element): HTMLElement =>
@@ -2499,7 +2505,7 @@ test("test_normal_when_row_on_other_page_focused", async () => {
   });
   const states = recordStates(element);
   const rowOf = (key: string): HTMLTableRowElement | undefined =>
-    bodyRows(element).find((row) => row.dataset.key === key);
+    bodyRows(element).find((row) => row.dataset["key"] === key);
   // 実行
   element.focusRow("R5");
   await new Promise((resolve) => requestAnimationFrame(resolve));

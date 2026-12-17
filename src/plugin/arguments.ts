@@ -44,7 +44,7 @@ export type ToolInputSchema = {
 export const ACCEPT_ALL_VALIDATOR: jsonSchemaValidator = {
   getValidator: <T>(): JsonSchemaValidator<T> => {
     /** どの入力も `T` として通す（検査はツールを呼ぶときに行う） */
-    const acceptAll = (input: unknown): input is T => true;
+    const acceptAll = (_input: unknown): _input is T => true;
     return (input: unknown): JsonSchemaValidatorResult<T> =>
       acceptAll(input)
         ? { valid: true, data: input, errorMessage: undefined }

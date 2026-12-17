@@ -22,9 +22,9 @@ export const renderSection = ({
   /** 見出しの中身の HTML */
   title: string;
   /** 中身が開いているか（既定 `true`） */
-  open?: boolean;
+  open?: boolean | undefined;
   /** 開閉のボタンを付けるか（既定 `true`） */
-  toggle?: boolean;
+  toggle?: boolean | undefined;
   /** 見出しに ID へのアンカーを付けるか（既定 `true`） */
   anchor?: boolean;
   /** 中身の HTML（`SLOT_MARKER` を指定できる） */

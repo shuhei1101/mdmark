@@ -38,7 +38,7 @@ export const renderDocList = ({
   /** まとめた文書（並びの順に出す） */
   docs: DocListItem[];
   /** 開いている文書のパス。省くとどの行も開いている文書として示さない */
-  current?: string;
+  current?: string | undefined;
 }): string => {
   // フォルダごとの文書。キーはフォルダ（フォルダの無い文書は空文字）で、最初に出た順に並ぶ
   const groups = new Map<string, DocListItem[]>();

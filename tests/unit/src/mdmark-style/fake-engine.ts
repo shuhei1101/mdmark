@@ -151,7 +151,7 @@ export type FakeEngine = ReturnType<typeof createFakeEngine>;
 export const pressButton = async (
   node: FakeNode | undefined,
 ): Promise<void> => {
-  const onPress = node?.props.onPress;
+  const onPress = node?.props["onPress"];
   if (typeof onPress !== "function") {
     throw new Error("onPress を持つ Button がありません");
   }

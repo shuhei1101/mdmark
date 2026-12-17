@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRoot,
@@ -145,7 +146,7 @@ test("test_attach_tabs", async () => {
   };
   // 実行・検証
   expect(tabs).toHaveLength(3);
-  tabs[1].click();
+  defined(tabs[1]).click();
   expectSelected(1);
   press("ArrowRight");
   expectSelected(2);
@@ -348,8 +349,8 @@ test("test_reveal_tab_target", async () => {
   const [outer, nested] = [...root.querySelectorAll(".mdmark-tabs")];
   const selected = (tabs: Element): string | undefined =>
     tabs.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-  expect(selected(outer)).toBe("Windows");
-  expect(selected(nested)).toBe("旧");
+  expect(selected(defined(outer))).toBe("Windows");
+  expect(selected(defined(nested))).toBe("旧");
   expect(heading.closest("[hidden]")).toBeNull();
   expect(localStorage.getItem("mdmark-tabs:os")).toBeNull();
 });
@@ -411,17 +412,20 @@ test("test_attach_tabs_when_nested", async () => {
     ...(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []),
   ];
   const [outer, inner] = lists.map((list) => tabsOf(list));
-  expect(outer.map((tab) => tab.textContent)).toEqual(["macOS", "Windows"]);
-  expect(inner.map((tab) => tab.textContent)).toEqual(["zsh", "bash"]);
-  expect(outer[1]?.querySelector("strong")).not.toBeNull();
+  expect(defined(outer).map((tab) => tab.textContent)).toEqual([
+    "macOS",
+    "Windows",
+  ]);
+  expect(defined(inner).map((tab) => tab.textContent)).toEqual(["zsh", "bash"]);
+  expect(defined(outer)[1]?.querySelector("strong")).not.toBeNull();
   // 実行・検証: 内側の bash を押しても外側の選択は変わらない
-  inner[1]?.click();
-  expect(inner[1]?.getAttribute("aria-selected")).toBe("true");
-  expect(outer[0]?.getAttribute("aria-selected")).toBe("true");
+  defined(inner)[1]?.click();
+  expect(defined(inner)[1]?.getAttribute("aria-selected")).toBe("true");
+  expect(defined(outer)[0]?.getAttribute("aria-selected")).toBe("true");
   // 実行・検証: 内側の矢印は内側の並びの中だけで動く
-  inner[1]?.focus();
+  defined(inner)[1]?.focus();
   press("ArrowRight");
-  expect(document.activeElement).toBe(inner[0]);
+  expect(document.activeElement).toBe(defined(inner)[0]);
 });
 
 // タブ名のリンクはボタンでは文字にし、中身のタブ名には残す（正常系）

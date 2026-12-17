@@ -244,14 +244,14 @@ test("test_attach_file_trees_when_copied", async () => {
   // 検証: 元のテキストをコピーし、ボタンとスクリーンリーダーで通知する
   expect(writeText).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith(COPY_SOURCE);
-  expect(button.dataset.state).toBe("copied");
+  expect(button.dataset["state"]).toBe("copied");
   expect(button.getAttribute("aria-label")).toBe("コピーしました");
   expect(tree.querySelector(".mdmark-code-status")?.textContent).toContain(
     "コピーしました",
   );
   // 実行・検証: 2 秒たつとボタンが戻る
   await vi.advanceTimersByTimeAsync(2000);
-  expect(button.dataset.state).toBe("idle");
+  expect(button.dataset["state"]).toBe("idle");
 });
 
 // 書き込めなければツリーの下にパネルを出し、閉じると取り除く（正常系）
@@ -284,7 +284,7 @@ test("test_attach_file_trees_when_copy_denied", async () => {
       panel,
     );
     const textarea = panel?.querySelector("textarea");
-    expect(textarea?.value).toBe(tree.dataset.source);
+    expect(textarea?.value).toBe(tree.dataset["source"]);
     expect(textarea?.selectionStart).toBe(0);
     expect(textarea?.selectionEnd).toBe(textarea?.value.length);
     // 実行

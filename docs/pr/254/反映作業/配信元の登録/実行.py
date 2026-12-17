@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """端末の設定の sources[] に mdmark の配信元の行を追加し、dev-docs に設定を読み直させる。"""
+
 import difflib
 import os
 import shutil
@@ -38,7 +39,7 @@ def main() -> int:
     try:
         current_text = SETTINGS.read_text(encoding="utf-8")
         current = yaml.safe_load(current_text)
-    except (OSError, yaml.YAMLError):
+    except OSError, yaml.YAMLError:
         print("前提確認（端末の設定）: failed")
         return 1
     if not Path(SOURCE_CONFIG).is_file():
@@ -53,9 +54,14 @@ def main() -> int:
         return 0
     new_text = current_text if current_text.endswith("\n") else current_text + "\n"
     new_text += ENTRY_TEXT
-    sys.stdout.writelines(difflib.unified_diff(
-        current_text.splitlines(keepends=True), new_text.splitlines(keepends=True),
-        fromfile=str(SETTINGS), tofile=str(SETTINGS)))
+    sys.stdout.writelines(
+        difflib.unified_diff(
+            current_text.splitlines(keepends=True),
+            new_text.splitlines(keepends=True),
+            fromfile=str(SETTINGS),
+            tofile=str(SETTINGS),
+        )
+    )
     if dry_run:
         print("配信元の行の追加: changed")
         print("設定の読み直し: changed")

@@ -124,7 +124,9 @@ const positionOf = (cell: HTMLTableCellElement): number =>
 
 /** セルの記載した順の列の位置（列を並べ替えた後も `data-col` で引く。無ければ今の並びの位置） */
 const columnOf = (cell: HTMLTableCellElement): number =>
-  cell.dataset.col === undefined ? positionOf(cell) : Number(cell.dataset.col);
+  cell.dataset["col"] === undefined
+    ? positionOf(cell)
+    : Number(cell.dataset["col"]);
 
 /** 最下段の見出しの列のキーと列名 */
 const headOf = ({
@@ -141,7 +143,7 @@ const headOf = ({
     head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent ??
     head?.textContent ??
     "";
-  return { key: head?.dataset.columnKey ?? "", label: label.trim() };
+  return { key: head?.dataset["columnKey"] ?? "", label: label.trim() };
 };
 
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
@@ -172,7 +174,7 @@ export const attachTableRows = ({
       return;
     }
     const current = editing;
-    const key = current.row.dataset.key ?? "";
+    const key = current.row.dataset["key"] ?? "";
     const oldValue = handlers.valueOf({ key, column: current.column });
     const value = current.input.value;
     if (value === cellText(oldValue)) {
@@ -187,7 +189,7 @@ export const attachTableRows = ({
       if (accepted) {
         editing = undefined;
         current.cell.classList.remove("mdmark-cell-editing");
-        current.cell.dataset.value = value;
+        current.cell.dataset["value"] = value;
         current.cell.textContent = value;
         handlers.renderCell({
           cell: current.cell,
@@ -220,7 +222,7 @@ export const attachTableRows = ({
     }
     commit(false);
     const column = columnOf(cell);
-    const key = row.dataset.key ?? "";
+    const key = row.dataset["key"] ?? "";
     const rows = shownRows(wrapper);
     const before = cell.innerHTML;
     const mode = handlers.editCaretOf?.(column) ?? "select";
@@ -299,7 +301,7 @@ export const attachTableRows = ({
     const active = document.activeElement;
     const field =
       active instanceof HTMLInputElement && input?.contains(active)
-        ? active.dataset.field
+        ? active.dataset["field"]
         : undefined;
     return {
       key:
@@ -368,7 +370,7 @@ export const attachTableRows = ({
     if (!addAction || !addInputOf()?.contains(addAction)) {
       return false;
     }
-    if (addAction.dataset.addAction === "submit") {
+    if (addAction.dataset["addAction"] === "submit") {
       submitAddInput();
     } else {
       closeAddInput(true);
@@ -395,7 +397,7 @@ export const attachTableRows = ({
     }
     commit(false);
     setFocusRow({ wrapper, target: row });
-    handlers.onRowClick(row.dataset.key ?? "");
+    handlers.onRowClick(row.dataset["key"] ?? "");
   };
 
   /** 入力欄のキー */
@@ -431,7 +433,7 @@ export const attachTableRows = ({
       }
     } else if (event.key === "Enter") {
       event.preventDefault();
-      handlers.onRowClick(row.dataset.key ?? "");
+      handlers.onRowClick(row.dataset["key"] ?? "");
     } else if (event.key === "F2") {
       event.preventDefault();
       const cell = row.querySelector<HTMLTableCellElement>(
@@ -531,7 +533,7 @@ export const focusRowByKey = ({
   key: string;
 }): boolean => {
   const row = pressableRows(wrapper).find(
-    (candidate) => candidate.dataset.key === key,
+    (candidate) => candidate.dataset["key"] === key,
   );
   if (!row || !revealTableRow({ wrapper, row })) {
     return false;
@@ -555,7 +557,7 @@ export const renderCellContent = ({
   value: MdmarkTableValue | string[];
 }): void => {
   const text = cellText(value);
-  cell.dataset.value = text;
+  cell.dataset["value"] = text;
   if (!column.render) {
     return;
   }
@@ -593,7 +595,7 @@ export const applyCellRenderers = ({
   for (const tr of wrapper.querySelectorAll<HTMLTableRowElement>(
     "tbody tr[data-key]",
   )) {
-    const row = rowOf.get(tr.dataset.key ?? "");
+    const row = rowOf.get(tr.dataset["key"] ?? "");
     if (!row) {
       continue;
     }

@@ -52,8 +52,8 @@ const whereOf = (pointer: string): string => {
 /** エラーの `parentSchema` の `title` */
 const titleOf = (error: ErrorObject): string => {
   const parent: unknown = error.parentSchema;
-  return isRecord(parent) && typeof parent.title === "string"
-    ? parent.title
+  return isRecord(parent) && typeof parent["title"] === "string"
+    ? parent["title"]
     : "";
 };
 
@@ -66,12 +66,12 @@ const requiredMessage = ({
   where: string;
 }): string => {
   const name = String(
-    (error.params satisfies Record<string, unknown>).missingProperty,
+    (error.params satisfies Record<string, unknown>)["missingProperty"],
   );
   const parent: unknown = error.parentSchema;
-  const properties = isRecord(parent) ? parent.properties : undefined;
+  const properties = isRecord(parent) ? parent["properties"] : undefined;
   const property = isRecord(properties) ? properties[name] : undefined;
-  const title = isRecord(property) ? property.title : undefined;
+  const title = isRecord(property) ? property["title"] : undefined;
   const child = typeof title === "string" ? title : undefined;
   return `\`${where}\` に \`${name}\`${child === undefined ? "" : `（${child}）`}がありません。記載してください。`;
 };
@@ -86,15 +86,15 @@ const KEYWORD_MESSAGES: Record<
   }) => string
 > = {
   type: ({ where, label, params }) =>
-    `\`${where}\`${label}は${TYPE_NAMES[String(params.type)] ?? String(params.type)}にしてください。`,
+    `\`${where}\`${label}は${TYPE_NAMES[String(params["type"])] ?? String(params["type"])}にしてください。`,
   minLength: ({ where, label }) =>
     `\`${where}\`${label}が空です。記載してください。`,
   minItems: ({ where, label }) =>
     `\`${where}\`${label}が空です。記載してください。`,
   enum: ({ where, label, params }) =>
-    `\`${where}\`${label}は ${Array.isArray(params.allowedValues) ? params.allowedValues.join("・") : ""} のどれかにしてください。`,
+    `\`${where}\`${label}は ${Array.isArray(params["allowedValues"]) ? params["allowedValues"].join("・") : ""} のどれかにしてください。`,
   additionalProperties: ({ where, params }) =>
-    `\`${where}\` の \`${String(params.additionalProperty)}\` は記載できません。削除してください。`,
+    `\`${where}\` の \`${String(params["additionalProperty"])}\` は記載できません。削除してください。`,
 };
 
 /** エラーを、日本語の 1 文にする */

@@ -54,8 +54,8 @@ test("test_render_skill_md", async () => {
   const markdown = renderSkillMd(createSkillFlow());
   // 検証
   const frontmatter = readFrontmatter(markdown);
-  expect(frontmatter.name).toBe("sample");
-  expect(frontmatter.description).toBe("見本の手順を進める");
+  expect(frontmatter["name"]).toBe("sample");
+  expect(frontmatter["description"]).toBe("見本の手順を進める");
   expect(frontmatter["allowed-tools"]).toBe(
     "Bash(node a.js *), Bash(node b.js)",
   );
@@ -89,8 +89,8 @@ test("test_render_skill_md_with_arguments", async () => {
   const markdown = renderSkillMd(flow);
   // 検証
   const frontmatter = readFrontmatter(markdown);
-  expect(frontmatter.name).toBe("sample");
-  expect(frontmatter.arguments).toBeDefined();
+  expect(frontmatter["name"]).toBe("sample");
+  expect(frontmatter["arguments"]).toBeDefined();
   expect(frontmatter["argument-hint"]).toBeDefined();
   const argumentsSection = markdown.slice(
     markdown.indexOf("## 引数"),
@@ -149,10 +149,10 @@ test("test_skill_md_matches_repository", async () => {
       ),
     ),
   );
-  const skills = flows.filter((flow) => flow.type === "skill");
+  const skills = flows.filter((flow) => flow["type"] === "skill");
   expect(skills.length).toBeGreaterThan(0);
   for (const flow of skills) {
-    const path = unchecked<{ path: string }>(flow.skill).path;
+    const path = unchecked<{ path: string }>(flow["skill"]).path;
     // 実行
     const markdown = renderSkillMd(flow);
     // 検証

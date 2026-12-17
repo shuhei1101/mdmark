@@ -28,7 +28,7 @@ test("test_parse_map_data", async () => {
   expect(problems).toEqual([]);
   expect(data.version).toBe(1);
   expect(Object.keys(data.notes)).toEqual(["layout", "data"]);
-  expect(data.notes.data).toEqual({
+  expect(data.notes["data"]).toEqual({
     text: "version と機能ごとのキーをスキーマで検査する",
   });
   expect(data.walkthroughs).toHaveLength(4);
@@ -37,7 +37,7 @@ test("test_parse_map_data", async () => {
     enter: "place",
     nodes: ["layout", "route"],
   });
-  expect(data.layout.read).toEqual({ color: "blue" });
+  expect(data.layout["read"]).toEqual({ color: "blue" });
   expect(overrides.problems).toEqual([]);
   expect(overrides.data.layout).toEqual({
     data: { justify: "start" },
@@ -108,7 +108,7 @@ test("test_parse_map_data_when_escaped_double_hyphen", async () => {
   );
   // 検証
   expect(problems).toEqual([]);
-  expect(data.notes.a).toEqual({ text: "a --b" });
+  expect(data.notes["a"]).toEqual({ text: "a --b" });
 });
 
 // JSON のオブジェクトとして読めない（異常系）
@@ -146,7 +146,7 @@ test("test_parse_map_data_when_invalid_side", async () => {
     "map_invalid_value",
     "map_invalid_value",
   ]);
-  expect(data.layout.data?.justify).toBeUndefined();
+  expect(data.layout["data"]?.justify).toBeUndefined();
   expect(data.layout["mount->marker"]?.ends).toBeUndefined();
 });
 
@@ -162,7 +162,7 @@ test("test_parse_map_data_when_note_is_string", async () => {
   expect(problems.map((problem) => problem.kind)).toEqual([
     "map_invalid_value",
   ]);
-  expect(data.notes.mount).toBeUndefined();
+  expect(data.notes["mount"]).toBeUndefined();
 });
 
 // 計画した変更（正常系）

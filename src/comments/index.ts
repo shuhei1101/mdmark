@@ -144,8 +144,8 @@ type OpenPopover = {
 const selectedBlock = (
   root: HTMLElement,
 ): {
-  range?: Range;
-  block?: HTMLElement;
+  range?: Range | undefined;
+  block?: HTMLElement | undefined;
 } => {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
@@ -375,7 +375,7 @@ export const attachComments = async ({
   /** コメントのボタンの直後に並べる選んだ箇所のボタン（`svg` は探したアイコン。コメントのカスタム要素だけが指定する） */
   selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>;
   /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
-  onSelectionAction?: SelectionActionHandler;
+  onSelectionAction?: SelectionActionHandler | undefined;
 }): Promise<CommentsController> => {
   /** 保存の関数を呼び、保存できたコメントを返却する。保存できなければエラーを出して `undefined` */
   const saveComment = async ({
