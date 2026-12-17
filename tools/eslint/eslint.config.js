@@ -23,6 +23,11 @@ const COMPLEXITY_FILES = [
   "vscode/tests/**/*.{ts,tsx}",
 ];
 
+/** tsconfig の対象から除外したため、型の情報を使用する規則を適用しない TypeScript */
+const TYPE_CHECK_IGNORES = [
+  "tests/integration/ClaudeCodeプラグイン/mdmark-style/**",
+];
+
 /** `as` で断定してよい DOM の型の名前 */
 const DOM_TYPE_NAME =
   "/^(HTML\\w*Element|SVG\\w*Element|Element|Node|Text|ShadowRoot|Document|DocumentFragment|EventTarget|\\w*Event)$/";
@@ -102,6 +107,25 @@ export default defineConfig([
   },
   {
     basePath: REPO_ROOT,
+    files: COMPLEXITY_FILES,
+    ignores: TYPE_CHECK_IGNORES,
+    extends: [tseslint.configs.strictTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: REPO_ROOT,
+      },
+    },
+    rules: {
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
+      ],
+    },
+  },
+  {
+    basePath: REPO_ROOT,
     files: ["**/*.d.ts"],
     rules: {
       "import-x/no-default-export": "off",
@@ -119,19 +143,12 @@ export default defineConfig([
     basePath: REPO_ROOT,
     files: [`${WEBVIEW}/**/*.{ts,tsx}`],
     extends: [
-      tseslint.configs.recommendedTypeChecked,
       reactHooks.configs.flat["recommended-latest"],
       jsxA11y.flatConfigs.recommended,
     ],
     plugins: {
       boundaries,
       "better-tailwindcss": betterTailwindcss,
-    },
-    languageOptions: {
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: REPO_ROOT,
-      },
     },
     settings: {
       "boundaries/root-path": REPO_ROOT,
@@ -153,7 +170,6 @@ export default defineConfig([
       },
     },
     rules: {
-      "@typescript-eslint/no-deprecated": "error",
       "jsx-a11y/tabindex-no-positive": "error",
       "jsx-a11y/no-noninteractive-tabindex": "error",
       "jsx-a11y/interactive-supports-focus": "error",
