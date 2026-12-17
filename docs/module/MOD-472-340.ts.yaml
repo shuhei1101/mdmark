@@ -241,19 +241,35 @@ functions:
     callees:
       - MOD-589-3#functions[iconNodeSvg]
   - name: storyValue
-    title: ストーリーの値を部品の引数の型で受ける
+    title: ストーリーの値を部品の引数の型へ絞る
     container: scripts/storybook-render.ts
-    summary: ストーリーの `args` の値を、構造を検めずに部品の引数の型 `T` として返却する。値はリポジトリの `*.stories.ts` が部品の引数の型のとおりに記載するため、常に真の型の判定で受ける信頼の境界にする
+    summary: ストーリーの `args` の値を、指定した型の判定の関数で確認してから部品の引数の型 `T` として返却する。型の判定の関数は、`src/` に同じ型の判定の関数があればそれを使用し、無ければこのファイルの中で `MOD-938-1` の関数を組み合わせて作る
     kind: 関数
     scope: internal
     args:
-      - name: value
+      - name: params
+        type: '{ value: unknown; is: (value: unknown) => value is T }'
+        required: true
+        description: 引数をまとめたオブジェクト
+      - name: params.value
         type: unknown
         required: true
         description: ストーリーの `args` の値
+      - name: params.is
+        type: '(value: unknown) => value is T'
+        required: true
+        description: 部品の引数の型の判定の関数
     returns:
       type: T
       description: 受けた値
+    exceptions:
+      - name: TypeError
+        condition: '`is` が `value` を偽にする（本文 `ストーリーの値を読み込めない`）'
+    callees:
+      - MOD-938-1#functions[isRecord]
+      - MOD-938-1#functions[oneOf]
+      - MOD-938-1#functions[arrayOf]
+      - MOD-938-1#functions[recordOf]
 lead: '部品の HTML と CSS を返却する HTTP サーバーを受け持ち、Storybook で部品を確認する仕組みを変えるときに参照する。'
 tags:
   - name: topic:ストーリー
