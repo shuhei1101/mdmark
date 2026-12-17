@@ -330,7 +330,7 @@ const readExtensionDirective = async ({
     const reason =
       error instanceof Error ? error.message.split("\n")[0] : String(error);
     return {
-      message: `\`${where}\` の \`${path}\` を読み込めません（${reason}）。モジュールの読み込みの時点でブラウザの API を使用する処理は、\`load\` の中へ移してください。`,
+      message: `\`${where}\` の \`${path}\` を読み込めません（${String(reason)}）。モジュールの読み込みの時点でブラウザの API を使用する処理は、\`load\` の中へ移してください。`,
     };
   }
   const exported = isRecord(module) ? module["default"] : undefined;

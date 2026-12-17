@@ -93,7 +93,7 @@ export const loadConfig = async (
       const line = error.linePos?.[0].line;
       const reason = error.message.split("\n")[0] ?? "";
       throw new CliError(
-        `${name} の ${line ?? "?"} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
+        `${name} の ${String(line ?? "?")} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
       );
     }
     throw error;

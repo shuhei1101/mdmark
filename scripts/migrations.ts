@@ -209,7 +209,7 @@ const readNoSteps = async (
     const reason = error instanceof Error ? error.message.split("\n")[0] : "";
     return {
       entries: [],
-      problems: [`${label}: YAML として読み込めません（${reason}）`],
+      problems: [`${label}: YAML として読み込めません（${String(reason)}）`],
     };
   }
   return readNoStepsEntries({ raw, label });

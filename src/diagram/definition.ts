@@ -199,6 +199,10 @@ export type DefinitionResult = {
   problems: string[];
 };
 
+/** 読み込めない値を、記載の警告の文に記載する文字列にする */
+const shownValue = (value: unknown): string =>
+  typeof value === "string" ? value : JSON.stringify(value);
+
 /** 図の部品のマーカーの名前 */
 export type DiagramDirective = "chart" | "param";
 
@@ -712,7 +716,7 @@ const checkComboSeries = ({
     entry["as"] !== "bar"
   ) {
     problems.add(
-      `${label}の as ${String(entry["as"])} は使用できません。as は line・bar のどちらかで記載してください`,
+      `${label}の as ${shownValue(entry["as"])} は使用できません。as は line・bar のどちらかで記載してください`,
     );
   }
   if (
@@ -721,7 +725,7 @@ const checkComboSeries = ({
     entry["axis"] !== "y2"
   ) {
     problems.add(
-      `${label}の axis ${String(entry["axis"])} は使用できません。axis は y・y2 のどちらかで記載してください`,
+      `${label}の axis ${shownValue(entry["axis"])} は使用できません。axis は y・y2 のどちらかで記載してください`,
     );
   } else if (entry["axis"] === "y2" && !hasY2) {
     problems.add(
@@ -790,7 +794,7 @@ const checkChart = ({
   const type = source["type"] ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
-      `グラフの種類 ${String(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
+      `グラフの種類 ${shownValue(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
     );
     return;
   }

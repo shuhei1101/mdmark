@@ -362,9 +362,9 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
       const ends = new Map<string, number>();
       for (const points of paths.map(pointsOf))
         for (const end of [points[0], points.at(-1)])
-          if (end) ends.set(`${end}`, (ends.get(`${end}`) ?? 0) + 1);
+          if (end) ends.set(String(end), (ends.get(String(end)) ?? 0) + 1);
       const sharedEnd = (end: [number, number]) =>
-        (ends.get(`${end}`) ?? 0) > 1;
+        (ends.get(String(end)) ?? 0) > 1;
       const segments: Segment[] = paths.flatMap((path) => {
         const points = pointsOf(path);
         const last = points.length - 2;

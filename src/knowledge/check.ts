@@ -78,7 +78,7 @@ const describeSite = ({
   word: string;
 }): string => {
   const position = Math.max(positionOfWord({ site, word }), 0);
-  return `\`${site.file}\` の \`${site.wheres[position]}\``;
+  return `\`${site.file}\` の \`${String(site.wheres[position])}\``;
 };
 
 /** 重なった用語のずれを返却する。後に出た用語ごとに、単語か別名が正規化した後に重なる先の用語のうち最初の 1 つとの組を 1 件にする */
@@ -201,7 +201,7 @@ export const findAvoidedTerms = ({
       file,
       where: `${String(line)} 行目`,
       kind: "avoided_term" as const,
-      message: `\`${avoidedBy.get(word)?.written}\` はやめた言い方です。用語 \`${avoidedBy.get(word)?.term}\` に書き換えてください。`,
+      message: `\`${String(avoidedBy.get(word)?.written)}\` はやめた言い方です。用語 \`${String(avoidedBy.get(word)?.term)}\` に書き換えてください。`,
     }));
 };
 

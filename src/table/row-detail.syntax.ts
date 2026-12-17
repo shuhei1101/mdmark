@@ -211,7 +211,7 @@ const attachRowDetail = ({
         state,
         warning: {
           mark: mark.raw,
-          message: `の at の ${String(mark.options["at"] ?? "")} 行目がありません。表は ${String(table.rows.length)} 行です。行の位置を 1〜${String(table.rows.length)} で記載してください。詳細は表の後の本文として描いています。`,
+          message: `の at の ${typeof mark.options["at"] === "string" || typeof mark.options["at"] === "number" ? String(mark.options["at"]) : ""} 行目がありません。表は ${String(table.rows.length)} 行です。行の位置を 1〜${String(table.rows.length)} で記載してください。詳細は表の後の本文として描いています。`,
         },
         source: tokens[position],
       }),

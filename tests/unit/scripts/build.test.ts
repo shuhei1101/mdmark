@@ -1100,7 +1100,10 @@ test("test_emit_declarations", async () => {
     ["esnext", "bundler"],
     ["nodenext", "nodenext"],
   ]) {
-    const config = join(root, `tsconfig.consumer-${moduleResolution}.json`);
+    const config = join(
+      root,
+      `tsconfig.consumer-${String(moduleResolution)}.json`,
+    );
     await writeFile(
       config,
       JSON.stringify({

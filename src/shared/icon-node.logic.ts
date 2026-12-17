@@ -7,7 +7,7 @@ export const iconNodeBody = (node: IconNode): string => {
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
         .filter(([, value]) => value !== undefined)
-        .map(([name, value]) => ` ${name}="${value}"`)
+        .map(([name, value]) => ` ${name}="${String(value)}"`)
         .join("");
       return `<${tag}${attrs}></${tag}>`;
     })

@@ -115,7 +115,7 @@ test("test_lifeline_hits", async () => {
         const lifeline = line
           .closest("svg")
           ?.querySelector(
-            `.mdmark-diagram-lifeline[data-lifeline="${line.getAttribute("data-lifeline")}"]`,
+            `.mdmark-diagram-lifeline[data-lifeline="${String(line.getAttribute("data-lifeline"))}"]`,
           );
         return {
           id: line.getAttribute("data-lifeline"),
@@ -288,7 +288,7 @@ test.each(["default", "block-collapsed"])(
     expect(tabs.length).toBeGreaterThan(0);
     for (const tab of tabs) {
       if (!tab.toggle || !tab.enter)
-        throw new Error(`${tab.kind} のタブに開閉か名前のボタンが無い`);
+        throw new Error(`${String(tab.kind)} のタブに開閉か名前のボタンが無い`);
       expect(
         tab.enter.bottom - tab.enter.top,
         tab.kind ?? "",
@@ -542,7 +542,7 @@ test("test_participant_terms", async () => {
   // 検証: 用語は持ち主（data-tip-owner）として意味のツールチップを指す
   await expect(term.getAttribute("data-tip-owner")).resolves.toBe("term:mount");
   const tipId = await term.getAttribute("aria-describedby");
-  const tip = page.locator(`[id="${tipId}"]`);
+  const tip = page.locator(`[id="${String(tipId)}"]`);
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");
   await expect(tip.getAttribute("data-tip-for")).resolves.toBe("term:mount");
   await expect(tip.textContent()).resolves.toContain(

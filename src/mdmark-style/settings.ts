@@ -338,7 +338,7 @@ export const readSettings = async (
   } catch (error) {
     const reason = error instanceof Error ? error.message.split("\n")[0] : "";
     throw new SettingsError(
-      `mdmark-style の設定ファイルを YAML として読めない: ${path}（${reason}）`,
+      `mdmark-style の設定ファイルを YAML として読めない: ${path}（${String(reason)}）`,
     );
   }
   return mergeSettings({

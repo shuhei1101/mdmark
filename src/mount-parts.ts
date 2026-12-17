@@ -32,7 +32,12 @@ const reportLoadFailure = ({
   name: PartName;
   error: unknown;
 }): void => {
-  const url = error instanceof Error ? String(error.cause ?? "") : "";
+  const url =
+    error instanceof Error
+      ? typeof error.cause === "string"
+        ? error.cause
+        : ""
+      : "";
   console.error("[mdmark] 部品のモジュールを読み込めません", name, url, error);
 };
 
@@ -235,7 +240,7 @@ export const attachParts = ({
     name: PartName;
     error: unknown;
   }): void => {
-    const key = `${name}:${error instanceof Error ? String(error.cause ?? "") : ""}`;
+    const key = `${name}:${error instanceof Error ? (typeof error.cause === "string" ? error.cause : "") : ""}`;
     if (!reportedFailures.has(key)) {
       reportedFailures.add(key);
       reportLoadFailure({ name, error });

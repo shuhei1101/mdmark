@@ -115,7 +115,7 @@ test("test_bar_four", async () => {
       patterns.map((pattern) => {
         const mark = pattern.querySelector("path, circle, rect:last-child");
         const style = mark ? getComputedStyle(mark) : undefined;
-        return `${style?.fill}|${style?.stroke}|${style?.strokeWidth}`;
+        return `${String(style?.fill)}|${String(style?.stroke)}|${String(style?.strokeWidth)}`;
       }),
     );
   expect(new Set(inks.slice(0, 4)).size).toBe(4);

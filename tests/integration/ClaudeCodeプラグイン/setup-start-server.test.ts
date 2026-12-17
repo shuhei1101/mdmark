@@ -245,7 +245,7 @@ test.skipIf(!HAS_SYSTEMD)(
         .code,
     ).toBe(0);
     const pid = await showValue({ unit, property: "MainPID" });
-    const command = `exec ${terminal.env["MDMARK_SERVE_COMMAND"]}`;
+    const command = `exec ${String(terminal.env["MDMARK_SERVE_COMMAND"])}`;
     // 実行
     const result = await runSetupScript({
       args: ["start-server"],

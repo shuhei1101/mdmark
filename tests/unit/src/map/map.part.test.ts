@@ -1393,7 +1393,7 @@ const erTextBoxes = async (
     const shift = { middle: width / 2, end: width }[anchor ?? ""] ?? 0;
     const left = Number(x) - shift;
     return {
-      name: `${className} ${value} (${x}, ${y})`,
+      name: `${String(className)} ${String(value)} (${String(x)}, ${String(y)})`,
       left,
       right: left + width,
       top: Number(y) - (label ? MAP_ER.labelLine : MAP_ER.cardinalityLine),
@@ -2140,7 +2140,10 @@ test("test_render_map_c4_diagram", async () => {
     ["company", "自社［Enterprise］"],
     ["shop", "通販［Software System］"],
   ]) {
-    const group = outerHtml({ html: part.html, needle: `data-group="${id}"` });
+    const group = outerHtml({
+      html: part.html,
+      needle: `data-group="${String(id)}"`,
+    });
     expect(group).toMatch(/class="map-group[^"]*map-c4-boundary/);
     expect(plainText(group)).toContain(title);
   }

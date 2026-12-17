@@ -1319,7 +1319,7 @@ test("test_route_wires_when_foreign_port", async () => {
   for (const port of ports) {
     expect(
       passesPoint({ points, arg1: port }),
-      `D の出入り口の点 (${port})`,
+      `D の出入り口の点 (${String(port)})`,
     ).toBe(false);
   }
 });

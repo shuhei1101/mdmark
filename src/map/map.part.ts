@@ -1798,14 +1798,14 @@ export const renderMapSequence = ({
   const lifelines = participants
     .map(
       (name) =>
-        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${context.x.get(name)}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${context.x.get(name)}" y2="${String(height - 12)}"></line>`,
+        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   // ポインターを合わせる判定の線（ライフラインと同じ座標。メッセージの線の判定より下に描く）
   const lifelineHits = participants
     .map(
       (name) =>
-        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${context.x.get(name)}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${context.x.get(name)}" y2="${String(height - 12)}"></line>`,
+        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   const heads = participants
@@ -4877,7 +4877,7 @@ export const renderMapMindmap = ({
   const branches = tree.curves
     .map(
       (curve) =>
-        `<path class="map-mindmap-branch${mindmapDim({ context, key: curve.to })}" data-branch="${escapeHtml(`${curve.from}->${curve.to}`)}" aria-hidden="true" d="${curve.d}"${curve.color === undefined ? "" : ` style="--map-mindmap-color:${colorVar({ name: curve.color })}"`}></path>`,
+        `<path class="map-mindmap-branch${mindmapDim({ context, key: curve.to })}" data-branch="${escapeHtml(`${curve.from}->${curve.to}`)}" aria-hidden="true" d="${curve.d}"${curve.color === undefined ? "" : ` style="--map-mindmap-color:${String(colorVar({ name: curve.color }))}"`}></path>`,
     )
     .join("");
   const items = tree.items

@@ -113,7 +113,7 @@ export const compileHtmlScripts = async ({
           error instanceof Error ? error.message : error,
         ).split("\n")[0];
         warnings.push(
-          `${path}: 範囲の ${lang} を変換できません（${reason}）。開いたときは記載の警告になります。`,
+          `${path}: 範囲の ${lang} を変換できません（${String(reason)}）。開いたときは記載の警告になります。`,
         );
       }
     }

@@ -55,7 +55,7 @@ export const toBrowserslist = (targets: string[]): string[] => {
     if (!match) {
       throw new Error(`target の書式が違う: ${target}`);
     }
-    return `${match[1]} ${match[2]}`;
+    return `${String(match[1])} ${String(match[2])}`;
   });
 };
 

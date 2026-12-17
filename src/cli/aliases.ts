@@ -70,7 +70,7 @@ const readAliasFile = async ({
         file,
         where: "",
         kind: "alias_unreadable",
-        message: `${line ?? "?"} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
+        message: `${String(line ?? "?")} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
       },
     };
   }

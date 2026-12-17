@@ -18,7 +18,9 @@ const ICON_CODE_PATTERN = /`icon:\s*([^`\s]+)\s*`/g;
 const pascalName = (name: string): string =>
   name
     .split("-")
-    .map((part) => (part ? `${part[0]?.toUpperCase()}${part.slice(1)}` : ""))
+    .map((part) =>
+      part ? `${String(part[0]?.toUpperCase())}${part.slice(1)}` : "",
+    )
     .join("");
 
 /** 言語 `mermaid` のフェンスのコードブロックの中身 */

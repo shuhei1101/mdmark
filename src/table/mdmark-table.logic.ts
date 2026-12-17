@@ -395,7 +395,7 @@ const filterIssue = ({
   }
   if (
     filter["type"] !== undefined &&
-    !FILTER_KINDS.includes(String(filter["type"]))
+    !FILTER_KINDS.some((kind) => kind === filter["type"])
   ) {
     return issueOf({
       path: `${path}.type`,
@@ -1052,9 +1052,16 @@ const arrayValueOf = (value: unknown): string[] => {
   if (Array.isArray(value)) {
     return value.map(String);
   }
-  return value === null || value === undefined || value === ""
-    ? []
-    : [String(value)];
+  if (value === null || value === undefined || value === "") {
+    return [];
+  }
+  return [
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+      ? String(value)
+      : JSON.stringify(value),
+  ];
 };
 
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */

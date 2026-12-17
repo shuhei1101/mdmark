@@ -37,7 +37,7 @@ const relationSteps = ({
   return diagram.relations
     .filter((relation) => drawn.has(relation.id))
     .map((relation) => ({
-      title: `${relation.index ?? ""}: ${names.get(relation.from) ?? relation.from} ${relation.both ? "↔" : "→"} ${names.get(relation.to) ?? relation.to}${relation.label === undefined ? "" : `：${relation.label}`}`,
+      title: `${String(relation.index ?? "")}: ${names.get(relation.from) ?? relation.from} ${relation.both ? "↔" : "→"} ${names.get(relation.to) ?? relation.to}${relation.label === undefined ? "" : `：${relation.label}`}`,
       text: notes[relation.id]?.text ?? "",
       nodes: [relation.from, relation.to],
       edges: [relation.id],

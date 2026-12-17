@@ -37,7 +37,7 @@ const LICENSE_FILE_PATTERN = /^licen[sc]e/i;
 /** `node_modules/` の後ろから `@scope/name` か `name` を取り出す */
 export const packageNameAfter = (path: string): string => {
   const [first, second] = path.split("/");
-  return first?.startsWith("@") ? `${first}/${second}` : (first ?? "");
+  return first?.startsWith("@") ? `${first}/${String(second)}` : (first ?? "");
 };
 
 /** esbuild の `metafile` の入力からまとめたパッケージの名前を、名前の順に返却する */

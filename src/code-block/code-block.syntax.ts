@@ -88,7 +88,7 @@ const readLineNumbers = ({
     if (from < lineStart || to > last) {
       warnings.push({
         label,
-        message: `コードブロックに無い行の番号 ${from === to ? from : `${String(from)}〜${String(to)}`} です。コードブロックは ${String(lineStart)}〜${String(last)} 行目です。`,
+        message: `コードブロックに無い行の番号 ${String(from === to ? from : `${String(from)}〜${String(to)}`)} です。コードブロックは ${String(lineStart)}〜${String(last)} 行目です。`,
       });
       return;
     }

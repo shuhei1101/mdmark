@@ -268,7 +268,7 @@ const selectTab = async ({
     condition: () => shown.visibleRanges[0]?.start.line === start,
     options: {
       message: () =>
-        `${editor.document.fileName} の見えている先頭が ${String(start)} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+        `${editor.document.fileName} の見えている先頭が ${String(start)} 行に戻らない: ${String(shown.visibleRanges[0]?.start.line)}`,
     },
   });
 };

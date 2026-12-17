@@ -254,7 +254,7 @@ export const replaceMermaidActors = (svg: SVGSVGElement): void => {
   const icon = node
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
-        .map(([name, value]) => ` ${name}="${value}"`)
+        .map(([name, value]) => ` ${name}="${String(value)}"`)
         .join("");
       return `<${tag}${attrs}></${tag}>`;
     })

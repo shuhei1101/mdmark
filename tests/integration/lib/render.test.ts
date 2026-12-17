@@ -383,7 +383,7 @@ test("test_normal_when_headings", async () => {
     ["使用方法-1", "使用方法"],
   ]) {
     expect(html).toContain(
-      `<a class="mdmark-anchor" href="#${id}" aria-label="「${text}」へのリンク">`,
+      `<a class="mdmark-anchor" href="#${String(id)}" aria-label="「${String(text)}」へのリンク">`,
     );
   }
 });
@@ -3194,7 +3194,7 @@ test("test_normal_when_nested_tabs_unclosed", async () => {
     ["h4", "zsh"],
     ["h4", "bash"],
   ]) {
-    expect(html).toMatch(new RegExp(`<${tag}[^>]*>${name}<a `));
+    expect(html).toMatch(new RegExp(`<${String(tag)}[^>]*>${String(name)}<a `));
   }
   for (const body of ["zsh の本文", "bash の本文", "Windows の本文"]) {
     expect(html).toContain(`<p>${body}</p>`);

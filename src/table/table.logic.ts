@@ -115,7 +115,7 @@ const toIsoDate = (text: string): string | undefined => {
     return undefined;
   }
   const [, year, month, day] = match;
-  return `${year}-${month?.padStart(2, "0")}-${day?.padStart(2, "0")}`;
+  return `${String(year)}-${String(month?.padStart(2, "0"))}-${String(day?.padStart(2, "0"))}`;
 };
 
 /** セルが絞り込みに合うか。値が空の絞り込みは全てに合う */

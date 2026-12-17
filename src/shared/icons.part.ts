@@ -177,7 +177,7 @@ export const bundledIconNode = (name: string): IconNode | undefined =>
 const renderNode = ([tag, attributes]: IconNode[number]): string => {
   const attrs = Object.entries(attributes)
     .filter(([, value]) => value !== undefined)
-    .map(([name, value]) => ` ${name}="${value}"`)
+    .map(([name, value]) => ` ${name}="${String(value)}"`)
     .join("");
   return `<${tag}${attrs}></${tag}>`;
 };

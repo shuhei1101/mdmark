@@ -132,7 +132,7 @@ const scopedValue = ({
     return value.replace(
       URL_REFERENCE,
       (...[match, id]: [match: string, id: string]) =>
-        scoped.has(id) ? `url(#${scoped.get(id)})` : match,
+        scoped.has(id) ? `url(#${String(scoped.get(id))})` : match,
     );
   }
   return undefined;

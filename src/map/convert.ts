@@ -243,7 +243,7 @@ const SEQUENCE_SYMBOLS = /[#;]/g;
 
 /** 記号を `decodeEntities` が戻す文字の参照にする（`"` は `#quot;`、ほかは `#{10 進の番号};`） */
 const entity = (char: string): string =>
-  char === '"' ? "#quot;" : `#${char.codePointAt(0)};`;
+  char === '"' ? "#quot;" : `#${String(char.codePointAt(0))};`;
 
 /** 用語の印の `{{単語}}` を `単語` にする（map は用語を本文と同じく照合する） */
 const unwrapTerms = (text: string): string =>
@@ -1173,7 +1173,7 @@ const erRelationLine = ({
 }): string => {
   const marks = (card: string) =>
     defined(entryOf({ table: ER_CARDINALITY_MARKS, key: card }));
-  return `  ${nameOf.get(relation.from)} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${nameOf.get(relation.to)} : "${unwrapTerms(relation.label ?? "")}"`;
+  return `  ${String(nameOf.get(relation.from))} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${String(nameOf.get(relation.to))} : "${unwrapTerms(relation.label ?? "")}"`;
 };
 
 /** ER 図の定義を map の範囲の行にする。記載できない値か物理名の重なりがあれば、書き換えずに理由を返却する */

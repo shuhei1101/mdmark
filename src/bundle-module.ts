@@ -124,7 +124,7 @@ export const bundleModule = async ({
   } catch (error) {
     const reason =
       error instanceof Error ? error.message.split("\n")[0] : String(error);
-    return { error: `${entry}: ${reason}` };
+    return { error: `${entry}: ${String(reason)}` };
   }
 };
 

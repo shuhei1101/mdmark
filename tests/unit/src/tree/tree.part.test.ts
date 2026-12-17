@@ -151,7 +151,7 @@ test("test_render_tree_when_interactive", async () => {
   expect(closedLists).toHaveLength(1);
   const controls = /aria-controls="([^"]+)"/.exec(basicToggles[1] ?? "")?.[1];
   expect(controls).toBeTruthy();
-  expect(closedLists[0]).toContain(`id="${controls}"`);
+  expect(closedLists[0]).toContain(`id="${String(controls)}"`);
   // 検証: open=2 で app/ と src/ が開き、parts/ が閉じる
   expect(
     togglesOf(levels).map((tag) => /aria-expanded="(\w+)"/.exec(tag)?.[1]),

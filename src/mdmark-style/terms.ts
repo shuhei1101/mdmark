@@ -76,7 +76,7 @@ const readYaml = async ({
   } catch (error) {
     const reason = error instanceof Error ? error.message.split("\n")[0] : "";
     throw new GlossaryError(
-      `mdmark-style の用語集を読めない: ${path}（${reason}）`,
+      `mdmark-style の用語集を読めない: ${path}（${String(reason)}）`,
     );
   }
 };

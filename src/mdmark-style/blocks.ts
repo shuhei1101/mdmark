@@ -332,7 +332,7 @@ const cardBlock = (block: ReplyBlock): ReplyBlock => {
     if (head !== null) {
       items.push(head[1] ?? "");
     } else if (items.length > 0) {
-      items[items.length - 1] = `${items.at(-1)} ${line.trim()}`;
+      items[items.length - 1] = `${String(items.at(-1))} ${line.trim()}`;
     }
   }
   if (items.length === 0) {

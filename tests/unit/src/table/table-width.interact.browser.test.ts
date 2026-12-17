@@ -960,7 +960,7 @@ test("test_attach_auto_column_widths_when_content_width", async () => {
   });
   const contentWidth = (cell: HTMLElement | undefined): string =>
     cell?.style.getPropertyValue("--mdmark-column-content-width") ?? "";
-  expect(contentWidth(headCells[0])).toBe(`${measure0?.longest}px`);
+  expect(contentWidth(headCells[0])).toBe(`${String(measure0?.longest)}px`);
   expect(Number.parseFloat(contentWidth(headCells[1]))).toBeGreaterThanOrEqual(
     measure1?.longestWord ?? Number.POSITIVE_INFINITY,
   );

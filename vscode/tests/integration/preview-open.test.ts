@@ -1286,7 +1286,7 @@ suite("プレビューを開く", () => {
     const videoTime = Number(
       valueAt({ value: played, path: ["動画", "currentTime"] }) ?? 0,
     );
-    assert.ok(videoTime >= 0.5, `動画: ${videoTime}`);
+    assert.ok(videoTime >= 0.5, `動画: ${String(videoTime)}`);
     assert.strictEqual(
       valueAt({ value: played, path: ["音声", "readyState"] }),
       4,

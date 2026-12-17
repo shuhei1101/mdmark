@@ -295,7 +295,7 @@ suite("プレビューを拡大・縮小する", () => {
       condition: async () => (await previewZoomStyle()) === "3",
       options: {
         message: async () =>
-          `描く先を包む要素の zoom が 3 にならない: 送信した zoom ${JSON.stringify(zooms(record).map((zoom) => zoom.level))}、zoom の style ${await previewZoomStyle().catch((error: unknown) => String(error))}、保持した倍率 ${JSON.stringify(await readZoom())}`,
+          `描く先を包む要素の zoom が 3 にならない: 送信した zoom ${JSON.stringify(zooms(record).map((zoom) => zoom.level))}、zoom の style ${String(await previewZoomStyle().catch((error: unknown) => String(error)))}、保持した倍率 ${JSON.stringify(await readZoom())}`,
       },
     });
     // 実行・検証: 上限で拡大する

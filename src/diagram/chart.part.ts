@@ -516,7 +516,7 @@ const tickedLabel = ({ series, ticks }: TickedChart): string => {
   return series
     .map(
       (entry) =>
-        `${entry.name}: ${entry.points.map((...[value, position]) => `${ticks[position]} ${String(value)}`).join("・")}`,
+        `${entry.name}: ${entry.points.map((...[value, position]) => `${String(ticks[position])} ${String(value)}`).join("・")}`,
     )
     .join("。");
 };
@@ -946,13 +946,13 @@ const pieChart = ({
       sweep,
     });
     svg.push(
-      `<g data-series="${String(n)}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${String(n)})"${tips.attrs({ label: item.name, value: `${String(item.value)}${unit}（${percents[index]}%）` })}></path></g>`,
+      `<g data-series="${String(n)}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${String(n)})"${tips.attrs({ label: item.name, value: `${String(item.value)}${unit}（${String(percents[index])}%）` })}></path></g>`,
     );
     const middle = angle + sweep / 2;
     const lx = cx + (radius + labelGap) * Math.cos(middle);
     const ly = cy + (radius + labelGap) * Math.sin(middle);
     svg.push(
-      `<text class="mdmark-diagram-value-text" x="${num(lx)}" y="${num(ly + 5)}" text-anchor="${anchorOf(middle)}">${percents[index]}%</text>`,
+      `<text class="mdmark-diagram-value-text" x="${num(lx)}" y="${num(ly + 5)}" text-anchor="${anchorOf(middle)}">${String(percents[index])}%</text>`,
     );
     angle += sweep;
   });
@@ -967,7 +967,7 @@ const pieChart = ({
     label: items
       .map(
         (...[item, index]) =>
-          `${item.name}: ${String(item.value)}${unit}（${percents[index]}%）`,
+          `${item.name}: ${String(item.value)}${unit}（${String(percents[index])}%）`,
       )
       .join("。"),
   };
@@ -1140,7 +1140,9 @@ const scatterChart = ({
         (entry) =>
           `${entry.name}: ${entry.points
             .map(([x, y, size]) =>
-              bubble ? `(${x}, ${y}, ${bubble.label} ${size})` : `(${x}, ${y})`,
+              bubble
+                ? `(${String(x)}, ${String(y)}, ${bubble.label} ${String(size)})`
+                : `(${String(x)}, ${String(y)})`,
             )
             .join("・")}`,
       )

@@ -193,7 +193,7 @@ test("test_render_table_when_all_features", async () => {
   expect(ids).toEqual(["なつめ", "かりん", "ざくろ"]);
   for (const [index, row] of bodyRows.entries()) {
     expect(findTag({ html: row, needle: "mdmark-row-anchor" })).toContain(
-      `href="#${ids[index]}"`,
+      `href="#${String(ids[index])}"`,
     );
     const targeted = /\sdata-target\b/.test(
       findTag({ html: row, needle: "<tr" }),
@@ -502,7 +502,7 @@ test("test_render_copy_panel", async () => {
   expect(panel).toContain('role="group"');
   const labelledBy = /aria-labelledby="([^"]*)"/.exec(panel)?.[1];
   expect(labelledBy).toBeTruthy();
-  expect(html).toContain(`id="${labelledBy}"`);
+  expect(html).toContain(`id="${String(labelledBy)}"`);
   expect(plainText(html)).toContain("クリップボードにコピーできませんでした");
   expect(plainText(html)).toContain(
     "「Markdown の表」の中身を選択しています。",
@@ -834,7 +834,7 @@ test("test_render_table_when_long_columns", async () => {
   });
   expect(heads).toHaveLength(6);
   heads.forEach((...[head, column]) => {
-    expect(head).toContain(`--mdmark-auto-width:${widths[column]}px`);
+    expect(head).toContain(`--mdmark-auto-width:${String(widths[column])}px`);
   });
   // 検証: 部品設計の LongColumnNotSortable は並べ替えを付けない列を写し、その列の見出しを文字のままにする
   const notSortable = renderTable({
@@ -1437,7 +1437,7 @@ test("test_render_table_tools_when_resize_values", async () => {
     ["aria-valuemax", "0"],
     ["aria-valuetext", "自動"],
   ]) {
-    expect(auto).toContain(`${name}="${value}"`);
+    expect(auto).toContain(`${String(name)}="${String(value)}"`);
   }
   for (const [name, value] of [
     ["aria-valuenow", "160"],
@@ -1445,7 +1445,7 @@ test("test_render_table_tools_when_resize_values", async () => {
     ["aria-valuemax", "160"],
     ["aria-valuetext", "160px"],
   ]) {
-    expect(sized).toContain(`${name}="${value}"`);
+    expect(sized).toContain(`${String(name)}="${String(value)}"`);
   }
 });
 

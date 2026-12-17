@@ -394,7 +394,7 @@ const updatePager = ({
   )) {
     const disabled = fresh
       ?.querySelector(
-        `.mdmark-table-pager-button[data-action="${button.dataset["action"]}"]`,
+        `.mdmark-table-pager-button[data-action="${String(button.dataset["action"])}"]`,
       )
       ?.getAttribute("aria-disabled");
     button.setAttribute("aria-disabled", disabled ?? "true");
@@ -988,7 +988,7 @@ const groupLabelsOf = ({
   for (const [cell, column] of headColumns) {
     const row = (cell.parentElement as HTMLTableRowElement | null)
       ?.sectionRowIndex;
-    const key = `${row}:${String(column)}`;
+    const key = `${String(row)}:${String(column)}`;
     if (groups.includes(key)) {
       labels[key] = visibleText(cell);
     }

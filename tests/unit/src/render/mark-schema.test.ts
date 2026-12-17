@@ -327,7 +327,7 @@ const columnMismatches = ({
   const types = typesOf({ node: found.node, root: schema });
   if (types.join(",") !== erTypes.join(",")) {
     mismatches.push(
-      `${name}: ${column.name} の型 ${types} と ER 図の ${erTypes}`,
+      `${name}: ${column.name} の型 ${String(types)} と ER 図の ${String(erTypes)}`,
     );
   }
   const erEnum = [...(column.enum_values ?? "").matchAll(/`([^`]+)`/g)]
@@ -336,7 +336,7 @@ const columnMismatches = ({
   const values = enumOf({ node: found.node, root: schema });
   if (erEnum.length > 0 && values.join(",") !== erEnum.join(",")) {
     mismatches.push(
-      `${name}: ${column.name} の選べる値 ${values} と ER 図の ${erEnum}`,
+      `${name}: ${column.name} の選べる値 ${String(values)} と ER 図の ${String(erEnum)}`,
     );
   }
   const required = Array.isArray(found.parent["required"])

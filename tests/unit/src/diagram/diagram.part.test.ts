@@ -799,7 +799,7 @@ test("test_render_diagram_frame_when_exportable", async () => {
   const panel = findTag({ html, needle: "mdmark-diagram-export" });
   const controls = /aria-controls="([^"]+)"/.exec(button)?.[1];
   expect(controls).toBeDefined();
-  expect(panel).toContain(`id="${controls}"`);
+  expect(panel).toContain(`id="${String(controls)}"`);
   expect(panel).toContain("hidden");
   expect(panel).not.toContain("popover");
   const inside = innerHtml({ html, needle: "mdmark-diagram-export" });

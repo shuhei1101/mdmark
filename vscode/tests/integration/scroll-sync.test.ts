@@ -408,7 +408,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
           Math.abs(visibleStart(editor) - (revealedLine() ?? target)) <= 6,
         options: {
           message: () =>
-            `倍率 ${String(level)} でエディタが revealLine の行（${revealedLine()}）へ動かない: ${String(visibleStart(editor))}`,
+            `倍率 ${String(level)} でエディタが revealLine の行（${String(revealedLine())}）へ動かない: ${String(visibleStart(editor))}`,
         },
       });
       await resetEnvironment();

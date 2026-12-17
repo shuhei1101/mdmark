@@ -233,7 +233,10 @@ test("test_default", async () => {
       .map((text) => text.text)
       .sort(),
   ).toEqual(["含む", "指す", "支払う", "最後に見た", "注文する"].sort());
-  expectApart({ boxes: texts, nameOf: (text) => `${text.text}(${text.wire})` });
+  expectApart({
+    boxes: texts,
+    nameOf: (text) => `${text.text}(${String(text.wire)})`,
+  });
   // 検証: 同じ辺につながる線どうしの間隔（「注文」の右の辺の 注文する（先の端）と 支払う（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
   const r1 = await wireEnds({ page, wire: "r1" });
   const r4 = await wireEnds({ page, wire: "r4" });

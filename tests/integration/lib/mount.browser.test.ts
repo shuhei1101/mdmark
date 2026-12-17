@@ -683,7 +683,7 @@ const SORT_ORDER_TABLE_MARKDOWN = [
   ['{"filter": {}}'],
 ]
   .flatMap(([state]) => [
-    `<!-- table: {"kind": "data", "columns": {"状態": ${state}}} -->`,
+    `<!-- table: {"kind": "data", "columns": {"状態": ${String(state)}}} -->`,
     "",
     "| 名前 | 状態 | 更新日 |",
     "| --- | --- | --- |",
@@ -4063,7 +4063,7 @@ test("test_normal_when_backlinks", async () => {
     return {
       title: document.getElementById(titleId)?.textContent ?? "",
       links: [...nav.querySelectorAll("a")].map(
-        (link) => `${link.textContent}:${link.getAttribute("href")}`,
+        (link) => `${link.textContent}:${String(link.getAttribute("href"))}`,
       ),
     };
   };
@@ -8079,7 +8079,7 @@ const pixelAt = async ({
     1,
     1,
   ).data;
-  return `rgb(${data?.[0]}, ${data?.[1]}, ${data?.[2]})`;
+  return `rgb(${String(data?.[0])}, ${String(data?.[1])}, ${String(data?.[2])})`;
 };
 
 /** テーブルの説明のボタンにポインターを乗せて開いた、図のツールチップ */
@@ -10659,7 +10659,7 @@ test("test_normal_when_lightbox_opened", async () => {
     expect(
       find({
         el: dialog as HTMLElement,
-        selector: `[data-tool="${tool}"]`,
+        selector: `[data-tool="${String(tool)}"]`,
       }).getAttribute("aria-label"),
     ).toBe(label);
   }
@@ -13136,7 +13136,7 @@ test("test_normal_when_nested_tabs_switched", async () => {
   const panelOf = (tab: HTMLElement | undefined): HTMLElement =>
     find<HTMLElement>({
       el,
-      selector: `#${tab?.getAttribute("aria-controls")}`,
+      selector: `#${String(tab?.getAttribute("aria-controls"))}`,
     });
   expect(panelOf(windows).hidden).toBe(false);
   expect(panelOf(windows).textContent).toContain("Windows の本文");
@@ -13715,7 +13715,7 @@ test("test_normal_when_footnote_tooltip", async () => {
     expect(pointer).toBe(tip.id);
     expect(tip.id).not.toMatch(/^mdmark-fn-tip-\d+-\d+$/);
     const item = el.querySelector(
-      `[id="${link.getAttribute("href")?.slice(1)}"]`,
+      `[id="${String(link.getAttribute("href")?.slice(1))}"]`,
     );
     expect(item?.classList.contains("mdmark-fn-item")).toBe(true);
   }
@@ -19150,7 +19150,7 @@ test("test_normal_when_table_menu_opened", async () => {
       expect(button.getAttribute("aria-expanded")).toBe("true");
       const menu = find<HTMLElement>({
         el,
-        selector: `#${button.getAttribute("aria-controls")}`,
+        selector: `#${String(button.getAttribute("aria-controls"))}`,
       });
       expect(menu.getAttribute("role")).toBe("group");
       expect(menu.firstElementChild?.textContent).toBe("3 / 3 件を表示");
@@ -20401,7 +20401,7 @@ const expectMapErWiresNearAndClear = (figure: Element): void => {
     )) {
       expect(
         mapPolylineEntersRect({ points, rect }),
-        `${wire.dataset["wire"]} が ${rect.id} を横切る`,
+        `${String(wire.dataset["wire"])} が ${rect.id} を横切る`,
       ).toBe(false);
     }
   }
@@ -20897,7 +20897,7 @@ test("test_normal_when_map_flowchart_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset["node"]} と ${b.dataset["node"]}`,
+        `${String(a.dataset["node"])} と ${String(b.dataset["node"])}`,
       ).toBe(false);
     }
     // 名前がノードに収まり、種類の行がノードの左上にある
@@ -23112,9 +23112,9 @@ const mapWireOverlaps = (figure: Element): string[] => {
   const ends = new Map<string, number>();
   for (const points of paths.map(pointsOf))
     for (const end of [points[0], points.at(-1)])
-      if (end) ends.set(`${end}`, (ends.get(`${end}`) ?? 0) + 1);
+      if (end) ends.set(String(end), (ends.get(String(end)) ?? 0) + 1);
   const sharedEnd = (end: readonly [number, number] | undefined) =>
-    end !== undefined && (ends.get(`${end}`) ?? 0) > 1;
+    end !== undefined && (ends.get(String(end)) ?? 0) > 1;
   const segments = paths.flatMap((path) => {
     const points = pointsOf(path);
     const last = points.length - 2;
@@ -23280,7 +23280,7 @@ test("test_normal_when_map_er_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset["node"]} と ${b.dataset["node"]}`,
+        `${String(a.dataset["node"])} と ${String(b.dataset["node"])}`,
       ).toBe(false);
     expect(a.querySelectorAll(".map-er-column").length).toBeGreaterThan(0);
     expect(
@@ -23467,7 +23467,7 @@ test("test_normal_when_map_er_path_selected", async () => {
           a: button.getBoundingClientRect(),
           b: text.getBoundingClientRect(),
         }),
-        `${button.getAttribute("aria-label")} と ${text.textContent}`,
+        `${String(button.getAttribute("aria-label"))} と ${text.textContent}`,
       ).toBe(false);
   // 実行・検証: マーカーにフォーカスすると、行が増える旨がツールチップに出る
   const first = fanouts().find(
@@ -24006,7 +24006,7 @@ test("test_normal_when_map_class_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset["node"]} と ${b.dataset["node"]}`,
+        `${String(a.dataset["node"])} と ${String(b.dataset["node"])}`,
       ).toBe(false);
   // 検証: 関係の線は矢じりを持たず、端の形・破線・多重度・ラベル
   for (const id of ["r1", "r2", "r3", "r4", "r5", "r6", "r7"])
@@ -26959,7 +26959,7 @@ test("test_normal_when_map_mindmap_drawn", async () => {
           a: a.getBoundingClientRect(),
           b: b.getBoundingClientRect(),
         }),
-        `${a.dataset["node"]} と ${b.dataset["node"]}`,
+        `${String(a.dataset["node"])} と ${String(b.dataset["node"])}`,
       ).toBe(false);
   const long = mapNode({
     figure,
@@ -27692,7 +27692,7 @@ test("test_normal_when_map_timeline_drawn", async () => {
     for (const b of items.slice(i + 1))
       expect(
         mapOverlaps({ a: rectOf(a), b: rectOf(b) }),
-        `${a.dataset["node"]} と ${b.dataset["node"]}`,
+        `${String(a.dataset["node"])} と ${String(b.dataset["node"])}`,
       ).toBe(false);
   // 検証: 説明のマーカー
   for (const key of ["2026-08", "マインドマップ"])
@@ -29387,7 +29387,7 @@ test("test_normal_when_map_exported", async () => {
   await userEvent.click(button);
   const panel = find<HTMLElement>({
     el: figure(),
-    selector: `#${button.getAttribute("aria-controls")}`,
+    selector: `#${String(button.getAttribute("aria-controls"))}`,
   });
   expect(button.getAttribute("aria-expanded")).toBe("true");
   expect(panel.hidden).toBe(false);
@@ -30003,8 +30003,9 @@ test("test_normal_when_map_fullscreen", async () => {
   hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
   expect(modal.querySelectorAll(".map-dim").length).toBeGreaterThan(0);
   expect(
-    modal.querySelectorAll(`.map-packet[data-wire="${hit.dataset["wire"]}"]`)
-      .length,
+    modal.querySelectorAll(
+      `.map-packet[data-wire="${String(hit.dataset["wire"])}"]`,
+    ).length,
   ).toBeGreaterThan(0);
   hit.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
   // 実行: ノードを押して選ぶ
@@ -31516,7 +31517,7 @@ const expectCompareSideBySide = (compare: Element): void => {
       cells: [...column.querySelectorAll(".mdmark-diff-pair-cell")].map(
         (cell) => ({
           kind: cell.querySelector(".mdmark-diff-pair-gap")
-            ? `gap:${cell.querySelector(".mdmark-diff-pair-gap")?.getAttribute("aria-hidden")}`
+            ? `gap:${String(cell.querySelector(".mdmark-diff-pair-gap")?.getAttribute("aria-hidden"))}`
             : (cell
                 .querySelector(".mdmark-diff-block")
                 ?.getAttribute("data-kind") ?? "same"),

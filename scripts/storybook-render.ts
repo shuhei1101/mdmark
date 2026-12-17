@@ -505,7 +505,7 @@ const storyMarker = ({
 }): string => {
   const height =
     typeof args["height"] === "number"
-      ? ` data-story-height="${String(args["height"])}"`
+      ? ` data-story-height="${textArg(args["height"])}"`
       : "";
   const target = focus === undefined ? "" : ` data-story-focus="${focus}"`;
   return `<span hidden data-story-fit${height}${target}></span>`;
@@ -571,7 +571,7 @@ const mermaidFrameStory = (args: PartArgs): string => {
       ? fillHost({ html: `<div class="mdmark">${frame}</div>`, args })
       : frame;
   return typeof args["maxHeight"] === "number"
-    ? `<div style="--mdmark-diagram-max-height: ${String(args["maxHeight"])}px">${placed}</div>`
+    ? `<div style="--mdmark-diagram-max-height: ${textArg(args["maxHeight"])}px">${placed}</div>`
     : placed;
 };
 
@@ -579,7 +579,7 @@ const mermaidFrameStory = (args: PartArgs): string => {
 const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
   const height =
     typeof args["fillHeight"] === "number"
-      ? ` style="height: ${String(args["fillHeight"])}px"`
+      ? ` style="height: ${textArg(args["fillHeight"])}px"`
       : "";
   return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
 };
@@ -1088,6 +1088,14 @@ const isParamDefinitionValue = (
   return ok && definition !== undefined && isParamDefinition(definition);
 };
 
+/** ストーリーの値を文字にする。問い合わせの値は JSON として読み込める値が数・真偽値になるため、文字・数・真偽値は文字に戻し、ほかは空にする */
+const textArg = (value: unknown): string =>
+  typeof value === "string"
+    ? value
+    : typeof value === "number" || typeof value === "boolean"
+      ? String(value)
+      : "";
+
 /** 文字ならその文字、ほかは `undefined` */
 const optionalText = (value: unknown): string | undefined =>
   typeof value === "string" ? value : undefined;
@@ -1132,10 +1140,10 @@ const mediaResizeMarker = (args: Record<string, unknown>): string => {
 
 /** ストーリーの `src` に記載した見本のファイルを data: URL にする（`#` の後ろは除く）。見本に無い名前はそのまま返却する */
 const sampleMedia = (src: unknown): string => {
-  const name = String(src ?? "").split("#", 1)[0] ?? "";
+  const name = textArg(src).split("#", 1)[0] ?? "";
   const type = SAMPLE_MEDIA_TYPES[name.slice(name.lastIndexOf(".") + 1)];
   if (type === undefined || name.includes("/")) {
-    return String(src ?? "");
+    return textArg(src);
   }
   try {
     const data = readFileSync(join(SAMPLE_MEDIA_DIR, name)).toString("base64");
@@ -1175,11 +1183,11 @@ const storyImageSize = (
 ): { caption?: string; width?: string; maxHeight?: string } => ({
   ...(args["caption"] === undefined
     ? {}
-    : { caption: String(args["caption"]) }),
-  ...(args["width"] === undefined ? {} : { width: String(args["width"]) }),
+    : { caption: textArg(args["caption"]) }),
+  ...(args["width"] === undefined ? {} : { width: textArg(args["width"]) }),
   ...(args["maxHeight"] === undefined
     ? {}
-    : { maxHeight: String(args["maxHeight"]) }),
+    : { maxHeight: textArg(args["maxHeight"]) }),
 });
 
 /** 画像の図のストーリーの引数から、見本の画像を適用した画像の図を描く */
@@ -1190,7 +1198,7 @@ const storyImageFigure = (args: PartArgs): string => {
   });
   const html = renderImageFigure({
     src: sampleMedia(args["src"]),
-    alt: String(args["alt"] ?? ""),
+    alt: textArg(args["alt"] ?? ""),
     ...storyImageSize(args),
     ...(align === undefined ? {} : { align }),
     lightbox: args["lightbox"] !== false,
@@ -1202,8 +1210,8 @@ const storyImageFigure = (args: PartArgs): string => {
             is: oneOf(["light", "dark"] as const),
           }),
         }),
-    ...(args["id"] === undefined ? {} : { id: String(args["id"]) }),
-    ...(args["label"] === undefined ? {} : { label: String(args["label"]) }),
+    ...(args["id"] === undefined ? {} : { id: textArg(args["id"]) }),
+    ...(args["label"] === undefined ? {} : { label: textArg(args["label"]) }),
   });
   return align === "left" || align === "right"
     ? `${html}${WRAP_PARAGRAPH}`
@@ -1243,10 +1251,10 @@ const storyLightbox = (args: PartArgs): string => {
   const zoom = typeof args["zoom"] === "number" ? args["zoom"] : undefined;
   const html = renderLightbox({
     src: sampleMedia(args["src"]),
-    alt: String(args["alt"] ?? ""),
+    alt: textArg(args["alt"] ?? ""),
     ...(args["caption"] === undefined
       ? {}
-      : { caption: String(args["caption"]) }),
+      : { caption: textArg(args["caption"]) }),
     index: Number(args["index"]),
     total: Number(args["total"]),
     ...(zoom === undefined ? {} : { zoom }),
@@ -1274,7 +1282,7 @@ const storyLightbox = (args: PartArgs): string => {
 
 /** 見本の SVG の `width`・`height` を読み込む（読み込めなければ `DEFAULT_SAMPLE_SIZE`） */
 const sampleImageSize = (src: unknown): { width: number; height: number } => {
-  const name = String(src ?? "").split("#", 1)[0] ?? "";
+  const name = textArg(src).split("#", 1)[0] ?? "";
   try {
     const svg = readFileSync(join(SAMPLE_MEDIA_DIR, name), "utf8");
     const width = Number(/\bwidth="(\d+)"/.exec(svg)?.[1]);
@@ -1290,7 +1298,7 @@ const sampleImageSize = (src: unknown): { width: number; height: number } => {
 
 /** 本文の文字の色のストーリー: 文字の中の `[文字](URL)` をリンクにする */
 const storyTextColor = (args: PartArgs): string => {
-  const text = String(args["text"] ?? "").replace(
+  const text = textArg(args["text"] ?? "").replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2">$1</a>',
   );
@@ -1381,7 +1389,7 @@ const storyDiff = ({
 
 /** 差分の行のストーリー */
 const storyDiffLines = (args: PartArgs): string => {
-  const sample = String(args["sample"]);
+  const sample = textArg(args["sample"]);
   const [before, after] =
     sample === "long"
       ? [DIFF_LONG_BEFORE, DIFF_LONG_AFTER]
@@ -1414,7 +1422,7 @@ const storyDiffLines = (args: PartArgs): string => {
 /** 埋め込んだ HTML の差分のストーリー */
 const storyDiffHtml = (args: PartArgs): string => {
   const sample =
-    DIFF_HTML_SAMPLES[String(args["sample"])] ?? DIFF_HTML_SAMPLES["table"];
+    DIFF_HTML_SAMPLES[textArg(args["sample"])] ?? DIFF_HTML_SAMPLES["table"];
   const result = storyDiff({
     before: sample?.before ?? "",
     after: sample?.after ?? "",
@@ -2431,7 +2439,7 @@ const mapFlowStory = (args: PartArgs): string => {
         "wire-ends",
         "icons-shapes",
         "decision",
-      ].includes(String(args["source"]))
+      ].includes(textArg(args["source"]))
         ? {}
         : {
             ...noteTexts(data.notes),
@@ -2691,7 +2699,7 @@ const commentListProps = (
   ...(typeof args["quoteLines"] === "number"
     ? { quoteLines: args["quoteLines"] }
     : {}),
-  id: String(args["id"] ?? ""),
+  id: textArg(args["id"] ?? ""),
 });
 
 /** コメントの一覧の行の差し込みのストーリーのアプリの外観（モック `docs/mock/refs/866/` の場面 `app-rows`） */
@@ -2808,7 +2816,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       wrapped: MAP_STATE_WRAPPED,
       measured: MAP_STATE_MEASURED,
     };
-    const sample = samples[String(args["sample"])];
+    const sample = samples[textArg(args["sample"])];
     const wrapped = sample !== undefined;
     const diagram = parseStateDiagram(sample ?? MAP_STATE);
     const { data } = parseMapData(wrapped ? "{}" : MAP_STATE_DATA);
@@ -3001,7 +3009,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "map-c4": (args) => {
     const sample =
-      C4_SAMPLES[String(args["kind"] ?? "")] ?? C4_SAMPLES["context"];
+      C4_SAMPLES[textArg(args["kind"] ?? "")] ?? C4_SAMPLES["context"];
     const diagram = parseC4(defined(sample).mermaid);
     const { data } = parseMapData(defined(sample).data);
     const collapsed = jsonList(args["collapsed"]);
@@ -3157,7 +3165,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "diff-toggle": (args) =>
     renderDiffToggle({
-      controls: String(args["controls"] ?? ""),
+      controls: textArg(args["controls"] ?? ""),
       expanded: args["expanded"] === true,
     }),
   "revision-picker": (args) =>
@@ -3166,8 +3174,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         value: args["revisions"],
         is: arrayOf(isDiffRevision),
       }),
-      before: String(args["before"]),
-      after: String(args["after"]),
+      before: textArg(args["before"]),
+      after: textArg(args["after"]),
       ...(args["counts"] === undefined
         ? {}
         : {
@@ -3195,13 +3203,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "diff-side-by-side": (args) =>
     `<div style="container: mdmark / inline-size">${renderDiffSideBySide({
       before: {
-        label: String(args["beforeLabel"] ?? "2026/10/19 16:40 件数を修正する"),
+        label: textArg(
+          args["beforeLabel"] ?? "2026/10/19 16:40 件数を修正する",
+        ),
         ...(typeof args["beforeHeading"] === "string"
           ? { heading: args["beforeHeading"] }
           : {}),
       },
       after: {
-        label: String(args["afterLabel"] ?? "2026/10/20 11:05 追加する"),
+        label: textArg(args["afterLabel"] ?? "2026/10/20 11:05 追加する"),
         ...(typeof args["afterHeading"] === "string"
           ? { heading: args["afterHeading"] }
           : {}),
@@ -3253,7 +3263,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         is: oneOf(["add", "del"] as const),
       }),
       unit,
-      html: String(args["html"] ?? ""),
+      html: textArg(args["html"] ?? ""),
     });
     // 項目と行はリスト・表の中に、ブロックは前後の段落の間に配置し、変えていないブロックと文字の位置が一致することを見せる
     if (unit === "item") {
@@ -3275,7 +3285,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "syntax-warning": (args) =>
     renderSyntaxWarning({
       mark: optionalText(args["mark"]),
-      message: String(args["message"] ?? ""),
+      message: textArg(args["message"] ?? ""),
       items: storyValue({
         value: args["items"],
         is: orUndefined(arrayOf(isWarningItem)),
@@ -3283,8 +3293,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "term-tip": (args) => {
     const html = renderTermTip({
-      text: String(args["text"] ?? ""),
-      id: String(args["id"] ?? ""),
+      text: textArg(args["text"] ?? ""),
+      id: textArg(args["id"] ?? ""),
       meaning: optionalText(args["meaning"]),
       docs: storyValue({
         value: args["docs"],
@@ -3322,7 +3332,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   backlinks: (args) =>
     renderBacklinks({
-      id: String(args["id"] ?? ""),
+      id: textArg(args["id"] ?? ""),
       docs: storyValue({
         value: args["docs"],
         is: arrayOf(
@@ -3393,24 +3403,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "comment-form": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentForm({
-      quote: String(args["quote"] ?? ""),
+      quote: textArg(args["quote"] ?? ""),
       body: optionalText(args["body"]),
       state: storyValue({
         value: args["state"],
         is: orUndefined(oneOf(["idle", "saving", "empty", "failed"] as const)),
       }),
-      id: String(args["id"] ?? ""),
+      id: textArg(args["id"] ?? ""),
     }),
   "comment-mark": (args) =>
     `<p>本文の<span>${renderCommentMark({
-      text: String(args["text"] ?? ""),
+      text: textArg(args["text"] ?? ""),
       expanded: args["expanded"] === true,
       focused: args["focused"] === true,
     })}</span>を読み込む。</p>`,
   "comment-bubble": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentBubble({
-      quote: String(args["quote"] ?? ""),
+      quote: textArg(args["quote"] ?? ""),
       bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
       canEdit: args["canEdit"] === true,
       canRemove: args["canRemove"] === true,
@@ -3434,7 +3444,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "comment-marker": (args) =>
     `<div class="mdmark-comment-margin" style="block-size: 3rem">${renderCommentMarker(
       {
-        quote: String(args["quote"] ?? ""),
+        quote: textArg(args["quote"] ?? ""),
         count: args["count"] === undefined ? 1 : Number(args["count"]),
         current: args["current"] === true,
         ...(args["closed"] === undefined
@@ -3450,7 +3460,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   // 狭い幅で本文の列の右端に重ねた余白のマーカー: 本文の 1 行目の高さに配置する
   "comment-marker-overlaid": (args) =>
     `<div class="mdmark" data-comment-margin="overlay"><div class="mdmark-content"><p>${OVERLAID_PARAGRAPH}</p></div><div class="mdmark-comment-margin">${renderCommentMarker(
-      { quote: String(args["quote"] ?? "") },
+      { quote: textArg(args["quote"] ?? "") },
     ).replace("<button ", '<button style="top: 0.9em" ')}</div></div>`,
   "comment-orphans": (args) =>
     renderCommentOrphans({
@@ -3460,7 +3470,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           objectOf({ required: { quote: isString, body: isString } }),
         ),
       }),
-      id: String(args["id"] ?? ""),
+      id: textArg(args["id"] ?? ""),
     }),
   callout: (args) =>
     renderCallout({
@@ -3520,8 +3530,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   tree: (args) =>
     renderTree({
       nodes: storyValue({ value: args["nodes"], is: arrayOf(isTreeNode) }),
-      source: String(args["source"] ?? ""),
-      open: args["open"] === undefined ? undefined : String(args["open"]),
+      source: textArg(args["source"] ?? ""),
+      open: args["open"] === undefined ? undefined : textArg(args["open"]),
       interactive: args["interactive"] === true,
       copyState: storyValue({
         value: args["copyState"],
@@ -3531,11 +3541,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       wrap: args["wrap"] === true,
       ...(args["language"] === undefined
         ? {}
-        : { language: String(args["language"]).replace(/^""$/, "") }),
+        : { language: textArg(args["language"]).replace(/^""$/, "") }),
     }),
   badge: (args) =>
     renderBadge({
-      label: String(args["label"] ?? ""),
+      label: textArg(args["label"] ?? ""),
       ...(args["color"] === undefined
         ? {}
         : {
@@ -3573,7 +3583,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "text-color": storyTextColor,
   "inline-icon": (args) => {
     const icon = renderInlineIcon({
-      name: String(args["name"] ?? ""),
+      name: textArg(args["name"] ?? ""),
       node: storyValue({
         value: args["node"],
         is: orUndefined(isMdmarkIconNode),
@@ -3587,7 +3597,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     `<p>${renderKbd({ keys: storyValue({ value: args["keys"], is: arrayOf(isString) }) })} を押す。</p>`,
   highlight: (args) =>
     `<p>本文の中の${renderHighlight({
-      html: String(args["html"] ?? ""),
+      html: textArg(args["html"] ?? ""),
       ...(args["color"] === undefined
         ? {}
         : {
@@ -3600,18 +3610,18 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "details-range": (args) =>
     renderCollapsible({
-      title: String(args["title"] ?? ""),
+      title: textArg(args["title"] ?? ""),
       open: args["open"] === true,
-      body: String(args["html"] ?? ""),
+      body: textArg(args["html"] ?? ""),
     }),
   frontmatter: (args) =>
     renderFrontmatter({
-      body: String(args["body"] ?? ""),
+      body: textArg(args["body"] ?? ""),
       open: args["open"] === true,
     }),
   wide: (args) =>
     `<p>範囲の前の段落</p>${renderWide({
-      body: String(args["html"] ?? ""),
+      body: textArg(args["html"] ?? ""),
       state: args["state"] === "narrow" ? "narrow" : "wide",
       toggle: args["toggle"] === true,
     })}`,
@@ -3637,11 +3647,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         is: oneOf(["video", "audio"] as const),
       }),
       src: sampleMedia(args["src"]),
-      alt: String(args["alt"] ?? ""),
+      alt: textArg(args["alt"] ?? ""),
       ...(args["caption"] === undefined
         ? {}
-        : { caption: String(args["caption"]) }),
-      ...(args["width"] === undefined ? {} : { width: String(args["width"]) }),
+        : { caption: textArg(args["caption"]) }),
+      ...(args["width"] === undefined ? {} : { width: textArg(args["width"]) }),
       ...(args["poster"] === undefined
         ? {}
         : { poster: sampleMedia(args["poster"]) }),
@@ -3655,10 +3665,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         is: oneOf(["video", "audio"] as const),
       }),
       src: sampleMedia(args["src"]),
-      alt: String(args["alt"] ?? ""),
+      alt: textArg(args["alt"] ?? ""),
       ...(args["caption"] === undefined
         ? {}
-        : { caption: String(args["caption"]) }),
+        : { caption: textArg(args["caption"]) }),
       ...(args["poster"] === undefined
         ? {}
         : { poster: sampleMedia(args["poster"]) }),
@@ -3674,10 +3684,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         is: oneOf(["video", "audio"] as const),
       }),
       src: sampleMedia(args["src"]),
-      label: String(args["label"] ?? ""),
+      label: textArg(args["label"] ?? ""),
       ...(args["caption"] === undefined
         ? {}
-        : { caption: String(args["caption"]) }),
+        : { caption: textArg(args["caption"]) }),
       ...(args["poster"] === undefined
         ? {}
         : { poster: sampleMedia(args["poster"]) }),
@@ -3690,7 +3700,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   gif: (args) =>
     `<figure class="mdmark-figure mdmark-image">${renderGif({
       src: sampleMedia(args["src"]),
-      alt: String(args["alt"] ?? ""),
+      alt: textArg(args["alt"] ?? ""),
       paused: args["paused"] === true,
       lightbox: args["lightbox"] !== false,
     })}</figure>`,
@@ -3700,8 +3710,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         value: args["kind"],
         is: oneOf(["link", "file"] as const),
       }),
-      href: String(args["href"] ?? ""),
-      title: String(args["title"] ?? ""),
+      href: textArg(args["href"] ?? ""),
+      title: textArg(args["title"] ?? ""),
       ...(args["fileKind"] === undefined
         ? {}
         : {
@@ -3724,15 +3734,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         value: args["kind"],
         is: oneOf(["video", "audio"] as const),
       }),
-      format: String(args["format"] ?? ""),
-      path: String(args["path"] ?? ""),
+      format: textArg(args["format"] ?? ""),
+      path: textArg(args["path"] ?? ""),
     }),
   "code-block": (args) => {
-    const language = String(args["language"] ?? "");
+    const language = textArg(args["language"] ?? "");
     const lines = storyValue({ value: args["lines"], is: arrayOf(isCodeLine) });
     const html = renderCodeBlock({
       language,
-      title: String(args["title"] ?? ""),
+      title: textArg(args["title"] ?? ""),
       lineNumbers: args["lineNumbers"] === true,
       ...(typeof args["lineStart"] === "number"
         ? { lineStart: args["lineStart"] }
@@ -3802,8 +3812,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         value: args["level"],
         is: oneOf([1, 2, 3, 4] as const),
       }),
-      id: String(args["id"]),
-      title: String(args["title"]),
+      id: textArg(args["id"]),
+      title: textArg(args["title"]),
       open: optionalFlag(args["open"]),
       toggle: optionalFlag(args["toggle"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
@@ -3814,11 +3824,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       id: "story-detail",
       row: Number(args["row"]),
       columns,
-      label: String(args["label"]),
+      label: textArg(args["label"]),
       open: optionalFlag(args["open"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     });
-    const head = `<td><span class="mdmark-row-head">${toggle}${String(args["label"])}</span></td>`;
+    const head = `<td><span class="mdmark-row-head">${toggle}${textArg(args["label"])}</span></td>`;
     const cells = Array.from({ length: columns - 1 }, () => "<td>値</td>");
     return `<table><tbody><tr>${head}${cells.join("")}</tr>${row}</tbody></table>`;
   },
@@ -4117,7 +4127,7 @@ export const renderPart = ({
   // `scrollLeft` を持つストーリーは、表を描いた後にその量だけ横にスクロールする（`.storybook/preview.tsx`）
   const scroll =
     typeof args["scrollLeft"] === "number"
-      ? ` data-story-scroll-left="${String(args["scrollLeft"])}"`
+      ? ` data-story-scroll-left="${textArg(args["scrollLeft"])}"`
       : "";
   if (args["transparentBg"] !== true) {
     return `<div class="${className}"${scroll}>${framed}</div>`;
@@ -4216,7 +4226,7 @@ export const main = (): void => {
   const port = Number(process.env["RENDER_PORT"]);
   if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
     console.error(
-      `RENDER_PORT は ${String(MIN_PORT)}〜${String(MAX_PORT)} の整数にする: ${process.env["RENDER_PORT"]}`,
+      `RENDER_PORT は ${String(MIN_PORT)}〜${String(MAX_PORT)} の整数にする: ${String(process.env["RENDER_PORT"])}`,
     );
     process.exitCode = 1;
     return;

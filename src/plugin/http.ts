@@ -118,7 +118,7 @@ export const toRequest = ({
     }
   }
   const method = req.method ?? "GET";
-  const url = `http://${LISTEN_HOST}:${String(port)}${req.url}`;
+  const url = `http://${LISTEN_HOST}:${String(port)}${String(req.url)}`;
   if (BODYLESS_METHODS.includes(method)) {
     return new Request(url, { method, headers });
   }

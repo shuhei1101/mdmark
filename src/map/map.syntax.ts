@@ -147,7 +147,7 @@ const drawnTokens = ({
   const out = [
     ownBlock({
       state,
-      html: `<div class="mdmark-map" data-map="${String(number)}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest })}>`,
+      html: `<div class="mdmark-map" data-map="${String(number)}" data-map-kind="${String(structure.kind)}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest })}>`,
       source: openToken,
     }),
     fence,

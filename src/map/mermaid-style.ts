@@ -257,7 +257,7 @@ const rgbOf = (color: string): [number, number, number] | undefined => {
   const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])(?:[0-9a-f])?$/.exec(hex);
   if (short) {
     const channel = (digit: string | undefined): number =>
-      Number.parseInt(`${digit}${digit}`, 16);
+      Number.parseInt(`${String(digit)}${String(digit)}`, 16);
     return [channel(short[1]), channel(short[2]), channel(short[3])];
   }
   const long =

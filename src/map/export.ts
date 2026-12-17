@@ -107,7 +107,7 @@ const createDefaultStyles = (): DefaultStyles => {
   doc.body.append(svgRoot);
   const cache = new Map<string, CSSStyleDeclaration>();
   const of = (element: Element) => {
-    const key = `${element.namespaceURI}|${element.localName}`;
+    const key = `${String(element.namespaceURI)}|${element.localName}`;
     const known = cache.get(key);
     if (known !== undefined) return known;
     const sample = doc.createElementNS(element.namespaceURI, element.localName);

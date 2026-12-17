@@ -159,7 +159,7 @@ const figureTarget = ({
 
 /** `#fig-{ID}` のリンクの ID を取り出す */
 const referencedId = (value: unknown): string | undefined => {
-  const href = String(value ?? "");
+  const href = typeof value === "string" ? value : "";
   if (!href.startsWith(FIGURE_HREF_PREFIX)) {
     return undefined;
   }

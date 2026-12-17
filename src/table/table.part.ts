@@ -3873,7 +3873,7 @@ const columnAttributes = ({
       name: "width",
       values: ranges.map(
         (range) =>
-          `${String(range.column)}:${range.min ?? ""}-${range.max ?? ""}`,
+          `${String(range.column)}:${String(range.min ?? "")}-${String(range.max ?? "")}`,
       ),
     },
   )}`;

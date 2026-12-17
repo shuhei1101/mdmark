@@ -58,9 +58,9 @@ test("test_assign_heading_ids", () => {
     ["使用方法", "使用方法"],
     ["使用方法-1", "使用方法"],
   ]) {
-    expect(html).toContain(`id="${id}"`);
+    expect(html).toContain(`id="${String(id)}"`);
     expect(html).toContain(
-      `<a class="mdmark-anchor" href="#${id}" aria-label="「${text}」へのリンク">`,
+      `<a class="mdmark-anchor" href="#${String(id)}" aria-label="「${String(text)}」へのリンク">`,
     );
   }
 });

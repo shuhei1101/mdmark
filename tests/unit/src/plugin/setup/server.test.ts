@@ -159,7 +159,9 @@ test.skipIf(!hasTmux)(
     expect(result.launcher).toBe("tmux");
     expect(result.changes).toEqual([]);
     expect(result.session).toBe("mdmark-mcp");
-    expect(result.url).toBe(`http://127.0.0.1:${env["MDMARK_PORT"]}/mcp`);
+    expect(result.url).toBe(
+      `http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`,
+    );
     // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
     expect(result.tools).toEqual(
       expect.arrayContaining(["build_site", "check", "export_html"]),
@@ -187,7 +189,9 @@ test("test_start_server_when_launcher_missing", async () => {
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 2 });
-  await expect(result).rejects.toThrow(`MDMARK_PORT=${env["MDMARK_PORT"]}`);
+  await expect(result).rejects.toThrow(
+    `MDMARK_PORT=${String(env["MDMARK_PORT"])}`,
+  );
   await expect(result).rejects.toThrow("serve");
 });
 
@@ -371,8 +375,8 @@ type FakeResponse = { code: number; stdout?: string };
 
 /** 応答を引くキー（systemctl は 2 つ目の引数、tmux は 1 つ目の引数を添える） */
 const commandKey = ({ command, args }: { command: string; args: string[] }) => {
-  if (command === "systemctl") return `systemctl ${args[1]}`;
-  return command === "tmux" ? `tmux ${args[0]}` : command;
+  if (command === "systemctl") return `systemctl ${String(args[1])}`;
+  return command === "tmux" ? `tmux ${String(args[0])}` : command;
 };
 
 /** キーごとの応答から、偽のコマンドの応答を作る（キーに無いコマンドは 0 で終える） */
@@ -617,7 +621,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   // 実行
   const result = await startServer({
     ...options,
-    env: { ...env, PATH: `/extra/bin:${env["PATH"]}` },
+    env: { ...env, PATH: `/extra/bin:${String(env["PATH"])}` },
     writeFile: write,
   });
   // 検証

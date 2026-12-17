@@ -137,8 +137,8 @@ export const assignHeadingIds = (state: StateCore): void => {
       state,
       index: state.tokens.indexOf(entry.open),
       warning: {
-        mark: `{#${entry.name}}`,
-        message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
+        mark: `{#${String(entry.name)}}`,
+        message: `見出しの名前 \`${String(entry.name)}\` がほかの見出しと重なっています。別の名前にしてください。`,
         source: entry.open,
       },
     });

@@ -127,7 +127,7 @@ const waitUntilReady = async ({
 /** 部品の描画のインターフェースと Storybook を空きポートで起動し、立った Storybook の URL と止める関数を返却する */
 const startOnce = async (): Promise<{ url: string; stopAll: () => void }> => {
   const [renderPort, storybookPort] = await findFreePorts(2);
-  const url = `http://${HOST}:${storybookPort}`;
+  const url = `http://${HOST}:${String(storybookPort)}`;
   const render = start({
     command: process.execPath,
     args: ["scripts/storybook-render.ts"],
@@ -148,7 +148,7 @@ const startOnce = async (): Promise<{ url: string; stopAll: () => void }> => {
       "-p",
       String(storybookPort),
     ],
-    env: { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
+    env: { RENDER_ORIGIN: `http://${HOST}:${String(renderPort)}` },
   });
   const stopAll = () => {
     stop(storybook.child);

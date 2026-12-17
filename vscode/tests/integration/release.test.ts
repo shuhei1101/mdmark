@@ -39,7 +39,7 @@ const runScript = async ({
         // 拡張機能ホストの PATH の先頭は古い Node のことがあるため、テストの入口と同じ Node を先頭にする
         env: {
           ...process.env,
-          PATH: `${process.env["MDMARK_TEST_NODE_DIR"]}${delimiter}${process.env["PATH"]}`,
+          PATH: `${String(process.env["MDMARK_TEST_NODE_DIR"])}${delimiter}${String(process.env["PATH"])}`,
         },
       },
     );

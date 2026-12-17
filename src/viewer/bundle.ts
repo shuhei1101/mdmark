@@ -313,7 +313,7 @@ export const startBundle = ({
       event.target instanceof Element ? event.target.closest("a") : null;
     const href = link?.getAttribute("href");
     if (
-      href?.startsWith(`${DOC_HASH_PREFIX}${currentPath}#`) &&
+      href?.startsWith(`${DOC_HASH_PREFIX}${String(currentPath)}#`) &&
       isPlainClick(event)
     ) {
       event.preventDefault();

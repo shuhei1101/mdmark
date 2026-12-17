@@ -124,7 +124,7 @@ const readPartModule = async <Name extends PartName>({
       (key) => typeof module[key] !== "function",
     );
     throw new Error(
-      `モジュールが ${exported} を export していません: ${name}`,
+      `モジュールが ${String(exported)} を export していません: ${name}`,
       {
         cause: url,
       },

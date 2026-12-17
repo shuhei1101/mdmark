@@ -31,7 +31,7 @@ const dataTable = ({
     "",
     "| 名前 | 値 |",
     "| --- | --- |",
-    ...values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
+    ...values.map((...[value, i]) => `| ${String("abc"[i])} | ${value} |`),
     "",
     "<!-- /table -->",
     "",
@@ -152,7 +152,7 @@ const dataTableWithCopy = (values: string[]): string => {
     "",
     "| 名前 | 値 |",
     "| --- | --- |",
-    ...values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
+    ...values.map((...[value, i]) => `| ${String("abc"[i])} | ${value} |`),
     "",
     "<!-- /table -->",
     "",
@@ -994,7 +994,7 @@ test("test_attach_tables_when_pinned", async () => {
     defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[0];
   const thirdCell =
     defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
-  expect(thirdCell?.style.left).toBe(`${firstCell?.offsetWidth}px`);
+  expect(thirdCell?.style.left).toBe(`${String(firstCell?.offsetWidth)}px`);
   // 実行・検証: もう一度押すと 3 列目だけを解除する
   defined(widePins[2]).click();
   expect(stickyColumns(defined(wide)).slice(0, 4)).toEqual([
@@ -1895,7 +1895,7 @@ test("test_attach_tables_when_row_link_copied", async () => {
   // 検証: 解決済みの絶対 URL をコピーし、通知を出す
   expect(writeText).toHaveBeenNthCalledWith(
     1,
-    `${base}#${encodeURIComponent("みかん")}`,
+    `${String(base)}#${encodeURIComponent("みかん")}`,
   );
   expect(noticeOf("みかん").dataset["state"]).toBe("copied");
   expect(noticeOf("みかん").textContent).toBe("リンクをコピーしました");
@@ -1976,7 +1976,7 @@ test("test_attach_tables_when_nested_table", async () => {
   );
   const { root } = createRoot(
     [
-      `<!-- table: {"kind": "data", "columns": {"${wideHeaders[0]}": {"filter": {}}}} -->`,
+      `<!-- table: {"kind": "data", "columns": {"${String(wideHeaders[0])}": {"filter": {}}}} -->`,
       "",
       `| ${wideHeaders.join(" | ")} |`,
       `| ${wideHeaders.map(() => "---").join(" | ")} |`,
