@@ -211,7 +211,7 @@ export const scopeCss = ({
   /** 範囲の通し番号 */
   scope: number;
 }): string => {
-  const root = `.mdmark-html[data-html-scope="${scope}"]`;
+  const root = `.mdmark-html[data-html-scope="${String(scope)}"]`;
   return scopeRules({ css: stripComments(css), root }).replace(
     /<\/style/gi,
     "<\\/style",

@@ -48,7 +48,7 @@ for (const url of data.extensions) {
 
 /** 印刷を待つ処理。外部ライブラリのマーカーの場所が無くなり、フォントを読み込み終えたら 1 回だけ `window.print()` を呼ぶ。待ちの上限を超えたらそのまま呼ぶ */
 const PRINT_SCRIPT = `
-const PRINT_WAIT_MS = ${PRINT_WAIT_MS};
+const PRINT_WAIT_MS = ${String(PRINT_WAIT_MS)};
 let printed = false;
 let fontsReady = false;
 const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;

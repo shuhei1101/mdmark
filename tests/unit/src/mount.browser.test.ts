@@ -358,16 +358,18 @@ test("test_mount_when_extension_definition", async () => {
   );
   resetExtensions();
   const received: unknown[] = [];
-  const load = vi.fn(async () => ({
-    draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
-      const { definition } = value satisfies { definition?: unknown };
-      received.push(definition);
-      const { title, items } = unchecked<{ title: string; items: string[] }>(
-        definition,
-      );
-      slot.textContent = `${title} ${items.length}`;
-    },
-  }));
+  const load = vi.fn(() =>
+    Promise.resolve({
+      draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
+        const { definition } = value satisfies { definition?: unknown };
+        received.push(definition);
+        const { title, items } = unchecked<{ title: string; items: string[] }>(
+          definition,
+        );
+        slot.textContent = `${title} ${String(items.length)}`;
+      },
+    }),
+  );
   registerExtension({ name: "greet", directive: "greet", load });
   const el = createElement();
   try {
@@ -399,7 +401,7 @@ test("test_mount_when_extension_definition_invalid", async () => {
     "../../../src/extensions.ts"
   );
   resetExtensions();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   const validate = vi.fn(() => ({ value: { options: {} } }));
   registerExtension({
     name: "greet",
@@ -510,11 +512,11 @@ test("test_mount_when_diff_source", async () => {
   const el = createElement();
   const revisionsCalls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return [];
+      return Promise.resolve([]);
     },
-    content: async () => "",
+    content: () => Promise.resolve(""),
   };
   // 実行
   const handle = await mountTracked({
@@ -552,8 +554,8 @@ test("test_mount_when_diff_source_without_doc_id", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const diffSource = {
-    revisions: async () => [],
-    content: async () => "",
+    revisions: () => Promise.resolve([]),
+    content: () => Promise.resolve(""),
   };
   const { mount } = await loadMount();
   // 実行・検証
@@ -569,14 +571,15 @@ test("test_mount_when_comment_store_without_doc_id", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const commentStore = {
-    load: async () => [],
-    save: async () => ({
-      id: "c1",
-      quote: "a",
-      prefix: "",
-      suffix: "",
-      body: "b",
-    }),
+    load: () => Promise.resolve([]),
+    save: () =>
+      Promise.resolve({
+        id: "c1",
+        quote: "a",
+        prefix: "",
+        suffix: "",
+        body: "b",
+      }),
   };
   const { mount } = await loadMount();
   // 実行・検証
@@ -597,12 +600,13 @@ test("test_mount_when_diff_html_has_chart", async () => {
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
   };
   const diffSource = {
-    revisions: async () => [
-      { id: "r2", at: "2026-10-19T07:40:00Z" },
-      { id: "r1", at: "2026-10-18T00:12:00Z" },
-    ],
-    content: async ({ revisionId }: { revisionId: string }) =>
-      contents[revisionId] ?? "",
+    revisions: () =>
+      Promise.resolve([
+        { id: "r2", at: "2026-10-19T07:40:00Z" },
+        { id: "r1", at: "2026-10-18T00:12:00Z" },
+      ]),
+    content: ({ revisionId }: { revisionId: string }) =>
+      Promise.resolve(contents[revisionId] ?? ""),
   };
   await mountTracked({
     el,
@@ -636,12 +640,13 @@ test("test_mount_when_diff_preview_zoomed", async () => {
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
   };
   const diffSource = {
-    revisions: async () => [
-      { id: "r2", at: "2026-10-19T07:40:00Z" },
-      { id: "r1", at: "2026-10-18T00:12:00Z" },
-    ],
-    content: async ({ revisionId }: { revisionId: string }) =>
-      contents[revisionId] ?? "",
+    revisions: () =>
+      Promise.resolve([
+        { id: "r2", at: "2026-10-19T07:40:00Z" },
+        { id: "r1", at: "2026-10-18T00:12:00Z" },
+      ]),
+    content: ({ revisionId }: { revisionId: string }) =>
+      Promise.resolve(contents[revisionId] ?? ""),
   };
   await mountTracked({
     el,
@@ -920,11 +925,11 @@ test("test_mount_when_diff_mode_open", async () => {
   const el = createElement();
   const revisionsCalls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async () => "",
+    content: () => Promise.resolve(""),
   };
   const expanded = () =>
     el.querySelector(".mdmark-diff-toggle")?.getAttribute("aria-expanded");
@@ -966,13 +971,13 @@ test("test_mount_when_diff_controls_hidden", async () => {
       revisionsCalls,
       contentCalls,
       source: {
-        revisions: async (docId: string) => {
+        revisions: (docId: string) => {
           revisionsCalls.push(docId);
-          return DIFF_REVISIONS;
+          return Promise.resolve(DIFF_REVISIONS);
         },
-        content: async (target: { docId: string; revisionId: string }) => {
+        content: (target: { docId: string; revisionId: string }) => {
           contentCalls.push(target.revisionId);
-          return contents[target.revisionId] ?? "";
+          return Promise.resolve(contents[target.revisionId] ?? "");
         },
       },
     };
@@ -1021,13 +1026,13 @@ test("test_mount_when_diff_blocks", async () => {
   const revisionsCalls: string[] = [];
   const contentCalls: { docId: string; revisionId: string }[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async (target: { docId: string; revisionId: string }) => {
+    content: (target: { docId: string; revisionId: string }) => {
       contentCalls.push(target);
-      return contents[target.revisionId] ?? "";
+      return Promise.resolve(contents[target.revisionId] ?? "");
     },
   };
   // 実行
@@ -1071,9 +1076,9 @@ test("test_mount_when_diff_blocks_with_hash", async () => {
     r2: after,
   };
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
-    content: async (target: { docId: string; revisionId: string }) =>
-      contents[target.revisionId] ?? "",
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
+    content: (target: { docId: string; revisionId: string }) =>
+      Promise.resolve(contents[target.revisionId] ?? ""),
   };
   // 実行
   await mountTracked({
@@ -1099,7 +1104,7 @@ test("test_mount_when_diff_blocks_stale", async () => {
   const el = createElement();
   const pending: { revisionId: string; resolve: (text: string) => void }[] = [];
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
     content: ({ revisionId }: { revisionId: string }) =>
       new Promise<string>((resolve) => {
         pending.push({ revisionId, resolve });
@@ -1155,9 +1160,9 @@ test("test_mount_when_diff_blocks_failed", async () => {
   const el = createElement();
   const error = new Error("本文を返却できない");
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
-    content: async () => {
-      throw error;
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
+    content: () => {
+      return Promise.reject(error);
     },
   };
   // 実行: 例外を投げない
@@ -1255,13 +1260,13 @@ test("test_mount_when_base_with_diff_source", async () => {
   // 準備
   const calls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       calls.push(`revisions:${docId}`);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async ({ revisionId }: { revisionId: string }) => {
+    content: ({ revisionId }: { revisionId: string }) => {
       calls.push(`content:${revisionId}`);
-      return "";
+      return Promise.resolve("");
     },
   };
   const blocksEl = createElement();
@@ -1421,8 +1426,8 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const commentStore = unchecked<MountOptions["commentStore"]>({
-    load: async () => [],
-    save: async () => ({
+    load: () => [],
+    save: () => ({
       id: "c1",
       quote: "a",
       prefix: "",
@@ -1486,7 +1491,7 @@ export async function attachComments() {
         markdown: "本文",
         config: { features: { comments: true } },
         docId: "guide",
-        commentStore: { load: async () => [], save: vi.fn() },
+        commentStore: { load: () => Promise.resolve([]), save: vi.fn() },
       },
     });
     // 実行
@@ -1797,8 +1802,8 @@ test("test_mount_when_comments_without_side_toc", async () => {
           markdown: "見出しの無い段落\n",
           config: { features: { comments: true } },
           commentStore: {
-            load: async () => [],
-            save: async ({ comment }) => ({ ...comment, id: "c1" }),
+            load: () => Promise.resolve([]),
+            save: ({ comment }) => Promise.resolve({ ...comment, id: "c1" }),
           },
           docId: "doc",
         },

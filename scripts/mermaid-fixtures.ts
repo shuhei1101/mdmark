@@ -174,7 +174,7 @@ export const writeMermaidFixtures = async ({
       const source = sources[Number(position)];
       if (source === undefined) {
         throw new Error(
-          `モックに ${Number(position) + 1} 番目の mermaid のソースがありません`,
+          `モックに ${String(Number(position) + 1)} 番目の mermaid のソースがありません`,
         );
       }
       const { screen } = await draw({ source, dark: false });

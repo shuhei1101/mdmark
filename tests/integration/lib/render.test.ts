@@ -775,7 +775,7 @@ test("test_normal_when_table_long_columns", async () => {
     "| --- | --- | --- | --- |",
     ...[1, 2].map(
       (no) =>
-        `| 名前${no} | ${wide(120)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(80)} |`,
+        `| 名前${String(no)} | ${wide(120)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(80)} |`,
     ),
     "",
     "<!-- /table -->",
@@ -1045,7 +1045,7 @@ test("test_normal_when_raw_html_imitates_syntax", async () => {
 test("test_normal_when_extension_mark", async () => {
   // 準備
   const { render, registerExtension } = await loadBuilt();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   const validate = vi.fn(() => ({ value: { options: {} } }));
   registerExtension({
     name: "greet",
@@ -1130,7 +1130,7 @@ const withoutIntlSegmenter = async (
 
 // `Intl.Segmenter` を持たない環境でも配布物を読み込め、英数字の単語の一部に下線を付けずに用語を照合する（正常系）
 test("test_normal_when_no_intl_segmenter", async () => {
-  await withoutIntlSegmenter(async (built) => {
+  await withoutIntlSegmenter((built) => {
     // 準備
     const index: MdmarkIndex = {
       schema: 2,
@@ -1155,6 +1155,7 @@ test("test_normal_when_no_intl_segmenter", async () => {
     ).toHaveLength(1);
     expect(html).toContain(">ワークスペース</span>");
     expect(html).toContain("を WSL に配置する");
+    return Promise.resolve();
   });
 });
 
@@ -1336,7 +1337,7 @@ test("test_normal_when_diagram_sanitized", async () => {
 test("test_normal_when_extension_definition", async () => {
   // 準備
   const { render, registerExtension } = await loadBuilt();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   registerExtension({ name: "plan", directive: "plan", load });
   const one = wrapDirective({ directive: "plan", json: '{"title": "段取り"}' });
   const two = [
@@ -2918,11 +2919,11 @@ const twoSeriesChart = (type: string): Record<string, unknown> => {
 const lineChart = (count: number): Record<string, unknown> => {
   return {
     type: "line",
-    title: `${count} つの系列`,
+    title: `${String(count)} つの系列`,
     x: { label: "週", ticks: ["1", "2", "3"] },
     y: { label: "件" },
     series: Array.from({ length: count }, (...[_, index]) => ({
-      name: `窓口${index + 1}`,
+      name: `窓口${String(index + 1)}`,
       points: [index, index + 1, index + 2],
     })),
   };
@@ -3308,8 +3309,8 @@ test("test_normal_when_chart_types_added", async () => {
   );
   // 6 つの系列の折れ線: 系列 1〜6 と凡例の 6 つの名前
   for (let index = 1; index <= 6; index += 1) {
-    expect(six).toContain(`data-series="${index}"`);
-    expect(six).toContain(`窓口${index}`);
+    expect(six).toContain(`data-series="${String(index)}"`);
+    expect(six).toContain(`窓口${String(index)}`);
   }
 });
 
@@ -3320,7 +3321,7 @@ test("test_normal_when_chart_series_too_many", async () => {
   const manyItems = {
     ...DONUT_CHART,
     items: Array.from({ length: 7 }, (...[_, index]) => ({
-      name: `種類${index + 1}`,
+      name: `種類${String(index + 1)}`,
       value: index + 1,
     })),
   };
@@ -3563,9 +3564,9 @@ test("test_normal_when_footnotes", async () => {
   );
   expect(items).toEqual(["mdmark-fn-1", "mdmark-fn-2"]);
   for (const number of [1, 2]) {
-    expect(innerHtml({ html, needle: `id="mdmark-fn-${number}"` })).toContain(
-      `href="#mdmark-fnref-${number}-0"`,
-    );
+    expect(
+      innerHtml({ html, needle: `id="mdmark-fn-${String(number)}"` }),
+    ).toContain(`href="#mdmark-fnref-${String(number)}-0"`);
   }
   expect(html).not.toContain("[^src]");
   expect(html).not.toContain("^[");
@@ -3897,7 +3898,7 @@ test("test_normal_when_wrap", async () => {
 /** 1〜12 行目に `const v{行} = {行};` を持つ `src/app.ts` の本文 */
 const APP_TS = Array.from(
   { length: 12 },
-  (...[_, index]) => `const v${index + 1} = ${index + 1};`,
+  (...[_, index]) => `const v${String(index + 1)} = ${String(index + 1)};`,
 ).join("\n");
 
 /** `共通/手順.md`（準備・実行・片付け。実行の下に表と `../src/app.ts#L1` の取り込み） */
@@ -5152,7 +5153,7 @@ test("test_normal_when_map_written_wrongly", async () => {
     `<!-- map -->\n\n\`\`\`mermaid\nflowchart LR\n  A --> B\n\`\`\`\n\n<!-- map-data: {"version": 1} -->\n\n<!-- map-data: {"version": 1} -->\n\n<!-- /map -->\n`,
   ];
   const markdown = parts
-    .map((...[part, index]) => `段落 P${index + 1}\n\n${part}`)
+    .map((...[part, index]) => `段落 P${String(index + 1)}\n\n${part}`)
     .join("\n");
   // 実行
   const html = render({ markdown: `${markdown}\n段落 END\n` });
@@ -5242,7 +5243,7 @@ test("test_normal_when_legacy_embed_args", async () => {
   registerExtension({
     name: "greet",
     directive: "greet-legacy",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = [
     "前の段落",
@@ -5306,7 +5307,7 @@ test("test_normal_when_legacy_marks", async () => {
       "```ts",
       ...Array.from(
         { length: 6 },
-        (...[_, index]) => `const v${index} = ${index};`,
+        (...[_, index]) => `const v${String(index)} = ${String(index)};`,
       ),
       "```",
       "",

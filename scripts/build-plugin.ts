@@ -87,7 +87,7 @@ export const checkGuideSource = async ({
         const page = item?.page;
         if (typeof page === "string" && !existsSync(join(root, page))) {
           problems.push(
-            `${GUIDE_SOURCE}:guides[${position}].page: ${page} が無い`,
+            `${GUIDE_SOURCE}:guides[${String(position)}].page: ${page} が無い`,
           );
         }
       },

@@ -310,7 +310,7 @@ const copyTargetOf = ({
   const stem = basename(file, extension);
   let name = `external/${stem}${extension}`;
   for (let count = 1; used.has(name); count += 1) {
-    name = `external/${stem}-${count}${extension}`;
+    name = `external/${stem}-${String(count)}${extension}`;
   }
   return name;
 };

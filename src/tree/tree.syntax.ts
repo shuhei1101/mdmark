@@ -150,7 +150,7 @@ const tooDeepWarning = ({
   warningBlock({
     state,
     warning: {
-      message: `ファイルツリーの ${result.line} 行目が、上の行より ${result.depth} 階層深く記載されていて読み込めません。罫線の階層を 1 階層ずつ深くしてください。コードブロックのまま描いています。`,
+      message: `ファイルツリーの ${String(result.line)} 行目が、上の行より ${String(result.depth)} 階層深く記載されていて読み込めません。罫線の階層を 1 階層ずつ深くしてください。コードブロックのまま描いています。`,
     },
   });
 

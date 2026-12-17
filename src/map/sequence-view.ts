@@ -158,7 +158,7 @@ const placeInsertLine = ({
   const base = container.getBoundingClientRect();
   const scale = base.width / (container.offsetWidth || base.width || 1);
   const edge = to < at ? rect.left - 8 : rect.right + 8;
-  marker.style.left = `${(edge - base.left) / (scale || 1)}px`;
+  marker.style.left = `${String((edge - base.left) / (scale || 1))}px`;
   marker.hidden = false;
 };
 
@@ -176,7 +176,7 @@ const hoverPacketLayer = ({
   layer.setAttribute("data-packet-palette", style.palette);
   layer.innerHTML = renderPackets([
     {
-      owner: `data-message="${at}"`,
+      owner: `data-message="${String(at)}"`,
       d: wire.getAttribute("d") ?? "",
       length: wire.getTotalLength(),
       mark: resolvePacketMark({
@@ -335,12 +335,12 @@ export const attachMapSequence = ({
     const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
     if (stage) {
       stage.innerHTML = html;
-      stage.style.width = `${width}px`;
-      stage.style.height = `${height}px`;
+      stage.style.width = `${String(width)}px`;
+      stage.style.height = `${String(height)}px`;
     }
     if (sizer) {
-      sizer.style.width = `${width}px`;
-      sizer.style.height = `${height}px`;
+      sizer.style.width = `${String(width)}px`;
+      sizer.style.height = `${String(height)}px`;
     }
     replaceTips({ figure, tips });
     linkAnnotationOwners(range);
@@ -416,7 +416,7 @@ export const attachMapSequence = ({
           : (config.map.kinds[item.type] ?? PARTICIPANT_TYPE_KINDS[item.type]),
     ]),
   );
-  const frameId = `map-${index}`;
+  const frameId = `map-${String(index)}`;
   const terms = termsOf(range);
   const notes = noteTexts(data.notes);
   const annotations = readMapAnnotations({ range, notes: data.notes });
@@ -716,7 +716,7 @@ export const attachMapSequence = ({
         reordering = true;
         clearHover();
       }
-      head.style.translate = `${move.clientX - startX}px 0`;
+      head.style.translate = `${String(move.clientX - startX)}px 0`;
       to = nearestColumn({ rects, x: move.clientX });
       if (marker)
         placeInsertLine({
@@ -768,11 +768,12 @@ export const attachMapSequence = ({
     const at = Number(hit?.dataset["message"]);
     const message = sequence.messages[at];
     const wire = figure.querySelector<SVGPathElement>(
-      `path.mdmark-diagram-wire[data-message="${at}"]`,
+      `path.mdmark-diagram-wire[data-message="${String(at)}"]`,
     );
     if (!hit || !message || !wire) return;
     const svg = wire.ownerSVGElement;
-    if (!svg || svg.querySelector(`.map-packet[data-message="${at}"]`)) return;
+    if (!svg || svg.querySelector(`.map-packet[data-message="${String(at)}"]`))
+      return;
     svg.append(
       hoverPacketLayer({
         wire,

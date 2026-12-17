@@ -125,8 +125,8 @@ test("test_export_map_svg", async () => {
   // 検証
   expect(image.width).toBe(width);
   expect(image.height).toBe(height);
-  expect(image.svg).toContain(`width="${width}"`);
-  expect(image.svg).toContain(`height="${height}"`);
+  expect(image.svg).toContain(`width="${String(width)}"`);
+  expect(image.svg).toContain(`height="${String(height)}"`);
   expect(image.svg).not.toMatch(/href="https?:/);
   expect(image.svg).not.toMatch(/url\((?!\s*["']?#)/);
   expect(image.svg).not.toContain("var(");

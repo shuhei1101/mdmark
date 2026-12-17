@@ -593,7 +593,7 @@ const overflowTablistHtml = (selected: number): string => {
   const buttons = Array.from(
     { length: 7 },
     (...[_, index]) =>
-      `<button class="mdmark-tab" type="button" role="tab" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}" style="flex: none; width: 100px">第 ${index + 1} 章</button>`,
+      `<button class="mdmark-tab" type="button" role="tab" aria-selected="${String(index === selected)}" tabindex="${String(index === selected ? 0 : -1)}" style="flex: none; width: 100px">第 ${String(index + 1)} 章</button>`,
   ).join("");
   return `<div class="mdmark-tabs"><div class="mdmark-tablist" role="tablist" style="display: flex; flex-wrap: nowrap; overflow-x: auto; width: 320px; padding: 0">${buttons}</div></div>`;
 };
@@ -649,7 +649,7 @@ const tabAt = ({
 }): HTMLElement => {
   const tab = tablist.querySelectorAll<HTMLElement>('[role="tab"]')[index];
   if (!tab) {
-    throw new Error(`タブが無い: ${index}`);
+    throw new Error(`タブが無い: ${String(index)}`);
   }
   return tab;
 };
@@ -825,7 +825,7 @@ const manyTabsHtml = (attribute: string): string => {
   const panels = Array.from(
     { length: 7 },
     (...[_, index]) =>
-      `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${index + 1} 章 とても長いタブ名</p><p>第 ${index + 1} 章の中身</p></div>`,
+      `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${String(index + 1)} 章 とても長いタブ名</p><p>第 ${String(index + 1)} 章の中身</p></div>`,
   ).join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;
 };
@@ -842,7 +842,7 @@ const expectRevealedInWrap = ({
 }): void => {
   const tablist = lists[index];
   if (!tablist) {
-    throw new Error(`並びが無い: ${index}`);
+    throw new Error(`並びが無い: ${String(index)}`);
   }
   expect(tablist.parentElement?.classList.contains("mdmark-tablist-wrap")).toBe(
     true,

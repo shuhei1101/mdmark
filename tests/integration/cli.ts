@@ -419,7 +419,7 @@ export const openWithCsp = async ({
       errors.push(message.text());
     }
   });
-  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.goto(`http://127.0.0.1:${String(port)}/`);
   return {
     page,
     violations: () =>

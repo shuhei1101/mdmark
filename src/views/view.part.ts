@@ -87,7 +87,7 @@ const switchButton = ({
   const disabled = disabledBy
     ? ` disabled aria-describedby="${escapeHtml(disabledBy)}"`
     : "";
-  return `<button class="mdmark-view-switch-item" type="button" data-mode="${mode}" aria-pressed="${mode === current}"${disabled}>${viewIcon(mode)}${label}</button>`;
+  return `<button class="mdmark-view-switch-item" type="button" data-mode="${mode}" aria-pressed="${String(mode === current)}"${disabled}>${viewIcon(mode)}${label}</button>`;
 };
 
 /** 「ボード」「表」の切り替えの HTML を返却する */
@@ -151,7 +151,7 @@ const renderCard = ({
   const pressable =
     key === undefined
       ? ""
-      : ` data-key="${escapeHtml(key)}" tabindex="${first ? 0 : -1}"`;
+      : ` data-key="${escapeHtml(key)}" tabindex="${String(first ? 0 : -1)}"`;
   const selectedAttribute = selected ? ' aria-current="true"' : "";
   const content =
     cardSlots && key !== undefined

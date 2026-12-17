@@ -536,7 +536,7 @@ const applyAndCheck = async ({
       io.stderr(formatCheckIssue(issue));
     }
     io.stderr(
-      `点検のずれが ${issues.length} 件あるため、コピーから戻しました。バージョンは書き換えていません。`,
+      `点検のずれが ${String(issues.length)} 件あるため、コピーから戻しました。バージョンは書き換えていません。`,
     );
     return false;
   } catch (error) {

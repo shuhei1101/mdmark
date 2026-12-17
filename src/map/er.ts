@@ -141,7 +141,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の erDiagram の記法（\`{テーブル} ||--o{ {テーブル} : "{ラベル}"\` など）で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の erDiagram の記法（\`{テーブル} ||--o{ {テーブル} : "{ラベル}"\` など）で記載してください。`,
 });
 
 /** テーブルの `{` の中の列の行を読む（読めなければ `undefined`） */
@@ -332,7 +332,7 @@ const readRelationLine = ({
     if (!reading.groups.some((group) => group.id === name))
       tableOf({ reading, name });
   reading.relations.push({
-    id: `r${reading.relations.length + 1}`,
+    id: `r${String(reading.relations.length + 1)}`,
     ...relation,
   });
   return true;

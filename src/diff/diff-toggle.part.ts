@@ -11,5 +11,5 @@ export const renderDiffToggle = ({
   /** 差分を開いているか（既定 `false`） */
   expanded?: boolean;
 }): string => {
-  return `<div class="mdmark-diff-bar"><button type="button" class="mdmark-diff-toggle" aria-expanded="${expanded}" aria-controls="${escapeHtml(controls)}">${iconSvg("file-diff")}変更表示</button></div>`;
+  return `<div class="mdmark-diff-bar"><button type="button" class="mdmark-diff-toggle" aria-expanded="${String(expanded)}" aria-controls="${escapeHtml(controls)}">${iconSvg("file-diff")}変更表示</button></div>`;
 };

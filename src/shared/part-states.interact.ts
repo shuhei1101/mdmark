@@ -56,7 +56,7 @@ export const partKey = ({
       (candidate) => sectionIdOf({ root, element: candidate }) === section,
     )
     .indexOf(part);
-  const key = `${kind}|${section}|${index}`;
+  const key = `${kind}|${section}|${String(index)}`;
   return inner === undefined ? key : `${key}|${inner}`;
 };
 

@@ -18,7 +18,7 @@ test("test_normal", async () => {
   const client = await connectUrl(serve.url);
   const { tools } = await client.listTools();
   // 検証
-  expect(serve.stdout()).toContain(`http://127.0.0.1:${port}/mcp`);
+  expect(serve.stdout()).toContain(`http://127.0.0.1:${String(port)}/mcp`);
   const instructions = client.getInstructions() ?? "";
   const prompts = await loadServerPrompts({
     root: REPOSITORY_ROOT,

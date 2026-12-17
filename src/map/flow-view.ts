@@ -260,7 +260,7 @@ const textMeasurerOf = (
     measureText: (text) => {
       const known = widths.get(text);
       if (known !== undefined) return known;
-      font ??= `400 ${LABEL_METRICS.nameSize}px ${getComputedStyle(range).fontFamily}`;
+      font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
       context.font = font;
       const width = context.measureText(text).width;
       widths.set(text, width);
@@ -271,7 +271,7 @@ const textMeasurerOf = (
       widths = new Map();
       font = undefined;
       return [...before].some(([text, width]) => {
-        font ??= `400 ${LABEL_METRICS.nameSize}px ${getComputedStyle(range).fontFamily}`;
+        font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
         context.font = font;
         return context.measureText(text).width !== width;
       });
@@ -376,7 +376,7 @@ const frameIdOf = ({
 }: {
   index: number;
   modal: boolean;
-}): string => (modal ? `map-${index}-modal` : `map-${index}`);
+}): string => (modal ? `map-${String(index)}-modal` : `map-${String(index)}`);
 
 /** 絶対配置でなく、`display` が `none` でない子要素 */
 const inFlowChildren = (element: HTMLElement): Element[] =>
@@ -1293,19 +1293,19 @@ export const attachMapFlow = ({
     const zoom = viewport ? zoomControlOf(viewport) : undefined;
     const resized =
       stage !== null &&
-      (stage.style.width !== `${part.width}px` ||
-        stage.style.height !== `${part.height}px`);
+      (stage.style.width !== `${String(part.width)}px` ||
+        stage.style.height !== `${String(part.height)}px`);
     if (stage) {
       stage.innerHTML = part.html;
-      stage.style.width = `${part.width}px`;
-      stage.style.height = `${part.height}px`;
+      stage.style.width = `${String(part.width)}px`;
+      stage.style.height = `${String(part.height)}px`;
     }
     if (zoom) {
       // 中身の大きさが変わったら、倍率の文字を保って倍率と大きさのノードを合わせる
       if (resized) zoom.resize({ width: part.width, height: part.height });
     } else if (sizer) {
-      sizer.style.width = `${part.width}px`;
-      sizer.style.height = `${part.height}px`;
+      sizer.style.width = `${String(part.width)}px`;
+      sizer.style.height = `${String(part.height)}px`;
     }
     replaceTips({ figure, tips: part.tips });
     mounted.linkOwners();

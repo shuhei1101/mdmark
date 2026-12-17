@@ -48,13 +48,13 @@ const createSource = ({
   return {
     revisionsCalls,
     contentCalls,
-    revisions: async (docId) => {
+    revisions: (docId) => {
       revisionsCalls.push(docId);
-      return revisions;
+      return Promise.resolve(revisions);
     },
-    content: async (target) => {
+    content: (target) => {
       contentCalls.push(target);
-      return texts[target.revisionId] ?? "";
+      return Promise.resolve(texts[target.revisionId] ?? "");
     },
     ...override,
   };
@@ -154,11 +154,11 @@ test("test_load_diff_pair_when_content_rejected", async () => {
   const error = new Error("本文を返却できない");
   const source = createSource({
     override: {
-      content: async ({ revisionId }) => {
+      content: ({ revisionId }) => {
         if (revisionId === "original") {
-          throw error;
+          return Promise.reject(error);
         }
-        return "# 手引き\n";
+        return Promise.resolve("# 手引き\n");
       },
     },
   });
@@ -180,7 +180,7 @@ test("test_load_diff_pair_when_revisions_invalid", async () => {
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
     override: {
-      revisions: async () => unchecked<DiffRevision[]>({}),
+      revisions: () => Promise.resolve(unchecked<DiffRevision[]>({})),
     },
   });
   // 実行

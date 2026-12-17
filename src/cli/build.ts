@@ -205,6 +205,6 @@ export const runBuild = async ({
   for (const warning of warnings) {
     io.stderr(`警告: ${warning}`);
   }
-  io.stdout(`書き出した: ${display}（文書 ${docs} 件）`);
+  io.stdout(`書き出した: ${display}（文書 ${String(docs)} 件）`);
   return 0;
 };

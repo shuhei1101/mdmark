@@ -298,7 +298,7 @@ test("test_create_render_server", async () => {
   const port = await listen(createRenderServer({ root: await createRoot() }));
   // 実行
   const response = await fetch(
-    `http://127.0.0.1:${port}/render/notice?name=chart&figure=true`,
+    `http://127.0.0.1:${String(port)}/render/notice?name=chart&figure=true`,
   );
   // 検証
   expect(response.status).toBe(200);
@@ -315,7 +315,9 @@ test("test_create_render_server_when_css", async () => {
     createRenderServer({ root: await createRoot(css) }),
   );
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/index.css`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/index.css`,
+  );
   // 検証
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("text/css; charset=utf-8");
@@ -329,7 +331,9 @@ test("test_create_render_server_when_sticky_script", async () => {
   const root = resolve(import.meta.dirname, "../../..");
   const port = await listen(createRenderServer({ root }));
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/sticky.js`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/sticky.js`,
+  );
   // 検証
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe(
@@ -346,7 +350,7 @@ test("test_create_render_server_when_media_resize_script", async () => {
   const port = await listen(createRenderServer({ root }));
   // 実行
   const response = await fetch(
-    `http://127.0.0.1:${port}/render/media-resize.js`,
+    `http://127.0.0.1:${String(port)}/render/media-resize.js`,
   );
   // 検証
   expect(response.status).toBe(200);
@@ -362,7 +366,9 @@ test("test_create_render_server_when_unknown_part", async () => {
   const { createRenderServer } = await loadRender();
   const port = await listen(createRenderServer({ root: await createRoot() }));
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/missing`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/missing`,
+  );
   // 検証
   expect(response.status).toBe(404);
   expect(await response.text()).toContain("missing");

@@ -13,9 +13,9 @@ test("test_read_includes", async () => {
     "/ws/outside.md": "外\n",
   };
   const read: string[] = [];
-  const readFile = async (path: string): Promise<string | undefined> => {
+  const readFile = (path: string): Promise<string | undefined> => {
     read.push(path);
-    return files[path];
+    return Promise.resolve(files[path]);
   };
   const markdown = [
     '<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->',

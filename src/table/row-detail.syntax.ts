@@ -195,7 +195,7 @@ const attachRowDetail = ({
       table: {
         columns: table.columns,
         label: target.label,
-        id: `mdmark-detail-${edits.counter}`,
+        id: `mdmark-detail-${String(edits.counter)}`,
       },
     });
     for (let index = position + 1; index < end; index++) {
@@ -211,7 +211,7 @@ const attachRowDetail = ({
         state,
         warning: {
           mark: mark.raw,
-          message: `の at の ${String(mark.options["at"] ?? "")} 行目がありません。表は ${table.rows.length} 行です。行の位置を 1〜${table.rows.length} で記載してください。詳細は表の後の本文として描いています。`,
+          message: `の at の ${String(mark.options["at"] ?? "")} 行目がありません。表は ${String(table.rows.length)} 行です。行の位置を 1〜${String(table.rows.length)} で記載してください。詳細は表の後の本文として描いています。`,
         },
         source: tokens[position],
       }),

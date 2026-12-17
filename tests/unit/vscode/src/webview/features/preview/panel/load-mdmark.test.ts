@@ -12,8 +12,8 @@ test("test_classify_load_failure", async () => {
   // 準備
   const { classifyLoadFailure } = await loadLoadMdmark();
   const fetchMock = vi.fn(
-    async (...[_url, _init]: [_url: string, _init?: RequestInit]) =>
-      new Response(null, { status: 404 }),
+    (...[_url, _init]: [_url: string, _init?: RequestInit]) =>
+      Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   const reason = await classifyLoadFailure({
@@ -32,7 +32,9 @@ test("test_classify_load_failure_when_network_error", async () => {
   const networkError = vi.fn(async () => {
     throw new TypeError("Failed to fetch");
   });
-  const unavailable = vi.fn(async () => new Response(null, { status: 503 }));
+  const unavailable = vi.fn(() =>
+    Promise.resolve(new Response(null, { status: 503 })),
+  );
   const url = "https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.js";
   // 実行
   const reasons = [

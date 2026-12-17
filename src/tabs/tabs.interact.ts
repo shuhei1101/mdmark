@@ -110,7 +110,7 @@ export const attachTabGroup = ({
   record?: { root: HTMLElement; states: TabStates } | undefined;
 }): (() => void) => {
   tabsCounter += 1;
-  const base = `mdmark-tabs-${tabsCounter}`;
+  const base = `mdmark-tabs-${String(tabsCounter)}`;
   const panels = [
     ...tabs.querySelectorAll<HTMLElement>(":scope > .mdmark-tab-panel"),
   ];
@@ -122,9 +122,9 @@ export const attachTabGroup = ({
     const button = document.createElement("button");
     button.className = "mdmark-tab";
     button.type = "button";
-    button.id = `${base}-tab-${index}`;
+    button.id = `${base}-tab-${String(index)}`;
     button.setAttribute("role", "tab");
-    button.setAttribute("aria-controls", `${base}-panel-${index}`);
+    button.setAttribute("aria-controls", `${base}-panel-${String(index)}`);
     // タブ名の強調（`strong`）を残すよう、タブ名の要素の子のノードのコピーを入れる。ボタンの中に対話的な要素を配置しないよう、リンクは中身の文字にする
     button.append(
       ...[...(title?.childNodes ?? [])].map((node) => node.cloneNode(true)),
@@ -132,7 +132,7 @@ export const attachTabGroup = ({
     for (const link of button.querySelectorAll("a")) {
       link.replaceWith(...link.childNodes);
     }
-    panel.id = `${base}-panel-${index}`;
+    panel.id = `${base}-panel-${String(index)}`;
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", button.id);
     return button;

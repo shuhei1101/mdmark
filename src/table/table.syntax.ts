@@ -455,7 +455,7 @@ const readHeadRows = ({
   }
   context.warnings.push({
     label: "header.rows",
-    message: `\`${header["rows"]}\` は使用できません。1 以上で表の行の数（${context.rowCount}）より小さい整数を指定してください。既定の 1 で描いています`,
+    message: `\`${String(header["rows"])}\` は使用できません。1 以上で表の行の数（${String(context.rowCount)}）より小さい整数を指定してください。既定の 1 で描いています`,
   });
   return 1;
 };
@@ -476,7 +476,7 @@ const readRowHeader = ({
   }
   context.warnings.push({
     label: "header.columns",
-    message: `\`${header["columns"]}\` は使用できません。0 以上で表の列の数（${context.columnCount}）より小さい整数を指定してください。既定の 0 で描いています`,
+    message: `\`${String(header["columns"])}\` は使用できません。0 以上で表の列の数（${String(context.columnCount)}）より小さい整数を指定してください。既定の 0 で描いています`,
   });
   return 0;
 };
@@ -703,10 +703,12 @@ const rowColorRange = ({
   if (from >= 1 && to >= from && to <= rowCount) {
     return [from, to];
   }
-  const label = String(typeof at === "number" ? at : `${from}-${to}`);
+  const label = String(
+    typeof at === "number" ? at : `${String(from)}-${String(to)}`,
+  );
   context.warnings.push({
     label,
-    message: `の行の位置 \`${label}\` は表にありません。表の本文は ${rowCount} 行です。行の位置を 1〜${rowCount} で記載してください。`,
+    message: `の行の位置 \`${label}\` は表にありません。表の本文は ${String(rowCount)} 行です。行の位置を 1〜${String(rowCount)} で記載してください。`,
   });
   return null;
 };
@@ -993,7 +995,7 @@ export const rowIdOf = ({
   const base = slugBase(text) || "row";
   let id = base;
   for (let count = 1; taken.has(id); count++) {
-    id = `${base}-${count}`;
+    id = `${base}-${String(count)}`;
   }
   taken.add(id);
   return id;

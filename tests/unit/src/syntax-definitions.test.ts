@@ -283,7 +283,7 @@ test("test_mark_defaults_match_data_design", async () => {
   const checked: string[] = [];
   // 実行・検証
   for (let number = 13; number <= 32; number++) {
-    const data = await readYaml(`docs/data/DATA-472-${number}.yaml`);
+    const data = await readYaml(`docs/data/DATA-472-${String(number)}.yaml`);
     if (!String(data["lead"]).includes("マーカー 1 つの設定")) {
       continue;
     }

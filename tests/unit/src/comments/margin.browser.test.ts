@@ -282,7 +282,7 @@ const createSizedContent = (width: number): HTMLElement => {
   );
   const root = content.parentElement as HTMLElement;
   root.style.boxSizing = "border-box";
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
   return content;
 };
 

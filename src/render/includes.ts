@@ -84,7 +84,7 @@ export const writtenOf = (options: Record<string, unknown>): string => {
   const lines = isRecord(options["lines"]) ? options["lines"] : undefined;
   if (typeof lines?.["from"] === "number") {
     const to = typeof lines["to"] === "number" ? lines["to"] : lines["from"];
-    return `${path}#L${lines["from"]}-L${to}`;
+    return `${path}#L${String(lines["from"])}-L${String(to)}`;
   }
   return path;
 };

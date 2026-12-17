@@ -97,7 +97,7 @@ test("test_panel_screen_when_rendered", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -139,12 +139,14 @@ test("test_panel_screen_when_slow", async () => {
     container: boot.root,
   });
   // 実行
-  await act(async () => {
+  await act(() => {
     vi.advanceTimersByTime(LOADING_DELAY_MS);
+    return Promise.resolve();
   });
   const loading = boot.root.querySelector("h1")?.textContent;
-  await act(async () => {
+  await act(() => {
     resolveLoad(unchecked<never>(mdmark));
+    return Promise.resolve();
   });
   vi.useRealTimers();
   await waitReady(api.posted);
@@ -221,7 +223,7 @@ test("test_panel_screen_when_diff_unsupported", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -280,7 +282,7 @@ test("test_panel_screen_when_config_error", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -365,7 +367,9 @@ test("test_panel_screen_when_extensions", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>({ ...mdmark, registerExtension })}
+      load={() =>
+        Promise.resolve(unchecked<never>({ ...mdmark, registerExtension }))
+      }
       importModule={importModule}
     />,
     { container: boot.root },
@@ -394,7 +398,7 @@ test("test_panel_screen_when_theme", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -429,7 +433,7 @@ test("test_panel_screen_when_state_saved", async () => {
       boot={boot}
       api={api}
       savedState={{ line: 20.5, uri: "file:///a.md" }}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -466,7 +470,7 @@ test("test_panel_screen_when_zoom", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -509,7 +513,7 @@ test("test_panel_screen_when_assets", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      load={async () => unchecked<never>(mdmark)}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
     />,
     { container: boot.root },
   );
@@ -556,7 +560,7 @@ test("test_panel_screen_when_inspect", async () => {
       <PanelScreen
         boot={boot}
         api={api}
-        load={async () => unchecked<never>(mdmark)}
+        load={() => Promise.resolve(unchecked<never>(mdmark))}
       />,
       { container: boot.root },
     );
@@ -592,7 +596,7 @@ test("test_panel_screen_when_csp_violation", async () => {
       <PanelScreen
         boot={boot}
         api={api}
-        load={async () => unchecked<never>(mdmark)}
+        load={() => Promise.resolve(unchecked<never>(mdmark))}
       />,
       { container: boot.root },
     );

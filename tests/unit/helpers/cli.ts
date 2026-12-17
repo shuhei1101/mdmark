@@ -82,9 +82,9 @@ export const createAnswers = (
   const queue = [...answers];
   const asked: string[] = [];
   return {
-    ask: async (question) => {
+    ask: (question) => {
       asked.push(question);
-      return queue.shift();
+      return Promise.resolve(queue.shift());
     },
     asked,
   };

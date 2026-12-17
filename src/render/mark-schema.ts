@@ -98,7 +98,7 @@ const childPath = ({
   key: string | number;
 }): string =>
   typeof key === "number"
-    ? `${path}[${key}]`
+    ? `${path}[${String(key)}]`
     : path === ""
       ? key
       : `${path}.${key}`;
@@ -180,9 +180,9 @@ const exampleOf = ({
 const expectedInteger = (resolved: MarkSchema): string => {
   const { minimum, maximum } = resolved;
   if (minimum !== undefined && maximum !== undefined) {
-    return `${minimum}〜${maximum} の整数`;
+    return `${String(minimum)}〜${String(maximum)} の整数`;
   }
-  return minimum !== undefined ? `${minimum} 以上の整数` : "整数";
+  return minimum !== undefined ? `${String(minimum)} 以上の整数` : "整数";
 };
 
 /** オブジェクトのスキーマが受け付ける値の説明 */
@@ -199,7 +199,7 @@ const expectedString = (resolved: MarkSchema): string => {
     return `\`${showChoice(resolved.examples[0])}\` の書式の文字`;
   }
   return resolved.minLength !== undefined && resolved.minLength > 0
-    ? `${resolved.minLength} 文字以上の文字`
+    ? `${String(resolved.minLength)} 文字以上の文字`
     : "文字";
 };
 
@@ -216,7 +216,7 @@ const expectedOfType = (resolved: MarkSchema): string => {
       return expectedInteger(resolved);
     case "number":
       return resolved.minimum !== undefined
-        ? `${resolved.minimum} 以上の数`
+        ? `${String(resolved.minimum)} 以上の数`
         : "数";
     case "boolean":
       return "`true` か `false`";
@@ -659,7 +659,7 @@ const unappliedTableNotes = (options: MarkOptions): MarkNote[] => {
     if (hasColumn !== hasValue || (!hasColumn && item["at"] === undefined)) {
       notes.push({
         kind: "mark_option_unapplied",
-        message: `表のマーカーの rows.colors[${index}] は、column と value の両方か at を記載していないため適用していません。column と value を両方記載するか、at を記載してください。`,
+        message: `表のマーカーの rows.colors[${String(index)}] は、column と value の両方か at を記載していないため適用していません。column と value を両方記載するか、at を記載してください。`,
       });
     }
   });

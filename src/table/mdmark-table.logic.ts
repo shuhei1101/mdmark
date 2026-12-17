@@ -432,7 +432,7 @@ const columnIssue = ({
   index: number;
   seen: { keys: Set<string>; titles: Set<string> };
 }): TableSpecIssue | undefined => {
-  const path = `columns[${index}]`;
+  const path = `columns[${String(index)}]`;
   if (!isObject(column)) {
     return issueOf({
       path,
@@ -486,7 +486,7 @@ const rowsIssue = (rows: unknown): TableSpecIssue | undefined => {
   }
   const keys = new Set<string>();
   for (const [index, row] of rows.entries()) {
-    const path = `rows[${index}]`;
+    const path = `rows[${String(index)}]`;
     if (!isObject(row)) {
       return issueOf({
         path,

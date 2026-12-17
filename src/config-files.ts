@@ -842,8 +842,8 @@ const validateCheck = ({
       issues.push(
         schemaIssue({
           file,
-          where: `check.ignore[${position}]`,
-          message: `\`check.ignore[${position}]\` は、英小文字で始まり、英小文字・数字・\`-\` が続くマーカーの名前で記載してください。`,
+          where: `check.ignore[${String(position)}]`,
+          message: `\`check.ignore[${String(position)}]\` は、英小文字で始まり、英小文字・数字・\`-\` が続くマーカーの名前で記載してください。`,
         }),
       );
     }

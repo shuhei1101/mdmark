@@ -100,7 +100,8 @@ const buildStepsAt = ({
   );
   const [head = "", tail = ""] = renderCollapsible({
     title:
-      title ?? `手順（${itemCount({ tokens, listOpen: listStart })} ステップ）`,
+      title ??
+      `手順（${String(itemCount({ tokens, listOpen: listStart }))} ステップ）`,
     open: collapse === "open",
     body: SLOT_MARKER,
   }).split(SLOT_MARKER);

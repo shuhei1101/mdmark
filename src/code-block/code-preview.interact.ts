@@ -42,7 +42,7 @@ export const prefixPreviewIds = ({
   el: HTMLElement;
   n: number;
 }): void => {
-  const prefix = `${PREVIEW_ID_PREFIX}${n}-`;
+  const prefix = `${PREVIEW_ID_PREFIX}${String(n)}-`;
   const ids = new Set<string>();
   for (const element of el.querySelectorAll<HTMLElement>("[id]")) {
     ids.add(element.id);

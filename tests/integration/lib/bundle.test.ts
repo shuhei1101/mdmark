@@ -785,7 +785,7 @@ const createLongDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const paragraphs = (link: { at: number; text: string }) =>
     Array.from({ length: 200 }, (...[_, index]) =>
-      index === link.at ? `${link.text}\n` : `段落 ${index + 1}\n`,
+      index === link.at ? `${link.text}\n` : `段落 ${String(index + 1)}\n`,
     ).join("\n");
   await writeFiles({
     root: dir,
@@ -944,7 +944,7 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
         "",
         ...Array.from(
           { length: 100 },
-          (...[_, index]) => `段落 ${index + 1}\n`,
+          (...[_, index]) => `段落 ${String(index + 1)}\n`,
         ),
         "[B へ](b.md)",
         "",
@@ -1144,7 +1144,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   );
   await enter.waitFor({ timeout: 60_000 });
   await enter.click();
-  const params = async () =>
+  const params = () =>
     new URL(page.url()).searchParams.toString().split("&").sort();
   await expect(params()).resolves.toEqual(["keep=1", "map-1=place"]);
   // 実行: 文書の一覧で b.md へ移る

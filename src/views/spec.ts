@@ -260,8 +260,8 @@ const orderIssue = (order: unknown): ViewOptionIssue | undefined => {
   const index = order.findIndex((value) => typeof value !== "string");
   return index >= 0
     ? {
-        name: `order[${index}]`,
-        reason: `order[${index}] は group の列の値を文字列で指定してください`,
+        name: `order[${String(index)}]`,
+        reason: `order[${String(index)}] は group の列の値を文字列で指定してください`,
       }
     : undefined;
 };

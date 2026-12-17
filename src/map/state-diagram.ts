@@ -98,7 +98,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の stateDiagram-v2 の記法（\`{状態} --> {状態} : {ラベル}\` など）で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の stateDiagram-v2 の記法（\`{状態} --> {状態} : {ラベル}\` など）で記載してください。`,
 });
 
 /** 複数行のノートの 1 行を足す。`end note` なら閉じて `undefined` を返却する */
@@ -239,7 +239,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     const addRegion = (): StateComposite => {
       top.regions += 1;
       const region: StateComposite = {
-        id: `${parent}__region${top.regions}`,
+        id: `${parent}__region${String(top.regions)}`,
         title: "",
         parent,
         direction: undefined,
@@ -277,7 +277,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     const found = NOTE_OPEN_RE.exec(text);
     if (!found?.[1] || !found[2]) return false;
     openNote = {
-      id: `n${notes.length + 1}`,
+      id: `n${String(notes.length + 1)}`,
       of: found[2],
       side: found[1] === "left" ? "left" : "right",
       text: "",
@@ -290,7 +290,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     const note = NOTE_RE.exec(text);
     if (!note?.[1] || !note[2] || !note[3]) return false;
     notes.push({
-      id: `n${notes.length + 1}`,
+      id: `n${String(notes.length + 1)}`,
       of: note[2],
       side: note[1] === "left" ? "left" : "right",
       text: note[3].trim(),
@@ -303,7 +303,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     if (!move?.[1] || !move[2]) return false;
     const label = move[3]?.trim();
     transitions.push({
-      id: `t${transitions.length + 1}`,
+      id: `t${String(transitions.length + 1)}`,
       from: endpoint({ token: move[1], side: "start" }),
       to: endpoint({ token: move[2], side: "end" }),
       label: label === "" ? undefined : label,

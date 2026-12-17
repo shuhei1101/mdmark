@@ -28,7 +28,10 @@ const longTable = (rows: number): string => {
     "",
     "| 番号 | 数量 |",
     "| --- | --- |",
-    ...Array.from({ length: rows }, (...[_, i]) => `| ${i + 1} | ${i + 1} |`),
+    ...Array.from(
+      { length: rows },
+      (...[_, i]) => `| ${String(i + 1)} | ${String(i + 1)} |`,
+    ),
     "",
     "<!-- /table -->",
     "",
@@ -88,7 +91,8 @@ const wrapperMode = (root: HTMLElement): string | null => {
 const bareTable = (rows: number): string => {
   const body = Array.from(
     { length: rows },
-    (...[_, i]) => `<tr><td>${i + 1}</td><td>${i + 1}</td></tr>`,
+    (...[_, i]) =>
+      `<tr><td>${String(i + 1)}</td><td>${String(i + 1)}</td></tr>`,
   ).join("");
   return `<table><thead><tr><th>番号</th><th>数量</th></tr></thead><tbody>${body}</tbody></table>`;
 };

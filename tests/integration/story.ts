@@ -188,7 +188,7 @@ export const textContrastsOf = async ({
       const [r = 0, g = 0, b = 0] = values.map((value) => value * scale);
       const translucent = color.includes("/") || color.startsWith("rgba");
       return {
-        rgb: `rgb(${r}, ${g}, ${b})`,
+        rgb: `rgb(${String(r)}, ${String(g)}, ${String(b)})`,
         alpha: translucent ? (values[3] ?? 1) : 1,
       };
     };

@@ -86,7 +86,7 @@ const secondRoot = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${text}\` は根より浅いか同じ字下げのため、2 つ目の根になります。マインドマップの根は 1 つにし、この行を根より深く字下げしてください。`,
+  message: `${String(line + 1)} 行目 \`${text}\` は根より浅いか同じ字下げのため、2 つ目の根になります。マインドマップの根は 1 つにし、この行を根より深く字下げしてください。`,
 });
 
 /** ID を持たない項目の表示する文字のうち、2 つ以上の項目が使うもの */
@@ -177,7 +177,7 @@ export const parseMindmap = (source: string): Mindmap => {
   const ambiguous = ambiguousLabels(items);
   for (const item of items) {
     if (item.id === undefined && ambiguous.has(item.label))
-      item.stateKey = `n${item.order}`;
+      item.stateKey = `n${String(item.order)}`;
   }
   return { root: items[0], items, ambiguous, problems };
 };

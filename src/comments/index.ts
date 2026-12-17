@@ -124,8 +124,8 @@ export const placePopover = ({
           rect.top - element.offsetHeight - POPOVER_GAP_PX,
         )
       : below;
-  element.style.left = `${left}px`;
-  element.style.top = `${top}px`;
+  element.style.left = `${String(left)}px`;
+  element.style.top = `${String(top)}px`;
 };
 
 /** 開いている入力欄か吹き出し */
@@ -290,8 +290,8 @@ const placeSelectionActions = ({
     window.innerWidth - POPOVER_GUTTER_PX * 2
   ) {
     row.setAttribute("data-wrapped", "");
-    row.style.left = `${POPOVER_GUTTER_PX}px`;
-    row.style.top = `${top + button.offsetHeight + SELECTION_ACTIONS_GAP_PX}px`;
+    row.style.left = `${String(POPOVER_GUTTER_PX)}px`;
+    row.style.top = `${String(top + button.offsetHeight + SELECTION_ACTIONS_GAP_PX)}px`;
     return;
   }
   row.removeAttribute("data-wrapped");
@@ -306,9 +306,9 @@ const placeSelectionActions = ({
         buttonWidth,
     ),
   );
-  button.style.left = `${left}px`;
-  row.style.left = `${left + buttonWidth + SELECTION_ACTIONS_GAP_PX}px`;
-  row.style.top = `${top}px`;
+  button.style.left = `${String(left)}px`;
+  row.style.left = `${String(left + buttonWidth + SELECTION_ACTIONS_GAP_PX)}px`;
+  row.style.top = `${String(top)}px`;
 };
 
 /** 選んだ箇所のボタンの並びを作り、その操作を返却する。指定が無いか空なら何もしない操作を返却する */
@@ -562,7 +562,7 @@ export const attachComments = async ({
     popoverCounter += 1;
     const list = renderCommentOrphans({
       comments: orphans,
-      id: `mdmark-comment-orphans-${popoverCounter}`,
+      id: `mdmark-comment-orphans-${String(popoverCounter)}`,
     });
     if (list) {
       root.append(elementFrom(list));
@@ -589,12 +589,12 @@ export const attachComments = async ({
       window.innerWidth - addButton.offsetWidth - POPOVER_GUTTER_PX,
     );
     const below = rect.bottom + POPOVER_GAP_PX;
-    addButton.style.left = `${left}px`;
-    addButton.style.top = `${
+    addButton.style.left = `${String(left)}px`;
+    addButton.style.top = `${String(
       below + addButton.offsetHeight > window.innerHeight - POPOVER_GUTTER_PX
         ? rect.top - addButton.offsetHeight - POPOVER_GAP_PX
-        : below
-    }px`;
+        : below,
+    )}px`;
     actionRow.place(addButton);
   };
   /** 選びが変わらないまま、ボタンか選んだ箇所のボタンにフォーカスがあるか（付け直すとフォーカスが外れる） */
@@ -758,7 +758,7 @@ export const attachComments = async ({
     const form = elementFrom(
       renderCommentForm({
         quote,
-        id: `mdmark-comment-form-${popoverCounter}`,
+        id: `mdmark-comment-form-${String(popoverCounter)}`,
       }),
     );
     document.body.append(form);

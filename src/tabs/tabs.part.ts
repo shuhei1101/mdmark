@@ -50,14 +50,14 @@ export const renderTabs = ({
     ? `<div class="mdmark-tablist" role="tablist">${titles
         .map(
           (...[title, index]) =>
-            `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml(id)}-tab-${index}" aria-controls="${escapeHtml(id)}-panel-${index}" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}">${withoutLinks(title)}</button>`,
+            `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml(id)}-tab-${String(index)}" aria-controls="${escapeHtml(id)}-panel-${String(index)}" aria-selected="${String(index === selected)}" tabindex="${String(index === selected ? 0 : -1)}">${withoutLinks(title)}</button>`,
         )
         .join("")}</div>`
     : "";
   const body = panels
     .map((...[panel, index]) => {
       const attributes = mounted
-        ? ` role="tabpanel" id="${escapeHtml(id)}-panel-${index}" aria-labelledby="${escapeHtml(id)}-tab-${index}"${index === selected ? "" : " hidden"}`
+        ? ` role="tabpanel" id="${escapeHtml(id)}-panel-${String(index)}" aria-labelledby="${escapeHtml(id)}-tab-${String(index)}"${index === selected ? "" : " hidden"}`
         : "";
       return `<div class="mdmark-tab-panel"${attributes}><p class="mdmark-tab-title">${titles[index] ?? ""}</p>${panel}</div>`;
     })

@@ -37,7 +37,7 @@ export const runIntegrationTests = async (): Promise<void> => {
   const built = await createBuiltRoot();
   const server = createStubServer({ stub, distDir: join(built.root, "dist") });
   const port = await listen(server);
-  const origin = `http://127.0.0.1:${port}`;
+  const origin = `http://127.0.0.1:${String(port)}`;
   // 見本のワークスペース: 見出し・表・注意書きを持つ `guide.md`
   const workspacePath = await mkdtemp(join(tmpdir(), "mdmark-vscode-"));
   await mkdir(join(workspacePath, "docs"));

@@ -1008,7 +1008,7 @@ test("test_normal_when_retired_er_migrated", async () => {
   for (const item of RETIRED_ER_REPORT_ITEMS) {
     expect(
       report.filter((line) =>
-        line.startsWith(`docs/a.md:${RETIRED_ER_LINE}: er: ${item}: `),
+        line.startsWith(`docs/a.md:${String(RETIRED_ER_LINE)}: er: ${item}: `),
       ),
       item,
     ).toHaveLength(1);
@@ -1158,7 +1158,7 @@ const LEGACY_MARK_DOCS = {
     "```ts",
     ...Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${index} = ${index};`,
+      (...[_, index]) => `const v${String(index)} = ${String(index)};`,
     ),
     "```",
     "",
@@ -1243,7 +1243,7 @@ test("test_normal_when_document_marks_migrated", async () => {
       ].join("\n"),
       "docs/src/app.ts": Array.from(
         { length: 6 },
-        (...[_, index]) => `const v${index} = ${index};`,
+        (...[_, index]) => `const v${String(index)} = ${String(index)};`,
       ).join("\n"),
       "docs/arch.png": "",
       "extensions/greet.js": GREET_SOURCE,
@@ -1258,7 +1258,7 @@ test("test_normal_when_document_marks_migrated", async () => {
   const includes = {
     "src/app.ts": Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${index} = ${index};`,
+      (...[_, index]) => `const v${String(index)} = ${String(index)};`,
     ).join("\n"),
   };
   /** 描いた文字列の記載の警告 */
@@ -1394,7 +1394,7 @@ const rewriteScript = ({
     '  const text = await readFile(path, "utf8");',
     '  await writeFile(path, text.replace("<!-- note -->", "<!-- callout -->"));',
     "}",
-    `process.exit(${exitCode});`,
+    `process.exit(${String(exitCode)});`,
     "",
   ].join("\n");
 };

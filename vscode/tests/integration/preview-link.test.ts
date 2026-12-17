@@ -136,14 +136,14 @@ suite("プレビューのリンクを開く", () => {
         "[末尾へ](#末尾)",
         "",
         ...Array.from({ length: 200 }, (...[_, index]) => [
-          `段落 ${index + 1}`,
+          `段落 ${String(index + 1)}`,
           "",
         ]).flat(),
         "## 末尾",
         "",
         // 見出しが先頭まで上がれるよう、後ろにも続ける
         ...Array.from({ length: 200 }, (...[_, index]) => [
-          `後の段落 ${index + 1}`,
+          `後の段落 ${String(index + 1)}`,
           "",
         ]).flat(),
       ].join("\n"),
@@ -188,7 +188,7 @@ suite("プレビューのリンクを開く", () => {
     await setSetting({ key: "preview.scrollEditorWithPreview", value: false });
     const filler = (label: string) =>
       Array.from({ length: 200 }, (...[_, index]) => [
-        `${label} ${index + 1}`,
+        `${label} ${String(index + 1)}`,
         "",
       ]).flat();
     await writeFixture({

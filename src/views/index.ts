@@ -246,7 +246,7 @@ const viewRoot = ({
     filterDrawer: hooks.filterDrawer,
     stacked: hooks.stacked,
     dragScroll: hooks.dragScroll,
-    id: `mdmark-view-${viewCounter}`,
+    id: `mdmark-view-${String(viewCounter)}`,
   });
   // 部品の HTML は操作を付けた後の外観（絞り込みのドロワーと一致なしの行）を持つため、操作が自分で追加する分と重ならないよう取り除く
   for (const part of root.querySelectorAll(

@@ -28,11 +28,10 @@ vi.mock(import("../../../../src/inline-icons.ts"), async (importOriginal) => {
         options.importModule === undefined
           ? {
               ...options,
-              importModule: async () => {
-                throw new TypeError(
-                  "Failed to fetch dynamically imported module",
-                );
-              },
+              importModule: () =>
+                Promise.reject(
+                  new TypeError("Failed to fetch dynamically imported module"),
+                ),
             }
           : options,
       ),
@@ -353,8 +352,8 @@ const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
 
 /** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
 const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
-  id: `a${index}`,
-  label: `ボタン ${index}`,
+  id: `a${String(index)}`,
+  label: `ボタン ${String(index)}`,
   icon,
   index,
 });
@@ -363,8 +362,10 @@ const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
 test("test_resolve_action_icons", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
-  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  const importModule = vi.fn((_url: string) => Promise.resolve(ICON_MODULE));
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null)),
+  );
   // 実行
   const result = await resolveActionIcons({
     actions: [
@@ -392,8 +393,8 @@ test("test_resolve_action_icons_when_not_found", async () => {
   const importModule = vi.fn(async (_url: string) => {
     throw new TypeError("Failed to fetch dynamically imported module");
   });
-  const fetchHead = vi.fn(
-    async (_url: string) => new Response(null, { status: 404 }),
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   const result = await resolveActionIcons({
@@ -567,8 +568,8 @@ test("test_attach_now_when_selection_actions_reassigned", async () => {
 // Lucide に無いアイコンの名前は記載の警告を配置し、label の先頭の 1 文字を出す（異常系）
 test("test_attach_now_when_selection_action_icon_missing", async () => {
   // 準備
-  vi.spyOn(window, "fetch").mockImplementation(
-    async () => new Response(null, { status: 404 }),
+  vi.spyOn(window, "fetch").mockImplementation(() =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   const element = createComments();
   element.selectionActions = [

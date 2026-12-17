@@ -14,9 +14,9 @@ afterEach(() => {
 /** 手順の数だけの帯の手順 */
 const stepsOf = (count: number) =>
   Array.from({ length: count }, (...[_, index]) => ({
-    title: `手順 ${index + 1}`,
+    title: `手順 ${String(index + 1)}`,
     text: "",
-    nodes: [`n${index}`],
+    nodes: [`n${String(index)}`],
     wires: [],
     enter: undefined,
   }));
@@ -32,7 +32,7 @@ const setUp = async ({
   const { attachBand } = await loadBand();
   const steps = stepsOf(count ?? 4);
   const root = createRootFromHtml(
-    `<figure class="mdmark-diagram" style="width: ${width ?? 1280}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
+    `<figure class="mdmark-diagram" style="width: ${String(width ?? 1280)}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
   );
   const figure = root.querySelector("figure") as HTMLElement;
   const stage = root.querySelector(".stage") as HTMLElement;
@@ -54,7 +54,7 @@ const setUp = async ({
     root.querySelectorAll<HTMLElement>(".map-band-seg")[index] as HTMLElement;
   const arrow = (dir: -1 | 1) =>
     root.querySelector<HTMLButtonElement>(
-      `button[data-band="step"][data-dir="${dir}"]`,
+      `button[data-band="step"][data-dir="${String(dir)}"]`,
     ) as HTMLButtonElement;
   const bar = () =>
     root.querySelector<HTMLElement>('[role="slider"]') as HTMLElement;

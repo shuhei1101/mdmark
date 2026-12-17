@@ -192,7 +192,7 @@ export const collectIncludes = async ({
   };
   const seen = new Set<string>();
   const add = (problem: IncludeProblem): void => {
-    const key = `${problem.kind}\u0000${problem.file}\u0000${problem.line}`;
+    const key = `${problem.kind}\u0000${problem.file}\u0000${String(problem.line)}`;
     if (!seen.has(key)) {
       seen.add(key);
       problems.push(problem);

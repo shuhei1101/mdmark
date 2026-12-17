@@ -752,12 +752,12 @@ test("test_collect_plain_map_problems_when_mermaid_samples", async () => {
       (...[source, index]) => {
         const plain = plainMapSourceOf(source);
         if (plain === undefined)
-          return [`${name}#${index + 1}: map の図にならない`];
+          return [`${name}#${String(index + 1)}: map の図にならない`];
         return collectPlainMapProblems({
           kind: plain.kind,
           mermaid: plain.body,
           line: 0,
-        }).map((problem) => `${name}#${index + 1}: ${problem.message}`);
+        }).map((problem) => `${name}#${String(index + 1)}: ${problem.message}`);
       },
     ),
   );

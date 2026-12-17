@@ -83,7 +83,7 @@ export const mapExportFileName = ({
   format: MapExportFormat;
 }): string => {
   const base =
-    title === undefined || title.trim() === "" ? `図 ${index}` : title;
+    title === undefined || title.trim() === "" ? `図 ${String(index)}` : title;
   return `${base.replace(FORBIDDEN_CHARS_RE, "_")}.${format}`;
 };
 
@@ -350,7 +350,7 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
   copy.style.top = "0";
   copy.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   const body = new XMLSerializer().serializeToString(copy);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${backgroundOf(stage)}"/><foreignObject x="0" y="0" width="${width}" height="${height}">${body}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="${backgroundOf(stage)}"/><foreignObject x="0" y="0" width="${String(width)}" height="${String(height)}">${body}</foreignObject></svg>`;
   return { svg, width, height };
 };
 

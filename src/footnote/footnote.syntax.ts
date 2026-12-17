@@ -281,7 +281,7 @@ const pushReference = ({
   const footnotes = footnoteStateOf(renderEnvOf(state.env));
   const note = footnotes.notes[id];
   if (note === undefined) {
-    throw new Error(`脚注の番号が無い: ${id}`);
+    throw new Error(`脚注の番号が無い: ${String(id)}`);
   }
   const token = state.push(REF, "", 0);
   token.meta = {
@@ -496,7 +496,7 @@ const inlineDefinition = ({
   note: FootnoteNote;
   id: number;
 }): Token[] => {
-  const key = `${INLINE_KEY_PREFIX}${id}`;
+  const key = `${INLINE_KEY_PREFIX}${String(id)}`;
   envOf(state).mdmarkFootnotes?.definitions.set(key, null);
   const open = new state.Token(DEF_OPEN, "", 1);
   open.meta = { key, first: true, source: "" } satisfies DefinitionMeta;
@@ -663,7 +663,7 @@ const renderReference = ({
   const { id, refIndex } = metaOf({ token, is: isReferenceMeta });
   const note = env.mdmarkFootnotes?.notes[id];
   if (note === undefined) {
-    throw new Error(`脚注の番号が無い: ${id}`);
+    throw new Error(`脚注の番号が無い: ${String(id)}`);
   }
   const { bodies } = footnoteBodies({ md, env, note });
   const html = renderFootnoteRef({ number: id + 1, refIndex, bodies });

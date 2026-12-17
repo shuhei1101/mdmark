@@ -161,7 +161,7 @@ export const jsonErrorMessage = ({
     return "の引数を JSON として読めません（オブジェクトが閉じていません）。`{` と `}` の対応を確かめてください。既定の設定で描いています。";
   }
   const char = text[position] ?? "";
-  const where = `${position + 1} 文字目の \`${char}\``;
+  const where = `${String(position + 1)} 文字目の \`${char}\``;
   if (isUnquotedValue({ text, position })) {
     return `の引数を JSON として読めません（${where} で、値の文字を \`"\` で囲んでいません）。値の文字は \`"\` で囲んでください。既定の設定で描いています。`;
   }

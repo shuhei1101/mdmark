@@ -273,7 +273,7 @@ export const replaceMermaidActors = (svg: SVGSVGElement): void => {
     }
     group.insertAdjacentHTML(
       "afterbegin",
-      `<svg class="mdmark-mermaid-actor" x="${left + (width - size) / 2}" y="${top}" width="${size}" height="${size}" viewBox="0 0 24 24">${icon}</svg>`,
+      `<svg class="mdmark-mermaid-actor" x="${String(left + (width - size) / 2)}" y="${String(top)}" width="${String(size)}" height="${String(size)}" viewBox="0 0 24 24">${icon}</svg>`,
     );
   }
 };
@@ -517,8 +517,8 @@ export const attachMermaid = ({
         root,
         scope,
         config: config.mermaid,
-        id: `mdmark-mermaid-${mountId}-${drawCount}`,
-        frameId: `mdmark-mermaid-frame-${mountId}-${drawCount}`,
+        id: `mdmark-mermaid-${String(mountId)}-${String(drawCount)}`,
+        frameId: `mdmark-mermaid-frame-${String(mountId)}-${String(drawCount)}`,
         resizable: config.features["diagram-resize"] !== false,
       });
       if (!live() || mine !== generation) {

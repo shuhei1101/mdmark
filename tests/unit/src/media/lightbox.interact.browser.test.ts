@@ -31,7 +31,7 @@ const svgUrl = ({
   width: number;
   height: number;
 }): string => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#888"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="#888"/></svg>`;
   return `data:image/svg+xml;base64,${btoa(svg)}`;
 };
 

@@ -119,7 +119,7 @@ test("test_migrate_retired_er", async () => {
   expect(result.problems).toEqual([]);
   const prefixes = ["docs/orders.md", "notes/extra.md"].flatMap((path) =>
     RETIRED_ER_REPORT_ITEMS.map(
-      (item) => `${path}:${RETIRED_ER_LINE}: er: ${item}: `,
+      (item) => `${path}:${String(RETIRED_ER_LINE)}: er: ${item}: `,
     ),
   );
   expect(result.report).toHaveLength(prefixes.length);

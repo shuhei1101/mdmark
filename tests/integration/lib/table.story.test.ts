@@ -2116,7 +2116,9 @@ test("test_reorder_dragging", async () => {
   const page = await open({ id: "reorder-dragging" });
   // 検証
   const item = (column: number) =>
-    page.locator(`.mdmark-table-settings-item[data-column="${column}"]`);
+    page.locator(
+      `.mdmark-table-settings-item[data-column="${String(column)}"]`,
+    );
   await expect(
     item(3).evaluate((el) => el.classList.contains("is-dragging")),
   ).resolves.toBe(true);
@@ -2171,7 +2173,7 @@ test("test_reorder_groups", async () => {
   ).resolves.toEqual(["ピン止めの列", "設定", "範囲の外の列"]);
   const grip = (column: number) =>
     page.locator(
-      `.mdmark-table-settings-item[data-column="${column}"] .mdmark-table-settings-grip`,
+      `.mdmark-table-settings-item[data-column="${String(column)}"] .mdmark-table-settings-grip`,
     );
   await expect(grip(0).isDisabled()).resolves.toBe(true);
   await expect(grip(4).isDisabled()).resolves.toBe(true);
@@ -2712,7 +2714,7 @@ test("test_long_code_cells", async () => {
     const narrower = [1, 2].flatMap((column) =>
       [
         ...document.querySelectorAll<HTMLElement>(
-          `#storybook-root tbody td:nth-child(${column + 1})`,
+          `#storybook-root tbody td:nth-child(${String(column + 1)})`,
         ),
       ]
         .filter(

@@ -55,13 +55,13 @@ const createSource = ({
   return {
     revisionsCalls,
     contentCalls,
-    revisions: async (docId) => {
+    revisions: (docId) => {
       revisionsCalls.push(docId);
-      return revisions;
+      return Promise.resolve(revisions);
     },
-    content: async (target) => {
+    content: (target) => {
       contentCalls.push(target);
-      return CONTENTS[target.revisionId] ?? "";
+      return Promise.resolve(CONTENTS[target.revisionId] ?? "");
     },
     ...override,
   };
@@ -137,7 +137,7 @@ type Pending = { revisionId: string; resolve: (text: string) => void };
 const createPendingSource = (): { source: DiffSource; pending: Pending[] } => {
   const pending: Pending[] = [];
   const source: DiffSource = {
-    revisions: async () => REVISIONS,
+    revisions: () => Promise.resolve(REVISIONS),
     content: ({ revisionId }) =>
       new Promise<string>((resolve) => {
         pending.push({ revisionId, resolve });
@@ -283,9 +283,7 @@ test("test_attach_diff_when_revisions_rejected", async () => {
   const root = createRoot();
   const source = createSource({
     override: {
-      revisions: async () => {
-        throw error;
-      },
+      revisions: () => Promise.reject(error),
     },
   });
   await attachTracked({ root, source });
@@ -314,11 +312,11 @@ test("test_attach_diff_when_content_rejected", async () => {
   const root = createRoot();
   const source = createSource({
     override: {
-      content: async ({ revisionId }) => {
+      content: ({ revisionId }) => {
         if (revisionId === "r2") {
-          throw error;
+          return Promise.reject(error);
         }
-        return CONTENTS[revisionId] ?? "";
+        return Promise.resolve(CONTENTS[revisionId] ?? "");
       },
     },
   });
@@ -461,7 +459,7 @@ test("test_attach_diff_when_content_loading", async () => {
 
 /** 埋め込んだ HTML の範囲を 1 つ持つ本文。表のセルの件数を引数で変える */
 const tableDocument = (count: number): string => {
-  return `# ガイド\n<!-- html -->\n\`\`\`html\n<table><tr><td>${count}</td></tr></table>\n\`\`\`\n<!-- /html -->\n`;
+  return `# ガイド\n<!-- html -->\n\`\`\`html\n<table><tr><td>${String(count)}</td></tr></table>\n\`\`\`\n<!-- /html -->\n`;
 };
 
 // プレビューの前と後に操作を付け、再選択と閉じるで削除する（正常系）
@@ -474,7 +472,7 @@ test("test_attach_diff_when_preview_attached", async () => {
   };
   const source = createSource({
     override: {
-      content: async ({ revisionId }) => contents[revisionId] ?? "",
+      content: ({ revisionId }) => Promise.resolve(contents[revisionId] ?? ""),
     },
   });
   const attached: HTMLElement[] = [];
@@ -586,8 +584,8 @@ const fakeRenderMarkdown = (markdown: string): string =>
       line === ""
         ? ""
         : line.startsWith("# ")
-          ? `<h1 id="heading-${index}" data-source-line="${index}">${line.slice(2)}</h1>`
-          : `<p data-source-line="${index}">${line}</p>`,
+          ? `<h1 id="heading-${String(index)}" data-source-line="${String(index)}">${line.slice(2)}</h1>`
+          : `<p data-source-line="${String(index)}">${line}</p>`,
     )
     .join("");
 

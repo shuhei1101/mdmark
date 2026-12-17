@@ -537,7 +537,7 @@ const WORD_CHARS = "かきくけこさしすせそたちつてと漢字表現文
 const tableHeavyMarkdown = (): string => {
   const table = (index: number): string =>
     [
-      `## 表 ${index + 1}`,
+      `## 表 ${String(index + 1)}`,
       "",
       '<!-- table: {"kind": "data"} -->',
       "",
@@ -545,7 +545,7 @@ const tableHeavyMarkdown = (): string => {
       "| --- | --- | --- | --- | --- | --- |",
       ...[1, 2, 3, 4, 5].map(
         (no) =>
-          `| ${index * 10 + no} | \`badge:対応中\` | 2026-11-0${no} | ${"あ".repeat(6)} | ${"あ".repeat(10)} run-step-${no}<br>${"あ".repeat(8)} npm test | ${"あ".repeat(120)} |`,
+          `| ${String(index * 10 + no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${"あ".repeat(6)} | ${"あ".repeat(10)} run-step-${String(no)}<br>${"あ".repeat(8)} npm test | ${"あ".repeat(120)} |`,
       ),
       "",
       "<!-- /table -->",
@@ -574,20 +574,20 @@ test("test_normal_when_many_documents_and_terms", async () => {
     docs: [
       { id: "self", path: "self.md", title: "表の多い文書" },
       ...numbers.map((no) => ({
-        id: `w${no}`,
-        path: `w${no}.md`,
+        id: `w${String(no)}`,
+        path: `w${String(no)}.md`,
         title: word(no),
       })),
     ],
     terms: numbers.map((no) => ({
-      id: `W-${no}`,
+      id: `W-${String(no)}`,
       term: word(no),
       meaning: word(no),
     })),
   };
   const documents: Record<string, string> = {
     "self.md": tableHeavyMarkdown(),
-    ...Object.fromEntries(numbers.map((no) => [`w${no}.md`, word(no)])),
+    ...Object.fromEntries(numbers.map((no) => [`w${String(no)}.md`, word(no)])),
   };
   // 実行: 初回の呼び出しを除き、並列に動くほかのテストの負荷で延びた分を除くため、測った時間の最小を取る
   const matches = collectMatches({ index, documents });
@@ -600,9 +600,9 @@ test("test_normal_when_many_documents_and_terms", async () => {
   // 検証
   expect(Math.min(...elapsed)).toBeLessThanOrEqual(MANY_DOCUMENTS_MATCH_MS);
   for (const no of numbers) {
-    expect(matches.byDocument[`w${no}`]).toContainEqual(
+    expect(matches.byDocument[`w${String(no)}`]).toContainEqual(
       expect.objectContaining({
-        id: `W-${no}`,
+        id: `W-${String(no)}`,
         line: 1,
         start: 0,
         end: word(no).length,

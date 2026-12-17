@@ -55,6 +55,6 @@ test("test_normal_when_not_listening", async () => {
   expect(output.hookSpecificOutput.hookEventName).toBe("SessionStart");
   const context: string = output.hookSpecificOutput.additionalContext;
   expect(context).not.toContain("\n");
-  expect(context).toContain(`127.0.0.1:${port}`);
+  expect(context).toContain(`127.0.0.1:${String(port)}`);
   expect(context).toContain("/mdmark:global-setup");
 });

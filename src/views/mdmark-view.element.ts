@@ -78,19 +78,19 @@ const checkItems = (items: unknown): ViewIssue | undefined => {
   for (const [index, item] of items.entries()) {
     if (!isRecord(item) || !isRecord(item["values"])) {
       return {
-        name: `items[${index}]`,
+        name: `items[${String(index)}]`,
         reason: "は key と values を持つオブジェクトで指定してください。",
       };
     }
     if (typeof item["key"] !== "string" || item["key"] === "") {
       return {
-        name: `items[${index}].key`,
+        name: `items[${String(index)}].key`,
         reason: "は空でない文字列で指定してください。",
       };
     }
     if (keys.has(item["key"])) {
       return {
-        name: `items[${index}].key`,
+        name: `items[${String(index)}].key`,
         reason:
           "がほかの項目と重なっています。項目ごとに異なるキーにしてください。",
       };

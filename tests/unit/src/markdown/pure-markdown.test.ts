@@ -136,7 +136,8 @@ test("test_to_pure_markdown_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   const figure = vi.fn(
-    (f: { kind: string; index: number }) => `![${f.kind}](f-${f.index}.svg)`,
+    (f: { kind: string; index: number }) =>
+      `![${f.kind}](f-${String(f.index)}.svg)`,
   );
   // 実行
   const result = await toPureMarkdown({ markdown: FIGURES, figure });
@@ -157,7 +158,7 @@ test("test_to_pure_markdown_when_extension_marks", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   const { registerExtension } = await loadExtensions();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   registerExtension({
     name: "挨拶",
     directive: "greet",
@@ -187,7 +188,7 @@ test("test_to_pure_markdown_when_hook_throws", async () => {
   registerExtension({
     name: "壊れた拡張",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
     toMarkdown: () => {
       throw new Error("失敗");
     },
@@ -264,8 +265,8 @@ test("test_figure_of_param", async () => {
   expect(figure.title).toBe(parsed<{ title: string }>(STRENGTH_TEXT).title);
   const { knob } = parsed<{ knob: { value: number } }>(STRENGTH_TEXT);
   expect(figure.legend).toEqual([
-    `今の値（${knob.value}）`,
-    `既定の値（${knob.value}）`,
+    `今の値（${String(knob.value)}）`,
+    `既定の値（${String(knob.value)}）`,
   ]);
 });
 

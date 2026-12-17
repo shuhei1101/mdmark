@@ -100,7 +100,9 @@ export const attachMapState = ({
           ? {}
           : { bandUnit: "transition" as const }),
         collapsedTag: (group) =>
-          composites.has(group) ? `状態 ${statesUnder(group)} 件` : undefined,
+          composites.has(group)
+            ? `状態 ${String(statesUnder(group))} 件`
+            : undefined,
         render: (flowArgs) =>
           renderMapStateDiagram({ ...flowArgs, shapes, loops }),
         selectionOf: (selected) => {

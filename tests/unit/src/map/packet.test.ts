@@ -49,7 +49,7 @@ test("test_resolve_packet_mark_when_rotating", async () => {
   const marks = [0, 1, 4, 5].map((index) =>
     resolvePacketMark({
       index,
-      wire: `w${index}`,
+      wire: `w${String(index)}`,
       style: STYLE,
       colored: false,
     }),
@@ -65,7 +65,7 @@ test("test_resolve_packet_mark_when_rotating", async () => {
   expect(marks.map((mark) => mark.color)).toEqual(
     [1, 2, 5, 1].map(
       (n) =>
-        `var(--mdmark-map-packet-${n}, var(--mdmark-map-packet-palette-${n}))`,
+        `var(--mdmark-map-packet-${String(n)}, var(--mdmark-map-packet-palette-${String(n)}))`,
     ),
   );
 });

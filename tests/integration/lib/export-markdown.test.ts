@@ -108,7 +108,7 @@ test("test_normal", async () => {
   const markdown = await readFile(join(out, "guide.md"), "utf8");
   expect(markdown).not.toContain("<!--");
   for (const index of [1, 2, 3]) {
-    expect(markdown).toContain(`](images/figure-${index}.svg)`);
+    expect(markdown).toContain(`](images/figure-${String(index)}.svg)`);
   }
   expect(markdown).toContain(
     [
@@ -121,7 +121,7 @@ test("test_normal", async () => {
   );
   for (const index of [1, 2, 3]) {
     const svg = await readFile(
-      join(out, "images", `figure-${index}.svg`),
+      join(out, "images", `figure-${String(index)}.svg`),
       "utf8",
     );
     for (const reference of references(svg)) {

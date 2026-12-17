@@ -78,7 +78,7 @@ test("test_take_marks_when_legacy_embed", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = "<!-- test-lib: a b -->\n\n<!-- greet: world -->\n";
   const libraries = {
@@ -243,7 +243,7 @@ test("test_take_marks_when_extension_mark", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = '<!-- greet: {"target": "world", "lang": "ja"} -->\n';
   try {
@@ -289,7 +289,7 @@ test("test_take_marks_when_extension_range", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = [
     "前",

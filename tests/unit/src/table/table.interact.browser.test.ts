@@ -933,12 +933,12 @@ const wideTable = ({
 }): string[] => {
   const headers = Array.from(
     { length: count },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const table = [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
-    `| ${headers.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+    `| ${headers.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
     "",
   ];
   return mark ? [mark, "", ...table, "<!-- /table -->", ""] : table;
@@ -1174,14 +1174,14 @@ test("test_attach_tables_when_overflow_after_narrowed", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',
       "",
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+      `| ${names.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -1937,7 +1937,7 @@ const setRootWidth = ({
   width: number;
 }): void => {
   root.style.boxSizing = "border-box";
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
 };
 
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
@@ -1972,7 +1972,7 @@ test("test_attach_tables_when_nested_table", async () => {
   );
   const wideHeaders = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
@@ -1980,8 +1980,8 @@ test("test_attach_tables_when_nested_table", async () => {
       "",
       `| ${wideHeaders.join(" | ")} |`,
       `| ${wideHeaders.map(() => "---").join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `別${i + 1}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[_, i]) => `別${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -2172,7 +2172,7 @@ test("test_attach_tables_when_row_header_pinned", async () => {
   const { attachTables } = await loadTables();
   const headers = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[_, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
@@ -2183,7 +2183,7 @@ test("test_attach_tables_when_row_header_pinned", async () => {
       ...Array.from(
         { length: 5 },
         (...[_, row]) =>
-          `| ${headers.map((...[_, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+          `| ${headers.map((...[_, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
       ),
       "",
       "<!-- /table -->",
@@ -2238,7 +2238,7 @@ test("test_attach_tables_when_pinned_at_end", async () => {
     throw new Error("本文の行が無い");
   }
   expect(defined(cells[7]).style.right).toBe(
-    `${defined(cells[8]).offsetWidth}px`,
+    `${String(defined(cells[8]).offsetWidth)}px`,
   );
   expect(defined(cells[8]).style.right).toBe("0px");
   // 表を包む要素の見えている範囲の右端（縦のスクロールバーを除く）
@@ -2296,7 +2296,10 @@ test("test_attach_tables_when_pinned_through", async () => {
 
 /** どの列も同じ長さの値を持つ 10 列の表の Markdown（390px では留める列が 2 列までしか収まらない） */
 const evenTable = (): string => {
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列名${i + 1}`);
+  const names = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列名${String(i + 1)}`,
+  );
   return [
     `| ${names.join(" | ")} |`,
     `| ${names.map(() => "---").join(" | ")} |`,
@@ -2437,7 +2440,7 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
   const values = names.map((...[_, i]) =>
     i === 2 ? "とても長い説明の文".repeat(3).slice(0, 30) : "値",
   );
@@ -2556,7 +2559,7 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
   expect(getComputedStyle(defaultHead).position).toBe("sticky");
   expect(getComputedStyle(defined(cells[2])).position).toBe("sticky");
   expect(defined(cells[2]).style.left).toBe(
-    `${defined(cells[0]).offsetWidth}px`,
+    `${String(defined(cells[0]).offsetWidth)}px`,
   );
   const groupHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"),
@@ -2977,7 +2980,7 @@ const clickEye = ({
 }): void => {
   findButton({
     root,
-    selector: `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
+    selector: `.mdmark-table-settings-item[data-column="${String(column)}"] button.mdmark-table-settings-eye`,
   }).click();
 };
 
@@ -3024,7 +3027,10 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const wide = Array.from({ length: 12 }, (...[_, i]) => `列${i + 1}の見出し`);
+  const wide = Array.from(
+    { length: 12 },
+    (...[_, i]) => `列${String(i + 1)}の見出し`,
+  );
   const { root } = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',
@@ -3039,7 +3045,7 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
       "",
       `| ${wide.join(" | ")} |`,
       `| ${wide.map(() => "---").join(" | ")} |`,
-      `| ${wide.map((...[_, i]) => `値${i + 1}の長い文字`).join(" | ")} |`,
+      `| ${wide.map((...[_, i]) => `値${String(i + 1)}の長い文字`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -3129,12 +3135,12 @@ test("test_attach_tables_when_column_resized", async () => {
   );
   const { attachTables } = await loadTables();
   // 列名が短く、留めた 1 列目と 3 列目の幅の合計が見えている幅に収まる 10 列の表
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const names = Array.from({ length: 10 }, (...[_, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+      `| ${names.map((...[_, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
     ].join("\n"),
   );
@@ -3157,7 +3163,7 @@ test("test_attach_tables_when_column_resized", async () => {
   pressResizeKey({ handle: defined(handles[0]), key: "ArrowRight" });
   // 検証: 3 列目は広げた 1 列目の右に留まる
   const third = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
-  expect(third?.style.left).toBe(`${defined(heads[0]).offsetWidth}px`);
+  expect(third?.style.left).toBe(`${String(defined(heads[0]).offsetWidth)}px`);
   // 実行: 1 列目のつまみを右へ 2000px ドラッグする
   const rect = defined(handles[0]).getBoundingClientRect();
   const init = { bubbles: true, cancelable: true, pointerId: 1 };
@@ -3789,7 +3795,7 @@ const cellsOfColumn = ({
 }): HTMLElement[] => {
   return [
     ...root.querySelectorAll<HTMLElement>(
-      `.mdmark-table table :is(th, td)[data-col="${column}"]`,
+      `.mdmark-table table :is(th, td)[data-col="${String(column)}"]`,
     ),
   ];
 };
@@ -3830,7 +3836,7 @@ test("test_attach_tables_when_narrow_hidden", async () => {
   const eye = (column: number) =>
     findButton({
       root,
-      selector: `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"] button.mdmark-table-settings-eye`,
     });
   expect(eye(2).disabled).toBe(true);
   expect(eye(2).getAttribute("aria-label")).toBe(
@@ -4409,7 +4415,9 @@ test("test_attach_tables_when_sort_order", async () => {
       "",
       "| 名前 | 状態 |",
       "| --- | --- |",
-      ...states.map((...[state, index]) => `| R${index + 1} | ${state} |`),
+      ...states.map(
+        (...[state, index]) => `| R${String(index + 1)} | ${state} |`,
+      ),
       "",
       "<!-- /table -->",
       "",

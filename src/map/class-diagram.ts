@@ -138,7 +138,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の classDiagram の記法（\`{クラス} <|-- {クラス}\` など）で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の classDiagram の記法（\`{クラス} <|-- {クラス}\` など）で記載してください。`,
 });
 
 /** 静的の `$` と抽象の `*` を外す。行の末尾か、名前（メソッドは `)`）の直後に付く */
@@ -312,7 +312,7 @@ const readRelation = ({
   });
   const label = match[10]?.trim() ?? "";
   reading.relations.push({
-    id: `r${reading.relations.length + 1}`,
+    id: `r${String(reading.relations.length + 1)}`,
     from: from.id,
     to: to.id,
     fromCardinality: match[3],
@@ -405,7 +405,7 @@ const READERS: Array<
     const match = NOTE_RE.exec(text);
     if (!match || match[2] === undefined) return false;
     reading.notes.push({
-      id: `note_${reading.notes.length + 1}`,
+      id: `note_${String(reading.notes.length + 1)}`,
       of:
         match[1] === undefined
           ? undefined
@@ -471,7 +471,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
         QUOTED_NAME_RE,
         (...[_whole, name]: [_whole: string, name: string]) => {
           reading.quoted.push(name);
-          return `\ue000${reading.quoted.length - 1}\ue001`;
+          return `\ue000${String(reading.quoted.length - 1)}\ue001`;
         },
       );
     if (line === 0 || text === "") continue;
@@ -560,7 +560,7 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
     });
     if (note.of !== undefined)
       edges.push({
-        id: `n${index + 1}`,
+        id: `n${String(index + 1)}`,
         from: note.of,
         to: note.id,
         arrow: "-.->",

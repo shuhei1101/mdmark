@@ -25,12 +25,14 @@ const RANGE = [
 /** パスごとに `export default "{パス}"` を返却し、指定されたパスを記録する `bundle` */
 const recordingBundle = (failing: string[] = []) => {
   const calls: string[] = [];
-  const bundle = async (paths: string[]) => {
+  const bundle = (paths: string[]) => {
     calls.push(...paths);
-    return paths.map((path) =>
-      failing.includes(path)
-        ? { path, error: "読み込めない" }
-        : { path, code: `export default ${JSON.stringify(path)};` },
+    return Promise.resolve(
+      paths.map((path) =>
+        failing.includes(path)
+          ? { path, error: "読み込めない" }
+          : { path, code: `export default ${JSON.stringify(path)};` },
+      ),
     );
   };
   return { bundle, calls };

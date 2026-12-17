@@ -172,7 +172,7 @@ test("test_normal", async () => {
   element.addEventListener("mdmark-comment-save", (event) => {
     const draft = event.detail;
     drafts.push(draft);
-    saved.push({ id: `c-${saved.length + 1}`, ...draft });
+    saved.push({ id: `c-${String(saved.length + 1)}`, ...draft });
     element.comments = [...saved];
   });
   element.comments = [];
@@ -599,8 +599,8 @@ test("test_normal_when_selection_actions_wrapped", async () => {
   try {
     const element = await createComments();
     const actions = BUNDLED_ICONS.map((...[icon, index]) => ({
-      id: `action-${index}`,
-      label: `操作 ${index}`,
+      id: `action-${String(index)}`,
+      label: `操作 ${String(index)}`,
       icon,
     }));
     element.selectionActions = actions;

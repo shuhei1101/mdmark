@@ -176,7 +176,7 @@ const readNoStepsEntries = ({
   }
   const entries: NoStepsEntry[] = [];
   for (const [index, item] of raw["entries"].entries()) {
-    const where = `entries[${index}]`;
+    const where = `entries[${String(index)}]`;
     if (!isRecord(item)) {
       problem({ where, message: "行はキーと値で記載してください。" });
       continue;

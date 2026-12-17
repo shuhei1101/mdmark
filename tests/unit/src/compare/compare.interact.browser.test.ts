@@ -50,7 +50,7 @@ const createCompareRoot = ({
   const config = resolveConfig({ config: { features: {} } });
   const { html } = renderDocument({ markdown: compareMarkdown(mode), config });
   const root = createRootFromHtml(html);
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
   return root;
 };
 

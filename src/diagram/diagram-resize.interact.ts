@@ -16,7 +16,7 @@ export const diagramHeightKey = ({
 }: {
   index: number;
   title: string;
-}): string => `${index}:${title}`;
+}): string => `${String(index)}:${title}`;
 
 /** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する */
 export const attachDiagramResize = ({
@@ -51,13 +51,13 @@ export const attachDiagramResize = ({
       "aria-valuemax",
       String(Math.round(Math.max(RESIZE.min, fitHeight(), height))),
     );
-    handle.setAttribute("aria-valuetext", `${Math.round(height)}px`);
+    handle.setAttribute("aria-valuetext", `${String(Math.round(height))}px`);
   };
 
   /** 高さを範囲に収めて当て、保って通知する */
   const setHeight = (height: number): void => {
     const next = clampDiagramHeight(height);
-    viewport.style.height = `${next}px`;
+    viewport.style.height = `${String(next)}px`;
     updateValues(next);
     heights.set(key, Math.round(next));
     onResize(next);
@@ -138,7 +138,7 @@ export const attachDiagramResize = ({
   if (restored === null) {
     updateValues(viewport.getBoundingClientRect().height);
   } else {
-    viewport.style.height = `${restored}px`;
+    viewport.style.height = `${String(restored)}px`;
     updateValues(restored);
   }
   return {

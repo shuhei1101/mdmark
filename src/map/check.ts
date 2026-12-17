@@ -372,7 +372,7 @@ const axisGridIds = ({
   );
   for (const item of grid.items) {
     found.ids.add(item.key);
-    if (kind === "gitGraph") found.ids.add(`c${item.order}`);
+    if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
   for (const section of grid.sections) found.ids.add(section.label);
   for (const branch of grid.branches) found.ids.add(branch);
@@ -806,16 +806,16 @@ export const collectMapProblems = ({
   problems.push(...reservedIdProblems(context));
   data.walkthroughs.forEach((...[step, index]) => {
     for (const id of step.nodes)
-      ref({ path: `walkthroughs[${index}].nodes`, id });
+      ref({ path: `walkthroughs[${String(index)}].nodes`, id });
     for (const id of step.edges ?? [])
-      ref({ path: `walkthroughs[${index}].edges`, id });
+      ref({ path: `walkthroughs[${String(index)}].edges`, id });
     if (kind !== "mindmap")
-      ref({ path: `walkthroughs[${index}].enter`, id: step.enter });
+      ref({ path: `walkthroughs[${String(index)}].enter`, id: step.enter });
     else if (step.enter !== undefined)
       problems.push({
         kind: "map_invalid_value",
-        line: lineOf(`walkthroughs[${index}].enter`),
-        message: `補足の \`walkthroughs[${index}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
+        line: lineOf(`walkthroughs[${String(index)}].enter`),
+        message: `補足の \`walkthroughs[${String(index)}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
       });
   });
   problems.push(...changeProblems(context));

@@ -396,7 +396,7 @@ export const blockAtTopMessage = ({
         height,
       }),
     );
-    return `${label}（行 ${line}・ブロック ${JSON.stringify(block)}・見えている先頭 ${inset}・右側の目次 ${JSON.stringify(aside)}）`;
+    return `${label}（行 ${String(line)}・ブロック ${JSON.stringify(block)}・見えている先頭 ${String(inset)}・右側の目次 ${JSON.stringify(aside)}）`;
   };
 };
 
@@ -427,7 +427,7 @@ export const waitForRendered = async ({
     condition: () =>
       record.received.filter((message) => message.type === "rendered").length >=
       count,
-    options: { message: `rendered を ${count} 回受けていない` },
+    options: { message: `rendered を ${String(count)} 回受けていない` },
   });
 };
 
@@ -460,7 +460,7 @@ export const writeFixture = async ({
   const path = join(workspaceDir(), relative);
   await mkdir(dirname(path), { recursive: true });
   // 書き込みかけを見張りに読み込ませないよう、別の名前に記載してから置き換える
-  const temporary = `${path}.tmp-${process.pid}`;
+  const temporary = `${path}.tmp-${String(process.pid)}`;
   await writeFile(temporary, content);
   await rename(temporary, path);
   createdFiles.add(path);
@@ -778,7 +778,7 @@ export const startLibraryServer = async ({
   });
   const port = unchecked<AddressInfo>(server.address()).port;
   return {
-    url: `http://127.0.0.1:${port}/my-lib.js`,
+    url: `http://127.0.0.1:${String(port)}/my-lib.js`,
     requests: () => count,
     close: () =>
       new Promise<void>((resolveClose) => {

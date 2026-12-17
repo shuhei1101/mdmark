@@ -78,7 +78,7 @@ const renumberIds = ({
         return;
       }
       const oldId = tip.id;
-      const newId = `mdmark-term-${base}-${i}`;
+      const newId = `mdmark-term-${String(base)}-${String(i)}`;
       renameReferences({ term, oldId, newId });
       tip.id = newId;
       const meaning = tip.querySelector<HTMLElement>(
@@ -93,7 +93,7 @@ const renumberIds = ({
     .forEach((...[nav, i]) => {
       const title = nav.querySelector<HTMLElement>(".mdmark-backlinks-title");
       if (title) {
-        title.id = `mdmark-backlinks-title-${base}${i === 0 ? "" : `-${i}`}`;
+        title.id = `mdmark-backlinks-title-${String(base)}${i === 0 ? "" : `-${String(i)}`}`;
         nav.setAttribute("aria-labelledby", title.id);
       }
     });
@@ -131,9 +131,9 @@ const place = ({
     anchor.left,
     window.innerWidth - width - VIEWPORT_MARGIN_PX,
   );
-  tip.style.top = `${below ? last.bottom : first.top - height}px`;
+  tip.style.top = `${String(below ? last.bottom : first.top - height)}px`;
   tip.style.bottom = "auto";
-  tip.style.left = `${Math.max(left, VIEWPORT_MARGIN_PX)}px`;
+  tip.style.left = `${String(Math.max(left, VIEWPORT_MARGIN_PX))}px`;
 };
 
 /** ツールチップの配置した位置を削除する */

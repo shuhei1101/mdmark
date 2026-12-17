@@ -145,7 +145,7 @@ const placeTable = async ({
   if (display !== false) {
     element.style.display = "block";
   }
-  element.style.width = `${TABLE_WIDTH}px`;
+  element.style.width = `${String(TABLE_WIDTH)}px`;
   const after = document.createElement("p");
   after.textContent = "後ろの段落";
   container.append(element, after);
@@ -304,7 +304,7 @@ const openSettings = (
   return ({ column, selector }) =>
     find<HTMLElement>({
       root: panel,
-      selector: `.mdmark-table-settings-item[data-column="${column}"] ${selector}`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"] ${selector}`,
     });
 };
 
@@ -778,12 +778,12 @@ const STATE_SORT_ORDER = { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 }
 const sortOrderRows = (): MdmarkTableRow[] =>
   ["完了", "保留", "未着手", "進行中", "停止中", "未着手", null].map(
     (...[state, index]) => ({
-      key: `R${index + 1}`,
+      key: `R${String(index + 1)}`,
       values: {
-        title: `タスク${index + 1}`,
+        title: `タスク${String(index + 1)}`,
         state,
         owner: "田中",
-        updated: `2026-11-0${index + 1}`,
+        updated: `2026-11-0${String(index + 1)}`,
       },
     }),
   );
@@ -1032,7 +1032,7 @@ test("test_normal_when_row_added_with_key", async () => {
   const element = await placeTable();
   const data = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   const validateKey = ({ key }: { key: string }): string | null =>
     key.startsWith("T-") ? null : "T- で始めてください。";
@@ -1345,7 +1345,7 @@ const overflowsAt = async ({
   scroller: HTMLElement;
   width: number;
 }): Promise<boolean> => {
-  element.style.width = `${width}px`;
+  element.style.width = `${String(width)}px`;
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
   return scroller.scrollWidth > scroller.clientWidth;
@@ -1425,7 +1425,7 @@ test("test_normal_when_input_cells_rendered", async () => {
     ["表", "ひょう", "名詞"],
     ["図", "ず", "名詞"],
   ].map((...[[word, reading, part], index]) => ({
-    key: `W${index + 1}`,
+    key: `W${String(index + 1)}`,
     values: {
       word: defined(word),
       reading: defined(reading),
@@ -1492,11 +1492,12 @@ test("test_normal_when_input_cells_rendered", async () => {
       );
     expect(
       await overflows(NARROW_WIDTH),
-      `${table.name} ${NARROW_WIDTH}px`,
+      `${table.name} ${String(NARROW_WIDTH)}px`,
     ).toBe(true);
-    expect(await overflows(WIDE_WIDTH), `${table.name} ${WIDE_WIDTH}px`).toBe(
-      false,
-    );
+    expect(
+      await overflows(WIDE_WIDTH),
+      `${table.name} ${String(WIDE_WIDTH)}px`,
+    ).toBe(false);
     const boundary = await findBoundary(overflows);
     // 検証: W−1 でははみ出してピン止めのボタンが出て、W・W+1 でははみ出さずボタンが隠れる（W が境目の幅）
     expect(await overflows(boundary - 1), `${table.name} W−1`).toBe(true);
@@ -1510,7 +1511,7 @@ test("test_normal_when_input_cells_rendered", async () => {
       // 実行: 幅を変え、見出しをピン止めし、読みの幅を変える
       const watch = watchAutoWidths(element);
       const started = performance.now();
-      element.style.width = `${width}px`;
+      element.style.width = `${String(width)}px`;
       await new Promise((resolve) => requestAnimationFrame(resolve));
       find<HTMLButtonElement>({
         root: headOf({ element, key: "word" }),
@@ -1529,7 +1530,7 @@ test("test_normal_when_input_cells_rendered", async () => {
       outside.click();
       watch.stop();
       // 検証
-      const label = `${table.name} ${width}px（W=${boundary}）`;
+      const label = `${table.name} ${String(width)}px（W=${String(boundary)}）`;
       expect(elapsed, label).toBeLessThan(1000);
       expect(outsideClicks, label).toHaveBeenCalled();
       if (nearBoundary.includes(width)) {
@@ -1645,7 +1646,7 @@ test("test_normal_when_columns_hidden_by_width", async () => {
     }).querySelectorAll(".mdmark-table-settings-item"),
   ).toHaveLength(4);
   // 実行: 幅を 800px に戻す
-  element.style.width = `${TABLE_WIDTH}px`;
+  element.style.width = `${String(TABLE_WIDTH)}px`;
   await vi.waitFor(() => {
     expect(visibleColumnKeys(element)).toEqual([
       "title",
@@ -1843,7 +1844,7 @@ test("test_normal_when_row_add_skips_columns", async () => {
     },
   };
   const data = rows().map((...[row, index]) => ({
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
     values: { ...row.values, actions: "" },
   }));
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -2553,7 +2554,7 @@ test("test_normal_when_pager_narrow", async () => {
   const manyRows: MdmarkTableRow[] = Array.from(
     { length: 500 },
     (...[, index]) => ({
-      key: `R${index + 1}`,
+      key: `R${String(index + 1)}`,
       values: {
         title: "長".repeat(LONG_TITLE_LENGTH),
         state: "未着手",
@@ -2582,7 +2583,7 @@ test("test_normal_when_pager_narrow", async () => {
       });
       // 検証: 文字を折り返さずに要素の中に収める
       const pager = pagerOf(element);
-      expect(pagerText(element), `${width}`).toEqual({
+      expect(pagerText(element), String(width)).toEqual({
         range: "500 件中 1〜50 件",
         page: "1 / 10",
       });
@@ -2593,14 +2594,14 @@ test("test_normal_when_pager_narrow", async () => {
       ]) {
         expect(
           find({ root: pager, selector }).getBoundingClientRect().height,
-          `${width} ${selector}`,
+          `${String(width)} ${selector}`,
         ).toBeLessThan(fontSize * 2);
       }
       for (const action of ["prev", "next"] as const) {
         const button = pagerButton({ element, action });
         expect(
           button.getBoundingClientRect().height,
-          `${width} ${action}`,
+          `${String(width)} ${action}`,
         ).toBeLessThan(fontSize * 3);
       }
       const box = element.getBoundingClientRect();

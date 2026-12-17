@@ -73,12 +73,13 @@ const createHost = (): { el: HTMLElement; outside: HTMLElement } => {
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
 const createStore = (loaded: MdmarkComment[] = []) => {
   return {
-    load: vi.fn(async (_target: { docId: string }) => loaded),
+    load: vi.fn((_target: { docId: string }) => Promise.resolve(loaded)),
     save: vi.fn(
-      async (target: {
+      (target: {
         docId: string;
         comment: Omit<MdmarkComment, "id">;
-      }): Promise<MdmarkComment> => ({ id: "c1", ...target.comment }),
+      }): Promise<MdmarkComment> =>
+        Promise.resolve({ id: "c1", ...target.comment }),
     ),
   };
 };
@@ -306,7 +307,7 @@ test("test_error_when_arguments_invalid", async () => {
   const { mountComments } = await loadBuilt();
   const { el } = createHost();
   const before = el.innerHTML;
-  const loadOnly = { load: vi.fn(async () => []) };
+  const loadOnly = { load: vi.fn(() => Promise.resolve([])) };
   const store = createStore();
   // 実行・検証
   expect(() =>
@@ -366,7 +367,7 @@ test("test_error_when_module_unavailable", async () => {
 const tableBoxes = (table: HTMLTableElement): string[] => {
   const size = (element: Element) => {
     const { width, height } = element.getBoundingClientRect();
-    return `${width}x${height}`;
+    return `${String(width)}x${String(height)}`;
   };
   return [
     size(table),

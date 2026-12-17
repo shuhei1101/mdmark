@@ -266,7 +266,7 @@ test("test_has_dynamic_import", async () => {
 test("test_cache_fetch_text", async () => {
   // 準備
   const { cacheFetchText } = await loadEmbed();
-  const fetchText = vi.fn(async (url: string) => `本文:${url}`);
+  const fetchText = vi.fn((url: string) => Promise.resolve(`本文:${url}`));
   const cached = cacheFetchText(fetchText);
   // 実行
   const first = await cached("https://cdn.example/a.js");

@@ -199,7 +199,7 @@ const alignNotes = ({
   /** 行の名前の塊の、文字の前の幅 */
   const leadOf = (row: HTMLElement): number =>
     leads.get(headKind(row.firstElementChild)) ?? [...leads.values()][0] ?? 0;
-  tree.style.setProperty("--mdmark-tree-indent", `${indent}px`);
+  tree.style.setProperty("--mdmark-tree-indent", `${String(indent)}px`);
   let widest = 0;
   for (const row of noted) {
     const depth = depthOf({ element: row, list });
@@ -209,7 +209,10 @@ const alignNotes = ({
       depth * indent + leadOf(row) + textWidth(row) + NOTE_GAP_EM * em,
     );
   }
-  tree.style.setProperty("--mdmark-tree-note-start", `${Math.ceil(widest)}px`);
+  tree.style.setProperty(
+    "--mdmark-tree-note-start",
+    `${String(Math.ceil(widest))}px`,
+  );
   return reset;
 };
 
@@ -236,7 +239,7 @@ const attachTree = ({
     return () => {};
   }
   const source = tree.dataset["source"] ?? "";
-  const prefix = `mdmark-tree-${treeCounter++}`;
+  const prefix = `mdmark-tree-${String(treeCounter++)}`;
   const cleanups: Array<() => void> = [];
   let detached = false;
 
@@ -300,7 +303,7 @@ const attachTree = ({
       const button = document.createElement("button");
       button.className = "mdmark-tree-toggle";
       button.type = "button";
-      nested.id = `${prefix}-${index}`;
+      nested.id = `${prefix}-${String(index)}`;
       button.setAttribute("aria-controls", nested.id);
       row.insertBefore(button, name);
       button.append(name);

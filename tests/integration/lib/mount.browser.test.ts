@@ -983,7 +983,7 @@ const openTableSettings = (
   const item = (column: number) =>
     find<HTMLElement>({
       el: panel,
-      selector: `.mdmark-table-settings-item[data-column="${column}"]`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"]`,
     });
   return {
     toggle,
@@ -1157,7 +1157,7 @@ const totalCell = ({
     selector: `tfoot tr[data-total-kind="${kind}"]`,
   }).cells[column];
   if (!cell) {
-    throw new Error(`集計のセルが無い: ${kind} ${column}`);
+    throw new Error(`集計のセルが無い: ${kind} ${String(column)}`);
   }
   return cell;
 };
@@ -1731,11 +1731,14 @@ test("test_normal_when_table_pinned", async () => {
   // 準備
   const el = createElement();
   el.style.width = "800px";
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列の名前${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列の名前${String(i + 1)}`,
+  );
   const wideRows = Array.from(
     { length: 30 },
     (...[_, row]) =>
-      `| ${headers.map((...[_h, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+      `| ${headers.map((...[_h, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
   );
   const markdown = [
     `| ${headers.join(" | ")} |`,
@@ -1830,7 +1833,10 @@ test("test_normal_when_table_pin_and_wide", async () => {
   // 準備
   const el = createElement();
   el.style.width = "320px";
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列の名前${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列の名前${String(i + 1)}`,
+  );
   const columns = [
     "No",
     "物理名",
@@ -1849,7 +1855,7 @@ test("test_normal_when_table_pin_and_wide", async () => {
     ...Array.from(
       { length: 30 },
       (...[_, row]) =>
-        `| ${headers.map((...[_h, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        `| ${headers.map((...[_h, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
     ),
     "",
     "<!-- /table -->",
@@ -1860,7 +1866,7 @@ test("test_normal_when_table_pin_and_wide", async () => {
     `| ${columns.map(() => "---").join(" | ")} |`,
     ...[1, 2, 3].map(
       (row) =>
-        `| ${row} | name${row} | 表の行を識別するための値で、文書の中で重ならないように付ける長い説明の文 | string | true | - | 文字 | なし |`,
+        `| ${String(row)} | name${String(row)} | 表の行を識別するための値で、文書の中で重ならないように付ける長い説明の文 | string | true | - | 文字 | なし |`,
     ),
     "",
     "<!-- /table -->",
@@ -1871,7 +1877,7 @@ test("test_normal_when_table_pin_and_wide", async () => {
     `| ${columns.map(() => "---").join(" | ")} |`,
     ...[1, 2, 3].map(
       (row) =>
-        `| ${row} | name${row} | 表の行を識別するための値で、文書の中で重ならないように付ける長い説明の文 | string | true | - | 文字 | なし |`,
+        `| ${String(row)} | name${String(row)} | 表の行を識別するための値で、文書の中で重ならないように付ける長い説明の文 | string | true | - | 文字 | なし |`,
     ),
     "",
     "<!-- /table -->",
@@ -2038,18 +2044,24 @@ const STICKY_MARKDOWN = (() => {
   const headers = [
     "名前",
     "数量",
-    ...Array.from({ length: 8 }, (...[_, i]) => `列${i + 3}`),
+    ...Array.from({ length: 8 }, (...[_, i]) => `列${String(i + 3)}`),
   ];
   const rows = Array.from({ length: STICKY_ROWS }, (...[_, row]) => {
     const cells = [
-      `行${row + 1}`,
+      `行${String(row + 1)}`,
       String(row + 1),
-      ...Array.from({ length: 8 }, (...[_, i]) => `値${row + 1}-${i + 3}`),
+      ...Array.from(
+        { length: 8 },
+        (...[_, i]) => `値${String(row + 1)}-${String(i + 3)}`,
+      ),
     ];
     return `| ${cells.join(" | ")} |`;
   });
   const paragraphs = (label: string): string[] =>
-    Array.from({ length: 40 }, (...[_, i]) => `${label}の段落 ${i + 1}\n`);
+    Array.from(
+      { length: 40 },
+      (...[_, i]) => `${label}の段落 ${String(i + 1)}\n`,
+    );
   return [
     ...paragraphs("前"),
     '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
@@ -2347,11 +2359,15 @@ const EVERY_TABLE_MARKDOWN = (() => {
     "| --- | --- | --- |",
     ...Array.from(
       { length: 60 },
-      (...[_, row]) => `| ${label}${row + 1} | ${row + 1} | 備考${row + 1} |`,
+      (...[_, row]) =>
+        `| ${label}${String(row + 1)} | ${String(row + 1)} | 備考${String(row + 1)} |`,
     ),
   ];
   const paragraphs = (label: string): string[] =>
-    Array.from({ length: 30 }, (...[_, i]) => `${label}の段落 ${i + 1}\n`);
+    Array.from(
+      { length: 30 },
+      (...[_, i]) => `${label}の段落 ${String(i + 1)}\n`,
+    );
   return [
     ...paragraphs("最初"),
     ...table("無し"),
@@ -2476,7 +2492,7 @@ const setElementWidth = ({
   width: number;
 }): void => {
   el.style.boxSizing = "border-box";
-  el.style.width = `${width}px`;
+  el.style.width = `${String(width)}px`;
 };
 
 /** コードの行のマーカーと、言語の無いコードブロックと、ファイルツリーに描く `tree` のコードブロックを持つ Markdown */
@@ -2837,7 +2853,7 @@ test("test_normal_when_markdown_code_raw_by_marker", async () => {
 
 /** 長い段落の後に、閉じたセクションの中のタブ（`macOS`・`Windows`）が見出しを持つ Markdown */
 const FRAGMENT_TAB_MARKDOWN = [
-  ...Array.from({ length: 30 }, (...[_, i]) => `前の段落 ${i + 1}\n`),
+  ...Array.from({ length: 30 }, (...[_, i]) => `前の段落 ${String(i + 1)}\n`),
   "## 導入",
   "",
   '<!-- section: {"open": false} -->',
@@ -3404,7 +3420,7 @@ test("test_normal_when_tab_position_kept", async () => {
   const el = createElement();
   const paragraphs = (count: number): string[] =>
     Array.from({ length: count }, (...[_, index]) => [
-      `段落 ${index + 1}`,
+      `段落 ${String(index + 1)}`,
       "",
     ]).flat();
   const tabs = (group: boolean): string[] => [
@@ -4104,11 +4120,12 @@ const WIDE_MERMAID = [
   ...Array.from(
     { length: 11 },
     (...[_, index]) =>
-      `  n${index + 1}[工程 ${index + 1}] --> n${index + 2}[工程 ${index + 2}]`,
+      `  n${String(index + 1)}[工程 ${String(index + 1)}] --> n${String(index + 2)}[工程 ${String(index + 2)}]`,
   ),
   ...Array.from(
     { length: 4 },
-    (...[_, index]) => `  n6 --> b${index + 1}[分岐 ${index + 1}]`,
+    (...[_, index]) =>
+      `  n6 --> b${String(index + 1)}[分岐 ${String(index + 1)}]`,
   ),
   "```",
   "",
@@ -4146,7 +4163,7 @@ const mountWideMermaid = async (
   const figure = await waitMermaidFigure(el);
   const width = contentSize(figure).width;
   expect(width).toBeGreaterThan(1100);
-  el.style.width = `${Math.floor(width * 0.85)}px`;
+  el.style.width = `${String(Math.floor(width * 0.85))}px`;
   const viewport = find<HTMLElement>({
     el: figure,
     selector: '[role="group"][aria-roledescription="図"]',
@@ -4860,7 +4877,7 @@ const WIDE_MAP = mapRange({
   mermaid: `flowchart LR\n${Array.from(
     { length: 11 },
     (...[_, index]) =>
-      `  n${index + 1}[工程 ${index + 1}] --> n${index + 2}[工程 ${index + 2}]`,
+      `  n${String(index + 1)}[工程 ${String(index + 1)}] --> n${String(index + 2)}[工程 ${String(index + 2)}]`,
   ).join("\n")}\n`,
 });
 
@@ -5188,11 +5205,10 @@ test("test_normal_when_param", async () => {
   // 準備
   const { param } = await mountParam();
   const written: string[] = [];
-  vi.spyOn(navigator.clipboard, "writeText").mockImplementation(
-    async (text) => {
-      written.push(text);
-    },
-  );
+  vi.spyOn(navigator.clipboard, "writeText").mockImplementation((text) => {
+    written.push(text);
+    return Promise.resolve();
+  });
   const slider = find<HTMLInputElement>({
     el: param,
     selector: 'input[type="range"]',
@@ -5451,13 +5467,13 @@ const createDiffSource = ({
   const source: RecordingSource = {
     revisionsCalls: [],
     contentCalls: [],
-    revisions: async (docId) => {
+    revisions: (docId) => {
       source.revisionsCalls.push(docId);
-      return unchecked<DiffRevision[]>(revisions);
+      return Promise.resolve(unchecked<DiffRevision[]>(revisions));
     },
-    content: async (target) => {
+    content: (target) => {
       source.contentCalls.push(target);
-      return contents[target.revisionId] ?? "";
+      return Promise.resolve(contents[target.revisionId] ?? "");
     },
   };
   return Object.assign(source, override);
@@ -5760,7 +5776,7 @@ const diffRange = (body: string): string => {
 
 /** 表の 1 つのセルが数を持つ埋め込んだ HTML */
 const diffTable = (count: number): string => {
-  return `<table><tr><td>${count}</td></tr></table>`;
+  return `<table><tr><td>${String(count)}</td></tr></table>`;
 };
 
 // 変えた埋め込んだ HTML の範囲を、ソースの色分けから前と後のプレビューへ切り替えて戻す（正常系）
@@ -5855,7 +5871,7 @@ test("test_normal_when_scrolled_by_minimap", async () => {
   const lines = (changed: boolean) => {
     const out = ["# 長い文書", ""];
     for (let index = 0; index < 120; index += 1) {
-      out.push(`変えない行 ${index}`);
+      out.push(`変えない行 ${String(index)}`);
       if (index === 10 && changed) {
         out.push("前半で追加した行");
       }
@@ -5999,9 +6015,7 @@ test("test_error_when_revisions_rejected", async () => {
   const error = new Error("network");
   const source = createDiffSource({
     override: {
-      revisions: async () => {
-        throw error;
-      },
+      revisions: () => Promise.reject(error),
     },
   });
   const el = await mountDiff({ source });
@@ -6273,7 +6287,7 @@ const SIDE_AFTER = [
 /** 左右に並べる差分を描き、差分の場所を返却する */
 const mountSideBySide = async (width: number): Promise<HTMLElement> => {
   const el = createElement();
-  el.style.width = `${width}px`;
+  el.style.width = `${String(width)}px`;
   await mountTracked({
     el,
     opts: {
@@ -6456,7 +6470,7 @@ const createBlocksSource = ({
     revisions: [DIFF_REVISIONS[1], DIFF_REVISIONS[2]].map(
       (...[revision, index]) => ({
         ...revision,
-        id: `r${2 - index}`,
+        id: `r${String(2 - index)}`,
       }),
     ),
     contents,
@@ -6720,9 +6734,7 @@ test("test_error_when_diff_blocks_content_rejected", async () => {
   const source = createBlocksSource({
     contents: {},
     override: {
-      content: async () => {
-        throw error;
-      },
+      content: () => Promise.reject(error),
     },
   });
   const el = createElement();
@@ -7077,12 +7089,13 @@ const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
 const createCommentStore = (loaded: MdmarkComment[] = []) => {
   return {
-    load: vi.fn(async (_target: { docId: string }) => loaded),
+    load: vi.fn((_target: { docId: string }) => Promise.resolve(loaded)),
     save: vi.fn(
-      async (target: {
+      (target: {
         docId: string;
         comment: Omit<MdmarkComment, "id">;
-      }): Promise<MdmarkComment> => ({ id: "c1", ...target.comment }),
+      }): Promise<MdmarkComment> =>
+        Promise.resolve({ id: "c1", ...target.comment }),
     ),
   };
 };
@@ -7587,7 +7600,7 @@ const waitPlacementMap = async (el: HTMLElement): Promise<void> => {
 const placementMarkdown = ({ tail }: { tail: boolean }): string => {
   const filler = Array.from(
     { length: 80 },
-    (...[_, i]) => `詰め物の段落 ${i}\n`,
+    (...[_, i]) => `詰め物の段落 ${String(i)}\n`,
   );
   return [
     "索引を 1 行目に配置する。",
@@ -8376,9 +8389,10 @@ test("test_error_when_language_module_not_found", async () => {
 
 /** 画面の高さより長くなる段落の並び（見出しを画面の上端までスクロールできるようにする） */
 const sideTocFiller = (): string => {
-  return Array.from({ length: 30 }, (...[_, i]) => `段落 ${i + 1}\n`).join(
-    "\n",
-  );
+  return Array.from(
+    { length: 30 },
+    (...[_, i]) => `段落 ${String(i + 1)}\n`,
+  ).join("\n");
 };
 
 /** 見出しを持つ Markdown: `# 手引き`・`## 導入`・`### 前提`・`#### 手順`・`## 使用方法` と、それぞれ画面の高さより長い段落 */
@@ -9124,7 +9138,7 @@ const BACK_TO_TOP_MARKDOWN = BACK_TO_TOP_HEADINGS.flatMap(
       ? [`[設定のリファレンス](${BACK_TO_TOP_LINK}) を先に読み込む。`, ""]
       : []),
     ...Array.from({ length: BACK_TO_TOP_PARAGRAPHS }, (...[_, i]) => [
-      `${heading}の段落 ${i + 1} は、画面の高さの 3 倍を超えるまで並べる本文。`,
+      `${heading}の段落 ${String(i + 1)} は、画面の高さの 3 倍を超えるまで並べる本文。`,
       "",
     ]).flat(),
   ],
@@ -11079,15 +11093,17 @@ test("test_normal_when_lightbox_zoomed", async () => {
   const fit = Math.min(1, stage.clientWidth / 1600, stage.clientHeight / 1000);
   // 検証: 収まる倍率で出す
   await vi.waitFor(() => {
-    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`);
+    expect(zoomButton.textContent).toBe(`${String(Math.round(fit * 100))}%`);
   });
   const opened = toolLabels();
   // 実行・検証: + を 2 回押すと 1.25 倍ずつ上がり、上のバーに移動のボタンが無く、並びは開いた直後と同じ
   await userEvent.keyboard("+");
-  expect(zoomButton.textContent).toBe(`${Math.round(fit * 1.25 * 100)}%`);
+  expect(zoomButton.textContent).toBe(
+    `${String(Math.round(fit * 1.25 * 100))}%`,
+  );
   await userEvent.keyboard("+");
   expect(zoomButton.textContent).toBe(
-    `${Math.round(fit * 1.25 * 1.25 * 100)}%`,
+    `${String(Math.round(fit * 1.25 * 1.25 * 100))}%`,
   );
   expect(dialog.querySelector('[data-group="pan"]')).toBeNull();
   expect(toolLabels()).toEqual(opened);
@@ -11101,7 +11117,7 @@ test("test_normal_when_lightbox_zoomed", async () => {
   await userEvent.keyboard("{ArrowRight}");
   expect(lightboxState(el).src).toBe(b);
   await vi.waitFor(() => {
-    expect(zoomButton.textContent).toBe(`${Math.round(fit * 100)}%`);
+    expect(zoomButton.textContent).toBe(`${String(Math.round(fit * 100))}%`);
   });
 });
 
@@ -11170,7 +11186,9 @@ test("test_normal_when_lightbox_pinched", async () => {
         await pinchAt({ center, gaps: [100, 150, 200] });
         // 検証: 中点を保って倍率が 2 倍になり、倍率のボタンの文字が合う
         expect(Math.abs(scale() / fit - 2)).toBeLessThanOrEqual(0.02);
-        expect(zoomButton.textContent).toBe(`${Math.round(scale() * 100)}%`);
+        expect(zoomButton.textContent).toBe(
+          `${String(Math.round(scale() * 100))}%`,
+        );
         const kept = screenOf(anchorOnImage);
         expect(Math.abs(kept.x - center.x)).toBeLessThanOrEqual(2);
         expect(Math.abs(kept.y - center.y)).toBeLessThanOrEqual(2);
@@ -11622,7 +11640,8 @@ const MARGIN_MARKDOWN = [
   "",
   ...Array.from(
     { length: 40 },
-    (...[_, i]) => `間の段落 ${i + 1} は、画面の高さを超えるまで並べる本文。\n`,
+    (...[_, i]) =>
+      `間の段落 ${String(i + 1)} は、画面の高さを超えるまで並べる本文。\n`,
   ),
   "描いた文書の外観はテーマの変数で変える。",
   "",
@@ -12358,7 +12377,7 @@ const openSettingsOf = ({ el, index }: { el: Element; index: number }) => {
       ) !== null,
   )[index];
   if (!table) {
-    throw new Error(`テーブル設定の項目が無い: ${index}`);
+    throw new Error(`テーブル設定の項目が無い: ${String(index)}`);
   }
   return openTableSettings(table);
 };
@@ -12829,7 +12848,7 @@ test("test_normal_when_comment_focused", async () => {
   window.scrollTo(0, 0);
   const paragraphs = Array.from(
     { length: 30 },
-    (...[_, index]) => `${index + 1} 番目の段落です。`,
+    (...[_, index]) => `${String(index + 1)} 番目の段落です。`,
   );
   paragraphs[0] = "先頭の単語を含む段落です。";
   paragraphs[29] = "末尾の単語を含む段落です。";
@@ -13004,7 +13023,10 @@ test("test_normal_when_row_header_pinned", async () => {
   const headers = [
     "分類",
     "記法",
-    ...Array.from({ length: 8 }, (...[_, i]) => `とても長い列の名前${i + 3}`),
+    ...Array.from(
+      { length: 8 },
+      (...[_, i]) => `とても長い列の名前${String(i + 3)}`,
+    ),
   ];
   const markdown = [
     '<!-- table: {"kind": "data", "header": {"columns": 2}} -->',
@@ -13014,7 +13036,7 @@ test("test_normal_when_row_header_pinned", async () => {
     ...Array.from(
       { length: 5 },
       (...[_, row]) =>
-        `| ${headers.map((...[_, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        `| ${headers.map((...[_, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
     ),
     "",
     "<!-- /table -->",
@@ -13639,7 +13661,7 @@ const FOOTNOTES_MARKDOWN = [
 const footnoteRef = ({ el, n }: { el: Element; n: number }): HTMLElement => {
   const ref = el.querySelectorAll<HTMLElement>(".mdmark-fn-ref")[n - 1];
   if (!ref) {
-    throw new Error(`脚注の番号が無い: ${n}`);
+    throw new Error(`脚注の番号が無い: ${String(n)}`);
   }
   return ref;
 };
@@ -13920,14 +13942,18 @@ const sideTocTableMarkdown = (): string => {
   const columns = [
     "名前",
     "数量",
-    ...Array.from({ length: 8 }, (...[_, i]) => `説明の長い列 ${i + 1}`),
+    ...Array.from(
+      { length: 8 },
+      (...[_, i]) => `説明の長い列 ${String(i + 1)}`,
+    ),
   ];
   const rows = Array.from(
     { length: 30 },
     (...[_, row]) =>
-      `| 品目 ${row + 1} | ${row + 1} | ${Array.from(
+      `| 品目 ${String(row + 1)} | ${String(row + 1)} | ${Array.from(
         { length: 8 },
-        (...[_, col]) => `折り返さない長さの値 ${row + 1}-${col + 1}`,
+        (...[_, col]) =>
+          `折り返さない長さの値 ${String(row + 1)}-${String(col + 1)}`,
       ).join(" | ")} |`,
   );
   return [
@@ -13994,7 +14020,7 @@ test("test_normal_when_side_toc_over_table", async () => {
           const hit = document.elementFromPoint(x, y);
           if (!hit || !aside.contains(hit)) {
             outside.push(
-              `${hit?.tagName ?? "null"}@${Math.round(x)},${Math.round(y)}`,
+              `${hit?.tagName ?? "null"}@${String(Math.round(x))},${String(Math.round(y))}`,
             );
           }
         }
@@ -14736,7 +14762,7 @@ const stubLucide = async (
     if (Date.now() >= deadline) {
       throw new Error("jsDelivr の Lucide への要求の差し替えが効かない");
     }
-    await fetch(`${LUCIDE_PROBE_URL}?${probes}-${attempt}`, {
+    await fetch(`${LUCIDE_PROBE_URL}?${String(probes)}-${String(attempt)}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(LUCIDE_PROBE_TIMEOUT_MS),
     }).catch(() => undefined);
@@ -14994,7 +15020,7 @@ const WIDE_TOC_MARKDOWN = [
   "",
   "<!-- /wide -->",
   "",
-  ...Array.from({ length: 30 }, (...[_, i]) => `間の段落 ${i + 1}\n`),
+  ...Array.from({ length: 30 }, (...[_, i]) => `間の段落 ${String(i + 1)}\n`),
   "## 詳細",
   "",
   "詳細の段落",
@@ -15617,7 +15643,7 @@ test("test_normal_when_reordered_within_groups", async () => {
   const item = (column: number) =>
     find<HTMLElement>({
       el: panel,
-      selector: `.mdmark-table-settings-item[data-column="${column}"]`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"]`,
     });
   item(1).dispatchEvent(new DragEvent("dragstart", { bubbles: true }));
   await userEvent.dragAndDrop(grip(1), item(4), {
@@ -15647,14 +15673,17 @@ test("test_normal_when_reordered_within_groups", async () => {
 
 /** 10 列 30 行の、マーカーで囲まない表の Markdown */
 const wideTableMarkdown = (): string => {
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列の名前${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列の名前${String(i + 1)}`,
+  );
   return [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
     ...Array.from(
       { length: 30 },
       (...[_, row]) =>
-        `| ${headers.map((...[_h, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        `| ${headers.map((...[_h, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
     ),
     "",
   ].join("\n");
@@ -15736,7 +15765,7 @@ test("test_normal_when_reordered_with_pinned_columns", async () => {
   const item = (column: number) =>
     find<HTMLElement>({
       el: panel,
-      selector: `.mdmark-table-settings-item[data-column="${column}"]`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"]`,
     });
   // 準備
   const el = createElement();
@@ -15811,7 +15840,7 @@ test("test_normal_when_pinned_under_merged_header", async () => {
   const pinOf = (column: number) =>
     find<HTMLButtonElement>({
       el: table,
-      selector: `thead th[data-col="${column}"] button.mdmark-pin`,
+      selector: `thead th[data-col="${String(column)}"] button.mdmark-pin`,
     });
   await vi.waitFor(() => {
     expect(pinOf(2).hasAttribute("hidden")).toBe(false);
@@ -15840,7 +15869,7 @@ test("test_normal_when_pinned_under_merged_header", async () => {
   });
   for (const cell of [defaultHead, defaultCell]) {
     expect(getComputedStyle(cell).position).toBe("sticky");
-    expect(cell.style.left).toBe(`${nameCell.offsetWidth}px`);
+    expect(cell.style.left).toBe(`${String(nameCell.offsetWidth)}px`);
   }
   // 検証: 結合した設定のセルは留めない
   const groupHead = [...table.querySelectorAll<HTMLElement>("thead th")].find(
@@ -15862,12 +15891,15 @@ test("test_normal_when_table_not_pinned_by_default", async () => {
   // 準備
   const el = createElement();
   setElementWidth({ el, width: 320 });
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列の名前${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列の名前${String(i + 1)}`,
+  );
   const rows = ({ count, columns }: { count: number; columns: string[] }) =>
     Array.from(
       { length: count },
       (...[_, row]) =>
-        `| ${columns.map((...[_c, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        `| ${columns.map((...[_c, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
     );
   const pinnedColumns = [
     "No",
@@ -16210,7 +16242,7 @@ test("test_normal_when_chart_item_tooltip", async () => {
   for (const [index, figure] of added.entries()) {
     const owner = itemOwners(figure)[0];
     if (!owner) {
-      throw new Error(`項目の持ち主が無い: ${index}`);
+      throw new Error(`項目の持ち主が無い: ${String(index)}`);
     }
     owner.scrollIntoView({ block: "center" });
     owner.focus();
@@ -16354,7 +16386,7 @@ const TALL_MERMAID = [
   ...Array.from(
     { length: 19 },
     (...[_, index]) =>
-      `  n${index + 1}[工程 ${index + 1}] --> n${index + 2}[工程 ${index + 2}]`,
+      `  n${String(index + 1)}[工程 ${String(index + 1)}] --> n${String(index + 2)}[工程 ${String(index + 2)}]`,
   ),
   "```",
   "",
@@ -16846,7 +16878,7 @@ test("test_normal_when_video_resize_disabled", async () => {
 const dataTableMarkdown = (columns: string[]): string => {
   const rows = [1, 2, 3].map(
     (row) =>
-      `| ${columns.map((...[_, i]) => `値 ${row}-${i + 1}`).join(" | ")} |`,
+      `| ${columns.map((...[_, i]) => `値 ${String(row)}-${String(i + 1)}`).join(" | ")} |`,
   );
   return [
     '<!-- table: {"kind": "data"} -->',
@@ -17267,7 +17299,7 @@ const rangeBox = ({
 }): HTMLElement => {
   const box = el.querySelectorAll<HTMLElement>("div.mdmark-html .box")[index];
   if (!box) {
-    throw new Error(`範囲のノードが無い: ${index}`);
+    throw new Error(`範囲のノードが無い: ${String(index)}`);
   }
   return box;
 };
@@ -18032,7 +18064,7 @@ const expectTableRunGaps = ({
     });
     expect(
       Math.abs(gap - BLOCK_SPACE),
-      `${label}の中の${pair}: ${gap}px`,
+      `${label}の中の${pair}: ${String(gap)}px`,
     ).toBeLessThanOrEqual(1);
   });
 };
@@ -18058,7 +18090,7 @@ test("test_normal_when_block_spacing", async () => {
       expect(blocks, pair).toHaveLength(2);
       const [first, second] = unchecked<[HTMLElement, HTMLElement]>(blocks);
       const gap = gapBetween({ before: first, after: second });
-      const label = `${pair}: ${gap}px`;
+      const label = `${pair}: ${String(gap)}px`;
       if (before.name === "区切り線" || after.name === "区切り線") {
         const expected = Math.max(
           marginOf({ element: first, side: "end" }),
@@ -19015,7 +19047,7 @@ const itemAt = <T>({
 }): T => {
   const item = items[index];
   if (item === undefined) {
-    throw new Error(`${index} 番目の要素が無い`);
+    throw new Error(`${String(index)} 番目の要素が無い`);
   }
   return item;
 };
@@ -19299,7 +19331,7 @@ test("test_normal_when_column_resized_by_keyboard", async () => {
       const opened = head.offsetWidth;
       // 検証: つまみの値
       expect(handle.getAttribute("aria-valuenow")).toBe(String(opened));
-      expect(handle.getAttribute("aria-valuetext")).toBe(`${opened}px`);
+      expect(handle.getAttribute("aria-valuetext")).toBe(`${String(opened)}px`);
       const min = Number(handle.getAttribute("aria-valuemin"));
       expect(min).toBeGreaterThan(0);
       expect(min).toBeLessThanOrEqual(opened);
@@ -19342,7 +19374,7 @@ test("test_normal_when_column_wider_than_visible_width", async () => {
           markdown: markedTableMarkdown({
             mark: '{"kind": "data"}',
             columns: ["名前", "説明"],
-            rows: [1, 2, 3].map((no) => [`名前${no}`, fullWidth(30)]),
+            rows: [1, 2, 3].map((no) => [`名前${String(no)}`, fullWidth(30)]),
           }),
         }),
       );
@@ -19399,7 +19431,10 @@ test("test_normal_when_rendered_before_attached", async () => {
           markdown: `本文の段落。\n\n${markedTableMarkdown({
             mark: '{"kind": "data"}',
             columns: ["名前", "説明"],
-            rows: [1, 2, 3].map((no) => [`名前${no}`, `${fullWidth(7)}${no}`]),
+            rows: [1, 2, 3].map((no) => [
+              `名前${String(no)}`,
+              `${fullWidth(7)}${String(no)}`,
+            ]),
           })}`,
           config: { features: { "side-toc": false } },
         },
@@ -19430,7 +19465,9 @@ test("test_normal_when_rendered_before_attached", async () => {
           const width = itemAt({ items: heads, index: column }).offsetWidth;
           expect(width).toBeGreaterThan(0);
           expect(handle.getAttribute("aria-valuenow")).toBe(String(width));
-          expect(handle.getAttribute("aria-valuetext")).toBe(`${width}px`);
+          expect(handle.getAttribute("aria-valuetext")).toBe(
+            `${String(width)}px`,
+          );
           expect(handle.getAttribute("aria-valuemax")).toBe(
             String(scroller.clientWidth),
           );
@@ -19492,9 +19529,9 @@ const fullWidth = (count: number): string => {
 
 /** 列ごとの中身の幅が違う 4 列 3 行の表（コードは空白を持たない 40 文字の行内のコード、ID は区切りの無い 40 文字の英数字） */
 const CONTENT_WIDTH_ROWS = [1, 2, 3].map((no) => [
-  `名前${no}`,
-  `\`${"a".repeat(39)}${no}\``,
-  `${"B".repeat(39)}${no}`,
+  `名前${String(no)}`,
+  `\`${"a".repeat(39)}${String(no)}\``,
+  `${"B".repeat(39)}${String(no)}`,
   `${fullWidth(20)}の説明。${fullWidth(20)}`,
 ]);
 
@@ -19550,7 +19587,7 @@ test("test_normal_when_cell_content_stays_in_column", async () => {
       for (const column of [1, 2]) {
         const cells = [
           ...wide.querySelectorAll<HTMLElement>(
-            `tbody td:nth-child(${column + 1})`,
+            `tbody td:nth-child(${String(column + 1)})`,
           ),
         ];
         for (const cell of cells) {
@@ -19608,7 +19645,10 @@ test("test_normal_when_settings_opened_in_phone_width", async () => {
   try {
     // 準備: 12 列 3 行の並べ替えの表
     const el = createElement();
-    const columns = Array.from({ length: 12 }, (...[_, i]) => `列${i + 1}`);
+    const columns = Array.from(
+      { length: 12 },
+      (...[_, i]) => `列${String(i + 1)}`,
+    );
     await mountTracked({
       el,
       opts: {
@@ -19616,7 +19656,7 @@ test("test_normal_when_settings_opened_in_phone_width", async () => {
           mark: '{"kind": "data", "features": {"reorder": {}, "columns": {}}}',
           columns,
           rows: [1, 2, 3].map((no) =>
-            columns.map((...[_, i]) => `値${no}-${i + 1}`),
+            columns.map((...[_, i]) => `値${String(no)}-${String(i + 1)}`),
           ),
         }),
       },
@@ -19733,14 +19773,17 @@ test("test_normal_when_pinned_column_resized", async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const el = createElement();
   el.style.width = "500px";
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列${String(i + 1)}`,
+  );
   const markdown = [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
     ...Array.from(
       { length: 30 },
       (...[_, row]) =>
-        `| ${headers.map((...[_h, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        `| ${headers.map((...[_h, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
     ),
     "",
   ].join("\n");
@@ -19769,7 +19812,7 @@ test("test_normal_when_pinned_column_resized", async () => {
   scroller.scrollLeft = scroller.scrollWidth;
   await nextFrames();
   // 検証: 3 列目は広げた 1 列目の右に留まる
-  const firstWidth = `${itemAt({ items: heads, index: 0 }).offsetWidth}px`;
+  const firstWidth = `${String(itemAt({ items: heads, index: 0 }).offsetWidth)}px`;
   expect(itemAt({ items: heads, index: 2 }).style.left).toBe(firstWidth);
   expect(firstRow.cells[2]?.style.left).toBe(firstWidth);
   // 実行: 1 列目のつまみを、表の見えている幅を超えるまで右へドラッグする
@@ -19803,7 +19846,10 @@ test("test_normal_when_pinned_column_resized", async () => {
 
 /** どの列も同じ長さの値を持つ 10 列 30 行の表の Markdown（390px では留める列が 2 列までしか収まらない） */
 const evenTableMarkdown = (): string => {
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列名${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列名${String(i + 1)}`,
+  );
   return [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
@@ -19990,10 +20036,13 @@ test("test_normal_when_pinned_through_exceed_visible_width", async () => {
 
 /** 列名 `列 1`〜`列 10`・3 行のマーカーの無い表と、同じ表を plain で囲んだ文書 */
 const unmarkedTableMarkdown = (): string => {
-  const headers = Array.from({ length: 10 }, (...[_, i]) => `列 ${i + 1}`);
+  const headers = Array.from(
+    { length: 10 },
+    (...[_, i]) => `列 ${String(i + 1)}`,
+  );
   const rows = ["10", "2", "33"].map(
     (...[first, row]) =>
-      `| ${[first, ...headers.slice(1).map((...[_, i]) => `値 ${row + 1}-${i + 2}`)].join(" | ")} |`,
+      `| ${[first, ...headers.slice(1).map((...[_, i]) => `値 ${String(row + 1)}-${String(i + 2)}`)].join(" | ")} |`,
   );
   const table = [
     `| ${headers.join(" | ")} |`,
@@ -20616,8 +20665,8 @@ const dimmedTextContrast = (element: HTMLElement): number => {
   const [br, bg, bb] = background[3] === 0 ? [255, 255, 255] : background;
   const [r, g, b] = colorChannels(getComputedStyle(text).color);
   return contrastRatio({
-    first: `rgb(${r}, ${g}, ${b})`,
-    second: `rgb(${br}, ${bg}, ${bb})`,
+    first: `rgb(${String(r)}, ${String(g)}, ${String(b)})`,
+    second: `rgb(${String(br)}, ${String(bg)}, ${String(bb)})`,
   });
 };
 
@@ -20674,7 +20723,7 @@ const pressSegment = ({
 }): void => {
   find<HTMLElement>({
     el: figure,
-    selector: `.map-band-seg[data-index="${step - 1}"]`,
+    selector: `.map-band-seg[data-index="${String(step - 1)}"]`,
   }).click();
 };
 
@@ -20691,7 +20740,7 @@ const pressArrow = ({
   for (let i = 0; i < times; i++) {
     const arrow = find<HTMLButtonElement>({
       el: figure,
-      selector: `.map-band [data-band="step"][data-dir="${dir}"]`,
+      selector: `.map-band [data-band="step"][data-dir="${String(dir)}"]`,
     });
     arrow.focus({ preventScroll: true });
     arrow.click();
@@ -21426,7 +21475,7 @@ test("test_normal_when_map_walkthrough_dense", async () => {
   const data = JSON.stringify({
     ...JSON.parse(MAP_DATA),
     walkthroughs: Array.from({ length: 40 }, (...[_, i]) => ({
-      title: `手順 ${i + 1}`,
+      title: `手順 ${String(i + 1)}`,
       text: "",
       nodes: [i % 2 === 0 ? "user" : "mount"],
     })),
@@ -21446,7 +21495,7 @@ test("test_normal_when_map_walkthrough_dense", async () => {
       ),
     );
   const resize = async (width: number) => {
-    el.style.width = `${width}px`;
+    el.style.width = `${String(width)}px`;
     await vi.waitFor(() => {
       expect(
         Math.round(figure().getBoundingClientRect().width),
@@ -22630,7 +22679,7 @@ test("test_normal_when_map_args", async () => {
   // 準備: シーケンス図は 2 画面目より下で、廃止した play・interval を持つ
   const filler = Array.from(
     { length: 120 },
-    (...[_, i]) => `段落 ${i + 1}`,
+    (...[_, i]) => `段落 ${String(i + 1)}`,
   ).join("\n\n");
   const markdown = [
     mapRange({
@@ -25049,7 +25098,7 @@ const contentTableMarkdown = (mark = '{"kind": "data"}'): string => {
     "| --- | --- | --- | --- | --- | --- |",
     ...[1, 2, 3].map(
       (no) =>
-        `| ${no} | \`badge:対応中\` | 2026-11-0${no} | ${fullWidth(6)} | ${fullWidth(10)}<br>${fullWidth(8)}<br>${fullWidth(6)} | ${fullWidth(120)} |`,
+        `| ${String(no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${fullWidth(6)} | ${fullWidth(10)}<br>${fullWidth(8)}<br>${fullWidth(6)} | ${fullWidth(120)} |`,
     ),
     "",
     "<!-- /table -->",
@@ -25083,7 +25132,11 @@ const markedTableMarkdown = ({
 const LONG_NOTE_TABLE_MARKDOWN = markedTableMarkdown({
   mark: '{"kind": "data"}',
   columns: ["名前", "説明", "備考"],
-  rows: [1, 2, 3].map((no) => [`名前${no}`, fullWidth(120), fullWidth(80)]),
+  rows: [1, 2, 3].map((no) => [
+    `名前${String(no)}`,
+    fullWidth(120),
+    fullWidth(80),
+  ]),
 });
 
 /** 本文の段落と表を描き、全ての表に自動の列の幅が入るまで待って、表の囲みを返却する */
@@ -25247,7 +25300,7 @@ test("test_normal_when_long_column_fits", async () => {
             mark: '{"kind": "data"}',
             columns: ["名前", "説明"],
             rows: [20, 22, 24].map((...[count, index]) => [
-              `名前${index + 1}あ`,
+              `名前${String(index + 1)}あ`,
               fullWidth(count),
             ]),
           }),
@@ -25371,7 +25424,10 @@ test("test_normal_when_table_scrolls_in_narrow_width", async () => {
     run: async () => {
       // 準備・実行
       const el = createElement();
-      const many = Array.from({ length: 12 }, (...[_, i]) => `列${i + 1}`);
+      const many = Array.from(
+        { length: 12 },
+        (...[_, i]) => `列${String(i + 1)}`,
+      );
       const [first, second] = unchecked<[HTMLElement, HTMLElement]>(
         await mountAutoTables({
           el,
@@ -25615,7 +25671,7 @@ const TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS = 1000;
 const tableHeavyMarkdown = (): string => {
   const table = (index: number): string =>
     [
-      `## 表 ${index + 1}`,
+      `## 表 ${String(index + 1)}`,
       "",
       '<!-- table: {"kind": "data"} -->',
       "",
@@ -25623,7 +25679,7 @@ const tableHeavyMarkdown = (): string => {
       "| --- | --- | --- | --- | --- | --- |",
       ...[1, 2, 3, 4, 5].map(
         (no) =>
-          `| ${index * 10 + no} | \`badge:対応中\` | 2026-11-0${no} | ${fullWidth(6)} | ${fullWidth(10)} run-step-${no}<br>${fullWidth(8)} npm test<br>${fullWidth(6)} | ${fullWidth(120)} |`,
+          `| ${String(index * 10 + no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${fullWidth(6)} | ${fullWidth(10)} run-step-${String(no)}<br>${fullWidth(8)} npm test<br>${fullWidth(6)} | ${fullWidth(120)} |`,
       ),
       "",
       "<!-- /table -->",
@@ -26688,7 +26744,7 @@ test("test_normal_when_plain_sequence_heads_stuck", async () => {
   el.style.setProperty("--mdmark-sticky-top", "48px");
   const messages = Array.from(
     { length: 30 },
-    (...[_, index]) => `  A->>B: 手順 ${index + 1}`,
+    (...[_, index]) => `  A->>B: 手順 ${String(index + 1)}`,
   );
   const markdown = [
     "```mermaid",
@@ -29400,8 +29456,8 @@ test("test_normal_when_map_exported", async () => {
   // 検証: SVG の大きさと中身
   const svg = await (defined(saved[0]) satisfies { blob: Blob }).blob.text();
   expect(width).toBeGreaterThan(0);
-  expect(svg).toContain(`width="${size.width}"`);
-  expect(svg).toContain(`height="${size.height}"`);
+  expect(svg).toContain(`width="${String(size.width)}"`);
+  expect(svg).toContain(`height="${String(size.height)}"`);
   expect(svg).toContain("データ");
   expect(svg).not.toContain("文書の Markdown");
   expect(svg).not.toMatch(/href="https?:/);
@@ -30394,7 +30450,7 @@ const chapterTabs = ({
 }): string => {
   const panels = [1, 2, 3, 4, 5, 6, 7].map(
     (no) =>
-      `### 第 ${no} 章\n\n段落\n\n${note && no === 7 ? "#### 第 7 章の注意\n\n段落\n\n" : ""}`,
+      `### 第 ${String(no)} 章\n\n段落\n\n${note && no === 7 ? "#### 第 7 章の注意\n\n段落\n\n" : ""}`,
   );
   return `${open}\n\n${panels.join("")}<!-- /tabs -->\n`;
 };
@@ -30411,7 +30467,7 @@ const tablistAt = ({
     .querySelectorAll(".mdmark-tabs")
     [index]?.querySelector<HTMLElement>('[role="tablist"]');
   if (!tablist) {
-    throw new Error(`並びが無い: ${index}`);
+    throw new Error(`並びが無い: ${String(index)}`);
   }
   return tablist;
 };
@@ -31181,7 +31237,7 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
         opts: {
           markdown: MARGIN_MARKDOWN,
           config: configs[index],
-          docId: `guide-${index}`,
+          docId: `guide-${String(index)}`,
           commentStore: createCommentStore([
             quoteComment({ id: "c1", quote: "テーマの変数" }),
           ]),

@@ -43,7 +43,7 @@ export const buildUnitFile = ({
   command: string;
 }): string => {
   const environment = [
-    `MDMARK_PORT=${port}`,
+    `MDMARK_PORT=${String(port)}`,
     `MDMARK_CONFIG=${settingsPath}`,
     `MDMARK_STATE_DIR=${stateDir}`,
     "MDMARK_LAUNCHER=systemd",

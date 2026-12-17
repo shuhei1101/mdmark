@@ -47,6 +47,6 @@ export const renderDiffHtml = ({
     return `<div class="mdmark-diff-html"><div class="mdmark-diff-html-head">${LABEL}</div>${lines}</div>`;
   }
   const rendered = view === "rendered";
-  const switcher = `<div class="mdmark-diff-view" role="group" aria-label="HTML の見方"><button type="button" data-view="source" aria-pressed="${!rendered}">ソース</button><button type="button" data-view="rendered" aria-pressed="${rendered}">プレビュー</button></div>`;
+  const switcher = `<div class="mdmark-diff-view" role="group" aria-label="HTML の見方"><button type="button" data-view="source" aria-pressed="${String(!rendered)}">ソース</button><button type="button" data-view="rendered" aria-pressed="${String(rendered)}">プレビュー</button></div>`;
   return `<div class="mdmark-diff-html" data-changed><div class="mdmark-diff-html-head">${switcher}${LABEL}</div><div data-pane="source"${rendered ? " hidden" : ""}>${lines}</div><div class="mdmark-diff-sides" data-pane="rendered" data-sides="${sides}"${rendered ? "" : " hidden"}>${renderSide({ name: "前", side: before })}${renderSide({ name: "後", side: after })}</div></div>`;
 };

@@ -115,7 +115,7 @@ const placeList = async (): Promise<CommentListElement> => {
     "mdmark-comment-list",
   );
   element.style.display = "block";
-  element.style.width = `${LIST_WIDTH}px`;
+  element.style.width = `${String(LIST_WIDTH)}px`;
   const after = document.createElement("p");
   after.className = "after";
   after.textContent = "後ろの段落";
@@ -833,7 +833,7 @@ test("test_normal_when_empty_or_long", async () => {
     expect(element.querySelector(".mdmark-comment-list-items")).not.toBeNull();
   });
   for (const width of [LIST_WIDTH, NARROW_WIDTH]) {
-    element.style.width = `${width}px`;
+    element.style.width = `${String(width)}px`;
     await new Promise((resolve) => requestAnimationFrame(resolve));
     // 検証
     expect(fitsWidth(element)).toBe(true);

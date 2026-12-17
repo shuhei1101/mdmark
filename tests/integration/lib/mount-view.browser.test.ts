@@ -280,17 +280,18 @@ test("test_normal_when_called_from_extension", async () => {
   built.registerExtension({
     name: "tasks",
     directive: "tasks",
-    load: async () => ({
-      draw: async ({ slot, value }) => {
-        const definition = unchecked<{
-          columns: string[];
-          items: Record<string, string>[];
-          group: string;
-          filter: Record<string, "select">;
-        }>(value.definition);
-        await built.mountView({ el: slot, ...definition });
-      },
-    }),
+    load: () =>
+      Promise.resolve({
+        draw: async ({ slot, value }) => {
+          const definition = unchecked<{
+            columns: string[];
+            items: Record<string, string>[];
+            group: string;
+            filter: Record<string, "select">;
+          }>(value.definition);
+          await built.mountView({ el: slot, ...definition });
+        },
+      }),
   });
   const definition = {
     columns: COLUMNS,

@@ -40,7 +40,7 @@ const mermaidFigure = ({
   height: number;
   id: string;
 }): string => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="none"></rect></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="none"></rect></svg>`;
   return renderDiagramFrame({
     frame: { kind: "mermaid", title: "大きさを決めた図", legend: [], id },
     body: renderMermaidDiagram({ svg, width, height }),
@@ -58,7 +58,7 @@ const createSizedRoot = ({
   const root = createRootFromHtml(
     mermaidFigure({ width: size.width, height: size.height, id: "d1" }),
   );
-  root.style.width = `${rootWidth}px`;
+  root.style.width = `${String(rootWidth)}px`;
   root.style.setProperty("--mdmark-padding", "0");
   return root;
 };
@@ -776,9 +776,9 @@ const createFillHost = ({
   root.style.removeProperty("width");
   const host = document.createElement(tag);
   host.dataset["fill"] = "";
-  host.style.width = `${size.width}px`;
+  host.style.width = `${String(size.width)}px`;
   if (size.height !== undefined) {
-    host.style.height = `${size.height}px`;
+    host.style.height = `${String(size.height)}px`;
   }
   document.body.append(host);
   host.append(root);

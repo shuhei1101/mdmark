@@ -42,7 +42,7 @@ const createState = (overrides: Partial<SideTocState> = {}): SideTocState => {
 const filler = (count = 30): string => {
   return Array.from(
     { length: count },
-    (...[_, index]) => `段落 ${index + 1}\n`,
+    (...[_, index]) => `段落 ${String(index + 1)}\n`,
   ).join("\n");
 };
 
@@ -636,7 +636,7 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--mdmark-space"),
     ) * rootFontSize();
-  const expectedTop = `${100 + 8 + space}px`;
+  const expectedTop = `${String(100 + 8 + space)}px`;
   // スクロールする要素の右端（スクロールバーを除き、画面からはみ出す分は画面の端）から 1rem
   const { clientWidth } = document.documentElement;
   const boxRect = box.getBoundingClientRect();
@@ -644,7 +644,8 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
     boxRect.left + box.clientLeft + box.clientWidth,
     clientWidth,
   );
-  const expectedEnd = () => `${clientWidth - boxRight + rootFontSize()}px`;
+  const expectedEnd = () =>
+    `${String(clientWidth - boxRight + rootFontSize())}px`;
   // 実行・検証: 付けた直後
   expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-top" })).toBe(
     expectedTop,
@@ -763,14 +764,16 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   expect(rail.getBoundingClientRect().height).toBeGreaterThan(0);
   expect(
     panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
-  ).toBe(`${rail.getBoundingClientRect().top + 2 * rootFontSize() - top}px`);
+  ).toBe(
+    `${String(rail.getBoundingClientRect().top + 2 * rootFontSize() - top)}px`,
+  );
   // 実行: 文書の末尾までスクロールする
   window.scrollTo(0, document.documentElement.scrollHeight);
   // 検証: 右端の線の上端が枠の上端に留まるため、線から 2rem の位置まで届く高さ
   await vi.waitFor(() => {
     expect(
       panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
-    ).toBe(`${2 * rootFontSize()}px`);
+    ).toBe(`${String(2 * rootFontSize())}px`);
   });
 });
 
@@ -809,7 +812,7 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   const fixedTop = 100 + 8 + space;
   // 検証: スクロールの前は aside の上端
   expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
-    `${aside.getBoundingClientRect().top}px`,
+    `${String(aside.getBoundingClientRect().top)}px`,
   );
   expect(
     Number.parseFloat(
@@ -826,11 +829,11 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   // 検証
   await vi.waitFor(() => {
     expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
-      `${fixedTop}px`,
+      `${String(fixedTop)}px`,
     );
   });
   expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-height" })).toBe(
-    `${100 + 400 - fixedTop - space}px`,
+    `${String(100 + 400 - fixedTop - space)}px`,
   );
   expect(aside.hasAttribute("data-rail-outside")).toBe(false);
   expect(rail.getBoundingClientRect().top).toBeCloseTo(fixedTop, 0);
@@ -883,14 +886,14 @@ test("test_attach_side_toc_when_hover_edge_avoids_minimap", async () => {
   await vi.waitFor(() => {
     const { left } = minimap.getBoundingClientRect();
     expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-      `${document.documentElement.clientWidth - (left - 8)}px`,
+      `${String(document.documentElement.clientWidth - (left - 8))}px`,
     );
   });
   // 実行・検証: 帯を削除した後は、画面の右端（スクロールバーを除く）から 1rem
   minimap.remove();
   await vi.waitFor(() => {
     expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-      `${rootFontSize()}px`,
+      `${String(rootFontSize())}px`,
     );
   });
   expect(scroll).not.toHaveBeenCalled();
@@ -929,7 +932,7 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
   // 検証
   const aside = result.aside as HTMLElement;
   expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-    `${rootFontSize()}px`,
+    `${String(rootFontSize())}px`,
   );
 });
 
@@ -946,7 +949,7 @@ const heading = ({
   level: 1 | 2 | 3;
   text: string;
 }): string => {
-  return `<h${level} id="${text}">${text}</h${level}>`;
+  return `<h${String(level)} id="${text}">${text}</h${String(level)}>`;
 };
 
 /** `renderDiffBlock` で包んだブロックの HTML */
@@ -1099,10 +1102,12 @@ const CONVERTED = "# 手引き\n\n- [導入](#導入)\n\n## 導入\n\n本文。\
 const attachWithMarkdownButtons = async (markdown: string) => {
   const { attachSideToc } = await loadSideToc();
   const { root } = createRoot(markdown);
-  const pureMarkdown = vi.fn(async () => ({
-    markdown: CONVERTED,
-    warnings: [],
-  }));
+  const pureMarkdown = vi.fn(() =>
+    Promise.resolve({
+      markdown: CONVERTED,
+      warnings: [],
+    }),
+  );
   const result = attachSideToc({
     el: root,
     mode: "fixed",

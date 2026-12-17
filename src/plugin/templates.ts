@@ -164,7 +164,7 @@ const checkTemplatesIndex = ({
   for (const [position, row] of value.templates.entries()) {
     if (names.has(row.name)) {
       return {
-        message: `${path} の templates[${position}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`,
+        message: `${path} の templates[${String(position)}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`,
       };
     }
     names.add(row.name);
@@ -205,7 +205,7 @@ export const readTemplatesIndex = async (
     if (error instanceof YAMLParseError) {
       const line = error.linePos?.[0].line ?? 1;
       throw new CliError(
-        `${path} の ${line} 行目を YAML として読み込めません。${line} 行目を修正してください。`,
+        `${path} の ${String(line)} 行目を YAML として読み込めません。${String(line)} 行目を修正してください。`,
       );
     }
     throw error;
@@ -242,7 +242,7 @@ const writeTemplatesIndex = async ({
 }): Promise<void> => {
   const temp = join(
     dir,
-    `${TEMPLATES_INDEX_FILE}.${process.pid}.${randomUUID()}.tmp`,
+    `${TEMPLATES_INDEX_FILE}.${String(process.pid)}.${randomUUID()}.tmp`,
   );
   try {
     await fs.writeFile(temp, stringify(index));

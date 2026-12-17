@@ -67,7 +67,7 @@ const galleryWarnings = ({
     );
   } else if (options.count > max) {
     messages.push(
-      `の範囲の画像が ${options.count} 枚あります。画像は ${max} 枚までにしてください。${max + 1} 枚目からはサブ図の番号を付けずに描いています。`,
+      `の範囲の画像が ${String(options.count)} 枚あります。画像は ${String(max)} 枚までにしてください。${String(max + 1)} 枚目からはサブ図の番号を付けずに描いています。`,
     );
   }
   if (messages.length) {
@@ -151,7 +151,7 @@ const subfigureOf = ({
   }
   return {
     ...(figure.id === undefined ? {} : { id: `fig-${figure.id}-${letter}` }),
-    label: `図 ${figure.number}${letter}`,
+    label: `図 ${String(figure.number)}${letter}`,
   };
 };
 

@@ -216,7 +216,7 @@ export const attachMarginMarkers = ({
     layoutMarkers({ lines, markerSize }).forEach((...[{ center }, index]) => {
       const marker = markers[index];
       if (marker) {
-        marker.style.top = `${center}px`;
+        marker.style.top = `${String(center)}px`;
       }
     });
   };

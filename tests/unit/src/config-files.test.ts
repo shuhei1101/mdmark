@@ -8,14 +8,16 @@ const SETTINGS = "/s/settings.yaml";
 
 /** メモリのファイルの表から、`readFile`（無ければ `ENOENT` を投げる）と `isFile` を作る */
 const memoryFiles = (files: Record<string, string>) => ({
-  readFile: async (path: string): Promise<string> => {
+  readFile: (path: string): Promise<string> => {
     const text = files[path];
     if (text === undefined) {
-      throw Object.assign(new Error(`ENOENT: ${path}`), { code: "ENOENT" });
+      return Promise.reject(
+        Object.assign(new Error(`ENOENT: ${path}`), { code: "ENOENT" }),
+      );
     }
-    return text;
+    return Promise.resolve(text);
   },
-  isFile: async (path: string): Promise<boolean> => path in files,
+  isFile: (path: string): Promise<boolean> => Promise.resolve(path in files),
 });
 
 /** `loadLayeredConfig` の共通の引数 */

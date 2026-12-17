@@ -377,7 +377,7 @@ const svgFile = ({
   css: string;
   body: string;
 }): string => {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
 };
 
 /** グラフの svg の幅と高さ。属性が無ければ `viewBox` から参照する */
@@ -707,7 +707,7 @@ const htmlToSvg = async ({
   });
   const width = Math.ceil(size.w);
   const height = Math.ceil(size.h);
-  const body = `<foreignObject width="${width}" height="${height}"><div xmlns="http://www.w3.org/1999/xhtml" class="mdmark" style="width:${width}px">${toXml(root)}</div></foreignObject>`;
+  const body = `<foreignObject width="${String(width)}" height="${String(height)}"><div xmlns="http://www.w3.org/1999/xhtml" class="mdmark" style="width:${String(width)}px">${toXml(root)}</div></foreignObject>`;
   return {
     svg: svgFile({
       width,

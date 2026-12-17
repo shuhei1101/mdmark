@@ -194,7 +194,7 @@ export const ADDED_CHART_DEFINITIONS: Array<Record<string, unknown>> = [
     x: { label: "週", ticks: ["1", "2", "3"] },
     y: { label: "件" },
     series: [1, 2, 3, 4, 5, 6].map((n) => ({
-      name: `系列 ${n}`,
+      name: `系列 ${String(n)}`,
       points: [n, n + 1, n + 2],
     })),
   },

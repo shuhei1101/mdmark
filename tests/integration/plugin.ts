@@ -51,7 +51,7 @@ class ServeExitedError extends Error {
 
   constructor({ code, stderr }: { code: number; stderr: string }) {
     super(
-      `mdmark serve が待ち受ける前に終わった（終了コード ${code}）: ${stderr}`,
+      `mdmark serve が待ち受ける前に終わった（終了コード ${String(code)}）: ${stderr}`,
     );
     this.code = code;
     this.stderr = stderr;

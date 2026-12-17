@@ -208,7 +208,7 @@ const startTranspilerServer = async (): Promise<{
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = unchecked<AddressInfo>(server.address());
   return {
-    url: `http://127.0.0.1:${port}/babel.mjs`,
+    url: `http://127.0.0.1:${String(port)}/babel.mjs`,
     requests: () => count,
     close: () => server.close(),
   };
@@ -253,7 +253,7 @@ const startMermaidServer = async (): Promise<{
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = unchecked<AddressInfo>(server.address());
   return {
-    url: `http://127.0.0.1:${port}${prefix}mermaid.esm.min.mjs`,
+    url: `http://127.0.0.1:${String(port)}${prefix}mermaid.esm.min.mjs`,
     requests: () => count,
     close: () => server.close(),
   };
@@ -263,7 +263,10 @@ const startMermaidServer = async (): Promise<{
 const TOOLTIP_SYNTAX_MARKDOWN = [
   "# 色分けと脚注",
   "",
-  ...Array.from({ length: 6 }, (...[_, index]) => `段落 ${index + 1}。\n`),
+  ...Array.from(
+    { length: 6 },
+    (...[_, index]) => `段落 ${String(index + 1)}。\n`,
+  ),
   "本文に脚注を付ける[^1]。",
   "",
   "```ts",
@@ -879,14 +882,14 @@ suite("プレビューを開く", () => {
       await sleep(1000);
       const timings = (await stub.tagRequests()).map(
         ({ receivedAt, closedAt, openMs }) =>
-          `受けた +${receivedAt - start} ms・閉じられた ${closedAt === null ? "まだ" : `+${closedAt - start} ms`}（Date.now）・受けてから閉じられるまで ${openMs === null ? "まだ" : `${Math.round(openMs)} ms`}（performance.now）`,
+          `受けた +${String(receivedAt - start)} ms・閉じられた ${closedAt === null ? "まだ" : `+${String(closedAt - start)} ms`}（Date.now）・受けてから閉じられるまで ${openMs === null ? "まだ" : `${String(Math.round(openMs))} ms`}（performance.now）`,
       );
       const reasons = (await extensionLogSince(logOffset)).filter((line) =>
         line.includes("タグ一覧を取れない"),
       );
       assert.fail(
         [
-          `要求まで ${Math.round(elapsed)} ms（performance.now）・${elapsedWall} ms（Date.now） ${JSON.stringify(await stub.requests())}`,
+          `要求まで ${String(Math.round(elapsed))} ms（performance.now）・${String(elapsedWall)} ms（Date.now） ${JSON.stringify(await stub.requests())}`,
           `/tags の要求（開いた時刻から）: ${timings.join(" / ") || "なし"}`,
           `拡張機能のログ: ${reasons.join(" / ") || "なし"}`,
         ].join("\n"),
@@ -1135,7 +1138,7 @@ suite("プレビューを開く", () => {
     });
     assert.ok(
       shownAfter >= 900,
-      `読み込み中が ${Math.round(shownAfter)} ms で出た`,
+      `読み込み中が ${String(Math.round(shownAfter))} ms で出た`,
     );
     const [loading] = await inspect({ selector: ".mdmark-preview-loading" });
     assert.strictEqual(loading?.attributes["role"], "status");
@@ -1342,7 +1345,7 @@ suite("プレビューを開く", () => {
     });
     assert.strictEqual(video?.attributes["src"], url);
     const time = video?.currentTime ?? 0;
-    assert.ok(time >= 0.5, `動画: ${time}`);
+    assert.ok(time >= 0.5, `動画: ${String(time)}`);
     assert.strictEqual(
       (await inspect({ selector: ".mdmark-notice" })).length,
       0,

@@ -24,7 +24,7 @@ export const migrationsDirOf = ({
   const [dir] = found;
   if (found.length !== 1 || dir === undefined) {
     throw new Error(
-      `${root} の下で ${script} を持つフォルダが 1 つではありません: ${found.length} 件`,
+      `${root} の下で ${script} を持つフォルダが 1 つではありません: ${String(found.length)} 件`,
     );
   }
   return dir;

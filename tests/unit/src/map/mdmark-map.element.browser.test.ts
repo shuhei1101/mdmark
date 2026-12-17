@@ -236,13 +236,14 @@ test("test_render_now_when_options_extended", async () => {
   const calls: Array<{ html: string; hooks: unknown }> = [];
   setPartModuleLoader({
     name: "map",
-    loader: async () => ({
-      ...map,
-      attachMap: (...args: Parameters<typeof map.attachMap>) => {
-        calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
-        return map.attachMap(...args);
-      },
-    }),
+    loader: () =>
+      Promise.resolve({
+        ...map,
+        attachMap: (...args: Parameters<typeof map.attachMap>) => {
+          calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
+          return map.attachMap(...args);
+        },
+      }),
   });
   const element = createMap();
   // 実行

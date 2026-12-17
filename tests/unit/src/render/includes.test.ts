@@ -9,7 +9,7 @@ const loadIncludes = () => import("../../../../src/render/includes.ts");
 /** 1〜12 行目に `line N` を持つ本文 */
 const TWELVE_LINES = Array.from(
   { length: 12 },
-  (...[_, index]) => `line ${index + 1}`,
+  (...[_, index]) => `line ${String(index + 1)}`,
 ).join("\n");
 
 // 取り込んだ文書のフォルダを基準に解き、Markdown の `#L` は見出しにする（正常系）

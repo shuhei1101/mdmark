@@ -62,7 +62,7 @@ const attachParam = ({
       "mdmark-param";
     const part = renderChart({
       definition: chart,
-      id: `${prefix}-redraw-${redraws}`,
+      id: `${prefix}-redraw-${String(redraws)}`,
     });
     if (stage) {
       stage.innerHTML = part.html;
@@ -153,7 +153,7 @@ export const attachParams = ({
       renumberIds({
         scope: param,
         from: title.replace(/-title$/, ""),
-        to: `mdmark-param-${attachCounter}-${index}`,
+        to: `mdmark-param-${String(attachCounter)}-${String(index)}`,
       });
       detachers.push(attachParam({ root: param, definition, options }));
     });

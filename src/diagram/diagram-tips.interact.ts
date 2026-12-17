@@ -50,8 +50,8 @@ export const attachDiagramTips = ({
       VIEWPORT_MARGIN_PX,
       Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
     );
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX}px`;
+    tip.style.left = `${String(left)}px`;
+    tip.style.top = `${String(above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX)}px`;
   };
 
   // 開いている間だけ受け取る。印刷の前は閉じる（紙には出さない）
@@ -149,8 +149,8 @@ export const attachDiagramTips = ({
       VIEWPORT_MARGIN_PX,
       Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
     );
-    tip.style.left = `${left - b.left}px`;
-    tip.style.top = `${(above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX) - b.top}px`;
+    tip.style.left = `${String(left - b.left)}px`;
+    tip.style.top = `${String((above ? a.top - TIP_GAP_PX - height : a.bottom + TIP_GAP_PX) - b.top)}px`;
   };
 
   /** ツールチップを閉じ、持ち主の線の強調を解除する */
@@ -282,7 +282,7 @@ export const attachDiagramTips = ({
       if (!tip) {
         return;
       }
-      const name = `mdmark-hint-${hintCounter}-${position + 1}`;
+      const name = `mdmark-hint-${String(hintCounter)}-${String(position + 1)}`;
       tip.id = name;
       owner.setAttribute("aria-describedby", name);
       tips.set(name, tip);

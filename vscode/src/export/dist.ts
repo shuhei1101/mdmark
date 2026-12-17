@@ -24,7 +24,7 @@ export type DistRenderer =
 const fetchTextByDefault = async (url: string): Promise<string> => {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`.trim());
+    throw new Error(`${String(response.status)} ${response.statusText}`.trim());
   }
   return response.text();
 };

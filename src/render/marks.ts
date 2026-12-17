@@ -472,7 +472,7 @@ const readFence = ({
   if (!fence || fences.length > 1) {
     return {
       ok: false,
-      message: `の範囲に json のコードブロックが ${fences.length} つあります。部品の定義は 1 つだけ配置してください。拡張 \`${extensionName}\` の部品は描いていません。`,
+      message: `の範囲に json のコードブロックが ${String(fences.length)} つあります。部品の定義は 1 つだけ配置してください。拡張 \`${extensionName}\` の部品は描いていません。`,
     };
   }
   const parsed = parseDefinitionJson(fence.content);
@@ -480,7 +480,7 @@ const readFence = ({
     return { ok: true, value: parsed.value };
   }
   const after = parsed.after.replaceAll("`", "'");
-  const where = `${parsed.line} 行目の ${after} の後`;
+  const where = `${String(parsed.line)} 行目の ${after} の後`;
   const detail =
     parsed.missing === ""
       ? `${where}が読み込めません`

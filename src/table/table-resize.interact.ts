@@ -92,7 +92,7 @@ const writeInnerWidth = ({
   cell: HTMLElement;
   inner: number;
 }): void => {
-  const value = `${Math.max(0, inner)}px`;
+  const value = `${String(Math.max(0, inner))}px`;
   cell.style.width = value;
   cell.style.minWidth = value;
   cell.style.setProperty(MIN_WIDTH_VARIABLE, value);
@@ -151,7 +151,7 @@ export const attachColumnResize = ({
     return [
       ...(head ? [head] : []),
       ...table.querySelectorAll<HTMLElement>(
-        `:scope > :is(tbody, tfoot) > tr > [data-col="${column}"]`,
+        `:scope > :is(tbody, tfoot) > tr > [data-col="${String(column)}"]`,
       ),
     ];
   };
@@ -182,7 +182,7 @@ export const attachColumnResize = ({
     const min = Math.min(Math.ceil(minWidthOf(cell)), width);
     const max = Math.max(Math.floor(maxWidth(column)), width);
     handle.setAttribute("aria-valuenow", String(width));
-    handle.setAttribute("aria-valuetext", `${width}px`);
+    handle.setAttribute("aria-valuetext", `${String(width)}px`);
     handle.setAttribute("aria-valuemin", String(min));
     handle.setAttribute("aria-valuemax", String(max));
   };

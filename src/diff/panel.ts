@@ -253,7 +253,7 @@ export const attachDiff = ({
   const sideBySide =
     layoutOption === "side-by-side" && renderMarkdown !== undefined;
   serial += 1;
-  const panelId = `${ID_PREFIX}${serial}`;
+  const panelId = `${ID_PREFIX}${String(serial)}`;
   const bar = parseElement(renderDiffToggle({ controls: panelId }));
   const toggle = bar.querySelector<HTMLButtonElement>(".mdmark-diff-toggle");
   const panel = document.createElement("div");
@@ -325,7 +325,7 @@ export const attachDiff = ({
           if (!attach || !root) {
             return;
           }
-          scopeIds({ root, prefix: `${panelId}-${position}-${name}-` });
+          scopeIds({ root, prefix: `${panelId}-${String(position)}-${name}-` });
           detachPreviews.push(attach(root));
         });
       });
@@ -416,7 +416,7 @@ export const attachDiff = ({
       },
     });
     attachPreviews({ result, ranges: prepared.ranges });
-    summary.textContent = `削除した行 ${diff.counts.del}・追加した行 ${diff.counts.add}`;
+    summary.textContent = `削除した行 ${String(diff.counts.del)}・追加した行 ${String(diff.counts.add)}`;
     const lines = result.querySelector<HTMLElement>(".mdmark-diff-lines");
     if (lines !== null) {
       detachMinimap = attachMinimap(lines);

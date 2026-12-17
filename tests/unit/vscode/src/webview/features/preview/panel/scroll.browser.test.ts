@@ -38,7 +38,7 @@ const block = ({
 }): HTMLElement => {
   const element = document.createElement("div");
   element.dataset["sourceLine"] = String(line);
-  element.style.height = `${height}px`;
+  element.style.height = `${String(height)}px`;
   return element;
 };
 
@@ -63,7 +63,7 @@ const mountDocument = ({
 }): HTMLElement => {
   addStyles();
   const element = place({ element: document.createElement("div") });
-  element.style.width = `${width}px`;
+  element.style.width = `${String(width)}px`;
   handles.push(mount({ el: element, markdown }));
   return element;
 };

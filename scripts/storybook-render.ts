@@ -505,7 +505,7 @@ const storyMarker = ({
 }): string => {
   const height =
     typeof args["height"] === "number"
-      ? ` data-story-height="${args["height"]}"`
+      ? ` data-story-height="${String(args["height"])}"`
       : "";
   const target = focus === undefined ? "" : ` data-story-focus="${focus}"`;
   return `<span hidden data-story-fit${height}${target}></span>`;
@@ -571,7 +571,7 @@ const mermaidFrameStory = (args: PartArgs): string => {
       ? fillHost({ html: `<div class="mdmark">${frame}</div>`, args })
       : frame;
   return typeof args["maxHeight"] === "number"
-    ? `<div style="--mdmark-diagram-max-height: ${args["maxHeight"]}px">${placed}</div>`
+    ? `<div style="--mdmark-diagram-max-height: ${String(args["maxHeight"])}px">${placed}</div>`
     : placed;
 };
 
@@ -579,7 +579,7 @@ const mermaidFrameStory = (args: PartArgs): string => {
 const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
   const height =
     typeof args["fillHeight"] === "number"
-      ? ` style="height: ${args["fillHeight"]}px"`
+      ? ` style="height: ${String(args["fillHeight"])}px"`
       : "";
   return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
 };
@@ -1231,8 +1231,8 @@ const storyGallery = ({
     : GALLERY_SAMPLES.map((...[src, index]) =>
         renderImageFigure({
           src: sampleMedia(src),
-          alt: `手順 ${index + 1} の画面`,
-          caption: `手順 ${index + 1}`,
+          alt: `手順 ${String(index + 1)} の画面`,
+          caption: `手順 ${String(index + 1)}`,
         }),
       ).join("");
   return renderGallery({ cols, body });
@@ -1264,11 +1264,11 @@ const storyLightbox = (args: PartArgs): string => {
     )
     .replace(
       '<div class="mdmark-lightbox-sizer">',
-      `<div class="mdmark-lightbox-sizer" style="width: ${size.width * scale}px; height: ${size.height * scale}px">`,
+      `<div class="mdmark-lightbox-sizer" style="width: ${String(size.width * scale)}px; height: ${String(size.height * scale)}px">`,
     )
     .replace(
       /(<div class="mdmark-lightbox-sizer"[^>]*><img )/,
-      `$1style="width: ${size.width}px; height: ${size.height}px; transform: scale(${scale})" `,
+      `$1style="width: ${String(size.width)}px; height: ${String(size.height)}px; transform: scale(${String(scale)})" `,
     );
 };
 
@@ -1326,7 +1326,7 @@ const diffTable = ({
   mail: number;
   extra?: string;
 }): string => {
-  return `<!-- html -->\n\`\`\`html\n<table><tr><th>窓口</th><th>件数</th></tr><tr><td>メール</td><td>${mail}</td></tr>${extra}</table>\n\`\`\`\n<!-- /html -->\n`;
+  return `<!-- html -->\n\`\`\`html\n<table><tr><th>窓口</th><th>件数</th></tr><tr><td>メール</td><td>${String(mail)}</td></tr>${extra}</table>\n\`\`\`\n<!-- /html -->\n`;
 };
 
 // 埋め込んだ HTML の差分の見本: 前と後の Markdown
@@ -1481,7 +1481,7 @@ const rangeScopeStory = (args: PartArgs): string => {
   const template = script
     ? `<template class="mdmark-html-script" data-lang="${escapeHtml(script.lang)}">${escapeHtml(script.code)}</template>`
     : "";
-  return `<div class="mdmark-html${opened}" data-html-scope="${scope}">${style}<div class="box">範囲のノード</div>${template}</div>${renderEmbeddedHtml({ html: '<div class="box">範囲の外のノード</div>' })}`;
+  return `<div class="mdmark-html${opened}" data-html-scope="${String(scope)}">${style}<div class="box">範囲のノード</div>${template}</div>${renderEmbeddedHtml({ html: '<div class="box">範囲の外のノード</div>' })}`;
 };
 
 /** map のシーケンス図の全ての矢印の種類と autonumber の見本 */
@@ -1838,7 +1838,7 @@ const bandUnitOf = (args: PartArgs): MapBandUnit => {
 const bandTitlesOf = (args: PartArgs): string[] => {
   if (Array.isArray(args["titles"])) return args["titles"].map(String);
   const total = typeof args["total"] === "number" ? args["total"] : 4;
-  return Array.from({ length: total }, (...[_, i]) => `手順 ${i + 1}`);
+  return Array.from({ length: total }, (...[_, i]) => `手順 ${String(i + 1)}`);
 };
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
@@ -2648,7 +2648,10 @@ const fillStoryCards = ({
   items: string[][];
 }): string => {
   const titles = new Map(
-    items.map((...[values, index]) => [`T${index + 1}`, values[0] ?? ""]),
+    items.map((...[values, index]) => [
+      `T${String(index + 1)}`,
+      values[0] ?? "",
+    ]),
   );
   return (
     STORY_CARD_STYLE +
@@ -2788,7 +2791,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       dragging: undefined,
       id: "story-map-er",
       collapsedTag: (group) =>
-        `テーブル ${data.groups[group]?.tables.length ?? 0} 件`,
+        `テーブル ${String(data.groups[group]?.tables.length ?? 0)} 件`,
       tables,
       relations,
       fanouts,
@@ -2840,7 +2843,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       dragging: undefined,
       id: "story-map-state",
       collapsedTag: (group) =>
-        `状態 ${diagram.states.filter((state) => state.parent === group && state.kind === "state").length} 件`,
+        `状態 ${String(diagram.states.filter((state) => state.parent === group && state.kind === "state").length)} 件`,
       shapes,
       loops,
     });
@@ -2913,7 +2916,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           ? undefined
           : { nodes: [...path.nodes], wires: [...path.wires] },
       collapsedTag: (space) =>
-        `クラス ${diagram.classes.filter((item) => item.namespace === space).length} 件`,
+        `クラス ${String(diagram.classes.filter((item) => item.namespace === space).length)} 件`,
       classes: inputs.classes,
       ends: inputs.ends,
     });
@@ -2969,7 +2972,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           ? undefined
           : { nodes: [...near.nodes], wires: [...near.wires] },
       collapsedTag: (group) =>
-        `service ${diagram.services.filter((item) => item.parent === group && !item.junction).length} 件`,
+        `service ${String(diagram.services.filter((item) => item.parent === group && !item.junction).length)} 件`,
       groupIcons: Object.fromEntries(
         diagram.groups.flatMap((group) =>
           group.icon === undefined
@@ -3062,7 +3065,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       dragging: undefined,
       id: "story-map-c4",
       collapsedTag: (boundary) =>
-        `要素 ${diagram.elements.filter((item) => c4Under({ diagram, at: item.parent, boundary })).length} 件`,
+        `要素 ${String(diagram.elements.filter((item) => c4Under({ diagram, at: item.parent, boundary })).length)} 件`,
       descriptions: Object.fromEntries(
         diagram.elements.map((item) => [item.id, item.description ?? ""]),
       ),
@@ -4114,7 +4117,7 @@ export const renderPart = ({
   // `scrollLeft` を持つストーリーは、表を描いた後にその量だけ横にスクロールする（`.storybook/preview.tsx`）
   const scroll =
     typeof args["scrollLeft"] === "number"
-      ? ` data-story-scroll-left="${args["scrollLeft"]}"`
+      ? ` data-story-scroll-left="${String(args["scrollLeft"])}"`
       : "";
   if (args["transparentBg"] !== true) {
     return `<div class="${className}"${scroll}>${framed}</div>`;
@@ -4213,7 +4216,7 @@ export const main = (): void => {
   const port = Number(process.env["RENDER_PORT"]);
   if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
     console.error(
-      `RENDER_PORT は ${MIN_PORT}〜${MAX_PORT} の整数にする: ${process.env["RENDER_PORT"]}`,
+      `RENDER_PORT は ${String(MIN_PORT)}〜${String(MAX_PORT)} の整数にする: ${process.env["RENDER_PORT"]}`,
     );
     process.exitCode = 1;
     return;

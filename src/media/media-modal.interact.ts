@@ -41,7 +41,7 @@ const modalHtmlOf = ({
   const { dataset } = opener;
   modalCount += 1;
   return renderMediaModal({
-    id: `mdmark-media-modal-${modalCount}`,
+    id: `mdmark-media-modal-${String(modalCount)}`,
     kind: dataset["mediaKind"] === "audio" ? "audio" : "video",
     src: dataset["mediaSrc"] ?? "",
     label: labelOf(opener),

@@ -63,7 +63,7 @@ const joinKeyPath = (parts: Array<string | number>): string => {
   return parts
     .map((...[part, position]) =>
       typeof part === "number"
-        ? `[${part}]`
+        ? `[${String(part)}]`
         : position === 0
           ? part
           : `.${part}`,
@@ -135,7 +135,7 @@ const stepKeyPath = ({
     const item: unknown = node.items[part];
     if (item === undefined) {
       throw new CliError(
-        `${name} に ${key} がありません（${parent} は ${node.items.length} 要素です）。位置を 0〜${node.items.length - 1} で記載してください。`,
+        `${name} に ${key} がありません（${parent} は ${String(node.items.length)} 要素です）。位置を 0〜${String(node.items.length - 1)} で記載してください。`,
       );
     }
     const next = isNode(item) ? item : null;

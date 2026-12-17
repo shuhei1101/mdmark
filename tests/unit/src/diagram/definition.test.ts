@@ -29,7 +29,10 @@ test("test_parse_definition_json", async () => {
 test("test_parse_definition_json_when_unclosed", async () => {
   // 準備
   const { parseDefinitionJson } = await loadDefinition();
-  const keys = Array.from({ length: 9 }, (...[_, i]) => `  "k${i}": ${i},`);
+  const keys = Array.from(
+    { length: 9 },
+    (...[_, i]) => `  "k${String(i)}": ${String(i)},`,
+  );
   const text = ["{", '  "title": "a",', ...keys, '  "label": "本文",'].join(
     "\n",
   );
@@ -213,14 +216,17 @@ test("test_read_definition_when_chart_series_too_many", async () => {
     x: { label: "横", ticks: ["a", "b"] },
     y: { label: "縦" },
     series: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
-      name: `系列${n}`,
+      name: `系列${String(n)}`,
       points: [n, n],
     })),
   };
   const sevenItems = {
     ...base,
     type: "donut",
-    items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `項目${n}`, value: n })),
+    items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+      name: `項目${String(n)}`,
+      value: n,
+    })),
   };
   // 実行
   const line = readDefinition({

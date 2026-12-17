@@ -435,7 +435,10 @@ export const attachAutoColumnWidths = ({
     width: number;
   }): void => {
     headMins.set(column, width);
-    headCells[column]?.style.setProperty(HEAD_WIDTH_VARIABLE, `${width}px`);
+    headCells[column]?.style.setProperty(
+      HEAD_WIDTH_VARIABLE,
+      `${String(width)}px`,
+    );
   };
 
   /** 表示している列の測った値を返却する。まだ測っていない列があれば測る */
@@ -511,7 +514,7 @@ export const attachAutoColumnWidths = ({
         const width = bound.wraps ? longestWord : longest;
         headCells[column]?.style.setProperty(
           CONTENT_WIDTH_VARIABLE,
-          `${Math.ceil(width)}px`,
+          `${String(Math.ceil(width))}px`,
         );
       }
     });
@@ -530,7 +533,7 @@ export const attachAutoColumnWidths = ({
           : (assigned.get(column) ?? 0))
       );
     }, 0);
-    table.style.setProperty(AUTO_TABLE_WIDTH_VARIABLE, `${total}px`);
+    table.style.setProperty(AUTO_TABLE_WIDTH_VARIABLE, `${String(total)}px`);
   };
 
   /** 列ごとの幅（外側の幅）を見出しのセルに入れ、表の幅を入れ直す */
@@ -550,7 +553,7 @@ export const attachAutoColumnWidths = ({
         head?.style.removeProperty(AUTO_WIDTH_VARIABLE);
       } else {
         assigned.set(column, width);
-        head?.style.setProperty(AUTO_WIDTH_VARIABLE, `${width}px`);
+        head?.style.setProperty(AUTO_WIDTH_VARIABLE, `${String(width)}px`);
       }
     });
     writeTotal();
@@ -646,7 +649,7 @@ export const attachAutoColumnWidths = ({
       if (head.classList.contains("is-resized") || width === undefined) {
         head.style.removeProperty(AUTO_WIDTH_VARIABLE);
       } else {
-        head.style.setProperty(AUTO_WIDTH_VARIABLE, `${width}px`);
+        head.style.setProperty(AUTO_WIDTH_VARIABLE, `${String(width)}px`);
       }
     });
     writeTotal();

@@ -20,7 +20,7 @@ test("test_check_comment_options_when_invalid", async () => {
     await loadSpec()
   ).checkCommentOptions;
   const el = new HTMLElement();
-  const store = { load: async () => [], save: async () => ({}) };
+  const store = { load: () => [], save: () => ({}) };
   const cases: Array<{
     el: unknown;
     opts: Record<string, unknown>;
@@ -29,7 +29,7 @@ test("test_check_comment_options_when_invalid", async () => {
     { el: {}, opts: { store, docId: "panel-setup" }, name: "el" },
     {
       el,
-      opts: { store: { load: async () => [] }, docId: "panel-setup" },
+      opts: { store: { load: () => [] }, docId: "panel-setup" },
       name: "store",
     },
     { el, opts: { store, docId: "" }, name: "docId" },
@@ -53,7 +53,7 @@ test("test_check_comment_options_when_match_ignore", async () => {
     await loadSpec()
   ).checkCommentOptions;
   const el = new HTMLElement();
-  const store = { load: async () => [], save: async () => ({}) };
+  const store = { load: () => [], save: () => ({}) };
   const cases: Record<string, unknown>[] = [
     { store, docId: "panel-setup" },
     { store, docId: "panel-setup", matchIgnore: "「」" },
@@ -74,7 +74,7 @@ test("test_check_comment_options_when_match_ignore_invalid", async () => {
     await loadSpec()
   ).checkCommentOptions;
   const el = new HTMLElement();
-  const store = { load: async () => [], save: async () => ({}) };
+  const store = { load: () => [], save: () => ({}) };
   const opts = { store, docId: "panel-setup", matchIgnore: 1 };
   // 実行・検証
   expect(() => {
@@ -115,7 +115,7 @@ test("test_is_comment", async () => {
 test("test_check_comment_store", async () => {
   // 準備
   const { checkCommentStore } = await loadSpec();
-  const minimal = { load: async () => [], save: async () => ({}) };
+  const minimal = { load: () => [], save: () => ({}) };
   const editable = {
     ...minimal,
     update: async () => {},
@@ -134,9 +134,9 @@ test("test_check_comment_store", async () => {
 test("test_check_comment_store_when_invalid", async () => {
   // 準備
   const { checkCommentStore } = await loadSpec();
-  const minimal = { load: async () => [], save: async () => ({}) };
+  const minimal = { load: () => [], save: () => ({}) };
   const cases: unknown[] = [
-    { load: async () => [] },
+    { load: () => [] },
     { ...minimal, update: 1 },
     { ...minimal, remove: "x" },
   ];

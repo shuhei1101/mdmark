@@ -83,7 +83,7 @@ const invalid = ({
 
 /** 読めない行の項目の文 */
 const unreadableText = ({ line, raw }: { line: number; raw: string }): string =>
-  `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の architecture-beta の記法（\`{ID}:R --> L:{ID}\` など）で記載してください。`;
+  `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の architecture-beta の記法（\`{ID}:R --> L:{ID}\` など）で記載してください。`;
 
 /** 対応表に無い外部のアイコン集の名前の項目の文 */
 const unknownIconText = (icon: string): string =>
@@ -91,7 +91,7 @@ const unknownIconText = (icon: string): string =>
 
 /** 知らないアイコンの項目の文 */
 const iconText = ({ line, icon }: { line: number; icon: string }): string =>
-  `${line + 1} 行目のアイコン \`${icon}\` は描けません。\`cloud\`・\`database\`・\`disk\`・\`internet\`・\`server\` のどれかにしてください。`;
+  `${String(line + 1)} 行目のアイコン \`${icon}\` は描けません。\`cloud\`・\`database\`・\`disk\`・\`internet\`・\`server\` のどれかにしてください。`;
 
 /** アイコンの名前（組み込みの 5 種類と `:` を含む名前。ほかは `undefined`） */
 const iconOf = (name: string | undefined): ArchIcon | undefined =>
@@ -193,7 +193,7 @@ const readEdge = ({
   const toSide = entryOf({ table: SIDES, key: match?.[6] ?? "" });
   if (!match?.[1] || !match[7] || !fromSide || !toSide) return false;
   diagram.edges.push({
-    id: `r${diagram.edges.length + 1}`,
+    id: `r${String(diagram.edges.length + 1)}`,
     from: match[1],
     fromSide,
     fromGroup: match[2] !== undefined,
@@ -220,7 +220,7 @@ const parentProblems = ({
     return [
       invalid({
         line,
-        message: `${line + 1} 行目の \`in ${item.parent}\` が指す group がありません。group の ID を修正してください。`,
+        message: `${String(line + 1)} 行目の \`in ${item.parent}\` が指す group がありません。group の ID を修正してください。`,
       }),
     ];
   });

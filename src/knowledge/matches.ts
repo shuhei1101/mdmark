@@ -239,7 +239,7 @@ export const embeddedHtmlMatches = ({
       html: source,
       onText: (text) => {
         pieces.push(text);
-        return `${open}${pieces.length - 1}${close}`;
+        return `${open}${String(pieces.length - 1)}${close}`;
       },
     });
     const kept = new Set(
@@ -975,7 +975,7 @@ export const collectMatches = ({
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable =
       ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
+    const sharedKey = `${String(parsed.features["glossary"] !== false)}|${String(parsed.features["backlinks"] !== false)}`;
     const dictionary =
       (sharable ? shared.get(sharedKey) : undefined) ??
       buildDictionary({

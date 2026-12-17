@@ -147,7 +147,7 @@ const parseYaml = ({ text, path }: { text: string; path: string }): unknown => {
     if (error instanceof YAMLParseError) {
       const line = error.linePos?.[0].line ?? 1;
       throw new SetupError({
-        message: `${path} の ${line} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
+        message: `${path} の ${String(line)} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
       });
     }
     throw error;

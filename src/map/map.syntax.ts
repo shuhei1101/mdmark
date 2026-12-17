@@ -147,7 +147,7 @@ const drawnTokens = ({
   const out = [
     ownBlock({
       state,
-      html: `<div class="mdmark-map" data-map="${number}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest })}>`,
+      html: `<div class="mdmark-map" data-map="${String(number)}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest })}>`,
       source: openToken,
     }),
     fence,
@@ -245,7 +245,7 @@ const plainMapTokens = ({
   return [
     ownBlock({
       state,
-      html: `<div class="mdmark-map" data-map="${draw.number}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
+      html: `<div class="mdmark-map" data-map="${String(draw.number)}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
       source: fence,
     }),
     fence,

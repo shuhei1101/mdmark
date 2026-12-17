@@ -177,7 +177,7 @@ const unknownKeywordsOf = ({
 }): string[] => {
   if (Array.isArray(node)) {
     return node.flatMap((...[item, index]) =>
-      unknownKeywordsOf({ node: item, path: `${path}[${index}]` }),
+      unknownKeywordsOf({ node: item, path: `${path}[${String(index)}]` }),
     );
   }
   if (!isRecord(node)) {
@@ -345,7 +345,7 @@ const columnMismatches = ({
   const isNamedKey = !found.key.startsWith("{") && found.key !== "[]";
   if (isNamedKey && required !== Boolean(column.not_null)) {
     mismatches.push(
-      `${name}: ${column.name} の必須 ${required} と ER 図の ${Boolean(column.not_null)}`,
+      `${name}: ${column.name} の必須 ${String(required)} と ER 図の ${String(Boolean(column.not_null))}`,
     );
   }
   return mismatches;

@@ -483,7 +483,7 @@ test("test_attach_footnotes_when_in_pinned_cell", async () => {
   const root = createRootFromHtml(
     `<div class="mdmark-table"><table><thead><tr><th class="is-pinned-col" style="left: 0; height: 240px">用語</th><th style="height: 240px">説明</th></tr></thead><tbody><tr><td class="is-pinned-col" style="left: 0">項目${ref}</td><td>説明の文</td></tr></tbody></table></div>`,
   );
-  root.style.marginTop = `${Math.floor(window.innerHeight / 2)}px`;
+  root.style.marginTop = `${String(Math.floor(window.innerHeight / 2))}px`;
   detachers.push(attachFootnotes({ root, placement: "top" }));
   const sup = root.querySelector<HTMLElement>("sup.mdmark-fn-ref");
   const link = root.querySelector<HTMLElement>("a.mdmark-fn-link");

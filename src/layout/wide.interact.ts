@@ -79,10 +79,10 @@ export const attachWideToggles = (root: HTMLElement): (() => void) => {
       const wider = width > baseline + WIDE_TOLERANCE_PX;
       bar.hidden = !wider;
       if (wider) {
-        range.style.setProperty("--mdmark-wide-width", `${width}px`);
+        range.style.setProperty("--mdmark-wide-width", `${String(width)}px`);
         range.style.setProperty(
           "--mdmark-wide-shift",
-          `${edges.left - available.left}px`,
+          `${String(edges.left - available.left)}px`,
         );
       } else {
         range.style.removeProperty("--mdmark-wide-width");

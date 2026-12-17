@@ -36,7 +36,11 @@ test("test_use_load_mdmark_when_loaded", async () => {
   const handlersOf = callbacks();
   // 実行
   renderHook(() => {
-    useLoadMdmark({ distJs: DIST_JS, load: async () => mdmark, ...handlersOf });
+    useLoadMdmark({
+      distJs: DIST_JS,
+      load: () => Promise.resolve(mdmark),
+      ...handlersOf,
+    });
   });
   // 検証
   await vi.waitFor(() => {
@@ -87,9 +91,10 @@ test("test_use_load_mdmark_when_unmounted", async () => {
   });
   // 実行
   unmount();
-  await act(async () => {
+  await act(() => {
     resolveLoad({ mount: () => undefined });
     vi.advanceTimersByTime(LOADING_DELAY_MS);
+    return Promise.resolve();
   });
   // 検証
   expect(handlersOf.onLoaded).not.toHaveBeenCalled();

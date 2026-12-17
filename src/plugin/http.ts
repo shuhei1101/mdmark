@@ -118,7 +118,7 @@ export const toRequest = ({
     }
   }
   const method = req.method ?? "GET";
-  const url = `http://${LISTEN_HOST}:${port}${req.url}`;
+  const url = `http://${LISTEN_HOST}:${String(port)}${req.url}`;
   if (BODYLESS_METHODS.includes(method)) {
     return new Request(url, { method, headers });
   }
@@ -274,7 +274,7 @@ export const runServe = async ({
     return 1;
   }
   stdout(
-    `MCP サーバーを起動しました: http://${LISTEN_HOST}:${port}${MCP_PATH}`,
+    `MCP サーバーを起動しました: http://${LISTEN_HOST}:${String(port)}${MCP_PATH}`,
   );
   await new Promise<void>((resolve) => {
     if (signal.aborted) {

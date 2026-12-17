@@ -42,7 +42,7 @@ const mergeWarning = ({
 }): WarningItem => {
   return {
     label,
-    message: `${row + 1} 行目の ${column + 1} 列目は、${reason}。記載した文字のまま描いています。`,
+    message: `${String(row + 1)} 行目の ${String(column + 1)} 列目は、${reason}。記載した文字のまま描いています。`,
   };
 };
 
@@ -205,7 +205,7 @@ export const headerGroupsOf = ({
           column < start + cell.colspan &&
           row + cell.rowspan - 1 < bottom;
         if (covers) {
-          return `${row}:${start}`;
+          return `${String(row)}:${String(start)}`;
         }
       }
     }

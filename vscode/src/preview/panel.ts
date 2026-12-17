@@ -771,7 +771,7 @@ export const createPreviewPanel = ({
     if (path !== undefined && path === wanted.theme) {
       themeVersion += 1;
       const href = webviewPanel.webview.asWebviewUri(Uri.file(path)).toString();
-      void post({ type: "theme", href: `${href}?v=${themeVersion}` });
+      void post({ type: "theme", href: `${href}?v=${String(themeVersion)}` });
       return;
     }
     renderNow();

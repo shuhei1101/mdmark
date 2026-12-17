@@ -5,7 +5,8 @@ const loadScopeCss = () =>
   import("../../../../src/embedded-html/scope-css.logic.ts");
 
 /** 範囲の通し番号から、範囲の根の要素のセレクタを作る */
-const rootOf = (scope: number) => `.mdmark-html[data-html-scope="${scope}"]`;
+const rootOf = (scope: number) =>
+  `.mdmark-html[data-html-scope="${String(scope)}"]`;
 
 /** 空白の並びを 1 つにそろえ、比べやすくする */
 const squash = (css: string) => css.replace(/\s+/g, " ").trim();

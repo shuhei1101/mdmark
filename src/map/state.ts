@@ -76,7 +76,9 @@ export const readMapState = ({
   const list = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter(known) : [];
   const query = urlState
-    ? new URLSearchParams(location.search).get(`${MAP_QUERY_PREFIX}${index}`)
+    ? new URLSearchParams(location.search).get(
+        `${MAP_QUERY_PREFIX}${String(index)}`,
+      )
     : null;
   const entered = [query ?? undefined, stored.entered, focus].find(known);
   return {
@@ -137,7 +139,7 @@ export const writeMapState = ({
   states.set(key, structuredClone(value));
   if (!urlState || modal) return;
   const params = new URLSearchParams(location.search);
-  const query = `${MAP_QUERY_PREFIX}${index}`;
+  const query = `${MAP_QUERY_PREFIX}${String(index)}`;
   if (state.entered === undefined) params.delete(query);
   else params.set(query, state.entered);
   const search = params.toString();

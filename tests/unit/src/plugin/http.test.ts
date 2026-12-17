@@ -69,7 +69,9 @@ const createHandler = (): {
   handler: McpHttpHandler;
   fetch: ReturnType<typeof vi.fn>;
 } => {
-  const fetch = vi.fn(async () => new Response("ok", { status: 200 }));
+  const fetch = vi.fn(() =>
+    Promise.resolve(new Response("ok", { status: 200 })),
+  );
   return { handler: unchecked<McpHttpHandler>({ fetch }), fetch };
 };
 
@@ -148,14 +150,14 @@ test("test_to_request", async () => {
     );
   });
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/mcp`, {
+  const response = await fetch(`http://127.0.0.1:${String(port)}/mcp`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: '{"a":1}',
   });
   // 検証
   expect(await response.json()).toEqual({
-    url: `http://127.0.0.1:${port}/mcp`,
+    url: `http://127.0.0.1:${String(port)}/mcp`,
     contentType: "application/json",
     body: { a: 1 },
   });
@@ -172,7 +174,7 @@ test("test_write_response", async () => {
     });
   });
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/`);
+  const response = await fetch(`http://127.0.0.1:${String(port)}/`);
   // 検証
   expect(response.status).toBe(202);
   expect(response.headers.get("x-a")).toBe("1");
@@ -195,7 +197,7 @@ test("test_run_serve", async () => {
     stdout: (line) => stdout.push(line),
     stderr: () => {},
   });
-  const url = `http://127.0.0.1:${port}/mcp`;
+  const url = `http://127.0.0.1:${String(port)}/mcp`;
   await vi.waitFor(() => {
     expect(stdout.some((line) => line.includes(url))).toBe(true);
   });

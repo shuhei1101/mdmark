@@ -655,7 +655,7 @@ export const linkTreeExamples = (state: StateCore): void => {
       table: {
         index,
         ...found,
-        id: `mdmark-tree-${serial}-example`,
+        id: `mdmark-tree-${String(serial)}-example`,
       },
     });
     index = result.index;

@@ -15,7 +15,7 @@ afterEach(() => {
 
 /** 幅 `width`・高さ `height` の SVG の画像の URL */
 const svgUrl = ({ width, height }: { width: number; height: number }): string =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"></svg>`)}`;
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}"></svg>`)}`;
 
 /** 図の `--mdmark-media-ratio` の値 */
 const ratioOf = (figure: Element | null | undefined): string =>

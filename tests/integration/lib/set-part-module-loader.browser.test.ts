@@ -158,11 +158,11 @@ test("test_normal", async () => {
     importAsBlob<PartModule>("comments.js"),
   ]);
   const loaders = {
-    map: vi.fn(async () => map),
-    view: vi.fn(async () => view),
-    comments: vi.fn(async () => comments),
+    map: vi.fn(() => Promise.resolve(map)),
+    view: vi.fn(() => Promise.resolve(view)),
+    comments: vi.fn(() => Promise.resolve(comments)),
   };
-  const load = vi.fn(async (): Promise<MdmarkComment[]> => []);
+  const load = vi.fn((): Promise<MdmarkComment[]> => Promise.resolve([]));
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
@@ -178,7 +178,7 @@ test("test_normal", async () => {
       docId: "embedded",
       commentStore: {
         load,
-        save: async ({ comment }) => ({ id: "c1", ...comment }),
+        save: ({ comment }) => Promise.resolve({ id: "c1", ...comment }),
       },
       config: { features: { comments: true } },
     }),
@@ -215,7 +215,10 @@ test("test_normal_when_partially_set", async () => {
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader({ name: "view", loader: async () => view });
+  mdmark.setPartModuleLoader({
+    name: "view",
+    loader: () => Promise.resolve(view),
+  });
   handles.push(
     mdmark.mount({ el, markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n` }),
   );
@@ -272,7 +275,10 @@ test("test_error_when_shape_mismatch", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   // 実行
-  mdmark.setPartModuleLoader({ name: "view", loader: async () => ({}) });
+  mdmark.setPartModuleLoader({
+    name: "view",
+    loader: () => Promise.resolve({}),
+  });
   mountWithoutThrow({
     mdmark,
     el,
@@ -331,10 +337,10 @@ test("test_error_when_args_invalid", async () => {
   const el = createElement();
   // 実行・検証
   expect(() => {
-    set({ name: "chart", loader: async () => ({}) });
+    set({ name: "chart", loader: () => ({}) });
   }).toThrow(TypeError);
   expect(() => {
-    set({ name: "chart", loader: async () => ({}) });
+    set({ name: "chart", loader: () => ({}) });
   }).toThrow(/name/);
   expect(() => {
     set({ name: "map", loader: "map.js" });
@@ -360,7 +366,7 @@ test("test_normal_when_mermaid_set", async () => {
   const mermaid: PartModule = await import(
     /* @vite-ignore */ MERMAID_MODULE_URL
   );
-  const loader = vi.fn(async () => mermaid);
+  const loader = vi.fn(() => Promise.resolve(mermaid));
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
@@ -384,7 +390,7 @@ test("test_normal_when_mermaid_set", async () => {
 test("test_error_when_mermaid_loader_fails", async () => {
   const loaders = [
     () => Promise.reject(new Error("missing")),
-    async () => ({ default: {} }),
+    () => Promise.resolve({ default: {} }),
   ];
   for (const loader of loaders) {
     // 準備: ページごとに別の配布物を読み込む

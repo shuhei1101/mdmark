@@ -666,13 +666,13 @@ const corridorLayout = ({
     const sx = -200 + 40 * i;
     const tx = rightX + 140 + 40 * i;
     nodes.push(
-      { id: `S${i}`, x: sx - 10, y: -100, w: 20, h: 40 },
-      { id: `T${i}`, x: tx - 10, y: 360, w: 20, h: 40 },
+      { id: `S${String(i)}`, x: sx - 10, y: -100, w: 20, h: 40 },
+      { id: `T${String(i)}`, x: tx - 10, y: 360, w: 20, h: 40 },
     );
     wires.push({
-      id: `S${i}->T${i}`,
-      from: `S${i}`,
-      to: `T${i}`,
+      id: `S${String(i)}->T${String(i)}`,
+      from: `S${String(i)}`,
+      to: `T${String(i)}`,
       points: [
         [sx, -60],
         [sx, top],
@@ -924,8 +924,8 @@ const endingWires = ({
   bendY: number;
 }): TestWire[] =>
   farXs.map((...[farX, index]) => ({
-    id: `S${index}->N`,
-    from: `S${index}`,
+    id: `S${String(index)}->N`,
+    from: `S${String(index)}`,
     to: "N",
     points: [
       [farX, -40],
@@ -971,9 +971,9 @@ test("test_spread_wire_ends_when_short_side", async () => {
   // 準備（幅 48px の N の下の辺の中ほど (24, 40) から出る 4 本。16px 間隔では 64px 要る）
   const { spreadWireEnds } = await loadLayout();
   const wires: TestWire[] = [-100, -50, 100, 150].map((...[farX, index]) => ({
-    id: `N->T${index}`,
+    id: `N->T${String(index)}`,
     from: "N",
-    to: `T${index}`,
+    to: `T${String(index)}`,
     points: [
       [24, 40],
       [24, 80],

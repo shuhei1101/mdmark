@@ -236,9 +236,11 @@ test("test_load_transpiler", async () => {
   const { loadTranspiler } = await loadHtmlScripts();
   const transform = vi.fn(() => ({ code: "" }));
   const disableScriptTags = vi.fn();
-  const importModule = vi.fn(async () => ({
-    default: { transform, disableScriptTags },
-  }));
+  const importModule = vi.fn(() =>
+    Promise.resolve({
+      default: { transform, disableScriptTags },
+    }),
+  );
   const cache = new Map();
   // 実行
   const first = await loadTranspiler({
@@ -266,7 +268,7 @@ test("test_load_transpiler_when_no_transform", async () => {
   const loaded = loadTranspiler({
     url: "/babel.mjs",
     cache: new Map(),
-    importModule: async () => ({}),
+    importModule: () => Promise.resolve({}),
   });
   // 検証
   await expect(loaded).rejects.toBeInstanceOf(Error);

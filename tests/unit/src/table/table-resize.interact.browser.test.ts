@@ -42,11 +42,13 @@ const resizableTable = (): {
   const head = names
     .map(
       (...[name, column]) =>
-        `<th scope="col" data-col="${column}" style="--mdmark-column-min-width: ${INITIAL_MIN_WIDTH}"><span class="mdmark-th"><span class="mdmark-th-label">${name}</span></span><span class="mdmark-col-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="「${name}」の列の幅" data-col="${column}"></span></th>`,
+        `<th scope="col" data-col="${String(column)}" style="--mdmark-column-min-width: ${INITIAL_MIN_WIDTH}"><span class="mdmark-th"><span class="mdmark-th-label">${name}</span></span><span class="mdmark-col-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="「${name}」の列の幅" data-col="${String(column)}"></span></th>`,
     )
     .join("");
   const body = ["りんご", "描画を速くする", "2026-10-01"]
-    .map((...[value, column]) => `<td data-col="${column}">${value}</td>`)
+    .map(
+      (...[value, column]) => `<td data-col="${String(column)}">${value}</td>`,
+    )
     .join("");
   const root = createRootFromHtml(
     `<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize"><div class="mdmark-table-scroll"><table><thead><tr>${head}</tr></thead><tbody><tr>${body}</tr></tbody></table></div></div>`,
@@ -194,7 +196,7 @@ test("test_attach_column_resize_when_key", async () => {
     String(widened),
   );
   expect(defined(handles[0]).getAttribute("aria-valuetext")).toBe(
-    `${widened}px`,
+    `${String(widened)}px`,
   );
   // 実行・検証: ← を 1 回
   press({ handle: defined(handles[0]), key: "ArrowLeft" });
@@ -239,7 +241,10 @@ test("test_attach_column_resize_when_clamped", async () => {
   expect(headWidth).toBeGreaterThan(
     6 * Number.parseFloat(style.fontSize) + inset,
   );
-  first.style.setProperty("--mdmark-column-head-width", `${headWidth}px`);
+  first.style.setProperty(
+    "--mdmark-column-head-width",
+    `${String(headWidth)}px`,
+  );
   track(
     attachColumnResize({
       table,
@@ -455,7 +460,7 @@ test("test_attach_column_resize_when_attached_after", async () => {
     const width = headCells[column]?.offsetWidth ?? 0;
     expect(width).toBeGreaterThan(0);
     expect(handle.getAttribute("aria-valuenow")).toBe(String(width));
-    expect(handle.getAttribute("aria-valuetext")).toBe(`${width}px`);
+    expect(handle.getAttribute("aria-valuetext")).toBe(`${String(width)}px`);
     expect(handle.getAttribute("aria-valuemax")).toBe("400");
     expect(Number(handle.getAttribute("aria-valuemin"))).toBeLessThanOrEqual(
       width,

@@ -44,7 +44,7 @@ const CONTENT_TABLE = [
   "| --- | --- | --- | --- | --- | --- |",
   ...[1, 2, 3].map(
     (no) =>
-      `| ${no} | \`badge:対応中\` | 2026-11-0${no} | ${wide(6)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(120)} |`,
+      `| ${String(no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${wide(6)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(120)} |`,
   ),
   "",
   "<!-- /table -->",
@@ -60,7 +60,7 @@ const setRootWidth = ({
   width: number;
 }): void => {
   root.style.boxSizing = "border-box";
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
 };
 
 /** 描いた表の囲み・表・包む要素・最下段の見出しのセルを返却する */
@@ -683,7 +683,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
 const plainTable = (count: number): string => {
   const columns = Array.from(
     { length: count },
-    (...[_, index]) => `列 ${index + 1}`,
+    (...[_, index]) => `列 ${String(index + 1)}`,
   );
   const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
   return [

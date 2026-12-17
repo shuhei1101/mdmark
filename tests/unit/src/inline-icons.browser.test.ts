@@ -31,8 +31,10 @@ test("test_load_inline_icons", async () => {
   const root = createRootFromHtml(
     emptyIcons(["sailboat", "sailboat", "anchor"]),
   );
-  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
-  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  const importModule = vi.fn((_url: string) => Promise.resolve(ICON_MODULE));
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null)),
+  );
   // 実行
   await load({
     root,
@@ -58,8 +60,8 @@ test("test_load_inline_icons_when_not_found", async () => {
   const importModule = vi.fn(async (_url: string) => {
     throw new TypeError("Failed to fetch dynamically imported module");
   });
-  const fetchHead = vi.fn(
-    async (_url: string) => new Response(null, { status: 404 }),
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   await load({
@@ -151,8 +153,10 @@ test("test_find_icon_node", async () => {
   // 準備
   const { findIconNode } = await loadInlineIcons();
   const own: MdmarkIconNode = [["circle", { r: "4" }]];
-  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
-  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  const importModule = vi.fn((_url: string) => Promise.resolve(ICON_MODULE));
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null)),
+  );
   // 実行
   const ownResult = await findIconNode({
     name: "own",
@@ -181,8 +185,8 @@ test("test_find_icon_node_when_not_found", async () => {
   const importModule = vi.fn(async (_url: string) => {
     throw new TypeError("Failed to fetch dynamically imported module");
   });
-  const fetchHead = vi.fn(
-    async (_url: string) => new Response(null, { status: 404 }),
+  const fetchHead = vi.fn((_url: string) =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   const result = await findIconNode({

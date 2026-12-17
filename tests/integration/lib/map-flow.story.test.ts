@@ -916,8 +916,8 @@ test("test_shared_side", async () => {
   expect(hubEnds).toHaveLength(6);
   const sides = new Map<string, number[]>();
   for (const [x, y] of hubEnds) {
-    sides.set(`y${y}`, [...(sides.get(`y${y}`) ?? []), x]);
-    sides.set(`x${x}`, [...(sides.get(`x${x}`) ?? []), y]);
+    sides.set(`y${String(y)}`, [...(sides.get(`y${String(y)}`) ?? []), x]);
+    sides.set(`x${String(x)}`, [...(sides.get(`x${String(x)}`) ?? []), y]);
   }
   const shared = [...sides.values()].filter((along) => along.length >= 2);
   // 相手に向いた辺が同じ線（遠い相手は左右の辺へ出る）は、端が辺の中点 1 か所に集まらない

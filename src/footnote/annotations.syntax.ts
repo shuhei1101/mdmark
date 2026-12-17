@@ -440,7 +440,9 @@ const collectInline = ({
     meta.number = number;
     meta.refIndex = refs.length;
     meta.afterRef = afterRef;
-    refs.push({ href: `#mdmark-noteref-${number}-${refs.length}` });
+    refs.push({
+      href: `#mdmark-noteref-${String(number)}-${String(refs.length)}`,
+    });
     afterRef = true;
     return child;
   });
@@ -464,7 +466,7 @@ const collectMapRange = ({
     .find((mark) => mark?.name === DATA_MARK);
   for (const [element, ids] of mapNoteAnnotations(data?.rest)) {
     const owner = noteOwnerId({
-      prefix: `${NOTE_OWNER_PREFIX}${range.number}-`,
+      prefix: `${NOTE_OWNER_PREFIX}${String(range.number)}-`,
       elementId: element,
     });
     for (const id of ids) {

@@ -1192,7 +1192,7 @@ const replaceFigureLinks = ({
     }
     const labelAt = match.index + 1;
     keep(labelAt);
-    const label = `表 ${figure}`;
+    const label = `表 ${String(figure)}`;
     out += label;
     for (let at = 0; at < label.length; at += 1) {
       mapped.push(columns?.[labelAt] ?? labelAt);

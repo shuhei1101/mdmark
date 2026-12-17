@@ -478,7 +478,7 @@ const buildAndCheck = async ({
   const sized = reportProblems(
     tooLarge.map(
       ({ path, bytes }) =>
-        `配布ファイルが上限 ${maxBytes} バイトを超えた: ${path} ${bytes} バイト`,
+        `配布ファイルが上限 ${String(maxBytes)} バイトを超えた: ${path} ${String(bytes)} バイト`,
     ),
   );
   // 配布ファイルのサイズが上限内のときだけ、下限のブラウザに無い API を確認する
@@ -489,7 +489,7 @@ const buildAndCheck = async ({
   const supported = reportProblems(
     violations.map(
       ({ file, line, column, message }) =>
-        `${file}:${line}:${column} ${message}`,
+        `${file}:${String(line)}:${String(column)} ${message}`,
     ),
   );
   if (!supported) {

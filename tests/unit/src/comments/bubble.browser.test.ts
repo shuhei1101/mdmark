@@ -18,7 +18,7 @@ const bubbles: HTMLElement[] = [];
 /** 修正と削除を持つ読み込みと保存の関数 */
 const createStore = () => {
   return {
-    load: vi.fn(async () => []),
+    load: vi.fn(() => Promise.resolve([])),
     save: vi.fn(async () => {
       throw new Error("使用しない");
     }),

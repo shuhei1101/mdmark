@@ -44,7 +44,9 @@ const chartOf = (
 /** 系列 `n` の `<g data-series>` の中身（無ければ空） */
 const seriesGroup = ({ html, n }: { html: string; n: number }): string => {
   return (
-    new RegExp(`<g data-series="${n}">([\\s\\S]*?)</g>`).exec(html)?.[1] ?? ""
+    new RegExp(`<g data-series="${String(n)}">([\\s\\S]*?)</g>`).exec(
+      html,
+    )?.[1] ?? ""
   );
 };
 
@@ -168,7 +170,7 @@ test("test_render_chart_when_area", async () => {
   ] as const) {
     for (const n of [1, 2]) {
       expect(html).toMatch(
-        new RegExp(`<path[^>]*fill="url\\(#${id}-fill-${n}\\)"`),
+        new RegExp(`<path[^>]*fill="url\\(#${id}-fill-${String(n)}\\)"`),
       );
     }
   }
@@ -176,9 +178,9 @@ test("test_render_chart_when_area", async () => {
     pathPoints(
       attrOf({
         tag:
-          new RegExp(`<path[^>]*fill="url\\(#d2-fill-${n}\\)"[^>]*>`).exec(
-            stacked,
-          )?.[0] ?? "",
+          new RegExp(
+            `<path[^>]*fill="url\\(#d2-fill-${String(n)}\\)"[^>]*>`,
+          ).exec(stacked)?.[0] ?? "",
         name: "d",
       }),
     );
@@ -271,7 +273,7 @@ test("test_render_chart_when_radar", async () => {
   for (const n of [1, 2]) {
     const tag =
       new RegExp(
-        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${n}"[^>]*>`,
+        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${String(n)}"[^>]*>`,
       ).exec(html)?.[0] ?? "";
     const d = attrOf({ tag, name: "d" });
     expect(pathPoints(d)).toHaveLength(5);
@@ -349,7 +351,7 @@ test("test_render_chart_when_six_series", async () => {
     x: { label: "週", ticks: ["1", "2", "3"] },
     y: { label: "件", min: 0, max: 10, step: 5 },
     series: [1, 2, 3, 4, 5, 6].map((n) => ({
-      name: `系列${n}`,
+      name: `系列${String(n)}`,
       points: [n, n + 1, n + 2],
     })),
   });
@@ -363,7 +365,7 @@ test("test_render_chart_when_six_series", async () => {
   for (const n of [1, 2, 3, 4, 5, 6]) {
     expect(html).toMatch(
       new RegExp(
-        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${n}"`,
+        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${String(n)}"`,
       ),
     );
   }

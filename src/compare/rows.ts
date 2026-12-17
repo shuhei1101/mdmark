@@ -113,7 +113,7 @@ const wrapItem = ({
   number: number;
 }) => {
   const tag = list.tagName.toLowerCase();
-  const start = tag === "ol" ? ` start="${number}"` : "";
+  const start = tag === "ol" ? ` start="${String(number)}"` : "";
   return `<${tag}${start}>${item.outerHTML}</${tag}>`;
 };
 

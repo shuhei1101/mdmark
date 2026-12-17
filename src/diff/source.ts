@@ -48,7 +48,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
     const revision = isRecord(item) ? item : {};
     if (typeof revision["id"] !== "string" || revision["id"] === "") {
       throw new TypeError(
-        `リビジョン ${position} 番目の id が空でない文字列ではない`,
+        `リビジョン ${String(position)} 番目の id が空でない文字列ではない`,
       );
     }
     if (
@@ -56,22 +56,22 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
       Number.isNaN(Date.parse(revision["at"]))
     ) {
       throw new TypeError(
-        `リビジョン ${position} 番目の at が日時の文字列ではない`,
+        `リビジョン ${String(position)} 番目の at が日時の文字列ではない`,
       );
     }
     if (!isOptionalString(revision["label"])) {
       throw new TypeError(
-        `リビジョン ${position} 番目の label が文字列ではない`,
+        `リビジョン ${String(position)} 番目の label が文字列ではない`,
       );
     }
     if (!isOptionalString(revision["author"])) {
       throw new TypeError(
-        `リビジョン ${position} 番目の author が文字列ではない`,
+        `リビジョン ${String(position)} 番目の author が文字列ではない`,
       );
     }
     if (ids.has(revision["id"])) {
       throw new TypeError(
-        `リビジョン ${position} 番目の id が重なっている: ${revision["id"]}`,
+        `リビジョン ${String(position)} 番目の id が重なっている: ${revision["id"]}`,
       );
     }
     ids.add(revision["id"]);

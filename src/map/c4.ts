@@ -256,7 +256,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の C4 の記法（\`Person(…)\`・\`Container(…)\`・\`Rel(…)\` など）で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の C4 の記法（\`Person(…)\`・\`Container(…)\`・\`Rel(…)\` など）で記載してください。`,
 });
 
 /** 読み取りの途中の状態 */
@@ -359,7 +359,7 @@ const readRelation = ({
     return false;
   const { relations } = reading.diagram;
   relations.push({
-    id: `r${relations.length + 1}`,
+    id: `r${String(relations.length + 1)}`,
     from,
     to,
     label,
@@ -446,7 +446,7 @@ export const parseC4 = (source: string): C4Diagram => {
 /** 関係の線のラベル（`C4Dynamic` は前に番号、後ろに技術） */
 const relationLabel = (relation: C4Relation): string =>
   [
-    relation.index === undefined ? undefined : `${relation.index}:`,
+    relation.index === undefined ? undefined : `${String(relation.index)}:`,
     relation.label,
     relation.technology === undefined ? undefined : `[${relation.technology}]`,
   ]

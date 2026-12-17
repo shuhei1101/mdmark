@@ -329,7 +329,7 @@ export const attachMapMindmap = ({
     colors: layout.colors,
     notes: noteTexts(notes),
     annotations: readMapAnnotations({ range, notes }),
-    frameId: `map-${index}`,
+    frameId: `map-${String(index)}`,
     terms: termsOf(range),
     hints: config.features["hints"] === true,
     arrange: args.arrange ?? markDefaults("map").arrange,
@@ -409,8 +409,8 @@ export const attachMapMindmap = ({
     const part = renderOf({ source, view: { state, tree, focus } });
     stage.innerHTML = part.html;
     for (const element of [stage, sizer]) {
-      element.style.width = `${tree.width}px`;
-      element.style.height = `${tree.height}px`;
+      element.style.width = `${String(tree.width)}px`;
+      element.style.height = `${String(tree.height)}px`;
     }
     replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);

@@ -36,7 +36,7 @@ const treeOf = ({
 }): HTMLElement => {
   const tree = root.querySelectorAll<HTMLElement>("div.mdmark-tree")[index];
   if (!tree) {
-    throw new Error(`ファイルツリーが無い: ${index}`);
+    throw new Error(`ファイルツリーが無い: ${String(index)}`);
   }
   return tree;
 };

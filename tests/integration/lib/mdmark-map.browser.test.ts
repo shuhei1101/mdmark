@@ -515,7 +515,7 @@ test(
 const TALL_SOURCE = `flowchart TB\n${Array.from(
   { length: 19 },
   (...[_, index]) =>
-    `  n${index}[項目 ${index}] --> n${index + 1}[項目 ${index + 1}]`,
+    `  n${String(index)}[項目 ${String(index)}] --> n${String(index + 1)}[項目 ${String(index + 1)}]`,
 ).join("\n")}\n`;
 
 /** 図の枠の中の表示する枠 */

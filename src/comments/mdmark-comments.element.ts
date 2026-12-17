@@ -157,14 +157,14 @@ const checkComments = ({
   for (const [index, comment] of comments.entries()) {
     if (!isComment(comment)) {
       return {
-        name: `comments[${index}]`,
+        name: `comments[${String(index)}]`,
         reason:
           "は id・quote・prefix・suffix・body を持つコメントで指定してください。",
       };
     }
     if (ids.has(comment.id)) {
       return {
-        name: `comments[${index}].id`,
+        name: `comments[${String(index)}].id`,
         reason:
           "がほかのコメントと重なっています。コメントごとに異なる id にしてください。",
       };
@@ -367,7 +367,7 @@ export class MdmarkCommentsElement extends BaseElement {
     for (const { index, name } of missing) {
       this.#showNotice(
         renderSyntaxWarning({
-          mark: `selectionActions[${index}].icon`,
+          mark: `selectionActions[${String(index)}].icon`,
           message: missingIconMessage(name),
         }),
       );
@@ -437,17 +437,17 @@ export class MdmarkCommentsElement extends BaseElement {
       );
     };
     return {
-      load: async () => comments,
-      save: async ({ comment }) => {
+      load: () => Promise.resolve(comments),
+      save: ({ comment }) => {
         send<MdmarkCommentDraft>({
           type: "mdmark-comment-save",
           detail: comment,
         });
-        return { id: "", ...comment };
+        return Promise.resolve({ id: "", ...comment });
       },
       ...(this.#editable
         ? {
-            update: async ({ id, body }: { id: string; body: string }) => {
+            update: ({ id, body }: { id: string; body: string }) => {
               send<MdmarkCommentEditDetail>({
                 type: "mdmark-comment-edit",
                 detail: {
@@ -455,16 +455,18 @@ export class MdmarkCommentsElement extends BaseElement {
                   body,
                 },
               });
+              return Promise.resolve();
             },
           }
         : {}),
       ...(this.#removable
         ? {
-            remove: async ({ id }: { id: string }) => {
+            remove: ({ id }: { id: string }) => {
               send<MdmarkCommentRemoveDetail>({
                 type: "mdmark-comment-remove",
                 detail: { id },
               });
+              return Promise.resolve();
             },
           }
         : {}),

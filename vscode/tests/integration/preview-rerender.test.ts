@@ -62,7 +62,7 @@ const paragraphs = ({
   count: number;
 }): string[] => {
   return Array.from({ length: count }, (...[_, index]) => [
-    `${prefix}-${index + 1} 段落の本文です。`,
+    `${prefix}-${String(index + 1)} 段落の本文です。`,
     "",
   ]).flat();
 };
@@ -131,7 +131,7 @@ const assertWithinHeadingA = async (top: number): Promise<void> => {
   const inset = await bandBottom();
   assert.ok(
     top < inset,
-    `見出し A の上端が見えている範囲の先頭より上に出ていない: ${top}（先頭 ${inset}）`,
+    `見出し A の上端が見えている範囲の先頭より上に出ていない: ${String(top)}（先頭 ${String(inset)}）`,
   );
 };
 
@@ -158,9 +158,9 @@ const B_HEADER_LINES = 6;
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
 const sectionLines = (prefix: string): string[] => {
   return Array.from({ length: SECTIONS }, (...[_, section]) => [
-    `## ${prefix} ${section + 1}`,
+    `## ${prefix} ${String(section + 1)}`,
     "",
-    ...paragraphs({ prefix: `${prefix}${section + 1}`, count: 40 }),
+    ...paragraphs({ prefix: `${prefix}${String(section + 1)}`, count: 40 }),
   ]).flat();
 };
 
@@ -268,7 +268,7 @@ const selectTab = async ({
     condition: () => shown.visibleRanges[0]?.start.line === start,
     options: {
       message: () =>
-        `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+        `${editor.document.fileName} の見えている先頭が ${String(start)} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
     },
   });
 };
@@ -358,7 +358,7 @@ suite("プレビューを再描画する", () => {
       record.sentAt[record.sent.indexOf(unchecked<never>(sent[0]))] ?? 0;
     assert.ok(
       sentAt - lastEdit >= SETTING_DEFAULTS.updateDelayMs - TIMER_TOLERANCE_MS,
-      `最後の書き換えから ${sentAt - lastEdit} ms`,
+      `最後の書き換えから ${String(sentAt - lastEdit)} ms`,
     );
     await waitFor({
       condition: async () =>
@@ -827,7 +827,7 @@ suite("プレビューを再描画する", () => {
     const renderIndex = sent.findIndex((message) => message.type === "render");
     assert.ok(
       zoomIndex >= 0 && zoomIndex < renderIndex,
-      `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
+      `zoom（${String(zoomIndex)}）が render（${String(renderIndex)}）より前に無い`,
     );
     await waitFor({
       condition: async () =>
@@ -1281,7 +1281,7 @@ suite("プレビューを再描画する", () => {
       library.listen(0, "127.0.0.1", resolve),
     );
     try {
-      const origin = `http://127.0.0.1:${unchecked<AddressInfo>(library.address()).port}`;
+      const origin = `http://127.0.0.1:${String(unchecked<AddressInfo>(library.address()).port)}`;
       await writeFixture({
         relative: "guide.md",
         content: '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',

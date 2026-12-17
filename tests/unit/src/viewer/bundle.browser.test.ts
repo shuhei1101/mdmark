@@ -31,7 +31,7 @@ const LONG_PAYLOAD = {
         "# 文書A",
         "",
         ...Array.from({ length: 200 }, (...[_, index]) =>
-          index === 99 ? "[B へ](b.md)\n" : `段落 ${index + 1}\n`,
+          index === 99 ? "[B へ](b.md)\n" : `段落 ${String(index + 1)}\n`,
         ),
       ].join("\n"),
     }),

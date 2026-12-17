@@ -23,7 +23,7 @@ test("test_run_setup", async () => {
     },
     pluginRoot: home,
     version: "v0.0.0",
-    run: async () => ({ code: 127, stdout: "" }),
+    run: () => Promise.resolve({ code: 127, stdout: "" }),
     stdout: (line) => stdout.push(line),
     stderr: () => {},
   });
@@ -44,7 +44,7 @@ test("test_run_setup_when_unknown_command", async () => {
     env: {},
     pluginRoot: "/p",
     version: "v0.0.0",
-    run: async () => ({ code: 0, stdout: "" }),
+    run: () => Promise.resolve({ code: 0, stdout: "" }),
     stdout: () => {},
     stderr: (line) => stderr.push(line),
   });

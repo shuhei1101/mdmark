@@ -182,9 +182,9 @@ const checkReferencedFiles = async ({
     if (!(await exists(resolve(loaded.dir, path)))) {
       issues.push({
         file,
-        where: `extensions[${position}]`,
+        where: `extensions[${String(position)}]`,
         kind: "schema",
-        message: `\`extensions[${position}]\` の \`${path}\` が見つかりません。パスを修正するか拡張を配置してください。`,
+        message: `\`extensions[${String(position)}]\` の \`${path}\` が見つかりません。パスを修正するか拡張を配置してください。`,
       });
     }
   }
@@ -210,9 +210,9 @@ const checkBuild = async ({
     if (!included.has(normalizePath(path))) {
       schema.push({
         file,
-        where: `build.glossary[${position}]`,
+        where: `build.glossary[${String(position)}]`,
         kind: "schema",
-        message: `\`build.glossary[${position}]\` の \`${path}\` がまとめる文書に該当しません。\`build.include\` に該当する文書のパスにしてください。`,
+        message: `\`build.glossary[${String(position)}]\` の \`${path}\` がまとめる文書に該当しません。\`build.include\` に該当する文書のパスにしてください。`,
       });
     }
   }
@@ -355,7 +355,7 @@ export const loadExtensionDirectives = async ({
   const directives = new Set<string>();
   const issues: CheckIssue[] = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
-    const where = `extensions[${position}]`;
+    const where = `extensions[${String(position)}]`;
     // 無いファイルは `checkReferencedFiles` のずれだけにする
     if (!(await exists(resolve(loaded.dir, path)))) {
       continue;
@@ -977,7 +977,7 @@ export const checkCompares = ({
         file: document.path,
         where: String(line),
         kind: "compare_text_count" as const,
-        message: `2 つの文を比べる範囲の文が ${count} つです。見出しで区切った 2 つの文に修正してください。`,
+        message: `2 つの文を比べる範囲の文が ${String(count)} つです。見出しで区切った 2 つの文に修正してください。`,
       }));
   });
 };
@@ -1058,7 +1058,7 @@ export const checkIncludes = async ({
           ? "include_circular"
           : "include_target_missing";
       // 同じマーカーを複数の文書からたどったときは 1 件にする
-      issues.set(`${file}\u0000${problem.line}\u0000${kind}`, {
+      issues.set(`${file}\u0000${String(problem.line)}\u0000${kind}`, {
         file,
         where: String(problem.line),
         kind,
@@ -1106,7 +1106,7 @@ export const collectCheckIssues = async ({
   if (layered.unreadable) {
     const { path: target, line, message } = layered.unreadable;
     throw new CliError(
-      `${shown(target)} の ${line} 行目を YAML として読み込めません（${message}）。字下げと記載方法を修正してください。`,
+      `${shown(target)} の ${String(line)} 行目を YAML として読み込めません（${message}）。字下げと記載方法を修正してください。`,
     );
   }
   const shapeIssues = layered.issues.map((issue) => ({
@@ -1284,6 +1284,6 @@ export const runCheck = async ({
   for (const issue of issues) {
     io.stdout(formatCheckIssue(issue));
   }
-  io.stdout(`ずれ ${issues.length} 件`);
+  io.stdout(`ずれ ${String(issues.length)} 件`);
   return issues.length === 0 ? 0 : 1;
 };

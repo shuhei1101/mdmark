@@ -69,7 +69,7 @@ test("test_render_user_message", async () => {
   const { renderUserMessage } = await loadUser();
   const { styleColor } = await loadTokens();
   const $ = createFakeEngine({ files: FILES });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderUserMessage({
     $,
@@ -109,7 +109,7 @@ test("test_render_user_message_when_no_term", async () => {
   // 準備
   const { renderUserMessage } = await loadUser();
   const $ = createFakeEngine({ files: FILES });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderUserMessage({
     $,
@@ -125,7 +125,7 @@ test("test_render_user_message_when_not_composer", async () => {
   // 準備
   const { renderUserMessage } = await loadUser();
   const $ = createFakeEngine({ files: FILES });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderUserMessage({
     $,
@@ -143,7 +143,7 @@ test("test_render_user_message_when_glossary_unreadable", async () => {
   const $ = createFakeEngine({
     files: { [CONFIG]: `global:\n  glossary: ${GLOSSARY_CONFIG}\n` },
   });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderUserMessage({
     $,
@@ -161,7 +161,7 @@ test("test_render_user_message_when_settings_broken", async () => {
   // 準備
   const { renderUserMessage } = await loadUser();
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderUserMessage({
     $,

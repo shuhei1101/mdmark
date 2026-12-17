@@ -580,7 +580,7 @@ const acceptRow = ({
   if (build.rowIds.has(row.id)) {
     build.problems.push({
       file: build.configFile,
-      where: `aliases[${rowPosition}].id`,
+      where: `aliases[${String(rowPosition)}].id`,
       kind: "duplicate_alias_row_id",
       message: `行の \`id\` \`${row.id}\` が前の行と同じです。\`id\` を変えてください。`,
     });
@@ -593,7 +593,7 @@ const acceptRow = ({
   if (aliasType === undefined) {
     build.problems.push({
       file: build.configFile,
-      where: `aliases[${rowPosition}].alias_type`,
+      where: `aliases[${String(rowPosition)}].alias_type`,
       kind: "alias_unknown_type",
       message: `\`alias_type\` の \`${row.alias_type}\` は種類にありません。\`term\`・\`doc\`・\`command\`・\`url\`・\`skill\`・\`tool\`・\`path\`・\`env\`・\`avoid\` のどれかにしてください。`,
     });
@@ -634,7 +634,7 @@ const recordsOf = ({
   }
   return list.map((...[record, position]) => ({
     record,
-    path: `${recordsKey}[${position}]`,
+    path: `${recordsKey}[${String(position)}]`,
   }));
 };
 

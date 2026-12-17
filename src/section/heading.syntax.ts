@@ -29,7 +29,7 @@ export const slugify = ({
     return base;
   }
   used.set(base, count + 1);
-  return `${base}-${count + 1}`;
+  return `${base}-${String(count + 1)}`;
 };
 
 /** 見出しの文字の末尾の空白と `{#名前}`（名前は空白と `}` を含まない 1 文字以上） */

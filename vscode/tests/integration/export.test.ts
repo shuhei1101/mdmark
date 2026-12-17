@@ -94,7 +94,10 @@ const openGuide = async ({ extra }: { extra?: string } = {}): Promise<void> => {
 const TOOLTIP_SYNTAX_MARKDOWN = [
   "# 色分けと脚注",
   "",
-  ...Array.from({ length: 6 }, (...[_, index]) => `段落 ${index + 1}。\n`),
+  ...Array.from(
+    { length: 6 },
+    (...[_, index]) => `段落 ${String(index + 1)}。\n`,
+  ),
   "本文に脚注を付ける[^1]。",
   "",
   "```ts",
@@ -484,12 +487,13 @@ suite("HTML に書き出す", () => {
     const fileRequests: string[] = [];
     const exported = await openExported({
       path,
-      setup: async (page) => {
+      setup: (page) => {
         page.on("request", (request) => {
           if (request.url().startsWith("file:")) {
             fileRequests.push(request.url());
           }
         });
+        return Promise.resolve();
       },
     });
     try {
@@ -549,12 +553,13 @@ suite("HTML に書き出す", () => {
     const fileRequests: string[] = [];
     const exported = await openExported({
       path,
-      setup: async (page) => {
+      setup: (page) => {
         page.on("request", (request) => {
           if (request.url().startsWith("file:")) {
             fileRequests.push(request.url());
           }
         });
+        return Promise.resolve();
       },
     });
     try {

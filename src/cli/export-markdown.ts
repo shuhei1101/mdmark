@@ -57,7 +57,7 @@ const figureLines = ({
   figure: MdmarkFigure;
   name: string;
 }): string => {
-  const alt = figure.title ?? `図 ${figure.index}`;
+  const alt = figure.title ?? `図 ${String(figure.index)}`;
   const image = `![${alt}](${IMAGES_DIR}/${name})`;
   if (figure.kind === "html") {
     return image;
@@ -76,7 +76,7 @@ export const registerConfigExtensions = async (
   resetExtensions();
   const warnings: string[] = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
-    const where = `extensions[${position}] の ${path}`;
+    const where = `extensions[${String(position)}] の ${path}`;
     const bundled = await bundleModule({
       entry: path,
       baseDir: loaded.dir,
@@ -137,10 +137,10 @@ export const exportMarkdownFiles = async ({
         css: distCss,
         baseDir: dirname(file),
       });
-      const name = `figure-${figure.index}.svg`;
+      const name = `figure-${String(figure.index)}.svg`;
       images.push({ name, svg });
       svgWarnings.push(
-        ...found.map((warning) => `図 ${figure.index}: ${warning}`),
+        ...found.map((warning) => `図 ${String(figure.index)}: ${warning}`),
       );
       return figureLines({ figure, name });
     },
@@ -252,7 +252,7 @@ export const runExportMarkdown = async ({
     io.stderr(`警告: ${warning}`);
   }
   io.stdout(
-    `書き出した: ${toPosix(relative(io.cwd, written.markdown))} （SVG ${written.images.length} 件）`,
+    `書き出した: ${toPosix(relative(io.cwd, written.markdown))} （SVG ${String(written.images.length)} 件）`,
   );
   return 0;
 };

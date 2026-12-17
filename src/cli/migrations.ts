@@ -388,7 +388,7 @@ export const validateSteps = ({
     return { steps: [], problems };
   }
   for (const [index, item] of steps.entries()) {
-    validateStep({ item, where: `steps[${index}]`, problem });
+    validateStep({ item, where: `steps[${String(index)}]`, problem });
   }
   return {
     steps: problems.length === 0 ? (steps satisfies MigrationStep[]) : [],
@@ -434,11 +434,11 @@ export const readStepsFile = async ({
     const path = relative(dir, script);
     if (path.startsWith("..") || isAbsolute(path)) {
       result.problems.push(
-        `${label}: steps[${index}].script: バージョンのフォルダの外を指しています。`,
+        `${label}: steps[${String(index)}].script: バージョンのフォルダの外を指しています。`,
       );
     } else if (!(await isFile(script))) {
       result.problems.push(
-        `${label}: steps[${index}].script: ${step.script} が見つかりません。`,
+        `${label}: steps[${String(index)}].script: ${step.script} が見つかりません。`,
       );
     }
   }
@@ -720,7 +720,7 @@ const runCallStep = async ({
     onStderr(isRecord(error) ? outputLines(error["stderr"]) : []);
     const code =
       isRecord(error) && typeof error["code"] === "number"
-        ? `終了コード ${error["code"]} で終わりました`
+        ? `終了コード ${String(error["code"])} で終わりました`
         : reasonOf(error);
     throw new Error(`スクリプト ${step.script} が${code}`);
   }

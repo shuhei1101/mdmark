@@ -98,7 +98,8 @@ const ganttDates = (item: AxisGridItem): string => {
 /** 説明の後ろに足す、種類ごとの値（ガントチャートは開始日と終了日、ジャーニーは点数） */
 const noteSuffix = (item: AxisGridItem): string => {
   if (item.detail.kind === "gantt") return ganttDates(item);
-  if (item.detail.kind === "journey") return `点数 ${item.detail.score}`;
+  if (item.detail.kind === "journey")
+    return `点数 ${String(item.detail.score)}`;
   return "";
 };
 
@@ -195,7 +196,7 @@ const playbackStep = ({
   if (detail.kind === "journey")
     return {
       title: item.label,
-      text: `点数 ${detail.score}・${detail.actors.join("、")}`,
+      text: `点数 ${String(detail.score)}・${detail.actors.join("、")}`,
     };
   if (detail.kind === "gantt")
     return { title: item.label, text: ganttDates(item) };
@@ -323,7 +324,7 @@ const toolsOf = ({ grid, state }: { grid: AxisGrid; state: MapState }) => [
 const localToday = (): string => {
   const now = new Date();
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
 /** 範囲から読んだ値 */
@@ -458,7 +459,7 @@ export const attachMapAxisGrid = ({
       range,
       notes: byStateKey({ grid, values: data.notes }),
     }),
-    frameId: `map-${index}`,
+    frameId: `map-${String(index)}`,
     terms: termsOf(range),
     hints: config.features["hints"] === true,
     today: (options.today ?? localToday)(),
@@ -529,8 +530,8 @@ export const attachMapAxisGrid = ({
     });
     stage.innerHTML = part.html;
     for (const element of [stage, sizer]) {
-      element.style.width = `${placed.width}px`;
-      element.style.height = `${placed.height}px`;
+      element.style.width = `${String(placed.width)}px`;
+      element.style.height = `${String(placed.height)}px`;
     }
     replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);

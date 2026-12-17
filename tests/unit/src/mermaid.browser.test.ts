@@ -50,7 +50,7 @@ const INVALID = "問い合わせを受ける --> 担当へ回す";
 
 /** HTML の特別な文字をエスケープする */
 const escapeHtml = (text: string): string =>
-  text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
 
 /** `render` が出す構造の mermaid のコードブロックの HTML */
 const codeBlock = (source: string): string =>
@@ -323,7 +323,9 @@ test("test_attach_mermaid_when_loader_set", async () => {
   const { setPartModuleLoader } = await freshPartModules();
   setEmbeddedMermaid({});
   const mermaid = await importMermaid();
-  const loader = vi.fn(async () => mermaid satisfies Record<string, unknown>);
+  const loader = vi.fn(() =>
+    Promise.resolve(mermaid satisfies Record<string, unknown>),
+  );
   setPartModuleLoader({ name: "mermaid", loader });
   const root = createMermaidRoot();
   const importModule = vi.fn<SyntaxImport>(importMermaid);
@@ -351,7 +353,7 @@ test("test_attach_mermaid_when_loader_fails", async () => {
     async (): Promise<Record<string, unknown>> => {
       throw new Error("missing");
     },
-    async (): Promise<Record<string, unknown>> => ({ default: {} }),
+    (): Promise<Record<string, unknown>> => Promise.resolve({ default: {} }),
   ];
   for (const loader of loaders) {
     // 準備
@@ -863,7 +865,7 @@ const linkedSvg = (links: readonly string[]): string =>
     '<g class="nodes">',
     ...links.map(
       (...[link, index]) =>
-        `${link}<g class="node" id="n${index}"><text>N${index}</text></g></a>`,
+        `${link}<g class="node" id="n${String(index)}"><text>N${String(index)}</text></g></a>`,
     ),
     "</g>",
     "</svg>",

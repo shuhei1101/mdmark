@@ -387,7 +387,7 @@ export class MdmarkTableElement extends BaseElement {
       return undefined;
     }
     return {
-      id: `${TABLE_ELEMENT_NAME}-add-${++addInputCounter}`,
+      id: `${TABLE_ELEMENT_NAME}-add-${String(++addInputCounter)}`,
       keyTitle: add.keyTitle,
       fields: shownFields(spec),
       onSubmit: ({

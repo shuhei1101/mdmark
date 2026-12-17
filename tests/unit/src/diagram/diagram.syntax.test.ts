@@ -64,7 +64,7 @@ test("test_build_diagrams_when_extension_registered", async () => {
     registerExtension({
       name: `${directive}-extension`,
       directive,
-      load: async () => ({ draw: () => {} }),
+      load: () => Promise.resolve({ draw: () => {} }),
     });
     // 実行
     const { html } = renderDoc({

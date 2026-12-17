@@ -126,7 +126,7 @@ const compareTokens = ({
       warningBlock({
         state,
         warning: {
-          message: `\`<!-- compare -->\` の範囲を見出しで区切った文が ${positions.length} つあります。比べられるのは 2 つの文です。比べる文ごとに見出し（\`### 変更前\`・\`### 変更後\` など）を記載してください。範囲の中身はそのまま描いています。`,
+          message: `\`<!-- compare -->\` の範囲を見出しで区切った文が ${String(positions.length)} つあります。比べられるのは 2 つの文です。比べる文ごとに見出し（\`### 変更前\`・\`### 変更後\` など）を記載してください。範囲の中身はそのまま描いています。`,
         },
         source: open,
       }),

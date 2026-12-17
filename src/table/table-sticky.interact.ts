@@ -159,7 +159,7 @@ const clearVariables = ({
 };
 
 /** 受け取りの `px` の文字にする */
-const px = (value: number): string => `${value}px`;
+const px = (value: number): string => `${String(value)}px`;
 
 /** `animation-timeline` を持つブラウザで、見出し行と集計の行が動ける範囲を CSS 変数に入れる */
 const updateTimelineRange = (table: HTMLTableElement): void => {

@@ -32,11 +32,11 @@ export const renderSection = ({
 }): string => {
   const escapedId = escapeHtml(id);
   const heading = toggle
-    ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${open}" aria-controls="section-${escapedId}">${title}</button>`
+    ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open)}" aria-controls="section-${escapedId}">${title}</button>`
     : title;
   const anchorHtml = anchor
     ? `<a class="mdmark-anchor" href="#${escapedId}" aria-label="「${plainText(title)}」へのリンク"></a>`
     : "";
   const hidden = toggle && !open ? ' hidden="until-found"' : "";
-  return `<h${level} class="mdmark-heading" id="${escapedId}">${heading}${anchorHtml}</h${level}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open ? "open" : "closed"}"${hidden}>${body}</div>`;
+  return `<h${String(level)} class="mdmark-heading" id="${escapedId}">${heading}${anchorHtml}</h${String(level)}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open ? "open" : "closed"}"${hidden}>${body}</div>`;
 };

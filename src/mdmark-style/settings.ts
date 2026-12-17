@@ -316,7 +316,7 @@ export const mergeSettings = ({
     settings = overlay({
       base: settings,
       layer,
-      where: `projects[${position}]`,
+      where: `projects[${String(position)}]`,
       resolveGlossary: resolveFrom(projectRoot),
     });
   }

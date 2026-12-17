@@ -85,7 +85,7 @@ test("test_normal_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
   const figure = vi.fn(
-    (f: MdmarkFigure) => `![${f.kind}](images/figure-${f.index}.svg)`,
+    (f: MdmarkFigure) => `![${f.kind}](images/figure-${String(f.index)}.svg)`,
   );
   const chart = parsed<{ title: string; series: { name: string }[] }>(
     INQUIRY_COUNT_TEXT,
@@ -109,11 +109,11 @@ test("test_normal_when_figure_given", async () => {
   expect(chartFigure?.legend).toEqual(chart.series.map((item) => item.name));
   expect(paramFigure?.title).toBe(param.title);
   expect(paramFigure?.legend).toEqual([
-    `今の値（${param.knob.value}）`,
-    `既定の値（${param.knob.value}）`,
+    `今の値（${String(param.knob.value)}）`,
+    `既定の値（${String(param.knob.value)}）`,
   ]);
   for (const index of [1, 2, 3]) {
-    expect(markdown).toContain(`(images/figure-${index}.svg)`);
+    expect(markdown).toContain(`(images/figure-${String(index)}.svg)`);
   }
 });
 
@@ -121,7 +121,7 @@ test("test_normal_when_figure_given", async () => {
 test("test_normal_when_extension_marks", async () => {
   // 準備
   const { toPureMarkdown, registerExtension } = await loadBuilt();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   registerExtension({
     name: "太字の拡張",
     directive: "pure-bold",

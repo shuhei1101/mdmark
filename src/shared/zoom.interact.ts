@@ -226,7 +226,7 @@ export const attachZoom = ({
       return;
     }
     const base = percentBase === "fit" ? state.fit : 1;
-    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
+    zoomText.textContent = `${String(Math.round((scale / base) * 100))}%`;
     zoomText.setAttribute(
       "aria-label",
       `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
@@ -332,11 +332,11 @@ export const attachZoom = ({
   /** 倍率を当て、ボタンの有効・無効と倍率の文字を合わせる */
   const apply = (scale: number): void => {
     state.scale = scale;
-    content.style.transform = `scale(${scale})`;
+    content.style.transform = `scale(${String(scale)})`;
     // 倍率で縮む押せる部品が、倍率の逆数で大きさを補えるようにする
     content.style.setProperty("--mdmark-zoom", String(scale));
-    sizer.style.width = `${size.width * scale}px`;
-    sizer.style.height = `${size.height * scale}px`;
+    sizer.style.width = `${String(size.width * scale)}px`;
+    sizer.style.height = `${String(size.height * scale)}px`;
     onChange?.({ zoom: scale, fit: state.fit });
     showZoomText(scale);
     const out = button("out");
@@ -643,7 +643,7 @@ export const attachZoom = ({
 
   // 表示する枠の大きさが変わったとき: 全体が収まる倍率で確認していたなら、新しい大きさで収まる倍率にもう一度合わせる
   const sizeOf = (): string =>
-    `${viewport.clientWidth}x${useHeight() ? viewport.clientHeight : 0}`;
+    `${String(viewport.clientWidth)}x${String(useHeight() ? viewport.clientHeight : 0)}`;
   let lastSize = sizeOf();
   const observer = new ResizeObserver(() => {
     const current = sizeOf();

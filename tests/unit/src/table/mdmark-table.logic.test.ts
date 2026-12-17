@@ -470,8 +470,8 @@ test("test_to_public_state", async () => {
 /** T-1〜T-5 の行のデータ */
 const keyedRows = () =>
   [1, 2, 3, 4, 5].map((index) => ({
-    key: `T-${index}`,
-    values: { title: `項目 ${index}` },
+    key: `T-${String(index)}`,
+    values: { title: `項目 ${String(index)}` },
   }));
 
 /** T- で始まらないキーを誤りにする検査 */
@@ -913,8 +913,8 @@ test("test_to_table_options_when_page_size", async () => {
   const spec = {
     columns: columns(),
     rows: [1, 2, 3, 4, 5].map((index) => ({
-      key: `R${index}`,
-      values: { title: `項目 ${index}` },
+      key: `R${String(index)}`,
+      values: { title: `項目 ${String(index)}` },
     })),
     features: undefined,
   };

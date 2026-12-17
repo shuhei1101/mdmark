@@ -224,7 +224,7 @@ test("test_mount_comments", async () => {
   const recorder = await resetParts();
   await useFakeModule("comments");
   const el = createHost();
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行
   const handle = await mountComments({ el, store, docId: "panel-setup" });
   handle.destroy();
@@ -246,7 +246,7 @@ test("test_mount_comments_when_match_ignore", async () => {
   const recorder = await resetParts();
   await useFakeModule("comments");
   const el = createHost();
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行
   const handle = await mountComments({
     el,
@@ -267,7 +267,7 @@ test("test_mount_comments_when_invalid", async () => {
   const { mountComments } = await loadMountParts();
   await resetParts();
   const el = createHost();
-  const store = { load: vi.fn(async () => []) };
+  const store = { load: vi.fn(() => Promise.resolve([])) };
   // 実行・検証
   expect(() =>
     mountComments({ el, store: unchecked<never>(store), docId: "panel-setup" }),
@@ -284,7 +284,7 @@ test("test_mount_comments_when_module_unavailable", async () => {
   await resetParts();
   await useBrokenModule("comments");
   const el = createHost("前の中身");
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行・検証
   await expect(
     mountComments({ el, store, docId: "panel-setup" }),
@@ -466,7 +466,7 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
   const root = createHost("<div></div><div></div>");
   const outside = createHost();
   const [viewHost, commentsHost] = [...root.querySelectorAll("div")];
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   await mountView({ el: viewHost as HTMLElement, ...VIEW_OPTIONS });
   await mountComments({
     el: commentsHost as HTMLElement,
@@ -492,7 +492,7 @@ const loadSections = () => import("../../../src/section/section.interact.ts");
 
 /** コメントの読み込みと保存の関数 */
 const createStore = () => {
-  return { load: vi.fn(async () => []), save: vi.fn() };
+  return { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
 };
 
 // reloadComments と focusComment を付けたコメントに任せる（正常系）

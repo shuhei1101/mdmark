@@ -60,13 +60,14 @@ const longDocument = (edit: boolean): string => {
     const section = index + 1;
     const paragraphs = Array.from(
       { length: 40 },
-      (...[_, paragraph]) => `${section}-${paragraph + 1} 段落の本文です。`,
+      (...[_, paragraph]) =>
+        `${String(section)}-${String(paragraph + 1)} 段落の本文です。`,
     ).filter((text) => !(edit && section === 5 && text.startsWith("5-1 ")));
     if (edit && section === 8) {
       paragraphs.push("8-41 追加した段落です。");
     }
     return [
-      `## セクション ${section}`,
+      `## セクション ${String(section)}`,
       "",
       ...paragraphs.flatMap((p) => [p, ""]),
     ].join("\n");
@@ -82,7 +83,7 @@ const createDiffRepo = async ({
   after?: string;
 }): Promise<DiffView> => {
   serial += 1;
-  const name = `diff-repo-${serial}`;
+  const name = `diff-repo-${String(serial)}`;
   const dir = await createRepo({ name, files: { "guide.md": before } });
   const relative = join(name, "guide.md");
   if (after !== undefined) {
@@ -375,7 +376,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     await waitFor({
       condition: async () => {
         const block = (
-          await inspect({ selector: `[data-source-line="${start}"]` })
+          await inspect({ selector: `[data-source-line="${String(start)}"]` })
         )[0];
         const inset = await bandBottom();
         return (
@@ -389,7 +390,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       },
     });
     assert.ok(
-      (await texts(`[data-source-line="${start}"]`))[0]?.includes(
+      (await texts(`[data-source-line="${String(start)}"]`))[0]?.includes(
         "セクション 8",
       ),
     );

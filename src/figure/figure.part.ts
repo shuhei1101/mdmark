@@ -22,7 +22,7 @@ export const renderFigure = ({
   const idAttribute = id === undefined ? "" : ` id="fig-${escapeHtml(id)}"`;
   const label = kind === "image" ? "図" : "表";
   const text = kind === "image" ? escapeHtml(caption) : "";
-  const figcaption = `<figcaption class="mdmark-figure-caption"><b>${label} ${number}</b>${text}</figcaption>`;
+  const figcaption = `<figcaption class="mdmark-figure-caption"><b>${label} ${String(number)}</b>${text}</figcaption>`;
   const content =
     kind === "image" ? `${body}${figcaption}` : `${figcaption}${body}`;
   return `<figure class="mdmark-figure"${idAttribute}>${content}</figure>`;

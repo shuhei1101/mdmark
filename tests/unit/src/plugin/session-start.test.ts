@@ -85,7 +85,7 @@ test("test_run_session_start_when_not_listening", async () => {
   expect(output.hookSpecificOutput.hookEventName).toBe("SessionStart");
   const context: string = output.hookSpecificOutput.additionalContext;
   expect(context).not.toContain("\n");
-  expect(context).toContain(`127.0.0.1:${port}`);
+  expect(context).toContain(`127.0.0.1:${String(port)}`);
   expect(context).toContain("/mdmark:global-setup");
 });
 
@@ -143,7 +143,7 @@ test("test_run_session_start_when_prompt_files", async () => {
   expect(code).toBe(0);
   const output = JSON.parse(stdout[0] ?? "{}");
   expect(output.hookSpecificOutput.additionalContext).toBe(
-    `mdmark の MCP の常駐サーバーが 127.0.0.1:${port} で待ち受けていないため、mdmark の MCP のツールは使用できない。/mdmark:global-setup で起動できる。`,
+    `mdmark の MCP の常駐サーバーが 127.0.0.1:${String(port)} で待ち受けていないため、mdmark の MCP のツールは使用できない。/mdmark:global-setup で起動できる。`,
   );
 });
 

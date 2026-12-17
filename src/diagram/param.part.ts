@@ -45,9 +45,12 @@ export const paramChart = ({
   return {
     ...chart,
     series: [
-      { name: `今の値（${value}）`, points: table[knobKey(value)] ?? [] },
       {
-        name: `既定の値（${knob.value}）`,
+        name: `今の値（${String(value)}）`,
+        points: table[knobKey(value)] ?? [],
+      },
+      {
+        name: `既定の値（${String(knob.value)}）`,
         points: table[knobKey(knob.value)] ?? [],
       },
     ],
@@ -89,5 +92,5 @@ export const renderParam = ({
     id: `${state.id}-chart`,
     resizable: state.resizable !== false,
   });
-  return `<div class="mdmark-param" role="group" aria-labelledby="${id}-title"><p class="mdmark-param-title" id="${id}-title">${escapeHtml(definition.title)}</p><div class="mdmark-param-controls"><div class="mdmark-param-knob"><label for="${id}-knob">${escapeHtml(knob.label)}</label><output for="${id}-knob" id="${id}-value">${value}</output><input type="range" id="${id}-knob" min="${knob.min}" max="${knob.max}" step="${knob.step}" value="${value}"><span class="mdmark-param-range" aria-hidden="true"><small>${knob.min}</small><small>${knob.max}</small></span></div><div class="mdmark-param-actions"><button class="mdmark-param-copy" type="button">${iconSvg("copy")}${escapeHtml(state.copyLabel ?? DEFAULT_LABELS.paramCopy)}</button>${status}</div>${fallback}</div>${chart}</div>`;
+  return `<div class="mdmark-param" role="group" aria-labelledby="${id}-title"><p class="mdmark-param-title" id="${id}-title">${escapeHtml(definition.title)}</p><div class="mdmark-param-controls"><div class="mdmark-param-knob"><label for="${id}-knob">${escapeHtml(knob.label)}</label><output for="${id}-knob" id="${id}-value">${String(value)}</output><input type="range" id="${id}-knob" min="${String(knob.min)}" max="${String(knob.max)}" step="${String(knob.step)}" value="${String(value)}"><span class="mdmark-param-range" aria-hidden="true"><small>${String(knob.min)}</small><small>${String(knob.max)}</small></span></div><div class="mdmark-param-actions"><button class="mdmark-param-copy" type="button">${iconSvg("copy")}${escapeHtml(state.copyLabel ?? DEFAULT_LABELS.paramCopy)}</button>${status}</div>${fallback}</div>${chart}</div>`;
 };

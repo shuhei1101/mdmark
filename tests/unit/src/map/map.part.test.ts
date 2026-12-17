@@ -710,14 +710,14 @@ test("test_render_map_sequence_when_self_message", async () => {
   const wireOf = (message: number) =>
     html.match(
       new RegExp(
-        `<path class="mdmark-diagram-wire[^"]*"[^>]* data-message="${message}" d="([^"]+)"`,
+        `<path class="mdmark-diagram-wire[^"]*"[^>]* data-message="${String(message)}" d="([^"]+)"`,
       ),
     )?.[1] ?? "";
   const labelOf = (message: number) => {
     const style =
       html.match(
         new RegExp(
-          `<span class="mdmark-diagram-label[^"]*" data-message="${message}" style="left:([-\\d.]+)px;top:([-\\d.]+)px"`,
+          `<span class="mdmark-diagram-label[^"]*" data-message="${String(message)}" style="left:([-\\d.]+)px;top:([-\\d.]+)px"`,
         ),
       ) ?? [];
     return { left: Number(style[1]), top: Number(style[2]) };
@@ -2029,7 +2029,7 @@ test("test_rewire_map_architecture", async () => {
     const previous: [number, number] = defined(r2[index]);
     expect(
       crossesRect({ segment: [point, previous], rect: api }),
-      `r2 の ${index + 1} 本目の区間`,
+      `r2 の ${String(index + 1)} 本目の区間`,
     ).toBe(false);
   }
 });

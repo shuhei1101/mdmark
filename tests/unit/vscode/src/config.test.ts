@@ -30,7 +30,7 @@ const loadOptions = ({
     }
     return text;
   }),
-  isFile: vi.fn(async (path: string) => path in files),
+  isFile: vi.fn((path: string) => Promise.resolve(path in files)),
 });
 
 // 相対パスは基準のフォルダから、絶対パスはそのまま（正常系）

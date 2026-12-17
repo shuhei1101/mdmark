@@ -183,7 +183,7 @@ export const jsonPaths = (
   }): string => {
     const { path, index } = context;
     if (char !== "{") {
-      const child = `${path}[${index}]`;
+      const child = `${path}[${String(index)}]`;
       lines.set(child, line);
       return child;
     }
@@ -315,7 +315,7 @@ const readIds = ({
   }
   const out: string[] = [];
   for (const [i, item] of value.entries()) {
-    const id = readText({ reader, value: item, path: `${path}[${i}]` });
+    const id = readText({ reader, value: item, path: `${path}[${String(i)}]` });
     if (id !== undefined) out.push(id);
   }
   return out;
@@ -472,7 +472,7 @@ const readVia = ({
     return undefined;
   }
   const points = value.map((...[item, i]) =>
-    readPoint({ reader, value: item, path: `${path}[${i}]` }),
+    readPoint({ reader, value: item, path: `${path}[${String(i)}]` }),
   );
   return points.every((item) => item !== undefined)
     ? (points satisfies Array<{ x: number; y: number }>)
@@ -689,7 +689,7 @@ const readWalkthroughs = ({
     const parsed = readStep({
       reader,
       value: item,
-      path: `walkthroughs[${i}]`,
+      path: `walkthroughs[${String(i)}]`,
     });
     if (parsed) data.walkthroughs.push(parsed);
   }

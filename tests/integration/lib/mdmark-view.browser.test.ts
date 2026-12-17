@@ -486,8 +486,12 @@ test("test_normal_when_board_dragged", async () => {
   ];
   const wide = (): MdmarkViewItem[] =>
     states.map((...[state, index]) => ({
-      key: `T${index + 1}`,
-      values: { タイトル: `項目 ${index + 1}`, 状態: state, 担当: "佐藤" },
+      key: `T${String(index + 1)}`,
+      values: {
+        タイトル: `項目 ${String(index + 1)}`,
+        状態: state,
+        担当: "佐藤",
+      },
     }));
   const drawBoard = async (
     dragScroll: boolean | undefined,
@@ -563,8 +567,8 @@ test("test_normal_when_board_dragged", async () => {
 const sortOrderItems = (): MdmarkViewItem[] =>
   ["完了", "保留", "未着手", "進行中", "停止中", "未着手"].map(
     (...[state, index]) => ({
-      key: `R${index + 1}`,
-      values: { 名前: `R${index + 1}`, 状態: state },
+      key: `R${String(index + 1)}`,
+      values: { 名前: `R${String(index + 1)}`, 状態: state },
     }),
   );
 
@@ -584,7 +588,7 @@ const sortHead = ({
   )[index];
   const button = head?.querySelector<HTMLButtonElement>("button.mdmark-sort");
   if (!head || !button) {
-    throw new Error(`${index} 番目の列の並べ替えのボタンが無い`);
+    throw new Error(`${String(index)} 番目の列の並べ替えのボタンが無い`);
   }
   return { head, button };
 };

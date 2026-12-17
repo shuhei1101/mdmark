@@ -71,11 +71,10 @@ test("test_attach_params", async () => {
   const { attachParams } = await loadParams();
   const { root, definitions } = createParamRoot();
   const written: string[] = [];
-  vi.spyOn(navigator.clipboard, "writeText").mockImplementation(
-    async (text) => {
-      written.push(text);
-    },
-  );
+  vi.spyOn(navigator.clipboard, "writeText").mockImplementation((text) => {
+    written.push(text);
+    return Promise.resolve();
+  });
   detachers.push(attachParams({ root, definitions }));
   // 実行
   setSlider({ root, value: 8 });

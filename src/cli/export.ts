@@ -134,7 +134,7 @@ const addGlossaryDocs = ({
     documents[key] = markdown;
     if (!referenceDocs.some((doc) => normalizePath(doc.path) === key)) {
       referenceDocs.push({
-        id: `${prefix}${position}`,
+        id: `${prefix}${String(position)}`,
         path: key,
         title: documentTitle({ path, markdown }),
       });
@@ -395,7 +395,7 @@ const readIncludes = async ({
           ? doc.path
           : fromConfig({ docFile: doc.file, path: problem.file });
       warnings.push(
-        `${file}:${problem.line}: ${includeProblemMessage(problem)}`,
+        `${file}:${String(problem.line)}: ${includeProblemMessage(problem)}`,
       );
     }
   }

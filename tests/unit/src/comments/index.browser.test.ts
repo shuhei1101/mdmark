@@ -55,9 +55,9 @@ const createRoot = (html = "<p>導入の手順を整える。</p>"): HTMLElement
 /** 読み込みと保存の関数。`save` は受けた下書きに `id` を追加して返却する */
 const createStore = (comments: StoredComment[] = []) => {
   return {
-    load: vi.fn(async () => comments),
-    save: vi.fn(
-      async ({ comment }: { comment: Omit<StoredComment, "id"> }) => ({
+    load: vi.fn(() => Promise.resolve(comments)),
+    save: vi.fn(({ comment }: { comment: Omit<StoredComment, "id"> }) =>
+      Promise.resolve({
         id: "c1",
         ...comment,
       }),
@@ -814,8 +814,8 @@ test("test_attach_comments_when_quote_reselected", async () => {
 /** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
 const selectionActions = (count: number) =>
   Array.from({ length: count }, (...[_, i]) => ({
-    id: `a${i}`,
-    label: `ボタン ${i}`,
+    id: `a${String(i)}`,
+    label: `ボタン ${String(i)}`,
     icon: "x",
     svg: '<svg aria-hidden="true" width="16" height="16"></svg>',
   }));

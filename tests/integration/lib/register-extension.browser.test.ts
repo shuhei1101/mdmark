@@ -46,7 +46,9 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   loadCount += 1;
-  return import(/* @vite-ignore */ `${distUrl("index.js")}?test=${loadCount}`);
+  return import(
+    /* @vite-ignore */ `${distUrl("index.js")}?test=${String(loadCount)}`
+  );
 };
 
 /** 描く先の要素を作り、ページに配置する */

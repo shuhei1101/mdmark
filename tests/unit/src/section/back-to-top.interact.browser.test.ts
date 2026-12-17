@@ -26,7 +26,7 @@ const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   el.className = "mdmark";
   const paragraph = document.createElement("p");
-  paragraph.style.height = `${DOCUMENT_HEIGHT}px`;
+  paragraph.style.height = `${String(DOCUMENT_HEIGHT)}px`;
   paragraph.style.margin = "0";
   el.append(paragraph);
   document.body.prepend(el);
@@ -76,7 +76,7 @@ const scrollPage = async (top: number): Promise<void> => {
 /** 部品の左端から、ボタンをずらした先の右の位置（画面の右端からの px）を返却する */
 const avoidedRight = (obstacle: HTMLElement): string => {
   const { left } = obstacle.getBoundingClientRect();
-  return `${document.documentElement.clientWidth - left + 8}px`;
+  return `${String(document.documentElement.clientWidth - left + 8)}px`;
 };
 
 /** `matchMedia` を、動きを減らす設定に該当するかを決めた偽物に替える */

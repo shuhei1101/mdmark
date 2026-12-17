@@ -738,7 +738,8 @@ export const mount = ({
         ? {}
         : {
             importModule: () => Promise.reject(new Error("embedded")),
-            fetchHead: async () => new Response(null, { status: 404 }),
+            fetchHead: () =>
+              Promise.resolve(new Response(null, { status: 404 })),
           }),
     });
   };

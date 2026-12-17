@@ -131,8 +131,8 @@ const showPlayingLabel = ({
   shown.className = `mdmark-diagram-label ${PLAYING_LABEL}`;
   shown.dataset["wire"] = wire.getAttribute("data-wire") ?? "";
   shown.textContent = playing.label;
-  shown.style.left = `${point.x}px`;
-  shown.style.top = `${point.y}px`;
+  shown.style.left = `${String(point.x)}px`;
+  shown.style.top = `${String(point.y)}px`;
   stage.append(shown);
   hideOverlapped({ figure, box: shown.getBoundingClientRect() });
 };
@@ -194,7 +194,8 @@ export const attachMapC4 = ({
         kinds: { ...MAP_C4_KINDS, ...kinds },
         title: diagram.title,
         overrides: () => overrides,
-        collapsedTag: (boundary) => `要素 ${elementsUnder(boundary)} 件`,
+        collapsedTag: (boundary) =>
+          `要素 ${String(elementsUnder(boundary))} 件`,
         ...(playback === undefined
           ? {}
           : {

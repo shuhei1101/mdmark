@@ -25,7 +25,7 @@ const createExtension = (
   return {
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
     ...overrides,
   };
 };

@@ -66,7 +66,7 @@ const setUp = async ({
       markdown: mapRange({ mermaid: options.mermaid ?? MINDMAP, data }),
     }).html,
   );
-  if (width !== undefined) root.style.width = `${width}px`;
+  if (width !== undefined) root.style.width = `${String(width)}px`;
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
     attachMapMindmap({
@@ -147,7 +147,7 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   for (const handle of handles.splice(0)) handle.destroy();
   removeRoots();
   const style = document.createElement("style");
-  style.textContent = `.map-mindmap-item[data-node="${key}"] { padding-inline-end: ${padding}px; }`;
+  style.textContent = `.map-mindmap-item[data-node="${key}"] { padding-inline-end: ${String(padding)}px; }`;
   document.head.append(style);
   try {
     // 実行

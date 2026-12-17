@@ -354,7 +354,7 @@ export const attachTableTree = ({
   for (const [index, row] of rows.entries()) {
     const cleanup = attachRowTools({
       row,
-      tipId: `${wrapper.id || "mdmark-tree"}-tip-${index}`,
+      tipId: `${wrapper.id || "mdmark-tree"}-tip-${String(index)}`,
     });
     if (cleanup) {
       cleanups.push(cleanup);

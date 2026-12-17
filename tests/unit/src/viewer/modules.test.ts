@@ -20,7 +20,7 @@ const loadLibraries = () => import("../../../../src/libraries.ts");
 /** 部品のモジュールを読み込む処理を読み込む */
 const loadPartModules = () => import("../../../../src/part-modules.ts");
 
-const GREET = { name: "greet", directive: "greet", load: async () => ({}) };
+const GREET = { name: "greet", directive: "greet", load: () => ({}) };
 
 /** ビューの部品のモジュールの構造 */
 const VIEW_MODULE = { drawView: () => () => {}, attachView: () => () => {} };
@@ -43,7 +43,7 @@ test("test_prepare_modules", async () => {
   const libraries = await loadLibraries();
   const { loadPartModule, clearPartModules } = await loadPartModules();
   clearPartModules();
-  const chart = async () => ({ draw: () => {} });
+  const chart = () => Promise.resolve({ draw: () => {} });
   const register = vi.fn();
   const embeddedLibraries = { chart };
   // 実行
@@ -51,7 +51,7 @@ test("test_prepare_modules", async () => {
     embedded: {
       parts: { view: VIEW_MODULE },
       libraries: embeddedLibraries,
-      extensions: [async () => ({ default: GREET })],
+      extensions: [() => Promise.resolve({ default: GREET })],
     },
     deps: { register },
   });
@@ -83,7 +83,7 @@ test("test_prepare_modules_when_extension_fails", async () => {
         async () => {
           throw new Error("モジュールの最上位の例外");
         },
-        async () => ({ default: GREET }),
+        () => Promise.resolve({ default: GREET }),
       ],
     },
     deps: { register },
@@ -128,7 +128,7 @@ test("test_prepare_modules_when_mermaid", async () => {
   const { prepareModules } = await loadModules();
   const mermaidModule = await loadMermaid();
   const mermaid = {
-    default: { initialize: () => {}, render: async () => ({ svg: "" }) },
+    default: { initialize: () => {}, render: () => ({ svg: "" }) },
   };
   const deps = { register: vi.fn() };
   // 実行

@@ -105,7 +105,7 @@ export const loadAliases = async (
     if (files.length === 0) {
       readIssues.push({
         file: configName,
-        where: `aliases[${position}].paths`,
+        where: `aliases[${String(position)}].paths`,
         kind: "alias_no_files",
         message: `\`${patterns.join("`・`")}\` に該当するファイルがありません。\`paths\` を修正してください。`,
       });

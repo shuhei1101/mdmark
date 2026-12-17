@@ -199,7 +199,7 @@ const attachOne = ({
   tagParams({ root, element: elementOption });
   const source = readCompare(elementOption);
   compareCount += 1;
-  const idPrefix = `mdmark-compare-${compareCount}`;
+  const idPrefix = `mdmark-compare-${String(compareCount)}`;
   const rows = rowsOf({ source, idPrefix });
   let element = elementOption;
   let chosen = source.mode;

@@ -139,7 +139,9 @@ test.skipIf(!HAS_SYSTEMD)(
     expect(output.launcher).toBe("systemd");
     expect(output.changes).toEqual(["unit_written"]);
     const file = await readFile(unitPath(unit), "utf8");
-    expect(file).toContain(`Environment="MDMARK_PORT=${terminal.port}"`);
+    expect(file).toContain(
+      `Environment="MDMARK_PORT=${String(terminal.port)}"`,
+    );
     expect(file).toContain(
       `Environment="MDMARK_CONFIG=${terminal.settingsPath}"`,
     );
@@ -157,7 +159,7 @@ test.skipIf(!HAS_SYSTEMD)(
     expect((await systemctl(["is-active", unit])).stdout.trim()).toBe("active");
     await expect
       .poll(() => journal(unit))
-      .toContain(`http://127.0.0.1:${terminal.port}/mcp`);
+      .toContain(`http://127.0.0.1:${String(terminal.port)}/mcp`);
     expect(output.tools).toEqual(
       expect.arrayContaining(["export_html", "build_site", "check"]),
     );
@@ -267,7 +269,7 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
             "-s",
             "mdmark-mcp",
             "-e",
-            `MDMARK_PORT=${terminal.port}`,
+            `MDMARK_PORT=${String(terminal.port)}`,
             defined(terminal.env["MDMARK_SERVE_COMMAND"]),
           ],
         })
@@ -309,7 +311,7 @@ test.skipIf(!HAS_TMUX)(
     const output = JSON.parse(result.stdout);
     expect(output.result).toBe("started");
     expect(output.launcher).toBe("tmux");
-    expect(output.url).toBe(`http://127.0.0.1:${terminal.port}/mcp`);
+    expect(output.url).toBe(`http://127.0.0.1:${String(terminal.port)}/mcp`);
     expect(output.stop).toBe("tmux kill-session -t =mdmark-mcp");
     expect(output.log).toBe(terminal.logPath);
     expect(
@@ -317,7 +319,7 @@ test.skipIf(!HAS_TMUX)(
         .code,
     ).toBe(0);
     expect(await readFile(terminal.logPath, "utf8")).toContain(
-      `http://127.0.0.1:${terminal.port}/mcp`,
+      `http://127.0.0.1:${String(terminal.port)}/mcp`,
     );
   },
   START_TIMEOUT_MS,
@@ -371,7 +373,7 @@ test.skipIf(!HAS_TMUX)(
     expect(result.code).toBe(0);
     expect(JSON.parse(result.stdout).result).toBe("restarted");
     expect(await readFile(terminal.logPath, "utf8")).toContain(
-      `http://127.0.0.1:${terminal.port}/mcp`,
+      `http://127.0.0.1:${String(terminal.port)}/mcp`,
     );
   },
   START_TIMEOUT_MS,
@@ -470,7 +472,7 @@ test("test_error_when_launcher_missing", async () => {
   // 検証
   expect(result.code).toBe(2);
   expect(result.stderr).toContain("systemd --user も tmux も");
-  expect(result.stderr).toContain(`MDMARK_PORT=${terminal.port}`);
+  expect(result.stderr).toContain(`MDMARK_PORT=${String(terminal.port)}`);
   expect(result.stderr).toContain(
     "npx -y github:shuhei1101/mdmark#v0.0.1 serve",
   );

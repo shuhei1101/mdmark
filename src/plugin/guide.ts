@@ -106,7 +106,7 @@ export const parseGuideIndex = (
   if (value["schema"] !== GUIDE_SCHEMA) {
     problems.push({
       where: "schema",
-      message: `\`schema\` は ${GUIDE_SCHEMA} にします`,
+      message: `\`schema\` は ${String(GUIDE_SCHEMA)} にします`,
     });
   }
   if (!Array.isArray(value["guides"])) {
@@ -119,7 +119,7 @@ export const parseGuideIndex = (
   const names = new Set<string>();
   value["guides"].forEach(
     (...[item, position]: [item: unknown, position: number]) => {
-      const where = `guides[${position}]`;
+      const where = `guides[${String(position)}]`;
       if (!isRecord(item)) {
         problems.push({ where, message: "行はオブジェクトにします" });
         return;

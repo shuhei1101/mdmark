@@ -549,8 +549,8 @@ test("test_draw_view_when_board_options", async () => {
 
 /** 横にはみ出す 8 列のボードの項目（状態ごとに 1 件） */
 const WIDE_ITEMS = Array.from({ length: 8 }, (...[_, index]) => ({
-  タイトル: `項目 ${index + 1}`,
-  状態: `工程 ${index + 1}`,
+  タイトル: `項目 ${String(index + 1)}`,
+  状態: `工程 ${String(index + 1)}`,
   担当: "佐藤",
 }));
 
@@ -639,7 +639,7 @@ test("test_draw_view_when_drag_scroll", async () => {
   // 準備
   const clicks: string[] = [];
   const el = await wideBoard({
-    keys: WIDE_ITEMS.map((...[_, index]) => `W${index + 1}`),
+    keys: WIDE_ITEMS.map((...[_, index]) => `W${String(index + 1)}`),
     onItemClick: (key: string) => clicks.push(key),
     dragScroll: true,
   });

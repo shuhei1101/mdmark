@@ -63,7 +63,7 @@ const readGroupColumn = ({
   }
   const env = envOf(state);
   env.viewCount = (env.viewCount ?? 0) + 1;
-  const boardDisabled = `mdmark-view-warning-${env.nonce.slice(0, 8)}-${env.viewCount}`;
+  const boardDisabled = `mdmark-view-warning-${env.nonce.slice(0, 8)}-${String(env.viewCount)}`;
   warnings.push({
     mark: mark.raw,
     message: `の列 \`${groupName}\` は表にありません。表の列は ${codes(headers)} です。ボードにせず、表で描いています。`,

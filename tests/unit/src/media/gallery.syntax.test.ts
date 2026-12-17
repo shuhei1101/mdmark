@@ -9,7 +9,7 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadGallery = () => import("../../../../src/media/gallery.syntax.ts");
 
 /** 文書の最初のギャラリーのマーカーを返却する */
-const galleryMark = async (markdown: string) => {
+const galleryMark = (markdown: string) => {
   const mark = parseWithRules({ markdown, rules: [] }).find(
     (token) =>
       token.type === "mdmark_mark" && token.meta?.["name"] === "gallery",
@@ -23,7 +23,7 @@ const galleryMark = async (markdown: string) => {
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */
 const imageParagraphs = (count: number): string[] => {
   return Array.from({ length: count }, (...[_, index]) => [
-    `![画像 ${index + 1}](img-${index + 1}.png "画像 ${index + 1}")`,
+    `![画像 ${String(index + 1)}](img-${String(index + 1)}.png "画像 ${String(index + 1)}")`,
     "",
   ]).flat();
 };
@@ -32,8 +32,8 @@ const imageParagraphs = (count: number): string[] => {
 test("test_read_gallery_options", async () => {
   // 準備
   const { readGalleryOptions } = await loadGallery();
-  const withCols = await galleryMark('<!-- gallery: {"columns": 3} -->\n');
-  const plain = await galleryMark("<!-- gallery -->\n");
+  const withCols = galleryMark('<!-- gallery: {"columns": 3} -->\n');
+  const plain = galleryMark("<!-- gallery -->\n");
   // 実行
   const first = readGalleryOptions(withCols);
   const second = readGalleryOptions(plain);

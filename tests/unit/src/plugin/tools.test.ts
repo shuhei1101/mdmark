@@ -59,7 +59,7 @@ const createContext = async (): Promise<{
 test("test_call_tool", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const tool = createTool(async () => ({ json: { out: "/a.html" } }));
+  const tool = createTool(() => Promise.resolve({ json: { out: "/a.html" } }));
   const roots = await createRoots();
   // 実行
   const result = await callTool({
@@ -79,7 +79,7 @@ test("test_call_tool", async () => {
 test("test_call_tool_when_arguments_invalid", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool: ToolDefinition = {
     ...createTool(run),
     inputSchema: {
@@ -169,7 +169,7 @@ const createProjectDirTool = (run: ToolDefinition["run"]): ToolDefinition => {
 test("test_call_tool_when_project_dir", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   const projectDir = await createTempDir();
@@ -194,7 +194,7 @@ test("test_call_tool_when_project_dir", async () => {
 test("test_call_tool_when_project_dir_missing", async () => {
   // 準備
   const { callTool, PROJECT_DIR_ERROR_MESSAGE } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   // 実行
@@ -214,7 +214,7 @@ test("test_call_tool_when_project_dir_missing", async () => {
 test("test_call_tool_when_project_dir_invalid", async () => {
   // 準備
   const { callTool, PROJECT_DIR_ERROR_MESSAGE } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   const missingDir = join(await createTempDir(), "no-such-dir");

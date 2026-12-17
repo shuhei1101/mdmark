@@ -39,10 +39,10 @@ const QUIET_MS = 700;
 const longDocument = (prefix = "セクション"): string =>
   Array.from({ length: SECTIONS }, (...[_, section]) =>
     [
-      `## ${prefix} ${section + 1}`,
+      `## ${prefix} ${String(section + 1)}`,
       "",
       ...Array.from({ length: 40 }, (...[_, paragraph]) => [
-        `${section + 1}-${paragraph + 1} 段落の本文です。`,
+        `${String(section + 1)}-${String(paragraph + 1)} 段落の本文です。`,
         "",
       ]).flat(),
     ].join("\n"),
@@ -85,7 +85,7 @@ const openLong = async (): Promise<{
   start: number;
 }> => {
   opened += 1;
-  const name = `long-${opened}.md`;
+  const name = `long-${String(opened)}.md`;
   await writeFixture({ relative: name, content: longDocument() });
   const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -131,7 +131,7 @@ const zoomTo = async ({
   await waitFor({
     condition: async () => (await previewZoomStyle()) === String(level),
     options: {
-      message: `描く先を包む要素の zoom が ${level} にならない`,
+      message: `描く先を包む要素の zoom が ${String(level)} にならない`,
     },
   });
 };
@@ -148,7 +148,7 @@ const assertZoomBeforeRender = ({
   const renderIndex = sent.findIndex((message) => message.type === "render");
   assert.ok(
     zoomIndex >= 0 && zoomIndex < renderIndex,
-    `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
+    `zoom（${String(zoomIndex)}）が render（${String(renderIndex)}）より前に無い`,
   );
   const zoom = sent[zoomIndex];
   assert.strictEqual(zoom?.type === "zoom" ? zoom.level : undefined, level);

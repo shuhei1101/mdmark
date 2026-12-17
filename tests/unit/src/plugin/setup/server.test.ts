@@ -74,10 +74,10 @@ const createFakeRun = (
   },
 ) => {
   const calls: string[][] = [];
-  const run = async ({ args }: { command: string; args: string[] }) => {
+  const run = ({ args }: { command: string; args: string[] }) => {
     calls.push(args);
     const { code, stdout = "" } = respond({ args, calls });
-    return { code, stdout };
+    return Promise.resolve({ code, stdout });
   };
   return { run, calls };
 };
@@ -398,7 +398,7 @@ const showLines = ({
   restarts?: number;
   enabled?: boolean;
 }) =>
-  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${restarts ?? 0}\nMainPID=${active === "active" ? 100 : 0}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
+  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${String(restarts ?? 0)}\nMainPID=${String(active === "active" ? 100 : 0)}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
 
 /** 書き込みを数える writeFile */
 const countingWriteFile = () => {
@@ -494,9 +494,9 @@ test("test_wait_for_listening", async () => {
   const result = await waitForListening({
     port,
     timeoutSec: 60,
-    hasExited: async () => {
+    hasExited: () => {
       checked += 1;
-      return checked >= 2;
+      return Promise.resolve(checked >= 2);
     },
     sleep: noSleep,
   });
@@ -575,7 +575,7 @@ test("test_start_with_systemd", async () => {
     join(env["XDG_CONFIG_HOME"] ?? "", "systemd", "user", `${unit}.service`),
     "utf8",
   );
-  expect(unitFile).toContain(`Environment="MDMARK_PORT=${port}"`);
+  expect(unitFile).toContain(`Environment="MDMARK_PORT=${String(port)}"`);
 }, 60_000);
 
 // 呼んだ側の PATH の関係の無いフォルダが変わっても起動し直さない（正常系）

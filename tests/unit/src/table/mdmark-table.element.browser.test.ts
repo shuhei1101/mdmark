@@ -478,7 +478,7 @@ const createKeyedTable = (
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   element.features = { add: { keyTitle: "行のキー", validateKey } };
   return element;
@@ -631,7 +631,7 @@ test("test_focus_row", async () => {
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   await flush();
   // 実行
@@ -838,7 +838,7 @@ test("test_focus_row_when_other_page", async () => {
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   element.pageSize = 2;
   await flush();

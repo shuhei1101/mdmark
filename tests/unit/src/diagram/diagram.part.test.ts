@@ -94,7 +94,7 @@ const threeNodes = (
         [204 + index * 240, 76],
         [264 + index * 240, 76],
       ] satisfies Array<[number, number]>,
-      label: `線${index + 1}`,
+      label: `線${String(index + 1)}`,
       style: {},
     };
   }),

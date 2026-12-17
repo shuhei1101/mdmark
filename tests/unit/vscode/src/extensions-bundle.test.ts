@@ -45,7 +45,7 @@ test("test_bundle_extensions", async () => {
       "lib.ts": 'export const label: string = "poc";\n',
     },
   });
-  const fetchText = vi.fn(async () => 'export const suffix = "-x";');
+  const fetchText = vi.fn(() => Promise.resolve('export const suffix = "-x";'));
   // 実行
   const [result] = await bundleExtensions({
     paths: [join(dir, "entry.ts")],

@@ -75,7 +75,7 @@ test("test_load_libraries", async () => {
       renderEmbed({ name: "test-lib" }),
   );
   const draw = vi.fn();
-  const importModule = vi.fn<ImportModule>(async () => ({ draw }));
+  const importModule = vi.fn<ImportModule>(() => Promise.resolve({ draw }));
   // 実行
   await load({
     root,
@@ -174,11 +174,13 @@ test("test_load_libraries_when_draw_throws", async () => {
   const { renderEmbed } = await loadEmbed();
   const { renderNotice } = await loadNotice();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
-  const importModule = vi.fn<ImportModule>(async () => ({
-    draw: () => {
-      throw new Error("描けない");
-    },
-  }));
+  const importModule = vi.fn<ImportModule>(() =>
+    Promise.resolve({
+      draw: () => {
+        throw new Error("描けない");
+      },
+    }),
+  );
   spyConsoleError();
   // 実行
   await load({
@@ -200,8 +202,8 @@ test("test_load_libraries_when_draw_missing", async () => {
   const { renderEmbed } = await loadEmbed();
   const { renderNotice } = await loadNotice();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
-  const importModule = vi.fn<ImportModule>(async () =>
-    unchecked<LibraryModule>({}),
+  const importModule = vi.fn<ImportModule>(() =>
+    Promise.resolve(unchecked<LibraryModule>({})),
   );
   const errorSpy = spyConsoleError();
   // 実行
@@ -246,12 +248,14 @@ test("test_load_libraries_when_draw_removes_slot", async () => {
   const { loadLibraries: load } = await loadLibraries();
   const { renderEmbed } = await loadEmbed();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
-  const importModule = vi.fn<ImportModule>(async () => ({
-    draw: ({ slot }) => {
-      slot.remove();
-      throw new Error("描けない");
-    },
-  }));
+  const importModule = vi.fn<ImportModule>(() =>
+    Promise.resolve({
+      draw: ({ slot }) => {
+        slot.remove();
+        throw new Error("描けない");
+      },
+    }),
+  );
   const errorSpy = spyConsoleError();
   // 実行
   const loaded = load({
@@ -272,7 +276,7 @@ test("test_load_libraries_when_extension", async () => {
   const { loadLibraries: load } = await loadLibraries();
   const { renderEmbed } = await loadEmbed();
   const draw = vi.fn();
-  const extensionLoad = vi.fn(async () => ({ draw }));
+  const extensionLoad = vi.fn(() => Promise.resolve({ draw }));
   await registerTracked({
     name: "greet",
     directive: "greet",
@@ -301,7 +305,7 @@ test("test_load_libraries_when_extension_args_invalid", async () => {
   // 準備
   const { loadLibraries: load } = await loadLibraries();
   const { renderEmbed } = await loadEmbed();
-  const extensionLoad = vi.fn(async () => ({ draw: () => {} }));
+  const extensionLoad = vi.fn(() => Promise.resolve({ draw: () => {} }));
   await registerTracked({
     name: "greet",
     directive: "greet",
@@ -330,15 +334,13 @@ test("test_load_libraries_when_extension_fails", async () => {
   await registerTracked({
     name: "greet",
     directive: "greet",
-    load: async () => {
-      throw loadError;
-    },
+    load: () => Promise.reject(loadError),
   });
   const { registerExtension } = await loadExtensions();
   registerExtension({
     name: "checked",
     directive: "checked",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
     schema: {
       "~standard": {
         version: 1,
@@ -385,7 +387,7 @@ test("test_load_libraries_when_embedded", async () => {
   const importModule = vi.fn<ImportModule>();
   spyConsoleError();
   setEmbeddedLibraries({
-    "test-lib": async (): Promise<LibraryModule> => ({ draw }),
+    "test-lib": (): Promise<LibraryModule> => Promise.resolve({ draw }),
   });
   try {
     // 実行

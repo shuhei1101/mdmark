@@ -74,7 +74,7 @@ const renderStep = ({
   });
   const when = step.when === undefined ? "" : `${step.when}: `;
   return [
-    `${index + 1}. ${when}${first}`,
+    `${String(index + 1)}. ${when}${first}`,
     ...rest.map((line) => (line === "" ? "" : `${ITEM_INDENT}${line}`)),
   ].join("\n");
 };
