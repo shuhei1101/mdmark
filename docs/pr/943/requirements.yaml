@@ -18,7 +18,9 @@ docs:
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: TL-8（lint）の説明・前提・全件実行に basedpyright（--baselinemode=lock）と ruff を追加し、ESLint の説明を型の情報を使用する規則の範囲に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:46:59.813359+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: Python の開発の依存を入れるコマンドと、basedpyright のベースライン・ruff の per-file-ignores を減らす手順を追加し、npm run check の中身を合わせる
@@ -26,7 +28,9 @@ docs:
   - page: docs/library/LIB-472-12.yaml
     new: false
     change: 同梱プラグインの typescript-eslint の用途を strictTypeChecked・switch-exhaustiveness-check・consistent-type-assertions に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:46:59.813359+00:00'
   - page: docs/library/LIB-472-30.yaml
     new: false
     change: 検証の記録と tsc のコマンドの用途を、追加する 8 つのオプションを持つ設定に合わせる
@@ -56,6 +60,3 @@ scope_out:
   - item: import-linter と ty の導入
     reason: Python は docs/pr/ のスクリプトだけで、依存の向きを持つパッケージが無い。ty は合否に使用しない試験的な型検査で、要望に含まれない
     plan: none
-  - item: ruff format の整形の検査を lint の層に加えること
-    reason: 要望は型検査と lint の規則で、整形は含まない。整形の検査は今回作る pyproject.toml を前提にする
-    plan: to_file

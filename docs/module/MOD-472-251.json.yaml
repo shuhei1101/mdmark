@@ -12,7 +12,7 @@ constants:
       - key: typecheck:vscode
         value: '`tsc --noEmit -p vscode`'
       - key: lint:py
-        value: '`uv run ruff check`'
+        value: '`uv run ruff check && uv run ruff format --check`'
       - key: typecheck:py
         value: '`uv run basedpyright --baselinemode=lock`'
       - key: check

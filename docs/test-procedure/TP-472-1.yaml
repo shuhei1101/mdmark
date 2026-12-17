@@ -95,14 +95,15 @@ layers:
     run_all: 未確定
   - id: TL-8
     name: lint
-    description: Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、`.github/workflows/` の workflow の actionlint の検査。どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える。
+    description: Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、`docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、basedpyright の型検査（`.basedpyright/baseline.json` に無い違反と、違反が減ったのに更新していないベースラインで失敗する）と、`.github/workflows/` の workflow の actionlint の検査。どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える。
     prerequisites:
       - '`npm ci` で依存を入れてある（`tools/eslint/` の依存は、無ければ `npm run lint:eslint` が起動の前に入れる）'
       - '`vscode/` の依存を入れてある（`npm --prefix vscode ci`）'
       - actionlint を PATH に入れてある（取得方法は [actionlint の公式のドキュメント](https://github.com/rhysd/actionlint/blob/main/docs/install.md)）
+      - uv を PATH に入れてある（Python 3.14 と `pyproject.toml` の開発の依存は、`uv run` が起動の前に入れる。取得方法は [uv の公式のドキュメント](https://docs.astral.sh/uv/getting-started/installation/)）
     run_all: |-
       ```bash
-      (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+      (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1; exit $rc)
       ```
     location: local
 tags:

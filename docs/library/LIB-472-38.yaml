@@ -15,6 +15,12 @@ catalogs:
       - name: ruff check
         kind: コマンド
         purpose: '`pyproject.toml` の `[tool.ruff.lint]` で lint の違反を検査する（`per-file-ignores` の規則を除く）'
+      - name: ruff format --check
+        kind: コマンド
+        purpose: '`pyproject.toml` の `[tool.ruff.format]` と整形が合わないファイルを報告して失敗する（書き換えない）'
+      - name: ruff format
+        kind: コマンド
+        purpose: '`pyproject.toml` の `[tool.ruff.format]` のとおりにファイルを整形して書き換える'
 lead: Python の lint と整形を 1 つで行うツール。
 purl: pkg:pypi/ruff@0.17.7
 dependency_scope: 開発のみ
