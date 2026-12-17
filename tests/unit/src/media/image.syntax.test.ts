@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { resolveConfig } from "../../../../src/config.ts";
 import type { ImageAttributes } from "../../../../src/media/image.syntax.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { valueAt } from "../../../value-at.ts";
 import { flattenTokens, parseWithRules } from "../../helpers/core-rules.ts";
 import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -172,8 +172,7 @@ test("test_read_images_when_unreadable", async () => {
     expect(warning).toContain(text);
   }
   expect(
-    unchecked<ImageAttributes | undefined>(tokens[0]?.meta?.["mdmarkImage"])
-      ?.align,
+    valueAt({ value: tokens[0]?.meta, path: ["mdmarkImage", "align"] }),
   ).toBe("center");
 });
 
@@ -361,14 +360,13 @@ test("test_read_images_when_table_cell", async () => {
   // 実行
   const tokens = await imageTokens({ markdown });
   // 検証
-  const meta = (src: string) =>
-    unchecked<ImageAttributes | undefined>(
-      tokens.find((token) => token.attrGet("src") === src)?.meta?.[
-        "mdmarkImage"
-      ],
-    );
-  expect(meta("m1.mp4")?.opener).toBe(true);
-  expect(meta("chart.png")?.opener).toBe(false);
+  const opener = (src: string) =>
+    valueAt({
+      value: tokens.find((token) => token.attrGet("src") === src)?.meta,
+      path: ["mdmarkImage", "opener"],
+    });
+  expect(opener("m1.mp4")).toBe(true);
+  expect(opener("chart.png")).toBe(false);
 });
 
 // 読み込めない thumbnail の動画・音声に opener を配置しない（異常系）
@@ -386,8 +384,7 @@ test("test_read_images_when_opener_unreadable", async () => {
   // 検証
   for (const token of tokens) {
     expect(
-      unchecked<ImageAttributes | undefined>(token.meta?.["mdmarkImage"])
-        ?.opener,
+      valueAt({ value: token.meta, path: ["mdmarkImage", "opener"] }),
     ).toBe(false);
   }
   const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });

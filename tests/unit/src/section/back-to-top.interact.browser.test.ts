@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { checked, isScrollToOptions } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
@@ -196,7 +197,7 @@ test("test_attach_back_to_top_when_pressed", async () => {
   findButton(el).click();
   // 検証
   const calls = scrollTo.mock.calls.map((call) =>
-    unchecked<ScrollToOptions>(call[0]),
+    checked({ value: call[0], is: isScrollToOptions }),
   );
   expect(calls).toEqual([
     { top: expectedTop, behavior: "auto" },

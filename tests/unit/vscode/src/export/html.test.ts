@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { unchecked } from "../../../../unchecked.ts";
 import { valueAt } from "../../../../value-at.ts";
 
 /** 書き出す HTML の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -213,13 +212,11 @@ test("test_build_export_html_when_aliases", async () => {
     print: false,
   });
   // 検証
-  const readJson = (text: string) =>
-    unchecked(
-      JSON.parse(
-        text.match(
-          /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
-        )?.[1] ?? "",
-      ),
+  const readJson = (text: string): unknown =>
+    JSON.parse(
+      text.match(
+        /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
+      )?.[1] ?? "",
     );
   const readModule = (text: string) =>
     text.match(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/)?.[1] ??

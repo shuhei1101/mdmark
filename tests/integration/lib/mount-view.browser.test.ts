@@ -1,7 +1,15 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkViewHandle, MountHandle } from "../../../src/index.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+  oneOf,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
+import { checked } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 type Built = typeof IndexModule;
@@ -137,15 +145,27 @@ const trackDocumentListeners = (): { balance: (type: string) => number } => {
   const add = document.addEventListener.bind(document);
   const remove = document.removeEventListener.bind(document);
   vi.spyOn(document, "addEventListener").mockImplementation(
-    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
+    (
+      ...[type, listener, options]: [
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ]
+    ) => {
       counts.set(type, (counts.get(type) ?? 0) + 1);
-      unchecked<(...args: unknown[]) => void>(add)(type, ...rest);
+      add(type, listener, options);
     },
   );
   vi.spyOn(document, "removeEventListener").mockImplementation(
-    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
+    (
+      ...[type, listener, options]: [
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ]
+    ) => {
       counts.set(type, (counts.get(type) ?? 0) - 1);
-      unchecked<(...args: unknown[]) => void>(remove)(type, ...rest);
+      remove(type, listener, options);
     },
   );
   return { balance: (type) => counts.get(type) ?? 0 };
@@ -283,12 +303,17 @@ test("test_normal_when_called_from_extension", async () => {
     load: () =>
       Promise.resolve({
         draw: async ({ slot, value }) => {
-          const definition = unchecked<{
-            columns: string[];
-            items: Record<string, string>[];
-            group: string;
-            filter: Record<string, "select">;
-          }>(value.definition);
+          const definition = checked({
+            value: value.definition,
+            is: objectOf({
+              required: {
+                columns: arrayOf(isString),
+                items: arrayOf(recordOf(isString)),
+                group: isString,
+                filter: recordOf(oneOf(["select"] as const)),
+              },
+            }),
+          });
           await built.mountView({ el: slot, ...definition });
         },
       }),

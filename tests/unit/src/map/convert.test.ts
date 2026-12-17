@@ -3,7 +3,12 @@ import { parseMapData } from "../../../../src/map/data.ts";
 import { parseErDiagram } from "../../../../src/map/er.ts";
 import { parseFlowchart } from "../../../../src/map/flowchart.ts";
 import { parseSequence } from "../../../../src/map/sequence.ts";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  arrayOf,
+  isRecord,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
 import {
   erText,
   shopEr,
@@ -194,9 +199,10 @@ test("test_read_retired_definition", async () => {
 test("test_read_retired_definition_when_wire_end_missing", async () => {
   // 準備
   const { readRetiredDefinition } = await loadConvert();
-  const definition: {
-    wires: Array<Record<string, unknown>>;
-  } = unchecked(JSON.parse(INQUIRY_TEXT));
+  const definition = checked({
+    value: JSON.parse(INQUIRY_TEXT),
+    is: objectOf({ required: { wires: arrayOf(isRecord) } }),
+  });
   definition.wires = definition.wires.map((wire) =>
     wire["id"] === "w-mail" ? { ...wire, to: "recieve" } : wire,
   );
@@ -214,9 +220,10 @@ test("test_read_retired_definition_when_wire_end_missing", async () => {
 test("test_flow_to_map", async () => {
   // 準備
   const { flowToMap, readRetiredDefinition } = await loadConvert();
-  const source: {
-    nodes: Array<Record<string, unknown>>;
-  } = unchecked(JSON.parse(INQUIRY_TEXT));
+  const source = checked({
+    value: JSON.parse(INQUIRY_TEXT),
+    is: objectOf({ required: { nodes: arrayOf(isRecord) } }),
+  });
   source.nodes.push({
     id: "spec",
     kind: "external",
@@ -234,7 +241,9 @@ test("test_flow_to_map", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if (!("nodes" in definition)) throw new Error("フロー図の定義ではない");
+  const result = flowToMap(definition);
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const chart = parseFlowchart(mermaid);
@@ -278,7 +287,9 @@ test("test_flow_to_map_when_judgement", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if (!("nodes" in definition)) throw new Error("フロー図の定義ではない");
+  const result = flowToMap(definition);
   // 検証
   const chart = parseFlowchart(rangeParts(result.lines).mermaid);
   const shapeOf = (id: string) =>
@@ -322,7 +333,9 @@ test("test_flow_to_map_when_id_unreadable", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if (!("nodes" in definition)) throw new Error("フロー図の定義ではない");
+  const result = flowToMap(definition);
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const chart = parseFlowchart(mermaid);
@@ -355,7 +368,9 @@ test("test_flow_to_map_when_name_has_symbols", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = flowToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if (!("nodes" in definition)) throw new Error("フロー図の定義ではない");
+  const result = flowToMap(definition);
   // 検証
   const chart = parseFlowchart(rangeParts(result.lines).mermaid);
   expect(chart.problems).toEqual([]);
@@ -372,7 +387,9 @@ test("test_sequence_to_map", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = sequenceToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if ("nodes" in definition) throw new Error("シーケンス図の定義ではない");
+  const result = sequenceToMap(definition);
   // 検証
   const { mermaid, data } = rangeParts(result.lines);
   const sequence = parseSequence(mermaid);
@@ -419,7 +436,9 @@ test("test_sequence_to_map_when_id_unreadable", async () => {
   });
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = sequenceToMap(unchecked<never>(read.definition));
+  const { definition } = read;
+  if ("nodes" in definition) throw new Error("シーケンス図の定義ではない");
+  const result = sequenceToMap(definition);
   // 検証
   const sequence = parseSequence(rangeParts(result.lines).mermaid);
   expect(sequence.problems).toEqual([]);

@@ -1,5 +1,11 @@
 import { type Engine, expect, test } from "claude-code/testing";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  arrayOf,
+  isRecord,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
+import { valueAt } from "../../../value-at.ts";
 import {
   allTexts,
   CONFIG_PATH,
@@ -75,15 +81,19 @@ const headerCells = async ({
   key: string;
 }) => {
   const table = await ui.find({ type: "Box", key });
-  const header = unchecked<{ children?: unknown[] } | undefined>(
-    table?.children[1],
-  );
-  return unchecked<
-    {
-      props?: Record<string, unknown>;
-      children: unknown[];
-    }[]
-  >(header?.children ?? []);
+  const header = valueAt({ value: table?.children[1], path: ["children"] });
+  return checked({
+    value: header ?? [],
+    is: arrayOf(
+      objectOf({
+        required: {
+          children: (value: unknown): value is unknown[] =>
+            Array.isArray(value),
+        },
+        optional: { props: isRecord },
+      }),
+    ),
+  });
 };
 
 // 表・注意書き・見出し・コードブロックを共通スタイルで描き、マーカーを削除する（正常系）

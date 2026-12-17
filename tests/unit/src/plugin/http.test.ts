@@ -4,13 +4,13 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
-import type { AddressInfo } from "node:net";
 import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import type { McpHttpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { portOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 
 /** HTTP の待ち受けを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -37,7 +37,7 @@ afterEach(async () => {
 const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(probe.address());
+  const port = portOf(probe);
   await new Promise<void>((resolve) =>
     probe.close(() => {
       resolve();
@@ -60,7 +60,7 @@ const listen = async (
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  port = unchecked<AddressInfo>(server.address()).port;
+  port = portOf(server);
   return port;
 };
 
@@ -141,11 +141,12 @@ test("test_to_request", async () => {
   const { toRequest } = await loadHttp();
   const port = await listen(async ({ req, res, port: listening }) => {
     const request = toRequest({ req, port: listening });
+    const body: unknown = await request.json();
     res.end(
       JSON.stringify({
         url: request.url,
         contentType: request.headers.get("content-type"),
-        body: unchecked(await request.json()),
+        body,
       }),
     );
   });

@@ -27,7 +27,7 @@ export const fakeH = (
 
 /** テストの間だけ、mod の環境の `h` を置き換える */
 export const installH = (): void => {
-  unchecked<{ h?: unknown }>(globalThis).h = fakeH;
+  Reflect.set(globalThis, "h", fakeH);
 };
 
 /** `$.ui.resolve` が返却する部品（名前の文字列で代用する） */

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { valueAt } from "../../../value-at.ts";
 
 /** 表のカスタム要素の指定の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLogic = () => import("../../../../src/table/mdmark-table.logic.ts");
@@ -308,13 +309,11 @@ test("test_check_table_spec_when_row_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const editable = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(editable.rows[1])["editable"] = "no";
+  Reflect.set(defined(editable.rows[1]), "editable", "no");
   const numbers = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(defined(numbers.rows[0]).values)["tags"] =
-    [1, 2];
+  Reflect.set(defined(numbers.rows[0]).values, "tags", [1, 2]);
   const validate = rowOptionsSpec();
-  unchecked<Record<string, unknown>>(validate.features.add)["validateKey"] =
-    "T-";
+  Reflect.set(defined(validate.features.add), "validateKey", "T-");
   // 実行
   const paths = [editable, numbers, validate].map(
     (spec) => checkTableSpec(spec)?.path,
@@ -924,7 +923,7 @@ test("test_to_table_options_when_page_size", async () => {
   );
   const plain = toTableOptions({ spec });
   // 検証
-  expect(unchecked<{ pager?: unknown }>(paged).pager).toEqual({
+  expect(valueAt({ value: paged, path: ["pager"] })).toEqual({
     page: 1,
     pageSize: 2,
     total: 5,

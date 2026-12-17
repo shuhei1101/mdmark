@@ -5,6 +5,12 @@ import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type * as MountModule from "../../../src/mount.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
 import type { PartName } from "../../../src/part-modules.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked, errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
@@ -363,9 +369,12 @@ test("test_mount_when_extension_definition", async () => {
       draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
         const { definition } = value satisfies { definition?: unknown };
         received.push(definition);
-        const { title, items } = unchecked<{ title: string; items: string[] }>(
-          definition,
-        );
+        const { title, items } = checked({
+          value: definition,
+          is: objectOf({
+            required: { title: isString, items: arrayOf(isString) },
+          }),
+        });
         slot.textContent = `${title} ${String(items.length)}`;
       },
     }),
@@ -2047,7 +2056,7 @@ test("test_mount_when_rendered_invalid", async () => {
   const mixed = createElement();
   const { rendered } = await renderedOf({ markdown: "# 手引き\n" });
   // 実行・検証
-  const errorOf = (run: () => unknown): unknown => {
+  const thrownBy = (run: () => unknown): unknown => {
     try {
       run();
     } catch (error) {
@@ -2055,21 +2064,21 @@ test("test_mount_when_rendered_invalid", async () => {
     }
     return undefined;
   };
-  const emptyError = errorOf(() =>
+  const emptyError = thrownBy(() =>
     mount({ el: empty, ...({} satisfies MountOptions) }),
   );
-  const mixedError = errorOf(() =>
+  const mixedError = thrownBy(() =>
     mount({
       el: mixed,
       ...({ rendered, baseMarkdown: "# 前\n" } satisfies MountOptions),
     }),
   );
   expect(emptyError).toBeInstanceOf(TypeError);
-  expect(unchecked<Error>(emptyError).message).toMatch(/markdown/);
-  expect(unchecked<Error>(emptyError).message).toMatch(/rendered/);
+  expect(errorOf(emptyError).message).toMatch(/markdown/);
+  expect(errorOf(emptyError).message).toMatch(/rendered/);
   expect(mixedError).toBeInstanceOf(TypeError);
-  expect(unchecked<Error>(mixedError).message).toMatch(/rendered/);
-  expect(unchecked<Error>(mixedError).message).toMatch(/baseMarkdown/);
+  expect(errorOf(mixedError).message).toMatch(/rendered/);
+  expect(errorOf(mixedError).message).toMatch(/baseMarkdown/);
   expect(empty.innerHTML).toBe("");
   expect(mixed.innerHTML).toBe("");
 });

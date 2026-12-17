@@ -5,6 +5,7 @@ import type * as _MermaidModule from "../../../src/mermaid.ts";
 import type * as MermaidSource from "../../../src/mermaid-source.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 
 /** mermaid の処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
@@ -510,9 +511,7 @@ test("test_draw_mermaid_diagram", async () => {
   expect(config["startOnLoad"]).toBe(false);
   expect(config["securityLevel"]).toBe("strict");
   expect(config["theme"]).toBe("base");
-  const variables = unchecked<Record<string, unknown>>(
-    config["themeVariables"],
-  );
+  const variables = recordAt({ value: config, path: ["themeVariables"] });
   expect(variables["useGradient"]).toBe(false);
   expect(variables["dropShadow"]).toBe("none");
   for (const shape of scope.querySelectorAll<SVGElement>(
@@ -551,10 +550,12 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
   expect(print?.getAttribute("aria-hidden")).toBe("true");
   expect(print?.querySelector("svg")).not.toBeNull();
   expect(initialize).toHaveBeenCalledTimes(2);
-  const second = unchecked<{
-    themeVariables: Record<string, unknown>;
-  }>(initialize.mock.calls[1]?.[0]);
-  expect(second.themeVariables["primaryColor"]).toBe(lightSurface);
+  expect(
+    valueAt({
+      value: initialize.mock.calls[1]?.[0],
+      path: ["themeVariables", "primaryColor"],
+    }),
+  ).toBe(lightSurface);
 });
 
 // mermaid のテーマを選び、変数を重ね、固定の値は変えさせない（正常系）
@@ -613,10 +614,12 @@ test("test_draw_mermaid_diagram_when_gantt", async () => {
   // 実行
   const result = await drawMermaidDiagram(options);
   // 検証
-  const called = unchecked<{
-    gantt: { useWidth: number };
-  }>(initialize.mock.calls[0]?.[0]);
-  expect(called.gantt.useWidth).toBe(720);
+  expect(
+    valueAt({
+      value: initialize.mock.calls[0]?.[0],
+      path: ["gantt", "useWidth"],
+    }),
+  ).toBe(720);
   if (!("html" in result)) {
     throw new Error(`描けなかった: ${result.error}`);
   }
@@ -657,11 +660,10 @@ const endMarkerSelectors = (): string[] => {
       if (rule instanceof CSSStyleRule && rule.selectorText.includes("_end")) {
         found.push(selector);
       }
-      if ("cssRules" in rule) {
-        walk({
-          rules: unchecked<CSSGroupingRule>(rule).cssRules,
-          parent: selector,
-        });
+      // 入れ子の規則（`@media` と CSS の入れ子にした `CSSStyleRule`）の中もたどる
+      const nested: unknown = Reflect.get(rule, "cssRules");
+      if (nested instanceof CSSRuleList) {
+        walk({ rules: nested, parent: selector });
       }
     }
   };

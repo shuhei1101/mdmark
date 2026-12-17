@@ -5,6 +5,7 @@ import type { WebviewMessage } from "../../../../../../../../vscode/src/messages
 import { createFakeVsCodeApi } from "../../../../../../../../vscode/src/webview/testing/fake-vscode-api.ts";
 import { handlers } from "../../../../../../../../vscode/src/webview/testing/msw/handlers.ts";
 import { unchecked } from "../../../../../../../unchecked.ts";
+import { textAt } from "../../../../../../../value-at.ts";
 import { test } from "../../../msw-test.ts";
 import {
   createMdmark,
@@ -347,7 +348,7 @@ test("test_panel_screen_when_extensions", async () => {
   const { mdmark } = createMdmark();
   const order: string[] = [];
   const registerExtension = vi.fn((extension: unknown) => {
-    order.push(`register:${unchecked<{ name: string }>(extension).name}`);
+    order.push(`register:${textAt({ value: extension, path: ["name"] })}`);
   });
   const originalPost = api.postMessage.bind(api);
   vi.spyOn(api, "postMessage").mockImplementation((message) => {

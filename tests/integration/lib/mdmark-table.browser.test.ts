@@ -8,7 +8,8 @@ import type {
   MdmarkTableRowAddDetail,
   MdmarkTableState,
 } from "../../../src/index.ts";
-import { defined } from "../../../src/shared/narrow.logic.ts";
+import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 /** 表のカスタム要素のプロパティ */
@@ -1030,9 +1031,7 @@ test("test_normal_when_row_focused", async () => {
       features: features(),
     },
   });
-  const table = unchecked<TableElement & { focusRow: (key: string) => void }>(
-    element,
-  );
+  const table = checked({ value: element, is: isPagedElement });
   // 実行
   table.focusRow("R5");
   await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -2391,6 +2390,13 @@ type PagedElement = TableElement & {
   focusRow: (key: string) => void;
 };
 
+/** ページで区切れる表の要素か（`focusRow` を持ち、`state` が無いかオブジェクト） */
+const isPagedElement = (value: unknown): value is PagedElement =>
+  value instanceof HTMLElement &&
+  typeof Reflect.get(value, "focusRow") === "function" &&
+  (Reflect.get(value, "state") === undefined ||
+    isRecord(Reflect.get(value, "state")));
+
 /** 状態の値が上から `レビュー中`・`完了`・`レビュー中`・`未着手`・`レビュー中` の 5 行 */
 const pagedRows = (): MdmarkTableRow[] => {
   const states = ["レビュー中", "完了", "レビュー中", "未着手", "レビュー中"];
@@ -2450,7 +2456,10 @@ const spokenName = (button: Element): string => {
 // 1 ページの行数で絞り込み・並べ替えの後の行を区切り、表の下の前へ・次へでページを移り、移るたびに表の状態のイベントを送信する（正常系（ページで区切る））
 test("test_normal_when_paged", async () => {
   // 準備
-  const element: PagedElement = unchecked<PagedElement>(await placeTable());
+  const element: PagedElement = checked({
+    value: await placeTable(),
+    is: isPagedElement,
+  });
   const states = recordStates(element);
   // 実行
   await assign({
@@ -2544,8 +2553,8 @@ test("test_normal_when_paged", async () => {
 // 代入した state.page のページで描き、rows と pageSize を指定し直したときに今のページを保つ・合わせる・1 に戻す（正常系（ページを表の状態で戻す））
 test("test_normal_when_page_restored", async () => {
   // 準備
-  const first = unchecked<PagedElement>(await placeTable());
-  const second = unchecked<PagedElement>(await placeTable());
+  const first = checked({ value: await placeTable(), is: isPagedElement });
+  const second = checked({ value: await placeTable(), is: isPagedElement });
   const firstStates = recordStates(first);
   const secondStates = recordStates(second);
   const spec = {
@@ -2591,7 +2600,7 @@ test("test_normal_when_page_restored", async () => {
 // focusRow(key) の行が別のページにあるときは、その行のページへ移ってからフォーカスを移す（正常系（別のページの行へフォーカスを移す））
 test("test_normal_when_row_on_other_page_focused", async () => {
   // 準備
-  const element = unchecked<PagedElement>(await placeTable());
+  const element = checked({ value: await placeTable(), is: isPagedElement });
   await assign({
     element,
     spec: {

@@ -1,8 +1,13 @@
 import * as assert from "node:assert";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
 import type { HostMessage } from "../../src/messages.ts";
-import { unchecked } from "../unchecked.ts";
+import { checked } from "../checked.ts";
 import { valueAt } from "../value-at.ts";
 import {
   blockAtTop,
@@ -68,7 +73,26 @@ const contributes = (): {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
   const manifest: unknown = extension.packageJSON;
-  return unchecked(valueAt({ value: manifest, path: ["contributes"] }));
+  return checked({
+    value: valueAt({ value: manifest, path: ["contributes"] }),
+    is: objectOf({
+      required: {
+        keybindings: arrayOf(
+          objectOf({ required: { command: isString, when: isString } }),
+        ),
+        menus: objectOf({
+          required: {
+            commandPalette: arrayOf(
+              objectOf({
+                required: { command: isString },
+                optional: { when: isString },
+              }),
+            ),
+          },
+        }),
+      },
+    }),
+  });
 };
 
 /** 送信した `zoom` */

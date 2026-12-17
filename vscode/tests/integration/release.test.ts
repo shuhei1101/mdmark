@@ -5,7 +5,8 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
 import { defined } from "../../../src/shared/narrow.logic.ts";
-import { unchecked } from "../unchecked.ts";
+import { failureOf } from "../checked.ts";
+import { listAt, textAt, valueAt } from "../value-at.ts";
 import { REPO_ROOT } from "./helpers.ts";
 
 const execFileAsync = promisify(execFile);
@@ -45,16 +46,7 @@ const runScript = async ({
     );
     return { code: 0, stdout, stderr };
   } catch (error) {
-    const failed = unchecked<{
-      code?: number;
-      stdout?: string;
-      stderr?: string;
-    }>(error);
-    return {
-      code: failed.code ?? -1,
-      stdout: failed.stdout ?? "",
-      stderr: failed.stderr ?? "",
-    };
+    return failureOf(error);
   }
 };
 
@@ -87,10 +79,10 @@ suite("拡張機能の配布物を作る", () => {
   test("test_normal", async function () {
     this.timeout(PACKAGE_TIMEOUT_MS + 10000);
     // 準備
-    const manifest: { version: string } = unchecked(
-      JSON.parse(await readFile(join(EXTENSION_DIR, "package.json"), "utf8")),
+    const manifest: unknown = JSON.parse(
+      await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
     );
-    assert.strictEqual(manifest.version, "0.3.3");
+    assert.strictEqual(textAt({ value: manifest, path: ["version"] }), "0.3.3");
     // 実行
     const check = await runScript({
       script: "release:check",
@@ -101,13 +93,15 @@ suite("拡張機能の配布物を作る", () => {
     assert.strictEqual(check.code, 0);
     assert.strictEqual(packaged.code, 0, packaged.stderr);
     const files = await listVsix(vsix);
-    const packageJson: { version: string; icon: string } = unchecked(
-      JSON.parse(
-        await readVsix({ path: vsix, name: "extension/package.json" }),
-      ),
+    const packageJson: unknown = JSON.parse(
+      await readVsix({ path: vsix, name: "extension/package.json" }),
     );
-    assert.strictEqual(packageJson.version, "0.3.3");
-    assert.ok(files.includes(`extension/${packageJson.icon}`));
+    const icon = textAt({ value: packageJson, path: ["icon"] });
+    assert.strictEqual(
+      textAt({ value: packageJson, path: ["version"] }),
+      "0.3.3",
+    );
+    assert.ok(files.includes(`extension/${icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
     const vsixManifest = await readVsix({
       path: vsix,
@@ -115,7 +109,7 @@ suite("拡張機能の配布物を作る", () => {
     });
     assert.ok(
       vsixManifest.includes(
-        `Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${packageJson.icon}"`,
+        `Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${icon}"`,
       ),
       vsixManifest,
     );
@@ -125,15 +119,26 @@ suite("拡張機能の配布物を作る", () => {
       join(REPO_ROOT, ".github", "workflows", "vscode-release.yml"),
       "utf8",
     );
-    const workflow: {
-      on: { push: { tags: string[] } };
-      permissions: { contents: string; "id-token": string };
-      jobs: { release: { steps: { name?: string; run?: string }[] } };
-    } = unchecked(parse(workflowText));
-    assert.deepStrictEqual(workflow.on.push.tags, ["vscode-v*"]);
-    assert.strictEqual(workflow.permissions.contents, "write");
-    assert.strictEqual(workflow.permissions["id-token"], "write");
-    const runs = workflow.jobs.release.steps.map((step) => step.run ?? "");
+    const workflow: unknown = parse(workflowText);
+    assert.deepStrictEqual(
+      valueAt({ value: workflow, path: ["on", "push", "tags"] }),
+      ["vscode-v*"],
+    );
+    assert.strictEqual(
+      valueAt({ value: workflow, path: ["permissions", "contents"] }),
+      "write",
+    );
+    assert.strictEqual(
+      valueAt({ value: workflow, path: ["permissions", "id-token"] }),
+      "write",
+    );
+    const runs = listAt({
+      value: workflow,
+      path: ["jobs", "release", "steps"],
+    }).map((step) => {
+      const run = valueAt({ value: step, path: ["run"] });
+      return typeof run === "string" ? run : "";
+    });
     const publish = defined(runs[runs.length - 1]);
     assert.ok(
       publish.startsWith(

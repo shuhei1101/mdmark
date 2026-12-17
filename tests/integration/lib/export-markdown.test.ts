@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { unchecked } from "../../unchecked.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf } from "../../definitions.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 import { PNG_BYTES, runCli, useTempDirs, writeFiles } from "../cli.ts";
@@ -86,9 +87,7 @@ test("test_normal", async () => {
       "guide.mark.md": GUIDE,
     },
   });
-  const chart = unchecked<{ title: string; series: { name: string }[] }>(
-    JSON.parse(INQUIRY_COUNT_TEXT),
-  );
+  const chart = chartDefinitionOf(INQUIRY_COUNT_TEXT);
   // 実行
   const result = await runRecorded({
     args: ["export-markdown", "guide.mark.md"],
@@ -113,7 +112,7 @@ test("test_normal", async () => {
       "",
       `![${chart.title}](images/figure-1.svg)`,
       "",
-      ...chart.series.map((item) => `- ${item.name}`),
+      ...defined(chart.series).map((item) => `- ${item.name}`),
     ].join("\n"),
   );
   for (const index of [1, 2, 3]) {

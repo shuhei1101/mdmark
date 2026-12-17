@@ -1,4 +1,9 @@
-import { unchecked } from "../../unchecked.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
 import { INQUIRY_TEXT } from "./diagrams.ts";
 
 /** 見本の棒のグラフの定義（`inquiry-count`）の JSON: 系列 2 つ・項目 4 つ。縦の軸の範囲を省く */
@@ -77,9 +82,19 @@ export const LENGTH_TIME_TEXT: string = JSON.stringify(
 
 /** `inquiry` のノード `mcp` に `hint` を追加した定義 */
 const inquiryHint = (): { nodes: Array<{ id: string; hint?: string }> } => {
-  const definition = unchecked<{ nodes: Array<{ id: string; hint?: string }> }>(
-    JSON.parse(INQUIRY_TEXT),
-  );
+  const definition = checked({
+    value: JSON.parse(INQUIRY_TEXT),
+    is: objectOf({
+      required: {
+        nodes: arrayOf(
+          objectOf({
+            required: { id: isString },
+            optional: { hint: isString },
+          }),
+        ),
+      },
+    }),
+  });
   const node = definition.nodes.find((candidate) => candidate.id === "mcp");
   if (node === undefined) {
     throw new Error("見本のノード mcp が無い");

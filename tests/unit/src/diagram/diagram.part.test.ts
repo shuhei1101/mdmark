@@ -4,7 +4,13 @@ import type {
   MdmarkFlowDefinition,
 } from "../../../../src/diagram/definition.ts";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  isString,
+  objectOf,
+  recordOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
+import { valueAt } from "../../../value-at.ts";
 import {
   findTag,
   innerHtml,
@@ -23,9 +29,10 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
   const { layoutMap, estimateTextWidth } = await import(
     "../../../../src/map/layout.ts"
   );
-  const notes = unchecked<{ notes: Record<string, { text: string }> }>(
-    JSON.parse(DATA),
-  ).notes;
+  const notes = checked({
+    value: valueAt({ value: JSON.parse(DATA), path: ["notes"] }),
+    is: recordOf(objectOf({ required: { text: isString } })),
+  });
   const layout = layoutMap({
     chart: parseFlowchart(FLOW),
     view: { collapsed: [], entered: undefined },

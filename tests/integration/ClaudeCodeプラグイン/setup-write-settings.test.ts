@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { runSetupScript } from "../plugin.ts";
@@ -76,7 +75,7 @@ test("test_normal_when_default_path", async () => {
   const terminal = await createTerminal();
   const xdg = await createTempDir();
   const env = { ...terminal.env, XDG_CONFIG_HOME: xdg };
-  delete unchecked<Record<string, string | undefined>>(env)["MDMARK_CONFIG"];
+  Reflect.deleteProperty(env, "MDMARK_CONFIG");
   // 実行
   const result = await runSetupScript({
     args: ["write-settings"],

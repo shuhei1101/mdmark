@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MdmarkParamDefinition } from "../../../../src/diagram/definition.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { paramDefinitionOf } from "../../../definitions.ts";
 import { valueAt } from "../../../value-at.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
@@ -32,7 +32,7 @@ const createParamRoot = (): {
   );
   return {
     root,
-    definitions: [unchecked<MdmarkParamDefinition>(JSON.parse(STRENGTH_TEXT))],
+    definitions: [paramDefinitionOf(STRENGTH_TEXT)],
   };
 };
 

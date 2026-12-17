@@ -1,10 +1,9 @@
 import * as assert from "node:assert";
 import { cp, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { unchecked } from "../unchecked.ts";
+import { portOf } from "../checked.ts";
 import { valueAt } from "../value-at.ts";
 import {
   audit,
@@ -207,7 +206,7 @@ const startTranspilerServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   return {
     url: `http://127.0.0.1:${String(port)}/babel.mjs`,
     requests: () => count,
@@ -252,7 +251,7 @@ const startMermaidServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   return {
     url: `http://127.0.0.1:${String(port)}${prefix}mermaid.esm.min.mjs`,
     requests: () => count,
@@ -1266,13 +1265,11 @@ suite("プレビューを開く", () => {
       導入: webviewUrl("assets/media/intro.mp3"),
     };
     const readSources = async () =>
-      unchecked(
-        Object.fromEntries(
-          (await inspect({ selector: "audio, video" })).map((element) => [
-            element.attributes["aria-label"],
-            element.attributes["src"],
-          ]),
-        ),
+      Object.fromEntries(
+        (await inspect({ selector: "audio, video" })).map((element) => [
+          element.attributes["aria-label"] ?? "",
+          element.attributes["src"],
+        ]),
       );
     await waitFor({
       condition: async () =>

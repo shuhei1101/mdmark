@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import type { MdmarkParamDefinition } from "../../../../src/diagram/definition.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { paramDefinitionOf } from "../../../definitions.ts";
 import { STRENGTH_TEXT } from "../../helpers/diagrams.ts";
 import { findTag, innerHtml, plainText } from "../../helpers/html.ts";
 
@@ -11,9 +10,7 @@ const loadParam = () => import("../../../../src/diagram/param.part.ts");
 test("test_render_param", async () => {
   // 準備
   const { renderParam } = await loadParam();
-  const definition = unchecked<MdmarkParamDefinition>(
-    JSON.parse(STRENGTH_TEXT),
-  );
+  const definition = paramDefinitionOf(STRENGTH_TEXT);
   // 実行
   const html = renderParam({ definition, state: { id: "p1" } });
   // 検証
@@ -33,9 +30,7 @@ test("test_render_param", async () => {
 test("test_render_param_when_copy_label", async () => {
   // 準備
   const { renderParam } = await loadParam();
-  const definition = unchecked<MdmarkParamDefinition>(
-    JSON.parse(STRENGTH_TEXT),
-  );
+  const definition = paramDefinitionOf(STRENGTH_TEXT);
   // 実行
   const html = renderParam({
     definition,
@@ -63,7 +58,7 @@ test("test_render_param_when_copy_label", async () => {
 test("test_param_json", async () => {
   // 準備
   const { paramJson } = await loadParam();
-  const { knob } = unchecked<MdmarkParamDefinition>(JSON.parse(STRENGTH_TEXT));
+  const { knob } = paramDefinitionOf(STRENGTH_TEXT);
   // 実行
   const json = paramJson({ knob, value: 8 });
   // 検証

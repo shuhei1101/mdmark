@@ -9,7 +9,6 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,7 +16,7 @@ import { promisify } from "node:util";
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, afterEach, beforeAll, inject } from "vitest";
 import { defined } from "../../src/shared/narrow.logic.ts";
-import { unchecked } from "../unchecked.ts";
+import { failureOf, portOf } from "../checked.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -152,16 +151,7 @@ export const runCli = async ({
     );
     return { code: 0, stdout, stderr };
   } catch (error) {
-    const failed = unchecked<{
-      code?: number;
-      stdout?: string;
-      stderr?: string;
-    }>(error);
-    return {
-      code: failed.code ?? -1,
-      stdout: failed.stdout ?? "",
-      stderr: failed.stderr ?? "",
-    };
+    return failureOf(error);
   }
 };
 
@@ -393,7 +383,7 @@ export const openWithCsp = async ({
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   const page = await browser.newPage({
     viewport: { width: 1200, height: 800 },
   });

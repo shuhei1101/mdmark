@@ -3,6 +3,8 @@ import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkFigure } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf, paramDefinitionOf } from "../../definitions.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
@@ -83,12 +85,8 @@ test("test_normal_when_figure_given", async () => {
   const figure = vi.fn(
     (f: MdmarkFigure) => `![${f.kind}](images/figure-${String(f.index)}.svg)`,
   );
-  const chart = unchecked<{ title: string; series: { name: string }[] }>(
-    JSON.parse(INQUIRY_COUNT_TEXT),
-  );
-  const param = unchecked<{ title: string; knob: { value: number } }>(
-    JSON.parse(STRENGTH_TEXT),
-  );
+  const chart = chartDefinitionOf(INQUIRY_COUNT_TEXT);
+  const param = paramDefinitionOf(STRENGTH_TEXT);
   // 実行
   const { markdown } = await toPureMarkdown({
     markdown: DOCUMENT,
@@ -102,7 +100,9 @@ test("test_normal_when_figure_given", async () => {
   ]);
   const [chartFigure, paramFigure] = figure.mock.calls.map(([f]) => f);
   expect(chartFigure?.title).toBe(chart.title);
-  expect(chartFigure?.legend).toEqual(chart.series.map((item) => item.name));
+  expect(chartFigure?.legend).toEqual(
+    defined(chart.series).map((item) => item.name),
+  );
   expect(paramFigure?.title).toBe(param.title);
   expect(paramFigure?.legend).toEqual([
     `今の値（${String(param.knob.value)}）`,

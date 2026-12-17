@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { parseDocument } from "yaml";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** 移行の手順のスクリプトの関数の型 */
@@ -72,15 +73,15 @@ test("test_migrate_alias_rows", async () => {
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
   expect(result).toEqual({ changed: true, notices: [], problems: [] });
-  const config: { aliases: Record<string, unknown>[] } = unchecked(doc.toJS());
-  expect(config.aliases[0]).toEqual({
+  const config: unknown = doc.toJS();
+  expect(valueAt({ value: config, path: ["aliases", 0] })).toEqual({
     id: "terms",
     paths: ["terms/*.yaml"],
     records: "terms",
     alias_type: "term",
     metadata: { name: "term", description: "meaning" },
   });
-  expect(config.aliases[1]).toEqual({
+  expect(valueAt({ value: config, path: ["aliases", 1] })).toEqual({
     id: "commands",
     paths: ["commands/*.yaml"],
     alias_type: "command",
@@ -105,8 +106,8 @@ test("test_migrate_alias_rows_when_custom_value", async () => {
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
-  const config: { aliases: Record<string, unknown>[] } = unchecked(doc.toJS());
-  expect(config.aliases[0]).toEqual({
+  const config: unknown = doc.toJS();
+  expect(valueAt({ value: config, path: ["aliases", 0] })).toEqual({
     id: "tests",
     paths: ["tests/*.yaml"],
     alias_type: "command",

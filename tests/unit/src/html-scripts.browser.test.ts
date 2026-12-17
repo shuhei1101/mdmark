@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { Transpiler } from "../../../src/html-scripts.ts";
-import { unchecked } from "../../unchecked.ts";
+import { checked } from "../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { renderDoc } from "../helpers/render.ts";
 
@@ -280,12 +280,13 @@ test("test_wrap_range_script", async () => {
   // 準備
   const { wrapRangeScript, HTML_SCRIPTS_REGISTRY } = await loadHtmlScripts();
   const registered: Array<{ index: number; run: unknown }> = [];
-  const registry = unchecked<Record<string, unknown>>(window);
-  registry[HTML_SCRIPTS_REGISTRY] = (
-    ...[index, run]: [index: number, run: unknown]
-  ) => {
-    registered.push({ index, run });
-  };
+  Reflect.set(
+    window,
+    HTML_SCRIPTS_REGISTRY,
+    (...[index, run]: [index: number, run: unknown]) => {
+      registered.push({ index, run });
+    },
+  );
   // 実行
   const source = wrapRangeScript({
     code: 'exports.default = () => "</script>" // 末尾',
@@ -295,7 +296,7 @@ test("test_wrap_range_script", async () => {
   script.textContent = source;
   document.head.append(script);
   script.remove();
-  Reflect.deleteProperty(registry, HTML_SCRIPTS_REGISTRY);
+  Reflect.deleteProperty(window, HTML_SCRIPTS_REGISTRY);
   // 検証
   expect(source).toContain(HTML_SCRIPTS_REGISTRY);
   expect(source).toContain("2");
@@ -303,9 +304,13 @@ test("test_wrap_range_script", async () => {
   expect(registered).toHaveLength(1);
   expect(registered[0]?.index).toBe(2);
   const exports: { default?: () => string } = {};
-  const run = unchecked<
-    (...args: [m: unknown, e: unknown, r: unknown]) => void
-  >(registered[0]?.run);
+  const run = checked({
+    value: registered[0]?.run,
+    is: (
+      value: unknown,
+    ): value is (...args: [m: unknown, e: unknown, r: unknown]) => void =>
+      typeof value === "function",
+  });
   run({ exports }, exports, () => {
     throw new Error("require は使用できない");
   });

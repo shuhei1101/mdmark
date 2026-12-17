@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import type { ImportModule } from "../../../src/part-modules.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 /** 部品のモジュールを読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -62,8 +63,8 @@ test("test_load_part_module_when_shape_mismatch", async () => {
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(Error);
-  expect(unchecked<Error>(error).message).toContain("attachComments");
-  expect(unchecked<Error>(error).cause).toBe(importModule.mock.calls[0]?.[0]);
+  expect(errorOf(error).message).toContain("attachComments");
+  expect(errorOf(error).cause).toBe(importModule.mock.calls[0]?.[0]);
 });
 
 // 読み込めないモジュールは元のエラーで reject し、次も再読み込みしない（異常系）
@@ -107,7 +108,7 @@ test("test_load_part_module_when_url_unresolvable", async () => {
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(TypeError);
-  expect(unchecked<Error>(error).cause).toBe("map.js");
+  expect(errorOf(error).cause).toBe("map.js");
   expect(importModule).not.toHaveBeenCalled();
 });
 

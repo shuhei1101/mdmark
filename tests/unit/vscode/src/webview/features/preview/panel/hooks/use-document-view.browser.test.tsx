@@ -1,5 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
+import { defined } from "../../../../../../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../../../../../../unchecked.ts";
 import { createMdmark, renderMessage } from "../../../../webview-helpers.ts";
 
@@ -19,7 +20,7 @@ test("test_use_document_view", async () => {
   const { useDocumentView } = await loadHook();
   const root = document.createElement("div");
   const { mdmark, record } = createMdmark();
-  const views: unknown[] = [];
+  const views: Array<ReturnType<typeof useDocumentView>["view"]> = [];
   const Probe = () => {
     const { view, documentRef } = useDocumentView({ root });
     views.push(view);
@@ -29,10 +30,7 @@ test("test_use_document_view", async () => {
   rerender(<Probe />);
   rerender(<Probe />);
   // 実行
-  const view = unchecked<{
-    useMdmark: (value: never) => void;
-    render: (message: ReturnType<typeof renderMessage>) => void;
-  }>(views[0]);
+  const view = defined(views[0]);
   view.useMdmark(unchecked<never>(mdmark));
   view.render(renderMessage({ markdown: "# 本文" }));
   rerender(<Probe />);

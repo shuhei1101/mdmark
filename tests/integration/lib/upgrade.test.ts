@@ -17,6 +17,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
 import type * as IndexModule from "../../../src/index.ts";
+import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
@@ -32,7 +33,7 @@ import {
   RETIRED_ER_LINE,
   RETIRED_ER_REPORT_ITEMS,
 } from "../../unit/helpers/retired-er-document.ts";
-import { valueAt } from "../../value-at.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 import {
   type CliResult,
   GREET_SOURCE,
@@ -172,9 +173,8 @@ const runUpgrade = ({
       [join(pkg, "dist", "cli.js"), "upgrade", ...(options.args ?? [])],
       { cwd: options.cwd, env: { ...process.env, ...options.env } },
       (...[error, stdout, stderr]) => {
-        const failed = unchecked<{ code?: number } | null>(error);
         resolveResult({
-          code: failed ? (failed.code ?? -1) : 0,
+          code: error === null ? 0 : failureOf(error).code,
           stdout,
           stderr,
         });
@@ -470,7 +470,9 @@ test("test_normal_when_version_missing", async () => {
   // 検証
   expect(result.code).toBe(0);
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  expect(Object.keys(unchecked(parse(config)))[0]).toBe("version");
+  expect(Object.keys(recordAt({ value: parse(config), path: [] }))[0]).toBe(
+    "version",
+  );
   expect(valueAt({ value: parse(config), path: ["version"] })).toBe("v0.5.0");
   const expected = await readWork(reference);
   const actual = await readWork(dir);
@@ -916,17 +918,17 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
   expect(data).toContain("コンテナの中・-\\u002dmcp-config");
   expect(data).not.toContain("--mcp-config");
   const configText = await read("mdmark.config.yaml");
-  const config: {
-    version: string;
-    legacy: number;
-    map: { kinds: unknown; lines: unknown };
-  } = unchecked(parse(configText));
-  expect(config.version).toBe("v0.5.0");
-  expect(config.legacy).toBe(1);
+  const config: unknown = parse(configText);
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
+  expect(valueAt({ value: config, path: ["legacy"] })).toBe(1);
   expect(configText).toContain("# mdmark の設定");
   expect(configText).toContain("legacy: 1 # 古いキー");
-  expect(config.map.kinds).toEqual(RETIRED_KINDS);
-  expect(config.map.lines).toEqual(RETIRED_LINES);
+  expect(valueAt({ value: config, path: ["map", "kinds"] })).toEqual(
+    RETIRED_KINDS,
+  );
+  expect(valueAt({ value: config, path: ["map", "lines"] })).toEqual(
+    RETIRED_LINES,
+  );
   const report = linesOf(result.stdout).map((line) => line.trim());
   for (const item of [
     "scope: メールの受け取りから返信まで",

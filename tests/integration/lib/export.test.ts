@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { textMatching } from "../../matchers.ts";
-import { unchecked } from "../../unchecked.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
+import { textAt, valueAt } from "../../value-at.ts";
 import {
   copyMermaidVendor,
   countDynamicImportsInScripts,
@@ -456,10 +456,13 @@ const embeddedAliasIds = (html: string): string[] => {
   const payload = /<script[^>]*id="zq-payload"[^>]*>([\s\S]*?)<\/script>/.exec(
     html,
   )?.[1];
-  const parsed: {
-    aliases?: Array<{ id: string }>;
-  } = unchecked(JSON.parse(payload ?? "{}"));
-  return (parsed.aliases ?? []).map((alias) => alias.id);
+  const aliases = valueAt({
+    value: JSON.parse(payload ?? "{}"),
+    path: ["aliases"],
+  });
+  return (Array.isArray(aliases) ? aliases : []).map((alias: unknown) =>
+    textAt({ value: alias, path: ["id"] }),
+  );
 };
 
 // 設定の aliases の YAML から作ったエイリアスを埋め、env を埋めずに書き出す（正常系（エイリアスを読み込む））
@@ -1190,15 +1193,16 @@ test("test_normal_when_traces_kept", async () => {
   expect(html).toContain(":root{--mdmark-version:");
   expect(html).toContain('id="mdmark-payload"');
   expect(html).toContain("<!-- lucide");
-  const doc = unchecked<{
-    docs: Array<Record<string, unknown> & { rendered: { html: string } }>;
-  }>(
-    JSON.parse(
+  const doc = valueAt({
+    value: JSON.parse(
       /<script type="application\/json" id="mdmark-payload">([\s\S]*?)<\/script>/.exec(
         html,
       )?.[1] ?? "{}",
     ),
-  ).docs[0];
+    path: ["docs", 0],
+  });
   expect(doc).not.toHaveProperty("markdown");
-  expect(doc?.rendered.html).toMatch(/class="[^"]*\bmdmark-/);
+  expect(textAt({ value: doc, path: ["rendered", "html"] })).toMatch(
+    /class="[^"]*\bmdmark-/,
+  );
 }, 240_000);

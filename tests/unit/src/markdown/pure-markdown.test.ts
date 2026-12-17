@@ -1,5 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { MdmarkMarkArgs } from "../../../../src/extensions.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf, paramDefinitionOf } from "../../../definitions.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
@@ -234,16 +236,16 @@ test("test_figure_of_chart", async () => {
   const block = await firstFigureBlock({
     markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   });
-  const definition = unchecked<{ title: string; series: { name: string }[] }>(
-    JSON.parse(INQUIRY_COUNT_TEXT),
-  );
+  const definition = chartDefinitionOf(INQUIRY_COUNT_TEXT);
   // 実行
   const { figure } = figureOf({ block, index: 1 });
   // 検証
   expect(figure.kind).toBe("chart");
   expect(figure.index).toBe(1);
   expect(figure.title).toBe(definition.title);
-  expect(figure.legend).toEqual(definition.series.map((item) => item.name));
+  expect(figure.legend).toEqual(
+    defined(definition.series).map((item) => item.name),
+  );
   expect(figure.html).toContain('data-diagram="chart"');
 });
 
@@ -258,12 +260,8 @@ test("test_figure_of_param", async () => {
   const { figure } = figureOf({ block, index: 1 });
   // 検証
   expect(figure.kind).toBe("param");
-  expect(figure.title).toBe(
-    unchecked<{ title: string }>(JSON.parse(STRENGTH_TEXT)).title,
-  );
-  const { knob } = unchecked<{ knob: { value: number } }>(
-    JSON.parse(STRENGTH_TEXT),
-  );
+  expect(figure.title).toBe(paramDefinitionOf(STRENGTH_TEXT).title);
+  const { knob } = paramDefinitionOf(STRENGTH_TEXT);
   expect(figure.legend).toEqual([
     `今の値（${String(knob.value)}）`,
     `既定の値（${String(knob.value)}）`,

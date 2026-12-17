@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 案内と再生の帯を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -46,7 +45,7 @@ const setUp = async ({
       applied.push(
         step === undefined
           ? undefined
-          : steps.indexOf(unchecked<(typeof steps)[number]>(step)),
+          : steps.findIndex((item) => item === step),
       ),
     onStep: ({ index }) => stepped.push(index),
   });

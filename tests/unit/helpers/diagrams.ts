@@ -1,5 +1,10 @@
 import sample from "../../../docs/guide/図を描く-見本.mark.md?raw";
-import { unchecked } from "../../unchecked.ts";
+import {
+  arrayOf,
+  isRecord,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
 import { INQUIRY_TEXT } from "./retired-diagrams.ts";
 
 export {
@@ -109,10 +114,10 @@ export const WARNINGS_MARKDOWN: string = (() => {
 
 /** 見本のフロー図に、システムの枠と LLM の層の `hint` を加えた定義（モックの `inquiry-groups`）の JSON */
 export const INQUIRY_GROUPS_TEXT: string = (() => {
-  const definition: {
-    frame: Record<string, unknown>;
-    lanes: Array<Record<string, unknown>>;
-  } = unchecked(JSON.parse(INQUIRY_TEXT));
+  const definition = checked({
+    value: JSON.parse(INQUIRY_TEXT),
+    is: objectOf({ required: { frame: isRecord, lanes: arrayOf(isRecord) } }),
+  });
   definition.frame = {
     ...definition.frame,
     hint: "メールの受け取りから返信までを受け持つ範囲",

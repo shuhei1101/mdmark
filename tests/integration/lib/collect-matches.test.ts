@@ -7,6 +7,7 @@ import type {
   MdmarkMatch,
   MdmarkMatches,
 } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 
 type Built = {
@@ -419,9 +420,7 @@ test("test_normal_when_notation_differs", async () => {
     text: "workplace",
     line: 3,
   });
-  expect(cut({ body: guide, match: unchecked<MdmarkMatch>(avoided[0]) })).toBe(
-    "WorkPlace",
-  );
+  expect(cut({ body: guide, match: defined(avoided[0]) })).toBe("WorkPlace");
   expect(matches.targets).toEqual([WS_TARGET]);
 });
 

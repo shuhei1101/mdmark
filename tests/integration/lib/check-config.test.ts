@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf } from "../../definitions.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_SEQ_TEXT,
@@ -661,12 +663,10 @@ test("test_normal_when_diagram_drift", async () => {
   // 準備
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
-  const chart: {
-    x: { ticks: string[] };
-    series: Array<{ points: number[] }>;
-  } = unchecked(JSON.parse(REPLY_TIME_TEXT));
-  chart.x.ticks = chart.x.ticks.slice(0, 4);
-  chart.series = chart.series.map((series) => ({
+  const chart = chartDefinitionOf(REPLY_TIME_TEXT);
+  const x = defined(chart.x);
+  x.ticks = defined(x.ticks).slice(0, 4);
+  chart.series = defined(chart.series).map((series) => ({
     ...series,
     points: series.points.slice(0, 3),
   }));

@@ -1,11 +1,10 @@
 import { execFile, execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
-import type { AddressInfo } from "node:net";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { WriteTextFile } from "../../../../../src/plugin/setup/server.ts";
-import { unchecked } from "../../../../unchecked.ts";
+import { portOf } from "../../../../checked.ts";
 import { useTempDirs, writeFiles } from "../../../helpers/cli.ts";
 
 /** start-server の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -40,7 +39,7 @@ const hasTmux = (() => {
 const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(probe.address());
+  const port = portOf(probe);
   await new Promise<void>((resolve) =>
     probe.close(() => {
       resolve();
@@ -293,7 +292,7 @@ test("test_start_with_tmux_when_port_taken", async () => {
         }),
       ),
   );
-  const { port } = unchecked<AddressInfo>(other.address());
+  const port = portOf(other);
   const { env } = await createTerminal({ MDMARK_PORT: String(port) });
   const { run, calls } = createFakeRun(({ args }) =>
     args[0] === "has-session" ? { code: 1 } : { code: 0 },
@@ -646,7 +645,7 @@ test("test_start_with_systemd_when_port_taken", async () => {
         }),
       ),
   );
-  const { port } = unchecked<AddressInfo>(other.address());
+  const port = portOf(other);
   const { env } = await createSystemdTerminal({ MDMARK_PORT: String(port) });
   const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {

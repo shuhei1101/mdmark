@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { checked, isScrollToOptions } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
@@ -153,7 +154,10 @@ test("test_attach_minimap_when_pressed", async () => {
   pressBand({ band: band as HTMLElement, ratio: 0.8 });
   // 検証
   expect(scrollTo).toHaveBeenCalled();
-  const options = unchecked<ScrollToOptions>(scrollTo.mock.calls.at(-1)?.[0]);
+  const options = checked({
+    value: scrollTo.mock.calls.at(-1)?.[0],
+    is: isScrollToOptions,
+  });
   const total = document.documentElement.scrollHeight;
   expect(options.top).toBeGreaterThan(total / 2);
   expect(options.top).toBeLessThan(total);

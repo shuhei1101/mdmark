@@ -1,6 +1,11 @@
 import type { On } from "claude-code";
 import { mock } from "claude-code/testing";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  isRecord,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { valueAt } from "../../../value-at.ts";
 
 /** プラグインの名前 */
 export const PLUGIN = "mdmark-style";
@@ -156,6 +161,16 @@ export type DrawnNode = {
   children?: unknown[];
 };
 
+/** 部品の木の要素か */
+export const isDrawnNode = objectOf({
+  required: { type: isString },
+  optional: {
+    props: isRecord,
+    hover: isRecord,
+    children: (value: unknown): value is unknown[] => Array.isArray(value),
+  },
+});
+
 /** `ui.drawn()` の部品の木から、条件に合う要素を文書の順に集める */
 export const nodesOf = ({
   node,
@@ -164,10 +179,10 @@ export const nodesOf = ({
   node: unknown;
   match: (node: DrawnNode) => boolean;
 }): DrawnNode[] => {
-  if (typeof node !== "object" || node === null || !("type" in node)) {
+  if (!isDrawnNode(node)) {
     return [];
   }
-  const drawn = unchecked<DrawnNode>(node);
+  const drawn: DrawnNode = node;
   return [
     ...(match(drawn) ? [drawn] : []),
     ...(drawn.children ?? []).flatMap((child) =>
@@ -181,10 +196,8 @@ export const textOf = (node: unknown): string => {
   if (typeof node === "string") {
     return node;
   }
-  if (typeof node !== "object" || node === null) {
-    return "";
-  }
-  return (unchecked<DrawnNode>(node).children ?? []).map(textOf).join("");
+  const children = valueAt({ value: node, path: ["children"] });
+  return (Array.isArray(children) ? children : []).map(textOf).join("");
 };
 
 /** 行の詳細・ステップ・ファイルツリー・行内の記法・縦に並べる範囲・図と表の番号を持つ返答 */
@@ -272,17 +285,15 @@ export const allTexts = (node: unknown): string[] => {
   if (typeof node === "string") {
     return [node];
   }
-  if (typeof node !== "object" || node === null) {
-    return [];
-  }
-  const { props = {}, children = [] } = unchecked<{
-    props?: Record<string, unknown>;
-    children?: unknown[];
-  }>(node);
-  const own = [props.text, props.source, props.label].filter(
-    (value): value is string => typeof value === "string",
-  );
-  return [...own, ...children.flatMap(allTexts)];
+  const props = valueAt({ value: node, path: ["props"] });
+  const children = valueAt({ value: node, path: ["children"] });
+  const own = ["text", "source", "label"]
+    .map((key) => valueAt({ value: props, path: [key] }))
+    .filter((value): value is string => typeof value === "string");
+  return [
+    ...own,
+    ...(Array.isArray(children) ? children : []).flatMap(allTexts),
+  ];
 };
 
 /** 文字が一致する最初の Text の属性（無ければ空） */

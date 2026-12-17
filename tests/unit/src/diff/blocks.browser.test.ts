@@ -4,6 +4,7 @@ import type * as BlocksModule from "../../../../src/diff/blocks.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { itemsOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -399,7 +400,7 @@ test("test_color_diff_blocks_when_section_deleted", async () => {
   // 検証
   const dels = [...colored.querySelectorAll('[data-kind="del"]')];
   expect(dels).toHaveLength(1);
-  const [del] = unchecked<[Element]>(dels);
+  const [del] = itemsOf({ list: dels, count: 1 });
   expect(del.querySelector("h2")).not.toBeNull();
   expect(del.querySelectorAll("p")).toHaveLength(2);
   expect(del.querySelector("h2")?.hasAttribute("id")).toBe(false);

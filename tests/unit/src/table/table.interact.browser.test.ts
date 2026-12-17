@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
@@ -3426,9 +3427,10 @@ test("test_restore_table_state", async () => {
       .map((row) => row.children[1]?.textContent),
   ).toEqual(["進行中", "進行中"]);
   expect(
-    unchecked<HTMLElement | undefined>(
-      second.root.querySelectorAll("thead th")[2],
-    )?.hidden,
+    elementOf({
+      value: second.root.querySelectorAll("thead th")[2],
+      type: HTMLElement,
+    }).hidden,
   ).toBe(true);
 });
 

@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf } from "../../../definitions.ts";
 import { INQUIRY_COUNT_TEXT } from "../../helpers/charts.ts";
 import {
   createIo,
@@ -22,9 +23,7 @@ const loadMain = () => import("../../../../src/cli/main.ts");
 const createTempDir = useTempDirs();
 
 /** 見本のグラフのタイトルと系列の名前 */
-const INQUIRY = unchecked<{ title: string; series: { name: string }[] }>(
-  JSON.parse(INQUIRY_COUNT_TEXT),
-);
+const INQUIRY = chartDefinitionOf(INQUIRY_COUNT_TEXT);
 
 /** chart を 1 つ持つ文書 */
 const CHART_DOCUMENT = [
@@ -152,7 +151,7 @@ test("test_export_markdown_files_figure_lines", async () => {
   // 検証
   expect(result.markdown).toContain(`**${INQUIRY.title}**`);
   expect(result.markdown).toContain(`![${INQUIRY.title}](images/figure-1.svg)`);
-  for (const series of INQUIRY.series) {
+  for (const series of defined(INQUIRY.series)) {
     expect(result.markdown).toContain(`- ${series.name}`);
   }
   expect(result.images.map((image) => image.name)).toEqual(["figure-1.svg"]);

@@ -1,5 +1,11 @@
 import type { Page } from "playwright";
-import { unchecked } from "../unchecked.ts";
+import {
+  arrayOf,
+  isRecord,
+  isString,
+  objectOf,
+} from "../../src/shared/narrow.logic.ts";
+import { checked } from "../checked.ts";
 import { GREET_SOURCE } from "./cli.ts";
 
 /** タイトル・本文・索引の用語に mdmark を持ち、隠す書き出しの全ての置き換えと削除を通る文書 */
@@ -127,6 +133,22 @@ export type TraceReport = {
   pureMarkdown: string;
 };
 
+/** 隠した中身が、描いた HTML と純粋な Markdown を持つ文書の並びを持つか */
+const isTracePayload = (
+  value: unknown,
+): value is Record<string, unknown> & {
+  docs: Array<{ rendered: { html: string }; pureMarkdown: string }>;
+} =>
+  isRecord(value) &&
+  arrayOf(
+    objectOf({
+      required: {
+        rendered: objectOf({ required: { html: isString } }),
+        pureMarkdown: isString,
+      },
+    }),
+  )(value["docs"]);
+
 /** 隠した HTML の中身を、別名の `#zq-payload` から取り出して数える */
 export const reportTraces = (html: string): TraceReport => {
   const match =
@@ -136,9 +158,10 @@ export const reportTraces = (html: string): TraceReport => {
   if (!match?.[2]) {
     throw new Error("#zq-payload が無い");
   }
-  const payload: Record<string, unknown> & {
-    docs: Array<{ rendered: { html: string }; pureMarkdown: string }>;
-  } = unchecked(JSON.parse(match[2]));
+  const payload = checked({
+    value: JSON.parse(match[2]),
+    is: isTracePayload,
+  });
   const {
     index: _index,
     references: _references,

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import { parse } from "yaml";
-import { unchecked } from "../unchecked.ts";
+import { isRecord } from "../../../src/shared/narrow.logic.ts";
 import {
   clearMessages,
   installMessages,
@@ -79,9 +79,12 @@ suite("設定ファイルを開く", () => {
     );
     const text = await readFixture("mdmark.config.yaml");
     assert.ok(text.includes("# features:") && text.includes("# libraries:"));
-    const parsed: Record<string, unknown> | null = unchecked(parse(text));
+    const parsed: unknown = parse(text);
     assert.ok(
-      parsed === null || (!("features" in parsed) && !("libraries" in parsed)),
+      parsed === null ||
+        (isRecord(parsed) &&
+          !("features" in parsed) &&
+          !("libraries" in parsed)),
     );
   });
 

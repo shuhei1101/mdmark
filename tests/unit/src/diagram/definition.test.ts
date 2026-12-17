@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import type { MdmarkChartDefinition } from "../../../../src/diagram/definition.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { chartDefinitionOf } from "../../../definitions.ts";
 import {
   ADDED_CHART_DEFINITIONS,
   INQUIRY_COUNT_TEXT,
@@ -66,7 +65,7 @@ test("test_read_definition_when_kind_unknown", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
   const definition = {
-    ...unchecked<MdmarkChartDefinition>(JSON.parse(REPLY_TIME_TEXT)),
+    ...chartDefinitionOf(REPLY_TIME_TEXT),
     type: "robot",
   };
   // 実行
@@ -86,9 +85,7 @@ test("test_read_definition_when_kind_unknown", async () => {
 test("test_read_definition_when_points_mismatch", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
-  const definition = unchecked<MdmarkChartDefinition>(
-    JSON.parse(REPLY_TIME_TEXT),
-  );
+  const definition = chartDefinitionOf(REPLY_TIME_TEXT);
   const staff = definition.series?.find((series) => series.name === "担当者");
   if (staff === undefined) {
     throw new Error("見本の系列「担当者」が無い");

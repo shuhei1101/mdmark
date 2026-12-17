@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkAlias, MdmarkIndex } from "../../../src/index.ts";
+import { itemsOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_COUNT_TEXT,
@@ -43,7 +44,7 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
-import { valueAt } from "../../value-at.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 import {
   ALIAS_EXPECTED_HTML,
   ALIAS_MARKDOWN,
@@ -652,7 +653,7 @@ test("test_normal_when_table_feature_errors", async () => {
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(3);
-  const [a, b, c] = unchecked<[string, string, string]>(wrappers);
+  const [a, b, c] = itemsOf({ list: wrappers, count: 3 });
   const wrapperTag = (part: string): string => part.slice(0, part.indexOf(">"));
   // 表 A: 読み込めた計算だけを当て、隠す列は適用しない
   expect(wrapperTag(a)).toContain('data-total="2:avg"');
@@ -973,7 +974,7 @@ test("test_normal_when_table_column_errors", async () => {
   // 検証
   const wrappers = html.split('<div class="mdmark-table"').slice(1);
   expect(wrappers).toHaveLength(4);
-  const [a, b, c, d] = unchecked<[string, string, string, string]>(wrappers);
+  const [a, b, c, d] = itemsOf({ list: wrappers, count: 4 });
   const wrapperTag = (part: string): string => part.slice(0, part.indexOf(">"));
   // 表 A: 広く取る列だけを当て、表に無い列名を 1 つの警告に出す
   expect(findTags({ html: a, needle: "mdmark-wide" })).toHaveLength(2);
@@ -1229,7 +1230,7 @@ test("test_normal_when_diagram_invalid", async () => {
   const render = await loadRender();
   const broken = REPLY_TIME_TEXT.slice(0, REPLY_TIME_TEXT.lastIndexOf("}"));
   const robot = {
-    ...unchecked<Record<string, unknown>>(JSON.parse(REPLY_TIME_TEXT)),
+    ...recordAt({ value: JSON.parse(REPLY_TIME_TEXT), path: [] }),
     type: "robot",
   };
   const markdown = [

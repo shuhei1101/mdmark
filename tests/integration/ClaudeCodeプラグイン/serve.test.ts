@@ -2,7 +2,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { loadServerPrompts } from "../../../src/plugin/mcp.ts";
-import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { findFreePort, useMcpServers } from "../plugin.ts";
 
 const { startServe, runServeToExit, connectUrl } = useMcpServers();
@@ -81,7 +81,7 @@ test("test_normal_when_stop", async () => {
   // 検証
   expect(code).toBe(0);
   const refused = await fetch(serve.url).catch((error: unknown) => error);
-  expect(unchecked<{ cause?: { code?: string } }>(refused).cause?.code).toBe(
+  expect(valueAt({ value: refused, path: ["cause", "code"] })).toBe(
     "ECONNREFUSED",
   );
 });

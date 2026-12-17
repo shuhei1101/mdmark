@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { afterEach } from "vitest";
 import type { ExportPayload } from "../../../src/cli/html.ts";
 import type { Prompter } from "../../../src/cli/prompt.ts";
-import { unchecked } from "../../unchecked.ts";
+import { isRecord } from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
 
 /** テストが指定する CLI の入出力 */
 export type TestIo = {
@@ -92,6 +93,13 @@ export const createAnswers = (
   };
 };
 
+/** 埋めた値が書き出しの中身の構造か（種類・設定・文書の並びを持つか。`src/viewer/index.ts` の起動と同じ確認） */
+const isPayloadView = (value: unknown): value is PayloadView =>
+  isRecord(value) &&
+  (value["kind"] === "document" || value["kind"] === "bundle") &&
+  isRecord(value["config"]) &&
+  Array.isArray(value["docs"]);
+
 /** 書き出した HTML から、埋めた中身（`#mdmark-payload` か、隠した書き出しの `#zq-payload` の JSON）を読み込む */
 export const readPayload = (html: string): PayloadView => {
   const match =
@@ -101,7 +109,7 @@ export const readPayload = (html: string): PayloadView => {
   if (!match?.[1]) {
     throw new Error("#mdmark-payload（隠した書き出しは #zq-payload）が無い");
   }
-  return unchecked<PayloadView>(JSON.parse(match[1]));
+  return checked({ value: JSON.parse(match[1]), is: isPayloadView });
 };
 
 /** 中身を短くした dist/ を配置し、そのフォルダの絶対パスを返却する */

@@ -18,6 +18,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { MAX_DIST_FILE_BYTES, main } from "../../../scripts/build.ts";
+import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
 import { copyPluginInputs, writeRootPackageJson } from "../plugin-inputs.ts";
@@ -166,8 +167,8 @@ const runBuild = async ({
     );
     return { code: 0, stderr };
   } catch (error) {
-    const failed = unchecked<{ code?: number; stderr?: string }>(error);
-    return { code: failed.code ?? -1, stderr: failed.stderr ?? "" };
+    const { code, stderr } = failureOf(error);
+    return { code, stderr };
   }
 };
 

@@ -5,6 +5,7 @@ import type {
   MdmarkMarkArgs,
 } from "../../../src/extensions.ts";
 import type { StandardSchemaV1 } from "../../../src/standard-schema.ts";
+import { errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 /** 拡張の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -112,7 +113,7 @@ const catchError = (fn: () => void): Error | undefined => {
   try {
     fn();
   } catch (error) {
-    return unchecked<Error>(error);
+    return errorOf(error);
   }
   return undefined;
 };

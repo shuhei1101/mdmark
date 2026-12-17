@@ -2,7 +2,7 @@ import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
 import type { ResolvedConfig } from "../../../../src/config.ts";
 import type { RenderEnv } from "../../../../src/render/parser.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { markOf } from "../../../../src/shared/tokens.syntax.ts";
 import { createEnv } from "../../helpers/env.ts";
 import { stripSourceLine } from "../../helpers/source-line.ts";
 
@@ -226,11 +226,9 @@ test("test_take_marks_when_invalid_options", async () => {
   expect(unknown[0]?.message).toContain("size");
   const section = tokens.find(
     (token) =>
-      token.type === "mdmark_mark" &&
-      unchecked<{ name?: string }>(token.meta).name === "section",
+      token.type === "mdmark_mark" && markOf(token)?.name === "section",
   );
-  const meta = unchecked<{ options?: unknown } | undefined>(section?.meta);
-  expect(meta?.options).toEqual({});
+  expect(markOf(section)?.options).toEqual({});
 });
 
 // 登録した拡張のマーカーをマーカーの場所の要素にする（正常系）

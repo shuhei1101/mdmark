@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { Mark } from "../../../../src/render/marks.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { markOf } from "../../../../src/shared/tokens.syntax.ts";
 import { parseWithRules } from "../../helpers/core-rules.ts";
 import { findTag, findTags, innerHtml } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -17,7 +17,7 @@ const galleryMark = (markdown: string) => {
   if (mark === undefined) {
     throw new Error("ギャラリーのマーカーが無い");
   }
-  return unchecked<Mark>(mark.meta);
+  return defined(markOf(mark));
 };
 
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */

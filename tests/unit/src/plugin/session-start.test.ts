@@ -1,10 +1,9 @@
 import { mkdtemp, readFile } from "node:fs/promises";
-import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { portOf } from "../../../checked.ts";
 import { listAt, textAt, valueAt } from "../../../value-at.ts";
 
 /** SessionStart のフックを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -34,14 +33,14 @@ const listen = async (): Promise<number> => {
   const server = createServer();
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return unchecked<AddressInfo>(server.address()).port;
+  return portOf(server);
 };
 
 /** 空いたポートを取って閉じ、待ち受けていないポートを返却する */
 const closedPort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   await new Promise<void>((resolve) =>
     server.close(() => {
       resolve();

@@ -1,14 +1,25 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { DiffSource } from "../../../../../../../../src/diff/source.ts";
-import { defined } from "../../../../../../../../src/shared/narrow.logic.ts";
+import {
+  defined,
+  isString,
+  objectOf,
+} from "../../../../../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../../../../../checked.ts";
 import { anyNumber } from "../../../../../../../matchers.ts";
 import { unchecked } from "../../../../../../../unchecked.ts";
+import { valueAt } from "../../../../../../../value-at.ts";
 import {
   createMdmark,
   createRoot,
   renderMessage,
   scroller,
 } from "../../../webview-helpers.ts";
+
+/** 取り出し元（`revisions`・`content` の関数を持つ）か */
+const isDiffSource = (value: unknown): value is DiffSource =>
+  typeof valueAt({ value, path: ["revisions"] }) === "function" &&
+  typeof valueAt({ value, path: ["content"] }) === "function";
 
 /** 描いた文書を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDocumentView = () =>
@@ -161,9 +172,10 @@ test("test_render_when_diff", async () => {
   /** `update` が呼ばれた時点の取り出し元の全文（変更後・変更前） */
   let contentsAtUpdate: Promise<string[]> | undefined;
   record.update.mockImplementation(() => {
-    const options: {
-      diffSource: DiffSource;
-    } = unchecked(record.mount.mock.calls[0]?.[0]);
+    const options = checked({
+      value: record.mount.mock.calls[0]?.[0],
+      is: objectOf({ required: { diffSource: isDiffSource } }),
+    });
     contentsAtUpdate = Promise.all(
       ["modified", "original"].map((revisionId) =>
         options.diffSource.content({ docId: "diff", revisionId }),
@@ -173,11 +185,16 @@ test("test_render_when_diff", async () => {
   // 実行: 1 回目
   view.render(renderMessage({ markdown: "A2", options: { previous: "A1" } }));
   // 検証
-  const options: {
-    docId: string;
-    diffMode: string;
-    diffSource: DiffSource;
-  } = unchecked(record.mount.mock.calls[0]?.[0]);
+  const options = checked({
+    value: record.mount.mock.calls[0]?.[0],
+    is: objectOf({
+      required: {
+        docId: isString,
+        diffMode: isString,
+        diffSource: isDiffSource,
+      },
+    }),
+  });
   expect(options).toMatchObject({ docId: "diff", diffMode: "blocks" });
   const revisions = await options.diffSource.revisions("diff");
   expect(revisions.map((revision) => revision.id)).toEqual([
@@ -276,9 +293,8 @@ test("test_render_when_switched_back", async () => {
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(3);
   expect(
-    record.mount.mock.calls.map(
-      (call: unknown[]) =>
-        unchecked<{ documentKey?: string }>(call[0]).documentKey,
+    record.mount.mock.calls.map((call: unknown[]) =>
+      valueAt({ value: call[0], path: ["documentKey"] }),
     ),
   ).toEqual(["file:///a.md", "file:///b.md", "file:///a.md"]);
   expect(record.destroy).toHaveBeenCalledTimes(2);
@@ -472,9 +488,7 @@ test("test_audit", async () => {
     expect(violations).toEqual([
       { id: "color-contrast", impact: "serious", targets: ["#a"] },
     ]);
-    const runs = unchecked<{ __mdmarkAxeRuns?: unknown[] }>(
-      globalThis,
-    ).__mdmarkAxeRuns;
+    const runs: unknown = Reflect.get(globalThis, "__mdmarkAxeRuns");
     expect(runs).toEqual([{ include: [root], exclude: [element] }]);
   } finally {
     script.remove();

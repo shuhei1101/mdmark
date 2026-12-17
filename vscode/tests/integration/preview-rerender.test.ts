@@ -1,10 +1,15 @@
 import * as assert from "node:assert";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import {
+  defined,
+  isString,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
-import { unchecked } from "../unchecked.ts";
+import { checked, portOf } from "../checked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   audit,
   blockAtTop,
@@ -354,8 +359,7 @@ suite("プレビューを再描画する", () => {
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
     assert.ok(sent[0]?.markdown.startsWith("# 見出し 3"));
-    const sentAt =
-      record.sentAt[record.sent.indexOf(unchecked<never>(sent[0]))] ?? 0;
+    const sentAt = record.sentAt[record.sent.indexOf(defined(sent[0]))] ?? 0;
     assert.ok(
       sentAt - lastEdit >= SETTING_DEFAULTS.updateDelayMs - TIMER_TOLERANCE_MS,
       `最後の書き換えから ${String(sentAt - lastEdit)} ms`,
@@ -491,9 +495,10 @@ suite("プレビューを再描画する", () => {
     const node = '[data-diagram="map"] .mdmark-diagram-node[data-node="doc"]';
     // 最後に送信した render の store の形状
     const lastShape = () =>
-      unchecked<{ kinds?: { store?: { shape?: string } } } | undefined>(
-        renders(record).at(-1)?.config.map,
-      )?.kinds?.store?.shape;
+      valueAt({
+        value: renders(record).at(-1)?.config.map,
+        path: ["kinds", "store", "shape"],
+      });
     // 実行
     await writeFixture({
       relative: "mdmark.config.yaml",
@@ -1169,9 +1174,10 @@ suite("プレビューを再描画する", () => {
         vscode.Uri.file(join(workspaceDir(), "config", "libs", "my-lib.js")),
       )
       .toString();
-    const libraries = unchecked<Record<string, string>>(
-      renders(record)[0]?.config.libraries,
-    );
+    const libraries = checked({
+      value: renders(record)[0]?.config.libraries,
+      is: recordOf(isString),
+    });
     assert.strictEqual(libraries["my-lib"], expected);
     await waitFor({
       condition: async () =>
@@ -1281,7 +1287,7 @@ suite("プレビューを再描画する", () => {
       library.listen(0, "127.0.0.1", resolve),
     );
     try {
-      const origin = `http://127.0.0.1:${String(unchecked<AddressInfo>(library.address()).port)}`;
+      const origin = `http://127.0.0.1:${String(portOf(library))}`;
       await writeFixture({
         relative: "guide.md",
         content: '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',

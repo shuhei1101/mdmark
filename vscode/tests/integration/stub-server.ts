@@ -6,7 +6,13 @@ import {
   type ServerResponse,
 } from "node:http";
 import { extname, join, normalize } from "node:path";
-import { unchecked } from "../unchecked.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+  oneOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../checked.ts";
 
 /** 配布物の拡張子ごとの `Content-Type` */
 const CONTENT_TYPES: Record<string, string> = {
@@ -47,7 +53,10 @@ type Stub = {
 const readJson = async (request: IncomingMessage): Promise<unknown> => {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
-    chunks.push(unchecked<Buffer>(chunk));
+    if (!(chunk instanceof Buffer)) {
+      throw new TypeError("要求の本文が Buffer ではない");
+    }
+    chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 };
@@ -199,12 +208,23 @@ export const createStubServer = ({
         return;
       }
       if (path === "/mode" && request.method === "PUT") {
-        stub.mode = unchecked<Mode>(await readJson(request));
+        stub.mode = checked({
+          value: await readJson(request),
+          is: objectOf({
+            required: {
+              tags: oneOf(["ok", "hang", "forbidden"] as const),
+              dist: oneOf(["ok", "drop", "slow"] as const),
+            },
+          }),
+        });
         sendJson({ response, body: stub.mode });
         return;
       }
       if (path === "/tags" && request.method === "PUT") {
-        stub.tags = unchecked<string[]>(await readJson(request));
+        stub.tags = checked({
+          value: await readJson(request),
+          is: arrayOf(isString),
+        });
         sendJson({ response, body: stub.tags });
         return;
       }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { itemsOf } from "../../../checked.ts";
 
 /** データの印を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPacket = () => import("../../../../src/map/packet.ts");
@@ -267,7 +267,7 @@ test("test_render_packets_when_triangle", async () => {
   const pairs = points
     .trim()
     .split(/\s+/)
-    .map((pair) => unchecked<[number, number]>(pair.split(",").map(Number)));
+    .map((pair) => itemsOf({ list: pair.split(",").map(Number), count: 2 }));
   const xs = pairs.map(([x]) => x);
   const ys = pairs.map(([, y]) => y);
   expect(Math.max(...xs) - Math.min(...xs) + stroke).toBeCloseTo(11.2, 5);

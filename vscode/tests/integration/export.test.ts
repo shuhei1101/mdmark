@@ -12,8 +12,16 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import playwright from "playwright";
 import * as vscode from "vscode";
-import { unchecked } from "../unchecked.ts";
-import { valueAt } from "../value-at.ts";
+import {
+  arrayOf,
+  isBoolean,
+  isNumber,
+  isString,
+  objectOf,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../checked.ts";
+import { recordAt, valueAt } from "../value-at.ts";
 import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,
@@ -166,7 +174,32 @@ const exportedData = (
     /<script type="application\/json" id="mdmark-data">([\s\S]*?)<\/script>/,
   );
   assert.ok(found?.[1], "埋めた JSON が無い");
-  return unchecked(JSON.parse(found[1]));
+  const isUrl = objectOf({ required: {}, optional: { url: isString } });
+  return checked({
+    value: JSON.parse(found[1]),
+    is: objectOf({
+      required: {
+        config: objectOf({
+          required: {},
+          optional: {
+            libraries: recordOf(isString),
+            "html-scripts": isUrl,
+            mermaid: isUrl,
+            tooltips: objectOf({
+              required: {},
+              optional: { placement: isString },
+            }),
+            syntax: isUrl,
+            code: objectOf({ required: {}, optional: { wrap: isBoolean } }),
+            media: objectOf({
+              required: {},
+              optional: { width: isString, "max-height": isString },
+            }),
+          },
+        }),
+      },
+    }),
+  });
 };
 
 /** 書き出した HTML の `data:` の URL をすべて復号してつなげる */
@@ -290,13 +323,14 @@ suite("HTML に書き出す", () => {
     );
     assert.ok(!source.includes("原本だけの目印 6"));
     assert.ok(!source.includes("<!-- map"));
-    const data: Record<string, unknown> = unchecked(
-      JSON.parse(
+    const data = recordAt({
+      value: JSON.parse(
         source.match(
           /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
         )?.[1] ?? "{}",
       ),
-    );
+      path: [],
+    });
     assert.ok(!("markdown" in data));
     assert.ok("rendered" in data);
     assert.ok("pureMarkdown" in data);
@@ -471,9 +505,10 @@ suite("HTML に書き出す", () => {
       html,
     )?.[1];
     assert.ok(importMap, "import map が無い");
-    const { imports } = unchecked<{
-      imports: Record<string, string>;
-    }>(JSON.parse(importMap));
+    const imports = checked({
+      value: valueAt({ value: JSON.parse(importMap), path: ["imports"] }),
+      is: recordOf(isString),
+    });
     assert.deepStrictEqual(Object.keys(imports).sort(), [
       `${folder}core.min.js`,
       `${folder}languages/typescript.min.js`,
@@ -849,10 +884,12 @@ const recordPrint = async (page: playwright.Page): Promise<void> => {
 const prints = async (
   page: playwright.Page,
 ): Promise<Array<{ drawn: number; details: boolean[] }>> => {
-  return page.evaluate(
-    (): Array<{ drawn: number; details: boolean[] }> =>
-      unchecked(Reflect.get(window, "__prints")),
-  );
+  return checked({
+    value: await page.evaluate((): unknown => Reflect.get(window, "__prints")),
+    is: arrayOf(
+      objectOf({ required: { drawn: isNumber, details: arrayOf(isBoolean) } }),
+    ),
+  });
 };
 
 suite("PDF に印刷", () => {

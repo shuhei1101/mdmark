@@ -3,7 +3,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ToolDefinition } from "../../../../src/plugin/tools.ts";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  arrayOf,
+  defined,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked, errorOf } from "../../../checked.ts";
 import { useTempDirs, writeDist, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, setUpChangeTogetherRepository } from "../../helpers/git.ts";
 
@@ -17,9 +23,10 @@ const createTempDir = useTempDirs();
 
 /** ツールの結果のテキストを並べる */
 const textsOf = (result: { content: unknown[] }): string[] => {
-  return unchecked<{ type: string; text: string }[]>(result.content).map(
-    (item) => item.text,
-  );
+  return checked({
+    value: result.content,
+    is: arrayOf(objectOf({ required: { type: isString, text: isString } })),
+  }).map((item) => item.text);
 };
 
 /** 引数を持たないツールを作る（`run` はテストごとに指定する） */
@@ -169,7 +176,7 @@ const createProjectDirTool = (run: ToolDefinition["run"]): ToolDefinition => {
 test("test_call_tool_when_project_dir", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const run = vi.fn(() => Promise.resolve({ json: {} }));
+  const run = vi.fn<ToolDefinition["run"]>(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   const projectDir = await createTempDir();
@@ -183,9 +190,7 @@ test("test_call_tool_when_project_dir", async () => {
   // 検証
   expect(result.isError).toBeFalsy();
   expect(run).toHaveBeenCalledTimes(1);
-  const [{ args, context }] = unchecked<
-    [{ args: Record<string, unknown>; context: { projectDir: string } }]
-  >(run.mock.calls[0]);
+  const [{ args, context }] = defined(run.mock.calls[0]);
   expect(args).toEqual({ config: "a.yaml" });
   expect(context.projectDir).toBe(projectDir);
 });
@@ -410,7 +415,10 @@ test("test_run_check_tool", async () => {
   // 実行
   const result = await runCheckTool({ args: {}, context });
   // 検証
-  const issues = unchecked<{ kind: string }[]>(result.json["issues"]);
+  const issues = checked({
+    value: result.json["issues"],
+    is: arrayOf(objectOf({ required: { kind: isString } })),
+  });
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
     1,
   );
@@ -450,7 +458,7 @@ test("test_run_check_tool_when_base_unknown", async () => {
     context,
   }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(CliError);
-  expect(unchecked<Error>(error).message).toBe(unchecked<Error>(cli).message);
+  expect(errorOf(error).message).toBe(errorOf(cli).message);
 });
 
 // text と file・key で mdmark check と同じずれを返却する（正常系）
@@ -484,13 +492,14 @@ test("test_run_check_tool_when_text_and_key", async () => {
   });
   // 検証
   const pick = (result: typeof byText) =>
-    unchecked<
-      {
-        file: string;
-        where: string;
-        kind: string;
-      }[]
-    >(result.json["issues"] ?? []).map(({ file, where, kind }) => ({
+    checked({
+      value: result.json["issues"] ?? [],
+      is: arrayOf(
+        objectOf({
+          required: { file: isString, where: isString, kind: isString },
+        }),
+      ),
+    }).map(({ file, where, kind }) => ({
       file,
       where,
       kind,

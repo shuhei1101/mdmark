@@ -12,16 +12,24 @@ import {
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
 import type * as NetModule from "node:net";
-import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import * as vscode from "vscode";
+import {
+  arrayOf,
+  isNumber,
+  isRecord,
+  isString,
+  objectOf,
+  oneOf,
+} from "../../../src/shared/narrow.logic.ts";
 import type {
   AxeViolation,
   HostMessage,
   InspectedElement,
   WebviewMessage,
 } from "../../src/messages.ts";
+import { checked, portOf } from "../checked.ts";
 import { unchecked } from "../unchecked.ts";
 import type { TagRequestTiming } from "./stub-server.ts";
 
@@ -79,6 +87,21 @@ export type RecordedPanel = {
 const recorded: RecordedPanel[] = [];
 let recorderInstalled = false;
 
+/** 拡張機能が送信したメッセージか（種類が `HostMessage` のどれかか） */
+const isHostMessage = (value: unknown): value is HostMessage =>
+  isRecord(value) &&
+  oneOf([
+    "assetsResolved",
+    "axe",
+    "configError",
+    "configOk",
+    "inspect",
+    "render",
+    "scrollToLine",
+    "theme",
+    "zoom",
+  ] as const)(value["type"]);
+
 /** `window.createWebviewPanel` を包み、開いたパネルのメッセージを記録する（1 度だけ） */
 export const installRecorder = (): void => {
   if (recorderInstalled) {
@@ -86,7 +109,9 @@ export const installRecorder = (): void => {
   }
   recorderInstalled = true;
   const original = vscode.window.createWebviewPanel.bind(vscode.window);
-  unchecked<{ createWebviewPanel: unknown }>(vscode.window).createWebviewPanel =
+  Reflect.set(
+    vscode.window,
+    "createWebviewPanel",
     (...args: Parameters<typeof vscode.window.createWebviewPanel>) => {
       const panel = original(...args);
       const post = panel.webview.postMessage.bind(panel.webview);
@@ -101,7 +126,7 @@ export const installRecorder = (): void => {
       };
       injectClickRelay(panel.webview);
       panel.webview.postMessage = (message: unknown) => {
-        record.sent.push(unchecked<HostMessage>(message));
+        record.sent.push(checked({ value: message, is: isHostMessage }));
         record.sentAt.push(Date.now());
         return post(message);
       };
@@ -110,21 +135,24 @@ export const installRecorder = (): void => {
         record.received.push(message);
       });
       // 拡張機能が登録する関数を記録し、テストが Webview から届いたことにして呼べるようにする
-      unchecked<{ onDidReceiveMessage: unknown }>(
+      Reflect.set(
         panel.webview,
-      ).onDidReceiveMessage = (
-        ...[listener, thisArgs, disposables]: [
-          listener: (message: unknown) => void,
-          thisArgs?: unknown,
-          disposables?: vscode.Disposable[],
-        ]
-      ) => {
-        record.listeners.push(listener.bind(thisArgs));
-        return register(listener, thisArgs, disposables);
-      };
+        "onDidReceiveMessage",
+        (
+          ...[listener, thisArgs, disposables]: [
+            listener: (message: unknown) => void,
+            thisArgs?: unknown,
+            disposables?: vscode.Disposable[],
+          ]
+        ) => {
+          record.listeners.push(listener.bind(thisArgs));
+          return register(listener, thisArgs, disposables);
+        },
+      );
       recorded.push(record);
       return panel;
-    };
+    },
+  );
 };
 
 /** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
@@ -530,9 +558,10 @@ export const stub = {
   },
   /** 受けた要求の経路 */
   async requests(): Promise<string[]> {
-    return unchecked<string[]>(
-      await (await fetch(`${STUB_ORIGIN}/requests`)).json(),
-    );
+    return checked({
+      value: await (await fetch(`${STUB_ORIGIN}/requests`)).json(),
+      is: arrayOf(isString),
+    });
   },
   /** 受けた要求を空にする */
   async clear(): Promise<void> {
@@ -540,9 +569,20 @@ export const stub = {
   },
   /** `/tags` の要求ごとの、受けた時刻と接続を閉じられた時刻 */
   async tagRequests(): Promise<TagRequestTiming[]> {
-    return unchecked<TagRequestTiming[]>(
-      await (await fetch(`${STUB_ORIGIN}/tag-requests`)).json(),
-    );
+    const isNumberOrNull = (value: unknown): value is number | null =>
+      value === null || isNumber(value);
+    return checked({
+      value: await (await fetch(`${STUB_ORIGIN}/tag-requests`)).json(),
+      is: arrayOf(
+        objectOf({
+          required: {
+            receivedAt: isNumber,
+            closedAt: isNumberOrNull,
+            openMs: isNumberOrNull,
+          },
+        }),
+      ),
+    });
   },
 };
 
@@ -553,8 +593,8 @@ const extensionLogPath = async (): Promise<string | undefined> => {
     return undefined;
   }
   const logsDir = join(userDataDir, "logs");
-  const entries = await readdir(logsDir, { recursive: true }).catch(() =>
-    unchecked<string[]>([]),
+  const entries = await readdir(logsDir, { recursive: true }).catch(
+    (): string[] => [],
   );
   let latest: { path: string; mtime: number } | undefined;
   for (const entry of entries) {
@@ -677,18 +717,18 @@ export const resetEnvironment = async (): Promise<void> => {
 };
 
 /** 通知（`showInformationMessage`・`showErrorMessage`）に出た文と、ボタンの回答 */
-export const messages = {
+export const messages: {
   /** 情報の通知に出た文 */
-  info: unchecked<string[]>([]),
+  info: string[];
   /** 誤りの通知に出た文 */
-  error: unchecked<string[]>([]),
+  error: string[];
   /** 情報の通知に出たボタン */
-  infoItems: unchecked<string[][]>([]),
+  infoItems: string[][];
   /** 情報の通知やダイアログへ返却するボタン（`undefined` は閉じた） */
-  answer: unchecked<string | undefined>(undefined),
+  answer: string | undefined;
   /** 情報の通知のオプション（ダイアログの `modal`・`detail`） */
-  infoOptions: unchecked<unknown[]>([]),
-};
+  infoOptions: unknown[];
+} = { info: [], error: [], infoItems: [], answer: undefined, infoOptions: [] };
 
 let messagesInstalled = false;
 
@@ -698,19 +738,21 @@ export const installMessages = (): void => {
     return;
   }
   messagesInstalled = true;
-  const target = unchecked<Record<string, unknown>>(vscode.window);
-  target["showInformationMessage"] = (...args: unknown[]) => {
-    const [message, ...rest] = unchecked<[string, ...unknown[]]>(args);
+  Reflect.set(vscode.window, "showInformationMessage", (...args: unknown[]) => {
+    const [message, ...rest] = args;
+    if (typeof message !== "string") {
+      throw new TypeError("通知の文が文字ではない");
+    }
     messages.info.push(message);
     const options = rest.find((item) => typeof item === "object");
     messages.infoOptions.push(options);
     messages.infoItems.push(rest.filter((item) => typeof item === "string"));
     return Promise.resolve(messages.answer);
-  };
-  target["showErrorMessage"] = (message: string) => {
+  });
+  Reflect.set(vscode.window, "showErrorMessage", (message: string) => {
     messages.error.push(message);
     return Promise.resolve(undefined);
-  };
+  });
 };
 
 /** 通知の記録を空にする */
@@ -733,12 +775,10 @@ export const installOpenExternal = (): void => {
     return;
   }
   openInstalled = true;
-  unchecked<Record<string, unknown>>(vscode.env)["openExternal"] = (
-    target: vscode.Uri,
-  ) => {
+  Reflect.set(vscode.env, "openExternal", (target: vscode.Uri) => {
     opened.push(target.toString());
     return Promise.resolve(true);
-  };
+  });
 };
 
 /** 外部ライブラリの代役のモジュール: `draw({ slot })` で `slot` の文字を `drawn` にする */
@@ -782,7 +822,7 @@ export const startLibraryServer = async ({
   await new Promise<void>((resolveListen) => {
     server.listen(0, "127.0.0.1", resolveListen);
   });
-  const port = unchecked<AddressInfo>(server.address()).port;
+  const port = portOf(server);
   return {
     url: `http://127.0.0.1:${String(port)}/my-lib.js`,
     requests: () => count,

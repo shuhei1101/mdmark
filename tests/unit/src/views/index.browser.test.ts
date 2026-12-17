@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as IndexModule from "../../../../src/views/index.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { textAt } from "../../../value-at.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -363,7 +364,7 @@ const slotView = async (): Promise<HTMLElement> => {
     renderView({
       columns: COLUMNS,
       items: ITEMS.map((item) =>
-        COLUMNS.map((column) => item[unchecked<keyof typeof item>(column)]),
+        COLUMNS.map((column) => textAt({ value: item, path: [column] })),
       ),
       group: "状態",
       keys: KEYS.slice(0, 3),
@@ -489,7 +490,7 @@ test("test_select_view_item", async () => {
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
     (candidate) => candidate.textContent.includes("未着手"),
   );
-  unchecked<HTMLInputElement | undefined>(label?.control)?.click();
+  label?.control?.click();
   const row = el.querySelector<HTMLElement>(
     '.mdmark-view-table tr[data-key="T3"]',
   );

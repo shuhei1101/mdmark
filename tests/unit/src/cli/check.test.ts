@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { LoadedConfig } from "../../../../src/cli/config.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { errorOf } from "../../../checked.ts";
 import {
   CLEAN_INDEX,
   createIo,
@@ -726,7 +726,7 @@ test("test_run_check_when_base_unknown", async () => {
     (caught: unknown) => caught,
   );
   expect(error).toBeInstanceOf(CliError);
-  expect(unchecked<Error>(error).message).toContain("no-such-ref");
+  expect(errorOf(error).message).toContain("no-such-ref");
   expect(stdout.some((line) => line.startsWith("ずれ"))).toBe(false);
 });
 

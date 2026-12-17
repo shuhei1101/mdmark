@@ -256,7 +256,7 @@ const PLAIN_TOO_DEEP = [
 
 /** 言語と中身からコードブロックの行を作る */
 const fence = ({ language, lines }: { language: string; lines: string[] }) => [
-  "```" + language,
+  `\`\`\`${language}`,
   ...lines,
   "```",
   "",

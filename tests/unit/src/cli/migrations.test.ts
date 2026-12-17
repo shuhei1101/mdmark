@@ -7,7 +7,7 @@ import type {
   MigrationTarget,
   MigrationVersion,
 } from "../../../../src/cli/migrations.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { errorOf } from "../../../checked.ts";
 import { valueAt } from "../../../value-at.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
@@ -664,7 +664,5 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   );
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect(unchecked<Error>(error).message.split("\n")[1]).toBe(
-    "行を分けてください",
-  );
+  expect(errorOf(error).message.split("\n")[1]).toBe("行を分けてください");
 });

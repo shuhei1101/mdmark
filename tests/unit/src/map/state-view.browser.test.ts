@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { itemsOf } from "../../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import { mapRange, STATE, STATE_DATA } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -68,13 +68,12 @@ test("test_attach_map_state", async () => {
     '[data-node="start_実行中"]',
   ) as HTMLElement;
   // ノードの位置と大きさは、配置の結果を入れた style で比べる
-  const [left, top, width, height] = unchecked<
-    [number, number, number, number]
-  >(
-    ["left", "top", "width", "height"].map((key) =>
+  const [left, top, width, height] = itemsOf({
+    list: ["left", "top", "width", "height"].map((key) =>
       Number.parseFloat(start.style.getPropertyValue(key)),
     ),
-  );
+    count: 4,
+  });
   expect(endX).toBeGreaterThanOrEqual(left - 2);
   expect(endX).toBeLessThanOrEqual(left + width + 2);
   expect(endY).toBeGreaterThanOrEqual(top - 2);

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { isRecord } from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
+import { valueAt } from "../../../value-at.ts";
 
 /** 索引の構造の検査を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadShape = () => import("../../../../src/knowledge/index-shape.ts");
@@ -30,6 +32,11 @@ type IndexSchema = SchemaObject & {
     terms: { items: SchemaObject };
   };
 };
+
+/** 索引の JSON Schema の最上位の構造（文書と用語の行の Schema を持つ）か */
+const isIndexSchema = (value: unknown): value is IndexSchema =>
+  isRecord(valueAt({ value, path: ["properties", "docs", "items"] })) &&
+  isRecord(valueAt({ value, path: ["properties", "terms", "items"] }));
 
 /** JSON Schema のキー 1 つを、`INDEX_SHAPE` と同じ型の記載方法（`string[]` など）にする */
 const shapeType = ({
@@ -165,8 +172,9 @@ const alternativeKeysOf = ({
 test("test_normalize_index_matches_json_schema", async () => {
   // 準備
   const { INDEX_SHAPE } = await loadShape();
-  const schema: IndexSchema = unchecked(
-    JSON.parse(
+  const schema = checked({
+    is: isIndexSchema,
+    value: JSON.parse(
       readFileSync(
         new URL(
           "../../../../schemas/mdmark.index.schema.json",
@@ -175,7 +183,7 @@ test("test_normalize_index_matches_json_schema", async () => {
         "utf8",
       ),
     ),
-  );
+  });
   // 実行
   const root = shapeOf(schema);
   const doc = shapeOf(schema.properties.docs.items);

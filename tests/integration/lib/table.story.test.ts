@@ -2921,7 +2921,7 @@ test("test_array_values_rendered", async () => {
   );
   expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);
   expect(
-    cells.map((cell) => unchecked(JSON.parse(cell.values ?? "null"))),
+    cells.map((cell): unknown => JSON.parse(cell.values ?? "null")),
   ).toEqual([["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]]);
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows

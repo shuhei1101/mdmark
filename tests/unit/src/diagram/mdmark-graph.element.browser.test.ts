@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
+import { chartDefinitionOf } from "../../../definitions.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { recordAt } from "../../../value-at.ts";
 import {
   REPLY_TIME_TEXT,
   STRENGTH_TEXT,
@@ -50,13 +52,11 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 見本の操作できる部品の定義のスライダーのキーを `rate` にしたもの */
 const rateDefinition = (): Record<string, unknown> => {
-  const definition = unchecked<Record<string, unknown>>(
-    JSON.parse(STRENGTH_TEXT),
-  );
+  const definition = recordAt({ value: JSON.parse(STRENGTH_TEXT), path: [] });
   return {
     ...definition,
     knob: {
-      ...unchecked<Record<string, unknown>>(definition["knob"]),
+      ...recordAt({ value: definition, path: ["knob"] }),
       key: "rate",
     },
   };
@@ -79,7 +79,7 @@ test("test_render_now", async () => {
     markdown: wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
   }).html;
   // 実行
-  element.definition = unchecked(JSON.parse(REPLY_TIME_TEXT));
+  element.definition = chartDefinitionOf(REPLY_TIME_TEXT);
   await flush();
   // 検証
   expect(element.firstElementChild?.classList.contains("mdmark")).toBe(true);
@@ -92,9 +92,7 @@ test("test_render_now_when_redrawn", async () => {
   // 準備
   await loadElement();
   const element = createElement("mdmark-graph");
-  const definition = unchecked<Record<string, unknown>>(
-    JSON.parse(REPLY_TIME_TEXT),
-  );
+  const definition = recordAt({ value: JSON.parse(REPLY_TIME_TEXT), path: [] });
   element.definition = definition;
   await flush();
   const zoomIn = () =>
@@ -117,9 +115,10 @@ test("test_render_now_when_invalid", async () => {
   // 準備
   await loadElement();
   const element = createElement("mdmark-graph");
-  const { title: _title, ...withoutTitle } = unchecked<Record<string, unknown>>(
-    JSON.parse(REPLY_TIME_TEXT),
-  );
+  const { title: _title, ...withoutTitle } = recordAt({
+    value: JSON.parse(REPLY_TIME_TEXT),
+    path: [],
+  });
   // 実行
   const assign = () => {
     element.definition = withoutTitle;

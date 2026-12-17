@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type * as MountPartsModule from "../../../src/mount-parts.ts";
 import type * as PartModulesModule from "../../../src/part-modules.ts";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -516,10 +517,9 @@ test("test_attach_parts_when_comments_reloaded", async () => {
   handle.focusComment("c1");
   // 検証
   expect(recorder.attachComments).toHaveLength(1);
-  expect(
-    unchecked<{ reveal?: unknown } | undefined>(recorder.attachComments[0])
-      ?.reveal,
-  ).toBe(openEnclosing);
+  expect(valueAt({ value: recorder.attachComments[0], path: ["reveal"] })).toBe(
+    openEnclosing,
+  );
   expect(recorder.reload).toBe(1);
   expect(recorder.focus).toEqual(["c1"]);
   handle.detach();

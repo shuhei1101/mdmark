@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { textAt } from "../../../value-at.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -139,8 +139,7 @@ test("test_flow_list_items", async () => {
       const kind = chart.nodes.find((item) => item.id === node)?.classes[0];
       return kind === undefined
         ? undefined
-        : unchecked<Record<string, { label: string }>>(CONFIG.kinds)[kind]
-            ?.label;
+        : textAt({ value: CONFIG.kinds, path: [kind, "label"] });
     },
   });
   // 検証
