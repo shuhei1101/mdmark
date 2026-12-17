@@ -1,0 +1,36 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-79.yaml
+    impact: run_only
+    detail: JavaScript の雛形の拡張の例が、配布物の型定義に対する点検で誤り 0 件になる。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-83.yaml
+    impact: run_only
+    detail: 配置する拡張の例の中身が変わる。配置するファイルと手順は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-93.yaml
+    impact: run_only
+    detail: 雛形に固有の部品を追加して型で点検する流れの起点の例が変わる。シナリオの記述は変わらない
+    depends_on: []
+docs:
+  - page: docs/interface/IF-472-42.ts.yaml
+    new: false
+    change: test_normal の expected に、配布物の `dist/` の index.d.ts とそれが読み込む .d.ts を配置した TypeScript の雛形で tsc --noEmit が誤り 0 件・終了コード 0 になる行を追加し、test_normal_when_javascript と配置する雛形の制約の型定義の配置を同じ記載にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:31:48.796860+00:00'
+  - page: docs/guide/書き出す-雛形を配置する.md
+    new: false
+    change: JavaScript の雛形の型の点検の手順を、ほかのガイドと同じ「dist/ の index.d.ts と、それが読み込む .d.ts を mdmark/ に配置」にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:39:47.272342+00:00'
+  - page: docs/guide/図を描く-固有の部品とCSSを適用する.md
+    new: false
+    change: JavaScript の拡張のコード例の先頭のコメントを、同じページの手順と同じ「dist/ の index.d.ts と、それが読み込む .d.ts を ../mdmark/ に配置」にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:39:50.935668+00:00'
+scope_out: []

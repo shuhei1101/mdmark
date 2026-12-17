@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import {
   copyFile,
   cp,
@@ -32,6 +32,47 @@ const TYPESCRIPT_FILES = [
   "package.json",
 ];
 
+/** ビルドした `dist/` の `.d.ts` を、`dist/` の中の階層のまま `{dir}/mdmark/` へ複製する */
+const copyTypeDefinitions = async (dir: string): Promise<void> => {
+  await cp(join(inject("builtRoot"), "dist"), join(dir, "mdmark"), {
+    recursive: true,
+    filter: (source) =>
+      lstatSync(source).isDirectory() || source.endsWith(".d.ts"),
+  });
+};
+
+/** 失敗した `execFile` が投げる値から、終了コードと出力を取り出す */
+const failedRun = (
+  error: unknown,
+): { code: number | string | null; output: string } => {
+  if (typeof error !== "object" || error === null) {
+    throw error;
+  }
+  const code = "code" in error ? error.code : null;
+  const stdout = "stdout" in error ? String(error.stdout) : "";
+  const stderr = "stderr" in error ? String(error.stderr) : "";
+  return {
+    code: typeof code === "number" || typeof code === "string" ? code : null,
+    output: `${stdout}${stderr}`,
+  };
+};
+
+/** 配置した `tsconfig.json` で、作業ツリーの `tsc --noEmit` を実行し、終了コードと出力を返却する。テストの時間切れで打ち切れるよう、子プロセスを待つ間はイベントループを止めない */
+const runTypecheck = async (
+  dir: string,
+): Promise<{ code: number | string | null; output: string }> => {
+  try {
+    const { stdout, stderr } = await promisify(execFile)(
+      join(REPO_ROOT, "node_modules", ".bin", "tsc"),
+      ["--noEmit", "--project", dir],
+      { cwd: dir },
+    );
+    return { code: 0, output: `${stdout}${stderr}` };
+  } catch (error) {
+    return failedRun(error);
+  }
+};
+
 /** 配置した設定と索引が、設定と索引の構造に合うことを確認する */
 const expectShapes = async (dir: string): Promise<void> => {
   const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
@@ -63,6 +104,9 @@ test("test_normal", async () => {
   ).trim();
   const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
   expect(config.version).toBe(builtVersion);
+  // 配布物の型定義を配置すると、拡張の雛形が型検査に通る
+  await copyTypeDefinitions(dir);
+  expect(await runTypecheck(dir)).toEqual({ code: 0, output: "" });
 });
 
 // --js で JavaScript の拡張の雛形を配置する（正常系）
@@ -87,6 +131,30 @@ test("test_normal_when_javascript", async () => {
     );
   }
   expect(linesOf(result.stdout)).toHaveLength(5);
+  const example = await readFile(join(dir, "extensions", "example.js"), "utf8");
+  expect(example.split("\n")[0]).toBe("// @ts-check");
+  expect(example).toContain(
+    '@type {import("../mdmark/index.js").MdmarkExtension}',
+  );
+  const tsconfig: unknown = JSON.parse(
+    await readFile(join(dir, "tsconfig.json"), "utf8"),
+  );
+  expect(tsconfig).toMatchObject({
+    compilerOptions: { allowJs: true, checkJs: true, noEmit: true },
+  });
+  // 配布物の型定義を配置すると、拡張の雛形が型検査に通る
+  await copyTypeDefinitions(dir);
+  expect(await runTypecheck(dir)).toEqual({ code: 0, output: "" });
+  // draw に型に合わない行を足すと、そのファイルと行を出して失敗する
+  const lines = example.split("\n");
+  const drawLine = lines.findIndex((line) => line.includes("slot.textContent"));
+  lines.splice(drawLine + 1, 0, "      slot.textContent = value.args.length;");
+  await writeFile(join(dir, "extensions", "example.js"), lines.join("\n"));
+  const mismatch = await runTypecheck(dir);
+  expect(mismatch.code).not.toBe(0);
+  expect(mismatch.output).toContain(
+    `extensions/example.js(${String(drawLine + 2)},`,
+  );
 });
 
 // 既にあるファイルを上書きせず、無いものだけを配置する（正常系）
