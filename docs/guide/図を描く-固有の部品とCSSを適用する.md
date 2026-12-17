@@ -32,7 +32,7 @@ npx github:shuhei1101/mdmark#v{バージョン} init --js
 
 ```js
 // @ts-check
-// 型は、使用するバージョンの dist/ の index.d.ts を ../mdmark/ に配置して読み込む
+// 型は、使用するバージョンの dist/ の index.d.ts と、それが読み込む .d.ts を ../mdmark/ に配置して読み込む
 
 /**
  * `<!-- milestones -->` の範囲の部品の定義を、段取りの一覧に描く拡張
