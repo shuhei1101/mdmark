@@ -11,6 +11,7 @@ import type {
   MdmarkCommentsActionDetail,
   MdmarkCommentsSelectDetail,
 } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** コメントの一覧のカスタム要素のプロパティ */
 type CommentListElement = HTMLElement & {
@@ -654,9 +655,9 @@ test("test_normal_when_location_and_quote_lines", async () => {
   );
   const [first, second, third] = comments();
   const located = (): MdmarkCommentListItem[] => [
-    { ...first, quote: longQuote, location: "<b>準備</b>" },
-    { ...second, location: "手順 › 2 段目" },
-    third,
+    { ...defined(first), quote: longQuote, location: "<b>準備</b>" },
+    { ...defined(second), location: "手順 › 2 段目" },
+    defined(third),
     {
       id: "c-4",
       body: "返信の表記をそろえる",

@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, afterEach, beforeAll, inject } from "vitest";
+import { defined } from "../../src/shared/narrow.logic.ts";
 import { unchecked } from "../unchecked.ts";
 
 const execFileAsync = promisify(execFile);
@@ -53,9 +54,9 @@ export const readMediaSamples = async (): Promise<{
     ),
   );
   return {
-    mp4: mp4 satisfies Buffer,
-    mp3: mp3 satisfies Buffer,
-    gif: gif satisfies Buffer,
+    mp4: defined(mp4) satisfies Buffer,
+    mp3: defined(mp3) satisfies Buffer,
+    gif: defined(gif) satisfies Buffer,
   };
 };
 

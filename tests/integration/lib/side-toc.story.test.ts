@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -80,8 +81,8 @@ test("test_hover_rail", async () => {
     .evaluateAll((bars) =>
       bars.map((bar) => bar.getBoundingClientRect().width),
     );
-  expect(widths[0]).toBeGreaterThan(widths[1] satisfies number);
-  expect(widths[1]).toBeGreaterThan(widths[3] satisfies number);
+  expect(widths[0]).toBeGreaterThan(defined(widths[1]) satisfies number);
+  expect(widths[1]).toBeGreaterThan(defined(widths[3]) satisfies number);
 });
 
 // ポインターを乗せると目次が画面の中に出て、今いるセクションの項目と線がハイライトされる（HoverShown）

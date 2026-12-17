@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -237,8 +238,8 @@ test("test_deep", async () => {
       names.map((name) => name.getBoundingClientRect().left),
     );
   for (let i = 1; i < lefts.length; i++) {
-    expect(lefts[i] satisfies number).toBeGreaterThan(
-      lefts[i - 1] satisfies number,
+    expect(defined(lefts[i]) satisfies number).toBeGreaterThan(
+      defined(lefts[i - 1]) satisfies number,
     );
   }
 });

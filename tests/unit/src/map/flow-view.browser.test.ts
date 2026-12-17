@@ -432,7 +432,7 @@ test("test_attach_map_flow_when_crowded", async () => {
   expect(
     (
       layoutMap.mock.calls[1]?.[0]?.options satisfies
-        | { spread?: number }
+        | { spread?: number | undefined }
         | undefined
     )?.spread,
   ).toBe(16);
@@ -502,7 +502,7 @@ const placeContent = ({
 };
 
 type Placed = Array<{ id: string; h: number }>;
-type Overrides = Record<string, { size?: { h: number } }>;
+type Overrides = Record<string, { size?: { h: number } | undefined }>;
 
 /** 1 回目の配置の結果のノードかグループの高さと、2 回目の配置に指定した大きさの上書きの高さ */
 const measuredHeights = async (id: string) => {

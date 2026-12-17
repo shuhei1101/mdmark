@@ -3,6 +3,7 @@ import { mkdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:net";
 import { dirname, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { writeFiles } from "../cli.ts";
 import { findFreePort, runSetupScript } from "../plugin.ts";
 import {
@@ -144,7 +145,7 @@ test.skipIf(!HAS_SYSTEMD)(
     expect(file).toContain('Environment="MDMARK_LAUNCHER=systemd"');
     expect(file).toMatch(/^Environment="PATH=/m);
     expect(file).toContain(
-      `ExecStart=/bin/sh -c '${terminal.env["MDMARK_SERVE_COMMAND"].replaceAll("'", "'\\''")}'`,
+      `ExecStart=/bin/sh -c '${defined(terminal.env["MDMARK_SERVE_COMMAND"]).replaceAll("'", "'\\''")}'`,
     );
     expect((await systemctl(["is-enabled", unit])).stdout.trim()).toBe(
       "enabled",
@@ -263,7 +264,7 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
             "mdmark-mcp",
             "-e",
             `MDMARK_PORT=${terminal.port}`,
-            terminal.env["MDMARK_SERVE_COMMAND"],
+            defined(terminal.env["MDMARK_SERVE_COMMAND"]),
           ],
         })
       ).code,

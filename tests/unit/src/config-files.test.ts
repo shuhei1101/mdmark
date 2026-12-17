@@ -764,7 +764,7 @@ test("test_validate_config_when_map_invalid", async () => {
   expect(
     (
       unknown.config satisfies {
-        map?: { kinds?: Record<string, { shape?: string }> };
+        map?: { kinds?: Record<string, { shape?: string | undefined }> };
       }
     ).map?.kinds?.["store"]?.shape,
   ).toBe("hexagon");

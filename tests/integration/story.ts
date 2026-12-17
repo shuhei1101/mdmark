@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
-import { unchecked } from "../unchecked.ts";
+import { defined } from "../../src/shared/narrow.logic.ts";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
 
@@ -17,7 +17,10 @@ export type Viewport = { width: number; height: number };
 export const createBrowserHolder = (): {
   launch: () => Promise<void>;
   close: () => Promise<void>;
-  openStory: (args: { id: string; viewport?: Viewport }) => Promise<Page>;
+  openStory: (args: {
+    id: string;
+    viewport?: Viewport | undefined;
+  }) => Promise<Page>;
 } => {
   let browser: Browser | undefined;
   return {
@@ -363,13 +366,13 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
           .slice(1)
           .map((...[to, index]) => ({
             wire: path.getAttribute("data-wire") ?? "",
-            from: points[index] satisfies [number, number],
+            from: defined(points[index]) satisfies [number, number],
             to,
             index,
           }))
           .filter(
             (segment) =>
-              !(segment.index === 0 && sharedEnd(segment.from)) &&
+              !(segment.index === 0 && sharedEnd(defined(segment.from))) &&
               !(segment.index === last && sharedEnd(segment.to)),
           );
       });
@@ -382,9 +385,12 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
         const axis = axisOf(a);
         if (axis === undefined || axis !== axisOf(b)) return 0;
         const other = 1 - axis;
-        if (Math.abs(a.from[other] - b.from[other]) > 0.5) return 0;
-        const low = (s: Segment) => Math.min(s.from[axis], s.to[axis]);
-        const high = (s: Segment) => Math.max(s.from[axis], s.to[axis]);
+        if (Math.abs(defined(a.from[other]) - defined(b.from[other])) > 0.5)
+          return 0;
+        const low = (s: Segment) =>
+          Math.min(defined(s.from[axis]), defined(s.to[axis]));
+        const high = (s: Segment) =>
+          Math.max(defined(s.from[axis]), defined(s.to[axis]));
         return Math.min(high(a), high(b)) - Math.max(low(a), low(b));
       };
       const pairs = new Set<string>();

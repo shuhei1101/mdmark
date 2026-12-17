@@ -122,9 +122,9 @@ export const mapRange = ({
   mermaid,
   data: dataOption,
 }: {
-  args?: string;
+  args?: string | undefined;
   mermaid?: string;
-  data?: string;
+  data?: string | undefined;
 }): string => {
   const open = args === undefined ? "<!-- map -->" : `<!-- map: ${args} -->`;
   const block =

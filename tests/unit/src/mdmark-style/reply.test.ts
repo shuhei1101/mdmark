@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
   createFakeEngine,
@@ -293,7 +294,7 @@ test("test_render_block_when_term_in_callout", async () => {
   });
   // 実行
   const node = renderBlock({
-    block: block satisfies NonNullable<typeof block>,
+    block: defined(block) satisfies NonNullable<typeof block>,
     context: contextOf({
       $,
       overrides: { marks: [wsMark({ line: 2, start: 2 })] },
@@ -314,7 +315,7 @@ test("test_render_block_when_term_after_inline_marker", async () => {
   const [block] = splitBlocks({ text: "a <!-- x --> WS", parts: ALL_PARTS });
   // 実行
   const node = renderBlock({
-    block: block satisfies NonNullable<typeof block>,
+    block: defined(block) satisfies NonNullable<typeof block>,
     context: contextOf({
       $,
       overrides: { marks: [wsMark({ line: 1, start: 13 })] },

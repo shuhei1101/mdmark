@@ -1418,7 +1418,13 @@ test("test_normal_when_input_cells_rendered", async () => {
     ["図", "ず", "名詞"],
   ].map((...[[word, reading, part], index]) => ({
     key: `W${index + 1}`,
-    values: { word, reading, part, priority: index + 1, remove: "" },
+    values: {
+      word: defined(word),
+      reading: defined(reading),
+      part: defined(part),
+      priority: index + 1,
+      remove: "",
+    },
   }));
   const outside = document.createElement("button");
   outside.type = "button";

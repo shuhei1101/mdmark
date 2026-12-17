@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import {
   createRoot as createDocumentRoot,
   removeRoots,
@@ -145,7 +146,7 @@ test("test_attach_print_when_syntax", async () => {
       placement: "top",
     }),
   );
-  root.querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
+  defined(root.querySelectorAll<HTMLElement>('[role="tab"]')[1]).click();
   await attachTracked({ root, isEnabled: () => true });
   const section = root.querySelector<HTMLElement>('[id="section-閉じる"]');
   const detail = root.querySelector<HTMLElement>("tr.mdmark-row-detail");
@@ -163,8 +164,8 @@ test("test_attach_print_when_syntax", async () => {
   // 検証
   expect(section?.getAttribute("hidden")).toBe("until-found");
   expect(detail?.hasAttribute("hidden")).toBe(true);
-  expect(panels[0].hasAttribute("hidden")).toBe(true);
-  expect(panels[1].hasAttribute("hidden")).toBe(false);
+  expect(defined(panels[0]).hasAttribute("hidden")).toBe(true);
+  expect(defined(panels[1]).hasAttribute("hidden")).toBe(false);
 });
 
 // 印刷の前にファイルツリーの閉じたフォルダを開き、後にもう一度閉じる（正常系）

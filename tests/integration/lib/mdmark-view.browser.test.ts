@@ -246,8 +246,8 @@ test("test_normal_when_card_rendered", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      renderCard?: (item: MdmarkViewItem) => Node | string;
-      selected?: string;
+      renderCard?: ((item: MdmarkViewItem) => Node | string) | undefined;
+      selected?: string | undefined;
     },
   );
   const rendered: MdmarkViewItem[] = [];
@@ -341,8 +341,8 @@ test("test_normal_when_columns_ordered", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      order?: string[];
-      columnEmptyText?: Record<string, string>;
+      order?: string[] | undefined;
+      columnEmptyText?: Record<string, string> | undefined;
     },
   );
   const withHold = [
@@ -377,9 +377,9 @@ test("test_normal_when_controls_hidden_and_stacked", async () => {
   await loadBuilt();
   const element = place(
     document.createElement("mdmark-view") satisfies ViewElement & {
-      viewSwitch?: boolean;
-      filterDrawer?: boolean;
-      stackMaxWidth?: number;
+      viewSwitch?: boolean | undefined;
+      filterDrawer?: boolean | undefined;
+      stackMaxWidth?: number | undefined;
     },
   );
   element.style.display = "block";
@@ -489,7 +489,7 @@ test("test_normal_when_board_dragged", async () => {
   ): Promise<{ element: ViewElement; board: HTMLElement; keys: string[] }> => {
     const element = place(
       document.createElement("mdmark-view") satisfies ViewElement & {
-        dragScroll?: boolean;
+        dragScroll?: boolean | undefined;
       },
     );
     element.style.display = "block";

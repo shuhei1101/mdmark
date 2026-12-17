@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { renderTableTools } from "../../../../src/table/table.part.ts";
 import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import type * as TableWidthInteractModule from "../../../../src/table/table-width.interact.ts";
@@ -218,19 +219,24 @@ test("test_measure_columns_when_hidden_text", async () => {
     ...(table.tBodies[0]?.rows[0]?.cells ?? []),
   ]);
   const meaning = "a".repeat(40);
-  head0.innerHTML = `<span class="mdmark-th">${termHtml({ word: "名前", meaning })}</span>`;
-  cell0.innerHTML = termHtml({ word: "ab", meaning, open: true });
-  cell1.innerHTML = `cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link"><span class="mdmark-visually-hidden">脚注 </span>1</a><span class="mdmark-fn-tip">${meaning}</span></sup>`;
-  const head = expectedWidth({ cell: head0, text: "名前" });
-  const longest0 = Math.max(head, expectedWidth({ cell: cell0, text: "ab" }));
+  defined(head0).innerHTML =
+    `<span class="mdmark-th">${termHtml({ word: "名前", meaning })}</span>`;
+  defined(cell0).innerHTML = termHtml({ word: "ab", meaning, open: true });
+  defined(cell1).innerHTML =
+    `cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link"><span class="mdmark-visually-hidden">脚注 </span>1</a><span class="mdmark-fn-tip">${meaning}</span></sup>`;
+  const head = expectedWidth({ cell: defined(head0), text: "名前" });
+  const longest0 = Math.max(
+    head,
+    expectedWidth({ cell: defined(cell0), text: "ab" }),
+  );
   const longest1 = Math.max(
-    expectedWidth({ cell: head1, text: "列" }),
+    expectedWidth({ cell: defined(head1), text: "列" }),
     expectedElementWidth({
-      cell: cell1,
+      cell: defined(cell1),
       html: 'cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link">1</a></sup>',
     }),
   );
-  const meaningWidth = expectedWidth({ cell: cell0, text: meaning });
+  const meaningWidth = expectedWidth({ cell: defined(cell0), text: meaning });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
@@ -298,11 +304,11 @@ test("test_measure_columns_when_inline_code", async () => {
     ...(table.tBodies[0]?.rows[0]?.cells ?? []),
   ]);
   const longest = expectedElementWidth({
-    cell: cell0,
+    cell: defined(cell0),
     html: `<code>${code}</code>`,
   });
   const longestWord = expectedElementWidth({
-    cell: cell1,
+    cell: defined(cell1),
     html: "<code>long_word_in_code</code>",
   });
   // 実行
@@ -1227,17 +1233,19 @@ test("test_measure_columns_when_code_wrapped", async () => {
   const { table, headCells } = tableParts(root);
   const [cell0] = requireCells([table.tBodies[0]?.rows[0]?.cells[0]]);
   const part = expectedElementWidth({
-    cell: cell0,
+    cell: defined(cell0),
     html: `<code>${code.slice(0, 32)}</code>`,
   });
   const whole = expectedElementWidth({
-    cell: cell0,
+    cell: defined(cell0),
     html: `<code>${code}</code>`,
   });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
-  expect(cell0.querySelectorAll(".mdmark-code-wrap-part")).toHaveLength(4);
+  expect(
+    defined(cell0).querySelectorAll(".mdmark-code-wrap-part"),
+  ).toHaveLength(4);
   expect(columns[0]?.longest).toBe(part);
   expect(columns[0]?.longestWord).toBe(part);
   expect(part).toBeLessThan(whole);

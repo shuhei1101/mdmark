@@ -4,6 +4,7 @@ import { readFile, rm } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../unchecked.ts";
 import { REPO_ROOT } from "./helpers.ts";
 
@@ -131,7 +132,7 @@ suite("拡張機能の配布物を作る", () => {
     assert.strictEqual(workflow.permissions.contents, "write");
     assert.strictEqual(workflow.permissions["id-token"], "write");
     const runs = workflow.jobs.release.steps.map((step) => step.run ?? "");
-    const publish = runs[runs.length - 1];
+    const publish = defined(runs[runs.length - 1]);
     assert.ok(
       publish.startsWith(
         "npm --prefix vscode exec -- vsce publish --oidc --packagePath ",

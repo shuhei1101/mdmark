@@ -553,8 +553,8 @@ const orthogonal = (points: Array<[number, number]>): boolean =>
     .slice(1)
     .every(
       (...[[x, y], index]) =>
-        x === (points[index] satisfies [number, number])[0] ||
-        y === (points[index] satisfies [number, number])[1],
+        x === (defined(points[index]) satisfies [number, number])[0] ||
+        y === (defined(points[index]) satisfies [number, number])[1],
     );
 
 // 動かした区間を保つ（正常系）
@@ -570,13 +570,13 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
     },
   });
   // 検証
-  const points: Array<[number, number]> = wires[0]?.points;
+  const points: Array<[number, number]> = defined(wires[0]?.points);
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(points.some(([x, y]) => x === 380 && y < 230)).toBe(true);
   expect(
     sideOn({
       rect: unchecked<never>(a),
-      point: points[0] satisfies [number, number],
+      point: defined(points[0]) satisfies [number, number],
     }),
   ).toBe("right");
   expect(
@@ -598,7 +598,7 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
     },
   });
   // 検証
-  const points: Array<[number, number]> = wires[0]?.points;
+  const points: Array<[number, number]> = defined(wires[0]?.points);
   const c = layout.nodes[1];
   expect(
     sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
@@ -622,12 +622,12 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
     },
   });
   // 検証
-  const points: Array<[number, number]> = wires[0]?.points;
+  const points: Array<[number, number]> = defined(wires[0]?.points);
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(
     sideOn({
       rect: unchecked<never>(a),
-      point: points[0] satisfies [number, number],
+      point: defined(points[0]) satisfies [number, number],
     }),
   ).toBeDefined();
   expect(

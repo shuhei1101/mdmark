@@ -300,7 +300,7 @@ export const useMcpServers = (): {
     env,
   }: {
     env: Record<string, string>;
-    packageDir?: string;
+    packageDir?: string | undefined;
   }): Spawned => {
     const root = packageDir ?? inject("builtRoot");
     const spawned = launch({
@@ -318,7 +318,7 @@ export const useMcpServers = (): {
     packageDir,
   }: {
     env: Record<string, string>;
-    packageDir?: string;
+    packageDir?: string | undefined;
   }): Promise<ServeProcess> => {
     const serve = launchServe({ env, packageDir });
     // 標準出力に URL が出るまで待つ。先に終わったときは出力を添えて失敗にする

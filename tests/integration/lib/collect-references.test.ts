@@ -74,7 +74,12 @@ test("test_normal_when_alias_notation_differs", async () => {
     ...INDEX,
     docs: INDEX.docs.map((doc) =>
       doc.id === "api"
-        ? { id: doc.id, path: doc.path, title: doc.title, aliases: ["MCP"] }
+        ? {
+            id: doc.id,
+            path: doc.path,
+            ...(doc.title === undefined ? {} : { title: doc.title }),
+            aliases: ["MCP"],
+          }
         : doc,
     ),
   };

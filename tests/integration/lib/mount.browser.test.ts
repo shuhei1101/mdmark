@@ -6740,7 +6740,9 @@ test("test_error_when_diff_blocks_content_rejected", async () => {
     (...[args, index]) => [args, ["r1", "r2"][index]] as const,
   )) {
     for (const word of ["content", "guide", revisionId]) {
-      expect(call.some((arg) => String(arg).includes(word))).toBe(true);
+      expect(call.some((arg) => String(arg).includes(defined(word)))).toBe(
+        true,
+      );
     }
     expect(call).toContain(error);
   }
@@ -16128,7 +16130,7 @@ test("test_normal_when_chart_item_tooltip", async () => {
     const definition: {
       series?: Array<{ name: string }>;
       items?: Array<{ name: string }>;
-    } = ADDED_CHART_DEFINITIONS[index];
+    } = defined(ADDED_CHART_DEFINITIONS[index]);
     const names = [
       ...(definition.series ?? []),
       ...(definition.items ?? []),
@@ -20262,7 +20264,7 @@ const mapPolylineEntersRect = ({
     y > rect.y + 0.5 &&
     y < rect.y + rect.h - 0.5;
   return points.slice(1).some((...[point, k]) => {
-    const previous: [number, number] = points[k];
+    const previous: [number, number] = defined(points[k]);
     for (let step = 0; step <= 20; step += 1) {
       const x = previous[0] + ((point[0] - previous[0]) * step) / 20;
       const y = previous[1] + ((point[1] - previous[1]) * step) / 20;
@@ -21752,18 +21754,19 @@ const expectWireRoutedAround = async (
     id: "c",
   }).getBoundingClientRect();
   expect(
-    Math.abs((last[0] satisfies number) - targetAfter.right),
+    Math.abs((defined(last[0]) satisfies number) - targetAfter.right),
   ).toBeLessThanOrEqual(12);
   expect(last[1]).toBeGreaterThan(targetAfter.top);
   expect(last[1]).toBeLessThan(targetAfter.bottom);
   expect(
     lPoints.some(
-      ([x]) => Math.abs((x satisfies number) - (target.right + 40)) <= 1,
+      ([x]) =>
+        Math.abs((defined(x) satisfies number) - (target.right + 40)) <= 1,
     ),
   ).toBe(true);
   for (let index = 1; index < lPoints.length; index++) {
-    const [x0, y0] = lPoints[index - 1] satisfies number[];
-    const [x1, y1] = lPoints[index] satisfies number[];
+    const [x0, y0] = defined(lPoints[index - 1]) satisfies number[];
+    const [x1, y1] = defined(lPoints[index]) satisfies number[];
     expect(x0 === x1 || y0 === y1).toBe(true);
   }
 };
@@ -21880,8 +21883,8 @@ test("test_normal_when_map_items_moved", async () => {
   });
   const before = points(bentWire as SVGPathElement);
   const middle = Math.floor((before.length - 2) / 2);
-  const a: [number, number] = before[middle];
-  const b: [number, number] = before[middle + 1];
+  const a: [number, number] = defined(before[middle]);
+  const b: [number, number] = defined(before[middle + 1]);
   const horizontal = a[1] === b[1];
   const stage = find<HTMLElement>({
     el: flow(),
@@ -21911,7 +21914,9 @@ test("test_normal_when_map_items_moved", async () => {
     }),
   );
   const axis = horizontal ? 1 : 0;
-  expect((after[middle] satisfies [number, number])[axis] - a[axis]).toBe(12);
+  expect(
+    (defined(after[middle]) satisfies [number, number])[axis] - a[axis],
+  ).toBe(12);
   // 実行: シーケンス図の 5 人目の参加者を 2 人目の位置へドラッグする
   const order = () =>
     [...seq().querySelectorAll<HTMLElement>(".map-participant")].map(
@@ -22886,7 +22891,7 @@ const mapWireOverlaps = (figure: Element): string[] => {
       .slice(1)
       .map((...[end, index]) => ({
         wire: path.dataset["wire"] ?? "",
-        from: points[index] satisfies readonly [number, number],
+        from: defined(points[index]) satisfies readonly [number, number],
         to: end,
         index,
       }))
@@ -22903,20 +22908,26 @@ const mapWireOverlaps = (figure: Element): string[] => {
     a: (typeof segments)[number];
     b: (typeof segments)[number];
   }): number => {
-    const axis = a.from[1] === a.to[1] ? 0 : 1;
+    const axis = defined(a.from)[1] === a.to[1] ? 0 : 1;
     const other = 1 - axis;
     const straight = (s: typeof a) =>
-      s.from[other] === s.to[other] && s.from[axis] !== s.to[axis];
+      defined(s.from)[other] === s.to[other] &&
+      defined(s.from)[axis] !== s.to[axis];
     if (
       !straight(a) ||
       !straight(b) ||
-      (b.from[1] === b.to[1]) !== (axis === 0)
+      (defined(b.from)[1] === b.to[1]) !== (axis === 0)
     )
       return 0;
-    if (Math.abs(a.from[other] - b.from[other]) > 0.5) return 0;
+    if (
+      Math.abs(
+        defined(defined(a.from)[other]) - defined(defined(b.from)[other]),
+      ) > 0.5
+    )
+      return 0;
     const range = (s: typeof a) => [
-      Math.min(s.from[axis], s.to[axis]),
-      Math.max(s.from[axis], s.to[axis]),
+      Math.min(defined(s.from)[axis], s.to[axis]),
+      Math.max(defined(s.from)[axis], s.to[axis]),
     ];
     const [aMin, aMax] = unchecked<[number, number]>(range(a));
     const [bMin, bMax] = unchecked<[number, number]>(range(b));
@@ -23770,8 +23781,8 @@ test("test_normal_when_map_class_drawn", async () => {
   );
   expect(
     mapOverlaps({
-      a: diamonds[0] satisfies DOMRect,
-      b: diamonds[1] satisfies DOMRect,
+      a: defined(diamonds[0]) satisfies DOMRect,
+      b: defined(diamonds[1]) satisfies DOMRect,
     }),
   ).toBe(false);
   const cards = [
@@ -24218,7 +24229,7 @@ const mapWiresThrough = (figure: Element): string[] => {
       const point = path.getPointAtLength((length * i) / 20);
       return ctm ? new DOMPoint(point.x, point.y).matrixTransform(ctm) : point;
     });
-    const first: DOMPoint = points[0];
+    const first: DOMPoint = defined(points[0]);
     const last = defined(points.at(-1));
     const ends = nodes
       .map((node) => node.getBoundingClientRect())
@@ -26572,7 +26583,7 @@ const expectMindmapTidy = (figure: HTMLElement): void => {
       expect(child.left, children[i]).toBeGreaterThan(parentX);
     for (const [i, below] of boxes.slice(1).entries())
       expect(below.top, children[i + 1]).toBeGreaterThan(
-        (boxes[i] satisfies DOMRect).bottom,
+        (defined(boxes[i]) satisfies DOMRect).bottom,
       );
     const spans = mindmapDescendants(parent).map(boxOf);
     const top = Math.min(...spans.map((box) => box.top));
@@ -29108,7 +29119,7 @@ test("test_normal_when_map_exported", async () => {
     "図 2.svg",
   ]);
   // 検証: SVG の大きさと中身
-  const svg = await (saved[0] satisfies { blob: Blob }).blob.text();
+  const svg = await (defined(saved[0]) satisfies { blob: Blob }).blob.text();
   expect(width).toBeGreaterThan(0);
   expect(svg).toContain(`width="${size.width}"`);
   expect(svg).toContain(`height="${size.height}"`);
@@ -29122,7 +29133,9 @@ test("test_normal_when_map_exported", async () => {
   expect(svg).not.toContain("図を書き出す");
   expect(svg).not.toContain("記載の警告");
   // 検証: PNG は 2 倍の大きさ
-  const png = await createImageBitmap((saved[1] satisfies { blob: Blob }).blob);
+  const png = await createImageBitmap(
+    (defined(saved[1]) satisfies { blob: Blob }).blob,
+  );
   expect([png.width, png.height]).toEqual([size.width * 2, size.height * 2]);
   // 検証: 倍率・位置・選択が変わらず、ページの外へ要求しない
   expect(mapViewState(figure())).toBe(before);

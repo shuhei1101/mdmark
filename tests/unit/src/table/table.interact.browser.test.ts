@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
@@ -121,8 +122,8 @@ const columnCells = ({
   root: HTMLElement;
   column: number;
 }): HTMLElement[] => {
-  const head = root.querySelectorAll<HTMLElement>("thead th")[column];
-  const cells = bodyRows(root).map((row) => row.cells[column]);
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[column]);
+  const cells = bodyRows(root).map((row) => defined(row.cells[column]));
   const total = root.querySelectorAll<HTMLElement>("tfoot td")[column];
   return [head, ...cells, ...(total ? [total] : [])];
 };
@@ -964,30 +965,44 @@ test("test_attach_tables_when_pinned", async () => {
     ...root.querySelectorAll<HTMLElement>(".mdmark-table"),
   ];
   const widePins =
-    wide.querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
+    defined(wide).querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
   const narrowPins =
-    narrow.querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
+    defined(narrow).querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
   // 検証: はみ出す表にだけボタンが出て、先頭の列が留まる
   await vi.waitFor(() => {
-    expect(widePins[1].hasAttribute("hidden")).toBe(false);
+    expect(defined(widePins[1]).hasAttribute("hidden")).toBe(false);
   });
   for (const pin of narrowPins) {
     expect(pin.hasAttribute("hidden")).toBe(true);
   }
-  expect(stickyColumns(wide).slice(0, 3)).toEqual([true, false, false]);
-  expect(widePins[0].getAttribute("aria-pressed")).toBe("true");
-  expect(stickyColumns(narrow)).toEqual([false, false]);
+  expect(stickyColumns(defined(wide)).slice(0, 3)).toEqual([
+    true,
+    false,
+    false,
+  ]);
+  expect(defined(widePins[0]).getAttribute("aria-pressed")).toBe("true");
+  expect(stickyColumns(defined(narrow))).toEqual([false, false]);
   // 実行・検証: 3 列目のボタンで 3 列目だけを加えて留める
-  widePins[2].click();
-  expect(stickyColumns(wide).slice(0, 4)).toEqual([true, false, true, false]);
+  defined(widePins[2]).click();
+  expect(stickyColumns(defined(wide)).slice(0, 4)).toEqual([
+    true,
+    false,
+    true,
+    false,
+  ]);
   const firstCell =
-    wide.querySelector<HTMLTableRowElement>("tbody tr")?.cells[0];
+    defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[0];
   const thirdCell =
-    wide.querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
+    defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
   expect(thirdCell?.style.left).toBe(`${firstCell?.offsetWidth}px`);
   // 実行・検証: もう一度押すと 3 列目だけを解除する
-  widePins[2].click();
-  expect(stickyColumns(wide).slice(0, 4)).toEqual([true, false, false, false]);
+  defined(widePins[2]).click();
+  expect(stickyColumns(defined(wide)).slice(0, 4)).toEqual([
+    true,
+    false,
+    false,
+    false,
+  ]);
 });
 
 // data-pin の列だけを留め、pin の無い表は留めず、幅が広がると留めを解除する（正常系）
@@ -1009,19 +1024,24 @@ test("test_attach_tables_when_pin_specified", async () => {
   const [pinned, plain] = [
     ...root.querySelectorAll<HTMLElement>(".mdmark-table"),
   ];
-  const pins = pinned.querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
+  const pins =
+    defined(pinned).querySelectorAll<HTMLButtonElement>("button.mdmark-pin");
   // 検証: data-pin の列だけが留まる
   await vi.waitFor(() => {
-    expect(stickyColumns(pinned).slice(0, 3)).toEqual([false, true, false]);
+    expect(stickyColumns(defined(pinned)).slice(0, 3)).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
-  expect(pins[0].getAttribute("aria-pressed")).toBe("false");
-  expect(pins[1].getAttribute("aria-pressed")).toBe("true");
-  expect(plain.querySelector("button.mdmark-pin")).toBeNull();
-  expect(stickyColumns(plain).some(Boolean)).toBe(false);
+  expect(defined(pins[0]).getAttribute("aria-pressed")).toBe("false");
+  expect(defined(pins[1]).getAttribute("aria-pressed")).toBe("true");
+  expect(defined(plain).querySelector("button.mdmark-pin")).toBeNull();
+  expect(stickyColumns(defined(plain)).some(Boolean)).toBe(false);
   // 実行・検証: 幅が広がると留めを解除する
   root.style.width = "2000px";
   await vi.waitFor(() => {
-    expect(stickyColumns(pinned).some(Boolean)).toBe(false);
+    expect(stickyColumns(defined(pinned)).some(Boolean)).toBe(false);
   });
 });
 
@@ -1423,11 +1443,11 @@ test("test_attach_tables_when_columns_toggled", async () => {
   ];
   expect(hiddenAt({ root, selector: ".mdmark-table-settings" })).toBe(false);
   expect(eyes).toHaveLength(3);
-  expect(eyes[0].disabled).toBe(true);
+  expect(defined(eyes[0]).disabled).toBe(true);
   expect(document.activeElement).toBe(eyes[1]);
   // 実行・検証: 目のアイコンで 2 列目を表示して 3 列目を隠す
-  eyes[1].click();
-  eyes[2].click();
+  defined(eyes[1]).click();
+  defined(eyes[2]).click();
   for (const cell of [
     ...columnCells({ root, column: 0 }),
     ...columnCells({ root, column: 1 }),
@@ -1697,19 +1717,23 @@ test("test_attach_tables_when_row_linked", async () => {
   history.replaceState(null, "", "#みかん");
   // 実行・検証: #ID のまま付けると、閉じた表を開いて行を強調する
   detachers.push(attachTables({ root }));
-  expect(first.querySelector("details")?.hasAttribute("open")).toBe(true);
-  expect(targets()).toEqual(["みかん"]);
-  // 実行・検証: 2 つ目の表を絞り込んで #ID を変えると、絞り込みを解除して行を強調する
-  inputFilterText({ table: second, text: "ぶどう" });
-  expect(rowOf({ table: second, id: "もも" }).hasAttribute("hidden")).toBe(
+  expect(defined(first).querySelector("details")?.hasAttribute("open")).toBe(
     true,
   );
+  expect(targets()).toEqual(["みかん"]);
+  // 実行・検証: 2 つ目の表を絞り込んで #ID を変えると、絞り込みを解除して行を強調する
+  inputFilterText({ table: defined(second), text: "ぶどう" });
+  expect(
+    rowOf({ table: defined(second), id: "もも" }).hasAttribute("hidden"),
+  ).toBe(true);
   location.hash = "#もも";
   await vi.waitFor(() => {
     expect(targets()).toEqual(["もも"]);
   });
   for (const id of ["ぶどう", "もも", "なし"]) {
-    expect(rowOf({ table: second, id }).hasAttribute("hidden")).toBe(false);
+    expect(rowOf({ table: defined(second), id }).hasAttribute("hidden")).toBe(
+      false,
+    );
   }
   // 実行・検証: まとめた HTML の # の構造でも行を指す
   location.hash = "#/a.md#%E3%81%BF%E3%81%8B%E3%82%93";
@@ -2007,7 +2031,7 @@ test("test_attach_tables_when_nested_table", async () => {
     ".mdmark-filter-drawer",
   );
   expect(nestedDrawers).toHaveLength(1);
-  expect(nestedDrawers[0].hasAttribute("hidden")).toBe(true);
+  expect(defined(nestedDrawers[0]).hasAttribute("hidden")).toBe(true);
   // 検証: 中の表の囲みに親の表のドロワーが配置されない
   expect(nested.querySelector(`[id="${controls}"]`)).toBeNull();
 });
@@ -2174,9 +2198,9 @@ test("test_attach_tables_when_row_header_pinned", async () => {
   if (!cells) {
     throw new Error("本文の行が無い");
   }
-  expect(getComputedStyle(cells[0]).position).toBe("sticky");
-  expect(getComputedStyle(cells[1]).position).toBe("sticky");
-  expect(getComputedStyle(cells[2]).position).not.toBe("sticky");
+  expect(getComputedStyle(defined(cells[0])).position).toBe("sticky");
+  expect(getComputedStyle(defined(cells[1])).position).toBe("sticky");
+  expect(getComputedStyle(defined(cells[2])).position).not.toBe("sticky");
 });
 
 // 留めた列より左を表示している間は、留めた列を右端に並べて留める（正常系）
@@ -2198,8 +2222,8 @@ test("test_attach_tables_when_pinned_at_end", async () => {
   });
   // 実行: 右端までスクロールして 8・9 列目を押し、左端まで戻す
   scroller.scrollLeft = scroller.scrollWidth;
-  pins[7].click();
-  pins[8].click();
+  defined(pins[7]).click();
+  defined(pins[8]).click();
   scroller.scrollLeft = 0;
   scroller.dispatchEvent(new Event("scroll"));
   // 検証
@@ -2207,20 +2231,24 @@ test("test_attach_tables_when_pinned_at_end", async () => {
   if (!cells) {
     throw new Error("本文の行が無い");
   }
-  expect(cells[7].style.right).toBe(`${cells[8].offsetWidth}px`);
-  expect(cells[8].style.right).toBe("0px");
+  expect(defined(cells[7]).style.right).toBe(
+    `${defined(cells[8]).offsetWidth}px`,
+  );
+  expect(defined(cells[8]).style.right).toBe("0px");
   // 表を包む要素の見えている範囲の右端（縦のスクロールバーを除く）
   const visibleRight =
     scroller.getBoundingClientRect().left +
     scroller.clientLeft +
     scroller.clientWidth;
   await vi.waitFor(() => {
-    expect(Math.round(cells[8].getBoundingClientRect().right)).toBe(
+    expect(Math.round(defined(cells[8]).getBoundingClientRect().right)).toBe(
       Math.round(visibleRight),
     );
   });
-  expect(cells[7].classList.contains("is-pinned-edge-end")).toBe(true);
-  expect(cells[8].classList.contains("is-pinned-edge-end")).toBe(false);
+  expect(defined(cells[7]).classList.contains("is-pinned-edge-end")).toBe(true);
+  expect(defined(cells[8]).classList.contains("is-pinned-edge-end")).toBe(
+    false,
+  );
 });
 
 // pinMode: through の表は押した列までを左端に留め、押した列のボタンだけを押した状態にする（正常系）
@@ -2241,22 +2269,22 @@ test("test_attach_tables_when_pinned_through", async () => {
     expect(pins[2]?.hasAttribute("hidden")).toBe(false);
   });
   // 実行: 3 列目を押す
-  pins[2].click();
+  defined(pins[2]).click();
   // 検証
   expect(stickyColumns(table).slice(0, 4)).toEqual([true, true, true, false]);
   const cells = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells;
-  expect(cells?.[0].style.right).toBe("");
+  expect(defined(cells?.[0]).style.right).toBe("");
   expect([...pins].map((pin) => pin.getAttribute("aria-pressed"))).toEqual([
     "false",
     "false",
     "true",
     ...Array.from({ length: 7 }, () => "false"),
   ]);
-  expect(pins[2].getAttribute("aria-label")).toBe(
+  expect(defined(pins[2]).getAttribute("aria-label")).toBe(
     "「とても長い列の名前3」の列までピン止め",
   );
   // 実行・検証: もう一度押すと全て解除する
-  pins[2].click();
+  defined(pins[2]).click();
   expect(stickyColumns(table).some(Boolean)).toBe(false);
 });
 
@@ -2313,8 +2341,8 @@ test("test_attach_tables_when_pinned_exceed_visible_width", async () => {
     scroller.clientWidth,
   );
   // 実行: 3 列目と 9 列目を押す
-  pins[2].click();
-  pins[8].click();
+  defined(pins[2]).click();
+  defined(pins[8]).click();
   // 検証
   const cells = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells;
   if (!cells) {
@@ -2331,31 +2359,33 @@ test("test_attach_tables_when_pinned_exceed_visible_width", async () => {
     false,
     false,
   ]);
-  expect(cells[8].style.left).toBe("");
-  expect(cells[8].style.right).toBe("");
-  expect(pins[8].getAttribute("aria-pressed")).toBe("true");
-  expect(pins[8].classList.contains("is-unpinned")).toBe(true);
-  expect(pins[8].getAttribute("aria-label")).toBe(
+  expect(defined(cells[8]).style.left).toBe("");
+  expect(defined(cells[8]).style.right).toBe("");
+  expect(defined(pins[8]).getAttribute("aria-pressed")).toBe("true");
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
+  expect(defined(pins[8]).getAttribute("aria-label")).toBe(
     `「列名9」の列をピン止め${UNPINNED_SUFFIX}`,
   );
-  expect(pins[8].getAttribute("title")).toBe(
+  expect(defined(pins[8]).getAttribute("title")).toBe(
     `「列名9」の列をピン止め${UNPINNED_SUFFIX}`,
   );
-  expect(pins[0].classList.contains("is-unpinned")).toBe(false);
-  expect(pins[2].classList.contains("is-unpinned")).toBe(false);
+  expect(defined(pins[0]).classList.contains("is-unpinned")).toBe(false);
+  expect(defined(pins[2]).classList.contains("is-unpinned")).toBe(false);
   // 実行・検証: 幅を広げると 9 列目も留まる
   setRootWidth({ root, width: 800 });
   await vi.waitFor(() => {
-    expect(getComputedStyle(cells[8]).position).toBe("sticky");
+    expect(getComputedStyle(defined(cells[8])).position).toBe("sticky");
   });
-  expect(pins[8].classList.contains("is-unpinned")).toBe(false);
-  expect(pins[8].getAttribute("aria-label")).toBe("「列名9」の列をピン止め");
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(false);
+  expect(defined(pins[8]).getAttribute("aria-label")).toBe(
+    "「列名9」の列をピン止め",
+  );
   // 実行・検証: 幅を戻すと 9 列目は再び留まらない
   setRootWidth({ root, width: 390 });
   await vi.waitFor(() => {
-    expect(getComputedStyle(cells[8]).position).not.toBe("sticky");
+    expect(getComputedStyle(defined(cells[8])).position).not.toBe("sticky");
   });
-  expect(pins[8].classList.contains("is-unpinned")).toBe(true);
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
 });
 
 // through の表は、押した列までのうち収まる列だけを留め、押した列のボタンを留まっていない状態にする（正常系）
@@ -2379,7 +2409,7 @@ test("test_attach_tables_when_pinned_through_exceed_visible_width", async () => 
     scroller.clientWidth,
   );
   // 実行
-  pins[2].click();
+  defined(pins[2]).click();
   // 検証
   expect(stickyColumns(table).slice(0, 4)).toEqual([true, true, false, false]);
   expect([...pins].map((pin) => pin.getAttribute("aria-pressed"))).toEqual([
@@ -2391,7 +2421,7 @@ test("test_attach_tables_when_pinned_through_exceed_visible_width", async () => 
   expect([...pins].map((pin) => pin.classList.contains("is-unpinned"))).toEqual(
     [false, false, true, ...Array.from({ length: 7 }, () => false)],
   );
-  expect(pins[2].getAttribute("aria-label")).toBe(
+  expect(defined(pins[2]).getAttribute("aria-label")).toBe(
     `「列名3」の列までピン止め${UNPINNED_SUFFIX}`,
   );
 });
@@ -2430,46 +2460,50 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   await vi.waitFor(() => {
     expect(pins[8]?.hasAttribute("hidden")).toBe(false);
   });
-  pins[2].click();
-  pins[8].click();
-  handles[2].focus();
+  defined(pins[2]).click();
+  defined(pins[8]).click();
+  defined(handles[2]).focus();
   // 検証: 狭める前は 3 列の合計が見えている幅を超え、9 列目は留まらず、3 列目の今の幅が上限を超えるため aria-valuemax は今の幅
-  const limit = Math.floor(scroller.clientWidth - heads[0].offsetWidth);
+  const limit = Math.floor(
+    scroller.clientWidth - defined(heads[0]).offsetWidth,
+  );
   expect(headWidths({ table, columns: [0, 2, 8] })).toBeGreaterThan(
     scroller.clientWidth,
   );
-  expect(pins[8].classList.contains("is-unpinned")).toBe(true);
-  expect(heads[2].offsetWidth).toBeGreaterThan(limit);
-  expect(handles[2].getAttribute("aria-valuemax")).toBe(
-    handles[2].getAttribute("aria-valuenow"),
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
+  expect(defined(heads[2]).offsetWidth).toBeGreaterThan(limit);
+  expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(
+    defined(handles[2]).getAttribute("aria-valuenow"),
   );
   // 実行: ← キーを 1 回押す
-  pressResizeKey({ handle: handles[2], key: "ArrowLeft" });
+  pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
   // 検証: 3 列目は上限に収まり、上限は 1 列目の幅だけを引く（9 列目の幅は引かない）
-  expect(heads[2].offsetWidth).toBe(limit);
-  expect(handles[2].getAttribute("aria-valuemax")).toBe(String(limit));
+  expect(defined(heads[2]).offsetWidth).toBe(limit);
+  expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(String(limit));
   // 実行: 3 列目を列の最小幅まで狭める
   for (let i = 0; i < 200; i += 1) {
     if (
-      handles[2].getAttribute("aria-valuenow") ===
-      handles[2].getAttribute("aria-valuemin")
+      defined(handles[2]).getAttribute("aria-valuenow") ===
+      defined(handles[2]).getAttribute("aria-valuemin")
     ) {
       break;
     }
-    pressResizeKey({ handle: handles[2], key: "ArrowLeft" });
+    pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
   }
   // 検証: 収まり、9 列目が留まる
-  expect(handles[2].getAttribute("aria-valuenow")).toBe(
-    handles[2].getAttribute("aria-valuemin"),
+  expect(defined(handles[2]).getAttribute("aria-valuenow")).toBe(
+    defined(handles[2]).getAttribute("aria-valuemin"),
   );
   expect(headWidths({ table, columns: [0, 2, 8] })).toBeLessThanOrEqual(
     scroller.clientWidth,
   );
   const cells = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells;
   await vi.waitFor(() => {
-    expect(cells && getComputedStyle(cells[8]).position).toBe("sticky");
+    expect(cells && getComputedStyle(defined(cells[8])).position).toBe(
+      "sticky",
+    );
   });
-  expect(pins[8].classList.contains("is-unpinned")).toBe(false);
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(false);
 });
 
 // 結合した見出しの下の 1 列だけを留めると、結合したセルは留めない（正常系）
@@ -2514,8 +2548,10 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
     throw new Error("セルが無い");
   }
   expect(getComputedStyle(defaultHead).position).toBe("sticky");
-  expect(getComputedStyle(cells[2]).position).toBe("sticky");
-  expect(cells[2].style.left).toBe(`${cells[0].offsetWidth}px`);
+  expect(getComputedStyle(defined(cells[2])).position).toBe("sticky");
+  expect(defined(cells[2]).style.left).toBe(
+    `${defined(cells[0]).offsetWidth}px`,
+  );
   const groupHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"),
   ].find((cell) => cell.textContent?.includes("設定"));
@@ -3110,34 +3146,34 @@ test("test_attach_tables_when_column_resized", async () => {
   await vi.waitFor(() => {
     expect(pins[2]?.hasAttribute("hidden")).toBe(false);
   });
-  pins[2].click();
+  defined(pins[2]).click();
   // 実行: 1 列目のつまみで → を押す
-  pressResizeKey({ handle: handles[0], key: "ArrowRight" });
+  pressResizeKey({ handle: defined(handles[0]), key: "ArrowRight" });
   // 検証: 3 列目は広げた 1 列目の右に留まる
   const third = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
-  expect(third?.style.left).toBe(`${heads[0].offsetWidth}px`);
+  expect(third?.style.left).toBe(`${defined(heads[0]).offsetWidth}px`);
   // 実行: 1 列目のつまみを右へ 2000px ドラッグする
-  const rect = handles[0].getBoundingClientRect();
+  const rect = defined(handles[0]).getBoundingClientRect();
   const init = { bubbles: true, cancelable: true, pointerId: 1 };
-  handles[0].dispatchEvent(
+  defined(handles[0]).dispatchEvent(
     new PointerEvent("pointerdown", { ...init, clientX: rect.left }),
   );
-  handles[0].dispatchEvent(
+  defined(handles[0]).dispatchEvent(
     new PointerEvent("pointermove", { ...init, clientX: rect.left + 2000 }),
   );
-  handles[0].dispatchEvent(
+  defined(handles[0]).dispatchEvent(
     new PointerEvent("pointerup", { ...init, clientX: rect.left + 2000 }),
   );
   // 検証: 上限で止まる
-  expect(heads[0].offsetWidth).toBeLessThanOrEqual(
-    scroll.clientWidth - heads[2].offsetWidth,
+  expect(defined(heads[0]).offsetWidth).toBeLessThanOrEqual(
+    scroll.clientWidth - defined(heads[2]).offsetWidth,
   );
-  expect(handles[0].getAttribute("aria-valuenow")).toBe(
-    handles[0].getAttribute("aria-valuemax"),
+  expect(defined(handles[0]).getAttribute("aria-valuenow")).toBe(
+    defined(handles[0]).getAttribute("aria-valuemax"),
   ); // 実行・検証: 3 列目のつまみにフォーカスすると、広げた 1 列目の幅を引いた上限になる
-  handles[2].focus();
-  expect(handles[2].getAttribute("aria-valuemax")).toBe(
-    String(Math.floor(scroll.clientWidth - heads[0].offsetWidth)),
+  defined(handles[2]).focus();
+  expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(
+    String(Math.floor(scroll.clientWidth - defined(heads[0]).offsetWidth)),
   );
 });
 
@@ -3190,7 +3226,9 @@ test("test_attach_tables_when_auto_width", async () => {
   ).toBeNull();
   expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
   await vi.waitFor(() => {
-    expect(getComputedStyle(table.rows[1].cells[0]).position).toBe("sticky");
+    expect(
+      getComputedStyle(defined(defined(table.rows[1]).cells[0])).position,
+    ).toBe("sticky");
   });
 });
 
@@ -3292,7 +3330,7 @@ const keyedTable = async (
     features: ["sort", "pin", "filter", "columns"],
     columns: columns.map((column) => column.title),
     columnKeys: columns.map((column) => column.key),
-    rows: values["title"].map((...[_, row]) =>
+    rows: defined(values["title"]).map((...[_, row]) =>
       columns.map((column) => values[column.key]?.[row] ?? ""),
     ),
     filters: columns.flatMap((...[column, index]) =>

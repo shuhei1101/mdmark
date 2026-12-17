@@ -2,7 +2,6 @@ import { createRequire } from "node:module";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
-import { unchecked } from "../../unchecked.ts";
 import {
   contrastRatio,
   countColorPixels,

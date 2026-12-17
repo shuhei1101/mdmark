@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { LibraryEntry } from "../../../src/config.ts";
 import type { MdmarkExtension } from "../../../src/extensions.ts";
 import type { ImportModule, LibraryModule } from "../../../src/libraries.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 
 /** 読み込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -92,8 +93,8 @@ test("test_load_libraries", async () => {
   });
   expect(draw).toHaveBeenCalledWith({ slot: second, options: {} });
   for (const slot of [first, second]) {
-    expect(slot.hasAttribute("role")).toBe(false);
-    expect(slot.hasAttribute("data-mdmark-drawn")).toBe(true);
+    expect(defined(slot).hasAttribute("role")).toBe(false);
+    expect(defined(slot).hasAttribute("data-mdmark-drawn")).toBe(true);
   }
 });
 

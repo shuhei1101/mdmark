@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as MarginModule from "../../../../src/comments/margin.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -66,7 +67,7 @@ const lineCenter = ({
   content: HTMLElement;
 }): number => {
   const margin = content.nextElementSibling as HTMLElement;
-  const rect: DOMRect = target.getClientRects()[0];
+  const rect: DOMRect = defined(target.getClientRects()[0]);
   return rect.top - margin.getBoundingClientRect().top + rect.height / 2;
 };
 
