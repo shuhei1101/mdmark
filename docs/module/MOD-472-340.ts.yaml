@@ -499,7 +499,7 @@ functions:
     container: scripts/storybook-render.ts
     kind: 関数
     scope: internal
-    summary: '`usableAliases` に値 1 つの並びを指定して、1 件が返却される値だけを真にする（索引の用語の確認は `src/knowledge/aliases.ts` と同じ）'
+    summary: '`objectOf` で、`alias_type`（`ALIAS_TYPES` から `env` を除いた値）・`id`・`name`（文字）・`aliases`（文字の並び）と、省略できる `description`・`command`・`cwd`・`url`・`skill`・`tool`・`path`・`replacement`・`row`（文字）・`related`・`avoid`（文字の並び）・`details`（`title`・`href` が文字のオブジェクトの並び）の全てのキーを確認する（`src/knowledge/aliases.ts`）'
     args:
       - name: value
         type: unknown
@@ -509,7 +509,10 @@ functions:
       type: 'value is MdmarkAlias'
       description: 判定を満たせば `true`
     callees:
-      - 'MOD-472-260#functions[usableAliases]'
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[isString]'
   - name: isSideTocHeading
     title: 'SideTocHeading か'
     container: scripts/storybook-render.ts
@@ -692,7 +695,7 @@ notes:
     | `string[]`・`string[][]`・`Record<string, string>` | `arrayOf(isString)`・`arrayOf(arrayOf(isString))`・`recordOf(isString)` | 既存（`MOD-938-1`） |
     | 書いた場所で決めたオブジェクトの型（`{ del: number; add: number }`・`{ id: string; value: string }`・`{ lang: string; code: string }`・`{ message: number }`・`{ nodes: string[] }`・`{ nodes: string[]; wires: string[] }`・`{ term: string; meaning?: string }`・`{ top: number; height: number }`・`Array<{ id: string; label: string; icon: string }>`・`Array<{ number: number; html: string }>`・脚注の `Array<{ number; html; refCount; refs? }>`・`Array<{ quote: string; body: string }>`・`Array<{ title: string; href: string }>`・`Array<{ wire: string; direction: "forward" \| "both" }>`） | 呼び出しの場所で、型の全てのキーを `objectOf` で確認する判定の関数を作り、配列は `arrayOf` に指定する | 新規作成（呼び出しの場所） |
     | `AxisGridSelection`・`CardGridItem[]`・`CodeLine[]`・`CommentListEntry[]`・`DiffMinimapMark[]`・`DocListItem[]`・`MapErFanout[]`・`MapOverride["ends"]`・`MdmarkIconNode`・`SideTocHeading[]`・`TableOptions`・`TermTipDoc[]`・`TocHeading[]`・`TreeNode[]`・`WarningItem[]`・`Parameters<typeof renderView>[0]`・`Parameters<typeof renderRevisionPicker>[0]["revisions"]` | `functions` の `isAxisGridSelection`・`isCardGridItem`・`isCodeLine`・`isCommentListEntry`・`isDiffMinimapMark`・`isDocListItem`・`isMapErFanout`・`isMapEnds`・`isMdmarkIconNode`・`isSideTocHeading`・`isTableOptions`・`isTermTipDoc`・`isTocHeading`・`isTreeNode`・`isWarningItem`・`isViewArgs`・`isDiffRevision`（配列は `arrayOf` に指定する） | 新規作成（このファイル） |
-    | `MdmarkAlias` | `isMdmarkAliasValue` | 新規作成（既存の `usableAliases` で確認する） |
+    | `MdmarkAlias` | `isMdmarkAliasValue` | 新規作成（このファイル） |
     | `MdmarkChartDefinition`・`MdmarkParamDefinition` | `isChartDefinitionValue`・`isParamDefinitionValue` | 新規作成（既存の `checkDefinitionValue` で確認する） |
     | `HLJSApi`・`LanguageFn`（`createRequire` で読み込んだ highlight.js） | 判定の関数を使用せず、`highlight.js/lib/core` と `SYNTAX_LANGUAGE_MODULES` の言語を静的に import し、`createRequire` を削除する | 新規作成（`SYNTAX_LANGUAGE_MODULES`） |
     | `T`（`jsonObject`・`sampleDefinition` の中の呼び出し） | 呼び出し元から受けた `is` をそのまま指定する | - |
