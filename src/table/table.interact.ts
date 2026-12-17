@@ -453,12 +453,16 @@ const createPaging = ({
 const ownElements = <T extends Element>({
   wrapper,
   selector,
+  type,
 }: {
   wrapper: HTMLElement;
   selector: string;
+  /** 返却する要素の種類（`instanceof` で確認し、違う種類の要素は除く） */
+  type: abstract new () => T;
 }): T[] => {
-  return [...wrapper.querySelectorAll<T>(selector)].filter(
-    (element) => element.closest(".mdmark-table") === wrapper,
+  return [...wrapper.querySelectorAll(selector)].filter(
+    (element): element is T =>
+      element instanceof type && element.closest(".mdmark-table") === wrapper,
   );
 };
 
@@ -470,11 +474,11 @@ const ownElement = <T extends Element>({
 }: {
   wrapper: HTMLElement;
   selector: string;
-  /** 返却する要素の種類（`instanceof` で確認する。違う種類なら `null`） */
+  /** 返却する要素の種類（`instanceof` で確認し、違う種類の要素は除く） */
   type: abstract new () => T;
 }): T | null => {
-  const [found] = ownElements({ wrapper, selector });
-  return found instanceof type ? found : null;
+  const [found] = ownElements({ wrapper, selector, type });
+  return found ?? null;
 };
 
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
@@ -943,7 +947,8 @@ const insertHeadTools = ({
       wrapper.insertAdjacentHTML("beforeend", parts.drawer);
     }
   });
-  for (const drawer of ownElements<HTMLElement>({
+  for (const drawer of ownElements({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-filter-drawer",
   })) {
@@ -1073,7 +1078,8 @@ export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
   if (!button) {
     return;
   }
-  for (const panel of ownElements<HTMLElement>({
+  for (const panel of ownElements({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-table-menu-panel, .mdmark-table-settings",
   })) {
@@ -1204,7 +1210,8 @@ const attachTable = ({
     for (const submenu of submenus) {
       submenu.hidden = true;
     }
-    for (const item of ownElements<HTMLElement>({
+    for (const item of ownElements({
+      type: HTMLElement,
       wrapper,
       selector: ".mdmark-table-menu-item[aria-expanded]",
     })) {
@@ -1944,7 +1951,8 @@ const attachTable = ({
   /** 表が横にはみ出すときだけピン止めのボタンを出す */
   const updatePinVisibility = (): void => {
     const overflow = isOverflowing();
-    for (const pin of ownElements<HTMLElement>({
+    for (const pin of ownElements({
+      type: HTMLElement,
       wrapper,
       selector: ".mdmark-pin",
     })) {
