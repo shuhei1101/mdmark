@@ -60,7 +60,7 @@ docs:
 scope_out:
   - item: ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反の修正
     reason: 要望は既存の違反を減る方向にしか動かない記録に入れることで、修正は含まない。修正は今回作る記録を前提にする
-    plan: to_file
+    plan: '#945'
   - item: import-linter と ty の導入
     reason: Python は docs/pr/ のスクリプトだけで、依存の向きを持つパッケージが無い。ty は合否に使用しない試験的な型検査で、要望に含まれない
     plan: none
