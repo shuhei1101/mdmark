@@ -60,3 +60,6 @@ scope_out:
   - item: import-linter と ty の導入
     reason: Python は docs/pr/ のスクリプトだけで、依存の向きを持つパッケージが無い。ty は合否に使用しない試験的な型検査で、要望に含まれない
     plan: none
+  - item: 拡張の雛形（templates/extensions/example.ts・example.js）の draw が今の MdmarkExtensionModule の引数の構造と合わず、雛形の tsconfig で型検査に通らない（TS2322・TS7006）
+    reason: origin/develop の雛形と tsconfig でも同じ誤りが出る既存の不具合で、今回のオプションが出した TS4111 だけをこの作業 PR で修正した
+    plan: '#944'

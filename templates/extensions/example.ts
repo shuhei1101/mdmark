@@ -7,7 +7,7 @@ const extension: MdmarkExtension = {
   directive: "greet",
   load: async () => ({
     draw(slot: HTMLElement, value: MdmarkMarkArgs): void {
-      slot.textContent = `こんにちは、${String(value.options.target ?? "")}`;
+      slot.textContent = `こんにちは、${String(value.options["target"] ?? "")}`;
     },
   }),
 };

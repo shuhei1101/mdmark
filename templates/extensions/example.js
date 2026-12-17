@@ -8,7 +8,7 @@ export default {
   directive: "greet",
   load: async () => ({
     draw(slot, value) {
-      slot.textContent = `こんにちは、${String(value.options.target ?? "")}`;
+      slot.textContent = `こんにちは、${String(value.options["target"] ?? "")}`;
     },
   }),
 };
