@@ -41,7 +41,7 @@ notes:
     | --- | --- | --- | --- |
     | 除外の一覧 `tools/eslint/eslint-suppressions.json` | suppress・除外の一覧・eslint-disable | 設計書・コードに ESLint の違反を除外する一覧は無い（`suppress` はクリックの抑止の変数だけ） | 新規作成する |
   引数の受け方: '引数が 2 つ以上の関数は、モジュール構成の引数の表の 1 行目に `params`（引数をまとめたオブジェクト）を配置し、引数を `params.{名前}` の行にする。コードでは `params` の名前を付けずに分割代入して受ける（`({ a, b }: { a: A; b: B })`）。引数の表に 2 つ以上の引数が並ぶ関数は、`外部が引数を決めるコールバック` の関数だけにする。型の文字列の関数型も、引数が 2 つ以上なら `({ a, b }: { a: A; b: B }) => R` と 1 つのオブジェクトで受ける（外部のライブラリが決める型を除く）'
-  tsconfig: 'ルート（`tsconfig.json`。`tsconfig.dist.json` は `extends` で受け継ぐ）・`vscode/tsconfig.json`・雛形（`templates/tsconfig.json`・`templates/js/tsconfig.json`）の `compilerOptions` は、`strict: true` に加えて `noUncheckedIndexedAccess`・`exactOptionalPropertyTypes`・`noImplicitOverride`・`noPropertyAccessFromIndexSignature`・`noUnusedLocals`・`noUnusedParameters`・`noFallthroughCasesInSwitch`・`forceConsistentCasingInFileNames` を `true` にする。tsc の違反は除外の一覧を持たず、オプションを入れる commit で修正して 0 件にする'
+  tsconfig: 'ルート（`tsconfig.json`。`tsconfig.dist.json` は `extends` で受け継ぐ）・`vscode/tsconfig.json`・雛形（`templates/tsconfig.json`・`templates/js/tsconfig.json`）の `compilerOptions` は、`strict: true` に加えて `noUncheckedIndexedAccess`・`exactOptionalPropertyTypes`・`noImplicitOverride`・`noPropertyAccessFromIndexSignature`・`noUnusedLocals`・`noUnusedParameters`・`noFallthroughCasesInSwitch`・`forceConsistentCasingInFileNames` を `true` にする。tsc の違反は除外の一覧を持たず、オプションを入れる commit で修正して 0 件にする。Biome の `complexity.useLiteralKeys` は `biome.json` で off にする（`noPropertyAccessFromIndexSignature` が求めるブラケット記法を、反対のドット記法へ戻す修正を案内するため）'
 tags:
   - name: topic:検査
     main: true
