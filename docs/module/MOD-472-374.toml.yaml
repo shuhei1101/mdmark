@@ -18,7 +18,7 @@ constants:
       - key: tool.ruff.lint.ignore
         value: '`E501`・`RUF001`・`RUF002`・`RUF003`'
       - key: tool.ruff.lint.per-file-ignores
-        value: '`"docs/pr/**/*.py"` の行に `T20`（反映作業のスクリプトは結果を print で出す）と `S603`・`S607`（利用者の環境の PATH の git・uv・npm を、スクリプトが組んだ引数で呼ぶ。`S603` は引数が定数でない全ての呼び出しを、`S607` はコマンドを名前で呼ぶ全ての呼び出しを指す）を持つ。既存の違反を記録するときは、そのファイルの行（ファイルのパスと、そのファイルが違反する規則のコードの並び）を加える'
+        value: '`"docs/pr/**/*.py"` の行に `T20`（反映作業のスクリプトは結果を print で出す）と `S603`（利用者の環境の git・gh を、スクリプトが組んだ引数で呼ぶ。`S603` は引数が定数でない全ての呼び出しを指す）を持つ。コマンドは `shutil.which` で完全なパスに解決して呼び（`S607`）、見つからなければ例外を投げる。既存の違反を記録するときは、そのファイルの行（ファイルのパスと、そのファイルが違反する規則のコードの並び）を加える'
       - key: tool.ruff.format
         value: '`quote-style = "double"`・`indent-style = "space"`。整形の検査（`ruff format --check`）は除外を持たず、既存のスクリプトは設定を入れる commit で `ruff format` で整形する'
       - key: tool.pyright
