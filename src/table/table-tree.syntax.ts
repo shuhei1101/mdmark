@@ -511,9 +511,12 @@ const findRole = ({
   const { from, step, role } = search;
   for (let index = from; index >= 0 && index < tokens.length; index += step) {
     if (
-      (defined(tokens[index]?.meta) satisfies { role?: string } | null)?.[
-        "role"
-      ] === role
+      (
+        tokens[index]?.meta satisfies
+          | { role?: string | undefined }
+          | null
+          | undefined
+      )?.["role"] === role
     ) {
       return index;
     }

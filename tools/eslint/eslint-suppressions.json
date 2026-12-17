@@ -1517,9 +1517,6 @@
     }
   },
   "src/table/table-tree.syntax.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     },
