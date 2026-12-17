@@ -17,4 +17,4 @@
 
 ## テスト結果
 
-なし
+`tsc --noEmit -p vscode` は 0 件（[ライブラリ本体の計画書](./ライブラリ本体.mark.md)の lint のログ）。拡張機能の単体テストはルートの `unit` プロジェクト（`tests/unit/vscode/`）に含まれ、全件 pass した。拡張機能ホストの結合テスト（`vscode/tests/integration/`）は、`release.test.ts` の型の記載だけを変えたため回していない

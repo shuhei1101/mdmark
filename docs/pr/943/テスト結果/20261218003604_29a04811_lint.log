@@ -1,0 +1,446 @@
+$ (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1; exit $rc)
+
+> lint
+> biome check .
+
+.storybook/main.ts:5:34 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    4 │ // 環境変数 `STORYBOOK_ALLOWED_HOSTS` をカンマで区切ったもの（無ければ持たない）
+  > 5 │ const allowedHosts = process.env["STORYBOOK_ALLOWED_HOSTS"]?.split(",");
+      │                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ 
+    7 │ /** 部品の HTML を返却する描画のインターフェース（scripts/storybook-render.ts）の origin */
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     3  3 │   
+     4  4 │   // 環境変数 `STORYBOOK_ALLOWED_HOSTS` をカンマで区切ったもの（無ければ持たない）
+     5    │ - const·allowedHosts·=·process.env["STORYBOOK_ALLOWED_HOSTS"]?.split(",");
+        5 │ + const·allowedHosts·=·process.env.STORYBOOK_ALLOWED_HOSTS?.split(",");
+     6  6 │   
+     7  7 │   /** 部品の HTML を返却する描画のインターフェース（scripts/storybook-render.ts）の origin */
+  
+
+.storybook/main.ts:8:34 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+     7 │ /** 部品の HTML を返却する描画のインターフェース（scripts/storybook-render.ts）の origin */
+   > 8 │ const renderOrigin = process.env["RENDER_ORIGIN"];
+       │                                  ^^^^^^^^^^^^^^^
+     9 │ if (renderOrigin === undefined) {
+    10 │   throw new Error(
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     6  6 │   
+     7  7 │   /** 部品の HTML を返却する描画のインターフェース（scripts/storybook-render.ts）の origin */
+     8    │ - const·renderOrigin·=·process.env["RENDER_ORIGIN"];
+        8 │ + const·renderOrigin·=·process.env.RENDER_ORIGIN;
+     9  9 │   if (renderOrigin === undefined) {
+    10 10 │     throw new Error(
+  
+
+.storybook/preview.tsx:46:24 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    44 │       root.querySelector(".mdmark-diagram-title")?.textContent ?? "";
+    45 │     const heights = new Map<string, number>();
+  > 46 │     if (marker.dataset["storyHeight"]) {
+       │                        ^^^^^^^^^^^^^
+    47 │       heights.set(`0:${title}`, Number(marker.dataset["storyHeight"]));
+    48 │     }
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     44  44 │         root.querySelector(".mdmark-diagram-title")?.textContent ?? "";
+     45  45 │       const heights = new Map<string, number>();
+     46     │ - ····if·(marker.dataset["storyHeight"])·{
+         46 │ + ····if·(marker.dataset.storyHeight)·{
+     47  47 │         heights.set(`0:${title}`, Number(marker.dataset["storyHeight"]));
+     48  48 │       }
+  
+
+.storybook/preview.tsx:47:55 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    45 │     const heights = new Map<string, number>();
+    46 │     if (marker.dataset["storyHeight"]) {
+  > 47 │       heights.set(`0:${title}`, Number(marker.dataset["storyHeight"]));
+       │                                                       ^^^^^^^^^^^^^
+    48 │     }
+    49 │     const { attachDiagrams } = await import(
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     45  45 │       const heights = new Map<string, number>();
+     46  46 │       if (marker.dataset["storyHeight"]) {
+     47     │ - ······heights.set(`0:${title}`,·Number(marker.dataset["storyHeight"]));
+         47 │ + ······heights.set(`0:${title}`,·Number(marker.dataset.storyHeight));
+     48  48 │       }
+     49  49 │       const { attachDiagrams } = await import(
+  
+
+.storybook/preview.tsx:53:24 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    51 │     );
+    52 │     attachDiagrams({ root, placement: "bottom", heights });
+  > 53 │     if (marker.dataset["storyFocus"]) {
+       │                        ^^^^^^^^^^^^
+    54 │       root.querySelector<HTMLElement>(marker.dataset["storyFocus"])?.focus();
+    55 │     }
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     51  51 │       );
+     52  52 │       attachDiagrams({ root, placement: "bottom", heights });
+     53     │ - ····if·(marker.dataset["storyFocus"])·{
+         53 │ + ····if·(marker.dataset.storyFocus)·{
+     54  54 │         root.querySelector<HTMLElement>(marker.dataset["storyFocus"])?.focus();
+     55  55 │       }
+  
+
+.storybook/preview.tsx:54:54 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    52 │     attachDiagrams({ root, placement: "bottom", heights });
+    53 │     if (marker.dataset["storyFocus"]) {
+  > 54 │       root.querySelector<HTMLElement>(marker.dataset["storyFocus"])?.focus();
+       │                                                      ^^^^^^^^^^^^
+    55 │     }
+    56 │   }
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     52  52 │       attachDiagrams({ root, placement: "bottom", heights });
+     53  53 │       if (marker.dataset["storyFocus"]) {
+     54     │ - ······root.querySelector<HTMLElement>(marker.dataset["storyFocus"])?.focus();
+         54 │ + ······root.querySelector<HTMLElement>(marker.dataset.storyFocus)?.focus();
+     55  55 │       }
+     56  56 │     }
+  
+
+.storybook/preview.tsx:83:24 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    81 │       ".mdmark-media-resize",
+    82 │     );
+  > 83 │     if (marker.dataset["storyMediaResize"] === "focus") {
+       │                        ^^^^^^^^^^^^^^^^^^
+    84 │       handle?.focus();
+    85 │     }
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     81  81 │         ".mdmark-media-resize",
+     82  82 │       );
+     83     │ - ····if·(marker.dataset["storyMediaResize"]·===·"focus")·{
+         83 │ + ····if·(marker.dataset.storyMediaResize·===·"focus")·{
+     84  84 │         handle?.focus();
+     85  85 │       }
+  
+
+.storybook/preview.tsx:155:18 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    153 │       const scrollLeft = wrapper.closest<HTMLElement>(
+    154 │         "[data-story-scroll-left]",
+  > 155 │       )?.dataset["storyScrollLeft"];
+        │                  ^^^^^^^^^^^^^^^^^
+    156 │       if (scrollLeft !== undefined && scroller) {
+    157 │         scroller.scrollLeft = Number(scrollLeft);
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    153 153 │         const scrollLeft = wrapper.closest<HTMLElement>(
+    154 154 │           "[data-story-scroll-left]",
+    155     │ - ······)?.dataset["storyScrollLeft"];
+        155 │ + ······)?.dataset.storyScrollLeft;
+    156 156 │         if (scrollLeft !== undefined && scroller) {
+    157 157 │           scroller.scrollLeft = Number(scrollLeft);
+  
+
+.storybook/vscode-theme.tsx:49:21 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    47 │   }
+    48 │   const scheme: Scheme =
+  > 49 │     context.globals["scheme"] === "dark" ? "dark" : "light";
+       │                     ^^^^^^^^
+    50 │   const html = document.documentElement;
+    51 │   for (const [name, value] of Object.entries(VSCODE_THEME_COLORS[scheme])) {
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    47 47 │     }
+    48 48 │     const scheme: Scheme =
+    49    │ - ····context.globals["scheme"]·===·"dark"·?·"dark"·:·"light";
+       49 │ + ····context.globals.scheme·===·"dark"·?·"dark"·:·"light";
+    50 50 │     const html = document.documentElement;
+    51 51 │     for (const [name, value] of Object.entries(VSCODE_THEME_COLORS[scheme])) {
+  
+
+scripts/build-plugin.ts:81:38 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    79 │   });
+    80 │   // 行ごとに、指すページが作業ツリーにあるかを確認する
+  > 81 │   const guides = isRecord(raw) ? raw["guides"] : undefined;
+       │                                      ^^^^^^^^
+    82 │   if (Array.isArray(guides)) {
+    83 │     guides.forEach(
+  
+  i Unsafe fix: Use a literal key instead.
+  
+     79  79 │     });
+     80  80 │     // 行ごとに、指すページが作業ツリーにあるかを確認する
+     81     │ - ··const·guides·=·isRecord(raw)·?·raw["guides"]·:·undefined;
+         81 │ + ··const·guides·=·isRecord(raw)·?·raw.guides·:·undefined;
+     82  82 │     if (Array.isArray(guides)) {
+     83  83 │       guides.forEach(
+  
+
+scripts/bundle.ts:23:31 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    21 │     __MDMARK_VERSION__: JSON.stringify(version),
+    22 │     __MDMARK_LUCIDE_VERSION__: JSON.stringify(
+  > 23 │       manifest.dependencies?.["lucide"] ?? "",
+       │                               ^^^^^^^^
+    24 │     ),
+    25 │   };
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    23 │ ······manifest.dependencies?.["lucide"]·??·"",
+       │                              --      --       
+
+scripts/migrations.ts:110:24 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    108 │ }): Array<[string, string]> => {
+    109 │   const problems: Array<[string, string]> = [];
+  > 110 │   const version = item["version"];
+        │                        ^^^^^^^^^
+    111 │   if (
+    112 │     version !== "next" &&
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    108 108 │   }): Array<[string, string]> => {
+    109 109 │     const problems: Array<[string, string]> = [];
+    110     │ - ··const·version·=·item["version"];
+        110 │ + ··const·version·=·item.version;
+    111 111 │     if (
+    112 112 │       version !== "next" &&
+  
+
+scripts/migrations.ts:121:17 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    119 │   }
+    120 │   if (
+  > 121 │     typeof item["schema"] !== "string" ||
+        │                 ^^^^^^^^
+    122 │     !CHECKED_SCHEMAS.includes(item["schema"])
+    123 │   ) {
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    119 119 │     }
+    120 120 │     if (
+    121     │ - ····typeof·item["schema"]·!==·"string"·||
+        121 │ + ····typeof·item.schema·!==·"string"·||
+    122 122 │       !CHECKED_SCHEMAS.includes(item["schema"])
+    123 123 │     ) {
+  
+
+scripts/migrations.ts:122:36 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    120 │   if (
+    121 │     typeof item["schema"] !== "string" ||
+  > 122 │     !CHECKED_SCHEMAS.includes(item["schema"])
+        │                                    ^^^^^^^^
+    123 │   ) {
+    124 │     problems.push([
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    120 120 │     if (
+    121 121 │       typeof item["schema"] !== "string" ||
+    122     │ - ····!CHECKED_SCHEMAS.includes(item["schema"])
+        122 │ + ····!CHECKED_SCHEMAS.includes(item.schema)
+    123 123 │     ) {
+    124 124 │       problems.push([
+  
+
+scripts/migrations.ts:130:17 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    128 │   }
+    129 │   if (
+  > 130 │     typeof item["sha256"] !== "string" ||
+        │                 ^^^^^^^^
+    131 │     !SHA256_PATTERN.test(item["sha256"])
+    132 │   ) {
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    128 128 │     }
+    129 129 │     if (
+    130     │ - ····typeof·item["sha256"]·!==·"string"·||
+        130 │ + ····typeof·item.sha256·!==·"string"·||
+    131 131 │       !SHA256_PATTERN.test(item["sha256"])
+    132 132 │     ) {
+  
+
+scripts/migrations.ts:131:31 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    129 │   if (
+    130 │     typeof item["sha256"] !== "string" ||
+  > 131 │     !SHA256_PATTERN.test(item["sha256"])
+        │                               ^^^^^^^^
+    132 │   ) {
+    133 │     problems.push([
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    129 129 │     if (
+    130 130 │       typeof item["sha256"] !== "string" ||
+    131     │ - ····!SHA256_PATTERN.test(item["sha256"])
+        131 │ + ····!SHA256_PATTERN.test(item.sha256)
+    132 132 │     ) {
+    133 133 │       problems.push([
+  
+
+scripts/migrations.ts:138:19 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    136 │     ]);
+    137 │   }
+  > 138 │   if (typeof item["reason"] !== "string" || item["reason"] === "") {
+        │                   ^^^^^^^^
+    139 │     problems.push([
+    140 │       `${where}.reason`,
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    136 136 │       ]);
+    137 137 │     }
+    138     │ - ··if·(typeof·item["reason"]·!==·"string"·||·item["reason"]·===·"")·{
+        138 │ + ··if·(typeof·item.reason·!==·"string"·||·item["reason"]·===·"")·{
+    139 139 │       problems.push([
+    140 140 │         `${where}.reason`,
+  
+
+scripts/migrations.ts:138:50 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    136 │     ]);
+    137 │   }
+  > 138 │   if (typeof item["reason"] !== "string" || item["reason"] === "") {
+        │                                                  ^^^^^^^^
+    139 │     problems.push([
+    140 │       `${where}.reason`,
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    136 136 │       ]);
+    137 137 │     }
+    138     │ - ··if·(typeof·item["reason"]·!==·"string"·||·item["reason"]·===·"")·{
+        138 │ + ··if·(typeof·item["reason"]·!==·"string"·||·item.reason·===·"")·{
+    139 139 │       problems.push([
+    140 140 │         `${where}.reason`,
+  
+
+scripts/migrations.ts:162:44 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    160 │     problems.push(`${label}: ${where}: ${message}`);
+    161 │   };
+  > 162 │   if (!isRecord(raw) || !Array.isArray(raw["entries"])) {
+        │                                            ^^^^^^^^^
+    163 │     problem({
+    164 │       where: "entries",
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    160 160 │       problems.push(`${label}: ${where}: ${message}`);
+    161 161 │     };
+    162     │ - ··if·(!isRecord(raw)·||·!Array.isArray(raw["entries"]))·{
+        162 │ + ··if·(!isRecord(raw)·||·!Array.isArray(raw.entries))·{
+    163 163 │       problem({
+    164 164 │         where: "entries",
+  
+
+scripts/migrations.ts:178:35 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+  
+    176 │   }
+    177 │   const entries: NoStepsEntry[] = [];
+  > 178 │   for (const [index, item] of raw["entries"].entries()) {
+        │                                   ^^^^^^^^^
+    179 │     const where = `entries[${index}]`;
+    180 │     if (!isRecord(item)) {
+  
+  i Unsafe fix: Use a literal key instead.
+  
+    176 176 │     }
+    177 177 │     const entries: NoStepsEntry[] = [];
+    178     │ - ··for·(const·[index,·item]·of·raw["entries"].entries())·{
+        178 │ + ··for·(const·[index,·item]·of·raw.entries.entries())·{
+    179 179 │       const where = `entries[${index}]`;
+    180 180 │       if (!isRecord(item)) {
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 2118.
+Checked 1068 files in 2s. No fixes applied.
+Found 2138 infos.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.3.3 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+85 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+exit 0

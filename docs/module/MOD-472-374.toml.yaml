@@ -26,7 +26,6 @@ constants:
     refs:
       - LIB-472-37#
       - LIB-472-38#
-    status: planned
   - name: basedpyrightBaseline
     title: basedpyright のベースライン
     container: pyproject.toml
@@ -38,7 +37,6 @@ constants:
         value: '`uv run basedpyright --baselinemode=lock` が、ベースラインに無い違反と、違反が減ったのにベースラインを更新していないことで失敗する'
     refs:
       - LIB-472-37#
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

@@ -24,7 +24,9 @@ docs:
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: Python の開発の依存を入れるコマンドと、basedpyright のベースライン・ruff の per-file-ignores を減らす手順を追加し、npm run check の中身を合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:47:32.741775+00:00'
   - page: docs/library/LIB-472-12.yaml
     new: false
     change: 同梱プラグインの typescript-eslint の用途を strictTypeChecked・switch-exhaustiveness-check・consistent-type-assertions に合わせる
@@ -34,7 +36,9 @@ docs:
   - page: docs/library/LIB-472-30.yaml
     new: false
     change: 検証の記録と tsc のコマンドの用途を、追加する 8 つのオプションを持つ設定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:47:32.741775+00:00'
   - page: docs/library/LIB-472-37.yaml
     new: true
     change: 外部ライブラリ『basedpyright』を新規作成する
