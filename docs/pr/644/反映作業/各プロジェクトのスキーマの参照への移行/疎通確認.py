@@ -1,18 +1,14 @@
 """配布先の dev-docs.yaml と knowledge のクローンのタグを読めるかを確かめる。"""
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
 import subprocess
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import REF, config_path, fail, knowledge_clone, parse_args  # noqa: E402
+from common import REF, config_path, fail, knowledge_clone, parse_args
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 args = parse_args(sys.argv[1:])
 if args is None:

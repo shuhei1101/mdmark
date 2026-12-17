@@ -3,10 +3,7 @@
 import sys
 from pathlib import Path
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import common  # noqa: E402
+import common
 
 
 def main() -> int:
@@ -26,8 +23,9 @@ def main() -> int:
         else:
             print("端末の設定のファイル: ok")
             # 配信元の設定（マージの後に direct_commit が入る）
-            configs = row["config"] if isinstance(row["config"], list) else [row["config"]]
-            missing = [c for c in configs if not Path(c).is_file()]
+            config = row["config"]
+            configs = common.as_list(config) if common.is_list(config) else [config]
+            missing = [c for c in configs if not Path(str(c)).is_file()]
             print("配信元の設定: " + ("failed" if missing else "ok"))
             if missing:
                 print(f"{missing} がありません", file=sys.stderr)
@@ -35,7 +33,7 @@ def main() -> int:
     # 端末の設定の API と、配信元 mdmark の行
     try:
         status, body = common.request("GET", "/settings/sources")
-        ok = status == 200 and common.api_row(body) is not None
+        ok = status == common.HTTP_OK and common.api_row(body) is not None
         print("端末の設定の API: " + ("ok" if ok else "failed"))
         if not ok:
             print(f"GET /settings/sources: {status}", file=sys.stderr)

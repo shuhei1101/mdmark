@@ -1,12 +1,11 @@
 """配布先の mdmark の設定へのノードの種類の記載で、3 つのスクリプトが共有する固定値と読み書き。"""
 
-from __future__ import annotations
-
 import io
 import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn, Protocol, TypeGuard, cast
 
 from ruamel.yaml import YAML
 
@@ -29,7 +28,22 @@ LINES = {
 }
 
 
-def fail(step: str, detail: str = "") -> None:
+class RoundTripYaml(Protocol):
+    """ruamel.yaml の YAML のうち、使用する属性とメソッド。"""
+
+    preserve_quotes: bool
+    width: int
+
+    def indent(self, *, mapping: int, sequence: int, offset: int) -> None: ...
+    def load(self, stream: str) -> object: ...
+    def dump(self, data: object, stream: io.StringIO) -> None: ...
+
+
+def is_dict(value: object) -> TypeGuard[dict[str, object]]:
+    return isinstance(value, dict)
+
+
+def fail(step: str, detail: str = "") -> NoReturn:
     """手順の失敗を出して終える。"""
     print(f"{step}: failed")
     if detail:
@@ -58,16 +72,16 @@ def repo_from_args(argv: list[str], *, allow_dry_run: bool) -> tuple[Path, bool]
     return repo, dry_run
 
 
-def yaml_rt() -> YAML:
+def yaml_rt() -> RoundTripYaml:
     """コメントとほかのキーを保って読み書きする YAML。"""
-    rt = YAML()
+    rt = cast("RoundTripYaml", YAML())
     rt.preserve_quotes = True
     rt.width = 4096
     rt.indent(mapping=2, sequence=4, offset=2)
     return rt
 
 
-def dump(rt: YAML, doc: object) -> str:
+def dump(rt: RoundTripYaml, doc: object) -> str:
     """YAML を文字列にする。"""
     buf = io.StringIO()
     rt.dump(doc, buf)
@@ -76,17 +90,13 @@ def dump(rt: YAML, doc: object) -> str:
 
 def missing_kinds(doc: object) -> list[str]:
     """設定の map.kinds・map.lines のうち、AI Monitor の値と違う・無いものの名前を返す。"""
-    mapping = doc.get("map") if isinstance(doc, dict) else None
-    kinds = mapping.get("kinds") if isinstance(mapping, dict) else None
-    lines = mapping.get("lines") if isinstance(mapping, dict) else None
+    mapping = doc.get("map") if is_dict(doc) else None
+    kinds = mapping.get("kinds") if is_dict(mapping) else None
+    lines = mapping.get("lines") if is_dict(mapping) else None
     names = [
-        name
-        for name, value in KINDS.items()
-        if not isinstance(kinds, dict) or kinds.get(name) != value
+        name for name, value in KINDS.items() if not is_dict(kinds) or kinds.get(name) != value
     ]
     names += [
-        name
-        for name, value in LINES.items()
-        if not isinstance(lines, dict) or lines.get(name) != value
+        name for name, value in LINES.items() if not is_dict(lines) or lines.get(name) != value
     ]
     return names

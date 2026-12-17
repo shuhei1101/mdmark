@@ -3,8 +3,6 @@
 写しは、内容が AI Monitor の過去のどれかの版と同じファイルに限る（同じ名前でもプロジェクトが書き換えたファイルは残す）。
 """
 
-from __future__ import annotations
-
 import posixpath
 import re
 import subprocess
@@ -90,7 +88,9 @@ def dangling_rules(repo: Path) -> list[str]:
             continue
         for line in (repo / index).read_text(encoding="utf-8").splitlines():
             match = RULE_LINE.match(line)
-            path = rule_path(index, match.group(1)) if match else None
+            if match is None:
+                continue
+            path = rule_path(index, match.group(1))
             if path in moved and not (repo / path).is_file():
                 found.append(f"{index}: {match.group(1)}")
     return found

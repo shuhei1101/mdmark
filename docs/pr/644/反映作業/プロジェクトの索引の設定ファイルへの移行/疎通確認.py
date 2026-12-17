@@ -3,16 +3,14 @@
 引数: {対象のリポジトリの場所}
 """
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import json
+import os
 import sys
 from pathlib import Path
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 SETTINGS_JSON = Path(".claude/settings.json")
 RULE_INJECT_SETTINGS = Path("~/.config/rule-inject/settings.yaml").expanduser()

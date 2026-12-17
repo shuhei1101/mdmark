@@ -3,17 +3,16 @@
 引数: {対象のリポジトリの場所}
 """
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 ENV_KEY = "RULE_INJECT_INDEXES_PROJECT"
 SETTINGS_JSON = Path(".claude/settings.json")
@@ -31,12 +30,13 @@ def main() -> int:
     ).stdout.strip()
     clone = Path(common_dir).parent
     settings_json = repo / SETTINGS_JSON
-    env = (
-        json.loads(settings_json.read_text(encoding="utf-8")).get("env", {})
+    data: object = (
+        cast("object", json.loads(settings_json.read_text(encoding="utf-8")))
         if settings_json.exists()
-        else {}
+        else None
     )
-    removed = ENV_KEY not in env
+    env: object = cast("dict[str, object]", data).get("env") if isinstance(data, dict) else None
+    removed = not isinstance(env, dict) or ENV_KEY not in env
     print(f"{SETTINGS_JSON} の {ENV_KEY}: {'ok（無い）' if removed else 'failed（残っている）'}")
     text = RULE_INJECT_SETTINGS.read_text(encoding="utf-8") if RULE_INJECT_SETTINGS.exists() else ""
     matched = f"match: '{clone}'" in text or f"match: {clone}\n" in text

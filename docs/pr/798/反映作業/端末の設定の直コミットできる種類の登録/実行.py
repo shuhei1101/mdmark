@@ -6,13 +6,9 @@
 
 import json
 import sys
-from datetime import datetime
-from pathlib import Path
+from datetime import UTC, datetime
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import common  # noqa: E402
+import common
 
 
 def fail(step: str, detail: str) -> int:
@@ -43,7 +39,7 @@ def main(argv: list[str]) -> int:
         status, body = common.request("GET", "/settings/sources")
     except RuntimeError as error:
         return fail("前提確認", str(error))
-    if status != 200 or common.api_row(body) is None:
+    if status != common.HTTP_OK or common.api_row(body) is None:
         return fail("前提確認", f"GET /settings/sources: {status} {body}")
     print("前提確認: ok")
 
@@ -58,7 +54,9 @@ def main(argv: list[str]) -> int:
         return 0
 
     # 適用: 今の値を記録 → 送信
-    backup = common.SETTINGS.with_name(f"{common.BACKUP_PREFIX}{datetime.now():%Y%m%d-%H%M%S}.json")
+    backup = common.SETTINGS.with_name(
+        f"{common.BACKUP_PREFIX}{datetime.now(UTC).astimezone():%Y%m%d-%H%M%S}.json"
+    )
     backup.write_text(
         json.dumps({"write_api_kinds": current}, ensure_ascii=False), encoding="utf-8"
     )
@@ -67,11 +65,11 @@ def main(argv: list[str]) -> int:
         "PATCH",
         f"/settings/sources/{common.TARGET}",
         {
-            "expectedVersion": body["version"],
+            "expectedVersion": common.as_dict(body)["version"],
             "source": {"direct_commit": {"write_api_kinds": kinds}},
         },
     )
-    if status != 200:
+    if status != common.HTTP_OK:
         return fail(
             "直コミットできる種類の登録",
             f"PATCH /settings/sources/{common.TARGET}: {status} {result}",

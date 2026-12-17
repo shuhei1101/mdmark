@@ -1,27 +1,26 @@
 """配布先の rules.yaml・agent_context.yaml の規約などの .md のパスを、変換後の YAML のパスへ書き換える。"""
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
+import os
 import shutil
 import sys
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).parent))
-from common import TARGETS, repo_root, rewrite  # noqa: E402
+from common import TARGETS, repo_root, rewrite
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 # 前提確認
 root, dry_run = repo_root(sys.argv)
 print("前提確認: ok")
 
 # 計画（--dry-run もここを通る）
-plans = []
+plans: list[tuple[Path, str]] = []
 for name in TARGETS:
     path = root / name
     if not path.is_file():
@@ -33,7 +32,9 @@ for name in TARGETS:
         print(f"{name}: skipped")
         continue
     sys.stdout.writelines(
-        difflib.unified_diff(old.splitlines(True), new.splitlines(True), str(path), str(path))
+        difflib.unified_diff(
+            old.splitlines(keepends=True), new.splitlines(keepends=True), str(path), str(path)
+        )
     )
     plans.append((path, new))
     if dry_run:

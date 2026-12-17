@@ -1,7 +1,5 @@
 """配布先の mdmark.config.yaml の map.kinds・map.lines に、AI Monitor が生成する図の種類があるかを読むだけで確かめる。"""
 
-from __future__ import annotations
-
 import sys
 
 from common import TARGET, fail, missing_kinds, repo_from_args, yaml_rt

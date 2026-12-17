@@ -1,20 +1,19 @@
 """配布先の dev-docs.yaml の schema を knowledge の参照に書き換え、AI Monitor から配ったスキーマのコピーを削除する。"""
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
+import os
 import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import cast
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import config_path, copies, fail, parse_args, rewrite  # noqa: E402
+import yaml
+from common import config_path, copies, fail, parse_args, rewrite
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 args = parse_args(sys.argv[1:])
 if args is None:
@@ -32,7 +31,10 @@ targets = copies(root)
 if new_text != text:
     sys.stdout.writelines(
         difflib.unified_diff(
-            text.splitlines(True), new_text.splitlines(True), str(config), str(config)
+            text.splitlines(keepends=True),
+            new_text.splitlines(keepends=True),
+            str(config),
+            str(config),
         )
     )
 for path in targets:
@@ -46,18 +48,24 @@ if dry_run:
     print(f"コピーの削除: {'changed' if targets else 'skipped'}")
     sys.exit(0)
 
-# 適用（一時ファイル → 検証 → 退避 → 置き換え）
-import yaml  # noqa: E402
 
+def document_count(text: str) -> int:
+    """配信元の定義の documents[] の行の数。"""
+    data = cast("object", yaml.safe_load(text))
+    rows = cast("dict[str, object]", data).get("documents") if isinstance(data, dict) else None
+    return len(cast("list[object]", rows)) if isinstance(rows, list) else 0
+
+
+# 適用（一時ファイル → 検証 → 退避 → 置き換え）
 work = Path(tempfile.mkdtemp(prefix="schema-migration-"))
 staged = work / config.name
 staged.write_text(new_text, encoding="utf-8")
 try:
-    before = yaml.safe_load(text) or {}
-    after = yaml.safe_load(staged.read_text(encoding="utf-8")) or {}
+    before = document_count(text)
+    after = document_count(staged.read_text(encoding="utf-8"))
 except yaml.YAMLError as e:
     fail("検証", f"書き換えた dev-docs.yaml を YAML として読めません: {e}")
-if len(before.get("documents") or []) != len(after.get("documents") or []):
+if before != after:
     fail("検証", "書き換えの前後で documents[] の行の数が違います")
 print("検証: ok")
 backup = work / "backup"

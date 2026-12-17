@@ -1,22 +1,15 @@
 """配布先のリポジトリの agent_context.yaml を読めて、退避先を作れるかを確かめる。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import os
 import sys
 from pathlib import Path
 
+import follow
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import follow
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 
 def main() -> int:

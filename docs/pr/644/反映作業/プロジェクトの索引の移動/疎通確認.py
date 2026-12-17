@@ -1,22 +1,18 @@
 """第 1 引数の配布先のリポジトリと、その docs/rules.yaml を読めるかを確かめる。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
+
 
 def main() -> int:
     """リポジトリであることと、索引の有無を読むだけで確かめる。"""
-    if len(sys.argv) < 2 or not (Path(sys.argv[1]) / ".git").exists():
+    if not sys.argv[1:] or not (Path(sys.argv[1]) / ".git").exists():
         print("配布先のリポジトリ: failed")
         return 1
     repo = Path(sys.argv[1])

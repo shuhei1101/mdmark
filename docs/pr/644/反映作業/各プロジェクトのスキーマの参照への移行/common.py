@@ -1,8 +1,11 @@
 """各プロジェクトのスキーマの参照への移行の共通の定義。"""
 
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 # mdmark の project-index.yaml のほかの設計書の行が指す版に揃える
 REF = "design-schemas/v8.4.0"
@@ -54,11 +57,13 @@ SCHEMA_LINE = re.compile(
 )
 
 
+# 引数の数の上限（リポジトリの直下と --dry-run）
+MAX_ARGS = 2
 # mdmark は配信元の定義を project-index.yaml に改名している
 CONFIG_NAMES = ("project-index.yaml", "dev-docs.yaml")
 
 
-def config_path(root):
+def config_path(root: Path) -> Path:
     """配信元の定義のファイルを返す（どちらも無ければ先頭の名前のパス）。"""
     for name in CONFIG_NAMES:
         if (root / name).is_file():
@@ -66,19 +71,19 @@ def config_path(root):
     return root / CONFIG_NAMES[0]
 
 
-def parse_args(argv):
+def parse_args(argv: list[str]) -> tuple[Path, bool] | None:
     """第 1 引数のリポジトリの直下と、第 2 引数の `--dry-run` を返す（不正なら None）。"""
-    if not argv or len(argv) > 2 or (len(argv) == 2 and argv[1] != "--dry-run"):
+    if not argv or len(argv) > MAX_ARGS or (len(argv) == MAX_ARGS and argv[1] != "--dry-run"):
         return None
     root = Path(argv[0])
     if not (root / ".git").exists():
         return None
-    return root, len(argv) == 2
+    return root, len(argv) == MAX_ARGS
 
 
-def copies(root):
+def copies(root: Path) -> list[Path]:
     """リポジトリにある AI Monitor から配ったスキーマのコピーを返す。"""
-    found = []
+    found: list[Path] = []
     # フェーズの設計書を持つリポジトリは、フェーズの Schema を残す
     keeps_phase = (root / "docs" / "phase").is_dir() or (root / "dev" / "設計書" / "phase").is_dir()
     for folder in COPY_DIRS:
@@ -91,9 +96,9 @@ def copies(root):
     return found
 
 
-def rewrite(text):
+def rewrite(text: str) -> str:
     """`dev-docs.yaml` の `schema:` の行のうちコピーを指すものを knowledge の参照に書き換えた本文を返す。"""
-    lines = []
+    lines: list[str] = []
     for line in text.splitlines():
         matched = SCHEMA_LINE.match(line)
         target = COPIES.get(matched.group("name")) if matched else None
@@ -110,11 +115,8 @@ def rewrite(text):
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 
-def knowledge_clone():
+def knowledge_clone() -> Path | None:
     """端末の project-index の設定の `sources[]` の knowledge の行の `config` が指すクローンの直下を返す（無ければ None）。"""
-    import os
-    import subprocess
-
     base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     settings = base / "project-index" / "settings.yaml"
     if not settings.is_file():
@@ -136,7 +138,7 @@ def knowledge_clone():
     return None
 
 
-def fail(step, detail=""):
+def fail(step: str, detail: str = "") -> NoReturn:
     """失敗の行を出して終える。"""
     print(f"{step}: failed")
     if detail:

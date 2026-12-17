@@ -3,10 +3,15 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DEVELOP_WORKTREE, call_admin, file_tab_titles, served_tab_titles  # noqa: E402
+from common import (
+    DEVELOP_WORKTREE,
+    as_dict,
+    call_admin,
+    file_tab_titles,
+    load_json,
+    served_tab_titles,
+)
 
 args = sys.argv[1:]
 dry_run = args == ["--dry-run"]
@@ -46,6 +51,7 @@ if behind != "0":
         ["git", "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
         capture_output=True,
         text=True,
+        check=False,
     )
     if result.returncode != 0:
         print("develop の worktree の最新化: failed")
@@ -57,9 +63,12 @@ if not expected:
     print("nav の有無: failed")
     print("develop の worktree の project-index.yaml に nav がありません", file=sys.stderr)
     sys.exit(1)
-check = json.loads(
-    call_admin(
-        "check_project", {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"}
+check = as_dict(
+    load_json(
+        call_admin(
+            "check_project",
+            {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"},
+        )
     )
 )
 if check.get("violations"):

@@ -1,10 +1,9 @@
 """配布先のエージェント統合への追従が使う、書き換え先と退避先と agent_context.yaml の書き換え。"""
 
-from __future__ import annotations
-
 import re
 import subprocess
 from pathlib import Path
+from typing import TypeGuard
 
 AGENT_CONTEXT = "agent_context.yaml"
 # 割り当て直す先（implementer・designer は planner、operator は tester）
@@ -16,6 +15,22 @@ _FLOW = re.compile(r"^(?P<head>\s*(?:full_text|index_only):\s*)\[(?P<items>[^\]]
 # full_text・index_only のブロックスタイルの一覧の見出しの行
 _BLOCK_HEAD = re.compile(r"^\s*(?:full_text|index_only):\s*(?:#.*)?$")
 _BLOCK_ITEM = re.compile(r"^(?P<head>\s*-\s*)(?P<name>[\"']?[\w*-]+[\"']?)(?P<tail>\s*(?:#.*)?)$")
+
+
+def is_dict(value: object) -> TypeGuard[dict[str, object]]:
+    return isinstance(value, dict)
+
+
+def is_list(value: object) -> TypeGuard[list[object]]:
+    return isinstance(value, list)
+
+
+def as_dict(value: object) -> dict[str, object]:
+    return value if is_dict(value) else {}
+
+
+def as_list(value: object) -> list[object]:
+    return value if is_list(value) else []
 
 
 def backup_dir(repo: Path) -> Path:

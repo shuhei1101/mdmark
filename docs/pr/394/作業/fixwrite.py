@@ -1,6 +1,8 @@
 """出力先（クリップボード・標準出力・ファイルなど）への「記載」を「書き込む」の活用に直す。"""
 
-import re, sys, pathlib
+import pathlib
+import re
+import sys
 
 CTX = re.compile(
     r"dist/|fixtures/|plugin/` に|LICENSES_FILE|writeText|クリップボード|settings\.json|標準エラー|stderr|標準出力|stdout|env に|`env`|ログに|書き出し先|MDMARK_CONFIG"
@@ -31,9 +33,9 @@ KEEP_BEFORE = re.compile(
 KEEP_AFTER = re.compile(r"^(方法|の警告)|^した(文字|罫線|先頭|順|計算|列|行|値|内容)")
 
 
-def fix_line(line):
+def fix_line(line: str) -> str:
     """出力先の語の後ろの同じ文と、続く「記載でき」の文の記載を直す。"""
-    out = []
+    out: list[str] = []
     pos = 0
     active_until = -1
     for m in FORM.finditer(line):
@@ -63,11 +65,11 @@ if __name__ == "__main__":
         p = pathlib.Path(f)
         try:
             s = p.read_text(encoding="utf-8")
-        except Exception:
+        except UnicodeDecodeError, OSError:
             continue
         d = "\n".join(fix_line(ln) for ln in s.split("\n"))
         if d != s:
-            for a, b in zip(s.split("\n"), d.split("\n")):
+            for a, b in zip(s.split("\n"), d.split("\n"), strict=False):
                 if a != b and dry:
                     print(f.split("/")[-1], "|", b.strip()[:200])
             if not dry:

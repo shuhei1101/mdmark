@@ -5,6 +5,7 @@
 
 import sys
 from pathlib import Path
+from typing import TypeGuard, cast
 
 import yaml
 
@@ -23,7 +24,22 @@ KINDS = (
 )
 
 
-def main():
+def is_dict(value: object) -> TypeGuard[dict[str, object]]:
+    return isinstance(value, dict)
+
+
+def is_list(value: object) -> TypeGuard[list[object]]:
+    return isinstance(value, list)
+
+
+def documents_of(text: str) -> dict[object, dict[str, object]]:
+    """配信元の設定の documents の行を、ID から参照する表にする。"""
+    data = cast("object", yaml.safe_load(text))
+    rows = data.get("documents") if is_dict(data) else None
+    return {d.get("id"): d for d in (rows if is_list(rows) else []) if is_dict(d)}
+
+
+def main() -> None:
     if len(sys.argv) > MAX_ARGV:
         print("前提確認: failed")
         sys.exit(1)
@@ -32,14 +48,11 @@ def main():
     if config is None:
         print("配信元の設定: failed")
         sys.exit(1)
-    documents = {
-        d.get("id"): d
-        for d in (yaml.safe_load(config.read_text(encoding="utf-8")) or {}).get("documents") or []
-    }
+    documents = documents_of(config.read_text(encoding="utf-8"))
     failed = False
     for kid in KINDS:
-        schema = (documents.get(kid) or {}).get("schema")
-        if isinstance(schema, dict) and schema.get("source") == "knowledge":
+        schema = documents.get(kid, {}).get("schema")
+        if is_dict(schema) and schema.get("source") == "knowledge":
             print(f"{kid} の行: ok（{schema.get('ref')}）")
         else:
             print(f"{kid} の行: failed（{schema!r}）")

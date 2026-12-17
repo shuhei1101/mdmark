@@ -1,10 +1,9 @@
 """対象のリポジトリと mdmark の設定を、読むだけで確かめる。"""
 
-from __future__ import annotations
-
 import sys
 
 from common import TARGET, fail, repo_from_args, yaml_rt
+from ruamel.yaml.error import YAMLError
 
 repo, _ = repo_from_args(sys.argv, allow_dry_run=False)
 print("対象のリポジトリ: ok")
@@ -15,7 +14,7 @@ if not path.exists():
     sys.exit(0)
 try:
     doc = yaml_rt().load(path.read_text(encoding="utf-8"))
-except Exception as exc:  # noqa: BLE001 - 読めない理由をそのまま出す
+except (YAMLError, OSError) as exc:
     fail(TARGET, str(exc))
 if doc is not None and not isinstance(doc, dict):
     fail(TARGET, "最上位がオブジェクトではありません")

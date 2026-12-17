@@ -1,18 +1,13 @@
 """配布先の rules.yaml・agent_context.yaml に変換前の規約などの .md のパスが残っていないかを確かめる。"""
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
 import sys
-from pathlib import Path
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).parent))
-from common import MAPPING, TARGETS, repo_root  # noqa: E402
+from common import MAPPING, TARGETS, repo_root
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 root, _ = repo_root([sys.argv[0], *sys.argv[1:2]])
 failed = False

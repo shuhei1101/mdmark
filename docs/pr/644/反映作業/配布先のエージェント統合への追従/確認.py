@@ -1,34 +1,32 @@
 """配布先のリポジトリの agent_context.yaml と .claude/agent-settings/ に、3 つのエージェントが無いかを確かめる。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
 import sys
 from pathlib import Path
+from typing import cast
 
+import follow
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import follow
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 
 def main() -> int:
     """引数のリポジトリを読むだけで確かめ、残っているものを出す。"""
     repo = Path(sys.argv[1])
     path = repo / follow.AGENT_CONTEXT
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    data = (
+        cast("object", yaml.safe_load(path.read_text(encoding="utf-8"))) if path.is_file() else None
+    )
+    docs = [follow.as_dict(doc) for doc in follow.as_list(follow.as_dict(data).get("docs"))]
     left = sorted(
         {
             f"{doc.get('path')} の {name}"
-            for doc in (data or {}).get("docs") or []
+            for doc in docs
             for key in ("full_text", "index_only")
-            for name in doc.get(key) or []
+            for name in follow.as_list(doc.get(key))
             if name in follow.REASSIGN
         }
     )

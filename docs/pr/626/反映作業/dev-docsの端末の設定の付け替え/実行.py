@@ -5,7 +5,7 @@ import os
 import shutil
 import sys
 import tempfile
-from datetime import datetime
+from datetime import UTC, datetime
 
 TARGET = os.path.expanduser("~/.config/dev-docs/settings.yaml")
 OLD = "/home/shuhei2441/repo/mdmark/.claude/worktrees/develop/dev-docs.yaml"
@@ -43,7 +43,9 @@ if count != 1:
     sys.exit(1)
 after = before.replace(OLD, NEW)
 sys.stdout.writelines(
-    difflib.unified_diff(before.splitlines(True), after.splitlines(True), TARGET, TARGET)
+    difflib.unified_diff(
+        before.splitlines(keepends=True), after.splitlines(keepends=True), TARGET, TARGET
+    )
 )
 if dry_run:
     print("config の書き換え: changed")
@@ -60,7 +62,7 @@ if OLD in written or written.count(NEW) != 1:
     print("検証: failed")
     sys.exit(1)
 print("検証: ok")
-shutil.copy2(TARGET, f"{TARGET}.bak-{datetime.now().strftime('%Y%m%d-%H%M%S')}")
+shutil.copy2(TARGET, f"{TARGET}.bak-{datetime.now(UTC).astimezone().strftime('%Y%m%d-%H%M%S')}")
 shutil.copymode(TARGET, tmp)
 os.replace(tmp, TARGET)
 print("config の書き換え: changed")
