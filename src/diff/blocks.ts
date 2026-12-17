@@ -135,7 +135,7 @@ export const loadDiffPair = async ({
   );
   const texts: string[] = [];
   let failed = false;
-  settled.forEach((...[item, position]) => {
+  for (const [position, item] of settled.entries()) {
     const revision: DiffRevision = defined(pair[position]);
     if (item.status === "rejected" || typeof item.value !== "string") {
       failed = true;
@@ -148,7 +148,7 @@ export const loadDiffPair = async ({
     } else {
       texts.push(item.value);
     }
-  });
+  }
   if (failed) {
     return { kind: "failed" };
   }
@@ -449,7 +449,7 @@ const rewrittenRemovals = ({
         range !== undefined &&
         isRewrite({
           before: removal.text,
-          after: range.element.textContent ?? "",
+          after: range.element.textContent,
           ...compare,
         })
       ) {
@@ -692,7 +692,7 @@ const collectRemovals = ({
       elements,
       unit,
       chunk: chunkOf(range),
-      text: elements.map((element) => element.textContent ?? "").join(""),
+      text: elements.map((element) => element.textContent).join(""),
     });
   };
   /** 見出しとセクションの中身: 見出しと中身が全て消えたら 1 つにまとめる */
@@ -1063,8 +1063,8 @@ const pairContext = ({
     },
     rewritten: ({ before: from, after: to }) =>
       isRewrite({
-        before: from.element.textContent ?? "",
-        after: to.element.textContent ?? "",
+        before: from.element.textContent,
+        after: to.element.textContent,
         segmenter,
         engine,
       }),

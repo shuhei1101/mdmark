@@ -167,7 +167,7 @@ const markTreeHit = ({
   if (!name) {
     return;
   }
-  const text = name.textContent ?? "";
+  const text = name.textContent;
   name.textContent = text;
   const at = word === "" ? -1 : text.toLowerCase().indexOf(word.toLowerCase());
   if (at < 0) {

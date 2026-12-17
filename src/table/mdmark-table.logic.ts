@@ -980,7 +980,10 @@ const featuresOf = ({
   pinned?: string[] | undefined;
 }): string[] => {
   const { columns } = spec;
-  const requested = Object.entries(spec.features ?? {});
+  // 利用側の JavaScript は値に `undefined` を入れられる
+  const requested: Array<
+    [string, { enabled?: boolean | undefined } | undefined]
+  > = Object.entries(spec.features ?? {});
   const removed = new Set(
     requested
       .filter(([, value]) => value?.enabled === false)

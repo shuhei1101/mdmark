@@ -376,7 +376,7 @@ export const createPreviewPanel = ({
       hashed.every(
         (...[entry, index]) =>
           entry.path === embedded.extensions[index]?.path &&
-          entry.hash === embedded.extensions[index]?.hash,
+          entry.hash === embedded.extensions[index].hash,
       );
     if (!same) {
       const directory = join(context.globalStorageUri.fsPath, "extensions");

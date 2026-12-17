@@ -365,8 +365,13 @@ export const bottomHeadCells = (
     }
   }
   const bottom = grid.at(-1) ?? [];
-  return Array.from(bottom, (item) =>
-    item && item.colSpan === 1 ? { row: item.row, cell: item.cell } : undefined,
+  // 結合したセルが覆わない列は空き（undefined）になる
+  return Array.from(
+    bottom,
+    (item: { row: number; cell: number; colSpan: number } | undefined) =>
+      item && item.colSpan === 1
+        ? { row: item.row, cell: item.cell }
+        : undefined,
   );
 };
 

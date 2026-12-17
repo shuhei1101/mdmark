@@ -89,7 +89,8 @@ export const markdownFileName = (heading: string | undefined): string => {
 
 /** クリップボードへ書き込み、書き込めなければ理由を返却する */
 const writeMarkdown = async (text: string): Promise<string | undefined> => {
-  if (navigator.clipboard === undefined) {
+  // 安全でない接続（http）では `navigator.clipboard` が無い
+  if (!("clipboard" in navigator)) {
     return "クリップボードを使用できません";
   }
   try {

@@ -325,7 +325,7 @@ const runTemplate = ({
 }): (() => void) | undefined => {
   const scope = template.parentElement as HTMLElement;
   const lang: ScriptLanguage = template.dataset["lang"] === "js" ? "js" : "ts";
-  const code = template.content.textContent ?? "";
+  const code = template.content.textContent;
   // 既定のエクスポートを得て、範囲の根の要素で呼ぶ
   const loaded = embedded
     ? exportEmbedded({ embedded, code, lang })

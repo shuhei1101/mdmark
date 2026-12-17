@@ -67,7 +67,7 @@ const narrowWrappedCodes = (clone: HTMLElement): void => {
   for (const code of clone.querySelectorAll("code.mdmark-code-wrap")) {
     let longest = "";
     for (const part of code.querySelectorAll(".mdmark-code-wrap-part")) {
-      const text = part.textContent ?? "";
+      const text = part.textContent;
       if (Array.from(text).length > Array.from(longest).length) {
         longest = text;
       }
@@ -118,7 +118,7 @@ const linesOf = (cell: HTMLElement): CellLine[] => {
 
 /** 行内のコードの中の半角の単語を、そのコードの要素の複製で返却する。折り返す部分の印を持つ複製は、文字全体を 1 つの単語にする */
 const codeWordsOf = (code: Element): Element[] => {
-  const text = code.textContent ?? "";
+  const text = code.textContent;
   const words = code.hasAttribute(WRAP_PART_ATTRIBUTE)
     ? [text]
     : (text.match(HALF_WIDTH_WORD) ?? []);
@@ -603,20 +603,21 @@ export const attachAutoColumnWidths = ({
     const first = distributeColumnWidths({ columns: bounds, available });
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
     write({ columns, bounds, widths: first.widths });
-    let widened = false;
     const adjusted = bounds.map((...[bound, index]) => {
       const head = headCells[columns[index]?.column ?? -1];
       const drawn = head?.offsetWidth ?? 0;
       if (bound.fixed || drawn <= Math.ceil(first.widths[index] ?? 0) + 1) {
         return bound;
       }
-      widened = true;
       return {
         ...bound,
         min: Math.max(bound.min, drawn),
         wanted: Math.max(bound.wanted, drawn),
       };
     });
+    const widened = adjusted.some(
+      (...[bound, index]) => bound !== bounds[index],
+    );
     if (widened) {
       write({
         columns,

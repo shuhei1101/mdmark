@@ -142,7 +142,7 @@ export const attachTabGroup = ({
   // 折り返す指定のタブ群は並びが横にスクロールしないため、端のボタンも見える範囲へ入れる処理も付けない
   const scrollable = !tabs.hasAttribute("data-wrap");
   const detachScroll = scrollable ? attachTablistScroll(tablist) : undefined;
-  const titles = buttons.map((button) => button.textContent ?? "");
+  const titles = buttons.map((button) => button.textContent);
   const group = tabs.dataset["group"];
   const recorder = tabRecord({ tabs, titles, record });
 

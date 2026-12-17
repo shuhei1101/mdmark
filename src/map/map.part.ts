@@ -5164,7 +5164,7 @@ const axisGridStyle = ({
     painted:
       item?.id === undefined
         ? undefined
-        : context.args.grid.styles?.nodes[item.id],
+        : context.args.grid.styles.nodes[item.id],
     changed: false,
   });
   return [

@@ -115,7 +115,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
     if (!this.isConnected || this.#definition === undefined) {
       return;
     }
-    const json = JSON.stringify(this.#definition) ?? "";
+    const json = JSON.stringify(this.#definition);
     const result = readDefinition({
       directive: this.directive,
       blocks: [json],

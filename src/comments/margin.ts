@@ -191,7 +191,7 @@ export const attachMarginMarkers = ({
       const first = defined(group[0]);
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({
-        quote: first.mark.textContent ?? "",
+        quote: first.mark.textContent,
         count: group.length,
         current: group.some(
           ({ mark }) => mark.getAttribute("aria-expanded") === "true",

@@ -785,7 +785,7 @@ const onlyMark = ({
   if (found.length !== 1 || !only || only[2] !== name) return undefined;
   const rest = only[3] ?? "";
   // 引数の先頭が始まる行（中身の先頭からの改行の数）
-  const start = content.indexOf(rest.trimStart(), only.index ?? 0);
+  const start = content.indexOf(rest.trimStart(), only.index);
   return {
     rest: rest.trim(),
     closing: only[1] === "/",

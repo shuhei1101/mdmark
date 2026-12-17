@@ -659,11 +659,11 @@ const closeSections = ({
   state: State;
   level: number;
 }): void => {
-  while (true) {
-    const frame = state.frames.at(-1);
-    if (frame?.kind !== "section" || frame.level < level) {
-      return;
-    }
+  for (
+    let frame = state.frames.at(-1);
+    frame?.kind === "section" && frame.level >= level;
+    frame = state.frames.at(-1)
+  ) {
     closeFrame(state);
   }
 };

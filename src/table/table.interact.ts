@@ -178,7 +178,7 @@ const arrayCellValues = (cell: HTMLElement | undefined): string[] => {
 const chipTexts = (cell: Element | undefined): string[] => {
   return cell
     ? [...cell.querySelectorAll(".mdmark-cell-chip")].map(
-        (chip) => chip.textContent ?? "",
+        (chip) => chip.textContent,
       )
     : [];
 };
@@ -1731,7 +1731,7 @@ const attachTable = ({
     for (const item of drawer.querySelectorAll<HTMLElement>(
       ".mdmark-filter-options li",
     )) {
-      const match = (item.textContent ?? "").toLowerCase().includes(needle);
+      const match = item.textContent.toLowerCase().includes(needle);
       item.hidden = !match;
       if (match) {
         shown += 1;
@@ -2860,7 +2860,7 @@ const keyedHeads = (wrapper: HTMLElement): HTMLTableCellElement[] => [
 /** 見出しのセルの列のキー（`data-column-key` が無ければ、前後の空白を除いた見出しの列名） */
 const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.dataset["columnKey"] ??
-  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent?.trim() ??
+  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
   "";
 
 /** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */

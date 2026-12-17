@@ -3060,7 +3060,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       return (
         layout.wires.find((wire) =>
           wire.merged?.some(
-            (item) => item.from === edge?.from && item.to === edge?.to,
+            (item) => item.from === edge?.from && item.to === edge.to,
           ),
         )?.id ?? id
       );

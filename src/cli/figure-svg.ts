@@ -135,7 +135,7 @@ const flatten = ({
       continue;
     }
     const selectors = expandSelectors({ rule: node, parents });
-    const children = node.nodes ?? [];
+    const children = node.nodes;
     const decls = children
       .filter((child) => child.type === "decl")
       .map((child) => child.toString())

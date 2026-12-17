@@ -669,7 +669,7 @@ const buildView = ({
   };
 }): { root: ViewBox; edges: ViewWire[] } => {
   const enter = view.entered;
-  const collapsed = new Set(view.collapsed ?? []);
+  const collapsed = new Set(view.collapsed);
   const visibleOf = visibleOfView({ chart, view: { enter, collapsed } });
   const { merged, used } = mergeViewWires({ chart, visibleOf });
   const fadedIds = fadedIdsOf({ chart, context: { visibleOf, used } });

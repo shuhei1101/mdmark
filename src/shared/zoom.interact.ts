@@ -520,7 +520,10 @@ export const attachZoom = ({
   viewport.addEventListener(
     "dragstart",
     (event) => {
-      if ((event.target as Element).closest?.(NODE_LINK_SELECTOR)) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(NODE_LINK_SELECTOR)
+      ) {
         event.preventDefault();
       }
     },

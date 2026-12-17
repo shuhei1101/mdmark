@@ -510,7 +510,7 @@ export const erToFlowchart = ({
   for (const [id, group] of Object.entries(groups))
     for (const name of group.tables) if (!owner.has(name)) owner.set(name, id);
   // Mermaid の `subgraph` のグループ（補足の分類と同じ ID は補足を優先する）
-  const subgraphs = (er.groups ?? []).filter((group) => !(group.id in groups));
+  const subgraphs = er.groups.filter((group) => !(group.id in groups));
   for (const group of subgraphs)
     for (const name of group.tables)
       if (!owner.has(name)) owner.set(name, group.id);
@@ -553,7 +553,7 @@ export const erToFlowchart = ({
     edges,
     links: {},
     linkLines: {},
-    ...(er.styles === undefined ? {} : { styles: er.styles }),
+    styles: er.styles,
     problems: er.problems,
   };
 };

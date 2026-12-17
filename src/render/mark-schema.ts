@@ -45,7 +45,7 @@ export type MarkNote = {
 /** 共通のオブジェクトを `$defs` に持たせたマーカーのスキーマ */
 const withCommon = (schema: MarkSchema): MarkSchema => ({
   ...schema,
-  $defs: (commonSchema satisfies MarkSchema).$defs ?? {},
+  $defs: (commonSchema satisfies MarkSchema).$defs,
 });
 
 /** マーカーの名前から JSON Schema を参照する表 */

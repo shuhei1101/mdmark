@@ -307,7 +307,10 @@ const finishSvg = (
   }
   replaceMermaidActors(element);
   finishMermaidNodeLinks(element);
-  const box = element.viewBox.baseVal;
+  // `viewBox` の属性が無いと、Chromium の `viewBox.baseVal` は null になる
+  const box = element.hasAttribute("viewBox")
+    ? element.viewBox.baseVal
+    : undefined;
   const width = box?.width || numberAttribute({ element, name: "width" }) || 0;
   const height =
     box?.height || numberAttribute({ element, name: "height" }) || 0;
@@ -442,7 +445,7 @@ export const attachMermaid = ({
   }
   const targets: MermaidTarget[] = blocks.map((block) => {
     const source =
-      block.querySelector("code")?.textContent ?? block.textContent ?? "";
+      block.querySelector("code")?.textContent ?? block.textContent;
     const loading = elementFromHtml(renderEmbed({ name: "mermaid" }));
     block.before(loading);
     block.hidden = true;

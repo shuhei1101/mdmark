@@ -19,10 +19,14 @@ export const ELEMENT_DEFINERS: ReadonlyArray<
 
 /** `customElements` があれば、配布物が持つカスタム要素を登録する（Node では何もしない） */
 export const defineElements = (): void => {
-  const registry: CustomElementRegistry | undefined = globalThis.customElements;
-  if (!registry) {
+  // Node は `CustomElementRegistry` を持たず、`customElements` が無いページもある
+  if (
+    typeof CustomElementRegistry === "undefined" ||
+    !(globalThis.customElements instanceof CustomElementRegistry)
+  ) {
     return;
   }
+  const registry = globalThis.customElements;
   for (const define of ELEMENT_DEFINERS) {
     define(registry);
   }

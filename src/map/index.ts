@@ -583,7 +583,7 @@ const applyDiff = ({
   }
   if (code) code.textContent = diff.removedSource;
   const dataElement = mapDataElementOf(range);
-  const data = readDataObject(dataElement.textContent ?? "");
+  const data = readDataObject(dataElement.textContent);
   const merged: Record<string, unknown> = {};
   for (const [id, type] of Object.entries(diff.changes)) merged[id] = { type };
   Object.assign(merged, changesOf(data));

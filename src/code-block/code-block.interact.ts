@@ -35,7 +35,7 @@ const codeToCopy = (block: Element): string => {
       .map((line) => line.querySelector(".mdmark-code-text")?.textContent ?? "")
       .join("\n");
   }
-  return (code.textContent ?? "").replace(/\n$/, "");
+  return code.textContent.replace(/\n$/, "");
 };
 
 /** ボタンの状態・アイコン・名前とツールチップの文言と、スクリーンリーダー向けの要素の文字を適用する */

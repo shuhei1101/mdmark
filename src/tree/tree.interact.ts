@@ -123,7 +123,7 @@ const nameWidth = ({
   if (row.closest(".mdmark-tree-more")) {
     return 0;
   }
-  const name = row.querySelector(".mdmark-tree-name")?.textContent?.trim();
+  const name = row.querySelector(".mdmark-tree-name")?.textContent.trim();
   return context.measureText(name ?? "").width;
 };
 
@@ -266,7 +266,7 @@ const attachTree = ({
         names.unshift(
           current
             .querySelector(":scope > .mdmark-tree-row .mdmark-tree-name")
-            ?.textContent?.trim() ?? "",
+            ?.textContent.trim() ?? "",
         );
       }
     }
@@ -452,12 +452,15 @@ const attachTree = ({
 
   // 注釈の列: 書体を読み込み終えてからももう一度測る
   let resetNotes = alignNotes({ tree, list });
-  void document.fonts?.ready.then(() => {
-    if (!detached) {
-      resetNotes();
-      resetNotes = alignNotes({ tree, list });
-    }
-  });
+  // jsdom は `document.fonts` を持たない
+  if ("fonts" in document) {
+    void document.fonts.ready.then(() => {
+      if (!detached) {
+        resetNotes();
+        resetNotes = alignNotes({ tree, list });
+      }
+    });
+  }
   cleanups.push(() => {
     resetNotes();
   });

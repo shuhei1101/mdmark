@@ -496,7 +496,9 @@ const mermaidTexts = ({
       return [];
     }
     return [...line.matchAll(FLOW_LABEL)].flatMap((match) => {
-      const index = match.slice(1).findIndex((group) => group !== undefined);
+      const index = match
+        .slice(1)
+        .findIndex((group: string | undefined) => group !== undefined);
       const text: string = defined(match[index + 1]);
       const open = match[0].indexOf(text);
       return [{ start: match.index + open, text }];

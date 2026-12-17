@@ -114,6 +114,8 @@ export const mountComments = ({
   mountedComments.get(el)?.destroy();
   let stop: (() => void) | undefined;
   let destroyed = false;
+  // `await` の間に `destroy` が書き換えるため、関数で読む
+  const isDestroyed = (): boolean => destroyed;
   const handle: MdmarkCommentsHandle = {
     destroy: () => {
       if (destroyed) {
@@ -129,7 +131,7 @@ export const mountComments = ({
   mountedComments.set(el, handle);
   return loadPartModule({ name: "comments" }).then(
     async ({ module }) => {
-      if (destroyed) {
+      if (isDestroyed()) {
         return handle;
       }
       const { detach: detachComments } = await module.attachComments({
@@ -142,7 +144,7 @@ export const mountComments = ({
       });
       const detach = once(detachComments);
       // 読み込みを待つ間に片付けたら、付けたマーカーをすぐ削除する
-      if (destroyed) {
+      if (isDestroyed()) {
         detach();
       } else {
         stop = detach;

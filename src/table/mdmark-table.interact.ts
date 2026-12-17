@@ -660,7 +660,8 @@ const caretPointAt = ({
   x: number;
   y: number;
 }): CaretPoint | undefined => {
-  const doc: Document & {
+  // 対応ブラウザの下限（Chrome 99・Safari 16.4）は `caretPositionFromPoint` を持たず、非推奨の `caretRangeFromPoint` だけを持つ
+  const doc: {
     caretPositionFromPoint?: (
       ...args: [x: number, y: number]
     ) => { offsetNode: Node; offset: number } | null;

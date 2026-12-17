@@ -120,12 +120,21 @@ export default defineConfig([
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
-        { ignoreRestSiblings: true },
+        { ignoreRestSiblings: true, argsIgnorePattern: "^_" },
       ],
+      "@typescript-eslint/no-namespace": ["error", { allowDeclarations: true }],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
         { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
       ],
+    },
+  },
+  {
+    // テストで型を検めずに受ける唯一の関数。`T` を戻り値だけに持つのが目的
+    basePath: REPO_ROOT,
+    files: ["tests/unchecked.ts", "vscode/tests/unchecked.ts"],
+    rules: {
+      "@typescript-eslint/no-unnecessary-type-parameters": "off",
     },
   },
   {

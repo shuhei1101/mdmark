@@ -538,15 +538,15 @@ const ganttSpans = ({
   // 後ろのタスクを指す `after`・`until` のため、決まるまで繰り返す
   for (let pass = 0; pass <= tasks.length; pass++) {
     let changed = false;
-    tasks.forEach((...[task, index]) => {
-      if (spans[index] !== undefined) return;
+    for (const [index, task] of tasks.entries()) {
+      if (spans[index] !== undefined) continue;
       const from = startOf({ task, index });
       const to = from === undefined ? undefined : endOf({ task, from });
       if (from !== undefined && to !== undefined) {
         spans[index] = { from, to };
         changed = true;
       }
-    });
+    }
     if (!changed) break;
   }
   return spans;

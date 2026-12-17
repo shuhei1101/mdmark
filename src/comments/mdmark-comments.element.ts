@@ -295,6 +295,11 @@ export class MdmarkCommentsElement extends BaseElement {
     });
   }
 
+  /** `attach` の付け直しが最新で、要素がまだ文書にあるか（`await` の後に確かめる） */
+  #isCurrentAttach(attach: number): boolean {
+    return attach === this.#attaches && this.isConnected;
+  }
+
   /** 指定を確認し、誤りがあれば先頭に通知ブロックを配置し、無ければイベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ */
   async attachNow(): Promise<void> {
     this.#pending = false;
@@ -345,7 +350,7 @@ export class MdmarkCommentsElement extends BaseElement {
     if (!controller) {
       return;
     }
-    if (attach !== this.#attaches || !this.isConnected) {
+    if (!this.#isCurrentAttach(attach)) {
       controller.detach();
       return;
     }

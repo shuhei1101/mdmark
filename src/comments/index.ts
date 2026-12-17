@@ -798,7 +798,7 @@ export const attachComments = async ({
     const list = marked.get(mark) ?? [];
     return elementFrom(
       renderCommentBubble({
-        quote: list[0]?.quote ?? mark.textContent ?? "",
+        quote: list[0]?.quote ?? mark.textContent,
         bodies: list.map((comment) => comment.body),
         ids: list.map((comment) => comment.id),
         ...can,

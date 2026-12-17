@@ -676,7 +676,7 @@ const emphasizeNodes = ({
       const change = element.querySelector(":scope > .mdmark-map-change");
       focusable.setAttribute(
         "aria-label",
-        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent ?? ""}`}`,
+        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent}`}`,
       );
     }
     element.classList.toggle(
@@ -1355,11 +1355,14 @@ export const attachMapFlow = ({
   observeNodes();
   // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直す
   let destroyed = false;
-  void document.fonts?.ready.then(() => {
-    if (destroyed || !measurer.remeasure()) return;
-    for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
-    refresh();
-  });
+  // jsdom は `document.fonts` を持たない
+  if ("fonts" in document) {
+    void document.fonts.ready.then(() => {
+      if (destroyed || !measurer.remeasure()) return;
+      for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
+      refresh();
+    });
+  }
   // 保った選択の強調と印を、初めに描いた図にも当てる
   emphasize();
 

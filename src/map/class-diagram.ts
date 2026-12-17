@@ -581,7 +581,7 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
     edges,
     links: { ...diagram.links },
     linkLines: {},
-    ...(diagram.styles === undefined ? {} : { styles: diagram.styles }),
+    styles: diagram.styles,
     problems: diagram.problems,
   };
 };
