@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T14:18:09.678704+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-472-41・MOD-472-249〜251 の検査の設定と、pyproject.toml・ベースラインのモジュール構成
+    updated_by: planner
+    updated_at: '2026-12-17T14:31:40.530493+00:00'
   - process: ドキュメント修正
     status: todo
     note: TP-472-1・CMD-472-1・LIB-472-12・LIB-472-30・LAY-472-1 と basedpyright・ruff の外部ライブラリ

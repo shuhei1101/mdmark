@@ -12,7 +12,7 @@
 | 対象 | 方針 | 補足 |
 | --- | --- | --- |
 | tsconfig | `compilerOptions` に要件の 8 つのオプションを追加する | - |
-| tsc の違反 | 抑止せずに修正し、`npm --prefix vscode run typecheck` が 0 件で終わる | 件数はモジュール構成設計の工程で数えて計画書に記載する |
+| tsc の違反 | 抑止せずに修正し、`npm --prefix vscode run typecheck` が 0 件で終わる | 件数は[ライブラリ本体の計画書](./ライブラリ本体.mark.md)の `## 違反の件数` |
 | ESLint | `vscode/src/`・`vscode/scripts/`・`vscode/tests/` にも `strictTypeChecked` を適用し、既存の違反は除外の一覧に記録する | 設定はライブラリ本体の計画書で変える |
 
 ## テスト結果

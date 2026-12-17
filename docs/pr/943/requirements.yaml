@@ -32,17 +32,23 @@ docs:
     change: 検証の記録と tsc のコマンドの用途を、追加する 8 つのオプションを持つ設定に合わせる
     status: todo
   - page: docs/library/LIB-472-37.yaml
-    new: true
+    new: false
     change: 外部ライブラリ『basedpyright』を新規作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:31:36.761449+00:00'
   - page: docs/library/LIB-472-38.yaml
-    new: true
+    new: false
     change: 外部ライブラリ『ruff』を新規作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:31:36.761449+00:00'
   - page: docs/layout/LAY-472-1.yaml
     new: false
     change: 直下の pyproject.toml・.basedpyright/ をフォルダ構成に追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:31:36.761449+00:00'
 scope_out:
   - item: ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反の修正
     reason: 要望は既存の違反を減る方向にしか動かない記録に入れることで、修正は含まない。修正は今回作る記録を前提にする
@@ -50,3 +56,6 @@ scope_out:
   - item: import-linter と ty の導入
     reason: Python は docs/pr/ のスクリプトだけで、依存の向きを持つパッケージが無い。ty は合否に使用しない試験的な型検査で、要望に含まれない
     plan: none
+  - item: ruff format の整形の検査を lint の層に加えること
+    reason: 要望は型検査と lint の規則で、整形は含まない。整形の検査は今回作る pyproject.toml を前提にする
+    plan: to_file
