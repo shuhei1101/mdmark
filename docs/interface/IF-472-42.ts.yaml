@@ -32,6 +32,7 @@ flows:
       - '`mdmark.config.yaml` と `index.yaml` が設定と索引の JSON Schema に合う'
       - '`mdmark.config.yaml` の `version` が、ビルドした CLI に埋めたバージョン'
       - 標準出力に `配置した:` の行が 6 つ、雛形の並びで出る
+      - 配置したフォルダに、ビルドした `dist/index.d.ts` を `mdmark/index.d.ts` として配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0
     test: test_normal
   - name: 正常系（JavaScript を指定する）
     summary: '`--js` で JavaScript の拡張の雛形を配置する'
@@ -203,3 +204,5 @@ tags:
     main: true
   - name: action:配置
   - name: topic:cli
+  - name: topic:型
+  - name: action:点検
