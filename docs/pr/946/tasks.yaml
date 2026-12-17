@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T16:29:35.286980+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: templates/extensions/example.ts・example.js の draw を ({ slot, value }) にする
+    updated_by: planner
+    updated_at: '2026-12-17T16:45:06.394189+00:00'
   - process: 結合テスト作成
     status: todo
     note: tests/integration/lib/init.test.ts の test_normal・test_normal_when_javascript に tsc --noEmit の実行を追加する
