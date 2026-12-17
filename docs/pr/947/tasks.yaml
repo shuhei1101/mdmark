@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T17:12:21.785530+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: require-await などの修正で関数の型（async・引数・戻り値）を変えるモジュール構成を docs/module/ から洗い出して修正する
+    updated_by: planner
+    updated_at: '2026-12-17T17:16:29.132268+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: 公開ドキュメントに記載した呼び出し方・型を変えない
@@ -89,7 +91,7 @@ tasks:
     updated_at: '2026-12-17T17:12:21.785530+00:00'
   - process: 単体テスト作成
     status: todo
-    note: 新規のテストは追加せず、モジュール構成設計で型を変えた関数の既存の単体テストの呼び出しを書き換える
+    note: MOD-938-1 に追加した isString・arrayOf・recordOf の単体テストを追加し、writeThirdPartyLicenses の既存の単体テストの呼び出しを同期に書き換える
   - process: 実装
     status: todo
   - process: 結合テスト作成
