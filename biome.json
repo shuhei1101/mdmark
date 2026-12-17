@@ -31,6 +31,11 @@
   "linter": {
     "domains": {
       "react": "none"
+    },
+    "rules": {
+      "complexity": {
+        "useLiteralKeys": "off"
+      }
     }
   },
   "formatter": {
