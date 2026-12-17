@@ -18,5 +18,7 @@ docs:
   - page: docs/interface/IF-472-42.ts.yaml
     new: false
     change: test_normal の expected に、配布物の型定義を配置した TypeScript の雛形で tsc --noEmit が誤り 0 件・終了コード 0 になる行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:31:48.796860+00:00'
 scope_out: []

@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T16:29:35.286980+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-472-42 の test_normal に TypeScript の雛形の型検査の期待を追加する
+    updated_by: planner
+    updated_at: '2026-12-17T16:31:50.339281+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーに関わらない
