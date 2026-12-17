@@ -1,20 +1,27 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { build } from "esbuild";
-import type { HLJSApi, LanguageFn } from "highlight.js";
+import type { LanguageFn } from "highlight.js";
+import hljsCore from "highlight.js/lib/core";
+import bashLanguage from "highlight.js/lib/languages/bash";
+import cssLanguage from "highlight.js/lib/languages/css";
+import diffLanguage from "highlight.js/lib/languages/diff";
+import dockerfileLanguage from "highlight.js/lib/languages/dockerfile";
+import javascriptLanguage from "highlight.js/lib/languages/javascript";
+import jsonLanguage from "highlight.js/lib/languages/json";
+import markdownLanguage from "highlight.js/lib/languages/markdown";
+import pythonLanguage from "highlight.js/lib/languages/python";
+import sqlLanguage from "highlight.js/lib/languages/sql";
+import typescriptLanguage from "highlight.js/lib/languages/typescript";
+import xmlLanguage from "highlight.js/lib/languages/xml";
+import yamlLanguage from "highlight.js/lib/languages/yaml";
 import { icons as lucideIcons } from "lucide";
-import {
-  type CalloutKind,
-  renderCallout,
-} from "../src/callout/callout.part.ts";
-import { type AttachmentKind, renderCard } from "../src/card/card.part.ts";
-import {
-  type CardGridItem,
-  renderCardGrid,
-} from "../src/card/card-grid.part.ts";
+import { CALLOUT_KINDS, renderCallout } from "../src/callout/callout.part.ts";
+import { renderCard } from "../src/card/card.part.ts";
+import { ATTACHMENT_KINDS } from "../src/card/card.syntax.ts";
+import { renderCardGrid } from "../src/card/card-grid.part.ts";
 import {
   type CodeLine,
   renderCodeBlock,
@@ -22,9 +29,8 @@ import {
 } from "../src/code-block/code-block.part.ts";
 import { syntaxLanguageOf } from "../src/code-block/code-block.syntax.ts";
 import {
+  CLOSED_LABELS,
   type CommentClosedKind,
-  type CommentFormState,
-  type CommentRemoveState,
   renderCommentBubble,
   renderCommentButton,
   renderCommentForm,
@@ -37,14 +43,13 @@ import {
   type CommentListEntry,
   renderCommentList,
 } from "../src/comments/comment-list.part.ts";
+import { COMPARE_MODES, renderCompare } from "../src/compare/compare.part.ts";
+import { SIDE_TOC_MODES } from "../src/config.ts";
 import {
-  type CompareMode,
-  renderCompare,
-} from "../src/compare/compare.part.ts";
-import type { SideTocMode } from "../src/config.ts";
-import {
+  checkDefinitionValue,
   type DiagramDirective,
   definitionWarning,
+  isParamDefinition,
   type MdmarkChartDefinition,
   type MdmarkParamDefinition,
   readDefinition,
@@ -56,22 +61,18 @@ import {
 } from "../src/diagram/diagram.part.ts";
 import { type HintPlacement, renderHint } from "../src/diagram/hint.part.ts";
 import { renderMermaidDiagram } from "../src/diagram/mermaid.part.ts";
-import { type CopyState, renderParam } from "../src/diagram/param.part.ts";
+import { renderParam } from "../src/diagram/param.part.ts";
 import { computeDiff } from "../src/diff/compute.ts";
 import { renderDiffBlock } from "../src/diff/diff-blocks.part.ts";
 import { renderDiffHtml } from "../src/diff/diff-html.part.ts";
 import { renderDiffLines } from "../src/diff/diff-lines.part.ts";
 import { renderDiffMessage } from "../src/diff/diff-message.part.ts";
-import {
-  type DiffMinimapMark,
-  renderDiffMinimap,
-} from "../src/diff/diff-minimap.part.ts";
+import { renderDiffMinimap } from "../src/diff/diff-minimap.part.ts";
 import { renderDiffSideBySide } from "../src/diff/diff-side-by-side.part.ts";
 import { renderDiffToggle } from "../src/diff/diff-toggle.part.ts";
 import { renderRevisionPicker } from "../src/diff/revision-picker.part.ts";
 import { renderEmbeddedHtml } from "../src/embedded-html/embedded-html.part.ts";
 import { scopeCss } from "../src/embedded-html/scope-css.logic.ts";
-import type { WarningItem } from "../src/extensions.ts";
 import { renderFigure } from "../src/figure/figure.part.ts";
 import {
   renderFootnoteRef,
@@ -84,13 +85,9 @@ import { renderHighlight } from "../src/inline/highlight.part.ts";
 import { renderInlineIcon } from "../src/inline/inline-icon.part.ts";
 import { renderKbd } from "../src/inline/kbd.part.ts";
 import { renderTextColor } from "../src/inline/text-color.part.ts";
-import type { MdmarkAlias } from "../src/knowledge/aliases.ts";
+import { ALIAS_TYPES } from "../src/knowledge/aliases.ts";
 import { renderBacklinks } from "../src/knowledge/backlinks.part.ts";
-import {
-  renderTermTip,
-  type TermTipCopyState,
-  type TermTipDoc,
-} from "../src/knowledge/term-tip.part.ts";
+import { renderTermTip } from "../src/knowledge/term-tip.part.ts";
 import { renderLayoutColumns } from "../src/layout/layout-columns.part.ts";
 import { renderWide } from "../src/layout/wide.part.ts";
 import {
@@ -101,7 +98,6 @@ import {
   AXIS_GRID_KIND_NAMES,
   type AxisGrid,
   type AxisGridKind,
-  type AxisGridSelection,
   axisGridItemOf,
   parseAxisGrid,
 } from "../src/map/axis-grid.ts";
@@ -145,7 +141,6 @@ import { type MapListItem, renderMapList } from "../src/map/list.part.ts";
 import { flowListItems, sequenceListItems } from "../src/map/list.ts";
 import {
   type MapBandUnit,
-  type MapErFanout,
   renderMapArchitecture,
   renderMapAxisGrid,
   renderMapAxisGridLegend,
@@ -184,14 +179,10 @@ import { render } from "../src/render/index.ts";
 import { sanitizeEmbedded } from "../src/render/sanitize.ts";
 import { renderBackToTop } from "../src/section/back-to-top.part.ts";
 import { renderSection } from "../src/section/section.part.ts";
-import {
-  type MarkdownCopyState,
-  renderSideToc,
-  type SideTocHeading,
-} from "../src/section/side-toc.part.ts";
-import { renderToc, type TocHeading } from "../src/section/toc.part.ts";
+import { renderSideToc } from "../src/section/side-toc.part.ts";
+import { renderToc } from "../src/section/toc.part.ts";
 import { renderCollapsible } from "../src/shared/collapsible.part.ts";
-import type { ColorName } from "../src/shared/colors.logic.ts";
+import { COLOR_NAMES, type ColorName } from "../src/shared/colors.logic.ts";
 import { renderEmbed } from "../src/shared/embed.part.ts";
 import { escapeHtml } from "../src/shared/escape.logic.ts";
 import {
@@ -200,24 +191,29 @@ import {
 } from "../src/shared/icon-node.logic.ts";
 import { bundledIconNode } from "../src/shared/icons.part.ts";
 import {
+  arrayOf,
   defined,
   entryOf,
+  isBoolean,
+  isNumber,
   isRecord,
+  isString,
+  objectOf,
   oneOf,
+  orUndefined,
+  recordOf,
 } from "../src/shared/narrow.logic.ts";
 import { renderNotice } from "../src/shared/notice.part.ts";
 import { renderSyntaxWarning } from "../src/shared/syntax-warning.part.ts";
 import { renderSteps } from "../src/steps/steps.part.ts";
 import { renderRowDetail } from "../src/table/row-detail.part.ts";
-import { renderTable, type TableOptions } from "../src/table/table.part.ts";
+import { FILTER_KINDS, TOTAL_CALCS } from "../src/table/table.logic.ts";
+import { renderTable } from "../src/table/table.part.ts";
 import { warningsOf } from "../src/table/table.syntax.ts";
 import { planCellMerges } from "../src/table/table-cells.logic.ts";
 import { renderTabs } from "../src/tabs/tabs.part.ts";
 import { renderTree, type TreeNode } from "../src/tree/tree.part.ts";
-import {
-  type DocListItem,
-  renderDocList,
-} from "../src/viewer/doc-list.part.ts";
+import { renderDocList } from "../src/viewer/doc-list.part.ts";
 import { renderView } from "../src/views/view.part.ts";
 import {
   ARCH as MAP_ARCH,
@@ -493,9 +489,10 @@ const mockChart = (name: string): MdmarkChartDefinition => {
     throw new Error(`モックの見本の定義が無い: ${name}`);
   }
   const { kind: _kind, ...definition } = found;
-  return storyValue<MdmarkChartDefinition>(
-    JSON.parse(JSON.stringify(definition)),
-  );
+  return storyValue({
+    value: JSON.parse(JSON.stringify(definition)),
+    is: isChartDefinitionValue,
+  });
 };
 
 /** 図のストーリーの操作の指定: 保った高さ（`height`）と、付けた後にフォーカスする要素（`focus`）をマーカーに持たせる */
@@ -528,10 +525,14 @@ const tooManySeriesDefinition = (): string => {
   return renderSyntaxWarning({ message, items });
 };
 
-/** 見本の定義を読み込んだ値 */
-const sampleDefinition = <T>(name: string): T => {
-  return storyValue<T>(JSON.parse(sampleText(name)));
-};
+/** 見本の定義を読み込み、`is` で確認した値 */
+const sampleDefinition = <T>({
+  name,
+  is,
+}: {
+  name: string;
+  is: (value: unknown) => value is T;
+}): T => storyValue({ value: JSON.parse(sampleText(name)), is });
 
 /** 定義を読み込めないストーリーの記載の警告: 見本の閉じの `}` を落として読み込ませる */
 const invalidDefinition = ({
@@ -646,15 +647,445 @@ const decodeValue = (value: string): unknown => {
 /** 部品の関数に指定する引数 */
 type PartArgs = Record<string, unknown>;
 
-/** ストーリーの args の値はリポジトリの `*.stories.ts` が部品の引数の型のとおりに記載するため、構造を検めずに部品の引数の型として受ける */
-const isStoryValue = <T>(_value: unknown): _value is T => true;
-
-/** ストーリーの args の値を、部品の引数の型 `T` として受ける */
-const storyValue = <T>(value: unknown): T => {
-  if (!isStoryValue<T>(value)) {
+/** ストーリーの args の値を、`is` で確認してから部品の引数の型 `T` として受ける */
+const storyValue = <T>({
+  value,
+  is,
+}: {
+  value: unknown;
+  is: (value: unknown) => value is T;
+}): T => {
+  if (!is(value)) {
     throw new TypeError("ストーリーの値を読み込めない");
   }
   return value;
+};
+
+/** 省略できる表・節の開閉の状態 */
+const isCollapseMode = oneOf(["none", "closed", "open"] as const);
+
+/** 閉じた要素の種類（`CLOSED_LABELS` のキー）か */
+const isClosedKind = (value: string): value is CommentClosedKind =>
+  Object.hasOwn(CLOSED_LABELS, value);
+
+/** `AxisGridSelection` か */
+const isAxisGridSelection = objectOf({
+  required: {
+    kind: oneOf(["item", "branch", "actor"] as const),
+    key: isString,
+  },
+});
+
+/** `CardGridItem` か */
+const isCardGridItem = objectOf({
+  required: { title: isString },
+  optional: {
+    href: orUndefined(isString),
+    icon: orUndefined(isString),
+    description: orUndefined(isString),
+  },
+});
+
+/** `CodeLine` か */
+const isCodeLine = objectOf({
+  required: { text: isString },
+  optional: {
+    kind: orUndefined(
+      oneOf(["add", "del", "highlight", "focus", "error", "warning"] as const),
+    ),
+    indent: orUndefined(isNumber),
+    foldLines: orUndefined(isNumber),
+    folded: orUndefined(isBoolean),
+  },
+});
+
+/** `CommentListEntry` か */
+const isCommentListEntry = objectOf({
+  required: {
+    id: isString,
+    body: isString,
+    createdAt: isString,
+    createdAtText: isString,
+  },
+  optional: {
+    docId: orUndefined(isString),
+    docTitle: orUndefined(isString),
+    quote: orUndefined(isString),
+    location: orUndefined(isString),
+  },
+});
+
+/** `DiffMinimapMark` か */
+const isDiffMinimapMark = objectOf({
+  required: {
+    kind: oneOf(["del", "add"] as const),
+    top: isNumber,
+    height: isNumber,
+  },
+});
+
+/** `DiffRevision` か */
+const isDiffRevision = objectOf({
+  required: { id: isString, at: isString },
+  optional: { label: orUndefined(isString), author: orUndefined(isString) },
+});
+
+/** `DocListItem` か */
+const isDocListItem = objectOf({
+  required: { path: isString, title: isString },
+});
+
+/** `MapErFanout` か */
+const isMapErFanout = objectOf({
+  required: { wire: isString, from: isString, to: isString },
+});
+
+/** 線の端をつなぐ辺 */
+const isMapSide = oneOf(["top", "right", "bottom", "left"] as const);
+
+/** `MapOverride["ends"]` か */
+const isMapEnds = orUndefined(
+  objectOf({ required: {}, optional: { from: isMapSide, to: isMapSide } }),
+);
+
+/** `MdmarkIconNode` か */
+const isMdmarkIconNode = arrayOf(
+  (
+    value: unknown,
+  ): value is [string, Record<string, string | number | undefined>] =>
+    Array.isArray(value) &&
+    value.length === 2 &&
+    isString(value[0]) &&
+    recordOf(orUndefined((item: unknown) => isString(item) || isNumber(item)))(
+      value[1],
+    ),
+);
+
+/** `MdmarkAlias` か */
+const isMdmarkAliasValue = objectOf({
+  required: {
+    alias_type: oneOf(ALIAS_TYPES.filter((type) => type !== "env")),
+    id: isString,
+    name: isString,
+    aliases: arrayOf(isString),
+  },
+  optional: {
+    description: isString,
+    related: arrayOf(isString),
+    command: isString,
+    cwd: isString,
+    url: isString,
+    skill: isString,
+    tool: isString,
+    path: isString,
+    avoid: arrayOf(isString),
+    replacement: isString,
+    row: isString,
+    details: arrayOf(
+      objectOf({ required: { title: isString, href: isString } }),
+    ),
+  },
+});
+
+/** `SideTocHeading` か */
+const isSideTocHeading = objectOf({
+  required: { level: oneOf([1, 2, 3] as const), id: isString, text: isString },
+  optional: { changed: isBoolean },
+});
+
+/** `TermTipDoc` か */
+const isTermTipDoc = objectOf({
+  required: { title: isString, href: isString },
+  optional: { description: isString },
+});
+
+/** `TocHeading` か */
+const isTocHeading = objectOf({
+  required: { level: oneOf([2, 3] as const), id: isString, text: isString },
+});
+
+/** `TreeNode` か（`children` は入れ子まで確認する） */
+const isTreeNode = (value: unknown): value is TreeNode =>
+  objectOf({
+    required: { name: isString },
+    optional: {
+      note: orUndefined(isString),
+      children: orUndefined(arrayOf(isTreeNode)),
+    },
+  })(value);
+
+/** `WarningItem` か */
+const isWarningItem = objectOf({
+  required: { label: isString, message: isString },
+});
+
+/** 脚注の一覧の項目か */
+const isFootnoteItem = objectOf({
+  required: { number: isNumber, html: isString, refCount: isNumber },
+  optional: {
+    refs: arrayOf(
+      objectOf({ required: { href: isString }, optional: { owner: isString } }),
+    ),
+  },
+});
+
+/** 絞り込みを付ける列か */
+const isTableFilter = objectOf({
+  required: { column: isNumber, kind: oneOf(FILTER_KINDS) },
+  optional: {
+    match: oneOf(["any", "all"] as const),
+    options: arrayOf(isString),
+  },
+});
+
+/** 絞り込みの値か */
+const isFilterValue = objectOf({
+  required: { column: isNumber },
+  optional: {
+    values: orUndefined(arrayOf(isString)),
+    text: orUndefined(isString),
+    from: orUndefined(isString),
+    to: orUndefined(isString),
+  },
+});
+
+/** 列と幅の組の並びか */
+const isColumnWidths = arrayOf(
+  objectOf({ required: { column: isNumber, width: isNumber } }),
+);
+
+/** 数の並びか */
+const isNumbers = arrayOf(isNumber);
+
+/** `TableOptions` か */
+const isTableOptions = objectOf({
+  required: { features: arrayOf(isString) },
+  optional: {
+    kind: orUndefined(oneOf(["default", "data", "plain"] as const)),
+    columns: orUndefined(arrayOf(isString)),
+    rows: orUndefined(arrayOf(arrayOf(isString))),
+    filters: orUndefined(arrayOf(isTableFilter)),
+    collapse: orUndefined(isCollapseMode),
+    title: orUndefined(isString),
+    rowCount: orUndefined(isNumber),
+    sort: orUndefined(
+      objectOf({
+        required: {
+          column: isNumber,
+          direction: oneOf(["ascending", "descending"] as const),
+        },
+      }),
+    ),
+    overflow: orUndefined(isBoolean),
+    pinned: orUndefined(isNumbers),
+    unpinned: orUndefined(isNumbers),
+    pinMode: orUndefined(oneOf(["each", "through"] as const)),
+    openFilter: orUndefined(isNumber),
+    filterValues: orUndefined(arrayOf(isFilterValue)),
+    hide: orUndefined(isNumbers),
+    hiddenColumns: orUndefined(isNumbers),
+    openColumns: orUndefined(isBoolean),
+    openMenu: orUndefined(isBoolean),
+    totals: orUndefined(
+      arrayOf(
+        objectOf({ required: { column: isNumber, calc: oneOf(TOTAL_CALCS) } }),
+      ),
+    ),
+    copyState: orUndefined(oneOf(["idle", "copied", "failed"] as const)),
+    rowIds: orUndefined(arrayOf(isString)),
+    targetRow: orUndefined(isNumber),
+    shownTotals: orUndefined(arrayOf(oneOf(TOTAL_CALCS))),
+    openTotals: orUndefined(isBoolean),
+    openCopy: orUndefined(isBoolean),
+    copyFallback: orUndefined(
+      objectOf({
+        required: {
+          format: oneOf(["markdown", "tsv"] as const),
+          text: isString,
+        },
+      }),
+    ),
+    rowLinkNotice: orUndefined(oneOf(["copied", "failed"] as const)),
+    long: orUndefined(isNumbers),
+    noSort: orUndefined(isNumbers),
+    sortOrder: orUndefined(recordOf(recordOf(isNumber))),
+    narrowHide: orUndefined(
+      arrayOf(objectOf({ required: { column: isNumber, maxWidth: isNumber } })),
+    ),
+    narrowHidden: orUndefined(isNumbers),
+    valignTop: orUndefined(isNumbers),
+    widthRanges: orUndefined(
+      arrayOf(
+        objectOf({
+          required: { column: isNumber },
+          optional: { min: isNumber, max: isNumber },
+        }),
+      ),
+    ),
+    autoWidths: orUndefined(isColumnWidths),
+    body: orUndefined(isString),
+    id: orUndefined(isString),
+    highlight: orUndefined(
+      arrayOf(
+        objectOf({ required: { column: isNumber, color: oneOf(COLOR_NAMES) } }),
+      ),
+    ),
+    rowColors: orUndefined(
+      arrayOf(
+        (value: unknown): value is ColorName | null =>
+          value === null || oneOf(COLOR_NAMES)(value),
+      ),
+    ),
+    pin: orUndefined(isNumbers),
+    unpin: orUndefined(isNumbers),
+    widths: orUndefined(isColumnWidths),
+    resizing: orUndefined(isNumber),
+    wide: orUndefined(isNumbers),
+    check: orUndefined(isNumbers),
+    tree: orUndefined(isNumber),
+    order: orUndefined(isNumbers),
+    dragging: orUndefined(
+      objectOf({
+        required: {
+          column: isNumber,
+          target: isNumber,
+          side: oneOf(["before", "after"] as const),
+        },
+      }),
+    ),
+    treeType: orUndefined(isNumber),
+    treeRequired: orUndefined(isNumber),
+    treeDefault: orUndefined(isNumber),
+    collapsedPaths: orUndefined(arrayOf(isString)),
+    treeFilter: orUndefined(isString),
+    selectedPath: orUndefined(isString),
+    example: orUndefined(
+      objectOf({
+        required: {
+          heading: isString,
+          tabs: arrayOf(
+            objectOf({
+              required: { name: isString },
+              optional: {
+                lines: arrayOf(
+                  objectOf({
+                    required: { text: isString },
+                    optional: { path: isString },
+                  }),
+                ),
+              },
+            }),
+          ),
+        },
+        optional: { active: isNumber, hidden: isBoolean },
+      }),
+    ),
+    headRows: orUndefined(
+      arrayOf(
+        arrayOf(
+          objectOf({
+            required: { html: isString, column: isNumber },
+            optional: { rowspan: isNumber, colspan: isNumber },
+          }),
+        ),
+      ),
+    ),
+    rowHeader: orUndefined(isNumber),
+    mergeColumns: orUndefined(isNumbers),
+    rawCsv: orUndefined(isString),
+    rawShown: orUndefined(isBoolean),
+    columnKeys: orUndefined(arrayOf(isString)),
+    rowKeys: orUndefined(arrayOf(isString)),
+    pressable: orUndefined(isBoolean),
+    focusRow: orUndefined(isNumber),
+    editable: orUndefined(isNumbers),
+    editing: orUndefined(
+      objectOf({
+        required: { row: isNumber, column: isNumber, value: isString },
+      }),
+    ),
+    addRow: orUndefined(isBoolean),
+    rowClasses: orUndefined(arrayOf(isString)),
+    cellClasses: orUndefined(
+      arrayOf(
+        objectOf({
+          required: { row: isNumber, column: isNumber, className: isString },
+        }),
+      ),
+    ),
+    lockedRows: orUndefined(isNumbers),
+    selectedRow: orUndefined(isNumber),
+    addInput: orUndefined(
+      objectOf({
+        required: {
+          id: isString,
+          keyTitle: isString,
+          key: isString,
+          fields: arrayOf(
+            objectOf({ required: { label: isString, value: isString } }),
+          ),
+          error: isString,
+        },
+      }),
+    ),
+    pager: orUndefined(
+      objectOf({
+        required: { page: isNumber, pageSize: isNumber, total: isNumber },
+      }),
+    ),
+    arrayColumns: orUndefined(isNumbers),
+    arrayValues: orUndefined(arrayOf(recordOf(arrayOf(isString)))),
+  },
+});
+
+/** `renderView` の引数か */
+const isViewArgs = objectOf({
+  required: {
+    columns: arrayOf(isString),
+    items: arrayOf(arrayOf(isString)),
+    id: isString,
+  },
+  optional: {
+    group: orUndefined(isString),
+    mode: orUndefined(oneOf(["board", "table"] as const)),
+    filters: orUndefined(arrayOf(isTableFilter)),
+    filterValues: orUndefined(arrayOf(isFilterValue)),
+    openFilter: orUndefined(isNumber),
+    icons: orUndefined(recordOf(isString)),
+    boardDisabled: orUndefined(isString),
+    keys: orUndefined(arrayOf(isString)),
+    cardSlots: orUndefined(isBoolean),
+    selected: orUndefined(isString),
+    order: orUndefined(arrayOf(isString)),
+    columnEmptyText: orUndefined(recordOf(isString)),
+    viewSwitch: orUndefined(isBoolean),
+    filterDrawer: orUndefined(isBoolean),
+    stacked: orUndefined(isBoolean),
+    dragScroll: orUndefined(isBoolean),
+    sortOrder: orUndefined(recordOf(recordOf(isNumber))),
+  },
+});
+
+/** `chart` のマーカーと同じ確認を通る、グラフの定義か */
+const isChartDefinitionValue = (
+  value: unknown,
+): value is MdmarkChartDefinition => {
+  const { ok, definition } = checkDefinitionValue({
+    directive: "chart",
+    value,
+  });
+  return ok && definition !== undefined && !isParamDefinition(definition);
+};
+
+/** `param` のマーカーと同じ確認を通る、操作できる部品の定義か */
+const isParamDefinitionValue = (
+  value: unknown,
+): value is MdmarkParamDefinition => {
+  const { ok, definition } = checkDefinitionValue({
+    directive: "param",
+    value,
+  });
+  return ok && definition !== undefined && isParamDefinition(definition);
 };
 
 /** 文字ならその文字、ほかは `undefined` */
@@ -753,9 +1184,10 @@ const storyImageSize = (
 
 /** 画像の図のストーリーの引数から、見本の画像を適用した画像の図を描く */
 const storyImageFigure = (args: PartArgs): string => {
-  const align = storyValue<"left" | "center" | "right" | undefined>(
-    args["align"],
-  );
+  const align = storyValue({
+    value: args["align"],
+    is: orUndefined(oneOf(["left", "center", "right"] as const)),
+  });
   const html = renderImageFigure({
     src: sampleMedia(args["src"]),
     alt: String(args["alt"] ?? ""),
@@ -764,7 +1196,12 @@ const storyImageFigure = (args: PartArgs): string => {
     lightbox: args["lightbox"] !== false,
     ...(args["only"] === undefined
       ? {}
-      : { only: storyValue<"light" | "dark">(args["only"]) }),
+      : {
+          only: storyValue({
+            value: args["only"],
+            is: oneOf(["light", "dark"] as const),
+          }),
+        }),
     ...(args["id"] === undefined ? {} : { id: String(args["id"]) }),
     ...(args["label"] === undefined ? {} : { label: String(args["label"]) }),
   });
@@ -857,7 +1294,7 @@ const storyTextColor = (args: PartArgs): string => {
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2">$1</a>',
   );
-  return `<p>${renderTextColor({ color: storyValue<ColorName>(args["color"]), text })}</p>`;
+  return `<p>${renderTextColor({ color: storyValue({ value: args["color"], is: oneOf(COLOR_NAMES) }), text })}</p>`;
 };
 
 /** 中身を持つ部品の中身: ストーリーの引数 `body` があればそれ、無ければ見本 */
@@ -1031,7 +1468,10 @@ const rangeScopeStory = (args: PartArgs): string => {
   // 問い合わせの値は JSON として読み込んだ後に届く
   const script =
     typeof args["script"] === "object" && args["script"] !== null
-      ? storyValue<{ lang: string; code: string }>(args["script"])
+      ? storyValue({
+          value: args["script"],
+          is: objectOf({ required: { lang: isString, code: isString } }),
+        })
       : undefined;
   const opened = args["opened"] === true ? " is-open" : "";
   const style =
@@ -1216,19 +1656,25 @@ const jsonList = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.map(String)
     : typeof value === "string" && value !== ""
-      ? storyValue<string[]>(JSON.parse(value))
+      ? storyValue({ value: JSON.parse(value), is: arrayOf(isString) })
       : [];
 
 /** ストーリーの引数 `hints`（問い合わせの値は文字か真偽値で届く）。`false` のときだけオフ */
 const hintsOf = (value: unknown): boolean =>
   value !== false && value !== "false";
 
-/** ストーリーの args のオブジェクト（JSON の文字でも、Storybook がオブジェクトにした値でもよい） */
-const jsonObject = <T>(value: unknown): T | undefined =>
+/** ストーリーの args のオブジェクト（JSON の文字でも、Storybook がオブジェクトにした値でもよい）を `is` で確認した値 */
+const jsonObject = <T>({
+  value,
+  is,
+}: {
+  value: unknown;
+  is: (value: unknown) => value is T;
+}): T | undefined =>
   typeof value === "object" && value !== null
-    ? storyValue<T>(value)
+    ? storyValue({ value, is })
     : typeof value === "string" && value !== ""
-      ? storyValue<T>(JSON.parse(value))
+      ? storyValue({ value: JSON.parse(value), is })
       : undefined;
 
 /** map の構成図の、名前の長いノードを持つ見本 */
@@ -1423,7 +1869,10 @@ const mapAxisGridStory = (args: PartArgs): string => {
     typeof args["entered"] === "string" && args["entered"] !== ""
       ? args["entered"]
       : undefined;
-  const selected = jsonObject<AxisGridSelection>(args["selected"]);
+  const selected = jsonObject({
+    value: args["selected"],
+    is: isAxisGridSelection,
+  });
   const placed = layoutAxisGrid({
     grid,
     entered,
@@ -1439,7 +1888,10 @@ const mapAxisGridStory = (args: PartArgs): string => {
     collapsed,
     entered,
     selected,
-    focus: jsonObject<{ nodes: string[] }>(args["focus"]),
+    focus: jsonObject({
+      value: args["focus"],
+      is: objectOf({ required: { nodes: arrayOf(isString) } }),
+    }),
     notes: noteTexts(axisGridKeyed({ grid, values: data.notes })),
     annotations: {},
     hints: hintsOf(args["hints"]),
@@ -1590,7 +2042,10 @@ const storyCopyState = (
 ): { copyState?: "idle" | "copied" | "failed" } => {
   if (typeof args["copyState"] === "string")
     return {
-      copyState: storyValue<"idle" | "copied" | "failed">(args["copyState"]),
+      copyState: storyValue({
+        value: args["copyState"],
+        is: oneOf(["idle", "copied", "failed"] as const),
+      }),
     };
   return args["wrapToggle"] === true || args["wrapHovered"] === true
     ? { copyState: "idle" }
@@ -1784,10 +2239,13 @@ const mapSequenceStory = (args: PartArgs): string => {
     collapsed,
     entered,
     selected: jsonList(args["selected"]),
-    focus: jsonObject<{ message: number }>(args["focus"]),
+    focus: jsonObject({
+      value: args["focus"],
+      is: objectOf({ required: { message: isNumber } }),
+    }),
     id: "story-map-seq",
-    notes: jsonObject<Record<string, string>>(args["notes"]),
-    terms: jsonObject<Record<string, string>>(args["terms"]),
+    notes: jsonObject({ value: args["notes"], is: recordOf(isString) }),
+    terms: jsonObject({ value: args["terms"], is: recordOf(isString) }),
     hints: hintsOf(args["hints"]),
     // actor の参加者は、設定の map.kinds.actor が無いときの既定の種類（mount の attachMapSequence と同じ）
     kinds: Object.fromEntries(
@@ -1842,7 +2300,10 @@ const chartStoryDefinition = (args: PartArgs): MdmarkChartDefinition => {
   if (args["type"] === "scatter") {
     return SCATTER_SAMPLE;
   }
-  const definition = sampleDefinition<MdmarkChartDefinition>("reply-time");
+  const definition = sampleDefinition({
+    name: "reply-time",
+    is: isChartDefinitionValue,
+  });
   if (args["series"] === 4) {
     // 色と模様の組の全てを見せるため、見本の 2 つの系列に 2 つ追加する
     definition.series?.push(
@@ -1868,9 +2329,10 @@ const annotatedTipStory = ({
     kind: hint ? "hint" : "wire",
     label: hint ? "判定" : "判定 → 次の工程",
     ...(typeof args["hint"] === "string" ? { hint: args["hint"] } : {}),
-    annotations: storyValue<Array<{ number: number; html: string }>>(
-      args["annotations"],
-    ),
+    annotations: storyValue({
+      value: args["annotations"],
+      is: arrayOf(objectOf({ required: { number: isNumber, html: isString } })),
+    }),
     open,
   }).replace(
     'role="tooltip"',
@@ -1924,7 +2386,10 @@ const mapFlowStory = (args: PartArgs): string => {
     typeof args["entered"] === "string" ? args["entered"] : undefined;
   const collapsed = jsonList(args["collapsed"]);
   const { data } = parseMapData(MAP_DATA);
-  const changes = jsonObject<Record<string, MapChange>>(args["changes"]);
+  const changes = jsonObject({
+    value: args["changes"],
+    is: recordOf(oneOf(["added", "changed", "removed"] as const)),
+  });
   const chart = parseFlowchart(
     mapFlowStorySource({ source: args["source"], changes }),
   );
@@ -1946,7 +2411,12 @@ const mapFlowStory = (args: PartArgs): string => {
     args["source"] === "route" && args["moved"] === true
       ? { ...separated, wires: routeAfterDrag(separated) }
       : separated;
-  const focus = jsonObject<{ nodes: string[]; wires: string[] }>(args["focus"]);
+  const focus = jsonObject({
+    value: args["focus"],
+    is: objectOf({
+      required: { nodes: arrayOf(isString), wires: arrayOf(isString) },
+    }),
+  });
   const selected = jsonList(args["selected"]);
   const html = mapFrame({
     title: typeof args["title"] === "string" ? args["title"] : "全体の構成",
@@ -1965,9 +2435,9 @@ const mapFlowStory = (args: PartArgs): string => {
         ? {}
         : {
             ...noteTexts(data.notes),
-            ...jsonObject<Record<string, string>>(args["notes"]),
+            ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
           },
-      links: jsonObject<Record<string, string>>(args["links"]),
+      links: jsonObject({ value: args["links"], is: recordOf(isString) }),
       hints: hintsOf(args["hints"]),
       collapsed,
       entered,
@@ -2086,10 +2556,8 @@ const mapFlowStoryPacketStyle = (args: PartArgs) => ({
 /** 構成図のストーリーの配置の上書き（`route` は L 字の線の図の位置と端、`ends` は mount->marker の端） */
 const mapFlowStoryOverrides = (args: PartArgs): Record<string, MapOverride> => {
   if (args["source"] === "route") return MAP_FLOW_ROUTE_OVERRIDES;
-  const ends = jsonObject(args["ends"]);
-  return ends === undefined
-    ? {}
-    : { "mount->marker": { ends: storyValue<MapOverride["ends"]>(ends) } };
+  const ends = jsonObject({ value: args["ends"], is: isMapEnds });
+  return ends === undefined ? {} : { "mount->marker": { ends } };
 };
 
 /** L 字の線の縦の区間を、右上のノードの右端より 30px 右へ動かした線 */
@@ -2196,11 +2664,19 @@ const fillStoryCards = ({
 const commentListProps = (
   args: PartArgs,
 ): Parameters<typeof renderCommentList>[0] => ({
-  comments: storyValue<CommentListEntry[]>(args["comments"]),
+  comments: storyValue({
+    value: args["comments"],
+    is: arrayOf(isCommentListEntry),
+  }),
   selected: jsonList(args["selected"]),
   ...(Array.isArray(args["actions"]) ? { actions: args["actions"] } : {}),
   ...(typeof args["editing"] === "object" && args["editing"] !== null
-    ? { editing: storyValue<{ id: string; value: string }>(args["editing"]) }
+    ? {
+        editing: storyValue({
+          value: args["editing"],
+          is: objectOf({ required: { id: isString, value: isString } }),
+        }),
+      }
     : {}),
   ...(typeof args["unanchoredTitle"] === "string"
     ? { unanchoredTitle: args["unanchoredTitle"] }
@@ -2263,7 +2739,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const entered =
       typeof args["entered"] === "string" ? args["entered"] : undefined;
     const selected = jsonList(args["selected"]);
-    const fanouts = jsonObject<MapErFanout[]>(args["fanouts"]) ?? [];
+    const fanouts =
+      jsonObject({ value: args["fanouts"], is: arrayOf(isMapErFanout) }) ?? [];
     const relations = erPartRelations(er);
     const tables = er.tables.map((table) => ({
       name: table.name,
@@ -2353,7 +2830,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       collapsed,
       entered,
       selected: jsonList(args["selected"]),
-      focus: jsonObject<{ nodes: string[]; wires: string[] }>(args["focus"]),
+      focus: jsonObject({
+        value: args["focus"],
+        is: objectOf({
+          required: { nodes: arrayOf(isString), wires: arrayOf(isString) },
+        }),
+      }),
       packets: [],
       dragging: undefined,
       id: "story-map-state",
@@ -2417,7 +2899,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       kinds: MAP_CLASS_KINDS,
       lines: {},
       notes: noteTexts(data.notes),
-      links: jsonObject<Record<string, string>>(args["links"]),
+      links: jsonObject({ value: args["links"], is: recordOf(isString) }),
       hints: args["hints"] !== false,
       collapsed,
       entered,
@@ -2541,13 +3023,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         )?.id ?? id
       );
     };
-    const focus = jsonObject<{ nodes: string[]; wires: string[] }>(
-      args["focus"],
-    );
+    const focus = jsonObject({
+      value: args["focus"],
+      is: objectOf({
+        required: { nodes: arrayOf(isString), wires: arrayOf(isString) },
+      }),
+    });
     const packets =
-      jsonObject<Array<{ wire: string; direction: "forward" | "both" }>>(
-        args["packets"],
-      ) ?? [];
+      jsonObject({
+        value: args["packets"],
+        is: arrayOf(
+          objectOf({
+            required: {
+              wire: isString,
+              direction: oneOf(["forward", "both"] as const),
+            },
+          }),
+        ),
+      }) ?? [];
     const part = renderMapC4Diagram({
       layout,
       kinds: { ...MAP_C4_KINDS, ...kinds },
@@ -2633,7 +3126,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       collapsed,
       selected:
         typeof args["selected"] === "string" ? args["selected"] : undefined,
-      focus: jsonObject<{ nodes: string[] }>(args["focus"]),
+      focus: jsonObject({
+        value: args["focus"],
+        is: objectOf({ required: { nodes: arrayOf(isString) } }),
+      }),
       notes: noteTexts(mindmapKeyed({ mindmap, values: data.notes })),
       annotations: {},
       hints: hintsOf(args["hints"]),
@@ -2663,22 +3159,34 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "revision-picker": (args) =>
     renderRevisionPicker({
-      revisions: storyValue<
-        Parameters<typeof renderRevisionPicker>[0]["revisions"]
-      >(args["revisions"]),
+      revisions: storyValue({
+        value: args["revisions"],
+        is: arrayOf(isDiffRevision),
+      }),
       before: String(args["before"]),
       after: String(args["after"]),
       ...(args["counts"] === undefined
         ? {}
-        : { counts: storyValue<{ del: number; add: number }>(args["counts"]) }),
+        : {
+            counts: storyValue({
+              value: args["counts"],
+              is: objectOf({ required: { del: isNumber, add: isNumber } }),
+            }),
+          }),
       idPrefix: "story-picker",
     }),
   "diff-lines": storyDiffLines,
   "diff-html": storyDiffHtml,
   "diff-minimap": (args) =>
     renderDiffMinimap({
-      marks: storyValue<DiffMinimapMark[]>(args["marks"]),
-      view: storyValue<{ top: number; height: number }>(args["view"]),
+      marks: storyValue({
+        value: args["marks"],
+        is: arrayOf(isDiffMinimapMark),
+      }),
+      view: storyValue({
+        value: args["view"],
+        is: objectOf({ required: { top: isNumber, height: isNumber } }),
+      }),
     }),
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   "diff-side-by-side": (args) =>
@@ -2702,31 +3210,45 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   compare: (args) =>
     `<div style="container: mdmark / inline-size">${renderCompare({
-      names: storyValue<string[]>(args["names"]),
+      names: storyValue({ value: args["names"], is: arrayOf(isString) }),
       texts: Array.isArray(args["texts"])
         ? args["texts"]
         : COMPARE_SAMPLE_TEXTS,
       ...(args["mode"] === undefined
         ? {}
-        : { mode: storyValue<CompareMode>(args["mode"]) }),
+        : {
+            mode: storyValue({ value: args["mode"], is: oneOf(COMPARE_MODES) }),
+          }),
       ...(args["shown"] === undefined
         ? {}
-        : { shown: storyValue<CompareMode>(args["shown"]) }),
+        : {
+            shown: storyValue({
+              value: args["shown"],
+              is: oneOf(COMPARE_MODES),
+            }),
+          }),
       ...(typeof args["selected"] === "number"
         ? { selected: args["selected"] }
         : {}),
       rows: Array.isArray(args["rows"]) ? args["rows"] : [],
       idPrefix: "story-compare",
-      collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args["collapse"],
-      ),
+      collapse: storyValue({
+        value: args["collapse"],
+        is: orUndefined(isCollapseMode),
+      }),
       ...(typeof args["title"] === "string" ? { title: args["title"] } : {}),
       narrow: args["narrow"] === true,
     })}</div>`,
   "diff-blocks": (args) => {
-    const unit = storyValue<"block" | "item" | "row">(args["unit"]);
+    const unit = storyValue({
+      value: args["unit"],
+      is: oneOf(["block", "item", "row"] as const),
+    });
     const html = renderDiffBlock({
-      kind: storyValue<"add" | "del">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["add", "del"] as const),
+      }),
       unit,
       html: String(args["html"] ?? ""),
     });
@@ -2741,28 +3263,47 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "diff-message": (args) =>
     renderDiffMessage({
-      kind: storyValue<"same" | "single" | "loading" | "identical">(
-        args["kind"],
-      ),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["same", "single", "loading", "identical"] as const),
+      }),
       spinner: args["spinner"] === true,
     }),
   "syntax-warning": (args) =>
     renderSyntaxWarning({
       mark: optionalText(args["mark"]),
       message: String(args["message"] ?? ""),
-      items: storyValue<WarningItem[] | undefined>(args["items"]),
+      items: storyValue({
+        value: args["items"],
+        is: orUndefined(arrayOf(isWarningItem)),
+      }),
     }),
   "term-tip": (args) => {
     const html = renderTermTip({
       text: String(args["text"] ?? ""),
       id: String(args["id"] ?? ""),
       meaning: optionalText(args["meaning"]),
-      docs: storyValue<TermTipDoc[] | undefined>(args["docs"]),
-      replacement: storyValue<{ term: string; meaning?: string } | undefined>(
-        args["replacement"],
-      ),
-      alias: storyValue<MdmarkAlias | undefined>(args["alias"]),
-      copy: storyValue<TermTipCopyState | undefined>(args["copy"]),
+      docs: storyValue({
+        value: args["docs"],
+        is: orUndefined(arrayOf(isTermTipDoc)),
+      }),
+      replacement: storyValue({
+        value: args["replacement"],
+        is: orUndefined(
+          objectOf({
+            required: { term: isString },
+            optional: { meaning: isString },
+          }),
+        ),
+      }),
+      alias: storyValue({
+        value: args["alias"],
+        is: orUndefined(isMdmarkAliasValue),
+      }),
+      copy: storyValue({
+        value: args["copy"],
+        is: orUndefined(oneOf(["idle", "copied", "failed"] as const)),
+      }),
       below: args["below"] === true,
     });
     // 開いた状態を見せるストーリーは、単語の枠に `is-open` を付け、ツールチップの上と下に余白を取る
@@ -2779,11 +3320,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   backlinks: (args) =>
     renderBacklinks({
       id: String(args["id"] ?? ""),
-      docs: storyValue<Array<{ title: string; href: string }>>(args["docs"]),
+      docs: storyValue({
+        value: args["docs"],
+        is: arrayOf(
+          objectOf({ required: { title: isString, href: isString } }),
+        ),
+      }),
     }),
   table: (args) => {
     // 結合する相手の無い `^^`・`<<` は、記法と同じ記載の警告を表の前に配置する
-    const options = storyValue<TableOptions>(args);
+    const options = storyValue({ value: args, is: isTableOptions });
     const plan = planCellMerges({
       cells: [options.columns ?? [], ...(options.rows ?? [])],
       headRows: 1,
@@ -2799,9 +3345,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return style + warnings.join("") + renderTable(options);
   },
   view: (args) => {
-    const html = renderView(storyValue<Parameters<typeof renderView>[0]>(args));
+    const html = renderView(storyValue({ value: args, is: isViewArgs }));
     return args["cardSlots"] === true
-      ? fillStoryCards({ html, items: storyValue<string[][]>(args["items"]) })
+      ? fillStoryCards({
+          html,
+          items: storyValue({
+            value: args["items"],
+            is: arrayOf(arrayOf(isString)),
+          }),
+        })
       : html;
   },
   "comment-list": (args) => {
@@ -2811,16 +3363,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       args["footerSlots"] === true
       ? fillStoryCommentRows({
           html,
-          comments: storyValue<CommentListEntry[]>(args["comments"]),
+          comments: storyValue({
+            value: args["comments"],
+            is: arrayOf(isCommentListEntry),
+          }),
         })
       : html;
   },
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
   // 画面に留めず、コメントのボタンと並びを 4px 空けて並べる（折り返すときはボタンの下に並べる）
   "selection-actions": (args) => {
-    const actions = storyValue<
-      Array<{ id: string; label: string; icon: string }>
-    >(args["actions"] ?? []).map((action) => {
+    const actions = storyValue({
+      value: args["actions"] ?? [],
+      is: arrayOf(
+        objectOf({
+          required: { id: isString, label: isString, icon: isString },
+        }),
+      ),
+    }).map((action) => {
       const svg = storyIconSvg(action.icon);
       return svg === undefined ? action : { ...action, svg };
     });
@@ -2832,7 +3392,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     renderCommentForm({
       quote: String(args["quote"] ?? ""),
       body: optionalText(args["body"]),
-      state: storyValue<CommentFormState | undefined>(args["state"]),
+      state: storyValue({
+        value: args["state"],
+        is: orUndefined(oneOf(["idle", "saving", "empty", "failed"] as const)),
+      }),
       id: String(args["id"] ?? ""),
     }),
   "comment-mark": (args) =>
@@ -2845,20 +3408,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     STATIC_POPOVER_STYLE +
     renderCommentBubble({
       quote: String(args["quote"] ?? ""),
-      bodies: storyValue<string[]>(args["bodies"]),
+      bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
       canEdit: args["canEdit"] === true,
       canRemove: args["canRemove"] === true,
       editIndex:
         typeof args["editIndex"] === "number" ? args["editIndex"] : undefined,
       draft: typeof args["draft"] === "string" ? args["draft"] : undefined,
-      editState: storyValue<CommentFormState | undefined>(args["editState"]),
+      editState: storyValue({
+        value: args["editState"],
+        is: orUndefined(oneOf(["idle", "saving", "empty", "failed"] as const)),
+      }),
       confirmIndex:
         typeof args["confirmIndex"] === "number"
           ? args["confirmIndex"]
           : undefined,
-      removeState: storyValue<CommentRemoveState | undefined>(
-        args["removeState"],
-      ),
+      removeState: storyValue({
+        value: args["removeState"],
+        is: orUndefined(oneOf(["idle", "removing", "failed"] as const)),
+      }),
     }),
   // 余白のマーカーは余白の列に重ねて配置するため、余白の列の縦の中ほどに配置する
   "comment-marker": (args) =>
@@ -2869,7 +3436,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         current: args["current"] === true,
         ...(args["closed"] === undefined
           ? {}
-          : { closed: storyValue<CommentClosedKind>(args["closed"]) }),
+          : {
+              closed: storyValue({
+                value: args["closed"],
+                is: oneOf(Object.keys(CLOSED_LABELS).filter(isClosedKind)),
+              }),
+            }),
       },
     ).replace("<button ", '<button style="top: 50%" ')}</div>`,
   // 狭い幅で本文の列の右端に重ねた余白のマーカー: 本文の 1 行目の高さに配置する
@@ -2879,14 +3451,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     ).replace("<button ", '<button style="top: 0.9em" ')}</div></div>`,
   "comment-orphans": (args) =>
     renderCommentOrphans({
-      comments: storyValue<Array<{ quote: string; body: string }>>(
-        args["comments"],
-      ),
+      comments: storyValue({
+        value: args["comments"],
+        is: arrayOf(
+          objectOf({ required: { quote: isString, body: isString } }),
+        ),
+      }),
       id: String(args["id"] ?? ""),
     }),
   callout: (args) =>
     renderCallout({
-      kind: storyValue<CalloutKind>(args["kind"]),
+      kind: storyValue({ value: args["kind"], is: oneOf(CALLOUT_KINDS) }),
       collapsed: optionalFlag(args["collapsed"]),
       open: optionalFlag(args["open"]),
       title: optionalText(args["title"]),
@@ -2902,7 +3477,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           : bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   tabs: (args) => {
-    const titles = storyValue<string[]>(args["titles"]);
+    const titles = storyValue({ value: args["titles"], is: arrayOf(isString) });
     return renderTabs({
       id: "story",
       titles,
@@ -2923,27 +3498,32 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       selected: optionalNumber(args["selected"]),
       group: optionalText(args["group"]),
       wrap: args["wrap"] === true,
-      collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args["collapse"],
-      ),
+      collapse: storyValue({
+        value: args["collapse"],
+        is: orUndefined(isCollapseMode),
+      }),
       title: optionalText(args["title"]),
     });
   },
   steps: (args) =>
     renderSteps({
-      items: storyValue<string[]>(args["items"]),
-      collapse: storyValue<"none" | "closed" | "open" | undefined>(
-        args["collapse"],
-      ),
+      items: storyValue({ value: args["items"], is: arrayOf(isString) }),
+      collapse: storyValue({
+        value: args["collapse"],
+        is: orUndefined(isCollapseMode),
+      }),
       title: optionalText(args["title"]),
     }),
   tree: (args) =>
     renderTree({
-      nodes: storyValue<TreeNode[]>(args["nodes"]),
+      nodes: storyValue({ value: args["nodes"], is: arrayOf(isTreeNode) }),
       source: String(args["source"] ?? ""),
       open: args["open"] === undefined ? undefined : String(args["open"]),
       interactive: args["interactive"] === true,
-      copyState: storyValue<"idle" | "copied" | undefined>(args["copyState"]),
+      copyState: storyValue({
+        value: args["copyState"],
+        is: orUndefined(oneOf(["idle", "copied"] as const)),
+      }),
       copyFallback: args["copyFallback"] === true,
       wrap: args["wrap"] === true,
       ...(args["language"] === undefined
@@ -2955,13 +3535,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       label: String(args["label"] ?? ""),
       ...(args["color"] === undefined
         ? {}
-        : { color: storyValue<ColorName>(args["color"]) }),
+        : {
+            color: storyValue({ value: args["color"], is: oneOf(COLOR_NAMES) }),
+          }),
     }),
   "footnote-ref": (args) => {
     const html = renderFootnoteRef({
       number: Number(args["number"]),
       refIndex: args["refIndex"] === undefined ? 0 : Number(args["refIndex"]),
-      bodies: storyValue<string[]>(args["bodies"]),
+      bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
       below: args["below"] === true,
       kind: args["kind"] === "annotation" ? "annotation" : "footnote",
       afterRef: args["afterRef"] === true,
@@ -2981,14 +3563,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   footnotes: (args) =>
     renderFootnotes({
-      items: storyValue<
-        Array<{
-          number: number;
-          html: string;
-          refCount: number;
-          refs?: Array<{ href: string; owner?: string }>;
-        }>
-      >(args["items"]),
+      items: storyValue({ value: args["items"], is: arrayOf(isFootnoteItem) }),
       open: args["open"] === true,
       kind: args["kind"] === "annotation" ? "annotation" : "footnote",
     }),
@@ -2996,23 +3571,30 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "inline-icon": (args) => {
     const icon = renderInlineIcon({
       name: String(args["name"] ?? ""),
-      node: storyValue<MdmarkIconNode | undefined>(args["node"]),
+      node: storyValue({
+        value: args["node"],
+        is: orUndefined(isMdmarkIconNode),
+      }),
     });
     return args["heading"] === true
       ? `<h2>${icon}はじめに</h2>`
       : `<p>保存した${icon}内容を確認する。</p>`;
   },
   kbd: (args) =>
-    `<p>${renderKbd({ keys: storyValue<string[]>(args["keys"]) })} を押す。</p>`,
+    `<p>${renderKbd({ keys: storyValue({ value: args["keys"], is: arrayOf(isString) }) })} を押す。</p>`,
   highlight: (args) =>
     `<p>本文の中の${renderHighlight({
       html: String(args["html"] ?? ""),
       ...(args["color"] === undefined
         ? {}
-        : { color: storyValue<ColorName>(args["color"]) }),
+        : {
+            color: storyValue({ value: args["color"], is: oneOf(COLOR_NAMES) }),
+          }),
     })}を目立たせる。</p>`,
   "layout-columns": (args) =>
-    renderLayoutColumns({ columns: storyValue<string[]>(args["columns"]) }),
+    renderLayoutColumns({
+      columns: storyValue({ value: args["columns"], is: arrayOf(isString) }),
+    }),
   "details-range": (args) =>
     renderCollapsible({
       title: String(args["title"] ?? ""),
@@ -3047,7 +3629,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   lightbox: storyLightbox,
   media: (args) =>
     renderMedia({
-      kind: storyValue<"video" | "audio">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["video", "audio"] as const),
+      }),
       src: sampleMedia(args["src"]),
       alt: String(args["alt"] ?? ""),
       ...(args["caption"] === undefined
@@ -3062,7 +3647,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }) + mediaResizeMarker(args),
   "media-opener": (args) =>
     renderMediaOpener({
-      kind: storyValue<"video" | "audio">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["video", "audio"] as const),
+      }),
       src: sampleMedia(args["src"]),
       alt: String(args["alt"] ?? ""),
       ...(args["caption"] === undefined
@@ -3078,7 +3666,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "media-modal": (args) =>
     renderMediaModal({
       id: "story-media-modal",
-      kind: storyValue<"video" | "audio">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["video", "audio"] as const),
+      }),
       src: sampleMedia(args["src"]),
       label: String(args["label"] ?? ""),
       ...(args["caption"] === undefined
@@ -3102,29 +3693,40 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     })}</figure>`,
   card: (args) =>
     renderCard({
-      kind: storyValue<"link" | "file">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["link", "file"] as const),
+      }),
       href: String(args["href"] ?? ""),
       title: String(args["title"] ?? ""),
       ...(args["fileKind"] === undefined
         ? {}
-        : { fileKind: storyValue<AttachmentKind>(args["fileKind"]) }),
+        : {
+            fileKind: storyValue({
+              value: args["fileKind"],
+              is: oneOf(Object.values(ATTACHMENT_KINDS)),
+            }),
+          }),
     }),
   // 配布物に入れないアイコンは、記法のアイコンと同じく Lucide の構造を指定する
   "card-grid": (args) => {
     return renderCardGrid({
-      items: storyValue<CardGridItem[]>(args["items"]),
+      items: storyValue({ value: args["items"], is: arrayOf(isCardGridItem) }),
       icons: CARD_GRID_ICONS,
     });
   },
   "media-error": (args) =>
     renderMediaError({
-      kind: storyValue<"video" | "audio">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["video", "audio"] as const),
+      }),
       format: String(args["format"] ?? ""),
       path: String(args["path"] ?? ""),
     }),
   "code-block": (args) => {
     const language = String(args["language"] ?? "");
-    const lines = storyValue<CodeLine[]>(args["lines"]);
+    const lines = storyValue({ value: args["lines"], is: arrayOf(isCodeLine) });
     const html = renderCodeBlock({
       language,
       title: String(args["title"] ?? ""),
@@ -3157,7 +3759,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       : withToggle;
   },
   toc: (args) =>
-    renderToc({ headings: storyValue<TocHeading[]>(args["headings"]) }),
+    renderToc({
+      headings: storyValue({
+        value: args["headings"],
+        is: arrayOf(isTocHeading),
+      }),
+    }),
   "back-to-top": (args) =>
     renderBackToTop({ hidden: optionalFlag(args["hidden"]) }),
   "side-toc": (args) =>
@@ -3165,13 +3772,20 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     // hover の出し方でピン止めしたときは、attachSideToc が入れる本文の列の空け方（描く先の要素の右端から目次の枠の左端までと間隔）を入れる
     `<div class="mdmark-content"${args["pinned"] === true && (args["mode"] ?? "hover") === "hover" ? ' style="--mdmark-side-toc-pinned-space: calc(15rem + var(--mdmark-space))"' : ""}>${SAMPLE_BODY}</div>${renderSideToc(
       {
-        headings: storyValue<SideTocHeading[]>(args["headings"]),
-        mode: storyValue<SideTocMode | undefined>(args["mode"]),
+        headings: storyValue({
+          value: args["headings"],
+          is: arrayOf(isSideTocHeading),
+        }),
+        mode: storyValue({
+          value: args["mode"],
+          is: orUndefined(oneOf(SIDE_TOC_MODES)),
+        }),
         sections: optionalFlag(args["sections"]),
         markdownButtons: optionalFlag(args["markdownButtons"]),
-        markdownCopy: storyValue<MarkdownCopyState | undefined>(
-          args["markdownCopy"],
-        ),
+        markdownCopy: storyValue({
+          value: args["markdownCopy"],
+          is: orUndefined(oneOf(["idle", "copied", "failed"] as const)),
+        }),
         markdownCopyReason: optionalText(args["markdownCopyReason"]),
         markdownText: optionalText(args["markdownText"]),
         open: optionalFlag(args["open"]),
@@ -3181,7 +3795,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     )}`,
   section: (args) =>
     renderSection({
-      level: storyValue<1 | 2 | 3 | 4>(args["level"]),
+      level: storyValue({
+        value: args["level"],
+        is: oneOf([1, 2, 3, 4] as const),
+      }),
       id: String(args["id"]),
       title: String(args["title"]),
       open: optionalFlag(args["open"]),
@@ -3204,7 +3821,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "doc-list": (args) =>
     renderDocList({
-      docs: storyValue<DocListItem[]>(args["docs"]),
+      docs: storyValue({ value: args["docs"], is: arrayOf(isDocListItem) }),
       current: optionalText(args["current"]),
     }),
   "diagram-frame": (args) => {
@@ -3306,7 +3923,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   param: (args) =>
     fitted({
       html: renderParam({
-        definition: sampleDefinition<MdmarkParamDefinition>("strength"),
+        definition: sampleDefinition({
+          name: "strength",
+          is: isParamDefinitionValue,
+        }),
         state: {
           id: "story-param",
           ...(typeof args["value"] === "number"
@@ -3314,7 +3934,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
             : {}),
           ...(args["copy"] === undefined
             ? {}
-            : { copy: storyValue<CopyState>(args["copy"]) }),
+            : {
+                copy: storyValue({
+                  value: args["copy"],
+                  is: oneOf(["none", "copied", "failed"] as const),
+                }),
+              }),
           ...(typeof args["copyLabel"] === "string"
             ? { copyLabel: args["copyLabel"] }
             : {}),
@@ -3324,7 +3949,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   figure: (args) =>
     renderFigure({
-      kind: storyValue<"image" | "table">(args["kind"]),
+      kind: storyValue({
+        value: args["kind"],
+        is: oneOf(["image", "table"] as const),
+      }),
       id: optionalText(args["id"]),
       number: Number(args["number"]),
       caption: optionalText(args["caption"]),
@@ -3338,8 +3966,21 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
 };
 
-/** 色分けのライブラリ（npm の `highlight.js`）を同期で読み込む。描画のインターフェースは Node で動き、言語の登録を `renderPart` の同期のうちに終えるため `require` で読み込む */
-const requireModule = createRequire(import.meta.url);
+/** 色分けの言語のモジュール名（`syntaxLanguageOf` の値）から、`highlight.js` の言語の定義を参照する表。描画のインターフェースは Node で動き、言語の登録を `renderPart` の同期のうちに終えるため、静的に import する */
+const SYNTAX_LANGUAGE_MODULES: Readonly<Record<string, LanguageFn>> = {
+  typescript: typescriptLanguage,
+  javascript: javascriptLanguage,
+  json: jsonLanguage,
+  yaml: yamlLanguage,
+  python: pythonLanguage,
+  bash: bashLanguage,
+  xml: xmlLanguage,
+  css: cssLanguage,
+  markdown: markdownLanguage,
+  sql: sqlLanguage,
+  dockerfile: dockerfileLanguage,
+  diff: diffLanguage,
+};
 
 /** 部品の HTML の行の中身（行に分けないときは `code` の中身）を、`language` の言語で色分けした HTML に置き換える。色分けしない言語は部品の HTML のまま返却する */
 const highlightCodeBlock = ({
@@ -3352,16 +3993,15 @@ const highlightCodeBlock = ({
   lines: CodeLine[];
 }): string => {
   const name = syntaxLanguageOf(language);
-  if (name === undefined) {
+  const definition =
+    name === undefined
+      ? undefined
+      : entryOf({ table: SYNTAX_LANGUAGE_MODULES, key: name });
+  if (name === undefined || definition === undefined) {
     return html;
   }
-  const hljs = storyValue<HLJSApi>(
-    requireModule("highlight.js/lib/core"),
-  ).newInstance();
-  hljs.registerLanguage(
-    name,
-    storyValue<LanguageFn>(requireModule(`highlight.js/lib/languages/${name}`)),
-  );
+  const hljs = hljsCore.newInstance();
+  hljs.registerLanguage(name, definition);
   const colored = highlightLines({
     hljs,
     language: name,
