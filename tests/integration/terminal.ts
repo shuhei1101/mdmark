@@ -35,8 +35,11 @@ export const HAS_SYSTEMD = (() => {
     execFileSync("systemctl", ["--user", "is-system-running"]);
     return true;
   } catch (error) {
-    const stdout = String(
-      unchecked<{ stdout?: unknown }>(error).stdout ?? "",
+    const output = unchecked<{ stdout?: unknown }>(error).stdout;
+    const stdout = (
+      typeof output === "string" || output instanceof Uint8Array
+        ? Buffer.from(output).toString()
+        : ""
     ).trim();
     return ["running", "degraded", "starting"].includes(stdout);
   }

@@ -664,7 +664,7 @@ test("test_normal_when_diagram_drift", async () => {
   const chart: {
     x: { ticks: string[] };
     series: Array<{ points: number[] }>;
-  } = JSON.parse(REPLY_TIME_TEXT);
+  } = unchecked(JSON.parse(REPLY_TIME_TEXT));
   chart.x.ticks = chart.x.ticks.slice(0, 4);
   chart.series = chart.series.map((series) => ({
     ...series,

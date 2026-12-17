@@ -40,7 +40,9 @@ const sliderOf = (page: Page) => {
 const segmentClasses = (page: Page) => {
   return page
     .locator(".map-band-seg")
-    .evaluateAll((segments) => segments.map((segment) => segment.className));
+    .evaluateAll((segments) =>
+      segments.map((segment) => segment.getAttribute("class") ?? ""),
+    );
 };
 
 // 始める前は帯の枠線と面が無く、4 つの区切りのバーと左右の矢印だけ。帯は名前を持つ region で、文は aria-live（Idle）

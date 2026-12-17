@@ -5,18 +5,14 @@ import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkFigure } from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../unit/helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 
 type Built = Pick<typeof IndexModule, "toPureMarkdown" | "registerExtension">;
 
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** 目次・番号を付けた表・map の範囲・chart・param・埋め込んだ HTML・script と div の生の HTML を持つ文書 */
@@ -87,11 +83,11 @@ test("test_normal_when_figure_given", async () => {
   const figure = vi.fn(
     (f: MdmarkFigure) => `![${f.kind}](images/figure-${String(f.index)}.svg)`,
   );
-  const chart = parsed<{ title: string; series: { name: string }[] }>(
-    INQUIRY_COUNT_TEXT,
+  const chart = unchecked<{ title: string; series: { name: string }[] }>(
+    JSON.parse(INQUIRY_COUNT_TEXT),
   );
-  const param = parsed<{ title: string; knob: { value: number } }>(
-    STRENGTH_TEXT,
+  const param = unchecked<{ title: string; knob: { value: number } }>(
+    JSON.parse(STRENGTH_TEXT),
   );
   // 実行
   const { markdown } = await toPureMarkdown({

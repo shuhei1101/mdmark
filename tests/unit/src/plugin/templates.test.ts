@@ -5,6 +5,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { parse, stringify } from "yaml";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
@@ -44,7 +45,7 @@ const writeTemplates = async ({
 
 /** テンプレートのフォルダの索引を読み込む */
 const readIndex = async (dir: string): Promise<{ templates: Row[] }> => {
-  return parse(await readFile(join(dir, "templates.yaml"), "utf8"));
+  return unchecked(parse(await readFile(join(dir, "templates.yaml"), "utf8")));
 };
 
 /** 見出しの色を変える CSS */

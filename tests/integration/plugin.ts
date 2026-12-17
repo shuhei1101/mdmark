@@ -112,7 +112,7 @@ const childEnv = (
 ): Record<string, string> => {
   const env = { ...unchecked<Record<string, string>>(process.env) };
   for (const name of LEAKING_ENV) {
-    delete env[name];
+    Reflect.deleteProperty(env, name);
   }
   return { ...env, MDMARK_CONFIG: NO_SETTINGS, ...overrides };
 };

@@ -104,12 +104,12 @@ export const createFakeEngine = ({
           ),
         ),
       ),
-      read: vi.fn(async (path: string) => {
+      read: vi.fn((path: string) => {
         const body = files[path];
         if (body === undefined) {
-          throw new Error(`ENOENT: ${path}`);
+          return Promise.reject(new Error(`ENOENT: ${path}`));
         }
-        return body;
+        return Promise.resolve(body);
       }),
       list: vi.fn((path: string) => {
         const prefix = `${path.replace(/\/$/, "")}/`;
@@ -155,9 +155,10 @@ export type FakeEngine = ReturnType<typeof createFakeEngine>;
 export const pressButton = async (
   node: FakeNode | undefined,
 ): Promise<void> => {
-  const onPress = node?.props["onPress"];
+  const onPress: unknown = node?.props["onPress"];
   if (typeof onPress !== "function") {
     throw new Error("onPress を持つ Button がありません");
   }
-  await onPress();
+  const pressed: unknown = Reflect.apply(onPress, undefined, []);
+  await pressed;
 };

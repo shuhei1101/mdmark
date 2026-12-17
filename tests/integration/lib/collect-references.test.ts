@@ -15,7 +15,7 @@ type Built = {
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** 3 つの文書を持つ索引（`api` の `related` が `arch`、`api` の別名が `公開関数`） */

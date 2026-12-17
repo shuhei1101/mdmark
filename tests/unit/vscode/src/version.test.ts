@@ -84,7 +84,7 @@ test("test_fetch_latest_version", async () => {
   const log = createLog();
   const fetchMock = vi.fn((url: string | URL | Request) =>
     Promise.resolve(
-      String(url) === FIRST_URL
+      (url instanceof Request ? url.url : url.toString()) === FIRST_URL
         ? tagsResponse({
             names: ["v0.7.0", "vscode-v0.11.0"],
             init: {

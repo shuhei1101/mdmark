@@ -2,6 +2,8 @@ import * as assert from "node:assert";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import type { HostMessage } from "../../src/messages.ts";
+import { unchecked } from "../unchecked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   blockAtTop,
   blockAtTopMessage,
@@ -65,7 +67,8 @@ const contributes = (): {
 } => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
-  return extension.packageJSON.contributes;
+  const manifest: unknown = extension.packageJSON;
+  return unchecked(valueAt({ value: manifest, path: ["contributes"] }));
 };
 
 /** 送信した `zoom` */

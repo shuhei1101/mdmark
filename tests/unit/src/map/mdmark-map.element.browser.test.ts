@@ -101,9 +101,9 @@ test("test_render_now", async () => {
   await loadElement();
   const element = createMap();
   const clicks = vi.fn();
-  element.addEventListener("mdmark-node-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-node-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   element.source = SOURCE;
   element.data = { version: 1, notes: { api: { text: "認証を受け持つ" } } };
   element.options = { title: "全体の構成" };

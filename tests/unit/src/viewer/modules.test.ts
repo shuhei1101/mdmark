@@ -80,8 +80,8 @@ test("test_prepare_modules_when_extension_fails", async () => {
       parts: {},
       libraries: {},
       extensions: [
-        async () => {
-          throw new Error("モジュールの最上位の例外");
+        () => {
+          return Promise.reject(new Error("モジュールの最上位の例外"));
         },
         () => Promise.resolve({ default: GREET }),
       ],

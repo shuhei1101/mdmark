@@ -1,11 +1,8 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MdmarkParamDefinition } from "../../../../src/diagram/definition.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { valueAt } from "../../../value-at.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** 操作できる部品の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -33,7 +30,10 @@ const createParamRoot = (): {
   const { root } = createRoot(
     wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   );
-  return { root, definitions: [parsed<MdmarkParamDefinition>(STRENGTH_TEXT)] };
+  return {
+    root,
+    definitions: [unchecked<MdmarkParamDefinition>(JSON.parse(STRENGTH_TEXT))],
+  };
 };
 
 /** スライダーを値にして `input` を送信する */

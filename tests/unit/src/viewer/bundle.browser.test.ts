@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { valueAt } from "../../../value-at.ts";
 import { renderedDoc } from "../../helpers/rendered.ts";
 
 /** まとめた HTML の起動の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -239,7 +240,8 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   await placeSkeleton();
   history.replaceState(null, "", "#/b.md");
   startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
-  const before: unknown = history.state?.mdmarkEntry;
+  const stateBefore: unknown = history.state;
+  const before = valueAt({ value: stateBefore, path: ["mdmarkEntry"] });
   const link = document.querySelector<HTMLAnchorElement>(
     '.mdmark-bundle-main .mdmark-toc a[href^="#/b.md#"]',
   );
@@ -250,7 +252,8 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   link.click();
   // 検証
   expect(before).toEqual(expect.any(String));
-  expect(history.state?.mdmarkEntry).toBe(before);
+  const stateAfter: unknown = history.state;
+  expect(valueAt({ value: stateAfter, path: ["mdmarkEntry"] })).toBe(before);
 });
 
 // sessionStorage が使えないと、戻るで文書の頭から描き例外を出さない（異常系）

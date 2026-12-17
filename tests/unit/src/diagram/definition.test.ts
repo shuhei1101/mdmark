@@ -1,16 +1,13 @@
 import { expect, test } from "vitest";
 import type { MdmarkChartDefinition } from "../../../../src/diagram/definition.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   ADDED_CHART_DEFINITIONS,
   INQUIRY_COUNT_TEXT,
   LENGTH_TIME_TEXT,
   REPLY_KIND_TEXT,
 } from "../../helpers/charts.ts";
-import {
-  parsed,
-  REPLY_TIME_TEXT,
-  STRENGTH_TEXT,
-} from "../../helpers/diagrams.ts";
+import { REPLY_TIME_TEXT, STRENGTH_TEXT } from "../../helpers/diagrams.ts";
 
 /** 定義の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDefinition = () => import("../../../../src/diagram/definition.ts");
@@ -69,7 +66,7 @@ test("test_read_definition_when_kind_unknown", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
   const definition = {
-    ...parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT),
+    ...unchecked<MdmarkChartDefinition>(JSON.parse(REPLY_TIME_TEXT)),
     type: "robot",
   };
   // 実行
@@ -89,7 +86,9 @@ test("test_read_definition_when_kind_unknown", async () => {
 test("test_read_definition_when_points_mismatch", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
+  const definition = unchecked<MdmarkChartDefinition>(
+    JSON.parse(REPLY_TIME_TEXT),
+  );
   const staff = definition.series?.find((series) => series.name === "担当者");
   if (staff === undefined) {
     throw new Error("見本の系列「担当者」が無い");

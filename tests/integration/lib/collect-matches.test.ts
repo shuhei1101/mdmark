@@ -20,7 +20,7 @@ type Built = {
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** 用語 `ワークスペース`（別名 `WS`）と、別名 `公開関数` の文書 `api` を持つ索引 */

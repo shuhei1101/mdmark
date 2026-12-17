@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { textContaining } from "../../matchers.ts";
 import {
   type Box,
   createBrowserHolder,
@@ -130,7 +131,7 @@ test("test_default", async () => {
   expect(byId.get("判定")).toMatchObject({
     shape: "choice",
     label: "分岐",
-    clip: expect.stringContaining("polygon"),
+    clip: textContaining("polygon"),
   });
   // 検証: as で付けた名前と、注記の種類の行
   await expect(

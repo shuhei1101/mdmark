@@ -181,38 +181,41 @@ export const createStubServer = ({
   stub: Stub;
   distDir: string;
 }): Server => {
-  return createServer(async (...[request, response]) => {
-    const url = new URL(request.url ?? "/", "http://127.0.0.1");
-    const path = url.pathname;
-    if (path === "/requests") {
-      if (request.method === "DELETE") {
-        stub.requests.length = 0;
-        stub.tagRequests.length = 0;
+  return createServer((...[request, response]) => {
+    // 応答の作成の失敗は、要求を受けた側では受けない（テストの確認で分かる）
+    void (async () => {
+      const url = new URL(request.url ?? "/", "http://127.0.0.1");
+      const path = url.pathname;
+      if (path === "/requests") {
+        if (request.method === "DELETE") {
+          stub.requests.length = 0;
+          stub.tagRequests.length = 0;
+        }
+        sendJson({ response, body: stub.requests });
+        return;
       }
-      sendJson({ response, body: stub.requests });
-      return;
-    }
-    if (path === "/tag-requests") {
-      sendJson({ response, body: stub.tagRequests });
-      return;
-    }
-    if (path === "/mode" && request.method === "PUT") {
-      stub.mode = unchecked<Mode>(await readJson(request));
-      sendJson({ response, body: stub.mode });
-      return;
-    }
-    if (path === "/tags" && request.method === "PUT") {
-      stub.tags = unchecked<string[]>(await readJson(request));
-      sendJson({ response, body: stub.tags });
-      return;
-    }
-    if (path === "/tags") {
-      serveTags({ stub, exchange: { request, response } });
-      return;
-    }
-    await serveDistRequest({
-      stub,
-      exchange: { request, response, path, distDir },
-    });
+      if (path === "/tag-requests") {
+        sendJson({ response, body: stub.tagRequests });
+        return;
+      }
+      if (path === "/mode" && request.method === "PUT") {
+        stub.mode = unchecked<Mode>(await readJson(request));
+        sendJson({ response, body: stub.mode });
+        return;
+      }
+      if (path === "/tags" && request.method === "PUT") {
+        stub.tags = unchecked<string[]>(await readJson(request));
+        sendJson({ response, body: stub.tags });
+        return;
+      }
+      if (path === "/tags") {
+        serveTags({ stub, exchange: { request, response } });
+        return;
+      }
+      await serveDistRequest({
+        stub,
+        exchange: { request, response, path, distDir },
+      });
+    })();
   });
 };

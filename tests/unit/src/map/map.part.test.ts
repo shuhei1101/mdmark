@@ -2827,7 +2827,7 @@ const mermaidFlowArgs = async (source: string) => {
   const wireIds = chart.edges.map((edge) => edge.id);
   const wires = Object.fromEntries(
     Object.entries(chart.styles.wires).map(([index, style]) => [
-      wireIds[Number(index)],
+      wireIds[Number(index)] ?? "",
       style,
     ]),
   );

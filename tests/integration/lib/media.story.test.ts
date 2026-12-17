@@ -23,9 +23,7 @@ const readMedia = async ({
   return page.evaluate((target) => {
     const element = document.querySelector(target) as HTMLElement;
     const figure = element.closest("figure") as HTMLElement;
-    const print = figure.querySelector(
-      ".mdmark-media-print",
-    ) as HTMLElement | null;
+    const print = figure.querySelector<HTMLElement>(".mdmark-media-print");
     const caption = figure.querySelector("figcaption");
     return {
       attributes: Object.fromEntries(

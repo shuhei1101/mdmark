@@ -28,8 +28,8 @@ test("test_classify_load_failure", async () => {
 test("test_classify_load_failure_when_network_error", async () => {
   // 準備
   const { classifyLoadFailure } = await loadLoadMdmark();
-  const networkError = vi.fn(async () => {
-    throw new TypeError("Failed to fetch");
+  const networkError = vi.fn(() => {
+    return Promise.reject(new TypeError("Failed to fetch"));
   });
   const unavailable = vi.fn(() =>
     Promise.resolve(new Response(null, { status: 503 })),
@@ -76,11 +76,11 @@ test("test_register_extensions", async () => {
   const { registerExtensions } = await loadLoadMdmark();
   const registerExtension = vi.fn();
   const mdmark = { mount: vi.fn(), registerExtension };
-  const importModule = vi.fn(async (url: string) => {
+  const importModule = vi.fn((url: string) => {
     if (url === "b.js") {
-      throw new Error("読み込めない");
+      return Promise.reject(new Error("読み込めない"));
     }
-    return { default: { name: url } };
+    return Promise.resolve({ default: { name: url } });
   });
   const consoleError = vi
     .spyOn(console, "error")

@@ -152,32 +152,34 @@ const RELAY_SCRIPT = [
 /** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
 const injectClickRelay = (webview: vscode.Webview): void => {
   let descriptor: PropertyDescriptor | undefined;
-  for (
-    let proto: object | null = Object.getPrototypeOf(webview);
-    proto !== null && descriptor === undefined;
-    proto = Object.getPrototypeOf(proto)
-  ) {
+  let proto: unknown = Object.getPrototypeOf(webview);
+  while (typeof proto === "object" && proto !== null && !descriptor) {
     descriptor = Object.getOwnPropertyDescriptor(proto, "html");
+    proto = Object.getPrototypeOf(proto);
   }
+  // 元の html の getter・setter（PropertyDescriptor の get・set はメソッドの型のため、値として取り出す）
+  const get: unknown = descriptor && Reflect.get(descriptor, "get");
+  const set: unknown = descriptor && Reflect.get(descriptor, "set");
   assert.ok(
-    descriptor?.get && descriptor.set,
+    typeof get === "function" && typeof set === "function",
     "Webview の html を差し替えられない",
   );
-  const { get, set } = descriptor;
   Object.defineProperty(webview, "html", {
     configurable: true,
-    get: () => unchecked<string>(get.call(webview)),
+    get: () => {
+      const html: unknown = Reflect.apply(get, webview, []);
+      return typeof html === "string" ? html : "";
+    },
     set: (value: string) => {
       const nonce = /<script[^>]*nonce="([^"]*)"/.exec(value)?.[1];
       const relay = nonce
         ? `<script nonce="${nonce}">${RELAY_SCRIPT}</script>`
         : "";
-      set.call(
-        webview,
+      Reflect.apply(set, webview, [
         value.includes("</body>")
           ? value.replace("</body>", `${relay}</body>`)
           : `${value}${relay}`,
-      );
+      ]);
     },
   });
 };
@@ -528,7 +530,9 @@ export const stub = {
   },
   /** 受けた要求の経路 */
   async requests(): Promise<string[]> {
-    return (await fetch(`${STUB_ORIGIN}/requests`)).json();
+    return unchecked<string[]>(
+      await (await fetch(`${STUB_ORIGIN}/requests`)).json(),
+    );
   },
   /** 受けた要求を空にする */
   async clear(): Promise<void> {
@@ -536,7 +540,9 @@ export const stub = {
   },
   /** `/tags` の要求ごとの、受けた時刻と接続を閉じられた時刻 */
   async tagRequests(): Promise<TagRequestTiming[]> {
-    return (await fetch(`${STUB_ORIGIN}/tag-requests`)).json();
+    return unchecked<TagRequestTiming[]>(
+      await (await fetch(`${STUB_ORIGIN}/tag-requests`)).json(),
+    );
   },
 };
 
@@ -927,7 +933,7 @@ export const watchChildProcesses = (): {
   stop: () => void;
 } => {
   const childProcess: Record<string, (...args: unknown[]) => unknown> =
-    createRequire(import.meta.url)("node:child_process");
+    unchecked(createRequire(import.meta.url)("node:child_process"));
   const names = [
     "spawn",
     "exec",

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test, vi } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** 埋め込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -72,12 +73,12 @@ test("test_bundle_module_when_url", async () => {
       'import { b } from "/npm/b/+esm"; export const draw = () => b;',
     "https://cdn.example/npm/b/+esm": "export const b = 1;",
   };
-  const fetchText = vi.fn(async (url: string) => {
+  const fetchText = vi.fn((url: string) => {
     const body = bodies[url];
     if (body === undefined) {
-      throw new Error(`読み込めない URL: ${url}`);
+      return Promise.reject(new Error(`読み込めない URL: ${url}`));
     }
-    return body;
+    return Promise.resolve(body);
   });
   // 実行
   const result = await bundleModule({
@@ -475,8 +476,8 @@ test("test_bundle_viewer_when_html_comment_open", async () => {
   // 検証
   expect(script).not.toContain("<!--");
   await writeFiles({ root: dir, files: { "out.mjs": script } });
-  const evaluated: { value: string } = await import(
-    /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
+  const evaluated: { value: string } = unchecked(
+    await import(/* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href),
   );
   expect(evaluated.value).toBe("<!-- <script>");
 });
@@ -500,8 +501,8 @@ test("test_bundle_viewer_when_traces_hidden", async () => {
   expect(script).toContain("__zqHtmlScript");
   expect(script).not.toContain("__mdmarkHtmlScript");
   await writeFiles({ root: dir, files: { "out.mjs": script } });
-  const evaluated: { table: Map<string, unknown> } = await import(
-    /* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href
+  const evaluated: { table: Map<string, unknown> } = unchecked(
+    await import(/* @vite-ignore */ pathToFileURL(join(dir, "out.mjs")).href),
   );
   expect([...evaluated.table.keys()]).toEqual(["window.__mdmarkOpened = true"]);
 });

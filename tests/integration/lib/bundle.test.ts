@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
+import { textMatching } from "../../matchers.ts";
 import {
   copyMermaidVendor,
   GREET_WITH_IMPORT_SOURCE,
@@ -707,7 +708,7 @@ test("test_normal_when_range_scripts", async () => {
     document.querySelector("article h1")?.textContent.includes("ガイド"),
   );
   await expect(
-    page.evaluate(() => Reflect.get(window, "__zqDestroyed")),
+    page.evaluate((): unknown => Reflect.get(window, "__zqDestroyed")),
   ).resolves.toBe(1);
   await expect(
     page.locator("article style.zq-html-style").count(),
@@ -1268,7 +1269,7 @@ test("test_normal_when_map_config", async () => {
     label: "保存先",
     shape: "rect",
     color: "purple",
-    dash: expect.stringMatching(/\d/),
+    dash: textMatching(/\d/),
   };
   await expect(readMapStore(page)).resolves.toEqual(expected);
   await page.locator('article p a[href="#/b.md"]').click();

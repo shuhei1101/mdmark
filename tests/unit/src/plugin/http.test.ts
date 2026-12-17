@@ -145,7 +145,7 @@ test("test_to_request", async () => {
       JSON.stringify({
         url: request.url,
         contentType: request.headers.get("content-type"),
-        body: await request.json(),
+        body: unchecked(await request.json()),
       }),
     );
   });

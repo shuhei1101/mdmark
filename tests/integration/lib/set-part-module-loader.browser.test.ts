@@ -82,7 +82,7 @@ const importAsBlob = async <T>(file: string): Promise<T> => {
   const url = URL.createObjectURL(
     new Blob([source], { type: "text/javascript" }),
   );
-  return import(/* @vite-ignore */ url) satisfies Promise<T>;
+  return unchecked(import(/* @vite-ignore */ url)) satisfies Promise<T>;
 };
 
 /** 部品の配布ファイルを開発サーバーへ要求した回数を数える */
@@ -166,10 +166,14 @@ test("test_normal", async () => {
   performance.clearResourceTimings();
   const el = createElement();
   // 実行
+  // 戻り値を unknown で受ける（型は void）
+  const setLoader: (
+    target: Parameters<typeof mdmark.setPartModuleLoader>[0],
+  ) => unknown = mdmark.setPartModuleLoader;
   const results = [
-    mdmark.setPartModuleLoader({ name: "map", loader: loaders.map }),
-    mdmark.setPartModuleLoader({ name: "view", loader: loaders.view }),
-    mdmark.setPartModuleLoader({ name: "comments", loader: loaders.comments }),
+    setLoader({ name: "map", loader: loaders.map }),
+    setLoader({ name: "view", loader: loaders.view }),
+    setLoader({ name: "comments", loader: loaders.comments }),
   ];
   handles.push(
     mdmark.mount({
@@ -208,8 +212,10 @@ test("test_normal", async () => {
 // 指定しなかった部品は dist/index.js の隣の配布ファイルから読み込む（正常系）
 test("test_normal_when_partially_set", async () => {
   // 準備
-  const mdmark: Built = await import(
-    /* @vite-ignore */ `${distUrl("index.js")}?case=partially-set`
+  const mdmark: Built = unchecked(
+    await import(
+      /* @vite-ignore */ `${distUrl("index.js")}?case=partially-set`
+    ),
   );
   const view = await importAsBlob<PartModule>("view.js");
   performance.clearResourceTimings();
@@ -328,8 +334,8 @@ test("test_error_when_url_unresolvable", async () => {
 // 名前か関数が誤っている呼び出しは記録せずに TypeError を投げる（異常系）
 test("test_error_when_args_invalid", async () => {
   // 準備
-  const mdmark: Built = await import(
-    /* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`
+  const mdmark: Built = unchecked(
+    await import(/* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`),
   );
   const set = unchecked<(args: { name: unknown; loader: unknown }) => void>(
     mdmark.setPartModuleLoader,
@@ -363,8 +369,8 @@ test("test_error_when_args_invalid", async () => {
 test("test_normal_when_mermaid_set", async () => {
   // 準備
   const mdmark = await importAsBlob<Built>("index.js");
-  const mermaid: PartModule = await import(
-    /* @vite-ignore */ MERMAID_MODULE_URL
+  const mermaid: PartModule = unchecked(
+    await import(/* @vite-ignore */ MERMAID_MODULE_URL),
   );
   const loader = vi.fn(() => Promise.resolve(mermaid));
   performance.clearResourceTimings();

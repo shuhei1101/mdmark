@@ -16,7 +16,7 @@ const DOCUMENT_HEIGHT = 3000;
 /** 再配置の基準の位置（スクロールする場所の端からの距離が 0 のとき） */
 const BASE_POSITION = "calc(0px + var(--mdmark-back-to-top-gap))";
 
-const originalMatchMedia = window.matchMedia;
+const originalMatchMedia = window.matchMedia.bind(window);
 const originalBodyMargin = document.body.style.margin;
 const elements: HTMLElement[] = [];
 const detachers: Array<() => void> = [];

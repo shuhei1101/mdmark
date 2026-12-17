@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { unchecked } from "../unchecked.ts";
 import { GREET_SOURCE } from "./cli.ts";
 
 /** タイトル・本文・索引の用語に mdmark を持ち、隠す書き出しの全ての置き換えと削除を通る文書 */
@@ -137,7 +138,7 @@ export const reportTraces = (html: string): TraceReport => {
   }
   const payload: Record<string, unknown> & {
     docs: Array<{ rendered: { html: string }; pureMarkdown: string }>;
-  } = JSON.parse(match[2]);
+  } = unchecked(JSON.parse(match[2]));
   const {
     index: _index,
     references: _references,

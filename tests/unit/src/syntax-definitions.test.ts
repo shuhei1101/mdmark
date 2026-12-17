@@ -242,7 +242,7 @@ test("test_legacy_examples_valid", async () => {
     expect(json, name).toBeDefined();
     const result = validateMarkOptions({
       name,
-      options: JSON.parse(json ?? "{}"),
+      options: unchecked(JSON.parse(json ?? "{}")),
     });
     expect(result.problems, name).toEqual([]);
     expect(result.unknownKeys, name).toEqual([]);

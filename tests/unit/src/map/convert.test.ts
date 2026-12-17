@@ -196,7 +196,7 @@ test("test_read_retired_definition_when_wire_end_missing", async () => {
   const { readRetiredDefinition } = await loadConvert();
   const definition: {
     wires: Array<Record<string, unknown>>;
-  } = JSON.parse(INQUIRY_TEXT);
+  } = unchecked(JSON.parse(INQUIRY_TEXT));
   definition.wires = definition.wires.map((wire) =>
     wire["id"] === "w-mail" ? { ...wire, to: "recieve" } : wire,
   );
@@ -216,7 +216,7 @@ test("test_flow_to_map", async () => {
   const { flowToMap, readRetiredDefinition } = await loadConvert();
   const source: {
     nodes: Array<Record<string, unknown>>;
-  } = JSON.parse(INQUIRY_TEXT);
+  } = unchecked(JSON.parse(INQUIRY_TEXT));
   source.nodes.push({
     id: "spec",
     kind: "external",

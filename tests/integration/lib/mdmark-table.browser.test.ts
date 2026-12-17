@@ -176,12 +176,15 @@ const assign = async ({
 const find = <T extends Element>({
   root,
   selector,
+  type,
 }: {
   root: Element;
   selector: string;
+  /** 参照する要素の種類（\`instanceof\` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const found = root.querySelector<T>(selector);
-  if (!found) {
+  const found = root.querySelector(selector);
+  if (!(found instanceof type)) {
     throw new Error(`見つからない: ${selector}`);
   }
   return found;
@@ -253,11 +256,13 @@ const filterState = ({
   element: Element;
   value: string;
 }): void => {
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
-  const drawer = find<HTMLElement>({
+  const drawer = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-filter-drawer:not([hidden])",
   });
@@ -273,9 +278,11 @@ const filterState = ({
 /** 表のメニューのボタンの `aria-label` の件数（`{表示している行の数} / {全ての行の数} 件`） */
 const countText = (element: Element): string =>
   /（(\d+ \/ \d+ 件)/.exec(
-    find({ root: element, selector: "button.mdmark-table-menu" }).getAttribute(
-      "aria-label",
-    ) ?? "",
+    find({
+      type: Element,
+      root: element,
+      selector: "button.mdmark-table-menu",
+    }).getAttribute("aria-label") ?? "",
   )?.[1] ?? "";
 
 /** キーを押す */
@@ -289,20 +296,24 @@ const press = ({ target, key }: { target: Element; key: string }): void => {
 const openSettings = (
   element: Element,
 ): ((args: { column: number; selector: string }) => HTMLElement) => {
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: "button.mdmark-table-menu",
   }).click();
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: 'button.mdmark-table-menu-item[data-action="settings"]',
   }).click();
-  const panel = find<HTMLElement>({
+  const panel = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-table-settings",
   });
   return ({ column, selector }) =>
-    find<HTMLElement>({
+    find({
+      type: HTMLElement,
       root: panel,
       selector: `.mdmark-table-settings-item[data-column="${String(column)}"] ${selector}`,
     });
@@ -356,7 +367,8 @@ test("test_normal", async () => {
   });
   // 検証: 囲みと表
   expect(element.querySelectorAll(":scope > .mdmark")).toHaveLength(1);
-  const table = find<HTMLTableElement>({
+  const table = find({
+    type: HTMLTableElement,
     root: element,
     selector: ".mdmark table",
   });
@@ -387,7 +399,8 @@ test("test_normal", async () => {
     }),
   ).toBe(false);
   // 検証: 表は要素の中で横にスクロールし、右端までスクロールしてもタイトルの列は左端に留まる
-  const scroller = find<HTMLElement>({
+  const scroller = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-table-scroll",
   });
@@ -403,7 +416,8 @@ test("test_normal", async () => {
   }
   scroller.scrollLeft = 0;
   // 実行・検証: 更新日の見出しで並べ替える
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
@@ -419,7 +433,8 @@ test("test_normal", async () => {
   const owner = headOf({ element, key: "owner" });
   const before = owner.offsetWidth;
   dragResizeHandle({
-    handle: find<HTMLElement>({
+    handle: find({
+      type: HTMLElement,
       root: owner,
       selector: ":scope > .mdmark-col-resize",
     }),
@@ -480,19 +495,23 @@ test("test_normal_when_row_clicked", async () => {
   press({ target: document.activeElement ?? element, key: "Enter" });
   const focused = document.activeElement;
   // 実行: 並べ替え・ピン止め・絞り込みのボタンとセルの中のリンクを押す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "title" }),
     selector: ".mdmark-pin",
   }).click();
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
-  find<HTMLAnchorElement>({
+  find({
+    type: HTMLAnchorElement,
     root: cellOf({ element, rowKey: "R1", columnKey: "owner" }),
     selector: "a",
   }).click();
@@ -526,7 +545,8 @@ test("test_normal_when_cell_edited", async () => {
   element.addEventListener("mdmark-row-click", clicks);
   // 実行: 2 行目の担当のセルを押す
   cellOf({ element, rowKey: "R2", columnKey: "owner" }).click();
-  const input = find<HTMLInputElement>({
+  const input = find({
+    type: HTMLInputElement,
     root: cellOf({ element, rowKey: "R2", columnKey: "owner" }),
     selector: "input",
   });
@@ -548,7 +568,8 @@ test("test_normal_when_cell_edited", async () => {
   const third = bodyRows(element).find((row) => row.dataset["key"] === "R3");
   third?.focus();
   press({ target: third ?? element, key: "F2" });
-  const escaped = find<HTMLInputElement>({
+  const escaped = find({
+    type: HTMLInputElement,
     root: cellOf({ element, rowKey: "R3", columnKey: "owner" }),
     selector: "input",
   });
@@ -557,7 +578,8 @@ test("test_normal_when_cell_edited", async () => {
   // 実行: 4 行目を値を変えずに確定する
   cellOf({ element, rowKey: "R4", columnKey: "owner" }).click();
   press({
-    target: find<HTMLInputElement>({
+    target: find({
+      type: HTMLInputElement,
       root: cellOf({ element, rowKey: "R4", columnKey: "owner" }),
       selector: "input",
     }),
@@ -602,16 +624,19 @@ test("test_normal_when_row_added", async () => {
     element.rows = [...rows(), added];
   });
   element.addEventListener("mdmark-row-add", adds);
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
   filterState({ element, value: "進行中" });
-  const button = find<HTMLButtonElement>({
+  const button = find({
+    type: HTMLButtonElement,
     root: element,
     selector: ".mdmark-table-add-button",
   });
-  const table = find<HTMLElement>({
+  const table = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-table-scroll",
   });
@@ -635,7 +660,8 @@ test("test_normal_when_row_added", async () => {
   expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
     "descending",
   );
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
@@ -681,7 +707,8 @@ test("test_normal_when_cell_content_replaced", async () => {
     expect(render.mock.calls[index]?.[0]?.row).toEqual(row);
   }
   // 実行: 状態の見出しで並べ替える
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-sort",
   }).click();
@@ -695,7 +722,8 @@ test("test_normal_when_cell_content_replaced", async () => {
   expect(order).toEqual(
     [...order].sort((...[a, b]) => String(b).localeCompare(String(a), "ja")),
   );
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
@@ -739,7 +767,8 @@ test("test_error_when_data_invalid", async () => {
     expect(assignInvalid).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
     // 検証
-    const notice = find<HTMLElement>({
+    const notice = find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-notice",
     });
@@ -790,11 +819,13 @@ const sortOrderRows = (): MdmarkTableRow[] =>
 
 /** 状態の絞り込みの候補の値 */
 const stateOptions = (element: Element): string[] => {
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
-  const drawer = find<HTMLElement>({
+  const drawer = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-filter-drawer:not([hidden])",
   });
@@ -828,7 +859,8 @@ test("test_normal_when_sort_order_specified", async () => {
   });
   const states = recordStates(element);
   const sortButton = () =>
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       root: headOf({ element, key: "state" }),
       selector: ".mdmark-sort",
     });
@@ -865,7 +897,8 @@ test("test_normal_when_sort_order_specified", async () => {
   // 検証: 絞り込みの選択肢の並びと、更新日の列の並べ替えは指定しないときと同じ
   expect(stateOptions(element)).toEqual(stateOptions(plain));
   for (const target of [element, plain]) {
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       root: headOf({ element: target, key: "updated" }),
       selector: ".mdmark-sort",
     }).click();
@@ -891,7 +924,8 @@ test("test_error_when_sort_order_invalid", async () => {
     expect(assignInvalid).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
     // 検証
-    const notice = find<HTMLElement>({
+    const notice = find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-notice",
     });
@@ -967,7 +1001,8 @@ test("test_normal_when_row_options_given", async () => {
     ),
   ).toBeNull();
   // 実行: 更新日で並べ替える
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
@@ -1053,12 +1088,14 @@ test("test_normal_when_row_added_with_key", async () => {
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   const keyInput = () =>
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: element,
       selector: ".mdmark-table-add-key",
     });
   const submit = async () => {
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       root: element,
       selector: ".mdmark-table-add-submit",
     }).click();
@@ -1069,7 +1106,8 @@ test("test_normal_when_row_added_with_key", async () => {
     return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
   };
   // 実行: 行追加 を押す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -1084,6 +1122,7 @@ test("test_normal_when_row_added_with_key", async () => {
   ).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
   expect(
     find({
+      type: Element,
       root: element,
       selector: ".mdmark-table-add-cancel",
     }).textContent.trim(),
@@ -1092,7 +1131,8 @@ test("test_normal_when_row_added_with_key", async () => {
   await submit();
   expect(details).toEqual([]);
   expect(
-    find({ root: element, selector: ".mdmark-table-add-error" }).textContent,
+    find({ type: Element, root: element, selector: ".mdmark-table-add-error" })
+      .textContent,
   ).toBe(
     "行のキーが空のため追加できませんでした。行のキーを入力してください。",
   );
@@ -1113,7 +1153,8 @@ test("test_normal_when_row_added_with_key", async () => {
   // 実行・検証: 確定して preventDefault すると入力行が残る
   await userEvent.fill(keyInput(), "T-6");
   await userEvent.fill(
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: element,
       selector: '.mdmark-table-add-value[data-field="0"]',
     }),
@@ -1129,7 +1170,8 @@ test("test_normal_when_row_added_with_key", async () => {
   expect(details).toHaveLength(2);
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
   // 実行・検証: Esc で閉じてボタンへフォーカスを戻す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -1139,7 +1181,11 @@ test("test_normal_when_row_added_with_key", async () => {
   expect(details).toHaveLength(2);
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(document.activeElement).toBe(
-    find({ root: element, selector: ".mdmark-table-add-button" }),
+    find({
+      type: Element,
+      root: element,
+      selector: ".mdmark-table-add-button",
+    }),
   );
 });
 
@@ -1161,12 +1207,14 @@ test("test_normal_when_state_restored", async () => {
   const states = recordStates(first);
   const secondStates = recordStates(second);
   // 実行: 5 つの操作
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element: first, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
   filterState({ element: first, value: "進行中" });
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element: first, key: "owner" }),
     selector: ".mdmark-pin",
   }).click();
@@ -1175,7 +1223,8 @@ test("test_normal_when_state_restored", async () => {
     selector: ".mdmark-table-settings-eye",
   }).click();
   dragResizeHandle({
-    handle: find<HTMLElement>({
+    handle: find({
+      type: HTMLElement,
       root: headOf({ element: first, key: "owner" }),
       selector: ":scope > .mdmark-col-resize",
     }),
@@ -1245,11 +1294,13 @@ test("test_normal_when_array_values_given", async () => {
     "",
   );
   // 実行: 絞り込みを開く
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "tags" }),
     selector: ".mdmark-filter",
   }).click();
-  const drawer = find<HTMLElement>({
+  const drawer = find({
+    type: HTMLElement,
     root: element,
     selector: ".mdmark-filter-drawer:not([hidden])",
   });
@@ -1270,7 +1321,8 @@ test("test_normal_when_array_values_given", async () => {
   }
   expect(shownKeys(element).sort()).toEqual(["R1", "R2", "R3", "R5"]);
   // 実行・検証: 全てを含む
-  const all = find<HTMLButtonElement>({
+  const all = find({
+    type: HTMLButtonElement,
     root: drawer,
     selector: '.mdmark-filter-match-button[data-match="all"]',
   });
@@ -1278,6 +1330,7 @@ test("test_normal_when_array_values_given", async () => {
   expect(shownKeys(element).sort()).toEqual(["R1", "R5"]);
   expect(
     find({
+      type: Element,
       root: element,
       selector:
         '.mdmark-filter-drawer:not([hidden]) .mdmark-filter-match-button[data-match="all"]',
@@ -1285,7 +1338,8 @@ test("test_normal_when_array_values_given", async () => {
   ).toBe("true");
   // 実行・検証: 並べ替えは値を , でつないだ文字列の順
   press({ target: document.activeElement ?? element, key: "Escape" });
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "tags" }),
     selector: ".mdmark-sort",
   }).click();
@@ -1460,7 +1514,8 @@ test("test_normal_when_input_cells_rendered", async () => {
     });
     await new Promise((resolve) => requestAnimationFrame(resolve));
     // 検証: 品詞の列は最も長い選択肢が収まり、入力欄はセルからはみ出さない
-    const select = find<HTMLSelectElement>({
+    const select = find({
+      type: HTMLSelectElement,
       root: cellOf({ element, rowKey: "W3", columnKey: "part" }),
       selector: "select",
     });
@@ -1470,7 +1525,8 @@ test("test_normal_when_input_cells_rendered", async () => {
     for (const row of inputRows) {
       for (const key of ["word", "reading", "part", "priority"]) {
         const cell = cellOf({ element, rowKey: row.key, columnKey: key });
-        const control = find<HTMLElement>({
+        const control = find({
+          type: HTMLElement,
           root: cell,
           selector: "input, select",
         });
@@ -1480,7 +1536,8 @@ test("test_normal_when_input_cells_rendered", async () => {
         ).toBeLessThanOrEqual(cell.getBoundingClientRect().right + 1);
       }
     }
-    const scroller = find<HTMLElement>({
+    const scroller = find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-table-scroll",
     });
@@ -1513,12 +1570,14 @@ test("test_normal_when_input_cells_rendered", async () => {
       const started = performance.now();
       element.style.width = `${String(width)}px`;
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      find<HTMLButtonElement>({
+      find({
+        type: HTMLButtonElement,
         root: headOf({ element, key: "word" }),
         selector: ".mdmark-pin",
       }).click();
       dragResizeHandle({
-        handle: find<HTMLElement>({
+        handle: find({
+          type: HTMLElement,
           root: headOf({ element, key: "reading" }),
           selector: ":scope > .mdmark-col-resize",
         }),
@@ -1537,7 +1596,8 @@ test("test_normal_when_input_cells_rendered", async () => {
         expect(watch.changes(), label).toBeLessThan(heads(element).length * 2);
       }
       expect(scroller.isConnected, label).toBe(true);
-      find<HTMLButtonElement>({
+      find({
+        type: HTMLButtonElement,
         root: headOf({ element, key: "word" }),
         selector: ".mdmark-pin",
       }).click();
@@ -1616,7 +1676,11 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   });
   // 検証: 幅 390px
   expect(visibleCellCount(element)).toBe(2);
-  const table = find<HTMLTableElement>({ root: element, selector: "table" });
+  const table = find({
+    type: HTMLTableElement,
+    root: element,
+    selector: "table",
+  });
   expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(
     element.getBoundingClientRect().width + 0.5,
   );
@@ -1641,6 +1705,7 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   ).toBe(false);
   expect(
     find({
+      type: Element,
       root: element,
       selector: ".mdmark-table-settings",
     }).querySelectorAll(".mdmark-table-settings-item"),
@@ -1699,7 +1764,8 @@ test("test_normal_when_column_sort_disabled", async () => {
     ).not.toBeNull();
   }
   // 実行: 操作の列の見出しを押す
-  find<HTMLElement>({
+  find({
+    type: HTMLElement,
     root: actionsHead,
     selector: ".mdmark-th-label",
   }).click();
@@ -1709,7 +1775,8 @@ test("test_normal_when_column_sort_disabled", async () => {
   expect(clicks).not.toHaveBeenCalled();
   expect(states).toEqual([]);
   // 実行: 更新日の見出しを押す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
@@ -1811,7 +1878,8 @@ test("test_normal_when_cells_aligned_top", async () => {
     );
   });
   // 実行: 更新日で並べ替える
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element: top, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
@@ -1873,7 +1941,8 @@ test("test_normal_when_row_add_skips_columns", async () => {
   const skipped = await place({ ...actions, addInput: false });
   const shown = await place(actions);
   // 実行: 1 つ目の要素で 行追加 を押し、キーとタイトルを入れて確定する
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: skipped.element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -1886,20 +1955,23 @@ test("test_normal_when_row_add_skips_columns", async () => {
     "更新日",
   ]);
   await userEvent.fill(
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: skipped.element,
       selector: ".mdmark-table-add-key",
     }),
     "T-6",
   );
   await userEvent.fill(
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: skipped.element,
       selector: '.mdmark-table-add-value[data-field="0"]',
     }),
     "設計",
   );
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: skipped.element,
     selector: ".mdmark-table-add-submit",
   }).click();
@@ -1915,7 +1987,8 @@ test("test_normal_when_row_add_skips_columns", async () => {
   ]);
   expect(skipped.details[0]?.values?.["title"]).toBe("設計");
   // 実行: 2 つ目の要素で 行追加 を押す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: shown.element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -2000,7 +2073,8 @@ test("test_normal_when_edit_caret_pointer", async () => {
     rowKey: string;
     columnKey: string;
   }): HTMLInputElement =>
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: cellOf({ element, rowKey, columnKey }),
       selector: "input",
     });
@@ -2075,12 +2149,14 @@ test("test_normal_when_key_messages_given", async () => {
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   const keyInput = () =>
-    find<HTMLInputElement>({
+    find({
+      type: HTMLInputElement,
       root: element,
       selector: ".mdmark-table-add-key",
     });
   const submit = async () => {
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       root: element,
       selector: ".mdmark-table-add-submit",
     }).click();
@@ -2091,7 +2167,8 @@ test("test_normal_when_key_messages_given", async () => {
     return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
   };
   // 実行: 行追加を押し、空のまま追加を押す
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -2116,7 +2193,8 @@ test("test_normal_when_key_messages_given", async () => {
       }),
     },
   });
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: ".mdmark-table-add-button",
   }).click();
@@ -2190,11 +2268,13 @@ test("test_normal_when_array_column_rendered", async () => {
     }).querySelectorAll("span.mdmark-cell-chip"),
   ).toHaveLength(0);
   // 実行: タグの絞り込みを開く
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element: first, key: "tags" }),
     selector: ".mdmark-filter",
   }).click();
-  const drawer = find<HTMLElement>({
+  const drawer = find({
+    type: HTMLElement,
     root: first,
     selector: ".mdmark-filter-drawer:not([hidden])",
   });
@@ -2214,19 +2294,22 @@ test("test_normal_when_array_column_rendered", async () => {
     }
   }
   expect(shownKeys(first).sort()).toEqual(["R1", "R2", "R3", "R5"]);
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: drawer,
     selector: '.mdmark-filter-match-button[data-match="all"]',
   }).click();
   expect(shownKeys(first).sort()).toEqual(["R1", "R5"]);
   // 実行: 状態の絞り込みを開く
   press({ target: document.activeElement ?? first, key: "Escape" });
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element: first, key: "state" }),
     selector: ".mdmark-filter",
   }).click();
   const stateCandidates = [
-    ...find<HTMLElement>({
+    ...find({
+      type: HTMLElement,
       root: first,
       selector: ".mdmark-filter-drawer:not([hidden])",
     }).querySelectorAll<HTMLInputElement>(
@@ -2325,15 +2408,17 @@ const pagedKeys = (element: Element): string[] =>
 
 /** 表の下のページの操作 */
 const pagerOf = (element: Element): HTMLElement =>
-  find<HTMLElement>({ root: element, selector: ".mdmark-table-pager" });
+  find({ type: HTMLElement, root: element, selector: ".mdmark-table-pager" });
 
 /** ページの操作の件数の範囲（`{全} 件中 {先頭}〜{末尾} 件`）と、目に見えるページ番号（`{今} / {全}`） */
 const pagerText = (element: Element): { range: string; page: string } => ({
   range: find({
+    type: Element,
     root: pagerOf(element),
     selector: ".mdmark-table-pager-range",
   }).textContent,
   page: find({
+    type: Element,
     root: pagerOf(element),
     selector: '.mdmark-table-pager-page > [aria-hidden="true"]',
   }).textContent,
@@ -2347,7 +2432,8 @@ const pagerButton = ({
   element: Element;
   action: "prev" | "next";
 }): HTMLButtonElement =>
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: pagerOf(element),
     selector: `.mdmark-table-pager-button[data-action="${action}"]`,
   });
@@ -2413,7 +2499,8 @@ test("test_normal_when_paged", async () => {
   expect(countText(element)).toBe("5 / 5 件");
   // 実行・検証: 更新日で並べ替えると 1 ページ目に戻る
   const beforeSort = states.length;
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: headOf({ element, key: "updated" }),
     selector: ".mdmark-sort",
   }).click();
@@ -2591,7 +2678,8 @@ test("test_normal_when_pager_narrow", async () => {
         '.mdmark-table-pager-page > [aria-hidden="true"]',
       ]) {
         expect(
-          find({ root: pager, selector }).getBoundingClientRect().height,
+          find({ type: Element, root: pager, selector }).getBoundingClientRect()
+            .height,
           `${String(width)} ${selector}`,
         ).toBeLessThan(fontSize * 2);
       }
@@ -2611,13 +2699,15 @@ test("test_normal_when_pager_narrow", async () => {
       expect(spokenName(pagerButton({ element, action: "next" }))).toBe("次へ");
       expect(
         find({
+          type: Element,
           root: pager,
           selector: ".mdmark-table-pager-page .mdmark-visually-hidden",
         }).textContent,
       ).toBe("10 ページ中 1 ページ目");
       // 実行・検証: 表を横にスクロールしてもページの操作は動かない
       if (width === 390) {
-        const scroller = find<HTMLElement>({
+        const scroller = find({
+          type: HTMLElement,
           root: element,
           selector: ".mdmark-table-scroll",
         });
@@ -2664,7 +2754,8 @@ test("test_error_when_page_size_invalid", async () => {
     expect(assignInvalid).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
     // 検証
-    const notice = find<HTMLElement>({
+    const notice = find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-notice",
     });

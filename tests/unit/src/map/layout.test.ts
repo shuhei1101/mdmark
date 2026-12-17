@@ -375,7 +375,8 @@ test("test_leaf_height", async () => {
 });
 
 /** 1 文字を決まった幅と測る関数 */
-const perChar = (width: number) => (text: string) => [...text].length * width;
+const perChar = (width: number) => (text: string) =>
+  Array.from(text).length * width;
 
 // 測った名前の幅で大きさを決める（正常系）
 test("test_layout_map_when_measured_text_width", async () => {

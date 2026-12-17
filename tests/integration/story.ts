@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
+import { unchecked } from "../unchecked.ts";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
 
@@ -418,7 +419,7 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
           nodes: Array<{ target: string[]; failureSummary?: string }>;
         }>;
       }>;
-    } = Reflect.get(window, "axe");
+    } = unchecked(Reflect.get(window, "axe"));
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
     const result = await axe.run(stage, {

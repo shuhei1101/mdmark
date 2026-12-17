@@ -3,6 +3,8 @@ import { DEFAULT_FEATURES } from "../../../../src/config.ts";
 import type * as DictionaryModule from "../../../../src/knowledge/dictionary.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import type { MdmarkReferences } from "../../../../src/knowledge/references.ts";
+import { objectContaining } from "../../../matchers.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   expectFindWords,
   expectFindWordsWhenNotationDiffers,
@@ -452,13 +454,13 @@ test("test_build_dictionary_avoided_from_aliases", async () => {
     作業所: {
       id: "alias:workplace",
       term: "ワークスペース",
-      alias: expect.objectContaining({ id: "workplace" }),
+      alias: objectContaining({ id: "workplace" }),
     },
     査読会: {
       id: "alias:review",
       term: "レビュー",
       meaning: "変更を別の人が確かめること",
-      alias: expect.objectContaining({ id: "review" }),
+      alias: objectContaining({ id: "review" }),
     },
   });
   expect(dictionary.avoided.get("作業所")).not.toHaveProperty("meaning");
@@ -576,10 +578,12 @@ const withoutIntlSegmenter = async (
 };
 
 /** ほかのテストと共有しない新しいモジュールとして、照合の辞書の処理を読み込む（`key` ごとに別のモジュールになる） */
-const loadFreshDictionary = (key: string) =>
-  import(
-    /* @vite-ignore */ `../../../../src/knowledge/dictionary.ts?${key}`
-  ) satisfies Promise<typeof DictionaryModule>;
+const loadFreshDictionary = async (key: string) =>
+  unchecked<typeof DictionaryModule>(
+    await import(
+      /* @vite-ignore */ `../../../../src/knowledge/dictionary.ts?${key}`
+    ),
+  );
 
 // `Intl.Segmenter` を持たない環境で、英数字の単語の一部を照合しない（正常系）
 test("test_find_words_without_intl_segmenter", async () => {

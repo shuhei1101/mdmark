@@ -28,11 +28,6 @@ export const REPLY_TIME_TEXT: string = block("series");
 /** 見本の操作できる部品の定義（`strength`）の JSON */
 export const STRENGTH_TEXT: string = block("knob");
 
-/** 定義の JSON を読み込んだ値 */
-export const parsed = <T>(text: string): T => {
-  return unchecked<T>(JSON.parse(text));
-};
-
 /** 部品のマーカーで囲んだ文書にする */
 export const wrapDirective = ({
   directive,
@@ -117,7 +112,7 @@ export const INQUIRY_GROUPS_TEXT: string = (() => {
   const definition: {
     frame: Record<string, unknown>;
     lanes: Array<Record<string, unknown>>;
-  } = JSON.parse(INQUIRY_TEXT);
+  } = unchecked(JSON.parse(INQUIRY_TEXT));
   definition.frame = {
     ...definition.frame,
     hint: "メールの受け取りから返信までを受け持つ範囲",

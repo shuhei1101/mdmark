@@ -98,7 +98,7 @@ const journal = (unit: string) =>
       "journalctl",
       ["--user", "-u", unit, "--no-pager", "-o", "cat"],
       (...[, stdout]) => {
-        resolve(String(stdout));
+        resolve(stdout);
       },
     );
   });

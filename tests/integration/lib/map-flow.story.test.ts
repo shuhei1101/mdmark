@@ -105,7 +105,7 @@ test("test_default", async () => {
     .evaluateAll((elements) =>
       Object.fromEntries(
         elements.map((element) => [
-          element.getAttribute("data-group"),
+          element.getAttribute("data-group") ?? "",
           getComputedStyle(element).backgroundColor,
         ]),
       ),
@@ -1113,9 +1113,9 @@ test("test_long_wire_label", async () => {
     .evaluateAll((labels) =>
       labels.map((label) => {
         const wire = label.getAttribute("data-wire") ?? "";
-        const path = document.querySelector(
+        const path = document.querySelector<SVGPathElement>(
           `path.mdmark-diagram-wire[data-wire="${CSS.escape(wire)}"]`,
-        ) as SVGPathElement | null;
+        );
         const box = label.getBoundingClientRect();
         const line = path?.getBoundingClientRect();
         return {

@@ -134,7 +134,7 @@ test("test_inline_offsets", async () => {
   for (const [position, offsets] of aligned.byChild) {
     const content = childContent({ inline, position });
     expect(offsets).toHaveLength(content.length + 1);
-    [...content].forEach((...[char, at]) => {
+    Array.from(content).forEach((...[char, at]) => {
       expect(body[offsets[at] ?? -1]).toBe(char);
     });
   }

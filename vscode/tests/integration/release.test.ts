@@ -87,8 +87,8 @@ suite("拡張機能の配布物を作る", () => {
   test("test_normal", async function () {
     this.timeout(PACKAGE_TIMEOUT_MS + 10000);
     // 準備
-    const manifest: { version: string } = JSON.parse(
-      await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
+    const manifest: { version: string } = unchecked(
+      JSON.parse(await readFile(join(EXTENSION_DIR, "package.json"), "utf8")),
     );
     assert.strictEqual(manifest.version, "0.3.3");
     // 実行
@@ -101,8 +101,10 @@ suite("拡張機能の配布物を作る", () => {
     assert.strictEqual(check.code, 0);
     assert.strictEqual(packaged.code, 0, packaged.stderr);
     const files = await listVsix(vsix);
-    const packageJson: { version: string; icon: string } = JSON.parse(
-      await readVsix({ path: vsix, name: "extension/package.json" }),
+    const packageJson: { version: string; icon: string } = unchecked(
+      JSON.parse(
+        await readVsix({ path: vsix, name: "extension/package.json" }),
+      ),
     );
     assert.strictEqual(packageJson.version, "0.3.3");
     assert.ok(files.includes(`extension/${packageJson.icon}`));
@@ -127,7 +129,7 @@ suite("拡張機能の配布物を作る", () => {
       on: { push: { tags: string[] } };
       permissions: { contents: string; "id-token": string };
       jobs: { release: { steps: { name?: string; run?: string }[] } };
-    } = parse(workflowText);
+    } = unchecked(parse(workflowText));
     assert.deepStrictEqual(workflow.on.push.tags, ["vscode-v*"]);
     assert.strictEqual(workflow.permissions.contents, "write");
     assert.strictEqual(workflow.permissions["id-token"], "write");

@@ -2,7 +2,6 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
-  parsed,
   REPLY_TIME_TEXT,
   STRENGTH_TEXT,
   wrapDirective,
@@ -51,7 +50,9 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 見本の操作できる部品の定義のスライダーのキーを `rate` にしたもの */
 const rateDefinition = (): Record<string, unknown> => {
-  const definition = parsed<Record<string, unknown>>(STRENGTH_TEXT);
+  const definition = unchecked<Record<string, unknown>>(
+    JSON.parse(STRENGTH_TEXT),
+  );
   return {
     ...definition,
     knob: {
@@ -78,7 +79,7 @@ test("test_render_now", async () => {
     markdown: wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
   }).html;
   // 実行
-  element.definition = parsed(REPLY_TIME_TEXT);
+  element.definition = unchecked(JSON.parse(REPLY_TIME_TEXT));
   await flush();
   // 検証
   expect(element.firstElementChild?.classList.contains("mdmark")).toBe(true);
@@ -91,7 +92,9 @@ test("test_render_now_when_redrawn", async () => {
   // 準備
   await loadElement();
   const element = createElement("mdmark-graph");
-  const definition = parsed<Record<string, unknown>>(REPLY_TIME_TEXT);
+  const definition = unchecked<Record<string, unknown>>(
+    JSON.parse(REPLY_TIME_TEXT),
+  );
   element.definition = definition;
   await flush();
   const zoomIn = () =>
@@ -114,8 +117,9 @@ test("test_render_now_when_invalid", async () => {
   // 準備
   await loadElement();
   const element = createElement("mdmark-graph");
-  const { title: _title, ...withoutTitle } =
-    parsed<Record<string, unknown>>(REPLY_TIME_TEXT);
+  const { title: _title, ...withoutTitle } = unchecked<Record<string, unknown>>(
+    JSON.parse(REPLY_TIME_TEXT),
+  );
   // 実行
   const assign = () => {
     element.definition = withoutTitle;
@@ -134,9 +138,9 @@ test("test_render_now_when_param_changed", async () => {
   await loadElement();
   const element = createElement("mdmark-param-graph");
   const changes = vi.fn();
-  element.addEventListener("mdmark-param-change", (event) =>
-    changes((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-param-change", (event) => {
+    changes((event as CustomEvent).detail);
+  });
   element.definition = rateDefinition();
   await flush();
   const assignedChanges = changes.mock.calls.length;

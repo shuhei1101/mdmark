@@ -23,12 +23,14 @@ const loadOptions = ({
   purpose: "preview" as const,
   env: { MDMARK_CONFIG: SETTINGS },
   home: "/h",
-  readFile: vi.fn(async (path: string) => {
+  readFile: vi.fn((path: string) => {
     const text = files[path];
     if (text === undefined) {
-      throw Object.assign(new Error("no such file"), { code: "ENOENT" });
+      return Promise.reject(
+        Object.assign(new Error("no such file"), { code: "ENOENT" }),
+      );
     }
-    return text;
+    return Promise.resolve(text);
   }),
   isFile: vi.fn((path: string) => Promise.resolve(path in files)),
 });

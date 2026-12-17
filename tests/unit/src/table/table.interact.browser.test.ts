@@ -1295,7 +1295,7 @@ test("test_attach_tables_when_resized_without_width_change", async () => {
   );
   expect(scroller.clientWidth).toBe(visible);
   const valueCalls = setAttribute.mock.calls.filter(([name]) =>
-    String(name).startsWith("aria-value"),
+    name.startsWith("aria-value"),
   );
   expect(valueCalls).toEqual([]);
 });

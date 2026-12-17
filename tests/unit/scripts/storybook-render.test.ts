@@ -381,7 +381,7 @@ test("test_main_when_port_missing", async () => {
   vi.stubEnv("RENDER_PORT", undefined);
   const stderr = captureStderr();
   // 実行
-  await main();
+  main();
   // 検証
   expect(process.exitCode).toBe(1);
   expect(stderr()).toContain("RENDER_PORT");

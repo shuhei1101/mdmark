@@ -439,9 +439,11 @@ test("test_resized", async () => {
       ".mdmark-diagram-viewport",
       ".mdmark-diagram-resize-bar",
     ].map((selector) =>
-      page
-        .locator(selector)
-        .evaluate((node): DOMRect => node.getBoundingClientRect().toJSON()),
+      page.locator(selector).evaluate((node) => {
+        const { top, bottom, left, width, height } =
+          node.getBoundingClientRect();
+        return { top, bottom, left, width, height };
+      }),
     ),
   );
   const strip = {

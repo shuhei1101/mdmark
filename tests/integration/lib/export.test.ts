@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { textMatching } from "../../matchers.ts";
 import { unchecked } from "../../unchecked.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 import {
@@ -457,7 +458,7 @@ const embeddedAliasIds = (html: string): string[] => {
   )?.[1];
   const parsed: {
     aliases?: Array<{ id: string }>;
-  } = JSON.parse(payload ?? "{}");
+  } = unchecked(JSON.parse(payload ?? "{}"));
   return (parsed.aliases ?? []).map((alias) => alias.id);
 };
 
@@ -1078,7 +1079,7 @@ test("test_normal_when_map_config", async () => {
     label: "保存先",
     shape: "rect",
     color: "purple",
-    dash: expect.stringMatching(/\d/),
+    dash: textMatching(/\d/),
   });
   expect(externalRequests()).toEqual([]);
   await page.close();
@@ -1159,13 +1160,16 @@ test("test_normal_when_traces_hidden", async () => {
   ).resolves.toBe("3px");
   await hiddenPage.page.locator("article .box").click();
   await expect(
-    hiddenPage.page.evaluate(() => ({
-      open:
-        document
-          .querySelector("article .zq-html")
-          ?.classList.contains("is-open") ?? false,
-      flag: Reflect.get(window, "__zqOpened"),
-    })),
+    hiddenPage.page.evaluate(() => {
+      const flag: unknown = Reflect.get(window, "__zqOpened");
+      return {
+        open:
+          document
+            .querySelector("article .zq-html")
+            ?.classList.contains("is-open") ?? false,
+        flag,
+      };
+    }),
   ).resolves.toEqual({ open: true, flag: true });
   await expect(
     hiddenPage.page.locator("article pre code").last().textContent(),

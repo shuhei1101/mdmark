@@ -354,11 +354,11 @@ test("test_panel_screen_when_extensions", async () => {
     order.push(`post:${message.type}`);
     originalPost(message);
   });
-  const importModule = vi.fn(async (url: string) => {
+  const importModule = vi.fn((url: string) => {
     if (url === "a.js") {
-      throw new Error("読み込めない");
+      return Promise.reject(new Error("読み込めない"));
     }
-    return { default: { name: url } };
+    return Promise.resolve({ default: { name: url } });
   });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   const boot = createBoot({ extensions: ["a.js", "b.js"] });

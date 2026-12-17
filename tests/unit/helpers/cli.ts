@@ -68,8 +68,10 @@ export const createIo = (
 };
 
 /** 呼ばれたら失敗にする質問（質問が出ないはずの場面で指定する） */
-export const failingAsk: Prompter = async (question) => {
-  throw new Error(`質問が出ないはずの場面で問われました: ${question}`);
+export const failingAsk: Prompter = (question) => {
+  return Promise.reject(
+    new Error(`質問が出ないはずの場面で問われました: ${question}`),
+  );
 };
 
 /** 決めた回答を問われた順に返却する質問と、問われた文を貯める配列を作る */

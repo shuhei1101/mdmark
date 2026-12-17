@@ -392,7 +392,7 @@ test("test_class_part_inputs_when_measured_name", async () => {
       collapsed: new Set(),
       widths: {},
       maxWidth: 360,
-      measureText: (text: string) => [...text].length * 10,
+      measureText: (text: string) => Array.from(text).length * 10,
     },
   });
   // 検証

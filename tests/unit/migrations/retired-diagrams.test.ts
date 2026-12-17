@@ -38,10 +38,12 @@ type MigrateRetiredDiagrams = (options: {
 const loadMigrateRetiredDiagrams =
   async (): Promise<MigrateRetiredDiagrams> => {
     const module: { migrateRetiredDiagrams: MigrateRetiredDiagrams } =
-      await import(
-        /* @vite-ignore */ pathToFileURL(
-          join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
-        ).href
+      unchecked(
+        await import(
+          /* @vite-ignore */ pathToFileURL(
+            join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+          ).href
+        ),
       );
     return module.migrateRetiredDiagrams;
   };
@@ -125,7 +127,7 @@ test("test_migrate_retired_diagrams", async () => {
   const config: {
     build: unknown;
     map: { kinds: unknown; lines: unknown };
-  } = parse(text);
+  } = unchecked(parse(text));
   expect(text.startsWith(CONFIG)).toBe(true);
   expect(config.build).toEqual(
     unchecked<{ build: unknown }>(parse(CONFIG)).build,
@@ -155,7 +157,7 @@ test("test_migrate_retired_diagrams_when_kind_defined", async () => {
   // 検証
   const config: {
     map: { kinds: Record<string, unknown> };
-  } = parse(await readFile(folder.configPath, "utf8"));
+  } = unchecked(parse(await readFile(folder.configPath, "utf8")));
   expect(config.map.kinds["llm"]).toEqual({ label: "AI" });
   expect(config.map.kinds["script"]).toEqual(RETIRED_KINDS["script"]);
 });
@@ -199,7 +201,7 @@ test("test_migrate_retired_diagrams_when_rerun", async () => {
   await migrateRetiredDiagrams({ ...folder, convert });
   const configured = {
     ...folder,
-    config: parse(await readFile(folder.configPath, "utf8")),
+    config: unchecked(parse(await readFile(folder.configPath, "utf8"))),
   };
   const paths = [folder.configPath, join(folder.configDir, "docs/reply.md")];
   const before = await Promise.all(paths.map((path) => stat(path)));
@@ -219,10 +221,12 @@ test("test_migrate_retired_diagrams_when_bundled", async () => {
   // 準備
   const migrateRetiredDiagrams = await loadMigrateRetiredDiagrams();
   const convert = await loadConvert();
-  const bundled: { convertRetiredDiagrams: Convert } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
-    ).href
+  const bundled: { convertRetiredDiagrams: Convert } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
+      ).href
+    ),
   );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();

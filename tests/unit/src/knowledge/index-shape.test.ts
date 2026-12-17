@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 
 /** 索引の構造の検査を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadShape = () => import("../../../../src/knowledge/index-shape.ts");
@@ -164,10 +165,15 @@ const alternativeKeysOf = ({
 test("test_normalize_index_matches_json_schema", async () => {
   // 準備
   const { INDEX_SHAPE } = await loadShape();
-  const schema: IndexSchema = JSON.parse(
-    readFileSync(
-      new URL("../../../../schemas/mdmark.index.schema.json", import.meta.url),
-      "utf8",
+  const schema: IndexSchema = unchecked(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../schemas/mdmark.index.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
     ),
   );
   // 実行

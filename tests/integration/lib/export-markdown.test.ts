@@ -2,12 +2,9 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../unit/helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 import { PNG_BYTES, runCli, useTempDirs, writeFiles } from "../cli.ts";
 
 const createTempDir = useTempDirs();
@@ -89,8 +86,8 @@ test("test_normal", async () => {
       "guide.mark.md": GUIDE,
     },
   });
-  const chart = parsed<{ title: string; series: { name: string }[] }>(
-    INQUIRY_COUNT_TEXT,
+  const chart = unchecked<{ title: string; series: { name: string }[] }>(
+    JSON.parse(INQUIRY_COUNT_TEXT),
   );
   // 実行
   const result = await runRecorded({
@@ -295,7 +292,7 @@ test("test_error_when_output_unwritable", async () => {
   const files = await readdir(dir, { recursive: true });
   expect(
     files.filter(
-      (name) => /\.(md|svg)$/.test(String(name)) && name !== "guide.mark.md",
+      (name) => /\.(md|svg)$/.test(name) && name !== "guide.mark.md",
     ),
   ).toEqual([]);
 });

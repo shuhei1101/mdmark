@@ -4,7 +4,7 @@ import type {
   MdmarkFlowDefinition,
 } from "../../../../src/diagram/definition.ts";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
-import { parsed } from "../../helpers/diagrams.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   findTag,
   innerHtml,
@@ -23,7 +23,9 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
   const { layoutMap, estimateTextWidth } = await import(
     "../../../../src/map/layout.ts"
   );
-  const notes = parsed<{ notes: Record<string, { text: string }> }>(DATA).notes;
+  const notes = unchecked<{ notes: Record<string, { text: string }> }>(
+    JSON.parse(DATA),
+  ).notes;
   const layout = layoutMap({
     chart: parseFlowchart(FLOW),
     view: { collapsed: [], entered: undefined },

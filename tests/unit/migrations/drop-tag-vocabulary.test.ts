@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
@@ -18,7 +19,11 @@ type DropTagVocabularyModule = {
 
 /** 語彙を削除する移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigration = async (): Promise<DropTagVocabularyModule> =>
-  import(pathToFileURL(join(migrationsDirOf({ script: SCRIPT }), SCRIPT)).href);
+  unchecked(
+    import(
+      pathToFileURL(join(migrationsDirOf({ script: SCRIPT }), SCRIPT)).href
+    ),
+  );
 
 const createTempDir = useTempDirs();
 

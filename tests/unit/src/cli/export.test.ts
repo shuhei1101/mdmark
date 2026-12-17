@@ -20,8 +20,8 @@ const loadMain = () => import("../../../../src/cli/main.ts");
 const createTempDir = useTempDirs();
 
 /** URL を読み込まない書き出しで使用する、呼ばれたら拒否する URL を読み込む関数 */
-const NO_FETCH = async (url: string): Promise<string> => {
-  throw new Error(`URL を読み込まない: ${url}`);
+const NO_FETCH = (url: string): Promise<string> => {
+  return Promise.reject(new Error(`URL を読み込まない: ${url}`));
 };
 
 /** 読み込んだ設定を作る */

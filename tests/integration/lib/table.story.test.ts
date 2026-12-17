@@ -2,6 +2,8 @@ import { createRequire } from "node:module";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
+import { arrayContaining, textMatching } from "../../matchers.ts";
+import { unchecked } from "../../unchecked.ts";
 import {
   contrastRatio,
   countColorPixels,
@@ -2408,7 +2410,7 @@ const tableAxeViolations = async ({
           nodes: Array<{ target: string[]; failureSummary?: string }>;
         }>;
       }>;
-    } = Reflect.get(window, "axe");
+    } = unchecked(Reflect.get(window, "axe"));
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
     const result = await axe.run(table, {
@@ -2543,7 +2545,7 @@ test("test_wide_resized", async () => {
     })),
   );
   expect(cells[0]?.classes).toEqual(
-    expect.arrayContaining(["mdmark-wide", "is-resized"]),
+    arrayContaining(["mdmark-wide", "is-resized"]),
   );
   expect(cells[0]?.whiteSpace).toBe("nowrap");
   expect(cells[0]?.lines).toBe(1);
@@ -2918,13 +2920,9 @@ test("test_array_values_rendered", async () => {
     })),
   );
   expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);
-  expect(cells.map((cell) => JSON.parse(cell.values ?? "null"))).toEqual([
-    ["設計", "表"],
-    ["表"],
-    ["設計"],
-    [],
-    ["設計", "表", "図"],
-  ]);
+  expect(
+    cells.map((cell) => unchecked(JSON.parse(cell.values ?? "null"))),
+  ).toEqual([["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]]);
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows
       .filter((row) => !(row as HTMLElement).hidden)
@@ -3151,7 +3149,7 @@ const expectOpaque = async ({
     expect(painted.length, selector).toBeGreaterThan(0);
     for (const paint of painted) {
       expect(paint, selector).toEqual({
-        color: expect.stringMatching(/^rgb\(/),
+        color: textMatching(/^rgb\(/),
         image: "none",
       });
     }
@@ -3232,9 +3230,7 @@ test("test_pinned_over_terms", async () => {
       page,
       selector: "#storybook-root tbody .is-pinned-col",
     }),
-  ).resolves.toEqual([
-    { color: expect.stringMatching(/^rgb\(/), image: "none" },
-  ]);
+  ).resolves.toEqual([{ color: textMatching(/^rgb\(/), image: "none" }]);
 });
 
 // 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（LongCodeWrapped）

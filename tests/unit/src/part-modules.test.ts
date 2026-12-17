@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import type { ImportModule } from "../../../src/part-modules.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 
@@ -20,7 +21,7 @@ const VIEW_MODULE = { drawView: () => () => {}, attachView: () => () => {} };
 test("test_load_part_module", async () => {
   // 準備
   const { loadPartModule } = await freshPartModules();
-  const importModule = vi.fn((_url: string) => Promise.resolve(VIEW_MODULE));
+  const importModule = vi.fn<ImportModule>(() => Promise.resolve(VIEW_MODULE));
   // 実行
   const first = await loadPartModule({ name: "view", importModule });
   const second = await loadPartModule({ name: "view", importModule });
@@ -35,7 +36,7 @@ test("test_load_part_module", async () => {
 test("test_load_part_module_when_loader", async () => {
   // 準備
   const { loadPartModule, setPartModuleLoader } = await freshPartModules();
-  const importModule = vi.fn((_url: string) => Promise.resolve(VIEW_MODULE));
+  const importModule = vi.fn<ImportModule>(() => Promise.resolve(VIEW_MODULE));
   setPartModuleLoader({
     name: "view",
     loader: () => Promise.resolve(VIEW_MODULE),
@@ -52,7 +53,7 @@ test("test_load_part_module_when_loader", async () => {
 test("test_load_part_module_when_shape_mismatch", async () => {
   // 準備
   const { loadPartModule } = await freshPartModules();
-  const importModule = vi.fn((_url: string) => Promise.resolve({}));
+  const importModule = vi.fn<ImportModule>(() => Promise.resolve({}));
   // 実行
   const loading = loadPartModule({ name: "comments", importModule });
   // 検証
@@ -70,8 +71,8 @@ test("test_load_part_module_when_rejected", async () => {
   // 準備
   const { loadPartModule } = await freshPartModules();
   const failure = new Error("network");
-  const importModule = vi.fn(async () => {
-    throw failure;
+  const importModule = vi.fn(() => {
+    return Promise.reject(failure);
   });
   // 実行・検証
   await expect(loadPartModule({ name: "view", importModule })).rejects.toBe(
@@ -90,7 +91,7 @@ const MAP_MODULE = { attachMap: () => () => {} };
 test("test_load_part_module_when_url_unresolvable", async () => {
   // 準備
   const { loadPartModule } = await freshPartModules();
-  const importModule = vi.fn((_url: string) => Promise.resolve(MAP_MODULE));
+  const importModule = vi.fn<ImportModule>(() => Promise.resolve(MAP_MODULE));
   // 実行
   let loading: Promise<unknown> | undefined;
   expect(() => {
@@ -209,8 +210,8 @@ test("test_load_mermaid_by_loader_when_not_set", async () => {
 // 拒否した関数は元のエラーで reject し、呼び直さない（異常系）
 test("test_load_mermaid_by_loader_when_rejected", async () => {
   const error = new Error("missing");
-  const rejecting = vi.fn(async (): Promise<Record<string, unknown>> => {
-    throw error;
+  const rejecting = vi.fn((): Promise<Record<string, unknown>> => {
+    return Promise.reject(error);
   });
   const throwing = vi.fn((): Promise<Record<string, unknown>> => {
     throw error;

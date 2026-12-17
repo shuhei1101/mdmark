@@ -57,7 +57,7 @@ const runReal =
       execFile(command, args, { env }, (...[error, stdout]) => {
         resolve({
           code: error ? Number(error.code ?? 1) : 0,
-          stdout: String(stdout),
+          stdout,
         });
       });
     });

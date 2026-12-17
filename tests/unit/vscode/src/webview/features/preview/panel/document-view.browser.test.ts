@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { DiffSource } from "../../../../../../../../src/diff/source.ts";
 import { defined } from "../../../../../../../../src/shared/narrow.logic.ts";
+import { anyNumber } from "../../../../../../../matchers.ts";
 import { unchecked } from "../../../../../../../unchecked.ts";
 import {
   createMdmark,
@@ -162,7 +163,7 @@ test("test_render_when_diff", async () => {
   record.update.mockImplementation(() => {
     const options: {
       diffSource: DiffSource;
-    } = record.mount.mock.calls[0]?.[0];
+    } = unchecked(record.mount.mock.calls[0]?.[0]);
     contentsAtUpdate = Promise.all(
       ["modified", "original"].map((revisionId) =>
         options.diffSource.content({ docId: "diff", revisionId }),
@@ -176,7 +177,7 @@ test("test_render_when_diff", async () => {
     docId: string;
     diffMode: string;
     diffSource: DiffSource;
-  } = record.mount.mock.calls[0]?.[0];
+  } = unchecked(record.mount.mock.calls[0]?.[0]);
   expect(options).toMatchObject({ docId: "diff", diffMode: "blocks" });
   const revisions = await options.diffSource.revisions("diff");
   expect(revisions.map((revision) => revision.id)).toEqual([
@@ -428,12 +429,12 @@ test("test_inspect", async () => {
   expect(image).toMatchObject({ tagName: "img", naturalWidth: 1 });
   for (const element of [heading, image]) {
     expect(element).toMatchObject({
-      top: expect.any(Number),
-      height: expect.any(Number),
-      width: expect.any(Number),
-      clientWidth: expect.any(Number),
-      clientHeight: expect.any(Number),
-      scrollWidth: expect.any(Number),
+      top: anyNumber(),
+      height: anyNumber(),
+      width: anyNumber(),
+      clientWidth: anyNumber(),
+      clientHeight: anyNumber(),
+      scrollWidth: anyNumber(),
     });
     expect(element?.maxHeight).toMatch(/^(?:none|[\d.]+px)$/);
   }

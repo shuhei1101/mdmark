@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type { Transpiler } from "../../../src/html-scripts.ts";
 import { unchecked } from "../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { renderDoc } from "../helpers/render.ts";
@@ -241,7 +242,7 @@ test("test_load_transpiler", async () => {
       default: { transform, disableScriptTags },
     }),
   );
-  const cache = new Map();
+  const cache = new Map<string, Promise<Transpiler>>();
   // 実行
   const first = await loadTranspiler({
     url: "/babel.mjs",
@@ -294,7 +295,7 @@ test("test_wrap_range_script", async () => {
   script.textContent = source;
   document.head.append(script);
   script.remove();
-  delete registry[HTML_SCRIPTS_REGISTRY];
+  Reflect.deleteProperty(registry, HTML_SCRIPTS_REGISTRY);
   // 検証
   expect(source).toContain(HTML_SCRIPTS_REGISTRY);
   expect(source).toContain("2");

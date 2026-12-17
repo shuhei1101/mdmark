@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as BubbleModule from "../../../../src/comments/bubble.ts";
+import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 吹き出しのコメントの修正と削除の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -19,13 +20,13 @@ const bubbles: HTMLElement[] = [];
 const createStore = () => {
   return {
     load: vi.fn(() => Promise.resolve([])),
-    save: vi.fn(async () => {
-      throw new Error("使用しない");
+    save: vi.fn(() => {
+      return Promise.reject(new Error("使用しない"));
     }),
-    update: vi.fn(
-      async (_target: { docId: string; id: string; body: string }) => {},
+    update: vi.fn(() => Promise.resolve()),
+    remove: vi.fn<NonNullable<MdmarkCommentStore["remove"]>>(() =>
+      Promise.resolve(),
     ),
-    remove: vi.fn(async (_target: { docId: string; id: string }) => {}),
   };
 };
 

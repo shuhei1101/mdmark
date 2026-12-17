@@ -452,7 +452,7 @@ suite("プレビューを開く", () => {
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.tooltips, { placement: "bottom" });
-    const syntaxUrl = String(config.syntax?.url ?? "");
+    const syntaxUrl = config.syntax?.url ?? "";
     assert.ok(syntaxUrl.endsWith("/hljs/"), syntaxUrl);
     assert.ok(!syntaxUrl.startsWith("./"), syntaxUrl);
     // 検証: 手元の色分けのライブラリで色分けする
@@ -1266,11 +1266,13 @@ suite("プレビューを開く", () => {
       導入: webviewUrl("assets/media/intro.mp3"),
     };
     const readSources = async () =>
-      Object.fromEntries(
-        (await inspect({ selector: "audio, video" })).map((element) => [
-          element.attributes["aria-label"],
-          element.attributes["src"],
-        ]),
+      unchecked(
+        Object.fromEntries(
+          (await inspect({ selector: "audio, video" })).map((element) => [
+            element.attributes["aria-label"],
+            element.attributes["src"],
+          ]),
+        ),
       );
     await waitFor({
       condition: async () =>

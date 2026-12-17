@@ -152,7 +152,7 @@ test("test_dynamic", async () => {
     .evaluateAll((elements) =>
       Object.fromEntries(
         elements.map((element) => [
-          element.getAttribute("data-wire"),
+          element.getAttribute("data-wire") ?? "",
           element.textContent.trim(),
         ]),
       ),
@@ -175,9 +175,10 @@ test("test_deployment", async () => {
     cloud.evaluate((element) => getComputedStyle(element).borderTopStyle),
   ).resolves.toBe("solid");
   const rect = (id: string) =>
-    page
-      .locator(`.map-group[data-group="${id}"]`)
-      .evaluate((element) => element.getBoundingClientRect().toJSON());
+    page.locator(`.map-group[data-group="${id}"]`).evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    });
   const [outer, inner, app, db] = await Promise.all([
     rect("cloud"),
     rect("region"),

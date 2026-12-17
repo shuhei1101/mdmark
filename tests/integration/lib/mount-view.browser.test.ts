@@ -356,8 +356,8 @@ test("test_error_when_arguments_invalid", async () => {
 test("test_error_when_module_unavailable", async () => {
   // 準備
   await loadStylesheet();
-  const blocked: Built = await import(
-    /* @vite-ignore */ blockedDistUrl("index.js")
+  const blocked: Built = unchecked(
+    await import(/* @vite-ignore */ blockedDistUrl("index.js")),
   );
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();

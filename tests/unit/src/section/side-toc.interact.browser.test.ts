@@ -64,12 +64,15 @@ const currentBars = (aside: HTMLElement): boolean[] => {
 const find = <T extends HTMLElement>({
   aside,
   selector,
+  type,
 }: {
   aside: HTMLElement;
   selector: string;
+  /** 参照する要素の種類（\`instanceof\` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const element = aside.querySelector<T>(selector);
-  if (!element) {
+  const element = aside.querySelector(selector);
+  if (!(element instanceof type)) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
@@ -254,15 +257,18 @@ test("test_attach_side_toc_when_toggled", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const toggle = find<HTMLButtonElement>({
+  const toggle = find({
+    type: HTMLButtonElement,
     aside,
     selector: ".mdmark-side-toc-toggle",
   });
-  const pin = find<HTMLButtonElement>({
+  const pin = find({
+    type: HTMLButtonElement,
     aside,
     selector: ".mdmark-side-toc-pin",
   });
-  const panel = find<HTMLElement>({
+  const panel = find({
+    type: HTMLElement,
     aside,
     selector: ".mdmark-side-toc-panel",
   });
@@ -324,7 +330,8 @@ test("test_attach_side_toc_when_link_into_closed_section", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>({
+  const link = find({
+    type: HTMLAnchorElement,
     aside: result.aside as HTMLElement,
     selector: 'a[href="#注意"]',
   });
@@ -365,7 +372,8 @@ test("test_attach_side_toc_when_href_rewritten", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>({
+  const link = find({
+    type: HTMLAnchorElement,
     aside: result.aside as HTMLElement,
     selector: 'a[data-heading-id="注意"]',
   });
@@ -410,12 +418,14 @@ test("test_attach_side_toc_when_fold_all", async () => {
   const aside = result.aside as HTMLElement;
   const ids = ["手引き", "導入", "前提"];
   // 実行・検証
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="close"]',
   }).click();
   expect(expandedStates({ root, ids })).toEqual(["true", "false", "false"]);
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="open"]',
   }).click();
@@ -573,7 +583,8 @@ test("test_attach_side_toc_when_fold_all_moves_current", async () => {
     expect(currentHrefs(aside)).toEqual(["#前提"]);
   });
   // 実行
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="close"]',
   }).click();
@@ -756,7 +767,11 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
+  const rail = find({
+    type: HTMLElement,
+    aside,
+    selector: ".mdmark-side-toc-rail",
+  });
   const top = Number.parseFloat(
     panelVariable({ aside, name: "--mdmark-side-toc-panel-top" }),
   );
@@ -804,7 +819,11 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
+  const rail = find({
+    type: HTMLElement,
+    aside,
+    selector: ".mdmark-side-toc-rail",
+  });
   const space =
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--mdmark-space"),
@@ -1132,11 +1151,13 @@ test("test_attach_side_toc_when_markdown_copied", async () => {
   );
   stubClipboard(writeText);
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>({
+  const button = find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="copy"]',
   });
   const status = find({
+    type: HTMLElement,
     aside,
     selector: '.mdmark-side-toc-markdown [role="status"]',
   });
@@ -1168,7 +1189,8 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
     Promise.reject(new DOMException("denied", "NotAllowedError")),
   );
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>({
+  const button = find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="copy"]',
   });
@@ -1179,9 +1201,14 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
       expect(aside.querySelector(".mdmark-copy-panel")).not.toBeNull();
     });
     // 検証
-    const panel = find({ aside, selector: ".mdmark-copy-panel" });
+    const panel = find({
+      type: HTMLElement,
+      aside,
+      selector: ".mdmark-copy-panel",
+    });
     expect(panel.textContent).toContain("許可されていません");
-    const text = find<HTMLTextAreaElement>({
+    const text = find({
+      type: HTMLTextAreaElement,
       aside: panel,
       selector: "textarea",
     });
@@ -1189,7 +1216,8 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
     expect(text.selectionEnd).toBe(text.value.length);
     expect(text.value).toBe(CONVERTED);
     // 実行・検証: 閉じるとパネルが無くなり、フォーカスがコピーのボタンへ戻る
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       aside: panel,
       selector: ".mdmark-copy-panel-close",
     }).click();
@@ -1219,7 +1247,8 @@ test("test_attach_side_toc_when_markdown_exported", async () => {
     "# 返信/の手順\n\n## 導入\n\n本文。\n",
   );
   // 実行
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="export"]',
   }).click();

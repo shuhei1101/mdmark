@@ -2,11 +2,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import type { MdmarkMarkArgs } from "../../../../src/extensions.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
 
 /** 純粋な Markdown への変換の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPureMarkdown = () =>
@@ -238,8 +234,8 @@ test("test_figure_of_chart", async () => {
   const block = await firstFigureBlock({
     markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   });
-  const definition = parsed<{ title: string; series: { name: string }[] }>(
-    INQUIRY_COUNT_TEXT,
+  const definition = unchecked<{ title: string; series: { name: string }[] }>(
+    JSON.parse(INQUIRY_COUNT_TEXT),
   );
   // 実行
   const { figure } = figureOf({ block, index: 1 });
@@ -262,8 +258,12 @@ test("test_figure_of_param", async () => {
   const { figure } = figureOf({ block, index: 1 });
   // 検証
   expect(figure.kind).toBe("param");
-  expect(figure.title).toBe(parsed<{ title: string }>(STRENGTH_TEXT).title);
-  const { knob } = parsed<{ knob: { value: number } }>(STRENGTH_TEXT);
+  expect(figure.title).toBe(
+    unchecked<{ title: string }>(JSON.parse(STRENGTH_TEXT)).title,
+  );
+  const { knob } = unchecked<{ knob: { value: number } }>(
+    JSON.parse(STRENGTH_TEXT),
+  );
   expect(figure.legend).toEqual([
     `今の値（${String(knob.value)}）`,
     `既定の値（${String(knob.value)}）`,

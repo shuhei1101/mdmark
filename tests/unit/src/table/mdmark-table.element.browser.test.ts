@@ -386,9 +386,9 @@ test("test_render_now_when_events", async () => {
   await flush();
   const clicks = vi.fn();
   const adds = vi.fn();
-  wrapper.addEventListener("mdmark-row-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  wrapper.addEventListener("mdmark-row-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   wrapper.addEventListener("mdmark-row-add", adds);
   // 実行
   unchecked<HTMLElement | undefined>(

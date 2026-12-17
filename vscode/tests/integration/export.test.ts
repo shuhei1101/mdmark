@@ -166,7 +166,7 @@ const exportedData = (
     /<script type="application\/json" id="mdmark-data">([\s\S]*?)<\/script>/,
   );
   assert.ok(found?.[1], "埋めた JSON が無い");
-  return JSON.parse(found[1]);
+  return unchecked(JSON.parse(found[1]));
 };
 
 /** 書き出した HTML の `data:` の URL をすべて復号してつなげる */
@@ -290,10 +290,12 @@ suite("HTML に書き出す", () => {
     );
     assert.ok(!source.includes("原本だけの目印 6"));
     assert.ok(!source.includes("<!-- map"));
-    const data: Record<string, unknown> = JSON.parse(
-      source.match(
-        /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
-      )?.[1] ?? "{}",
+    const data: Record<string, unknown> = unchecked(
+      JSON.parse(
+        source.match(
+          /<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/,
+        )?.[1] ?? "{}",
+      ),
     );
     assert.ok(!("markdown" in data));
     assert.ok("rendered" in data);
@@ -309,9 +311,7 @@ suite("HTML に書き出す", () => {
       assert.ok((await exported.page.locator("table").count()) > 0);
       assert.ok((await exported.page.locator(".markdown-alert").count()) > 0);
       await exported.page.waitForFunction(
-        () =>
-          (document.querySelector("img") as HTMLImageElement | null)
-            ?.naturalWidth,
+        () => document.querySelector<HTMLImageElement>("img")?.naturalWidth,
       );
       assert.ok(
         (await exported.page.locator("pre").allInnerTexts()).some((text) =>
@@ -352,9 +352,7 @@ suite("HTML に書き出す", () => {
       );
       // 画像は Markdown のフォルダ（docs）から解決される
       await exported.page.waitForFunction(
-        () =>
-          (document.querySelector("img") as HTMLImageElement | null)
-            ?.naturalWidth,
+        () => document.querySelector<HTMLImageElement>("img")?.naturalWidth,
       );
     } finally {
       await exported.close();
@@ -853,7 +851,7 @@ const prints = async (
 ): Promise<Array<{ drawn: number; details: boolean[] }>> => {
   return page.evaluate(
     (): Array<{ drawn: number; details: boolean[] }> =>
-      Reflect.get(window, "__prints"),
+      unchecked(Reflect.get(window, "__prints")),
   );
 };
 

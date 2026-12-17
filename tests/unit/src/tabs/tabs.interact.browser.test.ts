@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
   createRoot,
@@ -738,18 +739,15 @@ test("test_reveal_selected_tab_when_last", async () => {
 test("test_attach_tablist_scroll", async () => {
   // 準備
   addStyles();
-  vi.spyOn(window, "matchMedia").mockImplementation(
-    (query: string) =>
-      ({
-        matches: query.includes("prefers-reduced-motion: reduce"),
-        media: query,
-        onchange: null,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        dispatchEvent: () => false,
-      }) satisfies MediaQueryList,
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    unchecked<MediaQueryList>({
+      matches: query.includes("prefers-reduced-motion: reduce"),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
   );
   const { attachTablistScroll } = await loadTabs();
   const root = createRootFromHtml(overflowTablistHtml(0));

@@ -28,7 +28,7 @@ const readTools = async (page: Page) => {
       "dialog.mdmark-lightbox",
     ) as HTMLElement;
     const tool = (name: string) =>
-      dialog.querySelector(`[data-tool="${name}"]`) as HTMLButtonElement | null;
+      dialog.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`);
     const visible = (element: Element | null) =>
       element !== null && (element as HTMLElement).offsetParent !== null;
     const stage = dialog.querySelector(".mdmark-lightbox-stage");

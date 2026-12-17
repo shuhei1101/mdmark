@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { recordAt } from "../../value-at.ts";
 import {
   contrastRatio,
@@ -42,11 +43,13 @@ const messageDims = (page: Page) => {
   return page
     .locator("path.mdmark-diagram-wire[data-message]")
     .evaluateAll((paths) =>
-      Object.fromEntries(
-        paths.map((path) => [
-          path.getAttribute("data-message"),
-          path.classList.contains("map-dim"),
-        ]),
+      unchecked(
+        Object.fromEntries(
+          paths.map((path) => [
+            path.getAttribute("data-message"),
+            path.classList.contains("map-dim"),
+          ]),
+        ),
       ),
     );
 };

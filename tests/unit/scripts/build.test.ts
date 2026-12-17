@@ -18,6 +18,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type { Metafile } from "esbuild";
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
 
 /** ビルドのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -486,10 +487,12 @@ test("test_build_legacy_marks", async () => {
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
   const module: { rewriteLegacyMarks: (markdown: string) => string } =
-    await import(
-      /* @vite-ignore */ pathToFileURL(
-        join(root, "migrations", "next", "legacy-marks.js"),
-      ).href
+    unchecked(
+      await import(
+        /* @vite-ignore */ pathToFileURL(
+          join(root, "migrations", "next", "legacy-marks.js"),
+        ).href
+      ),
     );
   expect(module.rewriteLegacyMarks("a")).toBe("a!");
   expect(
@@ -737,10 +740,12 @@ test("test_build_retired_diagrams", async () => {
     convertRetiredEr: (options: { markdown: string }) => { markdown: string };
     loadExtensionDirectives: () => Promise<{ directives: Set<string> }>;
     loadConfig: (file: string) => Promise<{ file: string }>;
-  } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(root, "migrations", "next", "retired-diagrams.js"),
-    ).href
+  } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(root, "migrations", "next", "retired-diagrams.js"),
+      ).href
+    ),
   );
   expect(module.convertRetiredDiagrams({ markdown: "a" }).markdown).toBe("a!");
   expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
@@ -777,10 +782,12 @@ test("test_build_retired_diagrams_when_er", async () => {
   for (const folder of ["next", "v0.13.0"]) {
     const module: {
       convertRetiredEr: (options: { markdown: string }) => { markdown: string };
-    } = await import(
-      /* @vite-ignore */ pathToFileURL(
-        join(root, "migrations", folder, "retired-diagrams.js"),
-      ).href
+    } = unchecked(
+      await import(
+        /* @vite-ignore */ pathToFileURL(
+          join(root, "migrations", folder, "retired-diagrams.js"),
+        ).href
+      ),
     );
     expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
   }

@@ -219,9 +219,9 @@ test("test_render_now_when_item_clicked", async () => {
   element.group = "状態";
   await flush();
   const clicks = vi.fn();
-  wrapper.addEventListener("mdmark-item-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  wrapper.addEventListener("mdmark-item-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   // 実行
   element
     .querySelector<HTMLElement>('.mdmark-view-card[data-key="T2"]')

@@ -1,4 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkComment,
@@ -73,7 +74,7 @@ const createHost = (): { el: HTMLElement; outside: HTMLElement } => {
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
 const createStore = (loaded: MdmarkComment[] = []) => {
   return {
-    load: vi.fn((_target: { docId: string }) => Promise.resolve(loaded)),
+    load: vi.fn<MdmarkCommentStore["load"]>(() => Promise.resolve(loaded)),
     save: vi.fn(
       (target: {
         docId: string;
@@ -343,8 +344,8 @@ test("test_error_when_arguments_invalid", async () => {
 test("test_error_when_module_unavailable", async () => {
   // 準備
   await loadStylesheet();
-  const blocked: Built = await import(
-    /* @vite-ignore */ blockedDistUrl("index.js")
+  const blocked: Built = unchecked(
+    await import(/* @vite-ignore */ blockedDistUrl("index.js")),
   );
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { el } = createHost();

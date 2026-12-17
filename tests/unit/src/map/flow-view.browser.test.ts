@@ -469,17 +469,31 @@ const placeContent = ({
   selector: string;
   margins: { above: number; below: number };
 }) => {
-  const original = Element.prototype.getBoundingClientRect;
+  // 差し替える前の getBoundingClientRect（差し替えた後に prototype から呼ぶと差し替えた関数になる）
+  const original: unknown = Reflect.get(
+    Element.prototype,
+    "getBoundingClientRect",
+  );
+  const rectOf = (element: Element): DOMRect => {
+    const rect: unknown =
+      typeof original === "function"
+        ? Reflect.apply(original, element, [])
+        : undefined;
+    if (!(rect instanceof DOMRect)) {
+      throw new TypeError("getBoundingClientRect が DOMRect を返却しない");
+    }
+    return rect;
+  };
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
-      const rect = original.call(this);
+      const rect = rectOf(this);
       const node = this.parentElement;
       if (!node?.matches(selector)) return rect;
       const children = inFlowChildren(node);
       const first = children[0] === this;
       const last = children.at(-1) === this;
       if (!first && !last) return rect;
-      const box = original.call(node);
+      const box = rectOf(node);
       const nodeStyle = getComputedStyle(node);
       const style = getComputedStyle(this);
       const innerTop =
@@ -511,7 +525,7 @@ const measuredHeights = async (id: string) => {
   const first: {
     nodes: Placed;
     groups: Placed;
-  } = results[0]?.value ?? { nodes: [], groups: [] };
+  } = unchecked(results[0]?.value ?? { nodes: [], groups: [] });
   const second: {
     overrides: Overrides;
   } = calls[1]?.[0]?.options ?? { overrides: {} };
@@ -772,7 +786,7 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
     CanvasRenderingContext2D.prototype,
     "measureText",
   ).mockImplementation((text: string) =>
-    unchecked<TextMetrics>({ width: [...text].length * 20 }),
+    unchecked<TextMetrics>({ width: Array.from(text).length * 20 }),
   );
   resolveReady(document.fonts);
   await ready;

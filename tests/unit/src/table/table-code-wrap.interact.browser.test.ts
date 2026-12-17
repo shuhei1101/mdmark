@@ -34,7 +34,7 @@ const tableWith = (code: string): string =>
 /** 区切った部分の `span` ごとのコードポイントの数 */
 const partLengths = (root: HTMLElement): number[] =>
   [...root.querySelectorAll(".mdmark-code-wrap-part")].map(
-    (part) => [...part.textContent].length,
+    (part) => Array.from(part.textContent).length,
   );
 
 // 表のセルの長い行内のコードだけを区切る（正常系）

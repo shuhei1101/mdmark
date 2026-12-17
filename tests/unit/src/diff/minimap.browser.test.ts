@@ -10,7 +10,7 @@ const LINE_HEIGHT = 30;
 
 const elements: HTMLElement[] = [];
 const detaches: (() => void)[] = [];
-const originalMatchMedia = window.matchMedia;
+const originalMatchMedia = window.matchMedia.bind(window);
 
 /** 差分の行の並びを作り、`kinds` の位置の行を削除した行・追加した行にする */
 const createLines = ({

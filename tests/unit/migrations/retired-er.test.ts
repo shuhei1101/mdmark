@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { parse } from "yaml";
 import type { convertRetiredEr } from "../../../src/map/convert.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 import {
   RETIRED_ER_DOCUMENT,
@@ -34,10 +35,12 @@ type MigrateRetiredEr = (options: {
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateRetiredEr = async (): Promise<MigrateRetiredEr> => {
-  const module: { migrateRetiredEr: MigrateRetiredEr } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
-    ).href
+  const module: { migrateRetiredEr: MigrateRetiredEr } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+      ).href
+    ),
   );
   return module.migrateRetiredEr;
 };
@@ -181,10 +184,12 @@ test("test_migrate_retired_er_when_bundled", async () => {
   // 準備
   const migrateRetiredEr = await loadMigrateRetiredEr();
   const convert = await loadConvert();
-  const bundled: { convertRetiredEr: Convert } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
-    ).href
+  const bundled: { convertRetiredEr: Convert } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
+      ).href
+    ),
   );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();

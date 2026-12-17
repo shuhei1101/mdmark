@@ -470,7 +470,7 @@ test("test_normal_when_version_missing", async () => {
   // 検証
   expect(result.code).toBe(0);
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  expect(Object.keys(parse(config))[0]).toBe("version");
+  expect(Object.keys(unchecked(parse(config)))[0]).toBe("version");
   expect(valueAt({ value: parse(config), path: ["version"] })).toBe("v0.5.0");
   const expected = await readWork(reference);
   const actual = await readWork(dir);
@@ -920,7 +920,7 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
     version: string;
     legacy: number;
     map: { kinds: unknown; lines: unknown };
-  } = parse(configText);
+  } = unchecked(parse(configText));
   expect(config.version).toBe("v0.5.0");
   expect(config.legacy).toBe(1);
   expect(configText).toContain("# mdmark の設定");

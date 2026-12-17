@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { isRecord } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 
 /** マーカーの設定の検証を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMarkSchema = () => import("../../../../src/render/mark-schema.ts");
@@ -163,7 +164,10 @@ const enumOf = ({
   root: SchemaNode;
 }): string[] =>
   alternativesOf({ node, root })
-    .flatMap((item) => (Array.isArray(item["enum"]) ? item["enum"] : []))
+    .flatMap((item): unknown[] => {
+      const values: unknown = item["enum"];
+      return Array.isArray(values) ? values : [];
+    })
     .map(String)
     .sort();
 
@@ -363,7 +367,7 @@ test("test_mark_schemas_match_er", async () => {
   const mismatches = files.flatMap((file) => {
     const er: {
       tables: { name: string; columns: ErColumn[] }[];
-    } = parse(readFileSync(join(ER_DIR, file), "utf8"));
+    } = unchecked(parse(readFileSync(join(ER_DIR, file), "utf8")));
     return er.tables.flatMap((table) => {
       const name = table.name.replaceAll("_", "-");
       const schema = schemas[name];

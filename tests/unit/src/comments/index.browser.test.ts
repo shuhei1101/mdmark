@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type * as IndexModule from "../../../../src/comments/index.ts";
+import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -464,7 +465,9 @@ test("test_attach_comments_when_removed_last", async () => {
   // 準備
   const { attachComments } = await loadComments();
   const root = createRoot();
-  const remove = vi.fn(async (_target: { docId: string; id: string }) => {});
+  const remove = vi.fn<NonNullable<MdmarkCommentStore["remove"]>>(() =>
+    Promise.resolve(),
+  );
   const store = { ...createStore([LOADED]), remove };
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const bubble = openBubble(root);

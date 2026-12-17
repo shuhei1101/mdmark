@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT } from "../../helpers/charts.ts";
 import {
   createIo,
@@ -9,7 +10,7 @@ import {
   writeDist,
   writeFiles,
 } from "../../helpers/cli.ts";
-import { parsed, wrapDirective } from "../../helpers/diagrams.ts";
+import { wrapDirective } from "../../helpers/diagrams.ts";
 
 /** Markdown への書き出しの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadExportMarkdown = () =>
@@ -21,8 +22,8 @@ const loadMain = () => import("../../../../src/cli/main.ts");
 const createTempDir = useTempDirs();
 
 /** 見本のグラフのタイトルと系列の名前 */
-const INQUIRY = parsed<{ title: string; series: { name: string }[] }>(
-  INQUIRY_COUNT_TEXT,
+const INQUIRY = unchecked<{ title: string; series: { name: string }[] }>(
+  JSON.parse(INQUIRY_COUNT_TEXT),
 );
 
 /** chart を 1 つ持つ文書 */

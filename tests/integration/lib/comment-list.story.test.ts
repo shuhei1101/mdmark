@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { textContaining, textMatching } from "../../matchers.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -74,11 +75,11 @@ test("test_default", async () => {
     .locator(".mdmark-comment-list-doc-head")
     .allInnerTexts();
   expect(heads.map((head) => head.replace(/\s+/g, " ").trim())).toEqual([
-    expect.stringMatching(/導入の手順.*2 件/),
-    expect.stringMatching(/設定.*1 件/),
+    textMatching(/導入の手順.*2 件/),
+    textMatching(/設定.*1 件/),
   ]);
   await expect(barState(page)).resolves.toEqual({
-    count: expect.stringContaining("0 件選択中"),
+    count: textContaining("0 件選択中"),
     all: { checked: false, indeterminate: false },
     actions: [
       { label: "コピー", disabled: true },
@@ -101,7 +102,7 @@ test("test_selected", async () => {
   const ids = await selectedIds(page);
   expect(ids).toHaveLength(2);
   await expect(barState(page)).resolves.toEqual({
-    count: expect.stringContaining("2 件選択中"),
+    count: textContaining("2 件選択中"),
     all: { checked: false, indeterminate: true },
     actions: [
       { label: "コピー", disabled: false },
@@ -346,7 +347,7 @@ test("test_removed", async () => {
   expect(row.checkbox).toBe(false);
   expect(row.itemButtons).toBe(0);
   await expect(barState(page)).resolves.toMatchObject({
-    count: expect.stringContaining("1 件選択中"),
+    count: textContaining("1 件選択中"),
     all: { checked: false, indeterminate: true },
   });
 });
@@ -414,7 +415,7 @@ test("test_row_slots", async () => {
   }
   expect(rows.map((row) => row.footer)).toEqual([
     "",
-    expect.stringContaining("箇所を解除"),
+    textContaining("箇所を解除"),
   ]);
 });
 

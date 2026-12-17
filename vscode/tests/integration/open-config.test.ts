@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import { parse } from "yaml";
+import { unchecked } from "../unchecked.ts";
 import {
   clearMessages,
   installMessages,
@@ -78,7 +79,7 @@ suite("設定ファイルを開く", () => {
     );
     const text = await readFixture("mdmark.config.yaml");
     assert.ok(text.includes("# features:") && text.includes("# libraries:"));
-    const parsed: Record<string, unknown> | null = parse(text);
+    const parsed: Record<string, unknown> | null = unchecked(parse(text));
     assert.ok(
       parsed === null || (!("features" in parsed) && !("libraries" in parsed)),
     );

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import type { JsonSchema } from "../../../../../src/plugin/setup/keys.ts";
+import { unchecked } from "../../../../unchecked.ts";
 
 /** keys の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadKeys = () => import("../../../../../src/plugin/setup/keys.ts");
@@ -8,8 +10,8 @@ const loadKeys = () => import("../../../../../src/plugin/setup/keys.ts");
 const SCHEMAS = join(import.meta.dirname, "../../../../../schemas");
 
 /** schemas/ の JSON Schema を読み込む */
-const readSchema = (name: string) =>
-  JSON.parse(readFileSync(join(SCHEMAS, name), "utf8"));
+const readSchema = (name: string): JsonSchema =>
+  unchecked(JSON.parse(readFileSync(join(SCHEMAS, name), "utf8")));
 
 // 端末の設定のキー（正常系）
 test("test_list_config_keys", async () => {

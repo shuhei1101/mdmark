@@ -365,7 +365,7 @@ export type CspOpenedHtml = {
   /** 開いたページ */
   page: Page;
   /** 開いてから今までの CSP の違反（`securitypolicyviolation`）の、違反したディレクティブと URL */
-  violations: () => Promise<string[]>;
+  violations: () => Promise<unknown>;
   /** 開いてから今までの `blob:`・`data:` の URL のスクリプトへの要求 */
   inlineUrlScripts: () => string[];
   /** 開いてから今までのコンソールのエラーの文 */
@@ -423,7 +423,7 @@ export const openWithCsp = async ({
   return {
     page,
     violations: () =>
-      page.evaluate((): string[] => Reflect.get(globalThis, "__violations")),
+      page.evaluate((): unknown => Reflect.get(globalThis, "__violations")),
     inlineUrlScripts: () => inlineUrls,
     consoleErrors: () => errors,
     close: async () => {

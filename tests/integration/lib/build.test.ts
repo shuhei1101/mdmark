@@ -182,7 +182,7 @@ const readPluginManifest = async (root: string): Promise<string> => {
 /** ビルドした dist/index.js を読み込み、version() の戻り値を返却する */
 const readBuiltVersion = async (root: string): Promise<string> => {
   const url = pathToFileURL(join(root, "dist", "index.js")).href;
-  const built: { version: () => string } = await import(url);
+  const built: { version: () => string } = unchecked(await import(url));
   return built.version();
 };
 

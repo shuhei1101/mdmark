@@ -98,7 +98,7 @@ const createFolder = async () => {
     },
   });
   return {
-    config: parse(CONFIG),
+    config: unchecked(parse(CONFIG)),
     configPath: join(configDir, "mdmark.config.yaml"),
     configDir,
   };

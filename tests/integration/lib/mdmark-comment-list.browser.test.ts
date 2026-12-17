@@ -145,12 +145,15 @@ const assign = async ({
 const find = <T extends Element>({
   root,
   selector,
+  type,
 }: {
   root: Element;
   selector: string;
+  /** 参照する要素の種類（\`instanceof\` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const found = root.querySelector<T>(selector);
-  if (!found) {
+  const found = root.querySelector(selector);
+  if (!(found instanceof type)) {
     throw new Error(`見つからない: ${selector}`);
   }
   return found;
@@ -164,14 +167,19 @@ const checkOf = ({
   element: Element;
   id: string;
 }): HTMLInputElement =>
-  find<HTMLInputElement>({
+  find({
+    type: HTMLInputElement,
     root: element,
     selector: `.mdmark-comment-list-items input[type=checkbox][data-id="${id}"]`,
   });
 
 /** すべて選択のチェックボックス */
 const selectAll = (element: Element): HTMLInputElement =>
-  find<HTMLInputElement>({ root: element, selector: "input[data-select-all]" });
+  find({
+    type: HTMLInputElement,
+    root: element,
+    selector: "input[data-select-all]",
+  });
 
 /** 操作のボタン */
 const actionOf = ({
@@ -181,7 +189,8 @@ const actionOf = ({
   element: Element;
   key: string;
 }): HTMLButtonElement =>
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: `.mdmark-comment-list-actions button[data-action="${key}"]`,
   });
@@ -196,7 +205,8 @@ const itemButton = ({
   id: string;
   action: string;
 }): HTMLButtonElement =>
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: `button[data-item-action="${action}"][data-id="${id}"]`,
   });
@@ -237,6 +247,7 @@ test("test_normal", async () => {
   expect(
     docs.map((doc) =>
       find({
+        type: Element,
         root: doc,
         selector: ".mdmark-comment-list-doc-head",
       }).textContent.trim(),
@@ -247,14 +258,17 @@ test("test_normal", async () => {
   ]);
   // 検証: コメントの中身と HTML の文字
   const first = find({
+    type: Element,
     root: element,
     selector: '.mdmark-comment-list-main[data-id="c-1"]',
   });
   expect(
-    find({ root: first, selector: ".mdmark-comment-quote" }).textContent,
+    find({ type: Element, root: first, selector: ".mdmark-comment-quote" })
+      .textContent,
   ).toBe("配布物を読み込む");
   expect(
-    find({ root: first, selector: ".mdmark-comment-body" }).textContent,
+    find({ type: Element, root: first, selector: ".mdmark-comment-body" })
+      .textContent,
   ).toBe("手順の数を <b>3</b> にする");
   expect(first.querySelector("time")).not.toBeNull();
   expect(element.querySelector(".mdmark-comment-list-items b")).toBeNull();
@@ -262,7 +276,11 @@ test("test_normal", async () => {
   expect(itemButton({ element, id: "c-1", action: "delete" })).not.toBeNull();
   // 検証: 0 件のとき操作は押せない
   expect(
-    find({ root: element, selector: ".mdmark-comment-list-count" }).textContent,
+    find({
+      type: Element,
+      root: element,
+      selector: ".mdmark-comment-list-count",
+    }).textContent,
   ).toContain("0 件選択中");
   expect(actionOf({ element, key: "copy" }).disabled).toBe(true);
   expect(actionOf({ element, key: "issue" }).disabled).toBe(true);
@@ -275,7 +293,11 @@ test("test_normal", async () => {
   // 検証
   expect(selects.at(-1)?.ids).toEqual(["c-1", "c-3"]);
   expect(
-    find({ root: element, selector: ".mdmark-comment-list-count" }).textContent,
+    find({
+      type: Element,
+      root: element,
+      selector: ".mdmark-comment-list-count",
+    }).textContent,
   ).toContain("2 件選択中");
   expect(selectAll(element).indeterminate).toBe(true);
   // 実行・検証: Issue 起票
@@ -317,7 +339,8 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   });
   await assign({ element, spec: { comments: comments(), actions: actions() } });
   const main = () =>
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       root: element,
       selector: '.mdmark-comment-list-main[data-id="c-2"]',
     });
@@ -333,7 +356,8 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   // 実行: 修正を始める
   itemButton({ element, id: "c-2", action: "edit" }).click();
   const textarea = await vi.waitFor(() =>
-    find<HTMLTextAreaElement>({
+    find({
+      type: HTMLTextAreaElement,
       root: element,
       selector: "textarea.mdmark-comment-list-textarea",
     }),
@@ -357,12 +381,14 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   });
   expect(edited).toEqual([{ id: "c-2", body: "例の URL を v0.10.0 にする" }]);
   expect(
-    find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
+    find({ type: Element, root: main(), selector: ".mdmark-comment-body" })
+      .textContent,
   ).toBe("例の URL を v0.10.0 にする");
   // 実行・検証: 2 回目は取り消されて元の値に戻る
   itemButton({ element, id: "c-2", action: "edit" }).click();
   const second = await vi.waitFor(() =>
-    find<HTMLTextAreaElement>({
+    find({
+      type: HTMLTextAreaElement,
       root: element,
       selector: "textarea.mdmark-comment-list-textarea",
     }),
@@ -374,14 +400,16 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
   });
   await vi.waitFor(() => {
     expect(
-      find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
+      find({ type: Element, root: main(), selector: ".mdmark-comment-body" })
+        .textContent,
     ).toBe("例の URL を v0.10.0 にする");
   });
   // 実行・検証: Esc とキャンセル
   for (const cancel of ["escape", "button"]) {
     itemButton({ element, id: "c-2", action: "edit" }).click();
     const input = await vi.waitFor(() =>
-      find<HTMLTextAreaElement>({
+      find({
+        type: HTMLTextAreaElement,
         root: element,
         selector: "textarea.mdmark-comment-list-textarea",
       }),
@@ -398,7 +426,8 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
       );
     });
     expect(
-      find({ root: main(), selector: ".mdmark-comment-body" }).textContent,
+      find({ type: Element, root: main(), selector: ".mdmark-comment-body" })
+        .textContent,
     ).toBe("例の URL を v0.10.0 にする");
   }
   expect(edited).toHaveLength(2);
@@ -477,7 +506,8 @@ test("test_normal_when_rows_rendered_by_app", async () => {
   });
   // 検証: 行ごとに 1 つずつ差し込み、関数の引数がその行のコメント
   const rowOf = (id: string): HTMLElement =>
-    find<HTMLElement>({
+    find({
+      type: HTMLElement,
       root: element,
       selector: `li.mdmark-comment-list-item[data-id="${id}"]`,
     });
@@ -486,13 +516,17 @@ test("test_normal_when_rows_rendered_by_app", async () => {
     for (const name of ["app-lead", "app-footer", "app-body"]) {
       expect(row.querySelectorAll(`.${name}`)).toHaveLength(1);
     }
-    const check = find({ root: row, selector: "input[type=checkbox]" });
-    const lead = find({ root: row, selector: ".app-lead" });
+    const check = find({
+      type: Element,
+      root: row,
+      selector: "input[type=checkbox]",
+    });
+    const lead = find({ type: Element, root: row, selector: ".app-lead" });
     expect(
       check.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    const body = find({ root: row, selector: ".app-body" });
-    const footer = find({ root: row, selector: ".app-footer" });
+    const body = find({ type: Element, root: row, selector: ".app-body" });
+    const footer = find({ type: Element, root: row, selector: ".app-footer" });
     expect(
       body.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -502,12 +536,17 @@ test("test_normal_when_rows_rendered_by_app", async () => {
   }
   // 実行: c-1 の差し込んだ要素を押す
   const first = rowOf("c-1");
-  find<HTMLButtonElement>({ root: first, selector: ".app-lead" }).click();
-  find<HTMLButtonElement>({
+  find({ type: HTMLButtonElement, root: first, selector: ".app-lead" }).click();
+  find({
+    type: HTMLButtonElement,
     root: first,
     selector: ".app-footer button",
   }).click();
-  find<HTMLElement>({ root: first, selector: ".app-body summary" }).click();
+  find({
+    type: HTMLElement,
+    root: first,
+    selector: ".app-body summary",
+  }).click();
   // 検証
   expect(located).toEqual([]);
   expect(selects).toEqual([]);
@@ -535,8 +574,11 @@ test("test_normal_when_rows_rendered_by_app", async () => {
       expect(element.querySelector(".app-body")).toBeNull();
     });
     expect(
-      find({ root: rowOf("c-1"), selector: ".mdmark-comment-list-body" })
-        .textContent,
+      find({
+        type: Element,
+        root: rowOf("c-1"),
+        selector: ".mdmark-comment-list-body",
+      }).textContent,
     ).toBe("手順の数を <b>3</b> にする");
     expect(error).toHaveBeenCalledWith(problem);
   } finally {
@@ -575,7 +617,11 @@ test("test_normal_when_removed_and_unanchored", async () => {
   });
   // 検証: 先頭のまとまり
   const group = (): HTMLElement =>
-    find<HTMLElement>({ root: element, selector: ".mdmark-comment-list-doc" });
+    find({
+      type: HTMLElement,
+      root: element,
+      selector: ".mdmark-comment-list-doc",
+    });
   expect(group().classList.contains("is-unanchored")).toBe(true);
   expect(group().getAttribute("role")).toBe("group");
   expect(group().getAttribute("aria-label")).toBe("その他のコメント");
@@ -588,12 +634,14 @@ test("test_normal_when_removed_and_unanchored", async () => {
     "全体の構成を見直す。章の並びを入れ替えて… のコメントを選ぶ",
   );
   // 検証: 元に戻す行
-  const removedRow = find<HTMLElement>({
+  const removedRow = find({
+    type: HTMLElement,
     root: element,
     selector: 'li.mdmark-comment-list-item[data-id="c-3"]',
   });
   expect(removedRow.textContent).toContain("削除しました");
-  const restore = find<HTMLButtonElement>({
+  const restore = find({
+    type: HTMLButtonElement,
     root: removedRow,
     selector: 'button[data-restore="c-3"]',
   });
@@ -602,7 +650,11 @@ test("test_normal_when_removed_and_unanchored", async () => {
   expect(removedRow.querySelector("button[data-item-action]")).toBeNull();
   expect(removedRow.textContent).not.toContain("未反映");
   expect(
-    find({ root: element, selector: ".mdmark-comment-list-count" }).textContent,
+    find({
+      type: Element,
+      root: element,
+      selector: ".mdmark-comment-list-count",
+    }).textContent,
   ).toContain("1 件選択中");
   expect(selectAll(element).indeterminate).toBe(true);
   // 実行: 「元に戻す」を押す
@@ -628,6 +680,7 @@ test("test_normal_when_removed_and_unanchored", async () => {
     expect(group().getAttribute("aria-label")).toBe("スレッドへの返信");
   });
   const head = find({
+    type: Element,
     root: group(),
     selector: ".mdmark-comment-list-doc-head",
   }).textContent;
@@ -651,7 +704,8 @@ const mainOf = ({
   element: Element;
   id: string;
 }): HTMLButtonElement =>
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     root: element,
     selector: `.mdmark-comment-list-main[data-id="${id}"]`,
   });
@@ -706,12 +760,14 @@ test("test_normal_when_location_and_quote_lines", async () => {
   ).toBeNull();
   expect(
     find({
+      type: Element,
       root: mainOf({ element, id: "c-1" }),
       selector: ".mdmark-comment-list-location",
     }).querySelector("b"),
   ).toBeNull();
   // 検証: c-1 の引用は 2 行で切り、文字は全文を持つ
-  const clamped = find<HTMLElement>({
+  const clamped = find({
+    type: HTMLElement,
     root: mainOf({ element, id: "c-1" }),
     selector: ".mdmark-comment-quote",
   });
@@ -725,7 +781,8 @@ test("test_normal_when_location_and_quote_lines", async () => {
   // 実行: c-1 の修正を始める
   itemButton({ element, id: "c-1", action: "edit" }).click();
   const editor = await vi.waitFor(() =>
-    find<HTMLElement>({
+    find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-comment-list-editor",
     }),
@@ -737,7 +794,11 @@ test("test_normal_when_location_and_quote_lines", async () => {
     ),
   ).toBe(true);
   const editorSize = quoteSize(
-    find<HTMLElement>({ root: editor, selector: ".mdmark-comment-quote" }),
+    find({
+      type: HTMLElement,
+      root: editor,
+      selector: ".mdmark-comment-quote",
+    }),
   );
   expect(editorSize.scrollHeight).toBeLessThanOrEqual(editorSize.height + 1);
   expect(editorSize.height).toBeGreaterThan(
@@ -760,7 +821,8 @@ test("test_normal_when_location_and_quote_lines", async () => {
     expect(element.querySelector(".mdmark-comment-list-location")).toBeNull();
   });
   const fullSize = quoteSize(
-    find<HTMLElement>({
+    find({
+      type: HTMLElement,
       root: mainOf({ element, id: "c-1" }),
       selector: ".mdmark-comment-quote",
     }),
@@ -773,7 +835,8 @@ test("test_normal_when_location_and_quote_lines", async () => {
   await assign({ element, spec: { comments: located(), removed: ["c-2"] } });
   // 検証: 元に戻す行は場所を描かない
   const removedRow = await vi.waitFor(() =>
-    find<HTMLElement>({
+    find({
+      type: HTMLElement,
       root: element,
       selector: 'li.mdmark-comment-list-item.is-removed[data-id="c-2"]',
     }),
@@ -842,7 +905,7 @@ test("test_normal_when_empty_or_long", async () => {
       ".mdmark-comment-quote",
       ".mdmark-comment-body",
     ]) {
-      const text = find<HTMLElement>({ root: element, selector });
+      const text = find({ type: HTMLElement, root: element, selector });
       expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(
         element.getBoundingClientRect().right + 1,
       );
@@ -912,7 +975,8 @@ test("test_error_when_data_invalid", async () => {
       expect(element.querySelector(".mdmark-notice")).not.toBeNull();
     });
     // 検証
-    const notice = find<HTMLElement>({
+    const notice = find({
+      type: HTMLElement,
       root: element,
       selector: ".mdmark-notice",
     });
@@ -921,7 +985,8 @@ test("test_error_when_data_invalid", async () => {
     expect(
       [...notice.querySelectorAll("code")].map((code) => code.textContent),
     ).toContain(name);
-    const after = find<HTMLElement>({
+    const after = find({
+      type: HTMLElement,
       root: element.parentElement ?? element,
       selector: ".after",
     });

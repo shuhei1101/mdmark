@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { textMatching } from "../../matchers.ts";
 import { createBrowserHolder, toRgb } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -144,7 +145,7 @@ test("test_transparent_page_bg", async () => {
   for (const paint of painted) {
     expect({ ...paint, color: toRgb(paint.color) }).toEqual({
       selector: paint.selector,
-      color: expect.stringMatching(/^rgb\(/),
+      color: textMatching(/^rgb\(/),
       image: "none",
     });
   }

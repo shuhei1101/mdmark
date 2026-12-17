@@ -11,7 +11,8 @@ const loadWrap = () =>
   );
 
 /** 部分ごとのコードポイントの数 */
-const lengths = (parts: string[]) => parts.map((part) => [...part].length);
+const lengths = (parts: string[]) =>
+  parts.map((part) => Array.from(part).length);
 
 /** 記号を持たない半角の英数字を、指定の文字数だけ並べる */
 const alnum = (count: number) =>

@@ -664,7 +664,7 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   );
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect(String(unchecked<Error>(error).message).split("\n")[1]).toBe(
+  expect(unchecked<Error>(error).message.split("\n")[1]).toBe(
     "行を分けてください",
   );
 });

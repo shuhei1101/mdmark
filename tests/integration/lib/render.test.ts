@@ -13,7 +13,6 @@ import {
 import {
   INQUIRY_SEQ_TEXT,
   INQUIRY_TEXT,
-  parsed,
   REPLY_TIME_TEXT,
   STRENGTH_TEXT,
   wrapDirective,
@@ -65,7 +64,7 @@ type Built = Pick<typeof IndexModule, "render" | "registerExtension">;
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** ビルドした配布物を Node で読み込み、`render` をそのまま返却する */
@@ -1119,7 +1118,7 @@ const withoutIntlSegmenter = async (
   try {
     const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js"));
     url.search = "without-intl-segmenter";
-    await run(await import(url.href));
+    await run(unchecked(await import(url.href)));
   } finally {
     Object.defineProperty(Intl, "Segmenter", {
       value: original,
@@ -1230,7 +1229,7 @@ test("test_normal_when_diagram_invalid", async () => {
   const render = await loadRender();
   const broken = REPLY_TIME_TEXT.slice(0, REPLY_TIME_TEXT.lastIndexOf("}"));
   const robot = {
-    ...parsed<Record<string, unknown>>(REPLY_TIME_TEXT),
+    ...unchecked<Record<string, unknown>>(JSON.parse(REPLY_TIME_TEXT)),
     type: "robot",
   };
   const markdown = [

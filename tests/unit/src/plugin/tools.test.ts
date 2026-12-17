@@ -107,8 +107,8 @@ test("test_call_tool_when_cli_error", async () => {
   // 準備
   const { callTool } = await loadTools();
   const { CliError } = await loadErrors();
-  const tool = createTool(async () => {
-    throw new CliError("修正方法の文");
+  const tool = createTool(() => {
+    return Promise.reject(new CliError("修正方法の文"));
   });
   const roots = await createRoots();
   const stderr: string[] = [];
@@ -129,8 +129,8 @@ test("test_call_tool_when_cli_error", async () => {
 test("test_call_tool_when_unexpected_error", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const tool = createTool(async () => {
-    throw new Error("boom");
+  const tool = createTool(() => {
+    return Promise.reject(new Error("boom"));
   });
   const roots = await createRoots();
   const stderr: string[] = [];

@@ -1,5 +1,9 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type * as MdmarkCommentsElementModule from "../../../../src/comments/mdmark-comments.element.ts";
+import type {
+  FetchHead,
+  ImportIconModule,
+} from "../../../../src/inline-icons.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
@@ -146,9 +150,9 @@ test("test_attach_now_when_saved", async () => {
   element.comments = [];
   await flush();
   const saves = vi.fn();
-  element.addEventListener("mdmark-comment-save", (event) =>
-    saves((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-comment-save", (event) => {
+    saves((event as CustomEvent).detail);
+  });
   const form = await openForm(element);
   const field = form.querySelector("textarea");
   if (field) {
@@ -224,9 +228,9 @@ test("test_attach_now_when_external_form", async () => {
   await flush();
   const quotes = vi.fn();
   const saves = vi.fn();
-  element.addEventListener("mdmark-comment-quote", (event) =>
-    quotes((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-comment-quote", (event) => {
+    quotes((event as CustomEvent).detail);
+  });
   element.addEventListener("mdmark-comment-save", saves);
   const button = await selectQuote(element);
   // 実行
@@ -362,10 +366,10 @@ const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
 test("test_resolve_action_icons", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn((_url: string) => Promise.resolve(ICON_MODULE));
-  const fetchHead = vi.fn((_url: string) =>
-    Promise.resolve(new Response(null)),
+  const importModule = vi.fn<ImportIconModule>(() =>
+    Promise.resolve(ICON_MODULE),
   );
+  const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
   // 実行
   const result = await resolveActionIcons({
     actions: [
@@ -390,10 +394,12 @@ test("test_resolve_action_icons", async () => {
 test("test_resolve_action_icons_when_not_found", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch dynamically imported module");
+  const importModule = vi.fn<ImportIconModule>(() => {
+    return Promise.reject(
+      new TypeError("Failed to fetch dynamically imported module"),
+    );
   });
-  const fetchHead = vi.fn((_url: string) =>
+  const fetchHead = vi.fn<FetchHead>(() =>
     Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
@@ -411,11 +417,13 @@ test("test_resolve_action_icons_when_not_found", async () => {
 test("test_resolve_action_icons_when_offline", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch dynamically imported module");
+  const importModule = vi.fn<ImportIconModule>(() => {
+    return Promise.reject(
+      new TypeError("Failed to fetch dynamically imported module"),
+    );
   });
-  const fetchHead = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch");
+  const fetchHead = vi.fn<FetchHead>(() => {
+    return Promise.reject(new TypeError("Failed to fetch"));
   });
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行

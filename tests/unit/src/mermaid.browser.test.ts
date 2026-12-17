@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { resolveConfig } from "../../../src/config.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
 import type * as _MermaidModule from "../../../src/mermaid.ts";
+import type * as MermaidSource from "../../../src/mermaid-source.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
@@ -195,8 +196,8 @@ test("test_attach_mermaid_when_unavailable", async () => {
   const { attachMermaid } = await loadMermaid();
   const root = createMermaidRoot();
   const error = new Error("404");
-  const importModule = vi.fn<SyntaxImport>(async () => {
-    throw error;
+  const importModule = vi.fn<SyntaxImport>(() => {
+    return Promise.reject(error);
   });
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
@@ -350,8 +351,8 @@ test("test_attach_mermaid_when_loader_set", async () => {
 // 関数が拒否するか構造が合わないときは通知ブロックにし、URL へ要求しない（異常系）
 test("test_attach_mermaid_when_loader_fails", async () => {
   const loaders = [
-    async (): Promise<Record<string, unknown>> => {
-      throw new Error("missing");
+    (): Promise<Record<string, unknown>> => {
+      return Promise.reject(new Error("missing"));
     },
     (): Promise<Record<string, unknown>> => Promise.resolve({ default: {} }),
   ];
@@ -752,11 +753,13 @@ test("test_attach_mermaid_when_small", async () => {
 test("test_mermaid_theme_variables", async () => {
   // 準備
   const { mermaidThemeVariables } = await loadMermaid();
-  const { MERMAID_THEME_COLORS } = await import(
-    /* @vite-ignore */ new URL(
-      "../../../src/mermaid-source.ts",
-      import.meta.url,
-    ).href
+  const { MERMAID_THEME_COLORS } = unchecked<typeof MermaidSource>(
+    await import(
+      /* @vite-ignore */ new URL(
+        "../../../src/mermaid-source.ts",
+        import.meta.url,
+      ).href
+    ),
   );
   const scope = createRootFromHtml("");
   // 実行

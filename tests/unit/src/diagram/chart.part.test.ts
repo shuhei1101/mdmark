@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
 import type { MdmarkChartDefinition } from "../../../../src/diagram/definition.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   INQUIRY_COUNT_TEXT,
   LENGTH_TIME_TEXT,
   REPLY_KIND_TEXT,
 } from "../../helpers/charts.ts";
-import { parsed, REPLY_TIME_TEXT } from "../../helpers/diagrams.ts";
+import { REPLY_TIME_TEXT } from "../../helpers/diagrams.ts";
 import { findTag, matches, plainText } from "../../helpers/html.ts";
 
 /** グラフの部品を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -398,8 +399,8 @@ test("test_render_chart_when_six_series", async () => {
 test("test_render_chart_when_item_tips", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const line = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
-  const pie = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
+  const line = unchecked<MdmarkChartDefinition>(JSON.parse(REPLY_TIME_TEXT));
+  const pie = unchecked<MdmarkChartDefinition>(JSON.parse(REPLY_KIND_TEXT));
   // 実行
   const lineChart = renderChart({ definition: line, id: "d1" });
   const pieChart = renderChart({ definition: pie, id: "d2" });
@@ -467,7 +468,9 @@ test("test_chart_item_text", async () => {
 test("test_render_chart", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
+  const definition = unchecked<MdmarkChartDefinition>(
+    JSON.parse(REPLY_TIME_TEXT),
+  );
   // 実行
   const { html, tips } = renderChart({ definition, id: "d1" });
   // 検証
@@ -490,7 +493,9 @@ test("test_render_chart", async () => {
 test("test_render_chart_when_bar", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(INQUIRY_COUNT_TEXT);
+  const definition = unchecked<MdmarkChartDefinition>(
+    JSON.parse(INQUIRY_COUNT_TEXT),
+  );
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証
@@ -510,7 +515,9 @@ test("test_render_chart_when_bar", async () => {
 test("test_render_chart_when_pie", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
+  const definition = unchecked<MdmarkChartDefinition>(
+    JSON.parse(REPLY_KIND_TEXT),
+  );
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証
@@ -529,7 +536,9 @@ test("test_render_chart_when_pie", async () => {
 test("test_render_chart_when_scatter", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(LENGTH_TIME_TEXT);
+  const definition = unchecked<MdmarkChartDefinition>(
+    JSON.parse(LENGTH_TIME_TEXT),
+  );
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証
