@@ -27,7 +27,7 @@ develop の公開の確認:
   確認方法: "マージの commit で起動した `develop-dist` の実行の step「npm へ公開する」が成功し、`https://registry.npmjs.org/@shuhei_nishikawa/mdmark` の `versions` にマージの commit の `{X.Y.Z}-develop.g{短縮 SHA}` のバージョンがある"
   状態: skipped
 既存のタグの公開:
-  説明: 公開を始める前の既存のタグ v0.1.0〜v0.15.0 を、タグの公開の workflow（既定のブランチ develop の npm-publish.yml）を手動で起動して、それぞれのタグの dist/ からバージョン {X.Y.Z} で @shuhei_nishikawa/mdmark へ公開する。v0.1.0 から順に、前の実行の完了を確認してから次を起動する（concurrency の group は待機中の実行を 1 件しか持たず、続けて起動すると待機中の実行が取り消される）。npm は公開したバージョンを同じ番号で再公開できないため戻せない
+  説明: 公開を始める前の既存のタグ v0.1.0〜v0.15.0 を、タグの公開の workflow（既定のブランチ develop の npm-publish.yml）を手動で起動して、それぞれのタグの dist/ からバージョン {X.Y.Z} で @shuhei_nishikawa/mdmark へ公開する。v0.1.0 から順に、前の実行の完了を確認してから次を起動する（concurrency の group は待機中の実行を 1 件しか持たず、続けて起動すると待機中の実行が取り消される）。npm は公開したバージョンを同じ番号で再公開できないため戻せない。実行の前に、時期（マージの後）と公開先（@shuhei_nishikawa/mdmark）を記載した確認事項でユーザーの「実行する」の決着を得て確認ログへ新しい行で追記する（確認ログの 7fac9191 の行は、マージの前に unscoped の mdmark へ公開する内容への承認のため、この作業の承認として扱わない）
   タグ: [npm, 公開]
   実行者: planner
   時期: マージの後
@@ -55,7 +55,7 @@ npm の trusted publishing の登録:
   確認方法: "`gh secret list --repo shuhei1101/mdmark` に NPM_TOKEN が無く、`https://registry.npmjs.org/@shuhei_nishikawa/mdmark` が 200 を返却する（OIDC での公開は、次の作業「trusted publishing での公開の確認」で観測する）"
   状態: skipped
 trusted publishing での公開の確認:
-  説明: secret NPM_TOKEN を削除した後に、develop の配布物の再作成（develop-dist.yml）を ref develop で手動で起動し、trusted publishing（OIDC）でプレリリースを公開させる。生成物の commit の上で手動で起動すると配布物のバージョンの短縮 SHA が変わり、未公開のバージョンになるため、必ず公開の step を通る。疎通確認と実行の前提確認は NPM_TOKEN が残っていれば止める。npm は公開したバージョンを同じ番号で再公開できず、develop へ配布物の再作成の commit が入るため戻せない
+  説明: secret NPM_TOKEN を削除した後に、develop の配布物の再作成（develop-dist.yml）を ref develop で手動で起動し、trusted publishing（OIDC）でプレリリースを公開させる。生成物の commit の上で手動で起動すると配布物のバージョンの短縮 SHA が変わり、未公開のバージョンになるため、必ず公開の step を通る。疎通確認と実行の前提確認は NPM_TOKEN が残っていれば止める。npm は公開したバージョンを同じ番号で再公開できず、develop へ配布物の再作成の commit が入るため戻せない。実行の前に、時期と内容を記載した確認事項でユーザーの「実行する」の決着を得て確認ログへ追記する
   タグ: [npm, 公開, 確認]
   実行者: planner
   時期: マージの後
