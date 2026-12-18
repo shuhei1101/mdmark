@@ -1,0 +1,29 @@
+id: MOD-969-1
+visibility: internal
+title: ライブラリ本体 / ビルド / develop-dist.yml
+lead: develop の配布物を再作成して npm へプレリリースとして公開するワークフローを受け持ち、develop の配布物の再作成・公開を変える際に参照する。
+constants:
+  - name: developDistWorkflow
+    title: develop の配布物の再作成のワークフロー
+    container: .github/workflows/develop-dist.yml
+    summary: '`ubuntu-latest` で、ref の取得（`fetch-depth: 0`） → Node 24 → `npm ci` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動 → `npm run build -- --develop` → 差分があれば生成物の commit と push →（push した場合）jsDelivr のキャッシュの削除 → `node scripts/npm-package.ts prepare --channel develop` →（`published=false` の場合）`node scripts/npm-package.ts publish --dir {out} --tag {dist_tag} --registry {registry}` → `node scripts/npm-package.ts wait-visible --registry {registry} --version {version}` → `node scripts/npm-package.ts site-version --config docs/_config.yml --version {version}` →（`changed=true` の場合）読み込み先の commit と push → 失敗の通知 → 成果物のアップロードを実行する'
+    entries:
+      - key: on
+        value: '`push.branches: [develop]` と `workflow_dispatch.inputs`（`ref`・`failure_label`・`purge_url_prefix`・`test_registry`）'
+      - key: permissions
+        value: '`contents: write`、`issues: write`、`id-token: write`'
+      - key: concurrency
+        value: "`group: develop-dist-${{ inputs.ref || 'develop' }}`、`cancel-in-progress: true`"
+      - key: env
+        value: 入力は job の `env`（`REF`・`FAILURE_LABEL`・`PURGE_URL_PREFIX`・`TEST_REGISTRY`）で受ける。`test_registry` が `none` の場合のみ、secret `NPM_TOKEN` を公開の step の `NODE_AUTH_TOKEN` に指定する。`none` でない場合は公開の step の `NPM_CONFIG_USERCONFIG` を step「テスト用の registry を起動する」が記載した `$RUNNER_TEMP/test-registry.npmrc` にする
+      - key: step の名前と id
+        value: インターフェース定義の全体のフローのノードと同じ（ref を取得する `checkout`・Node を入れる `setup_node`・依存を入れる `install`・テスト用の registry を起動する `test_registry`・配布物をビルドする `build`・差分があれば commit して push する `commit`・キャッシュを削除する `purge`・npm へ公開する `publish`・サイトの読み込み先を書き換える `site_version`・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。失敗の通知の step は id から step の名前への対応に `site_version` を含める
+      - key: サイトの読み込み先を書き換える
+        value: "`if: success() && steps.publish.outcome == 'success'`。`wait-visible` が終了コード 1 なら失敗にする。`site-version` が `changed=true` を出した場合のみ `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を commit し、`HEAD:{ref}` へ push する"
+    refs:
+      - IF-805-1#
+tags:
+  - name: action:配布
+  - name: tool:npm
+  - name: topic:ci
+  - name: tool:jsdelivr

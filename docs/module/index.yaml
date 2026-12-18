@@ -38,6 +38,8 @@ items:
   summary: ライブラリ本体 / ビルド / fake-npm-registry.ts
 - page: MOD-950-3.yml.yaml
   summary: ライブラリ本体 / ビルド / npm-publish.yml
+- page: MOD-969-1.yml.yaml
+  summary: ライブラリ本体 / ビルド / develop-dist.yml
 - page: MOD-472-340.ts.yaml
   summary: ライブラリ本体 / 部品の描画 / storybook-render.ts
 - page: MOD-472-119.ts.yaml

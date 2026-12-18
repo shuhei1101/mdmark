@@ -14,6 +14,8 @@ files:
         type: implements
       - to: IF-805-1
         type: implements
+      - to: MOD-969-1
+        type: implements
   - path: workflows/npm-publish.yml
     description: インターフェース定義『配布物をnpmへ公開する』の workflow を受け持ち、タグの配布物を npm へ公開する方法を変えるときに参照する。
     tags: [topic:ci, topic:配布物, action:配布, tool:npm]
