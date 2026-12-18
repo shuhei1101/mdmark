@@ -140,7 +140,7 @@ entries:
             contents: develop への push で配布物を再作成して commit し、jsDelivr のキャッシュを削除して、develop のビルドを npm へプレリリースとして公開するワークフロー
           - type: file
             name: npm-publish.yml
-            contents: '`v{X.Y.Z}` のタグの `dist/` を npm パッケージ `mdmark` として公開するワークフロー'
+            contents: '`v{X.Y.Z}` のタグの `dist/` を npm パッケージ `@shuhei_nishikawa/mdmark` として公開するワークフロー'
   - type: folder
     name: .storybook
     contents: 部品を確認する Storybook の設定と、ストーリーに適用するデコレータ
