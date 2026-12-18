@@ -52,5 +52,5 @@ develop の公開の確認:
   確認: develop の公開の確認/確認.py
   切り戻し: null
   失敗時: 失敗した実行を 1 回再起動し、再び失敗したら依頼元へ返却する
-  確認方法: "`gh secret list --repo shuhei1101/mdmark` に `NPM_TOKEN` が無く、マージの commit で起動した `develop-dist` の実行の step「npm へ公開する」が成功し、`https://registry.npmjs.org/mdmark` の `dist-tags.develop` がそのビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）になっている"
+  確認方法: "`gh secret list --repo shuhei1101/mdmark` に `NPM_TOKEN` が無く、マージの commit で起動した `develop-dist` の実行の step「npm へ公開する」が成功し、`https://registry.npmjs.org/mdmark` の `versions` にマージの commit の `{X.Y.Z}-develop.g{短縮 SHA}` のバージョンがある"
   状態: skipped
