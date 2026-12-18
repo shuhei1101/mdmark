@@ -11,7 +11,7 @@ functions:
     container: scripts/fake-npm-registry.ts
     usecase: 配布物をnpmへ公開する
     summary: '`GET /{パッケージ}` と `PUT /{パッケージ}` を受ける HTTP サーバーを作る。`GET` はパッケージがあれば `versions`・`dist-tags` を持つ JSON、無ければ `404`。`PUT` は `mode` が `reject` なら `403`、`accept` なら公開済みのバージョンを `403`、それ以外を `versions`・`dist-tags`・添付の tarball として保存する'
-    description: 保存するたびに `stateDir` へ `registry.json`（`GET` と同じ本文）と `files.json`（バージョンごとの tarball のファイルの一覧）を書き出し、workflow はこのフォルダを成果物 `npm-registry-state` に上げる。認証は検査しない
+    description: 保存するたびに `stateDir` へ `registry.json`（`GET` と同じ本文）と `files.json`（バージョンごとの tarball のファイルの一覧）を書き出し、workflow はこのフォルダを成果物 `npm-registry-state` に上げる。認証は検査しない。パッケージ名は要求のパスを URL デコードして求めるため、`npm publish` の `PUT /@{スコープ}%2f{名前}` と `GET /@{スコープ}/{名前}` が同じパッケージを指す
     scope: public
     args:
       - name: options
@@ -25,7 +25,7 @@ functions:
       - name: test_fake_registry_publish
         case: 正常
         summary: npm publish と同じ本文の PUT を保存し GET で返却する
-        condition: '`accept` で、`0.0.2` を dist-tag `latest` で PUT した後に GET'
+        condition: '`accept` で、`@shuhei_nishikawa/mdmark` の `0.0.2` を dist-tag `latest` で `PUT /@shuhei_nishikawa%2fmdmark` した後に `GET /@shuhei_nishikawa/mdmark`'
         mock: 一時フォルダと 127.0.0.1 の空きポート
         expected: GET が `200` で `versions` に `0.0.2`、`dist-tags.latest` が `0.0.2`。`files.json` に tarball のファイルの一覧がある
       - name: test_fake_registry_when_not_found
@@ -55,7 +55,7 @@ functions:
     kind: 関数
     container: scripts/fake-npm-registry.ts
     usecase: 配布物をnpmへ公開する
-    summary: 中身を持たないバージョンを並びの順に配置し、最後のバージョンを `dist-tags.latest` にする
+    summary: パッケージが無ければ `scripts/npm-package.ts` の `NPM_PACKAGE_NAME` の名前で作り、中身を持たないバージョンを並びの順に配置し、最後のバージョンを `dist-tags.latest` にする
     scope: public
     args:
       - name: options
@@ -71,7 +71,7 @@ functions:
         summary: 最後の値を latest にする
         condition: '`["0.0.1", "0.0.3"]`'
         mock: 一時フォルダ
-        expected: '`registry.json` の `versions` が 2 つで、`dist-tags.latest` が `0.0.3`'
+        expected: '`registry.json` の `name` が `@shuhei_nishikawa/mdmark`、`versions` が 2 つで、`dist-tags.latest` が `0.0.3`'
   - name: main
     title: テスト用の registry をコマンドで起動する
     kind: 関数
