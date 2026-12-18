@@ -85,10 +85,10 @@ tasks:
     updated_at: '2026-12-18T10:54:18.270627+00:00'
     note: scripts/npm-package.ts の NPM_PACKAGE_NAME ほか
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 使い方の読み込み URL・API-472-2・config/distribution.yaml ほか
     updated_by: planner
-    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    updated_at: '2026-12-18T10:59:10.009298+00:00'
   - process: 単体テスト作成
     status: todo
     updated_by: planner
