@@ -45,13 +45,44 @@
 
 ### 結合テストの実行範囲
 
+<!-- table: {"kind": "data"} -->
+
 | 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
 | --- | --- | --- | --- |
-| `docs/library/LIB-472-1.yaml`・`docs/module/*.yaml`・`docs/pr/949/**`・`docs/pr/files.yml` | R7（文書のみ。実行に影響しない） | - | - |
-| `tests/unit/**` | R7（単体テストのみ） | - | - |
-| `tools/eslint/eslint.config.js` | R7（lint の設定のみ） | - | - |
-| `src/mdmark-style/*.ts(x)` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `docs/library/LIB-472-1.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-250.js.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-351.tsx.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-356.ts.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-357.tsx.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-360.ts.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/module/MOD-472-41.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/README.md` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/mdmark-style.mark.md` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/requirements.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/tasks.yaml` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218132132_574624e1_validate.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218132132_574624e1_まとめたテスト.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218132132_574624e1_外部のimport.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218132746_ebd78da5_単体テスト.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218133258_07551cd7_lint.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218133258_a88931d4_単体テスト.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/テスト結果/20261218133258_a88931d4_結合テスト.log` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/949/要件.mark.md` | R7（文書のみ。実行に影響しない） | - | - |
+| `docs/pr/files.yml` | R7（文書のみ。実行に影響しない） | - | - |
 | `scripts/test-mdmark-style.ts` | R7（mod の結合テストを並べて実行するコマンド） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/marker-guide.ts` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/mod.tsx` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/reply.tsx` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/settings.ts` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/terms.ts` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `src/mdmark-style/user-message.tsx` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `tests/unit/scripts/test-mdmark-style.test.ts` | R7（単体テストのみ） | - | - |
+| `tests/unit/src/mdmark-style/reply.test.ts` | R7（単体テストのみ） | - | - |
+| `tests/unit/src/mdmark-style/terms.test.ts` | R7（単体テストのみ） | - | - |
+| `tests/unit/src/mdmark-style/user-message.test.ts` | R7（単体テストのみ） | - | - |
+| `tools/eslint/eslint.config.js` | R7（lint の設定のみ） | - | - |
+
+<!-- /table -->
 
 ### 結合
 
