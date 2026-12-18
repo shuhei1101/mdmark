@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T15:58:37.027746+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 開発コマンド CMD-472-1 の develop への push の手順に、develop-dist の結果を確認する場合の待ち方（対象 commit の run の完了と Pages ビルドの完了を上限つきで待つ）を記載する
+    updated_by: planner
+    updated_at: '2026-12-18T16:03:36.809155+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない

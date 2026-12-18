@@ -339,6 +339,34 @@ categories:
       gh workflow run develop-dist.yml --ref develop
       ```
 
+      develop-dist の結果（生成物の commit・読み込み先の commit・Pages のビルド・公開ドキュメントのサイト）を確認する場合は、push した commit の run が完了するまで待ち、続けて run の完了時の develop の先頭の commit の Pages のビルドが `built` になるまで待ってから、1 回で判定する。
+      run は npm の照会への反映を待つ間（インターフェース定義『developの配布物を再作成する』の制約「サイトの読み込み先」。上限 8 分）読み込み先の commit を push しないため、run の途中に参照すると生成物の commit を参照して判定を誤る。
+      run の待ちの上限は 10 分で、照会の待ちを除いた run の所要時間の実測の最大（2026-12-18 までの 15 回で 81 秒）に照会の上限 8 分を加えた約 9.4 分を切り上げた値。間隔 30 秒は照会の間隔に合わせ、回数 20 は上限 10 分 ÷ 間隔 30 秒。
+      Pages のビルドの待ちの上限は 3 分で、ビルドの所要時間の実測の最大（2026-12-18 の 10 回で 64 秒）に余裕 50% を加えた約 96 秒に、push からビルドの起動までの待ちを見込んで切り上げた値。間隔 15 秒、回数 12 は上限 3 分 ÷ 間隔 15 秒。
+
+      ```bash
+      SHA={push した commit の SHA}
+      (for i in $(seq 1 20); do
+        run=$(gh run list -R shuhei1101/mdmark --workflow develop-dist.yml --commit "$SHA" --limit 1 --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')
+        case "$run" in
+          "completed success") echo "develop-dist の run（$SHA）: ok"; break;;
+          completed*) echo "develop-dist の run（$SHA）: failed（$run）"; exit 1;;
+        esac
+        [ "$i" = 20 ] && { echo "develop-dist の run（$SHA）: failed（${run:-run なし}）"; exit 1; }
+        sleep 30
+      done
+      HEAD_SHA=$(gh api repos/shuhei1101/mdmark/commits/develop --jq .sha)
+      for i in $(seq 1 12); do
+        st=$(gh api "repos/shuhei1101/mdmark/pages/builds?per_page=10" --jq "[.[] | select(.commit == \"$HEAD_SHA\")][0].status // \"\"")
+        [ "$st" = built ] && { echo "Pages のビルド（$HEAD_SHA）: ok"; break; }
+        [ "$st" = errored ] && { echo "Pages のビルド（$HEAD_SHA）: failed（errored）"; exit 1; }
+        [ "$i" = 12 ] && { echo "Pages のビルド（$HEAD_SHA）: failed（${st:-ビルドなし}）"; exit 1; }
+        sleep 15
+      done)
+      ```
+
+      マージの後の反映作業の確認スクリプトで develop-dist の結果を判定する場合も、判定の前に同じ順で同じ上限まで待つ。
+
       GitHub Actions を実行できないときは、develop の worktree で同じ再作成を手元で行う（差分が無ければ commit とキャッシュの削除を飛ばす）。
 
       ```bash
@@ -399,9 +427,12 @@ categories:
         公開の確認の問い合わせは、2026-11-16 に `{バージョン}` を `0.1.3` にして走らせ、1 回目で `Marketplace に 0.1.3: ok` を出して終了コード 0 で終わることを確認した。
         公開されていない `9.9.9` で回数と間隔を縮めて走らせると、`Marketplace に 9.9.9: failed` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
         一覧に出るまでの時間は 1 回（約 11 分）しか測っていない。公開のたびに測り、待ちの上限を見直す。
+        develop-dist の結果の待ちは、2026-12-19 に `SHA` を PR #969 のマージの commit `ce98fd79` にして走らせ、run と Pages のビルド（`6520b10f`）の両方で `ok` を出して終了コード 0 で終わることを確認した。run の無い commit（全て 0 の SHA）で回数と間隔を縮めて走らせると、`failed（run なし）` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
         npm への公開の手動の起動は、本物の npm へ書き込むため走らせていない。2026-12-18 に、公開の準備のスクリプトが作ったパッケージを、手元のテスト用の registry へ npm 11.9.0 の `npm publish` で公開できることを確認した。`npm view mdmark dist-tags versions --json` は公開の後に確認する
 tags:
   - name: topic:コマンド
     main: true
   - name: topic:開発
+  - name: topic:配布物
+  - name: tool:github
 lead: 開発で使用するコマンドを分類ごとの前提・順序・確認した記録とともに定め、環境構築・ビルド・検査などのコマンドを実行するときに参照する。
