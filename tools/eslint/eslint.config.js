@@ -130,6 +130,15 @@ export default defineConfig([
     },
   },
   {
+    // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める（MOD-472-351・LIB-472-1）
+    basePath: REPO_ROOT,
+    files: ["src/mdmark-style/**/*.ts"],
+    rules: {
+      "func-style": "off",
+      "max-params": ["error", 3],
+    },
+  },
+  {
     // テストで型を検めずに受ける唯一の関数。`T` を戻り値だけに持つのが目的
     basePath: REPO_ROOT,
     files: ["tests/unchecked.ts", "vscode/tests/unchecked.ts"],

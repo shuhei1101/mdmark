@@ -701,15 +701,11 @@ export const countTree = (
 };
 
 /** `AssistantMessage` の `ui.render` で、設定と用語集を読み込み、ブロックを部品の木にして返却する */
-export const renderReply = async ({
-  $,
-  e,
-  next,
-}: {
-  $: RenderEngine;
-  e: RenderEvent;
-  next: (e: RenderEvent) => Promise<UiNode>;
-}): Promise<UiNode> => {
+export async function renderReply(
+  $: RenderEngine,
+  e: RenderEvent,
+  next: (e: RenderEvent) => Promise<UiNode>,
+): Promise<UiNode> {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);
@@ -725,7 +721,7 @@ export const renderReply = async ({
   }
   const text = e.props.text;
   const blocks = splitBlocks({ text, parts: settings.parts });
-  const marks = await termMarksOf({ $, options: { settings, text } });
+  const marks = await termMarksOf($, { settings, text });
   const elements = $.ui.resolve(e as never);
   const theme = (await $.settings.read({ key: "theme" })) as string | undefined;
   const columns = e.viewport?.columns;
@@ -749,4 +745,4 @@ export const renderReply = async ({
     ...(settings.parts.footnote ? renderFootnotes({ elements, marks }) : []),
   );
   return countTree(tree).over ? next(e) : tree;
-};
+}

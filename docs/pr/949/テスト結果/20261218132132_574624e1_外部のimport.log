@@ -1,0 +1,24 @@
+# Claude Code 2.1.352 (Claude Code)
+# npm run build の後、mdmark-style/ を一時フォルダへコピーし、結合テストのフォルダのファイルをそのまま tests/ へコピーして実行した
+$ claude plugin test /tmp/pr949-raw/mdmark-style
+Testing the mod in /tmp/pr949-raw/mdmark-style
+
+tests/inject-marker-guide.test.ts:
+(fail) the file did not load
+  tests/inject-marker-guide.test.ts: cannot import "../../../../src/shared/narrow.logic.ts" (from tests/world.ts): it is outside the plugin's folder (/tmp/pr949-raw/mdmark-style)
+
+tests/mark-user-terms.test.tsx:
+(fail) the file did not load
+  tests/mark-user-terms.test.tsx: cannot import "../../../checked.ts" (from tests/mark-user-terms.test.tsx): it is outside the plugin's folder (/tmp/pr949-raw/mdmark-style)
+
+tests/render-reply.test.tsx:
+(fail) the file did not load
+  tests/render-reply.test.tsx: cannot import "../../../../src/shared/narrow.logic.ts" (from tests/render-reply.test.tsx): it is outside the plugin's folder (/tmp/pr949-raw/mdmark-style)
+
+tests/screen.test.tsx:
+(fail) the file did not load
+  tests/screen.test.tsx: cannot import "../../../checked.ts" (from tests/screen.test.tsx): it is outside the plugin's folder (/tmp/pr949-raw/mdmark-style)
+
+ 0 pass
+ 4 fail
+Ran 4 tests across 4 files. [0.20s]

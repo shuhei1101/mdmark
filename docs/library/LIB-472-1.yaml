@@ -246,11 +246,11 @@ limitations:
     content: mod は Node・DOM の無い環境で動き、プラグインの外部のファイルと `import()` を読み込めない。ファイル・環境変数・設定は `$.fs`・`$.env`・`$.settings` で扱い、`$.env.get` は変数の名前を文字列リテラルで受け取る
     notes: 2.1.328 の `plugin-authoring/reference.md`・型定義
   - item: mod のテスト
-    content: '`claude plugin test {フォルダ}` はフォルダの中の `*.test.ts(x)` だけを実行し、テストは `claude-code/testing` の `$.ui.mount` でエンジンが読み込んだ mod 経由で描く'
-    notes: 2.1.328 の `plugin-authoring/reference.md`
+    content: '`claude plugin test {フォルダ}` はフォルダの中の `*.test.ts(x)` だけを実行し、テストは `claude-code/testing` の `$.ui.mount` でエンジンが読み込んだ mod 経由で描く。テストとテストが import するファイルがプラグインのフォルダの外部を import すると、そのテストのファイルを読み込まず失敗にする'
+    notes: 2.1.328 の `plugin-authoring/reference.md`。フォルダの外部の import は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_外部のimport.log`。esbuild でまとめたテストは `docs/pr/949/テスト結果/20261218132132_574624e1_まとめたテスト.log` で読み込まれた）
   - item: mod の `$` の渡り先
-    content: '`claude plugin validate` は hooks module の中で `$` を指定した関数をたどり、渡り先が最上位の `function` 宣言か `const` にまとめた関数でないとき（`var` を含む）と、`$` をオブジェクトに入れたときに失敗する。esbuild はまとめるときに最上位の `const` を `var` にするため、まとめる mod では `$` を受け取る関数を `function` 宣言にする'
-    notes: 2.1.328 で `const`・`var`・`$` をオブジェクトに入れた形状・`function` 宣言を確認した（`docs/pr/699/テスト結果/20261119215435_73687ecc_validate.log`）。型定義と `plugin-authoring/reference.md` には記載が無い
+    content: '`claude plugin validate` は hooks module の中で `$` を指定した関数をたどり、渡り先が最上位の `function` 宣言か `const` にまとめた関数でないとき（`var` を含む）と、`$` をオブジェクトに入れたときに失敗する。`register` と `on` に指定するフックも同じく最上位の `function` 宣言か `const` にまとめた関数でないと失敗し、フックが第 1 引数の `$` を分割代入・残余引数・既定値で受けると失敗する。esbuild はまとめるときに最上位の `const` を `var` にするため、まとめる mod では `register`・フック・`$` を受け取る関数を `function` 宣言にし、フックは `$`・`e`・`next` をそれぞれの引数で受ける'
+    notes: 2.1.328 で `const`・`var`・`$` をオブジェクトに入れた形状・`function` 宣言を確認した（`docs/pr/699/テスト結果/20261119215435_73687ecc_validate.log`）。`register`・フックのアロー関数と、フックの `$` の分割代入・残余引数は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_validate.log`）。型定義と `plugin-authoring/reference.md` には記載が無い
   - item: 標準の発言の背景の色
     content: テーマの `userMessageBackground` は、明るいテーマが `rgb(240, 240, 240)`、暗いテーマが `rgb(55, 55, 55)`（ターミナルでは 256 色の 237。`#3a3a3a`）。mod からは参照できない
     notes: 2.1.328 の配布物から取った（`docs/pr/699/テスト結果/20261119215519_73687ecc_発言の背景の色.log`）

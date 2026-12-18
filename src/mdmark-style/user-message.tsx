@@ -344,22 +344,16 @@ export const renderFootnotes = ({
   );
 
 /** 用語集を集めて本文と照合する。用語集を読み込めなければデバッグログに理由を記載して空を返却する */
-export const termMarksOf = async ({
-  $,
-  options,
-}: {
-  $: RenderEngine;
-  options: { settings: StyleSettings; text: string };
-}): Promise<TermMark[]> => {
+export async function termMarksOf(
+  $: RenderEngine,
+  options: { settings: StyleSettings; text: string },
+): Promise<TermMark[]> {
   const { settings, text } = options;
   if (!settings.parts.terms || settings.glossary === undefined) {
     return [];
   }
   try {
-    const glossary = await loadGlossary({
-      $,
-      options: { configPath: settings.glossary },
-    });
+    const glossary = await loadGlossary($, { configPath: settings.glossary });
     return matchTerms({ glossary, text });
   } catch (error) {
     if (!(error instanceof GlossaryError)) {
@@ -368,18 +362,14 @@ export const termMarksOf = async ({
     $.ui.log(error.message, { to: "debug" });
     return [];
   }
-};
+}
 
 /** `UserMessage` の `ui.render` で、描き換える条件を満たすときだけ、行頭の `❯` と用語のマーカー付きの本文を背景の帯の Box で描く */
-export const renderUserMessage = async ({
-  $,
-  e,
-  next,
-}: {
-  $: RenderEngine;
-  e: RenderEvent;
-  next: (e: RenderEvent) => Promise<UiNode>;
-}): Promise<UiNode> => {
+export async function renderUserMessage(
+  $: RenderEngine,
+  e: RenderEvent,
+  next: (e: RenderEvent) => Promise<UiNode>,
+): Promise<UiNode> {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);
@@ -400,7 +390,7 @@ export const renderUserMessage = async ({
     return next(e);
   }
   const text = e.props.text;
-  const marks = await termMarksOf({ $, options: { settings, text } });
+  const marks = await termMarksOf($, { settings, text });
   if (marks.length === 0) {
     return next(e);
   }
@@ -432,4 +422,4 @@ export const renderUserMessage = async ({
     ),
     ...(settings.parts.footnote ? renderFootnotes({ elements, marks }) : []),
   );
-};
+}

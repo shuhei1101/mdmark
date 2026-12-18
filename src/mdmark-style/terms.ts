@@ -55,13 +55,7 @@ const MD = new MarkdownIt({ html: true });
 const INLINE_EXCLUDED = /`[^`]*`|!?\[[^\]]*\]\([^)]*\)|<[a-z][\w+.-]*:[^>]*>/gi;
 
 /** YAML のファイルを読み込む。無いか読めなければ GlossaryError */
-const readYaml = async ({
-  $,
-  path,
-}: {
-  $: GlossaryEngine;
-  path: string;
-}): Promise<unknown> => {
+async function readYaml($: GlossaryEngine, path: string): Promise<unknown> {
   let text: string;
   try {
     text = await $.fs.read(path);
@@ -79,7 +73,7 @@ const readYaml = async ({
       `mdmark-style の用語集を読めない: ${path}（${String(reason)}）`,
     );
   }
-};
+}
 
 /** glob を、`**` が `/` をまたぎ、`*`・`?` がまたがない正規表現にする */
 const globToRegExp = (glob: string): RegExp => {
@@ -101,36 +95,28 @@ const globToRegExp = (glob: string): RegExp => {
 };
 
 /** フォルダの下のファイルを、フォルダからの相対パスで全て返却する */
-const listFiles = async ({
-  $,
-  dir,
-  prefix = "",
-}: {
-  $: GlossaryEngine;
-  dir: string;
-  prefix?: string;
-}): Promise<string[]> => {
+async function listFiles(
+  $: GlossaryEngine,
+  { dir, prefix = "" }: { dir: string; prefix?: string },
+): Promise<string[]> {
   const entries = await $.fs.list(prefix === "" ? dir : `${dir}/${prefix}`);
   const files: string[] = [];
   for (const entry of entries) {
     const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     if (entry.kind === "dir") {
-      files.push(...(await listFiles({ $, dir, prefix: relative })));
+      files.push(...(await listFiles($, { dir, prefix: relative })));
     } else if (entry.kind === "file") {
       files.push(relative);
     }
   }
   return files;
-};
+}
 
 /** `aliases` の行の `paths` に該当する YAML を読み込み、エイリアスを作る */
-const loadAliases = async ({
-  $,
-  options,
-}: {
-  $: GlossaryEngine;
-  options: { rows: unknown[]; configDir: string };
-}): Promise<MdmarkAlias[]> => {
+async function loadAliases(
+  $: GlossaryEngine,
+  options: { rows: unknown[]; configDir: string },
+): Promise<MdmarkAlias[]> {
   const { rows, configDir } = options;
   const sources: MdmarkAliasSource[] = [];
   let files: string[] | undefined;
@@ -145,7 +131,7 @@ const loadAliases = async ({
     const patterns = paths
       .filter((path): path is string => typeof path === "string")
       .map(globToRegExp);
-    files ??= await listFiles({ $, dir: configDir });
+    files ??= await listFiles($, { dir: configDir });
     for (const file of files.filter((path) =>
       patterns.some((re) => re.test(path)),
     )) {
@@ -163,18 +149,15 @@ const loadAliases = async ({
     }
   }
   return buildAliases({ rows, sources }).aliases;
-};
+}
 
 /** `glossary` の `mdmark.config.yaml` と、その `index`・`aliases` の行が指すファイル・索引の文書を、呼ばれるたびに `$.fs` で読み込む */
-export const loadGlossary = async ({
-  $,
-  options,
-}: {
-  $: GlossaryEngine;
-  options: { configPath: string };
-}): Promise<Glossary> => {
+export async function loadGlossary(
+  $: GlossaryEngine,
+  options: { configPath: string },
+): Promise<Glossary> {
   const { configPath } = options;
-  const raw = await readYaml({ $, path: configPath });
+  const raw = await readYaml($, configPath);
   const config: CliConfig = typeof raw === "object" && raw !== null ? raw : {};
   const configDir = dirOf(configPath);
   if (typeof config.index !== "string") {
@@ -183,7 +166,7 @@ export const loadGlossary = async ({
     );
   }
   const indexPath = joinPath({ dir: configDir, path: config.index });
-  const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
+  const { index } = normalizeIndex(await readYaml($, indexPath));
   const indexDir = dirOf(indexPath);
   const documents: Record<string, string> = {};
   for (const doc of index.docs) {
@@ -196,10 +179,10 @@ export const loadGlossary = async ({
     }
   }
   const aliases = Array.isArray(config.aliases)
-    ? await loadAliases({ $, options: { rows: config.aliases, configDir } })
+    ? await loadAliases($, { rows: config.aliases, configDir })
     : [];
   return { index, documents, config, aliases };
-};
+}
 
 /** 見出し・表・コードの行（1 から）の集合 */
 const excludedLines = (text: string): Set<number> => {

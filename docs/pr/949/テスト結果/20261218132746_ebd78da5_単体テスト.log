@@ -1,0 +1,340 @@
+# 単体テスト（Red）: テストコードの commit ebd78da5 で実行
+# fail のうち tests/unit/src/mdmark-style/・tests/unit/scripts/test-mdmark-style.test.ts の 16 件は、実装（$ を先頭の引数で受ける関数・esbuild でまとめる stagePluginTests）が無いことによる
+# tests/unit/vscode/ の 4 件は vscode/ の依存（esbuild-wasm）が未導入だったことによる。vscode/ で npm ci した後の再実行の出力を末尾に記載する
+
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-mdmark-style-integration-test-validate-and-imports
+
+ ❯ |unit| tests/unit/src/mdmark-style/reply.test.ts (17 tests | 4 failed) 2391ms
+   × test_render_reply_when_disabled 2272ms
+   × test_render_reply_when_over_limit 27ms
+   × test_render_reply_when_settings_broken 1ms
+   × test_render_fold_when_other_block 3ms
+ ❯ |unit| tests/unit/src/mdmark-style/user-message.test.ts (8 tests | 5 failed) 415ms
+   × test_render_user_message 401ms
+   × test_render_user_message_when_no_term 2ms
+   × test_render_user_message_when_not_composer 3ms
+   × test_render_user_message_when_glossary_unreadable 2ms
+   × test_render_user_message_when_settings_broken 1ms
+ ❯ |unit| tests/unit/vscode/src/export/dist.test.ts (5 tests | 1 failed) 2225ms
+   × test_extension_bundle_keeps_dynamic_import 710ms
+ ❯ |unit| tests/unit/vscode/scripts/build.test.ts (2 tests | 2 failed) 2174ms
+   × test_build_extension 1442ms
+   × test_build_extension_when_tests 730ms
+ ❯ |unit| tests/unit/src/mdmark-style/terms.test.ts (6 tests | 6 failed) 286ms
+   × test_load_glossary 271ms
+   × test_load_glossary_when_missing 7ms
+   × test_match_terms 1ms
+   × test_match_terms_when_excluded 1ms
+   × test_match_terms_when_glossary_table 2ms
+   × test_load_glossary_skips_alias_row 1ms
+ ❯ |unit| tests/unit/vscode/src/extensions-bundle.test.ts (2 tests | 2 skipped) 7ms
+ ❯ |unit| tests/unit/scripts/test-mdmark-style.test.ts (2 tests | 1 failed) 349ms
+   × test_stage_plugin_tests 334ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/vscode/src/extensions-bundle.test.ts [ tests/unit/vscode/src/extensions-bundle.test.ts ]
+Error: Cannot find module 'esbuild-wasm/esbuild.wasm'
+Require stack:
+- /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-mdmark-style-integration-test-validate-and-imports/vscode/package.json
+ ❯ tests/unit/vscode/src/extensions-bundle.test.ts:24:13
+     22|   );
+     23|   await copyFile(
+     24|     require.resolve("esbuild-wasm/esbuild.wasm"),
+       |             ^
+     25|     join(extensionPath, "dist", "esbuild.wasm"),
+     26|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/test-mdmark-style.test.ts > test_stage_plugin_tests
+AssertionError: expected 'import { test } from "claude-code/tes…' to contain 'helper-mark-948'
+
+- Expected
++ Received
+
+- helper-mark-948
++ import { test } from "claude-code/testing";
++ import { helperMark } from "../../../helper.ts";
++ test("a", () => <box>{helperMark()}</box>);
++
+
+ ❯ tests/unit/scripts/test-mdmark-style.test.ts:50:19
+     48|   expect(await readdir(join(staged, "tests"))).toContain("a.test.tsx");
+     49|   const bundled = await readFile(join(staged, "tests/a.test.tsx"), "ut…
+     50|   expect(bundled).toContain("helper-mark-948");
+       |                   ^
+     51|   const imports = [...bundled.matchAll(/from\s+"([^"]+)"/g)].map(
+     52|     (match) => match[1],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/reply.test.ts > test_render_reply_when_disabled
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderReply src/mdmark-style/reply.tsx:715:22
+ ❯ tests/unit/src/mdmark-style/reply.test.ts:106:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/reply.test.ts > test_render_reply_when_over_limit
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderReply src/mdmark-style/reply.tsx:715:22
+ ❯ tests/unit/src/mdmark-style/reply.test.ts:123:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/reply.test.ts > test_render_reply_when_settings_broken
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderReply src/mdmark-style/reply.tsx:715:22
+ ❯ tests/unit/src/mdmark-style/reply.test.ts:135:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/reply.test.ts > test_render_fold_when_other_block
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderReply src/mdmark-style/reply.tsx:715:22
+ ❯ tests/unit/src/mdmark-style/reply.test.ts:374:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_load_glossary
+TypeError: Cannot destructure property 'configPath' of 'options' as it is undefined.
+ ❯ loadGlossary src/mdmark-style/terms.ts:176:11
+    174|   options: { configPath: string };
+    175| }): Promise<Glossary> => {
+    176|   const { configPath } = options;
+       |           ^
+    177|   const raw = await readYaml({ $, path: configPath });
+    178|   const config: CliConfig = typeof raw === "object" && raw !== null ? …
+ ❯ loadFixtureGlossary tests/unit/src/mdmark-style/terms.test.ts:12:10
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:18:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_load_glossary_when_missing
+AssertionError: expected error to be instance of GlossaryError
+
+- Expected:
+[Function GlossaryError]
+
++ Received:
+TypeError {
+  "message": "Cannot destructure property 'configPath' of 'options' as it is undefined.",
+}
+
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:33:4
+     31|   await expect(
+     32|     loadGlossary($, { configPath: GLOSSARY_CONFIG }),
+     33|   ).rejects.toThrow(GlossaryError);
+       |    ^
+     34|   await expect(
+     35|     loadGlossary($, { configPath: GLOSSARY_CONFIG }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_match_terms
+TypeError: Cannot destructure property 'configPath' of 'options' as it is undefined.
+ ❯ loadGlossary src/mdmark-style/terms.ts:176:11
+    174|   options: { configPath: string };
+    175| }): Promise<Glossary> => {
+    176|   const { configPath } = options;
+       |           ^
+    177|   const raw = await readYaml({ $, path: configPath });
+    178|   const config: CliConfig = typeof raw === "object" && raw !== null ? …
+ ❯ loadFixtureGlossary tests/unit/src/mdmark-style/terms.test.ts:12:10
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:43:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_match_terms_when_excluded
+TypeError: Cannot destructure property 'configPath' of 'options' as it is undefined.
+ ❯ loadGlossary src/mdmark-style/terms.ts:176:11
+    174|   options: { configPath: string };
+    175| }): Promise<Glossary> => {
+    176|   const { configPath } = options;
+       |           ^
+    177|   const raw = await readYaml({ $, path: configPath });
+    178|   const config: CliConfig = typeof raw === "object" && raw !== null ? …
+ ❯ loadFixtureGlossary tests/unit/src/mdmark-style/terms.test.ts:12:10
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:57:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_match_terms_when_glossary_table
+TypeError: Cannot destructure property 'configPath' of 'options' as it is undefined.
+ ❯ loadGlossary src/mdmark-style/terms.ts:176:11
+    174|   options: { configPath: string };
+    175| }): Promise<Glossary> => {
+    176|   const { configPath } = options;
+       |           ^
+    177|   const raw = await readYaml({ $, path: configPath });
+    178|   const config: CliConfig = typeof raw === "object" && raw !== null ? …
+ ❯ loadFixtureGlossary tests/unit/src/mdmark-style/terms.test.ts:12:10
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:77:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/terms.test.ts > test_load_glossary_skips_alias_row
+TypeError: Cannot destructure property 'configPath' of 'options' as it is undefined.
+ ❯ loadGlossary src/mdmark-style/terms.ts:176:11
+    174|   options: { configPath: string };
+    175| }): Promise<Glossary> => {
+    176|   const { configPath } = options;
+       |           ^
+    177|   const raw = await readYaml({ $, path: configPath });
+    178|   const config: CliConfig = typeof raw === "object" && raw !== null ? …
+ ❯ tests/unit/src/mdmark-style/terms.test.ts:101:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/user-message.test.ts > test_render_user_message
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderUserMessage src/mdmark-style/user-message.tsx:385:22
+ ❯ tests/unit/src/mdmark-style/user-message.test.ts:74:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/user-message.test.ts > test_render_user_message_when_no_term
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderUserMessage src/mdmark-style/user-message.tsx:385:22
+ ❯ tests/unit/src/mdmark-style/user-message.test.ts:114:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/user-message.test.ts > test_render_user_message_when_not_composer
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderUserMessage src/mdmark-style/user-message.tsx:385:22
+ ❯ tests/unit/src/mdmark-style/user-message.test.ts:130:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/user-message.test.ts > test_render_user_message_when_glossary_unreadable
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderUserMessage src/mdmark-style/user-message.tsx:385:22
+ ❯ tests/unit/src/mdmark-style/user-message.test.ts:148:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  |unit| tests/unit/src/mdmark-style/user-message.test.ts > test_render_user_message_when_settings_broken
+TypeError: Cannot read properties of undefined (reading 'env')
+ ❯ settingsPath src/mdmark-style/settings.ts:117:25
+    115| /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~…
+    116| export const settingsPath = async ($: SettingsEngine): Promise<string>…
+    117|   const home = (await $.env.get("HOME")) ?? "";
+       |                         ^
+    118|   const given = await $.env.get("MDMARK_STYLE_CONFIG");
+    119|   if (given !== undefined && given !== "") {
+ ❯ readSettings src/mdmark-style/settings.ts:330:22
+ ❯ renderUserMessage src/mdmark-style/user-message.tsx:385:22
+ ❯ tests/unit/src/mdmark-style/user-message.test.ts:166:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension_when_tests
+ FAIL  |unit| tests/unit/vscode/src/export/dist.test.ts > test_extension_bundle_keeps_dynamic_import
+Error: Build failed with 1 error:
+src/extensions-bundle.ts:3:25: ERROR: Could not resolve "esbuild-wasm/lib/browser.js"
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
+ ❯ node_modules/esbuild/lib/main.js:1211:25
+ ❯ runOnEndCallbacks node_modules/esbuild/lib/main.js:1592:45
+ ❯ buildResponseToResult node_modules/esbuild/lib/main.js:1209:7
+ ❯ node_modules/esbuild/lib/main.js:1236:16
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+
+ Test Files  7 failed | 352 passed (359)
+      Tests  19 failed | 3351 passed | 2 skipped (3372)
+   Start at  13:26:18
+   Duration  47.01s (worker 82%, tests 10%, import 5%, transform 3%)
+
+exit=1
+
+$ (cd vscode && npm ci)
+$ npx vitest run --project 'unit*' tests/unit/vscode/scripts/build.test.ts tests/unit/vscode/src/export/dist.test.ts tests/unit/vscode/src/extensions-bundle.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-mdmark-style-integration-test-validate-and-imports
+
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  13:27:39
+   Duration  2.36s (tests 99%)
+

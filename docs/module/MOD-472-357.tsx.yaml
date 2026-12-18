@@ -145,15 +145,11 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: params
-        type: '{ $: RenderEngine; options: { settings: StyleSettings; text: string } }'
-        required: true
-        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
-      - name: params.$
+      - name: $
         type: RenderEngine
         required: true
-        description: Claude Code のエンジンのインターフェース
-      - name: params.options
+        description: Claude Code のエンジンのインターフェース。オブジェクトに入れず先頭の引数で受ける（[mod.tsx](id:MOD-472-351) の `notes` のビルド）
+      - name: options
         type: '{ settings: StyleSettings; text: string }'
         required: true
         description: 重ねた設定とメッセージの Markdown
@@ -170,7 +166,6 @@ functions:
     refs:
       - IF-472-45#exceptions
       - IF-472-46#exceptions
-    status: planned
   - name: renderFootnotes
     title: 脚注の一覧を描く
     kind: 関数

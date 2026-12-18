@@ -1,0 +1,79 @@
+# Claude Code 2.1.352 (Claude Code)
+# 結合テストを 1 つずつ esbuild でまとめて tests/ へ書き込んで実行した（mod.js は develop のまま）
+$ npx esbuild {テスト} --bundle --format=esm --platform=node --jsx=preserve --external:claude-code --external:'claude-code/*' --outfile=/tmp/pr949-poc/mdmark-style/tests/{テストのファイル名}
+$ claude plugin test /tmp/pr949-poc/mdmark-style
+Testing the mod in /tmp/pr949-poc/mdmark-style
+
+tests/inject-marker-guide.test.ts:
+(fail) test_normal [140.56ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_cleared [305.85ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_injection_disabled [239.78ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_error_when_config_unreadable [293.99ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+
+tests/mark-user-terms.test.tsx:
+(fail) test_normal [352.62ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_glossary_not_set [288.37ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_hover_card_disabled [390.15ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_no_term [278.57ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_error_when_glossary_unreadable [153.10ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+
+tests/render-reply.test.tsx:
+(fail) test_normal [222.17ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_part_disabled [118.62ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_assistant_not_targeted [154.24ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_table_wider_than_viewport [207.70ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_code_decorated [151.60ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_fold_pressed [99.05ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_tree_over_limit [142.16ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_error_when_glossary_unreadable [191.40ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_error_when_config_unreadable [128.02ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_document_parts [146.77ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_row_detail_pressed [100.24ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_document_part_disabled [135.18ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_tree_unreadable [140.44ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_section_closed [183.51ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_normal_when_legacy_marker [111.92ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+
+tests/screen.test.tsx:
+(fail) test_reply_elements [429.27ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_reply_elements_when_parts_disabled [328.59ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_term_elements [166.72ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_term_elements_when_footnote_and_card_disabled [158.86ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_user_band_when_light_theme [211.37ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_document_part_elements [143.80ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+(fail) test_document_part_elements_when_parts_disabled [137.28ms]
+  HooksError: mdmark-style: hooks module did not load: /tmp/pr949-poc/mdmark-style/hooks/mod/mod.js:25774: register is exported as "register", which is not a function declared at the top of this file; $ is always spelled $.noun.event(...) at the call site, on is always on("<event>", hook), and next.to always next.to(e, "<tier>")
+
+ 0 pass
+ 31 fail
+Ran 31 tests across 4 files. [2.40s]
