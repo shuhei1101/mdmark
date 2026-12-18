@@ -9,7 +9,7 @@ constants:
     summary: '`ubuntu-latest` で、既定のブランチの取得 → Node 24 と npm 11.5.1 以上 → `node scripts/npm-package.ts check-target` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動し、`$RUNNER_TEMP/test-registry.npmrc` に `//127.0.0.1:{port}/:_authToken=dummy` を記載する → `git archive {tag} dist` で一時フォルダへ取り出し → `node scripts/npm-package.ts prepare --channel release --check-only` → `node scripts/npm-package.ts prepare --channel release` →（`published=false` の場合）`npm publish {out} --tag {dist_tag} --registry {registry}` → 失敗の通知 → 成果物のアップロードを実行する'
     entries:
       - key: on
-        value: "`push.tags: ['v*.*.*']` と `workflow_dispatch.inputs`（`tag`・`version`・`failure_label`・`test_registry`・`seed_versions`）"
+        value: "`push.tags: ['v[0-9]+.[0-9]+.[0-9]+']` と `workflow_dispatch.inputs`（`tag`・`version`・`failure_label`・`test_registry`・`seed_versions`）"
       - key: permissions
         value: '`contents: read`、`issues: write`、`id-token: write`'
       - key: concurrency

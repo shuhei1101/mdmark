@@ -5,7 +5,7 @@ aliases:
   - .github/workflows/npm-publish.yml
 entry:
   kind: trigger
-  value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v*.*.*']` と、手動の起動 `workflow_dispatch`）"
+  value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v[0-9]+.[0-9]+.[0-9]+']` と、手動の起動 `workflow_dispatch`）"
 lead: バージョンのタグの `dist/` と既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: read`・`issues: write`・`id-token: write`'
 idempotent: true
@@ -18,7 +18,7 @@ request:
     location: argument
     default: なし（`push` での起動はその push のタグ `github.ref_name`）
     description: 公開するタグ。そのタグの commit の `dist/` を公開する
-    notes: '`on.workflow_dispatch.inputs.tag` の `type: string`。手動の起動で空なら失敗にする。テストは `v*.*.*` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する'
+    notes: '`on.workflow_dispatch.inputs.tag` の `type: string`。手動の起動で空なら失敗にする。テストは `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する'
   - name: version
     type: 文字列
     required: false

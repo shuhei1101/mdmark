@@ -4,7 +4,7 @@ name: npm-publish
 on:
   push:
     tags:
-      - "v*.*.*"
+      - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
     inputs:
       tag:
@@ -50,7 +50,8 @@ jobs:
     runs-on: ubuntu-latest
     # 入力は run に直接記載せず、環境変数で参照する
     env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+      # 手動の起動はタグの入力のみを使用し、空なら step「公開先とタグを検証する」で失敗にする
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || (github.event_name != 'workflow_dispatch' && github.ref_name || '') }}
       INPUT_VERSION: ${{ inputs.version }}
       FAILURE_LABEL: ${{ inputs.failure_label || '確認:task-planner' }}
       TEST_REGISTRY: ${{ inputs.test_registry || 'none' }}

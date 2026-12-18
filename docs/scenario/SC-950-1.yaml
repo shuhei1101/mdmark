@@ -23,7 +23,7 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 公開するタグ
-        description: テスト用の registry に無いバージョンのテスト用のタグ。名前はタグの push のトリガー（`v*.*.*`）に該当しないもの（例 `e2e-npm-{連番}`）にする。タグの commit の `dist/` はそのバージョンでビルドしたもの
+        description: テスト用の registry に無いバージョンのテスト用のタグ。名前はタグの push のトリガー（`v[0-9]+.[0-9]+.[0-9]+`）に該当しないもの（例 `e2e-npm-{連番}`）にする。タグの commit の `dist/` はそのバージョンでビルドしたもの
         notes: テスト用の registry には、そのタグより小さいバージョンが 1 つ公開済みで `dist-tags.latest` になっている
       - name: Mock
         description: workflow を、テスト用のタグとテスト用の registry を入力にして手動で起動し、npm の registry をテスト用の registry に差し替える。jsDelivr の取得は、テスト用の registry のパッケージの中身を同じパスで返却する手元の配信で代役にする
@@ -111,7 +111,7 @@ scenarios:
   - name: 異常シナリオ（配布物のバージョンがタグと合わない）
     setup:
       - name: 配布物の合わないタグ
-        description: テスト用のタグ（正常シナリオと同じく `v*.*.*` に該当しない名前）で、タグの commit の `dist/` が別のバージョン（develop のビルドなど）でビルドされたもの
+        description: テスト用のタグ（正常シナリオと同じく `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前）で、タグの commit の `dist/` が別のバージョン（develop のビルドなど）でビルドされたもの
       - name: Mock
         description: workflow を、テスト用のタグ・テスト用のラベル・テスト用の registry を入力にして手動で起動する
         notes: 共有の `確認:task-planner` の Issue を起票しない
@@ -138,7 +138,7 @@ scenarios:
   - name: 異常シナリオ（公開が失敗する）
     setup:
       - name: 公開するタグ
-        description: テスト用の registry に無いバージョンのテスト用のタグ（正常シナリオと同じく `v*.*.*` に該当しない名前）
+        description: テスト用の registry に無いバージョンのテスト用のタグ（正常シナリオと同じく `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前）
       - name: Mock
         description: workflow を、テスト用のタグ・テスト用のラベルと、公開を拒否するテスト用の registry を入力にして手動で起動する
         notes: 失敗の Issue が open のままもう一度起動すると、起票せずに open の Issue へコメントする
