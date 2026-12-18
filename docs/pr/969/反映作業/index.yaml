@@ -19,9 +19,9 @@ npm-publish.yml の trusted publisher の作り直し:
   時期: マージの後
   回数: 1 回限り
   可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
+  疎通確認: 公開ドキュメントのサイトの読み込み先の確認/疎通確認.py
+  実行: 公開ドキュメントのサイトの読み込み先の確認/実行.py
+  確認: 公開ドキュメントのサイトの読み込み先の確認/確認.py
   切り戻し: null
   失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返す
   確認方法: gh api repos/shuhei1101/mdmark/pages/builds/latest の commit が「公開ドキュメントのサイトの読み込み先を {バージョン} にする」の commit で、https://shuhei1101.github.io/mdmark/ の HTML の配布物の CSS と data-mdmark-url が https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/ を指し、その URL の index.js と index.css が 200 を返却する
