@@ -7,7 +7,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図を持つ Markdown を 1 つ配置したフォルダ。`mdmark.version` は既定の `latest`
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。GitHub のタグ一覧は `v0.7.0`・`v0.6.0`・`vscode-v0.1.0` を返却する代役
+        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。npm の registry は `@shuhei_nishikawa/mdmark` の `dist-tags.latest` に `0.7.0`、`dist-tags.develop` に `0.8.0-develop.gabc1234` を返却する代役
     flow: |-
       <!-- map -->
 
@@ -16,14 +16,14 @@ scenarios:
         actor W as 文書の作成者
         participant ED as エディタ（VS Code）
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as プレビュー（Webview）
         participant CDN as jsDelivr
         W->>ED: Shift+Alt+D を押す
         ED->>EX: mdmark.openPreviewToSide
-        EX->>GH: タグ一覧を取る
-        GH-->>EX: v0.7.0・v0.6.0・vscode-v0.1.0
-        EX->>EX: vX.Y.Z の最新 v0.7.0 を選び、前回のバージョンとして残す
+        EX->>R: dist-tags を取る
+        R-->>EX: latest 0.7.0・develop 0.8.0-develop.gabc1234
+        EX->>EX: dist-tags.latest の 0.7.0 を v0.7.0 として選び、前回のバージョンとして残す
         EX->>PV: 横の列にパネルを開く
         PV->>CDN: v0.7.0 の配布物を読み込む
         CDN-->>PV: dist/index.js・dist/index.css
@@ -37,7 +37,7 @@ scenarios:
     expected:
       - Markdown のエディタの横の列にプレビューのパネルが開く
       - パネルに見出し・表・注意書き・map の構成図が mdmark で描かれる
-      - 読み込んだ配布物のバージョンが `v0.7.0` で、`vscode-v0.1.0` を選んでいない
+      - 読み込んだ配布物の URL が jsDelivr の `npm/@shuhei_nishikawa/mdmark@0.7.0/` の `dist/index.js`・`dist/index.css`
       - 前回のバージョンとして `v0.7.0` が拡張機能の状態に残る
     test: test_normal
   - name: 正常シナリオ（同じ列に開く）
@@ -70,7 +70,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ。ワークスペースの設定で `mdmark.version` を `v0.6.0` にする
       - name: Mock
-        description: 正常シナリオと同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常シナリオと同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -88,17 +88,17 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 読み込んだ配布物のバージョンが `v0.6.0`
-      - タグ一覧の代役が 1 回も呼ばれない
+      - 読み込んだ配布物の URL が jsDelivr の `npm/@shuhei_nishikawa/mdmark@0.6.0/` で始まる
+      - registry の代役が 1 回も呼ばれない
     test: test_normal_when_version_pinned
-  - name: 正常シナリオ（タグ一覧を取れない）
+  - name: 正常シナリオ（registry を取れない）
     setup:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: 前回のバージョン
         description: 拡張機能の状態に前回のバージョン `v0.6.0` が残っている
       - name: Mock
-        description: タグ一覧の代役は応答しない（待ちの上限まで返却しない）。配布物は正常シナリオと同じ
+        description: registry の代役は応答しない（待ちの上限まで返却しない）。配布物は正常シナリオと同じ
     flow: |-
       <!-- map -->
 
@@ -106,11 +106,11 @@ scenarios:
       sequenceDiagram
         actor W as 文書の作成者
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
-        EX->>GH: タグ一覧を取る
-        GH--xEX: 待ちの上限まで応答なし
+        EX->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
         EX->>EX: 前回のバージョン v0.6.0 を使用する
         EX->>PV: v0.6.0 でパネルを開く
         PV-->>W: 描いた文書を表示
@@ -120,13 +120,13 @@ scenarios:
     expected:
       - 読み込んだ配布物のバージョンが前回のバージョンの `v0.6.0`
       - パネルに描けない理由は出ない
-    test: test_normal_when_tags_unreachable
+    test: test_normal_when_registry_unreachable
   - name: 異常シナリオ（配布物を読み込めない）
     setup:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。タグ一覧は正常シナリオと同じ
+        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。registry は正常シナリオと同じ
     flow: |-
       <!-- map -->
 
@@ -182,7 +182,7 @@ scenarios:
       - name: 前回のバージョン
         description: 拡張機能の状態に前回のバージョンが無い（初めて開く）
       - name: Mock
-        description: タグ一覧の代役は応答しない
+        description: registry の代役は応答しない
     flow: |-
       <!-- map -->
 
@@ -190,18 +190,18 @@ scenarios:
       sequenceDiagram
         actor W as 文書の作成者
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
-        EX->>GH: タグ一覧を取る
-        GH--xEX: 待ちの上限まで応答なし
+        EX->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
         EX->>PV: バージョンを決められないことを通知してパネルを開く
         PV-->>W: 描けない理由と「リロード」のボタンを表示
       ```
 
       <!-- /map -->
     expected:
-      - パネルに、バージョンを決められない（タグ一覧を取れず前回のバージョンも無い）ことを示す理由と「リロード」のボタンが出る
+      - パネルに、バージョンを決められない（registry の dist-tags を取れず前回のバージョンも無い）ことを示す理由と「リロード」のボタンが出る
       - 配布物の要求が 0 件
     test: test_error_when_version_undecidable
   - name: 正常シナリオ（範囲のスクリプトと CSS）
@@ -486,7 +486,7 @@ scenarios:
       - name: 前回のバージョン
         description: 拡張機能の状態に前回のバージョン `v0.6.0` が残っている
       - name: Mock
-        description: 正常シナリオと同じ。配布物を配る手元のサーバーは `@develop` の URL にもこのブランチでビルドした配布物を返却する。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常シナリオと同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -494,19 +494,22 @@ scenarios:
       sequenceDiagram
         actor W as 文書の作成者
         participant EX as 拡張機能
+        participant R as npm の registry
         participant PV as プレビュー（Webview）
         participant CDN as jsDelivr
         W->>EX: プレビューを横に開く
-        EX->>PV: develop でパネルを開く
-        PV->>CDN: develop の配布物を読み込む
+        EX->>R: dist-tags を取る
+        R-->>EX: develop 0.8.0-develop.gabc1234
+        EX->>PV: 0.8.0-develop.gabc1234 でパネルを開く
+        PV->>CDN: 0.8.0-develop.gabc1234 の配布物を読み込む
         CDN-->>PV: dist/index.js・dist/index.css
         PV-->>W: 描いた文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - 読み込んだ配布物の URL が `@develop` の `dist/index.js`・`dist/index.css`
-      - タグ一覧の代役が 1 回も呼ばれない
+      - 読み込んだ配布物の URL が jsDelivr の `npm/@shuhei_nishikawa/mdmark@0.8.0-develop.gabc1234/` の `dist/index.js`・`dist/index.css`
+      - registry の代役が 1 回呼ばれる
       - 前回のバージョンが `v0.6.0` のまま
     test: test_normal_when_develop
   - name: 正常シナリオ（既にプレビューを開いている）
@@ -625,6 +628,35 @@ scenarios:
       - '`b.md` へ切り替えた後、導入のセクションが閉じ、map の図のグループが開いている'
       - '`a.md` へ戻した後、導入のセクションが開き、map の図のグループが閉じている'
     test: test_normal_when_switched_back
+  - name: 異常シナリオ（develop のバージョンを決められない）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ。ワークスペースの設定で `mdmark.version` を `develop` にする
+      - name: 前回のバージョン
+        description: 拡張機能の状態に前回のバージョン `v0.6.0` が残っている
+      - name: Mock
+        description: registry の代役は応答しない（待ちの上限まで返却しない）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant R as npm の registry
+        participant PV as プレビュー（Webview）
+        W->>EX: プレビューを横に開く
+        EX->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
+        EX->>PV: バージョンを決められないことを通知してパネルを開く
+        PV-->>W: 描けない理由と「リロード」のボタンを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - パネルに、バージョンを決められないことを示す理由と「リロード」のボタンが出る
+      - 前回のバージョン `v0.6.0`（latest で決めたバージョン）で代用せず、配布物の要求が 0 件
+    test: test_error_when_develop_undecidable
 lead: 文書の作成者が、VS Code で開いている Markdown の横に、mdmark で描いたプレビューを開く。拡張機能は読み込む mdmark のバージョンを決め、jsDelivr の版付きの URL から配布物を読み込んで描く。
 primary_actor: 文書の作成者
 stakeholders:

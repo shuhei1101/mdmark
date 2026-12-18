@@ -163,8 +163,37 @@ scenarios:
       - 指定したラベルを付けた Issue が 1 件起票され、本文に失敗した実行の URL とタグがある
       - workflow の実行が失敗で終わる
     test: test_error_when_publish_failed
+  - name: 正常シナリオ（公開が registry の照会にまだ反映されていない）
+    setup:
+      - name: 公開済みのタグ
+        description: 正常シナリオと同じく公開したテスト用のタグ
+      - name: Mock
+        description: 公開を受け付けた後も、パッケージの照会（`GET /{package}`）にそのバージョンを返却しない（パッケージが未公開なら 404 を返却する）テスト用の registry。同じバージョンの公開は、本物の registry と同じく拒否する
+        notes: 公開の直後に、照会が公開したバージョンを返却するまで数分かかる本物の registry の代役。workflow を同じタグを入力にしてもう一度手動で起動する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as npm の registry
+        D->>GA: 公開した直後のタグを指定して workflow を手動で起動する
+        GA->>R: タグのバージョンがあるかを問い合わせる
+        R-->>GA: まだ無い（反映前）
+        GA->>R: タグのバージョンを公開する
+        R-->>GA: 同じバージョンは公開済みとして拒否
+        GA-->>D: 公開済みとして成功で終える
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行が成功で終わる
+      - テスト用の registry のそのバージョンの中身と `dist-tags` が、起動の前と同じ
+      - 失敗の Issue は起票されない
+    test: test_normal_when_publish_not_yet_visible
 notes:
-  適用した観点: ユースケース要件の観点『新規』のうち、一意性（同じバージョンは公開し直せない）・送信時の検証（配布物のバージョンとタグの照合）・二重送信の防止（公開済みなら公開しない）・作成権限（公開の認証）・失敗時のフィードバック（失敗の Issue）を適用した。
+  適用した観点: ユースケース要件の観点『新規』のうち、一意性（同じバージョンは公開し直せない）・送信時の検証（配布物のバージョンとタグの照合）・二重送信の防止（公開済みなら公開しない。registry の照会に公開が反映される前の再実行も含む）・作成権限（公開の認証）・失敗時のフィードバック（失敗の Issue）を適用した。
 refs:
   - SC-805-2#
   - SC-472-28#

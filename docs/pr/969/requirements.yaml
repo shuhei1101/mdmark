@@ -6,8 +6,8 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-28.yaml
-    impact: changed
-    detail: 公開ドキュメントのサイトが配布物を npm パッケージの完全なバージョンから読み込む
+    impact: none
+    detail: 公開ドキュメントのサイトは既存の正常シナリオ（npm の完全なバージョンを指定する）に該当する利用側のページで、シナリオの記述は変わらない
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-68.yaml
@@ -20,6 +20,11 @@ use_cases:
     detail: develop の配布物の再作成と同じ workflow で行う npm への公開の判定を変えるため、再作成の流れが壊れないことを確認する
     depends_on:
       - docs/scenario/SC-950-1.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: changed
+    detail: 拡張機能が読み込むバージョンを npm の registry の dist-tags で決め、配布物を jsDelivr の npm の完全なバージョンから読み込む。develop も dist-tags で決め、決められない場合は描けない理由を出す
+    depends_on: []
 docs:
   - page: docs/external-api/API-950-1.yaml
     new: false
