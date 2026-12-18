@@ -124,3 +124,6 @@ scope_out:
   - item: npm パッケージから CLI（`dist/cli.js`）を入れて起動すること
     reason: 起点 Issue がパッケージの中身を `dist/` と `LICENSE` に限り、実行時の依存を持たない。CLI は引き続き GitHub の参照から入れる
     plan: none
+  - item: 公開ドキュメントのサイト（`docs/_theme/_layouts/default.html`）が配布物を jsDelivr の gh の `@develop` から読み込む経路を npm へ移すこと
+    reason: 要望は npm への公開と公開ガイドの読み込み方で、サイトの読み込み先は含まない。npm の完全なバージョンを使用するには、今回の公開を前提に、静的なサイトで `dist-tags` を解決する方法を決める後続になる
+    plan: to_file
