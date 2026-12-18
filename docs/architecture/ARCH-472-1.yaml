@@ -257,14 +257,6 @@ external_systems:
       - IF-805-1#constraints[npm への公開]
     notes:
       事前確認: 一部済。ブラウザから `GET /{package}` を取得できることを 2026-12-18 に確認した（外部 API『npm registry』の動作確認）。公開は反映作業の既存のタグの公開で確認する
-  - name: AI Monitor
-    purpose: mdmark のバージョンのタグを打った後に、タグの時点の配布物リスト `config/distribution.yaml` と前のバージョンからの変更ファイルを分類に当て、配布物か配布先の反映作業が変わった使用するリポジトリへ追従 Issue を起票する。配布先は AI Monitor の設定 `projects[].distribution.targets` が持つ
-    direction: 受信のみ
-    protocol: AI Monitor の MCP ツール `notify_version_bump`（release PR の tester が呼ぶ）と GitHub の Issue
-    cost: 無料。配布先ごとに追従 Issue を 1 件起票する
-    status: planned
-    notes:
-      事前確認: 否。mdmark の処理は AI Monitor を呼ばず、配布物リストを配置するのみ。配布は次のタグの配布で確認する
 notes:
   フォルダの役割: |-
     | 場所 | 役割 | 利用側への届き方 |
