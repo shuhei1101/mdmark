@@ -35,6 +35,82 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-18T10:47:44.672576+00:00'
+  - page: docs/external-api/API-472-2.yaml
+    new: false
+    change: 配布物を読み込む jsDelivr の npm の URL を /npm/@shuhei_nishikawa/mdmark@{完全なバージョン} にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T10:51:12.741020+00:00'
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: jsDelivr・npm registry の外部システムと dist/ の届き方の npm のパッケージ名を @shuhei_nishikawa/mdmark にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T10:51:12.741020+00:00'
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: タグの公開の説明の npm のパッケージ名を @shuhei_nishikawa/mdmark にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T10:51:12.741020+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: npm-publish.yml の contents の npm パッケージ名を @shuhei_nishikawa/mdmark にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T10:51:12.741020+00:00'
+  - page: docs/guide/導入-配布物を読み込む.md
+    new: false
+    change: 読み込みの URL（npm/{パッケージ名}@）と registry の照会先を @shuhei_nishikawa/mdmark にする
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 公開関数の例の読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/導入-文書を描く.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/導入-差分を表示する.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/カスタマイズ-拡張を登録する.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/図を描く-固有の部品とCSSを適用する.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/記載する-本文を部品で組む.mark.md
+    new: false
+    change: 読み込みの URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
+  - page: docs/guide/files.yml
+    new: false
+    change: 『配布物を読み込む』の行の description の npm のパッケージ名を @shuhei_nishikawa/mdmark にする
+    status: todo
+  - page: config/distribution.yaml
+    new: false
+    change: 配布先の読み込み先の jsDelivr の URL を npm/@shuhei_nishikawa/mdmark@ にする
+    status: todo
 scope_out:
   - item: 公開ドキュメントのサイトが配布物を npm から読み込む経路への移行
     reason: 要望に含まれない。この PR の公開を前提にした後続
