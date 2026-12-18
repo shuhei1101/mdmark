@@ -1147,7 +1147,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   await enter.click();
   const params = () =>
     new URL(page.url()).searchParams.toString().split("&").sort();
-  await expect(params()).resolves.toEqual(["keep=1", "map-1=place"]);
+  expect(params()).toEqual(["keep=1", "map-1=place"]);
   // 実行: 文書の一覧で b.md へ移る
   await page.locator('.zq-bundle-side .zq-doc-list a[href="#/b.md"]').click();
   await waitForTitle({ page, title: "B" });
@@ -1155,7 +1155,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   await page
     .locator('article figure[data-diagram="map"] [data-group-enter="place"]')
     .waitFor({ timeout: 60_000 });
-  await expect(params()).resolves.toEqual(["keep=1"]);
+  expect(params()).toEqual(["keep=1"]);
   await expect(
     page
       .locator('article figure[data-diagram="map"] [data-tool="back"]')

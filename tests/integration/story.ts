@@ -1,7 +1,6 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
-import { unchecked } from "../unchecked.ts";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
 
@@ -408,18 +407,26 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
     });
 };
 
+/** ページに読み込んだ axe-core の、使用する関数だけの型 */
+type Axe = {
+  run: (...args: [context: Element, options: object]) => Promise<{
+    violations: Array<{
+      nodes: Array<{ target: string[]; failureSummary?: string }>;
+    }>;
+  }>;
+};
+
 /** ページに axe-core を読み込み、図の中身（`.mdmark-diagram-stage`）の target-size の違反の要素（`target` のセレクタ）を返却する */
 export const targetSizeViolations = async (page: Page): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async () => {
-    const axe: {
-      run: (...args: [context: Element, options: object]) => Promise<{
-        violations: Array<{
-          nodes: Array<{ target: string[]; failureSummary?: string }>;
-        }>;
-      }>;
-    } = unchecked(Reflect.get(window, "axe"));
+    const axe: unknown = Reflect.get(window, "axe");
+    const isAxe = (value: unknown): value is Axe =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof Reflect.get(value, "run") === "function";
+    if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
     const result = await axe.run(stage, {

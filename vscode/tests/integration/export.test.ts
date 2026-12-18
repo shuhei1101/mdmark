@@ -936,15 +936,10 @@ suite("PDF に印刷", () => {
     const path = join(workspaceDir(), "docs", "guide.html");
     const exported = await openExported({ path, setup: recordPrint });
     try {
-      await exported.page.waitForFunction(
-        () =>
-          Number(
-            valueAt({
-              value: Reflect.get(window, "__prints"),
-              path: ["length"],
-            }),
-          ) > 0,
-      );
+      await exported.page.waitForFunction(() => {
+        const prints: unknown = Reflect.get(window, "__prints");
+        return Array.isArray(prints) && prints.length > 0;
+      });
       await sleep(500);
       const calls = await prints(exported.page);
       assert.strictEqual(calls.length, 1);

@@ -4822,7 +4822,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
   expect(inner.bottom).toBeLessThanOrEqual(box.bottom);
   // グラフの項目にフォーカスして Esc: ツールチップだけが閉じる
   const info = find({
-    type: HTMLElement,
+    type: SVGElement,
     el: dialog,
     selector: ".mdmark-diagram-item-hit",
   });
@@ -4911,7 +4911,7 @@ test("test_normal_when_diagram_tooltip", async () => {
     selector: '.mdmark-diagram-label.has-tip[data-wire="user->classify"]',
   });
   const hit = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: figure,
     selector: '.map-wire-hit[data-wire="user->classify"]',
   });
@@ -16946,7 +16946,7 @@ test("test_normal_when_diagram_placement_top", async () => {
   );
   await userEvent.unhover(nodeMark);
   const message = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: seq,
     selector: '.map-wire-hit[data-message="0"]',
   });
@@ -20168,7 +20168,7 @@ test("test_normal_when_column_resized", async () => {
     count: 3,
   });
   const { heads, handles } = resizeParts(first);
-  const [nameHandle, noteHandle] = itemsOf({ list: handles, count: 2 });
+  const [nameHandle, noteHandle] = itemsOf({ list: handles, count: 3 });
   // 検証: つまみの属性
   for (const handle of handles) {
     expect(handle.getAttribute("role")).toBe("separator");
@@ -21958,7 +21958,7 @@ test("test_normal_when_map_flowchart_drawn", async () => {
     );
   // 検証: 線にポインターを当てると、ほかが薄くなり印が流れる
   const hit = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: figure,
     selector: '.map-wire-hit[data-wire="mount->marker"]',
   });
@@ -22741,7 +22741,7 @@ test("test_normal_when_map_items_selected", async () => {
     });
   const hit = (id: string) =>
     find({
-      type: SVGPathElement,
+      type: SVGElement,
       el: flow(),
       selector: `.map-wire-hit[data-wire="${id}"]`,
     });
@@ -22857,7 +22857,7 @@ test("test_normal_when_map_items_selected", async () => {
   );
   expect(seqReset()).toBe(true);
   find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: seq(),
     selector: '.map-wire-hit[data-message="1"]',
   }).dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -24163,7 +24163,7 @@ test("test_normal_when_map_terms", async () => {
   ).toBe("補足");
   // 検証: 説明を持つメッセージの線の押せる帯にポインターを当てると、説明のツールチップが出る
   const hit = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: seq,
     selector: '.map-wire-hit[data-message="1"]',
   });
@@ -27467,7 +27467,7 @@ test("test_normal_when_map_annotations", async () => {
   await userEvent.unhover(mark);
   // 検証: 説明を持たない線にも押せる帯があり、ツールチップは注記の区分だけ
   const hit = find({
-    type: HTMLElement,
+    type: SVGElement,
     el: figure,
     selector: '.map-wire-hit[data-wire="e1"]',
   });
@@ -27546,13 +27546,13 @@ test("test_normal_when_map_hints_off", async () => {
   expect(map.querySelector(".map-mindmap-item")).not.toBeNull();
   expect(map.querySelector(".mdmark-diagram-info")).toBeNull();
   const wire = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: flow,
     selector: '.map-wire-hit[data-wire="e1"]',
   });
   expect(wire.hasAttribute("aria-describedby")).toBe(false);
   const message = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: seq,
     selector: '.map-wire-hit[data-message="0"]',
   });
@@ -31505,7 +31505,7 @@ test("test_normal_when_map_fullscreen", async () => {
   });
   // 検証: 線にポインターを乗せると、ほかが薄くなりデータの印が進む
   const hit = find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: modal,
     selector: ".map-wire-hit[data-wire]",
   });
@@ -31676,7 +31676,7 @@ test("test_normal_when_map_fullscreen", async () => {
     selector: "figure.mdmark-diagram",
   });
   find({
-    type: SVGPathElement,
+    type: SVGElement,
     el: erModal,
     selector: '.map-wire-hit[data-wire="r1"]',
   }).dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));

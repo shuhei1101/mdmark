@@ -3,7 +3,6 @@ import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
 import { arrayContaining, textMatching } from "../../matchers.ts";
-import { unchecked } from "../../unchecked.ts";
 import {
   contrastRatio,
   countColorPixels,
@@ -2393,6 +2392,15 @@ test("test_columns_button_a", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
+/** ページに読み込んだ axe-core の、使用する関数だけの型 */
+type Axe = {
+  run: (...args: [context: Element, options: object]) => Promise<{
+    violations: Array<{
+      nodes: Array<{ target: string[]; failureSummary?: string }>;
+    }>;
+  }>;
+};
+
 /** ページに axe-core を読み込み、表（`.mdmark-table`）の中の、指定したルールの違反の要素（`target` のセレクタ）を返却する */
 const tableAxeViolations = async ({
   page,
@@ -2404,13 +2412,12 @@ const tableAxeViolations = async ({
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
-    const axe: {
-      run: (...args: [context: Element, options: object]) => Promise<{
-        violations: Array<{
-          nodes: Array<{ target: string[]; failureSummary?: string }>;
-        }>;
-      }>;
-    } = unchecked(Reflect.get(window, "axe"));
+    const axe: unknown = Reflect.get(window, "axe");
+    const isAxe = (value: unknown): value is Axe =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof Reflect.get(value, "run") === "function";
+    if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
     const result = await axe.run(table, {

@@ -125,9 +125,12 @@ export const installRecorder = (): void => {
         options: { title: args[1], showOptions: args[2] },
       };
       injectClickRelay(panel.webview);
+      // テストのファイルごとに包むため、ほかのファイルの `postRaw` が送信するテストの操作のメッセージもここを通る。記録するのは拡張機能のメッセージだけにする
       panel.webview.postMessage = (message: unknown) => {
-        record.sent.push(checked({ value: message, is: isHostMessage }));
-        record.sentAt.push(Date.now());
+        if (isHostMessage(message)) {
+          record.sent.push(message);
+          record.sentAt.push(Date.now());
+        }
         return post(message);
       };
       const register = panel.webview.onDidReceiveMessage.bind(panel.webview);
