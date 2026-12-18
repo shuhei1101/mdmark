@@ -1,0 +1,50 @@
+/* #969 のモック: 狭い幅の目次を出すボタンと本文の最初の行の重なりを避ける配置の案（#960） */
+
+/* 文書の先頭を描く見本: 高さを抑えて最初の数行だけを出す */
+.phone[data-scene="top"] {
+  height: 300px;
+}
+
+/* 案 A: 本文の列の上にボタンの高さ（44px）を取り、最初の行をボタンの下から始める */
+.phone-body[data-reserve="top"] {
+  padding-block-start: calc(12px + 44px);
+}
+
+/* 案 B: ボタンを描く先の要素の右下の端へ移す */
+.toc-fab-size[data-place="bottom"] {
+  top: auto;
+  bottom: 12px;
+}
+
+/* 案 C: 最初の行の右端にボタンの幅だけの余白を取り、最初の行のみボタンを避けて折り返す */
+.toc-float-spacer {
+  float: right;
+  width: 44px;
+  height: 44px;
+  margin: -4px -4px 4px 8px;
+}
+
+/* 案ごとの見本を縦に並べるまとまり（文書の先頭とスクロール中） */
+.option-pair {
+  display: grid;
+  gap: 12px;
+}
+
+/* 案 B の見本: 右下のボタンと重ならないよう、操作の説明の札を左下に配置する */
+.phone:has(.toc-fab-size[data-place="bottom"]) .gesture-note {
+  right: auto;
+  left: 8px;
+}
+
+/* 実装の表の包み（.mdmark-table-scroll）と同じく、本文の幅いっぱいで横にスクロールする包み。
+   float の横に収まらず、ボタンの余白の下から始まる */
+.table-scroll-sample {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* 包みの中の見出し行と行は、本文の左右の余白へはみ出さない */
+.table-scroll-sample > .stuck-head,
+.table-scroll-sample > .table-rows {
+  margin-inline: 0;
+}

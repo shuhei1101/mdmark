@@ -11,7 +11,7 @@ flows:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図と `./images/figure.png` を持つ `docs/guide.md` を開いた状態。`mdmark.export.outputDir` は既定の空。`</script>` を含むコードブロックと、原本だけの目印の HTML コメント `<!-- 原本だけの目印 6 -->` を持つ
       - name: Mock
-        description: プレビューを開く.ts の正常系と同じ配信元とタグ一覧の代役。`showInformationMessage` は「ブラウザで開く」を返却する代役、`env.openExternal` は URL を記録する代役。書き出した HTML は Playwright の Chromium で file:// で開く
+        description: プレビューを開く.ts の正常系と同じ配信元と registry の代役。`showInformationMessage` は「ブラウザで開く」を返却する代役、`env.openExternal` は URL を記録する代役。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
       <!-- map -->
 
@@ -90,7 +90,7 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.lastVersion` は空
       - name: Mock
-        description: タグ一覧の代役は応えない。`showErrorMessage` は文字を記録する代役
+        description: registry の代役は応えない。`showErrorMessage` は文字を記録する代役
     flow: |-
       <!-- map -->
 
@@ -99,7 +99,7 @@ flows:
         participant U as 文書の作成者
         participant EX as 拡張機能
         U->>EX: mdmark.exportHtml
-        EX->>EX: タグ一覧を取れず前回のバージョンも無い
+        EX->>EX: registry の dist-tags を取れず前回のバージョンも無い
         EX->>U: 理由の通知
       ```
 
@@ -375,7 +375,7 @@ flows:
       - SC-472-6#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
-side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest` のときはタグ一覧を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
+side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
 callers:
   - SC-472-6#
 exclusivity: 同じ書き出す先への書き出しが重なったら、後に書き込み終えた内容が残る（一時ファイルから置き換えるため、書き込みかけは残らない）
@@ -398,7 +398,7 @@ exceptions:
     condition: 書き出す先に書き込めない
     notes: 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する
   - name: なし（バージョンを決められない）
-    condition: '`mdmark.version` が `latest` で、タグ一覧を取れず `mdmark.lastVersion` も無い'
+    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない'
     notes: 記載せずに、理由を `showErrorMessage` で出す
   - name: なし（aliases の YAML を使用できない）
     condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'

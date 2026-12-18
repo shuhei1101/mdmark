@@ -1,0 +1,399 @@
+$ npx vitest run --project "unit*" tests/unit/scripts/npm-package.test.ts tests/unit/scripts/fake-npm-registry.test.ts tests/unit/src/cli/versions.test.ts tests/unit/vscode/src/version.test.ts tests/unit/vscode/src/preview/html.test.ts
+# Red: fail は全て実装が無いこと（関数が無い・旧の URL と返却値）によるもの。pass の 30 件は変えていない既存のテスト
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-dist-npm-followups-and-side-toc-toggle
+
+ ❯ |unit| tests/unit/src/cli/versions.test.ts (11 tests | 3 failed) 56ms
+   × test_to_npm_version_release 19ms
+   × test_to_npm_version_develop 0ms
+   × test_to_npm_version_when_invalid 7ms
+ ❯ |unit| tests/unit/scripts/npm-package.test.ts (21 tests | 10 failed) 241ms
+   × test_publish_package 9ms
+   × test_publish_package_when_already_published 0ms
+   × test_publish_package_when_failed 0ms
+   × test_wait_for_published_version 0ms
+   × test_wait_for_published_version_when_timeout 0ms
+   × test_wait_for_published_version_when_error 0ms
+   × test_write_site_version 1ms
+   × test_write_site_version_when_missing 4ms
+   × test_write_site_version_when_unchanged 1ms
+   × test_write_site_version_when_invalid 5ms
+ ❯ |unit| tests/unit/vscode/src/preview/html.test.ts (7 tests | 1 failed) 133ms
+   × test_dist_url 110ms
+ ❯ |unit| tests/unit/vscode/src/version.test.ts (10 tests | 10 failed) 149ms
+   × test_fetch_dist_tags 117ms
+   × test_fetch_dist_tags_when_not_ok 0ms
+   × test_fetch_dist_tags_when_timeout 0ms
+   × test_fetch_dist_tags_when_invalid_value 0ms
+   × test_decide_version 1ms
+   × test_decide_version_when_pinned 21ms
+   × test_decide_version_when_fetch_failed 5ms
+   × test_decide_version_when_undecidable 0ms
+   × test_decide_version_when_develop 1ms
+   × test_decide_version_when_develop_undecidable 1ms
+ ❯ |unit| tests/unit/scripts/fake-npm-registry.test.ts (6 tests | 1 failed) 421ms
+   × test_fake_registry_when_lagging 73ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/fake-npm-registry.test.ts > test_fake_registry_when_lagging
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/unit/scripts/fake-npm-registry.test.ts:209:22
+    207|   // 検証
+    208|   expect(first.status).toBe(200);
+    209|   expect(get.status).toBe(404);
+       |                      ^
+    210|   expect(second.status).toBe(403);
+    211|   expect(await second.text()).toContain(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_publish_package
+TypeError: publishPackage is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:267:24
+    265|   const runCommand = createRunCommand({ exitCode: 0, output: "+ @shuhe…
+    266|   // 実行
+    267|   const result = await publishPackage({
+       |                        ^
+    268|     dir: "/tmp/npm-package",
+    269|     distTag: "latest",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_publish_package_when_already_published
+TypeError: publishPackage is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:299:24
+    297|   });
+    298|   // 実行
+    299|   const result = await publishPackage({
+       |                        ^
+    300|     dir: "/tmp/npm-package",
+    301|     distTag: "latest",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_publish_package_when_failed
+TypeError: publishPackage is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:318:5
+    316|   // 実行・検証
+    317|   await expect(
+    318|     publishPackage({
+       |     ^
+    319|       dir: "/tmp/npm-package",
+    320|       distTag: "latest",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_wait_for_published_version
+TypeError: waitForPublishedVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:350:25
+    348|   const sleep = vi.fn(() => Promise.resolve());
+    349|   // 実行
+    350|   const visible = await waitForPublishedVersion({
+       |                         ^
+    351|     registry: "http://127.0.0.1:1/",
+    352|     version: "0.0.2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_wait_for_published_version_when_timeout
+TypeError: waitForPublishedVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:375:25
+    373|   const timeoutMs = 480000;
+    374|   // 実行
+    375|   const visible = await waitForPublishedVersion({
+       |                         ^
+    376|     registry: "http://127.0.0.1:1/",
+    377|     version: "0.0.2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_wait_for_published_version_when_error
+TypeError: waitForPublishedVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:398:5
+    396|   // 実行・検証
+    397|   await expect(
+    398|     waitForPublishedVersion({
+       |     ^
+    399|       registry: "http://127.0.0.1:1/",
+    400|       version: "0.0.2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_write_site_version
+TypeError: writeSiteVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:429:19
+    427|   await writeFile(configPath, SITE_CONFIG);
+    428|   // 実行
+    429|   const changed = writeSiteVersion({
+       |                   ^
+    430|     configPath,
+    431|     version: "0.16.0-develop.gbbbbbbb",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_write_site_version_when_missing
+TypeError: writeSiteVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:453:19
+    451|   await writeFile(configPath, original);
+    452|   // 実行
+    453|   const changed = writeSiteVersion({ configPath, version: "0.16.0" });
+       |                   ^
+    454|   // 検証
+    455|   expect(changed).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_write_site_version_when_unchanged
+TypeError: writeSiteVersion is not a function
+ ❯ tests/unit/scripts/npm-package.test.ts:473:19
+    471|   const before = await stat(configPath);
+    472|   // 実行
+    473|   const changed = writeSiteVersion({
+       |                   ^
+    474|     configPath,
+    475|     version: "0.15.0-develop.gaaaaaaa",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_write_site_version_when_invalid
+AssertionError: expected [Function] to throw error including 'develop' but got 'writeSiteVersion is not a function'
+
+Expected: "develop"
+Received: "writeSiteVersion is not a function"
+
+ ❯ tests/unit/scripts/npm-package.test.ts:492:61
+    490|   // 実行・検証
+    491|   for (const version of ["develop", "../x"]) {
+    492|     expect(() => writeSiteVersion({ configPath, version })).toThrow(ve…
+       |                                                             ^
+    493|   }
+    494|   expect(await readFile(configPath, "utf8")).toBe(SITE_CONFIG);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  |unit| tests/unit/src/cli/versions.test.ts > test_to_npm_version_release
+TypeError: toNpmVersion is not a function
+ ❯ tests/unit/src/cli/versions.test.ts:96:19
+     94|   const { toNpmVersion } = await loadModule();
+     95|   // 実行
+     96|   const version = toNpmVersion("v0.15.0");
+       |                   ^
+     97|   // 検証
+     98|   expect(version).toBe("0.15.0");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  |unit| tests/unit/src/cli/versions.test.ts > test_to_npm_version_develop
+TypeError: toNpmVersion is not a function
+ ❯ tests/unit/src/cli/versions.test.ts:107:5
+    105|   // 実行
+    106|   const versions = [
+    107|     toNpmVersion("v0.15.0+develop.f303255"),
+       |     ^
+    108|     toNpmVersion("v0.15.0+develop.0123456"),
+    109|   ];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  |unit| tests/unit/src/cli/versions.test.ts > test_to_npm_version_when_invalid
+AssertionError: expected [Function] to throw error including '0.15.0' but got 'toNpmVersion is not a function'
+
+Expected: "0.15.0"
+Received: "toNpmVersion is not a function"
+
+ ❯ tests/unit/src/cli/versions.test.ts:124:39
+    122|   // 実行・検証
+    123|   for (const value of values) {
+    124|     expect(() => toNpmVersion(value)).toThrow(value);
+       |                                       ^
+    125|   }
+    126| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags
+TypeError: fetchDistTags is not a function
+ ❯ tests/unit/vscode/src/version.test.ts:49:26
+     47|   );
+     48|   // 実行
+     49|   const distTags = await fetchDistTags({
+       |                          ^
+     50|     url: REGISTRY,
+     51|     timeoutMs: 3000,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_not_ok
+TypeError: fetchDistTags is not a function
+ ❯ tests/unit/vscode/src/version.test.ts:74:26
+     72|   );
+     73|   // 実行
+     74|   const distTags = await fetchDistTags({
+       |                          ^
+     75|     url: REGISTRY,
+     76|     timeoutMs: 3000,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_timeout
+TypeError: fetchDistTags is not a function
+ ❯ tests/unit/vscode/src/version.test.ts:102:26
+    100|   );
+    101|   // 実行
+    102|   const distTags = await fetchDistTags({
+       |                          ^
+    103|     url: REGISTRY,
+    104|     timeoutMs: 50,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_invalid_value
+TypeError: fetchDistTags is not a function
+ ❯ tests/unit/vscode/src/version.test.ts:123:26
+    121|   );
+    122|   // 実行
+    123|   const distTags = await fetchDistTags({
+       |                          ^
+    124|     url: REGISTRY,
+    125|     timeoutMs: 3000,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version
+TypeError: fetchLatest is not a function
+ ❯ decideVersion vscode/src/version.ts:157:24
+    155|     return { kind: "decided", version: setting, fetched: false };
+    156|   }
+    157|   const latest = await fetchLatest();
+       |                        ^
+    158|   if (latest !== undefined) {
+    159|     return { kind: "decided", version: latest, fetched: true };
+ ❯ tests/unit/vscode/src/version.test.ts:140:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version_when_pinned
+AssertionError: expected { kind: 'decided', …(2) } to deeply equal { kind: 'decided', version: '0.6.0' }
+
+- Expected
++ Received
+
+  {
++   "fetched": false,
+    "kind": "decided",
+-   "version": "0.6.0",
++   "version": "v0.6.0",
+  }
+
+ ❯ tests/unit/vscode/src/version.test.ts:167:20
+    165|   });
+    166|   // 検証
+    167|   expect(decision).toEqual({ kind: "decided", version: "0.6.0" });
+       |                    ^
+    168|   expect(fetchDistTags).not.toHaveBeenCalled();
+    169| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version_when_fetch_failed
+TypeError: fetchLatest is not a function
+ ❯ decideVersion vscode/src/version.ts:157:24
+    155|     return { kind: "decided", version: setting, fetched: false };
+    156|   }
+    157|   const latest = await fetchLatest();
+       |                        ^
+    158|   if (latest !== undefined) {
+    159|     return { kind: "decided", version: latest, fetched: true };
+ ❯ tests/unit/vscode/src/version.test.ts:177:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version_when_undecidable
+TypeError: fetchLatest is not a function
+ ❯ decideVersion vscode/src/version.ts:157:24
+    155|     return { kind: "decided", version: setting, fetched: false };
+    156|   }
+    157|   const latest = await fetchLatest();
+       |                        ^
+    158|   if (latest !== undefined) {
+    159|     return { kind: "decided", version: latest, fetched: true };
+ ❯ tests/unit/vscode/src/version.test.ts:193:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version_when_develop
+AssertionError: expected { kind: 'decided', …(2) } to deeply equal { kind: 'decided', …(1) }
+
+- Expected
++ Received
+
+  {
++   "fetched": false,
+    "kind": "decided",
+-   "version": "0.11.0-develop.gabc1234",
++   "version": "develop",
+  }
+
+ ❯ tests/unit/vscode/src/version.test.ts:218:20
+    216|   });
+    217|   // 検証
+    218|   expect(decision).toEqual({
+       |                    ^
+    219|     kind: "decided",
+    220|     version: "0.11.0-develop.gabc1234",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_decide_version_when_develop_undecidable
+AssertionError: expected { kind: 'decided', …(2) } to deeply equal { kind: 'undecidable' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "undecidable",
++   "fetched": false,
++   "kind": "decided",
++   "version": "develop",
+  }
+
+ ❯ tests/unit/vscode/src/version.test.ts:237:20
+    235|   });
+    236|   // 検証
+    237|   expect(decision).toEqual({ kind: "undecidable" });
+       |                    ^
+    238| });
+    239|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/preview/html.test.ts > test_dist_url
+AssertionError: expected 'https://cdn.jsdelivr.net/gh/shuhei110…' to be 'https://cdn.jsdelivr.net/npm/@shuhei_…' // Object.is equality
+
+Expected: "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.10.0/dist/index.js"
+Received: "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@0.10.0/dist/index.js"
+
+ ❯ tests/unit/vscode/src/preview/html.test.ts:54:15
+     52|   });
+     53|   // 検証
+     54|   expect(url).toBe(
+       |               ^
+     55|     "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.10.0/dist…
+     56|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  25 failed | 30 passed (55)
+   Start at  23:21:49
+   Duration  994ms (tests 47%, transform 41%, import 10%, worker 2%)
+

@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 狭い幅の目次を出すボタンが本文の最初の行の文字に重なる件（#960）で、ボタンの配置をどれにするか
+    decision: 右上の位置のまま、最初の段落の行のみボタンの左で折り返す（推奨案 C。最初が見出し・表・コードブロックの文書はボタンの下から始まる）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 44d04006
+    thread: https://github.com/shuhei1101/mdmark/pull/969#discussion_r4978022399

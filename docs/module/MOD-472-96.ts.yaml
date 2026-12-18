@@ -44,7 +44,7 @@ functions:
       type: TestApi | undefined
       description: '`ExtensionMode.Test` のときだけ `TestApi`'
     process: |-
-      1. `context.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`・`MDMARK_VSCODE_TAGS_URL` を読み込む。無ければ `DIST_BASE`・`TAGS_URL`
+      1. `context.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`・`MDMARK_VSCODE_REGISTRY_URL` を読み込む。無ければ `DIST_BASE`・`REGISTRY_URL`
       2. `window.createOutputChannel("mdmark", { log: true })` でログの出力先を 1 つ作り、`openConfigFile` には `Logger` として、`PreviewManager`・`exportMarkdown` には `ExtensionDeps` の `log` として指定する。`PreviewManager` を作り、`onPanelsChange` でパネルが 1 つ以上あるかを `setContext` で `mdmark.previewOpen` に入れ、入れた値を変数に持つ
       3. コマンドを登録する
          - `mdmark.openPreviewToSide`・`mdmark.openPreview` は `PreviewManager.open`（`ViewColumn.Beside`・`ViewColumn.Active`）

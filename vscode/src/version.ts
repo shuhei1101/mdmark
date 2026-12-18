@@ -1,166 +1,143 @@
+import {
+  DEVELOP_VERSION,
+  NPM_PACKAGE_NAME,
+  toNpmVersion,
+  VERSION_PATTERN,
+} from "../../src/cli/versions.ts";
 import { isRecord } from "../../src/shared/narrow.logic.ts";
 import type { Logger } from "./log.ts";
 
-/** `mdmark.version` の既定で、タグ一覧から最新を選ぶ値 */
+/** `mdmark.version` の既定で、registry の `dist-tags.latest` を使用する値 */
 export const LATEST = "latest";
 
-/** 取得するタグの名前の構造（`vscode-` で始まるタグは合わない） */
-export const VERSION_TAG_PATTERN = /^v(\d+)\.(\d+)\.(\d+)$/;
+/** テストで差し替えないときの registry のパッケージの取得先 */
+export const REGISTRY_URL = `https://registry.npmjs.org/${NPM_PACKAGE_NAME}`;
 
-/** テストで差し替えないときのタグ一覧の最初のページの URL */
-export const TAGS_URL =
-  "https://api.github.com/repos/shuhei1101/mdmark/tags?per_page=100";
+/** registry の dist-tags を取る待ちの上限（ミリ秒） */
+export const REGISTRY_TIMEOUT_MS = 3000;
 
-/** タグ一覧を全てのページ読み込み終えるまでの合計の待ちの上限（ミリ秒） */
-export const TAGS_TIMEOUT_MS = 3000;
+/** dist-tags の値として使用する npm の完全なバージョン（配布物の URL に入れてよい文字のみ） */
+export const NPM_VERSION_PATTERN = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-/** header `Link` の `rel="next"` の URL を取り出す正規表現 */
-const NEXT_LINK_PATTERN = /<([^>]*)>\s*;\s*rel="next"/;
+/** registry の短いメタデータを求める `Accept` */
+const ABBREVIATED_METADATA = "application/vnd.npm.install-v1+json";
+
+/** 取得する dist-tag の名前 */
+const DIST_TAG_NAMES = ["latest", "develop"] as const;
+
+/** 取得した dist-tags（合う値のみを持つ） */
+export type DistTags = { latest?: string; develop?: string };
 
 /** 読み込むバージョンの決まり方 */
 export type VersionDecision =
-  | { kind: "decided"; version: string; fetched: boolean }
+  | { kind: "decided"; version: string; lastVersion?: string }
   | { kind: "undecidable" };
 
-/** タグ一覧から最新のバージョンを取る関数。取れなければ `undefined` */
-export type FetchLatestVersion = () => Promise<string | undefined>;
+/** registry から `latest`・`develop` の dist-tags を取る関数。取れなければ `undefined` */
+export type FetchDistTags = () => Promise<DistTags | undefined>;
 
-/** `candidate` が `current` より新しいか（メジャー・マイナー・パッチの順に数で比べる） */
-const isNewer = ({
-  candidate,
-  current,
+/** dist-tags から `latest`・`develop` のうち `NPM_VERSION_PATTERN` に合う値のみを取り出す */
+const pickDistTags = ({
+  distTags,
+  log,
 }: {
-  candidate: number[];
-  current: number[];
-}): boolean => {
-  for (let index = 0; index < candidate.length; index += 1) {
-    if (candidate[index] !== current[index]) {
-      return (candidate[index] ?? 0) > (current[index] ?? 0);
-    }
-  }
-  return false;
-};
-
-/** タグの名前から `VERSION_TAG_PATTERN` に合うものだけを取得し、メジャー・マイナー・パッチを数で比べた最大を返却する */
-export const pickLatestVersion = (names: string[]): string | undefined => {
-  let latest: { name: string; parts: number[] } | undefined;
-  for (const name of names) {
-    const match = VERSION_TAG_PATTERN.exec(name);
-    if (!match) {
+  distTags: Record<string, unknown>;
+  log: Logger;
+}): DistTags => {
+  const result: DistTags = {};
+  for (const name of DIST_TAG_NAMES) {
+    const value = distTags[name];
+    if (value === undefined) {
       continue;
     }
-    const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
-    if (
-      latest === undefined ||
-      isNewer({ candidate: parts, current: latest.parts })
-    ) {
-      latest = { name, parts };
+    if (typeof value === "string" && NPM_VERSION_PATTERN.test(value)) {
+      result[name] = value;
+    } else {
+      log.warn("registry の dist-tag の値が不正", name, JSON.stringify(value));
     }
   }
-  return latest?.name;
+  return result;
 };
 
-/** 応答の header `Link` から `rel="next"` の URL を取り出す。無ければ `undefined` */
-export const nextPageUrl = (link: string | null): string | undefined => {
-  return link === null ? undefined : NEXT_LINK_PATTERN.exec(link)?.[1];
-};
-
-/** タグ一覧の 1 ページを読み込み、タグの名前と次のページの URL を返却する。取れなければログを出して `undefined` */
-const fetchTagPage = async ({
+/** registry から dist-tags を 1 回取得し、`latest`・`develop` のうち `NPM_VERSION_PATTERN` に合う値を返却する。取れなければ例外を投げず `undefined` */
+export const fetchDistTags = async ({
   url,
-  signal,
-  log,
-  fetch: fetchOption,
-}: {
-  url: string;
-  signal: AbortSignal;
-  fetch: typeof fetch;
-  log: Logger;
-}): Promise<{ names: string[]; next: string | undefined } | undefined> => {
-  let response: Response;
-  let body: unknown;
-  try {
-    response = await fetchOption(url, {
-      headers: { Accept: "application/vnd.github+json" },
-      signal,
-    });
-    body = response.ok ? await response.json() : undefined;
-  } catch (error) {
-    const reason = error instanceof Error ? error : new Error(String(error));
-    log.warn("タグ一覧を取れない", url, reason.name, reason.message);
-    return undefined;
-  }
-  if (!response.ok || !Array.isArray(body)) {
-    log.warn("タグ一覧を取れない", url, response.status);
-    return undefined;
-  }
-  const names = body.flatMap((entry: unknown): string[] =>
-    isRecord(entry) && typeof entry["name"] === "string" ? [entry["name"]] : [],
-  );
-  return { names, next: nextPageUrl(response.headers.get("Link")) };
-};
-
-/** タグ一覧を `rel="next"` が無くなるまで辿り、最新のバージョンを返却する。取れなければ例外を投げず `undefined` */
-export const fetchLatestVersion = async ({
   timeoutMs,
   log,
-  url: urlOption,
   fetch: fetchOption,
 }: {
-  /** 最初のページの URL */
+  /** registry のパッケージの URL */
   url: string;
-  /** 全てのページを読み込み終えるまでの合計の待ちの上限（ミリ秒） */
+  /** 応答の本文を読み終えるまでの待ちの上限（ミリ秒） */
   timeoutMs: number;
   /** 要求に使用する `fetch` */
   fetch: typeof fetch;
   /** ログの出力先 */
   log: Logger;
-}): Promise<string | undefined> => {
-  // 全てのページの要求に同じ中断の合図を指定し、合計の待ちにする
-  const signal = AbortSignal.timeout(timeoutMs);
-  const names: string[] = [];
-  let url: string | undefined = urlOption;
-  while (url !== undefined) {
-    const page = await fetchTagPage({ url, signal, fetch: fetchOption, log });
-    if (page === undefined) {
-      return undefined;
-    }
-    names.push(...page.names);
-    url = page.next;
+}): Promise<DistTags | undefined> => {
+  let response: Response;
+  let body: unknown;
+  try {
+    response = await fetchOption(url, {
+      headers: { Accept: ABBREVIATED_METADATA },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    body = response.ok ? await response.json() : undefined;
+  } catch (error) {
+    const reason = error instanceof Error ? error : new Error(String(error));
+    log.warn(
+      "registry の dist-tags を取れない",
+      url,
+      reason.name,
+      reason.message,
+    );
+    return undefined;
   }
-  const latest = pickLatestVersion(names);
-  if (latest === undefined) {
-    log.warn("mdmark のバージョンのタグが無い", names.length);
+  const distTags = isRecord(body) ? body["dist-tags"] : undefined;
+  if (!response.ok || !isRecord(distTags)) {
+    log.warn("registry の dist-tags を取れない", url, response.status);
+    return undefined;
   }
-  return latest;
+  return pickDistTags({ distTags, log });
 };
 
-/** `mdmark.version` が `latest` ならタグ一覧の最新を、取れなければ前回のバージョンを、`latest` でなければ記載したバージョンを使用する */
+/** `mdmark.version` が `latest` なら `dist-tags.latest` を、取れなければ前回のバージョンを、`develop` なら `dist-tags.develop` を、`v{X}.{Y}.{Z}` なら記載した値を npm のバージョンにして使用する */
 export const decideVersion = async ({
   setting,
   lastVersion,
-  fetchLatest,
+  fetchDistTags: fetchDistTagsOption,
   log,
 }: {
   /** `mdmark.version` の値 */
   setting: string;
-  /** `globalState` の `mdmark.lastVersion` */
+  /** `globalState` の `mdmark.lastVersion`（`v{X}.{Y}.{Z}`） */
   lastVersion: string | undefined;
-  /** 最新のバージョンを取る関数 */
-  fetchLatest: FetchLatestVersion;
+  /** dist-tags を取る関数 */
+  fetchDistTags: FetchDistTags;
   /** ログの出力先 */
   log: Logger;
 }): Promise<VersionDecision> => {
-  if (setting !== LATEST) {
-    return { kind: "decided", version: setting, fetched: false };
+  if (VERSION_PATTERN.test(setting)) {
+    return { kind: "decided", version: toNpmVersion(setting) };
   }
-  const latest = await fetchLatest();
-  if (latest !== undefined) {
-    return { kind: "decided", version: latest, fetched: true };
+  const distTags = await fetchDistTagsOption();
+  if (setting === DEVELOP_VERSION) {
+    if (distTags?.develop !== undefined) {
+      return { kind: "decided", version: distTags.develop };
+    }
+    log.warn("develop のバージョンを決められない");
+    return { kind: "undecidable" };
+  }
+  if (distTags?.latest !== undefined) {
+    return {
+      kind: "decided",
+      version: distTags.latest,
+      lastVersion: `v${distTags.latest}`,
+    };
   }
   if (lastVersion !== undefined) {
     log.info("前回のバージョンで描く", lastVersion);
-    return { kind: "decided", version: lastVersion, fetched: false };
+    return { kind: "decided", version: toNpmVersion(lastVersion) };
   }
   log.warn("読み込むバージョンを決められない");
   return { kind: "undecidable" };

@@ -6,11 +6,12 @@ import {
   type ServerResponse,
 } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { NPM_PACKAGE_NAME } from "../../../src/cli/versions.ts";
 import {
-  arrayOf,
   isString,
   objectOf,
   oneOf,
+  recordOf,
 } from "../../../src/shared/narrow.logic.ts";
 import { checked } from "../checked.ts";
 
@@ -20,16 +21,24 @@ const CONTENT_TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
 };
 
+/** 代役の registry が既定で返却する dist-tags（各テストの後に戻す） */
+export const DEFAULT_DIST_TAGS = {
+  latest: "0.10.0",
+  develop: "0.11.0-develop.gabc1234",
+} as const;
+
 /** テストが `PUT /mode` で切り替える代役の振る舞い */
 type Mode = {
-  /** タグ一覧: 通常・応答しない・403 */
-  tags: "ok" | "hang" | "forbidden";
+  /** registry: 通常・応答しない・403 */
+  registry: "ok" | "hang" | "forbidden";
   /** 配布物: 通常・接続を切る（オフライン）・`SLOW_DIST_MS` 遅らせて返却する */
   dist: "ok" | "drop" | "slow";
 };
 
-/** タグ一覧の要求 1 つを受けた時刻と、拡張機能に接続を閉じられた時刻（ミリ秒） */
-export type TagRequestTiming = {
+/** registry の要求 1 つの `Accept` と、受けた時刻と、拡張機能に接続を閉じられた時刻（ミリ秒） */
+export type RegistryRequestTiming = {
+  /** 要求の header `Accept`。無ければ `null` */
+  accept: string | null;
   receivedAt: number;
   /** まだ閉じられていなければ `null` */
   closedAt: number | null;
@@ -39,14 +48,14 @@ export type TagRequestTiming = {
 
 /** 代役の配信が受けた要求と、テストが切り替える状態 */
 type Stub = {
-  /** タグ一覧 */
-  tags: string[];
+  /** registry が返却する dist-tags */
+  distTags: Record<string, string>;
   /** 振る舞い */
   mode: Mode;
-  /** 受けた要求の経路（`/tags` と `/mdmark@{バージョン}/dist/{ファイル}`） */
+  /** 受けた要求の経路（`/registry` と `/mdmark@{バージョン}/dist/{ファイル}`） */
   requests: string[];
-  /** `/tags` の要求ごとの時刻（`requests` と一緒に空にする） */
-  tagRequests: TagRequestTiming[];
+  /** `/registry` の要求ごとの `Accept` と時刻（`requests` と一緒に空にする） */
+  registryRequests: RegistryRequestTiming[];
 };
 
 /** 要求の本文を JSON として読み込む */
@@ -76,15 +85,15 @@ const sendJson = ({
 /** 配布物を遅らせて返却するときの遅れ（ミリ秒）。読み込み中の表示を出す 1 秒より長くする */
 const SLOW_DIST_MS = 6000;
 
-/** 配布物が無いバージョン: `@v9.9.9` の配布物には 404 を返却する */
-const MISSING_VERSION = "v9.9.9";
+/** 配布物が無いバージョン: `@9.9.9` の配布物には 404 を返却する */
+const MISSING_VERSION = "9.9.9";
 
-/** 差分の色分けに対応しない配布物を返却するバージョン: `@v0.8.0` の `index.js` は `diffModes` を持たず `mount` だけを持つ */
-const NO_DIFF_VERSION = "v0.8.0";
+/** 差分の色分けに対応しない配布物を返却するバージョン: `@0.8.0` の `index.js` は `diffModes` を持たず `mount` だけを持つ */
+const NO_DIFF_VERSION = "0.8.0";
 const NO_DIFF_DIST_JS =
   "export function mount() { return { update() {}, destroy() {} }; }\n";
 
-/** 配布物の経路 `/mdmark@{バージョン}/dist/{ファイル}` を、どのバージョンと `develop` でも `distDir` のファイルに参照する。`MISSING_VERSION` だけ 404 を返却し、`NO_DIFF_VERSION` の `index.js` は差分に対応しない配布物を返却する */
+/** 配布物の経路 `/mdmark@{バージョン}/dist/{ファイル}` を、どのバージョンでも `distDir` のファイルに参照する。`MISSING_VERSION` だけ 404 を返却し、`NO_DIFF_VERSION` の `index.js` は差分に対応しない配布物を返却する */
 const serveDist = async ({
   path,
   distDir,
@@ -94,7 +103,7 @@ const serveDist = async ({
   distDir: string;
   response: ServerResponse;
 }): Promise<void> => {
-  const match = /^\/mdmark@(v[^/]+|develop)\/dist\/([^/]+)$/.exec(path);
+  const match = /^\/mdmark@([^/]+)\/dist\/([^/]+)$/.exec(path);
   const file = match?.[2];
   if (match === null || file === undefined || match[1] === MISSING_VERSION) {
     response.writeHead(404);
@@ -125,35 +134,39 @@ const serveDist = async ({
   }
 };
 
-/** タグ一覧の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・タグの一覧） */
-const serveTags = ({
+/** registry の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・dist-tags を持つ短いメタデータ） */
+const serveRegistry = ({
   stub,
   exchange: { request, response },
 }: {
   stub: Stub;
   exchange: { request: IncomingMessage; response: ServerResponse };
 }): void => {
-  stub.requests.push("/tags");
+  stub.requests.push("/registry");
   const received = performance.now();
-  const timing: TagRequestTiming = {
+  const timing: RegistryRequestTiming = {
+    accept: request.headers.accept ?? null,
     receivedAt: Date.now(),
     closedAt: null,
     openMs: null,
   };
-  stub.tagRequests.push(timing);
+  stub.registryRequests.push(timing);
   request.on("close", () => {
     timing.closedAt = Date.now();
     timing.openMs = performance.now() - received;
   });
-  if (stub.mode.tags === "hang") {
+  if (stub.mode.registry === "hang") {
     return;
   }
-  if (stub.mode.tags === "forbidden") {
+  if (stub.mode.registry === "forbidden") {
     response.writeHead(403);
     response.end();
     return;
   }
-  sendJson({ response, body: stub.tags.map((name) => ({ name })) });
+  sendJson({
+    response,
+    body: { name: NPM_PACKAGE_NAME, "dist-tags": stub.distTags },
+  });
 };
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
@@ -182,7 +195,7 @@ const serveDistRequest = async ({
   await serveDist({ path, distDir, response });
 };
 
-/** 待ち受けを始めていない代役の配信のサーバーを作る。配布物とタグ一覧に加えて、テストが状態を切り替える `PUT /tags`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /tag-requests` を持つ */
+/** 待ち受けを始めていない代役の配信のサーバーを作る。配布物と registry に加えて、テストが状態を切り替える `PUT /registry`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /registry-requests` を持つ */
 export const createStubServer = ({
   stub,
   distDir,
@@ -198,13 +211,13 @@ export const createStubServer = ({
       if (path === "/requests") {
         if (request.method === "DELETE") {
           stub.requests.length = 0;
-          stub.tagRequests.length = 0;
+          stub.registryRequests.length = 0;
         }
         sendJson({ response, body: stub.requests });
         return;
       }
-      if (path === "/tag-requests") {
-        sendJson({ response, body: stub.tagRequests });
+      if (path === "/registry-requests") {
+        sendJson({ response, body: stub.registryRequests });
         return;
       }
       if (path === "/mode" && request.method === "PUT") {
@@ -212,7 +225,7 @@ export const createStubServer = ({
           value: await readJson(request),
           is: objectOf({
             required: {
-              tags: oneOf(["ok", "hang", "forbidden"] as const),
+              registry: oneOf(["ok", "hang", "forbidden"] as const),
               dist: oneOf(["ok", "drop", "slow"] as const),
             },
           }),
@@ -220,16 +233,16 @@ export const createStubServer = ({
         sendJson({ response, body: stub.mode });
         return;
       }
-      if (path === "/tags" && request.method === "PUT") {
-        stub.tags = checked({
+      if (path === "/registry" && request.method === "PUT") {
+        stub.distTags = checked({
           value: await readJson(request),
-          is: arrayOf(isString),
+          is: recordOf(isString),
         });
-        sendJson({ response, body: stub.tags });
+        sendJson({ response, body: stub.distTags });
         return;
       }
-      if (path === "/tags") {
-        serveTags({ stub, exchange: { request, response } });
+      if (path === "/registry") {
+        serveRegistry({ stub, exchange: { request, response } });
         return;
       }
       await serveDistRequest({

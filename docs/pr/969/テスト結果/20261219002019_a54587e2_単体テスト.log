@@ -1,0 +1,16 @@
+# 単体テストの全件。結合テストの実行中に修正した scripts/fake-npm-registry.ts（0363cff0）と、その後のテストの修正（f4e64081・a54587e2）を含む a54587e2（以降の commit は PR ドキュメントのみ）で実行
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-dist-npm-followups-and-side-toc-toggle
+
+
+ Test Files  361 passed (361)
+      Tests  3399 passed (3399)
+   Start at  00:19:47
+   Duration  27.16s (worker 85%, tests 10%, import 4%, transform 1%)
+
+exit=0

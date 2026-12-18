@@ -1,7 +1,7 @@
 id: MOD-472-22
 visibility: internal
 title: VS Code 拡張機能 / 読み込むバージョン / version.ts
-lead: プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と GitHub のタグ一覧と前回のバージョンから決める。`vscode` を import しない。
+lead: プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と npm の registry の dist-tags と前回のバージョンから決める。`vscode` を import しない。
 test_files:
   - tests/unit/vscode/src/version.test.ts
 data_models:
@@ -10,239 +10,198 @@ data_models:
     container: vscode/src/version.ts
     usecase: 共通
     summary: 決めたバージョンか、決められないことを表す判別付きの型
-    description: '`{ kind: "decided"; version: string; fetched: boolean }` か `{ kind: "undecidable" }`'
+    description: '`{ kind: "decided"; version: string; lastVersion?: string }` か `{ kind: "undecidable" }`'
     properties:
       - name: kind
         type: '"decided" | "undecidable"'
         description: 決定したか
       - name: version
         type: string
-        description: '`v{X}.{Y}.{Z}` のバージョン（`decided` のときだけ）'
-      - name: fetched
-        type: boolean
-        description: タグ一覧から選んだか（`decided` のときだけ。`true` なら呼ぶ側が `mdmark.lastVersion` に記載する）
+        description: 配布物の URL に入れる npm の完全なバージョン（`{X}.{Y}.{Z}` か `{X}.{Y}.{Z}-develop.g{短縮 SHA}`。`decided` のときだけ）
+      - name: lastVersion
+        type: string | undefined
+        description: '`mdmark.lastVersion` に記載する値（`v{X}.{Y}.{Z}`）。registry の `dist-tags.latest` で決めたときだけ持ち、呼ぶ側はあるときだけ記載する'
     status: planned
 constants:
   - name: LATEST
-    title: 最新を選ぶ値
+    title: 最新のリリースを選ぶ値
     container: vscode/src/version.ts
-    summary: '`mdmark.version` の既定で、タグ一覧から最新を選ぶ値'
+    summary: '`mdmark.version` の既定で、registry の `dist-tags.latest` を使用する値'
     value: '"latest"'
     status: planned
-  - name: VERSION_TAG_PATTERN
-    title: mdmark のバージョンのタグの構造
+  - name: REGISTRY_URL
+    title: registry のパッケージの取得先
     container: vscode/src/version.ts
-    summary: 取得するタグの名前の構造。`vscode-` で始まるタグは合わない
-    value: /^v(\d+)\.(\d+)\.(\d+)$/
-    status: planned
-  - name: TAGS_URL
-    title: タグ一覧の取得先
-    container: vscode/src/version.ts
-    summary: テストで差し替えないときのタグ一覧の最初のページの URL
-    value: '"https://api.github.com/repos/shuhei1101/mdmark/tags?per_page=100"'
+    summary: テストで差し替えないときの `GET /{package}` の URL（`src/cli/versions.ts` の `NPM_PACKAGE_NAME` から組む）
+    value: '`https://registry.npmjs.org/${NPM_PACKAGE_NAME}`'
     refs:
-      - API-472-1#
+      - API-950-1#endpoints[GET /{package}]
     status: planned
-  - name: TAGS_TIMEOUT_MS
-    title: タグ一覧を取る待ちの上限
+  - name: REGISTRY_TIMEOUT_MS
+    title: registry の dist-tags を取る待ちの上限
     container: vscode/src/version.ts
-    summary: 全てのページを読み込み終えるまでの合計の待ちの上限（ミリ秒）
+    summary: 応答の本文を読み終えるまでの待ちの上限（ミリ秒）
     value: '3000'
     refs:
-      - NFR-472-1#requirements[タグ一覧を取る待ちの上限]
+      - NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
+    status: planned
+  - name: NPM_VERSION_PATTERN
+    title: npm の完全なバージョンの構造
+    container: vscode/src/version.ts
+    summary: dist-tags の値として使用する semver（プレリリースを含む）。配布物の URL に入れてよい文字のみを許す
+    value: /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/
     status: planned
 functions:
-  - name: pickLatestVersion
-    title: 最新のバージョンを選ぶ
+  - name: fetchDistTags
+    title: registry から dist-tags を取る
     kind: 関数
     container: vscode/src/version.ts
     usecase: VSCodeでプレビューを開く
-    summary: タグの名前から `VERSION_TAG_PATTERN` に合うものだけを取得し、メジャー・マイナー・パッチを数で比べて最大を返却する
-    scope: public
-    args:
-      - name: names
-        type: string[]
-        required: true
-        description: タグの名前
-    returns:
-      type: string | undefined
-      description: 最新のタグの名前。合うタグが無ければ `undefined`
-    unit_tests:
-      - name: test_pick_latest_version
-        case: 正常
-        summary: 文字の並びでなく数で比べ、拡張機能のタグを取得しない
-        condition: '`["v0.7.0", "v0.10.0", "v0.6.0", "vscode-v0.11.0"]`'
-        mock: なし
-        expected: '`v0.10.0`'
-      - name: test_pick_latest_version_when_no_match
-        case: 正常
-        summary: 合うタグが無ければ選ばない
-        condition: '`["vscode-v0.1.0", "v1.0", "v1.0.0-rc.1"]`'
-        mock: なし
-        expected: '`undefined`'
-    status: planned
-  - name: nextPageUrl
-    title: 次のページの URL を参照する
-    kind: 関数
-    container: vscode/src/version.ts
-    usecase: VSCodeでプレビューを開く
-    summary: 応答の header `Link` から `rel="next"` の URL を取り出す
-    scope: internal
-    args:
-      - name: link
-        type: string | null
-        required: true
-        description: header `Link` の値
-    returns:
-      type: string | undefined
-      description: 次のページの URL。無ければ `undefined`
-    unit_tests:
-      - name: test_next_page_url
-        case: 正常
-        summary: '`rel="next"` の URL を取る'
-        condition: '`<https://api.github.com/repositories/1/tags?per_page=100&page=2>; rel="next", <https://api.github.com/repositories/1/tags?per_page=100&page=3>; rel="last"`'
-        mock: なし
-        expected: '`https://api.github.com/repositories/1/tags?per_page=100&page=2`'
-      - name: test_next_page_url_when_last_page
-        case: 正常
-        summary: 最後のページでは次が無い
-        condition: '`null` と、`rel="prev"` と `rel="first"` だけの値'
-        mock: なし
-        expected: どちらも `undefined`
-    status: planned
-  - name: fetchLatestVersion
-    title: タグ一覧から最新のバージョンを取る
-    kind: 関数
-    container: vscode/src/version.ts
-    usecase: VSCodeでプレビューを開く
-    summary: タグ一覧を `rel="next"` が無くなるまで辿り、最新のバージョンを返却する。取れなければ例外を投げず `undefined`
-    inherits: FetchLatestVersion
+    summary: '`url` を短いメタデータで 1 回取得し、`dist-tags` の `latest`・`develop` のうち `NPM_VERSION_PATTERN` に合う値を返却する。取れなければ例外を投げず `undefined`'
+    inherits: FetchDistTags
     scope: public
     is_async: true
-    side_effects: GitHub へ `GET` を送信する
+    side_effects: npm の registry へ `GET` を送信する
     args:
       - name: options
         type: '{ url: string; timeoutMs: number; fetch: typeof fetch; log: Logger }'
         required: true
-        description: 最初のページの URL（`TAGS_URL` か `MDMARK_VSCODE_TAGS_URL`）、合計の待ちの上限（`TAGS_TIMEOUT_MS`）、要求に使用する `fetch`、ログの出力先
+        description: 取得先（`REGISTRY_URL` か `MDMARK_VSCODE_REGISTRY_URL`）、待ちの上限（`REGISTRY_TIMEOUT_MS`）、要求に使用する `fetch`、ログの出力先
     returns:
-      type: Promise<string | undefined>
-      description: 最新の `v{X}.{Y}.{Z}`。取れなければ `undefined`
+      type: 'Promise<{ latest?: string; develop?: string } | undefined>'
+      description: 合う値のみを持つ dist-tags。取れなければ `undefined`
     process: |-
-      1. `AbortSignal.timeout(timeoutMs)` を 1 つ作り、全てのページの要求に指定する
-      2. `url` から順に `GET`（header `Accept: application/vnd.github+json`）し、応答の `name` を集める。次の URL は header `Link` から参照する（次のページの URL を参照する）
-         - 200 以外の応答・ネットワークのエラー・待ちの上限の打ち切りの場合、`undefined` を返却する（再試行しない）
-                 - `[warn]` タグ一覧を取れない（要求した URL・ステータスコードかエラーの名前とメッセージ）
-      3. 集めた名前から最新を選んで返却する（最新のバージョンを選ぶ）
-         - 合うタグが 0 件の場合、`undefined` を返却する
-           - `[warn]` mdmark のバージョンのタグが無い（読み込んだタグの数）
+      1. `AbortSignal.timeout(timeoutMs)` を指定して `GET`（header `Accept: application/vnd.npm.install-v1+json`）し、本文を JSON として読み込む
+         - 200 以外の応答・ネットワークのエラー・待ちの上限の打ち切り・JSON でない本文の場合、`undefined` を返却する（再試行しない）
+           - `[warn]` registry の dist-tags を取れない（要求した URL・ステータスコードかエラーの名前とメッセージ）
+      2. `dist-tags` の `latest`・`develop` のうち、文字列で `NPM_VERSION_PATTERN` に合うものだけを持つオブジェクトを返却する
+         - 合わない値は持たない
+           - `[warn]` registry の dist-tag の値が不正（dist-tag の名前と値）
     unit_tests:
-      - name: test_fetch_latest_version
+      - name: test_fetch_dist_tags
         case: 正常
-        summary: 全てのページを読み込んで最新を選ぶ
-        condition: 1 ページ目が `v0.7.0`・`vscode-v0.11.0` と `rel="next"`、2 ページ目が `v0.10.0` で `Link` 無し
-        mock: '`fetch` を URL ごとに応答を返却する代役にする'
-        expected: '`v0.10.0`。`fetch` が 2 回呼ばれる'
-      - name: test_fetch_latest_version_when_rate_limited
+        summary: 短いメタデータを求め、latest と develop を返却する
+        condition: '200 で `dist-tags` が `{ latest: "0.10.0", develop: "0.11.0-develop.gabc1234", previous: "0.9.0" }`'
+        mock: '`fetch` を代役にする'
+        expected: '`{ latest: "0.10.0", develop: "0.11.0-develop.gabc1234" }`。要求が `Accept: application/vnd.npm.install-v1+json` を持ち、`fetch` は 1 回'
+      - name: test_fetch_dist_tags_when_not_ok
         case: 正常
         summary: 200 以外は取れなかったものとして扱う
-        condition: 1 ページ目が 403
-        mock: '`fetch` を 403 を返却する代役にする'
-        expected: '`undefined`。`fetch` は 1 回だけ。`log.warn` が URL と `403` を含んで 1 回呼ばれる'
-      - name: test_fetch_latest_version_when_timeout
+        condition: '`404`'
+        mock: '`fetch` を代役にする'
+        expected: '`undefined`。`log.warn` が URL と `404` を含んで 1 回呼ばれる'
+      - name: test_fetch_dist_tags_when_timeout
         case: 正常
-        summary: 合計の待ちが上限を超えたら打ち切る
+        summary: 待ちが上限を超えたら打ち切る
         condition: '`timeoutMs` が 50、`fetch` が `signal` の中断まで応答しない'
         mock: '`fetch` を `signal` の `abort` で reject する代役にする'
         expected: '`undefined`'
-      - name: test_fetch_latest_version_when_no_tag
+      - name: test_fetch_dist_tags_when_invalid_value
         case: 正常
-        summary: 合うタグが 0 件なら取れなかったものとして扱う
-        condition: 1 ページ目が `vscode-v0.1.0` だけ
+        summary: URL に入れられない値は持たない
+        condition: '`dist-tags` が `{ latest: "0.10.0", develop: "../x" }`'
         mock: '`fetch` を代役にする'
-        expected: '`undefined`'
-    callees:
-      - '#functions[nextPageUrl]'
-      - '#functions[pickLatestVersion]'
+        expected: '`{ latest: "0.10.0" }`。`log.warn` が `develop` を含む'
     refs:
       - IF-472-22#constraints[バージョンの決め方]
-      - IF-472-22#constraints[タグ一覧の待ち]
+      - IF-472-22#constraints[registry の待ち]
+      - API-950-1#endpoints[GET /{package}]
     status: planned
   - name: decideVersion
     title: 読み込むバージョンを決める
     kind: 関数
     container: vscode/src/version.ts
     usecase: 共通
-    summary: '`mdmark.version` が `latest` ならタグ一覧の最新を、取れなければ前回のバージョンを、`latest` でなければ（`develop` か `v{X}.{Y}.{Z}`）記載した値を使用する'
+    summary: '`mdmark.version` が `latest` なら `dist-tags.latest` を、取れなければ前回のバージョンを、`develop` なら `dist-tags.develop` を、`v{X}.{Y}.{Z}` なら記載した値を npm のバージョンにして使用する'
     scope: public
     is_async: true
     args:
       - name: options
-        type: '{ setting: string; lastVersion: string | undefined; fetchLatest: FetchLatestVersion; log: Logger }'
+        type: '{ setting: string; lastVersion: string | undefined; fetchDistTags: FetchDistTags; log: Logger }'
         required: true
-        description: '`mdmark.version` の値、`globalState` の `mdmark.lastVersion`、最新のバージョンを取る関数、ログの出力先（`Logger`）'
+        description: '`mdmark.version` の値、`globalState` の `mdmark.lastVersion`（`v{X}.{Y}.{Z}`）、dist-tags を取る関数、ログの出力先'
     returns:
       type: Promise<VersionDecision>
       description: 決めたバージョンか、決められないこと
     process: |-
-      1. `setting` が `LATEST` でなければ、`{ kind: "decided", version: setting, fetched: false }` を返却する（タグ一覧を取らない）
-      2. 最新のバージョンを取る（`fetchLatest`）
-         - 取れた場合、`fetched: true` で返却する
-         - 取れず `lastVersion` がある場合、`fetched: false` で返却する
+      1. `setting` が `src/cli/versions.ts` の `VERSION_PATTERN` に合えば、`toNpmVersion` で変換した値で `decided` を返却する（registry を照会しない）
+      2. dist-tags を取る（`fetchDistTags`）
+      3. `setting` が `src/cli/versions.ts` の `DEVELOP_VERSION`（`develop`）の場合
+         - `develop` がある場合、その値で `decided` を返却する（`lastVersion` を持たない）
+         - 無い場合、`undecidable` を返却する（前回のバージョンで代用しない）
+           - `[warn]` develop のバージョンを決められない
+      4. `setting` が `LATEST` の場合
+         - `latest` がある場合、その値と `lastVersion: v{その値}` で `decided` を返却する
+         - 無く `lastVersion` がある場合、`toNpmVersion(lastVersion)` で `decided` を返却する
            - `[info]` 前回のバージョンで描く（バージョン）
-         - どちらも無い場合、`{ kind: "undecidable" }` を返却する
+         - どちらも無い場合、`undecidable` を返却する
            - `[warn]` 読み込むバージョンを決められない
     unit_tests:
       - name: test_decide_version
         case: 正常
-        summary: latest はタグ一覧の最新を使用する
-        condition: '`setting` が `latest`、`fetchLatest` が `v0.10.0`'
-        mock: '`fetchLatest` を代役にする'
-        expected: '`{ kind: "decided", version: "v0.10.0", fetched: true }`'
+        summary: latest は dist-tags.latest を使用し、前回のバージョンに記載する値を返却する
+        condition: '`setting` が `latest`、`fetchDistTags` が `{ latest: "0.10.0" }`'
+        mock: '`fetchDistTags` を代役にする'
+        expected: '`{ kind: "decided", version: "0.10.0", lastVersion: "v0.10.0" }`'
       - name: test_decide_version_when_pinned
         case: 正常
-        summary: 記載したバージョンはそのまま使用し、タグ一覧を取らない
+        summary: 記載したバージョンは v を除いて使用し、registry を照会しない
         condition: '`setting` が `v0.6.0`'
-        mock: '`fetchLatest` を呼ばれたら記録する代役にする'
-        expected: '`{ kind: "decided", version: "v0.6.0", fetched: false }`。`fetchLatest` が呼ばれない'
+        mock: '`fetchDistTags` を呼ばれたら記録する代役にする'
+        expected: '`{ kind: "decided", version: "0.6.0" }`。`fetchDistTags` が呼ばれない'
       - name: test_decide_version_when_fetch_failed
         case: 正常
-        summary: タグ一覧を取れなければ前回のバージョンを使用する
-        condition: '`setting` が `latest`、`fetchLatest` が `undefined`、`lastVersion` が `v0.7.0`'
-        mock: '`fetchLatest` を代役にする'
-        expected: '`{ kind: "decided", version: "v0.7.0", fetched: false }`'
+        summary: registry を取れなければ前回のバージョンを使用する
+        condition: '`setting` が `latest`、`fetchDistTags` が `undefined`、`lastVersion` が `v0.7.0`'
+        mock: '`fetchDistTags` を代役にする'
+        expected: '`{ kind: "decided", version: "0.7.0" }`（`lastVersion` を持たない）'
       - name: test_decide_version_when_undecidable
         case: 正常
-        summary: タグ一覧も前回のバージョンも無ければ決められない
-        condition: '`setting` が `latest`、`fetchLatest` が `undefined`、`lastVersion` が `undefined`'
-        mock: '`fetchLatest` を代役にする'
+        summary: registry も前回のバージョンも無ければ決められない
+        condition: '`setting` が `latest`、`fetchDistTags` が `undefined`、`lastVersion` が `undefined`'
+        mock: '`fetchDistTags` を代役にする'
         expected: '`{ kind: "undecidable" }`'
       - name: test_decide_version_when_develop
         case: 正常
-        summary: develop はそのまま使用し、タグ一覧を取らない
-        condition: '`setting` が `develop`、`lastVersion` が `v0.6.0`'
-        mock: '`fetchLatest` を呼ばれたら記録する代役にする'
-        expected: '`{ kind: "decided", version: "develop", fetched: false }`。`fetchLatest` が呼ばれない'
+        summary: develop は dist-tags.develop を使用し、前回のバージョンを書き換えない
+        condition: '`setting` が `develop`、`fetchDistTags` が `{ latest: "0.10.0", develop: "0.11.0-develop.gabc1234" }`、`lastVersion` が `v0.6.0`'
+        mock: '`fetchDistTags` を代役にする'
+        expected: '`{ kind: "decided", version: "0.11.0-develop.gabc1234" }`（`lastVersion` を持たない）'
+      - name: test_decide_version_when_develop_undecidable
+        case: 正常
+        summary: develop を取れなければ前回のバージョンで代用しない
+        condition: '`setting` が `develop`、`fetchDistTags` が `undefined`、`lastVersion` が `v0.6.0`'
+        mock: '`fetchDistTags` を代役にする'
+        expected: '`{ kind: "undecidable" }`'
+    callees:
+      - MOD-472-148#functions[toNpmVersion]
     refs:
+      - IF-472-22#constraints[バージョンの決め方]
       - IF-472-22#constraints[前回のバージョン]
     status: planned
 function_types:
-  - name: FetchLatestVersion
-    title: 最新のバージョンを取る関数
+  - name: FetchDistTags
+    title: dist-tags を取る関数
     container: vscode/src/version.ts
-    summary: タグ一覧から最新のバージョンを取る。取れなければ `undefined`
+    summary: registry から `latest`・`develop` の dist-tags を取る。取れなければ `undefined`
     returns:
-      type: Promise<string | undefined>
-      description: 最新の `v{X}.{Y}.{Z}`
+      type: 'Promise<{ latest?: string; develop?: string } | undefined>'
+      description: 合う値のみを持つ dist-tags
     implementations:
-      - target: fetchLatestVersion
+      - target: fetchDistTags
     status: planned
 notes:
   ディレクトリ: |-
     ```tree
     vscode/src/
-    └── version.ts  # タグ一覧の取得・最新のバージョンの選び方・読み込むバージョンの決め方
+    └── version.ts  # registry の dist-tags の取得・読み込むバージョンの決め方
     ```
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `fetchDistTags` | registry・dist-tags・fetch | `scripts/npm-package.ts` の `fetchPublishedVersions` | 別に新規作成する（取得先は同じだが、返却するのは公開済みのバージョンの一覧と dist-tags で値が違い、待ちの上限・取れない場合の扱い（例外か `undefined`）も違う。`scripts/` は Node の `fs` を使用し、拡張機能の束に入れない） |
+    | パッケージ名・`v{X.Y.Z}` から npm のバージョンへの変換 | NPM_PACKAGE_NAME・toNpmVersion | `scripts/npm-package.ts` の `NPM_PACKAGE_NAME`・`toNpmVersion` | 既存を使用する（同じ知識。`src/cli/versions.ts` へ移し、`scripts/` と拡張機能の両方から import する） |
+    | `NPM_VERSION_PATTERN` | semver・VERSION_PATTERN | `src/cli/versions.ts` の `VERSION_PATTERN`（`v{X.Y.Z}`）・`DEVELOP_BUILD_PATTERN` | 別に新規作成する（registry から受ける値の検査で、`v` を持たずプレリリースを許す点が違う） |
 tags:
   - name: topic:バージョン
     main: true

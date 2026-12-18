@@ -1,0 +1,42 @@
+npm-publish.yml の trusted publisher の作り直し:
+  説明: 次のリリースのタグの push の前の 48 時間以内に、npm の @shuhei_nishikawa/mdmark の Settings → Trusted publishing で期限切れの npm-publish.yml の設定を削除し、同じ内容（リポジトリ shuhei1101/mdmark・workflow npm-publish.yml・Permissions npm publish）で作り直す。期限の 2026-12-20 12:46 UTC より前にリリースがあれば不要（npm へのブラウザでのログインと 2FA の操作が要り、AI が行えない）
+  タグ: [ユーザーの操作, npm, 認証]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確かめて依頼元へ返す
+  確認方法: npm の @shuhei_nishikawa/mdmark の Settings → Trusted publishing で npm-publish.yml の設定が検証済みで、そのリリースのバージョンが https://registry.npmjs.org/@shuhei_nishikawa/mdmark の versions にある
+  状態: skipped
+公開ドキュメントのサイトの読み込み先の確認:
+  説明: マージの後の develop の配布物の再作成が push した「公開ドキュメントのサイトの読み込み先を {バージョン} にする」の commit で、GitHub Pages のビルドが起動し、サイトが配布物を jsDelivr の npm の @shuhei_nishikawa/mdmark の完全なバージョンから読み込むことを確かめる。GITHUB_TOKEN の push で Pages のビルドが起動しない場合は、その結果をインターフェース定義『developの配布物を再作成する』の「サイトの読み込み先」の notes に記録する
+  タグ: [確認, 公開ドキュメント]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: 公開ドキュメントのサイトの読み込み先の確認/疎通確認.py
+  実行: 公開ドキュメントのサイトの読み込み先の確認/実行.py
+  確認: 公開ドキュメントのサイトの読み込み先の確認/確認.py
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返す
+  確認方法: gh api repos/shuhei1101/mdmark/pages/builds/latest の commit が「公開ドキュメントのサイトの読み込み先を {バージョン} にする」の commit で、https://shuhei1101.github.io/mdmark/ の HTML の配布物の CSS と data-mdmark-url が https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/ を指し、その URL の index.js と index.css が 200 を返却する
+  状態: skipped
+VS Code 拡張機能の入れ替え:
+  説明: 拡張機能のバージョン 0.4.0 の .vsix を作り、利用者の VS Code の拡張機能を入れ替える（配布物の読み込み先を npm へ移し、latest・develop を registry の dist-tags で決める変更が利用者の拡張機能に届く。Marketplace への公開がタグからで、利用者の端末の VS Code へ入れる操作は AI が行えない）
+  タグ: [拡張機能, 入れ替え]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: VS Code 拡張機能の入れ替え/疎通確認.sh
+  実行: VS Code 拡張機能の入れ替え/実行.sh
+  確認: VS Code 拡張機能の入れ替え/確認.sh
+  切り戻し: null
+  失敗時: 実行者が出力の失敗した手順と stderr を確認して 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
+  確認方法: code --list-extensions --show-versions の一覧に ShuheiNishikawa.mdmark-vscode@0.4.0 がある
+  状態: skipped

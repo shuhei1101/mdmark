@@ -9416,6 +9416,134 @@ test("test_normal_when_side_toc_in_narrow_width", async () => {
   });
 });
 
+/** 要素の中の文字の矩形（`Range.getClientRects()`）を返却する */
+const textRectsOf = (element: Element): DOMRect[] => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return [...range.getClientRects()].filter(
+    (rect) => rect.width > 0 && rect.height > 0,
+  );
+};
+
+/** 最初のブロックの後に続ける、狭い幅の右側の目次と同じ見出しと段落 */
+const NARROW_TOGGLE_REST = SIDE_TOC_MARKDOWN.split("\n").slice(1).join("\n");
+
+// 描く先の要素が狭い場合、本文の最初のブロックが見出し・段落・表のどれでも、目次を出すボタンを本文の文字に重ねない（正常系（狭い幅で目次を出すボタンが本文の文字に重ならない））
+test("test_normal_when_narrow_toggle_not_over_text", async () => {
+  await withViewport({
+    width: 390,
+    run: async () => {
+      const firstBlocks = {
+        heading: "## 導入",
+        paragraph:
+          "文書の画面から本文を編集する決まりを定め、本文を編集するときに参照する。編集のボタンは見出しの右に並べます。",
+        table:
+          "| 項目 | 本文を編集するときに確認する人 |\n| --- | --- |\n| 変更履歴 | planner |",
+      } as const;
+      // 正常系（狭い幅の右側の目次）と同じ文書の本文の列の幅
+      const reference = createElement();
+      await mountTracked({
+        el: reference,
+        opts: { markdown: SIDE_TOC_MARKDOWN },
+      });
+      const referenceWidth =
+        sideTocOf(reference).content.getBoundingClientRect().width;
+      reference.remove();
+      for (const [kind, first] of Object.entries(firstBlocks)) {
+        // 準備
+        window.scrollTo(0, 0);
+        const el = createElement();
+        // 実行
+        await mountTracked({
+          el,
+          opts: { markdown: `${first}\n\n${NARROW_TOGGLE_REST}` },
+        });
+        // 検証: 描いた直後は、ボタンの押せる範囲が最初のブロックの文字に重ならない
+        const { content, toggle } = sideTocOf(el);
+        const hit = toggle.getBoundingClientRect();
+        const block = find({
+          type: Element,
+          el: content,
+          selector: ":scope > :first-child",
+        });
+        const overlapped = textRectsOf(block).filter((rect) =>
+          rectsOverlap({ a: rect, b: hit }),
+        );
+        expect(overlapped, `最初が ${kind} の文書`).toEqual([]);
+        if (kind === "paragraph") {
+          // 段落の 1 行目は本文の上に行を取らず、ボタンの下端より上から始まる
+          const [firstLine] = textRectsOf(block);
+          expect(firstLine?.top).toBeLessThan(hit.bottom);
+        }
+        expect(Math.round(content.getBoundingClientRect().width)).toBe(
+          Math.round(referenceWidth),
+        );
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth,
+        );
+        // 検証: 文書の末尾までスクロールすると、最後の段落の最後の行はボタンに覆われない
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        await nextFrames();
+        const lastParagraph = [...content.querySelectorAll("p")].at(-1);
+        const lastLine =
+          lastParagraph === undefined
+            ? undefined
+            : textRectsOf(lastParagraph).at(-1);
+        if (lastLine === undefined) {
+          throw new Error("最後の段落の行が無い");
+        }
+        expect(
+          rectsOverlap({ a: lastLine, b: toggle.getBoundingClientRect() }),
+        ).toBe(false);
+        el.remove();
+      }
+      // 右寄せの画像を持つ文書: 余白の clear は文書の途中のブロックに付かず、画像の横に回り込む
+      window.scrollTo(0, 0);
+      const el = createElement();
+      await mountTracked({
+        el,
+        opts: {
+          markdown: [
+            firstBlocks.paragraph,
+            "",
+            NARROW_TOGGLE_REST,
+            "",
+            `![小](${MEDIA_SAMPLE_URL("small.png")}){width=40% align=right}`,
+            "",
+            "> [!NOTE]",
+            "> 画像の横に回り込む注意書き",
+            "",
+            `![小](${MEDIA_SAMPLE_URL("small.png")}){width=40% align=right}`,
+            "",
+          ].join("\n"),
+        },
+      });
+      const images = [
+        ...el.querySelectorAll<HTMLElement>(
+          '.mdmark-image[data-align="right"]',
+        ),
+      ];
+      expect(images).toHaveLength(2);
+      for (const image of el.querySelectorAll("img")) {
+        await waitImageLoaded(image);
+      }
+      const [firstImage, secondImage] = images;
+      if (firstImage === undefined || secondImage === undefined) {
+        throw new Error("右寄せの画像が 2 つ無い");
+      }
+      const note = find({ type: HTMLElement, el, selector: ".markdown-alert" });
+      // 注意書きと画像は本文の直下か、画像だけの段落の中にあるため、直下のブロックの clear を見る
+      const blockOf = (element: Element): Element =>
+        element.closest(".mdmark-content > *") ?? element;
+      expect(getComputedStyle(blockOf(note)).clear).toBe("none");
+      expect(getComputedStyle(blockOf(secondImage)).clear).toBe("none");
+      expect(note.getBoundingClientRect().top).toBeLessThan(
+        firstImage.getBoundingClientRect().bottom,
+      );
+    },
+  });
+});
+
 // update で項目を再作成してピン止めを保ち、destroy で右側の目次と見出しの監視を解除し、もう一度の mount はピン止めを解除して始める（正常系（右側の目次を再描画して片付ける））
 test("test_normal_when_side_toc_updated_and_destroyed", async () => {
   // 準備

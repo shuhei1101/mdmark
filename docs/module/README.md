@@ -323,7 +323,7 @@
 | [VS Code 拡張機能 / プレビュー / panel.ts](./MOD-472-90.ts.yaml) | VS Code 拡張機能 / プレビュー / panel.ts |
 | [VS Code 拡張機能 / プレビュー / scroll-guard.ts](./MOD-472-91.ts.yaml) | VS Code 拡張機能 / プレビュー / scroll-guard.ts |
 | [VS Code 拡張機能 / 設定 / settings.ts](./MOD-472-103.ts.yaml) | VS Code 拡張機能 / 設定 / settings.ts |
-| [VS Code 拡張機能 / 読み込むバージョン / version.ts](./MOD-472-22.ts.yaml) | プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と GitHub のタグ一覧と前回のバージョンから決める。`vscode` を import しない。 |
+| [VS Code 拡張機能 / 読み込むバージョン / version.ts](./MOD-472-22.ts.yaml) | プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と npm の registry の dist-tags と前回のバージョンから決める。`vscode` を import しない。 |
 | [VS Code 拡張機能 / Webview / app.tsx](./MOD-472-74.tsx.yaml) | VS Code 拡張機能 / Webview / app.tsx |
 | [VS Code 拡張機能 / Webview / assets.ts](./MOD-472-70.ts.yaml) | VS Code 拡張機能 / Webview / assets.ts |
 | [VS Code 拡張機能 / Webview / boot.ts](./MOD-472-53.ts.yaml) | VS Code 拡張機能 / Webview / boot.ts |

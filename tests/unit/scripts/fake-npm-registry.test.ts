@@ -190,6 +190,35 @@ test("test_fake_registry_when_already_published", async () => {
   expect(await readFile(join(stateDir, "registry.json"), "utf8")).toBe(before);
 });
 
+// lagging は公開を GET に出さず、同じバージョンの PUT を拒否する（正常系）
+test("test_fake_registry_when_lagging", async () => {
+  // 準備
+  const { createFakeRegistry } = await loadRegistry();
+  const stateDir = await makeTempDir();
+  const url = await listen(createFakeRegistry({ mode: "lagging", stateDir }));
+  const body = await makePublishBody({
+    version: "0.0.2",
+    workDir: await makeTempDir(),
+  });
+  const first = await putPackage({ url, body });
+  // 実行
+  const get = await fetch(`${url}/${PACKAGE}`);
+  const second = await putPackage({ url, body });
+  // 検証
+  expect(first.status).toBe(200);
+  expect(get.status).toBe(404);
+  expect(second.status).toBe(403);
+  expect(await second.text()).toContain(
+    "You cannot publish over the previously published versions: 0.0.2.",
+  );
+  const registryJson: unknown = JSON.parse(
+    await readFile(join(stateDir, "registry.json"), "utf8"),
+  );
+  expect(
+    Object.keys(recordAt({ value: registryJson, path: ["versions"] })),
+  ).toEqual(["0.0.2"]);
+});
+
 // 最後の値を latest にする（正常系）
 test("test_seed_versions", async () => {
   // 準備

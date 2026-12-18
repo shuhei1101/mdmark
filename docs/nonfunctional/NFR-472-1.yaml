@@ -98,16 +98,16 @@ requirements:
       date: '2026-11-06'
       result: 合格
   - id: NFR-8
-    name: タグ一覧を取る待ちの上限
-    english_name: tag_list_timeout
+    name: registry の dist-tags を取る待ちの上限
+    english_name: registry_timeout
     category: 耐障害
-    external_constraint: GitHub の REST API は未認証で 60 回/時まで。応答の時間の保証は無い
+    external_constraint: npm の registry の `GET /{package}` は応答の時間の保証が無く、短いメタデータも公開したバージョンが増えるほど大きくなる
     source_kind: 外部 API の制限
-    source: API-472-1#
+    source: API-950-1#
     value: '3'
     unit: 秒
-    rationale: '取れないときは前回のバージョンで描けるため、長く待たずに描き始める。プレビューは開いてから 1 秒経っても描けないときだけ読み込み中を出し、[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の配布物の読み込みは 641〜1,400 ms だった。タグ一覧の待ちを追加しても、前回のバージョンで描き始めるまでを 5 秒前後に収める'
-    overflow: 上限を超えたら要求を打ち切り、取れなかったときと同じく前回のバージョンを使用する。前回のバージョンも無ければ、プレビューにバージョンを決められない理由を出す（書き出しは書き出せない通知を出す）
+    rationale: '取れないときは前回のバージョンで描けるため、長く待たずに描き始める。プレビューは開いてから 1 秒経っても描けないときだけ読み込み中を出し、[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の配布物の読み込みは 641〜1,400 ms だった。registry の待ちを追加しても、前回のバージョンで描き始めるまでを 5 秒前後に収める'
+    overflow: 上限を超えたら要求を打ち切り、取れなかったときと同じく前回のバージョンを使用する。前回のバージョンも無ければ、または `develop` を指定した場合は、プレビューにバージョンを決められない理由を出す（書き出しは書き出せない通知を出す）
     status: planned
   - id: NFR-9
     name: 再描画するまでの待ち

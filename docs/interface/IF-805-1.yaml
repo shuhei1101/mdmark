@@ -9,7 +9,7 @@ entry:
 lead: develop の先頭の commit のソースから配布物を再作成して commit し、jsDelivr の `@develop` のキャッシュを削除する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: write`・`issues: write`・`id-token: write`'
 exclusivity: "同じ ref の実行は、先に起動した実行を止める（`concurrency` の `group: develop-dist-${{ inputs.ref || 'develop' }}`・`cancel-in-progress: true`）"
-side_effects: 配布物に差分があれば、対象の ref へ生成物の commit を push する。commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する。develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける。失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
+side_effects: 配布物に差分があれば、対象の ref へ生成物の commit を push する。commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する。develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける。公開したバージョンが registry の照会に反映された後、`docs/_config.yml` の `mdmark.version` をそのバージョンに書き換えた commit を別に push する。失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
 request:
   - name: ref
     type: 文字列
@@ -63,7 +63,7 @@ constraints:
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: npm への公開
-    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
+    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
     decided_by: API-950-1#endpoints[PUT /{package}]
     notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
@@ -72,6 +72,10 @@ constraints:
   - item: テスト用の registry の成果物
     constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
     decided_by: IF-950-1#constraints[テスト用の registry の成果物]
+  - item: サイトの読み込み先
+    constraint: npm への公開が成功した場合（公開済みで公開しなかった場合・同じバージョンの 403 を公開済みとした場合を含む）のみ、公開先の `GET /@shuhei_nishikawa/mdmark` の `versions` にそのバージョンが現れるまで 30 秒おきに照会し（上限 8 分。外部 API『npm registry』の `GET /{package}`）、現れたら `docs/_config.yml` の `mdmark.version` をそのバージョンに書き換える（キーが無ければ追加し、他の行は変えない）。差分があれば `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を生成物の commit とは別に commit し、`HEAD:{ref}` へ push する。npm への公開が失敗した場合と `skipped` の場合は書き換えない。上限まで反映されなければ書き換えずに失敗にする（失敗の通知へ進む）
+    decided_by: API-950-1#endpoints[GET /{package}]
+    notes: '公開ドキュメントのサイト（GitHub Pages、`build_type: legacy`、develop の `docs/` からビルド）は `site.mdmark.version` の npm の完全なバージョンで配布物を読み込む。公開して照会に反映されたバージョンのみを書くため、公開の失敗と反映の遅れのどちらでもサイトは前回の公開済みのバージョンを読み込む。`GITHUB_TOKEN` で push した commit が Pages のビルドを起動するかは未確認で、テスト用のブランチでは確かめられない（Pages のビルドは develop のみ）ため、マージの後の反映作業で `gh api repos/shuhei1101/mdmark/pages/builds/latest` の `commit` がこの commit になるかを確かめる。起動しない場合、サイトは次の push まで前回の公開済みのバージョンを読み込む'
 overall_flow: |-
   <!-- map -->
 
@@ -87,6 +91,7 @@ overall_flow: |-
       p[キャッシュを削除する]
       t[テスト用の registry を起動する]
       m[npm へ公開する]
+      w[サイトの読み込み先を書き換える]
       u[テスト用の registry の中身を上げる]
       f[失敗の Issue を起票するかコメントする]
     end
@@ -95,8 +100,9 @@ overall_flow: |-
     c -- 差分なし --> m
     c -- push した --> p
     p -- 全て削除した --> m
-    m -- 公開したか公開済み --> ok([成功])
-    b & c & p & m -->|"失敗（if: failure()）"| f
+    m -- 公開したか公開済み --> w
+    w -- 反映を確認した --> ok([成功])
+    b & c & p & m & w -->|"失敗（if: failure()）"| f
     f --> ng([失敗])
     ok & ng -.->|"test_registry が none でない"| u
   ```
@@ -118,16 +124,17 @@ flows:
         s([develop への push で起動]) --> a[ref を取得する] --> n[Node を入れる] --> d[依存を入れる] --> b[配布物をビルドする]
         b -- 成功 --> c[commit して develop へ push する]
         c --> p[キャッシュを削除する]
-        p -- 全て削除した --> m[npm へ公開する] --> e([成功])
+        p -- 全て削除した --> m[npm へ公開する] --> w[サイトの読み込み先を書き換える] --> e([成功])
       ```
 
       <!-- /map -->
     expected:
       - 実行の結論が `success`
-      - develop の先頭が `develop の配布物を再作成する（{短縮 SHA}）` の commit
+      - develop の先頭が `公開ドキュメントのサイトの読み込み先を {バージョン} にする` の commit で、その 1 つ前が `develop の配布物を再作成する（{短縮 SHA}）` の commit
       - step「キャッシュを削除する」のログに、commit で変わった `dist/` のファイルごとの 200 がある
       - 失敗の Issue が起票されない
       - registry の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョン
+      - develop の先頭の `docs/_config.yml` の `mdmark.version` が `dist-tags.develop` と同じバージョンで、他の行は起動の前と同じ
   - name: 正常系（手動で起動する）
     summary: '`workflow_dispatch` を入力を省いて起動し、develop の配布物を再作成する'
     setup:
@@ -271,6 +278,7 @@ flows:
       - テスト用のブランチの先頭が再作成した生成物の commit
       - 成果物 `npm-registry-state` にビルドのバージョンが無い
       - テスト用のラベルの失敗の Issue の本文に、公開できなかったバージョンと失敗した実行の URL と「npm へ公開する」がある
+      - '`docs/_config.yml` の `mdmark.version` が起動の前と同じで、テスト用のブランチに `公開ドキュメントのサイトの読み込み先を … にする` の commit が無い'
 notes:
   確認の方法: フローは、単一ユースケース『developの配布物を再作成する』の E2E と、規約『Git フックと CI で動かすもの』の手順でテスト用のブランチのランナーを動かして確認する。テスト用のブランチとラベルは確認の後に削除する
 callers:

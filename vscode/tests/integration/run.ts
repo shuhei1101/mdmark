@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
 import { createBuiltRoot } from "../../../tests/integration/built-root.ts";
 import { portOf } from "../checked.ts";
-import { createStubServer } from "./stub-server.ts";
+import { createStubServer, DEFAULT_DIST_TAGS } from "./stub-server.ts";
 
 /** 結合テストを実行する VS Code: 対応する下限と、その時点の stable */
 export const TEST_VSCODE_VERSIONS = ["1.141.0", "stable"];
@@ -24,13 +24,13 @@ const listen = async (server: Server): Promise<number> => {
   return portOf(server);
 };
 
-/** 代役の配信（このブランチでビルドした mdmark の配布物とタグ一覧）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */
+/** 代役の配信（このブランチでビルドした mdmark の配布物と registry のパッケージの短いメタデータ）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */
 export const runIntegrationTests = async (): Promise<void> => {
   const stub: Parameters<typeof createStubServer>[0]["stub"] = {
-    tags: ["v0.10.0"],
-    mode: { tags: "ok", dist: "ok" },
+    distTags: { ...DEFAULT_DIST_TAGS },
+    mode: { registry: "ok", dist: "ok" },
     requests: [],
-    tagRequests: [],
+    registryRequests: [],
   };
   // 配布物は、このブランチのソースを一時フォルダにビルドして配る（`dist/` は書き換えない）
   const built = await createBuiltRoot();
@@ -65,7 +65,7 @@ export const runIntegrationTests = async (): Promise<void> => {
         ],
         extensionTestsEnv: {
           MDMARK_VSCODE_DIST_BASE: `${origin}/mdmark`,
-          MDMARK_VSCODE_TAGS_URL: `${origin}/tags`,
+          MDMARK_VSCODE_REGISTRY_URL: `${origin}/registry`,
           // 子プロセスの npm が、この入口と同じ Node を使用するようにする
           MDMARK_TEST_NODE_DIR: dirname(process.execPath),
           // 拡張機能のログ（出力チャネルが記載するファイル）をテストが読み込めるようにする

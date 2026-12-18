@@ -87,3 +87,40 @@ test("test_is_local_version", async () => {
   expect(isLocalVersion("v0.5.0+develop.abc1234")).toBe(false);
   expect(isLocalVersion(1)).toBe(false);
 });
+
+// タグのバージョンは `v` を除く（正常系）
+test("test_to_npm_version_release", async () => {
+  // 準備
+  const { toNpmVersion } = await loadModule();
+  // 実行
+  const version = toNpmVersion("v0.15.0");
+  // 検証
+  expect(version).toBe("0.15.0");
+});
+
+// develop のビルドは `g` 付きのプレリリースにする（正常系）
+test("test_to_npm_version_develop", async () => {
+  // 準備
+  const { toNpmVersion } = await loadModule();
+  // 実行
+  const versions = [
+    toNpmVersion("v0.15.0+develop.f303255"),
+    toNpmVersion("v0.15.0+develop.0123456"),
+  ];
+  // 検証
+  expect(versions).toEqual([
+    "0.15.0-develop.gf303255",
+    "0.15.0-develop.g0123456",
+  ]);
+});
+
+// 構造に合わない値は投げる（異常系）
+test("test_to_npm_version_when_invalid", async () => {
+  // 準備
+  const { toNpmVersion } = await loadModule();
+  const values = ["0.15.0", "v0.15", "v0.15.0+main.f303255"];
+  // 実行・検証
+  for (const value of values) {
+    expect(() => toNpmVersion(value)).toThrow(value);
+  }
+});

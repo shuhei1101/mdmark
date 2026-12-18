@@ -16,7 +16,7 @@ endpoints:
     path: /{package}
     summary: パッケージのバージョンの一覧と dist-tags を返却する
     idempotent: true
-    description: '`Accept: application/vnd.npm.install-v1+json` を付けると、インストールに要る項目のみの短いメタデータ（abbreviated metadata）を返却する。応答は全てのバージョンの行を持ち、公開したバージョンが増えるほど大きくなる（2026-12-18 に `react` で、完全なメタデータが 7,228,467 バイト、短いメタデータが 3,011,218 バイト）。応答は `access-control-allow-origin: *` を持ち、ブラウザの別オリジンのページから `fetch` できる。`Accept` は CORS の safelist のヘッダーのため、短いメタデータを求めても preflight は起きない'
+    description: '`Accept: application/vnd.npm.install-v1+json` を付けると、インストールに要る項目のみの短いメタデータ（abbreviated metadata）を返却する。応答は全てのバージョンの行を持ち、公開したバージョンが増えるほど大きくなる（2026-12-18 に `react` で、完全なメタデータが 7,228,467 バイト、短いメタデータが 3,011,218 バイト）。応答は `access-control-allow-origin: *` を持ち、ブラウザの別オリジンのページから `fetch` できる。`Accept` は CORS の safelist のヘッダーのため、短いメタデータを求めても preflight は起きない。公開（`PUT /{package}`）を受け付けた直後は、この応答にそのバージョンが反映されるまで数分かかり（`npm publish` は `Your package is being processed and may take a few minutes to become available.` を出す）、その間は `versions` にそのバージョンが無いか、最初の公開なら 404 を返却する（2026-12-18 に `@shuhei_nishikawa/mdmark` の公開で、公開の約 1 分後は 404、約 5 分後に 200 となり `versions` に反映されたことを観測した）。公開したことをこの応答で確認する場合は、30 秒おきに照会し、上限 8 分（実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた値。実測は 1 回のみで公開仕様は「数分」のため、公開のたびに反映までの時間を記録して見直す）まで待ってから判定する。公開するかの判定はこの応答を待たず、`PUT /{package}` の同じバージョンの拒否を公開済みとして扱う'
     request:
       - name: package
         type: string
@@ -70,7 +70,7 @@ endpoints:
       - code: '401'
         condition: 認証が無いか不正
       - code: '403'
-        condition: 公開する権限が無いか、同じバージョンが公開済みか、2FA を回避できないトークンで公開した（`Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.`）か、新規のパッケージ名が既存のパッケージと似ている（unscoped の `mdmark` で `Package name too similar to existing package remark` を観測した）
+        condition: '公開する権限が無いか、同じバージョンが公開済み（`You cannot publish over the previously published versions: {バージョン}.`。`GET /{package}` にまだ反映されていない直前の公開にも返却する）か、2FA を回避できないトークンで公開した（`Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.`）か、新規のパッケージ名が既存のパッケージと似ている（unscoped の `mdmark` で `Package name too similar to existing package remark` を観測した）'
   - name: PUT /-/package/{package}/dist-tags/{tag}
     method: PUT
     path: /-/package/{package}/dist-tags/{tag}
@@ -105,6 +105,7 @@ used_in:
   - .github/workflows/
 notes:
   ブラウザから dist-tags を取得する場合: '`GET /-/package/{package}/dist-tags` は CORS を持たないため、ブラウザからは `GET /{package}` を短いメタデータで取得して `dist-tags` を読む'
+  新規のパッケージ名を決める場合: '`GET /{package}` が 404（未使用）でも、registry は既存のパッケージと似た unscoped の名前の公開を `PUT /{package}` の 403（`Package name too similar to existing package {名前}`）で拒否する。新規のパッケージ名をインターフェース定義・この設計書で確定する前に、未使用であることに加え、registry がその名前を受け付けるかを `verification` の観点として確認する。`npm publish --dry-run` は registry へ送信しないため類似の拒否を確認できず、unscoped の名前は最初の公開でのみ受け付けられるかが分かる。そのため、公開する本人のスコープの名前（`@{ユーザー}/{名前}`。類似の拒否の対象外）を使用するか、unscoped の名前を使用する場合は拒否された際の代わりのスコープの名前を設計に持たせる'
 tags:
   - name: tool:npm
     main: true

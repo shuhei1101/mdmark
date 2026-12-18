@@ -1882,7 +1882,7 @@ elements:
     id: side-toc-toggle
     kind: button
     position: 描く先の要素 > 右側の目次
-    description: 三点リーダーのアイコンのボタン。`aria-expanded`・`aria-controls` で目次を出しているかを示す。狭い幅では今いるセクションの見出しの文字を出さず、右側のパネルのアイコン（lucide の `panel-right`・16px）の見た目 32px 四方・押せる範囲 44px 四方のボタンにして、本文の右上の端に留める
+    description: 三点リーダーのアイコンのボタン。`aria-expanded`・`aria-controls` で目次を出しているかを示す。狭い幅では今いるセクションの見出しの文字を出さず、右側のパネルのアイコン（lucide の `panel-right`・16px）の見た目 32px 四方・押せる範囲 44px 四方のボタンにして、本文の右上の端に留める。狭い幅では本文の列の先頭の右上にボタンの押せる範囲と同じ大きさの余白を取り、最初の段落の行はその左で折り返し、横に収まらないブロック（下線を持つ見出し・表・コードブロックなど）は余白の下から始めて、描いた直後の本文の文字をボタンに重ねない
     visible_when: 'fixed の出し方、ポインターを配置できない端末（`hover: none`）の hover の出し方、または狭い幅のとき'
     initial_value: '`aria-expanded="false"`'
     action: 目次を出すか隠すかを切り替える

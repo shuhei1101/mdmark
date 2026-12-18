@@ -10057,6 +10057,23 @@
           2.75rem
         );
       }
+
+      /* 本文の先頭の右上に、目次を出すボタンの押せる範囲（44px 四方）の余白を取り、描いた直後の本文の文字をボタンに重ねない。最初の段落の行は余白の左で折り返す */
+      &:has(> .mdmark-side-toc[data-mode]) > .mdmark-content {
+        &::before {
+          content: "";
+          float: inline-end;
+          width: 2.75rem;
+          height: 2.75rem;
+          margin: -4px -4px 4px 8px;
+        }
+
+        /* 余白の横に収まらない先頭付近のブロック（下線を持つ見出し・注意書きなど）は余白の下から始める。文書の途中のブロックには付けず、右寄せの画像の回り込みを変えない */
+        > :first-child:not(p, ul, ol),
+        > :is(p, ul, ol):first-child + :not(p, ul, ol) {
+          clear: inline-end;
+        }
+      }
     }
   }
 

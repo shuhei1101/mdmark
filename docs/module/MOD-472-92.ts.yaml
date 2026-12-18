@@ -8,7 +8,7 @@ constants:
     title: 配布物の配信元
     container: vscode/src/preview/html.ts
     summary: テストで差し替えないときの jsDelivr の配信元（末尾の `/` を持たない）
-    value: '"https://cdn.jsdelivr.net/gh/shuhei1101/mdmark"'
+    value: '"https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark"'
     refs:
       - API-472-2#
     status: planned
@@ -32,9 +32,9 @@ functions:
       - name: test_dist_url
         case: 正常
         summary: バージョン付きの URL を組む
-        condition: '`DIST_BASE`、`v0.10.0`、`index.js`'
+        condition: '`DIST_BASE`、`0.10.0`、`index.js`'
         mock: なし
-        expected: '`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.10.0/dist/index.js`'
+        expected: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.10.0/dist/index.js`'
     refs:
       - IF-472-22#constraints[配布物の URL]
     status: planned

@@ -11,7 +11,7 @@ flows:
       - name: 描けないプレビュー
         description: プレビューを開く.ts の異常系（配布物を読み込めない・オフライン）の後
       - name: Mock
-        description: 配布物を配る手元のサーバーを、配布物を配る状態に戻す。タグ一覧の代役は呼ばれた回数を数える
+        description: 配布物を配る手元のサーバーを、配布物を配る状態に戻す。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -33,7 +33,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - タグ一覧の代役が 1 回呼ばれる
+      - registry の代役が 1 回呼ばれる
       - 描けない理由と「リロード」が消え、見出し・表・注意書き・map の構成図が描かれる
     test: test_normal
   - name: 正常系（コマンドパレットから）
@@ -42,7 +42,7 @@ flows:
       - name: プレビューを開いたワークスペース
         description: プレビューを開く.ts の正常系の後（`v0.10.0` で描いている）
       - name: Mock
-        description: タグ一覧の代役が `v0.11.0` も返却するようにする
+        description: registry の代役が `dist-tags.latest` に `0.11.0` を返却するようにする
     flow: |-
       <!-- map -->
 
@@ -59,7 +59,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 配布物の要求が `@v0.11.0/dist/` になり、`mdmark.lastVersion` が `v0.11.0`
+      - 配布物の要求が `@0.11.0/dist/` になり、`mdmark.lastVersion` が `v0.11.0`
       - パネルは 1 つのまま
     test: test_normal_when_from_command
   - name: 異常系（プレビューが無い・何もしない）
@@ -68,7 +68,7 @@ flows:
       - name: 見本のワークスペース
         description: プレビューを開かずに `guide.md` をエディタで開いた状態
       - name: Mock
-        description: プレビューを開く.ts の正常系と同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: プレビューを開く.ts の正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -82,11 +82,11 @@ flows:
 
       <!-- /map -->
     expected:
-      - mdmark のパネルが 0 個のままで、タグ一覧の代役が呼ばれない
+      - mdmark のパネルが 0 個のままで、registry の代役が呼ばれない
     test: test_error_when_no_preview
 lead: プレビューの設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く。
 idempotent: true
-side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest` のときはタグ一覧を 1 回取り、`mdmark.lastVersion` を書き換える
+side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。`latest` のときのみ `mdmark.lastVersion` を書き換える
 callers:
   - SC-472-77#scenarios[正常シナリオ（リロードする）]
 exclusivity: 対象はフォーカスのある mdmark のプレビュー（差分のパネルを含む）か、無ければ差分でないパネル。リロードしている間にもう一度呼ばれたら、後の呼び出しで HTML をもう一度入れる

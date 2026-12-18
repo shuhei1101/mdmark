@@ -31,7 +31,10 @@ import type {
 } from "../../src/messages.ts";
 import { checked, portOf } from "../checked.ts";
 import { unchecked } from "../unchecked.ts";
-import type { TagRequestTiming } from "./stub-server.ts";
+import {
+  DEFAULT_DIST_TAGS,
+  type RegistryRequestTiming,
+} from "./stub-server.ts";
 
 /** 拡張機能の ID */
 export const EXTENSION_ID = "ShuheiNishikawa.mdmark-vscode";
@@ -542,16 +545,16 @@ export const setSetting = async ({
 
 /** 代役の配信の状態 */
 export const stub = {
-  /** タグ一覧を決める */
-  async setTags(names: string[]): Promise<void> {
-    await fetch(`${STUB_ORIGIN}/tags`, {
+  /** registry が返却する dist-tags を決める */
+  async setDistTags(distTags: Record<string, string>): Promise<void> {
+    await fetch(`${STUB_ORIGIN}/registry`, {
       method: "PUT",
-      body: JSON.stringify(names),
+      body: JSON.stringify(distTags),
     });
   },
   /** 振る舞いを決める */
   async setMode(mode: {
-    tags: "ok" | "hang" | "forbidden";
+    registry: "ok" | "hang" | "forbidden";
     dist: "ok" | "drop" | "slow";
   }): Promise<void> {
     await fetch(`${STUB_ORIGIN}/mode`, {
@@ -570,15 +573,17 @@ export const stub = {
   async clear(): Promise<void> {
     await fetch(`${STUB_ORIGIN}/requests`, { method: "DELETE" });
   },
-  /** `/tags` の要求ごとの、受けた時刻と接続を閉じられた時刻 */
-  async tagRequests(): Promise<TagRequestTiming[]> {
+  /** `/registry` の要求ごとの、`Accept` と受けた時刻と接続を閉じられた時刻 */
+  async registryRequests(): Promise<RegistryRequestTiming[]> {
     const isNumberOrNull = (value: unknown): value is number | null =>
       value === null || isNumber(value);
     return checked({
-      value: await (await fetch(`${STUB_ORIGIN}/tag-requests`)).json(),
+      value: await (await fetch(`${STUB_ORIGIN}/registry-requests`)).json(),
       is: arrayOf(
         objectOf({
           required: {
+            accept: (value: unknown): value is string | null =>
+              value === null || isString(value),
             receivedAt: isNumber,
             closedAt: isNumberOrNull,
             openMs: isNumberOrNull,
@@ -632,14 +637,14 @@ export const extensionLogSince = async (offset: number): Promise<string[]> => {
     .filter((line) => line !== "");
 };
 
-/** 配布物の要求だけ（タグ一覧を除く） */
+/** 配布物の要求だけ（registry を除く） */
 export const distRequests = async (): Promise<string[]> => {
-  return (await stub.requests()).filter((path) => path !== "/tags");
+  return (await stub.requests()).filter((path) => path !== "/registry");
 };
 
-/** タグ一覧の要求の数 */
-export const tagRequestCount = async (): Promise<number> => {
-  return (await stub.requests()).filter((path) => path === "/tags").length;
+/** registry の要求の数 */
+export const registryRequestCount = async (): Promise<number> => {
+  return (await stub.requests()).filter((path) => path === "/registry").length;
 };
 
 /** 見本の map の構成図の範囲（`docs/guide/図を描く-見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
@@ -712,8 +717,8 @@ export const resetEnvironment = async (): Promise<void> => {
   }
   createdFiles.clear();
   await writeZoom(undefined);
-  await stub.setTags(["v0.10.0"]);
-  await stub.setMode({ tags: "ok", dist: "ok" });
+  await stub.setDistTags({ ...DEFAULT_DIST_TAGS });
+  await stub.setMode({ registry: "ok", dist: "ok" });
   await stub.clear();
   clearMessages();
   opened.length = 0;

@@ -35,11 +35,11 @@ request:
     description: 失敗の Issue に付けるラベル。同じ失敗の open の Issue もこのラベルで探す
     notes: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定する'
   - name: test_registry
-    type: '`none` / `accept` / `reject`'
+    type: '`none` / `accept` / `lagging` / `reject`'
     required: false
     location: argument
     default: '`none`'
-    description: 公開先。`none` は本物の npm（`https://registry.npmjs.org/`）、`accept` は job の中で起動する公開を受け付けるテスト用の registry、`reject` は全ての公開を 403 で拒否するテスト用の registry
+    description: 公開先。`none` は本物の npm（`https://registry.npmjs.org/`）、`accept` は job の中で起動する公開を受け付けるテスト用の registry、`lagging` は公開を受け付けるが `GET` の応答に公開済みのバージョンを返却しない（公開が照会に反映される前を模す。同じバージョンの公開は本物と同じく 403 で拒否する）テスト用の registry、`reject` は全ての公開を 403 で拒否するテスト用の registry
     notes: '`on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はリポジトリの中のスクリプトで起動し、外部のライブラリを使用しない'
   - name: seed_versions
     type: 文字列
@@ -62,7 +62,7 @@ constraints:
     constraint: '一時フォルダに、取り出した `dist/` と既定のブランチの `LICENSE` と、`name: @shuhei_nishikawa/mdmark`・`version`・`license: MIT`・`repository`・`files: [dist, LICENSE]`・`publishConfig: {access: public}` のみを持つ `package.json` を配置する。`dependencies`・`bin`・`scripts` を持たせない'
     notes: 作るスクリプトの名前と置き場所はモジュール構成で決める。unscoped の `mdmark` は registry が既存の `remark` との類似で拒否するため、ユーザーのスコープで公開する。scoped のパッケージは既定で非公開の扱いになるため、`publishConfig.access` を `public` にして `npm publish` の引数に依らず公開にする
   - item: 公開済みの判定
-    constraint: 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする
+    constraint: 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開が照会に反映される前は公開済みのバージョンも「無い」と判定されるため、公開で registry が同じバージョンの公開を 403（`npm publish` の出力に `You cannot publish over the previously published versions` を含む）で拒否したら、公開済みとして dist-tag の付け替えをせずに成功で終える。公開を判定するために照会を待たない（最初の公開の前の 404 と反映前の 404 を照会では区別できない）
     decided_by: API-950-1#endpoints[GET /{package}]
   - item: dist-tag
     constraint: 公開先の `versions` のうちプレリリースを除いたバージョンの semver の最大より `version` が大きいか、プレリリースを除いたバージョンが無ければ `latest`、それ以外は `previous` で公開する（`npm publish --tag {dist-tag}`）
@@ -242,6 +242,29 @@ flows:
       - 実行の結論が `failure`
       - step「タグの dist を取り出す」と「公開用のパッケージを作って公開する」の結論が `skipped`
       - テスト用のラベルの失敗の Issue の本文に、失敗した実行の URL とタグと「公開先とタグを検証する」がある
+  - name: 正常系（公開が照会にまだ反映されていない）
+    summary: 照会にまだ反映されていない公開済みのバージョンを公開しようとして拒否されたら、公開済みとして成功で終える
+    setup:
+      - name: Mock
+        description: '`test_registry: lagging`・`seed_versions: 0.0.2` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: 正常系と同じテスト用のタグ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -- 一致 --> q[公開済みかを確認する]
+        q -- 無い（反映前） --> p[公開用のパッケージを作って公開する]
+        p -- 同じバージョンの拒否 --> u[テスト用の registry の中身を上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - 成果物の `0.0.2` の中身と `dist-tags` が、`seed_versions` で配置したものと同じ（成果物は照会に反映した後の状態で上げる）
+      - 失敗の Issue が起票されない
 notes:
   確認の方法: 'フローは、単一ユースケース『配布物をnpmへ公開する』の E2E と同じく、テスト用のタグとテスト用のラベルを用意して手動で起動して確認する。本物の npm（`test_registry: none`）での公開は、反映作業の既存のタグの公開で確認する。テスト用のタグとラベルは確認の後に削除する'
 callers:
@@ -250,6 +273,7 @@ callers:
   - SC-950-1#scenarios[正常シナリオ（同じバージョンが公開済み）]
   - SC-950-1#scenarios[異常シナリオ（配布物のバージョンがタグと合わない）]
   - SC-950-1#scenarios[異常シナリオ（公開が失敗する）]
+  - SC-950-1#scenarios[正常シナリオ（公開が registry の照会にまだ反映されていない）]
 refs:
   - API-950-1#
   - IF-805-1#

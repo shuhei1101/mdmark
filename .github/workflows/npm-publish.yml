@@ -21,7 +21,7 @@ on:
         required: false
         default: 確認:task-planner
       test_registry:
-        description: 公開先。none は本物の npm、accept・reject は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する）
+        description: 公開先。none は本物の npm、accept・reject・lagging は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する・受け付けるが照会に出さない）
         type: choice
         required: false
         default: none
@@ -29,6 +29,7 @@ on:
           - none
           - accept
           - reject
+          - lagging
       seed_versions:
         description: test_registry が none でない場合に、公開の前にテスト用の registry へ配置するバージョンの並び（, 区切り。最後の値が latest）
         type: string
@@ -136,7 +137,8 @@ jobs:
           else
             export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/test-registry.npmrc"
           fi
-          npm publish "$RUNNER_TEMP/npm-package" --tag "$DIST_TAG" --registry "$REGISTRY"
+          # 同じバージョンの 403 は、公開が照会に反映される前の公開済みとして成功にする
+          node scripts/npm-package.ts publish --dir "$RUNNER_TEMP/npm-package" --tag "$DIST_TAG" --registry "$REGISTRY"
       # 同じ失敗は、ラベルと固定のタイトルの open の Issue 1 件へまとめる
       - name: 失敗の Issue を起票するかコメントする
         if: failure()

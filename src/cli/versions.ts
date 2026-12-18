@@ -70,3 +70,29 @@ export const isLocalVersion = (value: unknown): boolean => {
     (value === DEVELOP_VERSION || VERSION_PATTERN.test(value))
   );
 };
+
+/** 配布物を公開する npm のパッケージ名（公開のスクリプトと VS Code 拡張機能の registry の取得先が使用する） */
+export const NPM_PACKAGE_NAME = "@shuhei_nishikawa/mdmark";
+
+/** semver のプレリリースを持つバージョン（各識別子は英数字と `-`、数のみの識別子は先頭が 0 でない） */
+const PRERELEASE_VERSION_PATTERN =
+  /^\d+\.\d+\.\d+-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*$/;
+
+/** develop のビルドの `+develop.` の後ろの短縮 SHA を取り出す */
+const DEVELOP_SHA_PATTERN = /\+develop\.([0-9a-f]+)$/;
+
+/** 配布物の `--mdmark-version` の値か設定の `v{X.Y.Z}` を npm のバージョンにする */
+export const toNpmVersion = (cssVersion: string): string => {
+  if (VERSION_PATTERN.test(cssVersion)) {
+    return cssVersion.slice(1);
+  }
+  if (isDevelopBuild(cssVersion)) {
+    const sha = DEVELOP_SHA_PATTERN.exec(cssVersion)?.[1];
+    const npmVersion = `${releaseVersionOf(cssVersion).slice(1)}-develop.g${sha ?? ""}`;
+    if (!sha || !PRERELEASE_VERSION_PATTERN.test(npmVersion)) {
+      throw new Error(`npm のバージョンにできません: ${cssVersion}`);
+    }
+    return npmVersion;
+  }
+  throw new Error(`配布物のバージョンの書式が違います: ${cssVersion}`);
+};

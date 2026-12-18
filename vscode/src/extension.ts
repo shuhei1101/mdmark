@@ -19,7 +19,7 @@ import type { AxeViolation, InspectedElement } from "./messages.ts";
 import { DIST_BASE } from "./preview/html.ts";
 import { createPreviewManager } from "./preview/manager.ts";
 import { readSettings } from "./settings.ts";
-import { TAGS_URL } from "./version.ts";
+import { REGISTRY_URL } from "./version.ts";
 import { baseDirOf } from "./workspace.ts";
 
 /** テストのときの戻り値: 結合テストが Webview の DOM を確認するインターフェース */
@@ -44,7 +44,7 @@ const PREVIEW_OPEN_CONTEXT = "mdmark.previewOpen";
 
 /** テストのときだけ読み込む、配布物の配信元とタグ一覧の取得先を差し替える環境変数 */
 const DIST_BASE_ENV = "MDMARK_VSCODE_DIST_BASE";
-const TAGS_URL_ENV = "MDMARK_VSCODE_TAGS_URL";
+const REGISTRY_URL_ENV = "MDMARK_VSCODE_REGISTRY_URL";
 
 /** コマンドの引数の URI。エディタのタイトルのボタンからは VS Code が文書の URI を指定する */
 /** コマンドの引数が `Uri` か（`fsPath` を持つオブジェクトか） */
@@ -77,7 +77,8 @@ export const activate = (context: ExtensionContext): TestApi | undefined => {
   const deps: ExtensionDeps = {
     context,
     distBase: (test ? process.env[DIST_BASE_ENV] : undefined) ?? DIST_BASE,
-    tagsUrl: (test ? process.env[TAGS_URL_ENV] : undefined) ?? TAGS_URL,
+    registryUrl:
+      (test ? process.env[REGISTRY_URL_ENV] : undefined) ?? REGISTRY_URL,
     test,
     log,
   };

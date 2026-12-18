@@ -47,12 +47,12 @@ test("test_dist_url", async () => {
   // 実行
   const url = distUrl({
     base: DIST_BASE,
-    version: "v0.10.0",
+    version: "0.10.0",
     file: "index.js",
   });
   // 検証
   expect(url).toBe(
-    "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.10.0/dist/index.js",
+    "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.10.0/dist/index.js",
   );
 });
 

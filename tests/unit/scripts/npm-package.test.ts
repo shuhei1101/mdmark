@@ -8,7 +8,8 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import type { RunCommand } from "../../../scripts/npm-package.ts";
 
 /** 公開の準備のスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPackage = () => import("../../../scripts/npm-package.ts");
@@ -37,43 +38,6 @@ const listFiles = async (root: string): Promise<string[]> => {
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
     .sort();
 };
-
-// タグのバージョンは `v` を除く（正常系）
-test("test_to_npm_version_release", async () => {
-  // 準備
-  const { toNpmVersion } = await loadPackage();
-  // 実行
-  const version = toNpmVersion("v0.15.0");
-  // 検証
-  expect(version).toBe("0.15.0");
-});
-
-// develop のビルドは `g` 付きのプレリリースにする（正常系）
-test("test_to_npm_version_develop", async () => {
-  // 準備
-  const { toNpmVersion } = await loadPackage();
-  // 実行
-  const versions = [
-    toNpmVersion("v0.15.0+develop.f303255"),
-    toNpmVersion("v0.15.0+develop.0123456"),
-  ];
-  // 検証
-  expect(versions).toEqual([
-    "0.15.0-develop.gf303255",
-    "0.15.0-develop.g0123456",
-  ]);
-});
-
-// 構造に合わない値は投げる（異常系）
-test("test_to_npm_version_when_invalid", async () => {
-  // 準備
-  const { toNpmVersion } = await loadPackage();
-  const values = ["0.15.0", "v0.15", "v0.15.0+main.f303255"];
-  // 実行・検証
-  for (const value of values) {
-    expect(() => toNpmVersion(value)).toThrow(value);
-  }
-});
 
 // CSS の先頭の宣言を参照する（正常系）
 test("test_read_dist_version", async () => {
@@ -286,4 +250,247 @@ test("test_write_publish_package", async () => {
   expect(manifest).not.toHaveProperty("dependencies");
   expect(manifest).not.toHaveProperty("bin");
   expect(manifest).not.toHaveProperty("scripts");
+});
+
+/** `npm publish` の結果を返却するコマンドの代役を作る */
+const createRunCommand = (result: { exitCode: number; output: string }) =>
+  vi.fn<RunCommand>(() => Promise.resolve(result));
+
+// 成功した公開は published（正常系）
+test("test_publish_package", async () => {
+  // 準備
+  const { publishPackage } = await loadPackage();
+  const runCommand = createRunCommand({
+    exitCode: 0,
+    output: "+ @shuhei_nishikawa/mdmark@0.0.2\n",
+  });
+  // 実行
+  const result = await publishPackage({
+    dir: "/tmp/npm-package",
+    distTag: "latest",
+    registry: "http://127.0.0.1:1/",
+    runCommand,
+  });
+  // 検証
+  expect(result).toBe("published");
+  expect(runCommand).toHaveBeenCalledTimes(1);
+  expect(runCommand.mock.calls[0]?.[0]).toEqual({
+    command: "npm",
+    args: [
+      "publish",
+      "/tmp/npm-package",
+      "--tag",
+      "latest",
+      "--registry",
+      "http://127.0.0.1:1/",
+    ],
+  });
+});
+
+// 同じバージョンの拒否は公開済みとする（正常系）
+test("test_publish_package_when_already_published", async () => {
+  // 準備
+  const { publishPackage } = await loadPackage();
+  const runCommand = createRunCommand({
+    exitCode: 1,
+    output:
+      "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/@shuhei_nishikawa%2fmdmark - You cannot publish over the previously published versions: 0.0.2.\n",
+  });
+  // 実行
+  const result = await publishPackage({
+    dir: "/tmp/npm-package",
+    distTag: "latest",
+    registry: "http://127.0.0.1:1/",
+    runCommand,
+  });
+  // 検証
+  expect(result).toBe("already_published");
+});
+
+// そのほかの失敗は投げる（異常系）
+test("test_publish_package_when_failed", async () => {
+  // 準備
+  const { publishPackage } = await loadPackage();
+  const output =
+    "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/@shuhei_nishikawa%2fmdmark - Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.\n";
+  const runCommand = createRunCommand({ exitCode: 1, output });
+  // 実行・検証
+  await expect(
+    publishPackage({
+      dir: "/tmp/npm-package",
+      distTag: "latest",
+      registry: "http://127.0.0.1:1/",
+      runCommand,
+    }),
+  ).rejects.toThrow("Two-factor authentication");
+});
+
+/** 呼ばれるたびに `step` ミリ秒進む時計の代役を作る */
+const createClock = (step: number) => {
+  let current = 0;
+  return () => {
+    const value = current;
+    current += step;
+    return value;
+  };
+};
+
+// 現れるまで間隔を空けて照会する（正常系）
+test("test_wait_for_published_version", async () => {
+  // 準備
+  const { waitForPublishedVersion } = await loadPackage();
+  const responses = [
+    { status: 404, body: { error: "Not found" } },
+    { status: 200, body: { versions: { "0.0.2": {} } } },
+  ];
+  const fetchJson = vi.fn(() =>
+    Promise.resolve(responses.shift() ?? { status: 500, body: {} }),
+  );
+  const sleep = vi.fn(() => Promise.resolve());
+  // 実行
+  const visible = await waitForPublishedVersion({
+    registry: "http://127.0.0.1:1/",
+    version: "0.0.2",
+    fetchJson,
+    intervalMs: 30000,
+    timeoutMs: 480000,
+    sleep,
+    now: createClock(0),
+  });
+  // 検証
+  expect(visible).toBe(true);
+  expect(sleep).toHaveBeenCalledTimes(1);
+  expect(sleep).toHaveBeenCalledWith(30000);
+});
+
+// 上限を超えたら待たない（正常系）
+test("test_wait_for_published_version_when_timeout", async () => {
+  // 準備
+  const { waitForPublishedVersion } = await loadPackage();
+  const fetchJson = vi.fn(() =>
+    Promise.resolve({ status: 404, body: { error: "Not found" } }),
+  );
+  const intervalMs = 30000;
+  const timeoutMs = 480000;
+  // 実行
+  const visible = await waitForPublishedVersion({
+    registry: "http://127.0.0.1:1/",
+    version: "0.0.2",
+    fetchJson,
+    intervalMs,
+    timeoutMs,
+    sleep: () => Promise.resolve(),
+    now: createClock(intervalMs),
+  });
+  // 検証
+  expect(visible).toBe(false);
+  expect(fetchJson.mock.calls.length).toBeLessThanOrEqual(
+    timeoutMs / intervalMs + 1,
+  );
+});
+
+// 照会の失敗は投げる（異常系）
+test("test_wait_for_published_version_when_error", async () => {
+  // 準備
+  const { waitForPublishedVersion } = await loadPackage();
+  const fetchJson = () => Promise.resolve({ status: 500, body: {} });
+  // 実行・検証
+  await expect(
+    waitForPublishedVersion({
+      registry: "http://127.0.0.1:1/",
+      version: "0.0.2",
+      fetchJson,
+      intervalMs: 30000,
+      timeoutMs: 480000,
+      sleep: () => Promise.resolve(),
+      now: createClock(0),
+    }),
+  ).rejects.toThrow("500");
+});
+
+/** サイトの設定の見本（コメントと他のキーを持つ） */
+const SITE_CONFIG = `# GitHub Pages 用 Jekyll 設定
+title: mdmark
+
+# 配布物のバージョン
+mdmark:
+  version: "0.15.0-develop.gaaaaaaa"
+
+markdown: kramdown
+`;
+
+// 既存の値のみを書き換える（正常系）
+test("test_write_site_version", async () => {
+  // 準備
+  const { writeSiteVersion } = await loadPackage();
+  const dir = await makeTempDir();
+  const configPath = join(dir, "_config.yml");
+  await writeFile(configPath, SITE_CONFIG);
+  // 実行
+  const changed = writeSiteVersion({
+    configPath,
+    version: "0.16.0-develop.gbbbbbbb",
+  });
+  // 検証
+  expect(changed).toBe(true);
+  const written = await readFile(configPath, "utf8");
+  expect(written).toBe(
+    SITE_CONFIG.replace(
+      '  version: "0.15.0-develop.gaaaaaaa"',
+      '  version: "0.16.0-develop.gbbbbbbb"',
+    ),
+  );
+});
+
+// キーが無ければ追加する（正常系）
+test("test_write_site_version_when_missing", async () => {
+  // 準備
+  const { writeSiteVersion } = await loadPackage();
+  const dir = await makeTempDir();
+  const configPath = join(dir, "_config.yml");
+  const original = "title: mdmark\nmarkdown: kramdown\n";
+  await writeFile(configPath, original);
+  // 実行
+  const changed = writeSiteVersion({ configPath, version: "0.16.0" });
+  // 検証
+  expect(changed).toBe(true);
+  const written = await readFile(configPath, "utf8");
+  expect(written.startsWith(original)).toBe(true);
+  expect(written.endsWith('mdmark:\n  version: "0.16.0"\n')).toBe(true);
+  const { parse } = await import("yaml");
+  expect(parse(written)).toMatchObject({ mdmark: { version: "0.16.0" } });
+});
+
+// 同じ値なら書き込まない（正常系）
+test("test_write_site_version_when_unchanged", async () => {
+  // 準備
+  const { writeSiteVersion } = await loadPackage();
+  const { stat } = await import("node:fs/promises");
+  const dir = await makeTempDir();
+  const configPath = join(dir, "_config.yml");
+  await writeFile(configPath, SITE_CONFIG);
+  const before = await stat(configPath);
+  // 実行
+  const changed = writeSiteVersion({
+    configPath,
+    version: "0.15.0-develop.gaaaaaaa",
+  });
+  // 検証
+  expect(changed).toBe(false);
+  const after = await stat(configPath);
+  expect(after.mtimeMs).toBe(before.mtimeMs);
+});
+
+// semver でない値は投げる（異常系）
+test("test_write_site_version_when_invalid", async () => {
+  // 準備
+  const { writeSiteVersion } = await loadPackage();
+  const dir = await makeTempDir();
+  const configPath = join(dir, "_config.yml");
+  await writeFile(configPath, SITE_CONFIG);
+  // 実行・検証
+  for (const version of ["develop", "../x"]) {
+    expect(() => writeSiteVersion({ configPath, version })).toThrow(version);
+  }
+  expect(await readFile(configPath, "utf8")).toBe(SITE_CONFIG);
 });

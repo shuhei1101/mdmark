@@ -15,6 +15,7 @@ import {
   workspace,
 } from "vscode";
 import { formatCheckIssue } from "../../../src/cli/issues.ts";
+import { VERSION_PATTERN } from "../../../src/cli/versions.ts";
 import type { MdmarkConfig } from "../../../src/config.ts";
 import { displayConfigPath } from "../../../src/config-files.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
@@ -43,8 +44,8 @@ import type {
 import { readSettings } from "../settings.ts";
 import {
   decideVersion,
-  fetchLatestVersion,
-  TAGS_TIMEOUT_MS,
+  fetchDistTags,
+  REGISTRY_TIMEOUT_MS,
 } from "../version.ts";
 import { baseDirOf } from "../workspace.ts";
 import { assetCandidates } from "./assets.ts";
@@ -150,17 +151,20 @@ export const createPreviewPanel = ({
     const decision = await decideVersion({
       setting: settings.version,
       lastVersion: deps.context.globalState.get<string>(LAST_VERSION_KEY),
-      fetchLatest: () =>
-        fetchLatestVersion({
-          url: deps.tagsUrl,
-          timeoutMs: TAGS_TIMEOUT_MS,
+      fetchDistTags: () =>
+        fetchDistTags({
+          url: deps.registryUrl,
+          timeoutMs: REGISTRY_TIMEOUT_MS,
           fetch: globalThis.fetch,
           log,
         }),
       log,
     });
-    if (decision.kind === "decided" && decision.fetched) {
-      await deps.context.globalState.update(LAST_VERSION_KEY, decision.version);
+    if (decision.kind === "decided" && decision.lastVersion !== undefined) {
+      await deps.context.globalState.update(
+        LAST_VERSION_KEY,
+        decision.lastVersion,
+      );
     }
     await reloadConfig();
     // 後の呼び出しが始まっていたら、HTML は後の呼び出しに任せる
@@ -208,15 +212,21 @@ export const createPreviewPanel = ({
       test: deps.test,
     };
     const version = decision.kind === "decided" ? decision.version : undefined;
-    webview.html = previewHtml({ common, version });
+    // 描けない理由には、利用者が記載した `v{X}.{Y}.{Z}` をそのまま出す
+    const label = VERSION_PATTERN.test(settings.version)
+      ? settings.version
+      : version;
+    webview.html = previewHtml({ common, version, label });
   };
   /** 決めたバージョンの配布物を読み込む HTML を返却する。バージョンが無ければ配布物を読み込まない HTML */
   const previewHtml = ({
     common,
     version,
+    label,
   }: {
     common: Parameters<typeof buildPreviewHtml>[0];
     version: string | undefined;
+    label: string | undefined;
   }): string => {
     if (version === undefined) {
       loaded = undefined;
@@ -229,7 +239,7 @@ export const createPreviewPanel = ({
       ...common,
       distJs,
       distCss: distUrl({ base: distBase, version, file: "index.css" }),
-      version,
+      version: label ?? version,
     });
   };
   /** 設定を重ねて読み込み、読み込めない設定ファイルが無ければ `config` を替えて（前に帯を出していたら）`configOk` を、あれば前に使用した `config` を残して `configError` を送信する。読み込めない設定ファイルが無いかを返却する */

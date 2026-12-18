@@ -11,7 +11,7 @@ import { PanelScreen } from "./panel-screen.tsx";
 const LOCAL_DIST_JS = "/mdmark-dist/index.js";
 /** 読み込めない配布物の URL（MSW の HEAD のハンドラが該当する） */
 const JSDELIVR_DIST_JS =
-  "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.js";
+  "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.7.0/dist/index.js";
 
 /** 見本の文書 */
 const SAMPLE_MARKDOWN = `# リリースの手順
@@ -132,7 +132,7 @@ export const Offline: Story = {
 export const VersionMissing: Story = {
   name: "VersionMissing",
   args: {
-    distJs: JSDELIVR_DIST_JS.replace("v0.7.0", "v9.9.9"),
+    distJs: JSDELIVR_DIST_JS.replace("0.7.0", "9.9.9"),
     version: "v9.9.9",
     load: () => Promise.reject(new TypeError("Failed to fetch")),
   },

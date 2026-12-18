@@ -1,17 +1,16 @@
+import { spawn } from "node:child_process";
 import { copyFileSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import {
   compareVersions,
   isDevelopBuild,
+  NPM_PACKAGE_NAME,
   parseVersion,
-  releaseVersionOf,
+  toNpmVersion,
   VERSION_PATTERN,
 } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
-
-/** 公開するパッケージ名 */
-export const NPM_PACKAGE_NAME = "@shuhei_nishikawa/mdmark";
 
 /** 使用する dist-tag */
 export const DIST_TAGS = {
@@ -32,15 +31,33 @@ const ABBREVIATED_METADATA = "application/vnd.npm.install-v1+json";
 /** `{X.Y.Z}` の構造（プレリリースを持たない） */
 const PLAIN_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
-/** semver のプレリリースを持つバージョン（各識別子は英数字と `-`、数のみの識別子は先頭が 0 でない） */
-const PRERELEASE_VERSION_PATTERN =
-  /^\d+\.\d+\.\d+-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*$/;
-
-/** develop のビルドの `+develop.` の後ろの短縮 SHA を取り出す */
-const DEVELOP_SHA_PATTERN = /\+develop\.([0-9a-f]+)$/;
-
 /** `--mdmark-version` の宣言 */
 const CSS_VERSION_PATTERN = /--mdmark-version:"([^"]+)"/;
+
+/** registry が公開済みのバージョンの `PUT` を 403 で拒否した際に `npm publish` が出す文言 */
+export const ALREADY_PUBLISHED_PATTERN =
+  /You cannot publish over the previously published versions/;
+
+/** 公開したバージョンが `GET /{package}` に現れるかを照会する間隔（ミリ秒） */
+export const VISIBLE_POLL_INTERVAL_MS = 30_000;
+
+/** 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分） */
+export const VISIBLE_TIMEOUT_MS = 480_000;
+
+/** npm のバージョン（semver。プレリリースを含む） */
+const NPM_VERSION_PATTERN = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/** サイトの設定の最上位の `mdmark:` の行 */
+const SITE_MDMARK_KEY_PATTERN = /^mdmark:[ \t]*(#.*)?$/;
+
+/** `mdmark:` の下の `version:` の行 */
+const SITE_VERSION_LINE_PATTERN = /^([ \t]+)version:.*$/;
+
+/** コマンドを子プロセスで実行し、終了コードと、標準出力と標準エラーをまとめた出力を返却する関数 */
+export type RunCommand = (command: {
+  command: string;
+  args: readonly string[];
+}) => Promise<{ exitCode: number; output: string }>;
 
 /** registry から JSON を取得する関数 */
 export type FetchJson = (request: {
@@ -49,23 +66,7 @@ export type FetchJson = (request: {
 }) => Promise<{ status: number; body: unknown }>;
 
 /** 公開先の種類 */
-type TestRegistry = "none" | "accept" | "reject";
-
-/** 配布物の `--mdmark-version` の値を npm のバージョンにする */
-export const toNpmVersion = (cssVersion: string): string => {
-  if (VERSION_PATTERN.test(cssVersion)) {
-    return cssVersion.slice(1);
-  }
-  if (isDevelopBuild(cssVersion)) {
-    const sha = DEVELOP_SHA_PATTERN.exec(cssVersion)?.[1];
-    const npmVersion = `${releaseVersionOf(cssVersion).slice(1)}-develop.g${sha ?? ""}`;
-    if (!sha || !PRERELEASE_VERSION_PATTERN.test(npmVersion)) {
-      throw new Error(`npm のバージョンにできません: ${cssVersion}`);
-    }
-    return npmVersion;
-  }
-  throw new Error(`配布物のバージョンの書式が違います: ${cssVersion}`);
-};
+type TestRegistry = "none" | "accept" | "reject" | "lagging";
 
 /** 配布物の `index.css` から `--mdmark-version` の値を返却する */
 export const readDistVersion = (distDir: string): string => {
@@ -179,6 +180,154 @@ export const writePublishPackage = ({
   );
 };
 
+/** 公開用のパッケージを公開し、公開したか公開済みだったかを返却する。そのほかの失敗は出力を含む `Error` を投げる */
+export const publishPackage = async ({
+  dir,
+  distTag,
+  registry,
+  runCommand,
+}: {
+  dir: string;
+  distTag: string;
+  registry: string;
+  runCommand: RunCommand;
+}): Promise<"published" | "already_published"> => {
+  const { exitCode, output } = await runCommand({
+    command: "npm",
+    args: ["publish", dir, "--tag", distTag, "--registry", registry],
+  });
+  if (exitCode === 0) {
+    return "published";
+  }
+  if (ALREADY_PUBLISHED_PATTERN.test(output)) {
+    return "already_published";
+  }
+  throw new Error(`npm publish が失敗しました:\n${output}`);
+};
+
+/** 公開したバージョンが照会に現れるまで間隔を空けて照会し、上限までに現れたかを返却する */
+export const waitForPublishedVersion = async ({
+  registry,
+  version,
+  fetchJson,
+  intervalMs,
+  timeoutMs,
+  sleep,
+  now,
+}: {
+  registry: string;
+  version: string;
+  fetchJson: FetchJson;
+  intervalMs: number;
+  timeoutMs: number;
+  sleep: (ms: number) => Promise<void>;
+  now: () => number;
+}): Promise<boolean> => {
+  const startedAt = now();
+  for (;;) {
+    const publishedVersions = await fetchPublishedVersions({
+      registry,
+      fetchJson,
+    });
+    if (publishedVersions.includes(version)) {
+      return true;
+    }
+    if (now() - startedAt + intervalMs > timeoutMs) {
+      return false;
+    }
+    await sleep(intervalMs);
+  }
+};
+
+/** `mdmark:` の行の下の字下げした範囲から `version:` の行の位置を返却する。無ければ `-1` */
+const findSiteVersionLine = ({
+  lines,
+  keyIndex,
+}: {
+  lines: readonly string[];
+  keyIndex: number;
+}): number => {
+  for (let index = keyIndex + 1; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+    if (line !== "" && !/^[ \t]/.test(line)) {
+      return -1;
+    }
+    if (SITE_VERSION_LINE_PATTERN.test(line)) {
+      return index;
+    }
+  }
+  return -1;
+};
+
+/** サイトの設定の本文の `mdmark.version` を `version` にした本文を返却する（キーが無ければ追加し、他の行は変えない） */
+const replaceSiteVersion = ({
+  original,
+  version,
+}: {
+  original: string;
+  version: string;
+}): string => {
+  const valueLine = `version: "${version}"`;
+  const lines = original.split("\n");
+  const keyIndex = lines.findIndex((line) =>
+    SITE_MDMARK_KEY_PATTERN.test(line),
+  );
+  if (keyIndex === -1) {
+    const base =
+      original.endsWith("\n") || original === "" ? original : `${original}\n`;
+    return `${base}mdmark:\n  ${valueLine}\n`;
+  }
+  const versionIndex = findSiteVersionLine({ lines, keyIndex });
+  if (versionIndex === -1) {
+    lines.splice(keyIndex + 1, 0, `  ${valueLine}`);
+  } else {
+    const indent =
+      SITE_VERSION_LINE_PATTERN.exec(lines[versionIndex] ?? "")?.[1] ?? "  ";
+    lines[versionIndex] = `${indent}${valueLine}`;
+  }
+  return lines.join("\n");
+};
+
+/** サイトの設定の `mdmark.version` を書き換え、書き換えたかを返却する（他の行は書き換えない） */
+export const writeSiteVersion = ({
+  configPath,
+  version,
+}: {
+  configPath: string;
+  version: string;
+}): boolean => {
+  if (!NPM_VERSION_PATTERN.test(version)) {
+    throw new Error(`npm のバージョンではありません: ${version}`);
+  }
+  const original = readFileSync(configPath, "utf8");
+  const updated = replaceSiteVersion({ original, version });
+  if (updated === original) {
+    return false;
+  }
+  writeFileSync(configPath, updated);
+  return true;
+};
+
+/** `node:child_process` の `spawn` でコマンドを実行する */
+const runCommandBySpawn: RunCommand = ({ command, args }) =>
+  new Promise((...[resolve, reject]) => {
+    const child = spawn(command, [...args], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    const append = (chunk: Buffer) => {
+      const text = chunk.toString();
+      output += text;
+      process.stderr.write(text);
+    };
+    child.stdout.on("data", append);
+    child.stderr.on("data", append);
+    child.on("error", reject);
+    child.on("close", (code) => {
+      resolve({ exitCode: code ?? 1, output });
+    });
+  });
+
 /** `fetch` で registry の JSON を取得する */
 const fetchJsonByFetch: FetchJson = async ({ url, headers }) => {
   const response = await fetch(url, { headers });
@@ -189,11 +338,16 @@ const fetchJsonByFetch: FetchJson = async ({ url, headers }) => {
 
 /** 公開先の種類を引数から決める */
 const toTestRegistry = (value: string | undefined): TestRegistry => {
-  if (value === "none" || value === "accept" || value === "reject") {
+  if (
+    value === "none" ||
+    value === "accept" ||
+    value === "reject" ||
+    value === "lagging"
+  ) {
     return value;
   }
   throw new Error(
-    `--test-registry は none・accept・reject のどれかです: ${String(value)}`,
+    `--test-registry は none・accept・reject・lagging のどれかです: ${String(value)}`,
   );
 };
 
@@ -297,6 +451,79 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
   return 0;
 };
 
+/** `publish` を実行する */
+const runPublish = async (argv: readonly string[]): Promise<number> => {
+  const { values } = parseArgs({
+    args: [...argv],
+    options: {
+      dir: { type: "string" },
+      tag: { type: "string" },
+      registry: { type: "string" },
+    },
+  });
+  try {
+    const result = await publishPackage({
+      dir: required({ values, name: "dir" }),
+      distTag: required({ values, name: "tag" }),
+      registry: required({ values, name: "registry" }),
+      runCommand: runCommandBySpawn,
+    });
+    console.log(`result=${result}`);
+    return 0;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    return 1;
+  }
+};
+
+/** `wait-visible` を実行する */
+const runWaitVisible = async (argv: readonly string[]): Promise<number> => {
+  const { values } = parseArgs({
+    args: [...argv],
+    options: {
+      registry: { type: "string" },
+      version: { type: "string" },
+    },
+  });
+  const version = required({ values, name: "version" });
+  const visible = await waitForPublishedVersion({
+    registry: required({ values, name: "registry" }),
+    version,
+    fetchJson: fetchJsonByFetch,
+    intervalMs: VISIBLE_POLL_INTERVAL_MS,
+    timeoutMs: VISIBLE_TIMEOUT_MS,
+    sleep: (ms) =>
+      new Promise((resolve) => {
+        setTimeout(resolve, ms);
+      }),
+    now: () => Date.now(),
+  });
+  if (!visible) {
+    console.error(
+      `${version} が ${String(VISIBLE_TIMEOUT_MS / 60_000)} 分の間に registry の照会に現れませんでした`,
+    );
+    return 1;
+  }
+  return 0;
+};
+
+/** `site-version` を実行する */
+const runSiteVersion = (argv: readonly string[]): number => {
+  const { values } = parseArgs({
+    args: [...argv],
+    options: {
+      config: { type: "string" },
+      version: { type: "string" },
+    },
+  });
+  const changed = writeSiteVersion({
+    configPath: required({ values, name: "config" }),
+    version: required({ values, name: "version" }),
+  });
+  console.log(`changed=${String(changed)}`);
+  return 0;
+};
+
 /** サブコマンドを実行し、終了コードを返却する */
 const main = async (argv: readonly string[]): Promise<number> => {
   const [command, ...rest] = argv;
@@ -306,8 +533,17 @@ const main = async (argv: readonly string[]): Promise<number> => {
   if (command === "prepare") {
     return runPrepare(rest);
   }
+  if (command === "publish") {
+    return runPublish(rest);
+  }
+  if (command === "wait-visible") {
+    return runWaitVisible(rest);
+  }
+  if (command === "site-version") {
+    return runSiteVersion(rest);
+  }
   console.error(
-    `サブコマンドは check-target か prepare です: ${String(command)}`,
+    `サブコマンドは check-target・prepare・publish・wait-visible・site-version のどれかです: ${String(command)}`,
   );
   return 1;
 };
