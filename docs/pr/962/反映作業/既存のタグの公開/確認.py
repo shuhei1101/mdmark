@@ -5,7 +5,15 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from common import CDN_URL, LATEST, TAGS, http_get, published_versions, report_failure  # noqa: E402
+from common import (  # noqa: E402
+    CDN_URL,
+    LATEST,
+    REGISTRY_URL,
+    TAGS,
+    http_get,
+    published_versions,
+    report_failure,
+)
 
 
 def main() -> int:
@@ -13,7 +21,7 @@ def main() -> int:
     try:
         versions, dist_tags = published_versions()
     except RuntimeError as error:
-        report_failure("npm のバージョン", "GET https://registry.npmjs.org/mdmark", str(error))
+        report_failure("npm のバージョン", f"GET {REGISTRY_URL}", str(error))
         return 1
     missing = [tag[1:] for tag in TAGS if tag[1:] not in versions]
     print(f"公開済みのバージョン: {', '.join(versions) if versions else 'なし'}")

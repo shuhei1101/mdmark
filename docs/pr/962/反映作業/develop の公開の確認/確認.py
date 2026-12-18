@@ -1,4 +1,4 @@
-"""secret NPM_TOKEN が無い状態で、PR #962 のマージの commit の develop-dist の実行が npm へプレリリースを公開したかを参照のみで確認する。"""
+"""PR #962 のマージの commit の develop-dist の実行が、npm へ @shuhei_nishikawa/mdmark のプレリリースを公開したかを参照のみで確認する。"""
 
 import http
 import http.client
@@ -15,7 +15,7 @@ REPO = "shuhei1101/mdmark"
 PR_NUMBER = "962"
 WORKFLOW = "develop-dist.yml"
 PUBLISH_STEP = "npm へ公開する"
-REGISTRY_URL = "https://registry.npmjs.org/mdmark"
+REGISTRY_URL = "https://registry.npmjs.org/@shuhei_nishikawa/mdmark"
 # 1 回の読み取りの打ち切り（GitHub・npm の応答が数秒で返るのに対し余裕を持たせる）
 TIMEOUT_SECONDS = 30
 # develop のプレリリースのバージョンに入る短縮 SHA の長さ（`{X.Y.Z}-develop.g{短縮 SHA}`）
@@ -58,19 +58,6 @@ def published_versions() -> list[str]:
 
 def main() -> int:
     failed = False
-
-    # secret NPM_TOKEN が無いか（あれば公開はトークンで通り、trusted publishing の確認にならない）
-    secrets = gh_json(["secret", "list", "--repo", REPO, "--json", "name"])
-    names = [
-        str(cast("dict[str, object]", entry).get("name"))
-        for entry in cast("list[object]", secrets if isinstance(secrets, list) else [])
-        if isinstance(entry, dict)
-    ]
-    if "NPM_TOKEN" in names:
-        print("secret NPM_TOKEN の削除: failed")
-        failed = True
-    else:
-        print("secret NPM_TOKEN の削除: ok")
 
     # PR のマージの commit
     pr = gh_json(["pr", "view", PR_NUMBER, "--repo", REPO, "--json", "mergeCommit"])

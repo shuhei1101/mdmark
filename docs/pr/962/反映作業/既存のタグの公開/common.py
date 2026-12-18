@@ -12,10 +12,10 @@ from typing import cast
 REPO = "shuhei1101/mdmark"
 WORKFLOW = "npm-publish.yml"
 WORKFLOW_REF = "develop"
-REGISTRY_URL = "https://registry.npmjs.org/mdmark"
+REGISTRY_URL = "https://registry.npmjs.org/@shuhei_nishikawa/mdmark"
 TAGS = [f"v0.{minor}.0" for minor in range(1, 16)]
 LATEST = "0.15.0"
-CDN_URL = f"https://cdn.jsdelivr.net/npm/mdmark@{LATEST}/dist/index.js"
+CDN_URL = f"https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{LATEST}/dist/index.js"
 # 2FA を回避できないトークンを登録した時刻。再登録の後の更新時刻はこれより後になる
 REREGISTER_AFTER = "2026-12-18T08:16:04Z"
 

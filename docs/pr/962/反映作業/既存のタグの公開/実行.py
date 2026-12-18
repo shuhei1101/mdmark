@@ -7,7 +7,16 @@ from typing import cast
 
 sys.dont_write_bytecode = True
 
-from common import REPO, TAGS, WORKFLOW, WORKFLOW_REF, published_versions, report_failure, run  # noqa: E402
+from common import (  # noqa: E402
+    REGISTRY_URL,
+    REPO,
+    TAGS,
+    WORKFLOW,
+    WORKFLOW_REF,
+    published_versions,
+    report_failure,
+    run,
+)
 
 # 起動した実行が一覧に出るまでの待ち（間隔 5 秒・回数 12。GitHub が実行を作るまでの数秒に余裕を持たせる）
 RUN_LOOKUP_INTERVAL_SECONDS = 5
@@ -85,7 +94,7 @@ def main(argv: list[str]) -> int:
     try:
         versions, dist_tags = published_versions()
     except RuntimeError as error:
-        report_failure("前提確認", "GET https://registry.npmjs.org/mdmark", str(error))
+        report_failure("前提確認", f"GET {REGISTRY_URL}", str(error))
         return 1
     print("前提確認: ok")
     print(f"公開済みのバージョン: {', '.join(versions) if versions else 'なし'}")
@@ -110,7 +119,7 @@ def main(argv: list[str]) -> int:
         if tag[1:] not in versions:
             report_failure(
                 f"{tag} の公開",
-                "GET https://registry.npmjs.org/mdmark",
+                f"GET {REGISTRY_URL}",
                 "実行は成功したがバージョンがありません",
             )
             return 1
