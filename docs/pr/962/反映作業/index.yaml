@@ -26,8 +26,22 @@ npm の公開の認証の再登録:
   失敗時: 失敗したタグのみを 1 回再起動し、再び失敗したら依頼元へ返却する
   確認方法: "`https://registry.npmjs.org/mdmark` の `versions` に 0.1.0〜0.15.0 が全てあり、`dist-tags.latest` が 0.15.0 で、`https://cdn.jsdelivr.net/npm/mdmark@0.15.0/dist/index.js` が 200 を返却する"
   状態: todo
+npm の trusted publishing の登録:
+  説明: npm のパッケージ mdmark の設定で、このリポジトリの .github/workflows/npm-publish.yml と .github/workflows/develop-dist.yml を trusted publisher に登録し、既存のタグの公開を終えた後に登録し、登録した後に Actions の secret NPM_TOKEN を削除する。この PR のマージより前に済ませ、Granular Access Token による直接の公開が廃止される 2027 年 1 月より前に済ませる（npm のアカウントへのログインと設定の操作が要り、AI が行えない）
+  タグ: [ユーザーの操作, npm]
+  実行者: ユーザー
+  時期: マージの前
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確認して依頼元へ返却する
+  確認方法: "`gh secret list --repo shuhei1101/mdmark` に NPM_TOKEN が無く、`https://registry.npmjs.org/mdmark` が 200 を返却する（OIDC での公開は、次の作業「develop の公開の確認」で観測する）"
+  状態: skipped
 develop の公開の確認:
-  説明: この PR のマージで develop への push から起動した develop の配布物の再作成の実行が、step「npm へ公開する」でそのビルドのプレリリースを dist-tag develop で公開したことを確認する
+  説明: この PR のマージで develop への push から起動した develop の配布物の再作成の実行が、step「npm へ公開する」でそのビルドのプレリリースを dist-tag develop で公開したことを確認する。secret NPM_TOKEN を削除した後の実行のため、trusted publishing（OIDC）で公開できることの確認になる
   タグ: [npm, 公開, 確認]
   実行者: planner
   時期: マージの後
@@ -38,19 +52,5 @@ develop の公開の確認:
   確認: null
   切り戻し: null
   失敗時: 失敗した実行を 1 回再起動し、再び失敗したら依頼元へ返却する
-  確認方法: "マージの commit で起動した `develop-dist` の実行の step「npm へ公開する」が成功し、`https://registry.npmjs.org/mdmark` の `dist-tags.develop` がそのビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）になっている"
-  状態: skipped
-npm の trusted publishing の登録:
-  説明: npm のパッケージ mdmark の設定で、このリポジトリの .github/workflows/npm-publish.yml と .github/workflows/develop-dist.yml を trusted publisher に登録し、登録した後に Actions の secret NPM_TOKEN を削除する（npm のアカウントへのログインと設定の操作が要り、AI が行えない）
-  タグ: [ユーザーの操作, npm]
-  実行者: ユーザー
-  時期: マージの後
-  回数: 1 回限り
-  可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
-  切り戻し: null
-  失敗時: 実行者が原因を確認して依頼元へ返却する
-  確認方法: "`gh secret list --repo shuhei1101/mdmark` に NPM_TOKEN が無く、`https://registry.npmjs.org/mdmark` が 200 を返却する"
+  確認方法: "`gh secret list --repo shuhei1101/mdmark` に `NPM_TOKEN` が無く、マージの commit で起動した `develop-dist` の実行の step「npm へ公開する」が成功し、`https://registry.npmjs.org/mdmark` の `dist-tags.develop` がそのビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）になっている"
   状態: skipped
