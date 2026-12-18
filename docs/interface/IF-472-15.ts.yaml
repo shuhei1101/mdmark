@@ -375,7 +375,7 @@ flows:
       - SC-472-6#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
-side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
+side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
 callers:
   - SC-472-6#
 exclusivity: 同じ書き出す先への書き出しが重なったら、後に書き込み終えた内容が残る（一時ファイルから置き換えるため、書き込みかけは残らない）
@@ -398,7 +398,7 @@ exceptions:
     condition: 書き出す先に書き込めない
     notes: 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する
   - name: なし（バージョンを決められない）
-    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無い'
+    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない'
     notes: 記載せずに、理由を `showErrorMessage` で出す
   - name: なし（aliases の YAML を使用できない）
     condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'

@@ -86,7 +86,7 @@ flows:
     test: test_error_when_no_preview
 lead: プレビューの設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く。
 idempotent: true
-side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest` のときは registry の dist-tags を 1 回取り、`mdmark.lastVersion` を書き換える
+side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。`latest` のときのみ `mdmark.lastVersion` を書き換える
 callers:
   - SC-472-77#scenarios[正常シナリオ（リロードする）]
 exclusivity: 対象はフォーカスのある mdmark のプレビュー（差分のパネルを含む）か、無ければ差分でないパネル。リロードしている間にもう一度呼ばれたら、後の呼び出しで HTML をもう一度入れる
