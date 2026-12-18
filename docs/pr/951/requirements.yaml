@@ -1,0 +1,61 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-950-1.yaml
+    impact: new
+    detail: バージョンのタグを打つと、そのタグの配布物のみを npm パッケージ mdmark のバージョンとして公開し、dist-tag latest にする。公開を始める前の既存のタグも 1 回ずつ公開できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-2.yaml
+    impact: changed
+    detail: develop の配布物を作り直したら、そのビルドのバージョンのプレリリースを npm へ公開して dist-tag develop にする。公開の失敗も対応を依頼する Issue に含める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-28.yaml
+    impact: changed
+    detail: 利用側のページが npm のパッケージの完全なバージョンを指定した URL で配布物を読み込み、最新のバージョンを registry の dist-tags で決める読み込み方を加える
+    depends_on:
+      - docs/scenario/SC-950-1.yaml
+      - docs/scenario/SC-805-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-5.yaml
+    impact: run_only
+    detail: 公開のためにルートの package.json と公開用マニフェストを扱うため、GitHub の参照から CLI を入れて起動する入れ方が壊れていないことを確認する
+    depends_on: []
+docs:
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: npm の registry を外部システムに加え、GitHub Actions が配布物を npm へ公開して jsDelivr が npm から配る経路と、フォルダの役割の `dist/` の届き方を追随させる
+    status: todo
+  - page: docs/external-api/API-472-2.yaml
+    new: false
+    change: '`GET /npm/{package}@{version}/{file}` の用途に mdmark の配布物の取得を加え、別名の URL のキャッシュ期間と、利用側が完全なバージョンで取得する決まりを記載する'
+    status: todo
+  - page: docs/external-api/API-950-1.yaml
+    new: true
+    change: npm の registry（パッケージの公開・dist-tag の付け替え・`GET /mdmark` の `dist-tags`）を外部 API として新設する
+    status: todo
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 公開用マニフェストを作るコマンドと、npm へ公開するコマンド（タグ・develop・既存のタグ）を追加する
+    status: todo
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: npm への公開の結合テストと E2E の実行方法（公開せずに確認する dry-run と、テスト用の dist-tag の扱い）を追加する
+    status: todo
+  - page: docs/guide/導入-配布物を読み込む.md
+    new: false
+    change: 読み込む参照の表と読み込み例を npm の取得 URL（`https://cdn.jsdelivr.net/npm/mdmark@{完全なバージョン}/dist/...`）にし、最新のバージョンを registry の `dist-tags.latest`・`dist-tags.develop` で決める方法を記載する
+    status: todo
+scope_out:
+  - item: mdmark を使用するリポジトリ（mindstella 等）の読み込み先を npm のバージョンへ移すこと
+    reason: '起点 Issue が「読み込み先を npm のバージョンにそろえるかを #942 で決める」と定めているため'
+    plan: '#942'
+  - item: VS Code 拡張機能が配布物を jsDelivr の gh から読み込み、GitHub のタグ一覧でバージョンを決める経路を npm へ移すこと
+    reason: 要望は npm への公開と公開ガイドの読み込み方で、拡張機能の読み込み先は含まない。拡張機能はタグを指定するため、今回の公開を前提に移す後続になる
+    plan: to_file
+  - item: 公開ガイド『配布物を読み込む』以外のガイド（文書を描く・差分を表示する・カスタマイズの各ページ等）の読み込み例の jsDelivr の gh の URL
+    reason: 現時点の判断は「含める」。公開ガイドで推奨する読み込み先を npm にするなら、他のガイドの例もそろえないと、利用側が 403 を返却する gh の URL をコピーし続ける。ただし gh の URL も引き続き使用できるため、単一ユースケース設計で推奨する参照を決めた後にレビューで確定する
+    plan: to_file
+  - item: npm パッケージから CLI（`dist/cli.js`）を入れて起動すること
+    reason: 起点 Issue がパッケージの中身を `dist/` と `LICENSE` に限り、実行時の依存を持たない。CLI は引き続き GitHub の参照から入れる
+    plan: none
