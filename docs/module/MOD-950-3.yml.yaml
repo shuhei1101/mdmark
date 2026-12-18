@@ -1,0 +1,28 @@
+id: MOD-950-3
+visibility: internal
+title: ライブラリ本体 / ビルド / npm-publish.yml
+lead: バージョンのタグの配布物を npm へ公開するワークフローを受け持ち、タグの npm への公開を変える際に参照する。
+constants:
+  - name: npmPublishWorkflow
+    title: タグの公開のワークフロー
+    container: .github/workflows/npm-publish.yml
+    summary: '`ubuntu-latest` で、既定のブランチの取得 → Node 24 と npm 11.5.1 以上 → `node scripts/npm-package.ts check-target` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動 → `git archive {tag} dist` で一時フォルダへ取り出し → `node scripts/npm-package.ts prepare --channel release --check-only` → `node scripts/npm-package.ts prepare --channel release` →（`published=false` の場合）`npm publish {out} --tag {dist_tag} --registry {registry}` → 失敗の通知 → 成果物のアップロードを実行する'
+    entries:
+      - key: on
+        value: "`push.tags: ['v*.*.*']` と `workflow_dispatch.inputs`（`tag`・`version`・`failure_label`・`test_registry`・`seed_versions`）"
+      - key: permissions
+        value: '`contents: read`、`issues: write`、`id-token: write`'
+      - key: concurrency
+        value: '`group: npm-publish`、`cancel-in-progress: false`'
+      - key: env
+        value: '`NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` は公開の step のみに指定する。入力は step の `env` で受ける'
+      - key: step の名前
+        value: インターフェース定義のフローのノードと同じ（既定のブランチを取得する・Node と npm を入れる・公開先とタグを検証する・テスト用の registry を起動する・タグの dist を取り出す・バージョンを照合する・公開済みかを確認する・公開用のパッケージを作って公開する・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。「バージョンを照合する」は `prepare --check-only`、「公開済みかを確認する」は `prepare` を呼ぶ
+    refs:
+      - IF-950-1#
+    status: planned
+tags:
+  - name: action:配布
+    main: true
+  - name: tool:npm
+  - name: topic:ci

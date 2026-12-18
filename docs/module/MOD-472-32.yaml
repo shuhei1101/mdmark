@@ -9,7 +9,9 @@ notes:
     ├── baseline.ts    # 利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API を取得する
     ├── build.ts       # バージョンの決定と検査・esbuild の呼び出し・まとめたライブラリのライセンスの書き出し・サイズの検査
     ├── bundle.ts      # build.ts と build-plugin.ts が使用する Node とブラウザのまとめの target・先頭の行・postcss の差し替え・まとめたパッケージとライセンスの引き方
-    └── migrations.ts  # スキーマを変えたバージョンに移行の手順があるかの点検
+    ├── fake-npm-registry.ts  # npm への公開の workflow がテストで起動するテスト用の registry
+    ├── migrations.ts  # スキーマを変えたバージョンに移行の手順があるかの点検
+    └── npm-package.ts  # 配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る
     ```
 tags:
   - name: action:ビルド
