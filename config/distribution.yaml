@@ -7,7 +7,7 @@ categories:
   - name: 配布物
     paths:
       - "dist/**"
-    action: "mdmark の読み込み先（jsDelivr の `https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/...` の URL・`mdmark.config.yaml` の `version`・`github:shuhei1101/mdmark#v{バージョン}` の参照）と `mdmark-version.ini` を今のバージョンへ上げる"
+    action: "mdmark の読み込み先（jsDelivr の `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/...` の URL・`mdmark.config.yaml` の `version`・`github:shuhei1101/mdmark#v{バージョン}` の参照）と `mdmark-version.ini` を今のバージョンへ上げる"
   - name: 公開関数
     paths:
       - "dist/*.d.ts"
