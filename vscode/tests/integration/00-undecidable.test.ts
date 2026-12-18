@@ -31,14 +31,14 @@ suite("バージョンを決められない（前回のバージョンが空）"
   });
   teardown(resetEnvironment);
 
-  // タグ一覧を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
+  // registry の dist-tags を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
   test("test_error_when_version_undecidable", async () => {
     // 準備
     await writeFixture({
       relative: "guide.md",
       content: await guideMarkdown(),
     });
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -72,7 +72,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
       relative: "guide.md",
       content: await guideMarkdown(),
     });
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     clearMessages();
     // 実行

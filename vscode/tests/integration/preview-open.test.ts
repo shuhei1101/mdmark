@@ -27,13 +27,13 @@ import {
   REPO_ROOT,
   type RecordedPanel,
   recordedPanels,
+  registryRequestCount,
   renders,
   resetEnvironment,
   STUB_ORIGIN,
   setSetting,
   sleep,
   stub,
-  tagRequestCount,
   trackFile,
   waitFor,
   waitForRendered,
@@ -295,10 +295,13 @@ suite("プレビューを開く", () => {
   });
   teardown(resetEnvironment);
 
-  // タグ一覧から最新のバージョンを選び、横の列のパネルに描かせる
+  // registry の dist-tags.latest で最新のバージョンを決め、横の列のパネルに描かせる
   test("test_normal", async () => {
     // 準備
-    await stub.setTags(["v0.7.0", "v0.10.0", "v0.6.0", "vscode-v0.11.0"]);
+    await stub.setDistTags({
+      latest: "0.10.0",
+      develop: "0.11.0-develop.gabc1234",
+    });
     await writeFixture({
       relative: "guide.md",
       content: await guideMarkdown(),
@@ -312,20 +315,24 @@ suite("プレビューを開く", () => {
     assert.strictEqual(record.options.showOptions, vscode.ViewColumn.Beside);
     assert.strictEqual(record.options.title, "プレビュー guide.md");
     const expected = [
-      distPath({ version: "v0.10.0", file: "index.css" }),
-      distPath({ version: "v0.10.0", file: "index.js" }),
-      distPath({ version: "v0.10.0", file: "map.js" }),
+      distPath({ version: "0.10.0", file: "index.css" }),
+      distPath({ version: "0.10.0", file: "index.js" }),
+      distPath({ version: "0.10.0", file: "map.js" }),
     ];
     assert.deepStrictEqual(await settledDistRequests(expected), expected);
-    assert.strictEqual(await tagRequestCount(), 1);
-    // 前回のバージョンが v0.10.0 になったことを、タグ一覧が応えない状態のリロードで確認する
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    assert.strictEqual(await registryRequestCount(), 1);
+    assert.deepStrictEqual(
+      (await stub.registryRequests()).map(({ accept }) => accept),
+      ["application/vnd.npm.install-v1+json"],
+    );
+    // 前回のバージョンが v0.10.0 になったことを、registry が応えない状態のリロードで確認する
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     await vscode.commands.executeCommand("mdmark.refreshPreview");
     await waitForRendered({ record, count: 2 });
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.10.0", file: "index.js" }),
+        distPath({ version: "0.10.0", file: "index.js" }),
       ),
     );
     // Webview の本文
@@ -379,7 +386,7 @@ suite("プレビューを開く", () => {
     // 準備
     const mermaid = await startMermaidServer();
     try {
-      await stub.setTags(["v0.10.0"]);
+      await stub.setDistTags({ latest: "0.10.0" });
       await writeFixture({
         relative: "flow.md",
         content:
@@ -433,7 +440,7 @@ suite("プレビューを開く", () => {
   // 設定の tooltips と、設定ファイルのフォルダから解決した syntax.url を mount に指定し、手元の色分けのライブラリで色分けしてツールチップを参照の下に出す（正常系（ツールチップの位置と相対パスの色分けのライブラリ））
   test("test_normal_when_tooltips_and_relative_syntax", async () => {
     // 準備
-    await stub.setTags(["v0.10.0"]);
+    await stub.setDistTags({ latest: "0.10.0" });
     await copyHighlight();
     await writeFixture({
       relative: "guide.md",
@@ -490,7 +497,7 @@ suite("プレビューを開く", () => {
     // 準備
     const transpiler = await startTranspilerServer();
     try {
-      await stub.setTags(["v0.10.0"]);
+      await stub.setDistTags({ latest: "0.10.0" });
       await writeFixture({
         relative: "guide.md",
         content: RANGE_SCRIPT_MARKDOWN,
@@ -712,7 +719,7 @@ suite("プレビューを開く", () => {
     });
     await waitForOtherShown({ record, receivedBefore });
     assert.strictEqual(recordedPanels().length, 1);
-    assert.strictEqual(await tagRequestCount(), 1);
+    assert.strictEqual(await registryRequestCount(), 1);
     assert.notStrictEqual(record.panel.viewColumn, other.viewColumn);
   });
 
@@ -731,13 +738,13 @@ suite("プレビューを開く", () => {
     });
     await waitForOtherShown({ record, receivedBefore });
     assert.strictEqual(recordedPanels().length, 1);
-    assert.strictEqual(await tagRequestCount(), 1);
+    assert.strictEqual(await registryRequestCount(), 1);
   });
 
-  // mdmark.version に記載したバージョンを、タグ一覧を取らずに読み込む
+  // mdmark.version に記載したバージョンを、registry を照会せずに読み込む
   test("test_normal_when_version_pinned", async () => {
     // 準備: 前回のバージョンを v0.7.0 にする
-    await stub.setTags(["v0.7.0"]);
+    await stub.setDistTags({ latest: "0.7.0" });
     await writeFixture({
       relative: "guide.md",
       content: await guideMarkdown(),
@@ -755,31 +762,34 @@ suite("プレビューを開く", () => {
     await waitForRendered({ record });
     // 検証
     const expected = [
-      distPath({ version: "v0.6.0", file: "index.css" }),
-      distPath({ version: "v0.6.0", file: "index.js" }),
-      distPath({ version: "v0.6.0", file: "map.js" }),
+      distPath({ version: "0.6.0", file: "index.css" }),
+      distPath({ version: "0.6.0", file: "index.js" }),
+      distPath({ version: "0.6.0", file: "map.js" }),
     ];
     assert.deepStrictEqual(await settledDistRequests(expected), expected);
-    assert.strictEqual(await tagRequestCount(), 0);
-    // 前回のバージョンが v0.7.0 のままであることを、固定を削除してタグ一覧が応えない状態で開いて確認する
+    assert.strictEqual(await registryRequestCount(), 0);
+    // 前回のバージョンが v0.7.0 のままであることを、固定を削除して registry が応えない状態で開いて確認する
     await closePreviews();
     await setSetting({ key: "version", value: undefined });
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     await waitForRendered({ record: lastPanel() });
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.7.0", file: "index.js" }),
+        distPath({ version: "0.7.0", file: "index.js" }),
       ),
     );
   });
 
-  // mdmark.version が develop のとき、タグ一覧を取らずに @develop の配布物を読み込む
+  // mdmark.version が develop のとき、registry の dist-tags.develop の完全なバージョンの配布物を読み込む
   test("test_normal_when_develop", async () => {
     // 準備: 前回のバージョンを v0.6.0 にする
-    await stub.setTags(["v0.6.0"]);
+    await stub.setDistTags({
+      latest: "0.6.0",
+      develop: "0.11.0-develop.gabc1234",
+    });
     await writeFixture({
       relative: "guide.md",
       content: await guideMarkdown(),
@@ -797,31 +807,31 @@ suite("プレビューを開く", () => {
     await waitForRendered({ record });
     // 検証
     const expected = [
-      distPath({ version: "develop", file: "index.css" }),
-      distPath({ version: "develop", file: "index.js" }),
-      distPath({ version: "develop", file: "map.js" }),
+      distPath({ version: "0.11.0-develop.gabc1234", file: "index.css" }),
+      distPath({ version: "0.11.0-develop.gabc1234", file: "index.js" }),
+      distPath({ version: "0.11.0-develop.gabc1234", file: "map.js" }),
     ];
     assert.deepStrictEqual(await settledDistRequests(expected), expected);
-    assert.strictEqual(await tagRequestCount(), 0);
-    // 前回のバージョンが v0.6.0 のままであることを、develop を削除してタグ一覧が応えない状態で開いて確認する
+    assert.strictEqual(await registryRequestCount(), 1);
+    // 前回のバージョンが v0.6.0 のままであることを、develop を削除して registry が応えない状態で開いて確認する
     await closePreviews();
     await setSetting({ key: "version", value: undefined });
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     await waitForRendered({ record: lastPanel() });
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.6.0", file: "index.js" }),
+        distPath({ version: "0.6.0", file: "index.js" }),
       ),
     );
   });
 
-  // タグ一覧が待ちの上限まで返らないとき、前回のバージョンで描く
-  test("test_normal_when_tags_unreachable", async () => {
+  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに理由を出す
+  test("test_error_when_develop_undecidable", async () => {
     // 準備: 前回のバージョンを v0.6.0 にする
-    await stub.setTags(["v0.6.0"]);
+    await stub.setDistTags({ latest: "0.6.0" });
     await writeFixture({
       relative: "guide.md",
       content: await guideMarkdown(),
@@ -830,8 +840,54 @@ suite("プレビューを開く", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     await waitForRendered({ record: lastPanel() });
     await closePreviews();
-    await stub.setTags(["v0.10.0"]);
-    await stub.setMode({ tags: "hang", dist: "ok" });
+    await setSetting({ key: "version", value: "develop" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
+    await stub.clear();
+    await openMarkdown("guide.md");
+    // 実行
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    // 検証
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: ".mdmark-preview-notice" }).catch(() => []))
+          .length === 1,
+      options: { message: "描けない理由が出ない" },
+    });
+    const [notice] = await inspect({ selector: ".mdmark-preview-notice" });
+    assert.ok(notice?.text.includes("バージョンを決められませんでした"));
+    const [button] = await inspect({
+      selector: '.mdmark-preview-notice [data-action="reload"]',
+    });
+    assert.ok(button, "「リロード」のボタンが無い");
+    assert.deepStrictEqual(await distRequests(), []);
+    // 前回のバージョンが v0.6.0 のままであることを、develop を削除して registry が応えない状態で開いて確認する
+    await closePreviews();
+    await setSetting({ key: "version", value: undefined });
+    await stub.clear();
+    await openMarkdown("guide.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    await waitForRendered({ record: lastPanel() });
+    assert.ok(
+      (await distRequests()).includes(
+        distPath({ version: "0.6.0", file: "index.js" }),
+      ),
+    );
+  });
+
+  // registry の応答が待ちの上限まで返らない場合、前回のバージョンで描く
+  test("test_normal_when_registry_unreachable", async () => {
+    // 準備: 前回のバージョンを v0.6.0 にする
+    await stub.setDistTags({ latest: "0.6.0" });
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
+    await openMarkdown("guide.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    await waitForRendered({ record: lastPanel() });
+    await closePreviews();
+    await stub.setDistTags({ latest: "0.10.0" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     await openMarkdown("guide.md");
     const logOffset = await extensionLogSize();
@@ -843,32 +899,34 @@ suite("プレビューを開く", () => {
     await waitFor({
       condition: async () =>
         (await distRequests()).includes(
-          distPath({ version: "v0.6.0", file: "index.js" }),
+          distPath({ version: "0.6.0", file: "index.js" }),
         ),
     });
     const elapsed = performance.now() - startMonotonic;
     const elapsedWall = Date.now() - start;
     await waitForRendered({ record });
-    // 検証: 待ちの上限（3 秒）より前には要求せず、待ちの上限の中断の合図で /tags の要求を打ち切ってから要求する
-    // 負荷で遅れるコマンドの経過時間には上限を置かず、/tags の要求を受けてから打ち切られるまでの時間に上限を置く
-    const tagsClosed = async () => {
-      const tagRequests = await stub.tagRequests();
+    // 検証: 待ちの上限（3 秒）より前には要求せず、待ちの上限の中断の合図で /registry の要求を打ち切ってから要求する
+    // 負荷で遅れるコマンドの経過時間には上限を置かず、/registry の要求を受けてから打ち切られるまでの時間に上限を置く
+    const registryClosed = async () => {
+      const registryRequests = await stub.registryRequests();
       return (
-        tagRequests.length > 0 &&
-        tagRequests.every(({ openMs }) => openMs !== null)
+        registryRequests.length > 0 &&
+        registryRequests.every(({ openMs }) => openMs !== null)
       );
     };
-    await waitFor({ condition: tagsClosed, options: { timeout: 5000 } }).catch(
-      () => undefined,
-    );
-    const abortedWithin = (await stub.tagRequests()).every(
+    await waitFor({
+      condition: registryClosed,
+      options: { timeout: 5000 },
+    }).catch(() => undefined);
+    const abortedWithin = (await stub.registryRequests()).every(
       ({ openMs }) => openMs !== null && openMs < 6000,
     );
-    // 前回のバージョンは、タグ一覧を取れない旨を記録した後に決めて要求する。出力チャネルがログファイルへ書き込むまで待つ
+    // 前回のバージョンは、registry の dist-tags を取れない旨を記録した後に決めて要求する。出力チャネルがログファイルへ書き込むまで待つ
     const loggedTimeout = async () =>
       (await extensionLogSince(logOffset)).some(
         (line) =>
-          line.includes("タグ一覧を取れない") && line.includes("TimeoutError"),
+          line.includes("registry の dist-tags を取れない") &&
+          line.includes("TimeoutError"),
       );
     await waitFor({
       condition: loggedTimeout,
@@ -876,21 +934,26 @@ suite("プレビューを開く", () => {
     }).catch(() => undefined);
     const timedOut = await loggedTimeout();
     if (
-      !(elapsed >= 2800 && (await tagsClosed()) && abortedWithin && timedOut)
+      !(
+        elapsed >= 2800 &&
+        (await registryClosed()) &&
+        abortedWithin &&
+        timedOut
+      )
     ) {
       // 出力チャネルがログファイルへ書き込み終えるのを待つ
       await sleep(1000);
-      const timings = (await stub.tagRequests()).map(
+      const timings = (await stub.registryRequests()).map(
         ({ receivedAt, closedAt, openMs }) =>
           `受けた +${String(receivedAt - start)} ms・閉じられた ${closedAt === null ? "まだ" : `+${String(closedAt - start)} ms`}（Date.now）・受けてから閉じられるまで ${openMs === null ? "まだ" : `${String(Math.round(openMs))} ms`}（performance.now）`,
       );
       const reasons = (await extensionLogSince(logOffset)).filter((line) =>
-        line.includes("タグ一覧を取れない"),
+        line.includes("registry の dist-tags を取れない"),
       );
       assert.fail(
         [
           `要求まで ${String(Math.round(elapsed))} ms（performance.now）・${String(elapsedWall)} ms（Date.now） ${JSON.stringify(await stub.requests())}`,
-          `/tags の要求（開いた時刻から）: ${timings.join(" / ") || "なし"}`,
+          `/registry の要求（開いた時刻から）: ${timings.join(" / ") || "なし"}`,
           `拡張機能のログ: ${reasons.join(" / ") || "なし"}`,
         ].join("\n"),
       );
@@ -901,7 +964,7 @@ suite("プレビューを開く", () => {
     );
     // 403 を返却する代役でも、待たずに前回のバージョンで描く
     await closePreviews();
-    await stub.setMode({ tags: "forbidden", dist: "ok" });
+    await stub.setMode({ registry: "forbidden", dist: "ok" });
     await stub.clear();
     await openMarkdown("guide.md");
     const startForbidden = performance.now();
@@ -910,7 +973,7 @@ suite("プレビューを開く", () => {
     assert.ok(performance.now() - startForbidden < 2800);
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.6.0", file: "index.js" }),
+        distPath({ version: "0.6.0", file: "index.js" }),
       ),
     );
   });
@@ -1065,7 +1128,7 @@ suite("プレビューを開く", () => {
       content: "features:\n  callout: false\n",
     });
     const markdown = await guideMarkdown();
-    await stub.setMode({ tags: "ok", dist: "drop" });
+    await stub.setMode({ registry: "ok", dist: "drop" });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -1115,7 +1178,7 @@ suite("プレビューを開く", () => {
       relative: "guide.md",
       content: await guideMarkdown(),
     });
-    await stub.setMode({ tags: "ok", dist: "slow" });
+    await stub.setMode({ registry: "ok", dist: "slow" });
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -1204,7 +1267,7 @@ suite("プレビューを開く", () => {
     await sleep(500);
     // 検証
     assert.strictEqual(recordedPanels().length, 0);
-    assert.strictEqual(await tagRequestCount(), 0);
+    assert.strictEqual(await registryRequestCount(), 0);
     const manifest: unknown =
       vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON;
     assert.ok(
@@ -1443,7 +1506,7 @@ suite("プレビューを開く", () => {
   // 設定の code と media を mount に指定し、マーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く
   test("test_normal_when_code_wrap_and_media", async () => {
     // 準備
-    await stub.setTags(["v0.10.0"]);
+    await stub.setDistTags({ latest: "0.10.0" });
     const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
     await writeFixture({
       relative: "clip.mp4",

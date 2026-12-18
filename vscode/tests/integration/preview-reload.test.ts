@@ -12,10 +12,10 @@ import {
   lastPanel,
   openMarkdown,
   recordedPanels,
+  registryRequestCount,
   resetEnvironment,
   sleep,
   stub,
-  tagRequestCount,
   waitFor,
   waitForRendered,
   writeFixture,
@@ -36,7 +36,7 @@ suite("プレビューをリロードする", () => {
       relative: "guide.md",
       content: await guideMarkdown(),
     });
-    await stub.setMode({ tags: "ok", dist: "drop" });
+    await stub.setMode({ registry: "ok", dist: "drop" });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
@@ -48,13 +48,13 @@ suite("プレビューをリロードする", () => {
       condition: async () =>
         (await inspect({ selector: ".mdmark-preview-notice" })).length === 1,
     });
-    await stub.setMode({ tags: "ok", dist: "ok" });
+    await stub.setMode({ registry: "ok", dist: "ok" });
     await stub.clear();
     // 実行: 「リロード」のボタンが送信する reload を、Webview から届いたことにする
     deliver({ record, message: { type: "reload" } });
     // 検証
     await waitForRendered({ record });
-    assert.strictEqual(await tagRequestCount(), 1);
+    assert.strictEqual(await registryRequestCount(), 1);
     await waitFor({
       condition: async () =>
         (await inspect({ selector: ".mdmark-preview-notice" })).length === 0,
@@ -75,7 +75,7 @@ suite("プレビューをリロードする", () => {
     );
   });
 
-  // mdmark.refreshPreview で、新しく打たれたバージョンを読み込む
+  // mdmark.refreshPreview で、新しく公開されたバージョンを読み込む
   test("test_normal_when_from_command", async () => {
     // 準備
     await writeFixture({
@@ -86,7 +86,7 @@ suite("プレビューをリロードする", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered({ record });
-    await stub.setTags(["v0.10.0", "v0.11.0"]);
+    await stub.setDistTags({ latest: "0.11.0" });
     await stub.clear();
     // 実行
     await vscode.commands.executeCommand("mdmark.refreshPreview");
@@ -94,12 +94,12 @@ suite("プレビューをリロードする", () => {
     await waitForRendered({ record, count: 2 });
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.11.0", file: "index.js" }),
+        distPath({ version: "0.11.0", file: "index.js" }),
       ),
     );
     assert.ok(
       (await distRequests()).includes(
-        distPath({ version: "v0.11.0", file: "index.css" }),
+        distPath({ version: "0.11.0", file: "index.css" }),
       ),
     );
     assert.strictEqual(recordedPanels().length, 1);
@@ -118,6 +118,6 @@ suite("プレビューをリロードする", () => {
     await sleep(500);
     // 検証
     assert.strictEqual(recordedPanels().length, 0);
-    assert.strictEqual(await tagRequestCount(), 0);
+    assert.strictEqual(await registryRequestCount(), 0);
   });
 });
