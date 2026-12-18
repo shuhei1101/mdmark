@@ -1,0 +1,28 @@
+npm-publish.yml の trusted publisher の作り直し:
+  説明: 次のリリースのタグの push の前の 48 時間以内に、npm の @shuhei_nishikawa/mdmark の Settings → Trusted publishing で期限切れの npm-publish.yml の設定を削除し、同じ内容（リポジトリ shuhei1101/mdmark・workflow npm-publish.yml・Permissions npm publish）で作り直す。期限の 2026-12-20 12:46 UTC より前にリリースがあれば不要（npm へのブラウザでのログインと 2FA の操作が要り、AI が行えない）
+  タグ: [ユーザーの操作, npm, 認証]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確かめて依頼元へ返す
+  確認方法: npm の @shuhei_nishikawa/mdmark の Settings → Trusted publishing で npm-publish.yml の設定が検証済みで、そのリリースのバージョンが https://registry.npmjs.org/@shuhei_nishikawa/mdmark の versions にある
+  状態: skipped
+公開ドキュメントのサイトの読み込み先の確認:
+  説明: マージで develop から再ビルドされた公開ドキュメントのサイトが、配布物を jsDelivr の npm の @shuhei_nishikawa/mdmark の完全なバージョンから読み込むことを確かめる
+  タグ: [確認, 公開ドキュメント]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返す
+  確認方法: https://shuhei1101.github.io/mdmark/ の HTML の配布物の CSS と data-mdmark-url が https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{完全なバージョン}/dist/ を指し、その URL の index.js と index.css が 200 を返却する
+  状態: skipped
