@@ -1,0 +1,173 @@
+# v{X.Y.Z} のタグの push か手動の起動で、タグの dist/ と既定のブランチの LICENSE を npm のパッケージ mdmark のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する
+name: npm-publish
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 公開するタグ。そのタグの commit の dist/ を公開する
+        type: string
+        required: false
+      version:
+        description: 公開するバージョン（{X.Y.Z}）。省くと tag が v{X.Y.Z} ならその {X.Y.Z}
+        type: string
+        required: false
+      failure_label:
+        description: 失敗の Issue に付けるラベル。同じ失敗の open の Issue もこのラベルで探す
+        type: string
+        required: false
+        default: 確認:task-planner
+      test_registry:
+        description: 公開先。none は本物の npm、accept・reject は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する）
+        type: choice
+        required: false
+        default: none
+        options:
+          - none
+          - accept
+          - reject
+      seed_versions:
+        description: test_registry が none でない場合に、公開の前にテスト用の registry へ配置するバージョンの並び（, 区切り。最後の値が latest）
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+  # npm の trusted publishing の OIDC トークン
+  id-token: write
+
+# dist-tags を参照してから書き込む判定を、違うタグの実行と競合させない
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # 入力は run に直接記載せず、環境変数で参照する
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      INPUT_VERSION: ${{ inputs.version }}
+      FAILURE_LABEL: ${{ inputs.failure_label || '確認:task-planner' }}
+      TEST_REGISTRY: ${{ inputs.test_registry || 'none' }}
+      SEED_VERSIONS: ${{ inputs.seed_versions }}
+    steps:
+      - name: 既定のブランチを取得する
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          # タグの push でも、LICENSE と公開のスクリプトは既定のブランチのものを使用する
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Node と npm を入れる
+        id: setup_node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 公開先とタグを検証する
+        id: check_target
+        run: |
+          if [ -z "$TAG" ]; then
+            echo "tag を指定してください" >&2
+            exit 1
+          fi
+          version="$INPUT_VERSION"
+          if [ -z "$version" ]; then
+            case "$TAG" in
+              v*) version="${TAG#v}" ;;
+            esac
+          fi
+          if [ "$TEST_REGISTRY" = "none" ] && [ -n "$SEED_VERSIONS" ]; then
+            echo "seed_versions は test_registry が none の場合に指定できません" >&2
+            exit 1
+          fi
+          node scripts/npm-package.ts check-target --test-registry "$TEST_REGISTRY" --tag "$TAG" --version "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # 公開先がテスト用の registry の場合のみ起動し、npm が認証情報を求めないようにダミーのトークンを記載する
+      - name: テスト用の registry を起動する
+        id: test_registry
+        if: env.TEST_REGISTRY != 'none'
+        run: |
+          port=4873
+          nohup node scripts/fake-npm-registry.ts --mode "$TEST_REGISTRY" --port "$port" --state-dir "$RUNNER_TEMP/npm-registry-state" --seed "$SEED_VERSIONS" > "$RUNNER_TEMP/fake-npm-registry.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf "http://127.0.0.1:${port}/" > /dev/null && break
+            sleep 1
+          done
+          curl -sf "http://127.0.0.1:${port}/" > /dev/null
+          printf '//127.0.0.1:%s/:_authToken=dummy\n' "$port" > "$RUNNER_TEMP/test-registry.npmrc"
+          echo "REGISTRY=http://127.0.0.1:${port}/" >> "$GITHUB_ENV"
+      - name: タグの dist を取り出す
+        id: extract
+        run: |
+          if [ "$TEST_REGISTRY" = "none" ]; then
+            echo "REGISTRY=https://registry.npmjs.org/" >> "$GITHUB_ENV"
+          fi
+          mkdir -p "$RUNNER_TEMP/tag"
+          git archive "refs/tags/${TAG}" dist | tar -x -C "$RUNNER_TEMP/tag"
+      - name: バージョンを照合する
+        id: verify
+        run: node scripts/npm-package.ts prepare --channel release --dist "$RUNNER_TEMP/tag/dist" --version "$VERSION" --check-only
+      - name: 公開済みかを確認する
+        id: prepare
+        run: |
+          out="$RUNNER_TEMP/npm-package"
+          rm -rf "$out" && mkdir -p "$out"
+          node scripts/npm-package.ts prepare --channel release --dist "$RUNNER_TEMP/tag/dist" --license LICENSE --out "$out" --registry "$REGISTRY" --version "$VERSION" | tee npm-prepare.txt
+          grep -E '^(dist_tag|published)=' npm-prepare.txt >> "$GITHUB_OUTPUT"
+      - name: 公開用のパッケージを作って公開する
+        id: publish
+        if: steps.prepare.outputs.published == 'false'
+        env:
+          NODE_AUTH_TOKEN: ${{ (inputs.test_registry || 'none') == 'none' && secrets.NPM_TOKEN || '' }}
+          DIST_TAG: ${{ steps.prepare.outputs.dist_tag }}
+        run: |
+          if [ "$TEST_REGISTRY" = "none" ]; then
+            npm install -g npm@^11.5.1
+            if [ -n "$NODE_AUTH_TOKEN" ]; then
+              printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$RUNNER_TEMP/npm-token.npmrc"
+              export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npm-token.npmrc"
+            fi
+          else
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/test-registry.npmrc"
+          fi
+          npm publish "$RUNNER_TEMP/npm-package" --tag "$DIST_TAG" --registry "$REGISTRY"
+      # 同じ失敗は、ラベルと固定のタイトルの open の Issue 1 件へまとめる
+      - name: 失敗の Issue を起票するかコメントする
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: |
+          title="npm への公開が失敗した（${TAG}）"
+          dist_version=$(sed -n 's/.*--mdmark-version:"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/tag/dist/index.css" 2>/dev/null | head -n 1)
+          # steps は id を持つ step のみを持つため、id から step の名前へ対応させる
+          failed_steps=$(printf '%s' "$STEPS_JSON" | jq -r '
+            {checkout: "既定のブランチを取得する", setup_node: "Node と npm を入れる", check_target: "公開先とタグを検証する", test_registry: "テスト用の registry を起動する", extract: "タグの dist を取り出す", verify: "バージョンを照合する", prepare: "公開済みかを確認する", publish: "公開用のパッケージを作って公開する"} as $names
+            | to_entries[] | select(.value.outcome == "failure") | ($names[.key] // .key)' | paste -sd ',' -)
+          {
+            echo "- 失敗した実行: ${RUN_URL}"
+            echo "- タグ: ${TAG}"
+            echo "- バージョン: ${VERSION:-不明}"
+            echo "- 配布物の --mdmark-version: ${dist_version:-不明}"
+            echo "- 失敗した step: ${failed_steps:-不明}"
+          } > failure-body.md
+          number=$(gh issue list --state open --label "$FAILURE_LABEL" --limit 100 --json number,title \
+            --jq "map(select(.title == \"${title}\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file failure-body.md
+          else
+            gh issue create --title "$title" --label "$FAILURE_LABEL" --body-file failure-body.md
+          fi
+      - name: テスト用の registry の中身を上げる
+        if: always() && env.TEST_REGISTRY != 'none'
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-registry-state
+          path: ${{ runner.temp }}/npm-registry-state

@@ -12,6 +12,16 @@ files:
     related:
       - to: IF-472-41
         type: implements
+      - to: IF-805-1
+        type: implements
+  - path: workflows/npm-publish.yml
+    description: インターフェース定義『配布物をnpmへ公開する』の workflow を受け持ち、タグの配布物を npm へ公開する方法を変えるときに参照する。
+    tags: [topic:ci, topic:配布物, action:配布, tool:npm]
+    related:
+      - to: IF-950-1
+        type: implements
+      - to: MOD-950-3
+        type: implements
   - path: workflows/test.yml
     description: インターフェース定義『テストの全件実行』の workflow を受け持ち、テスト実行方法の実行場所が runner の層をランナーで回す方法を変えるときに参照する。
     tags: [topic:ci, topic:テスト, topic:単体テスト, topic:結合テスト, action:実行]
