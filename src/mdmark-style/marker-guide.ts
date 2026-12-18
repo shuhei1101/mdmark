@@ -29,13 +29,11 @@ export type SessionStartResult = { additionalContext?: string[] } & Record<
 >;
 
 /** `next(e)` の結果の `additionalContext` の後ろに `MARKER_GUIDE` を追加して返却する */
-export const injectMarkerGuide = async (
-  ...[$, e, next]: [
-    $: GuideEngine,
-    e: unknown,
-    next: (e: unknown) => Promise<SessionStartResult>,
-  ]
-): Promise<SessionStartResult> => {
+export async function injectMarkerGuide(
+  $: GuideEngine,
+  e: unknown,
+  next: (e: unknown) => Promise<SessionStartResult>,
+): Promise<SessionStartResult> {
   const result = await next(e);
   let enabled: boolean;
   try {
@@ -54,4 +52,4 @@ export const injectMarkerGuide = async (
     ...result,
     additionalContext: [...(result.additionalContext ?? []), MARKER_GUIDE],
   };
-};
+}

@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { build } from "esbuild";
 
 /** リポジトリの直下からの mdmark-style の結合テストのフォルダ */
 const INTEGRATION_TESTS_DIR =
@@ -14,7 +15,7 @@ const PLUGIN_DIR = "mdmark-style";
 /** ビルドした mod の、プラグインのフォルダからのパス */
 const BUILT_MOD = "hooks/mod/mod.js";
 
-/** 一時フォルダに `PLUGIN_DIR` をコピーし、その中の `tests/` に結合テストのファイルをコピーする。`only` を指定したときは、そのファイル名のテストと共通のファイルだけをコピーする */
+/** 一時フォルダに `PLUGIN_DIR` をコピーし、その中の `tests/` に、結合テストを import 先と一緒に esbuild で 1 ファイルずつまとめて書き込む。`only` を指定したときは、そのファイル名のテストだけをまとめる */
 export const stagePluginTests = async ({
   root,
   tmpDir,
@@ -34,12 +35,23 @@ export const stagePluginTests = async ({
   const testsDir = join(staged, "tests");
   await mkdir(testsDir, { recursive: true });
   const source = join(root, INTEGRATION_TESTS_DIR);
-  for (const name of await readdir(source)) {
-    const isTest = /\.test\.tsx?$/.test(name);
-    if (isTest && only.length > 0 && !only.includes(name)) {
-      continue;
-    }
-    await cp(join(source, name), join(testsDir, name), { recursive: true });
+  const names = (await readdir(source)).filter(
+    (name) =>
+      /\.test\.tsx?$/.test(name) && (only.length === 0 || only.includes(name)),
+  );
+  for (const name of names) {
+    // `claude plugin test` はプラグインのフォルダの外部を import できないため、import 先をまとめる。JSX はエンジンが変換する
+    await build({
+      absWorkingDir: root,
+      entryPoints: [join(source, name)],
+      outfile: join(testsDir, name),
+      bundle: true,
+      format: "esm",
+      platform: "node",
+      jsx: "preserve",
+      external: ["claude-code", "claude-code/*"],
+      logLevel: "silent",
+    });
   }
   return staged;
 };
