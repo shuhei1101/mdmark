@@ -13,11 +13,15 @@ docs:
   - page: docs/interface/IF-950-1.yaml
     new: false
     change: 「認証」の制約に、trusted publishing を登録する前の公開に使用する NPM_TOKEN を 2FA を回避できるトークンにする条件を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T09:40:07.202755+00:00'
   - page: docs/external-api/API-950-1.yaml
     new: false
     change: PUT /{package} の 403 の条件に、2FA の回避が無いトークンでの公開を加える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T09:40:07.202755+00:00'
 scope_out:
   - item: 公開ドキュメントのサイトが配布物を npm から読み込む経路への移行
     reason: 要望に含まれない。この PR の公開を前提にした後続
