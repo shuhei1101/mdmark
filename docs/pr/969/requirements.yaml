@@ -68,10 +68,10 @@ scope_out:
     plan: none
   - item: AI Monitor の設計の工程の手順へ、registry が新規のパッケージ名を受け付けるかを確認する手順を追加すること
     reason: 'AI Monitor のリポジトリの変更で mdmark の外にある。この PR では mdmark の外部 API の設計書の verification に観点を設けて #965 の終了の条件を満たし、AI Monitor 側に必要かは設計の工程で判断して必要なら起票する'
-    plan: to_file
+    plan: shuhei1101/ai-monitor#4017
   - item: docs/_theme/ の配布元（AI Monitor のテーマ）での読み込み先の修正
     reason: 'docs/_theme/ は ai-monitor-theme.yaml の source: copy のコピーで、配布元へ戻すかは設計の工程で決める。mdmark 側の修正のみで成り立つかが未確定'
-    plan: to_file
+    plan: shuhei1101/ai-monitor#4016
   - item: 設計書の見本値・モック・ストーリーに残る gh の URL（CMP-472-18・CMP-472-43・CMP-834-1・IF-472-32・SC-793-1・SC-797-1 と docs/mock/ の各モック）
     reason: 読み込み先を移すのはサイトと VS Code 拡張機能の要望で、見本値・既存のモックの URL は表示の確認用であり読み込みの経路ではない。VS Code 拡張機能の Storybook のモック（handlers.ts・panel-screen.stories.tsx）は読み込みの経路の代役のため対象に含める
     plan: none
