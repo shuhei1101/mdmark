@@ -90,8 +90,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T04:09:54.529347+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T04:33:29.006098+00:00'
   - process: 実装
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T04:33:29.006098+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: skipped
+    reason: 結合テストのコードは変えない（フォルダの外部の import 先は stagePluginTests がまとめる）。実行範囲の mdmark-style の結合テストは全件 pass を計画書のテスト結果に記録した
+    updated_by: planner
+    updated_at: '2026-12-18T04:33:29.006098+00:00'

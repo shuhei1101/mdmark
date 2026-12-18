@@ -111,7 +111,6 @@ functions:
       - IF-472-26#
     refs:
       - IF-472-46#constraints[用語の集め方]
-    status: planned
   - name: matchTerms
     title: 用語を照合する
     kind: 関数

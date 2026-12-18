@@ -166,7 +166,6 @@ functions:
     refs:
       - IF-472-45#exceptions
       - IF-472-46#exceptions
-    status: planned
   - name: renderFootnotes
     title: 脚注の一覧を描く
     kind: 関数

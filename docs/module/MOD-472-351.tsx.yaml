@@ -42,7 +42,6 @@ functions:
       - IF-472-45#
       - IF-472-46#
       - IF-472-47#
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

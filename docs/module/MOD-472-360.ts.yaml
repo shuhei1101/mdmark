@@ -60,7 +60,6 @@ functions:
         mock: なし（一時フォルダ）
         expected: '`Error` を投げ、メッセージに `npm run build` が入る'
         exception: ビルドした mod が無い
-    status: planned
   - name: main
     title: 結合テストを実行する
     kind: 関数
