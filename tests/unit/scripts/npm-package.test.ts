@@ -184,7 +184,9 @@ test("test_fetch_published_versions", async () => {
   // 検証
   expect(versions).toEqual(["0.0.1", "0.0.2"]);
   expect(requests).toHaveLength(1);
-  expect(requests[0]?.url).toBe("http://127.0.0.1:1/mdmark");
+  expect(requests[0]?.url).toBe(
+    "http://127.0.0.1:1/@shuhei_nishikawa/mdmark",
+  );
   expect(requests[0]?.headers["Accept"]).toBe(
     "application/vnd.npm.install-v1+json",
   );
@@ -276,7 +278,8 @@ test("test_write_publish_package", async () => {
     await readFile(join(outDir, "package.json"), "utf8"),
   );
   expect(manifest).toMatchObject({
-    name: "mdmark",
+    name: "@shuhei_nishikawa/mdmark",
+    publishConfig: { access: "public" },
     version: "0.0.2",
     license: "MIT",
     files: ["dist", "LICENSE"],
