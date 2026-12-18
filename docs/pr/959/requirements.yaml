@@ -13,7 +13,9 @@ docs:
   - page: docs/architecture/ARCH-472-1.yaml
     new: false
     change: AI Monitor のバージョンアップの配布が配布物リストを読み込み、使用するリポジトリへ追従 Issue を起票する経路を追加
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T09:04:17.295599+00:00'
   - page: files.yaml
     new: false
     change: config/distribution.yaml の行を追加
@@ -21,7 +23,9 @@ docs:
   - page: CLAUDE.md
     new: false
     change: 公開関数・CSS 変数を変える作業 PR は実行者が配布先の反映作業を配置する決まりを追加
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T09:04:17.295599+00:00'
 scope_out:
   - item: VS Code 拡張機能（vscode/）の変更の配布
     reason: VS Code 拡張機能は別のタグ vscode-v* で Marketplace から配り、使用するリポジトリが読み込まない
