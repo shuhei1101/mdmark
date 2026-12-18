@@ -1,7 +1,7 @@
 id: SC-950-1
 visibility: internal
 title: 配布物をnpmへ公開する
-lead: 開発者がバージョンのタグを push すると、GitHub Actions がそのタグの配布物のみを npm パッケージ `mdmark` のバージョンとして公開する。公開を始める前の既存のタグも、手動で起動して 1 つずつ公開できる。
+lead: 開発者がバージョンのタグを push すると、GitHub Actions がそのタグの配布物のみを npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。公開を始める前の既存のタグも、手動で起動して 1 つずつ公開できる。
 test_file: tests/e2e/単一ユースケース/配布物をnpmへ公開する.spec.ts
 primary_actor: mdmark の開発者
 stakeholders:
@@ -14,10 +14,10 @@ stakeholders:
 trigger: 開発者が `v{X.Y.Z}` のタグを push するか、公開するタグを指定して workflow を手動で起動する
 preconditions:
   - 既定のブランチに、タグの公開の workflow が入っている
-  - リポジトリに npm へパッケージ `mdmark` を公開する認証が登録されている
+  - リポジトリに npm へパッケージ `@shuhei_nishikawa/mdmark` を公開する認証が登録されている
   - タグの commit の `dist/` が、そのタグのバージョンでビルドした配布物になっている
   - リポジトリに `確認:task-planner` のラベルがある
-success_guarantee: registry の `mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と、workflow を動かした既定のブランチの `LICENSE` のみで、`dist/` の中の相対パスはリポジトリと同じ。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
+success_guarantee: registry の `@shuhei_nishikawa/mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と、workflow を動かした既定のブランチの `LICENSE` のみで、`dist/` の中の相対パスはリポジトリと同じ。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
 minimal_guarantee: 公開が失敗した場合は、registry に中身の欠けたバージョンも、タグと違うバージョンも残らず、`dist-tags.latest` も変わらない。失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件のみ open になる。
 scenarios:
   - name: 正常シナリオ
@@ -42,15 +42,15 @@ scenarios:
         GA->>R: バージョン {X.Y.Z} を公開する
         R-->>GA: 公開を受け付ける
         GA->>R: dist-tag latest を {X.Y.Z} にする
-        D->>C: mdmark@{X.Y.Z}/dist/index.js を要求する
+        D->>C: @shuhei_nishikawa/mdmark@{X.Y.Z}/dist/index.js を要求する
         C-->>D: タグの commit の dist/index.js
       ```
 
       <!-- /map -->
     expected:
-      - テスト用の registry の `mdmark` にタグのバージョンがあり、`dist-tags.latest` がそのバージョン
+      - テスト用の registry の `@shuhei_nishikawa/mdmark` にタグのバージョンがあり、`dist-tags.latest` がそのバージョン
       - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイルと、既定のブランチの `LICENSE` と `package.json` のみ
-      - '`mdmark@{バージョン}/dist/index.js` が、タグの commit の `dist/index.js` と同じ内容を返却する'
+      - '`@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` が、タグの commit の `dist/index.js` と同じ内容を返却する'
       - 失敗の Issue は起票されない
     test: test_normal
   - name: 正常シナリオ（既存のタグを手動で公開する）

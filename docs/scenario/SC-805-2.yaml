@@ -17,8 +17,8 @@ trigger: 開発者が develop へ push する（作業 PR のマージを含む�
 preconditions:
   - develop に `.github/workflows/develop-dist.yml` が入っている
   - リポジトリに `確認:task-planner` のラベルがある
-  - リポジトリに npm へパッケージ `mdmark` を公開する認証が登録されている
-success_guarantee: develop の `dist/`・`plugin/`・`mdmark-style/`・`migrations/` の生成物が develop の先頭の commit のソースからビルドしたものになり、`@develop` の URL が待たずにその commit のファイルを返却する。npm の registry の `mdmark` に、develop の先頭の `dist/` のビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）があり、その中身は develop の先頭の `dist/` と `LICENSE` のみで、`dist-tags.develop` がそのバージョンになる。前回の公開が失敗した後は、手動の起動で配布物を再作成して新しいバージョンを公開する。
+  - リポジトリに npm へパッケージ `@shuhei_nishikawa/mdmark` を公開する認証が登録されている
+success_guarantee: develop の `dist/`・`plugin/`・`mdmark-style/`・`migrations/` の生成物が develop の先頭の commit のソースからビルドしたものになり、`@develop` の URL が待たずにその commit のファイルを返却する。npm の registry の `@shuhei_nishikawa/mdmark` に、develop の先頭の `dist/` のビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）があり、その中身は develop の先頭の `dist/` と `LICENSE` のみで、`dist-tags.develop` がそのバージョンになる。前回の公開が失敗した後は、手動の起動で配布物を再作成して新しいバージョンを公開する。
 minimal_guarantee: ビルドが失敗したときは develop の生成物を書き換えない。ビルド・キャッシュの削除・npm への公開のどれかが失敗したときは、失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件だけ open になる。
 scenarios:
   - name: 正常シナリオ
@@ -54,8 +54,8 @@ scenarios:
       - develop の先頭が、再作成した生成物の commit になる
       - workflow の完了の後、`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js` が、再作成した commit の `dist/index.js` と同じ内容を返却する
       - 失敗の Issue は起票されない
-      - registry の `mdmark` の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` の先頭の `v` を除き、`+develop.{短縮 SHA}` を `-develop.g{短縮 SHA}` にしたバージョン
-      - '`https://cdn.jsdelivr.net/npm/mdmark@{そのバージョン}/dist/index.js` が、再作成した commit の `dist/index.js` と同じ内容を返却する'
+      - registry の `@shuhei_nishikawa/mdmark` の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` の先頭の `v` を除き、`+develop.{短縮 SHA}` を `-develop.g{短縮 SHA}` にしたバージョン
+      - '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/index.js` が、再作成した commit の `dist/index.js` と同じ内容を返却する'
     test: test_normal
   - name: 正常シナリオ（手動で起動する）
     setup:
@@ -84,7 +84,7 @@ scenarios:
     expected:
       - develop への push を待たずに、develop の先頭が再作成した生成物の commit になる
       - '`@develop` の URL が再作成した commit のファイルを返却する'
-      - registry の `mdmark` の `dist-tags.develop` が、再作成した配布物のバージョン
+      - registry の `@shuhei_nishikawa/mdmark` の `dist-tags.develop` が、再作成した配布物のバージョン
     test: test_normal_when_dispatched
   - name: 異常シナリオ（ビルドが失敗する）
     setup:
@@ -221,7 +221,7 @@ scenarios:
       <!-- /map -->
     expected:
       - テスト用のブランチの先頭が、起動の前の先頭の commit からビルドした生成物の commit になる
-      - テスト用の registry の `mdmark` にビルドのバージョンがあり、`dist-tags.develop` がそのバージョン
+      - テスト用の registry の `@shuhei_nishikawa/mdmark` にビルドのバージョンがあり、`dist-tags.develop` がそのバージョン
       - 実行が成功で終わり、失敗の Issue は起票されない
     test: test_normal_when_publish_retried
 tags:

@@ -202,11 +202,11 @@ scenarios:
   - name: 正常シナリオ（npm の完全なバージョンを指定する）
     setup:
       - name: npm から読み込むページ
-        description: 正常シナリオと同じ HTML で、URL を `https://cdn.jsdelivr.net/npm/mdmark@0.0.1/dist/{ファイル}` にしたもの
+        description: 正常シナリオと同じ HTML で、URL を `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.0.1/dist/{ファイル}` にしたもの
         notes: ビルドで埋めるバージョンは `v0.0.1`
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の配信に差し替える
-        notes: '`/npm/mdmark@0.0.1/dist/{ファイル}` への要求に、作業ツリーの `dist/{ファイル}` を返却する'
+        notes: '`/npm/@shuhei_nishikawa/mdmark@0.0.1/dist/{ファイル}` への要求に、作業ツリーの `dist/{ファイル}` を返却する'
     flow: |-
       <!-- map -->
 
@@ -216,7 +216,7 @@ scenarios:
         participant P as 利用側のページ
         participant C as jsDelivr
         U->>P: ページを開く
-        P->>C: npm/mdmark@0.0.1/dist/index.css と index.js を要求
+        P->>C: npm/@shuhei_nishikawa/mdmark@0.0.1/dist/index.css と index.js を要求
         C-->>P: そのバージョンの CSS と JavaScript
         P->>P: 公開関数を呼ぶ
         P-->>U: バージョン v0.0.1 を表示
@@ -230,7 +230,7 @@ scenarios:
   - name: 正常シナリオ（dist-tags で最新のバージョンを決める）
     setup:
       - name: dist-tags を参照するページ
-        description: '`https://registry.npmjs.org/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で取得して `dist-tags.develop` を参照し、そのバージョンで `https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/{ファイル}` を読み込む HTML'
+        description: '`https://registry.npmjs.org/@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で取得して `dist-tags.develop` を参照し、そのバージョンで `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` を読み込む HTML'
         notes: ビルドで埋めるバージョンは develop のビルドの `v0.0.1+develop.abc1234`
       - name: Mock
         description: 'registry を、`dist-tags.develop` に `0.0.1-develop.gabc1234` を返却し、本物の registry と同じく `access-control-allow-origin: *` を付ける手元の配信に差し替える。jsDelivr を、そのバージョンのパスへの要求に develop のビルドの `dist/{ファイル}` を返却する手元の配信に差し替える'
@@ -246,7 +246,7 @@ scenarios:
         U->>P: ページを開く
         P->>R: mdmark の dist-tags を要求
         R-->>P: dist-tags.develop のバージョン
-        P->>C: npm/mdmark@{そのバージョン}/dist/index.css と index.js を要求
+        P->>C: npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/index.css と index.js を要求
         C-->>P: そのバージョンの CSS と JavaScript
         P->>P: 公開関数を呼ぶ
         P-->>U: develop のビルドのバージョンを表示
@@ -255,15 +255,15 @@ scenarios:
       <!-- /map -->
     expected:
       - 公開関数が `v0.0.1+develop.abc1234` を返却する
-      - ページが jsDelivr へ要求した URL が、全て `npm/mdmark@0.0.1-develop.gabc1234/` で始まる
+      - ページが jsDelivr へ要求した URL が、全て `npm/@shuhei_nishikawa/mdmark@0.0.1-develop.gabc1234/` で始まる
     test: test_normal_when_dist_tag_resolved
 lead: 利用側のページが、タグか develop を指定した URL で mdmark の JavaScript と CSS を読み込み、公開関数を呼ぶ。サーバーの言語によらず、ページに記載した参照だけで使用できる。
 primary_actor: mdmark を使用するアプリのページ
 trigger: 利用者が、mdmark を読み込むページをブラウザで開く
 preconditions:
   - 読み込むバージョンのタグ・メジャーバージョンの範囲の最新のタグか develop が指す commit に `dist/` が入っている
-  - ページが `https://cdn.jsdelivr.net/npm/mdmark@{完全なバージョン}/dist/index.js` か `https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ・メジャーバージョンの範囲か develop}/dist/index.js` と `index.css` を読み込む記述を持つか、`dist/` の配布ファイルを埋めて持つ
-  - npm の完全なバージョンを読み込む場合は、registry の `mdmark` にそのバージョンが公開されている
+  - ページが `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{完全なバージョン}/dist/index.js` か `https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ・メジャーバージョンの範囲か develop}/dist/index.js` と `index.css` を読み込む記述を持つか、`dist/` の配布ファイルを埋めて持つ
+  - npm の完全なバージョンを読み込む場合は、registry の `@shuhei_nishikawa/mdmark` にそのバージョンが公開されている
 success_guarantee: ページに CSS が該当し、JavaScript の公開関数が、タグを指定したときはそのタグ、develop を指定したときは develop のビルドのバージョン、メジャーバージョンの範囲（`@0`）を指定したときはその範囲の最新のタグのバージョンを返却する。npm の完全なバージョンを指定した場合は、そのバージョン（develop のビルドは `+` を含む表記）を返却する。配布ファイルを埋めたページは、埋めた部品と mermaid のモジュールを外部へ要求せずに読み込み、map・ビュー・コメント・mermaid の図を描く。
 minimal_guarantee: 配布物を読み込めなかったときも、ページの本文はそのまま表示され、読み込めなかったことがブラウザのコンソールに出る。
 test_file: tests/e2e/単一ユースケース/配布物を読み込む.spec.ts
