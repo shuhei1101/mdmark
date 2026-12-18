@@ -74,8 +74,14 @@ def main() -> int:
 
     # PR のマージの commit
     pr = gh_json(["pr", "view", PR_NUMBER, "--repo", REPO, "--json", "mergeCommit"])
-    merge_commit = cast("dict[str, object]", pr).get("mergeCommit") if isinstance(pr, dict) else None
-    sha = str(cast("dict[str, object]", merge_commit).get("oid", "")) if isinstance(merge_commit, dict) else ""
+    merge_commit = (
+        cast("dict[str, object]", pr).get("mergeCommit") if isinstance(pr, dict) else None
+    )
+    sha = (
+        str(cast("dict[str, object]", merge_commit).get("oid", ""))
+        if isinstance(merge_commit, dict)
+        else ""
+    )
     if sha == "":
         # まだマージされていない: 確認の時期の前
         print("マージの commit: failed")
@@ -86,8 +92,20 @@ def main() -> int:
     # マージの commit の push で起動した develop-dist の実行
     runs = gh_json(
         [
-            "run", "list", "--repo", REPO, "--workflow", WORKFLOW, "--event", "push",
-            "--commit", sha, "--json", "databaseId,status,conclusion,url", "--limit", "1",
+            "run",
+            "list",
+            "--repo",
+            REPO,
+            "--workflow",
+            WORKFLOW,
+            "--event",
+            "push",
+            "--commit",
+            sha,
+            "--json",
+            "databaseId,status,conclusion,url",
+            "--limit",
+            "1",
         ]
     )
     run_list = cast("list[object]", runs if isinstance(runs, list) else [])
@@ -102,7 +120,10 @@ def main() -> int:
     jobs = gh_json(["run", "view", str(run.get("databaseId")), "--repo", REPO, "--json", "jobs"])
     steps = [
         cast("dict[str, object]", step)
-        for job in cast("list[object]", cast("dict[str, object]", jobs).get("jobs", []) if isinstance(jobs, dict) else [])
+        for job in cast(
+            "list[object]",
+            cast("dict[str, object]", jobs).get("jobs", []) if isinstance(jobs, dict) else [],
+        )
         if isinstance(job, dict)
         for step in cast("list[object]", cast("dict[str, object]", job).get("steps", []))
         if isinstance(step, dict)

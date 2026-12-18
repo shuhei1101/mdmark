@@ -17,7 +17,7 @@ TAGS = [f"v0.{minor}.0" for minor in range(1, 16)]
 LATEST = "0.15.0"
 CDN_URL = f"https://cdn.jsdelivr.net/npm/mdmark@{LATEST}/dist/index.js"
 # 2FA を回避できないトークンを登録した時刻。再登録の後の更新時刻はこれより後になる
-OLD_TOKEN_UPDATED_AT = "2026-12-18T08:16:04Z"
+REREGISTER_AFTER = "2026-12-18T08:16:04Z"
 
 # 一時的な通信エラーの再試行（回数 3・間隔 5 秒。1 回の打ち切り 30 秒と合わせ、待ちの合計を 300 秒以内に収める）
 RETRY_COUNT = 3

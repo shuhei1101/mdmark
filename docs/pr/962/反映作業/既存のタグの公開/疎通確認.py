@@ -8,9 +8,9 @@ from typing import cast
 sys.dont_write_bytecode = True
 
 from common import (  # noqa: E402
-    OLD_TOKEN_UPDATED_AT,
     REGISTRY_URL,
     REPO,
+    REREGISTER_AFTER,
     TAGS,
     WORKFLOW,
     http_get,
@@ -49,7 +49,7 @@ def main() -> int:
     # 2FA を回避できないトークンのままでは公開が 403 で止まるため、再登録された後かを確認する
     updated_at, stderr = token_updated_at()
     print(f"secret NPM_TOKEN の更新時刻: {updated_at or 'なし'}")
-    if updated_at > OLD_TOKEN_UPDATED_AT:
+    if updated_at > REREGISTER_AFTER:
         # 再登録の後: 公開に進める
         print("secret NPM_TOKEN の再登録: ok")
     else:
@@ -57,7 +57,7 @@ def main() -> int:
         report_failure(
             "secret NPM_TOKEN の再登録",
             f"gh secret list --repo {REPO} --json name,updatedAt",
-            stderr or f"{OLD_TOKEN_UPDATED_AT} より後の更新時刻が要ります",
+            stderr or f"{REREGISTER_AFTER} より後の更新時刻が要ります",
         )
         failed = True
 
