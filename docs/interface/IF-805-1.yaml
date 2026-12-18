@@ -65,7 +65,7 @@ constraints:
   - item: npm への公開
     constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
     decided_by: API-950-1#endpoints[PUT /{package}]
-    notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。差分が無い実行でも公開するため、前回の公開が失敗した後は手動の起動で回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
+    notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
     constraint: インターフェース定義『配布物をnpmへ公開する』の「認証」と同じ（trusted publishing を使用し、secret `NPM_TOKEN` があれば `NODE_AUTH_TOKEN` に指定する）
     decided_by: IF-950-1#constraints[認証]
@@ -221,31 +221,31 @@ flows:
       - テスト用のブランチの先頭が再作成した生成物の commit
       - テスト用のラベルの失敗の Issue の本文に、削除できなかった `dist/` のファイルと失敗した実行の URL がある
       - step「npm へ公開する」の結論が `skipped`（`test_registry` を省いたテスト用のブランチのため）
-  - name: 正常系（配布物に差分が無い）
-    summary: 配布物に差分が無ければ、commit・push・キャッシュの削除をせず、公開先に無いバージョンのみを npm へ公開して成功で終わる
+  - name: 正常系（公開が失敗した後に手動で起動する）
+    summary: 前回の npm への公開が失敗した後に手動で起動すると、生成物の commit の上で配布物を再作成して commit し、新しいバージョンを npm へ公開して成功で終わる
     setup:
       - name: Mock
         description: '入力を `ref: {テスト用のブランチ}`・`failure_label: {テスト用のラベル}`・`test_registry: accept` にして手動で起動する'
       - name: ブランチ
-        description: develop から分け、配布物が先頭の commit のソースと合っているテスト用のブランチ
-        notes: 文書だけを変えた作業 PR を develop へマージした後と、前回の npm への公開が失敗した後と同じ状態。テスト用の registry は空で始める
+        description: 異常系（npm へ公開できない）の後、先頭が再作成した生成物の commit のテスト用のブランチ
+        notes: テスト用の registry は空で始める
     flow: |-
       <!-- map -->
 
       ```mermaid
       flowchart TD
         s([テスト用の ref・ラベル・registry で起動]) --> a[ref を取得する] --> n[Node を入れる] --> d[依存を入れる] --> t[テスト用の registry を起動する] --> b[配布物をビルドする]
-        b -- 成功 --> c[差分があれば commit して push する]
-        c -- 差分なし --> m[npm へ公開する] --> u[テスト用の registry の中身を上げる] --> e([成功])
+        b -- 成功 --> c[commit して ref へ push する]
+        c --> p[キャッシュを削除する]
+        p -- 全て削除した --> m[npm へ公開する] --> u[テスト用の registry の中身を上げる] --> e([成功])
       ```
 
       <!-- /map -->
     expected:
       - 実行の結論が `success`
-      - テスト用のブランチの先頭が起動の前と同じ
-      - step「キャッシュを削除する」の結論が `skipped`
+      - テスト用のブランチの先頭が、起動の前の先頭の commit からビルドした生成物の commit
       - テスト用のラベルの失敗の Issue が起票されない
-      - 成果物 `npm-registry-state` の `dist-tags.develop` が `{X.Y.Z}-develop.g{短縮 SHA}` で、そのバージョンのファイルの一覧が `dist/` のファイルと `LICENSE`・`package.json` のみ
+      - 成果物 `npm-registry-state` の `dist-tags.develop` が、起動の前の先頭の commit の短縮 SHA を持つ `{X.Y.Z}-develop.g{短縮 SHA}` で、そのバージョンのファイルの一覧が `dist/` のファイルと `LICENSE`・`package.json` のみ
   - name: 異常系（npm へ公開できない・failure）
     summary: push した後に npm への公開が拒否され、公開できなかったバージョンを持つ失敗の Issue を起票して失敗で終わる
     setup:
