@@ -19,16 +19,22 @@ use_cases:
 docs:
   - page: docs/interface/IF-950-1.yaml
     new: false
-    change: 「認証」の制約に、trusted publishing を登録する前の公開に使用する NPM_TOKEN を 2FA を回避できるトークンにする条件を記載する
+    change: '「認証」に 2FA を回避できるトークンの条件と 2027 年 1 月の廃止の期限を記載し、公開するパッケージ名を @shuhei_nishikawa/mdmark（publishConfig.access: public）にする'
     status: done
     updated_by: planner
     updated_at: '2026-12-18T09:40:07.202755+00:00'
   - page: docs/external-api/API-950-1.yaml
     new: false
-    change: PUT /{package} の 403 の条件に、2FA の回避が無いトークンでの公開を加える
+    change: PUT /{package} の 403 の条件に 2FA を回避できないトークンと名前の類似を加え、例を @shuhei_nishikawa/mdmark にする
     status: done
     updated_by: planner
     updated_at: '2026-12-18T09:40:07.202755+00:00'
+  - page: docs/interface/IF-805-1.yaml
+    new: false
+    change: 公開済みの判定とテスト用の registry の成果物の GET を @shuhei_nishikawa/mdmark にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T10:47:44.672576+00:00'
 scope_out:
   - item: 公開ドキュメントのサイトが配布物を npm から読み込む経路への移行
     reason: 要望に含まれない。この PR の公開を前提にした後続

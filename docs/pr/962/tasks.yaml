@@ -50,9 +50,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    updated_at: '2026-12-18T10:47:27.944520+00:00'
     note: パッケージ名を @shuhei_nishikawa/mdmark へ変え、公開を --access public にする
   - process: エージェント・MCP サーバー設計
     status: skipped
