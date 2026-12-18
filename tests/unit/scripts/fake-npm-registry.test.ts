@@ -2,11 +2,11 @@ import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, expect, test } from "vitest";
+import { recordAt } from "../../value-at.ts";
 
 /** テスト用の registry のスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRegistry = () => import("../../../scripts/fake-npm-registry.ts");
@@ -22,7 +22,9 @@ afterEach(async () => {
     servers.splice(0).map(
       (server) =>
         new Promise<void>((resolve) => {
-          server.close(() => resolve());
+          server.close(() => {
+            resolve();
+          });
         }),
     ),
   );
@@ -43,8 +45,11 @@ const listen = async (server: Server): Promise<string> => {
   servers.push(server);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  const { port } = server.address() as AddressInfo;
-  return `http://127.0.0.1:${port}`;
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("待ち受けのポートを取得できません");
+  }
+  return `http://127.0.0.1:${String(address.port)}`;
 };
 
 /** `npm publish` が送信するのと同じ構造の本文を、`dist/index.js` を持つ tarball から作る */
@@ -87,10 +92,13 @@ const makePublishBody = async ({
 };
 
 /** パッケージを PUT する */
-const putPackage = (url: string, body: string) =>
+const putPackage = ({ url, body }: { url: string; body: string }) =>
   fetch(`${url}/mdmark`, {
     method: "PUT",
-    headers: { "content-type": "application/json", authorization: "Bearer dummy" },
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer dummy",
+    },
     body,
   });
 
@@ -100,23 +108,28 @@ test("test_fake_registry_publish", async () => {
   const { createFakeRegistry } = await loadRegistry();
   const stateDir = await makeTempDir();
   const url = await listen(createFakeRegistry({ mode: "accept", stateDir }));
-  const body = await makePublishBody({ version: "0.0.2", workDir: await makeTempDir() });
+  const body = await makePublishBody({
+    version: "0.0.2",
+    workDir: await makeTempDir(),
+  });
   // 実行
-  const put = await putPackage(url, body);
+  const put = await putPackage({ url, body });
   const get = await fetch(`${url}/mdmark`);
   // 検証
   expect(put.status).toBe(200);
   expect(get.status).toBe(200);
-  const document: unknown = await get.json();
-  expect(document).toMatchObject({
-    versions: { "0.0.2": expect.anything() },
-    "dist-tags": { latest: "0.0.2" },
-  });
+  const document: unknown = JSON.parse(await get.text());
+  expect(document).toMatchObject({ "dist-tags": { latest: "0.0.2" } });
+  expect(
+    Object.keys(recordAt({ value: document, path: ["versions"] })),
+  ).toEqual(["0.0.2"]);
   const registryJson: unknown = JSON.parse(
     await readFile(join(stateDir, "registry.json"), "utf8"),
   );
   expect(registryJson).toEqual(document);
-  const files: unknown = JSON.parse(await readFile(join(stateDir, "files.json"), "utf8"));
+  const files: unknown = JSON.parse(
+    await readFile(join(stateDir, "files.json"), "utf8"),
+  );
   expect(files).toEqual({ "0.0.2": ["dist/index.js", "package.json"] });
 });
 
@@ -140,9 +153,12 @@ test("test_fake_registry_when_reject", async () => {
   const url = await listen(
     createFakeRegistry({ mode: "reject", stateDir: await makeTempDir() }),
   );
-  const body = await makePublishBody({ version: "0.0.2", workDir: await makeTempDir() });
+  const body = await makePublishBody({
+    version: "0.0.2",
+    workDir: await makeTempDir(),
+  });
   // 実行
-  const put = await putPackage(url, body);
+  const put = await putPackage({ url, body });
   const get = await fetch(`${url}/mdmark`);
   // 検証
   expect(put.status).toBe(403);
@@ -155,11 +171,14 @@ test("test_fake_registry_when_already_published", async () => {
   const { createFakeRegistry } = await loadRegistry();
   const stateDir = await makeTempDir();
   const url = await listen(createFakeRegistry({ mode: "accept", stateDir }));
-  const body = await makePublishBody({ version: "0.0.2", workDir: await makeTempDir() });
-  const first = await putPackage(url, body);
+  const body = await makePublishBody({
+    version: "0.0.2",
+    workDir: await makeTempDir(),
+  });
+  const first = await putPackage({ url, body });
   const before = await readFile(join(stateDir, "registry.json"), "utf8");
   // 実行
-  const second = await putPackage(url, body);
+  const second = await putPackage({ url, body });
   // 検証
   expect(first.status).toBe(200);
   expect(second.status).toBe(403);
@@ -174,9 +193,11 @@ test("test_seed_versions", async () => {
   // 実行
   seedVersions({ stateDir, versions: ["0.0.1", "0.0.3"] });
   // 検証
-  const registryJson = JSON.parse(
+  const registryJson: unknown = JSON.parse(
     await readFile(join(stateDir, "registry.json"), "utf8"),
-  ) as { versions: Record<string, unknown>; "dist-tags": Record<string, string> };
-  expect(Object.keys(registryJson.versions)).toEqual(["0.0.1", "0.0.3"]);
-  expect(registryJson["dist-tags"].latest).toBe("0.0.3");
+  );
+  expect(registryJson).toMatchObject({ "dist-tags": { latest: "0.0.3" } });
+  expect(
+    Object.keys(recordAt({ value: registryJson, path: ["versions"] })),
+  ).toEqual(["0.0.1", "0.0.3"]);
 });

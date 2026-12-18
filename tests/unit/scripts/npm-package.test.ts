@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, expect, test } from "vitest";
@@ -51,7 +58,10 @@ test("test_to_npm_version_develop", async () => {
     toNpmVersion("v0.15.0+develop.0123456"),
   ];
   // 検証
-  expect(versions).toEqual(["0.15.0-develop.gf303255", "0.15.0-develop.g0123456"]);
+  expect(versions).toEqual([
+    "0.15.0-develop.gf303255",
+    "0.15.0-develop.g0123456",
+  ]);
 });
 
 // 構造に合わない値は投げる（異常系）
@@ -96,8 +106,16 @@ test("test_check_publish_target", async () => {
   const { checkPublishTarget } = await loadPackage();
   // 実行
   const results = [
-    checkPublishTarget({ testRegistry: "none", tag: "v0.15.0", version: "0.15.0" }),
-    checkPublishTarget({ testRegistry: "accept", tag: "e2e-npm-1", version: "0.0.2" }),
+    checkPublishTarget({
+      testRegistry: "none",
+      tag: "v0.15.0",
+      version: "0.15.0",
+    }),
+    checkPublishTarget({
+      testRegistry: "accept",
+      tag: "e2e-npm-1",
+      version: "0.0.2",
+    }),
   ];
   // 検証
   expect(results).toEqual([{ ok: true }, { ok: true }]);
@@ -128,8 +146,16 @@ test("test_check_publish_target_when_invalid_version", async () => {
   const { checkPublishTarget } = await loadPackage();
   // 実行
   const results = [
-    checkPublishTarget({ testRegistry: "accept", tag: "e2e-npm-1", version: "0.0.2-rc.1" }),
-    checkPublishTarget({ testRegistry: "accept", tag: "e2e-npm-1", version: "" }),
+    checkPublishTarget({
+      testRegistry: "accept",
+      tag: "e2e-npm-1",
+      version: "0.0.2-rc.1",
+    }),
+    checkPublishTarget({
+      testRegistry: "accept",
+      tag: "e2e-npm-1",
+      version: "",
+    }),
   ];
   // 検証
   expect(results.map((result) => result.ok)).toEqual([false, false]);
@@ -140,9 +166,15 @@ test("test_fetch_published_versions", async () => {
   // 準備
   const { fetchPublishedVersions } = await loadPackage();
   const requests: { url: string; headers: Record<string, string> }[] = [];
-  const fetchJson = async (url: string, headers: Record<string, string>) => {
-    requests.push({ url, headers });
-    return { status: 200, body: { versions: { "0.0.1": {}, "0.0.2": {} } } };
+  const fetchJson = (request: {
+    url: string;
+    headers: Record<string, string>;
+  }) => {
+    requests.push(request);
+    return Promise.resolve({
+      status: 200,
+      body: { versions: { "0.0.1": {}, "0.0.2": {} } },
+    });
   };
   // 実行
   const versions = await fetchPublishedVersions({
@@ -153,14 +185,17 @@ test("test_fetch_published_versions", async () => {
   expect(versions).toEqual(["0.0.1", "0.0.2"]);
   expect(requests).toHaveLength(1);
   expect(requests[0]?.url).toBe("http://127.0.0.1:1/mdmark");
-  expect(requests[0]?.headers["Accept"]).toBe("application/vnd.npm.install-v1+json");
+  expect(requests[0]?.headers["Accept"]).toBe(
+    "application/vnd.npm.install-v1+json",
+  );
 });
 
 // パッケージが無ければ空にする（正常系）
 test("test_fetch_published_versions_when_not_found", async () => {
   // 準備
   const { fetchPublishedVersions } = await loadPackage();
-  const fetchJson = async () => ({ status: 404, body: { error: "Not found" } });
+  const fetchJson = () =>
+    Promise.resolve({ status: 404, body: { error: "Not found" } });
   // 実行
   const versions = await fetchPublishedVersions({
     registry: "http://127.0.0.1:1/",
@@ -174,7 +209,7 @@ test("test_fetch_published_versions_when_not_found", async () => {
 test("test_fetch_published_versions_when_error", async () => {
   // 準備
   const { fetchPublishedVersions } = await loadPackage();
-  const fetchJson = async () => ({ status: 500, body: {} });
+  const fetchJson = () => Promise.resolve({ status: 500, body: {} });
   // 実行・検証
   await expect(
     fetchPublishedVersions({ registry: "http://127.0.0.1:1/", fetchJson }),
@@ -218,7 +253,10 @@ test("test_write_publish_package", async () => {
   const distDir = join(root, "dist");
   await mkdir(join(distDir, "map"), { recursive: true });
   await writeFile(join(distDir, "index.js"), "export {};\n");
-  await writeFile(join(distDir, "index.css"), ':root{--mdmark-version:"v0.0.2"}\n');
+  await writeFile(
+    join(distDir, "index.css"),
+    ':root{--mdmark-version:"v0.0.2"}\n',
+  );
   await writeFile(join(distDir, "map", "part.js"), "export {};\n");
   const licensePath = join(root, "LICENSE");
   await writeFile(licensePath, "MIT License\n");
@@ -234,7 +272,9 @@ test("test_write_publish_package", async () => {
     join("dist", "map", "part.js"),
     "package.json",
   ]);
-  const manifest: unknown = JSON.parse(await readFile(join(outDir, "package.json"), "utf8"));
+  const manifest: unknown = JSON.parse(
+    await readFile(join(outDir, "package.json"), "utf8"),
+  );
   expect(manifest).toMatchObject({
     name: "mdmark",
     version: "0.0.2",
