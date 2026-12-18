@@ -38,4 +38,7 @@
 
 ## テスト結果
 
-未実施
+単体テスト・lint の結果と結合テストの実行範囲の表は、ライブラリ本体の計画書の `## テスト結果` にまとめて記載する（同じ単体テストの全件と lint の実行で確認したため）。
+
+- `tests/unit/vscode/src/version.test.ts`・`tests/unit/vscode/src/preview/html.test.ts`: ✓（`テスト結果/20261218233940_b04ce960_単体テスト.log`）
+- `vscode/tests/integration/` の代役（`stub-server.ts`・`run.ts`・`helpers.ts`）と結合テストは、結合テスト作成で registry の dist-tags と npm の URL に合わせる
