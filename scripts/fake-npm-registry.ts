@@ -5,6 +5,7 @@ import { text } from "node:stream/consumers";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
 import { isRecord } from "../src/shared/narrow.logic.ts";
+import { NPM_PACKAGE_NAME } from "./npm-package.ts";
 
 /** registry が返却するパッケージの本文 */
 type PackageDocument = {
@@ -279,7 +280,7 @@ export const seedVersions = ({
   const document: PackageDocument = toDocument(
     readJsonFile(paths.registry),
   ) ?? {
-    name: "mdmark",
+    name: NPM_PACKAGE_NAME,
     "dist-tags": {},
     versions: {},
   };

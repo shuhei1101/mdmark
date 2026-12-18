@@ -11,7 +11,7 @@ import {
 import { isRecord } from "../src/shared/narrow.logic.ts";
 
 /** 公開するパッケージ名 */
-export const NPM_PACKAGE_NAME = "mdmark";
+export const NPM_PACKAGE_NAME = "@shuhei_nishikawa/mdmark";
 
 /** 使用する dist-tag */
 export const DIST_TAGS = {
@@ -170,6 +170,8 @@ export const writePublishPackage = ({
     license: "MIT",
     repository: REPOSITORY,
     files: ["dist", "LICENSE"],
+    // scoped のパッケージは既定で非公開の扱いのため、`npm publish` の引数に依らず公開にする
+    publishConfig: { access: "public" },
   };
   writeFileSync(
     join(outDir, "package.json"),
