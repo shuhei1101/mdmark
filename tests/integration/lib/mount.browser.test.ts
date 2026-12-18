@@ -9484,9 +9484,7 @@ test("test_normal_when_narrow_toggle_not_over_text", async () => {
         // 検証: 文書の末尾までスクロールすると、最後の段落の最後の行はボタンに覆われない
         window.scrollTo(0, document.documentElement.scrollHeight);
         await nextFrames();
-        const lastParagraph = [...content.querySelectorAll("p")].at(
-          -1,
-        );
+        const lastParagraph = [...content.querySelectorAll("p")].at(-1);
         const lastLine =
           lastParagraph === undefined
             ? undefined
