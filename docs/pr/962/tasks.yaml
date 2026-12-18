@@ -94,11 +94,11 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T11:05:47.959306+00:00'
   - process: 実装
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    updated_at: '2026-12-18T11:09:11.944916+00:00'
   - process: 結合テスト作成
     status: skipped
-    reason: コードを変えない
+    reason: 変えるコードは公開の workflow が使用する scripts/ とテスト用の registry で、結合テストを持たない（公開は反映作業で確認する）
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
