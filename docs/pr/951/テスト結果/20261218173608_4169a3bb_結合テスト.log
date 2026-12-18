@@ -1,0 +1,92 @@
+# 結合テスト（workflow のランナーでの実行）: インターフェース定義『配布物をnpmへ公開する』(IF-950-1) と『developの配布物を再作成する』(IF-805-1) の flows
+# 対象: 作業ブランチ feat/dist/npm-publish の commit 4169a3bb の workflow とスクリプト（規約『Git フックと CI で動かすもの』の workflow-merge-01）
+# テスト用のタグ: e2e-npm-1（v0.0.2 でビルドした dist/）・e2e-npm-2（e2e-npm-1 から LICENSE を削除）・e2e-npm-3（v0.0.2 の --develop ビルドの dist/。--mdmark-version は v0.0.2+develop.0a1eda8）
+# テスト用のラベル: e2e:npm-publish
+#
+# npm-publish.yml は既定のブランチ（develop）に無く workflow_dispatch で起動できないため、テスト用のブランチ e2e/npm-publish-run で次の 3 箇所のみを一時的に書き換え、flow ごとに commit して push で起動した（step の中身は作業ブランチと同じ）
+#   - on.push.branches に e2e/npm-publish-run を追加
+#   - job の env の TAG・INPUT_VERSION・FAILURE_LABEL・TEST_REGISTRY・SEED_VERSIONS を flow の入力の値の固定値にした（push の起動は inputs を持たないため）
+#   - step「既定のブランチを取得する」の ref を github.ref_name にした（develop には公開のスクリプトがまだ無いため）。NODE_AUTH_TOKEN は空にした
+# develop-dist.yml は既定のブランチにあるため、gh workflow run develop-dist.yml --ref {テスト用のブランチ} -f ref={テスト用のブランチ} -f failure_label=e2e:npm-publish [-f test_registry=...] で起動した
+
+## IF-950-1 正常系
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50255928560
+- 入力: tag=e2e-npm-1 version=0.0.2 test_registry=accept seed_versions=（空）
+- 結論: success
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=success, テスト用の registry を起動する=success, タグの dist を取り出す=success, バージョンを照合する=success, 公開済みかを確認する=success, 公開用のパッケージを作って公開する=success, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"dist-tags": {"latest": "0.0.2"}, "versions": ["0.0.2"]}
+- 確認: 成果物の 0.0.2 のファイル 256 件が、タグの dist/ のファイルと LICENSE・package.json に一致
+
+## IF-950-1 正常系（小さいバージョンを公開する）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256064857
+- 入力: tag=e2e-npm-2 version=0.0.2 test_registry=accept seed_versions=0.0.1,0.0.3
+- 結論: success
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=success, テスト用の registry を起動する=success, タグの dist を取り出す=success, バージョンを照合する=success, 公開済みかを確認する=success, 公開用のパッケージを作って公開する=success, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"dist-tags": {"latest": "0.0.3", "previous": "0.0.2"}, "versions": ["0.0.1", "0.0.2", "0.0.3"]}
+- 確認: 0.0.2 のファイルの一覧に LICENSE と package.json がある（タグの commit は LICENSE を持たない）
+
+## IF-950-1 正常系（公開済み）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256160570
+- 入力: tag=e2e-npm-1 version=0.0.2 test_registry=accept seed_versions=0.0.2
+- 結論: success
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=success, テスト用の registry を起動する=success, タグの dist を取り出す=success, バージョンを照合する=success, 公開済みかを確認する=success, 公開用のパッケージを作って公開する=skipped, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"dist-tags": {"latest": "0.0.2"}, "versions": ["0.0.2"]}
+- 確認: 成果物の 0.0.2 のファイルは 0 件（配置したものと同じ）
+
+## IF-950-1 異常系（バージョンが合わない・failure）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256277735
+- 入力: tag=e2e-npm-3 version=0.0.2 test_registry=accept
+- 結論: failure
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=success, テスト用の registry を起動する=success, タグの dist を取り出す=success, バージョンを照合する=failure, 公開済みかを確認する=skipped, 公開用のパッケージを作って公開する=skipped, 失敗の Issue を起票するかコメントする=success, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"registry": "GET /mdmark は 404（パッケージ無し）"}
+- 確認: ログ: 配布物のバージョン v0.0.2+develop.0a1eda8 が v0.0.2 と合いません。起票: #952（タイトル npm への公開が失敗した（e2e-npm-3）、本文に実行の URL・タグ・0.0.2・v0.0.2+develop.0a1eda8・バージョンを照合する）
+
+## IF-950-1 異常系（公開が拒否される・failure）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256409036
+- 入力: tag=e2e-npm-1 version=0.0.2 test_registry=reject
+- 結論: failure
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=success, テスト用の registry を起動する=success, タグの dist を取り出す=success, バージョンを照合する=success, 公開済みかを確認する=success, 公開用のパッケージを作って公開する=failure, 失敗の Issue を起票するかコメントする=success, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"registry": "GET /mdmark は 404（パッケージ無し）"}
+- 確認: ログ: npm error code E403。起票: #953（本文に実行の URL・タグ e2e-npm-1・公開用のパッケージを作って公開する）
+
+## IF-950-1 異常系（テスト用のタグを本物の npm へ向ける・failure）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256655930
+- 入力: tag=e2e-npm-1 version=0.0.2 test_registry=none
+- 結論: failure
+- step: 既定のブランチを取得する=success, Node と npm を入れる=success, 公開先とタグを検証する=failure, テスト用の registry を起動する=skipped, タグの dist を取り出す=skipped, バージョンを照合する=skipped, 公開済みかを確認する=skipped, 公開用のパッケージを作って公開する=skipped, 失敗の Issue を起票するかコメントする=success, テスト用の registry の中身を上げる=skipped
+- 成果物 npm-registry-state: なし（test_registry が none）
+- 確認: ログ: 本物の npm へは v{X.Y.Z} のタグのみ、そのバージョンで公開します（タグ e2e-npm-1・バージョン 0.0.2）。起票: #954（#953 を閉じた後に起動。本文に実行の URL・タグ・公開先とタグを検証する）。1 回目の実行 50256528384 は #953 が open のまま起動し、#953 へコメントした
+
+## IF-805-1 本物の npm への公開を develop に限る（test_registry 省略・テスト用のブランチ）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50256882297
+- 入力: ref=e2e-develop-dist-1（4169a3bb）
+- 結論: success
+- step: ref を取得する=success, Node を入れる=success, 依存を入れる=success, テスト用の registry を起動する=skipped, 配布物をビルドする=success, 差分があれば commit して push する=success, キャッシュを削除する=success, npm へ公開する=skipped, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=skipped
+- 成果物 npm-registry-state: なし（test_registry が none）
+- 確認: step「npm へ公開する」が skipped。ブランチの先頭が生成物の commit f895276a
+
+## IF-805-1 正常系（配布物に差分が無い）として起動（設計書を修正）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50257059482
+- 入力: ref=e2e-develop-dist-1（先頭は生成物の commit f895276a）test_registry=accept
+- 結論: success
+- step: ref を取得する=success, Node を入れる=success, 依存を入れる=success, テスト用の registry を起動する=success, 配布物をビルドする=success, 差分があれば commit して push する=success, キャッシュを削除する=success, npm へ公開する=success, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"dist-tags": {"develop": "0.15.0-develop.gf895276"}, "versions": ["0.15.0-develop.gf895276"]}
+- 確認: 生成物に差分が出て commit c115d40d を push した（--mdmark-version が v0.15.0+develop.f895276 に変わる）。差分が無い状態は作れないため、flow を『正常系（公開が失敗した後に手動で起動する）』に修正した。公開は dist-tags.develop=0.15.0-develop.gf895276、ファイル 256 件が dist/ と LICENSE・package.json に一致
+
+## IF-805-1 異常系（npm へ公開できない・failure）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50257281278
+- 入力: ref=e2e-develop-dist-2（655531c4。src/index.ts を変えた）test_registry=reject
+- 結論: failure
+- step: ref を取得する=success, Node を入れる=success, 依存を入れる=success, テスト用の registry を起動する=success, 配布物をビルドする=success, 差分があれば commit して push する=success, キャッシュを削除する=success, npm へ公開する=failure, 失敗の Issue を起票するかコメントする=success, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"registry": "GET /mdmark は 404（パッケージ無し）"}
+- 確認: ログ: npm error code E403。ブランチの先頭が生成物の commit 753c1d3b。起票: #955（本文に実行の URL・元の commit 655531c・npm へ公開する・公開できなかったバージョン 0.15.0-develop.g655531c）
+
+## IF-805-1 正常系（公開が失敗した後に手動で起動する）
+- 実行: https://github.com/shuhei1101/mdmark/actions/runs/50257547665
+- 入力: ref=e2e-develop-dist-2（先頭は 753c1d3b）test_registry=accept
+- 結論: success
+- step: ref を取得する=success, Node を入れる=success, 依存を入れる=success, テスト用の registry を起動する=success, 配布物をビルドする=success, 差分があれば commit して push する=success, キャッシュを削除する=success, npm へ公開する=success, 失敗の Issue を起票するかコメントする=skipped, テスト用の registry の中身を上げる=success
+- 成果物 npm-registry-state: {"dist-tags": {"develop": "0.15.0-develop.g753c1d3"}, "versions": ["0.15.0-develop.g753c1d3"]}
+- 確認: ブランチの先頭が生成物の commit 38e7343d（develop の配布物を再作成する（753c1d3））。dist-tags.develop=0.15.0-develop.g753c1d3、ファイル 256 件が dist/ と LICENSE・package.json に一致。失敗の Issue の起票なし
+
+# 結果: 全ての flow が設計書の期待値どおり（IF-805-1 の『正常系（配布物に差分が無い）』は前提を作れず、設計書を『正常系（公開が失敗した後に手動で起動する）』に修正して確認した）
