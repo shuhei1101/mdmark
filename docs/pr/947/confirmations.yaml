@@ -1,0 +1,7 @@
+confirmations:
+  - topic: docs/pr/ の Python で ruff の S603 を除外したままにするか
+    decision: docs/pr/**/*.py の行で S603 を除外し、要件の完了の条件を「T20・S603 の行だけ」に改める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/947#discussion_r4968719630
