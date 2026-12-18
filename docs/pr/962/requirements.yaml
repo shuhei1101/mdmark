@@ -1,0 +1,30 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-950-1.yaml
+    impact: run_only
+    detail: シナリオの記述は変わらないが、事前条件の公開する認証を 2FA を回避できるトークンにし、既存のタグを公開する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-2.yaml
+    impact: run_only
+    detail: シナリオの記述は変わらないが、事前条件の公開する認証を 2FA を回避できるトークンにし、develop のプレリリースを公開する
+    depends_on: []
+docs:
+  - page: docs/interface/IF-950-1.yaml
+    new: false
+    change: 「認証」の制約に、trusted publishing を登録する前の公開に使用する NPM_TOKEN を 2FA を回避できるトークンにする条件を記載する
+    status: todo
+  - page: docs/external-api/API-950-1.yaml
+    new: false
+    change: PUT /{package} の 403 の条件に、2FA の回避が無いトークンでの公開を加える
+    status: todo
+scope_out:
+  - item: 公開ドキュメントのサイトが配布物を npm から読み込む経路への移行
+    reason: 要望に含まれない。この PR の公開を前提にした後続
+    plan: '#956'
+  - item: VS Code 拡張機能が配布物を npm から読み込む経路への移行
+    reason: 要望に含まれない。この PR の公開を前提にした後続
+    plan: '#957'
+  - item: workflow（develop-dist.yml・npm-publish.yml）のコードの変更
+    reason: 失敗の原因はトークンの種類で、workflow は 2FA を回避できるトークンか trusted publishing で公開できる
+    plan: none
