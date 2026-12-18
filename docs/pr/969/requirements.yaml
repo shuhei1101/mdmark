@@ -39,11 +39,15 @@ docs:
   - page: docs/config/CFG-472-2.yaml
     new: false
     change: MDMARK_VSCODE_DIST_BASE の既定を jsDelivr の npm の URL へ、MDMARK_VSCODE_TAGS_URL を registry の dist-tags の取得先へ変える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T14:06:15.237278+00:00'
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: VS Code 拡張機能の結合テストが差し替える配布物とバージョンの取得先を registry に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T14:06:15.237278+00:00'
   - page: docs/_config.yml
     new: false
     change: '`mdmark.version` のキーを追加し、develop の配布物を再作成する workflow が公開する develop の完全なバージョンに書き換える（初期値は公開済みの develop のバージョン）'
