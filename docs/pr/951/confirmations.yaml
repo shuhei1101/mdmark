@@ -1,0 +1,13 @@
+confirmations:
+  - topic: LICENSE を持たない v0.1.0〜v0.8.0 へ既定のブランチの MIT の LICENSE を付けて npm へ公開するか
+    decision: v0.1.0〜v0.8.0 にも MIT の LICENSE を付けて公開する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 20b4a6cc
+    thread: https://github.com/shuhei1101/mdmark/pull/951#discussion_r4973461889
+  - topic: develop のビルドのプレリリースの表記を g 付きにするか
+    decision: npm のバージョンのみ `{X.Y.Z}-develop.g{短縮 SHA}` にし、version() は変えない（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 20b4a6cc
+    thread: https://github.com/shuhei1101/mdmark/pull/951#discussion_r4973463133
