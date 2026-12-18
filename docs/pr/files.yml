@@ -5596,3 +5596,15 @@ files:
   tags:
   - topic:pr
   - pr:951
+- path: 951/ライブラリ本体.mark.md
+  name: 'PR #951 ライブラリ本体の計画書'
+  description: 'PR #951「配布物を npm パッケージ mdmark として公開し、develop のビルドごとにプレリリースを dist-tag develop で出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:951
+- path: 951/要件.mark.md
+  name: 'PR #951 要件と変更箇所の由来'
+  description: 'PR #951「配布物を npm パッケージ mdmark として公開し、develop のビルドごとにプレリリースを dist-tag develop で出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:951
