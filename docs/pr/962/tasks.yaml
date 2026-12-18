@@ -84,8 +84,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/external-api/API-950-1.yaml
+    updated_by: planner
+    updated_at: '2026-12-18T09:49:08.475991+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない
