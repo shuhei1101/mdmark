@@ -26,7 +26,7 @@ tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABL
      50  50 │       onStep: ({ index }) => stepped.push(index),
   
 
-Checked 1074 files in 999ms. No fixes applied.
+Checked 1074 files in 5s. No fixes applied.
 Found 1 info.
 
 > lint:eslint
