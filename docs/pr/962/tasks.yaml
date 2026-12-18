@@ -80,9 +80,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    updated_at: '2026-12-18T10:54:18.270627+00:00'
     note: scripts/npm-package.ts の NPM_PACKAGE_NAME ほか
   - process: ドキュメント修正
     status: todo
