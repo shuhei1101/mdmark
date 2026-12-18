@@ -310,7 +310,7 @@
 
       <section>
         <h3>案 C: 最初の行のみボタンを避けて折り返す（推奨）</h3>
-        <p class="state-note">本文の右上にボタンの大きさの余白を取り、最初の段落の 1〜2 行のみボタンの左で折り返す。最初のブロックが見出し（下線を持つ）のときは、見出しがボタンの下から始まる。最初のブロックが表のときは見出し行がボタンの分だけ狭くなる</p>
+        <p class="state-note">本文の右上にボタンの大きさの余白を取り、最初の段落の 1〜2 行のみボタンの左で折り返す。最初のブロックが見出し（下線を持つ）・表・コードブロック（横にスクロールする包みを持つ）のときは、ブロックごとボタンの下から始まる（案 A と同じ見え方）</p>
         <div class="option-pair">
           <div class="phone" data-scene="top" aria-label="重なりの案 C の文書の先頭の見本">
             <div class="host-header">利用側のアプリ</div>
@@ -337,7 +337,7 @@
     </div>
 
     <h2>案 C の最初のブロックごとの見本</h2>
-    <p class="state-note">本文の最初のブロックが見出し・段落・表のどれでも、文字がボタンに重ならない（見出しはボタンの下から、段落と表の見出し行はボタンの左に収める）</p>
+    <p class="state-note">本文の最初のブロックが見出し・段落・表のどれでも、文字がボタンに重ならない（段落はボタンの左で折り返し、見出しと表はボタンの下から始まる）</p>
     <div class="phone-grid">
       <section>
         <h3>最初が見出し</h3>
@@ -371,8 +371,8 @@
         <div class="phone" data-scene="top" aria-label="重なりの案 C の最初が表の見本">
             <div class="host-header">利用側のアプリ</div>
             <div class="phone-body mdmark">
-            <span class="toc-float-spacer" aria-hidden="true"></span><div class="stuck-head"><span>項目</span><span>本文を編集するときに確認する人</span></div>
-            <div class="table-rows"><div><span>変更履歴</span><span>planner</span></div><div><span>配布物</span><span>tester</span></div></div>
+            <span class="toc-float-spacer" aria-hidden="true"></span><div class="table-scroll-sample"><div class="stuck-head"><span>項目</span><span>本文を編集するときに確認する人</span></div>
+            <div class="table-rows"><div><span>変更履歴</span><span>planner</span></div><div><span>配布物</span><span>tester</span></div></div></div>
             <h2>使用方法</h2>
             <p>配布物を読み込んだページで <code>mount</code> を呼び、要素の中に Markdown を描きます。</p>
             </div>
@@ -389,7 +389,7 @@
         <tr><td>今</td><td>最初の行の行末を隠す</td><td>変わらない</td><td>右上の 44px の下を本文が通る</td><td>右上</td></tr>
         <tr><td>A</td><td>隠さない（44px 下がる）</td><td>変わらない</td><td>右上の 44px の下を本文が通る</td><td>右上</td></tr>
         <tr><td>B</td><td>隠さない</td><td>変わらない</td><td>右下の 44px の下を本文が通る</td><td>右下（先頭へ戻るボタンと並ぶ）</td></tr>
-        <tr><td>C</td><td>隠さない（最初が見出しのときは 44px 下がる）</td><td>最初の段落の 1〜2 行・最初の表の見出し行のみ狭い</td><td>右上の 44px の下を本文が通る</td><td>右上</td></tr>
+        <tr><td>C</td><td>隠さない（最初が見出し・表・コードブロックのときは 44px 下がる）</td><td>最初の段落の 1〜2 行のみ狭い</td><td>右上の 44px の下を本文が通る</td><td>右上</td></tr>
       </tbody>
     </table>
   </main>

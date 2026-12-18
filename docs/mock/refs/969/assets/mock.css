@@ -35,3 +35,16 @@
   right: auto;
   left: 8px;
 }
+
+/* 実装の表の包み（.mdmark-table-scroll）と同じく、本文の幅いっぱいで横にスクロールする包み。
+   float の横に収まらず、ボタンの余白の下から始まる */
+.table-scroll-sample {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* 包みの中の見出し行と行は、本文の左右の余白へはみ出さない */
+.table-scroll-sample > .stuck-head,
+.table-scroll-sample > .table-rows {
+  margin-inline: 0;
+}
