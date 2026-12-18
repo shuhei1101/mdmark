@@ -1,0 +1,21 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-97.yaml
+    impact: run_only
+    detail: 返答を共通スタイルで描くフックの宣言形式を戻す。描き方は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-98.yaml
+    impact: run_only
+    detail: 発言と返答の用語を描くフックの宣言形式を戻す。描き方は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-99.yaml
+    impact: run_only
+    detail: セッション開始時にマーカーの記載方法を注入するフックの宣言形式を戻す。注入する内容は変わらない
+    depends_on: []
+scope_out:
+  - item: mdmark-style 以外のプラグインの関数の宣言形式
+    reason: '`claude plugin validate` の `$` の渡り先の制限に該当するのは mod の mdmark-style のみで、要望に含まれない'
+    plan: none
+docs: []
