@@ -25,15 +25,21 @@ docs:
   - page: docs/architecture/ARCH-472-1.yaml
     new: false
     change: npm の registry を外部システムに加え、GitHub Actions が配布物を npm へ公開して jsDelivr が npm から配る経路と、フォルダの役割の `dist/` の届き方を追随させる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/external-api/API-472-2.yaml
     new: false
     change: '`GET /npm/{package}@{version}/{file}` の用途に mdmark の配布物の取得を加え、別名の URL のキャッシュ期間と、利用側が完全なバージョンで取得する決まりを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/external-api/API-950-1.yaml
     new: true
     change: npm の registry（パッケージの公開・dist-tag の付け替え・`GET /mdmark` の `dist-tags`）を外部 API として新設する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: 公開用マニフェストを作るコマンドと、npm へ公開するコマンド（タグ・develop・既存のタグ）を追加する
@@ -45,47 +51,69 @@ docs:
   - page: docs/guide/導入-配布物を読み込む.md
     new: false
     change: 読み込む参照の表と読み込み例を npm の取得 URL（`https://cdn.jsdelivr.net/npm/mdmark@{完全なバージョン}/dist/...`）にし、最新のバージョンを registry の `dist-tags.latest`・`dist-tags.develop` で決める方法を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/カスタマイズ-拡張を登録する.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/図を描く-固有の部品とCSSを適用する.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/導入-差分を表示する.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/導入-文書を描く.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/記載する-本文を部品で組む.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
   - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
     new: false
     change: 読み込み例の jsDelivr の gh の URL（`cdn.jsdelivr.net/gh/shuhei1101/mdmark@...`）を、公開ガイド『配布物を読み込む』で既定にする npm の URL（`cdn.jsdelivr.net/npm/mdmark@...`）にそろえる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:22:12.706292+00:00'
 scope_out:
   - item: mdmark を使用するリポジトリ（mindstella 等）の読み込み先を npm のバージョンへ移すこと
     reason: '起点 Issue が「読み込み先を npm のバージョンにそろえるかを #942 で決める」と定めているため'
