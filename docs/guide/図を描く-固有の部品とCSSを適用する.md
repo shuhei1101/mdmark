@@ -111,7 +111,7 @@ mdmark のバージョンを上げたときも、型定義をもう一度配置�
 #### 描くページで登録して CSS を読み込む
 
 ```js
-import { registerExtension, mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { registerExtension, mount } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 import milestones from "/extensions/milestones.js";
 
 registerExtension(milestones);
@@ -119,7 +119,7 @@ mount({ el: document.querySelector("#doc"), markdown });
 ```
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.css">
 <link rel="stylesheet" href="/theme.css">
 ```
 

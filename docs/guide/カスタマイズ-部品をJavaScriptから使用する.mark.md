@@ -22,7 +22,7 @@
 #### `mountView` を呼ぶ
 
 ```js
-import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mountView } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const handle = await mountView({
   el: document.querySelector("#tasks"),
@@ -80,7 +80,7 @@ handle.destroy();
 #### `draw` から `mountView` を呼んで待つ
 
 ```js
-import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mountView } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 export async function draw({ slot, value }) {
   const { columns, items, filter } = value.definition;
@@ -122,7 +122,7 @@ handle.focusComment(comment.id);
 #### `mountComments` を呼ぶ
 
 ```js
-import { mountComments } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mountComments } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const handle = await mountComments({
   el: document.querySelector("#panel"),

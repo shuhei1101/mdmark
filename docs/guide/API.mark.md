@@ -40,7 +40,7 @@
 引数はなし。
 
 ```js
-import { version } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { version } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 version();
 ```
@@ -107,7 +107,7 @@ CSS を読み込んでいないページでは、変数が定義されず空に�
 ### リクエスト
 
 ```js
-import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mount } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const handle = mount({ el: document.querySelector("#doc"), markdown: "# 見出し\n\n本文" });
 handle.update({ markdown: "# 次の見出し" });
@@ -248,7 +248,7 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 `diffModes` は関数ではなく、配布物が名前付きで公開する値。
 
 ```js
-import * as mdmark from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import * as mdmark from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const supportsBlocks = mdmark.diffModes?.includes("blocks") ?? false;
 ```
@@ -274,7 +274,7 @@ DOM を使用しないため、`dist/index.js` を `import()` で読み込んだ
 ### リクエスト
 
 ```js
-import { render } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { render } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const html = render({ markdown: "# 見出し\n\n本文" });
 ```
@@ -335,7 +335,7 @@ DOM を使用しないため、Node の処理でも同じ値を返却する。
 ### リクエスト
 
 ```js
-import { mount, renderForMount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mount, renderForMount } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const { rendered, pureMarkdown } = await renderForMount({ markdown: source, config });
 mount({ el: document.querySelector("main"), rendered, pureMarkdown, config });
@@ -383,7 +383,7 @@ DOM を使用しないため、Node の処理でも同じ文字列を返却す�
 ### リクエスト
 
 ```js
-import { toPureMarkdown } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { toPureMarkdown } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const { markdown, warnings } = await toPureMarkdown({
   markdown: source,
@@ -443,7 +443,7 @@ DOM に頼らず、Node とブラウザのどちらでも同じ結果を返却�
 ### リクエスト
 
 ```js
-import { collectReferences } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { collectReferences } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const references = collectReferences({
   index,
@@ -507,7 +507,7 @@ DOM に頼らず、Node とブラウザのどちらでも動く。
 ### リクエスト
 
 ```js
-import { collectMatches } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { collectMatches } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const { byDocument, avoided, targets } = collectMatches({
   index,
@@ -639,7 +639,7 @@ DOM に頼らず、Node とブラウザのどちらでも同じ結果を返却�
 ### リクエスト
 
 ```js
-import { checkIndex } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { checkIndex } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const issues = checkIndex({ index, documents, indexFile: "docs/index.yaml" });
 ```
@@ -705,7 +705,7 @@ DOM に頼らず、Node とブラウザのどちらでも同じ結果を返却�
 ### リクエスト
 
 ```js
-import { buildAliases } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { buildAliases } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const { aliases, problems } = buildAliases({
   rows: [{ id: "terms", paths: ["terms/*.yaml"], alias_type: "term", records: "terms", metadata: { name: "term" } }],
@@ -799,7 +799,7 @@ const { aliases, problems } = buildAliases({
 ### リクエスト
 
 ```js
-import { registerExtension } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { registerExtension } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 registerExtension({
   name: "greet",
@@ -866,7 +866,7 @@ JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit`
 ### リクエスト
 
 ```js
-import { mountView } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mountView } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const handle = await mountView({
   el: document.querySelector("#tasks"),
@@ -1093,7 +1093,7 @@ map.options = { title: "全体の構成" };
 ### リクエスト
 
 ```js
-import { mountComments } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ}/dist/index.js";
+import { mountComments } from "https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/index.js";
 
 const handle = await mountComments({
   el: document.querySelector("#panel"),
