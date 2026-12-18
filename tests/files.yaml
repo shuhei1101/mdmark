@@ -821,6 +821,12 @@ files:
     related:
       - to: scripts/build-plugin.ts
         type: tests
+  - path: unit/scripts/npm-package.test.ts
+    description: scripts/npm-package.ts（「配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る」）を確認する単体テスト。npm-package.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:npm, topic:配布物]
+    related:
+      - to: scripts/npm-package.ts
+        type: tests
   - path: unit/scripts/skill-md.test.ts
     description: scripts/skill-md.ts（「エージェントフローから SKILL.md を作る」）を確認する単体テスト。skill-md.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:スキル, tool:claude-code]
@@ -832,6 +838,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:バンドル, tool:esbuild]
     related:
       - to: scripts/build.ts
+        type: tests
+  - path: unit/scripts/fake-npm-registry.test.ts
+    description: scripts/fake-npm-registry.ts（「npm への公開の workflow がテストで起動するテスト用の registry」）を確認する単体テスト。fake-npm-registry.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:npm, topic:ci]
+    related:
+      - to: scripts/fake-npm-registry.ts
         type: tests
   - path: unit/scripts/eslint.test.ts
     description: scripts/eslint.ts（「tools/eslint/ の ESLint が無ければ入れてから起動する」）を確認する単体テスト。eslint.ts を変えたときに、合わせて修正するケースを探すときに参照する。
