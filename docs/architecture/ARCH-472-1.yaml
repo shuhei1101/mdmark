@@ -46,6 +46,12 @@ overview:
     - id: npm
       label: npm の registry
       kind: external
+    - id: aimon
+      label: AI Monitor
+      kind: external
+    - id: users
+      label: mdmark を使用するリポジトリ
+      kind: external
   edges:
     - from: dev
       to: lib
@@ -110,6 +116,12 @@ overview:
     - from: npm
       to: page
       label: dist-tags
+    - from: repo
+      to: aimon
+      label: タグ・配布物リスト
+    - from: aimon
+      to: users
+      label: 追従 Issue
   frame:
     label: mdmark
     nodes:
@@ -263,6 +275,7 @@ notes:
     | `vscode/` | VS Code 拡張機能（独自の `package.json`。バージョンは develop の commit に打つ `vscode-v{バージョン}` のタグ） | GitHub Release に添えた .vsix と、タグのワークフローが公開する Visual Studio Marketplace（拡張機能の ID `ShuheiNishikawa.mdmark-vscode`・表示名 `mdmark for VS Code`） |
     | `mdmark-style/` | mod のプラグイン mdmark-style の定義（`plugin.json`・`hooks/hooks.json`・`settings.sample.yaml`）と、配布物のビルドが `src/mdmark-style/` から記載する mod の本体（`hooks/mod/mod.js`。`dist/` と同じ時期にだけ commit する。`src/mdmark-style/` を変える PR では、ビルドした `mod.js` も入れる） | プラグインのマーケットプレイスから Claude Code が入れる。`plugin.json` は `version` を持たず、develop の commit がプラグインの更新で届く |
     | `.github/workflows/` | `vscode-v*` のタグで .vsix を作って Release に添え、Marketplace へ公開するワークフローと、develop への push で `dist/`・`plugin/`・`mdmark-style/` の生成物を再作成して develop へ commit し npm へプレリリースを公開するワークフローと、`v*.*.*` のタグで配布物を npm へ公開するワークフロー | 届けない |
+    | `config/distribution.yaml` | AI Monitor のバージョンアップの配布が読み込む配布物リスト（分類ごとの名前・パス glob・配布先の行動と、対象外のパス glob） | 届けない。AI Monitor がタグの時点の内容で、使用するリポジトリへ追従 Issue を起票する |
     | `project-index.yaml` | dev-docs・project-index の配信元の設定（設計書の種類ごとの行と、各フォルダの `files.yaml` の行と、dev-docs の画面のタブとサイドバーの構成） | 届けない |
     | 各フォルダの `files.yaml`（`docs/` の下は `files.yml`） | YAML の設計書でないファイルの概要文・タグ・関連（1 ファイル 1 行。スキーマは knowledge の `schemas/knowledge-files.schema.yaml`） | 届けない |
 tags:

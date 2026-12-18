@@ -21,3 +21,7 @@ PROJECT_ROOT="$PWD" PYTHONPATH="$AI_MONITOR_HOME/src" python3 -m ai_monitor.inje
 ## 設定・索引の Schema
 
 `schemas/` の設定・索引の JSON Schema を変えるときは、`migrations/next/` に移行の手順か、`migrations/no-steps.yaml` に行を配置する（[移行の手順](./docs/er/ER-472-5.yaml)）。
+
+## 公開関数・CSS 変数
+
+公開関数・CSS 変数を変える作業 PR は、`docs/pr/{PR 番号}/反映作業/index.yaml` に、使用するリポジトリの呼び出しを書き換える実行者 `配布先` の反映作業を配置する。

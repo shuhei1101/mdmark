@@ -1,0 +1,42 @@
+# mdmark の配布物リスト
+# AI Monitor のバージョンアップの配布（MCP notify_version_bump）が、打たれたタグの時点のこのファイルを読み込む
+# categories: 分類の並び（並び順が追従 Issue の表の並び順）。name: 分類 / paths: リポジトリの直下からのパス glob / action: 配布先の行動
+# excludes: 分類に適用する前に除外するパス glob（分類より優先する）
+# glob は fnmatch で適用する（* も ** もパスの区切りをまたぐ）。どの分類にも該当しないパスは判定に使用しない
+categories:
+  - name: 配布物
+    paths:
+      - "dist/**"
+    action: "mdmark の読み込み先（jsDelivr の `https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/...` の URL・`mdmark.config.yaml` の `version`・`github:shuhei1101/mdmark#v{バージョン}` の参照）と `mdmark-version.ini` を今のバージョンへ上げる"
+  - name: 公開関数
+    paths:
+      - "dist/*.d.ts"
+    action: 型の宣言の差分と変更履歴を確認し、引数や戻り値が変わった公開関数の呼び出しを修正する
+  - name: CSS 変数
+    paths:
+      - "dist/index.css"
+      - "dist/viewer.css"
+    action: テーマの上書きで使用している `--mdmark-` の CSS 変数が変わっていないかを確認し、利用側の CSS を修正する
+  - name: 設定と索引
+    paths:
+      - "schemas/**"
+      - "migrations/v*/**"
+    action: "`mdmark upgrade` で設定・索引・文書を今のバージョンへ合わせ、`mdmark check` で点検する"
+  - name: 雛形
+    paths:
+      - "templates/**"
+    action: "`mdmark init` で配置した設定・`theme.css`・拡張のビルドと変わった雛形を見比べ、増えた項目を取り込む"
+  - name: Claude Code プラグイン
+    paths:
+      - "plugin/**"
+      - "mdmark-style/**"
+    action: プラグインを更新し、`/mdmark:global-setup` で MCP の常駐サーバーを起動し直す
+  - name: ガイド
+    paths:
+      - "docs/guide/**"
+    action: 変わったガイドを読み、記載方法が変わった記法を使用する文書を修正する
+excludes:
+  - "**/files.yaml"
+  - "**/files.yml"
+  - "docs/guide/index.yaml"
+  - "docs/pr/**"

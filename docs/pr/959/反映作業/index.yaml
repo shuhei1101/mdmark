@@ -1,0 +1,42 @@
+配布元の設定の追加:
+  説明: AI Monitor の設定 ~/.config/ai-monitor/settings.yaml の projects[] の mdmark の行に distribution（targets に ai-monitor・aituber・dev-docs・gui-support・knowledge・mindstella・project-index、display_name に mdmark、compliance_file に mdmark-version.ini）を追加し、MCP reload_settings で稼働中のモニターへ反映する（実行スクリプトの後に実行者が呼ぶ）。書き換える前に同じフォルダへ settings.yaml.bak-{日時} のバックアップを取る。release PR の tester は反映作業より前に配布を呼ぶため、初回のタグで配布されるよう master へ入った後でなくマージの後に実行する。マージの後から次の release までの間に hotfix のタグを打つ場合は、そのタグの時点に config/distribution.yaml が無く配布が失敗するため、先に distribution を削除する
+  タグ: [設定, AI Monitor]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: 配布元の設定の追加/疎通確認.py
+  実行: 配布元の設定の追加/実行.py
+  確認: 配布元の設定の追加/確認.py
+  切り戻し: 配布元の設定の追加/切り戻し.py
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: "~/.config/ai-monitor/settings.yaml の mdmark の行に distribution があり、MCP reload_settings の戻り値の反映しなかった項目に projects が無い"
+  状態: skipped
+mdmark の読み込み先の固定:
+  説明: 配布先のリポジトリで、mdmark の参照（jsDelivr の @develop と gh/shuhei1101/mdmark@ の URL、mdmark.config.yaml の version の develop、github:shuhei1101/mdmark#develop の依存）を、実行時点の mdmark の最新のタグ（v{X.Y.Z}）のバージョンへ書き換え、リポジトリの直下にそのタグを 1 行目に持つ mdmark-version.ini を作る。配布物の URL は jsDelivr の npm（https://cdn.jsdelivr.net/npm/mdmark@{X.Y.Z}/dist/）にし、npm のパッケージが持たない dist/ 以外の URL と GitHub の参照はタグ v{X.Y.Z} にする。npm にそのバージョンが公開されていなければ前提確認で止まる。文の中の参照も書き換えるため、書き換えた後に説明の文が参照と食い違わないかを確認して修正し、確認スクリプトが出した残りの参照（テンプレートの既定値の develop など）を修正する。書き換えは Git の作業ツリーの変更のため、git restore で戻せる
+  タグ: [配布先, 読み込み先]
+  実行者: 配布先
+  時期: master へ入った後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: mdmark の読み込み先の固定/疎通確認.py
+  実行: mdmark の読み込み先の固定/実行.py
+  確認: mdmark の読み込み先の固定/確認.py
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: 配布先のリポジトリの develop で、git grep が mdmark の @develop・#develop・version の develop の参照を返却せず、mdmark-version.ini の 1 行目が実行時点の mdmark の最新のタグである
+  状態: skipped
+公開関数の呼び出しの書き換え:
+  説明: 配布先のリポジトリで、mount・mountView・mountComments など mdmark の公開関数を位置引数で呼んでいる箇所を一覧にし、オブジェクト 1 つの引数の呼び出しへ書き換える。実行スクリプトは一覧を出すのみで、呼び出しは実行者が一覧に沿って書き換える
+  タグ: [配布先, 公開関数]
+  実行者: 配布先
+  時期: master へ入った後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: 公開関数の呼び出しの書き換え/疎通確認.py
+  実行: 公開関数の呼び出しの書き換え/実行.py
+  確認: 公開関数の呼び出しの書き換え/確認.py
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: 配布先のリポジトリの develop で、一覧にするスクリプトが位置引数の呼び出しを 0 件と出力する
+  状態: skipped

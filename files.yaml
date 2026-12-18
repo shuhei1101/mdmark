@@ -129,6 +129,13 @@ files:
     visibility: internal
     description: このリポジトリを Claude Code のマーケットプレイスとして追加したときに出す、プラグイン mdmark の一覧を受け持つ。プラグインの入れ方や説明を変えるときに参照する。
     tags: [topic:プラグイン, tool:claude-code]
+  - path: config/distribution.yaml
+    visibility: internal
+    description: AI Monitor のバージョンアップの配布が読み込む mdmark の配布物リスト（分類ごとのパス glob と配布先の行動・対象外のパス glob）を受け持つ。書式は AI Monitor のインターフェース定義『バージョンアップの配布』（IF-3038-52）の配布物リストに従い、使用するリポジトリへ届ける分類や行動を変えるときに参照する。
+    tags: [topic:配布, topic:バージョン, tool:ai-monitor]
+    related:
+      - to: ARCH-472-1
+        type: see_also
   - path: docs/_theme/_includes/sidebar-source.html
     visibility: public
     description: 公開ドキュメントのサイトで、サイドバーの元になる目次の表を隠し要素として埋める Jekyll の部品。サイドバーに出す項目の決め方を変えるときに参照する。
