@@ -1,0 +1,12 @@
+docs:
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: develop への push の手順に、develop-dist の結果（生成物・読み込み先の commit・Pages ビルド）を確認する際は、対象 commit の develop-dist の run の完了と、読み込み先の commit の Pages ビルドの完了を上限つきで待ってから判定する待ち方と、確認した記録を記載する
+    status: todo
+scope_out:
+  - item: 'PR #969 の反映作業『公開ドキュメントのサイトの読み込み先の確認』の確認.py の書き換え'
+    reason: マージ済みの作業 PR の反映作業で、run の完了後の再実行で確認方法の値が観測できており、再び実行しない
+    plan: none
+  - item: develop-dist.yml の振る舞い（読み込み先の commit を生成物の commit と別に push する構成）の変更
+    reason: 要望は確認側の待ち方で、照会の間隔・上限と別の commit の push は IF-805-1 の制約に記載済みの意図した構成である
+    plan: none
