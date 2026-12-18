@@ -10,7 +10,7 @@ files:
     manages: ライブラリ本体と同じキー。端末の設定と上のフォルダの設定と重ねて読み込み、`mount` の `config` が読み込むキーと `theme`・`extensions`・`assets.root` を使用する
     notes: 場所は `mdmark.configPath`（空のときは Markdown のフォルダから上へ探す）。重ね方はインターフェース定義『設定を重ねて読み込む』。キーの意味は設定『ライブラリ本体』
   - file: 環境変数
-    manages: 結合テストのときだけ差し替える配布物の配信元とタグ一覧の取得先
+    manages: 結合テストのときだけ差し替える配布物の配信元と registry の取得先
     notes: 拡張機能が `ExtensionMode.Test` で動くときだけ読み込む。利用者の設定には出さない
 settings:
   - key: mdmark.version
@@ -19,7 +19,7 @@ settings:
     type: string
     required: false
     default: latest
-    description: '`latest` のときはプレビューを開くときとリロードしたときに GitHub のタグ一覧から `v{X}.{Y}.{Z}` の最新を選ぶ。`develop` のときはタグ一覧を取らず、develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する'
+    description: '`latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む）'
     reload: reload
     allowed: '`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか（`package.json` の `pattern`）'
     refs:
@@ -135,21 +135,21 @@ settings:
     file: 環境変数
     type: string
     required: false
-    default: なし（`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark` を使用する）
+    default: なし（`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark` を使用する）
     description: 配布物の URL `{配信元}@{バージョン}/dist/{ファイル}` の `{配信元}` を置き換える。CSP の配布物の配信元もこの origin にする
     env_var: MDMARK_VSCODE_DIST_BASE
     reload: restart
     allowed: '`http:` か `https:` の URL（末尾の `/` を持たない）'
     status: planned
     visibility: developer
-  - key: MDMARK_VSCODE_TAGS_URL
-    title: テストのタグ一覧の取得先
+  - key: MDMARK_VSCODE_REGISTRY_URL
+    title: テストの registry の取得先
     file: 環境変数
     type: string
     required: false
-    default: なし（`https://api.github.com/repos/shuhei1101/mdmark/tags?per_page=100` を使用する）
-    description: タグ一覧を取る URL を置き換える
-    env_var: MDMARK_VSCODE_TAGS_URL
+    default: なし（`https://registry.npmjs.org/@shuhei_nishikawa/mdmark` を使用する）
+    description: registry のパッケージの短いメタデータを取る URL を置き換える
+    env_var: MDMARK_VSCODE_REGISTRY_URL
     reload: restart
     allowed: '`http:` か `https:` の URL'
     status: planned

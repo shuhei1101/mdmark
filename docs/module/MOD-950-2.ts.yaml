@@ -10,12 +10,12 @@ functions:
     kind: 関数
     container: scripts/fake-npm-registry.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`GET /{パッケージ}` と `PUT /{パッケージ}` を受ける HTTP サーバーを作る。`GET` はパッケージがあれば `versions`・`dist-tags` を持つ JSON、無ければ `404`。`PUT` は `mode` が `reject` なら `403`、`accept` なら公開済みのバージョンを `403`、それ以外を `versions`・`dist-tags`・添付の tarball として保存する'
-    description: 保存するたびに `stateDir` へ `registry.json`（`GET` と同じ本文）と `files.json`（バージョンごとの tarball のファイルの一覧）を書き出し、workflow はこのフォルダを成果物 `npm-registry-state` に上げる。認証は検査しない。パッケージ名は要求のパスを URL デコードして求めるため、`npm publish` の `PUT /@{スコープ}%2f{名前}` と `GET /@{スコープ}/{名前}` が同じパッケージを指す
+    summary: '`GET /{パッケージ}` と `PUT /{パッケージ}` を受ける HTTP サーバーを作る。`GET` はパッケージがあれば `versions`・`dist-tags` を持つ JSON、無ければ `404`。`PUT` は `mode` が `reject` なら `403`、`accept`・`lagging` なら公開済みのバージョンを `ALREADY_PUBLISHED_PATTERN` の文言を持つ `403`、それ以外を `versions`・`dist-tags`・添付の tarball として保存する。`lagging` の `GET` は公開が照会に反映されていない registry を再現し、保存したバージョンを含めずに返却する（空なら `404`）'
+    description: 保存するたびに `stateDir` へ `registry.json`（保存した全てのバージョンを持つ、`accept` の `GET` と同じ本文）と `files.json`（バージョンごとの tarball のファイルの一覧）を書き出し、workflow はこのフォルダを成果物 `npm-registry-state` に上げる。認証は検査しない。パッケージ名は要求のパスを URL デコードして求めるため、`npm publish` の `PUT /@{スコープ}%2f{名前}` と `GET /@{スコープ}/{名前}` が同じパッケージを指す
     scope: public
     args:
       - name: options
-        type: '{ mode: "accept" | "reject"; stateDir: string }'
+        type: '{ mode: "accept" | "reject" | "lagging"; stateDir: string }'
         required: true
         description: 公開を受け付けるかと、状態を書き出すフォルダ
     returns:
@@ -46,6 +46,12 @@ functions:
         condition: '`accept` で同じバージョンを 2 回 PUT'
         mock: 同上
         expected: 2 回目が `403` で、中身が 1 回目のまま
+      - name: test_fake_registry_when_lagging
+        case: 正常
+        summary: lagging は公開を GET に出さず、同じバージョンの PUT を拒否する
+        condition: '`lagging` で `0.0.2` を PUT した後に GET、続けて同じバージョンを PUT'
+        mock: 一時フォルダと 127.0.0.1 の空きポート
+        expected: 'GET が `404`。2 回目の PUT が `You cannot publish over the previously published versions: 0.0.2.` を含む `403`。`registry.json` には `0.0.2` がある'
     refs:
       - IF-950-1#constraints[テスト用の registry の成果物]
       - API-950-1#endpoints[GET /{package}]
@@ -55,7 +61,7 @@ functions:
     kind: 関数
     container: scripts/fake-npm-registry.ts
     usecase: 配布物をnpmへ公開する
-    summary: パッケージが無ければ `scripts/npm-package.ts` の `NPM_PACKAGE_NAME` の名前で作り、中身を持たないバージョンを並びの順に配置し、最後のバージョンを `dist-tags.latest` にする
+    summary: パッケージが無ければ `src/cli/versions.ts` の `NPM_PACKAGE_NAME` の名前で作り、中身を持たないバージョンを並びの順に配置し、最後のバージョンを `dist-tags.latest` にする
     scope: public
     args:
       - name: options
@@ -92,7 +98,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `createFakeRegistry`・`seedVersions` | 代役・stub・createServer・registry | `vscode/tests/integration/stub-server.ts` の `createStubServer`、`tests/integration/cli.ts` の代役の配信 | 別に新規作成する（どちらも配布物・タグ一覧を配る代役で、npm の公開を受ける役割と入出力が違う。workflow が実行するため `tests/` でなく `scripts/` に配置する） |
+    | `createFakeRegistry`・`seedVersions` | 代役・stub・createServer・registry | `vscode/tests/integration/stub-server.ts` の `createStubServer`、`tests/integration/cli.ts` の代役の配信 | 別に新規作成する（どちらも配布物・dist-tags を配る代役で、npm の公開を受ける役割と入出力が違う。workflow が実行するため `tests/` でなく `scripts/` に配置する） |
 tags:
   - name: topic:ci
     main: true

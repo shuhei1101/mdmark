@@ -19,6 +19,14 @@ constants:
     container: src/cli/versions.ts
     summary: ビルドが `--develop` で埋めたバージョン（ビルドメタデータ付き）
     value: '`/^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/`'
+  - name: NPM_PACKAGE_NAME
+    title: npm のパッケージ名
+    container: src/cli/versions.ts
+    summary: 配布物を公開する npm のパッケージ名。公開のスクリプトと VS Code 拡張機能の registry の取得先が使用する
+    value: '"@shuhei_nishikawa/mdmark"'
+    refs:
+      - IF-950-1#constraints[公開用のパッケージ]
+      - IF-472-22#constraints[配布物の URL]
 functions:
   - name: parseVersion
     title: バージョンを読み込む
@@ -201,6 +209,45 @@ functions:
         mock: なし
         expected: '`true`・`true`・`false`・`false`・`false`'
     status: planned
+  - name: toNpmVersion
+    title: 配布物のバージョンを npm のバージョンにする
+    kind: 関数
+    container: src/cli/versions.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`VERSION_PATTERN` に合う `v{X.Y.Z}` を `{X.Y.Z}` にし、`isDevelopBuild` が真の `v{X.Y.Z}+develop.{短縮 SHA}` を、`releaseVersionOf` の `v{X.Y.Z}` と `+develop.` の後ろの短縮 SHA から `{X.Y.Z}-develop.g{短縮 SHA}` にする。どちらにも合わない値と、変換した結果が semver として不正な値は `Error` を投げる'
+    description: 公開のスクリプト（`scripts/npm-package.ts`）と、VS Code 拡張機能の `mdmark.version` の `v{X.Y.Z}` から配布物の URL のバージョンを作る処理（`vscode/src/version.ts`）が使用する
+    scope: public
+    args:
+      - name: cssVersion
+        type: string
+        required: true
+        description: 配布物の `--mdmark-version` の値（引用符を除いたもの）か、設定の `v{X.Y.Z}`
+    returns:
+      type: string
+      description: npm のバージョン
+    unit_tests:
+      - name: test_to_npm_version_release
+        case: 正常
+        summary: タグのバージョンは `v` を除く
+        condition: '`v0.15.0`'
+        mock: なし
+        expected: '`0.15.0`'
+      - name: test_to_npm_version_develop
+        case: 正常
+        summary: develop のビルドは `g` 付きのプレリリースにする
+        condition: '`v0.15.0+develop.f303255` と、数字のみで先頭が `0` の `v0.15.0+develop.0123456`'
+        mock: なし
+        expected: '`0.15.0-develop.gf303255` と `0.15.0-develop.g0123456`'
+      - name: test_to_npm_version_when_invalid
+        case: 異常
+        summary: 構造に合わない値は投げる
+        condition: '`0.15.0`・`v0.15`・`v0.15.0+main.f303255`'
+        mock: なし
+        expected: どれも値を含む `Error` を投げる
+    refs:
+      - IF-805-1#constraints[npm への公開]
+      - IF-950-1#constraints[バージョンの照合]
+      - IF-472-22#constraints[配布物の URL]
 lead: 'バージョンの書式と比較を受け持ち、バージョンを上げるときのバージョンの扱いを変えるときに参照する。'
 tags:
   - name: topic:バージョン

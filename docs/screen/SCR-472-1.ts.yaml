@@ -119,7 +119,7 @@ elements:
     position: VS Code の通知
     description: 書き出すときに読み込むバージョンを決められないときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
     label: '`HTML を書き出せませんでした。読み込む mdmark のバージョンを決められません。ネットワークにつながっているかを確認してから、もう一度実行してください。`'
-    visible_when: '`mdmark.version` が `latest` で、タグ一覧を取れず前回のバージョンも無いとき'
+    visible_when: '`mdmark.version` が `latest` で、registry の dist-tags を取得できず前回のバージョンも無い場合、または `develop` で dist-tags を取得できない場合'
     status: planned
   - name: 設定を開くボタン
     id: editor-title-open-settings

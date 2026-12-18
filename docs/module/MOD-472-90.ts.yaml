@@ -99,14 +99,14 @@ classes:
         kind: メソッド
         summary: 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき）
         is_async: true
-        side_effects: '`mdmark.version` が `latest` のときはタグ一覧を 1 回取り、選んだバージョンを `globalState` の `mdmark.lastVersion` に記載する'
+        side_effects: '`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取り、`latest` で決めたバージョンを `globalState` の `mdmark.lastVersion` に記載する'
         returns:
           type: Promise<void>
           description: HTML を入れたら解決する
         process: |-
           1. `loadToken` を増やして記録する
           2. 設定を読み込み（設定を読み込む）、読み込むバージョンを決める（読み込むバージョンを決める）
-             - `fetched` が `true` の場合、`mdmark.lastVersion` に記載する
+             - `lastVersion` がある場合、その値を `mdmark.lastVersion` に記載する（`fetchDistTags` は `deps.registryUrl`・`REGISTRY_TIMEOUT_MS`・`globalThis.fetch` で呼ぶ）
           3. 設定を再読み込みする（設定を再読み込みする）
           4. 記録した番号が今の `loadToken` と違えば、後の呼び出しに任せて終わる
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
@@ -115,7 +115,7 @@ classes:
           7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`）`webview.html` に入れる。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
         callees:
           - MOD-472-22#functions[decideVersion]
-          - MOD-472-22#functions[fetchLatestVersion]
+          - MOD-472-22#functions[fetchDistTags]
           - MOD-472-103#functions[readSettings]
           - MOD-472-92#functions[buildPreviewHtml]
           - MOD-472-106#functions[bundleExtensions]

@@ -182,6 +182,8 @@ styles:
 
           `@container mdmark (width < 48rem)` では右端の線と `.mdmark-side-toc-current` を出さず、目次を出すボタンだけを本文の右上の端に `position: sticky` で `var(--mdmark-sticky-top, 0px)` に留める（右側の目次の `aside` は本文の列に場所を取らない）。ボタンは 44px 四方の透明な押せる範囲で、中の `.mdmark-side-toc-toggle-narrow`（`panel-right`・16px）を 32px 四方の枠線・`--mdmark-color-bg-opaque` の面・影の見た目にし、`.mdmark-side-toc-toggle-wide`（`ellipsis`）を隠す。広い幅では `.mdmark-side-toc-toggle-narrow` を隠す。見出しに `scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + 2.75rem)` を付ける。値は `docs/mock/refs/792/assets/mock.css` の `.toc-fab-size`・`.toc-fab-face`。
 
+          同じ条件で、本文の列の先頭（`.mdmark-content::before`）に `content: ""`・`float: right`・44px 四方・`margin: -4px -4px 4px 8px` の余白を取り、段落・リスト以外の本文の直下のブロック（`.mdmark-content > :not(p, ul, ol)`。下線を持つ見出し・表の包み・コードブロックなど）に `clear: right` を付けて余白の下から始める。最初の段落の行は余白の左で折り返し、本文の列の幅は変えない。値は `docs/mock/refs/969/assets/mock.css` の `.toc-float-spacer`（案 C）。
+
           広い幅の見出しは `scroll-margin-block-start: var(--mdmark-sticky-top, 0px)`。
 
           目次の頭（`.mdmark-side-toc-head`）は、まとめて開閉するボタンの並びを左、ピン止めのボタンを右に 1 行で並べ、下に `--mdmark-color-border` の線を描く（頭の中の `.mdmark-side-toc-actions` は余白と下の線を持たない）。

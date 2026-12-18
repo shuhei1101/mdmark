@@ -14,9 +14,9 @@ data_models:
       - name: distBase
         type: string
         description: 配布物の配信元（`DIST_BASE` か `MDMARK_VSCODE_DIST_BASE`）
-      - name: tagsUrl
+      - name: registryUrl
         type: string
-        description: タグ一覧の取得先（`TAGS_URL` か `MDMARK_VSCODE_TAGS_URL`）
+        description: registry のパッケージの取得先（`REGISTRY_URL` か `MDMARK_VSCODE_REGISTRY_URL`）
       - name: test
         type: boolean
         description: '`ExtensionMode.Test` で動いているか'

@@ -691,7 +691,7 @@ items:
 - page: MOD-472-103.ts.yaml
   summary: VS Code 拡張機能 / 設定 / settings.ts
 - page: MOD-472-22.ts.yaml
-  summary: プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と GitHub のタグ一覧と前回のバージョンから決める。`vscode` を import しない。
+  summary: プレビューと書き出しが読み込む mdmark のバージョンを、設定 `mdmark.version` と npm の registry の dist-tags と前回のバージョンから決める。`vscode` を import しない。
 - page: MOD-472-74.tsx.yaml
   summary: VS Code 拡張機能 / Webview / app.tsx
 - page: MOD-472-70.ts.yaml

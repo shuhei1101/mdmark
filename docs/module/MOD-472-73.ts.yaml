@@ -17,7 +17,7 @@ functions:
         description: 応答の種類
     returns:
       type: HttpHandler[]
-      description: '`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@*/dist/index.js` の `HEAD` のハンドラ'
+      description: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@*/dist/index.js` の `HEAD` のハンドラ'
     refs:
       - LIB-472-19#
       - API-472-2#

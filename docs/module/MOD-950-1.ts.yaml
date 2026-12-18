@@ -5,55 +5,33 @@ lead: 配布物のバージョンから npm のバージョンと dist-tag を�
 test_files:
   - tests/unit/scripts/npm-package.test.ts
 constants:
-  - name: NPM_PACKAGE_NAME
-    title: npm のパッケージ名
-    container: scripts/npm-package.ts
-    summary: 公開するパッケージ名
-    value: '"@shuhei_nishikawa/mdmark"'
   - name: DIST_TAGS
     title: 使用する dist-tag
     container: scripts/npm-package.ts
     summary: タグの公開の `latest`・`previous` と develop の公開の `develop`
     value: '{ latest: "latest", previous: "previous", develop: "develop" } as const'
-functions:
-  - name: toNpmVersion
-    title: 配布物のバージョンを npm のバージョンにする
-    kind: 関数
+  - name: ALREADY_PUBLISHED_PATTERN
+    title: 同じバージョンの公開の拒否の文言
     container: scripts/npm-package.ts
-    usecase: 配布物をnpmへ公開する
-    summary: '`src/cli/versions.ts` の `VERSION_PATTERN` に合う `v{X.Y.Z}` を `{X.Y.Z}` にし、`isDevelopBuild` が真の `v{X.Y.Z}+develop.{短縮 SHA}` を、`releaseVersionOf` の `v{X.Y.Z}` と `+develop.` の後ろの短縮 SHA から `{X.Y.Z}-develop.g{短縮 SHA}` にする。どちらにも合わない値と、変換した結果が semver として不正な値は `Error` を投げる'
-    scope: public
-    args:
-      - name: cssVersion
-        type: string
-        required: true
-        description: 配布物の `--mdmark-version` の値（引用符を除いたもの）
-    returns:
-      type: string
-      description: npm のバージョン
-    unit_tests:
-      - name: test_to_npm_version_release
-        case: 正常
-        summary: タグのバージョンは `v` を除く
-        condition: '`v0.15.0`'
-        mock: なし
-        expected: '`0.15.0`'
-      - name: test_to_npm_version_develop
-        case: 正常
-        summary: develop のビルドは `g` 付きのプレリリースにする
-        condition: '`v0.15.0+develop.f303255` と、数字のみで先頭が `0` の `v0.15.0+develop.0123456`'
-        mock: なし
-        expected: '`0.15.0-develop.gf303255` と `0.15.0-develop.g0123456`'
-      - name: test_to_npm_version_when_invalid
-        case: 異常
-        summary: 構造に合わない値は投げる
-        condition: '`0.15.0`・`v0.15`・`v0.15.0+main.f303255`'
-        mock: なし
-        expected: どれも値を含む `Error` を投げる
+    summary: registry が公開済みのバージョンの `PUT` を 403 で拒否した際に `npm publish` が出す文言
+    value: /You cannot publish over the previously published versions/
     refs:
-      - IF-805-1#constraints[npm への公開]
-      - IF-950-1#constraints[バージョンの照合]
-      - MOD-472-148#
+      - API-950-1#endpoints[PUT /{package}]
+  - name: VISIBLE_POLL_INTERVAL_MS
+    title: 公開の反映を照会する間隔
+    container: scripts/npm-package.ts
+    summary: 公開したバージョンが `GET /{package}` に現れるかを照会する間隔（ミリ秒）
+    value: '30000'
+    refs:
+      - API-950-1#endpoints[GET /{package}]
+  - name: VISIBLE_TIMEOUT_MS
+    title: 公開の反映を待つ上限
+    container: scripts/npm-package.ts
+    summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分）
+    value: '480000'
+    refs:
+      - API-950-1#endpoints[GET /{package}]
+functions:
   - name: readDistVersion
     title: 配布物のバージョンを参照する
     kind: 関数
@@ -217,10 +195,13 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`check-target` と `prepare` の 2 つのサブコマンドを持つ
+    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`check-target`・`prepare`・`publish`・`wait-visible`・`site-version` のサブコマンドを持つ
     description: |-
       - `check-target --test-registry --tag --version` は `checkPublishTarget` を呼び、失敗なら理由を標準エラーに出して終了コード 1 で終える
       - `prepare --channel {release|develop} --dist --license --out --registry [--version] [--check-only]` は配布物のバージョンを参照し、`release` は `v{version}` と照合する。`--check-only` は照合のみをし `version=` の行を出す。付けない場合は公開済みかを取得し、公開済みでなければ公開用のパッケージを作り、標準出力に `version=`・`dist_tag=`・`published=` の行を出す（workflow が `GITHUB_OUTPUT` に追記する）
+      - `publish --dir --tag --registry` は `publishPackage` を呼び、標準出力に `result=published` か `result=already_published` を出す。そのほかの失敗は `npm publish` の出力を標準エラーに出して終了コード 1 で終える
+      - `wait-visible --registry --version` は `waitForPublishedVersion` を呼び、現れなければ理由を標準エラーに出して終了コード 1 で終える
+      - `site-version --config --version` は `writeSiteVersion` を呼び、標準出力に `changed=true` か `changed=false` を出す
     scope: internal
     is_async: true
     args:
@@ -231,6 +212,129 @@ functions:
     returns:
       type: Promise<void>
       description: なし
+  - name: publishPackage
+    title: 公開用のパッケージを公開する
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`npm publish {dir} --tag {distTag} --registry {registry}` を実行し、成功なら `published`、失敗で出力が `ALREADY_PUBLISHED_PATTERN` に合えば `already_published` を返却する。そのほかの失敗は出力を含む `Error` を投げる'
+    scope: public
+    is_async: true
+    side_effects: '`npm publish` を子プロセスで実行し、公開先の registry へパッケージを送信する'
+    args:
+      - name: options
+        type: '{ dir: string; distTag: string; registry: string; runCommand: RunCommand }'
+        required: true
+        description: '公開用のパッケージのフォルダ・付ける dist-tag・registry の URL・コマンドを実行する関数（`({ command, args }) => Promise<{ exitCode: number; output: string }>`。本番は `node:child_process` の `spawn` を包み、標準出力と標準エラーをまとめて返却する）'
+    returns:
+      type: Promise<"published" | "already_published">
+      description: 公開したか、公開済みだったか
+    unit_tests:
+      - name: test_publish_package
+        case: 正常
+        summary: 成功した公開は published
+        condition: '`runCommand` が終了コード 0'
+        mock: '`runCommand` を代役にする'
+        expected: '`published`。`runCommand` が `npm` と `["publish", dir, "--tag", distTag, "--registry", registry]` で 1 回呼ばれる'
+      - name: test_publish_package_when_already_published
+        case: 正常
+        summary: 同じバージョンの拒否は公開済みとする
+        condition: '`runCommand` が終了コード 1 で、出力に `npm error 403 403 Forbidden - PUT ... - You cannot publish over the previously published versions: 0.0.2.`'
+        mock: '`runCommand` を代役にする'
+        expected: '`already_published`'
+      - name: test_publish_package_when_failed
+        case: 異常
+        summary: そのほかの失敗は投げる
+        condition: '`runCommand` が終了コード 1 で、出力が `npm error 403 403 Forbidden - PUT ... - Two-factor authentication ...`'
+        mock: '`runCommand` を代役にする'
+        expected: 出力を含む `Error` を投げる
+    refs:
+      - IF-950-1#constraints[公開済みの判定]
+      - IF-805-1#constraints[npm への公開]
+      - API-950-1#endpoints[PUT /{package}]
+  - name: waitForPublishedVersion
+    title: 公開したバージョンが照会に現れるまで待つ
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: developの配布物を再作成する
+    summary: '`fetchPublishedVersions` が `version` を含むまで `intervalMs` おきに照会し、現れたら `true`、経過が `timeoutMs` を超えたら `false` を返却する。照会が `Error` を投げたらそのまま投げる'
+    scope: public
+    is_async: true
+    args:
+      - name: options
+        type: '{ registry: string; version: string; fetchJson: FetchJson; intervalMs: number; timeoutMs: number; sleep: (ms: number) => Promise<void>; now: () => number }'
+        required: true
+        description: registry の URL・待つバージョン・取得する関数・間隔（`VISIBLE_POLL_INTERVAL_MS`）・上限（`VISIBLE_TIMEOUT_MS`）・待つ関数・今の時刻を返す関数
+    returns:
+      type: Promise<boolean>
+      description: 上限までに現れたか
+    unit_tests:
+      - name: test_wait_for_published_version
+        case: 正常
+        summary: 現れるまで間隔を空けて照会する
+        condition: 1 回目が `404`、2 回目が `versions` に `0.0.2` を持つ `200`
+        mock: '`fetchJson`・`sleep`・`now` を代役にする'
+        expected: '`true`。`sleep` が `intervalMs` で 1 回呼ばれる'
+      - name: test_wait_for_published_version_when_timeout
+        case: 正常
+        summary: 上限を超えたら待たない
+        condition: 常に `404`、`now` が呼ばれるたびに `intervalMs` 進む
+        mock: '`fetchJson`・`sleep`・`now` を代役にする'
+        expected: '`false`。照会の回数が `timeoutMs / intervalMs + 1` 以下'
+      - name: test_wait_for_published_version_when_error
+        case: 異常
+        summary: 照会の失敗は投げる
+        condition: '`500`'
+        mock: '`fetchJson` を代役にする'
+        expected: '`500` を含む `Error` を投げる'
+    callees:
+      - '#functions[fetchPublishedVersions]'
+    refs:
+      - IF-805-1#constraints[サイトの読み込み先]
+      - API-950-1#endpoints[GET /{package}]
+  - name: writeSiteVersion
+    title: 公開ドキュメントのサイトの読み込み先を書き換える
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: developの配布物を再作成する
+    summary: '`configPath`（`docs/_config.yml`）の最上位の `mdmark:` の下の `version:` の値を `version` に書き換える。`mdmark:` が無ければ末尾に `mdmark:` と `  version: "{version}"` を追加し、`mdmark:` があって `version:` が無ければ `mdmark:` の直後に追加する。他の行（コメントを含む）は書き換えない。書き換えたら `true`、同じ値なら書き込まず `false` を返却する。`version` が npm のバージョン（semver）でなければ `Error` を投げる'
+    scope: public
+    side_effects: '`configPath` を書き換える'
+    args:
+      - name: options
+        type: '{ configPath: string; version: string }'
+        required: true
+        description: サイトの設定のパスと、公開して照会に反映された npm のバージョン
+    returns:
+      type: boolean
+      description: 書き換えたか
+    unit_tests:
+      - name: test_write_site_version
+        case: 正常
+        summary: 既存の値のみを書き換える
+        condition: 'コメントと他のキーを持ち、`mdmark:` の下に `version: "0.15.0-develop.gaaaaaaa"` を持つ `_config.yml` に `0.16.0-develop.gbbbbbbb`'
+        mock: 一時フォルダ
+        expected: '`true`。`version` の行のみが変わり、他の行はバイト単位で同じ'
+      - name: test_write_site_version_when_missing
+        case: 正常
+        summary: キーが無ければ追加する
+        condition: '`mdmark:` を持たない `_config.yml`'
+        mock: 一時フォルダ
+        expected: '`true`。末尾に `mdmark:` と `  version: "{version}"` があり、YAML として読むと `mdmark.version` がその値'
+      - name: test_write_site_version_when_unchanged
+        case: 正常
+        summary: 同じ値なら書き込まない
+        condition: 既に同じ値を持つ
+        mock: 一時フォルダ
+        expected: '`false`。ファイルの更新時刻が変わらない'
+      - name: test_write_site_version_when_invalid
+        case: 異常
+        summary: semver でない値は投げる
+        condition: '`develop`・`../x`'
+        mock: 一時フォルダ
+        expected: どちらも `Error` を投げ、ファイルが変わらない
+    refs:
+      - IF-805-1#constraints[サイトの読み込み先]
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -239,6 +343,10 @@ notes:
     | バージョンのタグの構造・バージョンの比較・develop のビルドの解釈 | バージョン・VERSION・compare・develop | `src/cli/versions.ts` の `VERSION_PATTERN`・`parseVersion`・`compareVersions`・`DEVELOP_BUILD_PATTERN`・`isDevelopBuild`・`releaseVersionOf` | 既存を使用する（同じ知識。`scripts/build.ts` も `releaseVersionOf` を import している） |
     | `checkPublishTarget` | タグ・照合・release | `vscode/scripts/release-check.ts` の `checkReleaseTag` | 別に新規作成する（拡張機能の `vscode-v*` のタグと意味が違う知識で、公開先の入力も持たない） |
     | `fetchPublishedVersions`・`pickReleaseDistTag`・`writePublishPackage` | npm・registry・dist-tag・package.json | なし | 別に新規作成する |
+    | `NPM_PACKAGE_NAME`・`toNpmVersion`（移す） | パッケージ名・npm のバージョン | VS Code 拡張機能の registry の取得先と `mdmark.version` の変換が同じ知識を要する | 既存を広げる（`src/cli/versions.ts` へ移し、このファイルと拡張機能が import する） |
+    | `publishPackage`・`RunCommand` | publish・spawn・exec・子プロセス | `src/cli/` の esbuild の呼び出し（ライブラリの API） | 別に新規作成する（npm の公開はライブラリを持たず、コマンドを実行して出力を判定する役割が無い） |
+    | `waitForPublishedVersion` | wait・poll・待つ | `fetchPublishedVersions` | 既存を使用する（照会は `fetchPublishedVersions` を呼び、待ちのみを新規作成する） |
+    | `writeSiteVersion` | _config.yml・site・yaml の書き換え | `src/config-files.ts` の設定の読み込み | 別に新規作成する（Jekyll の設定の 1 行をコメントを保って書き換える役割で、mdmark の設定と対象も入出力も違う） |
 tags:
   - name: action:配布
     main: true
@@ -246,3 +354,16 @@ tags:
   - name: topic:配布物
   - name: topic:バージョン
   - name: action:照合
+function_types:
+  - name: RunCommand
+    title: コマンドを実行する関数
+    container: scripts/npm-package.ts
+    summary: コマンドを子プロセスで実行し、終了コードと、標準出力と標準エラーをまとめた出力を返却する
+    returns:
+      type: 'Promise<{ exitCode: number; output: string }>'
+      description: 終了コードと出力
+    args:
+      - name: command
+        type: '{ command: string; args: readonly string[] }'
+        required: true
+        description: 実行するコマンドと引数
