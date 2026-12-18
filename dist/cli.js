@@ -62614,6 +62614,16 @@ var entryOf = ({
   key
 }) => Object.hasOwn(table2, key) ? table2[key] : void 0;
 var errorCodeOf = (error2) => isRecord(error2) ? error2["code"] : void 0;
+var isString = (value) => typeof value === "string";
+var orUndefined = (is) => (value) => value === void 0 || is(value);
+var objectOf = ({
+  required: required2,
+  optional: optional2
+}) => (value) => isRecord(value) && Object.entries(required2).every(
+  ([key, is]) => Object.hasOwn(value, key) && is(value[key])
+) && Object.entries(optional2 ?? {}).every(
+  ([key, is]) => !Object.hasOwn(value, key) || is(value[key])
+);
 
 // src/plugin/arguments.ts
 var ACCEPT_ALL_VALIDATOR = {
@@ -62667,7 +62677,7 @@ var describeType = (schema) => {
     return describeArray(schema);
   }
   if (types.includes("integer")) {
-    return schema.minimum !== void 0 && schema.maximum !== void 0 ? `${schema.minimum} \u4EE5\u4E0A ${schema.maximum} \u4EE5\u4E0B\u306E\u6574\u6570` : "\u6574\u6570";
+    return schema.minimum !== void 0 && schema.maximum !== void 0 ? `${String(schema.minimum)} \u4EE5\u4E0A ${String(schema.maximum)} \u4EE5\u4E0B\u306E\u6574\u6570` : "\u6574\u6570";
   }
   if (types.includes("boolean")) {
     return "\u771F\u507D\u5024";
@@ -62688,14 +62698,14 @@ var hasUnknownItem = ({
   value
 }) => {
   const allowed = schema.items?.enum;
-  return allowed !== void 0 && Array.isArray(value) && value.some((item) => !allowed.includes(item));
+  return allowed !== void 0 && Array.isArray(value) && value.some((item) => !allowed.some((entry) => entry === item));
 };
 var describeTooShort = ({
   schema,
   value
 }) => {
   if (schema.minItems !== void 0 && Array.isArray(value) && value.length < schema.minItems) {
-    return `${schema.minItems} \u4EF6\u4EE5\u4E0A\u306E\u914D\u5217`;
+    return `${String(schema.minItems)} \u4EF6\u4EE5\u4E0A\u306E\u914D\u5217`;
   }
   if (schema.minLength !== void 0 && typeof value === "string" && value.length < schema.minLength) {
     return "\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217";
@@ -66854,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.15.0+develop.45fe48a";
+  return "v0.15.0+develop.bc6ce51";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -67944,7 +67954,7 @@ var toIsoDate = (text2) => {
     return void 0;
   }
   const [, year, month, day2] = match;
-  return `${year}-${month?.padStart(2, "0")}-${day2?.padStart(2, "0")}`;
+  return `${String(year)}-${String(month?.padStart(2, "0"))}-${String(day2?.padStart(2, "0"))}`;
 };
 var matchesFilter = ({
   cell: cell2,
@@ -68068,7 +68078,7 @@ var mergeSpans = ({
   const starts = columns.map(() => 0);
   for (let row2 = 1; row2 < values.length; row2++) {
     const found = columns.findIndex(
-      (...[_, index]) => values[row2]?.[index] !== values[starts[index] ?? 0]?.[index]
+      (...[, index]) => values[row2]?.[index] !== values[starts[index] ?? 0]?.[index]
     );
     const breakAt = found === -1 ? columns.length : found;
     for (const [index] of columns.entries()) {
@@ -68087,7 +68097,7 @@ var NUMBER_TEXT = /^[-+]?[\d,.]+%?$/;
 var DATE_TEXT = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/;
 var CHECK_TEXT = /^[✓✔]$/;
 var isCompactCellText = (text2) => text2 === "" || NUMBER_TEXT.test(text2) || DATE_TEXT.test(text2) || CHECK_TEXT.test(text2);
-var isLongLine = (line) => [...line].length >= LONG_COLUMN_CHARS;
+var isLongLine = (line) => Array.from(line).length >= LONG_COLUMN_CHARS;
 var findLongColumns = (columns) => columns.flatMap((...[column, index]) => {
   const allCompact = column.cells.length > 0 && column.cells.every((cell2) => cell2.compact);
   const longCell = column.cells.some(
@@ -68519,7 +68529,7 @@ var validateAliases = ({ value, at: { file, issues } }) => {
   issues.push(...checked.issues);
   return { value: checked.rows };
 };
-var isString = (value) => typeof value === "string";
+var isString2 = (value) => typeof value === "string";
 var validateConfig = ({
   raw,
   file
@@ -68544,7 +68554,7 @@ var validateConfig = ({
     if (checked) {
       config3[key] = checked.value;
     } else {
-      delete config3[key];
+      Reflect.deleteProperty(config3, key);
     }
   }
   return { config: config3, issues };
@@ -68945,8 +68955,8 @@ var validateCheck = ({
       issues.push(
         schemaIssue({
           file,
-          where: `check.ignore[${position}]`,
-          message: `\`check.ignore[${position}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+          where: `check.ignore[${String(position)}]`,
+          message: `\`check.ignore[${String(position)}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
         })
       );
     }
@@ -68966,14 +68976,14 @@ var CONFIG_KEY_VALIDATORS = [
   [
     "index",
     typed({
-      test: isString,
+      test: isString2,
       message: "`index` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     })
   ],
   [
     "theme",
     typed({
-      test: isString,
+      test: isString2,
       message: "`theme` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     })
   ],
@@ -68981,7 +68991,7 @@ var CONFIG_KEY_VALIDATORS = [
   [
     "colorTheme",
     typed({
-      test: isString,
+      test: isString2,
       message: "`colorTheme` \u306F\u30C6\u30FC\u30DE\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     })
   ],
@@ -68989,7 +68999,7 @@ var CONFIG_KEY_VALIDATORS = [
   [
     "colorScheme",
     typed({
-      test: isString,
+      test: isString2,
       message: "`colorScheme` \u306F `light`\u30FB`dark`\u30FB`auto` \u306E\u3069\u308C\u304B\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     })
   ],
@@ -69451,7 +69461,7 @@ var loadConfig = async (path) => {
       const line = error2.linePos?.[0].line;
       const reason = error2.message.split("\n")[0] ?? "";
       throw new CliError(
-        `${name} \u306E ${line ?? "?"} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        `${name} \u306E ${String(line ?? "?")} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       );
     }
     throw error2;
@@ -69496,7 +69506,7 @@ var requireConfig = async ({
   if (layered.unreadable) {
     const { path, line, message } = layered.unreadable;
     throw new CliError(
-      `${shown(path)} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${message}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      `${shown(path)} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${message}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
   const first = layered.issues[0];
@@ -74153,6 +74163,7 @@ _defineProperty(MarkdownIt, "StateInline", StateInline);
 var MarkdownItCallable = callable(MarkdownIt);
 
 // src/diagram/definition.ts
+var shownValue = (value) => typeof value === "string" ? value : JSON.stringify(value);
 var DIAGRAM_DIRECTIVE_NAMES = [
   "chart",
   "param"
@@ -74383,7 +74394,7 @@ var checkPointList = ({
     );
   } else if (tickCount !== void 0 && list3.length !== tickCount) {
     problems.add(
-      `${label}\u306E\u70B9\u304C ${list3.length} \u3064\u3067\u3001\u6A2A\u306E\u76EE\u76DB\u308A\uFF08x.ticks\uFF09\u306E ${tickCount} \u3064\u3068\u5408\u3044\u307E\u305B\u3093`
+      `${label}\u306E\u70B9\u304C ${String(list3.length)} \u3064\u3067\u3001\u6A2A\u306E\u76EE\u76DB\u308A\uFF08x.ticks\uFF09\u306E ${String(tickCount)} \u3064\u3068\u5408\u3044\u307E\u305B\u3093`
     );
   }
 };
@@ -74403,7 +74414,7 @@ var checkTickAxis = ({
   }
   if (ticks.length < minTicks) {
     problems.add(
-      `x.ticks \u304C ${minTicks} \u3064\u306B\u6E80\u305F\u306A\u3044\u3067\u3059\u3002\u76EE\u76DB\u308A\u3092 ${minTicks} \u3064\u4EE5\u4E0A\u66F8\u3044\u3066\u304F\u3060\u3055\u3044`
+      `x.ticks \u304C ${String(minTicks)} \u3064\u306B\u6E80\u305F\u306A\u3044\u3067\u3059\u3002\u76EE\u76DB\u308A\u3092 ${String(minTicks)} \u3064\u4EE5\u4E0A\u66F8\u3044\u3066\u304F\u3060\u3055\u3044`
     );
   }
   if (!ticks.every((tick) => typeof tick === "string")) {
@@ -74495,12 +74506,12 @@ var checkComboSeries = ({
   const { label, problems } = at;
   if (entry["as"] !== void 0 && entry["as"] !== "line" && entry["as"] !== "bar") {
     problems.add(
-      `${label}\u306E as ${String(entry["as"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002as \u306F line\u30FBbar \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `${label}\u306E as ${shownValue(entry["as"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002as \u306F line\u30FBbar \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
   if (entry["axis"] !== void 0 && entry["axis"] !== "y" && entry["axis"] !== "y2") {
     problems.add(
-      `${label}\u306E axis ${String(entry["axis"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002axis \u306F y\u30FBy2 \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `${label}\u306E axis ${shownValue(entry["axis"])} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002axis \u306F y\u30FBy2 \u306E\u3069\u3061\u3089\u304B\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   } else if (entry["axis"] === "y2" && !hasY2) {
     problems.add(
@@ -74519,19 +74530,19 @@ var checkPieItems = ({
   }
   if (items.length < SERIES_RANGE.min || items.length > SERIES_RANGE.max) {
     problems.add(
-      `\u9805\u76EE\u304C ${items.length} \u3064\u3067\u3059\u3002\u9805\u76EE\u306F ${SERIES_RANGE.min}\u301C${SERIES_RANGE.max} \u3064\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `\u9805\u76EE\u304C ${String(items.length)} \u3064\u3067\u3059\u3002\u9805\u76EE\u306F ${String(SERIES_RANGE.min)}\u301C${String(SERIES_RANGE.max)} \u3064\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
   items.forEach((...[value, index]) => {
-    const item = asObject({ value, path: `items[${index}]`, problems });
+    const item = asObject({ value, path: `items[${String(index)}]`, problems });
     if (!item) {
       return;
     }
-    const name = typeof item["name"] === "string" ? item["name"] : `${index + 1} \u3064\u76EE`;
+    const name = typeof item["name"] === "string" ? item["name"] : `${String(index + 1)} \u3064\u76EE`;
     problems.expect({
       value: item["name"],
       type: "\u6587\u5B57",
-      path: `items[${index}].name`
+      path: `items[${String(index)}].name`
     });
     if (problems.expect({
       value: item["value"],
@@ -74552,7 +74563,7 @@ var checkChart = ({
   const type = source["type"] ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
-      `\u30B0\u30E9\u30D5\u306E\u7A2E\u985E ${String(type)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u7A2E\u985E\u306F ${CHART_TYPES.join("\u30FB")} \u3067\u3059`
+      `\u30B0\u30E9\u30D5\u306E\u7A2E\u985E ${shownValue(type)} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u7A2E\u985E\u306F ${CHART_TYPES.join("\u30FB")} \u3067\u3059`
     );
     return;
   }
@@ -74567,11 +74578,15 @@ var checkChart = ({
   }
   if (series.length < SERIES_RANGE.min || series.length > SERIES_RANGE.max) {
     problems.add(
-      `\u7CFB\u5217\u304C ${series.length} \u3064\u3067\u3059\u3002\u7CFB\u5217\u306F ${SERIES_RANGE.min}\u301C${SERIES_RANGE.max} \u3064\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+      `\u7CFB\u5217\u304C ${String(series.length)} \u3064\u3067\u3059\u3002\u7CFB\u5217\u306F ${String(SERIES_RANGE.min)}\u301C${String(SERIES_RANGE.max)} \u3064\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
     );
   }
   series.forEach((...[value, index]) => {
-    const entry = asObject({ value, path: `series[${index}]`, problems });
+    const entry = asObject({
+      value,
+      path: `series[${String(index)}]`,
+      problems
+    });
     if (entry) {
       checkChartSeries({
         entry,
@@ -74623,11 +74638,11 @@ var checkChartSeries = ({
   chart
 }) => {
   const { type, tickCount, hasY2, problems } = chart;
-  const name = typeof entry["name"] === "string" ? entry["name"] : `${index + 1} \u3064\u76EE`;
+  const name = typeof entry["name"] === "string" ? entry["name"] : `${String(index + 1)} \u3064\u76EE`;
   problems.expect({
     value: entry["name"],
     type: "\u6587\u5B57",
-    path: `series[${index}].name`
+    path: `series[${String(index)}].name`
   });
   const at = { label: `\u7CFB\u5217\u300C${name}\u300D`, problems };
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
@@ -74682,7 +74697,7 @@ var checkKnobValues = ({
   for (const value of values) {
     if (!Object.hasOwn(table2, String(value))) {
       problems.add(
-        `\u30B9\u30E9\u30A4\u30C0\u30FC\u306E\u5024 ${value} \u306E\u70B9\u304C table \u306B\u3042\u308A\u307E\u305B\u3093\u3002min \u304B\u3089 max \u307E\u3067 step \u3054\u3068\u306E\u5168\u3066\u306E\u5024\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
+        `\u30B9\u30E9\u30A4\u30C0\u30FC\u306E\u5024 ${String(value)} \u306E\u70B9\u304C table \u306B\u3042\u308A\u307E\u305B\u3093\u3002min \u304B\u3089 max \u307E\u3067 step \u3054\u3068\u306E\u5168\u3066\u306E\u5024\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044`
       );
     }
   }
@@ -74753,7 +74768,7 @@ var readDefinition = ({
   }
   const parsed = parseDefinitionJson(block2);
   if (!parsed.ok) {
-    const where = `${parsed.line} \u884C\u76EE\u306E ${parsed.after.replaceAll("`", "'")} \u306E\u5F8C`;
+    const where = `${String(parsed.line)} \u884C\u76EE\u306E ${parsed.after.replaceAll("`", "'")} \u306E\u5F8C`;
     return {
       ok: false,
       problems: [
@@ -74789,23 +74804,29 @@ var definitionWarning = ({
 // src/extensions.ts
 var RESERVED_DIRECTIVES = reservedDirectives();
 var extensions = /* @__PURE__ */ new Map();
-var shapeError = (extension) => {
-  if (typeof extension.name !== "string" || extension.name === "") {
+var shapeError = (value) => {
+  if (!isRecord(value)) {
+    return "\u62E1\u5F35\u304C\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u306A\u3044";
+  }
+  const { name, directive, load } = value;
+  if (typeof name !== "string" || name === "") {
     return "name \u304C\u7A7A";
   }
-  if (typeof extension.directive !== "string" || !MARK_NAME_PATTERN.test(extension.directive)) {
-    return `directive \u304C\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u306E\u66F8\u5F0F\u306B\u5408\u308F\u306A\u3044: ${String(extension.directive)}`;
+  if (typeof directive !== "string" || !MARK_NAME_PATTERN.test(directive)) {
+    return `directive \u304C\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u306E\u66F8\u5F0F\u306B\u5408\u308F\u306A\u3044: ${String(directive)}`;
   }
-  if (typeof extension.load !== "function") {
+  if (typeof load !== "function") {
     return "load \u304C\u95A2\u6570\u3067\u306A\u3044";
   }
-  return optionalShapeError(extension);
+  return optionalShapeError(value);
 };
-var optionalShapeError = (extension) => {
-  if (extension.schema !== void 0 && typeof extension.schema["~standard"]?.validate !== "function") {
+var optionalShapeError = (value) => {
+  const { schema, toMarkdown } = value;
+  const standard = isRecord(schema) ? schema["~standard"] : void 0;
+  if (schema !== void 0 && (!isRecord(standard) || typeof standard["validate"] !== "function")) {
     return "schema \u304C ~standard.validate \u3092\u6301\u305F\u306A\u3044";
   }
-  if (extension.toMarkdown !== void 0 && typeof extension.toMarkdown !== "function") {
+  if (toMarkdown !== void 0 && typeof toMarkdown !== "function") {
     return "toMarkdown \u304C\u95A2\u6570\u3067\u306A\u3044";
   }
   return void 0;
@@ -74856,7 +74877,7 @@ var renderEmbed = ({
   options: markOptions = {},
   definition
 }) => {
-  const index = definition === void 0 ? "" : ` data-mdmark-definition="${definition}"`;
+  const index = definition === void 0 ? "" : ` data-mdmark-definition="${String(definition)}"`;
   return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml2(name)}" data-mdmark-args="${escapeHtml2(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
 };
 
@@ -74980,7 +75001,7 @@ var findNestedClose = ({
   const open2 = tokens[openIndex];
   for (let index = openIndex + 1; index < tokens.length; index++) {
     const token = tokens[index];
-    if (token?.nesting === -1 && token.level === open2?.level && token.type === open2?.type.replace("_open", "_close")) {
+    if (token?.nesting === -1 && token.level === open2?.level && token.type === open2.type.replace("_open", "_close")) {
       return index;
     }
   }
@@ -75120,6 +75141,14 @@ var unclosedWarning = (mark) => {
 
 // src/render/mark-options.ts
 var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var JsonStopError = class extends Error {
+  /** 読めない位置（0 から） */
+  at;
+  constructor(at) {
+    super(`JSON \u3068\u3057\u3066\u8AAD\u3081\u306A\u3044\u4F4D\u7F6E: ${String(at)}`);
+    this.at = at;
+  }
+};
 var jsonErrorIndex = (text2) => {
   const container = ({
     close,
@@ -75159,7 +75188,7 @@ var jsonErrorIndex = (text2) => {
   };
   let index = 0;
   const fail = (at) => {
-    throw at;
+    throw new JsonStopError(at);
   };
   const skip = () => {
     while (/\s/.test(text2[index] ?? "")) {
@@ -75214,8 +75243,8 @@ var jsonErrorIndex = (text2) => {
     value();
     skip();
     return index < text2.length ? index : text2.length;
-  } catch (at) {
-    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
+  } catch (error2) {
+    return error2 instanceof JsonStopError ? Math.min(error2.at, text2.length) : text2.length;
   }
 };
 var isUnquotedValue = ({
@@ -75250,7 +75279,7 @@ var jsonErrorMessage = ({
     return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
   }
   const char = text2[position] ?? "";
-  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
+  const where = `${String(position + 1)} \u6587\u5B57\u76EE\u306E \`${char}\``;
   if (isUnquotedValue({ text: text2, position })) {
     return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
   }
@@ -75342,7 +75371,7 @@ var common_schema_default = {
 // src/render/mark-schema.ts
 var withCommon = (schema) => ({
   ...schema,
-  $defs: common_schema_default.$defs ?? {}
+  $defs: common_schema_default.$defs
 });
 var MARK_SCHEMAS = Object.fromEntries(
   Object.entries(MARK_DEFINITIONS).flatMap(
@@ -75369,7 +75398,7 @@ var resolve3 = ({
 var childPath = ({
   path,
   key
-}) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
+}) => typeof key === "number" ? `${path}[${String(key)}]` : path === "" ? key : `${path}.${key}`;
 var show = (value) => JSON.stringify(value);
 var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(value);
 var DECIDING_KEYS = {
@@ -75399,6 +75428,8 @@ var exampleOfType = ({
       return Math.max(resolved.minimum ?? 1, 1);
     case "boolean":
       return false;
+    case void 0:
+      return null;
     default:
       return null;
   }
@@ -75422,9 +75453,9 @@ var exampleOf = ({
 var expectedInteger = (resolved) => {
   const { minimum, maximum } = resolved;
   if (minimum !== void 0 && maximum !== void 0) {
-    return `${minimum}\u301C${maximum} \u306E\u6574\u6570`;
+    return `${String(minimum)}\u301C${String(maximum)} \u306E\u6574\u6570`;
   }
-  return minimum !== void 0 ? `${minimum} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
+  return minimum !== void 0 ? `${String(minimum)} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
 };
 var expectedObject = (resolved) => {
   const keys = Object.keys(resolved.properties ?? {});
@@ -75434,7 +75465,7 @@ var expectedString = (resolved) => {
   if (resolved.pattern !== void 0 && resolved.examples?.[0] !== void 0) {
     return `\`${showChoice(resolved.examples[0])}\` \u306E\u66F8\u5F0F\u306E\u6587\u5B57`;
   }
-  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${resolved.minLength} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
+  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${String(resolved.minLength)} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
 };
 var expectedOfType = (resolved) => {
   switch (resolved.type) {
@@ -75447,9 +75478,11 @@ var expectedOfType = (resolved) => {
     case "integer":
       return expectedInteger(resolved);
     case "number":
-      return resolved.minimum !== void 0 ? `${resolved.minimum} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
+      return resolved.minimum !== void 0 ? `${String(resolved.minimum)} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
     case "boolean":
       return "`true` \u304B `false`";
+    case void 0:
+      return "\u5024";
     default:
       return "\u5024";
   }
@@ -75674,7 +75707,7 @@ var validateMarkOptions = ({
   if (name === "features") {
     for (const key of Object.keys(checked)) {
       if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
-        delete checked[key];
+        Reflect.deleteProperty(checked, key);
         result.unknownKeys.push(key);
       }
     }
@@ -75750,7 +75783,7 @@ var unappliedTableNotes = (options) => {
     if (hasColumn !== hasValue || !hasColumn && item["at"] === void 0) {
       notes.push({
         kind: "mark_option_unapplied",
-        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${String(index)}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
     }
   });
@@ -76094,7 +76127,7 @@ var readFence = ({
   if (!fence2 || fences.length > 1) {
     return {
       ok: false,
-      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${fences.length} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
+      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${String(fences.length)} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
     };
   }
   const parsed = parseDefinitionJson(fence2.content);
@@ -76102,7 +76135,7 @@ var readFence = ({
     return { ok: true, value: parsed.value };
   }
   const after = parsed.after.replaceAll("`", "'");
-  const where = `${parsed.line} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
+  const where = `${String(parsed.line)} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
   const detail = parsed.missing === "" ? `${where}\u304C\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093` : `${where}\u306B ${parsed.missing} \u304C\u3042\u308A\u307E\u305B\u3093`;
   return {
     ok: false,
@@ -76701,7 +76734,7 @@ var acceptRow = ({
   if (build6.rowIds.has(row2.id)) {
     build6.problems.push({
       file: build6.configFile,
-      where: `aliases[${rowPosition}].id`,
+      where: `aliases[${String(rowPosition)}].id`,
       kind: "duplicate_alias_row_id",
       message: `\u884C\u306E \`id\` \`${row2.id}\` \u304C\u524D\u306E\u884C\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -76714,7 +76747,7 @@ var acceptRow = ({
   if (aliasType === void 0) {
     build6.problems.push({
       file: build6.configFile,
-      where: `aliases[${rowPosition}].alias_type`,
+      where: `aliases[${String(rowPosition)}].alias_type`,
       kind: "alias_unknown_type",
       message: `\`alias_type\` \u306E \`${row2.alias_type}\` \u306F\u7A2E\u985E\u306B\u3042\u308A\u307E\u305B\u3093\u3002\`term\`\u30FB\`doc\`\u30FB\`command\`\u30FB\`url\`\u30FB\`skill\`\u30FB\`tool\`\u30FB\`path\`\u30FB\`env\`\u30FB\`avoid\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -76749,7 +76782,7 @@ var recordsOf = ({
   }
   return list3.map((...[record2, position]) => ({
     record: record2,
-    path: `${recordsKey}[${position}]`
+    path: `${recordsKey}[${String(position)}]`
   }));
 };
 var pushRequiredProblems = ({
@@ -77637,7 +77670,7 @@ var checkDocTags = ({
   }
   let valid = true;
   value.forEach((...[tag, position]) => {
-    const tagWhere = `${where}[${position}]`;
+    const tagWhere = `${where}[${String(position)}]`;
     if (typeof tag === "string") {
       if (tag === "") {
         problems.push({
@@ -77673,7 +77706,7 @@ var checkDocRelated = ({
   }
   let valid = true;
   value.forEach((...[related, position]) => {
-    const relatedWhere = `${where}[${position}]`;
+    const relatedWhere = `${where}[${String(position)}]`;
     if (typeof related === "string") {
       if (related === "") {
         problems.push({
@@ -77780,7 +77813,7 @@ var checkList = ({
   );
   const items = [];
   list3.forEach((...[item, position]) => {
-    const where = `${name}[${position}]`;
+    const where = `${name}[${String(position)}]`;
     const isCheckedItem = (value) => checkItem({ item: value, shape, where, problems });
     if (!isCheckedItem(item)) {
       return;
@@ -77813,7 +77846,7 @@ var normalizeIndex = (value) => {
   if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
-      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
+      message: `schema \u306F ${String(CURRENT_SCHEMA)} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
     });
   }
   const root2 = [];
@@ -77881,6 +77914,7 @@ var FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"];
 var isFilledString = (value) => {
   return typeof value === "string" && value !== "";
 };
+var isIndexTags = (value) => Array.isArray(value) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags: value }] }).problems.length === 0;
 var readFrontmatterMetadata = (value) => {
   if (!isRecord(value)) {
     return {};
@@ -77897,7 +77931,7 @@ var readFrontmatterMetadata = (value) => {
   if (Array.isArray(aliases) && aliases.every(isFilledString)) {
     metadata.aliases = aliases;
   }
-  if (Array.isArray(tags) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems.length === 0) {
+  if (isIndexTags(tags)) {
     metadata.tags = tags;
   }
   return metadata;
@@ -78182,7 +78216,7 @@ var readIndexWithDocuments = async (loaded) => {
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
     throw new CliError(
-      `\u7D22\u5F15 ${indexFile} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u8A2D\u5B9A\u306E index \u306E\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001\u7D22\u5F15\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      `\u7D22\u5F15 ${indexFile} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${String(reason)}\uFF09\u3002\u8A2D\u5B9A\u306E index \u306E\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001\u7D22\u5F15\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
   const indexDir = dirname3(indexPath);
@@ -78239,7 +78273,7 @@ var TS_LOADERS = {
 var fetchByUrl = async (url2) => {
   const response = await fetch(url2);
   if (!response.ok) {
-    throw new Error(`${url2} \u306F ${response.status} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`);
+    throw new Error(`${url2} \u306F ${String(response.status)} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`);
   }
   return response.text();
 };
@@ -78312,7 +78346,7 @@ var bundleModule = async ({
     return { code: code2 };
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
-    return { error: `${entry}: ${reason}` };
+    return { error: `${entry}: ${String(reason)}` };
   }
 };
 var cacheFetchText = (fetchText = fetchByUrl) => {
@@ -78418,7 +78452,7 @@ var ICONS = {
 var OWN_ICON_NAMES = /* @__PURE__ */ new Set(["wide-expand", "wide-shrink"]);
 var bundledIconNode = (name) => OWN_ICON_NAMES.has(name) ? void 0 : entryOf({ table: ICONS, key: name });
 var renderNode = ([tag, attributes]) => {
-  const attrs = Object.entries(attributes).filter(([, value]) => value !== void 0).map(([name, value]) => ` ${name}="${value}"`).join("");
+  const attrs = Object.entries(attributes).filter(([, value]) => value !== void 0).map(([name, value]) => ` ${name}="${String(value)}"`).join("");
   return `<${tag}${attrs}></${tag}>`;
 };
 var iconSvg = (name) => {
@@ -78464,14 +78498,14 @@ var renderFootnoteRef = ({
   afterRef = false
 }) => {
   const names2 = KINDS[kind];
-  const tipId = `${names2.tipId}${number4}-${refIndex}`;
-  const label = `${names2.label} ${number4}`;
+  const tipId = `${names2.tipId}${String(number4)}-${String(refIndex)}`;
+  const label = `${names2.label} ${String(number4)}`;
   const linked = hasLink(bodies);
   const pointer = linked ? `aria-details="${tipId}"` : `aria-describedby="${tipId}"`;
   const role = linked ? `role="group" aria-label="${label}"` : 'role="tooltip"';
   const classes = `mdmark-fn-ref${names2.refClass}${below ? " is-below" : ""}${afterRef ? " is-after-ref" : ""}`;
   const items = bodies.map((body) => `${FOOTNOTE_BODY_OPEN}${body}</span>`).join("");
-  return `<sup class="${classes}"><a class="mdmark-fn-link" id="${names2.refId}${number4}-${refIndex}" href="#${names2.itemId}${number4}" ${pointer}><span class="mdmark-visually-hidden">${names2.label} </span>${number4}</a><span class="mdmark-fn-tip" id="${tipId}" ${role}><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">${label}</span>${items}</span></span></sup>`;
+  return `<sup class="${classes}"><a class="mdmark-fn-link" id="${names2.refId}${String(number4)}-${String(refIndex)}" href="#${names2.itemId}${String(number4)}" ${pointer}><span class="mdmark-visually-hidden">${names2.label} </span>${String(number4)}</a><span class="mdmark-fn-tip" id="${tipId}" ${role}><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">${label}</span>${items}</span></span></sup>`;
 };
 var renderBackLink = ({
   label: name,
@@ -78481,7 +78515,7 @@ var renderBackLink = ({
   ref
 }) => {
   const several = count > 1;
-  const label = several ? `\u672C\u6587\u306E${name} ${number4} \u306E ${index + 1} \u3064\u76EE\u306E\u53C2\u7167\u3078\u623B\u308B` : `\u672C\u6587\u306E${name} ${number4} \u3078\u623B\u308B`;
+  const label = several ? `\u672C\u6587\u306E${name} ${String(number4)} \u306E ${String(index + 1)} \u3064\u76EE\u306E\u53C2\u7167\u3078\u623B\u308B` : `\u672C\u6587\u306E${name} ${String(number4)} \u3078\u623B\u308B`;
   const letter = several ? BACK_LETTERS[index] ?? String(index + 1) : "";
   const owner = ref.owner === void 0 ? "" : ` data-note-owner="${escapeHtml2(ref.owner)}"`;
   return `<a class="mdmark-fn-back" href="${escapeHtml2(ref.href)}"${owner} aria-label="${label}">${iconSvg("corner-up-left")}${letter}</a>`;
@@ -78496,8 +78530,8 @@ var renderFootnotes = ({
     return "";
   }
   const lis = items.map(({ number: number4, html, refCount, refs }) => {
-    const targets = refs ?? Array.from({ length: refCount }, (...[_, index]) => ({
-      href: `#${names2.refId}${number4}-${index}`
+    const targets = refs ?? Array.from({ length: refCount }, (...[, index]) => ({
+      href: `#${names2.refId}${String(number4)}-${String(index)}`
     }));
     const backs = targets.map(
       (...[ref, index]) => renderBackLink({
@@ -78510,9 +78544,9 @@ var renderFootnotes = ({
     ).join("");
     const at = html.lastIndexOf("</p>");
     const body = at < 0 ? `${html} ${backs}` : `${html.slice(0, at)} ${backs}${html.slice(at)}`;
-    return `<li class="mdmark-fn-item" id="${names2.itemId}${number4}">${body}</li>`;
+    return `<li class="mdmark-fn-item" id="${names2.itemId}${String(number4)}">${body}</li>`;
   }).join("");
-  return `<details class="mdmark-footnotes${names2.listClass}"${open2 ? " open" : ""}><summary>${names2.label}\uFF08${items.length} \u4EF6\uFF09</summary><ol class="mdmark-footnotes-list">${lis}</ol></details>`;
+  return `<details class="mdmark-footnotes${names2.listClass}"${open2 ? " open" : ""}><summary>${names2.label}\uFF08${String(items.length)} \u4EF6\uFF09</summary><ol class="mdmark-footnotes-list">${lis}</ol></details>`;
 };
 
 // src/footnote/footnote.syntax.ts
@@ -78677,7 +78711,7 @@ var pushReference = ({
   const footnotes = footnoteStateOf(renderEnvOf(state.env));
   const note = footnotes.notes[id];
   if (note === void 0) {
-    throw new Error(`\u811A\u6CE8\u306E\u756A\u53F7\u304C\u7121\u3044: ${id}`);
+    throw new Error(`\u811A\u6CE8\u306E\u756A\u53F7\u304C\u7121\u3044: ${String(id)}`);
   }
   const token = state.push(REF, "", 0);
   token.meta = {
@@ -78851,7 +78885,7 @@ var inlineDefinition = ({
   note,
   id
 }) => {
-  const key = `${INLINE_KEY_PREFIX}${id}`;
+  const key = `${INLINE_KEY_PREFIX}${String(id)}`;
   envOf(state).mdmarkFootnotes?.definitions.set(key, null);
   const open2 = new state.Token(DEF_OPEN, "", 1);
   open2.meta = { key, first: true, source: "" };
@@ -78975,7 +79009,7 @@ var renderReference = ({
   const { id, refIndex } = metaOf({ token, is: isReferenceMeta });
   const note = env.mdmarkFootnotes?.notes[id];
   if (note === void 0) {
-    throw new Error(`\u811A\u6CE8\u306E\u756A\u53F7\u304C\u7121\u3044: ${id}`);
+    throw new Error(`\u811A\u6CE8\u306E\u756A\u53F7\u304C\u7121\u3044: ${String(id)}`);
   }
   const { bodies } = footnoteBodies({ md, env, note });
   const html = renderFootnoteRef({ number: id + 1, refIndex, bodies });
@@ -79050,8 +79084,8 @@ var useFootnotes = (parser5) => {
     "mdmark_footnote_ref",
     (...[state, silent]) => readFootnoteReference({ state, silent })
   );
-  parser5.renderer.rules[LIST] = (...[_tokens, _index, _options, env]) => renderList({ md: parser5, env: renderEnvOf(env) });
-  parser5.renderer.rules[REF] = (...[tokens, index, _options, env]) => {
+  parser5.renderer.rules[LIST] = (...[, , , env]) => renderList({ md: parser5, env: renderEnvOf(env) });
+  parser5.renderer.rules[REF] = (...[tokens, index, , env]) => {
     const token = tokens[index];
     if (token === void 0) {
       throw new Error("\u811A\u6CE8\u306E\u53C2\u7167\u306E\u30C8\u30FC\u30AF\u30F3\u304C\u7121\u3044");
@@ -79075,7 +79109,7 @@ var slugify2 = ({
     return base;
   }
   used.set(base, count + 1);
-  return `${base}-${count + 1}`;
+  return `${base}-${String(count + 1)}`;
 };
 var HEADING_NAME_PATTERN = /^(.*\S)\s+\{#([^\s}]+)\}$/su;
 var splitHeadingName = (text2) => {
@@ -79153,8 +79187,8 @@ var assignHeadingIds = (state) => {
       state,
       index: state.tokens.indexOf(entry.open),
       warning: {
-        mark: `{#${entry.name}}`,
-        message: `\u898B\u51FA\u3057\u306E\u540D\u524D \`${entry.name}\` \u304C\u307B\u304B\u306E\u898B\u51FA\u3057\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u5225\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+        mark: `{#${String(entry.name)}}`,
+        message: `\u898B\u51FA\u3057\u306E\u540D\u524D \`${String(entry.name)}\` \u304C\u307B\u304B\u306E\u898B\u51FA\u3057\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u5225\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
         source: entry.open
       }
     });
@@ -79215,10 +79249,10 @@ var renderTabs = ({
 }) => {
   const mounted = selected !== void 0;
   const tablist = mounted ? `<div class="mdmark-tablist" role="tablist">${titles.map(
-    (...[title2, index]) => `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml2(id)}-tab-${index}" aria-controls="${escapeHtml2(id)}-panel-${index}" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}">${withoutLinks(title2)}</button>`
+    (...[title2, index]) => `<button class="mdmark-tab" type="button" role="tab" id="${escapeHtml2(id)}-tab-${String(index)}" aria-controls="${escapeHtml2(id)}-panel-${String(index)}" aria-selected="${String(index === selected)}" tabindex="${String(index === selected ? 0 : -1)}">${withoutLinks(title2)}</button>`
   ).join("")}</div>` : "";
   const body = panels.map((...[panel, index]) => {
-    const attributes = mounted ? ` role="tabpanel" id="${escapeHtml2(id)}-panel-${index}" aria-labelledby="${escapeHtml2(id)}-tab-${index}"${index === selected ? "" : " hidden"}` : "";
+    const attributes = mounted ? ` role="tabpanel" id="${escapeHtml2(id)}-panel-${String(index)}" aria-labelledby="${escapeHtml2(id)}-tab-${String(index)}"${index === selected ? "" : " hidden"}` : "";
     return `<div class="mdmark-tab-panel"${attributes}><p class="mdmark-tab-title">${titles[index] ?? ""}</p>${panel}</div>`;
   }).join("");
   const groupAttribute = group === void 0 ? "" : ` data-group="${escapeHtml2(group)}"`;
@@ -79237,7 +79271,7 @@ var renderTabs = ({
 // src/table/table-tree.logic.ts
 var splitKeyPath = (path) => {
   const names2 = path.split(".").filter((name) => name !== "");
-  const parents = names2.slice(0, -1).map((...[_, index]) => names2.slice(0, index + 1).join("."));
+  const parents = names2.slice(0, -1).map((...[, index]) => names2.slice(0, index + 1).join("."));
   return { names: names2, parents };
 };
 var firstPositions = (keys) => {
@@ -79395,14 +79429,14 @@ var yamlLinePaths = (lines) => {
 var renderRawToggle = (shown) => `<button class="mdmark-raw-toggle" type="button" aria-label="\u8868\u3067\u8868\u793A" title="\u8868\u3067\u8868\u793A"${shown ? "" : " hidden"}>${iconSvg("table")}</button>`;
 var resizeValueAttributes = (width) => {
   const value = width === void 0 ? 0 : Math.round(width);
-  const text2 = width === void 0 ? "\u81EA\u52D5" : `${value}px`;
-  return ` aria-valuenow="${value}" aria-valuetext="${text2}" aria-valuemin="${value}" aria-valuemax="${value}"`;
+  const text2 = width === void 0 ? "\u81EA\u52D5" : `${String(value)}px`;
+  return ` aria-valuenow="${String(value)}" aria-valuetext="${text2}" aria-valuemin="${String(value)}" aria-valuemax="${String(value)}"`;
 };
 var plainText2 = (html) => {
   return html.replace(/<[^>]*>/g, "").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&");
 };
 var drawerId = ({ id, column }) => {
-  return `${id}-drawer-${column}`;
+  return `${id}-drawer-${String(column)}`;
 };
 var renderFilterFields = ({
   filter: filter2,
@@ -79443,7 +79477,7 @@ var renderFilterMatch = ({
   const button = ({
     match,
     text: text2
-  }) => `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${matchOption === match}">${text2}</button>`;
+  }) => `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${String(matchOption === match)}">${text2}</button>`;
   return `<div class="mdmark-filter-match" role="group" aria-label="${escapeHtml2(label)}\u306E\u7D5E\u308A\u8FBC\u307F\u306E\u65B9\u6CD5">${button({ match: "any", text: "\u3069\u308C\u304B\u3092\u542B\u3080" })}${button({ match: "all", text: "\u5168\u3066\u3092\u542B\u3080" })}</div>`;
 };
 var renderDateFields = (value) => {
@@ -79581,7 +79615,7 @@ var renderColumnTitle = (parts) => {
 var renderFilterButton = (parts) => {
   const { options, escapedLabel, controls } = parts;
   const { active = false, open: open2 = false } = options;
-  return `<button class="mdmark-filter${active ? " is-active" : ""}" type="button" aria-label="\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080" aria-expanded="${open2}" aria-controls="${controls}"><span class="mdmark-visually-hidden">${active ? "\uFF08\u7D5E\u308A\u8FBC\u307F\u4E2D\uFF09" : ""}</span></button>`;
+  return `<button class="mdmark-filter${active ? " is-active" : ""}" type="button" aria-label="\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080" aria-expanded="${String(open2)}" aria-controls="${controls}"><span class="mdmark-visually-hidden">${active ? "\uFF08\u7D5E\u308A\u8FBC\u307F\u4E2D\uFF09" : ""}</span></button>`;
 };
 var renderPinButton = (parts) => {
   const { options, escapedLabel } = parts;
@@ -79596,12 +79630,12 @@ var renderPinButton = (parts) => {
     mode: pinMode,
     unpinned: pinUnpinned
   });
-  return `<button class="mdmark-pin${pinUnpinned ? " is-unpinned" : ""}" type="button" aria-label="${pinLabel}"${pinUnpinned ? ` title="${pinLabel}"` : ""} aria-pressed="${pinPressed}"${pinVisible ? "" : " hidden"}></button>`;
+  return `<button class="mdmark-pin${pinUnpinned ? " is-unpinned" : ""}" type="button" aria-label="${pinLabel}"${pinUnpinned ? ` title="${pinLabel}"` : ""} aria-pressed="${String(pinPressed)}"${pinVisible ? "" : " hidden"}></button>`;
 };
 var renderFilterDrawer = (parts) => {
   const { options, kind, escapedLabel, controls } = parts;
   const open2 = options.open ?? false;
-  return `<div class="mdmark-filter-drawer" id="${controls}" role="dialog" aria-label="\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080" data-filter-kind="${kind}" data-column="${options.column}"${open2 ? "" : " hidden"}><p class="mdmark-filter-title">\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080</p>${renderFilterFields(options)}<button class="mdmark-filter-clear" type="button">\u7D5E\u308A\u8FBC\u307F\u3092\u89E3\u9664</button></div>`;
+  return `<div class="mdmark-filter-drawer" id="${controls}" role="dialog" aria-label="\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080" data-filter-kind="${kind}" data-column="${String(options.column)}"${open2 ? "" : " hidden"}><p class="mdmark-filter-title">\u300C${escapedLabel}\u300D\u3067\u7D5E\u308A\u8FBC\u3080</p>${renderFilterFields(options)}<button class="mdmark-filter-clear" type="button">\u7D5E\u308A\u8FBC\u307F\u3092\u89E3\u9664</button></div>`;
 };
 var isActive = (value) => {
   return Boolean(
@@ -79686,7 +79720,7 @@ var sortedIndexes = ({
   arrayValues
 }) => {
   const rows = rowsOption ?? [];
-  const indexes = rows.map((...[_, index]) => index);
+  const indexes = rows.map((...[, index]) => index);
   const sort = sortOption;
   if (!sort) {
     return indexes;
@@ -79835,14 +79869,14 @@ var tableMenuLabel = ({
   count,
   hidden
 }) => {
-  const name = hidden > 0 ? `\u8868\u306E\u30E1\u30CB\u30E5\u30FC\u30FB${hidden} \u5217\u3092\u975E\u8868\u793A` : "\u8868\u306E\u30E1\u30CB\u30E5\u30FC";
-  return count ? `${name}\uFF08${count.shown} / ${count.total} \u4EF6\uFF09` : name;
+  const name = hidden > 0 ? `\u8868\u306E\u30E1\u30CB\u30E5\u30FC\u30FB${String(hidden)} \u5217\u3092\u975E\u8868\u793A` : "\u8868\u306E\u30E1\u30CB\u30E5\u30FC";
+  return count ? `${name}\uFF08${String(count.shown)} / ${String(count.total)} \u4EF6\uFF09` : name;
 };
 var renderTableMenuButtonContent = ({
   copyState,
   hidden
 }) => {
-  return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${hidden}</span>`;
+  return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${String(hidden)}</span>`;
 };
 var renderTableMenu = ({
   openMenu,
@@ -79939,7 +79973,7 @@ var renderMenuButton = ({
     count: state.counting ? { shown, total } : void 0,
     hidden
   });
-  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${state.expanded}" aria-controls="${escapeHtml2(tableMenuId(id))}" title="\u8868\u306E\u30E1\u30CB\u30E5\u30FC" aria-label="${label}">${renderTableMenuButtonContent({ copyState, hidden })}</button>`;
+  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${String(state.expanded)}" aria-controls="${escapeHtml2(tableMenuId(id))}" title="\u8868\u306E\u30E1\u30CB\u30E5\u30FC" aria-label="${label}">${renderTableMenuButtonContent({ copyState, hidden })}</button>`;
 };
 var renderMenuPanel = ({
   options,
@@ -79948,7 +79982,7 @@ var renderMenuPanel = ({
 }) => {
   const { id, shown, total } = options;
   const { calcs, shownCalcs, counting, settings, totaling, copying, raw } = state;
-  const count = counting ? `<p class="mdmark-table-count">${shown} / ${total} \u4EF6\u3092\u8868\u793A</p>` : "";
+  const count = counting ? `<p class="mdmark-table-count">${String(shown)} / ${String(total)} \u4EF6\u3092\u8868\u793A</p>` : "";
   const hiddenCalcs = calcs.filter((calc) => !shownCalcs.has(calc)).length;
   const items = [
     settings ? menuItem({
@@ -79960,15 +79994,15 @@ var renderMenuPanel = ({
     totaling ? `${menuItem({
       action: "totals",
       icon: "sigma",
-      text: `\u96C6\u8A08<span class="mdmark-visually-hidden">${hiddenCalcs > 0 ? `\uFF08${hiddenCalcs} \u4EF6\u3092\u975E\u8868\u793A\u306B\u3057\u3066\u3044\u307E\u3059\uFF09` : ""}</span>`,
-      attributes: ` aria-expanded="${options.openTotals === true}" aria-controls="${escapeHtml2(totalsMenuId(id))}"`,
+      text: `\u96C6\u8A08<span class="mdmark-visually-hidden">${hiddenCalcs > 0 ? `\uFF08${String(hiddenCalcs)} \u4EF6\u3092\u975E\u8868\u793A\u306B\u3057\u3066\u3044\u307E\u3059\uFF09` : ""}</span>`,
+      attributes: ` aria-expanded="${String(options.openTotals === true)}" aria-controls="${escapeHtml2(totalsMenuId(id))}"`,
       active: hiddenCalcs > 0
     })}${renderTotalsMenu({ id, calcs, shownCalcs, open: options.openTotals })}` : "",
     copying ? `${menuItem({
       action: "copy",
       icon: "copy",
       text: "\u8868\u3092\u30B3\u30D4\u30FC",
-      attributes: ` aria-expanded="${options.openCopy === true}" aria-controls="${escapeHtml2(copyMenuId(id))}"`
+      attributes: ` aria-expanded="${String(options.openCopy === true)}" aria-controls="${escapeHtml2(copyMenuId(id))}"`
     })}${renderCopyMenu({ id, open: options.openCopy })}` : "",
     raw ? menuItem({ action: "raw", icon: "code-xml", text: "\u5143\u306E CSV \u3092\u8868\u793A" }) : ""
   ].join("");
@@ -79995,7 +80029,7 @@ var renderSettingsPanel = ({
   return renderTableSettings({
     id,
     columns: labels,
-    order: order ?? labels.map((...[_, index]) => index),
+    order: order ?? labels.map((...[, index]) => index),
     hidden: [...new Set(hiddenColumns)],
     features: features.filter(
       (feature) => feature === "columns" || feature === "reorder"
@@ -80130,8 +80164,8 @@ var renderSettingsItem = ({
   const grip = reordering ? `<button class="mdmark-table-settings-grip" type="button" aria-label="\u300C${escapeHtml2(name)}\u300D\u306E\u5217\u3092\u4E26\u3079\u66FF\u3048\u308B" aria-describedby="${escapeHtml2(noteId)}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>` : "";
   const isHidden = options.hidden.includes(column);
   const narrow = (options.narrowHidden ?? []).includes(column);
-  const eye = !showing ? "" : narrow ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml2(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>` : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="\u300C${escapeHtml2(name)}\u300D\u3092${isHidden ? "\u8868\u793A" : "\u96A0\u3059"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
-  return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${column}" data-name="${escapeHtml2(name)}" data-place="${escapeHtml2(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml2(name)}</span>${eye}</li>`;
+  const eye = !showing ? "" : narrow ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml2(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>` : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${String(isHidden)}" aria-label="\u300C${escapeHtml2(name)}\u300D\u3092${isHidden ? "\u8868\u793A" : "\u96A0\u3059"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
+  return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${String(column)}" data-name="${escapeHtml2(name)}" data-place="${escapeHtml2(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml2(name)}</span>${eye}</li>`;
 };
 var settingsDraggingClass = ({
   dragging,
@@ -80174,12 +80208,12 @@ var renderTreeTools = ({
   switch (kind) {
     case "toggle": {
       const label = `${escapeHtml2(path)} \u3092${expanded ? "\u7573\u3080" : "\u958B\u304F"}`;
-      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
+      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${String(expanded)}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
     }
     case "copy":
       return `<button class="mdmark-tree-copy" type="button" aria-label="\u5168\u4F53\u306E\u30D1\u30B9\u3092\u30B3\u30D4\u30FC" title="\u5168\u4F53\u306E\u30D1\u30B9\u3092\u30B3\u30D4\u30FC">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
     case "example":
-      return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml2(controls)}">${expanded ? "\u898B\u672C\u3092\u96A0\u3059" : "\u898B\u672C\u3092\u8868\u793A"}</button>`;
+      return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${String(expanded)}" aria-controls="${escapeHtml2(controls)}">${expanded ? "\u898B\u672C\u3092\u96A0\u3059" : "\u898B\u672C\u3092\u8868\u793A"}</button>`;
     default: {
       const unknown2 = kind;
       throw new Error(`\u77E5\u3089\u306A\u3044\u30DC\u30BF\u30F3: ${String(unknown2)}`);
@@ -80199,7 +80233,7 @@ var renderTotalRows = ({
     (calc) => totals.some((total) => total.calc === calc)
   ).map((calc) => {
     const own2 = totals.filter((total) => total.calc === calc);
-    const cells = Array.from({ length: columns }, (...[_, column]) => {
+    const cells = Array.from({ length: columns }, (...[, column]) => {
       const total = own2.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
       const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml2(labels[column] ?? "")}"`;
@@ -80269,7 +80303,7 @@ var renderAddInput = ({
   const error2 = errorArg === "" ? "" : `<span class="mdmark-table-add-error" id="${escapeHtml2(errorId)}">${escapeHtml2(errorArg)}</span>`;
   const keyField = `<div class="mdmark-table-add-field mdmark-table-add-key-field"><label class="mdmark-table-add-label">${escapeHtml2(keyTitle)}<input class="mdmark-table-add-key" type="text" value="${escapeHtml2(key)}"${invalid3}></label>${error2}</div>`;
   const fields = fieldsArg.map(
-    (...[field, index]) => `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml2(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${index}" value="${escapeHtml2(field.value)}"></label></div>`
+    (...[field, index]) => `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml2(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${String(index)}" value="${escapeHtml2(field.value)}"></label></div>`
   ).join("");
   const actions = `<div class="mdmark-table-add-actions"><button class="mdmark-table-add-cancel" type="button" data-add-action="cancel">\u30AD\u30E3\u30F3\u30BB\u30EB</button><button class="mdmark-table-add-submit" type="button" data-add-action="submit">\u8FFD\u52A0</button></div>`;
   return `<div class="mdmark-table-add-input" role="group" aria-label="\u884C\u3092\u8FFD\u52A0\u3059\u308B">${keyField}${fields}${actions}</div>`;
@@ -80290,10 +80324,10 @@ var renderTablePager = ({
   const rangeText = total === 0 ? "0 \u4EF6" : `${groupDigits(total)} \u4EF6\u4E2D ${groupDigits(range2.first)}\u301C${groupDigits(range2.last)} \u4EF6`;
   const current = groupDigits(range2.page);
   const pages = groupDigits(range2.pages);
-  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${range2.page <= 1}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">\u524D\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u524D\u3078</span></button>`;
-  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${range2.page >= range2.pages}"><span class="mdmark-table-pager-label">\u6B21\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u6B21\u3078</span>${iconSvg("chevron-right")}</button>`;
+  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${String(range2.page <= 1)}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">\u524D\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u524D\u3078</span></button>`;
+  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${String(range2.page >= range2.pages)}"><span class="mdmark-table-pager-label">\u6B21\u3078</span><span class="mdmark-table-pager-tip" aria-hidden="true">\u6B21\u3078</span>${iconSvg("chevron-right")}</button>`;
   const position = `<span class="mdmark-table-pager-page"><span aria-hidden="true">${current} / ${pages}</span><span class="mdmark-visually-hidden">${pages} \u30DA\u30FC\u30B8\u4E2D ${current} \u30DA\u30FC\u30B8\u76EE</span></span>`;
-  return `<div class="mdmark-table-pager" role="group" aria-label="\u8868\u306E\u30DA\u30FC\u30B8" data-page="${range2.page}" data-page-size="${pageSize}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
+  return `<div class="mdmark-table-pager" role="group" aria-label="\u8868\u306E\u30DA\u30FC\u30B8" data-page="${String(range2.page)}" data-page-size="${String(pageSize)}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
 };
 var renderAddRow = () => {
   return `<div class="mdmark-table-add"><button class="mdmark-table-add-button" type="button">${iconSvg("plus")}\u884C\u8FFD\u52A0</button></div>`;
@@ -80302,7 +80336,7 @@ var cellEditorLabel = ({
   column,
   rowNumber
 }) => {
-  return `${column}\uFF08${rowNumber} \u884C\u76EE\uFF09\u3092\u7DE8\u96C6\u3059\u308B`;
+  return `${column}\uFF08${String(rowNumber)} \u884C\u76EE\uFF09\u3092\u7DE8\u96C6\u3059\u308B`;
 };
 var isCheckValue = (text2) => {
   return text2 === "true" || text2 === "false";
@@ -80316,7 +80350,7 @@ var renderTableBody = ({
   const menuParts = (shown) => renderTableMenu(tableMenuOptionsOf({ context, shown }));
   if (menuParts(rows.length).button !== "") {
     context.menuSpace = lastShownColumn({
-      order: options.order ?? columns.map((...[_, index]) => index),
+      order: options.order ?? columns.map((...[, index]) => index),
       hidden: /* @__PURE__ */ new Set([...hidden, ...context.narrowHidden])
     });
   }
@@ -80337,7 +80371,7 @@ var renderTableBody = ({
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
   const spanOf = mergeSpanOf({ context, shownOrder });
   const body = order.map((rowIndex) => renderBodyRow({ context, place: { rowIndex, spanOf } })).join("");
-  const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${columns.length - hidden.size}">\u4E00\u81F4\u3059\u308B\u884C\u304C\u3042\u308A\u307E\u305B\u3093</td></tr>`;
+  const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${String(columns.length - hidden.size)}">\u4E00\u81F4\u3059\u308B\u884C\u304C\u3042\u308A\u307E\u305B\u3093</td></tr>`;
   const footer = renderBodyFooter({ context, shownRows });
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback }) : "";
@@ -80377,7 +80411,7 @@ var pinStateOf = ({
   pinMode
 }) => {
   const pinned = new Set(
-    overflow ? pinnedOption ?? Array.from({ length: rowHeader ?? 0 }, (...[_, index]) => index) : []
+    overflow ? pinnedOption ?? Array.from({ length: rowHeader ?? 0 }, (...[, index]) => index) : []
   );
   const unpinned = new Set(overflow ? unpinnedOption ?? [] : []);
   let pinnedEdge = -1;
@@ -80431,7 +80465,7 @@ var rowKeyAttributes = ({
   const key = options.rowKeys?.[rowIndex];
   const pressable = key !== void 0 && options.pressable === true;
   const keyAttribute = key === void 0 ? "" : ` data-key="${escapeHtml2(key)}"`;
-  const tabindex = pressable ? ` tabindex="${rowIndex === (options.focusRow ?? 0) ? 0 : -1}"` : "";
+  const tabindex = pressable ? ` tabindex="${String(rowIndex === (options.focusRow ?? 0) ? 0 : -1)}"` : "";
   const selected = options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
   return `${keyAttribute}${rowClassAttribute({ options, rowIndex, pressable })}${tabindex}${selected}`;
 };
@@ -80613,11 +80647,11 @@ var headWidthStyle = ({
   const autoWidth = context.autoWidthOf.get(index);
   const declarations = [
     ...width === void 0 ? [] : [
-      `width:${width}px`,
-      `min-width:${width}px`,
-      `--mdmark-column-min-width:${width}px`
+      `width:${String(width)}px`,
+      `min-width:${String(width)}px`,
+      `--mdmark-column-min-width:${String(width)}px`
     ],
-    ...autoWidth === void 0 || width !== void 0 ? [] : [`--mdmark-auto-width:${autoWidth}px`]
+    ...autoWidth === void 0 || width !== void 0 ? [] : [`--mdmark-auto-width:${String(autoWidth)}px`]
   ];
   return declarations.length === 0 ? "" : ` style="${declarations.join(";")}"`;
 };
@@ -80851,7 +80885,7 @@ var mergeAttributes = ({
   const merge2 = context.mergeColumns.indexOf(index);
   const span = merge2 >= 0 ? spans?.[merge2] : void 0;
   return {
-    spanAttribute: span !== void 0 && span > 1 ? ` rowspan="${span}"` : "",
+    spanAttribute: span !== void 0 && span > 1 ? ` rowspan="${String(span)}"` : "",
     mergedHidden: span === 0 && !context.hidden.has(index) ? " hidden" : ""
   };
 };
@@ -80937,7 +80971,7 @@ var autoWidthAttribute = (autoWidthOf) => {
     (...[sum, width]) => sum + width,
     0
   );
-  return ` data-auto-width style="--mdmark-auto-table-width:${autoTotal}px"`;
+  return ` data-auto-width style="--mdmark-auto-table-width:${String(autoTotal)}px"`;
 };
 var reorderCellsHtml = ({
   html,
@@ -80962,13 +80996,13 @@ var headGroupsOf = (headRows) => {
       (row2) => row2.map((cell2) => cell2.column + (cell2.colspan ?? 1))
     )
   );
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     for (let row2 = bottom - 1; row2 >= 0; row2 -= 1) {
       const cell2 = headRows[row2]?.find(
         (candidate) => (candidate.colspan ?? 1) > 1 && candidate.column <= column && column < candidate.column + (candidate.colspan ?? 1) && row2 + (candidate.rowspan ?? 1) - 1 < bottom
       );
       if (cell2) {
-        return `${row2}:${cell2.column}`;
+        return `${String(row2)}:${String(cell2.column)}`;
       }
     }
     return void 0;
@@ -80979,7 +81013,9 @@ var headGroupLabelsOf = (headRows) => {
   headRows.forEach((...[row2, index]) => {
     for (const cell2 of row2) {
       if ((cell2.colspan ?? 1) > 1) {
-        labels[`${index}:${cell2.column}`] = plainText2(cell2.html);
+        labels[`${String(index)}:${String(cell2.column)}`] = plainText2(
+          cell2.html
+        );
       }
     }
   });
@@ -81015,7 +81051,7 @@ var renderTreeTable = ({
     /<th>(?![\s\S]*<th>)/,
     '<th class="mdmark-th-menu-space">'
   );
-  const table2 = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${tree}"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="\u8868"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
+  const table2 = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${String(tree)}"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="\u8868"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
   const example = options.example;
   if (!example) {
     return table2;
@@ -81197,7 +81233,7 @@ var treeContextOf = ({
       [...hits].flatMap((path) => [path, ...treeAncestorsOf(path)])
     ),
     shownColumns: columns.flatMap(
-      (...[_, column]) => column === required2 ? [] : [column]
+      (...[, column]) => column === required2 ? [] : [column]
     )
   };
 };
@@ -81240,7 +81276,7 @@ var renderTreeRow = ({
     ...plan.hasChildren ? ["has-children"] : []
   ].join(" ");
   return {
-    html: `<tr class="${classes}" data-path="${escapeHtml2(plan.path)}" data-parent="${escapeHtml2(plan.parent)}" data-depth="${plan.depth}" aria-selected="${plan.path === selected}"${hidden ? " hidden" : ""}>${cells}</tr>`,
+    html: `<tr class="${classes}" data-path="${escapeHtml2(plan.path)}" data-parent="${escapeHtml2(plan.parent)}" data-depth="${String(plan.depth)}" aria-selected="${String(plan.path === selected)}"${hidden ? " hidden" : ""}>${cells}</tr>`,
     counted: !hidden && !plan.virtual
   };
 };
@@ -81289,7 +81325,7 @@ var activateTreeGuide = ({
 var markTreeHit = ({ key, word }) => {
   return key.replace(
     /(<span class="mdmark-tree-name" tabindex="0">)([^<]*)(<\/span>)/,
-    (...[_whole, ...groups]) => {
+    (...[, ...groups]) => {
       const [open2 = "", text2 = "", close = ""] = groups;
       const at = text2.toLowerCase().indexOf(word);
       return at < 0 ? `${open2}${text2}${close}` : `${open2}${text2.slice(0, at)}<mark class="mdmark-tree-hit">${text2.slice(at, at + word.length)}</mark>${text2.slice(at + word.length)}${close}`;
@@ -81359,7 +81395,7 @@ var renderHeadRows = ({
       );
       const rowspan = cell2.rowspan ?? 1;
       const colspan = cell2.colspan ?? 1;
-      const spans = `${rowspan > 1 ? ` rowspan="${rowspan}"` : ""}${colspan > 1 ? ` colspan="${colspan}"` : ""}`;
+      const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${colspan > 1 ? ` colspan="${String(colspan)}"` : ""}`;
       const scope = colspan > 1 ? "colgroup" : "col";
       if (column >= 0) {
         return headCell({
@@ -81889,7 +81925,7 @@ var featureAttributes = ({
   return `${listAttribute({
     name: "filter",
     values: filters.map(
-      (filter2) => filter2.match === void 0 ? `${filter2.column}:${filter2.kind}` : `${filter2.column}:${filter2.kind}:${filter2.match}`
+      (filter2) => filter2.match === void 0 ? `${String(filter2.column)}:${filter2.kind}` : `${String(filter2.column)}:${filter2.kind}:${filter2.match}`
     )
   })}${filterOptionsAttribute(filters)}${listAttribute({ name: "array-columns", values: arrayColumns ?? [] })}${listAttribute({ name: "hide", values: hide2 })}${listAttribute(
     {
@@ -81970,7 +82006,7 @@ var featureAttributes = ({
         selectedRow,
         addInput,
         arrayValues
-      }).map((total) => `${total.column}:${total.calc}`)
+      }).map((total) => `${String(total.column)}:${total.calc}`)
     }
   )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}`;
 };
@@ -81985,7 +82021,7 @@ var columnAttributes = ({
   valignTop
 }) => {
   const ranges = widthRanges ?? [];
-  const tree = treeOption !== void 0 ? ` data-tree="${treeOption}"` : "";
+  const tree = treeOption !== void 0 ? ` data-tree="${String(treeOption)}"` : "";
   return `${listAttribute({ name: "check", values: check2 ?? [] })}${tree}${listAttribute(
     { name: "merge-columns", values: mergeColumns ?? [] }
   )}${listAttribute({ name: "long", values: long ?? [] })}${listAttribute({
@@ -81993,12 +82029,14 @@ var columnAttributes = ({
     values: noSort ?? []
   })}${listAttribute({
     name: "narrow-hide",
-    values: (narrowHide ?? []).map((item) => `${item.column}:${item.maxWidth}`)
+    values: (narrowHide ?? []).map(
+      (item) => `${String(item.column)}:${String(item.maxWidth)}`
+    )
   })}${listAttribute({ name: "valign-top", values: valignTop ?? [] })}${listAttribute(
     {
       name: "width",
       values: ranges.map(
-        (range2) => `${range2.column}:${range2.min ?? ""}-${range2.max ?? ""}`
+        (range2) => `${String(range2.column)}:${String(range2.min ?? "")}-${String(range2.max ?? "")}`
       )
     }
   )}`;
@@ -82171,7 +82209,7 @@ var wrapCollapse = ({
   if (collapse === "none") {
     return content;
   }
-  const title = options.title ?? `\u8868\uFF08${options.rows?.length ?? options.rowCount ?? 0} \u884C\uFF09`;
+  const title = options.title ?? `\u8868\uFF08${String(options.rows?.length ?? options.rowCount ?? 0)} \u884C\uFF09`;
   return `<details class="mdmark-table-details"${collapse === "open" ? " open" : ""}><summary>${escapeHtml2(title)}</summary>${content}</details>`;
 };
 var renderCsvTable = (parts) => {
@@ -82190,7 +82228,7 @@ var hideTableOf = (inner) => {
   ) : inner.replace(/^<table(?=[\s>])/, "<table hidden");
   return hiddenTable.replace(
     /<button class="mdmark-table-menu(?=[\s"])/,
-    (tag) => `${tag.replace("<button", "<button hidden")}`
+    (tag) => tag.replace("<button", "<button hidden")
   );
 };
 
@@ -82205,7 +82243,7 @@ var mergeWarning = ({
 }) => {
   return {
     label,
-    message: `${row2 + 1} \u884C\u76EE\u306E ${column + 1} \u5217\u76EE\u306F\u3001${reason}\u3002\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+    message: `${String(row2 + 1)} \u884C\u76EE\u306E ${String(column + 1)} \u5217\u76EE\u306F\u3001${reason}\u3002\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
   };
 };
 var sourceOf = ({
@@ -82305,13 +82343,13 @@ var headerGroupsOf = ({
 }) => {
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     for (let row2 = bottom - 1; row2 >= 0; row2 -= 1) {
       const cells = plan.cells[row2] ?? [];
       for (const [start, cell2] of cells.entries()) {
         const covers = cell2.merged === void 0 && cell2.colspan > 1 && start <= column && column < start + cell2.colspan && row2 + cell2.rowspan - 1 < bottom;
         if (covers) {
-          return `${row2}:${start}`;
+          return `${String(row2)}:${String(start)}`;
         }
       }
     }
@@ -82585,7 +82623,7 @@ var decorateTreeTable = ({
   const bodyStart = body[0]?.open ?? bodyClose;
   const bodyEnd = body.at(-1)?.close ?? bodyClose - 1;
   const rest2 = tokens.slice(bodyEnd + 1, bodyClose);
-  const before = tokens.slice(start, bodyStart).filter((...[_, offset]) => !dropped.has(start + offset));
+  const before = tokens.slice(start, bodyStart).filter((...[, offset]) => !dropped.has(start + offset));
   state.tokens = [
     ...tokens.slice(0, start),
     ...before,
@@ -82642,7 +82680,7 @@ var linkYamlLines = (html) => {
   let index = 0;
   return html.replace(
     linePattern,
-    (...[_whole, ...groups]) => {
+    (...[, ...groups]) => {
       const [before = "", after = "", rest2 = ""] = groups;
       const path = paths[index];
       index += 1;
@@ -82685,7 +82723,7 @@ var wrapTreeExample = ({
   });
   const asideClose = ownBlock({ state, html: "</aside></div>" });
   const remaining = tokens.filter(
-    (...[_, position]) => position < tabs.from || position > tabs.to
+    (...[, position]) => position < tabs.from || position > tabs.to
   );
   const shift = tabs.from < wrapperOpen ? moved.length : 0;
   const open2 = wrapperOpen - shift;
@@ -82773,7 +82811,7 @@ var linkTreeExamples = (state) => {
       table: {
         index,
         ...found,
-        id: `mdmark-tree-${serial}-example`
+        id: `mdmark-tree-${String(serial)}-example`
       }
     });
     index = result.index;
@@ -83007,7 +83045,7 @@ var readHeadRows = ({
   }
   context.warnings.push({
     label: "header.rows",
-    message: `\`${header["rows"]}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021 \u4EE5\u4E0A\u3067\u8868\u306E\u884C\u306E\u6570\uFF08${context.rowCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 1 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
+    message: `\`${String(header["rows"])}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021 \u4EE5\u4E0A\u3067\u8868\u306E\u884C\u306E\u6570\uFF08${String(context.rowCount)}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 1 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
   });
   return 1;
 };
@@ -83023,7 +83061,7 @@ var readRowHeader = ({
   }
   context.warnings.push({
     label: "header.columns",
-    message: `\`${header["columns"]}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30020 \u4EE5\u4E0A\u3067\u8868\u306E\u5217\u306E\u6570\uFF08${context.columnCount}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 0 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
+    message: `\`${String(header["columns"])}\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30020 \u4EE5\u4E0A\u3067\u8868\u306E\u5217\u306E\u6570\uFF08${String(context.columnCount)}\uFF09\u3088\u308A\u5C0F\u3055\u3044\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E 0 \u3067\u63CF\u3044\u3066\u3044\u307E\u3059`
   });
   return 0;
 };
@@ -83190,10 +83228,12 @@ var rowColorRange = ({
   if (from >= 1 && to >= from && to <= rowCount) {
     return [from, to];
   }
-  const label = String(typeof at === "number" ? at : `${from}-${to}`);
+  const label = String(
+    typeof at === "number" ? at : `${String(from)}-${String(to)}`
+  );
   context.warnings.push({
     label,
-    message: `\u306E\u884C\u306E\u4F4D\u7F6E \`${label}\` \u306F\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u672C\u6587\u306F ${rowCount} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${rowCount} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    message: `\u306E\u884C\u306E\u4F4D\u7F6E \`${label}\` \u306F\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u672C\u6587\u306F ${String(rowCount)} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${String(rowCount)} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
   });
   return null;
 };
@@ -83408,7 +83448,7 @@ var rowIdOf = ({
   const base = slugBase(text2) || "row";
   let id = base;
   for (let count = 1; taken.has(id); count++) {
-    id = `${base}-${count}`;
+    id = `${base}-${String(count)}`;
   }
   taken.add(id);
   return id;
@@ -83535,12 +83575,14 @@ var cellPartOf = (child) => {
   };
 };
 var cellLinesOf = (inline2) => {
-  const parts = [""];
+  const parts = [];
+  let current = "";
   let onlyCode = true;
   let hasCode = false;
   for (const child of inline2?.children ?? []) {
     if (isBreakToken(child)) {
-      parts.push("");
+      parts.push(current);
+      current = "";
       continue;
     }
     const part = cellPartOf(child);
@@ -83548,8 +83590,9 @@ var cellLinesOf = (inline2) => {
     if (!part.code && !part.blank) {
       onlyCode = false;
     }
-    parts[parts.length - 1] += part.text;
+    current += part.text;
   }
+  parts.push(current);
   const lines = parts.flatMap((part) => part.split(BREAK_IN_TEXT)).map((line) => line.trim()).filter(Boolean);
   return {
     lines,
@@ -83577,7 +83620,7 @@ var columnLinesOf = ({
     }
   });
   const count = Math.max(head.length, ...body.map((row2) => row2.length));
-  return Array.from({ length: count }, (...[_, index]) => ({
+  return Array.from({ length: count }, (...[, index]) => ({
     head: head[index] ?? [],
     cells: body.flatMap((row2) => {
       const cell2 = row2[index];
@@ -84416,12 +84459,12 @@ var mediaKindOf = (src) => {
 var readWidth = (value) => {
   const pixels = /^(\d+)(?:px)?$/.exec(value);
   if (pixels && Number(pixels[1]) >= 1) {
-    return `${Number(pixels[1])}px`;
+    return `${String(Number(pixels[1]))}px`;
   }
   const percent = /^(\d+)%$/.exec(value);
   const amount = Number(percent?.[1]);
   if (percent && amount >= 1 && amount <= MAX_WIDTH_PERCENT) {
-    return `${amount}%`;
+    return `${String(amount)}%`;
   }
   return void 0;
 };
@@ -84447,7 +84490,7 @@ var readWidthAttribute = ({
   if (width === void 0) {
     return {
       label: attribute.part,
-      message: `\u5E45\u306F \`300\`\u30FB\`300px\` \u306E px \u304B\u3001\`1%\`\u301C\`${MAX_WIDTH_PERCENT}%\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      message: `\u5E45\u306F \`300\`\u30FB\`300px\` \u306E px \u304B\u3001\`1%\`\u301C\`${String(MAX_WIDTH_PERCENT)}%\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     };
   }
   attributes.width = width;
@@ -84477,10 +84520,10 @@ var readMaxHeightAttribute = ({
   if (!percent || amount < 1 || amount > MAX_WIDTH_PERCENT) {
     return {
       label: attribute.part,
-      message: `\u9AD8\u3055\u306E\u4E0A\u9650\u306F\u753B\u9762\u306E\u9AD8\u3055\u306B\u5BFE\u3059\u308B \`1%\`\u301C\`${MAX_WIDTH_PERCENT}%\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      message: `\u9AD8\u3055\u306E\u4E0A\u9650\u306F\u753B\u9762\u306E\u9AD8\u3055\u306B\u5BFE\u3059\u308B \`1%\`\u301C\`${String(MAX_WIDTH_PERCENT)}%\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     };
   }
-  attributes.maxHeight = `${amount}%`;
+  attributes.maxHeight = `${String(amount)}%`;
   return void 0;
 };
 var readAlignAttribute = ({
@@ -85330,7 +85373,7 @@ var outermostRanges = ({
 // src/shared/icon-node.logic.ts
 var iconNodeBody = (node2) => {
   return node2.map(([tag, attributes]) => {
-    const attrs = Object.entries(attributes).filter(([, value]) => value !== void 0).map(([name, value]) => ` ${name}="${value}"`).join("");
+    const attrs = Object.entries(attributes).filter(([, value]) => value !== void 0).map(([name, value]) => ` ${name}="${String(value)}"`).join("");
     return `<${tag}${attrs}></${tag}>`;
   }).join("");
 };
@@ -85483,7 +85526,7 @@ var dropDataUrls = ({
 }) => {
   const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName) ? DATA_IMAGE_ATTRIBUTES[tagName] : void 0;
   if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
-    delete attribs[imageAttribute];
+    Reflect.deleteProperty(attribs, imageAttribute);
   }
   if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
     delete attribs["src"];
@@ -85884,7 +85927,7 @@ var sanitizeEmbedded = ({
         if (tagName === "button") {
           next["type"] = "button";
         }
-        delete next[KEEP_CLASS_ATTRIBUTE];
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
         if (keepClasses) {
           keepAuthorClasses(next);
         }
@@ -85945,7 +85988,7 @@ var filterClasses = ({
 var dropInvalidSourceLine = (next) => {
   const line = next[SOURCE_LINE_ATTRIBUTE];
   if (line !== void 0 && !SOURCE_LINE_PATTERN.test(line)) {
-    delete next[SOURCE_LINE_ATTRIBUTE];
+    Reflect.deleteProperty(next, SOURCE_LINE_ATTRIBUTE);
   }
 };
 var addAlignClass = ({
@@ -85973,9 +86016,9 @@ var sanitize = ({
       "*": (...[tagName, attribs]) => {
         const own2 = attribs[OWN_ATTRIBUTE] === nonce;
         const next = own2 ? { ...attribs } : dropSyntaxAttributes({ tagName, attribs });
-        delete next[OWN_ATTRIBUTE];
+        Reflect.deleteProperty(next, OWN_ATTRIBUTE);
         const keepClass = own2 && attribs[KEEP_CLASS_ATTRIBUTE] !== void 0;
-        delete next[KEEP_CLASS_ATTRIBUTE];
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
         if (!keepClass) {
           filterClasses({ next, tagName });
         }
@@ -86048,23 +86091,37 @@ var renderInline2 = ({
   state,
   children
 }) => state.md.renderer.renderInline(children, state.md.options, state.env).trim();
-var trimStart = (children) => {
+var copyToken = ({
+  state,
+  token,
+  changes
+}) => Object.assign(
+  new state.Token(token.type, token.tag, token.nesting),
+  token,
+  changes
+);
+var trimStart = ({
+  state,
+  children
+}) => {
   const rest2 = [...children];
   while (rest2[0] && (rest2[0].type === "softbreak" || rest2[0].type === "text" && rest2[0].content.trim() === "")) {
     rest2.shift();
   }
   const [first] = rest2;
   if (first?.type === "text") {
-    const trimmed = Object.assign(
-      Object.create(Object.getPrototypeOf(first)),
-      first
-    );
-    trimmed.content = first.content.trimStart();
-    rest2[0] = trimmed;
+    rest2[0] = copyToken({
+      state,
+      token: first,
+      changes: { content: first.content.trimStart() }
+    });
   }
   return rest2;
 };
-var takeIcon = (children) => {
+var takeIcon = ({
+  state,
+  children
+}) => {
   const [head] = children;
   if (head?.type !== "code_inline" || !head.content.startsWith(ICON_PREFIX2)) {
     return { icon: void 0, rest: children };
@@ -86073,13 +86130,19 @@ var takeIcon = (children) => {
   if (!ICON_NAME_PATTERN.test(name)) {
     return { icon: void 0, rest: children };
   }
-  return { icon: name, rest: trimStart(children.slice(1)) };
+  return {
+    icon: name,
+    rest: trimStart({ state, children: children.slice(1) })
+  };
 };
 var readItem = ({
   state,
   children
 }) => {
-  const { icon, rest: rest2 } = takeIcon(trimStart(children));
+  const { icon, rest: rest2 } = takeIcon({
+    state,
+    children: trimStart({ state, children })
+  });
   const openIndex = rest2.findIndex((child) => child.type === "link_open");
   const closeIndex = rest2.findIndex(
     (...[child, index]) => index > openIndex && child.type === "link_close"
@@ -86093,7 +86156,7 @@ var readItem = ({
       state,
       children: [
         ...rest2.slice(0, openIndex),
-        ...trimStart(rest2.slice(closeIndex + 1))
+        ...trimStart({ state, children: rest2.slice(closeIndex + 1) })
       ].filter(
         (child) => child.type !== "link_open" && child.type !== "link_close"
       )
@@ -86107,7 +86170,7 @@ var readItem = ({
   }
   const breakIndex = rest2.findIndex((child) => child.type === "softbreak");
   const titleChildren = breakIndex < 0 ? rest2 : rest2.slice(0, breakIndex);
-  const descriptionChildren = breakIndex < 0 ? [] : trimStart(rest2.slice(breakIndex + 1));
+  const descriptionChildren = breakIndex < 0 ? [] : trimStart({ state, children: rest2.slice(breakIndex + 1) });
   return {
     title: renderInline2({ state, children: titleChildren }),
     icon,
@@ -86141,7 +86204,10 @@ var cardGridBlock = ({
   token.content = pieces.map((...[piece, index]) => `${piece}${slots[index] ?? ""}`).join("");
   return token;
 };
-var collectItems = (tokens) => {
+var collectItems = ({
+  state,
+  tokens
+}) => {
   const items = [];
   let current;
   for (const token of tokens) {
@@ -86151,11 +86217,10 @@ var collectItems = (tokens) => {
     } else if (token.type === "inline" && current) {
       if (current.length > 0) {
         current.push(
-          Object.assign(Object.create(Object.getPrototypeOf(token)), {
-            ...token,
-            type: "softbreak",
-            children: null,
-            content: ""
+          copyToken({
+            state,
+            token,
+            changes: { type: "softbreak", children: null, content: "" }
           })
         );
       }
@@ -86200,13 +86265,16 @@ var buildCardGrid = (state) => {
       );
       continue;
     }
-    const items = collectItems(
-      inner.map(
-        (child) => Object.assign(Object.create(Object.getPrototypeOf(child)), child, {
-          level: child.level - (inner[0]?.level ?? 0)
+    const items = collectItems({
+      state,
+      tokens: inner.map(
+        (child) => copyToken({
+          state,
+          token: child,
+          changes: { level: child.level - (inner[0]?.level ?? 0) }
         })
       )
-    ).map((children) => readItem({ state, children }));
+    }).map((children) => readItem({ state, children }));
     out.push(cardGridBlock({ state, items, source: token }));
     index = closeIndex;
   }
@@ -86482,7 +86550,9 @@ var collectInline = ({
     meta2.number = number4;
     meta2.refIndex = refs.length;
     meta2.afterRef = afterRef;
-    refs.push({ href: `#mdmark-noteref-${number4}-${refs.length}` });
+    refs.push({
+      href: `#mdmark-noteref-${String(number4)}-${String(refs.length)}`
+    });
     afterRef = true;
     return child;
   });
@@ -86496,7 +86566,7 @@ var collectMapRange = ({
   const data = tokens.slice(open2 + 1, range2.close).map((token) => markOf(token)).find((mark) => mark?.name === DATA_MARK);
   for (const [element, ids2] of mapNoteAnnotations(data?.rest)) {
     const owner = noteOwnerId({
-      prefix: `${NOTE_OWNER_PREFIX}${range2.number}-`,
+      prefix: `${NOTE_OWNER_PREFIX}${String(range2.number)}-`,
       elementId: element
     });
     for (const id of ids2) {
@@ -86694,8 +86764,8 @@ var useAnnotations = (parser5) => {
     "mdmark_annotation_ref",
     (...[state, silent]) => readAnnotationReference({ state, silent })
   );
-  parser5.renderer.rules[LIST2] = (...[_tokens, _index, _options, env]) => renderList2({ md: parser5, env: renderEnvOf(env) });
-  parser5.renderer.rules[REF2] = (...[tokens, index, _options, env]) => {
+  parser5.renderer.rules[LIST2] = (...[, , , env]) => renderList2({ md: parser5, env: renderEnvOf(env) });
+  parser5.renderer.rules[REF2] = (...[tokens, index, , env]) => {
     const token = tokens[index];
     if (token === void 0) {
       throw new Error("\u6CE8\u8A18\u306E\u53C2\u7167\u306E\u30C8\u30FC\u30AF\u30F3\u304C\u7121\u3044");
@@ -87051,7 +87121,7 @@ ${data === void 0 ? "" : dataOf(rest2)}`
   const out = [
     ownBlock({
       state,
-      html: `<div class="mdmark-map" data-map="${number4}" data-map-kind="${structure.kind}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest: rest2 })}>`,
+      html: `<div class="mdmark-map" data-map="${String(number4)}" data-map-kind="${String(structure.kind)}" data-map-args="${args}"${termsAttrOf(terms)}${annotationsAttr({ state, rest: rest2 })}>`,
       source: openToken
     }),
     fence2
@@ -87121,7 +87191,7 @@ var plainMapTokens = ({
   return [
     ownBlock({
       state,
-      html: `<div class="mdmark-map" data-map="${draw.number}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
+      html: `<div class="mdmark-map" data-map="${String(draw.number)}" data-map-kind="${plain.kind}" data-map-args="${args}" data-map-plain${front}${mainBranch}${termsAttrOf(terms)}>`,
       source: fence2
     }),
     fence2,
@@ -87261,29 +87331,29 @@ var renderCodeFoldToggle = ({
   controls
 }) => {
   const icon = expanded ? "chevron-down" : "chevron-right";
-  return `<button class="mdmark-code-fold" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml2(controls)}" aria-label="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE" title="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
+  return `<button class="mdmark-code-fold" type="button" aria-expanded="${String(expanded)}" aria-controls="${escapeHtml2(controls)}" aria-label="${String(from)} \u884C\u76EE\u304B\u3089 ${String(to)} \u884C\u76EE" title="${String(from)} \u884C\u76EE\u304B\u3089 ${String(to)} \u884C\u76EE"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
 };
 var renderCodeFoldMore = ({
   from,
   to
 }) => {
-  return `<button class="mdmark-code-fold-more" type="button" aria-label="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE\u3092\u5C55\u958B">\u22EF</button>`;
+  return `<button class="mdmark-code-fold-more" type="button" aria-label="${String(from)} \u884C\u76EE\u304B\u3089 ${String(to)} \u884C\u76EE\u3092\u5C55\u958B">\u22EF</button>`;
 };
 var codeLineId = ({
   base,
   index
 }) => {
-  return `${base}-line-${index + 1}`;
+  return `${base}-line-${String(index + 1)}`;
 };
 var lineMarkAttributes = ({
   line,
   number: number4
 }) => {
   return [
-    number4 === void 0 ? "" : ` data-line="${number4}"`,
+    number4 === void 0 ? "" : ` data-line="${String(number4)}"`,
     line.kind === void 0 ? "" : ` data-kind="${line.kind}"`,
-    line.indent ? ` data-indent="${line.indent}"` : "",
-    line.foldLines === void 0 ? "" : ` data-fold-lines="${line.foldLines}"`,
+    line.indent ? ` data-indent="${String(line.indent)}"` : "",
+    line.foldLines === void 0 ? "" : ` data-fold-lines="${String(line.foldLines)}"`,
     line.folded ? ' data-folded="true"' : ""
   ].join("");
 };
@@ -87310,7 +87380,7 @@ var renderCodeCopy = ({ state }) => {
   return `<span class="mdmark-code-meta"><button class="mdmark-code-copy" type="button" data-state="${state}" aria-label="${text2}" title="${text2}">${iconSvg(icon)}</button><span class="mdmark-visually-hidden mdmark-code-status" role="status">${status}</span></span>`;
 };
 var renderCodeRaw = ({ pressed }) => {
-  return `<button class="mdmark-code-raw" type="button" aria-pressed="${pressed}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">\uFF08\u5143\u306E Markdown \u3092\u8868\u793A\uFF09</span></button>`;
+  return `<button class="mdmark-code-raw" type="button" aria-pressed="${String(pressed)}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">\uFF08\u5143\u306E Markdown \u3092\u8868\u793A\uFF09</span></button>`;
 };
 var labelOf = ({
   title,
@@ -87359,7 +87429,7 @@ var codeAttributesOf = ({
   return [
     language ? `class="language-${escapeHtml2(language)}"` : "",
     syntax ? `${SYNTAX_ATTRIBUTE}="${escapeHtml2(syntax)}"` : "",
-    lineNumbers ? `style="--mdmark-code-digits: ${String(lastNumber).length}"` : ""
+    lineNumbers ? `style="--mdmark-code-digits: ${String(String(lastNumber).length)}"` : ""
   ].filter(Boolean).map((attribute) => ` ${attribute}`).join("");
 };
 var foldOf = ({
@@ -87371,7 +87441,7 @@ var foldOf = ({
   const range2 = { from: index + 2, to: index + 1 + count };
   const controls = Array.from(
     { length: count },
-    (...[_, offset]) => codeLineId({ base: "mdmark-code", index: index + 1 + offset })
+    (...[, offset]) => codeLineId({ base: "mdmark-code", index: index + 1 + offset })
   ).join(" ");
   return {
     id: codeLineId({ base: "mdmark-code", index }),
@@ -87550,20 +87620,20 @@ var readLineNumbers = ({
   }
   const last = lineStart + lineCount - 1;
   entries.forEach((...[entry, index]) => {
-    const label = `${key}[${index}]`;
+    const label = `${key}[${String(index)}]`;
     const from = typeof entry === "number" ? entry : Number(entry.from);
     const to = typeof entry === "number" ? entry : entry.to === void 0 ? from : Number(entry.to);
     if (to < from) {
       warnings.push({
         label: `${label}.to`,
-        message: `to \u304C from \u3088\u308A\u5C0F\u3055\u3044\u7BC4\u56F2\u3067\u3059\uFF08from ${from}\u3001to ${to}\uFF09\u3002{"from": 2, "to": 4} \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `to \u304C from \u3088\u308A\u5C0F\u3055\u3044\u7BC4\u56F2\u3067\u3059\uFF08from ${String(from)}\u3001to ${String(to)}\uFF09\u3002{"from": 2, "to": 4} \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
       return;
     }
     if (from < lineStart || to > last) {
       warnings.push({
         label,
-        message: `\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u7121\u3044\u884C\u306E\u756A\u53F7 ${from === to ? from : `${from}\u301C${to}`} \u3067\u3059\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306F ${lineStart}\u301C${last} \u884C\u76EE\u3067\u3059\u3002`
+        message: `\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u7121\u3044\u884C\u306E\u756A\u53F7 ${String(from === to ? from : `${String(from)}\u301C${String(to)}`)} \u3067\u3059\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306F ${String(lineStart)}\u301C${String(last)} \u884C\u76EE\u3067\u3059\u3002`
       });
       return;
     }
@@ -87634,7 +87704,7 @@ var readFolds = ({
     if (foldLines[number4 - 1] === void 0) {
       warnings.push({
         label: String(number4),
-        message: `${number4} \u884C\u76EE\u306F\u3001\u6B21\u306E\u884C\u304C\u3088\u308A\u6DF1\u3044\u30A4\u30F3\u30C7\u30F3\u30C8\u3067\u306A\u3044\u305F\u3081\u7573\u3081\u307E\u305B\u3093\u3002`
+        message: `${String(number4)} \u884C\u76EE\u306F\u3001\u6B21\u306E\u884C\u304C\u3088\u308A\u6DF1\u3044\u30A4\u30F3\u30C7\u30F3\u30C8\u3067\u306A\u3044\u305F\u3081\u7573\u3081\u307E\u305B\u3093\u3002`
       });
     }
   }
@@ -87667,7 +87737,7 @@ var readLineMarks = (source) => {
     if (kind === void 0) {
       warnings.push({
         label: "",
-        message: `\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC \`[!code ${found[1] ?? ""}]\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u30DE\u30FC\u30AB\u30FC\u306F ${LINE_MARK_LIST} \u3067\u3059\u3002${index + 1} \u884C\u76EE\u306B\u306F\u5F53\u3066\u305A\u3001\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+        message: `\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC \`[!code ${found[1] ?? ""}]\` \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u30DE\u30FC\u30AB\u30FC\u306F ${LINE_MARK_LIST} \u3067\u3059\u3002${String(index + 1)} \u884C\u76EE\u306B\u306F\u5F53\u3066\u305A\u3001\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
       });
       return { text: unescapeMarks(line) };
     }
@@ -87958,7 +88028,7 @@ var renderDiffBlock = ({
   }
   const withStartTag = html.replace(
     ROW_START_TAG,
-    (...[_match, name, attributes]) => `<${name}${addClassAndKind({ attributes, kind })}>${unit === "item" ? marks : ""}`
+    (...[, name, attributes]) => `<${name}${addClassAndKind({ attributes, kind })}>${unit === "item" ? marks : ""}`
   );
   if (unit === "item") {
     return withStartTag;
@@ -88024,7 +88094,7 @@ var renderDiffSideBySide = ({
     content
   }) => {
     const id = escapeHtml2(`${idPrefix}-${side}`);
-    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row2) => cell(content(row2))).join("")}</section>`;
+    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${String(rows.length + 1)}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row2) => cell(content(row2))).join("")}</section>`;
   };
   const label = (name) => `<p class="mdmark-diff-pair-label">${name}</p>`;
   const stacked = rows.map((row2) => {
@@ -88052,11 +88122,11 @@ var renderText = ({
   source,
   hidden
 }) => {
-  const attributes = source === void 0 ? "" : ` data-source="${escapeHtml2(source.markdown)}" data-source-line="${source.line}"`;
+  const attributes = source === void 0 ? "" : ` data-source="${escapeHtml2(source.markdown)}" data-source-line="${String(source.line)}"`;
   return `<div class="mdmark-compare-text"${attributes}${hidden ? " hidden" : ""}><p class="mdmark-compare-name">${name}</p>${text2}</div>`;
 };
 var renderModeButtons = (shown) => `<div class="mdmark-compare-modes" role="group" aria-label="\u898B\u305B\u65B9">${COMPARE_MODES.map(
-  (mode) => `<button class="mdmark-compare-mode" type="button" data-mode="${mode}" aria-pressed="${mode === shown}">${MODE_LABELS[mode]}</button>`
+  (mode) => `<button class="mdmark-compare-mode" type="button" data-mode="${mode}" aria-pressed="${String(mode === shown)}">${MODE_LABELS[mode]}</button>`
 ).join("")}</div>`;
 var renderLegend = (names2) => `<span class="mdmark-compare-legend" data-kind="del"><span class="mdmark-compare-legend-sign" aria-hidden="true">\u2212</span>${names2[0] ?? ""}</span><span class="mdmark-compare-legend" data-kind="add"><span class="mdmark-compare-legend-sign" aria-hidden="true">+</span>${names2[1] ?? ""}</span>`;
 var renderInline3 = (rows) => rows.map((row2) => {
@@ -88263,7 +88333,7 @@ var compareTokens = ({
       warningBlock({
         state,
         warning: {
-          message: `\`<!-- compare -->\` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F\u6587\u304C ${positions.length} \u3064\u3042\u308A\u307E\u3059\u3002\u6BD4\u3079\u3089\u308C\u308B\u306E\u306F 2 \u3064\u306E\u6587\u3067\u3059\u3002\u6BD4\u3079\u308B\u6587\u3054\u3068\u306B\u898B\u51FA\u3057\uFF08\`### \u5909\u66F4\u524D\`\u30FB\`### \u5909\u66F4\u5F8C\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7BC4\u56F2\u306E\u4E2D\u8EAB\u306F\u305D\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+          message: `\`<!-- compare -->\` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F\u6587\u304C ${String(positions.length)} \u3064\u3042\u308A\u307E\u3059\u3002\u6BD4\u3079\u3089\u308C\u308B\u306E\u306F 2 \u3064\u306E\u6587\u3067\u3059\u3002\u6BD4\u3079\u308B\u6587\u3054\u3068\u306B\u898B\u51FA\u3057\uFF08\`### \u5909\u66F4\u524D\`\u30FB\`### \u5909\u66F4\u5F8C\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7BC4\u56F2\u306E\u4E2D\u8EAB\u306F\u305D\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
         },
         source: open2
       }),
@@ -88385,8 +88455,8 @@ var pointItemText = (item) => {
   const { type, definition } = item;
   const [x = 0, y = 0, size = 0] = item.point ?? [];
   const { x: xAxis, y: yAxis } = definition;
-  const base = `${xAxis?.label ?? "x"} ${x}\u30FB${yAxis?.label ?? "y"} ${y}`;
-  return type === "bubble" ? `${base}\u30FB${sizeLabel(definition)} ${size}` : base;
+  const base = `${xAxis?.label ?? "x"} ${String(x)}\u30FB${yAxis?.label ?? "y"} ${String(y)}`;
+  return type === "bubble" ? `${base}\u30FB${sizeLabel(definition)} ${String(size)}` : base;
 };
 var sizeLabel = (definition) => {
   return definition.size?.label || "\u5927\u304D\u3055";
@@ -88394,20 +88464,20 @@ var sizeLabel = (definition) => {
 var chartItemText = (item) => {
   const { type, definition } = item;
   if (type === "pie" || type === "donut") {
-    return `${item.value ?? 0}${definition.unit ?? ""}\uFF08${item.percent ?? 0}%\uFF09`;
+    return `${String(item.value ?? 0)}${definition.unit ?? ""}\uFF08${String(item.percent ?? 0)}%\uFF09`;
   }
   if (type === "scatter" || type === "bubble") {
     return pointItemText(item);
   }
-  return `${item.tick ?? ""}: ${item.value ?? 0}`;
+  return `${item.tick ?? ""}: ${String(item.value ?? 0)}`;
 };
 var createItemTips = (prefix) => {
   const rendered = [];
   return {
     attrs: ({ label, value }) => {
       const n = rendered.length + 1;
-      const id = `${prefix}-tip-${n}`;
-      const owner = `item:${n}`;
+      const id = `${prefix}-tip-${String(n)}`;
+      const owner = `item:${String(n)}`;
       rendered.push(
         renderDiagramTip({ id, kind: "item", label, value, owner })
       );
@@ -88421,7 +88491,7 @@ var itemHit = ({
   x,
   y
 }) => {
-  return `<circle class="mdmark-diagram-item-hit" cx="${num(x)}" cy="${num(y)}" r="${ITEM_HIT_RADIUS}"${attrs}></circle>`;
+  return `<circle class="mdmark-diagram-item-hit" cx="${num(x)}" cy="${num(y)}" r="${String(ITEM_HIT_RADIUS)}"${attrs}></circle>`;
 };
 var SERIES_STYLES = [
   {
@@ -88497,9 +88567,9 @@ var pointSvg = ({
   const shape = pointShapeOf(series);
   switch (shape) {
     case "circle":
-      return `<circle class="mdmark-diagram-point" cx="${num(x)}" cy="${num(y)}" r="${s}"></circle>`;
+      return `<circle class="mdmark-diagram-point" cx="${num(x)}" cy="${num(y)}" r="${String(s)}"></circle>`;
     case "square":
-      return `<rect class="mdmark-diagram-point" x="${num(x - s)}" y="${num(y - s)}" width="${s * 2}" height="${s * 2}"></rect>`;
+      return `<rect class="mdmark-diagram-point" x="${num(x - s)}" y="${num(y - s)}" width="${String(s * 2)}" height="${String(s * 2)}"></rect>`;
     case "triangle":
       return polygonPoint([
         [x, y - s - 1],
@@ -88550,7 +88620,7 @@ var fillPatterns = (id) => {
   const tint = '<rect class="mdmark-diagram-pattern-tint" width="8" height="8"></rect>';
   return SERIES_STYLES.map((...[style, index]) => {
     const body = style.fill === "solid" ? FILL_BODIES.solid : `${tint}${FILL_BODIES[style.fill]}`;
-    return `<pattern id="${id}-fill-${index + 1}" data-series="${index + 1}" patternunits="userSpaceOnUse" width="8" height="8">${body}</pattern>`;
+    return `<pattern id="${id}-fill-${String(index + 1)}" data-series="${String(index + 1)}" patternunits="userSpaceOnUse" width="8" height="8">${body}</pattern>`;
   }).join("");
 };
 var axisOf = ({
@@ -88589,15 +88659,15 @@ var yAxisSvg = ({
   for (const value of ticksOf(axis)) {
     if (!right) {
       svg.push(
-        `<line class="mdmark-diagram-grid" x1="${box.left}" y1="${num(yAt(value))}" x2="${box.right}" y2="${num(yAt(value))}"></line>`
+        `<line class="mdmark-diagram-grid" x1="${String(box.left)}" y1="${num(yAt(value))}" x2="${String(box.right)}" y2="${num(yAt(value))}"></line>`
       );
     }
     svg.push(
-      `<text class="mdmark-diagram-axis-text" x="${x}" y="${num(yAt(value) + 4)}" text-anchor="${right ? "start" : "end"}">${num(value)}</text>`
+      `<text class="mdmark-diagram-axis-text" x="${String(x)}" y="${num(yAt(value) + 4)}" text-anchor="${right ? "start" : "end"}">${num(value)}</text>`
     );
   }
   svg.push(
-    `<text class="mdmark-diagram-axis-text" x="${x}" y="${box.top - 18}" text-anchor="${right ? "end" : "start"}">${escapeHtml2(label)}</text>`
+    `<text class="mdmark-diagram-axis-text" x="${String(x)}" y="${String(box.top - 18)}" text-anchor="${right ? "end" : "start"}">${escapeHtml2(label)}</text>`
   );
   return svg;
 };
@@ -88607,12 +88677,12 @@ var axisLinesSvg = ({
   right = false
 }) => {
   return [
-    `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"></line>`,
-    `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.top - 8}" x2="${box.left}" y2="${box.bottom}"></line>`,
+    `<line class="mdmark-diagram-axis" x1="${String(box.left)}" y1="${String(box.bottom)}" x2="${String(box.right)}" y2="${String(box.bottom)}"></line>`,
+    `<line class="mdmark-diagram-axis" x1="${String(box.left)}" y1="${String(box.top - 8)}" x2="${String(box.left)}" y2="${String(box.bottom)}"></line>`,
     ...right ? [
-      `<line class="mdmark-diagram-axis" x1="${box.right}" y1="${box.top - 8}" x2="${box.right}" y2="${box.bottom}"></line>`
+      `<line class="mdmark-diagram-axis" x1="${String(box.right)}" y1="${String(box.top - 8)}" x2="${String(box.right)}" y2="${String(box.bottom)}"></line>`
     ] : [],
-    `<text class="mdmark-diagram-axis-text" x="${num((box.left + box.right) / 2)}" y="${box.bottom + 44}" text-anchor="middle">${escapeHtml2(label)}</text>`
+    `<text class="mdmark-diagram-axis-text" x="${num((box.left + box.right) / 2)}" y="${String(box.bottom + 44)}" text-anchor="middle">${escapeHtml2(label)}</text>`
   ];
 };
 var xTicksSvg = ({
@@ -88621,7 +88691,7 @@ var xTicksSvg = ({
   box
 }) => {
   return ticks.map(
-    (...[tick, index]) => `<text class="mdmark-diagram-axis-text" x="${num(xAt(index))}" y="${box.bottom + 20}" text-anchor="middle">${escapeHtml2(tick)}</text>`
+    (...[tick, index]) => `<text class="mdmark-diagram-axis-text" x="${num(xAt(index))}" y="${String(box.bottom + 20)}" text-anchor="middle">${escapeHtml2(tick)}</text>`
   );
 };
 var pathOf = ({
@@ -88637,8 +88707,8 @@ var seriesLineSvg = ({
 }) => {
   const { close = false, hits = [] } = options;
   return [
-    `<path class="mdmark-diagram-series" data-series="${n}" d="${pathOf({ points, close })}"></path>`,
-    `<g data-series="${n}">${points.map(([x, y]) => pointSvg({ series: n, at: [x, y] })).join("")}${points.map((...[[x, y], i]) => hits[i] === void 0 ? "" : itemHit({ attrs: hits[i], x, y })).join("")}</g>`
+    `<path class="mdmark-diagram-series" data-series="${String(n)}" d="${pathOf({ points, close })}"></path>`,
+    `<g data-series="${String(n)}">${points.map(([x, y]) => pointSvg({ series: n, at: [x, y] })).join("")}${points.map((...[[x, y], i]) => hits[i] === void 0 ? "" : itemHit({ attrs: hits[i], x, y })).join("")}</g>`
   ];
 };
 var seriesAreaSvg = ({
@@ -88647,7 +88717,7 @@ var seriesAreaSvg = ({
   className,
   points
 }) => {
-  return `<g data-series="${n}"><path class="${className}" d="${pathOf({ points, close: true })}" fill="url(#${id}-fill-${n})"></path></g>`;
+  return `<g data-series="${String(n)}"><path class="${className}" d="${pathOf({ points, close: true })}" fill="url(#${id}-fill-${String(n)})"></path></g>`;
 };
 var barRect = ({
   n,
@@ -88658,7 +88728,7 @@ var barRect = ({
   height,
   attrs = ""
 }) => {
-  return `<rect class="mdmark-diagram-bar" x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="url(#${id}-fill-${n})"${attrs}></rect>`;
+  return `<rect class="mdmark-diagram-bar" x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="url(#${id}-fill-${String(n)})"${attrs}></rect>`;
 };
 var tickedAttrs = ({
   input,
@@ -88667,12 +88737,12 @@ var tickedAttrs = ({
   const { name, position, value } = item;
   return input.tips.attrs({
     label: name,
-    value: `${input.ticks[position] ?? ""}: ${value}`
+    value: `${input.ticks[position] ?? ""}: ${String(value)}`
   });
 };
 var tickedLabel = ({ series, ticks }) => {
   return series.map(
-    (entry) => `${entry.name}: ${entry.points.map((...[value, position]) => `${ticks[position]} ${value}`).join("\u30FB")}`
+    (entry) => `${entry.name}: ${entry.points.map((...[value, position]) => `${String(ticks[position])} ${String(value)}`).join("\u30FB")}`
   ).join("\u3002");
 };
 var edgeScale = ({
@@ -88794,7 +88864,7 @@ var stackedAreaChart = ({
         y: yAt(range2.to)
       })
     );
-    svg.push(`<g data-series="${index + 1}">${hits.join("")}</g>`);
+    svg.push(`<g data-series="${String(index + 1)}">${hits.join("")}</g>`);
   });
   svg.push(...axisLinesSvg({ label: xLabel, box }));
   return { svg, label: tickedLabel(input) };
@@ -88833,7 +88903,7 @@ var barChart = ({
         })
       })
     );
-    svg.push(`<g data-series="${n}">${bars.join("")}</g>`);
+    svg.push(`<g data-series="${String(n)}">${bars.join("")}</g>`);
   });
   svg.push(...axisLinesSvg({ label: xLabel, box }));
   return { svg, label: tickedLabel(input) };
@@ -88877,9 +88947,9 @@ var stackedBarChart = ({
         })
       })
     );
-    svg.push(`<g data-series="${n}">${bars.join("")}</g>`);
+    svg.push(`<g data-series="${String(n)}">${bars.join("")}</g>`);
   });
-  ticks.forEach((...[_, position]) => {
+  ticks.forEach((...[, position]) => {
     const values = series.map((entry) => entry.points[position] ?? 0);
     const total = values.reduce((...[sum, value]) => sum + value, 0);
     const top = values.filter((value) => value > 0).reduce((...[sum, value]) => sum + value, 0);
@@ -88910,9 +88980,9 @@ var horizontalBarChart = ({
     `<defs>${fillPatterns(id)}</defs>`,
     ...xNumberAxisSvg({ axis, xAt, box: area }),
     ...ticks.map(
-      (...[tick, index]) => `<text class="mdmark-diagram-axis-text" x="${area.left - 8}" y="${num(yAt(index) + 4)}" text-anchor="end">${escapeHtml2(tick)}</text>`
+      (...[tick, index]) => `<text class="mdmark-diagram-axis-text" x="${String(area.left - 8)}" y="${num(yAt(index) + 4)}" text-anchor="end">${escapeHtml2(tick)}</text>`
     ),
-    `<text class="mdmark-diagram-axis-text" x="${area.left - 8}" y="${area.top - 18}" text-anchor="end">${escapeHtml2(xLabel)}</text>`
+    `<text class="mdmark-diagram-axis-text" x="${String(area.left - 8)}" y="${String(area.top - 18)}" text-anchor="end">${escapeHtml2(xLabel)}</text>`
   ];
   series.forEach((...[entry, index]) => {
     const n = index + 1;
@@ -88930,12 +89000,12 @@ var horizontalBarChart = ({
         })
       })
     );
-    svg.push(`<g data-series="${n}">${bars.join("")}</g>`);
+    svg.push(`<g data-series="${String(n)}">${bars.join("")}</g>`);
   });
   svg.push(
-    `<line class="mdmark-diagram-axis" x1="${area.left}" y1="${area.bottom}" x2="${area.right}" y2="${area.bottom}"></line>`,
-    `<line class="mdmark-diagram-axis" x1="${num(zero)}" y1="${area.top - 8}" x2="${num(zero)}" y2="${area.bottom}"></line>`,
-    `<text class="mdmark-diagram-axis-text" x="${num((area.left + area.right) / 2)}" y="${area.bottom + 44}" text-anchor="middle">${escapeHtml2(yAxis?.label ?? "")}</text>`
+    `<line class="mdmark-diagram-axis" x1="${String(area.left)}" y1="${String(area.bottom)}" x2="${String(area.right)}" y2="${String(area.bottom)}"></line>`,
+    `<line class="mdmark-diagram-axis" x1="${num(zero)}" y1="${String(area.top - 8)}" x2="${num(zero)}" y2="${String(area.bottom)}"></line>`,
+    `<text class="mdmark-diagram-axis-text" x="${num((area.left + area.right) / 2)}" y="${String(area.bottom + 44)}" text-anchor="middle">${escapeHtml2(yAxis?.label ?? "")}</text>`
   );
   return { svg, label: tickedLabel(input) };
 };
@@ -88977,11 +89047,11 @@ var slicePath = ({
     distance
   }) => `${num(cx + distance * Math.cos(angle))},${num(cy + distance * Math.sin(angle))}`;
   const large = sweep > Math.PI ? 1 : 0;
-  const outer = `${at({ angle: from, distance: radius })} A${radius},${radius} 0 ${large} 1 ${at({ angle: from + sweep, distance: radius })}`;
+  const outer = `${at({ angle: from, distance: radius })} A${String(radius)},${String(radius)} 0 ${String(large)} 1 ${at({ angle: from + sweep, distance: radius })}`;
   if (inner <= 0) {
-    return `M${cx},${cy} L${outer} Z`;
+    return `M${String(cx)},${String(cy)} L${outer} Z`;
   }
-  return `M${outer} L${at({ angle: from + sweep, distance: inner })} A${num(inner)},${num(inner)} 0 ${large} 0 ${at({ angle: from, distance: inner })} Z`;
+  return `M${outer} L${at({ angle: from + sweep, distance: inner })} A${num(inner)},${num(inner)} 0 ${String(large)} 0 ${at({ angle: from, distance: inner })} Z`;
 };
 var pieChart = ({
   items,
@@ -89012,26 +89082,26 @@ var pieChart = ({
       sweep
     });
     svg.push(
-      `<g data-series="${n}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${n})"${tips.attrs({ label: item.name, value: `${item.value}${unit}\uFF08${percents[index]}%\uFF09` })}></path></g>`
+      `<g data-series="${String(n)}"><path class="mdmark-diagram-slice" d="${d}" fill="url(#${id}-fill-${String(n)})"${tips.attrs({ label: item.name, value: `${String(item.value)}${unit}\uFF08${String(percents[index])}%\uFF09` })}></path></g>`
     );
     const middle = angle + sweep / 2;
     const lx = cx + (radius + labelGap) * Math.cos(middle);
     const ly = cy + (radius + labelGap) * Math.sin(middle);
     svg.push(
-      `<text class="mdmark-diagram-value-text" x="${num(lx)}" y="${num(ly + 5)}" text-anchor="${anchorOf(middle)}">${percents[index]}%</text>`
+      `<text class="mdmark-diagram-value-text" x="${num(lx)}" y="${num(ly + 5)}" text-anchor="${anchorOf(middle)}">${String(percents[index])}%</text>`
     );
     angle += sweep;
   });
   if (donut) {
     svg.push(
-      `<text class="mdmark-diagram-total-text" x="${cx}" y="${cy + DONUT_TEXT.total}" text-anchor="middle">${num(total)}</text>`,
-      `<text class="mdmark-diagram-axis-text" x="${cx}" y="${cy + DONUT_TEXT.caption}" text-anchor="middle">${escapeHtml2(`\u5408\u8A08${unit}`)}</text>`
+      `<text class="mdmark-diagram-total-text" x="${String(cx)}" y="${String(cy + DONUT_TEXT.total)}" text-anchor="middle">${num(total)}</text>`,
+      `<text class="mdmark-diagram-axis-text" x="${String(cx)}" y="${String(cy + DONUT_TEXT.caption)}" text-anchor="middle">${escapeHtml2(`\u5408\u8A08${unit}`)}</text>`
     );
   }
   return {
     svg,
     label: items.map(
-      (...[item, index]) => `${item.name}: ${item.value}${unit}\uFF08${percents[index]}%\uFF09`
+      (...[item, index]) => `${item.name}: ${String(item.value)}${unit}\uFF08${String(percents[index])}%\uFF09`
     ).join("\u3002")
   };
 };
@@ -89062,7 +89132,7 @@ var radarChart = ({
       continue;
     }
     const ring = ticks.map(
-      (...[_, index]) => at({ index, distance: distanceOf(value) })
+      (...[, index]) => at({ index, distance: distanceOf(value) })
     );
     svg.push(
       `<path class="mdmark-diagram-radar-grid" d="${pathOf({ points: ring, close: true })}"></path>`,
@@ -89073,7 +89143,7 @@ var radarChart = ({
     const [x, y] = at({ index, distance: radius });
     const [lx, ly] = at({ index, distance: radius + labelGap });
     svg.push(
-      `<line class="mdmark-diagram-axis" x1="${cx}" y1="${cy}" x2="${num(x)}" y2="${num(y)}"></line>`,
+      `<line class="mdmark-diagram-axis" x1="${String(cx)}" y1="${String(cy)}" x2="${num(x)}" y2="${num(y)}"></line>`,
       `<text class="mdmark-diagram-axis-text" x="${num(lx)}" y="${num(ly + 4)}" text-anchor="${anchorOf(angleOf(index))}">${escapeHtml2(tick)}</text>`
     );
   });
@@ -89108,8 +89178,8 @@ var xNumberAxisSvg = ({
   box
 }) => {
   return ticksOf(axis).flatMap((value) => [
-    `<line class="mdmark-diagram-grid" x1="${num(xAt(value))}" y1="${box.top}" x2="${num(xAt(value))}" y2="${box.bottom}"></line>`,
-    `<text class="mdmark-diagram-axis-text" x="${num(xAt(value))}" y="${box.bottom + 20}" text-anchor="middle">${num(value)}</text>`
+    `<line class="mdmark-diagram-grid" x1="${num(xAt(value))}" y1="${String(box.top)}" x2="${num(xAt(value))}" y2="${String(box.bottom)}"></line>`,
+    `<text class="mdmark-diagram-axis-text" x="${num(xAt(value))}" y="${String(box.bottom + 20)}" text-anchor="middle">${num(value)}</text>`
   ]);
 };
 var scatterChart = ({
@@ -89155,15 +89225,15 @@ var scatterChart = ({
         }) + itemHit({ attrs, x: xAt(x), y: yAt(y) });
       }
       const r = largest > 0 ? BUBBLE_MAX_RADIUS * Math.sqrt(Math.max(0, size) / largest) : 0;
-      return `<circle class="mdmark-diagram-bubble" cx="${num(xAt(x))}" cy="${num(yAt(y))}" r="${num(r)}" fill="url(#${bubble.id}-fill-${n})"${attrs}></circle>`;
+      return `<circle class="mdmark-diagram-bubble" cx="${num(xAt(x))}" cy="${num(yAt(y))}" r="${num(r)}" fill="url(#${bubble.id}-fill-${String(n)})"${attrs}></circle>`;
     });
-    svg.push(`<g data-series="${n}">${marks.join("")}</g>`);
+    svg.push(`<g data-series="${String(n)}">${marks.join("")}</g>`);
   });
   return {
     svg,
     label: series.map(
       (entry) => `${entry.name}: ${entry.points.map(
-        ([x, y, size]) => bubble ? `(${x}, ${y}, ${bubble.label} ${size})` : `(${x}, ${y})`
+        ([x, y, size]) => bubble ? `(${String(x)}, ${String(y)}, ${bubble.label} ${String(size)})` : `(${String(x)}, ${String(y)})`
       ).join("\u30FB")}`
     ).join("\u3002")
   };
@@ -89246,7 +89316,7 @@ var comboChart = ({
     value
   }) => tips.attrs({
     label: entry.name,
-    value: `${ticks[position] ?? ""}: ${value}`
+    value: `${ticks[position] ?? ""}: ${String(value)}`
   });
   const lines = [];
   series.forEach((...[entry, index]) => {
@@ -89283,7 +89353,7 @@ var comboChart = ({
         attrs: attrsOf({ entry, position, value })
       })
     );
-    svg.push(`<g data-series="${n}">${rects.join("")}</g>`);
+    svg.push(`<g data-series="${String(n)}">${rects.join("")}</g>`);
   });
   svg.push(
     ...axisLinesSvg({
@@ -89367,7 +89437,7 @@ var renderChart = ({
   const body = bodies[type]();
   const label = `${definition.title}\u3002${body.label}`;
   return {
-    html: `<svg class="mdmark-diagram-wires" width="${CHART.width}" height="${CHART.height}" role="img" aria-label="${escapeHtml2(label)}">${body.svg.join("")}</svg>`,
+    html: `<svg class="mdmark-diagram-wires" width="${String(CHART.width)}" height="${String(CHART.height)}" role="img" aria-label="${escapeHtml2(label)}">${body.svg.join("")}</svg>`,
     width: CHART.width,
     height: CHART.height,
     tips: tips.html(),
@@ -89392,7 +89462,7 @@ var MAP_TOOL_ICONS = {
 };
 var annotationSections = (annotations) => {
   return (annotations ?? []).map(
-    ({ number: number4, html }) => `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading mdmark-note-tip-heading">\u6CE8\u8A18 ${number4}</span><span class="mdmark-term-tip-meaning">${html}</span></span>`
+    ({ number: number4, html }) => `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading mdmark-note-tip-heading">\u6CE8\u8A18 ${String(number4)}</span><span class="mdmark-term-tip-meaning">${html}</span></span>`
   ).join("");
 };
 var renderHintTip = ({
@@ -89430,7 +89500,7 @@ var comboLegendItem = ({
 }) => {
   const side = definition.y2 === void 0 ? "" : series.axis === "y2" ? "\uFF08\u53F3\u306E\u8EF8\uFF09" : "\uFF08\u5DE6\u306E\u8EF8\uFF09";
   return {
-    sample: series.as === "bar" ? `fill-${n}` : `series-${n}`,
+    sample: series.as === "bar" ? `fill-${String(n)}` : `series-${String(n)}`,
     label: `${series.name}${side}`
   };
 };
@@ -89446,8 +89516,8 @@ var pieLegend = ({
 }) => {
   const unit = definition.unit ?? "";
   return (definition.items ?? []).map((...[item, index]) => ({
-    sample: `fill-${index + 1}`,
-    label: donut ? `${item.name}: ${item.value}${unit}` : `${item.name}\uFF08${item.value}${unit}\uFF09`
+    sample: `fill-${String(index + 1)}`,
+    label: donut ? `${item.name}: ${String(item.value)}${unit}` : `${item.name}\uFF08${String(item.value)}${unit}\uFF09`
   }));
 };
 var chartLegend = (definition) => {
@@ -89456,7 +89526,10 @@ var chartLegend = (definition) => {
     return pieLegend({ definition, donut: type === "donut" });
   }
   const items = (definition.series ?? []).map(
-    (...[series, index]) => type === "combo" ? comboLegendItem({ definition, series, n: index + 1 }) : { sample: `${seriesSample(type)}-${index + 1}`, label: series.name }
+    (...[series, index]) => type === "combo" ? comboLegendItem({ definition, series, n: index + 1 }) : {
+      sample: `${seriesSample(type)}-${String(index + 1)}`,
+      label: series.name
+    }
   );
   if (type === "bubble") {
     items.push({
@@ -89481,15 +89554,15 @@ var legendSample = ({
   }
   if (sample.startsWith("fill-")) {
     const n = Number(sample.slice("fill-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${n}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${n})"></rect></g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${String(n)}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${String(n)})"></rect></g></svg>`;
   }
   if (sample.startsWith("point-")) {
     const n = Number(sample.slice("point-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${n}">${pointSvg({ series: n, at: [7, 7], size: SCATTER_POINT_SIZE })}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${String(n)}">${pointSvg({ series: n, at: [7, 7], size: SCATTER_POINT_SIZE })}</g></svg>`;
   }
   if (sample.startsWith("series-")) {
     const n = Number(sample.slice("series-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${n}" d="M1,6 H33"></path><g data-series="${n}">${pointSvg({ series: n, at: [17, 6] })}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${String(n)}" d="M1,6 H33"></path><g data-series="${String(n)}">${pointSvg({ series: n, at: [17, 6] })}</g></svg>`;
   }
   if (sample === "bubble") {
     return '<svg class="mdmark-diagram-legend-sample mdmark-diagram-legend-bubble" width="30" height="16" aria-hidden="true"><circle cx="5" cy="11" r="3"></circle><circle cx="20" cy="8" r="7"></circle></svg>';
@@ -89521,16 +89594,16 @@ var renderTools = (frame) => {
     face,
     disabled = false
   }) => `<button class="mdmark-diagram-tool" type="button" data-tool="${name}" aria-label="${face.label}"${disabled ? ' disabled="disabled"' : ""}>${iconSvg(face.icon)}</button>`;
-  const list3 = frame.listable ? `<button class="mdmark-diagram-tool" type="button" data-tool="list" aria-label="\u4E00\u89A7\u3067\u8868\u793A" title="\u4E00\u89A7\u3067\u8868\u793A" aria-pressed="${frame.listView === true}">${iconSvg("list-tree")}</button>` : "";
+  const list3 = frame.listable ? `<button class="mdmark-diagram-tool" type="button" data-tool="list" aria-label="\u4E00\u89A7\u3067\u8868\u793A" title="\u4E00\u89A7\u3067\u8868\u793A" aria-pressed="${String(frame.listView === true)}">${iconSvg("list-tree")}</button>` : "";
   const tools = frame.tools ?? [];
   const extra = tools.length === 0 && list3 === "" ? "" : `<div class="mdmark-diagram-tools-group" data-group="map">${list3}${tools.map(
     (item) => `<button class="mdmark-diagram-tool" type="button" data-tool="${escapeHtml2(item.name)}" aria-label="${escapeHtml2(item.label)}" title="${escapeHtml2(item.label)}"${item.disabled ? ' disabled="disabled"' : ""}>${iconSvg(MAP_TOOL_ICONS[item.name] ?? "ellipsis")}</button>`
   ).join("")}</div>`;
   const screen = `${frame.modal ? tool({ name: "close", face: { label: "\u5168\u753B\u9762\u3092\u9589\u3058\u308B", icon: "x" } }) : tool({ name: "fullscreen", face: { label: "\u5168\u753B\u9762\u3067\u958B\u304F", icon: "expand" } })}${exportButton(frame)}`;
-  const percent = `${Math.round(zoom / fit * 100)}%`;
+  const percent = `${String(Math.round(zoom / fit * 100))}%`;
   const zoomButton = `<button class="mdmark-diagram-tool mdmark-diagram-zoom" type="button" data-tool="fit" aria-label="\u500D\u7387 ${percent}\u3002\u5168\u4F53\u304C\u53CE\u307E\u308B\u500D\u7387\u306B\u623B\u3059">${percent}</button>`;
   const open2 = frame.panelOpen === true;
-  const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${open2}" aria-label="${open2 ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
+  const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${String(open2)}" aria-label="${open2 ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
   const raw = rawTool(frame);
@@ -89539,7 +89612,7 @@ var renderTools = (frame) => {
 var exportPanelId = (frame) => `${escapeHtml2(frame.id)}-export`;
 var exportButton = (frame) => {
   if (frame.exportable !== true) return "";
-  return `<button class="mdmark-diagram-tool" type="button" data-tool="export" aria-label="\u56F3\u3092\u66F8\u304D\u51FA\u3059" title="\u56F3\u3092\u66F8\u304D\u51FA\u3059" aria-expanded="${frame.exportOpen === true}" aria-controls="${exportPanelId(frame)}">${iconSvg("download")}</button>`;
+  return `<button class="mdmark-diagram-tool" type="button" data-tool="export" aria-label="\u56F3\u3092\u66F8\u304D\u51FA\u3059" title="\u56F3\u3092\u66F8\u304D\u51FA\u3059" aria-expanded="${String(frame.exportOpen === true)}" aria-controls="${exportPanelId(frame)}">${iconSvg("download")}</button>`;
 };
 var exportPanel = (frame) => {
   if (frame.exportable !== true) return "";
@@ -89551,7 +89624,7 @@ var resizeHandle = ({
 }) => {
   if (frame.resizable === false || frame.modal === true) return "";
   const height = Math.round(Math.max(RESIZE.min, fitHeight));
-  return `<div class="mdmark-diagram-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="\u300C${escapeHtml2(frame.title)}\u300D\u306E\u8868\u793A\u306E\u9AD8\u3055" aria-keyshortcuts="ArrowUp ArrowDown" aria-valuenow="${height}" aria-valuemin="${RESIZE.min}" aria-valuemax="${height}" aria-valuetext="${height}px" title="\u30C9\u30E9\u30C3\u30B0\u304B \u2191 \u2193 \u3067\u9AD8\u3055\u3092\u5909\u3048\u308B\u3002\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u56F3\u306E\u5168\u4F53\u304C\u53CE\u307E\u308B\u9AD8\u3055\u306B\u3059\u308B"><span class="mdmark-diagram-resize-bar"></span></div>`;
+  return `<div class="mdmark-diagram-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="\u300C${escapeHtml2(frame.title)}\u300D\u306E\u8868\u793A\u306E\u9AD8\u3055" aria-keyshortcuts="ArrowUp ArrowDown" aria-valuenow="${String(height)}" aria-valuemin="${String(RESIZE.min)}" aria-valuemax="${String(height)}" aria-valuetext="${String(height)}px" title="\u30C9\u30E9\u30C3\u30B0\u304B \u2191 \u2193 \u3067\u9AD8\u3055\u3092\u5909\u3048\u308B\u3002\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u56F3\u306E\u5168\u4F53\u304C\u53CE\u307E\u308B\u9AD8\u3055\u306B\u3059\u308B"><span class="mdmark-diagram-resize-bar"></span></div>`;
 };
 var frameMeta = (frame) => {
   return frame.scope === void 0 || frame.updated === void 0 ? "" : `<span class="mdmark-diagram-meta">\u7BC4\u56F2: ${escapeHtml2(frame.scope)}\u30FB\u66F4\u65B0\u65E5: <time datetime="${escapeHtml2(frame.updated)}">${escapeHtml2(frame.updated)}</time></span>`;
@@ -89629,9 +89702,12 @@ var paramChart = ({
   return {
     ...chart,
     series: [
-      { name: `\u4ECA\u306E\u5024\uFF08${value}\uFF09`, points: table2[knobKey(value)] ?? [] },
       {
-        name: `\u65E2\u5B9A\u306E\u5024\uFF08${knob.value}\uFF09`,
+        name: `\u4ECA\u306E\u5024\uFF08${String(value)}\uFF09`,
+        points: table2[knobKey(value)] ?? []
+      },
+      {
+        name: `\u65E2\u5B9A\u306E\u5024\uFF08${String(knob.value)}\uFF09`,
         points: table2[knobKey(knob.value)] ?? []
       }
     ]
@@ -89657,7 +89733,7 @@ var renderParam = ({
     id: `${state.id}-chart`,
     resizable: state.resizable !== false
   });
-  return `<div class="mdmark-param" role="group" aria-labelledby="${id}-title"><p class="mdmark-param-title" id="${id}-title">${escapeHtml2(definition.title)}</p><div class="mdmark-param-controls"><div class="mdmark-param-knob"><label for="${id}-knob">${escapeHtml2(knob.label)}</label><output for="${id}-knob" id="${id}-value">${value}</output><input type="range" id="${id}-knob" min="${knob.min}" max="${knob.max}" step="${knob.step}" value="${value}"><span class="mdmark-param-range" aria-hidden="true"><small>${knob.min}</small><small>${knob.max}</small></span></div><div class="mdmark-param-actions"><button class="mdmark-param-copy" type="button">${iconSvg("copy")}${escapeHtml2(state.copyLabel ?? DEFAULT_LABELS.paramCopy)}</button>${status}</div>${fallback}</div>${chart}</div>`;
+  return `<div class="mdmark-param" role="group" aria-labelledby="${id}-title"><p class="mdmark-param-title" id="${id}-title">${escapeHtml2(definition.title)}</p><div class="mdmark-param-controls"><div class="mdmark-param-knob"><label for="${id}-knob">${escapeHtml2(knob.label)}</label><output for="${id}-knob" id="${id}-value">${String(value)}</output><input type="range" id="${id}-knob" min="${String(knob.min)}" max="${String(knob.max)}" step="${String(knob.step)}" value="${String(value)}"><span class="mdmark-param-range" aria-hidden="true"><small>${String(knob.min)}</small><small>${String(knob.max)}</small></span></div><div class="mdmark-param-actions"><button class="mdmark-param-copy" type="button">${iconSvg("copy")}${escapeHtml2(state.copyLabel ?? DEFAULT_LABELS.paramCopy)}</button>${status}</div>${fallback}</div>${chart}</div>`;
 };
 
 // src/diagram/diagram.syntax.ts
@@ -89729,7 +89805,7 @@ var diagramHtml = ({
     return renderParam({
       definition: param,
       state: {
-        id: `${PARAM_ID_PREFIX}-${count}`,
+        id: `${PARAM_ID_PREFIX}-${String(count)}`,
         copyLabel: env.labels?.paramCopy,
         resizable
       }
@@ -89738,7 +89814,7 @@ var diagramHtml = ({
   return renderDiagram({
     kind: "chart",
     definition,
-    id: `${DIAGRAM_ID_PREFIX}-${count}`,
+    id: `${DIAGRAM_ID_PREFIX}-${String(count)}`,
     resizable
   });
 };
@@ -90134,7 +90210,11 @@ var aliasValueOf = (alias) => {
       return alias.tool;
     case "path":
       return alias.path;
-    default:
+    case "avoid":
+    case "command":
+    case "doc":
+    case "term":
+    case "url":
       return void 0;
   }
 };
@@ -90283,7 +90363,7 @@ var termsRule = (state) => {
   const nextTipId = () => {
     tipNumber += 1;
     env.termTipCount = tipNumber;
-    return `${TIP_ID_PREFIX}${tipNumber}`;
+    return `${TIP_ID_PREFIX}${String(tipNumber)}`;
   };
   forEachInline({
     tokens: outsideFootnoteDefinitions(state.tokens),
@@ -90368,7 +90448,7 @@ var stripComments = (css) => {
   while (index < css.length) {
     const next = skipQuoted({ css, start: index });
     if (next === index) {
-      result += css[index];
+      result += css.charAt(index);
       index += 1;
     } else {
       result += css.startsWith("/*", index) ? " " : css.slice(index, next);
@@ -90504,7 +90584,7 @@ var scopeCss = ({
   scope,
   css
 }) => {
-  const root2 = `.mdmark-html[data-html-scope="${scope}"]`;
+  const root2 = `.mdmark-html[data-html-scope="${String(scope)}"]`;
   return scopeRules({ css: stripComments(css), root: root2 }).replace(
     /<\/style/gi,
     "<\\/style"
@@ -90530,7 +90610,7 @@ var rangeScriptWarnings = (byLang) => {
     if (byLang(lang).length > 1) {
       warnings.push({
         label: lang,
-        message: `\`<!-- html -->\` \u306E\u7BC4\u56F2\u306B \`${lang}\` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${byLang(lang).length} \u3064\u3042\u308A\u307E\u3059\u30021 \u3064\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u52D5\u304B\u3055\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+        message: `\`<!-- html -->\` \u306E\u7BC4\u56F2\u306B \`${lang}\` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${String(byLang(lang).length)} \u3064\u3042\u308A\u307E\u3059\u30021 \u3064\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u52D5\u304B\u3055\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
       });
     }
   }
@@ -90582,7 +90662,7 @@ var takeParts = ({
   const definitions = [];
   const html = source.replace(
     PART_PATTERN,
-    (...[_match, name, text2]) => {
+    (...[, name, text2]) => {
       const lower = name.toLowerCase();
       if (isRetiredDiagram(lower)) {
         const warning = warningBlock({
@@ -90594,7 +90674,7 @@ var takeParts = ({
         });
         warnings.push(warningOf(warning));
         parts.push(warning.content);
-        return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
+        return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${String(parts.length - 1)}"></${EMBED_PART_TAG}>`;
       }
       if (!diagrams) {
         return "";
@@ -90625,7 +90705,7 @@ var takeParts = ({
           part = renderParam({
             definition: param,
             state: {
-              id: `${PARAM_ID_PREFIX2}-${count}`,
+              id: `${PARAM_ID_PREFIX2}-${String(count)}`,
               copyLabel: env.labels?.paramCopy,
               resizable
             }
@@ -90634,14 +90714,14 @@ var takeParts = ({
           part = renderDiagram({
             kind: "chart",
             definition,
-            id: `${DIAGRAM_ID_PREFIX2}-${count}`,
+            id: `${DIAGRAM_ID_PREFIX2}-${String(count)}`,
             resizable
           });
         }
         part = markOwn({ html: part, nonce: env.nonce });
       }
       parts.push(part);
-      return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
+      return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${String(parts.length - 1)}"></${EMBED_PART_TAG}>`;
     }
   );
   env.paramDefinitions ??= [];
@@ -90657,7 +90737,7 @@ var restoreParts = ({
   let restored = html;
   parts.forEach((...[part, index]) => {
     const pattern = new RegExp(
-      `<${tag}[^>]*${EMBED_PART_ATTRIBUTE}="${nonce}:${index}"[^>]*></${tag}>`
+      `<${tag}[^>]*${EMBED_PART_ATTRIBUTE}="${nonce}:${String(index)}"[^>]*></${tag}>`
     );
     restored = restored.replace(pattern, () => part);
   });
@@ -90676,7 +90756,7 @@ var hintOpenTag = ({
   const markup = renderHintMarkup({
     tag: tag.name,
     text: unescapeHtml2(text2),
-    id: `${HINT_ID_PREFIX}${env.hintCount}`
+    id: `${HINT_ID_PREFIX}${String(env.hintCount)}`
   });
   const added = Object.entries(markup.attributes).map(([key, value]) => ` ${key}="${escapeHtml2(value)}"`).join("");
   const start = `<${tag.rawName}${tag.attributes}${added}${tag.selfClosing === "/" ? " /" : ""}>`;
@@ -90765,7 +90845,7 @@ var termsFilter = (state) => {
   };
   const nextTipId = () => {
     env.termTipCount = (env.termTipCount ?? 0) + 1;
-    return `mdmark-term-${env.termTipCount}`;
+    return `mdmark-term-${String(env.termTipCount)}`;
   };
   return (text2) => termSegments({
     text: unescapeHtml2(text2),
@@ -90813,7 +90893,7 @@ var buildHtml = ({
   }
   const open2 = rawOpen.replace(
     /^<div class="mdmark-html"/,
-    `<div class="mdmark-html" data-html-scope="${scripts.scope}"`
+    `<div class="mdmark-html" data-html-scope="${String(scripts.scope)}"`
   );
   const style = scripts.css === void 0 ? "" : `<style class="mdmark-html-style">${scopeCss({ css: scripts.css, scope: scripts.scope })}</style>`;
   const template = scripts.script ? `<template class="mdmark-html-script" data-lang="${scripts.script.lang}">${escapeHtml2(scripts.script.code)}</template>` : "";
@@ -90937,7 +91017,7 @@ var renderFigure = ({
   const idAttribute = id === void 0 ? "" : ` id="fig-${escapeHtml2(id)}"`;
   const label = kind === "image" ? "\u56F3" : "\u8868";
   const text2 = kind === "image" ? escapeHtml2(caption) : "";
-  const figcaption = `<figcaption class="mdmark-figure-caption"><b>${label} ${number4}</b>${text2}</figcaption>`;
+  const figcaption = `<figcaption class="mdmark-figure-caption"><b>${label} ${String(number4)}</b>${text2}</figcaption>`;
   const content = kind === "image" ? `${body}${figcaption}` : `${figcaption}${body}`;
   return `<figure class="mdmark-figure"${idAttribute}>${content}</figure>`;
 };
@@ -91025,7 +91105,7 @@ var figureTarget = ({
   return tableTarget({ tokens: state.tokens, start });
 };
 var referencedId = (value) => {
-  const href = String(value ?? "");
+  const href = typeof value === "string" ? value : "";
   if (!href.startsWith(FIGURE_HREF_PREFIX)) {
     return void 0;
   }
@@ -91063,7 +91143,7 @@ var rewriteReferences = ({
       continue;
     }
     const text2 = new state.Token("text", "", 0);
-    text2.content = `${figure.kind === "image" ? "\u56F3" : "\u8868"} ${figure.number}`;
+    text2.content = `${figure.kind === "image" ? "\u56F3" : "\u8868"} ${String(figure.number)}`;
     children.splice(index + 1, close - index - 1, text2);
   }
   return broken;
@@ -91118,7 +91198,7 @@ var wrapFigure = ({
           image: target.image,
           extra: {
             ...figureId === void 0 ? {} : { id: `fig-${figureId}` },
-            label: `\u56F3 ${number4}`
+            label: `\u56F3 ${String(number4)}`
           },
           state
         }),
@@ -91499,7 +91579,7 @@ var splitKeys = (text2) => {
   const keys = [];
   let current = "";
   for (let at = 0; at < text2.length; at++) {
-    const char = text2[at];
+    const char = text2.charAt(at);
     if (char !== "+") {
       current += char;
       continue;
@@ -91564,7 +91644,7 @@ var splitText = ({
   const pieces = [];
   let last = 0;
   for (const found of child.content.matchAll(BRACKET_PATTERN)) {
-    const at = found.index ?? 0;
+    const at = found.index;
     if (at > last) {
       pieces.push({
         kind: "token",
@@ -91842,7 +91922,7 @@ var renderLayoutColumns = ({
   columns: columnsOption
 }) => {
   const columns = columnsOption.map((column) => `<div class="mdmark-layout-column">${column}</div>`).join("");
-  return `<div class="mdmark-layout-columns" data-count="${columnsOption.length}">${columns}</div>`;
+  return `<div class="mdmark-layout-columns" data-count="${String(columnsOption.length)}">${columns}</div>`;
 };
 
 // src/layout/layout-columns.syntax.ts
@@ -91902,7 +91982,7 @@ var countWarning = ({
   count
 }) => ({
   mark: mark.raw,
-  message: count < MIN_COLUMNS ? `\u306E\u7BC4\u56F2\u304C ${count} \u5217\u3067\u3059\u3002\u6A2A\u306B\u4E26\u3079\u3089\u308C\u308B\u306E\u306F ${MIN_COLUMNS}\u301C${MAX_COLUMNS} \u5217\u3067\u3059\u3002\`<!-- column -->\` \u3067\u533A\u5207\u3063\u3066\u304F\u3060\u3055\u3044\u3002\u4E2D\u8EAB\u3092\u8A18\u8F09\u3057\u305F\u9806\u306B\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002` : `\u306E\u7BC4\u56F2\u304C ${count} \u5217\u3067\u3059\u3002\u6A2A\u306B\u4E26\u3079\u3089\u308C\u308B\u306E\u306F ${MIN_COLUMNS}\u301C${MAX_COLUMNS} \u5217\u3067\u3059\u3002\`<!-- column -->\` \u3092\u6E1B\u3089\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u4E2D\u8EAB\u3092\u8A18\u8F09\u3057\u305F\u9806\u306B\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002`
+  message: count < MIN_COLUMNS ? `\u306E\u7BC4\u56F2\u304C ${String(count)} \u5217\u3067\u3059\u3002\u6A2A\u306B\u4E26\u3079\u3089\u308C\u308B\u306E\u306F ${String(MIN_COLUMNS)}\u301C${String(MAX_COLUMNS)} \u5217\u3067\u3059\u3002\`<!-- column -->\` \u3067\u533A\u5207\u3063\u3066\u304F\u3060\u3055\u3044\u3002\u4E2D\u8EAB\u3092\u8A18\u8F09\u3057\u305F\u9806\u306B\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002` : `\u306E\u7BC4\u56F2\u304C ${String(count)} \u5217\u3067\u3059\u3002\u6A2A\u306B\u4E26\u3079\u3089\u308C\u308B\u306E\u306F ${String(MIN_COLUMNS)}\u301C${String(MAX_COLUMNS)} \u5217\u3067\u3059\u3002\`<!-- column -->\` \u3092\u6E1B\u3089\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u4E2D\u8EAB\u3092\u8A18\u8F09\u3057\u305F\u9806\u306B\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002`
 });
 var rangeProblem = ({
   range: range2,
@@ -92014,7 +92094,7 @@ var renderWide = ({
 var renderWideBar = (pressed) => {
   const shrink = iconSvgOf(iconNodeBody(WideShrink));
   const expand = iconSvgOf(iconNodeBody(WideExpand));
-  return `<div class="mdmark-wide-bar"><button class="mdmark-wide-toggle" type="button" aria-label="\u5E83\u3052\u3066\u8868\u793A" aria-pressed="${pressed}"><span class="mdmark-wide-icon-shrink">${shrink}</span><span class="mdmark-wide-icon-expand">${expand}</span></button></div>`;
+  return `<div class="mdmark-wide-bar"><button class="mdmark-wide-toggle" type="button" aria-label="\u5E83\u3052\u3066\u8868\u793A" aria-pressed="${String(pressed)}"><span class="mdmark-wide-icon-shrink">${shrink}</span><span class="mdmark-wide-icon-expand">${expand}</span></button></div>`;
 };
 
 // src/layout/wide.syntax.ts
@@ -92080,7 +92160,7 @@ var renderGallery = ({
   cols = DEFAULT_COLS,
   body
 }) => {
-  return `<div class="mdmark-gallery" style="--mdmark-gallery-cols: ${cols}"><div class="mdmark-gallery-grid">${body}</div></div>`;
+  return `<div class="mdmark-gallery" style="--mdmark-gallery-cols: ${String(cols)}"><div class="mdmark-gallery-grid">${body}</div></div>`;
 };
 
 // src/media/gallery.syntax.ts
@@ -92114,7 +92194,7 @@ var galleryWarnings = ({
     );
   } else if (options.count > max) {
     messages.push(
-      `\u306E\u7BC4\u56F2\u306E\u753B\u50CF\u304C ${options.count} \u679A\u3042\u308A\u307E\u3059\u3002\u753B\u50CF\u306F ${max} \u679A\u307E\u3067\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002${max + 1} \u679A\u76EE\u304B\u3089\u306F\u30B5\u30D6\u56F3\u306E\u756A\u53F7\u3092\u4ED8\u3051\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+      `\u306E\u7BC4\u56F2\u306E\u753B\u50CF\u304C ${String(options.count)} \u679A\u3042\u308A\u307E\u3059\u3002\u753B\u50CF\u306F ${String(max)} \u679A\u307E\u3067\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002${String(max + 1)} \u679A\u76EE\u304B\u3089\u306F\u30B5\u30D6\u56F3\u306E\u756A\u53F7\u3092\u4ED8\u3051\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
     );
   }
   if (messages.length) {
@@ -92180,7 +92260,7 @@ var subfigureOf = ({
   }
   return {
     ...figure.id === void 0 ? {} : { id: `fig-${figure.id}-${letter}` },
-    label: `\u56F3 ${figure.number}${letter}`
+    label: `\u56F3 ${String(figure.number)}${letter}`
   };
 };
 var galleryTokens = ({
@@ -92261,10 +92341,10 @@ var renderSection2 = ({
   body
 }) => {
   const escapedId = escapeHtml2(id);
-  const heading2 = toggle ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${open2}" aria-controls="section-${escapedId}">${title}</button>` : title;
+  const heading2 = toggle ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open2)}" aria-controls="section-${escapedId}">${title}</button>` : title;
   const anchorHtml = anchor2 ? `<a class="mdmark-anchor" href="#${escapedId}" aria-label="\u300C${plainText4(title)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>` : "";
   const hidden = toggle && !open2 ? ' hidden="until-found"' : "";
-  return `<h${level} class="mdmark-heading" id="${escapedId}">${heading2}${anchorHtml}</h${level}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open2 ? "open" : "closed"}"${hidden}>${body}</div>`;
+  return `<h${String(level)} class="mdmark-heading" id="${escapedId}">${heading2}${anchorHtml}</h${String(level)}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open2 ? "open" : "closed"}"${hidden}>${body}</div>`;
 };
 
 // src/section/section.syntax.ts
@@ -92482,7 +92562,7 @@ var buildStepsAt = ({
     (...[candidate, position]) => position > listStart && candidate.type === "ordered_list_close" && candidate.level === list3.level
   );
   const [head = "", tail = ""] = renderCollapsible({
-    title: title ?? `\u624B\u9806\uFF08${itemCount({ tokens, listOpen: listStart })} \u30B9\u30C6\u30C3\u30D7\uFF09`,
+    title: title ?? `\u624B\u9806\uFF08${String(itemCount({ tokens, listOpen: listStart }))} \u30B9\u30C6\u30C3\u30D7\uFF09`,
     open: collapse === "open",
     body: SLOT_MARKER
   }).split(SLOT_MARKER);
@@ -92666,19 +92746,19 @@ var buildCsvTables = (state) => {
       mismatched.push(index + 1);
       return Array.from(
         { length: width },
-        (...[_, column]) => row2[column] ?? ""
+        (...[, column]) => row2[column] ?? ""
       );
     });
     const tokens = tableTokens({ state, fence: token, rows: fitted });
     if (mismatched.length === 0) {
       return tokens;
     }
-    const lines = mismatched.map((line) => `${line} \u884C\u76EE`).join("\u30FB");
+    const lines = mismatched.map((line) => `${String(line)} \u884C\u76EE`).join("\u30FB");
     return [
       warningBlock({
         state,
         warning: {
-          message: `CSV \u306E ${lines}\u306E\u5217\u306E\u6570\u304C\u3001\u898B\u51FA\u3057\u306E\u884C\u306E ${width} \u5217\u3068\u9055\u3044\u307E\u3059\u3002\u898B\u51FA\u3057\u306E\u5217\u306E\u6570\u306B\u305D\u308D\u3048\u3066\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002`
+          message: `CSV \u306E ${lines}\u306E\u5217\u306E\u6570\u304C\u3001\u898B\u51FA\u3057\u306E\u884C\u306E ${String(width)} \u5217\u3068\u9055\u3044\u307E\u3059\u3002\u898B\u51FA\u3057\u306E\u5217\u306E\u6570\u306B\u305D\u308D\u3048\u3066\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002`
         }
       }),
       ...tokens
@@ -92698,8 +92778,8 @@ var renderRowDetail = ({
 }) => {
   const hidden = toggle && !open2 ? " hidden" : "";
   return {
-    row: `<tr class="mdmark-row-detail" data-row="${row2}" id="${escapeHtml2(id)}"${hidden}><td colspan="${columns}">${body}</td></tr>`,
-    toggle: toggle ? `<button class="mdmark-row-toggle" type="button" aria-expanded="${open2}" aria-controls="${escapeHtml2(id)}" aria-label="\u300C${escapeHtml2(label)}\u300D\u306E\u8A73\u7D30"></button>` : ""
+    row: `<tr class="mdmark-row-detail" data-row="${String(row2)}" id="${escapeHtml2(id)}"${hidden}><td colspan="${String(columns)}">${body}</td></tr>`,
+    toggle: toggle ? `<button class="mdmark-row-toggle" type="button" aria-expanded="${String(open2)}" aria-controls="${escapeHtml2(id)}" aria-label="\u300C${escapeHtml2(label)}\u300D\u306E\u8A73\u7D30"></button>` : ""
   };
 };
 
@@ -92816,7 +92896,7 @@ var attachRowDetail = ({
       table: {
         columns: table2.columns,
         label: target.label,
-        id: `mdmark-detail-${edits.counter}`
+        id: `mdmark-detail-${String(edits.counter)}`
       }
     });
     for (let index = position + 1; index < end; index++) {
@@ -92832,7 +92912,7 @@ var attachRowDetail = ({
         state,
         warning: {
           mark: mark.raw,
-          message: `\u306E at \u306E ${String(mark.options["at"] ?? "")} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306F ${table2.rows.length} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${table2.rows.length} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u8A73\u7D30\u306F\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+          message: `\u306E at \u306E ${typeof mark.options["at"] === "string" || typeof mark.options["at"] === "number" ? String(mark.options["at"]) : ""} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306F ${String(table2.rows.length)} \u884C\u3067\u3059\u3002\u884C\u306E\u4F4D\u7F6E\u3092 1\u301C${String(table2.rows.length)} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u8A73\u7D30\u306F\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
         },
         source: tokens[position]
       })
@@ -93178,7 +93258,7 @@ var renderNode3 = ({
       context,
       position: {
         depth: depth + 1,
-        path: `${path}-${index}`
+        path: `${path}-${String(index)}`
       }
     })
   ).join("");
@@ -93187,7 +93267,7 @@ var renderNode3 = ({
   }
   const listId = `${context.id}-${path}`;
   const open2 = folderOpenByDefault({ depth, open: context.open });
-  return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${open2}" aria-controls="${escapeHtml2(listId)}">${name}</button>${note}</span><ul id="${escapeHtml2(listId)}"${open2 ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
+  return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${String(open2)}" aria-controls="${escapeHtml2(listId)}">${name}</button>${note}</span><ul id="${escapeHtml2(listId)}"${open2 ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
 };
 var renderTree = ({
   nodes,
@@ -93331,7 +93411,7 @@ var tooDeepWarning = ({
 }) => warningBlock({
   state,
   warning: {
-    message: `\u30D5\u30A1\u30A4\u30EB\u30C4\u30EA\u30FC\u306E ${result.line} \u884C\u76EE\u304C\u3001\u4E0A\u306E\u884C\u3088\u308A ${result.depth} \u968E\u5C64\u6DF1\u304F\u8A18\u8F09\u3055\u308C\u3066\u3044\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u7F6B\u7DDA\u306E\u968E\u5C64\u3092 1 \u968E\u5C64\u305A\u3064\u6DF1\u304F\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+    message: `\u30D5\u30A1\u30A4\u30EB\u30C4\u30EA\u30FC\u306E ${String(result.line)} \u884C\u76EE\u304C\u3001\u4E0A\u306E\u884C\u3088\u308A ${String(result.depth)} \u968E\u5C64\u6DF1\u304F\u8A18\u8F09\u3055\u308C\u3066\u3044\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u7F6B\u7DDA\u306E\u968E\u5C64\u3092 1 \u968E\u5C64\u305A\u3064\u6DF1\u304F\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
   }
 });
 var buildFileTrees = (state) => {
@@ -93460,7 +93540,7 @@ var readGroupColumn = ({
   }
   const env = envOf(state);
   env.viewCount = (env.viewCount ?? 0) + 1;
-  const boardDisabled = `mdmark-view-warning-${env.nonce.slice(0, 8)}-${env.viewCount}`;
+  const boardDisabled = `mdmark-view-warning-${env.nonce.slice(0, 8)}-${String(env.viewCount)}`;
   warnings.push({
     mark: mark.raw,
     message: `\u306E\u5217 \`${groupName}\` \u306F\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u5217\u306F ${codes(headers)} \u3067\u3059\u3002\u30DC\u30FC\u30C9\u306B\u305B\u305A\u3001\u8868\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`,
@@ -93724,7 +93804,7 @@ var writtenOf = (options) => {
   const lines = isRecord(options["lines"]) ? options["lines"] : void 0;
   if (typeof lines?.["from"] === "number") {
     const to = typeof lines["to"] === "number" ? lines["to"] : lines["from"];
-    return `${path}#L${lines["from"]}-L${to}`;
+    return `${path}#L${String(lines["from"])}-L${String(to)}`;
   }
   return path;
 };
@@ -93792,9 +93872,9 @@ var problemMessage = (problem) => {
     case "missing":
       return `\u306E\u53D6\u308A\u8FBC\u307F\u5148 \`${problem.key}\` \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u30D1\u30B9\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
     case "heading":
-      return `\u306E \`${problem.key}\` \u306B\u3001ID \u304C \`${problem.id}\` \u306E\u898B\u51FA\u3057\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u898B\u51FA\u3057\u306E ID \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+      return `\u306E \`${problem.key}\` \u306B\u3001ID \u304C \`${String(problem.id)}\` \u306E\u898B\u51FA\u3057\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u898B\u51FA\u3057\u306E ID \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
     case "lines":
-      return `\u306E \`${problem.key}\` \u306F ${problem.lineCount} \u884C\u3067\u3001${problem.from}\u301C${problem.to} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u884C\u306E\u7BC4\u56F2\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+      return `\u306E \`${problem.key}\` \u306F ${String(problem.lineCount)} \u884C\u3067\u3001${String(problem.from)}\u301C${String(problem.to)} \u884C\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u884C\u306E\u7BC4\u56F2\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
     case "circular":
       return `\u306E\u53D6\u308A\u8FBC\u307F\u304C\u5FAA\u74B0\u3057\u3066\u3044\u307E\u3059\uFF08\`${(problem.chain ?? []).join(" \u2192 ")}\`\uFF09\u3002\u3053\u306E\u5834\u6240\u3067\u306F\u53D6\u308A\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002`;
     default: {
@@ -94048,7 +94128,7 @@ var markSourceLines = (state) => {
     if (token.type === "html_block") {
       const start = OWN_START_TAG.exec(token.content);
       if (start && token.content.startsWith(` data-mdmark-own="${nonce}"`, start[0].length)) {
-        token.content = `${start[0]} data-source-line="${line}"${token.content.slice(start[0].length)}`;
+        token.content = `${start[0]} data-source-line="${String(line)}"${token.content.slice(start[0].length)}`;
       }
     } else if (SOURCE_LINE_TYPES.has(token.type)) {
       token.attrSet("data-source-line", String(line));
@@ -94218,7 +94298,7 @@ var createParser = () => {
     const label = language ? `\u30B3\u30FC\u30C9: ${language}` : "\u30B3\u30FC\u30C9";
     const html = renderFence2?.(...args) ?? "";
     const line = tokens[index]?.map?.[0];
-    const sourceLine = line === void 0 ? "" : ` data-source-line="${line}"`;
+    const sourceLine = line === void 0 ? "" : ` data-source-line="${String(line)}"`;
     return html.replace(
       "<pre>",
       `<pre tabindex="0" aria-label="${escapeHtml2(label)}"${sourceLine}>`
@@ -94440,7 +94520,7 @@ var refKindOf = (src) => {
 };
 var lineFinder = (markdown) => {
   const lineStarts = [0];
-  for (const [index, char] of [...markdown].entries()) {
+  for (const [index, char] of Array.from(markdown).entries()) {
     if (char === "\n") {
       lineStarts.push(index + 1);
     }
@@ -94500,7 +94580,7 @@ var locateSrc = ({
 var tokenSources = (token) => {
   const children = token.children ?? [];
   const sources = children.flatMap(
-    (...[_, position]) => childSources({ children, position })
+    (...[, position]) => childSources({ children, position })
   );
   if (token.type === "html_block") {
     sources.push(
@@ -94606,7 +94686,7 @@ var copyTargetOf = ({
   const stem = basename2(file, extension);
   let name = `external/${stem}${extension}`;
   for (let count = 1; used.has(name); count += 1) {
-    name = `external/${stem}-${count}${extension}`;
+    name = `external/${stem}-${String(count)}${extension}`;
   }
   return name;
 };
@@ -94773,11 +94853,14 @@ var hideRenderedHtml = (html) => hideCodeElementNames(html.replace(COMMENT_PATTE
   return `${open2}${hideNames(css)}</style>`;
 }).replace(TAG_PATTERN, (...tag) => {
   const [, slash = "", name = "", rest2 = ""] = tag;
-  const attributes = rest2.replace(ATTRIBUTE_PATTERN2, (...attribute) => {
-    const [, attr = "", equals = "", value = ""] = attribute;
-    const hidden = value === "" ? "" : hideAttributeValue({ name: attr.toLowerCase(), value });
-    return `${hideNames(attr)}${equals ?? ""}${hidden}`;
-  });
+  const attributes = rest2.replace(
+    ATTRIBUTE_PATTERN2,
+    (...attribute) => {
+      const [, attr = "", equals = "", value = ""] = attribute;
+      const hidden = value === "" ? "" : hideAttributeValue({ name: attr.toLowerCase(), value });
+      return `${hideNames(attr)}${equals}${hidden}`;
+    }
+  );
   return `<${slash}${hideNames(name)}${attributes}>`;
 });
 var hideNamesIn = (value) => {
@@ -94827,7 +94910,7 @@ var hideScript = ({
   keys
 }) => hideNames(code2).replace(
   HTML_SCRIPT_KEY_PATTERN,
-  (...[found, _quote, index]) => {
+  (...[found, , index]) => {
     const key = keys[Number(index)];
     return key === void 0 ? found : JSON.stringify(key);
   }
@@ -94965,7 +95048,7 @@ var compileHtmlScripts = async ({
           error2 instanceof Error ? error2.message : error2
         ).split("\n")[0];
         warnings.push(
-          `${path}: \u7BC4\u56F2\u306E ${lang} \u3092\u5909\u63DB\u3067\u304D\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u958B\u3044\u305F\u3068\u304D\u306F\u8A18\u8F09\u306E\u8B66\u544A\u306B\u306A\u308A\u307E\u3059\u3002`
+          `${path}: \u7BC4\u56F2\u306E ${lang} \u3092\u5909\u63DB\u3067\u304D\u307E\u305B\u3093\uFF08${String(reason)}\uFF09\u3002\u958B\u3044\u305F\u3068\u304D\u306F\u8A18\u8F09\u306E\u8B66\u544A\u306B\u306A\u308A\u307E\u3059\u3002`
         );
       }
     }
@@ -94991,11 +95074,11 @@ var syntaxEntry = (syntax) => {
   const imports = [
     `import syntaxCore from ${literal2(syntax.core)};`,
     ...languages.map(
-      (...[[, path], position]) => `import syntaxLanguage${position} from ${literal2(path)};`
+      (...[[, path], position]) => `import syntaxLanguage${String(position)} from ${literal2(path)};`
     )
   ];
   const entries = languages.map(
-    (...[[name], position]) => `${literal2(name)}: { default: syntaxLanguage${position} }`
+    (...[[name], position]) => `${literal2(name)}: { default: syntaxLanguage${String(position)} }`
   ).join(", ");
   return {
     imports,
@@ -95010,7 +95093,7 @@ var htmlScriptsArgument = ({
     return "";
   }
   const entries = htmlScripts.map(
-    (...[{ source, code: code2 }, position]) => `[${literal2(hideTraces ? `${HTML_SCRIPT_KEY_PREFIX}${position}@@` : source)}, () => { const module = { exports: {} }; (function (module, exports, require) {
+    (...[{ source, code: code2 }, position]) => `[${literal2(hideTraces ? `${HTML_SCRIPT_KEY_PREFIX}${String(position)}@@` : source)}, () => { const module = { exports: {} }; (function (module, exports, require) {
 ${code2}
 })(module, module.exports, (name) => { throw new Error("\u7BC4\u56F2\u306E\u30B9\u30AF\u30EA\u30D7\u30C8\u3067\u306F require \u3092\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093: " + name); }); return module.exports.default; }]`
   ).join(", ");
@@ -95253,6 +95336,12 @@ import {
 } from "node:path";
 import { build as build5 } from "esbuild";
 
+// src/diff/source.ts
+var isDiffRevision = objectOf({
+  required: { id: isString, at: isString },
+  optional: { label: orUndefined(isString), author: orUndefined(isString) }
+});
+
 // src/diff/revision-picker.part.ts
 var DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
@@ -95455,7 +95544,7 @@ var dropMarkerLines = (lines) => {
       dropped.add(line);
     }
   }
-  return lines.filter((...[_, index]) => !dropped.has(index));
+  return lines.filter((...[, index]) => !dropped.has(index));
 };
 var convertFence = (lines) => {
   const [open2 = "", ...rest2] = lines;
@@ -95692,7 +95781,7 @@ var warn = ({
 }) => {
   const file = context.chain[context.chain.length - 1];
   const where = file === void 0 ? "" : `${file} \u306E `;
-  context.warnings.push(`${where}${line} \u884C\u76EE: ${message}`);
+  context.warnings.push(`${where}${String(line)} \u884C\u76EE: ${message}`);
 };
 var featuresOf = ({
   markdown,
@@ -95749,7 +95838,7 @@ var numbersOf = (blocks) => {
     const kind = next?.kind === "text" && next.lines[0]?.trimStart().startsWith("|") ? "\u8868" : "\u56F3";
     counts[kind] += 1;
     if (!numbers.has(`fig-${id}`)) {
-      numbers.set(`fig-${id}`, `${kind} ${counts[kind]}`);
+      numbers.set(`fig-${id}`, `${kind} ${String(counts[kind])}`);
     }
   });
   return numbers;
@@ -95792,7 +95881,7 @@ var withoutScripts = (lines) => {
     }
   }
   return {
-    lines: lines.filter((...[_, index]) => !dropped.has(index)),
+    lines: lines.filter((...[, index]) => !dropped.has(index)),
     removed: dropped.size > 0
   };
 };
@@ -95864,7 +95953,7 @@ var figureOf = ({
     lines = stripped.lines;
     if (stripped.removed) {
       warnings.push(
-        `${block2.line} \u884C\u76EE: \u57CB\u3081\u8FBC\u3093\u3060 HTML \u306E\u7BC4\u56F2\u306E\u30B9\u30AF\u30EA\u30D7\u30C8\uFF08ts\u30FBjs \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\uFF09\u3092\u9664\u3044\u3066\u66F8\u304D\u51FA\u3057\u307E\u3057\u305F`
+        `${String(block2.line)} \u884C\u76EE: \u57CB\u3081\u8FBC\u3093\u3060 HTML \u306E\u7BC4\u56F2\u306E\u30B9\u30AF\u30EA\u30D7\u30C8\uFF08ts\u30FBjs \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\uFF09\u3092\u9664\u3044\u3066\u66F8\u304D\u51FA\u3057\u307E\u3057\u305F`
       );
     }
   }
@@ -96140,7 +96229,7 @@ var renderQueue = Promise.resolve();
 
 // src/section/side-toc.interact.ts
 var CURRENT_LINE_RATIO = 0.25;
-var LINE_BAND_MARGIN = `0px 0px -${(1 - CURRENT_LINE_RATIO) * 100}% 0px`;
+var LINE_BAND_MARGIN = `0px 0px -${String((1 - CURRENT_LINE_RATIO) * 100)}% 0px`;
 
 // src/mount.ts
 var renderForMount = async ({
@@ -96223,7 +96312,7 @@ var readAliasFile = async ({
         file,
         where: "",
         kind: "alias_unreadable",
-        message: `${line ?? "?"} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `${String(line ?? "?")} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       }
     };
   }
@@ -96250,7 +96339,7 @@ var loadAliases = async (loaded) => {
     if (files.length === 0) {
       readIssues.push({
         file: configName,
-        where: `aliases[${position}].paths`,
+        where: `aliases[${String(position)}].paths`,
         kind: "alias_no_files",
         message: `\`${patterns.join("`\u30FB`")}\` \u306B\u8A72\u5F53\u3059\u308B\u30D5\u30A1\u30A4\u30EB\u304C\u3042\u308A\u307E\u305B\u3093\u3002\`paths\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
@@ -96299,7 +96388,7 @@ var describeSite = ({
   word
 }) => {
   const position = Math.max(positionOfWord({ site, word }), 0);
-  return `\`${site.file}\` \u306E \`${site.wheres[position]}\``;
+  return `\`${site.file}\` \u306E \`${String(site.wheres[position])}\``;
 };
 var duplicateTerms = (sites) => {
   const issues = [];
@@ -96382,7 +96471,7 @@ var findAvoidedTerms = ({
   });
   const seen = /* @__PURE__ */ new Set();
   return found.map((...[item, order]) => ({ ...item, order })).sort((...[a, b]) => a.line - b.line || a.order - b.order).filter(({ line, word }) => {
-    const key = `${line}\0${word}`;
+    const key = `${String(line)}\0${word}`;
     if (seen.has(key)) {
       return false;
     }
@@ -96390,9 +96479,9 @@ var findAvoidedTerms = ({
     return true;
   }).map(({ line, word }) => ({
     file,
-    where: `${line} \u884C\u76EE`,
+    where: `${String(line)} \u884C\u76EE`,
     kind: "avoided_term",
-    message: `\`${avoidedBy.get(word)?.written}\` \u306F\u3084\u3081\u305F\u8A00\u3044\u65B9\u3067\u3059\u3002\u7528\u8A9E \`${avoidedBy.get(word)?.term}\` \u306B\u66F8\u304D\u63DB\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
+    message: `\`${String(avoidedBy.get(word)?.written)}\` \u306F\u3084\u3081\u305F\u8A00\u3044\u65B9\u3067\u3059\u3002\u7528\u8A9E \`${String(avoidedBy.get(word)?.term)}\` \u306B\u66F8\u304D\u63DB\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
   }));
 };
 var changeTogetherTargets = (doc) => {
@@ -96413,7 +96502,7 @@ var findRelatedIssues = ({
     const position = positionOf(doc);
     const linked = Object.hasOwn(links, doc.id) ? new Set((links[doc.id] ?? []).map(normalizePath)) : void 0;
     (doc.related ?? []).forEach((...[item, relatedPosition]) => {
-      const where = `docs[${position}].related[${relatedPosition}]`;
+      const where = `docs[${String(position)}].related[${String(relatedPosition)}]`;
       if (typeof item === "string") {
         untyped.push({
           file: indexFile,
@@ -96493,7 +96582,7 @@ var comparableOf = ({
   if (key === "tags") {
     return new Set(
       value.map(
-        (tag) => typeof tag === "string" ? `${tag}\0false` : `${tag.name}\0${tag.main === true}`
+        (tag) => typeof tag === "string" ? `${tag}\0false` : `${tag.name}\0${String(tag.main === true)}`
       )
     );
   }
@@ -96529,7 +96618,7 @@ var findFrontmatterMismatches = ({
       return [
         {
           file: indexFile,
-          where: `docs[${positionOf(doc)}].${key}`,
+          where: `docs[${String(positionOf(doc))}].${key}`,
           kind: "frontmatter_mismatch",
           message: `\u7D22\u5F15\u306E ${key}\uFF08${describeValue(indexValue)}\uFF09\u3068 ${doc.path} \u306E\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC\u306E ${key}\uFF08${describeValue(frontmatterValue)}\uFF09\u304C\u9055\u3044\u307E\u3059\u3002\u3069\u3061\u3089\u304B\u306B\u5408\u308F\u305B\u3066\u304F\u3060\u3055\u3044\u3002`
         }
@@ -96551,15 +96640,15 @@ var findDocIssues = ({
     if (!documents.has(normalizePath(doc.path))) {
       missing.push({
         file: indexFile,
-        where: `docs[${position}].path`,
+        where: `docs[${String(position)}].path`,
         kind: "missing_doc",
-        message: `\`${doc.path}\` \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u6587\u66F8\u3092\u623B\u3059\u304B\u3001\u7D22\u5F15\u306E \`docs[${position}]\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\`${doc.path}\` \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u6587\u66F8\u3092\u623B\u3059\u304B\u3001\u7D22\u5F15\u306E \`docs[${String(position)}]\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
     }
     (doc.related ?? []).forEach((...[item, relatedPosition]) => {
       const { to } = readRelated(item);
       if (!ids2.has(to)) {
-        const where = `docs[${position}].related[${relatedPosition}]${typeof item === "string" ? "" : ".to"}`;
+        const where = `docs[${String(position)}].related[${String(relatedPosition)}]${typeof item === "string" ? "" : ".to"}`;
         broken.push({
           file: indexFile,
           where,
@@ -96619,9 +96708,9 @@ var indexTermSites = ({
       file: indexFile,
       words: [term.term, ...aliases],
       wheres: [
-        `terms[${position}].term`,
+        `terms[${String(position)}].term`,
         ...aliases.map(
-          (...[_, alias]) => `terms[${position}].aliases[${alias}]`
+          (...[, alias]) => `terms[${String(position)}].aliases[${String(alias)}]`
         )
       ]
     };
@@ -96637,7 +96726,7 @@ var collectGlossary2 = ({
       into.sites.push({
         file: path,
         words: [term.term, ...term.aliases],
-        wheres: [term.term, ...term.aliases].map(() => `${line} \u884C\u76EE`)
+        wheres: [term.term, ...term.aliases].map(() => `${String(line)} \u884C\u76EE`)
       });
       into.avoidable.push({
         term: term.term,
@@ -96960,7 +97049,7 @@ var nodeStylesOf = (reading) => {
   for (const [id, colors] of Object.entries(reading.styled))
     nodes[id] = { ...nodes[id], ...colors };
   for (const [id, colors] of Object.entries(nodes))
-    if (Object.keys(colors).length === 0) delete nodes[id];
+    if (Object.keys(colors).length === 0) Reflect.deleteProperty(nodes, id);
   return nodes;
 };
 var readMermaidStyles = ({
@@ -97014,7 +97103,7 @@ var unreadable = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${text2}\` \u3092\u8AAD\u3081\u306A\u3044\u305F\u3081\u3001\u3053\u306E\u884C\u3092\u8AAD\u307F\u98DB\u3070\u3057\u307E\u3057\u305F\u3002${fix}`
+  message: `${String(line + 1)} \u884C\u76EE \`${text2}\` \u3092\u8AAD\u3081\u306A\u3044\u305F\u3081\u3001\u3053\u306E\u884C\u3092\u8AAD\u307F\u98DB\u3070\u3057\u307E\u3057\u305F\u3002${fix}`
 });
 var dateText = (date4) => date4.toISOString().slice(0, 10);
 var isWeekend = (date4) => date4.getUTCDay() === 0 || date4.getUTCDay() === 6;
@@ -97235,15 +97324,15 @@ var ganttSpans = ({
   };
   for (let pass = 0; pass <= tasks.length; pass++) {
     let changed = false;
-    tasks.forEach((...[task, index]) => {
-      if (spans[index] !== void 0) return;
+    for (const [index, task] of tasks.entries()) {
+      if (spans[index] !== void 0) continue;
       const from = startOf({ task, index });
       const to = from === void 0 ? void 0 : endOf({ task, from });
       if (from !== void 0 && to !== void 0) {
         spans[index] = { from, to };
         changed = true;
       }
-    });
+    }
     if (!changed) break;
   }
   return spans;
@@ -97793,7 +97882,9 @@ var readKind = ({
       const context = { state, section: void 0, tasks: [] };
       const firstWord = eachLine({
         source,
-        read: (line) => readGanttLine({ context, line }),
+        read: (line) => {
+          readGanttLine({ context, line });
+        },
         state
       });
       addGanttTasks(context);
@@ -97803,7 +97894,9 @@ var readKind = ({
       const context = { state, section: void 0, period: void 0 };
       return eachLine({
         source,
-        read: (line) => readTimelineLine({ context, line }),
+        read: (line) => {
+          readTimelineLine({ context, line });
+        },
         state
       });
     }
@@ -97820,7 +97913,9 @@ var readKind = ({
       };
       return eachLine({
         source,
-        read: (line) => readGitLine({ context, line }),
+        read: (line) => {
+          readGitLine({ context, line });
+        },
         state
       });
     }
@@ -97828,7 +97923,9 @@ var readKind = ({
       const context = { state, section: void 0 };
       return eachLine({
         source,
-        read: (line) => readJourneyLine({ context, line }),
+        read: (line) => {
+          readJourneyLine({ context, line });
+        },
         state
       });
     }
@@ -97848,7 +97945,9 @@ var readBlock = ({
   const context = { state, stack: [], seen: /* @__PURE__ */ new Set() };
   const firstWord = eachLine({
     source,
-    read: (line) => readBlockLine({ context, line }),
+    read: (line) => {
+      readBlockLine({ context, line });
+    },
     state
   });
   for (const order of context.stack) {
@@ -97869,7 +97968,7 @@ var duplicatesOf = (values) => {
   }
   return twice;
 };
-var keyOf = (item) => item.id ?? (item.label === "" ? `c${item.order}` : item.label);
+var keyOf = (item) => item.id ?? (item.label === "" ? `c${String(item.order)}` : item.label);
 var finish = ({
   kind,
   state,
@@ -97885,7 +97984,7 @@ var finish = ({
   const sectionKey = (order) => {
     const section = state.sections[(order ?? 0) - 1];
     if (!section) return void 0;
-    return sameSections.has(section.label) ? `s${section.order}` : section.label;
+    return sameSections.has(section.label) ? `s${String(section.order)}` : section.label;
   };
   const items = state.items.map(({ sectionOrder, ...item }) => {
     const key = keyOf({ ...item, sectionOrder });
@@ -97894,7 +97993,7 @@ var finish = ({
       ...item,
       section: sectionKey(sectionOrder),
       key,
-      stateKey: shared ? `n${item.order}` : key
+      stateKey: shared ? `n${String(item.order)}` : key
     };
   });
   const sections = state.sections.map(
@@ -98424,7 +98523,7 @@ var unreadable2 = ({
   return {
     kind: "map_invalid",
     line,
-    message: `${line + 1} \u884C\u76EE \`${text2}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002${hint}`
+    message: `${String(line + 1)} \u884C\u76EE \`${text2}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002${hint}`
   };
 };
 var parseFlowchart = (source) => {
@@ -98480,7 +98579,7 @@ var parseFlowchart = (source) => {
     const base = `${from}->${to}`;
     const count = (edgeIds.get(base) ?? 0) + 1;
     edgeIds.set(base, count);
-    return count === 1 ? base : `${base}#${count}`;
+    return count === 1 ? base : `${base}#${String(count)}`;
   };
   const readSubgraph2 = (text2) => {
     const subgraph = /^subgraph\s+([^\s[]+)\s*(?:\[\s*"?([^"\]]*)"?\s*\])?\s*$/.exec(text2);
@@ -98502,7 +98601,7 @@ var parseFlowchart = (source) => {
       problems.push({
         kind: "map_invalid",
         line,
-        message: `${line + 1} \u884C\u76EE\u306E \`end\` \u306B\u5BFE\u5FDC\u3059\u308B \`subgraph\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002`
+        message: `${String(line + 1)} \u884C\u76EE\u306E \`end\` \u306B\u5BFE\u5FDC\u3059\u308B \`subgraph\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002`
       });
     return true;
   };
@@ -98662,7 +98761,7 @@ var unreadable3 = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E sequenceDiagram \u306E\u8A18\u6CD5\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E sequenceDiagram \u306E\u8A18\u6CD5\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var notePlacementOf = (where) => {
   const lower = where.toLowerCase();
@@ -98935,9 +99034,9 @@ var invalid = ({
   line,
   message
 });
-var unreadableText = ({ line, raw }) => `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E architecture-beta \u306E\u8A18\u6CD5\uFF08\`{ID}:R --> L:{ID}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+var unreadableText = ({ line, raw }) => `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E architecture-beta \u306E\u8A18\u6CD5\uFF08\`{ID}:R --> L:{ID}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
 var unknownIconText = (icon) => `\u30A2\u30A4\u30B3\u30F3 \`${icon}\` \u306F\u63CF\u3051\u306A\u3044\u305F\u3081\u3001\u65E2\u5B9A\u306E\u30A2\u30A4\u30B3\u30F3\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002\u5BFE\u5FDC\u8868\u306B\u3042\u308B\u540D\u524D\uFF08\`fa:user\`\u30FB\`logos:aws-s3\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
-var iconText = ({ line, icon }) => `${line + 1} \u884C\u76EE\u306E\u30A2\u30A4\u30B3\u30F3 \`${icon}\` \u306F\u63CF\u3051\u307E\u305B\u3093\u3002\`cloud\`\u30FB\`database\`\u30FB\`disk\`\u30FB\`internet\`\u30FB\`server\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+var iconText = ({ line, icon }) => `${String(line + 1)} \u884C\u76EE\u306E\u30A2\u30A4\u30B3\u30F3 \`${icon}\` \u306F\u63CF\u3051\u307E\u305B\u3093\u3002\`cloud\`\u30FB\`database\`\u30FB\`disk\`\u30FB\`internet\`\u30FB\`server\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
 var iconOf = (name) => name !== void 0 && (oneOf(ARCH_ICONS)(name) || name.includes(":")) ? name : void 0;
 var headOf = ({
   tail,
@@ -99004,7 +99103,7 @@ var readEdge = ({
   const toSide = entryOf({ table: SIDES, key: match?.[6] ?? "" });
   if (!match?.[1] || !match[7] || !fromSide || !toSide) return false;
   diagram.edges.push({
-    id: `r${diagram.edges.length + 1}`,
+    id: `r${String(diagram.edges.length + 1)}`,
     from: match[1],
     fromSide,
     fromGroup: match[2] !== void 0,
@@ -99026,7 +99125,7 @@ var parentProblems = ({
     return [
       invalid({
         line,
-        message: `${line + 1} \u884C\u76EE\u306E \`in ${item.parent}\` \u304C\u6307\u3059 group \u304C\u3042\u308A\u307E\u305B\u3093\u3002group \u306E ID \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `${String(line + 1)} \u884C\u76EE\u306E \`in ${item.parent}\` \u304C\u6307\u3059 group \u304C\u3042\u308A\u307E\u305B\u3093\u3002group \u306E ID \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       })
     ];
   });
@@ -99130,17 +99229,19 @@ var MAP_C4_KINDS = {
         ["", { shape: "rect" }],
         ["_db", { icon: "database", shape: "rect" }],
         ["_queue", { shape: "pill" }]
-      ].flatMap(([suffix, look]) => [
-        [`mdmark-c4-${base}${suffix}`, { label: C4_LABELS[base], ...look }],
-        [
-          `mdmark-c4-${base}${suffix}-ext`,
-          {
-            label: C4_LABELS[base].replace("[", "[External "),
-            ...look,
-            color: "gray"
-          }
+      ].flatMap(
+        ([suffix, look]) => [
+          [`mdmark-c4-${base}${suffix}`, { label: C4_LABELS[base], ...look }],
+          [
+            `mdmark-c4-${base}${suffix}-ext`,
+            {
+              label: C4_LABELS[base].replace("[", "[External "),
+              ...look,
+              color: "gray"
+            }
+          ]
         ]
-      ])
+      )
     )
   )
 };
@@ -99197,7 +99298,7 @@ var unreadable4 = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E C4 \u306E\u8A18\u6CD5\uFF08\`Person(\u2026)\`\u30FB\`Container(\u2026)\`\u30FB\`Rel(\u2026)\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E C4 \u306E\u8A18\u6CD5\uFF08\`Person(\u2026)\`\u30FB\`Container(\u2026)\`\u30FB\`Rel(\u2026)\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var readBoundary = ({
   reading,
@@ -99261,7 +99362,7 @@ var readRelation = ({
     return false;
   const { relations } = reading.diagram;
   relations.push({
-    id: `r${relations.length + 1}`,
+    id: `r${String(relations.length + 1)}`,
     from,
     to,
     label,
@@ -99366,7 +99467,7 @@ var unreadable5 = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E classDiagram \u306E\u8A18\u6CD5\uFF08\`{\u30AF\u30E9\u30B9} <|-- {\u30AF\u30E9\u30B9}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E classDiagram \u306E\u8A18\u6CD5\uFF08\`{\u30AF\u30E9\u30B9} <|-- {\u30AF\u30E9\u30B9}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var splitSign = (text2) => {
   const marker = /([$*])$|^([^\s(]+|[^)]*\))([$*])(?=\s|$)/.exec(text2);
@@ -99378,7 +99479,7 @@ var splitSign = (text2) => {
   };
 };
 var genericText = (text2) => {
-  const chars = [...text2];
+  const chars = Array.from(text2);
   const open2 = [];
   for (const [at, char] of chars.entries()) {
     if (char !== "~") continue;
@@ -99426,7 +99527,7 @@ var restore = ({
   text: text2
 }) => text2.replace(
   MARK_RE,
-  (...[_whole, at]) => reading.quoted[Number(at)] ?? ""
+  (...[, at]) => reading.quoted[Number(at)] ?? ""
 );
 var ensureClass = ({
   reading,
@@ -99486,7 +99587,7 @@ var readRelation2 = ({
   });
   const label = match[10]?.trim() ?? "";
   reading.relations.push({
-    id: `r${reading.relations.length + 1}`,
+    id: `r${String(reading.relations.length + 1)}`,
     from: from.id,
     to: to.id,
     fromCardinality: match[3],
@@ -99557,7 +99658,7 @@ var READERS = [
     const match = NOTE_RE2.exec(text2);
     if (!match || match[2] === void 0) return false;
     reading.notes.push({
-      id: `note_${reading.notes.length + 1}`,
+      id: `note_${String(reading.notes.length + 1)}`,
       of: match[1] === void 0 ? void 0 : restore({ reading, text: match[1] }),
       text: match[2].replaceAll("\\n", "\n")
     });
@@ -99609,9 +99710,9 @@ var parseClassDiagram = (source) => {
   for (const [line, raw] of joinQuotedNotes(source.split("\n")).entries()) {
     const text2 = raw.replace(/%%.*$/, "").trim().replace(
       QUOTED_NAME_RE,
-      (...[_whole, name]) => {
+      (...[, name]) => {
         reading.quoted.push(name);
-        return `\uE000${reading.quoted.length - 1}\uE001`;
+        return `\uE000${String(reading.quoted.length - 1)}\uE001`;
       }
     );
     if (line === 0 || text2 === "") continue;
@@ -99742,7 +99843,7 @@ var jsonPaths = (source) => {
   }) => {
     const { path, index } = context;
     if (char !== "{") {
-      const child2 = `${path}[${index}]`;
+      const child2 = `${path}[${String(index)}]`;
       lines.set(child2, line);
       return child2;
     }
@@ -99835,7 +99936,7 @@ var readIds = ({
   }
   const out = [];
   for (const [i, item] of value.entries()) {
-    const id = readText({ reader, value: item, path: `${path}[${i}]` });
+    const id = readText({ reader, value: item, path: `${path}[${String(i)}]` });
     if (id !== void 0) out.push(id);
   }
   return out;
@@ -99956,7 +100057,7 @@ var readVia = ({
     return void 0;
   }
   const points = value.map(
-    (...[item, i]) => readPoint({ reader, value: item, path: `${path}[${i}]` })
+    (...[item, i]) => readPoint({ reader, value: item, path: `${path}[${String(i)}]` })
   );
   return points.every((item) => item !== void 0) ? points : void 0;
 };
@@ -100130,7 +100231,7 @@ var readWalkthroughs = ({
     const parsed = readStep({
       reader,
       value: item,
-      path: `walkthroughs[${i}]`
+      path: `walkthroughs[${String(i)}]`
     });
     if (parsed) data.walkthroughs.push(parsed);
   }
@@ -100360,7 +100461,7 @@ var unreadable6 = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E erDiagram \u306E\u8A18\u6CD5\uFF08\`{\u30C6\u30FC\u30D6\u30EB} ||--o{ {\u30C6\u30FC\u30D6\u30EB} : "{\u30E9\u30D9\u30EB}"\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E erDiagram \u306E\u8A18\u6CD5\uFF08\`{\u30C6\u30FC\u30D6\u30EB} ||--o{ {\u30C6\u30FC\u30D6\u30EB} : "{\u30E9\u30D9\u30EB}"\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var readColumn2 = (text2) => {
   const column = COLUMN_RE.exec(text2);
@@ -100484,7 +100585,7 @@ var readRelationLine = ({
     if (!reading.groups.some((group) => group.id === name))
       tableOf({ reading, name });
   reading.relations.push({
-    id: `r${reading.relations.length + 1}`,
+    id: `r${String(reading.relations.length + 1)}`,
     ...relation
   });
   return true;
@@ -100583,7 +100684,7 @@ var secondRoot = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${text2}\` \u306F\u6839\u3088\u308A\u6D45\u3044\u304B\u540C\u3058\u5B57\u4E0B\u3052\u306E\u305F\u3081\u30012 \u3064\u76EE\u306E\u6839\u306B\u306A\u308A\u307E\u3059\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306E\u6839\u306F 1 \u3064\u306B\u3057\u3001\u3053\u306E\u884C\u3092\u6839\u3088\u308A\u6DF1\u304F\u5B57\u4E0B\u3052\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${text2}\` \u306F\u6839\u3088\u308A\u6D45\u3044\u304B\u540C\u3058\u5B57\u4E0B\u3052\u306E\u305F\u3081\u30012 \u3064\u76EE\u306E\u6839\u306B\u306A\u308A\u307E\u3059\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306E\u6839\u306F 1 \u3064\u306B\u3057\u3001\u3053\u306E\u884C\u3092\u6839\u3088\u308A\u6DF1\u304F\u5B57\u4E0B\u3052\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var ambiguousLabels = (items) => {
   const counts = /* @__PURE__ */ new Map();
@@ -100644,7 +100745,7 @@ var parseMindmap = (source) => {
   const ambiguous = ambiguousLabels(items);
   for (const item of items) {
     if (item.id === void 0 && ambiguous.has(item.label))
-      item.stateKey = `n${item.order}`;
+      item.stateKey = `n${String(item.order)}`;
   }
   return { root: items[0], items, ambiguous, problems };
 };
@@ -100673,7 +100774,7 @@ var unreadable7 = ({
 }) => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E stateDiagram-v2 \u306E\u8A18\u6CD5\uFF08\`{\u72B6\u614B} --> {\u72B6\u614B} : {\u30E9\u30D9\u30EB}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+  message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E stateDiagram-v2 \u306E\u8A18\u6CD5\uFF08\`{\u72B6\u614B} --> {\u72B6\u614B} : {\u30E9\u30D9\u30EB}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
 var continueNote = ({
   note,
@@ -100780,7 +100881,7 @@ var parseStateDiagram = (source) => {
     const addRegion = () => {
       top.regions += 1;
       const region = {
-        id: `${parent}__region${top.regions}`,
+        id: `${parent}__region${String(top.regions)}`,
         title: "",
         parent,
         direction: void 0
@@ -100816,7 +100917,7 @@ ${description}`
     const found = NOTE_OPEN_RE.exec(text2);
     if (!found?.[1] || !found[2]) return false;
     openNote = {
-      id: `n${notes.length + 1}`,
+      id: `n${String(notes.length + 1)}`,
       of: found[2],
       side: found[1] === "left" ? "left" : "right",
       text: ""
@@ -100828,7 +100929,7 @@ ${description}`
     const note = NOTE_RE3.exec(text2);
     if (!note?.[1] || !note[2] || !note[3]) return false;
     notes.push({
-      id: `n${notes.length + 1}`,
+      id: `n${String(notes.length + 1)}`,
       of: note[2],
       side: note[1] === "left" ? "left" : "right",
       text: note[3].trim()
@@ -100840,7 +100941,7 @@ ${description}`
     if (!move?.[1] || !move[2]) return false;
     const label = move[3]?.trim();
     transitions.push({
-      id: `t${transitions.length + 1}`,
+      id: `t${String(transitions.length + 1)}`,
       from: endpoint({ token: move[1], side: "start" }),
       to: endpoint({ token: move[2], side: "end" }),
       label: label === "" ? void 0 : label
@@ -101022,7 +101123,7 @@ var erIds = ({
     found.edgeIds.add(relation.id);
   }
   for (const id of Object.keys(data.groups)) found.ids.add(id);
-  for (const group of er.groups ?? []) found.ids.add(group.id);
+  for (const group of er.groups) found.ids.add(group.id);
   return found;
 };
 var stateIds = ({
@@ -101131,7 +101232,7 @@ var axisGridIds = ({
   );
   for (const item of grid.items) {
     found.ids.add(item.key);
-    if (kind === "gitGraph") found.ids.add(`c${item.order}`);
+    if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
   for (const section of grid.sections) found.ids.add(section.label);
   for (const branch of grid.branches) found.ids.add(branch);
@@ -101154,13 +101255,20 @@ var sequenceIds = ({
   for (const index of sequence.fragments.keys()) found.ids.add(String(index));
   return found;
 };
+var isC4Kind = oneOf([
+  "C4Context",
+  "C4Container",
+  "C4Component",
+  "C4Dynamic",
+  "C4Deployment"
+]);
 var mermaidIdsOf = ({
   kind,
   source
 }) => {
   const { mermaid, line, data, idLinks } = source;
   if (isAxisGridKind(kind)) return axisGridIds({ kind, mermaid, line });
-  if (kind.startsWith("C4")) return c4Ids({ mermaid, line });
+  if (isC4Kind(kind)) return c4Ids({ mermaid, line });
   switch (kind) {
     case "flowchart":
       return flowchartIds({ mermaid, line, idLinks });
@@ -101174,7 +101282,7 @@ var mermaidIdsOf = ({
       return architectureIds({ mermaid, line });
     case "mindmap":
       return mindmapIds({ mermaid, line });
-    default:
+    case "sequenceDiagram":
       return sequenceIds({ mermaid, line });
   }
 };
@@ -101436,16 +101544,16 @@ var collectMapProblems = ({
   problems.push(...reservedIdProblems(context));
   data.walkthroughs.forEach((...[step2, index]) => {
     for (const id of step2.nodes)
-      ref({ path: `walkthroughs[${index}].nodes`, id });
+      ref({ path: `walkthroughs[${String(index)}].nodes`, id });
     for (const id of step2.edges ?? [])
-      ref({ path: `walkthroughs[${index}].edges`, id });
+      ref({ path: `walkthroughs[${String(index)}].edges`, id });
     if (kind !== "mindmap")
-      ref({ path: `walkthroughs[${index}].enter`, id: step2.enter });
+      ref({ path: `walkthroughs[${String(index)}].enter`, id: step2.enter });
     else if (step2.enter !== void 0)
       problems.push({
         kind: "map_invalid_value",
-        line: lineOf(`walkthroughs[${index}].enter`),
-        message: `\u88DC\u8DB3\u306E \`walkthroughs[${index}].enter\` \u306F\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u306E\u307E\u307E\u6848\u5185\u3057\u307E\u3059\u3002\u624B\u9806\u304B\u3089 \`enter\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        line: lineOf(`walkthroughs[${String(index)}].enter`),
+        message: `\u88DC\u8DB3\u306E \`walkthroughs[${String(index)}].enter\` \u306F\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u306E\u307E\u307E\u6848\u5185\u3057\u307E\u3059\u3002\u624B\u9806\u304B\u3089 \`enter\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
   });
   problems.push(...changeProblems(context));
@@ -101669,7 +101777,7 @@ var collectIncludes = async ({
   };
   const seen = /* @__PURE__ */ new Set();
   const add = (problem) => {
-    const key = `${problem.kind}\0${problem.file}\0${problem.line}`;
+    const key = `${problem.kind}\0${problem.file}\0${String(problem.line)}`;
     if (!seen.has(key)) {
       seen.add(key);
       problems.push(problem);
@@ -101754,7 +101862,7 @@ var includeProblemMessage = (problem) => {
     }
     case "lines": {
       const range2 = target.slice(target.indexOf("#") + 1);
-      return `\u53D6\u308A\u8FBC\u307F\u5148 \`${target}\` \u306F ${problem.lineCount} \u884C\u3067\u3001${range2} \u306E\u884C\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u884C\u306E\u7BC4\u56F2\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+      return `\u53D6\u308A\u8FBC\u307F\u5148 \`${target}\` \u306F ${String(problem.lineCount)} \u884C\u3067\u3001${range2} \u306E\u884C\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u884C\u306E\u7BC4\u56F2\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
     }
     case "outside":
       return `\u53D6\u308A\u8FBC\u307F\u5148 \`${target}\` \u306F\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u5916\u3092\u6307\u3057\u3066\u3044\u307E\u3059\u3002\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u4E2D\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u53D6\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002`;
@@ -101801,7 +101909,7 @@ var splitKeyPath2 = (key) => {
 };
 var joinKeyPath = (parts) => {
   return parts.map(
-    (...[part, position]) => typeof part === "number" ? `[${part}]` : position === 0 ? part : `.${part}`
+    (...[part, position]) => typeof part === "number" ? `[${String(part)}]` : position === 0 ? part : `.${part}`
   ).join("");
 };
 var nodeTypeName = (node2) => {
@@ -101835,7 +101943,7 @@ var readYamlDocument = async ({
     const line = parseError.linePos?.[0].line ?? "?";
     const reason = parseError.message.split("\n")[0] ?? "";
     throw new CliError(
-      `${name} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      `${name} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
   return { document: document3, lineCounter };
@@ -101855,7 +101963,7 @@ var stepKeyPath = ({
     const item = node2.items[part];
     if (item === void 0) {
       throw new CliError(
-        `${name} \u306B ${key} \u304C\u3042\u308A\u307E\u305B\u3093\uFF08${parent} \u306F ${node2.items.length} \u8981\u7D20\u3067\u3059\uFF09\u3002\u4F4D\u7F6E\u3092 0\u301C${node2.items.length - 1} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        `${name} \u306B ${key} \u304C\u3042\u308A\u307E\u305B\u3093\uFF08${parent} \u306F ${String(node2.items.length)} \u8981\u7D20\u3067\u3059\uFF09\u3002\u4F4D\u7F6E\u3092 0\u301C${String(node2.items.length - 1)} \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       );
     }
     const next = isNode2(item) ? item : null;
@@ -102093,9 +102201,9 @@ var checkReferencedFiles = async ({
     if (!await exists(resolve10(loaded.dir, path))) {
       issues.push({
         file,
-        where: `extensions[${position}]`,
+        where: `extensions[${String(position)}]`,
         kind: "schema",
-        message: `\`extensions[${position}]\` \u306E \`${path}\` \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u62E1\u5F35\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\`extensions[${String(position)}]\` \u306E \`${path}\` \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u62E1\u5F35\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
     }
   }
@@ -102116,9 +102224,9 @@ var checkBuild = async ({
     if (!included.has(normalizePath(path))) {
       schema.push({
         file,
-        where: `build.glossary[${position}]`,
+        where: `build.glossary[${String(position)}]`,
         kind: "schema",
-        message: `\`build.glossary[${position}]\` \u306E \`${path}\` \u304C\u307E\u3068\u3081\u308B\u6587\u66F8\u306B\u8A72\u5F53\u3057\u307E\u305B\u3093\u3002\`build.include\` \u306B\u8A72\u5F53\u3059\u308B\u6587\u66F8\u306E\u30D1\u30B9\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\`build.glossary[${String(position)}]\` \u306E \`${path}\` \u304C\u307E\u3068\u3081\u308B\u6587\u66F8\u306B\u8A72\u5F53\u3057\u307E\u305B\u3093\u3002\`build.include\` \u306B\u8A72\u5F53\u3059\u308B\u6587\u66F8\u306E\u30D1\u30B9\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
     }
   }
@@ -102210,7 +102318,7 @@ var readExtensionDirective = async ({
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
     return {
-      message: `\`${where}\` \u306E \`${path}\` \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u8AAD\u307F\u8FBC\u307F\u306E\u6642\u70B9\u3067\u30D6\u30E9\u30A6\u30B6\u306E API \u3092\u4F7F\u7528\u3059\u308B\u51E6\u7406\u306F\u3001\`load\` \u306E\u4E2D\u3078\u79FB\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      message: `\`${where}\` \u306E \`${path}\` \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${String(reason)}\uFF09\u3002\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u8AAD\u307F\u8FBC\u307F\u306E\u6642\u70B9\u3067\u30D6\u30E9\u30A6\u30B6\u306E API \u3092\u4F7F\u7528\u3059\u308B\u51E6\u7406\u306F\u3001\`load\` \u306E\u4E2D\u3078\u79FB\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     };
   }
   const exported = isRecord(module) ? module["default"] : void 0;
@@ -102227,7 +102335,7 @@ var loadExtensionDirectives = async ({
   const directives = /* @__PURE__ */ new Set();
   const issues = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
-    const where = `extensions[${position}]`;
+    const where = `extensions[${String(position)}]`;
     if (!await exists(resolve10(loaded.dir, path))) {
       continue;
     }
@@ -102543,7 +102651,7 @@ var onlyMark = ({
   const [only] = found;
   if (found.length !== 1 || !only || only[2] !== name) return void 0;
   const rest2 = only[3] ?? "";
-  const start = content.indexOf(rest2.trimStart(), only.index ?? 0);
+  const start = content.indexOf(rest2.trimStart(), only.index);
   return {
     rest: rest2.trim(),
     closing: only[1] === "/",
@@ -102685,7 +102793,7 @@ var checkCompares = ({
       file: document3.path,
       where: String(line),
       kind: "compare_text_count",
-      message: `2 \u3064\u306E\u6587\u3092\u6BD4\u3079\u308B\u7BC4\u56F2\u306E\u6587\u304C ${count} \u3064\u3067\u3059\u3002\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      message: `2 \u3064\u306E\u6587\u3092\u6BD4\u3079\u308B\u7BC4\u56F2\u306E\u6587\u304C ${String(count)} \u3064\u3067\u3059\u3002\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     }));
   });
 };
@@ -102747,7 +102855,7 @@ var checkIncludes = async ({
     for (const problem of problems) {
       const file = problem.file === "" ? doc.path : toPosix3(relative7(root2, resolve10(dirname8(docPath), problem.file)));
       const kind = problem.kind === "circular" ? "include_circular" : "include_target_missing";
-      issues.set(`${file}\0${problem.line}\0${kind}`, {
+      issues.set(`${file}\0${String(problem.line)}\0${kind}`, {
         file,
         where: String(problem.line),
         kind,
@@ -102780,7 +102888,7 @@ var collectCheckIssues = async ({
   if (layered.unreadable) {
     const { path: target, line, message } = layered.unreadable;
     throw new CliError(
-      `${shown(target)} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${message}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      `${shown(target)} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${message}\uFF09\u3002\u5B57\u4E0B\u3052\u3068\u8A18\u8F09\u65B9\u6CD5\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
   const shapeIssues = layered.issues.map((issue2) => ({
@@ -102924,7 +103032,7 @@ var runCheck = async ({
   for (const issue2 of issues) {
     io.stdout(formatCheckIssue(issue2));
   }
-  io.stdout(`\u305A\u308C ${issues.length} \u4EF6`);
+  io.stdout(`\u305A\u308C ${String(issues.length)} \u4EF6`);
   return issues.length === 0 ? 0 : 1;
 };
 
@@ -103045,7 +103153,7 @@ var flatten = ({
       continue;
     }
     const selectors = expandSelectors({ rule: node2, parents });
-    const children = node2.nodes ?? [];
+    const children = node2.nodes;
     const decls = children.filter((child) => child.type === "decl").map((child) => child.toString()).join(";");
     if (decls !== "") {
       out.push({ selectors, decls });
@@ -103210,7 +103318,7 @@ var toXml = (node2) => {
       for (const [lower, name] of Object.entries(SVG_ATTRIBUTES)) {
         const value = element.attribs[lower];
         if (value !== void 0) {
-          delete element.attribs[lower];
+          Reflect.deleteProperty(element.attribs, lower);
           element.attribs[name] = value;
         }
       }
@@ -103228,7 +103336,7 @@ var svgFile = ({
   css,
   body
 }) => {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
 };
 var svgSize = (svg) => {
   const box = (svg.attribs["viewbox"] ?? svg.attribs["viewBox"] ?? "").split(/[\s,]+/).map(Number);
@@ -103465,7 +103573,7 @@ var htmlToSvg = async ({
   });
   const width = Math.ceil(size.w);
   const height = Math.ceil(size.h);
-  const body = `<foreignObject width="${width}" height="${height}"><div xmlns="http://www.w3.org/1999/xhtml" class="mdmark" style="width:${width}px">${toXml(root2)}</div></foreignObject>`;
+  const body = `<foreignObject width="${String(width)}" height="${String(height)}"><div xmlns="http://www.w3.org/1999/xhtml" class="mdmark" style="width:${String(width)}px">${toXml(root2)}</div></foreignObject>`;
   return {
     svg: svgFile({
       width,
@@ -103511,7 +103619,7 @@ var figureLines = ({
   figure,
   name
 }) => {
-  const alt = figure.title ?? `\u56F3 ${figure.index}`;
+  const alt = figure.title ?? `\u56F3 ${String(figure.index)}`;
   const image2 = `![${alt}](${IMAGES_DIR}/${name})`;
   if (figure.kind === "html") {
     return image2;
@@ -103523,7 +103631,7 @@ var registerConfigExtensions = async (loaded) => {
   resetExtensions();
   const warnings = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
-    const where = `extensions[${position}] \u306E ${path}`;
+    const where = `extensions[${String(position)}] \u306E ${path}`;
     const bundled = await bundleModule({
       entry: path,
       baseDir: loaded.dir,
@@ -103575,10 +103683,10 @@ var exportMarkdownFiles = async ({
         css: distCss,
         baseDir: dirname9(file)
       });
-      const name = `figure-${figure.index}.svg`;
+      const name = `figure-${String(figure.index)}.svg`;
       images.push({ name, svg });
       svgWarnings.push(
-        ...found.map((warning) => `\u56F3 ${figure.index}: ${warning}`)
+        ...found.map((warning) => `\u56F3 ${String(figure.index)}: ${warning}`)
       );
       return figureLines({ figure, name });
     }
@@ -103661,7 +103769,7 @@ var runExportMarkdown = async ({
     io.stderr(`\u8B66\u544A: ${warning}`);
   }
   io.stdout(
-    `\u66F8\u304D\u51FA\u3057\u305F: ${toPosix4(relative9(io.cwd, written.markdown))} \uFF08SVG ${written.images.length} \u4EF6\uFF09`
+    `\u66F8\u304D\u51FA\u3057\u305F: ${toPosix4(relative9(io.cwd, written.markdown))} \uFF08SVG ${String(written.images.length)} \u4EF6\uFF09`
   );
   return 0;
 };
@@ -103669,7 +103777,9 @@ var runExportMarkdown = async ({
 // src/cli/icons.ts
 var import_lucide3 = __toESM(require_lucide(), 1);
 var ICON_CODE_PATTERN = /`icon:\s*([^`\s]+)\s*`/g;
-var pascalName = (name) => name.split("-").map((part) => part ? `${part[0]?.toUpperCase()}${part.slice(1)}` : "").join("");
+var pascalName = (name) => name.split("-").map(
+  (part) => part ? `${String(part[0]?.toUpperCase())}${part.slice(1)}` : ""
+).join("");
 var MERMAID_FENCE_PATTERN = /^```mermaid[^\n]*\n([\s\S]*?)^```/gm;
 var flowchartIconNames = (mermaid) => parseFlowchart(mermaid).nodes.flatMap((node2) => [
   ...node2.icon === void 0 ? [] : [lucideIconOf({ name: node2.icon }).icon],
@@ -103757,7 +103867,7 @@ var addGlossaryDocs = ({
     documents[key] = markdown;
     if (!referenceDocs.some((doc) => normalizePath(doc.path) === key)) {
       referenceDocs.push({
-        id: `${prefix}${position}`,
+        id: `${prefix}${String(position)}`,
         path: key,
         title: documentTitle({ path, markdown })
       });
@@ -103955,7 +104065,7 @@ var readIncludes = async ({
     for (const problem of result.problems) {
       const file = problem.file === "" ? doc.path : fromConfig({ docFile: doc.file, path: problem.file });
       warnings.push(
-        `${file}:${problem.line}: ${includeProblemMessage(problem)}`
+        `${file}:${String(problem.line)}: ${includeProblemMessage(problem)}`
       );
     }
   }
@@ -104572,7 +104682,7 @@ var runBuild = async ({
   for (const warning of warnings) {
     io.stderr(`\u8B66\u544A: ${warning}`);
   }
-  io.stdout(`\u66F8\u304D\u51FA\u3057\u305F: ${display}\uFF08\u6587\u66F8 ${docs} \u4EF6\uFF09`);
+  io.stdout(`\u66F8\u304D\u51FA\u3057\u305F: ${display}\uFF08\u6587\u66F8 ${String(docs)} \u4EF6\uFF09`);
   return 0;
 };
 
@@ -104730,7 +104840,7 @@ var checkTemplatesIndex = ({
   for (const [position, row2] of value.templates.entries()) {
     if (names2.has(row2.name)) {
       return {
-        message: `${path} \u306E templates[${position}].name \u306E ${row2.name} \u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u540D\u524D\u3092\u5909\u3048\u308B\u304B\u3001\u884C\u3092 1 \u3064\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `${path} \u306E templates[${String(position)}].name \u306E ${row2.name} \u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u540D\u524D\u3092\u5909\u3048\u308B\u304B\u3001\u884C\u3092 1 \u3064\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       };
     }
     names2.add(row2.name);
@@ -104762,7 +104872,7 @@ var readTemplatesIndex = async (dir) => {
     if (error2 instanceof YAMLParseError4) {
       const line = error2.linePos?.[0].line ?? 1;
       throw new CliError(
-        `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${line} \u884C\u76EE\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        `${path} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${String(line)} \u884C\u76EE\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       );
     }
     throw error2;
@@ -104792,7 +104902,7 @@ var writeTemplatesIndex = async ({
 }) => {
   const temp = join11(
     dir,
-    `${TEMPLATES_INDEX_FILE}.${process.pid}.${randomUUID()}.tmp`
+    `${TEMPLATES_INDEX_FILE}.${String(process.pid)}.${randomUUID()}.tmp`
   );
   try {
     await fs.writeFile(temp, stringify2(index));
@@ -105053,7 +105163,7 @@ var runCheckTool = async ({
   return { json: { issues } };
 };
 var templatesDir = () => resolveTemplatesDir({ env: process.env, home: homedir3() });
-var runListTemplates = async (_context) => {
+var runListTemplates = async () => {
   return { json: { templates: await listTemplates(templatesDir()) } };
 };
 var runAddTemplate = async ({
@@ -105237,7 +105347,7 @@ var TOOLS = [
       required: [],
       additionalProperties: false
     },
-    run: ({ context }) => runListTemplates(context),
+    run: () => runListTemplates(),
     annotations: { readOnlyHint: true }
   },
   {
@@ -105497,7 +105607,7 @@ var parseYaml = ({ text: text2, path }) => {
     if (error2 instanceof YAMLParseError5) {
       const line = error2.linePos?.[0].line ?? 1;
       throw new SetupError({
-        message: `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
+        message: `${path} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
       });
     }
     throw error2;
@@ -105581,18 +105691,22 @@ var toRequest = ({
     }
   }
   const method = req.method ?? "GET";
-  const url2 = `http://${LISTEN_HOST}:${port}${req.url}`;
+  const url2 = `http://${LISTEN_HOST}:${String(port)}${String(req.url)}`;
   if (BODYLESS_METHODS.includes(method)) {
     return new Request(url2, { method, headers });
   }
   const chunks = req[Symbol.asyncIterator]();
   const body = new ReadableStream({
     pull: async (controller) => {
-      const { value, done } = await chunks.next();
-      if (done === true) {
+      const next = await chunks.next();
+      if (next.done === true) {
         controller.close();
       } else {
-        controller.enqueue(value);
+        controller.enqueue(
+          next.value instanceof Uint8Array ? next.value : new TextEncoder().encode(
+            typeof next.value === "string" ? next.value : ""
+          )
+        );
       }
     },
     cancel: () => {
@@ -105675,18 +105789,27 @@ var runServe = async ({
   }
   const handler = createMcpHandler(
     () => createMcpServer({ roots, version: version2, prompts, stderr }),
-    { onerror: (error2) => stderr(`[error] ${error2.message}`) }
+    {
+      onerror: (error2) => {
+        stderr(`[error] ${error2.message}`);
+      }
+    }
   );
   const server = createServer((...[req, res]) => {
     void respond({ handler, req, res, port, stderr });
   });
   const listening = await new Promise(
     (...[resolve19, reject]) => {
-      server.once(
-        "error",
-        (error2) => error2.code === "EADDRINUSE" ? resolve19("in_use") : reject(error2)
-      );
-      server.listen(port, LISTEN_HOST, () => resolve19("listening"));
+      server.once("error", (error2) => {
+        if (error2.code === "EADDRINUSE") {
+          resolve19("in_use");
+        } else {
+          reject(error2);
+        }
+      });
+      server.listen(port, LISTEN_HOST, () => {
+        resolve19("listening");
+      });
     }
   );
   if (listening === "in_use") {
@@ -105694,17 +105817,25 @@ var runServe = async ({
     return 1;
   }
   stdout(
-    `MCP \u30B5\u30FC\u30D0\u30FC\u3092\u8D77\u52D5\u3057\u307E\u3057\u305F: http://${LISTEN_HOST}:${port}${MCP_PATH}`
+    `MCP \u30B5\u30FC\u30D0\u30FC\u3092\u8D77\u52D5\u3057\u307E\u3057\u305F: http://${LISTEN_HOST}:${String(port)}${MCP_PATH}`
   );
   await new Promise((resolve19) => {
     if (signal.aborted) {
       resolve19();
       return;
     }
-    signal.addEventListener("abort", () => resolve19(), { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        resolve19();
+      },
+      { once: true }
+    );
   });
   await new Promise((resolve19) => {
-    server.close(() => resolve19());
+    server.close(() => {
+      resolve19();
+    });
     server.closeAllConnections();
   });
   return 0;
@@ -105874,7 +106005,7 @@ var takeBackup = async ({
     await writeFile5(join15(dir, BACKUP_DIR.root, IGNORE_FILE), IGNORE_CONTENT);
     let backupDir = join15(backups, stamp(now));
     for (let count = 2; await exists2(backupDir); count += 1) {
-      backupDir = join15(backups, `${stamp(now)}-${count}`);
+      backupDir = join15(backups, `${stamp(now)}-${String(count)}`);
     }
     await mkdir6(backupDir);
     for (const file of files) {
@@ -106139,6 +106270,21 @@ var validateStep = ({
   checkCommonKeys({ check: check2, op: kind });
   STEP_CHECKS[kind](check2);
 };
+var stepGuard = ({
+  where,
+  problem
+}) => (item) => {
+  let found = 0;
+  validateStep({
+    item,
+    where,
+    problem: (args) => {
+      found += 1;
+      problem(args);
+    }
+  });
+  return found === 0;
+};
 var validateSteps = ({
   raw,
   file
@@ -106167,11 +106313,14 @@ var validateSteps = ({
     });
     return { steps: [], problems };
   }
+  const checked = [];
   for (const [index, item] of steps.entries()) {
-    validateStep({ item, where: `steps[${index}]`, problem });
+    if (stepGuard({ where: `steps[${String(index)}]`, problem })(item)) {
+      checked.push(item);
+    }
   }
   return {
-    steps: problems.length === 0 ? steps : [],
+    steps: problems.length === 0 ? checked : [],
     problems
   };
 };
@@ -106207,11 +106356,11 @@ var readStepsFile = async ({
     const path = relative13(dir, script);
     if (path.startsWith("..") || isAbsolute7(path)) {
       result.problems.push(
-        `${label}: steps[${index}].script: \u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u5916\u3092\u6307\u3057\u3066\u3044\u307E\u3059\u3002`
+        `${label}: steps[${String(index)}].script: \u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u5916\u3092\u6307\u3057\u3066\u3044\u307E\u3059\u3002`
       );
     } else if (!await isFile3(script)) {
       result.problems.push(
-        `${label}: steps[${index}].script: ${step2.script} \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002`
+        `${label}: steps[${String(index)}].script: ${step2.script} \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002`
       );
     }
   }
@@ -106339,7 +106488,9 @@ var stepTouches = (step2) => {
         index: step2.files.includes("index"),
         documents: step2.files.includes("documents")
       };
-    default:
+    case "map_values":
+    case "rename_key":
+    case "set_default":
       return { index: step2.file === "index", documents: false };
   }
 };
@@ -106407,7 +106558,7 @@ var runCallStep = async ({
     return outputLines(stdout);
   } catch (error2) {
     onStderr(isRecord(error2) ? outputLines(error2["stderr"]) : []);
-    const code2 = isRecord(error2) && typeof error2["code"] === "number" ? `\u7D42\u4E86\u30B3\u30FC\u30C9 ${error2["code"]} \u3067\u7D42\u308F\u308A\u307E\u3057\u305F` : reasonOf5(error2);
+    const code2 = isRecord(error2) && typeof error2["code"] === "number" ? `\u7D42\u4E86\u30B3\u30FC\u30C9 ${String(error2["code"])} \u3067\u7D42\u308F\u308A\u307E\u3057\u305F` : reasonOf5(error2);
     throw new Error(`\u30B9\u30AF\u30EA\u30D7\u30C8 ${step2.script} \u304C${code2}`);
   }
 };
@@ -106458,7 +106609,9 @@ var applyStep = async ({
             stderrLines = lines;
           }
         });
-      default:
+      case "map_values":
+      case "rename_key":
+      case "set_default":
         await editStepYaml({ step: step2, target });
         return [];
     }
@@ -106758,7 +106911,8 @@ var assertNoUnreleasedSteps = async ({
     join17(packageDir, "migrations", "next", "steps.yaml"),
     "utf8"
   ).catch(() => void 0);
-  const steps = text2 === void 0 ? void 0 : parse14(text2)?.steps;
+  const parsed = text2 === void 0 ? void 0 : parse14(text2);
+  const steps = isRecord(parsed) ? parsed["steps"] : void 0;
   if (Array.isArray(steps) && steps.length > 0) {
     throw new CliError(
       `\u3053\u306E develop \u306E\u30D3\u30EB\u30C9\uFF08${cliVersion2}\uFF09\u306F\u3001\u51FA\u3057\u3066\u3044\u306A\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u79FB\u884C\u306E\u624B\u9806\u3092\u6301\u3061\u307E\u3059\u3002npx github:shuhei1101/mdmark#${releaseVersionOf(cliVersion2)} upgrade \u306E\u3088\u3046\u306B\u3001\u30BF\u30B0\u3092\u6307\u5B9A\u3057\u305F mdmark \u3067\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
@@ -106840,7 +106994,7 @@ var applyAndCheck = async ({
       io.stderr(formatCheckIssue(issue2));
     }
     io.stderr(
-      `\u70B9\u691C\u306E\u305A\u308C\u304C ${issues.length} \u4EF6\u3042\u308B\u305F\u3081\u3001\u30B3\u30D4\u30FC\u304B\u3089\u623B\u3057\u307E\u3057\u305F\u3002\u30D0\u30FC\u30B8\u30E7\u30F3\u306F\u66F8\u304D\u63DB\u3048\u3066\u3044\u307E\u305B\u3093\u3002`
+      `\u70B9\u691C\u306E\u305A\u308C\u304C ${String(issues.length)} \u4EF6\u3042\u308B\u305F\u3081\u3001\u30B3\u30D4\u30FC\u304B\u3089\u623B\u3057\u307E\u3057\u305F\u3002\u30D0\u30FC\u30B8\u30E7\u30F3\u306F\u66F8\u304D\u63DB\u3048\u3066\u3044\u307E\u305B\u3093\u3002`
     );
     return false;
   } catch (error2) {
@@ -107047,8 +107201,12 @@ var COMMANDS = {
   }),
   serve: ({ root: root2, io }) => {
     const controller = new AbortController();
-    process.once("SIGINT", () => controller.abort());
-    process.once("SIGTERM", () => controller.abort());
+    process.once("SIGINT", () => {
+      controller.abort();
+    });
+    process.once("SIGTERM", () => {
+      controller.abort();
+    });
     return runServe({
       env: process.env,
       packageDir: root2,
@@ -107101,12 +107259,18 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     io: {
       cwd: process.cwd(),
-      stdout: (line) => console.log(line),
-      stderr: (line) => console.error(line)
+      stdout: (line) => {
+        console.log(line);
+      },
+      stderr: (line) => {
+        console.error(line);
+      }
     },
     ask: createLinePrompter({
       input: process.stdin,
-      write: (line) => console.error(line)
+      write: (line) => {
+        console.error(line);
+      }
     })
   });
 }

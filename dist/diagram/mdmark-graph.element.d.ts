@@ -31,7 +31,7 @@ declare abstract class DiagramElement<Definition> extends BaseElement {
     /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描く */
     renderNow(): void;
     /** 図の部品に固有の操作を付け、解除する関数を返却する */
-    protected attachPart(_args: {
+    protected abstract attachPart(args: {
         root: HTMLElement;
         definition: Definition;
     }): () => void;
@@ -40,6 +40,8 @@ declare abstract class DiagramElement<Definition> extends BaseElement {
 export declare class MdmarkGraphElement extends DiagramElement<MdmarkChartDefinition> {
     protected readonly directive = "chart";
     protected isOwnDefinition(definition: MdmarkDefinition): definition is MdmarkChartDefinition;
+    /** グラフは固有の操作を持たない */
+    protected attachPart(): () => void;
 }
 /** 操作できる部品の定義を代入すると、`param` のマーカーの範囲と同じスライダーとグラフを描き、値の変更を `mdmark-param-change` で送信するカスタム要素 */
 export declare class MdmarkParamGraphElement extends DiagramElement<MdmarkParamDefinition> {

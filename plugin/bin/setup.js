@@ -15697,11 +15697,11 @@ var listConfigKeys = ({
     resolveRef: resolveRef2
   });
   for (const key of EXCLUDED_KEYS) {
-    delete properties[key];
+    Reflect.deleteProperty(properties, key);
   }
   if (target === "config") {
     for (const key of SETTINGS_ONLY_ROOTS) {
-      delete properties[key];
+      Reflect.deleteProperty(properties, key);
     }
   }
   const out = [];
@@ -16451,7 +16451,7 @@ var validateConfig = ({
     if (checked) {
       config2[key] = checked.value;
     } else {
-      delete config2[key];
+      Reflect.deleteProperty(config2, key);
     }
   }
   return { config: config2, issues };
@@ -16852,8 +16852,8 @@ var validateCheck = ({
       issues.push(
         schemaIssue({
           file,
-          where: `check.ignore[${position}]`,
-          message: `\`check.ignore[${position}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+          where: `check.ignore[${String(position)}]`,
+          message: `\`check.ignore[${String(position)}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
         })
       );
     }
@@ -17012,9 +17012,15 @@ var isPortListening = ({
     socket.destroy();
     resolve2(listening);
   };
-  socket.setTimeout(timeoutMs, () => finish(false));
-  socket.once("connect", () => finish(true));
-  socket.once("error", () => finish(false));
+  socket.setTimeout(timeoutMs, () => {
+    finish(false);
+  });
+  socket.once("connect", () => {
+    finish(true);
+  });
+  socket.once("error", () => {
+    finish(false);
+  });
 });
 var PORT_ENV = "MDMARK_PORT";
 var DEFAULT_PORT = 8782;
@@ -17108,7 +17114,7 @@ var parseYaml = ({ text, path }) => {
     if (error2 instanceof import_yaml2.YAMLParseError) {
       const line = error2.linePos?.[0].line ?? 1;
       throw new SetupError({
-        message: `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
+        message: `${path} \u306E ${String(line)} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
       });
     }
     throw error2;
@@ -40860,7 +40866,7 @@ var buildUnitFile = ({
   command: commandOption
 }) => {
   const environment = [
-    `MDMARK_PORT=${port}`,
+    `MDMARK_PORT=${String(port)}`,
     `MDMARK_CONFIG=${settingsPath}`,
     `MDMARK_STATE_DIR=${stateDir}`,
     "MDMARK_LAUNCHER=systemd",
@@ -41026,7 +41032,7 @@ var buildTmuxArgs = ({
   "-s",
   session,
   "-e",
-  `MDMARK_PORT=${port}`,
+  `MDMARK_PORT=${String(port)}`,
   "-e",
   `MDMARK_CONFIG=${settingsPath}`,
   "-e",
@@ -41042,7 +41048,7 @@ var listToolNames = async ({
 }) => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${port}/mcp`)
+    new URL(`http://127.0.0.1:${String(port)}/mcp`)
   );
   await client.connect(transport);
   try {
@@ -41112,7 +41118,7 @@ var portInUse = ({
   port,
   detail
 }) => new SetupError({
-  message: `\u30DD\u30FC\u30C8 ${port} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
+  message: `\u30DD\u30FC\u30C8 ${String(port)} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
 });
 var resolveLauncher2 = ({
   setting,
@@ -41128,7 +41134,7 @@ var resolveLauncher2 = ({
   if (!usable) {
     const missing = argument === void 0 && setting === "auto" ? "systemd --user \u3082 tmux \u3082\u4F7F\u3048\u307E\u305B\u3093" : launcher === "systemd" ? "systemd --user \u304C\u4F7F\u3048\u307E\u305B\u3093" : "tmux \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
     throw new SetupError({
-      message: `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${port} ${command}`,
+      message: `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${String(port)} ${command}`,
       exitCode: 2
     });
   }
@@ -41166,7 +41172,7 @@ var waitForPortReleased = async ({
     if (Date.now() >= deadline) {
       throw portInUse({
         port,
-        detail: `\u6B62\u3081\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C ${PORT_RELEASE_TIMEOUT_SEC} \u79D2\u306E\u9593\u306B\u89E3\u653E\u3055\u308C\u307E\u305B\u3093`
+        detail: `\u6B62\u3081\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C ${String(PORT_RELEASE_TIMEOUT_SEC)} \u79D2\u306E\u9593\u306B\u89E3\u653E\u3055\u308C\u307E\u305B\u3093`
       });
     }
     await sleep2(POLL_INTERVAL_MS);
@@ -41485,7 +41491,7 @@ var startServer = async ({
     changes: outcome.changes,
     unit: bySystemd ? unit : null,
     session: bySystemd ? null : session,
-    url: `http://127.0.0.1:${paths.port}/mcp`,
+    url: `http://127.0.0.1:${String(paths.port)}/mcp`,
     tools,
     log: bySystemd ? `journalctl --user -u ${unit}` : paths.logPath,
     stop: bySystemd ? `systemctl --user disable --now ${unit}` : `tmux kill-session -t =${session}`
@@ -41508,10 +41514,8 @@ var parseSetArgs = (args) => args.map((arg) => {
       message: `--set ${arg} \u306F {\u30AD\u30FC}={\u5024} \u306E\u69CB\u9020\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
   }
-  return {
-    path: arg.slice(0, index).split("."),
-    value: (0, import_yaml3.parse)(arg.slice(index + 1))
-  };
+  const value = (0, import_yaml3.parse)(arg.slice(index + 1));
+  return { path: arg.slice(0, index).split("."), value };
 });
 var readIfExists = async (path) => {
   try {
@@ -41553,7 +41557,8 @@ var writeClaudeEnv = async ({
   value
 }) => {
   const text = await readIfExists(path);
-  const settings = text === void 0 ? {} : JSON.parse(text);
+  const parsed = text === void 0 ? {} : JSON.parse(text);
+  const settings = isRecord(parsed) ? parsed : {};
   const env = isRecord(settings["env"]) ? settings["env"] : {};
   if (env[key] === value) {
     return false;
@@ -41734,6 +41739,8 @@ var runCommand = async ({
         });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
+    case void 0:
+      throw new SetupError({ message: USAGE });
     default:
       throw new SetupError({ message: USAGE });
   }
@@ -41781,10 +41788,14 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.45fe48a"),
+    version: localVersionOf("v0.15.0+develop.bc6ce51"),
     run: runExternal,
-    stdout: (line) => console.log(line),
-    stderr: (line) => console.error(line)
+    stdout: (line) => {
+      console.log(line);
+    },
+    stderr: (line) => {
+      console.error(line);
+    }
   });
 }
 export {

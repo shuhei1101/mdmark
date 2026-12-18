@@ -11183,8 +11183,11 @@ var runGuideNotice = async ({
 };
 var readStdin = async () => {
   const chunks = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(Buffer.from(chunk));
+  const input = process.stdin;
+  for await (const chunk of input) {
+    chunks.push(
+      typeof chunk === "string" || chunk instanceof Uint8Array ? Buffer.from(chunk) : Buffer.alloc(0)
+    );
   }
   return Buffer.concat(chunks).toString("utf8");
 };
@@ -11192,7 +11195,9 @@ if (import.meta.main) {
   process.exitCode = await runGuideNotice({
     env: process.env,
     input: await readStdin(),
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
     tmpdir: osTmpdir,
     root: dirname(dirname(fileURLToPath(import.meta.url)))
   });

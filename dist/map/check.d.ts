@@ -25,7 +25,6 @@ export type MermaidIds = {
     /** ノードのリンク先の項目 */
     linkProblems: MapProblem[];
 };
-/** 図の種類ごとに Mermaid を読み、ID を集める */
 export declare const mermaidIdsOf: ({ kind, source, }: {
     kind: MapKindName;
     source: {

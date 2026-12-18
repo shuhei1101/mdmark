@@ -7388,9 +7388,15 @@ var isPortListening = ({
     socket.destroy();
     resolve(listening);
   };
-  socket.setTimeout(timeoutMs, () => finish(false));
-  socket.once("connect", () => finish(true));
-  socket.once("error", () => finish(false));
+  socket.setTimeout(timeoutMs, () => {
+    finish(false);
+  });
+  socket.once("connect", () => {
+    finish(true);
+  });
+  socket.once("error", () => {
+    finish(false);
+  });
 });
 var PORT_ENV = "MDMARK_PORT";
 var DEFAULT_PORT = 8782;
@@ -11177,7 +11183,9 @@ var runSessionStart = async ({
 if (import.meta.main) {
   process.exitCode = await runSessionStart({
     env: process.env,
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
     root: dirname(dirname(fileURLToPath(import.meta.url)))
   });
 }

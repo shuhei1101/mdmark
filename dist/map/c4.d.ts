@@ -62,7 +62,7 @@ export declare const MAP_C4: {
     readonly foot: 8;
 };
 /** C4 図のノードの種類（設定の map.kinds に重ねる。キーは設定と重ならない名前） */
-export declare const MAP_C4_KINDS: any;
+export declare const MAP_C4_KINDS: Readonly<Record<string, MapKind>>;
 /** C4 の 5 種類の図の Mermaid を、種類・タイトル・境界と配置先のノード・要素・関係と読めない行の項目に読む */
 export declare const parseC4: (source: string) => C4Diagram;
 /** 要素をノード、境界をグループ、関係を線にした上から下の構成図の入力と、段と並びの上書き */

@@ -12328,7 +12328,7 @@ var mergeSettings = ({
     settings = overlay({
       base: settings,
       layer,
-      where: `projects[${position}]`,
+      where: `projects[${String(position)}]`,
       resolveGlossary: resolveFrom(projectRoot)
     });
   }
@@ -12346,7 +12346,7 @@ var readSettings = async ($) => {
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : "";
     throw new SettingsError(
-      `mdmark-style \u306E\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u3092 YAML \u3068\u3057\u3066\u8AAD\u3081\u306A\u3044: ${path}\uFF08${reason}\uFF09`
+      `mdmark-style \u306E\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u3092 YAML \u3068\u3057\u3066\u8AAD\u3081\u306A\u3044: ${path}\uFF08${String(reason)}\uFF09`
     );
   }
   return mergeSettings({
@@ -18732,7 +18732,7 @@ var renderEmbed = ({
   options: markOptions = {},
   definition
 }) => {
-  const index = definition === void 0 ? "" : ` data-mdmark-definition="${definition}"`;
+  const index = definition === void 0 ? "" : ` data-mdmark-definition="${String(definition)}"`;
   return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml2(name)}" data-mdmark-args="${escapeHtml2(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
 };
 
@@ -18749,6 +18749,14 @@ var markOwn = ({
 
 // src/render/mark-options.ts
 var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var JsonStopError = class extends Error {
+  /** 読めない位置（0 から） */
+  at;
+  constructor(at) {
+    super(`JSON \u3068\u3057\u3066\u8AAD\u3081\u306A\u3044\u4F4D\u7F6E: ${String(at)}`);
+    this.at = at;
+  }
+};
 var jsonErrorIndex = (text2) => {
   const container = ({
     close,
@@ -18788,7 +18796,7 @@ var jsonErrorIndex = (text2) => {
   };
   let index = 0;
   const fail = (at) => {
-    throw at;
+    throw new JsonStopError(at);
   };
   const skip = () => {
     while (/\s/.test(text2[index] ?? "")) {
@@ -18843,8 +18851,8 @@ var jsonErrorIndex = (text2) => {
     value();
     skip();
     return index < text2.length ? index : text2.length;
-  } catch (at) {
-    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
+  } catch (error2) {
+    return error2 instanceof JsonStopError ? Math.min(error2.at, text2.length) : text2.length;
   }
 };
 var isUnquotedValue = ({
@@ -18879,7 +18887,7 @@ var jsonErrorMessage = ({
     return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
   }
   const char = text2[position] ?? "";
-  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
+  const where = `${String(position + 1)} \u6587\u5B57\u76EE\u306E \`${char}\``;
   if (isUnquotedValue({ text: text2, position })) {
     return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
   }
@@ -18971,7 +18979,7 @@ var common_schema_default = {
 // src/render/mark-schema.ts
 var withCommon = (schema4) => ({
   ...schema4,
-  $defs: common_schema_default.$defs ?? {}
+  $defs: common_schema_default.$defs
 });
 var MARK_SCHEMAS = Object.fromEntries(
   Object.entries(MARK_DEFINITIONS).flatMap(
@@ -18998,7 +19006,7 @@ var resolve = ({
 var childPath = ({
   path,
   key
-}) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
+}) => typeof key === "number" ? `${path}[${String(key)}]` : path === "" ? key : `${path}.${key}`;
 var show = (value) => JSON.stringify(value);
 var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(value);
 var DECIDING_KEYS = {
@@ -19028,6 +19036,8 @@ var exampleOfType = ({
       return Math.max(resolved.minimum ?? 1, 1);
     case "boolean":
       return false;
+    case void 0:
+      return null;
     default:
       return null;
   }
@@ -19051,9 +19061,9 @@ var exampleOf = ({
 var expectedInteger = (resolved) => {
   const { minimum, maximum } = resolved;
   if (minimum !== void 0 && maximum !== void 0) {
-    return `${minimum}\u301C${maximum} \u306E\u6574\u6570`;
+    return `${String(minimum)}\u301C${String(maximum)} \u306E\u6574\u6570`;
   }
-  return minimum !== void 0 ? `${minimum} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
+  return minimum !== void 0 ? `${String(minimum)} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
 };
 var expectedObject = (resolved) => {
   const keys = Object.keys(resolved.properties ?? {});
@@ -19063,7 +19073,7 @@ var expectedString = (resolved) => {
   if (resolved.pattern !== void 0 && resolved.examples?.[0] !== void 0) {
     return `\`${showChoice(resolved.examples[0])}\` \u306E\u66F8\u5F0F\u306E\u6587\u5B57`;
   }
-  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${resolved.minLength} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
+  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${String(resolved.minLength)} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
 };
 var expectedOfType = (resolved) => {
   switch (resolved.type) {
@@ -19076,9 +19086,11 @@ var expectedOfType = (resolved) => {
     case "integer":
       return expectedInteger(resolved);
     case "number":
-      return resolved.minimum !== void 0 ? `${resolved.minimum} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
+      return resolved.minimum !== void 0 ? `${String(resolved.minimum)} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
     case "boolean":
       return "`true` \u304B `false`";
+    case void 0:
+      return "\u5024";
     default:
       return "\u5024";
   }
@@ -19303,7 +19315,7 @@ var validateMarkOptions = ({
   if (name === "features") {
     for (const key of Object.keys(checked)) {
       if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
-        delete checked[key];
+        Reflect.deleteProperty(checked, key);
         result.unknownKeys.push(key);
       }
     }
@@ -19379,7 +19391,7 @@ var unappliedTableNotes = (options) => {
     if (hasColumn !== hasValue || !hasColumn && item["at"] === void 0) {
       notes.push({
         kind: "mark_option_unapplied",
-        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${String(index)}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
     }
   });
@@ -19689,7 +19701,7 @@ var readFence = ({
   if (!fence2 || fences.length > 1) {
     return {
       ok: false,
-      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${fences.length} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
+      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${String(fences.length)} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
     };
   }
   const parsed = parseDefinitionJson(fence2.content);
@@ -19697,7 +19709,7 @@ var readFence = ({
     return { ok: true, value: parsed.value };
   }
   const after = parsed.after.replaceAll("`", "'");
-  const where = `${parsed.line} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
+  const where = `${String(parsed.line)} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
   const detail = parsed.missing === "" ? `${where}\u304C\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093` : `${where}\u306B ${parsed.missing} \u304C\u3042\u308A\u307E\u305B\u3093`;
   return {
     ok: false,
@@ -20418,7 +20430,7 @@ var acceptRow = ({
   if (build.rowIds.has(row.id)) {
     build.problems.push({
       file: build.configFile,
-      where: `aliases[${rowPosition}].id`,
+      where: `aliases[${String(rowPosition)}].id`,
       kind: "duplicate_alias_row_id",
       message: `\u884C\u306E \`id\` \`${row.id}\` \u304C\u524D\u306E\u884C\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -20431,7 +20443,7 @@ var acceptRow = ({
   if (aliasType === void 0) {
     build.problems.push({
       file: build.configFile,
-      where: `aliases[${rowPosition}].alias_type`,
+      where: `aliases[${String(rowPosition)}].alias_type`,
       kind: "alias_unknown_type",
       message: `\`alias_type\` \u306E \`${row.alias_type}\` \u306F\u7A2E\u985E\u306B\u3042\u308A\u307E\u305B\u3093\u3002\`term\`\u30FB\`doc\`\u30FB\`command\`\u30FB\`url\`\u30FB\`skill\`\u30FB\`tool\`\u30FB\`path\`\u30FB\`env\`\u30FB\`avoid\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -20466,7 +20478,7 @@ var recordsOf = ({
   }
   return list2.map((...[record, position]) => ({
     record,
-    path: `${recordsKey}[${position}]`
+    path: `${recordsKey}[${String(position)}]`
   }));
 };
 var pushRequiredProblems = ({
@@ -20963,20 +20975,20 @@ var readLineNumbers = ({
   }
   const last = lineStart + lineCount - 1;
   entries.forEach((...[entry, index]) => {
-    const label = `${key}[${index}]`;
+    const label = `${key}[${String(index)}]`;
     const from = typeof entry === "number" ? entry : Number(entry.from);
     const to = typeof entry === "number" ? entry : entry.to === void 0 ? from : Number(entry.to);
     if (to < from) {
       warnings.push({
         label: `${label}.to`,
-        message: `to \u304C from \u3088\u308A\u5C0F\u3055\u3044\u7BC4\u56F2\u3067\u3059\uFF08from ${from}\u3001to ${to}\uFF09\u3002{"from": 2, "to": 4} \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `to \u304C from \u3088\u308A\u5C0F\u3055\u3044\u7BC4\u56F2\u3067\u3059\uFF08from ${String(from)}\u3001to ${String(to)}\uFF09\u3002{"from": 2, "to": 4} \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
       return;
     }
     if (from < lineStart || to > last) {
       warnings.push({
         label,
-        message: `\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u7121\u3044\u884C\u306E\u756A\u53F7 ${from === to ? from : `${from}\u301C${to}`} \u3067\u3059\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306F ${lineStart}\u301C${last} \u884C\u76EE\u3067\u3059\u3002`
+        message: `\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u7121\u3044\u884C\u306E\u756A\u53F7 ${String(from === to ? from : `${String(from)}\u301C${String(to)}`)} \u3067\u3059\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306F ${String(lineStart)}\u301C${String(last)} \u884C\u76EE\u3067\u3059\u3002`
       });
       return;
     }
@@ -21240,7 +21252,7 @@ var CALLOUT_HEAD = /^\s*>\s*\[!(\w+)\]([-+]?)\s*(.*)$/;
 var CODE_MARK = /\s*(?:\/\/|#|--|;|<!--|\/\*)?\s*\[!code (\+\+|--|highlight|focus|error|warning)\]\s*(?:-->|\*\/)?\s*$/;
 var stripInlineMarkers = (line) => line.replace(
   INLINE_MARKER,
-  (...[_match, offset]) => offset === 0 ? "" : " "
+  (...[, offset]) => offset === 0 ? "" : " "
 ).trimEnd();
 var stripWithColumns = ({
   line,
@@ -21251,7 +21263,7 @@ var stripWithColumns = ({
   let from = 0;
   const keep = (end2) => {
     for (let at = from; at < end2; at += 1) {
-      text2 += line[at];
+      text2 += line.charAt(at);
       columns.push(at + shift);
     }
   };
@@ -21353,7 +21365,7 @@ var cardBlock = (block2) => {
     if (head !== null) {
       items.push(head[1] ?? "");
     } else if (items.length > 0) {
-      items[items.length - 1] = `${items.at(-1)} ${line.trim()}`;
+      items[items.length - 1] = `${String(items.at(-1))} ${line.trim()}`;
     }
   }
   if (items.length === 0) {
@@ -21448,7 +21460,8 @@ var pushMarkdown = ({
 };
 var tableKindOf = (args) => {
   try {
-    const kind = JSON.parse(args)?.kind;
+    const parsed = JSON.parse(args);
+    const kind = isRecord(parsed) ? parsed["kind"] : void 0;
     return kind === "data" || kind === "plain" ? kind : "default";
   } catch {
     return "default";
@@ -21612,11 +21625,7 @@ var closeSections = ({
   state,
   level
 }) => {
-  while (true) {
-    const frame = state.frames.at(-1);
-    if (frame?.kind !== "section" || frame.level < level) {
-      return;
-    }
+  for (let frame = state.frames.at(-1); frame?.kind === "section" && frame.level >= level; frame = state.frames.at(-1)) {
     closeFrame(state);
   }
 };
@@ -22009,7 +22018,7 @@ var replaceFigureLinks = ({
     }
     const labelAt = match.index + 1;
     keep(labelAt);
-    const label = `\u8868 ${figure}`;
+    const label = `\u8868 ${String(figure)}`;
     out += label;
     for (let at = 0; at < label.length; at += 1) {
       mapped.push(columns?.[labelAt] ?? labelAt);
@@ -22208,7 +22217,7 @@ var fitColumns = ({
   const count = Math.max(0, ...cells.map((row) => row.length));
   const columnCells = Array.from(
     { length: count },
-    (...[_, column]) => cells.map((row) => row[column] ?? "")
+    (...[, column]) => cells.map((row) => row[column] ?? "")
   );
   const widths = columnCells.map(
     (column) => Math.max(0, ...column.map(displayWidth))
@@ -22365,7 +22374,7 @@ var splitKeys = (text2) => {
   const keys = [];
   let current = "";
   for (let at = 0; at < text2.length; at++) {
-    const char = text2[at];
+    const char = text2.charAt(at);
     if (char !== "+") {
       current += char;
       continue;
@@ -22579,7 +22588,7 @@ var checkDocTags = ({
   }
   let valid = true;
   value.forEach((...[tag, position]) => {
-    const tagWhere = `${where}[${position}]`;
+    const tagWhere = `${where}[${String(position)}]`;
     if (typeof tag === "string") {
       if (tag === "") {
         problems.push({
@@ -22615,7 +22624,7 @@ var checkDocRelated = ({
   }
   let valid = true;
   value.forEach((...[related, position]) => {
-    const relatedWhere = `${where}[${position}]`;
+    const relatedWhere = `${where}[${String(position)}]`;
     if (typeof related === "string") {
       if (related === "") {
         problems.push({
@@ -22722,7 +22731,7 @@ var checkList = ({
   );
   const items = [];
   list2.forEach((...[item, position]) => {
-    const where = `${name}[${position}]`;
+    const where = `${name}[${String(position)}]`;
     const isCheckedItem = (value) => checkItem({ item: value, shape, where, problems });
     if (!isCheckedItem(item)) {
       return;
@@ -22755,7 +22764,7 @@ var normalizeIndex = (value) => {
   if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
-      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
+      message: `schema \u306F ${String(CURRENT_SCHEMA)} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
     });
   }
   const root = [];
@@ -22869,7 +22878,7 @@ var dropDataUrls = ({
 }) => {
   const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName) ? DATA_IMAGE_ATTRIBUTES[tagName] : void 0;
   if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
-    delete attribs[imageAttribute];
+    Reflect.deleteProperty(attribs, imageAttribute);
   }
   if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
     delete attribs["src"];
@@ -23136,7 +23145,7 @@ var sanitizeEmbedded = ({
         if (tagName === "button") {
           next["type"] = "button";
         }
-        delete next[KEEP_CLASS_ATTRIBUTE];
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
         if (keepClasses) {
           keepAuthorClasses(next);
         }
@@ -23524,7 +23533,7 @@ var maskEmbeddedHtml = (html) => {
   }
   let masked = "";
   for (let position = 0; position < html.length; position++) {
-    masked += state.hidden[position] ? MASK_CHAR : html[position];
+    masked += state.hidden[position] ? MASK_CHAR : html.charAt(position);
   }
   return masked;
 };
@@ -23933,6 +23942,7 @@ var FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"];
 var isFilledString = (value) => {
   return typeof value === "string" && value !== "";
 };
+var isIndexTags = (value) => Array.isArray(value) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags: value }] }).problems.length === 0;
 var readFrontmatterMetadata = (value) => {
   if (!isRecord(value)) {
     return {};
@@ -23949,7 +23959,7 @@ var readFrontmatterMetadata = (value) => {
   if (Array.isArray(aliases) && aliases.every(isFilledString)) {
     metadata.aliases = aliases;
   }
-  if (Array.isArray(tags) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems.length === 0) {
+  if (isIndexTags(tags)) {
     metadata.tags = tags;
   }
   return metadata;
@@ -24171,7 +24181,7 @@ var embeddedHtmlMatches = ({
       html: source,
       onText: (text2) => {
         pieces.push(text2);
-        return `${open}${pieces.length - 1}${close}`;
+        return `${open}${String(pieces.length - 1)}${close}`;
       }
     });
     const kept = new Set(
@@ -24703,7 +24713,7 @@ var collectMatches = ({
   for (const { doc, body, parsed } of scanned) {
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable = ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
+    const sharedKey = `${String(parsed.features["glossary"] !== false)}|${String(parsed.features["backlinks"] !== false)}`;
     const dictionary = (sharable ? shared.get(sharedKey) : void 0) ?? buildDictionary({
       index,
       ...sharable ? {} : { docId: doc.id },
@@ -24769,7 +24779,7 @@ var readYaml = async ({
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : "";
     throw new GlossaryError(
-      `mdmark-style \u306E\u7528\u8A9E\u96C6\u3092\u8AAD\u3081\u306A\u3044: ${path}\uFF08${reason}\uFF09`
+      `mdmark-style \u306E\u7528\u8A9E\u96C6\u3092\u8AAD\u3081\u306A\u3044: ${path}\uFF08${String(reason)}\uFF09`
     );
   }
 };
@@ -24858,7 +24868,7 @@ var loadGlossary = async ({
   const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
   const indexDir = dirOf(indexPath);
   const documents = {};
-  for (const doc of index.docs ?? []) {
+  for (const doc of index.docs) {
     try {
       documents[doc.path] = await $.fs.read(
         joinPath({ dir: indexDir, path: doc.path })

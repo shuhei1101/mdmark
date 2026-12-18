@@ -44,13 +44,18 @@ var runPreToolUse = ({
 };
 if (import.meta.main) {
   const chunks = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk);
+  const input = process.stdin;
+  for await (const chunk of input) {
+    chunks.push(
+      typeof chunk === "string" || chunk instanceof Uint8Array ? Buffer.from(chunk) : Buffer.alloc(0)
+    );
   }
   process.exitCode = runPreToolUse({
     env: process.env,
     input: Buffer.concat(chunks).toString("utf8"),
-    stdout: (line) => console.log(line)
+    stdout: (line) => {
+      console.log(line);
+    }
   });
 }
 export {
