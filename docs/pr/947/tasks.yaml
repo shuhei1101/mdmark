@@ -95,9 +95,11 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T17:31:16.177611+00:00'
   - process: 実装
-    status: todo
-  - process: 結合テスト作成
-    status: skipped
-    reason: 挙動を変えないため新規の結合テストは要らない。既存の結合テストの違反の修正と回帰の確認は実装で行う
+    status: done
     updated_by: planner
-    updated_at: '2026-12-17T17:12:21.785530+00:00'
+    updated_at: '2026-12-18T03:03:47.998360+00:00'
+  - process: 結合テスト作成
+    status: todo
+    updated_by: planner
+    updated_at: '2026-12-18T03:03:47.998360+00:00'
+    note: 既存の結合テストの回帰の確認（計画書の結合テストの実行範囲の表の範囲）。新規の結合テストは追加しない

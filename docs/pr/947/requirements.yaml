@@ -579,3 +579,6 @@ scope_out:
   - item: 記録のファイル（除外の一覧・ベースライン）と記録の更新の手順そのものの削除
     reason: 要望は記録した違反の解消で、規則やツールのバージョンを上げたときに出る違反を記録する仕組みは残す
     plan: none
+  - item: mdmark-style の結合テスト（npm run test:mdmark-style）が、mod.js の register をアロー関数で宣言していること（claude plugin validate）と、テストがプラグインのフォルダの外部のファイルを import すること（claude plugin test）で全件 fail する
+    reason: 'develop でも同じく fail する #938 からの不具合で、記録した違反の修正という今回の要望に含まれない'
+    plan: '#948'
