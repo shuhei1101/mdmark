@@ -43,7 +43,9 @@ docs:
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: 公開用マニフェストを作るコマンドと、npm へ公開するコマンド（タグ・develop・既存のタグ）を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T07:48:42.731890+00:00'
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: npm への公開の結合テストと E2E の実行方法（公開せずに確認する dry-run と、テスト用の dist-tag の扱い）を追加する
