@@ -43,8 +43,11 @@ def find_project(projects: list[Project]) -> Project | None:
 
 
 def without_distribution(projects: list[Project]) -> list[Project]:
-    """projects の各行から distribution を除外した並びを返却する。"""
-    return [{k: v for k, v in p.items() if k != "distribution"} for p in projects]
+    """projects の mdmark の行から distribution を除外した並びを返却する。"""
+    return [
+        {k: v for k, v in p.items() if k != "distribution"} if p.get("name") == PROJECT_NAME else p
+        for p in projects
+    ]
 
 
 def plan(text: str) -> str:

@@ -9,7 +9,12 @@ from common import positional_calls, target_root  # noqa: E402
 
 def main(argv: list[str]) -> int:
     """位置引数の呼び出しの残りを観測する。"""
-    root, _ = target_root(argv)
+    try:
+        root, _ = target_root(argv)
+    except ValueError as error:
+        print("対象のリポジトリ: failed")
+        print(error)
+        return 1
     calls = positional_calls(root)
     for call in calls:
         print(call)

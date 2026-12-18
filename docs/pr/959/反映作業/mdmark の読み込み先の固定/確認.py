@@ -9,7 +9,12 @@ from common import COMPLIANCE_FILE, latest_version, remaining, target_root  # no
 
 def main(argv: list[str]) -> int:
     """準拠バージョンと残りの参照を観測する。"""
-    root, _ = target_root(argv)
+    try:
+        root, _ = target_root(argv)
+    except ValueError as error:
+        print("対象のリポジトリ: failed")
+        print(error)
+        return 1
     version = latest_version()
     failed = False
     # 準拠バージョンのファイル
