@@ -244,7 +244,7 @@ scenarios:
         participant R as npm の registry
         participant C as jsDelivr
         U->>P: ページを開く
-        P->>R: mdmark の dist-tags を要求
+        P->>R: @shuhei_nishikawa/mdmark の dist-tags を要求
         R-->>P: dist-tags.develop のバージョン
         P->>C: npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/index.css と index.js を要求
         C-->>P: そのバージョンの CSS と JavaScript

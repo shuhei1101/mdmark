@@ -23,7 +23,7 @@ endpoints:
         required: true
         location: path
         description: パッケージ名
-        example: mdmark
+        example: '@shuhei_nishikawa/mdmark'
         verification_state: verified
         verified_at: '2026-12-18T14:50:00+09:00'
       - name: Accept
@@ -33,7 +33,7 @@ endpoints:
         description: '`application/vnd.npm.install-v1+json` で短いメタデータを求める'
         verification_state: verified
         verified_at: '2026-12-18T14:50:00+09:00'
-    request_example: GET https://registry.npmjs.org/mdmark
+    request_example: GET https://registry.npmjs.org/@shuhei_nishikawa/mdmark
     response:
       - name: dist-tags
         type: '{ [tag: string]: string }'
@@ -49,7 +49,7 @@ endpoints:
       - code: '200'
         condition: パッケージがある
       - code: '404'
-        condition: パッケージが無い（`mdmark` は 2026-12-18 時点で 404）
+        condition: パッケージが無い（`@shuhei_nishikawa/mdmark` は 2026-12-18 時点で 404）
   - name: PUT /{package}
     method: PUT
     path: /{package}
@@ -61,8 +61,8 @@ endpoints:
         type: string
         required: true
         location: path
-        description: パッケージ名
-        example: mdmark
+        description: パッケージ名。scoped のパッケージは `@{スコープ}%2f{名前}`（`npm publish` が組み立てる）
+        example: '@shuhei_nishikawa/mdmark'
         verification_state: docs_only
     status_codes:
       - code: '200'
@@ -70,7 +70,7 @@ endpoints:
       - code: '401'
         condition: 認証が無いか不正
       - code: '403'
-        condition: 公開する権限が無いか、同じバージョンが公開済みか、2FA を回避できないトークンで公開した（`Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.`）
+        condition: 公開する権限が無いか、同じバージョンが公開済みか、2FA を回避できないトークンで公開した（`Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.`）か、新規のパッケージ名が既存のパッケージと似ている（unscoped の `mdmark` で `Package name too similar to existing package remark` を観測した）
   - name: PUT /-/package/{package}/dist-tags/{tag}
     method: PUT
     path: /-/package/{package}/dist-tags/{tag}

@@ -6,7 +6,7 @@ aliases:
 entry:
   kind: trigger
   value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v[0-9]+.[0-9]+.[0-9]+']` と、手動の起動 `workflow_dispatch`）"
-lead: バージョンのタグの `dist/` と既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
+lead: バージョンのタグの `dist/` と既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: read`・`issues: write`・`id-token: write`'
 idempotent: true
 exclusivity: '全てのタグの実行を直列にし、先に起動した実行が終わるまで待つ（`concurrency` の `group: npm-publish`・`cancel-in-progress: false`）。`dist-tags` を参照してから書き込む判定を、違うタグの実行と競合させない'
@@ -59,10 +59,10 @@ constraints:
   - item: バージョンの照合
     constraint: 取り出した `dist/index.css` の `--mdmark-version` が `v{version}` と一致しなければ、公開せずに失敗にする。`version` が semver の `{X.Y.Z}` でなければ失敗にする
   - item: 公開用のパッケージ
-    constraint: '一時フォルダに、取り出した `dist/` と既定のブランチの `LICENSE` と、`name: mdmark`・`version`・`license: MIT`・`repository`・`files: [dist, LICENSE]` のみを持つ `package.json` を配置する。`dependencies`・`bin`・`scripts` を持たせない'
-    notes: 作るスクリプトの名前と置き場所はモジュール構成で決める
+    constraint: '一時フォルダに、取り出した `dist/` と既定のブランチの `LICENSE` と、`name: @shuhei_nishikawa/mdmark`・`version`・`license: MIT`・`repository`・`files: [dist, LICENSE]`・`publishConfig: {access: public}` のみを持つ `package.json` を配置する。`dependencies`・`bin`・`scripts` を持たせない'
+    notes: 作るスクリプトの名前と置き場所はモジュール構成で決める。unscoped の `mdmark` は registry が既存の `remark` との類似で拒否するため、ユーザーのスコープで公開する。scoped のパッケージは既定で非公開の扱いになるため、`publishConfig.access` を `public` にして `npm publish` の引数に依らず公開にする
   - item: 公開済みの判定
-    constraint: 公開先の `GET /mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする
+    constraint: 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする
     decided_by: API-950-1#endpoints[GET /{package}]
   - item: dist-tag
     constraint: 公開先の `versions` のうちプレリリースを除いたバージョンの semver の最大より `version` が大きいか、プレリリースを除いたバージョンが無ければ `latest`、それ以外は `previous` で公開する（`npm publish --tag {dist-tag}`）
@@ -74,7 +74,7 @@ constraints:
   - item: 失敗の通知
     constraint: '取得・公開先とタグの検証・照合・公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `npm への公開が失敗した（{tag}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・タグ・`version`・配布物の `--mdmark-version`・失敗した step の名前を持つ'
   - item: テスト用の registry の成果物
-    constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
+    constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
   - item: 入力の受け取り方
     constraint: '`inputs.*` と `github.ref_name` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.* }}` を `run` に直接記載しない'
   - item: lint
