@@ -243,7 +243,6 @@ external_systems:
     refs:
       - IF-950-1#
       - IF-805-1#constraints[npm への公開]
-    status: planned
     notes:
       事前確認: 一部済。ブラウザから `GET /{package}` を取得できることを 2026-12-18 に確認した（外部 API『npm registry』の動作確認）。公開は反映作業の既存のタグの公開で確認する
 notes:

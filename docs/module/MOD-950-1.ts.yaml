@@ -10,13 +10,11 @@ constants:
     container: scripts/npm-package.ts
     summary: 公開するパッケージ名
     value: '"mdmark"'
-    status: planned
   - name: DIST_TAGS
     title: 使用する dist-tag
     container: scripts/npm-package.ts
     summary: タグの公開の `latest`・`previous` と develop の公開の `develop`
     value: '{ latest: "latest", previous: "previous", develop: "develop" } as const'
-    status: planned
 functions:
   - name: toNpmVersion
     title: 配布物のバージョンを npm のバージョンにする
@@ -56,7 +54,6 @@ functions:
       - IF-805-1#constraints[npm への公開]
       - IF-950-1#constraints[バージョンの照合]
       - MOD-472-148#
-    status: planned
   - name: readDistVersion
     title: 配布物のバージョンを参照する
     kind: 関数
@@ -85,7 +82,6 @@ functions:
         condition: '`--mdmark-version` を持たない `index.css`'
         mock: 一時フォルダ
         expected: '`Error` を投げる'
-    status: planned
   - name: checkPublishTarget
     title: 公開先とタグを検証する
     kind: 関数
@@ -123,7 +119,6 @@ functions:
     refs:
       - IF-950-1#constraints[公開先とタグの検証]
       - MOD-472-148#
-    status: planned
   - name: fetchPublishedVersions
     title: 公開済みのバージョンを取得する
     kind: 関数
@@ -162,7 +157,6 @@ functions:
     refs:
       - IF-950-1#constraints[公開済みの判定]
       - API-950-1#endpoints[GET /{package}]
-    status: planned
   - name: pickReleaseDistTag
     title: タグの公開の dist-tag を決める
     kind: 関数
@@ -194,7 +188,6 @@ functions:
     refs:
       - IF-950-1#constraints[dist-tag]
       - MOD-472-148#
-    status: planned
   - name: writePublishPackage
     title: 公開用のパッケージを作る
     kind: 関数
@@ -219,7 +212,6 @@ functions:
         expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` が `dependencies`・`bin`・`scripts` を持たない'
     refs:
       - IF-950-1#constraints[公開用のパッケージ]
-    status: planned
   - name: main
     title: 公開の準備をコマンドで実行する
     kind: 関数
@@ -239,7 +231,6 @@ functions:
     returns:
       type: Promise<void>
       description: なし
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

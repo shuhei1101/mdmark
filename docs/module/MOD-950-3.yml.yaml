@@ -20,7 +20,6 @@ constants:
         value: インターフェース定義のフローのノードと同じ（既定のブランチを取得する・Node と npm を入れる・公開先とタグを検証する・テスト用の registry を起動する・タグの dist を取り出す・バージョンを照合する・公開済みかを確認する・公開用のパッケージを作って公開する・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。「バージョンを照合する」は `prepare --check-only`、「公開済みかを確認する」は `prepare` を呼ぶ
     refs:
       - IF-950-1#
-    status: planned
 tags:
   - name: action:配布
     main: true

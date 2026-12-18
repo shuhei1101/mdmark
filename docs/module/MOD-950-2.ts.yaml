@@ -50,7 +50,6 @@ functions:
       - IF-950-1#constraints[テスト用の registry の成果物]
       - API-950-1#endpoints[GET /{package}]
       - API-950-1#endpoints[PUT /{package}]
-    status: planned
   - name: seedVersions
     title: テスト用の registry にバージョンを配置する
     kind: 関数
@@ -73,7 +72,6 @@ functions:
         condition: '`["0.0.1", "0.0.3"]`'
         mock: 一時フォルダ
         expected: '`registry.json` の `versions` が 2 つで、`dist-tags.latest` が `0.0.3`'
-    status: planned
   - name: main
     title: テスト用の registry をコマンドで起動する
     kind: 関数
@@ -90,7 +88,6 @@ functions:
     returns:
       type: Promise<void>
       description: なし
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

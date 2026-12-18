@@ -71,7 +71,6 @@ endpoints:
         condition: 認証が無いか不正
       - code: '403'
         condition: 公開する権限が無いか、同じバージョンが公開済み
-    status: planned
   - name: PUT /-/package/{package}/dist-tags/{tag}
     method: PUT
     path: /-/package/{package}/dist-tags/{tag}
@@ -96,7 +95,6 @@ endpoints:
         condition: 付け替えを受け付けた
       - code: '401'
         condition: 認証が無いか不正
-    status: planned
 verification:
   state: 未確認
   date: '2026-12-18'
