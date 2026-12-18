@@ -99,7 +99,7 @@ requirements:
       result: 合格
   - id: NFR-8
     name: registry の dist-tags を取る待ちの上限
-    english_name: tag_list_timeout
+    english_name: registry_timeout
     category: 耐障害
     external_constraint: npm の registry の `GET /{package}` は応答の時間の保証が無く、短いメタデータも公開したバージョンが増えるほど大きくなる
     source_kind: 外部 API の制限
