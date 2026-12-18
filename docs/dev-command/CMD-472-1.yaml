@@ -319,7 +319,20 @@ categories:
       git push origin v{バージョン}
       ```
 
-      develop へ push すると、GitHub Actions の `develop-dist.yml` が `npm run build -- --develop` で `dist/`・`plugin/` の生成物を再作成し、差分があれば develop へ commit して、変わった配布ファイルの jsDelivr の `@develop` のキャッシュを削除する（手順 5 の commit の後も同じ）。
+      `v{バージョン}` のタグを push すると、GitHub Actions の `npm-publish.yml` がタグの `dist/` と既定のブランチの `LICENSE` を npm のパッケージ `mdmark` の `{バージョン}` として公開する。
+      失敗した場合は `確認:task-planner` の Issue が起票される。修正した後と、タグの push で公開していないタグを公開する場合は、手動で起動する。複数のタグは、前の実行が終わってから次を起動する（続けて起動すると、待っている実行が取り消される）。
+
+      ```bash
+      gh workflow run npm-publish.yml --ref develop -f tag=v{バージョン}
+      ```
+
+      公開したバージョンと dist-tag を確認する。
+
+      ```bash
+      npm view mdmark dist-tags versions --json
+      ```
+
+      develop へ push すると、GitHub Actions の `develop-dist.yml` が `npm run build -- --develop` で `dist/`・`plugin/` の生成物を再作成し、差分があれば develop へ commit して、変わった配布ファイルの jsDelivr の `@develop` のキャッシュを削除する（手順 5 の commit の後も同じ）。続けて、npm に `{X.Y.Z}-develop.g{短縮 SHA}` が無ければ、生成物に差分が無い実行でも dist-tag `develop` で公開する。
       失敗したときは `確認:task-planner` の Issue が起票される。修正した後は、develop への push を待たずに手動で起動する。
 
       ```bash
@@ -373,7 +386,7 @@ categories:
 
       公開を再実行するときは、タグ `vscode-v{バージョン}` があり、そのバージョンが一覧に出ていれば公開済みとしてタグの push を飛ばし、公開の確認だけをする。
       タグが無いのに一覧に出ているときだけ失敗にする。
-    effects: 対象のブランチへ `dist/` と `plugin/` の commit を push する。どちらも変わらなければ commit は要らない。develop では `v{バージョン}` のタグも push し、jsDelivr の `@v{バージョン}` と `npx github:shuhei1101/mdmark#v{バージョン}` がその commit を指す。`vscode-v{バージョン}` のタグの push は、Release に .vsix を添え、Marketplace の `ShuheiNishikawa.mdmark-vscode` にそのバージョンを公開する（公開したバージョンは上書きできない）
+    effects: 対象のブランチへ `dist/` と `plugin/` の commit を push する。どちらも変わらなければ commit は要らない。develop では `v{バージョン}` のタグも push し、jsDelivr の `@v{バージョン}` と `npx github:shuhei1101/mdmark#v{バージョン}` がその commit を指す。タグの push と `npm-publish.yml` の手動の起動は、npm にそのバージョンを公開する（公開したバージョンは同じ番号で再公開できない）。develop への push は npm に develop のバージョンを公開し、dist-tag `develop` を付け替える。`vscode-v{バージョン}` のタグの push は、Release に .vsix を添え、Marketplace の `ShuheiNishikawa.mdmark-vscode` にそのバージョンを公開する（公開したバージョンは上書きできない）
     verification:
       state: 未確認
       detail: |-
@@ -385,7 +398,8 @@ categories:
         タグの push は外へ書き込むため走らせていない。
         公開の確認の問い合わせは、2026-11-16 に `{バージョン}` を `0.1.3` にして走らせ、1 回目で `Marketplace に 0.1.3: ok` を出して終了コード 0 で終わることを確認した。
         公開されていない `9.9.9` で回数と間隔を縮めて走らせると、`Marketplace に 9.9.9: failed` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
-        一覧に出るまでの時間は 1 回（約 11 分）しか測っていない。公開のたびに測り、待ちの上限を見直す
+        一覧に出るまでの時間は 1 回（約 11 分）しか測っていない。公開のたびに測り、待ちの上限を見直す。
+        npm への公開の手動の起動は、本物の npm へ書き込むため走らせていない。2026-12-18 に、公開の準備のスクリプトが作ったパッケージを、手元のテスト用の registry へ npm 11.9.0 の `npm publish` で公開できることを確認した。`npm view mdmark dist-tags versions --json` は公開の後に確認する
 tags:
   - name: topic:コマンド
     main: true
