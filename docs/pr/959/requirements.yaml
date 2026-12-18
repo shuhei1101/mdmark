@@ -1,0 +1,31 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-28.yaml
+    impact: none
+    detail: 利用側のページの読み込み方は変えない。配布先の反映作業が、使用するリポジトリの読み込み先をこのシナリオのタグのバージョンの経路へ移す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-950-1.yaml
+    impact: none
+    detail: タグの公開は変えない。同じタグの配布で、使用するリポジトリへ追従 Issue が届く
+    depends_on: []
+docs:
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: AI Monitor のバージョンアップの配布が配布物リストを読み込み、使用するリポジトリへ追従 Issue を起票する経路を追加
+    status: todo
+  - page: files.yaml
+    new: false
+    change: config/distribution.yaml の行を追加
+    status: todo
+  - page: CLAUDE.md
+    new: false
+    change: 公開関数・CSS 変数を変える作業 PR は実行者が配布先の反映作業を配置する決まりを追加
+    status: todo
+scope_out:
+  - item: VS Code 拡張機能（vscode/）の変更の配布
+    reason: VS Code 拡張機能は別のタグ vscode-v* で Marketplace から配り、使用するリポジトリが読み込まない
+    plan: none
+  - item: 配布先のリポジトリでの読み込み先の書き換えと呼び出しの書き換えの実施
+    reason: 次のタグの配布で、配布先の planner が追従 Issue の反映作業として実施する
+    plan: none
