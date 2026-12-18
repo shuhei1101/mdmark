@@ -5644,3 +5644,9 @@ files:
   tags:
   - topic:pr
   - pr:962
+- path: 969/README.md
+  name: 'PR #969 目次と概要'
+  description: 'PR #969「npm 公開の後続（反映待ち・名前確認・trusted publisher の作り直し・サイトと VS Code 拡張機能の読み込み先の npm 移行）と狭い幅の目次ボタンの重なりを修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:969
