@@ -12177,7 +12177,7 @@ var joinPath = ({
   return `/${parts.join("/")}`;
 };
 var dirOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/";
-var settingsPath = async ($) => {
+async function settingsPath($) {
   const home = await $.env.get("HOME") ?? "";
   const given = await $.env.get("MDMARK_STYLE_CONFIG");
   if (given !== void 0 && given !== "") {
@@ -12185,7 +12185,7 @@ var settingsPath = async ($) => {
   }
   const base2 = await $.env.get("XDG_CONFIG_HOME") || `${home}/.config`;
   return `${expandHome({ path: base2, home })}/mdmark-style/settings.yaml`;
-};
+}
 var keyError = ({
   where,
   expected
@@ -12334,7 +12334,7 @@ var mergeSettings = ({
   }
   return settings;
 };
-var readSettings = async ($) => {
+async function readSettings($) {
   const path = await settingsPath($);
   if (!await $.fs.exists(path)) {
     return DEFAULT_SETTINGS;
@@ -12355,7 +12355,7 @@ var readSettings = async ($) => {
     configDir: dirOf(path),
     home: await $.env.get("HOME") ?? ""
   });
-};
+}
 
 // src/mdmark-style/marker-guide.ts
 var MARKER_GUIDE = [
@@ -12369,7 +12369,7 @@ var MARKER_GUIDE = [
   "- \u30D5\u30A1\u30A4\u30EB\u30C4\u30EA\u30FC: \u8A00\u8A9E tree \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B \u251C\u2500\u2500 \u306A\u3069\u306E\u7F6B\u7DDA\u3067\u8A18\u8F09\u3057\u3001\u6CE8\u91C8\u306F\u540D\u524D\u306E\u5F8C\u308D\u306E \u300C # \u300D\u306B\u7D9A\u3051\u308B",
   "- \u30D0\u30C3\u30B8: \u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092 badge:green:\u5B8C\u4E86 \u306E\u3088\u3046\u306B\u8A18\u8F09\u3059\u308B"
 ].join("\n");
-var injectMarkerGuide = async (...[$, e, next]) => {
+async function injectMarkerGuide($, e, next) {
   const result = await next(e);
   let enabled;
   try {
@@ -12388,7 +12388,7 @@ var injectMarkerGuide = async (...[$, e, next]) => {
     ...result,
     additionalContext: [...result.additionalContext ?? [], MARKER_GUIDE]
   };
-};
+}
 
 // src/shared/style-tokens.logic.ts
 var STYLE_COLORS = {
@@ -24761,10 +24761,7 @@ var GlossaryError = class extends Error {
 };
 var MD2 = new MarkdownItCallable({ html: true });
 var INLINE_EXCLUDED = /`[^`]*`|!?\[[^\]]*\]\([^)]*\)|<[a-z][\w+.-]*:[^>]*>/gi;
-var readYaml = async ({
-  $,
-  path
-}) => {
+async function readYaml($, path) {
   let text2;
   try {
     text2 = await $.fs.read(path);
@@ -24782,7 +24779,7 @@ var readYaml = async ({
       `mdmark-style \u306E\u7528\u8A9E\u96C6\u3092\u8AAD\u3081\u306A\u3044: ${path}\uFF08${String(reason)}\uFF09`
     );
   }
-};
+}
 var globToRegExp = (glob) => {
   let source = "";
   for (let i = 0; i < glob.length; i += 1) {
@@ -24800,27 +24797,20 @@ var globToRegExp = (glob) => {
   }
   return new RegExp(`^${source}$`);
 };
-var listFiles = async ({
-  $,
-  dir,
-  prefix = ""
-}) => {
+async function listFiles($, { dir, prefix = "" }) {
   const entries = await $.fs.list(prefix === "" ? dir : `${dir}/${prefix}`);
   const files = [];
   for (const entry of entries) {
     const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     if (entry.kind === "dir") {
-      files.push(...await listFiles({ $, dir, prefix: relative }));
+      files.push(...await listFiles($, { dir, prefix: relative }));
     } else if (entry.kind === "file") {
       files.push(relative);
     }
   }
   return files;
-};
-var loadAliases = async ({
-  $,
-  options
-}) => {
+}
+async function loadAliases($, options) {
   const { rows, configDir } = options;
   const sources = [];
   let files;
@@ -24833,7 +24823,7 @@ var loadAliases = async ({
       continue;
     }
     const patterns = paths.filter((path) => typeof path === "string").map(globToRegExp);
-    files ??= await listFiles({ $, dir: configDir });
+    files ??= await listFiles($, { dir: configDir });
     for (const file of files.filter(
       (path) => patterns.some((re) => re.test(path))
     )) {
@@ -24850,13 +24840,10 @@ var loadAliases = async ({
     }
   }
   return buildAliases({ rows, sources }).aliases;
-};
-var loadGlossary = async ({
-  $,
-  options
-}) => {
+}
+async function loadGlossary($, options) {
   const { configPath } = options;
-  const raw = await readYaml({ $, path: configPath });
+  const raw = await readYaml($, configPath);
   const config2 = typeof raw === "object" && raw !== null ? raw : {};
   const configDir = dirOf(configPath);
   if (typeof config2.index !== "string") {
@@ -24865,7 +24852,7 @@ var loadGlossary = async ({
     );
   }
   const indexPath = joinPath({ dir: configDir, path: config2.index });
-  const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
+  const { index } = normalizeIndex(await readYaml($, indexPath));
   const indexDir = dirOf(indexPath);
   const documents = {};
   for (const doc of index.docs) {
@@ -24876,9 +24863,9 @@ var loadGlossary = async ({
     } catch {
     }
   }
-  const aliases = Array.isArray(config2.aliases) ? await loadAliases({ $, options: { rows: config2.aliases, configDir } }) : [];
+  const aliases = Array.isArray(config2.aliases) ? await loadAliases($, { rows: config2.aliases, configDir }) : [];
   return { index, documents, config: config2, aliases };
-};
+}
 var excludedLines = (text2) => {
   const lines = /* @__PURE__ */ new Set();
   for (const token of MD2.parse(text2, {})) {
@@ -25143,19 +25130,13 @@ var renderFootnotes2 = ({
     `[${mark.footnote}] ${mark.title}: ${mark.description}`
   )
 );
-var termMarksOf = async ({
-  $,
-  options
-}) => {
+async function termMarksOf($, options) {
   const { settings, text: text2 } = options;
   if (!settings.parts.terms || settings.glossary === void 0) {
     return [];
   }
   try {
-    const glossary = await loadGlossary({
-      $,
-      options: { configPath: settings.glossary }
-    });
+    const glossary = await loadGlossary($, { configPath: settings.glossary });
     return matchTerms({ glossary, text: text2 });
   } catch (error2) {
     if (!(error2 instanceof GlossaryError)) {
@@ -25164,12 +25145,8 @@ var termMarksOf = async ({
     $.ui.log(error2.message, { to: "debug" });
     return [];
   }
-};
-var renderUserMessage = async ({
-  $,
-  e,
-  next
-}) => {
+}
+async function renderUserMessage($, e, next) {
   let settings;
   try {
     settings = await readSettings($);
@@ -25184,7 +25161,7 @@ var renderUserMessage = async ({
     return next(e);
   }
   const text2 = e.props.text;
-  const marks = await termMarksOf({ $, options: { settings, text: text2 } });
+  const marks = await termMarksOf($, { settings, text: text2 });
   if (marks.length === 0) {
     return next(e);
   }
@@ -25216,7 +25193,7 @@ var renderUserMessage = async ({
     ),
     ...settings.parts.footnote ? renderFootnotes2({ elements, marks }) : []
   );
-};
+}
 
 // src/mdmark-style/reply.tsx
 var TREE_LIMITS = { nodes: 2e4, depth: 32, chars: 1e5 };
@@ -25718,11 +25695,7 @@ var countTree = (node) => {
   visit3({ current: node, depth: 1 });
   return count;
 };
-var renderReply = async ({
-  $,
-  e,
-  next
-}) => {
+async function renderReply($, e, next) {
   let settings;
   try {
     settings = await readSettings($);
@@ -25738,7 +25711,7 @@ var renderReply = async ({
   }
   const text2 = e.props.text;
   const blocks = splitBlocks({ text: text2, parts: settings.parts });
-  const marks = await termMarksOf({ $, options: { settings, text: text2 } });
+  const marks = await termMarksOf($, { settings, text: text2 });
   const elements = $.ui.resolve(e);
   const theme = await $.settings.read({ key: "theme" });
   const columns = e.viewport?.columns;
@@ -25762,14 +25735,14 @@ var renderReply = async ({
     ...settings.parts.footnote ? renderFootnotes2({ elements, marks }) : []
   );
   return countTree(tree).over ? next(e) : tree;
-};
+}
 
 // src/mdmark-style/mod.tsx
-var register = (on) => {
+function register(on) {
   on("ui.render", { component: "AssistantMessage" }, renderReply);
   on("ui.render", { component: "UserMessage" }, renderUserMessage);
   on("classic.SessionStart", injectMarkerGuide);
-};
+}
 export {
   register
 };
