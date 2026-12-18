@@ -18,7 +18,7 @@ preconditions:
   - develop に `.github/workflows/develop-dist.yml` が入っている
   - リポジトリに `確認:task-planner` のラベルがある
   - リポジトリに npm へパッケージ `mdmark` を公開する認証が登録されている
-success_guarantee: develop の `dist/`・`plugin/`・`mdmark-style/`・`migrations/` の生成物が develop の先頭の commit のソースからビルドしたものになり、`@develop` の URL が待たずにその commit のファイルを返却する。生成物を commit した場合は、npm の registry の `mdmark` にそのビルドのバージョン（`{X.Y.Z}-develop.{短縮 SHA}`）があり、その中身は commit した `dist/` と `LICENSE` のみで、`dist-tags.develop` がそのバージョンになる。
+success_guarantee: develop の `dist/`・`plugin/`・`mdmark-style/`・`migrations/` の生成物が develop の先頭の commit のソースからビルドしたものになり、`@develop` の URL が待たずにその commit のファイルを返却する。npm の registry の `mdmark` に、develop の先頭の `dist/` のビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）があり、その中身は develop の先頭の `dist/` と `LICENSE` のみで、`dist-tags.develop` がそのバージョンになる。そのバージョンが registry に無い場合は、生成物に差分が無くても公開する。
 minimal_guarantee: ビルドが失敗したときは develop の生成物を書き換えない。ビルド・キャッシュの削除・npm への公開のどれかが失敗したときは、失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件だけ open になる。
 scenarios:
   - name: 正常シナリオ
@@ -43,7 +43,7 @@ scenarios:
         GA->>GH: 変わった生成物を develop へ commit して push する
         GA->>C: commit で変わった配布ファイルの @develop のキャッシュを削除する
         C-->>GA: 削除を受け付ける
-        GA->>R: {X.Y.Z}-develop.{短縮 SHA} を dist-tag develop で公開する
+        GA->>R: {X.Y.Z}-develop.g{短縮 SHA} を dist-tag develop で公開する
         R-->>GA: 公開を受け付ける
         D->>C: @develop/dist/index.js を要求する
         C-->>D: 再作成した commit のファイル
@@ -54,7 +54,7 @@ scenarios:
       - develop の先頭が、再作成した生成物の commit になる
       - workflow の完了の後、`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js` が、再作成した commit の `dist/index.js` と同じ内容を返却する
       - 失敗の Issue は起票されない
-      - registry の `mdmark` の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` の先頭の `v` を除いて `+` を `-` にしたバージョン
+      - registry の `mdmark` の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` の先頭の `v` を除き、`+develop.{短縮 SHA}` を `-develop.g{短縮 SHA}` にしたバージョン
       - '`https://cdn.jsdelivr.net/npm/mdmark@{そのバージョン}/dist/index.js` が、再作成した commit の `dist/index.js` と同じ内容を返却する'
     test: test_normal
   - name: 正常シナリオ（手動で起動する）
@@ -76,7 +76,7 @@ scenarios:
         GA->>GA: 配布物をビルドする
         GA->>GA: 変わった生成物を develop へ commit して push する
         GA->>C: 変わった配布ファイルの @develop のキャッシュを削除する
-        GA->>R: {X.Y.Z}-develop.{短縮 SHA} を dist-tag develop で公開する
+        GA->>R: {X.Y.Z}-develop.g{短縮 SHA} を dist-tag develop で公開する
         C-->>D: 再作成した commit のファイル
       ```
 
@@ -194,6 +194,35 @@ scenarios:
       - 指定したラベルを付けた Issue が起票され、公開できなかったバージョンと失敗した実行の URL がある
       - workflow の実行が失敗で終わる
     test: test_error_when_npm_publish_failed
+  - name: 正常シナリオ（公開が失敗した後に手動で起動する）
+    setup:
+      - name: 公開のみが残ったテスト用のブランチ
+        description: 異常シナリオ（npm へ公開できない）の後、先頭が再作成した生成物の commit で、`dist/` が先頭の commit のソースと合っているテスト用のブランチ
+        notes: テスト用の registry に、そのビルドのバージョンが無い
+      - name: Mock
+        description: workflow を、ビルドの対象の ref をテスト用のブランチ、起票の先のラベルをテスト用のラベル、公開先の registry を公開を受け付けるテスト用の registry にした `workflow_dispatch` の入力で手動で起動する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as テスト用の registry
+        D->>GA: テスト用の ref・ラベル・registry を指定して workflow を手動で起動する
+        GA->>GA: 配布物をビルドする（生成物に差分が無い）
+        GA->>R: ビルドのバージョンがあるかを問い合わせる
+        R-->>GA: 無い
+        GA->>R: ビルドのバージョンを dist-tag develop で公開する
+        R-->>GA: 公開を受け付ける
+      ```
+
+      <!-- /map -->
+    expected:
+      - テスト用のブランチの先頭が起動の前と同じ（commit しない）
+      - テスト用の registry の `mdmark` にビルドのバージョンがあり、`dist-tags.develop` がそのバージョン
+      - 実行が成功で終わり、失敗の Issue は起票されない
+    test: test_normal_when_publish_retried
 tags:
   - name: topic:配布物
     main: true

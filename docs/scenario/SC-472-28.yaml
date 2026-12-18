@@ -230,10 +230,10 @@ scenarios:
   - name: 正常シナリオ（dist-tags で最新のバージョンを決める）
     setup:
       - name: dist-tags を参照するページ
-        description: '`https://registry.npmjs.org/mdmark` の `dist-tags.develop` を取得し、そのバージョンで `https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/{ファイル}` を読み込む HTML'
+        description: '`https://registry.npmjs.org/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で取得して `dist-tags.develop` を参照し、そのバージョンで `https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/{ファイル}` を読み込む HTML'
         notes: ビルドで埋めるバージョンは develop のビルドの `v0.0.1+develop.abc1234`
       - name: Mock
-        description: registry を、`dist-tags.develop` に `0.0.1-develop.abc1234` を返却する手元の配信に差し替える。jsDelivr を、そのバージョンのパスへの要求に develop のビルドの `dist/{ファイル}` を返却する手元の配信に差し替える
+        description: 'registry を、`dist-tags.develop` に `0.0.1-develop.gabc1234` を返却し、本物の registry と同じく `access-control-allow-origin: *` を付ける手元の配信に差し替える。jsDelivr を、そのバージョンのパスへの要求に develop のビルドの `dist/{ファイル}` を返却する手元の配信に差し替える'
     flow: |-
       <!-- map -->
 
@@ -255,7 +255,7 @@ scenarios:
       <!-- /map -->
     expected:
       - 公開関数が `v0.0.1+develop.abc1234` を返却する
-      - ページが jsDelivr へ要求した URL が、全て `npm/mdmark@0.0.1-develop.abc1234/` で始まる
+      - ページが jsDelivr へ要求した URL が、全て `npm/mdmark@0.0.1-develop.gabc1234/` で始まる
     test: test_normal_when_dist_tag_resolved
 lead: 利用側のページが、タグか develop を指定した URL で mdmark の JavaScript と CSS を読み込み、公開関数を呼ぶ。サーバーの言語によらず、ページに記載した参照だけで使用できる。
 primary_actor: mdmark を使用するアプリのページ
