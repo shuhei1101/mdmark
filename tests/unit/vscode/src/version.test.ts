@@ -31,25 +31,22 @@ const REGISTRY = "https://registry.example.com/@shuhei_nishikawa/mdmark";
 test("test_fetch_dist_tags", async () => {
   // 準備
   const { fetchDistTags } = await loadVersion();
-  const fetchMock = vi.fn(
-    (...[, init]: [_url: string | URL | Request, init?: RequestInit]) => {
-      void init;
-      return Promise.resolve(
-        registryResponse({
-          distTags: {
-            latest: "0.10.0",
-            develop: "0.11.0-develop.gabc1234",
-            previous: "0.9.0",
-          },
-        }),
-      );
-    },
+  const fetchMock = vi.fn<typeof fetch>(() =>
+    Promise.resolve(
+      registryResponse({
+        distTags: {
+          latest: "0.10.0",
+          develop: "0.11.0-develop.gabc1234",
+          previous: "0.9.0",
+        },
+      }),
+    ),
   );
   // 実行
   const distTags = await fetchDistTags({
     url: REGISTRY,
     timeoutMs: 3000,
-    fetch: unchecked<typeof fetch>(fetchMock),
+    fetch: fetchMock,
     log: createLog(),
   });
   // 検証

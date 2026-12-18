@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import type { RunCommand } from "../../../scripts/npm-package.ts";
 
 /** 公開の準備のスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPackage = () => import("../../../scripts/npm-package.ts");
@@ -253,16 +254,16 @@ test("test_write_publish_package", async () => {
 
 /** `npm publish` の結果を返却するコマンドの代役を作る */
 const createRunCommand = (result: { exitCode: number; output: string }) =>
-  vi.fn((...[command]: [{ command: string; args: readonly string[] }]) => {
-    void command;
-    return Promise.resolve(result);
-  });
+  vi.fn<RunCommand>(() => Promise.resolve(result));
 
 // 成功した公開は published（正常系）
 test("test_publish_package", async () => {
   // 準備
   const { publishPackage } = await loadPackage();
-  const runCommand = createRunCommand({ exitCode: 0, output: "+ @shuhei_nishikawa/mdmark@0.0.2\n" });
+  const runCommand = createRunCommand({
+    exitCode: 0,
+    output: "+ @shuhei_nishikawa/mdmark@0.0.2\n",
+  });
   // 実行
   const result = await publishPackage({
     dir: "/tmp/npm-package",
