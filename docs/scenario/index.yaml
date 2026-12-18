@@ -3,9 +3,11 @@ items:
 - page: SC-472-82.yaml
   summary: 開発者が依存の導入・lint・型検査・ビルド・テストを実行し、バージョンを埋めた配布物を得る
 - page: SC-805-2.yaml
-  summary: develop への push か手動の起動で GitHub Actions が develop の配布物を再作成して @develop のキャッシュを削除し、失敗したら Issue を起票する
+  summary: develop への push か手動の起動で GitHub Actions が develop の配布物を再作成して @develop のキャッシュを削除し、npm へプレリリースを公開する。失敗したら Issue を起票する
+- page: SC-950-1.yaml
+  summary: バージョンのタグの push か手動の起動で GitHub Actions がタグの配布物を npm へ公開し、失敗したら Issue を起票する
 - page: SC-472-28.yaml
-  summary: 利用側のページがタグ・メジャーバージョンの範囲か develop を指定した URL で配布物を読み込み、公開関数を呼ぶ
+  summary: 利用側のページが npm の完全なバージョンか、タグ・メジャーバージョンの範囲か develop を指定した URL で配布物を読み込み、公開関数を呼ぶ
 - page: SC-793-2.yaml
   summary: アプリの画面が表のカスタム要素に列の定義と行のデータを指定して表を描き、行の押下・セルの編集・行の追加をイベントで受け取る
 - page: SC-797-2.yaml
