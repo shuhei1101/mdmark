@@ -6,6 +6,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
@@ -25,6 +26,8 @@ import { recordAt, valueAt } from "../value-at.ts";
 import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,
+  clearMessages,
+  distRequests,
   guideMarkdown,
   installMessages,
   installOpenExternal,
@@ -40,6 +43,7 @@ import {
   setSetting,
   sleep,
   startLibraryServer,
+  stub,
   trackFile,
   waitFor,
   workspaceDir,
@@ -406,6 +410,33 @@ suite("HTML に書き出す", () => {
     assertExportFailedNotice(messages.error[0]);
     assert.deepStrictEqual(opened, []);
     assert.deepStrictEqual(await readdir(join(workspaceDir(), "locked")), []);
+  });
+
+  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに書き出さず通知する（バージョンを決められない）
+  test("test_error_when_develop_undecidable", async () => {
+    // 準備: latest で書き出して前回のバージョンを v0.10.0 にし、書き出した HTML を削除する
+    await openGuide();
+    trackFile("docs/guide.html");
+    await vscode.commands.executeCommand("mdmark.exportHtml");
+    await waitFor({
+      condition: () => existsSync(join(workspaceDir(), "docs", "guide.html")),
+      options: { message: "前回のバージョンを記録する書き出しが終わらない" },
+    });
+    await rm(join(workspaceDir(), "docs", "guide.html"));
+    await setSetting({ key: "version", value: "develop" });
+    await stub.setMode({ registry: "hang", dist: "ok" });
+    await stub.clear();
+    clearMessages();
+    // 実行
+    await vscode.commands.executeCommand("mdmark.exportHtml");
+    // 検証
+    assert.strictEqual(messages.error.length, 1);
+    assert.strictEqual(
+      messages.error[0],
+      "HTML を書き出せませんでした。読み込む mdmark のバージョンを決められません。ネットワークにつながっているかを確認してから、もう一度実行してください。",
+    );
+    assert.ok(!existsSync(join(workspaceDir(), "docs", "guide.html")));
+    assert.deepStrictEqual(await distRequests(), []);
   });
 
   // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く
