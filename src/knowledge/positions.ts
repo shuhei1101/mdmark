@@ -510,7 +510,7 @@ export const maskEmbeddedHtml = (html: string): string => {
   }
   let masked = "";
   for (let position = 0; position < html.length; position++) {
-    masked += state.hidden[position] ? MASK_CHAR : html[position];
+    masked += state.hidden[position] ? MASK_CHAR : html.charAt(position);
   }
   return masked;
 };

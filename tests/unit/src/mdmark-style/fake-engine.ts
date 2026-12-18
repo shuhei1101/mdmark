@@ -27,7 +27,7 @@ export const fakeH = (
 
 /** テストの間だけ、mod の環境の `h` を置き換える */
 export const installH = (): void => {
-  unchecked<{ h?: unknown }>(globalThis).h = fakeH;
+  Reflect.set(globalThis, "h", fakeH);
 };
 
 /** `$.ui.resolve` が返却する部品（名前の文字列で代用する） */
@@ -95,21 +95,23 @@ export const createFakeEngine = ({
   const env = envOption ?? { HOME: "/home/u" };
   const files = filesOption ?? {};
   return {
-    env: { get: vi.fn(async (name: string) => env[name]) },
+    env: { get: vi.fn((name: string) => Promise.resolve(env[name])) },
     fs: {
-      exists: vi.fn(async (path: string) =>
-        Object.keys(files).some(
-          (file) => file === path || file.startsWith(`${path}/`),
+      exists: vi.fn((path: string) =>
+        Promise.resolve(
+          Object.keys(files).some(
+            (file) => file === path || file.startsWith(`${path}/`),
+          ),
         ),
       ),
-      read: vi.fn(async (path: string) => {
+      read: vi.fn((path: string) => {
         const body = files[path];
         if (body === undefined) {
-          throw new Error(`ENOENT: ${path}`);
+          return Promise.reject(new Error(`ENOENT: ${path}`));
         }
-        return body;
+        return Promise.resolve(body);
       }),
-      list: vi.fn(async (path: string) => {
+      list: vi.fn((path: string) => {
         const prefix = `${path.replace(/\/$/, "")}/`;
         const names = new Map<string, "file" | "dir">();
         for (const file of Object.keys(files)) {
@@ -121,24 +123,26 @@ export const createFakeEngine = ({
             names.set(first, more.length > 0 ? "dir" : "file");
           }
         }
-        return [...names].map(([name, kind]) => ({
-          name,
-          kind,
-          size: 0,
-          mtimeMs: 0,
-        }));
+        return Promise.resolve(
+          [...names].map(([name, kind]) => ({
+            name,
+            kind,
+            size: 0,
+            mtimeMs: 0,
+          })),
+        );
       }),
     },
-    session: { root: vi.fn(async () => root ?? "/work/project") },
+    session: { root: vi.fn(() => Promise.resolve(root ?? "/work/project")) },
     settings: {
-      read: vi.fn(async ({ key }: { key?: string } = {}) =>
-        key === "theme" ? (theme ?? "dark") : {},
+      read: vi.fn(({ key }: { key?: string } = {}) =>
+        Promise.resolve(key === "theme" ? (theme ?? "dark") : {}),
       ),
     },
     ui: {
       resolve: vi.fn(() => FAKE_ELEMENTS),
       log: vi.fn(),
-      copy: vi.fn(async () => ({})),
+      copy: vi.fn(() => Promise.resolve({})),
       invalidate: vi.fn(),
     },
   };
@@ -151,9 +155,10 @@ export type FakeEngine = ReturnType<typeof createFakeEngine>;
 export const pressButton = async (
   node: FakeNode | undefined,
 ): Promise<void> => {
-  const onPress = node?.props["onPress"];
+  const onPress: unknown = node?.props["onPress"];
   if (typeof onPress !== "function") {
     throw new Error("onPress を持つ Button がありません");
   }
-  await onPress();
+  const pressed: unknown = Reflect.apply(onPress, undefined, []);
+  await pressed;
 };

@@ -9,6 +9,10 @@ constants:
     container: scripts/storybook-render.ts
     summary: 描画のインターフェースを外へ出さないための待受アドレス
     value: '"127.0.0.1"'
+  - name: SYNTAX_LANGUAGE_MODULES
+    title: 色分けの言語の定義
+    container: scripts/storybook-render.ts
+    summary: '型は `Readonly<Record<string, LanguageFn>>`。`syntaxLanguageOf` が返却するモジュール名（`typescript`・`javascript`・`json`・`yaml`・`python`・`bash`・`xml`・`css`・`markdown`・`sql`・`dockerfile`・`diff`）から、`highlight.js/lib/languages/{モジュール名}` を静的に import した言語の定義を参照する表。`createRequire` で読み込んだ型の無い値を型の判定なしで受けないために、`highlight.js/lib/core` とあわせて静的に import する'
 functions:
   - name: renderPart
     title: 部品の HTML を返却する
@@ -22,7 +26,7 @@ functions:
 
       それ以外の部品（`embed` の `options` を含む）は、JSON として読み込める値（配列・オブジェクト・数・真偽値）は JSON として読み込み、読み込めなければ文字列のまま指定する。
 
-      `code-block` の `highlight` が `true` のときは、npm の `highlight.js/lib/core` に `language` の言語（`syntaxLanguageOf` で参照した `highlight.js/lib/languages/{モジュール名}`）を登録し、`highlightLines` の行ごとの HTML で、部品の HTML の `mdmark-code-text` の中身（行に分けないときは `code` の中身）を順に置き換える。
+      `code-block` の `highlight` が `true` のときは、npm の `highlight.js/lib/core` に `language` の言語（`syntaxLanguageOf` で参照したモジュール名の `SYNTAX_LANGUAGE_MODULES` の言語の定義）を登録し、`highlightLines` の行ごとの HTML で、部品の HTML の `mdmark-code-text` の中身（行に分けないときは `code` の中身）を順に置き換える。
 
       中身を持つ部品には部品ごとの見本の HTML を中身として指定する（ストーリーの引数 `body` があれば、見本の代わりにそれを指定する）。
 
@@ -241,19 +245,464 @@ functions:
     callees:
       - MOD-589-3#functions[iconNodeSvg]
   - name: storyValue
-    title: ストーリーの値を部品の引数の型で受ける
+    title: ストーリーの値を部品の引数の型へ絞る
     container: scripts/storybook-render.ts
-    summary: ストーリーの `args` の値を、構造を検めずに部品の引数の型 `T` として返却する。値はリポジトリの `*.stories.ts` が部品の引数の型のとおりに記載するため、常に真の型の判定で受ける信頼の境界にする
+    summary: ストーリーの `args` の値を、指定した型の判定の関数で確認してから部品の引数の型 `T` として返却する。型ごとに指定する判定の関数は `notes` の `storyValue に指定する判定の関数` の表のとおり
     kind: 関数
     scope: internal
+    args:
+      - name: params
+        type: '{ value: unknown; is: (value: unknown) => value is T }'
+        required: true
+        description: 引数をまとめたオブジェクト
+      - name: params.value
+        type: unknown
+        required: true
+        description: ストーリーの `args` の値
+      - name: params.is
+        type: '(value: unknown) => value is T'
+        required: true
+        description: 部品の引数の型の判定の関数
+    returns:
+      type: T
+      description: 受けた値
+    exceptions:
+      - name: TypeError
+        condition: '`is` が `value` を偽にする（本文 `ストーリーの値を読み込めない`）'
+  - name: jsonObject
+    title: ストーリーの args のオブジェクトを読み込む
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: ストーリーの `args` の値がオブジェクト・配列ならそのまま、空でない文字なら JSON として読み込み、`storyValue` に `is` と一緒に指定して返却する。どちらでもなければ `undefined` を返却する
+    args:
+      - name: params
+        type: '{ value: unknown; is: (value: unknown) => value is T }'
+        required: true
+        description: 引数をまとめたオブジェクト
+      - name: params.value
+        type: unknown
+        required: true
+        description: ストーリーの `args` の値（JSON の文字でも、Storybook がオブジェクトにした値でもよい）
+      - name: params.is
+        type: '(value: unknown) => value is T'
+        required: true
+        description: 読み込んだ値の型の判定の関数
+    returns:
+      type: T | undefined
+      description: 読み込んだ値
+    callees:
+      - '#functions[storyValue]'
+  - name: sampleDefinition
+    title: 見本の定義を読み込む
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: 見本のファイルの定義を JSON として読み込み、`storyValue` に `is` と一緒に指定して返却する
+    args:
+      - name: params
+        type: '{ name: string; is: (value: unknown) => value is T }'
+        required: true
+        description: 引数をまとめたオブジェクト
+      - name: params.name
+        type: string
+        required: true
+        description: 見本の名前
+      - name: params.is
+        type: '(value: unknown) => value is T'
+        required: true
+        description: 定義の型の判定の関数（`isChartDefinitionValue`・`isParamDefinitionValue`）
+    returns:
+      type: T
+      description: 読み込んだ定義
+    callees:
+      - '#functions[storyValue]'
+  - name: isAxisGridSelection
+    title: 'AxisGridSelection か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`kind`（`item`・`branch`・`actor`）と `key`（文字）の全てのキーを確認する（`src/map/axis-grid.ts`）'
     args:
       - name: value
         type: unknown
         required: true
-        description: ストーリーの `args` の値
+        description: 確認する値
     returns:
-      type: T
-      description: 受けた値
+      type: 'value is AxisGridSelection'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isCardGridItem
+    title: 'CardGridItem か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`title`（文字）と、省略できる `href`・`icon`・`description`（文字）の全てのキーを確認する（`src/card/card-grid.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is CardGridItem'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isCodeLine
+    title: 'CodeLine か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`text`（文字）と、省略できる `kind`（`add`・`del`・`highlight`・`focus`・`error`・`warning`）・`indent`・`foldLines`（数）・`folded`（真偽値）の全てのキーを確認する（`src/code-block/code-block.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is CodeLine'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isString]'
+      - 'MOD-938-1#functions[isNumber]'
+      - 'MOD-938-1#functions[isBoolean]'
+  - name: isCommentListEntry
+    title: 'CommentListEntry か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`id`・`body`・`createdAt`・`createdAtText`（文字）と、省略できる `docId`・`docTitle`・`quote`・`location`（文字）の全てのキーを確認する（`src/comments/comment-list.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is CommentListEntry'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isDiffMinimapMark
+    title: 'DiffMinimapMark か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`kind`（`del`・`add`）・`top`・`height`（数）の全てのキーを確認する（`src/diff/diff-minimap.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is DiffMinimapMark'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isNumber]'
+  - name: isDiffRevision
+    title: 'DiffRevision か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`id`・`at`（文字）と、省略できる `label`・`author`（文字）の全てのキーを確認する（`src/diff/source.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is DiffRevision'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isDocListItem
+    title: 'DocListItem か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`path`・`title`（文字）の全てのキーを確認する（`src/viewer/doc-list.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is DocListItem'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isMapErFanout
+    title: 'MapErFanout か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`wire`・`from`・`to`（文字）の全てのキーを確認する（`src/map/map.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MapErFanout'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isMapEnds
+    title: 'MapOverride["ends"] か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '省略できる `from`・`to`（`MapSide`: `top`・`right`・`bottom`・`left`）の全てのキーを確認する（`src/map/layout.ts`・`src/map/data.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MapOverride["ends"]'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+  - name: isMdmarkIconNode
+    title: 'MdmarkIconNode か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '配列で、要素が文字と、値が文字・数・`undefined` の対応表の 2 つ組であることを確認する（`src/shared/icon-node.logic.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MdmarkIconNode'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[recordOf]'
+      - 'MOD-938-1#functions[isString]'
+      - 'MOD-938-1#functions[isNumber]'
+  - name: isMdmarkAliasValue
+    title: 'MdmarkAlias か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`objectOf` で、`alias_type`（`ALIAS_TYPES` から `env` を除いた値）・`id`・`name`（文字）・`aliases`（文字の並び）と、省略できる `description`・`command`・`cwd`・`url`・`skill`・`tool`・`path`・`replacement`・`row`（文字）・`related`・`avoid`（文字の並び）・`details`（`title`・`href` が文字のオブジェクトの並び）の全てのキーを確認する（`src/knowledge/aliases.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MdmarkAlias'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isSideTocHeading
+    title: 'SideTocHeading か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`level`（1・2・3）・`id`・`text`（文字）と、省略できる `changed`（真偽値）の全てのキーを確認する（`src/section/side-toc.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is SideTocHeading'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isString]'
+      - 'MOD-938-1#functions[isBoolean]'
+  - name: isTableOptions
+    title: 'TableOptions か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`features`（文字の並び）と、省略できる全てのキー（`src/table/table.part.ts` の `TableOptions` の型の定義のとおり、入れ子の `TableFilter`・`FilterValue`・`TableTotal` の全てのキーを含む）を確認する'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is TableOptions'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isString]'
+      - 'MOD-938-1#functions[isNumber]'
+      - 'MOD-938-1#functions[isBoolean]'
+  - name: isTermTipDoc
+    title: 'TermTipDoc か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`title`・`href`（文字）と、省略できる `description`（文字）の全てのキーを確認する（`src/knowledge/term-tip.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is TermTipDoc'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isTocHeading
+    title: 'TocHeading か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`level`（2・3）・`id`・`text`（文字）の全てのキーを確認する（`src/section/toc.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is TocHeading'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isTreeNode
+    title: 'TreeNode か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`name`（文字）と、省略できる `note`（文字）・`children`（`isTreeNode` の並び）の全てのキーを、入れ子まで確認する（`src/tree/tree.part.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is TreeNode'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isWarningItem
+    title: 'WarningItem か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`label`・`message`（文字）の全てのキーを確認する（`src/extensions.ts`）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is WarningItem'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[isString]'
+  - name: isViewArgs
+    title: 'Parameters<typeof renderView>[0] か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`renderView` の引数の型（`src/views/view.part.ts`）の全てのキーを、型の定義のとおりに入れ子まで確認する'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is Parameters<typeof renderView>[0]'
+      description: 判定を満たせば `true`
+    callees:
+      - 'MOD-938-1#functions[objectOf]'
+      - 'MOD-938-1#functions[arrayOf]'
+      - 'MOD-938-1#functions[oneOf]'
+      - 'MOD-938-1#functions[recordOf]'
+      - 'MOD-938-1#functions[isString]'
+      - 'MOD-938-1#functions[isNumber]'
+      - 'MOD-938-1#functions[isBoolean]'
+  - name: isChartDefinitionValue
+    title: 'MdmarkChartDefinition か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`checkDefinitionValue`（`directive`: `chart`）が `ok` を返却し、`isParamDefinition` が偽の値だけを真にする（定義の構造の確認は `chart` のマーカーと同じ）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MdmarkChartDefinition'
+      description: 判定を満たせば `true`
+  - name: isParamDefinitionValue
+    title: 'MdmarkParamDefinition か'
+    container: scripts/storybook-render.ts
+    kind: 関数
+    scope: internal
+    summary: '`checkDefinitionValue`（`directive`: `param`）が `ok` を返却し、`isParamDefinition` が真の値だけを真にする（定義の構造の確認は `param` のマーカーと同じ）'
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: 'value is MdmarkParamDefinition'
+      description: 判定を満たせば `true`
+notes:
+  storyValue に指定する判定の関数: |-
+    `scripts/storybook-render.ts` の `storyValue`・`jsonObject`・`sampleDefinition` の呼び出しの型ごとに、指定する判定の関数を次のとおりにする。
+    `src/` に同じ型の判定の関数があればそれを使用し、無い型はこのファイルに作る。作る判定の関数は型の全てのキー（省略できるキーは、あれば値）を確認し、`isRecord` だけで型を断定しない。
+    `| undefined` を持つ型と、`| undefined` を持つ省略できるキーは、表の判定の関数を `orUndefined` に指定する。`| undefined` を持たない省略できるキーは、`objectOf` の `optional` に判定の関数をそのまま指定する（`exactOptionalPropertyTypes`）。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 型 | 判定の関数 | 既存か新規作成か |
+    | --- | --- | --- |
+    | 文字のリテラルの和（`"add" \| "del"`・`"block" \| "item" \| "row"`・`"idle" \| "copied" \| "failed"`・`"image" \| "table"`・`"left" \| "center" \| "right"`・`"light" \| "dark"`・`"link" \| "file"`・`"none" \| "closed" \| "open"`・`"same" \| "single" \| "loading" \| "identical"`・`"video" \| "audio"`・`1 \| 2 \| 3 \| 4`） | 値を並べた定数を `oneOf` に指定する | 既存（`oneOf`） |
+    | `CopyState`・`MarkdownCopyState`・`TermTipCopyState`・`CommentFormState`・`CommentRemoveState` | 型の値を並べた定数を `oneOf` に指定する | 既存（`oneOf`） |
+    | `AttachmentKind` | `ATTACHMENT_KINDS` の値の並びを `oneOf` に指定する | 既存（`src/card/card.syntax.ts`） |
+    | `CalloutKind` | `CALLOUT_KINDS` を `oneOf` に指定する | 既存（`src/callout/callout.part.ts`） |
+    | `ColorName` | `COLOR_NAMES` を `oneOf` に指定する | 既存（`src/shared/colors.logic.ts`） |
+    | `CommentClosedKind` | `CLOSED_LABELS` のキーの並びを `oneOf` に指定する | 既存（`src/comments/comment.part.ts`） |
+    | `CompareMode` | `COMPARE_MODES` を `oneOf` に指定する | 既存（`src/compare/compare.part.ts`） |
+    | `SideTocMode` | `SIDE_TOC_MODES` を `oneOf` に指定する | 既存（`src/config.ts`） |
+    | `MapChange` | 型の値を並べた定数を `oneOf` に指定し、`recordOf` に指定する | 既存（`oneOf`・`recordOf`） |
+    | `string[]`・`string[][]`・`Record<string, string>` | `arrayOf(isString)`・`arrayOf(arrayOf(isString))`・`recordOf(isString)` | 既存（`MOD-938-1`） |
+    | 書いた場所で決めたオブジェクトの型（`{ del: number; add: number }`・`{ id: string; value: string }`・`{ lang: string; code: string }`・`{ message: number }`・`{ nodes: string[] }`・`{ nodes: string[]; wires: string[] }`・`{ term: string; meaning?: string }`・`{ top: number; height: number }`・`Array<{ id: string; label: string; icon: string }>`・`Array<{ number: number; html: string }>`・脚注の `Array<{ number; html; refCount; refs? }>`・`Array<{ quote: string; body: string }>`・`Array<{ title: string; href: string }>`・`Array<{ wire: string; direction: "forward" \| "both" }>`） | 呼び出しの場所で、型の全てのキーを `objectOf` で確認する判定の関数を作り、配列は `arrayOf` に指定する | 新規作成（呼び出しの場所） |
+    | `AxisGridSelection`・`CardGridItem[]`・`CodeLine[]`・`CommentListEntry[]`・`DiffMinimapMark[]`・`DocListItem[]`・`MapErFanout[]`・`MapOverride["ends"]`・`MdmarkIconNode`・`SideTocHeading[]`・`TableOptions`・`TermTipDoc[]`・`TocHeading[]`・`TreeNode[]`・`WarningItem[]`・`Parameters<typeof renderView>[0]`・`Parameters<typeof renderRevisionPicker>[0]["revisions"]` | `functions` の `isAxisGridSelection`・`isCardGridItem`・`isCodeLine`・`isCommentListEntry`・`isDiffMinimapMark`・`isDocListItem`・`isMapErFanout`・`isMapEnds`・`isMdmarkIconNode`・`isSideTocHeading`・`isTableOptions`・`isTermTipDoc`・`isTocHeading`・`isTreeNode`・`isWarningItem`・`isViewArgs`・`isDiffRevision`（配列は `arrayOf` に指定する） | 新規作成（このファイル） |
+    | `MdmarkAlias` | `isMdmarkAliasValue` | 新規作成（このファイル） |
+    | `MdmarkChartDefinition`・`MdmarkParamDefinition` | `isChartDefinitionValue`・`isParamDefinitionValue` | 新規作成（既存の `checkDefinitionValue` で確認する） |
+    | `HLJSApi`・`LanguageFn`（`createRequire` で読み込んだ highlight.js） | 判定の関数を使用せず、`highlight.js/lib/core` と `SYNTAX_LANGUAGE_MODULES` の言語を静的に import し、`createRequire` を削除する | 新規作成（`SYNTAX_LANGUAGE_MODULES`） |
+    | `T`（`jsonObject`・`sampleDefinition` の中の呼び出し） | 呼び出し元から受けた `is` をそのまま指定する | - |
+
+    <!-- /table -->
+
+    今の `isStoryValue`（常に真を返却する判定）は削除する。
 lead: '部品の HTML と CSS を返却する HTTP サーバーを受け持ち、Storybook で部品を確認する仕組みを変えるときに参照する。'
 tags:
   - name: topic:ストーリー

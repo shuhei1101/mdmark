@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { valueAt } from "../../../value-at.ts";
 import { renderedDoc } from "../../helpers/rendered.ts";
 
 /** まとめた HTML の起動の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -30,8 +31,8 @@ const LONG_PAYLOAD = {
       markdown: [
         "# 文書A",
         "",
-        ...Array.from({ length: 200 }, (...[_, index]) =>
-          index === 99 ? "[B へ](b.md)\n" : `段落 ${index + 1}\n`,
+        ...Array.from({ length: 200 }, (...[, index]) =>
+          index === 99 ? "[B へ](b.md)\n" : `段落 ${String(index + 1)}\n`,
         ),
       ].join("\n"),
     }),
@@ -56,7 +57,13 @@ afterEach(() => {
 /** 次の `hashchange` を待つ */
 const nextHashchange = (): Promise<void> => {
   return new Promise((resolve) => {
-    window.addEventListener("hashchange", () => resolve(), { once: true });
+    window.addEventListener(
+      "hashchange",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
   });
 };
 
@@ -233,7 +240,8 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   await placeSkeleton();
   history.replaceState(null, "", "#/b.md");
   startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
-  const before = history.state?.mdmarkEntry;
+  const stateBefore: unknown = history.state;
+  const before = valueAt({ value: stateBefore, path: ["mdmarkEntry"] });
   const link = document.querySelector<HTMLAnchorElement>(
     '.mdmark-bundle-main .mdmark-toc a[href^="#/b.md#"]',
   );
@@ -244,7 +252,8 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   link.click();
   // 検証
   expect(before).toEqual(expect.any(String));
-  expect(history.state?.mdmarkEntry).toBe(before);
+  const stateAfter: unknown = history.state;
+  expect(valueAt({ value: stateAfter, path: ["mdmarkEntry"] })).toBe(before);
 });
 
 // sessionStorage が使えないと、戻るで文書の頭から描き例外を出さない（異常系）
@@ -311,9 +320,9 @@ test("test_start_bundle_when_back_to_entry_without_hash", async () => {
   link?.click();
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 実行
-  const back = new Promise((resolve) =>
-    window.addEventListener("popstate", resolve, { once: true }),
-  );
+  const back = new Promise((resolve) => {
+    window.addEventListener("popstate", resolve, { once: true });
+  });
   history.back();
   await back;
   // 検証

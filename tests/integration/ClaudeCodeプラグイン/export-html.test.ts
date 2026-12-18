@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { textAt, valueAt } from "../../value-at.ts";
 import { runCli, useTempDirs, writeFiles } from "../cli.ts";
 import { callTool, useMcpServers } from "../plugin.ts";
 
@@ -40,13 +41,13 @@ test("test_normal", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const json = JSON.parse(result.texts[0] ?? "");
-  expect(json.out).toBe(join(dir, "guide.html"));
-  expect(json.warnings).toEqual([]);
-  expect(existsSync(json.out)).toBe(true);
+  const json: unknown = JSON.parse(result.texts[0] ?? "");
+  expect(valueAt({ value: json, path: ["out"] })).toBe(join(dir, "guide.html"));
+  expect(valueAt({ value: json, path: ["warnings"] })).toEqual([]);
+  expect(existsSync(textAt({ value: json, path: ["out"] }))).toBe(true);
   // 同じ文書で実行した mdmark export の HTML と中身が同じ
   await runCli({ args: ["export", "guide.md"], cwd: cliDir });
-  expect(await readFile(json.out, "utf8")).toBe(
+  expect(await readFile(textAt({ value: json, path: ["out"] }), "utf8")).toBe(
     await readFile(join(cliDir, "guide.html"), "utf8"),
   );
 });
@@ -80,13 +81,16 @@ test("test_normal_when_traces_kept", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const html = await readFile(JSON.parse(result.texts[0] ?? "").out, "utf8");
+  const html = await readFile(
+    textAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["out"] }),
+    "utf8",
+  );
   await runCli({ args: ["export", "guide.md", "--keep-traces"], cwd: cliDir });
   expect(html).toBe(await readFile(join(cliDir, "guide.html"), "utf8"));
   expect(html).toContain('class="mdmark"');
   expect(html).toContain(":root{--mdmark-version:");
   const plainHtml = await readFile(
-    JSON.parse(plain.texts[0] ?? "").out,
+    textAt({ value: JSON.parse(plain.texts[0] ?? ""), path: ["out"] }),
     "utf8",
   );
   expect(plainHtml).not.toContain('class="mdmark"');

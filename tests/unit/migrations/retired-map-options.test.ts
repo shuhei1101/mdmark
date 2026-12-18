@@ -97,8 +97,9 @@ const createFolder = async () => {
       "notes/extra.md": SECOND,
     },
   });
+  const config: unknown = parse(CONFIG);
   return {
-    config: parse(CONFIG),
+    config,
     configPath: join(configDir, "mdmark.config.yaml"),
     configDir,
   };

@@ -18,7 +18,10 @@ type Point = [number, number];
 /** 点をつないだ svg のパス（飛び越えもずらしもしない） */
 export const polylinePath = (points: Point[]): string => {
   return points
-    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x},${y}`)
+    .map(
+      (...[[x, y], index]) =>
+        `${index === 0 ? "M" : "L"}${String(x)},${String(y)}`,
+    )
     .join(" ");
 };
 
@@ -177,10 +180,10 @@ const segmentPath = ({
     );
     const sweep = direction > 0 ? 1 : 0;
     for (const x of xs) {
-      path += ` L${x - JUMP_RADIUS * direction},${from[1]} A${JUMP_RADIUS},${JUMP_RADIUS} 0 0 ${sweep} ${x + JUMP_RADIUS * direction},${from[1]}`;
+      path += ` L${String(x - JUMP_RADIUS * direction)},${String(from[1])} A${String(JUMP_RADIUS)},${String(JUMP_RADIUS)} 0 0 ${String(sweep)} ${String(x + JUMP_RADIUS * direction)},${String(from[1])}`;
     }
   }
-  return `${path} L${to[0]},${to[1]}`;
+  return `${path} L${String(to[0])},${String(to[1])}`;
 };
 
 /** 全ての線の横の区間が、ほかの線の縦の区間と交わる点に半円の弧を入れた svg のパスを、線の `id` から参照できる構造で返却する。同じ向きで重なる区間はずらす */
@@ -192,7 +195,7 @@ export const jumpPaths = (wires: MdmarkDiagramWire[]): Map<string, string> => {
     if (!first) {
       continue;
     }
-    let path = `M${first[0]},${first[1]}`;
+    let path = `M${String(first[0])},${String(first[1])}`;
     for (const pair of segmentsOf(points)) {
       path += segmentPath({ pair, owner: id, all: shifted });
     }

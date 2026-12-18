@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   createIo,
   useTempDirs,
@@ -20,8 +20,8 @@ const loadMain = () => import("../../../../src/cli/main.ts");
 const createTempDir = useTempDirs();
 
 /** URL を読み込まない書き出しで使用する、呼ばれたら拒否する URL を読み込む関数 */
-const NO_FETCH = async (url: string): Promise<string> => {
-  throw new Error(`URL を読み込まない: ${url}`);
+const NO_FETCH = (url: string): Promise<string> => {
+  return Promise.reject(new Error(`URL を読み込まない: ${url}`));
 };
 
 /** 読み込んだ設定を作る */
@@ -868,11 +868,7 @@ test("test_prepare_embeds_without_markdown", async () => {
     out: join(dir, "guide.html"),
   });
   // 検証
-  const doc = unchecked<
-    Record<string, unknown> & {
-      rendered: { html: string };
-    }
-  >(result.payload.docs[0]);
+  const doc = defined(result.payload.docs[0]);
   expect(doc).not.toHaveProperty("markdown");
   expect(doc.rendered.html).toMatch(/src="data:image\/png;base64,[^"\s]+"/);
   expect(doc.rendered.html).toContain("取り込んだ文。");

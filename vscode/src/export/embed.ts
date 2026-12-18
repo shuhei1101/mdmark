@@ -227,9 +227,8 @@ export const embedLocalSyntax = async ({
   const failures: Array<{ path: string; error: string }> = [];
   for (const result of await bundle([...relatives.keys()])) {
     if ("code" in result) {
-      imports[`${folderUrl}${relatives.get(result.path)}`] = moduleDataUrl(
-        result.code,
-      );
+      imports[`${folderUrl}${String(relatives.get(result.path))}`] =
+        moduleDataUrl(result.code);
     } else {
       failures.push(result);
     }

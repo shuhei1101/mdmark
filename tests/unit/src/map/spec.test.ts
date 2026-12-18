@@ -116,5 +116,5 @@ test("test_parse_map_args_when_arrange_unknown", async () => {
   expect(message).toContain("tidy");
   expect(message).toContain("radial");
   expect(result.args.arrange).toBeUndefined();
-  expect(result.normalized ?? "").not.toContain("arrange");
+  expect(result.normalized).not.toContain("arrange");
 });

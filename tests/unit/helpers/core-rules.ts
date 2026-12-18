@@ -19,7 +19,7 @@ export const parseWithRules = ({
   parser.core.ruler.push("test_take_marks", takeMarks);
   parser.core.ruler.push("test_resolve_features", resolveDocumentFeatures);
   for (const [position, rule] of rules.entries()) {
-    parser.core.ruler.push(`test_rule_${position}`, rule);
+    parser.core.ruler.push(`test_rule_${String(position)}`, rule);
   }
   const env = createEnv();
   env.defaults = { ...env.defaults, ...features };

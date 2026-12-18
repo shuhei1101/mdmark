@@ -2,6 +2,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import type * as CodeBlockInteractModule from "../../../../src/code-block/code-block.interact.ts";
 import type * as CodeFoldInteractModule from "../../../../src/code-block/code-fold.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
+import type * as TreeInteract from "../../../../src/tree/tree.interact.ts";
+import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
@@ -207,11 +209,13 @@ test("test_attach_code_copy_when_file_tree", async () => {
     "",
   ].join("\n");
   const { root } = createRoot(`${treeBlock}\n${tsBlock(["const a = 1;"])}`);
-  const { attachFileTrees } = await import(
-    /* @vite-ignore */ new URL(
-      "../../../../src/tree/tree.interact.ts",
-      import.meta.url,
-    ).href
+  const { attachFileTrees } = unchecked<typeof TreeInteract>(
+    await import(
+      /* @vite-ignore */ new URL(
+        "../../../../src/tree/tree.interact.ts",
+        import.meta.url,
+      ).href
+    ),
   );
   detachers.push(attachFileTrees({ root }));
   // 実行
@@ -266,11 +270,13 @@ const wrapStates = (root: HTMLElement): boolean[] => {
 
 /** ファイルツリーに帯と操作を付ける（折り返しのボタンを配置する帯は attachFileTrees が付ける） */
 const attachTrees = async (root: HTMLElement): Promise<void> => {
-  const { attachFileTrees } = await import(
-    /* @vite-ignore */ new URL(
-      "../../../../src/tree/tree.interact.ts",
-      import.meta.url,
-    ).href
+  const { attachFileTrees } = unchecked<typeof TreeInteract>(
+    await import(
+      /* @vite-ignore */ new URL(
+        "../../../../src/tree/tree.interact.ts",
+        import.meta.url,
+      ).href
+    ),
   );
   detachers.push(attachFileTrees({ root }));
 };

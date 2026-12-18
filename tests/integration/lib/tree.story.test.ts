@@ -22,7 +22,7 @@ const iconsOf = (
       names.map((name) => {
         const style = getComputedStyle(name, "::before");
         return [
-          name.textContent?.trim() ?? "",
+          name.textContent.trim(),
           { mask: style.maskImage, color: style.color },
         ];
       }),
@@ -443,7 +443,7 @@ test("test_wrap_notes", async () => {
         const range = document.createRange();
         range.selectNodeContents(name);
         return {
-          text: (name.textContent ?? "").trim(),
+          text: name.textContent.trim(),
           // 名前の文字が並ぶ行の数（1 文字ずつに折れると文字数ぶんの行になる）
           lines: range.getClientRects().length,
           nameBottom: name.getBoundingClientRect().bottom,

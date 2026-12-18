@@ -357,8 +357,8 @@ functions:
         required: true
         description: '`metafiles` はまとめた esbuild の出力、`root` は作業ツリーの場所、`outfile` は書き込むファイルの `root` からのパス（`buildDist` は `dist/{LICENSES_FILE}`、`buildLegacyMarks` は `migrations/{フォルダ}/{LICENSES_FILE}`）'
     returns:
-      type: Promise<void>
-      description: 書き込み終えたら解決する
+      type: void
+      description: 書き込み終えたら返却する
     exceptions:
       - name: Error
         condition: まとめたパッケージの直下に `LICENSE*` が無い

@@ -40,7 +40,10 @@ const MARKDOWN = [
   "",
   "<!-- /tabs -->",
   "",
-  ...Array.from({ length: 200 }, (...[_, index]) => `段落 ${index + 1}\n`),
+  ...Array.from(
+    { length: 200 },
+    (...[, index]) => `段落 ${String(index + 1)}\n`,
+  ),
 ].join("\n");
 
 afterEach(() => {
@@ -101,13 +104,17 @@ const growFirstParagraph = ({
   if (paragraph === null) {
     throw new Error("段落が無い");
   }
-  paragraph.style.paddingTop = `${px}px`;
+  paragraph.style.paddingTop = `${String(px)}px`;
 };
 
 /** ResizeObserver の呼び出しを待つ */
 const nextFrames = () =>
   new Promise<void>((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
   );
 
 // 位置へスクロールし、描いた後に高さが変わっても位置へ合わせる（正常系）

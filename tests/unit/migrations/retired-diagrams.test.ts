@@ -6,6 +6,7 @@ import { parse } from "yaml";
 import type { convertRetiredDiagrams } from "../../../src/map/convert.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 import {
   RETIRED_DOCUMENT,
@@ -38,10 +39,12 @@ type MigrateRetiredDiagrams = (options: {
 const loadMigrateRetiredDiagrams =
   async (): Promise<MigrateRetiredDiagrams> => {
     const module: { migrateRetiredDiagrams: MigrateRetiredDiagrams } =
-      await import(
-        /* @vite-ignore */ pathToFileURL(
-          join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
-        ).href
+      unchecked(
+        await import(
+          /* @vite-ignore */ pathToFileURL(
+            join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+          ).href
+        ),
       );
     return module.migrateRetiredDiagrams;
   };
@@ -122,16 +125,17 @@ test("test_migrate_retired_diagrams", async () => {
     );
   }
   const text = await readFile(folder.configPath, "utf8");
-  const config: {
-    build: unknown;
-    map: { kinds: unknown; lines: unknown };
-  } = parse(text);
+  const config: unknown = parse(text);
   expect(text.startsWith(CONFIG)).toBe(true);
-  expect(config.build).toEqual(
-    unchecked<{ build: unknown }>(parse(CONFIG)).build,
+  expect(valueAt({ value: config, path: ["build"] })).toEqual(
+    valueAt({ value: parse(CONFIG), path: ["build"] }),
   );
-  expect(config.map.kinds).toEqual(RETIRED_KINDS);
-  expect(config.map.lines).toEqual(RETIRED_LINES);
+  expect(valueAt({ value: config, path: ["map", "kinds"] })).toEqual(
+    RETIRED_KINDS,
+  );
+  expect(valueAt({ value: config, path: ["map", "lines"] })).toEqual(
+    RETIRED_LINES,
+  );
   expect(result.changed).toEqual(["docs/reply.md", "notes/extra.md"]);
   expect(result.configChanged).toBe(true);
   expect(result.problems).toEqual([]);
@@ -153,11 +157,13 @@ test("test_migrate_retired_diagrams_when_kind_defined", async () => {
   // 実行
   await migrateRetiredDiagrams({ ...folder, convert });
   // 検証
-  const config: {
-    map: { kinds: Record<string, unknown> };
-  } = parse(await readFile(folder.configPath, "utf8"));
-  expect(config.map.kinds["llm"]).toEqual({ label: "AI" });
-  expect(config.map.kinds["script"]).toEqual(RETIRED_KINDS["script"]);
+  const config: unknown = parse(await readFile(folder.configPath, "utf8"));
+  expect(valueAt({ value: config, path: ["map", "kinds", "llm"] })).toEqual({
+    label: "AI",
+  });
+  expect(valueAt({ value: config, path: ["map", "kinds", "script"] })).toEqual(
+    RETIRED_KINDS["script"],
+  );
 });
 
 // 拡張の名前の範囲を書き換えない（正常系）
@@ -197,10 +203,8 @@ test("test_migrate_retired_diagrams_when_rerun", async () => {
   const convert = await loadConvert();
   const folder = await createFolder();
   await migrateRetiredDiagrams({ ...folder, convert });
-  const configured = {
-    ...folder,
-    config: parse(await readFile(folder.configPath, "utf8")),
-  };
+  const config: unknown = parse(await readFile(folder.configPath, "utf8"));
+  const configured = { ...folder, config };
   const paths = [folder.configPath, join(folder.configDir, "docs/reply.md")];
   const before = await Promise.all(paths.map((path) => stat(path)));
   // 実行
@@ -219,10 +223,12 @@ test("test_migrate_retired_diagrams_when_bundled", async () => {
   // 準備
   const migrateRetiredDiagrams = await loadMigrateRetiredDiagrams();
   const convert = await loadConvert();
-  const bundled: { convertRetiredDiagrams: Convert } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
-    ).href
+  const bundled: { convertRetiredDiagrams: Convert } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
+      ).href
+    ),
   );
   const fromSource = await createFolder();
   const fromBundle = await createFolder();

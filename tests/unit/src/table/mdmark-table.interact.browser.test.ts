@@ -348,10 +348,12 @@ test("test_apply_cell_renderers_when_render_throws", async () => {
 const createAddHandlers = (
   results: Array<{ kind: "error" | "kept" | "added"; message?: string }>,
 ) => {
-  const onSubmit = vi.fn(
-    (_input: { key: string; values: Record<string, string> }) =>
-      results.shift() ?? { kind: "added" as const },
-  );
+  const onSubmit = vi.fn<
+    (input: {
+      key: string;
+      values: Record<string, string>;
+    }) => (typeof results)[number]
+  >(() => results.shift() ?? { kind: "added" });
   return {
     ...createHandlers(),
     addInput: {
@@ -371,12 +373,15 @@ const createAddHandlers = (
 const addInputPart = <T extends Element>({
   root,
   selector,
+  type,
 }: {
   root: HTMLElement;
   selector: string;
+  /** 参照する要素の種類（`instanceof` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const element = root.querySelector<T>(`.mdmark-table-add-input ${selector}`);
-  if (!element) {
+  const element = root.querySelector(`.mdmark-table-add-input ${selector}`);
+  if (!(element instanceof type)) {
     throw new Error(`入力行の ${selector} がありません`);
   }
   return element;
@@ -419,7 +424,8 @@ test("test_attach_table_rows_when_add_input", async () => {
   // 実行: 開く
   addButton(root).click();
   // 検証
-  const key = addInputPart<HTMLInputElement>({
+  const key = addInputPart({
+    type: HTMLInputElement,
     root,
     selector: ".mdmark-table-add-key",
   });
@@ -428,13 +434,15 @@ test("test_attach_table_rows_when_add_input", async () => {
   // 実行: 1 回目（誤り）
   typeInto({ input: key, value: "R4" });
   typeInto({
-    input: addInputPart<HTMLInputElement>({
+    input: addInputPart({
+      type: HTMLInputElement,
       root,
       selector: 'input[data-field="0"]',
     }),
     value: "追加",
   });
-  addInputPart<HTMLButtonElement>({
+  addInputPart({
+    type: HTMLButtonElement,
     root,
     selector: '[data-add-action="submit"]',
   }).click();
@@ -444,27 +452,34 @@ test("test_attach_table_rows_when_add_input", async () => {
     values: { title: "追加", state: "", owner: "" },
   });
   expect(
-    addInputPart<HTMLInputElement>({
+    addInputPart({
+      type: HTMLInputElement,
       root,
       selector: ".mdmark-table-add-key",
     }).getAttribute("aria-invalid"),
   ).toBe("true");
   expect(
-    addInputPart({ root, selector: ".mdmark-table-add-error" }).textContent,
+    addInputPart({ type: Element, root, selector: ".mdmark-table-add-error" })
+      .textContent,
   ).toBe("誤り");
   // 実行: 2 回目（残す）
-  addInputPart<HTMLButtonElement>({
+  addInputPart({
+    type: HTMLButtonElement,
     root,
     selector: '[data-add-action="submit"]',
   }).click();
   // 検証
   expect(root.querySelector(".mdmark-table-add-error")).toBeNull();
   expect(
-    addInputPart<HTMLInputElement>({ root, selector: ".mdmark-table-add-key" })
-      .value,
+    addInputPart({
+      type: HTMLInputElement,
+      root,
+      selector: ".mdmark-table-add-key",
+    }).value,
   ).toBe("R4");
   // 実行: 3 回目（閉じる）
-  addInputPart<HTMLButtonElement>({
+  addInputPart({
+    type: HTMLButtonElement,
     root,
     selector: '[data-add-action="submit"]',
   }).click();
@@ -482,7 +497,8 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
   detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行: キャンセル
   addButton(root).click();
-  addInputPart<HTMLButtonElement>({
+  addInputPart({
+    type: HTMLButtonElement,
     root,
     selector: '[data-add-action="cancel"]',
   }).click();
@@ -492,7 +508,11 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
   // 実行: Esc
   addButton(root).click();
   press({
-    target: addInputPart({ root, selector: ".mdmark-table-add-key" }),
+    target: addInputPart({
+      type: Element,
+      root,
+      selector: ".mdmark-table-add-key",
+    }),
     key: "Escape",
   });
   // 検証
@@ -554,7 +574,10 @@ const createLongTable = async (): Promise<{
   wrapper: HTMLElement;
 }> => {
   const { renderTable } = await loadPart();
-  const keys = Array.from({ length: 30 }, (...[_, index]) => `T-${index + 1}`);
+  const keys = Array.from(
+    { length: 30 },
+    (...[, index]) => `T-${String(index + 1)}`,
+  );
   const html = renderTable({
     kind: "data",
     features: ["sort"],

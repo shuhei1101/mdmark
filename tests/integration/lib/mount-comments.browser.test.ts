@@ -1,4 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkComment,
@@ -43,7 +44,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -71,12 +74,13 @@ const createHost = (): { el: HTMLElement; outside: HTMLElement } => {
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
 const createStore = (loaded: MdmarkComment[] = []) => {
   return {
-    load: vi.fn(async (_target: { docId: string }) => loaded),
+    load: vi.fn<MdmarkCommentStore["load"]>(() => Promise.resolve(loaded)),
     save: vi.fn(
-      async (target: {
+      (target: {
         docId: string;
         comment: Omit<MdmarkComment, "id">;
-      }): Promise<MdmarkComment> => ({ id: "c1", ...target.comment }),
+      }): Promise<MdmarkComment> =>
+        Promise.resolve({ id: "c1", ...target.comment }),
     ),
   };
 };
@@ -141,7 +145,9 @@ const openFormAndType = async ({
     throw new Error("段落が無い");
   }
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   visibleButton()?.click();
   const form = document.querySelector(".mdmark-comment-form");
   const field = form?.querySelector("textarea");
@@ -195,9 +201,9 @@ test("test_normal", async () => {
   const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
   expect(store.save).toHaveBeenCalledWith({
     docId: DOC_ID,
@@ -257,11 +263,11 @@ test("test_error_when_save_rejected", async () => {
   // 実行
   submit(form);
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(form.querySelector('[role="alert"]')?.textContent).toContain(
       "コメントを保存できませんでした",
-    ),
-  );
+    );
+  });
   expect(document.querySelector(".mdmark-comment-form")).toBe(form);
   expect(form.querySelector("textarea")?.value).toBe(BODY);
   expect(el.querySelector("mark")).toBeNull();
@@ -290,9 +296,9 @@ test("test_error_when_load_rejected", async () => {
   const form = await openFormAndType({ el, body: BODY });
   submit(form);
   // 検証
-  await vi.waitFor(() =>
-    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
 });
 
@@ -302,7 +308,7 @@ test("test_error_when_arguments_invalid", async () => {
   const { mountComments } = await loadBuilt();
   const { el } = createHost();
   const before = el.innerHTML;
-  const loadOnly = { load: vi.fn(async () => []) };
+  const loadOnly = { load: vi.fn(() => Promise.resolve([])) };
   const store = createStore();
   // 実行・検証
   expect(() =>
@@ -338,8 +344,8 @@ test("test_error_when_arguments_invalid", async () => {
 test("test_error_when_module_unavailable", async () => {
   // 準備
   await loadStylesheet();
-  const blocked: Built = await import(
-    /* @vite-ignore */ blockedDistUrl("index.js")
+  const blocked: Built = unchecked(
+    await import(/* @vite-ignore */ blockedDistUrl("index.js")),
   );
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { el } = createHost();
@@ -362,7 +368,7 @@ test("test_error_when_module_unavailable", async () => {
 const tableBoxes = (table: HTMLTableElement): string[] => {
   const size = (element: Element) => {
     const { width, height } = element.getBoundingClientRect();
-    return `${width}x${height}`;
+    return `${String(width)}x${String(height)}`;
   };
   return [
     size(table),
@@ -388,12 +394,16 @@ test("test_normal_when_table_cell_selected", async () => {
   // 実行
   select({ element: cell, start: 0, end: 2 });
   // 検証
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   expect(tableBoxes(table)).toEqual(before);
   // 実行
   window.getSelection()?.removeAllRanges();
   // 検証
-  await vi.waitFor(() => expect(visibleButton()).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeUndefined();
+  });
   expect(tableBoxes(table)).toEqual(before);
 });
 

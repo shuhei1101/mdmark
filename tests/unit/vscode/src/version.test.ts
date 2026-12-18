@@ -82,15 +82,17 @@ test("test_fetch_latest_version", async () => {
   // 準備
   const { fetchLatestVersion } = await loadVersion();
   const log = createLog();
-  const fetchMock = vi.fn(async (url: string | URL | Request) =>
-    String(url) === FIRST_URL
-      ? tagsResponse({
-          names: ["v0.7.0", "vscode-v0.11.0"],
-          init: {
-            link: `<${SECOND_URL}>; rel="next"`,
-          },
-        })
-      : tagsResponse({ names: ["v0.10.0"] }),
+  const fetchMock = vi.fn((url: string | URL | Request) =>
+    Promise.resolve(
+      (url instanceof Request ? url.url : url.toString()) === FIRST_URL
+        ? tagsResponse({
+            names: ["v0.7.0", "vscode-v0.11.0"],
+            init: {
+              link: `<${SECOND_URL}>; rel="next"`,
+            },
+          })
+        : tagsResponse({ names: ["v0.10.0"] }),
+    ),
   );
   // 実行
   const latest = await fetchLatestVersion({
@@ -109,8 +111,8 @@ test("test_fetch_latest_version_when_rate_limited", async () => {
   // 準備
   const { fetchLatestVersion } = await loadVersion();
   const log = createLog();
-  const fetchMock = vi.fn(async () =>
-    tagsResponse({ names: [], init: { status: 403 } }),
+  const fetchMock = vi.fn(() =>
+    Promise.resolve(tagsResponse({ names: [], init: { status: 403 } })),
   );
   // 実行
   const latest = await fetchLatestVersion({
@@ -135,8 +137,8 @@ test("test_fetch_latest_version_when_timeout", async () => {
   const log = createLog();
   // 中断の合図が来るまで応えず、合図が来たら reject する
   const fetchMock = vi.fn(
-    (...[_url, init]: [_url: string | URL | Request, init?: RequestInit]) =>
-      new Promise<Response>((...[_resolve, reject]) => {
+    (...[, init]: [_url: string | URL | Request, init?: RequestInit]) =>
+      new Promise<Response>((...[, reject]) => {
         init?.signal?.addEventListener("abort", () => {
           reject(init.signal?.reason);
         });
@@ -158,8 +160,8 @@ test("test_fetch_latest_version_when_no_tag", async () => {
   // 準備
   const { fetchLatestVersion } = await loadVersion();
   const log = createLog();
-  const fetchMock = vi.fn(async () =>
-    tagsResponse({ names: ["vscode-v0.1.0"] }),
+  const fetchMock = vi.fn(() =>
+    Promise.resolve(tagsResponse({ names: ["vscode-v0.1.0"] })),
   );
   // 実行
   const latest = await fetchLatestVersion({
@@ -176,7 +178,7 @@ test("test_fetch_latest_version_when_no_tag", async () => {
 test("test_decide_version", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(async () => "v0.10.0");
+  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
   // 実行
   const decision = await decideVersion({
     setting: "latest",
@@ -196,7 +198,7 @@ test("test_decide_version", async () => {
 test("test_decide_version_when_pinned", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(async () => "v0.10.0");
+  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
   // 実行
   const decision = await decideVersion({
     setting: "v0.6.0",
@@ -217,7 +219,7 @@ test("test_decide_version_when_pinned", async () => {
 test("test_decide_version_when_develop", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(async () => "v0.10.0");
+  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
   // 実行
   const decision = await decideVersion({
     setting: "develop",
@@ -238,7 +240,7 @@ test("test_decide_version_when_develop", async () => {
 test("test_decide_version_when_fetch_failed", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(async () => undefined);
+  const fetchLatest = vi.fn(() => Promise.resolve(undefined));
   // 実行
   const decision = await decideVersion({
     setting: "latest",
@@ -258,7 +260,7 @@ test("test_decide_version_when_fetch_failed", async () => {
 test("test_decide_version_when_undecidable", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(async () => undefined);
+  const fetchLatest = vi.fn(() => Promise.resolve(undefined));
   // 実行
   const decision = await decideVersion({
     setting: "latest",

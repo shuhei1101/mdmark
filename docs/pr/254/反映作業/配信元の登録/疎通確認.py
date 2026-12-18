@@ -2,12 +2,9 @@
 """配信元の登録が触る端末の設定と dev-docs の管理の MCP に、読み取りだけでつながるかを確かめる。"""
 
 import sys
-from pathlib import Path
 
 import yaml
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_client import ADMIN_MCP, SETTINGS, call_tool  # noqa: E402
+from mcp_client import ADMIN_MCP, SETTINGS, call_tool
 
 
 def main() -> int:

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { checked, isScrollToOptions } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
@@ -10,7 +11,7 @@ const LINE_HEIGHT = 30;
 
 const elements: HTMLElement[] = [];
 const detaches: (() => void)[] = [];
-const originalMatchMedia = window.matchMedia;
+const originalMatchMedia = window.matchMedia.bind(window);
 
 /** 差分の行の並びを作り、`kinds` の位置の行を削除した行・追加した行にする */
 const createLines = ({
@@ -26,8 +27,8 @@ const createLines = ({
     const line = document.createElement("div");
     line.className = "mdmark-diff-line";
     line.dataset["kind"] = kinds[index] ?? "same";
-    line.style.height = `${LINE_HEIGHT}px`;
-    line.textContent = `行 ${index}`;
+    line.style.height = `${String(LINE_HEIGHT)}px`;
+    line.textContent = `行 ${String(index)}`;
     lines.append(line);
   }
   return lines;
@@ -153,7 +154,10 @@ test("test_attach_minimap_when_pressed", async () => {
   pressBand({ band: band as HTMLElement, ratio: 0.8 });
   // 検証
   expect(scrollTo).toHaveBeenCalled();
-  const options = unchecked<ScrollToOptions>(scrollTo.mock.calls.at(-1)?.[0]);
+  const options = checked({
+    value: scrollTo.mock.calls.at(-1)?.[0],
+    is: isScrollToOptions,
+  });
   const total = document.documentElement.scrollHeight;
   expect(options.top).toBeGreaterThan(total / 2);
   expect(options.top).toBeLessThan(total);

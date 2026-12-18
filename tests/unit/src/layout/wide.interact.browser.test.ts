@@ -26,7 +26,11 @@ afterEach(() => {
 /** 次の描画の後まで待つ（ResizeObserver の通知を待つ） */
 const nextFrame = (): Promise<void> => {
   return new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
   );
 };
 

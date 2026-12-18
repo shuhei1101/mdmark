@@ -160,11 +160,11 @@ export const listConfigKeys = ({
     resolveRef,
   });
   for (const key of EXCLUDED_KEYS) {
-    delete properties[key];
+    Reflect.deleteProperty(properties, key);
   }
   if (target === "config") {
     for (const key of SETTINGS_ONLY_ROOTS) {
-      delete properties[key];
+      Reflect.deleteProperty(properties, key);
     }
   }
   const out: ConfigKey[] = [];

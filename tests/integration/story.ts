@@ -188,7 +188,7 @@ export const textContrastsOf = async ({
       const [r = 0, g = 0, b = 0] = values.map((value) => value * scale);
       const translucent = color.includes("/") || color.startsWith("rgba");
       return {
-        rgb: `rgb(${r}, ${g}, ${b})`,
+        rgb: `rgb(${String(r)}, ${String(g)}, ${String(b)})`,
         alpha: translucent ? (values[3] ?? 1) : 1,
       };
     };
@@ -206,7 +206,7 @@ export const textContrastsOf = async ({
     const surfaceOf = (element: Element): string => {
       let surface: Element | null = element;
       let background = channels(getComputedStyle(element).backgroundColor);
-      while (background.alpha === 0 && surface?.parentElement) {
+      while (background.alpha === 0 && surface.parentElement) {
         surface = surface.parentElement;
         background = channels(getComputedStyle(surface).backgroundColor);
       }
@@ -219,7 +219,7 @@ export const textContrastsOf = async ({
     return elements
       .filter((element) => {
         const text = textOf(element);
-        return text.checkVisibility() && text.textContent?.trim() !== "";
+        return text.checkVisibility() && text.textContent.trim() !== "";
       })
       .map((element) => ({
         id: idOf(element),
@@ -362,9 +362,9 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
       const ends = new Map<string, number>();
       for (const points of paths.map(pointsOf))
         for (const end of [points[0], points.at(-1)])
-          if (end) ends.set(`${end}`, (ends.get(`${end}`) ?? 0) + 1);
+          if (end) ends.set(String(end), (ends.get(String(end)) ?? 0) + 1);
       const sharedEnd = (end: [number, number]) =>
-        (ends.get(`${end}`) ?? 0) > 1;
+        (ends.get(String(end)) ?? 0) > 1;
       const segments: Segment[] = paths.flatMap((path) => {
         const points = pointsOf(path);
         const last = points.length - 2;
@@ -407,18 +407,26 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
     });
 };
 
+/** ページに読み込んだ axe-core の、使用する関数だけの型 */
+type Axe = {
+  run: (...args: [context: Element, options: object]) => Promise<{
+    violations: Array<{
+      nodes: Array<{ target: string[]; failureSummary?: string }>;
+    }>;
+  }>;
+};
+
 /** ページに axe-core を読み込み、図の中身（`.mdmark-diagram-stage`）の target-size の違反の要素（`target` のセレクタ）を返却する */
 export const targetSizeViolations = async (page: Page): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async () => {
-    const axe: {
-      run: (...args: [context: Element, options: object]) => Promise<{
-        violations: Array<{
-          nodes: Array<{ target: string[]; failureSummary?: string }>;
-        }>;
-      }>;
-    } = Reflect.get(window, "axe");
+    const axe: unknown = Reflect.get(window, "axe");
+    const isAxe = (value: unknown): value is Axe =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof Reflect.get(value, "run") === "function";
+    if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
     const result = await axe.run(stage, {

@@ -20,6 +20,10 @@ import {
   type MdmarkSelectionAction,
 } from "./spec.ts";
 
+/** 要素のイベントの名前 `K` の `detail` の型 */
+type EventDetail<K extends keyof HTMLElementEventMap> =
+  HTMLElementEventMap[K] extends CustomEvent<infer D> ? D : never;
+
 /** コメントの編集のイベントの値 */
 export type MdmarkCommentEditDetail = {
   /** 編集したコメントの `id` */
@@ -157,14 +161,14 @@ const checkComments = ({
   for (const [index, comment] of comments.entries()) {
     if (!isComment(comment)) {
       return {
-        name: `comments[${index}]`,
+        name: `comments[${String(index)}]`,
         reason:
           "は id・quote・prefix・suffix・body を持つコメントで指定してください。",
       };
     }
     if (ids.has(comment.id)) {
       return {
-        name: `comments[${index}].id`,
+        name: `comments[${String(index)}].id`,
         reason:
           "がほかのコメントと重なっています。コメントごとに異なる id にしてください。",
       };
@@ -291,6 +295,11 @@ export class MdmarkCommentsElement extends BaseElement {
     });
   }
 
+  /** `attach` の付け直しが最新で、要素がまだ文書にあるか（`await` の後に確かめる） */
+  #isCurrentAttach(attach: number): boolean {
+    return attach === this.#attaches && this.isConnected;
+  }
+
   /** 指定を確認し、誤りがあれば先頭に通知ブロックを配置し、無ければイベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ */
   async attachNow(): Promise<void> {
     this.#pending = false;
@@ -341,7 +350,7 @@ export class MdmarkCommentsElement extends BaseElement {
     if (!controller) {
       return;
     }
-    if (attach !== this.#attaches || !this.isConnected) {
+    if (!this.#isCurrentAttach(attach)) {
       controller.detach();
       return;
     }
@@ -367,7 +376,7 @@ export class MdmarkCommentsElement extends BaseElement {
     for (const { index, name } of missing) {
       this.#showNotice(
         renderSyntaxWarning({
-          mark: `selectionActions[${index}].icon`,
+          mark: `selectionActions[${String(index)}].icon`,
           message: missingIconMessage(name),
         }),
       );
@@ -431,40 +440,48 @@ export class MdmarkCommentsElement extends BaseElement {
 
   /** `load` は指定されたコメントを返却し、保存・修正・削除はそれぞれのイベントを送信する読み込みと保存の関数 */
   #store(comments: MdmarkComment[]): MdmarkCommentStore {
-    const send = <T>({ type, detail }: { type: string; detail: T }): void => {
+    const send = <K extends keyof HTMLElementEventMap>({
+      type,
+      detail,
+    }: {
+      type: K;
+      detail: EventDetail<K>;
+    }): void => {
       this.dispatchEvent(
-        new CustomEvent<T>(type, { detail, bubbles: true, composed: true }),
+        new CustomEvent(type, { detail, bubbles: true, composed: true }),
       );
     };
     return {
-      load: async () => comments,
-      save: async ({ comment }) => {
-        send<MdmarkCommentDraft>({
+      load: () => Promise.resolve(comments),
+      save: ({ comment }) => {
+        send({
           type: "mdmark-comment-save",
           detail: comment,
         });
-        return { id: "", ...comment };
+        return Promise.resolve({ id: "", ...comment });
       },
       ...(this.#editable
         ? {
-            update: async ({ id, body }: { id: string; body: string }) => {
-              send<MdmarkCommentEditDetail>({
+            update: ({ id, body }: { id: string; body: string }) => {
+              send({
                 type: "mdmark-comment-edit",
                 detail: {
                   id,
                   body,
                 },
               });
+              return Promise.resolve();
             },
           }
         : {}),
       ...(this.#removable
         ? {
-            remove: async ({ id }: { id: string }) => {
-              send<MdmarkCommentRemoveDetail>({
+            remove: ({ id }: { id: string }) => {
+              send({
                 type: "mdmark-comment-remove",
                 detail: { id },
               });
+              return Promise.resolve();
             },
           }
         : {}),

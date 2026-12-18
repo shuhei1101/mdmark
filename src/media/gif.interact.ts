@@ -68,7 +68,9 @@ export const attachGifs = (root: HTMLElement): (() => void) => {
         };
         toggle.addEventListener(
           "click",
-          () => setPaused(toggle.getAttribute("aria-pressed") !== "true"),
+          () => {
+            setPaused(toggle.getAttribute("aria-pressed") !== "true");
+          },
           { signal },
         );
         if (reduceMotion) {

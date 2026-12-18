@@ -78,7 +78,7 @@ const describeSite = ({
   word: string;
 }): string => {
   const position = Math.max(positionOfWord({ site, word }), 0);
-  return `\`${site.file}\` の \`${site.wheres[position]}\``;
+  return `\`${site.file}\` の \`${String(site.wheres[position])}\``;
 };
 
 /** 重なった用語のずれを返却する。後に出た用語ごとに、単語か別名が正規化した後に重なる先の用語のうち最初の 1 つとの組を 1 件にする */
@@ -190,7 +190,7 @@ export const findAvoidedTerms = ({
     .map((...[item, order]) => ({ ...item, order }))
     .sort((...[a, b]) => a.line - b.line || a.order - b.order)
     .filter(({ line, word }) => {
-      const key = `${line}\u0000${word}`;
+      const key = `${String(line)}\u0000${word}`;
       if (seen.has(key)) {
         return false;
       }
@@ -199,9 +199,9 @@ export const findAvoidedTerms = ({
     })
     .map(({ line, word }) => ({
       file,
-      where: `${line} 行目`,
+      where: `${String(line)} 行目`,
       kind: "avoided_term" as const,
-      message: `\`${avoidedBy.get(word)?.written}\` はやめた言い方です。用語 \`${avoidedBy.get(word)?.term}\` に書き換えてください。`,
+      message: `\`${String(avoidedBy.get(word)?.written)}\` はやめた言い方です。用語 \`${String(avoidedBy.get(word)?.term)}\` に書き換えてください。`,
     }));
 };
 
@@ -241,7 +241,7 @@ export const findRelatedIssues = ({
       ? new Set((links[doc.id] ?? []).map(normalizePath))
       : undefined;
     (doc.related ?? []).forEach((...[item, relatedPosition]) => {
-      const where = `docs[${position}].related[${relatedPosition}]`;
+      const where = `docs[${String(position)}].related[${String(relatedPosition)}]`;
       if (typeof item === "string") {
         untyped.push({
           file: indexFile,
@@ -339,7 +339,7 @@ const comparableOf = ({
       (value satisfies NonNullable<FrontmatterMetadata["tags"]>).map((tag) =>
         typeof tag === "string"
           ? `${tag}\0false`
-          : `${tag.name}\0${tag.main === true}`,
+          : `${tag.name}\0${String(tag.main === true)}`,
       ),
     );
   }
@@ -389,7 +389,7 @@ export const findFrontmatterMismatches = ({
       return [
         {
           file: indexFile,
-          where: `docs[${positionOf(doc)}].${key}`,
+          where: `docs[${String(positionOf(doc))}].${key}`,
           kind: "frontmatter_mismatch" as const,
           message: `索引の ${key}（${describeValue(indexValue)}）と ${doc.path} のフロントマターの ${key}（${describeValue(frontmatterValue)}）が違います。どちらかに合わせてください。`,
         },
@@ -421,16 +421,16 @@ const findDocIssues = ({
     if (!documents.has(normalizePath(doc.path))) {
       missing.push({
         file: indexFile,
-        where: `docs[${position}].path`,
+        where: `docs[${String(position)}].path`,
         kind: "missing_doc",
-        message: `\`${doc.path}\` が見つかりません。文書を戻すか、索引の \`docs[${position}]\` を削除してください。`,
+        message: `\`${doc.path}\` が見つかりません。文書を戻すか、索引の \`docs[${String(position)}]\` を削除してください。`,
       });
     }
     (doc.related ?? []).forEach((...[item, relatedPosition]) => {
       const { to } = readRelated(item);
       if (!ids.has(to)) {
         // オブジェクトの要素は、相手を指す `to` の場所を示す
-        const where = `docs[${position}].related[${relatedPosition}]${typeof item === "string" ? "" : ".to"}`;
+        const where = `docs[${String(position)}].related[${String(relatedPosition)}]${typeof item === "string" ? "" : ".to"}`;
         broken.push({
           file: indexFile,
           where,
@@ -517,9 +517,10 @@ const indexTermSites = ({
       file: indexFile,
       words: [term.term, ...aliases],
       wheres: [
-        `terms[${position}].term`,
+        `terms[${String(position)}].term`,
         ...aliases.map(
-          (...[_, alias]) => `terms[${position}].aliases[${alias}]`,
+          (...[, alias]) =>
+            `terms[${String(position)}].aliases[${String(alias)}]`,
         ),
       ],
     };
@@ -544,7 +545,7 @@ const collectGlossary = ({
       into.sites.push({
         file: path,
         words: [term.term, ...term.aliases],
-        wheres: [term.term, ...term.aliases].map(() => `${line} 行目`),
+        wheres: [term.term, ...term.aliases].map(() => `${String(line)} 行目`),
       });
       into.avoidable.push({
         term: term.term,

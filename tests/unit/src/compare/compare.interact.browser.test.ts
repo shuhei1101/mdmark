@@ -50,7 +50,7 @@ const createCompareRoot = ({
   const config = resolveConfig({ config: { features: {} } });
   const { html } = renderDocument({ markdown: compareMarkdown(mode), config });
   const root = createRootFromHtml(html);
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
   return root;
 };
 
@@ -153,15 +153,17 @@ test("test_attach_compare_when_narrow", async () => {
   await attach(root);
   // 実行
   root.style.width = "390px";
-  await vi.waitFor(() => expect(hasInline(root)).toBe(true));
+  await vi.waitFor(() => {
+    expect(hasInline(root)).toBe(true);
+  });
   const narrow = root
     .querySelector(".mdmark-compare")
     ?.hasAttribute("data-narrow");
   root.style.width = "1280px";
   // 検証
-  await vi.waitFor(() =>
-    expect(root.querySelector(".mdmark-diff-pair")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(root.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
   expect(
     modeButton({ root, label: "横並び" }).getAttribute("aria-pressed"),
   ).toBe("true");
@@ -181,11 +183,11 @@ test("test_attach_compare_when_narrow_tabs", async () => {
   // 実行
   root.style.width = "390px";
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       root.querySelector(".mdmark-compare")?.hasAttribute("data-narrow"),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   expect(root.querySelector(".mdmark-compare")).toBe(before);
   expect(isVisible(modeButton({ root, label: "横並び" }))).toBe(false);
   expect(modeButton({ root, label: "タブ" }).getAttribute("aria-pressed")).toBe(
@@ -198,7 +200,9 @@ test("test_attach_compare_when_print_narrow", async () => {
   // 準備
   const root = createCompareRoot({ mode: "side-by-side", width: 390 });
   await attach(root);
-  await vi.waitFor(() => expect(hasInline(root)).toBe(true));
+  await vi.waitFor(() => {
+    expect(hasInline(root)).toBe(true);
+  });
   // 実行
   window.dispatchEvent(new Event("beforeprint"));
   const printing = root.querySelector(".mdmark-diff-pair");

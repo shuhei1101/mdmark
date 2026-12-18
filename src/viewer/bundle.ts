@@ -48,12 +48,15 @@ export const restoreAssets = ({
 const requireElement = <T extends Element>({
   parent,
   selector,
+  type,
 }: {
   parent: ParentNode;
   selector: string;
+  /** 参照する要素の種類（`instanceof` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const element = parent.querySelector<T>(selector);
-  if (!element) {
+  const element = parent.querySelector(selector);
+  if (!(element instanceof type)) {
     throw new Error(`画面の要素がありません: ${selector}`);
   }
   return element;
@@ -122,31 +125,38 @@ export const startBundle = ({
     }
   };
   const win = doc.defaultView ?? window;
-  const side = requireElement<HTMLElement>({
+  const side = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: ".mdmark-bundle-side",
   });
-  const panel = requireElement<HTMLDialogElement>({
+  const panel = requireElement({
+    type: HTMLDialogElement,
     parent: doc,
     selector: ".mdmark-bundle-panel",
   });
-  const panelBody = requireElement<HTMLElement>({
+  const panelBody = requireElement({
+    type: HTMLElement,
     parent: panel,
     selector: "[data-panel-body]",
   });
-  const openButton = requireElement<HTMLButtonElement>({
+  const openButton = requireElement({
+    type: HTMLButtonElement,
     parent: doc,
     selector: "[data-panel-open]",
   });
-  const closeButton = requireElement<HTMLButtonElement>({
+  const closeButton = requireElement({
+    type: HTMLButtonElement,
     parent: panel,
     selector: "[data-panel-close]",
   });
-  const barTitle = requireElement<HTMLElement>({
+  const barTitle = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: "[data-bar-title]",
   });
-  const view = requireElement<HTMLElement>({
+  const view = requireElement({
+    type: HTMLElement,
     parent: doc,
     selector: "[data-doc-view]",
   });
@@ -313,7 +323,7 @@ export const startBundle = ({
       event.target instanceof Element ? event.target.closest("a") : null;
     const href = link?.getAttribute("href");
     if (
-      href?.startsWith(`${DOC_HASH_PREFIX}${currentPath}#`) &&
+      href?.startsWith(`${DOC_HASH_PREFIX}${String(currentPath)}#`) &&
       isPlainClick(event)
     ) {
       event.preventDefault();
@@ -334,7 +344,9 @@ export const startBundle = ({
   panel.addEventListener("close", () => {
     openButton.setAttribute("aria-expanded", "false");
   });
-  closeButton.addEventListener("click", () => panel.close());
+  closeButton.addEventListener("click", () => {
+    panel.close();
+  });
   // パネルで文書を選んだら閉じる（移るのはリンクの `#` の変化に任せる）
   panel.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("a")) {

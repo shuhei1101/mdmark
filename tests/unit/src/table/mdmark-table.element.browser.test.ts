@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** 表のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -145,7 +147,7 @@ const filterState = ({
   const checkbox = [
     ...(drawer?.querySelectorAll<HTMLInputElement>("input[type=checkbox]") ??
       []),
-  ].find((input) => input.closest("label")?.textContent?.includes(value));
+  ].find((input) => input.closest("label")?.textContent.includes(value));
   checkbox?.click();
 };
 
@@ -386,14 +388,15 @@ test("test_render_now_when_events", async () => {
   await flush();
   const clicks = vi.fn();
   const adds = vi.fn();
-  wrapper.addEventListener("mdmark-row-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  wrapper.addEventListener("mdmark-row-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   wrapper.addEventListener("mdmark-row-add", adds);
   // 実行
-  unchecked<HTMLElement | undefined>(
-    bodyRows(element)[2]?.children[0],
-  )?.click();
+  elementOf({
+    value: bodyRows(element)[2]?.children[0],
+    type: HTMLElement,
+  }).click();
   element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
   // 検証
   expect(clicks).toHaveBeenCalledTimes(1);
@@ -462,7 +465,7 @@ test("test_render_now_when_state_assigned", async () => {
   sortButton({ element, column: 0 }).click();
   // 検証
   expect(details).toHaveLength(1);
-  expect(Object.keys(unchecked<object>(details[0])).sort()).toEqual(
+  expect(Object.keys(recordAt({ value: details[0], path: [] })).sort()).toEqual(
     ["filters", "hidden", "order", "page", "pinned", "sort", "widths"].sort(),
   );
 });
@@ -478,7 +481,7 @@ const createKeyedTable = (
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   element.features = { add: { keyTitle: "行のキー", validateKey } };
   return element;
@@ -591,7 +594,7 @@ test("test_render_now_when_add_input_skipped", async () => {
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-table-add-input input.mdmark-table-add-value",
     ),
-  ].map((input) => input.closest("label")?.textContent?.trim() ?? "");
+  ].map((input) => input.closest("label")?.textContent.trim() ?? "");
   submitKey({ element, key: "T-6" });
   // 検証
   expect(labels).toEqual(["タイトル", "状態", "担当", "更新日"]);
@@ -631,7 +634,7 @@ test("test_focus_row", async () => {
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   await flush();
   // 実行
@@ -838,7 +841,7 @@ test("test_focus_row_when_other_page", async () => {
   element.columns = columns();
   element.rows = rows().map((...[row, index]) => ({
     ...row,
-    key: `T-${index + 1}`,
+    key: `T-${String(index + 1)}`,
   }));
   element.pageSize = 2;
   await flush();

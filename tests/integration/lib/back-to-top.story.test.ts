@@ -25,7 +25,7 @@ test("test_shown", async () => {
       type: element.getAttribute("type"),
       label: element.getAttribute("aria-label"),
       title: element.getAttribute("title"),
-      text: element.textContent?.trim(),
+      text: element.textContent.trim(),
       iconHidden: element.querySelector("svg")?.getAttribute("aria-hidden"),
       position: getComputedStyle(element).position,
       right: clientWidth - rect.right,

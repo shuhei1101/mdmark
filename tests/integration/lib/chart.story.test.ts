@@ -59,7 +59,7 @@ const svgTexts = ({
 }): Promise<string[]> => {
   return page
     .locator(selector)
-    .evaluateAll((texts) => texts.map((text) => text.textContent ?? ""));
+    .evaluateAll((texts) => texts.map((text) => text.textContent));
 };
 
 /** 系列ごとの塗りの模様の `pattern` の中身（要素の名前を並べた文字）を、系列の順に返却する */
@@ -115,7 +115,7 @@ test("test_bar_four", async () => {
       patterns.map((pattern) => {
         const mark = pattern.querySelector("path, circle, rect:last-child");
         const style = mark ? getComputedStyle(mark) : undefined;
-        return `${style?.fill}|${style?.stroke}|${style?.strokeWidth}`;
+        return `${String(style?.fill)}|${String(style?.stroke)}|${String(style?.strokeWidth)}`;
       }),
     );
   expect(new Set(inks.slice(0, 4)).size).toBe(4);
@@ -356,7 +356,7 @@ test("test_horizontal_bar", async () => {
       })),
     );
   const names = labels.filter((label) =>
-    ["料金", "設定", "障害", "解約", "その他"].includes(label.text ?? ""),
+    ["料金", "設定", "障害", "解約", "その他"].includes(label.text),
   );
   expect(names).toHaveLength(5);
   for (const name of names) {

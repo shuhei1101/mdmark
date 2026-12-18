@@ -126,6 +126,8 @@ export const attachCommentActions = ({
           void confirmRemove(open);
         }
         break;
+      case undefined:
+        break;
     }
   };
   const canEdit = typeof store.update === "function";
@@ -191,7 +193,7 @@ export const attachCommentActions = ({
       kind: "edit",
       id,
       body,
-      fieldId: `mdmark-comment-edit-${fieldCounter}`,
+      fieldId: `mdmark-comment-edit-${String(fieldCounter)}`,
     };
     focusField(
       redraw({

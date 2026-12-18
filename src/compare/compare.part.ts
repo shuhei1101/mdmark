@@ -44,7 +44,7 @@ const renderText = ({
   const attributes =
     source === undefined
       ? ""
-      : ` data-source="${escapeHtml(source.markdown)}" data-source-line="${source.line}"`;
+      : ` data-source="${escapeHtml(source.markdown)}" data-source-line="${String(source.line)}"`;
   return `<div class="mdmark-compare-text"${attributes}${hidden ? " hidden" : ""}><p class="mdmark-compare-name">${name}</p>${text}</div>`;
 };
 
@@ -52,7 +52,7 @@ const renderText = ({
 const renderModeButtons = (shown: CompareMode): string =>
   `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">${COMPARE_MODES.map(
     (mode) =>
-      `<button class="mdmark-compare-mode" type="button" data-mode="${mode}" aria-pressed="${mode === shown}">${MODE_LABELS[mode]}</button>`,
+      `<button class="mdmark-compare-mode" type="button" data-mode="${mode}" aria-pressed="${String(mode === shown)}">${MODE_LABELS[mode]}</button>`,
   ).join("")}</div>`;
 
 /** インラインの凡例（記号は読み上げない） */

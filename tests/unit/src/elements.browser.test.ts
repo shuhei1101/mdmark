@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import type * as CommentListElement from "../../../src/comments/mdmark-comment-list.element.ts";
+import { unchecked } from "../../unchecked.ts";
 
 /** カスタム要素の登録を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElements = () => import("../../../src/elements.ts");
@@ -39,7 +41,9 @@ test("test_define_elements_when_no_registry", async () => {
     configurable: true,
   });
   // 実行
-  const call = () => defineElements();
+  const call = () => {
+    defineElements();
+  };
   // 検証
   try {
     expect(call).not.toThrow();
@@ -54,11 +58,13 @@ test("test_define_elements_when_no_registry", async () => {
 test("test_define_elements_when_comment_list", async () => {
   // 準備
   const { defineElements } = await loadElements();
-  const { MdmarkCommentListElement } = await import(
-    /* @vite-ignore */ new URL(
-      "../../../src/comments/mdmark-comment-list.element.ts",
-      import.meta.url,
-    ).href
+  const { MdmarkCommentListElement } = unchecked<typeof CommentListElement>(
+    await import(
+      /* @vite-ignore */ new URL(
+        "../../../src/comments/mdmark-comment-list.element.ts",
+        import.meta.url,
+      ).href
+    ),
   );
   // 実行
   defineElements();

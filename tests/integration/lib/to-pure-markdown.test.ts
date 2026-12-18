@@ -3,20 +3,18 @@ import { pathToFileURL } from "node:url";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkFigure } from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf, paramDefinitionOf } from "../../definitions.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../unit/helpers/charts.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../unit/helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
 
 type Built = Pick<typeof IndexModule, "toPureMarkdown" | "registerExtension">;
 
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** 目次・番号を付けた表・map の範囲・chart・param・埋め込んだ HTML・script と div の生の HTML を持つ文書 */
@@ -85,14 +83,10 @@ test("test_normal_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadBuilt();
   const figure = vi.fn(
-    (f: MdmarkFigure) => `![${f.kind}](images/figure-${f.index}.svg)`,
+    (f: MdmarkFigure) => `![${f.kind}](images/figure-${String(f.index)}.svg)`,
   );
-  const chart = parsed<{ title: string; series: { name: string }[] }>(
-    INQUIRY_COUNT_TEXT,
-  );
-  const param = parsed<{ title: string; knob: { value: number } }>(
-    STRENGTH_TEXT,
-  );
+  const chart = chartDefinitionOf(INQUIRY_COUNT_TEXT);
+  const param = paramDefinitionOf(STRENGTH_TEXT);
   // 実行
   const { markdown } = await toPureMarkdown({
     markdown: DOCUMENT,
@@ -106,14 +100,16 @@ test("test_normal_when_figure_given", async () => {
   ]);
   const [chartFigure, paramFigure] = figure.mock.calls.map(([f]) => f);
   expect(chartFigure?.title).toBe(chart.title);
-  expect(chartFigure?.legend).toEqual(chart.series.map((item) => item.name));
+  expect(chartFigure?.legend).toEqual(
+    defined(chart.series).map((item) => item.name),
+  );
   expect(paramFigure?.title).toBe(param.title);
   expect(paramFigure?.legend).toEqual([
-    `今の値（${param.knob.value}）`,
-    `既定の値（${param.knob.value}）`,
+    `今の値（${String(param.knob.value)}）`,
+    `既定の値（${String(param.knob.value)}）`,
   ]);
   for (const index of [1, 2, 3]) {
-    expect(markdown).toContain(`(images/figure-${index}.svg)`);
+    expect(markdown).toContain(`(images/figure-${String(index)}.svg)`);
   }
 });
 
@@ -121,7 +117,7 @@ test("test_normal_when_figure_given", async () => {
 test("test_normal_when_extension_marks", async () => {
   // 準備
   const { toPureMarkdown, registerExtension } = await loadBuilt();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   registerExtension({
     name: "太字の拡張",
     directive: "pure-bold",

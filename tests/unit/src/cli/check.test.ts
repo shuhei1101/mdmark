@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { LoadedConfig } from "../../../../src/cli/config.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { errorOf } from "../../../checked.ts";
 import {
   CLEAN_INDEX,
   createIo,
@@ -395,8 +395,10 @@ test("test_load_extension_directives_when_file_missing", async () => {
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
   const loaded = createLoaded({ dir, config: { extensions: ["missing.js"] } });
-  const failingImport = async (): Promise<unknown> => {
-    throw new Error("無いファイルの拡張は読み込まないはずです");
+  const failingImport = (): Promise<unknown> => {
+    return Promise.reject(
+      new Error("無いファイルの拡張は読み込まないはずです"),
+    );
   };
   // 実行
   const result = await loadExtensionDirectives({
@@ -724,7 +726,7 @@ test("test_run_check_when_base_unknown", async () => {
     (caught: unknown) => caught,
   );
   expect(error).toBeInstanceOf(CliError);
-  expect(unchecked<Error>(error).message).toContain("no-such-ref");
+  expect(errorOf(error).message).toContain("no-such-ref");
   expect(stdout.some((line) => line.startsWith("ずれ"))).toBe(false);
 });
 

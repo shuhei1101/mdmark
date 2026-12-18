@@ -71,6 +71,6 @@ export const renderRevisionPicker = ({
   const summary =
     counts === undefined
       ? ""
-      : `削除した行 ${counts.del}・追加した行 ${counts.add}`;
+      : `削除した行 ${String(counts.del)}・追加した行 ${String(counts.add)}`;
   return `<div class="mdmark-diff-picker"><div class="mdmark-diff-field"><label for="${prefix}-before">前のリビジョン</label><select id="${prefix}-before">${renderOptions({ revisions, selected: before, disabledAt: 0 })}</select></div><span class="mdmark-diff-arrow" aria-hidden="true">${iconSvg("arrow-right")}</span><div class="mdmark-diff-field"><label for="${prefix}-after">後のリビジョン</label><select id="${prefix}-after">${renderOptions({ revisions, selected: after, disabledFrom: beforeIndex })}</select></div></div><div class="mdmark-diff-summary" role="status">${summary}</div>`;
 };

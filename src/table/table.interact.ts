@@ -178,7 +178,7 @@ const arrayCellValues = (cell: HTMLElement | undefined): string[] => {
 const chipTexts = (cell: Element | undefined): string[] => {
   return cell
     ? [...cell.querySelectorAll(".mdmark-cell-chip")].map(
-        (chip) => chip.textContent ?? "",
+        (chip) => chip.textContent,
       )
     : [];
 };
@@ -295,7 +295,9 @@ const attachNarrowHide = ({
     }
   });
   observer.observe(narrowTarget);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+  };
 };
 
 /** `data-total`（`2:sum 0:count`）から集計する列と計算を読み込む */
@@ -392,7 +394,7 @@ const updatePager = ({
   )) {
     const disabled = fresh
       ?.querySelector(
-        `.mdmark-table-pager-button[data-action="${button.dataset["action"]}"]`,
+        `.mdmark-table-pager-button[data-action="${String(button.dataset["action"])}"]`,
       )
       ?.getAttribute("aria-disabled");
     button.setAttribute("aria-disabled", disabled ?? "true");
@@ -451,12 +453,16 @@ const createPaging = ({
 const ownElements = <T extends Element>({
   wrapper,
   selector,
+  type,
 }: {
   wrapper: HTMLElement;
   selector: string;
+  /** 返却する要素の種類（`instanceof` で確認し、違う種類の要素は除く） */
+  type: abstract new () => T;
 }): T[] => {
-  return [...wrapper.querySelectorAll<T>(selector)].filter(
-    (element) => element.closest(".mdmark-table") === wrapper,
+  return [...wrapper.querySelectorAll(selector)].filter(
+    (element): element is T =>
+      element instanceof type && element.closest(".mdmark-table") === wrapper,
   );
 };
 
@@ -464,11 +470,15 @@ const ownElements = <T extends Element>({
 const ownElement = <T extends Element>({
   wrapper,
   selector,
+  type,
 }: {
   wrapper: HTMLElement;
   selector: string;
+  /** 返却する要素の種類（`instanceof` で確認し、違う種類の要素は除く） */
+  type: abstract new () => T;
 }): T | null => {
-  return ownElements<T>({ wrapper, selector })[0] ?? null;
+  const [found] = ownElements({ wrapper, selector, type });
+  return found ?? null;
 };
 
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
@@ -684,7 +694,7 @@ const pinCell = ({
     cell.dataset["col"] === undefined
       ? cell.cellIndex
       : Number(cell.dataset["col"]);
-  const covered = Array.from({ length: span }, (...[_, i]) => first + i);
+  const covered = Array.from({ length: span }, (...[, i]) => first + i);
   const isPinned =
     applied.size > 0 && covered.every((column) => applied.has(column));
   cell.classList.toggle("is-pinned-col", isPinned);
@@ -696,8 +706,8 @@ const pinCell = ({
   const positions = covered.map((column) => positionOf.get(column) ?? 0);
   const startOffset = offsets.get(Math.min(...positions));
   const endOffset = offsets.get(Math.max(...positions));
-  cell.style.left = `${startOffset?.start ?? 0}px`;
-  cell.style.right = mode === "each" ? `${endOffset?.end ?? 0}px` : "";
+  cell.style.left = `${String(startOffset?.start ?? 0)}px`;
+  cell.style.right = mode === "each" ? `${String(endOffset?.end ?? 0)}px` : "";
 };
 
 /** ピン止めのボタンに、押した状態と、収まらずに留まっていないことを示す */
@@ -937,7 +947,8 @@ const insertHeadTools = ({
       wrapper.insertAdjacentHTML("beforeend", parts.drawer);
     }
   });
-  for (const drawer of ownElements<HTMLElement>({
+  for (const drawer of ownElements({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-filter-drawer",
   })) {
@@ -959,7 +970,7 @@ const fixMinWidths = ({
   for (const cell of headCells) {
     cell.style.setProperty(
       "--mdmark-column-min-width",
-      `${cell.offsetWidth}px`,
+      `${String(cell.offsetWidth)}px`,
     );
   }
   table.style.width = width;
@@ -970,7 +981,7 @@ const emptyRow = (columns: number): HTMLTableRowElement => {
   const empty = document.createElement("tr");
   empty.className = "mdmark-table-empty";
   empty.hidden = true;
-  empty.innerHTML = `<td colspan="${columns}">一致する行がありません</td>`;
+  empty.innerHTML = `<td colspan="${String(columns)}">一致する行がありません</td>`;
   return empty;
 };
 
@@ -986,7 +997,7 @@ const groupLabelsOf = ({
   for (const [cell, column] of headColumns) {
     const row = (cell.parentElement as HTMLTableRowElement | null)
       ?.sectionRowIndex;
-    const key = `${row}:${column}`;
+    const key = `${String(row)}:${String(column)}`;
     if (groups.includes(key)) {
       labels[key] = visibleText(cell);
     }
@@ -1053,20 +1064,22 @@ const placeDrawerAt = ({
     below + drawer.offsetHeight > window.innerHeight - VIEWPORT_GUTTER
       ? Math.max(VIEWPORT_GUTTER, rect.top - drawer.offsetHeight - DRAWER_GAP)
       : below;
-  drawer.style.left = `${left}px`;
-  drawer.style.top = `${top}px`;
+  drawer.style.left = `${String(left)}px`;
+  drawer.style.top = `${String(top)}px`;
 };
 
 /** 囲む要素の中の `hidden` を持たない表のメニューとテーブル設定のパネルを、表のメニューのボタンの下に右端をそろえて配置する。ボタンが無ければ何もしない */
 export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
-  const button = ownElement<HTMLElement>({
+  const button = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: "button.mdmark-table-menu",
   });
   if (!button) {
     return;
   }
-  for (const panel of ownElements<HTMLElement>({
+  for (const panel of ownElements({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-table-menu-panel, .mdmark-table-settings",
   })) {
@@ -1078,11 +1091,13 @@ export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
 
 /** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。ボタンや表が無ければ何もしない */
 export const placeTableMenuButton = (wrapper: HTMLElement): void => {
-  const button = ownElement<HTMLElement>({
+  const button = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: "button.mdmark-table-menu",
   });
-  const scroller = ownElement<HTMLElement>({
+  const scroller = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: `.${SCROLL_CLASS}`,
   });
@@ -1097,10 +1112,13 @@ export const placeTableMenuButton = (wrapper: HTMLElement): void => {
     ((head?.offsetHeight ?? 0) - button.offsetHeight) / 2;
   const right =
     scroller.offsetLeft + Math.min(table.offsetWidth, scroller.clientWidth);
-  wrapper.style.setProperty("--mdmark-table-menu-top", `${Math.max(0, top)}px`);
+  wrapper.style.setProperty(
+    "--mdmark-table-menu-top",
+    `${String(Math.max(0, top))}px`,
+  );
   wrapper.style.setProperty(
     "--mdmark-table-menu-end",
-    `${Math.max(0, wrapper.clientWidth - right)}px`,
+    `${String(Math.max(0, wrapper.clientWidth - right))}px`,
   );
 };
 
@@ -1192,7 +1210,8 @@ const attachTable = ({
     for (const submenu of submenus) {
       submenu.hidden = true;
     }
-    for (const item of ownElements<HTMLElement>({
+    for (const item of ownElements({
+      type: HTMLElement,
       wrapper,
       selector: ".mdmark-table-menu-item[aria-expanded]",
     })) {
@@ -1245,7 +1264,7 @@ const attachTable = ({
     narrowTarget,
   } = options;
   tableCounter += 1;
-  const id = `mdmark-table-${tableCounter}`;
+  const id = `mdmark-table-${String(tableCounter)}`;
   // 横にスクロールさせる、表を包む要素（包まれていない表はその表）
   const scroller = scrollerOf(table);
   const {
@@ -1282,7 +1301,7 @@ const attachTable = ({
     column: number;
   }): HTMLTableCellElement | undefined =>
     row.querySelector<HTMLTableCellElement>(
-      `:scope > [data-col="${column}"]`,
+      `:scope > [data-col="${String(column)}"]`,
     ) ??
     row.cells[column] ??
     undefined;
@@ -1364,7 +1383,8 @@ const attachTable = ({
   // ─── ページで区切る（階層の表は区切らない） ───
   const paging = createPaging({
     table,
-    pager: ownElement<HTMLElement>({
+    pager: ownElement({
+      type: HTMLElement,
       wrapper,
       selector: ".mdmark-table-pager",
     }),
@@ -1419,7 +1439,7 @@ const attachTable = ({
 
   // ─── 表のメニューとテーブル設定のパネル ───
   // 今の列の順（元の列の位置の並び）。覚えず、再描画すると Markdown に記載した順に戻る
-  let order = labels.map((...[_, column]) => column);
+  let order = labels.map((...[, column]) => column);
   const groups = headCells.map((cell) => cell.dataset["group"]);
   const menuParts = renderTableMenu({
     id,
@@ -1442,23 +1462,28 @@ const attachTable = ({
     raw: wrapper.dataset["source"] === "csv",
   });
   cleanups.push(insertTableMenu({ wrapper, scroller, parts: menuParts }));
-  const menuButton = ownElement<HTMLElement>({
+  const menuButton = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: "button.mdmark-table-menu",
   });
-  const menuPanel = ownElement<HTMLElement>({
+  const menuPanel = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-table-menu-panel",
   });
-  const menu = ownElement<HTMLElement>({
+  const menu = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-table-settings",
   });
-  const totalsMenu = ownElement<HTMLElement>({
+  const totalsMenu = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-totals-menu",
   });
-  const copyMenu = ownElement<HTMLElement>({
+  const copyMenu = ownElement({
+    type: HTMLElement,
     wrapper,
     selector: ".mdmark-copy-menu",
   });
@@ -1497,7 +1522,11 @@ const attachTable = ({
   });
   /** 帯のスクリーンリーダー向けの要素に通知を入れる */
   const announce = (message: string): void => {
-    const status = ownElement({ wrapper, selector: ".mdmark-table-status" });
+    const status = ownElement({
+      type: Element,
+      wrapper,
+      selector: ".mdmark-table-status",
+    });
     if (status) {
       status.textContent = message;
     }
@@ -1595,6 +1624,7 @@ const attachTable = ({
     active: boolean;
   }): void => {
     const button = ownElement({
+      type: Element,
       wrapper,
       selector: `[aria-controls="${drawer.id}"]`,
     });
@@ -1708,7 +1738,7 @@ const attachTable = ({
     for (const item of drawer.querySelectorAll<HTMLElement>(
       ".mdmark-filter-options li",
     )) {
-      const match = (item.textContent ?? "").toLowerCase().includes(needle);
+      const match = item.textContent.toLowerCase().includes(needle);
       item.hidden = !match;
       if (match) {
         shown += 1;
@@ -1921,7 +1951,8 @@ const attachTable = ({
   /** 表が横にはみ出すときだけピン止めのボタンを出す */
   const updatePinVisibility = (): void => {
     const overflow = isOverflowing();
-    for (const pin of ownElements<HTMLElement>({
+    for (const pin of ownElements({
+      type: HTMLElement,
       wrapper,
       selector: ".mdmark-pin",
     })) {
@@ -1930,10 +1961,12 @@ const attachTable = ({
   };
   /** 行の詳細を持つ表に、表の見えている幅を変数で指定する（詳細の中身をその幅に収める） */
   const updateVisibleWidth = (): void => {
-    if (ownElement({ wrapper, selector: ".mdmark-row-detail" })) {
+    if (
+      ownElement({ type: Element, wrapper, selector: ".mdmark-row-detail" })
+    ) {
       table.style.setProperty(
         "--mdmark-table-visible-width",
-        `${table.clientWidth}px`,
+        `${String(table.clientWidth)}px`,
       );
     }
   };
@@ -1942,7 +1975,7 @@ const attachTable = ({
   // 数として読み込めないセルを持つ列と計算は、絞り込んでも集計のセルを空にする
   const unreadableTotals = findUnreadableTotals({
     rows: originalRows.map((row) =>
-      labels.map((...[_, column]) => cellText({ row, column })),
+      labels.map((...[, column]) => cellText({ row, column })),
     ),
     totals: totalSpecs,
   });
@@ -1976,14 +2009,22 @@ const attachTable = ({
     if (!count) {
       return;
     }
-    const text = `${count.shown} / ${count.total} 件を表示`;
-    const element = ownElement({ wrapper, selector: ".mdmark-table-count" });
+    const text = `${String(count.shown)} / ${String(count.total)} 件を表示`;
+    const element = ownElement({
+      type: Element,
+      wrapper,
+      selector: ".mdmark-table-count",
+    });
     if (element) {
       element.textContent = text;
     }
-    const live = ownElement({ wrapper, selector: ".mdmark-table-count-live" });
+    const live = ownElement({
+      type: Element,
+      wrapper,
+      selector: ".mdmark-table-count-live",
+    });
     if (live && lastCount !== "" && lastCount !== text) {
-      live.textContent = `${count.total} 件中 ${count.shown} 件を表示`;
+      live.textContent = `${String(count.total)} 件中 ${String(count.shown)} 件を表示`;
     }
     lastCount = text;
   };
@@ -2059,6 +2100,7 @@ const attachTable = ({
       .filter((...[value, index, all]) => all.indexOf(value) === index)
       .filter((value) => !shownCalcs.has(value)).length;
     const toggle = ownElement({
+      type: Element,
       wrapper,
       selector: '.mdmark-table-menu-item[data-action="totals"]',
     });
@@ -2066,7 +2108,7 @@ const attachTable = ({
     const spoken = toggle?.querySelector(".mdmark-visually-hidden");
     if (spoken) {
       spoken.textContent =
-        hiding > 0 ? `（${hiding} 件を非表示にしています）` : "";
+        hiding > 0 ? `（${String(hiding)} 件を非表示にしています）` : "";
     }
     announce(
       `${TOTAL_LABELS[calc]}の行を${shown ? "出しました" : "隠しました"}`,
@@ -2156,7 +2198,11 @@ const attachTable = ({
   };
   /** 手でコピーさせるパネルを取り除く。`returnFocus` が真なら表のメニューのボタンへフォーカスを戻す */
   const closeCopyPanel = (returnFocus: boolean): void => {
-    ownElement({ wrapper, selector: ".mdmark-copy-panel" })?.remove();
+    ownElement({
+      type: Element,
+      wrapper,
+      selector: ".mdmark-copy-panel",
+    })?.remove();
     if (returnFocus) {
       menuButton?.focus();
     }
@@ -2194,7 +2240,9 @@ const attachTable = ({
     if (await copyText(text)) {
       setCopyState("copied");
       announce(`${name}をコピーしました`);
-      copyTimer = setTimeout(() => setCopyState("idle"), COPIED_NOTICE_MS);
+      copyTimer = setTimeout(() => {
+        setCopyState("idle");
+      }, COPIED_NOTICE_MS);
       return;
     }
     // 書き込めなかったことはボタンで通知し、中身を選択したパネルで手でコピーさせる
@@ -2203,7 +2251,8 @@ const attachTable = ({
       "beforebegin",
       renderCopyPanel({ id: `${id}-panel`, format, text }),
     );
-    const textarea = ownElement<HTMLTextAreaElement>({
+    const textarea = ownElement({
+      type: HTMLTextAreaElement,
       wrapper,
       selector: ".mdmark-copy-panel-text",
     });
@@ -2581,7 +2630,9 @@ const attachTable = ({
             pinned: stuckColumns,
             column,
           }),
-        onWidthWritten: () => autoWidths.refresh(),
+        onWidthWritten: () => {
+          autoWidths.refresh();
+        },
         // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
         onResize: () => {
           autoWidths.refresh();
@@ -2752,7 +2803,8 @@ export const attachTables = ({
       columnsIndex += 1;
     }
     // 列のキーは見出しのボタンを配置した後に読み込むため、記録は付けた後に作る
-    let record: ReturnType<typeof sortFilterRecord>;
+    // 見出しのボタンを配置する前に通知されたときは記録しない
+    const record: { current?: ReturnType<typeof sortFilterRecord> } = {};
     detachers.push(
       attachTable({
         wrapper,
@@ -2768,7 +2820,7 @@ export const attachTables = ({
           followHash: followHash !== false,
           onStateChange: () => {
             options.onStateChange?.();
-            record?.write();
+            record.current?.write();
           },
           narrowTarget: narrowTargetOf({
             narrowTarget: options.narrowTarget,
@@ -2777,7 +2829,7 @@ export const attachTables = ({
         },
       }),
     );
-    record = restoredSortFilterRecord({
+    record.current = restoredSortFilterRecord({
       root,
       wrapper,
       states: options.sortFilterStates,
@@ -2816,7 +2868,7 @@ const keyedHeads = (wrapper: HTMLElement): HTMLTableCellElement[] => [
 /** 見出しのセルの列のキー（`data-column-key` が無ければ、前後の空白を除いた見出しの列名） */
 const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.dataset["columnKey"] ??
-  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent?.trim() ??
+  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
   "";
 
 /** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
@@ -3000,8 +3052,11 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
       .map((head) => ({ key: keyOf(head), width: head.offsetWidth })),
     pinned: heads.filter(pressed).map(keyOf),
     page: Number(
-      ownElement<HTMLElement>({ wrapper, selector: ".mdmark-table-pager" })
-        ?.dataset["page"] ?? 1,
+      ownElement({
+        type: HTMLElement,
+        wrapper,
+        selector: ".mdmark-table-pager",
+      })?.dataset["page"] ?? 1,
     ),
   };
 };
@@ -3027,16 +3082,21 @@ const headOfKey = ({
 const settingsControl = <T extends HTMLElement>({
   wrapper,
   target,
+  type,
 }: {
   wrapper: HTMLElement;
   target: { original: string[]; key: string; selector: string };
+  /** 返却する要素の種類（`instanceof` で確認する。違う種類なら `null`） */
+  type: abstract new () => T;
 }): T | null => {
   const column = target.original.indexOf(target.key);
-  return column < 0
-    ? null
-    : wrapper.querySelector<T>(
-        `.mdmark-table-settings-item[data-column="${column}"] ${target.selector}`,
-      );
+  const found =
+    column < 0
+      ? null
+      : wrapper.querySelector(
+          `.mdmark-table-settings-item[data-column="${String(column)}"] ${target.selector}`,
+        );
+  return found instanceof type ? found : null;
 };
 
 /** 列の今の位置 */
@@ -3061,6 +3121,7 @@ const restoreOrder = ({
   const wanted = state.order.filter((key) => original.includes(key));
   for (const [position, key] of wanted.entries()) {
     const grip = settingsControl({
+      type: HTMLElement,
       wrapper,
       target: {
         original,
@@ -3212,7 +3273,8 @@ const restoreHidden = ({
   original: string[];
 }): void => {
   for (const key of state.hidden) {
-    const eye = settingsControl<HTMLButtonElement>({
+    const eye = settingsControl({
+      type: HTMLButtonElement,
       wrapper,
       target: {
         original,
@@ -3260,7 +3322,7 @@ const restoreFilters = ({
       column < 0
         ? null
         : wrapper.querySelector<HTMLElement>(
-            `.mdmark-filter-drawer[data-column="${column}"]`,
+            `.mdmark-filter-drawer[data-column="${String(column)}"]`,
           );
     if (drawer) {
       restoreFilter({ drawer, value });

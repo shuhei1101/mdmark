@@ -99,7 +99,10 @@ export const colorVar = ({
 /** 折れ線の SVG の経路と長さ */
 const polyline = (points: Array<[number, number]>) => ({
   d: points
-    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x} ${y}`)
+    .map(
+      (...[[x, y], index]) =>
+        `${index === 0 ? "M" : "L"}${String(x)} ${String(y)}`,
+    )
     .join(""),
   length: points
     .slice(1)
@@ -245,7 +248,7 @@ const disclosure = ({
   title: string;
   expanded: boolean;
 }): string =>
-  `<button class="map-disclosure" type="button" data-group-toggle="${escapeHtml(id)}" aria-expanded="${expanded}" aria-label="${escapeHtml(`${title}を${expanded ? "閉じる" : "開く"}`)}" title="${expanded ? "閉じる" : "開く"}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button>`;
+  `<button class="map-disclosure" type="button" data-group-toggle="${escapeHtml(id)}" aria-expanded="${String(expanded)}" aria-label="${escapeHtml(`${title}を${expanded ? "閉じる" : "開く"}`)}" title="${expanded ? "閉じる" : "開く"}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button>`;
 
 /** グループのタイトル。今入っているグループは押せない文字にする。`ownerId` は `hints` がオフのときの注記の持ち主の `id` */
 const groupTitle = ({
@@ -338,7 +341,7 @@ const addClass = ({
       `<([a-z]+) class="([^"]*)"([^>]*\\s${attribute}="${regExpValue(id)}")`,
       "g",
     ),
-    (...[_all, ...groups]: [_all: string, ...groups: string[]]) => {
+    (...[, ...groups]: [_all: string, ...groups: string[]]) => {
       const [tag = "", classes = "", rest = ""] = groups;
       return `<${tag} class="${classes} ${name}"${rest}`;
     },
@@ -456,7 +459,7 @@ const markTerms = ({
   while (at < text.length) {
     const word = words.find((item) => text.startsWith(item, at));
     if (word === undefined) {
-      out += text[at];
+      out += text.charAt(at);
       at += 1;
     } else {
       out += `{{${word}}}`;
@@ -489,7 +492,7 @@ const markTipTerms = ({
           text.startsWith(escapeHtml(item), at),
         );
         if (word === undefined) {
-          out += text[at];
+          out += text.charAt(at);
           at += 1;
           continue;
         }
@@ -834,7 +837,7 @@ const markNodeTerms = ({
       new RegExp(
         `(data-node="${regExpValue(node.id)}"[^>]*>[\\s\\S]*?<span class="mdmark-diagram-node-name">)[\\s\\S]*?(</span>)`,
       ),
-      (...[_whole, head, tail]: [_whole: string, head: string, tail: string]) =>
+      (...[, head, tail]: [_whole: string, head: string, tail: string]) =>
         `${head}${marked}${tail}`,
     );
   }
@@ -1111,7 +1114,7 @@ const renderOpenGroup = ({
   const bar = movable
     ? `<div class="map-group-bar" data-drag-owner tabindex="0" role="button" aria-label="${escapeHtml(`${group.title}を動かす`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" title="ドラッグでグループを動かす"></div>`
     : "";
-  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
+  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
 };
 
 /** 閉じたグループの名前の後ろの文字（無ければ「ノード {数} 件」） */
@@ -1124,7 +1127,9 @@ const closedCount = ({
 }): string => {
   const tag =
     args.collapsedTag?.(group.id) ??
-    (group.count === undefined ? undefined : `ノード ${group.count} 件`);
+    (group.count === undefined
+      ? undefined
+      : `ノード ${String(group.count)} 件`);
   return tag === undefined
     ? ""
     : `<span class="map-closed-count">${escapeHtml(tag)}</span>`;
@@ -1142,7 +1147,7 @@ const renderClosedGroups = ({
     .filter((group) => group.collapsed)
     .map(
       (group) =>
-        `<div class="mdmark-diagram-node map-closed-group${group.faded ? " map-faded" : ""}" data-group="${escapeHtml(group.id)}" style="left:${group.x}px;top:${group.y}px;width:${group.w}px;height:${group.h}px"><div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: false })}${groupTitle({ group, current: false, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${closedCount({ args, group })}</div>`,
+        `<div class="mdmark-diagram-node map-closed-group${group.faded ? " map-faded" : ""}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px"><div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: false })}${groupTitle({ group, current: false, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${closedCount({ args, group })}</div>`,
     )
     .join("");
 
@@ -1193,7 +1198,7 @@ const wireHitBands = ({
       const height = Math.abs(a[1] - b[1]) + WIRE_HIT_WIDTH;
       const axis = a[0] === b[0] ? "y" : "x";
       const attributes = index === focusIndex ? focus : ' aria-hidden="true"';
-      return `<rect class="map-wire-hit-segment" data-segment="${index}" data-axis="${axis}" x="${x}" y="${y}" width="${width}" height="${height}"${attributes}></rect>`;
+      return `<rect class="map-wire-hit-segment" data-segment="${String(index)}" data-axis="${axis}" x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}"${attributes}></rect>`;
     })
     .join("");
 };
@@ -1216,7 +1221,7 @@ const renderWireHits = ({
         `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], focus: `${ownerIdAttribute({ annotations, elementId: wire.id })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
     )
     .join("");
-  return `<svg class="map-wire-hits" width="${layout.width}" height="${layout.height}">${hits}</svg>`;
+  return `<svg class="map-wire-hits" width="${String(layout.width)}" height="${String(layout.height)}">${hits}</svg>`;
 };
 
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
@@ -1352,7 +1357,7 @@ export const renderMapFlow = ({
     options: {
       hints,
       annotations: hints ? annotations : undefined,
-      underNodes: `<svg class="map-packets" data-packet-palette="${palette}" width="${layout.width}" height="${layout.height}" aria-hidden="true">${renderMapPackets({ args: { layout, packetStyle, kinds, lines, wireLines, colors, styles }, marks: packets })}</svg>`,
+      underNodes: `<svg class="map-packets" data-packet-palette="${palette}" width="${String(layout.width)}" height="${String(layout.height)}" aria-hidden="true">${renderMapPackets({ args: { layout, packetStyle, kinds, lines, wireLines, colors, styles }, marks: packets })}</svg>`,
     },
   });
   const wireTips = flowWireTips({
@@ -1608,7 +1613,7 @@ const UNIT_NAMES = {
 
 /** 案内の帯の左右の矢印のボタン */
 const bandArrow = ({ dir, label }: { dir: -1 | 1; label: string }): string =>
-  `<button class="map-band-step" type="button" data-band="step" data-dir="${dir}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg(dir < 0 ? "chevron-left" : "chevron-right")}</button>`;
+  `<button class="map-band-step" type="button" data-band="step" data-dir="${String(dir)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg(dir < 0 ? "chevron-left" : "chevron-right")}</button>`;
 
 /** 部品『案内の帯』の HTML */
 export const renderMapBand = ({
@@ -1640,13 +1645,13 @@ export const renderMapBand = ({
       : "";
   const segments = Array.from(
     { length: total },
-    (...[_, i]) =>
-      `<span class="${segClass(i)}" data-index="${i}" title="${escapeHtml(`${i + 1}. ${titles[i] ?? ""}`)}">${fill(i)}</span>`,
+    (...[, i]) =>
+      `<span class="${segClass(i)}" data-index="${String(i)}" title="${escapeHtml(`${String(i + 1)}. ${titles[i] ?? ""}`)}">${fill(i)}</span>`,
   ).join("");
   const valueText = started
-    ? `${unit} ${index + 1}/${total} ${titles[index] ?? titleArg}`.trimEnd()
+    ? `${unit} ${String(index + 1)}/${String(total)} ${titles[index] ?? titleArg}`.trimEnd()
     : "始める前";
-  const bar = `<div class="map-band-steps" role="slider" tabindex="0" data-band="steps" aria-label="${escapeHtml(unit)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${started ? index + 1 : 0}" aria-valuetext="${escapeHtml(valueText)}" aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape">${segments}</div>`;
+  const bar = `<div class="map-band-steps" role="slider" tabindex="0" data-band="steps" aria-label="${escapeHtml(unit)}" aria-valuemin="0" aria-valuemax="${String(total)}" aria-valuenow="${String(started ? index + 1 : 0)}" aria-valuetext="${escapeHtml(valueText)}" aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape">${segments}</div>`;
   const title = `<strong class="map-band-title"${titleArg === "" ? " hidden" : ""}>${escapeHtml(titleArg)}</strong>`;
   const text = `<p class="map-band-text" aria-live="polite"${textArg === "" ? " hidden" : ""}>${escapeHtml(textArg)}</p>`;
   // 英字で始まる単位（commit）は「の」との間に空白を置く
@@ -1793,24 +1798,24 @@ export const renderMapSequence = ({
   const lifelines = participants
     .map(
       (name) =>
-        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${context.x.get(name)}" y1="${MAP_SEQ.headTop + MAP_SEQ.headH}" x2="${context.x.get(name)}" y2="${height - 12}"></line>`,
+        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   // ポインターを合わせる判定の線（ライフラインと同じ座標。メッセージの線の判定より下に描く）
   const lifelineHits = participants
     .map(
       (name) =>
-        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${context.x.get(name)}" y1="${MAP_SEQ.headTop + MAP_SEQ.headH}" x2="${context.x.get(name)}" y2="${height - 12}"></line>`,
+        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   const heads = participants
     .map((name) => renderSeqHead({ context, name }))
     .join("");
   const html = [
-    `<svg class="mdmark-diagram-wires" width="${width}" height="${height}" aria-hidden="true"><defs>${renderSeqMarkers(context.id)}</defs><g class="map-seq-under">${under}</g>${lifelineHits}${lifelines}${wires}<g class="map-seq-above">${above}</g><g class="map-packets" data-packet-palette="${context.packetStyle.palette}" aria-hidden="true">${renderPackets(packetPaths)}</g></svg>`,
+    `<svg class="mdmark-diagram-wires" width="${String(width)}" height="${String(height)}" aria-hidden="true"><defs>${renderSeqMarkers(context.id)}</defs><g class="map-seq-under">${under}</g>${lifelineHits}${lifelines}${wires}<g class="map-seq-above">${above}</g><g class="map-packets" data-packet-palette="${context.packetStyle.palette}" aria-hidden="true">${renderPackets(packetPaths)}</g></svg>`,
     labels,
     overlay,
-    `<div class="mdmark-diagram-seq-heads" style="width:${width}px;height:${MAP_SEQ.headTop + MAP_SEQ.headH + 8}px">${heads}</div>`,
+    `<div class="mdmark-diagram-seq-heads" style="width:${String(width)}px;height:${String(MAP_SEQ.headTop + MAP_SEQ.headH + 8)}px">${heads}</div>`,
   ].join("");
   return {
     html,
@@ -1920,8 +1925,8 @@ const renderFragmentTab = ({
   const body =
     index === context.args.entered
       ? `<span class="map-seq-fragment-title is-current">${fragmentTitle(fragment)}</span>`
-      : `<button class="map-disclosure" type="button" data-fragment-toggle="${index}" aria-expanded="${expanded}" aria-label="${escapeHtml(`${label}を${expanded ? "閉じる" : "開く"}`)}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button><button class="map-seq-fragment-title" type="button" data-fragment-enter="${index}" aria-label="${escapeHtml(`${label}の中だけを見る`)}" title="このブロックの中だけを見る">${fragmentTitle(fragment)}</button>`;
-  return `<span class="map-seq-fragment-tab" data-kind="${fragment.kind}" data-fragment="${index}" style="left:${left}px;top:${top}px">${body}${extra}</span>`;
+      : `<button class="map-disclosure" type="button" data-fragment-toggle="${String(index)}" aria-expanded="${String(expanded)}" aria-label="${escapeHtml(`${label}を${expanded ? "閉じる" : "開く"}`)}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button><button class="map-seq-fragment-title" type="button" data-fragment-enter="${String(index)}" aria-label="${escapeHtml(`${label}の中だけを見る`)}" title="このブロックの中だけを見る">${fragmentTitle(fragment)}</button>`;
+  return `<span class="map-seq-fragment-tab" data-kind="${fragment.kind}" data-fragment="${String(index)}" style="left:${String(left)}px;top:${String(top)}px">${body}${extra}</span>`;
 };
 
 /** 行が線とノードの下（`under`）と、上（`overlay`）に重ねる HTML */
@@ -1951,7 +1956,8 @@ const renderSeqRow = ({
       return renderSectionRow({ context, place: { row, at } });
     case "note":
       return renderNoteRow({ context, place: { note: row.note, at } });
-    default:
+    case "gap":
+    case "message":
       return EMPTY_ROW;
   }
 };
@@ -1970,7 +1976,7 @@ const renderCollapsedRow = ({
   const [left, right] = seqSpanOf({ context, fragment });
   const top = seqRowY(at) - 30;
   return {
-    under: `<rect class="map-seq-fragment is-collapsed" x="${left}" y="${top}" width="${right - left}" height="40" rx="4"></rect>`,
+    under: `<rect class="map-seq-fragment is-collapsed" x="${String(left)}" y="${String(top)}" width="${String(right - left)}" height="40" rx="4"></rect>`,
     overlay: renderFragmentTab({
       context,
       tab: {
@@ -1979,7 +1985,7 @@ const renderCollapsedRow = ({
         expanded: false,
         left,
         top,
-        extra: `<span class="map-seq-fragment-count">メッセージ ${row.count} 件</span>`,
+        extra: `<span class="map-seq-fragment-count">メッセージ ${String(row.count)} 件</span>`,
       },
     }),
   };
@@ -2026,7 +2032,7 @@ const renderFragmentRow = ({
   const top = seqRowY(at) - 30;
   const bottom = seqRowY(lastRow) + 14;
   return {
-    under: `<rect class="map-seq-fragment${fragment.kind === "rect" ? " is-rect" : ""}" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="4"></rect>`,
+    under: `<rect class="map-seq-fragment${fragment.kind === "rect" ? " is-rect" : ""}" x="${String(left)}" y="${String(top)}" width="${String(right - left)}" height="${String(bottom - top)}" rx="4"></rect>`,
     overlay: renderFragmentTab({
       context,
       tab: {
@@ -2055,8 +2061,8 @@ const renderSectionRow = ({
   const [left, right] = seqSpanOf({ context, fragment });
   const y = seqRowY(at) - 14;
   return {
-    under: `<line class="map-seq-section" x1="${left}" x2="${right}" y1="${y}" y2="${y}"></line>`,
-    overlay: `<span class="map-seq-section-label" style="left:${left + 8}px;top:${y + 2}px">[${escapeHtml(section.label)}]</span>`,
+    under: `<line class="map-seq-section" x1="${String(left)}" x2="${String(right)}" y1="${String(y)}" y2="${String(y)}"></line>`,
+    overlay: `<span class="map-seq-section-label" style="left:${String(left + 8)}px;top:${String(y + 2)}px">[${escapeHtml(section.label)}]</span>`,
   };
 };
 
@@ -2091,7 +2097,7 @@ const renderNoteRow = ({
   const [left, right] = noteSpan({ note, xs });
   return {
     under: "",
-    overlay: `<div class="map-seq-note" style="left:${left}px;top:${seqRowY(place.at) - 32}px;width:${right - left}px">${context.marker.render(note.text)}</div>`,
+    overlay: `<div class="map-seq-note" style="left:${String(left)}px;top:${String(seqRowY(place.at) - 32)}px;width:${String(right - left)}px">${context.marker.render(note.text)}</div>`,
   };
 };
 
@@ -2125,7 +2131,7 @@ const renderSeqActivations = (context: SeqContext): string =>
       if (center === undefined || start < 0 || end < 0) return [];
       const left = center - 5 + activation.depth * 6;
       return [
-        `<rect class="map-seq-activation" x="${left}" y="${seqRowY(start)}" width="10" height="${Math.max(12, seqRowY(end) - seqRowY(start))}"></rect>`,
+        `<rect class="map-seq-activation" x="${String(left)}" y="${String(seqRowY(start))}" width="10" height="${String(Math.max(12, seqRowY(end) - seqRowY(start)))}"></rect>`,
       ];
     })
     .join("");
@@ -2198,7 +2204,7 @@ const seqMessageGeometry = ({
       self: true,
       start: x1,
       end: x2,
-      d: `M${x1} ${y - SEQ_SELF.rise}H${x1 + SEQ_SELF.width}V${y + SEQ_SELF.rise}H${x1 + 4}`,
+      d: `M${String(x1)} ${String(y - SEQ_SELF.rise)}H${String(x1 + SEQ_SELF.width)}V${String(y + SEQ_SELF.rise)}H${String(x1 + 4)}`,
     };
   }
   const { sequence } = context.args;
@@ -2225,7 +2231,7 @@ const seqMessageGeometry = ({
     self: false,
     start,
     end,
-    d: `M${start} ${y}H${end + Math.sign(start - end)}`,
+    d: `M${String(start)} ${String(y)}H${String(end + Math.sign(start - end))}`,
   };
 };
 
@@ -2241,7 +2247,7 @@ const seqCentral = ({
 }): string => {
   if (item.central === undefined || geometry.self) return "";
   const at = (x: number) =>
-    `<circle class="map-seq-central${dim}" cx="${x}" cy="${geometry.y}" r="4" fill="var(--mdmark-color-bg)" stroke="var(--mdmark-color-diagram-line)" stroke-width="1.5"></circle>`;
+    `<circle class="map-seq-central${dim}" cx="${String(x)}" cy="${String(geometry.y)}" r="4" fill="var(--mdmark-color-bg)" stroke="var(--mdmark-color-diagram-line)" stroke-width="1.5"></circle>`;
   return (
     (item.central === "to" ? "" : at(geometry.start)) +
     (item.central === "from" ? "" : at(geometry.end))
@@ -2288,10 +2294,10 @@ const seqNoteOwner = ({
     kind: "wire",
     label: `${seqLabelOf({ sequence: args.sequence, name: item.from })} → ${seqLabelOf({ sequence: args.sequence, name: item.to })}`,
     tip: note,
-    owner: `message:${message}`,
+    owner: `message:${String(message)}`,
     annotations: notes,
   });
-  return `${ownerId} data-tip-owner="${escapeHtml(`message:${message}`)}"`;
+  return `${ownerId} data-tip-owner="${escapeHtml(`message:${String(message)}`)}"`;
 };
 
 /** メッセージ 1 つの線・ラベル・データの印を返却する（描けなければ `undefined`） */
@@ -2322,7 +2328,7 @@ const renderSeqMessage = ({
   });
   const { d } = geometry;
   return {
-    wire: `<path class="mdmark-diagram-wire${dim}" data-line="map" data-message="${message}" d="${d}"${style.dotted ? ' stroke-dasharray="6 4"' : ""} stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"${seqArrowHeads({ id: context.id, style })}></path>${seqCentral({ item, geometry, dim })}<g class="map-wire-hit" data-message="${message}">${wireHitBands({ points: pathPoints(d), focus: noteOwner })}</g>`,
+    wire: `<path class="mdmark-diagram-wire${dim}" data-line="map" data-message="${String(message)}" d="${d}"${style.dotted ? ' stroke-dasharray="6 4"' : ""} stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"${seqArrowHeads({ id: context.id, style })}></path>${seqCentral({ item, geometry, dim })}<g class="map-wire-hit" data-message="${String(message)}">${wireHitBands({ points: pathPoints(d), focus: noteOwner })}</g>`,
     label: seqMessageLabel({
       context,
       entry: { message, item, geometry, dim },
@@ -2354,7 +2360,9 @@ const seqMessageLabel = ({
   };
 }): string => {
   const { message, item, geometry, dim } = entry;
-  const number = context.args.sequence.autonumber ? `${message + 1} ` : "";
+  const number = context.args.sequence.autonumber
+    ? `${String(message + 1)} `
+    : "";
   // 自分へのメッセージの札は、折り返しの左右の中央の上に、折り返しの線と重ねずに置く
   const left = geometry.self
     ? geometry.start + SEQ_SELF.width / 2
@@ -2362,7 +2370,7 @@ const seqMessageLabel = ({
   const top = geometry.self
     ? geometry.y - SEQ_SELF.rise - SEQ_SELF.labelGap - SEQ_SELF.labelHalf
     : geometry.y - 14;
-  return `<span class="mdmark-diagram-label${dim}" data-message="${message}" style="left:${left}px;top:${top}px">${escapeHtml(number)}${context.marker.render(item.text)}</span>`;
+  return `<span class="mdmark-diagram-label${dim}" data-message="${String(message)}" style="left:${String(left)}px;top:${String(top)}px">${escapeHtml(number)}${context.marker.render(item.text)}</span>`;
 };
 
 /** メッセージの線に流すデータの印 */
@@ -2374,7 +2382,7 @@ const seqPacket = (entry: {
 }): PacketPath => {
   const { message, geometry, style, packetStyle } = entry;
   return {
-    owner: `data-message="${message}"`,
+    owner: `data-message="${String(message)}"`,
     d: geometry.d,
     length: geometry.self ? 64 : Math.abs(geometry.end - geometry.start),
     mark: resolvePacketMark({
@@ -2455,7 +2463,7 @@ const renderSeqHead = ({
   const isSelected = selected.has(name);
   const label = seqLabelOf({ sequence: args.sequence, name });
   const hit = `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight" aria-label="${escapeHtml(selectableName({ name: label, selected: isSelected }))}"></span>`;
-  return `<div class="mdmark-diagram-node map-participant map-kinded${seqParticipantDim({ context, name })}${isSelected ? " is-selected" : ""}" data-kind="map"${seqHeadLook(kind)} data-node="${escapeHtml(name)}" data-participant="${escapeHtml(name)}"${isSelected ? " data-selected" : ""} style="left:${(context.x.get(name) ?? 0) - MAP_SEQ.headW / 2}px;top:${MAP_SEQ.headTop}px;width:${MAP_SEQ.headW}px">${hit}${seqHeadKind(kind)}<span class="mdmark-diagram-node-name">${marker.render(label)}</span></div>`;
+  return `<div class="mdmark-diagram-node map-participant map-kinded${seqParticipantDim({ context, name })}${isSelected ? " is-selected" : ""}" data-kind="map"${seqHeadLook(kind)} data-node="${escapeHtml(name)}" data-participant="${escapeHtml(name)}"${isSelected ? " data-selected" : ""} style="left:${String((context.x.get(name) ?? 0) - MAP_SEQ.headW / 2)}px;top:${String(MAP_SEQ.headTop)}px;width:${String(MAP_SEQ.headW)}px">${hit}${seqHeadKind(kind)}<span class="mdmark-diagram-node-name">${marker.render(label)}</span></div>`;
 };
 
 /** 部品『mapのER図』のテーブルのノードの寸法（px）。列の行は、テーブル名の行の下から同じ高さで並ぶ */
@@ -2588,7 +2596,7 @@ export const renderMapEr = ({
   hints,
 }: MapErTableArgs): { toggle: string; columns: string; tips: string } => {
   const label = `${name}の列を${collapsed ? "開く" : "閉じる"}`;
-  const toggle = `<button class="map-er-toggle" type="button" data-node-toggle="${escapeHtml(name)}" aria-expanded="${!collapsed}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg("chevron-down")}</button>`;
+  const toggle = `<button class="map-er-toggle" type="button" data-node-toggle="${escapeHtml(name)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg("chevron-down")}</button>`;
   if (collapsed) return { toggle, columns: "", tips: "" };
   const tips = createTips(id ?? `map-er-${name}`);
   const rows = columns
@@ -2610,7 +2618,7 @@ export const renderMapEr = ({
     .join("");
   return {
     toggle,
-    columns: `<div class="map-er-columns" role="list" style="top:${MAP_ER.head}px;grid-auto-rows:${MAP_ER.row}px">${rows}</div>`,
+    columns: `<div class="map-er-columns" role="list" style="top:${String(MAP_ER.head)}px;grid-auto-rows:${String(MAP_ER.row)}px">${rows}</div>`,
     tips: tips.html(),
   };
 };
@@ -2726,7 +2734,7 @@ export const rewireMapEr = ({
   const shiftFor =
     ({ node, y }: { node: string; y: number }) =>
     (side: "left" | "right") => {
-      const key = `${node}:${side}:${y}`;
+      const key = `${node}:${side}:${String(y)}`;
       const count = rows.get(key) ?? 0;
       rows.set(key, count + 1);
       return count * MAP_ER.shift;
@@ -2892,7 +2900,7 @@ const erMarkText = ({
     anchor: "start" | "middle" | "end";
   };
 }): string =>
-  `<text class="${options.className}${dim.has(options.wire) ? " map-dim" : ""}" data-wire-mark="${escapeHtml(options.wire)}" x="${options.at[0]}" y="${options.at[1]}" text-anchor="${options.anchor}">${escapeHtml(options.value)}</text>`;
+  `<text class="${options.className}${dim.has(options.wire) ? " map-dim" : ""}" data-wire-mark="${escapeHtml(options.wire)}" x="${String(options.at[0])}" y="${String(options.at[1])}" text-anchor="${options.anchor}">${escapeHtml(options.value)}</text>`;
 
 /** 関連の両端（端の点・隣の点・その端の多重度） */
 const erEnds = ({
@@ -3066,7 +3074,7 @@ export const renderMapErMarks = ({
     layout,
     relations,
   }).map((mark) => erMarkText({ dim, options: mark }));
-  return `<svg class="map-er-marks" width="${layout.width}" height="${layout.height}" aria-hidden="true">${texts.join("")}</svg>`;
+  return `<svg class="map-er-marks" width="${String(layout.width)}" height="${String(layout.height)}" aria-hidden="true">${texts.join("")}</svg>`;
 };
 
 /** 行が増える関連のマーカー（`button.map-er-fanout`）と、その説明のツールチップ */
@@ -3100,7 +3108,7 @@ export const renderMapErFanouts = ({
         points: wire.points satisfies Point[],
         avoid,
       });
-      const owner = `fanout:${index}`;
+      const owner = `fanout:${String(index)}`;
       const tip = tips.add({
         kind: "wire",
         label: "行が増える関連",
@@ -3108,7 +3116,7 @@ export const renderMapErFanouts = ({
         owner,
       });
       return [
-        `<button class="map-er-fanout" type="button" style="left:${mark[0]}px;top:${mark[1]}px" aria-label="${escapeHtml(`${fanout.from} から ${fanout.to} で行が増える`)}" aria-describedby="${escapeHtml(tip)}" data-tip-owner="${escapeHtml(owner)}">×n</button>`,
+        `<button class="map-er-fanout" type="button" style="left:${String(mark[0])}px;top:${String(mark[1])}px" aria-label="${escapeHtml(`${fanout.from} から ${fanout.to} で行が増える`)}" aria-describedby="${escapeHtml(tip)}" data-tip-owner="${escapeHtml(owner)}">×n</button>`,
       ];
     })
     .join("");
@@ -3170,7 +3178,7 @@ export const renderMapErDiagram = ({
     const part = renderMapEr({
       ...table,
       collapsed: collapsed.includes(table.name),
-      id: `${id}-er-${index}`,
+      id: `${id}-er-${String(index)}`,
       annotations: columnNotes,
       ownerPrefix: noteOwnerPrefix(idArg),
       hints,
@@ -3316,14 +3324,17 @@ export const renderMapState = ({
 }: MapStateLoopArgs): string => {
   const points = stateLoopPoints({ x: xArg, width, y: yArg });
   const d = points
-    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x} ${y}`)
+    .map(
+      (...[[x, y], index]) =>
+        `${index === 0 ? "M" : "L"}${String(x)} ${String(y)}`,
+    )
     .join("");
   const classes = `map-state-loop${active ? " is-active" : ""}${dim ? " map-dim" : ""}`;
   const name = `${labelArg ?? ""}（同じ状態への遷移）`;
   const label =
     labelArg === undefined
       ? ""
-      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${xArg + width / 2 + 8}" y="${yArg - 26}">${escapeHtml(labelArg)}</text>`;
+      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${String(xArg + width / 2 + 8)}" y="${String(yArg - 26)}">${escapeHtml(labelArg)}</text>`;
   return `<g data-loop="${escapeHtml(wire)}"><path class="${classes}" data-wire="${escapeHtml(wire)}" d="${d}"></path><path class="map-wire-hit" data-wire="${escapeHtml(wire)}" tabindex="0" role="button" aria-label="${escapeHtml(name)}" d="${d}"></path>${label}</g>`;
 };
 
@@ -3374,7 +3385,7 @@ export const renderMapStateLoops = ({
         : [];
     })
     .join("");
-  return `<svg class="map-state-loops" width="${layout.width}" height="${layout.height}">${loops}</svg>`;
+  return `<svg class="map-state-loops" width="${String(layout.width)}" height="${String(layout.height)}">${loops}</svg>`;
 };
 
 /** 部品『mapの状態遷移図』の引数 */
@@ -3502,7 +3513,7 @@ const isWideChar = (char: string): boolean => {
 
 /** メンバーの等幅の文字の幅の見積もり（全角を `charWide`、半角を `charNarrow`） */
 export const mapClassTextWidth = (text: string): number =>
-  [...text].reduce(
+  Array.from(text).reduce(
     (...[sum, char]) =>
       sum + (isWideChar(char) ? MAP_CLASS.charWide : MAP_CLASS.charNarrow),
     0,
@@ -3683,7 +3694,7 @@ export const renderMapClassMembers = ({
   const toggle =
     count === 0
       ? ""
-      : `<button class="map-class-toggle" type="button" data-node-toggle="${escapeHtml(node.id)}" aria-expanded="${!collapsed}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg("chevron-down")}</button>`;
+      : `<button class="map-class-toggle" type="button" data-node-toggle="${escapeHtml(node.id)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg("chevron-down")}</button>`;
   if (collapsed || count === 0) return { toggle, members: "", tips: "" };
   const tips = createTips(id ?? `map-class-${node.id}`);
   const attributes = node.members.filter((member) => !member.method);
@@ -3695,7 +3706,7 @@ export const renderMapClassMembers = ({
     items: MapClassNode["members"];
     top: number;
   }): string =>
-    `<div class="map-class-members" role="list" style="top:${top}px;grid-template-rows:${items.map((member) => `${classRowHeight(member.lines)}px`).join(" ")}">${items.map((member) => renderMapClassMember({ args: { node, collapsed, id, notes, annotations, ownerPrefix, hints }, context: { member, tips } })).join("")}</div>`;
+    `<div class="map-class-members" role="list" style="top:${String(top)}px;grid-template-rows:${items.map((member) => `${String(classRowHeight(member.lines))}px`).join(" ")}">${items.map((member) => renderMapClassMember({ args: { node, collapsed, id, notes, annotations, ownerPrefix, hints }, context: { member, tips } })).join("")}</div>`;
   const second =
     MAP_CLASS.head +
     attributes.reduce(
@@ -3746,7 +3757,7 @@ const classEndPath = ({
   ];
   const { endLength: length, endHalf: half } = MAP_CLASS;
   const fmt = ([x, y]: Point) =>
-    `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
+    `${String(Math.round(x * 10) / 10)} ${String(Math.round(y * 10) / 10)}`;
   if (shape === "triangle") {
     const base = along(length);
     return `M${fmt(tip)}L${fmt(side({ base, k: half }))}L${fmt(side({ base, k: -half }))}Z`;
@@ -3974,7 +3985,7 @@ export const renderMapClassEnds = ({
       ];
     }),
   ];
-  return `<svg class="map-class-ends" width="${layout.width}" height="${layout.height}" aria-hidden="true">${parts.join("")}</svg>`;
+  return `<svg class="map-class-ends" width="${String(layout.width)}" height="${String(layout.height)}" aria-hidden="true">${parts.join("")}</svg>`;
 };
 
 /** 部品『mapのクラス図』の引数。`layout` の線は `attachMapFlow` が `spreadWireEnds` で端を並べた線 */
@@ -4036,7 +4047,7 @@ export const renderMapClassDiagram = ({
       annotations: memberNotes(annotations),
       ownerPrefix: noteOwnerPrefix(idArg),
       hints,
-      id: `${id}-class-${index}`,
+      id: `${id}-class-${String(index)}`,
     });
     const annotation =
       node.annotation === undefined
@@ -4744,10 +4755,10 @@ const mindmapStyle = ({
     ? colorVar({ name: placed.color, tone: "bg" })
     : undefined;
   return [
-    `left:${placed.x}px`,
-    `top:${placed.y}px`,
-    `width:${placed.width}px`,
-    `min-height:${placed.height}px`,
+    `left:${String(placed.x)}px`,
+    `top:${String(placed.y)}px`,
+    `width:${String(placed.width)}px`,
+    `min-height:${String(placed.height)}px`,
     color === undefined ? "" : `--map-mindmap-color:${color}`,
     fill === undefined ? "" : `--map-mindmap-fill:${fill}`,
   ]
@@ -4768,7 +4779,7 @@ const mindmapToggle = ({
   if (!placed.hasChildren) return "";
   const closed = context.args.collapsed.includes(item.stateKey);
   const label = closed
-    ? `${item.label}の子孫 ${placed.descendants} 件を開く`
+    ? `${item.label}の子孫 ${String(placed.descendants)} 件を開く`
     : `${item.label}の子孫を閉じる`;
   return `<button class="map-mindmap-toggle" type="button" data-mindmap-toggle="${escapeHtml(item.stateKey)}" aria-expanded="${closed ? "false" : "true"}" aria-label="${escapeHtml(label)}">${iconSvg(closed ? "chevron-right" : "chevron-down")}</button>`;
 };
@@ -4784,7 +4795,7 @@ const mindmapCount = ({
   placed: MindmapPlacement;
 }): string =>
   placed.hasChildren && context.args.collapsed.includes(item.stateKey)
-    ? `<span class="map-mindmap-count" aria-hidden="true">${placed.descendants}</span>`
+    ? `<span class="map-mindmap-count" aria-hidden="true">${String(placed.descendants)}</span>`
     : "";
 
 /** 項目 1 つ。項目の `div` はフォーカスを受けず、全体を覆う押せる要素を先頭に入れ、開閉のボタン・名前・説明のマーカーをその兄弟にする */
@@ -4867,13 +4878,13 @@ export const renderMapMindmap = ({
   const branches = tree.curves
     .map(
       (curve) =>
-        `<path class="map-mindmap-branch${mindmapDim({ context, key: curve.to })}" data-branch="${escapeHtml(`${curve.from}->${curve.to}`)}" aria-hidden="true" d="${curve.d}"${curve.color === undefined ? "" : ` style="--map-mindmap-color:${colorVar({ name: curve.color })}"`}></path>`,
+        `<path class="map-mindmap-branch${mindmapDim({ context, key: curve.to })}" data-branch="${escapeHtml(`${curve.from}->${curve.to}`)}" aria-hidden="true" d="${curve.d}"${curve.color === undefined ? "" : ` style="--map-mindmap-color:${String(colorVar({ name: curve.color }))}"`}></path>`,
     )
     .join("");
   const items = tree.items
     .map((placed) => renderMindmapItem({ context, placed }))
     .join("");
-  const html = `<svg class="mdmark-diagram-wires map-mindmap-branches" data-arrange="${arrange}" width="${tree.width}" height="${tree.height}" aria-hidden="true">${branches}</svg>${items}`;
+  const html = `<svg class="mdmark-diagram-wires map-mindmap-branches" data-arrange="${arrange}" width="${String(tree.width)}" height="${String(tree.height)}" aria-hidden="true">${branches}</svg>${items}`;
   return {
     html,
     tips: `${markTipTerms({ tips: context.tips.html(), terms })}${context.marker.tips.html()}`,
@@ -4963,7 +4974,8 @@ const axisGridItemKept = ({
     }
     case "journey":
       return [key];
-    default:
+    case "block":
+    case "gantt":
       return [
         key,
         ...grid.links.flatMap((link) =>
@@ -5112,7 +5124,7 @@ const axisGridInfo = ({
 const axisGridName = (item: AxisGridItem): string => {
   if (item.label !== "") return item.label;
   if (item.id !== undefined) return item.id;
-  return `commit ${item.order}`;
+  return `commit ${String(item.order)}`;
 };
 
 /** 項目の押せる要素。`hints` がオフで注記を持てば、持ち主の `id` を付ける */
@@ -5152,14 +5164,14 @@ const axisGridStyle = ({
     painted:
       item?.id === undefined
         ? undefined
-        : context.args.grid.styles?.nodes[item.id],
+        : context.args.grid.styles.nodes[item.id],
     changed: false,
   });
   return [
-    `left:${placed.x}px`,
-    `top:${placed.y}px`,
-    `width:${placed.width}px`,
-    `height:${placed.height}px`,
+    `left:${String(placed.x)}px`,
+    `top:${String(placed.y)}px`,
+    `width:${String(placed.width)}px`,
+    `height:${String(placed.height)}px`,
     color === undefined ? "" : `--map-axis-color:${color}`,
     fill === undefined ? "" : `--map-axis-fill:${fill}`,
     ...(
@@ -5199,7 +5211,7 @@ const renderAxisGridCollapsed = ({
   const section = context.sections.get(placed.stateKey);
   if (!section) return "";
   const unit = AXIS_GRID_UNITS[context.args.grid.kind];
-  const count = `（${unit} ${placed.count ?? section.members.length} 件）`;
+  const count = `（${unit} ${String(placed.count ?? section.members.length)} 件）`;
   const members = section.members.flatMap((order) => {
     const item = context.args.grid.items[order - 1];
     return item ? [item.stateKey] : [];
@@ -5295,7 +5307,7 @@ const axisGridFrameTitle = ({
   const pressed =
     (selected?.kind === "item" && selected.key === section.stateKey) ||
     pair === section.stateKey;
-  return `<button class="map-axis-frame-title map-axis-frame-select" type="button" data-map-section-select="${escapeHtml(section.stateKey)}" aria-pressed="${pressed}">${label}</button>`;
+  return `<button class="map-axis-frame-title map-axis-frame-select" type="button" data-map-section-select="${escapeHtml(section.stateKey)}" aria-pressed="${String(pressed)}">${label}</button>`;
 };
 
 /** section の見出しの行・枠と入れ子のブロックの枠 */
@@ -5311,10 +5323,10 @@ const renderAxisGridFrame = ({
   const color = colorVar({ name: frame.color });
   const fill = colorVar({ name: frame.color, tone: "bg" });
   const style = [
-    `left:${frame.x}px`,
-    `top:${frame.y}px`,
-    `width:${frame.width}px`,
-    `height:${frame.height}px`,
+    `left:${String(frame.x)}px`,
+    `top:${String(frame.y)}px`,
+    `width:${String(frame.width)}px`,
+    `height:${String(frame.height)}px`,
     color === undefined ? "" : `--map-axis-color:${color}`,
     fill === undefined ? "" : `--map-axis-fill:${fill}`,
   ]
@@ -5333,7 +5345,7 @@ const renderAxisGridGrips = (context: AxisGridContext): string => {
     .map((placed) => {
       const section = context.sections.get(placed.stateKey);
       if (!section) return "";
-      return `<div class="map-axis-grip" style="left:${placed.x}px;top:${placed.y - 30}px">${renderAxisGridControls({ context, section })}</div>`;
+      return `<div class="map-axis-grip" style="left:${String(placed.x)}px;top:${String(placed.y - 30)}px">${renderAxisGridControls({ context, section })}</div>`;
     })
     .join("");
 };
@@ -5345,8 +5357,8 @@ const renderAxisGridLabels = (context: AxisGridContext): string => {
   const ticks = layout.ticks
     .map((tick) =>
       grid.kind === "gantt"
-        ? `<span class="map-axis-tick${tick.weekend ? " map-axis-weekend" : ""}" aria-hidden="true" style="left:${tick.x - 14}px;top:${tick.y - 8}px">${escapeHtml(String(Number(tick.value.slice(8))))}</span>`
-        : `<span class="map-axis-score" aria-hidden="true" style="left:${tick.x}px;top:${tick.y - 8}px">${escapeHtml(tick.value)}</span>`,
+        ? `<span class="map-axis-tick${tick.weekend ? " map-axis-weekend" : ""}" aria-hidden="true" style="left:${String(tick.x - 14)}px;top:${String(tick.y - 8)}px">${escapeHtml(String(Number(tick.value.slice(8))))}</span>`
+        : `<span class="map-axis-score" aria-hidden="true" style="left:${String(tick.x)}px;top:${String(tick.y - 8)}px">${escapeHtml(tick.value)}</span>`,
     )
     .join("");
   const placed = layout.items.filter((item) => item.shape !== "collapsed");
@@ -5371,7 +5383,7 @@ const axisGridLabel = ({
   const dim = axisGridDim({ context, keys: [item.stateKey] });
   const detail = item.detail;
   if (detail.kind === "gantt")
-    return `<span class="map-axis-name${dim}" aria-hidden="true" style="left:${layout.ticks.length === 0 ? 0 : 40}px;top:${placed.y + placed.height / 2 - 9}px">${escapeHtml(item.label)}</span>`;
+    return `<span class="map-axis-name${dim}" aria-hidden="true" style="left:${String(layout.ticks.length === 0 ? 0 : 40)}px;top:${String(placed.y + placed.height / 2 - 9)}px">${escapeHtml(item.label)}</span>`;
   if (detail.kind === "gitGraph") {
     const caption =
       detail.source !== undefined
@@ -5380,21 +5392,21 @@ const axisGridLabel = ({
     const text =
       caption === ""
         ? ""
-        : `<span class="map-axis-caption${dim}" aria-hidden="true" style="left:${placed.x + placed.width / 2 - 44}px;top:${placed.y + placed.height + 4}px">${escapeHtml(caption)}</span>`;
+        : `<span class="map-axis-caption${dim}" aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 44)}px;top:${String(placed.y + placed.height + 4)}px">${escapeHtml(caption)}</span>`;
     const tag =
       detail.tag === undefined
         ? ""
-        : `<span class="map-axis-tag${dim}" aria-hidden="true" style="left:${placed.x + placed.width / 2 - 36}px;top:${placed.y - 26}px">${escapeHtml(detail.tag)}</span>`;
+        : `<span class="map-axis-tag${dim}" aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 36)}px;top:${String(placed.y - 26)}px">${escapeHtml(detail.tag)}</span>`;
     return `${text}${tag}`;
   }
   if (detail.kind === "journey") {
     const dots = detail.actors
       .map(
         (name) =>
-          `<span class="map-axis-actor" data-actor="${grid.actors.indexOf(name) % 3}" title="${escapeHtml(name)}"></span>`,
+          `<span class="map-axis-actor" data-actor="${String(grid.actors.indexOf(name) % 3)}" title="${escapeHtml(name)}"></span>`,
       )
       .join("");
-    return `<span class="map-axis-task${dim}" aria-hidden="true" style="left:${placed.x + placed.width / 2 - 52}px;top:${layout.baseline}px"><span>${escapeHtml(item.label)}</span><span class="map-axis-actors">${dots}</span></span>`;
+    return `<span class="map-axis-task${dim}" aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 52)}px;top:${String(layout.baseline)}px"><span>${escapeHtml(item.label)}</span><span class="map-axis-actors">${dots}</span></span>`;
   }
   return "";
 };
@@ -5410,7 +5422,7 @@ const renderAxisGridBranches = (context: AxisGridContext): string =>
       const dim =
         context.args.selected?.kind === "branch" && !pressed ? " map-dim" : "";
       const color = colorVar({ name: lane.color });
-      return `<button class="map-axis-branch${dim}" type="button" data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${pressed}" style="left:${AXIS_GRID_LAYOUT.margin}px;top:${lane.y - 12}px${color === undefined ? "" : `;--map-axis-color:${color}`}">${escapeHtml(lane.key)}</button>`;
+      return `<button class="map-axis-branch${dim}" type="button" data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}">${escapeHtml(lane.key)}</button>`;
     })
     .join("");
 
@@ -5425,7 +5437,7 @@ const renderAxisGridWires = (context: AxisGridContext): string => {
     .filter((tick) => tick.weekend)
     .map(
       (tick) =>
-        `<rect class="map-axis-weekend-face" x="${tick.x - AXIS_GRID_LAYOUT.day / 2}" y="${tick.y + AXIS_GRID_LAYOUT.row / 2}" width="${AXIS_GRID_LAYOUT.day}" height="${Math.max(layout.height - tick.y - AXIS_GRID_LAYOUT.margin * 2, 0)}"></rect>`,
+        `<rect class="map-axis-weekend-face" x="${String(tick.x - AXIS_GRID_LAYOUT.day / 2)}" y="${String(tick.y + AXIS_GRID_LAYOUT.row / 2)}" width="${String(AXIS_GRID_LAYOUT.day)}" height="${String(Math.max(layout.height - tick.y - AXIS_GRID_LAYOUT.margin * 2, 0))}"></rect>`,
     )
     .join("");
   const lanes = layout.lanes
@@ -5451,9 +5463,9 @@ const renderAxisGridWires = (context: AxisGridContext): string => {
   const today =
     layout.today === undefined
       ? ""
-      : `<path class="map-axis-today" aria-hidden="true" d="M${layout.today} ${layout.baseline} V${layout.height - AXIS_GRID_LAYOUT.margin - AXIS_GRID_LAYOUT.row / 2}"></path>`;
+      : `<path class="map-axis-today" aria-hidden="true" d="M${String(layout.today)} ${String(layout.baseline)} V${String(layout.height - AXIS_GRID_LAYOUT.margin - AXIS_GRID_LAYOUT.row / 2)}"></path>`;
   const marker = `<defs><marker id="${context.args.id}-axis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"></path></marker></defs>`;
-  return `<svg class="mdmark-diagram-wires map-axis-wires" width="${layout.width}" height="${layout.height}" aria-hidden="true">${marker}${weekends}${lanes}${wires}${today}</svg>`;
+  return `<svg class="mdmark-diagram-wires map-axis-wires" width="${String(layout.width)}" height="${String(layout.height)}" aria-hidden="true">${marker}${weekends}${lanes}${wires}${today}</svg>`;
 };
 
 /** ブロック図の線のラベル。線より長いラベルは線の横に置き、`data-beside` を付ける */
@@ -5469,8 +5481,8 @@ const axisWireLabel = ({
   const dim = axisGridDim({ context, keys: [wire.from, wire.to] });
   const at = besideLabelAt({ points: pathPoints(wire.d), text: label.text });
   return at === undefined
-    ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${label.x - 28}px;top:${label.y - 20}px">${escapeHtml(label.text)}</span>`
-    : `<span class="map-axis-wire-label${dim}" data-beside aria-hidden="true" style="left:${at[0]}px;top:${at[1]}px">${escapeHtml(label.text)}</span>`;
+    ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${String(label.x - 28)}px;top:${String(label.y - 20)}px">${escapeHtml(label.text)}</span>`
+    : `<span class="map-axis-wire-label${dim}" data-beside aria-hidden="true" style="left:${String(at[0])}px;top:${String(at[1])}px">${escapeHtml(label.text)}</span>`;
 };
 
 /** ブロック図の線のラベルと、ガントチャートの今日の文字 */
@@ -5484,7 +5496,7 @@ const renderAxisGridWireLabels = (context: AxisGridContext): string => {
   const today =
     layout.today === undefined
       ? ""
-      : `<span class="map-axis-today-label" aria-hidden="true" style="left:${layout.today - 16}px;top:${layout.height - AXIS_GRID_LAYOUT.margin - AXIS_GRID_LAYOUT.row / 2}px">今日</span>`;
+      : `<span class="map-axis-today-label" aria-hidden="true" style="left:${String(layout.today - 16)}px;top:${String(layout.height - AXIS_GRID_LAYOUT.margin - AXIS_GRID_LAYOUT.row / 2)}px">今日</span>`;
   return `${labels}${today}`;
 };
 
@@ -5586,6 +5598,6 @@ export const renderMapAxisGridLegend = ({
   grid.actors
     .map((...[name, index]) => {
       const pressed = selected?.kind === "actor" && selected.key === name;
-      return `<li class="mdmark-diagram-legend-item"><button class="map-axis-legend" type="button" data-map-actor="${escapeHtml(name)}" aria-pressed="${pressed}"><span class="map-axis-actor" data-actor="${index % 3}" aria-hidden="true"></span>${escapeHtml(name)}</button></li>`;
+      return `<li class="mdmark-diagram-legend-item"><button class="map-axis-legend" type="button" data-map-actor="${escapeHtml(name)}" aria-pressed="${String(pressed)}"><span class="map-axis-actor" data-actor="${String(index % 3)}" aria-hidden="true"></span>${escapeHtml(name)}</button></li>`;
     })
     .join("");

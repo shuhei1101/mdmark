@@ -109,7 +109,7 @@ const inspectElement = (element: Element): InspectedElement => {
         .getAttributeNames()
         .map((name) => [name, element.getAttribute(name) ?? ""]),
     ),
-    text: element.textContent ?? "",
+    text: element.textContent,
     top: rect.top,
     height: rect.height,
     width: rect.width,

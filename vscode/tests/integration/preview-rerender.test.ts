@@ -1,10 +1,15 @@
 import * as assert from "node:assert";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import {
+  defined,
+  isString,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
-import { unchecked } from "../unchecked.ts";
+import { checked, portOf } from "../checked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   audit,
   blockAtTop,
@@ -61,8 +66,8 @@ const paragraphs = ({
   prefix: string;
   count: number;
 }): string[] => {
-  return Array.from({ length: count }, (...[_, index]) => [
-    `${prefix}-${index + 1} 段落の本文です。`,
+  return Array.from({ length: count }, (...[, index]) => [
+    `${prefix}-${String(index + 1)} 段落の本文です。`,
     "",
   ]).flat();
 };
@@ -131,7 +136,7 @@ const assertWithinHeadingA = async (top: number): Promise<void> => {
   const inset = await bandBottom();
   assert.ok(
     top < inset,
-    `見出し A の上端が見えている範囲の先頭より上に出ていない: ${top}（先頭 ${inset}）`,
+    `見出し A の上端が見えている範囲の先頭より上に出ていない: ${String(top)}（先頭 ${String(inset)}）`,
   );
 };
 
@@ -157,10 +162,10 @@ const B_HEADER_LINES = 6;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
 const sectionLines = (prefix: string): string[] => {
-  return Array.from({ length: SECTIONS }, (...[_, section]) => [
-    `## ${prefix} ${section + 1}`,
+  return Array.from({ length: SECTIONS }, (...[, section]) => [
+    `## ${prefix} ${String(section + 1)}`,
     "",
-    ...paragraphs({ prefix: `${prefix}${section + 1}`, count: 40 }),
+    ...paragraphs({ prefix: `${prefix}${String(section + 1)}`, count: 40 }),
   ]).flat();
 };
 
@@ -268,7 +273,7 @@ const selectTab = async ({
     condition: () => shown.visibleRanges[0]?.start.line === start,
     options: {
       message: () =>
-        `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+        `${editor.document.fileName} の見えている先頭が ${String(start)} 行に戻らない: ${String(shown.visibleRanges[0]?.start.line)}`,
     },
   });
 };
@@ -289,7 +294,9 @@ const replaceLine = async ({
   text: string;
 }): Promise<void> => {
   const range = editor.document.lineAt(line).range;
-  await editor.edit((builder) => builder.replace(range, text));
+  await editor.edit((builder) => {
+    builder.replace(range, text);
+  });
 };
 
 /** 設定ファイルを持たず注意書きを持つ Markdown でプレビューを開き、最初の描画を待つ */
@@ -352,11 +359,10 @@ suite("プレビューを再描画する", () => {
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
     assert.ok(sent[0]?.markdown.startsWith("# 見出し 3"));
-    const sentAt =
-      record.sentAt[record.sent.indexOf(unchecked<never>(sent[0]))] ?? 0;
+    const sentAt = record.sentAt[record.sent.indexOf(defined(sent[0]))] ?? 0;
     assert.ok(
       sentAt - lastEdit >= SETTING_DEFAULTS.updateDelayMs - TIMER_TOLERANCE_MS,
-      `最後の書き換えから ${sentAt - lastEdit} ms`,
+      `最後の書き換えから ${String(sentAt - lastEdit)} ms`,
     );
     await waitFor({
       condition: async () =>
@@ -489,9 +495,10 @@ suite("プレビューを再描画する", () => {
     const node = '[data-diagram="map"] .mdmark-diagram-node[data-node="doc"]';
     // 最後に送信した render の store の形状
     const lastShape = () =>
-      unchecked<{ kinds?: { store?: { shape?: string } } } | undefined>(
-        renders(record).at(-1)?.config.map,
-      )?.kinds?.store?.shape;
+      valueAt({
+        value: renders(record).at(-1)?.config.map,
+        path: ["kinds", "store", "shape"],
+      });
     // 実行
     await writeFixture({
       relative: "mdmark.config.yaml",
@@ -811,7 +818,7 @@ suite("プレビューを再描画する", () => {
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, bMarkdown());
-    assert.deepStrictEqual(render?.config.features, { callout: false });
+    assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
     assert.ok(
@@ -825,7 +832,7 @@ suite("プレビューを再描画する", () => {
     const renderIndex = sent.findIndex((message) => message.type === "render");
     assert.ok(
       zoomIndex >= 0 && zoomIndex < renderIndex,
-      `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
+      `zoom（${String(zoomIndex)}）が render（${String(renderIndex)}）より前に無い`,
     );
     await waitFor({
       condition: async () =>
@@ -915,7 +922,7 @@ suite("プレビューを再描画する", () => {
     });
     const render = renders(record).at(-1);
     assert.strictEqual(render?.markdown, after);
-    assert.strictEqual(render?.previous, undefined);
+    assert.strictEqual(render.previous, undefined);
     await waitFor({
       condition: () => record.panel.title === "プレビュー guide.md",
       options: {
@@ -1167,9 +1174,10 @@ suite("プレビューを再描画する", () => {
         vscode.Uri.file(join(workspaceDir(), "config", "libs", "my-lib.js")),
       )
       .toString();
-    const libraries = unchecked<Record<string, string>>(
-      renders(record)[0]?.config.libraries,
-    );
+    const libraries = checked({
+      value: renders(record)[0]?.config.libraries,
+      is: recordOf(isString),
+    });
     assert.strictEqual(libraries["my-lib"], expected);
     await waitFor({
       condition: async () =>
@@ -1279,7 +1287,7 @@ suite("プレビューを再描画する", () => {
       library.listen(0, "127.0.0.1", resolve),
     );
     try {
-      const origin = `http://127.0.0.1:${unchecked<AddressInfo>(library.address()).port}`;
+      const origin = `http://127.0.0.1:${String(portOf(library))}`;
       await writeFixture({
         relative: "guide.md",
         content: '# 見出し\n\n<!-- my-chart: {"label": "a"} -->\n',

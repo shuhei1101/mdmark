@@ -13,7 +13,7 @@ CONFIG_NAMES = ("project-index.yaml", "dev-docs.yaml")
 MAX_ARGV = 2
 
 
-def main():
+def main() -> None:
     if len(sys.argv) > MAX_ARGV:
         print("前提確認: failed")
         sys.exit(1)

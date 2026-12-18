@@ -245,9 +245,9 @@ test("test_long_caption", async () => {
 const readTallImage = async (id: string) => {
   const { page } = await open(id);
   await page.waitForFunction(() => {
-    const image = document.querySelector(
+    const image = document.querySelector<HTMLImageElement>(
       "figure.mdmark-image img",
-    ) as HTMLImageElement | null;
+    );
     return image?.complete === true && image.naturalWidth > 0;
   });
   return page.evaluate(() => {

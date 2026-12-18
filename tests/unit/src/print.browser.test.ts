@@ -195,7 +195,7 @@ test("test_attach_print_when_tree", async () => {
   await attachTracked({ root, isEnabled: () => true });
   const button = [
     ...root.querySelectorAll<HTMLElement>(".mdmark-tree-toggle"),
-  ].find((candidate) => candidate.textContent?.trim() === "src/");
+  ].find((candidate) => candidate.textContent.trim() === "src/");
   const list = button?.closest("li")?.querySelector<HTMLElement>(":scope > ul");
   expect(button?.getAttribute("aria-expanded")).toBe("false");
   // 実行

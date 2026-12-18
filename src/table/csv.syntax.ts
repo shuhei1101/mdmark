@@ -198,19 +198,19 @@ export const buildCsvTables = (state: StateCore): void => {
       mismatched.push(index + 1);
       return Array.from(
         { length: width },
-        (...[_, column]) => row[column] ?? "",
+        (...[, column]) => row[column] ?? "",
       );
     });
     const tokens = tableTokens({ state, fence: token, rows: fitted });
     if (mismatched.length === 0) {
       return tokens;
     }
-    const lines = mismatched.map((line) => `${line} 行目`).join("・");
+    const lines = mismatched.map((line) => `${String(line)} 行目`).join("・");
     return [
       warningBlock({
         state,
         warning: {
-          message: `CSV の ${lines}の列の数が、見出しの行の ${width} 列と違います。見出しの列の数にそろえて表示しています。`,
+          message: `CSV の ${lines}の列の数が、見出しの行の ${String(width)} 列と違います。見出しの列の数にそろえて表示しています。`,
         },
       }),
       ...tokens,

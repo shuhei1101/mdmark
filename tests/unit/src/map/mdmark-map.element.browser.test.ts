@@ -63,12 +63,12 @@ const createMap = (): MapElement => {
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
 const settled = async (element: HTMLElement): Promise<void> => {
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.querySelector('figure.mdmark-diagram[data-diagram="map"]') ??
         element.querySelector(".mdmark-notice"),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
 };
 
 /** 要素の中央をポインターで押す */
@@ -101,9 +101,9 @@ test("test_render_now", async () => {
   await loadElement();
   const element = createMap();
   const clicks = vi.fn();
-  element.addEventListener("mdmark-node-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-node-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   element.source = SOURCE;
   element.data = { version: 1, notes: { api: { text: "認証を受け持つ" } } };
   element.options = { title: "全体の構成" };
@@ -236,13 +236,14 @@ test("test_render_now_when_options_extended", async () => {
   const calls: Array<{ html: string; hooks: unknown }> = [];
   setPartModuleLoader({
     name: "map",
-    loader: async () => ({
-      ...map,
-      attachMap: (...args: Parameters<typeof map.attachMap>) => {
-        calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
-        return map.attachMap(...args);
-      },
-    }),
+    loader: () =>
+      Promise.resolve({
+        ...map,
+        attachMap: (...args: Parameters<typeof map.attachMap>) => {
+          calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
+          return map.attachMap(...args);
+        },
+      }),
   });
   const element = createMap();
   // 実行
@@ -280,12 +281,13 @@ test(
     element.options = { unsupported: "mermaid" };
     // 検証
     await vi.waitFor(
-      () =>
+      () => {
         expect(
           element.querySelector(
             'figure.mdmark-diagram[data-diagram="mermaid"]',
           ),
-        ).not.toBeNull(),
+        ).not.toBeNull();
+      },
       { timeout: MERMAID_WAIT_MS },
     );
     expect(element.querySelector(".mdmark-notice")).toBeNull();
@@ -354,9 +356,9 @@ test(
         { timeout: MERMAID_WAIT_MS },
       );
       expect(element.hasAttribute("data-fill")).toBe(true);
-      await vi.waitFor(() =>
-        expect(figure.hasAttribute("data-fill")).toBe(true),
-      );
+      await vi.waitFor(() => {
+        expect(figure.hasAttribute("data-fill")).toBe(true);
+      });
       expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
       expect(
         Math.abs(
@@ -371,9 +373,9 @@ test(
       // 実行: fill を省いて描き直す
       element.options = {};
       // 検証
-      await vi.waitFor(() =>
-        expect(element.hasAttribute("data-fill")).toBe(false),
-      );
+      await vi.waitFor(() => {
+        expect(element.hasAttribute("data-fill")).toBe(false);
+      });
     }
   },
   MERMAID_WAIT_MS * 2 + 5_000,

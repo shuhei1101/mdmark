@@ -34,7 +34,7 @@ export const mediaWidthKey = ({
 }: {
   index: number;
   src: string;
-}): string => `${index}:${src}`;
+}): string => `${String(index)}:${src}`;
 
 /** 動画の縦横の比（高さ ÷ 幅）。読み込んでいないときは描いた大きさから求める */
 const ratioOf = (video: HTMLVideoElement): number => {
@@ -74,7 +74,7 @@ export const attachMediaResize = ({
   const currentWidth = (): number => video.getBoundingClientRect().width;
   /** 変えた幅を図に当て、高さの上限より優先する印を付ける */
   const applyWidth = (width: number): void => {
-    figure.style.setProperty(WIDTH_PROPERTY, `${width}px`);
+    figure.style.setProperty(WIDTH_PROPERTY, `${String(width)}px`);
     figure.setAttribute(RESIZED_ATTRIBUTE, "");
   };
 

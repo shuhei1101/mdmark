@@ -4,13 +4,13 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
-import type { AddressInfo } from "node:net";
 import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import type { McpHttpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { portOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 
 /** HTTP の待ち受けを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -20,14 +20,16 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) =>
-            server.close(() => resolve()).closeAllConnections(),
-          ),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) => {
+          server
+            .close(() => {
+              resolve();
+            })
+            .closeAllConnections();
+        }),
+    ),
   );
 });
 
@@ -35,8 +37,12 @@ afterEach(async () => {
 const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(probe.address());
-  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  const port = portOf(probe);
+  await new Promise<void>((resolve) =>
+    probe.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 
@@ -54,7 +60,7 @@ const listen = async (
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  port = unchecked<AddressInfo>(server.address()).port;
+  port = portOf(server);
   return port;
 };
 
@@ -63,7 +69,9 @@ const createHandler = (): {
   handler: McpHttpHandler;
   fetch: ReturnType<typeof vi.fn>;
 } => {
-  const fetch = vi.fn(async () => new Response("ok", { status: 200 }));
+  const fetch = vi.fn(() =>
+    Promise.resolve(new Response("ok", { status: 200 })),
+  );
   return { handler: unchecked<McpHttpHandler>({ fetch }), fetch };
 };
 
@@ -133,23 +141,24 @@ test("test_to_request", async () => {
   const { toRequest } = await loadHttp();
   const port = await listen(async ({ req, res, port: listening }) => {
     const request = toRequest({ req, port: listening });
+    const body: unknown = await request.json();
     res.end(
       JSON.stringify({
         url: request.url,
         contentType: request.headers.get("content-type"),
-        body: await request.json(),
+        body,
       }),
     );
   });
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/mcp`, {
+  const response = await fetch(`http://127.0.0.1:${String(port)}/mcp`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: '{"a":1}',
   });
   // 検証
   expect(await response.json()).toEqual({
-    url: `http://127.0.0.1:${port}/mcp`,
+    url: `http://127.0.0.1:${String(port)}/mcp`,
     contentType: "application/json",
     body: { a: 1 },
   });
@@ -166,7 +175,7 @@ test("test_write_response", async () => {
     });
   });
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/`);
+  const response = await fetch(`http://127.0.0.1:${String(port)}/`);
   // 検証
   expect(response.status).toBe(202);
   expect(response.headers.get("x-a")).toBe("1");
@@ -189,10 +198,10 @@ test("test_run_serve", async () => {
     stdout: (line) => stdout.push(line),
     stderr: () => {},
   });
-  const url = `http://127.0.0.1:${port}/mcp`;
-  await vi.waitFor(() =>
-    expect(stdout.some((line) => line.includes(url))).toBe(true),
-  );
+  const url = `http://127.0.0.1:${String(port)}/mcp`;
+  await vi.waitFor(() => {
+    expect(stdout.some((line) => line.includes(url))).toBe(true);
+  });
   const client = new Client({ name: "test", version: "0.0.0" });
   await client.connect(new StreamableHTTPClientTransport(new URL(url)));
   // 実行

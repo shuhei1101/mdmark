@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
   createRoot,
@@ -289,7 +290,9 @@ test("test_save_tab_choice_when_storage_unavailable", async () => {
   const restore = blockLocalStorage();
   try {
     // 実行・検証
-    expect(() => saveTabChoice({ group: "os", name: "Windows" })).not.toThrow();
+    expect(() => {
+      saveTabChoice({ group: "os", name: "Windows" });
+    }).not.toThrow();
     expect(warn).toHaveBeenCalledTimes(1);
   } finally {
     restore();
@@ -368,7 +371,9 @@ test("test_reveal_tab_target_when_outside", async () => {
     throw new Error("見出しが無い");
   }
   // 実行・検証
-  expect(() => revealTabTarget(heading)).not.toThrow();
+  expect(() => {
+    revealTabTarget(heading);
+  }).not.toThrow();
   expect(selectedTitle({ root, index: 0 })).toBe("macOS");
 });
 
@@ -588,8 +593,8 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
 const overflowTablistHtml = (selected: number): string => {
   const buttons = Array.from(
     { length: 7 },
-    (...[_, index]) =>
-      `<button class="mdmark-tab" type="button" role="tab" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}" style="flex: none; width: 100px">第 ${index + 1} 章</button>`,
+    (...[, index]) =>
+      `<button class="mdmark-tab" type="button" role="tab" aria-selected="${String(index === selected)}" tabindex="${String(index === selected ? 0 : -1)}" style="flex: none; width: 100px">第 ${String(index + 1)} 章</button>`,
   ).join("");
   return `<div class="mdmark-tabs"><div class="mdmark-tablist" role="tablist" style="display: flex; flex-wrap: nowrap; overflow-x: auto; width: 320px; padding: 0">${buttons}</div></div>`;
 };
@@ -645,7 +650,7 @@ const tabAt = ({
 }): HTMLElement => {
   const tab = tablist.querySelectorAll<HTMLElement>('[role="tab"]')[index];
   if (!tab) {
-    throw new Error(`タブが無い: ${index}`);
+    throw new Error(`タブが無い: ${String(index)}`);
   }
   return tab;
 };
@@ -698,7 +703,9 @@ test("test_reveal_selected_tab_when_not_laid_out", async () => {
   holder.innerHTML = overflowTablistHtml(6);
   const tablist = tablistOf(holder);
   // 実行・検証
-  expect(() => revealSelectedTab(tablist)).not.toThrow();
+  expect(() => {
+    revealSelectedTab(tablist);
+  }).not.toThrow();
   expect(tablist.scrollLeft).toBe(0);
 });
 
@@ -732,18 +739,15 @@ test("test_reveal_selected_tab_when_last", async () => {
 test("test_attach_tablist_scroll", async () => {
   // 準備
   addStyles();
-  vi.spyOn(window, "matchMedia").mockImplementation(
-    (query: string) =>
-      ({
-        matches: query.includes("prefers-reduced-motion: reduce"),
-        media: query,
-        onchange: null,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        dispatchEvent: () => false,
-      }) satisfies MediaQueryList,
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    unchecked<MediaQueryList>({
+      matches: query.includes("prefers-reduced-motion: reduce"),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
   );
   const { attachTablistScroll } = await loadTabs();
   const root = createRootFromHtml(overflowTablistHtml(0));
@@ -818,8 +822,8 @@ test("test_attach_tablist_scroll_when_detached", async () => {
 const manyTabsHtml = (attribute: string): string => {
   const panels = Array.from(
     { length: 7 },
-    (...[_, index]) =>
-      `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${index + 1} 章 とても長いタブ名</p><p>第 ${index + 1} 章の中身</p></div>`,
+    (...[, index]) =>
+      `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${String(index + 1)} 章 とても長いタブ名</p><p>第 ${String(index + 1)} 章の中身</p></div>`,
   ).join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;
 };
@@ -836,7 +840,7 @@ const expectRevealedInWrap = ({
 }): void => {
   const tablist = lists[index];
   if (!tablist) {
-    throw new Error(`並びが無い: ${index}`);
+    throw new Error(`並びが無い: ${String(index)}`);
   }
   expect(tablist.parentElement?.classList.contains("mdmark-tablist-wrap")).toBe(
     true,

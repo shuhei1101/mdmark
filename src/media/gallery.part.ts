@@ -11,5 +11,5 @@ export const renderGallery = ({
   /** 画像の図の並びの HTML（`SLOT_MARKER` を指定できる） */
   body: string;
 }): string => {
-  return `<div class="mdmark-gallery" style="--mdmark-gallery-cols: ${cols}"><div class="mdmark-gallery-grid">${body}</div></div>`;
+  return `<div class="mdmark-gallery" style="--mdmark-gallery-cols: ${String(cols)}"><div class="mdmark-gallery-grid">${body}</div></div>`;
 };

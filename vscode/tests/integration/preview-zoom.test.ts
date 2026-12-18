@@ -1,7 +1,14 @@
 import * as assert from "node:assert";
 import { join } from "node:path";
 import * as vscode from "vscode";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
 import type { HostMessage } from "../../src/messages.ts";
+import { checked } from "../checked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   blockAtTop,
   blockAtTopMessage,
@@ -37,12 +44,12 @@ const QUIET_MS = 700;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown */
 const longDocument = (prefix = "セクション"): string =>
-  Array.from({ length: SECTIONS }, (...[_, section]) =>
+  Array.from({ length: SECTIONS }, (...[, section]) =>
     [
-      `## ${prefix} ${section + 1}`,
+      `## ${prefix} ${String(section + 1)}`,
       "",
-      ...Array.from({ length: 40 }, (...[_, paragraph]) => [
-        `${section + 1}-${paragraph + 1} 段落の本文です。`,
+      ...Array.from({ length: 40 }, (...[, paragraph]) => [
+        `${String(section + 1)}-${String(paragraph + 1)} 段落の本文です。`,
         "",
       ]).flat(),
     ].join("\n"),
@@ -65,7 +72,27 @@ const contributes = (): {
 } => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
-  return extension.packageJSON.contributes;
+  const manifest: unknown = extension.packageJSON;
+  return checked({
+    value: valueAt({ value: manifest, path: ["contributes"] }),
+    is: objectOf({
+      required: {
+        keybindings: arrayOf(
+          objectOf({ required: { command: isString, when: isString } }),
+        ),
+        menus: objectOf({
+          required: {
+            commandPalette: arrayOf(
+              objectOf({
+                required: { command: isString },
+                optional: { when: isString },
+              }),
+            ),
+          },
+        }),
+      },
+    }),
+  });
 };
 
 /** 送信した `zoom` */
@@ -85,7 +112,7 @@ const openLong = async (): Promise<{
   start: number;
 }> => {
   opened += 1;
-  const name = `long-${opened}.md`;
+  const name = `long-${String(opened)}.md`;
   await writeFixture({ relative: name, content: longDocument() });
   const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -131,7 +158,7 @@ const zoomTo = async ({
   await waitFor({
     condition: async () => (await previewZoomStyle()) === String(level),
     options: {
-      message: `描く先を包む要素の zoom が ${level} にならない`,
+      message: `描く先を包む要素の zoom が ${String(level)} にならない`,
     },
   });
 };
@@ -148,7 +175,7 @@ const assertZoomBeforeRender = ({
   const renderIndex = sent.findIndex((message) => message.type === "render");
   assert.ok(
     zoomIndex >= 0 && zoomIndex < renderIndex,
-    `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
+    `zoom（${String(zoomIndex)}）が render（${String(renderIndex)}）より前に無い`,
   );
   const zoom = sent[zoomIndex];
   assert.strictEqual(zoom?.type === "zoom" ? zoom.level : undefined, level);
@@ -273,7 +300,7 @@ suite("プレビューを拡大・縮小する", () => {
       editor.document.uri.toString(),
     );
     assert.strictEqual(
-      vscode.window.activeTextEditor?.viewColumn,
+      vscode.window.activeTextEditor.viewColumn,
       editor.viewColumn,
     );
     const palette = contributes().menus.commandPalette.filter((item) =>
@@ -295,7 +322,7 @@ suite("プレビューを拡大・縮小する", () => {
       condition: async () => (await previewZoomStyle()) === "3",
       options: {
         message: async () =>
-          `描く先を包む要素の zoom が 3 にならない: 送信した zoom ${JSON.stringify(zooms(record).map((zoom) => zoom.level))}、zoom の style ${await previewZoomStyle().catch((error: unknown) => String(error))}、保持した倍率 ${JSON.stringify(await readZoom())}`,
+          `描く先を包む要素の zoom が 3 にならない: 送信した zoom ${JSON.stringify(zooms(record).map((zoom) => zoom.level))}、zoom の style ${String(await previewZoomStyle().catch((error: unknown) => String(error)))}、保持した倍率 ${JSON.stringify(await readZoom())}`,
       },
     });
     // 実行・検証: 上限で拡大する
@@ -407,7 +434,7 @@ suite("プレビューを拡大・縮小する", () => {
     // 実行: パネルを閉じ、段階に無い 1.3 にして開き直す
     first.panel.dispose();
     await waitFor({
-      condition: async () => (await previewOpen()) === false,
+      condition: async () => !(await previewOpen()),
       options: {
         message: "パネルを閉じても mdmark.previewOpen が false にならない",
       },

@@ -142,8 +142,8 @@ test("test_pair_list_items", async () => {
   // 検証
   expect(rows.map((row) => row.kind)).toEqual(["same", "change", "del", "add"]);
   const texts = rows.map((row) => [
-    parse(row.before).textContent?.trim(),
-    parse(row.after).textContent?.trim(),
+    parse(row.before).textContent.trim(),
+    parse(row.after).textContent.trim(),
   ]);
   expect(texts).toEqual([
     ["読み込みは 1 回", "読み込みは 1 回"],

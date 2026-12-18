@@ -1,16 +1,12 @@
 import { expect, test } from "vitest";
-import type { MdmarkChartDefinition } from "../../../../src/diagram/definition.ts";
+import { chartDefinitionOf } from "../../../definitions.ts";
 import {
   ADDED_CHART_DEFINITIONS,
   INQUIRY_COUNT_TEXT,
   LENGTH_TIME_TEXT,
   REPLY_KIND_TEXT,
 } from "../../helpers/charts.ts";
-import {
-  parsed,
-  REPLY_TIME_TEXT,
-  STRENGTH_TEXT,
-} from "../../helpers/diagrams.ts";
+import { REPLY_TIME_TEXT, STRENGTH_TEXT } from "../../helpers/diagrams.ts";
 
 /** 定義の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDefinition = () => import("../../../../src/diagram/definition.ts");
@@ -29,7 +25,10 @@ test("test_parse_definition_json", async () => {
 test("test_parse_definition_json_when_unclosed", async () => {
   // 準備
   const { parseDefinitionJson } = await loadDefinition();
-  const keys = Array.from({ length: 9 }, (...[_, i]) => `  "k${i}": ${i},`);
+  const keys = Array.from(
+    { length: 9 },
+    (...[, i]) => `  "k${String(i)}": ${String(i)},`,
+  );
   const text = ["{", '  "title": "a",', ...keys, '  "label": "本文",'].join(
     "\n",
   );
@@ -66,7 +65,7 @@ test("test_read_definition_when_kind_unknown", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
   const definition = {
-    ...parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT),
+    ...chartDefinitionOf(REPLY_TIME_TEXT),
     type: "robot",
   };
   // 実行
@@ -86,7 +85,7 @@ test("test_read_definition_when_kind_unknown", async () => {
 test("test_read_definition_when_points_mismatch", async () => {
   // 準備
   const { readDefinition } = await loadDefinition();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
+  const definition = chartDefinitionOf(REPLY_TIME_TEXT);
   const staff = definition.series?.find((series) => series.name === "担当者");
   if (staff === undefined) {
     throw new Error("見本の系列「担当者」が無い");
@@ -213,14 +212,17 @@ test("test_read_definition_when_chart_series_too_many", async () => {
     x: { label: "横", ticks: ["a", "b"] },
     y: { label: "縦" },
     series: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
-      name: `系列${n}`,
+      name: `系列${String(n)}`,
       points: [n, n],
     })),
   };
   const sevenItems = {
     ...base,
     type: "donut",
-    items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `項目${n}`, value: n })),
+    items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+      name: `項目${String(n)}`,
+      value: n,
+    })),
   };
   // 実行
   const line = readDefinition({

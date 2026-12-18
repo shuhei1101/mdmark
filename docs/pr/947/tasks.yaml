@@ -1,0 +1,105 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 変更する関数のモジュール構成（docs/module/）が既にある
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 既存のコードの型と記載方法の修正で、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 挙動を変えないリファクタで、利用者の業務フローは変わらない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 画面の外観を変えない（判定フローチャート『モック要否』）
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の外観を変えない（判定フローチャート『モック要否』）
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: 挙動を変えないリファクタで、利用者の操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 画面の外観を変えない（判定フローチャート『モック要否』）
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データストアの構造は変わらない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: インターフェース定義設計
+    status: skipped
+    reason: 公開関数・CLI・MCP のツール・設定の引数と戻り値の型を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーの構成を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ぶ処理を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼ぶ処理を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 画面の部品の props・外観・操作を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: 画面の外観と操作を変えない（判定フローチャート『画面設計要否』）
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: require-await などの修正で関数の型（async・引数・戻り値）を変えるモジュール構成を docs/module/ から洗い出して修正する
+    updated_by: planner
+    updated_at: '2026-12-17T17:16:29.132268+00:00'
+  - process: ドキュメント修正
+    status: skipped
+    reason: 公開ドキュメントに記載した呼び出し方・型を変えない
+    updated_by: planner
+    updated_at: '2026-12-17T17:12:21.785530+00:00'
+  - process: 単体テスト作成
+    status: done
+    note: MOD-938-1 に追加した isString・isNumber・isBoolean・arrayOf・recordOf・orUndefined・objectOf の単体テストを追加し、writeThirdPartyLicenses の既存の単体テストの呼び出しを同期に書き換える
+    updated_by: planner
+    updated_at: '2026-12-17T17:31:16.177611+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:03:47.998360+00:00'
+  - process: 結合テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:54:40.694529+00:00'
+    note: 既存の結合テストの回帰の確認（計画書の結合テストの実行範囲の表の範囲）。新規の結合テストは追加しない

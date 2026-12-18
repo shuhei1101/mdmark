@@ -63,7 +63,7 @@ const joinKeyPath = (parts: Array<string | number>): string => {
   return parts
     .map((...[part, position]) =>
       typeof part === "number"
-        ? `[${part}]`
+        ? `[${String(part)}]`
         : position === 0
           ? part
           : `.${part}`,
@@ -108,7 +108,7 @@ const readYamlDocument = async ({
     const line = parseError.linePos?.[0].line ?? "?";
     const reason = parseError.message.split("\n")[0] ?? "";
     throw new CliError(
-      `${name} の ${line} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
+      `${name} の ${String(line)} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
     );
   }
   return { document, lineCounter };
@@ -135,7 +135,7 @@ const stepKeyPath = ({
     const item: unknown = node.items[part];
     if (item === undefined) {
       throw new CliError(
-        `${name} に ${key} がありません（${parent} は ${node.items.length} 要素です）。位置を 0〜${node.items.length - 1} で記載してください。`,
+        `${name} に ${key} がありません（${parent} は ${String(node.items.length)} 要素です）。位置を 0〜${String(node.items.length - 1)} で記載してください。`,
       );
     }
     const next = isNode(item) ? item : null;

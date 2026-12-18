@@ -1,6 +1,18 @@
 """NG の単語を置き換える。引数: ファイル...（--dry で差分の件数だけ出す）"""
 
-import re, sys, pathlib
+import functools
+import pathlib
+import re
+import sys
+from collections.abc import Callable
+from typing import NotRequired, TypedDict, cast
+
+import yaml
+
+type Match = re.Match[str]
+type Replacement = str | Callable[[Match], str]
+type Rule = tuple[re.Pattern[str], Replacement, bool]
+type ContextRule = tuple[re.Pattern[str], Callable[[Match], str]]
 
 K = "[㐀-鿿々]"
 NK = f"(?<!{K})"
@@ -257,9 +269,14 @@ PHRASES = [
 ]
 # 「見た目」は対応表の見る（見(?:る|た|て…)）に当たるため置き換える
 
+# 活用形の位置（GODAN の値・ROWS の値の並び）
+MIZEN, RENYO, SHUSHI, KATEI, ISHI, ONBIN = range(6)
+# 漢語の語幹とみなす最小の字数
+KANGO_MIN = 2
+
 # 2. 動詞の活用（語幹 → 置き換え先の語幹の作り）
 # 五段: (NG の語幹の字, 未然形の字, 新しい語) 新しい語は「する」動詞の語幹
-GODAN = {
+GODAN: dict[str, tuple[str, str, str, str, str, str, str | None]] = {
     "読": ("ま", "み", "む", "め", "も", "ん", None),  # 読む → 読み込む（五段のまま）
     "書": ("か", "き", "く", "け", "こ", "い", "記載"),
     "使": ("わ", "い", "う", "え", "お", "っ", "使用"),
@@ -324,7 +341,7 @@ ALLOW = [
     "通し番号",
 ]
 # 一段: NG の語幹 → 新しい「する」動詞の語幹
-ICHIDAN = {
+ICHIDAN: dict[str, str | None] = {
     "確かめ": "確認",
     "当て": "適用",
     "避け": "回避",
@@ -339,7 +356,7 @@ ICHIDAN = {
 }
 
 
-def suru(new, tail):
+def suru(new: str, tail: str) -> str:
     """「する」動詞の活用を返す。tail は元の活用語尾以降の文字列の先頭"""
     return new
 
@@ -391,7 +408,7 @@ ROWS = {
 }
 
 
-def conj_okosu(m):
+def conj_okosu(m: Match) -> str:
     form, rest = m.group("form"), m.group("rest")
     if form == "す":
         return "発生させる" + rest
@@ -406,155 +423,177 @@ def conj_okosu(m):
     return "発生させ" + rest
 
 
-def conj_naosu(m):
+# 直すの前の語と置き換え先の名詞（「読み直し」→「再読み込み」）
+NAOSU_FIXED = [
+    ("描", "き", "再描画"),
+    ("読み込", "み", "再読み込み"),
+    ("読", "み", "再読み込み"),
+    ("作", "り", "再作成"),
+]
+NAOSU_NOUNS = [
+    ("送り", "再送信"),
+    ("当て", "再適用"),
+    ("入れ", "再インストール"),
+    ("置き", "再配置"),
+    ("付け", "再付与"),
+    ("振り", "再割り当て"),
+    ("並べ", "並べ替え"),
+    ("選び", "再選択"),
+    ("呼び", "再呼び出し"),
+    ("開き", "再表示"),
+    ("決め", "再決定"),
+    ("閉じ", "再度の閉じ"),
+]
+
+
+def _is_noun_use(*, form: str, rest: str, after: str, closers: str) -> bool:
+    """「〜し直し」が名詞として使われているか（後ろが助詞・閉じ括弧・「まで」）"""
+    return form == "し" and (
+        (rest == "" and after in closers)
+        or (rest[:1] != "" and rest[:1] in "はのをがもでにと")
+        or rest.startswith("まで")
+    )
+
+
+def _is_kango(v: str) -> bool:
+    """漢字だけの 2 字以上の語か"""
+    return len(v) >= KANGO_MIN and not re.search("[ぁ-ん]", v)
+
+
+def _naosu_fixed(m: Match) -> str | None:
     v, i, form, rest = m.group("v"), m.group("i"), m.group("form"), m.group("rest")
-    if v.endswith("書") and i == "き":
-        return m.group(0)
-    for tail, ii, new in [
-        ("描", "き", "再描画"),
-        ("読み込", "み", "再読み込み"),
-        ("読", "み", "再読み込み"),
-        ("作", "り", "再作成"),
-    ]:
+    for tail, ii, new in NAOSU_FIXED:
         if v.endswith(tail) and i == ii:
             after = m.string[m.end() : m.end() + 1]
-            if form == "し" and (
-                rest == ""
-                and after in "はのをがも）」"
-                or rest[:1] != ""
-                and rest[:1] in "はのをがもでにと"
-                or rest.startswith("まで")
-            ):
+            if _is_noun_use(form=form, rest=rest, after=after, closers="はのをがも）」"):
                 return v[: -len(tail)] + new + rest
             return v[: -len(tail)] + conj_godan_new(new, form, rest, "さしすせそし")
-    idx = "さしすせそ".index(form)
-    if rest.startswith(("た", "て")) and form == "し":
-        idx = 5
-    after = m.string[m.end() : m.end() + 1]
-    if form == "し" and (
-        rest == ""
-        and after in "）」・はのをがも"
-        or rest[:1] != ""
-        and rest[:1] in "はのをがもでにと"
-        or rest.startswith("まで")
-    ):
-        key = v[-1] + i if i != "し" or re.search("[ぁ-ん]", v) or len(v) < 2 else v + i
-        for k, noun in [
-            ("送り", "再送信"),
-            ("当て", "再適用"),
-            ("入れ", "再インストール"),
-            ("置き", "再配置"),
-            ("付け", "再付与"),
-            ("振り", "再割り当て"),
-            ("並べ", "並べ替え"),
-            ("選び", "再選択"),
-            ("呼び", "再呼び出し"),
-            ("開き", "再表示"),
-            ("決め", "再決定"),
-            ("閉じ", "再度の閉じ"),
-        ]:
-            if key.endswith(k):
-                return (
-                    v[:-1] + noun + rest if len(v) > 1 and not v.startswith("読み") else noun + rest
-                )
-        if i == "し" and len(v) >= 2 and not re.search("[ぁ-ん]", v):
-            return "再" + v + rest
-    if (
-        i == "し" and len(v) >= 2 and not re.search("[ぁ-ん]", v)
-    ):  # 漢語 + し直す → もう一度 漢語する
-        return "もう一度" + v + suru_form(idx, rest)
-    if v == "同" or v.endswith("同"):
-        return m.group(0)
+    return None
+
+
+def _naosu_noun(m: Match) -> str | None:
+    v, i, rest = m.group("v"), m.group("i"), m.group("rest")
+    key = v[-1] + i if i != "し" or not _is_kango(v) else v + i
+    for k, noun in NAOSU_NOUNS:
+        if key.endswith(k):
+            return v[:-1] + noun + rest if len(v) > 1 and not v.startswith("読み") else noun + rest
+    if i == "し" and _is_kango(v):
+        return "再" + v + rest
+    return None
+
+
+def _naosu_again(*, v: str, i: str, idx: int, rest: str) -> str:
+    """V（連用形）+ 直す → もう一度 V"""
     pre = ""
     if not v.startswith("読み") and len(v) > 1 and not re.search("[ぁ-ん]", v):
         pre, v = v[:-1], v[-1]
     if i in ROWS:
-        row = ROWS[i]
-        out = row[idx]
-        if idx == 5 and i in "びぎ" and rest[:1] in "たて":
+        out = ROWS[i][idx]
+        if idx == ONBIN and i in "びぎ" and rest[:1] in "たて":
             rest = {"た": "だ", "て": "で"}[rest[0]] + rest[1:]
         return pre + "もう一度" + reword_segment(v + out + rest)
     # 一段（め・け・じ・え・せ・て）
     ichi = ["", "", "る", "れ", "よ", ""][idx]
-    if idx == 3 and not rest.startswith("ば"):
+    if idx == KATEI and not rest.startswith("ば"):
         ichi = "られ"
     return pre + "もう一度" + reword_segment(v + i + ichi + rest)
 
 
-def suru_form(idx, rest):
-    if idx == 0:
+def conj_naosu(m: Match) -> str:
+    v, i, form, rest = m.group("v"), m.group("i"), m.group("form"), m.group("rest")
+    if v.endswith("書") and i == "き":
+        return m.group(0)
+    fixed = _naosu_fixed(m)
+    if fixed is not None:
+        return fixed
+    idx = "さしすせそ".index(form)
+    if rest.startswith(("た", "て")) and form == "し":
+        idx = ONBIN
+    after = m.string[m.end() : m.end() + 1]
+    if _is_noun_use(form=form, rest=rest, after=after, closers="）」・はのをがも"):
+        noun = _naosu_noun(m)
+        if noun is not None:
+            return noun
+    if i == "し" and _is_kango(v):  # 漢語 + し直す → もう一度 漢語する
+        return "もう一度" + v + suru_form(idx, rest)
+    if v == "同" or v.endswith("同"):
+        return m.group(0)
+    return _naosu_again(v=v, i=i, idx=idx, rest=rest)
+
+
+def suru_form(idx: int, rest: str) -> str:
+    if idx == MIZEN:
         return (
             "さ" if rest.startswith(("れ", "せ")) else "せ" if rest.startswith("ず") else "し"
         ) + rest
-    if idx in (1, 5):
+    if idx in (RENYO, ONBIN):
         return "し" + rest
-    if idx == 2:
+    if idx == SHUSHI:
         return "する" + rest
-    if idx == 3:
+    if idx == KATEI:
         return ("すれ" if rest.startswith("ば") else "でき") + rest
     return "しよ" + rest
 
 
-def conj_godan_new(new, form, rest, row):
-    idx = row.index(form) if form in row[:5] else 5
-    if form == row[1] and rest.startswith(("た", "て")):
-        idx = 5
+def conj_godan_new(new: str, form: str, rest: str, row: str) -> str:
+    idx = row.index(form) if form in row[:ONBIN] else ONBIN
+    if form == row[RENYO] and rest.startswith(("た", "て")):
+        idx = ONBIN
     return new + suru_form(idx, rest)
 
 
-def conj_godan(m, override=None):
-    stem, form, rest = m.group("stem"), m.group("form"), m.group("rest") or ""
-    a, i, u, e, o, te, new = GODAN[stem]
-    if override is not None:
-        if override.endswith("込"):
-            row = [a, i, u, e, o, te]
-            idx = row.index(form)
-            if form == i and rest.startswith(("た", "て")):
-                idx = 5
-            if idx == 5 and rest[:1] in "たて":
-                rest = {"た": "だ", "て": "で"}[rest[0]] + rest[1:]
-            return override + "まみむめもん"[idx] + rest
-        new = override
-    if new is None and stem == "読":
-        return "読み込" + form + rest
-    if new is None:
-        return m.group(0)
+def _godan_override(*, row: list[str], form: str, rest: str, override: str) -> str:
+    """書く → 書き込む のように、五段の語幹を「込む」の五段にする"""
+    idx = row.index(form)
+    if form == row[RENYO] and rest.startswith(("た", "て")):
+        idx = ONBIN
+    if idx == ONBIN and rest[:1] in "たて":
+        rest = {"た": "だ", "て": "で"}[rest[0]] + rest[1:]
+    return override + "まみむめもん"[idx] + rest
+
+
+def _godan_suru(*, row: list[str], form: str, rest: str, new: str) -> str | None:
+    """五段の活用を「する」動詞の活用にする。当てはまらなければ None"""
+    a, i, u, e, o, te = row
     if form == a:
-        if rest.startswith("れ"):  # 受け身
+        # 受け身・使役は「さ」、「ず」は「せ」、「ない」は「し」
+        if rest.startswith(("れ", "せ")):
             return new + "さ" + rest
-        if rest.startswith("せ"):  # 使役
-            return new + "さ" + rest
-        if rest.startswith("ず"):
-            return new + "せ" + rest
-        return new + "し" + rest  # ない
-    if form == i or (form == te and te == i):
-        if rest.startswith("た") or rest.startswith("て"):
-            return new + "し" + rest
-        return new + "し" + rest  # 連用形（〜し、〜します）
+        return new + ("せ" if rest.startswith("ず") else "し") + rest
+    if form == i:
+        return new + "し" + rest  # 連用形（〜し、〜します・〜した・〜して）
     if form == te:  # 音便（ん・い・っ）+ だ/で/た/て
-        r = (
-            rest.replace("だ", "た", 1)
-            if rest.startswith("だ")
-            else rest.replace("で", "て", 1)
-            if rest.startswith("で")
-            else rest
-        )
-        return new + "し" + r
+        if rest.startswith("だ"):
+            rest = rest.replace("だ", "た", 1)
+        elif rest.startswith("で"):
+            rest = rest.replace("で", "て", 1)
+        return new + "し" + rest
     if form == u:
         return new + "する" + rest
     if form == e:
-        if rest.startswith("ば"):
-            return new + "すれ" + rest
-        return new + "でき" + rest  # 可能（〜める・〜めない）
+        return new + ("すれ" if rest.startswith("ば") else "でき") + rest  # 可能（〜める）
     if form == o:
         return new + "しよ" + rest
-    return m.group(0)
+    return None
+
+
+def conj_godan(m: Match, override: str | None = None) -> str:
+    stem, form, rest = m.group("stem"), m.group("form"), m.group("rest") or ""
+    *row, new = GODAN[stem]
+    if override is not None:
+        if override.endswith("込"):
+            return _godan_override(row=row, form=form, rest=rest, override=override)
+        new = override
+    if new is None:
+        return "読み込" + form + rest if stem == "読" else m.group(0)
+    converted = _godan_suru(row=row, form=form, rest=rest, new=new)
+    return m.group(0) if converted is None else converted
 
 
 VERB_TAILS = ("る", "た", "て", "な", "ず", "ま", "られ", "させ", "よう", "れば", "ろ")
 
 
-def conj_ichidan(m):
+def conj_ichidan(m: Match) -> str:
     stem, rest = m.group("stem"), m.group("rest")
     new = ICHIDAN[stem]
     before = m.string[max(0, m.start() - 1) : m.start()]
@@ -589,18 +628,26 @@ def conj_ichidan(m):
     return new + "し" + rest  # 連用形（〜め、）
 
 
-def build():
-    rules = []
-    for old, new in PHRASES:
-        rules.append((re.compile(re.escape(old)), new, True))
+def _naosu_index(m: Match) -> int:
+    """し直す の「し直」の後ろの字の活用形の位置"""
+    form, rest = m.group("form"), m.group("rest")
+    if form == "し" and rest.startswith(("た", "て")):
+        return ONBIN
+    return "さしすせそ".index(form)
 
-    # カタカナ + し直す → もう一度 カタカナ する
-    def _kata_naosu(m):
-        form, rest = m.group("form"), m.group("rest")
-        idx = "さしすせそ".index(form)
-        if form == "し" and rest.startswith(("た", "て")):
-            idx = 5
-        return "もう一度" + m.group("w") + suru_form(idx, rest)
+
+def _kata_naosu(m: Match) -> str:
+    """カタカナ + し直す → もう一度 カタカナ する"""
+    return "もう一度" + m.group("w") + suru_form(_naosu_index(m), m.group("rest"))
+
+
+def _ascii_naosu(m: Match) -> str:
+    """`mount` し直す → もう一度 `mount` する"""
+    return "もう一度 " + m.group("w") + " " + suru_form(_naosu_index(m), m.group("rest"))
+
+
+def build() -> list[Rule]:
+    rules: list[Rule] = [(re.compile(re.escape(old)), new, True) for old, new in PHRASES]
 
     rules.append(
         (
@@ -609,14 +656,6 @@ def build():
             True,
         )
     )
-
-    # `mount` し直す → もう一度 `mount` する
-    def _ascii_naosu(m):
-        form, rest = m.group("form"), m.group("rest")
-        idx = "さしすせそ".index(form)
-        if form == "し" and rest.startswith(("た", "て")):
-            idx = 5
-        return "もう一度 " + m.group("w") + " " + suru_form(idx, rest)
 
     rules.append(
         (
@@ -629,23 +668,17 @@ def build():
     )
     # 効く → 有効になる
     rules.append(
-        (re.compile(NK + "効か(?P<a>ない|ず|なか)"), lambda m: "有効になら" + m.group("a"))
+        (re.compile(NK + "効か(?P<a>ない|ず|なか)"), lambda m: "有効になら" + m.group("a"), False)
     )
-    rules.append((re.compile(NK + "効く"), "有効になる"))
-    rules.append((re.compile(NK + "効い(?P<r>[たて])"), lambda m: "有効になっ" + m.group("r")))
-    rules.append((re.compile(NK + "効き"), "有効になり"))
-    # 文脈で置き換え先を変える動詞（行全体に先に当てる。build_context が持つ）
-    for ctx, stem, new in []:
-        rules.append(
-            (
-                re.compile(
-                    f"(?P<ctx>{ctx})(?P<stem>{re.escape(stem)})(?P<form>[{''.join(sorted(set(GODAN[stem][:6])))}])(?P<rest>[ぁ-ん]{{0,3}})"
-                ),
-                (lambda new: lambda m: m.group("ctx") + conj_godan(m, new))(new),
-            )
-        )
+    rules.append((re.compile(NK + "効く"), "有効になる", False))
+    rules.append(
+        (re.compile(NK + "効い(?P<r>[たて])"), lambda m: "有効になっ" + m.group("r"), False)
+    )
+    rules.append((re.compile(NK + "効き"), "有効になり", False))
     # 起こす → 発生させる
-    rules.append((re.compile(NK + "起こ(?P<form>[さしすせそ])(?P<rest>[ぁ-ん]{0,3})"), conj_okosu))
+    rules.append(
+        (re.compile(NK + "起こ(?P<form>[さしすせそ])(?P<rest>[ぁ-ん]{0,3})"), conj_okosu, False)
+    )
     # V（連用形）+ 直す → もう一度 V
     rules.append(
         (
@@ -656,27 +689,33 @@ def build():
             True,
         )
     )
-    for stem, (a, i, u, e, o, te, new) in sorted(GODAN.items(), key=lambda kv: -len(kv[0])):
+    for stem, (*row, _new) in sorted(GODAN.items(), key=lambda kv: -len(kv[0])):
         if stem == "写":
             continue
-        forms = "".join(sorted(set([a, i, u, e, o, te])))
+        forms = "".join(sorted(set(row)))
         rules.append(
             (
                 re.compile(
                     NK + f"(?P<stem>{re.escape(stem)})(?P<form>[{forms}])(?P<rest>[ぁ-ん]{{0,3}})"
                 ),
                 conj_godan,
+                False,
             )
         )
     for stem in sorted(ICHIDAN, key=len, reverse=True):
         rules.append(
-            (re.compile(NK + f"(?P<stem>{re.escape(stem)})(?P<rest>[ぁ-ん]{{0,4}})"), conj_ichidan)
+            (
+                re.compile(NK + f"(?P<stem>{re.escape(stem)})(?P<rest>[ぁ-ん]{{0,4}})"),
+                conj_ichidan,
+                False,
+            )
         )
     # 見る（確認する）
     rules.append(
         (
             re.compile(NK + "見(?P<rest>(?:る|た|て|ない|ず|ま|れ|よう)[ぁ-ん]{0,3})"),
             lambda m: conj_ichidan_new("確認", m.group("rest")),
+            False,
         )
     )
     # 名詞
@@ -692,7 +731,7 @@ def build():
         ("写し", "コピー"),
         ("を行う", "をする"),
     ]:
-        rules.append((re.compile(NK + re.escape(old)), new))
+        rules.append((re.compile(NK + re.escape(old)), new, False))
     for old, new in [
         ("揃う", "一致する"),
         ("揃って", "一致して"),
@@ -701,7 +740,7 @@ def build():
         ("揃わず", "一致せず"),
         ("揃い", "一致し"),
     ]:
-        rules.append((re.compile(NK + re.escape(old)), new))
+        rules.append((re.compile(NK + re.escape(old)), new, False))
     for ch, new in [
         ("印", "マーカー"),
         ("版", "バージョン"),
@@ -712,11 +751,11 @@ def build():
         ("形", "構造"),
         ("語", "単語"),
     ]:
-        rules.append((re.compile(NK + ch + f"(?!{K})"), new))
+        rules.append((re.compile(NK + ch + f"(?!{K})"), new, False))
     return rules
 
 
-def conj_ichidan_new(new, rest):
+def conj_ichidan_new(new: str, rest: str) -> str:
     for a, b in [
         ("られ", "され"),
         ("る", "する"),
@@ -736,15 +775,34 @@ def conj_ichidan_new(new, rest):
 RULES = build()
 
 
-def build_context():
-    out = []
+def _context_godan(m: Match, *, new: str) -> str:
+    return m.group("ctx") + conj_godan(m, new)
+
+
+def _context_replace(
+    m: Match, *, new: Callable[[Match], str], hits: set[int], prot: set[int]
+) -> str:
+    stem = m.start("stem")
+    if (
+        allowed(m.string, stem)
+        or stem not in hits
+        or stem in prot
+        or m.string[m.end() : m.end() + 1] == "先"
+        or m.string[m.end("form") : m.end("form") + 1] == "先"
+    ):
+        return m.group(0)
+    return new(m)
+
+
+def build_context() -> list[ContextRule]:
+    out: list[ContextRule] = []
     for ctx, stem, new in CONTEXT:
         out.append(
             (
                 re.compile(
                     f"(?P<ctx>{ctx})(?P<stem>{re.escape(stem)})(?P<form>[{''.join(sorted(set(GODAN[stem][:6])))}])(?P<rest>[ぁ-ん]{{0,3}})"
                 ),
-                (lambda new: lambda m: m.group("ctx") + conj_godan(m, new))(new),
+                functools.partial(_context_godan, new=new),
             )
         )
     return out
@@ -760,29 +818,39 @@ SKIP_KEYS = re.compile(
 )
 
 
-def allowed(text, s):
+def allowed(text: str, s: int) -> bool:
     return any(text.startswith(a, k) for a in ALLOW for k in range(max(0, s - len(a) + 1), s + 1))
 
 
-import yaml as _yaml
+class _WordListEntry(TypedDict):
+    ng: str
+    pattern: NotRequired[str]
+    allow: NotRequired[list[str]]
 
-_WL = _yaml.safe_load(
-    open(
-        "/mnt/c/Users/shuhe/repo/knowledge/.claude/worktrees/develop/docs/word-list/word-list-ai-slop.yaml",
-        encoding="utf-8",
-    )
+
+class _WordList(TypedDict):
+    entries: list[_WordListEntry]
+
+
+_WL = cast(
+    "_WordList",
+    yaml.safe_load(
+        pathlib.Path(
+            "/mnt/c/Users/shuhe/repo/knowledge/.claude/worktrees/develop/docs/word-list/word-list-ai-slop.yaml"
+        ).read_text(encoding="utf-8")
+    ),
 )
 _WLR = [
     (
-        re.compile(e["pattern"]) if e.get("pattern") else re.compile(re.escape(e["ng"])),
-        e.get("allow") or [],
+        re.compile(e["pattern"]) if "pattern" in e else re.compile(re.escape(e["ng"])),
+        e.get("allow", []),
     )
     for e in _WL["entries"]
 ]
 
 
-def hit_positions(t):
-    hits = set()
+def hit_positions(t: str) -> set[int]:
+    hits: set[int] = set()
     for pat, al in _WLR:
         for m in pat.finditer(t):
             st = m.start()
@@ -792,12 +860,12 @@ def hit_positions(t):
     return hits
 
 
-def reword_segment(t):
+def reword_segment(t: str) -> str:
     for rule in RULES:
-        pat, new = rule[0], rule[1]
-        phrase = len(rule) > 2
-        out, last = [], 0
-        hits = None if phrase else hit_positions(t)
+        pat, new, phrase = rule
+        out: list[str] = []
+        last = 0
+        hits = set[int]() if phrase else hit_positions(t)
         for m in pat.finditer(t):
             if "form" in pat.groupindex and "i" in pat.groupindex:
                 pos = m.start("form") - 1  # 〜直す の「直」
@@ -813,12 +881,12 @@ def reword_segment(t):
     return t
 
 
-def reword_line(line):
+def reword_line(line: str) -> str:
     if SKIP_KEYS.match(line):
         return line
 
-    def protected():
-        ps = set()
+    def protected() -> set[int]:
+        ps: set[int] = set()
         for pm in PROTECT.finditer(line):
             ps.update(range(pm.start(), pm.end()))
         return ps
@@ -837,21 +905,14 @@ def reword_line(line):
             line,
         )
     for pat, new in CONTEXT_RULES:
-        hits = hit_positions(line)
-        prot = protected()
         line = pat.sub(
-            lambda m: (
-                m.group(0)
-                if allowed(m.string, m.start("stem"))
-                or m.start("stem") not in hits
-                or m.start("stem") in prot
-                or m.string[m.end() : m.end() + 1] == "先"
-                or m.string[m.end("form") : m.end("form") + 1] == "先"
-                else new(m)
+            functools.partial(
+                _context_replace, new=new, hits=hit_positions(line), prot=protected()
             ),
             line,
         )
-    parts, last = [], 0
+    parts: list[str] = []
+    last = 0
     for m in PROTECT.finditer(line):
         parts.append(reword_segment(line[last : m.start()]))
         parts.append(m.group(0))
@@ -860,14 +921,15 @@ def reword_line(line):
     return "".join(parts)
 
 
-def main():
+def main() -> None:
     dry = "--dry" in sys.argv
     for f in [a for a in sys.argv[1:] if a != "--dry"]:
         p = pathlib.Path(f)
         src = p.read_text(encoding="utf-8")
         lines = src.split("\n")
         in_skip_list = False
-        out = []
+        indent = 0
+        out: list[str] = []
         for ln in lines:
             if re.match(r"^\s*(?:callers|refs|related|tests|test_files)\s*:\s*$", ln):
                 in_skip_list = True
@@ -884,7 +946,9 @@ def main():
         if dst != src and not dry:
             p.write_text(dst, encoding="utf-8")
         if dst != src:
-            print(sum(1 for a, b in zip(src.split("\n"), dst.split("\n")) if a != b), f)
+            print(
+                sum(1 for a, b in zip(src.split("\n"), dst.split("\n"), strict=False) if a != b), f
+            )
 
 
 if __name__ == "__main__":

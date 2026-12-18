@@ -141,7 +141,7 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
         target: { img, caption },
       });
       if (count) {
-        count.textContent = `${index + 1} / ${items.length}`;
+        count.textContent = `${String(index + 1)} / ${String(items.length)}`;
       }
       if (prev) {
         prev.disabled = index <= 0;
@@ -158,8 +158,8 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
             return;
           }
           const size = { width: img.naturalWidth, height: img.naturalHeight };
-          img.style.width = `${size.width}px`;
-          img.style.height = `${size.height}px`;
+          img.style.width = `${String(size.width)}px`;
+          img.style.height = `${String(size.height)}px`;
           zoom = attachZoom({
             viewport: stage,
             content: img,
@@ -202,11 +202,27 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
       }
     };
 
-    prev?.addEventListener("click", () => go(-1), { signal });
-    next?.addEventListener("click", () => go(1), { signal });
-    dialog
-      .querySelector('[data-tool="close"]')
-      ?.addEventListener("click", () => dialog.close(), { signal });
+    prev?.addEventListener(
+      "click",
+      () => {
+        go(-1);
+      },
+      { signal },
+    );
+    next?.addEventListener(
+      "click",
+      () => {
+        go(1);
+      },
+      { signal },
+    );
+    dialog.querySelector('[data-tool="close"]')?.addEventListener(
+      "click",
+      () => {
+        dialog.close();
+      },
+      { signal },
+    );
     // 全体が収まる倍率のときの左右の矢印キーで送信する。拡大中に動かした矢印キーは送信しない
     dialog.addEventListener(
       "keydown",

@@ -7,14 +7,16 @@ export const memoryStorage = (
     get length() {
       return map.size;
     },
-    clear: () => map.clear(),
+    clear: () => {
+      map.clear();
+    },
     getItem: (key: string) => map.get(key) ?? null,
     key: (index: number) => [...map.keys()][index] ?? null,
     removeItem: (key: string) => {
       map.delete(key);
     },
     setItem: (...[key, value]: [key: string, value: string]) => {
-      map.set(key, String(value));
+      map.set(key, value);
     },
   };
 };

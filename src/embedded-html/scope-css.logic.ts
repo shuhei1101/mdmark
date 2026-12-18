@@ -34,7 +34,7 @@ const stripComments = (css: string): string => {
   while (index < css.length) {
     const next = skipQuoted({ css, start: index });
     if (next === index) {
-      result += css[index];
+      result += css.charAt(index);
       index += 1;
     } else {
       result += css.startsWith("/*", index) ? " " : css.slice(index, next);
@@ -211,7 +211,7 @@ export const scopeCss = ({
   /** 範囲の通し番号 */
   scope: number;
 }): string => {
-  const root = `.mdmark-html[data-html-scope="${scope}"]`;
+  const root = `.mdmark-html[data-html-scope="${String(scope)}"]`;
   return scopeRules({ css: stripComments(css), root }).replace(
     /<\/style/gi,
     "<\\/style",

@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse, stringify } from "yaml";
-import { unchecked } from "../../unchecked.ts";
+import { recordAt, textAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** SKILL.md の生成を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -43,7 +43,7 @@ const readFrontmatter = (markdown: string): Record<string, unknown> => {
   if (match === null) {
     throw new Error("frontmatter がありません");
   }
-  return unchecked<Record<string, unknown>>(parse(match[1] ?? ""));
+  return recordAt({ value: parse(match[1] ?? ""), path: [] });
 };
 
 // frontmatter と手順を作る（正常系）
@@ -144,15 +144,16 @@ test("test_skill_md_matches_repository", async () => {
   );
   const flows = await Promise.all(
     names.map(async (name) =>
-      unchecked<Record<string, unknown>>(
-        parse(await readFile(join(flowDir, name), "utf8")),
-      ),
+      recordAt({
+        value: parse(await readFile(join(flowDir, name), "utf8")),
+        path: [],
+      }),
     ),
   );
   const skills = flows.filter((flow) => flow["type"] === "skill");
   expect(skills.length).toBeGreaterThan(0);
   for (const flow of skills) {
-    const path = unchecked<{ path: string }>(flow["skill"]).path;
+    const path = textAt({ value: flow, path: ["skill", "path"] });
     // 実行
     const markdown = renderSkillMd(flow);
     // 検証

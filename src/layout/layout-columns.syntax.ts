@@ -105,8 +105,8 @@ const countWarning = ({
   mark: mark.raw,
   message:
     count < MIN_COLUMNS
-      ? `の範囲が ${count} 列です。横に並べられるのは ${MIN_COLUMNS}〜${MAX_COLUMNS} 列です。\`<!-- column -->\` で区切ってください。中身を記載した順に表示しています。`
-      : `の範囲が ${count} 列です。横に並べられるのは ${MIN_COLUMNS}〜${MAX_COLUMNS} 列です。\`<!-- column -->\` を減らしてください。中身を記載した順に表示しています。`,
+      ? `の範囲が ${String(count)} 列です。横に並べられるのは ${String(MIN_COLUMNS)}〜${String(MAX_COLUMNS)} 列です。\`<!-- column -->\` で区切ってください。中身を記載した順に表示しています。`
+      : `の範囲が ${String(count)} 列です。横に並べられるのは ${String(MIN_COLUMNS)}〜${String(MAX_COLUMNS)} 列です。\`<!-- column -->\` を減らしてください。中身を記載した順に表示しています。`,
 });
 
 /** 範囲が閉じていないか、列の数が 2〜3 でなければ、開きのマーカーに配置する警告を返却する */
@@ -137,7 +137,7 @@ const columnsBoundaries = ({
   const tokens = state.tokens;
   const count = range.separators.length + 1;
   const pieces = splitSlots(
-    renderLayoutColumns({ columns: Array(count).fill(SLOT_MARKER) }),
+    renderLayoutColumns({ columns: Array<string>(count).fill(SLOT_MARKER) }),
   );
   const boundary = ({
     index,

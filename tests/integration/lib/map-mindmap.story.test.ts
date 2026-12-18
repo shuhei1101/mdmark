@@ -40,7 +40,7 @@ const itemsOf = (page: Page) => {
 };
 
 /** 「課題」のうち記載順の番号が num の項目の data-node */
-const issue = (num: number) => `n${num}`;
+const issue = (num: number) => `n${String(num)}`;
 
 // 根を左端に置き、子を右へ並べ、形状と枝の色で描き、項目が重ならない（Default）
 test("test_default", async () => {

@@ -265,7 +265,7 @@ export const markSourceLines = (state: StateCore): void => {
         start &&
         token.content.startsWith(` data-mdmark-own="${nonce}"`, start[0].length)
       ) {
-        token.content = `${start[0]} data-source-line="${line}"${token.content.slice(start[0].length)}`;
+        token.content = `${start[0]} data-source-line="${String(line)}"${token.content.slice(start[0].length)}`;
       }
     } else if (SOURCE_LINE_TYPES.has(token.type)) {
       token.attrSet("data-source-line", String(line));
@@ -487,7 +487,8 @@ export const createParser = (): MarkdownItParser => {
     const label = language ? `コード: ${language}` : "コード";
     const html = renderFence?.(...args) ?? "";
     const line = tokens[index]?.map?.[0];
-    const sourceLine = line === undefined ? "" : ` data-source-line="${line}"`;
+    const sourceLine =
+      line === undefined ? "" : ` data-source-line="${String(line)}"`;
     return html.replace(
       "<pre>",
       `<pre tabindex="0" aria-label="${escapeHtml(label)}"${sourceLine}>`,

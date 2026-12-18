@@ -243,7 +243,7 @@ const SEQUENCE_SYMBOLS = /[#;]/g;
 
 /** 記号を `decodeEntities` が戻す文字の参照にする（`"` は `#quot;`、ほかは `#{10 進の番号};`） */
 const entity = (char: string): string =>
-  char === '"' ? "#quot;" : `#${char.codePointAt(0)};`;
+  char === '"' ? "#quot;" : `#${String(char.codePointAt(0))};`;
 
 /** 用語の印の `{{単語}}` を `単語` にする（map は用語を本文と同じく照合する） */
 const unwrapTerms = (text: string): string =>
@@ -288,11 +288,11 @@ const missingText = ({
   }
   for (const [index, item] of items.entries()) {
     if (!isRecord(item)) {
-      return `${path}[${index}] がオブジェクトではありません`;
+      return `${path}[${String(index)}] がオブジェクトではありません`;
     }
     for (const key of keys) {
       if (typeof item[key] !== "string") {
-        return `${path}[${index}].${key} が文字ではありません`;
+        return `${path}[${String(index)}].${key} が文字ではありません`;
       }
     }
   }
@@ -311,7 +311,8 @@ const missingEnd = ({
   for (const [index, link] of links.entries()) {
     const end = [link.from, link.to].find((item) => !ids.has(item));
     if (end === undefined) continue;
-    const name = typeof link.id === "string" ? link.id : `${index + 1} 番目`;
+    const name =
+      typeof link.id === "string" ? link.id : `${String(index + 1)} 番目`;
     return `${owner} ${name} の端の${noun} ${end} がありません。${noun}の id で記載してください`;
   }
   return undefined;
@@ -418,7 +419,7 @@ const unparsedReason = ({
   name: string;
   parsed: { line: number; after: string; missing: string };
 }): string => {
-  const where = `${parsed.line} 行目の ${parsed.after} の後`;
+  const where = `${String(parsed.line)} 行目の ${parsed.after} の後`;
   return parsed.missing === ""
     ? `${name}の部品の定義を JSON として読み込めません（${where}が読み込めません）`
     : `${name}の部品の定義を JSON として読み込めません（${where}に ${parsed.missing} がありません）`;
@@ -491,10 +492,10 @@ const replaceIds = ({
       map.set(id, id);
       continue;
     }
-    while (taken.has(`${prefix}${counter}`)) {
+    while (taken.has(`${prefix}${String(counter)}`)) {
       counter += 1;
     }
-    const replaced = `${prefix}${counter}`;
+    const replaced = `${prefix}${String(counter)}`;
     taken.add(replaced);
     map.set(id, replaced);
     dropped.push(`id ${id} → ${replaced}`);
@@ -514,7 +515,7 @@ const headDropped = (definition: {
     : [`updated: ${definition.updated}`]),
   ...(definition.stickyTitles === undefined
     ? []
-    : [`stickyTitles: ${definition.stickyTitles}`]),
+    : [`stickyTitles: ${String(definition.stickyTitles)}`]),
 ];
 
 /** map の範囲の行（マーカー・mermaid のブロック・補足） */
@@ -662,7 +663,7 @@ const flowWireLines = (
     const base = `${from}->${to}`;
     const count = (edgeCounts.get(base) ?? 0) + 1;
     edgeCounts.set(base, count);
-    const edgeId = count === 1 ? base : `${base}#${count}`;
+    const edgeId = count === 1 ? base : `${base}#${String(count)}`;
     lines.push(
       wire.label === undefined || wire.label === ""
         ? `${pad(1)}${from} --> ${to}`
@@ -696,7 +697,7 @@ const flowGroupsOf = ({
   if (definition.frame && frameId)
     note({ id: frameId, text: definition.frame.hint });
   const lanes = (definition.lanes ?? []).map((...[lane, index]) => {
-    const id = groupId(`lane${index + 1}`);
+    const id = groupId(`lane${String(index + 1)}`);
     note({ id, text: lane.hint });
     return { ...lane, id };
   });
@@ -929,7 +930,7 @@ const erColumnsProblem = (
   for (const [index, table] of tables.entries()) {
     const problem = missingText({
       items: table.columns,
-      path: `tables[${index}].columns`,
+      path: `tables[${String(index)}].columns`,
       keys: ["name", "type"],
     });
     if (problem !== undefined) return problem;
@@ -1000,7 +1001,7 @@ const erProblem = (source: Record<string, unknown>): string | undefined => {
   for (const [index, relation] of definition.relations.entries()) {
     const found = erRelationProblem({
       relation,
-      name: relation.label ?? `${index + 1} 番目`,
+      name: relation.label ?? `${String(index + 1)} 番目`,
       tables,
     });
     if (found !== undefined) return found;
@@ -1172,7 +1173,7 @@ const erRelationLine = ({
 }): string => {
   const marks = (card: string) =>
     defined(entryOf({ table: ER_CARDINALITY_MARKS, key: card }));
-  return `  ${nameOf.get(relation.from)} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${nameOf.get(relation.to)} : "${unwrapTerms(relation.label ?? "")}"`;
+  return `  ${String(nameOf.get(relation.from))} ${marks(relation.fromCard).from}--${marks(relation.toCard).to} ${String(nameOf.get(relation.to))} : "${unwrapTerms(relation.label ?? "")}"`;
 };
 
 /** ER 図の定義を map の範囲の行にする。記載できない値か物理名の重なりがあれば、書き換えずに理由を返却する */

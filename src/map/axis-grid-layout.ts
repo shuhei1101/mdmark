@@ -352,7 +352,7 @@ const ganttAfterWires = ({
         from: link.from,
         to: link.to,
         kind: "after",
-        d: `M${x1} ${y1} H${x1 + 8} V${y2} H${b.x - 2}`,
+        d: `M${String(x1)} ${String(y1)} H${String(x1 + 8)} V${String(y2)} H${String(b.x - 2)}`,
         color: undefined,
         label: undefined,
       },
@@ -453,7 +453,7 @@ const placePeriod = ({
       from: period.stateKey,
       to: event.stateKey,
       kind: "stem",
-      d: `M${cx} ${top + row} V${y}`,
+      d: `M${String(cx)} ${String(top + row)} V${String(y)}`,
       color: place.color,
       label: undefined,
     });
@@ -565,13 +565,13 @@ const branchLane = ({
   const parent = grid.items.find(
     (item) => item.stateKey === fork?.from && branchOf(item) !== branch,
   );
-  let d = `M${commitX(first)} ${y} H${commitX(last)}`;
+  let d = `M${String(commitX(first))} ${String(y)} H${String(commitX(last))}`;
   if (parent) {
     const px = commitX(parent);
     const py = laneY({ grid, branch: branchOf(parent) });
     const mid = px + step / 2;
     const bend = Math.sign(y - py) * (row / 2);
-    d = `M${px + DOT / 2} ${py} H${mid - row / 2} Q${mid} ${py} ${mid} ${py + bend} V${y - bend} Q${mid} ${y} ${mid + row / 2} ${y} H${commitX(last)}`;
+    d = `M${String(px + DOT / 2)} ${String(py)} H${String(mid - row / 2)} Q${String(mid)} ${String(py)} ${String(mid)} ${String(py + bend)} V${String(y - bend)} Q${String(mid)} ${String(y)} ${String(mid + row / 2)} ${String(y)} H${String(commitX(last))}`;
   }
   return {
     kind: "branch",
@@ -605,7 +605,7 @@ const gitWires = ({
         from: link.from,
         to: link.to,
         kind: link.kind,
-        d: `M${x1} ${y1} C${x2 - step / 2} ${y1} ${x2} ${y2} ${x2} ${y2}`,
+        d: `M${String(x1)} ${String(y1)} C${String(x2 - step / 2)} ${String(y1)} ${String(x2)} ${String(y2)} ${String(x2)} ${String(y2)}`,
         color: colors.get(branchOf(from)),
         label: undefined,
       },
@@ -671,7 +671,9 @@ const actorLane = ({
   const points = members.flatMap((key) => {
     const placed = layout.items.find((item) => item.stateKey === key);
     return placed
-      ? [`${placed.x + placed.width / 2} ${placed.y + placed.height / 2}`]
+      ? [
+          `${String(placed.x + placed.width / 2)} ${String(placed.y + placed.height / 2)}`,
+        ]
       : [];
   });
   return {
@@ -764,7 +766,7 @@ const layoutJourney = ({
       from: before.stateKey,
       to: item.stateKey,
       kind: "step",
-      d: `M${before.x + row / 2} ${before.y + row / 2} L${item.x + row / 2} ${item.y + row / 2}`,
+      d: `M${String(before.x + row / 2)} ${String(before.y + row / 2)} L${String(item.x + row / 2)} ${String(item.y + row / 2)}`,
       color: undefined,
       label: undefined,
     });
@@ -973,7 +975,7 @@ const sideToSide = ({ a, b }: { a: Box; b: Box }): string => {
   const right = a.x < b.x;
   const x1 = right ? a.x + a.width : a.x;
   const x2 = right ? b.x : b.x + b.width;
-  return `M${x1} ${ay} H${(x1 + x2) / 2} V${by} H${x2}`;
+  return `M${String(x1)} ${String(ay)} H${String((x1 + x2) / 2)} V${String(by)} H${String(x2)}`;
 };
 
 /** 縦に並んだ 2 つの箱の上下の辺をつなぐ、横に折れる線 */
@@ -983,7 +985,7 @@ const topToBottom = ({ a, b }: { a: Box; b: Box }): string => {
   const down = a.y < b.y;
   const y1 = down ? a.y + a.height : a.y;
   const y2 = down ? b.y : b.y + b.height;
-  return `M${ax} ${y1} V${(y1 + y2) / 2} H${bx} V${y2}`;
+  return `M${String(ax)} ${String(y1)} V${String((y1 + y2) / 2)} H${String(bx)} V${String(y2)}`;
 };
 
 /** 2 つの箱の辺から辺へ、横か縦に折れる線 */

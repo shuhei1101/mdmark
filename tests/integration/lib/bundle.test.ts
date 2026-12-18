@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
+import { textMatching } from "../../matchers.ts";
 import {
   copyMermaidVendor,
   GREET_WITH_IMPORT_SOURCE,
@@ -129,7 +130,7 @@ test("test_normal", async () => {
   ).resolves.toBe("マーカー");
   await page.locator('article p a[href="#/使い方/guide.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("使用方法"),
+    document.querySelector("article.zq h1")?.textContent.includes("使用方法"),
   );
   await page.waitForFunction(
     () =>
@@ -292,7 +293,7 @@ test("test_normal_when_aliases", async () => {
   // 2 つ目の文書へ移っても同じ
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("B"),
+    document.querySelector("article.zq h1")?.textContent.includes("B"),
   );
   await page.waitForFunction(
     () =>
@@ -342,13 +343,13 @@ test("test_normal_when_color_theme", async () => {
     });
   // 最初に開いた文書
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("A"),
+    document.querySelector("article.zq h1")?.textContent.includes("A"),
   );
   await expect(readBackground()).resolves.toBe("rgb(248, 250, 252)");
   // 文書の一覧から移った 2 つ目の文書
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("B"),
+    document.querySelector("article.zq h1")?.textContent.includes("B"),
   );
   await expect(readBackground()).resolves.toBe("rgb(248, 250, 252)");
   await page.close();
@@ -392,7 +393,7 @@ test("test_normal_when_page_settings_per_document", async () => {
     });
   // 最初に開いた文書
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("A"),
+    document.querySelector("article.zq h1")?.textContent.includes("A"),
   );
   await expect(readRoot()).resolves.toEqual({
     dark: true,
@@ -402,7 +403,7 @@ test("test_normal_when_page_settings_per_document", async () => {
   // マーカーを持たない文書
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("B"),
+    document.querySelector("article.zq h1")?.textContent.includes("B"),
   );
   await expect(readRoot()).resolves.toEqual({
     dark: false,
@@ -482,8 +483,8 @@ test("test_normal_when_media_embedded", async () => {
     await page.waitForSelector(`article ${selector}`);
     await page.waitForFunction(
       (target) =>
-        ((document.querySelector(`article ${target}`) as HTMLMediaElement)
-          ?.readyState ?? 0) >= 1,
+        (document.querySelector(`article ${target}`) as HTMLMediaElement)
+          .readyState >= 1,
       selector,
     );
     return page.locator(`article ${selector}`).getAttribute("src");
@@ -491,7 +492,7 @@ test("test_normal_when_media_embedded", async () => {
   await expect(ready("video")).resolves.toBe("docs_files/media/demo.mp4");
   await page.locator('article p a[href="#/sub/b.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article.zq h1")?.textContent?.includes("B"),
+    document.querySelector("article.zq h1")?.textContent.includes("B"),
   );
   await expect(ready("audio")).resolves.toBe("docs_files/sub/media/voice.mp3");
   expect(externalRequests()).toEqual([]);
@@ -704,10 +705,10 @@ test("test_normal_when_range_scripts", async () => {
   });
   await page.locator('article p a[href="#/guide.md"]').click();
   await page.waitForFunction(() =>
-    document.querySelector("article h1")?.textContent?.includes("ガイド"),
+    document.querySelector("article h1")?.textContent.includes("ガイド"),
   );
   await expect(
-    page.evaluate(() => Reflect.get(window, "__zqDestroyed")),
+    page.evaluate((): unknown => Reflect.get(window, "__zqDestroyed")),
   ).resolves.toBe(1);
   await expect(
     page.locator("article style.zq-html-style").count(),
@@ -784,8 +785,8 @@ test("test_normal_when_mermaid_embedded", async () => {
 const createLongDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const paragraphs = (link: { at: number; text: string }) =>
-    Array.from({ length: 200 }, (...[_, index]) =>
-      index === link.at ? `${link.text}\n` : `段落 ${index + 1}\n`,
+    Array.from({ length: 200 }, (...[, index]) =>
+      index === link.at ? `${link.text}\n` : `段落 ${String(index + 1)}\n`,
     ).join("\n");
   await writeFiles({
     root: dir,
@@ -814,7 +815,7 @@ const waitForTitle = async ({
 }): Promise<void> => {
   await page.waitForFunction(
     (text) =>
-      document.querySelector("article.zq h1")?.textContent?.includes(text),
+      document.querySelector("article.zq h1")?.textContent.includes(text),
     title,
   );
 };
@@ -855,7 +856,9 @@ test("test_normal_when_back_forward_restore_scroll", async () => {
   await toB.click();
   await waitForTitle({ page, title: "B" });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
-  await page.evaluate(() => window.scrollTo(0, 1000));
+  await page.evaluate(() => {
+    window.scrollTo(0, 1000);
+  });
   await page.goBack();
   await waitForTitle({ page, title: "A" });
   await waitForScrollY({ page, y: leftAt });
@@ -889,7 +892,9 @@ test("test_normal_when_reload_restore_scroll", async () => {
     },
   });
   await waitForTitle({ page, title: "A" });
-  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.evaluate(() => {
+    window.scrollTo(0, 3000);
+  });
   await page.reload();
   await waitForTitle({ page, title: "A" });
   await waitForScrollY({ page, y: 3000 });
@@ -940,7 +945,7 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
         "",
         ...Array.from(
           { length: 100 },
-          (...[_, index]) => `段落 ${index + 1}\n`,
+          (...[, index]) => `段落 ${String(index + 1)}\n`,
         ),
         "[B へ](b.md)",
         "",
@@ -1009,7 +1014,7 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
         }),
         tab:
           [...document.querySelectorAll("article .zq-tab")]
-            .find((tab) => tab.textContent?.includes("二つ目"))
+            .find((tab) => tab.textContent.includes("二つ目"))
             ?.getAttribute("aria-selected") ?? null,
         stored: Object.keys(localStorage).filter((key) =>
           key.startsWith("zq-tabs:"),
@@ -1128,7 +1133,9 @@ test("test_normal_when_switch_clears_map_query", async () => {
   const { page } = await browser.openHtml({
     htmlFile: join(dir, "dist", "docs.html"),
   });
-  await page.evaluate(() => sessionStorage.clear());
+  await page.evaluate(() => {
+    sessionStorage.clear();
+  });
   const url = new URL(page.url());
   url.search = "?keep=1";
   await page.goto(url.href);
@@ -1138,9 +1145,9 @@ test("test_normal_when_switch_clears_map_query", async () => {
   );
   await enter.waitFor({ timeout: 60_000 });
   await enter.click();
-  const params = async () =>
+  const params = () =>
     new URL(page.url()).searchParams.toString().split("&").sort();
-  await expect(params()).resolves.toEqual(["keep=1", "map-1=place"]);
+  expect(params()).toEqual(["keep=1", "map-1=place"]);
   // 実行: 文書の一覧で b.md へ移る
   await page.locator('.zq-bundle-side .zq-doc-list a[href="#/b.md"]').click();
   await waitForTitle({ page, title: "B" });
@@ -1148,7 +1155,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   await page
     .locator('article figure[data-diagram="map"] [data-group-enter="place"]')
     .waitFor({ timeout: 60_000 });
-  await expect(params()).resolves.toEqual(["keep=1"]);
+  expect(params()).toEqual(["keep=1"]);
   await expect(
     page
       .locator('article figure[data-diagram="map"] [data-tool="back"]')
@@ -1193,7 +1200,9 @@ test("test_normal_when_map_state_per_document", async () => {
   const { page } = await browser.openHtml({
     htmlFile: join(dir, "dist", "docs.html"),
   });
-  await page.evaluate(() => sessionStorage.clear());
+  await page.evaluate(() => {
+    sessionStorage.clear();
+  });
   await page.reload();
   await waitForTitle({ page, title: "A" });
   /** 図の「配置」が閉じているか（図を描き終えるまで待つ） */
@@ -1260,7 +1269,7 @@ test("test_normal_when_map_config", async () => {
     label: "保存先",
     shape: "rect",
     color: "purple",
-    dash: expect.stringMatching(/\d/),
+    dash: textMatching(/\d/),
   };
   await expect(readMapStore(page)).resolves.toEqual(expected);
   await page.locator('article p a[href="#/b.md"]').click();
@@ -1300,7 +1309,7 @@ const openBundleTraces = async (file: string) => {
     () =>
       document
         .querySelector("article")
-        ?.textContent?.includes("greet:利用者") === true,
+        ?.textContent.includes("greet:利用者") === true,
   );
   return opened;
 };
@@ -1346,7 +1355,9 @@ test("test_normal_when_traces_hidden", async () => {
   await page.waitForFunction(
     () => document.querySelector("article h1")?.textContent === "mdmark の紹介",
   );
-  await page.evaluate(() => history.back());
+  await page.evaluate(() => {
+    history.back();
+  });
   await page.waitForFunction(
     () => document.querySelector("article h1")?.textContent === "使い方",
   );

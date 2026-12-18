@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as BubbleModule from "../../../../src/comments/bubble.ts";
+import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 吹き出しのコメントの修正と削除の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -18,14 +19,14 @@ const bubbles: HTMLElement[] = [];
 /** 修正と削除を持つ読み込みと保存の関数 */
 const createStore = () => {
   return {
-    load: vi.fn(async () => []),
-    save: vi.fn(async () => {
-      throw new Error("使用しない");
+    load: vi.fn(() => Promise.resolve([])),
+    save: vi.fn(() => {
+      return Promise.reject(new Error("使用しない"));
     }),
-    update: vi.fn(
-      async (_target: { docId: string; id: string; body: string }) => {},
+    update: vi.fn(() => Promise.resolve()),
+    remove: vi.fn<NonNullable<MdmarkCommentStore["remove"]>>(() =>
+      Promise.resolve(),
     ),
-    remove: vi.fn(async (_target: { docId: string; id: string }) => {}),
   };
 };
 
@@ -138,7 +139,9 @@ test("test_attach_comment_actions_when_edited", async () => {
   type({ item: items(bubble)[0], body: "修正した本文" });
   find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
-  await vi.waitFor(() => expect(onUpdated).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
   expect(store.update).toHaveBeenCalledWith({
     docId: DOC_ID,
     id: "c1",
@@ -183,14 +186,14 @@ test("test_attach_comment_actions_when_update_rejected", async () => {
   // 実行
   find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       items(bubble)[0]?.querySelector('[role="alert"]:not([hidden])')
         ?.textContent,
     ).toBe(
       "コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。",
-    ),
-  );
+    );
+  });
   expect(field(items(bubble)[0]).value).toBe("修正した本文");
   expect(loggedText(spy)).toContain("update");
   expect(loggedText(spy)).toContain(DOC_ID);
@@ -251,7 +254,9 @@ test("test_attach_comment_actions_when_removed", async () => {
   // 実行: 確認の「削除」を押す
   find({ parent: first, selector: ".is-danger" }).click();
   // 検証
-  await vi.waitFor(() => expect(items(bubble)).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(items(bubble)).toHaveLength(1);
+  });
   expect(store.remove).toHaveBeenCalledWith({ docId: DOC_ID, id: "c1" });
   expect(onRemoved).toHaveBeenCalledWith("c1");
   expect(document.activeElement).toBe(
@@ -303,11 +308,11 @@ test("test_attach_comment_actions_when_remove_rejected", async () => {
   // 実行
   find({ parent: items(bubble)[0], selector: ".is-danger" }).click();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(items(bubble)[0]?.querySelector('[role="alert"]')?.textContent).toBe(
       "コメントを削除できませんでした。もう一度「削除」を押してください。",
-    ),
-  );
+    );
+  });
   expect(items(bubble)).toHaveLength(2);
   expect(bubble.querySelector(".mdmark-comment-confirm")).not.toBeNull();
   expect(loggedText(spy)).toContain("remove");

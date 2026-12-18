@@ -70,8 +70,8 @@ export const renderFootnoteRef = ({
   afterRef?: boolean;
 }): string => {
   const names = KINDS[kind];
-  const tipId = `${names.tipId}${number}-${refIndex}`;
-  const label = `${names.label} ${number}`;
+  const tipId = `${names.tipId}${String(number)}-${String(refIndex)}`;
+  const label = `${names.label} ${String(number)}`;
   // 中身がリンクを持つときは中へ Tab で移れる group、持たないときはスクリーンリーダーの説明の tooltip にする
   const linked = hasLink(bodies);
   const pointer = linked
@@ -82,7 +82,7 @@ export const renderFootnoteRef = ({
   const items = bodies
     .map((body) => `${FOOTNOTE_BODY_OPEN}${body}</span>`)
     .join("");
-  return `<sup class="${classes}"><a class="mdmark-fn-link" id="${names.refId}${number}-${refIndex}" href="#${names.itemId}${number}" ${pointer}><span class="mdmark-visually-hidden">${names.label} </span>${number}</a><span class="mdmark-fn-tip" id="${tipId}" ${role}><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">${label}</span>${items}</span></span></sup>`;
+  return `<sup class="${classes}"><a class="mdmark-fn-link" id="${names.refId}${String(number)}-${String(refIndex)}" href="#${names.itemId}${String(number)}" ${pointer}><span class="mdmark-visually-hidden">${names.label} </span>${String(number)}</a><span class="mdmark-fn-tip" id="${tipId}" ${role}><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">${label}</span>${items}</span></span></sup>`;
 };
 
 /** 参照 1 つへ戻るリンクの行き先 */
@@ -104,8 +104,8 @@ const renderBackLink = ({
 }): string => {
   const several = count > 1;
   const label = several
-    ? `本文の${name} ${number} の ${index + 1} つ目の参照へ戻る`
-    : `本文の${name} ${number} へ戻る`;
+    ? `本文の${name} ${String(number)} の ${String(index + 1)} つ目の参照へ戻る`
+    : `本文の${name} ${String(number)} へ戻る`;
   const letter = several ? (BACK_LETTERS[index] ?? String(index + 1)) : "";
   const owner =
     ref.owner === undefined
@@ -140,8 +140,8 @@ export const renderFootnotes = ({
     .map(({ number, html, refCount, refs }) => {
       const targets =
         refs ??
-        Array.from({ length: refCount }, (...[_, index]) => ({
-          href: `#${names.refId}${number}-${index}`,
+        Array.from({ length: refCount }, (...[, index]) => ({
+          href: `#${names.refId}${String(number)}-${String(index)}`,
         }));
       const backs = targets
         .map((...[ref, index]) =>
@@ -160,8 +160,8 @@ export const renderFootnotes = ({
         at < 0
           ? `${html} ${backs}`
           : `${html.slice(0, at)} ${backs}${html.slice(at)}`;
-      return `<li class="mdmark-fn-item" id="${names.itemId}${number}">${body}</li>`;
+      return `<li class="mdmark-fn-item" id="${names.itemId}${String(number)}">${body}</li>`;
     })
     .join("");
-  return `<details class="mdmark-footnotes${names.listClass}"${open ? " open" : ""}><summary>${names.label}（${items.length} 件）</summary><ol class="mdmark-footnotes-list">${lis}</ol></details>`;
+  return `<details class="mdmark-footnotes${names.listClass}"${open ? " open" : ""}><summary>${names.label}（${String(items.length)} 件）</summary><ol class="mdmark-footnotes-list">${lis}</ol></details>`;
 };

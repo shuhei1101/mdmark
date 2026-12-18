@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { textAt, valueAt } from "../../../value-at.ts";
 import { findTag, findTags, outerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -69,12 +69,11 @@ test("test_build_views_when_group_missing", () => {
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf('class="mdmark-view"'),
   );
-  const spec = unchecked<{ mode: string; boardDisabled: string }>(
-    readViewSpec(html),
-  );
-  expect(spec.mode).toBe("table");
-  expect(spec.boardDisabled).not.toBe("");
-  expect(warning).toContain(`id="${spec.boardDisabled}"`);
+  const spec: unknown = readViewSpec(html);
+  const boardDisabled = textAt({ value: spec, path: ["boardDisabled"] });
+  expect(valueAt({ value: spec, path: ["mode"] })).toBe("table");
+  expect(boardDisabled).not.toBe("");
+  expect(warning).toContain(`id="${boardDisabled}"`);
 });
 
 // 範囲に表が無いと警告を出して中身を残す（正常系）

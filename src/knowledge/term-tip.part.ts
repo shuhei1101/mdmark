@@ -334,7 +334,11 @@ const aliasValueOf = (alias: MdmarkAlias): string | undefined => {
       return alias.tool;
     case "path":
       return alias.path;
-    default:
+    case "avoid":
+    case "command":
+    case "doc":
+    case "term":
+    case "url":
       return undefined;
   }
 };

@@ -158,7 +158,7 @@ export const findNestedClose = ({
     if (
       token?.nesting === -1 &&
       token.level === open?.level &&
-      token.type === open?.type.replace("_open", "_close")
+      token.type === open.type.replace("_open", "_close")
     ) {
       return index;
     }

@@ -7,7 +7,9 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { afterEach, inject } from "vitest";
-import { unchecked } from "../unchecked.ts";
+import { arrayOf, isString, objectOf } from "../../src/shared/narrow.logic.ts";
+import { checked } from "../checked.ts";
+import { listAt, valueAt } from "../value-at.ts";
 import { NO_SETTINGS } from "./cli.ts";
 
 /** ツールを呼んだ結果 */
@@ -51,7 +53,7 @@ class ServeExitedError extends Error {
 
   constructor({ code, stderr }: { code: number; stderr: string }) {
     super(
-      `mdmark serve が待ち受ける前に終わった（終了コード ${code}）: ${stderr}`,
+      `mdmark serve が待ち受ける前に終わった（終了コード ${String(code)}）: ${stderr}`,
     );
     this.code = code;
     this.stderr = stderr;
@@ -109,9 +111,13 @@ export const copyBuiltPackage = async (destination: string): Promise<void> => {
 const childEnv = (
   overrides: Record<string, string>,
 ): Record<string, string> => {
-  const env = { ...unchecked<Record<string, string>>(process.env) };
+  const env: Record<string, string> = Object.fromEntries(
+    Object.entries(process.env).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
   for (const name of LEAKING_ENV) {
-    delete env[name];
+    Reflect.deleteProperty(env, name);
   }
   return { ...env, MDMARK_CONFIG: NO_SETTINGS, ...overrides };
 };
@@ -120,10 +126,16 @@ const childEnv = (
 export const findFreePort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) =>
-    server.listen(0, LISTEN_HOST, () => resolve()),
+    server.listen(0, LISTEN_HOST, () => {
+      resolve();
+    }),
   );
   const address = server.address();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
   if (address === null || typeof address === "string") {
     throw new Error("空いているポートを取れなかった");
   }
@@ -152,7 +164,9 @@ const launch = ({
     stderr += chunk.toString("utf8");
   });
   const exited = new Promise<number>((resolve) => {
-    child.once("close", (code) => resolve(code ?? -1));
+    child.once("close", (code) => {
+      resolve(code ?? -1);
+    });
   });
   return { child, stdout: () => stdout, stderr: () => stderr, exited };
 };
@@ -171,13 +185,16 @@ const runHook = async ({
   env: Record<string, string>;
   input: string;
 }): Promise<HookResult> => {
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
   );
-  const { command, args } = unchecked<{
-    command: string;
-    args: string[];
-  }>(hooks.hooks[event][index ?? 0].hooks[0]);
+  const { command, args } = checked({
+    value: valueAt({
+      value: hooks,
+      path: ["hooks", event, index ?? 0, "hooks", 0],
+    }),
+    is: objectOf({ required: { command: isString, args: arrayOf(isString) } }),
+  });
   const expanded = args.map((arg) =>
     // biome-ignore lint/suspicious/noTemplateCurlyInString: プラグインの定義に記載されたプレースホルダそのもの
     arg.replaceAll("${CLAUDE_PLUGIN_ROOT}", pluginDir),
@@ -218,13 +235,14 @@ export const runGuideNoticeHook = async ({
   env: Record<string, string>;
   input: string;
 }): Promise<HookResult> => {
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
   );
   const index =
     event === "PreToolUse"
-      ? hooks.hooks.PreToolUse.findIndex(
-          (entry: { matcher?: string }) => entry.matcher === "Write|Edit",
+      ? listAt({ value: hooks, path: ["hooks", "PreToolUse"] }).findIndex(
+          (entry) =>
+            valueAt({ value: entry, path: ["matcher"] }) === "Write|Edit",
         )
       : 0;
   return runHook({ pluginDir, event, env, input, index });
@@ -417,7 +435,10 @@ export const callTool = async ({
     arguments:
       projectDir === undefined ? args : { ...args, project_dir: projectDir },
   });
-  const content = unchecked<{ type: string; text: string }[]>(result.content);
+  const content = checked({
+    value: result.content,
+    is: arrayOf(objectOf({ required: { type: isString, text: isString } })),
+  });
   return {
     isError: result.isError === true,
     texts: content.map((item) => item.text),

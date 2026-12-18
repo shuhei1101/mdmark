@@ -108,7 +108,7 @@ test("test_attach_term_tips_when_no_room_above", async () => {
   window.scrollTo(0, 0);
   const topRoot = createRootFromHtml(html);
   const middleRoot = createRootFromHtml(html);
-  middleRoot.style.marginTop = `${Math.floor(window.innerHeight / 2)}px`;
+  middleRoot.style.marginTop = `${String(Math.floor(window.innerHeight / 2))}px`;
   detachers.push(
     attachTermTips({ root: topRoot, placement: "top" }),
     attachTermTips({ root: middleRoot, placement: "top" }),
@@ -322,7 +322,9 @@ test("test_attach_term_tips_when_touch_outside", async () => {
   const button = root.querySelector<HTMLElement>("button.mdmark-term-tip-copy");
   const outside = document.createElement("p");
   document.body.append(outside);
-  detachers.push(() => outside.remove());
+  detachers.push(() => {
+    outside.remove();
+  });
   tap({ wrap, term });
   // 実行: ツールチップの中のコピーのボタン
   button?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
@@ -414,7 +416,7 @@ test("test_attach_term_tips_when_in_pinned_cell", async () => {
   const root = createRootFromHtml(
     pinnedTableHtml({ bodyFirst: await termHtml() }),
   );
-  root.style.marginTop = `${Math.floor(window.innerHeight / 2)}px`;
+  root.style.marginTop = `${String(Math.floor(window.innerHeight / 2))}px`;
   detachers.push(attachTermTips({ root, placement: "top" }));
   const { wrap, term } = termParts(root);
   const cell = wrap.closest("td");

@@ -2,9 +2,7 @@
 
 import sys
 
-sys.dont_write_bytecode = True
-
-from common import KIND, served_count  # noqa: E402
+from common import KIND, served_count
 
 
 def main() -> int:

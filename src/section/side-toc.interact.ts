@@ -51,7 +51,7 @@ const PANEL_OFFSET =
 const RAIL_GAP = "var(--mdmark-space)";
 
 /** 今いるセクションを決める線の帯だけを確認する `IntersectionObserver` の余白（画面の上から線までを帯にする） */
-const LINE_BAND_MARGIN = `0px 0px -${(1 - CURRENT_LINE_RATIO) * 100}% 0px`;
+const LINE_BAND_MARGIN = `0px 0px -${String((1 - CURRENT_LINE_RATIO) * 100)}% 0px`;
 
 /** 使用できないファイル名の記号（`/`・`\\`・`:`・`*`・`?`・`"`・`<`・`>`・`|`） */
 const UNSAFE_FILE_NAME_PATTERN = /[/\\:*?"<>|]/g;
@@ -73,7 +73,9 @@ const MARKDOWN_TYPE = "text/markdown;charset=utf-8";
 
 /** 最初の h1 の文字から、エクスポートのファイルの名前を作る */
 export const markdownFileName = (heading: string | undefined): string => {
-  const name = [...(heading ?? "").replace(UNSAFE_FILE_NAME_PATTERN, "_")]
+  const name = Array.from(
+    (heading ?? "").replace(UNSAFE_FILE_NAME_PATTERN, "_"),
+  )
     .map((char) => {
       const code = char.codePointAt(0) ?? 0;
       return code < CONTROL_CHAR_LIMIT || code === DELETE_CHAR ? "_" : char;
@@ -87,7 +89,8 @@ export const markdownFileName = (heading: string | undefined): string => {
 
 /** クリップボードへ書き込み、書き込めなければ理由を返却する */
 const writeMarkdown = async (text: string): Promise<string | undefined> => {
-  if (navigator.clipboard === undefined) {
+  // 安全でない接続（http）では `navigator.clipboard` が無い
+  if (!("clipboard" in navigator)) {
     return "クリップボードを使用できません";
   }
   try {
@@ -109,7 +112,9 @@ const saveMarkdown = ({ text, name }: { text: string; name: string }): void => {
   link.download = name;
   link.click();
   // 保存が始まる前に無効にしないよう、次のタスクで無効にする
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 };
 
 /** パネルの ID に続ける通し番号 */
@@ -314,14 +319,20 @@ const followPanelPosition = ({
       0,
     );
     // 位置を全て読み込んでから記載する（記載した後に再読み込みしてレイアウトをもう一度計算しない）
-    aside.style.setProperty("--mdmark-side-toc-panel-top", `${top}px`);
-    aside.style.setProperty("--mdmark-side-toc-panel-end", `${end}px`);
+    aside.style.setProperty("--mdmark-side-toc-panel-top", `${String(top)}px`);
+    aside.style.setProperty("--mdmark-side-toc-panel-end", `${String(end)}px`);
     aside.style.setProperty(
       "--mdmark-side-toc-panel-min-height",
-      `${Math.max(reach, 0)}px`,
+      `${String(Math.max(reach, 0))}px`,
     );
-    aside.style.setProperty("--mdmark-side-toc-rail-top", `${railTop}px`);
-    aside.style.setProperty("--mdmark-side-toc-rail-height", `${railHeight}px`);
+    aside.style.setProperty(
+      "--mdmark-side-toc-rail-top",
+      `${String(railTop)}px`,
+    );
+    aside.style.setProperty(
+      "--mdmark-side-toc-rail-height",
+      `${String(railHeight)}px`,
+    );
     aside.toggleAttribute("data-rail-outside", railHeight === 0);
     // ピン止めしている間だけ、本文の列を枠の左端より左へ空ける幅を入れる
     for (const target of [aside, content]) {
@@ -329,7 +340,7 @@ const followPanelPosition = ({
       if (pinned) {
         target.style.setProperty(
           "--mdmark-side-toc-pinned-space",
-          `${pinnedSpace}px`,
+          `${String(pinnedSpace)}px`,
         );
       } else {
         target.style.removeProperty("--mdmark-side-toc-pinned-space");
@@ -403,7 +414,7 @@ export const attachSideToc = ({
     markdownButtons,
     open: state.open,
     pinned: state.pinned,
-    panelId: `mdmark-side-toc-panel-${serial}`,
+    panelId: `mdmark-side-toc-panel-${String(serial)}`,
   });
   const aside = template.content.firstElementChild as HTMLElement;
   el.append(content, aside);
@@ -509,7 +520,7 @@ export const attachSideToc = ({
         aside,
         convert: pureMarkdown,
         fileName: () => headings.find((heading) => heading.level === 1)?.text,
-        panelId: `mdmark-side-toc-panel-${serial}-markdown`,
+        panelId: `mdmark-side-toc-panel-${String(serial)}-markdown`,
       })
     : undefined;
 

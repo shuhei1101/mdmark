@@ -144,7 +144,7 @@ export const writeMermaidFixtures = async ({
             frameId: "fixture",
           });
           if (result.html === undefined) {
-            throw new Error(`描けません: ${result.error}`);
+            throw new Error(`描けません: ${String(result.error)}`);
           }
           const holder = document.createElement("div");
           holder.innerHTML = result.html;
@@ -174,7 +174,7 @@ export const writeMermaidFixtures = async ({
       const source = sources[Number(position)];
       if (source === undefined) {
         throw new Error(
-          `モックに ${Number(position) + 1} 番目の mermaid のソースがありません`,
+          `モックに ${String(Number(position) + 1)} 番目の mermaid のソースがありません`,
         );
       }
       const { screen } = await draw({ source, dark: false });

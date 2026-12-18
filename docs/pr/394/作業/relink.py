@@ -1,7 +1,27 @@
-import re, sys, subprocess, pathlib
+"""改名した文書の名前とフォルダの名前を、作業ツリーの全てのファイルの参照で付け替える。引数: renames.tsv"""
 
-rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
-stems = {}
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
+
+rows = [
+    line.rstrip("\n").split("\t")
+    for line in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines(keepends=True)
+    if line.strip()
+]
+stems: dict[str, str] = {}
 for o, n in rows:
     ob, nb = o.split("/")[-1], n.split("/")[-1]
     os_, ns_ = ob.split(".")[0], nb.split(".")[0]
@@ -16,7 +36,9 @@ folders = [
 stem_re = re.compile(
     "(" + "|".join(re.escape(s) for s in sorted(stems, key=len, reverse=True)) + r")(?=[./#])"
 )
-files = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n")
+files = subprocess.run(
+    [command_path("git"), "ls-files"], capture_output=True, text=True, check=False
+).stdout.split("\n")
 skip = ("dev/pr/", "dev/mock/refs/", "docs/_theme/", "node_modules", "dist/", "package-lock.json")
 changed = 0
 for f in files:
@@ -39,7 +61,9 @@ for f in files:
         continue
     try:
         t = p.read_text(encoding="utf-8")
-    except Exception:
+    except UnicodeDecodeError, OSError:
+        t = None
+    if t is None:
         continue
     s = stem_re.sub(lambda m: stems[m.group(1)], t)
     # folders: docs/ paths

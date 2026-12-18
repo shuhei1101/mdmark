@@ -111,9 +111,9 @@ test("test_range_script_opened", async () => {
   await expect(
     page.locator(".mdmark-html:not([data-html-scope]) .box").isVisible(),
   ).resolves.toBe(true);
-  await page
-    .locator('.mdmark-html[data-html-scope="0"]')
-    .evaluate((root) => root.classList.remove("is-open"));
+  await page.locator('.mdmark-html[data-html-scope="0"]').evaluate((root) => {
+    root.classList.remove("is-open");
+  });
   await expect(
     page.locator('.mdmark-html[data-html-scope="0"] .box').isVisible(),
   ).resolves.toBe(false);

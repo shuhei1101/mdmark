@@ -6,10 +6,11 @@ const loadSystemd = () => import("../../../../../src/plugin/setup/systemd.ts");
 /** 決めた終了コードと標準出力を返却する RunCommand */
 const fixedRun =
   ({ code, stdout }: { code: number; stdout: string }) =>
-  async () => ({
-    code,
-    stdout,
-  });
+  () =>
+    Promise.resolve({
+      code,
+      stdout,
+    });
 
 // degraded でも使える（正常系）
 test("test_has_systemd", async () => {
@@ -106,13 +107,13 @@ test("test_read_unit_state", async () => {
   // 準備
   const { readUnitState } = await loadSystemd();
   const calls: string[][] = [];
-  const run = async ({ args }: { command: string; args: string[] }) => {
+  const run = ({ args }: { command: string; args: string[] }) => {
     calls.push(args);
-    return {
+    return Promise.resolve({
       code: 0,
       stdout:
         "NRestarts=2\nActiveState=activating\nMainPID=0\nSubState=auto-restart\nUnitFileState=enabled\n",
-    };
+    });
   };
   // 実行
   const state = await readUnitState({ run, unit: "u" });

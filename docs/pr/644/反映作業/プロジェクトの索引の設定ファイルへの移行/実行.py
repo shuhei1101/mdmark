@@ -3,20 +3,21 @@
 引数: {対象のリポジトリの場所} [--dry-run]
 """
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import TypeGuard, cast
+
+from command import command_path
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 ENV_KEY = "RULE_INJECT_INDEXES_PROJECT"
 # 値の説明を置く慣習のキー（同じく取り除く）
@@ -27,6 +28,14 @@ BACKUP_SUFFIX = ".bak-ai-monitor-3211"
 COMMIT_SUBJECT = (
     f"{ENV_KEY} を rule-inject の設定ファイルの projects へ移す（shuhei1101/ai-monitor#3040）"
 )
+
+
+def is_dict(value: object) -> TypeGuard[dict[str, object]]:
+    return isinstance(value, dict)
+
+
+def load_json(text: str) -> object:
+    return cast("object", json.loads(text))
 
 
 def quote(value: str) -> str:
@@ -55,7 +64,14 @@ def write_atomic(path: Path, text: str) -> None:
 def clone_root(repo: Path) -> Path:
     """worktree を含め、クローン本体の直下を返す（rule-inject は worktree を本体のパスで当てる）。"""
     common_dir = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        [
+            command_path("git"),
+            "-C",
+            str(repo),
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+        ],
         check=True,
         capture_output=True,
         text=True,
@@ -115,6 +131,41 @@ def remove_env_lines(original: str, keys: tuple[str, ...]) -> str:
     return "".join(fixed)
 
 
+def projects_plan(*, original_yaml: str, clone: Path, indexes: list[str]) -> str | None:
+    """rule-inject の設定ファイルの projects を足した本文。手で統合が要るときは失敗の行を出して None。"""
+    # クローン本体の直下の rules.yaml だけなら、rule-inject の既定で読まれるため projects に足さない
+    if indexes == [str(clone / "rules.yaml")]:
+        return original_yaml
+    if f"match: {quote(str(clone))}" in original_yaml or f"match: {clone}\n" in original_yaml:
+        print(
+            "rule-inject の設定ファイルの projects: failed（同じ match の要素が既にある。手で統合する）"
+        )
+        return None
+    if not projects_is_last(original_yaml):
+        print(
+            "rule-inject の設定ファイルの projects: failed（projects の後ろに別の最上位のキーがある。手で統合する）"
+        )
+        return None
+    return plan_yaml(original_yaml, clone, indexes)
+
+
+def apply(*, repo: Path, settings_json: Path, new_yaml: str, new_json: str) -> None:
+    """退避 → 置き換え → commit。"""
+    if new_yaml != RULE_INJECT_SETTINGS.read_text(encoding="utf-8"):
+        shutil.copy2(
+            RULE_INJECT_SETTINGS,
+            RULE_INJECT_SETTINGS.with_name(RULE_INJECT_SETTINGS.name + BACKUP_SUFFIX),
+        )
+        write_atomic(RULE_INJECT_SETTINGS, new_yaml)
+    write_atomic(settings_json, new_json)
+    subprocess.run([command_path("git"), "-C", str(repo), "add", str(SETTINGS_JSON)], check=True)
+    subprocess.run(
+        [command_path("git"), "-C", str(repo), "commit", "-m", COMMIT_SUBJECT],
+        check=True,
+        capture_output=True,
+    )
+
+
 def main() -> int:
     """前提確認 → 計画 → 適用の順に移す。"""
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
@@ -134,35 +185,24 @@ def main() -> int:
     print("前提確認: ok")
     # 計画: env に旧い環境変数が無ければ何もしない
     original_json = settings_json.read_text(encoding="utf-8") if settings_json.exists() else ""
-    data = json.loads(original_json) if original_json else {}
-    env = data.get("env", {})
+    loaded: object = load_json(original_json) if original_json else None
+    data = loaded if is_dict(loaded) else {}
+    env_value = data.get("env", {})
+    env = env_value if is_dict(env_value) else {}
     if ENV_KEY not in env:
         print("移行: skipped")
         return 0
-    indexes = [index for index in env[ENV_KEY].split(",") if index]
+    indexes = [index for index in str(env[ENV_KEY]).split(",") if index]
     original_yaml = RULE_INJECT_SETTINGS.read_text(encoding="utf-8")
-    # クローン本体の直下の rules.yaml だけなら、rule-inject の既定で読まれるため projects に足さない
-    default_only = indexes == [str(clone / "rules.yaml")]
-    if default_only:
-        new_yaml = original_yaml
-    elif f"match: {quote(str(clone))}" in original_yaml or f"match: {clone}\n" in original_yaml:
-        print(
-            "rule-inject の設定ファイルの projects: failed（同じ match の要素が既にある。手で統合する）"
-        )
+    new_yaml = projects_plan(original_yaml=original_yaml, clone=clone, indexes=indexes)
+    if new_yaml is None:
         return 1
-    elif not projects_is_last(original_yaml):
-        print(
-            "rule-inject の設定ファイルの projects: failed（projects の後ろに別の最上位のキーがある。手で統合する）"
-        )
-        return 1
-    else:
-        new_yaml = plan_yaml(original_yaml, clone, indexes)
     # .claude/settings.json は 2 つのキーの行だけを消し、他の行の書き方を残す
     new_json = remove_env_lines(original_json, (ENV_KEY, NOTE_KEY))
     del env[ENV_KEY]
     env.pop(NOTE_KEY, None)
     try:
-        parsed = json.loads(new_json)
+        parsed = load_json(new_json)
     except json.JSONDecodeError:
         parsed = None
     if parsed != data:
@@ -171,26 +211,12 @@ def main() -> int:
     if new_yaml != original_yaml:
         show_diff(RULE_INJECT_SETTINGS, original_yaml, new_yaml)
     show_diff(settings_json, original_json, new_json)
+    default_only = indexes == [str(clone / "rules.yaml")]
     projects_result = "skipped（直下の rules.yaml は既定で読まれる）" if default_only else "changed"
-    if dry_run:
-        print(f"rule-inject の設定ファイルの projects: {projects_result}")
-        print(f"{SETTINGS_JSON} の env: changed")
-        print("commit: changed")
-        return 0
-    # 適用: 退避 → 置き換え → commit
-    if not default_only:
-        shutil.copy2(
-            RULE_INJECT_SETTINGS,
-            RULE_INJECT_SETTINGS.with_name(RULE_INJECT_SETTINGS.name + BACKUP_SUFFIX),
-        )
-        write_atomic(RULE_INJECT_SETTINGS, new_yaml)
+    if not dry_run:
+        apply(repo=repo, settings_json=settings_json, new_yaml=new_yaml, new_json=new_json)
     print(f"rule-inject の設定ファイルの projects: {projects_result}")
-    write_atomic(settings_json, new_json)
     print(f"{SETTINGS_JSON} の env: changed")
-    subprocess.run(["git", "-C", str(repo), "add", str(SETTINGS_JSON)], check=True)
-    subprocess.run(
-        ["git", "-C", str(repo), "commit", "-m", COMMIT_SUBJECT], check=True, capture_output=True
-    )
     print("commit: changed")
     return 0
 

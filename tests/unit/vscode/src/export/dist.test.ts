@@ -49,7 +49,9 @@ test("test_load_dist_renderer", async () => {
   // 準備
   const { loadDistRenderer } = await loadDist();
   const storageDir = await storageOf();
-  const fetchText = vi.fn(async (_url: string) => SUPPORTED);
+  const fetchText = vi.fn<(url: string) => Promise<string>>(() =>
+    Promise.resolve(SUPPORTED),
+  );
   const options = {
     version: VERSION,
     storageDir,
@@ -77,8 +79,8 @@ test("test_load_dist_renderer_when_unavailable", async () => {
   // 準備
   const { loadDistRenderer } = await loadDist();
   const storageDir = await storageOf();
-  const fetchText = vi.fn(async (_url: string) => {
-    throw new Error("接続できません");
+  const fetchText = vi.fn<(url: string) => Promise<string>>(() => {
+    return Promise.reject(new Error("接続できません"));
   });
   // 実行
   const result = await loadDistRenderer({
@@ -104,7 +106,7 @@ test("test_load_dist_renderer_when_unsupported", async () => {
     version: VERSION,
     storageDir,
     distBase: DIST_BASE,
-    fetchText: async () => UNSUPPORTED,
+    fetchText: () => Promise.resolve(UNSUPPORTED),
   });
   // 検証
   expect(result.kind).toBe("unsupported");
@@ -116,8 +118,8 @@ test("test_load_dist_renderer_when_develop", async () => {
   const { loadDistRenderer } = await loadDist();
   const storageDir = await storageOf();
   const fetchText = vi
-    .fn(async (_url: string) => SUPPORTED)
-    .mockImplementationOnce(async () => UNSUPPORTED);
+    .fn<(url: string) => Promise<string>>(() => Promise.resolve(SUPPORTED))
+    .mockImplementationOnce(() => Promise.resolve(UNSUPPORTED));
   const options = {
     version: "develop",
     storageDir,

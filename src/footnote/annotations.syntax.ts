@@ -440,7 +440,9 @@ const collectInline = ({
     meta.number = number;
     meta.refIndex = refs.length;
     meta.afterRef = afterRef;
-    refs.push({ href: `#mdmark-noteref-${number}-${refs.length}` });
+    refs.push({
+      href: `#mdmark-noteref-${String(number)}-${String(refs.length)}`,
+    });
     afterRef = true;
     return child;
   });
@@ -464,7 +466,7 @@ const collectMapRange = ({
     .find((mark) => mark?.name === DATA_MARK);
   for (const [element, ids] of mapNoteAnnotations(data?.rest)) {
     const owner = noteOwnerId({
-      prefix: `${NOTE_OWNER_PREFIX}${range.number}-`,
+      prefix: `${NOTE_OWNER_PREFIX}${String(range.number)}-`,
       elementId: element,
     });
     for (const id of ids) {
@@ -693,11 +695,10 @@ export const useAnnotations = (parser: MarkdownIt): void => {
     "mdmark_annotation_ref",
     (...[state, silent]) => readAnnotationReference({ state, silent }),
   );
-  parser.renderer.rules[LIST] = (
-    ...[_tokens, _index, _options, env]: Parameters<RendererRule>
-  ) => renderList({ md: parser, env: renderEnvOf(env) });
+  parser.renderer.rules[LIST] = (...[, , , env]: Parameters<RendererRule>) =>
+    renderList({ md: parser, env: renderEnvOf(env) });
   parser.renderer.rules[REF] = (
-    ...[tokens, index, _options, env]: Parameters<RendererRule>
+    ...[tokens, index, , env]: Parameters<RendererRule>
   ) => {
     const token = tokens[index];
     if (token === undefined) {

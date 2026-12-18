@@ -340,8 +340,7 @@ test("test_footnote_ref_annotation", async () => {
   const expected = await page.evaluate(() => {
     const probe = document.createElement("span");
     probe.style.color = "var(--mdmark-color-annotation-ref)";
-    document.querySelector(".mdmark")?.append(probe) ??
-      document.body.append(probe);
+    (document.querySelector(".mdmark") ?? document.body).append(probe);
     const value = getComputedStyle(probe).color;
     probe.remove();
     return value;

@@ -10,7 +10,7 @@ constants:
       - key: project
         value: '`name = "mdmark-dev"`・`version = "0.0.0"`・`requires-python = ">=3.14"`・`dependencies = []`。`[tool.uv]` の `package = false` でパッケージとしてビルドしない。`.python-version` は `3.14`'
       - key: dependency-groups.dev
-        value: '`basedpyright`・`ruff`（バージョンは `uv.lock` で固定する）'
+        value: '`basedpyright`・`ruff` と、スクリプトが import する `pyyaml`・`ruamel-yaml`（basedpyright が import したモジュールを解決するため。バージョンは `==` と `uv.lock` で固定する）'
       - key: tool.ruff
         value: '`line-length = 100`・`target-version = "py314"`・`include = ["docs/pr/**/*.py"]`（指定しないと `ruff format` が Python でないファイルを含む 1,407 ファイルを対象にする）'
       - key: tool.ruff.lint.select
@@ -18,7 +18,7 @@ constants:
       - key: tool.ruff.lint.ignore
         value: '`E501`・`RUF001`・`RUF002`・`RUF003`'
       - key: tool.ruff.lint.per-file-ignores
-        value: '`"docs/pr/**/*.py" = ["T20"]`（反映作業のスクリプトは結果を print で出す）と、既存の違反を持つファイルごとの行（ファイルのパスと、そのファイルが違反する規則のコードの並び）'
+        value: '`"docs/pr/**/*.py"` の行に `T20`（反映作業のスクリプトは結果を print で出す）と `S603`（利用者の環境の git・gh を、スクリプトが組んだ引数で呼ぶ。`S603` は引数が定数でない全ての呼び出しを指す）を持つ。コマンドは `shutil.which` で完全なパスに解決して呼び（`S607`）、見つからなければ例外を投げる。既存の違反を記録するときは、そのファイルの行（ファイルのパスと、そのファイルが違反する規則のコードの並び）を加える'
       - key: tool.ruff.format
         value: '`quote-style = "double"`・`indent-style = "space"`。整形の検査（`ruff format --check`）は除外を持たず、既存のスクリプトは設定を入れる commit で `ruff format` で整形する'
       - key: tool.pyright

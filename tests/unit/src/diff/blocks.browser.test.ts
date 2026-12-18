@@ -4,6 +4,7 @@ import type * as BlocksModule from "../../../../src/diff/blocks.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { itemsOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -48,13 +49,13 @@ const createSource = ({
   return {
     revisionsCalls,
     contentCalls,
-    revisions: async (docId) => {
+    revisions: (docId) => {
       revisionsCalls.push(docId);
-      return revisions;
+      return Promise.resolve(revisions);
     },
-    content: async (target) => {
+    content: (target) => {
       contentCalls.push(target);
-      return texts[target.revisionId] ?? "";
+      return Promise.resolve(texts[target.revisionId] ?? "");
     },
     ...override,
   };
@@ -154,11 +155,11 @@ test("test_load_diff_pair_when_content_rejected", async () => {
   const error = new Error("本文を返却できない");
   const source = createSource({
     override: {
-      content: async ({ revisionId }) => {
+      content: ({ revisionId }) => {
         if (revisionId === "original") {
-          throw error;
+          return Promise.reject(error);
         }
-        return "# 手引き\n";
+        return Promise.resolve("# 手引き\n");
       },
     },
   });
@@ -180,7 +181,7 @@ test("test_load_diff_pair_when_revisions_invalid", async () => {
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
     override: {
-      revisions: async () => unchecked<DiffRevision[]>({}),
+      revisions: () => Promise.resolve(unchecked<DiffRevision[]>({})),
     },
   });
   // 実行
@@ -286,7 +287,7 @@ test("test_color_diff_blocks", async () => {
   );
   expect(adds[1]?.previousElementSibling).toBe(dels[1]);
   // 検証: 書き換えた段落 A の削除は無い
-  expect(dels.some((del) => del.textContent?.includes("差分を確認する"))).toBe(
+  expect(dels.some((del) => del.textContent.includes("差分を確認する"))).toBe(
     false,
   );
   // 検証: 削除のブロックの中に元の行番号と id が無い
@@ -399,7 +400,7 @@ test("test_color_diff_blocks_when_section_deleted", async () => {
   // 検証
   const dels = [...colored.querySelectorAll('[data-kind="del"]')];
   expect(dels).toHaveLength(1);
-  const [del] = unchecked<[Element]>(dels);
+  const [del] = itemsOf({ list: dels, count: 1 });
   expect(del.querySelector("h2")).not.toBeNull();
   expect(del.querySelectorAll("p")).toHaveLength(2);
   expect(del.querySelector("h2")?.hasAttribute("id")).toBe(false);
@@ -590,7 +591,7 @@ const expectParagraphNotColored = ({
 }): void => {
   expect(root.querySelectorAll(".mdmark-diff-block")).toHaveLength(1);
   const paragraph = [...root.querySelectorAll("p")].find((p) =>
-    p.textContent?.includes(text),
+    p.textContent.includes(text),
   );
   expect(paragraph).toBeDefined();
   expect(paragraph?.closest(".mdmark-diff-block")).toBeNull();
@@ -766,7 +767,7 @@ test("test_pair_side_by_side", async () => {
   const text = (html: string | undefined) => {
     const holder = document.createElement("div");
     holder.innerHTML = html ?? "";
-    return holder.textContent ?? "";
+    return holder.textContent;
   };
   expect(text(rows[1]?.before)).toContain("文書を描きます");
   expect(text(rows[1]?.after)).toContain("差分を描きます");

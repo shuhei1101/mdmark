@@ -578,11 +578,11 @@ test("test_fold_no_line_numbers", async () => {
       const button = line.querySelector(":scope > .mdmark-code-fold");
       const text = line.querySelector(".mdmark-code-text");
       const pre = line.closest("pre");
-      return {
-        button: button?.getBoundingClientRect().toJSON(),
-        text: text?.getBoundingClientRect().toJSON(),
-        pre: pre?.getBoundingClientRect().toJSON(),
+      const box = (element: Element | null) => {
+        const rect = element?.getBoundingClientRect();
+        return { left: rect?.left ?? 0, right: rect?.right ?? 0 };
       };
+      return { button: box(button), text: box(text), pre: box(pre) };
     });
   expect(boxes.button.right).toBeLessThanOrEqual(boxes.text.left);
   expect(boxes.button.left).toBeGreaterThanOrEqual(boxes.pre.left);
@@ -689,12 +689,12 @@ const metaButtons = (page: Page) => {
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
       return {
-        className: button.className,
+        className: button.getAttribute("class") ?? "",
         label: button.getAttribute("aria-label"),
         title: button.getAttribute("title"),
         pressed: button.getAttribute("aria-pressed"),
         type: button.getAttribute("type"),
-        text: button.textContent?.trim() ?? "",
+        text: button.textContent.trim(),
         width: box.width,
         height: box.height,
       };

@@ -1,5 +1,5 @@
 import type { MdmarkMermaidShape } from "../diagram/definition.ts";
-import { defined, oneOf } from "../shared/narrow.logic.ts";
+import { arrayOf, defined, isString, oneOf } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
   Direction,
@@ -229,7 +229,7 @@ export type MeasureText = (text: string) => number;
 
 /** 全角を名前の文字の大きさ、半角を 0.6 倍の幅とみなした 1 行の幅（描くフォントを測れない呼び出しが使用する） */
 export const estimateTextWidth: MeasureText = (text) =>
-  [...text].reduce(
+  Array.from(text).reduce(
     (...[sum, char]) => sum + (isWide(char) ? 1 : 0.6) * LABEL_METRICS.nameSize,
     0,
   );
@@ -669,7 +669,7 @@ const buildView = ({
   };
 }): { root: ViewBox; edges: ViewWire[] } => {
   const enter = view.entered;
-  const collapsed = new Set(view.collapsed ?? []);
+  const collapsed = new Set(view.collapsed);
   const visibleOf = visibleOfView({ chart, view: { enter, collapsed } });
   const { merged, used } = mergeViewWires({ chart, visibleOf });
   const fadedIds = fadedIdsOf({ chart, context: { visibleOf, used } });
@@ -1694,11 +1694,12 @@ const simplifyPoints = ({
   points: Array<[number, number]>;
   via: Array<[number, number]>;
 }): Array<[number, number]> => {
-  const kept = new Set(via.map(([x, y]) => `${x},${y}`));
+  const kept = new Set(via.map(([x, y]) => `${String(x)},${String(y)}`));
   return points.filter((...[p, index]) => {
     const prev = points[index - 1];
     const next = points[index + 1];
-    if (!prev || !next || kept.has(`${p[0]},${p[1]}`)) return true;
+    if (!prev || !next || kept.has(`${String(p[0])},${String(p[1])}`))
+      return true;
     return !(
       (prev[0] === p[0] && p[0] === next[0]) ||
       (prev[1] === p[1] && p[1] === next[1])
@@ -1923,7 +1924,7 @@ const routeEdges = ({
         lines: [],
         faded: false,
         ancestors:
-          "ancestors" in box && Array.isArray(box.ancestors)
+          "ancestors" in box && arrayOf(isString)(box.ancestors)
             ? box.ancestors
             : [],
         collapsed: false,
@@ -2147,7 +2148,8 @@ type Bundle = {
   members: Segment[];
 };
 
-const pointKey = (point: [number, number]): string => `${point[0]},${point[1]}`;
+const pointKey = (point: [number, number]): string =>
+  `${String(point[0])},${String(point[1])}`;
 
 /** 線の端の点ごとの、その点を端に持つ線の本数 */
 const endCountsOf = (wires: PlacedWire[]): Map<string, number> => {
@@ -2222,7 +2224,7 @@ const segmentsOf = (wires: PlacedWire[]): Segment[] => {
 const bundlesOf = (segments: Segment[]): Bundle[] => {
   const lines = new Map<string, Segment[]>();
   for (const segment of segments) {
-    const key = `${segment.axis}:${segment.at}`;
+    const key = `${String(segment.axis)}:${String(segment.at)}`;
     lines.set(key, [...(lines.get(key) ?? []), segment]);
   }
   const bundles: Bundle[] = [];
@@ -2496,7 +2498,7 @@ const wireEndGroups = (wires: PlacedWire[]): WireEnd[][] => {
       // 端の区間が縦なら横の辺（x に沿って並べる）、横なら縦の辺
       const axis: 0 | 1 = end[0] === next[0] ? 0 : 1;
       const order = farPointOf({ points, head })[axis];
-      const key = `${Math.round(end[0])},${Math.round(end[1])}:${axis}`;
+      const key = `${String(Math.round(end[0]))},${String(Math.round(end[1]))}:${String(axis)}`;
       groups.set(key, [
         ...(groups.get(key) ?? []),
         { wire, head, axis, order },

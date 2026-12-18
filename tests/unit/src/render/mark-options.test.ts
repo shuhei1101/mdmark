@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { textMatching } from "../../../matchers.ts";
 
 /** マーカーの引数の読み取りを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMarkOptions = () => import("../../../../src/render/mark-options.ts");
@@ -75,11 +76,11 @@ test("test_read_mark_args_when_invalid", async () => {
   // 検証
   expect(unquoted).toMatchObject({
     kind: "invalid",
-    message: expect.stringMatching(/\d+ 文字目.*`補`/),
+    message: textMatching(/\d+ 文字目.*`補`/),
   });
   expect(trailingComma).toMatchObject({
     kind: "invalid",
-    message: expect.stringMatching(/\d+ 文字目/),
+    message: textMatching(/\d+ 文字目/),
   });
 });
 

@@ -4,6 +4,8 @@ import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** 語彙を削除する移行のスクリプトのファイル名 */
@@ -17,7 +19,11 @@ type DropTagVocabularyModule = {
 
 /** 語彙を削除する移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigration = async (): Promise<DropTagVocabularyModule> =>
-  import(pathToFileURL(join(migrationsDirOf({ script: SCRIPT }), SCRIPT)).href);
+  unchecked(
+    import(
+      pathToFileURL(join(migrationsDirOf({ script: SCRIPT }), SCRIPT)).href
+    ),
+  );
 
 const createTempDir = useTempDirs();
 
@@ -47,10 +53,10 @@ test("test_drop_tag_vocabulary", async () => {
   const result = dropTagVocabulary(OLD_INDEX);
   // 検証
   expect(result).toBeDefined();
-  const value = parse(result ?? "");
-  expect(value.schema).toBe(2);
-  expect("tags" in value).toBe(false);
-  expect(value.docs[0].tags).toEqual([
+  const value: unknown = parse(result ?? "");
+  expect(valueAt({ value: value, path: ["schema"] })).toBe(2);
+  expect(value).not.toHaveProperty("tags");
+  expect(valueAt({ value: value, path: ["docs", 0, "tags"] })).toEqual([
     { name: "topic:mcp", main: true },
     "topic:yaml",
     "設計",

@@ -40,14 +40,16 @@ test("test_build_callouts", () => {
     ["CAUTION", "caution", "注意"],
   ];
   const markdown = kinds
-    .map(([kind]) => `> [!${kind}]\n> ${kind} の本文\n`)
+    .map(([kind]) => `> [!${String(kind)}]\n> ${String(kind)} の本文\n`)
     .join("\n");
   // 実行
   const { html } = renderDoc({ markdown });
   // 検証
   for (const [, lower, title] of kinds) {
-    expect(html).toContain(`markdown-alert-${lower}`);
-    expect(html).toContain(`<p class="markdown-alert-title">${title}</p>`);
+    expect(html).toContain(`markdown-alert-${String(lower)}`);
+    expect(html).toContain(
+      `<p class="markdown-alert-title">${String(title)}</p>`,
+    );
   }
   expect(html).not.toContain("[!");
 });

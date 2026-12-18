@@ -2,7 +2,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { loadServerPrompts } from "../../../src/plugin/mcp.ts";
-import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { findFreePort, useMcpServers } from "../plugin.ts";
 
 const { startServe, runServeToExit, connectUrl } = useMcpServers();
@@ -18,7 +18,7 @@ test("test_normal", async () => {
   const client = await connectUrl(serve.url);
   const { tools } = await client.listTools();
   // 検証
-  expect(serve.stdout()).toContain(`http://127.0.0.1:${port}/mcp`);
+  expect(serve.stdout()).toContain(`http://127.0.0.1:${String(port)}/mcp`);
   const instructions = client.getInstructions() ?? "";
   const prompts = await loadServerPrompts({
     root: REPOSITORY_ROOT,
@@ -81,7 +81,7 @@ test("test_normal_when_stop", async () => {
   // 検証
   expect(code).toBe(0);
   const refused = await fetch(serve.url).catch((error: unknown) => error);
-  expect(unchecked<{ cause?: { code?: string } }>(refused).cause?.code).toBe(
+  expect(valueAt({ value: refused, path: ["cause", "code"] })).toBe(
     "ECONNREFUSED",
   );
 });
@@ -92,7 +92,9 @@ test("test_error_when_port_in_use", async () => {
   const port = await findFreePort();
   const occupant = createServer();
   await new Promise<void>((resolve) =>
-    occupant.listen(port, "127.0.0.1", () => resolve()),
+    occupant.listen(port, "127.0.0.1", () => {
+      resolve();
+    }),
   );
   try {
     // 実行
@@ -106,7 +108,11 @@ test("test_error_when_port_in_use", async () => {
     expect(result.stderr).toContain("~/.claude/settings.json");
     expect(result.stderr).toContain("mdmark serve が既に起動している");
   } finally {
-    await new Promise<void>((resolve) => occupant.close(() => resolve()));
+    await new Promise<void>((resolve) =>
+      occupant.close(() => {
+        resolve();
+      }),
+    );
   }
 });
 

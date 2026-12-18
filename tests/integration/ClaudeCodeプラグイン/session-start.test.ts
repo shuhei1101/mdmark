@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:net";
 import { afterEach, expect, test } from "vitest";
+import { textAt, valueAt } from "../../value-at.ts";
 import {
   builtPluginDir,
   findFreePort,
@@ -10,12 +11,14 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve();
+          }),
+        ),
+    ),
   );
 });
 
@@ -49,10 +52,15 @@ test("test_normal_when_not_listening", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const output = JSON.parse(result.stdout);
-  expect(output.hookSpecificOutput.hookEventName).toBe("SessionStart");
-  const context: string = output.hookSpecificOutput.additionalContext;
+  const output: unknown = JSON.parse(result.stdout);
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("SessionStart");
+  const context = textAt({
+    value: output,
+    path: ["hookSpecificOutput", "additionalContext"],
+  });
   expect(context).not.toContain("\n");
-  expect(context).toContain(`127.0.0.1:${port}`);
+  expect(context).toContain(`127.0.0.1:${String(port)}`);
   expect(context).toContain("/mdmark:global-setup");
 });

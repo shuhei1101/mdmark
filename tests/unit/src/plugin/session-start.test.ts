@@ -1,10 +1,10 @@
 import { mkdtemp, readFile } from "node:fs/promises";
-import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { portOf } from "../../../checked.ts";
+import { listAt, textAt, valueAt } from "../../../value-at.ts";
 
 /** SessionStart のフックを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSessionStart = () =>
@@ -17,12 +17,14 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve();
+          }),
+        ),
+    ),
   );
 });
 
@@ -31,15 +33,19 @@ const listen = async (): Promise<number> => {
   const server = createServer();
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return unchecked<AddressInfo>(server.address()).port;
+  return portOf(server);
 };
 
 /** 空いたポートを取って閉じ、待ち受けていないポートを返却する */
 const closedPort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  const port = portOf(server);
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 
@@ -75,11 +81,16 @@ test("test_run_session_start_when_not_listening", async () => {
   // 検証
   expect(code).toBe(0);
   expect(stdout).toHaveLength(1);
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.hookEventName).toBe("SessionStart");
-  const context: string = output.hookSpecificOutput.additionalContext;
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("SessionStart");
+  const context = textAt({
+    value: output,
+    path: ["hookSpecificOutput", "additionalContext"],
+  });
   expect(context).not.toContain("\n");
-  expect(context).toContain(`127.0.0.1:${port}`);
+  expect(context).toContain(`127.0.0.1:${String(port)}`);
   expect(context).toContain("/mdmark:global-setup");
 });
 
@@ -96,8 +107,13 @@ test("test_run_session_start_when_port_invalid", async () => {
   });
   // 検証
   expect(code).toBe(0);
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.additionalContext).toContain("abc");
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toContain("abc");
 });
 
 // hooks.json の SessionStart の行（正常系）
@@ -105,12 +121,15 @@ test("test_run_session_start_when_hooks_json", async () => {
   // 準備
   const path = join(import.meta.dirname, "../../../../plugin/hooks/hooks.json");
   // 実行
-  const hooks = JSON.parse(await readFile(path, "utf8")).hooks;
+  const hooks: unknown = valueAt({
+    value: JSON.parse(await readFile(path, "utf8")),
+    path: ["hooks"],
+  });
   // 検証
-  expect(hooks.SessionStart).toHaveLength(1);
-  const [entry] = hooks.SessionStart;
+  expect(valueAt({ value: hooks, path: ["SessionStart"] })).toHaveLength(1);
+  const [entry] = listAt({ value: hooks, path: ["SessionStart"] });
   expect(entry).not.toHaveProperty("matcher");
-  expect(entry.hooks).toEqual([
+  expect(valueAt({ value: entry, path: ["hooks"] })).toEqual([
     {
       type: "command",
       command: "node",
@@ -135,9 +154,14 @@ test("test_run_session_start_when_prompt_files", async () => {
   });
   // 検証: 変更前の NOT_LISTENING_CONTEXT の {port} を埋めた文と同じ
   expect(code).toBe(0);
-  const output = JSON.parse(stdout[0] ?? "{}");
-  expect(output.hookSpecificOutput.additionalContext).toBe(
-    `mdmark の MCP の常駐サーバーが 127.0.0.1:${port} で待ち受けていないため、mdmark の MCP のツールは使用できない。/mdmark:global-setup で起動できる。`,
+  const output: unknown = JSON.parse(stdout[0] ?? "{}");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(
+    `mdmark の MCP の常駐サーバーが 127.0.0.1:${String(port)} で待ち受けていないため、mdmark の MCP のツールは使用できない。/mdmark:global-setup で起動できる。`,
   );
 });
 

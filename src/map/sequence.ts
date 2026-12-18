@@ -181,7 +181,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の sequenceDiagram の記法で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の sequenceDiagram の記法で記載してください。`,
 });
 
 /** 読んでいる行（行の番号・元の行・直前の `%% block:` の名前） */

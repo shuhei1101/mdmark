@@ -30,7 +30,7 @@ const itemsOf = (page: Page) => {
         id: element.getAttribute("data-node") ?? "",
         shape: element.getAttribute("data-shape") ?? "",
         dim: element.classList.contains("map-dim"),
-        text: element.textContent ?? "",
+        text: element.textContent,
         left: box.left,
         top: box.top,
         right: box.right,

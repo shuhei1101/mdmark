@@ -1,4 +1,5 @@
 import { type Engine, expect, test } from "claude-code/testing";
+import { checked } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
   allTexts,
@@ -6,6 +7,7 @@ import {
   GLOSSARY_CONFIG,
   GLOSSARY_FILES,
   installWorld,
+  isDrawnNode,
   nodesOf,
   PLUGIN,
   settingsFile,
@@ -182,9 +184,7 @@ test("test_term_elements", async (...[$, on]) => {
         (await ui.find({ type: "Text", text: /^\[1\] WS: / }))?.props.dimColor,
       ).toBe(true);
     }
-    const band = unchecked<{ props?: Record<string, unknown> }>(
-      await message.drawn(),
-    );
+    const band = checked({ value: await message.drawn(), is: isDrawnNode });
     expect(band.props?.backgroundColor).toBe("#3a3a3a");
     expect(await message.find({ type: "Text", text: "❯" })).toBeDefined();
     await reply.unmount();
@@ -251,7 +251,7 @@ test("test_user_band_when_light_theme", async (...[$, on]) => {
     },
   });
   // 検証
-  const band = unchecked<{ props?: Record<string, unknown> }>(await ui.drawn());
+  const band = checked({ value: await ui.drawn(), is: isDrawnNode });
   expect(band.props?.backgroundColor).toBe("#f0f0f0");
   await ui.unmount();
 });

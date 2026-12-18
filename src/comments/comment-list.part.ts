@@ -50,7 +50,7 @@ const nameOf = (entry: CommentListEntry): string => {
   if (entry.quote !== undefined) {
     return entry.quote;
   }
-  const chars = [...entry.body];
+  const chars = Array.from(entry.body);
   return chars.length > LABEL_LENGTH
     ? `${chars.slice(0, LABEL_LENGTH).join("")}…`
     : entry.body;
@@ -193,14 +193,14 @@ const bar = ({
         `<button type="button" data-action="${escapeHtml(action.key)}" aria-describedby="${id}-count"${count === 0 ? " disabled" : ""}>${escapeHtml(action.label)}</button>`,
     )
     .join("");
-  return `<div class="mdmark-comment-list-bar">${selectAll}<span class="mdmark-comment-list-count" id="${id}-count" aria-live="polite">${count} 件選択中</span><div class="mdmark-comment-list-actions">${buttons}</div></div>`;
+  return `<div class="mdmark-comment-list-bar">${selectAll}<span class="mdmark-comment-list-count" id="${id}-count" aria-live="polite">${String(count)} 件選択中</span><div class="mdmark-comment-list-actions">${buttons}</div></div>`;
 };
 
 /** 一覧の `div` の開始タグ（`quoteLines` を持つときは選んだ文字を切る行数を付ける） */
 const listOpenTag = (quoteLines: number | undefined): string =>
   quoteLines === undefined
     ? `<div class="mdmark-comment-list">`
-    : `<div class="mdmark-comment-list has-quote-lines" style="--mdmark-comment-quote-lines: ${quoteLines}">`;
+    : `<div class="mdmark-comment-list has-quote-lines" style="--mdmark-comment-quote-lines: ${String(quoteLines)}">`;
 
 /** 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる */
 export const renderCommentList = ({
@@ -273,7 +273,7 @@ export const renderCommentList = ({
       )
       .join("");
   const head = ({ title, total }: { title: string; total: number }): string =>
-    `<h3 class="mdmark-comment-list-doc-head">${title}<span class="mdmark-comment-list-doc-count">${total} 件</span></h3>`;
+    `<h3 class="mdmark-comment-list-doc-head">${title}<span class="mdmark-comment-list-doc-count">${String(total)} 件</span></h3>`;
   const unanchoredHtml =
     unanchored.length === 0
       ? ""

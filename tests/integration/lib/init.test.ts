@@ -17,6 +17,7 @@ import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
 import { validateConfig } from "../../../src/cli/config.ts";
 import { normalizeIndex } from "../../../src/knowledge/index-shape.ts";
+import { valueAt } from "../../value-at.ts";
 import { linesOf, runCli, useTempDirs, writeFiles } from "../cli.ts";
 import { copyPluginInputs, writeRootPackageJson } from "../plugin-inputs.ts";
 
@@ -75,11 +76,13 @@ const runTypecheck = async (
 
 /** 配置した設定と索引が、設定と索引の構造に合うことを確認する */
 const expectShapes = async (dir: string): Promise<void> => {
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
   expect(
     validateConfig({ raw: config, file: "mdmark.config.yaml" }).issues,
   ).toEqual([]);
-  const index = parse(await readFile(join(dir, "index.yaml"), "utf8"));
+  const index: unknown = parse(await readFile(join(dir, "index.yaml"), "utf8"));
   expect(normalizeIndex(index).problems).toEqual([]);
 };
 
@@ -102,8 +105,10 @@ test("test_normal", async () => {
   const builtVersion = (
     await readFile(join(inject("builtRoot"), "version.ini"), "utf8")
   ).trim();
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(config.version).toBe(builtVersion);
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: config, path: ["version"] })).toBe(builtVersion);
   // 配布物の型定義を配置すると、拡張の雛形が型検査に通る
   await copyTypeDefinitions(dir);
   expect(await runTypecheck(dir)).toEqual({ code: 0, output: "" });
@@ -258,10 +263,10 @@ test("test_normal_when_cli_built_from_develop", {
     );
     // 検証
     expect(linesOf(stdout)).toHaveLength(6);
-    const config = parse(
+    const config: unknown = parse(
       await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
     );
-    expect(config.version).toBe("develop");
+    expect(valueAt({ value: config, path: ["version"] })).toBe("develop");
     await expectShapes(dir);
   } finally {
     await rm(pkg, { recursive: true, force: true });

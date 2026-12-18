@@ -284,7 +284,7 @@ export const NoControls: Story = {
     items:
       '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
     group: "状態",
-    filters: '[{"column":"担当","kind":"select"}]',
+    filters: '[{"column":2,"kind":"select"}]',
     viewSwitch: "false",
     filterDrawer: "false",
     id: "story-view",

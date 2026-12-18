@@ -254,7 +254,7 @@ export const replaceMermaidActors = (svg: SVGSVGElement): void => {
   const icon = node
     .map(([tag, attributes]) => {
       const attrs = Object.entries(attributes)
-        .map(([name, value]) => ` ${name}="${value}"`)
+        .map(([name, value]) => ` ${name}="${String(value)}"`)
         .join("");
       return `<${tag}${attrs}></${tag}>`;
     })
@@ -273,7 +273,7 @@ export const replaceMermaidActors = (svg: SVGSVGElement): void => {
     }
     group.insertAdjacentHTML(
       "afterbegin",
-      `<svg class="mdmark-mermaid-actor" x="${left + (width - size) / 2}" y="${top}" width="${size}" height="${size}" viewBox="0 0 24 24">${icon}</svg>`,
+      `<svg class="mdmark-mermaid-actor" x="${String(left + (width - size) / 2)}" y="${String(top)}" width="${String(size)}" height="${String(size)}" viewBox="0 0 24 24">${icon}</svg>`,
     );
   }
 };
@@ -307,7 +307,10 @@ const finishSvg = (
   }
   replaceMermaidActors(element);
   finishMermaidNodeLinks(element);
-  const box = element.viewBox.baseVal;
+  // `viewBox` の属性が無いと、Chromium の `viewBox.baseVal` は null になる
+  const box = element.hasAttribute("viewBox")
+    ? element.viewBox.baseVal
+    : undefined;
   const width = box?.width || numberAttribute({ element, name: "width" }) || 0;
   const height =
     box?.height || numberAttribute({ element, name: "height" }) || 0;
@@ -442,7 +445,7 @@ export const attachMermaid = ({
   }
   const targets: MermaidTarget[] = blocks.map((block) => {
     const source =
-      block.querySelector("code")?.textContent ?? block.textContent ?? "";
+      block.querySelector("code")?.textContent ?? block.textContent;
     const loading = elementFromHtml(renderEmbed({ name: "mermaid" }));
     block.before(loading);
     block.hidden = true;
@@ -517,8 +520,8 @@ export const attachMermaid = ({
         root,
         scope,
         config: config.mermaid,
-        id: `mdmark-mermaid-${mountId}-${drawCount}`,
-        frameId: `mdmark-mermaid-frame-${mountId}-${drawCount}`,
+        id: `mdmark-mermaid-${String(mountId)}-${String(drawCount)}`,
+        frameId: `mdmark-mermaid-frame-${String(mountId)}-${String(drawCount)}`,
         resizable: config.features["diagram-resize"] !== false,
       });
       if (!live() || mine !== generation) {

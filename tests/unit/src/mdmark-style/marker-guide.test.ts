@@ -9,7 +9,7 @@ const CONFIG = "/home/u/.config/mdmark-style/settings.yaml";
 
 /** `next` の代わり。指定した `additionalContext` を返却する */
 const nextWith = (additionalContext: string[]) =>
-  vi.fn(async () => ({ additionalContext }));
+  vi.fn(() => Promise.resolve({ additionalContext }));
 
 // 説明の文を追加する（正常系）
 test("test_inject_marker_guide", async () => {

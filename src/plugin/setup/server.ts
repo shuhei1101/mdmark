@@ -108,7 +108,7 @@ export const buildTmuxArgs = ({
   "-s",
   session,
   "-e",
-  `MDMARK_PORT=${port}`,
+  `MDMARK_PORT=${String(port)}`,
   "-e",
   `MDMARK_CONFIG=${settingsPath}`,
   "-e",
@@ -128,7 +128,7 @@ export const listToolNames = async ({
 }): Promise<string[]> => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${port}/mcp`),
+    new URL(`http://127.0.0.1:${String(port)}/mcp`),
   );
   await client.connect(transport);
   try {
@@ -224,7 +224,7 @@ const portInUse = ({
   detail: string;
 }): SetupError =>
   new SetupError({
-    message: `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+    message: `ポート ${String(port)} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
   });
 
 /** 引数・端末の設定・使用できる方法から、使用する起動の方法と移し替えをするかを決める */
@@ -255,7 +255,7 @@ export const resolveLauncher = ({
           ? "systemd --user が使えません"
           : "tmux が見つかりません";
     throw new SetupError({
-      message: `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${port} ${command}`,
+      message: `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${String(port)} ${command}`,
       exitCode: 2,
     });
   }
@@ -307,7 +307,7 @@ const waitForPortReleased = async ({
     if (Date.now() >= deadline) {
       throw portInUse({
         port,
-        detail: `止めた常駐サーバーの待ち受けが ${PORT_RELEASE_TIMEOUT_SEC} 秒の間に解放されません`,
+        detail: `止めた常駐サーバーの待ち受けが ${String(PORT_RELEASE_TIMEOUT_SEC)} 秒の間に解放されません`,
       });
     }
     await sleep(POLL_INTERVAL_MS);
@@ -693,7 +693,7 @@ export const startServer = async ({
     changes: outcome.changes,
     unit: bySystemd ? unit : null,
     session: bySystemd ? null : session,
-    url: `http://127.0.0.1:${paths.port}/mcp`,
+    url: `http://127.0.0.1:${String(paths.port)}/mcp`,
     tools,
     log: bySystemd ? `journalctl --user -u ${unit}` : paths.logPath,
     stop: bySystemd

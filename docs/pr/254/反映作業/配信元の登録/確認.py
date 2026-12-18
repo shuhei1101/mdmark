@@ -2,10 +2,8 @@
 """mdmark の配信元が配信され、タグの一覧とタグで絞った文書が返ることを読むだけで確かめる。"""
 
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_client import CWD, DOCS_MCP, SOURCE_ID, call_tool  # noqa: E402
+from mcp_client import CWD, DOCS_MCP, SOURCE_ID, as_dict, as_list, call_tool
 
 NO_TAG = "（なし）"
 
@@ -13,7 +11,10 @@ NO_TAG = "（なし）"
 def main() -> int:
     """describe・タグの集計・タグでの絞り込みを順に観測する。"""
     described = call_tool(DOCS_MCP, "describe", {"format": "json", "cwd": CWD})
-    ids = [s["source_id"] for s in described.get("structuredContent", {}).get("sources", [])]
+    ids = [
+        as_dict(s)["source_id"]
+        for s in as_list(as_dict(described.get("structuredContent")).get("sources"))
+    ]
     if SOURCE_ID not in ids:
         print(f"describe の配信元: failed（{ids}）")
         return 1
@@ -25,7 +26,9 @@ def main() -> int:
         {"source": SOURCE_ID, "group_by": "tags", "format": "json", "limit": 1, "cwd": CWD},
     )
     groups = [
-        g for g in grouped.get("structuredContent", {}).get("groups", []) if g["value"] != NO_TAG
+        as_dict(g)
+        for g in as_list(as_dict(grouped.get("structuredContent")).get("groups"))
+        if as_dict(g)["value"] != NO_TAG
     ]
     if not groups:
         print("タグの集計: failed（タグが 0 件）")
@@ -44,7 +47,7 @@ def main() -> int:
             "cwd": CWD,
         },
     )
-    total = counted.get("structuredContent", {}).get("total_count", 0)
+    total = as_dict(counted.get("structuredContent")).get("total_count", 0)
     if total == 0:
         print(f"タグでの絞り込み: failed（{tag} で 0 件）")
         return 1

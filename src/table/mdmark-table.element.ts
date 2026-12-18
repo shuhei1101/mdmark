@@ -199,7 +199,9 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     this.#pending = true;
-    queueMicrotask(() => this.renderNow());
+    queueMicrotask(() => {
+      this.renderNow();
+    });
   }
 
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
@@ -296,7 +298,9 @@ export class MdmarkTableElement extends BaseElement {
         root,
         options: {
           pinMode: DEFAULT_TABLE_PIN_MODE,
-          onStateChange: () => this.#sendState(wrapper),
+          onStateChange: () => {
+            this.#sendState(wrapper);
+          },
           narrowTarget: this,
         },
       }),
@@ -383,7 +387,7 @@ export class MdmarkTableElement extends BaseElement {
       return undefined;
     }
     return {
-      id: `${TABLE_ELEMENT_NAME}-add-${++addInputCounter}`,
+      id: `${TABLE_ELEMENT_NAME}-add-${String(++addInputCounter)}`,
       keyTitle: add.keyTitle,
       fields: shownFields(spec),
       onSubmit: ({

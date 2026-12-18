@@ -165,11 +165,7 @@ test("test_assemble_html_without_markdown", async () => {
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
-  const embedded = unchecked<
-    Record<string, unknown> & {
-      docs: Array<Record<string, unknown>>;
-    }
-  >(readPayload(html));
+  const embedded = readPayload(html);
   expect(embedded.docs[0]).not.toHaveProperty("markdown");
   expect(embedded.docs[0]).toMatchObject({
     rendered: { html: "<h1>タイトル</h1>" },

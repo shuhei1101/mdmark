@@ -2,7 +2,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { unchecked } from "../../unchecked.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
+import { recordAt, textAt, valueAt } from "../../value-at.ts";
 
 /** 記法・機能の定義を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDefinitions = () => import("../../../src/syntax-definitions.ts");
@@ -15,10 +21,14 @@ const readRepoFile = (path: string) => readFile(join(ROOT, path), "utf8");
 
 /** 設計書の YAML を読み込む */
 const readYaml = async (path: string): Promise<Record<string, unknown>> =>
-  unchecked<Record<string, unknown>>(parse(await readRepoFile(path)));
+  recordAt({ value: parse(await readRepoFile(path)), path: [] });
 
 /** 設計書の行 */
 type DesignRow = { key: string; default?: unknown; description?: unknown };
+
+/** 設計書の行の並びか */
+const isDesignRows = (value: unknown): value is DesignRow[] =>
+  arrayOf(objectOf({ required: { key: isString } }))(value);
 
 /** 設計書の `省くと` の後ろの固定の値。固定の値でなければ `undefined` */
 const omittedValue = (description: string): unknown => {
@@ -95,8 +105,8 @@ test("test_feature_defaults_match_config_design", async () => {
   // 準備
   const { featureDefaults } = await loadDefinitions();
   const design = await readYaml("docs/config/CFG-472-3.yaml");
-  const rows = unchecked<DesignRow[]>(design["settings"]).filter((row) =>
-    /^features\.[^.]+$/.test(row.key),
+  const rows = checked({ value: design["settings"], is: isDesignRows }).filter(
+    (row) => /^features\.[^.]+$/.test(row.key),
   );
   const expected = Object.fromEntries(
     rows.map((row) => [
@@ -114,17 +124,24 @@ test("test_feature_defaults_match_config_design", async () => {
 test("test_feature_defaults_match_config_schema", async () => {
   // 準備
   const { featureDefaults, FEATURE_DEFINITIONS } = await loadDefinitions();
-  const schema = JSON.parse(
+  const schema: unknown = JSON.parse(
     await readRepoFile("schemas/mdmark.config.schema.json"),
   );
-  const features = schema.properties.features;
+  const features: unknown = valueAt({
+    value: schema,
+    path: ["properties", "features"],
+  });
   // 実行
   const defaults = featureDefaults();
   // 検証
-  expect(Object.keys(features.properties)).toEqual(Object.keys(defaults));
-  expect(features.default).toEqual(defaults);
+  expect(
+    Object.keys(recordAt({ value: features, path: ["properties"] })),
+  ).toEqual(Object.keys(defaults));
+  expect(valueAt({ value: features, path: ["default"] })).toEqual(defaults);
   for (const [name, definition] of Object.entries(FEATURE_DEFINITIONS)) {
-    expect(features.properties[name].description).toBe(definition.description);
+    expect(
+      valueAt({ value: features, path: ["properties", name, "description"] }),
+    ).toBe(definition.description);
   }
 });
 
@@ -210,9 +227,7 @@ test("test_syntax_mark_features_match_guide", async () => {
   const listed = Object.fromEntries(
     Object.entries(features).filter(
       ([name]) =>
-        !unchecked<readonly string[]>(RETIRED_DIAGRAM_DIRECTIVES).includes(
-          name,
-        ),
+        !RETIRED_DIAGRAM_DIRECTIVES.some((directive) => directive === name),
     ),
   );
   expect(listed).toEqual(expected);
@@ -234,7 +249,7 @@ test("test_legacy_examples_valid", async () => {
     expect(json, name).toBeDefined();
     const result = validateMarkOptions({
       name,
-      options: JSON.parse(json ?? "{}"),
+      options: recordAt({ value: JSON.parse(json ?? "{}"), path: [] }),
     });
     expect(result.problems, name).toEqual([]);
     expect(result.unknownKeys, name).toEqual([]);
@@ -266,10 +281,16 @@ test("test_mark_defaults_keys_in_schema", async () => {
       continue;
     }
     const properties = Object.keys(
-      (definition.schema satisfies { properties?: object }).properties ?? {},
+      (definition.schema satisfies { properties?: object }).properties,
     );
     for (const key of Object.keys(
-      markDefaults(unchecked<keyof typeof MARK_DEFINITIONS>(name)),
+      markDefaults(
+        checked({
+          value: name,
+          is: (value: unknown): value is keyof typeof MARK_DEFINITIONS =>
+            isString(value) && Object.hasOwn(MARK_DEFINITIONS, value),
+        }),
+      ),
     )) {
       expect(properties, `${name}.${key}`).toContain(key);
     }
@@ -280,28 +301,34 @@ test("test_mark_defaults_keys_in_schema", async () => {
 test("test_mark_defaults_match_data_design", async () => {
   // 準備
   const { MARK_DEFINITIONS, markDefaults } = await loadDefinitions();
-  const checked: string[] = [];
+  const confirmed: string[] = [];
   // 実行・検証
   for (let number = 13; number <= 32; number++) {
-    const data = await readYaml(`docs/data/DATA-472-${number}.yaml`);
+    const data = await readYaml(`docs/data/DATA-472-${String(number)}.yaml`);
     if (!String(data["lead"]).includes("マーカー 1 つの設定")) {
       continue;
     }
-    const table = String(unchecked<string[]>(data["refs"])[0]).match(
+    const table = textAt({ value: data, path: ["refs", 0] }).match(
       /#tables\[([^\]]+)\]/,
     )?.[1];
     const name = (table ?? "").replaceAll("_", "-");
     expect(Object.keys(MARK_DEFINITIONS), name).toContain(name);
     const defaults = markDefaults(
-      unchecked<keyof typeof MARK_DEFINITIONS>(name),
+      checked({
+        value: name,
+        is: (value: unknown): value is keyof typeof MARK_DEFINITIONS =>
+          isString(value) && Object.hasOwn(MARK_DEFINITIONS, value),
+      }),
     );
-    const fixed = fixedOmittedValues(unchecked<DesignRow[]>(data["fields"]));
+    const fixed = fixedOmittedValues(
+      checked({ value: data["fields"], is: isDesignRows }),
+    );
     for (const [key, value] of Object.entries(fixed)) {
       expect(defaults[key], `${name}.${key}`).toEqual(value);
     }
-    checked.push(name);
+    confirmed.push(name);
   }
-  expect(checked.length).toBeGreaterThan(0);
+  expect(confirmed.length).toBeGreaterThan(0);
 });
 
 // 図の部品のマーカーだけを上書きできる（正常系）

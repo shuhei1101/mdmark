@@ -154,7 +154,7 @@ export const fitColumns = ({
   wrap: boolean;
 }): number[] => {
   const count = Math.max(0, ...cells.map((row) => row.length));
-  const columnCells = Array.from({ length: count }, (...[_, column]) =>
+  const columnCells = Array.from({ length: count }, (...[, column]) =>
     cells.map((row) => row[column] ?? ""),
   );
   const widths = columnCells.map((column) =>

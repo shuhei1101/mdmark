@@ -246,7 +246,7 @@ test("test_split_pure_blocks_when_diagram_extension", async () => {
   registerExtension({
     name: "chart",
     directive: "chart",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = [
     "<!-- chart -->",

@@ -699,7 +699,7 @@ const unreadable = ({
   return {
     kind: "map_invalid",
     line,
-    message: `${line + 1} 行目 \`${text}\` を読めません。${hint}`,
+    message: `${String(line + 1)} 行目 \`${text}\` を読めません。${hint}`,
   };
 };
 
@@ -771,7 +771,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     const base = `${from}->${to}`;
     const count = (edgeIds.get(base) ?? 0) + 1;
     edgeIds.set(base, count);
-    return count === 1 ? base : `${base}#${count}`;
+    return count === 1 ? base : `${base}#${String(count)}`;
   };
 
   /** `subgraph` の行なら、グループを開く */
@@ -797,7 +797,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
       problems.push({
         kind: "map_invalid",
         line,
-        message: `${line + 1} 行目の \`end\` に対応する \`subgraph\` がありません。`,
+        message: `${String(line + 1)} 行目の \`end\` に対応する \`subgraph\` がありません。`,
       });
     return true;
   };

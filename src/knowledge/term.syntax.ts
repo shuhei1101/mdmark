@@ -233,7 +233,7 @@ export const termsRule = (state: StateCore): void => {
   const nextTipId = (): string => {
     tipNumber += 1;
     env.termTipCount = tipNumber;
-    return `${TIP_ID_PREFIX}${tipNumber}`;
+    return `${TIP_ID_PREFIX}${String(tipNumber)}`;
   };
 
   // 脚注の定義の中身には用語の下線を付けない

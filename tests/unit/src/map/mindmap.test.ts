@@ -48,7 +48,7 @@ test("test_parse_mindmap_when_same_label", async () => {
   expect(issues).toHaveLength(2);
   for (const item of issues) {
     expect(item.key).toBe("課題");
-    expect(item.stateKey).toBe(`n${item.order}`);
+    expect(item.stateKey).toBe(`n${String(item.order)}`);
   }
   const lack = mindmap.items.find((item) => item.label === "人手が足りない");
   expect(lack).toMatchObject({

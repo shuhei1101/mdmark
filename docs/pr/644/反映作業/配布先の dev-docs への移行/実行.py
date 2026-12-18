@@ -4,18 +4,28 @@
 mdmark では配信元の定義を project-index.yaml に改名し、project-index の端末の設定に登録しているため、両方の名前と設定を受け付ける。
 """
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 import yaml
+
+
+def command_path(name: str) -> str:
+    """PATH の中のコマンド name の完全なパス。見つからなければ例外を投げる。"""
+    path = shutil.which(name)
+    if path is None:
+        msg = f"{name} が PATH にありません"
+        raise FileNotFoundError(msg)
+    return path
+
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 SETTINGS = (
     Path.home() / ".config/project-index/settings.yaml",
@@ -37,12 +47,12 @@ REMOVED_TOOLS = (
 
 def main() -> int:
     # 前提確認
-    if len(sys.argv) < 2:
+    if not sys.argv[1:]:
         print("前提確認: failed（対象のリポジトリの場所が無い）")
         return 1
     try:
         top = subprocess.run(
-            ["git", "-C", sys.argv[1], "rev-parse", "--show-toplevel"],
+            [command_path("git"), "-C", sys.argv[1], "rev-parse", "--show-toplevel"],
             capture_output=True,
             text=True,
             check=True,
@@ -62,13 +72,22 @@ def main() -> int:
         print(f"dev-docs.yaml: failed（/dev-docs:setup {repo} で作る）")
         status = 1
     root = repo.parent.parent.parent if repo.parent.name == "worktrees" else repo
-    configs = []
+    configs: list[Path] = []
     for settings in SETTINGS:
         if not settings.is_file():
             continue
-        for source in yaml.safe_load(settings.read_text(encoding="utf-8")).get("sources") or []:
-            values = source.get("config") or []
-            configs += [Path(value) for value in ([values] if isinstance(values, str) else values)]
+        loaded = cast("object", yaml.safe_load(settings.read_text(encoding="utf-8")))
+        sources = (
+            cast("dict[str, object]", loaded).get("sources") if isinstance(loaded, dict) else None
+        )
+        for source in cast("list[object]", sources) if isinstance(sources, list) else []:
+            values = (
+                cast("dict[str, object]", source).get("config")
+                if isinstance(source, dict)
+                else None
+            )
+            items = [values] if isinstance(values, str) else cast("list[object]", values or [])
+            configs += [Path(str(value)) for value in items]
     if any(config.is_relative_to(root) and config.name in CONFIG_NAMES for config in configs):
         print("配信元の登録: ok")
     else:

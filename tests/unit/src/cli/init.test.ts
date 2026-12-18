@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { valueAt } from "../../../value-at.ts";
 import { createIo, useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** 雛形を配置する処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -96,7 +97,7 @@ test("test_run_init_writes_version", async () => {
   });
   // 検証
   const placed = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  expect(parse(placed).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(placed), path: ["version"] })).toBe("v0.5.0");
   expect(placed).toBe(template.replace(/^version: .*$/m, "version: v0.5.0"));
 });
 

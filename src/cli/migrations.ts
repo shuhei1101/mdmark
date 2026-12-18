@@ -352,6 +352,28 @@ const validateStep = ({
   STEP_CHECKS[kind](check);
 };
 
+/** `validateStep` で確かめ、ずれが無ければ手順として受ける判定の関数を作る */
+const stepGuard =
+  ({
+    where,
+    problem,
+  }: {
+    where: string;
+    problem: (args: { where: string; message: string }) => void;
+  }) =>
+  (item: unknown): item is MigrationStep => {
+    let found = 0;
+    validateStep({
+      item,
+      where,
+      problem: (args) => {
+        found += 1;
+        problem(args);
+      },
+    });
+    return found === 0;
+  };
+
 /** 読み込んだ `steps.yaml` を `schemas/mdmark.steps.schema.json` と同じ構造で検め、構造の合う手順と、合わないところ 1 つ 1 文を返却する */
 export const validateSteps = ({
   raw,
@@ -387,11 +409,14 @@ export const validateSteps = ({
     });
     return { steps: [], problems };
   }
+  const checked: MigrationStep[] = [];
   for (const [index, item] of steps.entries()) {
-    validateStep({ item, where: `steps[${index}]`, problem });
+    if (stepGuard({ where: `steps[${String(index)}]`, problem })(item)) {
+      checked.push(item);
+    }
   }
   return {
-    steps: problems.length === 0 ? (steps satisfies MigrationStep[]) : [],
+    steps: problems.length === 0 ? checked : [],
     problems,
   };
 };
@@ -434,11 +459,11 @@ export const readStepsFile = async ({
     const path = relative(dir, script);
     if (path.startsWith("..") || isAbsolute(path)) {
       result.problems.push(
-        `${label}: steps[${index}].script: バージョンのフォルダの外を指しています。`,
+        `${label}: steps[${String(index)}].script: バージョンのフォルダの外を指しています。`,
       );
     } else if (!(await isFile(script))) {
       result.problems.push(
-        `${label}: steps[${index}].script: ${step.script} が見つかりません。`,
+        `${label}: steps[${String(index)}].script: ${step.script} が見つかりません。`,
       );
     }
   }
@@ -623,7 +648,9 @@ const stepTouches = (
         index: step.files.includes("index"),
         documents: step.files.includes("documents"),
       };
-    default:
+    case "map_values":
+    case "rename_key":
+    case "set_default":
       return { index: step.file === "index", documents: false };
   }
 };
@@ -720,7 +747,7 @@ const runCallStep = async ({
     onStderr(isRecord(error) ? outputLines(error["stderr"]) : []);
     const code =
       isRecord(error) && typeof error["code"] === "number"
-        ? `終了コード ${error["code"]} で終わりました`
+        ? `終了コード ${String(error["code"])} で終わりました`
         : reasonOf(error);
     throw new Error(`スクリプト ${step.script} が${code}`);
   }
@@ -787,7 +814,9 @@ export const applyStep = async ({
             stderrLines = lines;
           },
         });
-      default:
+      case "map_values":
+      case "rename_key":
+      case "set_default":
         await editStepYaml({ step, target });
         return [];
     }

@@ -85,7 +85,7 @@ test("test_item", async () => {
   const text = await tip.innerText();
   expect(text).toMatch(/.+\n?.*: \d/);
   const id = await tip.getAttribute("id");
-  const owner = page.locator(`[aria-describedby="${id}"]`);
+  const owner = page.locator(`[aria-describedby="${String(id)}"]`);
   const [tipBox, ownerBox] = await Promise.all([
     tip.boundingBox(),
     owner.boundingBox(),
@@ -111,7 +111,7 @@ test("test_group_hint", async () => {
   await expect(tip.innerText()).resolves.not.toBe("");
   const id = await tip.getAttribute("id");
   const owner = page.locator(
-    `button.mdmark-diagram-group-info[aria-describedby="${id}"]`,
+    `button.mdmark-diagram-group-info[aria-describedby="${String(id)}"]`,
   );
   await expect(owner.count()).resolves.toBe(1);
   const [tipBox, ownerBox] = await Promise.all([

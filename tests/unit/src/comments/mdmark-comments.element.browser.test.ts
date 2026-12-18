@@ -1,5 +1,9 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type * as MdmarkCommentsElementModule from "../../../../src/comments/mdmark-comments.element.ts";
+import type {
+  FetchHead,
+  ImportIconModule,
+} from "../../../../src/inline-icons.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
@@ -28,11 +32,10 @@ vi.mock(import("../../../../src/inline-icons.ts"), async (importOriginal) => {
         options.importModule === undefined
           ? {
               ...options,
-              importModule: async () => {
-                throw new TypeError(
-                  "Failed to fetch dynamically imported module",
-                );
-              },
+              importModule: () =>
+                Promise.reject(
+                  new TypeError("Failed to fetch dynamically imported module"),
+                ),
             }
           : options,
       ),
@@ -131,11 +134,11 @@ test("test_attach_now", async () => {
   element.comments = [comment()];
   await flush();
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(element.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "導入の手順",
-    ),
-  );
+    );
+  });
   expect(element.querySelector("p")?.textContent).toBe(TEXT);
 });
 
@@ -147,9 +150,9 @@ test("test_attach_now_when_saved", async () => {
   element.comments = [];
   await flush();
   const saves = vi.fn();
-  element.addEventListener("mdmark-comment-save", (event) =>
-    saves((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-comment-save", (event) => {
+    saves((event as CustomEvent).detail);
+  });
   const form = await openForm(element);
   const field = form.querySelector("textarea");
   if (field) {
@@ -225,9 +228,9 @@ test("test_attach_now_when_external_form", async () => {
   await flush();
   const quotes = vi.fn();
   const saves = vi.fn();
-  element.addEventListener("mdmark-comment-quote", (event) =>
-    quotes((event as CustomEvent).detail),
-  );
+  element.addEventListener("mdmark-comment-quote", (event) => {
+    quotes((event as CustomEvent).detail);
+  });
   element.addEventListener("mdmark-comment-save", saves);
   const button = await selectQuote(element);
   // 実行
@@ -284,11 +287,11 @@ test("test_attach_now_when_match_ignored", async () => {
   await flush();
   // 検証
   const [first, second] = element.querySelectorAll("p");
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(second?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
       "手順",
-    ),
-  );
+    );
+  });
   expect(first?.querySelector("mark.mdmark-comment-mark")).toBeNull();
 });
 
@@ -317,9 +320,9 @@ test("test_disconnected_callback", async () => {
   const element = createComments();
   element.comments = [comment()];
   await flush();
-  await vi.waitFor(() =>
-    expect(element.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   // 実行
   element.remove();
   // 検証
@@ -353,8 +356,8 @@ const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
 
 /** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
 const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
-  id: `a${index}`,
-  label: `ボタン ${index}`,
+  id: `a${String(index)}`,
+  label: `ボタン ${String(index)}`,
   icon,
   index,
 });
@@ -363,8 +366,10 @@ const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
 test("test_resolve_action_icons", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
-  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  const importModule = vi.fn<ImportIconModule>(() =>
+    Promise.resolve(ICON_MODULE),
+  );
+  const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
   // 実行
   const result = await resolveActionIcons({
     actions: [
@@ -389,11 +394,13 @@ test("test_resolve_action_icons", async () => {
 test("test_resolve_action_icons_when_not_found", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch dynamically imported module");
+  const importModule = vi.fn<ImportIconModule>(() => {
+    return Promise.reject(
+      new TypeError("Failed to fetch dynamically imported module"),
+    );
   });
-  const fetchHead = vi.fn(
-    async (_url: string) => new Response(null, { status: 404 }),
+  const fetchHead = vi.fn<FetchHead>(() =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   // 実行
   const result = await resolveActionIcons({
@@ -410,11 +417,13 @@ test("test_resolve_action_icons_when_not_found", async () => {
 test("test_resolve_action_icons_when_offline", async () => {
   // 準備
   const { resolveActionIcons } = await loadElement();
-  const importModule = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch dynamically imported module");
+  const importModule = vi.fn<ImportIconModule>(() => {
+    return Promise.reject(
+      new TypeError("Failed to fetch dynamically imported module"),
+    );
   });
-  const fetchHead = vi.fn(async (_url: string) => {
-    throw new TypeError("Failed to fetch");
+  const fetchHead = vi.fn<FetchHead>(() => {
+    return Promise.reject(new TypeError("Failed to fetch"));
   });
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
@@ -481,7 +490,9 @@ test("test_attach_now_when_selection_action_pressed", async () => {
   await flush();
   // 実行
   selectHead(element);
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   const [button] = visibleActions();
   button?.click();
   button?.click();
@@ -514,7 +525,9 @@ test("test_attach_now_when_selection_actions_invalid", async () => {
   await flush();
   selectHead(element);
   // 検証
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   expect(noticeNames(element)).toEqual(["selectionActions[0].id"]);
   expect(visibleActions()[0]?.dataset["actionId"]).toBe("ask");
 });
@@ -551,7 +564,9 @@ test("test_attach_now_when_selection_actions_reassigned", async () => {
   await flush();
   selectHead(element);
   // 検証
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(2);
+  });
   expect(visibleActions().map((button) => button.dataset["actionId"])).toEqual([
     "translate",
     "ask",
@@ -561,8 +576,8 @@ test("test_attach_now_when_selection_actions_reassigned", async () => {
 // Lucide に無いアイコンの名前は記載の警告を配置し、label の先頭の 1 文字を出す（異常系）
 test("test_attach_now_when_selection_action_icon_missing", async () => {
   // 準備
-  vi.spyOn(window, "fetch").mockImplementation(
-    async () => new Response(null, { status: 404 }),
+  vi.spyOn(window, "fetch").mockImplementation(() =>
+    Promise.resolve(new Response(null, { status: 404 })),
   );
   const element = createComments();
   element.selectionActions = [
@@ -570,17 +585,19 @@ test("test_attach_now_when_selection_action_icon_missing", async () => {
   ];
   element.comments = [];
   // 実行
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.firstElementChild?.classList.contains("mdmark-syntax-warning"),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   selectHead(element);
   // 検証
   expect(element.firstElementChild?.querySelector("code")?.textContent).toBe(
     "selectionActions[0].icon",
   );
-  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(visibleActions()).toHaveLength(1);
+  });
   const [button] = visibleActions();
   expect(button?.textContent).toBe("A");
   expect(button?.querySelector("svg")).toBeNull();

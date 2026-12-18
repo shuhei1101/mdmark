@@ -7,7 +7,7 @@ export type DiffMinimapMark = {
 
 /** 割合を `style` の % の文字にする。小数の誤差は丸める */
 const percent = (ratio: number): string => {
-  return `${Number((ratio * 100).toFixed(4))}%`;
+  return `${String(Number((ratio * 100).toFixed(4)))}%`;
 };
 
 /** 位置と長さを持つ `style` の値 */

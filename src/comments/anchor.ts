@@ -240,7 +240,7 @@ export const locateComments = ({
       continue;
     }
     const { start, end } = range;
-    const key = `${start}:${end}`;
+    const key = `${String(start)}:${String(end)}`;
     const anchor = found.get(key);
     if (anchor) {
       anchor.comments.push(comment);

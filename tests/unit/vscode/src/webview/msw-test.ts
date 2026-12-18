@@ -10,7 +10,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   worker.resetHandlers();
-  worker.stop();
+  void worker.stop();
 });
 
 /** テストの引数で MSW の Service Worker を受け取れる `test` */

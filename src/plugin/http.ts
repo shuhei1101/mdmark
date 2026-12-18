@@ -118,7 +118,7 @@ export const toRequest = ({
     }
   }
   const method = req.method ?? "GET";
-  const url = `http://${LISTEN_HOST}:${port}${req.url}`;
+  const url = `http://${LISTEN_HOST}:${String(port)}${String(req.url)}`;
   if (BODYLESS_METHODS.includes(method)) {
     return new Request(url, { method, headers });
   }
@@ -126,11 +126,18 @@ export const toRequest = ({
   const chunks = req[Symbol.asyncIterator]();
   const body = new ReadableStream<Uint8Array>({
     pull: async (controller) => {
-      const { value, done } = await chunks.next();
-      if (done === true) {
+      const next: IteratorResult<unknown> = await chunks.next();
+      if (next.done === true) {
         controller.close();
       } else {
-        controller.enqueue(value);
+        // 要求の本文は Buffer（Uint8Array）の塊で届く
+        controller.enqueue(
+          next.value instanceof Uint8Array
+            ? next.value
+            : new TextEncoder().encode(
+                typeof next.value === "string" ? next.value : "",
+              ),
+        );
       }
     },
     cancel: () => {
@@ -246,17 +253,27 @@ export const runServe = async ({
   // 要求ごとに MCP サーバーを作る（セッションの状態を持たない）
   const handler = createMcpHandler(
     () => createMcpServer({ roots, version, prompts, stderr }),
-    { onerror: (error) => stderr(`[error] ${error.message}`) },
+    {
+      onerror: (error) => {
+        stderr(`[error] ${error.message}`);
+      },
+    },
   );
   const server = createServer((...[req, res]) => {
     void respond({ handler, req, res, port, stderr });
   });
   const listening = await new Promise<"listening" | "in_use">(
     (...[resolve, reject]) => {
-      server.once("error", (error: NodeJS.ErrnoException) =>
-        error.code === "EADDRINUSE" ? resolve("in_use") : reject(error),
-      );
-      server.listen(port, LISTEN_HOST, () => resolve("listening"));
+      server.once("error", (error: NodeJS.ErrnoException) => {
+        if (error.code === "EADDRINUSE") {
+          resolve("in_use");
+        } else {
+          reject(error);
+        }
+      });
+      server.listen(port, LISTEN_HOST, () => {
+        resolve("listening");
+      });
     },
   );
   if (listening === "in_use") {
@@ -264,17 +281,25 @@ export const runServe = async ({
     return 1;
   }
   stdout(
-    `MCP サーバーを起動しました: http://${LISTEN_HOST}:${port}${MCP_PATH}`,
+    `MCP サーバーを起動しました: http://${LISTEN_HOST}:${String(port)}${MCP_PATH}`,
   );
   await new Promise<void>((resolve) => {
     if (signal.aborted) {
       resolve();
       return;
     }
-    signal.addEventListener("abort", () => resolve(), { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
   });
   await new Promise<void>((resolve) => {
-    server.close(() => resolve());
+    server.close(() => {
+      resolve();
+    });
     // つないだままの接続（通知の待ち受け）で閉じるのが止まらないようにする
     server.closeAllConnections();
   });

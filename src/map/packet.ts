@@ -81,7 +81,7 @@ export const PACKET_GRAY =
 
 /** 色合いの n 番目の色（利用側の変数を先に参照し、無ければ印の層の色合いの値） */
 export const paletteColor = (n: number): string =>
-  `var(--mdmark-map-packet-${n}, var(--mdmark-map-packet-palette-${n}))`;
+  `var(--mdmark-map-packet-${String(n)}, var(--mdmark-map-packet-palette-${String(n)}))`;
 
 /** 文字列の 32 ビットの FNV-1a のハッシュ */
 export const packetHash = (text: string): number => {
@@ -161,26 +161,26 @@ const shapeSvg = ({
     stroke > 0 ? `${options.style};stroke-linejoin:round` : options.style;
   if (shape === "circle") {
     const r = PACKET_SIZE.circle * ratio - inset;
-    return `<circle r="${r}" style="${style}"></circle>`;
+    return `<circle r="${String(r)}" style="${style}"></circle>`;
   }
   if (shape === "square") {
     const half = (PACKET_SIZE.square / 2) * ratio - inset;
     const corner = 1.6 * ratio;
-    return `<rect x="${-half}" y="${-half}" width="${half * 2}" height="${half * 2}" rx="${corner}" style="${style}"></rect>`;
+    return `<rect x="${String(-half)}" y="${String(-half)}" width="${String(half * 2)}" height="${String(half * 2)}" rx="${String(corner)}" style="${style}"></rect>`;
   }
   if (shape === "diamond") {
     const half = PACKET_SIZE.diamond * ratio - inset;
-    return `<polygon points="0,${-half} ${half},0 0,${half} ${-half},0" style="${style}"></polygon>`;
+    return `<polygon points="0,${String(-half)} ${String(half)},0 0,${String(half)} ${String(-half)},0" style="${style}"></polygon>`;
   }
   const half = (PACKET_SIZE.triangle / 2) * ratio - inset;
-  return `<polygon points="0,${-half} ${half},${half} ${-half},${half}" style="${style}"></polygon>`;
+  return `<polygon points="0,${String(-half)} ${String(half)},${String(half)} ${String(-half)},${String(half)}" style="${style}"></polygon>`;
 };
 
 /** 塗り方ごとの印の要素 */
 const packetBody = (mark: PacketMark): string => {
   const { shape } = mark;
   const color = "var(--packet-color)";
-  const edge = `stroke:var(--mdmark-color-bg-opaque);stroke-width:${EDGE_WIDTH}`;
+  const edge = `stroke:var(--mdmark-color-bg-opaque);stroke-width:${String(EDGE_WIDTH)}`;
   switch (mark.fill) {
     case "solid":
       return shapeSvg({
@@ -206,7 +206,7 @@ const packetBody = (mark: PacketMark): string => {
         options: {
           ratio: 1,
           stroke: EDGE_WIDTH,
-          style: `fill:color-mix(in srgb, ${color} 30%, var(--mdmark-color-bg-opaque));stroke:${color};stroke-width:${EDGE_WIDTH}`,
+          style: `fill:color-mix(in srgb, ${color} 30%, var(--mdmark-color-bg-opaque));stroke:${color};stroke-width:${String(EDGE_WIDTH)}`,
         },
       });
     case "ring":
@@ -274,9 +274,9 @@ export const renderPackets = (paths: PacketPath[]): string =>
           : [path.direction === "backward"];
       const body = packetBody(mark);
       return ways.flatMap((backward) =>
-        Array.from({ length: count }, (...[_item, index]) => {
+        Array.from({ length: count }, (...[, index]) => {
           const begin = -(seconds * (index / count + mark.offset));
-          const motion = `<animateMotion dur="${seconds}s" begin="${begin}s" repeatCount="indefinite" path="${path.d}"${backward ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}></animateMotion>`;
+          const motion = `<animateMotion dur="${String(seconds)}s" begin="${String(begin)}s" repeatCount="indefinite" path="${path.d}"${backward ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}></animateMotion>`;
           return `<g class="map-packet" data-shape="${mark.shape}" data-fill="${mark.fill}" aria-hidden="true" style="--packet-color:${mark.color}" ${path.owner}>${body}${motion}</g>`;
         }),
       );

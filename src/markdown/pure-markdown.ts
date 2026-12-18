@@ -112,7 +112,7 @@ const warn = ({
 }): void => {
   const file = context.chain[context.chain.length - 1];
   const where = file === undefined ? "" : `${file} の `;
-  context.warnings.push(`${where}${line} 行目: ${message}`);
+  context.warnings.push(`${where}${String(line)} 行目: ${message}`);
 };
 
 /** 設定の `features` に、文書の `features` のマーカーを重ねる */
@@ -186,7 +186,7 @@ const numbersOf = (blocks: PureBlock[]): Map<string, string> => {
         : "図";
     counts[kind] += 1;
     if (!numbers.has(`fig-${id}`)) {
-      numbers.set(`fig-${id}`, `${kind} ${counts[kind]}`);
+      numbers.set(`fig-${id}`, `${kind} ${String(counts[kind])}`);
     }
   });
   return numbers;
@@ -241,7 +241,7 @@ const withoutScripts = (
     }
   }
   return {
-    lines: lines.filter((...[_, index]) => !dropped.has(index)),
+    lines: lines.filter((...[, index]) => !dropped.has(index)),
     removed: dropped.size > 0,
   };
 };
@@ -340,7 +340,7 @@ export const figureOf = ({
     lines = stripped.lines;
     if (stripped.removed) {
       warnings.push(
-        `${block.line} 行目: 埋め込んだ HTML の範囲のスクリプト（ts・js のコードブロック）を除いて書き出しました`,
+        `${String(block.line)} 行目: 埋め込んだ HTML の範囲のスクリプト（ts・js のコードブロック）を除いて書き出しました`,
       );
     }
   }

@@ -55,7 +55,7 @@ export const toBrowserslist = (targets: string[]): string[] => {
     if (!match) {
       throw new Error(`target の書式が違う: ${target}`);
     }
-    return `${match[1]} ${match[2]}`;
+    return `${String(match[1])} ${String(match[2])}`;
   });
 };
 
@@ -157,7 +157,7 @@ export const lintBundle = ({
   );
   if (unexpected) {
     throw new Error(
-      `まとめた JS を下限のバージョンと照らせない: ${file}:${unexpected.line}:${unexpected.column} ${unexpected.message}`,
+      `まとめた JS を下限のバージョンと照らせない: ${file}:${String(unexpected.line)}:${String(unexpected.column)} ${unexpected.message}`,
     );
   }
   const sourceCode = linter.getSourceCode();

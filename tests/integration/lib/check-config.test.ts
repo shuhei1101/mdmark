@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf } from "../../definitions.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   INQUIRY_SEQ_TEXT,
@@ -621,7 +623,7 @@ test("test_normal_when_files_missing", async () => {
     [9, "files/missing.pdf"],
   ] as const) {
     const found = lines.find((text) =>
-      text.startsWith(`docs/guide.mark.md:${line}: missing_file:`),
+      text.startsWith(`docs/guide.mark.md:${String(line)}: missing_file:`),
     );
     expect(found, path).toContain(path);
   }
@@ -661,12 +663,10 @@ test("test_normal_when_diagram_drift", async () => {
   // 準備
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
-  const chart: {
-    x: { ticks: string[] };
-    series: Array<{ points: number[] }>;
-  } = JSON.parse(REPLY_TIME_TEXT);
-  chart.x.ticks = chart.x.ticks.slice(0, 4);
-  chart.series = chart.series.map((series) => ({
+  const chart = chartDefinitionOf(REPLY_TIME_TEXT);
+  const x = defined(chart.x);
+  x.ticks = defined(x.ticks).slice(0, 4);
+  chart.series = defined(chart.series).map((series) => ({
     ...series,
     points: series.points.slice(0, 3),
   }));
@@ -807,7 +807,9 @@ const runCliWithInput = ({
       stderr += String(chunk);
     });
     child.on("error", reject);
-    child.on("close", (code) => resolve({ code: code ?? -1, stdout, stderr }));
+    child.on("close", (code) => {
+      resolve({ code: code ?? -1, stdout, stderr });
+    });
     child.stdin.end(input);
   });
 };
@@ -1286,7 +1288,9 @@ test("test_normal_when_map_data_drift", async () => {
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
   const at = ({ line, kind }: { line: number; kind: string }) =>
-    lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
+    lines.filter((item) =>
+      item.startsWith(`docs/a.mark.md:${String(line)}: ${kind}:`),
+    );
   expect(
     a.indexOf(drift.find((item) => item.startsWith("<!-- map-data")) ?? "") + 1,
   ).toBe(10);
@@ -1359,7 +1363,9 @@ test("test_normal_when_map_er_state_data_drift", async () => {
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
   const at = ({ line, kind }: { line: number; kind: string }) =>
-    lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
+    lines.filter((item) =>
+      item.startsWith(`docs/a.mark.md:${String(line)}: ${kind}:`),
+    );
   const refs = at({ line: 10, kind: "map_unknown_ref" });
   expect(refs).toHaveLength(3);
   expect(refs.some((item) => item.includes("notes.注文.幽霊"))).toBe(true);
@@ -1458,7 +1464,9 @@ test("test_normal_when_map_class_arch_c4_data_drift", async () => {
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
   const at = ({ line, kind }: { line: number; kind: string }) =>
-    lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
+    lines.filter((item) =>
+      item.startsWith(`docs/a.mark.md:${String(line)}: ${kind}:`),
+    );
   const classRefs = at({ line: 10, kind: "map_unknown_ref" });
   expect(classRefs).toHaveLength(1);
   expect(classRefs[0]).toContain("notes.図面.幽霊");
@@ -1471,8 +1479,8 @@ test("test_normal_when_map_class_arch_c4_data_drift", async () => {
   expect(c4Refs[0]).toContain("layout.ghost");
   for (const line of [50, 51, 52, 53, 54, 55, 56, 57])
     expect(
-      lines.some((item) => item.startsWith(`docs/a.mark.md:${line}:`)),
-      `${line} 行目`,
+      lines.some((item) => item.startsWith(`docs/a.mark.md:${String(line)}:`)),
+      `${String(line)} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 3 件");
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
@@ -1826,7 +1834,9 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
   const at = ({ line, kind }: { line: number; kind: string }) =>
-    lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
+    lines.filter((item) =>
+      item.startsWith(`docs/a.mark.md:${String(line)}: ${kind}:`),
+    );
   const unknown = at({ line: 12, kind: "map_unknown_ref" });
   expect(unknown).toHaveLength(1);
   expect(unknown[0]).toContain("notes.幽霊");
@@ -1848,8 +1858,8 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
   expect(notMindmap[0]).toContain("マーカーから `arrange` を削除してください");
   for (let line = 19; line <= 28; line += 1)
     expect(
-      lines.some((item) => item.startsWith(`docs/a.mark.md:${line}:`)),
-      `${line} 行目`,
+      lines.some((item) => item.startsWith(`docs/a.mark.md:${String(line)}:`)),
+      `${String(line)} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 5 件");
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
@@ -1929,7 +1939,9 @@ test("test_normal_when_map_axis_grid_data_drift", async () => {
   expect(result.code).toBe(1);
   const lines = linesOf(result.stdout);
   const at = ({ line, kind }: { line: number; kind: string }) =>
-    lines.filter((item) => item.startsWith(`docs/a.mark.md:${line}: ${kind}:`));
+    lines.filter((item) =>
+      item.startsWith(`docs/a.mark.md:${String(line)}: ${kind}:`),
+    );
   const ghost = at({ line: 14, kind: "map_unknown_ref" });
   expect(ghost).toHaveLength(1);
   expect(ghost[0]).toContain("notes.幽霊");
@@ -1946,8 +1958,8 @@ test("test_normal_when_map_axis_grid_data_drift", async () => {
   expect(block[0]).toContain("layout.ghost");
   for (let line = 44; line <= 52; line += 1)
     expect(
-      lines.some((item) => item.startsWith(`docs/a.mark.md:${line}:`)),
-      `${line} 行目`,
+      lines.some((item) => item.startsWith(`docs/a.mark.md:${String(line)}:`)),
+      `${String(line)} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 4 件");
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
@@ -1996,8 +2008,8 @@ test("test_normal_when_map_node_id_link_checked", async () => {
     expect(invalid[0]).toContain(text);
   for (const line of [8, 9])
     expect(
-      lines.some((item) => item.startsWith(`docs/a.mark.md:${line}:`)),
-      `${line} 行目`,
+      lines.some((item) => item.startsWith(`docs/a.mark.md:${String(line)}:`)),
+      `${String(line)} 行目`,
     ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 1 件");
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);

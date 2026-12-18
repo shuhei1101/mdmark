@@ -101,7 +101,7 @@ test("test_render_reply_when_disabled", async () => {
   const $ = createFakeEngine({
     files: { [CONFIG]: "global:\n  targets: [user]\n" },
   });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderReply({
     $,
@@ -117,8 +117,11 @@ test("test_render_reply_when_over_limit", async () => {
   // 準備
   const { renderReply } = await loadReply();
   const $ = createFakeEngine();
-  const next = vi.fn(async () => ENGINE_NODE);
-  const rows = Array.from({ length: 10_000 }, (...[_, i]) => `| ${i} | x |`);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
+  const rows = Array.from(
+    { length: 10_000 },
+    (...[, i]) => `| ${String(i)} | x |`,
+  );
   const text = ["| a | b |", "| --- | --- |", ...rows].join("\n");
   // 実行
   const node = await renderReply({ $, e: replyEvent({ text }), next });
@@ -131,7 +134,7 @@ test("test_render_reply_when_settings_broken", async () => {
   // 準備
   const { renderReply } = await loadReply();
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   // 実行
   const node = await renderReply({ $, e: replyEvent({ text: "## a" }), next });
   // 検証
@@ -360,7 +363,7 @@ test("test_render_fold_when_other_block", async () => {
   // 準備
   const { renderReply } = await loadReply();
   const $ = createFakeEngine();
-  const next = vi.fn(async () => ENGINE_NODE);
+  const next = vi.fn(() => Promise.resolve(ENGINE_NODE));
   const blockOf = (word: string) =>
     [
       `<!-- details: ${word} -->`,

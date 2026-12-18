@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { valueAt } from "../../value-at.ts";
 import {
   createBrowserHolder,
   expectCountBelowTitle,
@@ -146,18 +147,20 @@ test("test_dynamic", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic" });
   // 検証
-  const labels = await page
+  const labels: unknown = await page
     .locator(".mdmark-diagram-label[data-wire]")
     .evaluateAll((elements) =>
       Object.fromEntries(
         elements.map((element) => [
-          element.getAttribute("data-wire"),
-          element.textContent?.trim(),
+          element.getAttribute("data-wire") ?? "",
+          element.textContent.trim(),
         ]),
       ),
     );
-  expect(labels.r1).toBe("1: 注文を入力する");
-  expect(labels.r3).toBe("3: 注文を保存する [SQL]");
+  expect(valueAt({ value: labels, path: ["r1"] })).toBe("1: 注文を入力する");
+  expect(valueAt({ value: labels, path: ["r3"] })).toBe(
+    "3: 注文を保存する [SQL]",
+  );
 });
 
 // 配置図は、配置先のノードを「{名前}［{種類}］」の実線の枠にして入れ子にし、Node_L を Node_R の左に置く（Deployment）
@@ -172,9 +175,10 @@ test("test_deployment", async () => {
     cloud.evaluate((element) => getComputedStyle(element).borderTopStyle),
   ).resolves.toBe("solid");
   const rect = (id: string) =>
-    page
-      .locator(`.map-group[data-group="${id}"]`)
-      .evaluate((element) => element.getBoundingClientRect().toJSON());
+    page.locator(`.map-group[data-group="${id}"]`).evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    });
   const [outer, inner, app, db] = await Promise.all([
     rect("cloud"),
     rect("region"),

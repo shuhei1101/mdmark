@@ -306,8 +306,8 @@ export type TableToolsOptions = {
 /** 列の幅のつまみの、描いた時点の値の属性 */
 const resizeValueAttributes = (width: number | undefined): string => {
   const value = width === undefined ? 0 : Math.round(width);
-  const text = width === undefined ? "自動" : `${value}px`;
-  return ` aria-valuenow="${value}" aria-valuetext="${text}" aria-valuemin="${value}" aria-valuemax="${value}"`;
+  const text = width === undefined ? "自動" : `${String(value)}px`;
+  return ` aria-valuenow="${String(value)}" aria-valuetext="${text}" aria-valuemin="${String(value)}" aria-valuemax="${String(value)}"`;
 };
 
 /** タグを除き、文字参照を文字に戻して、画面に出る文字を取り出す */
@@ -323,7 +323,7 @@ const plainText = (html: string): string => {
 
 /** 絞り込みのドロワーの id */
 const drawerId = ({ id, column }: { id: string; column: number }): string => {
-  return `${id}-drawer-${column}`;
+  return `${id}-drawer-${String(column)}`;
 };
 
 /** 種類ごとの入力欄を作る */
@@ -382,7 +382,7 @@ export const renderFilterMatch = ({
     match: "any" | "all";
     text: string;
   }): string =>
-    `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${matchOption === match}">${text}</button>`;
+    `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${String(matchOption === match)}">${text}</button>`;
   return `<div class="mdmark-filter-match" role="group" aria-label="${escapeHtml(label)}の絞り込みの方法">${button({ match: "any", text: "どれかを含む" })}${button({ match: "all", text: "全てを含む" })}</div>`;
 };
 
@@ -570,7 +570,7 @@ const renderFilterButton = (parts: {
 }): string => {
   const { options, escapedLabel, controls } = parts;
   const { active = false, open = false } = options;
-  return `<button class="mdmark-filter${active ? " is-active" : ""}" type="button" aria-label="「${escapedLabel}」で絞り込む" aria-expanded="${open}" aria-controls="${controls}"><span class="mdmark-visually-hidden">${active ? "（絞り込み中）" : ""}</span></button>`;
+  return `<button class="mdmark-filter${active ? " is-active" : ""}" type="button" aria-label="「${escapedLabel}」で絞り込む" aria-expanded="${String(open)}" aria-controls="${controls}"><span class="mdmark-visually-hidden">${active ? "（絞り込み中）" : ""}</span></button>`;
 };
 
 /** 列の見出しのピン止めのボタンの HTML を返却する */
@@ -590,7 +590,7 @@ const renderPinButton = (parts: {
     mode: pinMode,
     unpinned: pinUnpinned,
   });
-  return `<button class="mdmark-pin${pinUnpinned ? " is-unpinned" : ""}" type="button" aria-label="${pinLabel}"${pinUnpinned ? ` title="${pinLabel}"` : ""} aria-pressed="${pinPressed}"${pinVisible ? "" : " hidden"}></button>`;
+  return `<button class="mdmark-pin${pinUnpinned ? " is-unpinned" : ""}" type="button" aria-label="${pinLabel}"${pinUnpinned ? ` title="${pinLabel}"` : ""} aria-pressed="${String(pinPressed)}"${pinVisible ? "" : " hidden"}></button>`;
 };
 
 /** 列の絞り込みのドロワーの HTML を返却する */
@@ -602,7 +602,7 @@ const renderFilterDrawer = (parts: {
 }): string => {
   const { options, kind, escapedLabel, controls } = parts;
   const open = options.open ?? false;
-  return `<div class="mdmark-filter-drawer" id="${controls}" role="dialog" aria-label="「${escapedLabel}」で絞り込む" data-filter-kind="${kind}" data-column="${options.column}"${open ? "" : " hidden"}><p class="mdmark-filter-title">「${escapedLabel}」で絞り込む</p>${renderFilterFields(options)}<button class="mdmark-filter-clear" type="button">絞り込みを解除</button></div>`;
+  return `<div class="mdmark-filter-drawer" id="${controls}" role="dialog" aria-label="「${escapedLabel}」で絞り込む" data-filter-kind="${kind}" data-column="${String(options.column)}"${open ? "" : " hidden"}><p class="mdmark-filter-title">「${escapedLabel}」で絞り込む</p>${renderFilterFields(options)}<button class="mdmark-filter-clear" type="button">絞り込みを解除</button></div>`;
 };
 
 /** 絞り込みを適用しているか（空の絞り込みは適用していない） */
@@ -691,7 +691,7 @@ const sortedIndexes = ({
   arrayValues,
 }: TableOptions): number[] => {
   const rows = rowsOption ?? [];
-  const indexes = rows.map((...[_, index]) => index);
+  const indexes = rows.map((...[, index]) => index);
   const sort = sortOption;
   if (!sort) {
     return indexes;
@@ -936,8 +936,10 @@ export const tableMenuLabel = ({
   hidden: number;
 }): string => {
   const name =
-    hidden > 0 ? `表のメニュー・${hidden} 列を非表示` : "表のメニュー";
-  return count ? `${name}（${count.shown} / ${count.total} 件）` : name;
+    hidden > 0 ? `表のメニュー・${String(hidden)} 列を非表示` : "表のメニュー";
+  return count
+    ? `${name}（${String(count.shown)} / ${String(count.total)} 件）`
+    : name;
 };
 
 /** 表のメニューのボタンの中身（コピーの結果のアイコンと隠した列の数のバッジ）の HTML を返却する */
@@ -948,7 +950,7 @@ export const renderTableMenuButtonContent = ({
   copyState: CopyState;
   hidden: number;
 }): string => {
-  return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${hidden}</span>`;
+  return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${String(hidden)}</span>`;
 };
 
 /** 表のメニューのボタンと、表のメニュー（件数・項目・集計とコピーの形式のメニュー）・テーブル設定のパネルの HTML を返却する。件数・項目のどちらも無ければ両方とも空 */
@@ -1057,7 +1059,7 @@ const renderMenuButton = ({
     count: state.counting ? { shown, total } : undefined,
     hidden,
   });
-  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${state.expanded}" aria-controls="${escapeHtml(tableMenuId(id))}" title="表のメニュー" aria-label="${label}">${renderTableMenuButtonContent({ copyState, hidden })}</button>`;
+  return `<button class="mdmark-table-menu${hidden > 0 ? " is-active" : ""}" type="button" data-state="${copyState}" aria-expanded="${String(state.expanded)}" aria-controls="${escapeHtml(tableMenuId(id))}" title="表のメニュー" aria-label="${label}">${renderTableMenuButtonContent({ copyState, hidden })}</button>`;
 };
 
 /** 表のメニューの HTML を返却する */
@@ -1074,7 +1076,7 @@ const renderMenuPanel = ({
   const { calcs, shownCalcs, counting, settings, totaling, copying, raw } =
     state;
   const count = counting
-    ? `<p class="mdmark-table-count">${shown} / ${total} 件を表示</p>`
+    ? `<p class="mdmark-table-count">${String(shown)} / ${String(total)} 件を表示</p>`
     : "";
   const hiddenCalcs = calcs.filter((calc) => !shownCalcs.has(calc)).length;
   const items = [
@@ -1090,8 +1092,8 @@ const renderMenuPanel = ({
       ? `${menuItem({
           action: "totals",
           icon: "sigma",
-          text: `集計<span class="mdmark-visually-hidden">${hiddenCalcs > 0 ? `（${hiddenCalcs} 件を非表示にしています）` : ""}</span>`,
-          attributes: ` aria-expanded="${options.openTotals === true}" aria-controls="${escapeHtml(totalsMenuId(id))}"`,
+          text: `集計<span class="mdmark-visually-hidden">${hiddenCalcs > 0 ? `（${String(hiddenCalcs)} 件を非表示にしています）` : ""}</span>`,
+          attributes: ` aria-expanded="${String(options.openTotals === true)}" aria-controls="${escapeHtml(totalsMenuId(id))}"`,
           active: hiddenCalcs > 0,
         })}${renderTotalsMenu({ id, calcs, shownCalcs, open: options.openTotals })}`
       : "",
@@ -1100,7 +1102,7 @@ const renderMenuPanel = ({
           action: "copy",
           icon: "copy",
           text: "表をコピー",
-          attributes: ` aria-expanded="${options.openCopy === true}" aria-controls="${escapeHtml(copyMenuId(id))}"`,
+          attributes: ` aria-expanded="${String(options.openCopy === true)}" aria-controls="${escapeHtml(copyMenuId(id))}"`,
         })}${renderCopyMenu({ id, open: options.openCopy })}`
       : "",
     raw
@@ -1140,7 +1142,7 @@ const renderSettingsPanel = ({
   return renderTableSettings({
     id,
     columns: labels,
-    order: order ?? labels.map((...[_, index]) => index),
+    order: order ?? labels.map((...[, index]) => index),
     hidden: [...new Set(hiddenColumns)],
     features: features.filter(
       (feature): feature is TableFeature =>
@@ -1386,8 +1388,8 @@ const renderSettingsItem = ({
     ? ""
     : narrow
       ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>`
-      : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="「${escapeHtml(name)}」を${isHidden ? "表示" : "隠す"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
-  return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${column}" data-name="${escapeHtml(name)}" data-place="${escapeHtml(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml(name)}</span>${eye}</li>`;
+      : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${String(isHidden)}" aria-label="「${escapeHtml(name)}」を${isHidden ? "表示" : "隠す"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
+  return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${String(column)}" data-name="${escapeHtml(name)}" data-place="${escapeHtml(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml(name)}</span>${eye}</li>`;
 };
 
 /** ドラッグしている列と落とす先の列に付けるクラスを返却する */
@@ -1463,12 +1465,12 @@ export const renderTreeTools = ({
   switch (kind) {
     case "toggle": {
       const label = `${escapeHtml(path)} を${expanded ? "畳む" : "開く"}`;
-      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
+      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${String(expanded)}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
     }
     case "copy":
       return `<button class="mdmark-tree-copy" type="button" aria-label="全体のパスをコピー" title="全体のパスをコピー">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
     case "example":
-      return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml(controls)}">${expanded ? "見本を隠す" : "見本を表示"}</button>`;
+      return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${String(expanded)}" aria-controls="${escapeHtml(controls)}">${expanded ? "見本を隠す" : "見本を表示"}</button>`;
     default: {
       const unknown: never = kind;
       throw new Error(`知らないボタン: ${String(unknown)}`);
@@ -1503,7 +1505,7 @@ export const renderTotalRows = ({
     totals.some((total) => total.calc === calc),
   ).map((calc) => {
     const own = totals.filter((total) => total.calc === calc);
-    const cells = Array.from({ length: columns }, (...[_, column]) => {
+    const cells = Array.from({ length: columns }, (...[, column]) => {
       const total = own.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
       const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml(labels[column] ?? "")}"`;
@@ -1635,7 +1637,7 @@ export const renderAddInput = ({
   const fields = fieldsArg
     .map(
       (...[field, index]) =>
-        `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${index}" value="${escapeHtml(field.value)}"></label></div>`,
+        `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${String(index)}" value="${escapeHtml(field.value)}"></label></div>`,
     )
     .join("");
   const actions = `<div class="mdmark-table-add-actions"><button class="mdmark-table-add-cancel" type="button" data-add-action="cancel">キャンセル</button><button class="mdmark-table-add-submit" type="button" data-add-action="submit">追加</button></div>`;
@@ -1676,10 +1678,10 @@ export const renderTablePager = ({
       : `${groupDigits(total)} 件中 ${groupDigits(range.first)}〜${groupDigits(range.last)} 件`;
   const current = groupDigits(range.page);
   const pages = groupDigits(range.pages);
-  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${range.page <= 1}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button>`;
-  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${range.page >= range.pages}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>${iconSvg("chevron-right")}</button>`;
+  const prev = `<button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="${String(range.page <= 1)}">${iconSvg("chevron-left")}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button>`;
+  const next = `<button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="${String(range.page >= range.pages)}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>${iconSvg("chevron-right")}</button>`;
   const position = `<span class="mdmark-table-pager-page"><span aria-hidden="true">${current} / ${pages}</span><span class="mdmark-visually-hidden">${pages} ページ中 ${current} ページ目</span></span>`;
-  return `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="${range.page}" data-page-size="${pageSize}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
+  return `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="${String(range.page)}" data-page-size="${String(pageSize)}"><p class="mdmark-table-pager-range" aria-live="polite">${rangeText}</p><div class="mdmark-table-pager-nav">${prev}${position}${next}</div></div>`;
 };
 
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
@@ -1695,7 +1697,7 @@ export const cellEditorLabel = ({
   column: string;
   rowNumber: number;
 }): string => {
-  return `${column}（${rowNumber} 行目）を編集する`;
+  return `${column}（${String(rowNumber)} 行目）を編集する`;
 };
 
 /** セルの文字が真偽値か */
@@ -1773,7 +1775,7 @@ const renderTableBody = ({
     renderTableMenu(tableMenuOptionsOf({ context, shown }));
   if (menuParts(rows.length).button !== "") {
     context.menuSpace = lastShownColumn({
-      order: options.order ?? columns.map((...[_, index]) => index),
+      order: options.order ?? columns.map((...[, index]) => index),
       hidden: new Set([...hidden, ...context.narrowHidden]),
     });
   }
@@ -1802,7 +1804,7 @@ const renderTableBody = ({
   const body = order
     .map((rowIndex) => renderBodyRow({ context, place: { rowIndex, spanOf } }))
     .join("");
-  const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${columns.length - hidden.size}">一致する行がありません</td></tr>`;
+  const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${String(columns.length - hidden.size)}">一致する行がありません</td></tr>`;
   const footer = renderBodyFooter({ context, shownRows });
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback
@@ -1858,7 +1860,7 @@ const pinStateOf = ({
   const pinned = new Set(
     overflow
       ? (pinnedOption ??
-          Array.from({ length: rowHeader ?? 0 }, (...[_, index]) => index))
+          Array.from({ length: rowHeader ?? 0 }, (...[, index]) => index))
       : [],
   );
   const unpinned = new Set(overflow ? (unpinnedOption ?? []) : []);
@@ -1928,7 +1930,7 @@ const rowKeyAttributes = ({
   const keyAttribute =
     key === undefined ? "" : ` data-key="${escapeHtml(key)}"`;
   const tabindex = pressable
-    ? ` tabindex="${rowIndex === (options.focusRow ?? 0) ? 0 : -1}"`
+    ? ` tabindex="${String(rowIndex === (options.focusRow ?? 0) ? 0 : -1)}"`
     : "";
   const selected =
     options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
@@ -2218,13 +2220,13 @@ const headWidthStyle = ({
     ...(width === undefined
       ? []
       : [
-          `width:${width}px`,
-          `min-width:${width}px`,
-          `--mdmark-column-min-width:${width}px`,
+          `width:${String(width)}px`,
+          `min-width:${String(width)}px`,
+          `--mdmark-column-min-width:${String(width)}px`,
         ]),
     ...(autoWidth === undefined || width !== undefined
       ? []
-      : [`--mdmark-auto-width:${autoWidth}px`]),
+      : [`--mdmark-auto-width:${String(autoWidth)}px`]),
   ];
   return declarations.length === 0 ? "" : ` style="${declarations.join(";")}"`;
 };
@@ -2547,7 +2549,8 @@ const mergeAttributes = ({
   const merge = context.mergeColumns.indexOf(index);
   const span = merge >= 0 ? spans?.[merge] : undefined;
   return {
-    spanAttribute: span !== undefined && span > 1 ? ` rowspan="${span}"` : "",
+    spanAttribute:
+      span !== undefined && span > 1 ? ` rowspan="${String(span)}"` : "",
     mergedHidden: span === 0 && !context.hidden.has(index) ? " hidden" : "",
   };
 };
@@ -2653,7 +2656,7 @@ const autoWidthAttribute = (autoWidthOf: Map<number, number>): string => {
     (...[sum, width]) => sum + width,
     0,
   );
-  return ` data-auto-width style="--mdmark-auto-table-width:${autoTotal}px"`;
+  return ` data-auto-width style="--mdmark-auto-table-width:${String(autoTotal)}px"`;
 };
 
 /** 表の HTML の各行のセルを、列の順 `order` にもう一度並べる（セルの数が列の数と同じ行だけ） */
@@ -2687,7 +2690,7 @@ const headGroupsOf = (
       row.map((cell) => cell.column + (cell.colspan ?? 1)),
     ),
   );
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cell = headRows[row]?.find(
         (candidate) =>
@@ -2697,7 +2700,7 @@ const headGroupsOf = (
           row + (candidate.rowspan ?? 1) - 1 < bottom,
       );
       if (cell) {
-        return `${row}:${cell.column}`;
+        return `${String(row)}:${String(cell.column)}`;
       }
     }
     return undefined;
@@ -2712,7 +2715,9 @@ const headGroupLabelsOf = (
   headRows.forEach((...[row, index]) => {
     for (const cell of row) {
       if ((cell.colspan ?? 1) > 1) {
-        labels[`${index}:${cell.column}`] = plainText(cell.html);
+        labels[`${String(index)}:${String(cell.column)}`] = plainText(
+          cell.html,
+        );
       }
     }
   });
@@ -2787,7 +2792,7 @@ const renderTreeTable = ({
           /<th>(?![\s\S]*<th>)/,
           '<th class="mdmark-th-menu-space">',
         );
-  const table = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${tree}"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="表"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
+  const table = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${String(tree)}"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="表"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
   const example = options.example;
   if (!example) {
     return table;
@@ -2970,7 +2975,7 @@ const treeContextOf = ({
     keep: new Set(
       [...hits].flatMap((path) => [path, ...treeAncestorsOf(path)]),
     ),
-    shownColumns: columns.flatMap((...[_, column]) =>
+    shownColumns: columns.flatMap((...[, column]) =>
       column === required ? [] : [column],
     ),
   };
@@ -3035,7 +3040,7 @@ const renderTreeRow = ({
     ...(plan.hasChildren ? ["has-children"] : []),
   ].join(" ");
   return {
-    html: `<tr class="${classes}" data-path="${escapeHtml(plan.path)}" data-parent="${escapeHtml(plan.parent)}" data-depth="${plan.depth}" aria-selected="${plan.path === selected}"${hidden ? " hidden" : ""}>${cells}</tr>`,
+    html: `<tr class="${classes}" data-path="${escapeHtml(plan.path)}" data-parent="${escapeHtml(plan.parent)}" data-depth="${String(plan.depth)}" aria-selected="${String(plan.path === selected)}"${hidden ? " hidden" : ""}>${cells}</tr>`,
     counted: !hidden && !plan.virtual,
   };
 };
@@ -3101,7 +3106,7 @@ const activateTreeGuide = ({
 const markTreeHit = ({ key, word }: { key: string; word: string }): string => {
   return key.replace(
     /(<span class="mdmark-tree-name" tabindex="0">)([^<]*)(<\/span>)/,
-    (...[_whole, ...groups]: [_whole: string, ...groups: string[]]) => {
+    (...[, ...groups]: [_whole: string, ...groups: string[]]) => {
       const [open = "", text = "", close = ""] = groups;
       const at = text.toLowerCase().indexOf(word);
       return at < 0
@@ -3196,7 +3201,7 @@ const renderHeadRows = ({
           );
           const rowspan = cell.rowspan ?? 1;
           const colspan = cell.colspan ?? 1;
-          const spans = `${rowspan > 1 ? ` rowspan="${rowspan}"` : ""}${colspan > 1 ? ` colspan="${colspan}"` : ""}`;
+          const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${colspan > 1 ? ` colspan="${String(colspan)}"` : ""}`;
           const scope = colspan > 1 ? "colgroup" : "col";
           if (column >= 0) {
             // 列のボタンを持つセルに、セルの結合の属性を追加する
@@ -3752,8 +3757,8 @@ const featureAttributes = ({
     name: "filter",
     values: filters.map((filter) =>
       filter.match === undefined
-        ? `${filter.column}:${filter.kind}`
-        : `${filter.column}:${filter.kind}:${filter.match}`,
+        ? `${String(filter.column)}:${filter.kind}`
+        : `${String(filter.column)}:${filter.kind}:${filter.match}`,
     ),
   })}${filterOptionsAttribute(filters)}${listAttribute({ name: "array-columns", values: arrayColumns ?? [] })}${listAttribute({ name: "hide", values: hide })}${listAttribute(
     {
@@ -3834,7 +3839,7 @@ const featureAttributes = ({
         selectedRow,
         addInput,
         arrayValues,
-      }).map((total) => `${total.column}:${total.calc}`),
+      }).map((total) => `${String(total.column)}:${total.calc}`),
     },
   )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, id, highlight, rowColors, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}`;
 };
@@ -3851,7 +3856,8 @@ const columnAttributes = ({
   valignTop,
 }: TableOptions): string => {
   const ranges = widthRanges ?? [];
-  const tree = treeOption !== undefined ? ` data-tree="${treeOption}"` : "";
+  const tree =
+    treeOption !== undefined ? ` data-tree="${String(treeOption)}"` : "";
   return `${listAttribute({ name: "check", values: check ?? [] })}${tree}${listAttribute(
     { name: "merge-columns", values: mergeColumns ?? [] },
   )}${listAttribute({ name: "long", values: long ?? [] })}${listAttribute({
@@ -3859,12 +3865,15 @@ const columnAttributes = ({
     values: noSort ?? [],
   })}${listAttribute({
     name: "narrow-hide",
-    values: (narrowHide ?? []).map((item) => `${item.column}:${item.maxWidth}`),
+    values: (narrowHide ?? []).map(
+      (item) => `${String(item.column)}:${String(item.maxWidth)}`,
+    ),
   })}${listAttribute({ name: "valign-top", values: valignTop ?? [] })}${listAttribute(
     {
       name: "width",
       values: ranges.map(
-        (range) => `${range.column}:${range.min ?? ""}-${range.max ?? ""}`,
+        (range) =>
+          `${String(range.column)}:${String(range.min ?? "")}-${String(range.max ?? "")}`,
       ),
     },
   )}`;
@@ -4048,7 +4057,7 @@ const wrapCollapse = ({
   }
   const title =
     options.title ??
-    `表（${options.rows?.length ?? options.rowCount ?? 0} 行）`;
+    `表（${String(options.rows?.length ?? options.rowCount ?? 0)} 行）`;
   return `<details class="mdmark-table-details"${collapse === "open" ? " open" : ""}><summary>${escapeHtml(title)}</summary>${content}</details>`;
 };
 
@@ -4079,7 +4088,7 @@ const hideTableOf = (inner: string): string => {
     : inner.replace(/^<table(?=[\s>])/, "<table hidden");
   return hiddenTable.replace(
     /<button class="mdmark-table-menu(?=[\s"])/,
-    (tag) => `${tag.replace("<button", "<button hidden")}`,
+    (tag) => tag.replace("<button", "<button hidden"),
   );
 };
 

@@ -2,7 +2,7 @@ import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
 import type { ResolvedConfig } from "../../../../src/config.ts";
 import type { RenderEnv } from "../../../../src/render/parser.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { markOf } from "../../../../src/shared/tokens.syntax.ts";
 import { createEnv } from "../../helpers/env.ts";
 import { stripSourceLine } from "../../helpers/source-line.ts";
 
@@ -78,7 +78,7 @@ test("test_take_marks_when_legacy_embed", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = "<!-- test-lib: a b -->\n\n<!-- greet: world -->\n";
   const libraries = {
@@ -226,11 +226,9 @@ test("test_take_marks_when_invalid_options", async () => {
   expect(unknown[0]?.message).toContain("size");
   const section = tokens.find(
     (token) =>
-      token.type === "mdmark_mark" &&
-      unchecked<{ name?: string }>(token.meta).name === "section",
+      token.type === "mdmark_mark" && markOf(token)?.name === "section",
   );
-  const meta = unchecked<{ options?: unknown } | undefined>(section?.meta);
-  expect(meta?.options).toEqual({});
+  expect(markOf(section)?.options).toEqual({});
 });
 
 // 登録した拡張のマーカーをマーカーの場所の要素にする（正常系）
@@ -243,7 +241,7 @@ test("test_take_marks_when_extension_mark", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = '<!-- greet: {"target": "world", "lang": "ja"} -->\n';
   try {
@@ -289,7 +287,7 @@ test("test_take_marks_when_extension_range", async () => {
   registerExtension({
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
   });
   const markdown = [
     "前",

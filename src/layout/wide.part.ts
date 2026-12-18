@@ -22,5 +22,5 @@ export const renderWide = ({
 export const renderWideBar = (pressed: boolean): string => {
   const shrink = iconSvgOf(iconNodeBody(WideShrink));
   const expand = iconSvgOf(iconNodeBody(WideExpand));
-  return `<div class="mdmark-wide-bar"><button class="mdmark-wide-toggle" type="button" aria-label="広げて表示" aria-pressed="${pressed}"><span class="mdmark-wide-icon-shrink">${shrink}</span><span class="mdmark-wide-icon-expand">${expand}</span></button></div>`;
+  return `<div class="mdmark-wide-bar"><button class="mdmark-wide-toggle" type="button" aria-label="広げて表示" aria-pressed="${String(pressed)}"><span class="mdmark-wide-icon-shrink">${shrink}</span><span class="mdmark-wide-icon-expand">${expand}</span></button></div>`;
 };

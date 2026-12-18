@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
+import { arrayContaining, textMatching } from "../../matchers.ts";
 import {
   contrastRatio,
   countColorPixels,
@@ -744,7 +745,7 @@ test("test_pinned_under_merged_header", async () => {
         "#storybook-root thead th",
       ),
     ].map((cell) => ({
-      text: cell.textContent?.trim() ?? "",
+      text: cell.textContent.trim(),
       sticky: getComputedStyle(cell).position === "sticky",
     })),
   );
@@ -753,7 +754,7 @@ test("test_pinned_under_merged_header", async () => {
   );
   expect(headPositions.find((cell) => cell.text === "既定")?.sticky).toBe(true);
   // ボタンは見出しの行の順に並ぶので、列の名前で引く
-  const pressed = Object.fromEntries(
+  const pressed: unknown = Object.fromEntries(
     await page
       .locator("#storybook-root thead button.mdmark-pin")
       .evaluateAll((buttons) =>
@@ -907,7 +908,7 @@ const totalRows = (page: Page): Promise<string[][]> => {
   return page.evaluate(() =>
     [...document.querySelectorAll("#storybook-root tfoot tr")].map((row) =>
       [...row.querySelectorAll("td")].map((cell) =>
-        (cell.textContent ?? "").replace(/\s+/g, ""),
+        cell.textContent.replace(/\s+/g, ""),
       ),
     ),
   );
@@ -1148,7 +1149,7 @@ test("test_totals_menu_open", async () => {
       inputs.map((input) => ({
         value: (input as HTMLInputElement).value,
         checked: (input as HTMLInputElement).checked,
-        label: input.parentElement?.textContent?.trim(),
+        label: input.parentElement?.textContent.trim(),
       })),
     ),
   ).resolves.toEqual([
@@ -1501,7 +1502,9 @@ test("test_sticky_rows", async () => {
       .last()
       .evaluate((el) => el.getBoundingClientRect().bottom);
   // 実行: 表の途中までスクロールする
-  await page.evaluate((top) => window.scrollTo(0, top), tableTop + 300);
+  await page.evaluate((top) => {
+    window.scrollTo(0, top);
+  }, tableTop + 300);
   // 検証
   await expect
     .poll(async () => Math.abs((await headTop()) - 0))
@@ -1524,7 +1527,9 @@ test("test_sticky_rows_plain", async () => {
       .first()
       .evaluate((el) => el.getBoundingClientRect().top);
   // 実行: 表の途中までスクロールする
-  await page.evaluate((top) => window.scrollTo(0, top), tableTop + 300);
+  await page.evaluate((top) => {
+    window.scrollTo(0, top);
+  }, tableTop + 300);
   // 検証
   await expect
     .poll(async () => Math.abs((await headTop()) - 0))
@@ -2112,7 +2117,9 @@ test("test_reorder_dragging", async () => {
   const page = await open({ id: "reorder-dragging" });
   // 検証
   const item = (column: number) =>
-    page.locator(`.mdmark-table-settings-item[data-column="${column}"]`);
+    page.locator(
+      `.mdmark-table-settings-item[data-column="${String(column)}"]`,
+    );
   await expect(
     item(3).evaluate((el) => el.classList.contains("is-dragging")),
   ).resolves.toBe(true);
@@ -2167,7 +2174,7 @@ test("test_reorder_groups", async () => {
   ).resolves.toEqual(["ピン止めの列", "設定", "範囲の外の列"]);
   const grip = (column: number) =>
     page.locator(
-      `.mdmark-table-settings-item[data-column="${column}"] .mdmark-table-settings-grip`,
+      `.mdmark-table-settings-item[data-column="${String(column)}"] .mdmark-table-settings-grip`,
     );
   await expect(grip(0).isDisabled()).resolves.toBe(true);
   await expect(grip(4).isDisabled()).resolves.toBe(true);
@@ -2353,11 +2360,11 @@ const toolBoxes = (page: Page) => {
         }
         const rect = button.getBoundingClientRect();
         return {
-          text: (copy.textContent ?? "").trim(),
+          text: copy.textContent.trim(),
           width: rect.width,
           height: rect.height,
           title: button.getAttribute("title"),
-          name: button.getAttribute("aria-label") ?? button.textContent ?? "",
+          name: button.getAttribute("aria-label") ?? button.textContent,
         };
       }),
     );
@@ -2385,6 +2392,15 @@ test("test_columns_button_a", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
+/** ページに読み込んだ axe-core の、使用する関数だけの型 */
+type Axe = {
+  run: (...args: [context: Element, options: object]) => Promise<{
+    violations: Array<{
+      nodes: Array<{ target: string[]; failureSummary?: string }>;
+    }>;
+  }>;
+};
+
 /** ページに axe-core を読み込み、表（`.mdmark-table`）の中の、指定したルールの違反の要素（`target` のセレクタ）を返却する */
 const tableAxeViolations = async ({
   page,
@@ -2396,13 +2412,12 @@ const tableAxeViolations = async ({
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
-    const axe: {
-      run: (...args: [context: Element, options: object]) => Promise<{
-        violations: Array<{
-          nodes: Array<{ target: string[]; failureSummary?: string }>;
-        }>;
-      }>;
-    } = Reflect.get(window, "axe");
+    const axe: unknown = Reflect.get(window, "axe");
+    const isAxe = (value: unknown): value is Axe =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof Reflect.get(value, "run") === "function";
+    if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
     const result = await axe.run(table, {
@@ -2537,7 +2552,7 @@ test("test_wide_resized", async () => {
     })),
   );
   expect(cells[0]?.classes).toEqual(
-    expect.arrayContaining(["mdmark-wide", "is-resized"]),
+    arrayContaining(["mdmark-wide", "is-resized"]),
   );
   expect(cells[0]?.whiteSpace).toBe("nowrap");
   expect(cells[0]?.lines).toBe(1);
@@ -2708,14 +2723,14 @@ test("test_long_code_cells", async () => {
     const narrower = [1, 2].flatMap((column) =>
       [
         ...document.querySelectorAll<HTMLElement>(
-          `#storybook-root tbody td:nth-child(${column + 1})`,
+          `#storybook-root tbody td:nth-child(${String(column + 1)})`,
         ),
       ]
         .filter(
           (cell) =>
             (heads[column]?.offsetWidth ?? 0) < Math.floor(contentWidth(cell)),
         )
-        .map((cell) => cell.textContent ?? ""),
+        .map((cell) => cell.textContent),
     );
     const scroller = document.querySelector<HTMLElement>(
       "#storybook-root .mdmark-table-scroll",
@@ -2723,7 +2738,7 @@ test("test_long_code_cells", async () => {
     return {
       overflowing: cells
         .filter((cell) => cell.scrollWidth > cell.clientWidth)
-        .map((cell) => cell.textContent ?? ""),
+        .map((cell) => cell.textContent),
       narrower,
       scrolls: (scroller?.scrollWidth ?? 0) > (scroller?.clientWidth ?? 0),
     };
@@ -2875,7 +2890,7 @@ test("test_array_values", async () => {
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows
       .filter((row) => !(row as HTMLElement).hidden)
-      .map((row) => row.children[0]?.textContent?.trim()),
+      .map((row) => row.children[0]?.textContent.trim()),
   );
   expect(shownTitles).toEqual(["設計", "行を押す"]);
   const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
@@ -2912,17 +2927,13 @@ test("test_array_values_rendered", async () => {
     })),
   );
   expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);
-  expect(cells.map((cell) => JSON.parse(cell.values ?? "null"))).toEqual([
-    ["設計", "表"],
-    ["表"],
-    ["設計"],
-    [],
-    ["設計", "表", "図"],
-  ]);
+  expect(
+    cells.map((cell): unknown => JSON.parse(cell.values ?? "null")),
+  ).toEqual([["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]]);
   const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
     rows
       .filter((row) => !(row as HTMLElement).hidden)
-      .map((row) => row.children[0]?.textContent?.trim()),
+      .map((row) => row.children[0]?.textContent.trim()),
   );
   expect(shownTitles).toEqual(["設計", "行を押す"]);
   await expect(
@@ -2998,7 +3009,7 @@ const visibleHeadTexts = (page: Page): Promise<string[]> => {
       .filter(
         (head) => !head.hidden && getComputedStyle(head).display !== "none",
       )
-      .map((head) => head.textContent?.trim() ?? ""),
+      .map((head) => head.textContent.trim()),
   );
 };
 
@@ -3145,7 +3156,7 @@ const expectOpaque = async ({
     expect(painted.length, selector).toBeGreaterThan(0);
     for (const paint of painted) {
       expect(paint, selector).toEqual({
-        color: expect.stringMatching(/^rgb\(/),
+        color: textMatching(/^rgb\(/),
         image: "none",
       });
     }
@@ -3226,9 +3237,7 @@ test("test_pinned_over_terms", async () => {
       page,
       selector: "#storybook-root tbody .is-pinned-col",
     }),
-  ).resolves.toEqual([
-    { color: expect.stringMatching(/^rgb\(/), image: "none" },
-  ]);
+  ).resolves.toEqual([{ color: textMatching(/^rgb\(/), image: "none" }]);
 });
 
 // 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（LongCodeWrapped）

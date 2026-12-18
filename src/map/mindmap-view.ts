@@ -329,7 +329,7 @@ export const attachMapMindmap = ({
     colors: layout.colors,
     notes: noteTexts(notes),
     annotations: readMapAnnotations({ range, notes }),
-    frameId: `map-${index}`,
+    frameId: `map-${String(index)}`,
     terms: termsOf(range),
     hints: config.features["hints"] === true,
     arrange: args.arrange ?? markDefaults("map").arrange,
@@ -358,7 +358,7 @@ export const attachMapMindmap = ({
     collapsed: read.collapsed.filter((key) => !opened.has(key)),
   };
   /** 状態を文書の記録にだけ書く（クエリ文字列は書かない） */
-  const save = () =>
+  const save = () => {
     writeMapState({
       index,
       state: { ...state, entered: undefined },
@@ -367,6 +367,7 @@ export const attachMapMindmap = ({
       history,
       location,
     });
+  };
   let sizes: ReadonlyMap<string, Size> = new Map();
   let focus: string[] | undefined;
   let tree = placeOf({ source, view: { state, sizes } });
@@ -408,8 +409,8 @@ export const attachMapMindmap = ({
     const part = renderOf({ source, view: { state, tree, focus } });
     stage.innerHTML = part.html;
     for (const element of [stage, sizer]) {
-      element.style.width = `${tree.width}px`;
-      element.style.height = `${tree.height}px`;
+      element.style.width = `${String(tree.width)}px`;
+      element.style.height = `${String(tree.height)}px`;
     }
     replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);
@@ -444,8 +445,9 @@ export const attachMapMindmap = ({
     refresh();
   };
   /** 項目を選ぶ（選んだ項目なら選択を解除する） */
-  const toggleSelected = (key: string) =>
+  const toggleSelected = (key: string) => {
     change({ ...state, selected: state.selected[0] === key ? [] : [key] });
+  };
   /** Esc: 選んでいれば選択を解除する */
   const escapeWithKey = () => {
     if (state.selected.length > 0) change({ ...state, selected: [] });
@@ -459,13 +461,14 @@ export const attachMapMindmap = ({
     else if (name === "reset") change({ ...state, selected: [] });
   };
   /** 項目を開閉する */
-  const toggleCollapsed = (key: string) =>
+  const toggleCollapsed = (key: string) => {
     change({
       ...state,
       collapsed: state.collapsed.includes(key)
         ? state.collapsed.filter((item) => item !== key)
         : [...state.collapsed, key],
     });
+  };
   /** 開閉とツールのボタンなら操作し、`true` を返却する */
   const clickControl = (target: Element | undefined): boolean => {
     const toggle = target?.closest<HTMLElement>("[data-mindmap-toggle]");

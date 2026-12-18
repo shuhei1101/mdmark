@@ -176,7 +176,7 @@ const readNoStepsEntries = ({
   }
   const entries: NoStepsEntry[] = [];
   for (const [index, item] of raw["entries"].entries()) {
-    const where = `entries[${index}]`;
+    const where = `entries[${String(index)}]`;
     if (!isRecord(item)) {
       problem({ where, message: "行はキーと値で記載してください。" });
       continue;
@@ -209,7 +209,7 @@ const readNoSteps = async (
     const reason = error instanceof Error ? error.message.split("\n")[0] : "";
     return {
       entries: [],
-      problems: [`${label}: YAML として読み込めません（${reason}）`],
+      problems: [`${label}: YAML として読み込めません（${String(reason)}）`],
     };
   }
   return readNoStepsEntries({ raw, label });

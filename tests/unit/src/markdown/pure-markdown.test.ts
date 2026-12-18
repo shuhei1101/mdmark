@@ -1,12 +1,10 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { MdmarkMarkArgs } from "../../../../src/extensions.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { chartDefinitionOf, paramDefinitionOf } from "../../../definitions.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../helpers/diagrams.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
 
 /** 純粋な Markdown への変換の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPureMarkdown = () =>
@@ -136,7 +134,8 @@ test("test_to_pure_markdown_when_figure_given", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   const figure = vi.fn(
-    (f: { kind: string; index: number }) => `![${f.kind}](f-${f.index}.svg)`,
+    (f: { kind: string; index: number }) =>
+      `![${f.kind}](f-${String(f.index)}.svg)`,
   );
   // 実行
   const result = await toPureMarkdown({ markdown: FIGURES, figure });
@@ -157,7 +156,7 @@ test("test_to_pure_markdown_when_extension_marks", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   const { registerExtension } = await loadExtensions();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   registerExtension({
     name: "挨拶",
     directive: "greet",
@@ -187,7 +186,7 @@ test("test_to_pure_markdown_when_hook_throws", async () => {
   registerExtension({
     name: "壊れた拡張",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
     toMarkdown: () => {
       throw new Error("失敗");
     },
@@ -237,16 +236,16 @@ test("test_figure_of_chart", async () => {
   const block = await firstFigureBlock({
     markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   });
-  const definition = parsed<{ title: string; series: { name: string }[] }>(
-    INQUIRY_COUNT_TEXT,
-  );
+  const definition = chartDefinitionOf(INQUIRY_COUNT_TEXT);
   // 実行
   const { figure } = figureOf({ block, index: 1 });
   // 検証
   expect(figure.kind).toBe("chart");
   expect(figure.index).toBe(1);
   expect(figure.title).toBe(definition.title);
-  expect(figure.legend).toEqual(definition.series.map((item) => item.name));
+  expect(figure.legend).toEqual(
+    defined(definition.series).map((item) => item.name),
+  );
   expect(figure.html).toContain('data-diagram="chart"');
 });
 
@@ -261,11 +260,11 @@ test("test_figure_of_param", async () => {
   const { figure } = figureOf({ block, index: 1 });
   // 検証
   expect(figure.kind).toBe("param");
-  expect(figure.title).toBe(parsed<{ title: string }>(STRENGTH_TEXT).title);
-  const { knob } = parsed<{ knob: { value: number } }>(STRENGTH_TEXT);
+  expect(figure.title).toBe(paramDefinitionOf(STRENGTH_TEXT).title);
+  const { knob } = paramDefinitionOf(STRENGTH_TEXT);
   expect(figure.legend).toEqual([
-    `今の値（${knob.value}）`,
-    `既定の値（${knob.value}）`,
+    `今の値（${String(knob.value)}）`,
+    `既定の値（${String(knob.value)}）`,
   ]);
 });
 

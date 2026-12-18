@@ -68,8 +68,11 @@ const BaseElement: typeof HTMLElement =
 type MapIssue = { name: string; reason: string };
 
 /** HTML コメントの中に埋める JSON。`-->` で閉じないよう、`--` の 2 つ目の `-` を JSON の Unicode エスケープにする（`--` は文字列の中にだけ現れ、数値の符号は変えない） */
-const commentJson = (value: unknown): string =>
-  (JSON.stringify(value) ?? "").replaceAll("--", "-\\u002d");
+const commentJson = (value: unknown): string => {
+  // `undefined`・関数は JSON にならず `undefined` を返却する
+  const json: unknown = JSON.stringify(value);
+  return (typeof json === "string" ? json : "").replaceAll("--", "-\\u002d");
+};
 
 /** `source` を、中の最も長い ``` の連続より 1 つ長いフェンスのコードブロックにする */
 const fencedMermaid = (source: string): string => {
@@ -245,6 +248,11 @@ export class MdmarkMapElement extends BaseElement {
     });
   }
 
+  /** `renderId` の描画が最新で、要素がまだ文書にあるか（`await` の後に確かめる） */
+  #isCurrentRender(renderId: number): boolean {
+    return renderId === this.#renders && this.isConnected;
+  }
+
   /** 指定を確認し、map の範囲の Markdown を `render` して `attachMap` で図にする */
   async renderNow(): Promise<void> {
     this.#pending = false;
@@ -263,7 +271,7 @@ export class MdmarkMapElement extends BaseElement {
       return;
     }
     const module = await this.#loadMapModule();
-    if (!module || renderId !== this.#renders || !this.isConnected) {
+    if (!module || !this.#isCurrentRender(renderId)) {
       return;
     }
     this.#detach?.();
@@ -346,7 +354,7 @@ export class MdmarkMapElement extends BaseElement {
       scope: this,
       config,
       mountId: mermaidCounter,
-      isCurrent: () => renderId === this.#renders && this.isConnected,
+      isCurrent: () => this.#isCurrentRender(renderId),
       modules: new Map(),
       placement: config.tooltips.diagramPlacement,
     });

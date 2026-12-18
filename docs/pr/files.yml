@@ -5536,3 +5536,39 @@ files:
   tags:
   - topic:pr
   - pr:946
+- path: 947/README.md
+  name: 'PR #947 目次と概要'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947
+- path: 947/Claude Code プラグイン.mark.md
+  name: 'PR #947 Claude Code プラグインの計画書'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947
+- path: 947/VS Code 拡張機能.mark.md
+  name: 'PR #947 VS Code 拡張機能の計画書'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947
+- path: 947/mdmark-style.mark.md
+  name: 'PR #947 mdmark-styleの計画書'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947
+- path: 947/ライブラリ本体.mark.md
+  name: 'PR #947 ライブラリ本体の計画書'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947
+- path: 947/要件.mark.md
+  name: 'PR #947 要件と変更箇所の由来'
+  description: 'PR #947「ESLint の除外の一覧・basedpyright のベースライン・ruff の per-file-ignores に記録した既存の違反を修正し、記録の件数を減らす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:947

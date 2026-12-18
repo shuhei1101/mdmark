@@ -71,10 +71,10 @@ const createEntry = ({
     const rect = target.getBoundingClientRect();
     const width = band.offsetWidth;
     band.style.insetBlock = "auto";
-    band.style.top = `${rect.top}px`;
-    band.style.height = `${rect.height}px`;
+    band.style.top = `${String(rect.top)}px`;
+    band.style.height = `${String(rect.height)}px`;
     band.style.insetInlineEnd = "auto";
-    band.style.left = `${rect.right - width}px`;
+    band.style.left = `${String(rect.right - width)}px`;
   };
 
   /** 利用側の変数の上書きを、集まりの最初の差分の行から帯に写す */
@@ -116,8 +116,8 @@ const createEntry = ({
     }
     const top = clamp(target.scrollTop / target.scrollHeight);
     const height = clamp(target.clientHeight / target.scrollHeight);
-    view.style.top = `${Number((top * 100).toFixed(4))}%`;
-    view.style.height = `${Number((height * 100).toFixed(4))}%`;
+    view.style.top = `${String(Number((top * 100).toFixed(4)))}%`;
+    view.style.height = `${String(Number((height * 100).toFixed(4)))}%`;
   };
 
   /** 集まりの全ての行からマーカーを再作成する。続いた同じ種類の行は 1 つのマーカーにまとめる */

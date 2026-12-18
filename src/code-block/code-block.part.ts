@@ -52,7 +52,7 @@ export const renderCodeFoldToggle = ({
   controls: string;
 }): string => {
   const icon = expanded ? "chevron-down" : "chevron-right";
-  return `<button class="mdmark-code-fold" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml(controls)}" aria-label="${from} 行目から ${to} 行目" title="${from} 行目から ${to} 行目"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
+  return `<button class="mdmark-code-fold" type="button" aria-expanded="${String(expanded)}" aria-controls="${escapeHtml(controls)}" aria-label="${String(from)} 行目から ${String(to)} 行目" title="${String(from)} 行目から ${String(to)} 行目"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
 };
 
 /** 畳んだ行の末尾に配置する `⋯` のボタンの HTML を返却する */
@@ -65,7 +65,7 @@ export const renderCodeFoldMore = ({
   /** 畳んだ範囲の最後の行番号（1 から） */
   to: number;
 }): string => {
-  return `<button class="mdmark-code-fold-more" type="button" aria-label="${from} 行目から ${to} 行目を展開">⋯</button>`;
+  return `<button class="mdmark-code-fold-more" type="button" aria-label="${String(from)} 行目から ${String(to)} 行目を展開">⋯</button>`;
 };
 
 /** 行の `id`（開閉のボタンの `aria-controls` が指す） */
@@ -76,7 +76,7 @@ export const codeLineId = ({
   base: string;
   index: number;
 }): string => {
-  return `${base}-line-${index + 1}`;
+  return `${base}-line-${String(index + 1)}`;
 };
 
 /** 行の印の属性（行番号・差分の種類・字下げ・畳む行の数・畳んだか） */
@@ -88,10 +88,12 @@ const lineMarkAttributes = ({
   number: number | undefined;
 }): string => {
   return [
-    number === undefined ? "" : ` data-line="${number}"`,
+    number === undefined ? "" : ` data-line="${String(number)}"`,
     line.kind === undefined ? "" : ` data-kind="${line.kind}"`,
-    line.indent ? ` data-indent="${line.indent}"` : "",
-    line.foldLines === undefined ? "" : ` data-fold-lines="${line.foldLines}"`,
+    line.indent ? ` data-indent="${String(line.indent)}"` : "",
+    line.foldLines === undefined
+      ? ""
+      : ` data-fold-lines="${String(line.foldLines)}"`,
     line.folded ? ' data-folded="true"' : "",
   ].join("");
 };
@@ -139,7 +141,7 @@ export const renderCodeWrapToggle = ({
 }: {
   pressed: boolean;
 }): string => {
-  return `<button class="mdmark-code-wrap-toggle" type="button" aria-pressed="${pressed}" aria-label="${WRAP_TOGGLE_LABEL}" title="${WRAP_TOGGLE_LABEL}">${iconSvg("wrap-text")}</button>`;
+  return `<button class="mdmark-code-wrap-toggle" type="button" aria-pressed="${String(pressed)}" aria-label="${WRAP_TOGGLE_LABEL}" title="${WRAP_TOGGLE_LABEL}">${iconSvg("wrap-text")}</button>`;
 };
 
 /** 折り返しのボタンの名前とツールチップ */
@@ -147,7 +149,7 @@ const WRAP_TOGGLE_LABEL = "画面の端で折り返す";
 
 /** 言語 markdown のコードブロックの帯のコピーのボタンの左に配置する、描いた結果と元の Markdown を切り替える Raw のボタン。押した状態は元の Markdown を出している状態 */
 export const renderCodeRaw = ({ pressed }: { pressed: boolean }): string => {
-  return `<button class="mdmark-code-raw" type="button" aria-pressed="${pressed}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">（元の Markdown を表示）</span></button>`;
+  return `<button class="mdmark-code-raw" type="button" aria-pressed="${String(pressed)}">${iconSvg("code-xml")}Raw<span class="mdmark-visually-hidden">（元の Markdown を表示）</span></button>`;
 };
 
 /** スクリーンリーダー向けの名前: タイトルがあればタイトル、無ければファイル名、無ければ言語、どれも無ければ `コード` */
@@ -234,7 +236,7 @@ const codeAttributesOf = ({
     language ? `class="language-${escapeHtml(language)}"` : "",
     syntax ? `${SYNTAX_ATTRIBUTE}="${escapeHtml(syntax)}"` : "",
     lineNumbers
-      ? `style="--mdmark-code-digits: ${String(lastNumber).length}"`
+      ? `style="--mdmark-code-digits: ${String(String(lastNumber).length)}"`
       : "",
   ]
     .filter(Boolean)
@@ -254,7 +256,7 @@ const foldOf = ({
 }): { id: string; hidden: boolean; toggle: string; more: string } => {
   const count = line.foldLines ?? 0;
   const range = { from: index + 2, to: index + 1 + count };
-  const controls = Array.from({ length: count }, (...[_, offset]) =>
+  const controls = Array.from({ length: count }, (...[, offset]) =>
     codeLineId({ base: "mdmark-code", index: index + 1 + offset }),
   ).join(" ");
   return {

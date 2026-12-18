@@ -124,7 +124,7 @@ const readPartModule = async <Name extends PartName>({
       (key) => typeof module[key] !== "function",
     );
     throw new Error(
-      `モジュールが ${exported} を export していません: ${name}`,
+      `モジュールが ${String(exported)} を export していません: ${name}`,
       {
         cause: url,
       },
@@ -207,7 +207,7 @@ export const setPartModuleLoader = ({
 }): void => {
   if (!PART_LOADER_NAMES.includes(name)) {
     throw new TypeError(
-      `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${String(name)}`,
+      `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${name}`,
     );
   }
   if (typeof loader !== "function") {

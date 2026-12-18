@@ -308,8 +308,8 @@ export const attachInteractions = ({
     partStates,
     tabStates,
     tableStates,
-    diagramHeights: diagramHeights ?? new Map(),
-    mediaWidths: mediaWidths ?? new Map(),
+    diagramHeights: diagramHeights ?? new Map<string, number>(),
+    mediaWidths: mediaWidths ?? new Map<string, number>(),
     revealHash,
     followHash: followHash !== false,
     attachContent: (element) =>

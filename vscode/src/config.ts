@@ -196,7 +196,7 @@ export const loadConfig = async ({
       explicit = path;
     } else {
       // 記載したファイルが無いときは上へ探さず、端末の設定だけを重ねる
-      isFile = async () => false;
+      isFile = () => Promise.resolve(false);
     }
   }
   const layered = await loadLayeredConfig({

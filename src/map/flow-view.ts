@@ -260,7 +260,7 @@ const textMeasurerOf = (
     measureText: (text) => {
       const known = widths.get(text);
       if (known !== undefined) return known;
-      font ??= `400 ${LABEL_METRICS.nameSize}px ${getComputedStyle(range).fontFamily}`;
+      font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
       context.font = font;
       const width = context.measureText(text).width;
       widths.set(text, width);
@@ -271,7 +271,7 @@ const textMeasurerOf = (
       widths = new Map();
       font = undefined;
       return [...before].some(([text, width]) => {
-        font ??= `400 ${LABEL_METRICS.nameSize}px ${getComputedStyle(range).fontFamily}`;
+        font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
         context.font = font;
         return context.measureText(text).width !== width;
       });
@@ -376,7 +376,7 @@ const frameIdOf = ({
 }: {
   index: number;
   modal: boolean;
-}): string => (modal ? `map-${index}-modal` : `map-${index}`);
+}): string => (modal ? `map-${String(index)}-modal` : `map-${String(index)}`);
 
 /** 絶対配置でなく、`display` が `none` でない子要素 */
 const inFlowChildren = (element: HTMLElement): Element[] =>
@@ -572,7 +572,9 @@ const mountFlowFrame = ({
     figure,
     detachList,
     detachDiagrams,
-    linkOwners: () => linkAnnotationOwners(range),
+    linkOwners: () => {
+      linkAnnotationOwners(range);
+    },
   };
 };
 
@@ -657,7 +659,7 @@ const emphasizeNodes = ({
   context: { selected: Set<string>; kept: Kept | undefined };
 }): void => {
   const { selected, kept } = context;
-  for (const element of stage.querySelectorAll<Element>(
+  for (const element of stage.querySelectorAll(
     ".mdmark-diagram-node[data-node]",
   )) {
     const id = element.getAttribute("data-node") ?? "";
@@ -674,7 +676,7 @@ const emphasizeNodes = ({
       const change = element.querySelector(":scope > .mdmark-map-change");
       focusable.setAttribute(
         "aria-label",
-        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent ?? ""}`}`,
+        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent}`}`,
       );
     }
     element.classList.toggle(
@@ -692,7 +694,7 @@ const emphasizeWires = ({
   stage: HTMLElement;
   kept: Kept | undefined;
 }): void => {
-  for (const element of stage.querySelectorAll<Element>(
+  for (const element of stage.querySelectorAll(
     ".mdmark-diagram-wire[data-wire], .mdmark-diagram-label[data-wire], [data-wire-mark]",
   )) {
     const id =
@@ -801,7 +803,9 @@ const suppressNextClick = (node: string): void => {
   };
   window.addEventListener("click", suppress, true);
   // click が続かないとき（指を離した場所が別の要素）は、次の操作の click を止めない
-  setTimeout(() => window.removeEventListener("click", suppress, true));
+  setTimeout(() => {
+    window.removeEventListener("click", suppress, true);
+  });
 };
 
 /** 点に一番近い線の区間を動かせる向きのポインター（横の区間は上下、縦の区間は左右） */
@@ -1267,7 +1271,7 @@ export const attachMapFlow = ({
     reducedMotion: prefersReducedMotion(),
   });
 
-  const save = () =>
+  const save = () => {
     writeMapState({
       index,
       state,
@@ -1277,6 +1281,7 @@ export const attachMapFlow = ({
       location,
       scope: modal ? "modal" : "page",
     });
+  };
   /** 図の中身を描き直す */
   const drawStage = () => {
     const part = body();
@@ -1288,19 +1293,19 @@ export const attachMapFlow = ({
     const zoom = viewport ? zoomControlOf(viewport) : undefined;
     const resized =
       stage !== null &&
-      (stage.style.width !== `${part.width}px` ||
-        stage.style.height !== `${part.height}px`);
+      (stage.style.width !== `${String(part.width)}px` ||
+        stage.style.height !== `${String(part.height)}px`);
     if (stage) {
       stage.innerHTML = part.html;
-      stage.style.width = `${part.width}px`;
-      stage.style.height = `${part.height}px`;
+      stage.style.width = `${String(part.width)}px`;
+      stage.style.height = `${String(part.height)}px`;
     }
     if (zoom) {
       // 中身の大きさが変わったら、倍率の文字を保って倍率と大きさのノードを合わせる
       if (resized) zoom.resize({ width: part.width, height: part.height });
     } else if (sizer) {
-      sizer.style.width = `${part.width}px`;
-      sizer.style.height = `${part.height}px`;
+      sizer.style.width = `${String(part.width)}px`;
+      sizer.style.height = `${String(part.height)}px`;
     }
     replaceTips({ figure, tips: part.tips });
     mounted.linkOwners();
@@ -1319,7 +1324,9 @@ export const attachMapFlow = ({
     observeNodes();
   };
   /** ノードの大きさの変化（文字の読み込みなど）を見て、測り直す */
-  const resizeObserver = resizeObserverOf(() => measure());
+  const resizeObserver = resizeObserverOf(() => {
+    measure();
+  });
   /** 線の上に流すデータの印（補足の layout の packet の色と形状。両向きの線は両方へ） */
   const packetsOf = (wires: Iterable<string>): MapPacketMark[] =>
     [...wires].flatMap((id) => {
@@ -1348,11 +1355,14 @@ export const attachMapFlow = ({
   observeNodes();
   // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直す
   let destroyed = false;
-  void document.fonts?.ready.then(() => {
-    if (destroyed || !measurer.remeasure()) return;
-    for (const id of Object.keys(sizes)) delete sizes[id];
-    refresh();
-  });
+  // jsdom は `document.fonts` を持たない
+  if ("fonts" in document) {
+    void document.fonts.ready.then(() => {
+      if (destroyed || !measurer.remeasure()) return;
+      for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
+      refresh();
+    });
+  }
   // 保った選択の強調と印を、初めに描いた図にも当てる
   emphasize();
 
@@ -1389,7 +1399,7 @@ export const attachMapFlow = ({
   };
   /** ノードの中身の開閉（ER 図のテーブルの列）。測った大きさを捨てて配置し直す */
   const toggleNode = (id: string) => {
-    delete sizes[id];
+    Reflect.deleteProperty(sizes, id);
     const set = new Set(state.collapsed);
     if (set.has(id)) set.delete(id);
     else set.add(id);

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type { MapState } from "../../../../src/map/state.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import { unchecked } from "../../../unchecked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** ドラッグを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -119,7 +119,7 @@ const setUp = async (selector: string) => {
   const root = createRootFromHtml(
     '<div data-node="A"></div><div data-node="B"></div><div data-node="C"></div><svg><path class="map-wire-hit" data-wire="A->C" data-segment="2"></path></svg>',
   );
-  const moves: Array<typeof STATE> = [];
+  const moves: MapState[] = [];
   const clicks: number[] = [];
   const target = root.querySelector(selector) as Element;
   target.addEventListener("pointerdown", (event) => {
@@ -127,7 +127,7 @@ const setUp = async (selector: string) => {
       event: event as PointerEvent,
       layout: LAYOUT,
       state: STATE,
-      onMove: (state) => moves.push(unchecked<typeof STATE>(state)),
+      onMove: (state) => moves.push(state),
       onClick: () => clicks.push(1),
     });
   });
@@ -152,9 +152,7 @@ test("test_start_drag_when_node", async () => {
   // 実行
   drag({ target, delta: { dx: 0, dy: 40 } });
   // 検証: 位置は親の中身の左上（最上位は図の余白の内側 24, 24）からの座標
-  const last = unchecked<{
-    positions: Record<string, { x: number; y: number }>;
-  }>(moves.at(-1));
+  const last = defined(moves.at(-1));
   expect(last.positions["A"]).toEqual({ x: 0, y: 40 });
   expect(last.positions["C"]).toEqual({ x: 276, y: 0 });
 });
@@ -166,9 +164,7 @@ test("test_start_drag_when_blocked", async () => {
   // 実行: B の上端（160）との間が 10px になる位置（A の下端 150）まで動かす
   drag({ target, delta: { dx: 0, dy: 66 } });
   // 検証: 間が 16px の位置（A の図の y が 84。親の中身からは 60）で止まる
-  const last = unchecked<{
-    positions: Record<string, { x: number; y: number }>;
-  }>(moves.at(-1));
+  const last = defined(moves.at(-1));
   expect(last.positions["A"]?.y).toBe(60);
 });
 
@@ -179,15 +175,12 @@ test("test_start_drag_when_reattach", async () => {
   // 実行: C の下を通る真ん中の区間（y が 140）を、C の上（y が 24 より上）まで動かす
   drag({ target, delta: { dx: 0, dy: -150 }, start: { x: 280, y: 140 } });
   // 検証
-  const last = unchecked<{
-    wireShifts: Record<string, Array<{ segment: number; offset: number }>>;
-    attachments?: Record<string, { to: string }>;
-  }>(moves.at(-1));
+  const last = defined(moves.at(-1));
   expect(last.wireShifts["A->C"]?.[0]).toMatchObject({
     segment: 2,
     offset: -150,
   });
-  expect(last.attachments?.["A->C"]?.to).toBe("top");
+  expect(last.attachments["A->C"]?.to).toBe("top");
 });
 
 // ノード（正常系）
@@ -330,14 +323,14 @@ const setUpGroup = async (selector: string) => {
   const root = createRootFromHtml(
     '<div data-group="page"><div class="map-group-bar is-left"></div><button class="map-group-resize"></button><div data-node="A"></div></div>',
   );
-  const moves: Array<Record<string, unknown>> = [];
+  const moves: MapState[] = [];
   const target = root.querySelector(selector) as Element;
   target.addEventListener("pointerdown", (event) => {
     startDrag({
       event: event as PointerEvent,
       layout: groupLayout(undefined),
       state: STATE,
-      onMove: (state) => moves.push(unchecked<Record<string, unknown>>(state)),
+      onMove: (state) => moves.push(state),
       onClick: () => undefined,
     });
   });
@@ -351,11 +344,8 @@ test("test_start_drag_when_group_corner", async () => {
   // 実行
   drag({ target, delta: { dx: 40, dy: 40 } });
   // 検証
-  const last = unchecked<{
-    groupSizes?: Record<string, { w: number; h: number }>;
-    positions: Record<string, { x: number; y: number }>;
-  }>(moves.at(-1));
-  expect(last.groupSizes?.["page"]).toEqual({ w: 208, h: 184 });
+  const last = defined(moves.at(-1));
+  expect(last.groupSizes["page"]).toEqual({ w: 208, h: 184 });
   expect(last.positions["A"] ?? { x: 0, y: 0 }).toEqual({ x: 0, y: 0 });
 });
 
@@ -366,9 +356,7 @@ test("test_start_drag_when_group_edge", async () => {
   // 実行
   drag({ target, delta: { dx: 30, dy: 0 } });
   // 検証: 中のノードはグループの中身の左上からの座標のまま、グループが 30 動く
-  const last = unchecked<{
-    positions: Record<string, { x: number; y: number }>;
-  }>(moves.at(-1));
+  const last = defined(moves.at(-1));
   expect(last.positions["page"]).toEqual({ x: 30, y: 0 });
   expect(last.positions["A"]).toEqual({ x: 0, y: 0 });
 });
@@ -386,7 +374,7 @@ test("test_resize_by_key", async () => {
     dh: 32,
   });
   // 検証
-  expect(next?.groupSizes?.["page"]).toEqual({ w: 176, h: 176 });
+  expect(next?.groupSizes["page"]).toEqual({ w: 176, h: 176 });
 });
 
 // 中身より小さくしない（正常系）
@@ -418,7 +406,7 @@ test("test_resize_by_key_when_blocked", async () => {
     dh: 0,
   });
   // 検証: 間が 16px になる手前まで
-  expect(next?.groupSizes?.["page"]).toEqual({ w: 172, h: 144 });
+  expect(next?.groupSizes["page"]).toEqual({ w: 172, h: 144 });
 });
 
 // マウスではポインターを捕まえる（正常系）
@@ -575,13 +563,13 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   expect(points.some(([x, y]) => x === 380 && y < 230)).toBe(true);
   expect(
     sideOn({
-      rect: unchecked<never>(a),
+      rect: defined(a),
       point: defined(points[0]) satisfies [number, number],
     }),
   ).toBe("right");
-  expect(
-    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
-  ).toBe("bottom");
+  expect(sideOn({ rect: defined(c), point: defined(points.at(-1)) })).toBe(
+    "bottom",
+  );
   expect(orthogonal(points)).toBe(true);
 });
 
@@ -600,9 +588,9 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   // 検証
   const points: Array<[number, number]> = defined(wires[0]?.points);
   const c = layout.nodes[1];
-  expect(
-    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
-  ).toBe("right");
+  expect(sideOn({ rect: defined(c), point: defined(points.at(-1)) })).toBe(
+    "right",
+  );
   // 回り込んだ端は記録しない（次に描くときも自動配置の経路にずらしを当てる）
   expect(attachments["A->C"]?.to).toBeUndefined();
   expect(points.some(([x, y]) => x === 450 && y < 230)).toBe(true);
@@ -626,12 +614,12 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(
     sideOn({
-      rect: unchecked<never>(a),
+      rect: defined(a),
       point: defined(points[0]) satisfies [number, number],
     }),
   ).toBeDefined();
   expect(
-    sideOn({ rect: unchecked<never>(c), point: defined(points.at(-1)) }),
+    sideOn({ rect: defined(c), point: defined(points.at(-1)) }),
   ).toBeDefined();
 });
 

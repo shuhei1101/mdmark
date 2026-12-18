@@ -29,7 +29,7 @@ export const slugify = ({
     return base;
   }
   used.set(base, count + 1);
-  return `${base}-${count + 1}`;
+  return `${base}-${String(count + 1)}`;
 };
 
 /** 見出しの文字の末尾の空白と `{#名前}`（名前は空白と `}` を含まない 1 文字以上） */
@@ -137,8 +137,8 @@ export const assignHeadingIds = (state: StateCore): void => {
       state,
       index: state.tokens.indexOf(entry.open),
       warning: {
-        mark: `{#${entry.name}}`,
-        message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
+        mark: `{#${String(entry.name)}}`,
+        message: `見出しの名前 \`${String(entry.name)}\` がほかの見出しと重なっています。別の名前にしてください。`,
         source: entry.open,
       },
     });

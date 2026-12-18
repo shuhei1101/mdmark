@@ -1,7 +1,5 @@
 """実行で退避した mdmark.config.yaml を書き戻す（実行で作った場合は消す）。"""
 
-from __future__ import annotations
-
 import os
 import sys
 

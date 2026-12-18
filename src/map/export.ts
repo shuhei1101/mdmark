@@ -83,7 +83,7 @@ export const mapExportFileName = ({
   format: MapExportFormat;
 }): string => {
   const base =
-    title === undefined || title.trim() === "" ? `図 ${index}` : title;
+    title === undefined || title.trim() === "" ? `図 ${String(index)}` : title;
   return `${base.replace(FORBIDDEN_CHARS_RE, "_")}.${format}`;
 };
 
@@ -107,7 +107,7 @@ const createDefaultStyles = (): DefaultStyles => {
   doc.body.append(svgRoot);
   const cache = new Map<string, CSSStyleDeclaration>();
   const of = (element: Element) => {
-    const key = `${element.namespaceURI}|${element.localName}`;
+    const key = `${String(element.namespaceURI)}|${element.localName}`;
     const known = cache.get(key);
     if (known !== undefined) return known;
     const sample = doc.createElementNS(element.namespaceURI, element.localName);
@@ -118,28 +118,31 @@ const createDefaultStyles = (): DefaultStyles => {
     cache.set(key, style);
     return style;
   };
-  return { of, dispose: () => frame.remove() };
+  return {
+    of,
+    dispose: () => {
+      frame.remove();
+    },
+  };
 };
 
 /** 計算した値の `url()` を、図の中の `#` を指すものは `url('#…')`（属性の中で逃がされない引用符）に戻し、外を指すものがあれば undefined にする */
 const localUrls = (value: string): string | undefined => {
   if (!value.includes("url(")) return value;
-  let external = false;
+  const found = { external: false };
   const out = value.replace(
     /url\(\s*(["']?)([^"')]*)\1\s*\)/g,
-    (
-      ...[_all, _quote, target]: [_all: string, _quote: string, target: string]
-    ) => {
+    (...[, , target]: [_all: string, _quote: string, target: string]) => {
       const hash = target.indexOf("#");
       if (target.startsWith("data:")) return `url('${target}')`;
       if (hash < 0) {
-        external = true;
+        found.external = true;
         return "";
       }
       return `url('${target.slice(hash)}')`;
     },
   );
-  return external ? undefined : out;
+  return found.external ? undefined : out;
 };
 
 /** 元の計算したスタイルのうち、比べる値と異なるものを `style` 属性の文字にする（外を指す `url()` を持つプロパティは書き写さない） */
@@ -345,7 +348,7 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
   copy.style.top = "0";
   copy.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   const body = new XMLSerializer().serializeToString(copy);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${backgroundOf(stage)}"/><foreignObject x="0" y="0" width="${width}" height="${height}">${body}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="${backgroundOf(stage)}"/><foreignObject x="0" y="0" width="${String(width)}" height="${String(height)}">${body}</foreignObject></svg>`;
   return { svg, width, height };
 };
 
@@ -353,8 +356,12 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
 const loadImage = (svg: string): Promise<HTMLImageElement> =>
   new Promise((...[resolve, reject]) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("SVG を画像として読み込めません"));
+    image.onload = () => {
+      resolve(image);
+    };
+    image.onerror = () => {
+      reject(new Error("SVG を画像として読み込めません"));
+    };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
 
@@ -376,7 +383,9 @@ export const exportMapPng = async (
   }
   return new Promise((resolve) => {
     try {
-      canvas.toBlob((blob) => resolve(blob), "image/png");
+      canvas.toBlob((blob) => {
+        resolve(blob);
+      }, "image/png");
     } catch {
       resolve(null);
     }
@@ -391,7 +400,9 @@ const save = ({ blob, name }: { blob: Blob; name: string }): void => {
   link.download = name;
   link.click();
   // ダウンロードの開始は非同期のため、URL の解放は次のタスクまで遅らせる
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 };
 
 /** 範囲の図の枠の書き出すボタンに、「SVG」「PNG」の要素の開閉と保存を付け、片付ける関数を返却する */

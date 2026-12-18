@@ -2,8 +2,10 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { resolveConfig } from "../../../src/config.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
 import type * as _MermaidModule from "../../../src/mermaid.ts";
+import type * as MermaidSource from "../../../src/mermaid-source.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 
 /** mermaid の処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
@@ -50,7 +52,7 @@ const INVALID = "問い合わせを受ける --> 担当へ回す";
 
 /** HTML の特別な文字をエスケープする */
 const escapeHtml = (text: string): string =>
-  text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
 
 /** `render` が出す構造の mermaid のコードブロックの HTML */
 const codeBlock = (source: string): string =>
@@ -157,10 +159,10 @@ test("test_attach_mermaid", async () => {
     ),
   ];
   expect(figures).toHaveLength(2);
-  expect(figures[0]?.querySelector("figcaption")?.textContent?.trim()).toBe(
+  expect(figures[0]?.querySelector("figcaption")?.textContent.trim()).toBe(
     "問い合わせの受付",
   );
-  expect(figures[1]?.querySelector("figcaption")?.textContent?.trim()).toBe(
+  expect(figures[1]?.querySelector("figcaption")?.textContent.trim()).toBe(
     "シーケンス図",
   );
   expect(root.querySelector(".mdmark-embed")).toBeNull();
@@ -195,8 +197,8 @@ test("test_attach_mermaid_when_unavailable", async () => {
   const { attachMermaid } = await loadMermaid();
   const root = createMermaidRoot();
   const error = new Error("404");
-  const importModule = vi.fn<SyntaxImport>(async () => {
-    throw error;
+  const importModule = vi.fn<SyntaxImport>(() => {
+    return Promise.reject(error);
   });
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
@@ -323,7 +325,9 @@ test("test_attach_mermaid_when_loader_set", async () => {
   const { setPartModuleLoader } = await freshPartModules();
   setEmbeddedMermaid({});
   const mermaid = await importMermaid();
-  const loader = vi.fn(async () => mermaid satisfies Record<string, unknown>);
+  const loader = vi.fn(() =>
+    Promise.resolve(mermaid satisfies Record<string, unknown>),
+  );
   setPartModuleLoader({ name: "mermaid", loader });
   const root = createMermaidRoot();
   const importModule = vi.fn<SyntaxImport>(importMermaid);
@@ -348,10 +352,10 @@ test("test_attach_mermaid_when_loader_set", async () => {
 // 関数が拒否するか構造が合わないときは通知ブロックにし、URL へ要求しない（異常系）
 test("test_attach_mermaid_when_loader_fails", async () => {
   const loaders = [
-    async (): Promise<Record<string, unknown>> => {
-      throw new Error("missing");
+    (): Promise<Record<string, unknown>> => {
+      return Promise.reject(new Error("missing"));
     },
-    async (): Promise<Record<string, unknown>> => ({ default: {} }),
+    (): Promise<Record<string, unknown>> => Promise.resolve({ default: {} }),
   ];
   for (const loader of loaders) {
     // 準備
@@ -507,9 +511,7 @@ test("test_draw_mermaid_diagram", async () => {
   expect(config["startOnLoad"]).toBe(false);
   expect(config["securityLevel"]).toBe("strict");
   expect(config["theme"]).toBe("base");
-  const variables = unchecked<Record<string, unknown>>(
-    config["themeVariables"],
-  );
+  const variables = recordAt({ value: config, path: ["themeVariables"] });
   expect(variables["useGradient"]).toBe(false);
   expect(variables["dropShadow"]).toBe("none");
   for (const shape of scope.querySelectorAll<SVGElement>(
@@ -548,10 +550,12 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
   expect(print?.getAttribute("aria-hidden")).toBe("true");
   expect(print?.querySelector("svg")).not.toBeNull();
   expect(initialize).toHaveBeenCalledTimes(2);
-  const second = unchecked<{
-    themeVariables: Record<string, unknown>;
-  }>(initialize.mock.calls[1]?.[0]);
-  expect(second.themeVariables["primaryColor"]).toBe(lightSurface);
+  expect(
+    valueAt({
+      value: initialize.mock.calls[1]?.[0],
+      path: ["themeVariables", "primaryColor"],
+    }),
+  ).toBe(lightSurface);
 });
 
 // mermaid のテーマを選び、変数を重ね、固定の値は変えさせない（正常系）
@@ -610,10 +614,12 @@ test("test_draw_mermaid_diagram_when_gantt", async () => {
   // 実行
   const result = await drawMermaidDiagram(options);
   // 検証
-  const called = unchecked<{
-    gantt: { useWidth: number };
-  }>(initialize.mock.calls[0]?.[0]);
-  expect(called.gantt.useWidth).toBe(720);
+  expect(
+    valueAt({
+      value: initialize.mock.calls[0]?.[0],
+      path: ["gantt", "useWidth"],
+    }),
+  ).toBe(720);
   if (!("html" in result)) {
     throw new Error(`描けなかった: ${result.error}`);
   }
@@ -654,11 +660,10 @@ const endMarkerSelectors = (): string[] => {
       if (rule instanceof CSSStyleRule && rule.selectorText.includes("_end")) {
         found.push(selector);
       }
-      if ("cssRules" in rule) {
-        walk({
-          rules: unchecked<CSSGroupingRule>(rule).cssRules,
-          parent: selector,
-        });
+      // 入れ子の規則（`@media` と CSS の入れ子にした `CSSStyleRule`）の中もたどる
+      const nested: unknown = Reflect.get(rule, "cssRules");
+      if (nested instanceof CSSRuleList) {
+        walk({ rules: nested, parent: selector });
       }
     }
   };
@@ -750,11 +755,13 @@ test("test_attach_mermaid_when_small", async () => {
 test("test_mermaid_theme_variables", async () => {
   // 準備
   const { mermaidThemeVariables } = await loadMermaid();
-  const { MERMAID_THEME_COLORS } = await import(
-    /* @vite-ignore */ new URL(
-      "../../../src/mermaid-source.ts",
-      import.meta.url,
-    ).href
+  const { MERMAID_THEME_COLORS } = unchecked<typeof MermaidSource>(
+    await import(
+      /* @vite-ignore */ new URL(
+        "../../../src/mermaid-source.ts",
+        import.meta.url,
+      ).href
+    ),
   );
   const scope = createRootFromHtml("");
   // 実行
@@ -863,7 +870,7 @@ const linkedSvg = (links: readonly string[]): string =>
     '<g class="nodes">',
     ...links.map(
       (...[link, index]) =>
-        `${link}<g class="node" id="n${index}"><text>N${index}</text></g></a>`,
+        `${link}<g class="node" id="n${String(index)}"><text>N${String(index)}</text></g></a>`,
     ),
     "</g>",
     "</svg>",

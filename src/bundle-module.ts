@@ -37,7 +37,7 @@ const TS_LOADERS: Readonly<Record<string, "ts" | "tsx">> = {
 const fetchByUrl: FetchText = async (url) => {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`${url} は ${response.status} を返却しました`);
+    throw new Error(`${url} は ${String(response.status)} を返却しました`);
   }
   return response.text();
 };
@@ -124,7 +124,7 @@ export const bundleModule = async ({
   } catch (error) {
     const reason =
       error instanceof Error ? error.message.split("\n")[0] : String(error);
-    return { error: `${entry}: ${reason}` };
+    return { error: `${entry}: ${String(reason)}` };
   }
 };
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { checked, isScrollToOptions } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
@@ -16,7 +17,7 @@ const DOCUMENT_HEIGHT = 3000;
 /** 再配置の基準の位置（スクロールする場所の端からの距離が 0 のとき） */
 const BASE_POSITION = "calc(0px + var(--mdmark-back-to-top-gap))";
 
-const originalMatchMedia = window.matchMedia;
+const originalMatchMedia = window.matchMedia.bind(window);
 const originalBodyMargin = document.body.style.margin;
 const elements: HTMLElement[] = [];
 const detachers: Array<() => void> = [];
@@ -26,7 +27,7 @@ const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   el.className = "mdmark";
   const paragraph = document.createElement("p");
-  paragraph.style.height = `${DOCUMENT_HEIGHT}px`;
+  paragraph.style.height = `${String(DOCUMENT_HEIGHT)}px`;
   paragraph.style.margin = "0";
   el.append(paragraph);
   document.body.prepend(el);
@@ -76,7 +77,7 @@ const scrollPage = async (top: number): Promise<void> => {
 /** 部品の左端から、ボタンをずらした先の右の位置（画面の右端からの px）を返却する */
 const avoidedRight = (obstacle: HTMLElement): string => {
   const { left } = obstacle.getBoundingClientRect();
-  return `${document.documentElement.clientWidth - left + 8}px`;
+  return `${String(document.documentElement.clientWidth - left + 8)}px`;
 };
 
 /** `matchMedia` を、動きを減らす設定に該当するかを決めた偽物に替える */
@@ -196,7 +197,7 @@ test("test_attach_back_to_top_when_pressed", async () => {
   findButton(el).click();
   // 検証
   const calls = scrollTo.mock.calls.map((call) =>
-    unchecked<ScrollToOptions>(call[0]),
+    checked({ value: call[0], is: isScrollToOptions }),
   );
   expect(calls).toEqual([
     { top: expectedTop, behavior: "auto" },

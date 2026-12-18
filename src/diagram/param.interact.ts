@@ -62,7 +62,7 @@ const attachParam = ({
       "mdmark-param";
     const part = renderChart({
       definition: chart,
-      id: `${prefix}-redraw-${redraws}`,
+      id: `${prefix}-redraw-${String(redraws)}`,
     });
     if (stage) {
       stage.innerHTML = part.html;
@@ -109,21 +109,27 @@ const attachParam = ({
     code.textContent = json;
   };
 
+  /** 今の値をクリップボードへ写し、写せたかを知らせる */
+  const copyValue = async (): Promise<void> => {
+    const json = paramJson({ knob: definition.knob, value });
+    try {
+      await navigator.clipboard.writeText(json);
+      notify({ state: "copied", json });
+    } catch {
+      notify({ state: "failed", json });
+    }
+  };
   copyButton.addEventListener(
     "click",
-    async () => {
-      const json = paramJson({ knob: definition.knob, value });
-      try {
-        await navigator.clipboard.writeText(json);
-        notify({ state: "copied", json });
-      } catch {
-        notify({ state: "failed", json });
-      }
+    () => {
+      void copyValue();
     },
     { signal },
   );
 
-  return () => controller.abort();
+  return () => {
+    controller.abort();
+  };
 };
 
 /** `root` の中の操作できる部品ごとに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付ける。`definitions` は `div.mdmark-param` の並びと同じ順。付けた操作を削除する関数を返却する */
@@ -151,7 +157,7 @@ export const attachParams = ({
       renumberIds({
         scope: param,
         from: title.replace(/-title$/, ""),
-        to: `mdmark-param-${attachCounter}-${index}`,
+        to: `mdmark-param-${String(attachCounter)}-${String(index)}`,
       });
       detachers.push(attachParam({ root: param, definition, options }));
     });

@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
 import type { MdmarkChartDefinition } from "../../../../src/diagram/definition.ts";
+import { chartDefinitionOf } from "../../../definitions.ts";
 import {
   INQUIRY_COUNT_TEXT,
   LENGTH_TIME_TEXT,
   REPLY_KIND_TEXT,
 } from "../../helpers/charts.ts";
-import { parsed, REPLY_TIME_TEXT } from "../../helpers/diagrams.ts";
+import { REPLY_TIME_TEXT } from "../../helpers/diagrams.ts";
 import { findTag, matches, plainText } from "../../helpers/html.ts";
 
 /** グラフの部品を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -44,7 +45,9 @@ const chartOf = (
 /** 系列 `n` の `<g data-series>` の中身（無ければ空） */
 const seriesGroup = ({ html, n }: { html: string; n: number }): string => {
   return (
-    new RegExp(`<g data-series="${n}">([\\s\\S]*?)</g>`).exec(html)?.[1] ?? ""
+    new RegExp(`<g data-series="${String(n)}">([\\s\\S]*?)</g>`).exec(
+      html,
+    )?.[1] ?? ""
   );
 };
 
@@ -168,7 +171,7 @@ test("test_render_chart_when_area", async () => {
   ] as const) {
     for (const n of [1, 2]) {
       expect(html).toMatch(
-        new RegExp(`<path[^>]*fill="url\\(#${id}-fill-${n}\\)"`),
+        new RegExp(`<path[^>]*fill="url\\(#${id}-fill-${String(n)}\\)"`),
       );
     }
   }
@@ -176,9 +179,9 @@ test("test_render_chart_when_area", async () => {
     pathPoints(
       attrOf({
         tag:
-          new RegExp(`<path[^>]*fill="url\\(#d2-fill-${n}\\)"[^>]*>`).exec(
-            stacked,
-          )?.[0] ?? "",
+          new RegExp(
+            `<path[^>]*fill="url\\(#d2-fill-${String(n)}\\)"[^>]*>`,
+          ).exec(stacked)?.[0] ?? "",
         name: "d",
       }),
     );
@@ -271,7 +274,7 @@ test("test_render_chart_when_radar", async () => {
   for (const n of [1, 2]) {
     const tag =
       new RegExp(
-        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${n}"[^>]*>`,
+        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${String(n)}"[^>]*>`,
       ).exec(html)?.[0] ?? "";
     const d = attrOf({ tag, name: "d" });
     expect(pathPoints(d)).toHaveLength(5);
@@ -349,7 +352,7 @@ test("test_render_chart_when_six_series", async () => {
     x: { label: "週", ticks: ["1", "2", "3"] },
     y: { label: "件", min: 0, max: 10, step: 5 },
     series: [1, 2, 3, 4, 5, 6].map((n) => ({
-      name: `系列${n}`,
+      name: `系列${String(n)}`,
       points: [n, n + 1, n + 2],
     })),
   });
@@ -363,7 +366,7 @@ test("test_render_chart_when_six_series", async () => {
   for (const n of [1, 2, 3, 4, 5, 6]) {
     expect(html).toMatch(
       new RegExp(
-        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${n}"`,
+        `<path[^>]*class="mdmark-diagram-series"[^>]*data-series="${String(n)}"`,
       ),
     );
   }
@@ -396,8 +399,8 @@ test("test_render_chart_when_six_series", async () => {
 test("test_render_chart_when_item_tips", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const line = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
-  const pie = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
+  const line = chartDefinitionOf(REPLY_TIME_TEXT);
+  const pie = chartDefinitionOf(REPLY_KIND_TEXT);
   // 実行
   const lineChart = renderChart({ definition: line, id: "d1" });
   const pieChart = renderChart({ definition: pie, id: "d2" });
@@ -465,7 +468,7 @@ test("test_chart_item_text", async () => {
 test("test_render_chart", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
+  const definition = chartDefinitionOf(REPLY_TIME_TEXT);
   // 実行
   const { html, tips } = renderChart({ definition, id: "d1" });
   // 検証
@@ -488,7 +491,7 @@ test("test_render_chart", async () => {
 test("test_render_chart_when_bar", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(INQUIRY_COUNT_TEXT);
+  const definition = chartDefinitionOf(INQUIRY_COUNT_TEXT);
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証
@@ -508,7 +511,7 @@ test("test_render_chart_when_bar", async () => {
 test("test_render_chart_when_pie", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
+  const definition = chartDefinitionOf(REPLY_KIND_TEXT);
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証
@@ -527,7 +530,7 @@ test("test_render_chart_when_pie", async () => {
 test("test_render_chart_when_scatter", async () => {
   // 準備
   const { renderChart } = await loadChart();
-  const definition = parsed<MdmarkChartDefinition>(LENGTH_TIME_TEXT);
+  const definition = chartDefinitionOf(LENGTH_TIME_TEXT);
   // 実行
   const { html } = renderChart({ definition, id: "d1" });
   // 検証

@@ -191,7 +191,7 @@ export const attachMarginMarkers = ({
       const first = defined(group[0]);
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({
-        quote: first.mark.textContent ?? "",
+        quote: first.mark.textContent,
         count: group.length,
         current: group.some(
           ({ mark }) => mark.getAttribute("aria-expanded") === "true",
@@ -199,7 +199,9 @@ export const attachMarginMarkers = ({
         ...(first.closed === undefined ? {} : { closed: first.closed }),
       });
       const button = template.content.firstElementChild as HTMLButtonElement;
-      button.addEventListener("click", () => jump(first.mark));
+      button.addEventListener("click", () => {
+        jump(first.mark);
+      });
       return button;
     });
     // 再作成してもフォーカスを失わないよう、フォーカスのあったマーカーの順番を記録して戻す
@@ -214,7 +216,7 @@ export const attachMarginMarkers = ({
     layoutMarkers({ lines, markerSize }).forEach((...[{ center }, index]) => {
       const marker = markers[index];
       if (marker) {
-        marker.style.top = `${center}px`;
+        marker.style.top = `${String(center)}px`;
       }
     });
   };

@@ -67,8 +67,8 @@ test("test_render_code_block_when_title_only", async () => {
 test("test_render_code_block_when_two_digits", async () => {
   // 準備
   const { renderCodeBlock } = await loadCodeBlock();
-  const lines = Array.from({ length: 13 }, (...[_, index]) => ({
-    text: `line ${index + 1}`,
+  const lines = Array.from({ length: 13 }, (...[, index]) => ({
+    text: `line ${String(index + 1)}`,
   }));
   // 実行
   const html = renderCodeBlock({

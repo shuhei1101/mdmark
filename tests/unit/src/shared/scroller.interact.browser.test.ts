@@ -17,7 +17,7 @@ const createBox = (
   box.style.height = "600px";
   box.style.overflowY = "auto";
   const inner = document.createElement("div");
-  inner.style.height = `${innerHeight}px`;
+  inner.style.height = `${String(innerHeight)}px`;
   box.append(inner);
   document.body.append(box);
   elements.push(box);

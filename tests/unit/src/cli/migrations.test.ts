@@ -7,7 +7,8 @@ import type {
   MigrationTarget,
   MigrationVersion,
 } from "../../../../src/cli/migrations.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { errorOf } from "../../../checked.ts";
+import { valueAt } from "../../../value-at.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 /** 移行の手順の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -501,7 +502,9 @@ test("test_apply_step", async () => {
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
   // 検証
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
   expect(config).toEqual({ renamed: 1, title: "タイトル" });
 });
 
@@ -542,8 +545,10 @@ test("test_apply_step_when_asked", async () => {
   // 実行
   await applyStep({ step, version, target });
   // 検証
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(config.count).toBe(3);
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: config, path: ["count"] })).toBe(3);
 });
 
 // 索引が無ければ file: index の手順は何もしない（正常系）
@@ -659,7 +664,5 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   );
   // 検証
   expect(error).toBeInstanceOf(CliError);
-  expect(String(unchecked<Error>(error).message).split("\n")[1]).toBe(
-    "行を分けてください",
-  );
+  expect(errorOf(error).message.split("\n")[1]).toBe("行を分けてください");
 });

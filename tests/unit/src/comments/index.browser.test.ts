@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type * as IndexModule from "../../../../src/comments/index.ts";
+import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -55,9 +56,9 @@ const createRoot = (html = "<p>導入の手順を整える。</p>"): HTMLElement
 /** 読み込みと保存の関数。`save` は受けた下書きに `id` を追加して返却する */
 const createStore = (comments: StoredComment[] = []) => {
   return {
-    load: vi.fn(async () => comments),
-    save: vi.fn(
-      async ({ comment }: { comment: Omit<StoredComment, "id"> }) => ({
+    load: vi.fn(() => Promise.resolve(comments)),
+    save: vi.fn(({ comment }: { comment: Omit<StoredComment, "id"> }) =>
+      Promise.resolve({
         id: "c1",
         ...comment,
       }),
@@ -106,7 +107,9 @@ const openForm = async (root: HTMLElement): Promise<HTMLElement> => {
     throw new Error("段落が無い");
   }
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   visibleButton()?.click();
   const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
   if (!form) {
@@ -207,9 +210,9 @@ test("test_attach_comments_when_saved", async () => {
   // 実行
   submit(form);
   // 検証
-  await vi.waitFor(() =>
-    expect(root.querySelector("mark.mdmark-comment-mark")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(root.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
   expect(store.save).toHaveBeenCalledTimes(1);
   expect(store.save).toHaveBeenCalledWith({
     docId: DOC_ID,
@@ -242,11 +245,11 @@ test("test_attach_comments_when_empty_body", async () => {
   // 実行
   submit(form);
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(form.querySelector('[role="alert"]')?.textContent).toContain(
       "コメントを記載してから保存してください。",
-    ),
-  );
+    );
+  });
   expect(store.save).not.toHaveBeenCalled();
 });
 
@@ -264,11 +267,11 @@ test("test_attach_comments_when_save_rejected", async () => {
   // 実行
   submit(form);
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(form.querySelector('[role="alert"]')?.textContent).toContain(
       "コメントを保存できませんでした",
-    ),
-  );
+    );
+  });
   expect(document.querySelector(".mdmark-comment-form")).toBe(form);
   expect(form.querySelector("textarea")?.value).toBe(BODY);
   expect(root.querySelector("mark.mdmark-comment-mark")).toBeNull();
@@ -293,7 +296,9 @@ test("test_attach_comments_when_load_rejected", async () => {
   if (paragraph) {
     select({ element: paragraph, start: 0, end: 5 });
   }
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
 });
 
 // 本文があるときの Esc で確認し、捨てないと残す（正常系）
@@ -390,12 +395,16 @@ const TWO_PARAGRAPHS = "<p>導入の手順を整える。</p><p>手順の数を�
 
 /** 次の描画のタイミングまで待つ */
 const nextFrame = (): Promise<void> =>
-  new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
 
 /** 範囲の中のマーカーの文字を、並んだ順に返却する */
 const markTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll("mark.mdmark-comment-mark")].map(
-    (mark) => mark.textContent ?? "",
+    (mark) => mark.textContent,
   );
 };
 
@@ -456,7 +465,9 @@ test("test_attach_comments_when_removed_last", async () => {
   // 準備
   const { attachComments } = await loadComments();
   const root = createRoot();
-  const remove = vi.fn(async (_target: { docId: string; id: string }) => {});
+  const remove = vi.fn<NonNullable<MdmarkCommentStore["remove"]>>(() =>
+    Promise.resolve(),
+  );
   const store = { ...createStore([LOADED]), remove };
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const bubble = openBubble(root);
@@ -464,9 +475,9 @@ test("test_attach_comments_when_removed_last", async () => {
   bubble.querySelector<HTMLElement>('[data-action="remove"]')?.click();
   bubble.querySelector<HTMLElement>(".is-danger")?.click();
   // 検証
-  await vi.waitFor(() =>
-    expect(root.querySelector("mark.mdmark-comment-mark")).toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(root.querySelector("mark.mdmark-comment-mark")).toBeNull();
+  });
   expect(remove).toHaveBeenCalledTimes(1);
   expect(remove).toHaveBeenCalledWith({ docId: DOC_ID, id: "c1" });
   expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
@@ -681,7 +692,9 @@ const expectButtonAfterTable = async ({
   target: HTMLTableCellElement;
 }): Promise<void> => {
   select({ element: target, start: 0, end: 2 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   const button = visibleButton();
   expect(button?.parentElement?.tagName).not.toBe("TR");
   expect(table.nextElementSibling).toBe(button);
@@ -695,7 +708,9 @@ const expectButtonAfterTable = async ({
   );
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
-  await vi.waitFor(() => expect(visibleButton()).toBeUndefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeUndefined();
+  });
 };
 
 // root が表の中の要素でも、ボタンを表の直後に配置し、detach で削除する（正常系）
@@ -716,7 +731,9 @@ test("test_attach_comments_when_root_in_table", async () => {
   });
   // 実行
   select({ element: cell, start: 0, end: 2 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   // 検証
   expect(table.nextElementSibling).toBe(visibleButton());
   expect(rowChildren(table)).toEqual([
@@ -744,7 +761,9 @@ test("test_attach_comments_when_quote_handler", async () => {
     throw new Error("段落が無い");
   }
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   // 実行
   button?.click();
@@ -777,14 +796,18 @@ test("test_attach_comments_when_quote_reselected", async () => {
     throw new Error("段落が無い");
   }
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   visibleButton()?.click();
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
   await settle();
   // 実行
   select({ element: paragraph, start: 0, end: 5 });
-  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
   visibleButton()?.click();
   await settle();
   // 検証
@@ -793,9 +816,9 @@ test("test_attach_comments_when_quote_reselected", async () => {
 
 /** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
 const selectionActions = (count: number) =>
-  Array.from({ length: count }, (...[_, i]) => ({
-    id: `a${i}`,
-    label: `ボタン ${i}`,
+  Array.from({ length: count }, (...[, i]) => ({
+    id: `a${String(i)}`,
+    label: `ボタン ${String(i)}`,
     icon: "x",
     svg: '<svg aria-hidden="true" width="16" height="16"></svg>',
   }));
@@ -847,9 +870,11 @@ const showSelectionActions = async ({
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  const [start, end] = range(paragraph.textContent ?? "");
+  const [start, end] = range(paragraph.textContent);
   select({ element: paragraph, start, end });
-  await vi.waitFor(() => expect(visibleActions()).toBeDefined());
+  await vi.waitFor(() => {
+    expect(visibleActions()).toBeDefined();
+  });
   const button = visibleButton();
   const actions = visibleActions();
   if (!button || !actions) {

@@ -17,6 +17,6 @@ export const run = async (): Promise<void> => {
     mocha.run(resolve);
   });
   if (failures > 0) {
-    throw new Error(`${failures} tests failed`);
+    throw new Error(`${String(failures)} tests failed`);
   }
 };

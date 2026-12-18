@@ -199,6 +199,10 @@ export type DefinitionResult = {
   problems: string[];
 };
 
+/** 読み込めない値を、記載の警告の文に記載する文字列にする */
+const shownValue = (value: unknown): string =>
+  typeof value === "string" ? value : JSON.stringify(value);
+
 /** 図の部品のマーカーの名前 */
 export type DiagramDirective = "chart" | "param";
 
@@ -555,7 +559,7 @@ const checkPointList = ({
     );
   } else if (tickCount !== undefined && list.length !== tickCount) {
     problems.add(
-      `${label}の点が ${list.length} つで、横の目盛り（x.ticks）の ${tickCount} つと合いません`,
+      `${label}の点が ${String(list.length)} つで、横の目盛り（x.ticks）の ${String(tickCount)} つと合いません`,
     );
   }
 };
@@ -581,7 +585,7 @@ const checkTickAxis = ({
   }
   if (ticks.length < minTicks) {
     problems.add(
-      `x.ticks が ${minTicks} つに満たないです。目盛りを ${minTicks} つ以上書いてください`,
+      `x.ticks が ${String(minTicks)} つに満たないです。目盛りを ${String(minTicks)} つ以上書いてください`,
     );
   }
   if (!ticks.every((tick) => typeof tick === "string")) {
@@ -712,7 +716,7 @@ const checkComboSeries = ({
     entry["as"] !== "bar"
   ) {
     problems.add(
-      `${label}の as ${String(entry["as"])} は使用できません。as は line・bar のどちらかで記載してください`,
+      `${label}の as ${shownValue(entry["as"])} は使用できません。as は line・bar のどちらかで記載してください`,
     );
   }
   if (
@@ -721,7 +725,7 @@ const checkComboSeries = ({
     entry["axis"] !== "y2"
   ) {
     problems.add(
-      `${label}の axis ${String(entry["axis"])} は使用できません。axis は y・y2 のどちらかで記載してください`,
+      `${label}の axis ${shownValue(entry["axis"])} は使用できません。axis は y・y2 のどちらかで記載してください`,
     );
   } else if (entry["axis"] === "y2" && !hasY2) {
     problems.add(
@@ -745,20 +749,22 @@ const checkPieItems = ({
   }
   if (items.length < SERIES_RANGE.min || items.length > SERIES_RANGE.max) {
     problems.add(
-      `項目が ${items.length} つです。項目は ${SERIES_RANGE.min}〜${SERIES_RANGE.max} つで記載してください`,
+      `項目が ${String(items.length)} つです。項目は ${String(SERIES_RANGE.min)}〜${String(SERIES_RANGE.max)} つで記載してください`,
     );
   }
   items.forEach((...[value, index]) => {
-    const item = asObject({ value, path: `items[${index}]`, problems });
+    const item = asObject({ value, path: `items[${String(index)}]`, problems });
     if (!item) {
       return;
     }
     const name =
-      typeof item["name"] === "string" ? item["name"] : `${index + 1} つ目`;
+      typeof item["name"] === "string"
+        ? item["name"]
+        : `${String(index + 1)} つ目`;
     problems.expect({
       value: item["name"],
       type: "文字",
-      path: `items[${index}].name`,
+      path: `items[${String(index)}].name`,
     });
     if (
       problems.expect({
@@ -788,7 +794,7 @@ const checkChart = ({
   const type = source["type"] ?? "line";
   if (typeof type !== "string" || !oneOf(CHART_TYPES)(type)) {
     problems.add(
-      `グラフの種類 ${String(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
+      `グラフの種類 ${shownValue(type)} は使用できません。使用できる種類は ${CHART_TYPES.join("・")} です`,
     );
     return;
   }
@@ -803,11 +809,15 @@ const checkChart = ({
   }
   if (series.length < SERIES_RANGE.min || series.length > SERIES_RANGE.max) {
     problems.add(
-      `系列が ${series.length} つです。系列は ${SERIES_RANGE.min}〜${SERIES_RANGE.max} つで記載してください`,
+      `系列が ${String(series.length)} つです。系列は ${String(SERIES_RANGE.min)}〜${String(SERIES_RANGE.max)} つで記載してください`,
     );
   }
   series.forEach((...[value, index]) => {
-    const entry = asObject({ value, path: `series[${index}]`, problems });
+    const entry = asObject({
+      value,
+      path: `series[${String(index)}]`,
+      problems,
+    });
     if (entry) {
       checkChartSeries({
         entry,
@@ -877,11 +887,13 @@ const checkChartSeries = ({
 }): void => {
   const { type, tickCount, hasY2, problems } = chart;
   const name =
-    typeof entry["name"] === "string" ? entry["name"] : `${index + 1} つ目`;
+    typeof entry["name"] === "string"
+      ? entry["name"]
+      : `${String(index + 1)} つ目`;
   problems.expect({
     value: entry["name"],
     type: "文字",
-    path: `series[${index}].name`,
+    path: `series[${String(index)}].name`,
   });
   const at = { label: `系列「${name}」`, problems };
   if (NUMERIC_X_CHART_TYPES.includes(type)) {
@@ -959,7 +971,7 @@ const checkKnobValues = ({
   for (const value of values) {
     if (!Object.hasOwn(table, String(value))) {
       problems.add(
-        `スライダーの値 ${value} の点が table にありません。min から max まで step ごとの全ての値を記載してください`,
+        `スライダーの値 ${String(value)} の点が table にありません。min から max まで step ごとの全ての値を記載してください`,
       );
     }
   }
@@ -1055,7 +1067,7 @@ export const readDefinition = ({
   const parsed = parseDefinitionJson(block);
   if (!parsed.ok) {
     // 記載の警告は逆引用符で行内のコードを囲むので、読み込めた文字の逆引用符は引用符に替える
-    const where = `${parsed.line} 行目の ${parsed.after.replaceAll("`", "'")} の後`;
+    const where = `${String(parsed.line)} 行目の ${parsed.after.replaceAll("`", "'")} の後`;
     return {
       ok: false,
       problems: [

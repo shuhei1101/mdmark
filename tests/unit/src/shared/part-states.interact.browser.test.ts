@@ -31,9 +31,9 @@ const sectionHtml = ({ id, body }: { id: string; body: string }): string => {
 
 /** `details` の `toggle` を待つ */
 const nextToggle = (details: HTMLDetailsElement): Promise<unknown> => {
-  return new Promise((resolve) =>
-    details.addEventListener("toggle", resolve, { once: true }),
-  );
+  return new Promise((resolve) => {
+    details.addEventListener("toggle", resolve, { once: true });
+  });
 };
 
 /** `details` の `summary` を押し、`toggle` を待つ */

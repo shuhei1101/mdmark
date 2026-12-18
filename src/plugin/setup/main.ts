@@ -156,6 +156,8 @@ const runCommand = async ({
         });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
+    case undefined:
+      throw new SetupError({ message: USAGE });
     default:
       throw new SetupError({ message: USAGE });
   }
@@ -220,7 +222,11 @@ if (import.meta.main) {
     pluginRoot: join(import.meta.dirname, ".."),
     version: localVersionOf(__MDMARK_VERSION__),
     run: runExternal,
-    stdout: (line) => console.log(line),
-    stderr: (line) => console.error(line),
+    stdout: (line) => {
+      console.log(line);
+    },
+    stderr: (line) => {
+      console.error(line);
+    },
   });
 }

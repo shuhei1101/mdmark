@@ -107,7 +107,7 @@ export const resolveVersion = ({
 };
 
 /** まとめたパッケージと、その中に取り込まれたパッケージの名前・バージョン・ライセンス・ライセンスの本文を、名前の順に `outfile` に書き込む。複数の `metafile` で同じパッケージは 1 回だけ記載する */
-export const writeThirdPartyLicenses = async ({
+export const writeThirdPartyLicenses = ({
   metafiles,
   root,
   outfile,
@@ -118,7 +118,7 @@ export const writeThirdPartyLicenses = async ({
   root: string;
   /** 書き込むファイルの `root` からのパス */
   outfile: string;
-}): Promise<void> => {
+}): void => {
   const bundled = new Set(metafiles.flatMap(listBundledPackages));
   const embedded = new Set(
     metafiles.flatMap((metafile) => listEmbeddedPackages({ metafile, root })),
@@ -317,7 +317,7 @@ export const buildLegacyMarks = async ({
       metafile: true,
       logLevel: "silent",
     });
-    await writeThirdPartyLicenses({
+    writeThirdPartyLicenses({
       metafiles: [result.metafile],
       root,
       outfile: `${folder}/${LICENSES_FILE}`,
@@ -384,7 +384,7 @@ export const buildRetiredDiagrams = async ({
             logLevel: "silent",
           })
         : undefined;
-    await writeThirdPartyLicenses({
+    writeThirdPartyLicenses({
       metafiles: [result.metafile, ...(legacy ? [legacy.metafile] : [])],
       root,
       outfile: `${folder}/${LICENSES_FILE}`,
@@ -429,7 +429,7 @@ export const buildDist = async ({
   Object.assign(outputs, cli.outputs);
   await buildLegacyMarks({ version, root });
   await buildRetiredDiagrams({ version, root });
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [result.metafile, ...(cli.metafile ? [cli.metafile] : [])],
     root,
     outfile: `dist/${LICENSES_FILE}`,
@@ -478,7 +478,7 @@ const buildAndCheck = async ({
   const sized = reportProblems(
     tooLarge.map(
       ({ path, bytes }) =>
-        `配布ファイルが上限 ${maxBytes} バイトを超えた: ${path} ${bytes} バイト`,
+        `配布ファイルが上限 ${String(maxBytes)} バイトを超えた: ${path} ${String(bytes)} バイト`,
     ),
   );
   // 配布ファイルのサイズが上限内のときだけ、下限のブラウザに無い API を確認する
@@ -489,7 +489,7 @@ const buildAndCheck = async ({
   const supported = reportProblems(
     violations.map(
       ({ file, line, column, message }) =>
-        `${file}:${line}:${column} ${message}`,
+        `${file}:${String(line)}:${String(column)} ${message}`,
     ),
   );
   if (!supported) {
@@ -505,16 +505,20 @@ export const writeConfigFeatures = (root: string): boolean => {
     return false;
   }
   const before = readFileSync(path, "utf8");
-  const schema = JSON.parse(before);
-  const features = schema.properties.features;
+  const schema: unknown = JSON.parse(before);
+  const properties = isRecord(schema) ? schema["properties"] : undefined;
+  const features = isRecord(properties) ? properties["features"] : undefined;
+  if (!isRecord(features)) {
+    throw new Error(`${path} に properties.features がありません`);
+  }
   const definitions = Object.entries(FEATURE_DEFINITIONS);
-  features.properties = Object.fromEntries(
+  features["properties"] = Object.fromEntries(
     definitions.map(([name, definition]) => [
       name,
       { type: "boolean", description: definition.description },
     ]),
   );
-  features.default = Object.fromEntries(
+  features["default"] = Object.fromEntries(
     definitions.map(([name, definition]) => [name, definition.default]),
   );
   const after = `${JSON.stringify(schema, null, 2)}\n`;

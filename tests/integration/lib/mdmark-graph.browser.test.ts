@@ -1,5 +1,4 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { unchecked } from "../../unchecked.ts";
 
 /** グラフのカスタム要素のプロパティ */
 type GraphElement = HTMLElement & { definition?: unknown };
@@ -26,7 +25,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -55,13 +56,13 @@ const lineDefinition = (count: number): Record<string, unknown> => ({
   updated: "2026-11-24",
   x: {
     label: "Sprint",
-    ticks: Array.from({ length: count }, (...[_, index]) => String(index + 1)),
+    ticks: Array.from({ length: count }, (...[, index]) => String(index + 1)),
   },
   y: { label: "pt" },
   series: [
     {
       name: "pt",
-      points: Array.from({ length: count }, (...[_, index]) => index + 2),
+      points: Array.from({ length: count }, (...[, index]) => index + 2),
     },
   ],
 });
@@ -76,14 +77,12 @@ const pointCount = (element: HTMLElement): number =>
 test("test_normal", async () => {
   // 準備
   await loadBuilt();
-  const element = place(
-    unchecked<GraphElement>(document.createElement("mdmark-graph")),
-  );
+  const element = place<GraphElement>(document.createElement("mdmark-graph"));
   // 実行
   element.definition = lineDefinition(5);
-  await vi.waitFor(() =>
-    expect(element.querySelector("figure.mdmark-diagram")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  });
   // 検証: 図の枠（タイトル・表示する枠・凡例・ボタンのパネル）と 5 つの点
   const figure = element.querySelector("figure.mdmark-diagram");
   expect(element.querySelectorAll(":scope > .mdmark")).toHaveLength(1);
@@ -98,9 +97,9 @@ test("test_normal", async () => {
   expect(fivePoints).toBeGreaterThanOrEqual(5);
   // 実行: 項目を 6 つにした定義を指定し直す
   element.definition = lineDefinition(6);
-  await vi.waitFor(() =>
-    expect(pointCount(element)).toBeGreaterThan(fivePoints),
-  );
+  await vi.waitFor(() => {
+    expect(pointCount(element)).toBeGreaterThan(fivePoints);
+  });
   // 検証: 図の枠は 1 つのまま
   expect(element.querySelectorAll("figure.mdmark-diagram")).toHaveLength(1);
 });
@@ -115,17 +114,15 @@ test("test_error_when_definition_invalid", async () => {
     withoutTitle,
   ];
   for (const definition of cases) {
-    const element = place(
-      unchecked<GraphElement>(document.createElement("mdmark-graph")),
-    );
+    const element = place<GraphElement>(document.createElement("mdmark-graph"));
     // 実行
     expect(() => {
       element.definition = definition;
     }).not.toThrow();
     // 検証
-    await vi.waitFor(() =>
-      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
     const notice = element.querySelector(".mdmark-notice");
     expect(notice?.textContent).toContain("この図を表示できません");
     expect(notice?.innerHTML).toContain("<code>definition</code>");

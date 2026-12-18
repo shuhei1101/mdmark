@@ -36,7 +36,7 @@ const treeOf = ({
 }): HTMLElement => {
   const tree = root.querySelectorAll<HTMLElement>("div.mdmark-tree")[index];
   if (!tree) {
-    throw new Error(`ファイルツリーが無い: ${index}`);
+    throw new Error(`ファイルツリーが無い: ${String(index)}`);
   }
   return tree;
 };
@@ -51,7 +51,7 @@ const toggleOf = ({
 }): HTMLButtonElement => {
   const button = [
     ...tree.querySelectorAll<HTMLButtonElement>("button.mdmark-tree-toggle"),
-  ].find((candidate) => candidate.textContent?.trim().startsWith(name));
+  ].find((candidate) => candidate.textContent.trim().startsWith(name));
   if (!button) {
     throw new Error(`開閉のボタンが無い: ${name}`);
   }
@@ -141,7 +141,7 @@ test("test_attach_file_trees", async () => {
     nestedListOf(toggleOf({ tree, name: "src/" })).hasAttribute("hidden"),
   ).toBe(false);
   const file = [...tree.querySelectorAll("li.mdmark-tree-file")].find(
-    (candidate) => candidate.textContent?.includes("package.json"),
+    (candidate) => candidate.textContent.includes("package.json"),
   );
   expect(file?.querySelector("button")).toBeNull();
   expect(tree.style.getPropertyValue("--mdmark-tree-note-start")).not.toBe("");

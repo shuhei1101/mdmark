@@ -115,7 +115,7 @@ const toIsoDate = (text: string): string | undefined => {
     return undefined;
   }
   const [, year, month, day] = match;
-  return `${year}-${month?.padStart(2, "0")}-${day?.padStart(2, "0")}`;
+  return `${String(year)}-${String(month?.padStart(2, "0"))}-${String(day?.padStart(2, "0"))}`;
 };
 
 /** セルが絞り込みに合うか。値が空の絞り込みは全てに合う */
@@ -365,8 +365,13 @@ export const bottomHeadCells = (
     }
   }
   const bottom = grid.at(-1) ?? [];
-  return Array.from(bottom, (item) =>
-    item && item.colSpan === 1 ? { row: item.row, cell: item.cell } : undefined,
+  // 結合したセルが覆わない列は空き（undefined）になる
+  return Array.from(
+    bottom,
+    (item: { row: number; cell: number; colSpan: number } | undefined) =>
+      item && item.colSpan === 1
+        ? { row: item.row, cell: item.cell }
+        : undefined,
   );
 };
 
@@ -400,7 +405,7 @@ export const mergeSpans = ({
   for (let row = 1; row < values.length; row++) {
     // 最初に値が変わった列から右は、範囲を切る
     const found = columns.findIndex(
-      (...[_, index]) =>
+      (...[, index]) =>
         values[row]?.[index] !== values[starts[index] ?? 0]?.[index],
     );
     const breakAt = found === -1 ? columns.length : found;
@@ -417,7 +422,7 @@ export const mergeSpans = ({
 
 /** 先頭から `last` までの列の位置を返却する（`last` が負なら空） */
 const columnsThrough = (last: number): number[] =>
-  Array.from({ length: Math.max(0, last + 1) }, (...[_, index]) => index);
+  Array.from({ length: Math.max(0, last + 1) }, (...[, index]) => index);
 
 /** `data-pin` の位置・行見出しの列の数・ピン止めの動きから、描いた直後に留める列の位置を小さい順に返却する */
 export const initialPinnedColumns = ({
@@ -604,7 +609,7 @@ export type ColumnLines = {
 
 /** 行の文字数（コードポイントの数）が `LONG_COLUMN_CHARS` 以上か */
 const isLongLine = (line: string): boolean =>
-  [...line].length >= LONG_COLUMN_CHARS;
+  Array.from(line).length >= LONG_COLUMN_CHARS;
 
 /** 本文のセルが全て短い値でなく、見出しか本文のセルの行のどれかが `LONG_COLUMN_CHARS` 文字以上の列の位置を、小さい順に返却する */
 export const findLongColumns = (columns: ColumnLines[]): number[] =>

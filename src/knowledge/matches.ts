@@ -239,7 +239,7 @@ export const embeddedHtmlMatches = ({
       html: source,
       onText: (text) => {
         pieces.push(text);
-        return `${open}${pieces.length - 1}${close}`;
+        return `${open}${String(pieces.length - 1)}${close}`;
       },
     });
     const kept = new Set(
@@ -496,7 +496,9 @@ const mermaidTexts = ({
       return [];
     }
     return [...line.matchAll(FLOW_LABEL)].flatMap((match) => {
-      const index = match.slice(1).findIndex((group) => group !== undefined);
+      const index = match
+        .slice(1)
+        .findIndex((group: string | undefined) => group !== undefined);
       const text: string = defined(match[index + 1]);
       const open = match[0].indexOf(text);
       return [{ start: match.index + open, text }];
@@ -975,7 +977,7 @@ export const collectMatches = ({
     const ownGlossary = parsed.glossary.map((row) => row.entry);
     const sharable =
       ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features["glossary"] !== false}|${parsed.features["backlinks"] !== false}`;
+    const sharedKey = `${String(parsed.features["glossary"] !== false)}|${String(parsed.features["backlinks"] !== false)}`;
     const dictionary =
       (sharable ? shared.get(sharedKey) : undefined) ??
       buildDictionary({

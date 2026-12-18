@@ -170,7 +170,7 @@ const stripInlineMarkers = (line: string): string =>
   line
     .replace(
       INLINE_MARKER,
-      (...[_match, offset]: [_match: string, offset: number]) =>
+      (...[, offset]: [_match: string, offset: number]) =>
         offset === 0 ? "" : " ",
     )
     .trimEnd();
@@ -191,7 +191,7 @@ const stripWithColumns = ({
   let from = 0;
   const keep = (end: number) => {
     for (let at = from; at < end; at += 1) {
-      text += line[at];
+      text += line.charAt(at);
       columns.push(at + shift);
     }
   };
@@ -332,7 +332,7 @@ const cardBlock = (block: ReplyBlock): ReplyBlock => {
     if (head !== null) {
       items.push(head[1] ?? "");
     } else if (items.length > 0) {
-      items[items.length - 1] = `${items.at(-1)} ${line.trim()}`;
+      items[items.length - 1] = `${String(items.at(-1))} ${line.trim()}`;
     }
   }
   if (items.length === 0) {
@@ -453,7 +453,8 @@ const pushMarkdown = ({
 /** `table` のマーカーの JSON の引数から種類を読む。読めなければ既定 */
 const tableKindOf = (args: string): TableKind => {
   try {
-    const kind: unknown = JSON.parse(args)?.kind;
+    const parsed: unknown = JSON.parse(args);
+    const kind = isRecord(parsed) ? parsed["kind"] : undefined;
     return kind === "data" || kind === "plain" ? kind : "default";
   } catch {
     return "default";
@@ -658,11 +659,11 @@ const closeSections = ({
   state: State;
   level: number;
 }): void => {
-  while (true) {
-    const frame = state.frames.at(-1);
-    if (frame?.kind !== "section" || frame.level < level) {
-      return;
-    }
+  for (
+    let frame = state.frames.at(-1);
+    frame?.kind === "section" && frame.level >= level;
+    frame = state.frames.at(-1)
+  ) {
     closeFrame(state);
   }
 };
@@ -1192,7 +1193,7 @@ const replaceFigureLinks = ({
     }
     const labelAt = match.index + 1;
     keep(labelAt);
-    const label = `表 ${figure}`;
+    const label = `表 ${String(figure)}`;
     out += label;
     for (let at = 0; at < label.length; at += 1) {
       mapped.push(columns?.[labelAt] ?? labelAt);

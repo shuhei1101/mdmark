@@ -123,7 +123,7 @@ const nameWidth = ({
   if (row.closest(".mdmark-tree-more")) {
     return 0;
   }
-  const name = row.querySelector(".mdmark-tree-name")?.textContent?.trim();
+  const name = row.querySelector(".mdmark-tree-name")?.textContent.trim();
   return context.measureText(name ?? "").width;
 };
 
@@ -199,7 +199,7 @@ const alignNotes = ({
   /** 行の名前の塊の、文字の前の幅 */
   const leadOf = (row: HTMLElement): number =>
     leads.get(headKind(row.firstElementChild)) ?? [...leads.values()][0] ?? 0;
-  tree.style.setProperty("--mdmark-tree-indent", `${indent}px`);
+  tree.style.setProperty("--mdmark-tree-indent", `${String(indent)}px`);
   let widest = 0;
   for (const row of noted) {
     const depth = depthOf({ element: row, list });
@@ -209,7 +209,10 @@ const alignNotes = ({
       depth * indent + leadOf(row) + textWidth(row) + NOTE_GAP_EM * em,
     );
   }
-  tree.style.setProperty("--mdmark-tree-note-start", `${Math.ceil(widest)}px`);
+  tree.style.setProperty(
+    "--mdmark-tree-note-start",
+    `${String(Math.ceil(widest))}px`,
+  );
   return reset;
 };
 
@@ -236,7 +239,7 @@ const attachTree = ({
     return () => {};
   }
   const source = tree.dataset["source"] ?? "";
-  const prefix = `mdmark-tree-${treeCounter++}`;
+  const prefix = `mdmark-tree-${String(treeCounter++)}`;
   const cleanups: Array<() => void> = [];
   let detached = false;
 
@@ -263,7 +266,7 @@ const attachTree = ({
         names.unshift(
           current
             .querySelector(":scope > .mdmark-tree-row .mdmark-tree-name")
-            ?.textContent?.trim() ?? "",
+            ?.textContent.trim() ?? "",
         );
       }
     }
@@ -300,7 +303,7 @@ const attachTree = ({
       const button = document.createElement("button");
       button.className = "mdmark-tree-toggle";
       button.type = "button";
-      nested.id = `${prefix}-${index}`;
+      nested.id = `${prefix}-${String(index)}`;
       button.setAttribute("aria-controls", nested.id);
       row.insertBefore(button, name);
       button.append(name);
@@ -343,7 +346,9 @@ const attachTree = ({
     }
   };
   list.addEventListener("click", onClick);
-  cleanups.push(() => list.removeEventListener("click", onClick));
+  cleanups.push(() => {
+    list.removeEventListener("click", onClick);
+  });
 
   // ページ内検索が閉じたフォルダの中に該当したとき、そのフォルダと外のフォルダを開いた状態にする
   const onBeforeMatch = (event: Event): void => {
@@ -364,7 +369,9 @@ const attachTree = ({
     }
   };
   list.addEventListener("beforematch", onBeforeMatch);
-  cleanups.push(() => list.removeEventListener("beforematch", onBeforeMatch));
+  cleanups.push(() => {
+    list.removeEventListener("beforematch", onBeforeMatch);
+  });
 
   // コピー: 元の罫線のテキストを書き込み、書き込めなければ手でコピーさせるパネルを出す
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -445,13 +452,18 @@ const attachTree = ({
 
   // 注釈の列: 書体を読み込み終えてからももう一度測る
   let resetNotes = alignNotes({ tree, list });
-  void document.fonts?.ready.then(() => {
-    if (!detached) {
-      resetNotes();
-      resetNotes = alignNotes({ tree, list });
-    }
+  // jsdom は `document.fonts` を持たない
+  if ("fonts" in document) {
+    void document.fonts.ready.then(() => {
+      if (!detached) {
+        resetNotes();
+        resetNotes = alignNotes({ tree, list });
+      }
+    });
+  }
+  cleanups.push(() => {
+    resetNotes();
   });
-  cleanups.push(() => resetNotes());
 
   return () => {
     detached = true;

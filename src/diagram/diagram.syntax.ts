@@ -133,7 +133,7 @@ const diagramHtml = ({
     return renderParam({
       definition: param,
       state: {
-        id: `${PARAM_ID_PREFIX}-${count}`,
+        id: `${PARAM_ID_PREFIX}-${String(count)}`,
         copyLabel: env.labels?.paramCopy,
         resizable,
       },
@@ -142,7 +142,7 @@ const diagramHtml = ({
   return renderDiagram({
     kind: "chart",
     definition,
-    id: `${DIAGRAM_ID_PREFIX}-${count}`,
+    id: `${DIAGRAM_ID_PREFIX}-${String(count)}`,
     resizable,
   });
 };

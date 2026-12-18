@@ -14,7 +14,7 @@ export const codeWrapParts = ({
   /** 1 つの部分の最大の文字数 */
   max: number;
 }): string[] => {
-  const chars = [...text];
+  const chars = Array.from(text);
   const parts: string[] = [];
   let head = 0;
   while (chars.length - head > max) {

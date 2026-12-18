@@ -33,7 +33,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -44,7 +46,11 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   loadCount += 1;
-  return import(/* @vite-ignore */ `${distUrl("index.js")}?test=${loadCount}`);
+  return unchecked(
+    import(
+      /* @vite-ignore */ `${distUrl("index.js")}?test=${String(loadCount)}`
+    ),
+  );
 };
 
 /** 描く先の要素を作り、ページに配置する */
@@ -74,12 +80,15 @@ const mountTracked = ({
 const find = <T extends Element>({
   el,
   selector,
+  type,
 }: {
   el: Element;
   selector: string;
+  /** 参照する要素の種類（\`instanceof\` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const found = el.querySelector<T>(selector);
-  if (!found) {
+  const found = el.querySelector(selector);
+  if (!(found instanceof type)) {
     throw new Error(`見つからない: ${selector}`);
   }
   return found;
@@ -87,7 +96,7 @@ const find = <T extends Element>({
 
 /** 要素の直下の段落の文字を並べて返却する */
 const paragraphTexts = (el: Element): string[] => {
-  return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent ?? "");
+  return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent);
 };
 
 /** 拡張の代役のモジュールを読み込む（URL は開発サーバーが配るため、Vite に解決させない） */
@@ -142,7 +151,10 @@ test("test_normal", async () => {
   const el = createElement();
   const { extension, load } = createGreet();
   // 実行
-  const returned = built.registerExtension(extension);
+  // 戻り値を unknown で受ける（型は void）
+  const register: (target: typeof extension) => unknown =
+    built.registerExtension;
+  const returned = register(extension);
   mountTracked({ built, el, markdown: MARK_MARKDOWN });
   // 検証
   expect(returned).toBeUndefined();
@@ -193,17 +205,21 @@ test("test_error_when_args_invalid", async () => {
   ).not.toThrow();
   // 検証
   const warning = await vi.waitFor(() =>
-    find<HTMLElement>({ el, selector: ".mdmark-syntax-warning" }),
+    find({ type: HTMLElement, el, selector: ".mdmark-syntax-warning" }),
   );
   expect(
-    find({ el: warning, selector: ".mdmark-syntax-warning-title" }).textContent,
+    find({
+      type: Element,
+      el: warning,
+      selector: ".mdmark-syntax-warning-title",
+    }).textContent,
   ).toBe("記載の警告");
   expect(warning.textContent).toContain(
     '<!-- greet: {"target":"World","count":"2"} -->',
   );
   expect(warning.textContent).toContain("greet");
   const items = [...warning.querySelectorAll("li")].map(
-    (item) => item.textContent ?? "",
+    (item) => item.textContent,
   );
   expect(items).toHaveLength(2);
   expect(items[0]?.startsWith("target:")).toBe(true);
@@ -234,9 +250,9 @@ test("test_error_when_legacy_args", async () => {
   ).not.toThrow();
   // 検証
   const warning = await vi.waitFor(() =>
-    find<HTMLElement>({ el, selector: ".mdmark-syntax-warning" }),
+    find({ type: HTMLElement, el, selector: ".mdmark-syntax-warning" }),
   );
-  const text = warning.textContent ?? "";
+  const text = warning.textContent;
   expect(text).toContain("greet");
   expect(text).toContain("JSON のオブジェクト");
   expect(text).toContain("mdmark upgrade");
@@ -268,13 +284,14 @@ test("test_error_when_module_not_found", async () => {
   ).not.toThrow();
   // 検証
   const notice = await vi.waitFor(() =>
-    find<HTMLElement>({ el, selector: ".mdmark-notice" }),
+    find({ type: HTMLElement, el, selector: ".mdmark-notice" }),
   );
   expect(notice.getAttribute("role")).toBe("status");
   expect(
-    find({ el: notice, selector: ".mdmark-notice-title" }).textContent,
+    find({ type: Element, el: notice, selector: ".mdmark-notice-title" })
+      .textContent,
   ).toBe("この図を表示できません");
-  expect(find({ el: notice, selector: "p" }).textContent).toBe(
+  expect(find({ type: Element, el: notice, selector: "p" }).textContent).toBe(
     "表示に使用する拡張（greet）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。",
   );
   expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);
@@ -311,7 +328,7 @@ test("test_error_when_validate_fails", async () => {
   ).not.toThrow();
   // 検証
   const notice = await vi.waitFor(() =>
-    find<HTMLElement>({ el, selector: ".mdmark-notice" }),
+    find({ type: HTMLElement, el, selector: ".mdmark-notice" }),
   );
   expect(notice.getAttribute("role")).toBe("status");
   expect(notice.textContent).toContain("greet");
@@ -329,13 +346,15 @@ test("test_error_when_extension_invalid", async () => {
   const el = createElement();
   const { extension } = createGreet();
   // 実行・検証
-  const badDirective = () =>
+  const badDirective = () => {
     built.registerExtension({ ...extension, directive: "Greet!" });
-  const badSchema = () =>
+  };
+  const badSchema = () => {
     built.registerExtension({
       ...extension,
       schema: unchecked<MdmarkExtension["schema"]>({}),
     });
+  };
   expect(badDirective).toThrow(TypeError);
   expect(badDirective).toThrow("directive");
   expect(badSchema).toThrow(TypeError);
@@ -358,11 +377,15 @@ test("test_error_when_directive_taken", async () => {
   built.registerExtension(extension);
   const second = createGreet();
   // 実行・検証
-  const reserved = () =>
+  const reserved = () => {
     built.registerExtension({ ...second.extension, directive: "table" });
-  const syntax = () =>
+  };
+  const syntax = () => {
     built.registerExtension({ ...second.extension, directive: "tree" });
-  const duplicated = () => built.registerExtension(second.extension);
+  };
+  const duplicated = () => {
+    built.registerExtension(second.extension);
+  };
   expect(reserved).toThrow(Error);
   expect(reserved).toThrow("table");
   expect(syntax).toThrow(Error);
@@ -439,8 +462,11 @@ test("test_error_when_definition_invalid", async () => {
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   });
-  const warning =
-    find({ el, selector: ".mdmark-syntax-warning" }).textContent ?? "";
+  const warning = find({
+    type: Element,
+    el,
+    selector: ".mdmark-syntax-warning",
+  }).textContent;
   expect(warning).toContain("greet");
   expect(warning).toContain("行目");
   expect(load).not.toHaveBeenCalled();
@@ -465,7 +491,7 @@ test("test_error_when_definition_two_blocks", async () => {
     expect(el.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   });
   expect(
-    find({ el, selector: ".mdmark-syntax-warning" }).textContent,
+    find({ type: Element, el, selector: ".mdmark-syntax-warning" }).textContent,
   ).toContain("json のコードブロックが 2 つあります");
   expect(load).not.toHaveBeenCalled();
 });
@@ -477,16 +503,18 @@ test("test_normal_when_directive_is_diagram_name", async () => {
   const el = createElement();
   const { extension } = createGreet({ directive: "chart" });
   // 実行・検証
-  expect(() => built.registerExtension(extension)).not.toThrow();
+  expect(() => {
+    built.registerExtension(extension);
+  }).not.toThrow();
   mountTracked({
     built,
     el,
     markdown: '前の段落\n\n<!-- chart: {"target": "world"} -->\n\n後の段落\n',
   });
   await vi.waitFor(() => {
-    expect(find({ el, selector: "[data-mdmark-slot]" }).textContent).toBe(
-      '{"options":{"target":"world"}}',
-    );
+    expect(
+      find({ type: Element, el, selector: "[data-mdmark-slot]" }).textContent,
+    ).toBe('{"options":{"target":"world"}}');
   });
   expect(el.querySelector("figure.mdmark-diagram")).toBeNull();
 });

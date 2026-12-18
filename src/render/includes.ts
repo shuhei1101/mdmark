@@ -84,7 +84,7 @@ export const writtenOf = (options: Record<string, unknown>): string => {
   const lines = isRecord(options["lines"]) ? options["lines"] : undefined;
   if (typeof lines?.["from"] === "number") {
     const to = typeof lines["to"] === "number" ? lines["to"] : lines["from"];
-    return `${path}#L${lines["from"]}-L${to}`;
+    return `${path}#L${String(lines["from"])}-L${String(to)}`;
   }
   return path;
 };
@@ -190,9 +190,9 @@ const problemMessage = (problem: {
     case "missing":
       return `の取り込み先 \`${problem.key}\` が見つかりません。パスを修正してください。`;
     case "heading":
-      return `の \`${problem.key}\` に、ID が \`${problem.id}\` の見出しがありません。見出しの ID を修正してください。`;
+      return `の \`${problem.key}\` に、ID が \`${String(problem.id)}\` の見出しがありません。見出しの ID を修正してください。`;
     case "lines":
-      return `の \`${problem.key}\` は ${problem.lineCount} 行で、${problem.from}〜${problem.to} 行目がありません。行の範囲を修正してください。`;
+      return `の \`${problem.key}\` は ${String(problem.lineCount)} 行で、${String(problem.from)}〜${String(problem.to)} 行目がありません。行の範囲を修正してください。`;
     case "circular":
       return `の取り込みが循環しています（\`${(problem.chain ?? []).join(" → ")}\`）。この場所では取り込んでいません。`;
     default: {

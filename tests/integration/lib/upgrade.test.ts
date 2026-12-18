@@ -17,6 +17,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
 import type * as IndexModule from "../../../src/index.ts";
+import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
@@ -32,6 +33,7 @@ import {
   RETIRED_ER_LINE,
   RETIRED_ER_REPORT_ITEMS,
 } from "../../unit/helpers/retired-er-document.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 import {
   type CliResult,
   GREET_SOURCE,
@@ -171,9 +173,8 @@ const runUpgrade = ({
       [join(pkg, "dist", "cli.js"), "upgrade", ...(options.args ?? [])],
       { cwd: options.cwd, env: { ...process.env, ...options.env } },
       (...[error, stdout, stderr]) => {
-        const failed = unchecked<{ code?: number } | null>(error);
         resolveResult({
-          code: failed ? (failed.code ?? -1) : 0,
+          code: error === null ? 0 : failureOf(error).code,
           stdout,
           stderr,
         });
@@ -318,10 +319,10 @@ test("test_normal", async () => {
   // 検証
   expect(result.code).toBe(0);
   const work = await readWork(dir);
-  const config = parse(work.config);
-  expect(config.renamed).toBe(1);
-  expect(config.legacy).toBeUndefined();
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse(work.config);
+  expect(valueAt({ value: config, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: config, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
   expect(work.config).toContain("# mdmark の設定");
   expect(work.config).toContain("renamed: 1 # 古いキー");
   expect(work.config).toContain('include: ["docs/*.md"]');
@@ -376,10 +377,10 @@ test("test_normal_when_settings", async () => {
   expect(result.code).toBe(0);
   const after = await readFile(settingsPath, "utf8");
   expect(after).toContain("# 端末の設定");
-  const settings = parse(after);
-  expect(settings.renamed).toBe(1);
-  expect(settings.legacy).toBeUndefined();
-  expect(settings.version).toBe("v0.5.0");
+  const settings: unknown = parse(after);
+  expect(valueAt({ value: settings, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: settings, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.5.0");
   const backup = linesOf(result.stdout).find((line) =>
     line.startsWith("コピー: "),
   );
@@ -446,9 +447,11 @@ test("test_normal_when_value_asked", async () => {
   // 検証
   expect(result.code).toBe(0);
   expect(result.stderr).toContain("書き出す HTML のタイトルを入れてください");
-  const config = parse(await readFile(join(dir, "mdmark.config.yaml"), "utf8"));
-  expect(config.title).toBe("設計の文書");
-  expect(config.version).toBe("v0.4.0");
+  const config: unknown = parse(
+    await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: config, path: ["title"] })).toBe("設計の文書");
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.4.0");
 });
 
 // 設定に version が無いと手元のバージョンを聞き、適用した後に version を追加する（正常系）
@@ -467,8 +470,10 @@ test("test_normal_when_version_missing", async () => {
   // 検証
   expect(result.code).toBe(0);
   const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
-  expect(Object.keys(parse(config))[0]).toBe("version");
-  expect(parse(config).version).toBe("v0.5.0");
+  expect(Object.keys(recordAt({ value: parse(config), path: [] }))[0]).toBe(
+    "version",
+  );
+  expect(valueAt({ value: parse(config), path: ["version"] })).toBe("v0.5.0");
   const expected = await readWork(reference);
   const actual = await readWork(dir);
   const withoutVersion = (text: string) => text.replace(/^version: .*\n/m, "");
@@ -513,7 +518,9 @@ test("test_normal_when_destructive_with_yes", async () => {
   expect(result.stderr).not.toContain("壊す手順を適用してよいですか");
   const work = await readWork(dir);
   expect(work.a).toBe("# A\n\n<!-- callout -->\n");
-  expect(parse(work.config).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.5.0",
+  );
 });
 
 // 手順が既に該当した設定・文書に同じ手順を適用しても中身が変わらない（正常系）
@@ -591,12 +598,20 @@ test("test_normal_when_tag_vocabulary_dropped", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const index = parse(await readFile(join(dir, "docs", "index.yaml"), "utf8"));
-  expect(index.schema).toBe(2);
-  expect("tags" in index).toBe(false);
-  expect(index.docs[0].tags).toEqual(["topic:mcp"]);
-  expect(index.docs[1].tags).toEqual(["topic:mcp"]);
-  expect(parse((await readWork(dir)).config).version).toBe("v0.5.0");
+  const index: unknown = parse(
+    await readFile(join(dir, "docs", "index.yaml"), "utf8"),
+  );
+  expect(valueAt({ value: index, path: ["schema"] })).toBe(2);
+  expect(index).not.toHaveProperty("tags");
+  expect(valueAt({ value: index, path: ["docs", 0, "tags"] })).toEqual([
+    "topic:mcp",
+  ]);
+  expect(valueAt({ value: index, path: ["docs", 1, "tags"] })).toEqual([
+    "topic:mcp",
+  ]);
+  expect(
+    valueAt({ value: parse((await readWork(dir)).config), path: ["version"] }),
+  ).toBe("v0.5.0");
 });
 
 // 壊す手順の確認に y 以外を回答すると、何も書き換えずに終わる（異常系）
@@ -808,7 +823,9 @@ test("test_error_when_diagram_drift", async () => {
   expect(invalid).toContain("売上");
   const work = await readWork(dir);
   expect(work.config).toBe(OLD_CONFIG);
-  expect(parse(work.config).version).toBe("v0.3.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.3.0",
+  );
   expect(work.a).toBe(a);
   expect(work.b).toBe(WORK_FILES["docs/b.md"]);
 });
@@ -901,17 +918,17 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
   expect(data).toContain("コンテナの中・-\\u002dmcp-config");
   expect(data).not.toContain("--mcp-config");
   const configText = await read("mdmark.config.yaml");
-  const config: {
-    version: string;
-    legacy: number;
-    map: { kinds: unknown; lines: unknown };
-  } = parse(configText);
-  expect(config.version).toBe("v0.5.0");
-  expect(config.legacy).toBe(1);
+  const config: unknown = parse(configText);
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
+  expect(valueAt({ value: config, path: ["legacy"] })).toBe(1);
   expect(configText).toContain("# mdmark の設定");
   expect(configText).toContain("legacy: 1 # 古いキー");
-  expect(config.map.kinds).toEqual(RETIRED_KINDS);
-  expect(config.map.lines).toEqual(RETIRED_LINES);
+  expect(valueAt({ value: config, path: ["map", "kinds"] })).toEqual(
+    RETIRED_KINDS,
+  );
+  expect(valueAt({ value: config, path: ["map", "lines"] })).toEqual(
+    RETIRED_LINES,
+  );
   const report = linesOf(result.stdout).map((line) => line.trim());
   for (const item of [
     "scope: メールの受け取りから返信まで",
@@ -1000,7 +1017,9 @@ test("test_normal_when_retired_er_migrated", async () => {
   expect(await read("docs/a.md")).toBe(RETIRED_ER_DOCUMENT_CONVERTED);
   expect(await read("docs/b.md")).toBe(unconvertible);
   const configText = await read("mdmark.config.yaml");
-  expect(parse(configText).version).toBe("v0.5.0");
+  expect(valueAt({ value: parse(configText), path: ["version"] })).toBe(
+    "v0.5.0",
+  );
   expect(configText.replace(/^version: .*$/m, "")).toBe(
     configBefore.replace(/^version: .*$/m, ""),
   );
@@ -1008,7 +1027,7 @@ test("test_normal_when_retired_er_migrated", async () => {
   for (const item of RETIRED_ER_REPORT_ITEMS) {
     expect(
       report.filter((line) =>
-        line.startsWith(`docs/a.md:${RETIRED_ER_LINE}: er: ${item}: `),
+        line.startsWith(`docs/a.md:${String(RETIRED_ER_LINE)}: er: ${item}: `),
       ),
       item,
     ).toHaveLength(1);
@@ -1117,7 +1136,12 @@ test("test_normal_when_retired_map_options_migrated", async () => {
         ),
       ),
   ).toBe(true);
-  expect(parse(await read("mdmark.config.yaml")).version).toBe("v0.5.0");
+  expect(
+    valueAt({
+      value: parse(await read("mdmark.config.yaml")),
+      path: ["version"],
+    }),
+  ).toBe("v0.5.0");
   // 手元のバージョンを戻してもう一度適用しても、文書が変わらない
   const configPath = join(dir, "mdmark.config.yaml");
   await writeFile(
@@ -1158,7 +1182,7 @@ const LEGACY_MARK_DOCS = {
     "```ts",
     ...Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${index} = ${index};`,
+      (...[, index]) => `const v${String(index)} = ${String(index)};`,
     ),
     "```",
     "",
@@ -1243,7 +1267,7 @@ test("test_normal_when_document_marks_migrated", async () => {
       ].join("\n"),
       "docs/src/app.ts": Array.from(
         { length: 6 },
-        (...[_, index]) => `const v${index} = ${index};`,
+        (...[, index]) => `const v${String(index)} = ${String(index)};`,
       ).join("\n"),
       "docs/arch.png": "",
       "extensions/greet.js": GREET_SOURCE,
@@ -1258,7 +1282,7 @@ test("test_normal_when_document_marks_migrated", async () => {
   const includes = {
     "src/app.ts": Array.from(
       { length: 6 },
-      (...[_, index]) => `const v${index} = ${index};`,
+      (...[, index]) => `const v${String(index)} = ${String(index)};`,
     ).join("\n"),
   };
   /** 描いた文字列の記載の警告 */
@@ -1323,7 +1347,12 @@ test("test_normal_when_document_marks_migrated", async () => {
   const remaining = warningsOf(c);
   expect(remaining).toHaveLength(1);
   expect(remaining[0]).toContain("&lt;!-- test-lib: a b --&gt;");
-  expect(parse(await read("mdmark.config.yaml")).version).toBe("v0.5.0");
+  expect(
+    valueAt({
+      value: parse(await read("mdmark.config.yaml")),
+      path: ["version"],
+    }),
+  ).toBe("v0.5.0");
 });
 
 // 手元が develop なら手順を選ばずに止める（異常系（手元のバージョンが develop））
@@ -1355,8 +1384,8 @@ test("test_normal_when_cli_built_from_develop", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const config = parse((await readWork(dir)).config);
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse((await readWork(dir)).config);
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
 });
 
 // develop のビルドは migrations/next/ に手順があれば止める（異常系（develop のビルドで出していない手順がある））
@@ -1394,7 +1423,7 @@ const rewriteScript = ({
     '  const text = await readFile(path, "utf8");',
     '  await writeFile(path, text.replace("<!-- note -->", "<!-- callout -->"));',
     "}",
-    `process.exit(${exitCode});`,
+    `process.exit(${String(exitCode)});`,
     "",
   ].join("\n");
 };
@@ -1509,7 +1538,9 @@ test("test_error_when_index_points_outside", async () => {
   const work = await readWork(dir);
   expect(work.a).toBe(WORK_FILES["docs/a.md"]);
   expect(work.b).toBe(WORK_FILES["docs/b.md"]);
-  expect(parse(work.config).version).toBe("v0.3.0");
+  expect(valueAt({ value: parse(work.config), path: ["version"] })).toBe(
+    "v0.3.0",
+  );
   const backups = await readdir(join(dir, ".mdmark", "backup"));
   expect(backups).toHaveLength(1);
   expect(

@@ -116,9 +116,9 @@ test("test_connected_callback_when_upgraded", async () => {
     class extends MdmarkViewElement {},
   );
   // 検証
-  await vi.waitFor(() =>
-    expect(element.querySelector("div.mdmark-view")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector("div.mdmark-view")).not.toBeNull();
+  });
 });
 
 // 取り除くと片付け、戻すと描き直す（正常系）
@@ -128,7 +128,7 @@ test("test_disconnected_callback", async () => {
   const { clearPartModules, setPartModuleLoader } = await loadPartModules();
   clearPartModules();
   const { record, module } = recordingModule();
-  setPartModuleLoader({ name: "view", loader: async () => module });
+  setPartModuleLoader({ name: "view", loader: () => Promise.resolve(module) });
   const element = createView();
   element.columns = columns();
   element.items = items();
@@ -151,7 +151,7 @@ test("test_schedule_render", async () => {
   const { clearPartModules, setPartModuleLoader } = await loadPartModules();
   clearPartModules();
   const { record, module } = recordingModule();
-  setPartModuleLoader({ name: "view", loader: async () => module });
+  setPartModuleLoader({ name: "view", loader: () => Promise.resolve(module) });
   const element = createView();
   // 実行
   element.columns = columns();
@@ -219,9 +219,9 @@ test("test_render_now_when_item_clicked", async () => {
   element.group = "状態";
   await flush();
   const clicks = vi.fn();
-  wrapper.addEventListener("mdmark-item-click", (event) =>
-    clicks((event as CustomEvent).detail),
-  );
+  wrapper.addEventListener("mdmark-item-click", (event) => {
+    clicks((event as CustomEvent).detail);
+  });
   // 実行
   element
     .querySelector<HTMLElement>('.mdmark-view-card[data-key="T2"]')
@@ -251,7 +251,7 @@ test("test_render_now_when_items_reassigned", async () => {
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]",
     ),
-  ].find((input) => input.closest("label")?.textContent?.includes("佐藤"));
+  ].find((input) => input.closest("label")?.textContent.includes("佐藤"));
   checkbox?.click();
   // 実行
   element.items = [
@@ -348,13 +348,14 @@ test("test_render_now_when_selected_reassigned", async () => {
   let draws = 0;
   setPartModuleLoader({
     name: "view",
-    loader: async () => ({
-      ...views,
-      drawView: (...args: Parameters<typeof views.drawView>) => {
-        draws += 1;
-        return views.drawView(...args);
-      },
-    }),
+    loader: () =>
+      Promise.resolve({
+        ...views,
+        drawView: (...args: Parameters<typeof views.drawView>) => {
+          draws += 1;
+          return views.drawView(...args);
+        },
+      }),
   });
   const element: CardViewElement = createView();
   element.columns = columns();
@@ -430,13 +431,16 @@ const recordDrawView = async () => {
   const calls: Array<Record<string, unknown> | undefined> = [];
   setPartModuleLoader({
     name: "view",
-    loader: async () => ({
-      ...views,
-      drawView: (...args: Parameters<typeof views.drawView>) => {
-        calls.push(args[0].hooks satisfies Record<string, unknown> | undefined);
-        return views.drawView(...args);
-      },
-    }),
+    loader: () =>
+      Promise.resolve({
+        ...views,
+        drawView: (...args: Parameters<typeof views.drawView>) => {
+          calls.push(
+            args[0].hooks satisfies Record<string, unknown> | undefined,
+          );
+          return views.drawView(...args);
+        },
+      }),
   });
   return calls;
 };
@@ -561,13 +565,14 @@ test("test_render_now_when_sort_order", async () => {
   const opts: Array<Record<string, unknown>> = [];
   setPartModuleLoader({
     name: "view",
-    loader: async () => ({
-      ...views,
-      drawView: (...args: Parameters<typeof views.drawView>) => {
-        opts.push(args[0].opts satisfies Record<string, unknown>);
-        return views.drawView(...args);
-      },
-    }),
+    loader: () =>
+      Promise.resolve({
+        ...views,
+        drawView: (...args: Parameters<typeof views.drawView>) => {
+          opts.push(args[0].opts satisfies Record<string, unknown>);
+          return views.drawView(...args);
+        },
+      }),
   });
   const element: ViewElement & { sortOrder?: unknown } = createView();
   element.columns = columns();

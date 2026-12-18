@@ -109,15 +109,17 @@ export const hideRenderedHtml = (html: string): string =>
     })
     .replace(TAG_PATTERN, (...tag: string[]) => {
       const [, slash = "", name = "", rest = ""] = tag;
-      const attributes = rest.replace(ATTRIBUTE_PATTERN, (...attribute) => {
-        const [, attr = "", equals = "", value = ""] =
-          attribute satisfies string[];
-        const hidden =
-          value === ""
-            ? ""
-            : hideAttributeValue({ name: attr.toLowerCase(), value });
-        return `${hideNames(attr)}${equals ?? ""}${hidden}`;
-      });
+      const attributes = rest.replace(
+        ATTRIBUTE_PATTERN,
+        (...attribute: string[]) => {
+          const [, attr = "", equals = "", value = ""] = attribute;
+          const hidden =
+            value === ""
+              ? ""
+              : hideAttributeValue({ name: attr.toLowerCase(), value });
+          return `${hideNames(attr)}${equals}${hidden}`;
+        },
+      );
       return `<${slash}${hideNames(name)}${attributes}>`;
     });
 
@@ -182,9 +184,7 @@ export const hideScript = ({
 }): string =>
   hideNames(code).replace(
     HTML_SCRIPT_KEY_PATTERN,
-    (
-      ...[found, _quote, index]: [found: string, _quote: string, index: string]
-    ) => {
+    (...[found, , index]: [found: string, _quote: string, index: string]) => {
       const key = keys[Number(index)];
       return key === undefined ? found : JSON.stringify(key);
     },

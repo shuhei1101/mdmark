@@ -288,7 +288,7 @@ const curveOf = (pair: {
   const ex = right ? child.x : child.x + child.width;
   const ey = child.y + child.height / 2;
   const mx = (sx + ex) / 2;
-  return `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`;
+  return `M ${String(sx)} ${String(sy)} C ${String(mx)} ${String(sy)}, ${String(mx)} ${String(ey)}, ${String(ex)} ${String(ey)}`;
 };
 
 /** 描いた項目どうしの親から子への曲線 */

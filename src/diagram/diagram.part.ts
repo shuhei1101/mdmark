@@ -164,7 +164,7 @@ const annotationSections = (
   return (annotations ?? [])
     .map(
       ({ number, html }) =>
-        `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading mdmark-note-tip-heading">注記 ${number}</span><span class="mdmark-term-tip-meaning">${html}</span></span>`,
+        `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading mdmark-note-tip-heading">注記 ${String(number)}</span><span class="mdmark-term-tip-meaning">${html}</span></span>`,
     )
     .join("");
 };
@@ -250,7 +250,7 @@ export const createTips = (prefix: string): TipList => {
   const rendered: string[] = [];
   return {
     add: (tip) => {
-      const id = `${prefix}-tip-${rendered.length + 1}`;
+      const id = `${prefix}-tip-${String(rendered.length + 1)}`;
       rendered.push(renderDiagramTip({ ...tip, id }));
       return id;
     },
@@ -352,7 +352,7 @@ const endMarker = ({
     end === "circle"
       ? `<circle cx="4.5" cy="4.5" r="3.5" fill="var(--mdmark-color-bg)" stroke="${color}" stroke-width="1.5"></circle>`
       : `<path d="M1.5,1.5 L7.5,7.5 M7.5,1.5 L1.5,7.5" fill="none" stroke="${color}" stroke-width="1.5"></path>`;
-  return `<marker id="${markerId}" class="mdmark-diagram-arrowhead" data-end="${end}" viewBox="0 0 9 9" refX="4.5" refY="4.5" markerWidth="${HEAD_SIZE}" markerHeight="${HEAD_SIZE}" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${shape}</marker>`;
+  return `<marker id="${markerId}" class="mdmark-diagram-arrowhead" data-end="${end}" viewBox="0 0 9 9" refX="4.5" refY="4.5" markerWidth="${String(HEAD_SIZE)}" markerHeight="${String(HEAD_SIZE)}" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${shape}</marker>`;
 };
 
 /** 線の端の丸・×の `marker` と、線に付ける端の属性 */
@@ -397,7 +397,7 @@ const wireHead = ({
       ? `<path d="M0,0 L9,4.5 L0,9 z" fill="${color}"></path>`
       : `<path d="M1,1 L8,4.5 L1,8" fill="none" stroke="${color}" stroke-width="1.5"></path>`;
   return {
-    defs: `<defs><marker id="${markerId}" class="mdmark-diagram-arrowhead" viewBox="0 0 9 9" refX="8.5" refY="4.5" markerWidth="${HEAD_SIZE}" markerHeight="${HEAD_SIZE}" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${shape}</marker></defs>`,
+    defs: `<defs><marker id="${markerId}" class="mdmark-diagram-arrowhead" viewBox="0 0 9 9" refX="8.5" refY="4.5" markerWidth="${String(HEAD_SIZE)}" markerHeight="${String(HEAD_SIZE)}" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${shape}</marker></defs>`,
     ends: ` marker-end="url(#${markerId})"${both ? ` marker-start="url(#${markerId})"` : ""}`,
   };
 };
@@ -422,7 +422,7 @@ const renderWire = ({
   const color = stroke ?? wireColor(custom.color);
   const dash = MAP_DASHES[custom.dash ?? "solid"];
   const width = MAP_WIDTHS[custom.width ?? "normal"];
-  const markerId = `${id}-head-map-${index}`;
+  const markerId = `${id}-head-map-${String(index)}`;
   const { defs, ends } =
     custom.ends !== undefined && Object.keys(custom.ends).length > 0
       ? wireEnds({ markerId, ends: custom.ends, color })
@@ -434,7 +434,7 @@ const renderWire = ({
         });
   const strokeStyle =
     stroke === undefined ? `stroke:${color}` : `stroke: ${escapeHtml(stroke)}`;
-  const visible = `${defs}<path class="mdmark-diagram-wire" data-line="map" data-wire="${escapeHtml(wireId)}" d="${d}"${dash ? ` stroke-dasharray="${dash}"` : ""} stroke-width="${width}" style="${strokeStyle}"${ends}></path>`;
+  const visible = `${defs}<path class="mdmark-diagram-wire" data-line="map" data-wire="${escapeHtml(wireId)}" d="${d}"${dash ? ` stroke-dasharray="${dash}"` : ""} stroke-width="${String(width)}" style="${strokeStyle}"${ends}></path>`;
   const target = hit
     ? `<path class="mdmark-diagram-wire-hit" data-tip-owner="${escapeHtml(wireId)}" d="${d}"></path>`
     : "";
@@ -781,7 +781,7 @@ const comboLegendItem = ({
         ? "（右の軸）"
         : "（左の軸）";
   return {
-    sample: series.as === "bar" ? `fill-${n}` : `series-${n}`,
+    sample: series.as === "bar" ? `fill-${String(n)}` : `series-${String(n)}`,
     label: `${series.name}${side}`,
   };
 };
@@ -806,10 +806,10 @@ const pieLegend = ({
 }): DiagramLegendItem[] => {
   const unit = definition.unit ?? "";
   return (definition.items ?? []).map((...[item, index]) => ({
-    sample: `fill-${index + 1}`,
+    sample: `fill-${String(index + 1)}`,
     label: donut
-      ? `${item.name}: ${item.value}${unit}`
-      : `${item.name}（${item.value}${unit}）`,
+      ? `${item.name}: ${String(item.value)}${unit}`
+      : `${item.name}（${String(item.value)}${unit}）`,
   }));
 };
 
@@ -824,7 +824,10 @@ const chartLegend = (
   const items = (definition.series ?? []).map((...[series, index]) =>
     type === "combo"
       ? comboLegendItem({ definition, series, n: index + 1 })
-      : { sample: `${seriesSample(type)}-${index + 1}`, label: series.name },
+      : {
+          sample: `${seriesSample(type)}-${String(index + 1)}`,
+          label: series.name,
+        },
   );
   if (type === "bubble") {
     items.push({
@@ -858,15 +861,15 @@ const legendSample = ({
   }
   if (sample.startsWith("fill-")) {
     const n = Number(sample.slice("fill-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${n}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${n})"></rect></g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${String(n)}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${String(n)})"></rect></g></svg>`;
   }
   if (sample.startsWith("point-")) {
     const n = Number(sample.slice("point-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${n}">${pointSvg({ series: n, at: [7, 7], size: SCATTER_POINT_SIZE })}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="14" height="14" aria-hidden="true"><g data-series="${String(n)}">${pointSvg({ series: n, at: [7, 7], size: SCATTER_POINT_SIZE })}</g></svg>`;
   }
   if (sample.startsWith("series-")) {
     const n = Number(sample.slice("series-".length));
-    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${n}" d="M1,6 H33"></path><g data-series="${n}">${pointSvg({ series: n, at: [17, 6] })}</g></svg>`;
+    return `<svg class="mdmark-diagram-legend-sample" width="34" height="12" aria-hidden="true"><path class="mdmark-diagram-series" data-series="${String(n)}" d="M1,6 H33"></path><g data-series="${String(n)}">${pointSvg({ series: n, at: [17, 6] })}</g></svg>`;
   }
   if (sample === "bubble") {
     return '<svg class="mdmark-diagram-legend-sample mdmark-diagram-legend-bubble" width="30" height="16" aria-hidden="true"><circle cx="5" cy="11" r="3"></circle><circle cx="20" cy="8" r="7"></circle></svg>';
@@ -925,7 +928,7 @@ const renderTools = (frame: DiagramFrame): string => {
   }): string =>
     `<button class="mdmark-diagram-tool" type="button" data-tool="${name}" aria-label="${face.label}"${disabled ? ' disabled="disabled"' : ""}>${iconSvg(face.icon)}</button>`;
   const list = frame.listable
-    ? `<button class="mdmark-diagram-tool" type="button" data-tool="list" aria-label="一覧で表示" title="一覧で表示" aria-pressed="${frame.listView === true}">${iconSvg("list-tree")}</button>`
+    ? `<button class="mdmark-diagram-tool" type="button" data-tool="list" aria-label="一覧で表示" title="一覧で表示" aria-pressed="${String(frame.listView === true)}">${iconSvg("list-tree")}</button>`
     : "";
   const tools = frame.tools ?? [];
   const extra =
@@ -938,10 +941,10 @@ const renderTools = (frame: DiagramFrame): string => {
           )
           .join("")}</div>`;
   const screen = `${frame.modal ? tool({ name: "close", face: { label: "全画面を閉じる", icon: "x" } }) : tool({ name: "fullscreen", face: { label: "全画面で開く", icon: "expand" } })}${exportButton(frame)}`;
-  const percent = `${Math.round((zoom / fit) * 100)}%`;
+  const percent = `${String(Math.round((zoom / fit) * 100))}%`;
   const zoomButton = `<button class="mdmark-diagram-tool mdmark-diagram-zoom" type="button" data-tool="fit" aria-label="倍率 ${percent}。全体が収まる倍率に戻す">${percent}</button>`;
   const open = frame.panelOpen === true;
-  const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${open}" aria-label="${open ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
+  const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${String(open)}" aria-label="${open ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
   const raw = rawTool(frame);
@@ -955,7 +958,7 @@ const exportPanelId = (frame: DiagramFrame): string =>
 /** 全画面のボタンの隣の書き出すボタン（書き出せない図は空） */
 const exportButton = (frame: DiagramFrame): string => {
   if (frame.exportable !== true) return "";
-  return `<button class="mdmark-diagram-tool" type="button" data-tool="export" aria-label="図を書き出す" title="図を書き出す" aria-expanded="${frame.exportOpen === true}" aria-controls="${exportPanelId(frame)}">${iconSvg("download")}</button>`;
+  return `<button class="mdmark-diagram-tool" type="button" data-tool="export" aria-label="図を書き出す" title="図を書き出す" aria-expanded="${String(frame.exportOpen === true)}" aria-controls="${exportPanelId(frame)}">${iconSvg("download")}</button>`;
 };
 
 /** 書き出すボタンが開く「SVG」「PNG」の要素（書き出せない図は空） */
@@ -974,7 +977,7 @@ const resizeHandle = ({
 }): string => {
   if (frame.resizable === false || frame.modal === true) return "";
   const height = Math.round(Math.max(RESIZE.min, fitHeight));
-  return `<div class="mdmark-diagram-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="「${escapeHtml(frame.title)}」の表示の高さ" aria-keyshortcuts="ArrowUp ArrowDown" aria-valuenow="${height}" aria-valuemin="${RESIZE.min}" aria-valuemax="${height}" aria-valuetext="${height}px" title="ドラッグか ↑ ↓ で高さを変える。ダブルクリックで図の全体が収まる高さにする"><span class="mdmark-diagram-resize-bar"></span></div>`;
+  return `<div class="mdmark-diagram-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="「${escapeHtml(frame.title)}」の表示の高さ" aria-keyshortcuts="ArrowUp ArrowDown" aria-valuenow="${String(height)}" aria-valuemin="${String(RESIZE.min)}" aria-valuemax="${String(height)}" aria-valuetext="${String(height)}px" title="ドラッグか ↑ ↓ で高さを変える。ダブルクリックで図の全体が収まる高さにする"><span class="mdmark-diagram-resize-bar"></span></div>`;
 };
 
 /** タイトルの横の範囲と更新日（どちらかが無ければ空） */

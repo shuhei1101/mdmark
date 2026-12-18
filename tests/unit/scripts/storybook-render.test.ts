@@ -1,10 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { unchecked } from "../../unchecked.ts";
+import { portOf } from "../../checked.ts";
 
 /** 描画のインターフェースのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRender = () => import("../../../scripts/storybook-render.ts");
@@ -51,7 +50,7 @@ const listen = async (server: Server): Promise<number> => {
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  return unchecked<AddressInfo>(server.address()).port;
+  return portOf(server);
 };
 
 /** 標準エラーへの出力を集め、集めた文字列を返却する関数を返却する */
@@ -75,7 +74,9 @@ afterEach(async () => {
     servers.splice(0).map(
       (server) =>
         new Promise<void>((resolve) => {
-          server.close(() => resolve());
+          server.close(() => {
+            resolve();
+          });
         }),
     ),
   );
@@ -296,7 +297,7 @@ test("test_create_render_server", async () => {
   const port = await listen(createRenderServer({ root: await createRoot() }));
   // 実行
   const response = await fetch(
-    `http://127.0.0.1:${port}/render/notice?name=chart&figure=true`,
+    `http://127.0.0.1:${String(port)}/render/notice?name=chart&figure=true`,
   );
   // 検証
   expect(response.status).toBe(200);
@@ -313,7 +314,9 @@ test("test_create_render_server_when_css", async () => {
     createRenderServer({ root: await createRoot(css) }),
   );
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/index.css`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/index.css`,
+  );
   // 検証
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("text/css; charset=utf-8");
@@ -327,7 +330,9 @@ test("test_create_render_server_when_sticky_script", async () => {
   const root = resolve(import.meta.dirname, "../../..");
   const port = await listen(createRenderServer({ root }));
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/sticky.js`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/sticky.js`,
+  );
   // 検証
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe(
@@ -344,7 +349,7 @@ test("test_create_render_server_when_media_resize_script", async () => {
   const port = await listen(createRenderServer({ root }));
   // 実行
   const response = await fetch(
-    `http://127.0.0.1:${port}/render/media-resize.js`,
+    `http://127.0.0.1:${String(port)}/render/media-resize.js`,
   );
   // 検証
   expect(response.status).toBe(200);
@@ -360,7 +365,9 @@ test("test_create_render_server_when_unknown_part", async () => {
   const { createRenderServer } = await loadRender();
   const port = await listen(createRenderServer({ root: await createRoot() }));
   // 実行
-  const response = await fetch(`http://127.0.0.1:${port}/render/missing`);
+  const response = await fetch(
+    `http://127.0.0.1:${String(port)}/render/missing`,
+  );
   // 検証
   expect(response.status).toBe(404);
   expect(await response.text()).toContain("missing");
@@ -373,7 +380,7 @@ test("test_main_when_port_missing", async () => {
   vi.stubEnv("RENDER_PORT", undefined);
   const stderr = captureStderr();
   // 実行
-  await main();
+  main();
   // 検証
   expect(process.exitCode).toBe(1);
   expect(stderr()).toContain("RENDER_PORT");

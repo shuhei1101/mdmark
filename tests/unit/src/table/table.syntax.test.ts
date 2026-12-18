@@ -995,7 +995,7 @@ test("test_decorate_tables_when_no_sort", () => {
   // 検証
   const wrappers = findTags({ html, needle: 'class="mdmark-table"' });
   expect(wrappers).toHaveLength(5);
-  const [a, b, c, d, e] = wrappers.map((wrapper) => wrapper ?? "");
+  const [a, b, c, d, e] = wrappers.map((wrapper) => wrapper);
   expect(a).toContain('data-no-sort="2"');
   expect(b).toContain('data-no-sort="0"');
   expect(c).toMatch(/data-features="[^"]*\bsort\b/);

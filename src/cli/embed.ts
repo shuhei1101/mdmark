@@ -113,7 +113,7 @@ export const compileHtmlScripts = async ({
           error instanceof Error ? error.message : error,
         ).split("\n")[0];
         warnings.push(
-          `${path}: 範囲の ${lang} を変換できません（${reason}）。開いたときは記載の警告になります。`,
+          `${path}: 範囲の ${lang} を変換できません（${String(reason)}）。開いたときは記載の警告になります。`,
         );
       }
     }
@@ -158,13 +158,13 @@ const syntaxEntry = (
     `import syntaxCore from ${literal(syntax.core)};`,
     ...languages.map(
       (...[[, path], position]) =>
-        `import syntaxLanguage${position} from ${literal(path)};`,
+        `import syntaxLanguage${String(position)} from ${literal(path)};`,
     ),
   ];
   const entries = languages
     .map(
       (...[[name], position]) =>
-        `${literal(name)}: { default: syntaxLanguage${position} }`,
+        `${literal(name)}: { default: syntaxLanguage${String(position)} }`,
     )
     .join(", ");
   return {
@@ -187,7 +187,7 @@ const htmlScriptsArgument = ({
   const entries = htmlScripts
     .map(
       (...[{ source, code }, position]) =>
-        `[${literal(hideTraces ? `${HTML_SCRIPT_KEY_PREFIX}${position}@@` : source)}, () => { const module = { exports: {} }; (function (module, exports, require) {\n${code}\n})(module, module.exports, (name) => { throw new Error("範囲のスクリプトでは require を使用できません: " + name); }); return module.exports.default; }]`,
+        `[${literal(hideTraces ? `${HTML_SCRIPT_KEY_PREFIX}${String(position)}@@` : source)}, () => { const module = { exports: {} }; (function (module, exports, require) {\n${code}\n})(module, module.exports, (name) => { throw new Error("範囲のスクリプトでは require を使用できません: " + name); }); return module.exports.default; }]`,
     )
     .join(", ");
   return `, htmlScripts: new Map([${entries}])`;

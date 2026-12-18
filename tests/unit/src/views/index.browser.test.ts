@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as IndexModule from "../../../../src/views/index.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { textAt } from "../../../value-at.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -36,7 +37,7 @@ const ITEMS = [
 /** ボードの列の見出しの値を、並びの順に返却する */
 const columnNames = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll(".mdmark-view-column-name")].map(
-    (name) => name.textContent ?? "",
+    (name) => name.textContent,
   );
 };
 
@@ -121,7 +122,7 @@ test("test_draw_view_when_filtered", async () => {
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
-    (candidate) => candidate.textContent?.includes("佐藤"),
+    (candidate) => candidate.textContent.includes("佐藤"),
   );
   // 実行
   (label?.control as HTMLInputElement | null)?.click();
@@ -166,7 +167,7 @@ test("test_draw_view_when_sort_order", async () => {
     ...el.querySelectorAll<HTMLTableRowElement>(".mdmark-view-table tbody tr"),
   ]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
-    .map((row) => row.cells[1]?.textContent?.trim() ?? "");
+    .map((row) => row.cells[1]?.textContent.trim() ?? "");
   expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
 });
 
@@ -363,7 +364,7 @@ const slotView = async (): Promise<HTMLElement> => {
     renderView({
       columns: COLUMNS,
       items: ITEMS.map((item) =>
-        COLUMNS.map((column) => item[unchecked<keyof typeof item>(column)]),
+        COLUMNS.map((column) => textAt({ value: item, path: [column] })),
       ),
       group: "状態",
       keys: KEYS.slice(0, 3),
@@ -487,9 +488,9 @@ test("test_select_view_item", async () => {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
-    (candidate) => candidate.textContent?.includes("未着手"),
+    (candidate) => candidate.textContent.includes("未着手"),
   );
-  unchecked<HTMLInputElement | undefined>(label?.control)?.click();
+  label?.control?.click();
   const row = el.querySelector<HTMLElement>(
     '.mdmark-view-table tr[data-key="T3"]',
   );
@@ -548,9 +549,9 @@ test("test_draw_view_when_board_options", async () => {
 });
 
 /** 横にはみ出す 8 列のボードの項目（状態ごとに 1 件） */
-const WIDE_ITEMS = Array.from({ length: 8 }, (...[_, index]) => ({
-  タイトル: `項目 ${index + 1}`,
-  状態: `工程 ${index + 1}`,
+const WIDE_ITEMS = Array.from({ length: 8 }, (...[, index]) => ({
+  タイトル: `項目 ${String(index + 1)}`,
+  状態: `工程 ${String(index + 1)}`,
   担当: "佐藤",
 }));
 
@@ -639,7 +640,7 @@ test("test_draw_view_when_drag_scroll", async () => {
   // 準備
   const clicks: string[] = [];
   const el = await wideBoard({
-    keys: WIDE_ITEMS.map((...[_, index]) => `W${index + 1}`),
+    keys: WIDE_ITEMS.map((...[, index]) => `W${String(index + 1)}`),
     onItemClick: (key: string) => clicks.push(key),
     dragScroll: true,
   });

@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 
 export type { MapSide } from "./data.ts";
@@ -26,7 +27,8 @@ export const MAP_QUERY_PREFIX = "map-";
 /** 指定した図の状態の記録。省いたときは付けるたびに空の記録を作る */
 export const mapStatesOr = (
   states: Map<string, Partial<MapState>> | undefined,
-): Map<string, Partial<MapState>> => states ?? new Map();
+): Map<string, Partial<MapState>> =>
+  states ?? new Map<string, Partial<MapState>>();
 
 /** 空の状態 */
 export const emptyMapState = (): MapState => ({
@@ -42,10 +44,9 @@ export const emptyMapState = (): MapState => ({
 });
 
 /** 保った値がオブジェクトならその値、それ以外は空のオブジェクト */
-const objectOr = <T extends object>(
-  value: T | undefined,
-): T | Record<never, never> =>
-  typeof value === "object" && value !== null ? value : {};
+const objectOr = <V>(
+  value: Record<string, V> | undefined,
+): Record<string, V> => (isRecord(value) ? value : {});
 
 /** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
 export const readMapState = ({
@@ -76,7 +77,9 @@ export const readMapState = ({
   const list = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter(known) : [];
   const query = urlState
-    ? new URLSearchParams(location.search).get(`${MAP_QUERY_PREFIX}${index}`)
+    ? new URLSearchParams(location.search).get(
+        `${MAP_QUERY_PREFIX}${String(index)}`,
+      )
     : null;
   const entered = [query ?? undefined, stored.entered, focus].find(known);
   return {
@@ -137,7 +140,7 @@ export const writeMapState = ({
   states.set(key, structuredClone(value));
   if (!urlState || modal) return;
   const params = new URLSearchParams(location.search);
-  const query = `${MAP_QUERY_PREFIX}${index}`;
+  const query = `${MAP_QUERY_PREFIX}${String(index)}`;
   if (state.entered === undefined) params.delete(query);
   else params.set(query, state.entered);
   const search = params.toString();

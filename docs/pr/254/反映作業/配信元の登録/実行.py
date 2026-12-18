@@ -7,11 +7,19 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import cast
 
 import yaml
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_client import ADMIN_MCP, SETTINGS, SOURCE_CONFIG, SOURCE_ID, call_tool, result_text  # noqa: E402
+from mcp_client import (
+    ADMIN_MCP,
+    SETTINGS,
+    SOURCE_CONFIG,
+    SOURCE_ID,
+    as_dict,
+    as_list,
+    call_tool,
+    result_text,
+)
 
 BACKUP = SETTINGS.with_name("settings.yaml.pr254.bak")
 ENTRY = {
@@ -38,7 +46,7 @@ def main() -> int:
     # 前提確認: 端末の設定が読め、develop の worktree に dev-docs.yaml がある
     try:
         current_text = SETTINGS.read_text(encoding="utf-8")
-        current = yaml.safe_load(current_text)
+        current = as_dict(cast("object", yaml.safe_load(current_text)))
     except OSError, yaml.YAMLError:
         print("前提確認（端末の設定）: failed")
         return 1
@@ -48,8 +56,11 @@ def main() -> int:
     print("前提確認: ok")
 
     # 計画: 同じ config か同じ id の行が既にあれば何もしない
-    sources = current.get("sources") or []
-    if any(s.get("config") == SOURCE_CONFIG or s.get("id") == SOURCE_ID for s in sources):
+    sources = as_list(current.get("sources"))
+    if any(
+        as_dict(s).get("config") == SOURCE_CONFIG or as_dict(s).get("id") == SOURCE_ID
+        for s in sources
+    ):
         print("配信元の行の追加: skipped")
         return 0
     new_text = current_text if current_text.endswith("\n") else current_text + "\n"
@@ -71,9 +82,13 @@ def main() -> int:
     fd, tmp = tempfile.mkstemp(dir=SETTINGS.parent, prefix="settings.", suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(new_text)
-    parsed = yaml.safe_load(Path(tmp).read_text(encoding="utf-8"))
+    parsed = as_list(
+        as_dict(cast("object", yaml.safe_load(Path(tmp).read_text(encoding="utf-8")))).get(
+            "sources"
+        )
+    )
     # 追記した行が sources[] の末尾に入り、既存の行が変わっていないか
-    if parsed.get("sources", [])[:-1] != sources or parsed["sources"][-1] != ENTRY:
+    if parsed[:-1] != sources or parsed[-1:] != [ENTRY]:
         os.remove(tmp)
         print("検証: failed")
         return 1

@@ -214,7 +214,7 @@ const checkDocTags = ({
   }
   let valid = true;
   value.forEach((...[tag, position]) => {
-    const tagWhere = `${where}[${position}]`;
+    const tagWhere = `${where}[${String(position)}]`;
     if (typeof tag === "string") {
       if (tag === "") {
         problems.push({
@@ -259,7 +259,7 @@ const checkDocRelated = ({
   }
   let valid = true;
   value.forEach((...[related, position]) => {
-    const relatedWhere = `${where}[${position}]`;
+    const relatedWhere = `${where}[${String(position)}]`;
     if (typeof related === "string") {
       if (related === "") {
         problems.push({
@@ -396,7 +396,7 @@ const checkList = <Item>({
   );
   const items: Item[] = [];
   list.forEach((...[item, position]) => {
-    const where = `${name}[${position}]`;
+    const where = `${name}[${String(position)}]`;
     // checkItem が shape の全てのキーの型を確かめた要素だけを、要素の型として扱う
     const isCheckedItem = (
       value: unknown,
@@ -442,7 +442,7 @@ export const normalizeIndex = (
   if (value["schema"] !== CURRENT_SCHEMA && Number.isInteger(value["schema"])) {
     problems.push({
       where: "schema",
-      message: `schema は ${CURRENT_SCHEMA} にします。古いバージョンの索引は mdmark upgrade で移してください`,
+      message: `schema は ${String(CURRENT_SCHEMA)} にします。古いバージョンの索引は mdmark upgrade で移してください`,
     });
   }
   const root: IndexProblem[] = [];

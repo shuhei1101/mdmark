@@ -88,7 +88,7 @@ export const renderCommentMark = ({
   /** `focusComment` で移ったマーカーか（既定 `false`） */
   focused?: boolean;
 }): string => {
-  return `<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="${expanded}" aria-describedby="${COMMENT_HINT_ID}"${focused ? " data-focused" : ""}>${escapeHtml(text)}</mark>`;
+  return `<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="${String(expanded)}" aria-describedby="${COMMENT_HINT_ID}"${focused ? " data-focused" : ""}>${escapeHtml(text)}</mark>`;
 };
 
 /** 本文の欄の通知の HTML を返却する。`message` が空なら隠す */
@@ -318,11 +318,11 @@ export const renderCommentMarker = ({
   const merged = count > 1;
   const where = closed === undefined ? "" : `（${CLOSED_LABELS[closed]}）`;
   const label = escapeHtml(
-    `コメント ${merged ? `${count} 件、` : ""}「${quote}」${where}`,
+    `コメント ${merged ? `${String(count)} 件、` : ""}「${quote}」${where}`,
   );
   const icon = iconSvgOf(iconNodeBody(MessageSquare));
   const attributes = `${closed === undefined ? "" : ` data-closed="${closed}"`}${current ? " data-current" : ""}`;
-  return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}${merged ? `<span>${count}</span>` : ""}</button>`;
+  return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}${merged ? `<span>${String(count)}</span>` : ""}</button>`;
 };
 
 /** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */

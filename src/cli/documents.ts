@@ -86,7 +86,7 @@ export const readIndexWithDocuments = async (
     const reason =
       error instanceof Error ? error.message.split("\n")[0] : String(error);
     throw new CliError(
-      `索引 ${indexFile} を読み込めません（${reason}）。設定の index のパスを修正するか、索引を配置してください。`,
+      `索引 ${indexFile} を読み込めません（${String(reason)}）。設定の index のパスを修正するか、索引を配置してください。`,
     );
   }
   const indexDir = dirname(indexPath);

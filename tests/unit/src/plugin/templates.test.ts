@@ -5,6 +5,12 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { parse, stringify } from "yaml";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
@@ -44,7 +50,19 @@ const writeTemplates = async ({
 
 /** テンプレートのフォルダの索引を読み込む */
 const readIndex = async (dir: string): Promise<{ templates: Row[] }> => {
-  return parse(await readFile(join(dir, "templates.yaml"), "utf8"));
+  return checked({
+    value: parse(await readFile(join(dir, "templates.yaml"), "utf8")),
+    is: objectOf({
+      required: {
+        templates: arrayOf(
+          objectOf({
+            required: { name: isString, file: isString, description: isString },
+            optional: { tags: arrayOf(isString) },
+          }),
+        ),
+      },
+    }),
+  });
 };
 
 /** 見出しの色を変える CSS */

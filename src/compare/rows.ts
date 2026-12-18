@@ -100,7 +100,7 @@ const marked = ({
 };
 
 /** 要素の文字（前後の空白を除く） */
-const textOf = (element: Element): string => (element.textContent ?? "").trim();
+const textOf = (element: Element): string => element.textContent.trim();
 
 /** 項目 1 つを元のリストと同じタグで包んだ HTML。`ol` は `start` を元の番号にする */
 const wrapItem = ({
@@ -113,7 +113,7 @@ const wrapItem = ({
   number: number;
 }) => {
   const tag = list.tagName.toLowerCase();
-  const start = tag === "ol" ? ` start="${number}"` : "";
+  const start = tag === "ol" ? ` start="${String(number)}"` : "";
   return `<${tag}${start}>${item.outerHTML}</${tag}>`;
 };
 
@@ -306,9 +306,7 @@ export const pairCodeLines = ({
   const beforeLines = codeLinesOf(before);
   const afterLines = codeLinesOf(after);
   const text = (line: HTMLElement) =>
-    line.querySelector(".mdmark-code-text")?.textContent ??
-    line.textContent ??
-    "";
+    line.querySelector(".mdmark-code-text")?.textContent ?? line.textContent;
   const aligned = alignLines({
     kinds: lineKinds({
       before: beforeLines.map(text),

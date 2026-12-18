@@ -12,7 +12,7 @@ type RunCall = { command: string; args: string[]; cwd: string };
 /** 呼び出しを記録し、`exitCodeOf` が返却する終了コードを返却する `run` を作る */
 const createRun = (exitCodeOf: (command: string) => number) => {
   const calls: RunCall[] = [];
-  const run = async ({
+  const run = ({
     command,
     args,
     cwd,
@@ -22,7 +22,7 @@ const createRun = (exitCodeOf: (command: string) => number) => {
     cwd: string;
   }): Promise<number> => {
     calls.push({ command, args, cwd });
-    return exitCodeOf(command);
+    return Promise.resolve(exitCodeOf(command));
   };
   return { calls, run };
 };

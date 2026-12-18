@@ -112,7 +112,7 @@ const describeType = (schema: ArgumentSchema): string => {
   }
   if (types.includes("integer")) {
     return schema.minimum !== undefined && schema.maximum !== undefined
-      ? `${schema.minimum} 以上 ${schema.maximum} 以下の整数`
+      ? `${String(schema.minimum)} 以上 ${String(schema.maximum)} 以下の整数`
       : "整数";
   }
   if (types.includes("boolean")) {
@@ -151,7 +151,7 @@ const hasUnknownItem = ({
   return (
     allowed !== undefined &&
     Array.isArray(value) &&
-    value.some((item) => !allowed.includes(item))
+    value.some((item: unknown) => !allowed.some((entry) => entry === item))
   );
 };
 
@@ -168,7 +168,7 @@ const describeTooShort = ({
     Array.isArray(value) &&
     value.length < schema.minItems
   ) {
-    return `${schema.minItems} 件以上の配列`;
+    return `${String(schema.minItems)} 件以上の配列`;
   }
   if (
     schema.minLength !== undefined &&

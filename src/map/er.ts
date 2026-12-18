@@ -141,7 +141,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の erDiagram の記法（\`{テーブル} ||--o{ {テーブル} : "{ラベル}"\` など）で記載してください。`,
+  message: `${String(line + 1)} 行目 \`${raw.trim()}\` を読めません。Mermaid の erDiagram の記法（\`{テーブル} ||--o{ {テーブル} : "{ラベル}"\` など）で記載してください。`,
 });
 
 /** テーブルの `{` の中の列の行を読む（読めなければ `undefined`） */
@@ -332,7 +332,7 @@ const readRelationLine = ({
     if (!reading.groups.some((group) => group.id === name))
       tableOf({ reading, name });
   reading.relations.push({
-    id: `r${reading.relations.length + 1}`,
+    id: `r${String(reading.relations.length + 1)}`,
     ...relation,
   });
   return true;
@@ -510,7 +510,7 @@ export const erToFlowchart = ({
   for (const [id, group] of Object.entries(groups))
     for (const name of group.tables) if (!owner.has(name)) owner.set(name, id);
   // Mermaid の `subgraph` のグループ（補足の分類と同じ ID は補足を優先する）
-  const subgraphs = (er.groups ?? []).filter((group) => !(group.id in groups));
+  const subgraphs = er.groups.filter((group) => !(group.id in groups));
   for (const group of subgraphs)
     for (const name of group.tables)
       if (!owner.has(name)) owner.set(name, group.id);
@@ -553,7 +553,7 @@ export const erToFlowchart = ({
     edges,
     links: {},
     linkLines: {},
-    ...(er.styles === undefined ? {} : { styles: er.styles }),
+    styles: er.styles,
     problems: er.problems,
   };
 };

@@ -32,7 +32,7 @@ export const createMdmark = (
     for (let line = 0; line < BLOCK_COUNT; line += 1) {
       const block = document.createElement("div");
       block.dataset["sourceLine"] = String(line);
-      block.style.height = `${BLOCK_HEIGHT}px`;
+      block.style.height = `${String(BLOCK_HEIGHT)}px`;
       element.append(block);
     }
     return { update, destroy };
@@ -53,10 +53,10 @@ export const createMdmarkModuleUrl = (): string =>
       [
         `export const diffModes = ["blocks"];
 export const mount = ({ el: element }) => {
-  for (let line = 0; line < ${MODULE_BLOCK_COUNT}; line += 1) {
+  for (let line = 0; line < ${String(MODULE_BLOCK_COUNT)}; line += 1) {
     const block = document.createElement("div");
     block.dataset.sourceLine = String(line);
-    block.style.height = "${BLOCK_HEIGHT}px";
+    block.style.height = "${String(BLOCK_HEIGHT)}px";
     element.append(block);
   }
   return { update() {}, destroy() { element.replaceChildren(); } };
@@ -100,7 +100,7 @@ export const nextFrames = async (count = 2): Promise<void> => {
 
 /** 元の行番号 `line` のブロックの先頭が画面の先頭に来る `scrollTop` */
 export const topOfLine = (line: number): number => {
-  const block = document.querySelector(`[data-source-line="${line}"]`);
+  const block = document.querySelector(`[data-source-line="${String(line)}"]`);
   return (block?.getBoundingClientRect().top ?? 0) + scroller().scrollTop;
 };
 

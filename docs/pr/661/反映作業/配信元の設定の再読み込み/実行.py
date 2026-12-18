@@ -3,10 +3,16 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DEVELOP_WORKTREE, call_admin, file_tab_titles, served_tab_titles  # noqa: E402
+from common import (
+    DEVELOP_WORKTREE,
+    as_dict,
+    call_admin,
+    command_path,
+    file_tab_titles,
+    load_json,
+    served_tab_titles,
+)
 
 args = sys.argv[1:]
 dry_run = args == ["--dry-run"]
@@ -16,9 +22,18 @@ if args not in ([], ["--dry-run"]):
     print("前提確認: failed")
     print(f"受け付けない引数: {args}", file=sys.stderr)
     sys.exit(1)
-subprocess.run(["git", "-C", str(DEVELOP_WORKTREE), "fetch", "origin", "--quiet"], check=True)
+subprocess.run(
+    [command_path("git"), "-C", str(DEVELOP_WORKTREE), "fetch", "origin", "--quiet"], check=True
+)
 behind = subprocess.run(
-    ["git", "-C", str(DEVELOP_WORKTREE), "rev-list", "--count", "HEAD..origin/develop"],
+    [
+        command_path("git"),
+        "-C",
+        str(DEVELOP_WORKTREE),
+        "rev-list",
+        "--count",
+        "HEAD..origin/develop",
+    ],
     check=True,
     capture_output=True,
     text=True,
@@ -43,9 +58,10 @@ if dry_run:
 # 適用
 if behind != "0":
     result = subprocess.run(
-        ["git", "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
+        [command_path("git"), "-C", str(DEVELOP_WORKTREE), "merge", "--ff-only", "origin/develop"],
         capture_output=True,
         text=True,
+        check=False,
     )
     if result.returncode != 0:
         print("develop の worktree の最新化: failed")
@@ -57,9 +73,12 @@ if not expected:
     print("nav の有無: failed")
     print("develop の worktree の project-index.yaml に nav がありません", file=sys.stderr)
     sys.exit(1)
-check = json.loads(
-    call_admin(
-        "check_project", {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"}
+check = as_dict(
+    load_json(
+        call_admin(
+            "check_project",
+            {"path": str(DEVELOP_WORKTREE), "storage_type": "disk", "format": "json"},
+        )
     )
 )
 if check.get("violations"):

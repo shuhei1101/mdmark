@@ -76,7 +76,7 @@ const readYaml = async ({
   } catch (error) {
     const reason = error instanceof Error ? error.message.split("\n")[0] : "";
     throw new GlossaryError(
-      `mdmark-style の用語集を読めない: ${path}（${reason}）`,
+      `mdmark-style の用語集を読めない: ${path}（${String(reason)}）`,
     );
   }
 };
@@ -186,7 +186,7 @@ export const loadGlossary = async ({
   const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
   const indexDir = dirOf(indexPath);
   const documents: Record<string, string> = {};
-  for (const doc of index.docs ?? []) {
+  for (const doc of index.docs) {
     try {
       documents[doc.path] = await $.fs.read(
         joinPath({ dir: indexDir, path: doc.path }),

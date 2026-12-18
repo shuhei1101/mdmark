@@ -1,8 +1,11 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
-import type { MdmarkNodeClickDetail } from "../../../src/index.ts";
-import { defined } from "../../../src/shared/narrow.logic.ts";
-import { unchecked } from "../../unchecked.ts";
+import {
+  defined,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../../checked.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -36,7 +39,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -59,12 +64,12 @@ const place = <T extends HTMLElement>(element: T): T => {
 
 /** 図か通知ブロックを描き終えるまで待つ */
 const settled = async (element: HTMLElement): Promise<void> => {
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       element.querySelector('figure.mdmark-diagram[data-diagram="map"]') ??
         element.querySelector(".mdmark-notice"),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
 };
 
 /** 要素の中央をポインターで押す */
@@ -105,7 +110,7 @@ test("test_normal", async () => {
   );
   const ids: string[] = [];
   element.addEventListener("mdmark-node-click", (event) => {
-    ids.push((event as CustomEvent<MdmarkNodeClickDetail>).detail.id);
+    ids.push(event.detail.id);
   });
   element.source = SOURCE;
   element.data = { version: 1, notes: { api: { text: "認証を受け持つ" } } };
@@ -136,13 +141,13 @@ test("test_normal", async () => {
   if (info) {
     await userEvent.hover(info);
   }
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       [...figure.querySelectorAll<HTMLElement>('[role="tooltip"]')].some(
-        (tip) => !tip.hidden && tip.textContent?.includes("認証を受け持つ"),
+        (tip) => !tip.hidden && tip.textContent.includes("認証を受け持つ"),
       ),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
   // 実行: api のノードを押す
   const node = must({
     value: figure.querySelector('.mdmark-diagram-node[data-node="api"]'),
@@ -211,7 +216,9 @@ test("test_error_when_data_invalid", async () => {
       document.createElement("mdmark-map") satisfies MapElement,
     );
     // 実行
-    expect(() => assign(element)).not.toThrow();
+    expect(() => {
+      assign(element);
+    }).not.toThrow();
     await settled(element);
     // 検証
     const notice = element.querySelector(".mdmark-notice");
@@ -319,7 +326,7 @@ const wheelUp = (target: Element): boolean => {
 const zoomPercent = (figure: Element): number =>
   Number.parseFloat(
     must({ value: figure.querySelector(".mdmark-diagram-zoom"), what: "倍率" })
-      .textContent ?? "",
+      .textContent,
   );
 
 // Raw のボタンで図と記法を切り替え、ホイールで拡大・縮小する（正常系（Raw とホイールの拡大））
@@ -346,7 +353,7 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
     what: "Raw のボタン",
   });
   // 検証: 倍率の前の Raw のボタン
-  expect(raw.textContent?.trim()).toMatch(/^Raw/);
+  expect(raw.textContent.trim()).toMatch(/^Raw/);
   expect(
     raw.compareDocumentPosition(
       must({
@@ -357,12 +364,14 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   ).toBeTruthy();
   // 実行・検証: Raw を押す
   raw.click();
-  await vi.waitFor(() => expect(raw.getAttribute("aria-pressed")).toBe("true"));
+  await vi.waitFor(() => {
+    expect(raw.getAttribute("aria-pressed")).toBe("true");
+  });
   const pre = must({
     value: figure.querySelector<HTMLElement>("pre.mdmark-diagram-raw"),
     what: "記法",
   });
-  expect(pre.textContent?.trimEnd()).toBe(SOURCE.trimEnd());
+  expect(pre.textContent.trimEnd()).toBe(SOURCE.trimEnd());
   expect(pre.getBoundingClientRect().height).toBeGreaterThan(0);
   const graphic = figure.querySelector<HTMLElement>(
     '.mdmark-diagram-node[data-node="api"]',
@@ -370,9 +379,9 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   expect(graphic?.getBoundingClientRect().height ?? 0).toBe(0);
   // 実行・検証: もう一度押す
   raw.click();
-  await vi.waitFor(() =>
-    expect(raw.getAttribute("aria-pressed")).toBe("false"),
-  );
+  await vi.waitFor(() => {
+    expect(raw.getAttribute("aria-pressed")).toBe("false");
+  });
   expect(figure.querySelector("pre.mdmark-diagram-raw")).toBeNull();
   expect(
     figure
@@ -386,7 +395,9 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
   });
   const scrollY = window.scrollY;
   const prevented = wheelUp(node);
-  await vi.waitFor(() => expect(zoomPercent(figure)).toBeGreaterThan(100));
+  await vi.waitFor(() => {
+    expect(zoomPercent(figure)).toBeGreaterThan(100);
+  });
   expect(prevented).toBe(true);
   expect(window.scrollY).toBe(scrollY);
   // 実行・検証: raw・wheelZoom を省いた要素
@@ -421,12 +432,6 @@ const MERMAID_WAIT_MS = 60_000;
 /** 配布物が既定で読み込む mermaid の URL の頭 */
 const MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/";
 
-/** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
-type CdpSession = {
-  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
-  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
-};
-
 /** ArrayBuffer を base64 の文字にする */
 const toBase64 = (buffer: ArrayBuffer): string => {
   const bytes = new Uint8Array(buffer);
@@ -440,12 +445,17 @@ const toBase64 = (buffer: ArrayBuffer): string => {
 
 /** jsDelivr の mermaid への要求を、結合テストの開発サーバーが配る同じ版の mermaid に差し替える。返却する関数で差し替えを削除する */
 const serveMermaidLocally = async (): Promise<() => Promise<void>> => {
-  const session = unchecked<CdpSession>(cdp());
+  const session = cdp();
   session.on("Fetch.requestPaused", (params: unknown) => {
-    const { requestId, request } = unchecked<{
-      requestId: string;
-      request: { url: string };
-    }>(params);
+    const { requestId, request } = checked({
+      value: params,
+      is: objectOf({
+        required: {
+          requestId: isString,
+          request: objectOf({ required: { url: isString } }),
+        },
+      }),
+    });
     const rest = request.url.slice(MERMAID_CDN.length);
     void fetch(`/fixtures/mermaid/map/${rest}`)
       .then((response) => response.arrayBuffer())
@@ -486,12 +496,13 @@ test(
       element.options = { unsupported: "mermaid" };
       // 検証
       await vi.waitFor(
-        () =>
+        () => {
           expect(
             element.querySelectorAll(
               "figure.mdmark-diagram svg path.pieCircle",
             ),
-          ).toHaveLength(3),
+          ).toHaveLength(3);
+        },
         { timeout: MERMAID_WAIT_MS },
       );
       expect(element.querySelectorAll("figure.mdmark-diagram")).toHaveLength(1);
@@ -506,8 +517,8 @@ test(
 /** ノード 20 個を一列につないだ縦長の図 */
 const TALL_SOURCE = `flowchart TB\n${Array.from(
   { length: 19 },
-  (...[_, index]) =>
-    `  n${index}[項目 ${index}] --> n${index + 1}[項目 ${index + 1}]`,
+  (...[, index]) =>
+    `  n${String(index)}[項目 ${String(index)}] --> n${String(index + 1)}[項目 ${String(index + 1)}]`,
 ).join("\n")}\n`;
 
 /** 図の枠の中の表示する枠 */
@@ -526,7 +537,7 @@ const zoomTextIn = (element: Element): string =>
       'button[aria-label^="倍率"]',
     ),
     what: "倍率のボタン",
-  }).textContent ?? "";
+  }).textContent;
 
 /** 図の中身に掛かる倍率（`transform` の `scale()`） */
 const stageScaleIn = (element: Element): number =>
@@ -617,7 +628,9 @@ test(
       const before = stageScaleIn(tall);
       tall.style.height = "400px";
       // 検証
-      await vi.waitFor(() => expect(stageScaleIn(tall)).toBeLessThan(before));
+      await vi.waitFor(() => {
+        expect(stageScaleIn(tall)).toBeLessThan(before);
+      });
       expect(zoomTextIn(tall)).toBe("100%");
       expectFits(tall);
       // 実行: 拡大のボタンを押してから高さを 500px に変える
@@ -664,10 +677,11 @@ test(
       pie.options = { fill: true, unsupported: "mermaid" };
       // 検証
       await vi.waitFor(
-        () =>
+        () => {
           expect(
             pie.querySelectorAll("figure.mdmark-diagram svg path.pieCircle"),
-          ).toHaveLength(3),
+          ).toHaveLength(3);
+        },
         { timeout: MERMAID_WAIT_MS },
       );
       await new Promise((resolve) => requestAnimationFrame(resolve));

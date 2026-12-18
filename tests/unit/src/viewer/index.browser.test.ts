@@ -123,7 +123,9 @@ test("test_start_viewer_with_rendered", async () => {
       ?.click();
     // 検証
     expect(article.querySelector("h1")?.textContent).toContain("タイトル");
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(1);
+    });
     expect(writeText).toHaveBeenCalledWith("# タイトル");
   } finally {
     restoreClipboard();

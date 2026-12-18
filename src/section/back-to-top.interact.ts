@@ -80,11 +80,11 @@ export const attachBackToTop = ({
     const { clientWidth, clientHeight } = document.documentElement;
     button.style.setProperty(
       "--mdmark-back-to-top-right",
-      `calc(${clientWidth - area.right}px + var(--mdmark-back-to-top-gap))`,
+      `calc(${String(clientWidth - area.right)}px + var(--mdmark-back-to-top-gap))`,
     );
     button.style.setProperty(
       "--mdmark-back-to-top-bottom",
-      `calc(${clientHeight - area.bottom}px + var(--mdmark-back-to-top-gap))`,
+      `calc(${String(clientHeight - area.bottom)}px + var(--mdmark-back-to-top-gap))`,
     );
     const obstacles = [
       ...document.querySelectorAll<HTMLElement>(`body > ${MINIMAP_SELECTOR}`),
@@ -108,7 +108,7 @@ export const attachBackToTop = ({
       const shifted = rect.left - BACK_TO_TOP_AVOID_GAP_PX;
       button.style.setProperty(
         "--mdmark-back-to-top-right",
-        `${clientWidth - shifted}px`,
+        `${String(clientWidth - shifted)}px`,
       );
       box = { left: shifted - (box.right - box.left), right: shifted };
     }

@@ -1,15 +1,7 @@
 """配布先のリポジトリの docs/rules.yaml を直下の rules.yaml へ移し、rule の相対パスを移した先から辿れる形に直す。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
+import os
 import posixpath
 import re
 import subprocess
@@ -17,6 +9,11 @@ import sys
 from pathlib import Path
 
 import yaml
+from command import command_path
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 # `rule:` の値のうち、相対パスで書かれたものだけを直す（URL・絶対パス・変数参照はそのまま）
 RULE_LINE = re.compile(r"^(\s*-?\s*rule:\s*)(\S.*?)\s*$")
@@ -31,7 +28,7 @@ def relocate(value: str) -> str:
 
 def plan(text: str) -> str:
     """rule の値を直した本文を返す。"""
-    out = []
+    out: list[str] = []
     for line in text.splitlines(keepends=True):
         match = RULE_LINE.match(line)
         if match:
@@ -63,7 +60,9 @@ def main() -> int:
     before = old.read_text(encoding="utf-8")
     after = plan(before)
     sys.stdout.writelines(
-        difflib.unified_diff(before.splitlines(True), after.splitlines(True), str(old), str(new))
+        difflib.unified_diff(
+            before.splitlines(keepends=True), after.splitlines(keepends=True), str(old), str(new)
+        )
     )
     if dry_run:
         print("索引の移動: changed")
@@ -76,7 +75,7 @@ def main() -> int:
         return 1
     print("検証: ok")
     result = subprocess.run(
-        ["git", "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"],
+        [command_path("git"), "-C", str(repo), "mv", "docs/rules.yaml", "rules.yaml"],
         capture_output=True,
         text=True,
     )

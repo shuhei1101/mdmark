@@ -252,10 +252,18 @@ export const attachBand = ({
     )
       return;
     const keys: Record<string, () => void> = {
-      ArrowRight: () => play(nextIndex()),
-      ArrowLeft: () => play(prevIndex()),
-      Home: () => play(0),
-      End: () => play(steps.length - 1),
+      ArrowRight: () => {
+        play(nextIndex());
+      },
+      ArrowLeft: () => {
+        play(prevIndex());
+      },
+      Home: () => {
+        play(0);
+      },
+      End: () => {
+        play(steps.length - 1);
+      },
       Escape: () => {
         if (index !== undefined) stop();
       },

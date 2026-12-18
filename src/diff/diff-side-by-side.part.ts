@@ -75,7 +75,7 @@ export const renderDiffSideBySide = ({
     content: (row: SideBySideRow) => string;
   }): string => {
     const id = escapeHtml(`${idPrefix}-${side}`);
-    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row) => cell(content(row))).join("")}</section>`;
+    return `<section class="mdmark-diff-pair-col" aria-labelledby="${id}" style="--mdmark-diff-pair-rows: ${String(rows.length + 1)}"><div class="mdmark-diff-pair-head" id="${id}">${name}</div>${rows.map((row) => cell(content(row))).join("")}</section>`;
   };
   const label = (name: string): string =>
     `<p class="mdmark-diff-pair-label">${name}</p>`;

@@ -1,4 +1,5 @@
 import { expect, inject, test } from "vitest";
+import { unchecked } from "../../unchecked.ts";
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
 const distUrl = (file: string): string => {
@@ -17,8 +18,8 @@ test("test_normal", async () => {
   });
   document.head.append(link);
   await loaded;
-  const built: { version: () => string } = await import(
-    /* @vite-ignore */ distUrl("index.js")
+  const built: { version: () => string } = unchecked(
+    await import(/* @vite-ignore */ distUrl("index.js")),
   );
   // 実行
   const version = built.version();

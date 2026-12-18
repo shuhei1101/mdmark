@@ -1,27 +1,68 @@
 """配布先のリポジトリから、移した文書の写しと、それを指す索引のエントリを消す。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
 import os
 import shutil
 import sys
 from pathlib import Path
 
+import copies
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import copies
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 # 1 つの配布先で消す写しの想定の上限（移した文書の数）
 MAX_COPIES = len(copies.targets())
+
+
+def show_plan(
+    *,
+    repo: Path,
+    found: list[str],
+    indexes: dict[str, tuple[str, str]],
+    changed_indexes: list[str],
+) -> None:
+    """消すファイルと、書き換える索引の差分を出す。"""
+    for path in found:
+        print(f"消すファイル: {repo / path}")
+    for index in changed_indexes:
+        before, after = indexes[index]
+        sys.stdout.writelines(
+            difflib.unified_diff(
+                before.splitlines(keepends=True),
+                after.splitlines(keepends=True),
+                str(repo / index),
+                str(repo / index),
+            )
+        )
+
+
+def apply(
+    *,
+    repo: Path,
+    found: list[str],
+    indexes: dict[str, tuple[str, str]],
+    changed_indexes: list[str],
+) -> bool:
+    """検証 → 退避 → 削除・書き換え。検証に失敗したら False。"""
+    for index in changed_indexes:
+        try:
+            yaml.safe_load(indexes[index][1])
+        except yaml.YAMLError:
+            print(f"{index} の検証: failed")
+            return False
+    print("検証: ok")
+    backup = copies.backup_dir(repo)
+    for path in [*found, *changed_indexes]:
+        (backup / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(repo / path, backup / path)
+    for path in found:
+        (repo / path).unlink()
+    for index in changed_indexes:
+        (repo / index).write_text(indexes[index][1], encoding="utf-8")
+    return True
 
 
 def main() -> int:
@@ -55,37 +96,12 @@ def main() -> int:
     if not found and not changed_indexes:
         print("写しの削除: skipped")
         return 0
-    for path in found:
-        print(f"消すファイル: {repo / path}")
-    for index in changed_indexes:
-        before, after = indexes[index]
-        sys.stdout.writelines(
-            difflib.unified_diff(
-                before.splitlines(True),
-                after.splitlines(True),
-                str(repo / index),
-                str(repo / index),
-            )
-        )
+    show_plan(repo=repo, found=found, indexes=indexes, changed_indexes=changed_indexes)
     if dry_run:
         print("写しの削除: changed")
         return 0
-    # 適用（検証 → 退避 → 削除・書き換え）
-    for index in changed_indexes:
-        try:
-            yaml.safe_load(indexes[index][1])
-        except yaml.YAMLError:
-            print(f"{index} の検証: failed")
-            return 1
-    print("検証: ok")
-    backup = copies.backup_dir(repo)
-    for path in [*found, *changed_indexes]:
-        (backup / path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(repo / path, backup / path)
-    for path in found:
-        (repo / path).unlink()
-    for index in changed_indexes:
-        (repo / index).write_text(indexes[index][1], encoding="utf-8")
+    if not apply(repo=repo, found=found, indexes=indexes, changed_indexes=changed_indexes):
+        return 1
     print("写しの削除: changed")
     return 0
 

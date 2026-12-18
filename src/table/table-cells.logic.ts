@@ -42,7 +42,7 @@ const mergeWarning = ({
 }): WarningItem => {
   return {
     label,
-    message: `${row + 1} 行目の ${column + 1} 列目は、${reason}。記載した文字のまま描いています。`,
+    message: `${String(row + 1)} 行目の ${String(column + 1)} 列目は、${reason}。記載した文字のまま描いています。`,
   };
 };
 
@@ -193,7 +193,7 @@ export const headerGroupsOf = ({
 }): Array<string | undefined> => {
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
-  return Array.from({ length: columns }, (...[_, column]) => {
+  return Array.from({ length: columns }, (...[, column]) => {
     // 複数の行が覆うときは最も下の行を選ぶ
     for (let row = bottom - 1; row >= 0; row -= 1) {
       const cells = plan.cells[row] ?? [];
@@ -205,7 +205,7 @@ export const headerGroupsOf = ({
           column < start + cell.colspan &&
           row + cell.rowspan - 1 < bottom;
         if (covers) {
-          return `${row}:${start}`;
+          return `${String(row)}:${String(start)}`;
         }
       }
     }

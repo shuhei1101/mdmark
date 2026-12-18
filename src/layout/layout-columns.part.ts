@@ -8,5 +8,5 @@ export const renderLayoutColumns = ({
   const columns = columnsOption
     .map((column) => `<div class="mdmark-layout-column">${column}</div>`)
     .join("");
-  return `<div class="mdmark-layout-columns" data-count="${columnsOption.length}">${columns}</div>`;
+  return `<div class="mdmark-layout-columns" data-count="${String(columnsOption.length)}">${columns}</div>`;
 };

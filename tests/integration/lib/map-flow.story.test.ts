@@ -1,7 +1,8 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
-import { unchecked } from "../../unchecked.ts";
+import { itemsOf } from "../../checked.ts";
+import { valueAt } from "../../value-at.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -99,18 +100,22 @@ test("test_default", async () => {
     expect(box.right).toBeLessThan(lib.right);
     expect(box.bottom).toBeLessThan(lib.bottom);
   }
-  const fills = await page
+  const fills: unknown = await page
     .locator(".map-group")
     .evaluateAll((elements) =>
       Object.fromEntries(
         elements.map((element) => [
-          element.getAttribute("data-group"),
+          element.getAttribute("data-group") ?? "",
           getComputedStyle(element).backgroundColor,
         ]),
       ),
     );
-  expect(fills.read).not.toBe("rgba(0, 0, 0, 0)");
-  expect(fills.read).not.toBe(fills.place);
+  expect(valueAt({ value: fills, path: ["read"] })).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(valueAt({ value: fills, path: ["read"] })).not.toBe(
+    valueAt({ value: fills, path: ["place"] }),
+  );
   await expect(page.locator(".mdmark-diagram-legend li").count()).resolves.toBe(
     0,
   );
@@ -907,17 +912,17 @@ test("test_shared_side", async () => {
       }),
     );
   // 同じノードの同じ辺の端（hub の同じ x か同じ y に並ぶ端）をまとめ、2 本以上の辺ごとに確かめる
-  const hubEnds = unchecked<Array<[number, number]>>(
-    ends.flatMap((wire) => [
+  const hubEnds = ends
+    .flatMap((wire) => [
       ...(wire.id.startsWith("hub->") ? [wire.start] : []),
       ...(wire.id.endsWith("->hub") ? [wire.end] : []),
-    ]),
-  );
+    ])
+    .map((point) => itemsOf({ list: point, count: 2 }));
   expect(hubEnds).toHaveLength(6);
   const sides = new Map<string, number[]>();
   for (const [x, y] of hubEnds) {
-    sides.set(`y${y}`, [...(sides.get(`y${y}`) ?? []), x]);
-    sides.set(`x${x}`, [...(sides.get(`x${x}`) ?? []), y]);
+    sides.set(`y${String(y)}`, [...(sides.get(`y${String(y)}`) ?? []), x]);
+    sides.set(`x${String(x)}`, [...(sides.get(`x${String(x)}`) ?? []), y]);
   }
   const shared = [...sides.values()].filter((along) => along.length >= 2);
   // 相手に向いた辺が同じ線（遠い相手は左右の辺へ出る）は、端が辺の中点 1 か所に集まらない
@@ -1108,9 +1113,9 @@ test("test_long_wire_label", async () => {
     .evaluateAll((labels) =>
       labels.map((label) => {
         const wire = label.getAttribute("data-wire") ?? "";
-        const path = document.querySelector(
+        const path = document.querySelector<SVGPathElement>(
           `path.mdmark-diagram-wire[data-wire="${CSS.escape(wire)}"]`,
-        ) as SVGPathElement | null;
+        );
         const box = label.getBoundingClientRect();
         const line = path?.getBoundingClientRect();
         return {

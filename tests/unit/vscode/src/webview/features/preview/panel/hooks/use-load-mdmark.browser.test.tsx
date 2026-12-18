@@ -35,9 +35,13 @@ test("test_use_load_mdmark_when_loaded", async () => {
   const mdmark = { mount: vi.fn() };
   const handlersOf = callbacks();
   // 実行
-  renderHook(() =>
-    useLoadMdmark({ distJs: DIST_JS, load: async () => mdmark, ...handlersOf }),
-  );
+  renderHook(() => {
+    useLoadMdmark({
+      distJs: DIST_JS,
+      load: () => Promise.resolve(mdmark),
+      ...handlersOf,
+    });
+  });
   // 検証
   await vi.waitFor(() => {
     expect(handlersOf.onLoaded).toHaveBeenCalledWith(mdmark);
@@ -53,13 +57,13 @@ test("test_use_load_mdmark_when_failed", async ({ worker }) => {
   const { useLoadMdmark } = await loadHook();
   const handlersOf = callbacks();
   // 実行
-  renderHook(() =>
+  renderHook(() => {
     useLoadMdmark({
       distJs: DIST_JS,
       load: () => Promise.reject(new TypeError("Failed to fetch")),
       ...handlersOf,
-    }),
-  );
+    });
+  });
   // 検証
   await vi.waitFor(() => {
     expect(handlersOf.onFailed).toHaveBeenCalledWith("versionMissing");
@@ -78,18 +82,19 @@ test("test_use_load_mdmark_when_unmounted", async () => {
     new Promise<{ mount: () => void }>((resolve) => {
       resolveLoad = resolve;
     });
-  const { unmount } = renderHook(() =>
+  const { unmount } = renderHook(() => {
     useLoadMdmark({
       distJs: DIST_JS,
       load: unchecked<never>(load),
       ...handlersOf,
-    }),
-  );
+    });
+  });
   // 実行
   unmount();
-  await act(async () => {
+  await act(() => {
     resolveLoad({ mount: () => undefined });
     vi.advanceTimersByTime(LOADING_DELAY_MS);
+    return Promise.resolve();
   });
   // 検証
   expect(handlersOf.onLoaded).not.toHaveBeenCalled();

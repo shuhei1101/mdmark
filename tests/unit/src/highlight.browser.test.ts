@@ -61,16 +61,16 @@ const createRoot = (): HTMLElement => {
 /** 本体と言語のモジュールを返却し、`failing` の URL は拒否する読み込みの関数を作る */
 const createImport = (failing: Record<string, Error> = {}) => {
   const hljs = core.newInstance();
-  return vi.fn<SyntaxImport>(async (url) => {
+  return vi.fn<SyntaxImport>((url) => {
     const error = failing[url];
     if (error) {
-      throw error;
+      return Promise.reject(error);
     }
     if (url.endsWith("/core.min.js")) {
-      return { default: hljs };
+      return Promise.resolve({ default: hljs });
     }
     const name = /\/([a-z]+)\.min\.js$/.exec(url)?.[1] ?? "yaml";
-    return { default: LANGUAGES[name] };
+    return Promise.resolve({ default: LANGUAGES[name] });
   });
 };
 
@@ -208,7 +208,7 @@ test("test_highlight_code_blocks_when_cached", async () => {
   const { highlightCodeBlocks } = await loadHighlight();
   const first = createRoot();
   const second = createRoot();
-  const modules = new Map();
+  const modules = new Map<string, ReturnType<SyntaxImport>>();
   const importModule = createImport();
   // 実行
   for (const root of [first, second]) {

@@ -1,24 +1,19 @@
 """配布先のリポジトリで、3 つのエージェントに割り当てた資料を planner・tester へ割り当て直し、3 つのエージェントの設定を削除する。"""
 
-from __future__ import annotations
-
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
 import difflib
+import os
 import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import cast
 
+import follow
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import follow
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 
 def _reassigned(names: list[str]) -> list[str]:
@@ -28,14 +23,17 @@ def _reassigned(names: list[str]) -> list[str]:
 
 def verify(before: str, after: str) -> bool:
     """書き換えた後の本文が読め、エージェント名の割り当て直しのほかは変わっていないかを返す。"""
-    old_docs = (yaml.safe_load(before) or {}).get("docs") or []
-    new_docs = (yaml.safe_load(after) or {}).get("docs") or []
+    old_docs = follow.as_list(follow.as_dict(cast("object", yaml.safe_load(before))).get("docs"))
+    new_docs = follow.as_list(follow.as_dict(cast("object", yaml.safe_load(after))).get("docs"))
     # 資料の数が同じで、各資料の割り当て以外の値と、割り当てを割り当て直した結果が一致すること
     if len(old_docs) != len(new_docs):
         return False
     keys = ("full_text", "index_only")
     for old, new in zip(old_docs, new_docs, strict=True):
-        expected = {k: _reassigned(v) if k in keys and v else v for k, v in old.items()}
+        expected = {
+            k: _reassigned([str(name) for name in follow.as_list(v)]) if k in keys and v else v
+            for k, v in follow.as_dict(old).items()
+        }
         if expected != new:
             return False
     return True
@@ -64,7 +62,11 @@ def main() -> int:
         print(f"消すファイル: {repo / name}")
     sys.stdout.writelines(
         difflib.unified_diff(
-            before.splitlines(True), after.splitlines(True), str(path), str(path), n=1
+            before.splitlines(keepends=True),
+            after.splitlines(keepends=True),
+            str(path),
+            str(path),
+            n=1,
         )
     )
     if dry_run:

@@ -1,7 +1,6 @@
-import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:net";
 import { afterEach, expect, test } from "vitest";
-import { unchecked } from "../../../unchecked.ts";
+import { portOf } from "../../../checked.ts";
 
 /** ポートの確認を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPort = () => import("../../../../src/plugin/port.ts");
@@ -13,12 +12,14 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve();
+          }),
+        ),
+    ),
   );
 });
 
@@ -27,15 +28,19 @@ const listen = async (): Promise<number> => {
   const server = createServer();
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return unchecked<AddressInfo>(server.address()).port;
+  return portOf(server);
 };
 
 /** 空いたポートを取って閉じ、待ち受けていないポートを返却する */
 const closedPort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  const port = portOf(server);
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 

@@ -26,7 +26,9 @@ const runInherited: RunCommand = ({ command, args, cwd }) =>
   new Promise((...[resolve, reject]) => {
     const child = spawn(command, args, { cwd, stdio: "inherit" });
     child.on("error", reject);
-    child.on("close", (code) => resolve(code ?? 1));
+    child.on("close", (code) => {
+      resolve(code ?? 1);
+    });
   });
 
 /** `tools/eslint/` の ESLint が無ければ入れてから起動し、終了コードを返却する */

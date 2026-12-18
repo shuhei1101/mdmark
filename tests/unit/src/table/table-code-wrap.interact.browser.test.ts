@@ -19,7 +19,7 @@ afterEach(() => {
 const alnum = (count: number): string =>
   Array.from(
     { length: count },
-    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+    (...[, i]) => "abcdefghij0123456789"[i % 20],
   ).join("");
 
 /** `/` で区切った 120 文字のパス（`/` と `/` の間は 8〜12 文字） */
@@ -34,7 +34,7 @@ const tableWith = (code: string): string =>
 /** 区切った部分の `span` ごとのコードポイントの数 */
 const partLengths = (root: HTMLElement): number[] =>
   [...root.querySelectorAll(".mdmark-code-wrap-part")].map(
-    (part) => [...(part.textContent ?? "")].length,
+    (part) => Array.from(part.textContent).length,
   );
 
 // 表のセルの長い行内のコードだけを区切る（正常系）

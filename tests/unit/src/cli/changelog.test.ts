@@ -13,7 +13,7 @@ const row = ({
   pr: number;
   change: string;
 }): string => {
-  return `| ${version} | [#${pr}](https://github.com/shuhei1101/mdmark/blob/${version}/dev/pr/${pr}/README.md) | ${change} |`;
+  return `| ${version} | [#${String(pr)}](https://github.com/shuhei1101/mdmark/blob/${version}/dev/pr/${String(pr)}/README.md) | ${change} |`;
 };
 
 // 範囲のバージョンの行だけを表の並びで返却する（正常系）

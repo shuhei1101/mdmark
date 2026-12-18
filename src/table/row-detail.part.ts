@@ -27,9 +27,9 @@ export const renderRowDetail = ({
 }): { row: string; toggle: string } => {
   const hidden = toggle && !open ? " hidden" : "";
   return {
-    row: `<tr class="mdmark-row-detail" data-row="${row}" id="${escapeHtml(id)}"${hidden}><td colspan="${columns}">${body}</td></tr>`,
+    row: `<tr class="mdmark-row-detail" data-row="${String(row)}" id="${escapeHtml(id)}"${hidden}><td colspan="${String(columns)}">${body}</td></tr>`,
     toggle: toggle
-      ? `<button class="mdmark-row-toggle" type="button" aria-expanded="${open}" aria-controls="${escapeHtml(id)}" aria-label="「${escapeHtml(label)}」の詳細"></button>`
+      ? `<button class="mdmark-row-toggle" type="button" aria-expanded="${String(open)}" aria-controls="${escapeHtml(id)}" aria-label="「${escapeHtml(label)}」の詳細"></button>`
       : "",
   };
 };

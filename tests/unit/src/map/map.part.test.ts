@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import { unchecked } from "../../../unchecked.ts";
+import { itemsOf } from "../../../checked.ts";
 import {
   findTag,
   findTags,
@@ -174,7 +174,7 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
     "x",
     "y",
   ]);
-  const [one, two, three] = unchecked<[string, string, string]>(bands);
+  const [one, two, three] = itemsOf({ list: bands, count: 3 });
   expect(two).toContain('tabindex="0"');
   expect(two).toContain('role="button"');
   expect(two).toMatch(/aria-label="[^"]+"/);
@@ -710,14 +710,14 @@ test("test_render_map_sequence_when_self_message", async () => {
   const wireOf = (message: number) =>
     html.match(
       new RegExp(
-        `<path class="mdmark-diagram-wire[^"]*"[^>]* data-message="${message}" d="([^"]+)"`,
+        `<path class="mdmark-diagram-wire[^"]*"[^>]* data-message="${String(message)}" d="([^"]+)"`,
       ),
     )?.[1] ?? "";
   const labelOf = (message: number) => {
     const style =
       html.match(
         new RegExp(
-          `<span class="mdmark-diagram-label[^"]*" data-message="${message}" style="left:([-\\d.]+)px;top:([-\\d.]+)px"`,
+          `<span class="mdmark-diagram-label[^"]*" data-message="${String(message)}" style="left:([-\\d.]+)px;top:([-\\d.]+)px"`,
         ),
       ) ?? [];
     return { left: Number(style[1]), top: Number(style[2]) };
@@ -1393,7 +1393,7 @@ const erTextBoxes = async (
     const shift = { middle: width / 2, end: width }[anchor ?? ""] ?? 0;
     const left = Number(x) - shift;
     return {
-      name: `${className} ${value} (${x}, ${y})`,
+      name: `${String(className)} ${String(value)} (${String(x)}, ${String(y)})`,
       left,
       right: left + width,
       top: Number(y) - (label ? MAP_ER.labelLine : MAP_ER.cardinalityLine),
@@ -1960,14 +1960,15 @@ const atSide = ({
   side: "top" | "right" | "bottom" | "left";
 }) => {
   if (!point || !rect) return false;
-  const expected = unchecked<[number, number]>(
-    {
+  const expected = itemsOf({
+    list: {
       top: [rect.x + rect.w / 2, rect.y],
       right: [rect.x + rect.w, rect.y + rect.h / 2],
       bottom: [rect.x + rect.w / 2, rect.y + rect.h],
       left: [rect.x, rect.y + rect.h / 2],
     }[side],
-  );
+    count: 2,
+  });
   return (
     Math.abs(point[0] - expected[0]) < 1 && Math.abs(point[1] - expected[1]) < 1
   );
@@ -2029,7 +2030,7 @@ test("test_rewire_map_architecture", async () => {
     const previous: [number, number] = defined(r2[index]);
     expect(
       crossesRect({ segment: [point, previous], rect: api }),
-      `r2 の ${index + 1} 本目の区間`,
+      `r2 の ${String(index + 1)} 本目の区間`,
     ).toBe(false);
   }
 });
@@ -2140,7 +2141,10 @@ test("test_render_map_c4_diagram", async () => {
     ["company", "自社［Enterprise］"],
     ["shop", "通販［Software System］"],
   ]) {
-    const group = outerHtml({ html: part.html, needle: `data-group="${id}"` });
+    const group = outerHtml({
+      html: part.html,
+      needle: `data-group="${String(id)}"`,
+    });
     expect(group).toMatch(/class="map-group[^"]*map-c4-boundary/);
     expect(plainText(group)).toContain(title);
   }
@@ -2709,7 +2713,8 @@ test("test_rewire_map_er_when_near_side", async () => {
   const { rewireMapEr } = await loadParts();
   const { ER, ER_DATA } = await import("../../helpers/map.ts");
   const er = parseErDiagram(ER);
-  const groups = JSON.parse(ER_DATA).groups;
+  const { parseMapData } = await import("../../../../src/map/data.ts");
+  const { groups } = parseMapData(ER_DATA).data;
   const tables = er.tables.map((table) => ({
     name: table.name,
     columns: table.columns,
@@ -2823,7 +2828,7 @@ const mermaidFlowArgs = async (source: string) => {
   const wireIds = chart.edges.map((edge) => edge.id);
   const wires = Object.fromEntries(
     Object.entries(chart.styles.wires).map(([index, style]) => [
-      wireIds[Number(index)],
+      wireIds[Number(index)] ?? "",
       style,
     ]),
   );

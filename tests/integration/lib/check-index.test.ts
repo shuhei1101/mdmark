@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type { MdmarkIndexIssue } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 
 type Built = {
   checkIndex: (input: {
@@ -16,7 +17,7 @@ type Built = {
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
-  return await import(url);
+  return unchecked(await import(url));
 };
 
 /** 用語集の表を 1 つ持つ本文。`rows` は `[用語, 意味]` の並びで、最初の行が 5 行目になる */

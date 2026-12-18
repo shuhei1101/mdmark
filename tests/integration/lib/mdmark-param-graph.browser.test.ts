@@ -1,7 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkParamChangeDetail } from "../../../src/index.ts";
-import { unchecked } from "../../unchecked.ts";
+import { recordAt } from "../../value-at.ts";
 
 /** 操作できる部品のカスタム要素のプロパティ */
 type ParamElement = HTMLElement & { definition?: unknown };
@@ -28,7 +28,9 @@ const loadBuilt = async (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -61,7 +63,7 @@ const rateDefinition = (): Record<string, unknown> => ({
     y: { label: "反応（%）", min: 0, max: 100, step: 25 },
   },
   table: Object.fromEntries(
-    Array.from({ length: 11 }, (...[_, value]) => [
+    Array.from({ length: 11 }, (...[, value]) => [
       String(value),
       [0, value * 5, value * 10],
     ]),
@@ -71,17 +73,17 @@ const rateDefinition = (): Record<string, unknown> => ({
 /** 描いた <mdmark-param-graph> と、届いた値の変更の記録 */
 const drawParam = async () => {
   await loadBuilt();
-  const element = place(
-    unchecked<ParamElement>(document.createElement("mdmark-param-graph")),
+  const element = place<ParamElement>(
+    document.createElement("mdmark-param-graph"),
   );
   const changes: MdmarkParamChangeDetail[] = [];
   element.addEventListener("mdmark-param-change", (event) => {
-    changes.push((event as CustomEvent<MdmarkParamChangeDetail>).detail);
+    changes.push(event.detail);
   });
   element.definition = rateDefinition();
-  await vi.waitFor(() =>
-    expect(element.querySelector('input[type="range"]')).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector('input[type="range"]')).not.toBeNull();
+  });
   return { element, changes };
 };
 
@@ -117,20 +119,20 @@ test("test_normal", async () => {
 test("test_error_when_definition_invalid", async () => {
   // 準備
   await loadBuilt();
-  const element = place(
-    unchecked<ParamElement>(document.createElement("mdmark-param-graph")),
+  const element = place<ParamElement>(
+    document.createElement("mdmark-param-graph"),
   );
   const definition = rateDefinition();
-  const table = { ...unchecked<Record<string, unknown>>(definition["table"]) };
+  const table = { ...recordAt({ value: definition, path: ["table"] }) };
   delete table["10"];
   // 実行
   expect(() => {
     element.definition = { ...definition, table };
   }).not.toThrow();
   // 検証
-  await vi.waitFor(() =>
-    expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
-  );
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+  });
   expect(element.querySelector(".mdmark-notice")?.textContent).toContain(
     "この図を表示できません",
   );

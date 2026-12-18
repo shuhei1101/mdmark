@@ -51,7 +51,9 @@ test("test_use_scroll_sync", async () => {
   const { mdmark } = createMdmark();
   const view = createDocumentView({ root, mdmark: unchecked<never>(mdmark) });
   view.attach(element);
-  renderHook(() => useScrollSync({ view, api }));
+  renderHook(() => {
+    useScrollSync({ view, api });
+  });
   // 実行: 描く前のスクロールの通知
   window.dispatchEvent(new Event("scroll"));
   await nextFrames();

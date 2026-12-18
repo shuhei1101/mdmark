@@ -59,7 +59,7 @@ const measure = (page: Page) =>
         id: button.dataset["actionId"],
         label: button.getAttribute("aria-label"),
         title: button.getAttribute("title"),
-        text: button.textContent ?? "",
+        text: button.textContent,
         svgHidden:
           button.querySelector("svg")?.getAttribute("aria-hidden") ?? null,
         borderColor: style.borderTopColor,

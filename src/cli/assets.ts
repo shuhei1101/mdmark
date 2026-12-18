@@ -82,7 +82,7 @@ const lineFinder = (
   lineOf: (offset: number) => number;
 } => {
   const lineStarts = [0];
-  for (const [index, char] of [...markdown].entries()) {
+  for (const [index, char] of Array.from(markdown).entries()) {
     if (char === "\n") {
       lineStarts.push(index + 1);
     }
@@ -169,7 +169,7 @@ const tokenSources = (
   token: Token,
 ): Array<{ src: string; kind: AssetRef["kind"] }> => {
   const children = token.children ?? [];
-  const sources = children.flatMap((...[_, position]) =>
+  const sources = children.flatMap((...[, position]) =>
     childSources({ children, position }),
   );
   if (token.type === "html_block") {
@@ -310,7 +310,7 @@ const copyTargetOf = ({
   const stem = basename(file, extension);
   let name = `external/${stem}${extension}`;
   for (let count = 1; used.has(name); count += 1) {
-    name = `external/${stem}-${count}${extension}`;
+    name = `external/${stem}-${String(count)}${extension}`;
   }
   return name;
 };

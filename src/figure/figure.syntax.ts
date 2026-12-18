@@ -159,7 +159,7 @@ const figureTarget = ({
 
 /** `#fig-{ID}` のリンクの ID を取り出す */
 const referencedId = (value: unknown): string | undefined => {
-  const href = String(value ?? "");
+  const href = typeof value === "string" ? value : "";
   if (!href.startsWith(FIGURE_HREF_PREFIX)) {
     return undefined;
   }
@@ -203,7 +203,7 @@ const rewriteReferences = ({
       continue;
     }
     const text = new state.Token("text", "", 0);
-    text.content = `${figure.kind === "image" ? "図" : "表"} ${figure.number}`;
+    text.content = `${figure.kind === "image" ? "図" : "表"} ${String(figure.number)}`;
     children.splice(index + 1, close - index - 1, text);
   }
   return broken;
@@ -280,7 +280,7 @@ const wrapFigure = ({
           image: target.image,
           extra: {
             ...(figureId === undefined ? {} : { id: `fig-${figureId}` }),
-            label: `図 ${number}`,
+            label: `図 ${String(number)}`,
           },
           state,
         }),

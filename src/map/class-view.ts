@@ -67,7 +67,7 @@ export const attachMapClass = ({
             .overrides;
         },
         collapsibles: [...classIds],
-        collapsedTag: (space) => `クラス ${classesUnder(space)} 件`,
+        collapsedTag: (space) => `クラス ${String(classesUnder(space))} 件`,
         render: (flowArgs) => {
           const inputs = classPartInputs({
             diagram,

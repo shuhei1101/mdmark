@@ -159,7 +159,7 @@ const paintCode = ({
 }): void => {
   const texts = [...code.querySelectorAll<HTMLElement>(".mdmark-code-text")];
   if (texts.length === 0) {
-    code.innerHTML = hljs.highlight(code.textContent ?? "", {
+    code.innerHTML = hljs.highlight(code.textContent, {
       language,
       ignoreIllegals: true,
     }).value;
@@ -168,7 +168,7 @@ const paintCode = ({
   const lines = highlightLines({
     hljs,
     language,
-    lines: texts.map((text) => text.textContent ?? ""),
+    lines: texts.map((text) => text.textContent),
   });
   for (const [index, text] of texts.entries()) {
     text.innerHTML = lines[index] ?? "";

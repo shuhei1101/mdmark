@@ -61,7 +61,7 @@ test("test_attach_map_when_collapse", async () => {
   // 検証
   const details = root.querySelector("details");
   expect(details?.hasAttribute("open")).toBe(false);
-  expect(details?.querySelector("summary")?.textContent?.trim()).toBe("全体");
+  expect(details?.querySelector("summary")?.textContent.trim()).toBe("全体");
   expect(details?.querySelector('figure[data-diagram="map"]')).not.toBeNull();
 });
 

@@ -2,8 +2,16 @@ import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
 import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
-import { defined } from "../../../../src/shared/narrow.logic.ts";
+import {
+  arrayOf,
+  defined,
+  isNumber,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
+import { valueAt } from "../../../value-at.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -239,10 +247,17 @@ test("test_attach_map_flow_when_follow", async () => {
   const { zoomControlOf } = await import(
     "../../../../src/shared/zoom.interact.ts"
   );
-  const handle = unchecked<{
-    follow: (nodes: string[]) => void;
-    resumeFollow: () => void;
-  }>(handles.at(-1));
+  const handle = checked({
+    value: handles.at(-1),
+    is: (
+      value: unknown,
+    ): value is {
+      follow: (nodes: string[]) => void;
+      resumeFollow: () => void;
+    } =>
+      typeof valueAt({ value, path: ["follow"] }) === "function" &&
+      typeof valueAt({ value, path: ["resumeFollow"] }) === "function",
+  });
   const viewport = root.querySelector(
     ".mdmark-diagram-viewport",
   ) as HTMLElement;
@@ -436,11 +451,12 @@ test("test_attach_map_flow_when_crowded", async () => {
         | undefined
     )?.spread,
   ).toBe(16);
-  const first = unchecked<{
-    wires: Array<{ id: string }>;
-  }>(layoutMap.mock.results[1]?.value)?.wires[0]?.id;
+  const first = valueAt({
+    value: layoutMap.mock.results[1]?.value,
+    path: ["wires", 0, "id"],
+  });
   const band = root.querySelector(
-    `.map-wire-hit[data-wire="${CSS.escape(first ?? "")}"] .map-wire-hit-segment`,
+    `.map-wire-hit[data-wire="${CSS.escape(typeof first === "string" ? first : "")}"] .map-wire-hit-segment`,
   );
   // 印の点の区間（3,3）〜（3,7）を幅 14px で囲む帯
   expect(
@@ -469,17 +485,31 @@ const placeContent = ({
   selector: string;
   margins: { above: number; below: number };
 }) => {
-  const original = Element.prototype.getBoundingClientRect;
+  // 差し替える前の getBoundingClientRect（差し替えた後に prototype から呼ぶと差し替えた関数になる）
+  const original: unknown = Reflect.get(
+    Element.prototype,
+    "getBoundingClientRect",
+  );
+  const rectOf = (element: Element): DOMRect => {
+    const rect: unknown =
+      typeof original === "function"
+        ? Reflect.apply(original, element, [])
+        : undefined;
+    if (!(rect instanceof DOMRect)) {
+      throw new TypeError("getBoundingClientRect が DOMRect を返却しない");
+    }
+    return rect;
+  };
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
-      const rect = original.call(this);
+      const rect = rectOf(this);
       const node = this.parentElement;
       if (!node?.matches(selector)) return rect;
       const children = inFlowChildren(node);
       const first = children[0] === this;
       const last = children.at(-1) === this;
       if (!first && !last) return rect;
-      const box = original.call(node);
+      const box = rectOf(node);
       const nodeStyle = getComputedStyle(node);
       const style = getComputedStyle(this);
       const innerTop =
@@ -501,17 +531,19 @@ const placeContent = ({
   );
 };
 
-type Placed = Array<{ id: string; h: number }>;
 type Overrides = Record<string, { size?: { h: number } | undefined }>;
 
 /** 1 回目の配置の結果のノードかグループの高さと、2 回目の配置に指定した大きさの上書きの高さ */
 const measuredHeights = async (id: string) => {
   const layout = await loadLayout();
   const { results, calls } = vi.mocked(layout.layoutMap).mock;
-  const first: {
-    nodes: Placed;
-    groups: Placed;
-  } = results[0]?.value ?? { nodes: [], groups: [] };
+  const isPlaced = arrayOf(
+    objectOf({ required: { id: isString, h: isNumber } }),
+  );
+  const first = checked({
+    value: results[0]?.value ?? { nodes: [], groups: [] },
+    is: objectOf({ required: { nodes: isPlaced, groups: isPlaced } }),
+  });
   const second: {
     overrides: Overrides;
   } = calls[1]?.[0]?.options ?? { overrides: {} };
@@ -562,7 +594,7 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
     function (this: Element) {
       return this.matches('[data-node="mount"]')
         ? (this as HTMLElement).clientHeight
-        : unchecked<number>(original.get?.call(this));
+        : Number(original.get?.call(this));
     },
   );
   // 実行
@@ -662,7 +694,9 @@ test("test_attach_map_flow_when_kind_row_hidden", async () => {
   style.textContent =
     ".mdmark-diagram-node-hit { position: absolute; } .mdmark-diagram-node-kind { display: none; }";
   document.head.append(style);
-  onTestFinished(() => style.remove());
+  onTestFinished(() => {
+    style.remove();
+  });
   placeContent({
     selector: ".mdmark-diagram-node",
     margins: { above: 0, below: -2 },
@@ -770,7 +804,7 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
     CanvasRenderingContext2D.prototype,
     "measureText",
   ).mockImplementation((text: string) =>
-    unchecked<TextMetrics>({ width: [...text].length * 20 }),
+    unchecked<TextMetrics>({ width: Array.from(text).length * 20 }),
   );
   resolveReady(document.fonts);
   await ready;
@@ -845,7 +879,7 @@ test("test_attach_map_flow_when_changes", async () => {
   expect(node("data")?.querySelector(".mdmark-map-change")).toBeNull();
   const warnings = [...root.querySelectorAll(".mdmark-syntax-warning li")];
   expect(
-    warnings.filter((item) => item.textContent?.includes("changes.data")),
+    warnings.filter((item) => item.textContent.includes("changes.data")),
   ).toHaveLength(1);
   const name = node("frame")?.querySelector<HTMLElement>(
     ".mdmark-diagram-node-name",
@@ -985,8 +1019,7 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   const root = createRootFromHtml(
     renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
   );
-  const doc = (root.querySelector<HTMLElement>(".mdmark") ??
-    root) as HTMLElement;
+  const doc = root.querySelector<HTMLElement>(".mdmark") ?? root;
   doc.style.setProperty("--mdmark-map-packet-gray", "rgb(1, 2, 3)");
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(

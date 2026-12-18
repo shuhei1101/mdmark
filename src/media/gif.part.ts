@@ -10,7 +10,7 @@ export const renderGifToggle = ({
   paused: boolean;
 }): string => {
   const label = paused ? "GIF を再生" : "GIF を停止";
-  return `<button class="mdmark-gif-toggle" type="button" aria-pressed="${paused}" aria-label="${label}" title="${label}"><span class="mdmark-gif-icon-pause">${iconSvg("pause")}</span><span class="mdmark-gif-icon-play">${iconSvg("play")}</span></button>`;
+  return `<button class="mdmark-gif-toggle" type="button" aria-pressed="${String(paused)}" aria-label="${label}" title="${label}"><span class="mdmark-gif-icon-pause">${iconSvg("pause")}</span><span class="mdmark-gif-icon-play">${iconSvg("play")}</span></button>`;
 };
 
 /** GIF の HTML を返却する（Storybook の外観。`mount` は描いた `img` を包んで同じ構造にする） */

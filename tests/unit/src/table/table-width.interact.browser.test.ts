@@ -44,7 +44,7 @@ const CONTENT_TABLE = [
   "| --- | --- | --- | --- | --- | --- |",
   ...[1, 2, 3].map(
     (no) =>
-      `| ${no} | \`badge:対応中\` | 2026-11-0${no} | ${wide(6)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(120)} |`,
+      `| ${String(no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${wide(6)} | ${wide(10)}<br>${wide(8)}<br>${wide(6)} | ${wide(120)} |`,
   ),
   "",
   "<!-- /table -->",
@@ -60,7 +60,7 @@ const setRootWidth = ({
   width: number;
 }): void => {
   root.style.boxSizing = "border-box";
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
 };
 
 /** 描いた表の囲み・表・包む要素・最下段の見出しのセルを返却する */
@@ -117,7 +117,11 @@ const expectedWidth = ({
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
 const nextFrames = (): Promise<void> =>
   new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
   });
 
 /** 見出しのセルの `--mdmark-auto-width` を数で返却する（無ければ `NaN`） */
@@ -165,12 +169,12 @@ test("test_measure_columns_when_rows_limited", async () => {
   // 準備
   addStyles();
   const { measureColumns, MEASURE_ROWS } = await loadTableWidth();
-  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (...[_, index]) =>
+  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (...[, index]) =>
     index === MEASURE_ROWS ? `| ${wide(60)} |` : "| あ |",
   );
   const { root } = createRoot(["| 列 |", "| --- |", ...rows, ""].join("\n"));
   const { table, headCells } = tableParts(root);
-  const lastCell = table.tBodies[0]?.rows[MEASURE_ROWS]?.cells[0];
+  const lastCell = table.tBodies[0]?.rows.item(MEASURE_ROWS)?.cells[0];
   if (!lastCell) {
     throw new Error("201 行目のセルが無い");
   }
@@ -679,7 +683,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
 const plainTable = (count: number): string => {
   const columns = Array.from(
     { length: count },
-    (...[_, index]) => `列 ${index + 1}`,
+    (...[, index]) => `列 ${String(index + 1)}`,
   );
   const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
   return [
@@ -732,7 +736,7 @@ const insertHeadTools = (headCells: HTMLTableCellElement[]): void => {
     cell.innerHTML = renderTableTools({
       id: "t",
       column,
-      label: cell.textContent?.trim() ?? "",
+      label: cell.textContent.trim(),
       features: ["sort", "pin", "resize"],
     }).header;
   });
@@ -956,7 +960,7 @@ test("test_attach_auto_column_widths_when_content_width", async () => {
   });
   const contentWidth = (cell: HTMLElement | undefined): string =>
     cell?.style.getPropertyValue("--mdmark-column-content-width") ?? "";
-  expect(contentWidth(headCells[0])).toBe(`${measure0?.longest}px`);
+  expect(contentWidth(headCells[0])).toBe(`${String(measure0?.longest)}px`);
   expect(Number.parseFloat(contentWidth(headCells[1]))).toBeGreaterThanOrEqual(
     measure1?.longestWord ?? Number.POSITIVE_INFINITY,
   );
@@ -1223,7 +1227,7 @@ test("test_measure_columns_when_code_wrapped", async () => {
   const { wrapTableCodes } = await loadCodeWrap();
   const code = Array.from(
     { length: 120 },
-    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+    (...[, i]) => "abcdefghij0123456789"[i % 20],
   ).join("");
   const { root } = createRoot(
     ["| コード |", "| --- |", `| \`${code}\` |`, ""].join("\n"),

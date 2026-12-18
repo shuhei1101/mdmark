@@ -3,10 +3,8 @@
 
 import shutil
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_client import ADMIN_MCP, SETTINGS, call_tool, result_text  # noqa: E402
+from mcp_client import ADMIN_MCP, SETTINGS, call_tool, result_text
 
 BACKUP = SETTINGS.with_name("settings.yaml.pr254.bak")
 

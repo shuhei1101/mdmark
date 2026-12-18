@@ -78,7 +78,7 @@ const renumberIds = ({
         return;
       }
       const oldId = tip.id;
-      const newId = `mdmark-term-${base}-${i}`;
+      const newId = `mdmark-term-${String(base)}-${String(i)}`;
       renameReferences({ term, oldId, newId });
       tip.id = newId;
       const meaning = tip.querySelector<HTMLElement>(
@@ -93,7 +93,7 @@ const renumberIds = ({
     .forEach((...[nav, i]) => {
       const title = nav.querySelector<HTMLElement>(".mdmark-backlinks-title");
       if (title) {
-        title.id = `mdmark-backlinks-title-${base}${i === 0 ? "" : `-${i}`}`;
+        title.id = `mdmark-backlinks-title-${String(base)}${i === 0 ? "" : `-${String(i)}`}`;
         nav.setAttribute("aria-labelledby", title.id);
       }
     });
@@ -131,9 +131,9 @@ const place = ({
     anchor.left,
     window.innerWidth - width - VIEWPORT_MARGIN_PX,
   );
-  tip.style.top = `${below ? last.bottom : first.top - height}px`;
+  tip.style.top = `${String(below ? last.bottom : first.top - height)}px`;
   tip.style.bottom = "auto";
-  tip.style.left = `${Math.max(left, VIEWPORT_MARGIN_PX)}px`;
+  tip.style.left = `${String(Math.max(left, VIEWPORT_MARGIN_PX))}px`;
 };
 
 /** ツールチップの配置した位置を削除する */
@@ -266,10 +266,22 @@ export const attachTermTips = ({
       ],
       [
         "pointerdown",
-        (event) => toggleByTouch({ wrap, event: event as PointerEvent }),
+        (event) => {
+          toggleByTouch({ wrap, event: event as PointerEvent });
+        },
       ],
-      ["focusin", () => open(wrap)],
-      ["focusout", () => closeLater(wrap)],
+      [
+        "focusin",
+        () => {
+          open(wrap);
+        },
+      ],
+      [
+        "focusout",
+        () => {
+          closeLater(wrap);
+        },
+      ],
     ];
     for (const [type, handler] of handlers) {
       wrap.addEventListener(type, handler);
@@ -322,7 +334,7 @@ export const attachTermTips = ({
   };
   /** コマンドのコピーのボタン: 同じ区分のコマンドをクリップボードへ書き込み、ボタンとスクリーンリーダー向けの要素で通知する */
   const copyTimers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
-  const onCopyClick = async (event: Event): Promise<void> => {
+  const copyOnClick = async (event: Event): Promise<void> => {
     const button =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>("button.mdmark-term-tip-copy")
@@ -338,14 +350,17 @@ export const attachTermTips = ({
       setCopyState({ button, state: "copied" });
       copyTimers.set(
         button,
-        setTimeout(
-          () => setCopyState({ button, state: "idle" }),
-          COPIED_NOTICE_MS,
-        ),
+        setTimeout(() => {
+          setCopyState({ button, state: "idle" });
+        }, COPIED_NOTICE_MS),
       );
     } else {
       setCopyState({ button, state: "failed" });
     }
+  };
+  /** 押したボタンのコマンドの写しを始める（写し終えるのは待たない） */
+  const onCopyClick = (event: Event): void => {
+    void copyOnClick(event);
   };
   root.addEventListener("click", onCopyClick);
   document.addEventListener("keydown", onKeydown);

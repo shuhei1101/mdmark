@@ -398,7 +398,9 @@ test("test_attach_diagram_tips_when_touch_outside", async () => {
   const tip = tipOf(mark);
   const outside = document.createElement("p");
   document.body.append(outside);
-  detachers.push(() => outside.remove());
+  detachers.push(() => {
+    outside.remove();
+  });
   tap(mark);
   // 実行: ツールチップの中
   tip.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
@@ -422,7 +424,9 @@ test("test_attach_diagram_tips_when_touch_embedded_hint", async () => {
   const tip = tipOf(mark);
   const outside = document.createElement("p");
   document.body.append(outside);
-  detachers.push(() => outside.remove());
+  detachers.push(() => {
+    outside.remove();
+  });
   // 実行
   tap(mark);
   vi.advanceTimersByTime(1000);

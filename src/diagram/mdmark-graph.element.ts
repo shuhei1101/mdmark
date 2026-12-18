@@ -104,7 +104,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
       return;
     }
     this.#pending = true;
-    queueMicrotask(() => this.renderNow());
+    queueMicrotask(() => {
+      this.renderNow();
+    });
   }
 
   /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描く */
@@ -113,7 +115,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
     if (!this.isConnected || this.#definition === undefined) {
       return;
     }
-    const json = JSON.stringify(this.#definition) ?? "";
+    const json = JSON.stringify(this.#definition);
     const result = readDefinition({
       directive: this.directive,
       blocks: [json],
@@ -176,12 +178,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
   }
 
   /** 図の部品に固有の操作を付け、解除する関数を返却する */
-  protected attachPart(_args: {
+  protected abstract attachPart(args: {
     root: HTMLElement;
     definition: Definition;
-  }): () => void {
-    return () => {};
-  }
+  }): () => void;
 
   /** class `mdmark` の要素に HTML を入れて返却する */
   #container(html: string): HTMLElement {
@@ -199,6 +199,11 @@ export class MdmarkGraphElement extends DiagramElement<MdmarkChartDefinition> {
     definition: MdmarkDefinition,
   ): definition is MdmarkChartDefinition {
     return !isParamDefinition(definition);
+  }
+
+  /** グラフは固有の操作を持たない */
+  protected attachPart(): () => void {
+    return () => {};
   }
 }
 

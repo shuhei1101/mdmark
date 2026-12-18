@@ -157,8 +157,14 @@ export const runGuideNotice = async ({
 /** 標準入力を最後まで読み込む */
 const readStdin = async (): Promise<string> => {
   const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(Buffer.from(chunk));
+  const input: AsyncIterable<unknown> = process.stdin;
+  for await (const chunk of input) {
+    // 標準入力は文字列を指定しなければ Buffer の塊で届く
+    chunks.push(
+      typeof chunk === "string" || chunk instanceof Uint8Array
+        ? Buffer.from(chunk)
+        : Buffer.alloc(0),
+    );
   }
   return Buffer.concat(chunks).toString("utf8");
 };
@@ -168,7 +174,9 @@ if (import.meta.main) {
   process.exitCode = await runGuideNotice({
     env: process.env,
     input: await readStdin(),
-    stdout: (line) => console.log(line),
+    stdout: (line) => {
+      console.log(line);
+    },
     tmpdir: osTmpdir,
     root: dirname(dirname(fileURLToPath(import.meta.url))),
   });

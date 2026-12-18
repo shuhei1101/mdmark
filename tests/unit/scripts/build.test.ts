@@ -18,6 +18,8 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type { Metafile } from "esbuild";
 import { afterEach, expect, test, vi } from "vitest";
+import { unchecked } from "../../unchecked.ts";
+import { recordAt, valueAt } from "../../value-at.ts";
 
 /** ビルドのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBuild = () => import("../../../scripts/build.ts");
@@ -485,10 +487,12 @@ test("test_build_legacy_marks", async () => {
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
   const module: { rewriteLegacyMarks: (markdown: string) => string } =
-    await import(
-      /* @vite-ignore */ pathToFileURL(
-        join(root, "migrations", "next", "legacy-marks.js"),
-      ).href
+    unchecked(
+      await import(
+        /* @vite-ignore */ pathToFileURL(
+          join(root, "migrations", "next", "legacy-marks.js"),
+        ).href
+      ),
     );
   expect(module.rewriteLegacyMarks("a")).toBe("a!");
   expect(
@@ -736,10 +740,12 @@ test("test_build_retired_diagrams", async () => {
     convertRetiredEr: (options: { markdown: string }) => { markdown: string };
     loadExtensionDirectives: () => Promise<{ directives: Set<string> }>;
     loadConfig: (file: string) => Promise<{ file: string }>;
-  } = await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(root, "migrations", "next", "retired-diagrams.js"),
-    ).href
+  } = unchecked(
+    await import(
+      /* @vite-ignore */ pathToFileURL(
+        join(root, "migrations", "next", "retired-diagrams.js"),
+      ).href
+    ),
   );
   expect(module.convertRetiredDiagrams({ markdown: "a" }).markdown).toBe("a!");
   expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
@@ -776,10 +782,12 @@ test("test_build_retired_diagrams_when_er", async () => {
   for (const folder of ["next", "v0.13.0"]) {
     const module: {
       convertRetiredEr: (options: { markdown: string }) => { markdown: string };
-    } = await import(
-      /* @vite-ignore */ pathToFileURL(
-        join(root, "migrations", folder, "retired-diagrams.js"),
-      ).href
+    } = unchecked(
+      await import(
+        /* @vite-ignore */ pathToFileURL(
+          join(root, "migrations", folder, "retired-diagrams.js"),
+        ).href
+      ),
     );
     expect(module.convertRetiredEr({ markdown: "a" }).markdown).toBe("a?");
   }
@@ -893,7 +901,7 @@ test("test_write_third_party_licenses", async () => {
     "src/index.ts",
   ]);
   // 実行
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [metafile],
     root,
     outfile: "dist/THIRD_PARTY_LICENSES.txt",
@@ -926,13 +934,13 @@ test("test_write_third_party_licenses_when_license_missing", async () => {
   });
   const metafile = createMetafile(["node_modules/b/index.js"]);
   // 実行・検証
-  await expect(
+  expect(() => {
     writeThirdPartyLicenses({
       metafiles: [metafile],
       root,
       outfile: "dist/THIRD_PARTY_LICENSES.txt",
-    }),
-  ).rejects.toThrow("ライセンスの本文が無い: b");
+    });
+  }).toThrow("ライセンスの本文が無い: b");
 });
 
 // 複数の metafile をまとめ、取り込まれたパッケージの本文も記載する（正常系）
@@ -982,7 +990,7 @@ test("test_write_third_party_licenses_when_embedded", async () => {
     "node_modules/pkg/dist/a.mjs",
   ]);
   // 実行
-  await writeThirdPartyLicenses({
+  writeThirdPartyLicenses({
     metafiles: [first, second],
     root,
     outfile: "dist/THIRD_PARTY_LICENSES.txt",
@@ -1099,7 +1107,10 @@ test("test_emit_declarations", async () => {
     ["esnext", "bundler"],
     ["nodenext", "nodenext"],
   ]) {
-    const config = join(root, `tsconfig.consumer-${moduleResolution}.json`);
+    const config = join(
+      root,
+      `tsconfig.consumer-${String(moduleResolution)}.json`,
+    );
     await writeFile(
       config,
       JSON.stringify({
@@ -1201,22 +1212,31 @@ test("test_write_config_features", async () => {
   const written = writeConfigFeatures(root);
   // 検証
   expect(written).toBe(true);
-  const schema = JSON.parse(
+  const schema: unknown = JSON.parse(
     await readFile(join(root, "schemas", "mdmark.config.schema.json"), "utf8"),
   );
-  const features = schema.properties.features;
-  expect(Object.keys(features.properties)).toEqual(
-    Object.keys(FEATURE_DEFINITIONS),
-  );
+  const features: unknown = valueAt({
+    value: schema,
+    path: ["properties", "features"],
+  });
+  expect(
+    Object.keys(recordAt({ value: features, path: ["properties"] })),
+  ).toEqual(Object.keys(FEATURE_DEFINITIONS));
   for (const [name, definition] of Object.entries(FEATURE_DEFINITIONS)) {
-    expect(features.properties[name]).toEqual({
+    expect(valueAt({ value: features, path: ["properties", name] })).toEqual({
       type: "boolean",
       description: definition.description,
     });
-    expect(features.default[name]).toBe(definition.default);
+    expect(valueAt({ value: features, path: ["default", name] })).toBe(
+      definition.default,
+    );
   }
-  expect(features.additionalProperties).toBe(false);
-  expect(schema.properties.version).toEqual({ type: "string" });
+  expect(valueAt({ value: features, path: ["additionalProperties"] })).toBe(
+    false,
+  );
+  expect(valueAt({ value: schema, path: ["properties", "version"] })).toEqual({
+    type: "string",
+  });
 });
 
 // 同じ中身なら設定の JSON Schema に書き込まない（正常系）

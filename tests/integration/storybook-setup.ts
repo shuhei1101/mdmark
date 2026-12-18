@@ -59,7 +59,12 @@ const findFreePorts = async (count: number): Promise<number[]> => {
   });
   await Promise.all(
     servers.map(
-      (server) => new Promise<void>((done) => server.close(() => done())),
+      (server) =>
+        new Promise<void>((done) =>
+          server.close(() => {
+            done();
+          }),
+        ),
     ),
   );
   return ports;
@@ -82,8 +87,8 @@ const start = ({
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  child.stdout?.on("data", (data) => chunks.push(String(data)));
-  child.stderr?.on("data", (data) => chunks.push(String(data)));
+  child.stdout.on("data", (data) => chunks.push(String(data)));
+  child.stderr.on("data", (data) => chunks.push(String(data)));
   return { child, output: () => chunks.join("") };
 };
 
@@ -122,7 +127,7 @@ const waitUntilReady = async ({
 /** 部品の描画のインターフェースと Storybook を空きポートで起動し、立った Storybook の URL と止める関数を返却する */
 const startOnce = async (): Promise<{ url: string; stopAll: () => void }> => {
   const [renderPort, storybookPort] = await findFreePorts(2);
-  const url = `http://${HOST}:${storybookPort}`;
+  const url = `http://${HOST}:${String(storybookPort)}`;
   const render = start({
     command: process.execPath,
     args: ["scripts/storybook-render.ts"],
@@ -143,7 +148,7 @@ const startOnce = async (): Promise<{ url: string; stopAll: () => void }> => {
       "-p",
       String(storybookPort),
     ],
-    env: { RENDER_ORIGIN: `http://${HOST}:${renderPort}` },
+    env: { RENDER_ORIGIN: `http://${HOST}:${String(renderPort)}` },
   });
   const stopAll = () => {
     stop(storybook.child);
@@ -194,7 +199,9 @@ const startBrowserServer = async (
     if (line !== undefined) {
       return {
         wsEndpoint: line.slice(BROWSER_READY_PREFIX.length),
-        stop: () => stop(server.child),
+        stop: () => {
+          stop(server.child);
+        },
       };
     }
     if (server.child.exitCode !== null) {

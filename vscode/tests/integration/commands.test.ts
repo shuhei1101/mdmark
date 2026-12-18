@@ -1,6 +1,13 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
-import { unchecked } from "../unchecked.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked } from "../checked.ts";
+import { valueAt } from "../value-at.ts";
 import { EXTENSION_ID } from "./helpers.ts";
 
 /** コマンドの ID と表示名 */
@@ -60,7 +67,42 @@ type Contributes = {
 const contributes = (): Contributes => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
-  return unchecked<Contributes>(extension.packageJSON.contributes);
+  const manifest: unknown = extension.packageJSON;
+  return checked({
+    value: valueAt({ value: manifest, path: ["contributes"] }),
+    is: objectOf({
+      required: {
+        commands: arrayOf(
+          objectOf({
+            required: {
+              command: isString,
+              title: isString,
+              category: isString,
+            },
+            optional: { icon: isString },
+          }),
+        ),
+        menus: recordOf(
+          arrayOf(
+            objectOf({
+              required: { command: isString },
+              optional: { when: isString, group: isString },
+            }),
+          ),
+        ),
+        keybindings: arrayOf(
+          objectOf({
+            required: {
+              command: isString,
+              key: isString,
+              mac: isString,
+              when: isString,
+            },
+          }),
+        ),
+      },
+    }),
+  });
 };
 
 suite("コマンドと通知の入口", () => {
@@ -135,8 +177,8 @@ suite("コマンドと通知の入口", () => {
       (item) => item.command === "mdmark.openSettings",
     );
     assert.strictEqual(command?.icon, "$(gear)");
-    assert.strictEqual(command?.category, "mdmark");
-    assert.strictEqual(command?.title, "設定を開く");
+    assert.strictEqual(command.category, "mdmark");
+    assert.strictEqual(command.title, "設定を開く");
   });
 
   // コマンドパレットに出す条件

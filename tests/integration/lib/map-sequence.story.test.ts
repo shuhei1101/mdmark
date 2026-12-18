@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { recordAt } from "../../value-at.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -43,7 +44,7 @@ const messageDims = (page: Page) => {
     .evaluateAll((paths) =>
       Object.fromEntries(
         paths.map((path) => [
-          path.getAttribute("data-message"),
+          path.getAttribute("data-message") ?? "",
           path.classList.contains("map-dim"),
         ]),
       ),
@@ -66,7 +67,7 @@ const fragmentTabs = (page: Page) => {
       kind: tab.getAttribute("data-kind"),
       toggle: tab.querySelector("button.map-disclosure") !== null,
       enter: tab.querySelector("button.map-seq-fragment-title") !== null,
-      text: tab.textContent ?? "",
+      text: tab.textContent,
     })),
   );
 };
@@ -114,7 +115,7 @@ test("test_lifeline_hits", async () => {
         const lifeline = line
           .closest("svg")
           ?.querySelector(
-            `.mdmark-diagram-lifeline[data-lifeline="${line.getAttribute("data-lifeline")}"]`,
+            `.mdmark-diagram-lifeline[data-lifeline="${String(line.getAttribute("data-lifeline"))}"]`,
           );
         return {
           id: line.getAttribute("data-lifeline"),
@@ -186,7 +187,7 @@ test("test_arrows", async () => {
     .locator(".mdmark-diagram-label[data-message]")
     .allInnerTexts();
   expect(labels.map((label) => label.split(" ")[0])).toEqual(
-    Array.from({ length: 10 }, (...[_, index]) => String(index + 1)),
+    Array.from({ length: 10 }, (...[, index]) => String(index + 1)),
   );
 });
 
@@ -287,7 +288,7 @@ test.each(["default", "block-collapsed"])(
     expect(tabs.length).toBeGreaterThan(0);
     for (const tab of tabs) {
       if (!tab.toggle || !tab.enter)
-        throw new Error(`${tab.kind} のタブに開閉か名前のボタンが無い`);
+        throw new Error(`${String(tab.kind)} のタブに開閉か名前のボタンが無い`);
       expect(
         tab.enter.bottom - tab.enter.top,
         tab.kind ?? "",
@@ -362,9 +363,9 @@ test("test_playing", async () => {
   // 準備・実行
   const page = await openSequence("playing");
   // 検証
-  const dims = await messageDims(page);
+  const dims: unknown = await messageDims(page);
   expect(
-    Object.entries(dims)
+    Object.entries(recordAt({ value: dims, path: [] }))
       .filter(([, dim]) => !dim)
       .map(([message]) => message),
   ).toEqual(["2"]);
@@ -541,7 +542,7 @@ test("test_participant_terms", async () => {
   // 検証: 用語は持ち主（data-tip-owner）として意味のツールチップを指す
   await expect(term.getAttribute("data-tip-owner")).resolves.toBe("term:mount");
   const tipId = await term.getAttribute("aria-describedby");
-  const tip = page.locator(`[id="${tipId}"]`);
+  const tip = page.locator(`[id="${String(tipId)}"]`);
   await expect(tip.getAttribute("role")).resolves.toBe("tooltip");
   await expect(tip.getAttribute("data-tip-for")).resolves.toBe("term:mount");
   await expect(tip.textContent()).resolves.toContain(

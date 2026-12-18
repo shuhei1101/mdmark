@@ -31,7 +31,7 @@ const splitText = ({
   const pieces: Piece[] = [];
   let last = 0;
   for (const found of child.content.matchAll(BRACKET_PATTERN)) {
-    const at = found.index ?? 0;
+    const at = found.index;
     if (at > last) {
       pieces.push({
         kind: "token",

@@ -192,7 +192,7 @@ export const collectIncludes = async ({
   };
   const seen = new Set<string>();
   const add = (problem: IncludeProblem): void => {
-    const key = `${problem.kind}\u0000${problem.file}\u0000${problem.line}`;
+    const key = `${problem.kind}\u0000${problem.file}\u0000${String(problem.line)}`;
     if (!seen.has(key)) {
       seen.add(key);
       problems.push(problem);
@@ -288,7 +288,7 @@ export const includeProblemMessage = (problem: IncludeProblem): string => {
     }
     case "lines": {
       const range = target.slice(target.indexOf("#") + 1);
-      return `取り込み先 \`${target}\` は ${problem.lineCount} 行で、${range} の行がありません。行の範囲を修正してください。`;
+      return `取り込み先 \`${target}\` は ${String(problem.lineCount)} 行で、${range} の行がありません。行の範囲を修正してください。`;
     }
     case "outside":
       return `取り込み先 \`${target}\` は設定ファイルのフォルダの外を指しています。設定ファイルのフォルダの中のファイルを取り込んでください。`;

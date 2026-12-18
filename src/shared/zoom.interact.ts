@@ -226,7 +226,7 @@ export const attachZoom = ({
       return;
     }
     const base = percentBase === "fit" ? state.fit : 1;
-    zoomText.textContent = `${Math.round((scale / base) * 100)}%`;
+    zoomText.textContent = `${String(Math.round((scale / base) * 100))}%`;
     zoomText.setAttribute(
       "aria-label",
       `倍率 ${zoomText.textContent}。全体が収まる倍率に戻す`,
@@ -332,11 +332,11 @@ export const attachZoom = ({
   /** 倍率を当て、ボタンの有効・無効と倍率の文字を合わせる */
   const apply = (scale: number): void => {
     state.scale = scale;
-    content.style.transform = `scale(${scale})`;
+    content.style.transform = `scale(${String(scale)})`;
     // 倍率で縮む押せる部品が、倍率の逆数で大きさを補えるようにする
     content.style.setProperty("--mdmark-zoom", String(scale));
-    sizer.style.width = `${size.width * scale}px`;
-    sizer.style.height = `${size.height * scale}px`;
+    sizer.style.width = `${String(size.width * scale)}px`;
+    sizer.style.height = `${String(size.height * scale)}px`;
     onChange?.({ zoom: scale, fit: state.fit });
     showZoomText(scale);
     const out = button("out");
@@ -410,13 +410,25 @@ export const attachZoom = ({
   };
 
   const actions: Record<ZoomAction, () => void> = {
-    in: () => zoomTo(state.scale * ZOOM.step),
-    out: () => zoomTo(state.scale / ZOOM.step),
+    in: () => {
+      zoomTo(state.scale * ZOOM.step);
+    },
+    out: () => {
+      zoomTo(state.scale / ZOOM.step);
+    },
     fit: reset,
-    left: () => pan({ dx: -ZOOM.pan, dy: 0 }),
-    right: () => pan({ dx: ZOOM.pan, dy: 0 }),
-    up: () => pan({ dx: 0, dy: -ZOOM.pan }),
-    down: () => pan({ dx: 0, dy: ZOOM.pan }),
+    left: () => {
+      pan({ dx: -ZOOM.pan, dy: 0 });
+    },
+    right: () => {
+      pan({ dx: ZOOM.pan, dy: 0 });
+    },
+    up: () => {
+      pan({ dx: 0, dy: -ZOOM.pan });
+    },
+    down: () => {
+      pan({ dx: 0, dy: ZOOM.pan });
+    },
   };
   for (const [name, action] of Object.entries(actions)) {
     button(name)?.addEventListener("click", action, { signal });
@@ -474,7 +486,9 @@ export const attachZoom = ({
       event.stopPropagation();
       release();
     };
-    const timer = setTimeout(() => release(), 0);
+    const timer = setTimeout(() => {
+      release();
+    }, 0);
     window.addEventListener("click", onClick, true);
     releaseClick = release;
   };
@@ -506,7 +520,10 @@ export const attachZoom = ({
   viewport.addEventListener(
     "dragstart",
     (event) => {
-      if ((event.target as Element).closest?.(NODE_LINK_SELECTOR)) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(NODE_LINK_SELECTOR)
+      ) {
         event.preventDefault();
       }
     },
@@ -604,7 +621,9 @@ export const attachZoom = ({
   viewport.addEventListener("touchend", endPinch, { signal });
   viewport.addEventListener("touchcancel", endPinch, { signal });
   // Safari のジェスチャーでページを拡大させない
-  const preventGesture = (event: Event): void => event.preventDefault();
+  const preventGesture = (event: Event): void => {
+    event.preventDefault();
+  };
   viewport.addEventListener("gesturestart", preventGesture, { signal });
   viewport.addEventListener("gesturechange", preventGesture, { signal });
 
@@ -627,7 +646,7 @@ export const attachZoom = ({
 
   // 表示する枠の大きさが変わったとき: 全体が収まる倍率で確認していたなら、新しい大きさで収まる倍率にもう一度合わせる
   const sizeOf = (): string =>
-    `${viewport.clientWidth}x${useHeight() ? viewport.clientHeight : 0}`;
+    `${String(viewport.clientWidth)}x${String(useHeight() ? viewport.clientHeight : 0)}`;
   let lastSize = sizeOf();
   const observer = new ResizeObserver(() => {
     const current = sizeOf();

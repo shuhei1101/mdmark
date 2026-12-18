@@ -65,9 +65,18 @@ MAPPING = {
 }
 
 
+# argv の数（スクリプト名とリポジトリの直下、--dry-run を加えた数）
+ARGV_ROOT = 2
+ARGV_DRY_RUN = 3
+
+
 def repo_root(argv: list[str]) -> tuple[Path, bool]:
     """第 1 引数の配布先のリポジトリの直下と、--dry-run の有無を返す（不正なら前提確認で止める）。"""
-    if len(argv) < 2 or len(argv) > 3 or (len(argv) == 3 and argv[2] != "--dry-run"):
+    if (
+        len(argv) < ARGV_ROOT
+        or len(argv) > ARGV_DRY_RUN
+        or (len(argv) == ARGV_DRY_RUN and argv[2] != "--dry-run")
+    ):
         print("前提確認: failed")
         print(f"引数: {argv[1:]}")
         sys.exit(1)
@@ -76,7 +85,7 @@ def repo_root(argv: list[str]) -> tuple[Path, bool]:
         print("前提確認: failed")
         print(f"リポジトリでない: {root}")
         sys.exit(1)
-    return root, len(argv) == 3
+    return root, len(argv) == ARGV_DRY_RUN
 
 
 def rewrite(text: str) -> str:

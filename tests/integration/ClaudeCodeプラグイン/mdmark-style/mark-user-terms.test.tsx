@@ -1,9 +1,11 @@
 import { type Engine, expect, test } from "claude-code/testing";
+import { checked } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
   GLOSSARY_CONFIG,
   GLOSSARY_FILES,
   installWorld,
+  isDrawnNode,
   nodesOf,
   PLUGIN,
   settingsFile,
@@ -72,7 +74,7 @@ test("test_normal", async (...[$, on]) => {
     "[2] WS: 話し合いの記録を配置するフォルダ",
     "[3] エイリアス: 文書を指す別の名前",
   ]);
-  const band = unchecked<{ props?: Record<string, unknown> }>(await ui.drawn());
+  const band = checked({ value: await ui.drawn(), is: isDrawnNode });
   expect(band.props?.backgroundColor).toBe("#3a3a3a");
   await ui.unmount();
 });

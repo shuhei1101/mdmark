@@ -141,7 +141,7 @@ test("test_attach_media_errors_when_modal", async () => {
   const button = root.querySelector("button.mdmark-media-open") as HTMLElement;
   const dialog = document.createElement("dialog");
   dialog.className = "mdmark-media-modal";
-  dialog.innerHTML = `<div class="mdmark-media-modal-stage"><video src="${button.dataset["mediaSrc"]}"></video></div>`;
+  dialog.innerHTML = `<div class="mdmark-media-modal-stage"><video src="${String(button.dataset["mediaSrc"])}"></video></div>`;
   root.append(dialog);
   const stage = dialog.querySelector(".mdmark-media-modal-stage") as Element;
   // 実行
@@ -151,7 +151,7 @@ test("test_attach_media_errors_when_modal", async () => {
   // 検証
   expect(stage.querySelector("video")).toBeNull();
   const notice = stage.querySelector(".mdmark-notice") as Element;
-  const text = notice.textContent ?? "";
+  const text = notice.textContent;
   expect(text).toContain("webm");
   expect(text).toContain("media/clip.webm");
   expect(text).not.toContain("https://w/");

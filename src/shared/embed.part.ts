@@ -17,6 +17,8 @@ export const renderEmbed = ({
   definition?: number;
 }): string => {
   const index =
-    definition === undefined ? "" : ` data-mdmark-definition="${definition}"`;
+    definition === undefined
+      ? ""
+      : ` data-mdmark-definition="${String(definition)}"`;
   return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml(name)}" data-mdmark-args="${escapeHtml(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
 };

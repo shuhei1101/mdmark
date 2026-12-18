@@ -132,7 +132,7 @@ export const checkSelectionActions = (
   const errors: string[] = [];
   const ids = new Set<string>();
   value.forEach((...[item, index]: [item: unknown, index: number]) => {
-    const name = `selectionActions[${index}]`;
+    const name = `selectionActions[${String(index)}]`;
     if (!isRecord(item)) {
       errors.push(name);
       return;

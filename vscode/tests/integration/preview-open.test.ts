@@ -1,10 +1,10 @@
 import * as assert from "node:assert";
 import { cp, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { unchecked } from "../unchecked.ts";
+import { portOf } from "../checked.ts";
+import { valueAt } from "../value-at.ts";
 import {
   audit,
   CODE_WRAP_MEDIA_CONFIG,
@@ -195,7 +195,7 @@ const startTranspilerServer = async (): Promise<{
     "utf8",
   );
   let count = 0;
-  const server = createServer((...[_request, response]) => {
+  const server = createServer((...[, response]) => {
     count += 1;
     response.writeHead(200, {
       "Content-Type": "text/javascript; charset=utf-8",
@@ -206,9 +206,9 @@ const startTranspilerServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   return {
-    url: `http://127.0.0.1:${port}/babel.mjs`,
+    url: `http://127.0.0.1:${String(port)}/babel.mjs`,
     requests: () => count,
     close: () => server.close(),
   };
@@ -251,9 +251,9 @@ const startMermaidServer = async (): Promise<{
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(server.address());
+  const port = portOf(server);
   return {
-    url: `http://127.0.0.1:${port}${prefix}mermaid.esm.min.mjs`,
+    url: `http://127.0.0.1:${String(port)}${prefix}mermaid.esm.min.mjs`,
     requests: () => count,
     close: () => server.close(),
   };
@@ -263,7 +263,10 @@ const startMermaidServer = async (): Promise<{
 const TOOLTIP_SYNTAX_MARKDOWN = [
   "# 色分けと脚注",
   "",
-  ...Array.from({ length: 6 }, (...[_, index]) => `段落 ${index + 1}。\n`),
+  ...Array.from(
+    { length: 6 },
+    (...[, index]) => `段落 ${String(index + 1)}。\n`,
+  ),
   "本文に脚注を付ける[^1]。",
   "",
   "```ts",
@@ -448,7 +451,7 @@ suite("プレビューを開く", () => {
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.tooltips, { placement: "bottom" });
-    const syntaxUrl = String(config?.syntax?.url ?? "");
+    const syntaxUrl = config.syntax?.url ?? "";
     assert.ok(syntaxUrl.endsWith("/hljs/"), syntaxUrl);
     assert.ok(!syntaxUrl.startsWith("./"), syntaxUrl);
     // 検証: 手元の色分けのライブラリで色分けする
@@ -584,8 +587,8 @@ suite("プレビューを開く", () => {
     const aliases = renders(record).at(-1)?.aliases ?? [];
     assert.strictEqual(aliases.length, 1);
     assert.strictEqual(aliases[0]?.alias_type, "term");
-    assert.strictEqual(aliases[0]?.name, "描画");
-    assert.deepStrictEqual(aliases[0]?.aliases, ["レンダリング"]);
+    assert.strictEqual(aliases[0].name, "描画");
+    assert.deepStrictEqual(aliases[0].aliases, ["レンダリング"]);
     const terms = await inspect({ selector: ".mdmark-term" });
     assert.ok(terms.some((term) => term.text === "レンダリング"));
     const tips = await inspect({ selector: '[role="tooltip"]' });
@@ -879,14 +882,14 @@ suite("プレビューを開く", () => {
       await sleep(1000);
       const timings = (await stub.tagRequests()).map(
         ({ receivedAt, closedAt, openMs }) =>
-          `受けた +${receivedAt - start} ms・閉じられた ${closedAt === null ? "まだ" : `+${closedAt - start} ms`}（Date.now）・受けてから閉じられるまで ${openMs === null ? "まだ" : `${Math.round(openMs)} ms`}（performance.now）`,
+          `受けた +${String(receivedAt - start)} ms・閉じられた ${closedAt === null ? "まだ" : `+${String(closedAt - start)} ms`}（Date.now）・受けてから閉じられるまで ${openMs === null ? "まだ" : `${String(Math.round(openMs))} ms`}（performance.now）`,
       );
       const reasons = (await extensionLogSince(logOffset)).filter((line) =>
         line.includes("タグ一覧を取れない"),
       );
       assert.fail(
         [
-          `要求まで ${Math.round(elapsed)} ms（performance.now）・${elapsedWall} ms（Date.now） ${JSON.stringify(await stub.requests())}`,
+          `要求まで ${String(Math.round(elapsed))} ms（performance.now）・${String(elapsedWall)} ms（Date.now） ${JSON.stringify(await stub.requests())}`,
           `/tags の要求（開いた時刻から）: ${timings.join(" / ") || "なし"}`,
           `拡張機能のログ: ${reasons.join(" / ") || "なし"}`,
         ].join("\n"),
@@ -1042,7 +1045,7 @@ suite("プレビューを開く", () => {
     // 検証
     const [image] = await inspect({ selector: "img" });
     assert.strictEqual(image?.naturalWidth, 0);
-    assert.strictEqual(image?.attributes["alt"], "外の画像");
+    assert.strictEqual(image.attributes["alt"], "外の画像");
     assert.ok(
       (await inspect({ selector: "h1" })).some((item) =>
         item.text.includes("見出し"),
@@ -1135,11 +1138,11 @@ suite("プレビューを開く", () => {
     });
     assert.ok(
       shownAfter >= 900,
-      `読み込み中が ${Math.round(shownAfter)} ms で出た`,
+      `読み込み中が ${String(Math.round(shownAfter))} ms で出た`,
     );
     const [loading] = await inspect({ selector: ".mdmark-preview-loading" });
     assert.strictEqual(loading?.attributes["role"], "status");
-    assert.ok(loading?.text.includes("mdmark を読み込んでいます"));
+    assert.ok(loading.text.includes("mdmark を読み込んでいます"));
     assert.strictEqual(
       (await inspect({ selector: '.mdmark-preview-loading svg[role="img"]' }))
         .length,
@@ -1202,16 +1205,20 @@ suite("プレビューを開く", () => {
     // 検証
     assert.strictEqual(recordedPanels().length, 0);
     assert.strictEqual(await tagRequestCount(), 0);
-    const manifest = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON;
+    const manifest: unknown =
+      vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON;
     assert.ok(
-      JSON.stringify(manifest.contributes.menus["editor/title"]).includes(
-        "editorLangId == markdown",
-      ),
+      JSON.stringify(
+        valueAt({
+          value: manifest,
+          path: ["contributes", "menus", "editor/title"],
+        }),
+      ).includes("editorLangId == markdown"),
     );
     assert.ok(
-      JSON.stringify(manifest.contributes.keybindings).includes(
-        "editorLangId == markdown",
-      ),
+      JSON.stringify(
+        valueAt({ value: manifest, path: ["contributes", "keybindings"] }),
+      ).includes("editorLangId == markdown"),
     );
   });
   // 動画・音声のパスを、文書のフォルダかアセットのルートにあるファイルの Webview の URL に替える
@@ -1260,7 +1267,7 @@ suite("プレビューを開く", () => {
     const readSources = async () =>
       Object.fromEntries(
         (await inspect({ selector: "audio, video" })).map((element) => [
-          element.attributes["aria-label"],
+          element.attributes["aria-label"] ?? "",
           element.attributes["src"],
         ]),
       );
@@ -1270,15 +1277,23 @@ suite("プレビューを開く", () => {
     }).catch(() => undefined);
     assert.deepStrictEqual(await readSources(), expected);
     // 再生してから 1 秒後: 動画は進み、音声は読み込めている
-    const played = Object.fromEntries(
+    const played: unknown = Object.fromEntries(
       (await inspect({ selector: "audio, video", play: true })).map(
         (element) => [element.attributes["aria-label"], element],
       ),
     );
-    const videoTime = played.動画?.currentTime ?? 0;
-    assert.ok(videoTime >= 0.5, `動画: ${videoTime}`);
-    assert.strictEqual(played.音声?.readyState, 4);
-    assert.strictEqual(played.導入?.readyState, 4);
+    const videoTime = Number(
+      valueAt({ value: played, path: ["動画", "currentTime"] }) ?? 0,
+    );
+    assert.ok(videoTime >= 0.5, `動画: ${String(videoTime)}`);
+    assert.strictEqual(
+      valueAt({ value: played, path: ["音声", "readyState"] }),
+      4,
+    );
+    assert.strictEqual(
+      valueAt({ value: played, path: ["導入", "readyState"] }),
+      4,
+    );
     assert.strictEqual(
       (await inspect({ selector: ".mdmark-notice" })).length,
       0,
@@ -1341,8 +1356,8 @@ suite("プレビューを開く", () => {
       play: true,
     });
     assert.strictEqual(video?.attributes["src"], url);
-    const time = video?.currentTime ?? 0;
-    assert.ok(time >= 0.5, `動画: ${time}`);
+    const time = video.currentTime ?? 0;
+    assert.ok(time >= 0.5, `動画: ${String(time)}`);
     assert.strictEqual(
       (await inspect({ selector: ".mdmark-notice" })).length,
       0,
@@ -1450,7 +1465,7 @@ suite("プレビューを開く", () => {
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.code, { wrap: true });
-    assert.deepStrictEqual(config?.media, {
+    assert.deepStrictEqual(config.media, {
       width: "50%",
       "max-height": "40%",
     });

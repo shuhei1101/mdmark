@@ -1,22 +1,30 @@
 """配布先の mdmark.config.yaml の map.kinds・map.lines に、AI Monitor が生成する図の種類を記載する。"""
 
-from __future__ import annotations
-
 import difflib
 import os
 import sys
 import tempfile
+from pathlib import Path
 
-from common import KINDS, LINES, TARGET, dump, fail, missing_kinds, repo_from_args, yaml_rt
+from common import (
+    KINDS,
+    LINES,
+    TARGET,
+    dump,
+    fail,
+    is_dict,
+    missing_kinds,
+    repo_from_args,
+    yaml_rt,
+)
 
 repo, dry_run = repo_from_args(sys.argv, allow_dry_run=True)
 path = repo / TARGET
 rt = yaml_rt()
 current = path.read_text(encoding="utf-8") if path.exists() else None
-doc = rt.load(current) if current else None
-if doc is None:
-    doc = {}
-if not isinstance(doc, dict):
+loaded = rt.load(current) if current else None
+doc: object = {} if loaded is None else loaded
+if not is_dict(doc):
     fail("前提確認", f"{TARGET} の最上位がオブジェクトではありません")
 print("前提確認: ok")
 
@@ -24,9 +32,19 @@ print("前提確認: ok")
 if not missing_kinds(doc):
     print("map.kinds の記載: skipped")
     sys.exit(0)
-mapping = doc.setdefault("map", {})
-kinds = mapping.setdefault("kinds", {})
-lines = mapping.setdefault("lines", {})
+
+
+def child(parent: dict[str, object], key: str) -> dict[str, object]:
+    """parent の key のマッピング。無ければ空のマッピングを入れる。"""
+    value = parent.setdefault(key, {})
+    if not is_dict(value):
+        fail("前提確認", f"{TARGET} の {key} がオブジェクトではありません")
+    return value
+
+
+mapping = child(doc, "map")
+kinds = child(mapping, "kinds")
+lines = child(mapping, "lines")
 for name, value in KINDS.items():
     kinds[name] = dict(value)
 for name, value in LINES.items():
@@ -48,7 +66,7 @@ if dry_run:
 fd, tmp = tempfile.mkstemp(dir=repo, suffix=".yaml")
 with os.fdopen(fd, "w", encoding="utf-8") as handle:
     handle.write(new_text)
-if missing_kinds(yaml_rt().load(open(tmp, encoding="utf-8").read())):
+if missing_kinds(yaml_rt().load(Path(tmp).read_text(encoding="utf-8"))):
     os.unlink(tmp)
     fail("検証")
 print("検証: ok")

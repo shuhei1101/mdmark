@@ -1,11 +1,10 @@
 import { execFile, execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
-import type { AddressInfo } from "node:net";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { WriteTextFile } from "../../../../../src/plugin/setup/server.ts";
-import { unchecked } from "../../../../unchecked.ts";
+import { portOf } from "../../../../checked.ts";
 import { useTempDirs, writeFiles } from "../../../helpers/cli.ts";
 
 /** start-server の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -40,8 +39,12 @@ const hasTmux = (() => {
 const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = unchecked<AddressInfo>(probe.address());
-  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  const port = portOf(probe);
+  await new Promise<void>((resolve) =>
+    probe.close(() => {
+      resolve();
+    }),
+  );
   return port;
 };
 
@@ -53,7 +56,7 @@ const runReal =
       execFile(command, args, { env }, (...[error, stdout]) => {
         resolve({
           code: error ? Number(error.code ?? 1) : 0,
-          stdout: String(stdout),
+          stdout,
         });
       });
     });
@@ -70,10 +73,10 @@ const createFakeRun = (
   },
 ) => {
   const calls: string[][] = [];
-  const run = async ({ args }: { command: string; args: string[] }) => {
+  const run = ({ args }: { command: string; args: string[] }) => {
     calls.push(args);
     const { code, stdout = "" } = respond({ args, calls });
-    return { code, stdout };
+    return Promise.resolve({ code, stdout });
   };
   return { run, calls };
 };
@@ -155,7 +158,9 @@ test.skipIf(!hasTmux)(
     expect(result.launcher).toBe("tmux");
     expect(result.changes).toEqual([]);
     expect(result.session).toBe("mdmark-mcp");
-    expect(result.url).toBe(`http://127.0.0.1:${env["MDMARK_PORT"]}/mcp`);
+    expect(result.url).toBe(
+      `http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`,
+    );
     // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
     expect(result.tools).toEqual(
       expect.arrayContaining(["build_site", "check", "export_html"]),
@@ -183,7 +188,9 @@ test("test_start_server_when_launcher_missing", async () => {
   });
   // 検証
   await expect(result).rejects.toMatchObject({ exitCode: 2 });
-  await expect(result).rejects.toThrow(`MDMARK_PORT=${env["MDMARK_PORT"]}`);
+  await expect(result).rejects.toThrow(
+    `MDMARK_PORT=${String(env["MDMARK_PORT"])}`,
+  );
   await expect(result).rejects.toThrow("serve");
 });
 
@@ -278,9 +285,14 @@ test("test_start_with_tmux_when_port_taken", async () => {
   const other = createServer();
   await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
   cleanups.push(
-    () => new Promise<void>((resolve) => other.close(() => resolve())),
+    () =>
+      new Promise<void>((resolve) =>
+        other.close(() => {
+          resolve();
+        }),
+      ),
   );
-  const { port } = unchecked<AddressInfo>(other.address());
+  const port = portOf(other);
   const { env } = await createTerminal({ MDMARK_PORT: String(port) });
   const { run, calls } = createFakeRun(({ args }) =>
     args[0] === "has-session" ? { code: 1 } : { code: 0 },
@@ -362,8 +374,8 @@ type FakeResponse = { code: number; stdout?: string };
 
 /** 応答を引くキー（systemctl は 2 つ目の引数、tmux は 1 つ目の引数を添える） */
 const commandKey = ({ command, args }: { command: string; args: string[] }) => {
-  if (command === "systemctl") return `systemctl ${args[1]}`;
-  return command === "tmux" ? `tmux ${args[0]}` : command;
+  if (command === "systemctl") return `systemctl ${String(args[1])}`;
+  return command === "tmux" ? `tmux ${String(args[0])}` : command;
 };
 
 /** キーごとの応答から、偽のコマンドの応答を作る（キーに無いコマンドは 0 で終える） */
@@ -389,7 +401,7 @@ const showLines = ({
   restarts?: number;
   enabled?: boolean;
 }) =>
-  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${restarts ?? 0}\nMainPID=${active === "active" ? 100 : 0}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
+  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${String(restarts ?? 0)}\nMainPID=${String(active === "active" ? 100 : 0)}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
 
 /** 書き込みを数える writeFile */
 const countingWriteFile = () => {
@@ -485,9 +497,9 @@ test("test_wait_for_listening", async () => {
   const result = await waitForListening({
     port,
     timeoutSec: 60,
-    hasExited: async () => {
+    hasExited: () => {
       checked += 1;
-      return checked >= 2;
+      return Promise.resolve(checked >= 2);
     },
     sleep: noSleep,
   });
@@ -566,7 +578,7 @@ test("test_start_with_systemd", async () => {
     join(env["XDG_CONFIG_HOME"] ?? "", "systemd", "user", `${unit}.service`),
     "utf8",
   );
-  expect(unitFile).toContain(`Environment="MDMARK_PORT=${port}"`);
+  expect(unitFile).toContain(`Environment="MDMARK_PORT=${String(port)}"`);
 }, 60_000);
 
 // 呼んだ側の PATH の関係の無いフォルダが変わっても起動し直さない（正常系）
@@ -608,7 +620,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   // 実行
   const result = await startServer({
     ...options,
-    env: { ...env, PATH: `/extra/bin:${env["PATH"]}` },
+    env: { ...env, PATH: `/extra/bin:${String(env["PATH"])}` },
     writeFile: write,
   });
   // 検証
@@ -626,9 +638,14 @@ test("test_start_with_systemd_when_port_taken", async () => {
   const other = createServer();
   await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
   cleanups.push(
-    () => new Promise<void>((resolve) => other.close(() => resolve())),
+    () =>
+      new Promise<void>((resolve) =>
+        other.close(() => {
+          resolve();
+        }),
+      ),
   );
-  const { port } = unchecked<AddressInfo>(other.address());
+  const port = portOf(other);
   const { env } = await createSystemdTerminal({ MDMARK_PORT: String(port) });
   const { run, has } = createFakeCommands(({ command, args }) => {
     if (command === "systemctl" && args[1] === "is-system-running") {

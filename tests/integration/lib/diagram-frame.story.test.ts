@@ -63,7 +63,7 @@ const expectResizeValues = async (page: Page): Promise<void> => {
   expect(values.min).toBeGreaterThan(0);
   expect(values.now).toBeGreaterThanOrEqual(values.min);
   expect(values.max).toBeGreaterThanOrEqual(values.now);
-  expect(values.text).toBe(`${values.now}px`);
+  expect(values.text).toBe(`${String(values.now)}px`);
 };
 
 /** スクリーンリーダー向けの名前を持つボタンの状態 */
@@ -365,7 +365,7 @@ test("test_fit_when_resized", async () => {
     .locator(".mdmark-diagram-viewport")
     .evaluate((...[viewport, height]) => {
       viewport.style.resize = "vertical";
-      viewport.style.height = `${height}px`;
+      viewport.style.height = `${String(height)}px`;
     }, content);
   // 検証
   const { client } = await viewportHeights(page);
@@ -439,9 +439,11 @@ test("test_resized", async () => {
       ".mdmark-diagram-viewport",
       ".mdmark-diagram-resize-bar",
     ].map((selector) =>
-      page
-        .locator(selector)
-        .evaluate((node): DOMRect => node.getBoundingClientRect().toJSON()),
+      page.locator(selector).evaluate((node) => {
+        const { top, bottom, left, width, height } =
+          node.getBoundingClientRect();
+        return { top, bottom, left, width, height };
+      }),
     ),
   );
   const strip = {
@@ -796,7 +798,7 @@ test("test_map_diff_legend", async () => {
     .evaluateAll((samples) =>
       samples.map((sample) => ({
         change: (sample as HTMLElement).dataset["change"],
-        label: sample.parentElement?.textContent?.trim(),
+        label: sample.parentElement?.textContent.trim(),
         style: getComputedStyle(sample).borderTopStyle,
       })),
     );

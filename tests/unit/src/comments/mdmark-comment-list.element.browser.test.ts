@@ -155,7 +155,7 @@ const buttonIn = ({
   const button = [...item.querySelectorAll<HTMLButtonElement>("button")].find(
     (candidate) =>
       candidate.getAttribute("aria-label") === label ||
-      candidate.textContent?.trim() === label,
+      candidate.textContent.trim() === label,
   );
   if (!button) {
     throw new Error(`ボタンが無い: ${label}`);

@@ -96,7 +96,7 @@ export const wrapRangeScript = ({
   index: number;
 }): string => {
   const code = codeOption.replace(/<\/script/gi, "<\\/script");
-  return `window[${JSON.stringify(HTML_SCRIPTS_REGISTRY)}](${index}, function (module, exports, require) {\n${code}\n});\n`;
+  return `window[${JSON.stringify(HTML_SCRIPTS_REGISTRY)}](${String(index)}, function (module, exports, require) {\n${code}\n});\n`;
 };
 
 /** 範囲の根の要素の前に記載の警告を配置する */
@@ -325,7 +325,7 @@ const runTemplate = ({
 }): (() => void) | undefined => {
   const scope = template.parentElement as HTMLElement;
   const lang: ScriptLanguage = template.dataset["lang"] === "js" ? "js" : "ts";
-  const code = template.content.textContent ?? "";
+  const code = template.content.textContent;
   // 既定のエクスポートを得て、範囲の根の要素で呼ぶ
   const loaded = embedded
     ? exportEmbedded({ embedded, code, lang })
@@ -340,7 +340,7 @@ const runTemplate = ({
     : loaded;
   if (!started.ok) {
     warnBefore({ scope, message: started.message });
-    console.error(`mdmark: 範囲のスクリプト ${index}`, started.error);
+    console.error(`mdmark: 範囲のスクリプト ${String(index)}`, started.error);
     return undefined;
   }
   const destroy = started.value;

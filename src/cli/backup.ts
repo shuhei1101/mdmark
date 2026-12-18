@@ -67,7 +67,7 @@ export const takeBackup = async ({
     // 同じ日時のコピーがあれば末尾に -2・-3 を付ける
     let backupDir = join(backups, stamp(now));
     for (let count = 2; await exists(backupDir); count += 1) {
-      backupDir = join(backups, `${stamp(now)}-${count}`);
+      backupDir = join(backups, `${stamp(now)}-${String(count)}`);
     }
     await mkdir(backupDir);
     for (const file of files) {

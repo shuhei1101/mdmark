@@ -70,7 +70,7 @@ const readLineNumbers = ({
   }
   const last = lineStart + lineCount - 1;
   entries.forEach((...[entry, index]: [entry: LineEntry, index: number]) => {
-    const label = `${key}[${index}]`;
+    const label = `${key}[${String(index)}]`;
     const from = typeof entry === "number" ? entry : Number(entry.from);
     const to =
       typeof entry === "number"
@@ -81,14 +81,14 @@ const readLineNumbers = ({
     if (to < from) {
       warnings.push({
         label: `${label}.to`,
-        message: `to が from より小さい範囲です（from ${from}、to ${to}）。{"from": 2, "to": 4} のように記載してください。`,
+        message: `to が from より小さい範囲です（from ${String(from)}、to ${String(to)}）。{"from": 2, "to": 4} のように記載してください。`,
       });
       return;
     }
     if (from < lineStart || to > last) {
       warnings.push({
         label,
-        message: `コードブロックに無い行の番号 ${from === to ? from : `${from}〜${to}`} です。コードブロックは ${lineStart}〜${last} 行目です。`,
+        message: `コードブロックに無い行の番号 ${String(from === to ? from : `${String(from)}〜${String(to)}`)} です。コードブロックは ${String(lineStart)}〜${String(last)} 行目です。`,
       });
       return;
     }
@@ -194,7 +194,7 @@ export const readFolds = ({
     if (foldLines[number - 1] === undefined) {
       warnings.push({
         label: String(number),
-        message: `${number} 行目は、次の行がより深いインデントでないため畳めません。`,
+        message: `${String(number)} 行目は、次の行がより深いインデントでないため畳めません。`,
       });
     }
   }
@@ -236,7 +236,7 @@ export const readLineMarks = (
     if (kind === undefined) {
       warnings.push({
         label: "",
-        message: `コードの行のマーカー \`[!code ${found[1] ?? ""}]\` は使用できません。使用できるマーカーは ${LINE_MARK_LIST} です。${index + 1} 行目には当てず、記載した文字のまま描いています。`,
+        message: `コードの行のマーカー \`[!code ${found[1] ?? ""}]\` は使用できません。使用できるマーカーは ${LINE_MARK_LIST} です。${String(index + 1)} 行目には当てず、記載した文字のまま描いています。`,
       });
       return { text: unescapeMarks(line) };
     }

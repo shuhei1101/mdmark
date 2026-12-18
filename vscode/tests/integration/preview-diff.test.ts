@@ -56,17 +56,18 @@ type DiffView = {
 
 /** 見出しで区切った 10 のセクションを持つ長い Markdown。`edit` が `true` のとき、5 番目のセクションの最初の段落を削除し、8 番目のセクションの末尾に段落を追加する */
 const longDocument = (edit: boolean): string => {
-  return Array.from({ length: 10 }, (...[_, index]) => {
+  return Array.from({ length: 10 }, (...[, index]) => {
     const section = index + 1;
     const paragraphs = Array.from(
       { length: 40 },
-      (...[_, paragraph]) => `${section}-${paragraph + 1} 段落の本文です。`,
+      (...[, paragraph]) =>
+        `${String(section)}-${String(paragraph + 1)} 段落の本文です。`,
     ).filter((text) => !(edit && section === 5 && text.startsWith("5-1 ")));
     if (edit && section === 8) {
       paragraphs.push("8-41 追加した段落です。");
     }
     return [
-      `## セクション ${section}`,
+      `## セクション ${String(section)}`,
       "",
       ...paragraphs.flatMap((p) => [p, ""]),
     ].join("\n");
@@ -82,7 +83,7 @@ const createDiffRepo = async ({
   after?: string;
 }): Promise<DiffView> => {
   serial += 1;
-  const name = `diff-repo-${serial}`;
+  const name = `diff-repo-${String(serial)}`;
   const dir = await createRepo({ name, files: { "guide.md": before } });
   const relative = join(name, "guide.md");
   if (after !== undefined) {
@@ -179,7 +180,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       assert.strictEqual(record.options.title, "差分プレビュー guide.md");
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
-      assert.strictEqual(first?.previous, BEFORE_GUIDE);
+      assert.strictEqual(first.previous, BEFORE_GUIDE);
       assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
       assert.ok((await texts(ADDED))[0]?.includes("表の列を増やす案"));
       assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
@@ -230,7 +231,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       assert.strictEqual(record.options.title, "差分プレビュー guide.md");
       const first = renders(record)[0];
       assert.strictEqual(first?.markdown, AFTER_GUIDE);
-      assert.strictEqual(first?.previous, BEFORE_GUIDE);
+      assert.strictEqual(first.previous, BEFORE_GUIDE);
       assert.strictEqual((await inspect({ selector: ADDED })).length, 1);
       assert.strictEqual((await inspect({ selector: DELETED })).length, 1);
       assert.strictEqual(watcher.fromExtension(), 0);
@@ -375,7 +376,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     await waitFor({
       condition: async () => {
         const block = (
-          await inspect({ selector: `[data-source-line="${start}"]` })
+          await inspect({ selector: `[data-source-line="${String(start)}"]` })
         )[0];
         const inset = await bandBottom();
         return (
@@ -389,7 +390,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       },
     });
     assert.ok(
-      (await texts(`[data-source-line="${start}"]`))[0]?.includes(
+      (await texts(`[data-source-line="${String(start)}"]`))[0]?.includes(
         "セクション 8",
       ),
     );

@@ -1,4 +1,4 @@
-import { isRecord } from "../shared/narrow.logic.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { parseArchitecture } from "./architecture.ts";
 import { type AxisGrid, parseAxisGrid } from "./axis-grid.ts";
 import { parseC4 } from "./c4.ts";
@@ -221,7 +221,7 @@ const erIds = ({
     found.edgeIds.add(relation.id);
   }
   for (const id of Object.keys(data.groups)) found.ids.add(id);
-  for (const group of er.groups ?? []) found.ids.add(group.id);
+  for (const group of er.groups) found.ids.add(group.id);
   return found;
 };
 
@@ -372,7 +372,7 @@ const axisGridIds = ({
   );
   for (const item of grid.items) {
     found.ids.add(item.key);
-    if (kind === "gitGraph") found.ids.add(`c${item.order}`);
+    if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
   for (const section of grid.sections) found.ids.add(section.label);
   for (const branch of grid.branches) found.ids.add(branch);
@@ -402,6 +402,15 @@ const sequenceIds = ({
 };
 
 /** 図の種類ごとに Mermaid を読み、ID を集める */
+/** C4 の図の種類か */
+const isC4Kind = oneOf([
+  "C4Context",
+  "C4Container",
+  "C4Component",
+  "C4Dynamic",
+  "C4Deployment",
+] as const);
+
 export const mermaidIdsOf = ({
   kind,
   source,
@@ -416,7 +425,7 @@ export const mermaidIdsOf = ({
 }): MermaidIds => {
   const { mermaid, line, data, idLinks } = source;
   if (isAxisGridKind(kind)) return axisGridIds({ kind, mermaid, line });
-  if (kind.startsWith("C4")) return c4Ids({ mermaid, line });
+  if (isC4Kind(kind)) return c4Ids({ mermaid, line });
   switch (kind) {
     case "flowchart":
       return flowchartIds({ mermaid, line, idLinks });
@@ -430,7 +439,7 @@ export const mermaidIdsOf = ({
       return architectureIds({ mermaid, line });
     case "mindmap":
       return mindmapIds({ mermaid, line });
-    default:
+    case "sequenceDiagram":
       return sequenceIds({ mermaid, line });
   }
 };
@@ -806,16 +815,16 @@ export const collectMapProblems = ({
   problems.push(...reservedIdProblems(context));
   data.walkthroughs.forEach((...[step, index]) => {
     for (const id of step.nodes)
-      ref({ path: `walkthroughs[${index}].nodes`, id });
+      ref({ path: `walkthroughs[${String(index)}].nodes`, id });
     for (const id of step.edges ?? [])
-      ref({ path: `walkthroughs[${index}].edges`, id });
+      ref({ path: `walkthroughs[${String(index)}].edges`, id });
     if (kind !== "mindmap")
-      ref({ path: `walkthroughs[${index}].enter`, id: step.enter });
+      ref({ path: `walkthroughs[${String(index)}].enter`, id: step.enter });
     else if (step.enter !== undefined)
       problems.push({
         kind: "map_invalid_value",
-        line: lineOf(`walkthroughs[${index}].enter`),
-        message: `補足の \`walkthroughs[${index}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
+        line: lineOf(`walkthroughs[${String(index)}].enter`),
+        message: `補足の \`walkthroughs[${String(index)}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
       });
   });
   problems.push(...changeProblems(context));

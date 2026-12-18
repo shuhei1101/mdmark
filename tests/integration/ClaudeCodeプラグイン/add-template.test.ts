@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { callTool, useMcpServers } from "../plugin.ts";
 
@@ -57,7 +58,7 @@ test("test_normal", async () => {
   expect(await readFile(join(templatesDir, "brand.css"), "utf8")).toBe(
     BRAND_CSS,
   );
-  const index = parse(
+  const index: unknown = parse(
     await readFile(join(templatesDir, "templates.yaml"), "utf8"),
   );
   expect(index).toEqual({
@@ -71,7 +72,9 @@ test("test_normal", async () => {
       },
     ],
   });
-  expect(JSON.parse(result.texts[0] ?? "").replaced).toBe(false);
+  expect(
+    valueAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["replaced"] }),
+  ).toBe(false);
 });
 
 // 同じ名前を overwrite で置き換え、行を 1 つのままにする（正常系（上書きする））
@@ -97,13 +100,19 @@ test("test_normal_when_overwriting", async () => {
   expect(await readFile(join(templatesDir, "brand.css"), "utf8")).toBe(
     CHANGED_CSS,
   );
-  const index = parse(
+  const index: unknown = parse(
     await readFile(join(templatesDir, "templates.yaml"), "utf8"),
   );
-  expect(index.templates).toHaveLength(1);
-  expect(index.templates[0].description).toBe("見出しを青にする");
-  expect(index.templates[0].tags).toEqual(["青"]);
-  expect(JSON.parse(result.texts[0] ?? "").replaced).toBe(true);
+  expect(valueAt({ value: index, path: ["templates"] })).toHaveLength(1);
+  expect(valueAt({ value: index, path: ["templates", 0, "description"] })).toBe(
+    "見出しを青にする",
+  );
+  expect(valueAt({ value: index, path: ["templates", 0, "tags"] })).toEqual([
+    "青",
+  ]);
+  expect(
+    valueAt({ value: JSON.parse(result.texts[0] ?? ""), path: ["replaced"] }),
+  ).toBe(true);
 });
 
 // overwrite なしの同じ名前は、何も書き換えずにエラーにする（異常系（同じ名前のテンプレートがある））

@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
@@ -31,7 +32,7 @@ const dataTable = ({
     "",
     "| 名前 | 値 |",
     "| --- | --- |",
-    ...values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
+    ...values.map((...[value, i]) => `| ${String("abc"[i])} | ${value} |`),
     "",
     "<!-- /table -->",
     "",
@@ -67,7 +68,7 @@ const findCheckbox = ({
   text: string;
 }): HTMLInputElement => {
   const label = [...drawer.querySelectorAll("label")].find((candidate) =>
-    candidate.textContent?.includes(text),
+    candidate.textContent.includes(text),
   );
   const control = label?.control;
   if (!(control instanceof HTMLInputElement)) {
@@ -133,7 +134,7 @@ const totalRowTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
     (row) =>
       [...row.cells]
-        .map((cell) => (cell.textContent ?? "").replace(/\s+/g, ""))
+        .map((cell) => cell.textContent.replace(/\s+/g, ""))
         .join(""),
   );
 };
@@ -141,7 +142,7 @@ const totalRowTexts = (root: HTMLElement): string[] => {
 /** 集計の行ごとに、セルの文字を空白を除いて返却する */
 const totalRowCells = (root: HTMLElement): string[][] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
-    (row) => [...row.cells].map((cell) => (cell.textContent ?? "").trim()),
+    (row) => [...row.cells].map((cell) => cell.textContent.trim()),
   );
 };
 
@@ -152,7 +153,7 @@ const dataTableWithCopy = (values: string[]): string => {
     "",
     "| 名前 | 値 |",
     "| --- | --- |",
-    ...values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
+    ...values.map((...[value, i]) => `| ${String("abc"[i])} | ${value} |`),
     "",
     "<!-- /table -->",
     "",
@@ -885,7 +886,7 @@ test("test_attach_tables_when_filtered", async () => {
   expect(bodyRows(root).filter((row) => !row.hidden)).toHaveLength(1);
   // 実行・検証: 絞り込みを解除
   const clear = [...drawer.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("絞り込みを解除"),
+    button.textContent.includes("絞り込みを解除"),
   );
   clear?.click();
   expect(bodyRows(root).filter((row) => !row.hidden)).toHaveLength(3);
@@ -933,12 +934,12 @@ const wideTable = ({
 }): string[] => {
   const headers = Array.from(
     { length: count },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const table = [
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
-    `| ${headers.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+    `| ${headers.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
     "",
   ];
   return mark ? [mark, "", ...table, "<!-- /table -->", ""] : table;
@@ -994,7 +995,7 @@ test("test_attach_tables_when_pinned", async () => {
     defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[0];
   const thirdCell =
     defined(wide).querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
-  expect(thirdCell?.style.left).toBe(`${firstCell?.offsetWidth}px`);
+  expect(thirdCell?.style.left).toBe(`${String(firstCell?.offsetWidth)}px`);
   // 実行・検証: もう一度押すと 3 列目だけを解除する
   defined(widePins[2]).click();
   expect(stickyColumns(defined(wide)).slice(0, 4)).toEqual([
@@ -1121,7 +1122,9 @@ test("test_attach_tables_when_attached_after_render", async () => {
   const parent = document.createElement("div");
   parent.style.width = "800px";
   document.body.append(parent);
-  detachers.push(() => parent.remove());
+  detachers.push(() => {
+    parent.remove();
+  });
   const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
   const headCells = [
     ...root.querySelectorAll<HTMLTableCellElement>("thead th"),
@@ -1172,14 +1175,14 @@ test("test_attach_tables_when_overflow_after_narrowed", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',
       "",
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+      `| ${names.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -1293,7 +1296,7 @@ test("test_attach_tables_when_resized_without_width_change", async () => {
   );
   expect(scroller.clientWidth).toBe(visible);
   const valueCalls = setAttribute.mock.calls.filter(([name]) =>
-    String(name).startsWith("aria-value"),
+    name.startsWith("aria-value"),
   );
   expect(valueCalls).toEqual([]);
 });
@@ -1893,7 +1896,7 @@ test("test_attach_tables_when_row_link_copied", async () => {
   // 検証: 解決済みの絶対 URL をコピーし、通知を出す
   expect(writeText).toHaveBeenNthCalledWith(
     1,
-    `${base}#${encodeURIComponent("みかん")}`,
+    `${String(base)}#${encodeURIComponent("みかん")}`,
   );
   expect(noticeOf("みかん").dataset["state"]).toBe("copied");
   expect(noticeOf("みかん").textContent).toBe("リンクをコピーしました");
@@ -1935,13 +1938,17 @@ const setRootWidth = ({
   width: number;
 }): void => {
   root.style.boxSizing = "border-box";
-  root.style.width = `${width}px`;
+  root.style.width = `${String(width)}px`;
 };
 
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
 const nextFrames = (): Promise<void> => {
   return new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
   });
 };
 
@@ -1966,16 +1973,16 @@ test("test_attach_tables_when_nested_table", async () => {
   );
   const wideHeaders = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
-      `<!-- table: {"kind": "data", "columns": {"${wideHeaders[0]}": {"filter": {}}}} -->`,
+      `<!-- table: {"kind": "data", "columns": {"${String(wideHeaders[0])}": {"filter": {}}}} -->`,
       "",
       `| ${wideHeaders.join(" | ")} |`,
       `| ${wideHeaders.map(() => "---").join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
-      `| ${wideHeaders.map((...[_, i]) => `別${i + 1}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
+      `| ${wideHeaders.map((...[, i]) => `別${String(i + 1)}`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -2166,7 +2173,7 @@ test("test_attach_tables_when_row_header_pinned", async () => {
   const { attachTables } = await loadTables();
   const headers = Array.from(
     { length: 10 },
-    (...[_, i]) => `とても長い列の名前${i + 1}`,
+    (...[, i]) => `とても長い列の名前${String(i + 1)}`,
   );
   const { root } = createRoot(
     [
@@ -2176,8 +2183,8 @@ test("test_attach_tables_when_row_header_pinned", async () => {
       `| ${headers.map(() => "---").join(" | ")} |`,
       ...Array.from(
         { length: 5 },
-        (...[_, row]) =>
-          `| ${headers.map((...[_, i]) => `値${row + 1}-${i + 1}`).join(" | ")} |`,
+        (...[, row]) =>
+          `| ${headers.map((...[, i]) => `値${String(row + 1)}-${String(i + 1)}`).join(" | ")} |`,
       ),
       "",
       "<!-- /table -->",
@@ -2232,7 +2239,7 @@ test("test_attach_tables_when_pinned_at_end", async () => {
     throw new Error("本文の行が無い");
   }
   expect(defined(cells[7]).style.right).toBe(
-    `${defined(cells[8]).offsetWidth}px`,
+    `${String(defined(cells[8]).offsetWidth)}px`,
   );
   expect(defined(cells[8]).style.right).toBe("0px");
   // 表を包む要素の見えている範囲の右端（縦のスクロールバーを除く）
@@ -2290,7 +2297,10 @@ test("test_attach_tables_when_pinned_through", async () => {
 
 /** どの列も同じ長さの値を持つ 10 列の表の Markdown（390px では留める列が 2 列までしか収まらない） */
 const evenTable = (): string => {
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列名${i + 1}`);
+  const names = Array.from(
+    { length: 10 },
+    (...[, i]) => `列名${String(i + 1)}`,
+  );
   return [
     `| ${names.join(" | ")} |`,
     `| ${names.map(() => "---").join(" | ")} |`,
@@ -2431,8 +2441,8 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
-  const values = names.map((...[_, i]) =>
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
+  const values = names.map((...[, i]) =>
     i === 2 ? "とても長い説明の文".repeat(3).slice(0, 30) : "値",
   );
   const { root } = createRoot(
@@ -2534,7 +2544,7 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
   }
   const defaultHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:last-child th"),
-  ].find((cell) => cell.textContent?.includes("既定"));
+  ].find((cell) => cell.textContent.includes("既定"));
   const pin =
     defaultHead?.querySelector<HTMLButtonElement>("button.mdmark-pin");
   await vi.waitFor(() => {
@@ -2550,11 +2560,11 @@ test("test_attach_tables_when_pinned_under_merged_header", async () => {
   expect(getComputedStyle(defaultHead).position).toBe("sticky");
   expect(getComputedStyle(defined(cells[2])).position).toBe("sticky");
   expect(defined(cells[2]).style.left).toBe(
-    `${defined(cells[0]).offsetWidth}px`,
+    `${String(defined(cells[0]).offsetWidth)}px`,
   );
   const groupHead = [
     ...table.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"),
-  ].find((cell) => cell.textContent?.includes("設定"));
+  ].find((cell) => cell.textContent.includes("設定"));
   expect(groupHead && getComputedStyle(groupHead).position).not.toBe("sticky");
 });
 
@@ -2953,7 +2963,7 @@ const badgeText = (root: HTMLElement): string | null => {
   const badge = root.querySelector<HTMLElement>(
     "button.mdmark-table-menu .mdmark-table-tool-badge",
   );
-  return badge && !badge.hidden ? (badge.textContent ?? "") : null;
+  return badge && !badge.hidden ? badge.textContent : null;
 };
 
 /** 表のメニューのボタンのスクリーンリーダー向けの名前 */
@@ -2971,7 +2981,7 @@ const clickEye = ({
 }): void => {
   findButton({
     root,
-    selector: `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
+    selector: `.mdmark-table-settings-item[data-column="${String(column)}"] button.mdmark-table-settings-eye`,
   }).click();
 };
 
@@ -3018,7 +3028,10 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
   // 準備
   addStyles();
   const { attachTables } = await loadTables();
-  const wide = Array.from({ length: 12 }, (...[_, i]) => `列${i + 1}の見出し`);
+  const wide = Array.from(
+    { length: 12 },
+    (...[, i]) => `列${String(i + 1)}の見出し`,
+  );
   const { root } = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',
@@ -3033,7 +3046,7 @@ test("test_attach_tables_when_scroll_wrapper", async () => {
       "",
       `| ${wide.join(" | ")} |`,
       `| ${wide.map(() => "---").join(" | ")} |`,
-      `| ${wide.map((...[_, i]) => `値${i + 1}の長い文字`).join(" | ")} |`,
+      `| ${wide.map((...[, i]) => `値${String(i + 1)}の長い文字`).join(" | ")} |`,
       "",
       "<!-- /table -->",
       "",
@@ -3123,12 +3136,12 @@ test("test_attach_tables_when_column_resized", async () => {
   );
   const { attachTables } = await loadTables();
   // 列名が短く、留めた 1 列目と 3 列目の幅の合計が見えている幅に収まる 10 列の表
-  const names = Array.from({ length: 10 }, (...[_, i]) => `列${i + 1}`);
+  const names = Array.from({ length: 10 }, (...[, i]) => `列${String(i + 1)}`);
   const { root } = createRoot(
     [
       `| ${names.join(" | ")} |`,
       `| ${names.map(() => "---").join(" | ")} |`,
-      `| ${names.map((...[_, i]) => `値${i + 1}`).join(" | ")} |`,
+      `| ${names.map((...[, i]) => `値${String(i + 1)}`).join(" | ")} |`,
       "",
     ].join("\n"),
   );
@@ -3151,7 +3164,7 @@ test("test_attach_tables_when_column_resized", async () => {
   pressResizeKey({ handle: defined(handles[0]), key: "ArrowRight" });
   // 検証: 3 列目は広げた 1 列目の右に留まる
   const third = table.querySelector<HTMLTableRowElement>("tbody tr")?.cells[2];
-  expect(third?.style.left).toBe(`${defined(heads[0]).offsetWidth}px`);
+  expect(third?.style.left).toBe(`${String(defined(heads[0]).offsetWidth)}px`);
   // 実行: 1 列目のつまみを右へ 2000px ドラッグする
   const rect = defined(handles[0]).getBoundingClientRect();
   const init = { bubbles: true, cancelable: true, pointerId: 1 };
@@ -3330,7 +3343,7 @@ const keyedTable = async (
     features: ["sort", "pin", "filter", "columns"],
     columns: columns.map((column) => column.title),
     columnKeys: columns.map((column) => column.key),
-    rows: defined(values["title"]).map((...[_, row]) =>
+    rows: defined(values["title"]).map((...[, row]) =>
       columns.map((column) => values[column.key]?.[row] ?? ""),
     ),
     filters: columns.flatMap((...[column, index]) =>
@@ -3414,9 +3427,10 @@ test("test_restore_table_state", async () => {
       .map((row) => row.children[1]?.textContent),
   ).toEqual(["進行中", "進行中"]);
   expect(
-    unchecked<HTMLElement | undefined>(
-      second.root.querySelectorAll("thead th")[2],
-    )?.hidden,
+    elementOf({
+      value: second.root.querySelectorAll("thead th")[2],
+      type: HTMLElement,
+    }).hidden,
   ).toBe(true);
 });
 
@@ -3427,7 +3441,7 @@ test("test_restore_table_state_when_column_removed", async () => {
   const { root, wrapper } = await keyedTable(keyedColumns.slice(0, 3));
   const before = bodyRows(root).map((row) => row.children[0]?.textContent);
   // 実行
-  const call = () =>
+  const call = () => {
     restoreTableState({
       wrapper,
       state: {
@@ -3440,6 +3454,7 @@ test("test_restore_table_state_when_column_removed", async () => {
         page: 1,
       },
     });
+  };
   // 検証
   expect(call).not.toThrow();
   expect(bodyRows(root).map((row) => row.children[0]?.textContent)).toEqual(
@@ -3622,7 +3637,7 @@ test("test_attach_tables_when_array_column_filtered", async () => {
   const { drawer } = openDrawer(root);
   const candidates = [
     ...drawer.querySelectorAll(".mdmark-filter-options label"),
-  ].map((label) => label.textContent?.trim());
+  ].map((label) => label.textContent.trim());
   findCheckbox({ drawer, text: "設計" }).click();
   findCheckbox({ drawer, text: "表" }).click();
   const anyRows = shownTitles(root);
@@ -3782,7 +3797,7 @@ const cellsOfColumn = ({
 }): HTMLElement[] => {
   return [
     ...root.querySelectorAll<HTMLElement>(
-      `.mdmark-table table :is(th, td)[data-col="${column}"]`,
+      `.mdmark-table table :is(th, td)[data-col="${String(column)}"]`,
     ),
   ];
 };
@@ -3823,7 +3838,7 @@ test("test_attach_tables_when_narrow_hidden", async () => {
   const eye = (column: number) =>
     findButton({
       root,
-      selector: `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
+      selector: `.mdmark-table-settings-item[data-column="${String(column)}"] button.mdmark-table-settings-eye`,
     });
   expect(eye(2).disabled).toBe(true);
   expect(eye(2).getAttribute("aria-label")).toBe(
@@ -3999,7 +4014,9 @@ test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
   const target = document.createElement("div");
   target.style.width = "900px";
   document.body.append(target);
-  detachers.push(() => target.remove());
+  detachers.push(() => {
+    target.remove();
+  });
   detachers.push(
     attachTables({
       root,
@@ -4193,7 +4210,7 @@ const drawerCandidates = ({
 }): string[] => {
   return [...drawer.querySelectorAll<HTMLElement>(".mdmark-filter-options li")]
     .filter((item) => !shownOnly || !item.hidden)
-    .map((item) => item.textContent?.trim() ?? "");
+    .map((item) => item.textContent.trim());
 };
 
 // チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む（正常系）
@@ -4400,7 +4417,9 @@ test("test_attach_tables_when_sort_order", async () => {
       "",
       "| 名前 | 状態 |",
       "| --- | --- |",
-      ...states.map((...[state, index]) => `| R${index + 1} | ${state} |`),
+      ...states.map(
+        (...[state, index]) => `| R${String(index + 1)} | ${state} |`,
+      ),
       "",
       "<!-- /table -->",
       "",

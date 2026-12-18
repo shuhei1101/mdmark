@@ -26,7 +26,7 @@ export const splitKeyPath = (
   const names = path.split(".").filter((name) => name !== "");
   const parents = names
     .slice(0, -1)
-    .map((...[_, index]) => names.slice(0, index + 1).join("."));
+    .map((...[, index]) => names.slice(0, index + 1).join("."));
   return { names, parents };
 };
 

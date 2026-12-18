@@ -39,7 +39,7 @@ const itemLabel = (item: MapListItem): string =>
     item.change === undefined ? undefined : MAP_CHANGE_LABELS[item.change],
     item.kind,
     item.note,
-    item.out.length === 0 ? undefined : `出る線 ${item.out.length} 本`,
+    item.out.length === 0 ? undefined : `出る線 ${String(item.out.length)} 本`,
   ]
     .filter((part) => part !== undefined && part !== "")
     .join("、");
@@ -82,7 +82,7 @@ const renderItem = ({
   const children = item.children ?? [];
   const hasChildren = children.length > 0;
   const open = !collapsed.has(item.id);
-  const expanded = hasChildren ? ` aria-expanded="${open}"` : "";
+  const expanded = hasChildren ? ` aria-expanded="${String(open)}"` : "";
   const change =
     item.change === undefined ? "" : ` data-change="${item.change}"`;
   const group = hasChildren
@@ -95,7 +95,7 @@ const renderItem = ({
         )
         .join("")}</ul>`
     : "";
-  return `<li class="mdmark-map-list-item" role="treeitem" data-id="${escapeHtml(item.id)}" aria-level="${level}" tabindex="${item.id === focused ? "0" : "-1"}" aria-label="${escapeHtml(itemLabel(item))}"${expanded}${change}>${itemRow({ item, hasChildren })}${group}</li>`;
+  return `<li class="mdmark-map-list-item" role="treeitem" data-id="${escapeHtml(item.id)}" aria-level="${String(level)}" tabindex="${item.id === focused ? "0" : "-1"}" aria-label="${escapeHtml(itemLabel(item))}"${expanded}${change}>${itemRow({ item, hasChildren })}${group}</li>`;
 };
 
 /** 部品設計『mapの一覧』の HTML を返却する（DOM を使用しない） */

@@ -2,7 +2,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { isRecord } from "../../../../src/shared/narrow.logic.ts";
+import {
+  arrayOf,
+  isBoolean,
+  isRecord,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
 
 /** マーカーの設定の検証を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMarkSchema = () => import("../../../../src/render/mark-schema.ts");
@@ -40,6 +47,25 @@ type ErColumn = {
   not_null?: boolean;
   enum_values?: string;
 };
+
+/** ER 図の設計書の、テーブルごとの列を持つ構造か */
+const isErDesign = objectOf({
+  required: {
+    tables: arrayOf(
+      objectOf({
+        required: {
+          name: isString,
+          columns: arrayOf(
+            objectOf({
+              required: { name: isString, type: isString },
+              optional: { not_null: isBoolean, enum_values: isString },
+            }),
+          ),
+        },
+      }),
+    ),
+  },
+});
 
 /** JSON Schema の節 */
 type SchemaNode = Record<string, unknown>;
@@ -163,7 +189,10 @@ const enumOf = ({
   root: SchemaNode;
 }): string[] =>
   alternativesOf({ node, root })
-    .flatMap((item) => (Array.isArray(item["enum"]) ? item["enum"] : []))
+    .flatMap((item): unknown[] => {
+      const values: unknown = item["enum"];
+      return Array.isArray(values) ? values : [];
+    })
     .map(String)
     .sort();
 
@@ -177,7 +206,7 @@ const unknownKeywordsOf = ({
 }): string[] => {
   if (Array.isArray(node)) {
     return node.flatMap((...[item, index]) =>
-      unknownKeywordsOf({ node: item, path: `${path}[${index}]` }),
+      unknownKeywordsOf({ node: item, path: `${path}[${String(index)}]` }),
     );
   }
   if (!isRecord(node)) {
@@ -327,7 +356,7 @@ const columnMismatches = ({
   const types = typesOf({ node: found.node, root: schema });
   if (types.join(",") !== erTypes.join(",")) {
     mismatches.push(
-      `${name}: ${column.name} の型 ${types} と ER 図の ${erTypes}`,
+      `${name}: ${column.name} の型 ${String(types)} と ER 図の ${String(erTypes)}`,
     );
   }
   const erEnum = [...(column.enum_values ?? "").matchAll(/`([^`]+)`/g)]
@@ -336,7 +365,7 @@ const columnMismatches = ({
   const values = enumOf({ node: found.node, root: schema });
   if (erEnum.length > 0 && values.join(",") !== erEnum.join(",")) {
     mismatches.push(
-      `${name}: ${column.name} の選べる値 ${values} と ER 図の ${erEnum}`,
+      `${name}: ${column.name} の選べる値 ${String(values)} と ER 図の ${String(erEnum)}`,
     );
   }
   const required = Array.isArray(found.parent["required"])
@@ -345,7 +374,7 @@ const columnMismatches = ({
   const isNamedKey = !found.key.startsWith("{") && found.key !== "[]";
   if (isNamedKey && required !== Boolean(column.not_null)) {
     mismatches.push(
-      `${name}: ${column.name} の必須 ${required} と ER 図の ${Boolean(column.not_null)}`,
+      `${name}: ${column.name} の必須 ${String(required)} と ER 図の ${String(Boolean(column.not_null))}`,
     );
   }
   return mismatches;
@@ -361,9 +390,10 @@ test("test_mark_schemas_match_er", async () => {
   );
   // 実行
   const mismatches = files.flatMap((file) => {
-    const er: {
-      tables: { name: string; columns: ErColumn[] }[];
-    } = parse(readFileSync(join(ER_DIR, file), "utf8"));
+    const er = checked({
+      value: parse(readFileSync(join(ER_DIR, file), "utf8")),
+      is: isErDesign,
+    });
     return er.tables.flatMap((table) => {
       const name = table.name.replaceAll("_", "-");
       const schema = schemas[name];

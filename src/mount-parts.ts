@@ -32,7 +32,12 @@ const reportLoadFailure = ({
   name: PartName;
   error: unknown;
 }): void => {
-  const url = error instanceof Error ? String(error.cause ?? "") : "";
+  const url =
+    error instanceof Error
+      ? typeof error.cause === "string"
+        ? error.cause
+        : ""
+      : "";
   console.error("[mdmark] 部品のモジュールを読み込めません", name, url, error);
 };
 
@@ -109,6 +114,8 @@ export const mountComments = ({
   mountedComments.get(el)?.destroy();
   let stop: (() => void) | undefined;
   let destroyed = false;
+  // `await` の間に `destroy` が書き換えるため、関数で読む
+  const isDestroyed = (): boolean => destroyed;
   const handle: MdmarkCommentsHandle = {
     destroy: () => {
       if (destroyed) {
@@ -124,7 +131,7 @@ export const mountComments = ({
   mountedComments.set(el, handle);
   return loadPartModule({ name: "comments" }).then(
     async ({ module }) => {
-      if (destroyed) {
+      if (isDestroyed()) {
         return handle;
       }
       const { detach: detachComments } = await module.attachComments({
@@ -137,7 +144,7 @@ export const mountComments = ({
       });
       const detach = once(detachComments);
       // 読み込みを待つ間に片付けたら、付けたマーカーをすぐ削除する
-      if (destroyed) {
+      if (isDestroyed()) {
         detach();
       } else {
         stop = detach;
@@ -235,7 +242,7 @@ export const attachParts = ({
     name: PartName;
     error: unknown;
   }): void => {
-    const key = `${name}:${error instanceof Error ? String(error.cause ?? "") : ""}`;
+    const key = `${name}:${error instanceof Error ? (typeof error.cause === "string" ? error.cause : "") : ""}`;
     if (!reportedFailures.has(key)) {
       reportedFailures.add(key);
       reportLoadFailure({ name, error });
@@ -254,7 +261,9 @@ export const attachParts = ({
           detachers.push(module.attachView(view));
         }
       })
-      .catch((error: unknown) => report({ name: "view", error }));
+      .catch((error: unknown) => {
+        report({ name: "view", error });
+      });
   }
   if (
     features["map"] === true &&

@@ -1,10 +1,8 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MdmarkParamDefinition } from "../../../../src/diagram/definition.ts";
-import {
-  parsed,
-  STRENGTH_TEXT,
-  wrapDirective,
-} from "../../helpers/diagrams.ts";
+import { paramDefinitionOf } from "../../../definitions.ts";
+import { valueAt } from "../../../value-at.ts";
+import { STRENGTH_TEXT, wrapDirective } from "../../helpers/diagrams.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** 操作できる部品の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -32,7 +30,10 @@ const createParamRoot = (): {
   const { root } = createRoot(
     wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   );
-  return { root, definitions: [parsed<MdmarkParamDefinition>(STRENGTH_TEXT)] };
+  return {
+    root,
+    definitions: [paramDefinitionOf(STRENGTH_TEXT)],
+  };
 };
 
 /** スライダーを値にして `input` を送信する */
@@ -56,7 +57,7 @@ const copy = async (root: HTMLElement): Promise<void> => {
   const copyButton = [...root.querySelectorAll("button")].find(
     (candidate) =>
       candidate.getAttribute("aria-label")?.includes("コピーする") ||
-      candidate.textContent?.includes("コピーする"),
+      candidate.textContent.includes("コピーする"),
   );
   if (!copyButton) {
     throw new Error("今の値を写すボタンが無い");
@@ -71,11 +72,10 @@ test("test_attach_params", async () => {
   const { attachParams } = await loadParams();
   const { root, definitions } = createParamRoot();
   const written: string[] = [];
-  vi.spyOn(navigator.clipboard, "writeText").mockImplementation(
-    async (text) => {
-      written.push(text);
-    },
-  );
+  vi.spyOn(navigator.clipboard, "writeText").mockImplementation((text) => {
+    written.push(text);
+    return Promise.resolve();
+  });
   detachers.push(attachParams({ root, definitions }));
   // 実行
   setSlider({ root, value: 8 });
@@ -85,7 +85,12 @@ test("test_attach_params", async () => {
     expect(root.textContent).toContain("クリップボードにコピーしました");
   });
   expect(root.querySelector("output")?.textContent).toBe("8");
-  expect(JSON.parse(written[0] ?? "{}").strength.value).toBe(8);
+  expect(
+    valueAt({
+      value: JSON.parse(written[0] ?? "{}"),
+      path: ["strength", "value"],
+    }),
+  ).toBe(8);
 });
 
 // 拒まれたら、選んで写せる JSON を出す（異常系）
@@ -107,5 +112,7 @@ test("test_attach_params_when_clipboard_denied", async () => {
     expect(fallback?.hidden).toBe(false);
   });
   const text = root.querySelector("pre")?.textContent ?? "";
-  expect(JSON.parse(text).strength.value).toBe(8);
+  expect(
+    valueAt({ value: JSON.parse(text), path: ["strength", "value"] }),
+  ).toBe(8);
 });

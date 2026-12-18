@@ -134,7 +134,7 @@ test("test_inline_offsets", async () => {
   for (const [position, offsets] of aligned.byChild) {
     const content = childContent({ inline, position });
     expect(offsets).toHaveLength(content.length + 1);
-    [...content].forEach((...[char, at]) => {
+    Array.from(content).forEach((...[char, at]) => {
       expect(body[offsets[at] ?? -1]).toBe(char);
     });
   }
@@ -194,7 +194,7 @@ test("test_inline_offsets_in_blocks", async () => {
   const body = BLOCKS;
   const lines = body.split("\n");
   // 各行の頭の、本文の頭からの位置
-  const lineStarts = lines.map((...[_, at]) =>
+  const lineStarts = lines.map((...[, at]) =>
     lines.slice(0, at).reduce((...[sum, line]) => sum + line.length + 1, 0),
   );
   const words = ["ワークスペース", "WS", "A&B"];

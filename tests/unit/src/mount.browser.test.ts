@@ -2,8 +2,15 @@ import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
+import type * as MountModule from "../../../src/mount.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
 import type { PartName } from "../../../src/part-modules.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { checked, errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
@@ -357,16 +364,21 @@ test("test_mount_when_extension_definition", async () => {
   );
   resetExtensions();
   const received: unknown[] = [];
-  const load = vi.fn(async () => ({
-    draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
-      const { definition } = value satisfies { definition?: unknown };
-      received.push(definition);
-      const { title, items } = unchecked<{ title: string; items: string[] }>(
-        definition,
-      );
-      slot.textContent = `${title} ${items.length}`;
-    },
-  }));
+  const load = vi.fn(() =>
+    Promise.resolve({
+      draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) {
+        const { definition } = value satisfies { definition?: unknown };
+        received.push(definition);
+        const { title, items } = checked({
+          value: definition,
+          is: objectOf({
+            required: { title: isString, items: arrayOf(isString) },
+          }),
+        });
+        slot.textContent = `${title} ${String(items.length)}`;
+      },
+    }),
+  );
   registerExtension({ name: "greet", directive: "greet", load });
   const el = createElement();
   try {
@@ -398,7 +410,7 @@ test("test_mount_when_extension_definition_invalid", async () => {
     "../../../src/extensions.ts"
   );
   resetExtensions();
-  const load = vi.fn(async () => ({ draw: () => {} }));
+  const load = vi.fn(() => Promise.resolve({ draw: () => {} }));
   const validate = vi.fn(() => ({ value: { options: {} } }));
   registerExtension({
     name: "greet",
@@ -509,11 +521,11 @@ test("test_mount_when_diff_source", async () => {
   const el = createElement();
   const revisionsCalls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return [];
+      return Promise.resolve([]);
     },
-    content: async () => "",
+    content: () => Promise.resolve(""),
   };
   // 実行
   const handle = await mountTracked({
@@ -551,8 +563,8 @@ test("test_mount_when_diff_source_without_doc_id", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const diffSource = {
-    revisions: async () => [],
-    content: async () => "",
+    revisions: () => Promise.resolve([]),
+    content: () => Promise.resolve(""),
   };
   const { mount } = await loadMount();
   // 実行・検証
@@ -568,14 +580,15 @@ test("test_mount_when_comment_store_without_doc_id", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const commentStore = {
-    load: async () => [],
-    save: async () => ({
-      id: "c1",
-      quote: "a",
-      prefix: "",
-      suffix: "",
-      body: "b",
-    }),
+    load: () => Promise.resolve([]),
+    save: () =>
+      Promise.resolve({
+        id: "c1",
+        quote: "a",
+        prefix: "",
+        suffix: "",
+        body: "b",
+      }),
   };
   const { mount } = await loadMount();
   // 実行・検証
@@ -596,12 +609,13 @@ test("test_mount_when_diff_html_has_chart", async () => {
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
   };
   const diffSource = {
-    revisions: async () => [
-      { id: "r2", at: "2026-10-19T07:40:00Z" },
-      { id: "r1", at: "2026-10-18T00:12:00Z" },
-    ],
-    content: async ({ revisionId }: { revisionId: string }) =>
-      contents[revisionId] ?? "",
+    revisions: () =>
+      Promise.resolve([
+        { id: "r2", at: "2026-10-19T07:40:00Z" },
+        { id: "r1", at: "2026-10-18T00:12:00Z" },
+      ]),
+    content: ({ revisionId }: { revisionId: string }) =>
+      Promise.resolve(contents[revisionId] ?? ""),
   };
   await mountTracked({
     el,
@@ -635,12 +649,13 @@ test("test_mount_when_diff_preview_zoomed", async () => {
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
   };
   const diffSource = {
-    revisions: async () => [
-      { id: "r2", at: "2026-10-19T07:40:00Z" },
-      { id: "r1", at: "2026-10-18T00:12:00Z" },
-    ],
-    content: async ({ revisionId }: { revisionId: string }) =>
-      contents[revisionId] ?? "",
+    revisions: () =>
+      Promise.resolve([
+        { id: "r2", at: "2026-10-19T07:40:00Z" },
+        { id: "r1", at: "2026-10-18T00:12:00Z" },
+      ]),
+    content: ({ revisionId }: { revisionId: string }) =>
+      Promise.resolve(contents[revisionId] ?? ""),
   };
   await mountTracked({
     el,
@@ -919,11 +934,11 @@ test("test_mount_when_diff_mode_open", async () => {
   const el = createElement();
   const revisionsCalls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async () => "",
+    content: () => Promise.resolve(""),
   };
   const expanded = () =>
     el.querySelector(".mdmark-diff-toggle")?.getAttribute("aria-expanded");
@@ -965,13 +980,13 @@ test("test_mount_when_diff_controls_hidden", async () => {
       revisionsCalls,
       contentCalls,
       source: {
-        revisions: async (docId: string) => {
+        revisions: (docId: string) => {
           revisionsCalls.push(docId);
-          return DIFF_REVISIONS;
+          return Promise.resolve(DIFF_REVISIONS);
         },
-        content: async (target: { docId: string; revisionId: string }) => {
+        content: (target: { docId: string; revisionId: string }) => {
           contentCalls.push(target.revisionId);
-          return contents[target.revisionId] ?? "";
+          return Promise.resolve(contents[target.revisionId] ?? "");
         },
       },
     };
@@ -1020,13 +1035,13 @@ test("test_mount_when_diff_blocks", async () => {
   const revisionsCalls: string[] = [];
   const contentCalls: { docId: string; revisionId: string }[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       revisionsCalls.push(docId);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async (target: { docId: string; revisionId: string }) => {
+    content: (target: { docId: string; revisionId: string }) => {
       contentCalls.push(target);
-      return contents[target.revisionId] ?? "";
+      return Promise.resolve(contents[target.revisionId] ?? "");
     },
   };
   // 実行
@@ -1070,9 +1085,9 @@ test("test_mount_when_diff_blocks_with_hash", async () => {
     r2: after,
   };
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
-    content: async (target: { docId: string; revisionId: string }) =>
-      contents[target.revisionId] ?? "",
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
+    content: (target: { docId: string; revisionId: string }) =>
+      Promise.resolve(contents[target.revisionId] ?? ""),
   };
   // 実行
   await mountTracked({
@@ -1098,7 +1113,7 @@ test("test_mount_when_diff_blocks_stale", async () => {
   const el = createElement();
   const pending: { revisionId: string; resolve: (text: string) => void }[] = [];
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
     content: ({ revisionId }: { revisionId: string }) =>
       new Promise<string>((resolve) => {
         pending.push({ revisionId, resolve });
@@ -1154,9 +1169,9 @@ test("test_mount_when_diff_blocks_failed", async () => {
   const el = createElement();
   const error = new Error("本文を返却できない");
   const diffSource = {
-    revisions: async () => DIFF_REVISIONS,
-    content: async () => {
-      throw error;
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
+    content: () => {
+      return Promise.reject(error);
     },
   };
   // 実行: 例外を投げない
@@ -1254,13 +1269,13 @@ test("test_mount_when_base_with_diff_source", async () => {
   // 準備
   const calls: string[] = [];
   const diffSource = {
-    revisions: async (docId: string) => {
+    revisions: (docId: string) => {
       calls.push(`revisions:${docId}`);
-      return DIFF_REVISIONS;
+      return Promise.resolve(DIFF_REVISIONS);
     },
-    content: async ({ revisionId }: { revisionId: string }) => {
+    content: ({ revisionId }: { revisionId: string }) => {
       calls.push(`content:${revisionId}`);
-      return "";
+      return Promise.resolve("");
     },
   };
   const blocksEl = createElement();
@@ -1305,12 +1320,12 @@ test("test_mount_when_base_not_string", async () => {
   ).toThrow("baseMarkdown");
   expect(el.innerHTML).toBe("<p>前の中身</p>");
   // 実行・検証: update
-  expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
-  ).toThrow(TypeError);
-  expect(() =>
-    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) }),
-  ).toThrow("baseMarkdown");
+  expect(() => {
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) });
+  }).toThrow(TypeError);
+  expect(() => {
+    handle.update({ markdown: "# B", baseMarkdown: unchecked<string>(1) });
+  }).toThrow("baseMarkdown");
   expect(updated.querySelector("h1")?.textContent).toBe("A");
 });
 
@@ -1420,8 +1435,8 @@ test("test_mount_when_comment_store_edit_invalid", async () => {
   const el = createElement();
   el.innerHTML = "<p>前の中身</p>";
   const commentStore = unchecked<MountOptions["commentStore"]>({
-    load: async () => [],
-    save: async () => ({
+    load: () => [],
+    save: () => ({
       id: "c1",
       quote: "a",
       prefix: "",
@@ -1485,7 +1500,7 @@ export async function attachComments() {
         markdown: "本文",
         config: { features: { comments: true } },
         docId: "guide",
-        commentStore: { load: async () => [], save: vi.fn() },
+        commentStore: { load: () => Promise.resolve([]), save: vi.fn() },
       },
     });
     // 実行
@@ -1508,21 +1523,31 @@ export async function attachComments() {
 // 文字列・null・undefined は経由する（正常系）
 test("test_check_base_markdown", async () => {
   // 準備
-  const { checkBaseMarkdown } = await loadMount();
+  const checkBaseMarkdown: typeof MountModule.checkBaseMarkdown = (
+    await loadMount()
+  ).checkBaseMarkdown;
   // 実行・検証
   for (const value of ["# A", "", null, undefined]) {
-    expect(() => checkBaseMarkdown(value)).not.toThrow();
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).not.toThrow();
   }
 });
 
 // それ以外は投げる（異常系）
 test("test_check_base_markdown_when_invalid", async () => {
   // 準備
-  const { checkBaseMarkdown } = await loadMount();
+  const checkBaseMarkdown: typeof MountModule.checkBaseMarkdown = (
+    await loadMount()
+  ).checkBaseMarkdown;
   // 実行・検証
   for (const value of [1, {}]) {
-    expect(() => checkBaseMarkdown(value)).toThrow(TypeError);
-    expect(() => checkBaseMarkdown(value)).toThrow("baseMarkdown");
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).toThrow(TypeError);
+    expect(() => {
+      checkBaseMarkdown(value);
+    }).toThrow("baseMarkdown");
   }
 });
 
@@ -1638,13 +1663,23 @@ test(
     ];
     // 実行
     const handle = await mountTracked({ el, opts: { markdown, config } });
-    await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
-      timeout: MERMAID_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => {
+        expect(counts()).toEqual([0, 2]);
+      },
+      {
+        timeout: MERMAID_WAIT_MS,
+      },
+    );
     handle.update({ markdown });
-    await vi.waitFor(() => expect(counts()).toEqual([0, 2]), {
-      timeout: MERMAID_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => {
+        expect(counts()).toEqual([0, 2]);
+      },
+      {
+        timeout: MERMAID_WAIT_MS,
+      },
+    );
     // 検証
     expect(counts()).toEqual([0, 2]);
     expect(mermaidLoads).toEqual([]);
@@ -1745,14 +1780,18 @@ test("test_mount_when_view_marked", async () => {
         el,
         opts: { markdown: VIEW_MARKDOWN },
       });
-      await vi.waitFor(() => expect(record.attached).toHaveLength(1));
+      await vi.waitFor(() => {
+        expect(record.attached).toHaveLength(1);
+      });
       // 検証
       expect(record.attached[0]).toBe(el.querySelector("div.mdmark-view"));
       expect(record.detached).toBe(0);
       // 実行
       handle.update({ markdown: "マーカーの無い文書\n" });
       // 検証
-      await vi.waitFor(() => expect(record.detached).toBe(1));
+      await vi.waitFor(() => {
+        expect(record.detached).toBe(1);
+      });
     },
   });
 });
@@ -1772,13 +1811,15 @@ test("test_mount_when_comments_without_side_toc", async () => {
           markdown: "見出しの無い段落\n",
           config: { features: { comments: true } },
           commentStore: {
-            load: async () => [],
-            save: async ({ comment }) => ({ ...comment, id: "c1" }),
+            load: () => Promise.resolve([]),
+            save: ({ comment }) => Promise.resolve({ ...comment, id: "c1" }),
           },
           docId: "doc",
         },
       });
-      await vi.waitFor(() => expect(record.attached).toHaveLength(1));
+      await vi.waitFor(() => {
+        expect(record.attached).toHaveLength(1);
+      });
       // 検証
       const content = el.firstElementChild as HTMLElement;
       expect(content.matches("div.mdmark-content")).toBe(true);
@@ -1961,7 +2002,9 @@ test("test_mount_with_rendered", async () => {
       'button[data-markdown="copy"]',
     );
     copy?.click();
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(1);
+    });
     expect(writeText).toHaveBeenCalledWith(pureMarkdown);
   } finally {
     restoreClipboard();
@@ -2013,7 +2056,7 @@ test("test_mount_when_rendered_invalid", async () => {
   const mixed = createElement();
   const { rendered } = await renderedOf({ markdown: "# 手引き\n" });
   // 実行・検証
-  const errorOf = (run: () => unknown): unknown => {
+  const thrownBy = (run: () => unknown): unknown => {
     try {
       run();
     } catch (error) {
@@ -2021,21 +2064,21 @@ test("test_mount_when_rendered_invalid", async () => {
     }
     return undefined;
   };
-  const emptyError = errorOf(() =>
+  const emptyError = thrownBy(() =>
     mount({ el: empty, ...({} satisfies MountOptions) }),
   );
-  const mixedError = errorOf(() =>
+  const mixedError = thrownBy(() =>
     mount({
       el: mixed,
       ...({ rendered, baseMarkdown: "# 前\n" } satisfies MountOptions),
     }),
   );
   expect(emptyError).toBeInstanceOf(TypeError);
-  expect(unchecked<Error>(emptyError).message).toMatch(/markdown/);
-  expect(unchecked<Error>(emptyError).message).toMatch(/rendered/);
+  expect(errorOf(emptyError).message).toMatch(/markdown/);
+  expect(errorOf(emptyError).message).toMatch(/rendered/);
   expect(mixedError).toBeInstanceOf(TypeError);
-  expect(unchecked<Error>(mixedError).message).toMatch(/rendered/);
-  expect(unchecked<Error>(mixedError).message).toMatch(/baseMarkdown/);
+  expect(errorOf(mixedError).message).toMatch(/rendered/);
+  expect(errorOf(mixedError).message).toMatch(/baseMarkdown/);
   expect(empty.innerHTML).toBe("");
   expect(mixed.innerHTML).toBe("");
 });
@@ -2318,11 +2361,11 @@ const operateMapState = async (
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   const resize = el.querySelector<HTMLElement>(
     'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize',
   );
@@ -2414,27 +2457,27 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
   const markdown = MAP_STATE_MARKDOWN.split("```mermaid\npie")[0] ?? "";
   const el = createElement();
   const handle = await mountTracked({ el, opts: { markdown } });
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   // 実行
   handle.update({ markdown });
   // 検証
-  await vi.waitFor(() =>
+  await vi.waitFor(() => {
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
-    ).not.toBeNull(),
-  );
+    ).not.toBeNull();
+  });
   expect(sessionStorage.length).toBe(0);
 });
 

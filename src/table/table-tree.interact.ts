@@ -167,7 +167,7 @@ const markTreeHit = ({
   if (!name) {
     return;
   }
-  const text = name.textContent ?? "";
+  const text = name.textContent;
   name.textContent = text;
   const at = word === "" ? -1 : text.toLowerCase().indexOf(word.toLowerCase());
   if (at < 0) {
@@ -354,7 +354,7 @@ export const attachTableTree = ({
   for (const [index, row] of rows.entries()) {
     const cleanup = attachRowTools({
       row,
-      tipId: `${wrapper.id || "mdmark-tree"}-tip-${index}`,
+      tipId: `${wrapper.id || "mdmark-tree"}-tip-${String(index)}`,
     });
     if (cleanup) {
       cleanups.push(cleanup);
@@ -543,7 +543,7 @@ export const attachTableTree = ({
     }
     if (toggle) {
       const expanded = toggle.getAttribute("aria-expanded") === "true";
-      const deep = (event as MouseEvent).shiftKey === true;
+      const deep = (event as MouseEvent).shiftKey;
       setFolded({ row, fold: expanded, deep });
       record({ row, deep });
       return;
@@ -558,7 +558,9 @@ export const attachTableTree = ({
     select(row);
   };
   wrapper.addEventListener("click", onClick);
-  cleanups.push(() => wrapper.removeEventListener("click", onClick));
+  cleanups.push(() => {
+    wrapper.removeEventListener("click", onClick);
+  });
 
   // 見本の行を押すと、表の同じパスの行を選ぶ
   const onExampleClick = (event: Event): void => {
@@ -583,7 +585,9 @@ export const attachTableTree = ({
       attributes: true,
       attributeFilter: ["hidden"],
     });
-    cleanups.push(() => panels.disconnect());
+    cleanups.push(() => {
+      panels.disconnect();
+    });
     const detachBar = attachExampleBar({
       wrapper,
       layout,

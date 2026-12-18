@@ -7,7 +7,7 @@ const loadGif = () => import("../../../../src/media/gif.interact.ts");
 
 const detachers: Array<() => void> = [];
 
-const originalMatchMedia = window.matchMedia;
+const originalMatchMedia = window.matchMedia.bind(window);
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {

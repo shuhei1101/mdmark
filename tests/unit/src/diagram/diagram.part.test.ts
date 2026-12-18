@@ -4,7 +4,13 @@ import type {
   MdmarkFlowDefinition,
 } from "../../../../src/diagram/definition.ts";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
-import { parsed } from "../../helpers/diagrams.ts";
+import {
+  isString,
+  objectOf,
+  recordOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked } from "../../../checked.ts";
+import { valueAt } from "../../../value-at.ts";
 import {
   findTag,
   innerHtml,
@@ -23,7 +29,10 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
   const { layoutMap, estimateTextWidth } = await import(
     "../../../../src/map/layout.ts"
   );
-  const notes = parsed<{ notes: Record<string, { text: string }> }>(DATA).notes;
+  const notes = checked({
+    value: valueAt({ value: JSON.parse(DATA), path: ["notes"] }),
+    is: recordOf(objectOf({ required: { text: isString } })),
+  });
   const layout = layoutMap({
     chart: parseFlowchart(FLOW),
     view: { collapsed: [], entered: undefined },
@@ -94,7 +103,7 @@ const threeNodes = (
         [204 + index * 240, 76],
         [264 + index * 240, 76],
       ] satisfies Array<[number, number]>,
-      label: `線${index + 1}`,
+      label: `線${String(index + 1)}`,
       style: {},
     };
   }),
@@ -799,7 +808,7 @@ test("test_render_diagram_frame_when_exportable", async () => {
   const panel = findTag({ html, needle: "mdmark-diagram-export" });
   const controls = /aria-controls="([^"]+)"/.exec(button)?.[1];
   expect(controls).toBeDefined();
-  expect(panel).toContain(`id="${controls}"`);
+  expect(panel).toContain(`id="${String(controls)}"`);
   expect(panel).toContain("hidden");
   expect(panel).not.toContain("popover");
   const inside = innerHtml({ html, needle: "mdmark-diagram-export" });

@@ -234,7 +234,7 @@ export const attachTableRows = ({
         column: headOf({ wrapper, column: positionOf(cell) }).label,
         rowNumber: rows.indexOf(row) + 1,
       }),
-      hintId: `mdmark-cell-hint-${key}-${column}`,
+      hintId: `mdmark-cell-hint-${key}-${String(column)}`,
     });
     const input = cell.querySelector<HTMLInputElement>("input");
     if (!input) {
@@ -286,7 +286,7 @@ export const attachTableRows = ({
         : focus === undefined
           ? undefined
           : addInputOf()?.querySelector<HTMLInputElement>(
-              `input[data-field="${focus}"]`,
+              `input[data-field="${String(focus)}"]`,
             );
     target?.focus();
   };
@@ -501,7 +501,9 @@ export const attachTableRows = ({
   };
 
   const tbody = wrapper.querySelector("tbody");
-  const observer = new MutationObserver(() => keepFocusRow(wrapper));
+  const observer = new MutationObserver(() => {
+    keepFocusRow(wrapper);
+  });
   if (tbody) {
     observer.observe(tbody, {
       attributes: true,
@@ -658,7 +660,8 @@ const caretPointAt = ({
   x: number;
   y: number;
 }): CaretPoint | undefined => {
-  const doc: Document & {
+  // 対応ブラウザの下限（Chrome 99・Safari 16.4）は `caretPositionFromPoint` を持たず、非推奨の `caretRangeFromPoint` だけを持つ
+  const doc: {
     caretPositionFromPoint?: (
       ...args: [x: number, y: number]
     ) => { offsetNode: Node; offset: number } | null;

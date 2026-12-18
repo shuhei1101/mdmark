@@ -20,10 +20,14 @@ export const App = ({ boot, api, savedState }: AppProps) => (
     fallbackRender={() => (
       <PreviewStatus
         state="unexpected"
-        onReload={() => api.postMessage({ type: "reload" })}
+        onReload={() => {
+          api.postMessage({ type: "reload" });
+        }}
       />
     )}
-    onError={(error) => console.error("プレビューの描画に失敗した", error)}
+    onError={(error) => {
+      console.error("プレビューの描画に失敗した", error);
+    }}
   >
     <PanelScreen
       boot={boot}

@@ -129,7 +129,7 @@ export const AliasDoc: Story = {
     text: "設計書",
     id: "tip-alias-doc",
     alias:
-      '{"alias_type":"doc","id":"design-doc","name":"設計書","description":"仕様を記載した文書"}',
+      '{"alias_type":"doc","id":"design-doc","name":"設計書","aliases":[],"description":"仕様を記載した文書"}',
     open: true,
   },
 };
@@ -141,7 +141,7 @@ export const AliasCommand: Story = {
     text: "単体テスト",
     id: "tip-alias-command",
     alias:
-      '{"alias_type":"command","id":"unit-test","name":"単体テスト","description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
+      '{"alias_type":"command","id":"unit-test","name":"単体テスト","aliases":[],"description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
     open: true,
   },
 };
@@ -153,7 +153,7 @@ export const AliasCommandCopied: Story = {
     text: "単体テスト",
     id: "tip-alias-command-copied",
     alias:
-      '{"alias_type":"command","id":"unit-test","name":"単体テスト","description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
+      '{"alias_type":"command","id":"unit-test","name":"単体テスト","aliases":[],"description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
     copy: "copied",
     open: true,
   },
@@ -166,7 +166,7 @@ export const AliasCommandFailed: Story = {
     text: "単体テスト",
     id: "tip-alias-command-failed",
     alias:
-      '{"alias_type":"command","id":"unit-test","name":"単体テスト","description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
+      '{"alias_type":"command","id":"unit-test","name":"単体テスト","aliases":[],"description":"ライブラリ本体の単体テストを実行する","command":"npm run test:unit","cwd":"リポジトリの直下"}',
     copy: "failed",
     open: true,
   },
@@ -179,7 +179,7 @@ export const AliasCommandLong: Story = {
     text: "まとめた HTML の書き出し",
     id: "tip-alias-command-long",
     alias:
-      '{"alias_type":"command","id":"build-handbook","name":"まとめた HTML の書き出し","description":"設定の build の文書を 1 枚の HTML にまとめる","command":"npx mdmark build --config docs/mdmark.config.yaml --out dist/handbook/index.html --title \\"開発ハンドブック\\"","cwd":"リポジトリの直下"}',
+      '{"alias_type":"command","id":"build-handbook","name":"まとめた HTML の書き出し","aliases":[],"description":"設定の build の文書を 1 枚の HTML にまとめる","command":"npx mdmark build --config docs/mdmark.config.yaml --out dist/handbook/index.html --title \\"開発ハンドブック\\"","cwd":"リポジトリの直下"}',
     open: true,
   },
 };
@@ -191,7 +191,7 @@ export const AliasUrl: Story = {
     text: "課題の一覧",
     id: "tip-alias-url",
     alias:
-      '{"alias_type":"url","id":"issues","name":"課題の一覧","description":"Issue を並べたページ","url":"https://github.com/shuhei1101/mdmark/issues"}',
+      '{"alias_type":"url","id":"issues","name":"課題の一覧","aliases":[],"description":"Issue を並べたページ","url":"https://github.com/shuhei1101/mdmark/issues"}',
     open: true,
   },
 };
@@ -203,7 +203,7 @@ export const AliasUrlLong: Story = {
     text: "移行の手順書",
     id: "tip-alias-url-long",
     alias:
-      '{"alias_type":"url","id":"upgrade-guide","name":"移行の手順書","description":"設定・索引・文書を新しいバージョンに合わせる手順","url":"https://github.com/shuhei1101/mdmark/blob/develop/docs/%E4%BD%BF%E3%81%84%E6%96%B9/%E5%B0%8E%E5%85%A5/%E7%89%88%E3%82%92%E4%B8%8A%E3%81%92%E3%82%8B.md?plain=1#L12-L48"}',
+      '{"alias_type":"url","id":"upgrade-guide","name":"移行の手順書","aliases":[],"description":"設定・索引・文書を新しいバージョンに合わせる手順","url":"https://github.com/shuhei1101/mdmark/blob/develop/docs/%E4%BD%BF%E3%81%84%E6%96%B9/%E5%B0%8E%E5%85%A5/%E7%89%88%E3%82%92%E4%B8%8A%E3%81%92%E3%82%8B.md?plain=1#L12-L48"}',
     open: true,
   },
 };
@@ -215,7 +215,7 @@ export const AliasUrlNotHttp: Story = {
     text: "危ないリンク",
     id: "tip-alias-url-not-http",
     alias:
-      '{"alias_type":"url","id":"bad-link","name":"危ないリンク","url":"javascript:alert(1)"}',
+      '{"alias_type":"url","id":"bad-link","name":"危ないリンク","aliases":[],"url":"javascript:alert(1)"}',
     open: true,
   },
 };
@@ -227,7 +227,7 @@ export const AliasSkill: Story = {
     text: "記録の取り込み",
     id: "tip-alias-skill",
     alias:
-      '{"alias_type":"skill","id":"session","name":"記録の取り込み","skill":"mindstella:session"}',
+      '{"alias_type":"skill","id":"session","name":"記録の取り込み","aliases":[],"skill":"mindstella:session"}',
     open: true,
   },
 };
@@ -239,7 +239,7 @@ export const AliasTool: Story = {
     text: "点検のツール",
     id: "tip-alias-tool",
     alias:
-      '{"alias_type":"tool","id":"check-tool","name":"点検のツール","description":"設定と索引のずれを返却する","tool":"check"}',
+      '{"alias_type":"tool","id":"check-tool","name":"点検のツール","aliases":[],"description":"設定と索引のずれを返却する","tool":"check"}',
     open: true,
   },
 };
@@ -251,7 +251,7 @@ export const AliasPath: Story = {
     text: "設定ファイル",
     id: "tip-alias-path",
     alias:
-      '{"alias_type":"path","id":"config-file","name":"設定ファイル","description":"機能のオン・オフと読み込む文書を記載する","path":"mdmark.config.yaml"}',
+      '{"alias_type":"path","id":"config-file","name":"設定ファイル","aliases":[],"description":"機能のオン・オフと読み込む文書を記載する","path":"mdmark.config.yaml"}',
     open: true,
   },
 };

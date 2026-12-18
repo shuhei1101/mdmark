@@ -3,7 +3,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ToolDefinition } from "../../../../src/plugin/tools.ts";
-import { unchecked } from "../../../unchecked.ts";
+import {
+  arrayOf,
+  defined,
+  isString,
+  objectOf,
+} from "../../../../src/shared/narrow.logic.ts";
+import { checked, errorOf } from "../../../checked.ts";
 import { useTempDirs, writeDist, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, setUpChangeTogetherRepository } from "../../helpers/git.ts";
 
@@ -17,9 +23,10 @@ const createTempDir = useTempDirs();
 
 /** ツールの結果のテキストを並べる */
 const textsOf = (result: { content: unknown[] }): string[] => {
-  return unchecked<{ type: string; text: string }[]>(result.content).map(
-    (item) => item.text,
-  );
+  return checked({
+    value: result.content,
+    is: arrayOf(objectOf({ required: { type: isString, text: isString } })),
+  }).map((item) => item.text);
 };
 
 /** 引数を持たないツールを作る（`run` はテストごとに指定する） */
@@ -59,7 +66,7 @@ const createContext = async (): Promise<{
 test("test_call_tool", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const tool = createTool(async () => ({ json: { out: "/a.html" } }));
+  const tool = createTool(() => Promise.resolve({ json: { out: "/a.html" } }));
   const roots = await createRoots();
   // 実行
   const result = await callTool({
@@ -79,7 +86,7 @@ test("test_call_tool", async () => {
 test("test_call_tool_when_arguments_invalid", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool: ToolDefinition = {
     ...createTool(run),
     inputSchema: {
@@ -107,8 +114,8 @@ test("test_call_tool_when_cli_error", async () => {
   // 準備
   const { callTool } = await loadTools();
   const { CliError } = await loadErrors();
-  const tool = createTool(async () => {
-    throw new CliError("修正方法の文");
+  const tool = createTool(() => {
+    return Promise.reject(new CliError("修正方法の文"));
   });
   const roots = await createRoots();
   const stderr: string[] = [];
@@ -129,8 +136,8 @@ test("test_call_tool_when_cli_error", async () => {
 test("test_call_tool_when_unexpected_error", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const tool = createTool(async () => {
-    throw new Error("boom");
+  const tool = createTool(() => {
+    return Promise.reject(new Error("boom"));
   });
   const roots = await createRoots();
   const stderr: string[] = [];
@@ -169,7 +176,7 @@ const createProjectDirTool = (run: ToolDefinition["run"]): ToolDefinition => {
 test("test_call_tool_when_project_dir", async () => {
   // 準備
   const { callTool } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn<ToolDefinition["run"]>(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   const projectDir = await createTempDir();
@@ -183,9 +190,7 @@ test("test_call_tool_when_project_dir", async () => {
   // 検証
   expect(result.isError).toBeFalsy();
   expect(run).toHaveBeenCalledTimes(1);
-  const [{ args, context }] = unchecked<
-    [{ args: Record<string, unknown>; context: { projectDir: string } }]
-  >(run.mock.calls[0]);
+  const [{ args, context }] = defined(run.mock.calls[0]);
   expect(args).toEqual({ config: "a.yaml" });
   expect(context.projectDir).toBe(projectDir);
 });
@@ -194,7 +199,7 @@ test("test_call_tool_when_project_dir", async () => {
 test("test_call_tool_when_project_dir_missing", async () => {
   // 準備
   const { callTool, PROJECT_DIR_ERROR_MESSAGE } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   // 実行
@@ -214,7 +219,7 @@ test("test_call_tool_when_project_dir_missing", async () => {
 test("test_call_tool_when_project_dir_invalid", async () => {
   // 準備
   const { callTool, PROJECT_DIR_ERROR_MESSAGE } = await loadTools();
-  const run = vi.fn(async () => ({ json: {} }));
+  const run = vi.fn(() => Promise.resolve({ json: {} }));
   const tool = createProjectDirTool(run);
   const roots = await createRoots();
   const missingDir = join(await createTempDir(), "no-such-dir");
@@ -249,8 +254,8 @@ test("test_run_export_html", async () => {
   // 実行
   const result = await runExportHtml({ args: { file: "guide.md" }, context });
   // 検証
-  expect(result.json?.["out"]).toBe(`${context.projectDir}/guide.html`);
-  expect(result.json?.["warnings"]).toEqual([]);
+  expect(result.json["out"]).toBe(`${context.projectDir}/guide.html`);
+  expect(result.json["warnings"]).toEqual([]);
 });
 
 // keep_traces を exportDocument の keepTraces にする（正常系）
@@ -302,7 +307,7 @@ test("test_run_export_html_when_cwd_differs", async () => {
     context,
   });
   // 検証
-  expect(result.json?.["out"]).toBe(`${context.projectDir}/out/a.html`);
+  expect(result.json["out"]).toBe(`${context.projectDir}/out/a.html`);
   expect(existsSync(`${context.projectDir}/out/a.html`)).toBe(true);
   expect(existsSync(strayOut)).toBe(false);
 });
@@ -329,8 +334,8 @@ test("test_run_build_site", async () => {
   // 実行
   const result = await runBuildSite({ args: {}, context });
   // 検証
-  expect(result.json?.["out"]).toBe(`${context.projectDir}/dist/docs.html`);
-  expect(result.json?.["docs"]).toBe(2);
+  expect(result.json["out"]).toBe(`${context.projectDir}/dist/docs.html`);
+  expect(result.json["docs"]).toBe(2);
 });
 
 // keep_traces を buildSite の keepTraces にする（正常系）
@@ -383,7 +388,7 @@ test("test_run_build_site_when_cwd_differs", async () => {
   // 実行
   const result = await runBuildSite({ args: {}, context });
   // 検証
-  expect(result.json?.["out"]).toBe(`${context.projectDir}/site/docs.html`);
+  expect(result.json["out"]).toBe(`${context.projectDir}/site/docs.html`);
   expect(existsSync(`${context.projectDir}/site/docs.html`)).toBe(true);
   expect(existsSync(strayOut)).toBe(false);
 });
@@ -410,7 +415,10 @@ test("test_run_check_tool", async () => {
   // 実行
   const result = await runCheckTool({ args: {}, context });
   // 検証
-  const issues = unchecked<{ kind: string }[]>(result.json?.["issues"]);
+  const issues = checked({
+    value: result.json["issues"],
+    is: arrayOf(objectOf({ required: { kind: isString } })),
+  });
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
     1,
   );
@@ -425,10 +433,10 @@ test("test_run_check_tool_when_base_given", async () => {
   // 実行
   const result = await runCheckTool({ args: { base: BASE_TAG }, context });
   // 検証
-  expect(result.json?.["issues"]).toMatchObject([
+  expect(result.json["issues"]).toMatchObject([
     { file: "b.md", where: "", kind: "missed_change_together" },
   ]);
-  expect(result.json?.["issues"]).toHaveLength(1);
+  expect(result.json["issues"]).toHaveLength(1);
 });
 
 // 参照できない `base` は CliError にする（異常系）
@@ -450,7 +458,7 @@ test("test_run_check_tool_when_base_unknown", async () => {
     context,
   }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(CliError);
-  expect(unchecked<Error>(error).message).toBe(unchecked<Error>(cli).message);
+  expect(errorOf(error).message).toBe(errorOf(cli).message);
 });
 
 // text と file・key で mdmark check と同じずれを返却する（正常系）
@@ -484,13 +492,14 @@ test("test_run_check_tool_when_text_and_key", async () => {
   });
   // 検証
   const pick = (result: typeof byText) =>
-    unchecked<
-      {
-        file: string;
-        where: string;
-        kind: string;
-      }[]
-    >(result.json?.["issues"] ?? []).map(({ file, where, kind }) => ({
+    checked({
+      value: result.json["issues"] ?? [],
+      is: arrayOf(
+        objectOf({
+          required: { file: isString, where: isString, kind: isString },
+        }),
+      ),
+    }).map(({ file, where, kind }) => ({
       file,
       where,
       kind,
@@ -514,7 +523,6 @@ const stubSettingsDir = async (): Promise<string> => {
 test("test_run_list_templates", async () => {
   // 準備
   const { runListTemplates } = await loadTools();
-  const context = await createContext();
   const templatesDir = await stubSettingsDir();
   await writeFiles({
     root: templatesDir,
@@ -525,7 +533,7 @@ test("test_run_list_templates", async () => {
     },
   });
   // 実行
-  const result = await runListTemplates(context);
+  const result = await runListTemplates();
   // 検証
   expect(result.json["templates"]).toEqual([
     {
@@ -631,8 +639,8 @@ test("test_run_export_markdown_tool", async () => {
   });
   // 検証
   const out = `${context.projectDir}/guide-markdown/guide.md`;
-  expect(result.json?.["out"]).toBe(out);
-  expect(result.json?.["images"]).toEqual([
+  expect(result.json["out"]).toBe(out);
+  expect(result.json["images"]).toEqual([
     `${context.projectDir}/guide-markdown/images/figure-1.svg`,
   ]);
   expect(await readFile(out, "utf8")).toBe(

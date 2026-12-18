@@ -425,7 +425,8 @@ const assertNoUnreleasedSteps = async ({
     join(packageDir, "migrations", "next", "steps.yaml"),
     "utf8",
   ).catch(() => undefined);
-  const steps = text === undefined ? undefined : parse(text)?.steps;
+  const parsed: unknown = text === undefined ? undefined : parse(text);
+  const steps = isRecord(parsed) ? parsed["steps"] : undefined;
   if (Array.isArray(steps) && steps.length > 0) {
     throw new CliError(
       `この develop のビルド（${cliVersion}）は、出していないバージョンの移行の手順を持ちます。npx github:shuhei1101/mdmark#${releaseVersionOf(cliVersion)} upgrade のように、タグを指定した mdmark で呼んでください。`,
@@ -536,7 +537,7 @@ const applyAndCheck = async ({
       io.stderr(formatCheckIssue(issue));
     }
     io.stderr(
-      `点検のずれが ${issues.length} 件あるため、コピーから戻しました。バージョンは書き換えていません。`,
+      `点検のずれが ${String(issues.length)} 件あるため、コピーから戻しました。バージョンは書き換えていません。`,
     );
     return false;
   } catch (error) {

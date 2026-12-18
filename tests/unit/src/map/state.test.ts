@@ -29,7 +29,7 @@ const recordingHistory = () => {
     length: 1,
     state: null,
     replaceState: (
-      ...[_state, _title, url]: [_state: unknown, _title: string, url: string]
+      ...[, , url]: [_state: unknown, _title: string, url: string]
     ) => calls.push(url),
   });
   return { history, calls };

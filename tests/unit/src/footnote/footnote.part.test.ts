@@ -110,11 +110,16 @@ test("test_render_footnotes", async () => {
   expect(items[0]).toContain('id="mdmark-fn-1"');
   expect(items[1]).toContain('id="mdmark-fn-2"');
   for (const number of [1, 2]) {
-    const item = innerHtml({ html, needle: `id="mdmark-fn-${number}"` });
+    const item = innerHtml({
+      html,
+      needle: `id="mdmark-fn-${String(number)}"`,
+    });
     const backs = findTags({ html: item, needle: "mdmark-fn-back" });
     expect(backs).toHaveLength(1);
-    expect(backs[0]).toContain(`href="#mdmark-fnref-${number}-0"`);
-    expect(backs[0]).toContain(`aria-label="本文の脚注 ${number} へ戻る"`);
+    expect(backs[0]).toContain(`href="#mdmark-fnref-${String(number)}-0"`);
+    expect(backs[0]).toContain(
+      `aria-label="本文の脚注 ${String(number)} へ戻る"`,
+    );
     // 戻るリンクは最後の段落の末尾に配置する
     expect(item).toMatch(/<a class="mdmark-fn-back"[^>]*>.*<\/a><\/p>$/);
   }

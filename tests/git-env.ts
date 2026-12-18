@@ -8,6 +8,6 @@ export const clearGitLocalEnv = (): void => {
     .split("\n")
     .filter((name) => name !== "");
   for (const name of names) {
-    delete process.env[name];
+    Reflect.deleteProperty(process.env, name);
   }
 };

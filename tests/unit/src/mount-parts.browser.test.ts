@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type * as MountPartsModule from "../../../src/mount-parts.ts";
 import type * as PartModulesModule from "../../../src/part-modules.ts";
 import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -224,7 +225,7 @@ test("test_mount_comments", async () => {
   const recorder = await resetParts();
   await useFakeModule("comments");
   const el = createHost();
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行
   const handle = await mountComments({ el, store, docId: "panel-setup" });
   handle.destroy();
@@ -246,7 +247,7 @@ test("test_mount_comments_when_match_ignore", async () => {
   const recorder = await resetParts();
   await useFakeModule("comments");
   const el = createHost();
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行
   const handle = await mountComments({
     el,
@@ -267,7 +268,7 @@ test("test_mount_comments_when_invalid", async () => {
   const { mountComments } = await loadMountParts();
   await resetParts();
   const el = createHost();
-  const store = { load: vi.fn(async () => []) };
+  const store = { load: vi.fn(() => Promise.resolve([])) };
   // 実行・検証
   expect(() =>
     mountComments({ el, store: unchecked<never>(store), docId: "panel-setup" }),
@@ -284,7 +285,7 @@ test("test_mount_comments_when_module_unavailable", async () => {
   await resetParts();
   await useBrokenModule("comments");
   const el = createHost("前の中身");
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   // 実行・検証
   await expect(
     mountComments({ el, store, docId: "panel-setup" }),
@@ -307,7 +308,9 @@ test("test_attach_parts", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(recorder.attachView).toHaveLength(2));
+  await vi.waitFor(() => {
+    expect(recorder.attachView).toHaveLength(2);
+  });
   detach();
   // 検証
   expect(recorder.attachView).toEqual([
@@ -401,7 +404,9 @@ test("test_attach_parts_when_module_unavailable", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+  await vi.waitFor(() => {
+    expect(spy).toHaveBeenCalled();
+  });
   await settle();
   // 検証
   expect(root.innerHTML).toBe(before);
@@ -431,7 +436,9 @@ test("test_attach_parts_when_map_module_unavailable", async () => {
     warned: { missingStore: false },
     config: resolveConfig({}),
   });
-  await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+  await vi.waitFor(() => {
+    expect(spy).toHaveBeenCalled();
+  });
   await settle();
   // 検証
   const maps = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
@@ -460,7 +467,7 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
   const root = createHost("<div></div><div></div>");
   const outside = createHost();
   const [viewHost, commentsHost] = [...root.querySelectorAll("div")];
-  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
   await mountView({ el: viewHost as HTMLElement, ...VIEW_OPTIONS });
   await mountComments({
     el: commentsHost as HTMLElement,
@@ -486,7 +493,7 @@ const loadSections = () => import("../../../src/section/section.interact.ts");
 
 /** コメントの読み込みと保存の関数 */
 const createStore = () => {
-  return { load: vi.fn(async () => []), save: vi.fn() };
+  return { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
 };
 
 // reloadComments と focusComment を付けたコメントに任せる（正常系）
@@ -510,10 +517,9 @@ test("test_attach_parts_when_comments_reloaded", async () => {
   handle.focusComment("c1");
   // 検証
   expect(recorder.attachComments).toHaveLength(1);
-  expect(
-    unchecked<{ reveal?: unknown } | undefined>(recorder.attachComments[0])
-      ?.reveal,
-  ).toBe(openEnclosing);
+  expect(valueAt({ value: recorder.attachComments[0], path: ["reveal"] })).toBe(
+    openEnclosing,
+  );
   expect(recorder.reload).toBe(1);
   expect(recorder.focus).toEqual(["c1"]);
   handle.detach();
@@ -573,7 +579,9 @@ test("test_attach_parts_when_comments_reload_after_detach", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => expect(recorder.attachComments).toHaveLength(1));
+  await vi.waitFor(() => {
+    expect(recorder.attachComments).toHaveLength(1);
+  });
   // 実行: attachComments の解決の前に削除し、その後に再読み込みする
   handle.detach();
   release();

@@ -395,11 +395,13 @@ export const attachSections = ({
       }
     }
     if (followHash) {
-      const onHashChange = (): void => revealHashTarget(root);
+      const onHashChange = (): void => {
+        revealHashTarget(root);
+      };
       window.addEventListener("hashchange", onHashChange);
-      cleanups.push(() =>
-        window.removeEventListener("hashchange", onHashChange),
-      );
+      cleanups.push(() => {
+        window.removeEventListener("hashchange", onHashChange);
+      });
       if (revealHash) {
         revealHashTarget(root);
       }

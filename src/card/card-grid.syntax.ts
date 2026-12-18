@@ -32,8 +32,30 @@ const renderInline = ({
 }): string =>
   state.md.renderer.renderInline(children, state.md.options, state.env).trim();
 
+/** `token` を写し、`changes` のキーを替えた新しいトークンを返却する（元のトークンは変えない） */
+const copyToken = ({
+  state,
+  token,
+  changes,
+}: {
+  state: StateCore;
+  token: Token;
+  changes: Partial<Token>;
+}): Token =>
+  Object.assign(
+    new state.Token(token.type, token.tag, token.nesting),
+    token,
+    changes,
+  );
+
 /** 行内の子の頭の空白と改行を除く */
-const trimStart = (children: Token[]): Token[] => {
+const trimStart = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): Token[] => {
   const rest = [...children];
   while (
     rest[0] &&
@@ -44,20 +66,23 @@ const trimStart = (children: Token[]): Token[] => {
   }
   const [first] = rest;
   if (first?.type === "text") {
-    const trimmed = Object.assign(
-      Object.create(Object.getPrototypeOf(first)),
-      first,
-    );
-    trimmed.content = first.content.trimStart();
-    rest[0] = trimmed;
+    rest[0] = copyToken({
+      state,
+      token: first,
+      changes: { content: first.content.trimStart() },
+    });
   }
   return rest;
 };
 
 /** 頭の `icon:名前` の行内のコードをアイコンにし、残りの子の並びと一緒に返却する */
-const takeIcon = (
-  children: Token[],
-): { icon: string | undefined; rest: Token[] } => {
+const takeIcon = ({
+  state,
+  children,
+}: {
+  state: StateCore;
+  children: Token[];
+}): { icon: string | undefined; rest: Token[] } => {
   const [head] = children;
   if (head?.type !== "code_inline" || !head.content.startsWith(ICON_PREFIX)) {
     return { icon: undefined, rest: children };
@@ -66,7 +91,10 @@ const takeIcon = (
   if (!ICON_NAME_PATTERN.test(name)) {
     return { icon: undefined, rest: children };
   }
-  return { icon: name, rest: trimStart(children.slice(1)) };
+  return {
+    icon: name,
+    rest: trimStart({ state, children: children.slice(1) }),
+  };
 };
 
 /** 項目の行内の子の並びから、カードの中身を読み込む */
@@ -77,7 +105,10 @@ const readItem = ({
   state: StateCore;
   children: Token[];
 }): CardGridItem => {
-  const { icon, rest } = takeIcon(trimStart(children));
+  const { icon, rest } = takeIcon({
+    state,
+    children: trimStart({ state, children }),
+  });
   const openIndex = rest.findIndex((child) => child.type === "link_open");
   const closeIndex = rest.findIndex(
     (...[child, index]) => index > openIndex && child.type === "link_close",
@@ -94,7 +125,7 @@ const readItem = ({
       state,
       children: [
         ...rest.slice(0, openIndex),
-        ...trimStart(rest.slice(closeIndex + 1)),
+        ...trimStart({ state, children: rest.slice(closeIndex + 1) }),
       ].filter(
         (child) => child.type !== "link_open" && child.type !== "link_close",
       ),
@@ -110,7 +141,9 @@ const readItem = ({
   const breakIndex = rest.findIndex((child) => child.type === "softbreak");
   const titleChildren = breakIndex < 0 ? rest : rest.slice(0, breakIndex);
   const descriptionChildren =
-    breakIndex < 0 ? [] : trimStart(rest.slice(breakIndex + 1));
+    breakIndex < 0
+      ? []
+      : trimStart({ state, children: rest.slice(breakIndex + 1) });
   return {
     title: renderInline({ state, children: titleChildren }),
     icon,
@@ -155,7 +188,13 @@ const cardGridBlock = ({
 };
 
 /** リスト 1 つの項目ごとに、段落の行内の子を改行でつないで集める */
-const collectItems = (tokens: Token[]): Token[][] => {
+const collectItems = ({
+  state,
+  tokens,
+}: {
+  state: StateCore;
+  tokens: Token[];
+}): Token[][] => {
   const items: Token[][] = [];
   let current: Token[] | undefined;
   for (const token of tokens) {
@@ -165,11 +204,10 @@ const collectItems = (tokens: Token[]): Token[][] => {
     } else if (token.type === "inline" && current) {
       if (current.length > 0) {
         current.push(
-          Object.assign(Object.create(Object.getPrototypeOf(token)), {
-            ...token,
-            type: "softbreak",
-            children: null,
-            content: "",
+          copyToken({
+            state,
+            token,
+            changes: { type: "softbreak", children: null, content: "" },
           }),
         );
       }
@@ -224,13 +262,16 @@ export const buildCardGrid = (state: StateCore): void => {
       );
       continue;
     }
-    const items = collectItems(
-      inner.map((child) =>
-        Object.assign(Object.create(Object.getPrototypeOf(child)), child, {
-          level: child.level - (inner[0]?.level ?? 0),
+    const items = collectItems({
+      state,
+      tokens: inner.map((child) =>
+        copyToken({
+          state,
+          token: child,
+          changes: { level: child.level - (inner[0]?.level ?? 0) },
         }),
       ),
-    ).map((children) => readItem({ state, children }));
+    }).map((children) => readItem({ state, children }));
     out.push(cardGridBlock({ state, items, source: token }));
     index = closeIndex;
   }

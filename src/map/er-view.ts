@@ -78,7 +78,7 @@ export const attachMapEr = ({
         chart: erToFlowchart({ er, groups: data.groups }),
         overrides: ({ collapsed }) => erOverrides({ er, collapsed }),
         collapsibles: er.tables.map((table) => table.name),
-        collapsedTag: (group) => `テーブル ${tablesUnder(group)} 件`,
+        collapsedTag: (group) => `テーブル ${String(tablesUnder(group))} 件`,
         packetDirection: (id) => {
           const relation = er.relations.find((one) => one.id === id);
           return relation ? erPacketDirection(relation) : "forward";

@@ -52,7 +52,7 @@ const attachCodeBlock = ({
     to: index + 1 + (foldLines[index] ?? 0),
   });
   codeCounter += 1;
-  const base = `mdmark-code-${codeCounter}`;
+  const base = `mdmark-code-${String(codeCounter)}`;
   const lines = [
     ...code.querySelectorAll<HTMLElement>(":scope > .mdmark-code-line"),
   ];
@@ -76,7 +76,7 @@ const attachCodeBlock = ({
       : partKey({ root, part: pre, kind: "code" });
   /** 行の記録の鍵 */
   const keyOf = (index: number): string | undefined =>
-    blockKey === undefined ? undefined : `${blockKey}|${index + 1}`;
+    blockKey === undefined ? undefined : `${blockKey}|${String(index + 1)}`;
   /** 行のマーカーの値（`data-folded` の有無） */
   const markers = folded.map((value) => (value ? "folded" : ""));
   folded.forEach((...[value, index]) => {
@@ -196,7 +196,7 @@ const attachCodeBlock = ({
     }
     const controls = Array.from(
       { length: count },
-      (...[_, offset]) => lines[index + 1 + offset]?.id ?? "",
+      (...[, offset]) => lines[index + 1 + offset]?.id ?? "",
     ).join(" ");
     const toggle = elementOf(
       renderCodeFoldToggle({
@@ -207,9 +207,9 @@ const attachCodeBlock = ({
     ) as HTMLButtonElement;
     line.prepend(toggle);
     toggles.set(index, toggle);
-    codeFoldSetters.set(toggle, (open) =>
-      setFolded({ index, value: !open, nested: false }),
-    );
+    codeFoldSetters.set(toggle, (open) => {
+      setFolded({ index, value: !open, nested: false });
+    });
   });
   apply();
 

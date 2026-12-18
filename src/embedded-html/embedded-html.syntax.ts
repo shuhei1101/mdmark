@@ -85,7 +85,7 @@ const rangeScriptWarnings = (
     if (byLang(lang).length > 1) {
       warnings.push({
         label: lang,
-        message: `\`<!-- html -->\` の範囲に \`${lang}\` のコードブロックが ${byLang(lang).length} つあります。1 つにしてください。スクリプトを動かさずに描いています。`,
+        message: `\`<!-- html -->\` の範囲に \`${lang}\` のコードブロックが ${String(byLang(lang).length)} つあります。1 つにしてください。スクリプトを動かさずに描いています。`,
       });
     }
   }
@@ -174,7 +174,7 @@ const takeParts = ({
   const html = source.replace(
     PART_PATTERN,
     (
-      ...[_match, name, text]: [_match: string, name: string, text: string]
+      ...[, name, text]: [_match: string, name: string, text: string]
     ): string => {
       const lower = name.toLowerCase();
       // 廃止した図の要素は、中身ごと落として廃止した図の要素の記載の警告にする
@@ -188,7 +188,7 @@ const takeParts = ({
         });
         warnings.push(warningOf(warning));
         parts.push(warning.content);
-        return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
+        return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${String(parts.length - 1)}"></${EMBED_PART_TAG}>`;
       }
       // 図の部品の機能がオフなら、要素を中身ごと落とす
       if (!diagrams) {
@@ -220,7 +220,7 @@ const takeParts = ({
           part = renderParam({
             definition: param,
             state: {
-              id: `${PARAM_ID_PREFIX}-${count}`,
+              id: `${PARAM_ID_PREFIX}-${String(count)}`,
               copyLabel: env.labels?.paramCopy,
               resizable,
             },
@@ -229,14 +229,14 @@ const takeParts = ({
           part = renderDiagram({
             kind: "chart",
             definition,
-            id: `${DIAGRAM_ID_PREFIX}-${count}`,
+            id: `${DIAGRAM_ID_PREFIX}-${String(count)}`,
             resizable,
           });
         }
         part = markOwn({ html: part, nonce: env.nonce });
       }
       parts.push(part);
-      return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
+      return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${String(parts.length - 1)}"></${EMBED_PART_TAG}>`;
     },
   );
   // 操作できる部品の定義は、文書の中の並びの位置へ差し込む（`attachParams` が並びで参照する）
@@ -259,7 +259,7 @@ const restoreParts = ({
   let restored = html;
   parts.forEach((...[part, index]) => {
     const pattern = new RegExp(
-      `<${tag}[^>]*${EMBED_PART_ATTRIBUTE}="${nonce}:${index}"[^>]*></${tag}>`,
+      `<${tag}[^>]*${EMBED_PART_ATTRIBUTE}="${nonce}:${String(index)}"[^>]*></${tag}>`,
     );
     restored = restored.replace(pattern, () => part);
   });
@@ -303,7 +303,7 @@ const hintOpenTag = ({
   const markup = renderHintMarkup({
     tag: tag.name,
     text: unescapeHtml(text),
-    id: `${HINT_ID_PREFIX}${env.hintCount}`,
+    id: `${HINT_ID_PREFIX}${String(env.hintCount)}`,
   });
   const added = Object.entries(markup.attributes)
     .map(([key, value]) => ` ${key}="${escapeHtml(value)}"`)
@@ -417,7 +417,7 @@ const termsFilter = (state: StateCore): ((text: string) => string) => {
   };
   const nextTipId = (): string => {
     env.termTipCount = (env.termTipCount ?? 0) + 1;
-    return `mdmark-term-${env.termTipCount}`;
+    return `mdmark-term-${String(env.termTipCount)}`;
   };
   return (text) =>
     termSegments({
@@ -482,7 +482,7 @@ const buildHtml = ({
   // 範囲の通し番号を根の要素に付け、`css` を根の要素の中に限った `style` を先頭、スクリプトを実行しない `template` を末尾に配置する
   const open = rawOpen.replace(
     /^<div class="mdmark-html"/,
-    `<div class="mdmark-html" data-html-scope="${scripts.scope}"`,
+    `<div class="mdmark-html" data-html-scope="${String(scripts.scope)}"`,
   );
   const style =
     scripts.css === undefined

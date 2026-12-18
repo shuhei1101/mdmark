@@ -20,7 +20,7 @@ beforeAll(async () => {
 }, BASELINE_LOAD_TIMEOUT_MS);
 
 /** beforeAll で読み込んだスクリプトを返却する */
-const loadBaseline = async () => {
+const loadBaseline = () => {
   if (baseline === undefined) {
     throw new Error("scripts/baseline.ts を読み込めていません");
   }
@@ -86,9 +86,9 @@ afterEach(async () => {
 });
 
 // 名前とバージョンの間に空白を入れる（正常系）
-test("test_to_browserslist", async () => {
+test("test_to_browserslist", () => {
   // 準備
-  const { toBrowserslist } = await loadBaseline();
+  const { toBrowserslist } = loadBaseline();
   // 実行
   const queries = toBrowserslist(["chrome99", "firefox98", "safari16.4"]);
   // 検証
@@ -96,17 +96,17 @@ test("test_to_browserslist", async () => {
 });
 
 // バージョンの無い target を拒む（異常系）
-test("test_to_browserslist_when_format_invalid", async () => {
+test("test_to_browserslist_when_format_invalid", () => {
   // 準備
-  const { toBrowserslist } = await loadBaseline();
+  const { toBrowserslist } = loadBaseline();
   // 実行・検証
   expect(() => toBrowserslist(["chrome"])).toThrow(/chrome/);
 });
 
 // 同じ API の typeof の if のブロックの中は真（正常系）
-test("test_is_guarded_by_typeof", async () => {
+test("test_is_guarded_by_typeof", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = [
     'if (typeof Intl.Segmenter !== "undefined") {',
     '  new Intl.Segmenter("ja");',
@@ -124,9 +124,9 @@ test("test_is_guarded_by_typeof", async () => {
 });
 
 // else のブロックの中も真（正常系）
-test("test_is_guarded_by_typeof_when_else_block", async () => {
+test("test_is_guarded_by_typeof_when_else_block", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = [
     'if (typeof Intl.Segmenter === "undefined") {',
     "  f();",
@@ -146,9 +146,9 @@ test("test_is_guarded_by_typeof_when_else_block", async () => {
 });
 
 // 条件の typeof の式の中の参照も真（正常系）
-test("test_is_guarded_by_typeof_when_in_test", async () => {
+test("test_is_guarded_by_typeof_when_in_test", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = 'if (typeof Intl.Segmenter !== "undefined") {}\n';
   // 実行
   const guarded = isGuardedByTypeof({
@@ -161,9 +161,9 @@ test("test_is_guarded_by_typeof_when_in_test", async () => {
 });
 
 // 確認の if の直前の位置は偽。列を 0 始まりに修正せず参照すると 1 つ右の if の i を指して真になる（正常系）
-test("test_is_guarded_by_typeof_when_just_before_if", async () => {
+test("test_is_guarded_by_typeof_when_just_before_if", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = 'Intl.Segmenter;if (typeof Intl.Segmenter !== "undefined") {}\n';
   // 実行
   const guarded = isGuardedByTypeof({
@@ -176,9 +176,9 @@ test("test_is_guarded_by_typeof_when_just_before_if", async () => {
 });
 
 // 無関係な条件の if の中は偽（正常系）
-test("test_is_guarded_by_typeof_when_unrelated_if", async () => {
+test("test_is_guarded_by_typeof_when_unrelated_if", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = ["if (x > 1) {", '  new Intl.Segmenter("ja");', "}", ""].join(
     "\n",
   );
@@ -193,9 +193,9 @@ test("test_is_guarded_by_typeof_when_unrelated_if", async () => {
 });
 
 // 別の API の typeof の if の中は偽（正常系）
-test("test_is_guarded_by_typeof_when_other_api", async () => {
+test("test_is_guarded_by_typeof_when_other_api", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = [
     'if (typeof Highlight !== "undefined") {',
     '  new Intl.Segmenter("ja");',
@@ -213,9 +213,9 @@ test("test_is_guarded_by_typeof_when_other_api", async () => {
 });
 
 // 早期 return の後ろは偽（正常系）
-test("test_is_guarded_by_typeof_when_early_return", async () => {
+test("test_is_guarded_by_typeof_when_early_return", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code = [
     "function f() {",
     '  if (typeof Intl.Segmenter === "undefined") {',
@@ -236,9 +236,9 @@ test("test_is_guarded_by_typeof_when_early_return", async () => {
 });
 
 // 三項演算子は偽（正常系）
-test("test_is_guarded_by_typeof_when_ternary", async () => {
+test("test_is_guarded_by_typeof_when_ternary", () => {
   // 準備
-  const { isGuardedByTypeof } = await loadBaseline();
+  const { isGuardedByTypeof } = loadBaseline();
   const code =
     'typeof Intl.Segmenter === "undefined" ? undefined : new Intl.Segmenter("ja");\n';
   // 実行
@@ -252,9 +252,9 @@ test("test_is_guarded_by_typeof_when_ternary", async () => {
 });
 
 // 確認せずに使用する下限に無い API を返却し、同じ API の typeof の if の中は返却しない（正常系）
-test("test_lint_bundle", async () => {
+test("test_lint_bundle", () => {
   // 準備
-  const { lintBundle } = await loadBaseline();
+  const { lintBundle } = loadBaseline();
   const code = [
     'new Intl.Segmenter("ja");',
     'if (typeof Intl.Segmenter !== "undefined") { new Intl.Segmenter("ja"); }',
@@ -270,9 +270,9 @@ test("test_lint_bundle", async () => {
 });
 
 // 他のプラグインの規則を無効にするコメントは落とす（正常系）
-test("test_lint_bundle_when_inline_config", async () => {
+test("test_lint_bundle_when_inline_config", () => {
   // 準備
-  const { lintBundle } = await loadBaseline();
+  const { lintBundle } = loadBaseline();
   const code = [
     "// eslint-disable-next-line foo/bar",
     "export const a = 1;",
@@ -285,9 +285,9 @@ test("test_lint_bundle_when_inline_config", async () => {
 });
 
 // 構文として読み込めない JS を拒む（異常系）
-test("test_lint_bundle_when_parse_error", async () => {
+test("test_lint_bundle_when_parse_error", () => {
   // 準備
-  const { lintBundle } = await loadBaseline();
+  const { lintBundle } = loadBaseline();
   // 実行・検証
   expect(() =>
     lintBundle({ code: "let let = 1;\n", file: "dist/index.js" }),
@@ -295,9 +295,9 @@ test("test_lint_bundle_when_parse_error", async () => {
 });
 
 // 設定が該当しないファイル名を拒む（異常系）
-test("test_lint_bundle_when_config_not_matched", async () => {
+test("test_lint_bundle_when_config_not_matched", () => {
   // 準備
-  const { lintBundle } = await loadBaseline();
+  const { lintBundle } = loadBaseline();
   // 実行・検証
   expect(() =>
     lintBundle({ code: "export const a = 1;\n", file: "dist/index.ts" }),
@@ -307,7 +307,7 @@ test("test_lint_bundle_when_config_not_matched", async () => {
 // 下限に無い API を使用しなければ空を返却する（正常系）
 test("test_find_baseline_violations", async () => {
   // 準備
-  const { findBaselineViolations } = await loadBaseline();
+  const { findBaselineViolations } = loadBaseline();
   const root = await createRoot({ "src/index.ts": "export const a = 1;\n" });
   // 実行
   const violations = await findBaselineViolations({ root, version: "v0.0.0" });
@@ -318,7 +318,7 @@ test("test_find_baseline_violations", async () => {
 // 確認せずに使用する下限に無い API を返却する（正常系）
 test("test_find_baseline_violations_when_api_unguarded", async () => {
   // 準備
-  const { findBaselineViolations } = await loadBaseline();
+  const { findBaselineViolations } = loadBaseline();
   const root = await createRoot({
     "src/index.ts": 'new Intl.Segmenter("ja");\nexport const a = 1;\n',
   });
@@ -334,7 +334,7 @@ test("test_find_baseline_violations_when_api_unguarded", async () => {
 // 同じ API の typeof の if の中で使用すれば返却しない（正常系）
 test("test_find_baseline_violations_when_api_guarded", async () => {
   // 準備
-  const { findBaselineViolations } = await loadBaseline();
+  const { findBaselineViolations } = loadBaseline();
   const root = await createRoot({
     "src/index.ts": [
       'if (typeof Intl.Segmenter !== "undefined") {',
@@ -353,7 +353,7 @@ test("test_find_baseline_violations_when_api_guarded", async () => {
 // 無関係な条件の if の中の使用も返却する（正常系）
 test("test_find_baseline_violations_when_unrelated_if", async () => {
   // 準備
-  const { findBaselineViolations } = await loadBaseline();
+  const { findBaselineViolations } = loadBaseline();
   const root = await createRoot({
     "src/index.ts": [
       "export function f(x: number) {",
@@ -374,7 +374,7 @@ test("test_find_baseline_violations_when_unrelated_if", async () => {
 // 作業ツリーに無い入口は飛ばす（正常系）
 test("test_find_baseline_violations_when_entry_missing", async () => {
   // 準備
-  const { findBaselineViolations } = await loadBaseline();
+  const { findBaselineViolations } = loadBaseline();
   const root = await createRoot({ "src/index.ts": "export const a = 1;\n" });
   // 実行・検証
   await expect(

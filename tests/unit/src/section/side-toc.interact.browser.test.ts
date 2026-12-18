@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { SideTocState } from "../../../../src/section/side-toc.interact.ts";
-import { unchecked } from "../../../unchecked.ts";
 import { wrapHtml } from "../../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
@@ -42,7 +41,7 @@ const createState = (overrides: Partial<SideTocState> = {}): SideTocState => {
 const filler = (count = 30): string => {
   return Array.from(
     { length: count },
-    (...[_, index]) => `段落 ${index + 1}\n`,
+    (...[, index]) => `段落 ${String(index + 1)}\n`,
   ).join("\n");
 };
 
@@ -64,12 +63,15 @@ const currentBars = (aside: HTMLElement): boolean[] => {
 const find = <T extends HTMLElement>({
   aside,
   selector,
+  type,
 }: {
   aside: HTMLElement;
   selector: string;
+  /** 参照する要素の種類（\`instanceof\` で確認する） */
+  type: abstract new () => T;
 }): T => {
-  const element = aside.querySelector<T>(selector);
-  if (!element) {
+  const element = aside.querySelector(selector);
+  if (!(element instanceof type)) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
@@ -254,15 +256,18 @@ test("test_attach_side_toc_when_toggled", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const toggle = find<HTMLButtonElement>({
+  const toggle = find({
+    type: HTMLButtonElement,
     aside,
     selector: ".mdmark-side-toc-toggle",
   });
-  const pin = find<HTMLButtonElement>({
+  const pin = find({
+    type: HTMLButtonElement,
     aside,
     selector: ".mdmark-side-toc-pin",
   });
-  const panel = find<HTMLElement>({
+  const panel = find({
+    type: HTMLElement,
     aside,
     selector: ".mdmark-side-toc-panel",
   });
@@ -324,7 +329,8 @@ test("test_attach_side_toc_when_link_into_closed_section", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>({
+  const link = find({
+    type: HTMLAnchorElement,
     aside: result.aside as HTMLElement,
     selector: 'a[href="#注意"]',
   });
@@ -365,7 +371,8 @@ test("test_attach_side_toc_when_href_rewritten", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>({
+  const link = find({
+    type: HTMLAnchorElement,
     aside: result.aside as HTMLElement,
     selector: 'a[data-heading-id="注意"]',
   });
@@ -410,12 +417,14 @@ test("test_attach_side_toc_when_fold_all", async () => {
   const aside = result.aside as HTMLElement;
   const ids = ["手引き", "導入", "前提"];
   // 実行・検証
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="close"]',
   }).click();
   expect(expandedStates({ root, ids })).toEqual(["true", "false", "false"]);
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="open"]',
   }).click();
@@ -573,7 +582,8 @@ test("test_attach_side_toc_when_fold_all_moves_current", async () => {
     expect(currentHrefs(aside)).toEqual(["#前提"]);
   });
   // 実行
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: '[data-fold-all="close"]',
   }).click();
@@ -617,7 +627,9 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
   box.style.cssText =
     "position: fixed; top: 100px; left: 0; width: calc(100% - 40px); height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const { root } = createRoot(longDocument());
   box.append(root);
   // aside の右端に依らないことを確認するため、描く先の要素をスクロールする要素より狭くして左に配置する
@@ -634,7 +646,7 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--mdmark-space"),
     ) * rootFontSize();
-  const expectedTop = `${100 + 8 + space}px`;
+  const expectedTop = `${String(100 + 8 + space)}px`;
   // スクロールする要素の右端（スクロールバーを除き、画面からはみ出す分は画面の端）から 1rem
   const { clientWidth } = document.documentElement;
   const boxRect = box.getBoundingClientRect();
@@ -642,7 +654,8 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
     boxRect.left + box.clientLeft + box.clientWidth,
     clientWidth,
   );
-  const expectedEnd = () => `${clientWidth - boxRight + rootFontSize()}px`;
+  const expectedEnd = () =>
+    `${String(clientWidth - boxRight + rootFontSize())}px`;
   // 実行・検証: 付けた直後
   expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-top" })).toBe(
     expectedTop,
@@ -692,11 +705,11 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
     if (!panel || !pin || !content) {
       throw new Error("目次の枠・ピン止めのボタン・本文の列が無い");
     }
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         panelVariable({ aside, name: "--mdmark-side-toc-panel-end" }),
-      ).not.toBe(""),
-    );
+      ).not.toBe("");
+    });
     const before = panel.getBoundingClientRect().right;
     // 実行
     pin.click();
@@ -715,11 +728,11 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
     // 実行: ピン止めを解く
     pin.click();
     // 検証
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(
         panelVariable({ aside, name: "--mdmark-side-toc-pinned-space" }),
-      ).toBe(""),
-    );
+      ).toBe("");
+    });
     root.remove();
   }
 });
@@ -732,7 +745,9 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   const spacer = document.createElement("div");
   spacer.style.height = "200px";
   document.body.prepend(spacer);
-  track(() => spacer.remove());
+  track(() => {
+    spacer.remove();
+  });
   const { root } = createRoot(longDocument());
   // 広い幅（48rem 以上）にして、右端の線を出す（テストの画面の既定の幅は狭い幅の帯になる）
   root.style.width = "1000px";
@@ -740,7 +755,9 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   const after = document.createElement("div");
   after.style.height = "3000px";
   document.body.append(after);
-  track(() => after.remove());
+  track(() => {
+    after.remove();
+  });
   const result = attachSideToc({
     el: root,
     mode: "hover",
@@ -749,7 +766,11 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
+  const rail = find({
+    type: HTMLElement,
+    aside,
+    selector: ".mdmark-side-toc-rail",
+  });
   const top = Number.parseFloat(
     panelVariable({ aside, name: "--mdmark-side-toc-panel-top" }),
   );
@@ -757,14 +778,16 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   expect(rail.getBoundingClientRect().height).toBeGreaterThan(0);
   expect(
     panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
-  ).toBe(`${rail.getBoundingClientRect().top + 2 * rootFontSize() - top}px`);
+  ).toBe(
+    `${String(rail.getBoundingClientRect().top + 2 * rootFontSize() - top)}px`,
+  );
   // 実行: 文書の末尾までスクロールする
   window.scrollTo(0, document.documentElement.scrollHeight);
   // 検証: 右端の線の上端が枠の上端に留まるため、線から 2rem の位置まで届く高さ
   await vi.waitFor(() => {
     expect(
       panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
-    ).toBe(`${2 * rootFontSize()}px`);
+    ).toBe(`${String(2 * rootFontSize())}px`);
   });
 });
 
@@ -777,7 +800,9 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   box.style.cssText =
     "position: fixed; top: 100px; left: 0; width: 1000px; height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const before = document.createElement("div");
   before.style.height = "200px";
   const after = document.createElement("div");
@@ -793,7 +818,11 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
+  const rail = find({
+    type: HTMLElement,
+    aside,
+    selector: ".mdmark-side-toc-rail",
+  });
   const space =
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--mdmark-space"),
@@ -801,7 +830,7 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   const fixedTop = 100 + 8 + space;
   // 検証: スクロールの前は aside の上端
   expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
-    `${aside.getBoundingClientRect().top}px`,
+    `${String(aside.getBoundingClientRect().top)}px`,
   );
   expect(
     Number.parseFloat(
@@ -818,11 +847,11 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   // 検証
   await vi.waitFor(() => {
     expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
-      `${fixedTop}px`,
+      `${String(fixedTop)}px`,
     );
   });
   expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-height" })).toBe(
-    `${100 + 400 - fixedTop - space}px`,
+    `${String(100 + 400 - fixedTop - space)}px`,
   );
   expect(aside.hasAttribute("data-rail-outside")).toBe(false);
   expect(rail.getBoundingClientRect().top).toBeCloseTo(fixedTop, 0);
@@ -869,18 +898,20 @@ test("test_attach_side_toc_when_hover_edge_avoids_minimap", async () => {
   });
   // 実行・検証: 帯を追加した後は、帯の左端から 8px 左（画面の幅が小数のとき、`clientWidth` の丸めの差が出ないよう帯の左端から決める）
   document.body.append(minimap);
-  track(() => minimap.remove());
+  track(() => {
+    minimap.remove();
+  });
   await vi.waitFor(() => {
     const { left } = minimap.getBoundingClientRect();
     expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-      `${document.documentElement.clientWidth - (left - 8)}px`,
+      `${String(document.documentElement.clientWidth - (left - 8))}px`,
     );
   });
   // 実行・検証: 帯を削除した後は、画面の右端（スクロールバーを除く）から 1rem
   minimap.remove();
   await vi.waitFor(() => {
     expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-      `${rootFontSize()}px`,
+      `${String(rootFontSize())}px`,
     );
   });
   expect(scroll).not.toHaveBeenCalled();
@@ -904,7 +935,9 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
   box.style.cssText =
     "position: fixed; top: 0; left: 0; width: calc(100% + 100px); height: 400px; overflow-y: auto;";
   document.body.append(box);
-  track(() => box.remove());
+  track(() => {
+    box.remove();
+  });
   const { root } = createRoot(longDocument());
   box.append(root);
   // 実行
@@ -917,7 +950,7 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
   // 検証
   const aside = result.aside as HTMLElement;
   expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
-    `${rootFontSize()}px`,
+    `${String(rootFontSize())}px`,
   );
 });
 
@@ -934,7 +967,7 @@ const heading = ({
   level: 1 | 2 | 3;
   text: string;
 }): string => {
-  return `<h${level} id="${text}">${text}</h${level}>`;
+  return `<h${String(level)} id="${text}">${text}</h${String(level)}>`;
 };
 
 /** `renderDiffBlock` で包んだブロックの HTML */
@@ -1087,10 +1120,12 @@ const CONVERTED = "# 手引き\n\n- [導入](#導入)\n\n## 導入\n\n本文。\
 const attachWithMarkdownButtons = async (markdown: string) => {
   const { attachSideToc } = await loadSideToc();
   const { root } = createRoot(markdown);
-  const pureMarkdown = vi.fn(async () => ({
-    markdown: CONVERTED,
-    warnings: [],
-  }));
+  const pureMarkdown = vi.fn(() =>
+    Promise.resolve({
+      markdown: CONVERTED,
+      warnings: [],
+    }),
+  );
   const result = attachSideToc({
     el: root,
     mode: "fixed",
@@ -1115,11 +1150,13 @@ test("test_attach_side_toc_when_markdown_copied", async () => {
   );
   stubClipboard(writeText);
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>({
+  const button = find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="copy"]',
   });
   const status = find({
+    type: HTMLElement,
     aside,
     selector: '.mdmark-side-toc-markdown [role="status"]',
   });
@@ -1151,7 +1188,8 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
     Promise.reject(new DOMException("denied", "NotAllowedError")),
   );
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>({
+  const button = find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="copy"]',
   });
@@ -1162,9 +1200,14 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
       expect(aside.querySelector(".mdmark-copy-panel")).not.toBeNull();
     });
     // 検証
-    const panel = find({ aside, selector: ".mdmark-copy-panel" });
+    const panel = find({
+      type: HTMLElement,
+      aside,
+      selector: ".mdmark-copy-panel",
+    });
     expect(panel.textContent).toContain("許可されていません");
-    const text = find<HTMLTextAreaElement>({
+    const text = find({
+      type: HTMLTextAreaElement,
       aside: panel,
       selector: "textarea",
     });
@@ -1172,7 +1215,8 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
     expect(text.selectionEnd).toBe(text.value.length);
     expect(text.value).toBe(CONVERTED);
     // 実行・検証: 閉じるとパネルが無くなり、フォーカスがコピーのボタンへ戻る
-    find<HTMLButtonElement>({
+    find({
+      type: HTMLButtonElement,
       aside: panel,
       selector: ".mdmark-copy-panel-close",
     }).click();
@@ -1188,7 +1232,10 @@ test("test_attach_side_toc_when_markdown_exported", async () => {
   // 準備
   const blobs: Blob[] = [];
   vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
-    blobs.push(unchecked<Blob>(blob));
+    if (!(blob instanceof Blob)) {
+      throw new TypeError("Blob ではない");
+    }
+    blobs.push(blob);
     return "blob:mdmark-test";
   });
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
@@ -1202,7 +1249,8 @@ test("test_attach_side_toc_when_markdown_exported", async () => {
     "# 返信/の手順\n\n## 導入\n\n本文。\n",
   );
   // 実行
-  find<HTMLButtonElement>({
+  find({
+    type: HTMLButtonElement,
     aside,
     selector: 'button[data-markdown="export"]',
   }).click();

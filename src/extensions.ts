@@ -51,34 +51,36 @@ export const RESERVED_DIRECTIVES: ReadonlySet<string> = reservedDirectives();
 const extensions = new Map<string, MdmarkExtension>();
 
 /** 拡張の `name`・`directive`・`load`・`schema`・`toMarkdown` が型に合わなければ、合わないところの文言 */
-const shapeError = (extension: MdmarkExtension): string | undefined => {
-  if (typeof extension.name !== "string" || extension.name === "") {
+const shapeError = (value: unknown): string | undefined => {
+  if (!isRecord(value)) {
+    return "拡張がオブジェクトでない";
+  }
+  const { name, directive, load } = value;
+  if (typeof name !== "string" || name === "") {
     return "name が空";
   }
-  if (
-    typeof extension.directive !== "string" ||
-    !MARK_NAME_PATTERN.test(extension.directive)
-  ) {
-    return `directive がマーカーの名前の書式に合わない: ${String(extension.directive)}`;
+  if (typeof directive !== "string" || !MARK_NAME_PATTERN.test(directive)) {
+    return `directive がマーカーの名前の書式に合わない: ${String(directive)}`;
   }
-  if (typeof extension.load !== "function") {
+  if (typeof load !== "function") {
     return "load が関数でない";
   }
-  return optionalShapeError(extension);
+  return optionalShapeError(value);
 };
 
 /** 省略できる `schema`・`toMarkdown` が型に合わなければ、合わないところの文言 */
-const optionalShapeError = (extension: MdmarkExtension): string | undefined => {
+const optionalShapeError = (
+  value: Record<string, unknown>,
+): string | undefined => {
+  const { schema, toMarkdown } = value;
+  const standard = isRecord(schema) ? schema["~standard"] : undefined;
   if (
-    extension.schema !== undefined &&
-    typeof extension.schema["~standard"]?.validate !== "function"
+    schema !== undefined &&
+    (!isRecord(standard) || typeof standard["validate"] !== "function")
   ) {
     return "schema が ~standard.validate を持たない";
   }
-  if (
-    extension.toMarkdown !== undefined &&
-    typeof extension.toMarkdown !== "function"
-  ) {
+  if (toMarkdown !== undefined && typeof toMarkdown !== "function") {
     return "toMarkdown が関数でない";
   }
   return undefined;

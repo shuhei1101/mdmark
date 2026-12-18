@@ -56,7 +56,7 @@ const setUp = async ({
   const root = createRootFromHtml(
     `${figureHtml({ label: "素材の確認", src: "clip.mp4", ...(figureStyle === undefined ? {} : { style: figureStyle }) })}<button type="button" class="mdmark-media-resize">ハンドル</button>`,
   );
-  root.style.width = `${MAX_WIDTH}px`;
+  root.style.width = `${String(MAX_WIDTH)}px`;
   const figure = root.querySelector<HTMLElement>("figure");
   const video = root.querySelector<HTMLVideoElement>("video");
   const handle = root.querySelector<HTMLButtonElement>(".mdmark-media-resize");
@@ -257,7 +257,7 @@ test("test_attach_media_resize_when_restored_before_layout", async () => {
     /** 親の幅を 800px にし、`maxWidth` を 800 にする */
     const layout = () => {
       maxWidth = MAX_WIDTH;
-      root.style.width = `${MAX_WIDTH}px`;
+      root.style.width = `${String(MAX_WIDTH)}px`;
     };
     return { figure, layout, detach: result.detach };
   };

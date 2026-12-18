@@ -141,7 +141,7 @@ test("test_number_figures_when_image_figure", async () => {
     (token) =>
       token.type === "mdmark_mark" &&
       token.meta?.["name"] === "gallery" &&
-      !token.meta?.["closing"],
+      !token.meta["closing"],
   );
   expect(gallery?.meta?.["figure"]).toEqual({ id: "shots", number: 2 });
   expect(html).toContain('<a href="#fig-shots">図 2</a>');

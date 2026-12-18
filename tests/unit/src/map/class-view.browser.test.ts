@@ -101,7 +101,7 @@ test("test_attach_map_class", async () => {
   expect(lists[1]?.querySelectorAll('[role="listitem"]')).toHaveLength(1);
   const draw = [
     ...base.querySelectorAll<HTMLElement>(".map-class-member"),
-  ].find((row) => row.textContent?.includes("描く"));
+  ].find((row) => row.textContent.includes("描く"));
   expect(draw?.classList.contains("is-abstract")).toBe(true);
   expect(draw?.querySelector("button.map-class-note")).not.toBeNull();
   const triangle = root.querySelector(

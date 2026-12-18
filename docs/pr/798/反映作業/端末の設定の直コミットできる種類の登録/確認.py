@@ -1,18 +1,14 @@
 """配信元 mdmark の行が、配信元の設定の全ての種類を直コミットできる種類として持つかを観測する。"""
 
 import sys
-from pathlib import Path
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import common  # noqa: E402
+import common
 
 
 def main() -> int:
     """観測した値を出し、合わなければ 1 を返却する。"""
     status, body = common.request("GET", "/settings/sources")
-    row = common.api_row(body) if status == 200 else None
+    row = common.api_row(body) if status == common.HTTP_OK else None
     if row is None:
         print("端末の設定の API: failed")
         print(f"GET /settings/sources: {status} {body}", file=sys.stderr)

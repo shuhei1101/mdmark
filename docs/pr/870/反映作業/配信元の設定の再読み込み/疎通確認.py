@@ -2,9 +2,7 @@
 
 import sys
 
-sys.dont_write_bytecode = True
-
-from common import (  # noqa: E402
+from common import (
     SOURCE_CONFIG,
     TERMINAL_SETTINGS,
     admin_mcp_url,

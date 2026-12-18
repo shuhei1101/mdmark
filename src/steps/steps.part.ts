@@ -16,13 +16,13 @@ export const renderSteps = ({
   /** 折り畳みの見出し（既定は `手順（{項目の数} ステップ）`） */
   title?: string | undefined;
 }): string => {
-  const attribute = start === 1 ? "" : ` start="${start}"`;
+  const attribute = start === 1 ? "" : ` start="${String(start)}"`;
   const list = `<ol class="mdmark-steps"${attribute}>${items.map((item) => `<li>${item}</li>`).join("")}</ol>`;
   if (collapse === "none") {
     return list;
   }
   return renderCollapsible({
-    title: title ?? `手順（${items.length} ステップ）`,
+    title: title ?? `手順（${String(items.length)} ステップ）`,
     open: collapse === "open",
     body: list,
   });

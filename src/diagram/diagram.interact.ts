@@ -322,7 +322,9 @@ const attachFill = ({
         onChange();
       });
       observer.observe(host);
-      signal.addEventListener("abort", () => observer.disconnect());
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+      });
       onChange();
     },
   };
@@ -378,7 +380,7 @@ const attachView = ({
       scale,
       stickyTop: stickyTop(),
     });
-    heads.style.transform = `translateY(${Math.round(offset) / scale}px)`;
+    heads.style.transform = `translateY(${String(Math.round(offset) / scale)}px)`;
     heads.classList.toggle("is-stuck", offset > 0);
   };
 
@@ -391,13 +393,13 @@ const attachView = ({
         viewport.style.maxHeight = "";
         const cap = Number.parseFloat(getComputedStyle(viewport).maxHeight);
         const height = content.height * fit;
-        viewport.style.height = `${Number.isNaN(cap) ? height : Math.min(height, cap)}px`;
+        viewport.style.height = `${String(Number.isNaN(cap) ? height : Math.min(height, cap))}px`;
       }
       // 利用側が高さを変えたときに図の全体が収まる高さまで広げられるよう、上限を今の倍率の図の高さにする（map の図は上限を持たず、ドラッグした分だけ広げる）
       viewport.style.maxHeight =
         figure.dataset["diagram"] === "map"
           ? "none"
-          : `${content.height * zoom}px`;
+          : `${String(content.height * zoom)}px`;
     }
     stickHeads();
   };
@@ -465,7 +467,12 @@ const attachView = ({
     }
   }
 
-  fill.observe({ onChange: () => zoom.refit(), signal: controller.signal });
+  fill.observe({
+    onChange: () => {
+      zoom.refit();
+    },
+    signal: controller.signal,
+  });
 
   attachPanelToggle({ figure, signal: controller.signal });
   attachWheelZoom({ figure, viewport, zoom, signal: controller.signal });
@@ -564,7 +571,9 @@ export const openDiagramDialog = ({
   const closeButton = modalFigure.querySelector<HTMLButtonElement>(
     '[data-tool="close"]',
   );
-  closeButton?.addEventListener("click", () => dialog.close());
+  closeButton?.addEventListener("click", () => {
+    dialog.close();
+  });
   // ツールチップを開いている間の Esc は、ツールチップだけを閉じる（close request を発生させない）
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && tips.closeOpen()) {
@@ -621,9 +630,9 @@ export const attachDiagrams = ({
   attachCounter += 1;
   const detachers: Array<() => void> = [];
   root.addEventListener("error", removeBrokenNodeImage, true);
-  detachers.push(() =>
-    root.removeEventListener("error", removeBrokenNodeImage, true),
-  );
+  detachers.push(() => {
+    root.removeEventListener("error", removeBrokenNodeImage, true);
+  });
   // 付ける前に読み込みに失敗した画像も削除する
   for (const image of root.querySelectorAll<HTMLImageElement>(
     "img.mdmark-diagram-node-img",
@@ -647,7 +656,7 @@ export const attachDiagrams = ({
     renumberIds({
       scope: figure,
       from: titleIdOf(figure).replace(/-title$/, ""),
-      to: `mdmark-diagram-${attachCounter}-${index}`,
+      to: `mdmark-diagram-${String(attachCounter)}-${String(index)}`,
     });
     let tips = attachDiagramTips({ figure, placement });
     // 中身を再描画したとき（操作できる部品のグラフ）は、ツールチップをもう一度付ける

@@ -200,7 +200,7 @@ const unreadable = ({
 }): MapProblem => ({
   kind: "map_invalid",
   line,
-  message: `${line + 1} 行目 \`${text}\` を読めないため、この行を読み飛ばしました。${fix}`,
+  message: `${String(line + 1)} 行目 \`${text}\` を読めないため、この行を読み飛ばしました。${fix}`,
 });
 
 /** UTC の日付を `YYYY-MM-DD` にする */
@@ -538,15 +538,15 @@ const ganttSpans = ({
   // 後ろのタスクを指す `after`・`until` のため、決まるまで繰り返す
   for (let pass = 0; pass <= tasks.length; pass++) {
     let changed = false;
-    tasks.forEach((...[task, index]) => {
-      if (spans[index] !== undefined) return;
+    for (const [index, task] of tasks.entries()) {
+      if (spans[index] !== undefined) continue;
       const from = startOf({ task, index });
       const to = from === undefined ? undefined : endOf({ task, from });
       if (from !== undefined && to !== undefined) {
         spans[index] = { from, to };
         changed = true;
       }
-    });
+    }
     if (!changed) break;
   }
   return spans;
@@ -1295,7 +1295,9 @@ const readKind = ({
       const context: GanttContext = { state, section: undefined, tasks: [] };
       const firstWord = eachLine({
         source,
-        read: (line) => readGanttLine({ context, line }),
+        read: (line) => {
+          readGanttLine({ context, line });
+        },
         state,
       });
       addGanttTasks(context);
@@ -1305,7 +1307,9 @@ const readKind = ({
       const context = { state, section: undefined, period: undefined };
       return eachLine({
         source,
-        read: (line) => readTimelineLine({ context, line }),
+        read: (line) => {
+          readTimelineLine({ context, line });
+        },
         state,
       });
     }
@@ -1322,7 +1326,9 @@ const readKind = ({
       };
       return eachLine({
         source,
-        read: (line) => readGitLine({ context, line }),
+        read: (line) => {
+          readGitLine({ context, line });
+        },
         state,
       });
     }
@@ -1330,7 +1336,9 @@ const readKind = ({
       const context = { state, section: undefined };
       return eachLine({
         source,
-        read: (line) => readJourneyLine({ context, line }),
+        read: (line) => {
+          readJourneyLine({ context, line });
+        },
         state,
       });
     }
@@ -1357,7 +1365,9 @@ const readBlock = ({
   const context: BlockContext = { state, stack: [], seen: new Set() };
   const firstWord = eachLine({
     source,
-    read: (line) => readBlockLine({ context, line }),
+    read: (line) => {
+      readBlockLine({ context, line });
+    },
     state,
   });
   for (const order of context.stack) {
@@ -1383,7 +1393,7 @@ const duplicatesOf = (values: string[]): Set<string> => {
 
 /** 項目のキー（ID、無ければ表示する文字、どちらも空なら `c{order}`） */
 const keyOf = (item: DraftItem): string =>
-  item.id ?? (item.label === "" ? `c${item.order}` : item.label);
+  item.id ?? (item.label === "" ? `c${String(item.order)}` : item.label);
 
 /** 読み取りの途中の値から、`key`・`stateKey` を決めた読み取り結果を作る */
 const finish = ({
@@ -1406,7 +1416,7 @@ const finish = ({
     const section = state.sections[(order ?? 0) - 1];
     if (!section) return undefined;
     return sameSections.has(section.label)
-      ? `s${section.order}`
+      ? `s${String(section.order)}`
       : section.label;
   };
   const items: AxisGridItem[] = state.items.map(({ sectionOrder, ...item }) => {
@@ -1416,7 +1426,7 @@ const finish = ({
       ...item,
       section: sectionKey(sectionOrder),
       key,
-      stateKey: shared ? `n${item.order}` : key,
+      stateKey: shared ? `n${String(item.order)}` : key,
     };
   });
   const sections: AxisGridSection[] = state.sections.map(
@@ -1499,7 +1509,7 @@ export const axisGridItemOf = ({
   if (byLabel) return { kind: "item", item: byLabel };
   const byOrder =
     grid.kind === "gitGraph"
-      ? grid.items.find((item) => `c${item.order}` === key)
+      ? grid.items.find((item) => `c${String(item.order)}` === key)
       : undefined;
   if (byOrder) return { kind: "item", item: byOrder };
   const section = grid.sections.find((entry) => entry.label === key);

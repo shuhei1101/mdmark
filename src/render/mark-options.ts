@@ -12,6 +12,17 @@ export type MarkArgs =
 export const isMarkOptions = (value: unknown): value is MarkOptions =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** JSON として読めない位置で読み込みを止める例外 */
+class JsonStopError extends Error {
+  /** 読めない位置（0 から） */
+  readonly at: number;
+
+  constructor(at: number) {
+    super(`JSON として読めない位置: ${String(at)}`);
+    this.at = at;
+  }
+}
+
 /** JSON として読めない最初の位置（0 から）を探す。最後まで読めて足りないときは文字の数 */
 const jsonErrorIndex = (text: string): number => {
   const container = ({
@@ -55,7 +66,7 @@ const jsonErrorIndex = (text: string): number => {
   };
   let index = 0;
   const fail = (at: number): never => {
-    throw at;
+    throw new JsonStopError(at);
   };
   const skip = (): void => {
     while (/\s/.test(text[index] ?? "")) {
@@ -110,8 +121,10 @@ const jsonErrorIndex = (text: string): number => {
     value();
     skip();
     return index < text.length ? index : text.length;
-  } catch (at) {
-    return typeof at === "number" ? Math.min(at, text.length) : text.length;
+  } catch (error) {
+    return error instanceof JsonStopError
+      ? Math.min(error.at, text.length)
+      : text.length;
   }
 };
 
@@ -161,7 +174,7 @@ export const jsonErrorMessage = ({
     return "の引数を JSON として読めません（オブジェクトが閉じていません）。`{` と `}` の対応を確かめてください。既定の設定で描いています。";
   }
   const char = text[position] ?? "";
-  const where = `${position + 1} 文字目の \`${char}\``;
+  const where = `${String(position + 1)} 文字目の \`${char}\``;
   if (isUnquotedValue({ text, position })) {
     return `の引数を JSON として読めません（${where} で、値の文字を \`"\` で囲んでいません）。値の文字は \`"\` で囲んでください。既定の設定で描いています。`;
   }

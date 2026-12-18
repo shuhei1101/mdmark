@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { unchecked } from "../../unchecked.ts";
+import { valueAt } from "../../value-at.ts";
 import { useTempDirs, writeFiles } from "../cli.ts";
 import { runSetupScript } from "../plugin.ts";
 import { useTerminals } from "../terminal.ts";
@@ -22,14 +22,20 @@ test("test_normal", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const settings = parse(await readFile(terminal.settingsPath, "utf8"));
-  expect(settings.version).toBe("v0.0.1");
-  expect(settings.features.table).toBe(false);
-  const claude = JSON.parse(
+  const settings: unknown = parse(
+    await readFile(terminal.settingsPath, "utf8"),
+  );
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.0.1");
+  expect(valueAt({ value: settings, path: ["features", "table"] })).toBe(false);
+  const claude: unknown = JSON.parse(
     await readFile(terminal.claudeSettingsPath, "utf8"),
   );
-  expect(claude.env.MDMARK_CONFIG).toBe(terminal.settingsPath);
-  expect(JSON.parse(result.stdout).written).toEqual(
+  expect(valueAt({ value: claude, path: ["env", "MDMARK_CONFIG"] })).toBe(
+    terminal.settingsPath,
+  );
+  expect(
+    valueAt({ value: JSON.parse(result.stdout), path: ["written"] }),
+  ).toEqual(
     expect.arrayContaining([
       terminal.settingsPath,
       terminal.claudeSettingsPath,
@@ -58,7 +64,9 @@ test("test_normal_when_settings_exist", async () => {
   const after = await readFile(terminal.settingsPath, "utf8");
   expect(after).toContain("# 手元の設定");
   expect(after).toContain("  callout: false");
-  expect(parse(after).serve.tmuxSession).toBe("mdmark-test");
+  expect(valueAt({ value: parse(after), path: ["serve", "tmuxSession"] })).toBe(
+    "mdmark-test",
+  );
 });
 
 // 端末の設定が既定のパスなら settings.json を書き込まない（正常系（既定のパス））
@@ -67,7 +75,7 @@ test("test_normal_when_default_path", async () => {
   const terminal = await createTerminal();
   const xdg = await createTempDir();
   const env = { ...terminal.env, XDG_CONFIG_HOME: xdg };
-  delete unchecked<Record<string, string | undefined>>(env)["MDMARK_CONFIG"];
+  Reflect.deleteProperty(env, "MDMARK_CONFIG");
   // 実行
   const result = await runSetupScript({
     args: ["write-settings"],

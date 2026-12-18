@@ -42,7 +42,9 @@ afterEach(() => {
 
 /** マイクロタスクを 1 回待つ */
 const flushMicrotasks = () =>
-  new Promise<void>((resolve) => queueMicrotask(resolve));
+  new Promise<void>((resolve) => {
+    queueMicrotask(resolve);
+  });
 
 // ページと文書のキーでキーを作る（正常系）
 test("test_document_state_key", async () => {
@@ -170,9 +172,9 @@ test("test_write_document_state_when_storage_throws", async () => {
     throw new DOMException("full", "QuotaExceededError");
   };
   // 実行・検証
-  expect(() =>
-    writeDocumentState({ storage, key: "a", state: STATE, limit: 12 }),
-  ).not.toThrow();
+  expect(() => {
+    writeDocumentState({ storage, key: "a", state: STATE, limit: 12 });
+  }).not.toThrow();
   expect(warn).toHaveBeenCalled();
 });
 

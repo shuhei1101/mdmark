@@ -79,6 +79,19 @@ const watchedFiles = ({
   return watched;
 };
 
+/** テストの問い合わせの返事と、描いた結果の知らせのメッセージ */
+type ReplyMessage = Extract<
+  WebviewMessage,
+  { type: "inspected" | "axed" | "loadFailed" | "rendered" }
+>;
+
+/** テストの問い合わせの返事か、描いた結果の知らせか */
+const isReplyMessage = (message: WebviewMessage): message is ReplyMessage =>
+  message.type === "inspected" ||
+  message.type === "axed" ||
+  message.type === "loadFailed" ||
+  message.type === "rendered";
+
 /** 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
 export const createPreviewPanel = ({
   webviewPanel: webviewPanelOption,
@@ -363,7 +376,7 @@ export const createPreviewPanel = ({
       hashed.every(
         (...[entry, index]) =>
           entry.path === embedded.extensions[index]?.path &&
-          entry.hash === embedded.extensions[index]?.hash,
+          entry.hash === embedded.extensions[index].hash,
       );
     if (!same) {
       const directory = join(context.globalStorageUri.fsPath, "extensions");
@@ -467,7 +480,7 @@ export const createPreviewPanel = ({
     });
   };
   /** テストの問い合わせの返事と、描いた結果の知らせを処理する */
-  const handleReply = (message: WebviewMessage): void => {
+  const handleReply = (message: ReplyMessage): void => {
     switch (message.type) {
       case "inspected":
         pendingInspects.get(message.id)?.(message.elements);
@@ -663,15 +676,15 @@ export const createPreviewPanel = ({
     return webviewPanel.webview.postMessage(message);
   };
   /** VS Code のパネル */
-  let webviewPanel: WebviewPanel;
+  const webviewPanel: WebviewPanel = webviewPanelOption;
   /** 描いている Markdown（差分のパネルは変更後の文書）。差分でないパネルでは、描く Markdown を替えると替わる */
   let document: TextDocument;
   /** 差分のパネルの変更前の文書。通常のパネルでは `undefined` */
-  let original: TextDocument | undefined;
+  const original: TextDocument | undefined = originalOption;
   /** 設定のスコープ・設定ファイルの基準のフォルダを決める URI。差分の変更後が `git:` などの URI でも、ファイルの場所で決める。描く Markdown を替えると替わる */
   let fileUri: Uri;
   /** 拡張機能の共通の依存 */
-  let deps: ExtensionDeps;
+  const deps: ExtensionDeps = depsOption;
   /** 最後に読み込めた設定（`libraries` は Webview で読み込める URL に修正した値。読み込めたことが無ければ `{}`） */
   let config: PreviewConfig = {};
   /** 取り込みの根のフォルダ（設定ファイルのフォルダ。無ければ Markdown のフォルダ） */
@@ -710,13 +723,13 @@ export const createPreviewPanel = ({
   /** `theme` の CSS を替えた回数（`link` の URL に付けて再読み込みさせる） */
   let themeVersion = 0;
   /** 見張るファイルが変わったときに呼ぶ関数 */
-  let onWatchedChange: () => void;
+  const onWatchedChange: () => void = onWatchedChangeOption ?? (() => {});
   /** 再描画するまでの待ち。待つ間に変更が来たらもう一度始める */
   let timer: NodeJS.Timeout | undefined;
   /** 今の HTML の Webview から `ready` を受けたか */
   let ready = false;
   /** 今の倍率を返却する関数（`PreviewManager` が持つ倍率） */
-  let zoom: () => number;
+  const zoom: () => number = zoomOption;
   /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
   let loadToken = 0;
   /** エディタを動かした直後の通知を捨てる判定 */
@@ -771,7 +784,7 @@ export const createPreviewPanel = ({
     if (path !== undefined && path === wanted.theme) {
       themeVersion += 1;
       const href = webviewPanel.webview.asWebviewUri(Uri.file(path)).toString();
-      void post({ type: "theme", href: `${href}?v=${themeVersion}` });
+      void post({ type: "theme", href: `${href}?v=${String(themeVersion)}` });
       return;
     }
     renderNow();
@@ -791,6 +804,10 @@ export const createPreviewPanel = ({
   };
   /** Webview のメッセージを `type` ごとに処理する */
   const handleMessage = async (message: WebviewMessage): Promise<void> => {
+    if (isReplyMessage(message)) {
+      handleReply(message);
+      return;
+    }
     switch (message.type) {
       case "ready":
         onReady();
@@ -813,8 +830,6 @@ export const createPreviewPanel = ({
       case "openAsset":
         await openAsset(message.path);
         return;
-      default:
-        handleReply(message);
     }
   };
   /** エディタの見えている範囲が変わったとき、自分が動かした通知でなければ、設定がオンのときに先頭の行を `scrollToLine` で送信する */
@@ -868,16 +883,11 @@ export const createPreviewPanel = ({
     });
   };
 
-  webviewPanel = webviewPanelOption;
-  zoom = zoomOption;
-  onWatchedChange = onWatchedChangeOption ?? (() => {});
   document = documentOption;
-  original = originalOption;
   fileUri =
     originalOption === undefined
       ? documentOption.uri
       : Uri.file(documentOption.uri.fsPath);
-  deps = depsOption;
   webviewPanel.webview.onDidReceiveMessage((message: WebviewMessage) => {
     void handleMessage(message);
   });

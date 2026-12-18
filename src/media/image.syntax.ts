@@ -105,12 +105,12 @@ export const mediaKindOf = (src: string): MediaKind => {
 const readWidth = (value: string): string | undefined => {
   const pixels = /^(\d+)(?:px)?$/.exec(value);
   if (pixels && Number(pixels[1]) >= 1) {
-    return `${Number(pixels[1])}px`;
+    return `${String(Number(pixels[1]))}px`;
   }
   const percent = /^(\d+)%$/.exec(value);
   const amount = Number(percent?.[1]);
   if (percent && amount >= 1 && amount <= MAX_WIDTH_PERCENT) {
-    return `${amount}%`;
+    return `${String(amount)}%`;
   }
   return undefined;
 };
@@ -161,7 +161,7 @@ const readWidthAttribute = ({
   if (width === undefined) {
     return {
       label: attribute.part,
-      message: `幅は \`300\`・\`300px\` の px か、\`1%\`〜\`${MAX_WIDTH_PERCENT}%\` で記載してください。`,
+      message: `幅は \`300\`・\`300px\` の px か、\`1%\`〜\`${String(MAX_WIDTH_PERCENT)}%\` で記載してください。`,
     };
   }
   attributes.width = width;
@@ -196,10 +196,10 @@ const readMaxHeightAttribute = ({
   if (!percent || amount < 1 || amount > MAX_WIDTH_PERCENT) {
     return {
       label: attribute.part,
-      message: `高さの上限は画面の高さに対する \`1%\`〜\`${MAX_WIDTH_PERCENT}%\` で記載してください。`,
+      message: `高さの上限は画面の高さに対する \`1%\`〜\`${String(MAX_WIDTH_PERCENT)}%\` で記載してください。`,
     };
   }
-  attributes.maxHeight = `${amount}%`;
+  attributes.maxHeight = `${String(amount)}%`;
   return undefined;
 };
 

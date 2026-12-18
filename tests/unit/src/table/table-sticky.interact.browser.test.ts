@@ -28,7 +28,10 @@ const longTable = (rows: number): string => {
     "",
     "| 番号 | 数量 |",
     "| --- | --- |",
-    ...Array.from({ length: rows }, (...[_, i]) => `| ${i + 1} | ${i + 1} |`),
+    ...Array.from(
+      { length: rows },
+      (...[, i]) => `| ${String(i + 1)} | ${String(i + 1)} |`,
+    ),
     "",
     "<!-- /table -->",
     "",
@@ -37,7 +40,11 @@ const longTable = (rows: number): string => {
 
 /** 次の描画の更新を待つ */
 const nextFrame = (): Promise<void> => {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
 };
 
 /** 表の囲みか表自身に入れた CSS 変数の値を返却する（入れていなければ空） */
@@ -84,7 +91,7 @@ const wrapperMode = (root: HTMLElement): string | null => {
 const bareTable = (rows: number): string => {
   const body = Array.from(
     { length: rows },
-    (...[_, i]) => `<tr><td>${i + 1}</td><td>${i + 1}</td></tr>`,
+    (...[, i]) => `<tr><td>${String(i + 1)}</td><td>${String(i + 1)}</td></tr>`,
   ).join("");
   return `<table><thead><tr><th>番号</th><th>数量</th></tr></thead><tbody>${body}</tbody></table>`;
 };
@@ -199,7 +206,9 @@ test("test_attach_sticky_rows_when_in_scroller", async () => {
     "position: fixed; top: 100px; left: 0; width: 800px; height: 400px; overflow: auto; --mdmark-sticky-top: 40px";
   document.body.append(scroller);
   scroller.append(root);
-  detachers.push(() => scroller.remove());
+  detachers.push(() => {
+    scroller.remove();
+  });
   detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headOffset =

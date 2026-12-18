@@ -68,7 +68,7 @@ const renumberedHref = ({
     return `#${target}`;
   }
   if (href.startsWith(`#${OWNER_PREFIX}`)) {
-    return `#${OWNER_PREFIX}${base}-${href.slice(OWNER_PREFIX.length + 1)}`;
+    return `#${OWNER_PREFIX}${String(base)}-${href.slice(OWNER_PREFIX.length + 1)}`;
   }
   return undefined;
 };
@@ -89,7 +89,7 @@ const renumberIds = ({
     if (prefix === undefined) {
       continue;
     }
-    const newId = `${prefix}${base}-${element.id.slice(prefix.length)}`;
+    const newId = `${prefix}${String(base)}-${element.id.slice(prefix.length)}`;
     renamed.set(element.id, newId);
     element.id = newId;
   }
@@ -142,9 +142,9 @@ const place = ({
     anchor.left,
     window.innerWidth - width - VIEWPORT_MARGIN_PX,
   );
-  tip.style.top = `${below ? anchor.bottom : anchor.top - height}px`;
+  tip.style.top = `${String(below ? anchor.bottom : anchor.top - height)}px`;
   tip.style.bottom = "auto";
-  tip.style.left = `${Math.max(left, VIEWPORT_MARGIN_PX)}px`;
+  tip.style.left = `${String(Math.max(left, VIEWPORT_MARGIN_PX))}px`;
 };
 
 /** ツールチップの配置した位置を削除する */
@@ -273,10 +273,22 @@ export const attachFootnotes = ({
       ],
       [
         "pointerdown",
-        (event) => openByTouch({ ref, event: event as PointerEvent }),
+        (event) => {
+          openByTouch({ ref, event: event as PointerEvent });
+        },
       ],
-      ["focusin", () => open(ref)],
-      ["focusout", () => closeLater(ref)],
+      [
+        "focusin",
+        () => {
+          open(ref);
+        },
+      ],
+      [
+        "focusout",
+        () => {
+          closeLater(ref);
+        },
+      ],
     ];
     for (const [type, handler] of handlers) {
       ref.addEventListener(type, handler);

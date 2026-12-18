@@ -1,6 +1,5 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
-import { unchecked } from "../unchecked.ts";
 import {
   EXTENSION_ID,
   installMessages,
@@ -21,7 +20,6 @@ const OPEN_SETTINGS_COMMAND = "workbench.action.openSettings";
 suite("設定を開く", () => {
   /** 設定画面を開くコマンドに指定された引数 */
   const calls: unknown[][] = [];
-  const target = unchecked<Record<string, unknown>>(vscode.commands);
   let original: typeof vscode.commands.executeCommand;
 
   suiteSetup(() => {
@@ -34,18 +32,20 @@ suite("設定を開く", () => {
     original = vscode.commands.executeCommand;
     // 設定画面を開くコマンドだけ、引数を記録して解決する代役にする（ほかのコマンドは元のものを呼ぶ）
     // 設定画面を開くコマンドだけ、引数を記録して解決する代役にする（ほかのコマンドは元のものを呼ぶ）
-    target["executeCommand"] = (
-      ...[command, ...args]: [command: string, ...args: unknown[]]
-    ) => {
-      if (command === OPEN_SETTINGS_COMMAND) {
-        calls.push(args);
-        return Promise.resolve(undefined);
-      }
-      return original.call(vscode.commands, command, ...args);
-    };
+    Reflect.set(
+      vscode.commands,
+      "executeCommand",
+      (...[command, ...args]: [command: string, ...args: unknown[]]) => {
+        if (command === OPEN_SETTINGS_COMMAND) {
+          calls.push(args);
+          return Promise.resolve(undefined);
+        }
+        return original.call(vscode.commands, command, ...args);
+      },
+    );
   });
   teardown(async () => {
-    target["executeCommand"] = original;
+    Reflect.set(vscode.commands, "executeCommand", original);
     await resetEnvironment();
   });
 

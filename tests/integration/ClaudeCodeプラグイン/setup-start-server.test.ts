@@ -4,6 +4,7 @@ import { createServer, type Server } from "node:net";
 import { dirname, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { valueAt } from "../../value-at.ts";
 import { writeFiles } from "../cli.ts";
 import { findFreePort, runSetupScript } from "../plugin.ts";
 import {
@@ -23,12 +24,14 @@ const servers: Server[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    servers
-      .splice(0)
-      .map(
-        (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
-      ),
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve();
+          }),
+        ),
+    ),
   );
 });
 
@@ -94,7 +97,9 @@ const journal = (unit: string) =>
     execFile(
       "journalctl",
       ["--user", "-u", unit, "--no-pager", "-o", "cat"],
-      (...[_error, stdout]) => resolve(String(stdout)),
+      (...[, stdout]) => {
+        resolve(stdout);
+      },
     );
   });
 
@@ -130,12 +135,16 @@ test.skipIf(!HAS_SYSTEMD)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("started");
-    expect(output.launcher).toBe("systemd");
-    expect(output.changes).toEqual(["unit_written"]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("started");
+    expect(valueAt({ value: output, path: ["launcher"] })).toBe("systemd");
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([
+      "unit_written",
+    ]);
     const file = await readFile(unitPath(unit), "utf8");
-    expect(file).toContain(`Environment="MDMARK_PORT=${terminal.port}"`);
+    expect(file).toContain(
+      `Environment="MDMARK_PORT=${String(terminal.port)}"`,
+    );
     expect(file).toContain(
       `Environment="MDMARK_CONFIG=${terminal.settingsPath}"`,
     );
@@ -153,12 +162,16 @@ test.skipIf(!HAS_SYSTEMD)(
     expect((await systemctl(["is-active", unit])).stdout.trim()).toBe("active");
     await expect
       .poll(() => journal(unit))
-      .toContain(`http://127.0.0.1:${terminal.port}/mcp`);
-    expect(output.tools).toEqual(
+      .toContain(`http://127.0.0.1:${String(terminal.port)}/mcp`);
+    expect(valueAt({ value: output, path: ["tools"] })).toEqual(
       expect.arrayContaining(["export_html", "build_site", "check"]),
     );
-    expect(output.log).toBe(`journalctl --user -u ${unit}`);
-    expect(output.stop).toBe(`systemctl --user disable --now ${unit}`);
+    expect(valueAt({ value: output, path: ["log"] })).toBe(
+      `journalctl --user -u ${unit}`,
+    );
+    expect(valueAt({ value: output, path: ["stop"] })).toBe(
+      `systemctl --user disable --now ${unit}`,
+    );
   },
   START_TIMEOUT_MS,
 );
@@ -182,9 +195,11 @@ test.skipIf(!HAS_SYSTEMD)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("already_running");
-    expect(output.changes).toEqual([]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe(
+      "already_running",
+    );
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([]);
     expect(await showValue({ unit, property: "MainPID" })).toBe(pid);
     expect(await readFile(unitPath(unit), "utf8")).toBe(file);
   },
@@ -211,7 +226,9 @@ test.skipIf(!HAS_SYSTEMD)(
     });
     // 検証
     expect(result.code).toBe(0);
-    expect(JSON.parse(result.stdout).result).toBe("restarted");
+    expect(
+      valueAt({ value: JSON.parse(result.stdout), path: ["result"] }),
+    ).toBe("restarted");
     expect((await systemctl(["is-active", unit])).stdout.trim()).toBe("active");
   },
   START_TIMEOUT_MS,
@@ -228,7 +245,7 @@ test.skipIf(!HAS_SYSTEMD)(
         .code,
     ).toBe(0);
     const pid = await showValue({ unit, property: "MainPID" });
-    const command = `exec ${terminal.env["MDMARK_SERVE_COMMAND"]}`;
+    const command = `exec ${String(terminal.env["MDMARK_SERVE_COMMAND"])}`;
     // 実行
     const result = await runSetupScript({
       args: ["start-server"],
@@ -236,9 +253,11 @@ test.skipIf(!HAS_SYSTEMD)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("restarted");
-    expect(output.changes).toEqual(["unit_written"]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("restarted");
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([
+      "unit_written",
+    ]);
     expect(await readFile(unitPath(unit), "utf8")).toContain(
       `ExecStart=/bin/sh -c '${command.replaceAll("'", "'\\''")}'`,
     );
@@ -263,7 +282,7 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
             "-s",
             "mdmark-mcp",
             "-e",
-            `MDMARK_PORT=${terminal.port}`,
+            `MDMARK_PORT=${String(terminal.port)}`,
             defined(terminal.env["MDMARK_SERVE_COMMAND"]),
           ],
         })
@@ -276,9 +295,12 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("started");
-    expect(output.changes).toEqual(["tmux_session_closed", "unit_written"]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("started");
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([
+      "tmux_session_closed",
+      "unit_written",
+    ]);
     expect(
       (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
         .code,
@@ -302,18 +324,22 @@ test.skipIf(!HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("started");
-    expect(output.launcher).toBe("tmux");
-    expect(output.url).toBe(`http://127.0.0.1:${terminal.port}/mcp`);
-    expect(output.stop).toBe("tmux kill-session -t =mdmark-mcp");
-    expect(output.log).toBe(terminal.logPath);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("started");
+    expect(valueAt({ value: output, path: ["launcher"] })).toBe("tmux");
+    expect(valueAt({ value: output, path: ["url"] })).toBe(
+      `http://127.0.0.1:${String(terminal.port)}/mcp`,
+    );
+    expect(valueAt({ value: output, path: ["stop"] })).toBe(
+      "tmux kill-session -t =mdmark-mcp",
+    );
+    expect(valueAt({ value: output, path: ["log"] })).toBe(terminal.logPath);
     expect(
       (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-mcp"] }))
         .code,
     ).toBe(0);
     expect(await readFile(terminal.logPath, "utf8")).toContain(
-      `http://127.0.0.1:${terminal.port}/mcp`,
+      `http://127.0.0.1:${String(terminal.port)}/mcp`,
     );
   },
   START_TIMEOUT_MS,
@@ -338,7 +364,9 @@ test.skipIf(!HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    expect(JSON.parse(result.stdout).result).toBe("already_running");
+    expect(
+      valueAt({ value: JSON.parse(result.stdout), path: ["result"] }),
+    ).toBe("already_running");
     expect((await tmux({ terminal, args: panes })).stdout).toBe(before);
   },
   START_TIMEOUT_MS,
@@ -365,9 +393,11 @@ test.skipIf(!HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    expect(JSON.parse(result.stdout).result).toBe("restarted");
+    expect(
+      valueAt({ value: JSON.parse(result.stdout), path: ["result"] }),
+    ).toBe("restarted");
     expect(await readFile(terminal.logPath, "utf8")).toContain(
-      `http://127.0.0.1:${terminal.port}/mcp`,
+      `http://127.0.0.1:${String(terminal.port)}/mcp`,
     );
   },
   START_TIMEOUT_MS,
@@ -395,10 +425,12 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("started");
-    expect(output.launcher).toBe("tmux");
-    expect(output.changes).toEqual(["unit_disabled"]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("started");
+    expect(valueAt({ value: output, path: ["launcher"] })).toBe("tmux");
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([
+      "unit_disabled",
+    ]);
     expect((await systemctl(["is-enabled", unit])).stdout.trim()).not.toBe(
       "enabled",
     );
@@ -434,10 +466,10 @@ test.skipIf(!HAS_SYSTEMD || !HAS_TMUX)(
     });
     // 検証
     expect(result.code).toBe(0);
-    const output = JSON.parse(result.stdout);
-    expect(output.result).toBe("started");
-    expect(output.launcher).toBe("tmux");
-    expect(output.changes).toEqual([]);
+    const output: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: output, path: ["result"] })).toBe("started");
+    expect(valueAt({ value: output, path: ["launcher"] })).toBe("tmux");
+    expect(valueAt({ value: output, path: ["changes"] })).toEqual([]);
     expect((await systemctl(["is-enabled", unit])).stdout.trim()).toBe(
       "enabled",
     );
@@ -466,7 +498,7 @@ test("test_error_when_launcher_missing", async () => {
   // 検証
   expect(result.code).toBe(2);
   expect(result.stderr).toContain("systemd --user も tmux も");
-  expect(result.stderr).toContain(`MDMARK_PORT=${terminal.port}`);
+  expect(result.stderr).toContain(`MDMARK_PORT=${String(terminal.port)}`);
   expect(result.stderr).toContain(
     "npx -y github:shuhei1101/mdmark#v0.0.1 serve",
   );

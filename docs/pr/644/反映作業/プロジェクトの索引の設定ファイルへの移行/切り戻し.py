@@ -3,17 +3,17 @@
 引数: {対象のリポジトリの場所}
 """
 
-# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
-import os as _os, sys as _sys  # noqa: E401, E402
-
-if not _sys.argv[1:] or _sys.argv[1].startswith("--"):
-    _sys.argv.insert(1, _os.getcwd())
-
-
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from command import command_path
+
+# 対象のリポジトリの場所が無ければ、作業ディレクトリ（叩いたブランチのリポジトリの直下）を対象にする
+if not sys.argv[1:] or sys.argv[1].startswith("--"):
+    sys.argv.insert(1, os.getcwd())
 
 RULE_INJECT_SETTINGS = Path("~/.config/rule-inject/settings.yaml").expanduser()
 BACKUP = RULE_INJECT_SETTINGS.with_name(RULE_INJECT_SETTINGS.name + ".bak-ai-monitor-3211")
@@ -31,7 +31,7 @@ def main() -> int:
         print("rule-inject の設定ファイルの書き戻し: skipped（退避が無い）")
     log = subprocess.run(
         [
-            "git",
+            command_path("git"),
             "-C",
             str(repo),
             "log",
@@ -50,7 +50,9 @@ def main() -> int:
         print(f"{SETTINGS_JSON} の書き戻し: skipped")
         return 0
     subprocess.run(
-        ["git", "-C", str(repo), "revert", "--no-edit", log], check=True, capture_output=True
+        [command_path("git"), "-C", str(repo), "revert", "--no-edit", log],
+        check=True,
+        capture_output=True,
     )
     print(f"{SETTINGS_JSON} の書き戻し: changed")
     return 0

@@ -166,7 +166,7 @@ const collapseRange = ({
   if (args.collapse === undefined) return;
   const details = document.createElement("details");
   details.className = "map-collapse";
-  if (args.collapse.open !== false) details.open = true;
+  if (args.collapse.open) details.open = true;
   const summary = document.createElement("summary");
   summary.textContent = args.collapse.title ?? args.title ?? "";
   range.before(details);
@@ -583,7 +583,7 @@ const applyDiff = ({
   }
   if (code) code.textContent = diff.removedSource;
   const dataElement = mapDataElementOf(range);
-  const data = readDataObject(dataElement.textContent ?? "");
+  const data = readDataObject(dataElement.textContent);
   const merged: Record<string, unknown> = {};
   for (const [id, type] of Object.entries(diff.changes)) merged[id] = { type };
   Object.assign(merged, changesOf(data));
@@ -733,7 +733,7 @@ export const attachMap = ({
     flowIds: new Map(),
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
-    states: hooks.states ?? new Map(),
+    states: hooks.states ?? new Map<string, Partial<MapState>>(),
   };
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const source = range.querySelector("code")?.textContent ?? "";

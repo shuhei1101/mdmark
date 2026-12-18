@@ -35,7 +35,7 @@ const codeToCopy = (block: Element): string => {
       .map((line) => line.querySelector(".mdmark-code-text")?.textContent ?? "")
       .join("\n");
   }
-  return (code.textContent ?? "").replace(/\n$/, "");
+  return code.textContent.replace(/\n$/, "");
 };
 
 /** ボタンの状態・アイコン・名前とツールチップの文言と、スクリーンリーダー向けの要素の文字を適用する */
@@ -82,7 +82,7 @@ export const attachCodeCopy = (root: HTMLElement): (() => void) => {
     }
   }
   const timers = new Map<Element, ReturnType<typeof setTimeout>>();
-  const onClick = async (event: Event): Promise<void> => {
+  const copyOnClick = async (event: Event): Promise<void> => {
     const button = findCopyButton(event.target);
     const meta = button?.closest(".mdmark-code-meta");
     const block = button?.closest(".mdmark-code");
@@ -94,11 +94,17 @@ export const attachCodeCopy = (root: HTMLElement): (() => void) => {
       setState({ meta, state: "copied" });
       timers.set(
         meta,
-        setTimeout(() => setState({ meta, state: "idle" }), COPIED_NOTICE_MS),
+        setTimeout(() => {
+          setState({ meta, state: "idle" });
+        }, COPIED_NOTICE_MS),
       );
     } else {
       setState({ meta, state: "failed" });
     }
+  };
+  /** 押したボタンの写しを始める（写し終えるのは待たない） */
+  const onClick = (event: Event): void => {
+    void copyOnClick(event);
   };
   root.addEventListener("click", onClick);
   return () => {

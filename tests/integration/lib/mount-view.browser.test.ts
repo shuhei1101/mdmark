@@ -1,7 +1,15 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkViewHandle, MountHandle } from "../../../src/index.ts";
+import {
+  arrayOf,
+  isString,
+  objectOf,
+  oneOf,
+  recordOf,
+} from "../../../src/shared/narrow.logic.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
+import { checked } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 type Built = typeof IndexModule;
@@ -39,7 +47,9 @@ const loadStylesheet = (): Promise<void> => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = distUrl("index.css");
-    link.onload = () => resolve();
+    link.onload = () => {
+      resolve();
+    };
     link.onerror = reject;
     document.head.append(link);
   });
@@ -78,14 +88,14 @@ const mountViewTracked = async ({
 /** ボードの列の見出しの値を、並びの順に返却する */
 const columnNames = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-name")].map(
-    (name) => name.textContent ?? "",
+    (name) => name.textContent,
   );
 };
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
 const columnCounts = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-count")].map(
-    (count) => count.textContent ?? "",
+    (count) => count.textContent,
   );
 };
 
@@ -124,7 +134,7 @@ const visibleRows = (el: Element): number => {
 const chooseOption = ({ el, text }: { el: Element; text: string }): void => {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...el.querySelectorAll("label")].find((candidate) =>
-    candidate.textContent?.includes(text),
+    candidate.textContent.includes(text),
   );
   (label?.control as HTMLInputElement | null)?.click();
 };
@@ -135,15 +145,27 @@ const trackDocumentListeners = (): { balance: (type: string) => number } => {
   const add = document.addEventListener.bind(document);
   const remove = document.removeEventListener.bind(document);
   vi.spyOn(document, "addEventListener").mockImplementation(
-    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
+    (
+      ...[type, listener, options]: [
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ]
+    ) => {
       counts.set(type, (counts.get(type) ?? 0) + 1);
-      unchecked<(...args: unknown[]) => void>(add)(type, ...rest);
+      add(type, listener, options);
     },
   );
   vi.spyOn(document, "removeEventListener").mockImplementation(
-    (...[type, ...rest]: [type: string, ...rest: unknown[]]) => {
+    (
+      ...[type, listener, options]: [
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ]
+    ) => {
       counts.set(type, (counts.get(type) ?? 0) - 1);
-      unchecked<(...args: unknown[]) => void>(remove)(type, ...rest);
+      remove(type, listener, options);
     },
   );
   return { balance: (type) => counts.get(type) ?? 0 };
@@ -186,7 +208,7 @@ test("test_normal", async () => {
   // 検証
   expect(visibleRows(el)).toBe(5);
   const heads = [...el.querySelectorAll(".mdmark-view-table thead th")].map(
-    (head) => head.textContent ?? "",
+    (head) => head.textContent,
   );
   expect(heads).toHaveLength(COLUMNS.length);
   for (const [index, name] of COLUMNS.entries()) {
@@ -278,17 +300,23 @@ test("test_normal_when_called_from_extension", async () => {
   built.registerExtension({
     name: "tasks",
     directive: "tasks",
-    load: async () => ({
-      draw: async ({ slot, value }) => {
-        const definition = unchecked<{
-          columns: string[];
-          items: Record<string, string>[];
-          group: string;
-          filter: Record<string, "select">;
-        }>(value.definition);
-        await built.mountView({ el: slot, ...definition });
-      },
-    }),
+    load: () =>
+      Promise.resolve({
+        draw: async ({ slot, value }) => {
+          const definition = checked({
+            value: value.definition,
+            is: objectOf({
+              required: {
+                columns: arrayOf(isString),
+                items: arrayOf(recordOf(isString)),
+                group: isString,
+                filter: recordOf(oneOf(["select"] as const)),
+              },
+            }),
+          });
+          await built.mountView({ el: slot, ...definition });
+        },
+      }),
   });
   const definition = {
     columns: COLUMNS,
@@ -353,8 +381,8 @@ test("test_error_when_arguments_invalid", async () => {
 test("test_error_when_module_unavailable", async () => {
   // 準備
   await loadStylesheet();
-  const blocked: Built = await import(
-    /* @vite-ignore */ blockedDistUrl("index.js")
+  const blocked: Built = unchecked(
+    await import(/* @vite-ignore */ blockedDistUrl("index.js")),
   );
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
@@ -404,7 +432,7 @@ test("test_normal_when_sort_order_specified", async () => {
   expect(stateHead.getAttribute("aria-sort")).toBe("descending");
   const states = [
     ...el.querySelectorAll(".mdmark-view-table tbody tr td:nth-child(2)"),
-  ].map((cell) => cell.textContent?.trim() ?? "");
+  ].map((cell) => cell.textContent.trim());
   expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
   // 実行
   switchButton({ el, mode: "board" }).click();

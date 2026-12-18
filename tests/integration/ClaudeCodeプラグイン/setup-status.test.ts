@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { valueAt } from "../../value-at.ts";
 import { writeFiles } from "../cli.ts";
 import { runSetupScript } from "../plugin.ts";
 import { HAS_SYSTEMD, HAS_TMUX, useTerminals } from "../terminal.ts";
@@ -15,21 +16,37 @@ test.skipIf(!HAS_TMUX)("test_normal", async () => {
   const result = await runSetupScript({ args: ["status"], env: terminal.env });
   // 検証
   expect(result.code).toBe(0);
-  const status = JSON.parse(result.stdout);
-  expect(status.settings.path).toBe(terminal.settingsPath);
-  expect(status.settings.exists).toBe(false);
-  expect(status.settings.default_path).toBe(false);
-  expect(status.server.session).toBe("mdmark-mcp");
-  expect(status.server.listening).toBe(false);
-  expect(status.tmux.available).toBe(true);
-  expect(status.state.log).toBe(terminal.logPath);
-  expect(status.launcher.setting).toBe("auto");
-  expect(status.server.unit).toBe("mdmark-mcp");
-  expect(status.server.unit_path).toBe(
+  const status: unknown = JSON.parse(result.stdout);
+  expect(valueAt({ value: status, path: ["settings", "path"] })).toBe(
+    terminal.settingsPath,
+  );
+  expect(valueAt({ value: status, path: ["settings", "exists"] })).toBe(false);
+  expect(valueAt({ value: status, path: ["settings", "default_path"] })).toBe(
+    false,
+  );
+  expect(valueAt({ value: status, path: ["server", "session"] })).toBe(
+    "mdmark-mcp",
+  );
+  expect(valueAt({ value: status, path: ["server", "listening"] })).toBe(false);
+  expect(valueAt({ value: status, path: ["tmux", "available"] })).toBe(true);
+  expect(valueAt({ value: status, path: ["state", "log"] })).toBe(
+    terminal.logPath,
+  );
+  expect(valueAt({ value: status, path: ["launcher", "setting"] })).toBe(
+    "auto",
+  );
+  expect(valueAt({ value: status, path: ["server", "unit"] })).toBe(
+    "mdmark-mcp",
+  );
+  expect(valueAt({ value: status, path: ["server", "unit_path"] })).toBe(
     join(terminal.home, ".config", "systemd", "user", "mdmark-mcp.service"),
   );
-  expect(status.systemd.available).toBe(HAS_SYSTEMD);
-  expect(status.launcher.resolved).toBe(HAS_SYSTEMD ? "systemd" : "tmux");
+  expect(valueAt({ value: status, path: ["systemd", "available"] })).toBe(
+    HAS_SYSTEMD,
+  );
+  expect(valueAt({ value: status, path: ["launcher", "resolved"] })).toBe(
+    HAS_SYSTEMD ? "systemd" : "tmux",
+  );
 });
 
 // 端末の設定のバージョン・セッション名・待ち受けていることを返却する（正常系（セットアップ済み））
@@ -56,13 +73,23 @@ test.skipIf(!HAS_TMUX)(
       env: terminal.env,
     });
     // 検証
-    const status = JSON.parse(result.stdout);
-    expect(status.settings.exists).toBe(true);
-    expect(status.settings.version).toBe("v0.0.1");
-    expect(status.settings.target_version).toBe("v0.0.1");
-    expect(status.server.session).toBe("mdmark-test");
-    expect(status.server.session_exists).toBe(true);
-    expect(status.server.listening).toBe(true);
+    const status: unknown = JSON.parse(result.stdout);
+    expect(valueAt({ value: status, path: ["settings", "exists"] })).toBe(true);
+    expect(valueAt({ value: status, path: ["settings", "version"] })).toBe(
+      "v0.0.1",
+    );
+    expect(
+      valueAt({ value: status, path: ["settings", "target_version"] }),
+    ).toBe("v0.0.1");
+    expect(valueAt({ value: status, path: ["server", "session"] })).toBe(
+      "mdmark-test",
+    );
+    expect(valueAt({ value: status, path: ["server", "session_exists"] })).toBe(
+      true,
+    );
+    expect(valueAt({ value: status, path: ["server", "listening"] })).toBe(
+      true,
+    );
     expect(
       (await tmux({ terminal, args: ["has-session", "-t", "=mdmark-test"] }))
         .code,
@@ -84,11 +111,19 @@ test("test_normal_when_systemd_unavailable", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const status = JSON.parse(result.stdout);
-  expect(status.systemd.available).toBe(false);
-  expect(status.launcher.resolved).toBe("tmux");
-  expect(status.server.unit_active).toBe(false);
-  expect(status.server.unit_enabled).toBe(false);
+  const status: unknown = JSON.parse(result.stdout);
+  expect(valueAt({ value: status, path: ["systemd", "available"] })).toBe(
+    false,
+  );
+  expect(valueAt({ value: status, path: ["launcher", "resolved"] })).toBe(
+    "tmux",
+  );
+  expect(valueAt({ value: status, path: ["server", "unit_active"] })).toBe(
+    false,
+  );
+  expect(valueAt({ value: status, path: ["server", "unit_enabled"] })).toBe(
+    false,
+  );
 });
 
 // PATH に tmux が無いことを返却する（正常系（tmux が無い））
@@ -104,9 +139,11 @@ test("test_normal_when_tmux_missing", async () => {
   });
   // 検証
   expect(result.code).toBe(0);
-  const status = JSON.parse(result.stdout);
-  expect(status.tmux.available).toBe(false);
-  expect(status.server.session_exists).toBe(false);
+  const status: unknown = JSON.parse(result.stdout);
+  expect(valueAt({ value: status, path: ["tmux", "available"] })).toBe(false);
+  expect(valueAt({ value: status, path: ["server", "session_exists"] })).toBe(
+    false,
+  );
 });
 
 // 端末の設定が YAML として読み込めないとき、パスと行を出して終わる（異常系（端末の設定を読み込めない・終了コード 1））

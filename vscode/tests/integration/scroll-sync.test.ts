@@ -31,12 +31,12 @@ const SECTION_LINES = 82;
 
 /** 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown */
 const longDocument = (): string => {
-  return Array.from({ length: SECTIONS }, (...[_, section]) =>
+  return Array.from({ length: SECTIONS }, (...[, section]) =>
     [
-      `## セクション ${section + 1}`,
+      `## セクション ${String(section + 1)}`,
       "",
-      ...Array.from({ length: 40 }, (...[_, paragraph]) => [
-        `${section + 1}-${paragraph + 1} 段落の本文です。`,
+      ...Array.from({ length: 40 }, (...[, paragraph]) => [
+        `${String(section + 1)}-${String(paragraph + 1)} 段落の本文です。`,
         "",
       ]).flat(),
     ].join("\n"),
@@ -64,7 +64,7 @@ const closedDocument = (): {
     if (section === CLOSED_SECTION + 1) {
       nextHeading = lines.length;
     }
-    lines.push(`## セクション ${section}`);
+    lines.push(`## セクション ${String(section)}`);
     if (section === CLOSED_SECTION) {
       lines.push('<!-- section: {"open": false} -->');
     }
@@ -74,7 +74,10 @@ const closedDocument = (): {
       if (section === CLOSED_SECTION) {
         lastParagraph = lines.length;
       }
-      lines.push(`${section}-${paragraph} 段落の本文です。`, "");
+      lines.push(
+        `${String(section)}-${String(paragraph)} 段落の本文です。`,
+        "",
+      );
     }
   }
   return { markdown: lines.join("\n"), heading, lastParagraph, nextHeading };
@@ -97,7 +100,7 @@ const openLong = async (): Promise<{
   record: RecordedPanel;
 }> => {
   opened += 1;
-  const name = `long-${opened}.md`;
+  const name = `long-${String(opened)}.md`;
   await writeFixture({ relative: name, content: longDocument() });
   const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
@@ -280,7 +283,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     const start = await settledStart(editor);
     assert.ok(
       start > heading && start < nextHeading,
-      `先頭の行 ${start} が閉じたセクションの中（${heading} より後で ${nextHeading} より前）に無い`,
+      `先頭の行 ${String(start)} が閉じたセクションの中（${String(heading)} より後で ${String(nextHeading)} より前）に無い`,
     );
     await waitFor({
       condition: () => lastScrollLine(record) === start,
@@ -292,10 +295,10 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     const placed = async (): Promise<boolean> => {
       const headings = await inspect({ selector: "h2" });
       const closed = headings.find((item) =>
-        item.text.includes(`セクション ${CLOSED_SECTION}`),
+        item.text.includes(`セクション ${String(CLOSED_SECTION)}`),
       );
       const next = headings.find((item) =>
-        item.text.includes(`セクション ${CLOSED_SECTION + 1}`),
+        item.text.includes(`セクション ${String(CLOSED_SECTION + 1)}`),
       );
       const [paragraph] = await inspect({ selector: "p[data-source-line]" });
       const inset = await bandBottom();
@@ -316,14 +319,14 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     });
     const expanded = async (): Promise<string | undefined> =>
       (await inspect({ selector: "button.mdmark-section-toggle" })).find(
-        (item) => item.text.includes(`セクション ${CLOSED_SECTION}`),
+        (item) => item.text.includes(`セクション ${String(CLOSED_SECTION)}`),
       )?.attributes["aria-expanded"];
     assert.strictEqual(await expanded(), "false");
     // 実行: 3 つ目の段落に文字を入力する
     const rendered = renders(record).length;
-    await editor.edit((builder) =>
-      builder.insert(new vscode.Position(lastParagraph, 0), "追記"),
-    );
+    await editor.edit((builder) => {
+      builder.insert(new vscode.Position(lastParagraph, 0), "追記");
+    });
     await waitFor({
       condition: () => renders(record).length > rendered,
       options: {
@@ -351,7 +354,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       await waitFor({
         condition: async () => (await previewZoomStyle()) === String(level),
         options: {
-          message: `描く先を包む要素の zoom が ${level} にならない`,
+          message: `描く先を包む要素の zoom が ${String(level)} にならない`,
         },
       });
       // 実行: 8 番目のセクションの見出しの行をエディタの先頭にする
@@ -373,7 +376,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
         condition: () => blockAtTop(start),
         options: {
           message: blockAtTopMessage({
-            label: `倍率 ${level} でエディタの先頭の行のブロックがプレビューの先頭に来ない`,
+            label: `倍率 ${String(level)} でエディタの先頭の行のブロックがプレビューの先頭に来ない`,
             line: start,
           }),
         },
@@ -382,7 +385,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       const target = headingLine(5);
       scrollIntoViewInPreview({
         record,
-        selector: `[data-source-line="${target}"]`,
+        selector: `[data-source-line="${String(target)}"]`,
       });
       // 検証
       const revealedLine = (): number | undefined => {
@@ -396,7 +399,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       await waitFor({
         condition: () => revealedLine() !== undefined,
         options: {
-          message: `倍率 ${level} で revealLine が届かない`,
+          message: `倍率 ${String(level)} で revealLine が届かない`,
         },
       });
       // エディタは届いた行の上に数行の余白を残して先頭へ動かす（test_normal_when_from_preview と同じ許容）
@@ -405,7 +408,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
           Math.abs(visibleStart(editor) - (revealedLine() ?? target)) <= 6,
         options: {
           message: () =>
-            `倍率 ${level} でエディタが revealLine の行（${revealedLine()}）へ動かない: ${visibleStart(editor)}`,
+            `倍率 ${String(level)} でエディタが revealLine の行（${String(revealedLine())}）へ動かない: ${String(visibleStart(editor))}`,
         },
       });
       await resetEnvironment();

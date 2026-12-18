@@ -12,7 +12,7 @@ constants:
       Webview のまとまりは、複雑さと記載方法のまとまりの規則を上書きしない
     entries:
       - key: 型の情報
-        value: '全ての TypeScript（型の情報を使用する規則のまとまり）。typescript-eslint の `strictTypeChecked`（`@typescript-eslint/no-deprecated` を含む）、`parserOptions.projectService: true`、`@typescript-eslint/switch-exhaustiveness-check`、`@typescript-eslint/consistent-type-assertions`（`assertionStyle: "as"`・`objectLiteralTypeAssertions: "never"`）。Webview のまとまりは `recommendedTypeChecked` と `no-deprecated` を持たない'
+        value: '全ての TypeScript（型の情報を使用する規則のまとまり）。typescript-eslint の `strictTypeChecked`（`@typescript-eslint/no-deprecated` を含む）、`parserOptions.projectService: true`、`@typescript-eslint/switch-exhaustiveness-check`、`@typescript-eslint/consistent-type-assertions`（`assertionStyle: "as"`・`objectLiteralTypeAssertions: "never"`）、`@typescript-eslint/no-unused-vars`（`ignoreRestSiblings: true`・`argsIgnorePattern: "^_"`）、`@typescript-eslint/no-namespace`（`allowDeclarations: true`）。`tests/unchecked.ts`・`vscode/tests/unchecked.ts` だけ `@typescript-eslint/no-unnecessary-type-parameters` を off にする。Webview のまとまりは `recommendedTypeChecked` と `no-deprecated` を持たない'
       - key: React
         value: '`eslint-plugin-react-hooks` の `recommended-latest`（React Compiler の規則を含む）'
       - key: アクセシビリティ

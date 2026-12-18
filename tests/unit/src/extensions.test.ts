@@ -5,6 +5,7 @@ import type {
   MdmarkMarkArgs,
 } from "../../../src/extensions.ts";
 import type { StandardSchemaV1 } from "../../../src/standard-schema.ts";
+import { errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 
 /** 拡張の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -25,7 +26,7 @@ const createExtension = (
   return {
     name: "greet",
     directive: "greet",
-    load: async () => ({ draw: () => {} }),
+    load: () => Promise.resolve({ draw: () => {} }),
     ...overrides,
   };
 };
@@ -63,12 +64,12 @@ test("test_register_extension_when_invalid", async () => {
   ];
   // 実行・検証
   for (const [extension, word] of invalids) {
-    expect(() =>
-      registerExtension(unchecked<MdmarkExtension>(extension)),
-    ).toThrow(TypeError);
-    expect(() =>
-      registerExtension(unchecked<MdmarkExtension>(extension)),
-    ).toThrow(word);
+    expect(() => {
+      registerExtension(unchecked<MdmarkExtension>(extension));
+    }).toThrow(TypeError);
+    expect(() => {
+      registerExtension(unchecked<MdmarkExtension>(extension));
+    }).toThrow(word);
   }
   expect(extensionFor("greet")).toBeUndefined();
   expect(extensionFor("Greet!")).toBeUndefined();
@@ -81,17 +82,17 @@ test("test_register_extension_when_directive_taken", async () => {
   const first = createExtension();
   registerExtension(first);
   // 実行
-  const reserved = catchError(() =>
-    registerExtension(createExtension({ name: "表", directive: "table" })),
-  );
-  const reservedGlossary = catchError(() =>
+  const reserved = catchError(() => {
+    registerExtension(createExtension({ name: "表", directive: "table" }));
+  });
+  const reservedGlossary = catchError(() => {
     registerExtension(
       createExtension({ name: "用語集", directive: "glossary" }),
-    ),
-  );
-  const duplicated = catchError(() =>
-    registerExtension(createExtension({ name: "別の挨拶" })),
-  );
+    );
+  });
+  const duplicated = catchError(() => {
+    registerExtension(createExtension({ name: "別の挨拶" }));
+  });
   // 検証
   for (const [error, word] of [
     [reserved, "table"],
@@ -112,7 +113,7 @@ const catchError = (fn: () => void): Error | undefined => {
   try {
     fn();
   } catch (error) {
-    return unchecked<Error>(error);
+    return errorOf(error);
   }
   return undefined;
 };
@@ -212,7 +213,11 @@ test("test_register_extension_when_to_markdown_invalid", async () => {
     toMarkdown: unchecked<MdmarkExtension["toMarkdown"]>("x"),
   });
   // 実行・検証
-  expect(() => registerExtension(extension)).toThrow(TypeError);
-  expect(() => registerExtension(extension)).toThrow(/toMarkdown/);
+  expect(() => {
+    registerExtension(extension);
+  }).toThrow(TypeError);
+  expect(() => {
+    registerExtension(extension);
+  }).toThrow(/toMarkdown/);
   expect(extensionFor("greet")).toBeUndefined();
 });

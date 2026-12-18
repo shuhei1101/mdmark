@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { listAt, valueAt } from "../../../value-at.ts";
 
 /** 案内のフックを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadGuideNotice = () => import("../../../../src/plugin/guide-notice.ts");
@@ -69,13 +70,27 @@ test("test_run_guide_notice", async () => {
   // 検証
   expect(code).toBe(0);
   expect(stdout).toHaveLength(1);
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.hookEventName).toBe("PreToolUse");
-  expect(output.hookSpecificOutput.additionalContext).toBe(
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("PreToolUse");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(
     `a.mark.md は mdmark の記法で記載する文書。記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。`,
   );
-  expect(output.hookSpecificOutput.permissionDecision).toBeUndefined();
-  expect(output.hookSpecificOutput.updatedInput).toBeUndefined();
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "permissionDecision"],
+    }),
+  ).toBeUndefined();
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "updatedInput"] }),
+  ).toBeUndefined();
   expect(await exists(join(dir, "s1"))).toBe(true);
 });
 
@@ -113,12 +128,19 @@ test("test_run_guide_notice_when_prompt", async () => {
   });
   // 検証
   expect(code).toBe(0);
-  const output = JSON.parse(stdout[0] ?? "");
-  expect(output.hookSpecificOutput.hookEventName).toBe("UserPromptSubmit");
-  expect(output.hookSpecificOutput.additionalContext).toBe(
+  const output: unknown = JSON.parse(stdout[0] ?? "");
+  expect(
+    valueAt({ value: output, path: ["hookSpecificOutput", "hookEventName"] }),
+  ).toBe("UserPromptSubmit");
+  expect(
+    valueAt({
+      value: output,
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toBe(
     `利用者が mdmark で記載するよう指示した。記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。`,
   );
-  expect(output.decision).toBeUndefined();
+  expect(valueAt({ value: output, path: ["decision"] })).toBeUndefined();
   expect(await exists(join(dir, "s3"))).toBe(true);
 });
 
@@ -181,7 +203,7 @@ test("test_run_guide_notice_when_dir_unwritable", async () => {
 // hooks.json の行が guide-notice.js を起動する（正常系）
 test("test_run_guide_notice_when_matcher", async () => {
   // 準備
-  const hooks = JSON.parse(
+  const hooks: unknown = JSON.parse(
     await readFile(
       join(process.cwd(), "plugin", "hooks", "hooks.json"),
       "utf8",
@@ -189,16 +211,27 @@ test("test_run_guide_notice_when_matcher", async () => {
   );
   // biome-ignore lint/suspicious/noTemplateCurlyInString: hooks.json に記載した展開前の文字列と比べる
   const script = "${CLAUDE_PLUGIN_ROOT}/scripts/guide-notice.js";
-  const runs = (entry: { hooks: { args?: string[] }[] }) =>
-    entry.hooks.some((hook) => hook.args?.includes(script));
+  const runs = (entry: unknown) =>
+    listAt({ value: entry, path: ["hooks"] }).some((hook) =>
+      listAt({ value: hook, path: ["args"] }).includes(script),
+    );
   // 実行
-  const preToolUse = hooks.hooks.PreToolUse.filter(runs);
-  const prompt = (hooks.hooks.UserPromptSubmit ?? []).filter(runs);
-  const compact = (hooks.hooks.PreCompact ?? []).filter(runs);
+  const preToolUse = listAt({
+    value: hooks,
+    path: ["hooks", "PreToolUse"],
+  }).filter(runs);
+  const prompt = listAt({
+    value: hooks,
+    path: ["hooks", "UserPromptSubmit"],
+  }).filter(runs);
+  const compact = listAt({
+    value: hooks,
+    path: ["hooks", "PreCompact"],
+  }).filter(runs);
   // 検証
-  expect(preToolUse.map((entry: { matcher: string }) => entry.matcher)).toEqual(
-    ["Write|Edit"],
-  );
+  expect(
+    preToolUse.map((entry) => valueAt({ value: entry, path: ["matcher"] })),
+  ).toEqual(["Write|Edit"]);
   expect(prompt).toHaveLength(1);
   expect(compact).toHaveLength(1);
 });

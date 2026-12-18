@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { parse } from "yaml";
+import { recordAt, valueAt } from "../../../value-at.ts";
 import {
   CLEAN_INDEX,
   createAnswers,
@@ -149,8 +150,8 @@ test("test_write_config_version_when_missing", async () => {
   // 実行
   await writeConfigVersion({ configPath, version: "v0.5.0" });
   // 検証
-  const config = parse(await readFile(configPath, "utf8"));
-  expect(Object.keys(config)[0]).toBe("version");
+  const config: unknown = parse(await readFile(configPath, "utf8"));
+  expect(Object.keys(recordAt({ value: config, path: [] }))[0]).toBe("version");
   expect(config).toEqual({ version: "v0.5.0", legacy: 1, title: "タイトル" });
 });
 
@@ -174,10 +175,10 @@ test("test_run_upgrade", async () => {
   });
   // 検証
   expect(code).toBe(0);
-  const config = parse(await fixture.read("mdmark.config.yaml"));
-  expect(config.renamed).toBe(1);
-  expect(config.legacy).toBeUndefined();
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse(await fixture.read("mdmark.config.yaml"));
+  expect(valueAt({ value: config, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: config, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
   expect(await fixture.read("docs/a.md")).toContain("<!-- callout -->");
   expect(await fixture.read("docs/b.md")).toContain("<!-- callout -->");
   expect(stdout.at(-1)).toBe("バージョンを v0.5.0 にしました");
@@ -257,8 +258,8 @@ test("test_run_upgrade_when_version_missing", async () => {
   // 検証
   expect(code).toBe(0);
   expect(asked).toHaveLength(1);
-  const config = parse(await fixture.read("mdmark.config.yaml"));
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse(await fixture.read("mdmark.config.yaml"));
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
 });
 
 // 手元のバージョンが新しければ CliError（異常系）
@@ -354,10 +355,10 @@ test("test_run_upgrade_when_step_fails", async () => {
   });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
-  const config = parse(await fixture.read("mdmark.config.yaml"));
-  expect(config.legacy).toBe(1);
-  expect(config.renamed).toBeUndefined();
-  expect(config.version).toBe("v0.3.0");
+  const config: unknown = parse(await fixture.read("mdmark.config.yaml"));
+  expect(valueAt({ value: config, path: ["legacy"] })).toBe(1);
+  expect(valueAt({ value: config, path: ["renamed"] })).toBeUndefined();
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.3.0");
 });
 
 // 点検のずれでコピーから戻し 1 を返却する（異常系）
@@ -536,14 +537,17 @@ test("test_run_upgrade_when_settings", async () => {
   expect(code).toBe(0);
   const after = await readFile(settingsPath, "utf8");
   expect(after).toContain("# 端末の設定");
-  const settings = parse(after);
-  expect(settings.renamed).toBe(1);
-  expect(settings.legacy).toBeUndefined();
-  expect(settings.version).toBe("v0.5.0");
+  const settings: unknown = parse(after);
+  expect(valueAt({ value: settings, path: ["renamed"] })).toBe(1);
+  expect(valueAt({ value: settings, path: ["legacy"] })).toBeUndefined();
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.5.0");
   expect(await fixture.read("docs/a.md")).toContain("<!-- note -->");
-  expect(parse(await fixture.read("mdmark.config.yaml")).version).toBe(
-    "v0.3.0",
-  );
+  expect(
+    valueAt({
+      value: parse(await fixture.read("mdmark.config.yaml")),
+      path: ["version"],
+    }),
+  ).toBe("v0.3.0");
 });
 
 // --settings で files が config だけの call を端末の設定に適用する（正常系）
@@ -593,9 +597,9 @@ test("test_run_upgrade_when_settings_with_config_call", async () => {
   });
   // 検証
   expect(code).toBe(0);
-  const settings = parse(await readFile(settingsPath, "utf8"));
-  expect(settings.migrated).toBe(true);
-  expect(settings.version).toBe("v0.5.0");
+  const settings: unknown = parse(await readFile(settingsPath, "utf8"));
+  expect(valueAt({ value: settings, path: ["migrated"] })).toBe(true);
+  expect(valueAt({ value: settings, path: ["version"] })).toBe("v0.5.0");
   expect(await fixture.read("mdmark.config.yaml")).toBe(OLD_CONFIG);
 });
 
@@ -647,8 +651,8 @@ test("test_run_upgrade_when_develop_build", async () => {
   });
   // 検証
   expect(code).toBe(0);
-  const config = parse(await fixture.read("mdmark.config.yaml"));
-  expect(config.version).toBe("v0.5.0");
+  const config: unknown = parse(await fixture.read("mdmark.config.yaml"));
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
 });
 
 // develop のビルドで next/ に手順があれば止める（異常系）

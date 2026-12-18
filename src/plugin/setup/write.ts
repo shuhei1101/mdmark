@@ -35,10 +35,8 @@ export const parseSetArgs = (args: string[]): SetArg[] =>
         message: `--set ${arg} は {キー}={値} の構造で記載してください。`,
       });
     }
-    return {
-      path: arg.slice(0, index).split("."),
-      value: parse(arg.slice(index + 1)),
-    };
+    const value: unknown = parse(arg.slice(index + 1));
+    return { path: arg.slice(0, index).split("."), value };
   });
 
 /** ファイルを読み込む。無ければ `undefined` */
@@ -98,8 +96,8 @@ export const writeClaudeEnv = async ({
   value: string;
 }): Promise<boolean> => {
   const text = await readIfExists(path);
-  const settings: Record<string, unknown> =
-    text === undefined ? {} : JSON.parse(text);
+  const parsed: unknown = text === undefined ? {} : JSON.parse(text);
+  const settings: Record<string, unknown> = isRecord(parsed) ? parsed : {};
   const env = isRecord(settings["env"]) ? settings["env"] : {};
   if (env[key] === value) {
     return false;
@@ -130,7 +128,7 @@ export const writeSettings = async ({
     version,
     sets,
   });
-  const raw = doc.toJS();
+  const raw: unknown = doc.toJS();
   assertNoIssues([
     ...validateConfig({ raw, file: paths.settingsPath }).issues,
     ...validateSettingsKeys({ raw, file: paths.settingsPath }),

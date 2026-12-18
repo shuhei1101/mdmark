@@ -2,6 +2,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
+  arrayOf,
+  isString,
+  objectOf,
+} from "../../../src/shared/narrow.logic.ts";
+import { valueAt } from "../../value-at.ts";
+import {
   BASE_TAG,
   createChangeTogetherDir,
   linesOf,
@@ -16,6 +22,27 @@ const { connectHttp } = useMcpServers();
 
 /** ずれの一覧の 1 件 */
 type Issue = { file: string; where: string; kind: string; message: string };
+
+/** ずれの一覧の 1 件か */
+const isIssues = arrayOf(
+  objectOf({
+    required: {
+      file: isString,
+      where: isString,
+      kind: isString,
+      message: isString,
+    },
+  }),
+);
+
+/** ツールの結果の JSON の `issues`。ずれの一覧でなければ例外を投げる */
+const issuesOf = (text: string | undefined): Issue[] => {
+  const issues = valueAt({ value: JSON.parse(text ?? ""), path: ["issues"] });
+  if (!isIssues(issues)) {
+    throw new TypeError("ずれの一覧ではない");
+  }
+  return issues;
+};
 
 /** ずれを `mdmark check` の出力の行にする */
 const toLine = (issue: Issue): string => {
@@ -104,7 +131,7 @@ test("test_normal_when_drift", async () => {
   const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
+  const issues = issuesOf(result.texts[0]);
   expect(
     issues.map((issue) => `${issue.file}:${issue.where}:${issue.kind}`),
   ).toEqual([
@@ -142,7 +169,7 @@ test("test_normal_when_base_given", async () => {
   });
   // 検証
   expect(result.isError).toBe(false);
-  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
+  const issues = issuesOf(result.texts[0]);
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
     file: "b.mark.md",
@@ -196,7 +223,7 @@ test("test_normal_when_plain_md_has_marks", async () => {
   const result = await callTool({ client, name: "check", args: {} });
   // 検証
   expect(result.isError).toBe(false);
-  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
+  const issues = issuesOf(result.texts[0]);
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({
     file: "b.md",
@@ -276,8 +303,8 @@ test("test_normal_when_text_and_key", async () => {
   // 検証
   expect(byText.isError).toBe(false);
   expect(byKey.isError).toBe(false);
-  const textIssues: Issue[] = JSON.parse(byText.texts[0] ?? "").issues;
-  const keyIssues: Issue[] = JSON.parse(byKey.texts[0] ?? "").issues;
+  const textIssues = issuesOf(byText.texts[0]);
+  const keyIssues = issuesOf(byKey.texts[0]);
   expect(
     textIssues.map(({ file, where, kind }) => ({ file, where, kind })),
   ).toEqual([{ file: "-", where: "3", kind: "unknown_mark" }]);
@@ -333,7 +360,7 @@ test("test_normal_when_include_targets_missing", async () => {
   const check = tools.find((tool) => tool.name === "check");
   expect(check?.description).toContain("include のマーカーの取り込み先");
   expect(result.isError).toBe(false);
-  const issues: Issue[] = JSON.parse(result.texts[0] ?? "").issues;
+  const issues = issuesOf(result.texts[0]);
   expect(
     issues.filter((issue) => issue.kind === "include_target_missing"),
   ).toHaveLength(3);

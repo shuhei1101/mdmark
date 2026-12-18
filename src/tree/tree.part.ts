@@ -209,7 +209,7 @@ const renderNode = ({
         context,
         position: {
           depth: depth + 1,
-          path: `${path}-${index}`,
+          path: `${path}-${String(index)}`,
         },
       }),
     )
@@ -219,7 +219,7 @@ const renderNode = ({
   }
   const listId = `${context.id}-${path}`;
   const open = folderOpenByDefault({ depth, open: context.open });
-  return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${open}" aria-controls="${escapeHtml(listId)}">${name}</button>${note}</span><ul id="${escapeHtml(listId)}"${open ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
+  return `<li class="mdmark-tree-folder"><span class="mdmark-tree-row"><button class="mdmark-tree-toggle" type="button" aria-expanded="${String(open)}" aria-controls="${escapeHtml(listId)}">${name}</button>${note}</span><ul id="${escapeHtml(listId)}"${open ? "" : ' hidden="until-found"'}>${nested}</ul></li>`;
 };
 
 /** ファイルツリーの HTML を返却する。`render` は全てのフォルダを開いて出し、`interactive` のときは `mount` が付けた後の帯と開閉のボタンも描く */

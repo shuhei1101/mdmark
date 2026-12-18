@@ -161,7 +161,7 @@ export const loadInlineIcons = async ({
     }
     byName.set(name, [...(byName.get(name) ?? []), element]);
   }
-  let offline = false;
+  const status = { offline: false };
   await Promise.all(
     [...byName].map(async ([name, elements]) => {
       const found = await findIconNode({
@@ -183,14 +183,14 @@ export const loadInlineIcons = async ({
       const { notFound } = found;
       revertIcons({ root, name, elements, notFound });
       if (!notFound) {
-        offline = true;
+        status.offline = true;
         console.error(
           `mdmark: Lucide のアイコンを読み込めません: ${lucideIconUrl(name)}`,
         );
       }
     }),
   );
-  if (offline && isCurrent()) {
+  if (status.offline && isCurrent()) {
     root.insertAdjacentHTML(
       "afterbegin",
       renderNotice({ name: "lucide", source: "icons" }),

@@ -93,7 +93,7 @@ export const loadConfig = async (
       const line = error.linePos?.[0].line;
       const reason = error.message.split("\n")[0] ?? "";
       throw new CliError(
-        `${name} の ${line ?? "?"} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
+        `${name} の ${String(line ?? "?")} 行目を YAML として読み込めません（${reason}）。字下げと記載方法を修正してください。`,
       );
     }
     throw error;
@@ -151,7 +151,7 @@ export const requireConfig = async ({
   if (layered.unreadable) {
     const { path, line, message } = layered.unreadable;
     throw new CliError(
-      `${shown(path)} の ${line} 行目を YAML として読み込めません（${message}）。字下げと記載方法を修正してください。`,
+      `${shown(path)} の ${String(line)} 行目を YAML として読み込めません（${message}）。字下げと記載方法を修正してください。`,
     );
   }
   const first = layered.issues[0];
