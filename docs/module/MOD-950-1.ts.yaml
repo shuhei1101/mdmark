@@ -11,12 +11,6 @@ constants:
     summary: 公開するパッケージ名
     value: '"mdmark"'
     status: planned
-  - name: RELEASE_TAG_PATTERN
-    title: バージョンのタグの構造
-    container: scripts/npm-package.ts
-    summary: '`v{X}.{Y}.{Z}`'
-    value: /^v(\d+\.\d+\.\d+)$/
-    status: planned
   - name: DIST_TAGS
     title: 使用する dist-tag
     container: scripts/npm-package.ts
@@ -29,7 +23,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`v{X.Y.Z}` を `{X.Y.Z}`、`v{X.Y.Z}+develop.{短縮 SHA}` を `{X.Y.Z}-develop.g{短縮 SHA}` にする。どちらにも合わない値と、変換した結果が semver として不正な値は `Error` を投げる'
+    summary: '`src/cli/versions.ts` の `VERSION_PATTERN` に合う `v{X.Y.Z}` を `{X.Y.Z}` にし、`isDevelopBuild` が真の `v{X.Y.Z}+develop.{短縮 SHA}` を、`releaseVersionOf` の `v{X.Y.Z}` と `+develop.` の後ろの短縮 SHA から `{X.Y.Z}-develop.g{短縮 SHA}` にする。どちらにも合わない値と、変換した結果が semver として不正な値は `Error` を投げる'
     scope: public
     args:
       - name: cssVersion
@@ -61,6 +55,7 @@ functions:
     refs:
       - IF-805-1#constraints[npm への公開]
       - IF-950-1#constraints[バージョンの照合]
+      - MOD-472-148#
     status: planned
   - name: readDistVersion
     title: 配布物のバージョンを参照する
@@ -96,7 +91,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`testRegistry` が `none` で、`tag` が `RELEASE_TAG_PATTERN` に合わないか `v{version}` と異なれば失敗を返却する。`version` が `{X.Y.Z}` でない場合も失敗を返却する'
+    summary: '`testRegistry` が `none` で、`tag` が `src/cli/versions.ts` の `VERSION_PATTERN` に合わないか `v{version}` と異なれば失敗を返却する。`version` が `{X.Y.Z}` でない場合も失敗を返却する'
     scope: public
     args:
       - name: options
@@ -127,6 +122,7 @@ functions:
         expected: どちらも `ok` が `false`
     refs:
       - IF-950-1#constraints[公開先とタグの検証]
+      - MOD-472-148#
     status: planned
   - name: fetchPublishedVersions
     title: 公開済みのバージョンを取得する
@@ -172,7 +168,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: 公開済みのバージョンのうちプレリリースを除いたものの最大より `version` が大きいか、それが無ければ `latest`、それ以外は `previous` を返却する。大小は `{X.Y.Z}` の数の順で比べる
+    summary: 公開済みのバージョンのうちプレリリースを除いたものの最大より `version` が大きいか、それが無ければ `latest`、それ以外は `previous` を返却する。大小は先頭に `v` を付けて `src/cli/versions.ts` の `compareVersions` で比べ、`v` を付けて `parseVersion` が `undefined` を返却するバージョン（プレリリース）を除く
     scope: public
     args:
       - name: options
@@ -197,6 +193,7 @@ functions:
         expected: '`previous`'
     refs:
       - IF-950-1#constraints[dist-tag]
+      - MOD-472-148#
     status: planned
   - name: writePublishPackage
     title: 公開用のパッケージを作る
@@ -248,7 +245,8 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `toNpmVersion`・`readDistVersion` | `--mdmark-version`・バージョン・version | `scripts/build.ts` の `--mdmark-version` の書き込み | 別に新規作成する（既存は書き込みで、読み取りと変換は無い） |
-    | `checkPublishTarget`・`RELEASE_TAG_PATTERN` | タグ・照合・release | `vscode/scripts/release-check.ts` の `checkReleaseTag`・`RELEASE_TAG_PATTERN` | 別に新規作成する（拡張機能の `vscode-v*` のタグと意味が違う知識で、共通化すると種類の引数が増える） |
+    | バージョンのタグの構造・バージョンの比較・develop のビルドの解釈 | バージョン・VERSION・compare・develop | `src/cli/versions.ts` の `VERSION_PATTERN`・`parseVersion`・`compareVersions`・`DEVELOP_BUILD_PATTERN`・`isDevelopBuild`・`releaseVersionOf` | 既存を使用する（同じ知識。`scripts/build.ts` も `releaseVersionOf` を import している） |
+    | `checkPublishTarget` | タグ・照合・release | `vscode/scripts/release-check.ts` の `checkReleaseTag` | 別に新規作成する（拡張機能の `vscode-v*` のタグと意味が違う知識で、公開先の入力も持たない） |
     | `fetchPublishedVersions`・`pickReleaseDistTag`・`writePublishPackage` | npm・registry・dist-tag・package.json | なし | 別に新規作成する |
 tags:
   - name: action:配布
