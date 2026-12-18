@@ -1,5 +1,5 @@
 配布元の設定の追加:
-  説明: AI Monitor の設定 ~/.config/ai-monitor/settings.yaml の projects[] の mdmark の行に distribution（targets に ai-monitor・aituber・dev-docs・gui-support・knowledge・mindstella・project-index、display_name に mdmark、compliance_file に mdmark-version.ini）を追加し、MCP reload_settings で稼働中のモニターへ反映する。書き換える前に同じフォルダへ settings.yaml.bak-{日時} のバックアップを取る。release PR の tester は反映作業より前に配布を呼ぶため、初回のタグで配布されるよう master へ入った後でなくマージの後に実行する。マージの後から次の release までの間に hotfix のタグを打つ場合は、そのタグの時点に config/distribution.yaml が無く配布が失敗するため、先に distribution を外す
+  説明: AI Monitor の設定 ~/.config/ai-monitor/settings.yaml の projects[] の mdmark の行に distribution（targets に ai-monitor・aituber・dev-docs・gui-support・knowledge・mindstella・project-index、display_name に mdmark、compliance_file に mdmark-version.ini）を追加し、MCP reload_settings で稼働中のモニターへ反映する。書き換える前に同じフォルダへ settings.yaml.bak-{日時} のバックアップを取る。release PR の tester は反映作業より前に配布を呼ぶため、初回のタグで配布されるよう master へ入った後でなくマージの後に実行する。マージの後から次の release までの間に hotfix のタグを打つ場合は、そのタグの時点に config/distribution.yaml が無く配布が失敗するため、先に distribution を削除する
   タグ: [設定, AI Monitor]
   実行者: planner
   時期: マージの後
