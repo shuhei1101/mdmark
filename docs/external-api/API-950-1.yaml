@@ -6,7 +6,7 @@ version:
   api_version: バージョンなし（URL にバージョンを持たない）
   checked_on: '2026-12-18'
 auth:
-  method: 取得は認証なし。公開と dist-tag の付け替えは npm の認証（方式はインターフェース定義設計で決める）
+  method: 取得は認証なし。公開と dist-tag の付け替えは npm の認証（trusted publishing の OIDC か、Bypass 2FA を有効にした Granular Access Token。使い分けは [配布物をnpmへ公開する](id:IF-950-1) の「認証」）
 base_urls:
   - env: 本番
     url: https://registry.npmjs.org
@@ -55,7 +55,7 @@ endpoints:
     path: /{package}
     summary: パッケージの新規のバージョンを公開し、指定した dist-tag を付ける（`npm publish` が呼ぶ）
     idempotent: false
-    description: 公開したバージョンと同じ番号では公開し直せない。`npm publish --tag {dist-tag}` で付ける dist-tag を指定し、省くと `latest` になる
+    description: 公開したバージョンと同じ番号では公開し直せない。`npm publish --tag {dist-tag}` で付ける dist-tag を指定し、省くと `latest` になる。npm 公式『[About access tokens](https://docs.npmjs.com/about-access-tokens)』の「Direct publishing is being deprecated」により、Bypass 2FA を有効にした Granular Access Token による直接の公開は 2027 年 1 月に廃止される。廃止の後にトークンで公開した場合の応答（stage-only token の `E_STAGE_REQUIRED` など）は未観測
     request:
       - name: package
         type: string

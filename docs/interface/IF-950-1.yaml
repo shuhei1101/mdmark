@@ -70,7 +70,7 @@ constraints:
     notes: '`npm publish` は dist-tag を省くと `latest` を付けるため、小さいバージョンにも別の dist-tag を指定する'
   - item: 認証
     constraint: '`test_registry` が `none` の場合は、npm の trusted publishing（GitHub Actions の OIDC。`id-token: write`）で公開する。リポジトリの secret `NPM_TOKEN` があれば、step の `env` の `NODE_AUTH_TOKEN` に指定し、trusted publishing を登録する前の公開に使用する。`NPM_TOKEN` は、2FA を回避できる（Bypass two-factor authentication を有効にした）Granular Access Token にする'
-    notes: trusted publishing は registry にパッケージがある後でのみ登録できるため、最初の公開（既存のタグの公開）はトークンで行い、登録した後に secret を削除する
+    notes: trusted publishing は registry にパッケージがある後でのみ登録できるため、最初の公開（既存のタグの公開）はトークンで行い、登録した後に secret を削除する。Granular Access Token による直接の公開は 2027 年 1 月に廃止されるため（[npm registry](id:API-950-1#endpoints[PUT /{package}])）、トークンでの公開と trusted publishing の登録は廃止の前に済ませる
   - item: 失敗の通知
     constraint: '取得・公開先とタグの検証・照合・公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `npm への公開が失敗した（{tag}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・タグ・`version`・配布物の `--mdmark-version`・失敗した step の名前を持つ'
   - item: テスト用の registry の成果物
