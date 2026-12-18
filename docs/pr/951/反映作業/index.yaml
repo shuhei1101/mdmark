@@ -19,9 +19,9 @@ npm の公開の認証の登録:
   時期: マージの後
   回数: 1 回限り
   可逆: false
-  疎通確認: null
-  実行: null
-  確認: null
+  疎通確認: 既存のタグの公開/疎通確認.py
+  実行: 既存のタグの公開/実行.py
+  確認: 既存のタグの公開/確認.py
   切り戻し: null
   失敗時: 失敗したタグのみを 1 回起動し直し、再び失敗したら依頼元へ返却する
   確認方法: "`https://registry.npmjs.org/mdmark` の `versions` に 0.1.0〜0.15.0 が全てあり、`dist-tags.latest` が 0.15.0 で、`https://cdn.jsdelivr.net/npm/mdmark@0.15.0/dist/index.js` が 200 を返却する"
