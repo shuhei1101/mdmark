@@ -5668,3 +5668,21 @@ files:
   tags:
   - topic:pr
   - pr:969
+- path: 971/README.md
+  name: 'PR #971 目次と概要'
+  description: 'PR #971「develop の配布物の再作成の結果を確認する反映作業が、対象 commit の run と Pages ビルドの完了を上限つきで待ってから確認するようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:971
+- path: 971/ライブラリ本体.mark.md
+  name: 'PR #971 ライブラリ本体の計画書'
+  description: 'PR #971「develop の配布物の再作成の結果を確認する反映作業が、対象 commit の run と Pages ビルドの完了を上限つきで待ってから確認するようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:971
+- path: 971/要件.mark.md
+  name: 'PR #971 要件と変更箇所の由来'
+  description: 'PR #971「develop の配布物の再作成の結果を確認する反映作業が、対象 commit の run と Pages ビルドの完了を上限つきで待ってから確認するようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:971
