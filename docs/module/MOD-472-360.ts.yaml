@@ -25,23 +25,23 @@ functions:
     kind: 関数
     container: scripts/test-mdmark-style.ts
     usecase: 共通
-    summary: 一時フォルダに `PLUGIN_DIR` をコピーし、その中の `tests/` に `INTEGRATION_TESTS_DIR` の `*.test.ts`・`*.test.tsx` と共通のファイルをコピーする
-    description: '`claude plugin test` はプラグインのフォルダの中の `*.test.ts(x)` だけを実行するため、テストを配るプラグインに入れずに一時フォルダで並べる。テストは `claude-code/testing` の `$.ui.mount` に `plugin: "mdmark-style"` を指定し、並べたフォルダからエンジンが読み込んだ mod を通して描く（mod を import しない）'
+    summary: 一時フォルダに `PLUGIN_DIR` をコピーし、その中の `tests/` に、`INTEGRATION_TESTS_DIR` の `*.test.ts`・`*.test.tsx` を import 先と一緒に esbuild で 1 ファイルずつまとめて書き込む
+    description: '`claude plugin test` はプラグインのフォルダの中の `*.test.ts(x)` のみを実行し、プラグインのフォルダの外部を import できないため、テストを配るプラグインに入れずに一時フォルダで並べ、テストが import する `tests/` の補助の関数と `world.ts` をテストごとにまとめる。テストは `claude-code/testing` の `$.ui.mount` に `plugin: "mdmark-style"` を指定し、並べたフォルダからエンジンが読み込んだ mod を通して描く（mod を import しない）'
     scope: public
     is_async: true
     side_effects: 一時フォルダを作る
     args:
       - name: options
-        type: '{ root: string; tmpDir: string }'
+        type: '{ root: string; tmpDir: string; only?: string[] }'
         required: true
-        description: 作業ツリーの場所と並べる先の一時フォルダ
+        description: 作業ツリーの場所・並べる先の一時フォルダ・まとめるテストのファイル名（省くと全て）
     returns:
       type: Promise<string>
       description: 並べたプラグインのフォルダ
     process: |-
       1. `PLUGIN_DIR/hooks/mod/mod.js` が無ければ例外を投げる
       2. `PLUGIN_DIR` を `{tmpDir}/mdmark-style` にコピーする
-      3. `INTEGRATION_TESTS_DIR` のファイルを `{tmpDir}/mdmark-style/tests/` にコピーする
+      3. `INTEGRATION_TESTS_DIR` の `*.test.ts`・`*.test.tsx`（`only` を指定した場合はそのファイル名のもの）を 1 つずつ esbuild でまとめ（`bundle`・`format: "esm"`・`platform: "node"`・`jsx: "preserve"`・`external: ["claude-code", "claude-code/*"]`）、`{tmpDir}/mdmark-style/tests/{テストのファイル名}` に書き込む
     exceptions:
       - name: Error
         condition: ビルドした mod が無い
@@ -49,10 +49,10 @@ functions:
     unit_tests:
       - name: test_stage_plugin_tests
         case: 正常
-        summary: プラグインとテストを並べる
-        condition: '`mdmark-style/` に `hooks/mod/mod.js`、結合テストのフォルダに `a.test.tsx`'
+        summary: プラグインと、import 先をまとめたテストを並べる
+        condition: '`mdmark-style/` に `hooks/mod/mod.js`、結合テストのフォルダに、フォルダの外部の `helper.ts` と `claude-code/testing` を import する `a.test.tsx`'
         mock: なし（一時フォルダ）
-        expected: '`{tmpDir}/mdmark-style/hooks/mod/mod.js` と `{tmpDir}/mdmark-style/tests/a.test.tsx` があり、リポジトリの `mdmark-style/` に `tests/` が無い'
+        expected: '`{tmpDir}/mdmark-style/hooks/mod/mod.js` と `{tmpDir}/mdmark-style/tests/a.test.tsx` があり、`a.test.tsx` が `helper.ts` の中身を持ち、`claude-code/testing` 以外を import せず、リポジトリの `mdmark-style/` に `tests/` が無い'
       - name: test_stage_plugin_tests_when_not_built
         case: 異常
         summary: ビルドしていない

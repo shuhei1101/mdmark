@@ -69,7 +69,10 @@ notes:
 
     - `register`・フック（`renderReply`・`renderUserMessage`・`injectMarkerGuide`）と、`$` を受け取る関数は `function` 宣言にする（esbuild は最上位の `const` を `var` にするため、`var` に束ねた関数は渡り先として認められない。外部ライブラリ LIB-472-1 の制限「mod の `$` の渡り先」）
 
-    - `$` は関数の先頭の引数で指定し、オブジェクトに入れない。`$` の機能を他の関数へ指定するときは、`$.ui.copy(args)` のように `$` を記載したアロー関数で包む'
+    - `$` は関数の先頭の引数で指定し、オブジェクトに入れない。`$` の機能を他の関数へ指定するときは、`$.ui.copy(args)` のように `$` を記載したアロー関数で包む
+
+
+    - フックは `$`・`e`・`next` の 3 つの引数で受け、`$` を受け取る他の関数は `$` と残りの引数をまとめたオブジェクトの 2 つの引数で受ける。ESLint の `func-style`・`max-params` は `src/mdmark-style/` で例外にする（[eslint.config.js](id:MOD-472-250)）'
 tags:
   - name: tool:claude-code
     main: true

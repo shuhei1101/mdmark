@@ -31,6 +31,8 @@ constants:
           型の宣言（`**/*.d.ts`）は、`interface` のセレクターを除いた同じ一覧にする。Error の派生・カスタム要素・ライブラリの型を継承するクラスは止めない。型の断定と `interface` を `@typescript-eslint/consistent-type-assertions`・`consistent-type-definitions` でなく `no-restricted-syntax` で止めるのは、規約が許可する DOM の型への断定と declaration merging を構文で除外するため。構文ごとの `message` に規約『TypeScript のスタイル』の項目と書き換え方を記載する
       - key: Biome との重なり
         value: 整形は Biome が受け持つため、ESLint は整形の規則を持たない（Prettier は入れない。class の並びの規則は整形ではないため残す）
+      - key: mdmark-style の例外
+        value: '`src/mdmark-style/**/*.{ts,tsx}` のみ、複雑さと記載方法のまとまりの後ろのまとまりで `func-style` を off、`max-params` を `["error", 3]` にする。mod の `$` を受け取る関数を最上位の `function` 宣言にし、`$` を先頭の引数で受けるため（[mod.tsx](id:MOD-472-351) の `notes` のビルド・外部ライブラリ [Claude Code](id:LIB-472-1) の制限「mod の `$` の渡り先」）'
     refs:
       - LIB-472-12#
       - LIB-472-7#
