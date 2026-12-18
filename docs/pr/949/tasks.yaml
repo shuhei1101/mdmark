@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T04:09:54.529347+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-472-351・MOD-472-360 と、フックを持つ mdmark-style のモジュール構成。要件の未確定の 2 論点をここで決める
+    updated_by: planner
+    updated_at: '2026-12-18T04:17:03.062487+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: 設計書のほかに更新するドキュメントが無いため対象外
