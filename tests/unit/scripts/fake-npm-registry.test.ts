@@ -81,7 +81,9 @@ const makePublishBody = async ({
       [version]: {
         name: PACKAGE,
         version,
-        dist: { tarball: `http://127.0.0.1/${PACKAGE}/-/mdmark-${version}.tgz` },
+        dist: {
+          tarball: `http://127.0.0.1/${PACKAGE}/-/mdmark-${version}.tgz`,
+        },
       },
     },
     _attachments: {

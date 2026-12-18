@@ -184,9 +184,7 @@ test("test_fetch_published_versions", async () => {
   // 検証
   expect(versions).toEqual(["0.0.1", "0.0.2"]);
   expect(requests).toHaveLength(1);
-  expect(requests[0]?.url).toBe(
-    "http://127.0.0.1:1/@shuhei_nishikawa/mdmark",
-  );
+  expect(requests[0]?.url).toBe("http://127.0.0.1:1/@shuhei_nishikawa/mdmark");
   expect(requests[0]?.headers["Accept"]).toBe(
     "application/vnd.npm.install-v1+json",
   );
