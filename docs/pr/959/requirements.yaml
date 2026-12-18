@@ -19,7 +19,9 @@ docs:
   - page: files.yaml
     new: false
     change: config/distribution.yaml の行を追加
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T09:18:51.761162+00:00'
   - page: CLAUDE.md
     new: false
     change: 公開関数・CSS 変数を変える作業 PR は実行者が配布先の反映作業を配置する決まりを追加
