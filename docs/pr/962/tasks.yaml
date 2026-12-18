@@ -35,10 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: 単一ユースケース設計
-    status: skipped
-    reason: SC-950-1・SC-805-2 の事前条件（公開する認証が登録されている）のまま振る舞いを変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-18T09:38:11.688589+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    note: パッケージ名を @shuhei_nishikawa/mdmark へ変える（SC-950-1・SC-805-2・SC-472-28 ほか）
   - process: モック作成
     status: skipped
     reason: 画面を持たない変更のため対象外
@@ -50,9 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: インターフェース定義設計
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-18T09:40:09.572770+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    note: パッケージ名を @shuhei_nishikawa/mdmark へ変え、公開を --access public にする
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを変えない
@@ -79,25 +80,23 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T09:38:11.688589+00:00'
   - process: モジュール構成設計
-    status: skipped
-    reason: workflow とスクリプトのコードを変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-18T09:38:11.688589+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
+    note: scripts/npm-package.ts の NPM_PACKAGE_NAME ほか
   - process: ドキュメント修正
-    status: done
-    note: docs/external-api/API-950-1.yaml
+    status: todo
+    note: 使い方の読み込み URL・API-472-2・config/distribution.yaml ほか
     updated_by: planner
-    updated_at: '2026-12-18T09:49:08.475991+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
   - process: 単体テスト作成
-    status: skipped
-    reason: コードを変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-18T09:38:11.688589+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
   - process: 実装
-    status: skipped
-    reason: コードを変えない（反映作業のスクリプトは『実装』のフェーズで記載する）
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-18T09:38:11.688589+00:00'
+    updated_at: '2026-12-18T10:42:11.739231+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: コードを変えない

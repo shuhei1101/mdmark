@@ -11,3 +11,9 @@ confirmations:
     approver: shuhei1101
     commit: 7fac9191
     thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4975765558
+  - topic: npm の registry がパッケージ名 mdmark を remark との類似で拒否したため、公開するパッケージ名をどうするか
+    decision: あなたの npm ユーザーのスコープで @shuhei_nishikawa/mdmark にする（案 A）
+    decided_by: reply
+    approver: shuhei1101
+    commit: 55fe8005
+    thread: https://github.com/shuhei1101/mdmark/issues/958#issuecomment-7837899017
