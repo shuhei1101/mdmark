@@ -52,6 +52,14 @@ layers:
         ```
 
         1 ファイルだけ実行するときは、ファイル名を後ろに付ける（`npm run test:mdmark-style -- render-reply.test.tsx`）。テストは `claude-code/testing` の型で記載するため、ルートの `tsc` の対象から除いてある
+      workflow: |-
+        `.github/workflows/` の workflow（インターフェース定義の `entry` が `trigger`）の `flows` は Vitest でなく、作業ブランチの workflow をランナーで起動して確認する（knowledge の規約『Git フックと CI で動かすもの』の workflow の変更）。実行の URL と結果は計画書の `## テスト結果` と結合テストのログに記録する。
+
+        - 公開先は入力 `test_registry` を `accept`・`reject` にして、job の中で起動するテスト用の registry（`scripts/fake-npm-registry.ts`）に向ける。本物の npm へは公開しない
+        - タグの公開は、`v[0-9]+.[0-9]+.[0-9]+` に該当しないテスト用のタグ（`e2e-npm-{連番}`）と入力 `version` で起動する
+        - 失敗の Issue は入力 `failure_label` にテスト用のラベルを指定して起票させる
+        - develop に無い workflow は `workflow_dispatch` で起動できないため、テスト用のブランチで `on.push.branches`・job の `env` の入力の値・取得する `ref` のみを書き換えて push で起動する
+        - テスト用のタグ・ブランチ・ラベルは確認の後に削除し、起票された Issue は閉じる
     location: runner
     run_runner: |-
       ```bash

@@ -1,0 +1,42 @@
+npm の公開の認証の登録:
+  説明: npm のアカウントでパッケージ mdmark を公開できるトークンを発行し、このリポジトリの Actions の secret に登録する（npm のアカウントへのログインとトークンの発行が要り、AI が行えない）
+  タグ: [ユーザーの操作, npm]
+  実行者: ユーザー
+  時期: マージの前
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確認して依頼元へ返却する
+  確認方法: "`gh secret list --repo shuhei1101/mdmark` に、`NPM_TOKEN` が載っている"
+  状態: skipped
+既存のタグの公開:
+  説明: 公開を始める前の既存のタグ v0.1.0〜v0.15.0 を、タグの公開の workflow を手動で起動して、それぞれのタグの dist/ からバージョン {X.Y.Z} で npm へ公開する。v0.1.0 から順に、前の実行の完了を確認してから次を起動する（concurrency の group は待機中の実行を 1 件しか持たず、続けて起動すると待機中の実行が取り消される）。npm は公開したバージョンを同じ番号で公開し直せないため戻せない
+  タグ: [npm, 公開]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: false
+  疎通確認: 既存のタグの公開/疎通確認.py
+  実行: 既存のタグの公開/実行.py
+  確認: 既存のタグの公開/確認.py
+  切り戻し: null
+  失敗時: 失敗したタグのみを 1 回起動し直し、再び失敗したら依頼元へ返却する
+  確認方法: "`https://registry.npmjs.org/mdmark` の `versions` に 0.1.0〜0.15.0 が全てあり、`dist-tags.latest` が 0.15.0 で、`https://cdn.jsdelivr.net/npm/mdmark@0.15.0/dist/index.js` が 200 を返却する"
+  状態: skipped
+npm の trusted publishing の登録:
+  説明: npm のパッケージ mdmark の設定で、このリポジトリの .github/workflows/npm-publish.yml と .github/workflows/develop-dist.yml を trusted publisher に登録し、登録した後に Actions の secret NPM_TOKEN を削除する（npm のアカウントへのログインと設定の操作が要り、AI が行えない）
+  タグ: [ユーザーの操作, npm]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確認して依頼元へ返却する
+  確認方法: "`gh secret list --repo shuhei1101/mdmark` に NPM_TOKEN が無く、次の develop の配布物の再作成の実行が npm への公開に成功している"
+  状態: skipped

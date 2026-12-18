@@ -1,0 +1,248 @@
+id: MOD-950-1
+visibility: internal
+title: ライブラリ本体 / ビルド / npm-package.ts
+lead: 配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持ち、npm への公開の判定やパッケージの中身を変える際に参照する。
+test_files:
+  - tests/unit/scripts/npm-package.test.ts
+constants:
+  - name: NPM_PACKAGE_NAME
+    title: npm のパッケージ名
+    container: scripts/npm-package.ts
+    summary: 公開するパッケージ名
+    value: '"mdmark"'
+  - name: DIST_TAGS
+    title: 使用する dist-tag
+    container: scripts/npm-package.ts
+    summary: タグの公開の `latest`・`previous` と develop の公開の `develop`
+    value: '{ latest: "latest", previous: "previous", develop: "develop" } as const'
+functions:
+  - name: toNpmVersion
+    title: 配布物のバージョンを npm のバージョンにする
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`src/cli/versions.ts` の `VERSION_PATTERN` に合う `v{X.Y.Z}` を `{X.Y.Z}` にし、`isDevelopBuild` が真の `v{X.Y.Z}+develop.{短縮 SHA}` を、`releaseVersionOf` の `v{X.Y.Z}` と `+develop.` の後ろの短縮 SHA から `{X.Y.Z}-develop.g{短縮 SHA}` にする。どちらにも合わない値と、変換した結果が semver として不正な値は `Error` を投げる'
+    scope: public
+    args:
+      - name: cssVersion
+        type: string
+        required: true
+        description: 配布物の `--mdmark-version` の値（引用符を除いたもの）
+    returns:
+      type: string
+      description: npm のバージョン
+    unit_tests:
+      - name: test_to_npm_version_release
+        case: 正常
+        summary: タグのバージョンは `v` を除く
+        condition: '`v0.15.0`'
+        mock: なし
+        expected: '`0.15.0`'
+      - name: test_to_npm_version_develop
+        case: 正常
+        summary: develop のビルドは `g` 付きのプレリリースにする
+        condition: '`v0.15.0+develop.f303255` と、数字のみで先頭が `0` の `v0.15.0+develop.0123456`'
+        mock: なし
+        expected: '`0.15.0-develop.gf303255` と `0.15.0-develop.g0123456`'
+      - name: test_to_npm_version_when_invalid
+        case: 異常
+        summary: 構造に合わない値は投げる
+        condition: '`0.15.0`・`v0.15`・`v0.15.0+main.f303255`'
+        mock: なし
+        expected: どれも値を含む `Error` を投げる
+    refs:
+      - IF-805-1#constraints[npm への公開]
+      - IF-950-1#constraints[バージョンの照合]
+      - MOD-472-148#
+  - name: readDistVersion
+    title: 配布物のバージョンを参照する
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`{distDir}/index.css` の `--mdmark-version:"{バージョン}"` を返却する。無ければ `Error` を投げる'
+    scope: public
+    args:
+      - name: distDir
+        type: string
+        required: true
+        description: 取り出した `dist/` のフォルダ
+    returns:
+      type: string
+      description: '`--mdmark-version` の値'
+    unit_tests:
+      - name: test_read_dist_version
+        case: 正常
+        summary: CSS の先頭の宣言を参照する
+        condition: '`:root{--mdmark-version:"v0.0.2"}` で始まる `index.css`'
+        mock: 一時フォルダ
+        expected: '`v0.0.2`'
+      - name: test_read_dist_version_when_missing
+        case: 異常
+        summary: 宣言が無ければ投げる
+        condition: '`--mdmark-version` を持たない `index.css`'
+        mock: 一時フォルダ
+        expected: '`Error` を投げる'
+  - name: checkPublishTarget
+    title: 公開先とタグを検証する
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`testRegistry` が `none` で、`tag` が `src/cli/versions.ts` の `VERSION_PATTERN` に合わないか `v{version}` と異なれば失敗を返却する。`version` が `{X.Y.Z}` でない場合も失敗を返却する'
+    scope: public
+    args:
+      - name: options
+        type: '{ testRegistry: "none" | "accept" | "reject"; tag: string; version: string }'
+        required: true
+        description: workflow の入力
+    returns:
+      type: '{ ok: true } | { ok: false; message: string }'
+      description: 検証の結果。失敗はタグとバージョンを含む文
+    unit_tests:
+      - name: test_check_publish_target
+        case: 正常
+        summary: 本物の npm へのバージョンのタグと、テスト用の registry へのテスト用のタグを合格にする
+        condition: '`none`・`v0.15.0`・`0.15.0` と `accept`・`e2e-npm-1`・`0.0.2`'
+        mock: なし
+        expected: 'どちらも `{ ok: true }`'
+      - name: test_check_publish_target_when_test_tag_to_npm
+        case: 異常
+        summary: テスト用のタグを本物の npm へ向けると止める
+        condition: '`none`・`e2e-npm-1`・`0.0.2` と `none`・`v0.15.0`・`0.14.0`'
+        mock: なし
+        expected: どちらも `ok` が `false` で `message` がタグを含む
+      - name: test_check_publish_target_when_invalid_version
+        case: 異常
+        summary: バージョンが `{X.Y.Z}` でなければ止める
+        condition: '`accept`・`e2e-npm-1`・`0.0.2-rc.1` と空文字'
+        mock: なし
+        expected: どちらも `ok` が `false`
+    refs:
+      - IF-950-1#constraints[公開先とタグの検証]
+      - MOD-472-148#
+  - name: fetchPublishedVersions
+    title: 公開済みのバージョンを取得する
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`{registry}/{NPM_PACKAGE_NAME}` を `Accept: application/vnd.npm.install-v1+json` で取得し、`versions` のキーを返却する。`404` は空の並び、`200`・`404` 以外はステータスを含む `Error` を投げる'
+    scope: public
+    is_async: true
+    args:
+      - name: options
+        type: '{ registry: string; fetchJson: FetchJson }'
+        required: true
+        description: 'registry の URL と、取得する関数（`({ url, headers }) => Promise<{ status: number; body: unknown }>`。本番は `fetch` を包む）'
+    returns:
+      type: Promise<string[]>
+      description: 公開済みのバージョン
+    unit_tests:
+      - name: test_fetch_published_versions
+        case: 正常
+        summary: 応答の `versions` のキーを返却する
+        condition: '`200` で `versions` に `0.0.1`・`0.0.2`'
+        mock: '`fetchJson` を代役にする'
+        expected: '`["0.0.1", "0.0.2"]`。要求の URL が `{registry}/mdmark` で `Accept` を持つ'
+      - name: test_fetch_published_versions_when_not_found
+        case: 正常
+        summary: パッケージが無ければ空にする
+        condition: '`404`'
+        mock: '`fetchJson` を代役にする'
+        expected: '`[]`'
+      - name: test_fetch_published_versions_when_error
+        case: 異常
+        summary: そのほかの応答は投げる
+        condition: '`500`'
+        mock: '`fetchJson` を代役にする'
+        expected: '`500` を含む `Error` を投げる'
+    refs:
+      - IF-950-1#constraints[公開済みの判定]
+      - API-950-1#endpoints[GET /{package}]
+  - name: pickReleaseDistTag
+    title: タグの公開の dist-tag を決める
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: 公開済みのバージョンのうちプレリリースを除いたものの最大より `version` が大きいか、それが無ければ `latest`、それ以外は `previous` を返却する。大小は先頭に `v` を付けて `src/cli/versions.ts` の `compareVersions` で比べ、`v` を付けて `parseVersion` が `undefined` を返却するバージョン（プレリリース）を除く
+    scope: public
+    args:
+      - name: options
+        type: '{ version: string; publishedVersions: readonly string[] }'
+        required: true
+        description: 公開するバージョンと公開済みのバージョン
+    returns:
+      type: '"latest" | "previous"'
+      description: 付ける dist-tag
+    unit_tests:
+      - name: test_pick_release_dist_tag
+        case: 正常
+        summary: 最大より大きいか公開済みが無い場合は latest
+        condition: '`0.0.2` と `[]`、`0.10.0` と `["0.9.0", "0.16.0-develop.gabc1234"]`'
+        mock: なし
+        expected: どちらも `latest`（プレリリースを除き、文字列でなく数で比べる）
+      - name: test_pick_release_dist_tag_when_smaller
+        case: 正常
+        summary: 最大より小さい場合は previous
+        condition: '`0.0.2` と `["0.0.1", "0.0.3"]`'
+        mock: なし
+        expected: '`previous`'
+    refs:
+      - IF-950-1#constraints[dist-tag]
+      - MOD-472-148#
+  - name: writePublishPackage
+    title: 公開用のパッケージを作る
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`outDir` に `distDir` を `dist/`、`licensePath` を `LICENSE` としてコピーし、`name`・`version`・`license: MIT`・`repository`・`files: ["dist", "LICENSE"]` のみを持つ `package.json` を書き出す'
+    scope: public
+    args:
+      - name: options
+        type: '{ distDir: string; licensePath: string; version: string; outDir: string }'
+        required: true
+        description: 取り出した `dist/`・既定のブランチの `LICENSE`・公開するバージョン・書き出し先（空のフォルダ）
+    returns:
+      type: void
+      description: なし
+    unit_tests:
+      - name: test_write_publish_package
+        case: 正常
+        summary: dist と LICENSE と最小の package.json を配置する
+        condition: 入れ子のフォルダを持つ `dist/` と `LICENSE`
+        mock: 一時フォルダ
+        expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` が `dependencies`・`bin`・`scripts` を持たない'
+    refs:
+      - IF-950-1#constraints[公開用のパッケージ]
+  - name: main
+    title: 公開の準備をコマンドで実行する
+    kind: 関数
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`check-target` と `prepare` の 2 つのサブコマンドを持つ
+    description: |-
+      - `check-target --test-registry --tag --version` は `checkPublishTarget` を呼び、失敗なら理由を標準エラーに出して終了コード 1 で終える
+      - `prepare --channel {release|develop} --dist --license --out --registry [--version] [--check-only]` は配布物のバージョンを参照し、`release` は `v{version}` と照合する。`--check-only` は照合のみをし `version=` の行を出す。付けない場合は公開済みかを取得し、公開済みでなければ公開用のパッケージを作り、標準出力に `version=`・`dist_tag=`・`published=` の行を出す（workflow が `GITHUB_OUTPUT` に追記する）
+    scope: internal
+    is_async: true
+    args:
+      - name: argv
+        type: readonly string[]
+        required: true
+        description: '`process.argv.slice(2)`'
+    returns:
+      type: Promise<void>
+      description: なし
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `toNpmVersion`・`readDistVersion` | `--mdmark-version`・バージョン・version | `scripts/build.ts` の `--mdmark-version` の書き込み | 別に新規作成する（既存は書き込みで、読み取りと変換は無い） |
+    | バージョンのタグの構造・バージョンの比較・develop のビルドの解釈 | バージョン・VERSION・compare・develop | `src/cli/versions.ts` の `VERSION_PATTERN`・`parseVersion`・`compareVersions`・`DEVELOP_BUILD_PATTERN`・`isDevelopBuild`・`releaseVersionOf` | 既存を使用する（同じ知識。`scripts/build.ts` も `releaseVersionOf` を import している） |
+    | `checkPublishTarget` | タグ・照合・release | `vscode/scripts/release-check.ts` の `checkReleaseTag` | 別に新規作成する（拡張機能の `vscode-v*` のタグと意味が違う知識で、公開先の入力も持たない） |
+    | `fetchPublishedVersions`・`pickReleaseDistTag`・`writePublishPackage` | npm・registry・dist-tag・package.json | なし | 別に新規作成する |
+tags:
+  - name: action:配布
+    main: true
+  - name: tool:npm
+  - name: topic:配布物
+  - name: topic:バージョン
+  - name: action:照合

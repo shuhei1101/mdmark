@@ -1,0 +1,264 @@
+id: IF-950-1
+visibility: internal
+title: 配布物をnpmへ公開する
+aliases:
+  - .github/workflows/npm-publish.yml
+entry:
+  kind: trigger
+  value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v[0-9]+.[0-9]+.[0-9]+']` と、手動の起動 `workflow_dispatch`）"
+lead: バージョンのタグの `dist/` と既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
+permissions: '`contents: read`・`issues: write`・`id-token: write`'
+idempotent: true
+exclusivity: '全てのタグの実行を直列にし、先に起動した実行が終わるまで待つ（`concurrency` の `group: npm-publish`・`cancel-in-progress: false`）。`dist-tags` を参照してから書き込む判定を、違うタグの実行と競合させない'
+side_effects: 公開先の registry へ、registry に無いバージョンを 1 つ公開し、dist-tag を 1 つ付ける。失敗した場合は失敗の Issue を起票するか、open の失敗の Issue へコメントする。`test_registry` が `none` でない実行は、job の中のテスト用の registry の中身を成果物 `npm-registry-state` に上げ、本物の npm へは公開しない
+request:
+  - name: tag
+    type: 文字列
+    required: false
+    location: argument
+    default: なし（`push` での起動はその push のタグ `github.ref_name`）
+    description: 公開するタグ。そのタグの commit の `dist/` を公開する
+    notes: '`on.workflow_dispatch.inputs.tag` の `type: string`。手動の起動で空なら失敗にする。テストは `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する'
+  - name: version
+    type: 文字列
+    required: false
+    location: argument
+    default: なし（`tag` が `v{X.Y.Z}` ならその `{X.Y.Z}`）
+    description: 公開するバージョン（`{X.Y.Z}`）。配布物の `--mdmark-version` が `v{version}` と一致することを照合する
+    constraints: semver の `{X.Y.Z}`（プレリリースを持たない）
+    notes: '`on.workflow_dispatch.inputs.version` の `type: string`。`tag` が `v{X.Y.Z}` でない場合（テスト用のタグ）に空なら失敗にする'
+  - name: failure_label
+    type: 文字列
+    required: false
+    location: argument
+    default: '`確認:task-planner`'
+    description: 失敗の Issue に付けるラベル。同じ失敗の open の Issue もこのラベルで探す
+    notes: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定する'
+  - name: test_registry
+    type: '`none` / `accept` / `reject`'
+    required: false
+    location: argument
+    default: '`none`'
+    description: 公開先。`none` は本物の npm（`https://registry.npmjs.org/`）、`accept` は job の中で起動する公開を受け付けるテスト用の registry、`reject` は全ての公開を 403 で拒否するテスト用の registry
+    notes: '`on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はリポジトリの中のスクリプトで起動し、外部のライブラリを使用しない'
+  - name: seed_versions
+    type: 文字列
+    required: false
+    location: argument
+    default: なし（テスト用の registry を空で始める）
+    description: '`test_registry` が `none` でない場合に、公開の前にテスト用の registry へ配置するバージョンの並び（`,` 区切り）。最後の値が `dist-tags.latest` になる'
+    example: 0.0.1,0.0.2
+    notes: '`on.workflow_dispatch.inputs.seed_versions` の `type: string`。`test_registry` が `none` の場合に指定すると失敗にする'
+constraints:
+  - item: ランナー
+    constraint: '`ubuntu-latest`'
+  - item: Node と npm
+    constraint: Node 24（`actions/setup-node`）。npm は trusted publishing に対応する 11.5.1 以上にする
+  - item: 取得
+    constraint: 'workflow を動かした ref（既定のブランチ）を `fetch-depth: 0` で取得し、`LICENSE` と公開のスクリプトはここから使用する。公開する `dist/` は `git archive {tag} dist` で一時フォルダへ取り出す'
+  - item: バージョンの照合
+    constraint: 取り出した `dist/index.css` の `--mdmark-version` が `v{version}` と一致しなければ、公開せずに失敗にする。`version` が semver の `{X.Y.Z}` でなければ失敗にする
+  - item: 公開用のパッケージ
+    constraint: '一時フォルダに、取り出した `dist/` と既定のブランチの `LICENSE` と、`name: mdmark`・`version`・`license: MIT`・`repository`・`files: [dist, LICENSE]` のみを持つ `package.json` を配置する。`dependencies`・`bin`・`scripts` を持たせない'
+    notes: 作るスクリプトの名前と置き場所はモジュール構成で決める
+  - item: 公開済みの判定
+    constraint: 公開先の `GET /mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする
+    decided_by: API-950-1#endpoints[GET /{package}]
+  - item: dist-tag
+    constraint: 公開先の `versions` のうちプレリリースを除いたバージョンの semver の最大より `version` が大きいか、プレリリースを除いたバージョンが無ければ `latest`、それ以外は `previous` で公開する（`npm publish --tag {dist-tag}`）
+    decided_by: API-950-1#endpoints[PUT /{package}]
+    notes: '`npm publish` は dist-tag を省くと `latest` を付けるため、小さいバージョンにも別の dist-tag を指定する'
+  - item: 認証
+    constraint: '`test_registry` が `none` の場合は、npm の trusted publishing（GitHub Actions の OIDC。`id-token: write`）で公開する。リポジトリの secret `NPM_TOKEN` があれば、step の `env` の `NODE_AUTH_TOKEN` に指定し、trusted publishing を登録する前の公開に使用する'
+    notes: trusted publishing は registry にパッケージがある後でのみ登録できるため、最初の公開（既存のタグの公開）はトークンで行い、登録した後に secret を削除する
+  - item: 失敗の通知
+    constraint: '取得・公開先とタグの検証・照合・公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `npm への公開が失敗した（{tag}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・タグ・`version`・配布物の `--mdmark-version`・失敗した step の名前を持つ'
+  - item: テスト用の registry の成果物
+    constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
+  - item: 入力の受け取り方
+    constraint: '`inputs.*` と `github.ref_name` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.* }}` を `run` に直接記載しない'
+  - item: lint
+    constraint: actionlint で検査し、指摘が 0 件
+  - item: 公開先とタグの検証
+    constraint: タグの `dist/` を取り出す前に、`test_registry` が `none` で、`tag` が `v{X.Y.Z}` の形式でないか `v{version}` と一致しなければ、取り出しも公開もせずに失敗にする
+    notes: テスト用のタグを、`test_registry` の指定漏れで本物の npm へ公開しないため
+overall_flow: |-
+  <!-- map -->
+
+  ```mermaid
+  flowchart TD
+    s([タグの push か workflow_dispatch で起動])
+    subgraph publish
+      a[既定のブランチを取得する]
+      n[Node と npm を入れる]
+      i[公開先とタグを検証する]
+      t[テスト用の registry を起動する]
+      x[タグの dist を取り出す]
+      v[バージョンを照合する]
+      q[公開済みかを確認する]
+      p[公開用のパッケージを作って公開する]
+      u[テスト用の registry の中身を上げる]
+      f[失敗の Issue を起票するかコメントする]
+    end
+    s --> a --> n --> i --> t --> x --> v
+    v -- 一致 --> q
+    q -- 公開済み --> ok([成功])
+    q -- 無い --> p --> ok
+    i & v & p -->|"失敗（if: failure()）"| f --> ng([失敗])
+    ok & ng -.->|"test_registry が none でない"| u
+  ```
+
+  <!-- /map -->
+flows:
+  - name: 正常系
+    summary: 空の registry へ、タグのバージョンを `latest` で公開する
+    setup:
+      - name: Mock
+        description: '`test_registry: accept`（`seed_versions` を省き、空の registry で始める）にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: 既定のブランチの commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグ `e2e-npm-{連番}` を打つ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -- 一致 --> q[公開済みかを確認する]
+        q -- 無い --> p[公開用のパッケージを作って公開する] --> u[テスト用の registry の中身を上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - 成果物 `npm-registry-state` の `dist-tags.latest` が `0.0.2` で、`versions` が `0.0.2` のみ
+      - '`0.0.2` のファイルの一覧が、タグの `dist/` のファイルと `LICENSE`・`package.json` のみ'
+      - 失敗の Issue が起票されない
+  - name: 正常系（小さいバージョンを公開する）
+    summary: registry の最大より小さいバージョンを、`latest` を動かさずに `previous` で公開する
+    setup:
+      - name: Mock
+        description: '`test_registry: accept`・`seed_versions: 0.0.1,0.0.3` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: '`LICENSE` を持たない commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグを打つ'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -- 一致 --> q[公開済みかを確認する]
+        q -- 無い --> p[公開用のパッケージを作って公開する] --> u[テスト用の registry の中身を上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - 成果物の `dist-tags.latest` が `0.0.3` のままで、`dist-tags.previous` が `0.0.2`
+      - '`0.0.2` のファイルの一覧に、既定のブランチの `LICENSE` がある'
+  - name: 正常系（公開済み）
+    summary: registry に同じバージョンがあれば、公開せずに成功で終える
+    setup:
+      - name: Mock
+        description: '`test_registry: accept`・`seed_versions: 0.0.2` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: 正常系と同じテスト用のタグ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -- 一致 --> q[公開済みかを確認する]
+        q -- 公開済み --> u[テスト用の registry の中身を上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - step「公開用のパッケージを作って公開する」の結論が `skipped`
+      - 成果物の `0.0.2` の中身と `dist-tags` が、`seed_versions` で配置したものと同じ
+  - name: 異常系（バージョンが合わない・failure）
+    summary: 配布物の `--mdmark-version` が `v{version}` と合わなければ、公開せずに失敗の Issue を起票する
+    setup:
+      - name: Mock
+        description: '`test_registry: accept` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: develop のビルド（`v0.0.2+develop.{短縮 SHA}`）の `dist/` を持つテスト用のタグ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -->|"失敗（if: failure()）"| f[失敗の Issue を起票するかコメントする] --> u[テスト用の registry の中身を上げる] --> e([失敗])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `failure`
+      - 成果物の `versions` に `0.0.2` が無い
+      - テスト用のラベルとタイトル `npm への公開が失敗した（{テスト用のタグ}）` の Issue が 1 件起票され、本文に失敗した実行の URL・タグ・`0.0.2`・配布物の `--mdmark-version` がある
+  - name: 異常系（公開が拒否される・failure）
+    summary: registry が公開を拒否したら、失敗の Issue を起票する
+    setup:
+      - name: Mock
+        description: '`test_registry: reject` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: 正常系と同じテスト用のタグ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する] --> t[テスト用の registry を起動する] --> x[タグの dist を取り出す] --> v[バージョンを照合する]
+        v -- 一致 --> q[公開済みかを確認する]
+        q -- 無い --> p[公開用のパッケージを作って公開する]
+        p -->|"失敗（if: failure()）"| f[失敗の Issue を起票するかコメントする] --> u[テスト用の registry の中身を上げる] --> e([失敗])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `failure`
+      - 成果物の `versions` に `0.0.2` が無い
+      - テスト用のラベルの失敗の Issue の本文に、失敗した実行の URL とタグと「公開用のパッケージを作って公開する」がある
+  - name: 異常系（テスト用のタグを本物の npm へ向ける・failure）
+    summary: '`test_registry` を省いてテスト用のタグで起動すると、取り出しも公開もせずに失敗の Issue を起票する'
+    setup:
+      - name: Mock
+        description: '`test_registry` を省いて（`none`）、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+      - name: ブランチ
+        description: 正常系と同じテスト用のタグ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([workflow_dispatch で起動]) --> a[既定のブランチを取得する] --> n[Node と npm を入れる] --> i[公開先とタグを検証する]
+        i -->|"失敗（if: failure()）"| f[失敗の Issue を起票するかコメントする] --> e([失敗])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `failure`
+      - step「タグの dist を取り出す」と「公開用のパッケージを作って公開する」の結論が `skipped`
+      - テスト用のラベルの失敗の Issue の本文に、失敗した実行の URL とタグと「公開先とタグを検証する」がある
+notes:
+  確認の方法: 'フローは、単一ユースケース『配布物をnpmへ公開する』の E2E と同じく、テスト用のタグとテスト用のラベルを用意して手動で起動して確認する。本物の npm（`test_registry: none`）での公開は、反映作業の既存のタグの公開で確認する。テスト用のタグとラベルは確認の後に削除する'
+callers:
+  - SC-950-1#scenarios[正常シナリオ]
+  - SC-950-1#scenarios[正常シナリオ（既存のタグを手動で公開する）]
+  - SC-950-1#scenarios[正常シナリオ（同じバージョンが公開済み）]
+  - SC-950-1#scenarios[異常シナリオ（配布物のバージョンがタグと合わない）]
+  - SC-950-1#scenarios[異常シナリオ（公開が失敗する）]
+refs:
+  - API-950-1#
+  - IF-805-1#
+tags:
+  - name: topic:配布物
+    main: true
+  - name: topic:ci
+  - name: tool:github
+  - name: tool:npm
+  - name: action:配布
+  - name: topic:バージョン
+  - name: topic:通知

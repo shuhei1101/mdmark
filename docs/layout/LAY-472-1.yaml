@@ -135,6 +135,12 @@ entries:
           - type: file
             name: vscode-release.yml
             contents: '`vscode-v*` のタグで .vsix を作り Release に添えるワークフロー'
+          - type: file
+            name: develop-dist.yml
+            contents: develop への push で配布物を再作成して commit し、jsDelivr のキャッシュを削除して、develop のビルドを npm へプレリリースとして公開するワークフロー
+          - type: file
+            name: npm-publish.yml
+            contents: '`v{X.Y.Z}` のタグの `dist/` を npm パッケージ `mdmark` として公開するワークフロー'
   - type: folder
     name: .storybook
     contents: 部品を確認する Storybook の設定と、ストーリーに適用するデコレータ
@@ -926,6 +932,16 @@ entries:
         content_types:
           - script
           - claude_plugin
+      - type: file
+        name: npm-package.ts
+        contents: npm への公開の準備（npm のバージョンと dist-tag の決定・公開先とタグの検証・公開用のパッケージの作成）
+        content_types:
+          - script
+      - type: file
+        name: fake-npm-registry.ts
+        contents: npm への公開の workflow をテストで動かす際に起動するテスト用の registry
+        content_types:
+          - script
   - type: folder
     name: src
     contents: ライブラリ本体・CLI・Claude Code プラグインのフックのコード。記法は機能ごとのフォルダに分け、直下は公開関数の起点と、複数のフォルダが使用する処理

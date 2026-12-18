@@ -47,9 +47,9 @@ endpoints:
   - name: GET /npm/{package}@{version}/{file}
     method: GET
     path: /npm/{package}@{version}/{file}
-    summary: npm のパッケージのバージョンを固定したファイルを配る（色分けのライブラリ）
+    summary: npm のパッケージのバージョンを固定したファイルを配る（色分けのライブラリと mdmark の配布物）
     idempotent: true
-    description: '`mount` が色分けの対象のコードブロックを持つ文書を描いた後に、`@highlightjs/cdn-assets` の `es/core.min.js` と `es/languages/{言語}.min.js` を `import()` で読み込む。CLI の書き出しも同じ URL から読み込んで埋める。`/+esm` は使用しない。応答は `application/javascript` と `access-control-allow-origin: *` を持つ'
+    description: '`mount` が色分けの対象のコードブロックを持つ文書を描いた後に、`@highlightjs/cdn-assets` の `es/core.min.js` と `es/languages/{言語}.min.js` を `import()` で読み込む。CLI の書き出しも同じ URL から読み込んで埋める。`/+esm` は使用しない。応答は `application/javascript` と `access-control-allow-origin: *` を持つ。利用側のページは mdmark の配布物を `/npm/mdmark@{完全なバージョン}/dist/{ファイル}` で読み込む。完全なバージョンは中身が変わらず、`latest` とバージョンの範囲は最大 7 日キャッシュされるため、利用側は完全なバージョンでのみ取得し、最新は npm の registry の `dist-tags` で決める。上限はパッケージの大きさで判定し、gh のようなリポジトリ全体の大きさの影響を受けない'
     request:
       - name: package
         type: string
@@ -75,6 +75,8 @@ endpoints:
         condition: パッケージのそのバージョンにファイルがある
       - code: '404'
         condition: パッケージ・バージョン・ファイルのどれかが無い
+    refs:
+      - API-950-1#endpoints[GET /{package}]
   - name: GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）
     method: GET
     path: /gh/{user}/{repo}@{version}/{file}

@@ -53,7 +53,9 @@ items:
 - page: IF-834-1.ts.yaml
   summary: アプリの画面が、文書をまたいだコメントを指定して一覧を描き、選択・操作・箇所への移動・修正・削除をイベントで受け取る（<mdmark-comment-list>）
 - page: IF-805-1.yaml
-  summary: develop への push か手動の起動で配布物を再作成して commit し、jsDelivr の @develop のキャッシュを削除し、失敗したら Issue を起票する（develop-dist.yml）
+  summary: develop への push か手動の起動で配布物を再作成して commit し、jsDelivr の @develop のキャッシュを削除し、npm へプレリリースを公開し、失敗したら Issue を起票する（develop-dist.yml）
+- page: IF-950-1.yaml
+  summary: バージョンのタグの push か手動の起動でタグの配布物を npm へ公開し、失敗したら Issue を起票する（npm-publish.yml）
 - page: IF-472-27.ts.yaml
   summary: 利用側のページが、自分の要素と読み込みと保存の関数を指定し、要素の中の選んだ箇所にコメントを付ける（mountComments）
 - page: IF-472-36.ts.yaml

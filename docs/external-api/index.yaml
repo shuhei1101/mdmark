@@ -4,3 +4,5 @@ items:
   summary: GitHub のリポジトリのバージョンのタグが指すファイルの配信
 - page: API-472-1.yaml
   summary: リポジトリのタグの一覧の取得
+- page: API-950-1.yaml
+  summary: npm のパッケージのバージョンの公開・dist-tag の付け替えと、バージョンの一覧と dist-tags の取得を受け持つ npm の registry

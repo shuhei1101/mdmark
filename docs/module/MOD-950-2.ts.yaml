@@ -1,0 +1,101 @@
+id: MOD-950-2
+visibility: internal
+title: ライブラリ本体 / ビルド / fake-npm-registry.ts
+lead: workflow の job の中で起動するテスト用の npm の registry を受け持ち、npm への公開の E2E の代役を変える際に参照する。
+test_files:
+  - tests/unit/scripts/fake-npm-registry.test.ts
+functions:
+  - name: createFakeRegistry
+    title: テスト用の registry を作る
+    kind: 関数
+    container: scripts/fake-npm-registry.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`GET /{パッケージ}` と `PUT /{パッケージ}` を受ける HTTP サーバーを作る。`GET` はパッケージがあれば `versions`・`dist-tags` を持つ JSON、無ければ `404`。`PUT` は `mode` が `reject` なら `403`、`accept` なら公開済みのバージョンを `403`、それ以外を `versions`・`dist-tags`・添付の tarball として保存する'
+    description: 保存するたびに `stateDir` へ `registry.json`（`GET` と同じ本文）と `files.json`（バージョンごとの tarball のファイルの一覧）を書き出し、workflow はこのフォルダを成果物 `npm-registry-state` に上げる。認証は検査しない
+    scope: public
+    args:
+      - name: options
+        type: '{ mode: "accept" | "reject"; stateDir: string }'
+        required: true
+        description: 公開を受け付けるかと、状態を書き出すフォルダ
+    returns:
+      type: Server
+      description: 待ち受けを始めていない `node:http` のサーバー
+    unit_tests:
+      - name: test_fake_registry_publish
+        case: 正常
+        summary: npm publish と同じ本文の PUT を保存し GET で返却する
+        condition: '`accept` で、`0.0.2` を dist-tag `latest` で PUT した後に GET'
+        mock: 一時フォルダと 127.0.0.1 の空きポート
+        expected: GET が `200` で `versions` に `0.0.2`、`dist-tags.latest` が `0.0.2`。`files.json` に tarball のファイルの一覧がある
+      - name: test_fake_registry_when_not_found
+        case: 正常
+        summary: 空の registry は 404
+        condition: 何も配置していない状態で GET
+        mock: 同上
+        expected: '`404`'
+      - name: test_fake_registry_when_reject
+        case: 異常
+        summary: reject は全ての PUT を拒否する
+        condition: '`reject` で PUT'
+        mock: 同上
+        expected: '`403` で、GET が `404` のまま'
+      - name: test_fake_registry_when_already_published
+        case: 異常
+        summary: 公開済みのバージョンの PUT を拒否する
+        condition: '`accept` で同じバージョンを 2 回 PUT'
+        mock: 同上
+        expected: 2 回目が `403` で、中身が 1 回目のまま
+    refs:
+      - IF-950-1#constraints[テスト用の registry の成果物]
+      - API-950-1#endpoints[GET /{package}]
+      - API-950-1#endpoints[PUT /{package}]
+  - name: seedVersions
+    title: テスト用の registry にバージョンを配置する
+    kind: 関数
+    container: scripts/fake-npm-registry.ts
+    usecase: 配布物をnpmへ公開する
+    summary: 中身を持たないバージョンを並びの順に配置し、最後のバージョンを `dist-tags.latest` にする
+    scope: public
+    args:
+      - name: options
+        type: '{ stateDir: string; versions: readonly string[] }'
+        required: true
+        description: 状態のフォルダと、workflow の入力 `seed_versions` を `,` で分けた並び
+    returns:
+      type: void
+      description: なし
+    unit_tests:
+      - name: test_seed_versions
+        case: 正常
+        summary: 最後の値を latest にする
+        condition: '`["0.0.1", "0.0.3"]`'
+        mock: 一時フォルダ
+        expected: '`registry.json` の `versions` が 2 つで、`dist-tags.latest` が `0.0.3`'
+  - name: main
+    title: テスト用の registry をコマンドで起動する
+    kind: 関数
+    container: scripts/fake-npm-registry.ts
+    usecase: 配布物をnpmへ公開する
+    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`--mode --port --state-dir [--seed]` を受け、`seedVersions` の後に 127.0.0.1 の `port` で待ち受ける。workflow はこれをバックグラウンドで起動し、応答するまで待つ
+    scope: internal
+    is_async: true
+    args:
+      - name: argv
+        type: readonly string[]
+        required: true
+        description: '`process.argv.slice(2)`'
+    returns:
+      type: Promise<void>
+      description: なし
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createFakeRegistry`・`seedVersions` | 代役・stub・createServer・registry | `vscode/tests/integration/stub-server.ts` の `createStubServer`、`tests/integration/cli.ts` の代役の配信 | 別に新規作成する（どちらも配布物・タグ一覧を配る代役で、npm の公開を受ける役割と入出力が違う。workflow が実行するため `tests/` でなく `scripts/` に配置する） |
+tags:
+  - name: topic:ci
+    main: true
+  - name: tool:npm
+  - name: action:配布
+  - name: topic:配布物

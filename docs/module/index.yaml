@@ -32,6 +32,12 @@ items:
   summary: ライブラリ本体 / 部品の描画 / mermaid-fixtures.ts
 - page: MOD-472-168.ts.yaml
   summary: ライブラリ本体 / ビルド / migrations.ts
+- page: MOD-950-1.ts.yaml
+  summary: ライブラリ本体 / ビルド / npm-package.ts
+- page: MOD-950-2.ts.yaml
+  summary: ライブラリ本体 / ビルド / fake-npm-registry.ts
+- page: MOD-950-3.yml.yaml
+  summary: ライブラリ本体 / ビルド / npm-publish.yml
 - page: MOD-472-340.ts.yaml
   summary: ライブラリ本体 / 部品の描画 / storybook-render.ts
 - page: MOD-472-119.ts.yaml

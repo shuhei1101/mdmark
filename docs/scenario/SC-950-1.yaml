@@ -1,0 +1,178 @@
+id: SC-950-1
+visibility: internal
+title: 配布物をnpmへ公開する
+lead: 開発者がバージョンのタグを push すると、GitHub Actions がそのタグの配布物のみを npm パッケージ `mdmark` のバージョンとして公開する。公開を始める前の既存のタグも、手動で起動して 1 つずつ公開できる。
+test_file: tests/e2e/単一ユースケース/配布物をnpmへ公開する.spec.ts
+primary_actor: mdmark の開発者
+stakeholders:
+  - name: mdmark の開発者
+    interest: タグを打つのみで、そのバージョンの配布物が npm から取得できるようになる。失敗に気づける
+  - name: npm から読み込む利用側（MindStella など）
+    interest: 完全なバージョンを指定した jsDelivr の npm の URL で、そのタグの配布物を取得できる。registry の `dist-tags.latest` で最新のタグのバージョンを決められる
+  - name: task-planner
+    interest: 失敗を Issue で受け取り、対応を計画できる
+trigger: 開発者が `v{X.Y.Z}` のタグを push するか、公開するタグを指定して workflow を手動で起動する
+preconditions:
+  - 既定のブランチに、タグの公開の workflow が入っている
+  - リポジトリに npm へパッケージ `mdmark` を公開する認証が登録されている
+  - タグの commit の `dist/` が、そのタグのバージョンでビルドした配布物になっている
+  - リポジトリに `確認:task-planner` のラベルがある
+success_guarantee: registry の `mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と、workflow を動かした既定のブランチの `LICENSE` のみで、`dist/` の中の相対パスはリポジトリと同じ。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
+minimal_guarantee: 公開が失敗した場合は、registry に中身の欠けたバージョンも、タグと違うバージョンも残らず、`dist-tags.latest` も変わらない。失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件のみ open になる。
+scenarios:
+  - name: 正常シナリオ
+    setup:
+      - name: 公開するタグ
+        description: テスト用の registry に無いバージョンのテスト用のタグ。名前はタグの push のトリガー（`v[0-9]+.[0-9]+.[0-9]+`）に該当しないもの（例 `e2e-npm-{連番}`）にする。タグの commit の `dist/` はそのバージョンでビルドしたもの
+        notes: テスト用の registry には、そのタグより小さいバージョンが 1 つ公開済みで `dist-tags.latest` になっている
+      - name: Mock
+        description: workflow を、テスト用のタグとテスト用の registry を入力にして手動で起動し、npm の registry をテスト用の registry に差し替える。jsDelivr の取得は、テスト用の registry のパッケージの中身を同じパスで返却する手元の配信で代役にする
+        notes: 本物の npm へは公開しない（公開したバージョンは同じ番号で公開し直せないため）。E2E ではタグを push しない。タグの push は入力を既定にして同じジョブを動かす。入力の名前と既定、テスト用のタグと公開するバージョンの照合の方法はインターフェース定義で決める
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as npm の registry
+        participant C as jsDelivr
+        D->>GA: テスト用のタグと registry を指定して workflow を手動で起動する
+        GA->>GA: タグの dist/ と既定のブランチの LICENSE から公開用のパッケージを作る
+        GA->>R: バージョン {X.Y.Z} を公開する
+        R-->>GA: 公開を受け付ける
+        GA->>R: dist-tag latest を {X.Y.Z} にする
+        D->>C: mdmark@{X.Y.Z}/dist/index.js を要求する
+        C-->>D: タグの commit の dist/index.js
+      ```
+
+      <!-- /map -->
+    expected:
+      - テスト用の registry の `mdmark` にタグのバージョンがあり、`dist-tags.latest` がそのバージョン
+      - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイルと、既定のブランチの `LICENSE` と `package.json` のみ
+      - '`mdmark@{バージョン}/dist/index.js` が、タグの commit の `dist/index.js` と同じ内容を返却する'
+      - 失敗の Issue は起票されない
+    test: test_normal
+  - name: 正常シナリオ（既存のタグを手動で公開する）
+    setup:
+      - name: 既存のタグ
+        description: テスト用の registry に無い、`dist-tags.latest` のバージョンより小さいバージョンのテスト用のタグ。`LICENSE` を持たない commit（`v0.8.0` 以前と同じ状態）に打つ
+      - name: Mock
+        description: 正常シナリオと同じテスト用の registry
+        notes: workflow を、公開するタグを入力にして手動で起動する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as npm の registry
+        D->>GA: 既存のタグを指定して workflow を手動で起動する
+        GA->>GA: 指定したタグの dist/ と既定のブランチの LICENSE から公開用のパッケージを作る
+        GA->>R: タグのバージョンを公開する
+        R-->>GA: 公開を受け付ける
+        GA-->>D: dist-tag latest は動かさずに成功で終える
+      ```
+
+      <!-- /map -->
+    expected:
+      - テスト用の registry に、指定したタグのバージョンがある
+      - '`dist-tags.latest` が、起動の前と同じバージョンのまま'
+      - 失敗の Issue は起票されない
+    test: test_normal_when_existing_tag_dispatched
+  - name: 正常シナリオ（同じバージョンが公開済み）
+    setup:
+      - name: 公開済みのタグ
+        description: 正常シナリオで公開したタグ
+      - name: Mock
+        description: 正常シナリオと同じテスト用の registry
+        notes: workflow を、同じタグを入力にしてもう一度手動で起動する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as npm の registry
+        D->>GA: 公開済みのタグを指定して workflow を手動で起動する
+        GA->>R: タグのバージョンがあるかを問い合わせる
+        R-->>GA: 公開済み
+        GA-->>D: 公開せずに成功で終える
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行が成功で終わる
+      - テスト用の registry のそのバージョンの中身と `dist-tags` が、起動の前と同じ
+      - 失敗の Issue は起票されない
+    test: test_normal_when_already_published
+  - name: 異常シナリオ（配布物のバージョンがタグと合わない）
+    setup:
+      - name: 配布物の合わないタグ
+        description: テスト用のタグ（正常シナリオと同じく `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前）で、タグの commit の `dist/` が別のバージョン（develop のビルドなど）でビルドされたもの
+      - name: Mock
+        description: workflow を、テスト用のタグ・テスト用のラベル・テスト用の registry を入力にして手動で起動する
+        notes: 共有の `確認:task-planner` の Issue を起票しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant GH as GitHub
+        D->>GA: テスト用のタグとラベルを指定して workflow を手動で起動する
+        GA->>GA: 配布物のバージョンがタグと合わない
+        GA->>GH: 失敗した実行の URL を持つ Issue を指定したラベルを付けて起票する
+        GH-->>D: 対応を依頼する Issue
+      ```
+
+      <!-- /map -->
+    expected:
+      - テスト用の registry にそのタグのバージョンが無い
+      - 指定したラベルを付けた Issue が 1 件起票され、本文に失敗した実行の URL・タグ・配布物のバージョンがある
+      - workflow の実行が失敗で終わる
+    test: test_error_when_version_mismatch
+  - name: 異常シナリオ（公開が失敗する）
+    setup:
+      - name: 公開するタグ
+        description: テスト用の registry に無いバージョンのテスト用のタグ（正常シナリオと同じく `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前）
+      - name: Mock
+        description: workflow を、テスト用のタグ・テスト用のラベルと、公開を拒否するテスト用の registry を入力にして手動で起動する
+        notes: 失敗の Issue が open のままもう一度起動すると、起票せずに open の Issue へコメントする
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant R as 公開を拒否する registry
+        participant GH as GitHub
+        D->>GA: テスト用のタグ・ラベル・registry を指定して workflow を手動で起動する
+        GA->>R: タグのバージョンを公開する
+        R-->>GA: 拒否
+        GA->>GH: 失敗した実行の URL を持つ Issue を指定したラベルを付けて起票する
+      ```
+
+      <!-- /map -->
+    expected:
+      - registry にそのタグのバージョンが無く、`dist-tags.latest` が起動の前と同じ
+      - 指定したラベルを付けた Issue が 1 件起票され、本文に失敗した実行の URL とタグがある
+      - workflow の実行が失敗で終わる
+    test: test_error_when_publish_failed
+notes:
+  適用した観点: ユースケース要件の観点『新規』のうち、一意性（同じバージョンは公開し直せない）・送信時の検証（配布物のバージョンとタグの照合）・二重送信の防止（公開済みなら公開しない）・作成権限（公開の認証）・失敗時のフィードバック（失敗の Issue）を適用した。
+refs:
+  - SC-805-2#
+  - SC-472-28#
+tags:
+  - name: topic:配布物
+    main: true
+  - name: topic:ci
+  - name: action:配布
+  - name: tool:npm
+  - name: topic:バージョン
+  - name: topic:通知

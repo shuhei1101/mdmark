@@ -30,6 +30,12 @@ files:
     related:
       - to: MOD-472-167
         type: implements
+  - path: fake-npm-registry.ts
+    description: モジュール構成『ライブラリ本体 / ビルド / fake-npm-registry.ts』の、npm への公開の workflow がテストで起動するテスト用の registry を受け持つ。npm への公開の E2E の代役を変えるときに参照する。
+    tags: [topic:ci, tool:npm, action:配布]
+    related:
+      - to: MOD-950-2
+        type: implements
   - path: eslint.ts
     description: モジュール構成『ライブラリ本体 / 検査』のうち「tools/eslint/ の ESLint が無ければ入れてから起動する」を受け持つ。Webview の ESLint の起動を変えるときに参照する。
     tags: [tool:eslint, topic:lint]
@@ -47,6 +53,12 @@ files:
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-168
+        type: implements
+  - path: npm-package.ts
+    description: モジュール構成『ライブラリ本体 / ビルド / npm-package.ts』の、配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持つ。npm への公開の判定やパッケージの中身を変えるときに参照する。
+    tags: [action:配布, tool:npm, topic:配布物, topic:バージョン]
+    related:
+      - to: MOD-950-1
         type: implements
   - path: storybook-render.ts
     description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「描画のインターフェース（部品の HTML と CSS を返却する HTTP サーバー）」を受け持つ。Storybook で部品を確認する仕組みを変えるときに参照する。
