@@ -29,3 +29,36 @@
 | --- | --- | --- |
 | モジュール構成設計 | `03004748..216b76c7` | - |
 | モジュール構成設計 | `574624e1..a2a88dc0` | レビューの指摘の修正（LIB-472-1 の制限の測定記録） |
+| モジュール構成設計 | `a88931d4..dbac28b7` | 実装で判明した ESLint の例外の対象の誤り（`.tsx` は複雑さと記載方法のまとまりの対象外でパーサーが当たらない）の修正 |
+
+## テスト結果
+
+### 単体
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/unit/src/mdmark-style/reply.test.ts` | 全実行 | 変更 | ✓ | `renderReply` を `($, e, next)` で呼ぶ<br>`テスト結果/20261218133258_a88931d4_単体テスト.log` |
+| `tests/unit/src/mdmark-style/user-message.test.ts` | 全実行 | 変更 | ✓ | `renderUserMessage` を `($, e, next)` で呼ぶ |
+| `tests/unit/src/mdmark-style/terms.test.ts` | 全実行 | 変更 | ✓ | `loadGlossary` を `($, options)` で呼ぶ |
+| `tests/unit/scripts/test-mdmark-style.test.ts` | 全実行 | 変更 | ✓ | `test_stage_plugin_tests` に、フォルダの外部の import 先をまとめることの確認を追加 |
+| 単体テストの全件（ランナー） | 全実行 | 実行のみ | ✓ | 359 ファイル・3372 件 pass（[実行](https://github.com/shuhei1101/mdmark/actions/runs/50225016369)）<br>Red のログ: `テスト結果/20261218132746_ebd78da5_単体テスト.log` |
+
+### 結合テストの実行範囲
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/library/LIB-472-1.yaml`・`docs/module/*.yaml`・`docs/pr/949/**`・`docs/pr/files.yml` | R7（文書のみ。実行に影響しない） | - | - |
+| `tests/unit/**` | R7（単体テストのみ） | - | - |
+| `tools/eslint/eslint.config.js` | R7（lint の設定のみ） | - | - |
+| `src/mdmark-style/*.ts(x)` | R7（ビルドした `mdmark-style/hooks/mod/mod.js` を読み込むのは mod の結合テストのみ。Vitest の結合テストは `src/mdmark-style/` を参照しない） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+| `scripts/test-mdmark-style.ts` | R7（mod の結合テストを並べて実行するコマンド） | `tests/integration/ClaudeCodeプラグイン/mdmark-style/`（`npm run test:mdmark-style`） | - |
+
+### 結合
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/integration/ClaudeCodeプラグイン/mdmark-style/` | 全実行 | 実行のみ | ✓ | `claude plugin validate` が通り（plugin directory の提出の検査の 2 件は対象外の注意で、終了コード 0）、4 ファイル・31 件 pass<br>`テスト結果/20261218133258_a88931d4_結合テスト.log` |
+
+### lint
+
+全件 pass（`テスト結果/20261218133258_07551cd7_lint.log`）。Biome の info 1 件は作業 PR が変えていない `tests/unit/src/map/band.browser.test.ts`。
