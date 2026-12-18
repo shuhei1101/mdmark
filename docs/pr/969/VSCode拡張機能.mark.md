@@ -26,6 +26,12 @@
 | Storybook のモック | MSW のハンドラとストーリーの URL を npm の URL にする | - |
 | バージョン | `vscode/package.json` の `version` を上げる | knowledge の規約『VS Code 拡張機能の配布』。`vscode-v*` のタグで CI が公開する |
 
+## 設計書の確定コミット
+
+| 工程 | 範囲 | 補足 |
+| --- | --- | --- |
+| 単一ユースケース設計 | `ec3a8b3c..0d697782` | - |
+
 ## テスト結果
 
 未実施
