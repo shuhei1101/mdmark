@@ -2,7 +2,7 @@ import { delay, type HttpHandler, HttpResponse, http } from "msw";
 
 /** jsDelivr の mdmark の配布物の `index.js`（バージョンを問わない） */
 export const DIST_JS_PATTERN =
-  "https://cdn.jsdelivr.net/gh/shuhei1101/*/dist/index.js";
+  "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@*/dist/index.js";
 
 /** 応答の種類 */
 export type DistHeadKind = "ok" | "versionMissing" | "offline" | "slow";
