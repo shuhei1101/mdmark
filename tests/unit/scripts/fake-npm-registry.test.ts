@@ -52,6 +52,9 @@ const listen = async (server: Server): Promise<string> => {
   return `http://127.0.0.1:${String(address.port)}`;
 };
 
+/** 公開するパッケージ名 */
+const PACKAGE = "@shuhei_nishikawa/mdmark";
+
 /** `npm publish` が送信するのと同じ構造の本文を、`dist/index.js` を持つ tarball から作る */
 const makePublishBody = async ({
   version,
@@ -65,20 +68,22 @@ const makePublishBody = async ({
   await writeFile(join(packageDir, "dist", "index.js"), "export {};\n");
   await writeFile(
     join(packageDir, "package.json"),
-    JSON.stringify({ name: "mdmark", version }),
+    JSON.stringify({ name: PACKAGE, version }),
   );
   const tarball = join(workDir, `mdmark-${version}.tgz`);
   await run("tar", ["-czf", tarball, "-C", workDir, "package"]);
   const data = await readFile(tarball);
   return JSON.stringify({
-    _id: "mdmark",
-    name: "mdmark",
+    _id: PACKAGE,
+    name: PACKAGE,
     "dist-tags": { latest: version },
     versions: {
       [version]: {
-        name: "mdmark",
+        name: PACKAGE,
         version,
-        dist: { tarball: `http://127.0.0.1/mdmark/-/mdmark-${version}.tgz` },
+        dist: {
+          tarball: `http://127.0.0.1/${PACKAGE}/-/mdmark-${version}.tgz`,
+        },
       },
     },
     _attachments: {
@@ -93,7 +98,7 @@ const makePublishBody = async ({
 
 /** パッケージを PUT する */
 const putPackage = ({ url, body }: { url: string; body: string }) =>
-  fetch(`${url}/mdmark`, {
+  fetch(`${url}/${encodeURIComponent(PACKAGE)}`, {
     method: "PUT",
     headers: {
       "content-type": "application/json",
@@ -114,7 +119,7 @@ test("test_fake_registry_publish", async () => {
   });
   // 実行
   const put = await putPackage({ url, body });
-  const get = await fetch(`${url}/mdmark`);
+  const get = await fetch(`${url}/${PACKAGE}`);
   // 検証
   expect(put.status).toBe(200);
   expect(get.status).toBe(200);
@@ -141,7 +146,7 @@ test("test_fake_registry_when_not_found", async () => {
     createFakeRegistry({ mode: "accept", stateDir: await makeTempDir() }),
   );
   // 実行
-  const response = await fetch(`${url}/mdmark`);
+  const response = await fetch(`${url}/${PACKAGE}`);
   // 検証
   expect(response.status).toBe(404);
 });
@@ -159,7 +164,7 @@ test("test_fake_registry_when_reject", async () => {
   });
   // 実行
   const put = await putPackage({ url, body });
-  const get = await fetch(`${url}/mdmark`);
+  const get = await fetch(`${url}/${PACKAGE}`);
   // 検証
   expect(put.status).toBe(403);
   expect(get.status).toBe(404);
@@ -196,7 +201,10 @@ test("test_seed_versions", async () => {
   const registryJson: unknown = JSON.parse(
     await readFile(join(stateDir, "registry.json"), "utf8"),
   );
-  expect(registryJson).toMatchObject({ "dist-tags": { latest: "0.0.3" } });
+  expect(registryJson).toMatchObject({
+    name: PACKAGE,
+    "dist-tags": { latest: "0.0.3" },
+  });
   expect(
     Object.keys(recordAt({ value: registryJson, path: ["versions"] })),
   ).toEqual(["0.0.1", "0.0.3"]);

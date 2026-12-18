@@ -6,7 +6,7 @@ version:
   api_version: バージョンなし（URL にバージョンを持たない）
   checked_on: '2026-12-18'
 auth:
-  method: 取得は認証なし。公開と dist-tag の付け替えは npm の認証（方式はインターフェース定義設計で決める）
+  method: 取得は認証なし。公開と dist-tag の付け替えは npm の認証（trusted publishing の OIDC か、Bypass 2FA を有効にした Granular Access Token。使い分けは [配布物をnpmへ公開する](id:IF-950-1) の「認証」）
 base_urls:
   - env: 本番
     url: https://registry.npmjs.org
@@ -23,7 +23,7 @@ endpoints:
         required: true
         location: path
         description: パッケージ名
-        example: mdmark
+        example: '@shuhei_nishikawa/mdmark'
         verification_state: verified
         verified_at: '2026-12-18T14:50:00+09:00'
       - name: Accept
@@ -33,7 +33,7 @@ endpoints:
         description: '`application/vnd.npm.install-v1+json` で短いメタデータを求める'
         verification_state: verified
         verified_at: '2026-12-18T14:50:00+09:00'
-    request_example: GET https://registry.npmjs.org/mdmark
+    request_example: GET https://registry.npmjs.org/@shuhei_nishikawa/mdmark
     response:
       - name: dist-tags
         type: '{ [tag: string]: string }'
@@ -49,20 +49,20 @@ endpoints:
       - code: '200'
         condition: パッケージがある
       - code: '404'
-        condition: パッケージが無い（`mdmark` は 2026-12-18 時点で 404）
+        condition: パッケージが無い（`@shuhei_nishikawa/mdmark` は 2026-12-18 時点で 404）
   - name: PUT /{package}
     method: PUT
     path: /{package}
     summary: パッケージの新規のバージョンを公開し、指定した dist-tag を付ける（`npm publish` が呼ぶ）
     idempotent: false
-    description: 公開したバージョンと同じ番号では公開し直せない。`npm publish --tag {dist-tag}` で付ける dist-tag を指定し、省くと `latest` になる
+    description: 公開したバージョンと同じ番号では公開し直せない。`npm publish --tag {dist-tag}` で付ける dist-tag を指定し、省くと `latest` になる。npm 公式『[About access tokens](https://docs.npmjs.com/about-access-tokens)』の「Direct publishing is being deprecated」により、Bypass 2FA を有効にした Granular Access Token による直接の公開は 2027 年 1 月に廃止される。廃止の後にトークンで公開した場合の応答（stage-only token の `E_STAGE_REQUIRED` など）は未観測
     request:
       - name: package
         type: string
         required: true
         location: path
-        description: パッケージ名
-        example: mdmark
+        description: パッケージ名。scoped のパッケージは `@{スコープ}%2f{名前}`（`npm publish` が組み立てる）
+        example: '@shuhei_nishikawa/mdmark'
         verification_state: docs_only
     status_codes:
       - code: '200'
@@ -70,7 +70,7 @@ endpoints:
       - code: '401'
         condition: 認証が無いか不正
       - code: '403'
-        condition: 公開する権限が無いか、同じバージョンが公開済み
+        condition: 公開する権限が無いか、同じバージョンが公開済みか、2FA を回避できないトークンで公開した（`Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.`）か、新規のパッケージ名が既存のパッケージと似ている（unscoped の `mdmark` で `Package name too similar to existing package remark` を観測した）
   - name: PUT /-/package/{package}/dist-tags/{tag}
     method: PUT
     path: /-/package/{package}/dist-tags/{tag}

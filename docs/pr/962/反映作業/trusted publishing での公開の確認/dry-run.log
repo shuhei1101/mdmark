@@ -1,0 +1,3 @@
+前提確認: failed
+コマンド: gh secret list --repo shuhei1101/mdmark
+NPM_TOKEN が残っています

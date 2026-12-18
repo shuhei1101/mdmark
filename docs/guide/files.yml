@@ -88,7 +88,7 @@ files:
     name: 配布物を読み込む
     visibility: public
     category: 使用方法
-    description: npm のパッケージ mdmark のバージョンを指定した URL で JavaScript と CSS を読み込み、最新のバージョンを dist-tags で決める手順を説明し、利用側のページへ mdmark を組み込むときに参照する。
+    description: npm のパッケージ @shuhei_nishikawa/mdmark のバージョンを指定した URL で JavaScript と CSS を読み込み、最新のバージョンを dist-tags で決める手順を説明し、利用側のページへ mdmark を組み込むときに参照する。
     tags: [topic:セットアップ手順, topic:配布物, action:読み込み, tool:npm, tool:jsdelivr]
   - path: 導入-文書を描く.md
     id: guide-install-mount

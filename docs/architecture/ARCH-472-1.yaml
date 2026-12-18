@@ -168,7 +168,7 @@ subsystems:
 lead: mdmark の配布物が、開発者のビルドから利用側のページへ届くまでの全体構成。
 external_systems:
   - name: jsDelivr
-    purpose: npm のパッケージ `mdmark` のバージョンと、GitHub のリポジトリのバージョンのタグが指す配布物を、利用側のページへ配る。develop の配布物を再作成した後は、GitHub Actions が変わった配布ファイルの `@develop` のキャッシュを削除する
+    purpose: npm のパッケージ `@shuhei_nishikawa/mdmark` のバージョンと、GitHub のリポジトリのバージョンのタグが指す配布物を、利用側のページへ配る。develop の配布物を再作成した後は、GitHub Actions が変わった配布ファイルの `@develop` のキャッシュを削除する
     direction: 受信のみ
     protocol: HTTPS
     detail: API-472-2#
@@ -247,7 +247,7 @@ external_systems:
     notes:
       事前確認: 否。mdmark の処理は dev-docs を呼ばない。E2E は一時フォルダの端末の設定で起動した dev-docs で確認する
   - name: npm の registry
-    purpose: バージョンのタグと develop の配布物を、配布物のみのパッケージ `mdmark` として公開する。利用側は `dist-tags.latest`・`dist-tags.develop` で最新のバージョンを決め、jsDelivr の npm の URL で読み込む
+    purpose: バージョンのタグと develop の配布物を、配布物のみのパッケージ `@shuhei_nishikawa/mdmark` として公開する。利用側は `dist-tags.latest`・`dist-tags.develop` で最新のバージョンを決め、jsDelivr の npm の URL で読み込む
     direction: 送信のみ
     protocol: HTTPS（`npm publish`。認証は GitHub Actions の trusted publishing、最初の公開のみトークン）
     detail: API-950-1#
@@ -262,7 +262,7 @@ notes:
     | 場所 | 役割 | 利用側への届き方 |
     | --- | --- | --- |
     | `src/` | TypeScript と CSS の本体 | ビルドして `dist/` |
-    | `dist/` | 配布物の JavaScript と CSS、CLI の `cli.js`（develop への push のワークフローが `--develop` でビルドして develop へ commit し、スプリントの区切りの develop・release・hotfix ではタグのバージョンで commit する。作業 PR では commit しない） | npm のパッケージ `mdmark`（`dist/` と `LICENSE` のみ）として公開し、jsDelivr から npm の完全なバージョン（既定）か、GitHub の `develop`・バージョンのタグを指定した URL で読み込む。CLI は `npx github:shuhei1101/mdmark#develop` か `#v{バージョン}` で入れる |
+    | `dist/` | 配布物の JavaScript と CSS、CLI の `cli.js`（develop への push のワークフローが `--develop` でビルドして develop へ commit し、スプリントの区切りの develop・release・hotfix ではタグのバージョンで commit する。作業 PR では commit しない） | npm のパッケージ `@shuhei_nishikawa/mdmark`（`dist/` と `LICENSE` のみ）として公開し、jsDelivr から npm の完全なバージョン（既定）か、GitHub の `develop`・バージョンのタグを指定した URL で読み込む。CLI は `npx github:shuhei1101/mdmark#develop` か `#v{バージョン}` で入れる |
     | `scripts/` | 開発のスクリプト（ビルド） | 届けない |
     | `tests/` | 単体・結合・E2E のテスト | 届けない |
     | `templates/` | 利用側へ配置する雛形（設定・`theme.css`・索引・拡張の雛形・差分のアダプターのサンプル） | CLI の `init` が配置する |

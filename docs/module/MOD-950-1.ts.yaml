@@ -9,7 +9,7 @@ constants:
     title: npm のパッケージ名
     container: scripts/npm-package.ts
     summary: 公開するパッケージ名
-    value: '"mdmark"'
+    value: '"@shuhei_nishikawa/mdmark"'
   - name: DIST_TAGS
     title: 使用する dist-tag
     container: scripts/npm-package.ts
@@ -124,7 +124,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`{registry}/{NPM_PACKAGE_NAME}` を `Accept: application/vnd.npm.install-v1+json` で取得し、`versions` のキーを返却する。`404` は空の並び、`200`・`404` 以外はステータスを含む `Error` を投げる'
+    summary: '`{registry}/{NPM_PACKAGE_NAME}`（scoped の名前の `/` をそのまま含む）を `Accept: application/vnd.npm.install-v1+json` で取得し、`versions` のキーを返却する。`404` は空の並び、`200`・`404` 以外はステータスを含む `Error` を投げる'
     scope: public
     is_async: true
     args:
@@ -141,7 +141,7 @@ functions:
         summary: 応答の `versions` のキーを返却する
         condition: '`200` で `versions` に `0.0.1`・`0.0.2`'
         mock: '`fetchJson` を代役にする'
-        expected: '`["0.0.1", "0.0.2"]`。要求の URL が `{registry}/mdmark` で `Accept` を持つ'
+        expected: '`["0.0.1", "0.0.2"]`。要求の URL が `{registry}/@shuhei_nishikawa/mdmark` で `Accept` を持つ'
       - name: test_fetch_published_versions_when_not_found
         case: 正常
         summary: パッケージが無ければ空にする
@@ -193,7 +193,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`outDir` に `distDir` を `dist/`、`licensePath` を `LICENSE` としてコピーし、`name`・`version`・`license: MIT`・`repository`・`files: ["dist", "LICENSE"]` のみを持つ `package.json` を書き出す'
+    summary: '`outDir` に `distDir` を `dist/`、`licensePath` を `LICENSE` としてコピーし、`name`・`version`・`license: MIT`・`repository`・`files: ["dist", "LICENSE"]`・`publishConfig: { access: "public" }` のみを持つ `package.json` を書き出す'
     scope: public
     args:
       - name: options
@@ -209,7 +209,7 @@ functions:
         summary: dist と LICENSE と最小の package.json を配置する
         condition: 入れ子のフォルダを持つ `dist/` と `LICENSE`
         mock: 一時フォルダ
-        expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` が `dependencies`・`bin`・`scripts` を持たない'
+        expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` の `name` が `@shuhei_nishikawa/mdmark`、`publishConfig.access` が `public` で、`dependencies`・`bin`・`scripts` を持たない'
     refs:
       - IF-950-1#constraints[公開用のパッケージ]
   - name: main

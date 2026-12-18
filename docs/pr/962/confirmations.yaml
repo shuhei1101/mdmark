@@ -1,0 +1,31 @@
+confirmations:
+  - topic: マージの前に反映作業「npm の公開の認証の再登録」（Actions の secret NPM_TOKEN の再登録）を実行したか
+    decision: 実行した（案 A。All packages・Read and write (publish and stage)・Bypass two-factor authentication 有効・有効期限 30 日の Granular Access Token を NPM_TOKEN に登録。更新時刻 2026-12-18T10:19:51Z）
+    decided_by: reply
+    approver: shuhei1101
+    commit: 7fac9191
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4976055530
+  - topic: マージの前に反映作業「既存のタグの公開」（v0.1.0〜v0.15.0 の npm への公開）を実行してよいか
+    decision: 実行する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 7fac9191
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4975765558
+  - topic: npm の registry がパッケージ名 mdmark を remark との類似で拒否したため、公開するパッケージ名をどうするか
+    decision: あなたの npm ユーザーのスコープで @shuhei_nishikawa/mdmark にする（案 A）
+    decided_by: reply
+    approver: shuhei1101
+    commit: 55fe8005
+    thread: https://github.com/shuhei1101/mdmark/issues/958#issuecomment-7837899017
+  - topic: マージの後に反映作業「既存のタグの公開」（v0.1.0〜v0.15.0 を @shuhei_nishikawa/mdmark へ公開）を実行してよいか
+    decision: 実行する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 83c89933
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4976575724
+  - topic: マージの後に反映作業「trusted publishing での公開の確認」（NPM_TOKEN を削除した後に develop-dist.yml を手動で起動し OIDC で公開）を実行してよいか
+    decision: 実行する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 83c89933
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4976577069

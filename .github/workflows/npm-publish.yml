@@ -1,4 +1,4 @@
-# v{X.Y.Z} のタグの push か手動の起動で、タグの dist/ と既定のブランチの LICENSE を npm のパッケージ mdmark のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する
+# v{X.Y.Z} のタグの push か手動の起動で、タグの dist/ と既定のブランチの LICENSE を npm のパッケージ @shuhei_nishikawa/mdmark のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する
 name: npm-publish
 
 on:
