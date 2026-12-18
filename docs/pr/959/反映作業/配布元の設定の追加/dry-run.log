@@ -1,0 +1,22 @@
+前提確認: ok
+--- /home/shuhei2441/.config/ai-monitor/settings.yaml
++++ /home/shuhei2441/.config/ai-monitor/settings.yaml
+@@ -344,6 +344,17 @@
+   local_path: /home/shuhei2441/repo/mdmark
+   task_plan_issue: 1
+   work_pr_max: 1
++  distribution:
++    targets:
++    - ai-monitor
++    - aituber
++    - dev-docs
++    - gui-support
++    - knowledge
++    - mindstella
++    - project-index
++    display_name: mdmark
++    compliance_file: mdmark-version.ini
+ - name: knowledge
+   sprint_capacity: 50
+   repo: shuhei1101/knowledge
+配布元の設定の追加: changed

@@ -1,0 +1,12 @@
+前提確認: ok（/home/shuhei2441/repo/ai-monitor/.claude/worktrees/develop）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+docs/_theme/assets/app.js:1241: mdmark.mount(preview, { markdown: src, config: readMdmarkConfig() });
+docs/_theme/assets/app.js:1362: body.innerHTML = mdmark.render(source.value.replace(LIQUID_RAW_PATTERN, ""), { config: readMdmarkConfig() });
+docs/_theme/assets/app.js:2037: mdmark.mount(article, { markdown, config: readMdmarkConfig() });
+docs/_theme/assets/app.ts:1355: mdmark.mount(preview, { markdown: src, config: readMdmarkConfig() });
+docs/_theme/assets/app.ts:1489: body.innerHTML = mdmark.render(source.value.replace(LIQUID_RAW_PATTERN, ""), { config: readMdmarkConfig() });
+docs/_theme/assets/app.ts:2202: mdmark.mount(article, { markdown, config: readMdmarkConfig() });
+docs/library/LIB-3038-28.yaml:52: mount(document.querySelector(".markdown-body"), { markdown: "# Issue受付\n" });
+docs/library/LIB-3038-28.yaml:77: const html = render("| 列 |\n| --- |\n| 値 |\n");
+frontend/src/shared/components/mdmark-board.tsx:12: setPartModuleLoader("view", () => import("mdmark/dist/view.js"));
+位置引数の呼び出し: missing（9 行。一覧の行をオブジェクト 1 つの引数へ書き換える）
