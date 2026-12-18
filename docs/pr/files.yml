@@ -5632,3 +5632,15 @@ files:
   tags:
   - topic:pr
   - pr:962
+- path: 962/ライブラリ本体.mark.md
+  name: 'PR #962 ライブラリ本体の計画書'
+  description: 'PR #962「npm のパッケージ名を @shuhei_nishikawa/mdmark へ変え、2FA を回避できるトークンで develop と既存のタグを公開して trusted publishing へ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:962
+- path: 962/要件.mark.md
+  name: 'PR #962 要件と変更箇所の由来'
+  description: 'PR #962「npm のパッケージ名を @shuhei_nishikawa/mdmark へ変え、2FA を回避できるトークンで develop と既存のタグを公開して trusted publishing へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:962
