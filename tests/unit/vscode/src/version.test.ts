@@ -9,132 +9,86 @@ const createLog = () => {
   return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 };
 
-/** タグ一覧の 1 ページ分の応答を作る */
-const tagsResponse = ({
-  names,
-  init = {},
+/** registry の短いメタデータの応答を作る */
+const registryResponse = ({
+  distTags,
+  status = 200,
 }: {
-  names: string[];
-  init?: { link?: string; status?: number };
-}): Response => {
-  const headers = new Headers();
-  if (init.link !== undefined) {
-    headers.set("Link", init.link);
-  }
-  return new Response(JSON.stringify(names.map((name) => ({ name }))), {
-    status: init.status ?? 200,
-    headers,
-  });
-};
+  distTags: Record<string, string>;
+  status?: number;
+}): Response =>
+  new Response(
+    JSON.stringify({
+      name: "@shuhei_nishikawa/mdmark",
+      "dist-tags": distTags,
+    }),
+    { status },
+  );
 
-const FIRST_URL = "https://api.github.com/repositories/1/tags?per_page=100";
-const SECOND_URL = `${FIRST_URL}&page=2`;
+const REGISTRY = "https://registry.example.com/@shuhei_nishikawa/mdmark";
 
-// 文字の並びでなく数で比べ、拡張機能のタグを取得しない（正常系）
-test("test_pick_latest_version", async () => {
+// 短いメタデータを求め、latest と develop を返却する（正常系）
+test("test_fetch_dist_tags", async () => {
   // 準備
-  const { pickLatestVersion } = await loadVersion();
-  // 実行
-  const latest = pickLatestVersion([
-    "v0.7.0",
-    "v0.10.0",
-    "v0.6.0",
-    "vscode-v0.11.0",
-  ]);
-  // 検証
-  expect(latest).toBe("v0.10.0");
-});
-
-// 合うタグが無ければ選ばない（正常系）
-test("test_pick_latest_version_when_no_match", async () => {
-  // 準備
-  const { pickLatestVersion } = await loadVersion();
-  // 実行
-  const latest = pickLatestVersion(["vscode-v0.1.0", "v1.0", "v1.0.0-rc.1"]);
-  // 検証
-  expect(latest).toBeUndefined();
-});
-
-// `rel="next"` の URL を取る（正常系）
-test("test_next_page_url", async () => {
-  // 準備
-  const { nextPageUrl } = await loadVersion();
-  const link = `<${SECOND_URL}>; rel="next", <${FIRST_URL}&page=3>; rel="last"`;
-  // 実行
-  const next = nextPageUrl(link);
-  // 検証
-  expect(next).toBe(SECOND_URL);
-});
-
-// 最後のページでは次が無い（正常系）
-test("test_next_page_url_when_last_page", async () => {
-  // 準備
-  const { nextPageUrl } = await loadVersion();
-  const link = `<${FIRST_URL}&page=1>; rel="prev", <${FIRST_URL}&page=1>; rel="first"`;
-  // 実行
-  const results = [nextPageUrl(null), nextPageUrl(link)];
-  // 検証
-  expect(results).toEqual([undefined, undefined]);
-});
-
-// 全てのページを読み込んで最新を選ぶ（正常系）
-test("test_fetch_latest_version", async () => {
-  // 準備
-  const { fetchLatestVersion } = await loadVersion();
-  const log = createLog();
-  const fetchMock = vi.fn((url: string | URL | Request) =>
-    Promise.resolve(
-      (url instanceof Request ? url.url : url.toString()) === FIRST_URL
-        ? tagsResponse({
-            names: ["v0.7.0", "vscode-v0.11.0"],
-            init: {
-              link: `<${SECOND_URL}>; rel="next"`,
-            },
-          })
-        : tagsResponse({ names: ["v0.10.0"] }),
-    ),
+  const { fetchDistTags } = await loadVersion();
+  const fetchMock = vi.fn(
+    (...[, init]: [_url: string | URL | Request, init?: RequestInit]) => {
+      void init;
+      return Promise.resolve(
+        registryResponse({
+          distTags: {
+            latest: "0.10.0",
+            develop: "0.11.0-develop.gabc1234",
+            previous: "0.9.0",
+          },
+        }),
+      );
+    },
   );
   // 実行
-  const latest = await fetchLatestVersion({
-    url: FIRST_URL,
+  const distTags = await fetchDistTags({
+    url: REGISTRY,
     timeoutMs: 3000,
     fetch: unchecked<typeof fetch>(fetchMock),
-    log,
+    log: createLog(),
   });
   // 検証
-  expect(latest).toBe("v0.10.0");
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(distTags).toEqual({
+    latest: "0.10.0",
+    develop: "0.11.0-develop.gabc1234",
+  });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+  expect(headers.get("Accept")).toBe("application/vnd.npm.install-v1+json");
 });
 
 // 200 以外は取れなかったものとして扱う（正常系）
-test("test_fetch_latest_version_when_rate_limited", async () => {
+test("test_fetch_dist_tags_when_not_ok", async () => {
   // 準備
-  const { fetchLatestVersion } = await loadVersion();
+  const { fetchDistTags } = await loadVersion();
   const log = createLog();
   const fetchMock = vi.fn(() =>
-    Promise.resolve(tagsResponse({ names: [], init: { status: 403 } })),
+    Promise.resolve(registryResponse({ distTags: {}, status: 404 })),
   );
   // 実行
-  const latest = await fetchLatestVersion({
-    url: FIRST_URL,
+  const distTags = await fetchDistTags({
+    url: REGISTRY,
     timeoutMs: 3000,
     fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
-  expect(latest).toBeUndefined();
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(distTags).toBeUndefined();
   expect(log.warn).toHaveBeenCalledTimes(1);
   const logged = JSON.stringify(log.warn.mock.calls[0]);
-  expect(logged).toContain(FIRST_URL);
-  expect(logged).toContain("403");
+  expect(logged).toContain(REGISTRY);
+  expect(logged).toContain("404");
 });
 
-// 合計の待ちが上限を超えたら打ち切る（正常系）
-test("test_fetch_latest_version_when_timeout", async () => {
+// 待ちが上限を超えたら打ち切る（正常系）
+test("test_fetch_dist_tags_when_timeout", async () => {
   // 準備
-  const { fetchLatestVersion } = await loadVersion();
-  const log = createLog();
+  const { fetchDistTags } = await loadVersion();
   // 中断の合図が来るまで応えず、合図が来たら reject する
   const fetchMock = vi.fn(
     (...[, init]: [_url: string | URL | Request, init?: RequestInit]) =>
@@ -145,127 +99,138 @@ test("test_fetch_latest_version_when_timeout", async () => {
       }),
   );
   // 実行
-  const latest = await fetchLatestVersion({
-    url: FIRST_URL,
+  const distTags = await fetchDistTags({
+    url: REGISTRY,
     timeoutMs: 50,
     fetch: unchecked<typeof fetch>(fetchMock),
-    log,
+    log: createLog(),
   });
   // 検証
-  expect(latest).toBeUndefined();
+  expect(distTags).toBeUndefined();
 });
 
-// 合うタグが 0 件なら取れなかったものとして扱う（正常系）
-test("test_fetch_latest_version_when_no_tag", async () => {
+// URL に入れられない値は持たない（正常系）
+test("test_fetch_dist_tags_when_invalid_value", async () => {
   // 準備
-  const { fetchLatestVersion } = await loadVersion();
+  const { fetchDistTags } = await loadVersion();
   const log = createLog();
   const fetchMock = vi.fn(() =>
-    Promise.resolve(tagsResponse({ names: ["vscode-v0.1.0"] })),
+    Promise.resolve(
+      registryResponse({ distTags: { latest: "0.10.0", develop: "../x" } }),
+    ),
   );
   // 実行
-  const latest = await fetchLatestVersion({
-    url: FIRST_URL,
+  const distTags = await fetchDistTags({
+    url: REGISTRY,
     timeoutMs: 3000,
     fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
   // 検証
-  expect(latest).toBeUndefined();
+  expect(distTags).toEqual({ latest: "0.10.0" });
+  expect(JSON.stringify(log.warn.mock.calls)).toContain("develop");
 });
 
-// latest はタグ一覧の最新を使用する（正常系）
+// latest は dist-tags.latest を使用し、前回のバージョンに記載する値を返却する（正常系）
 test("test_decide_version", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
+  const fetchDistTags = vi.fn(() => Promise.resolve({ latest: "0.10.0" }));
   // 実行
   const decision = await decideVersion({
     setting: "latest",
     lastVersion: undefined,
-    fetchLatest,
+    fetchDistTags,
     log: createLog(),
   });
   // 検証
   expect(decision).toEqual({
     kind: "decided",
-    version: "v0.10.0",
-    fetched: true,
+    version: "0.10.0",
+    lastVersion: "v0.10.0",
   });
 });
 
-// 記載したバージョンはそのまま使用し、タグ一覧を取らない（正常系）
+// 記載したバージョンは v を除いて使用し、registry を照会しない（正常系）
 test("test_decide_version_when_pinned", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
+  const fetchDistTags = vi.fn(() => Promise.resolve({ latest: "0.10.0" }));
   // 実行
   const decision = await decideVersion({
     setting: "v0.6.0",
     lastVersion: "v0.7.0",
-    fetchLatest,
+    fetchDistTags,
     log: createLog(),
   });
   // 検証
-  expect(decision).toEqual({
-    kind: "decided",
-    version: "v0.6.0",
-    fetched: false,
-  });
-  expect(fetchLatest).not.toHaveBeenCalled();
+  expect(decision).toEqual({ kind: "decided", version: "0.6.0" });
+  expect(fetchDistTags).not.toHaveBeenCalled();
 });
 
-// develop はそのまま使用し、タグ一覧を取らない（正常系）
-test("test_decide_version_when_develop", async () => {
-  // 準備
-  const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(() => Promise.resolve("v0.10.0"));
-  // 実行
-  const decision = await decideVersion({
-    setting: "develop",
-    lastVersion: "v0.6.0",
-    fetchLatest,
-    log: createLog(),
-  });
-  // 検証
-  expect(decision).toEqual({
-    kind: "decided",
-    version: "develop",
-    fetched: false,
-  });
-  expect(fetchLatest).not.toHaveBeenCalled();
-});
-
-// タグ一覧を取れなければ前回のバージョンを使用する（正常系）
+// registry を取れなければ前回のバージョンを使用する（正常系）
 test("test_decide_version_when_fetch_failed", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(() => Promise.resolve(undefined));
+  const fetchDistTags = vi.fn(() => Promise.resolve(undefined));
   // 実行
   const decision = await decideVersion({
     setting: "latest",
     lastVersion: "v0.7.0",
-    fetchLatest,
+    fetchDistTags,
+    log: createLog(),
+  });
+  // 検証
+  expect(decision).toEqual({ kind: "decided", version: "0.7.0" });
+});
+
+// registry も前回のバージョンも無ければ決められない（正常系）
+test("test_decide_version_when_undecidable", async () => {
+  // 準備
+  const { decideVersion } = await loadVersion();
+  const fetchDistTags = vi.fn(() => Promise.resolve(undefined));
+  // 実行
+  const decision = await decideVersion({
+    setting: "latest",
+    lastVersion: undefined,
+    fetchDistTags,
+    log: createLog(),
+  });
+  // 検証
+  expect(decision).toEqual({ kind: "undecidable" });
+});
+
+// develop は dist-tags.develop を使用し、前回のバージョンを書き換えない（正常系）
+test("test_decide_version_when_develop", async () => {
+  // 準備
+  const { decideVersion } = await loadVersion();
+  const fetchDistTags = vi.fn(() =>
+    Promise.resolve({ latest: "0.10.0", develop: "0.11.0-develop.gabc1234" }),
+  );
+  // 実行
+  const decision = await decideVersion({
+    setting: "develop",
+    lastVersion: "v0.6.0",
+    fetchDistTags,
     log: createLog(),
   });
   // 検証
   expect(decision).toEqual({
     kind: "decided",
-    version: "v0.7.0",
-    fetched: false,
+    version: "0.11.0-develop.gabc1234",
   });
 });
 
-// タグ一覧も前回のバージョンも無ければ決められない（正常系）
-test("test_decide_version_when_undecidable", async () => {
+// develop を取れなければ前回のバージョンで代用しない（正常系）
+test("test_decide_version_when_develop_undecidable", async () => {
   // 準備
   const { decideVersion } = await loadVersion();
-  const fetchLatest = vi.fn(() => Promise.resolve(undefined));
+  const fetchDistTags = vi.fn(() => Promise.resolve(undefined));
   // 実行
   const decision = await decideVersion({
-    setting: "latest",
-    lastVersion: undefined,
-    fetchLatest,
+    setting: "develop",
+    lastVersion: "v0.6.0",
+    fetchDistTags,
     log: createLog(),
   });
   // 検証
