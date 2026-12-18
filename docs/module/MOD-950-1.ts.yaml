@@ -136,7 +136,7 @@ functions:
       - name: options
         type: '{ registry: string; fetchJson: FetchJson }'
         required: true
-        description: 'registry の URL と、取得する関数（`(url, headers) => Promise<{ status: number; body: unknown }>`。本番は `fetch` を包む）'
+        description: 'registry の URL と、取得する関数（`({ url, headers }) => Promise<{ status: number; body: unknown }>`。本番は `fetch` を包む）'
     returns:
       type: Promise<string[]>
       description: 公開済みのバージョン

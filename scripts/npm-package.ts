@@ -1,4 +1,4 @@
-import { cpSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -43,10 +43,10 @@ const DEVELOP_SHA_PATTERN = /\+develop\.([0-9a-f]+)$/;
 const CSS_VERSION_PATTERN = /--mdmark-version:"([^"]+)"/;
 
 /** registry から JSON を取得する関数 */
-export type FetchJson = (
-  url: string,
-  headers: Record<string, string>,
-) => Promise<{ status: number; body: unknown }>;
+export type FetchJson = (request: {
+  url: string;
+  headers: Record<string, string>;
+}) => Promise<{ status: number; body: unknown }>;
 
 /** 公開先の種類 */
 type TestRegistry = "none" | "accept" | "reject";
@@ -72,7 +72,9 @@ export const readDistVersion = (distDir: string): string => {
   const css = readFileSync(join(distDir, "index.css"), "utf8");
   const version = CSS_VERSION_PATTERN.exec(css)?.[1];
   if (version === undefined) {
-    throw new Error(`${join(distDir, "index.css")} に --mdmark-version がありません`);
+    throw new Error(
+      `${join(distDir, "index.css")} に --mdmark-version がありません`,
+    );
   }
   return version;
 };
@@ -93,7 +95,10 @@ export const checkPublishTarget = ({
       message: `公開するバージョンが {X.Y.Z} ではありません（タグ ${tag}・バージョン ${version}）`,
     };
   }
-  if (testRegistry === "none" && (!VERSION_PATTERN.test(tag) || tag !== `v${version}`)) {
+  if (
+    testRegistry === "none" &&
+    (!VERSION_PATTERN.test(tag) || tag !== `v${version}`)
+  ) {
     return {
       ok: false,
       message: `本物の npm へは v{X.Y.Z} のタグのみ、そのバージョンで公開します（タグ ${tag}・バージョン ${version}）`,
@@ -111,7 +116,10 @@ export const fetchPublishedVersions = async ({
   fetchJson: FetchJson;
 }): Promise<string[]> => {
   const url = `${registry.replace(/\/+$/, "")}/${NPM_PACKAGE_NAME}`;
-  const { status, body } = await fetchJson(url, { Accept: ABBREVIATED_METADATA });
+  const { status, body } = await fetchJson({
+    url,
+    headers: { Accept: ABBREVIATED_METADATA },
+  });
   if (status === 404) {
     return [];
   }
@@ -163,26 +171,38 @@ export const writePublishPackage = ({
     repository: REPOSITORY,
     files: ["dist", "LICENSE"],
   };
-  writeFileSync(join(outDir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(
+    join(outDir, "package.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+  );
 };
 
 /** `fetch` で registry の JSON を取得する */
-const fetchJsonByFetch: FetchJson = async (url, headers) => {
+const fetchJsonByFetch: FetchJson = async ({ url, headers }) => {
   const response = await fetch(url, { headers });
   const text = await response.text();
-  return { status: response.status, body: text === "" ? undefined : (JSON.parse(text) as unknown) };
+  const body: unknown = text === "" ? undefined : JSON.parse(text);
+  return { status: response.status, body };
 };
 
-/** 公開先の種類を引数から読む */
+/** 公開先の種類を引数から決める */
 const toTestRegistry = (value: string | undefined): TestRegistry => {
   if (value === "none" || value === "accept" || value === "reject") {
     return value;
   }
-  throw new Error(`--test-registry は none・accept・reject のどれかです: ${String(value)}`);
+  throw new Error(
+    `--test-registry は none・accept・reject のどれかです: ${String(value)}`,
+  );
 };
 
 /** 必須の引数を返却する */
-const required = (values: Record<string, unknown>, name: string): string => {
+const required = ({
+  values,
+  name,
+}: {
+  values: Record<string, unknown>;
+  name: string;
+}): string => {
   const value = values[name];
   if (typeof value !== "string" || value === "") {
     throw new Error(`--${name} を指定してください`);
@@ -226,21 +246,26 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
       "check-only": { type: "boolean" },
     },
   });
-  const channel = required(values, "channel");
+  const channel = required({ values, name: "channel" });
   if (channel !== "release" && channel !== "develop") {
     throw new Error(`--channel は release か develop です: ${channel}`);
   }
-  const distDir = required(values, "dist");
+  const distDir = required({ values, name: "dist" });
   const cssVersion = readDistVersion(distDir);
   const version = toNpmVersion(cssVersion);
-  if (channel === "release" && version !== required(values, "version")) {
+  if (
+    channel === "release" &&
+    version !== required({ values, name: "version" })
+  ) {
     console.error(
       `配布物のバージョン ${cssVersion} が v${String(values.version)} と合いません`,
     );
     return 1;
   }
   if (channel === "develop" && !isDevelopBuild(cssVersion)) {
-    console.error(`配布物のバージョン ${cssVersion} は develop のビルドではありません`);
+    console.error(
+      `配布物のバージョン ${cssVersion} は develop のビルドではありません`,
+    );
     return 1;
   }
   console.log(`version=${version}`);
@@ -248,7 +273,7 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
     return 0;
   }
   const publishedVersions = await fetchPublishedVersions({
-    registry: required(values, "registry"),
+    registry: required({ values, name: "registry" }),
     fetchJson: fetchJsonByFetch,
   });
   if (publishedVersions.includes(version)) {
@@ -261,9 +286,9 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
       : pickReleaseDistTag({ version, publishedVersions });
   writePublishPackage({
     distDir,
-    licensePath: required(values, "license"),
+    licensePath: required({ values, name: "license" }),
     version,
-    outDir: required(values, "out"),
+    outDir: required({ values, name: "out" }),
   });
   console.log(`dist_tag=${distTag}`);
   console.log("published=false");
@@ -279,7 +304,9 @@ const main = async (argv: readonly string[]): Promise<number> => {
   if (command === "prepare") {
     return runPrepare(rest);
   }
-  console.error(`サブコマンドは check-target か prepare です: ${String(command)}`);
+  console.error(
+    `サブコマンドは check-target か prepare です: ${String(command)}`,
+  );
   return 1;
 };
 
