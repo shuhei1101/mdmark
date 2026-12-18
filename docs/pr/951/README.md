@@ -1,0 +1,1 @@
+# 配布物を npm パッケージ mdmark として公開し、develop のビルドごとにプレリリースを dist-tag develop で出す
