@@ -194,8 +194,6 @@ export const createFakeRegistry = ({
 }): Server => {
   const paths = statePaths(stateDir);
   let document = toDocument(readJsonFile(paths.registry));
-  // lagging の照会が返却する、起動した時点（公開を受ける前）の本文
-  const startDocument = document;
   let files = toFileLists(readJsonFile(paths.files));
 
   /** 公開を受け付け、受け付けたかと理由を返却する */
@@ -263,12 +261,12 @@ export const createFakeRegistry = ({
       respond({ response, status: 200, body: {} });
       return;
     }
-    const visible = mode === "lagging" ? startDocument : document;
-    if (visible?.name !== name) {
+    // lagging は保存した全てのバージョン（配置したものを含む）を照会に出さず、公開が反映されていない registry を再現する
+    if (mode === "lagging" || document?.name !== name) {
       respond({ response, status: 404, body: { error: "Not found" } });
       return;
     }
-    respond({ response, status: 200, body: visible });
+    respond({ response, status: 200, body: document });
   });
 };
 
