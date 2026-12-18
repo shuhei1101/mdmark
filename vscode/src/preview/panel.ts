@@ -43,8 +43,8 @@ import type {
 import { readSettings } from "../settings.ts";
 import {
   decideVersion,
-  fetchLatestVersion,
-  TAGS_TIMEOUT_MS,
+  fetchDistTags,
+  REGISTRY_TIMEOUT_MS,
 } from "../version.ts";
 import { baseDirOf } from "../workspace.ts";
 import { assetCandidates } from "./assets.ts";
@@ -150,17 +150,20 @@ export const createPreviewPanel = ({
     const decision = await decideVersion({
       setting: settings.version,
       lastVersion: deps.context.globalState.get<string>(LAST_VERSION_KEY),
-      fetchLatest: () =>
-        fetchLatestVersion({
-          url: deps.tagsUrl,
-          timeoutMs: TAGS_TIMEOUT_MS,
+      fetchDistTags: () =>
+        fetchDistTags({
+          url: deps.registryUrl,
+          timeoutMs: REGISTRY_TIMEOUT_MS,
           fetch: globalThis.fetch,
           log,
         }),
       log,
     });
-    if (decision.kind === "decided" && decision.fetched) {
-      await deps.context.globalState.update(LAST_VERSION_KEY, decision.version);
+    if (decision.kind === "decided" && decision.lastVersion !== undefined) {
+      await deps.context.globalState.update(
+        LAST_VERSION_KEY,
+        decision.lastVersion,
+      );
     }
     await reloadConfig();
     // 後の呼び出しが始まっていたら、HTML は後の呼び出しに任せる

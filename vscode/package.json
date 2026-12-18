@@ -214,7 +214,7 @@
           "pattern": "^(latest|develop|v\\d+\\.\\d+\\.\\d+)$",
           "patternErrorMessage": "latest・develop・v{X}.{Y}.{Z} のどれかで記載してください",
           "scope": "resource",
-          "description": "読み込む mdmark のバージョン。latest のときはプレビューを開くときとリロードしたときに GitHub のタグ一覧から最新の v{X}.{Y}.{Z} を選ぶ。develop のときは develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する"
+          "description": "読み込む mdmark のバージョン。latest のときはプレビューを開くときとリロードしたときに npm の最新のリリースを読み込む。develop のときは develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する"
         },
         "mdmark.configPath": {
           "type": "string",

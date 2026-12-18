@@ -16,8 +16,8 @@ import { readIncludes } from "../preview/includes.ts";
 import { readSettings } from "../settings.ts";
 import {
   decideVersion,
-  fetchLatestVersion,
-  TAGS_TIMEOUT_MS,
+  fetchDistTags,
+  REGISTRY_TIMEOUT_MS,
 } from "../version.ts";
 import { baseDirOf } from "../workspace.ts";
 import { loadDistRenderer } from "./dist.ts";
@@ -281,10 +281,10 @@ export const exportMarkdown = async ({
   const decision = await decideVersion({
     setting: settings.version,
     lastVersion: deps.context.globalState.get<string>(LAST_VERSION_KEY),
-    fetchLatest: () =>
-      fetchLatestVersion({
-        url: deps.tagsUrl,
-        timeoutMs: TAGS_TIMEOUT_MS,
+    fetchDistTags: () =>
+      fetchDistTags({
+        url: deps.registryUrl,
+        timeoutMs: REGISTRY_TIMEOUT_MS,
         fetch: globalThis.fetch,
         log,
       }),
@@ -296,8 +296,11 @@ export const exportMarkdown = async ({
     );
     return undefined;
   }
-  if (decision.fetched) {
-    await deps.context.globalState.update(LAST_VERSION_KEY, decision.version);
+  if (decision.lastVersion !== undefined) {
+    await deps.context.globalState.update(
+      LAST_VERSION_KEY,
+      decision.lastVersion,
+    );
   }
   const exported = await readExportConfig({
     document,

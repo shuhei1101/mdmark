@@ -1,7 +1,8 @@
+import { NPM_PACKAGE_NAME } from "../../../src/cli/versions.ts";
 import { escapeHtml } from "../escape.ts";
 
 /** テストで差し替えないときの jsDelivr の配信元（末尾の `/` を持たない） */
-export const DIST_BASE = "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark";
+export const DIST_BASE = `https://cdn.jsdelivr.net/npm/${NPM_PACKAGE_NAME}`;
 
 /** `{配信元}@{バージョン}/dist/{ファイル}` を返却する */
 export const distUrl = ({

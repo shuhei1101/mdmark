@@ -13,8 +13,8 @@ export type ExtensionDeps = {
   context: ExtensionContext;
   /** 配布物の配信元（末尾の `/` を持たない） */
   distBase: string;
-  /** タグ一覧の最初のページの URL */
-  tagsUrl: string;
+  /** registry のパッケージの取得先 */
+  registryUrl: string;
   /** `ExtensionMode.Test` で動いているか */
   test: boolean;
   /** ログの出力先 */

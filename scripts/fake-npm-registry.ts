@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
+import { NPM_PACKAGE_NAME } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
-import { NPM_PACKAGE_NAME } from "./npm-package.ts";
 
 /** registry が返却するパッケージの本文 */
 type PackageDocument = {
@@ -17,8 +17,8 @@ type PackageDocument = {
 /** バージョンごとの tarball のファイルの一覧 */
 type FileLists = Record<string, string[]>;
 
-/** 公開を受け付けるか */
-type Mode = "accept" | "reject";
+/** 公開を受け付けるか（`lagging` は受け付けるが、公開したバージョンを照会に出さない） */
+type Mode = "accept" | "reject" | "lagging";
 
 /** tar の 1 ブロックの大きさ */
 const TAR_BLOCK = 512;
@@ -194,6 +194,8 @@ export const createFakeRegistry = ({
 }): Server => {
   const paths = statePaths(stateDir);
   let document = toDocument(readJsonFile(paths.registry));
+  // lagging の照会が返却する、起動した時点（公開を受ける前）の本文
+  const startDocument = document;
   let files = toFileLists(readJsonFile(paths.files));
 
   /** 公開を受け付け、受け付けたかと理由を返却する */
@@ -217,7 +219,9 @@ export const createFakeRegistry = ({
     if (published.length > 0) {
       return {
         status: 403,
-        body: { error: `公開済みのバージョンです: ${published.join(", ")}` },
+        body: {
+          error: `You cannot publish over the previously published versions: ${published.join(", ")}.`,
+        },
       };
     }
     const listed = tarball === undefined ? [] : listTarballFiles(tarball);
@@ -259,11 +263,12 @@ export const createFakeRegistry = ({
       respond({ response, status: 200, body: {} });
       return;
     }
-    if (document?.name !== name) {
+    const visible = mode === "lagging" ? startDocument : document;
+    if (visible?.name !== name) {
       respond({ response, status: 404, body: { error: "Not found" } });
       return;
     }
-    respond({ response, status: 200, body: document });
+    respond({ response, status: 200, body: visible });
   });
 };
 
@@ -307,8 +312,10 @@ const main = (argv: readonly string[]): void => {
     },
   });
   const mode = values.mode;
-  if (mode !== "accept" && mode !== "reject") {
-    throw new Error(`--mode は accept か reject です: ${String(mode)}`);
+  if (mode !== "accept" && mode !== "reject" && mode !== "lagging") {
+    throw new Error(
+      `--mode は accept・reject・lagging のどれかです: ${String(mode)}`,
+    );
   }
   const stateDir = values["state-dir"];
   if (stateDir === undefined || stateDir === "") {
