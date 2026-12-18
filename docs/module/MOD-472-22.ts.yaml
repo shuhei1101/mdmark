@@ -44,12 +44,12 @@ constants:
       - API-472-1#
     status: planned
   - name: TAGS_TIMEOUT_MS
-    title: タグ一覧を取る待ちの上限
+    title: registry の dist-tags を取る待ちの上限
     container: vscode/src/version.ts
     summary: 全てのページを読み込み終えるまでの合計の待ちの上限（ミリ秒）
     value: '3000'
     refs:
-      - NFR-472-1#requirements[タグ一覧を取る待ちの上限]
+      - NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
     status: planned
 functions:
   - name: pickLatestVersion

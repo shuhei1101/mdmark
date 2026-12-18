@@ -6,12 +6,12 @@ entry:
   value: コマンド `mdmark.openPreviewToSide`・`mdmark.openPreview`（VS Code 拡張機能のコマンド）
 flows:
   - name: 正常系
-    summary: タグ一覧から最新のバージョンを選び、横の列のパネルに描かせる
+    summary: registry の `dist-tags.latest` で最新のバージョンを決め、横の列のパネルに描かせる
     setup:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図を持つ `guide.md` を配置したフォルダ。`mdmark.version` は既定の `latest`。`mdmark.lastVersion` は空
       - name: Mock
-        description: '`MDMARK_VSCODE_DIST_BASE` に、このブランチでビルドした配布物を `@{バージョン}/dist/` の構造の URL で配る手元のサーバー。`MDMARK_VSCODE_TAGS_URL` に `v0.7.0`・`v0.10.0`・`v0.6.0`・`vscode-v0.11.0` を返却する代役'
+        description: '`MDMARK_VSCODE_DIST_BASE` に、このブランチでビルドした配布物を `@{バージョン}/dist/` の構造の URL で配る手元のサーバー。`MDMARK_VSCODE_REGISTRY_URL` に、`dist-tags.latest` が `0.10.0`・`dist-tags.develop` が `0.11.0-develop.gabc1234` の短いメタデータを返却する registry の代役'
     flow: |-
       <!-- map -->
 
@@ -19,15 +19,15 @@ flows:
       sequenceDiagram
         participant U as 文書の作成者
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as Webview
         participant CDN as jsDelivr
         U->>EX: mdmark.openPreviewToSide
-        EX-->>GH: タグ一覧を取る
-        GH-->>EX: v0.7.0・v0.10.0・v0.6.0・vscode-v0.11.0
-        EX->>EX: v0.10.0 を選び mdmark.lastVersion に記載する
+        EX-->>R: dist-tags を取る
+        R-->>EX: latest 0.10.0・develop 0.11.0-develop.gabc1234
+        EX->>EX: v0.10.0 として mdmark.lastVersion に記載する
         EX->>PV: 横の列にパネルを開き HTML を入れる
-        PV-->>CDN: v0.10.0 の index.js・index.css
+        PV-->>CDN: 0.10.0 の index.js・index.css
         PV->>EX: ready
         EX->>PV: render（全文・設定・theme）
         PV->>EX: rendered
@@ -36,7 +36,7 @@ flows:
       <!-- /map -->
     expected:
       - パネルが `ViewColumn.Beside` に開き、タイトルが `プレビュー guide.md`
-      - 配布物の要求が `@v0.10.0/dist/index.js`・`@v0.10.0/dist/index.css` と、map の構成図を描く `@v0.10.0/dist/map.js` だけで、`vscode-v0.11.0` を選んでいない（文字の並びでなく数で比べている）
+      - '配布物の要求が `@0.10.0/dist/index.js`・`@0.10.0/dist/index.css` と、map の構成図を描く `@0.10.0/dist/map.js` のみで、registry の代役への要求が `Accept: application/vnd.npm.install-v1+json` を持つ'
       - '`mdmark.lastVersion` が `v0.10.0`'
       - '`rendered` を受けた後、Webview の本文に見出し・表・注意書き・map の構成図の要素がある'
       - Webview の HTML の CSP が制約「CSP」のとおりで、`script` 要素が全て nonce を持つ
@@ -72,7 +72,7 @@ flows:
       - name: プレビューを開いたワークスペース
         description: 正常系の後。`guide.md` と見出しの異なる `other.md` を左の列で開き、パネルの列で `notes.txt` を開いてパネルを背面に回しておく
       - name: Mock
-        description: 正常系と同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -91,18 +91,18 @@ flows:
       <!-- /map -->
     expected:
       - mdmark のパネルが 1 つのままで、そのパネルが表にある
-      - タグ一覧の代役が 2 回目に呼ばれていない
+      - registry の代役が 2 回目に呼ばれていない
       - パネルのタイトルが `プレビュー other.md` で、Webview の見出しが `other.md` の見出し
     test: test_normal_when_already_open
     refs:
       - SC-472-10#scenarios[正常シナリオ（既にプレビューを開いている）]
   - name: 正常系（バージョンを固定する）
-    summary: '`mdmark.version` に記載したバージョンを、タグ一覧を取らずに読み込む'
+    summary: '`mdmark.version` に記載したバージョンを、registry を照会せずに読み込む'
     setup:
       - name: 見本のワークスペース
         description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `v0.6.0` にする。`mdmark.lastVersion` は `v0.7.0`
       - name: Mock
-        description: 正常系と同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -120,17 +120,17 @@ flows:
 
       <!-- /map -->
     expected:
-      - 配布物の要求が `@v0.6.0/dist/` の `index.js`・`index.css`・`map.js` の 3 つ
-      - タグ一覧の代役が 1 回も呼ばれない
+      - 配布物の要求が `@0.6.0/dist/` の `index.js`・`index.css`・`map.js` の 3 つ
+      - registry の代役が 1 回も呼ばれない
       - '`mdmark.lastVersion` が `v0.7.0` のまま'
     test: test_normal_when_version_pinned
-  - name: 正常系（タグ一覧を取れない）
-    summary: タグ一覧が待ちの上限まで返らないとき、前回のバージョンで描く
+  - name: 正常系（registry を取れない）
+    summary: registry の応答が待ちの上限まで返らない場合、前回のバージョンで描く
     setup:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.lastVersion` は `v0.6.0`
       - name: Mock
-        description: タグ一覧の代役は待ちの上限を超えても応えない。配布物は正常系と同じ
+        description: registry の代役は待ちの上限を超えても応えない。配布物は正常系と同じ
         notes: 403 を返却する代役でも同じ結果になることを同じテストで確認する
     flow: |-
       <!-- map -->
@@ -139,21 +139,21 @@ flows:
       sequenceDiagram
         participant U as 文書の作成者
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
-        EX-->>GH: タグ一覧を取る
-        GH--xEX: 待ちの上限まで応答なし
+        EX-->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
         EX->>PV: 前回の v0.6.0 で HTML を入れる
         PV->>EX: rendered
       ```
 
       <!-- /map -->
     expected:
-      - コマンドを呼んでから待ちの上限（3 秒）を少し過ぎたところで `@v0.6.0/dist/index.js` が要求される
+      - コマンドを呼んでから待ちの上限（3 秒）を少し過ぎたところで `@0.6.0/dist/index.js` が要求される
       - 描けない理由を出さず、`rendered` が届く
       - '`mdmark.lastVersion` が `v0.6.0` のまま'
-    test: test_normal_when_tags_unreachable
+    test: test_normal_when_registry_unreachable
   - name: 正常系（配色を固定する）
     summary: '`mdmark.preview.theme` の `light`・`dark` を包む要素の class にし、`auto` に戻すと削除する'
     setup:
@@ -280,7 +280,7 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ
       - name: Mock
-        description: '`MDMARK_VSCODE_DIST_BASE` に、接続を受け付けないポートの URL。タグ一覧は正常系と同じ'
+        description: '`MDMARK_VSCODE_DIST_BASE` に、接続を受け付けないポートの URL。registry は正常系と同じ'
     flow: |-
       <!-- map -->
 
@@ -310,7 +310,7 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.version` を `v9.9.9` にする
       - name: Mock
-        description: 配布物を配る手元のサーバーは `@v9.9.9` に 404 を返却する
+        description: 配布物を配る手元のサーバーは `@9.9.9` に 404 を返却する
     flow: |-
       <!-- map -->
 
@@ -333,12 +333,12 @@ flows:
       - パネルに `v9.9.9` を含む描けない理由と「リロード」のボタンがある
     test: test_error_when_version_missing
   - name: 異常系（バージョンを決められない）
-    summary: タグ一覧を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
+    summary: registry の dist-tags を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
     setup:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.lastVersion` は空
       - name: Mock
-        description: タグ一覧の代役は応えない。配布物のサーバーは要求を数える
+        description: registry の代役は応えない。配布物のサーバーは要求を数える
     flow: |-
       <!-- map -->
 
@@ -346,11 +346,11 @@ flows:
       sequenceDiagram
         participant U as 文書の作成者
         participant EX as 拡張機能
-        participant GH as GitHub のタグ一覧
+        participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
-        EX-->>GH: タグ一覧を取る
-        GH--xEX: 待ちの上限まで応答なし
+        EX-->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
         EX->>PV: 配布物を読み込まない HTML で理由を出す
       ```
 
@@ -365,7 +365,7 @@ flows:
       - name: Markdown でない文書
         description: '`notes.txt` をエディタで開いた状態'
       - name: Mock
-        description: 正常系と同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -379,7 +379,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - mdmark のパネルが 0 個で、タグ一覧の代役が 1 回も呼ばれない
+      - mdmark のパネルが 0 個で、registry の代役が 1 回も呼ばれない
       - '`package.json` の `contributes.menus`・`keybindings` の `when` に `editorLangId == markdown` がある'
     test: test_error_when_not_markdown
   - name: 正常系（差分ビューから開く）
@@ -454,7 +454,7 @@ flows:
       - name: 差分を持つワークスペース
         description: 正常系（差分ビューから開く）と同じ。`mdmark.version` を `v0.8.0` にする
       - name: Mock
-        description: 配布物を配る手元のサーバーは、`@v0.8.0` に `diffModes` を持たない配布物を配る
+        description: 配布物を配る手元のサーバーは、`@0.8.0` に `diffModes` を持たない配布物を配る
     flow: |-
       <!-- map -->
 
@@ -727,12 +727,12 @@ flows:
     refs:
       - SC-472-10#scenarios[正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）]
   - name: 正常系（develop を読み込む）
-    summary: '`mdmark.version` が `develop` のとき、タグ一覧を取らずに `@develop` の配布物を読み込む'
+    summary: '`mdmark.version` が `develop` のとき、registry の `dist-tags.develop` の完全なバージョンの配布物を読み込む'
     setup:
       - name: 見本のワークスペース
         description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。`mdmark.lastVersion` は `v0.6.0`
       - name: Mock
-        description: 正常系と同じ。配布物の代役は `@develop/dist/` にもこのブランチでビルドした配布物を返却する。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常系と同じ。配布物の代役は `@0.11.0-develop.gabc1234/dist/` にもこのブランチでビルドした配布物を返却する。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -740,18 +740,21 @@ flows:
       sequenceDiagram
         participant U as 文書の作成者
         participant EX as 拡張機能
+        participant R as npm の registry
         participant PV as Webview
         participant CDN as jsDelivr
         U->>EX: mdmark.openPreviewToSide
-        EX->>PV: develop で HTML を入れる
-        PV-->>CDN: develop の index.js・index.css・map.js
+        EX-->>R: dist-tags を取る
+        R-->>EX: develop 0.11.0-develop.gabc1234
+        EX->>PV: 0.11.0-develop.gabc1234 で HTML を入れる
+        PV-->>CDN: 0.11.0-develop.gabc1234 の index.js・index.css・map.js
         PV->>EX: rendered
       ```
 
       <!-- /map -->
     expected:
-      - 配布物の要求が `@develop/dist/` の `index.js`・`index.css`・`map.js` の 3 つ
-      - タグ一覧の代役が 1 回も呼ばれない
+      - 配布物の要求が `@0.11.0-develop.gabc1234/dist/` の `index.js`・`index.css`・`map.js` の 3 つ
+      - registry の代役が 1 回呼ばれる
       - '`mdmark.lastVersion` が `v0.6.0` のまま'
     test: test_normal_when_develop
     refs:
@@ -793,7 +796,7 @@ flows:
       - name: プレビューを開いたワークスペース
         description: 正常系（開いているパネルを表に出す）と同じ
       - name: Mock
-        description: 正常系と同じ。タグ一覧の代役は呼ばれた回数を数える
+        description: 正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -814,7 +817,7 @@ flows:
       - mdmark のパネルが 1 つのまま
       - パネルの `viewColumn` が `other.md` のエディタの列（左の列）で、そのパネルが表にある
       - パネルのタイトルが `プレビュー other.md`
-      - タグ一覧の代役が 2 回目に呼ばれていない
+      - registry の代役が 2 回目に呼ばれていない
     test: test_normal_when_already_open_same_column
     refs:
       - SC-472-10#scenarios[正常シナリオ（既にプレビューを開いているときに同じ列に開く）]
@@ -848,9 +851,39 @@ flows:
     test: test_normal_when_code_wrap_and_media
     refs:
       - SC-472-10#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+  - name: 異常系（develop のバージョンを決められない）
+    summary: '`mdmark.version` が `develop` で registry を取れない場合、前回のバージョンで代用せずに理由を出す'
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。`mdmark.lastVersion` は `v0.6.0`
+      - name: Mock
+        description: registry の代役は待ちの上限を超えても応えない。配布物のサーバーは要求を数える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant R as npm の registry
+        participant PV as Webview
+        U->>EX: mdmark.openPreviewToSide
+        EX-->>R: dist-tags を取る
+        R--xEX: 待ちの上限まで応答なし
+        EX->>PV: 配布物を読み込まない HTML で理由を出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - パネルにバージョンを決められない描けない理由と「リロード」のボタンがある
+      - 配布物の要求が 0 件（`@0.6.0` を要求していない）
+      - '`mdmark.lastVersion` が `v0.6.0` のまま'
+    test: test_error_when_develop_undecidable
+    refs:
+      - SC-472-10#scenarios[異常シナリオ（develop のバージョンを決められない）]
 lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
 idempotent: true
-side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき GitHub のタグ一覧を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
+side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
 callers:
   - SC-472-10#
   - SC-472-32#
@@ -878,7 +911,7 @@ exceptions:
     condition: 配布物の URL が 404 を返却する
     notes: 同上
   - name: なし（描けない理由・バージョンを決められない）
-    condition: '`mdmark.version` が `latest` で、タグ一覧を取れず、`mdmark.lastVersion` も無い'
+    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず、`mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない'
     notes: 配布物を要求せず、パネルに描けない理由と「リロード」を出す
   - name: なし（Markdown でない）
     condition: 対象の文書が Markdown でないか、対象の文書が無い
@@ -894,16 +927,16 @@ exceptions:
     notes: 変更後の文書だけを描いた表示は出さない。Markdown と差分ビューは変えない
 constraints:
   - item: 配布物の URL
-    constraint: '`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{バージョン}/dist/index.js` と `.../dist/index.css`。`{バージョン}` は `v{X}.{Y}.{Z}` か `develop`。バージョンなしの URL と `@latest` は使用しない'
+    constraint: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` と `.../dist/index.css`。`{バージョン}` は npm の完全なバージョン（`{X}.{Y}.{Z}` か、develop の `{X}.{Y}.{Z}-develop.g{短縮 SHA}`）で、設定 `mdmark.version` の `v{X}.{Y}.{Z}` は先頭の `v` を除いて使用する。`@develop` などの dist-tag の名前の URL は使用しない。バージョンなしの URL と `@latest` は使用しない'
     notes: docs/external-api/API-472-2
   - item: バージョンの決め方
-    constraint: '`mdmark.version` が `latest` のときは GitHub の `GET /repos/shuhei1101/mdmark/tags?per_page=100` を header `Link` の `rel="next"` が無くなるまで辿って全てのページを読み込み、その名前から `^v\d+\.\d+\.\d+$` に合うものだけを取得し、数で比べて最大を選ぶ（`vscode-` で始まるタグは取得しない）。`latest` でないとき（`develop` か `v{X}.{Y}.{Z}`）は記載した値をそのまま使用し、タグ一覧を取らない。タグ一覧はプレビューを開くときとリロードしたときだけ取り、再描画するたびには取らない'
-    notes: docs/external-api/API-472-1
-  - item: タグ一覧の待ち
-    constraint: 待ちの上限は全てのページを読み込み終えるまでの合計にかけ、超えたら要求を打ち切る。上限を超えたとき・ネットワークのエラー・200 以外（上限を超えた 403・429 を含む）・合うタグが 0 件のときは、取れなかったものとして前回のバージョンを使用する。再試行しない
-    decided_by: NFR-472-1#requirements[タグ一覧を取る待ちの上限]
+    constraint: '`mdmark.version` が `latest`・`develop` の場合は、npm の registry の `GET /@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で 1 回取り、`dist-tags.latest`・`dist-tags.develop` の完全なバージョンを使用する。`v{X}.{Y}.{Z}` の場合は記載した値の先頭の `v` を除いて使用し、registry を照会しない。registry はプレビューを開く際とリロードした際のみ照会し、再描画するたびには照会しない'
+    notes: docs/external-api/API-950-1
+  - item: registry の待ち
+    constraint: 待ちの上限は応答の本文を読み終えるまでにかけ、超えたら要求を打ち切る。上限を超えた場合・ネットワークのエラー・200 以外・使用する dist-tag（`latest` か `develop`）が無いか semver として不正な場合は、取れなかったものとする。`latest` は前回のバージョンを使用し、`develop` は前回のバージョンで代用せずにバージョンを決められない描けない理由を出す（前回のバージョンは `latest` で決めたリリースのバージョンのため）。再試行しない
+    decided_by: NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
   - item: 前回のバージョン
-    constraint: タグ一覧から選んだバージョンを `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む。`latest` でないバージョンを記載したときは書き換えない
+    constraint: '`dist-tags.latest` で決めたバージョンを先頭に `v` を付けて `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む。`latest` でないバージョンを記載したときは書き換えない'
   - item: パネル
     constraint: 'viewType `mdmark.preview`、タブのタイトル `プレビュー {ファイル名}`。`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` に開く。`enableScripts: true`・`retainContextWhenHidden: false`。`localResourceRoots` は Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と、拡張機能の `media/`。差分でないパネルが開いているときにコマンドを呼ぶと、新規作成せずに、`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` はアクティブなタブグループの列（`window.tabGroups.activeTabGroup.viewColumn`。`reveal` に `ViewColumn.Active` を指定してもパネルは今の列から移らない）を指定してそのパネルを `reveal` し、パネルが別の列にあればその列へ移す。パネルが描く Markdown を替えたら、タブのタイトルを `プレビュー {替えた Markdown のファイル名}` にし、替えた Markdown のフォルダが前の Markdown のフォルダと違えば、替えた Markdown の分の `localResourceRoots` を `webview.options` に指定し、`<base>` を替えた Markdown のフォルダにした HTML をもう一度入れる（相対パスの基準）'
     notes: 背面に回したパネルは Webview が再作成され、`ready` を受けて最後の全文をもう一度送信し、背面に回す前のスクロールの位置へ戻す（プレビューを再描画する.ts）
@@ -921,7 +954,7 @@ constraints:
     constraint: '`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する（確認ログ）。設定を変えると開いているパネルへ `render` をもう一度送信する'
     notes: docs/interface/IF-472-35.ts の制約「配色の切り替え」
   - item: テストのときの差し替え
-    constraint: '`ExtensionContext.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`（配布物の配信元）と `MDMARK_VSCODE_TAGS_URL`（タグ一覧の取得先）を読み込む。
+    constraint: '`ExtensionContext.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`（配布物の配信元）と `MDMARK_VSCODE_REGISTRY_URL`（registry の `GET /@shuhei_nishikawa/mdmark` の取得先）を読み込む。
 
       CSP の配布物の origin も差し替えた配信元の origin にする。
 

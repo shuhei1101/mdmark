@@ -9,7 +9,7 @@ entry:
 lead: develop の先頭の commit のソースから配布物を再作成して commit し、jsDelivr の `@develop` のキャッシュを削除する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: write`・`issues: write`・`id-token: write`'
 exclusivity: "同じ ref の実行は、先に起動した実行を止める（`concurrency` の `group: develop-dist-${{ inputs.ref || 'develop' }}`・`cancel-in-progress: true`）"
-side_effects: 配布物に差分があれば、対象の ref へ生成物の commit を push する。commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する。develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける。失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
+side_effects: 配布物に差分があれば、`docs/_config.yml` の `mdmark.version` を公開する develop のバージョンに書き換えて、対象の ref へ生成物の commit を push する。commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する。develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける。失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
 request:
   - name: ref
     type: 文字列
@@ -48,8 +48,8 @@ constraints:
     constraint: '`ref` を `fetch-depth: 0` で取得し、`npm ci` の後に `npm run build -- --develop` を実行する。ビルドが失敗したら commit せずに失敗の通知へ進む'
     decided_by: IF-472-41#constraints[配布ファイル 1 つのサイズ]
   - item: commit と push
-    constraint: '`dist`・`plugin`・`mdmark-style`・`migrations` に差分があるときだけ、`github-actions[bot]` で `develop の配布物を再作成する（{元の commit の短縮 SHA}）` を commit し、`HEAD:{ref}` へ push する。差分が無ければ commit もキャッシュの削除もせずに npm への公開へ進む'
-    notes: '`GITHUB_TOKEN` の push は別の workflow を起動しないため、この commit で再び動かない'
+    constraint: 'commit の前に、公開ドキュメントのサイトの設定 `docs/_config.yml` の `mdmark.version` を、制約「npm への公開」で作る develop のバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）に書き換える（キーが無ければ追加する。他の行は変えない）。`dist`・`plugin`・`mdmark-style`・`migrations`・`docs/_config.yml` に差分があるときだけ、`github-actions[bot]` で `develop の配布物を再作成する（{元の commit の短縮 SHA}）` を commit し、`HEAD:{ref}` へ push する。差分が無ければ commit もキャッシュの削除もせずに npm への公開へ進む'
+    notes: '`GITHUB_TOKEN` の push は別の workflow を起動しないため、この commit で再び動かない。公開ドキュメントのサイト（GitHub Pages、develop の `docs/` からビルド）は `site.mdmark.version` の npm の完全なバージョンで配布物を読み込むため、サイトのビルドに workflow も、開いた際の registry の照会も要らない'
   - item: キャッシュの削除
     constraint: push した commit で変わった `dist/` のファイル（`git diff --name-only HEAD~1 HEAD -- dist`）ごとに `{purge_url_prefix}{ref}/{ファイル}` を `curl` で GET する。応答が 200 でないか、JSON のそのファイルの `throttled` が `true` のファイルが 1 つでもあれば、全てのファイルを要求した後に失敗にし、削除できなかったファイルを失敗の通知の本文に含める
     decided_by: API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
@@ -63,7 +63,7 @@ constraints:
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: npm への公開
-    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
+    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
     decided_by: API-950-1#endpoints[PUT /{package}]
     notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
@@ -128,6 +128,7 @@ flows:
       - step「キャッシュを削除する」のログに、commit で変わった `dist/` のファイルごとの 200 がある
       - 失敗の Issue が起票されない
       - registry の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョン
+      - develop の先頭の `docs/_config.yml` の `mdmark.version` が、`dist-tags.develop` と同じバージョン
   - name: 正常系（手動で起動する）
     summary: '`workflow_dispatch` を入力を省いて起動し、develop の配布物を再作成する'
     setup:
