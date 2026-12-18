@@ -17,3 +17,15 @@ confirmations:
     approver: shuhei1101
     commit: 55fe8005
     thread: https://github.com/shuhei1101/mdmark/issues/958#issuecomment-7837899017
+  - topic: マージの後に反映作業「既存のタグの公開」（v0.1.0〜v0.15.0 を @shuhei_nishikawa/mdmark へ公開）を実行してよいか
+    decision: 実行する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 83c89933
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4976575724
+  - topic: マージの後に反映作業「trusted publishing での公開の確認」（NPM_TOKEN を削除した後に develop-dist.yml を手動で起動し OIDC で公開）を実行してよいか
+    decision: 実行する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 83c89933
+    thread: https://github.com/shuhei1101/mdmark/pull/962#discussion_r4976577069
