@@ -63,9 +63,9 @@ constraints:
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: npm への公開
-    constraint: キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /mdmark` にそのバージョンがあれば公開せずに成功で終え、無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする
+    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
     decided_by: API-950-1#endpoints[PUT /{package}]
-    notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。差分が無い実行でも公開するため、前回の公開が失敗した後は手動の起動で回復する'
+    notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。差分が無い実行でも公開するため、前回の公開が失敗した後は手動の起動で回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
     constraint: インターフェース定義『配布物をnpmへ公開する』の「認証」と同じ（trusted publishing を使用し、secret `NPM_TOKEN` があれば `NODE_AUTH_TOKEN` に指定する）
     decided_by: IF-950-1#constraints[認証]
@@ -173,6 +173,7 @@ flows:
       - 実行の結論が `failure`
       - step「差分があれば commit して push する」と「キャッシュを削除する」の結論が `skipped` で、テスト用のブランチの先頭が起動の前と同じ
       - テスト用のラベルとタイトル `develop の配布物の再作成が失敗した（{テスト用のブランチ}）` の Issue が 1 件起票され、本文に失敗した実行の URL・元の commit の短縮 SHA・「配布物をビルドする」がある
+      - step「npm へ公開する」の結論が `skipped`
   - name: 異常系（失敗の Issue が open のまま再び失敗する・failure）
     summary: 同じラベルとタイトルの open の Issue があれば、起票せずにコメントして失敗で終わる
     setup:
@@ -194,6 +195,7 @@ flows:
       - 実行の結論が `failure`
       - テスト用のラベルの open の Issue が 1 件のまま
       - その Issue に、今回の失敗した実行の URL と元の commit の短縮 SHA のコメントがある
+      - step「npm へ公開する」の結論が `skipped`
   - name: 異常系（キャッシュを削除できない・failure）
     summary: push した後にキャッシュの削除が失敗し、削除できなかったファイルを持つ失敗の Issue を起票して失敗で終わる
     setup:
@@ -218,6 +220,7 @@ flows:
       - 実行の結論が `failure`
       - テスト用のブランチの先頭が再作成した生成物の commit
       - テスト用のラベルの失敗の Issue の本文に、削除できなかった `dist/` のファイルと失敗した実行の URL がある
+      - step「npm へ公開する」の結論が `skipped`（`test_registry` を省いたテスト用のブランチのため）
   - name: 正常系（配布物に差分が無い）
     summary: 配布物に差分が無ければ、commit・push・キャッシュの削除をせず、公開先に無いバージョンのみを npm へ公開して成功で終わる
     setup:
