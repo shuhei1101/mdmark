@@ -1,0 +1,1 @@
+# mdmark-style の結合テストが claude plugin validate と claude plugin test で fail する不具合を修正する
