@@ -67,9 +67,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T13:00:57.920906+00:00'
   - process: 部品設計
-    status: todo
+    status: skipped
+    reason: 右側の目次の部品の引数・イベント・状態・出力は変えず、狭い幅のボタンの分の余白は本文の列（画面設計『文書』・インターフェース定義『文書を描く』）に取るため
+    updated_by: planner
+    updated_at: '2026-12-18T13:53:20.544359+00:00'
   - process: 画面設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T13:53:20.544359+00:00'
   - process: モジュール構成設計
     status: todo
   - process: ドキュメント修正
