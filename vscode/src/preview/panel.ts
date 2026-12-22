@@ -109,9 +109,9 @@ export const createPreviewPanel = ({
   zoom: () => number;
   onWatchedChange?: () => void;
 }) => {
-  /** 差分でないパネルが描く Markdown を替える。同じ Markdown なら何もしない */
+  /** 差分でないパネルが描く Markdown を替える。同じ Markdown なら、切り替えに失敗したままのときだけ HTML をもう一度入れてやり直す */
   const switchDocument = async (next: TextDocument): Promise<void> => {
-    if (next.uri.toString() === document.uri.toString()) {
+    if (next.uri.toString() === document.uri.toString() && !switchFailed) {
       return;
     }
     const previousDir = dirname(fileUri.fsPath);
@@ -125,20 +125,28 @@ export const createPreviewPanel = ({
         : Uri.file(document.uri.fsPath);
     webviewPanel.title = `プレビュー ${uriBaseName(document)}`;
     syncEditorOnRendered = true;
-    if (dirname(fileUri.fsPath) !== previousDir) {
-      webviewPanel.webview.options = {
-        ...webviewPanel.webview.options,
-        localResourceRoots: [
-          Uri.file(baseDirOf(fileUri)),
-          Uri.joinPath(deps.context.extensionUri, "media"),
-        ],
-      };
-      addedResourceRoots = [];
-      await load();
-      return;
-    }
-    if (await reloadConfig()) {
-      renderNow();
+    try {
+      if (dirname(fileUri.fsPath) !== previousDir || switchFailed) {
+        webviewPanel.webview.options = {
+          ...webviewPanel.webview.options,
+          localResourceRoots: [
+            Uri.file(baseDirOf(fileUri)),
+            Uri.joinPath(deps.context.extensionUri, "media"),
+          ],
+        };
+        addedResourceRoots = [];
+        await load();
+        return;
+      }
+      if (await reloadConfig()) {
+        renderNow();
+      }
+    } catch (error) {
+      // 待つ間に別の Markdown へ替わっていれば、その切り替えの結果に任せる
+      if (document === next) {
+        switchFailed = true;
+      }
+      throw error;
     }
   };
   /** 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき） */
@@ -217,6 +225,7 @@ export const createPreviewPanel = ({
       ? settings.version
       : version;
     webview.html = previewHtml({ common, version, label });
+    switchFailed = false;
   };
   /** 決めたバージョンの配布物を読み込む HTML を返却する。バージョンが無ければ配布物を読み込まない HTML */
   const previewHtml = ({
@@ -443,16 +452,30 @@ export const createPreviewPanel = ({
       void post({ type: "configOk" });
     }
   };
-  /** 待ちを削除し、パネルが見えていて `ready` を受けていれば、その時点の全文・`config` を `mdmark.colorTheme` で上書きした設定・配色で `render` を送信する。見えていなければ送信しない */
+  /** 待ちを削除し、パネルが見えていて `ready` を受けていれば、その時点の全文・`config` を `mdmark.colorTheme` で上書きした設定・配色で `render` を送信する。見えていなければ送信しない。送信できなければログに出力する */
   const renderNow = (): void => {
     clearTimeout(timer);
     timer = undefined;
     if (!webviewPanel.visible || !ready) {
       return;
     }
-    void postRender();
+    const target = document;
+    postRender().catch((error: unknown) => {
+      if (disposed) {
+        return;
+      }
+      deps.log.error(
+        "render を送信できない",
+        target.uri.fsPath,
+        error instanceof Error ? error : String(error),
+      );
+      // 切り替えた後の最初の描画の失敗は、同じ Markdown へ戻ったときにやり直す
+      if (document === target && syncEditorOnRendered) {
+        switchFailed = true;
+      }
+    });
   };
-  /** 取り込む文書を再読み込みし、全文・設定・配色と一緒に `render` を送信する */
+  /** 取り込む文書を再読み込みし、全文・設定・配色と一緒に `render` を送信する。パネルが見えているのに Webview に届かなければ例外を投げる */
   const postRender = async (): Promise<void> => {
     const configuration = workspace.getConfiguration("mdmark", fileUri);
     const settings = readSettings((key) => configuration.get(key));
@@ -472,7 +495,7 @@ export const createPreviewPanel = ({
       },
     });
     includePaths = paths;
-    void post({
+    const delivered = await post({
       type: "render",
       uri: document.uri.toString(),
       markdown,
@@ -488,6 +511,10 @@ export const createPreviewPanel = ({
       }),
       theme: settings.theme,
     });
+    // 見えていなければ、表に戻したときの `ready` で送信する
+    if (!delivered && !disposed && webviewPanel.visible) {
+      throw new Error("Webview に届かない");
+    }
   };
   /** テストの問い合わせの返事と、描いた結果の知らせを処理する */
   const handleReply = (message: ReplyMessage): void => {
@@ -761,6 +788,10 @@ export const createPreviewPanel = ({
   let addedResourceRoots: string[] = [];
   /** 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか */
   let syncEditorOnRendered = false;
+  /** 描く Markdown の切り替えに失敗したままか。HTML を入れたら `false` に戻す */
+  let switchFailed = false;
+  /** パネルが閉じられたか */
+  let disposed = false;
   /** 今の列のまま表に出す */
   const reveal = (): void => {
     webviewPanel.reveal();
@@ -902,6 +933,7 @@ export const createPreviewPanel = ({
     void handleMessage(message);
   });
   webviewPanel.onDidDispose(() => {
+    disposed = true;
     clearTimeout(timer);
   });
 
@@ -911,6 +943,10 @@ export const createPreviewPanel = ({
     },
     set watched(value: string[]) {
       watched = value;
+    },
+    /** 描く Markdown の切り替えに失敗したままか */
+    get switchFailed(): boolean {
+      return switchFailed;
     },
     /** パネルが表に出ているか */
     get visible(): boolean {
