@@ -6,6 +6,7 @@ import {
   objectOf,
 } from "../../../src/shared/narrow.logic.ts";
 import { checked } from "../../checked.ts";
+import { preloadParts } from "../part-modules.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -48,6 +49,7 @@ const loadBuilt = async (): Promise<void> => {
   await stylesheetLoaded;
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   await built;
+  await preloadParts(["map.js"]);
 };
 
 /** 要素をページに配置し、後ろに文字 `後ろの段落` の `p` を続ける */
