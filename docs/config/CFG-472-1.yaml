@@ -37,6 +37,17 @@ settings:
     visibility: user
     notes:
       実装: src/plugin/http.ts#readPort
+      補足: 値を変えた後は、`mdmark serve` を再度起動し、Claude Code のセッションを開き直す。設定ファイルには記載しない。
+      記載例: |-
+        `~/.claude/settings.json`
+
+        ```json
+        {
+          "env": {
+            "MDMARK_PORT": "18782"
+          }
+        }
+        ```
   - key: mcpServers.mdmark.type
     title: MCP サーバーの種類
     file: plugin/.mcp.json
