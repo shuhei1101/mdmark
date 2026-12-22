@@ -26,7 +26,7 @@ tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABL
      50  50 │       onStep: ({ index }) => stepped.push(index),
   
 
-Checked 1078 files in 3s. No fixes applied.
+Checked 1078 files in 4s. No fixes applied.
 Found 1 info.
 exit 0
 
@@ -57,7 +57,7 @@ $ npm run lint:py
 > uv run ruff check && uv run ruff format --check
 
 All checks passed!
-122 files already formatted
+127 files already formatted
 exit 0
 
 $ npm run typecheck:py
