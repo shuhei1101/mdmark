@@ -179,20 +179,18 @@ def is_published() -> bool:
 def wait_published() -> str:
     """公開の実行の成功と registry への反映を期限まで待ち、実行の URL を返却する。
 
-    実行が失敗していれば待たずに `RuntimeError`。
+    タグの push の直後は実行がまだ一覧に無いことがあるため、無い場合も待つ。実行が失敗していれば待たずに `RuntimeError`。
     """
     while True:
         status, conclusion, url = publish_run()
-        if not status:
-            reason = f"{TAG} の push で動いた {WORKFLOW} の実行がありません"
-            raise RuntimeError(reason)
         if status == "completed" and conclusion != "success":
             reason = f"{WORKFLOW} の実行が成功していません（{conclusion}）: {url}"
             raise RuntimeError(reason)
         if status == "completed" and is_published():
             return url
         if remaining() <= POLL_SEC:
-            reason = f"期限までに公開を確認できません（実行の状態: {status}）: {url}"
+            state = f"実行の状態: {status}）: {url}" if status else f"{TAG} の push の実行が無い）"
+            reason = f"期限までに公開を確認できません（{state}"
             raise RuntimeError(reason)
         time.sleep(POLL_SEC)
 
