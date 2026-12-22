@@ -7,6 +7,7 @@ import {
   type TableState,
 } from "../table/table.interact.ts";
 import type { FilterKind } from "../table/table.logic.ts";
+import { attachStickyRows } from "../table/table-sticky.interact.ts";
 import {
   checkViewElementOptions,
   checkViewOptions,
@@ -427,7 +428,7 @@ export class MdmarkViewElement extends BaseElement {
     this.toggleAttribute("data-fill", this.#fill === true);
     this.#module = module;
     this.#stale = false;
-    this.#detach = module.drawView({
+    const detachView = module.drawView({
       el: this,
       opts: this.#options(items),
       hooks: {
@@ -451,6 +452,13 @@ export class MdmarkViewElement extends BaseElement {
         },
       },
     });
+    // 高さに収めた表は、見出し行と集計の行を区画の上端と下端に留める
+    const detachSticky =
+      this.#fill === true ? attachStickyRows(this) : undefined;
+    this.#detach = () => {
+      detachSticky?.();
+      detachView();
+    };
     this.#restoreState(state);
   }
 
