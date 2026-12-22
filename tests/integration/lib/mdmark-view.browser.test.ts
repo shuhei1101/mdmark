@@ -41,6 +41,8 @@ const loadBuilt = async (): Promise<void> => {
   await stylesheetLoaded;
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   await built;
+  // 描くときに読み込む部品のモジュールを先に読み込み、表示の待ちに読み込みの時間を含めない
+  await import(/* @vite-ignore */ distUrl("view.js"));
 };
 
 /** 要素をページに配置し、後ろに文字 `後ろの段落` の `p` を続ける */

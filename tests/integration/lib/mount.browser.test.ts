@@ -145,6 +145,9 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
+  // 描くときに読み込む部品のモジュールを先に読み込み、表示の待ちに読み込みの時間を含めない
+  await import(/* @vite-ignore */ distUrl("view.js"));
+  await import(/* @vite-ignore */ distUrl("comments.js"));
   return built;
 };
 
