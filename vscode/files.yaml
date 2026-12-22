@@ -198,7 +198,7 @@ files:
       - to: IF-472-22
         type: see_also
   - path: tests/integration/commands.test.ts
-    description: 拡張機能ホストの中で「コマンドと通知の入口（コマンドの登録と表示名）」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。
+    description: 拡張機能ホストの中で「コマンドと通知の入口（コマンドの登録と表示名、設定ファイルの雛形の中身、書き出しの通知の一部）」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。
     tags: [topic:結合テスト, tool:vscode, tool:mocha]
     related:
       - to: SCR-472-1

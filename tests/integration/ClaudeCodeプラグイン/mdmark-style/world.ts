@@ -117,7 +117,7 @@ const isDir = ({
 
 /**
  * Claude Code の代わりに、mod が呼ぶファイル・環境変数・プロジェクト・設定・ログ・コピーを回答する。
- * `files` に無いパスは無いファイルとして回答する
+ * `files` に無いパスは無いファイルとして回答する。`options` の `files` の中身と `theme` は、描く間に書き換えられる
  */
 export const installWorld = ({
   on,
@@ -126,7 +126,7 @@ export const installWorld = ({
   on: On;
   options: { files: Record<string, string>; theme?: string };
 }): Recorded => {
-  const { files, theme = "dark" } = options;
+  const { files } = options;
   const recorded: Recorded = { logs: [], copies: [] };
   mock.env(on, { HOME: HOME });
   on("fs.exists", (...[_, e]) => ({
@@ -141,7 +141,7 @@ export const installWorld = ({
   });
   on("fs.list", (...[_, e]) => ({ value: listOf({ files, dir: e.path }) }));
   on("session.root", () => ({ value: PROJECT_ROOT }));
-  on("settings.read", () => ({ value: { theme } }));
+  on("settings.read", () => ({ value: { theme: options.theme ?? "dark" } }));
   on("ui.log", (...[_, e]) => {
     recorded.logs.push({ text: e.text, to: e.to });
     return { value: undefined };

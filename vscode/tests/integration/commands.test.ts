@@ -1,4 +1,6 @@
 import * as assert from "node:assert";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import * as vscode from "vscode";
 import {
   arrayOf,
@@ -8,7 +10,22 @@ import {
 } from "../../../src/shared/narrow.logic.ts";
 import { checked } from "../checked.ts";
 import { valueAt } from "../value-at.ts";
-import { EXTENSION_ID } from "./helpers.ts";
+import {
+  clearMessages,
+  EXTENSION_ID,
+  installMessages,
+  installOpenExternal,
+  installRecorder,
+  messages,
+  opened,
+  openMarkdown,
+  readFixture,
+  resetEnvironment,
+  setSetting,
+  trackFile,
+  workspaceDir,
+  writeFixture,
+} from "./helpers.ts";
 
 /** コマンドの ID と表示名 */
 const COMMAND_TITLES: Record<string, string> = {
@@ -105,14 +122,111 @@ const contributes = (): Contributes => {
   });
 };
 
+/** 「作成」で記載する雛形の中身 */
+const CONFIG_TEMPLATE_TEXT = `# mdmark の設定。端末の設定（~/.config/mdmark/settings.yaml）に重ねて読み込みます。端末の設定の config.cascade を true にすると、上のフォルダの mdmark.config.yaml も重ねます
+
+# 機能のオン・オフ（使用するときは次の 2 行の # を削除する）
+# features:
+#   callout: false
+
+# 外部ライブラリのモジュール。相対パスはこのファイルのあるフォルダから（使用するときは次の 2 行の # を削除する）
+# libraries:
+#   my-chart: ./libs/my-chart.js
+
+# 右側の目次の出し方。hover か fixed（使用するときは次の 2 行の # を削除する）
+# side-toc:
+#   mode: fixed
+
+# 配色のテーマ。dev-swiss・theme-paper・theme-slate・theme-contrast のどれか。VS Code の設定 mdmark.colorTheme が空でないときはそちらが優先（使用するときは次の 1 行の # を削除する）
+# colorTheme: theme-paper
+
+# 利用側の CSS。相対パスはこのファイルのあるフォルダから（使用するときは次の 1 行の # を削除する）
+# theme: ./theme.css
+
+# 拡張のモジュール。相対パスはこのファイルのあるフォルダから（使用するときは次の 2 行の # を削除する）
+# extensions:
+#   - ./extensions/example.js
+`;
+
+/** 代役の配信が配布物を返却しない（404）バージョン */
+const UNAVAILABLE_VERSION = "9.9.9";
+
+/** 代役の配信が `renderForMount` を持たない配布物を返却するバージョン */
+const UNSUPPORTED_VERSION = "0.8.0";
+
+/** `mdmark.version` を指定して `guide.md` を HTML に書き出し、出た誤りの通知を返却する */
+const exportWith = async (version: string): Promise<string[]> => {
+  await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
+  trackFile("guide.html");
+  await setSetting({ key: "version", value: `v${version}` });
+  await openMarkdown("guide.md");
+  clearMessages();
+  await vscode.commands.executeCommand("mdmark.exportHtml");
+  return [...messages.error];
+};
+
+/** 書き出した HTML があるか */
+const isExported = (): boolean =>
+  existsSync(join(workspaceDir(), "guide.html"));
+
 suite("コマンドと通知の入口", () => {
-  // コマンドの表示名・カテゴリ・登録
-  test("test_normal_when_command_titles", async () => {
+  suiteSetup(() => {
+    installRecorder();
+    installMessages();
+    installOpenExternal();
+  });
+  teardown(resetEnvironment);
+
+  // プレビューを横に開くボタン: Markdown のエディタのタイトルにのみ、アイコンで出す（表示条件）
+  test("test_editor_title_open_preview_visible_when", () => {
+    const { menus, commands } = contributes();
+    assert.deepStrictEqual(
+      (menus["editor/title"] ?? []).filter(
+        (item) => item.command === "mdmark.openPreviewToSide",
+      ),
+      [
+        {
+          command: "mdmark.openPreviewToSide",
+          when: "editorLangId == markdown",
+          group: "navigation",
+        },
+      ],
+    );
+    assert.strictEqual(
+      commands.find((item) => item.command === "mdmark.openPreviewToSide")
+        ?.icon,
+      "$(open-preview)",
+    );
+  });
+
+  // 設定を開くボタン: プレビューがアクティブな場合のみ、エディタのタイトルにアイコンで出す（表示条件）
+  test("test_editor_title_open_settings_visible_when", () => {
+    const { menus, commands } = contributes();
+    assert.deepStrictEqual(
+      (menus["editor/title"] ?? []).filter(
+        (item) => item.command === "mdmark.openSettings",
+      ),
+      [
+        {
+          command: "mdmark.openSettings",
+          when: PREVIEW_FOCUSED,
+          group: "navigation",
+        },
+      ],
+    );
+    assert.strictEqual(
+      commands.find((item) => item.command === "mdmark.openSettings")?.icon,
+      "$(gear)",
+    );
+  });
+
+  // コマンドの表示名: 全てのコマンドを決めた表示名・カテゴリ・既定のショートカットで登録し、ほかのボタンを追加しない（表示文言）
+  test("test_command_titles_label", async () => {
     // 準備
     await vscode.extensions.getExtension(EXTENSION_ID)?.activate();
     const registered = await vscode.commands.getCommands(true);
     // 検証
-    const commands = contributes().commands;
+    const { commands, keybindings, menus } = contributes();
     assert.deepStrictEqual(
       Object.fromEntries(commands.map((item) => [item.command, item.title])),
       COMMAND_TITLES,
@@ -124,28 +238,6 @@ suite("コマンドと通知の入口", () => {
         `${item.command} が登録されていない`,
       );
     }
-  });
-
-  // エディタのタイトルのボタンと既定のショートカット
-  test("test_normal_when_editor_title_button", () => {
-    const { menus, keybindings, commands } = contributes();
-    assert.deepStrictEqual(menus["editor/title"], [
-      {
-        command: "mdmark.openPreviewToSide",
-        when: "editorLangId == markdown",
-        group: "navigation",
-      },
-      {
-        command: "mdmark.openSettings",
-        when: "activeWebviewPanelId == 'mdmark.preview'",
-        group: "navigation",
-      },
-    ]);
-    assert.strictEqual(
-      commands.find((item) => item.command === "mdmark.openPreviewToSide")
-        ?.icon,
-      "$(open-preview)",
-    );
     assert.deepStrictEqual(keybindings, [
       {
         command: "mdmark.openPreviewToSide",
@@ -160,29 +252,11 @@ suite("コマンドと通知の入口", () => {
         when: PREVIEW_FOCUSED,
       })),
     ]);
+    assert.strictEqual(menus["editor/title"]?.length, 2);
   });
 
-  // 設定を開くボタン: プレビューがアクティブなときだけ出る歯車で、表示名がツールチップとスクリーンリーダー向けの名前になる
-  test("test_normal_when_settings_button", () => {
-    const { menus, commands } = contributes();
-    const button = (menus["editor/title"] ?? []).find(
-      (item) => item.command === "mdmark.openSettings",
-    );
-    assert.deepStrictEqual(button, {
-      command: "mdmark.openSettings",
-      when: "activeWebviewPanelId == 'mdmark.preview'",
-      group: "navigation",
-    });
-    const command = commands.find(
-      (item) => item.command === "mdmark.openSettings",
-    );
-    assert.strictEqual(command?.icon, "$(gear)");
-    assert.strictEqual(command.category, "mdmark");
-    assert.strictEqual(command.title, "設定を開く");
-  });
-
-  // コマンドパレットに出す条件
-  test("test_normal_when_command_palette_conditions", () => {
+  // コマンドの表示名: コマンドパレットに出す条件（表示条件）
+  test("test_command_titles_visible_when", () => {
     const palette = contributes().menus["commandPalette"] ?? [];
     const conditions = Object.fromEntries(
       palette.map((item) => [item.command, item.when]),
@@ -200,5 +274,59 @@ suite("コマンドと通知の入口", () => {
       "mdmark.openInBrowser": MARKDOWN_OR_PREVIEW,
       "mdmark.printToPdf": MARKDOWN_OR_PREVIEW,
     });
+  });
+
+  // 雛形の中身: 「作成」で、キーを記載せずに記載方法をコメントで示す YAML を書き込む（表示文言）
+  test("test_config_template_label", async () => {
+    // 準備
+    await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
+    await openMarkdown("guide.md");
+    trackFile("mdmark.config.yaml");
+    messages.answer = "作成";
+    // 実行
+    await vscode.commands.executeCommand("mdmark.openConfig");
+    // 検証
+    assert.strictEqual(
+      await readFixture("mdmark.config.yaml"),
+      CONFIG_TEMPLATE_TEXT,
+    );
+  });
+
+  // 配布物を取得できない通知: バージョンと理由と対処を示す（表示文言）
+  test("test_notify_dist_unavailable_label", async () => {
+    // 実行
+    const errors = await exportWith(UNAVAILABLE_VERSION);
+    // 検証
+    assert.deepStrictEqual(errors, [
+      `HTML を書き出せませんでした。mdmark ${UNAVAILABLE_VERSION} の配布物を取得できません（404 Not Found）。ネットワークにつながっているかを確認してから、もう一度実行してください。`,
+    ]);
+  });
+
+  // 配布物を取得できない通知: 配布物を取得できない場合に出して書き出さず、取得できる場合は出さない（表示条件）
+  test("test_notify_dist_unavailable_visible_when", async () => {
+    assert.strictEqual((await exportWith(UNAVAILABLE_VERSION)).length, 1);
+    assert.ok(!isExported());
+    assert.deepStrictEqual(opened, []);
+    assert.deepStrictEqual(await exportWith("0.10.0"), []);
+    assert.ok(isExported());
+  });
+
+  // 描いた HTML から起動できないバージョンの通知: バージョンと対処を示す（表示文言）
+  test("test_notify_version_unsupported_label", async () => {
+    // 実行
+    const errors = await exportWith(UNSUPPORTED_VERSION);
+    // 検証
+    assert.deepStrictEqual(errors, [
+      `HTML を書き出せませんでした。mdmark ${UNSUPPORTED_VERSION} はこの書き出しに対応していません。設定 mdmark.version を latest か、より新しいバージョンに修正してください。`,
+    ]);
+  });
+
+  // 描いた HTML から起動できないバージョンの通知: 配布物が描く処理を公開していない場合に出して書き出さず、公開している場合は出さない（表示条件）
+  test("test_notify_version_unsupported_visible_when", async () => {
+    assert.strictEqual((await exportWith(UNSUPPORTED_VERSION)).length, 1);
+    assert.ok(!isExported());
+    assert.deepStrictEqual(opened, []);
+    assert.deepStrictEqual(await exportWith("0.10.0"), []);
+    assert.ok(isExported());
   });
 });
