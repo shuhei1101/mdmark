@@ -6,6 +6,7 @@ import type {
   MdmarkCommentsHandle,
 } from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
+import { preloadParts } from "../part-modules.ts";
 
 type Built = typeof IndexModule;
 
@@ -57,6 +58,7 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
+  await preloadParts(["comments.js"]);
   return built;
 };
 

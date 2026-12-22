@@ -1,0 +1,12 @@
+scope_out:
+  - item: 部品のモジュールの読み込みを含まない vi.waitFor への timeout の指定
+    reason: 操作の後の状態の変化のみを待ち、時間切れの原因になった読み込みを含まないため対応しない
+    plan: none
+  - item: mount.browser.test.ts の test_error_when_part_module_unavailable で、部品モジュールの要求が 404 で失敗するまでを既定の 1 秒で待つ箇所
+    reason: 失敗を確認するテストのため先読みを使用できない。404 の応答は本文が無く、時間切れの原因になった map.js の取得より軽いため対応しない
+    plan: none
+  - item: mount.browser.test.ts の 3 つのテスト関数（test_normal_when_aliases_in_browser・test_normal_when_avoided_term_in_browser・test_normal_when_index_in_browser）と設計書の flows の対応
+    reason: フェーズ『テスト作成』の設計書との照合から外れているが、要望（待ちの時間切れの修正）に含まれない
+    plan: '#986'
+use_cases: []
+docs: []

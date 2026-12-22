@@ -1,6 +1,7 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkViewItem } from "../../../src/index.ts";
+import { preloadParts } from "../part-modules.ts";
 
 /** ビューのカスタム要素のプロパティ */
 type ViewElement = HTMLElement & {
@@ -41,6 +42,7 @@ const loadBuilt = async (): Promise<void> => {
   await stylesheetLoaded;
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   await built;
+  await preloadParts(["view.js"]);
 };
 
 /** 要素をページに配置し、後ろに文字 `後ろの段落` の `p` を続ける */
