@@ -320,7 +320,13 @@ test("test_render_interface_section", async () => {
       response: [
         { name: "handle", type: "Handle", description: "描いた文書。" },
       ],
-      exceptions: [{ condition: "要素が無い", message: "要素がありません" }],
+      exceptions: [
+        {
+          name: "TypeError",
+          condition: "要素が無い",
+          notes: "要素を指定する",
+        },
+      ],
     }),
   ]);
   // 実行
@@ -343,7 +349,7 @@ test("test_render_interface_section", async () => {
   expect(markdown).toMatch(/描き方の指定。(?:<br>)?省けば既定で描く。/);
   expect(markdown).toContain("```ts\nmount(element);\n```");
   expect(markdown).toMatch(/\| `handle` \| `Handle` \| 描いた文書。 \|/);
-  expect(markdown).toMatch(/\| 要素が無い \| 要素がありません \|/);
+  expect(markdown).toMatch(/\| TypeError \| 要素が無い \| 要素を指定する \|/);
 });
 
 // CLI の小見出しにする（正常系）
@@ -360,7 +366,7 @@ test("test_render_interface_section_when_cli", async () => {
           description: "書き出す文書。",
         },
       ],
-      exceptions: [{ condition: "文書が無い", message: "終了コード 1" }],
+      exceptions: [{ name: "終了コード 1", condition: "文書が無い" }],
     }),
   ]);
   // 実行
@@ -902,7 +908,7 @@ const SAME_NAME_LINKS = [
 test("test_link_design_references_when_same_name", async () => {
   // 準備
   const { linkDesignReferences } = await loadPages();
-  for (const links of [SAME_NAME_LINKS, SAME_NAME_LINKS.toReversed()]) {
+  for (const links of [SAME_NAME_LINKS, [...SAME_NAME_LINKS].reverse()]) {
     // 実行
     const { text, rest } = linkDesignReferences({
       text: "インターフェース定義『文書を書き出す』",
