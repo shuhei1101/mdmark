@@ -658,6 +658,8 @@ flows:
         EX->>PV: b.md のフォルダを base にした HTML を入れる
         PV-->>EX: 例外
         EX->>EX: 拡張機能のログに error で出力する
+        PV->>EX: ready（前の HTML の読み込み直し）
+        EX->>PV: render（b.md の全文。HTML は a.md のフォルダのまま）
         U->>EX: 左の列で notes.txt のタブを選ぶ（onDidChangeActiveTextEditor）
         EX->>EX: Markdown でないので替えない
         U->>EX: 左の列で b.md のタブを選ぶ（onDidChangeActiveTextEditor）
@@ -673,8 +675,8 @@ flows:
       <!-- /map -->
     expected:
       - 拡張機能のログに、`描く Markdown を替えられない`・`b.md` のパス・`HTML を入れられない` を持つ `error` の行が 1 行ある
-      - 失敗した後のパネルのタイトルが `プレビュー b.md` で、`notes.txt` へ移った後まで `uri` が `b.md` の `render` が 0 回
-      - '`b.md` のタブへ戻ると、`uri` が `b.md` の `render` が送信され、Webview に `b.md` の見出しがある'
+      - 失敗した後と `notes.txt` へ移った後のパネルのタイトルが `プレビュー b.md` で、Webview の HTML の `<base>` は `a.md` のフォルダのまま
+      - '`b.md` のタブへ戻ると、Webview の HTML の `<base>` が `docs/` になり、`uri` が `b.md` の `render` がもう一度送信され、Webview に `b.md` の見出しがある'
       - 続けて `a.md` のタブを選ぶと、`uri` が `a.md` の `render` が送信される
     test: test_error_when_switch_fails
   - name: 異常系（render を送信できない）
@@ -756,7 +758,7 @@ exceptions:
     notes: 例外を投げず、前に使用した設定（無ければそのファイルを除いた残りの設定）で描いたまま、`configError` で読み込めないファイルと行かキーを通知する
   - name: なし（描く Markdown を替えられない）
     condition: アクティブなエディタの Markdown へ替える処理が失敗した
-    notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。パネルは開いたままで、タイトルは替える先の Markdown の名前、中身は前に描いた Markdown になる。次にアクティブになったエディタが Markdown なら、同じ文書でも替える処理をやり直す
+    notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。パネルは開いたままで、タイトルは替える先の Markdown の名前、HTML は前の Markdown のフォルダのままになる。前の HTML が読み込み直されて `ready` を受けたときは、その HTML に替える先の Markdown を描く（相対パスの画像は前の Markdown のフォルダから探す）。次にアクティブになったエディタが Markdown なら、同じ文書でも替える処理をやり直す
   - name: なし（render を送信できない）
     condition: '`render` を作るか送信する処理が失敗した（パネルが見えているのに Webview に届かなかったときを含む）'
     notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。Webview は前に描いた内容のままで、次の再描画のきっかけで送信する。取り込む文書を読み込めないことと、パネルを閉じたことによる失敗は含めない
