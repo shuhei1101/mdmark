@@ -65,7 +65,60 @@ fail した[全件実行](https://github.com/shuhei1101/mdmark/actions/runs/5099
 | インターフェース定義設計 | `92b7bbd8..b5fb3657` | レビューの指摘の修正 |
 | モジュール構成設計 | `b5fb3657..97d4a866` | `IF-472-21` の修正を含む（前回の合格の提案の反映） |
 | モジュール構成設計 | `97d4a866..f0f24ea8` | レビューの指摘の修正 |
+| 実装 | `f0f24ea8..3da71c58` | `MOD-472-90` の `renderNow` で、閉じられたかの確認を先にする（合格の提案の反映） |
 
 ## テスト結果
 
-なし
+### 単体
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/unit/vscode/src/preview/follow.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/preview/follow.test.ts) | 全実行 | 変更 | ✓ | 3 テスト pass（`test_should_follow_editor_when_switch_failed` を追加）<br>`テスト結果/20261222191610_7553494c_単体テスト.log` |
+| `tests/unit/` のほかの 360 ファイル | 全実行 | 実行のみ | ✓ | 3,397 テスト pass。上と同じログ |
+
+全件はランナーで実行した（[実行の結果](https://github.com/shuhei1101/mdmark/actions/runs/51031333541)）。
+手元の全件実行では、この PR が変更しないコードのブラウザのテスト 3 件が間欠的に fail した（[#997](https://github.com/shuhei1101/mdmark/issues/997)）。
+実装の前の Red のログは `テスト結果/20261222185326_6fe2e66d_単体テスト.log`、lint のログは `テスト結果/20261222190117_3da71c58_lint.log`。
+lint は、git 管理外の `vscode/.vscode-test/` を除くと違反が無い（[#996](https://github.com/shuhei1101/mdmark/issues/996)）。
+
+`manager.ts`・`panel.ts` は `vscode` を import するため単体テストを持たず、結合テストで確認する。
+
+### 結合テストの実行範囲
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/interface/IF-472-21.ts.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-89.ts.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-90.ts.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/module/MOD-900-2.ts.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/README.md` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/VSCode拡張機能.mark.md` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/requirements.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/tasks.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/テスト結果/20261222185326_6fe2e66d_単体テスト.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/テスト結果/20261222190117_3da71c58_lint.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/テスト結果/20261222191610_7553494c_単体テスト.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/確認.sh` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/反映作業/index.yaml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/要件.mark.md` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/files.yml` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/preview/follow.test.ts` | R7（単体テストのファイルで、結合テストが参照しない） | - | - |
+| `vscode/package-lock.json` | R7（変更は `version` のみ。拡張機能を読み込む VS Code 拡張機能の結合テストが参照する） | `vscode/tests/integration` | - |
+| `vscode/package.json` | R7（変更は `version` のみ。拡張機能を読み込む VS Code 拡張機能の結合テストが参照する） | `vscode/tests/integration` | - |
+| `vscode/src/preview/follow.ts` | R7（プレビューを開く VS Code 拡張機能の結合テストが参照する） | `vscode/tests/integration` | - |
+| `vscode/src/preview/manager.ts` | R7（プレビューを開く VS Code 拡張機能の結合テストが参照する） | `vscode/tests/integration` | - |
+| `vscode/src/preview/panel.ts` | R7（プレビューを開く VS Code 拡張機能の結合テストが参照する） | `vscode/tests/integration` | - |
+
+結合テスト作成の工程で `vscode/tests/integration/preview-rerender.test.ts` と `vscode/tests/integration/helpers.ts` を変更し、変更した後に表へ行を追加する。
+どちらも、実行する結合テストは `vscode/tests/integration` で変わらない。
+
+VS Code 拡張機能の結合テストは、VS Code の 1 回の起動で全てのファイルを実行し、ファイルを選ぶ指定を持たない。
+このため、変更に関係するテストが一部のファイルでも、`vscode/tests/integration` の全てを実行する。
+`tests/integration/` には、変更したファイルを参照する結合テストは無い（`vscode/` を検索して 0 件）。
+
+### 結合
+
+なし（結合テスト作成の工程で実行する）

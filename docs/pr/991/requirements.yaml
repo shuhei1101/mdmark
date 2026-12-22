@@ -33,3 +33,9 @@ scope_out:
   - item: ほかの結合テストの fail 時の出力の追加
     reason: 要望は test_normal_when_diff_modified_side の 1 件で、ほかのテストの fail は報告されていない
     plan: none
+  - item: npm run lint:eslint が vscode/.vscode-test/ の VS Code 本体のファイルを検査して失敗することの修正
+    reason: 対象外の不具合で、要望に含まれない
+    plan: '#996'
+  - item: 負荷の高い全件実行で間欠的に fail するブラウザの単体テスト 3 件の修正
+    reason: 対象外の不具合で、要望に含まれない
+    plan: '#997'
