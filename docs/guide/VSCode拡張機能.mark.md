@@ -1,3 +1,5 @@
+<!-- このページは npm run docs:reference が設計書から生成する。直接編集せず、設計書を修正して再実行する -->
+
 # VS Code 拡張機能
 
 VS Code 拡張機能のコマンド・既定のショートカット・設定の一覧
@@ -5,7 +7,7 @@ VS Code 拡張機能のコマンド・既定のショートカット・設定の
 VS Code の拡張機能 mdmark のコマンドと設定。
 コマンドはコマンドパレットで `mdmark:` から探す。
 設定は VS Code の設定（`settings.json`）の `mdmark.*` で、ワークスペースの設定（`.vscode/settings.json`）が利用者の設定に勝つ。
-手順は [VS Code で確認する](./使用方法.md)。
+手順は [プレビューを開く](./VSCodeで確認する/プレビューを開く.md)。
 
 ## 一覧
 
@@ -65,9 +67,40 @@ Markdown の横の列に、プレビューを開く。
 
 ### 引数
 
-| 引数 | 必須 / 任意 | 説明 |
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（アクティブなエディタの文書。mdmark のプレビューにフォーカスがあるときはそのプレビューの Markdown） | プレビューを開く Markdown。エディタのタイトルのボタンから呼ぶと VS Code がそのエディタの文書を指定する<br>`languageId` が `markdown` の文書 |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
-| `uri` | 任意 | プレビューを開く Markdown。省くと、mdmark のプレビューにフォーカスがあるときはそのプレビューの Markdown、それ以外はアクティブなエディタの Markdown |
+| なし（正常終了） | パネルを開き、決めたバージョンの mdmark で文書を描く |  |
+| なし（描けない理由・オフライン） | Webview が配布物を読み込めず、配布物の URL への確認の要求も応答が無いか 404 以外の失敗を返却する | 例外を投げず、パネルに描けない理由と「リロード」を出す |
+| なし（描けない理由・指定したバージョンが無い） | 配布物の URL が 404 を返却する | 同上 |
+| なし（描けない理由・バージョンを決められない） | `mdmark.version` が `latest` で、registry の dist-tags を取れず、`mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない | 配布物を要求せず、パネルに描けない理由と「リロード」を出す |
+| なし（Markdown でない） | 対象の文書が Markdown でないか、対象の文書が無い | 何もしない。コマンドは `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるときだけ、エディタのタイトル・ショートカット・コマンドパレットに出す（`package.json` の `when`） |
+| なし（ワークスペースの外の画像） | 本文の画像が `localResourceRoots` の外を指す | Webview が読み込まず `alt` が出る。他の本文は描く |
+| なし（aliases の YAML を使用できない） | `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない | 例外を投げず、使用できない行・レコードを除いたエイリアスで描き、出力チャネルに警告を記載する。`configError` は送信しない |
+| なし（描けない理由・差分に対応しないバージョン） | 差分のパネルで、読み込んだ配布物が `diffModes` を持たないか `blocks` を含まない | 変更後の文書だけを描いた表示は出さない。Markdown と差分ビューは変えない |
+
+<!-- /table -->
+
+### 決まり
+
+#### 配色
+
+`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する。設定を変えると開いているパネルへ `render` をもう一度送信する
+
+#### 対応する VS Code
+
+`engines.vscode` の下限より古い VS Code には入らない
 
 ## プレビューを開く
 
@@ -86,10 +119,17 @@ Markdown のエディタと同じ列のタブに、プレビューを開く。
 
 [プレビューを横に開く](#プレビューを横に開く) と同じ。
 
+### エラー
+
+[プレビューを横に開く](#プレビューを横に開く) と同じ。
+
+### 決まり
+
+[プレビューを横に開く](#プレビューを横に開く) と同じ。
+
 ## プレビューをリロードする
 
 プレビューの設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く。
-描けないときのボタン「リロード」も同じ処理を呼ぶ。
 
 ### 使用方法
 
@@ -103,14 +143,28 @@ Markdown のエディタと同じ列のタブに、プレビューを開く。
 
 ### 引数
 
-[プレビューを横に開く](#プレビューを横に開く) と同じ。
-省いたときの対象は、フォーカスのあるプレビューか、アクティブなエディタの Markdown のプレビュー。
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（フォーカスのあるプレビューか、差分でないパネルが描いている Markdown） | リロードするプレビューの Markdown。差分でないパネルがその Markdown を描いていないときは、そのパネルにその Markdown を描いてリロードする |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | もう一度決めたバージョンと設定で描く。描けないときは、プレビューを開くときと同じ理由を出す |  |
+| なし（プレビューが無い） | mdmark のパネルが 1 つも開いていない | 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す |
+
+<!-- /table -->
 
 ## 設定ファイルを開く
 
-最も近い `mdmark.config.yaml` をエディタで開く。
-設定ファイルを読み込めない帯から開いたときは、帯に出した読み込めないファイル（端末の設定を含む）を開く。
-無いときは、雛形を作るかをダイアログで尋ね、`作る` を選んだときだけ作って開く。
+拡張機能が読み込む設定ファイルをエディタで開く。無ければ雛形を作るかを尋ね、作ると回答したときだけ作って開く。
 
 ### 使用方法
 
@@ -126,14 +180,28 @@ Markdown のエディタと同じ列のタブに、プレビューを開く。
 
 ### 引数
 
-[プレビューを横に開く](#プレビューを横に開く) と同じ。
-設定ファイルの場所を決める Markdown になる。
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（フォーカスのあるプレビューか、アクティブなエディタの Markdown） | 設定ファイルの場所を決める Markdown |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | 設定ファイルをエディタで開く |  |
+| なし（作らない） | 設定ファイルが無く、雛形を作るかの確認で作らないを選ぶか、ダイアログを閉じる | 何も書き込まずに終わる |
+
+<!-- /table -->
 
 ## 設定を開く
 
 VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って開く。
-YAML の設定ファイルは開かない（それは [設定ファイルを開く](#設定ファイルを開く)）。
-プレビューのパネルは閉じず、設定も設定ファイルも書き換えない。
 
 ### 使用方法
 
@@ -149,10 +217,25 @@ YAML の設定ファイルは開かない（それは [設定ファイルを開�
 
 なし。
 
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 設定画面を mdmark の項目に絞って開く |
+
+<!-- /table -->
+
+### 決まり
+
+#### プレビューへの影響
+
+プレビューのパネルを閉じず、Webview へメッセージを送信しない
+
 ## HTML に書き出す
 
-開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く HTML に書き出す。
-書き出せたら、書き出したパスと `ブラウザで開く` のボタンを通知で出す。
+開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 
 ### 使用方法
 
@@ -169,13 +252,42 @@ YAML の設定ファイルは開かない（それは [設定ファイルを開�
 
 ### 引数
 
-[プレビューを横に開く](#プレビューを横に開く) と同じ。
-書き出す Markdown になる。
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（フォーカスのあるプレビューか、アクティブなエディタの Markdown） | 書き出す Markdown<br>`languageId` が `markdown` の文書 |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | HTML を書き込み、書き出したパスと「ブラウザで開く」の通知を出す |  |
+| なし（書き出せない） | 書き出す先に書き込めない | 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する |
+| なし（バージョンを決められない） | `mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない | 記載せずに、理由を `showErrorMessage` で出す |
+| なし（aliases の YAML を使用できない） | `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない | 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する |
+| なし（配布物を取得できない） | 決めたバージョンの `dist/index.js` を jsDelivr から取得できず、拡張機能の保存先にもそのバージョンが無い | 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す |
+| なし（描いた HTML から起動できないバージョン） | 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前） | 元の Markdown を埋めずには書き出せないため記載せずに、そのバージョンでは書き出せない旨と `mdmark.version` を上げる旨を `showErrorMessage` で出す |
+
+<!-- /table -->
+
+### 決まり
+
+#### 書き出す先
+
+`mdmark.export.outputDir` が空なら Markdown と同じフォルダ、相対パスなら Markdown を含むワークスペースのフォルダから、絶対パスならそのまま。ファイル名は Markdown の拡張子を `.html` に替えたもの。フォルダが無ければ作る。同じフォルダの一時ファイルに書き込んでから置き換える
+
+#### 通信
+
+書き出すときと書き出した HTML を開くときは、jsDelivr へ届く必要がある。配布物を HTML に埋めない
 
 ## ブラウザで開く
 
-呼ぶたびに [HTML に書き出す](#html-に書き出す) と同じ HTML をもう一度書き出し、既定のブラウザで開く。
-書き出しの通知は出さない。
+開いている Markdown を HTML にもう一度書き出して、既定のブラウザで開く。
 
 ### 使用方法
 
@@ -186,13 +298,34 @@ YAML の設定ファイルは開かない（それは [設定ファイルを開�
 
 ### 引数
 
-[プレビューを横に開く](#プレビューを横に開く) と同じ。
-開く Markdown になる。
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（フォーカスのあるプレビューか、アクティブなエディタの Markdown） | 開く Markdown |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | もう一度書き出した HTML をブラウザで開く |  |
+| なし（書き出せない） | [HTMLに書き出す](./VSCode拡張機能.mark.md#html-に書き出す) が書き出せない（書き出す先に書き込めない・バージョンを決められない） | [HTMLに書き出す](./VSCode拡張機能.mark.md#html-に書き出す) と同じ通知を出し、ブラウザを開かない |
+
+<!-- /table -->
+
+### 決まり
+
+#### 書き出し
+
+呼ぶたびに [HTMLに書き出す](./VSCode拡張機能.mark.md#html-に書き出す) と同じものをもう一度書き出す。既にある HTML をそのまま開かない
 
 ## PDF に印刷
 
-もう一度書き出した HTML を既定のブラウザで開き、描き終えた後に印刷のダイアログを出す。
-PDF は、そのダイアログの送信先で「PDF に保存」を選んで作る。
+開いている Markdown を、描き終えた後に印刷のダイアログを出す HTML に書き出し、既定のブラウザで開く。PDF はそのダイアログで作る。
 
 ### 使用方法
 
@@ -205,8 +338,40 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 
 ### 引数
 
-[プレビューを横に開く](#プレビューを横に開く) と同じ。
-印刷する Markdown になる。
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- | --- |
+| `uri` | 任意 | `vscode.Uri` | なし（フォーカスのあるプレビューか、アクティブなエディタの Markdown） | 印刷する Markdown |
+
+<!-- /table -->
+
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | 書き出した HTML をブラウザで開き、ブラウザが描き終えた後に印刷のダイアログを出す |  |
+| なし（書き出せない） | [HTMLに書き出す](./VSCode拡張機能.mark.md#html-に書き出す) が書き出せない | [HTMLに書き出す](./VSCode拡張機能.mark.md#html-に書き出す) と同じ通知を出し、ブラウザを開かない |
+
+<!-- /table -->
+
+### 決まり
+
+#### PDF の作り方
+
+PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで作る。書き出した HTML は、後から手で開いた場合も印刷のダイアログを出す
+
+### 上限
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 値 |
+| --- | --- |
+| 印刷のダイアログを出すまでの待ちの上限 | 10 秒 |
+
+<!-- /table -->
 
 ## プレビューを拡大
 
@@ -231,6 +396,28 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 
 なし。
 
+### エラー
+
+<!-- table: {"kind": "data"} -->
+
+| 名前 | 発生条件 | 内容 |
+| --- | --- | --- |
+| なし（正常終了） | 倍率を 1 段階変えるか、既定の倍率に戻す |  |
+| なし（上限・下限） | 上限の倍率で拡大を、下限の倍率で縮小を呼ばれた | 倍率を変えず、`zoom` も送信しない |
+| なし（プレビューが無い） | mdmark のパネルが 1 つも無い | 何もしない（倍率も変えない）。コマンドパレットには mdmark のパネルがあるときだけ出す |
+
+<!-- /table -->
+
+### 決まり
+
+#### 倍率の段階
+
+`0.5`・`0.67`・`0.75`・`0.8`・`0.9`・`1`・`1.1`・`1.25`・`1.5`・`1.75`・`2`・`2.5`・`3`。既定は `1`。拡大は今の倍率より大きい最小の段階へ、縮小は今の倍率より小さい最大の段階へ移し、`zoomReset` は `1` にする
+
+#### 倍率の保持
+
+`globalState` の `mdmark.previewZoom` に記載し、パネルを開いたとき・HTML をもう一度入れたとき（リロード・背面から戻る）・描く Markdown を替えたときも、その倍率で描く。VS Code を再起動しても保つ。記載した値が段階に無いときは `1` として扱う
+
 ## プレビューを縮小
 
 プレビューと全ての差分プレビューの倍率を 1 段階下げる。
@@ -247,7 +434,15 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 
 ### 引数
 
-なし。
+[プレビューを拡大](#プレビューを拡大) と同じ。
+
+### エラー
+
+[プレビューを拡大](#プレビューを拡大) と同じ。
+
+### 決まり
+
+[プレビューを拡大](#プレビューを拡大) と同じ。
 
 ## プレビューの倍率を戻す
 
@@ -265,100 +460,66 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 
 ### 引数
 
-なし。
+[プレビューを拡大](#プレビューを拡大) と同じ。
+
+### エラー
+
+[プレビューを拡大](#プレビューを拡大) と同じ。
+
+### 決まり
+
+[プレビューを拡大](#プレビューを拡大) と同じ。
 
 ## 設定
 
 拡張機能の動きを決める VS Code の設定。
 
-### リクエスト
-
-```json
-{
-  "mdmark.version": "latest",
-  "mdmark.configPath": "",
-  "mdmark.preview.liveUpdate": true,
-  "mdmark.preview.updateDelayMs": 300,
-  "mdmark.preview.scrollPreviewWithEditor": true,
-  "mdmark.preview.scrollEditorWithPreview": true,
-  "mdmark.preview.theme": "auto",
-  "mdmark.colorTheme": "",
-  "mdmark.export.outputDir": ""
-}
-```
-
 <!-- table: {"kind": "data"} -->
 
-| 設定 | 型 | 既定 | 許可する値 | 説明 | 反映 |
+| キー | 型 | 既定 | 許可する値 | 説明 | 反映 |
 | --- | --- | --- | --- | --- | --- |
-| `mdmark.version` | 文字列 | `latest` | `latest`・`develop`・`v{X}.{Y}.{Z}` | `latest` のときは、プレビューを開くときとリロードしたときに GitHub のタグ一覧から `v{X}.{Y}.{Z}` の最新を選ぶ。`develop` のときは、タグ一覧を取らずに develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定し、タグ一覧を取らない | プレビューをもう一度開くかリロードしたとき |
-| `mdmark.configPath` | 文字列 | 空 | 空・相対パス・絶対パス | 拡張機能が読み込む YAML のパス。空のときは Markdown のフォルダから上へ `mdmark.config.yaml` を探して端末の設定と重ねる。値を記載したときは上へ探さず、そのファイルと端末の設定だけを重ねる。相対パスは Markdown を含むワークスペースのフォルダから（ワークスペースの外の Markdown は Markdown のフォルダから）解決する | 即時 |
-| `mdmark.preview.liveUpdate` | 真偽値 | `true` | `true`・`false` | `true` のときは Markdown を打つたびに再描画する。`false` のときは保存したときだけ再描画する | 即時 |
-| `mdmark.preview.updateDelayMs` | 整数 | `300` | 0〜5000 | 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う | 即時 |
-| `mdmark.preview.scrollPreviewWithEditor` | 真偽値 | `true` | `true`・`false` | エディタをスクロールしたときに、プレビューを同じ箇所まで動かす | 即時 |
-| `mdmark.preview.scrollEditorWithPreview` | 真偽値 | `true` | `true`・`false` | プレビューをスクロールしたときに、エディタを同じ箇所まで動かす | 即時 |
-| `mdmark.preview.theme` | 文字列 | `auto` | `auto`・`light`・`dark` | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の [ページの設定](./書き方/記法.mark.md#ページの設定) の `scheme` はこの設定より優先する。書き出す HTML には使用しない | 即時 |
-| `mdmark.colorTheme` | 文字列 | 空 | 空・`dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` | プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ `dev-swiss`。設定画面の表示は「Mdmark: Color Theme」で、空の選択肢は「（設定ファイルに従う）」。明暗は `mdmark.preview.theme` が決める | 即時 |
-| `mdmark.export.outputDir` | 文字列 | 空 | 空・相対パス・絶対パス | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する | 即時 |
+| `mdmark.version` | `string` | `latest` | `latest`・`develop`・`v{X}.{Y}.{Z}` のどれか（`package.json` の `pattern`） | `latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む） | 再読み込み |
+| `mdmark.configPath` | `string` | 空（Markdown のフォルダから上へ `mdmark.config.yaml` を探して重ねる） | 相対パスか絶対パス | 拡張機能が読み込む YAML のパス。記載したときは上へ探さず、このファイルと端末の設定だけを重ねる。相対パスは Markdown を含むワークスペースのフォルダから（ワークスペースの外の Markdown は Markdown のフォルダから）解決する | 即時 |
+| `mdmark.preview.liveUpdate` | `boolean` | `true` |  | `true` のときは Markdown の変更から `mdmark.preview.updateDelayMs` 待って再描画する。`false` のときは保存したときだけ再描画する | 即時 |
+| `mdmark.preview.updateDelayMs` | `integer` | `300` | 0〜5000 | 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う | 即時 |
+| `mdmark.preview.scrollPreviewWithEditor` | `boolean` | `true` |  | エディタをスクロールしたときに、プレビューを同じ箇所まで動かす | 即時 |
+| `mdmark.preview.scrollEditorWithPreview` | `boolean` | `true` |  | プレビューをスクロールしたときに、エディタを同じ箇所まで動かす | 即時 |
+| `mdmark.preview.theme` | `"auto" \| "light" \| "dark"` | `auto` |  | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する。書き出す HTML には使用しない | 即時 |
+| `mdmark.export.outputDir` | `string` | `""` | 空・相対パス・絶対パス | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する | 即時 |
+| `mdmark.colorTheme` | `"" \| "dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `""` | `package.json` の `enum` の値だけ | プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ mdmark の既定（dev-swiss）で描く。設定画面の表示は「Mdmark: Color Theme」、空の選択肢の文言は「（設定ファイルに従う）」（`package.json` の `enumItemLabels`）。明暗は `mdmark.preview.theme` が決める | 即時 |
 
 <!-- /table -->
-
-### レスポンス
-
-なし。
-
-### エラー
-
-`mdmark.version` が `latest`・`develop`・`v{X}.{Y}.{Z}` のどれでもないと、VS Code が設定の入力欄で警告する。
-`mdmark.preview.updateDelayMs` が範囲の外のときは、既定の 300 として扱う。
 
 ## 設定ファイルのキー
 
 拡張機能が、端末の設定と上のフォルダの設定ファイルを重ねた設定から読み込むキー（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。
 キーの意味は [設定](./設定.mark.md)。
 
-### リクエスト
+<!-- table: {"kind": "data"} -->
 
-```yaml
-features:
-  callout: false
-libraries:
-  my-chart: ./libs/my-chart.js
-colorTheme: theme-slate
-```
+| キー | 型 | 既定 | 説明 | 反映 |
+| --- | --- | --- | --- | --- |
+| `features` | `Record<string, boolean>` | なし（`mount` に指定せず mdmark の既定で描く） | 拡張機能は記載した値をそのまま `mount` の `config.features` に指定する。フロントマターの表示（`frontmatter`）もこのキーで切り替え、`settings.json` にはキーを持たない | 即時 |
+| `libraries` | `Record<string, string>` | なし（`mount` に指定しない） | 相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では文書にマーカーがあるモジュールをまとめた `data:` の URL にして `mount` の `config.libraries` に指定する。`http:`・`https:` の URL はそのまま指定する | 即時 |
+| `side-toc` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の `hover` で描く） | 拡張機能は記載した値をそのまま `mount` の `config["side-toc"]` に指定する。プレビューと書き出した HTML の右側の目次の出し方になる | 即時 |
+| `labels` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の文言で描く） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.labels` に指定する。プレビューと書き出した HTML の操作できる部品の今の値をコピーするボタンの文言になる | 即時 |
+| `colorTheme` | `string` | なし（`mount` に指定せず mdmark の既定の dev-swiss で描く） | `mdmark.colorTheme` が空のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorTheme` に指定する。`mdmark.colorTheme` が空でないときはその値で置き換える | 即時 |
+| `colorScheme` | `string` | なし（`mount` に指定せず、VS Code のテーマの明暗で描く） | `mdmark.preview.theme` が `auto` のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorScheme` に指定する。`light`・`dark` のときは指定しない。書き出す HTML では `mdmark.preview.theme` によらず指定する | 即時 |
+| `assets.root` | `string` | なし（Markdown のフォルダからの相対パスだけで探す） | プレビューで、Markdown のフォルダからの相対パスに無い画像・動画・音声を、設定ファイルのあるフォルダからのこのフォルダを基準に同じ相対パスで探す。`mount` には指定しない | 即時 |
+| `html-scripts.url` | `string` | なし（`mount` に指定せず、ライブラリ本体の既定を適用する） | `libraries` と同じく、相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では変換のライブラリをまとめた `data:` の URL にして `mount` の `config.html-scripts.url` に指定する。`http:`・`https:` の URL はそのまま指定し、その origin を CSP の `script-src` に含める | 即時 |
+| `mermaid` | `map` | なし（`mount` に指定せず、ライブラリ本体の既定を適用する） | `url`・`theme`・`themeVariables` を `mount` の `config.mermaid` に指定する。相対の `url` は `html-scripts.url` と同じく、設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では本体と chunk をまとめた `data:` の URL にする。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める | 即時 |
+| `aliases` | `object[]` | なし（エイリアスを指定しない） | プレビューと書き出す HTML で、重ねた設定の行の `paths` の YAML を CLI と同じく読み込んでエイリアスを作り、`mount` の `aliases` に指定する。行の `paths` はその値を記載した設定ファイルのフォルダから解決する。使用できない行・レコードは除き、出力チャネルに警告を記載する。プレビューは、行の `paths` に該当した YAML を保存すると再描画する | 即時 |
+| `table` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の `table.pin: each`・`table.pin_default: false` で描く） | 拡張機能は記載した値をそのまま `mount` の `config.table` に指定する。プレビューと書き出した HTML の表のピン止めの動きになる | 即時 |
+| `tooltips` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の場所に出す） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.tooltips` に指定する。プレビューと書き出した HTML のツールチップを出す場所になる | 即時 |
+| `syntax.url` | `string` | なし（`mount` に指定せず、ライブラリ本体の既定の jsDelivr の URL から読み込む） | `syntax` を `mount` の `config.syntax` に指定する。相対の `url` は設定ファイルのあるフォルダを基準に解決し、プレビューでは末尾に `/` を付けた Webview で読み込める URL、書き出した HTML では本体と文書が使用する言語のモジュールを `data:` の URL にして import map で割り当てる。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める | 即時 |
+| `map` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定で描く） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.map` に指定する。プレビューと書き出した HTML の map の図の描き方になる | 即時 |
+| `code` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の折り返さない描き方で描く） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.code` に指定する。プレビューと書き出した HTML の、`wrap` の無いコードブロックの既定の折り返しになる | 即時 |
+| `media` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の大きさで描く） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.media` に指定する。プレビューと書き出した HTML の動画の幅と、動画と画像の高さの上限になる | 即時 |
+| `theme` | `string` | なし（配布物の CSS のみで描く） | その値を記載した設定ファイルのフォルダから解決する。プレビューでは配布物の CSS の後に読み込み、書き出す HTML には埋める。`mount` には指定しない | 即時 |
+| `extensions` | `string[]` | なし（拡張を登録しない） | その値を記載した設定ファイルのフォルダから解決し、`mount` の前に `registerExtension` で登録する。書き出す HTML には、拡張ごとに import する先も含めて 1 つのモジュールにまとめて埋める。`mount` には指定しない | 即時 |
 
-| キー | 説明 |
-| --- | --- |
-| `features` | 機能のオン・オフの既定。重ねた値を `mount` の `config.features` に指定する |
-| `libraries` | 外部ライブラリの対応表。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.libraries` に指定する。書き出す HTML には、相対 URL のうち文書にマーカーがあるモジュールを埋める |
-| `html-scripts.url` | 範囲のスクリプトの変換のライブラリ。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.html-scripts.url` に指定する。書き出す HTML には、文書に `ts`・`js` の範囲があるとき相対 URL のモジュールを埋める |
-| `colorTheme` | 配色のテーマ。`mdmark.colorTheme` が空のときだけ、記載した値をそのまま `mount` の `config.colorTheme` に指定する。空でないときは `mdmark.colorTheme` の値に置き換える |
-| `side-toc` | 右側の目次の出し方。値がマップのときだけ、記載した値をそのまま `mount` の `config["side-toc"]` に指定する |
-| `table` | 表の設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.table` に指定する（`pin` は[表のピン止めの動き](./設定.mark.md#表のピン止めの動き)、`pin_default` は[はみ出す表の既定のピン止め](./設定.mark.md#はみ出す表の既定のピン止め)） |
-| `labels` | 部品の文言。値がマップのときだけ、記載した値をそのまま `mount` の `config.labels` に指定する |
-| `tooltips` | ツールチップを出す場所。値がマップのときだけ、記載した値をそのまま `mount` の `config.tooltips` に指定する |
-| `syntax.url` | 色分けのライブラリの読み込み先。`http:`・`https:` の URL はそのまま、相対 URL はその値を記載した設定ファイルのフォルダを基準に解決して、`mount` の `config.syntax.url` に指定する。書き出す HTML には、文書が使用する言語があるとき本体とその言語のモジュールを埋める |
-| `colorScheme` | 配色の明暗。プレビューでは `mdmark.preview.theme` が `auto` のときだけ、書き出す HTML ではいつも、記載した値をそのまま `mount` の `config.colorScheme` に指定する |
-| `mermaid` | mermaid の設定。`url` が `http:`・`https:` の URL ならそのまま、相対 URL ならその値を記載した設定ファイルのフォルダを基準に解決して、`theme`・`themeVariables` と一緒に `mount` の `config.mermaid` に指定する。書き出す HTML には、相対 URL の本体と chunk を埋める（[mermaid の設定](./設定.mark.md#mermaid-の設定)） |
-| `map` | map の図の設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.map` に指定する（[map の設定](./設定.mark.md#map-の設定)） |
-| `code` | コードブロックの設定。値がマップのときだけ、記載した値をそのまま `mount` の `config.code` に指定する（`wrap` は[コードブロックとファイルツリーの既定の折り返し](./設定.mark.md#コードブロックとファイルツリーの既定の折り返し)） |
-| `media` | 動画と画像の大きさ。値がマップのときだけ、記載した値をそのまま `mount` の `config.media` に指定する（`width` は[動画の既定の幅](./設定.mark.md#動画の既定の幅)、`max-height` は[動画と画像の高さの上限](./設定.mark.md#動画と画像の高さの上限)） |
-| `assets.root` | アセットのルート。Markdown のフォルダからの相対パスに無い画像・動画・音声を、その値を記載した設定ファイルのフォルダからのこのフォルダで同じ相対パスで探す。`mount` には指定しない |
-| `aliases` | エイリアスの元の行。プレビューと書き出す HTML では、行の `paths` の YAML をその値を記載した設定ファイルのフォルダから読み込んでエイリアスを作り、`mount` の `aliases` に指定する。使用できない行・レコードは除き、出力チャネルに `mdmark check` と同じ書式の警告を出す |
+<!-- /table -->
 
-| `theme` | 利用側の CSS。その値を記載した設定ファイルのフォルダから解決し、プレビューでは配布物の CSS の後に読み込み、書き出す HTML には埋める |
-| `extensions` | 拡張のモジュール。その値を記載した設定ファイルのフォルダから解決し、`mount` の前に登録する。書き出す HTML には 1 つのスクリプトにまとめて埋める |
+重ねた設定から、`mount` の `config` に指定できるキーのうち `assets` を除く全てのキーを取り出す。`colorTheme`・`colorScheme` は値が文字列のときだけ、他のキーは値がマップのときだけ指定する。プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。HTML への書き出しでは、`mdmark.preview.theme` によらず指定する。`theme` の CSS と `extensions` のモジュールは、プレビューと書き出しに適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する
 
-表に無いキーは `mount` に指定しない。
-最上位がマップでないファイルと空のファイルは、設定なしとして扱う。
-
-### レスポンス
-
-なし。
-保存すると、開いているプレビューを再描画する。
-
-### エラー
-
-重ねた設定ファイルのどれかが YAML として読み込めない・設定の構造に合わないときは、前に使用した設定（無ければそのファイルを除いた残りの設定）で描いたまま、プレビューの文書の先頭に読み込めないファイルと行（またはキー）を通知する帯を出す。
-読み込めるようになると、帯は消える。
-キーの中の知らない名前と型の違う値は、mdmark が無視する。
+重ねた設定ファイルのどれかを YAML として読み込めないとき、または設定の構造に合わないときは、読み込めないファイルのパスと、行の番号か合わない設定のキーを、プレビューに出す。前に使用した設定があればその設定で、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定で描き直す

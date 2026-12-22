@@ -12,6 +12,24 @@ files:
     related:
       - to: MOD-472-14
         type: implements
+  - path: css-values.ts
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / css-values.ts』のうち「公開する CSS 変数の値を `src/index.css` から読み込む」を受け持つ。公開する CSS 変数の値の読み込み元を変えるときに参照する。
+    tags: [topic:css, topic:テーマ, topic:リファレンス]
+    related:
+      - to: MOD-1000-3
+        type: implements
+  - path: reference-page-definitions.ts
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts』のうち「リファレンスのページごとの見出しと設計書の対応」を受け持つ。リファレンスに掲載する関数・コマンド・設定のキーを変えるときに参照する。
+    tags: [topic:リファレンス, topic:設計書]
+    related:
+      - to: MOD-1000-2
+        type: implements
+  - path: reference-pages.ts
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-pages.ts』のうち「リファレンスの 5 ページを設計書から組み立てて書き出す」を受け持つ。リファレンスの出力内容を変えるときに参照する。
+    tags: [topic:リファレンス, topic:設計書]
+    related:
+      - to: MOD-1000-1
+        type: implements
   - path: skill-md.ts
     description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド / skill-md.ts』の「エージェントフローから SKILL.md を作る」を受け持つ。スキルの SKILL.md の作り方を変えるときに参照する。
     tags: [topic:スキル, tool:claude-code]
