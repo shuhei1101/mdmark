@@ -224,19 +224,21 @@ const RELAY_SCRIPT = [
   "});",
 ].join("");
 
-/** Webview の `name` の今の getter・setter（Webview 自身か、そのプロトタイプから探す） */
+/** Webview の `name` の getter・setter。`from` とそのプロトタイプから探す */
 const accessorOf = ({
   webview,
   name,
+  from,
 }: {
   webview: vscode.Webview;
   name: "html" | "options";
+  from: unknown;
 }): {
   get: () => unknown;
   set: (value: unknown) => void;
 } => {
   let descriptor: PropertyDescriptor | undefined;
-  let target: unknown = webview;
+  let target = from;
   while (typeof target === "object" && target !== null && !descriptor) {
     descriptor = Object.getOwnPropertyDescriptor(target, name);
     target = Object.getPrototypeOf(target);
@@ -265,8 +267,8 @@ export const recordHtmlUpdates = (
 ): Array<"options" | "html" | "wait"> => {
   const { webview } = record.panel;
   const updates: Array<"options" | "html" | "wait"> = [];
-  const options = accessorOf({ webview, name: "options" });
-  const html = accessorOf({ webview, name: "html" });
+  const options = accessorOf({ webview, name: "options", from: webview });
+  const html = accessorOf({ webview, name: "html", from: webview });
   Object.defineProperty(webview, "options", {
     configurable: true,
     get: () => options.get(),
@@ -291,7 +293,12 @@ export const recordHtmlUpdates = (
 
 /** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
 const injectClickRelay = (webview: vscode.Webview): void => {
-  const { get, set } = accessorOf({ webview, name: "html" });
+  // ほかのファイルの差し替えに重ねるとスクリプトが 2 つ以上入るため、差し替える前の getter・setter を使う
+  const { get, set } = accessorOf({
+    webview,
+    name: "html",
+    from: Object.getPrototypeOf(webview),
+  });
   Object.defineProperty(webview, "html", {
     configurable: true,
     get: () => {
