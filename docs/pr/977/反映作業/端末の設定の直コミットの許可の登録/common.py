@@ -24,17 +24,12 @@ TARGET = "mdmark"
 KIND = "rule_index"
 # 配信元の設定（端末の設定の行の config が指す develop のワークツリーのファイル）
 CONFIG = Path("/home/shuhei2441/repo/mdmark/.claude/worktrees/develop/project-index.yaml")
-# 要求 1 回の上限。どちらもハングの検知だけに使用し、実測の最大の 10 倍にする（規約『資源値の決め方』）
-# 実測（2026-12-22）: GET /settings/sources 37 回の最大 0.60 秒、
-# 配信元 project-index の行の再読み込みを伴う POST・PATCH 6 回の最大 2.79 秒、
-# 配信元 mdmark の作業ブランチの設定を追加する POST 1 回 2.06 秒
-# project-index が高負荷の間は GET が 38 秒かかることがあり、上限を超えたら failed で止まる（負荷が下がってから再実行する）
-GET_TIMEOUT_SEC = 6
-PATCH_TIMEOUT_SEC = 28
+# 実行の全体の期限。要求 1 回の上限は、この期限までの残り時間にする（ハングの検知だけに使用する）
+# 高負荷の間に実測した GET /settings/sources の最大 38 秒（2026-12-22）の 10 倍は、外側のコマンドの待ちの上限 300 秒を超える
+# そのため外側の上限から導き、余裕 50% を除いた 300 ÷ 1.5 = 200 秒にする（規約『資源値の決め方』）
+DEADLINE_SEC = 200
+STARTED = time.monotonic()
 # 一時的なエラーの試行の回数と、指数バックオフの 1 回目の間隔の上限（1 秒・2 秒。0 からのジッター）
-# 実行の全体の最大は、GET の組（6 × 3 + 3 = 21 秒）が前提確認と PATCH の後の 3 回で 84 秒、
-# PATCH が 28 × 3 = 84 秒、PATCH の間隔が 3 秒の合計 171 秒
-# 余裕 50% を加えた 257 秒が、コマンドの待ちの上限 300 秒に収まる
 ATTEMPTS = 3
 BACKOFF_BASE_SEC = 1
 # 成功の状態コード・古い version を送信したときの状態コード・失敗（4xx）と一時的なエラー（5xx）の状態コードの下限
@@ -58,10 +53,19 @@ def is_array(value: object) -> TypeGuard[list[object]]:
     return isinstance(value, list)
 
 
-def _send(method: str, path: str, timeout: float, body: object | None = None) -> tuple[int, object]:
+def _remaining() -> float:
+    """実行の全体の期限までの残り時間（秒）を返却する。期限を過ぎていれば `RuntimeError`。"""
+    remaining = DEADLINE_SEC - (time.monotonic() - STARTED)
+    if remaining <= 0:
+        message = f"実行の全体の期限 {DEADLINE_SEC} 秒を過ぎました"
+        raise RuntimeError(message)
+    return remaining
+
+
+def _send(method: str, path: str, body: object | None = None) -> tuple[int, object]:
     """端末の設定の API を 1 回呼び、状態コードと本文（成功は JSON、失敗は文字列）を返却する。"""
     data = None if body is None else json.dumps(body).encode()
-    connection = http.client.HTTPConnection(API_HOST, API_PORT, timeout=timeout)
+    connection = http.client.HTTPConnection(API_HOST, API_PORT, timeout=_remaining())
     try:
         connection.request(method, path, body=data, headers={"Content-Type": "application/json"})
         response = connection.getresponse()
@@ -85,7 +89,8 @@ def _wait(attempt: int) -> None:
     """次の試行の前に、指数バックオフ + ジッターで待つ（最後の試行の後は待たない）。"""
     if attempt < ATTEMPTS - 1:
         # ジッターは暗号の用途ではない
-        time.sleep(random.uniform(0, BACKOFF_BASE_SEC * (1 << attempt)))  # noqa: S311
+        backoff = random.uniform(0, BACKOFF_BASE_SEC * (1 << attempt))  # noqa: S311
+        time.sleep(min(backoff, _remaining()))
 
 
 def fetch() -> tuple[str, dict[str, object]]:
@@ -93,7 +98,7 @@ def fetch() -> tuple[str, dict[str, object]]:
     last = ""
     for attempt in range(ATTEMPTS):
         try:
-            status, body = _send("GET", "/settings/sources", GET_TIMEOUT_SEC)
+            status, body = _send("GET", "/settings/sources")
         except TransientError as error:
             last = str(error)
             _wait(attempt)
@@ -129,7 +134,7 @@ def apply_kinds(
             "source": {"direct_commit": {"write_api_kinds": kinds}},
         }
         try:
-            status, result = _send("PATCH", path, PATCH_TIMEOUT_SEC, body)
+            status, result = _send("PATCH", path, body)
         except TransientError as error:
             last = str(error)
         else:
