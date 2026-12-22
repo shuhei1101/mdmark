@@ -184,7 +184,7 @@ classes:
         process: |-
           1. 再描画の待ちを削除する。パネルが見えていないか `ready` を受けていなければ終わる
           2. 描いている Markdown を記録し、`render` を組んで Webview への送信の完了まで待つ処理を始める（`renderNow` は完了を待たずに終わる）
-          3. 手順 2 の処理が例外で終わったか、`postMessage` が `false`（Webview に届かなかった）を返却してパネルが見えている場合を失敗とする。`false` でパネルが見えていなければ、表に戻したときの `ready` で送信するため何もしない。失敗した場合、`disposed` が `true` なら何もしない。`false` ならログに出力し、描いている Markdown が記録したもののままで `syncEditorOnRendered` が `true`（切り替えた後の最初の `rendered` を受けていない）なら `switchFailed` を `true` にする
+          3. 手順 2 の処理が終わったときに `disposed` が `true` なら何もしない。手順 2 の処理が例外で終わったか、`postMessage` が `false`（Webview に届かなかった）を返却してパネルが見えている場合を失敗とする。`false` でパネルが見えていなければ、表に戻したときの `ready` で送信するため何もしない。失敗した場合はログに出力し、描いている Markdown が記録したもののままで `syncEditorOnRendered` が `true`（切り替えた後の最初の `rendered` を受けていない）なら `switchFailed` を `true` にする
              - `[error]` render を送信できない（文書のパス・理由）
       - name: handleMessage
         title: Webview のメッセージを受ける
