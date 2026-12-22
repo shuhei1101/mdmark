@@ -36,9 +36,7 @@
   }
 }
 
-/* ポインターを乗せられない端末: 見出しに収まらないボタンを、列名を割らずに次の行へ移す */
-@media not (hover: hover) {
-  [data-mock-fit] .mdmark-th {
-    flex-wrap: wrap;
-  }
+/* 幅を取るピン止めのボタン（押したボタンと、ポインターを乗せられない端末のボタン）: 見出しに収まらない場合は、列名を割らずに次の行へ移す */
+[data-mock-fit] .mdmark-th {
+  flex-wrap: wrap;
 }
