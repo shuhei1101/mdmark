@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 開発ドキュメントのタブとサイドバーは、この画面でよいか
+    decision: '案 A: この画面で進める（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/982#discussion_r5012891066

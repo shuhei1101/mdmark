@@ -67,6 +67,7 @@
 | `docs/images/document.png` | R7（参照する結合テストが無い） | - | - |
 | `docs/layout/LAY-472-1.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/982/README.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/982/confirmations.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/982/requirements.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/982/tasks.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/982/要件.mark.md` | R7（参照する結合テストが無い） | - | - |
