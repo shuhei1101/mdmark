@@ -17,9 +17,10 @@ use_cases:
       - docs/scenario/SC-472-73.yaml
   - kind: composite
     scenario: docs/scenario/SC-793-1.yaml
-    impact: run_only
-    detail: 一覧を探して編集する流れは変わらない。表の描き直しの処理を変えるため、回帰を確認する
-    depends_on: []
+    impact: following
+    detail: 一覧を探して編集する流れは変わらない。表が既定で本文の幅に収まり、ピン止めは表がはみ出した後に操作できるため、列の幅を広げる操作をピン止めの前に移す
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
   - kind: composite
     scenario: docs/scenario/SC-472-90.yaml
     impact: run_only
