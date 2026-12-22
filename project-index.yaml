@@ -8,8 +8,8 @@ github:
 instructions: |-
   mdmark のガイドは、公開ドキュメントの行（kind が docs）のうちタグ topic:ガイド の文書。
   mdmark で文書を記載するときは、filter に {"and": [{"field": "tags", "op": "eq", "values": ["topic:ガイド"]}, {"field": "kind", "op": "eq", "values": ["docs"]}]} を指定して一覧を検索し、description の「〜ときに参照する」が作業に該当するページを view: "full" で読み込む。
-  人が読み込む資料を記載するときは、最初に『文書の記載方法』（docs/guide/記載する-文書の記載方法.md）を読み込む。
-  記法の記載方法を確認するときは『記法』（docs/guide/記法.mark.md）を読み込む。
+  人が読み込む資料を記載するときは、最初に『文書の記載方法』（docs/guide/記載する/文書の記載方法.md）を読み込む。
+  記法の記載方法を確認するときは『記法』（docs/guide/書き方/記法.mark.md）を読み込む。
   設計書は `docs/` の種類ごとのフォルダの YAML（`{ID}.yaml`）で、書式は `documents[].schema` が指す Schema が持つ。各文書の公開範囲は `visibility`（`public` / `internal`）で、YAML の文書はキー、Markdown は `files.yml` の行が持つ。
 when:
   - mdmark の記法・部品・図の描き方を確認するとき
@@ -273,7 +273,7 @@ documents:
   - id: files_top
     title: リポジトリの直下と docs/ の直下のファイル
     paths: [files.yaml]
-    exclude: ["docs/pr/**", "dist/**", "tmp/**", package-lock.json, docs/README.md, docs/index.yaml, "docs/*/README.md", "docs/*/index.yaml", docs/_theme/_data/nav.project.yml, "docs/_theme/assets/vendor/**"]
+    exclude: ["docs/pr/**", "dist/**", "tmp/**", package-lock.json, docs/README.md, docs/index.yaml, "docs/*/README.md", "docs/*/index.yaml", "docs/guide/*/README.md", "docs/guide/*/index.yaml", docs/_theme/_data/nav.project.yml, "docs/_theme/assets/vendor/**"]
     records: files
     body_file: path
     schema:
@@ -325,7 +325,7 @@ documents:
     title: 公開ドキュメント
     alias_type: doc
     paths: [docs/guide/files.yml]
-    exclude: [README.md, index.yaml, はじめに.md, 使用方法.md, リファレンス.md]
+    exclude: [README.md, index.yaml, '*/README.md', '*/index.yaml', はじめに.md, 使用方法.md, リファレンス.md]
     records: files
     body_file: path
     schema:
@@ -623,12 +623,12 @@ nav:
             - page: docs/guide-export-export
             - page: docs/guide-export-build
             - page: docs/guide-export-check
-        - group: VS Code で確認する
+        - group: VSCodeで確認する
           items:
             - page: docs/guide-vscode-preview
             - page: docs/guide-vscode-diff
             - page: docs/guide-vscode-html-pdf
-        - group: Claude Code で使用する
+        - group: ClaudeCodeで使用する
           items:
             - page: docs/guide-claude-code-plugin
             - page: docs/guide-claude-code-setup
@@ -647,6 +647,8 @@ nav:
             - page: docs/guide-concept-custom-elements
             - page: docs/guide-concept-diff
             - page: docs/guide-concept-claude-code
+        # nav に無い新規のページを末尾に表示する
+        - auto: {document: docs, group_by: '@folder', filter: {field: category, op: eq, values: [使用方法]}}
     - title: 設計書
       items:
         - group: 全体
@@ -739,8 +741,6 @@ nav:
             - page: docs/guide-reference-index
         - group: 公開関数
           items:
-            - page: docs/guide-reference-api
-              title: 公開関数と CSS 変数の一覧
             - page: interface/IF-472-35
             - page: interface/IF-472-34
             - page: interface/IF-472-51
@@ -765,8 +765,6 @@ nav:
             - page: interface/IF-797-5
         - group: CLI
           items:
-            - page: docs/guide-reference-cli
-              title: コマンドの一覧
             - page: interface/IF-472-42
             - page: interface/IF-472-33
             - page: interface/IF-472-49
@@ -786,8 +784,6 @@ nav:
             - page: interface/IF-472-3
         - group: VS Code 拡張機能
           items:
-            - page: docs/guide-reference-vscode
-              title: コマンドとショートカットの一覧
             - page: interface/IF-472-22
             - page: interface/IF-472-20
             - page: interface/IF-900-1

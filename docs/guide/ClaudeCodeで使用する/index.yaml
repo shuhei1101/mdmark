@@ -1,0 +1,12 @@
+summary: Claude Code にプラグインを入れ、ガイドとツールを使用する手順
+items:
+- page: プラグインを入れる.mark.md
+  summary: マーケットプレイスを追加してプラグインを入れ、次のセッションからツールとガイドへの動線を受け取る手順
+- page: セットアップする.mark.md
+  summary: プラグインのスキルで、端末の設定と常駐サーバー、文書のフォルダの設定を、項目ごとに確認しながら用意する手順
+- page: MCPサーバーを起動する.mark.md
+  summary: MCP の常駐サーバーを起動・停止し、待ち受けているポートを確認する手順
+- page: MCPのツールを使用する.md
+  summary: ガイドを dev-docs で参照させ、文書の書き出し・まとめ・点検を Claude Code から呼ぶ手順
+- page: 画面を共通スタイルで描く.md
+  summary: mod のプラグイン mdmark-style で、Claude Code の返答と発言を共通スタイルで描く

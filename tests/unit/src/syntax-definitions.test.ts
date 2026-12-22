@@ -219,7 +219,7 @@ test("test_syntax_mark_features_match_guide", async () => {
   const { RETIRED_DIAGRAM_DIRECTIVES } = await import(
     "../../../src/diagram/definition.ts"
   );
-  const lines = (await readRepoFile("docs/guide/記法.mark.md")).split("\n");
+  const lines = (await readRepoFile("docs/guide/書き方/記法.mark.md")).split("\n");
   const expected = guideMarkFeatures(lines);
   // 実行
   const features = syntaxMarkFeatures();

@@ -33,7 +33,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
 
 Markdown の横の列に、プレビューを開く。
 差分でないプレビューは VS Code の中で 1 つで、開いていれば新規作成せず、そのプレビューに `uri` の Markdown を描いて横の列で表に出す。
-開いたプレビューは、アクティブなエディタを Markdown へ切り替えるとその Markdown を再描画する（[エディタを切り替える](./VSCodeで確認する-プレビューを開く.md#エディタを切り替える)）。
+開いたプレビューは、アクティブなエディタを Markdown へ切り替えるとその Markdown を再描画する（[エディタを切り替える](./VSCodeで確認する/プレビューを開く.md#エディタを切り替える)）。
 
 ### 使用方法
 
@@ -61,7 +61,7 @@ Markdown の横の列に、プレビューを開く。
 - 読み込んだ mdmark が差分の表示に対応しないときは、変更後の文書だけの表示を出さず、描けない理由と「リロード」を出す
 - 複数ファイルの差分エディター（Source Control のグラフから開くもの）は、差分ビューとして扱わない
 
-使用方法は [差分をプレビューで確認する](./VSCodeで確認する-差分をプレビューで確認する.md)。
+使用方法は [差分をプレビューで確認する](./VSCodeで確認する/差分をプレビューで確認する.md)。
 
 ### 引数
 
@@ -297,7 +297,7 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 | `mdmark.preview.updateDelayMs` | 整数 | `300` | 0〜5000 | 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う | 即時 |
 | `mdmark.preview.scrollPreviewWithEditor` | 真偽値 | `true` | `true`・`false` | エディタをスクロールしたときに、プレビューを同じ箇所まで動かす | 即時 |
 | `mdmark.preview.scrollEditorWithPreview` | 真偽値 | `true` | `true`・`false` | プレビューをスクロールしたときに、エディタを同じ箇所まで動かす | 即時 |
-| `mdmark.preview.theme` | 文字列 | `auto` | `auto`・`light`・`dark` | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の [ページの設定](./記法.mark.md#ページの設定) の `scheme` はこの設定より優先する。書き出す HTML には使用しない | 即時 |
+| `mdmark.preview.theme` | 文字列 | `auto` | `auto`・`light`・`dark` | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の [ページの設定](./書き方/記法.mark.md#ページの設定) の `scheme` はこの設定より優先する。書き出す HTML には使用しない | 即時 |
 | `mdmark.colorTheme` | 文字列 | 空 | 空・`dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` | プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ `dev-swiss`。設定画面の表示は「Mdmark: Color Theme」で、空の選択肢は「（設定ファイルに従う）」。明暗は `mdmark.preview.theme` が決める | 即時 |
 | `mdmark.export.outputDir` | 文字列 | 空 | 空・相対パス・絶対パス | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する | 即時 |
 
@@ -314,7 +314,7 @@ PDF は、そのダイアログの送信先で「PDF に保存」を選んで作
 
 ## 設定ファイルのキー
 
-拡張機能が、端末の設定と上のフォルダの設定ファイルを重ねた設定から読み込むキー（[設定を重ねて読み込む仕組み](./コアコンセプト-設定を重ねて読み込む仕組み.mark.md)）。
+拡張機能が、端末の設定と上のフォルダの設定ファイルを重ねた設定から読み込むキー（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。
 キーの意味は [設定](./設定.mark.md)。
 
 ### リクエスト

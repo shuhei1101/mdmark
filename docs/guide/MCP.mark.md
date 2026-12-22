@@ -3,13 +3,13 @@
 MCP のツールの名前・引数・戻り値・エラーの一覧
 
 Claude Code のプラグイン `mdmark` の MCP サーバー（`plugin:mdmark:mdmark`）が出すツールの一覧。
-入れ方は [プラグインを入れる](./ClaudeCodeで使用する-プラグインを入れる.mark.md)、使用方法は [MCP のツールを使用する](./ClaudeCodeで使用する-MCPのツールを使用する.md)。
+入れ方は [プラグインを入れる](./ClaudeCodeで使用する/プラグインを入れる.mark.md)、使用方法は [MCP のツールを使用する](./ClaudeCodeで使用する/MCPのツールを使用する.md)。
 ツールの結果のテキストは JSON の文字列 1 つ。
 エラーは結果の `isError` を `true` にし、内容のテキストに、何が合わないかと修正方法を日本語の 1 文で記載する。
-`config` を省くと、端末の設定と、Claude Code のセッションのフォルダから上のフォルダの `mdmark.config.yaml` を重ねて読み込む（[設定を重ねて読み込む仕組み](./コアコンセプト-設定を重ねて読み込む仕組み.mark.md)）。
+`config` を省くと、端末の設定と、Claude Code のセッションのフォルダから上のフォルダの `mdmark.config.yaml` を重ねて読み込む（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。
 端末の設定の場所は、`mdmark serve` のプロセスの環境変数 `MDMARK_CONFIG` で決定する。
 相対パスの引数は、セッションのフォルダからの相対パス。
-設定のキーは [設定](./設定.mark.md)、索引のキーは [索引](./索引.mark.md)。
+設定のキーは [設定](./設定.mark.md)、索引のキーは [索引](./書き方/索引.mark.md)。
 
 ## 一覧
 
@@ -32,17 +32,17 @@ Claude Code のプラグイン `mdmark` の MCP サーバー（`plugin:mdmark:md
 MCP サーバーは、`mdmark serve` が起動する常駐サーバー。
 プラグインの `.mcp.json` は、種類 `http`・URL `http://127.0.0.1:${MDMARK_PORT:-8782}/mcp` で、Streamable HTTP でつなぐ。
 サーバーはセッションを持たず、並行して開いたセッションが同じプロセスを共有する。
-起動と停止は [MCPサーバーを起動する](./ClaudeCodeで使用する-MCPサーバーを起動する.mark.md)、`serve` の引数と終了コードは [CLI](./CLI.mark.md#mcp-サーバーを起動する)、`MDMARK_PORT` は [設定](./設定.mark.md#mcp-サーバーのポート)。
+起動と停止は [MCPサーバーを起動する](./ClaudeCodeで使用する/MCPサーバーを起動する.mark.md)、`serve` の引数と終了コードは [CLI](./CLI.mark.md#mcp-サーバーを起動する)、`MDMARK_PORT` は [設定](./設定.mark.md#mcp-サーバーのポート)。
 
 ## instructions
 
 接続したときの `instructions` は、mdmark の文書を記載する前に dev-docs の `search_docs` で配信元 `mdmark` のガイド（`docs` の行をタグ `topic:ガイド` で絞る）を参照し、記載した後に `check` で点検する順序を記載する。
 mdmark の記法で記載する文書の拡張子が `.mark.md` で、利用者の指示が無い限り純粋な `.md` には記法を使用しないことも記載する。
-プラグインのフックは、`.mark.md` のファイルへの Write・Edit と、単語 mdmark を含む利用者の発言で、ガイドを参照してから記載するよう 1 つのセッションに 1 回案内する（[Claude Code に使用方法を提供する仕組み](./コアコンセプト-ClaudeCodeに使用方法を提供する仕組み.md)）。
+プラグインのフックは、`.mark.md` のファイルへの Write・Edit と、単語 mdmark を含む利用者の発言で、ガイドを参照してから記載するよう 1 つのセッションに 1 回案内する（[Claude Code に使用方法を提供する仕組み](./コアコンセプト/ClaudeCodeに使用方法を提供する仕組み.md)）。
 dev-docs が無い、または配信元 `mdmark` が登録されていないときは、ガイドが見つからないことも記載する。
 利用側の CSS を探すときは `list_templates` で一覧を引き、`apply_template` で配置して返った値を設定の `theme` に記載し、作った CSS は `add_template` で登録する順序も記載する。
 常駐サーバーが動いている場所（unit で動いているときは unit の名前（[`serve.systemdUnit`](./設定.mark.md#常駐サーバーの-unit-の名前)、既定 `mdmark-mcp`）とログを確認する `journalctl --user -u {unit の名前}`、ほかは tmux のセッション名（[`serve.tmuxSession`](./設定.mark.md#常駐サーバーの-tmux-のセッション名)、既定 `mdmark-mcp`））と、止まったときは `/mdmark:global-setup` でもう一度起動できることも記載する。
-仕組みは [Claude Code に使用方法を提供する仕組み](./コアコンセプト-ClaudeCodeに使用方法を提供する仕組み.md)。
+仕組みは [Claude Code に使用方法を提供する仕組み](./コアコンセプト/ClaudeCodeに使用方法を提供する仕組み.md)。
 
 ## 作業のフォルダ
 
@@ -59,7 +59,7 @@ dev-docs が無い、または配信元 `mdmark` が登録されていないと�
 
 `mdmark export` と同じ処理で、Markdown を 1 つ、外へ要求しない 1 枚の HTML に書き出す。
 出力のパスにある HTML は上書きする。
-手順は [文書を書き出す](./書き出す-文書を書き出す.mark.md)。
+手順は [文書を書き出す](./書き出す/文書を書き出す.mark.md)。
 
 ### リクエスト
 
@@ -96,7 +96,7 @@ dev-docs が無い、または配信元 `mdmark` が登録されていないと�
 
 `mdmark export-markdown` と同じ処理で、mdmark の文書を 1 つ、純粋な Markdown（GFM と Mermaid）と、`chart`・`param`・埋め込んだ HTML の SVG に書き出す。
 出力のフォルダの `{名前}.md` は上書きし、`images/` は空にしてから書き込む。
-書き出しの形は [Markdown に書き出す](./書き出す-文書を書き出す.mark.md#markdown-に書き出す)。
+書き出しの形は [Markdown に書き出す](./書き出す/文書を書き出す.mark.md#markdown-に書き出す)。
 
 ### リクエスト
 
@@ -137,7 +137,7 @@ dev-docs が無い、または配信元 `mdmark` が登録されていないと�
 
 `mdmark build` と同じ処理で、設定の `build` の文書を、行き来できる 1 枚の HTML にまとめる。
 `build.out` の HTML は上書きする。
-手順は [文書を1枚にまとめる](./書き出す-文書を1枚にまとめる.md)。
+手順は [文書を1枚にまとめる](./書き出す/文書を1枚にまとめる.md)。
 
 ### リクエスト
 
@@ -173,7 +173,7 @@ dev-docs が無い、または配信元 `mdmark` が登録されていないと�
 
 `mdmark check` と同じ点検（include のマーカーの取り込み先を含む）をして、ずれの一覧を返却する。
 設定・索引・文書は書き換えない。
-手順は [点検する](./書き出す-点検する.mark.md)。
+手順は [点検する](./書き出す/点検する.mark.md)。
 
 ### リクエスト
 
@@ -219,7 +219,7 @@ dev-docs が無い、または配信元 `mdmark` が登録されていないと�
 端末の設定のフォルダの `templates/css/` の索引 `templates.yaml` を読み込み、テンプレートの一覧を返却する。
 テンプレートのフォルダの場所は、端末の設定のファイル（`mdmark serve` のプロセスの `MDMARK_CONFIG`、無ければ `${XDG_CONFIG_HOME:-~/.config}/mdmark/settings.yaml`）と同じフォルダで決定する。
 フォルダと索引は書き換えない。
-手順は [MCP のツールを使用する](./ClaudeCodeで使用する-MCPのツールを使用する.md#css-のテンプレートを使用する)。
+手順は [MCP のツールを使用する](./ClaudeCodeで使用する/MCPのツールを使用する.md#css-のテンプレートを使用する)。
 
 ### リクエスト
 
