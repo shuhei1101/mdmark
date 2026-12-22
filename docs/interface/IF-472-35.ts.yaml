@@ -12697,7 +12697,7 @@ request:
     location: argument
     description: 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける
     constraints: 文字列か `null`。それ以外は `TypeError`
-    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える'
+    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える。塗り分けている間は、右側の目次の変わったセクションの項目に変更のマーカーを出す'
   - name: onColumnsChange
     type: '(event: MdmarkColumnsChange) => void'
     required: false
@@ -13432,8 +13432,7 @@ constraints:
   - item: 余白のマーカーの再配置
     constraint: マーカーのもう一度付け（描くたびの `load`・保存）・描く先の要素の大きさの変化・セクションと行の詳細の開閉・タブの切り替え・吹き出しの開閉で、`requestAnimationFrame` で 1 フレームに 1 回にまとめてもう一度配置する。印刷では余白の列を出さない。`destroy` で余白の列と受け取りを解除する
   - item: 配色の切り替え
-    constraint: '描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は制約「明暗の当て方」）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする'
-    notes: '`vscode-*` は VS Code が Webview の `body` に付ける class。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定するときに付ける（VS Code 拡張機能の `mdmark.preview.theme` が `light`・`dark` のとき）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ'
+    constraint: '描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は制約「明暗の当て方」）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする。`vscode-*` は VS Code が Webview の `body` に付ける。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定する場合に付ける（VS Code 拡張機能は、`mdmark.preview.theme` が `light`・`dark` の場合に付ける）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ'
   - item: やめた言い方のマーカー
     constraint: '`glossary` がオンのとき、索引の `terms[].avoid` の単語と、`aliases` の `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid` の単語と、描く文書の用語集の表と `references` の `glossary` のやめた言い方の列の単語も制約の「用語と文書の別名の下線」と同じ区切り・同じ正規化・同じ範囲で照合し、同じ位置で用語の単語・別名にも該当するときは用語を選ぶ。
 
@@ -13667,7 +13666,8 @@ constraints:
     constraint: 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
     notes: '`diffMode` を知らない前のバージョンの `mount` は指定を黙って無視するため、利用側が描く前に見分けられるようにする（VS Code 拡張機能の差分に対応しないバージョンの理由）'
   - item: 型の配布
-    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する。`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode` も `dist/index.d.ts` から公開する'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MountOptions`・`MountHandle`・`MdmarkColumnsChange`・`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode`'
+    notes: '`MountOptions`・`MountHandle`・`MdmarkColumnsChange` は `dist/mount.d.ts` に書き出し、`dist/index.d.ts` から名前付きで公開する'
   - item: 描いた文書のブロックの色分け
     constraint: |-
       前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。
@@ -14285,9 +14285,10 @@ constraints:
     constraint: |-
       `rendered` を指定したときは、Markdown を描く処理を飛ばし、`rendered.html` を要素に入れて、`rendered.features`・`rendered.page`・`rendered.paramDefinitions`・`rendered.extensionDefinitions` を Markdown から描いたときの機能のオン・オフ・ページの設定・操作できる部品の定義・範囲の拡張のマーカーの部品の定義として、それぞれ同じ処理に指定し、Markdown から描いたときと同じ操作（外部ライブラリと拡張のマーカーの場所の描画・色分け・mermaid・アイコン・範囲のスクリプト・右側の目次・記法の操作・ツールチップ・ビュー）を付ける。
       同じ文書を同じ引数で Markdown から描いたときと、要素の中の DOM と付いた操作が同じになる。
+      `rendered.html` はサニタイズせずに要素へ入れるため、`render` と同じ処理が返却した値のみを指定する。
       `diffSource`・`baseMarkdown`・`commentStore` と一緒には指定できない（TypeError）。
       `update({ markdown })` を呼ぶと、その後は差し替えた Markdown を描く
-    notes: 書き出した HTML の起動の処理が使用する。`rendered.html` はもう一度サニタイズせずに入れるため、利用側は `render` と同じ処理が返却した値だけを指定する
+    notes: 書き出した HTML の起動の処理が使用する
   - item: map の計画した変更
     constraint: |-
       補足の `changes`（ER 図『map の補足』の表 `changes`）を、flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図のノード・グループ・線に描く。

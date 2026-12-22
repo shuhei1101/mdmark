@@ -28,6 +28,7 @@ request:
     location: argument
     default: なし（`mdmark export` と同じく、端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる）
     description: 使用する設定ファイルのパス
+    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
 response:
   - name: 標準出力
     type: string

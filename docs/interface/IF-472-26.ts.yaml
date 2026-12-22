@@ -225,7 +225,24 @@ constraints:
   - item: 名前の既定
     constraint: '`name` が空のとき、行が `body_file` を持ちレコードのその列が空でなければ、その値のパスの最後の名前から拡張子を除いたものにする。それも空のとき、`records` を持つ行はレコードの `id`、持たない行はファイルのパスの最後の名前から拡張子を除いたものにする'
   - item: 種類と必須のキー
-    constraint: '行の `alias_type` が `term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` に無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキー（ER 図『エイリアス』の補足。`env` は `id`・`name` と、`url`・`port` の 1 つ以上）が空のレコードは `alias_required_empty` にして使用しない'
+    constraint: |-
+      行の `alias_type` が次の 9 つに無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキーが空のレコードは `alias_required_empty` にして使用しない。
+
+      <!-- table: {"kind": "data"} -->
+
+      | `alias_type` | ツールチップの区分 | 必須のキー |
+      | --- | --- | --- |
+      | `term` | 用語 | `id`・`name`・`description` |
+      | `doc` | 文書 | `id`・`name`・`description` |
+      | `command` | コマンド | `id`・`name`・`command` |
+      | `url` | URL | `id`・`name`・`url` |
+      | `skill` | スキル | `id`・`name`・`skill` |
+      | `tool` | ツール | `id`・`name`・`tool` |
+      | `path` | パス | `id`・`name`・`path` |
+      | `env` | ツールチップを出さない | `id`・`name` と、`url`・`port` の 1 つ以上 |
+      | `avoid` | 代わりの用語 | `id`・`name`・`replacement` |
+
+      <!-- /table -->
     notes: '`url` の URL が http・https かは確認しない（`mount` がリンクにするかを決める）'
   - item: env
     constraint: '`env` のレコードも種類と必須のキーを確認してずれを返却するが、`aliases` には入れない'
@@ -240,7 +257,7 @@ constraints:
     constraint: '`details[].href` が URL（`http:`・`https:` などのスキームで始まる）か `#` で始まるときはそのまま入れる。それ以外は、そのレコードのファイルの `path` のフォルダからの相対パスとして解き、設定ファイルのフォルダからの相対パス（区切りは `/`、先頭の `./` を持たない）に書き換える。見出しのアンカー（`#` 以降）はそのまま残す'
     notes: 設定ファイルのフォルダの外を指すパスは `../` で始まる値になる
   - item: 型の配布
-    constraint: '`buildAliases`・`MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem` を `dist/index.d.ts` に書き出す'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem`'
 test_file: tests/integration/lib/build-aliases.test.ts
 refs:
   - ER-472-3#

@@ -180,7 +180,7 @@ constraints:
   - item: セッション
     constraint: セッションを持たない（stateless）。リクエストごとに処理し、呼び出しの間で状態を持ち越さない
   - item: 作業のフォルダ
-    constraint: ツールの作業のフォルダは引数の `project_dir` から取る。サーバーのカレントディレクトリは使用しない
+    constraint: ツールの作業のフォルダは引数の `project_dir` から取る。サーバーのカレントディレクトリは使用しない。`project_dir` は、プラグインの PreToolUse のフックが呼び出しのたびにセッションの作業のフォルダ（`CLAUDE_PROJECT_DIR`）へ置き換えるため、エージェントは記載しない
   - item: 配布物
     constraint: 配布物は `mdmark serve` を呼んだパッケージから読み込む
   - item: instructions

@@ -75,9 +75,8 @@ export const loadDesignDocuments = async ({
       .filter((name) => name.endsWith(".yaml"))
       .sort();
     const values = await Promise.all(
-      names.map(
-        async (name): Promise<unknown> =>
-          parse(await readFile(join(root, folder, name), "utf8")),
+      names.map(async (name): Promise<unknown> =>
+        parse(await readFile(join(root, folder, name), "utf8")),
       ),
     );
     for (const value of values) {
@@ -277,12 +276,32 @@ const renderExceptions = (document: Record<string, unknown>): string => {
 
 /** 小見出しの組。`output` が無い種類は、戻り値の小見出しを持たない */
 const SECTION_HEADINGS = {
-  call: { request: "リクエスト", output: "レスポンス", exceptions: "エラー" },
-  cli: { request: "引数", output: undefined, exceptions: "終了コード" },
-  command: { request: "引数", output: undefined, exceptions: "エラー" },
+  call: {
+    request: "リクエスト",
+    output: "レスポンス",
+    exceptions: "エラー",
+    exclusivity: "重ねて呼んだ場合",
+  },
+  cli: {
+    request: "引数",
+    output: undefined,
+    exceptions: "終了コード",
+    exclusivity: "重ねて実行した場合",
+  },
+  command: {
+    request: "引数",
+    output: undefined,
+    exceptions: "エラー",
+    exclusivity: "重ねて呼んだ場合",
+  },
 } as const satisfies Record<
   InterfaceSection["style"],
-  { request: string; output: string | undefined; exceptions: string }
+  {
+    request: string;
+    output: string | undefined;
+    exceptions: string;
+    exclusivity: string;
+  }
 >;
 
 /** 掲載する制約を、小見出しの付いた文にする */
@@ -360,6 +379,39 @@ const sameAsLink = (section: InterfaceSection): string =>
     ? ""
     : `${headingLink(section.sameAs.heading)} と同じ。`;
 
+/** 副作用と、重ねて呼んだ場合の扱いの小見出しを組み立てる。制約をほかの見出しに任せるセクションには出さない */
+const renderEffects = ({
+  section,
+  document,
+}: {
+  section: InterfaceSection;
+  document: Record<string, unknown>;
+}): string[] => {
+  const omitted = new Set(section.omitEffects);
+  for (const key of omitted) {
+    if (textOf(document[key]) === "") {
+      throw new Error(
+        `${section.heading}: ${section.source} の ${key} がありません`,
+      );
+    }
+  }
+  if (section.sameAs?.parts.includes("constraints") === true) {
+    return [];
+  }
+  const effects = [
+    { key: "side_effects", heading: "副作用" },
+    {
+      key: "exclusivity",
+      heading: SECTION_HEADINGS[section.style].exclusivity,
+    },
+  ] as const;
+  return effects
+    .filter(({ key }) => !omitted.has(key))
+    .map(({ key, heading }) =>
+      renderPart({ heading, blocks: [textOf(document[key])] }),
+    );
+};
+
 /** 引数・戻り値・エラーの小見出しを組み立てる */
 const renderContract = ({
   section,
@@ -420,6 +472,7 @@ export const renderInterfaceSection = ({
       heading: "決まり",
       blocks: isShared ? [sameAsLink(section)] : rules,
     }),
+    ...renderEffects({ section, document }),
     ...(section.data ?? []).map((data) => renderFields({ ...data, documents })),
     renderPart({
       heading: "上限",
@@ -876,8 +929,20 @@ export const findUncoveredSources = ({
   ];
 };
 
-/** セクションを、種類ごとの関数で組み立てる */
-const renderSection = ({
+/** 関連ページのリンクの小見出しを組み立てる */
+const renderGuides = (section: ReferenceSection): string => {
+  const links = (section.guides ?? []).map((guide) => {
+    const title = basename(guide.replace(/#.*$/u, "")).replace(
+      /(?:\.mark)?\.md$/u,
+      "",
+    );
+    return `- [${title}](./${guide})`;
+  });
+  return renderPart({ heading: "関連ページ", blocks: [joinLines(links)] });
+};
+
+/** セクションの中身を、種類ごとの関数で組み立てる */
+const renderSectionBody = ({
   section,
   documents,
   cssValues,
@@ -899,6 +964,12 @@ const renderSection = ({
       return section satisfies never;
   }
 };
+
+/** セクションの中身に、関連ページのリンクを続ける */
+const renderSection = (
+  options: Parameters<typeof renderSectionBody>[0],
+): string =>
+  joinBlocks([renderSectionBody(options), renderGuides(options.section)]);
 
 /** 設計書の ID の頭から、参照に記載する種類 */
 const DESIGN_KINDS = [

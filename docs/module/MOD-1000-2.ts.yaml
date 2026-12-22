@@ -46,6 +46,10 @@ data_models:
         type: string | undefined
         description: 見出しに固有の説明文。記載した場合は、設計書の `lead` の代わりに掲載する
         notes: 1 つの設計書を複数の見出しに分ける場合と、設計書に `lead` にあたる文が無い場合に記載する
+      - name: guides
+        type: readonly string[] | undefined
+        description: セクションの末尾にリンクを出す使用方法のページ。`docs/guide/` からの相対パスで、`#` で見出しを指せる
+        notes: 設計書はガイドへのリンクを持たないため、定義に記載する
   - name: InterfaceSection
     title: インターフェースのセクション
     container: scripts/reference-page-definitions.ts
@@ -76,6 +80,10 @@ data_models:
         type: "{ heading: string; parts: readonly ('request' | 'response' | 'exceptions' | 'constraints')[] } | undefined"
         description: 同じページのほかの見出しに任せる項目。`parts` の小見出しには、表の代わりに `heading` へのリンクを出す
         notes: 「プレビューを開く」（IF-472-22）や「プレビューを縮小」（IF-900-1）など、同じ設計書を元にする 2 つ目以降の見出しに記載する
+      - name: omitEffects
+        type: readonly ('side_effects' | 'exclusivity')[] | undefined
+        description: 掲載しない副作用（`side_effects`）・重ねて呼んだ場合の扱い（`exclusivity`）
+        notes: 設計書に無い項目を記載した場合は、生成をエラーで止める
   - name: SettingsSection
     title: 設定のセクション
     container: scripts/reference-page-definitions.ts
@@ -230,15 +238,15 @@ notes:
 
     <!-- /table -->
   掲載しない制約の選び方: |-
-    次の制約を `omitConstraints` に記載する。
+    次の制約を `omitConstraints` に、副作用と重ねて呼んだ場合の扱いを `omitEffects` に記載する。
 
     <!-- table: {"kind": "data"} -->
 
-    | 設計書 | 掲載しない制約 |
+    | 設計書 | 掲載しない制約・副作用 |
     | --- | --- |
-    | IF-472-35 | 記法・図・画面の部品ごとの操作と外観。記法と使用方法のページが持つ。引数の構造・外部ライブラリの読み込み・差分・コメント・配色・状態の保持と、掲載する制約が参照する制約は掲載する |
+    | IF-472-35 | 記法・図・画面の部品ごとの操作と外観。記法と使用方法のページが持つ。引数の構造・外部ライブラリの読み込み・差分・コメント・配色・状態の保持と、掲載する制約が参照する制約は掲載する。`side_effects` は、部品ごとに受け取るイベントなどの内部の処理のため掲載しない（保存先と読み込み先は、掲載する制約が持つ） |
     | IF-472-34 | 記法ごとの HTML の構造。許可する要素と URL・マーカーの場所・拡張と、掲載する制約が参照する制約は掲載する |
-    | VS Code 拡張機能のコマンド | Webview とのメッセージ・CSP など、拡張機能の中の処理。コマンドの表示とショートカットは `usage` が持つ |
+    | VS Code 拡張機能のコマンド | Webview とのメッセージ・CSP など、拡張機能の中の処理。コマンドの表示とショートカットは `usage` が持つ。IF-472-20・IF-472-22・IF-900-1 の `side_effects`・`exclusivity` と、IF-472-15 の `side_effects` も、内部の状態の記載のため掲載しない |
 
     <!-- /table -->
 tags:

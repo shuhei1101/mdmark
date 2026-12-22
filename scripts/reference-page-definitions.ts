@@ -10,6 +10,8 @@ type SectionBase = {
   source: string;
   /** 設計書の `lead` の代わりに掲載する、見出しに固有の説明文 */
   intro?: string;
+  /** セクションの末尾にリンクを出す使用方法のページ（`docs/guide/` からの相対パス。`#` で見出しを指せる） */
+  guides?: readonly string[];
 };
 
 /** 原本を指す上限 */
@@ -34,6 +36,8 @@ export type InterfaceSection = SectionBase & {
   usage?: string;
   /** 掲載しない制約の `item` */
   omitConstraints?: readonly string[];
+  /** 掲載しない副作用・重ねて呼んだ場合の扱い */
+  omitEffects?: readonly ("side_effects" | "exclusivity")[];
   data?: readonly SectionData[];
   /** 原本の値を掲載する上限 */
   limits?: readonly ReferenceLimit[];
@@ -69,10 +73,7 @@ export type ConstraintSection = SectionBase & {
 };
 
 export type ReferenceSection =
-  | InterfaceSection
-  | SettingsSection
-  | CssVariableSection
-  | ConstraintSection;
+  InterfaceSection | SettingsSection | CssVariableSection | ConstraintSection;
 
 /** 生成するページ 1 つの定義 */
 export type ReferencePage = {
@@ -169,7 +170,6 @@ const MOUNT_OMITTED = [
   "ツールチップの操作",
   "関連文書と被参照の一覧",
   "索引の値の出し方",
-  "用語と関連文書の一覧の id",
   "図の全画面",
   "図のツールチップ",
   "map の図の注記の区分",
@@ -179,7 +179,6 @@ const MOUNT_OMITTED = [
   "埋め込んだ HTML の差分",
   "ミニマップ",
   "ビューのマーカー",
-  "コメントの箇所へ移る",
   "余白のマーカー",
   "狭い幅の余白の列",
   "余白のマーカーから移る",
@@ -284,7 +283,8 @@ mdmark はブラウザで YAML を読み込まない。
 利用側のサーバーが \`mdmark.config.yaml\` を読み込んだオブジェクトを、\`mount\` と \`render\` の \`config\` に指定する（[文書を描く](./API.mark.md#文書を描く)）。
 どのキーも省ける。
 省いたキーには既定を適用する。
-この一覧にないキーを記載しても、mdmark は読み込まない。
+設定の構造は、リポジトリの JSON Schema \`schemas/mdmark.config.schema.json\` で決める。
+この一覧にないキーを記載しても、mdmark は読み込まず、Schema のずれにもしない。
 CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフォルダの \`mdmark.config.yaml\` を重ねて読み込み、書き出しとプレビューに使用する（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。
 \`theme\`・\`extensions\`・\`build\`・\`check\`・\`aliases\`・\`assets\` は CLI・MCP のツール・VS Code 拡張機能が読み込み、\`mount\` と \`render\` は読み込まない。
 \`version\` は \`mdmark upgrade\` だけが読み込む。`,
@@ -293,6 +293,10 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "機能の既定",
+      guides: [
+        "カスタマイズ/機能をオン・オフする.md",
+        "コアコンセプト/文書を描く仕組み.md",
+      ],
       label: "`features`",
       summary: "機能ごとのオン・オフの既定",
       source: "CFG-472-3",
@@ -302,6 +306,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "印刷の機能",
+      guides: ["カスタマイズ/印刷する.mark.md"],
       label: "`features.print`",
       summary:
         "印刷の前に閉じた折り畳みとタブ・閉じたセクション・行の詳細を開き、印刷の後に戻す",
@@ -312,6 +317,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "table",
       heading: "記法の機能",
+      guides: ["書き方/記法.mark.md"],
       label: "`features.table` ほか",
       summary: "記法ごとのオン・オフ",
       source: "CFG-472-3",
@@ -367,6 +373,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "用語の機能",
+      guides: ["記載する/索引と用語集を記載する.mark.md"],
       label: "`features.glossary`",
       summary: "用語のツールチップと用語集の表のオン・オフ",
       source: "CFG-472-3",
@@ -376,6 +383,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "被参照の機能",
+      guides: ["記載する/索引と用語集を記載する.mark.md"],
       label: "`features.backlinks`",
       summary: "被参照の一覧と文書の別名のオン・オフ",
       source: "CFG-472-3",
@@ -385,6 +393,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "コメントの機能",
+      guides: ["記載する/ビューとコメントを使用する.mark.md"],
       label: "`features.comments`",
       summary: "本文の選んだ箇所へのコメントのオン・オフ（既定はオフ）",
       source: "CFG-472-3",
@@ -394,6 +403,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "フロントマターの表示の機能",
+      guides: ["書き方/記法.mark.md#フロントマター"],
       label: "`features.frontmatter`",
       summary:
         "文書の先頭のフロントマターを本文の先頭の折りたたみに出すかのオン・オフ（既定はオフ）",
@@ -433,6 +443,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "mermaid の設定",
+      guides: ["図を描く/mermaidの図を描く.md"],
       label: "`mermaid`",
       summary:
         "mermaid のコードブロックを図にするライブラリの URL・図のテーマ・テーマの変数の上書き",
@@ -443,6 +454,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "map の設定",
+      guides: ["書き方/記法.mark.md#map"],
       label: "`map`",
       summary:
         "map の図の、名前の長いノードの広げ方・状態をクエリ文字列に保つか・ノードの種類・線の種類",
@@ -479,6 +491,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "右側の目次の出し方",
+      guides: ["書き方/記法.mark.md#右側の目次"],
       label: "`side-toc.mode`",
       summary:
         "右側の目次を、右端の線で出すか、ボタンで開閉するサイドバーで出すか",
@@ -518,6 +531,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "表のピン止めの動き",
+      guides: ["書き方/記法.mark.md#表"],
       label: "`table.pin`",
       summary: "表のピン止めで、押した列だけを留めるか、押した列までを留めるか",
       source: "CFG-472-3",
@@ -546,6 +560,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "今の値をコピーするボタンの文言",
+      guides: ["図を描く/操作できる部品を作る.md"],
       label: "`labels.paramCopy`",
       summary: "操作できる部品の今の値をコピーするボタンの文言",
       source: "CFG-472-3",
@@ -555,6 +570,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "索引の場所",
+      guides: ["書き方/索引.mark.md"],
       label: "`index`",
       summary: "索引の YAML のパス",
       source: "CFG-472-3",
@@ -564,6 +580,9 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "エイリアスの元の行",
+      guides: [
+        "記載する/索引と用語集を記載する.mark.md#設定の-aliases-で-yaml-からエイリアスを登録する",
+      ],
       label: "`aliases`",
       summary: "プロジェクトの YAML の列からエイリアスを作る行の並び",
       source: "CFG-472-3",
@@ -583,6 +602,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "配色の明暗",
+      guides: ["書き方/記法.mark.md#ページの設定"],
       label: "`colorScheme`",
       summary:
         "描いた文書の配色を、明るい配色・ダーク・OS に合わせるのどれにするか",
@@ -593,6 +613,10 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "利用側の CSS",
+      guides: [
+        "書き出す/文書を書き出す.mark.md",
+        "カスタマイズ/テーマを上書きする.md",
+      ],
       label: "`theme`",
       summary:
         "書き出す HTML と VS Code のプレビューに適用する利用側の CSS のパス",
@@ -603,6 +627,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "拡張のモジュール",
+      guides: ["カスタマイズ/拡張を登録する.md"],
       label: "`extensions`",
       summary:
         "書き出す HTML と VS Code のプレビューで、描く前に登録する拡張のモジュールのパスの並び",
@@ -613,6 +638,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "まとめる設定",
+      guides: ["書き出す/文書を1枚にまとめる.md"],
       label: "`build` ほか",
       summary: "`mdmark build` がまとめる文書と書き出す先",
       source: "CFG-472-3",
@@ -639,6 +665,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "点検から除外する名前",
+      guides: ["書き出す/点検する.mark.md"],
       label: "`check.ignore`",
       summary:
         "`mdmark check` が知らないマーカーとして通知しない HTML コメントの名前の並び",
@@ -659,6 +686,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "手元のバージョン",
+      guides: ["導入/バージョンを上げる.md"],
       label: "`version`",
       summary: "設定・索引・文書が合わせてある mdmark のバージョン",
       source: "CFG-472-3",
@@ -698,6 +726,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "常駐サーバーの起動の方法",
+      guides: ["ClaudeCodeで使用する/セットアップする.mark.md"],
       label: "`serve.launcher`",
       summary:
         "端末の設定だけが持つ。`/mdmark:global-setup` が常駐サーバーを systemd --user の unit と tmux のセッションのどちらで起動するか",
@@ -728,6 +757,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "端末の設定の場所",
+      guides: ["ClaudeCodeで使用する/セットアップする.mark.md"],
       label: "環境変数 `MDMARK_CONFIG`",
       summary: "端末の設定のファイルのパス",
       source: "CFG-472-1",
@@ -737,6 +767,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       kind: "settings",
       layout: "each",
       heading: "MCP サーバーのポート",
+      guides: ["ClaudeCodeで使用する/MCPサーバーを起動する.mark.md"],
       label: "環境変数 `MDMARK_PORT`",
       summary: "`mdmark serve` が待ち受けるポート。設定ファイルには記載しない",
       source: "CFG-472-1",
@@ -782,9 +813,18 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "文書を描く",
+      guides: [
+        "導入/文書を描く.md",
+        "書き方/記法.mark.md",
+        "記載する/索引と用語集を記載する.mark.md",
+        "導入/差分を表示する.md",
+        "コアコンセプト/差分を表示する仕組み.md",
+        "記載する/ビューとコメントを使用する.mark.md",
+      ],
       label: "`mount({ el, markdown, … })`",
       summary: "要素の中に Markdown を HTML として描く",
       source: "IF-472-35",
+      omitEffects: ["side_effects"],
       omitConstraints: MOUNT_OMITTED,
       limits: [
         {
@@ -866,6 +906,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "文書を純粋な Markdown にする",
+      guides: ["書き出す/文書を書き出す.mark.md#markdown-に書き出す"],
       label: "`toPureMarkdown({ markdown, … })`",
       summary:
         "画面を持たずに mdmark の文書を、mdmark の無い表示で読み取れる純粋な Markdown（GFM と Mermaid）にする",
@@ -901,6 +942,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "エイリアスを作る",
+      guides: ["記載する/索引と用語集を記載する.mark.md"],
       label: "`buildAliases(input)`",
       summary:
         "設定の `aliases` の行と読み込んだ YAML から、エイリアスと使用できない行・レコードのずれを返却する",
@@ -910,6 +952,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "拡張を登録する",
+      guides: ["カスタマイズ/拡張を登録する.md"],
       label: "`registerExtension(extension)`",
       summary:
         "利用側が自分のマーカーと、そのマーカーを描くモジュールの読み込み方を登録する",
@@ -919,6 +962,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "ビューを描く",
+      guides: ["カスタマイズ/部品をJavaScriptから使用する.mark.md"],
       label: "`mountView({ el, columns, items, … })`",
       summary: "列名と項目の値から、要素の中にボード表示と表形式のビューを描く",
       source: "IF-472-30",
@@ -927,6 +971,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "表をカスタム要素で描く",
+      guides: ["カスタマイズ/表をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-table>`",
       summary:
         "列の定義と行のデータから表を描き、行の押下・セルの編集・行の追加を要素のイベントで通知する",
@@ -937,6 +982,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "ビューをカスタム要素で描く",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-view>`",
       summary:
         "列名と項目からビューを描き、項目の押下を要素のイベントで通知する",
@@ -947,6 +993,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "コメントをカスタム要素で付ける",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-comments>`",
       summary:
         "囲んだ本文にコメントを付けられるようにし、コメントの操作を要素のイベントで通知する",
@@ -957,6 +1004,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "コメントの一覧をカスタム要素で描く",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-comment-list>`",
       summary:
         "文書をまたいだコメントの一覧を描き、選んだコメントへの操作を要素のイベントで通知する",
@@ -967,6 +1015,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "グラフをカスタム要素で描く",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-graph>`",
       summary: "グラフの定義からグラフを描く",
       source: "IF-797-3",
@@ -976,6 +1025,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "操作できる部品をカスタム要素で描く",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-param-graph>`",
       summary:
         "操作できる部品の定義から部品を描き、値の変更を要素のイベントで通知する",
@@ -986,6 +1036,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "map の図をカスタム要素で描く",
+      guides: ["カスタマイズ/部品をカスタム要素で使用する.mark.md"],
       label: "`<mdmark-map>`",
       summary:
         "Mermaid と補足から map の図を描き、ノードの押下を要素のイベントで通知する",
@@ -996,6 +1047,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "コメントを付ける",
+      guides: ["カスタマイズ/部品をJavaScriptから使用する.mark.md"],
       label: "`mountComments({ el, store, docId, … })`",
       summary: "利用側の要素の中の選んだ箇所に、コメントを付けられるようにする",
       source: "IF-472-27",
@@ -1004,6 +1056,7 @@ const API_PAGE: ReferencePage = {
       kind: "interface",
       style: "call",
       heading: "部品のモジュールを指定する",
+      guides: ["カスタマイズ/部品をJavaScriptから使用する.mark.md"],
       label: "`setPartModuleLoader({ name, loader })`",
       summary:
         "map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を指定し、配布物の隣や `mermaid.url` から読み込まずにその関数で読み込ませる",
@@ -1012,6 +1065,7 @@ const API_PAGE: ReferencePage = {
     {
       kind: "css_variables",
       heading: "テーマの CSS 変数",
+      guides: ["カスタマイズ/テーマを上書きする.md"],
       label: "`--mdmark-*`",
       summary: "外観の値を持つ変数。利用側が上書きする",
       source: "DATA-1000-1",
@@ -1039,6 +1093,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "雛形を配置する",
+      guides: ["書き出す/雛形を配置する.md"],
       label: "`mdmark init`",
       summary: "設定・利用側の CSS・索引・拡張の雛形をフォルダに配置する",
       source: "IF-472-42",
@@ -1049,6 +1104,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "文書を HTML に書き出す",
+      guides: ["書き出す/文書を書き出す.mark.md"],
       label: "`mdmark export`",
       summary: "Markdown を 1 つ、CDN を読み込まない 1 枚の HTML に書き出す",
       source: "IF-472-33",
@@ -1059,6 +1115,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "文書を Markdown に書き出す",
+      guides: ["書き出す/文書を書き出す.mark.md#markdown-に書き出す"],
       label: "`mdmark export-markdown`",
       summary:
         "mdmark の文書を 1 つ、純粋な Markdown（GFM と Mermaid）と、図の SVG に書き出す",
@@ -1070,6 +1127,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "複数の文書を 1 枚の HTML にまとめる",
+      guides: ["書き出す/文書を1枚にまとめる.md"],
       label: "`mdmark build`",
       summary:
         "設定の `build` で決めた文書を、文書を行き来できる 1 枚の HTML にまとめる",
@@ -1081,6 +1139,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "設定と索引を点検する",
+      guides: ["書き出す/点検する.mark.md"],
       label: "`mdmark check`",
       summary: "設定の構造・索引と文書のずれ・`build` の対象の有無を点検する",
       source: "IF-472-39",
@@ -1091,6 +1150,10 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "バージョンを上げる",
+      guides: [
+        "導入/バージョンを上げる.md",
+        "コアコンセプト/バージョンを上げる仕組み.md",
+      ],
       label: "`mdmark upgrade`",
       summary:
         "手元のバージョンから呼んだ CLI のバージョンまでの移行の手順をバージョンの順に適用し、その範囲の変更履歴を出す",
@@ -1102,6 +1165,7 @@ Node 24 以降で動く。
       kind: "interface",
       style: "cli",
       heading: "MCP サーバーを起動する",
+      guides: ["ClaudeCodeで使用する/MCPサーバーを起動する.mark.md"],
       label: "`mdmark serve`",
       summary:
         "Claude Code のプラグインがつなぐ MCP の常駐サーバーを、127.0.0.1 の HTTP で起動する",
@@ -1146,6 +1210,7 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
     {
       kind: "constraints",
       heading: "instructions",
+      guides: ["コアコンセプト/ClaudeCodeに使用方法を提供する仕組み.md"],
       label: "-",
       summary: "接続したときにエージェントへ伝える、使用する場面と順序",
       source: "IF-472-4",
@@ -1163,6 +1228,7 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
       kind: "interface",
       style: "call",
       heading: "文書を HTML に書き出す",
+      guides: ["書き出す/文書を書き出す.mark.md"],
       label: "`export_html`",
       summary:
         "`mdmark export` と同じ処理で、Markdown を 1 つ、1 枚の HTML に書き出す",
@@ -1172,6 +1238,7 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
       kind: "interface",
       style: "call",
       heading: "文書を Markdown に書き出す",
+      guides: ["書き出す/文書を書き出す.mark.md#markdown-に書き出す"],
       label: "`export_markdown`",
       summary:
         "`mdmark export-markdown` と同じ処理で、mdmark の文書を 1 つ、純粋な Markdown と図の SVG に書き出す",
@@ -1181,6 +1248,7 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
       kind: "interface",
       style: "call",
       heading: "複数の文書を 1 枚の HTML にまとめる",
+      guides: ["書き出す/文書を1枚にまとめる.md"],
       label: "`build_site`",
       summary:
         "`mdmark build` と同じ処理で、設定の `build` の文書を 1 枚にまとめる",
@@ -1190,6 +1258,7 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
       kind: "interface",
       style: "call",
       heading: "設定と索引を点検する",
+      guides: ["書き出す/点検する.mark.md"],
       label: "`check`",
       summary: "`mdmark check` と同じ点検をして、ずれの一覧を返却する",
       source: "IF-472-10",
@@ -1199,6 +1268,9 @@ Claude Code のプラグイン \`mdmark\` の MCP サーバー（\`plugin:mdmark
       kind: "interface",
       style: "call",
       heading: "CSS のテンプレートの一覧を返却する",
+      guides: [
+        "ClaudeCodeで使用する/MCPのツールを使用する.md#css-のテンプレートを使用する",
+      ],
       label: "`list_templates`",
       summary:
         "端末の設定のフォルダの CSS のテンプレートを、名前・説明・タグ・パスつきで返却する",
@@ -1244,6 +1316,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
       label: "`mdmark.openPreviewToSide`",
       summary: "Markdown の横の列に、mdmark で描いたプレビューを開く",
       source: "IF-472-22",
+      omitEffects: ["side_effects", "exclusivity"],
       omitConstraints: [
         "配布物の URL",
         "バージョンの決め方",
@@ -1293,9 +1366,10 @@ VS Code の拡張機能 mdmark のコマンドと設定。
       summary:
         "設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く",
       source: "IF-472-20",
+      omitEffects: ["side_effects", "exclusivity"],
       omitConstraints: ["再読み込みするもの", "コマンドの表示"],
       usage:
-        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: プレビューをリロード` |\n| プレビューのボタン | 描けないときに出る「リロード」 |\n\nコマンドパレットには、mdmark のプレビューが 1 つ以上開いているときだけ出る。\n`mdmark.version` が `latest` のときは、タグ一覧を 1 回もう一度取る。",
+        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: プレビューをリロード` |\n| プレビューのボタン | 描けないときに出る「リロード」 |\n\nコマンドパレットには、mdmark のプレビューが 1 つ以上開いているときだけ出る。\n`mdmark.version` が `latest`・`develop` のときは、npm の registry の `dist-tags` を 1 回もう一度取る。",
     },
     {
       kind: "interface",
@@ -1312,7 +1386,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
         "コマンドの表示",
       ],
       usage:
-        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: 設定ファイルを開く` |\n| プレビューのボタン | 設定ファイルを読み込めない帯の「設定ファイルを開く」 |\n\nコマンドパレットには常に出る。\n\n雛形は、`features`・`libraries`・`side-toc`・`colorTheme` の記載例をコメントにした YAML で、キーは持たない。\n作った直後のプレビューの外観は変わらない。",
+        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: 設定ファイルを開く` |\n| プレビューのボタン | 設定ファイルを読み込めない帯の「設定ファイルを開く」。帯に出した読み込めないファイル（端末の設定を含む）を開く |\n\nコマンドパレットには常に出る。\n\n雛形は、`features`・`libraries`・`side-toc`・`colorTheme`・`theme`・`extensions` の記載例をコメントにした YAML で、キーは持たない。\n作った直後のプレビューの外観は変わらない。",
     },
     {
       kind: "interface",
@@ -1332,6 +1406,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
       label: "`mdmark.exportHtml`",
       summary: "開いている Markdown を、mdmark で描く HTML に書き出す",
       source: "IF-472-15",
+      omitEffects: ["side_effects"],
       omitConstraints: [
         "書き出す中身",
         "設定と相対パス",
@@ -1383,6 +1458,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
       label: "`mdmark.preview.zoomIn`",
       summary: "プレビューの倍率を 1 段階上げる",
       source: "IF-900-1",
+      omitEffects: ["side_effects", "exclusivity"],
       omitConstraints: [
         "ショートカット",
         "コマンドの表示",

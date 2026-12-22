@@ -56,7 +56,7 @@ flows:
     test: test_error_when_output_unwritable
 lead: 開いている Markdown を HTML にもう一度書き出して、既定のブラウザで開く。
 idempotent: true
-side_effects: HTMLに書き出す.ts と同じファイルを書き込み、`env.openExternal` で開く。書き出した通知は出さない
+side_effects: '`mdmark: HTML に書き出す` と同じ HTML を書き込み、既定のブラウザで開く。書き出した通知は出さない'
 callers:
   - SC-472-6#scenarios[正常シナリオ（ブラウザで開く）]
 request:

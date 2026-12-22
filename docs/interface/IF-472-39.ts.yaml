@@ -1223,6 +1223,7 @@ request:
     location: argument
     description: 使用する設定ファイルのパス
     example: docs/mdmark.config.yaml
+    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
   - name: --base
     type: string
     required: false

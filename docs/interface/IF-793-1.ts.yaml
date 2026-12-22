@@ -1199,7 +1199,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-table`、`HTMLElementEventMap` に 4 つのイベントを加える'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`。`HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ'
   - item: どの幅でも応答する
     constraint: 表が要素の幅からはみ出すかどうかの境目の幅（列の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更でもう一度走らないようにする
   - item: 入力欄の列の幅の見積もり

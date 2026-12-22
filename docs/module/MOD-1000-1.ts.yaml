@@ -101,7 +101,7 @@ functions:
     process: |-
       1. 全てのページの定義から、セクションごとに公開する先（`ReferenceLink`）を定義の順に作る。掲載する制約は、制約の小見出しへのリンクを `constraints` に持つ（小見出しの無い設定のセクションと制約のセクションは、セクションの見出しへのリンク）。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。セクションの `data` の設計書も、その表の見出しへのリンクを持つ公開する先にする。`publicLinks` の行を加える
       2. ページごとに、`GENERATED_NOTICE`・`# {title}`・`lead`・`## 一覧` の表・セクションの順に並べる。一覧の表は、見出しへのリンク・`label`・`summary` の 3 列にする
-      3. セクションは、`kind` ごとの関数で組み立てる
+      3. セクションは、`kind` ごとの関数で組み立て、`guides` があれば `### 関連ページ` にリンクを並べる。リンクの名前は、ページのファイル名から拡張子を除いたものにする
       4. 組み立てた文の設計書の参照をリンクに変換し、残った記載を、ページと見出しを添えて `problems` に加える（設計書の参照を変換する）
       5. 定義の漏れを `problems` に加える（定義の漏れを検査する）
     unit_tests:
@@ -130,6 +130,12 @@ functions:
         mock: なし
         expected: '`Error` を投げ、メッセージにその見出しを含む'
         exception: '`sameAs.heading` の見出しが同じページに無い'
+      - name: test_render_reference_pages_when_guides
+        case: 正常
+        summary: セクションの末尾に関連ページのリンクを並べる
+        condition: '`guides` に 2 ページ（1 件は見出しを指す）を記載した定義'
+        mock: なし
+        expected: '`### 関連ページ` の下に、ファイル名を名前にした 2 件のリンクがあり、`problems` が空'
     callees:
       - '#functions[renderInterfaceSection]'
       - '#functions[renderSettingsSection]'
@@ -150,7 +156,7 @@ functions:
     container: scripts/reference-pages.ts
     usecase: 共通
     role: 処理
-    summary: インターフェース定義 1 つから、説明・リクエスト・レスポンス・エラー・決まりのセクションを組み立てる
+    summary: インターフェース定義 1 つから、説明・リクエスト・レスポンス・エラー・決まり・副作用・重ねて呼んだ場合の扱いのセクションを組み立てる
     description: |-
       小見出しは、`style` が `call` の場合は `リクエスト`・`レスポンス`・`エラー`、`cli` の場合は `使用方法`・`引数`・`終了コード`、`command` の場合は `使用方法`・`引数`・`エラー` にする。
       `request`・`response` の `constraints`・`notes` は、説明の後ろに続ける。
@@ -171,11 +177,12 @@ functions:
       3. `response` を名前・型・説明・例の表にし、`response_example`・`response_notes` を続ける。`response` が無ければ「なし。」にする。`cli` では、出力の説明として `lead` の後ろに配置する。`command` では、拡張機能の中で使用する値のため掲載しない
       4. `exceptions` を名前・発生条件・内容（`notes`）の表にし、`error_format` を続ける
       5. `constraints` のうち `omitConstraints` に無いものを、`### 決まり` の下に、`item` を小見出しにして並べる
-      6. `data` の設計書ごとに、`fields` のキー・必須・型・既定・説明の表を `### {heading}` で続ける
-      7. `limits` があれば、名前と原本の値の表を `### 上限` で続ける（原本の値を読み込む）
+      6. `side_effects` を `### 副作用`、`exclusivity` を `### 重ねて呼んだ場合`（`cli` では `### 重ねて実行した場合`）で続ける。`omitEffects` に記載した項目と、`sameAs.parts` に `constraints` を持つセクションでは掲載しない
+      7. `data` の設計書ごとに、`fields` のキー・必須・型・既定・説明の表を `### {heading}` で続ける
+      8. `limits` があれば、名前と原本の値の表を `### 上限` で続ける（原本の値を読み込む）
     exceptions:
       - name: Error
-        condition: 定義が指す設計書か制約の項目が無い
+        condition: 定義が指す設計書・制約の項目・`omitEffects` の項目が無い
         message: '{見出し}: {ID} の {項目} がありません'
     unit_tests:
       - name: test_render_interface_section
@@ -208,7 +215,7 @@ functions:
         condition: '`omitConstraints` に設計書に無い名前'
         mock: なし
         expected: '`Error` を投げ、メッセージに ID とその名前を含む'
-        exception: 定義が指す設計書か制約の項目が無い
+        exception: 定義が指す設計書・制約の項目・`omitEffects` の項目が無い
       - name: test_render_interface_section_when_same_as
         case: 正常
         summary: ほかの見出しに任せる項目をリンクにする
@@ -221,6 +228,25 @@ functions:
         condition: '`fields` 2 件を持つデータの設計書を指す `data`'
         mock: なし
         expected: '`### {heading}` の下に、2 件のキー・型・説明の表がある'
+      - name: test_render_interface_section_when_effects
+        case: 正常
+        summary: 副作用と重ねて呼んだ場合の扱いを掲載する
+        condition: '`side_effects`・`exclusivity` を持つ設計書と、`style` が `call`・`cli` の定義'
+        mock: なし
+        expected: '`### 副作用` と `### 重ねて呼んだ場合`（`cli` は `### 重ねて実行した場合`）の下に、それぞれの文がある'
+      - name: test_render_interface_section_omits_effects
+        case: 正常
+        summary: 指定した項目と、制約をほかの見出しに任せるセクションの副作用を掲載しない
+        condition: '`omitEffects` に `side_effects` を記載した定義と、`sameAs.parts` に `constraints` を持つ定義'
+        mock: なし
+        expected: 前者は `exclusivity` の文のみがあり、後者はどちらの文も無い
+      - name: test_render_interface_section_when_unknown_effect
+        case: 異常
+        summary: 設計書に無い項目を掲載しない指定にした定義で止める
+        condition: '`exclusivity` を持たない設計書と、`omitEffects` に `exclusivity` を記載した定義'
+        mock: なし
+        expected: '`Error` を投げ、メッセージに見出し・ID・`exclusivity` を含む'
+        exception: 定義が指す設計書・制約の項目・`omitEffects` の項目が無い
     callees:
       - '#functions[renderTable]'
       - '#functions[readLimit]'

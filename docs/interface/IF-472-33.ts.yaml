@@ -651,7 +651,7 @@ request:
     default: 'なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼ぶ）'
     location: argument
     description: 使用する設定ファイルのパス
-    notes: 探し方はインターフェース定義『設定と索引を点検する』と同じ
+    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
   - name: --keep-traces
     type: boolean
     required: false
@@ -808,6 +808,7 @@ constraints:
     constraint: |-
       書き出す文書を、開いたときに `mount` に指定する設定・索引・`docId`・参照の表・エイリアス・取り込む文書の表・アイコン・文書のパス（`path`。設定ファイルのフォルダからの相対パス）と同じ値で `render` と同じ処理にかけ、本文の HTML・機能のオン・オフ・ページの設定・操作できる部品の定義（`paramDefinitions`）・範囲の拡張のマーカーの部品の定義（`extensionDefinitions`）を `docs[].rendered` として埋める（記載の警告の一覧と注記の ID は埋めない）。
       同じ文書を `toPureMarkdown` に `config`・`index`・`docId`・`includes` を指定して変換した純粋な Markdown を `docs[].pureMarkdown` として埋める。
+      開いた HTML の「Markdown でコピー」「Markdown でエクスポート」は、この純粋な Markdown を使用する。
       元の Markdown（`docs[].markdown`）と取り込む文書の表（`includes`）は埋めない。
       描く前に、画像の `data:` URL への置き換えと動画・音声の `src` のコピーへの置き換えを Markdown に適用する。
       外部ライブラリと拡張のマーカーは、`render` が描くマーカーの場所の要素（引数を属性に持つ）のまま埋め、開いたときに埋めたモジュールで描く

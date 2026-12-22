@@ -21,7 +21,7 @@ settings:
     default: latest
     description: '`latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む）'
     reload: reload
-    allowed: '`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか（`package.json` の `pattern`）'
+    allowed: '`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか。ほかの値は VS Code が設定の入力欄で警告する'
     refs:
       - IF-472-22#constraints[バージョンの決め方]
     status: planned

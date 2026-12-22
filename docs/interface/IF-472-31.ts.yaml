@@ -273,7 +273,7 @@ response:
   - name: docs
     type: MdmarkIndexDoc[]
     description: 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する
-    constraints: 並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない
+    constraints: 並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない。どの文書も `title` を持つ（索引・フロントマターに無ければ本文の最初の h1、無ければ拡張子を除いたファイル名）
 response_example: |-
   ```json
   {

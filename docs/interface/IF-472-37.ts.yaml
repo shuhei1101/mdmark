@@ -461,7 +461,7 @@ constraints:
   - item: 索引とフロントマターの値の違い
     constraint: インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ規則でフロントマターを参照し、索引の文書とフロントマターの両方に使用できる値があるキーごとに比べる。`title`・`description` は文字列が違うとき、`aliases` は要素の集合が違うとき、`tags` はタグの名前と `main` の組の集合が違うとき、1 つの `frontmatter_mismatch` にする。`file` は `indexFile`、`where` はそのキーの索引のパス（`docs[0].title`）、`message` に索引の値とフロントマターの値と、どちらかに合わせる修正方法を記載する。並びは索引の `docs` の順、文書の中は `title`・`description`・`aliases`・`tags` の順
   - item: 型の配布
-    constraint: '`checkIndex`・`MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue` を `dist/index.d.ts` に書き出す'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue`'
 refs:
   - SC-472-70#
   - IF-472-31#

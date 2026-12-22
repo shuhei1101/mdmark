@@ -68,6 +68,10 @@
 
 コマンドを付けない `mdmark --version` は、呼んだ CLI に埋めたバージョンを標準出力に 1 行出し、終了コード 0 で終える
 
+### 副作用
+
+なし
+
 ## バージョンを CSS 変数で読み込む
 
 配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ。CSS を読み込んでいないページでは変数が定義されず、値は空になる
@@ -92,7 +96,7 @@
 | `references` | 任意 | `MdmarkReferences` | なし（被参照は索引の `related` だけから出し、ほかの文書の用語集の表の用語を照合しない） | `collectReferences` が返却した参照の表。被参照の一覧と、ほかの文書の用語集の表の用語に使用する<br>構造は[参照の表を作る](./API.mark.md#参照の表を作る)のレスポンス。`glossary[].avoid` が無い用語は、やめた言い方を持たない用語として扱う。`docs` を持つときは、被参照の一覧とツールチップの関連文書（タイトル・概要・別名）に `index` の `docs` の代わりに使用し、`docId` には索引に無くフロントマターで加えた文書の `id`（文書のパス）も指定できる |  |
 | `diffSource` | 任意 | `DiffSource` | なし（差分を開く UI を付けない） | 文書のリビジョンの一覧と、リビジョンごとの本文を返却する取り出し元。指定すると、描いた文書に差分を開く UI が付く<br>`docId` と一緒に指定する<br>構造は[差分の取り出し元](./API.mark.md#差分の取り出し元)。Git・YAML の読み込み方は mdmark が持たず、利用側が記載する |  |
 | `commentStore` | 任意 | `MdmarkCommentStore` | なし（コメントを付けられない） | コメントを読み込み、保存する関数。`comments` がオンのときだけ使用する<br>`docId` と一緒に指定する<br>構造は[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)。保存先は mdmark が持たず、利用側が記載する |  |
-| `baseMarkdown` | 任意 | `string \| null` | なし（比較元で強調しない） | 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける<br>文字列か `null`。それ以外は `TypeError`<br>`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える |  |
+| `baseMarkdown` | 任意 | `string \| null` | なし（比較元で強調しない） | 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける<br>文字列か `null`。それ以外は `TypeError`<br>`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える。塗り分けている間は、右側の目次の変わったセクションの項目に変更のマーカーを出す |  |
 | `onColumnsChange` | 任意 | `(event: MdmarkColumnsChange) => void` | なし（通知しない） | 列の表示・非表示の機能（`features.columns` か `columns.{列名}.hidden`）を持つ表で列の表示を切り替えるたびに呼ぶ関数。`MdmarkColumnsChange` は `tableIndex`（本文の中のその機能を持つ表の出現順の番号。0 から）と `hidden`（隠している列の見出しの文字の並び。表の列の順）<br>関数。それ以外は `TypeError`<br>描いた直後の `columns.{列名}.hidden` の状態と、`update` で再描画したときは呼ばない |  |
 | `config.tooltips.placement` | 任意 | `"top" \| "bottom"` | `top` | 本文の用語・文書の別名・脚注・注記のツールチップを、持ち主の上と下のどちらに先に出すか<br>`top` は上に出し、上に収まらないときだけ下に出す。`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。他の値は無視して `top` にする。図の部品の中の用語もこの値に従う。図・ヒント・グラフの項目のツールチップは `tooltips.diagramPlacement` に従い、この値に影響されない |  |
 | `config.syntax.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/` | 色分けのライブラリ（highlight.js）の `es/` フォルダの URL。本体を `{url}core.min.js`、言語を `{url}languages/{言語}.min.js` から読み込む<br>末尾は `/`。URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>マーカーの名前の対応表 `libraries` とは分け、文書に `<!-- syntax -->` のようなマーカーを記載させない | `"/vendor/highlightjs/es/"` |
@@ -243,6 +247,10 @@ map の図のグループ・ブロックの開閉は、この記録ではなく[
 
 登録した拡張のマーカーの場所は、拡張の `schema` で `{ options, definition }`（`options` はマーカーの引数の JSON のオブジェクト、`definition` は範囲の中の部品の定義）を検査し、合えば `load` で読み込んだモジュールの `draw` に同じ値で描かせる。引数が JSON のオブジェクトでない（今の書き方の）拡張のマーカーは `schema` も `load` も呼ばず、`render` と同じ記載の警告をその場所に描く。合わなければ記載の警告、読み込めなければ通知ブロックに替える
 
+#### 用語と関連文書の一覧の id
+
+1 つのページに文書を 2 つ以上描いても重ならないよう、`mount` は用語の下線のツールチップと関連文書の一覧のタイトルの `id` を、モジュールの通し番号でページの中で一意な値にもう一度振り、それを指す `aria-describedby`・`aria-details`・`aria-labelledby` も修正する。`update` でもう一度振る。`render` の出力の `id` は文書の中で一意なまま
+
 #### 図の拡大・縮小
 
 図の部品の右上に、表示する枠へ重ねた角の丸いパネル（`role="toolbar"`）を配置し、縮小・倍率・拡大・全画面のボタンと、パネルを開閉するボタンをこの順に並べる（アイコンは lucide の `minus`・`plus`・`expand`・`ellipsis`。倍率のボタンは今の倍率を `125%` の構造の文字で出す）。
@@ -367,9 +375,13 @@ reject したらコメントとマーカーを残し、削除の確認を開い�
 
 `reloadComments` は `load` を 1 回呼び、解決したら今のマーカーを削除してから[コメントの箇所](./API.mark.md#コメントの箇所)のとおりマーカーと「箇所が見つからないコメント」の一覧をもう一度付け、その後に Promise を解決する。本文の HTML と記法の操作の状態（並べ替え・絞り込み・開閉）は変えない。開いている吹き出しは閉じ、記載している入力欄は残す。待つ間に `update`・`destroy`・次の `reloadComments` があったときは、その結果を描かずに解決する
 
+#### コメントの箇所へ移る
+
+`focusComment(id)` は、その `id` のコメントを持つマーカーを、閉じたセクション・閉じた表の行の詳細の中なら開いてから `scrollIntoView({ block: "nearest" })` で画面に入れ、フォーカスを移して `data-focused` を付ける。ほかのマーカーの `data-focused` は削除する。吹き出しは開かない。`data-focused` は次の `focusComment` と、マーカーをもう一度付ける（再描画し・再読み込み）まで残す
+
 #### 配色の切り替え
 
-描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は[明暗の当て方](./API.mark.md#明暗の当て方)）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする
+描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は[明暗の当て方](./API.mark.md#明暗の当て方)）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする。`vscode-*` は VS Code が Webview の `body` に付ける。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定する場合に付ける（VS Code 拡張機能は、`mdmark.preview.theme` が `light`・`dark` の場合に付ける）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ
 
 #### 色分けの読み込み
 
@@ -455,7 +467,7 @@ page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`
 
 #### 型の配布
 
-`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する。`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode` も `dist/index.d.ts` から公開する
+次の型を `dist/index.d.ts` から import できる: `MountOptions`・`MountHandle`・`MdmarkColumnsChange`・`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode`
 
 #### 描いた文書のブロックの色分け
 
@@ -571,6 +583,7 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 `rendered` を指定したときは、Markdown を描く処理を飛ばし、`rendered.html` を要素に入れて、`rendered.features`・`rendered.page`・`rendered.paramDefinitions`・`rendered.extensionDefinitions` を Markdown から描いたときの機能のオン・オフ・ページの設定・操作できる部品の定義・範囲の拡張のマーカーの部品の定義として、それぞれ同じ処理に指定し、Markdown から描いたときと同じ操作（外部ライブラリと拡張のマーカーの場所の描画・色分け・mermaid・アイコン・範囲のスクリプト・右側の目次・記法の操作・ツールチップ・ビュー）を付ける。
 同じ文書を同じ引数で Markdown から描いたときと、要素の中の DOM と付いた操作が同じになる。
+`rendered.html` はサニタイズせずに要素へ入れるため、`render` と同じ処理が返却した値のみを指定する。
 `diffSource`・`baseMarkdown`・`commentStore` と一緒には指定できない（TypeError）。
 `update({ markdown })` を呼ぶと、その後は差し替えた Markdown を描く
 
@@ -681,11 +694,24 @@ sessionStorage を読み書きできないときは `console.warn` に出し、�
 
 `data-sort-order` に位置を持つ列で並べ替えるときは、セルの値（前後の空白を除いた文字。`data-check` の列は `data-value`）に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。同じ番号の値どうしは、番号を持たない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、番号を持たない列と同じ比べ方と向きで並べる。比べた結果が同じ行は元の並びの順のままにする
 
+### 重ねて呼んだ場合
+
+同じ要素へ 2 回目の `mount` を呼ぶと、前の `mount` の `destroy` を先に行う。`update`・`destroy` の後に、前の描画で始めた外部ライブラリの読み込みが終わっても、その結果は描かない
+
 ### 上限
 
 | 名前 | 値 |
 | --- | --- |
 | 状態を保つ文書の数の上限 | 9 |
+
+### 関連ページ
+
+- [文書を描く](./導入/文書を描く.md)
+- [記法](./書き方/記法.mark.md)
+- [索引と用語集を記載する](./記載する/索引と用語集を記載する.mark.md)
+- [差分を表示する](./導入/差分を表示する.md)
+- [差分を表示する仕組み](./コアコンセプト/差分を表示する仕組み.md)
+- [ビューとコメントを使用する](./記載する/ビューとコメントを使用する.mark.md)
 
 ## 差分の出し方を読み込む
 
@@ -838,7 +864,7 @@ sanitize-html の既定の要素に `img`・`del`・`details`・`summary`・`inp
 
 #### 元の行番号
 
-本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。入れ子のブロックはそれぞれの開始の行を持つ。sanitize は `data-source-line` を全ての要素で残す
+本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。VS Code のエディタの行番号（0 始まり）とそのまま比べられる。入れ子のブロックはそれぞれの開始の行を持つ。コードブロックの行の `data-line`（コードの中の 1 始まりの行番号）と、図の線の `data-line`（線の種類）とは別の属性。sanitize は `data-source-line` を全ての要素で残す
 
 #### mermaid のコードブロック
 
@@ -965,6 +991,14 @@ title を持つときは、ボタンの後ろに `<span class="mdmark-media-open
 
 この文字列は `video`・`audio` を持たず、動画・音声の本体を読み込まない（再生は `mount` が付ける）
 
+#### 実行する環境
+
+DOM を使用せず、ブラウザと Node の両方で動く。Node では `dist/index.js` を `import()` で読み込んで呼ぶ
+
+### 副作用
+
+なし（外部ライブラリも読み込まない）
+
 ## 書き出す文書を描く
 
 利用側（CLI と VS Code 拡張機能の書き出し）が、画面を持たずに文書を `mount` の `rendered` に指定する描いた結果と純粋な Markdown にする。
@@ -1017,6 +1051,10 @@ title を持つときは、ボタンの後ろに `<span class="mdmark-media-open
 #### 対応の判定
 
 利用側は、配布物がこの関数を公開しているかで、`rendered` で起動できるバージョンかを判定する（`version()` の文字列は比べない）
+
+### 副作用
+
+なし（ファイル・画面・外部へ書き込まず、外部ライブラリと拡張のモジュールも読み込まない）
 
 ## 文書を純粋な Markdown にする
 
@@ -1134,6 +1172,14 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 見出しの文字の末尾の `{#名前}`（[見出しの ID とアンカー](./API.mark.md#見出しの-id-とアンカー)と同じ記載方法）を、見出しの行から取り除く。名前として読まない `{#}` はそのまま残す
 
+### 副作用
+
+なし（ファイル・画面・外部へ書き込まず、拡張のモジュール（`load`）も読み込まない）
+
+### 関連ページ
+
+- [文書を書き出す](./書き出す/文書を書き出す.mark.md#markdown-に書き出す)
+
 ## 参照の表を作る
 
 利用側のサーバーや CLI（`mdmark build`）が、索引と全ての文書の本文を指定して、文書ごとの被参照と、用語集の表から入れた用語をまとめた参照の表を受け取る。`mount`・`render` はこの表を `references` で受け取り、ほかの文書の本文を読み込まずに被参照とほかの文書の用語を描く。
@@ -1179,7 +1225,7 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 | `glossary[].meaning` | `string` | 意味の列の文字 |
 | `glossary[].docId` | `string` | その表を持つ文書の `id`。描く文書の表とほかの文書の表の優先を決めるのに使用する |
 | `glossary[].avoid` | `string[]` | やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空。`mount`・`render` がほかの文書の表のやめた言い方にマーカーを付けるのに使用する |
-| `docs` | `MdmarkIndexDoc[]` | 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する<br>並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない |
+| `docs` | `MdmarkIndexDoc[]` | 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する<br>並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない。どの文書も `title` を持つ（索引・フロントマターに無ければ本文の最初の h1、無ければ拡張子を除いたファイル名） |
 
 <!-- /table -->
 
@@ -1231,6 +1277,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 #### フロントマターのメタデータ
 
 `input.frontmatter` の各文書の値がマッピングのとき、その `title`・`description`・`aliases`・`tags` だけを参照する。`title`・`description` は空でない文字列、`aliases` は空でない文字列の並び、`tags` は索引の `docs[].tags` と同じ要素の並びのときだけ使用し、型の合わないキーと、マッピングでない値と、`input.frontmatter` に無い文書は、無いものとして扱う（例外を投げない）。索引の文書は、索引に無いキーだけをフロントマターの値で補う（両方にあれば索引の値）。索引に無い文書は、使用できる `title` を持つときだけ、`id` と `path` をその文書のパスにした文書として加える。加える文書の `id` が索引の文書の `id` と重なるときは加えない
+
+### 副作用
+
+なし（引数を書き換えず、ファイルとネットワークを読み込まない）
 
 ## 本文の参照を取り出す
 
@@ -1332,7 +1382,7 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 #### 照合の規則
 
-用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する。照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する
+用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する。照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する。正規化した後に同じになる単語は 1 つの単語として扱い、先の辞書の用語を使用する。セクションごとに最初の 1 回のみに付ける下線とやめた言い方のマーカーの制限は、取り出しには適用しない
 
 #### 照合する範囲
 
@@ -1352,7 +1402,7 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 #### やめた言い方
 
-照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
+照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。用語・別名の一部として出たやめた言い方は返却しない。照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
 
 #### フロントマター
 
@@ -1361,6 +1411,10 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 #### フロントマターのメタデータ
 
 [フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)と同じ規則で、索引の文書を補い、索引に無い文書を加えてから照合する。返却する参照先のタイトル・短い説明も、補った値を使用する
+
+### 副作用
+
+なし（引数を書き換えず、ファイルとネットワークを読み込まない）
 
 ## 索引を点検する
 
@@ -1461,7 +1515,11 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 型の配布
 
-`checkIndex`・`MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue` を `dist/index.d.ts` に書き出す
+次の型を `dist/index.d.ts` から import できる: `MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue`
+
+### 副作用
+
+なし（引数・索引・文書を書き換えない）
 
 ## エイリアスを作る
 
@@ -1568,7 +1626,23 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 種類と必須のキー
 
-行の `alias_type` が `term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` に無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキー（[エイリアス](./API.mark.md#エイリアスを作る)の補足。`env` は `id`・`name` と、`url`・`port` の 1 つ以上）が空のレコードは `alias_required_empty` にして使用しない
+行の `alias_type` が次の 9 つに無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキーが空のレコードは `alias_required_empty` にして使用しない。
+
+<!-- table: {"kind": "data"} -->
+
+| `alias_type` | ツールチップの区分 | 必須のキー |
+| --- | --- | --- |
+| `term` | 用語 | `id`・`name`・`description` |
+| `doc` | 文書 | `id`・`name`・`description` |
+| `command` | コマンド | `id`・`name`・`command` |
+| `url` | URL | `id`・`name`・`url` |
+| `skill` | スキル | `id`・`name`・`skill` |
+| `tool` | ツール | `id`・`name`・`tool` |
+| `path` | パス | `id`・`name`・`path` |
+| `env` | ツールチップを出さない | `id`・`name` と、`url`・`port` の 1 つ以上 |
+| `avoid` | 代わりの用語 | `id`・`name`・`replacement` |
+
+<!-- /table -->
 
 #### env
 
@@ -1592,7 +1666,15 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 型の配布
 
-`buildAliases`・`MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem` を `dist/index.d.ts` に書き出す
+次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem`
+
+### 副作用
+
+なし（引数を書き換えず、ファイルとネットワークを読み込まない）
+
+### 関連ページ
+
+- [索引と用語集を記載する](./記載する/索引と用語集を記載する.mark.md)
 
 ## 拡張を登録する
 
@@ -1676,7 +1758,7 @@ zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わな�
 
 #### 型の配布
 
-`registerExtension`・`MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition` を `dist/index.d.ts` に書き出す。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる。`StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない
+次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる
 
 #### 部品の定義の誤り
 
@@ -1689,6 +1771,18 @@ zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わな�
 #### 書き出しのフック
 
 書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。`toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。`mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す
+
+### 副作用
+
+mdmark の中の拡張の登録表に追加する。同じページの以降の `mount`・`update`・`render` に有効になる
+
+### 重ねて呼んだ場合
+
+登録は同期で終わる。描いた後に登録したマーカーは、次の `mount`・`update` から有効になる
+
+### 関連ページ
+
+- [拡張を登録する](./カスタマイズ/拡張を登録する.md)
 
 ## ビューを描く
 
@@ -1763,7 +1857,19 @@ zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わな�
 
 #### 型の配布
 
-`mountView`・`MdmarkViewOptions`・`MdmarkViewHandle` を `dist/index.d.ts` に書き出す
+次の型を `dist/index.d.ts` から import できる: `MdmarkViewOptions`・`MdmarkViewHandle`
+
+### 副作用
+
+`el` の中身を書き換え、ビューの切り替えと列の絞り込みのイベントを `el` の中に付ける。絞り込みのドロワーを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。ビューの部品のモジュールをまだ読み込んでいなければ読み込む
+
+### 重ねて呼んだ場合
+
+同じ要素へ 2 回目の `mountView` を呼ぶと、前の `mountView` の `destroy` を先に行う。部品のモジュールを読み込む間に `destroy` を呼ぶと、読み込んだ後に描かない
+
+### 関連ページ
+
+- [部品をJavaScriptから使用する](./カスタマイズ/部品をJavaScriptから使用する.mark.md)
 
 ## 表をカスタム要素で描く
 
@@ -1911,7 +2017,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-table`、`HTMLElementEventMap` に 4 つのイベントを加える
+次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`。`HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ
 
 #### どの幅でも応答する
 
@@ -1974,6 +2080,14 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 `pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。`{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。`rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない
 
+### 副作用
+
+要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く。描き直しは前の描画の操作とイベントの受け取りを片付けてから行う
+
 ### プロパティの構造
 
 <!-- table: {"kind": "data"} -->
@@ -2023,6 +2137,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `state.page` | 任意 | `int` | 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。行のデータ（`rows`）を指定し直したときは 1 に戻さず、全ページ数を超える場合だけ最後のページに合わせる。省くと 1 |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [表をカスタム要素で使用する](./カスタマイズ/表をカスタム要素で使用する.mark.md)
 
 ## ビューをカスタム要素で描く
 
@@ -2102,7 +2220,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-view`、`HTMLElementEventMap` に `mdmark-item-click` を加える
+次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ
 
 #### カードの中身の差し替え
 
@@ -2132,6 +2250,14 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 `dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクの上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない
 
+### 副作用
+
+要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く。描き直しは前の描画の操作を片付けてから行う
+
 ### プロパティの構造
 
 <!-- table: {"kind": "data"} -->
@@ -2158,6 +2284,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | sortOrder.{列名}.{値} | 任意 | `int` | その値の並べ替えの順の番号。小さいほど昇順で先に並ぶ。重なっても飛んでもよい |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## コメントをカスタム要素で付ける
 
@@ -2232,7 +2362,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 5 つのイベントを加える
+次の型を `dist/index.d.ts` から import できる: `MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail`。`HTMLElementTagNameMap` は `mdmark-comments` を、`HTMLElementEventMap` は 5 つのイベントを持つ
 
 #### イベントを送信した後の表示
 
@@ -2249,6 +2379,14 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 #### 選んだ箇所のボタン
 
 `selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す
+
+### 副作用
+
+要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して付ける。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ付け直す
 
 ### プロパティの構造
 
@@ -2272,6 +2410,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `selectionActions[].icon` | 必須 | `string` | ボタンに出す Lucide のアイコンの名前。配布物にまとめたアイコンに無ければ Lucide のモジュールを読み込む |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## コメントの一覧をカスタム要素で描く
 
@@ -2416,7 +2558,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 7 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
+次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`。`HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
 
 #### コメントごとの場所
 
@@ -2425,6 +2567,14 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 #### 引用を切る行数
 
 `quoteLines` を持つ要素は、一覧の行の選んだ文字を `quoteLines` 行で切り、末尾に `…` を付ける。選んだ文字の要素の文字は全文のまま残し、読み上げでは全文を伝える。修正の入力欄を開いた行の選んだ文字は切らない。場所は切る行数に含めない
+
+### 副作用
+
+要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ描く
 
 ### プロパティの構造
 
@@ -2451,6 +2601,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `removed` | 任意 | `array` | 削除した行として描くコメントの `comments[].id` の並び。その行は本文と選んだ文字の代わりに「削除しました」と「元に戻す」のボタンを出し、チェックボックスを持たず、全選択と操作の対象に入らない。`selected` にある ID でも、`removed` にある行は選んでいない状態で描き、選択の件数と操作の対象に含めない。無い ID は無視する。省くと 0 件 |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## グラフをカスタム要素で描く
 
@@ -2499,13 +2653,25 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkGraphElement` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-graph` を加える
+型 `MdmarkGraphElement` を `dist/index.d.ts` から import できる。`HTMLElementTagNameMap` は `mdmark-graph` を持つ
+
+### 副作用
+
+要素の中身を書き換え、図の枠の拡大・縮小・全画面・リサイズハンドル・ツールチップの操作を付ける。指定された定義は書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ描く
 
 ### プロパティの構造
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## 操作できる部品をカスタム要素で描く
 
@@ -2557,13 +2723,25 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkParamGraphElement`・`MdmarkParamChangeDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-param-graph`、`HTMLElementEventMap` に `mdmark-param-change` を加える
+次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ
+
+### 副作用
+
+要素の中身を書き換え、スライダーと今の値を写す操作を付ける。要素から `mdmark-param-change` を送信する。指定された定義は書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ描く
 
 ### プロパティの構造
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## map の図をカスタム要素で描く
 
@@ -2630,7 +2808,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-`MdmarkMapElement`・`MdmarkNodeClickDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-map`、`HTMLElementEventMap` に `mdmark-node-click` を加える
+次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`。`HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ
 
 #### 差分
 
@@ -2652,6 +2830,14 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 `options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。`--mdmark-diagram-max-height` は適用しない。全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない。表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ。表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く。`options.unsupported` が `mermaid` で mermaid の図を描くときも同じ
 
+### 副作用
+
+要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
+
+### 重ねて呼んだ場合
+
+要素ごとに独立して描く。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ描く
+
 ### プロパティの構造
 
 <!-- table: {"kind": "data"} -->
@@ -2668,6 +2854,10 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 | `options.fill` | 任意 | `bool` | `true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。要素はブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう） |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [部品をカスタム要素で使用する](./カスタマイズ/部品をカスタム要素で使用する.mark.md)
 
 ## コメントを付ける
 
@@ -2717,11 +2907,23 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 #### 型の配布
 
-`mountComments`・`MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` を `dist/index.d.ts` に書き出す
+次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle`
 
 #### 箇所の比べ方
 
 `matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、箇所を探す（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+
+### 副作用
+
+`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ
+
+### 重ねて呼んだ場合
+
+同じ要素へ 2 回目の `mountComments` を呼ぶと、前の `mountComments` の `destroy` を先に行う。保存を待つ間に `destroy` を呼ぶと、保存の結果でマーカーを付けない
+
+### 関連ページ
+
+- [部品をJavaScriptから使用する](./カスタマイズ/部品をJavaScriptから使用する.mark.md)
 
 ## 部品のモジュールを指定する
 
@@ -2769,11 +2971,27 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 
 #### 型の配布
 
-`setPartModuleLoader` を `dist/index.d.ts` に書き出す
+`setPartModuleLoader` の型は `dist/index.d.ts` が持つ
 
 #### mermaid の読み込み先の優先
 
 `mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む
+
+#### 配布物を埋めたページ
+
+配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページでは、使用する部品を全て指定する。指定しない部品は `dist/index.js` の隣の URL を作れず、読み込めない
+
+### 副作用
+
+部品の名前ごとの読み込み方をページの中に記録する。以降の `mount`・`mountView`・`mountComments` がその部品を初めて読み込むときに `loader` を呼ぶ
+
+### 重ねて呼んだ場合
+
+同じ名前に 2 回目を呼ぶと、後の `loader` で置き換える。その部品を読み込んだ後に呼んだときは、読み込み済みのモジュールを使用し続ける
+
+### 関連ページ
+
+- [部品をJavaScriptから使用する](./カスタマイズ/部品をJavaScriptから使用する.mark.md)
 
 ## テーマの CSS 変数
 
@@ -3122,3 +3340,7 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 | `--mdmark-color-accent-gray-text` | `#3f3f46` | `#c8c8d0` |
 
 <!-- /table -->
+
+### 関連ページ
+
+- [テーマを上書きする](./カスタマイズ/テーマを上書きする.md)

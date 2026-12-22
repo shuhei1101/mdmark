@@ -490,7 +490,8 @@ constraints:
   - item: 読み込み
     constraint: 同じ文書の同じ拡張のマーカーは 1 回だけ `load` を呼ぶ。読み込みの間は外部ライブラリのマーカーと同じ読み込み中のマーカーの場所を配置する。通知ブロックはタイトル `この図を表示できません`、本文 `表示に使用する拡張（{name}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。` で、`name` と元のエラーを `console.error` に出す
   - item: 型の配布
-    constraint: '`registerExtension`・`MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition` を `dist/index.d.ts` に書き出す。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる。`StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる'
+    notes: '`StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない'
   - item: 部品の定義の誤り
     constraint: 拡張のマーカーの範囲に `json` のコードブロックが 2 つ以上あるか、JSON として読み込めないときは、`schema` の検査も `load` も呼ばず、マーカーの場所を記載の警告に替える。警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。定義の中身の構造は拡張の `schema` が確認する
     notes: 警告の文言は画面設計『文書』

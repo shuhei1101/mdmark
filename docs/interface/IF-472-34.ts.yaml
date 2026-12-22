@@ -3909,8 +3909,8 @@ constraints:
       `code` がオフのときはマーカーを取り除き、コードブロックを今のとおり描く（行のマーカーは記載した文字のまま出す）'
     notes: 外観はモック `docs/mock/components/code-block/`。タイトルの前のファイルのアイコンは CSS で付ける。`mdmark-code-text` の中身は、`mount` が描いた後に色分けした HTML に置き換える（制約『コードブロックの色分け』）
   - item: 元の行番号
-    constraint: 本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。入れ子のブロックはそれぞれの開始の行を持つ。sanitize は `data-source-line` を全ての要素で残す
-    notes: 番号は markdown-it のトークンの `map` の開始の行で、VS Code のエディタの行番号（0 始まり）とそのまま比べられる。コードブロックの行の `data-line`（コードの中の 1 始まりの行番号）・図の線の `data-line`（線の種類）とは別の属性にする
+    constraint: 本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。VS Code のエディタの行番号（0 始まり）とそのまま比べられる。入れ子のブロックはそれぞれの開始の行を持つ。コードブロックの行の `data-line`（コードの中の 1 始まりの行番号）と、図の線の `data-line`（線の種類）とは別の属性。sanitize は `data-source-line` を全ての要素で残す
+    notes: 番号は markdown-it のトークンの `map` の開始の行
   - item: コードブロックの色分け
     constraint: '`render` は色分けせず、色分けのライブラリを読み込まない（返却する HTML に `hljs-*` の class を入れない）。色分けは `mount` が描いた後に、色分けの対象の `code` に `render` が付ける属性 `data-mdmark-syntax="{言語のモジュール名}"`（言語は制約『コードブロック』の `:` の前）を手掛かりに行う（文書に記載した生の HTML のこの属性は sanitize が落とす）。機能 `syntax` は機能のオン・オフの一つとして文書の `<!-- features: {"syntax": false} -->` を受け、返却する `features` に含める'
     notes: '`render` を同期のまま保ち、外部ライブラリのマーカーを `mount` だけが描く今の役割分担と統一する。色分けの中身は docs/interface/IF-472-35.ts の制約『色分けの対象』〜『色分けを読み込めないとき』'
@@ -4244,6 +4244,8 @@ constraints:
 
       この文字列は `video`・`audio` を持たず、動画・音声の本体を読み込まない（再生は `mount` が付ける）
     notes: その場に出すものの既定（ラベルのボタン）と属性 `thumbnail`・属性の名前 `modal` は確認ログの決定。箇条書きの中と文の途中の動画は、属性が無ければ制約「動画と音声」のとおり
+  - item: 実行する環境
+    constraint: DOM を使用せず、ブラウザと Node の両方で動く。Node では `dist/index.js` を `import()` で読み込んで呼ぶ
 test_file: tests/integration/lib/render.test.ts
 tags:
   - name: topic:api

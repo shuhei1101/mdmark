@@ -694,7 +694,7 @@ request:
     default: 'なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼ぶ）'
     location: argument
     description: 使用する設定ファイルのパス
-    notes: まとめる文書と書き出す先は設定の `build` が持つ
+    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる。まとめる文書と書き出す先は設定の `build` が持つ
   - name: --keep-traces
     type: boolean
     required: false

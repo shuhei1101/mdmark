@@ -107,6 +107,7 @@ settings:
     visibility: user
     refs:
       - CFG-472-3#files
+    missing: 既定のパスを読み込み、そのファイルも無ければ空の設定として扱う
   - key: CLAUDE_CONFIG_DIR
     title: Claude Code の設定のフォルダ
     file: 環境変数

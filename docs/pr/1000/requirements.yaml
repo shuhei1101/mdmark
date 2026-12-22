@@ -168,3 +168,6 @@ scope_out:
   - item: project-index.yaml の設計書の Schema のバージョン（v8.4.0・v9.7.0・v12.1.1）を統一し、design_docs の publish・validate をそのまま実行できる状態にする移行
     reason: v12.1.1 に揃えると全設計書で約 2,000 件の違反が出る。設計書全体の移行は今回の要望に含まれない
     plan: to_file
+  - item: docs/guide/VSCodeで確認する/プレビューを開く.md の、バージョンの取得元を GitHub のタグ一覧とする記載の修正
+    reason: 実装（vscode/src/version.ts）と IF-472-22 は npm の registry の dist-tags を使用する。移動したページの中身の修正は、今回の要望に含まれない
+    plan: to_file

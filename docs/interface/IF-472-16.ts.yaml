@@ -108,7 +108,7 @@ flows:
     test: test_normal_when_color_theme_selected
 lead: 開いている Markdown を、描き終えた後に印刷のダイアログを出す HTML に書き出し、既定のブラウザで開く。PDF はそのダイアログで作る。
 idempotent: true
-side_effects: HTMLに書き出す.ts と同じ場所に、印刷のダイアログを出す処理を追加した HTML を書き込み、`env.openExternal` で開く
+side_effects: '`mdmark: HTML に書き出す` と同じ場所に、印刷のダイアログを出す処理を追加した HTML を書き込み、既定のブラウザで開く'
 callers:
   - SC-472-9#
 request:
