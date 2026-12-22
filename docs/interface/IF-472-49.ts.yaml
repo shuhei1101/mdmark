@@ -26,15 +26,15 @@ request:
     type: string
     required: false
     location: argument
-    default: なし（`mdmark export` と同じく、端末の設定と文書のフォルダから上の `mdmark.config.yaml` を重ねる）
+    default: なし（`mdmark export` と同じく、端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる）
     description: 使用する設定ファイルのパス
 response:
   - name: 標準出力
     type: string
-    description: 書き出した Markdown のパスと SVG の数を 1 行
+    description: '`書き出した: {Markdown のパス} （SVG {件数} 件）` の 1 行'
   - name: 標準エラー
     type: string
-    description: 取り除いた中身の警告（`toPureMarkdown` の `warnings` と、読み込めない画像・拡張）を 1 件 1 行。終了コード 1 のときは原因と修正方法
+    description: '取り除いた中身の警告（`toPureMarkdown` の `warnings` と、`https` の画像・読み込めない画像・読み込めない拡張）を 1 件 1 行（`警告: {内容}`）。終了コード 1 のときは原因と修正方法'
   - name: 終了コード
     type: 0 | 1
     description: 書き出せたら 0、それ以外は 1
@@ -52,6 +52,7 @@ exceptions:
     notes: '`mdmark export` と同じ文を標準エラーに出す'
   - name: 文書を読み込めない（終了コード 1）
     condition: '`{文書}` のファイルが無い・読み込めない'
+    notes: 標準エラーにパスと修正方法を出す
   - name: 出力先へ書き込めない（終了コード 1）
     condition: 出力のフォルダのパスがファイルを指す、または作れない・書き込めない
     notes: 標準エラーに書き込めないパスと修正方法（`--out` で別のフォルダを指定する）を出す
@@ -68,9 +69,11 @@ constraints:
   - item: 外部への要求
     constraint: 書き出しの間に外へネットワークの要求をしない
   - item: 書き込みの順
-    constraint: 変換と SVG を全て作ってから書き込む。出力のフォルダへ書き込めないと分かったら、何も書き込まずに終了コード 1 で終える
+    constraint: 変換と SVG を全て作ってから書き込む。前の書き出しが残した `images/` は、空にしてから書き込む。出力のフォルダへ書き込めないと分かったら、何も書き込まずに終了コード 1 で終える
   - item: 動く Node のバージョン
     constraint: '`mdmark export` と同じ'
+  - item: 取り込み
+    constraint: include のマーカーの取り込み先は、`mdmark export` と同じく設定ファイルのフォルダの中から読み込んで `toPureMarkdown` の `includes` に指定する。取り込めないマーカーは取り除き、警告に出す
 flows:
   - name: 正常系
     summary: 記法を持つ文書を Markdown と SVG に書き出す

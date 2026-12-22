@@ -106,8 +106,10 @@ constraints:
   - item: 雛形を作るかの確認
     constraint: '`window.showInformationMessage` を `{ modal: true }` で出し、「作成」を選んだときだけ作る。文言は画面設計で決める'
   - item: 雛形の中身
-    constraint: '`features`・`libraries`・`theme`・`extensions` の記載方法と、上のフォルダの設定・端末の設定と重ねて読み込むことをコメントで示し、キーは記載しない YAML（中身は画面設計で決める）。フォルダが無ければ作る'
+    constraint: '`features`・`libraries`・`side-toc`・`colorTheme`・`theme`・`extensions` の記載方法と、上のフォルダの設定・端末の設定と重ねて読み込むことをコメントで示し、キーは記載しない YAML（中身は画面設計で決める）。フォルダが無ければ作る'
     notes: キーを記載しないため、作った直後のプレビューは雛形を作る前と同じに描く
+  - item: コマンドの表示
+    constraint: 'コマンドパレットの表示は「mdmark: 設定ファイルを開く」で、`when` を持たず常に出す'
 tags:
   - name: topic:設定
     main: true

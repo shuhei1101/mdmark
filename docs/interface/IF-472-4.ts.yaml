@@ -218,3 +218,11 @@ tags:
     main: true
   - name: topic:常駐
   - name: tool:mcp
+response:
+  - name: 標準出力
+    type: string
+    description: '待ち受けた際に、接続先の URL を 1 行出す（`MCP サーバーを起動しました: http://127.0.0.1:{ポート}/mcp`）'
+    notes: 出した後は、SIGINT か SIGTERM を受けるまで動き続ける
+  - name: 終了コード
+    type: 0 | 1
+    description: SIGINT か SIGTERM を受けて待ち受けを閉じたら 0、待ち受けを開始できなければ 1

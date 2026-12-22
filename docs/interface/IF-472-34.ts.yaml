@@ -3659,7 +3659,9 @@ response:
   - name: '-'
     type: string
     description: 本文の HTML 文字列。描く先の要素は含まない。利用側が class `mdmark` の要素の中に配置すると mdmark の CSS が該当する
-response_notes: 同じ引数には、ブラウザでも Node でも同じ文字列を返却する。
+response_notes: |-
+  同じ引数には、ブラウザでも Node でも同じ文字列を返却する。
+  閉じたセクション・選んでいないタブ・ツールチップ・被参照の一覧の中身も文字列に含むため、スクリプトを動かさない環境でも読み込める。並べ替え・タブの切り替え・開閉などの操作は `mount` が付ける。
 exceptions:
   - name: なし（正常終了）
     condition: 常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす

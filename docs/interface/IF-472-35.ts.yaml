@@ -13668,7 +13668,7 @@ constraints:
     constraint: 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
     notes: '`diffMode` を知らない前のバージョンの `mount` は指定を黙って無視するため、利用側が描く前に見分けられるようにする（VS Code 拡張機能の差分に対応しないバージョンの理由）'
   - item: 型の配布
-    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
+    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する。`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode` も `dist/index.d.ts` から公開する'
   - item: 描いた文書のブロックの色分け
     constraint: |-
       前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。

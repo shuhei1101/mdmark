@@ -136,6 +136,10 @@ constraints:
     constraint: '`mount` を呼んだ後、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。待ちの上限を超えたらそのまま呼ぶ'
     decided_by: NFR-472-1#requirements[印刷のダイアログを出すまでの待ちの上限]
     notes: マーカーの場所の要素は文書を描く.ts の制約「外部ライブラリのマーカーの場所」。折り畳みを開くのは mdmark の印刷の機能（`beforeprint`）
+  - item: コマンドの表示
+    constraint: "コマンドパレットの表示は「mdmark: PDF に印刷」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`"
+  - item: PDF の作り方
+    constraint: PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで作る。書き出した HTML は、後から手で開いた場合も印刷のダイアログを出す
 tags:
   - name: topic:印刷
     main: true
