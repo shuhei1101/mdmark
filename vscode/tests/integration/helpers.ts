@@ -232,8 +232,8 @@ const accessorOf = ({
   webview: vscode.Webview;
   name: "html" | "options";
 }): {
-  get: (...args: unknown[]) => unknown;
-  set: (...args: unknown[]) => unknown;
+  get: () => unknown;
+  set: (value: unknown) => void;
 } => {
   let descriptor: PropertyDescriptor | undefined;
   let target: unknown = webview;
@@ -249,8 +249,13 @@ const accessorOf = ({
     `Webview の ${name} を差し替えられない`,
   );
   return {
-    get: (...args) => Reflect.apply(get, webview, args),
-    set: (...args) => Reflect.apply(set, webview, args),
+    get: () => {
+      const value: unknown = Reflect.apply(get, webview, []);
+      return value;
+    },
+    set: (value) => {
+      Reflect.apply(set, webview, [value]);
+    },
   };
 };
 
