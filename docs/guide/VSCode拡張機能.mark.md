@@ -250,7 +250,7 @@ VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って�
 | なし（書き出せない） | 書き出す先に書き込めない | 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する |
 | なし（バージョンを決められない） | `mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない | 記載せずに、理由を `showErrorMessage` で出す |
 | なし（aliases の YAML を使用できない） | `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない | 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する |
-| なし（配布物を取得できない） | 決めたバージョンの `dist/index.js` を jsDelivr から取得できず、拡張機能の保存先にもそのバージョンが無い | 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す |
+| なし（配布物を取得できない） | 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない | 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す |
 | なし（描いた HTML から起動できないバージョン） | 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前） | 元の Markdown を埋めずには書き出せないため記載せずに、そのバージョンでは書き出せない旨と `mdmark.version` を上げる旨を `showErrorMessage` で出す |
 
 <!-- /table -->
@@ -263,7 +263,7 @@ VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って�
 
 #### 通信
 
-書き出すときと書き出した HTML を開くときは、jsDelivr へ届く必要がある。配布物を HTML に埋めない
+書き出した HTML を開くときは、jsDelivr へ届く必要がある。書き出すときは、保存済みのリリースバージョンの配布物を使用する場合を除き、jsDelivr へ届く必要がある。配布物を HTML に埋めない
 
 ### 重ねて呼んだ場合
 
