@@ -1,0 +1,1899 @@
+commit: 92ee58662480b4d61c2ec0107eb024f280b7c535
+
+## 1. ランナーでの実行（https://github.com/shuhei1101/mdmark/actions/runs/50987633889）
+
+$ gh workflow run test.yml --ref bug/integration-test/map-element-wait-timeout -f layer=integration -f paths="tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts"
+test	Set up job	﻿2026-12-22T06:10:34.7786475Z Current runner version: '2.338.2'
+test	Set up job	2026-12-22T06:10:34.7805990Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-22T06:10:34.7806740Z Hosted Compute Agent
+test	Set up job	2026-12-22T06:10:34.7807176Z Version: 20261207.648
+test	Set up job	2026-12-22T06:10:34.7807623Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-22T06:10:34.7808168Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-22T06:10:34.7808671Z Worker ID: {ad2952c5-130e-4db7-b103-55e02cddc715}
+test	Set up job	2026-12-22T06:10:34.7809166Z Region: us-west-2
+test	Set up job	2026-12-22T06:10:34.7809612Z Cloud: AWS
+test	Set up job	2026-12-22T06:10:34.7809989Z ##[endgroup]
+test	Set up job	2026-12-22T06:10:34.7811088Z ##[group]Operating System
+test	Set up job	2026-12-22T06:10:34.7811534Z Ubuntu
+test	Set up job	2026-12-22T06:10:34.7811896Z 26.04.1
+test	Set up job	2026-12-22T06:10:34.7812279Z LTS
+test	Set up job	2026-12-22T06:10:34.7812645Z ##[endgroup]
+test	Set up job	2026-12-22T06:10:34.7813078Z ##[group]Runner Image
+test	Set up job	2026-12-22T06:10:34.7813798Z Image: ubuntu-26.04
+test	Set up job	2026-12-22T06:10:34.7814206Z Version: 20261214.36.1
+test	Set up job	2026-12-22T06:10:34.7814997Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-22T06:10:34.7816204Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-22T06:10:34.7816915Z ##[endgroup]
+test	Set up job	2026-12-22T06:10:34.7817716Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-22T06:10:34.7819497Z Contents: read
+test	Set up job	2026-12-22T06:10:34.7819890Z Metadata: read
+test	Set up job	2026-12-22T06:10:34.7820323Z ##[endgroup]
+test	Set up job	2026-12-22T06:10:34.7821849Z Secret source: Actions
+test	Set up job	2026-12-22T06:10:34.7822493Z Cache mode: write
+test	Set up job	2026-12-22T06:10:34.7823002Z Prepare workflow directory
+test	Set up job	2026-12-22T06:10:34.8172156Z Prepare all required actions
+test	Set up job	2026-12-22T06:10:34.8226665Z Getting action download info
+test	Set up job	2026-12-22T06:10:35.2963385Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-22T06:10:36.3184431Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+test	Set up job	2026-12-22T06:10:36.4615898Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+test	Set up job	2026-12-22T06:10:36.6707137Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+test	Set up job	2026-12-22T06:10:36.9837381Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-22T06:10:37.0587282Z ##[group]Run actions/checkout@v4
+test	ブランチを取得する	2026-12-22T06:10:37.0588467Z with:
+test	ブランチを取得する	2026-12-22T06:10:37.0589198Z   repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T06:10:37.0596071Z   token: ***
+test	ブランチを取得する	2026-12-22T06:10:37.0596840Z   ssh-strict: true
+test	ブランチを取得する	2026-12-22T06:10:37.0597572Z   ssh-user: git
+test	ブランチを取得する	2026-12-22T06:10:37.0598344Z   persist-credentials: true
+test	ブランチを取得する	2026-12-22T06:10:37.0599203Z   clean: true
+test	ブランチを取得する	2026-12-22T06:10:37.0599952Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-22T06:10:37.0600938Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-22T06:10:37.0601703Z   fetch-tags: false
+test	ブランチを取得する	2026-12-22T06:10:37.0602512Z   show-progress: true
+test	ブランチを取得する	2026-12-22T06:10:37.0603403Z   lfs: false
+test	ブランチを取得する	2026-12-22T06:10:37.0604127Z   submodules: false
+test	ブランチを取得する	2026-12-22T06:10:37.0604929Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-22T06:10:37.0605787Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-22T06:10:37.0606909Z env:
+test	ブランチを取得する	2026-12-22T06:10:37.0607618Z   LAYER: integration
+test	ブランチを取得する	2026-12-22T06:10:37.0610793Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	ブランチを取得する	2026-12-22T06:10:37.0614479Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:37.1384810Z Syncing repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T06:10:37.1387413Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-22T06:10:37.1388470Z Working directory is '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T06:10:37.1390122Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-22T06:10:37.1390954Z git version 2.56.1
+test	ブランチを取得する	2026-12-22T06:10:37.1393832Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:37.1400048Z Temporarily overriding HOME='/home/runner/work/_temp/5f13a7c0-7518-41a1-ad4e-d4e024b980b1' before making global git config changes
+test	ブランチを取得する	2026-12-22T06:10:37.1404747Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-22T06:10:37.1407192Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T06:10:37.1793389Z Deleting the contents of '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T06:10:37.1795774Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-22T06:10:37.1798653Z [command]/usr/bin/git init /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T06:10:37.3144664Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-22T06:10:37.3146658Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-22T06:10:37.3148140Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-22T06:10:37.3149331Z hint: call:
+test	ブランチを取得する	2026-12-22T06:10:37.3150035Z hint:
+test	ブランチを取得する	2026-12-22T06:10:37.3150910Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-22T06:10:37.3151916Z hint:
+test	ブランチを取得する	2026-12-22T06:10:37.3152963Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-22T06:10:37.3154682Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-22T06:10:37.3155906Z hint:
+test	ブランチを取得する	2026-12-22T06:10:37.3156672Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-22T06:10:37.3157471Z hint:
+test	ブランチを取得する	2026-12-22T06:10:37.3158500Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-22T06:10:37.3163871Z Initialized empty Git repository in /home/runner/work/mdmark/mdmark/.git/
+test	ブランチを取得する	2026-12-22T06:10:37.3172758Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T06:10:37.3261575Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:37.3263298Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-22T06:10:37.3264504Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-22T06:10:37.3287297Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:37.3288599Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-22T06:10:37.3291726Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-22T06:10:37.3318422Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-22T06:10:37.6981282Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-22T06:10:37.7004388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-22T06:10:37.7181628Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-22T06:10:37.7204324Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-22T06:10:37.7378407Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-22T06:10:37.7402661Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:37.7404136Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-22T06:10:37.7411179Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +92ee58662480b4d61c2ec0107eb024f280b7c535:refs/remotes/origin/bug/integration-test/map-element-wait-timeout
+test	ブランチを取得する	2026-12-22T06:10:40.8414758Z From https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T06:10:40.8415707Z  * [new ref]         92ee58662480b4d61c2ec0107eb024f280b7c535 -> origin/bug/integration-test/map-element-wait-timeout
+test	ブランチを取得する	2026-12-22T06:10:40.8434204Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:40.8434911Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-22T06:10:40.8435541Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:40.8435988Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-22T06:10:40.8466753Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-22T06:10:40.8488035Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-22T06:10:40.8489842Z [command]/usr/bin/git checkout --progress --force -B bug/integration-test/map-element-wait-timeout refs/remotes/origin/bug/integration-test/map-element-wait-timeout
+test	ブランチを取得する	2026-12-22T06:10:41.2739563Z Switched to a new branch 'bug/integration-test/map-element-wait-timeout'
+test	ブランチを取得する	2026-12-22T06:10:41.2759202Z branch 'bug/integration-test/map-element-wait-timeout' set up to track 'origin/bug/integration-test/map-element-wait-timeout'.
+test	ブランチを取得する	2026-12-22T06:10:41.2775605Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T06:10:41.2811741Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-22T06:10:41.2825983Z 92ee58662480b4d61c2ec0107eb024f280b7c535
+test	Node をインストールする	﻿2026-12-22T06:10:41.3020641Z ##[group]Run actions/setup-node@v4
+test	Node をインストールする	2026-12-22T06:10:41.3020961Z with:
+test	Node をインストールする	2026-12-22T06:10:41.3021170Z   node-version: 24
+test	Node をインストールする	2026-12-22T06:10:41.3021396Z   always-auth: false
+test	Node をインストールする	2026-12-22T06:10:41.3021656Z   check-latest: false
+test	Node をインストールする	2026-12-22T06:10:41.3023804Z   token: ***
+test	Node をインストールする	2026-12-22T06:10:41.3024026Z env:
+test	Node をインストールする	2026-12-22T06:10:41.3024229Z   LAYER: integration
+test	Node をインストールする	2026-12-22T06:10:41.3025104Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	Node をインストールする	2026-12-22T06:10:41.3026022Z ##[endgroup]
+test	Node をインストールする	2026-12-22T06:10:41.6085888Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+test	Node をインストールする	2026-12-22T06:10:41.6090771Z (node:2376) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Node をインストールする	2026-12-22T06:10:41.6091504Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Node をインストールする	2026-12-22T06:10:41.6094139Z ##[group]Environment details
+test	Node をインストールする	2026-12-22T06:10:45.3337307Z node: v24.24.0
+test	Node をインストールする	2026-12-22T06:10:45.3338108Z npm: 11.21.3
+test	Node をインストールする	2026-12-22T06:10:45.3338415Z yarn: 1.22.22
+test	Node をインストールする	2026-12-22T06:10:45.3339239Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	﻿2026-12-22T06:10:45.3436550Z ##[group]Run if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3437135Z if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3437454Z   exit 0
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3437691Z fi
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3437915Z . /etc/os-release
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3438230Z sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3438582Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3438863Z URIs: http://archive.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3439287Z Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3439702Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3440059Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3440379Z 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3440745Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3441006Z URIs: http://security.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3441441Z Suites: ${VERSION_CODENAME}-security
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3441746Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3442124Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3442507Z EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.3442778Z sudo apt-get update
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.7052089Z shell: /usr/bin/bash -e {0}
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.7052798Z env:
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.7053350Z   LAYER: integration
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.7054771Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:45.7056196Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:55.7839532Z Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:55.8784989Z Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [235 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:55.9467932Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [221 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:55.9889897Z Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:56.0687168Z Get:5 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:56.6381132Z Get:6 http://security.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:56.8939769Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.3031132Z Get:8 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.3480280Z Get:9 http://security.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.5118003Z Get:10 http://security.ubuntu.com/ubuntu resolute-security/main amd64 c-n-f Metadata [4616 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.5790137Z Get:11 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 Packages [1483 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.6537976Z Get:12 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:57.8838213Z Get:13 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.0417188Z Get:14 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 c-n-f Metadata [396 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.1831463Z Get:15 http://security.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.3547938Z Get:16 http://archive.ubuntu.com/ubuntu resolute/main Translation-en [524 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.3972880Z Get:17 http://security.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.5528656Z Get:18 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 c-n-f Metadata [3552 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.5815716Z Get:19 http://archive.ubuntu.com/ubuntu resolute/main amd64 c-n-f Metadata [32.4 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.6946859Z Get:20 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.7664813Z Get:21 http://archive.ubuntu.com/ubuntu resolute/restricted amd64v3 Packages [152 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.8395224Z Get:22 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.9615819Z Get:23 http://archive.ubuntu.com/ubuntu resolute/restricted Translation-en [25.8 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:58.9811048Z Get:24 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:59.1459686Z Get:25 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 c-n-f Metadata [388 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:10:59.3293375Z Get:26 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 Packages [16.3 MB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:00.6461461Z Get:27 http://archive.ubuntu.com/ubuntu resolute/universe Translation-en [6329 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:01.2130530Z Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 c-n-f Metadata [313 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:01.4021135Z Get:29 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64v3 Packages [291 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:01.5907473Z Get:30 http://archive.ubuntu.com/ubuntu resolute/multiverse Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:01.7751274Z Get:31 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 c-n-f Metadata [8276 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:02.1809943Z Get:32 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1074 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:02.3868268Z Get:33 http://archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [236 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:02.5739213Z Get:34 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 c-n-f Metadata [5756 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:02.7574793Z Get:35 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [763 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:02.9565638Z Get:36 http://archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [161 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:03.1417083Z Get:37 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 c-n-f Metadata [392 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:03.3247553Z Get:38 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:03.5251480Z Get:39 http://archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:03.7111732Z Get:40 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 c-n-f Metadata [4704 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:03.8943119Z Get:41 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:04.0782685Z Get:42 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:04.2615507Z Get:43 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 c-n-f Metadata [256 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:04.4451362Z Get:44 http://archive.ubuntu.com/ubuntu resolute-backports/main amd64 c-n-f Metadata [112 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:04.6282725Z Get:45 http://archive.ubuntu.com/ubuntu resolute-backports/restricted amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:05.0355334Z Get:46 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:05.2190278Z Get:47 http://archive.ubuntu.com/ubuntu resolute-backports/universe Translation-en [7988 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:05.4024136Z Get:48 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 c-n-f Metadata [116 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:05.5860216Z Get:49 http://archive.ubuntu.com/ubuntu resolute-backports/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:08.2221036Z Fetched 32.6 MB in 10s (3289 kB/s)
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T06:11:08.8370061Z Reading package lists...
+test	依存とブラウザを復元する	﻿2026-12-22T06:11:08.9011251Z ##[group]Run actions/cache/restore@v4
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9011548Z with:
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9011817Z   path: node_modules
+test	依存とブラウザを復元する	vscode/node_modules
+test	依存とブラウザを復元する	~/.cache/ms-playwright
+test	依存とブラウザを復元する	
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9012265Z   key: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9012711Z   enableCrossOsArchive: false
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9012978Z   fail-on-cache-miss: false
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9013394Z   lookup-only: false
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9013622Z env:
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9013816Z   LAYER: integration
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9014742Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9015627Z ##[endgroup]
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9794286Z (node:2564) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	依存とブラウザを復元する	2026-12-22T06:11:08.9795457Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	依存とブラウザを復元する	2026-12-22T06:11:09.2492784Z Cache hit for: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	依存とブラウザを復元する	2026-12-22T06:11:09.2564921Z (node:2564) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	依存とブラウザを復元する	2026-12-22T06:11:10.5915650Z Received 0 of 571002942 (0.0%), 0.0 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:11.5972531Z Received 54525952 of 571002942 (9.5%), 26.0 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:12.5924393Z Received 167772160 of 571002942 (29.4%), 53.3 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:13.5930276Z Received 268435456 of 571002942 (47.0%), 64.0 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:14.5930501Z Received 394264576 of 571002942 (69.0%), 75.2 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:15.5979220Z Received 520093696 of 571002942 (91.1%), 82.6 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:16.1550917Z Received 571002942 of 571002942 (100.0%), 83.0 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T06:11:16.1552222Z Cache Size: ~545 MB (571002942 B)
+test	依存とブラウザを復元する	2026-12-22T06:11:16.1613806Z [command]/usr/bin/tar -xf /home/runner/work/_temp/d827dded-c985-455a-8ef6-0a965a95b6ea/cache.tzst -P -C /home/runner/work/mdmark/mdmark --use-compress-program unzstd
+test	依存とブラウザを復元する	2026-12-22T06:11:18.4759406Z Cache restored successfully
+test	依存とブラウザを復元する	2026-12-22T06:11:18.5004985Z Cache restored from key: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	Chromium の OS のライブラリを入れる	﻿2026-12-22T06:11:18.5151602Z ##[group]Run npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5151960Z npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5180995Z shell: /usr/bin/bash -e {0}
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5181259Z env:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5181556Z   LAYER: integration
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5182487Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:18.5183541Z ##[endgroup]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.1382528Z Installing dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.1440672Z Switching to root user to install dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.2906297Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.3454909Z Hit:2 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.5294736Z Hit:3 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.6916812Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:21.8538014Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.5847594Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.6067266Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7346807Z Building dependency tree...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7353440Z Reading state information...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7652734Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7653594Z libasound2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7654324Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7654935Z libatk-bridge2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7655534Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7656056Z libatk1.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7656614Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7657243Z libatspi2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7657708Z libcairo2 is already the newest version (1.18.4-3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7658255Z libcairo2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7658751Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7659189Z libcups2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7659667Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7660157Z libdbus-1-3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7660675Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7661193Z libdrm2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7661678Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7662153Z libgbm1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7662681Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7663458Z libglib2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7663907Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7664412Z libnspr4 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7664820Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7665269Z libnss3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7665797Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7666217Z libx11-6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7666709Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7667207Z libxcb1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7667698Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7668205Z libxcomposite1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7668718Z libxdamage1 is already the newest version (1:1.1.7-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7669211Z libxdamage1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7669702Z libxext6 is already the newest version (2:1.3.4-1build3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7670936Z libxext6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7671412Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7671866Z libxfixes3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7672409Z libxkbcommon0 is already the newest version (1.13.1-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7672862Z libxkbcommon0 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7673748Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7674247Z libxrandr2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7674740Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7675352Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7675948Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7676479Z libfontconfig1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7676999Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7677605Z libfreetype6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7678116Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.7678602Z fonts-liberation set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.8094544Z Solving dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.8946436Z The following additional packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.8952163Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.8958089Z Recommended packages:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:22.8958523Z   fonts-ipafont-mincho fonts-tlwg-loma
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0048178Z The following NEW packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0048775Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0055401Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0055779Z   xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0060890Z The following packages will be upgraded:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.0065993Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.2957832Z 3 upgraded, 9 newly installed, 0 to remove and 81 not upgraded.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.2958336Z Need to get 22.2 MB of archives.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.2958710Z After this operation, 80.2 MB of additional disk space will be used.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:23.2959350Z Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:24.6897095Z Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.0168924Z Get:3 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.1543390Z Get:4 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.3290368Z Get:5 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.5633021Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.7003695Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:25.8374790Z Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:26.0016287Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:26.1489059Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:26.2906150Z Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:26.4354392Z Get:12 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:27.4852195Z Fetched 22.2 MB in 3s (6476 kB/s)
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:27.8772584Z Selecting previously unselected package fonts-ipafont-gothic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0712970Z (Reading database ... 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0713657Z (Reading database ... 5%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0714149Z (Reading database ... 10%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0714454Z (Reading database ... 15%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0714724Z (Reading database ... 20%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0714991Z (Reading database ... 25%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0715240Z (Reading database ... 30%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0715482Z (Reading database ... 35%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0715786Z (Reading database ... 40%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0716089Z (Reading database ... 45%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.0716482Z (Reading database ... 50%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.6632713Z (Reading database ... 55%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.7262330Z (Reading database ... 60%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.7890714Z (Reading database ... 65%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:28.9172287Z (Reading database ... 70%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:29.0149642Z (Reading database ... 75%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:30.2211949Z (Reading database ... 80%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:30.9509698Z (Reading database ... 85%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:31.5741167Z (Reading database ... 90%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.6021304Z (Reading database ... 95%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.6021824Z (Reading database ... 100%
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.6022403Z (Reading database ... 214573 files and directories currently installed.)
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.6063818Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.6133703Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.7252065Z Selecting previously unselected package fonts-freefont-ttf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.7351584Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.7355378Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8040686Z Selecting previously unselected package fonts-tlwg-loma-otf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8141870Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8144539Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8286453Z Selecting previously unselected package fonts-unifont.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8383240Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.8386977Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.9321798Z Selecting previously unselected package fonts-wqy-zenhei.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.9422538Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:32.9521885Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0363666Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0386746Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0636424Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0649258Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0889436Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.0901383Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1052476Z Selecting previously unselected package xfonts-encodings.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1144490Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1147255Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1312011Z Selecting previously unselected package xfonts-utils.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1402685Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.1405665Z Unpacking xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2017190Z Selecting previously unselected package xfonts-cyrillic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2113284Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2117046Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2297913Z Selecting previously unselected package xfonts-scalable.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2395077Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2398133Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2653391Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2661474Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2752357Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2761441Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2770750Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2779548Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2816416Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2824606Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2833377Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2840965Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2848936Z Setting up xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.2884070Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.4262009Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:33.4531736Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:38.0974236Z Processing triggers for man-db (2.13.1-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:38.1268170Z Not building database; man-db/auto-update is not 'true'.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:38.1278954Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0736789Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0737774Z Running kernel seems to be up-to-date.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0738290Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0738445Z Restarting services...
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0798892Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0799290Z Service restarts being deferred:
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0803317Z  systemctl restart hosted-compute-agent.service
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0803613Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0804463Z No containers need to be restarted.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0804891Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0805220Z No user sessions are running outdated binaries.
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0805714Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T06:11:39.0806343Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+test	結合テストの道具を用意する	﻿2026-12-22T06:11:39.8472307Z ##[group]Run sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8472670Z sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8472950Z sudo apt-get install -y tmux xvfb
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8473476Z sudo loginctl enable-linger "$USER"
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8473782Z uid=$(id -u)
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8474092Z # ランナーの実測（待たずにソケットがあった。1 秒の刻みで 1 回未満）の 10 倍
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8474371Z n=0
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8474620Z until [ -S "/run/user/$uid/bus" ]; do
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8474918Z   n=$((n+1))
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8475176Z   if [ "$n" -ge 10 ]; then
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8475458Z     echo "systemd のユーザーのマネージャーが 10 秒で起動しません" >&2
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8475748Z     exit 1
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8476003Z   fi
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8476212Z   sleep 1
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8476434Z done
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8476696Z echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8477204Z echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8505526Z shell: /usr/bin/bash -e {0}
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8505852Z env:
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8506104Z   LAYER: integration
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8507029Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	結合テストの道具を用意する	2026-12-22T06:11:39.8508055Z ##[endgroup]
+test	結合テストの道具を用意する	2026-12-22T06:11:39.9810116Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T06:11:40.2014891Z Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T06:11:40.2248862Z Hit:3 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	結合テストの道具を用意する	2026-12-22T06:11:40.3519917Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	結合テストの道具を用意する	2026-12-22T06:11:40.5022186Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	結合テストの道具を用意する	2026-12-22T06:11:41.2256458Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T06:11:41.2535941Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T06:11:41.3762344Z Building dependency tree...
+test	結合テストの道具を用意する	2026-12-22T06:11:41.3766452Z Reading state information...
+test	結合テストの道具を用意する	2026-12-22T06:11:41.4055032Z tmux is already the newest version (3.6a-2ubuntu0.3).
+test	結合テストの道具を用意する	2026-12-22T06:11:41.4055782Z tmux set to manually installed.
+test	結合テストの道具を用意する	2026-12-22T06:11:41.4056273Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	結合テストの道具を用意する	2026-12-22T06:11:41.4516853Z Solving dependencies...
+test	結合テストの道具を用意する	2026-12-22T06:11:41.5622165Z 0 upgraded, 0 newly installed, 0 to remove and 81 not upgraded.
+test	部分実行の指定を分ける	﻿2026-12-22T06:11:41.5777297Z ##[group]Run vitest=()
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5777632Z vitest=()
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5777859Z vscode=false
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5778137Z # PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5778420Z # shellcheck disable=SC2086
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5778729Z for path in $PATHS; do
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5779019Z   if [[ "$path" == vscode/* ]]; then
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5779280Z     vscode=true
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5779535Z   else
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5779786Z     vitest+=("$path")
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5780038Z   fi
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5780260Z done
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5780498Z echo "vitest=${vitest[*]}" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5780868Z echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5811757Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5812134Z env:
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5812454Z   LAYER: integration
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5813566Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5814525Z   XDG_RUNTIME_DIR: /run/user/1001
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5814820Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	部分実行の指定を分ける	2026-12-22T06:11:41.5815152Z ##[endgroup]
+test	結合テストを回す	﻿2026-12-22T06:11:41.5899573Z ##[group]Run if [ -z "$PATHS" ]; then
+test	結合テストを回す	2026-12-22T06:11:41.5899907Z if [ -z "$PATHS" ]; then
+test	結合テストを回す	2026-12-22T06:11:41.5900238Z   npm run test:integration 2>&1 | tee test.log
+test	結合テストを回す	2026-12-22T06:11:41.5900532Z else
+test	結合テストを回す	2026-12-22T06:11:41.5900774Z   # VITEST_PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+test	結合テストを回す	2026-12-22T06:11:41.5901047Z   # shellcheck disable=SC2086
+test	結合テストを回す	2026-12-22T06:11:41.5901455Z   npx vitest run --project 'integration*' $VITEST_PATHS 2>&1 | tee test.log
+test	結合テストを回す	2026-12-22T06:11:41.5901806Z fi
+test	結合テストを回す	2026-12-22T06:11:41.5922788Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	結合テストを回す	2026-12-22T06:11:41.5923376Z env:
+test	結合テストを回す	2026-12-22T06:11:41.5923613Z   LAYER: integration
+test	結合テストを回す	2026-12-22T06:11:41.5924501Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	結合テストを回す	2026-12-22T06:11:41.5925531Z   XDG_RUNTIME_DIR: /run/user/1001
+test	結合テストを回す	2026-12-22T06:11:41.5925864Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	結合テストを回す	2026-12-22T06:11:41.5926167Z   XDG_CONFIG_HOME: 
+test	結合テストを回す	2026-12-22T06:11:41.5927027Z   VITEST_PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	結合テストを回す	2026-12-22T06:11:41.5928116Z ##[endgroup]
+test	結合テストを回す	2026-12-22T06:11:42.2653832Z 
+test	結合テストを回す	2026-12-22T06:11:42.2655680Z  RUN  v5.0.4 /home/runner/work/mdmark/mdmark
+test	結合テストを回す	2026-12-22T06:11:42.2657347Z 
+test	結合テストを回す	2026-12-22T06:11:56.6974963Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.6975793Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.6976632Z 93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+test	結合テストを回す	2026-12-22T06:11:56.6977575Z 94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+test	結合テストを回す	2026-12-22T06:11:56.6978303Z 95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+test	結合テストを回す	2026-12-22T06:11:56.6978808Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.6979120Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:56.6979421Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:56.6979787Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.6980842Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.6981601Z 
+test	結合テストを回す	2026-12-22T06:11:56.6981890Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.6982341Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.6982855Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.6983512Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.6984183Z 93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+test	結合テストを回す	2026-12-22T06:11:56.6984828Z 94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+test	結合テストを回す	2026-12-22T06:11:56.6985511Z 95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+test	結合テストを回す	2026-12-22T06:11:56.6985965Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.6986241Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:56.6986507Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:56.6987137Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.6988090Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.6988804Z 
+test	結合テストを回す	2026-12-22T06:11:56.6989128Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.6989626Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.6990326Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.6990917Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.6991332Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:56.6991652Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:56.6992219Z 98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+test	結合テストを回す	2026-12-22T06:11:56.6992829Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.6993687Z 99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+test	結合テストを回す	2026-12-22T06:11:56.6994503Z 100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+test	結合テストを回す	2026-12-22T06:11:56.6995265Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.6996569Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.6997287Z 
+test	結合テストを回す	2026-12-22T06:11:56.6997573Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.6997983Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7000284Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.7001034Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7001848Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:56.7002558Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:56.7003509Z 108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+test	結合テストを回す	2026-12-22T06:11:56.7003985Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.7004575Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:56.7005340Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:56.7005881Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.7006837Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.7007498Z 
+test	結合テストを回す	2026-12-22T06:11:56.7007783Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.7008194Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7009444Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.7010006Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7010623Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:56.7011299Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:56.7012252Z 108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+test	結合テストを回す	2026-12-22T06:11:56.7012724Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.7013408Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:56.7014231Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:56.7014754Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.7015696Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.7016353Z 
+test	結合テストを回す	2026-12-22T06:11:56.7016615Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.7017051Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7018508Z 6:11:56 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:56.7019161Z /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:56.7019960Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:56.7020661Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:56.7021457Z 108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+test	結合テストを回す	2026-12-22T06:11:56.7021977Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:56.7022557Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:56.7023600Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:56.7024306Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:56.7025240Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:56.7025954Z 
+test	結合テストを回す	2026-12-22T06:11:56.7026251Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:56.7026645Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2434938Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2436109Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2437423Z 93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+test	結合テストを回す	2026-12-22T06:11:57.2438526Z 94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+test	結合テストを回す	2026-12-22T06:11:57.2439610Z 95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+test	結合テストを回す	2026-12-22T06:11:57.2440430Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2441075Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:57.2441590Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:57.2442606Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2444751Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2445965Z 
+test	結合テストを回す	2026-12-22T06:11:57.2446795Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2447316Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2448031Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2448631Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2449440Z 93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+test	結合テストを回す	2026-12-22T06:11:57.2450344Z 94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+test	結合テストを回す	2026-12-22T06:11:57.2451319Z 95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+test	結合テストを回す	2026-12-22T06:11:57.2452019Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2452445Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:57.2452778Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:57.2453394Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2454692Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2455978Z 
+test	結合テストを回す	2026-12-22T06:11:57.2456321Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2456877Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2457578Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2464670Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2465134Z 96 |  ${n}
+test	結合テストを回す	2026-12-22T06:11:57.2465424Z 97 |  });
+test	結合テストを回す	2026-12-22T06:11:57.2465943Z 98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+test	結合テストを回す	2026-12-22T06:11:57.2466427Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2467159Z 99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+test	結合テストを回す	2026-12-22T06:11:57.2468347Z 100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+test	結合テストを回す	2026-12-22T06:11:57.2469150Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2470613Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2471569Z 
+test	結合テストを回す	2026-12-22T06:11:57.2471967Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2472531Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2473599Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2474392Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2475328Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:57.2476340Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:57.2480607Z 108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+test	結合テストを回す	2026-12-22T06:11:57.2481988Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2482879Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:57.2485346Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:57.2486318Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2487504Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2488343Z 
+test	結合テストを回す	2026-12-22T06:11:57.2488850Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2489449Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2490159Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2490751Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2491609Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:57.2492451Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:57.2493496Z 108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+test	結合テストを回す	2026-12-22T06:11:57.2494179Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2494962Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:57.2496184Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:57.2496847Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2498033Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2498772Z 
+test	結合テストを回す	2026-12-22T06:11:57.2499396Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2499884Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2500451Z 6:11:57 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:11:57.2500934Z /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.2501554Z 106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+test	結合テストを回す	2026-12-22T06:11:57.2502271Z 107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+test	結合テストを回す	2026-12-22T06:11:57.2502941Z 108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+test	結合テストを回す	2026-12-22T06:11:57.2503646Z     |                                                                 ^
+test	結合テストを回す	2026-12-22T06:11:57.2504210Z 109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+test	結合テストを回す	2026-12-22T06:11:57.2504993Z 110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+test	結合テストを回す	2026-12-22T06:11:57.2505545Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:11:57.2506460Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:11:57.2507190Z 
+test	結合テストを回す	2026-12-22T06:11:57.2507457Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:11:57.2507868Z   File: /tmp/mdmark-integration-dist-s1ySoF/dist/index.js
+test	結合テストを回す	2026-12-22T06:11:57.8369855Z  ✓  integration-browser-touch (chromium)  tests/integration/lib/mount.browser.test.ts (386 tests | 384 skipped) 844ms
+test	結合テストを回す	2026-12-22T06:11:57.8371333Z    ✓ test_normal_when_unmarked_table_sorted_by_touch 751ms
+test	結合テストを回す	2026-12-22T06:11:58.4936346Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.4943628Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.4999627Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5000647Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5032201Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5032893Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5184565Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5185734Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5350476Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5351593Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5525284Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5526734Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5686076Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5687215Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:11:58.5850352Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+test	結合テストを回す	2026-12-22T06:11:58.5851074Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:12:00.1533312Z  ✓  integration-browser (chromium)  tests/integration/lib/mdmark-comments.browser.test.ts (8 tests) 2155ms
+test	結合テストを回す	2026-12-22T06:12:00.1534567Z    ✓ test_normal 384ms
+test	結合テストを回す	2026-12-22T06:12:00.1535282Z    ✓ test_error_when_data_invalid 304ms
+test	結合テストを回す	2026-12-22T06:12:00.1535961Z    ✓ test_normal_when_quote_sent 465ms
+test	結合テストを回す	2026-12-22T06:12:00.1536546Z    ✓ test_normal_when_selection_actions_wrapped 352ms
+test	結合テストを回す	2026-12-22T06:12:00.2219275Z 6:12:00 AM [vite] (client) warning: 
+test	結合テストを回す	2026-12-22T06:12:00.2220279Z /tmp/mdmark-integration-dist-tFvVf3/dist/map.js
+test	結合テストを回す	2026-12-22T06:12:00.2221227Z 2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+test	結合テストを回す	2026-12-22T06:12:00.2222285Z 3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+test	結合テストを回す	2026-12-22T06:12:00.2223380Z 4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+test	結合テストを回す	2026-12-22T06:12:00.2224116Z    |                                                                 ^
+test	結合テストを回す	2026-12-22T06:12:00.2224884Z 5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+test	結合テストを回す	2026-12-22T06:12:00.2225954Z 6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+test	結合テストを回す	2026-12-22T06:12:00.2226732Z The above dynamic import cannot be analyzed by Vite.
+test	結合テストを回す	2026-12-22T06:12:00.2228051Z See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+test	結合テストを回す	2026-12-22T06:12:00.2229290Z 
+test	結合テストを回す	2026-12-22T06:12:00.2229765Z   Plugin: vite:import-analysis
+test	結合テストを回す	2026-12-22T06:12:00.2230317Z   File: /tmp/mdmark-integration-dist-tFvVf3/dist/map.js
+test	結合テストを回す	2026-12-22T06:12:01.8214741Z  ✓  integration-browser (chromium)  tests/integration/lib/mdmark-map.browser.test.ts (6 tests) 1617ms
+test	結合テストを回す	2026-12-22T06:12:01.8216011Z    ✓ test_normal 435ms
+test	結合テストを回す	2026-12-22T06:12:01.8216591Z    ✓ test_normal_when_unsupported_drawn_by_mermaid 325ms
+test	結合テストを回す	2026-12-22T06:12:01.8217253Z    ✓ test_normal_when_fill_given 393ms
+test	結合テストを回す	2026-12-22T06:12:02.6192519Z stderr | tests/integration/lib/mdmark-view.browser.test.ts > test_normal_when_controls_hidden_and_stacked
+test	結合テストを回す	2026-12-22T06:12:02.6194180Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:12:02.6593416Z stderr | tests/integration/lib/mdmark-view.browser.test.ts > test_normal_when_controls_hidden_and_stacked
+test	結合テストを回す	2026-12-22T06:12:02.6595069Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:12:02.9709156Z  ✓  integration-browser (chromium)  tests/integration/lib/mdmark-view.browser.test.ts (9 tests) 1091ms
+test	結合テストを回す	2026-12-22T06:12:02.9710274Z    ✓ test_error_when_data_invalid 305ms
+test	結合テストを回す	2026-12-22T06:12:03.8744819Z  ✓  integration-browser (chromium)  tests/integration/lib/mount-comments.browser.test.ts (8 tests) 839ms
+test	結合テストを回す	2026-12-22T06:12:03.8745619Z    ✓ test_normal 371ms
+test	結合テストを回す	2026-12-22T06:12:04.1225226Z  ✓  integration-browser (chromium)  tests/integration/lib/mount-view.browser.test.ts (7 tests) 161ms
+test	結合テストを回す	2026-12-22T06:12:05.4643948Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_printed_with_syntax
+test	結合テストを回す	2026-12-22T06:12:05.4645318Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:12:06.0527566Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_diagram_zoomed
+test	結合テストを回す	2026-12-22T06:12:06.0528974Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:12:06.5630932Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_diagram_panned
+test	結合テストを回す	2026-12-22T06:12:06.5635471Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:13:11.3042975Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+test	結合テストを回す	2026-12-22T06:13:11.3044384Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:13:11.3664102Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+test	結合テストを回す	2026-12-22T06:13:11.3666733Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:13:11.4105266Z stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+test	結合テストを回す	2026-12-22T06:13:11.4106426Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	結合テストを回す	2026-12-22T06:13:11.5148158Z  ✓  integration-browser (chromium)  tests/integration/lib/mount.browser.test.ts (386 tests | 2 skipped) 75067ms
+test	結合テストを回す	2026-12-22T06:13:11.5151256Z    ✓ test_normal 770ms
+test	結合テストを回す	2026-12-22T06:13:11.5152597Z    ✓ test_normal_when_table_header_stuck 1893ms
+test	結合テストを回す	2026-12-22T06:13:11.5154133Z    ✓ test_normal_when_table_header_stuck_in_scroller 813ms
+test	結合テストを回す	2026-12-22T06:13:11.5154919Z    ✓ test_normal_when_every_table_header_stuck 1243ms
+test	結合テストを回す	2026-12-22T06:13:11.5155981Z    ✓ test_normal_when_code_copied 2070ms
+test	結合テストを回す	2026-12-22T06:13:11.5156585Z    ✓ test_normal_when_diagram_zoomed 530ms
+test	結合テストを回す	2026-12-22T06:13:11.5157297Z    ✓ test_normal_when_diagram_panned 749ms
+test	結合テストを回す	2026-12-22T06:13:11.5157861Z    ✓ test_normal_when_diagram_fullscreen 499ms
+test	結合テストを回す	2026-12-22T06:13:11.5158570Z    ✓ test_normal_when_diagram_tooltip 635ms
+test	結合テストを回す	2026-12-22T06:13:11.5159166Z    ✓ test_normal_when_diagram_tooltip_touch 463ms
+test	結合テストを回す	2026-12-22T06:13:11.5159878Z    ✓ test_normal_when_diagram_pinched 569ms
+test	結合テストを回す	2026-12-22T06:13:11.5160619Z    ✓ test_normal_when_destroyed_while_waiting 1106ms
+test	結合テストを回す	2026-12-22T06:13:11.5161486Z    ✓ test_normal_when_diff_blocks_updated 932ms
+test	結合テストを回す	2026-12-22T06:13:11.5162210Z    ✓ test_error_when_part_module_unavailable 327ms
+test	結合テストを回す	2026-12-22T06:13:11.5163330Z    ✓ test_normal_when_tooltip_placement_bottom 300ms
+test	結合テストを回す	2026-12-22T06:13:11.5163892Z    ✓ test_normal_when_no_syntax_target 307ms
+test	結合テストを回す	2026-12-22T06:13:11.5164447Z    ✓ test_normal_when_side_toc_hovered_and_pinned 334ms
+test	結合テストを回す	2026-12-22T06:13:11.5164938Z    ✓ test_normal_when_side_toc_focused 416ms
+test	結合テストを回す	2026-12-22T06:13:11.5165418Z    ✓ test_normal_when_back_to_top_pressed 637ms
+test	結合テストを回す	2026-12-22T06:13:11.5165967Z    ✓ test_normal_when_back_to_top_in_scroll_container 678ms
+test	結合テストを回す	2026-12-22T06:13:11.5166540Z    ✓ test_normal_when_back_to_top_avoids_side_parts 527ms
+test	結合テストを回す	2026-12-22T06:13:11.5167070Z    ✓ test_normal_when_lightbox_pinched 402ms
+test	結合テストを回す	2026-12-22T06:13:11.5167529Z    ✓ test_normal_when_gif_toggled 2020ms
+test	結合テストを回す	2026-12-22T06:13:11.5167972Z    ✓ test_normal_when_gif_reduced_motion 669ms
+test	結合テストを回す	2026-12-22T06:13:11.5168512Z    ✓ test_normal_when_side_toc_at_scroll_edge 559ms
+test	結合テストを回す	2026-12-22T06:13:11.5168987Z    ✓ test_normal_when_glossary_touch 454ms
+test	結合テストを回す	2026-12-22T06:13:11.5169482Z    ✓ test_normal_when_diagram_placement_top 502ms
+test	結合テストを回す	2026-12-22T06:13:11.5169956Z    ✓ test_normal_when_chart_item_tooltip 649ms
+test	結合テストを回す	2026-12-22T06:13:11.5170430Z    ✓ test_normal_when_diagram_resized 750ms
+test	結合テストを回す	2026-12-22T06:13:11.5170916Z    ✓ test_normal_when_video_resized 671ms
+test	結合テストを回す	2026-12-22T06:13:11.5171346Z    ✓ test_normal_when_block_spacing 1366ms
+test	結合テストを回す	2026-12-22T06:13:11.5171804Z    ✓ test_normal_when_mermaid_drawn 367ms
+test	結合テストを回す	2026-12-22T06:13:11.5172304Z    ✓ test_normal_when_mermaid_scheme_changed 425ms
+test	結合テストを回す	2026-12-22T06:13:11.5172841Z    ✓ test_normal_when_mermaid_printed 740ms
+test	結合テストを回す	2026-12-22T06:13:11.5173505Z    ✓ test_normal_when_mermaid_theme_configured 438ms
+test	結合テストを回す	2026-12-22T06:13:11.5174005Z    ✓ test_normal_when_no_mermaid_target 307ms
+test	結合テストを回す	2026-12-22T06:13:11.5174475Z    ✓ test_error_when_mermaid_syntax_invalid 355ms
+test	結合テストを回す	2026-12-22T06:13:11.5175056Z    ✓ test_normal_when_mermaid_node_link 974ms
+test	結合テストを回す	2026-12-22T06:13:11.5175569Z    ✓ test_normal_when_table_menu_opened 351ms
+test	結合テストを回す	2026-12-22T06:13:11.5176061Z    ✓ test_normal_when_settings_opened_in_phone_width 391ms
+test	結合テストを回す	2026-12-22T06:13:11.5176612Z    ✓ test_normal_when_map_walkthrough_played 1186ms
+test	結合テストを回す	2026-12-22T06:13:11.5177111Z    ✓ test_normal_when_many_tables_column_widths 325ms
+test	結合テストを回す	2026-12-22T06:13:11.5177623Z    ✓ test_normal_when_map_hints_off 486ms
+test	結合テストを回す	2026-12-22T06:13:11.5178103Z    ✓ test_normal_when_mermaid_syntax_samples 15244ms
+test	結合テストを回す	2026-12-22T06:13:11.5178561Z    ✓ test_normal_when_map_exported 2558ms
+test	結合テストを回す	2026-12-22T06:13:11.5179034Z    ✓ test_normal_when_map_list_view 834ms
+test	結合テストを回す	2026-12-22T06:13:11.5179508Z    ✓ test_error_when_map_png_unavailable 704ms
+test	結合テストを回す	2026-12-22T06:13:11.5179959Z    ✓ test_normal_when_rendered 405ms
+test	結合テストを回す	2026-12-22T06:13:11.5180438Z    ✓ test_normal_when_map_group_resized 575ms
+test	結合テストを回す	2026-12-22T06:13:11.5180940Z    ✓ test_normal_when_map_fullscreen 589ms
+test	結合テストを回す	2026-12-22T06:13:11.5181496Z    ✓ test_normal_when_document_key_restores_states 1165ms
+test	結合テストを回す	2026-12-22T06:13:11.5194642Z 
+test	結合テストを回す	2026-12-22T06:13:11.5198196Z  Test Files  7 passed (7)
+test	結合テストを回す	2026-12-22T06:13:11.5201143Z       Tests  424 passed | 386 skipped (810)
+test	結合テストを回す	2026-12-22T06:13:11.5204083Z    Start at  06:11:42
+test	結合テストを回す	2026-12-22T06:13:11.5204594Z    Duration  89.21s (tests 80%, worker 19%, import 1%)
+test	結合テストを回す	2026-12-22T06:13:11.5211886Z 
+test	ログを成果物に上げる	﻿2026-12-22T06:13:11.6864962Z ##[group]Run actions/upload-artifact@v4
+test	ログを成果物に上げる	2026-12-22T06:13:11.6865294Z with:
+test	ログを成果物に上げる	2026-12-22T06:13:11.6865504Z   name: test-log
+test	ログを成果物に上げる	2026-12-22T06:13:11.6865765Z   path: test.log
+test	ログを成果物に上げる	2026-12-22T06:13:11.6866001Z   if-no-files-found: ignore
+test	ログを成果物に上げる	2026-12-22T06:13:11.6866238Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-22T06:13:11.6866489Z   overwrite: false
+test	ログを成果物に上げる	2026-12-22T06:13:11.6866763Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-22T06:13:11.6867010Z env:
+test	ログを成果物に上げる	2026-12-22T06:13:11.6867234Z   LAYER: integration
+test	ログを成果物に上げる	2026-12-22T06:13:11.6868125Z   PATHS: tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mdmark-view.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mount-view.browser.test.ts tests/integration/lib/mount.browser.test.ts
+test	ログを成果物に上げる	2026-12-22T06:13:11.6869092Z   XDG_RUNTIME_DIR: /run/user/1001
+test	ログを成果物に上げる	2026-12-22T06:13:11.6869385Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	ログを成果物に上げる	2026-12-22T06:13:11.6869707Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-22T06:13:11.8107856Z (node:3386) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	ログを成果物に上げる	2026-12-22T06:13:11.8108806Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	ログを成果物に上げる	2026-12-22T06:13:11.8139412Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-22T06:13:11.8142527Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-22T06:13:11.8143084Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-22T06:13:12.2276667Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-22T06:13:12.2406965Z (node:3386) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	ログを成果物に上げる	2026-12-22T06:13:12.5760295Z Uploaded bytes 3384
+test	ログを成果物に上げる	2026-12-22T06:13:12.6690954Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-22T06:13:12.6691648Z SHA256 digest of uploaded artifact zip is 52809780736ca063af544aadf172e481e9bc9cb52eeafb0789cba4de925db80f
+test	ログを成果物に上げる	2026-12-22T06:13:12.6692506Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-22T06:13:13.0924126Z Artifact test-log.zip successfully finalized. Artifact ID 17517582264
+test	ログを成果物に上げる	2026-12-22T06:13:13.0925067Z Artifact test-log has been successfully uploaded! Final size is 3384 bytes. Artifact ID is 17517582264
+test	ログを成果物に上げる	2026-12-22T06:13:13.0931229Z Artifact download URL: https://github.com/shuhei1101/mdmark/actions/runs/50987633889/artifacts/17517582264
+test	Post Node をインストールする	﻿2026-12-22T06:13:13.1060127Z Post job cleanup.
+test	Post Node をインストールする	2026-12-22T06:13:13.1969271Z (node:3398) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Node をインストールする	2026-12-22T06:13:13.1970041Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Post ブランチを取得する	﻿2026-12-22T06:13:13.2194781Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-22T06:13:13.2844668Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-22T06:13:13.2873117Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-22T06:13:13.2896679Z Temporarily overriding HOME='/home/runner/work/_temp/bf1c8469-4bf2-4878-81f5-d547bd644f5c' before making global git config changes
+test	Post ブランチを取得する	2026-12-22T06:13:13.2897518Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-22T06:13:13.2899918Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	Post ブランチを取得する	2026-12-22T06:13:13.2927714Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-22T06:13:13.2950969Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-22T06:13:13.3154663Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-22T06:13:13.3172486Z http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T06:13:13.3179280Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T06:13:13.3202312Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-22T06:13:13.3395874Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-22T06:13:13.3419308Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-22T06:13:13.3711396Z Cleaning up orphan processes
+test	Complete job	2026-12-22T06:13:13.3961010Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+## 2. 手元で CPU に負荷をかけた 10 回の繰り返し（1 回ごとに、CPU を使い続けるプロセスを 24 個起動）
+
+$ npx vitest run --project integration-browser --reporter=verbose -t '^test_normal$' tests/integration/lib/mdmark-map.browser.test.ts
+## 1 15:12:13
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/index.js
+3:13:21 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-SCVKdl/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-SCVKdl/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 4039ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:12:32
+   Duration  52.72s (tests 84%, worker 15%, import 1%)
+
+ 15:13:23 up 1 day, 15:41,  0 user,  load average: 46.10, 27.89, 24.84
+## 2 15:13:23
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/index.js
+3:14:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-KIndxk/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-KIndxk/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 4567ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:13:49
+   Duration  51.77s (tests 89%, worker 10%)
+
+ 15:14:38 up 1 day, 15:42,  0 user,  load average: 51.99, 34.72, 27.54
+## 3 15:14:38
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:14 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/index.js
+3:15:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GYhPMi/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GYhPMi/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 6277ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:14:42
+   Duration  39.19s (tests 90%, worker 9%, import 1%)
+
+ 15:15:21 up 1 day, 15:43,  0 user,  load average: 50.31, 36.79, 28.59
+## 4 15:15:21
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:15:57 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/index.js
+3:16:01 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-y6DFqo/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-y6DFqo/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 6908ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:15:24
+   Duration  40.71s (tests 92%, worker 7%)
+
+ 15:16:04 up 1 day, 15:44,  0 user,  load average: 48.15, 38.20, 29.46
+## 5 15:16:04
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:41 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/index.js
+3:16:45 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-frnjms/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-frnjms/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 7748ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:16:07
+   Duration  42.49s (tests 91%, worker 8%)
+
+ 15:16:47 up 1 day, 15:44,  0 user,  load average: 46.25, 39.32, 30.30
+## 6 15:16:47
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:17:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:33 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/index.js
+3:17:34 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-szT6NI/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-szT6NI/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 3253ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:16:53
+   Duration  44.32s (tests 81%, worker 18%, import 1%)
+
+ 15:17:36 up 1 day, 15:45,  0 user,  load average: 53.10, 42.29, 31.79
+## 7 15:17:36
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:18 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/index.js
+3:18:19 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-6GbRr9/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-6GbRr9/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 3557ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:17:41
+   Duration  42.65s (tests 84%, worker 15%, import 1%)
+
+ 15:18:21 up 1 day, 15:46,  0 user,  load average: 54.36, 44.31, 33.03
+## 8 15:18:21
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/index.js
+3:19:09 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-zhFp0V/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-zhFp0V/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 3157ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:18:30
+   Duration  41.58s (tests 56%, worker 43%, import 1%)
+
+ 15:19:09 up 1 day, 15:47,  0 user,  load average: 51.00, 45.19, 33.93
+## 9 15:19:09
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:49 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/index.js
+3:19:52 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-GKjOWn/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-GKjOWn/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 4816ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:19:14
+   Duration  40.78s (tests 89%, worker 11%, import 1%)
+
+ 15:19:54 up 1 day, 15:48,  0 user,  load average: 50.09, 45.76, 34.66
+## 10 15:19:54
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-integration-test-map-element-wait-timeout
+
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...=="function",H4=e=>typeof e=="function",P4;var N4=e=>import(e),IM=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t},uM=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',K4;var V4=e=>import(e),G4=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+96 |  ${n}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+96 |  ${n}
+97 |  });
+98 |  ...l});m&&d.push(m)}return s9(d)};var a9="1.59.0",HM=e=>import(e),PM=e=>fetch(e,{method:"HEAD"}),Dl=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):t.textContent.replace(/\n$/,"")},Kp=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=wa({...
+100|  `)return;let A=document.createElement("span");return A.className="mdmark-code-break",S.replaceWith(A),A.append(S),A})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...erse())k()}};var a8="data-mdmark-drawn",Eg;var l8=e=>import(e),aA=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...].every(n=>typeof t[n]=="function"),uA=new Map,f8=e=>import(e),fA=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:36 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+106 |  `," ")),segmenter:n,engine:r}),a=sE(e),l=sE(t),d=g=>rE({list:e,item:o[g],number:a+g}),c=g=>rE({list:t,item:s[g],numbe...
+107 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+108 |  ...-theme-light",hA;var bA=Promise.resolve(),$g=0,x8=e=>import(e),_g=e=>U(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",R8=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+110 |  `),o=ko({markdown:r,config:e,index:t.index,docId:t.docId,references:t.references,aliases:t.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/index.js
+3:20:39 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-4EoJQd/dist/map.js
+2  |  `:Sa(e.children):xa(e)?Sa(e.children):Lt(e)?e.data:""}function cr(e){return Array.isArray(e)?e.map(cr).join(""):He(e)...
+3  |  `||C==="\f"||C==="\r"}function n(C){var T,E=C.exec(e.substring(g));if(E)return T=E[0],g+=T.length,T}for(var r=e.lengt...
+4  |  ...p>${a}${ld(t)}</p>${o}</div>`};var Kp="1.59.0",zp=e=>import(e),Up=e=>fetch(e,{method:"HEAD"}),Vp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},vs=({text:e,measure:t})=>Math...
+6  |  `).map(n=>t(n))),$s=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=Ve;return Math.ceil((n+e*t)*r)+a*2+16},Uh=({la...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-4EoJQd/dist/map.js
+ ✓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal 6891ms
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_diff_given
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_raw_and_wheel_enabled
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_unsupported_drawn_by_mermaid
+ ↓ |integration-browser (chromium)| tests/integration/lib/mdmark-map.browser.test.ts > test_normal_when_fill_given
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  15:19:57
+   Duration  48.07s (tests 86%, worker 12%, import 2%)
+
+ 15:20:43 up 1 day, 15:48,  0 user,  load average: 50.81, 46.64, 35.60
