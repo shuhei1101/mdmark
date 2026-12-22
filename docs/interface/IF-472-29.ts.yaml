@@ -47,6 +47,7 @@ tags:
   - name: topic:バージョン
     main: true
   - name: topic:api
+  - name: topic:cli
 constraints:
   - item: CSS のバージョン
     constraint: 配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ。CSS を読み込んでいないページでは変数が定義されず、値は空になる
