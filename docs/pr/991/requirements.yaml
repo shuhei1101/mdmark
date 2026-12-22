@@ -1,0 +1,15 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-77.yaml
+    impact: run_only
+    detail: エディタを切り替えた際と差分ビューを開いた際に、プレビューが切り替えた先の文書を描く流れが壊れないことを確認する。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: none
+    detail: 差分ビューから開く差分のプレビューは、エディタに追従せず、振る舞いが変わらない
+    depends_on: []
+scope_out:
+  - item: ほかの結合テストの fail 時の出力の追加
+    reason: 要望は test_normal_when_diff_modified_side の 1 件で、ほかのテストの fail は報告されていない
+    plan: none
