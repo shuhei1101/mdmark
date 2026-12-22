@@ -109,3 +109,6 @@ scope_out:
   - item: project-index の docs/guide/設定.md の nav の表（auto.group_by の行）にある、管理用の YAML の行の文書はグループ化しないという記載の修正
     reason: dev-docs の実装と説明が異なる。別のリポジトリの文書で、今回の要望に含まれない
     plan: shuhei1101/project-index#408
+  - item: mdmark check が、設定の map.kinds・map.lines の知らない色の名前と、map.packets の知らない値を検出しない不具合の修正
+    reason: IF-472-39 の制約「map の設定の点検」と Schema に実装が合わない。mdmark check の動作の変更は、今回の要望に含まれない
+    plan: '#1001'
