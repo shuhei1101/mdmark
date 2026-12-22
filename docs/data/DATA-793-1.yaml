@@ -41,7 +41,7 @@ fields:
   - key: columns[].filter.type
     title: 絞り込みの種類
     type: enum
-    description: '`select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める'
+    description: '`select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める。`rowProcessing` が `app` の表で省くと、`columns[].filter.options` を持つ列は `select`、持たない列は `text` にする'
     example: select
   - key: columns[].filter.match
     title: 配列の値の絞り込みの方法
@@ -62,7 +62,7 @@ fields:
     title: 行のデータ
     type: array
     required: true
-    description: 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く
+    description: 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く。`rowProcessing` が `app` の表では、アプリが並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行のみを指定する
   - key: rows[].key
     title: 行のキー
     type: string
@@ -161,7 +161,7 @@ fields:
   - key: columns[].sortable
     title: 並べ替え
     type: bool
-    description: '`false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`'
+    description: '`false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。`rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない'
     example: 'false'
   - key: columns[].verticalAlign
     title: 縦の位置
@@ -196,12 +196,12 @@ fields:
   - key: columns[].filter.options
     title: 選択肢の並び
     type: array
-    description: select の絞り込みのドロワーの選択肢の並び。文字列の配列。行の値に出る値のうちこの配列にある値をこの順で先に並べ、この配列に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値とこの配列の値は、値を文字にした値で照合する。この配列にあってどの行の値にも出ない値は選択肢に出さない。絞り込みの種類が `select` になる列（`columns[].filter.type` を省いて `select` になる列を含む）と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。省くと行に値が出る順に並べる
+    description: select の絞り込みのドロワーの選択肢の並び。文字列の配列。行の値に出る値のうちこの配列にある値をこの順で先に並べ、この配列に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値とこの配列の値は、値を文字にした値で照合する。この配列にあってどの行の値にも出ない値は選択肢に出さない。`rowProcessing` が `app` の表では、行の値を参照せずに、この配列の値を全てこの順で選択肢に出す。`app` の表で絞り込みの種類が `select` の列と `columns[].multiValue` が `true` の列は、`columns[].filter` を持つ場合にこの配列を必須とし、無ければ表の場所に誤りの通知を出す。絞り込みの種類が `select` になる列（`columns[].filter.type` を省いて `select` になる列を含む）と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。省くと行に値が出る順に並べる
     example: '["未着手", "停止中", "進行中", "完了"]'
   - key: columns[].sortOrder
     title: 値ごとの並べ替えの順
     type: object
-    description: 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows[]` の順のまま並べる。行の値とキーは、値を文字にした値で照合する。値が文字列の配列の列は、セルの値のうち最も小さい番号でその行の順を決め、どの値にも番号が無い行を番号の無い行にする。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、表の場所に誤りの通知を出す。`columns[].sortable` が `false` の列では参照しない。絞り込みの選択肢の並びには使用しない。省くと指定しない列と同じ比べ方で並べる
+    description: 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows[]` の順のまま並べる。行の値とキーは、値を文字にした値で照合する。値が文字列の配列の列は、セルの値のうち最も小さい番号でその行の順を決め、どの値にも番号が無い行を番号の無い行にする。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、表の場所に誤りの通知を出す。`columns[].sortable` が `false` の列では参照しない。絞り込みの選択肢の並びには使用しない。`rowProcessing` が `app` の表では参照しない。省くと指定しない列と同じ比べ方で並べる
     example: '{"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}'
   - key: columns[].sortOrder.{値}
     title: 値の並べ替えの順の番号
@@ -211,20 +211,35 @@ fields:
   - key: pageSize
     title: 1 ページの行数
     type: int
-    description: 1 ページに描く行の数。指定すると、絞り込み・並べ替えを適用した後の全行をこの行数で区切り、今のページ（`state.page`）の行だけを描き、表の下に件数と範囲・前へ・`{今} / {全}`・次へを配置する。件数の表示と集計は区切る前の全行で数える。1 以上の整数。省くと区切らずに全行を描き、表の下のページの操作を配置しない
+    description: 1 ページに描く行の数。指定すると、絞り込み・並べ替えを適用した後の全行をこの行数で区切り、今のページ（`state.page`）の行だけを描き、表の下に件数と範囲・前へ・`{今} / {全}`・次へを配置する。件数の表示と集計は区切る前の全行で数える。1 以上の整数。`rowProcessing` が `app` の表では、行を区切らず、範囲と全ページ数の計算のみに使用する。省くと区切らずに全行を描き、表の下のページの操作を配置しない
     example: '50'
   - key: state.page
     title: 今のページ
     type: int
-    description: 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。行のデータ（`rows`）を指定し直したときは 1 に戻さず、全ページ数を超える場合だけ最後のページに合わせる。省くと 1
+    description: 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。行のデータ（`rows`）を指定し直したときは 1 に戻さず、全ページ数を超える場合だけ最後のページに合わせる（`rowProcessing` が `app` の表では、全体の件数（`totalRows`）が減って超えた場合も同じ）。省くと 1
     example: '3'
+  - key: rowProcessing
+    title: 行の処理の担当
+    type: enum
+    description: 並べ替え・絞り込み・ページ分けの担当。`element`（表の部品が `rows[]` の全ての行を処理する）/ `app`（アプリが済ませた 1 ページ分の行を `rows[]` に指定する）。`app` の表は、`rows[]` を指定した順で全て描き、利用者の操作では行の順と表示を変えずに状態を通知する。`app` の表は、列の並べ替えの可否・絞り込みの種類・値が文字列の配列の列を、行のデータによらず列の定義のみで決める。ほかの値は受け付けず、表の場所に誤りの通知を出す。省くと `element`
+    example: app
+  - key: totalRows
+    title: 全体の件数
+    type: int
+    description: 絞り込みを適用した後の、全てのページの行の数。0 以上の整数。`rowProcessing` が `app` の表では必須で、件数・範囲・全ページ数をこの値と `pageSize` から計算する。無い場合と 0 以上の整数でない場合は、表の場所に誤りの通知を出す。`rowProcessing` が `element` の表では参照しない
+    example: '1280'
+  - key: columns[].multiValue
+    title: 複数の値を持つ列
+    type: bool
+    description: '`true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'
     retention: アプリが指定し直すか、要素がページから削除されるまで
     deletion: mdmark は保存しない。アプリが自分の保存先で持つ
   - key: rows[]
-    growth: アプリの一覧の件数。〜数千件
+    growth: アプリの一覧の件数。〜数千件。`rowProcessing` が `app` の表は 1 ページ分
     retention: 全体と同じ
     deletion: アプリが行のデータを指定し直すと入れ替わる
 usage:
@@ -237,11 +252,21 @@ usage:
       - state
       - editCaret
       - pageSize
+      - rowProcessing
+      - totalRows
 notes:
-  セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
+  セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。`rowProcessing` が `element` の表の並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
   行のキーの検査: 行の追加の入力行で入力した行のキーの検査（`validateKey`）は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める
   状態の通知: 状態が変わったときのイベントの名前と `detail` の構造は、インターフェース定義設計で決める。`detail` は `state` と同じキーと構造にする
 decisions:
   - D-869
 refs:
   - DATA-472-25#
+tags:
+  - name: topic:表
+    main: true
+  - name: topic:テーブル
+  - name: topic:部品
+  - name: topic:ページネーション
+  - name: topic:状態
+  - name: tool:javascript
