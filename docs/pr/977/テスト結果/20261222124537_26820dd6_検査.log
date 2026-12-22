@@ -1,0 +1,76 @@
+# 検査コマンドの直接実行（作業 PR の worktree の直下）
+$ printf 'rule: ./README.md\npaths: ["**/*.md"]\n' | rule-inject-validate-entry --index rules.yaml
+[]
+
+exit 0
+$ printf 'rule: ./docs/rule/not-exist.md\npaths: ["**/*.md"]\n' | rule-inject-validate-entry --index rules.yaml
+[{"path": "rule", "rule": "/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-docs-rule-index-delivery/docs/rule/not-exist.md"}]
+
+exit 0
+
+# worktree の rules.yaml に README.md を指すエントリを 1 件一時的に配置して実行し、実行の後に rules: [] へ戻した
+## search_docs（kind: rule_index・view: full）
+mdmark: 該当 1 件・返却した 1 件
+
+<document path="/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-docs-rule-index-delivery/rules.yaml" scope="section">
+- id: rules.yaml#0
+- kind: rule_index
+- name: rules.yaml#0
+- description: 
+- chars: 39
+- version: 116e3b
+
+rule: ./README.md
+paths:
+  - '**/*.md'
+</document>
+
+## write_docs（dry_run）update rules.yaml#0 set rule: ./CLAUDE.md
+{
+  "applied": false,
+  "results": [
+    {
+      "index": 0,
+      "id": "rules.yaml#0",
+      "status": "updated",
+      "version": "0ede46",
+      "diff": "- rule: ./README.md\n+ rule: ./CLAUDE.md"
+    }
+  ]
+}
+
+## write_docs（dry_run）update rules.yaml#0 set rule: ./docs/rule/not-exist.md
+ValidationFailedError: 検査に通らない操作があります: 1 件
+violations:
+- index: 0
+  path: operations[0].rule
+  rule: 'rule_index_entry: /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-docs-rule-index-delivery/docs/rule/not-exist.md'
+- 違反を修正してから再実行してください
+
+# 管理の MCP の check_project（develop の worktree と作業 PR の worktree の結果の差分。左が develop）
+1c1
+< /home/shuhei2441/repo/mdmark/.claude/worktrees/develop（登録済み: mdmark）
+---
+> /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-docs-rule-index-delivery（登録済み: mdmark-pr977）
+12c12
+< 索引の同期: metadata の列の欠け 9 件、管理用の YAML に無いファイル 41 件、どの文書にも該当しない関連 1 件、型に合わない共通のキー 2 件
+---
+> 索引の同期: metadata の列の欠け 9 件、管理用の YAML に無いファイル 42 件、どの文書にも該当しない関連 1 件、型に合わない共通のキー 2 件
+27a28
+> - unindexed_files: files_pr: docs/pr/977/要件.mark.md
+62d62
+< - unindexed_files: vscode: vscode/tests/value-at.ts
+
+# 作業 PR の worktree の結果の先頭
+/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-docs-rule-index-delivery（登録済み: mdmark-pr977）
+設定のバージョン: 3（current）
+違反: なし
+エイリアスのスキーマ: v0.3.0
+無いパス: 6 件
+- docs/agent/*.yaml
+- docs/launch/*.yaml
+- docs/llm-call/*.yaml
+- docs/evaluation/**/*.yaml
+- docs/evaluation/**/criteria/*.yaml
+- docs/evaluation/**/cases/*.yaml
+索引の同期: metadata の列の欠け 9 件、管理用の YAML に無いファイル 42 件、どの文書にも該当しない関連 1 件、型に合わない共通のキー 2 件

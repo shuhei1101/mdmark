@@ -5686,6 +5686,18 @@ files:
   tags:
   - topic:pr
   - pr:971
+- path: 977/README.md
+  name: 'PR #977 目次と概要'
+  description: 'PR #977「project-index.yaml でルール索引を配信し、索引のエントリの検査を validators に追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:977
+- path: 977/要件.mark.md
+  name: 'PR #977 要件と変更箇所の由来'
+  description: 'PR #977「project-index.yaml でルール索引を配信し、索引のエントリの検査を validators に追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:977
 - path: 979/README.md
   name: 'PR #979 目次と概要'
   description: 'PR #979「表を既定で本文の幅に収め、変えた列の幅を保ち、表のカスタム要素が 1 ページ分の行のみを受け取れるようにする（移行スクリプトのパスの修正を含む）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'

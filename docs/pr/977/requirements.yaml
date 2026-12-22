@@ -1,0 +1,35 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: ルール索引を配信する行 rule_index とエントリの検査 rule_index_entry を追加し、direct_commit.kinds に rule_index を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T03:45:23.435690+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: project-index.yaml のエントリの contents に、文書の書き込みの検査を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T03:45:23.435690+00:00'
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 環境構築に、索引の検査コマンド rule-inject-validate-entry の確認と、無い端末での用意の手順を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T03:45:23.435690+00:00'
+  - page: files.yaml
+    new: false
+    change: project-index.yaml の行の description に文書の書き込みの検査を、tags に tool:rule-inject を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T03:45:23.435690+00:00'
+scope_out:
+  - item: nav（画面のタブとサイドバー）へのルール索引の項目の追加
+    reason: 要望に含まれず、rules.yaml にエントリが無いため並べる文書が無い
+    plan: none
+  - item: write_docs の create によるルール索引のエントリの追加
+    reason: project-index の不具合で断られる。shuhei1101/project-index#402 で扱うため、このリポジトリでは対応しない
+    plan: none
+  - item: nav のタブ「コード」「用語集」の規約への準拠
+    reason: 規約『開発ドキュメントのナビゲーション』の tab-02（タブは 5 つのみ）から逸脱しているが、今回の要望に含まれない
+    plan: '#980'

@@ -1,0 +1,19 @@
+前提確認: failed
+期限までに公開を確認できません（v0.16.0 の push の実行が無い）
+（終了コード 1。v0.16.0 のタグがまだ無い、master へ入る前の前提）
+
+--- 以下は、公開の確認（wait_published）だけを成功に置き換えた一時のコピーの dry-run。Issue とコメントは本物を参照した
+公開の実行: （v0.16.0 の公開の後の実行の URL）
+前提確認: ok
+追記するブロック:
+
+------
+
+trusted publisher は作り直し済みで、v0.16.0 の公開が成功した。
+
+（shuhei1101 の[反映作業の依頼](https://github.com/shuhei1101/mdmark/pull/977#issuecomment-7936011352)による回答。PR #977 の反映作業が投稿した）
+
+確認事項への返信: changed
+担当者の解除: changed
+議論中のラベルの解除: changed
+（終了コード 0）
