@@ -80,24 +80,10 @@ import {
   TIMELINE_DATA as MAP_TIMELINE_DATA,
   mapRange,
 } from "../../unit/helpers/map.ts";
-import { stripSourceLine } from "../../unit/helpers/source-line.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
 import { preloadParts } from "../part-modules.ts";
-import {
-  ALIAS_EXPECTED_HTML,
-  ALIAS_MARKDOWN,
-  ALIASES,
-  AVOID_DOC_ID,
-  AVOID_EXPECTED_HTML,
-  AVOID_INDEX,
-  AVOID_MARKDOWN,
-  DOC_ID,
-  EXPECTED_HTML,
-  INDEX,
-  MARKDOWN,
-  REFERENCES,
-} from "./index-render.ts";
+import { ALIASES, AVOID_DOC_ID, AVOID_INDEX } from "./index-render.ts";
 
 type Built = typeof IndexModule;
 
@@ -4096,30 +4082,6 @@ const tipOfTerm = (term: Element): HTMLElement => {
   ) as HTMLElement;
 };
 
-// ブラウザで配布物の render を呼んでも、やめた言い方つきの出力が固定値と等しい（正常系）
-test("test_normal_when_avoided_term_in_browser", async () => {
-  // 準備
-  const { render } = await loadBuilt();
-  // 実行
-  const html = render({
-    markdown: AVOID_MARKDOWN,
-    index: AVOID_INDEX,
-    docId: AVOID_DOC_ID,
-  });
-  // 検証
-  expect(stripSourceLine(html)).toBe(AVOID_EXPECTED_HTML);
-});
-
-// ブラウザで配布物の render を呼んでも、エイリアスつきの出力が固定値と等しい（正常系）
-test("test_normal_when_aliases_in_browser", async () => {
-  // 準備
-  const { render } = await loadBuilt();
-  // 実行
-  const html = render({ markdown: ALIAS_MARKDOWN, aliases: ALIASES });
-  // 検証
-  expect(stripSourceLine(html)).toBe(ALIAS_EXPECTED_HTML);
-});
-
 // 描く文書とほかの文書の用語集の表のやめた言い方にマーカーを付け、索引の用語を先に代わりの用語にする（正常系）
 test("test_normal_when_glossary_avoid_column", async () => {
   // 準備
@@ -4288,21 +4250,6 @@ test("test_normal_when_backlinks", async () => {
     "API:../api.md",
     "使用方法:../使い方/guide.md",
   ]);
-});
-
-// ブラウザで配布物の render を呼んでも、索引つきの出力が固定値と等しい（正常系）
-test("test_normal_when_index_in_browser", async () => {
-  // 準備
-  const { render } = await loadBuilt();
-  // 実行
-  const html = render({
-    markdown: MARKDOWN,
-    index: INDEX,
-    docId: DOC_ID,
-    references: REFERENCES,
-  });
-  // 検証
-  expect(stripSourceLine(html)).toBe(EXPECTED_HTML);
 });
 
 /** ノード 12 個を横につなぎ、6 つ目から 4 つの分岐を縦に並べ、描くと幅が 1100px を超える flowchart の mermaid のコードブロック */

@@ -1,0 +1,339 @@
+# 一時リポジトリで、git を代役に差し替えて実行（commit caf999ce）
+# 修正後のコピーは、git の打ち切りの秒数のみを 30 秒から 8 秒（mdmark の読み込み先の固定）・1 秒（公開関数の呼び出しの書き換え）に短縮した
+# ls-remote（場面 4 を除く）と npm の registry は実際の応答
+
+## 1. 正常時（修正前のスクリプトと出力・終了コードを比較）
+
+$ mdmark の読み込み先の固定/疎通確認.py （正常）
+対象のリポジトリ: ok（{一時リポジトリ}）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py --dry-run（正常）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+--- index.html
++++ index.html
+@@ -1,4 +1,4 @@
+ <script type="module">
+-import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/mdmark.js";
++import { mount } from "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.16.0/dist/mdmark.js";
+ mount(document.body, "# a");
+ </script>
+--- /dev/null
++++ mdmark-version.ini
+@@ -0,0 +1 @@
++v0.16.0
+読み込み先の固定: changed（2 ファイル）
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py （正常）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+--- index.html
++++ index.html
+@@ -1,4 +1,4 @@
+ <script type="module">
+-import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/mdmark.js";
++import { mount } from "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.16.0/dist/mdmark.js";
+ mount(document.body, "# a");
+ </script>
+--- /dev/null
++++ mdmark-version.ini
+@@ -0,0 +1 @@
++v0.16.0
+読み込み先の固定: changed（2 ファイル）
+（終了コード 0・作業ツリーの変更 2 件）
+
+$ mdmark の読み込み先の固定/確認.py （正常）
+mdmark-version.ini: None
+準拠バージョン: failed
+index.html:2: import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/mdmark.js";
+mdmark の参照: failed（1 行）
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/疎通確認.py （正常）
+対象のリポジトリ: ok（{一時リポジトリ}）
+ファイルの読み取り: ok
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py --dry-run（正常）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+index.html:3: mount(document.body, "# a");
+位置引数の呼び出し: missing（1 行。一覧の行をオブジェクト 1 つの引数へ書き換える）
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py （正常）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+index.html:3: mount(document.body, "# a");
+位置引数の呼び出し: missing（1 行。一覧の行をオブジェクト 1 つの引数へ書き換える）
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/確認.py （正常）
+index.html:3: mount(document.body, "# a");
+位置引数の呼び出し: failed（1 行）
+（終了コード 1・作業ツリーの変更 0 件）
+
+修正前との差分: 0 行
+
+## 2. 失敗・時間切れ
+
+$ mdmark の読み込み先の固定/疎通確認.py （ls-files の失敗）
+対象のリポジトリ: ok（{一時リポジトリ}）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py --dry-run（ls-files の失敗）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+計画: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py （ls-files の失敗）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+計画: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/確認.py （ls-files の失敗）
+mdmark-version.ini: None
+準拠バージョン: failed
+mdmark の参照: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/疎通確認.py （ls-files の失敗）
+対象のリポジトリ: ok（{一時リポジトリ}）
+ファイルの読み取り: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py --dry-run（ls-files の失敗）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py （ls-files の失敗）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/確認.py （ls-files の失敗）
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/疎通確認.py （ls-files の時間切れ）
+対象のリポジトリ: ok（{一時リポジトリ}）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py --dry-run（ls-files の時間切れ）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+計画: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py （ls-files の時間切れ）
+前提確認: ok（{一時リポジトリ}・v0.16.0）
+計画: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/確認.py （ls-files の時間切れ）
+mdmark-version.ini: None
+準拠バージョン: failed
+mdmark の参照: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/疎通確認.py （ls-files の時間切れ）
+対象のリポジトリ: ok（{一時リポジトリ}）
+ファイルの読み取り: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py --dry-run（ls-files の時間切れ）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py （ls-files の時間切れ）
+前提確認: ok（{一時リポジトリ}）
+対象の公開関数: mount, mountView, mountComments, render, renderForMount, setPartModuleLoader, toPureMarkdown
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/確認.py （ls-files の時間切れ）
+位置引数の呼び出し: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+Command '['git', '-C', '{一時リポジトリ}', 'ls-files', '-z']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/疎通確認.py （rev-parse の時間切れ）
+対象のリポジトリ: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py --dry-run（rev-parse の時間切れ）
+前提確認: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/実行.py （rev-parse の時間切れ）
+前提確認: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/確認.py （rev-parse の時間切れ）
+対象のリポジトリ: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/疎通確認.py （rev-parse の時間切れ）
+対象のリポジトリ: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py --dry-run（rev-parse の時間切れ）
+前提確認: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/実行.py （rev-parse の時間切れ）
+前提確認: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ 公開関数の呼び出しの書き換え/確認.py （rev-parse の時間切れ）
+対象のリポジトリ: failed
+リポジトリを確認できません: {一時リポジトリ}
+git -C {一時リポジトリ} rev-parse --show-toplevel
+Command '['git', '-C', '{一時リポジトリ}', 'rev-parse', '--show-toplevel']' timed out after 1 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+## 3. mdmark-version.ini が最新のタグと一致し、参照がほかのバージョンを指す場合の確認
+
+$ mdmark の読み込み先の固定/確認.py （修正前・ls-files の失敗）
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+（終了コード 0・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/確認.py （修正後・ls-files の失敗）
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+mdmark の参照: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+$ mdmark の読み込み先の固定/確認.py （修正後・2 回目の ls-files のみ失敗）
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+index.html:2: import { mount } from "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@0.15.0/dist/mdmark.js";
+mdmark の参照: failed（1 行）
+手作業で判断する参照（commit の ID・integrity）: failed
+Git が追跡しているファイルを取得できません: {一時リポジトリ}
+git -C {一時リポジトリ} ls-files -z
+fatal: 代役の失敗
+
+（終了コード 1・作業ツリーの変更 0 件）
+
+## 4. ls-remote の再試行
+
+$ mdmark の読み込み先の固定/疎通確認.py （2 回の時間切れの後に成功）
+対象のリポジトリ: ok（{一時リポジトリ}）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+（終了コード 0・作業ツリーの変更 0 件）
+
+ls-remote の呼び出し: 3 回
+
+$ mdmark の読み込み先の固定/疎通確認.py （時間切れが続く）
+対象のリポジトリ: ok（{一時リポジトリ}）
+mdmark のタグ: failed
+git ls-remote --tags --refs -- https://github.com/shuhei1101/mdmark.git refs/tags/v*
+Command '['git', 'ls-remote', '--tags', '--refs', '--', 'https://github.com/shuhei1101/mdmark.git', 'refs/tags/v*']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+ls-remote の呼び出し: 3 回
+
+$ mdmark の読み込み先の固定/実行.py （時間切れが続く）
+前提確認: failed
+git ls-remote --tags --refs -- https://github.com/shuhei1101/mdmark.git refs/tags/v*
+Command '['git', 'ls-remote', '--tags', '--refs', '--', 'https://github.com/shuhei1101/mdmark.git', 'refs/tags/v*']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+ls-remote の呼び出し: 3 回
+
+$ mdmark の読み込み先の固定/確認.py （時間切れが続く）
+mdmark のタグ: failed
+git ls-remote --tags --refs -- https://github.com/shuhei1101/mdmark.git refs/tags/v*
+Command '['git', 'ls-remote', '--tags', '--refs', '--', 'https://github.com/shuhei1101/mdmark.git', 'refs/tags/v*']' timed out after 8 seconds
+（終了コード 1・作業ツリーの変更 0 件）
+
+ls-remote の呼び出し: 3 回
+

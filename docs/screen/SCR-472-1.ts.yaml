@@ -8,7 +8,7 @@ elements:
     id: editor-title-open-preview
     kind: button
     position: Markdown のエディタのタイトル
-    description: '`contributes.menus.editor/title` のボタン。アイコンは VS Code の `$(open-preview)`、ポインターを合わせるとコマンドの表示名を出す'
+    description: '`contributes.menus.editor/title` の `navigation` グループのボタン。アイコンは VS Code の `$(open-preview)`、ポインターを合わせるとコマンドの表示名を出す'
     visible_when: '`editorLangId == markdown`'
     action_ref: IF-472-22#
     status: planned
@@ -21,7 +21,7 @@ elements:
     id: command-titles
     kind: label
     position: コマンドパレット
-    description: '`contributes.commands` の `category` を `mdmark`、`title` を次にする。`mdmark.openPreviewToSide`: プレビューを横に開く（既定のショートカット `Shift+Alt+D`、Mac は `Shift+Option+D`）・`mdmark.openPreview`: プレビューを開く・`mdmark.refreshPreview`: プレビューをリロード・`mdmark.openConfig`: 設定ファイルを開く・`mdmark.openSettings`: 設定を開く・`mdmark.exportHtml`: HTML に書き出す・`mdmark.openInBrowser`: ブラウザで開く・`mdmark.printToPdf`: PDF に印刷・`mdmark.preview.zoomIn`: プレビューを拡大・`mdmark.preview.zoomOut`: プレビューを縮小・`mdmark.preview.zoomReset`: プレビューの倍率を戻す（ショートカットはインターフェース定義『プレビューを拡大・縮小する』の制約「ショートカット」）'
+    description: '`contributes.commands` の `category` を `mdmark`、`title` を次にする。`mdmark.openPreviewToSide`: プレビューを横に開く（既定のショートカット `Shift+Alt+D`、Mac は `Shift+Option+D`。`when` は `editorLangId == markdown`）・`mdmark.openPreview`: プレビューを開く・`mdmark.refreshPreview`: プレビューをリロード・`mdmark.openConfig`: 設定ファイルを開く・`mdmark.openSettings`: 設定を開く・`mdmark.exportHtml`: HTML に書き出す・`mdmark.openInBrowser`: ブラウザで開く・`mdmark.printToPdf`: PDF に印刷・`mdmark.preview.zoomIn`: プレビューを拡大・`mdmark.preview.zoomOut`: プレビューを縮小・`mdmark.preview.zoomReset`: プレビューの倍率を戻す（ショートカットはインターフェース定義『プレビューを拡大・縮小する』の制約「ショートカット」）'
     label: 'mdmark: {title}'
     visible_when: '`mdmark.refreshPreview` は mdmark のプレビューが開いているとき。`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` は mdmark のパネル（差分のパネルを含む）が開いているとき（`mdmark.previewOpen`）。他は `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるとき（`mdmark.openConfig`・`mdmark.openSettings` は常時）'
     refs:
@@ -125,7 +125,7 @@ elements:
     id: editor-title-open-settings
     kind: button
     position: mdmark のプレビューのエディタのタイトル
-    description: '`contributes.menus.editor/title` のボタン。アイコンは VS Code の `$(gear)`、ポインターを合わせるとコマンドの表示名を出し、スクリーンリーダー向けの名前もコマンドの表示名になる。キーボードで押せる（VS Code のエディタのタイトルのボタンのまま）'
+    description: '`contributes.menus.editor/title` の `navigation` グループのボタン。アイコンは VS Code の `$(gear)`、ポインターを合わせるとコマンドの表示名を出し、スクリーンリーダー向けの名前もコマンドの表示名になる。キーボードで押せる（VS Code のエディタのタイトルのボタンのまま）'
     visible_when: mdmark のプレビューのパネルがアクティブなとき（`activeWebviewPanelId`）
     action: VS Code の設定画面を mdmark の項目に絞って開く
     action_ref: IF-472-24#
@@ -168,3 +168,4 @@ tags:
     main: true
   - name: topic:コマンド
   - name: topic:通知
+test_file: vscode/tests/integration/commands.test.ts

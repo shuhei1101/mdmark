@@ -1,0 +1,108 @@
+id: IF-989-1
+visibility: internal
+title: ブラウザで文書をHTML文字列にする
+lead: 利用側のページが、ブラウザで Markdown を HTML 文字列にする。引数・戻り値・制約は Node で呼ぶ場合と同じで、同じ引数には Node と同じ文字列を返却する。
+entry:
+  kind: operation
+  value: ブラウザで読み込んだ配布物の `render({ markdown, … })`（配布物 `dist/index.js` の公開関数）
+idempotent: true
+side_effects: なし（外部ライブラリも読み込まない）
+response:
+  - name: '-'
+    type: string
+    description: 本文の HTML 文字列
+exceptions:
+  - name: なし（正常終了）
+    condition: 常に HTML 文字列を返却する
+constraints:
+  - item: 実行環境による違い
+    constraint: ブラウザと Node のどちらでも同じ文字列を返却する。DOM に頼らない
+    decided_by: IF-472-34#response_notes
+flows:
+  - name: 正常系（索引と参照の表）
+    summary: 索引と参照の表を指定した文書を、Node と同じ HTML 文字列にする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: ビルドした配布物を Chromium で読み込んだページ
+      - name: 引数
+        description: 『文書をHTML文字列にする』の「正常系（索引と参照の表）」と同じ `markdown`・`index`・`docId`・`references`
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: render({ markdown, index, docId, references })
+        M-->>P: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+    test: test_normal_when_index
+    refs:
+      - IF-472-34#flows[正常系（索引と参照の表）]
+  - name: 正常系（やめた言い方）
+    summary: やめた言い方が出る文書を、Node と同じ HTML 文字列にする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（索引と参照の表）と同じ
+      - name: 引数
+        description: 『文書をHTML文字列にする』の「正常系（やめた言い方）」と同じ `markdown`・`index`・`docId`
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: render({ markdown, index, docId })
+        M-->>P: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+    test: test_normal_when_avoided_term
+    refs:
+      - IF-472-34#flows[正常系（やめた言い方）]
+  - name: 正常系（エイリアス）
+    summary: エイリアスを指定した文書を、Node と同じ HTML 文字列にする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（索引と参照の表）と同じ
+      - name: 引数
+        description: 『文書をHTML文字列にする』の「正常系（エイリアス）」と同じ `markdown`・`aliases`
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: render({ markdown, aliases })
+        M-->>P: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+    test: test_normal_when_aliases
+    refs:
+      - IF-472-34#flows[正常系（エイリアス）]
+refs:
+  - IF-472-34#
+test_file: tests/integration/lib/render.browser.test.ts
+tags:
+  - name: topic:api
+    main: true
+  - name: tool:html
+  - name: action:描画
+  - name: topic:ブラウザ

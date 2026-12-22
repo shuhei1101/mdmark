@@ -357,7 +357,7 @@ flows:
       - '`ワークスペース` と `公開関数` が class `mdmark-term` の要素で、その隣に意味 `話し合いの記録を配置するフォルダ` と関連文書 `API` を持つ要素がある'
       - 文字列の末尾に、タイトル `関連文書` の一覧がある
       - 文字列に `script` 要素とマーカーの文字（`<!--`）が無い
-      - Node とブラウザで同じ文字列を返却する。期待する HTML 文字列をテストの固定値にし、Node の `render` と、ブラウザ（Chromium）で配布物の `render` を呼んだ結果がどちらもその値と等しい
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、テストの固定値の HTML 文字列と等しい
     test: test_normal_when_index
   - name: 正常系（図の部品）
     summary: 図の部品の定義から、タイトル・図・凡例を持つ図を描き、定義の JSON と文書のスクリプトを出さない
@@ -986,7 +986,7 @@ flows:
       - '`ワークスペース` が class `mdmark-term` の要素で、その隣に「用語」の意味 `話し合いの記録を配置するフォルダ` を持つ要素がある'
       - '`作業場` が class `mdmark-term mdmark-term-avoided` の要素で、その隣に「代わりの用語」の `ワークスペース` と意味を持つ要素がある'
       - 文字列に `script` 要素が無い
-      - Node とブラウザで同じ文字列を返却する。期待する HTML 文字列をテストの固定値にし、Node の `render` と、ブラウザ（Chromium）で配布物の `render` を呼んだ結果がどちらもその値と等しい
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、テストの固定値の HTML 文字列と等しい
     test: test_normal_when_avoided_term
   - name: 正常系（コードブロックのラベル）
     summary: 情報文字列の `言語:ファイル名` を言語とファイル名に分け、全てのコードブロックを帯で囲んで左端に言語とファイル名のラベルを配置する
@@ -1130,7 +1130,7 @@ flows:
       - '`ワークスペース` が class `mdmark-term` の要素で、その隣に「用語」と `話し合いの記録を配置するフォルダ` を持つ `role="tooltip"` の要素がある'
       - '`単体テスト` が class `mdmark-term` の要素で、その隣のツールチップに「コマンド」と `code` 要素の `npm run test:unit` と `type="button"` の `コピー` のボタンがある'
       - 文字列に `script` 要素とマーカーの文字（`<!--`）が無い
-      - Node とブラウザで同じ文字列を返却する
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、テストの固定値の HTML 文字列と等しい
     test: test_normal_when_aliases
     refs:
       - SC-472-57#scenarios[正常シナリオ（エイリアスを指定する）]
@@ -3498,6 +3498,88 @@ flows:
     refs:
       - SC-928-1#scenarios[異常シナリオ（文が 2 つでない）]
       - SC-928-1#scenarios[異常シナリオ（知らない見せ方）]
+  - name: 正常系（図の部品の機能を解除する）
+    summary: 文書のマーカーで `diagrams` をオフにすると、図のマーカーのみを取り除き、定義を `json` のコードブロックのまま返却する
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 機能を解除した Markdown
+        description: '先頭に `<!-- features: {"diagrams": false} -->` を持ち、`<!-- chart -->` 〜 `<!-- /chart -->` にグラフの定義を配置した文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: features のマーカーで図の部品をオフにする
+        M-->>C: コードブロックを持つ HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 言語 `json` のコードブロック（class `language-json`）がある
+      - '`figure.mdmark-diagram` が無い'
+      - 文字列にマーカーの文字（`<!--`）が無い
+    test: test_normal_when_diagram_feature_disabled
+  - name: 正常系（図の部品と生の svg・button）
+    summary: 図の部品が出力した `hidden` を残し、文書に記載した生の `svg`・`button` を取り除く
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 図の部品と生の要素を持つ Markdown
+        description: '`<!-- chart -->` 〜 `<!-- /chart -->` にグラフの定義を配置し、その後に `<svg width="10"><text>生の文字</text></svg>` と `<button>生のボタン</button>` を持つ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: 図の部品を描き、許可していない要素を取り除く
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`role="tooltip"` と `hidden` を持つ要素がある'
+      - 文字列に `生の文字` と `生のボタン` が無い
+    test: test_normal_when_diagram_sanitized
+  - name: 正常系（範囲で記載した拡張のマーカー）
+    summary: 範囲で記載した拡張のマーカーをマーカーの場所の要素に置き換えて定義の JSON を出力に残さず、`json` のコードブロックが 2 つある範囲は記載の警告にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ。`registerExtension` で `directive` が `plan` の拡張を登録する
+      - name: 拡張のマーカーの範囲を持つ Markdown
+        description: '`<!-- plan -->` 〜 `<!-- /plan -->` に `{"title": "段取り"}` の `json` のコードブロックを 1 つ配置した範囲と、`json` のコードブロックを 2 つ配置した範囲を並べた文書'
+      - name: Mock
+        description: 拡張の `load` は、呼ばれた回数を数える関数に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: registerExtension({ name, directive, load })
+        C->>M: render({ markdown })
+        M->>M: 1 つ目の範囲をマーカーの場所の要素に、2 つ目の範囲を記載の警告に置き換える
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`data-mdmark-slot` が `plan` の要素がある'
+      - 文字列に `段取り` が無い
+      - class `mdmark-syntax-warning` の要素があり、`json のコードブロックが 2 つあります` を持つ
+      - '`load` が 1 回も呼ばれていない'
+    test: test_normal_when_extension_definition
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
