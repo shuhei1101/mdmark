@@ -70,7 +70,7 @@ fail した[全件実行](https://github.com/shuhei1101/mdmark/actions/runs/5099
 | 1 回目の全件実行 | `test_error_when_switch_fails` | 失敗した後に、前の HTML が読み込み直されて `b.md` を描いた。下の説明の拡張機能の修正の後は、同じワークスペースの文書では読み込み直しが起きず、`b.md` の `render` は 0 回になる。やり直しは HTML の `<base>` と新しい HTML の `ready` で確認する |
 | 2 回目の繰り返し（`1.141.0` の 40 回のうち 1 回） | `test_normal_when_diff_modified_side` の `inspect の応答が来ない` | 下の説明のとおり、拡張機能を修正した |
 | レビューの指摘の修正中の手元の実行（1 回） | `test_normal_when_editor_switched` の `0 行に戻らない` | テストの補助関数 `revealAtTop` が、スクロールが始まる前の位置を止まった位置とみなしていた。始まるまで待つようにした |
-| レビューの指摘の修正中の全件実行（`2b68346b` で 2 回） | クリックを使うテスト 4 件と 3 件 | `injectClickRelay` の共通化で、クリックの中継のスクリプトがテストのファイルの数だけ重なって入った。差し替える前の setter を使う形に戻した |
+| レビューの指摘の修正中の全件実行（`2b68346b` で 2 回） | 2 回とも、クリックを使用する同じテスト 4 件 | `injectClickRelay` の共通化で、クリックの中継のスクリプトがテストのファイルの数だけ重なって入った。差し替える前の setter を使う形に戻した |
 
 拡張機能は、切り替えの初めに `localResourceRoots` を設定し、設定ファイルなどの読み込みを待ってから HTML を入れていた。
 VS Code は `localResourceRoots` の値が変わると、今の HTML を読み込み直す。
