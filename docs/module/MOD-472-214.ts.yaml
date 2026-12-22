@@ -67,6 +67,11 @@ constants:
     refs:
       - IF-472-34#constraints[埋め込んだ HTML]
     status: planned
+  - name: DATA_IMAGE_PATTERN
+    title: '画像に許可する data: URL'
+    container: src/render/sanitize.ts
+    summary: 画像の `src` と動画の `poster` に許可する `data:` URL の構造。画像の種類と base64 と、配色ごとの画像のフラグメントのみを許可する。`createParser` も同じ値を使用する
+    value: /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]*(?:#only-(?:light|dark))?$/
 functions:
   - name: sanitize
     title: 許可していないものを落とす
@@ -323,3 +328,4 @@ tags:
   - name: tool:markdown-it
   - name: action:描画
   - name: topic:部品
+  - name: topic:画像

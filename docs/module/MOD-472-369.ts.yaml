@@ -12,7 +12,7 @@ functions:
     summary: 決めたバージョンの jsDelivr の `dist/index.js` を拡張機能の保存先に保存して読み込み、`renderForMount` を返却する
     scope: public
     is_async: true
-    side_effects: バージョンが `v{X}.{Y}.{Z}` のときは `storageDir` の `dist/{バージョン}/index.js` に書き込む（無いときだけ）。それ以外（`develop`）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` を削除する
+    side_effects: バージョンがリリースバージョン（`{X}.{Y}.{Z}`）の場合は `storageDir` の `dist/{バージョン}/index.js` に書き込む（無い場合のみ）。それ以外（`develop` の `{X}.{Y}.{Z}-develop.g{短縮 SHA}` などのプレリリース）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` と、`dist/` のほかのフォルダのうち名前がリリースバージョンでないものを削除する
     args:
       - name: options
         type: '{ version: string; storageDir: string; distBase: string; fetchText?: (url: string) => Promise<string> }'
@@ -22,17 +22,21 @@ functions:
       type: 'Promise<{ kind: "ok"; renderForMount: (options: { markdown: string } & Record<string, unknown>) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> } | { kind: "unavailable"; reason: string } | { kind: "unsupported" }>'
       description: 書き出す文書を描く公開関数か、取得できない理由か、描いた HTML から起動できないバージョンであること
     process: |-
-      1. バージョンが `v{X}.{Y}.{Z}` のときは、保存先の `dist/{バージョン}/index.js` が無ければ `distUrl`（`base` は `distBase`、`file` は `index.js`）の内容を取得して書き込み、あれば取得しない。それ以外（`develop`）は内容が更新されるため、呼ぶたびに取得し、`dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込んで同じフォルダのほかの `.js` を削除する（内容ごとにファイルを分け、`import()` が前に読み込んだモジュールを返さないようにする）。取得できないときは、保存したものへ戻らず `unavailable`（`reason` は誤りの文）を返却する
-      2. 保存したファイルを `import(pathToFileURL(ファイル).href)` で読み込む。拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
-      3. 読み込んだモジュールの `renderForMount` が関数でないときは `unsupported` を返却する（`version()` の文字列は比べない）
-      4. `ok` と `renderForMount` を返却する
+      1. バージョンが `RELEASE_VERSION` に合う場合は、保存先の `dist/{バージョン}/index.js` が無ければ `distUrl`（`base` は `distBase`、`file` は `index.js`）の内容を取得して書き込み、あれば取得しない
+      2. 合わない場合（`develop` などのプレリリース）は、呼ぶたびに取得し、`dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込んで同じフォルダのほかの `.js` を削除する（内容ごとにファイルを分け、`import()` が前に読み込んだモジュールを返さないようにする）
+         1. 書き込んだ後に、`dist/` のフォルダのうち、名前が今のバージョンでも `RELEASE_VERSION` に合う値でもないものを削除する。更新前の `develop` と、`v` を付けた名前のフォルダが対象になる
+         2. フォルダの削除に失敗しても続ける（残ったフォルダは次の取得の後に削除する）
+      3. 1・2 で取得できない場合は、保存したものへ戻らず `unavailable`（`reason` は誤りの文）を返却し、2 の削除をしない
+      4. 保存したファイルを `import(pathToFileURL(ファイル).href)` で読み込む。拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
+      5. 読み込んだモジュールの `renderForMount` が関数でないときは `unsupported` を返却する（`version()` の文字列は比べない）
+      6. `ok` と `renderForMount` を返却する
     unit_tests:
       - name: test_load_dist_renderer
         case: 正常
         summary: 取得して保存し、次は保存したものを読み込む
-        condition: '`renderForMount` を公開する ES モジュールの文字列を返却する `fetchText` で 2 回呼ぶ'
+        condition: '`decideVersion`（`setting` は `latest`、`dist-tags.latest` は `9.9.9`）が返却したバージョンと、`renderForMount` を公開する ES モジュールの文字列を返却する `fetchText` で 2 回呼ぶ'
         mock: '`fetchText`・一時フォルダの `storageDir`'
-        expected: 2 回とも `ok` で、`fetchText` の呼び出しは 1 回だけ。保存先に `dist/{バージョン}/index.js` がある
+        expected: 2 回とも `ok` で、`fetchText` の呼び出しは 1 回だけ。保存先に `dist/9.9.9/index.js` がある
       - name: test_load_dist_renderer_when_unavailable
         case: 異常
         summary: 取得できない
@@ -54,11 +58,24 @@ functions:
       - name: test_load_dist_renderer_when_develop
         case: 正常
         summary: develop は呼ぶたびに取得し、更新された内容を読み込む
-        condition: '`version` が `develop`。`fetchText` は 1 回目に `renderForMount` を公開しない ES モジュール、2 回目に公開する ES モジュールの文字列を返却する'
+        condition: '`decideVersion`（`setting` は `develop`、`dist-tags.develop` は `9.9.9-develop.g1234567`）が返却したバージョン。`fetchText` は 1 回目に `renderForMount` を公開しない ES モジュール、2 回目に公開する ES モジュールの文字列を返却する'
         mock: '`fetchText`・一時フォルダの `storageDir`'
-        expected: '`fetchText` が 2 回呼ばれ、1 回目は `unsupported`、2 回目は `ok`。`dist/develop/` の `.js` は 1 つだけ'
+        expected: '`fetchText` が 2 回呼ばれ、1 回目は `unsupported`、2 回目は `ok`。`dist/9.9.9-develop.g1234567/` の `.js` は 1 つだけ'
+      - name: test_load_dist_renderer_when_develop_replaced
+        case: 正常
+        summary: プレリリースを取得した後に、更新前のプレリリースのフォルダを削除する
+        condition: 保存先の `dist/` に `9.9.8`・`9.9.9-develop.gaaaaaaa`・`develop`・`v9.9.7` のフォルダがあり、`version` が `9.9.9-develop.gbbbbbbb`
+        mock: '`fetchText`・一時フォルダの `storageDir`'
+        expected: '`ok` で、`dist/` のフォルダが `9.9.8` と `9.9.9-develop.gbbbbbbb` の 2 つ'
+      - name: test_load_dist_renderer_when_develop_unavailable
+        case: 異常
+        summary: プレリリースを取得できない場合は、保存した同じバージョンを使用せず、フォルダも削除しない
+        condition: '`9.9.9-develop.gbbbbbbb` を一度読み込んだ後に `9.9.9-develop.gaaaaaaa` のフォルダを作り、`fetchText` が誤りを投げる状態で同じバージョンをもう一度読み込む'
+        mock: '`fetchText`・一時フォルダの `storageDir`'
+        expected: '`unavailable` で、`reason` が誤りの文。`dist/` の 2 つのフォルダが残る'
     refs:
       - IF-472-51#constraints[対応の判定]
+      - IF-472-15#constraints[バージョンと描く処理]
     callees:
       - MOD-472-92#functions[distUrl]
     status: planned
@@ -68,3 +85,16 @@ tags:
     main: true
   - name: tool:vscode
   - name: action:読み込み
+  - name: topic:配布物
+constants:
+  - name: RELEASE_VERSION
+    title: 保存した配布物を再利用するバージョン
+    container: vscode/src/export/dist.ts
+    summary: '`decideVersion` が返却する npm のバージョンのうち、プレリリースでないもの。公開した内容が変わらないため、保存した配布物を再利用する'
+    value: /^\d+\.\d+\.\d+$/
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 更新前のプレリリースのフォルダの削除 | 削除・古い・掃除・rm・readdir | 同じファイルの `develop` のほかの `.js` の削除、`src/cli/backup.ts` のバックアップの一覧 | 別に新規作成する。前者は 1 つのフォルダの中のファイル、後者は一覧の取得のみで、フォルダをバージョンの名前で選んで削除する処理が無い |
+    | `RELEASE_VERSION` の値の変更 | VERSION_PATTERN・semver・npm | `src/cli/versions.ts` の `VERSION_PATTERN`（`v` 付き）・`vscode/src/version.ts` の `NPM_VERSION_PATTERN`（プレリリースを含む） | 既存の定数の値を修正する。2 つの候補は、`v` の有無とプレリリースを含むかが異なる |

@@ -113,6 +113,8 @@ functions:
 
       コードブロックの `pre` の属性は `renderer.rules.fence` を包んで付け、スクリーンリーダー向けの名前はエスケープする（部品『HTML の特別な文字をエスケープする』）。
 
+      `validateLink` は、markdown-it の既定の判定が許可する URL に加えて、`DATA_IMAGE_PATTERN` に合う URL を許可する（既定は `data:image/svg+xml` を拒み、SVG の画像の記法が文字のまま残る）。リンクにも同じ判定が適用されるため、リンクの `data:` URL は `sanitize` が `href` を落とす。
+
       www の自動リンクは `linkify.set({ fuzzyLink: true })` にし、スキームも `www.` もメールの `@` も持たない自動リンクを文字に戻す'
     returns:
       type: MarkdownIt
@@ -160,6 +162,18 @@ functions:
         condition: 情報文字列 `ts"x` のコードブロック
         mock: なし
         expected: '`aria-label="コード: ts&quot;x"`'
+      - name: test_create_parser_when_svg_data_image
+        case: 正常
+        summary: 'base64 の SVG の data: URL を画像にする'
+        condition: 'base64 の SVG の `data:` URL を指す `![図](…)`・末尾に `#only-dark` を付けたもの・`![図][a]` と定義 `[a]: …`'
+        mock: なし
+        expected: 3 つとも記載した URL を `src` に持つ `img` になり、`![` と定義の行の文字が残らない
+      - name: test_create_parser_when_link_forbidden
+        case: 異常
+        summary: 許可する構造でない URL は画像にもリンクにもしない
+        condition: '`![図](data:image/svg+xml,<svg/>)` の URL を `%3Csvg/%3E` にしたもの・`![図](data:text/html;base64,PHA+)`・`[押す](javascript:alert(1))`'
+        mock: なし
+        expected: どれも `img`・`a` にならず、記載した文字のまま残る
     callees:
       - MOD-472-274#functions[useFootnotes]
       - MOD-472-274#functions[buildFootnoteList]
@@ -170,6 +184,7 @@ functions:
       - MOD-562-1#functions[buildAnnotationList]
       - MOD-562-1#functions[takeAnnotationDefinitions]
       - MOD-928-2#functions[buildCompare]
+      - MOD-472-214#constants[DATA_IMAGE_PATTERN]
   - name: findMarks
     title: 文書のマーカーを取得する
     container: src/render/parser.ts
@@ -320,6 +335,7 @@ tags:
   - name: topic:markdown
   - name: tool:markdown-it
   - name: topic:部品
+  - name: topic:画像
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
