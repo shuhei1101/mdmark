@@ -273,7 +273,7 @@ documents:
   - id: files_top
     title: リポジトリの直下と docs/ の直下のファイル
     paths: [files.yaml]
-    exclude: ["docs/pr/**", "dist/**", "tmp/**", package-lock.json, docs/README.md, docs/index.yaml, "docs/*/README.md", "docs/*/index.yaml", docs/_theme/_data/nav.project.yml, "docs/_theme/assets/vendor/**", "docs/images/**"]
+    exclude: ["docs/pr/**", "dist/**", "tmp/**", package-lock.json, docs/README.md, docs/index.yaml, "docs/*/README.md", "docs/*/index.yaml", docs/_theme/_data/nav.project.yml, "docs/_theme/assets/vendor/**"]
     records: files
     body_file: path
     schema:
@@ -735,9 +735,12 @@ nav:
             - page: config/CFG-472-2
             - page: config/CFG-472-1
             - page: config/CFG-472-4
+            - page: er/ER-472-3
             - page: docs/guide-reference-index
         - group: 公開関数
           items:
+            - page: docs/guide-reference-api
+              title: 公開関数と CSS 変数の一覧
             - page: interface/IF-472-35
             - page: interface/IF-472-34
             - page: interface/IF-472-51
@@ -762,6 +765,8 @@ nav:
             - page: interface/IF-797-5
         - group: CLI
           items:
+            - page: docs/guide-reference-cli
+              title: コマンドの一覧
             - page: interface/IF-472-42
             - page: interface/IF-472-33
             - page: interface/IF-472-49
@@ -781,9 +786,10 @@ nav:
             - page: interface/IF-472-3
         - group: VS Code 拡張機能
           items:
+            - page: docs/guide-reference-vscode
+              title: コマンドとショートカットの一覧
             - page: interface/IF-472-22
             - page: interface/IF-472-20
-            - page: interface/IF-472-21
             - page: interface/IF-900-1
             - page: interface/IF-472-15
             - page: interface/IF-472-16

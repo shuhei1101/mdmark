@@ -25,8 +25,8 @@ files:
   - path: README.md
     name: 概要
     visibility: internal
-    description: mdmark の一言の紹介・主な機能・導入のコード・ドキュメントへのリンクを受け持ち、mdmark を初めて確認するときと、リポジトリの紹介の文を修正するときに参照する。
-    tags: [topic:readme]
+    description: mdmark の紹介文・主な機能・導入コード・ドキュメントへのリンクを受け持ち、mdmark の用途と始め方を確認する際に参照する。
+    tags: [topic:readme, topic:ライブラリ, action:インストール]
   - path: ai-monitor-theme.yaml
     visibility: internal
     description: 公開ドキュメントのサイトのテーマを AI Monitor の配布物から取り込む取り込み方とバージョンを受け持つ。サイトのテーマの取り込み元を変えるときに参照する。

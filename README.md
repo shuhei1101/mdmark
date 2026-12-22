@@ -10,9 +10,9 @@ Markdown 文書の表示（拡張記法・図・差分・部品）を各アプ�
 
 - [本文を部品で組む](./docs/guide/記載する-本文を部品で組む.mark.md): 注意書き・タブ・ステップ・ファイルツリーなどを Markdown に記載できる
 - [図を描く](./docs/guide/図を描く-Mermaidと補足で図を描く.md): Mermaid から、開閉と拡大ができる図を描ける
-- [差分を表示する](./docs/guide/導入-差分を表示する.md): 文書の 2 つのリビジョンを比べ、追加と削除を色分けできる
+- [差分を表示する](./docs/guide/導入-差分を表示する.md): 文書のリビジョンを 2 つ選んで比べ、追加と削除を色分けできる
 - [HTML に書き出す](./docs/guide/書き出す-文書を書き出す.mark.md): CDN を読み込めない環境へ、1 枚で完結する HTML を配れる
-- [VS Code でプレビューを開く](./docs/guide/VSCodeで確認する-プレビューを開く.md): 編集中の Markdown の表示を確認し、HTML・PDF にできる
+- [VS Code でプレビューを開く](./docs/guide/VSCodeで確認する-プレビューを開く.md): 編集中に Markdown の表示を確認し、HTML・PDF にできる
 - [Claude Code のプラグインを入れる](./docs/guide/ClaudeCodeで使用する-プラグインを入れる.mark.md): 記載方法のガイドと、書き出し・点検のツールを Claude Code から使用できる
 
 ## 導入
