@@ -451,11 +451,12 @@ notes:
 
     | 読み込む値 | 読み込む場所 | 該当する変数 |
     | --- | --- | --- |
-    | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の 4 行に無い全ての変数 |
+    | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の「既定」の 5 行に無い全ての変数 |
     | 既定 | `@layer mdmark` の直下の `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
     | 既定 | `pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
     | 既定 | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
-    | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5`・`--mdmark-map-packet-gray` |
+    | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-gray` |
+    | 既定 | `@layer mdmark` の直下の `[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の宣言 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` |
     | 既定（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root` の宣言 | この規則で宣言する変数 |
     | テーマ（明るい配色） | `@layer mdmark` の直下の `:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
     | テーマ（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
@@ -475,9 +476,6 @@ notes:
     | `theme-paper` | 紙。生成りの背景に墨色の文字と臙脂のリンク。ダークの配色は焦げ茶の背景に生成りの文字 |
     | `theme-slate` | 青灰。青みの灰の背景と面に青のリンク。ダークの配色は紺の背景に青みの白の文字 |
     | `theme-contrast` | 高コントラスト。白と黒の背景に濃い文字・濃い罫線・濃い青のリンク |
-  色の組: |-
-    - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
-    - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
   公開しない変数: '`src/index.css` にあってこの一覧に無い `--mdmark-` の変数（`--mdmark-color-bg-base-r`・`--mdmark-map-packet-palette-1` など）は、リファレンスのページに掲載しない。`--mdmark-version` は、インターフェース定義『バージョンを返却する』が持つ'
   記載例: |-
     ```css

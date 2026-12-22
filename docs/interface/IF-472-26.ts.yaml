@@ -73,7 +73,7 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 詳細のページを持つ用語の行
-        description: '`metadata` に `details: pages` を記載した `alias_type` が `term` の行 `terms` と、`docs/guide/用語集.yaml` の 1 件の用語 `marker`。`pages` は `{ title: 文書を描く仕組み, href: ./コアコンセプト-文書を描く仕組み.md#流れ }`・`{ title: 仕様, href: https://example.com/spec }`・`{ title: リンク先の無い要素 }` の 3 件'
+        description: '`metadata` に `details: pages` を記載した `alias_type` が `term` の行 `terms` と、`docs/guide/用語集.yaml` の 1 件の用語 `marker`。`pages` は `{ title: 文書を描く仕組み, href: ./コアコンセプト/文書を描く仕組み.md#流れ }`・`{ title: 仕様, href: https://example.com/spec }`・`{ title: リンク先の無い要素 }` の 3 件'
         notes: リンク先の無い要素で、使用しない要素を決定的に発生させる
       - name: Mock
         description: 差し替える依存は無い
@@ -92,7 +92,7 @@ flows:
       <!-- /map -->
     expected:
       - '`marker` の `row` が `terms`'
-      - '`marker` の `details` が 2 件で、1 件目の `href` が `docs/guide/コアコンセプト-文書を描く仕組み.md#流れ`、2 件目の `href` が `https://example.com/spec`'
+      - '`marker` の `details` が 2 件で、1 件目の `href` が `docs/guide/コアコンセプト/文書を描く仕組み.md#流れ`、2 件目の `href` が `https://example.com/spec`'
       - リンク先の無い要素が `details` に入っていない
       - '`problems` が空'
     test: test_normal_when_row_and_details

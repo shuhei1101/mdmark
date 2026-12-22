@@ -7,16 +7,16 @@ styles:
     container: src/index.css
     summary: 描いた文書の CSS。全ての規則を `@layer mdmark` に入れ、外観の値を `--mdmark-` の CSS 変数で配る。バージョンの CSS 変数 `--mdmark-version` はビルドが先頭に `:root` の宣言として差し込む
     description: |-
-      採用したモックの規則を写す。本文の規則は `docs/mock/refs/16/assets/sample.css` の `@layer mdmark` の中身、変数の値は `docs/mock/assets/style.css`、横スクロールの影は同じフォルダの `style.css`、印刷は `print.css` から取る。記法の規則は `docs/mock/refs/19/assets/syntax.css` と `syntax-print.css`（印刷）から取り、エイリアスのツールチップの規則は `docs/mock/refs/176/assets/alias-tip.css` の `@layer mdmark` の中身から取り、アイコンは `mask-image` の SVG の data URL で付ける。モック専用の規則（`.mock-*`・`.host*`・`.catalog*`・`body`・`--host-*`）は写さない。
+      採用したモックの規則を写す。CSS 変数の既定の値とテーマごとの値は、この CSS を原本にする。公開する変数の一覧はデータ『テーマの CSS 変数』が持ち、この設計書には公開する変数の値を記載しない。本文の規則は `docs/mock/refs/16/assets/sample.css` の `@layer mdmark` の中身、横スクロールの影は `docs/mock/assets/style.css`、印刷は同じフォルダの `print.css` から取る。記法の規則は `docs/mock/refs/19/assets/syntax.css` と `syntax-print.css`（印刷）から取り、エイリアスのツールチップの規則は `docs/mock/refs/176/assets/alias-tip.css` の `@layer mdmark` の中身から取り、アイコンは `mask-image` の SVG の data URL で付ける。モック専用の規則（`.mock-*`・`.host*`・`.catalog*`・`body`・`--host-*`）は写さない。
 
       ダークの配色は、モックの `:root[data-scheme="dark"]` を `@media screen and (prefers-color-scheme: dark)` の `:root` に置き換えて持つ（印刷では明るい配色のまま）。描く先の祖先の class で決める配色も `:root` に値を配置し、利用側が層の外で `:root` に記載した上書きと `document.body` の直下の部品にも同じ配色が届くようにする。選んだテーマの配色も、描く先の属性 `data-mdmark-color-theme` を `:root:has()` で確認して `:root` に配置する。入れ子の規則はソースに記載したまま配置し、ビルドが対象のブラウザに合わせて展開する。
     values:
       - class_name: :root
         target: 変数の既定
-        value: '`--mdmark-font-body`・`--mdmark-font-heading`・`--mdmark-font-mono`・`--mdmark-font-size`（`0.875rem`）・`--mdmark-line-height`（`1.8`）・`--mdmark-content-width`（`none`。行の長さを抑えたい利用側が上限を指定する）・`--mdmark-space`（`0.875rem`）・`--mdmark-padding`（`1.5rem`）・`--mdmark-radius`（`4px`）・`--mdmark-heading-weight`・`--mdmark-heading-rule-width`（`1px`）・`--mdmark-table-rule-inline`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker`（見出しの前の記号。既定は持たず、規則の側で空の文字列に落とす）と、`--mdmark-color-`（`bg`・`text`・`heading`・`muted`・`link`・`border`・`surface`・`scroll-shadow`・`notice-bg`・`notice-border`・`notice-text`）・`--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（`255`・`255`・`255`。既定の背景色の成分で、`--mdmark-color-bg-opaque` を求める式が使用する）・`--mdmark-color-border-muted`（`color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))`。見出し 1・見出し 2 の下の線の色。配色の規則は配置せず、`.mdmark` で宣言して各テーマのライト・ダークの枠線の色と背景色に追従させる）。値は `docs/mock/assets/style.css` の `:root`（`--mdmark-content-width` だけはモック作成で決めた `none`）'
+        value: '`--mdmark-font-body`・`--mdmark-font-heading`・`--mdmark-font-mono`・`--mdmark-font-size`・`--mdmark-line-height`・`--mdmark-content-width`（行の長さを抑えたい利用側が上限を指定する）・`--mdmark-space`・`--mdmark-padding`・`--mdmark-radius`・`--mdmark-heading-weight`・`--mdmark-heading-rule-width`・`--mdmark-table-rule-inline`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker`（見出しの前の記号。既定は持たず、規則の側で空の文字列に落とす）と、`--mdmark-color-`（`bg`・`text`・`heading`・`muted`・`link`・`border`・`surface`・`scroll-shadow`・`notice-bg`・`notice-border`・`notice-text`）・`--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（`255`・`255`・`255`。既定の背景色の成分で、`--mdmark-color-bg-opaque` を求める式が使用する）・`--mdmark-color-border-muted`（`--mdmark-color-border` と `--mdmark-color-bg` を混ぜた色。見出し 1・見出し 2 の下の線の色。配色の規則は配置せず、`.mdmark` で宣言して各テーマのライト・ダークの枠線の色と背景色に追従させる）'
       - class_name: :root
         target: ダークの配色（画面で OS の設定がダークのとき）
-        value: '`--mdmark-color-` の 11 個と `--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（`19`・`19`・`22`）をダークの値にし、`color-scheme: dark`。値は `docs/mock/assets/style.css` の `:root[data-scheme="dark"]`'
+        value: '`--mdmark-color-` の 11 個と `--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（`19`・`19`・`22`）をダークの値にし、`color-scheme: dark`'
       - class_name: .mdmark
         target: 描く先の要素
         value: '背景色 `--mdmark-color-bg` と `--mdmark-color-border-muted: color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))` の宣言（`.mdmark` で上書きした `--mdmark-color-bg`・`--mdmark-color-border` を受ける）と、行『配色の規則の --mdmark-color-bg-opaque』の `--mdmark-color-bg-opaque` の式の宣言・内側の余白 `--mdmark-padding`・角丸 `--mdmark-radius`。枠と影は付けない。行の長さ・書体・行間・ブロックの間隔と、中の見出し・段落・リスト・引用・表・コード・リンク・折り畳み・区切り線・画像・タスクリストの規則。見出し 1・見出し 2 は下に `--mdmark-heading-rule-width` の `--mdmark-color-border-muted` の線を描き、文字と線の間を `0.3em` にする（見出し 3 以降は線を描かない）。区切り線は `0.25em` の `--mdmark-color-border` の線にする（`docs/mock/refs/320/assets/proposal.css`）'
@@ -49,7 +49,7 @@ styles:
         value: 表を行ごとに縦に並べ、見出し行を隠し、`td::before` に `attr(data-label)` で列名を出す。セルの統一は列の配置の class より強い指定で `start` に戻す
       - class_name: :root（記法）
         target: 記法の変数の既定
-        value: '`--mdmark-color-table-head`・`--mdmark-color-callout-note`・`-tip`・`-important`・`-warning`・`-caution`・`--mdmark-sticky-top`（`0px`。見出し行を留める、スクロールする場所の上端からのずれ）・`--mdmark-color-code-highlight-bg`（`#fef3c7`、ダーク `#5c4a12`）・`--mdmark-color-code-highlight-line`（`#b45309`、ダーク `#fbbf24`）・ファイルの種類のアイコンの色 `--mdmark-color-file-text`・`-code`・`-config`・`-image`・`-sheet`・`-archive`・`-script`（値とダークの値は `docs/mock/refs/225/assets/tree.css`）。値とダークの値は `docs/mock/assets/style.css`'
+        value: '`--mdmark-color-table-head`・`--mdmark-color-callout-note`・`-tip`・`-important`・`-warning`・`-caution`・`--mdmark-sticky-top`（見出し行を留める、スクロールする場所の上端からのずれ）・`--mdmark-color-code-highlight-bg`・`--mdmark-color-code-highlight-line`・ファイルの種類のアイコンの色 `--mdmark-color-file-text`・`-code`・`-config`・`-image`・`-sheet`・`-archive`・`-script`'
       - class_name: .mdmark .mdmark-table ほか記法の class
         target: 記法の部品
         value: '部品設計（表・注意書き・タブ・ステップ・ファイルツリー・バッジ・目次・セクション・行の詳細・図表の番号・記載の警告・コードブロック）の HTML に適用する規則。
@@ -102,13 +102,13 @@ styles:
         value: '部品設計（埋め込んだHTML・ヒント）の HTML に適用する規則。`docs/mock/refs/45/assets/embed.css` から取る。`.is-wide` の間だけ横にスクロールし、ブロックのマーカー（`.mdmark-hint-mark`）は要素の右上に `position: absolute` で配置し、アイコンは lucide の `info` を `mask-image` で付ける。行内（`.mdmark-hint-inline`）は破線の下線。ツールチップは図のツールチップと同じ規則。用語・ヒント・図の線のラベルとノードのマーカーに `cursor: help` を付けない。印刷ではマーカーとツールチップを隠し、横のスクロールをやめて紙の幅に収める'
       - class_name: :root（差分）
         target: 差分の変数の既定
-        value: '`--mdmark-color-diff-del-bg`（`#fbe6e3`）・`-del-word`（`#eeb4ad`）・`-del-sign`（`#b91c1c`）・`-add-bg`（`#e1ede2`）・`-add-word`（`#a9ccaf`）・`-add-sign`（`#15803d`）、`--mdmark-diff-minimap-width`（`14px`）・`--mdmark-diff-minimap-z-index`（`10`）。ダークの値は `docs/mock/assets/style.css`'
+        value: '`--mdmark-color-diff-del-bg`・`-del-word`・`-del-sign`・`-add-bg`・`-add-word`・`-add-sign`、`--mdmark-diff-minimap-width`・`--mdmark-diff-minimap-z-index`'
       - class_name: .mdmark-diff-* と body > .mdmark-diff-minimap
         target: 差分の部品
-        value: '差分を開くボタン・リビジョンの選択・差分の行・埋め込んだ HTML の差分・差分の状態の文は `.mdmark` の下。ミニマップは `document.body` の直下に配置するため `.mdmark` の外で適用し、`position: fixed` と `z-index: var(--mdmark-diff-minimap-z-index)`。`@media print` ではミニマップを隠す。値は `docs/mock/assets/style.css`'
+        value: '差分を開くボタン・リビジョンの選択・差分の行・埋め込んだ HTML の差分・差分の状態の文は `.mdmark` の下。ミニマップは `document.body` の直下に配置するため `.mdmark` の外で適用し、`position: fixed` と `z-index: var(--mdmark-diff-minimap-z-index)`。`@media print` ではミニマップを隠す。規則は `docs/mock/assets/style.css` から取る'
       - class_name: :root（ビューとコメント）
         target: ビューとコメントの変数の既定
-        value: '`--mdmark-view-column-width`（`12rem`）・`--mdmark-color-comment-bg`（`#f2effe`、ダーク `#25222d`）・`--mdmark-color-comment-line`（`#6d28d9`、ダーク `#c4a7ff`）・`--mdmark-color-error`（`#b91c1c`、ダーク `#f87171`）。値は `docs/mock/assets/style.css`。コメントのボタン・入力欄・吹き出しは `.mdmark` の外に配置するため、この 4 つは `.mdmark` でなく `:root` に配置する'
+        value: '`--mdmark-view-column-width`・`--mdmark-color-comment-bg`・`--mdmark-color-comment-line`・`--mdmark-color-error`。コメントのボタン・入力欄・吹き出しは `.mdmark` の外に配置するため、この 4 つは `.mdmark` でなく `:root` に配置する'
       - class_name: .mdmark .mdmark-view-*
         target: ビューの部品
         value: 部品設計（ビュー）の HTML に適用する規則。`docs/mock/refs/55/assets/view.css` から取る。切り替えの選んだボタンは濃い背景で塗り、ボードの列は背景の枠を持たず見出しの下の線で区切る（確認ログ）。列の最小の幅は `var(--mdmark-view-column-width)` で、収まらない列は `.mdmark-view-board` の中で横にスクロールする。列の見出しのアイコンは部品の HTML が持つ SVG
@@ -121,7 +121,7 @@ styles:
 
           `docs/mock/refs/277/assets/margin.css` の案 A（`[data-place]` を持たない規則）から取る。
 
-          `.mdmark` に `--mdmark-comment-margin-width`（`2.25rem`）を配置する。
+          `.mdmark` に `--mdmark-comment-margin-width` を配置する。
 
           右側の目次を持たず余白の列を持つ描く先の要素（`.mdmark:has(> .mdmark-comment-margin):not(:has(> .mdmark-side-toc))`）は、`display: flex`・`flex-wrap: nowrap`・`gap: var(--mdmark-space)`・`align-items: flex-start`・`max-width: none` にして本文の列と余白の列を横に並べる（行の長さの上限は本文の列が持つ）。
 
@@ -145,7 +145,7 @@ styles:
         notes: '`:root` より強い指定のため、OS の設定のダークの規則に勝つ。`@media print` では適用せず、印刷は明るい配色のまま'
       - class_name: .mdmark .mdmark-term-avoided
         target: やめた言い方のマーカー
-        value: '`.mdmark-term` の破線を波線（`text-decoration: underline wavy`）に替え、色を `--mdmark-color-avoided-underline`（既定 `var(--mdmark-color-notice-border)`、`:root` に配置する）にする。代わりの用語の単語 `mdmark-term-tip-replacement` は太字。印刷では波線を削除する（`.mdmark-term` の印刷の規則より詳細度が高いので別に宣言する）。値は `docs/mock/refs/79/assets/avoided-term.css`・`avoided-term-print.css`'
+        value: '`.mdmark-term` の破線を波線（`text-decoration: underline wavy`）に替え、色を `--mdmark-color-avoided-underline`（`:root` に配置する）にする。代わりの用語の単語 `mdmark-term-tip-replacement` は太字。印刷では波線を削除する（`.mdmark-term` の印刷の規則より詳細度が高いので別に宣言する）。値は `docs/mock/refs/79/assets/avoided-term.css`・`avoided-term-print.css`'
       - class_name: :root（色分け）と .mdmark code [class^="hljs-"]
         target: コードブロックの色分け
         value: '`--mdmark-color-syntax-{keyword,string,number,type,name,comment}` の既定とダークの値を `:root` に配置し（部品設計『コードブロック』の CSS カスタムプロパティ）、`hljs-*` の class を 6 つの変数へ統一する（部品設計の補足『色分けの種類』。コメントは斜体、`hljs-subst` は本文の色、`hljs-strong` は太字、`hljs-emphasis` は斜体）。`diff` の色分けの `hljs-addition`・`hljs-deletion` は差分の `--mdmark-color-diff-add-sign`・`--mdmark-color-diff-del-sign` にする（`docs/mock/refs/151/assets/code-block.css`）。値は `docs/mock/refs/97/assets/syntax-highlight.css`。`@media print` では色分けした `code` に `print-color-adjust: exact` を適用し、明るい配色の色で印刷する'
@@ -209,7 +209,7 @@ styles:
 
           `docs/mock/refs/287/assets/back-to-top.css` から取る。
 
-          `.mdmark` に `--mdmark-back-to-top-size`（`2.75rem`）・`--mdmark-back-to-top-gap`（`1rem`）を配置する。
+          `.mdmark` に `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap` を配置する。
 
           ボタンは `position: fixed` で、`inset-inline-end`・`inset-block-end` を `var(--mdmark-back-to-top-right, var(--mdmark-back-to-top-gap))`・`var(--mdmark-back-to-top-bottom, var(--mdmark-back-to-top-gap))` にし、`z-index: 5`。
 
@@ -227,11 +227,11 @@ styles:
         value: '`display: none !important`（`DIFF_HIDDEN_ATTRIBUTE`）'
       - class_name: :root:has(.mdmark[data-mdmark-color-theme="{テーマ}"])
         target: 選んだテーマの明るい配色
-        value: '`theme-paper`・`theme-slate`・`theme-contrast` のそれぞれに、そのテーマの `--mdmark-color-*` の明るい配色の値と `color-scheme: light` を `:root` に配置する。値は `docs/mock/assets/themes/{テーマ}.css` の `:root`。`dev-swiss` の規則は配置せず、`:root` の既定の値のままにする'
+        value: '`theme-paper`・`theme-slate`・`theme-contrast` のそれぞれに、そのテーマの `--mdmark-color-*` の明るい配色の値と `color-scheme: light` を `:root` に配置する。`dev-swiss` の規則は配置せず、`:root` の既定の値のままにする'
         notes: 属性は `mount` が描く先の要素に付ける（`COLOR_THEME_ATTRIBUTE`）。印刷でもこの値を使用する。同じページに別のテーマの文書が並んだときは、`theme-paper`・`theme-slate`・`theme-contrast` の並びで後のテーマが全ての文書に該当する（`dev-swiss` は規則を持たないため他のテーマに負ける）
       - class_name: :root:has(.mdmark[data-mdmark-color-theme="{テーマ}"])（暗い配色）
         target: 選んだテーマの暗い配色（画面のとき）
-        value: '`@media screen and (prefers-color-scheme: dark)` の中と、暗い class の下に属性を持つ `.mdmark` があるときは、そのテーマの暗い配色の値と `color-scheme: dark` を、明るい class の下では明るい配色の値を `:root` に配置する。class の種類・`mdmark-theme-*` が `vscode-*` に勝つ優先・入れ子は内側に従う決まりは `:root:has({class} .mdmark)` の行と同じで、その行のセレクタの `.mdmark` に属性を重ねる。値は `docs/mock/assets/themes/{テーマ}.css` の `@media screen` の中'
+        value: '`@media screen and (prefers-color-scheme: dark)` の中と、暗い class の下に属性を持つ `.mdmark` があるときは、そのテーマの暗い配色の値と `color-scheme: dark` を、明るい class の下では明るい配色の値を `:root` に配置する。class の種類・`mdmark-theme-*` が `vscode-*` に勝つ優先・入れ子は内側に従う決まりは `:root:has({class} .mdmark)` の行と同じで、その行のセレクタの `.mdmark` に属性を重ねる'
         notes: '`@media screen` の中にだけ配置し、印刷は明るい配色のまま。`prefers-color-scheme` の規則は明るい配色の規則の後に配置する。class の規則は属性を重ねた分だけ `:root:has({class} .mdmark)` の規則より詳細度が高く、既定の明暗の値に勝つ。`@layer mdmark` の中なので、利用側が層の外で `:root` や `.mdmark` に記載した変数には負ける'
       - class_name: .mdmark .mdmark-diff-block
         target: 差分のブロック
@@ -241,7 +241,7 @@ styles:
         value: '部品設計（左右に並べる差分）の HTML に適用する規則。`docs/mock/refs/792/assets/mock.css` の `.side-by-side`・`.side-col`・`.side-gap`・`.stacked-pair` から取る。`.mdmark-diff-pair` は `grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`・`column-gap: 2rem`、`.mdmark-diff-pair-col` は `grid-row: 1 / span var(--mdmark-diff-pair-rows)`・`grid-template-rows: subgrid`、中のブロックの `margin-block` を 0 にする。列の見出しは `position: sticky`・`top: var(--mdmark-sticky-top, 0px)`。`.mdmark-diff-pair-gap` は斜線の `repeating-linear-gradient`。`@container mdmark (width < 48rem)` では `.mdmark-diff-pair` を、それ以外では `.mdmark-diff-pair-stacked` を `display: none` にする'
       - class_name: :root（色のプリセット）
         target: 色の名前ごとの面と文字の色
-        value: '`--mdmark-color-accent-{blue,red,green,yellow,orange,purple,gray}-{bg,text}` の明るい配色とダークの値。選んだテーマの配色の規則にも、そのテーマの値を配置する。値は [デザイン方針](../design-policy.md) と `docs/mock/components/color-preset/index.html` の `<style>`'
+        value: '`--mdmark-color-accent-{blue,red,green,yellow,orange,purple,gray}-{bg,text}` の明るい配色とダークの値。選んだテーマの配色の規則にも、そのテーマの値を配置する'
       - class_name: .mdmark .mdmark-col-highlight[data-color]・.mdmark tr[data-color]・.mdmark-badge[data-color]・.mdmark-color[data-color]
         target: 列と行の色・バッジの色・本文の文字の色
         value: '強調した列のセルと色を付けた行のセルの背景を `--mdmark-color-accent-{色}-bg` にし、強調した列の見出しのセルに下端の線、色を付けた行に上下の線（`-text`）を付ける。バッジは背景と文字、`mdmark-color` は文字の色と `font-weight: 700`。`docs/mock/components/table/`・`docs/mock/components/badge/`・`docs/mock/components/color-preset/` の `<style>` から取る'
@@ -268,10 +268,10 @@ styles:
         value: 拡大のアイコンと GIF のボタンを隠し、`mdmark-only-light` を出して `mdmark-only-dark` を隠す。`video`・`audio` を隠して `mdmark-media-print` を出す。画像と動画の `max-height` を `none`、`data-fixed-width` の図の幅を `var(--mdmark-image-width)` にする。再生のボタンは枠とアイコンを外してラベルとキャプションを本文の文字で出し（サムネイルは `poster` の画像だけ）、再生のダイアログを隠し、表の行を改ページで割らない（`docs/mock/refs/801/assets/media-modal-print.css`）。カードの後ろにリンク先の URL を出す。色のプリセットは選んだテーマの明るい配色の値で残す
       - class_name: .mdmark :is(.mdmark-fn-ref, .mdmark-footnotes)
         target: 脚注の番号・ツールチップ・末尾の一覧
-        value: '`docs/mock/refs/311/assets/footnote.css` の `@layer mdmark` の中身と、印刷の `footnote-print.css`（ツールチップと戻るリンクを隠す）。番号の色は `--mdmark-color-footnote-ref`（既定 `var(--mdmark-color-link)`）。ツールチップは、枠線・角丸・背景・高さの上限・スクロールを内側の `.mdmark-fn-tip-frame` に持たせ、`.mdmark-fn-tip` は番号の側の 0.4em の `padding` だけを持つ（モックの透明な線から変えた。用語のツールチップの `.mdmark-term-tip` と `.mdmark-term-tip-frame` も同じ）。狭い画面で余白を上側に移す規則は `:not(.is-open)` に限る'
+        value: '`docs/mock/refs/311/assets/footnote.css` の `@layer mdmark` の中身と、印刷の `footnote-print.css`（ツールチップと戻るリンクを隠す）。番号の色は `--mdmark-color-footnote-ref`。ツールチップは、枠線・角丸・背景・高さの上限・スクロールを内側の `.mdmark-fn-tip-frame` に持たせ、`.mdmark-fn-tip` は番号の側の 0.4em の `padding` だけを持つ（モックの透明な線から変えた。用語のツールチップの `.mdmark-term-tip` と `.mdmark-term-tip-frame` も同じ）。狭い画面で余白を上側に移す規則は `:not(.is-open)` に限る'
       - class_name: .mdmark .mdmark-inline-icon
         target: 行内のアイコン
-        value: '`inline-flex` で文字の高さの中央にそろえ、中の `.mdmark-icon` を `--mdmark-icon-inline-size`（既定 `1em`）角にする。値は `docs/mock/refs/307/assets/notations.css`'
+        value: '`inline-flex` で文字の高さの中央にそろえ、中の `.mdmark-icon` を `--mdmark-icon-inline-size` 角にする。値は `docs/mock/refs/307/assets/notations.css`'
       - class_name: .mdmark .mdmark-kbd-group と .mdmark-kbd
         target: キー
         value: キーは `--mdmark-color-surface` の背景・`--mdmark-color-border` の線と下の影・等幅の書体。間の `+` は `--mdmark-color-muted`。値は `docs/mock/refs/307/assets/notations.css`

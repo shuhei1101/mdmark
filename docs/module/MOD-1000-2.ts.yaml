@@ -1,0 +1,220 @@
+id: MOD-1000-2
+visibility: internal
+title: ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts
+lead: リファレンスのページごとの見出しの並びと、見出しが元にする設計書の対応を持ち、リファレンスに掲載する関数・コマンド・設定のキーを追加・削除する際に参照する。
+data_models:
+  - name: ReferencePage
+    title: リファレンスのページ
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: 生成するページ 1 つの定義
+    properties:
+      - name: path
+        type: string
+        description: リポジトリの直下からのページのパス
+      - name: title
+        type: string
+        description: ページの見出し
+      - name: lead
+        type: string
+        description: 一覧の前に配置する文
+      - name: labelHeading
+        type: string
+        description: 一覧の表の 2 列目の名前（`呼び出し`・`コマンド`・`ツール`・`キー`）
+      - name: sections
+        type: readonly ReferenceSection[]
+        description: 見出しの並び。`ReferenceSection` は 4 種類のセクションの union で、`kind` で区別する
+    status: planned
+  - name: SectionBase
+    title: セクションの共通の項目
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: 全ての種類のセクションが持つ項目
+    properties:
+      - name: heading
+        type: string
+        description: '`##` の見出し。設計書の名前とは別に持ち、今のページの見出しへのリンクを保つ'
+      - name: label
+        type: string
+        description: 一覧の表の 2 列目に出す呼び出し・コマンド・キー
+      - name: summary
+        type: string
+        description: 一覧の表の 3 列目に出す 1 文
+      - name: source
+        type: string
+        description: 元にする設計書の ID
+    status: planned
+  - name: InterfaceSection
+    title: インターフェースのセクション
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: インターフェース定義 1 つを元にするセクション
+    inherits: SectionBase
+    properties:
+      - name: kind
+        type: "'interface'"
+        description: 種類
+      - name: style
+        type: "'call' | 'cli' | 'command'"
+        description: 小見出しの組。公開関数・カスタム要素・MCP のツールは `call`、CLI は `cli`、VS Code のコマンドは `command`
+      - name: usage
+        type: string | undefined
+        description: '`使用方法` に出すコマンドか操作。`style` が `cli`・`command` の場合に記載する'
+      - name: omitConstraints
+        type: readonly string[] | undefined
+        description: 掲載しない制約の `item`
+        notes: 掲載する項目ではなく、掲載しない項目を記載する。設計書に制約を追加した場合に、定義の修正が漏れてもページから欠けない
+      - name: data
+        type: 'readonly { heading: string; source: string }[] | undefined'
+        description: 続けて `fields` の表を出すデータの設計書（カスタム要素のプロパティの構造など）
+      - name: limits
+        type: readonly ReferenceLimit[] | undefined
+        description: 原本の値を掲載する上限
+    status: planned
+  - name: SettingsSection
+    title: 設定のセクション
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: 設定の設計書のキーを元にするセクション
+    inherits: SectionBase
+    properties:
+      - name: kind
+        type: "'settings'"
+        description: 種類
+      - name: keys
+        type: readonly string[]
+        description: 掲載する設定のキー。掲載する順に並べる
+      - name: layout
+        type: "'each' | 'table'"
+        description: キーごとの属性の表にするか、全てのキーを 1 つの表にするか
+    status: planned
+  - name: CssVariableSection
+    title: CSS 変数のセクション
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: CSS 変数の一覧の設計書を元にするセクション
+    inherits: SectionBase
+    properties:
+      - name: kind
+        type: "'css_variables'"
+        description: 種類
+    status: planned
+  - name: ConstraintSection
+    title: 制約のセクション
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: インターフェース定義の一部の制約のみを元にするセクション（MCP の接続先・instructions・作業のフォルダなど）
+    inherits: SectionBase
+    properties:
+      - name: kind
+        type: "'constraints'"
+        description: 種類
+      - name: items
+        type: readonly string[]
+        description: 掲載する制約の `item`
+    status: planned
+  - name: ReferenceLimit
+    title: 原本を指す上限
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: ほかの設計書が原本を持つ値
+    properties:
+      - name: name
+        type: string
+        description: ページに出す名前
+      - name: source
+        type: string
+        description: 非機能要件かモジュール構成の設計書の ID
+      - name: key
+        type: string
+        description: 非機能要件の `requirements[].id` か、モジュール構成の `constants[].name`
+    status: planned
+  - name: UnpublishedSources
+    title: 公開しない設計書とキー
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: リファレンスに掲載しないと決定した設計書と設定のキー
+    properties:
+      - name: interfaces
+        type: Readonly<Record<string, string>>
+        description: インターフェース定義の ID から、掲載しない理由を参照する表
+      - name: settings
+        type: Readonly<Record<string, string>>
+        description: '`{設計書の ID}#{キー}` から、掲載しない理由を参照する表。設計書の全てのキーを掲載しない場合は `{設計書の ID}#*`'
+    status: planned
+constants:
+  - name: REFERENCE_PAGES
+    title: リファレンスのページの定義
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: 生成する 5 ページ。見出しの名前と順は、置き換える前のページに合わせる
+    value: readonly ReferencePage[]
+    entries:
+      - key: docs/guide/設定.mark.md
+        value: CFG-472-3 の全てのキーと、CFG-472-1 の `MDMARK_CONFIG`・`MDMARK_PORT`・`MDMARK_STATE_DIR`
+        description: '記法の機能は `layout: table`、ほかの見出しは `layout: each`'
+      - key: docs/guide/API.mark.md
+        value: IF-472-26・27・29・30・31・32・34・35・36・37・48・51、IF-655-1、IF-793-1、IF-797-1〜5、IF-834-1、DATA-1000-1
+        description: バージョンの CSS 変数と差分の出し方の一覧は、`constraints` のセクションにする。文書を描く見出しは、MOD-843-1 の `DOCUMENT_STATE_LIMIT` を `limits` に持つ
+      - key: docs/guide/CLI.mark.md
+        value: IF-472-42・33・49・38・39・28・4
+        description: '`style: cli`'
+      - key: docs/guide/MCP.mark.md
+        value: IF-472-9・50・13・10・1・2・3
+        description: 接続先・instructions・作業のフォルダは、IF-472-4 を元にする `constraints` のセクションにする
+      - key: docs/guide/VSCode拡張機能.mark.md
+        value: 'IF-472-22・20・25・24・15・18・16、IF-900-1、CFG-472-2 の `visibility: user` のキー'
+        description: '`style: command`。PDF に印刷の見出しは、NFR-472-1 の印刷の待ちの上限を `limits` に持つ'
+    refs:
+      - NFR-472-1#
+      - MOD-843-1#constants[DOCUMENT_STATE_LIMIT]
+    status: planned
+  - name: UNPUBLISHED_SOURCES
+    title: 公開しない設計書とキーの一覧
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: フック・ワークフロー・スキルが呼ぶスクリプト・内部の関数のインターフェース定義と、開発者のみが使用する設定のキー
+    description: CFG-472-4（mdmark-style の設定）は、今のリファレンスに無く、ガイド『画面を共通スタイルで描く』が説明を持つため、`CFG-472-4#*` で記載する
+    value: UnpublishedSources
+    status: planned
+  - name: PUBLIC_DOCUMENT_LINKS
+    title: 設計書の名前からガイドのページを参照する表
+    container: scripts/reference-page-definitions.ts
+    usecase: 共通
+    summary: リファレンスのセクションにならない設計書のうち、対応するガイドのページを持つもの
+    value: Readonly<Record<string, string>>
+    entries:
+      - key: ER 図『索引』
+        value: ./書き方/索引.mark.md
+        description: 索引のキーの一覧
+      - key: ER 図『エイリアスの元の行』
+        value: ./設定.mark.md#エイリアスの元の行
+        description: 設定の `aliases` の行
+      - key: ER 図『マーカーの設定の共通の決まり』
+        value: ./書き方/記法.mark.md
+        description: マーカーの引数の一覧
+      - key: インターフェース定義『設定を重ねて読み込む』
+        value: ./コアコンセプト/設定を重ねて読み込む仕組み.mark.md
+        description: 設定を重ねる順と相対パスの基準
+    status: planned
+notes:
+  配置場所: |-
+    判定フローチャート『設定値の置き場所』で、TypeScript の定数にする。
+    環境や利用者で変わらず、設定として調整する値でもない。使用するのは `scripts/reference-pages.ts` とその単体テスト（同じ言語の複数のファイル）のみ。
+  公開できない記載の修正: |-
+    `linkDesignReferences` が返却した記載は、設計書の側を修正する。
+    内部向けの参照は `constraints` の `notes` へ移し、利用者に要らない制約は `omitConstraints` に加える。
+  再利用と新規作成の判定: |-
+    <!-- table: {"kind": "data"} -->
+
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `REFERENCE_PAGES`・型 | リファレンス・reference・ページの定義 | `plugin/guide-index.yaml`（ガイドの索引）・`docs/guide/files.yml`（ページの管理） | 別途新規作成する。見出しと設計書の対応を持つものは無い |
+    | `UNPUBLISHED_SOURCES`・`PUBLIC_DOCUMENT_LINKS` | 公開・visibility・link | 設計書の `visibility`（インターフェース定義は全て `internal`） | 別途新規作成する。`visibility` は設計書の文書の公開範囲で、リファレンスへの掲載とは意味が異なる |
+
+    <!-- /table -->
+tags:
+  - name: topic:リファレンス
+    main: true
+  - name: action:定義
+  - name: topic:設計書

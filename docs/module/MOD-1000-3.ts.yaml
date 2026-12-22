@@ -1,0 +1,168 @@
+id: MOD-1000-3
+visibility: internal
+title: ライブラリ本体 / 公開ドキュメント / css-values.ts
+lead: '`src/index.css` と `src/map/packet.ts` から、公開する CSS 変数の既定の値とテーマごとの値を読み込む処理を受け持ち、値を読み込む場所を変える際に参照する。'
+test_files:
+  - tests/unit/scripts/css-values.test.ts
+data_models:
+  - name: CssDeclaration
+    title: CSS の宣言
+    container: scripts/css-values.ts
+    usecase: 共通
+    summary: CSS の変数の宣言 1 つと、それを囲む規則
+    properties:
+      - name: name
+        type: string
+        description: '`--mdmark-` で始まる変数の名前'
+      - name: value
+        type: string
+        description: 続く空白を 1 つにまとめた値
+      - name: rules
+        type: readonly string[]
+        description: 外側から順に並べた、囲む at ルールの条件と選択子
+    status: planned
+  - name: CssValues
+    title: 公開する変数の値
+    container: scripts/css-values.ts
+    usecase: 共通
+    summary: 変数の名前から値を参照する表
+    properties:
+      - name: light
+        type: ReadonlyMap<string, string>
+        description: 既定の値（明るい配色）
+      - name: dark
+        type: ReadonlyMap<string, string>
+        description: 既定の値のうち、ダークの配色で宣言するもの
+      - name: themes
+        type: 'ReadonlyMap<string, { light: ReadonlyMap<string, string>; dark: ReadonlyMap<string, string> }>'
+        description: テーマの名前から、明るい配色とダークの配色の値を参照する表。`src/index.css` で宣言した順
+    status: planned
+functions:
+  - name: readDeclarations
+    title: 変数の宣言を取り出す
+    kind: 関数
+    container: scripts/css-values.ts
+    usecase: 共通
+    role: 処理
+    summary: CSS の文字列から、`--mdmark-` の変数の宣言を、囲む規則と一緒に記載した順に取り出す
+    scope: public
+    is_async: false
+    args:
+      - name: css
+        type: string
+        required: true
+        description: CSS の文字列
+    returns:
+      type: CssDeclaration[]
+      description: 宣言の並び
+    process: |-
+      1. 1 文字ずつ確認し、コメントを除く。引用符と丸括弧の中の `{`・`}`・`;` は区切りにしない
+      2. `{` で、直前までの文字を囲む規則に加える。`}` で外す
+      3. `;` か `}` までの文字が `--mdmark-` で始まる宣言なら、その時点の囲む規則と一緒に並べる
+      4. 波括弧の対応が合わなければ `Error` を投げる
+    exceptions:
+      - name: Error
+        condition: 波括弧の対応が合わない
+        message: CSS の波括弧の対応が合いません
+    unit_tests:
+      - name: test_read_declarations
+        case: 正常
+        summary: 入れ子の規則の宣言を取り出す
+        condition: '`@layer mdmark` の中の `:root` と、`@media` の中の `:root` に同じ変数を持つ CSS'
+        mock: なし
+        expected: 2 件で、`rules` がそれぞれの囲む規則を外側から並べたもの
+      - name: test_read_declarations_ignores_strings_and_comments
+        case: 正常
+        summary: 文字列とコメントの中の記号を区切りにしない
+        condition: コメントの中の宣言と、`url("data:…;…{…}")` の値を持つ規則
+        mock: なし
+        expected: コメントの中の宣言が無く、続く宣言の `rules` が正しい
+      - name: test_read_declarations_when_unbalanced
+        case: 異常
+        summary: 波括弧の対応が合わない CSS で止める
+        condition: 閉じていない規則
+        mock: なし
+        expected: '`Error` を投げる'
+        exception: 波括弧の対応が合わない
+    status: planned
+  - name: readCssValues
+    title: 公開する変数の値を読み込む
+    kind: 関数
+    container: scripts/css-values.ts
+    usecase: 共通
+    role: 処理
+    summary: 公開する変数ごとに、データの設計書が決める場所から既定の値とテーマごとの値を選ぶ
+    scope: public
+    is_async: false
+    args:
+      - name: options
+        type: '{ css: string; packetSource: string; names: readonly string[] }'
+        required: true
+        description: '`src/index.css` の文字列・`src/map/packet.ts` の文字列・公開する変数の名前'
+    returns:
+      type: CssValues
+      description: 値の表。値の無い変数は `light` に含めない
+    process: |-
+      1. `css` の宣言を取り出す（変数の宣言を取り出す）
+      2. 変数ごとに、データ『テーマの CSS 変数』の `既定の値` の表の場所から値を選ぶ。囲む規則は、全体が一致するもののみを使用する
+      3. `--mdmark-map-packet-{n}` は、`[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の値にする
+      4. 宣言の無い変数は、`css`・`packetSource` の順に、その変数を参照する `var()` の 2 つ目の引数を既定の値にする。引数は、改行と入れ子の丸括弧を含めて対応する閉じ括弧まで取り出し、続く空白を 1 つにまとめる。参照ごとに異なる場合は `Error` を投げる
+      5. `--mdmark-color-bg-opaque` は、同じ配色の `--mdmark-color-bg` の値にする
+    exceptions:
+      - name: Error
+        condition: '`var()` の 2 つ目の引数が、参照ごとに異なる'
+        message: '{変数} の既定の値が 1 つに決まりません: {値を「・」で結んだもの}'
+    unit_tests:
+      - name: test_read_css_values
+        case: 正常
+        summary: 既定・ダーク・テーマの値を別の規則から選ぶ
+        condition: 既定・ダーク・テーマの明るい配色・テーマのダークの配色の 4 つの規則に、同じ変数の異なる値を持つ CSS
+        mock: なし
+        expected: '`light`・`dark`・`themes` の値が、それぞれの規則の値'
+      - name: test_read_css_values_ignores_class_rules
+        case: 正常
+        summary: class で配色を固定する規則を使用しない
+        condition: '`@media screen` の中の `mdmark-theme-dark` を選択子に持つ規則に、異なる値を持つ CSS'
+        mock: なし
+        expected: その値がどの表にも無い
+      - name: test_read_css_values_when_fallback
+        case: 正常
+        summary: 宣言の無い変数は `var()` の 2 つ目の引数にする
+        condition: 複数の行に分けた `var(--mdmark-highlight-bg, var(--mdmark-color-accent-yellow-bg))` と、`packetSource` の `--mdmark-map-packet-gray` の参照
+        mock: なし
+        expected: '`light` に 2 つの変数があり、値の丸括弧が閉じている'
+      - name: test_read_css_values_when_packet_palette
+        case: 正常
+        summary: データの印の色を既定の色合いから読み込む
+        condition: '`accent` と `vivid` の色合いの規則を持つ CSS と `--mdmark-map-packet-1`'
+        mock: なし
+        expected: '`accent` の 1 番目の値'
+      - name: test_read_css_values_when_fallback_differs
+        case: 異常
+        summary: 2 つ目の引数が異なる変数で止める
+        condition: 同じ変数を `1em` と `2em` で参照する CSS
+        mock: なし
+        expected: '`Error` を投げ、メッセージに変数と 2 つの値を含む'
+        exception: '`var()` の 2 つ目の引数が、参照ごとに異なる'
+    callees:
+      - '#functions[readDeclarations]'
+    refs:
+      - DATA-1000-1#
+      - MOD-472-170#
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    <!-- table: {"kind": "data"} -->
+
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `readDeclarations` | css・declaration・宣言・postcss | `tests/unit/src/shared/style-tokens.logic.test.ts` の `readDefaultTheme`（最初の `:root` とダークの `:root` を、次の `}` まで切り出す）・間接の依存にある `postcss` | 別途新規作成する。`readDefaultTheme` は、テーマごとの入れ子の規則を区別できない。`postcss` は直接の依存に無く、変数の宣言の取り出しのみのために依存を増やさない |
+    | `readCssValues` | theme・既定の値・トークン | `src/shared/style-tokens.logic.ts` の `styleColor`（mdmark-style 向けの色の表） | 別途新規作成する。端末の描画用に別に持つ色で、CSS の値を読み込まない |
+
+    <!-- /table -->
+tags:
+  - name: topic:css
+    main: true
+  - name: action:読み込み
+  - name: topic:テーマ
+  - name: topic:リファレンス

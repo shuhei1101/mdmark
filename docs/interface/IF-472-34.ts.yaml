@@ -3071,7 +3071,7 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込み、`render` を呼ぶ
       - name: エイリアス
-        description: '`row` が `terms` の `term` の `マーカー`（別名 `マーク`、やめた言い方 `印`、説明 `HTML コメントで記載する指定`、`details` が `{ title: 文書を描く仕組み, href: docs/guide/コアコンセプト-文書を描く仕組み.md }`）と `term` の `機能`（説明 `オン・オフを決められる働き`）、`row` が `docs` の `doc` の `使用方法`'
+        description: '`row` が `terms` の `term` の `マーカー`（別名 `マーク`、やめた言い方 `印`、説明 `HTML コメントで記載する指定`、`details` が `{ title: 文書を描く仕組み, href: docs/guide/コアコンセプト/文書を描く仕組み.md }`）と `term` の `機能`（説明 `オン・オフを決められる働き`）、`row` が `docs` の `doc` の `使用方法`'
       - name: Markdown と文書のパス
         description: '`<!-- glossary: {"alias_row": "terms"} -->` と、後の段落 `マークを記載する`。`path` は `docs/guide/用語集.mark.md`'
       - name: Mock
@@ -3092,7 +3092,7 @@ flows:
     expected:
       - 表が 1 つあり、見出しの列が `用語`・`別名`・`使用しない言い方`・`意味`・`詳細`
       - 行が `マーカー`・`機能` の 2 行で、`使用方法` の行が無い
-      - '`マーカー` の行の `詳細` のセルのリンクの `href` が `コアコンセプト-文書を描く仕組み.md`、文字が `文書を描く仕組み`'
+      - '`マーカー` の行の `詳細` のセルのリンクの `href` が `コアコンセプト/文書を描く仕組み.md`、文字が `文書を描く仕組み`'
       - 表の中に class `mdmark-term` の要素が無く、後の段落の `マーク` が class `mdmark-term` の要素になる
       - 記載の警告が無い
     test: test_normal_when_glossary_alias_row
