@@ -110,11 +110,9 @@ events:
 css_properties:
   - name: --mdmark-color-heading
     syntax: <color>
-    default: '#18181b（ダーク #ededef）'
     description: 見出しと開閉のボタンの文字の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: 開閉のマーカーとアンカーの色
 accessibility:
   rules:

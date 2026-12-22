@@ -13,11 +13,12 @@ mdmark が描く文書の既定の外観に経由するデザインの方向性
 | 明暗 | 両方 | 印刷ではダークを解除する |
 | 見本（画面全体） | [docs/mock/styles/dev-swiss/](./mock/styles/dev-swiss/index.html) | - |
 | 見本（部品） | - | 部品を持たない |
-| 値の配置場所 | `docs/mock/assets/style.css` | 接頭辞 `--mdmark-` の CSS 変数。利用側が上書きする |
+| 値の配置場所 | `src/index.css` | 接頭辞 `--mdmark-` の CSS 変数。利用側が上書きする。配布する値の原本で、値を変えるときは先にここを修正する。変数の一覧はデータの設計書 [テーマの CSS 変数](./data/DATA-1000-1.yaml) |
+| 値の配置場所（モック） | `docs/mock/assets/style.css` | モックを描くための複写 |
 | 選んだ理由 | ジャンルは技術 / プログラミング（技術文書の表示）で、利用者は mindstella など利用側のアプリで表と設計書を長く読み込み返却する開発者。読み込む場所の mindstella の本文・表と色と囲み方を統一し、無彩色の骨格にマーカーの 1 色だけを配置する | [確認ログ](./pr/80/確認ログ.md) |
 | 選べるテーマ | theme-paper（紙）・theme-slate（青灰）・theme-contrast（高コントラスト） | 配色の変数（`--mdmark-color-*` と `color-scheme`）だけを明るい配色と暗い配色の組で持ち、書体・余白・角丸は既定のテーマと共通。既定のテーマは上の採用スタイル。[確認ログ](./pr/181/確認ログ.md) |
 | 見本（選べるテーマ） | [theme-paper](./mock/styles/theme-paper/index.html)・[theme-slate](./mock/styles/theme-slate/index.html)・[theme-contrast](./mock/styles/theme-contrast/index.html) | - |
-| 値の配置場所（選べるテーマ） | `docs/mock/assets/themes/{テーマ名}.css` | 色の役割のトークンは既定のテーマと同じ |
+| 値の配置場所（選べるテーマ） | `src/index.css` | 色の役割のトークンは既定のテーマと同じ。モックを描くための複写は `docs/mock/assets/themes/{テーマ名}.css` |
 
 <!-- /table -->
 
@@ -50,7 +51,7 @@ mdmark が描く文書の既定の外観に経由するデザインの方向性
 | 図の層・ノードの種類 | 図の層の背景、ノードの枠・アイコン | `--mdmark-color-diagram-llm` / `-dm` / `-script` / `-mcp` / `-data` / `-external` | 層の背景はノードの色を `--mdmark-diagram-lane-tint` でうっすら敷く。ノードの種類は色に加えてアイコンと種類の名前でも示す |
 | 図の線の種類 | 図の処理の流れ・戻る線 | `--mdmark-color-diagram-line` | 線の種類は色と模様（破線の間隔・太さ・矢じり）の組で分け、色だけで分けない |
 | グラフの系列 | グラフの系列の線・点・塗り | `--mdmark-color-series-1` 〜 `-6` | 色に加えて線の模様・点の形状・塗りの模様でも分ける |
-| 色の名前（色のプリセット） | 作成者が色の名前を記載した表の列と行の面・バッジ・本文の文字だけ | `--mdmark-color-accent-{色}-bg` / `--mdmark-color-accent-{色}-text` | 色の名前は `blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`。面の薄い色は色の名前ごとに色相を決めた OKLCH の値で、同じテーマ・配色の面どうしの色差（CIE76 の ΔE）を 10 以上にする。文字の色は地と面の薄い色の両方に 4.5:1 以上。値は選べるテーマごとに明るい配色と暗い配色の組で持ち、配置場所は `docs/mock/refs/263/assets/colors.css`。色だけで意味を伝えず、強調した列は見出しのセルの下端の線、色を付けた行は上下の 1px の線、本文の文字は太字でも示す（[確認ログ](./pr/263/確認ログ.md)） |
+| 色の名前（色のプリセット） | 作成者が色の名前を記載した表の列と行の面・バッジ・本文の文字だけ | `--mdmark-color-accent-{色}-bg` / `--mdmark-color-accent-{色}-text` | 色の名前は `blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`。面の薄い色は色の名前ごとに色相を決めた OKLCH の値で、同じテーマ・配色の面どうしの色差（CIE76 の ΔE）を 10 以上にする。文字の色は地と面の薄い色の両方に 4.5:1 以上。値は選べるテーマごとに明るい配色と暗い配色の組で持ち、配置場所は `src/index.css`。色だけで意味を伝えず、強調した列は見出しのセルの下端の線、色を付けた行は上下の 1px の線、本文の文字は太字でも示す（[確認ログ](./pr/263/確認ログ.md)） |
 | 色分けの種類 | コードブロックの色分けの文字だけ | `--mdmark-color-syntax-keyword` / `-string` / `-number` / `-type` / `-name` / `-comment` | キーワード・文字列・数値・型・名前・コメントの 6 種類に絞り、変数名・引数・記号は本文の色のまま。コメントは斜体でも示す |
 
 <!-- /table -->

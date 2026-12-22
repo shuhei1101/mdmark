@@ -109,11 +109,9 @@ states:
 css_properties:
   - name: --mdmark-color-footnote-ref
     syntax: <color>
-    default: var(--mdmark-color-link)
     description: 本文の番号と一覧の番号の色
   - name: --mdmark-color-annotation-ref
     syntax: <color>
-    default: var(--mdmark-color-footnote-ref)
     description: 本文の注記のマーカーと一覧の「※{番号}」の色
 accessibility:
   rules:

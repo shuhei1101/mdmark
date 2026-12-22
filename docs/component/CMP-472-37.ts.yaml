@@ -205,35 +205,27 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 目次を出すボタンと目次のパネル（狭い幅の目次を含む）の背景色
   - name: --mdmark-color-link
     syntax: <color>
-    default: '#0f766e（ダーク #2dd4bf）'
     description: 今いるセクションの項目の文字、右端の線、ピン止めした後のピン止めのアイコンの色
   - name: --mdmark-color-callout-warning
     syntax: <color>
-    default: '#b45309'
     description: 変更のマーカー（塗った円）と、変わったセクションの右端の線の色。今いるセクションの線は `--mdmark-color-link` を優先する
   - name: --mdmark-color-current-bg
     syntax: <color>
-    default: '#e6f3f1（ダーク #10302c）'
     description: 今いるセクションの項目、目次を出しているときの目次を出すボタン、ピン止めした後のピン止めのボタンの背景
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: 目次の枠・ボタンの枠・目次の上端と項目の間の線・今いるセクションでない右端の線の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: ボタンのアイコンの色
   - name: --mdmark-sticky-top
     syntax: <length>
-    default: 0px
     description: 右側の目次（右端の線を含む）と狭い幅の目次を出すボタンを画面に留める位置と、hover で開く目次の枠の上端の、画面（スクロールする場所）の上端からのずれ
   - name: --mdmark-space
     syntax: <length>
-    default: 0.875rem
     description: hover で開く目次の枠の上端を、`--mdmark-sticky-top` の位置から下げる余白
 accessibility:
   rules:

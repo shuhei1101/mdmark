@@ -13620,7 +13620,7 @@ constraints:
       `destroy` で適用したテーマを解除する。
 
       `update` は差し替えた本文の page のマーカーの `theme` でもう一度決め、マーカーが無ければ `mount` に指定したテーマで描く'
-    notes: テーマの値はデザイン方針の `## 採用スタイル`。描く先に属性 `data-mdmark-color-theme` を付け、`:root:has()` で適用する（モジュール構成『描く』の `COLOR_THEME_ATTRIBUTE`）
+    notes: テーマの値の原本は `src/index.css`。変数の一覧はデータ『テーマの CSS 変数』。描く先に属性 `data-mdmark-color-theme` を付け、`:root:has()` で適用する（モジュール構成『描く』の `COLOR_THEME_ATTRIBUTE`）
   - item: ページの設定のマーカー
     constraint: '文書の先頭（最初の見出し・段落・表・リスト・コードブロック・HTML のブロックより前。空の行とほかのマーカーは前にあってよい）の `<!-- page: {JSON のオブジェクト} -->` を読み込み、`scheme` を `config.colorScheme`、`theme` を `config.colorTheme`、`toc.mode` を `config.side-toc.mode`、`media.width` を `config.media.width`、`media.max-height` を `config.media.max-height` より優先して適用する（制約「配色の切り替え」「選んだテーマ」と右側の目次の出し方）。
 

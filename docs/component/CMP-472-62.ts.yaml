@@ -178,15 +178,12 @@ args:
 css_properties:
   - name: --mdmark-color-notice-border
     syntax: <color>
-    default: '#b45309（ダーク #fbbf24）'
     description: 枠の破線とタイトルのアイコンの色
   - name: --mdmark-color-text
     syntax: <color>
-    default: '#18181b（ダーク #ededef）'
     description: タイトルと本文の文字の色
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: 枠の角丸
 accessibility:
   rules:

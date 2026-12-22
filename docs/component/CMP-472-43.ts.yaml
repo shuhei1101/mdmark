@@ -104,19 +104,15 @@ args:
 css_properties:
   - name: --mdmark-color-diff-add-bg
     syntax: <color>
-    default: 差分の行と同じ
     description: 追加・変更したブロックの背景色
   - name: --mdmark-color-diff-add-sign
     syntax: <color>
-    default: 差分の行と同じ
     description: 追加・変更したブロックの `+` の色
   - name: --mdmark-color-diff-del-bg
     syntax: <color>
-    default: 差分の行と同じ
     description: 削除したブロックの背景色
   - name: --mdmark-color-diff-del-sign
     syntax: <color>
-    default: 差分の行と同じ
     description: 削除したブロックの `−` の色
 accessibility:
   rules:

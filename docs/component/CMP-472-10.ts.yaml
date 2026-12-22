@@ -52,27 +52,21 @@ states:
 css_properties:
   - name: --mdmark-space
     syntax: <length>
-    default: 1rem
     description: 格子の上下の余白
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: カードの線の色
   - name: --mdmark-color-link
     syntax: <color>
-    default: '#0f766e（ダーク #2dd4bf）'
     description: リンクのカードのタイトルの色、ポインターを乗せたときの線の色、キーボードのフォーカスの輪郭の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: アイコンと説明の文字の色
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: リンクのカードにポインターを乗せたときの面の色
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: カードの角丸
 accessibility:
   rules:

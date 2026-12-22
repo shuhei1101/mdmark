@@ -25,15 +25,12 @@ args:
 css_properties:
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: 破線の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: '`図を読み込んでいます` の文字の色'
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: 枠の角丸
 accessibility:
   rules:

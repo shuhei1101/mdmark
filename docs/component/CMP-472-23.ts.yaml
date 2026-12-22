@@ -54,23 +54,18 @@ args:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 色のバッジの線で、文字の色を混ぜる先の色
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: 札の背景色
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: 札の線の色
   - name: --mdmark-color-accent-blue-bg
     syntax: <color>
-    default: 値は [デザイン方針](../design-policy.md)
     description: 色のバッジの背景色。ほかの色の名前も `--mdmark-color-accent-{色}-bg` で同じ
   - name: --mdmark-color-accent-blue-text
     syntax: <color>
-    default: 値は [デザイン方針](../design-policy.md)
     description: 色のバッジの文字の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ。背景色とのコントラストを 4.5:1 以上にする
 accessibility:
   rules:

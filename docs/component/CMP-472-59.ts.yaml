@@ -46,7 +46,6 @@ states:
 css_properties:
   - name: --mdmark-highlight-bg
     syntax: <color>
-    default: var(--mdmark-color-accent-yellow-bg)
     description: 色を指定しない蛍光ペンの面の色
 accessibility:
   rules:

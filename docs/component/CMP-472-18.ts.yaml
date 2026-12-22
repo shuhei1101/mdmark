@@ -356,63 +356,48 @@ args:
 css_properties:
   - name: --mdmark-color-code-highlight-bg
     syntax: <color>
-    default: '#fef3c7（ダーク #5c4a12）'
     description: 強調した行の背景色
   - name: --mdmark-color-code-highlight-line
     syntax: <color>
-    default: '#b45309（ダーク #fbbf24）'
     description: 強調した行の左端の線の色
   - name: --mdmark-color-diff-add-bg
     syntax: <color>
-    default: '#e1ede2'
     description: 追加した行の背景色（差分の表示と共通）
   - name: --mdmark-color-diff-add-sign
     syntax: <color>
-    default: '#15803d'
     description: 追加した行の行頭の `+` と左端の線の色（差分の表示と共通）
   - name: --mdmark-color-diff-del-bg
     syntax: <color>
-    default: '#fbe6e3'
     description: 削除した行の背景色（差分の表示と共通）
   - name: --mdmark-color-diff-del-sign
     syntax: <color>
-    default: '#b91c1c'
     description: 削除した行の行頭の `-` と左端の線の色（差分の表示と共通）
   - name: --mdmark-color-error
     syntax: <color>
-    default: 値は [デザイン方針](../design-policy.md)
     description: エラーの行の左端の線と行頭の `×` の色。背景はこの色を `--mdmark-color-bg` に 12% 混ぜた色
   - name: --mdmark-color-callout-warning
     syntax: <color>
-    default: '#b45309（ダーク #fbbf24）'
     description: 警告の行の左端の線と行頭の `!` の色。背景はこの色を `--mdmark-color-bg` に 14% 混ぜた色
   - name: --mdmark-code-fold-width
     syntax: <length>
-    default: 2.75ch
     description: 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅
   - name: --mdmark-color-syntax-keyword
     syntax: <color>
-    default: '#6d28d9（ダーク #d6c2ff）'
     description: 色分けのキーワード（予約語・デコレーター・`document` や `self` などの言語の変数）の色
   - name: --mdmark-color-syntax-string
     syntax: <color>
-    default: '#166534（ダーク #4ade80）'
     description: 色分けの文字列（文字列・正規表現・エスケープ・Markdown のリンクの文字）の色
   - name: --mdmark-color-syntax-number
     syntax: <color>
-    default: '#92400e（ダーク #fbbf24）'
     description: 色分けの数値（数値・`true`・`false`・`null`・YAML と Markdown の箇条書きの `-`）の色
   - name: --mdmark-color-syntax-type
     syntax: <color>
-    default: '#be185d（ダーク #fbb6db）'
     description: 色分けの型（型・クラス名・組み込みの関数と型・HTML のタグ名・CSS のセレクター）の色
   - name: --mdmark-color-syntax-name
     syntax: <color>
-    default: '#1d4ed8（ダーク #a8c1ff）'
     description: 色分けの名前（関数名・オブジェクトと YAML と JSON のキー・HTML の属性・CSS のプロパティ・Markdown の見出し）の色
   - name: --mdmark-color-syntax-comment
     syntax: <color>
-    default: '#52525b（ダーク #c8c8cf）'
     description: 色分けのコメントの色。コメントは斜体でも示す
 accessibility:
   rules:

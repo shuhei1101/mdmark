@@ -36,7 +36,6 @@ events:
 css_properties:
   - name: --mdmark-diff-minimap-width
     syntax: <length>
-    default: 14px
     description: 帯の幅
   - name: --mdmark-color-diff-del-sign
     syntax: <color>
@@ -46,7 +45,6 @@ css_properties:
     description: 追加した行のマーカーの色（帯の右半分）
   - name: --mdmark-diff-minimap-z-index
     syntax: <integer>
-    default: '10'
     description: 帯の重なり順。利用側のページの固定のヘッダーなどに隠れるときに上げる
 accessibility:
   rules:

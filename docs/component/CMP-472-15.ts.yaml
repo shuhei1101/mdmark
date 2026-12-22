@@ -45,11 +45,9 @@ events:
 css_properties:
   - name: --mdmark-color-comment-bg
     syntax: <color>
-    default: '#f2effe（ダーク #25222d）'
     description: マーカーの背景色と、入力欄を開いている間の選んだ文字の色
   - name: --mdmark-color-comment-line
     syntax: <color>
-    default: '#6d28d9（ダーク #c4a7ff）'
     description: マーカーの下線の色
 accessibility:
   rules:

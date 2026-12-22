@@ -26,43 +26,33 @@ events:
 css_properties:
   - name: --mdmark-back-to-top-size
     syntax: <length>
-    default: 2.75rem
     description: ボタンの幅と高さ
   - name: --mdmark-back-to-top-gap
     syntax: <length>
-    default: 1rem
     description: ボタンとスクロールする場所の右端・下端の間
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: ボタンの背景色
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: ボタンの枠の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: ボタンのアイコンの色
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: ポインターを乗せている間のボタンの背景色
   - name: --mdmark-color-text
     syntax: <color>
-    default: '#18181b（ダーク #ededef）'
     description: ポインターを乗せている間のアイコンの色
   - name: --mdmark-color-current-bg
     syntax: <color>
-    default: '#e6f3f1（ダーク #10302c）'
     description: 押している間のボタンの背景色
   - name: --mdmark-color-link
     syntax: <color>
-    default: '#0f766e（ダーク #2dd4bf）'
     description: 押している間のアイコンの色と、キーボードのフォーカスの輪郭の色
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: ボタンの角丸
 accessibility:
   rules:

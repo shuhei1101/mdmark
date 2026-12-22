@@ -447,15 +447,12 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 右上のパネルと全画面のモーダルの背景色
   - name: --mdmark-diagram-max-height
     syntax: <length>
-    default: 36rem
     description: 文書の中の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、高さを定義の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときと、`fill` が `true` のときはこの値で止めない
   - name: --mdmark-diagram-box-shadow
     syntax: none | <shadow>
-    default: inset 0 0 0 1px var(--mdmark-color-border)
     description: 表示するノードの線（`box-shadow` の値）。既定値は `:root` に配置せず `var()` のフォールバックで持ち、描く先の要素で変えた `--mdmark-color-border` に追従する。利用側は枠を持つ面で `none` を指定して線を削除する。操作できる部品の中は mdmark が `none` にし、全画面のモーダルの中はこの値を受け継がず既定の線で描く
 persisted_state:
   - what: 表示する枠の高さ

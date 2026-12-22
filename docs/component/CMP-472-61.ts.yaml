@@ -2313,43 +2313,33 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: '#ffffff（ダーク #131316）。テーマごとに `--mdmark-color-bg` と別に不透明な値を持ち、`--mdmark-color-bg` から求めない'
     description: 本文の行の背景、ページのスクロールで留める見出し行とピン止めした列の背景、列のメニュー・表のメニュー・コピーの形式のパネル・行の URL の通知・絞り込みの引き出し・テーブル設定のパネル・階層の表のツールチップの背景色。利用側が `--mdmark-color-bg` を透明にしても、これらは透けない
   - name: --mdmark-color-table-head
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: 見出し行の背景色
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: 見出し行で `--mdmark-color-table-head` を上書きしないときの面の色。本文の行は面で塗らず `--mdmark-color-bg-opaque` のままにする
   - name: --mdmark-table-rule-inline
     syntax: <length>
-    default: 1px
     description: 縦の罫線の太さ（`plain` は 0）
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: 表の外枠の角丸は、この値の 2 倍にする。外枠・見出しの下・行の間・集計の上の線はどれも 1px の `--mdmark-color-border`。文書全体の角丸を変えると表の角丸も変わる
   - name: --mdmark-sticky-top
     syntax: <length>
-    default: 0px
     description: 見出し行を留める位置の、スクロールする場所（表の横のスクロールの要素の外側で最も近い、縦にはみ出していて縦にスクロールする祖先。無ければ画面）の上端からのずれ。スクロールする場所の上端に固定したヘッダーを持つ利用側は、その高さを指定する
   - name: --mdmark-color-accent-blue-bg
     syntax: <color>
-    default: 値は [デザイン方針](../design-policy.md)
     description: 強調した列のセルと色を付けた行の面の薄い色。ほかの色の名前も `--mdmark-color-accent-{色}-bg` で同じ
   - name: --mdmark-color-accent-blue-text
     syntax: <color>
-    default: 値は [デザイン方針](../design-policy.md)
     description: 強調した列の見出しの下端の線と、色を付けた行の上下の線の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ
   - name: --mdmark-table-code-wrap-max
     syntax: <integer>
-    default: '32'
     description: 表のセルの行内のコードを折り返す最大の文字数。これより多い行内のコードに `<wbr>` を入れる
   - name: --mdmark-table-code-wrap-start
     syntax: <integer>
-    default: '16'
     description: 折り返す位置を区切りの記号で探し始める文字数
 accessibility:
   rules:

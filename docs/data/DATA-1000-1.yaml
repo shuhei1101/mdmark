@@ -445,24 +445,26 @@ fields:
     description: 色の名前 `gray` の文字の色。バッジと本文の文字の色
 notes:
   既定の値: |-
-    既定の値とテーマごとの値の原本は `src/index.css` で、この設計書には記載しない。リファレンスのページは、変数ごとに次の場所から値を読み込む。
+    既定の値とテーマごとの値の原本は `src/index.css` で、この設計書と部品設計の `css_properties` には記載しない。リファレンスのページは、変数ごとに次の場所から値を読み込む。
 
     <!-- table: {"kind": "data"} -->
 
-    | 読み込む場所 | 該当する変数 |
-    | --- | --- |
-    | `@layer mdmark` の `:root` の宣言。ダークの配色は、`prefers-color-scheme: dark` の中の `:root` の宣言 | 次の行以外の全ての変数 |
-    | `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
-    | `pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
-    | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
-    | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5`・`--mdmark-map-packet-gray` |
+    | 読み込む値 | 読み込む場所 | 該当する変数 |
+    | --- | --- | --- |
+    | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の 4 行に無い全ての変数 |
+    | 既定 | `@layer mdmark` の直下の `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
+    | 既定 | `pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
+    | 既定 | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
+    | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5`・`--mdmark-map-packet-gray` |
+    | 既定（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root` の宣言 | この規則で宣言する変数 |
+    | テーマ（明るい配色） | `@layer mdmark` の直下の `:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
+    | テーマ（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
 
     <!-- /table -->
 
-    - `.mdmark` で宣言する変数の上書きは、`:root` ではなく `.mdmark` に記載する
+    - 選択子は全体が一致する規則のみを読み込む。`@media screen` の中の、`mdmark-theme-dark` などの class を選択子に持つ規則は、同じ値を重ねて宣言しているため読み込まない
     - `--mdmark-color-bg-opaque` は計算式で宣言するため、その配色の `--mdmark-color-bg` と同じ値を既定の値にする
-    - `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
-    - 記載しなかった変数は既定の値になる
+    - この一覧に無い変数は読み込まない
   テーマ: |-
     テーマが替えるのは `--mdmark-color-*` の変数と `color-scheme` だけで、書体・余白・角丸と配置の変数は全テーマで共通。
     値は `:root` に該当するため、`document.body` の直下の部品にも同じ配色が届く。
@@ -477,6 +479,19 @@ notes:
     - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
     - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
   公開しない変数: '`src/index.css` にあってこの一覧に無い `--mdmark-` の変数（`--mdmark-color-bg-base-r`・`--mdmark-map-packet-palette-1` など）は、リファレンスのページに掲載しない。`--mdmark-version` は、インターフェース定義『バージョンを返却する』が持つ'
+  記載例: |-
+    ```css
+    .mdmark {
+      --mdmark-color-link: #c00;
+      --mdmark-radius: 0;
+    }
+    ```
+  補足: |-
+    - 記載しなかった変数は既定の値になる
+    - `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+    - `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
+    - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
+    - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
 refs:
   - IF-472-35#constraints[テーマ]
   - IF-472-35#constraints[配色の切り替え]
