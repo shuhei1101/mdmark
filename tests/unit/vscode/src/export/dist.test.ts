@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type * as FsPromises from "node:fs/promises";
 import {
   cp,
   mkdir,
@@ -16,7 +17,7 @@ import type { Logger } from "../../../../../vscode/src/log.ts";
 
 // フォルダの削除の失敗を再現できるようにする（既定は実際の処理を呼ぶ）
 vi.mock("node:fs/promises", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  const actual = await importOriginal<typeof FsPromises>();
   return { ...actual, rm: vi.fn(actual.rm) };
 });
 
@@ -266,10 +267,7 @@ test("test_load_dist_renderer_when_old_dist_undeletable", async () => {
     storageDir,
     versions: ["9.9.8-develop.gaaaaaaa", "9.9.9-develop.gaaaaaaa"],
   });
-  const actual =
-    await vi.importActual<typeof import("node:fs/promises")>(
-      "node:fs/promises",
-    );
+  const actual = await vi.importActual<typeof FsPromises>("node:fs/promises");
   vi.mocked(rm).mockImplementation((...[path, options]) =>
     String(path).endsWith("9.9.8-develop.gaaaaaaa")
       ? Promise.reject(new Error("使用中です"))
