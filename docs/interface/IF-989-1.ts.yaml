@@ -41,7 +41,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 返却した文字列が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_index
     refs:
       - IF-472-34#flows[正常系（索引と参照の表）]
@@ -67,7 +67,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 返却した文字列が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_avoided_term
     refs:
       - IF-472-34#flows[正常系（やめた言い方）]
@@ -93,7 +93,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 返却した文字列が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
+      - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_aliases
     refs:
       - IF-472-34#flows[正常系（エイリアス）]

@@ -56,6 +56,28 @@ flows:
       - 同じ指定で実行した `mdmark export --keep-traces` の HTML と中身が同じで、`class="mdmark"` と `:root{--mdmark-version:` を持つ
       - '`keep_traces` を指定しない正常系の HTML は、`class="mdmark"` と `:root{--mdmark-version:` を持たない'
     test: test_normal_when_traces_kept
+  - name: 正常系（ツールの一覧の annotations）
+    summary: ツールの一覧で、既存のデータを上書きしうる操作であることを annotations で返却する
+    setup:
+      - name: 作業のフォルダ
+        description: 空の一時フォルダ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant S as MCP サーバー
+        C->>S: tools/list
+        S-->>C: ツールの一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`export_html` の `annotations` が `{ readOnlyHint: false, destructiveHint: true }` と等しい'
+    test: test_normal_when_annotations
   - name: 異常系（文書が無い・ツールのエラー）
     summary: 無い文書は何も書き込まずにエラーにする
     setup:
@@ -103,28 +125,6 @@ flows:
       - '`isError` が立つ'
       - 内容の文に `project_dir` と、プラグインを入れたセッションから呼ぶことが出る
     test: test_error_when_project_dir_missing
-  - name: 正常系（ツールの一覧の annotations）
-    summary: ツールの一覧で、既存のデータを上書きしうる操作であることを annotations で返却する
-    setup:
-      - name: 作業のフォルダ
-        description: 空の一時フォルダ
-      - name: Mock
-        description: 正常系と同じ
-    flow: |-
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        participant C as Claude Code
-        participant S as MCP サーバー
-        C->>S: tools/list
-        S-->>C: ツールの一覧
-      ```
-
-      <!-- /map -->
-    expected:
-      - '`export_html` の `annotations` が `{ readOnlyHint: false, destructiveHint: true }` と等しい'
-    test: test_normal_when_annotations
 lead: '`mdmark export` と同じ処理で、Markdown を 1 つ、外へ要求しない 1 枚の HTML に書き出し、書き出したパスを返却する。'
 idempotent: true
 side_effects: 書き出す先の HTML を書き込む（あれば上書きする）

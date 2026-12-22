@@ -914,6 +914,8 @@ flows:
       - 読み込み中の要素が `role="status"` を持ち、`mdmark を読み込んでいます` と `role="img"` の `svg` 1 つがある
       - '`rendered` を受けた後、読み込み中の要素が無く、本文に `h1` がある'
     test: test_normal_when_loading_shown
+    refs:
+      - SCR-472-2#elements[読み込み中の表示]
 lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
 idempotent: true
 side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない

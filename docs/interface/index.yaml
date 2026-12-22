@@ -74,8 +74,6 @@ items:
   summary: 設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く（mdmark.refreshPreview）
 - page: IF-472-17.ts.yaml
   summary: エディタとプレビューのスクロールを、元の行番号で両方向に合わせる
-- page: IF-989-2.ts.yaml
-  summary: 拡張機能が、コマンド・ボタン・ショートカット・コマンドパレットの表示条件を VS Code へ登録する
 - page: IF-900-1.ts.yaml
   summary: プレビューに描いた文書を 1 段階ずつ拡大・縮小し、既定の倍率に戻す（mdmark.preview.zoomIn・mdmark.preview.zoomOut・mdmark.preview.zoomReset）
 - page: IF-472-19.ts.yaml
