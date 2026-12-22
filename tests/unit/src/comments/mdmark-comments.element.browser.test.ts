@@ -7,6 +7,7 @@ import type {
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import { settlePart } from "../../helpers/part-modules.ts";
 
 /** コメントのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
@@ -48,6 +49,8 @@ const elements: HTMLElement[] = [];
 
 beforeAll(async () => {
   addStyles();
+  // コメントの部品の初回の読み込みを、各テストの待ちに含めない
+  await loadComments();
   const { defineCommentsElement } = await loadElement().catch(() => ({
     defineCommentsElement: undefined,
   }));
@@ -98,7 +101,7 @@ const createComments = (): CommentsElement => {
 };
 
 /** 付け終えるまで待つ（部品のモジュールの読み込みを含む） */
-const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+const flush = () => settlePart("comments");
 
 /** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンを押して入力欄を返却する */
 const openForm = async (element: HTMLElement): Promise<HTMLElement> => {

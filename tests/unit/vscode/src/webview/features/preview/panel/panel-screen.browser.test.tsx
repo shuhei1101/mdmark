@@ -30,7 +30,7 @@ const loadApp = () =>
 const LOADING_DELAY_MS = 1000;
 /** 配布物の URL（MSW の HEAD のハンドラが該当する） */
 const DIST_JS =
-  "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.js";
+  "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.7.0/dist/index.js";
 
 const placed: HTMLElement[] = [];
 
@@ -183,7 +183,7 @@ test("test_panel_screen_when_load_failed", async ({ worker }) => {
       { type: "loadFailed", reason: "offline" },
     ]);
   });
-  const status = screen.getByRole("status");
+  const status = await screen.findByRole("status");
   expect(status.textContent).toContain("v0.7.0");
   expect(status.querySelector('button[data-action="reload"]')).not.toBeNull();
   expect(boot.root.textContent).not.toContain("mdmark を読み込んでいます");
@@ -570,6 +570,13 @@ test("test_panel_screen_when_inspect", async () => {
     act(() => {
       sendHostMessage({ type: "inspect", id: 7, selector: "#mdmark-preview" });
     });
+    if (testMode) {
+      await vi.waitFor(() => {
+        expect(postedOf({ posted: api.posted, type: "inspected" })).not.toEqual(
+          [],
+        );
+      });
+    }
     await nextFrames();
     await new Promise((resolve) => setTimeout(resolve, 50));
     results[String(testMode)] = postedOf({
