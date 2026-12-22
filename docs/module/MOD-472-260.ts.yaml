@@ -255,7 +255,7 @@ functions:
         summary: エイリアスに元の行の id と詳細のページを入れる
         condition: インターフェース定義『エイリアスを作る』の正常系（元の行と詳細のページ）の行と中身
         mock: なし
-        expected: '`marker` の `row` が `terms`、`details` が 2 件で `href` が `docs/guide/コアコンセプト-文書を描く仕組み.md#流れ`・`https://example.com/spec`、`problems` が空'
+        expected: '`marker` の `row` が `terms`、`details` が 2 件で `href` が `docs/guide/コアコンセプト/文書を描く仕組み.md#流れ`・`https://example.com/spec`、`problems` が空'
     status: planned
   - name: readAliasRecord
     title: レコードから値を取る

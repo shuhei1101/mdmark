@@ -68,6 +68,150 @@ defaults:
       path: ""
     values:
       layout: default
+  - scope:
+      path: guide/API.mark.md
+    values:
+      permalink: /guide/API.html
+  - scope:
+      path: guide/CLI.mark.md
+    values:
+      permalink: /guide/CLI.html
+  - scope:
+      path: guide/ClaudeCodeで使用する/MCPサーバーを起動する.mark.md
+    values:
+      permalink: /guide/ClaudeCodeで使用する/MCPサーバーを起動する.html
+  - scope:
+      path: guide/ClaudeCodeで使用する/README.mark.md
+    values:
+      permalink: /guide/ClaudeCodeで使用する/
+  - scope:
+      path: guide/ClaudeCodeで使用する/セットアップする.mark.md
+    values:
+      permalink: /guide/ClaudeCodeで使用する/セットアップする.html
+  - scope:
+      path: guide/ClaudeCodeで使用する/プラグインを入れる.mark.md
+    values:
+      permalink: /guide/ClaudeCodeで使用する/プラグインを入れる.html
+  - scope:
+      path: guide/MCP.mark.md
+    values:
+      permalink: /guide/MCP.html
+  - scope:
+      path: guide/README.mark.md
+    values:
+      permalink: /guide/
+  - scope:
+      path: guide/VSCodeで確認する/README.mark.md
+    values:
+      permalink: /guide/VSCodeで確認する/
+  - scope:
+      path: guide/VSCode拡張機能.mark.md
+    values:
+      permalink: /guide/VSCode拡張機能.html
+  - scope:
+      path: guide/カスタマイズ/README.mark.md
+    values:
+      permalink: /guide/カスタマイズ/
+  - scope:
+      path: guide/カスタマイズ/印刷する.mark.md
+    values:
+      permalink: /guide/カスタマイズ/印刷する.html
+  - scope:
+      path: guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    values:
+      permalink: /guide/カスタマイズ/表をカスタム要素で使用する.html
+  - scope:
+      path: guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    values:
+      permalink: /guide/カスタマイズ/部品をJavaScriptから使用する.html
+  - scope:
+      path: guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    values:
+      permalink: /guide/カスタマイズ/部品をカスタム要素で使用する.html
+  - scope:
+      path: guide/コアコンセプト/README.mark.md
+    values:
+      permalink: /guide/コアコンセプト/
+  - scope:
+      path: guide/コアコンセプト/設定を重ねて読み込む仕組み.mark.md
+    values:
+      permalink: /guide/コアコンセプト/設定を重ねて読み込む仕組み.html
+  - scope:
+      path: guide/図を描く/README.mark.md
+    values:
+      permalink: /guide/図を描く/
+  - scope:
+      path: guide/図を描く/描いた図を確認する.mark.md
+    values:
+      permalink: /guide/図を描く/描いた図を確認する.html
+  - scope:
+      path: guide/図を描く/見本.mark.md
+    values:
+      permalink: /guide/図を描く/見本.html
+  - scope:
+      path: guide/変更履歴.mark.md
+    values:
+      permalink: /guide/変更履歴.html
+  - scope:
+      path: guide/導入/README.mark.md
+    values:
+      permalink: /guide/導入/
+  - scope:
+      path: guide/書き出す/README.mark.md
+    values:
+      permalink: /guide/書き出す/
+  - scope:
+      path: guide/書き出す/文書を書き出す.mark.md
+    values:
+      permalink: /guide/書き出す/文書を書き出す.html
+  - scope:
+      path: guide/書き出す/点検する.mark.md
+    values:
+      permalink: /guide/書き出す/点検する.html
+  - scope:
+      path: guide/書き方/HTMLの記載方法.mark.md
+    values:
+      permalink: /guide/書き方/HTMLの記載方法.html
+  - scope:
+      path: guide/書き方/README.mark.md
+    values:
+      permalink: /guide/書き方/
+  - scope:
+      path: guide/書き方/構成図の決まり.mark.md
+    values:
+      permalink: /guide/書き方/構成図の決まり.html
+  - scope:
+      path: guide/書き方/索引.mark.md
+    values:
+      permalink: /guide/書き方/索引.html
+  - scope:
+      path: guide/書き方/記法.mark.md
+    values:
+      permalink: /guide/書き方/記法.html
+  - scope:
+      path: guide/用語集.mark.md
+    values:
+      permalink: /guide/用語集.html
+  - scope:
+      path: guide/記載する/README.mark.md
+    values:
+      permalink: /guide/記載する/
+  - scope:
+      path: guide/記載する/ビューとコメントを使用する.mark.md
+    values:
+      permalink: /guide/記載する/ビューとコメントを使用する.html
+  - scope:
+      path: guide/記載する/本文を部品で組む.mark.md
+    values:
+      permalink: /guide/記載する/本文を部品で組む.html
+  - scope:
+      path: guide/記載する/索引と用語集を記載する.mark.md
+    values:
+      permalink: /guide/記載する/索引と用語集を記載する.html
+  - scope:
+      path: guide/設定.mark.md
+    values:
+      permalink: /guide/設定.html
 
 # jekyll-optional-front-matter を全ファイルに適用する
 optional_front_matter:
@@ -79,6 +223,7 @@ include:
   - "**/README.md"
 
 # jekyll-readme-index に README.md をディレクトリインデックスとして扱わせる
+  - '**/README.mark.md'
 readme_index:
   enabled: true
   remove_originals: true
@@ -96,17 +241,19 @@ exclude:
   - vendor
   - node_modules
   - README.md
+  - design-policy.md
+  - agent-flow/
   - architecture/
   - component/
   - config/
   - data/
-  - design-policy.md
   - dev-command/
   - er/
   - external-api/
   - interface/
   - layout/
   - library/
+  - mcp-server/
   - module/
   - nonfunctional/
   - scenario/

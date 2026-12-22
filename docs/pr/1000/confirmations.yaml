@@ -1,0 +1,16 @@
+confirmations:
+  - topic: dev-docs の mdmark のタブとサイドバーの並び
+    decision: 変更後の画面で進める（推奨案 A。グループ名をフォルダ名に統一し、タブ「リファレンス」から手書きの一覧 3 ページを除く）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1000#discussion_r5018083643
+  - topic: API のページの表示に約 22 秒かかる状態で先にマージするか
+    decision: '先にマージし、遅さは #1004 で修正する（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1000#discussion_r5020131141
+  - topic: 公開サイトのガイド 61 ページの URL の変更と、以前の URL からの転送
+    decision: 転送を用意せずに URL を変更する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1000#discussion_r5020132374

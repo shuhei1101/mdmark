@@ -1,0 +1,16 @@
+summary: 外観・機能を変え、利用側のページに部品を組み込む手順
+items:
+- page: テーマを上書きする.md
+  summary: CSS 変数と層の外の CSS で、描いた文書の外観を変える
+- page: 機能をオン・オフする.md
+  summary: 設定の `features` と文書のマーカーで、機能のオン・オフを切り替える
+- page: 拡張を登録する.md
+  summary: '`registerExtension` でマーカーを追加する手順。TypeScript を推奨し、配る前に JavaScript へ変換する'
+- page: 部品をJavaScriptから使用する.mark.md
+  summary: 利用側のページと拡張のモジュールから部品を描く関数を呼ぶ手順と、コメントの読み込みと保存の関数の指定方法
+- page: 表をカスタム要素で使用する.mark.md
+  summary: アプリの画面に `<mdmark-table>` を配置し、列の定義と行のデータを指定して表を描き、操作をイベントで受け取る手順
+- page: 部品をカスタム要素で使用する.mark.md
+  summary: アプリの画面にビュー・コメント・グラフ・操作できる部品・map の図のカスタム要素を配置し、データを指定して描き、操作をイベントで受け取る手順
+- page: 印刷する.mark.md
+  summary: 印刷・PDF にしたときの文書の見え方

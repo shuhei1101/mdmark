@@ -49,7 +49,6 @@ css_properties:
     description: 開いている間のボタンの背景色
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: ボタンの角丸
 accessibility:
   rules:

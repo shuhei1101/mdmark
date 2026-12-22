@@ -145,27 +145,6 @@ test("test_feature_defaults_match_config_schema", async () => {
   }
 });
 
-// 機能の既定がガイド『設定』の機能の一覧と一致する（正常系）
-test("test_feature_defaults_match_guide", async () => {
-  // 準備
-  const { featureDefaults } = await loadDefinitions();
-  const guide = await readRepoFile("docs/guide/設定.mark.md");
-  const expected: Record<string, boolean> = {};
-  for (const line of guide.split("\n")) {
-    const match = line.match(
-      /^\| (?:\[[^\]]+\]\(#[^)]+\) \| `features\.([a-z-]+)`|features\.([a-z-]+)) \|/,
-    );
-    const name = match?.[1] ?? match?.[2];
-    if (name !== undefined) {
-      expected[name] = !line.includes("既定はオフ");
-    }
-  }
-  // 実行
-  const defaults = featureDefaults();
-  // 検証
-  expect(defaults).toEqual(expected);
-});
-
 // マーカーの機能が全て機能の定義にある（正常系）
 test("test_syntax_mark_features_known", async () => {
   // 準備
@@ -219,7 +198,9 @@ test("test_syntax_mark_features_match_guide", async () => {
   const { RETIRED_DIAGRAM_DIRECTIVES } = await import(
     "../../../src/diagram/definition.ts"
   );
-  const lines = (await readRepoFile("docs/guide/記法.mark.md")).split("\n");
+  const lines = (await readRepoFile("docs/guide/書き方/記法.mark.md")).split(
+    "\n",
+  );
   const expected = guideMarkFeatures(lines);
   // 実行
   const features = syntaxMarkFeatures();

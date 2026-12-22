@@ -290,39 +290,30 @@ args:
 css_properties:
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: 汎用のファイル・フォルダ・「ほかにもある」のアイコン、入れ子の線、注釈と点線の色
   - name: --mdmark-font-mono
     syntax: <family-name>#
-    default: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace
     description: 名前の書体
   - name: --mdmark-color-file-text
     syntax: <color>
-    default: '#1d4ed8（ダーク #7aa2ff）'
     description: 文書（`file-text`）のアイコンの色。ファイルの種類の色はどれも面に対して 3:1 以上
   - name: --mdmark-color-file-code
     syntax: <color>
-    default: '#6d28d9（ダーク #c4a7ff）'
     description: コード（`file-code`）のアイコンの色
   - name: --mdmark-color-file-config
     syntax: <color>
-    default: '#c2410c（ダーク #fb923c）'
     description: 設定（`file-json`）のアイコンの色
   - name: --mdmark-color-file-image
     syntax: <color>
-    default: '#0f766e（ダーク #2dd4bf）'
     description: 画像（`file-image`）のアイコンの色
   - name: --mdmark-color-file-sheet
     syntax: <color>
-    default: '#15803d（ダーク #4ade80）'
     description: 表（`file-spreadsheet`）のアイコンの色
   - name: --mdmark-color-file-archive
     syntax: <color>
-    default: '#a16207（ダーク #facc15）'
     description: アーカイブ（`file-archive`）のアイコンの色
   - name: --mdmark-color-file-script
     syntax: <color>
-    default: '#be185d（ダーク #f472b6）'
     description: スクリプト（`file-terminal`）のアイコンの色
 accessibility:
   rules:

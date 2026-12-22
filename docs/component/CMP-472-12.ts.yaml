@@ -60,7 +60,6 @@ css_properties:
     description: 列の数。配置場所の幅が 32rem より狭いときは 2 列まで、20rem より狭いときは 1 列に減らす（container query）
   - name: --mdmark-space
     syntax: <length>
-    default: 1rem
     description: 画像の間隔と、ギャラリーの上下の余白
 uses:
   - component: CMP-472-54#

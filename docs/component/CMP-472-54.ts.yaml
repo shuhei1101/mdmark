@@ -228,7 +228,6 @@ css_properties:
     description: 図の幅。`width` の値を `figure` の `style` で指定する。本文の幅を超えない
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: キャプションの文字の色
   - name: --mdmark-media-max-height
     syntax: <length>

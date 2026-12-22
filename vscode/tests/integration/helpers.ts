@@ -748,10 +748,10 @@ export const registryRequestCount = async (): Promise<number> => {
   return (await stub.requests()).filter((path) => path === "/registry").length;
 };
 
-/** 見本の map の構成図の範囲（`docs/guide/図を描く-見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
+/** 見本の map の構成図の範囲（`docs/guide/図を描く/見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
 export const sampleMapRange = async (): Promise<string> => {
   const sample = await readFile(
-    join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
+    join(REPO_ROOT, "docs", "guide", "図を描く", "見本.mark.md"),
     "utf8",
   );
   const range = /<!-- map: [\s\S]*?<!-- \/map -->/.exec(sample)?.[0];
@@ -759,10 +759,10 @@ export const sampleMapRange = async (): Promise<string> => {
   return range;
 };
 
-/** 見本の操作できる部品の範囲（`docs/guide/図を描く-見本.mark.md` の `<!-- param -->` から `<!-- /param -->` まで）を持つ Markdown */
+/** 見本の操作できる部品の範囲（`docs/guide/図を描く/見本.mark.md` の `<!-- param -->` から `<!-- /param -->` まで）を持つ Markdown */
 export const paramMarkdown = async (): Promise<string> => {
   const sample = await readFile(
-    join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
+    join(REPO_ROOT, "docs", "guide", "図を描く", "見本.mark.md"),
     "utf8",
   );
   const range = /<!-- param -->[\s\S]*?<!-- \/param -->/.exec(sample)?.[0];

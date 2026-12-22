@@ -63,11 +63,9 @@ args:
 css_properties:
   - name: --mdmark-color-link
     syntax: <color>
-    default: 本文のリンクの色
     description: リンクを持つノードの文字の色と、フォーカスの枠の色
   - name: --mdmark-color-text
     syntax: <color>
-    default: '#18181b（ダーク #ececef）'
     description: actor の人のアイコンの線と、状態遷移図の開始・終了のマーカーの色
 accessibility:
   rules:

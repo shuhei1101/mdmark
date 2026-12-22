@@ -16,6 +16,7 @@
     "typecheck:py": "uv run basedpyright --baselinemode=lock",
     "check": "npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode && npm run lint:py && npm run typecheck:py",
     "build": "node scripts/build.ts",
+    "docs:reference": "node scripts/reference-pages.ts",
     "test:integration": "vitest run --project 'integration*'",
     "test:mdmark-style": "node scripts/test-mdmark-style.ts",
     "test": "npm run test:unit && npm run test:integration",

@@ -1,6 +1,6 @@
 /** 廃止した `flow`・`sequence` の範囲に記載していた定義（変換と廃止の警告のテストが読む） */
 
-/** 使用方法『図を描く-見本』に記載していたフロー図の定義（モックの `inquiry`）の JSON */
+/** 使用方法『図を描く/見本』に記載していたフロー図の定義（モックの `inquiry`）の JSON */
 export const INQUIRY_TEXT: string = `{
   "title": "問い合わせへの自動返信の構成",
   "scope": "メールを受け取ってから返信するまで",
@@ -50,7 +50,7 @@ export const INQUIRY_TEXT: string = `{
   ]
 }`;
 
-/** 使用方法『図を描く-見本』に記載していたシーケンス図の定義（モックの `inquiry-seq`）の JSON */
+/** 使用方法『図を描く/見本』に記載していたシーケンス図の定義（モックの `inquiry-seq`）の JSON */
 export const INQUIRY_SEQ_TEXT: string = `{
   "title": "問い合わせ 1 通の流れ",
   "scope": "受け取りから下書きの保存まで",

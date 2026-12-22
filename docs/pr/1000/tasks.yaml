@@ -1,0 +1,103 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 棚卸しの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: フォルダのグループ化は dev-docs に実装済みで、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 業務フロー（単一ユースケースの連鎖）は変わらない。SC-472-85 のページのパスは、依存先の SC-472-15 と一緒に単一ユースケース設計で修正する
+    updated_by: planner
+    updated_at: '2026-12-22T10:36:05.435772+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 画面の見た目は変わらない（変わるのは文書の配置・分類・リンク）
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: mdmark が描く画面の追加・削除・遷移の変更が無い
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T10:36:26.009549+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 画面の見た目は変わらない（変わるのは文書の配置・分類・リンク）
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: データ設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T11:19:52.403598+00:00'
+  - process: インターフェース定義設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T11:47:39.706723+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: 部品設計
+    status: done
+    note: CSS 変数の名前・既定値・テーマごとの値・使用する場所の突き合わせと、値の原本の決定
+    updated_by: planner
+    updated_at: '2026-12-22T12:04:21.480131+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: UI 項目と操作が変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T10:32:35.251124+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: リファレンス 5 ページの生成とずれの検査・CSS 変数の値の記載の統一・点検の並び・例のパス
+    updated_by: planner
+    updated_at: '2026-12-22T12:44:18.926447+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: docs/guide/ の移動とリンク・project-index.yaml・索引・README.md。README・リファレンスの分類のトップページ・上タブ・開発コマンドの行は、生成のコマンドを使用する実装の工程で修正する
+    updated_by: planner
+    updated_at: '2026-12-22T13:33:16.163385+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T14:01:10.427368+00:00'
+  - process: 実装
+    status: done
+    note: リファレンス 5 ページと、公開サイトの上タブ・分類のトップページ（nav.project.yml・リファレンス.md）の生成
+    updated_by: planner
+    updated_at: '2026-12-22T14:24:49.941296+00:00'
+  - process: 結合テスト作成
+    status: skipped
+    note: ''
+    reason: インターフェースの振る舞いを変えない（インターフェース定義の変更は、公開する文と補足の分け方・記載漏れの追加のみ）。リファレンスの生成は開発コマンドで、単体テストで確認する
+    updated_by: planner
+    updated_at: '2026-12-22T15:51:38.262971+00:00'

@@ -78,11 +78,9 @@ events:
 css_properties:
   - name: --mdmark-comment-margin-width
     syntax: <length>
-    default: 2.25rem
     description: 本文の列の右に配置する余白の列の幅
   - name: --mdmark-comment-margin-overlay-below
     syntax: <length>
-    default: 48rem
     description: 描く先の要素の内側の幅がこれより狭い間、余白の列を本文の列の右端に重ね（`data-comment-margin="overlay"`）、マーカーを本文の列の右端の内側に出す
 accessibility:
   rules:

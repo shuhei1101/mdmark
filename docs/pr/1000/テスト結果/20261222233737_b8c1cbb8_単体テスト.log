@@ -1,0 +1,60 @@
+$ npx vitest run tests/unit/scripts/reference-pages.test.ts -t guides
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/docs-guide-feature-folders-and-reference
+
+ ❯ |unit| tests/unit/scripts/reference-pages.test.ts (44 tests | 1 failed | 43 skipped) 187ms
+   × test_render_reference_pages_when_guides 186ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_guides
+AssertionError: expected '<!-- このページは npm run docs:reference が設…' to contain '### 関連ページ\n\n- [文書を描く](./導入/文書を描く.md)…'
+
+- Expected
++ Received
+
+- ### 関連ページ
++ <!-- このページは npm run docs:reference が設計書から生成する。直接編集せず、設計書を修正して再実行する -->
++
++ # API
++
++ 公開関数の一覧。
++
++ ## 一覧
+
+- - [文書を描く](./導入/文書を描く.md)
+- - [記法](./書き方/記法.mark.md#表)
++ | 名前 | 呼び出し | 説明 |
++ | --- | --- | --- |
++ | [文書を描く](#文書を描く) | `mount` | 文書を描く |
++
++ ## 文書を描く
++
++ 要素の中に文書を描く。
++
++ ### リクエスト
++
++ なし。
++
++ ### レスポンス
++
++ なし。
++
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:234:29
+    232|   // 検証
+    233|   expect(problems).toEqual([]);
+    234|   expect(pages[0]?.content).toContain(
+       |                             ^
+    235|     [
+    236|       "### 関連ページ",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 43 skipped (44)
+   Start at  23:37:37
+   Duration  552ms (tests 49%, transform 46%, import 4%, worker 1%)
+
+終了コード: 1

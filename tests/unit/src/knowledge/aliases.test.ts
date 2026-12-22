@@ -495,7 +495,7 @@ const DETAIL_TERMS_SOURCE = {
         pages: [
           {
             title: "文書を描く仕組み",
-            href: "./コアコンセプト-文書を描く仕組み.md#流れ",
+            href: "./コアコンセプト/文書を描く仕組み.md#流れ",
           },
           { title: "仕様", href: "https://example.com/spec" },
           { title: "リンク先の無い要素" },
@@ -521,7 +521,7 @@ test("test_build_aliases_with_row_and_details", async () => {
   expect(result.aliases[0]?.details).toEqual([
     {
       title: "文書を描く仕組み",
-      href: "docs/guide/コアコンセプト-文書を描く仕組み.md#流れ",
+      href: "docs/guide/コアコンセプト/文書を描く仕組み.md#流れ",
     },
     { title: "仕様", href: "https://example.com/spec" },
   ]);

@@ -292,7 +292,7 @@ response:
     type: string
     description: 行かキーのパス。無いときは空の文字列
   - name: issues[].kind
-    type: "[設定と索引を点検する](id:IF-472-39#response[種類]) の「種類」の型"
+    type: "インターフェース定義『設定と索引を点検する』の「種類」の型"
     description: ずれの種類。意味は『設定と索引を点検する』の「種類」
   - name: issues[].message
     type: string

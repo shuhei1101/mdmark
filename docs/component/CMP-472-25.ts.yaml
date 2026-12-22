@@ -457,7 +457,6 @@ events:
 css_properties:
   - name: --mdmark-view-column-width
     syntax: <length>
-    default: 12rem
     description: ボードの列の最小の幅。描く先の幅に収まらない列はボードの中で横にスクロールする
 uses:
   - component: CMP-472-61#

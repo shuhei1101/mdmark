@@ -55,11 +55,9 @@ events:
 css_properties:
   - name: --mdmark-color-notice-bg
     syntax: <color>
-    default: '#f9eee8（ダーク #2a251d）'
     description: 枠の背景色
   - name: --mdmark-color-notice-border
     syntax: <color>
-    default: '#b45309（ダーク #fbbf24）'
     description: 枠の線の色
 uses:
   - component: CMP-472-65#

@@ -46,7 +46,7 @@ tables:
         not_null: true
         check: '`docs/` で始まり `.md` で終わる。区切りは `/`'
         description: 本文にするページ。リポジトリの直下からの相対パス。`docs/files.yaml` のこのページの行にタグ `topic:ガイド` を付ける
-        example: docs/guide/記法.mark.md
+        example: docs/guide/書き方/記法.mark.md
         notes: 無いページを指すと配布物のビルドが止まる
     status: planned
 refs:

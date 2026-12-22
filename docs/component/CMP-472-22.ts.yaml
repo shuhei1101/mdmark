@@ -145,23 +145,18 @@ events:
 css_properties:
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: 選んだタブを囲む線と、中身の枠の線の色
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 選んだタブと中身の背景色
   - name: --mdmark-color-heading
     syntax: <color>
-    default: '#18181b（ダーク #ededef）'
     description: 選んだタブの文字の色
   - name: --mdmark-tab-strong-weight
     syntax: <number>
-    default: '700'
     description: タブ名の `strong` の太さ
   - name: --mdmark-tab-strong-color
     syntax: <color>
-    default: var(--mdmark-color-heading)
     description: タブ名の `strong` の色。選んでいないタブでもこの色にする
 persisted_state:
   - what: 組（`group`）の選んだタブ名

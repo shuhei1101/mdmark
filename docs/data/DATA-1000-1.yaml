@@ -1,0 +1,506 @@
+id: DATA-1000-1
+visibility: internal
+title: 'データ: テーマの CSS 変数'
+lead: 利用側が描いた文書の外観を変えるために上書きする、公開の CSS 変数の一覧。利用側が `.mdmark` などに値を記載し、mdmark の CSS が読み込む。
+datastore: CSS
+fields:
+  - key: --mdmark-font-body
+    title: 本文の書体
+    type: string
+    description: 本文の書体
+  - key: --mdmark-font-heading
+    title: 見出しの書体
+    type: string
+    description: 見出しの書体
+  - key: --mdmark-font-mono
+    title: コードの書体
+    type: string
+    description: コードの書体
+  - key: --mdmark-font-size
+    title: 本文の文字の大きさ
+    type: string
+    description: 本文の文字の大きさ
+  - key: --mdmark-line-height
+    title: 本文の行間
+    type: string
+    description: 本文の行間
+  - key: --mdmark-content-width
+    title: 行の長さの上限
+    type: string
+    description: 行の長さの上限。既定は上限が無く、描く先の要素の幅を使用する。行の長さを抑えたいときに `46rem` などの長さを指定する
+    example: 46rem
+  - key: --mdmark-space
+    title: ブロックの間隔
+    type: string
+    description: ブロックの間隔の基準
+  - key: --mdmark-padding
+    title: 描く先の余白
+    type: string
+    description: 描く先の要素の内側の余白
+  - key: --mdmark-radius
+    title: 角丸の大きさ
+    type: string
+    description: 角丸の大きさ（描く先の要素・コードブロック・引用・折り畳み・読み込み中のブロック・通知ブロック・記載の警告・注意書き）。表の外側の枠は 2 倍
+  - key: --mdmark-heading-weight
+    title: 見出しの太さ
+    type: string
+    description: 見出しの太さ
+  - key: --mdmark-heading-rule-width
+    title: 見出しの下線の太さ
+    type: string
+    description: 見出し 1・見出し 2 の下の線の太さ。線を出したくないときは `0` を指定する
+  - key: --mdmark-table-rule-inline
+    title: 表の縦線の太さ
+    type: string
+    description: 表のセルの左右の線の太さ（`plain` の種類は `0`）
+  - key: --mdmark-back-to-top-size
+    title: 先頭へ戻るボタンの大きさ
+    type: string
+    description: 先頭へ戻るボタンの幅と高さ
+  - key: --mdmark-back-to-top-gap
+    title: 先頭へ戻るボタンの間隔
+    type: string
+    description: 先頭へ戻るボタンと、スクロールする場所の右端・下端の間
+  - key: --mdmark-sticky-top
+    title: 留める位置の上端
+    type: string
+    description: 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ。スクロールする場所は、文書を縦にスクロールする要素の中に描いたときはその要素、そうでなければ画面。ページの上端に固定したヘッダーを持つ利用側は、その高さを指定する。`px` のほか `rem`・`em`・`vh`・`calc()` などの長さも指定でき、どのブラウザでも同じ位置に留まる
+  - key: --mdmark-icon-inline-size
+    title: 行内のアイコンの大きさ
+    type: string
+    description: 行内のアイコン（`icon\:`）の幅と高さ
+  - key: --mdmark-highlight-bg
+    title: 蛍光ペンの色
+    type: string
+    description: 色を指定しない蛍光ペンの面の色
+  - key: --mdmark-color-footnote-ref
+    title: 脚注の番号の色
+    type: string
+    description: 本文の脚注の番号（`[1]`）の色
+  - key: --mdmark-color-annotation-ref
+    title: 注記のマーカーの色
+    type: string
+    description: 本文の注記のマーカー（`※1`）と注記の一覧の項目の頭の色
+  - key: --mdmark-color-term-underline
+    title: 用語の下線の色
+    type: string
+    description: 用語の単語と文書の別名の、破線の下線の色
+  - key: --mdmark-color-avoided-underline
+    title: やめた言い方の下線の色
+    type: string
+    description: やめた言い方の単語の、波線の下線の色
+  - key: --mdmark-tooltip-max-width
+    title: ツールチップの幅の上限
+    type: string
+    description: ツールチップの幅の上限。画面の幅から `2rem` を減算した幅を超えない
+  - key: --mdmark-tooltip-max-height
+    title: ツールチップの高さの上限
+    type: string
+    description: ツールチップの高さの上限。画面の高さの 60% を超えない。超える分はツールチップの中でスクロールする
+  - key: --mdmark-diagram-max-height
+    title: 図の枠の高さの上限
+    type: string
+    description: 文書の中の図の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、図の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めず、図の高さ × 今の倍率まで広げられる。`<mdmark-map>` の `options.fill` が `true` のときもこの値で止めず、表示する枠は要素の残りの高さを全て使用する
+  - key: --mdmark-diagram-box-shadow
+    title: 図の枠の線
+    type: string
+    description: 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値）。枠を持つ面に文書を描く利用側は、面で `none` を指定して線を削除する。操作できる部品の中の図は線を描かず、全画面のモーダルの中の図はこの値を受け継がず既定の線で描く
+    example: none
+  - key: --mdmark-map-packet-1
+    title: データの印の 1 番目の色
+    type: string
+    description: 色を指定したノードの無い map の図で、線ごとに順に使うデータの印の 1 番目の色。明るい配色と暗い配色で値が変わる
+  - key: --mdmark-map-packet-2
+    title: データの印の 2 番目の色
+    type: string
+    description: '`--mdmark-map-packet-1` と同じ用途の 2 番目の色'
+  - key: --mdmark-map-packet-3
+    title: データの印の 3 番目の色
+    type: string
+    description: '`--mdmark-map-packet-1` と同じ用途の 3 番目の色'
+  - key: --mdmark-map-packet-4
+    title: データの印の 4 番目の色
+    type: string
+    description: '`--mdmark-map-packet-1` と同じ用途の 4 番目の色'
+  - key: --mdmark-map-packet-5
+    title: データの印の 5 番目の色
+    type: string
+    description: '`--mdmark-map-packet-1` と同じ用途の 5 番目の色'
+  - key: --mdmark-map-packet-gray
+    title: データの印の灰色
+    type: string
+    description: 色を指定したノードがある map の図で、色の指定の無いノードから出る線のデータの印の色
+  - key: --mdmark-diff-minimap-width
+    title: ミニマップの幅
+    type: string
+    description: 差分のミニマップの帯の幅
+  - key: --mdmark-diff-minimap-z-index
+    title: ミニマップの重なり順
+    type: string
+    description: 差分のミニマップの帯の重なり順。利用側のページの固定のヘッダーなどに隠れるときに上げる
+  - key: --mdmark-code-fold-width
+    title: コードの開閉の列の幅
+    type: string
+    description: 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅。`pre.mdmark-code-foldable code` で宣言するため、上書きは `.mdmark` ではなくこの要素に記載する
+  - key: --mdmark-tab-strong-weight
+    title: タブ名の強調の太さ
+    type: string
+    description: タブ名の強調（`**`）の太さ
+  - key: --mdmark-tab-strong-color
+    title: タブ名の強調の色
+    type: string
+    description: タブ名の強調（`**`）の色。選んでいないタブでもこの色にする
+  - key: --mdmark-view-column-width
+    title: ボードの列の幅
+    type: string
+    description: ビューのボードの列の最小の幅。描く先の幅に収まらない列はボードの中で横にスクロールする
+  - key: --mdmark-comment-margin-width
+    title: コメントの余白の列の幅
+    type: string
+    description: '`mount` でコメントを付けた文書の、本文の列の右に配置する余白の列の幅。余白のマーカーをこの列に並べる'
+  - key: --mdmark-comment-margin-overlay-below
+    title: コメントの余白の列の重なりの境界
+    type: string
+    description: 描く先の要素の内側の幅がこれより狭い間、余白の列を本文の列に重ね、余白のマーカーを本文の列の右端の内側に出す。本文の列は余白の列が無いときと同じ幅になる
+  - key: --mdmark-table-code-wrap-max
+    title: 表のコードの折り返しの最大の文字数
+    type: string
+    description: 表のセルの中の行内のコードを折り返す最大の文字数（単位を付けない数）。これより長い行内のコードだけを折り返す
+  - key: --mdmark-table-code-wrap-start
+    title: 表のコードの折り返しの開始の文字数
+    type: string
+    description: 表のセルの中の行内のコードで、折り返す位置の区切りの記号を探し始める文字数（単位を付けない数）。この文字数目から最大の文字数目までで最も後ろの記号の後ろで折り返し、記号が無ければ最大の文字数目の後ろで折り返す
+  - key: --mdmark-h1-marker
+    title: 見出し 1 の記号
+    type: string
+    description: 見出し 1 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない
+    example: '"#"'
+  - key: --mdmark-h2-marker
+    title: 見出し 2 の記号
+    type: string
+    description: 見出し 2 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない
+  - key: --mdmark-h3-marker
+    title: 見出し 3 の記号
+    type: string
+    description: 見出し 3 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない
+  - key: --mdmark-color-bg
+    title: 背景の色
+    type: string
+    description: 描く先の要素とまとめた HTML の背景
+  - key: --mdmark-color-bg-opaque
+    title: 不透明な背景の色
+    type: string
+    description: ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を不透明な色にすればその色、透明にすれば既定の背景色、半透明にすれば既定の背景色に重ねた色になる（相対色の構文を使用できないブラウザでは既定の背景色）。直接指定するとその色になる
+  - key: --mdmark-color-text
+    title: 本文の色
+    type: string
+    description: 本文の文字と、コメントの入力欄の「コメントを保存」のボタンの背景と線
+  - key: --mdmark-color-heading
+    title: 見出しの色
+    type: string
+    description: 見出しの文字
+  - key: --mdmark-color-muted
+    title: 控えめな文字の色
+    type: string
+    description: 引用・読み込み中のブロックの文字
+  - key: --mdmark-color-link
+    title: リンクの色
+    type: string
+    description: リンクとフォーカスの枠
+  - key: --mdmark-color-border
+    title: 枠線の色
+    type: string
+    description: 枠・罫線・読み込み中のブロックの破線
+  - key: --mdmark-color-border-muted
+    title: 見出しの下線の色
+    type: string
+    description: 見出し 1・見出し 2 の下の線。テーマの `--mdmark-color-border` と `--mdmark-color-bg` から作るため、テーマごとの値を持たない。`.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+  - key: --mdmark-color-surface
+    title: 面の色
+    type: string
+    description: コード・引用の面
+  - key: --mdmark-color-scroll-shadow
+    title: 横スクロールの影の色
+    type: string
+    description: コードブロックに横の続きがあることを示す影
+  - key: --mdmark-color-notice-bg
+    title: 通知の背景の色
+    type: string
+    description: 通知ブロックの背景
+  - key: --mdmark-color-notice-border
+    title: 通知の線の色
+    type: string
+    description: 通知ブロックの線・記載の警告の枠の破線
+  - key: --mdmark-color-notice-text
+    title: 通知の文字の色
+    type: string
+    description: 通知ブロックの文字・記載の警告の文字
+  - key: --mdmark-color-table-head
+    title: 表の見出し行の色
+    type: string
+    description: 表の見出し行の面
+  - key: --mdmark-color-callout-note
+    title: 補足の注意書きの色
+    type: string
+    description: 補足の注意書きのタイトル・アイコンの色と、面・枠の線のもとの色
+  - key: --mdmark-color-callout-tip
+    title: ヒントの注意書きの色
+    type: string
+    description: ヒントの注意書きのタイトル・アイコンの色と、面・枠の線のもとの色
+  - key: --mdmark-color-callout-important
+    title: 重要の注意書きの色
+    type: string
+    description: 重要の注意書きのタイトル・アイコンの色と、面・枠の線のもとの色
+  - key: --mdmark-color-callout-warning
+    title: 警告の注意書きの色
+    type: string
+    description: 警告の注意書きのタイトル・アイコンの色と、面・枠の線のもとの色。コードブロックの警告の行の左端の線と行頭の `!` の色
+  - key: --mdmark-color-callout-caution
+    title: 注意の注意書きの色
+    type: string
+    description: 注意の注意書きのタイトル・アイコンの色と、面・枠の線のもとの色
+  - key: --mdmark-color-current-bg
+    title: 今いる項目の背景の色
+    type: string
+    description: まとめた HTML の文書の一覧の、開いている文書の行の背景。右側の目次の、今いるセクションの項目と、目次を出しているときの目次を出すボタンの背景
+  - key: --mdmark-color-diagram-line
+    title: 図の線の色
+    type: string
+    description: map の図の、色を指定しない線の色
+  - key: --mdmark-color-series-1
+    title: 系列 1 の色
+    type: string
+    description: グラフの 1 つ目の系列の色（実線・丸の点）
+  - key: --mdmark-color-series-2
+    title: 系列 2 の色
+    type: string
+    description: グラフの 2 つ目の系列の色
+  - key: --mdmark-color-series-3
+    title: 系列 3 の色
+    type: string
+    description: グラフの 3 つ目の系列の色
+  - key: --mdmark-color-series-4
+    title: 系列 4 の色
+    type: string
+    description: グラフの 4 つ目の系列の色
+  - key: --mdmark-color-series-5
+    title: 系列 5 の色
+    type: string
+    description: グラフの 5 つ目の系列の色（一点鎖線・逆三角の点・縦線の塗りの模様）
+  - key: --mdmark-color-series-6
+    title: 系列 6 の色
+    type: string
+    description: グラフの 6 つ目の系列の色（細かい破線・十字の点・横線の塗りの模様）
+  - key: --mdmark-color-code-highlight-bg
+    title: 強調した行の背景の色
+    type: string
+    description: コードブロックの強調した行の背景
+  - key: --mdmark-color-code-highlight-line
+    title: 強調した行の線の色
+    type: string
+    description: コードブロックの強調した行の左端の線
+  - key: --mdmark-color-file-text
+    title: 文書のアイコンの色
+    type: string
+    description: ファイルツリーの文書（`md`・`txt` など）のファイルのアイコンの色
+  - key: --mdmark-color-file-code
+    title: コードのアイコンの色
+    type: string
+    description: ファイルツリーのコード（`ts`・`py` など）のファイルのアイコンの色
+  - key: --mdmark-color-file-config
+    title: 設定のアイコンの色
+    type: string
+    description: ファイルツリーの設定（`json`・`yaml` など）のファイルのアイコンの色
+  - key: --mdmark-color-file-image
+    title: 画像のアイコンの色
+    type: string
+    description: ファイルツリーの画像のファイルのアイコンの色
+  - key: --mdmark-color-file-sheet
+    title: 表のアイコンの色
+    type: string
+    description: ファイルツリーの表（`csv` など）のファイルのアイコンの色
+  - key: --mdmark-color-file-archive
+    title: アーカイブのアイコンの色
+    type: string
+    description: ファイルツリーのアーカイブ（`zip` など）のファイルのアイコンの色
+  - key: --mdmark-color-file-script
+    title: スクリプトのアイコンの色
+    type: string
+    description: ファイルツリーのスクリプト（`sh`・`Dockerfile` など）のファイルのアイコンの色
+  - key: --mdmark-color-syntax-keyword
+    title: キーワードの色
+    type: string
+    description: コードブロックの色分けのキーワード（予約語・デコレーター・`document` や `self` などの言語の変数）の色
+  - key: --mdmark-color-syntax-string
+    title: 文字列の色
+    type: string
+    description: コードブロックの色分けの文字列（文字列・正規表現・エスケープ・Markdown のリンクの文字）の色
+  - key: --mdmark-color-syntax-number
+    title: 数値の色
+    type: string
+    description: コードブロックの色分けの数値（数値・`true`・`false`・`null`・YAML と Markdown の箇条書きの `-`）の色
+  - key: --mdmark-color-syntax-type
+    title: 型の色
+    type: string
+    description: コードブロックの色分けの型（型・クラス名・組み込みの関数と型・HTML のタグ名・CSS のセレクター）の色
+  - key: --mdmark-color-syntax-name
+    title: 名前の色
+    type: string
+    description: コードブロックの色分けの名前（関数名・オブジェクトと YAML と JSON のキー・HTML の属性・CSS のプロパティ・Markdown の見出し）の色
+  - key: --mdmark-color-syntax-comment
+    title: コメントの文字の色
+    type: string
+    description: コードブロックの色分けのコメントの色。コメントは斜体でも示す
+  - key: --mdmark-color-diff-del-bg
+    title: 削除した行の背景の色
+    type: string
+    description: 差分の削除した行の背景と、コードの行のマーカーの削除した行の背景
+  - key: --mdmark-color-diff-del-word
+    title: 削除した単語の背景の色
+    type: string
+    description: 差分の削除した行で変わった単語の背景
+  - key: --mdmark-color-diff-del-sign
+    title: 削除した行の記号の色
+    type: string
+    description: 削除した行の行頭の `-` と、ミニマップの削除した行のマーカーの色。コードの行のマーカーの削除した行の行頭の `-` と左端の線にも使用する
+  - key: --mdmark-color-diff-add-bg
+    title: 追加した行の背景の色
+    type: string
+    description: 差分の追加した行の背景と、コードの行のマーカーの追加した行の背景
+  - key: --mdmark-color-diff-add-word
+    title: 追加した単語の背景の色
+    type: string
+    description: 差分の追加した行で変わった単語の背景
+  - key: --mdmark-color-diff-add-sign
+    title: 追加した行の記号の色
+    type: string
+    description: 追加した行の行頭の `+` と、ミニマップの追加した行のマーカーの色。コードの行のマーカーの追加した行の行頭の `+` と左端の線にも使用する
+  - key: --mdmark-color-comment-bg
+    title: コメントのマーカーの背景の色
+    type: string
+    description: コメントのマーカーの背景色と、入力欄を開いている間の選んだ文字の色
+  - key: --mdmark-color-comment-line
+    title: コメントのマーカーの下線の色
+    type: string
+    description: コメントのマーカーの下線の色
+  - key: --mdmark-color-error
+    title: 誤りの色
+    type: string
+    description: コメントの入力欄の通知の文字とアイコン、誤りのある本文の欄の枠の色。コードブロックのエラーの行の左端の線と行頭の `×` の色
+  - key: --mdmark-color-accent-blue-bg
+    title: blue の面の色
+    type: string
+    description: 色の名前 `blue` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-blue-text
+    title: blue の文字の色
+    type: string
+    description: 色の名前 `blue` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-red-bg
+    title: red の面の色
+    type: string
+    description: 色の名前 `red` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-red-text
+    title: red の文字の色
+    type: string
+    description: 色の名前 `red` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-green-bg
+    title: green の面の色
+    type: string
+    description: 色の名前 `green` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-green-text
+    title: green の文字の色
+    type: string
+    description: 色の名前 `green` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-yellow-bg
+    title: yellow の面の色
+    type: string
+    description: 色の名前 `yellow` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-yellow-text
+    title: yellow の文字の色
+    type: string
+    description: 色の名前 `yellow` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-orange-bg
+    title: orange の面の色
+    type: string
+    description: 色の名前 `orange` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-orange-text
+    title: orange の文字の色
+    type: string
+    description: 色の名前 `orange` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-purple-bg
+    title: purple の面の色
+    type: string
+    description: 色の名前 `purple` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-purple-text
+    title: purple の文字の色
+    type: string
+    description: 色の名前 `purple` の文字の色。バッジと本文の文字の色
+  - key: --mdmark-color-accent-gray-bg
+    title: gray の面の色
+    type: string
+    description: 色の名前 `gray` の面の薄い色。強調した列・色を付けた行・バッジの背景
+  - key: --mdmark-color-accent-gray-text
+    title: gray の文字の色
+    type: string
+    description: 色の名前 `gray` の文字の色。バッジと本文の文字の色
+notes:
+  既定の値: |-
+    既定の値とテーマごとの値の原本は `src/index.css` で、この設計書と部品設計の `css_properties` には記載しない。リファレンスのページは、変数ごとに次の場所から値を読み込む。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 読み込む値 | 読み込む場所 | 該当する変数 |
+    | --- | --- | --- |
+    | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の「既定」の 5 行に無い全ての変数 |
+    | 既定 | `@layer mdmark` の直下の `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
+    | 既定 | `@layer mdmark` の直下の `.mdmark` の中の、`pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
+    | 既定 | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
+    | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-gray` |
+    | 既定 | `@layer mdmark` の直下の `[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の宣言 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` |
+    | 既定（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root` の宣言 | この規則で宣言する変数 |
+    | テーマ（明るい配色） | `@layer mdmark` の直下の `:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
+    | テーマ（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
+
+    <!-- /table -->
+
+    - 選択子は全体が一致する規則のみを読み込む。`@media screen` の中の、`mdmark-theme-dark` などの class を選択子に持つ規則は、同じ値を重ねて宣言しているため読み込まない
+    - `--mdmark-color-bg-opaque` は計算式で宣言するため、その配色の `--mdmark-color-bg` と同じ値を既定の値にする
+    - この一覧に無い変数は読み込まない
+  テーマ: |-
+    テーマが替えるのは `--mdmark-color-*` の変数と `color-scheme` だけで、書体・余白・角丸と配置の変数は全テーマで共通。
+    値は `:root` に該当するため、`document.body` の直下の部品にも同じ配色が届く。
+
+    | テーマ | 内容 |
+    | --- | --- |
+    | `dev-swiss` | 既定。属性 `data-mdmark-color-theme` が付いても値の組を追加しない |
+    | `theme-paper` | 紙。生成りの背景に墨色の文字と臙脂のリンク。ダークの配色は焦げ茶の背景に生成りの文字 |
+    | `theme-slate` | 青灰。青みの灰の背景と面に青のリンク。ダークの配色は紺の背景に青みの白の文字 |
+    | `theme-contrast` | 高コントラスト。白と黒の背景に濃い文字・濃い罫線・濃い青のリンク |
+  公開しない変数: '`src/index.css` にあってこの一覧に無い `--mdmark-` の変数（`--mdmark-color-bg-base-r`・`--mdmark-map-packet-palette-1` など）は、リファレンスのページに掲載しない。`--mdmark-version` は、インターフェース定義『バージョンを返却する』が持つ'
+  記載例: |-
+    ```css
+    .mdmark {
+      --mdmark-color-link: #c00;
+      --mdmark-radius: 0;
+    }
+    ```
+  補足: |-
+    - 記載しなかった変数は既定の値になる
+    - `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+    - `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
+    - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
+    - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
+refs:
+  - IF-472-35#constraints[テーマ]
+  - IF-472-35#constraints[配色の切り替え]
+  - IF-472-35#constraints[選んだテーマ]
+  - IF-472-35#constraints[不透明な背景]
+  - CFG-472-3#settings[colorTheme]
+  - CFG-472-3#settings[colorScheme]
+tags:
+  - name: topic:テーマ
+    main: true
+  - name: topic:css
+  - name: topic:色
+  - name: topic:余白
+  - name: action:上書き

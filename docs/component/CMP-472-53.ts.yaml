@@ -268,23 +268,18 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: ツールチップの背景色
   - name: --mdmark-color-term-underline
     syntax: <color>
-    default: var(--mdmark-color-muted)
     description: 単語の破線の下線の色
   - name: --mdmark-tooltip-max-width
     syntax: <length>
-    default: 22rem
     description: ツールチップの幅の上限（画面の幅から 2rem を減算した幅を超えない）
   - name: --mdmark-tooltip-max-height
     syntax: <length>
-    default: 18rem
     description: ツールチップの高さの上限（画面の高さの 60% を超えない）。超える分はツールチップの中でスクロールする
   - name: --mdmark-color-avoided-underline
     syntax: <color>
-    default: var(--mdmark-color-notice-border)
     description: やめた言い方の単語の波線の下線の色
 accessibility:
   rules:

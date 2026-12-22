@@ -88,32 +88,25 @@ notes:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 模様の塗りで系列の色を混ぜる先の色と、散布図・折れ線の点の縁と円の項目を分ける隙間の色
   - name: --mdmark-color-series-1
     syntax: <color>
-    default: '#0f766e（ダーク #2dd4bf）'
     description: 1 つ目の系列の色（実線・丸の点）
   - name: --mdmark-color-series-2
     syntax: <color>
-    default: '#b45309（ダーク #fbbf24）'
     description: 2 つ目の系列の色
   - name: --mdmark-color-series-3
     syntax: <color>
-    default: '#6d28d9（ダーク #c4a7ff）'
     description: 3 つ目の系列の色
   - name: --mdmark-color-series-4
     syntax: <color>
-    default: '#1d4ed8（ダーク #7aa2ff）'
     description: 4 つ目の系列の色
   - name: --mdmark-color-series-5
     syntax: <color>
-    default: '#be185d（ダーク #f472b6）'
-    description: 5 つ目の系列の色（一点鎖線 `9 3 1 3 1 3`・逆三角の点・縦線の塗りの模様）。選べるテーマの値は `docs/mock/assets/themes/{テーマ名}.css`
+    description: 5 つ目の系列の色（一点鎖線 `9 3 1 3 1 3`・逆三角の点・縦線の塗りの模様）
   - name: --mdmark-color-series-6
     syntax: <color>
-    default: '#4d7c0f（ダーク #a3e635）'
-    description: 6 つ目の系列の色（細かい破線 `3 2`・十字の点・横線の塗りの模様）。選べるテーマの値は `docs/mock/assets/themes/{テーマ名}.css`
+    description: 6 つ目の系列の色（細かい破線 `3 2`・十字の点・横線の塗りの模様）
 test_file: tests/integration/lib/chart.story.test.ts
 tags:
   - name: topic:グラフ

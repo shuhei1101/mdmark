@@ -31,7 +31,6 @@ states:
 css_properties:
   - name: --mdmark-space
     syntax: <length>
-    default: 1rem
     description: 列の間隔
 accessibility:
   rules:

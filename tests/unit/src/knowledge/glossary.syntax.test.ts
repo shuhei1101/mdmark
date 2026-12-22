@@ -277,7 +277,7 @@ const ALIAS_ROW_ALIASES = [
     details: [
       {
         title: "文書を描く仕組み",
-        href: "docs/guide/コアコンセプト-文書を描く仕組み.md",
+        href: "docs/guide/コアコンセプト/文書を描く仕組み.md",
       },
     ],
   },
@@ -371,7 +371,7 @@ test("test_alias_glossary_tokens", async () => {
   const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((match) =>
     decodeURI(match[1] ?? ""),
   );
-  expect(hrefs).toEqual(["コアコンセプト-文書を描く仕組み.md"]);
+  expect(hrefs).toEqual(["コアコンセプト/文書を描く仕組み.md"]);
   expect(html).toContain("文書を描く仕組み");
 });
 

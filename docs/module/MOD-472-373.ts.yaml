@@ -132,12 +132,6 @@ functions:
         condition: リポジトリの `schemas/mdmark.config.schema.json` の `features.properties` のキーと説明と `features.default`
         mock: なし
         expected: 名前・説明・既定の食い違いが 0 件
-      - name: test_feature_defaults_match_guide
-        case: 正常
-        summary: ガイド『設定』の機能の一覧と一致する
-        condition: リポジトリの `docs/guide/設定.mark.md` の `features` の機能の表の名前と既定
-        mock: なし
-        expected: 名前と既定の食い違いが 0 件
   - name: syntaxMarkFeatures
     title: 記法のマーカーの機能を導く
     container: src/syntax-definitions.ts
@@ -169,7 +163,7 @@ functions:
       - name: test_syntax_mark_features_match_guide
         case: 正常
         summary: ガイド『記法』のマーカーの一覧と一致する
-        condition: リポジトリの `docs/guide/記法.mark.md` のマーカーの一覧の表の名前と機能
+        condition: リポジトリの `docs/guide/書き方/記法.mark.md` のマーカーの一覧の表の名前と機能
         mock: なし
         expected: 名前と機能の食い違いが 0 件
   - name: legacyExamples

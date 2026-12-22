@@ -103,13 +103,15 @@ response:
     description: Webview に HTML をもう一度入れたら解決する
 exceptions:
   - name: なし（正常終了）
-    condition: もう一度決めたバージョンと設定で描く。描けないときはプレビューを開く.ts の描けない理由と同じものを出す
+    condition: もう一度決めたバージョンと設定で描く。描けないときは、プレビューを開くときと同じ理由を出す
   - name: なし（プレビューが無い）
     condition: mdmark のパネルが 1 つも開いていない
     notes: 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す
 constraints:
   - item: 再読み込みするもの
     constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
+  - item: コマンドの表示
+    constraint: 'コマンドパレットの表示は「mdmark: プレビューをリロード」で、`when` は `mdmark.previewOpen`（mdmark のプレビューが 1 つ以上開いている場合のみ出す）'
 tags:
   - name: topic:プレビュー
     main: true

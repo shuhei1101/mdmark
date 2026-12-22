@@ -112,19 +112,15 @@ args:
 css_properties:
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: アイコンの背景色
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: カードの線の色
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: ドメインと URL の文字の色
   - name: --mdmark-radius
     syntax: <length>
-    default: 4px
     description: カードの角丸は、この値の 2 倍にする
 accessibility:
   rules:

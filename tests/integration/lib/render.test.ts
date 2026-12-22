@@ -5684,7 +5684,7 @@ const ALIAS_ROW_ALIASES: MdmarkAlias[] = [
     details: [
       {
         title: "文書を描く仕組み",
-        href: "docs/guide/コアコンセプト-文書を描く仕組み.md",
+        href: "docs/guide/コアコンセプト/文書を描く仕組み.md",
       },
     ],
   },
@@ -5739,7 +5739,7 @@ test("test_normal_when_glossary_alias_row", async () => {
   ).toEqual(["マーカー", "機能"]);
   expect(table).not.toContain("使用方法");
   const link = /<a[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/.exec(rows[0] ?? "");
-  expect(decodeURI(link?.[1] ?? "")).toBe("コアコンセプト-文書を描く仕組み.md");
+  expect(decodeURI(link?.[1] ?? "")).toBe("コアコンセプト/文書を描く仕組み.md");
   expect(link?.[2]).toBe("文書を描く仕組み");
   expect(table).not.toContain("mdmark-term");
   const after = html.slice(html.indexOf("</table>"));

@@ -40,7 +40,6 @@ states:
 css_properties:
   - name: --mdmark-icon-inline-size
     syntax: <length>
-    default: 1em
     description: 行内のアイコンの幅と高さ
 accessibility:
   rules:

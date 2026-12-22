@@ -339,7 +339,7 @@ flows:
       - 例外を投げない
       - '戻り値が `{ file: "index.yaml", where: "docs[0].title", kind: "frontmatter_mismatch" }` の 1 つだけで、`message` に `使用方法` と `使い方` がある'
     test: test_normal_when_frontmatter_mismatch
-lead: 利用側の処理（#9 の `mdmark check`・#11 の MCP の `check`）が、索引と、索引のフォルダにある文書の本文を指定して、索引と文書のずれの一覧を受け取る。ファイルを読み込むのは呼ぶ側で、mdmark は指定された値だけを確認する。
+lead: 利用側の処理（`mdmark check`・MCP の `check`）が、索引と、索引のフォルダにある文書の本文を指定して、索引と文書のずれの一覧を受け取る。ファイルを読み込むのは呼ぶ側で、mdmark は指定された値だけを確認する。
 idempotent: true
 side_effects: なし（引数・索引・文書を書き換えない）
 request:
@@ -460,6 +460,8 @@ constraints:
     constraint: 文書の本文の先頭のフロントマターは、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じ判定で除外してから、文書の対応・関連・やめた言い方・修正漏れを照合する。フロントマターの中の文字からは、ずれを返却しない
   - item: 索引とフロントマターの値の違い
     constraint: インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ規則でフロントマターを参照し、索引の文書とフロントマターの両方に使用できる値があるキーごとに比べる。`title`・`description` は文字列が違うとき、`aliases` は要素の集合が違うとき、`tags` はタグの名前と `main` の組の集合が違うとき、1 つの `frontmatter_mismatch` にする。`file` は `indexFile`、`where` はそのキーの索引のパス（`docs[0].title`）、`message` に索引の値とフロントマターの値と、どちらかに合わせる修正方法を記載する。並びは索引の `docs` の順、文書の中は `title`・`description`・`aliases`・`tags` の順
+  - item: 型の配布
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue`'
 refs:
   - SC-472-70#
   - IF-472-31#

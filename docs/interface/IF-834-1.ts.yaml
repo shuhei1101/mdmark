@@ -444,7 +444,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 7 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRenderRow`・`MdmarkCommentListRenderBody`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`。`HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
   - item: コメントごとの場所
     constraint: '`location` を持つ行は、箇所へ移るボタンの中の選んだ文字の上の行に、場所を本文より小さく控えめな色の文字で出し、`overflow-wrap: anywhere` で折り返す。`quote` を持たない行も同じ位置に出す。箇所へ移るボタンの名前に場所を入れる。元に戻す行には出さない'
   - item: 引用を切る行数
