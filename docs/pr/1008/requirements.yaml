@@ -139,6 +139,12 @@ docs:
     new: false
     change: 設計書の変更後に npm run docs:reference で再生成する
     status: todo
+  - page: docs/library/LIB-472-16.yaml
+    new: false
+    change: 一覧に validateLink を追加し、上書きの動作確認を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:14:34.507022+00:00'
 scope_out:
   - item: mindstella の回避策の CSS を、追加する指定へ付け替える
     reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
