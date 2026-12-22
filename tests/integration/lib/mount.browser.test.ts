@@ -83,6 +83,7 @@ import {
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
+import { preloadParts } from "../part-modules.ts";
 import {
   ALIAS_EXPECTED_HTML,
   ALIAS_MARKDOWN,
@@ -145,6 +146,7 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
+  await preloadParts(["view.js", "comments.js"]);
   return built;
 };
 
