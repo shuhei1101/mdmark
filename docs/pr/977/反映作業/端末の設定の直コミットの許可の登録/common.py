@@ -28,6 +28,7 @@ CONFIG = Path("/home/shuhei2441/repo/mdmark/.claude/worktrees/develop/project-in
 # 実測（2026-12-22）: GET /settings/sources 37 回の最大 0.60 秒、
 # 配信元 project-index の行の再読み込みを伴う POST・PATCH 6 回の最大 2.79 秒、
 # 配信元 mdmark の作業ブランチの設定を追加する POST 1 回 2.06 秒
+# project-index が高負荷の間は GET が 38 秒かかることがあり、上限を超えたら failed で止まる（負荷が下がってから再実行する）
 GET_TIMEOUT_SEC = 6
 PATCH_TIMEOUT_SEC = 28
 # 一時的なエラーの試行の回数と、指数バックオフの 1 回目の間隔の上限（1 秒・2 秒。0 からのジッター）

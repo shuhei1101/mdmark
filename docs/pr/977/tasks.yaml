@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T03:22:09.077629+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: project-index.yaml・LAY-472-1・CMD-472-1・files.yaml の修正と、反映作業のスクリプトの記載
+    updated_by: planner
+    updated_at: '2026-12-22T03:45:28.220192+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない
