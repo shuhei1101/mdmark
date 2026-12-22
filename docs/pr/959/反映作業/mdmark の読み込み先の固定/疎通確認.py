@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from common import latest_version, published, target_root  # noqa: E402
+from common import REGISTRY, latest_version, published, target_root  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
@@ -26,9 +26,15 @@ def main(argv: list[str]) -> int:
         return 1
     print(f"mdmark のタグ: ok（v{version}）")
     # そのバージョンが npm で公開されているか
-    if not published(version):
+    try:
+        is_published = published(version)
+    except RuntimeError as error:
         print("npm の公開: failed")
-        print(f"https://registry.npmjs.org/mdmark/{version} が見つかりません")
+        print(error)
+        return 1
+    if not is_published:
+        print("npm の公開: failed")
+        print(f"{REGISTRY}/{version} が見つかりません")
         return 1
     print("npm の公開: ok")
     return 0

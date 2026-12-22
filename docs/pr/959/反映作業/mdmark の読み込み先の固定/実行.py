@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True
 
 from common import (  # noqa: E402
     MAX_CHANGED_FILES,
+    PACKAGE,
     latest_version,
     plan,
     published,
@@ -20,13 +21,14 @@ def main(argv: list[str]) -> int:
     try:
         root, dry_run = target_root(argv)
         version = latest_version()
+        is_published = published(version)
     except (ValueError, RuntimeError) as error:
         print("前提確認: failed")
         print(error)
         return 1
-    if not published(version):
+    if not is_published:
         print("前提確認: failed")
-        print(f"npm の registry に mdmark {version} がありません（{version} の公開を待つ）")
+        print(f"npm の registry に {PACKAGE} {version} がありません（{version} の公開を待つ）")
         return 1
     print(f"前提確認: ok（{root}・v{version}）")
 

@@ -1,0 +1,290 @@
+"""追従 Issue への修正後のスクリプトの案内で、各スクリプトが共有する値と処理。"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, TypeGuard, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+sys.dont_write_bytecode = True
+
+REPO = "shuhei1101/mdmark"
+# 修正を入れた作業 PR。マージの commit に固定した URL を案内する
+PR = 990
+# 案内する追従 Issue
+TARGETS = (
+    ("shuhei1101/ai-monitor", 4047),
+    ("shuhei1101/aituber", 681),
+    ("shuhei1101/dev-docs", 476),
+    ("shuhei1101/gui-support", 292),
+    ("shuhei1101/knowledge", 736),
+    ("shuhei1101/mindstella", 950),
+    ("shuhei1101/project-index", 420),
+)
+# 案内するスクリプトの場所
+WORK_NAME = "mdmark の読み込み先の固定"
+WORK_DIR = f"docs/pr/959/反映作業/{WORK_NAME}"
+SCRIPTS = ("common.py", "疎通確認.py", "実行.py", "確認.py")
+# 本文へ追記するセクションの前後と、コメントの末尾に配置する目印
+START_MARK = f"<!-- mdmark-pr-{PR}:start -->"
+END_MARK = f"<!-- mdmark-pr-{PR}:end -->"
+COMMENT_MARK = f"<!-- mdmark-pr-{PR}:notice -->"
+# 着手済みの Issue で、作業 PR への連絡を依頼する相手の確認ラベル
+RELAY_LABEL = "確認:task-planner"
+# 着手済みの Issue の本文にある、作業 PR の行
+WORK_PR_LINE = re.compile(r"^作業 PR: #(\d+)\s*$", re.M)
+# 実行の全体の期限。1 回の呼び出しの上限は、この期限までの残り時間にする
+# 外側のコマンドの待ちの上限 300 秒から余裕 50% を除いた 300 ÷ 1.5 = 200 秒
+DEADLINE_SEC = 200
+STARTED = time.monotonic()
+# 一時的なエラーの試行の回数と、指数バックオフの 1 回目の間隔の上限（1 秒・2 秒。0 からのジッター）
+ATTEMPTS = 3
+BACKOFF_BASE_SEC = 1
+# gh の stderr のうち、一時的なエラーを表す文字列
+TRANSIENT_MARKS = ("HTTP 5", "timeout", "connection", "EOF", "dial tcp", "TLS")
+
+
+class TransientError(Exception):
+    """一時的な通信エラー（接続の失敗・タイムアウト・5xx）。"""
+
+
+@dataclass(frozen=True)
+class Issue:
+    """追従 Issue の今の状態。"""
+
+    repo: str
+    number: int
+    is_open: bool
+    body: str
+    # 案内のコメントの ID。投稿していなければ None
+    notice_id: int | None
+    # 案内のコメントの後に、task-planner の確認ラベルを付けたか
+    is_labeled: bool
+
+    @property
+    def name(self) -> str:
+        """`{owner}/{repo}#{番号}` を返却する。"""
+        return f"{self.repo}#{self.number}"
+
+    @property
+    def work_pr(self) -> str | None:
+        """本文の作業 PR の番号を返却する。着手前なら None。"""
+        match = WORK_PR_LINE.search(self.body)
+        return match.group(1) if match else None
+
+
+def is_object(value: object) -> TypeGuard[dict[str, object]]:
+    """JSON のオブジェクトか。"""
+    return isinstance(value, dict)
+
+
+def is_array(value: object) -> TypeGuard[list[object]]:
+    """JSON の配列か。"""
+    return isinstance(value, list)
+
+
+def remaining() -> float:
+    """実行の全体の期限までの残り時間（秒）を返却する。期限を過ぎていれば `RuntimeError`。"""
+    left = DEADLINE_SEC - (time.monotonic() - STARTED)
+    if left <= 0:
+        message = f"実行の全体の期限 {DEADLINE_SEC} 秒を過ぎました"
+        raise RuntimeError(message)
+    return left
+
+
+def _wait_backoff(attempt: int) -> None:
+    """次の試行の前に、指数バックオフ + ジッターで待つ。"""
+    # ジッターは暗号の用途ではない
+    backoff = random.uniform(0, BACKOFF_BASE_SEC * (1 << attempt))  # noqa: S311
+    time.sleep(min(backoff, remaining()))
+
+
+def _wait_rate_limit(message: str) -> None:
+    """GitHub のレートリミットの回復まで待つ。期限までに回復しなければ `RuntimeError`。"""
+    try:
+        reset = _gh_once(["api", "rate_limit", "--jq", ".resources.core.reset"]).strip()
+    except TransientError as error:
+        raise RuntimeError(message) from error
+    wait = int(reset) - time.time() + 1
+    if wait >= remaining():
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(reset)))
+        detail = f"{message}\nレートリミットの回復の時刻: {at}"
+        raise RuntimeError(detail)
+    time.sleep(max(wait, 0))
+
+
+def _gh_once(args: list[str], stdin: str | None = None) -> str:
+    """`gh` を 1 回実行して標準出力を返却する。一時的なエラーは `TransientError`。"""
+    command = ["gh", *args]
+    try:
+        result = subprocess.run(
+            command, input=stdin, capture_output=True, text=True, timeout=remaining(), check=False
+        )
+    except subprocess.TimeoutExpired as error:
+        raise TransientError(str(error)) from error
+    if result.returncode == 0:
+        return result.stdout
+    message = f"{' '.join(command)}: {result.stderr.strip()}"
+    if "rate limit" not in message.lower() and any(mark in message for mark in TRANSIENT_MARKS):
+        raise TransientError(message)
+    raise RuntimeError(message)
+
+
+def _retry[T](call: Callable[[], T]) -> T:
+    """一時的なエラーとレートリミットの間だけ、上限つきで `call` を呼び直す。"""
+    last = ""
+    for attempt in range(ATTEMPTS):
+        try:
+            return call()
+        except TransientError as error:
+            last = str(error)
+            if attempt < ATTEMPTS - 1:
+                _wait_backoff(attempt)
+        except RuntimeError as error:
+            last = str(error)
+            if "rate limit" not in last.lower():
+                raise
+            _wait_rate_limit(last)
+    raise RuntimeError(last)
+
+
+def gh_json(args: list[str]) -> object:
+    """`gh` で参照し、JSON の出力を返却する。"""
+    return cast("object", json.loads(_retry(lambda: _gh_once(args)) or "null"))
+
+
+def write(
+    method: str, path: str, payload: dict[str, object] | None, is_applied: Callable[[], bool]
+) -> None:
+    """GitHub の REST で書き込む。一時的なエラーの後は、適用済みかを判定してから再試行する。"""
+    args = ["api", "--method", method, path, "--silent"]
+    if payload is not None:
+        args += ["--input", "-"]
+    stdin = None if payload is None else json.dumps(payload)
+    tried = False
+
+    def attempt() -> None:
+        nonlocal tried
+        if tried and is_applied():
+            return
+        tried = True
+        _ = _gh_once(args, stdin)
+
+    _retry(attempt)
+
+
+def merge_commit() -> str:
+    """作業 PR のマージの commit を返却する。マージされていなければ `RuntimeError`。"""
+    pull = gh_json(["api", f"repos/{REPO}/pulls/{PR}"])
+    if not is_object(pull) or pull.get("merged") is not True:
+        message = f"{REPO}#{PR} がマージされていません"
+        raise RuntimeError(message)
+    return str(pull["merge_commit_sha"])
+
+
+def _pages(path: str) -> list[dict[str, object]]:
+    """一覧の API の全てのページの項目を返却する。"""
+    pages = gh_json(["api", "--paginate", "--slurp", f"{path}?per_page=100"])
+    # --slurp はページごとの配列を 1 つの配列に入れて返却する
+    if not is_array(pages):
+        message = f"{path} を参照できません"
+        raise RuntimeError(message)
+    return [item for page in pages if is_array(page) for item in page if is_object(item)]
+
+
+def _label_name(item: object) -> str:
+    """ラベルのオブジェクトの名前を返却する。"""
+    return str(item["name"]) if is_object(item) else ""
+
+
+def read_issue(repo: str, number: int) -> Issue:
+    """追従 Issue の状態・本文と、連絡の依頼の適用状況を返却する。"""
+    path = f"repos/{repo}/issues/{number}"
+    issue = gh_json(["api", path])
+    if not is_object(issue):
+        message = f"{repo}#{number} を参照できません"
+        raise RuntimeError(message)
+    notice = next((c for c in _pages(f"{path}/comments") if COMMENT_MARK in str(c["body"])), None)
+    # コメントの後に確認ラベルを付けたか。task-planner が処理した後はラベルが外れるため、イベントで判定する
+    is_labeled = notice is not None and any(
+        event["event"] == "labeled"
+        and _label_name(event["label"]) == RELAY_LABEL
+        and str(event["created_at"]) >= str(notice["created_at"])
+        for event in _pages(f"{path}/events")
+    )
+    return Issue(
+        repo=repo,
+        number=number,
+        is_open=issue["state"] == "open",
+        body=str(issue["body"] or "").replace("\r\n", "\n"),
+        notice_id=int(str(notice["id"])) if notice else None,
+        is_labeled=is_labeled,
+    )
+
+
+def section(commit: str) -> str:
+    """追従 Issue の本文へ追記する案内のセクションを返却する。"""
+    tree = f"https://github.com/{REPO}/tree/{commit}/{urllib.parse.quote(WORK_DIR)}"
+    raw = f"https://raw.githubusercontent.com/{REPO}/{commit}/{urllib.parse.quote(WORK_DIR)}"
+    downloads = "\n".join(
+        f'curl -fsSL -o "{name}" "{raw}/{urllib.parse.quote(name)}"' for name in SCRIPTS
+    )
+    return f"""{START_MARK}
+## 配布先の反映作業「{WORK_NAME}」の訂正
+
+`v0.16.0` のタグのスクリプトは、改名前の npm パッケージ名 `mdmark` を参照しており、前提確認で止まる（[{REPO}#987](https://github.com/{REPO}/issues/987)）。
+[修正後のスクリプト]({tree})を使用する。配布物の URL は `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{{X.Y.Z}}/dist/` になる。
+
+タグのスクリプトを `反映作業/{WORK_NAME}/` へコピーした後、そのフォルダで次を実行して差し替える。
+
+```bash
+{downloads}
+```
+
+- 読み込み先を手作業で書き換え済みの場合は、`確認.py` のみを使用する
+- `確認.py` の「mdmark の参照」に出た行は、手作業で修正する。説明の文など、修正が要らない行は残してよい
+- commit の ID を指す参照と、`integrity` の値を持つファイルの配布物の URL は、`実行.py` が書き換えない。`確認.py` が「手作業で判断する参照」に出すため、固定のまま残すか、`integrity` の値と合わせて修正するかを判断する
+{END_MARK}"""
+
+
+def notice(work_pr: str) -> str:
+    """着手済みの追従 Issue へ投稿する、作業 PR への連絡を依頼するコメントを返却する。"""
+    return f"""> from: planner
+> to: task-planner
+
+## 要件の追記の連絡の依頼
+
+本文の末尾に「配布先の反映作業「{WORK_NAME}」の訂正」のセクションを追記した。
+作業 PR #{work_pr} の planner へ、要件の追記として連絡してほしい。
+
+- 追記: 配布先の反映作業「{WORK_NAME}」は、本文のセクションにある修正後のスクリプトを使用する。読み込み先を手作業で書き換え済みの場合は、`確認.py` のみを使用する
+- 依頼元: [{REPO}#{PR}](https://github.com/{REPO}/pull/{PR}) の反映作業
+
+{COMMENT_MARK}"""
+
+
+def without_section(body: str) -> str:
+    """本文から案内のセクションを除いて返却する。"""
+    pattern = rf"\n*{re.escape(START_MARK)}.*?{re.escape(END_MARK)}\n*"
+    return re.sub(pattern, "\n", body, flags=re.S)
+
+
+def with_section(body: str, commit: str) -> str:
+    """本文の末尾に案内のセクションを 1 つ持つ本文を返却する。"""
+    return f"{without_section(body).rstrip()}\n\n{section(commit)}\n"
+
+
+def fail(step: str, detail: str) -> int:
+    """失敗の行と詳細を出して 1 を返却する。"""
+    print(f"{step}: failed")
+    print(detail, file=sys.stderr)
+    return 1
