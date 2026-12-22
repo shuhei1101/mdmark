@@ -43,6 +43,10 @@ data_models:
       - name: source
         type: string
         description: 元にする設計書の ID
+      - name: intro
+        type: string | undefined
+        description: 見出しに固有の説明文。記載した場合は、設計書の `lead` の代わりに掲載する
+        notes: 1 つの設計書を複数の見出しに分ける場合と、設計書に `lead` にあたる文が無い場合に記載する
     status: planned
   - name: InterfaceSection
     title: インターフェースのセクション
@@ -70,6 +74,10 @@ data_models:
       - name: limits
         type: readonly ReferenceLimit[] | undefined
         description: 原本の値を掲載する上限
+      - name: sameAs
+        type: "{ heading: string; parts: readonly ('request' | 'response' | 'exceptions' | 'constraints')[] } | undefined"
+        description: 同じページのほかの見出しに任せる項目。`parts` の小見出しには、表の代わりに `heading` へのリンクを出す
+        notes: 「プレビューを開く」（IF-472-22）や「プレビューを縮小」（IF-900-1）など、同じ設計書を元にする 2 つ目以降の見出しに記載する
     status: planned
   - name: SettingsSection
     title: 設定のセクション
@@ -87,6 +95,13 @@ data_models:
       - name: layout
         type: "'each' | 'table'"
         description: キーごとの属性の表にするか、全てのキーを 1 つの表にするか
+      - name: constraints
+        type: 'readonly { source: string; items: readonly string[] }[] | undefined'
+        description: 表の後ろに掲載する、インターフェース定義の制約の `item`
+        notes: VS Code の「設定ファイルのキー」の見出しに、IF-472-21 の「設定の取り出し方」「設定ファイルを読み込めないとき」を指定する
+      - name: documentNotes
+        type: readonly string[] | undefined
+        description: 表の後ろに掲載する、設定の設計書の最上位の `notes` のキー（CFG-472-4 の `記載例` など）
     status: planned
   - name: CssVariableSection
     title: CSS 変数のセクション
@@ -151,8 +166,8 @@ constants:
     value: readonly ReferencePage[]
     entries:
       - key: docs/guide/設定.mark.md
-        value: CFG-472-3 の全てのキーと、CFG-472-1 の `MDMARK_CONFIG`・`MDMARK_PORT`・`MDMARK_STATE_DIR`
-        description: '記法の機能は `layout: table`、ほかの見出しは `layout: each`'
+        value: CFG-472-3 と CFG-472-4 の全てのキーと、CFG-472-1 の `MDMARK_CONFIG`・`MDMARK_PORT`・`MDMARK_STATE_DIR`
+        description: '記法の機能と画面を描く mod の設定（CFG-472-4）は `layout: table`、ほかの見出しは `layout: each`。mod の設定の配置場所と `projects` の重ね方は `intro` に記載する'
       - key: docs/guide/API.mark.md
         value: IF-472-26・27・29・30・31・32・34・35・36・37・48・51、IF-655-1、IF-793-1、IF-797-1〜5、IF-834-1、DATA-1000-1
         description: バージョンの CSS 変数と差分の出し方の一覧は、`constraints` のセクションにする。文書を描く見出しは、MOD-843-1 の `DOCUMENT_STATE_LIMIT` を `limits` に持つ
@@ -164,7 +179,7 @@ constants:
         description: 接続先・instructions・作業のフォルダは、IF-472-4 を元にする `constraints` のセクションにする
       - key: docs/guide/VSCode拡張機能.mark.md
         value: 'IF-472-22・20・25・24・15・18・16、IF-900-1、CFG-472-2 の `visibility: user` のキー'
-        description: '`style: command`。PDF に印刷の見出しは、NFR-472-1 の印刷の待ちの上限を `limits` に持つ'
+        description: '`style: command`。IF-472-22 は 2 つ、IF-900-1 は 3 つの見出しに分け、それぞれの説明を `intro` に記載し、2 つ目以降の同じ項目は `sameAs` で 1 つ目に任せる。設定ファイルのキーの見出しは、IF-472-21 の制約を `constraints` に持つ。PDF に印刷の見出しは、NFR-472-1 の印刷の待ちの上限を `limits` に持つ'
     refs:
       - NFR-472-1#
       - MOD-843-1#constants[DOCUMENT_STATE_LIMIT]
@@ -174,7 +189,6 @@ constants:
     container: scripts/reference-page-definitions.ts
     usecase: 共通
     summary: フック・ワークフロー・スキルが呼ぶスクリプト・内部の関数のインターフェース定義と、開発者のみが使用する設定のキー
-    description: CFG-472-4（mdmark-style の設定）は、今のリファレンスに無く、ガイド『画面を共通スタイルで描く』が説明を持つため、`CFG-472-4#*` で記載する
     value: UnpublishedSources
     status: planned
   - name: PUBLIC_DOCUMENT_LINKS
@@ -187,7 +201,7 @@ constants:
       - key: ER 図『索引』
         value: ./書き方/索引.mark.md
         description: 索引のキーの一覧
-      - key: ER 図『エイリアスの元の行』
+      - key: データ『エイリアスの元の行』
         value: ./設定.mark.md#エイリアスの元の行
         description: 設定の `aliases` の行
       - key: ER 図『マーカーの設定の共通の決まり』
@@ -196,6 +210,9 @@ constants:
       - key: インターフェース定義『設定を重ねて読み込む』
         value: ./コアコンセプト/設定を重ねて読み込む仕組み.mark.md
         description: 設定を重ねる順と相対パスの基準
+      - key: ER 図『エイリアス』
+        value: ./API.mark.md#エイリアスを作る
+        description: '`buildAliases` が作るエイリアスの構造'
     status: planned
 notes:
   配置場所: |-
@@ -203,7 +220,16 @@ notes:
     環境や利用者で変わらず、設定として調整する値でもない。使用するのは `scripts/reference-pages.ts` とその単体テスト（同じ言語の複数のファイル）のみ。
   公開できない記載の修正: |-
     `linkDesignReferences` が返却した記載は、設計書の側を修正する。
-    内部向けの参照は `constraints` の `notes` へ移し、利用者に要らない制約は `omitConstraints` に加える。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 記載 | 修正方法 |
+    | --- | --- |
+    | 利用者に要る制約の中にある、内部向けの参照・決定の経緯（確認ログなど） | `constraints` の `notes` へ移す |
+    | 利用者に要らない制約（テストの方法・内部のメッセージの形式など） | `omitConstraints` に加える |
+    | 掲載しない制約を指す `制約『…』` | 指す先の内容が利用者に要る場合は指す先を掲載し、要らない場合は参照を `notes` へ移す |
+
+    <!-- /table -->
   再利用と新規作成の判定: |-
     <!-- table: {"kind": "data"} -->
 

@@ -109,7 +109,7 @@ request:
     type: unknown[]
     required: true
     location: argument
-    description: 利用側が設定の `aliases` を読み込んだ配列。構造は ER 図『エイリアスの元の行』
+    description: 利用側が設定の `aliases` を読み込んだ配列。構造はデータ『エイリアスの元の行』
     notes: '`id`・`paths`・`alias_type` を持たない行は使用せず、ずれにもしない（構造は `mdmark check` の `schema` が確認する）'
   - name: input.sources
     type: MdmarkAliasSource[]

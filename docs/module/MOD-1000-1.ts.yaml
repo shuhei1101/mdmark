@@ -29,7 +29,7 @@ constants:
         value: /\b(?:IF|CFG|DATA|MOD|CMP|ER|SC|SCR|NFR|LIB|API)-\d+-\d+/
         description: 設計書の ID
       - key: design_title
-        value: /(?:インターフェース定義|設定|データ|モジュール構成|部品設計|画面設計|単一 ?UC|非機能要件|ER 図|デザイン方針|外部ライブラリ)『[^』]+』/
+        value: /(?:インターフェース定義|設定|データ|モデリング|モジュール構成|部品設計|画面設計|単一 ?UC|非機能要件|ER 図|デザイン方針|外部ライブラリ)『[^』]+』/
         description: 設計書の種類と名前。公開する先へのリンクに変換できたものは残らない
       - key: source_path
         value: /`(?:src|scripts|tests|vscode\/src|docs)\//
@@ -40,6 +40,18 @@ constants:
       - key: design_phase
         value: /設計で決め/
         description: 設計の工程への先送り
+      - key: constraint_title
+        value: /制約(?:の)?[『「][^』」]+[』」]/
+        description: 制約の項目への参照。掲載した制約へのリンクに変換できたものは残らない
+      - key: design_file
+        value: /\S+\.ts の/
+        description: 設計書をファイル名で指す記載（`文書を描く.ts の制約` など）
+      - key: decision_log
+        value: /確認ログ/
+        description: PR ドキュメントの確認ログ
+      - key: test_method
+        value: /(?:単体|結合)テスト/
+        description: テストの方法
     status: planned
 functions:
   - name: loadDesignDocuments
@@ -88,7 +100,7 @@ functions:
       type: '{ pages: { path: string; content: string }[]; problems: string[] }'
       description: ページのパスと中身（末尾に改行を 1 つ持つ）と、修正が要る箇所の文。問題が無ければ `problems` は空
     process: |-
-      1. 全てのページの定義から、設計書の種類と名前を、公開するセクションへのリンクに対応させた表を作る。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。`publicLinks` を表に加える
+      1. 全てのページの定義から、設計書の種類と名前を、公開するセクションへのリンクに対応させた表を作る。掲載する制約は、制約の小見出しへのリンクを加える。同じ設計書のセクションが 2 つ以上あれば、最初のものを使用する。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。`publicLinks` を表に加える
       2. ページごとに、`GENERATED_NOTICE`・`# {title}`・`lead`・`## 一覧` の表・セクションの順に並べる。一覧の表は、見出しへのリンク・`label`・`summary` の 3 列にする
       3. セクションは、`kind` ごとの関数で組み立てる
       4. 組み立てた文の設計書の参照をリンクに変換し、残った記載を、ページと見出しを添えて `problems` に加える（設計書の参照を変換する）
@@ -145,7 +157,7 @@ functions:
       type: string
       description: '`## {heading}` から始まる Markdown'
     process: |-
-      1. `lead` と、定義にある場合は `usage` を記載する
+      1. `lead`（`intro` があれば `intro`）と、定義にある場合は `usage` を記載する。`sameAs.parts` にある項目は、以降の手順の中身の代わりに、`sameAs.heading` へのリンクと「と同じ。」を出す
       2. `request` を、名前・必須 / 任意・型・既定・説明の表にし、`request_example` を続ける
       3. `response` を名前・型・説明の表にし、`response_example`・`response_notes` を続ける。`response` が無ければ「なし。」にする。`cli` では、出力の説明として `lead` の後ろに配置する
       4. `exceptions` を発生条件・内容の表にし、`error_format` を続ける
@@ -188,6 +200,18 @@ functions:
         mock: なし
         expected: '`Error` を投げ、メッセージに ID とその名前を含む'
         exception: 定義が指す設計書か制約の項目が無い
+      - name: test_render_interface_section_when_same_as
+        case: 正常
+        summary: ほかの見出しに任せる項目をリンクにする
+        condition: '`intro` と、`parts` が `request`・`constraints` の `sameAs` を持つ定義'
+        mock: なし
+        expected: '`lead` の代わりに `intro` があり、引数の小見出しの下が `heading` へのリンクのみで、制約の中身が無い'
+      - name: test_render_interface_section_when_data
+        case: 正常
+        summary: データの設計書のキーを表にする
+        condition: '`fields` 2 件を持つデータの設計書を指す `data`'
+        mock: なし
+        expected: '`### {heading}` の下に、2 件のキー・型・説明の表がある'
     callees:
       - '#functions[renderTable]'
       - '#functions[readLimit]'
@@ -212,14 +236,20 @@ functions:
       type: string
       description: '`## {heading}` から始まる Markdown'
     process: |-
-      1. `layout` が `each` の場合、キーごとに `description` と、型・既定・許可する値・省いた場合・反映の属性の表を並べる。キーが 2 つ以上なら、キーを小見出しにする
-      2. `layout` が `table` の場合、キー・型・既定・許可する値・説明の 1 つの表にする
-      3. どちらも、`notes` の `補足`・`記載例` のみを続ける
-      4. `reload` は、`immediate` を「即時」、`reload` を「再読み込み」、`restart` を「再起動」に変換する。ほかの値は `Error` を投げる
+      1. `intro` があれば記載する
+      2. `layout` が `each` の場合、キーごとに `description` と、型・既定・許可する値・省いた場合・反映の属性の表を並べる。キーが 2 つ以上なら、キーを小見出しにする
+      3. `layout` が `table` の場合、キー・型・既定・許可する値・説明の 1 つの表にする
+      4. どちらも、キーの `notes` の `補足`・`記載例` のみを続ける
+      5. `constraints` の制約を、`renderConstraintSection` と同じように段落で続ける
+      6. `documentNotes` にある、設計書の最上位の `notes` を続ける
+      7. `reload` は、`immediate` を「即時」、`reload` を「再読み込み」、`restart` を「再起動」に変換する。ほかの値は `Error` を投げる
     exceptions:
       - name: Error
         condition: 定義が指すキーが設計書に無い
         message: '{見出し}: {ID} の {キー} がありません'
+      - name: Error
+        condition: '`reload` が知らない値'
+        message: '{見出し}: {キー} の reload の値 {値} に対応していません'
     unit_tests:
       - name: test_render_settings_section
         case: 正常
@@ -240,8 +270,28 @@ functions:
         mock: なし
         expected: '`Error` を投げ、メッセージにキーを含む'
         exception: 定義が指すキーが設計書に無い
+      - name: test_render_settings_section_when_constraints
+        case: 正常
+        summary: 表の後ろに制約と設計書の補足を掲載する
+        condition: '`constraints` と `documentNotes` を持つ定義'
+        mock: なし
+        expected: 表の後ろに、指定した制約の `constraint` と `notes` の中身がこの順にある
+      - name: test_render_settings_section_reload
+        case: 正常
+        summary: 反映の値を表示の単語にする
+        condition: '`reload` が `immediate`・`reload`・`restart` のキー 3 つ'
+        mock: なし
+        expected: 反映の行が `即時`・`再読み込み`・`再起動`
+      - name: test_render_settings_section_when_unknown_reload
+        case: 異常
+        summary: 知らない反映の値で止める
+        condition: '`reload` が `later` のキー'
+        mock: なし
+        expected: '`Error` を投げ、メッセージにキーと `later` を含む'
+        exception: '`reload` が知らない値'
     callees:
       - '#functions[renderTable]'
+      - '#functions[renderConstraintSection]'
     refs:
       - MOD-1000-2#data_models[SettingsSection]
     status: planned
@@ -334,20 +384,27 @@ functions:
     container: scripts/reference-pages.ts
     usecase: 共通
     role: 処理
-    summary: 文の中の `種類『名前』` を公開する先へのリンクに変換し、公開できない記載が残れば返却する
+    summary: 文の中の設計書と制約の参照を公開する先へのリンクに変換し、公開できない記載が残れば返却する
     scope: public
     is_async: false
     args:
       - name: options
-        type: '{ text: string; links: ReadonlyMap<string, string> }'
+        type: '{ text: string; title: string; links: ReadonlyMap<string, string> }'
         required: true
-        description: 組み立てた文と、`種類『名前』` からリンク先を参照する表
+        description: 組み立てた文・その文の元の設計書の名前・リンク先を参照する表。表のキーは、設計書が `種類『名前』`、掲載した制約が `{設計書の名前}#{制約の item}`
     returns:
       type: '{ text: string; rest: string[] }'
       description: 変換した文と、`INTERNAL_REFERENCE_PATTERNS` に該当した記載
     process: |-
-      1. コードブロックと行内のコードの外にある `種類『名前』` のうち、表にあるものを `[名前](リンク先)` に変換する
-      2. コードブロックを除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる
+      コードブロックと行内のコードの外にある次の参照のうち、表にあるものを `[名前](リンク先)` に変換する。上の行から順に適用する。
+
+      | 参照 | 表のキー |
+      | --- | --- |
+      | `インターフェース定義『名前』の制約『項目』`・`名前.ts の制約『項目』`（項目は `「」` でもよい） | `{名前}#{項目}` |
+      | `制約『項目』`・`制約「項目」` | `{title}#{項目}` |
+      | `種類『名前』` | `種類『名前』` |
+
+      変換した後、コードブロックと変換してできたリンクを除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる。
     unit_tests:
       - name: test_link_design_references
         case: 正常
@@ -358,15 +415,21 @@ functions:
       - name: test_link_design_references_when_internal
         case: 正常
         summary: 公開できない記載を返却する
-        condition: 部品設計の名前・設計書の ID・`src/` のパス・Issue の番号を含む文と、空の表
+        condition: 部品設計の名前・`モデリング『map の補足』`・設計書の ID・`src/` のパス・Issue の番号・`確認ログ`・`結合テスト` を含む文と、空の表
         mock: なし
-        expected: '`rest` が 4 件'
+        expected: '`rest` が 7 件'
       - name: test_link_design_references_ignores_code
         case: 正常
         summary: 色の値とコードブロックを対象にしない
         condition: 行内のコードの `#131316` と、`docs/` のパスを含むコードブロック
         mock: なし
         expected: 文が変わらず、`rest` が空
+      - name: test_link_design_references_when_constraint
+        case: 正常
+        summary: 掲載した制約へのリンクにする
+        condition: '`title` の設計書の中の `制約『図の移動』`、`文書を描く.ts の制約「表の操作」`、表に無い `制約『掲載しない項目』` を含む文'
+        mock: なし
+        expected: 前の 2 つがリンクになり、`rest` が 3 つ目のみ
     status: planned
   - name: findUncoveredSources
     title: 定義の漏れを検査する
@@ -386,7 +449,7 @@ functions:
       type: string[]
       description: 漏れごとの文。無ければ空
     process: |-
-      1. ID が `IF-` で始まる全ての設計書が、いずれかのセクションの `source` か `unpublished.interfaces` にあるかを確認する
+      1. ID が `IF-` で始まる全ての設計書が、いずれかのセクションの `source`（設定のセクションの `constraints[].source` を含む）か `unpublished.interfaces` にあるかを確認する
       2. ID が `CFG-` で始まる全ての設計書のキーが、いずれかの設定のセクションの `keys` か `unpublished.settings` にあるかを確認する
       3. 定義と公開しない一覧の両方にあるものと、公開しない一覧にあって設計書に無いものも、文にする
     unit_tests:
@@ -416,7 +479,7 @@ functions:
     usecase: 共通
     role: 処理
     summary: 非機能要件の値と単位か、モジュール構成の定数の値を読み込む
-    scope: internal
+    scope: public
     is_async: false
     args:
       - name: options
@@ -433,6 +496,14 @@ functions:
     refs:
       - MOD-1000-2#data_models[ReferenceLimit]
     status: planned
+    unit_tests:
+      - name: test_read_limit_when_missing
+        case: 異常
+        summary: 指した要素が無ければ止める
+        condition: 非機能要件に無い ID と、モジュール構成に無い定数の名前
+        mock: なし
+        expected: どちらも `Error` を投げ、メッセージに設計書の ID と指した名前を含む
+        exception: 指した要素が設計書に無い
   - name: renderTable
     title: Markdown の表を組み立てる
     kind: 関数
@@ -452,15 +523,16 @@ functions:
       description: '`table` のマーカーの範囲の Markdown。行が無ければ空の文字列'
     process: |-
       1. 全ての行で値が空の列を除く
-      2. セルの `|` を `\|` にし、改行を `<br>` にする。既に `\|` の箇所は変えない
-      3. コードブロックか箇条書きを含む値は、セルに「表の後に記載」と出し、表の後ろに、行の先頭の値を太字にした段落に続けて配置する
+      2. コードブロックか箇条書きを含む値は、セルを「表の後に記載」にし、表の後ろに、行の先頭の値を太字にした段落に続けて配置する
+      3. セルの改行を `<br>` にする。`\|` は `|` に戻す（次の手順が全ての `|` を `\|` にするため）
+      4. 見出しと行を `tableToMarkdown` に指定して表にし、`table` のマーカーで囲む
     unit_tests:
       - name: test_render_table
         case: 正常
         summary: 縦線と改行を変換する
-        condition: '`a | b` と、2 行の文字列を持つ行'
+        condition: '`a | b`、既にエスケープした `a \| b`、2 行の文字列を持つ行'
         mock: なし
-        expected: セルの縦線がエスケープされ、改行が `<br>` になる
+        expected: どちらの縦線も 1 回のみエスケープされ、改行が `<br>` になる
       - name: test_render_table_drops_empty_column
         case: 正常
         summary: 全て空の列を除く
@@ -474,6 +546,8 @@ functions:
         mock: なし
         expected: 表のセルが `表の後に記載` で、表の後ろにコードブロックがある
     status: planned
+    callees:
+      - MOD-472-218#functions[tableToMarkdown]
   - name: main
     title: リファレンスのページを書き出す
     kind: 関数
@@ -541,7 +615,8 @@ notes:
     | 見出しの ID の作成 | slugify・heading・見出し | `src/section/heading.syntax.ts` の `slugify` | 既存を使用する |
     | YAML の値の型の確認 | isRecord・arrayOf・narrow | `src/shared/narrow.logic.ts` の `isRecord`・`arrayOf` | 既存を使用する |
     | `renderReferencePages`・`main` とセクションの組み立て | 設計書・生成・render・markdown | `scripts/skill-md.ts` の `renderSkillMd`（エージェントフローから SKILL.md を作る） | 別途新規作成する。入力の種類も出力の構成も異なる |
-    | `renderTable` | table・表・escape | `src/table/mdmark-table.logic.ts` の `toTableOptions`（カスタム要素の設定の変換）・`src/markdown/pure-blocks.logic.ts`（文書から純粋な Markdown への変換） | 別途新規作成する。列と行の文字列から Markdown の表を作る関数は無い |
+    | 表の見出し・区切り・行の組み立てと縦線のエスケープ | table・表・escape・Markdown | `src/table/table.logic.ts` の `tableToMarkdown`・`src/knowledge/glossary.syntax.ts` の `cellOf`（公開していない） | 既存の `tableToMarkdown` を使用する。エスケープ済みの縦線と改行は、指定する前に変換する |
+    | `renderTable` | 空の列・コードブロック・表の外 | なし | 別途新規作成する。空の列の除去と、コードブロックを表の外へ出す処理のみを持つ |
     | `loadDesignDocuments` | 設計書・load・読み込む | `tests/unit/src/syntax-definitions.test.ts` の `readYaml`（1 ファイルの読み込み） | 別途新規作成する。フォルダの全ての設計書を ID で参照する関数は無い |
     | `linkDesignReferences`・`findUncoveredSources`・`readLimit`・定数 | リンク・漏れ・visibility・上限 | なし | 別途新規作成する |
 
