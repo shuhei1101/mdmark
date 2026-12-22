@@ -231,7 +231,7 @@ fields:
   - key: columns[].multiValue
     title: 複数の値を持つ列
     type: bool
-    description: '`true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す'
+    description: '`true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。文字列か数値の値は、要素が 1 つの配列とみなす。`false` は省いた場合と同じ。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す'
     example: 'true'
 lifecycle:
   - key: （全体）

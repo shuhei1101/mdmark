@@ -920,7 +920,7 @@ request:
   - name: columns[].filter.type
     type: '"select" | "text" | "date"'
     required: false
-    default: なし（`filter` を持てば、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方）
+    default: なし（`filter` を持てば、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方。`rowProcessing` が `app` の表では、`columns[].filter.options` を持てば `select`、持たなければ `text`）
     location: argument
     description: 絞り込みの種類。`filter` を持つ列に絞り込みのボタンを付ける
   - name: columns[].width
@@ -1082,7 +1082,7 @@ request:
     default: なし（行に値が出る順に並べる）
     location: argument
     description: select の絞り込みのドロワーの選択肢の並び。並べ方は制約「選択肢の並び」
-    constraints: 文字列の配列。絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない
+    constraints: 文字列の配列。絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。`rowProcessing` が `app` の表では、`select` の絞り込みを持つ列と、絞り込みを持つ `columns[].multiValue` の列で必須
     example: '["未着手", "停止中", "進行中", "完了"]'
   - name: columns[].sortOrder
     type: Record<string, number>
@@ -1090,14 +1090,14 @@ request:
     default: なし（指定しない列と同じ比べ方で並べる）
     location: argument
     description: 列の値をキー、並べ替えの順の番号を値にした組。並べ方は制約「値ごとの並べ替えの順」
-    constraints: 値は整数。`columns[].sortable` が `false` の列では参照しない
+    constraints: 値は整数。`columns[].sortable` が `false` の列と、`rowProcessing` が `app` の表では参照しない
     example: '{ "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 }'
   - name: pageSize
     type: number
     required: false
     default: なし（区切らずに全行を描き、表の下のページの操作を配置しない）
     location: argument
-    description: 1 ページの行数（要素のプロパティ）。指定すると、絞り込み・並べ替えを適用した後の行をこの行数で区切り、今のページの行だけを描いて、表の下にページの操作を配置する。キーと意味はデータ『表のカスタム要素の指定』の `pageSize`
+    description: 1 ページの行数（要素のプロパティ）。指定すると、絞り込み・並べ替えを適用した後の行をこの行数で区切り、今のページの行だけを描いて、表の下にページの操作を配置する。`rowProcessing` が `app` の表では行を区切らず、範囲と全ページ数の計算のみに使用する。キーと意味はデータ『表のカスタム要素の指定』の `pageSize`
     constraints: 1 以上の整数
     notes: 指定し直すと 1 ページ目に戻る（制約「ページで区切る」）。`undefined`・`null` を代入すると区切りを解除する
     example: '50'
@@ -1110,6 +1110,29 @@ request:
     constraints: 1 以上の整数。全ページ数を超える値は最後のページに合わせる
     notes: '`pageSize` を持たない表では描くページに使用せず、`state` を読み取ると `1`。値の検査（1 以上の整数）は `pageSize` の有無によらず行い、通らなければ通知ブロックを出す'
     example: '3'
+  - name: rowProcessing
+    type: '"element" | "app"'
+    required: false
+    location: argument
+    default: '`"element"`'
+    description: 並べ替え・絞り込み・ページ分けの担当（要素のプロパティ）。`element` は表の部品が `rows` の全ての行を処理し、`app` はアプリが済ませた 1 ページ分の行を `rows` に指定する（制約「アプリが行を処理する表」）
+    example: app
+  - name: totalRows
+    type: number
+    required: false
+    location: argument
+    default: なし（`rowProcessing` が `app` の表では必須）
+    constraints: 0 以上の整数
+    description: 絞り込みを適用した後の、全てのページの行の数（要素のプロパティ）。件数・範囲・全ページ数の計算に使用する
+    example: '1280'
+    notes: '`rowProcessing` が `element` の表では参照も検査もしない'
+  - name: columns[].multiValue
+    type: boolean
+    required: false
+    location: argument
+    default: '`false`（`rowProcessing` が `element` の表では、値に文字列の配列があれば `true` と同じ扱い）'
+    description: 値が文字列の配列の列。`true` の列は、行のデータによらず制約「配列の値の列」の絞り込みを付け、編集を始めない
+    notes: 文字列か数値の値は、要素が 1 つの配列とみなす
 request_example: |-
   ```json
   {
@@ -1165,7 +1188,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -1181,7 +1204,7 @@ constraints:
   - item: 値の出し方
     constraint: 列名と行の値は文字として出し、HTML として解釈しない。数値は `String(value)` で出し、並べ替えでは数値どうしを数の大きさで比べる
   - item: 描き直し
-    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す'
+    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、制約「行を代入し直したときの表示の維持」に従う'
   - item: 行の押下
     constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する
   - item: セルの編集
@@ -1192,7 +1215,7 @@ constraints:
     constraint: '`render` が例外を投げたか `Node`・文字列でない値を返却したときは、そのセルに値を文字で出し、元のエラーを `console.error` に出す'
   - item: 行の数
     constraint: 制限なし
-    notes: '`pageSize` を持たない表は全ての行を描き、行の仮想化はしない。数千行までの一覧を想定する'
+    notes: '`pageSize` を持たない表は全ての行を描き、行の仮想化はしない。数千行までの一覧を想定する。それより多い一覧は、`rowProcessing` に `app` を指定して 1 ページ分の行のみを代入する'
   - item: 片付け
     constraint: 要素をページから取り除くと、`document` の受け取りを解除する。ページへ戻すと、保持しているプロパティで描き直す
   - item: 対応ブラウザ
@@ -1228,14 +1251,35 @@ constraints:
   - item: キーの誤りの文言
     constraint: 行のキーの検査の順（空・`rows` にあるキー・`features.add.validateKey`）は変えない。空のキーは `features.add.emptyKeyMessage`、`rows` にあるキーは `features.add.duplicateKeyMessage` を持つときは、部品の文言の代わりにその文言を出す。`{key}` は入力したキーを文字のまま入れ、HTML として解釈しない
   - item: 選択肢の並び
-    constraint: '`columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、`options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。`options` を持たない列は、行に値が出る順に並べる'
+    constraint: '`columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、`options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。`options` を持たない列は、行に値が出る順に並べる。`rowProcessing` が `app` の表では、行の値を参照せずに `options` の値を全てその順で候補に出す'
     notes: 選んでも 0 行になる候補を出さず、候補を行の値から作る決め方を保つ
   - item: 値ごとの並べ替えの順
     constraint: '`columns[].sortOrder` を持つ列で並べ替えるときは、行の値を文字にした値に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。値が文字列の配列のセルは、値のうち最も小さい番号で比べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（`null` と列のキーが無い値を含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows` の順のままにする。`state.sort` で描いた直後の並びも同じ比べ方にする。絞り込みの選択肢の並びは変えない'
     notes: マーカーの表の `data-sort-order`（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）と同じ比べ方
   - item: ページで区切る
-    constraint: '`pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。`{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。`rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない'
+    constraint: '`pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。`{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。`rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。`rowProcessing` が `app` の表の行と件数は、制約「アプリが行を処理する表」に従う。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない'
     notes: 表のメニューの件数は、区切る前の行の数で数える
+  - item: アプリが行を処理する表
+    constraint: |-
+      `rowProcessing` が `app` の表は、`rows` を代入された順で全て描き、並べ替え・絞り込み・ページ分けで行を隠さず、並べ替えない。
+      見出しの並べ替え・絞り込みのドロワー・ページの操作の要素と見た目は、`rowProcessing` を省いた表と同じにする。操作すると、`aria-sort`・絞り込みの選択・今のページの表示をその場で更新し、`mdmark-table-state` を 1 回送信する。行と件数は、アプリが `rows`・`totalRows` を代入し直すまで前のまま出す。並べ替えと絞り込みを変えると、1 ページ目に戻した状態を同じ 1 回のイベントで送信する。
+      件数・範囲・全ページ数は `totalRows` と `pageSize` から計算する。`pageSize` を省いた表は、ページの操作を配置しない。表のメニューの件数は、メニューの先頭を `{totalRows} 件`、ボタンの `aria-label` の括弧の中を `{totalRows} 件`、スクリーンリーダーへの通知を `{totalRows} 件` にする（絞り込む前の件数を表が知らないため）。
+      `totalRows` の代入で今のページが全ページ数を超えたら、最後のページに合わせて `mdmark-table-state` を 1 回送信する。それ以外の `rows`・`totalRows`・`rowProcessing` の代入では送信しない。
+      列の操作は、行のデータによらず列の定義のみで決める。並べ替えのボタンは、長文の列を含めて `columns[].sortable` が `false` の列以外に出す。絞り込みの種類は `columns[].filter.type`、省いた列は `columns[].filter.options` があれば `select`、無ければ `text` にする。値が文字列の配列の列は `columns[].multiValue` が `true` の列にする。`columns[].sortOrder` は参照しない。
+      列の幅と折り返しは、代入された行の中身から計算する。
+      `focusRow` と行のキーの重なりの検査は、代入された行のみを対象にする
+    notes: ほかのページの行のキーとの重なりは、アプリが `features.add.validateKey` か `mdmark-row-add` で検査する。取得の応答が操作の順と前後する場合に、古い応答を代入しないことはアプリが受け持つ
+  - item: 行を代入し直したときの表示の維持
+    constraint: |-
+      `rowProcessing` が `app` の表で、`rows`・`totalRows` のみを代入し直したときは、表の行・件数・ページの操作の表示のみを更新し、次を保つ。
+
+      - 開いている絞り込みのドロワー・表のメニュー・テーブル設定のパネル
+      - 絞り込みの入力欄の要素（作り直さない）と、その文字・カーソルの位置・変換中の文字、選択肢の一覧のスクロールの位置
+      - 見出し・ドロワー・ページの操作の中のフォーカス
+      - 表の横のスクロールの位置
+
+      行がフォーカスを持つ場合は、同じ行のキーの行へ、無ければ先頭の行へフォーカスを移す。編集中のセルは取り消す
+    notes: '`columns`・`features`・`state`・`pageSize`・`rowProcessing` を代入し直したときと、`rowProcessing` を省いた表は、制約「描き直し」のとおりに描き直す'
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
