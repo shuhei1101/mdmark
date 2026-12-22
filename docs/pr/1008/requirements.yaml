@@ -22,7 +22,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-797-2.yaml
     impact: changed
-    detail: アプリの画面が、ビューのボードを要素の高さに収め、中で縦・横にスクロールさせる指定をする
+    detail: アプリの画面が、ビューのボードと表形式の表を要素の高さに収め、中でスクロールさせる指定をする
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-9.yaml
@@ -63,7 +63,7 @@ docs:
     updated_at: '2026-12-22T17:03:48.021046+00:00'
   - page: docs/interface/IF-797-1.ts.yaml
     new: false
-    change: ボードを要素の高さに収める指定と、要素の高さが未指定の場合・表形式・ドラッグ・印刷の制約を追加する
+    change: ボードと表形式の表を要素の高さに収める指定 fill と、要素の高さが未指定の場合・ドラッグ・印刷の制約を追加する
     status: todo
   - page: docs/interface/IF-472-15.ts.yaml
     new: false
@@ -93,11 +93,11 @@ docs:
     updated_at: '2026-12-22T17:03:48.021046+00:00'
   - page: docs/component/CMP-472-25.ts.yaml
     new: false
-    change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）の状態を追加する
+    change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）と、要素の高さに収めた表形式の状態を追加する
     status: todo
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
-    change: ボードを要素の高さに収める指定の使用方法を追加する
+    change: ボードと表形式の表を要素の高さに収める指定 fill の使用方法を追加する
     status: todo
   - page: docs/guide/VSCodeで確認する/プレビューを開く.md
     new: false
