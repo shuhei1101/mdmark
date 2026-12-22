@@ -224,25 +224,73 @@ const RELAY_SCRIPT = [
   "});",
 ].join("");
 
-/** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
-const injectClickRelay = (webview: vscode.Webview): void => {
+/** Webview の `name` の今の getter・setter（Webview 自身か、そのプロトタイプから探す） */
+const accessorOf = ({
+  webview,
+  name,
+}: {
+  webview: vscode.Webview;
+  name: "html" | "options";
+}): {
+  get: (...args: unknown[]) => unknown;
+  set: (...args: unknown[]) => unknown;
+} => {
   let descriptor: PropertyDescriptor | undefined;
-  let proto: unknown = Object.getPrototypeOf(webview);
-  while (typeof proto === "object" && proto !== null && !descriptor) {
-    descriptor = Object.getOwnPropertyDescriptor(proto, "html");
-    proto = Object.getPrototypeOf(proto);
+  let target: unknown = webview;
+  while (typeof target === "object" && target !== null && !descriptor) {
+    descriptor = Object.getOwnPropertyDescriptor(target, name);
+    target = Object.getPrototypeOf(target);
   }
-  // 元の html の getter・setter（PropertyDescriptor の get・set はメソッドの型のため、値として取り出す）
+  // PropertyDescriptor の get・set はメソッドの型のため、値として取り出す
   const get: unknown = descriptor && Reflect.get(descriptor, "get");
   const set: unknown = descriptor && Reflect.get(descriptor, "set");
   assert.ok(
     typeof get === "function" && typeof set === "function",
-    "Webview の html を差し替えられない",
+    `Webview の ${name} を差し替えられない`,
   );
+  return {
+    get: (...args) => Reflect.apply(get, webview, args),
+    set: (...args) => Reflect.apply(set, webview, args),
+  };
+};
+
+/** Webview の `options` と `html` への代入を起きた順に記録する配列を返却する。`options` の代入の後に処理が待ちに入ると `wait` を記録する */
+export const recordHtmlUpdates = (
+  record: RecordedPanel,
+): Array<"options" | "html" | "wait"> => {
+  const { webview } = record.panel;
+  const updates: Array<"options" | "html" | "wait"> = [];
+  const options = accessorOf({ webview, name: "options" });
+  const html = accessorOf({ webview, name: "html" });
+  Object.defineProperty(webview, "options", {
+    configurable: true,
+    get: () => options.get(),
+    set: (value: unknown) => {
+      updates.push("options");
+      queueMicrotask(() => {
+        updates.push("wait");
+      });
+      options.set(value);
+    },
+  });
+  Object.defineProperty(webview, "html", {
+    configurable: true,
+    get: () => html.get(),
+    set: (value: unknown) => {
+      updates.push("html");
+      html.set(value);
+    },
+  });
+  return updates;
+};
+
+/** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
+const injectClickRelay = (webview: vscode.Webview): void => {
+  const { get, set } = accessorOf({ webview, name: "html" });
   Object.defineProperty(webview, "html", {
     configurable: true,
     get: () => {
-      const html: unknown = Reflect.apply(get, webview, []);
+      const html = get();
       return typeof html === "string" ? html : "";
     },
     set: (value: string) => {
@@ -250,11 +298,11 @@ const injectClickRelay = (webview: vscode.Webview): void => {
       const relay = nonce
         ? `<script nonce="${nonce}">${RELAY_SCRIPT}</script>`
         : "";
-      Reflect.apply(set, webview, [
+      set(
         value.includes("</body>")
           ? value.replace("</body>", `${relay}</body>`)
           : `${value}${relay}`,
-      ]);
+      );
     },
   });
 };

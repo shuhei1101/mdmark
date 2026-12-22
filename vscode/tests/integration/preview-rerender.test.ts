@@ -34,6 +34,7 @@ import {
   type RecordedPanel,
   readFixture,
   recordedPanels,
+  recordHtmlUpdates,
   renders,
   replaceFirstLine,
   resetEnvironment,
@@ -872,6 +873,7 @@ suite("プレビューを再描画する", () => {
     const { b, bStart: start, record } = await openTwoFolders();
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
+    const updates = recordHtmlUpdates(record);
     // 実行
     await selectTab({ editor: b, start });
     // 検証
@@ -886,6 +888,8 @@ suite("プレビューを再描画する", () => {
     assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
+    // フォルダの設定と HTML の入れ替えの間に待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
+    assert.deepStrictEqual(updates, ["options", "html", "wait"]);
     assert.ok(
       record.received
         .slice(receivedBefore)
@@ -1487,14 +1491,20 @@ suite("プレビューを再描画する", () => {
       !htmlBaseOf(record).endsWith("/docs/"),
       "失敗した後に b.md のフォルダの HTML を入れた",
     );
-    const before = renders(record).length;
+    assert.ok(
+      !renders(record).some((message) => message.uri === uriOf("docs/b.md")),
+      "失敗した後に、前の HTML に b.md を描いた",
+    );
+    const receivedBefore = record.received.length;
     // 実行: 同じ b.md へ戻る
     await openMarkdown("docs/b.md");
     // 検証
     await waitFor({
       condition: () =>
         htmlBaseOf(record).endsWith("/docs/") &&
-        renders(record).length > before &&
+        record.received
+          .slice(receivedBefore)
+          .some((message) => message.type === "ready") &&
         renders(record).at(-1)?.uri === uriOf("docs/b.md"),
       options: {
         message: async () =>
