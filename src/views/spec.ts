@@ -241,6 +241,7 @@ type ViewElementOptions = {
   filterDrawer: unknown;
   stackMaxWidth: unknown;
   dragScroll: unknown;
+  fill: unknown;
 };
 
 /** 誤りの指定の名前と内容 */
@@ -301,6 +302,7 @@ export const checkViewElementOptions = ({
   viewSwitch,
   filterDrawer,
   dragScroll,
+  fill,
   stackMaxWidth,
 }: ViewElementOptions): ViewOptionIssue | undefined => {
   const issue = orderIssue(order) ?? columnEmptyTextIssue(columnEmptyText);
@@ -311,6 +313,7 @@ export const checkViewElementOptions = ({
     ["viewSwitch", viewSwitch],
     ["filterDrawer", filterDrawer],
     ["dragScroll", dragScroll],
+    ["fill", fill],
   ] as const;
   for (const [name, value] of flags) {
     if (value !== undefined && typeof value !== "boolean") {
